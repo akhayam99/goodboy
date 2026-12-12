@@ -30,10 +30,10 @@ export type AdeChoice = {
 
 export const ADE_GUIDE = {
   published: '2026-11-24',
-  updated: '2026-12-06',
+  updated: '2026-12-12',
   title: 'What is an agentic development environment (ADE)?',
   definition:
-    'An agentic development environment (ADE) is where you run several coding agents at once and stay in charge of the work. Each agent works on its own branch in an isolated copy of the code, shares context with the others and hands you a diff to review before anything merges. An IDE helps you write code, and an ADE helps you direct the agents that write it.',
+    'An agentic development environment (ADE), also called an agent development environment, is where you run several coding agents at once and stay in charge of the work. Each agent works on its own branch in an isolated copy of the code, and you review its diff before anything merges. An IDE helps you write code, and an ADE helps you direct the agents that write it.',
   compare: {
     heading: 'ADE, IDE and terminal agents',
     intro: 'Each row is a question to put to any tool that calls itself an ADE.',
@@ -73,41 +73,42 @@ export const ADE_GUIDE = {
   },
   jobs: {
     heading: 'What an ADE has to do',
-    intro: 'An ADE earns the name by doing six jobs. Each one is below, with how Goodboy does it.',
+    intro:
+      'An ADE earns the name by doing six jobs. Each one is below: what the job is, then how Goodboy does it.',
     items: [
       {
         id: 'parallel-sessions',
         title: 'Run agents in parallel',
         need: 'Several goals move at once, and you can see where each one stands.',
-        how: 'Goodboy starts one session for each goal and shows them all on the board, in five lanes from Open to Archive. Each session moves to the lane that matches what is happening in it, and the ones that wait on you sit at the top of the Running lane.',
+        how: 'Goodboy starts one session for each goal and shows them on a board in five lanes, from Open to Archive. Sessions that wait on you sit at the top of the Running lane.',
         links: [{ label: 'The stage board', href: `${SITE.doc('board')}#stage-board` }],
       },
       {
         id: 'isolation',
         title: 'Isolate each task',
         need: 'Agents never edit the same files at the same time.',
-        how: 'In a git repository, each branch an agent works on gets its own git worktree, so agents edit in parallel without touching your checkout. A folder without commits is edited in place by one session at a time, and the next one waits. One session can work across several repositories.',
+        how: 'In a git repository, each branch an agent works on gets its own worktree, so your checkout stays untouched. A folder without commits is edited in place by one session at a time. One session can work across several repositories.',
         links: [{ label: 'Worktrees', href: `${SITE.doc('workspace')}#worktrees` }],
       },
       {
         id: 'shared-context',
         title: 'Share context and decisions',
         need: 'The next agent should not need the story told again.',
-        how: 'The goal, decisions and a running summary travel with the session. Record a decision once and the planners, implementers, reviewers, debuggers and resolvers after it read it, within a size limit that keeps the newest decisions. Scouts, docs agents and agents the Lead starts read only their brief.',
+        how: 'The goal, the decisions and a running summary travel with the session. A decision recorded once reaches the planners, implementers, reviewers, debuggers and resolvers after it, within a size limit that keeps the newest.',
         links: [{ label: 'Decisions', href: `${SITE.doc('context')}#decisions` }],
       },
       {
         id: 'review',
         title: 'Review before merge',
         need: 'Agent output reaches your main branch only after you have read it.',
-        how: 'The Branch page holds a pull request, its comments, changed files, commits and checks. Check review comments and press Fix: an agent turns them into commits, and nothing leaves your machine until you push.',
+        how: 'The Branch page holds a pull request with its comments, changed files, commits and checks. Check review comments and press Fix, and an agent turns them into commits. Nothing leaves your machine until you push.',
         links: [{ label: 'Resolve review comments', href: `${SITE.doc('review')}#resolve` }],
       },
       {
         id: 'spend',
         title: 'Control spend',
         need: 'Cost stays visible and capped while agents run.',
-        how: 'Cap what a run or a session can spend, and Goodboy pauses workflows or only warns, as you choose. A monthly cap per provider warns you before you reach it.',
+        how: 'You cap what a run or a session can spend, and choose whether the limit pauses the work or only warns. A monthly cap per provider warns you before you reach it.',
         links: [
           { label: 'Run limits', href: `${SITE.doc('workflows')}#limit` },
           {
@@ -179,12 +180,17 @@ export const ADE_GUIDE = {
       {
         question: 'Is an ADE the same as an agentic IDE?',
         answer:
-          'The names overlap, and no standard says where one ends. Judge the tool by the six questions above and not by its label: parallel runs, isolation, handoff, review, cost control and which agents it runs.',
+          'The names overlap, and no standard says where one ends. Judge the tool by the six questions above, not by its label.',
+      },
+      {
+        question:
+          'Is an agent development environment the same as an agentic development environment?',
+        answer: "Yes. They're two names for the same thing, and both shorten to ADE.",
       },
       {
         question: 'What is the difference between an orchestrator and an ADE?',
         answer:
-          'An orchestrator starts agents and hands out work. An ADE includes that and adds the rest: a separate copy of the code for each agent, shared context, review before merge and spend limits. In Goodboy the Lead is the orchestrating agent, and the app around it is the ADE.',
+          'An orchestrator starts agents and hands out work. An ADE adds the rest: a separate copy of the code for each agent, shared context, review before merge and spend limits. In Goodboy the Lead is the orchestrating agent, and the app around it is the ADE.',
       },
       {
         question: 'Is an ADE the same as an IDE?',

@@ -5,20 +5,20 @@ import type { Guide } from '../Guide';
 export const GLOSSARY_GUIDE = {
   path: SITE.guides.glossary,
   published: '2026-11-25',
-  updated: '2026-12-06',
+  updated: '2026-12-12',
   title: 'Agentic coding glossary: terms and definitions',
   navLabel: GUIDE_NAV.glossary,
   description:
     'Plain definitions of agentic coding terms: session, worktree, branch, Lead, workflow, decision, limit and more, each linked to its guide and docs.',
   summary: 'Short definitions of session, worktree, Lead, workflow, decision and more.',
   definition:
-    'Agentic coding is building software by directing coding agents that read, edit and test code, while you set the goal, decide and review. These are the terms Goodboy uses for it, each with a short definition and a link to the page that explains it.',
+    'Agentic coding is building software by directing coding agents that read, edit and test code, while you set the goal, decide and review. The first list holds the general terms, and the second the words Goodboy uses on screen.',
   sections: [
     {
       id: 'terms',
-      heading: 'Terms',
+      heading: 'Agentic coding terms',
       paragraphs: [
-        'The terms are in alphabetical order. For the bigger picture, start with the guide to the agentic development environment.',
+        'These terms hold for any coding agent, in alphabetical order. For the bigger picture, start with the guide to the agentic development environment.',
       ],
       links: [{ label: 'What is an agentic development environment?', href: SITE.ade }],
       items: [
@@ -26,7 +26,7 @@ export const GLOSSARY_GUIDE = {
           id: 'agent',
           title: 'Agent',
           paragraphs: [
-            'One chat inside a session, with its own provider and model. A coding agent is a tool such as Claude Code, Codex, Cursor, Gemini or Copilot that reads and edits code.',
+            'A coding agent is a tool such as Claude Code or Codex that reads, edits and tests code on your instructions. In Goodboy each agent is one chat inside a session, with its own provider and model.',
           ],
           links: [
             { label: 'Agents', href: SITE.doc('agents') },
@@ -50,27 +50,10 @@ export const GLOSSARY_GUIDE = {
           links: [{ label: 'What is an ADE?', href: SITE.ade }],
         },
         {
-          id: 'artifact',
-          title: 'Artifact',
-          paragraphs: ['A plan, report or wireframe that an agent saves as its own page.'],
-          links: [{ label: 'Artifacts', href: SITE.doc('artifacts') }],
-        },
-        {
-          id: 'board',
-          title: 'Board',
-          paragraphs: [
-            'The page that shows every session of a workspace in lanes by stage: Open, Running, In review, Done and Archive. Sessions that wait on you sit at the top of Running.',
-          ],
-          links: [
-            { label: 'Stage board', href: `${SITE.doc('board')}#stage-board` },
-            { label: 'Run agents in parallel', href: SITE.guides.parallel },
-          ],
-        },
-        {
           id: 'branch',
           title: 'Branch',
           paragraphs: [
-            'The line of commits an agent works on. In Goodboy each branch of a session has its own worktree, its own pull request and its own Branch page.',
+            'The line of commits an agent works on. Each branch ends as its own pull request, and in Goodboy it also gets its own worktree and Branch page.',
           ],
           links: [
             {
@@ -84,7 +67,7 @@ export const GLOSSARY_GUIDE = {
           id: 'context',
           title: 'Context',
           paragraphs: [
-            'What the next agent reads before it starts: the goal, the decisions and the running summary. They travel with the session, so a new agent starts informed instead of from a blank chat.',
+            'Everything an agent sees while it works: your instructions, the files it read, the output of its commands and the chat so far. It lives in the context window and is gone when the session ends.',
           ],
           links: [
             { label: 'Shared context', href: SITE.doc('context') },
@@ -110,6 +93,60 @@ export const GLOSSARY_GUIDE = {
           links: [{ label: 'Context handoff between coding agents', href: SITE.guides.handoff }],
         },
         {
+          id: 'provider',
+          title: 'Provider',
+          paragraphs: [
+            'The company whose model an agent runs on. You sign in with your own plan or key, and the provider bills you.',
+          ],
+          links: [
+            { label: 'Providers', href: SITE.doc('providers') },
+            { label: 'Use several coding agents together', href: SITE.guides.together },
+          ],
+        },
+        {
+          id: 'vibe-coding',
+          title: 'Vibe coding',
+          paragraphs: [
+            'Prompting an agent and accepting what it writes without reading the code closely. Agentic coding keeps the review step.',
+          ],
+          links: [{ label: 'What is an ADE?', href: SITE.ade }],
+        },
+        {
+          id: 'worktree',
+          title: 'Worktree',
+          paragraphs: [
+            'A second working folder for the same repository, checked out on its own branch. It lets agents edit in parallel without touching each other or your checkout.',
+          ],
+          links: [
+            { label: 'Worktrees', href: `${SITE.doc('workspace')}#worktrees` },
+            { label: 'Git worktrees for coding agents', href: SITE.guides.worktrees },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'goodboy-terms',
+      heading: 'Terms in Goodboy',
+      paragraphs: ['These are the words the app uses on screen, in alphabetical order.'],
+      items: [
+        {
+          id: 'artifact',
+          title: 'Artifact',
+          paragraphs: ['A plan, report or wireframe that an agent saves as its own page.'],
+          links: [{ label: 'Artifacts', href: SITE.doc('artifacts') }],
+        },
+        {
+          id: 'board',
+          title: 'Board',
+          paragraphs: [
+            'The page that shows every session of a workspace in lanes by stage: Open, Running, In review, Done and Archive. Sessions that wait on you sit at the top of Running.',
+          ],
+          links: [
+            { label: 'Stage board', href: `${SITE.doc('board')}#stage-board` },
+            { label: 'Run agents in parallel', href: SITE.guides.parallel },
+          ],
+        },
+        {
           id: 'decision',
           title: 'Decision',
           paragraphs: [
@@ -121,7 +158,7 @@ export const GLOSSARY_GUIDE = {
           id: 'lead',
           title: 'Lead',
           paragraphs: [
-            'The agent that plans a run, hands the work to helpers and asks you only for what your permission rows say. The Lead never writes code.',
+            'The agent that plans a run and hands the work to helpers. It answers questions and reads the code itself, fixes a typo itself and asks you only when your level of initiative says so.',
           ],
           links: [{ label: 'Lead', href: `${SITE.doc('agents')}#lead` }],
         },
@@ -164,7 +201,7 @@ export const GLOSSARY_GUIDE = {
           id: 'needs-you',
           title: 'Needs you',
           paragraphs: [
-            'The row of cards at the top of the board, one for each session that waits on you. A click opens the session at the point that needs you.',
+            'The cards at the top of the Running lane, one for each session that waits on you, oldest first. A click opens the session at the point that needs you.',
           ],
           links: [{ label: 'Needs you', href: `${SITE.doc('board')}#needs-you` }],
         },
@@ -196,17 +233,6 @@ export const GLOSSARY_GUIDE = {
           ],
         },
         {
-          id: 'provider',
-          title: 'Provider',
-          paragraphs: [
-            'Where the model of an agent runs, such as Claude, Codex, Cursor, Gemini or Copilot. You sign in to each from the app and keep your plan with it.',
-          ],
-          links: [
-            { label: 'Providers', href: SITE.doc('providers') },
-            { label: 'Use several coding agents together', href: SITE.guides.together },
-          ],
-        },
-        {
           id: 'resolve',
           title: 'Resolve',
           paragraphs: [
@@ -221,7 +247,7 @@ export const GLOSSARY_GUIDE = {
           id: 'role',
           title: 'Role',
           paragraphs: [
-            'The job of an agent. A role sets its instructions, its default model and what it hands back. Goodboy has Scout, Debug, Plan, Implement, Review, Test, Resolve, Docs and Generalist.',
+            'The job of an agent. A role sets its instructions and what it hands back. Goodboy has Scout, Debug, Plan, Implement, Review, Test, Resolve, Docs and Generalist.',
           ],
           links: [{ label: 'Roles', href: `${SITE.doc('agents')}#roles` }],
         },
@@ -229,7 +255,7 @@ export const GLOSSARY_GUIDE = {
           id: 'run',
           title: 'Run',
           paragraphs: [
-            'One go at a goal inside a session, started as a workflow, a single agent or the Lead.',
+            'One go at a goal inside a session. Every run starts with a Lead, which may follow a workflow you picked.',
           ],
           links: [{ label: 'Start a run', href: `${SITE.doc('start')}#start-a-run` }],
         },
@@ -251,14 +277,6 @@ export const GLOSSARY_GUIDE = {
           ],
         },
         {
-          id: 'vibe-coding',
-          title: 'Vibe coding',
-          paragraphs: [
-            'Prompting an agent and accepting what it writes without reading the code closely. Agentic coding keeps the review step.',
-          ],
-          links: [{ label: 'What is an ADE?', href: SITE.ade }],
-        },
-        {
           id: 'workflow',
           title: 'Workflow',
           paragraphs: [
@@ -276,17 +294,6 @@ export const GLOSSARY_GUIDE = {
             'Where you work, named after what you work on. It holds your folders and your sessions.',
           ],
           links: [{ label: 'Workspaces and folders', href: SITE.doc('workspace') }],
-        },
-        {
-          id: 'worktree',
-          title: 'Worktree',
-          paragraphs: [
-            'A second working folder for the same repository, checked out on its own branch. It lets agents edit in parallel without touching each other or your checkout.',
-          ],
-          links: [
-            { label: 'Worktrees', href: `${SITE.doc('workspace')}#worktrees` },
-            { label: 'Git worktrees for coding agents', href: SITE.guides.worktrees },
-          ],
         },
       ],
     },

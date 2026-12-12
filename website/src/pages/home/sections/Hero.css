@@ -1,5 +1,5 @@
 .hero {
-  padding-block: 40px 56px;
+  padding-block: 24px 32px;
 }
 
 .heroCopy {
@@ -9,6 +9,10 @@
 
 .heroCopy .eyebrow {
   margin-bottom: 16px;
+}
+
+.heroCopy .display {
+  max-width: none;
 }
 
 .heroCopy .lead {
@@ -47,7 +51,7 @@
 }
 
 .heroFrame {
-  margin-top: 24px;
+  margin-top: 16px;
 }
 
 .rise {
@@ -109,4 +113,15 @@
 
 .heroLine {
   display: block;
+}
+
+@media (max-width: 600px) {
+  .heroCopy .display {
+    font-size: 30px;
+    line-height: 34px;
+  }
+
+  .heroLine {
+    display: inline;
+  }
 }

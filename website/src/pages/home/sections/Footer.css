@@ -163,4 +163,23 @@
   .footerLegalLinks {
     justify-content: flex-start;
   }
+  .footerColumns {
+    gap: 24px 16px;
+  }
+  .footerColumns > .footerColumn {
+    grid-column: 1;
+  }
+  .footerColumns > .footerColumn[aria-label='Guides'] {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+  .footerColumn {
+    gap: 4px;
+  }
+  .footerColumn a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    line-height: 22px;
+  }
 }

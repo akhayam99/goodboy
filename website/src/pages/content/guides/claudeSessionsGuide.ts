@@ -5,14 +5,14 @@ import type { Guide } from '../Guide';
 export const CLAUDE_SESSIONS_GUIDE = {
   path: SITE.guides.claudeSessions,
   published: '2026-12-06',
-  updated: '2026-12-06',
+  updated: '2026-12-12',
   title: 'How to run multiple Claude Code sessions at once',
   navLabel: GUIDE_NAV.claudeSessions,
   description:
     'Run several Claude Code sessions in parallel: a git worktree and a branch per session, the commands to start them, and what breaks after the second one.',
   summary: 'The commands to start each session in its own worktree, and what goes wrong next.',
   definition:
-    'To run several Claude Code sessions at once, start each one in its own git worktree, on its own branch, in its own terminal. Running claude --worktree with a name creates the worktree and the branch in one command. Starting them is the easy part. After the second session, the trouble is ports, shared databases, one usage limit for all of them and a pile of diffs to review.',
+    'To run several Claude Code sessions at once, start each one in its own git worktree, on its own branch, in its own terminal. Running claude --worktree with a name creates the worktree and the branch in one command.',
   sections: [
     {
       id: 'one-folder',
@@ -39,11 +39,11 @@ export const CLAUDE_SESSIONS_GUIDE = {
           command: 'claude --worktree refund-rounding --name "refund rounding"',
         },
         {
-          text: "A fresh worktree is a clean checkout, so git-ignored files like .env.local and your installed dependencies aren't there. Claude Code moves only its own session into the worktree, not your shell, so open another terminal, go into the worktree, copy the files the task needs and install before the agent runs tests.",
+          text: 'A fresh worktree has no git-ignored files like .env.local and no installed dependencies. Your shell stays in the repository root, so open a terminal in the worktree, copy what the task needs and install.',
           command: 'cd .claude/worktrees/webhook-retry\ncp ../../../.env.local .\npnpm install',
         },
         {
-          text: "If a task starts a dev server, give each session its own port, or the second server finds the port taken. This works when your dev server reads PORT. If it doesn't, pass the port the way your framework expects.",
+          text: 'If a task starts a dev server, give each session its own port. This works when your dev server reads PORT. Otherwise, pass the port the way your framework expects.',
           command: 'PORT=3001 pnpm dev',
         },
         {
@@ -75,11 +75,40 @@ export const CLAUDE_SESSIONS_GUIDE = {
     {
       id: 'what-goes-wrong',
       heading: 'What goes wrong after the second session',
-      paragraphs: [
-        "A worktree keeps the files apart and nothing else. Two sessions still share your ports, your local database, your queues and caches. If both tasks write to the same database, they see each other's data, so point each one at its own test data.",
-        'Every session draws on the same Claude plan. More sessions reach the limit sooner, and when the plan runs out, they all stop at once.',
-        "The sessions don't know about each other. A decision you make in one never reaches the next, so rules every session must follow belong in the CLAUDE.md of the repository, where each worktree reads it.",
-        'Then the reviews pile up. Each session ends in a diff you have to read, and two branches that change the same lines still conflict when you merge them. Start with two or three sessions, and add one only when you keep up with the reviews.',
+      paragraphs: ['Starting the sessions is the easy part. These four problems show up next.'],
+      items: [
+        {
+          id: 'shared-services',
+          title: 'Ports and databases stay shared',
+          paragraphs: [
+            "A worktree keeps the files apart and nothing else. If two tasks write to the same local database, they see each other's data, so point each one at its own test data.",
+          ],
+          links: [],
+        },
+        {
+          id: 'one-plan',
+          title: 'One usage limit for all of them',
+          paragraphs: [
+            'Every session draws on the same Claude plan. More sessions reach the limit sooner, and when it runs out they all stop at once.',
+          ],
+          links: [],
+        },
+        {
+          id: 'no-shared-context',
+          title: "Sessions don't know about each other",
+          paragraphs: [
+            'A decision you make in one never reaches the next. Rules every session must follow belong in the CLAUDE.md of the repository, which each worktree reads.',
+          ],
+          links: [],
+        },
+        {
+          id: 'reviews-pile-up',
+          title: 'Reviews pile up',
+          paragraphs: [
+            'Each session ends in a diff to read, and two branches that change the same lines still conflict at merge. Start with two or three sessions, and add one only when you keep up.',
+          ],
+          links: [],
+        },
       ],
       links: [
         { label: 'AGENTS.md vs CLAUDE.md', href: SITE.guides.agentsMd },
@@ -97,7 +126,7 @@ export const CLAUDE_SESSIONS_GUIDE = {
           id: 'session-per-goal',
           title: 'A session for each goal',
           paragraphs: [
-            'Write the goal or pick an issue and press Start. A Lead plans the run and starts the agents it needs. Each branch gets its own worktree, so two sessions can work on the same repository at the same time.',
+            'Write the goal or pick an issue and press Start. A Lead plans the run, starts the agents it needs and gives each branch its own worktree.',
           ],
           links: [
             { label: 'Start a run', href: `${SITE.doc('start')}#start-a-run` },
@@ -123,13 +152,13 @@ export const CLAUDE_SESSIONS_GUIDE = {
           paragraphs: [
             'The Monitoring panel lists every port in use and which process holds it, and warns when a port is also open in another worktree.',
           ],
-          links: [{ label: 'Monitoring', href: `${SITE.doc('workspace')}#ports` }],
+          links: [{ label: 'Monitoring', href: `${SITE.doc('workspace')}#monitoring` }],
         },
         {
           id: 'needs-you',
           title: 'The session that needs you comes first',
           paragraphs: [
-            'A session that waits on you moves to the top of the Running lane, with the question or the reason and how long it has waited. A click opens the session on its Overview, where the question or the plan that waits is one more click away.',
+            'A session that waits on you moves to the top of the Running lane, with the question or the reason and how long it has waited.',
           ],
           links: [{ label: 'Needs you', href: `${SITE.doc('board')}#needs-you` }],
         },
@@ -164,7 +193,7 @@ export const CLAUDE_SESSIONS_GUIDE = {
       {
         question: 'Can I run multiple Claude Code sessions at the same time?',
         answer:
-          'Yes. Start each one in its own terminal with claude --worktree and a name, so each session works in its own folder on its own branch.',
+          'Yes. Start each one in its own terminal with claude --worktree and a name, so each works in its own folder on its own branch.',
       },
       {
         question: 'Do multiple Claude Code sessions share one usage limit?',

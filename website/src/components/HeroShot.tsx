@@ -3,7 +3,7 @@ import { HERO_SOURCE } from '../lib/HERO_SOURCE';
 import { MockStage } from '../mocks/MockStage';
 
 const ALT =
-  'Goodboy with the Harborline session Stop retried webhooks posting a second credit open on its Overview. Projects lists notify-relay, where pull request 61 asks you a question and pull request 57 is in review, and payments-api, where pull request 318 is ready to merge while a load test runs. Activity shows agents on Sonnet 5.5, GPT-6.2 Sol and Kimi K3. Beside it, the built-in browser shows the Harborline checkout with the Pay button picked and the request Show the pending refund badge next to the total ready to send to a new Lead, above a terminal running the dev server.';
+  'Goodboy with two Harborline sessions open side by side. On the left, HBL-415, Speed up the payout export for large merchants, is open on its chat with the Lead. The user asks to speed up the payout export with a test and a review. The agents card reads 3 agents, 3 of 3 done: the Tester on Claude Haiku 5.5 timed the export at 94 s, the Implementer on Claude Sonnet 5.5 streamed the rows so the test runs in 6 s, and the Reviewer on Codex GPT-5.5 asked for no changes. The Lead replies that the export is ready to push. On the right, the session Stop retried webhooks posting a second credit is open on its Overview with its goal, ticket HBL-412, $3.47 spent, 5h 48m of agent time and its projects payments-api and notify-relay with their pull requests.';
 
 export const HeroShot = () => (
   <MockStage className="heroShot" label="Goodboy, the app" isHero>
