@@ -15,7 +15,6 @@ import { placeFloating, type FloatingCoords, type FloatingSide } from '../placeF
 import { glyphsOfShortcut } from '../shortcutGlyphs';
 import { TooltipTriggerContext } from '../tooltipTriggerContext';
 import { useTooltipDelay } from '../useTooltipDelay';
-import { tooltipFocusMute } from '../tooltipFocusMute';
 import { useTooltipQuiet } from '../useTooltipQuiet';
 import { TooltipBubble } from './TooltipBubble';
 
@@ -83,7 +82,7 @@ export const Tooltip = ({
   const hasContent =
     content !== undefined && content !== null && content !== false && content !== '';
   const anchorRef = useRef<HTMLElement>(null);
-  const { isNested, isQuiet, isQuietNow } = useTooltipQuiet({ isSuppressed, anchorRef });
+  const { isNested, isQuiet, isQuietNow, isMuted } = useTooltipQuiet({ isSuppressed, anchorRef });
   const visible = (isHovered || isOpen) && !isQuiet && hasContent;
   const isRestRequired = restDelayMs !== undefined;
   const [coords, setCoords] = useState<FloatingCoords | null>(null);
@@ -145,7 +144,7 @@ export const Tooltip = ({
   };
 
   const focus = (target: EventTarget) => {
-    if (isRestRequired || tooltipFocusMute.isMuted()) {
+    if (isRestRequired || isMuted()) {
       return;
     }
     if (isPointerDownRef.current) {
