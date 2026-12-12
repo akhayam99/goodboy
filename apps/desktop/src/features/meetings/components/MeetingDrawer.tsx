@@ -79,6 +79,7 @@ export const MeetingDrawer = ({ meetingId, fromEventId, notice, onClose }: Props
           detail={detail}
           isDeleted={isDeleted}
           prepare={prepare}
+          layout="tabs"
         />
       </div>
     </DrawerFrame>

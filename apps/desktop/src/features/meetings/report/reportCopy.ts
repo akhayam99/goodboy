@@ -31,6 +31,10 @@ export const REPORT_COPY = {
   writingLabel: 'Writing report',
   stopLabel: 'Stop',
   undoLabel: 'Undo',
+  retryLabel: 'Retry report',
+  writeAgainLabel: 'Write again',
+  copyReportLabel: 'Copy report',
+  keptLine: 'Your earlier report is kept.',
   nothingSentLine: 'Nothing is sent until you press Write report.',
   askedLabel: 'You asked',
   sectionTitles: {

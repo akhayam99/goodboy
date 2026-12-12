@@ -218,8 +218,9 @@ describe('the meeting page history', () => {
 });
 
 describe('the meeting drawer', () => {
-  it('opens one page with notes, transcript and report and no tabs', async () => {
+  it('opens on the Report tab with Notes and Transcript one click away', async () => {
     const acme = await meetingOf({ event: ACME });
+    await seedTranscript({ meetingId: acme });
     useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
     render(<DrawerHost slot="detail" />);
 
@@ -229,9 +230,17 @@ describe('the meeting drawer', () => {
     await waitFor(() => expect(pageTitle()).toBe('Acme onboarding'));
 
     expect(drawerPayload()).toEqual({ meetingId: acme, fromEventId: null });
-    expect(screen.queryByRole('tab')).toBeNull();
-    expect(await screen.findByRole('heading', { name: 'Transcript' })).toBeTruthy();
-    screen.getByRole('heading', { name: 'Report' });
+    expect((await screen.findAllByRole('tab')).map((tab) => tab.textContent)).toEqual([
+      'Report',
+      'Notes',
+      'Transcript',
+    ]);
+    expect(screen.getByRole('tab', { name: 'Report' }).getAttribute('aria-selected')).toBe('true');
+    await screen.findByRole('button', { name: 'Write report' });
+    expect(screen.queryByText(SPOKEN)).toBeNull();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Transcript' }));
+    await screen.findByText(SPOKEN);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open the meeting page' }));
 
@@ -240,6 +249,56 @@ describe('the meeting drawer', () => {
       kind: 'meeting',
       meetingId: acme,
     });
+  });
+
+  it('counts the notes on their tab and moves between tabs with the arrow keys', async () => {
+    const acme = await meetingOf({ event: ACME });
+    await useAppStore.getState().addMeetingNote({
+      workspaceId: useAppStore.getState().currentWorkspaceId ?? nextWorkspaceId(),
+      meetingId: acme,
+      text: 'Ask Teo about payments-api',
+      now: NOW,
+    });
+    useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
+    render(<DrawerHost slot="detail" />);
+    await act(() =>
+      useAppStore.getState().openMeetingDrawer({ meetingId: acme, fromEventId: null }),
+    );
+
+    const notes = await screen.findByRole('tab', { name: /^Notes/ });
+    expect(notes.textContent).toBe('Notes1');
+    act(() => notes.focus());
+    fireEvent.click(notes);
+    await screen.findByText('Ask Teo about payments-api');
+
+    fireEvent.keyDown(notes, { key: 'ArrowRight' });
+
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Transcript' }).getAttribute('aria-selected')).toBe(
+        'true',
+      ),
+    );
+  });
+
+  it('keeps what you typed in a report question while you read the transcript', async () => {
+    const acme = await meetingOf({ event: ACME });
+    await seedTranscript({ meetingId: acme });
+    useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
+    render(<DrawerHost slot="detail" />);
+    await act(() =>
+      useAppStore.getState().openMeetingDrawer({ meetingId: acme, fromEventId: null }),
+    );
+    const field = await screen.findByRole('textbox', { name: 'What should the report cover?' });
+    fireEvent.change(field, { target: { value: 'Northwind risks' } });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Transcript' }));
+    await screen.findByText(SPOKEN);
+    fireEvent.click(screen.getByRole('tab', { name: 'Report' }));
+
+    expect(screen.getByRole('textbox', { name: 'What should the report cover?' })).toHaveProperty(
+      'value',
+      'Northwind risks',
+    );
   });
 
   it('drops a late load for a meeting the drawer no longer shows', async () => {
@@ -299,6 +358,7 @@ describe('the meeting drawer', () => {
     await act(() =>
       useAppStore.getState().openMeetingDrawer({ meetingId: acme, fromEventId: null }),
     );
+    fireEvent.click(await screen.findByRole('tab', { name: 'Transcript' }));
     await screen.findByText(SPOKEN);
     fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
     await act(async () => undefined);
@@ -353,6 +413,7 @@ describe('the meeting drawer', () => {
 
     await waitFor(() => expect(pageTitle()).toBe('Northwind kickoff'));
     expect(await readMeeting({ db: storySqlite(), meetingId: northwind })).not.toBeNull();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Transcript' }));
     await screen.findByText(SPOKEN);
   });
 });

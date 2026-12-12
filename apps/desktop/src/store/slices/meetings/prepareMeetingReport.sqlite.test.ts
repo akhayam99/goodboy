@@ -150,6 +150,11 @@ const errorTitles = () =>
     .notifications.filter((notification) => notification.kind === 'error')
     .map((notification) => notification.title);
 
+const failureOf = () =>
+  useAppStore
+    .getState()
+    .notifications.find((notification) => notification.title === 'Report failed');
+
 type ReportArgs = Readonly<Record<string, unknown>>;
 
 const reportCalls = (): ReadonlyArray<ReportArgs> =>
@@ -311,6 +316,40 @@ describe('prepare report', () => {
     await vi.waitFor(() => {
       expect(errorTitles()).toContain('Report failed');
     });
+  });
+
+  it('keeps the failure unread for a toast while the meeting is closed', async () => {
+    const meetingId = await openedMeetingId();
+    await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
+    useAppStore.setState({ meetingsView: { kind: 'list' }, drawer: null, drawerBack: null });
+    stubReply({ stdout: '', exitCode: 1, stderr: 'Credit balance is too low' });
+
+    const result = await useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
+
+    expect(result.isOk).toBe(false);
+    await vi.waitFor(() => {
+      expect(failureOf()?.read).toBe(false);
+    });
+    expect(failureOf()?.body).toContain('Credit balance is too low');
+  });
+
+  it('stores the failure as read while the meeting is open, so the card is the one place it shows', async () => {
+    const meetingId = await openedMeetingId();
+    await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
+    useAppStore.setState({ meetingsView: { kind: 'meeting', meetingId } });
+    stubReply({ stdout: '', exitCode: 1, stderr: 'Credit balance is too low' });
+
+    const result = await useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
+
+    expect(result.isOk ? '' : String(result.error)).toContain('Credit balance is too low');
+    await vi.waitFor(() => {
+      expect(failureOf()?.read).toBe(true);
+    });
+    expect(failureOf()?.body).toContain('Credit balance is too low');
   });
 
   it('shows nothing partial when the reply is not valid JSON', async () => {

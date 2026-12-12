@@ -273,7 +273,7 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 - **The Meetings page**: Meetings lists every meeting that holds notes, a transcript or a report, newest first.
 - **The meeting page**: Open meeting in a calendar event drawer swaps the drawer for the meeting, and the week stays beside it.
 - **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
-- **Transcript**: The Transcript section shows the lines in the order they were said, with the time in the meeting.
+- **Transcript**: The Transcript tab starts with a find field that keeps only the lines that match, in every call.
 - **Copy and delete**: Copy meeting copies the title, the report, the notes and the transcript as text.
 - **Settings**: Settings has a Meetings group with two rows.
 
@@ -285,9 +285,9 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 
 Turn the transcript of a call into a short report, with its decisions and actions, in one request that you start.
 
-- **Write report**: Write report sits at the top of the Report rail on the meeting page.
+- **Write report**: Write report sits in the Report tab of the meeting.
 - **Long calls**: Goodboy cuts a call longer than one request holds by time, gets an answer for each part and joins the answers in order.
-- **When it fails**: A failed request shows Report failed and the reason, for example that you are signed out or out of quota.
+- **When it fails**: A failed request shows its reason under the card, for example that you are signed out or out of quota.
 - **Actions**: Each action in the report can become a todo linked to the meeting, or a session.
 
 [More on meeting report](docs/features/meeting-report.md)
