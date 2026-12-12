@@ -18,7 +18,13 @@ import {
 import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
 import { sceneInvoke } from '../../../../../test/sceneInvoke';
 import { STORY_QUESTION } from '../../scenes/story/storyContent';
-import { STORY_PLANNER_ID, STORY_SESSION_ID, seedStoryWorld } from '../../scenes/story/storyWorld';
+import {
+  STORY_PLANNER_ID,
+  STORY_ROOT_ID,
+  STORY_SESSION_ID,
+  seedStoryWorld,
+} from '../../scenes/story/storyWorld';
+import { turnAgentsOf } from '../../../../../features/auto/chat/turnAgentsOf';
 import { DEMO_REPLIES } from './demoReplies';
 import { WAIT_CAP_MS } from './capCues';
 import { createReplyRuns } from './createReplyRuns';
@@ -119,5 +125,32 @@ describe('the story-start frame that the direction chapter carries on', () => {
     await answerTheQuestion();
     vi.advanceTimersByTime(GENERIC_PLAN_WAIT_MS);
     expect(plans()).toHaveLength(0);
+  });
+
+  it('puts the planner card after the Lead brief, so a handoff never lands above what is read', async () => {
+    const workspaceId = store.getState().currentWorkspaceId;
+    if (workspaceId === null) {
+      throw new Error('no workspace');
+    }
+    await store.getState().startSessionFromDraft({
+      workspaceId,
+      start: { kind: 'workflow-run', goal: 'Fix HBL-412', run: async () => undefined },
+    });
+    const brief = store.getState().transcripts[STORY_ROOT_ID]?.[0];
+    if (brief === undefined || !('at' in brief)) {
+      throw new Error('no brief');
+    }
+    expect(store.getState().autoTreeViews?.[STORY_SESSION_ID]?.[0]?.delegations).toEqual([]);
+    vi.advanceTimersByTime(WAIT_CAP_MS * 4);
+    const view = store.getState().autoTreeViews?.[STORY_SESSION_ID]?.[0];
+    if (view === undefined) {
+      throw new Error('no view');
+    }
+    expect(view.delegations.length).toBeGreaterThan(0);
+    const cards = turnAgentsOf({ view });
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) {
+      expect(card.beforeMs).toBeGreaterThan(Date.parse(brief.at));
+    }
   });
 });

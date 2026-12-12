@@ -94,7 +94,13 @@ export const storyStartCues = (): ReadonlyArray<DemoCue> => {
         patchAutoView({
           store,
           sessionId: STORY_SESSION_ID,
-          patch: ({ view }) => ({ ...view, delegations }),
+          patch: ({ view }) => ({
+            ...view,
+            delegations: delegations.map((delegation) => ({
+              ...delegation,
+              createdAt: Date.parse(at),
+            })),
+          }),
         });
       },
     },

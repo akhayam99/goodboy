@@ -43,6 +43,7 @@ beforeEach(async () => {
   });
   seedStoryReview();
   installStoryReview({ store });
+  store.setState({ historyRuns: {} });
 });
 
 afterEach(() => {
@@ -132,8 +133,18 @@ describe('rebasing and pushing the reviewed fix', () => {
       mountId: STORY_REVIEW_MOUNT_ID,
     });
 
-  it('works on the rebase for 1.5 s, then records a run that still sits ahead of origin', async () => {
+  it('records the rebased run in the move that applies the fix, so the page lands with it', async () => {
+    expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]).toBeUndefined();
     await fixAndApply();
+    expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]).toMatchObject({
+      origin: 'rebase',
+      phase: 'applied',
+      stop: null,
+    });
+    expect(store.getState().drawer).toBeNull();
+  });
+
+  it('works on the rebase for 1.5 s, then records a run that still sits ahead of origin', async () => {
     expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]).toBeUndefined();
     const pending = rebase();
     await vi.advanceTimersByTimeAsync(1499);
@@ -150,7 +161,6 @@ describe('rebasing and pushing the reviewed fix', () => {
   });
 
   it('drops the rebase when the demo restarts while it works', async () => {
-    await fixAndApply();
     const pending = rebase();
     await vi.advanceTimersByTimeAsync(700);
     demoRuns.cancelAll();

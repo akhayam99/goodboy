@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { X } from '@goodboy/ui/icons';
-import { Button, IconButton, Notice } from '@goodboy/ui';
+import { Button, cn, IconButton, Notice } from '@goodboy/ui';
 import type { ActionRun } from '../../store/slices/action-runs/types';
 import { NAMES } from '../utils/names';
 
@@ -14,7 +14,10 @@ type Props = {
   readonly failureHint?: ReactNode;
   readonly failureDetail?: ReactNode;
   readonly canRetry?: boolean;
+  readonly isReservingDone?: boolean;
 };
+
+const RESERVED_TEXT = '\u00a0';
 
 export const ActionRunLine = ({
   run,
@@ -26,16 +29,25 @@ export const ActionRunLine = ({
   failureHint = null,
   failureDetail = null,
   canRetry = true,
+  isReservingDone = false,
 }: Props) => {
-  if (run === null || run.phase === 'pending' || run.message === null) {
+  const isReserved = isReservingDone && run?.phase === 'pending';
+  if (run === null || (!isReserved && (run.phase === 'pending' || run.message === null))) {
     return null;
   }
   return (
     <div className="flex w-full min-w-0 flex-col items-end gap-1 self-stretch text-meta">
-      {run.phase === 'done' ? (
-        <div role="status" className="flex min-w-0 items-center gap-1">
-          <p className="min-w-0 text-right text-foreground">{run.message}</p>
-          {doneActions}
+      {run.phase === 'done' || isReserved ? (
+        <div
+          role={isReserved ? undefined : 'status'}
+          aria-hidden={isReserved ? true : undefined}
+          data-slot={isReserved ? 'action-run-reserve' : undefined}
+          className={cn('flex min-w-0 items-center gap-1', isReserved && 'invisible')}
+        >
+          <p className="min-w-0 text-right text-foreground">
+            {isReserved ? RESERVED_TEXT : run.message}
+          </p>
+          {isReserved ? null : doneActions}
           <IconButton
             icon={X}
             label={NAMES.dismissNotice}

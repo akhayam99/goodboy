@@ -139,6 +139,9 @@ unmounts.
   `ActionRunLine` (under `ActionStatusLine`) shows the `doneLabel` sentence with a
   dismiss button until the next action; a run returning `'unchanged'` (a rebase that
   stopped or went to the history rewriter) shows none.
+  While the action runs, `ActionStatusLine` holds that line's place with an
+  invisible row (`isReservingDone`), so the sentence lands in the space it already
+  has and the page below does not move; an action without a `doneLabel` holds none.
 - The controls set `isOutcomeShown` and `hasRunSurface` on the env, so a pull
   request write failing with a surface mounted is logged as a read row with no
   toast, and Merge and Mark ready skip their toast; the palette keeps them.

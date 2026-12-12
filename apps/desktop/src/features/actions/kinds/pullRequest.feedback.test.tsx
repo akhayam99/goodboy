@@ -171,6 +171,33 @@ describe('a pull request action reports its outcome on one channel', () => {
     expect(store.getState().notifications).toEqual([]);
   });
 
+  it('holds the done line place while the action runs, so the line lands without a push', async () => {
+    seed({ state: 'draft' });
+    let finish: () => void = () => undefined;
+    const finished = new Promise<{ stdout: string; stderr: string; exitCode: number }>((done) => {
+      finish = () => done({ stdout: '', stderr: '', exitCode: 0 });
+    });
+    stubStoryInvoke({ gh_run: () => finished });
+    const view = render(
+      <PullRequestSurface sessionId={SESSION.id} actionId="pullRequest.markReady" />,
+    );
+    expect(view.container.querySelector('[data-slot="action-run-reserve"]')).toBeNull();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Run the action' }));
+    });
+
+    const reserve = view.container.querySelector('[data-slot="action-run-reserve"]');
+    expect(reserve).not.toBeNull();
+    expect(reserve?.getAttribute('aria-hidden')).toBe('true');
+    expect(screen.queryByRole('status')).toBeNull();
+    await act(async () => finish());
+
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toContain('Marked #318 ready for review.');
+    expect(view.container.querySelector('[data-slot="action-run-reserve"]')).toBeNull();
+  });
+
   it('keeps a Follow link to the pull request tab in the done line', async () => {
     seed({ state: 'draft' });
     stubStoryInvoke({ gh_run: { stdout: '', stderr: '', exitCode: 0 } });

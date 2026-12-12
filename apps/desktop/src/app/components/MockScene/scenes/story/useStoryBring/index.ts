@@ -26,6 +26,7 @@ const SETTLE_FRAMES = 2;
 type SceneStatus = {
   readonly isReady: boolean;
   readonly isLanded: boolean;
+  readonly isListed: boolean;
 };
 
 type WaitParams = {
@@ -76,6 +77,7 @@ const isPlainEnter = ({ event }: EnterParams): boolean =>
 export const useStoryBring = (): SceneStatus => {
   const [isReady, setIsReady] = useState(false);
   const [isLanded, setIsLanded] = useState(false);
+  const [isListed, setIsListed] = useState(false);
   const isLandedRef = useRef(false);
   const isLeavingRef = useRef(false);
 
@@ -132,6 +134,7 @@ export const useStoryBring = (): SceneStatus => {
         return;
       }
       await waitFrames();
+      setIsListed(true);
       const button = document.querySelector<HTMLElement>(LEAVE);
       isLeavingRef.current = true;
       button?.click();
@@ -209,5 +212,5 @@ export const useStoryBring = (): SceneStatus => {
     };
   }, [isReady]);
 
-  return { isReady, isLanded };
+  return { isReady, isLanded, isListed };
 };

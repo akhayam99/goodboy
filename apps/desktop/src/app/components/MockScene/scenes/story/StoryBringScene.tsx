@@ -7,7 +7,7 @@ const WIZARD_MOTION =
   '*:not([aria-label="Goodboy setup"]), *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }';
 
 export const StoryBringScene = () => {
-  const { isReady, isLanded } = useStoryBring();
+  const { isReady, isLanded, isListed } = useStoryBring();
   if (!isReady) {
     return null;
   }
@@ -15,10 +15,13 @@ export const StoryBringScene = () => {
     <>
       <style>{WIZARD_MOTION}</style>
       {isLanded ? (
-        <>
+        <div
+          data-slot="story-app"
+          style={{ display: 'contents', visibility: isListed ? 'visible' : 'hidden' }}
+        >
           <NewSessionBridge />
           <AppFrame view="inbox" hasPane hasDraft />
-        </>
+        </div>
       ) : null}
       <OnboardingWizard />
     </>
