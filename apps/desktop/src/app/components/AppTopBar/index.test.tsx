@@ -294,16 +294,18 @@ describe('AppTopBar', () => {
     expect(center.textContent).toContain('Search or run');
   });
 
-  it('pairs the theme switch with the bell after the status chips', () => {
+  it('puts the theme switch, the material switch and the bell after the status chips', () => {
     const { container } = renderBar();
     const right = zoneOf({ container, name: 'end' });
     const theme = screen.getByRole('button', { name: /^Switch to (light|dark) theme$/ });
+    const material = screen.getByRole('button', { name: /^Make surfaces (translucent|solid)$/ });
     const bell = screen.getByTestId('notification-center');
     const controls = right.lastElementChild;
 
     expect(right.firstElementChild?.getAttribute('data-top-bar-group')).toBe('status');
     expect(controls?.getAttribute('data-top-bar-group')).toBe('controls');
-    expect(controls?.firstElementChild?.contains(theme)).toBe(true);
+    expect(controls?.children[0]?.contains(theme)).toBe(true);
+    expect(controls?.children[1]?.contains(material)).toBe(true);
     expect(controls?.lastElementChild).toBe(bell);
   });
 

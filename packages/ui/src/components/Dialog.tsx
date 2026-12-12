@@ -17,7 +17,7 @@ export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 export type DialogSurface = 'floating' | 'screen';
 
 const SURFACE: Record<DialogSurface, string> = {
-  floating: 'bg-floating',
+  floating: 'material-floating',
   screen: 'bg-background',
 };
 

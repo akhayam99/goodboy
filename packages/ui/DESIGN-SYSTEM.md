@@ -97,7 +97,26 @@ top bar and the left column, and only `AppShell` (and the c02 levels scene that
 stands in for it) paints it; the sheet, the session rail and every drawer stay
 opaque and flat. The boot splash and the Welcome cover that follows it paint
 `bg-backdrop-cover`, the same chrome, so the handoff has no seam. No glow sits
-behind the window.
+behind the window, unless the glass material is on.
+
+**Glass material.** The top bar switch next to the theme puts
+`data-material="glass"` on the root (off by default, kept in local storage like
+the theme). The material lives in tokens and two utilities, never per call
+site. `bg-backdrop` paints `--material-chrome`, chrome at 50%, over
+`--material-underlay`, two soft tints (`--material-tint`, `--material-tint-far`)
+on the surround, so the top bar, the left column and the footer read as one
+tinted pane. `material-floating` is the fill of `FLOATING_SURFACE` and of the
+floating `Dialog`: floating at 82% in dark and 85% in light, with a 28px blur and
+1.8 saturation behind it, so a menu over cards frosts them. The sheet, panels,
+cards and drawers stay opaque: they hold what you read. Glass brightens
+`frame-edge` and `floating-edge` and gives `shadow-lg` and `shadow-xl` a top
+highlight, so every edge catches light. Every text token stays at 4.5:1 on the
+floating material over the page, a panel, a card and a filled primary button,
+and on the frame over both tints (`glass-material-contrast.test.ts`). With
+reduced transparency, reduced motion or forced colors the material falls back
+to the opaque chrome and floating fills with no blur. Without native window
+vibrancy the underlay is painted by the page; real see-through to the desktop
+needs a transparent window with a native effect behind it.
 
 `drawer` sits beside the page surface, not on the ladder: a right drawer is its
 own container next to the sheet and is painted one step quieter than

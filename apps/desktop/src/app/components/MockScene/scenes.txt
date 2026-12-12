@@ -395,6 +395,10 @@ frame-first-lap-notice
 frame-studio-impact
 frame-studio-workflows
 git-review-cards
+glass-on-dark
+glass-on-light
+glass-solid-dark
+glass-solid-light
 guide
 guide-legend
 guide-shell
