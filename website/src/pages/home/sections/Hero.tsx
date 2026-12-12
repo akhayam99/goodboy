@@ -28,8 +28,8 @@ export const Hero = () => {
             <span className="heroLine">for your coding agents</span>
           </h1>
           <p className="lead rise" style={rise(2)}>
-            Free on macOS and Linux. Run them side by side and let Goodboy pick the right model and
-            effort for every step.
+            Run them side by side and let Goodboy pick the right model and effort for every step.
+            Free on macOS and Linux.
           </p>
           <div className="ctaRow onlyFine rise" style={rise(3)}>
             <DownloadLink

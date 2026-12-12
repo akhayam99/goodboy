@@ -114,3 +114,14 @@
 .heroLine {
   display: block;
 }
+
+@media (max-width: 600px) {
+  .heroCopy .display {
+    font-size: 30px;
+    line-height: 34px;
+  }
+
+  .heroLine {
+    display: inline;
+  }
+}

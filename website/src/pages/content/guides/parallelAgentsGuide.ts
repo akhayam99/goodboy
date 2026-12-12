@@ -13,7 +13,7 @@ export const PARALLEL_AGENTS_GUIDE = {
     'Run multiple coding agents in parallel without collisions: a session for each goal, a git worktree for each branch, and one board for what waits on you.',
   summary: 'One session for each goal, a stage board for all of them and cards that wait on you.',
   definition:
-    'Parallel coding agents work on several goals at once, each with its own agent, branch and folder, and you watch all of them on one board. Goodboy runs the coding agents already on your computer, starts a session for each goal, keeps their files apart and puts a card in front of you when an agent needs an answer.',
+    'Parallel coding agents work on several goals at once. Each goal gets its own agent, branch and folder, and you watch all of them on one board. Goodboy runs the coding agents already on your computer, starts a session for each goal, keeps their files apart and puts a card in front of you when an agent needs an answer.',
   sections: [
     {
       id: 'three-needs',
