@@ -50,11 +50,6 @@ The model picker groups each provider's models by family and shows providers as 
 
 The keyboard shortcuts page shows its keys in groups on up to three columns. Search by name or by keys, and a row says so when two keys collide.
 
-#### Open files in any JetBrains IDE
-<!-- gb area=app -->
-
-Files open at the right line in PyCharm, GoLand, RustRover, PhpStorm, Rider, CLion and RubyMine, as well as WebStorm and IntelliJ IDEA.
-
 #### A shorter, calmer demo
 <!-- gb area=app -->
 
@@ -63,6 +58,7 @@ The playground walks eight steps under four ticks, starts on a real task, and dr
 ### Fixed
 
 - The page bottom stays still when a panel opens beside it. <!-- gb area=app -->
+- Open in editor also finds PyCharm, GoLand, RustRover, PhpStorm, Rider, CLion and RubyMine, at the right line. <!-- gb area=app -->
 - The free reset row on a provider page has its padding back. <!-- gb area=providers -->
 - A pinned port that is down can be unpinned from its own row. <!-- gb area=app -->
 
