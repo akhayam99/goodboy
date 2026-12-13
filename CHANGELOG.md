@@ -12,6 +12,17 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.58.2
+
+Opening a session no longer shows actions that vanish a second later.
+
+### Improved
+
+#### Session actions wait for the branch
+<!-- gb area=sessions -->
+
+When you open a session, actions like Push or Open a pull request wait until the branch and its pull request are read. A placeholder holds their place until then. If the read fails, one row offers to read the branch again instead of guessing.
+
 ## Goodboy v0.58.1
 
 A meeting drawer in three tabs, chips for what an answer cites, a light and dark switch, and newer models.

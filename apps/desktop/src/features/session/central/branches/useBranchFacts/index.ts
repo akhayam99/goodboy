@@ -4,7 +4,8 @@ import { branchPushStateOf } from '../../../../../shared/lib/branchPushState';
 import { changedCount, distanceAhead, mainBehindOf } from '../../../../../shared/lib/gitStatus';
 import { useMountRows } from '../../../../../shared/hooks/useMountRows';
 import { useSessionMountHosts } from '../../../../../shared/hooks/useSessionMountHosts';
-import { useWorktreeStatuses } from '../../../hooks/useWorktreeStatuses';
+import { useWorktreeStatusSnapshot } from '../../../hooks/useWorktreeStatuses';
+import { useMountReads } from '../../../../../shared/hooks/useMountReads';
 import type { LiveGroupModel } from '../../now/liveGroupsOf';
 import { branchFactsOf, type BranchFacts, type BranchStatusFacts } from '../branchFactsOf';
 
@@ -34,7 +35,25 @@ export const useBranchFacts = ({ sessionId, groups }: Params): Result => {
       ),
     [rows],
   );
-  const statuses = useWorktreeStatuses({ targets });
+  const { statuses, pending } = useWorktreeStatusSnapshot({ targets });
+  const readableRows = useMemo(
+    () =>
+      rows
+        .filter((row) => !row.isFinished)
+        .map((row) => ({
+          mountId: row.mountId,
+          worktreePath: row.worktreePath,
+          isReadable: row.projectKind === 'repo' && row.branch !== '' && row.isAttached,
+        })),
+    [rows],
+  );
+  const { unreadMountIds, failedMountIds } = useMountReads({
+    sessionId,
+    mounts: readableRows,
+    targets,
+    statuses,
+    pending,
+  });
   const facts = useMemo(() => {
     const fetchedAtByMountId = new Map<string, string | null>();
     const behindByMountId = new Map<string, number | null>();
@@ -72,8 +91,19 @@ export const useBranchFacts = ({ sessionId, groups }: Params): Result => {
       liveCountByMountId,
       liveTitleByMountId,
       statusByMountId,
+      unreadMountIds,
+      failedMountIds,
       now: Date.now(),
     });
-  }, [finishedRows, groups, mountGithub, mountRequests, rows, statuses]);
+  }, [
+    finishedRows,
+    groups,
+    mountGithub,
+    mountRequests,
+    rows,
+    statuses,
+    unreadMountIds,
+    failedMountIds,
+  ]);
   return { facts };
 };

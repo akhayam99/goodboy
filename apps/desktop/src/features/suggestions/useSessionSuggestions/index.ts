@@ -41,7 +41,10 @@ import { isMountInUse } from '../../../store/slices/branch-cleanup/mountInUse';
 import type { NextStepSignals, SignalQuietAgent } from '../nextStepSignals';
 import { deriveNextSteps } from '../deriveNextSteps';
 import { isPlanHeldByAuto } from '../../auto/isPlanHeldByAuto';
-import { useWorktreeStatuses } from '../../session/hooks/useWorktreeStatuses';
+import { useWorktreeStatusSnapshot } from '../../session/hooks/useWorktreeStatuses';
+import { useMountReads } from '../../../shared/hooks/useMountReads';
+import type { RetryMountReadParams } from '../../../shared/lib/mountReadOf';
+import { isBranchlessSession } from '../../../shared/utils/isBranchlessSession';
 import { AGENT_KIND_META, classifyAgent } from '../../session/agent-kind';
 import {
   type SuggestionAgent,
@@ -99,15 +102,28 @@ type RebaseTargetIdParams = {
 const NO_TARGETS: ReadonlyArray<{ readonly worktreePath: string; readonly baseBranch?: string }> =
   [];
 
+const NO_FAILED_MOUNTS: ReadonlySet<MountId> = new Set();
+
+const NO_READABLE_MOUNTS: ReadonlyArray<{
+  readonly mountId: MountId;
+  readonly worktreePath: string | null;
+  readonly isReadable: boolean;
+}> = [];
+
 const rebaseTargetId = ({ mountId }: RebaseTargetIdParams): string => `mount:${mountId}`;
 
-export const useNextStepSignalsFrom = ({
+type SignalsRead = {
+  readonly signals: NextStepSignals;
+  readonly retryMountRead: (params: RetryMountReadParams) => void;
+};
+
+const useNextStepRead = ({
   session,
   agents,
   withRebase = true,
   shownQuestionIds = NO_SHOWN_QUESTIONS,
   isActivityShown = true,
-}: FromParams): NextStepSignals => {
+}: FromParams): SignalsRead => {
   const sessionId = session.id;
   const storedAgents = useAppStore(
     (state) => state.sessionPhaseRuns[sessionId] ?? (EMPTY_ARRAY as ReadonlyArray<Agent>),
@@ -201,7 +217,34 @@ export const useNextStepSignalsFrom = ({
         : NO_TARGETS,
     [projects, rebaseMounts, withRebase],
   );
-  const worktreeStatuses = useWorktreeStatuses({ targets });
+  const { statuses: worktreeStatuses, pending: pendingWorktreePaths } = useWorktreeStatusSnapshot({
+    targets,
+  });
+  const readableMounts = useMemo(
+    () =>
+      withRebase
+        ? rebaseMounts.map((mount) => ({
+            mountId: mount.mountId,
+            worktreePath: mount.worktreePath,
+            isReadable:
+              mount.isAttached &&
+              projectById(projects, mount.projectId)?.kind === 'repo' &&
+              !isBranchlessSession({ branch: mount.branch }),
+          }))
+        : NO_READABLE_MOUNTS,
+    [projects, rebaseMounts, withRebase],
+  );
+  const {
+    unreadMountIds,
+    failedMountIds,
+    retry: retryMountRead,
+  } = useMountReads({
+    sessionId,
+    mounts: readableMounts,
+    targets,
+    statuses: worktreeStatuses,
+    pending: pendingWorktreePaths,
+  });
   const outcomeRead = useNextStepOutcomes({ sessionId });
   const { outcomes, loadedFor } = outcomeRead;
   const loadedDismissed = useAppStore((state) => state.sessionDismissedNextSteps[sessionId]);
@@ -265,7 +308,7 @@ export const useNextStepSignalsFrom = ({
     [mergedFactsJson],
   );
 
-  return useMemo((): NextStepSignals => {
+  const signals = useMemo((): NextStepSignals => {
     const consumedPlanIds = new Set<PlanId>();
     for (let planIndex = 0; planIndex < plans.length; planIndex += 1) {
       const plan = plans[planIndex];
@@ -433,6 +476,8 @@ export const useNextStepSignalsFrom = ({
         });
         return [{ agentId: agent.id, label: AGENT_KIND_META[kind].noun, quietMs }];
       }),
+      unreadMountIds,
+      failedMountIds,
       goneMountIds: new Set<string>(goneMountKey === '' ? [] : goneMountKey.split(',')),
       inUseMountIds: new Set<string>(inUseMountKey === '' ? [] : inUseMountKey.split(',')),
       mergedMounts: mergedMountsOf({
@@ -480,6 +525,8 @@ export const useNextStepSignalsFrom = ({
     seriesStrips,
     settledBranches,
     settledMountIds,
+    unreadMountIds,
+    failedMountIds,
     demotedKinds,
     effectiveAgents,
     events,
@@ -500,18 +547,31 @@ export const useNextStepSignalsFrom = ({
     withRebase,
     worktreeStatuses,
   ]);
+  return { signals, retryMountRead };
 };
 
-type SessionMoves = {
+export const useNextStepSignalsFrom = ({ ...rest }: FromParams): NextStepSignals =>
+  useNextStepRead(rest).signals;
+
+export type SessionMoves = {
   readonly moves: ReadonlyArray<NextMove>;
   readonly settled: ReadonlyArray<SettledRow>;
+  readonly isReading: boolean;
+  readonly failedMountIds: ReadonlySet<MountId>;
+  readonly retryMountRead: SignalsRead['retryMountRead'];
 };
 
 export const useSessionMoves = ({ ...rest }: FromParams): SessionMoves => {
-  const signals = useNextStepSignalsFrom(rest);
+  const { signals, retryMountRead } = useNextStepRead(rest);
   const moves = useMemo(() => deriveNextSteps({ signals }), [signals]);
   const settled = useSettledMoves({ moves, signals });
-  return { moves, settled };
+  return {
+    moves,
+    settled,
+    isReading: (signals.unreadMountIds?.size ?? 0) > 0,
+    failedMountIds: signals.failedMountIds ?? NO_FAILED_MOUNTS,
+    retryMountRead,
+  };
 };
 
 export const useSessionSuggestionsFrom = ({ ...rest }: FromParams): ReadonlyArray<NextMove> => {

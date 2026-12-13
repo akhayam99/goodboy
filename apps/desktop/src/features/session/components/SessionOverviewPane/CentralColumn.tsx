@@ -24,6 +24,9 @@ export const CentralColumn = ({ session }: Props) => {
   const sessionId = session.id;
   const {
     isArchived,
+    isReading,
+    failedMountIds,
+    retryMountRead,
     isEmpty,
     actionsFor,
     moves,
@@ -71,6 +74,9 @@ export const CentralColumn = ({ session }: Props) => {
         cards={moves.next}
         actionsFor={actionsFor}
         hasFilledMove={!hasNeedsYou}
+        isReading={isReading}
+        failedMountIds={failedMountIds}
+        onRetryRead={retryMountRead}
       />
       <NextOverflow sessionId={sessionId} cards={placed.loose} actionsFor={actionsFor} />
       {isEmpty || board.board.rows.length === 0 ? null : (

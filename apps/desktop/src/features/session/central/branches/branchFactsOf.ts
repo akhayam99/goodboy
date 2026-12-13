@@ -50,6 +50,8 @@ export type BranchFacts = Readonly<{
   liveTitle: string | null;
   isFinished: boolean;
   isBranchAdopted?: boolean;
+  isUnread?: boolean;
+  isReadFailed?: boolean;
   status: BranchStatusFacts | null;
   series: BranchSeriesFacts | null;
 }>;
@@ -101,6 +103,8 @@ type Params = {
   readonly liveCountByMountId: ReadonlyMap<string, number>;
   readonly liveTitleByMountId?: ReadonlyMap<string, string>;
   readonly statusByMountId?: ReadonlyMap<string, BranchStatusFacts>;
+  readonly unreadMountIds?: ReadonlySet<string>;
+  readonly failedMountIds?: ReadonlySet<string>;
   readonly now: number;
 };
 
@@ -111,6 +115,8 @@ export const branchFactsOf = ({
   liveCountByMountId,
   liveTitleByMountId = new Map(),
   statusByMountId = new Map(),
+  unreadMountIds = new Set(),
+  failedMountIds = new Set(),
   now,
 }: Params): ReadonlyArray<BranchFacts> =>
   rows.map((row) => {
@@ -132,6 +138,8 @@ export const branchFactsOf = ({
       liveTitle: liveTitleByMountId.get(row.mountId) ?? null,
       isFinished: row.isFinished,
       isBranchAdopted: row.isBranchAdopted === true,
+      isUnread: unreadMountIds.has(row.mountId),
+      isReadFailed: failedMountIds.has(row.mountId),
       status: statusByMountId.get(row.mountId) ?? null,
       series:
         row.series === null

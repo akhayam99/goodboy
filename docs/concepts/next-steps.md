@@ -35,10 +35,29 @@ keeps one per target key, the lower band.
 ### Freshness
 
 A move built from a pull request read is never hidden for being old. Its `read`
-is `fresh` within eight minutes (longer than one poll round), `stale` after, and
-`unread` when the pull request was never read; a read that never happened is
-not fresh (`isFresh`). A stale or unread move says **Checked 12m ago** with
-**Recheck**.
+is `fresh` within eight minutes (longer than one poll round) and `stale` after
+(`isFresh`). A stale move says **Checked 12m ago** with **Recheck**. A mount
+that was never read has no move at all: see Waiting for the read.
+
+### Waiting for the read
+
+A move that depends on remote facts waits for the read; a skeleton holds its
+place; a failed read offers a retry, never guessed moves. `useMountReads`
+gives each repo mount one of three states from `mountReadOf`: reading, read or
+failed. A mount is read when its git push state and its pull request read
+(GitHub, GitLab or Bitbucket) both landed, or, for a GitHub mount only, when GitHub is not connected, or
+when it has no remote, which is a definitive answer and never a failure. It is
+failed when either read errored, even after an earlier success, or did not finish within six seconds, counted per mount. While a
+mount is reading or failed, `deriveNextSteps` drops every move built from its
+pull request, push, merged or checks facts (push, open PR, fix checks, rerun
+check, run failing test, next script, rebase, cleanup, unmount, retry, review).
+Moves that need no mount fact (questions, command approval, sign-in, resume)
+show at once. Next draws a `SkeletonRow` while any mount reads, and one row
+**Read the branch again** per failed mount, which re-runs the pull request read
+and the git status and shows the skeleton again until they answer. The branch
+board draws the same skeleton or a "Couldn't read the branch" line where it
+would have drawn a state word, and never a "No pull request" guessed from a
+read that has not landed.
 
 When a move ends, `nextSettleState` (`useSettledMoves`) leaves one quiet line for
 two seconds, only where a source says so (the pull request read). A move put

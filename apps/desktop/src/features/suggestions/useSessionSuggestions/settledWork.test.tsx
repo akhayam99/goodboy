@@ -67,6 +67,7 @@ const githubOf = ({ state }: StateParams): MountGithubState => {
   return {
     ...github,
     pr,
+    fetchedAt: at('2026-10-04T09:00:00.000Z'),
     mountId,
     projectId: paymentsApi.id,
     revision: 1,
@@ -204,7 +205,18 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  stubStoryInvoke({ worktree_status: null });
+  stubStoryInvoke({
+    worktree_status: () => ({
+      branch: mount.branch,
+      head: 'a41c9e2b7d3f',
+      headSubject: 'Fix the payout redirect',
+      upstream: null,
+      mainDistance: { kind: 'known', ahead: 1, behind: 0 },
+      upstreamDistance: { kind: 'unknown', reason: 'no-upstream' },
+      workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0, changed: 0 },
+      inProgress: null,
+    }),
+  });
 });
 
 afterEach(() => {

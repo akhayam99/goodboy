@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { Session } from '@goodboy/types';
+import type { MountId, Session } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore, useSessionOpenQuestions } from '../../../../../store';
 import { useNow } from '../../../../../shared/hooks/useNow';
 import { autoRetryTargetsOf } from '../../../../auto/autoRetryTargetsOf';
@@ -31,6 +31,8 @@ type Params = {
 
 const AUTO_CLOCK_MS = 15_000;
 
+const NO_FAILED: ReadonlySet<MountId> = new Set();
+
 export const useOverviewModel = ({ session }: Params) => {
   const sessionId = session.id;
   const isArchived = session.archivedAt != null;
@@ -43,7 +45,11 @@ export const useOverviewModel = ({ session }: Params) => {
     () => autoRetryTargetsOf({ views: model.autoTrees, agents, now: clock, settledAt }),
     [agents, clock, model.autoTrees, settledAt],
   );
-  const { cards, actionsFor } = useNextCards({ session, model, autoTargets });
+  const { cards, actionsFor, isReading, failedMountIds, retryMountRead } = useNextCards({
+    session,
+    model,
+    autoTargets,
+  });
   const groups = useLiveGroups({ model, agents, now: clock });
   const boardInfo = useAppStore((state) => cachedStageInfoOf({ state, session }));
   const boardReasons = useMemo(() => attentionReasonsOf({ info: boardInfo }), [boardInfo]);
@@ -108,6 +114,9 @@ export const useOverviewModel = ({ session }: Params) => {
   const isNowShown = nowCount > 0;
   return {
     isArchived,
+    isReading: isReading && !isArchived,
+    failedMountIds: isArchived ? NO_FAILED : failedMountIds,
+    retryMountRead,
     isEmpty,
     actionsFor,
     moves,

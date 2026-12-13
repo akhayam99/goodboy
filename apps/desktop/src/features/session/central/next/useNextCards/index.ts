@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import type { Session } from '@goodboy/types';
+import type { MountId, Session } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
-import { useSessionMoves } from '../../../../suggestions/useSessionSuggestions';
+import { useSessionMoves, type SessionMoves } from '../../../../suggestions/useSessionSuggestions';
 import type { SettledRow } from '../../../../suggestions/nextSettleState';
 import { useTranscriptMountProposals } from '../../../../suggestions/useTranscriptMountProposals';
 import { transcriptOwnedProjectIds } from '../../../../suggestions/transcriptMountProposals';
@@ -19,6 +19,9 @@ type Result = {
   readonly cards: ReadonlyArray<ActionCardModel>;
   readonly actionsFor: ActionCardActions['actionsFor'];
   readonly settled: ReadonlyArray<SettledRow>;
+  readonly isReading: boolean;
+  readonly failedMountIds: ReadonlySet<MountId>;
+  readonly retryMountRead: SessionMoves['retryMountRead'];
 };
 
 export const useNextCards = ({ session, model, autoTargets }: Params): Result => {
@@ -28,7 +31,13 @@ export const useNextCards = ({ session, model, autoTargets }: Params): Result =>
     () => new Set(model.owners.flatMap((owner) => owner.questionIds)),
     [model.owners],
   );
-  const { moves: suggestions, settled } = useSessionMoves({
+  const {
+    moves: suggestions,
+    settled,
+    isReading,
+    failedMountIds,
+    retryMountRead,
+  } = useSessionMoves({
     session,
     agents,
     shownQuestionIds: ownedQuestionIds,
@@ -55,5 +64,5 @@ export const useNextCards = ({ session, model, autoTargets }: Params): Result =>
     [autoTargets, isHidden, model.owners, suggestions, transcriptOwned],
   );
 
-  return { cards, actionsFor, settled };
+  return { cards, actionsFor, settled, isReading, failedMountIds, retryMountRead };
 };

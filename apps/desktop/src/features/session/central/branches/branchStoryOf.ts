@@ -247,6 +247,9 @@ const requestStandingOf = ({ fact, detail }: DetailParams): Standing => {
 
 const localStandingOf = ({ fact }: FactParams): Standing => {
   const status = fact.status;
+  if (fact.isUnread === true || fact.isReadFailed === true) {
+    return { at: 0, branchState: 'unread', word: '', blocker: '' };
+  }
   if (status === null) {
     return { at: 0, branchState: 'unread', word: NAMES.noPullRequest, blocker: '' };
   }
@@ -335,9 +338,12 @@ const joinedOf = ({ parts }: JoinParams): string =>
   parts.filter((part): part is string => part !== null && part !== '').join(', ');
 
 const branchStoryOf = ({ fact, detail }: StoryParams): BranchStory => {
+  const isRead = fact.isUnread !== true && fact.isReadFailed !== true;
   const standing =
-    fact.request === null ? localStandingOf({ fact }) : requestStandingOf({ fact, detail });
-  const isOver = fact.request?.state === 'merged' || fact.request?.state === 'closed';
+    fact.request === null || !isRead
+      ? localStandingOf({ fact })
+      : requestStandingOf({ fact, detail });
+  const isOver = isRead && (fact.request?.state === 'merged' || fact.request?.state === 'closed');
   const isLive = fact.liveCount > 0 && !isOver;
   const liveWords =
     fact.liveCount > 1
@@ -348,7 +354,7 @@ const branchStoryOf = ({ fact, detail }: StoryParams): BranchStory => {
   const stateRank = RANK_OF_STATE[standing.branchState];
   const rank = isLive && stateRank > AGENT_WORKS ? AGENT_WORKS : stateRank;
   return {
-    steps: stepsOf({ standing, skips: skipsOf({ fact }) }),
+    steps: stepsOf({ standing, skips: isRead ? skipsOf({ fact }) : [] }),
     state: standing.branchState,
     word: standing.word,
     tone: BRANCH_STATE_TONE[standing.branchState],

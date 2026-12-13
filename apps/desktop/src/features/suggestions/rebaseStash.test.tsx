@@ -11,6 +11,7 @@ import {
 } from '../../store/storyHarness';
 import { resetWorktreeStatusCache } from '../../store/runtime/worktreeStatuses/cache';
 import { ToastProvider } from '../../shared/components/Toast';
+import { at, mergedGithub } from '../workspace/testing/sessionColumn';
 import { useSuggestionActions } from './useSuggestionActions';
 import { deriveNextSteps } from './deriveNextSteps';
 import { useSessionSuggestions } from './useSessionSuggestions';
@@ -43,6 +44,21 @@ describe('the rebase suggestion with dirty files', () => {
     store.setState({
       projects: [project],
       sessions: [session],
+      mountGithub: {
+        [A_REBASE_MOUNT_ID]: {
+          ...mergedGithub(),
+          pr: null,
+          fetchedAt: at('2026-10-04T09:00:00.000Z'),
+          mountId: A_REBASE_MOUNT_ID,
+          projectId: project.id,
+          revision: 1,
+          repository: 'harborline/payments-api',
+          host: 'github.com',
+          branch: 'hl/ledger-export',
+          prs: [],
+          links: [],
+        },
+      },
       sessionProjectMounts: {
         [session.id]: [
           {
