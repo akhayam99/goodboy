@@ -54,7 +54,7 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     title: 'Every session ends with a report',
     rest: 'that says what changed and why',
     lead: 'When the agents finish, the session report says what was done, why, and what changed.',
-    href: `${FEATURES}#running`,
+    href: `${FEATURES}#tools`,
     about: 'session reports',
     capture: {
       name: 'report',

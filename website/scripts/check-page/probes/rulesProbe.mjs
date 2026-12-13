@@ -35,7 +35,7 @@ export const buildRulesProbe = ({ clusterIds }) => `(() => {
   };
   const shown = (selector) => [...document.querySelectorAll(selector)].filter(isShown);
   const overlaps = (a, b, tolerance) => !(a.right <= b.left + tolerance || a.left >= b.right - tolerance || a.bottom <= b.top + tolerance || a.top >= b.bottom - tolerance);
-  const sections = shown('main > section');
+  const sections = shown('main > section, main > #tour > section');
   const heroMock = document.querySelector('[data-hero-capture]');
   const heroBox = heroMock === null ? null : heroMock.getBoundingClientRect();
   const copyRepeats = shown('.eyebrow').flatMap((eyebrow) => {

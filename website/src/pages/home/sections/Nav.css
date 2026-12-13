@@ -109,6 +109,12 @@
   padding: 0;
 }
 
+@media (hover: none) and (pointer: coarse) {
+  .navDemo {
+    height: 44px;
+  }
+}
+
 @media (max-width: 860px), (hover: none) and (pointer: coarse) {
   .navLinks,
   .navGithub {

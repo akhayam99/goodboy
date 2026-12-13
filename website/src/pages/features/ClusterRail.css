@@ -53,12 +53,6 @@
   outline-offset: 2px;
 }
 
-@media (hover: none) and (pointer: coarse) {
-  .ftRailLink {
-    min-height: 44px;
-  }
-}
-
 @media (max-width: 600px) {
   .ftRail {
     margin: 0 calc(-1 * var(--shell-pad));
@@ -71,5 +65,11 @@
     min-height: 40px;
     padding: 0 16px;
     font: 500 14px/20px var(--sans);
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .ftRailLink {
+    min-height: 44px;
   }
 }
