@@ -1396,7 +1396,7 @@ body {
     position: absolute;
     opacity: 0;
     scale: 0.4;
-    rotate: -90deg;
+    rotate: -45deg;
   }
   & [data-switch-glyph][data-shown] {
     opacity: 1;
@@ -1407,10 +1407,10 @@ body {
     translate: var(--switch-travel) 0;
     transform-origin: right center;
   }
-  :where(button:active:not(:disabled)) & {
-    scale: 1.25 1;
-  }
   @media (prefers-reduced-motion: no-preference) {
+    :where(button:active:not(:disabled)) & {
+      scale: 1.25 1;
+    }
     transition:
       translate var(--duration-settle) var(--ease-settle),
       scale var(--duration-quick) var(--ease-enter);

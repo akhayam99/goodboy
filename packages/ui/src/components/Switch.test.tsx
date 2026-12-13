@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Moon, Sun } from '../icons';
 import { Switch } from './Switch';
@@ -37,5 +37,13 @@ describe('Switch', () => {
     rerender(<Switch ariaLabel="Dark theme" checked={false} icons={icons} onChange={vi.fn()} />);
 
     expect(shownIndexOf()).toBe(0);
+  });
+
+  it('names its setting in a tooltip on hover', async () => {
+    render(<Switch ariaLabel="Dark theme" tooltip="Dark theme" checked onChange={vi.fn()} />);
+
+    fireEvent.mouseEnter(screen.getByRole('switch', { name: 'Dark theme' }));
+
+    expect((await screen.findByRole('tooltip')).textContent).toBe('Dark theme');
   });
 });

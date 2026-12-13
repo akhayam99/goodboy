@@ -1554,14 +1554,16 @@ met. The rule applies to the first mount per key: a mount that already has
 data shows content at once, and a refresh never brings a skeleton back.
 Reduced motion swaps in place at the same times.
 
-**Three durations, two curves.** Every transition and animation takes one of
+**Three durations, two curves, two springs.** Every transition and animation takes one of
 `--duration-quick` (120ms: a popover, a fade, anything that leaves),
 `--duration-base` (200ms: a width, a drawer, a level, a swap) and
 `--duration-slow` (280ms: a studio opening), and one of `--ease-enter`
 (`cubic-bezier(0.2, 0, 0, 1)`: what arrives) and `--ease-exit`
 (`cubic-bezier(0.4, 0, 1, 1)`: what leaves). The glass press is the one
 spring: `--ease-spring`, a `linear()` curve that overshoots and settles, over
-`--duration-spring` (520ms), only on the release of a lens control. A stagger is `--delay-step`
+`--duration-spring` (520ms), only on the release of a lens control. The switch
+thumb settles on `--ease-settle`, a softer `linear()` overshoot, over
+`--duration-settle` (360ms). A stagger is `--delay-step`
 (60ms). Four values sit outside the scale on purpose: the three loop periods
 `--loop-pulse`, `--loop-spin` and `--loop-shimmer`, and `--hold-history-arrive`
 (the 1.4s fade of a landed history row). The fold and level timers are
