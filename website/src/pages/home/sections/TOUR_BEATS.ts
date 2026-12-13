@@ -16,7 +16,7 @@ export const TOUR_BEATS: readonly TourBeat[] = [
       width: 3024,
       height: 1890,
       alt: 'The Harborline workspace settings with ledger-core open: its description for the agents, base branch, folder and pinned scripts',
-      crop: { x: 404, y: 300, w: 560, h: 600, bw: 1512 },
+      crop: { x: 392, y: 48, w: 624, h: 446, bw: 1512 },
     },
   },
   {
@@ -31,7 +31,7 @@ export const TOUR_BEATS: readonly TourBeat[] = [
       width: 3024,
       height: 1890,
       alt: 'A Tester, an Implementer and a Reviewer finished the payout export',
-      crop: { x: 76, y: 60, w: 740, h: 430, bw: 1512 },
+      crop: { x: 56, y: 48, w: 756, h: 544, bw: 1512 },
     },
   },
   {
