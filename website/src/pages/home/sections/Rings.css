@@ -1,0 +1,251 @@
+.rings {
+  padding-top: 96px;
+  overflow-x: clip;
+}
+
+.ringsGrid {
+  display: grid;
+  gap: 32px;
+}
+
+.ringStage {
+  --ro: 126px;
+  --ri: 76px;
+  --tile: 36px;
+  position: relative;
+  isolation: isolate;
+  justify-self: center;
+  width: 335px;
+  height: 335px;
+}
+
+.ringStage::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--g-ring-shade);
+  pointer-events: none;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  animation: ringSpin var(--dur) linear infinite;
+}
+
+.ringOut {
+  --r: var(--ro);
+  --dur: 120s;
+}
+
+.ringIn {
+  --r: var(--ri);
+  --dur: 90s;
+  animation-direction: reverse;
+}
+
+.ring::before {
+  --g: calc(var(--step) * 0.4);
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  translate: -50% -50%;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  mask: repeating-conic-gradient(
+    from var(--from),
+    transparent 0deg,
+    #000 var(--g),
+    #000 calc(var(--step) - var(--g)),
+    transparent var(--step)
+  );
+  pointer-events: none;
+}
+
+.ringIn::before {
+  border: 1.5px dotted var(--t4);
+}
+
+.orb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)));
+}
+
+.orbKeep {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tile);
+  height: var(--tile);
+  translate: -50% -50%;
+  animation: ringSpin var(--dur) linear infinite reverse;
+}
+
+.ringIn .orbKeep {
+  animation-direction: normal;
+}
+
+.orbTile {
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: 10px;
+  color: var(--t1);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.orbTile:hover {
+  transform: scale(1.08);
+}
+
+.orbTile svg {
+  width: 19px;
+  height: 19px;
+}
+
+.orbTile[data-tone='anthropic'] {
+  color: oklch(0.74 0.15 55);
+}
+
+.orbTile[data-tone='cursor'] {
+  color: oklch(0.7 0.16 290);
+}
+
+.orbTile[data-tone='codex'] {
+  color: oklch(0.72 0.16 150);
+}
+
+.orbTile[data-tone='gemini'] {
+  color: oklch(0.72 0.16 240);
+}
+
+.orbTile[data-tone='copilot'],
+.orbTile[data-tone='github'] {
+  color: oklch(0.88 0 0);
+}
+
+.orbTile[data-tone='opencode'] {
+  color: #fab283;
+}
+
+.orbTile[data-tone='openrouter'] {
+  color: #676af6;
+}
+
+.orbTile[data-tone='moonshot'] {
+  color: #1783ff;
+}
+
+.orbTile[data-tone='jira'] {
+  color: #2684ff;
+}
+
+.orbTile[data-tone='bitbucket'] {
+  color: #4c9aff;
+}
+
+.orbTile[data-tone='linear'] {
+  color: oklch(0.595 0.16 277);
+}
+
+.orbTile[data-tone='sentry'] {
+  color: oklch(0.605 0.18 320);
+}
+
+.orbTile[data-tone='gitlab'] {
+  color: oklch(0.68 0.18 45);
+}
+
+.orbTile[data-tone='slack'] {
+  color: #bf7cc4;
+}
+
+.ringHub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  translate: -50% -50%;
+  border-radius: 14px;
+  background: #000;
+  overflow: hidden;
+}
+
+.ringHub img {
+  width: 100%;
+  height: 100%;
+}
+
+.paused .ring,
+.paused .orbKeep {
+  animation-play-state: paused;
+}
+
+@keyframes ringSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .orbKeep {
+    animation: none;
+  }
+}
+
+@media (min-width: 760px) {
+  .rings {
+    padding-top: 160px;
+  }
+
+  .ringStage {
+    --ro: 222px;
+    --ri: 132px;
+    --tile: 56px;
+    width: 520px;
+    height: 520px;
+  }
+
+  .orbTile {
+    border-radius: 16px;
+  }
+
+  .orbTile svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .ringHub {
+    width: 88px;
+    height: 88px;
+    border-radius: 22px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ringsGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+  }
+
+  .ringsGrid > .sectionHead {
+    grid-column: 1 / span 5;
+  }
+
+  .ringsGrid > .ringStage {
+    grid-column: 6 / span 7;
+    justify-self: end;
+  }
+}

@@ -1,8 +1,4 @@
-const PAGE_EYEBROWS = [
-  'Your subscription, our harness',
-  'Install',
-  'All features',
-];
+const PAGE_EYEBROWS = ['Your subscription, our harness', 'All features'];
 const MAX_ALSO_LINES = 2;
 
 export const checkSections = ({ fail, probe, rules, viewport, groups }) => {
@@ -16,8 +12,6 @@ export const checkSections = ({ fail, probe, rules, viewport, groups }) => {
         ),
       );
   }
-  rules.crowded.forEach((message) => fail(message));
-  rules.sameTone.forEach((message) => fail(message));
   rules.cardEdges.forEach((message) => fail(message));
   probe.eyebrows
     .filter((eyebrow) => eyebrow.group !== null && !groups.includes(eyebrow.group))

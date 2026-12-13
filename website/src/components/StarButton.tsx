@@ -9,11 +9,13 @@ const STAR_PATH =
 const CLASS_OF = {
   ghost: 'btn ghost',
   touch: 'btn starButton onlyCoarse',
+  short: 'btn ghost onlyCoarse',
 } as const;
 
 const LABEL_OF = {
   ghost: 'Star on GitHub',
   touch: 'Save on GitHub',
+  short: 'Star',
 } as const satisfies Record<keyof typeof CLASS_OF, string>;
 
 type Props = {

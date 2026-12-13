@@ -5,23 +5,31 @@
 .cpPage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 48px;
+  gap: 96px;
   max-width: 880px;
-  padding: 72px 0 88px;
+  padding: 56px 0 96px;
 }
 
 .cpHead {
   display: grid;
-  gap: 20px;
+  gap: 24px;
 }
 
 .cpLinks {
   gap: 12px 24px;
-  margin-top: 24px;
+  margin-top: 32px;
+}
+
+.cpMore {
+  max-width: 600px;
+  margin-top: 12px;
+  font: 400 16px/26px var(--sans);
+  color: var(--t3);
+  text-wrap: pretty;
 }
 
 .cpDate {
-  font: var(--t-cell-text);
+  font: 400 14px/20px var(--sans);
   color: var(--t3);
 }
 
@@ -48,8 +56,7 @@
 
 .crumbs a {
   color: var(--t3);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  transition: color 0.16s;
 }
 
 .crumbs a:hover {
@@ -59,39 +66,65 @@
 .cpList {
   display: grid;
   list-style: none;
-  border-top: 1px solid var(--line);
 }
 
 .cpItem {
+  position: relative;
   display: grid;
-  gap: 6px;
-  padding: 24px 0;
-  border-bottom: 1px solid var(--line);
+  gap: 4px;
+  padding: 20px 0 24px;
+  box-shadow: inset 0 1px 0 var(--line);
 }
 
 .cpItemTitle {
-  font: 600 20px/28px var(--display);
-  letter-spacing: var(--tr-lead);
+  font: 500 18px/26px var(--display);
+  letter-spacing: -0.01em;
 }
 
 .cpItemTitle a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--t1);
 }
 
-.cpItemTitle a:hover {
-  color: var(--accent);
+.cpItemTitle a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.cpItemTitle a::after,
+.cpPagerTitle::after {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: var(--t3);
+  -webkit-mask: var(--link-arrow) center / contain no-repeat;
+  mask: var(--link-arrow) center / contain no-repeat;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.16s,
+    transform 0.2s var(--ease-out);
+}
+
+.cpItem:hover .cpItemTitle a::after,
+.cpPagerLink:hover .cpPagerTitle::after {
+  opacity: 1;
+  transform: none;
 }
 
 .cpItemMeta {
-  font: var(--t-caption);
+  font: 400 13px/20px var(--sans);
   color: var(--t3);
 }
 
 .cpItemText {
   max-width: 68ch;
-  font: var(--t-body);
-  letter-spacing: var(--tr-body);
-  color: var(--t2);
+  font: 400 15px/24px var(--sans);
+  color: var(--t3);
 }
 
 .prose {
@@ -110,17 +143,21 @@
 }
 
 .prose h2 {
-  padding-top: 24px;
-  font: var(--t-h3);
-  letter-spacing: var(--tr-h3);
+  padding-top: 48px;
+  font: 500 28px/34px var(--display);
+  letter-spacing: -0.022em;
   color: var(--t1);
   scroll-margin-top: 88px;
 }
 
+.prose > h2:first-child {
+  padding-top: 0;
+}
+
 .prose h3 {
-  padding-top: 8px;
-  font: 600 20px/28px var(--display);
-  letter-spacing: var(--tr-lead);
+  padding-top: 16px;
+  font: 500 20px/28px var(--display);
+  letter-spacing: -0.012em;
   color: var(--t1);
   scroll-margin-top: 88px;
 }
@@ -131,9 +168,15 @@
 }
 
 .prose a {
-  color: var(--accent);
+  color: var(--t1);
   text-decoration: underline;
+  text-decoration-color: var(--line-strong);
   text-underline-offset: 3px;
+  transition: text-decoration-color 0.16s;
+}
+
+.prose a:hover {
+  text-decoration-color: var(--t1);
 }
 
 .prose pre {
@@ -205,30 +248,36 @@
 .cpPager {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  gap: 32px 24px;
 }
 
 .cpPagerLink {
   display: grid;
   gap: 4px;
-  padding: 16px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  padding-top: 16px;
+  box-shadow: inset 0 1px 0 var(--line);
   color: var(--t1);
 }
 
-.cpPagerLink:hover {
-  background: var(--hover);
-}
-
 .cpPagerLabel {
-  font: var(--t-caption);
+  font: 400 13px/20px var(--sans);
   color: var(--t3);
 }
 
 .cpPagerTitle {
-  font: var(--t-cell);
-  letter-spacing: var(--tr-cell);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 17px/24px var(--display);
+  letter-spacing: -0.01em;
+}
+
+@media (hover: none) {
+  .cpItemTitle a::after,
+  .cpPagerTitle::after {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (hover: none) and (pointer: coarse) {
@@ -240,12 +289,25 @@
 }
 
 @media (max-width: 600px) {
-  .cpPage {
-    gap: 32px;
-    padding: 48px 0 72px;
+  .cpLinks .btn {
+    flex: 0 0 100%;
   }
+}
+
+@media (min-width: 760px) {
+  .cpPage {
+    gap: 128px;
+    padding: 96px 0 160px;
+  }
+
   .prose h2 {
-    font-size: 26px;
-    line-height: 32px;
+    padding-top: 64px;
+    font-size: 36px;
+    line-height: 42px;
+    letter-spacing: -0.026em;
+  }
+
+  .cpItem {
+    padding: 24px 0 28px;
   }
 }

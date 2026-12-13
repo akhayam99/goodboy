@@ -12,21 +12,21 @@ deployed by Vercel from `website/vercel.json`.
 
 Find a file by what you want to change.
 
-| I want to change                              | Look in                                                                                                          |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| the hero or any landing section               | `src/pages/home/sections/` (`Hero.tsx`, `Film.tsx`, `Install.tsx`), assembled by `src/pages/home/HomePage.tsx`   |
-| a product mock shown on the page              | `src/mocks/` (`kit/` is the shared app look)                                                                     |
-| the features page or its copy                 | `src/pages/features/`, copy in `features.data.json`                                                              |
-| the ADE guide page and its copy               | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                           |
-| one of the fourteen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts` |
-| docs, changelog, release or 404 pages         | `src/pages/content/`                                                                                             |
-| titles, JSON-LD, sitemap, feed, markdown      | `src/prerender/`                                                                                                 |
-| a release snapshot                            | `src/data/releases/` (written by the release flow)                                                               |
-| colours, type, layout tokens                  | `src/styles/base.css`                                                                                            |
-| shared button, chapter or logo pieces         | `src/components/`                                                                                                |
-| shared helpers, theme, links and URLs         | `src/lib/` (`site.ts` holds every link)                                                                          |
-| a hook                                        | `src/hooks/useFoo/index.ts`                                                                                      |
-| fonts, hero images, favicon, brand assets     | `public/`                                                                                                        |
+| I want to change                              | Look in                                                                                                                                 |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| the hero or any landing section               | `src/pages/home/sections/` (`Hero.tsx`, `Rings.tsx`, `Tour.tsx`, `More.tsx`, `Install.tsx`), assembled by `src/pages/home/HomePage.tsx` |
+| a product mock shown on the page              | `src/mocks/` (`kit/` is the shared app look)                                                                                            |
+| the features page or its copy                 | `src/pages/features/`, copy in `features.data.json`                                                                                     |
+| the ADE guide page and its copy               | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                                                  |
+| one of the fourteen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts`                        |
+| docs, changelog, release or 404 pages         | `src/pages/content/`                                                                                                                    |
+| titles, JSON-LD, sitemap, feed, markdown      | `src/prerender/`                                                                                                                        |
+| a release snapshot                            | `src/data/releases/` (written by the release flow)                                                                                      |
+| colours, type, layout tokens                  | `src/styles/base.css`                                                                                                                   |
+| shared button, chapter or logo pieces         | `src/components/`                                                                                                                       |
+| shared helpers, theme, links and URLs         | `src/lib/` (`site.ts` holds every link)                                                                                                 |
+| a hook                                        | `src/hooks/useFoo/index.ts`                                                                                                             |
+| fonts, hero images, favicon, brand assets     | `public/`                                                                                                                               |
 
 Where code runs:
 
@@ -169,24 +169,14 @@ is too long.
 
 - `/`, the landing page, from `website/index.html` and `website/src/pages/home/HomePage.tsx`.
   Its sections live in `website/src/pages/home/sections/`, in this order: Nav, Hero,
-  Film, Install, Footer. Film is one scroll-driven story: a sticky stage whose
-  every move is a beat in `website/src/mocks/film/FILM_BEATS.ts`, played by
-  `useScrollFilm` from the scroll position alone. The page never scrolls by
-  itself, and a stretch where nothing moves gets only a short rest of scroll
-  (`REST_UNITS` in `website/src/mocks/film/FILM_CURVE.ts`). The anchors `#tour`,
-  `#workspace` and `#context` map to points in that story. Elements carry over
-  between chapters instead of being rebuilt: the task's id and title become the
-  Lead's ticket, each project card stays the same box from the project list to
-  its worktree, lane, pull request and cleanup row
-  (`website/src/mocks/film/FilmPrs.css`). One cursor travels between the
-  buttons it clicks; each button names its press beat in `data-film-click`, and
-  `useScrollFilm` measures where it sits at that beat when the stage fits, never
-  while scrolling. On a touch screen
-  that scales the canvas down, `useScrollFilm` raises text to 13 px on screen
-  and sets `data-text-floor` on the stage; each card's css then makes room
-  under that attribute (labels wrap, cards grow, a long PR thread scrolls to
-  its newest entry) and leaves the desktop look alone. With reduced motion
-  the same chapters render as stacked still sections.
+  Rings, Tour, More, Install, Footer. Rings orbit the coding agents on the outer
+  ring and the tools on the inner one, with CSS alone; `useIsOnScreen` pauses them
+  off screen and `prefers-reduced-motion` stops them. Tour is `<div id="tour">`,
+  which `SITE.howItWorks` points at, and holds one `Beat` per entry of
+  `TOUR_BEATS.ts`: a heading with a dimmed second half, a lead of one or two
+  sentences, a Read more link to a `/features#<cluster>` anchor and a `Capture`.
+  Install is the close band, `id="install"`. Every heading and lead is plain text
+  in the prerendered HTML.
 - `/features`, one cluster per topic, from `website/features.html` and
   `website/src/pages/features/`. The clusters, their groups and their copy come
   from `features.data.json` in that folder. Vite builds both pages as inputs,
@@ -259,12 +249,9 @@ table row) it has in the area file. Check the page fails when they drift.
 
 ## Product views
 
-The hero is the one screenshot on the page, a real app capture of the
-`hero-chat` mock scene: two sessions open side by side, one on its chat with
-the Lead and an agents card with every agent done, the other on its Overview,
-kept in `website/public/hero/`. Every other product
-view is a React mock, built from the same tokens as the page, so it is sharp at
-any zoom and ships no raster file.
+The home page shows real app captures, kept in `website/public/home/`, never
+a mock. Every product view on `/features` is a React mock, built from the same
+tokens as the page, so it is sharp at any zoom and ships no raster file.
 
 - `website/src/mocks/` holds the kit: `MockStage` puts a mock on a
   stage, `MockWindow` is the app window chrome, and `mocks.css` holds the shared
@@ -278,15 +265,19 @@ any zoom and ships no raster file.
   `--accent` never comes from that copy.
 - A mock that plays runs once, when it scrolls into view, through
   `usePlayOnce`. It rests on its final state under `prefers-reduced-motion`.
-- The hero is `HeroShot`, the one `MockStage` with `isHero`, which sets
-  `data-hero-mock`. At least 380 px of it must show in the first 900 px at 1440.
-  It holds one dark `img`, marked `data-hero-shot`. `pnpm site:hero` writes its
-  files to `website/public/hero/` at 1, 2 and 3 times the 1208 px it is drawn
-  at, from one 4x capture. The head of `/` carries one
-  `<link rel="preload" as="image" fetchpriority="high">` with the `srcset` and
-  `sizes` of the `img` from `website/src/lib/HERO_SOURCE.ts`, so the `img`
-  reuses the request. The capture is the
-  whole 1560 by 750 px window, so the hero stays inside its 1100 px section budget.
+- The home page shows the app through `Capture`: a stage frame holding a crop of a
+  capture of the app, never a React mock. A beat names its capture in
+  `TOUR_BEATS.ts` and the hero in `website/src/lib/HOME_HERO.ts`, each as a
+  `CaptureImage`: the file name, its pixel size, the alt text and the crop (`x`,
+  `y`, `w`, `h` and the width `bw` the crop is measured against). On a phone the
+  frame shows that crop; from 760 px the whole capture shows. The files are
+  `website/public/home/cap-<name>-<width>.webp`, one at full size and one at half,
+  and `captureSources` writes their `src`, `srcset` and `sizes`. The hero is the
+  one `Capture` with `isHero`: it sets `data-hero-capture`, loads eagerly with
+  `fetchpriority="high"`, and the head of `/` carries one
+  `<link rel="preload" as="image" fetchpriority="high">` with the same `srcset` and
+  `sizes`, so the `img` reuses the request. At least 240 px of it must show in the
+  first 900 px at 1440. Every other capture loads lazily.
 - On `/` and `/features` the only other images are brand assets, see
   [docs/brand.md](../docs/brand.md). The `/docs` pages show the guide's own
   screenshots.
@@ -391,20 +382,18 @@ the click entry reset in `dataLayerEntry` never clears it. The Google tag sets
 
 All in `website/src/components/`, each with its own CSS file.
 
-- `Chapter`, a section with a `Statement` head and its blocks. `data-tone` is
-  `page`, `band` or `stage`. Two neighbours never share a tone. Bands and
-  stages each have a hairline above and below.
 - `Statement`, an eyebrow, a heading and a lead of 20 words or fewer. No h1, h2
   or h3 ends with a period.
 - `CardRow`, a row of cards, each a mock or a short caption. Its cards line up
   with the heading's left edge.
-- `ProviderLine`, the Works with row, marked `data-works-with`. It must sit in
-  the first screen on the home page.
+- `Capture`, the stage frame and the crop of an app capture the home page shows,
+  and `ReadMore`, the link at the end of a section, marked `data-see-more`.
 - `NavMenu`, the sheet that holds the nav links on a phone.
 - `StarButton`, every GitHub star link to `SITE.repo`, with a star and no
   count. The `ghost` variant says Star on GitHub and sits next to the download in
   the hero and at the end of a guide. On touch devices the filled `touch` variant
-  says Save on GitHub and is the one button of the hero and the install block.
+  says Save on GitHub and the `short` ghost variant says Star, beside the live demo
+  button of the hero and the install block.
 - `BrandIcons`, the provider marks, in their brand colours with the names in
   tier 3. Each hex is sourced and recorded in `brandIcons.source.json`.
 
@@ -473,20 +462,20 @@ Rules that run on every page:
 - A section never runs into the next one, and its content never spills below
   it. The consent card never covers the h1.
 - Marketing pages: no raster image in `main`, no `img` and no `picture`,
-  except the hero's `[data-hero-shot]` pair.
-- No shadow on a mock window or a stage, outside `data-shadow-exception`. A
-  marketing page with no `.mockStage` fails, so the rule cannot pass by finding
+  except inside a `.capture`.
+- No shadow on a mock window or a stage, outside `data-shadow-exception`. The
+  features page with no `.mockStage` fails, so the rule cannot pass by finding
   nothing.
 - Every image that renders has loaded; an image hidden by the theme is skipped.
-- Chapters alternate tones, and no two neighbours share one. Each chapter has
-  at most one eyebrow; the tour has none, its tabs do that job. An eyebrow is a `FEATURES.md` group name verbatim, or one of the
-  page eyebrows listed in the script (the hero's "Your subscription, our harness", "Install" and "All features").
+- An eyebrow is a `FEATURES.md` group name verbatim, or one of the
+  page eyebrows listed in the script (the hero's "Your subscription, our harness" and "All features").
 - On `/`, the first heading of each section sits on the shell's left edge,
   within 1 px, unless it is centred. On both pages, a card's title and caption
   share the card's left edge.
-- Gradients: no gradient paints anything but `--g-stage-gradient`. A source scan
+- Gradients: no gradient paints anything but `--g-stage-gradient` and `--g-ring-shade`, the
+  black shade behind the home page rings. A source scan
   of `website/src` fails on any `linear-`, `radial-` or `conic-gradient(` outside
-  the token definition, except in a mask property or in a rule that also sets a
+  the token definitions, except in a mask property or in a rule that also sets a
   mask, which is how the running-state ring in `kit/kit.css` is drawn. A
   computed-style scan of the page (pseudo-elements included) fails on any other
   painted gradient. Add no new gradient; use a flat colour.
@@ -499,21 +488,17 @@ Rules that run on every page:
   `FEATURES.md`, to a `docs/features/<area>.md` file or to its `/docs/<area>`
   page sits only on a `.refLink` or in the footer (or anywhere on a content
   page, for `/docs/<area>`), the file exists, and any anchor is a heading in it.
-- Works with: `[data-works-with]` sits in the first screen on `/`.
 - Download: the download buttons show on `/` with a mouse and never on a phone,
   and every `[data-download]` href starts with `/releases/download/`.
 
 Budgets, in the `PAGE_BUDGETS` constant:
 
-- `/`: at most 6000 px tall at 1440 and 7400 px on a phone, and no section over
-  1100 px. A scroll film (`[data-scroll-film]`) counts as one screen in the page
-  height and is left out of the section budget, because its length is scroll
-  travel, not content. Its sticky stage (`[data-scroll-film-stage]`) is never
-  taller than the viewport.
+- `/`: at most 11000 px tall at 1440 and 9000 px on a phone, and no section over
+  1400 px.
 - `/features`: at most 8400 px tall at 1440 and 11500 px on a phone, and no
   cluster over 900 px at 1440 or 1300 px on a phone.
-- The hero: at least 380 px of `[data-hero-mock]` shows in the first 900 px at
-  1440, and the hero mock is fully opaque after load.
+- The hero: at least 240 px of `[data-hero-capture]` shows in the first 900 px at
+  1440, and the hero capture is fully opaque after load.
 
 Phone run, which emulates touch:
 

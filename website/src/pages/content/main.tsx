@@ -7,6 +7,7 @@ import '../../styles/consent.css';
 import '../../components/Statement.css';
 import '../../components/StarButton.css';
 import '../home/sections/Footer.css';
+import './SubPage.css';
 import './ContentPage.css';
 import './GuidePage.css';
 import './AdePage.css';

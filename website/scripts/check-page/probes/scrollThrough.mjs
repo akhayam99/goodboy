@@ -1,5 +1,5 @@
 const SCROLL_STEP_PX = 600;
-const SCROLL_PAUSE_MS = 60;
+const SCROLL_PAUSE_MS = 160;
 
 export const scrollThrough = ({ evaluate }) =>
   evaluate(`(async () => {

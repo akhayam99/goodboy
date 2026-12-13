@@ -1,4 +1,4 @@
-import { STAGE_GRADIENT_TOKEN } from '../constants.mjs';
+import { GRADIENT_TOKENS } from '../constants.mjs';
 
 const HERO_SETTLE_MS = 5000;
 const INTER_PROBE = '500 64px Inter';
@@ -29,7 +29,7 @@ export const PAGE_PROBE = `(async () => {
     .filter((image) => image.getClientRects().length > 0)
     .filter((image) => !(image.complete && image.naturalWidth > 0))
     .map((image) => (image.getAttribute('src') ?? '').split('/').pop());
-  const heroMock = document.querySelector('[data-hero-mock]');
+  const heroMock = document.querySelector('[data-hero-capture]');
   const heroRise = heroMock === null ? null : heroMock.closest('.rise') ?? heroMock;
   if (heroRise !== null) {
     await Promise.race([
@@ -72,19 +72,19 @@ export const PAGE_PROBE = `(async () => {
       );
       return deepest > box.bottom + ${OVERLAP_TOLERANCE_PX} ? [name(node) + ' content spills ' + Math.round(deepest - box.bottom) + ' px below it'] : [];
     });
-  const gradientToken = (() => {
+  const gradientTokens = ${JSON.stringify(GRADIENT_TOKENS)}.map((token) => {
     const tokenProbe = document.createElement('span');
-    tokenProbe.style.backgroundImage = 'var(${STAGE_GRADIENT_TOKEN})';
+    tokenProbe.style.backgroundImage = 'var(' + token + ')';
     document.body.appendChild(tokenProbe);
     const value = getComputedStyle(tokenProbe).backgroundImage;
     tokenProbe.remove();
     return value;
-  })();
+  });
   const paintedGradients = [...document.querySelectorAll('body *')].flatMap((node) =>
     [null, '::before', '::after'].flatMap((pseudo) => {
       const style = getComputedStyle(node, pseudo);
       const isRunningRing = node.matches('.gkNodeSpin') && pseudo === '::before';
-      return /gradient\\(/.test(style.backgroundImage) && style.backgroundImage !== gradientToken && !isRunningRing
+      return /gradient\\(/.test(style.backgroundImage) && !gradientTokens.includes(style.backgroundImage) && !isRunningRing
         ? [String(node.className || node.tagName) + (pseudo ?? '')]
         : [];
     }),
@@ -121,16 +121,6 @@ export const PAGE_PROBE = `(async () => {
     scrollWidth: root.scrollWidth,
     clientWidth: root.clientWidth,
     height: root.scrollHeight,
-    scrollFilmExtra: [...document.querySelectorAll('[data-scroll-film]')]
-      .filter((node) => {
-        const stage = node.querySelector('[data-scroll-film-stage]');
-        return stage !== null && getComputedStyle(stage).display !== 'none';
-      })
-      .map((node) => Math.max(0, Math.round(node.getBoundingClientRect().height - innerHeight)))
-      .reduce((sum, extra) => sum + extra, 0),
-    scrollFilmStages: [...document.querySelectorAll('[data-scroll-film-stage]')]
-      .map((node) => Math.round(node.getBoundingClientRect().height))
-      .filter((height) => height > innerHeight),
     hasEmDash: text.includes('\\u2014'),
     middot: (text.match(middot) ?? [null])[0],
     shadowed,

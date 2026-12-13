@@ -1,31 +1,39 @@
 .hero {
-  padding-block: 24px 32px;
+  padding-top: 56px;
 }
 
-.heroCopy {
+.heroShell {
+  display: grid;
+  gap: 48px;
+}
+
+.heroTop {
   display: grid;
   justify-items: start;
+  gap: 32px;
 }
 
-.heroCopy .eyebrow {
-  margin-bottom: 16px;
+.heroText {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
 }
 
-.heroCopy .display {
-  max-width: none;
+.heroTitle {
+  max-width: 820px;
+  font: 500 40px/44px var(--display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
-.heroCopy .lead {
-  margin-top: 16px;
-  max-width: 620px;
+.heroCtas {
+  gap: 8px;
 }
 
-.heroCopy .ctaRow {
-  margin-top: 24px;
-}
-
-.heroCopy .ctaRow.onlyCoarse {
-  width: 100%;
+.heroCtas .btn {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
 }
 
 .heroAlt {
@@ -35,93 +43,18 @@
   text-underline-offset: 2px;
 }
 
-.heroFeatures {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 2px;
-  font: var(--t-btn);
-  color: var(--accent);
-  transition: opacity 0.16s ease-out;
-}
-
-.heroFeatures:hover {
-  opacity: 0.78;
-  transition: none;
-}
-
-.heroFrame {
-  margin-top: 16px;
-}
-
-.rise {
-  animation:
-    hero-fade 1100ms cubic-bezier(0.33, 0, 0.2, 1) both,
-    hero-rise 1300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(160ms + var(--i, 0) * 140ms);
-}
-
-.heroFrame.rise {
-  animation:
-    hero-fade 1300ms cubic-bezier(0.33, 0, 0.2, 1) both,
-    hero-lift 1600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(160ms + var(--i, 0) * 140ms);
-}
-
-@keyframes hero-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes hero-rise {
-  from {
-    transform: translateY(16px);
-  }
-}
-
-@keyframes hero-lift {
-  from {
-    transform: translateY(28px) scale(0.985);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rise {
-    animation: none;
-  }
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .heroFeatures {
-    min-height: 44px;
-    margin-left: 0;
-  }
-}
-
-@media (max-width: 600px) {
+@media (min-width: 760px) {
   .hero {
-    padding-block: 64px 48px;
-  }
-  .heroCopy .ctaRow .btn {
-    height: 44px;
-  }
-  .heroFrame {
-    margin-top: 40px;
-  }
-}
-
-.heroLine {
-  display: block;
-}
-
-@media (max-width: 600px) {
-  .heroCopy .display {
-    font-size: 30px;
-    line-height: 34px;
+    padding-top: 112px;
   }
 
-  .heroLine {
-    display: inline;
+  .heroShell {
+    gap: 72px;
+  }
+
+  .heroTitle {
+    font-size: 64px;
+    line-height: 66px;
+    letter-spacing: -0.035em;
   }
 }

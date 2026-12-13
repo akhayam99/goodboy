@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { STAGE_GRADIENT_TOKEN } from '../constants.mjs';
+import { GRADIENT_TOKENS } from '../constants.mjs';
 import { SOURCE_DIRECTORY, WEBSITE_DIRECTORY } from '../paths.mjs';
 
 const MASK_PROPERTY = /^(-webkit-)?mask(-|$)/;
@@ -40,24 +40,24 @@ export const checkGradients = () => {
         ),
       );
       const isAllowed =
-        property === STAGE_GRADIENT_TOKEN || MASK_PROPERTY.test(property) || isMasked;
+        GRADIENT_TOKENS.includes(property) || MASK_PROPERTY.test(property) || isMasked;
       if (!isAllowed) {
         const line = before.split('\n').length;
         failures.push(
-          `gradients: ${file.slice(WEBSITE_DIRECTORY.length + 1)}:${line} paints a gradient through "${property}"; only ${STAGE_GRADIENT_TOKEN} and mask rings may`,
+          `gradients: ${file.slice(WEBSITE_DIRECTORY.length + 1)}:${line} paints a gradient through "${property}"; only ${GRADIENT_TOKENS.join(' and ')} and mask rings may`,
         );
       }
     }
   });
-  const definitions = sourceFiles({ directory: SOURCE_DIRECTORY }).filter((file) =>
-    new RegExp(`${STAGE_GRADIENT_TOKEN}:\\s*(linear|radial|conic)-gradient`).test(
-      readFileSync(file, 'utf8'),
-    ),
-  );
-  if (definitions.length !== 1) {
-    failures.push(
-      `gradients: ${STAGE_GRADIENT_TOKEN} must be defined exactly once, found ${definitions.length}`,
+  GRADIENT_TOKENS.forEach((token) => {
+    const definitions = sourceFiles({ directory: SOURCE_DIRECTORY }).filter((file) =>
+      new RegExp(`${token}:\\s*(linear|radial|conic)-gradient`).test(readFileSync(file, 'utf8')),
     );
-  }
+    if (definitions.length !== 1) {
+      failures.push(
+        `gradients: ${token} must be defined exactly once, found ${definitions.length}`,
+      );
+    }
+  });
   return failures;
 };

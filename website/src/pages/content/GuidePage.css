@@ -12,22 +12,61 @@
 .guideLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
-  font: var(--t-cell);
-  letter-spacing: var(--tr-cell);
+  gap: 4px 24px;
 }
 
-.guideList {
-  list-style: none;
+.prose .guideList {
+  gap: 0;
   padding-left: 0;
+  list-style: none;
 }
 
 .guideList li {
+  position: relative;
   display: grid;
-  gap: 2px;
+  gap: 4px;
+  padding: 16px 0 20px;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+
+.prose .guideList a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 17px/24px var(--display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.guideList a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.guideList a::after {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: var(--t3);
+  -webkit-mask: var(--link-arrow) center / contain no-repeat;
+  mask: var(--link-arrow) center / contain no-repeat;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.16s,
+    transform 0.2s var(--ease-out);
+}
+
+.guideList li:hover a::after {
+  opacity: 1;
+  transform: none;
 }
 
 .guideList span {
+  max-width: 60ch;
+  font: 400 15px/22px var(--sans);
   color: var(--t3);
 }
 
@@ -53,4 +92,11 @@
 
 .prose .guideCode code {
   font: inherit;
+}
+
+@media (hover: none) {
+  .guideList a::after {
+    opacity: 1;
+    transform: none;
+  }
 }

@@ -43,8 +43,12 @@ afterEach(() => {
 
 const WAIT = { timeout: 15_000 };
 
-const show = () => {
-  const Scene = HERO_SCENES['hero-chat'];
+type ShowParams = {
+  readonly id?: string;
+};
+
+const show = ({ id = 'hero-chat' }: ShowParams = {}) => {
+  const Scene = HERO_SCENES[id];
   if (Scene === undefined) {
     throw new Error('Unknown hero scene');
   }
@@ -56,8 +60,8 @@ const show = () => {
 };
 
 describe('the hero scene', () => {
-  it('registers the one chat hero', () => {
-    expect(Object.keys(HERO_SCENES)).toEqual(['hero-chat']);
+  it('registers the chat hero and the desk hero', () => {
+    expect(Object.keys(HERO_SCENES)).toEqual(['hero-chat', 'hero-desk']);
   });
 
   it('shows the agents card with all three agents done', async () => {
@@ -93,5 +97,13 @@ describe('the hero scene', () => {
     show();
 
     expect(await screen.findByText('Sam Rivera', undefined, WAIT)).toBeInstanceOf(HTMLElement);
+  });
+
+  it('opens the desk with a checkout page in the browser and the dev server below', async () => {
+    const { container } = show({ id: 'hero-desk' });
+
+    expect(await screen.findByText('Order summary', undefined, WAIT)).toBeInstanceOf(HTMLElement);
+    expect(container.querySelector('[data-browser-view] [data-hero-desk-site]')).not.toBeNull();
+    expect(screen.getByText('Pay $648.00')).toBeInstanceOf(HTMLElement);
   });
 });

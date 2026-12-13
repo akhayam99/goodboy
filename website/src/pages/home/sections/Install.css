@@ -1,94 +1,113 @@
-#install .chapterInner {
-  padding-block: 96px;
-}
-
 .install {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 32px;
+  padding-block: 128px 96px;
+  background: var(--band);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
   text-align: center;
 }
 
-.installActions {
+.installShell {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 24px;
+}
+
+.installHead {
+  display: grid;
+  justify-items: center;
   gap: 16px;
-  width: 100%;
-  max-width: 480px;
 }
 
-.installButtons {
-  display: flex;
-  flex-wrap: wrap;
+.installHead .homeLead {
+  max-width: 580px;
+  text-wrap: balance;
+}
+
+.installCtas {
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
 }
 
-.installActions .installMain,
-.installActions .btn {
+.installCtas .btn {
   height: 44px;
-  min-height: 44px;
-  padding: 0 20px;
-  font-size: 14px;
+  padding: 0 18px;
+  border-radius: 10px;
 }
 
-.installActions .btn.starButton {
+.installMore {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 8px;
   width: 100%;
-  max-width: none;
 }
 
 .installBrew {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  padding: 6px 6px 6px 14px;
-  border-radius: var(--r-btn);
-  background: var(--raise);
-  box-shadow: inset 0 0 0 1px var(--line);
+  max-width: 480px;
+  height: 48px;
+  padding: 0 6px 0 16px;
+  border-radius: 10px;
+  background: #0a0c0e;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+  font: 400 14px/20px var(--mono);
+  text-align: left;
+}
+
+.installPrompt {
+  color: var(--t4);
+  user-select: none;
 }
 
 .installBrew code {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
-  font: 400 13px / 20px var(--mono);
-  color: var(--t2);
+  font: inherit;
+  color: var(--t1);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.installBrew button {
-  flex: none;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font: 500 13px / 20px var(--sans);
-  color: var(--t1);
+.installCopy {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--t3);
+  transition:
+    background 0.16s ease-out,
+    color 0.16s ease-out;
 }
 
-.installBrew button:hover {
+.installCopy:hover {
   background: var(--hover);
+  color: var(--t1);
+  transition: none;
+}
+
+.installCopy.done {
+  color: oklch(0.78 0.14 150);
 }
 
 .installOther {
   display: inline-flex;
   gap: 16px;
-  font: var(--t-caption);
+  font: 400 14px/20px var(--sans);
   color: var(--t3);
 }
 
 .installOther a {
-  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-@media (max-width: 640px) {
-  #install .chapterInner {
-    padding-block: 56px;
+@media (min-width: 760px) {
+  .install {
+    padding-block: 192px 128px;
   }
-}
-
-#install.chapter {
-  border-bottom: 0;
 }

@@ -1,3 +1,4 @@
+import '../content/SubPage.css';
 import './FeaturesPage.css';
 import { Analytics } from '@vercel/analytics/react';
 import { StarButton } from '../../components/StarButton';

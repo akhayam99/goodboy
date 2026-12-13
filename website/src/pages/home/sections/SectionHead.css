@@ -1,0 +1,37 @@
+.sectionHead {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.sectionTitle {
+  max-width: 720px;
+  font: 500 30px/36px var(--display);
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.sectionTitle span {
+  display: block;
+  color: var(--t3);
+}
+
+.homeLead {
+  max-width: 560px;
+  font: 400 18px/28px var(--sans);
+  color: var(--t2);
+  text-wrap: pretty;
+}
+
+@media (min-width: 760px) {
+  .sectionTitle {
+    font-size: 44px;
+    line-height: 50px;
+    letter-spacing: -0.03em;
+  }
+
+  .homeLead {
+    font-size: 20px;
+    line-height: 30px;
+  }
+}

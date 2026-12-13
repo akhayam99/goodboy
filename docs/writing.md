@@ -7,7 +7,7 @@
 > which [tone-of-voice.md](tone-of-voice.md) owns.
 
 We write the way one developer talks to another across a table. The home page
-is the reference: its hero, the chapters of the scroll film and Install. A new
+is the reference: its hero, the beats of its tour and Install. A new
 line should sit next to that copy without a seam.
 
 Two rules cover both this doc and the product copy, and

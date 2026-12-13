@@ -1,36 +1,31 @@
 import './Hero.css';
-import type { CSSProperties } from 'react';
+import { Capture } from '../../../components/Capture';
 import { DownloadLink } from '../../../components/DownloadLink';
 import { Eyebrow } from '../../../components/Eyebrow';
-import { HeroShot } from '../../../components/HeroShot';
-import { ProviderLine } from '../../../components/ProviderLine';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
+import { HOME_HERO } from '../../../lib/HOME_HERO';
 import { SITE } from '../../../lib/site';
-
-type RiseStyle = CSSProperties & {
-  readonly '--i': number;
-};
-
-const rise = (index: number): RiseStyle => ({ '--i': index });
+import { trackAttributes } from '../../../lib/trackAttributes';
 
 export const Hero = () => {
   const { platform, urls, versions, primary } = useDownloads();
 
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <div className="shell">
-        <div className="heroCopy">
-          <Eyebrow text="Your subscription, our harness" kind="page" className="rise" />
-          <h1 id="hero-title" className="display rise" style={rise(1)}>
-            <span className="heroLine">The agentic development environment</span>{' '}
-            <span className="heroLine">for your coding agents</span>
-          </h1>
-          <p className="lead rise" style={rise(2)}>
-            Run them side by side and let Goodboy pick the right model and effort for every step.
-            Free on macOS and Linux.
-          </p>
-          <div className="ctaRow onlyFine rise" style={rise(3)}>
+      <div className="shell heroShell">
+        <div className="heroTop">
+          <div className="heroText">
+            <Eyebrow text="Your subscription, our harness" kind="page" isReveal />
+            <h1 id="hero-title" className="heroTitle" data-reveal="">
+              The agentic development environment for your coding agents
+            </h1>
+            <p className="homeLead" data-reveal="">
+              Run them side by side and let Goodboy pick the right model and effort for every step.
+              Free on macOS and Linux.
+            </p>
+          </div>
+          <div className="ctaRow onlyFine heroCtas" data-reveal="">
             <DownloadLink
               packageName={primary.packageName}
               location="hero"
@@ -53,20 +48,18 @@ export const Hero = () => {
               </DownloadLink>
             ) : null}
           </div>
-          <div className="ctaRow onlyCoarse rise" style={rise(3)}>
-            <StarButton location="hero" variant="touch" />
-            <a className="heroFeatures" href={SITE.features}>
-              Explore the features
-              <span aria-hidden="true">→</span>
+          <div className="ctaRow onlyCoarse heroCtas" data-reveal="">
+            <a
+              className="btn"
+              href={SITE.demo}
+              {...trackAttributes({ event: 'demo_click', params: { cta_location: 'hero' } })}
+            >
+              Try the live demo
             </a>
+            <StarButton location="hero" variant="short" />
           </div>
         </div>
-        <div className="rise" style={rise(4)}>
-          <ProviderLine />
-        </div>
-        <div className="heroFrame rise" style={rise(5)}>
-          <HeroShot />
-        </div>
+        <Capture capture={HOME_HERO} isHero />
       </div>
     </section>
   );
