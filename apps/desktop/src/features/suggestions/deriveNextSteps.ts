@@ -182,7 +182,14 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
     idleMounts = [],
     inUseMountIds = NO_IN_USE_MOUNTS,
     goneMountIds = NO_IN_USE_MOUNTS,
+    unreadMountIds: readingMountIds = NO_IN_USE_MOUNTS,
+    failedMountIds = NO_IN_USE_MOUNTS,
   } = signals;
+  const unreadMountIds = new Set<string>([...readingMountIds, ...failedMountIds]);
+  const readMounts = mounts.filter((mount) => !unreadMountIds.has(mount.mountId));
+  const readProjects = projects.filter((project) => !unreadMountIds.has(project.mountId));
+  const isUnread = ({ mountId }: MountKeyParams): boolean =>
+    mountId !== null && unreadMountIds.has(mountId);
   const suggestions: SessionSuggestion[] = [];
   const settledMountIdSet = new Set<string>(settledMountIds);
   const isSettledWork = ({ mountId }: MountKeyParams): boolean =>
@@ -292,10 +299,11 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
   const lastStandaloneAgent = [...agents]
     .filter((agent) => agent.workflowRunId === null && agent.stepId == null)
     .sort((first, second) => second.ordinal - first.ordinal)[0];
+  const lastAgentMountId = lastStandaloneAgent?.mountId ?? null;
   const isLastAgentSettled =
-    lastStandaloneAgent !== undefined &&
-    isSettledWork({ mountId: lastStandaloneAgent.mountId ?? null });
-  if (lastStandaloneAgent?.status === 'failed' && !isLastAgentSettled) {
+    lastStandaloneAgent !== undefined && isSettledWork({ mountId: lastAgentMountId });
+  const isLastAgentUnread = isUnread({ mountId: lastAgentMountId });
+  if (lastStandaloneAgent?.status === 'failed' && !isLastAgentSettled && !isLastAgentUnread) {
     suggestions.push({
       id: `retry-agent:${lastStandaloneAgent.id}`,
       kind: 'retry-agent',
@@ -312,6 +320,7 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
   if (
     lastStandaloneAgent?.status === 'completed' &&
     !isLastAgentSettled &&
+    !isLastAgentUnread &&
     lastStandaloneAgent.roleKind === 'implementer' &&
     lastStandaloneAgent.sourceKind !== 'failed_check'
   ) {
@@ -348,7 +357,11 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
       payload: { planId: activePlan.id },
     });
   }
-  if (eligibleThreadCount > 0 && !isSettledWork({ mountId: reviewMountId })) {
+  if (
+    eligibleThreadCount > 0 &&
+    !isSettledWork({ mountId: reviewMountId }) &&
+    !isUnread({ mountId: reviewMountId })
+  ) {
     suggestions.push({
       id: `resolve-threads:${sessionId}`,
       kind: 'resolve-threads',
@@ -364,8 +377,8 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
   }
   const progressOf = ({ mountId }: MountParams): FixChecksProgress | null =>
     checkChains.find((chain) => chain.mountId === mountId) ?? null;
-  suggestions.push(...rerunCheckSuggestionsOf({ sessionId, mounts, checkLogs }));
-  for (const mount of mounts) {
+  suggestions.push(...rerunCheckSuggestionsOf({ sessionId, mounts: readMounts, checkLogs }));
+  for (const mount of readMounts) {
     const pr = mount.pr;
     if (pr == null || pr.state === 'merged' || pr.state === 'closed') {
       continue;
@@ -391,7 +404,7 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
     );
   }
   const openPrTargets: OpenPrTarget[] = [];
-  for (const mount of mounts) {
+  for (const mount of readMounts) {
     if (isMountBusyOf({ agents, mountId: mount.mountId, mountCount: mounts.length })) {
       continue;
     }
@@ -441,9 +454,15 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
     suggestions.push(trackerMoveSuggestionOf({ sessionId, move }));
   }
   const proposedMountIds = new Set(cleanupProposals.map((proposal) => proposal.mountId));
+  const readIdleMounts = idleMounts.filter((idle) => !unreadMountIds.has(idle.mountId));
   const reachedCleanups: ReadonlyArray<SuggestionCleanupProposal> = [
     ...mergedMounts
-      .filter((merged) => !merged.isProposed && !proposedMountIds.has(merged.mountId))
+      .filter(
+        (merged) =>
+          !merged.isProposed &&
+          !proposedMountIds.has(merged.mountId) &&
+          !unreadMountIds.has(merged.mountId),
+      )
       .map((merged) => ({
         requestId: merged.requestId,
         mountId: merged.mountId,
@@ -455,7 +474,7 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
         mergedAt: merged.mergedAt,
         reason: 'merge_cleanup' as const,
       })),
-    ...idleMounts.flatMap((idle): ReadonlyArray<SuggestionCleanupProposal> => {
+    ...readIdleMounts.flatMap((idle): ReadonlyArray<SuggestionCleanupProposal> => {
       const idleDays = idleDaysOf({ lastTouchedMs: idle.lastTouchedMs, now });
       const isRemovable =
         idle.isRepo &&
@@ -494,10 +513,10 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
     suggestions.push(cleanup);
   }
   suggestions.push(
-    ...runFailingTestSuggestionsOf({ sessionId, mounts, checkLogs, scripts }),
-    ...nextScriptSuggestionsOf({ sessionId, mounts, turnFiles, scripts, scriptRuns }),
+    ...runFailingTestSuggestionsOf({ sessionId, mounts: readMounts, checkLogs, scripts }),
+    ...nextScriptSuggestionsOf({ sessionId, mounts: readMounts, turnFiles, scripts, scriptRuns }),
     ...askAgentSuggestionsOf({ sessionId, quietAgents }),
-    ...unmountFolderSuggestionsOf({ sessionId, idleMounts, now }),
+    ...unmountFolderSuggestionsOf({ sessionId, idleMounts: readIdleMounts, now }),
   );
   const archive = archiveSuggestionOf({
     sessionId,
@@ -508,7 +527,7 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
   if (archive !== null) {
     suggestions.push(archive);
   }
-  const rebase = rebaseSuggestionOf({ sessionId, projects, goneMountIds });
+  const rebase = rebaseSuggestionOf({ sessionId, projects: readProjects, goneMountIds });
   if (rebase !== null) {
     suggestions.push(rebase);
   }

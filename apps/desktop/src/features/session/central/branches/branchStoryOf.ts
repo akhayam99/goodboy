@@ -247,6 +247,9 @@ const requestStandingOf = ({ fact, detail }: DetailParams): Standing => {
 
 const localStandingOf = ({ fact }: FactParams): Standing => {
   const status = fact.status;
+  if (fact.isUnread === true || fact.isReadFailed === true) {
+    return { at: 0, branchState: 'unread', word: '', blocker: '' };
+  }
   if (status === null) {
     return { at: 0, branchState: 'unread', word: NAMES.noPullRequest, blocker: '' };
   }

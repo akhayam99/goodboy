@@ -108,4 +108,6 @@ export type NextStepSignals = {
   readonly idleMounts?: ReadonlyArray<SignalIdleMount>;
   readonly inUseMountIds?: ReadonlySet<string>;
   readonly goneMountIds?: ReadonlySet<string>;
+  readonly unreadMountIds?: ReadonlySet<string>;
+  readonly failedMountIds?: ReadonlySet<MountId>;
 };

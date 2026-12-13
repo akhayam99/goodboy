@@ -1,4 +1,4 @@
-import { Button, tintClasses } from '@goodboy/ui';
+import { Button, Skeleton, tintClasses } from '@goodboy/ui';
 import { brandId, type MountId } from '@goodboy/types';
 import { OverlapCard } from '../../../overlap/OverlapCard';
 import { countNoun } from '../../../../shared/utils/countNoun';
@@ -40,7 +40,11 @@ export const BoardTileFacts = ({ rowId, title, word, hoverFacts, onOpenChanges }
   const words = joinFacts({
     facts: [runs > 0 && countNoun({ count: runs, one: 'run' })],
   });
-  if (requestWord === '' && !hasDiff && words === '' && word === null) {
+  const isWordMissing = word === null || word.word === '';
+  const isReadFailed = isWordMissing && entry !== null && entry.fact.isReadFailed === true;
+  const isUnread = isWordMissing && entry !== null && entry.fact.isUnread === true;
+  const hasWord = word !== null || isReadFailed || isUnread;
+  if (requestWord === '' && !hasDiff && words === '' && !hasWord) {
     return null;
   }
   return (
@@ -62,8 +66,19 @@ export const BoardTileFacts = ({ rowId, title, word, hoverFacts, onOpenChanges }
           {requestWord}
         </Button>
       )}
-      {requestWord !== '' && word !== null ? SEPARATOR : null}
-      {word === null ? null : entry === null ? (
+      {requestWord !== '' && hasWord ? SEPARATOR : null}
+      {isReadFailed ? (
+        <span data-board-word="">Couldn't read the branch</span>
+      ) : isUnread ? (
+        <span
+          role="status"
+          aria-label="Reading the branch"
+          data-board-word=""
+          className="inline-flex w-24 align-middle"
+        >
+          <Skeleton className="h-3 w-full" />
+        </span>
+      ) : word === null ? null : entry === null ? (
         <span data-board-word="" className={tintClasses(word.tone).text}>
           {word.word}
         </span>
@@ -74,7 +89,7 @@ export const BoardTileFacts = ({ rowId, title, word, hoverFacts, onOpenChanges }
           facts={hoverFacts}
         />
       )}
-      {(requestWord !== '' || word !== null) && (hasDiff || words !== '') ? SEPARATOR : null}
+      {(requestWord !== '' || hasWord) && (hasDiff || words !== '') ? SEPARATOR : null}
       {hasDiff ? (
         <Button
           variant="quiet"
