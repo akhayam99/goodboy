@@ -1,6 +1,10 @@
+import { openInboxStudio } from '../../../../../features/inbox/openInboxStudio';
 import { useAppStore } from '../../../../../store';
 import { installStoryFlow } from '../../demo/director/installStoryFlow';
+import { STORY_ISSUE } from './storyContent';
 import { seedStoryWorld } from './storyWorld';
+
+const STORY_RECORD_KEY = `linear:issue:demo-story-linear-${STORY_ISSUE.identifier}`;
 
 export const landOnTasks = (): void => {
   const initial = useAppStore.getInitialState();
@@ -26,4 +30,5 @@ export const landOnTasks = (): void => {
     workspaceIntegrations: { ...wizardIntegrations, ...state.workspaceIntegrations },
   }));
   installStoryFlow({ store: useAppStore });
+  openInboxStudio({ focus: { recordKey: STORY_RECORD_KEY } });
 };

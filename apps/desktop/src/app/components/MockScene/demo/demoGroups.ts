@@ -7,6 +7,13 @@ export type DemoGroup = {
 };
 
 export const DEMO_GROUPS = {
+  setup: {
+    id: 'setup',
+    tick: 'Set up',
+    title: 'Set up Goodboy',
+    line: 'Sign in your agents, create a workspace and connect Linear',
+    outro: 'Harborline is set up with Claude, Codex and Linear, and its tasks are listed.',
+  },
   bring: {
     id: 'bring',
     tick: 'Hand off',

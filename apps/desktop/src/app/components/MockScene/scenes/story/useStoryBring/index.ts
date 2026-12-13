@@ -10,15 +10,18 @@ import { connectStoryTools } from '../connectStoryTools';
 import { landOnTasks } from '../landOnTasks';
 import { storyBringAnswer } from '../storyBringIpc';
 import { STORY_TASK_COUNT } from '../storyTasks';
+import { typeExampleKey } from '../typeExampleKey';
 
 const WIZARD = '[aria-label="Goodboy setup"]';
 const CONTINUE = `${WIZARD}[data-step="tools"] [data-demo-anchor="setup-continue"]`;
 const TOOLS_STEP = `${WIZARD}[data-step="tools"]`;
 const OPEN_TOOLS = `${WIZARD}[data-step="first-session"] [data-demo-anchor="setup-open-tools"]`;
 const LEAVE = `${WIZARD} header button`;
+const LINEAR_CONNECT = `${TOOLS_STEP} button[aria-label="Connect Linear"]`;
 const CHOOSE_FOLDER = `${WIZARD}[data-step="workspace"] [data-demo-anchor="setup-choose-folder"]`;
 const TASK_ROWS = '[role="option"]';
 const TOOLS_SETTLE_MS = 450;
+const LINEAR_READY_MS = 700;
 const POLL_MS = 80;
 const WATCH_MS = 200;
 const SETTLE_FRAMES = 2;
@@ -59,6 +62,11 @@ const waitFrames = async (): Promise<void> => {
 };
 
 const isListLoaded = (): boolean => document.querySelectorAll(TASK_ROWS).length >= STORY_TASK_COUNT;
+
+const hasLinear = (): boolean =>
+  Object.values(useAppStore.getState().workspaceIntegrations)
+    .flat()
+    .some((binding) => binding.provider === 'linear');
 
 type EnterParams = {
   readonly event: KeyboardEvent;
@@ -148,6 +156,28 @@ export const useStoryBring = (): SceneStatus => {
       setIsLanded(true);
       void leave();
     };
+    const connectLinear = async (): Promise<void> => {
+      const isTyped = await waitUntil({
+        isDone: () => typeExampleKey({ root: document }),
+        isCancelled: () => isDisposed || isLandedRef.current,
+      });
+      if (!isTyped) {
+        return;
+      }
+      const isConnected = await waitUntil({
+        isDone: hasLinear,
+        isCancelled: () => isDisposed || isLandedRef.current,
+      });
+      if (!isConnected) {
+        return;
+      }
+      window.setTimeout(() => {
+        if (isDisposed || isLeavingRef.current) {
+          return;
+        }
+        land();
+      }, LINEAR_READY_MS);
+    };
     const listeners = new AbortController();
     const options = { capture: true, signal: listeners.signal };
     let wasWizardOpen = false;
@@ -194,6 +224,10 @@ export const useStoryBring = (): SceneStatus => {
         }
         if (event.target.closest(OPEN_TOOLS) !== null) {
           window.setTimeout(connectStoryTools, TOOLS_SETTLE_MS);
+          return;
+        }
+        if (event.target.closest(LINEAR_CONNECT) !== null) {
+          void connectLinear();
           return;
         }
         if (event.target.closest(CONTINUE) === null && event.target.closest(LEAVE) === null) {

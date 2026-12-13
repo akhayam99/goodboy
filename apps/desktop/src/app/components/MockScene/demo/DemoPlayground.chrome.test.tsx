@@ -6,9 +6,12 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { DemoPlayground } from './DemoPlayground';
 import { DEMO_THEME_KEY } from './demoThemeKey';
 import { HINT_PROGRESS_KEY } from './hints/hintProgressKey';
+import { DEFAULT_GROUP_ID } from './defaultGroupId';
 import { DEMO_CHAPTERS } from './demoChapters';
 import { DEMO_PROTOCOL } from './director/demoProtocol';
 import { currentPlatform } from '../../../../shared/platform';
+
+const SETUP_ID = DEFAULT_GROUP_ID;
 
 const STAGE_BOX = new DOMRect(0, 0, 1440, 900);
 
@@ -77,10 +80,9 @@ const seedDone = ({ ids }: DoneParams) => {
     HINT_PROGRESS_KEY,
     JSON.stringify(
       Object.fromEntries(
-        DEMO_CHAPTERS.filter((chapter) => ids.includes(chapter.id)).map((chapter) => [
-          chapter.id,
-          { tried: chapter.hints.map((entry) => entry.id), epoch: 0 },
-        ]),
+        DEMO_CHAPTERS.filter((chapter) => [SETUP_ID, ...ids].includes(chapter.id)).map(
+          (chapter) => [chapter.id, { tried: chapter.hints.map((entry) => entry.id), epoch: 0 }],
+        ),
       ),
     ),
   );
@@ -97,6 +99,7 @@ const ALL_IDS = DEMO_CHAPTERS.map((chapter) => chapter.id);
 beforeEach(() => {
   window.localStorage.clear();
   window.sessionStorage.clear();
+  seedDone({ ids: [] });
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(STAGE_BOX);
   window.history.replaceState(null, '', '/?scene=demo');
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
@@ -124,7 +127,10 @@ describe('demo playground chrome', () => {
   it('offers Download for macOS in exactly one place, the Get Goodboy screen', () => {
     visitOn({ userAgent: MAC_AGENT });
     for (const [index, id] of ALL_IDS.entries()) {
-      seedDone({ ids: ALL_IDS.slice(0, index) });
+      window.sessionStorage.clear();
+      if (index > 0) {
+        seedDone({ ids: ALL_IDS.slice(1, index) });
+      }
       window.history.replaceState(null, '', `/?scene=demo#${id}`);
       const view = render(<DemoPlayground />);
       expect(window.location.hash).toBe(`#${id}`);
@@ -182,12 +188,13 @@ describe('demo playground chrome', () => {
     window.history.replaceState(null, '', '/?scene=demo#get');
     render(<DemoPlayground />);
     fireEvent.click(screen.getByRole('button', { name: 'Replay the demo' }));
-    expect(window.location.hash).toBe('#bring');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hand off the work');
+    expect(window.location.hash).toBe('#setup');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Set up Goodboy');
     const rail = screen.getByRole('navigation', { name: 'Playground groups' });
     const rows = Array.from(rail.querySelectorAll('button[data-access]'));
     expect(rows.map((row) => row.getAttribute('data-access'))).toEqual([
       'open',
+      'locked',
       'locked',
       'locked',
       'locked',
@@ -220,6 +227,7 @@ describe('demo playground chrome', () => {
         .querySelectorAll('button[data-access]'),
     );
     expect(rows.map((row) => row.getAttribute('data-access'))).toEqual([
+      'done',
       'done',
       'done',
       'done',

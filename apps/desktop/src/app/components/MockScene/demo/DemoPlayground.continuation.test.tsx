@@ -7,7 +7,10 @@ import { DemoPlayground } from './DemoPlayground';
 import { DEMO_CHAPTERS } from './demoChapters';
 import { DEMO_PROTOCOL } from './director/demoProtocol';
 import { HINT_PROGRESS_KEY } from './hints/hintProgressKey';
+import { DEFAULT_GROUP_ID } from './defaultGroupId';
 import { dwellOf } from './hints/dwellOf';
+
+const SETUP_ID = DEFAULT_GROUP_ID;
 
 const STAGE_BOX = new DOMRect(0, 0, 1440, 900);
 
@@ -76,7 +79,7 @@ const seedProgress = ({ ids }: SeedParams) => {
     HINT_PROGRESS_KEY,
     JSON.stringify(
       Object.fromEntries(
-        ids.map((id) => [
+        [SETUP_ID, ...ids].map((id) => [
           id,
           { tried: chapterOf({ id }).hints.map((entry) => entry.id), epoch: 0 },
         ]),
@@ -102,6 +105,7 @@ const finishGroup = ({ id, frame }: FinishParams) => {
 
 beforeEach(() => {
   window.sessionStorage.clear();
+  seedProgress({ ids: [] });
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(STAGE_BOX);
   window.history.replaceState(null, '', '/?scene=demo');
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });

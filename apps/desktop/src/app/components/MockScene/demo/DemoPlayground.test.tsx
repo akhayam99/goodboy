@@ -8,8 +8,11 @@ import { DEMO_CHAPTERS } from './demoChapters';
 import { DEMO_GROUPS } from './demoGroups';
 import { DEMO_PROTOCOL, type DemoRect, type DemoReportType } from './director/demoProtocol';
 import { HINT_PROGRESS_KEY } from './hints/hintProgressKey';
+import { DEFAULT_GROUP_ID } from './defaultGroupId';
 import { dwellOf } from './hints/dwellOf';
 import { RESULT_DWELL_MS } from './hints/resultDwellMs';
+
+const SETUP_ID = DEFAULT_GROUP_ID;
 
 const visibleFrame = (): HTMLIFrameElement => {
   const frame = document.querySelector<HTMLIFrameElement>('iframe[data-shown="true"]');
@@ -159,7 +162,9 @@ const idsOf = ({ id }: ChapterParams): ReadonlyArray<string> =>
 const seedProgress = ({ ids }: DoneParams) => {
   window.sessionStorage.setItem(
     HINT_PROGRESS_KEY,
-    JSON.stringify(Object.fromEntries(ids.map((id) => [id, { tried: idsOf({ id }), epoch: 0 }]))),
+    JSON.stringify(
+      Object.fromEntries([SETUP_ID, ...ids].map((id) => [id, { tried: idsOf({ id }), epoch: 0 }])),
+    ),
   );
 };
 
@@ -220,6 +225,7 @@ const instruction = (): string => screen.getByTestId('demo-dock').textContent ??
 
 beforeEach(() => {
   window.sessionStorage.clear();
+  seedProgress({ ids: [] });
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(STAGE_BOX);
   window.history.replaceState(null, '', '/?scene=demo');
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
@@ -251,14 +257,16 @@ describe('demo playground', () => {
     expect(document.querySelectorAll('iframe')).toHaveLength(0);
   });
 
-  it('opens the first group on a fresh visit, with the other groups held back', () => {
+  it('opens the setup on a fresh visit, with the other groups held back', () => {
+    window.sessionStorage.clear();
     render(<DemoPlayground />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hand off the work');
-    expect(visibleFrame().getAttribute('src')).toContain('scene=story-start');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Set up Goodboy');
+    expect(visibleFrame().getAttribute('src')).toContain('scene=story-bring');
     expect(visibleFrame().getAttribute('src')).toContain('theme=dark');
     expect(stepStates()[0]).toBe('current');
     expect(groupRows().map((row) => row.getAttribute('data-access'))).toEqual([
       'open',
+      'locked',
       'locked',
       'locked',
       'locked',
@@ -319,8 +327,9 @@ describe('demo playground', () => {
   });
 
   it('moves back to a finished group with the arrow keys and replays it, never past a locked one', () => {
-    seedProgress({ ids: ['bring'] });
-    window.history.replaceState(null, '', '/?scene=demo#direction');
+    window.sessionStorage.clear();
+    seedProgress({ ids: [] });
+    window.history.replaceState(null, '', '/?scene=demo#bring');
     render(<DemoPlayground />);
     fireEvent.keyDown(playgroundRoot(), { key: 'ArrowRight' });
     expect(window.location.hash).toBe(`#${DEMO_CHAPTERS[1]?.id ?? ''}`);
@@ -908,13 +917,13 @@ describe('demo playground', () => {
     window.history.replaceState(null, '', '/?scene=demo#guide');
     render(<DemoPlayground />);
     fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hand off the work');
-    expect(window.location.hash).toBe('#bring');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Set up Goodboy');
+    expect(window.location.hash).toBe('#setup');
     expect(stepStates()[0]).toBe('current');
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
-    expect(rowOf({ title: 'Guide the work' }).getAttribute('data-access')).toBe('locked');
-    expect(rowOf({ title: 'Hand off the work' }).textContent).toContain(
-      `0 of ${chapterOf({ id: 'bring' }).hints.length}`,
+    expect(rowOf({ title: 'Hand off the work' }).getAttribute('data-access')).toBe('locked');
+    expect(rowOf({ title: 'Set up Goodboy' }).textContent).toContain(
+      `0 of ${chapterOf({ id: 'setup' }).hints.length}`,
     );
   });
 

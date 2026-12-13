@@ -15,6 +15,7 @@ const SPEC_PHRASES = [
 ] as const;
 
 const WAITS_ON_A_SCRIPT = [
+  'setup-linear',
   'story-answer',
   'plan-send',
   'plan-approve',
@@ -53,8 +54,11 @@ describe('the step copy', () => {
     }
   });
 
-  it('holds eight presses, spread over the four ticks', () => {
+  it('holds eleven presses, spread over the five ticks', () => {
     expect(hints.map((hint) => hint.id)).toEqual([
+      'setup-agents',
+      'setup-create',
+      'setup-linear',
       'bring-start',
       'story-answer',
       'plan-open',
@@ -65,6 +69,7 @@ describe('the step copy', () => {
       'fix-push',
     ]);
     expect(DEMO_CHAPTERS.map((chapter) => [chapter.tick, chapter.hints.length])).toEqual([
+      ['Set up', 3],
       ['Hand off', 1],
       ['Decide', 1],
       ['Steer', 3],

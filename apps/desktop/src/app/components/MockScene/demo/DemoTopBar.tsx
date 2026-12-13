@@ -64,11 +64,11 @@ export const DemoTopBar = ({
           <BrandTile size={BRAND_TILE_PX} className="ring-1 ring-inset ring-frame-edge" />
           <span className="text-heading">Goodboy</span>
         </a>
-        <span className="hidden text-meta text-muted-foreground sm:inline">Playground</span>
+        <span className="hidden text-meta text-muted-foreground lg:inline">Playground</span>
         <div className="flex min-w-0 items-center gap-3">
           <a
             href={siteHref}
-            className={cn(buttonClasses({ variant: 'ghost', size: 'sm' }), 'max-md:hidden')}
+            className={cn(buttonClasses({ variant: 'ghost', size: 'sm' }), 'max-xl:hidden')}
           >
             <ArrowLeft size={ICON_SIZE.control} aria-hidden />
             goodboy-ai.dev
@@ -87,7 +87,7 @@ export const DemoTopBar = ({
         {!isClosing && isHintsEnabled && isHintDismissed ? (
           <Button variant="secondary" size="sm" onClick={onShowHint}>
             <Lightbulb size={ICON_SIZE.control} aria-hidden />
-            <span className="max-md:sr-only">Show hint</span>
+            <span className="max-lg:sr-only">Show hint</span>
           </Button>
         ) : null}
         {isClosing ? null : (
@@ -102,12 +102,12 @@ export const DemoTopBar = ({
             ) : (
               <LightbulbOff size={ICON_SIZE.control} aria-hidden />
             )}
-            <span className="max-md:sr-only">{isHintsEnabled ? 'Hide hints' : 'Show hints'}</span>
+            <span className="max-lg:sr-only">{isHintsEnabled ? 'Hide hints' : 'Show hints'}</span>
           </Button>
         )}
         <Button variant="quiet" size="sm" onClick={onRestart}>
           <RotateCcw size={ICON_SIZE.control} aria-hidden />
-          <span className="max-md:sr-only">Restart</span>
+          <span className="max-lg:sr-only">Restart</span>
         </Button>
         <IconButton
           icon={isDark ? Sun : Moon}
