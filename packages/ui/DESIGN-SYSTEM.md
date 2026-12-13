@@ -101,7 +101,7 @@ behind the window, unless the glass material is on.
 
 **Glass material.** The top bar switch next to the theme puts
 `data-material="glass"` on the root (off by default, kept in local storage like
-the theme). The material lives in tokens and six utilities inside the
+the theme). The material lives in tokens and seven utilities inside the
 primitives, never at a call site, and it never changes a size, a padding or a
 border width: it only paints. Glass sits on the controls and the layers that
 float over content. Content itself stays opaque: the page, lanes, cards and
@@ -133,6 +133,10 @@ the frame keep their solid fills, so nothing tints, bands or patches.
   (`--material-pane-rim`) with no change to its fill: the `Band` card, the
   `StudioWidget` frame and the inline and banner `Notice` carry it. A raw
   rounded lane, card or panel (`subtle`, `muted`, `elevated`) gets the same edge.
+- `material-veil` turns a bar pinned over scrolling content into glass: the
+  page fill at 72% over the same blur, with a 24px fade above it so a passing
+  row dissolves into the bar instead of being cut. The session overview ask
+  bar carries it; without glass the bar stays opaque.
 
 Glass also brightens `frame-edge` and `floating-edge` and gives the elevation
 shadows the same half-pixel highlight. A disabled control keeps its plain
@@ -1562,8 +1566,8 @@ Reduced motion swaps in place at the same times.
 (`cubic-bezier(0.4, 0, 1, 1)`: what leaves). The glass press is the one
 spring: `--ease-spring`, a `linear()` curve that overshoots and settles, over
 `--duration-spring` (520ms), only on the release of a lens control. The switch
-thumb settles on `--ease-settle`, a softer `linear()` overshoot, over
-`--duration-settle` (360ms). A stagger is `--delay-step`
+thumb and the page tab fill settle on `--ease-settle`, a softer `linear()`
+overshoot, over `--duration-settle` (360ms). A stagger is `--delay-step`
 (60ms). Four values sit outside the scale on purpose: the three loop periods
 `--loop-pulse`, `--loop-spin` and `--loop-shimmer`, and `--hold-history-arrive`
 (the 1.4s fade of a landed history row). The fold and level timers are

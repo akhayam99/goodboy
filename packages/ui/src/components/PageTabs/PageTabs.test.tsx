@@ -131,15 +131,15 @@ describe('PageTabs', () => {
 
   it('puts the fill under the selected tab after a click, an arrow and a count change', () => {
     const { rerender } = render(<Harness initial="overview" />);
-    expect(fillOf()?.style.left).toBe('0px');
+    expect(fillOf()?.style.translate).toBe('0px 0');
     expect(fillOf()?.style.width).toBe('120px');
 
     fireEvent.click(screen.getByRole('tab', { name: /Comments/ }));
-    expect(fillOf()?.style.left).toBe('124px');
+    expect(fillOf()?.style.translate).toBe('124px 0');
 
     fireEvent.keyDown(screen.getByRole('tab', { name: /Comments/ }), { key: 'ArrowRight' });
     const changes = screen.getByRole('tab', { name: 'Changes' });
-    expect(fillOf()?.style.left).toBe(`${changes.offsetLeft}px`);
+    expect(fillOf()?.style.translate).toBe(`${changes.offsetLeft}px 0`);
     expect(changes.offsetLeft).toBeGreaterThan(124);
     expect(fillOf()?.style.width).toBe(`${changes.offsetWidth}px`);
 
