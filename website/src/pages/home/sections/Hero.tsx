@@ -21,8 +21,8 @@ export const Hero = () => {
               The agentic development environment for your coding agents
             </h1>
             <p className="homeLead" data-reveal="">
-              Run them side by side and let Goodboy pick the right model and effort for every step.
-              Free on macOS and Linux.
+              Free ADE for developers on macOS and Linux: run your coding agents side by side and
+              let Goodboy pick the right model and effort for every step.
             </p>
           </div>
           <div className="ctaRow onlyFine heroCtas" data-reveal="">

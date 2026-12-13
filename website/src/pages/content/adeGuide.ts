@@ -30,10 +30,14 @@ export type AdeChoice = {
 
 export const ADE_GUIDE = {
   published: '2026-11-24',
-  updated: '2026-12-12',
+  updated: '2026-12-13',
   title: 'What is an agentic development environment (ADE)?',
   definition:
     'An agentic development environment (ADE), also called an agent development environment, is where you run several coding agents at once and stay in charge of the work. Each agent works on its own branch in an isolated copy of the code, and you review its diff before anything merges. An IDE helps you write code, and an ADE helps you direct the agents that write it.',
+  names: {
+    heading: 'Agent development environment or agentic development environment?',
+    text: "They're two names for the same thing, and both shorten to ADE. Either way it is the place where your coding agents work side by side while you direct them and review what they change.",
+  },
   compare: {
     heading: 'ADE, IDE and terminal agents',
     intro: 'Each row is a question to put to any tool that calls itself an ADE.',
@@ -183,11 +187,6 @@ export const ADE_GUIDE = {
           'The names overlap, and no standard says where one ends. Judge the tool by the six questions above, not by its label.',
       },
       {
-        question:
-          'Is an agent development environment the same as an agentic development environment?',
-        answer: "Yes. They're two names for the same thing, and both shorten to ADE.",
-      },
-      {
         question: 'What is the difference between an orchestrator and an ADE?',
         answer:
           'An orchestrator starts agents and hands out work. An ADE adds the rest: a separate copy of the code for each agent, shared context, review before merge and spend limits. In Goodboy the Lead is the orchestrating agent, and the app around it is the ADE.',
@@ -227,6 +226,10 @@ export const ADE_GUIDE = {
   readonly updated: string;
   readonly title: string;
   readonly definition: string;
+  readonly names: {
+    readonly heading: string;
+    readonly text: string;
+  };
   readonly compare: {
     readonly heading: string;
     readonly intro: string;

@@ -10,7 +10,7 @@ const HOME = { name: 'Home', path: '/' };
 export const STATIC_PAGES = {
   home: {
     path: '/',
-    title: 'Goodboy: agentic development environment for coding agents',
+    title: 'Goodboy: agentic development environment (ADE) for coding agents',
     description: `Free agentic development environment (ADE) for ${LEAD_AGENT_NAMES} coding agents.`,
     ogType: 'website',
     kind: 'home',
