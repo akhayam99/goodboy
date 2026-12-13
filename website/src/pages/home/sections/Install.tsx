@@ -61,23 +61,9 @@ export const Install = () => {
           >
             {primary.label}
           </DownloadLink>
-          <a
-            className="btn ghost"
-            href={SITE.demo}
-            {...trackAttributes({ event: 'demo_click', params: { cta_location: 'install' } })}
-          >
-            Try the live demo
-          </a>
         </div>
         <div className="ctaRow onlyCoarse installCtas" data-reveal="">
-          <a
-            className="btn"
-            href={SITE.demo}
-            {...trackAttributes({ event: 'demo_click', params: { cta_location: 'install' } })}
-          >
-            Try the live demo
-          </a>
-          <StarButton location="install" variant="short" />
+          <StarButton location="install" variant="touch" />
         </div>
         <div className="installMore onlyFine" data-reveal="">
           {platform === 'mac' ? (

@@ -392,8 +392,8 @@ All in `website/src/components/`, each with its own CSS file.
 - `StarButton`, every GitHub star link to `SITE.repo`, with a star and no
   count. The `ghost` variant says Star on GitHub and sits next to the download in
   the hero and at the end of a guide. On touch devices the filled `touch` variant
-  says Save on GitHub and the `short` ghost variant says Star, beside the live demo
-  button of the hero and the install block.
+  says Save on GitHub, in the hero, the install block, the features page and the
+  nav sheet.
 - `BrandIcons`, the provider marks, in their brand colours with the names in
   tier 3. Each hex is sourced and recorded in `brandIcons.source.json`.
 
