@@ -3,6 +3,7 @@ import { AdeChoose } from './AdeChoose';
 import { AdeCompare } from './AdeCompare';
 import { AdeGuides } from './AdeGuides';
 import { AdeJobs } from './AdeJobs';
+import { AdeNames } from './AdeNames';
 import { ADE_GUIDE } from './adeGuide';
 import { ContentPage } from './ContentPage';
 import { GuideCta } from './GuideCta';
@@ -20,6 +21,7 @@ export const AdePage = ({ crumbs }: Props) => (
     lead={ADE_GUIDE.definition}
     links={<GuideDate updated={ADE_GUIDE.updated} />}
   >
+    <AdeNames />
     <AdeCompare />
     <AdeJobs />
     <AdeChoose />
