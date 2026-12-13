@@ -5,8 +5,6 @@ import { Eyebrow } from '../../../components/Eyebrow';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { HOME_HERO } from '../../../lib/HOME_HERO';
-import { SITE } from '../../../lib/site';
-import { trackAttributes } from '../../../lib/trackAttributes';
 
 export const Hero = () => {
   const { platform, urls, versions, primary } = useDownloads();
@@ -49,14 +47,7 @@ export const Hero = () => {
             ) : null}
           </div>
           <div className="ctaRow onlyCoarse heroCtas" data-reveal="">
-            <a
-              className="btn"
-              href={SITE.demo}
-              {...trackAttributes({ event: 'demo_click', params: { cta_location: 'hero' } })}
-            >
-              Try the live demo
-            </a>
-            <StarButton location="hero" variant="short" />
+            <StarButton location="hero" variant="touch" />
           </div>
         </div>
         <Capture capture={HOME_HERO} isHero />

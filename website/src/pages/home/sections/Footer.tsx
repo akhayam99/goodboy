@@ -4,7 +4,7 @@ import { Logo } from '../../../components/Logo';
 import { LATEST_VERSION } from '../../../data/latestVersion';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
-import { trackAttributes, type TrackAttributes } from '../../../lib/trackAttributes';
+import type { TrackAttributes } from '../../../lib/trackAttributes';
 
 type FooterLink = {
   readonly label: string;
@@ -23,11 +23,6 @@ const COLUMNS: readonly Column[] = [
     title: 'Product',
     links: [
       { label: 'All features', href: SITE.features },
-      {
-        label: 'Live demo',
-        href: SITE.demo,
-        track: trackAttributes({ event: 'demo_click', params: { cta_location: 'footer' } }),
-      },
       { label: 'How it works', href: SITE.howItWorks },
       { label: 'Workflows', href: `${SITE.features}#workflows` },
       { label: 'Changelog', href: SITE.changelog },

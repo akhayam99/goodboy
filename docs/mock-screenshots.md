@@ -108,9 +108,9 @@ with `#boot-shell` when the app mounts.
 The Tauri build, `pnpm dev` and the app's own `index.html` never carry either, and
 `apps/desktop/vite/demoHtml.test.ts` pins that.
 
-The website links it as Live demo from `SITE.demo` in `website/src/lib/site.ts`:
-the yellow pill in the nav actions (a sheet link on narrow screens), the
-hero's text link and the install section on desktop, and the footer.
+The website does not link it for now: the demo stays live at its own address,
+and `SITE.demo` in `website/src/lib/site.ts` keeps the url for when a link comes
+back.
 
 Production deploys only on a release commit, so the demo always matches the
 version on the download page. Vercel creates no deployment on a push
