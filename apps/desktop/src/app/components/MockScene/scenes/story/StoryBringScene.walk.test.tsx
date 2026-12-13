@@ -164,4 +164,26 @@ describe('the setup group', () => {
     );
     expect(store.getState().sessions).toEqual([]);
   }, 90000);
+
+  it('points back to Continue when Escape returns the wizard to Agents', async () => {
+    render(
+      <ToastProvider>
+        <StoryBringScene />
+      </ToastProvider>,
+    );
+    await act(async () => undefined);
+    const reports: Array<DemoHintReport> = [];
+    startEngine({ reports });
+
+    await visitorClick({ element: await found({ selector: CODEX_SIGN_IN }) });
+    await found({ selector: WORKSPACE_CREATE });
+    await act(async () => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+
+    const back = await found({ selector: `${AGENTS_CONTINUE}:not([disabled])` });
+    expect(await visitorClick({ element: back })).toBe(false);
+    expect(await found({ selector: WORKSPACE_CREATE })).not.toBeNull();
+    expect(triedOf({ reports })).toEqual(['setup-agents']);
+  }, 90000);
 });

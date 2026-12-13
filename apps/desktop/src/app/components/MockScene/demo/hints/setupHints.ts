@@ -47,8 +47,8 @@ const firstPresent = ({ root, selectors }: FirstParams): string | null =>
   selectors.find((selector) => hasElement({ root, selector })) ?? null;
 
 const AGENTS_PATH = [CODEX_SIGN_IN, AGENTS_CONTINUE];
-const CREATE_PATH = [WORKSPACE_CREATE, OPEN_TOOLS];
-const LINEAR_PATH = [LINEAR_CONNECT, STORY_KEY_FIELD, TOOLS_CONTINUE];
+const CREATE_PATH = [WORKSPACE_CREATE, OPEN_TOOLS, AGENTS_CONTINUE];
+const LINEAR_PATH = [LINEAR_CONNECT, STORY_KEY_FIELD, TOOLS_CONTINUE, ...CREATE_PATH];
 
 const hasCodex = ({ state }: StateParams): boolean =>
   state.providers.some(
