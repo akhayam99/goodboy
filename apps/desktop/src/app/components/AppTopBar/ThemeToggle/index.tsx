@@ -1,19 +1,19 @@
 import { Moon, Sun } from '@goodboy/ui/icons';
-import { IconButton } from '@goodboy/ui';
+import { Switch, Tooltip } from '@goodboy/ui';
 import { switchTheme, useAppliedTheme } from '../../../../shared/lib/theme';
+
+const THEME_ICONS = { on: Moon, off: Sun };
 
 export const ThemeToggle = () => {
   const isDark = useAppliedTheme() === 'dark';
-  const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
   return (
-    <IconButton
-      icon={isDark ? Sun : Moon}
-      label={label}
-      tooltip={label}
-      size="sm"
-      variant="ghost"
-      data-theme-toggle=""
-      onClick={() => switchTheme({ to: isDark ? 'light' : 'dark' })}
-    />
+    <Tooltip content="Dark theme">
+      <Switch
+        ariaLabel="Dark theme"
+        checked={isDark}
+        icons={THEME_ICONS}
+        onChange={(isOn) => switchTheme({ to: isOn ? 'dark' : 'light' })}
+      />
+    </Tooltip>
   );
 };

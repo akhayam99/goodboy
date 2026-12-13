@@ -14,7 +14,7 @@ type Props = {
   readonly children: ReactNode;
 };
 
-const FRAME = 'rounded-lg bg-fill p-default';
+const FRAME = 'material-pane rounded-lg bg-fill p-default';
 const TABLE_FRAME = 'px-2';
 
 export const StudioWidget = ({

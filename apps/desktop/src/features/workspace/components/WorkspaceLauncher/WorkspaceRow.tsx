@@ -35,7 +35,7 @@ export const WorkspaceRow = ({ workspace, home, onOpen, onOpenNewWindow, onDisco
   );
 
   return (
-    <li data-workspace-row={workspace.name} className="bg-subtle">
+    <li data-workspace-row={workspace.name}>
       <InteractiveRow
         label={
           attention === null

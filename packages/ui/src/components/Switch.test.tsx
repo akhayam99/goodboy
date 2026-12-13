@@ -2,6 +2,7 @@
 
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Moon, Sun } from '../icons';
 import { Switch } from './Switch';
 
 describe('Switch', () => {
@@ -19,5 +20,22 @@ describe('Switch', () => {
     render(<Switch label="Notify" checked onChange={vi.fn()} />);
 
     expect(screen.getByRole('switch').className).toContain('px-2');
+  });
+
+  it('shows the on icon in the thumb when checked and the off icon when not', () => {
+    const icons = { on: Moon, off: Sun };
+    const { rerender } = render(
+      <Switch ariaLabel="Dark theme" checked icons={icons} onChange={vi.fn()} />,
+    );
+    const shownIndexOf = () => {
+      const glyphs = [...document.querySelectorAll('[data-switch-thumb] [data-switch-glyph]')];
+      return glyphs.findIndex((glyph) => glyph.hasAttribute('data-shown'));
+    };
+
+    expect(shownIndexOf()).toBe(1);
+
+    rerender(<Switch ariaLabel="Dark theme" checked={false} icons={icons} onChange={vi.fn()} />);
+
+    expect(shownIndexOf()).toBe(0);
   });
 });

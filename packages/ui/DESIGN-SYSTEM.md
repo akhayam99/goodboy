@@ -101,7 +101,7 @@ behind the window, unless the glass material is on.
 
 **Glass material.** The top bar switch next to the theme puts
 `data-material="glass"` on the root (off by default, kept in local storage like
-the theme). The material lives in tokens and five utilities inside the
+the theme). The material lives in tokens and six utilities inside the
 primitives, never at a call site, and it never changes a size, a padding or a
 border width: it only paints. Glass sits on the controls and the layers that
 float over content. Content itself stays opaque: the page, lanes, cards and
@@ -129,8 +129,10 @@ the frame keep their solid fills, so nothing tints, bands or patches.
   so it reads as tinted glass; hover and disabled keep their usual fills.
 - `material-rim` gives chips, stat cards and selected rows a half-pixel inner
   highlight, and `material-well` sinks the segmented track and the switch
-  track. A rounded lane, card or panel (`subtle`, `muted`, `elevated`) takes
-  `--material-pane-rim`, a lit top edge, with no change to its fill.
+  track. `material-pane` gives a content container its lit top edge
+  (`--material-pane-rim`) with no change to its fill: the `Band` card, the
+  `StudioWidget` frame and the inline and banner `Notice` carry it. A raw
+  rounded lane, card or panel (`subtle`, `muted`, `elevated`) gets the same edge.
 
 Glass also brightens `frame-edge` and `floating-edge` and gives the elevation
 shadows the same half-pixel highlight. A disabled control keeps its plain

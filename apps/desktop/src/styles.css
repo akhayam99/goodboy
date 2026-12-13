@@ -411,6 +411,7 @@
   --duration-base: 200ms;
   --duration-slow: 280ms;
   --duration-spring: 520ms;
+  --duration-settle: 360ms;
   --delay-step: 60ms;
   --hold-history-arrive: 1400ms;
   --loop-pulse: 2.8s;
@@ -419,6 +420,7 @@
 
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-settle: linear(0, 0.21, 0.52, 0.79, 0.95, 1.035, 1.06, 1.05, 1.025, 1.005, 0.997, 1);
   --ease-spring: linear(
     0,
     0.106,
@@ -1378,6 +1380,47 @@ body {
     var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
     var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
     var(--tw-shadow, 0 0 #0000);
+}
+
+@utility material-pane {
+  --tw-inset-shadow: var(--material-pane-rim, 0 0 #0000);
+  box-shadow:
+    var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow, 0 0 #0000);
+}
+
+@utility switch-thumb {
+  transform-origin: left center;
+  & [data-switch-glyph] {
+    position: absolute;
+    opacity: 0;
+    scale: 0.4;
+    rotate: -90deg;
+  }
+  & [data-switch-glyph][data-shown] {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+  &[data-checked] {
+    translate: var(--switch-travel) 0;
+    transform-origin: right center;
+  }
+  :where(button:active:not(:disabled)) & {
+    scale: 1.25 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      translate var(--duration-settle) var(--ease-settle),
+      scale var(--duration-quick) var(--ease-enter);
+    & [data-switch-glyph] {
+      transition:
+        opacity var(--duration-quick) var(--ease-enter),
+        scale var(--duration-settle) var(--ease-settle),
+        rotate var(--duration-settle) var(--ease-settle);
+    }
+  }
 }
 
 @utility material-floating {

@@ -34,8 +34,8 @@ const TONE_ICON = {
 
 const PLACEMENT_SURFACE = {
   transcript: 'bg-transparent py-2 pl-4 pr-3',
-  inline: 'rounded-md bg-subtle p-default',
-  banner: 'rounded-md bg-subtle p-default',
+  inline: 'material-pane rounded-md bg-subtle p-default',
+  banner: 'material-pane rounded-md bg-subtle p-default',
   floating: cn(FLOATING_SURFACE, 'p-default'),
 } as const satisfies Record<NoticePlacement, string>;
 
