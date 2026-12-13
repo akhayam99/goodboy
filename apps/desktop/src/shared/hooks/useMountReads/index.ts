@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { MountId, SessionId, WorktreeStatus } from '@goodboy/types';
+import type { MountId, PullRequestHost, SessionId, WorktreeStatus } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import {
   isWorktreeStatusSettled,
   refreshWorktreeStatuses,
   worktreeStatusKey,
 } from '../../../store/runtime/worktreeStatuses/cache';
-import type { MountGithubState } from '../../../store/types';
+import { refreshMountRequests } from '../../../store/slices/review-source/refreshMountRequests';
+import { requestHostOf } from '../../../store/slices/review-source/requestHostOf';
+import type { AppState, MountGithubState } from '../../../store/types';
 import type { MountRequestState } from '../../../store/slices/mount-request/state';
 import { mountReadOf, type FactRead, type RetryMountReadParams } from '../../lib/mountReadOf';
 
@@ -52,13 +54,10 @@ const fetchReadOf = ({ fetch }: FetchParams): FactRead | null => {
   if (fetch === null) {
     return null;
   }
-  if (fetch.isFetched) {
-    return 'read';
+  if (fetch.hasFailed && !fetch.isLoading) {
+    return 'failed';
   }
-  if (fetch.isLoading) {
-    return 'reading';
-  }
-  return fetch.hasFailed ? 'failed' : 'reading';
+  return fetch.isFetched ? 'read' : 'reading';
 };
 
 type GithubFactsParams = {
@@ -84,8 +83,22 @@ const requestFactsOf = ({ request }: RequestFactsParams): FetchFacts | null =>
     : {
         isFetched: request.fetchedAt !== null,
         isLoading: request.loading,
-        hasFailed: request.error !== null,
+        hasFailed: request.failedAt != null || request.error !== null,
       };
+
+type HostParams = {
+  readonly state: AppState;
+  readonly sessionId: SessionId;
+  readonly mountId: MountId;
+};
+
+const readHostOf = ({ state, sessionId, mountId }: HostParams): PullRequestHost => {
+  const request = state.mountRequests?.[mountId];
+  if (request !== undefined) {
+    return request.kind;
+  }
+  return requestHostOf({ state, sessionId, mountId });
+};
 
 const NO_IDS: ReadonlySet<string> = new Set();
 
@@ -96,12 +109,16 @@ export const useMountReads = ({
   statuses,
   pending,
 }: Params): MountReads => {
-  const isGithubOffline = useAppStore((state) => state.githubStatus?.available === false);
-  const refreshSessionPr = useAppStore((state) => state.refreshSessionPr);
   const remoteReadByMount = useAppStore(
     useShallow((state) =>
       Object.fromEntries(
         mounts.map((mount): [string, FactRead] => {
+          const isOfflineGithub =
+            state.githubStatus?.available === false &&
+            readHostOf({ state, sessionId, mountId: mount.mountId }) === 'github';
+          if (isOfflineGithub) {
+            return [mount.mountId, 'read'];
+          }
           const reads = [
             fetchReadOf({ fetch: githubFactsOf({ github: state.mountGithub?.[mount.mountId] }) }),
             fetchReadOf({
@@ -150,33 +167,51 @@ export const useMountReads = ({
         mount.worktreePath === null ? 'read' : (pushReadByPath.get(mount.worktreePath) ?? 'read');
       const read = mountReadOf({
         push,
-        github: remoteReadByMount[mount.mountId] ?? 'reading',
-        isGithubOffline,
+        remote: remoteReadByMount[mount.mountId] ?? 'reading',
       });
-      if (retrying.has(mount.mountId)) {
-        unread.add(mount.mountId);
-        continue;
-      }
-      if (read === 'failed' || (read === 'reading' && expired.has(mount.mountId))) {
+      const isExpired = expired.has(mount.mountId);
+      if (isExpired || (read === 'failed' && !retrying.has(mount.mountId))) {
         failed.add(mount.mountId);
         continue;
       }
-      if (read === 'reading') {
+      if (read === 'reading' || retrying.has(mount.mountId)) {
         unread.add(mount.mountId);
       }
     }
     return { unreadMountIds: unread, failedMountIds: failed };
-  }, [expired, isGithubOffline, mounts, pushReadByPath, remoteReadByMount, retrying]);
-  const unreadKey = useMemo(() => [...unreadMountIds].sort().join(','), [unreadMountIds]);
+  }, [expired, mounts, pushReadByPath, remoteReadByMount, retrying]);
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   useEffect(() => {
-    if (unreadKey === '') {
-      return;
+    const running = timers.current;
+    for (const mountId of unreadMountIds) {
+      if (running.has(mountId)) {
+        continue;
+      }
+      running.set(
+        mountId,
+        setTimeout(() => {
+          running.delete(mountId);
+          setExpired((current) => new Set([...current, mountId]));
+        }, MOUNT_READ_DEADLINE_MS),
+      );
     }
-    const timer = setTimeout(() => {
-      setExpired((current) => new Set([...current, ...unreadKey.split(',')]));
-    }, MOUNT_READ_DEADLINE_MS);
-    return () => clearTimeout(timer);
-  }, [unreadKey]);
+    for (const [mountId, timer] of running) {
+      if (!unreadMountIds.has(mountId)) {
+        clearTimeout(timer);
+        running.delete(mountId);
+      }
+    }
+  }, [unreadMountIds]);
+  useEffect(() => {
+    const running = timers.current;
+    return () => {
+      for (const timer of running.values()) {
+        clearTimeout(timer);
+      }
+      running.clear();
+    };
+  }, []);
+  const attempts = useRef(new Map<string, number>());
   const worktreePathByMount = useMemo(
     () => new Map(mounts.map((mount) => [mount.mountId, mount.worktreePath])),
     [mounts],
@@ -186,17 +221,28 @@ export const useMountReads = ({
       const worktreePath = worktreePathByMount.get(mountId) ?? null;
       setExpired((current) => new Set([...current].filter((id) => id !== mountId)));
       setRetrying((current) => new Set([...current, mountId]));
+      const attempt = (attempts.current.get(mountId) ?? 0) + 1;
+      attempts.current.set(mountId, attempt);
+      const state = useAppStore.getState();
       const reads: Array<Promise<unknown>> = [
-        refreshSessionPr(sessionId, { mountId, force: true }),
+        refreshMountRequests({
+          get: useAppStore.getState,
+          host: readHostOf({ state, sessionId, mountId }),
+          sessionId,
+          options: { mountId, force: true },
+        }),
       ];
       if (worktreePath !== null) {
         reads.push(refreshWorktreeStatuses({ worktreePaths: [worktreePath] }));
       }
       void Promise.allSettled(reads).then(() => {
+        if (attempts.current.get(mountId) !== attempt) {
+          return;
+        }
         setRetrying((current) => new Set([...current].filter((id) => id !== mountId)));
       });
     },
-    [refreshSessionPr, sessionId, worktreePathByMount],
+    [sessionId, worktreePathByMount],
   );
   return { unreadMountIds, failedMountIds, retry };
 };

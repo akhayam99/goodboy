@@ -45,9 +45,9 @@ A move that depends on remote facts waits for the read; a skeleton holds its
 place; a failed read offers a retry, never guessed moves. `useMountReads`
 gives each repo mount one of three states from `mountReadOf`: reading, read or
 failed. A mount is read when its git push state and its pull request read
-(GitHub, GitLab or Bitbucket) both landed, or when GitHub is not connected, or
+(GitHub, GitLab or Bitbucket) both landed, or, for a GitHub mount only, when GitHub is not connected, or
 when it has no remote, which is a definitive answer and never a failure. It is
-failed when either read errored or none finished within six seconds. While a
+failed when either read errored, even after an earlier success, or did not finish within six seconds, counted per mount. While a
 mount is reading or failed, `deriveNextSteps` drops every move built from its
 pull request, push, merged or checks facts (push, open PR, fix checks, rerun
 check, run failing test, next script, rebase, cleanup, unmount, retry, review).

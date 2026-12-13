@@ -8,12 +8,10 @@ export type FactRead = 'reading' | 'read' | 'failed';
 
 type Params = {
   readonly push: FactRead;
-  readonly github: FactRead;
-  readonly isGithubOffline: boolean;
+  readonly remote: FactRead;
 };
 
-export const mountReadOf = ({ push, github, isGithubOffline }: Params): FactRead => {
-  const remote: FactRead = isGithubOffline ? 'read' : github;
+export const mountReadOf = ({ push, remote }: Params): FactRead => {
   if (push === 'failed' || remote === 'failed') {
     return 'failed';
   }

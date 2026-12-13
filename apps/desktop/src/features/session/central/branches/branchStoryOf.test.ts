@@ -456,3 +456,23 @@ describe('branchStoryOf, steps that do not apply', () => {
     },
   );
 });
+
+describe('a known request never hides a read that has not landed', () => {
+  it('holds back the request words while the git status is still reading', () => {
+    const fact = { ...factOf({ request: { state: 'merged' } }), isUnread: true };
+    const entry = storyOf({ fact });
+
+    expect(entry.state).toBe('unread');
+    expect(entry.word).toBe('');
+    expect(entry.rank).not.toBe(5);
+  });
+
+  it('holds back the request words after a failed read', () => {
+    const fact = {
+      ...factOf({ request: { state: 'open', checks: 'success' } }),
+      isReadFailed: true,
+    };
+
+    expect(storyOf({ fact }).word).toBe('');
+  });
+});
