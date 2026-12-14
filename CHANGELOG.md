@@ -14,7 +14,7 @@ onto its own paragraph.
 
 ## Goodboy v0.58.3
 
-The Lead updates the pull request you already have, and shows what it is doing in the chat.
+The Lead updates the pull request you already have, shows what it is doing in the chat, and any ongoing call can be transcribed.
 
 ### Improved
 
@@ -27,6 +27,11 @@ When the branch already has a pull request, the Lead and its writers update that
 <!-- gb area=agents -->
 
 A line under the last message says what the Lead is doing right now, like thinking or waiting for an agent, with how far along the plan is.
+
+#### Transcribe a call from the calendar
+<!-- gb area=app -->
+
+While a meeting is on, the Now bar and the event panel offer Start transcribing next to Join call, even when Goodboy has not noticed the call. Once it runs, both show the clock and Stop. Calls in Dia, Comet, Vivaldi, Opera, Orion and Zen are now recognized too.
 
 #### A dot on the pull chip
 <!-- gb area=app -->
