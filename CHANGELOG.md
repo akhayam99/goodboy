@@ -12,6 +12,27 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.58.4
+
+The Lead and its agents read the Figma frame you link, every agent role does exactly what its job needs, and counters read the same everywhere.
+
+### Improved
+
+#### The Lead reads your Figma link
+<!-- gb area=agents -->
+
+A Figma frame linked in the Lead chat reaches the Lead with its node, and the Lead passes it on to the agents it starts. When Figma is connected they read the frame themselves. When it is not, the Lead says so in one line and points to Connections.
+
+#### One set of rights per agent role
+<!-- gb area=agents -->
+
+Each agent role has one list of what it may do, and every step follows it. The scribe can update the pull request title and body and answer review threads, without editing files or pushing.
+
+#### Counters look the same everywhere
+<!-- gb area=app -->
+
+Every count is a small dot with the number beside it. The Monitoring tab counts what the session shows in its pane.
+
 ## Goodboy v0.58.3
 
 The Lead updates the pull request you already have, shows what it is doing in the chat, reports read cleanly, and any ongoing call can be transcribed.
@@ -48,9 +69,15 @@ Builders, checkers, explorers and writers each carry a quiet tone on their icon,
 
 The chip that pulls new commits for your projects carries a blue dot, so it stands out.
 
+#### Agents switch provider when one stops
+<!-- gb area=agents -->
+
+When a helper's provider is signed out, out of quota, rate limited or unreachable, the helper moves to a matching model of another provider and goes on. The Lead gets one line about it.
+
 ### Fixed
 
 - A pushed session branch now tracks its remote branch. <!-- gb area=sessions -->
+- A branch that moved away from its remote can be pushed over origin from Next, and the Lead chat never shows plan code. <!-- gb area=sessions -->
 
 ## Goodboy v0.58.2
 
