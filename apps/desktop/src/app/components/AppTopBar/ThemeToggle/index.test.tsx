@@ -15,24 +15,20 @@ afterEach(() => {
 });
 
 describe('the theme toggle in the top bar', () => {
-  it('switches a dark window to light and shows the switch off', () => {
+  it('switches a dark window to light and names the way back', () => {
     render(<ThemeToggle />);
-    const toggle = screen.getByRole('switch', { name: 'Dark theme' });
-    expect(toggle.getAttribute('aria-checked')).toBe('true');
 
-    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }));
 
     expect(getAppliedTheme()).toBe('light');
-    expect(screen.getByRole('switch', { name: 'Dark theme' }).getAttribute('aria-checked')).toBe(
-      'false',
-    );
+    expect(screen.queryByRole('button', { name: 'Switch to dark theme' })).not.toBeNull();
   });
 
   it('switches a light window back to dark', () => {
     act(() => switchTheme({ to: 'light' }));
     render(<ThemeToggle />);
 
-    fireEvent.click(screen.getByRole('switch', { name: 'Dark theme' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
 
     expect(getAppliedTheme()).toBe('dark');
   });

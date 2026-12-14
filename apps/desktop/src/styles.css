@@ -1446,17 +1446,6 @@ html[data-vibrancy][data-material='glass'] #root {
 
 @utility switch-thumb {
   transform-origin: left center;
-  & [data-switch-glyph] {
-    position: absolute;
-    opacity: 0;
-    scale: 0.4;
-    rotate: -45deg;
-  }
-  & [data-switch-glyph][data-shown] {
-    opacity: 1;
-    scale: 1;
-    rotate: 0deg;
-  }
   &[data-checked] {
     translate: var(--switch-travel) 0;
     transform-origin: right center;
@@ -1468,12 +1457,6 @@ html[data-vibrancy][data-material='glass'] #root {
     transition:
       translate var(--duration-settle) var(--ease-settle),
       scale var(--duration-quick) var(--ease-enter);
-    & [data-switch-glyph] {
-      transition:
-        opacity var(--duration-quick) var(--ease-enter),
-        scale var(--duration-settle) var(--ease-settle),
-        rotate var(--duration-settle) var(--ease-settle);
-    }
   }
 }
 
