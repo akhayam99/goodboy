@@ -1702,6 +1702,10 @@ html[data-vibrancy][data-material='glass'] #root {
 }
 
 @layer base {
+  :where(svg) {
+    flex-shrink: 0;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 1px;

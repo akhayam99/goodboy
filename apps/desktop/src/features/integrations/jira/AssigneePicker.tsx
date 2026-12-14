@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { UserRound } from '@goodboy/ui/icons';
+import { UserRound, ChevronDown } from '@goodboy/ui/icons';
 import {
   AnchoredPopover,
   Button,
@@ -123,6 +123,7 @@ export const AssigneePicker = ({ issueKey, workspaceId, assignee, onAssign }: Pr
             <span className={cn(isBusy && 'text-shimmer')}>
               {assignee?.displayName ?? 'Unassigned'}
             </span>
+            <ChevronDown size={ICON_SIZE.row} aria-hidden className="text-faint-foreground" />
           </button>
         </Tooltip>
       }

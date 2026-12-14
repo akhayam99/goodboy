@@ -1068,6 +1068,9 @@ An icon is one of five sizes, `ICON_SIZE` in `packages/ui/src/iconSize.ts`
 (imported from `@goodboy/ui`, never re-exported from a domain file), and
 nothing else: no numeric `size=` on an icon, in a prop, a default parameter or a
 ternary. `icon-size-uses-a-token.test.ts` scans the app and `packages/ui`.
+An icon never shrinks in a flex row (the base layer sets `flex-shrink: 0` on
+every `svg`). Beside text that can wrap, the row is `items-start` and the icon
+sits in a `h-[1lh]` box, so it lines up with the first line.
 
 | token               | px  | used for                                                  |
 | ------------------- | --- | --------------------------------------------------------- |
