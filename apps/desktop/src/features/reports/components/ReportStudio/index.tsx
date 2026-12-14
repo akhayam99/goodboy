@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cn, ScrollFade, appScrollIntoView } from '@goodboy/ui';
 import type { ReportArtifact, SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
 import { buildReportOutline } from '../../reportOutline';
 import { ArtifactDocument } from '../../../artifacts/components/ArtifactDocument';
 import { dropLeadingTitleHeading } from '../../../../shared/utils/dropLeadingTitleHeading';
@@ -9,18 +8,14 @@ import { ReportRegenerateBar } from '../ReportRegenerateBar';
 import { ReportContentsMenu } from './ReportContentsMenu';
 import { ReportOutlineNav } from './ReportOutlineNav';
 import { useOutlinePlacement } from './useOutlinePlacement';
-import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 
 type Props = {
   readonly sessionId: SessionId;
   readonly artifact: ReportArtifact;
+  readonly headSlot: HTMLElement | null;
 };
 
-export const ReportStudio = ({ sessionId, artifact }: Props) => {
-  const workspaceSlug = useAppStore((s) => {
-    const workspaceId = sessionById(s.sessions, sessionId)?.workspaceId;
-    return s.workspaces.find((workspace) => workspace.id === workspaceId)?.slug ?? '';
-  });
+export const ReportStudio = ({ sessionId, artifact, headSlot }: Props) => {
   const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const layoutRef = useRef<HTMLDivElement>(null);
@@ -82,9 +77,9 @@ export const ReportStudio = ({ sessionId, artifact }: Props) => {
         />
       ) : null}
       <div ref={bodyRef} className="flex min-w-0 flex-1 flex-col gap-default">
-        <ReportRegenerateBar sessionId={sessionId} artifact={artifact} />
+        <ReportRegenerateBar sessionId={sessionId} artifact={artifact} headSlot={headSlot} />
         <div className="print-sheet" data-medium="screen">
-          <ArtifactDocument artifact={artifact} medium="screen" workspaceName={workspaceSlug} />
+          <ArtifactDocument artifact={artifact} medium="screen" />
         </div>
       </div>
     </div>

@@ -13,17 +13,16 @@ type ArtifactDocumentMedium = 'screen' | 'file';
 type Props = {
   readonly artifact: SessionArtifact;
   readonly medium: ArtifactDocumentMedium;
-  readonly workspaceName: string;
 };
 
-export const ArtifactDocument = ({ artifact, medium, workspaceName }: Props) => {
+export const ArtifactDocument = ({ artifact, medium }: Props) => {
   const body = dropLeadingTitleHeading({
     sourceText: artifact.sourceText,
     title: artifact.title,
   });
   const { lead, rest } = splitLead({ sourceText: body });
   const sections = documentOutline({ sourceText: rest });
-  const meta = artifactMetaFields({ artifact, workspaceName });
+  const meta = artifactMetaFields({ artifact });
   return (
     <article
       data-testid="artifact-document"
@@ -35,7 +34,7 @@ export const ArtifactDocument = ({ artifact, medium, workspaceName }: Props) => 
       <PrintLetterhead
         eyebrowLabel={meta.eyebrowLabel}
         dateLabel={meta.dateLabel}
-        title={artifact.title}
+        title={medium === 'file' ? artifact.title : null}
       />
       {lead.length > 0 ? (
         <div className="print-body print-lead">
@@ -48,9 +47,6 @@ export const ArtifactDocument = ({ artifact, medium, workspaceName }: Props) => 
       <div className="print-body">
         <Markdown text={rest} />
       </div>
-      <span aria-hidden className="print-footer-title">
-        {artifact.title} · {workspaceName}
-      </span>
     </article>
   );
 };

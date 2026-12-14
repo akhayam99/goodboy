@@ -50,16 +50,62 @@ pub(crate) const FAMILIES: &[Family] = &[
         bundle_ids: &["com.brave.Browser"],
     },
     Family {
+        key: "dia",
+        label: "Dia",
+        kind: Kind::Browser,
+        bundle_ids: &["company.thebrowser.dia"],
+    },
+    Family {
+        key: "comet",
+        label: "Comet",
+        kind: Kind::Browser,
+        bundle_ids: &["ai.perplexity.comet"],
+    },
+    Family {
+        key: "chromium",
+        label: "Chromium",
+        kind: Kind::Browser,
+        bundle_ids: &["org.chromium.Chromium"],
+    },
+    Family {
+        key: "vivaldi",
+        label: "Vivaldi",
+        kind: Kind::Browser,
+        bundle_ids: &["com.vivaldi.Vivaldi"],
+    },
+    Family {
+        key: "opera",
+        label: "Opera",
+        kind: Kind::Browser,
+        bundle_ids: &["com.operasoftware.Opera", "com.operasoftware.OperaGX"],
+    },
+    Family {
+        key: "orion",
+        label: "Orion",
+        kind: Kind::Browser,
+        bundle_ids: &["com.kagi.kagimacOS"],
+    },
+    Family {
+        key: "zen",
+        label: "Zen",
+        kind: Kind::Browser,
+        bundle_ids: &["app.zen-browser.zen"],
+    },
+    Family {
         key: "firefox",
         label: "Firefox",
         kind: Kind::Browser,
-        bundle_ids: &["org.mozilla.firefox"],
+        bundle_ids: &[
+            "org.mozilla.firefox",
+            "org.mozilla.firefoxdeveloperedition",
+            "org.mozilla.nightly",
+        ],
     },
     Family {
         key: "safari",
         label: "Safari",
         kind: Kind::Browser,
-        bundle_ids: &["com.apple.Safari"],
+        bundle_ids: &["com.apple.Safari", "com.apple.SafariTechnologyPreview"],
     },
     Family {
         key: "zoom",
@@ -95,7 +141,11 @@ pub(crate) const FAMILIES: &[Family] = &[
         key: "webex",
         label: "Webex",
         kind: Kind::App,
-        bundle_ids: &["com.cisco.webexmeetingsapp"],
+        bundle_ids: &[
+            "com.cisco.webexmeetingsapp",
+            "Cisco-Systems.Spark",
+            "com.webex.meetingmanager",
+        ],
     },
 ];
 

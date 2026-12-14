@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button, copyToClipboard } from '@goodboy/ui';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
@@ -10,22 +10,26 @@ type Props = {
   readonly link: string;
   readonly isTrusted: boolean;
   readonly call: ChipCall | null;
+  readonly isJoined: boolean;
+  readonly transcript: ReactNode;
 };
 
-const JOIN = actionButtonLookOf({ verb: 'Join call', variant: 'primary' });
+const JOIN_PRIMARY = actionButtonLookOf({ verb: 'Join call', variant: 'primary' });
+const JOIN_SECONDARY = actionButtonLookOf({ verb: 'Join call', variant: 'secondary' });
 const COPY = actionButtonLookOf({ verb: 'Copy link', variant: 'secondary' });
 const COPY_KEY = 'copy-link';
 
-export const CallActions = ({ link, isTrusted, call }: Props) => {
+export const CallActions = ({ link, isTrusted, call, isJoined, transcript }: Props) => {
   const [isHostShown, setIsHostShown] = useState(false);
   const { pendingKeys, run } = usePendingAction();
+  const join = isJoined ? JOIN_SECONDARY : JOIN_PRIMARY;
 
   return (
     <div className="flex min-w-0 flex-col gap-default">
-      <div className="flex items-center gap-tight">
+      <div className="flex flex-wrap items-center gap-tight">
         <Button
-          variant={JOIN.variant}
-          intent={JOIN.intent}
+          variant={join.variant}
+          intent={join.intent}
           size="sm"
           onClick={() => {
             if (isTrusted) {
@@ -37,6 +41,7 @@ export const CallActions = ({ link, isTrusted, call }: Props) => {
         >
           Join call
         </Button>
+        {transcript}
         <Button
           variant={COPY.variant}
           intent={COPY.intent}

@@ -4,11 +4,25 @@ vi.mock('@tauri-apps/api/core', () => ({
   invoke: vi.fn(() => new Promise<never>(() => undefined)),
 }));
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
-vi.mock('../../../features/reports/components/ReportStudio', () => ({
-  ReportStudio: ({ artifact }: { artifact: { title: string } }) => (
-    <p>Report body {artifact.title}</p>
-  ),
-}));
+vi.mock('../../../features/reports/components/ReportStudio', async () => {
+  const { createPortal } = await import('react-dom');
+  return {
+    ReportStudio: ({
+      artifact,
+      headSlot,
+    }: {
+      artifact: { title: string };
+      headSlot: HTMLElement | null;
+    }) => (
+      <>
+        <p>Report body {artifact.title}</p>
+        {headSlot === null
+          ? null
+          : createPortal(<button type="button">Regenerate</button>, headSlot)}
+      </>
+    ),
+  };
+});
 vi.mock('../../../features/wireframes/components/WireframeViewer', () => ({
   WireframeViewer: ({ artifact }: { artifact: { title: string } }) => (
     <p>Wireframe stage {artifact.title}</p>
@@ -114,6 +128,19 @@ describe('a report or wireframe opened from its work', () => {
     expect(drawer.getAttribute('data-artifact-kind')).toBe('report');
     expect(await screen.findByText('Report body Rounding drift in ledger-core')).toBeDefined();
     expect(screen.getByRole('heading', { name: 'Rounding drift in ledger-core' })).toBeDefined();
+  });
+
+  it('keeps Regenerate in the drawer header for a report', async () => {
+    open(REPORT);
+    render(<DrawerHost />);
+
+    const button = await screen.findByRole('button', { name: 'Regenerate' });
+    expect(
+      await screen.findByRole('heading', { name: 'Rounding drift in ledger-core' }),
+    ).not.toBeNull();
+    expect(
+      button.closest('[data-testid="drawer-frame"], header, [role="dialog"], aside'),
+    ).not.toBeNull();
   });
 
   it('shows a wireframe stage in the drawer', async () => {

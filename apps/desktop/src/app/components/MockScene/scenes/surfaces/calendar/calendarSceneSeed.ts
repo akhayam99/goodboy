@@ -11,7 +11,8 @@ import { payloadString } from '../../audit/ipcPayload';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { dayStartOf } from '../../../../../../features/calendar/dayStartOf';
 
-export type CalendarSceneVariant = 'day' | 'open' | 'late' | 'week' | 'empty' | 'busy' | 'quiet';
+export type CalendarSceneVariant =
+  'day' | 'live' | 'open' | 'late' | 'week' | 'empty' | 'busy' | 'quiet';
 
 type ReminderRow = {
   readonly id: string;
@@ -96,13 +97,17 @@ type NowParams = {
   readonly now: number;
 };
 
-const dayEventsOf = ({ now }: NowParams): ReadonlyArray<CalendarEvent> => [
+type DayParams = NowParams & {
+  readonly isStandupLive: boolean;
+};
+
+const dayEventsOf = ({ now, isStandupLive }: DayParams): ReadonlyArray<CalendarEvent> => [
   eventOf({
     id: 'scene-standup',
     calendarId: WORK,
     title: 'ledger-core standup',
-    start: now - 48 * MINUTE_MS,
-    minutes: 15,
+    start: isStandupLive ? now - 6 * MINUTE_MS : now - 48 * MINUTE_MS,
+    minutes: isStandupLive ? 30 : 15,
     callLink: 'https://meet.google.com/abc-defg-hij',
     attendees: ['Mara Ilic', 'Teo Brand', 'Ines Kova'],
   }),
@@ -407,8 +412,8 @@ const eventsOf = ({ variant, now }: VariantNowParams): ReadonlyArray<CalendarEve
   if (variant === 'quiet' || variant === 'empty') {
     return [];
   }
-  if (variant === 'day') {
-    return dayEventsOf({ now });
+  if (variant === 'day' || variant === 'live') {
+    return dayEventsOf({ now, isStandupLive: variant === 'live' });
   }
   if (variant === 'late') {
     return [...weekEventsOf({ now }), lateEventOf({ now })];
@@ -438,7 +443,9 @@ export const calendarSceneAnswerOf = ({ variant }: Params): IpcHandler => {
       return [];
     }
     if (command === 'db_select' && sql.includes('FROM workspace_values')) {
-      return variant === 'day' && params[1] === 'calendar.span' ? [{ value: 'day' }] : [];
+      return (variant === 'day' || variant === 'live') && params[1] === 'calendar.span'
+        ? [{ value: 'day' }]
+        : [];
     }
     if (command === 'db_select' && sql.includes('FROM calendar_sources')) {
       return isEmpty ? [] : sourceRows;

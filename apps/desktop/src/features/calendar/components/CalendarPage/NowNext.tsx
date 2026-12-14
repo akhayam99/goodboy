@@ -1,5 +1,7 @@
 import type { CalendarEvent } from '@goodboy/types';
 import { Button, StatusDot } from '@goodboy/ui';
+import { NowTranscript } from '../../../meetings/NowTranscript';
+import { useIsEventJoined } from '../../chip/hooks/useIsEventJoined';
 import { useJoinEvent } from '../../hooks/useJoinEvent';
 import type { NowNextLine } from '../../nowNextOf';
 
@@ -10,7 +12,8 @@ type Props = {
 
 export const NowNext = ({ line, events }: Props) => {
   const onJoin = useJoinEvent({ events });
-  const { join } = line;
+  const { join, transcribe } = line;
+  const isJoined = useIsEventJoined({ eventId: transcribe?.id ?? null });
   return (
     <div
       data-now-next={line.kind}
@@ -29,7 +32,7 @@ export const NowNext = ({ line, events }: Props) => {
       {join === null ? null : (
         <Button
           size="xs"
-          variant={join.isFilled ? 'primary' : 'secondary'}
+          variant={join.isFilled && !isJoined ? 'primary' : 'secondary'}
           aria-label={`Join ${join.title}, now and next`}
           data-now-next-join=""
           onClick={() => onJoin({ key: join.id })}
@@ -37,6 +40,7 @@ export const NowNext = ({ line, events }: Props) => {
           Join call
         </Button>
       )}
+      <NowTranscript events={events} offeredId={transcribe?.id ?? null} />
     </div>
   );
 };

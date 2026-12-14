@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
@@ -114,7 +115,15 @@ const replyWith = ({ isLanding }: ReplyParams): void => {
   });
 };
 
-const Bar = () => <ReportRegenerateBar sessionId={SESSION_ID} artifact={REPORT} />;
+const Bar = () => {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  return (
+    <>
+      <div ref={setSlot} data-testid="head-slot" />
+      <ReportRegenerateBar sessionId={SESSION_ID} artifact={REPORT} headSlot={slot} />
+    </>
+  );
+};
 
 const submit = async ({ chip }: { readonly chip: string | null }) => {
   fireEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
@@ -126,6 +135,21 @@ const submit = async ({ chip }: { readonly chip: string | null }) => {
 };
 
 describe('the regenerate bar of a report', () => {
+  it('draws its buttons in the head slot it is given and nowhere else', async () => {
+    replyWith({ isLanding: false });
+    const { container } = render(<Bar />);
+
+    const button = await screen.findByRole('button', { name: 'Regenerate' });
+    expect(screen.getByTestId('head-slot').contains(button)).toBe(true);
+    expect(container.querySelectorAll('[data-testid="report-regenerate"]')).toHaveLength(1);
+  });
+
+  it('draws nothing until the head offers a slot', () => {
+    render(<ReportRegenerateBar sessionId={SESSION_ID} artifact={REPORT} headSlot={null} />);
+
+    expect(screen.queryByRole('button', { name: 'Regenerate' })).toBeNull();
+  });
+
   beforeEach(() => {
     resetStorySpies();
     artifactStore.rows = [REPORT];
