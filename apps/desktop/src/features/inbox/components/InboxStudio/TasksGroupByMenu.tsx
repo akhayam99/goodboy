@@ -1,4 +1,5 @@
-import { AnchoredPopover, Button, cn, useDropdown, type MenuEntry } from '@goodboy/ui';
+import { AnchoredPopover, Button, cn, ICON_SIZE, useDropdown, type MenuEntry } from '@goodboy/ui';
+import { ChevronDown } from '@goodboy/ui/icons';
 import { AppMenuList } from '../../../actions/AppMenuList';
 import { NAMES } from '../../../../shared/utils/names';
 import { TASK_GROUP_BYS, TASK_GROUP_BY_LABEL, type TaskGroupBy } from '../../taskGroups';
@@ -35,13 +36,14 @@ export const TasksGroupByMenu = ({ groupBy, onGroupBy }: Props) => {
       trigger={
         <Button
           variant="quiet"
-          size="xs"
+          size="sm"
           aria-haspopup="menu"
           aria-expanded={dropdown.open}
           onClick={dropdown.toggle}
           className={cn(dropdown.open && 'bg-selected')}
         >
           {`${NAMES.groupBy} ${TASK_GROUP_BY_LABEL[groupBy]}`}
+          <ChevronDown size={ICON_SIZE.row} aria-hidden className="text-faint-foreground" />
         </Button>
       }
     >
