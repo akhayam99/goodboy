@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { roleFitOf, roleNarrowerMessage } from './roleFit';
+import { buildAutoSystemPrompt } from './prompt';
+import { roleFitOf, roleFitRuleOf, roleNarrowerMessage } from './roleFit';
 import { AUTO_CLOSED_ROLES, isAutoRoleStartable, type AutoDelegationRole } from './roles';
 
 type FitCase = Readonly<{
@@ -136,5 +137,27 @@ describe('roleNarrowerMessage', () => {
       }
       expect(isAutoRoleStartable({ role: fit })).toBe(true);
     }
+  });
+});
+
+describe('roleFitRuleOf', () => {
+  it('names the docs, scribe and tester triggers roleFitOf enforces', () => {
+    const rule = roleFitRuleOf();
+    expect(rule).toContain('README, changelog, docs or release notes: docs.');
+    expect(rule).toContain('Pull request title or body: scribe.');
+    expect(rule).toContain('Writing tests: tester.');
+    expect(rule).toContain('"roleReason"');
+    expect(roleFitOf({ title: null, task: 'Fix a typo in the Northwind README.' })).toBe('docs');
+    expect(roleFitOf({ title: null, task: 'Write the pull request title for ak/fix-retry.' })).toBe(
+      'scribe',
+    );
+    expect(roleFitOf({ title: null, task: 'Add tests for the Harborline retry limit.' })).toBe(
+      'tester',
+    );
+  });
+
+  it('reaches the Lead system prompt', () => {
+    const prompt = buildAutoSystemPrompt({ level: 3 });
+    expect(prompt).toContain(roleFitRuleOf());
   });
 });
