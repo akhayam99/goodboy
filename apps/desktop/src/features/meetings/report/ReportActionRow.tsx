@@ -55,12 +55,14 @@ export const ReportActionRow = ({ meetingId, action }: Props) => {
 
   return (
     <li data-report-action="" className="flex min-w-0 flex-col gap-tight">
-      <span className="whitespace-pre-wrap text-body text-foreground">{action.text}</span>
-      {action.owner === null ? null : (
-        <span className="text-meta text-faint-foreground">{action.owner}</span>
-      )}
-      {step === 'idle' ? (
-        <div className="flex items-center gap-tight">
+      <div className="flex min-w-0 items-start gap-tight">
+        <div className="flex min-w-0 flex-1 flex-col gap-tight">
+          <span className="whitespace-pre-wrap text-body text-foreground">{action.text}</span>
+          {action.owner === null ? null : (
+            <span className="text-meta text-faint-foreground">{action.owner}</span>
+          )}
+        </div>
+        {step === 'idle' ? (
           <ObjectOverflowMenu
             label="Action options"
             disabled={isBusy}
@@ -70,8 +72,8 @@ export const ReportActionRow = ({ meetingId, action }: Props) => {
               onStartSession: () => setStep('review'),
             }}
           />
-        </div>
-      ) : null}
+        ) : null}
+      </div>
       {step === 'review' ? (
         <div className="flex min-w-0 flex-col gap-tight">
           <blockquote className="whitespace-pre-wrap text-body text-foreground">
