@@ -250,6 +250,11 @@ const WORKFLOW_NAME = 'Scout, plan, build';
 const offerOf = (): HTMLElement | null =>
   screen.queryByRole('group', { name: 'Workflow suggestion' });
 
+const offerShown = async (): Promise<void> => {
+  await waitFor(() => expect(offerOf()).not.toBeNull(), { timeout: 3000 });
+  await act(async () => undefined);
+};
+
 const isAuto = (): boolean => workflowControlOf({ name: WORKFLOW_NAME }) === null;
 
 const pickKind = async ({ name }: KindParams): Promise<void> => {
@@ -490,7 +495,7 @@ describe('New session page', () => {
 
     typeGoal(FITTING_GOAL);
     expect(offerOf()).toBeNull();
-    await waitFor(() => expect(offerOf()).not.toBeNull(), { timeout: 3000 });
+    await offerShown();
     expect(document.querySelector('[data-run-route-line]')?.textContent).not.toContain(
       'Scout, plan, build',
     );
@@ -516,7 +521,7 @@ describe('New session page', () => {
     useAppStore.setState({ startSessionFromDraft: startThenRun, loadSetting: noSetting });
     await openPage();
     typeGoal(FITTING_GOAL);
-    await waitFor(() => expect(offerOf()).not.toBeNull(), { timeout: 3000 });
+    await offerShown();
 
     fireEvent.keyDown(textBox('Goal'), { key: 'Escape' });
 

@@ -323,9 +323,9 @@ describe('journey: the session name inside a run opens the Overview, with the pa
     const sessionId = await startOnOverview();
     await pressBoardKey();
     const card = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>(`article[data-select-id="${sessionId}"]`);
+      const found = document.querySelector<HTMLElement>(`[data-needs-you-card="${sessionId}"]`);
       if (found === null) {
-        throw new Error('the Board has no card for the session');
+        throw new Error('the Board has no Needs you card for the session');
       }
       return found;
     }, WAIT);
