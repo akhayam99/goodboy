@@ -1,6 +1,7 @@
-import { useMemo, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '../../cn';
 import { ListGridColumnsContext } from './ListGridColumnsContext';
+import { ListGridSettledContext } from './ListGridSettledContext';
 import { listGridTemplate, type ListGridColumn } from './listGridTemplate';
 import { useFilledColumns } from './useFilledColumns';
 import { useGridWidth } from './useGridWidth';
@@ -46,6 +47,10 @@ export const ListGrid = ({
 }: ListGridProps) => {
   const filled = useFilledColumns({ columns });
   const gridRef = useRef<HTMLUListElement>(null);
+  const settled = useRef(false);
+  useEffect(() => {
+    settled.current = true;
+  }, []);
   const isWatched = columns.some((column) => column.hideBelow !== undefined);
   const width = useGridWidth({ ref: gridRef, isWatched });
   const value = useMemo(() => {
@@ -68,18 +73,24 @@ export const ListGrid = ({
   }, [columns, filled, width]);
   return (
     <ListGridColumnsContext.Provider value={value}>
-      <ul
-        ref={gridRef}
-        aria-label={label}
-        data-list-grid=""
-        onKeyDown={moveFocus}
-        style={{
-          gridTemplateColumns: `${isSelectable ? '1.25rem' : '0px'} ${listGridTemplate({ columns, hiddenKeys: value.hiddenKeys })} 0px`,
-        }}
-        className={cn('grid min-w-0 gap-x-3 text-ui', isGrouped ? 'gap-y-8' : 'gap-y-0', className)}
-      >
-        {children}
-      </ul>
+      <ListGridSettledContext.Provider value={settled}>
+        <ul
+          ref={gridRef}
+          aria-label={label}
+          data-list-grid=""
+          onKeyDown={moveFocus}
+          style={{
+            gridTemplateColumns: `${isSelectable ? '1.25rem' : '0px'} ${listGridTemplate({ columns, hiddenKeys: value.hiddenKeys })} 0px`,
+          }}
+          className={cn(
+            'grid min-w-0 gap-x-3 text-ui',
+            isGrouped ? 'gap-y-8' : 'gap-y-0',
+            className,
+          )}
+        >
+          {children}
+        </ul>
+      </ListGridSettledContext.Provider>
     </ListGridColumnsContext.Provider>
   );
 };

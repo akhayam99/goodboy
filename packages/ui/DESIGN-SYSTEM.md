@@ -1580,7 +1580,7 @@ No state changes in one frame. The base layer gives every button, link, tab,
 option, menu item, tree item and row a quick fade of colour, fill, edge, shadow
 and opacity (`--duration-quick`, `--ease-enter`) under `prefers-reduced-motion:
 no-preference`; a class that sets its own transition wins, and a theme switch
-still turns every transition off.
+still turns every transition off. A list row that appears after its `ListGrid` settled (a Show all, a new run, a filter) fades in; the rows of the first paint do not.
 
 Four animations, one meaning each: `spin-border`, `soft-pulse`, `cost-tick`
 and `text-shimmer`, described below. The Skeleton pulse is `soft-pulse` under

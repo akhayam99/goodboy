@@ -510,3 +510,26 @@ describe('StateDot', () => {
     expect(screen.getByRole('img', { name: 'Done' }).className).toContain('bg-success');
   });
 });
+
+type ArrivalParams = {
+  readonly titles: ReadonlyArray<string>;
+};
+
+describe('ListGrid row arrival', () => {
+  const gridOf = ({ titles }: ArrivalParams) => (
+    <ListGrid label="Runs" columns={COLUMNS}>
+      {titles.map((title) => (
+        <ListGridRow key={title} cells={{ byKey: { title } }} onSelect={() => undefined} />
+      ))}
+    </ListGrid>
+  );
+
+  it('fades in a row shown after the list settled and leaves the first rows still', () => {
+    const { rerender } = render(gridOf({ titles: ['Speed up the ledger export'] }));
+    rerender(gridOf({ titles: ['Speed up the ledger export', 'Fix the payments-api checks'] }));
+
+    const rows = screen.getByRole('list', { name: 'Runs' }).querySelectorAll(':scope > li');
+    expect(rows[0]?.className).not.toContain('animate-fade-in');
+    expect(rows[1]?.className).toContain('motion-safe:animate-fade-in');
+  });
+});

@@ -57,11 +57,10 @@ type InsetPaddingParams = {
 const topPaddingOf = ({ className }: TopPaddingParams): string | null => {
   const tokens = (className ?? '').split(/\s+/);
   return tokens.reduce<string | null>((length, token) => {
-    const match = TOP_PADDING_CLASS_PATTERN.exec(token);
-    if (match === null) {
+    const value = TOP_PADDING_CLASS_PATTERN.exec(token)?.[1];
+    if (value === undefined) {
       return length;
     }
-    const value = match[1];
     return /^\d/.test(value) ? `${Number(value) * 4}px` : `var(--spacing-${value})`;
   }, null);
 };
