@@ -16,7 +16,7 @@ Full access, where it uses `bypassPermissions`, with
 roles keep plan mode, except a role whose capability row grants commands (scout,
 reviewer, scribe): it runs in `default` mode with a Bash allow list
 ([roles.md](roles.md#what-each-role-may-do)). Codex keeps `-s read-only` and
-Cursor `--mode plan`.
+Cursor `--mode plan`. A role without `editFiles` never gets a write sandbox on any CLI.
 
 Auto has no shell and never calls Goodboy inside its turn: no bridge command, no
 capability token, no allow rule. It ends its final reply with at most one block:

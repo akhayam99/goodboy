@@ -1,4 +1,5 @@
-import { parseAutoDelegationRole, roleToolFlagsOf, type RoleToolFlags } from '@goodboy/core/auto';
+import { parseAutoDelegationRole, type RoleToolFlags } from '@goodboy/core/auto';
+import { roleToolFlagsOf } from '@goodboy/core/auto/role-tool-flags';
 
 type Params = Readonly<{
   confinedRole: string | undefined;
@@ -10,5 +11,8 @@ export const roleToolsOf = ({ confinedRole, isAutoChild }: Params): RoleToolFlag
     return null;
   }
   const role = parseAutoDelegationRole({ role: confinedRole });
-  return role === null ? null : roleToolFlagsOf({ role });
+  if (role === null) {
+    return null;
+  }
+  return roleToolFlagsOf({ role });
 };

@@ -444,15 +444,15 @@ pub(crate) enum RoleAccess {
     Writer,
 }
 
-const READ_ONLY_ROLES: &[&str] = &["scout", "planner", "investigator", "reviewer", "auto"];
-const WRITER_ROLES: &[&str] = &[
-    "implementer",
-    "tester",
-    "docs",
+const READ_ONLY_ROLES: &[&str] = &[
+    "scout",
+    "planner",
+    "investigator",
+    "reviewer",
     "scribe",
-    "ci-fixer",
-    "rewriter",
+    "auto",
 ];
+const WRITER_ROLES: &[&str] = &["implementer", "tester", "docs", "ci-fixer", "rewriter"];
 const READ_ONLY_CLAUDE_TOOLS: &str = "Read,Grep,Glob";
 const NATIVE_SUBAGENT_TOOLS: &[&str] = &["Task", "Agent"];
 const READ_ONLY_DENIED_TOOLS: &[&str] = &["Bash", "Edit", "Write", "MultiEdit", "NotebookEdit"];
@@ -561,7 +561,7 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
     let Some(cli) = Cli::of_binary(binary) else {
         return Vec::new();
     };
-    let access = match cli == Cli::Claude && grant_only_tools_of(args).is_some() {
+    let access = match grant_only_tools_of(args).is_some() {
         true => Some(RoleAccess::ReadOnly),
         false => confinement_of(args),
     };
@@ -1405,6 +1405,7 @@ mod tests {
         codex.role_tools = Some(&table);
         let argv = turn_args("codex", &codex);
         assert!(!argv.iter().any(|arg| arg.contains("Bash")));
+        assert_eq!(value_after(&argv, "-s").as_deref(), Some("read-only"));
     }
 
     #[test]
@@ -1964,12 +1965,18 @@ mod tests {
             .find("AUTO_WRITER_ROLES = [")
             .expect("AUTO_WRITER_ROLES in core");
         let end = start + source[start..].find(']').expect("end of the list");
-        let mut core: Vec<&str> = source[start..end].split('\'').skip(1).step_by(2).collect();
+        let mut core: Vec<&str> = source[start..end]
+            .split('\'')
+            .skip(1)
+            .step_by(2)
+            .filter(|role| *role != "scribe")
+            .collect();
         let mut rust: Vec<&str> = WRITER_ROLES.to_vec();
         core.sort_unstable();
         rust.sort_unstable();
         assert_eq!(core, rust);
-        for role in ["scribe", "ci-fixer", "rewriter"] {
+        assert_eq!(role_access("scribe"), Some(RoleAccess::ReadOnly));
+        for role in ["ci-fixer", "rewriter"] {
             assert_eq!(role_access(role), Some(RoleAccess::Writer));
             let args = spawn_args("acceptEdits", Some(role), &[], &[], &[]);
             let argv = turn_args("claude", &args);

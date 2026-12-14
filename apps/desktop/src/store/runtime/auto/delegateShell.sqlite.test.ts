@@ -75,7 +75,9 @@ describe('a task that needs a shell on a role without one', () => {
     });
 
     const told = world.state.ports.autoTurns[1]?.text ?? '';
-    expect(told).toContain('implementer cannot write to the host');
+    expect(told).toContain(
+      'implementer cannot write pull request text, comments and thread replies, which the app publishes',
+    );
     expect(told).toContain('a role that can (writeToHost): scribe');
     expect(world.state.ports.childTurns).toEqual([]);
   });

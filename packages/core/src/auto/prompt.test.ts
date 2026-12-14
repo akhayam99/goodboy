@@ -65,8 +65,8 @@ describe('the delegate rules and the model', () => {
 describe('the pull request rule', () => {
   it('gives the pull request and the host to the scribe alone', () => {
     const prompt = buildAutoSystemPrompt({});
-    expect(prompt).toContain('- scribe: open the pull request');
-    expect(prompt).toContain('writeToHost (gh pr edit/comment, thread replies): scribe');
+    expect(prompt).toContain('- scribe: write pull request text');
+    expect(prompt).toContain('writeToHost: scribe');
     expect(prompt).toContain('An agent never pushes');
   });
 });

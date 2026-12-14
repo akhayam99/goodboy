@@ -126,9 +126,11 @@ const GIT_FOLDER = String.raw`git[ \t]+(?:-c[ \t]+\S+[ \t]+)?`;
 const READ_GIT_RE = new RegExp(`^${GIT_FOLDER}(?:${AUTO_READ_GIT_VERBS.join('|')})\\b`);
 const PUSH_GIT_RE = new RegExp(`^${GIT_FOLDER}push\\b`);
 const OTHER_GIT_RE = new RegExp(`^${GIT_FOLDER}[a-z]`);
-const MERGE_HOST_RE = /^gh[ \t]+(?:pr[ \t]+merge\b|api\b[^\n]*\bmerge)/;
+const MERGE_HOST_RE = /^gh[ \t]+(?:pr[ \t]+merge\b|api\b[^\n]*\/merge\b)/;
+const API_WRITE_RE =
+  /^gh[ \t]+api\b[^\n]*(?:[ \t](?:-f|--field|--raw-field|--input)|[ \t](?:-x|--method)[ \t=]*(?!get\b)[a-z]|[ \t]graphql\b)/;
 const WRITE_HOST_RE =
-  /^gh[ \t]+(?:pr[ \t]+(?:create|edit|comment|review|close|reopen|ready)\b|issue[ \t]+[a-z]+\b|api\b[^\n]*(?:-x[ \t]*(?:post|put|patch|delete)\b|--method\b|graphql\b))/;
+  /^gh[ \t]+(?:pr[ \t]+(?:create|edit|comment|review|close|reopen|ready)\b|issue[ \t]+[a-z]+\b)/;
 const READ_HOST_RE = /^gh[ \t]+(?:pr[ \t]+(?:view|diff)\b|api\b)/;
 
 type CapabilityRule = {
@@ -139,6 +141,7 @@ type CapabilityRule = {
 const HOST_AND_GIT_RULES: ReadonlyArray<CapabilityRule> = [
   { re: MERGE_HOST_RE, capability: 'merge' },
   { re: WRITE_HOST_RE, capability: 'writeToHost' },
+  { re: API_WRITE_RE, capability: 'writeToHost' },
   { re: PUSH_GIT_RE, capability: 'pushBranch' },
   { re: READ_GIT_RE, capability: 'readCommands' },
   { re: READ_HOST_RE, capability: 'readCommands' },
@@ -164,6 +167,12 @@ const COMMAND_MENTION_PATTERNS: ReadonlyArray<MentionPattern> = [
 ];
 
 const NEED_WINDOW_CHARS = 120;
+const COMMAND_END_RE = /\.(?=\s|$)|[\n;&|]/;
+
+const clauseOf = ({ text }: TextParams): string => {
+  const end = text.search(COMMAND_END_RE);
+  return end < 0 ? text : text.slice(0, end);
+};
 
 type CapabilityOfParams = {
   readonly text: string;
@@ -171,7 +180,7 @@ type CapabilityOfParams = {
 };
 
 const capabilityOfMention = ({ text, at }: CapabilityOfParams): AutoCapability => {
-  const rest = text.slice(at, at + NEED_WINDOW_CHARS).toLowerCase();
+  const rest = clauseOf({ text: text.slice(at, at + NEED_WINDOW_CHARS) }).toLowerCase();
   return HOST_AND_GIT_RULES.find((rule) => rule.re.test(rest))?.capability ?? 'runChecks';
 };
 
@@ -233,6 +242,8 @@ const matchSentenceOf = ({ match }: MatchParams): string =>
     : ` The task matched: \`${match}\`. Reword or drop that phrase if the task does not need it (a phrase after no, never or do not is not counted).`;
 
 const CAPABILITY_HINT: Readonly<Partial<Record<AutoCapability, string>>> = {
+  writeToHost:
+    ' A comment, a thread reply or a resolve is written by the scribe as a marked action, never by a shell command.',
   runChecks: ' Say in the task that the check is read only.',
   readCommands:
     ' Commits, pull request, head commit, review thread and check facts of a branch need no command: a scout with "facts" naming the mounts has them read for it.',

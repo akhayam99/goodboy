@@ -5,9 +5,9 @@ import {
   AUTO_CAPABILITY_SUMMARY,
   AUTO_ROLE_CAPABILITIES,
   roleHasCapability,
-  roleToolFlagsOf,
   rolesWithCapabilityOf,
 } from './roleCapabilities';
+import { roleToolFlagsOf } from './roleToolFlags';
 import { AUTO_DELEGATION_ROLES, isAutoRoleStartable } from './roles';
 
 describe('the role capability table', () => {
@@ -58,17 +58,16 @@ describe('the role capability table', () => {
 });
 
 describe('the tool flags of a role', () => {
-  it('gives the scribe a shell that runs gh pr comment and gh pr edit and cannot edit files', () => {
+  it('gives the scribe a read-only shell and no write to the host', () => {
     const flags = roleToolFlagsOf({ role: 'scribe' });
     expect(flags.isGrantOnly).toBe(true);
     expect(flags.tools).toEqual(['Read', 'Grep', 'Glob', 'Bash']);
-    expect(flags.allowed).toContain('Bash(gh pr comment:*)');
-    expect(flags.allowed).toContain('Bash(gh pr edit:*)');
-    expect(flags.allowed).toContain('Bash(gh api graphql:*)');
+    expect(flags.allowed).toEqual(roleToolFlagsOf({ role: 'reviewer' }).allowed);
+    expect(flags.allowed.some((grant) => /gh pr (comment|edit)/.test(grant))).toBe(false);
     expect(flags.denied).toContain('Bash(git push:*)');
     expect(flags.denied).toContain('Bash(git commit:*)');
+    expect(flags.denied).toContain('Bash(gh pr comment:*)');
     expect(flags.denied).toContain('Bash(gh pr merge:*)');
-    expect(flags.denied).not.toContain('Bash(gh pr comment:*)');
     for (const tool of ['Edit', 'Write', 'MultiEdit', 'NotebookEdit']) {
       expect(flags.tools).not.toContain(tool);
     }
@@ -106,19 +105,19 @@ describe('the tool flags of a role', () => {
   it('never grants a role a merge or a raw push', () => {
     for (const role of AUTO_DELEGATION_ROLES) {
       const { allowed } = roleToolFlagsOf({ role });
-      expect(allowed.some((grant) => /merge|git push/.test(grant))).toBe(false);
+      expect(allowed.some((grant) => /gh pr merge|git push/.test(grant))).toBe(false);
     }
   });
 });
 
 const globOf = ({ pattern }: { readonly pattern: string }): RegExp => {
   const body = pattern.replace(/^Bash\(|\)$/g, '');
-  const source = body
-    .replace(/:\*$/, ' *')
+  const isPrefix = body.endsWith(':*');
+  const source = (isPrefix ? body.slice(0, -2) : body)
     .split('*')
     .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
     .join('.*');
-  return new RegExp(`^${source}`);
+  return new RegExp(`^${source}${isPrefix ? '(?: .*)?' : ''}$`);
 };
 
 type RunParams = {
@@ -150,20 +149,58 @@ describe('gh api through the flags', () => {
     expect(verdictOf({ role: 'reviewer', command: 'gh api repos/x/y/pulls/1' })).toBe('allow');
   });
 
-  it('lets a scribe resolve a thread and denies it a merge by api', () => {
-    expect(
-      verdictOf({
-        role: 'scribe',
-        command:
-          'gh api graphql -f query=mutation{resolveReviewThread(input:{threadId:"t"}){thread{id}}}',
-      }),
-    ).toBe('allow');
+  it('denies a graphql mutation to every read role', () => {
+    for (const role of ['reviewer', 'scribe'] as const) {
+      expect(
+        verdictOf({
+          role,
+          command:
+            'gh api graphql -f query=mutation{createCommitOnBranch(input:{branch:{branchName:"b"}}){commit{oid}}}',
+        }),
+      ).toBe('deny');
+      expect(verdictOf({ role, command: 'gh api graphql --input q.json' })).toBe('deny');
+    }
+  });
+
+  it('allows a GET of a contents path and a jq filter on a read role', () => {
+    for (const role of ['reviewer', 'scribe'] as const) {
+      expect(verdictOf({ role, command: 'gh api repos/x/y/contents/a.txt' })).toBe('allow');
+      expect(verdictOf({ role, command: 'gh pr view 1 --json mergeable --jq .mergeable' })).toBe(
+        'allow',
+      );
+    }
+  });
+
+  it('denies a merge by api to a role that holds a shell', () => {
     expect(verdictOf({ role: 'scribe', command: 'gh api -X PUT repos/x/y/pulls/1/merge' })).toBe(
       'deny',
     );
-    expect(
-      verdictOf({ role: 'scribe', command: 'gh api repos/x/y/contents/a.txt -f content=x' }),
-    ).toBe('deny');
+  });
+});
+
+describe('git writes through the flags', () => {
+  it.each([
+    'git diff --output=out.txt',
+    'git log --output out.txt',
+    'git show HEAD --output=a',
+    'git branch newname',
+    'git branch -d old',
+    'git branch --force x y',
+  ])('denies a read role: %s', (command) => {
+    expect(verdictOf({ role: 'reviewer', command })).not.toBe('allow');
+    expect(verdictOf({ role: 'scribe', command })).not.toBe('allow');
+  });
+
+  it.each([
+    'git branch',
+    'git branch -a',
+    'git branch -vv',
+    'git branch --show-current',
+    'git branch --list feat/*',
+    'git branch --contains abc123',
+    'git diff HEAD~1',
+  ])('allows a read role: %s', (command) => {
+    expect(verdictOf({ role: 'reviewer', command })).toBe('allow');
   });
 });
 
@@ -174,7 +211,7 @@ describe('the Auto prompt', () => {
     expect(prompt).toContain(
       '- editFiles, runChecks, commit, pushBranch: implementer, tester, docs, ci-fixer',
     );
-    expect(prompt).toContain('writeToHost (gh pr edit/comment, thread replies): scribe');
+    expect(prompt).toContain('writeToHost: scribe');
     expect(prompt).toMatch(/readCommands \([^)]*gh pr view[^)]*\): scout, reviewer, implementer/);
     expect(prompt).not.toContain('rewriter');
   });

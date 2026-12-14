@@ -97,8 +97,13 @@ tells Auto to use an Implementer with `publish: {mode: "force"}`. Goodboy checks
 the tree, keeps a backup and asks you to confirm the force push; it does not
 check each rewritten commit ([pushing.md](pushing.md#a-force-push)).
 
-A Scribe writes `<<pr-title>>` and `<<pr-body>>`, and may write to the code host
-itself (`writeToHost`, below). When it ends completed, `finishAttempt` calls the `publishScribePullRequest` port, through
+A Scribe writes `<<pr-title>>` and `<<pr-body>>`, and marked host actions: `<<pr-comment>>text<</pr-comment>>`,
+`<<thread-reply id="PRRT_...">>text<</thread-reply>>` and `<<thread-resolve id="PRRT_...">><</thread-resolve>>`.
+It never writes to the host itself: Goodboy publishes each action through the mount's host with the workspace
+credential (`performHostAction`, GitHub first; GitLab and Bitbucket report the action as unsupported). Each action
+carries a key over the tree, the action, its target and its body, written as a marker in the comment, so a retry finds
+it and does nothing. The Lead reads one line per action. A Scribe that ends with host actions and no title or body
+succeeds; one that ends with neither fails. When it ends completed with text, `finishAttempt` calls the `publishScribePullRequest` port, through
 `resumeScribePullRequest` and `openScribePullRequest`, the Branch page's path
 (draft, the repository's base, never a second request on a branch that has one).
 
@@ -115,25 +120,25 @@ itself (`writeToHost`, below). When it ends completed, `finishAttempt` calls the
 One table, `AUTO_ROLE_CAPABILITIES` in `packages/core/src/auto/roleCapabilities.ts`,
 says which capabilities each role holds. Every other rule reads it.
 
-| Capability     | What it is                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------ |
-| `readFiles`    | Read files                                                                                             |
-| `search`       | Grep and Glob                                                                                          |
-| `readCommands` | `git log`, `diff`, `show`, `status`, `branch`, `ls-remote`; `gh pr view`, `gh pr diff`, `gh api` (GET) |
-| `editFiles`    | Edit, Write, MultiEdit, NotebookEdit                                                                   |
-| `runChecks`    | Tests, lint, typecheck and build scripts                                                               |
-| `commit`       | Stage and commit                                                                                       |
-| `pushBranch`   | Push the branch, only through the publish path and its lease; a raw `git push` is always denied        |
-| `writeToHost`  | `gh pr edit` (title, body), `gh pr comment`, review thread replies, resolve a thread                   |
-| `merge`        | No role holds it                                                                                       |
+| Capability     | What it is                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| `readFiles`    | Read files                                                                                                |
+| `search`       | Grep and Glob                                                                                             |
+| `readCommands` | `git log`, `diff`, `show`, `status`, `branch`, `ls-remote`; `gh pr view`, `gh pr diff`, `gh api` (GET)    |
+| `editFiles`    | Edit, Write, MultiEdit, NotebookEdit                                                                      |
+| `runChecks`    | Tests, lint, typecheck and build scripts                                                                  |
+| `commit`       | Stage and commit                                                                                          |
+| `pushBranch`   | Push the branch, only through the publish path and its lease; a raw `git push` is always denied           |
+| `writeToHost`  | Write pull request text, comments and thread replies; Goodboy publishes them, the role has no shell write |
+| `merge`        | No role holds it                                                                                          |
 
-| Role                                          | Holds                                                                                   |
-| --------------------------------------------- | --------------------------------------------------------------------------------------- |
-| scout, reviewer                               | `readFiles`, `search`, `readCommands`                                                   |
-| planner, investigator                         | `readFiles`, `search`                                                                   |
-| implementer, tester, docs, CI fixer, rewriter | `readFiles`, `search`, `readCommands`, `editFiles`, `runChecks`, `commit`, `pushBranch` |
-| scribe                                        | `readFiles`, `search`, `readCommands`, `writeToHost`                                    |
-| the Lead                                      | Not in the table: it keeps `Read`, `Grep`, `Glob` and no shell                          |
+| Role                                          | Holds                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| scout, reviewer                               | `readFiles`, `search`, `readCommands`                                                       |
+| planner, investigator                         | `readFiles`, `search`                                                                       |
+| implementer, tester, docs, CI fixer, rewriter | `readFiles`, `search`, `readCommands`, `editFiles`, `runChecks`, `commit`, `pushBranch`     |
+| scribe                                        | `readFiles`, `search`, `readCommands`, `writeToHost` (published by Goodboy, no shell write) |
+| the Lead                                      | Not in the table: it keeps `Read`, `Grep`, `Glob` and no shell                              |
 
 Enforcement reads the table in two places.
 
@@ -141,7 +146,9 @@ Enforcement reads the table in two places.
   its turn: a tool list, `--allowedTools` Bash patterns for what it holds and
   `--disallowedTools` patterns for what it does not (`git commit` and the other
   index and history commands without `commit`; `gh pr edit`, `gh pr comment`,
-  `gh api` writes without `writeToHost`; `gh pr merge` for all). A role without
+  every `gh api` write flag and `graphql` for every role; `git --output` and every
+  `git branch` form but a listing for a role without `editFiles`; `gh pr merge`
+  for all). A role without
   `editFiles` gets `--tools Read,Grep,Glob` plus `Bash` when it holds a command
   capability, and runs in `default` mode, so a command no pattern allows is
   refused. `readTurnStream` sends the flags as `roleTools` for an Auto child
@@ -152,8 +159,9 @@ Enforcement reads the table in two places.
   expected output with `autoNeedRefusalOf`. `commandNeedsOf` reads every command
   the text asks for and maps each to the capability it needs (`git log` to
   `readCommands`, `pnpm test`, "run the tests" and "verify the tests pass" to
-  `runChecks`, `git commit` to `commit`, `gh pr comment` to `writeToHost`,
-  `gh pr merge` to `merge`). The first one the role does not hold is refused
+  `runChecks`, `git commit` to `commit`, `gh pr comment` and a `gh api` with `-f`, `-F`, `--field`,
+  `--raw-field`, `--input` or a method other than GET to `writeToHost`,
+  `gh pr merge` to `merge`; only the clause of the command counts). The first one the role does not hold is refused
   `role_lacks_shell`, nothing is written, and the message names the roles that hold
   it (`rolesWithCapabilityOf`) and quotes the phrase. A merge names no role: it is
   `"merge":true` on the scribe. A revise is not checked.

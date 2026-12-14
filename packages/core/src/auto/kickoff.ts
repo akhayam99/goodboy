@@ -19,7 +19,7 @@ export const AUTO_DEFAULT_DONE_WHEN = {
     'A verdict (approve or changes needed) with findings ordered by severity, on the named snapshot.',
   docs: 'The documentation change is made and nothing else changed.',
   scribe:
-    'The pull request title and description are written from the diff of the branch. The pull request is opened or updated from them.',
+    'The pull request title and description are written from the diff of the branch, or the marked comments, thread replies and resolves asked for are written. The app publishes them.',
   'ci-fixer':
     'The failing check passes locally, or its failure is explained, and the fix is committed. Nothing is pushed.',
   rewriter:
@@ -41,7 +41,7 @@ export const AUTO_DEFAULT_EXPECTED = {
   reviewer: artifactBlock('report'),
   docs: `A short text summary and the results of the checks you ran.${LONG_REPORT_NOTE}`,
   scribe:
-    'The pull request text in one `<<pr-title>>...<</pr-title>>` block and one `<<pr-body>>...<</pr-body>>` block. The pull request is opened for you. You may use gh pr edit, gh pr comment and gh api to reply to review threads or resolve them. Never edit files, commit, git push or merge.',
+    'The pull request text in one `<<pr-title>>...<</pr-title>>` block and one `<<pr-body>>...<</pr-body>>` block. The pull request is opened for you. To comment, answer a review thread or resolve one, write a marked action and the app publishes it: `<<pr-comment>>text<</pr-comment>>`, `<<thread-reply id="PRRT_...">>text<</thread-reply>>`, `<<thread-resolve id="PRRT_...">><</thread-resolve>>`. Never run gh to write, edit files, commit, git push or merge.',
   'ci-fixer': `A short text summary, the commit you made and the checks you ran.${LONG_REPORT_NOTE}`,
   rewriter: 'The new commit list (sha and subject) and the checks you ran.',
 } as const satisfies Readonly<Record<AutoDelegationRole, string>>;

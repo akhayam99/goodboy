@@ -528,16 +528,24 @@ export {
   type AutoWriterRole,
 } from './roles';
 
+export {
+  AUTO_HOST_ACTIONS_MAX,
+  hostActionKeyOf,
+  hostActionLabelOf,
+  hostActionMarkerOf,
+  hostActionsOf,
+  type HostAction,
+  type HostActionOutcome,
+} from './hostActions';
 export { autoNeedRefusalOf, isMissingShellText, rerouteHintOf } from './roleTools';
 export {
   AUTO_CAPABILITIES,
   AUTO_ROLE_CAPABILITIES,
   roleHasCapability,
   rolesWithCapabilityOf,
-  roleToolFlagsOf,
   type AutoCapability,
-  type RoleToolFlags,
 } from './roleCapabilities';
+export type { RoleToolFlags } from './roleToolFlags';
 export {
   closingAfterNudge,
   composeCloseNudgeKickoff,

@@ -123,8 +123,20 @@ describe('what a command needs', () => {
     ['Fix the text with gh pr edit 421.', 'writeToHost'],
     ['Resolve the thread with gh api graphql.', 'writeToHost'],
     ['Finish with gh pr merge 421.', 'merge'],
+    ['Run gh api repos/x/y/issues/1/comments -f body=hi.', 'writeToHost'],
+    ['Run gh api repos/x/y/pulls/1 --input patch.json.', 'writeToHost'],
+    ['Run gh api repos/x/y/pulls/1 --method GET.', 'readCommands'],
+    ['Run gh api repos/x/y/contents/a.txt.', 'readCommands'],
   ])('reads %s as %s', (text, capability) => {
     expect(commandNeedsOf({ text })[0]?.capability).toBe(capability);
+  });
+
+  it('bounds the class of a command to the command, not the prose after it', () => {
+    expect(
+      commandNeedsOf({
+        text: 'Run gh api repos/x/y/pulls/1. Then explain the field and the method used.',
+      }).map((need) => need.capability),
+    ).toEqual(['readCommands']);
   });
 
   it('lists every command of a brief in order', () => {

@@ -1,4 +1,10 @@
-import type { CheckReport, MountSnapshot, PickableMount, RemoteRead } from '@goodboy/core/auto';
+import type {
+  CheckReport,
+  HostActionOutcome,
+  MountSnapshot,
+  PickableMount,
+  RemoteRead,
+} from '@goodboy/core/auto';
 import { AUTO_SEED_ROOT, AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import type {
   AgentGrant,
@@ -20,6 +26,7 @@ import type {
   AttachMountParams,
   AttachMountOutcome,
   ListChecksParams,
+  PerformHostActionParams,
   PublishScribeParams,
   TurnOnAutoMergeOutcome,
   TurnOnAutoMergeParams,
@@ -189,6 +196,8 @@ export type FakePorts = AutoPorts &
     setCancelSink: (sink: ((params: CancelRunParams) => Promise<void>) | null) => void;
     setEnsureFailure: (error: Error | null) => void;
     publications: Array<PublishScribeParams>;
+    hostActions: ReadonlyArray<PerformHostActionParams>;
+    setHostActionOutcome: (next: (params: PerformHostActionParams) => HostActionOutcome) => void;
     autoMerges: Array<TurnOnAutoMergeParams>;
     setAutoMergeOutcome: (next: TurnOnAutoMergeOutcome | Error) => void;
     setPublications: (next: ReadonlyArray<ScribePublication>) => void;
@@ -272,6 +281,11 @@ export const makeFakePorts = ({
   const childMessages: Array<QueueChildMessageParams> = [];
   let childMessageSink: ((params: QueueChildMessageParams) => Promise<void>) | null = null;
   const publications: Array<PublishScribeParams> = [];
+  const hostActions: Array<PerformHostActionParams> = [];
+  let hostActionOutcome: (params: PerformHostActionParams) => HostActionOutcome = ({ action }) => ({
+    kind: 'done',
+    line: `Did ${action.kind}`,
+  });
   const autoMerges: Array<TurnOnAutoMergeParams> = [];
   let autoMergeOutcome: TurnOnAutoMergeOutcome | Error = { kind: 'on' };
   const publicationQueue: Array<ScribePublication> = [];
@@ -553,6 +567,14 @@ export const makeFakePorts = ({
     },
     isRunLive: async ({ runId }) => liveRuns.has(runId),
     readRunOutcome: async ({ runId }) => runOutcomes.get(runId) ?? null,
+    hostActions,
+    setHostActionOutcome: (next) => {
+      hostActionOutcome = next;
+    },
+    performHostAction: async (params) => {
+      hostActions.push(params);
+      return hostActionOutcome(params);
+    },
     publications,
     setPublications: (next) => {
       publicationQueue.splice(0, publicationQueue.length, ...next);
