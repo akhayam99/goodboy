@@ -1182,7 +1182,7 @@ html[data-theme='light'][data-material='glass'] {
     inset 0 0 10px 0 oklch(1 0 0 / 0.45), inset 0 -8px 12px -10px oklch(0.25 0.03 264 / 0.08);
   --color-floating-edge: oklch(1 0 0 / 0.7);
   --color-frame-edge: oklch(0.215 0.012 264 / 0.12);
-  --color-button-secondary: oklch(1 0 0 / 0.7);
+  --color-button-secondary: oklch(0.215 0.012 264 / 0.06);
   --elevation-sm:
     0 1px 2px 0 oklch(0.25 0.03 264 / 0.08), 0 1px 3px 0 oklch(0.25 0.03 264 / 0.08),
     inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.9);

@@ -13,7 +13,7 @@ export const ContextVisibility = ({ visibility }: Props) => (
   <div className="flex flex-col gap-2">
     <div className="flex flex-wrap gap-2">
       {visibility.hasYou ? (
-        <span className={cn(CHIP, 'bg-subtle text-foreground')}>
+        <span className={cn(CHIP, 'bg-fill text-foreground')}>
           <Check size={ICON_SIZE.mark} aria-hidden className="text-success" />
           You
         </span>
@@ -23,7 +23,7 @@ export const ContextVisibility = ({ visibility }: Props) => (
           <span
             className={cn(
               CHIP,
-              chip.isReading ? 'bg-subtle text-foreground' : 'text-faint-foreground',
+              chip.isReading ? 'bg-fill text-foreground' : 'text-faint-foreground',
             )}
           >
             {chip.isReading ? (
