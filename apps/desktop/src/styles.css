@@ -1058,6 +1058,7 @@ html[data-theme='light'][data-contrast='more'] {
 
 html[data-material='glass'] {
   --material-light-angle: 145deg;
+  --material-sheet-fill: color-mix(in oklab, var(--color-background) 93%, transparent);
   --color-chrome: oklch(0.13 0.006 264);
   --material-canvas: color-mix(in oklab, var(--color-chrome) 55%, transparent);
   --radius-frame: 14px;
@@ -1223,6 +1224,7 @@ html[data-material='glass']
     --material-blur: none;
     --material-floating: var(--color-floating);
     --material-canvas: var(--color-chrome);
+    --material-sheet-fill: var(--color-background);
     --material-pane-rim: 0 0 #0000;
     --material-pane-depth: 0 0 #0000;
     --material-glow: transparent;
@@ -1238,6 +1240,7 @@ html[data-material='glass']
     --material-blur: none;
     --material-edge: none;
     --material-floating: var(--color-floating);
+    --material-sheet-fill: var(--color-background);
     --material-pane-rim: 0 0 #0000;
     --material-pane-depth: 0 0 #0000;
     --material-glow: transparent;
@@ -1336,6 +1339,13 @@ body {
   background-color: var(--color-chrome);
   :where(html[data-vibrancy][data-material='glass']) & {
     background-color: var(--material-canvas, var(--color-chrome));
+  }
+}
+
+@utility bg-sheet {
+  background-color: var(--color-background);
+  :where(html[data-vibrancy][data-material='glass']) & {
+    --color-background: var(--material-sheet-fill);
   }
 }
 

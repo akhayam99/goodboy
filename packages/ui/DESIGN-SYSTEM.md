@@ -107,7 +107,12 @@ stays opaque chrome. A layer that only sets the canvas (a cover studio, a studio
 rail, the slot behind a studio sheet) uses `bg-canvas`, which is chrome and goes
 clear under vibrancy in glass, so no opaque square shows behind a rounded sheet;
 under vibrancy the page under an open studio is hidden for the same reason. Only
-the main window is marked `data-vibrancy`.
+the main window is marked `data-vibrancy`. A content sheet (the page, the detail
+panel, help, a studio body) uses `bg-sheet`: the page background, which under
+vibrancy in glass becomes `--material-sheet-fill`, the background at 93%, so the
+desktop tints it the way macOS tints a window. Everything inside reads the same
+background, so a nested surface keeps the tint, and reduced transparency keeps
+it opaque. Content stays on this sheet, never on glass.
 
 **Glass material.** The top bar switch next to the theme puts
 `data-material="glass"` on the root (off by default, kept in local storage like
