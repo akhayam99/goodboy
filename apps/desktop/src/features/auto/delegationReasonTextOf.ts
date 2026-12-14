@@ -14,6 +14,8 @@ const REASON_TEXT: ReadonlyMap<string, string> = new Map([
   ['declared_blocked', "It said it can't go on."],
   ['missing_tool', 'It had no shell to run the commands of the task.'],
   ['needs_shell', "It needs a command run, and it can't run one."],
+  ['no_shell', "This kind of agent has no shell, so it couldn't run the commands of the task."],
+  ['command_denied', "A command it needed was denied by this run's permissions."],
   ['needs_writer', 'It needs files changed, and it only reads.'],
   ['needs_role', 'It needs another kind of agent for part of the work.'],
   ['needs_decision', 'It needs the Lead to choose before it goes on.'],

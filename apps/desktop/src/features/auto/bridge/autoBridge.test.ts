@@ -447,6 +447,16 @@ describe('Auto in a window without the runtime', () => {
     expect(main.userTurn).toHaveBeenCalledTimes(2);
   });
 
+  it('sends a message main found busy again on a resend', async () => {
+    const main = mainPorts();
+    main.userTurn.mockResolvedValueOnce('busy');
+    const client = await windows({ bus: memoryBus(), ports: main.ports });
+
+    expect(await client.ports.userTurn(TURN)).toBe('busy');
+    expect(await client.ports.userTurn(TURN)).toBe('queued');
+    expect(main.userTurn).toHaveBeenCalledTimes(2);
+  });
+
   it('sends the same words again as a new message once the first was queued', async () => {
     const main = mainPorts();
     const client = await windows({ bus: memoryBus(), ports: main.ports });

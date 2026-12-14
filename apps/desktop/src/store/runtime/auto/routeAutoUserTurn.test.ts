@@ -443,6 +443,18 @@ describe('a message typed to an Auto agent', () => {
     );
   });
 
+  it('is refused with the busy words, with no second error and no turn, when another Lead works', async () => {
+    registerAutoUserTurnPort({ port: vi.fn<AutoUserTurnPort>(async () => 'busy') });
+    const { get, reportError, appendTurnEvent } = harness({ agents: [autoRow] });
+
+    await expect(routeAutoUserTurn({ get, input: inputOf() })).rejects.toThrow(
+      'Another Lead is working on this folder, so this one waits.',
+    );
+
+    expect(appendTurnEvent).not.toHaveBeenCalled();
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
   it('keeps a pdf as a file, hands it to Auto and shows it on the bubble', async () => {
     const port = vi.fn<AutoUserTurnPort>(async () => 'queued');
     registerAutoUserTurnPort({ port });

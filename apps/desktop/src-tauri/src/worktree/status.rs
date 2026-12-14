@@ -16,7 +16,7 @@ pub async fn worktree_status(
     .map_err(|e| WorktreeError::Io(std::io::Error::other(e.to_string())))?
 }
 
-pub(super) fn worktree_status_blocking(
+pub(crate) fn worktree_status_blocking(
     worktree_path: String,
     base_branch: Option<String>,
 ) -> Result<WorktreeStatus, WorktreeError> {
@@ -28,6 +28,11 @@ pub(super) fn worktree_status_blocking(
         .ok()
         .map(|raw| parse_status_v2(&raw));
     let branch = snapshot.as_ref().and_then(|s| s.branch.clone());
+    if let (Some(found), Some(name)) = (snapshot.as_ref(), branch.as_deref()) {
+        if found.upstream.is_none() {
+            crate::branch_remote::ensure_upstream(p, name);
+        }
+    }
     let head = snapshot.as_ref().and_then(|s| s.head.clone());
     let head_subject = git(p, &["log", "-1", "--format=%s"])
         .ok()

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { brandId, type IsoDateTime } from '@goodboy/types';
 import { THINKING_PHRASE } from '../../utils/livePhraseOf';
 import { conversationStopOf } from './conversationStopOf';
 import type { ConversationLive, ConversationStop } from '../../../../shared/types/conversationStop';
@@ -90,6 +91,29 @@ describe('DockLiveLine', () => {
     const stopButton = screen.getByRole('button', { name: stop.label });
     expect(actions?.querySelectorAll('button')).toHaveLength(3);
     expect(actions?.contains(stopButton)).toBe(false);
+  });
+
+  it('keeps only the actions when the chat owns the status', () => {
+    const stop = stopOf({ sentence: '', show: { label: 'Show in chat', run: vi.fn() } });
+    const startedAt = brandId<IsoDateTime>({ value: '2026-10-13T12:00:00.000Z' });
+    const { container } = renderLine({ live: { ...LIVE, startedAt }, stop });
+
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    expect(container.querySelector('[data-dock-live]')?.textContent).not.toMatch(/\d+[hms]/);
+    screen.getByRole('button', { name: 'Show in chat' });
+    screen.getByRole('button', { name: 'Stop' });
+  });
+
+  it('draws nothing when the chat owns the status and the head holds Stop', () => {
+    const { container } = renderLine({ stop: stopOf({ sentence: '', isButtonInHead: true }) });
+
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('keeps the strip while Esc is armed, so the hint shows', () => {
+    renderLine({ stop: stopOf({ sentence: '', isButtonInHead: true }), isStopArmed: true });
+
+    screen.getByText('Esc again to stop');
   });
 
   it('reads the waiting phrase over a thinking phrase', () => {

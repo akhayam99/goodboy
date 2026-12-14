@@ -136,7 +136,7 @@ describe('AutoDock', () => {
     expect(screen.queryByRole('button', { name: 'Approve and start Build' })).toBeNull();
   });
 
-  it('folds to one live row with its verb when there is no plan', () => {
+  it('folds to one Stop with no status text of its own when there is no plan', () => {
     renderDock({
       view: aView({
         phase: 'waiting',
@@ -145,7 +145,7 @@ describe('AutoDock', () => {
     });
 
     expect(document.querySelector('[data-dock-plan]')).toBeNull();
-    screen.getByText('Implementer running');
+    expect(screen.getByRole('status').textContent).toBe('');
     screen.getByRole('button', { name: 'Stop run' });
   });
 

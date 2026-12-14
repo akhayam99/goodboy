@@ -11,6 +11,8 @@ type Params = {
 
 const DECIDING_TEXT = 'Deciding what to do next';
 
+const STARTING_TEXT = 'Starting agents';
+
 export const waitingTextOf = ({ view }: Params): string | null => {
   const phase = view.tree.phase;
   if (phase === 'deciding') {
@@ -27,6 +29,9 @@ export const waitingTextOf = ({ view }: Params): string | null => {
     return null;
   }
   const nouns = openRoleNouns({ delegations: view.delegations });
+  if (phase === 'delegating' && nouns.length === 0) {
+    return STARTING_TEXT;
+  }
   if (phase === 'merging' || nouns.length === 0) {
     return 'The Lead is reading the results';
   }

@@ -39,7 +39,9 @@ export type BuildDeliveryParams = Readonly<{
   ledgerBlock: string;
   budgetLine: string;
   mountsLine: string;
+  pullRequestLine?: string;
   digestBlock: string;
+  asksBlock?: string;
   exchangesBlock?: string;
   planBlock?: string;
   artifactsBlock: string;
@@ -300,7 +302,9 @@ export const buildDeliveryParts = ({
   ledgerBlock,
   budgetLine,
   mountsLine,
+  pullRequestLine = '',
   digestBlock,
+  asksBlock = '',
   exchangesBlock = '',
   planBlock = '',
   artifactsBlock,
@@ -340,7 +344,9 @@ export const buildDeliveryParts = ({
     { name: 'plan', text: planBlock },
     { name: 'budget', text: budgetLine },
     { name: 'mounts', text: mountsLine },
+    { name: 'pullRequest', text: pullRequestLine },
     { name: 'digest', text: digestBlock },
+    { name: 'asks', text: asksBlock },
     { name: 'exchanges', text: exchangesBlock },
     newsPart({ name: 'refusals', text: refusalsBlock({ payloads: refusals }) }),
     newsPart({ name: 'results', text: resultsBlock({ payloads: results, childLabels }) }),
