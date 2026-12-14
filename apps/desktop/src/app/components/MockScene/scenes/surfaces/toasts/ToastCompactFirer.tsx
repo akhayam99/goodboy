@@ -124,7 +124,7 @@ export const ToastCompactFirer = ({ set }: Props) => {
       announce: 'Cascadia standup starts at 10:30',
       message: '10:30 · in 2m',
       onDismiss: noop,
-      action: { label: 'Open event', variant: 'secondary', onClick: noop },
+      action: { label: 'Open event', variant: 'ghost', onClick: noop },
     });
     showCalendarNotice({
       key: 'meeting:harborline-sync',

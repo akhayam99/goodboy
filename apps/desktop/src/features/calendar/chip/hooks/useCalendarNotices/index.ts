@@ -28,7 +28,7 @@ const TICK_MS = 1_000;
 const JOIN = actionButtonLookOf({ verb: 'Join call', variant: 'primary' });
 const OPEN_LINK = actionButtonLookOf({ verb: 'Open link', variant: 'primary' });
 const SNOOZE = actionButtonLookOf({ verb: 'Remind me in 5m', variant: 'ghost' });
-const OPEN_EVENT = actionButtonLookOf({ verb: 'Open event', variant: 'secondary' });
+const OPEN_EVENT = actionButtonLookOf({ verb: 'Open event', variant: 'ghost' });
 
 type CallParams = {
   readonly call: ChipCall;
