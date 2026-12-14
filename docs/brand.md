@@ -83,8 +83,8 @@ inset is still calculated on both axes.
 square. Google search results crop the favicon into a circle on a white plate:
 a rounded tile left a white ring around a small dog, while a full square
 becomes a black disc. The favicon mark scale is `FAVICON_MARK_SCALE_EXCEPTION`,
-`0.92`: at 16 to 28px in a results page the dog needs most of the disc to read,
-and its outline still clears the circle.
+`1`: at 16 to 28px in a results page the dog needs the whole disc to read, and
+its outline still clears the circle because the dog is wider than it is tall.
 A third exception needs a reason as concrete as these two.
 
 The word is always **Goodboy**: one word, capital G. Never `GoodBoy`, never
