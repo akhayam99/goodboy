@@ -81,7 +81,7 @@ describe('the tool flags of a role', () => {
     expect(flags.allowed).toContain('Bash(gh pr view:*)');
     expect(flags.allowed).not.toContain('Bash(gh pr comment:*)');
     expect(flags.denied).toContain('Bash(gh pr comment:*)');
-    expect(flags.denied).toContain('Bash(gh api* -X *)');
+    expect(flags.denied).toContain('Bash(gh api* -X*)');
     expect(flags.denied).toContain('Bash(git commit:*)');
   });
 
@@ -108,6 +108,62 @@ describe('the tool flags of a role', () => {
       const { allowed } = roleToolFlagsOf({ role });
       expect(allowed.some((grant) => /merge|git push/.test(grant))).toBe(false);
     }
+  });
+});
+
+const globOf = ({ pattern }: { readonly pattern: string }): RegExp => {
+  const body = pattern.replace(/^Bash\(|\)$/g, '');
+  const source = body
+    .replace(/:\*$/, ' *')
+    .split('*')
+    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+    .join('.*');
+  return new RegExp(`^${source}`);
+};
+
+type RunParams = {
+  readonly role: 'reviewer' | 'scribe';
+  readonly command: string;
+};
+
+const verdictOf = ({ role, command }: RunParams): 'deny' | 'allow' | 'ask' => {
+  const flags = roleToolFlagsOf({ role });
+  if (flags.denied.some((pattern) => globOf({ pattern }).test(command))) {
+    return 'deny';
+  }
+  return flags.allowed.some((pattern) => globOf({ pattern }).test(command)) ? 'allow' : 'ask';
+};
+
+describe('gh api through the flags', () => {
+  it.each([
+    'gh api repos/x/y/issues/1/comments -f body=hi',
+    'gh api repos/x/y/issues/1/comments --field body=hi',
+    'gh api graphql -f query=mutation{x}',
+    'gh api -X POST repos/x/y/issues/1/comments',
+    'gh api repos/x/y/pulls/1 --method PATCH',
+    'gh api repos/x/y/issues --input body.json',
+  ])('denies a reviewer: %s', (command) => {
+    expect(verdictOf({ role: 'reviewer', command })).toBe('deny');
+  });
+
+  it('lets a reviewer GET a path', () => {
+    expect(verdictOf({ role: 'reviewer', command: 'gh api repos/x/y/pulls/1' })).toBe('allow');
+  });
+
+  it('lets a scribe resolve a thread and denies it a merge by api', () => {
+    expect(
+      verdictOf({
+        role: 'scribe',
+        command:
+          'gh api graphql -f query=mutation{resolveReviewThread(input:{threadId:"t"}){thread{id}}}',
+      }),
+    ).toBe('allow');
+    expect(verdictOf({ role: 'scribe', command: 'gh api -X PUT repos/x/y/pulls/1/merge' })).toBe(
+      'deny',
+    );
+    expect(
+      verdictOf({ role: 'scribe', command: 'gh api repos/x/y/contents/a.txt -f content=x' }),
+    ).toBe('deny');
   });
 });
 

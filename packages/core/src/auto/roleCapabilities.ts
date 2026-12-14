@@ -153,13 +153,14 @@ const HOST_WRITE_DENIES: ReadonlyArray<string> = [
   'Bash(gh issue create:*)',
   'Bash(gh issue comment:*)',
   'Bash(gh api graphql*)',
-  'Bash(gh api* -X *)',
-  'Bash(gh api* --method *)',
-  'Bash(gh api* -f *)',
-  'Bash(gh api* -F *)',
-  'Bash(gh api* --field *)',
-  'Bash(gh api* --raw-field *)',
-  'Bash(gh api* --input *)',
+  'Bash(gh api* graphql*)',
+  'Bash(gh api* -X*)',
+  'Bash(gh api* --method*)',
+  'Bash(gh api* -f*)',
+  'Bash(gh api* -F*)',
+  'Bash(gh api* --field*)',
+  'Bash(gh api* --raw-field*)',
+  'Bash(gh api* --input*)',
 ];
 
 const HOST_UNSAFE_METHOD_DENIES: ReadonlyArray<string> = [
