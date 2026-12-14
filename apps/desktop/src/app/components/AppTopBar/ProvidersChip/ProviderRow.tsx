@@ -1,6 +1,8 @@
 import type { LimitsChip } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
 import { cn, ICON_SIZE, Meter, SelectableRow } from '@goodboy/ui';
+import { availabilityWordOf } from '../../../../features/providers/availabilityWordOf';
+import { useProviderAvailability } from '../../../../features/providers/hooks/useProviderAvailability';
 import { formatLimitReset } from '../../../../features/providers/limits/formatLimitReset';
 import { NO_USAGE_TEXT } from '../../../../features/providers/limits/noUsageText';
 import { usageWindowFactsOf } from '../../../../features/providers/limits/usageWindowFactsOf';
@@ -49,7 +51,11 @@ const providerNoteOf = ({ chip }: ChipParams): string | null => {
 };
 
 export const ProviderRow = ({ chip, nowMs, onOpen }: Props) => {
-  const status = providerStatusOf({ chip, nowMs });
+  const availability = availabilityWordOf({
+    state: useProviderAvailability({ providerId: chip.providerId })?.state,
+  });
+  const usageStatus = providerStatusOf({ chip, nowMs });
+  const status = chip.state === 'out' || availability === null ? usageStatus : availability.word;
   const note = providerNoteOf({ chip });
   return (
     <li className="flex flex-col gap-tight">
@@ -68,7 +74,9 @@ export const ProviderRow = ({ chip, nowMs, onOpen }: Props) => {
         <span
           className={cn(
             'flex-1 truncate text-right',
-            chip.state === 'out' ? 'text-danger' : 'text-faint-foreground',
+            chip.state === 'out' || availability?.tone === 'danger'
+              ? 'text-danger'
+              : 'text-faint-foreground',
           )}
         >
           {status}

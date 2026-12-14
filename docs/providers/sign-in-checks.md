@@ -224,11 +224,41 @@ A request after a change (`isFresh`: connect, sign-out, Check again) queues one
 more run. A result older than the last applied sequence number is dropped.
 
 - Triggers: boot, focus after 5 minutes (60 seconds while a provider is
-  unhealthy), **Check again**, connect, sign-out, and opening a provider page whose
-  last confirmation is older than 60 seconds
+  unhealthy), the availability timer below, **Check again**, connect, sign-out, and
+  opening a provider page whose last confirmation is older than 60 seconds
 - A first "not logged in" asks again 12 seconds later by itself
 - `log_provider_standing` logs each change:
   `[providers] standing cursor connected -> cannot_check: <reason>`
+
+### Availability
+
+`providerAvailability` (`store/slices/providers/`) keeps one answer per provider
+for the question "can I use you now": `available`, `signed-out`, `quota`,
+`rate-limited`, `down` or `unknown`, with the time it was checked, how many checks
+in a row found it unavailable (`downStreak`) and the last failure of a run. Core
+derives it in `providerAvailabilityOf` (`packages/core/src/providers/availability/`)
+from the standing, the breaker, the usage rings, the rate-limit strike and that
+failure mark. First match wins: signed out or breaker open, out of quota, a run
+failure in the last 2 minutes, a rate-limit strike in the last minute, `cannot_check`
+(`down`), `connected` (`available`), else `unknown`.
+
+- The check spends no model tokens. `checkProviderAvailability` runs
+  `refreshProviders` (version and sign-in status per CLI) and `probeProviderLimits`
+  (the usage endpoints) and derives the state from what they stored. It reads no
+  token, no keychain and no credential file
+- `useProviderAvailabilityChecks` runs it from a real timer, also while the window
+  is in the background: first 2 seconds after boot, then every 5 minutes while every
+  provider is available or unknown. A provider that is down is asked again after
+  30 seconds, doubling per failed check up to 5 minutes
+  (`nextAvailabilityCheckMs`); the timer waits for the earliest due provider
+- Only the latest check applies (`createLatestOnly`, key `provider-availability`),
+  so a late answer for an older check is dropped
+- A run that fails for a provider reason marks the provider at once
+  (`markProviderFailure`, from `recoverTurnFailure`) without waiting for the next
+  check. A cancelled run marks nothing
+- Automatic routing skips every provider that is `signed-out`, `rate-limited` or
+  `down` (`unavailableProvidersOf` feeds `breakerOpen` in `selectCandidateInputs`).
+  An explicit pick still runs
 
 ### What the screen says
 
@@ -239,4 +269,8 @@ more run. A result older than the last applied sequence number is dropped.
   (the raw message)
 - The header says whether the account is only signed in on this Mac or confirmed
   by the provider, and when
+- The availability word (`availabilityWordOf`): `Signed out`, `Out of quota`,
+  `Rate limited` or `Not reachable`. The top bar ring and the provider list read
+  it, and the provider page shows a notice with **Sign in again** or **Check
+  again** and when the provider was checked
 - The transcript's refused run card shows only for `signed_out` or an open breaker

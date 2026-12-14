@@ -56,6 +56,17 @@ export const delegationRoleOf = ({ delegation }: RoleParams): AutoDelegationRole
 export const isArtifactRole = ({ delegation }: RoleParams): boolean =>
   AUTO_ROLE_ARTIFACT[delegationRoleOf({ delegation })] !== null;
 
+type LinesParams = {
+  readonly delegation: AutoDelegation;
+};
+
+const failoverLinesOf = ({ delegation }: LinesParams): ReadonlyArray<string> => {
+  const lines = delegation.routing['failovers'];
+  return Array.isArray(lines)
+    ? lines.filter((line): line is string => typeof line === 'string')
+    : [];
+};
+
 export const attemptEnvelope = ({
   delegation,
   attempt,
@@ -91,6 +102,7 @@ export const attemptEnvelope = ({
       effort: routingText({ delegation, key: 'effort' }),
       reason: routingText({ delegation, key: 'reason' }),
     },
+    failovers: failoverLinesOf({ delegation }),
     exit,
     isTimedOut,
     turns,

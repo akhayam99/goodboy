@@ -121,6 +121,14 @@ The rail row carries a dot only when the provider needs you, with the reason as
 tooltip and accessible name: warning from 80% of a window and when out, danger on
 an error. A working provider shows no dot, never a green one.
 
+## Availability notice
+
+When the availability check reads `signed-out`, `rate-limited` or `down` for the
+provider (and the standing is not `cannot_check`, which has its own notice), a
+notice under the header says so and when the provider was checked. It offers **Sign
+in again** for a signed out provider and **Check again** otherwise. The check runs
+on its own, see [sign-in-checks.md](sign-in-checks.md#availability).
+
 ## Check again and History
 
 **Check again** refreshes the providers and, on Claude, Codex and Cursor, makes a

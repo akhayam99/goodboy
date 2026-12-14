@@ -20,6 +20,7 @@ import { brandId, type ArtifactId, type AutoOutboxId } from '@goodboy/types';
 import { attemptEnvelope, delegationRoleOf, isArtifactRole } from './attemptEnvelope';
 import { attemptClosingOf } from './closeNudge/attemptClosingOf';
 import { nudgeToClose } from './closeNudge/nudgeToClose';
+import { tryFailover } from './failover/tryFailover';
 import { landAttemptRevision, type RevisionLanding } from './reviseFailure/landAttemptRevision';
 import { needGrantsOf } from './launchGuard/needGrantsOf';
 import { returnedRevise } from './reviseFailure/returnedRevise';
@@ -45,6 +46,7 @@ export type FinishAttemptParams = Readonly<{
 export type FinishAttemptOutcome =
   | Readonly<{ kind: 'paused'; questionId: string }>
   | Readonly<{ kind: 'nudged' }>
+  | Readonly<{ kind: 'failover' }>
   | Readonly<{ kind: 'ended'; outcome: string; landing: 'landed' | 'failed' | 'none' }>
   | Readonly<{ kind: 'dropped'; reason: string }>;
 
@@ -382,6 +384,9 @@ export const finishAttempt = async ({
   const context: Context = { ctx, ended, tree, delegation, attempt, closing };
   if (closing.question !== null && ended.exit === 'ok' && !isOverQuestionLimit({ delegation })) {
     return pausedAttempt(context);
+  }
+  if (await tryFailover({ ctx, ended, delegation, attempt, tail: closing.summary })) {
+    return { kind: 'failover' };
   }
   const attribution = await attributionOf({ ctx, delegation, attempt });
   return delegation.reviseOf === null

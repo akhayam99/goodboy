@@ -1,7 +1,9 @@
 import { isApiProvider, limitsChipOf, outdatedCliModels } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
+import { isProviderId } from '@goodboy/types/helpers';
 import type { Tone } from '@goodboy/ui';
 import type { AppStore } from '../../store/store';
+import { availabilityWordOf } from './availabilityWordOf';
 import { PROVIDER_LABEL } from './providerLabel';
 import type { ProviderDisplayInfo } from './providers';
 
@@ -15,6 +17,7 @@ type Params = {
   readonly state: Pick<AppStore, 'cliRequirements'> & {
     readonly providerLimits?: AppStore['providerLimits'];
     readonly providerHealth?: Partial<AppStore['providerHealth']>;
+    readonly providerAvailability?: AppStore['providerAvailability'];
   };
   readonly nowMs?: number;
   readonly isLimitIgnored?: boolean;
@@ -51,6 +54,14 @@ const connectedStatus = ({
   const health = state.providerHealth?.[provider.id as ProviderId];
   if (health !== undefined && health.standing === 'connected' && !health.evidence.serverAccepted) {
     return NOT_CONFIRMED;
+  }
+  const availabilityState = isProviderId(provider.id)
+    ? state.providerAvailability?.[provider.id]?.state
+    : undefined;
+  const availability =
+    availabilityState === 'quota' ? null : availabilityWordOf({ state: availabilityState });
+  if (availability !== null) {
+    return { subtitle: availability.word, tone: availability.tone };
   }
   if (isLimitIgnored) {
     return QUIET;

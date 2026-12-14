@@ -33,6 +33,28 @@ const provider = ({
 });
 
 describe('providerRailStatus', () => {
+  it('names the availability of a connected provider that cannot be used now', () => {
+    const answer = (availabilityState: 'rate-limited' | 'down' | 'quota' | 'available') => ({
+      ...state,
+      providerAvailability: {
+        anthropic: { state: availabilityState, checkedAt: 1, downStreak: 1, failure: null },
+      },
+    });
+    const connected = provider({ connection: 'connected' });
+
+    expect(providerRailStatus({ provider: connected, state: answer('rate-limited') })).toEqual({
+      subtitle: 'Rate limited',
+      tone: 'warning',
+    });
+    expect(providerRailStatus({ provider: connected, state: answer('down') }).subtitle).toBe(
+      'Not reachable',
+    );
+    expect(providerRailStatus({ provider: connected, state: answer('available') })).toEqual({
+      subtitle: undefined,
+      tone: undefined,
+    });
+  });
+
   it('says nothing for a connected provider, with no identity and no tone', () => {
     expect(providerRailStatus({ provider: provider({ connection: 'connected' }), state })).toEqual({
       subtitle: undefined,

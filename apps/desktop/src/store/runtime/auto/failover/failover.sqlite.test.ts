@@ -1,0 +1,269 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import type { ProviderFailureClass } from '@goodboy/core/providers';
+import { listAutoAttemptsOfDelegation, listAutoDelegations } from '@goodboy/db';
+import type { RoutingOutcome } from '../ports';
+import {
+  autoDelegates,
+  autoTurnEnds,
+  childTurnEnds,
+  makeRuntimeWorld,
+  userSays,
+  type RuntimeWorld,
+} from '../testing/runtimeWorld';
+
+const IMPLEMENTER = {
+  role: 'implementer',
+  task: 'add the export',
+  reason: 'a code change',
+  mount: 'mount-ledger-core',
+};
+
+const ready = (provider: string, source?: 'pin'): RoutingOutcome => ({
+  kind: 'ready',
+  provider,
+  model: 'standard-model',
+  effort: 'medium',
+  reason: 'a standard change fits a mid tier model',
+  proposal: 'none',
+  weight: 'standard',
+  effortAsked: null,
+  ...(source === undefined ? {} : { source }),
+});
+
+const NONE: RoutingOutcome = {
+  kind: 'blocked',
+  code: 'no_provider',
+  message: 'No provider can take this work.',
+};
+
+const PARTIAL = 'Added the export to ledger-core, the tests are still to write.';
+
+type StartParams = {
+  readonly routing?: RoutingOutcome;
+};
+
+const startWith = async ({ routing = ready('anthropic') }: StartParams = {}) => {
+  const world = await makeRuntimeWorld();
+  world.state.ports.setRouting(routing);
+  await userSays({ world, id: 'outbox-user-1', text: 'ship the ledger export' });
+  await autoDelegates({ world, spec: { children: [IMPLEMENTER] } });
+  await autoTurnEnds({ world });
+  return world;
+};
+
+const turnOf = (world: RuntimeWorld, index: number) => {
+  const turn = world.state.ports.childTurns[index];
+  if (turn === undefined) {
+    throw new Error(`child turn ${index} was expected`);
+  }
+  return turn;
+};
+
+const delegationOf = async (world: RuntimeWorld) => {
+  const [delegation] = await listAutoDelegations({
+    db: world.state.world.db,
+    treeId: world.treeId,
+  });
+  if (delegation === undefined) {
+    throw new Error('a delegation was expected');
+  }
+  return delegation;
+};
+
+const attemptsOf = async (world: RuntimeWorld) =>
+  listAutoAttemptsOfDelegation({
+    db: world.state.world.db,
+    delegationId: (await delegationOf(world)).id,
+  });
+
+type FailParams = {
+  readonly world: RuntimeWorld;
+  readonly index: number;
+  readonly failure?: ProviderFailureClass;
+  readonly text?: string;
+};
+
+const providerFails = ({ world, index, failure, text = PARTIAL }: FailParams) =>
+  childTurnEnds({
+    world,
+    index,
+    text,
+    overrides: { exit: 'error', ...(failure === undefined ? {} : { providerFailure: failure }) },
+  });
+
+describe('a helper whose provider stops', () => {
+  it.each(['authentication', 'usage_limit', 'rate_limit', 'unreachable'] as const)(
+    'moves to another provider on %s and keeps the Lead asleep',
+    async (failure) => {
+      const world = await startWith();
+      world.state.ports.setRouting(ready('codex'));
+
+      await providerFails({ world, index: 0, failure });
+
+      const first = turnOf(world, 0);
+      const second = turnOf(world, 1);
+      expect(second).toMatchObject({
+        childAgentId: first.childAgentId,
+        delegationId: first.delegationId,
+        routedModel: { provider: 'codex', model: 'standard-model' },
+      });
+      expect(second.attemptId).not.toBe(first.attemptId);
+      expect(world.state.ports.providerFailures).toEqual([{ provider: 'anthropic', failure }]);
+      expect(await delegationOf(world)).toMatchObject({ state: 'running', outcome: null });
+      expect(world.state.ports.autoTurns).toHaveLength(1);
+      expect(world.state.ports.signInAsks).toEqual([]);
+      expect(world.errors).toEqual([]);
+    },
+  );
+
+  it('asks the router for the same weight and leaves out the provider that stopped', async () => {
+    const world = await startWith();
+    world.state.ports.setRouting(ready('codex'));
+
+    await providerFails({ world, index: 0, failure: 'authentication' });
+
+    const request = world.state.ports.routingRequests.at(-1);
+    expect(request?.failedStarts).toEqual(['anthropic']);
+    expect(request?.fields.difficulty).toBe('standard');
+    expect(request?.fields.provider).toBeUndefined();
+  });
+
+  it('carries the worktree and what was produced into the next kickoff', async () => {
+    const world = await startWith();
+    world.state.ports.setRouting(ready('codex'));
+
+    await providerFails({ world, index: 0, failure: 'usage_limit' });
+
+    const second = turnOf(world, 1);
+    expect(second.mountTarget).toEqual(turnOf(world, 0).mountTarget);
+    expect(second.text).toContain('it ran out of quota');
+    expect(second.text).toContain('add the export');
+    expect(second.text).toContain(PARTIAL);
+    expect(second.text).toContain('do not start over');
+  });
+
+  it('tells the Lead in one line when the delegation settles', async () => {
+    const world = await startWith();
+    world.state.ports.setRouting(ready('codex'));
+    await providerFails({ world, index: 0, failure: 'authentication' });
+
+    await childTurnEnds({
+      world,
+      index: 1,
+      text: `All checks pass.\n<<step-done id="${turnOf(world, 0).childAgentId}">>`,
+    });
+
+    expect(await delegationOf(world)).toMatchObject({ outcome: 'completed' });
+    expect(world.state.ports.autoTurns[1]?.text).toContain(
+      'moved Implementer from Claude to Codex: signed out',
+    );
+    expect(world.errors).toEqual([]);
+  });
+
+  it('does not move on a work failure', async () => {
+    const world = await startWith();
+    world.state.ports.setRouting(ready('codex'));
+
+    await providerFails({ world, index: 0 });
+
+    expect(world.state.ports.childTurns).toHaveLength(1);
+    expect(world.state.ports.providerFailures).toEqual([]);
+    expect(await delegationOf(world)).toMatchObject({ outcome: 'failed' });
+  });
+
+  it('does not move when the child only needs a closing line', async () => {
+    const world = await startWith();
+
+    await childTurnEnds({ world, index: 0, text: PARTIAL });
+
+    expect(world.state.ports.providerFailures).toEqual([]);
+    expect((await attemptsOf(world)).some((a) => a.endReason === 'provider_failover')).toBe(false);
+  });
+
+  it('asks the user once, and does not move, when the routing is pinned', async () => {
+    const world = await startWith({ routing: ready('anthropic', 'pin') });
+    world.state.ports.setRouting(ready('codex'));
+
+    await providerFails({ world, index: 0, failure: 'authentication' });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(1);
+    expect(world.state.ports.signInAsks).toHaveLength(1);
+    expect(world.state.ports.signInAsks[0]).toMatchObject({ provider: 'anthropic' });
+    expect(world.state.ports.signInAsks[0]?.title).toContain('Claude');
+    expect(await delegationOf(world)).toMatchObject({ outcome: null });
+  });
+
+  it('resumes a pinned helper on its own provider once health sees it back', async () => {
+    const world = await startWith({ routing: ready('anthropic', 'pin') });
+    world.state.ports.setProviderAvailability({ provider: 'anthropic', state: 'signed-out' });
+    await providerFails({ world, index: 0, failure: 'authentication' });
+    expect(world.state.ports.childTurns).toHaveLength(1);
+
+    world.state.ports.setProviderAvailability({ provider: 'anthropic', state: 'available' });
+    world.state.world.clock.advance({ ms: 16_000 });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(2);
+    expect(turnOf(world, 1).routedModel?.provider).toBe('anthropic');
+    expect(turnOf(world, 1).text).toContain(PARTIAL);
+    expect(world.state.ports.signInAsks).toHaveLength(1);
+  });
+
+  it('asks the user once when no other provider can take the work, then goes on when health flips', async () => {
+    const world = await startWith();
+    world.state.ports.setRouting(NONE);
+    world.state.ports.setProviderAvailability({ provider: 'anthropic', state: 'signed-out' });
+
+    await providerFails({ world, index: 0, failure: 'authentication' });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(1);
+    expect(world.state.ports.signInAsks).toHaveLength(1);
+    expect(world.state.ports.signInAsks[0]?.body).toContain('Sign in to Claude');
+
+    world.state.ports.setProviderAvailability({ provider: 'anthropic', state: 'available' });
+    world.state.world.clock.advance({ ms: 16_000 });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(2);
+    expect(turnOf(world, 1).routedModel?.provider).toBe('anthropic');
+    expect(world.state.ports.signInAsks).toHaveLength(1);
+    expect(world.errors).toEqual([]);
+  });
+
+  it('moves at most twice, then asks', async () => {
+    const world = await startWith();
+    world.state.ports.setRouting(ready('codex'));
+    await providerFails({ world, index: 0, failure: 'rate_limit' });
+    world.state.ports.setRouting(ready('gemini'));
+    await providerFails({ world, index: 1, failure: 'rate_limit' });
+    expect(world.state.ports.childTurns).toHaveLength(3);
+    expect(turnOf(world, 2).routedModel?.provider).toBe('gemini');
+
+    world.state.ports.setProviderAvailability({ provider: 'gemini', state: 'rate-limited' });
+    world.state.ports.setRouting(ready('copilot'));
+    await providerFails({ world, index: 2, failure: 'rate_limit' });
+
+    expect(world.state.ports.childTurns).toHaveLength(3);
+    expect(world.state.ports.signInAsks).toHaveLength(1);
+    expect(world.state.ports.signInAsks[0]).toMatchObject({ provider: 'gemini' });
+  });
+
+  it('drops a late end of the attempt that already moved', async () => {
+    const world = await startWith();
+    world.state.ports.setRouting(ready('codex'));
+    await providerFails({ world, index: 0, failure: 'authentication' });
+
+    await providerFails({ world, index: 0, failure: 'authentication' });
+
+    expect(world.state.ports.childTurns).toHaveLength(2);
+    expect(world.state.ports.providerFailures).toHaveLength(1);
+  });
+});

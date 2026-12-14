@@ -8,7 +8,7 @@ import type { ProviderLifecycleMap, ProviderConnectMap, ConnectionTestState } fr
 import { INITIAL_HEALTH_MAP, type ProviderHealthMap } from './providerHealth';
 import { INITIAL_LIFECYCLE_MAP, INITIAL_CONNECT_MAP } from './types';
 import type { ProviderId } from '@goodboy/types';
-import type { CliRequirement } from '@goodboy/core/providers';
+import type { CliRequirement, ProviderAvailability } from '@goodboy/core/providers';
 import type { ProviderCooldowns } from '../../../features/providers/routing';
 import type { UnavailableModel } from './unavailableModelsSetting';
 import { customProvidersInitialState, type CustomProvidersState } from '../customProviders/state';
@@ -23,6 +23,7 @@ export type ProvidersState = CustomProvidersState &
     readonly authResults: ProviderAuthResults | null;
     readonly providers: ReadonlyArray<ProviderDisplayInfo>;
     readonly providerHealth: ProviderHealthMap;
+    readonly providerAvailability: Partial<Readonly<Record<ProviderId, ProviderAvailability>>>;
     readonly providerConnectionTests: Partial<Readonly<Record<ProviderId, ConnectionTestState>>>;
     readonly providerProbeSeq: number;
     readonly providerLifecycle: ProviderLifecycleMap;
@@ -54,6 +55,7 @@ export const providersInitialState: ProvidersState = {
     acp: null,
   }),
   providerHealth: INITIAL_HEALTH_MAP,
+  providerAvailability: {},
   providerProbeSeq: 0,
   providerConnectionTests: {},
   providerLifecycle: INITIAL_LIFECYCLE_MAP,

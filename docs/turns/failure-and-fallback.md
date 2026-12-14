@@ -24,6 +24,12 @@ attempts. An unclassified failure or a cancelled turn never falls back.
 Candidates are connected, enabled for the session, not cooling down and runnable
 on the installed CLI.
 
+An authentication, usage limit, rate limit or unreachable failure also marks the
+provider (`providerFailureOf`, `markProviderFailure`) so its
+[availability](../providers/sign-in-checks.md#availability) reads it at once. A
+helper of the Lead gets no fallback of its own here: the Lead engine moves it
+([providers.md](../auto/providers.md#a-provider-that-stops-mid-work)).
+
 A fallback marks the failed run, posts the original error plus a notice naming
 the move, and reruns the same input on the same mount target. An agent pinned
 to a signed-out provider tries it on every turn, so the transcript keeps the

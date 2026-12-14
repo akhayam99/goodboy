@@ -161,6 +161,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
           assistantText: ended.assistantText,
           exit: ended.exit,
           ...(ended.failure !== null && { failure: ended.failure }),
+          ...(ended.providerFailure !== null && { providerFailure: ended.providerFailure }),
           costUsd: ended.costUsd,
           filesTouched: ended.filesTouched,
           durationMs: ended.durationMs,
@@ -178,6 +179,22 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
   };
   return {
     newId: deps.newId,
+    reportProviderFailure: ({ provider, failure }) => {
+      deps.getState().markProviderFailure({ providerId: provider, failure });
+    },
+    readProviderAvailability: ({ provider }) =>
+      deps.getState().providerAvailability[provider]?.state ?? 'unknown',
+    askToSignIn: ({ sessionId, provider, title, body }) => {
+      void deps.getState().emitNotification({
+        kind: 'error',
+        severity: 'warning',
+        title,
+        body,
+        sessionId,
+        coalesceKey: `provider-signin:${provider}`,
+        isOnce: true,
+      });
+    },
     refreshSessionArtifacts: deps.refreshSessionArtifacts,
     retireAsks: ({ sessionId, agentId }) => {
       const state = deps.getState();

@@ -1,3 +1,4 @@
+import type { ProviderFailureClass } from '@goodboy/core/providers';
 import { formatError } from '@goodboy/ui';
 import type { SendTurnInput, SendTurnResult } from '../../slices/turn/types';
 import { turnRefusalMessage } from '../../slices/turn/refusal/turnRefusalMessage';
@@ -45,6 +46,7 @@ type DeliveredTurnEnded = Readonly<{
   assistantText: string;
   exit: TurnExit;
   failure: string | null;
+  providerFailure: ProviderFailureClass | null;
   costUsd: number | null;
   filesTouched: ReadonlyArray<string>;
   durationMs: number;
@@ -68,6 +70,7 @@ type Captured = Readonly<{
   assistantText: string;
   exit: TurnExit;
   failure: string | null;
+  providerFailure: ProviderFailureClass | null;
   filesTouched: ReadonlyArray<string>;
 }>;
 
@@ -125,6 +128,7 @@ export const startDeliveredTurn = async ({
       assistantText: captured?.assistantText ?? '',
       exit: captured?.exit ?? (failure === null ? 'ok' : 'error'),
       failure,
+      providerFailure: captured?.providerFailure ?? null,
       costUsd,
       filesTouched: captured?.filesTouched ?? [],
       durationMs: Math.max(0, deps.nowMs() - startedAt),
@@ -140,6 +144,7 @@ export const startDeliveredTurn = async ({
           assistantText: settled.assistantText,
           exit: exitOf({ hasFailed: settled.hasFailed, wasCancelled: settled.wasCancelled }),
           failure: settled.failureReason ?? null,
+          providerFailure: settled.providerFailure ?? null,
           filesTouched: settled.filesTouched,
         };
         void reportEnd();

@@ -1,3 +1,4 @@
+import type { ProviderAvailability } from '@goodboy/core/providers';
 import { PROVIDER_LABEL } from './providerLabel';
 import type { ProviderId } from '@goodboy/types';
 import {
@@ -31,3 +32,30 @@ export const breakerTitle = ({
 
 export const breakerBody = ({ providerId }: ProviderParams): string =>
   `${PROVIDER_LABEL[providerId]} says you're signed in on this Mac, but it didn't accept the runs.`;
+
+type AvailabilityParams = ProviderParams & {
+  readonly availability: ProviderAvailability;
+};
+
+type AvailabilityBodyParams = {
+  readonly availability: ProviderAvailability;
+  readonly nowMs: number;
+};
+
+const AVAILABILITY_TITLE = {
+  'signed-out': 'is signed out',
+  quota: 'is out of quota',
+  'rate-limited': 'is rate limited',
+  down: "can't be reached",
+  available: 'works',
+  unknown: 'was not checked',
+} as const satisfies Record<ProviderAvailability['state'], string>;
+
+export const availabilityTitle = ({ providerId, availability }: AvailabilityParams): string =>
+  `${PROVIDER_LABEL[providerId]} ${AVAILABILITY_TITLE[availability.state]}`;
+
+export const availabilityBody = ({ availability, nowMs }: AvailabilityBodyParams): string => {
+  const age = formatAge({ from: availability.checkedAt, now: nowMs });
+  const checked = age === '' ? 'Not checked yet.' : `Checked ${age}.`;
+  return `${checked} The check runs again on its own, and new work goes to another provider meanwhile.`;
+};
