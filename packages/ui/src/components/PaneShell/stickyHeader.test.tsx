@@ -245,6 +245,23 @@ describe('sticky page header surface', () => {
     expect(scroller?.style.scrollPaddingTop).toBe('calc(var(--reveal-inset, 0px) + 24px)');
   });
 
+  it('keeps the inset under a named spacing token so the first line clears the head', () => {
+    const { container } = render(
+      <PageTrailContext.Provider value={<span>Back to the branch</span>}>
+        <PaneShell title="Plan" scroll="self">
+          <ScrollFade className="min-h-0 flex-1" viewportClassName="p-default">
+            <p>Every settlement batch in ledger-core must match its invoice</p>
+          </ScrollFade>
+        </PaneShell>
+      </PageTrailContext.Provider>,
+    );
+
+    const scroller = container.querySelector<HTMLElement>('[data-page-scroller]');
+    expect(scroller?.style.paddingTop).toBe(
+      'calc(var(--reveal-inset, 0px) + var(--spacing-default))',
+    );
+  });
+
   it('pads a side scroller beside a self scrolling reader without letting it lead', () => {
     const { container } = render(
       <PageTrailContext.Provider value={<span>Back to the branch</span>}>

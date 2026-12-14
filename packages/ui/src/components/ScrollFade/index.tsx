@@ -31,7 +31,7 @@ export type ScrollFadeProps = {
 };
 
 const SPACING_CLASS_PATTERN = /^[wh]-(\d+(?:\.\d+)?)$/;
-const TOP_PADDING_CLASS_PATTERN = /^p[ty]?-(\d+(?:\.\d+)?)$/;
+const TOP_PADDING_CLASS_PATTERN = /^p[ty]?-(\d+(?:\.\d+)?|tight|default|section|inset)$/;
 const DEFAULT_FADE_PX = 32;
 const LINE_EDGE_FADE_PX = 8;
 
@@ -51,19 +51,23 @@ type TopPaddingParams = {
 };
 
 type InsetPaddingParams = {
-  readonly ownTopPx: number;
+  readonly ownTop: string;
 };
 
-const topPaddingPxOf = ({ className }: TopPaddingParams): number => {
+const topPaddingOf = ({ className }: TopPaddingParams): string | null => {
   const tokens = (className ?? '').split(/\s+/);
-  return tokens.reduce((px, token) => {
+  return tokens.reduce<string | null>((length, token) => {
     const match = TOP_PADDING_CLASS_PATTERN.exec(token);
-    return match === null ? px : Number(match[1]) * 4;
-  }, 0);
+    if (match === null) {
+      return length;
+    }
+    const value = match[1];
+    return /^\d/.test(value) ? `${Number(value) * 4}px` : `var(--spacing-${value})`;
+  }, null);
 };
 
-const insetPaddingOf = ({ ownTopPx }: InsetPaddingParams): CSSProperties => {
-  const padding = `calc(var(--reveal-inset, 0px) + ${ownTopPx}px)`;
+const insetPaddingOf = ({ ownTop }: InsetPaddingParams): CSSProperties => {
+  const padding = `calc(var(--reveal-inset, 0px) + ${ownTop})`;
   return { paddingTop: padding, scrollPaddingTop: padding };
 };
 
@@ -92,7 +96,7 @@ export const ScrollFade = ({
   const [isAtInsetTop, setAtInsetTop] = useState(false);
   const isReachingUnder = canReachUnder && isAtInsetTop;
   const isUnderPinned = isUnderPinnedProp || isReachingUnder;
-  const ownTopPx = isUnderPinned ? topPaddingPxOf({ className: viewportClassName }) : 0;
+  const ownTop = isUnderPinned ? topPaddingOf({ className: viewportClassName }) : null;
   const isPageScroller = canBePageScroller && reveal !== null && !isClaimed && !horizontal;
   const edge = edgeProp ?? (isPageScroller && fadeEdges !== 'end' ? 'line' : 'fade');
   const isLineEdge = edge === 'line';
@@ -200,7 +204,7 @@ export const ScrollFade = ({
           isReachingUnder &&
             'relative -top-[var(--reveal-inset,0px)] h-[calc(100%+var(--reveal-inset,0px))]',
         )}
-        style={ownTopPx > 0 ? insetPaddingOf({ ownTopPx }) : undefined}
+        style={ownTop === null || ownTop === '0px' ? undefined : insetPaddingOf({ ownTop })}
         data-page-scroller={isPageScroller ? '' : undefined}
         data-under-pinned={isReachingUnder ? '' : undefined}
       >
