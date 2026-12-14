@@ -30,6 +30,24 @@ describe('hostActionsOf', () => {
   });
 });
 
+describe('hostActionsOf on hostile input', () => {
+  const REPEATS = 50_000;
+
+  it.each([
+    ['unclosed comment markers', '<<pr-comment>>a'.repeat(REPEATS)],
+    ['unclosed replies', '<<thread-reply id="PRRT_a">>a'.repeat(REPEATS)],
+    ['open markers with long attributes', `<<pr-comment ${'a="b" '.repeat(REPEATS)}`],
+    ['bare openers', '<<'.repeat(REPEATS)],
+  ])('reads %s in linear time', (_name, text) => {
+    expect(hostActionsOf({ text })).toEqual([]);
+  });
+
+  it('stops at the cap of actions on many closed blocks', () => {
+    const text = '<<pr-comment>>a<</pr-comment>>'.repeat(REPEATS);
+    expect(hostActionsOf({ text })).toHaveLength(20);
+  });
+});
+
 describe('hostActionKeyOf', () => {
   const action = { kind: 'comment', body: 'Ready.' } as const;
 

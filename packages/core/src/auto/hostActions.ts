@@ -13,9 +13,10 @@ export type HostActionOutcome = Readonly<{
   line: string;
 }>;
 
-const BLOCK_RE =
-  /<<(pr-comment|thread-reply|thread-resolve)((?:[ \t]+[a-z]+="[^"\n]*")*)>>([\s\S]*?)<<\/\1>>/g;
-const ID_RE = /[ \t]id="([^"\n]+)"/;
+const TAGS = ['pr-comment', 'thread-reply', 'thread-resolve'] as const;
+const OPEN = '<<';
+const OPEN_END = '>>';
+const ID_ATTR = ' id="';
 
 type TextParams = {
   readonly text: string;
@@ -29,22 +30,65 @@ type KeyParams = ActionParams & {
   readonly treeId: string;
 };
 
+type TagParams = {
+  readonly text: string;
+  readonly at: number;
+};
+
+const tagAt = ({ text, at }: TagParams): (typeof TAGS)[number] | null =>
+  TAGS.find((tag) => text.startsWith(tag, at) && /[ \t>]/.test(text.charAt(at + tag.length))) ??
+  null;
+
+type AttrsParams = {
+  readonly attrs: string;
+};
+
+const threadIdOf = ({ attrs }: AttrsParams): string => {
+  const start = attrs.indexOf(ID_ATTR);
+  if (start < 0) {
+    return '';
+  }
+  const from = start + ID_ATTR.length;
+  const end = attrs.indexOf('"', from);
+  return end < 0 ? '' : attrs.slice(from, end).trim();
+};
+
 export const hostActionsOf = ({ text }: TextParams): ReadonlyArray<HostAction> => {
   const actions: HostAction[] = [];
-  for (const match of text.matchAll(BLOCK_RE)) {
-    const body = (match[3] ?? '').trim();
-    const threadId = ID_RE.exec(match[2] ?? '')?.[1]?.trim() ?? '';
-    if (match[1] === 'pr-comment' && body !== '') {
+  const unclosed = new Set<string>();
+  let cursor = 0;
+  while (actions.length < AUTO_HOST_ACTIONS_MAX) {
+    const open = text.indexOf(OPEN, cursor);
+    if (open < 0) {
+      break;
+    }
+    const tag = tagAt({ text, at: open + OPEN.length });
+    const openEnd = tag === null ? -1 : text.indexOf(OPEN_END, open + OPEN.length + tag.length);
+    if (tag === null || openEnd < 0 || unclosed.has(tag)) {
+      cursor = open + OPEN.length;
+      continue;
+    }
+    const closeMarker = `<</${tag}>>`;
+    const close = text.indexOf(closeMarker, openEnd + OPEN_END.length);
+    if (close < 0) {
+      unclosed.add(tag);
+      cursor = open + OPEN.length;
+      continue;
+    }
+    cursor = close + closeMarker.length;
+    const body = text.slice(openEnd + OPEN_END.length, close).trim();
+    const threadId = threadIdOf({ attrs: text.slice(open + OPEN.length + tag.length, openEnd) });
+    if (tag === 'pr-comment' && body !== '') {
       actions.push({ kind: 'comment', body });
     }
-    if (match[1] === 'thread-reply' && body !== '' && isReviewThreadId(threadId)) {
+    if (tag === 'thread-reply' && body !== '' && isReviewThreadId(threadId)) {
       actions.push({ kind: 'reply', threadId, body });
     }
-    if (match[1] === 'thread-resolve' && isReviewThreadId(threadId)) {
+    if (tag === 'thread-resolve' && isReviewThreadId(threadId)) {
       actions.push({ kind: 'resolve', threadId });
     }
   }
-  return actions.slice(0, AUTO_HOST_ACTIONS_MAX);
+  return actions;
 };
 
 export const hostActionKeyOf = ({ treeId, action }: KeyParams): string =>
