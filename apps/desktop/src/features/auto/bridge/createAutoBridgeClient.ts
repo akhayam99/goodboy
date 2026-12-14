@@ -33,7 +33,7 @@ const resultOfValues =
 
 const isStopResult = resultOfValues<TreeStopResult>({ values: ['stopped', 'stuck', 'not_owner'] });
 
-const isTurnResult = resultOfValues<AutoUserTurnResult>({ values: ['queued', 'lost'] });
+const isTurnResult = resultOfValues<AutoUserTurnResult>({ values: ['queued', 'lost', 'busy'] });
 
 const isDecisionResult = resultOfValues<DelegationDecisionResult>({
   values: ['confirmed', 'declined', 'lost', 'refused'],

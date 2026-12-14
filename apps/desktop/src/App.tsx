@@ -38,7 +38,6 @@ import { listenWindowFacts } from './app/listenWindowFacts';
 import { startCompanionBridge } from './features/companion/startCompanionBridge';
 import { listenProjectMaterializeRequests } from './features/session/projectMaterializeBridge';
 import { listenMountCommands } from './features/session/mountQueryBridge';
-import { startAutoRuntimeLazy } from './store/runtime/auto/startAutoRuntimeLazy';
 import { startWorktreeWriterBridge } from './features/session/resolve/worktreeWriterBridge';
 import { startPrWriteBridge } from './features/review/prWriteBridge';
 import { useHiddenWindowPause } from './shared/hooks/useHiddenWindowPause';
@@ -62,6 +61,9 @@ import { DrawerHost } from './app/components/DrawerHost';
 import { LazyHelpPanel } from './features/help/LazyHelpPanel';
 import { useShellRight } from './app/hooks/useShellRight';
 import { selectIsSessionDraftShown } from './store/slices/sessionDraft/selectIsSessionDraftShown';
+
+const startAutoRuntimeLazily = async (): Promise<() => void> =>
+  (await import('./store/runtime/auto/startAutoRuntime')).startAutoRuntime();
 
 export const App = () => {
   const hydrate = useAppStore((s) => s.hydrate);
@@ -147,7 +149,7 @@ export const App = () => {
   useAsyncSubscription({ start: listenWindowFacts });
   useAsyncSubscription({ start: listenProjectMaterializeRequests });
   useAsyncSubscription({ start: listenMountCommands });
-  useAsyncSubscription({ start: startAutoRuntimeLazy });
+  useAsyncSubscription({ start: startAutoRuntimeLazily });
   useAsyncSubscription({ start: startWorktreeWriterBridge });
   useAsyncSubscription({ start: startPrWriteBridge });
 

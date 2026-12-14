@@ -215,6 +215,18 @@ store getter.
   none (`startAutoTrees.ts`), capped at the session's budget, else the
   workspace's Runs Limit (`runDefaultLimitOf`), else no cap
   (`autoTreeCapUsd`).
+- **One Lead at a time on a folder.** A second tree is not started while
+  another tree of the session has work on a folder it would use: a Lead turn
+  running (`active_run_id`) or a child starting or running, on the same primary
+  mount or on a mount the other tree's children target
+  (`activeLeadOnMount.ts`). A child that still works holds the folder even when
+  its tree is blocked or stopping. The check and the start of the tree and its
+  first turn run inside one reservation per mount (`withMountsReserved.ts`), so
+  two requests that arrive together cannot both start. The tick skips that agent and tries again
+  next tick, so the tree starts by itself once the first one rests, stops or is
+  recovered after a restart. The user-turn door answers `busy`, the message is
+  not queued, and a notification with an open-agent action goes to the running
+  Lead.
 - **The user-turn door.** `registerAutoUserTurnPort`: the first message of a
   new Auto agent (`spawnAgent`, `sendAutoKickoff.ts`) creates the tree on the
   spot with `startAutoTree`, the tick's function, so a race makes one tree,

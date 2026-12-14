@@ -18,6 +18,7 @@ import { AutoWorkTime } from '../AutoWorkTime';
 import { mountedLineOf } from '../mountedLineOf';
 import { turnAgentsOf } from '../turnAgentsOf';
 import { composerPlaceholderOf } from '../composerPlaceholderOf';
+import { useAutoLiveRow } from '../hooks/useAutoLiveRow';
 import { useAutoTreeActions } from '../useAutoTreeActions';
 import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
 import { scrollToTrace } from '../trace/scrollToTrace';
@@ -143,6 +144,12 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
     return [...lines, ...mountedLine, tail];
   }, [view, segments, agents, openChild, openArtifact, session, commentQuote]);
 
+  const liveRow = useAutoLiveRow({ agent, view });
+  const shownInsertions = useMemo(
+    () => (insertions === undefined || liveRow === null ? insertions : [...insertions, liveRow]),
+    [insertions, liveRow],
+  );
+
   const now = traceNowOf({ segments });
 
   const summarizerRound = useAppStore((state) => state.summarizerRounds[session.id] ?? null);
@@ -198,7 +205,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
 
   return {
     tree,
-    insertions: insertions ?? child.insertions,
+    insertions: shownInsertions ?? child.insertions,
     dock,
     composerPlaceholder:
       view === null ? child.composerPlaceholder : composerPlaceholderOf({ view }),

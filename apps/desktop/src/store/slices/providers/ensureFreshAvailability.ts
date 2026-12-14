@@ -1,4 +1,5 @@
 import { isAvailabilityStale } from '@goodboy/core/providers';
+import { READ_FAILED } from '../notifications/errorRecovery';
 import type { GetFn } from './types';
 
 const MAX_WAIT_MS = 8_000;
@@ -23,7 +24,17 @@ export const ensureFreshAvailability =
     const gave = new Promise<void>((resolve) => {
       timer = setTimeout(resolve, MAX_WAIT_MS);
     });
-    await Promise.race([state.checkProviderAvailability().catch(() => undefined), gave]);
+    await Promise.race([
+      state.checkProviderAvailability().catch((error: unknown) =>
+        state.reportError({
+          recovery: READ_FAILED,
+          title: "Couldn't check the providers",
+          error,
+          severity: 'warning',
+        }),
+      ),
+      gave,
+    ]);
     if (timer !== null) {
       clearTimeout(timer);
     }

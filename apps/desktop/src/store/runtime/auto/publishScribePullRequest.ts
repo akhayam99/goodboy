@@ -10,7 +10,7 @@ type ScribePublisherState = Pick<AppStore, 'resumeScribePullRequest' | 'scribeWo
 
 type PublishScribePullRequestParams = {
   readonly getState: () => ScribePublisherState;
-  readonly params: PublishScribeParams;
+  readonly params: PublishScribeParams & Readonly<{ sha: string }>;
 };
 
 export const publishScribePullRequest = async ({
