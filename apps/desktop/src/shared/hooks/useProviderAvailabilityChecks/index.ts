@@ -9,6 +9,9 @@ export const useProviderAvailabilityChecks = (): void => {
     if (bootPhase !== 'ready') {
       return;
     }
-    return startAvailabilityChecks({ getState: useAppStore.getState });
+    return startAvailabilityChecks({
+      getState: useAppStore.getState,
+      subscribe: useAppStore.subscribe,
+    });
   }, [bootPhase]);
 };

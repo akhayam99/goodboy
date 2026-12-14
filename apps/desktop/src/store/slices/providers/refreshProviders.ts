@@ -6,6 +6,7 @@ import {
 } from '../../../features/providers/providers';
 import { ACP_STATUS } from '../../../features/providers/acpStatus';
 import { cursorMaxModeAdvisory } from '../../../shared/lib/cursorMaxModeAdvisory';
+import { settleProviderAvailability } from './settleProviderAvailability';
 import { applyProviderProbe, takeProbeSeq } from './applyProviderProbe';
 import { SIGNED_OUT_CONFIRM_MS, hasPendingSignedOut } from './providerHealth';
 import { probeLock } from './probeLock';
@@ -149,6 +150,12 @@ export const refreshProviders = ({ set, get }: Params) => {
         isRerunQueued = false;
         await probeAll({ set, get, isFresh: shouldForce });
       } while (isRerunQueued);
+      settleProviderAvailability({
+        set,
+        get,
+        providerIds: get().providers.map((provider) => provider.id),
+        nowMs: Date.now(),
+      });
       if (recheckTimer === null && hasPendingSignedOut({ map: get().providerHealth })) {
         recheckTimer = setTimeout(() => {
           recheckTimer = null;

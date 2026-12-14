@@ -196,14 +196,13 @@ describe('a helper whose provider stops', () => {
     expect(await delegationOf(world)).toMatchObject({ outcome: null });
   });
 
-  it('resumes a pinned helper on its own provider once health sees it back', async () => {
+  it('resumes a pinned helper on its own provider when the sign-in or the reset probe flips health', async () => {
     const world = await startWith({ routing: ready('anthropic', 'pin') });
     world.state.ports.setProviderAvailability({ provider: 'anthropic', state: 'signed-out' });
     await providerFails({ world, index: 0, failure: 'authentication' });
     expect(world.state.ports.childTurns).toHaveLength(1);
 
     world.state.ports.setProviderAvailability({ provider: 'anthropic', state: 'available' });
-    world.state.world.clock.advance({ ms: 16_000 });
     await world.runtime.drive(world.treeId);
     await world.runtime.settled();
 
@@ -226,9 +225,12 @@ describe('a helper whose provider stops', () => {
     expect(world.state.ports.childTurns).toHaveLength(1);
     expect(world.state.ports.signInAsks).toHaveLength(1);
     expect(world.state.ports.signInAsks[0]?.body).toContain('Sign in to Claude');
+    const requestsWhileWaiting = world.state.ports.routingRequests.length;
+    await world.runtime.drive(world.treeId);
+    await world.runtime.drive(world.treeId);
+    expect(world.state.ports.routingRequests).toHaveLength(requestsWhileWaiting);
 
     world.state.ports.setProviderAvailability({ provider: 'anthropic', state: 'available' });
-    world.state.world.clock.advance({ ms: 16_000 });
     await world.runtime.drive(world.treeId);
     await world.runtime.settled();
 

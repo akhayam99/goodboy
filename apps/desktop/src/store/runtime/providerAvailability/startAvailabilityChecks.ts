@@ -1,4 +1,4 @@
-import { FIRST_RECHECK_MS, MAX_RECHECK_MS } from '@goodboy/core/providers';
+import { HEALTHY_CHECK_MS } from '@goodboy/core/providers';
 import type { AppStore } from '../../store';
 import { nextCheckDelayOf } from './nextCheckDelayOf';
 
@@ -12,36 +12,54 @@ type ScheduleParams = {
 
 type Params = {
   readonly getState: () => Checked;
+  readonly subscribe: (listener: () => void) => () => void;
   readonly nowMs?: () => number;
 };
 
-export const startAvailabilityChecks = ({ getState, nowMs = Date.now }: Params): (() => void) => {
+export const startAvailabilityChecks = ({
+  getState,
+  subscribe,
+  nowMs = Date.now,
+}: Params): (() => void) => {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let isStopped = false;
-  let failedChecks = 0;
+  let isRunning = false;
+  let seen = getState().providerAvailability;
   const schedule = ({ delayMs }: ScheduleParams): void => {
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
     timer = setTimeout(() => {
       timer = null;
       void run();
     }, delayMs);
   };
   const run = async (): Promise<void> => {
-    let delayMs: number;
+    isRunning = true;
+    let delayMs = HEALTHY_CHECK_MS;
     try {
       await getState().checkProviderAvailability();
-      failedChecks = 0;
       delayMs = nextCheckDelayOf({ availability: getState().providerAvailability, nowMs: nowMs() });
     } catch {
-      failedChecks += 1;
-      delayMs = Math.min(MAX_RECHECK_MS, FIRST_RECHECK_MS * 2 ** (failedChecks - 1));
+      delayMs = HEALTHY_CHECK_MS;
     }
+    isRunning = false;
     if (!isStopped) {
       schedule({ delayMs });
     }
   };
   schedule({ delayMs: FIRST_CHECK_MS });
+  const unsubscribe = subscribe(() => {
+    const current = getState().providerAvailability;
+    if (current === seen || isRunning || isStopped) {
+      return;
+    }
+    seen = current;
+    schedule({ delayMs: nextCheckDelayOf({ availability: current, nowMs: nowMs() }) });
+  });
   return () => {
     isStopped = true;
+    unsubscribe();
     if (timer !== null) {
       clearTimeout(timer);
     }

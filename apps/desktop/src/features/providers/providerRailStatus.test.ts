@@ -37,7 +37,7 @@ describe('providerRailStatus', () => {
     const answer = (availabilityState: 'rate-limited' | 'down' | 'quota' | 'available') => ({
       ...state,
       providerAvailability: {
-        anthropic: { state: availabilityState, checkedAt: 1, downStreak: 1, failure: null },
+        anthropic: { state: availabilityState, checkedAt: 1, nextCheckAt: null, failure: null },
       },
     });
     const connected = provider({ connection: 'connected' });

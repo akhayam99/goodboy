@@ -234,8 +234,8 @@ more run. A result older than the last applied sequence number is dropped.
 
 `providerAvailability` (`store/slices/providers/`) keeps one answer per provider
 for the question "can I use you now": `available`, `signed-out`, `quota`,
-`rate-limited`, `down` or `unknown`, with the time it was checked, how many checks
-in a row found it unavailable (`downStreak`) and the last failure of a run. Core
+`rate-limited`, `down` or `unknown`, with the time it was checked, the time of its
+next check (`nextCheckAt`) and the last failure of a run. Core
 derives it in `providerAvailabilityOf` (`packages/core/src/providers/availability/`)
 from the standing, the breaker, the usage rings, the rate-limit strike and that
 failure mark. First match wins: signed out or breaker open, out of quota, a run
@@ -247,10 +247,19 @@ failure in the last 2 minutes, a rate-limit strike in the last minute, `cannot_c
   (the usage endpoints) and derives the state from what they stored. It reads no
   token, no keychain and no credential file
 - `useProviderAvailabilityChecks` runs it from a real timer, also while the window
-  is in the background: first 2 seconds after boot, then every 5 minutes while every
-  provider is available or unknown. A provider that is down is asked again after
-  30 seconds, doubling per failed check up to 5 minutes
-  (`nextAvailabilityCheckMs`); the timer waits for the earliest due provider
+  is in the background: first 2 seconds after boot, then one timer for the earliest
+  `nextCheckAt` (`nextAvailabilityProbeAt`). There is no backoff loop
+  - available, unknown or down: every 15 minutes, never faster
+  - quota or rate limited with a reset time from the usage endpoints: one probe at
+    that time plus 30 seconds. With no known reset time, every 15 minutes
+  - signed out: no timer. The state is read again when the person acts on the
+    provider (sign-in, **Check again**, any refresh, each of which ends in
+    `refreshProviders`) and when the window regains focus, at most once a minute
+    while a provider is unhealthy (`useProviderRefreshOnFocus`)
+- Before the Lead routes a delegation, `ensureFreshAvailability` runs one fresh
+  check only when a connected provider was last checked more than 5 minutes ago
+- `refreshProviders` ends by deriving the availability again, so a sign-in flips the
+  state at once
 - Only the latest check applies (`createLatestOnly`, key `provider-availability`),
   so a late answer for an older check is dropped
 - A run that fails for a provider reason marks the provider at once

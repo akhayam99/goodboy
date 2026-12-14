@@ -1,4 +1,8 @@
-import type { ProviderAvailability } from '@goodboy/core/providers';
+import {
+  limitsChipOf,
+  nextAvailabilityProbeAt,
+  type ProviderAvailability,
+} from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
 import { availabilityOfProvider } from './availabilityOfProvider';
 import type { GetFn, SetFn } from './types';
@@ -16,11 +20,20 @@ export const settleProviderAvailability = ({ set, get, providerIds, nowMs }: Par
   for (const providerId of providerIds) {
     const previous = state.providerAvailability[providerId];
     const availability = availabilityOfProvider({ state, providerId, nowMs });
-    const isUnavailable = availability !== 'available' && availability !== 'unknown';
+    const resetsAt = limitsChipOf({
+      providerId,
+      limits: state.providerLimits?.[providerId],
+      nowMs,
+    }).resetsAt;
+    const resetAtMs = resetsAt === null ? Number.NaN : Date.parse(resetsAt);
     next[providerId] = {
       state: availability,
       checkedAt: nowMs,
-      downStreak: isUnavailable ? (previous?.downStreak ?? 0) + 1 : 0,
+      nextCheckAt: nextAvailabilityProbeAt({
+        state: availability,
+        resetAtMs: Number.isNaN(resetAtMs) ? null : resetAtMs,
+        nowMs,
+      }),
       failure: previous?.failure ?? null,
     };
   }

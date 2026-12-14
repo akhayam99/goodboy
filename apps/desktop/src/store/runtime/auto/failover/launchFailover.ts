@@ -87,13 +87,11 @@ const movedDelegationOf = async ({
   return written.rowsAffected > 0 ? { ...delegation, routing: next } : null;
 };
 
-const FAILOVER_RECHECK_MS = 15_000;
-
 const waitForProvider = async ({ ctx, tree, attempt, failover, role }: Params) => {
   const merge = mergeAutoAttemptBaselineStatement({
     attemptId: attempt.id,
     patch: {
-      failover: { ...failover, isAsked: true, nextCheckAt: ctx.now() + FAILOVER_RECHECK_MS },
+      failover: { ...failover, isAsked: true },
     },
   });
   await ctx.db.execute(merge.sql, merge.params);

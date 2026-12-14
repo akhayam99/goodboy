@@ -126,11 +126,13 @@ person and no wake of the Lead (`failover/tryFailover.ts`, `launchFailover.ts`).
   moved, and after 2 moves (`MAX_PROVIDER_MOVES`) the helper stops moving
 - When nothing can take it, or a move is not allowed, the attempt waits with
   `isHeld` or no pick and the person gets one notification naming the provider to
-  sign in to (`askToSignIn`, once per attempt). Each tick of the runtime checks again,
-  and the attempt starts on the original provider as soon as the availability
-  check sees it usable
+  sign in to (`askToSignIn`, once per attempt). The attempt then sits out of the
+  launch pass with no timer and no probe of its own. It starts on the original
+  provider when the availability turns usable: the probe at the provider's reset
+  time, or the person's sign-in
 - The provider is marked at once (`reportProviderFailure`), so the next pick
-  skips it before the next availability check
+  skips it and the move happens immediately. A pick runs one fresh availability
+  check first only when the state is older than 5 minutes
 
 ## The routing a helper keeps
 

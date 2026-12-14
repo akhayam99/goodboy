@@ -11,6 +11,6 @@ export type ProviderFailureMark = Readonly<{
 export type ProviderAvailability = Readonly<{
   state: ProviderAvailabilityState;
   checkedAt: number | null;
-  downStreak: number;
+  nextCheckAt: number | null;
   failure: ProviderFailureMark | null;
 }>;

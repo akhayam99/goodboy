@@ -272,8 +272,10 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         get: deps.getState,
         params: { sessionId, name, branch, reason, mode },
       }),
-    resolveRouting: async (request) =>
-      resolveChildRouting({ state: deps.getState(), request, nowMs: deps.nowMs() }),
+    resolveRouting: async (request) => {
+      await deps.getState().ensureFreshAvailability();
+      return resolveChildRouting({ state: deps.getState(), request, nowMs: deps.nowMs() });
+    },
     isPlanApprovalRequired: deps.isPlanApprovalRequired,
     startAutoTurn: makeStartAutoTurn({
       ...deliveredDeps,

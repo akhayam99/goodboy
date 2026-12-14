@@ -350,11 +350,13 @@ export {
 } from './availability/providerAvailabilityOf';
 
 export {
-  AVAILABLE_CHECK_MS,
-  FIRST_RECHECK_MS,
-  MAX_RECHECK_MS,
-  nextAvailabilityCheckMs,
-} from './availability/nextAvailabilityCheckMs';
+  FOCUS_THROTTLE_MS,
+  HEALTHY_CHECK_MS,
+  isAvailabilityStale,
+  nextAvailabilityProbeAt,
+  RESET_MARGIN_MS,
+  STALE_CHECK_MS,
+} from './availability/nextAvailabilityProbeAt';
 
 export { isProviderUsable } from './availability/isProviderUsable';
 

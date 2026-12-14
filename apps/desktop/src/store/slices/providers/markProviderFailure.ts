@@ -21,7 +21,7 @@ export const markProviderFailure =
         [providerId]: {
           state: previous?.state ?? 'unknown',
           checkedAt: previous?.checkedAt ?? null,
-          downStreak: previous?.downStreak ?? 0,
+          nextCheckAt: previous?.nextCheckAt ?? null,
           failure: { failure, at: nowMs },
         },
       },

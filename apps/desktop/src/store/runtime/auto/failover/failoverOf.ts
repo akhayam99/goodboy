@@ -9,7 +9,6 @@ export type FailoverInfo = Readonly<{
   tail: string;
   isHeld: boolean;
   isAsked: boolean;
-  nextCheckAt: number;
 }>;
 
 type Params = {
@@ -37,6 +36,5 @@ export const failoverOf = ({ baseline }: Params): FailoverInfo | null => {
     tail: typeof failover['tail'] === 'string' ? failover['tail'] : '',
     isHeld: failover['isHeld'] === true,
     isAsked: failover['isAsked'] === true,
-    nextCheckAt: typeof failover['nextCheckAt'] === 'number' ? failover['nextCheckAt'] : 0,
   };
 };

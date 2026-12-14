@@ -36,7 +36,7 @@ When no provider can take the turn, because you pinned the model or only one pro
 
 #### A provider that stops
 
-Goodboy checks every provider on its own, every few minutes, and sooner while one is down. The check asks the CLI and the usage pages, so it costs no tokens. The top bar ring and the provider page show a provider that is signed out, out of quota, rate limited or not reachable.
+Goodboy checks every provider on its own, every 15 minutes. A provider out of quota is checked once, when its limit resets. A signed out provider is checked again when you sign in or return to the app. The check asks the CLI and the usage pages, so it costs no tokens. The top bar ring and the provider page show a provider that is signed out, out of quota, rate limited or not reachable.
 
 When a helper of the Lead loses its provider mid-work, the same helper goes on with another provider of the same weight, in the same worktree. The Lead notes the move in one line. Failing tests and code errors never move it.
 
