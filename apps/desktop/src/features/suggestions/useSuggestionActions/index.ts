@@ -37,6 +37,7 @@ import { closeWorktreeAction } from './closeWorktreeAction';
 import { openStorageCleanup } from '../../storage/openStorageCleanup';
 import { commandAction } from './commandAction';
 import { typedCommandTrackerOf } from './typedCommandTrackerOf';
+import { pushOverOriginAction } from './pushOverOriginAction';
 import { rerunCheckAction } from './rerunCheckAction';
 import { unmountFolderAction } from './unmountFolderAction';
 
@@ -64,6 +65,7 @@ type SuggestionAction = {
 
 export type SuggestionActions = {
   readonly primary: SuggestionAction | null;
+  readonly second?: SuggestionAction;
   readonly onDismiss: (() => Promise<void>) | null;
   readonly stop?: SuggestionStop;
 };
@@ -104,6 +106,7 @@ export const useSuggestionActions = ({
   const proposalActions = useMountProposalActions({ sessionId });
   const runPlan = useAppStore((state) => state.runPlan);
   const pushBranch = useAppStore((state) => state.pushBranch);
+  const checkBranchOrigin = useAppStore((state) => state.checkBranchOrigin);
   const requestScribe = useAppStore((state) => state.requestScribe);
   const openScribePullRequest = useAppStore((state) => state.openScribePullRequest);
   const stopScribe = useAppStore((state) => state.stopScribe);
@@ -367,14 +370,28 @@ export const useSuggestionActions = ({
       });
     }
     if (suggestion.kind === 'push-branch' && suggestion.payload.state === 'diverged') {
+      const reviewHistory = {
+        label: 'Review history',
+        shortLabel: 'Review',
+        isDisabled: false,
+        failureTitle: "Couldn't open the history",
+        run: async () => openRewriteHistory(sessionId, suggestion.payload.worktreePath),
+      };
+      if (suggestion.payload.ahead === 0) {
+        return { primary: reviewHistory, onDismiss: null };
+      }
       return {
-        primary: {
-          label: 'Review history',
-          shortLabel: 'Review',
-          isDisabled: false,
-          failureTitle: "Couldn't open the history",
-          run: async () => openRewriteHistory(sessionId, suggestion.payload.worktreePath),
-        },
+        primary: pushOverOriginAction({
+          sessionId,
+          mountId: suggestion.payload.mountId,
+          branch: suggestion.payload.branch,
+          worktreePath: suggestion.payload.worktreePath,
+          ahead: suggestion.payload.ahead,
+          behind: suggestion.payload.behind,
+          pushBranch,
+          checkBranchOrigin,
+        }),
+        second: reviewHistory,
         onDismiss: null,
       };
     }

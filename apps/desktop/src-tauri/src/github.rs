@@ -488,8 +488,7 @@ pub(crate) fn push_args(branch: Option<&str>, sha: Option<&str>) -> Result<Vec<S
     let sha = sha.filter(|s| !s.is_empty());
     match (branch, sha) {
         (Some(b), Some(s)) => {
-            let is_sha = (7..=64).contains(&s.len()) && s.chars().all(|c| c.is_ascii_hexdigit());
-            if !is_sha {
+            if !is_commit_sha(s) {
                 return Err(format!("{s} is not a commit sha"));
             }
             Ok(vec![
@@ -555,12 +554,42 @@ pub enum LeasePushOutcome {
     Failed { message: String },
 }
 
+fn is_commit_sha(value: &str) -> bool {
+    (7..=64).contains(&value.len()) && value.chars().all(|c| c.is_ascii_hexdigit())
+}
+
+fn checked_lease_argument(
+    branch: &str,
+    expected_remote_sha: Option<&str>,
+) -> Result<String, String> {
+    match expected_remote_sha.filter(|sha| !sha.is_empty()) {
+        Some(sha) if is_commit_sha(sha) => Ok(lease_argument(branch, Some(sha))),
+        Some(sha) => Err(format!("{sha} is not a commit sha")),
+        None => Err("a lease push needs the commit it expects on origin".to_string()),
+    }
+}
+
 pub(crate) fn lease_argument(branch: &str, expected_remote_sha: Option<&str>) -> String {
     format!(
         "--force-with-lease={}:{}",
         crate::remote::lease_ref(branch),
         expected_remote_sha.unwrap_or_default()
     )
+}
+
+const HOOK_OUTPUT_LINES: usize = 20;
+
+fn with_hook_output(message: &str, stdout: &str) -> String {
+    let lines: Vec<&str> = stdout
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .collect();
+    if lines.is_empty() {
+        return message.to_string();
+    }
+    let tail = lines[lines.len().saturating_sub(HOOK_OUTPUT_LINES)..].join("\n");
+    let hook = crate::util::redact::redact_output(&tail);
+    format!("{hook}\n{message}")
 }
 
 pub(crate) fn lease_push_outcome(result: &GhRunResult) -> LeasePushOutcome {
@@ -571,7 +600,9 @@ pub(crate) fn lease_push_outcome(result: &GhRunResult) -> LeasePushOutcome {
     if message.contains("stale info") || message.contains("[rejected]") {
         return LeasePushOutcome::Stale { message };
     }
-    LeasePushOutcome::Failed { message }
+    LeasePushOutcome::Failed {
+        message: with_hook_output(&message, &result.stdout),
+    }
 }
 
 pub(crate) fn lease_push_args(
@@ -582,18 +613,15 @@ pub(crate) fn lease_push_args(
     if branch.trim().is_empty() {
         return Err("the branch name is empty".to_string());
     }
+    let lease = checked_lease_argument(branch, expected_remote_sha)?;
     let source = match source_sha.filter(|sha| !sha.is_empty()) {
-        Some(sha)
-            if (7..=64).contains(&sha.len()) && sha.chars().all(|c| c.is_ascii_hexdigit()) =>
-        {
-            sha.to_string()
-        }
+        Some(sha) if is_commit_sha(sha) => sha.to_string(),
         Some(sha) => return Err(format!("{sha} is not a commit sha")),
         None => format!("refs/heads/{branch}"),
     };
     Ok(vec![
         "push".to_string(),
-        lease_argument(branch, expected_remote_sha),
+        lease,
         "origin".to_string(),
         format!("{source}:refs/heads/{branch}"),
     ])
@@ -664,11 +692,11 @@ pub async fn gh_pr_diff(
 #[cfg(test)]
 mod tests {
     use super::{
-        command_succeeds, push_args, read_token_with, redacted_push_result, run_binary,
-        run_with_timeout, token_failure_message, validate_token_with, GhRunResult, GithubError,
-        BAD_CREDENTIALS_MESSAGE, CERTIFICATE_MESSAGE, EMPTY_TOKEN_MESSAGE, EXPIRED_MESSAGE,
-        GH_PROBE_TIMEOUT, GH_TIMEOUT, MISSING_SCOPE_MESSAGE, NETWORK_MESSAGE, RATE_LIMIT_MESSAGE,
-        UNVERIFIED_MESSAGE,
+        command_succeeds, lease_push_args, lease_push_outcome, push_args, read_token_with,
+        redacted_push_result, run_binary, run_with_timeout, token_failure_message,
+        validate_token_with, GhRunResult, GithubError, LeasePushOutcome, BAD_CREDENTIALS_MESSAGE,
+        CERTIFICATE_MESSAGE, EMPTY_TOKEN_MESSAGE, EXPIRED_MESSAGE, GH_PROBE_TIMEOUT, GH_TIMEOUT,
+        MISSING_SCOPE_MESSAGE, NETWORK_MESSAGE, RATE_LIMIT_MESSAGE, UNVERIFIED_MESSAGE,
     };
     use std::process::Command;
     use std::time::{Duration, Instant};
@@ -1241,6 +1269,56 @@ mod tests {
         assert!(push_args(None, Some("c81e5aa0f3")).is_err());
         assert!(push_args(Some("hl/fix"), Some("HEAD")).is_err());
         assert!(push_args(Some("hl/fix"), Some("c81e5aa --force")).is_err());
+    }
+
+    #[test]
+    fn lease_push_args_name_the_branch_and_the_expected_origin_sha() {
+        let args = lease_push_args("hl/fix", Some("c81e5aa0f3"), None).unwrap();
+        assert_eq!(
+            args,
+            vec![
+                "push",
+                "--force-with-lease=refs/heads/hl/fix:c81e5aa0f3",
+                "origin",
+                "refs/heads/hl/fix:refs/heads/hl/fix",
+            ]
+        );
+        assert!(!args.iter().any(|arg| arg == "--force" || arg == "-f"));
+    }
+
+    #[test]
+    fn a_failed_lease_push_keeps_the_hook_output_before_the_git_message() {
+        let outcome = lease_push_outcome(&GhRunResult {
+            stdout: "$ yarn knip --cache\nUnused files (15)\n".to_string(),
+            stderr: "error: failed to push some refs".to_string(),
+            exit_code: 1,
+        });
+        let LeasePushOutcome::Failed { message } = outcome else {
+            panic!("a hook failure is a failed push");
+        };
+        assert!(message.starts_with("$ yarn knip --cache"));
+        assert!(message.contains("Unused files (15)"));
+        assert!(message.ends_with("error: failed to push some refs"));
+    }
+
+    #[test]
+    fn a_stale_lease_push_stays_stale_whatever_the_hook_said() {
+        let outcome = lease_push_outcome(&GhRunResult {
+            stdout: "hook ok".to_string(),
+            stderr: "! [rejected] (stale info)".to_string(),
+            exit_code: 1,
+        });
+        assert!(matches!(outcome, LeasePushOutcome::Stale { .. }));
+    }
+
+    #[test]
+    fn lease_push_args_never_run_without_a_valid_expected_sha() {
+        assert!(lease_push_args("hl/fix", None, None).is_err());
+        assert!(lease_push_args("hl/fix", Some(""), None).is_err());
+        assert!(lease_push_args("hl/fix", Some("HEAD"), None).is_err());
+        assert!(lease_push_args("hl/fix", Some("c81e5aa --force"), None).is_err());
+        assert!(lease_push_args("hl/fix", Some("c81e5"), None).is_err());
+        assert!(lease_push_args("", Some("c81e5aa0f3"), None).is_err());
     }
 
     #[test]

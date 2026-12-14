@@ -24,6 +24,7 @@ import { rebaseStopVerbs } from '../../../../../store/slices/history/rebaseStopV
 import { pendingChoiceIds } from '../../../../suggestions/pendingChoiceIds';
 import { useSuggestionRunner } from '../../../../suggestions/useSuggestionRunner';
 import type { RebasePick, SessionSuggestion, SuggestionStop } from '../../../../suggestions/types';
+import { CONFIRM_ROLE } from './confirmRoles';
 import { stopKeyOf, type StopKeyParams } from './stopKeyOf';
 import type { AgentKind } from '../../../agent-kind';
 import { useTimelineOpen } from '../../../hooks/useTimelineOpen';
@@ -178,10 +179,6 @@ type StopOnceParams = StopKeyParams & {
 const RETRY_LABEL = 'Retry';
 
 const GONE_REASON = 'This agent is no longer in this session. It was deleted or moved.';
-
-const CONFIRM_ROLE: Partial<Record<SessionSuggestion['kind'], ConfirmRole>> = {
-  'close-worktree': 'danger',
-};
 
 const verbOf = ({
   label,
@@ -522,6 +519,9 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
               }),
           })
         : null;
+    const second = actions.second;
+    const reviewHistory =
+      second === undefined ? null : verbOf({ label: second.label, run: () => void second.run() });
     const stopAction = actions.stop;
     const stop =
       stopAction === undefined || (stopAction.isWhileBusy === true && !isPending)
@@ -572,7 +572,7 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
                 void primary.run();
               },
             }),
-      second: openCheck ?? editText,
+      second: openCheck ?? editText ?? reviewHistory,
       failure,
       isBusy: isActionBusy,
       stop,

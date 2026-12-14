@@ -233,9 +233,9 @@ fn the_lease_push_sends_the_checked_sha_even_when_the_branch_moved_after_the_che
         checked
     );
     assert_eq!(git_ok(&b.root, &["rev-parse", "refs/heads/feature"]), later);
-    assert!(crate::github::lease_push_args("feature", None, Some("HEAD")).is_err());
+    assert!(crate::github::lease_push_args("feature", Some(&b.c), Some("HEAD")).is_err());
     assert_eq!(
-        crate::github::lease_push_args("feature", None, None).unwrap()[3],
+        crate::github::lease_push_args("feature", Some(&b.c), None).unwrap()[3],
         "refs/heads/feature:refs/heads/feature"
     );
 }

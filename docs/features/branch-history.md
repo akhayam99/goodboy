@@ -62,6 +62,8 @@ When a step stops on a conflict, the notice names the step and the file, and you
 
 It checks origin with a lease so a teammate's newer push is never overwritten. A push that used the lease also finishes the waiting rebase or rewrite, with the edited replies, the pushed event and the pull request description.
 
+**Push over origin** sits in Next on a branch that diverged after a rebase or a squash. Its confirm says how many commits on origin the push replaces. It leases the origin commit Goodboy last read, and when origin moved since, nothing is pushed: the row shows why and reads origin again. It never retries on its own.
+
 Undo and Redo remain local. Leaving the page clears their stack and keeps the backups.
 
 <picture>
@@ -244,6 +246,8 @@ This part is for contributors and agents who change the feature.
 - Stopped rebase panel: `apps/desktop/src/features/history/components/RebaseStopPanel.tsx`, with `apps/desktop/src/features/history/components/RebaseConflictPrompt.tsx` and the count from `rebaseConflictOf`.
 - Resolve in terminal: `apps/desktop/src/store/slices/history/resolveRebaseMyself.ts` starts the rebase, and `worktree_start_rebase` refuses a worktree no longer on the expected branch.
 - File states in the panel: `apps/desktop/src/features/history/components/RebaseStopFiles.tsx` names each state to a screen reader. `is_stage_only` in `worktree_rebase_conflicts` and `apps/desktop/src/features/history/rebaseFileStatesOf.ts` find a conflict without markers. `worktree_continue_rebase` stages the resolved files and continues.
+- Push over origin: `pushOverOriginAction` calls `pushBranch({ mode: 'lease' })` with the origin sha and the commits only online that `onlyOnline.ts` holds for the mount. Without a sha it reads origin (`checkBranchOrigin`) and asks again.
+- Lease push in Rust: `git_push_with_lease` refuses an expected sha that is missing or not hex. A failing hook keeps its last 20 lines, masked, before the git message.
 - Push after a rebase: `diff.push` is the branch page's one push action. `bringOriginInAndPush` adds the commits someone pushed to yours, then pushes with the lease of what it brought in.
 - Verbs of a stopped rebase: `rebaseStopVerbs({ get, sessionId, mountId })` in `apps/desktop/src/store/slices/history/rebaseStopVerbs.ts` is the one set the banner, the panel and the Next row run. `useJobBannerActions` keeps the error per branch.
 - Push failures: `isPrePushFailure` in `apps/desktop/src/shared/lib/` is the test the Local checks cell uses too.

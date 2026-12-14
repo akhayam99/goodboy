@@ -14,6 +14,7 @@ const CAUTION_VERBS: ReadonlySet<string> = new Set([
   'rebase',
   'rebase all',
   'force push',
+  'push over origin',
   'reset',
   'abort rebase',
   'undo rebase',

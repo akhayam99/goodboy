@@ -21,7 +21,7 @@ export type TrailingBareBlock = Readonly<{
 }>;
 
 const FENCE = '```';
-const FENCE_LANGUAGE_RE = /^[a-zA-Z]*$/;
+const FENCE_LANGUAGE_RE = /^[a-zA-Z0-9]*$/;
 const ACTION_HEAD = '{"action":"';
 const PARTIAL_HEAD_CHARS = 200;
 const MAX_UNCLOSED = 32;

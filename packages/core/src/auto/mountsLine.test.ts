@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PickableMount } from './mountPick';
-import { buildMountsLine } from './mountsLine';
+import { buildDivergedLine, buildMountsLine } from './mountsLine';
 
 const mount = (overrides: Partial<PickableMount> & { readonly id: string }): PickableMount => ({
   mountName: 'ledger-core',
@@ -46,5 +46,31 @@ describe('the mounts line of a delivery', () => {
       expect(line).toContain('delegate a role that changes files as usual');
       expect(line).not.toMatch(/cannot|can not|no agent/i);
     }
+  });
+});
+
+describe('the diverged branches in the mounts line', () => {
+  const diverged = [{ id: 'mount-ledger', branch: 'ak/ledger', ahead: 10, behind: 3 }];
+
+  it('says nothing when no branch diverged', () => {
+    expect(buildMountsLine({ mounts: [mount({ id: 'mount-ledger' })], diverged: [] })).toBe(
+      'MOUNTS: mount-ledger (ledger-core, branch ak/ledger).',
+    );
+  });
+
+  it('tells the Lead the user has Push over origin and that no agent can push it', () => {
+    const line = buildMountsLine({ mounts: [mount({ id: 'mount-ledger' })], diverged });
+    expect(line).toContain('mount-ledger (branch ak/ledger, 10 ahead and 3 behind');
+    expect(line).toContain('"Push over origin" under Next');
+    expect(line).toContain('no agent can run it');
+    expect(line).toContain('Do not plan or delegate that push');
+  });
+
+  it('lists every diverged branch', () => {
+    const line = buildDivergedLine({
+      diverged: [...diverged, { id: 'mount-notify', branch: 'ak/notify', ahead: 2, behind: 1 }],
+    });
+    expect(line).toContain('mount-ledger');
+    expect(line).toContain('mount-notify (branch ak/notify, 2 ahead and 1 behind');
   });
 });

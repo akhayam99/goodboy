@@ -194,8 +194,8 @@ The `checks-log` slice reads a failed check's log once per check
   conflicting files, above **Rerun**.
 - push unpushed commits on a clean worktree, counted against origin by
   `branchPushStateOf`: `Not pushed yet` when origin has no copy, and `Branch
-diverged from origin` with `Review history` instead of a push when origin
-  moved on its own
+diverged from origin` with **Push over origin** when origin moved on its own,
+  and `Review history` beside it (`pushOverOriginAction`)
 - open a pull request once a mount is pushed, ahead and with none yet
 - **Merge … in order** for a series of two or more open pull requests on hosts
   that let Goodboy pick the merge method (`merge-series`,

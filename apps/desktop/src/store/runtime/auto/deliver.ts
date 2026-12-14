@@ -255,6 +255,21 @@ const acceptDelivery = async ({
   return outcome.status === 'committed';
 };
 
+type PartsParams = {
+  readonly ctx: AgentVerbContext;
+  readonly tree: AutoTree;
+  readonly rows: ReadonlyArray<AutoOutboxRow>;
+};
+
+const deliveryPartsOf = async ({ ctx, tree, rows }: PartsParams) => {
+  const mounts = await ctx.ports.loadMounts({ sessionId: tree.sessionId });
+  const diverged =
+    ctx.ports.readDivergedMounts === undefined
+      ? []
+      : await ctx.ports.readDivergedMounts({ mounts });
+  return buildDeliveryMessage({ db: ctx.db, tree, rows, mounts, diverged, nowMs: ctx.now() });
+};
+
 type IdleParams = {
   readonly ctx: AgentVerbContext;
   readonly tree: AutoTree;
@@ -333,13 +348,7 @@ export const deliverNext = async ({
   const parts =
     stored !== null && stored.rowIds.length === rows.length
       ? null
-      : await buildDeliveryMessage({
-          db: ctx.db,
-          tree,
-          rows,
-          mounts: await ctx.ports.loadMounts({ sessionId: tree.sessionId }),
-          nowMs: ctx.now(),
-        });
+      : await deliveryPartsOf({ ctx, tree, rows });
   const text = parts === null ? (stored?.text ?? '') : joinDeliveryParts({ parts });
   const runId = ctx.ports.newId();
   const claims = claimStatements({ ctx, tree, rows, runId, text });

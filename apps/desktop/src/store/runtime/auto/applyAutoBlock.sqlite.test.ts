@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isAutoGateBlock, storedDeliveryOf } from '@goodboy/core/auto';
+import { AUTO_REPEATED_REFUSAL_TEXT, isAutoGateBlock, storedDeliveryOf } from '@goodboy/core/auto';
 import {
   getAutoTree,
   listAutoAttemptsOfTree,
@@ -353,6 +353,37 @@ describe('a block that cannot be applied', () => {
     expect(JSON.stringify(refusals.at(-1)?.payload)).toContain(
       'The task matched: `Run pnpm test`.',
     );
+  });
+
+  it('turns the same refusal twice in a row into a question for the user, and not a different refusal', async () => {
+    const world = await started();
+    const reviewer = [
+      { role: 'planner', task: 'Run pnpm test and plan the fix.', reason: 'a plan from failures' },
+    ];
+
+    await autoTurnEndsWithBlock({ world, block: delegateBlock(reviewer, 'r1') });
+    await autoTurnEndsWithBlock({ world, block: delegateBlock(reviewer, 'r2') });
+
+    expect(world.state.ports.autoTurns[1]?.text).not.toContain(AUTO_REPEATED_REFUSAL_TEXT);
+    expect(world.state.ports.autoTurns[2]?.text).toContain('REFUSED, NOT DONE');
+    expect(world.state.ports.autoTurns[2]?.text).toContain(AUTO_REPEATED_REFUSAL_TEXT);
+    const refusals = await refusalsOf(world);
+    expect(JSON.stringify(refusals[0]?.payload)).not.toContain(AUTO_REPEATED_REFUSAL_TEXT);
+    expect(JSON.stringify(refusals[1]?.payload)).toContain(AUTO_REPEATED_REFUSAL_TEXT);
+  });
+
+  it('does not mark a refusal of another kind as a repeat', async () => {
+    const world = await started();
+    const planner = [
+      { role: 'planner', task: 'Run pnpm test and plan the fix.', reason: 'a plan from failures' },
+    ];
+
+    await autoTurnEndsWithBlock({ world, block: delegateBlock(planner, 'r1') });
+    await autoTurnEnds({ world, text: 'Handing over.\n<<auto>>{"action": "delegate", <</auto>>' });
+
+    const refusals = await refusalsOf(world);
+    expect(refusals).toHaveLength(2);
+    expect(JSON.stringify(refusals[1]?.payload)).not.toContain(AUTO_REPEATED_REFUSAL_TEXT);
   });
 
   it('refuses to finish while another agent still works, once even when settled twice', async () => {

@@ -266,7 +266,7 @@ const SUGGESTIONS: ReadonlyArray<SessionSuggestion> = [
     mount: settings,
     state: 'diverged',
     title: 'Branch diverged from origin',
-    detail: '2 commits here, 1 commit on origin',
+    detail: '1 commit on origin are replaced by the 2 here',
     ahead: 2,
     behind: 1,
   }),

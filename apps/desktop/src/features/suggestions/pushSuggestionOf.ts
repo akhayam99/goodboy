@@ -43,7 +43,7 @@ export const pushSuggestionOf = ({
     return {
       ...base,
       title: 'Branch diverged from origin',
-      detail: `${commitsLabel({ count: push.ahead })} here, ${commitsLabel({ count: push.behind })} on origin`,
+      detail: `${commitsLabel({ count: push.behind })} on origin are replaced by the ${push.ahead} here`,
       fingerprint: `push-branch:${mount.mountId}:diverged:${push.ahead}:${push.behind}`,
       payload: { ...target, state: 'diverged', ahead: push.ahead, behind: push.behind },
     };

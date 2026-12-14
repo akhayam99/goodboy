@@ -116,7 +116,6 @@ export const delegate = async ({
       message: 'delegate needs --request-id and --spec',
     });
   }
-  const requestId = brandId<AutoRequestId>({ value: requestIdText });
   const isOwner = await ctx.scheduler.claim({ treeId: grant.treeId });
   if (!isOwner) {
     return refuseOutcome({ code: 'not_owner' });
@@ -131,12 +130,26 @@ export const delegate = async ({
       perChild: parsed.perChild,
     });
   }
-  const replay = await replayAdmission({
+  const asked = brandId<AutoRequestId>({ value: requestIdText });
+  const first = await replayAdmission({
     db: ctx.db,
     treeId: grant.treeId,
-    requestId,
+    requestId: asked,
     requestHash: parsed.hash,
   });
+  const isIdReused =
+    !isProposal && first !== null && first.kind === 'refused' && first.code === 'request_conflict';
+  const requestId = isIdReused
+    ? brandId<AutoRequestId>({ value: `${requestIdText}-${parsed.hash.slice(0, 8)}` })
+    : asked;
+  const replay = isIdReused
+    ? await replayAdmission({
+        db: ctx.db,
+        treeId: grant.treeId,
+        requestId,
+        requestHash: parsed.hash,
+      })
+    : first;
   if (replay !== null && replay.kind === 'replayed') {
     return receiptOutcome({ ctx, command, requestId, isReplay: true });
   }
