@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::json;
 
-use super::families::{family_of, Measured};
+use super::families::{family_of, Kind, Measured, FAMILIES};
 use super::machine::{
     Flag, Machine, Sample, FORGET_GONE_AFTER_MS, GONE_AFTER_MS, OFFER_AFTER_MS, WAKE_GAP_MS,
 };
@@ -146,6 +146,98 @@ fn it_matches_a_family_by_its_bundle_id_and_its_helpers() {
         family_of("com.microsoft.teams").map(|family| family.key),
         Some("teams")
     );
+}
+
+fn kind_key_of(bundle_id: &str) -> Option<(&'static str, Kind)> {
+    family_of(bundle_id).map(|family| (family.key, family.kind))
+}
+
+#[test]
+fn it_maps_dia_and_its_helpers_to_the_dia_browser() {
+    for id in [
+        "company.thebrowser.dia",
+        "company.thebrowser.dia.helper",
+        "company.thebrowser.dia.helper.renderer",
+    ] {
+        assert_eq!(kind_key_of(id), Some(("dia", Kind::Browser)), "{id}");
+    }
+    assert_eq!(
+        kind_key_of("company.thebrowser.Browser.helper"),
+        Some(("arc", Kind::Browser))
+    );
+}
+
+#[test]
+fn it_maps_chrome_helpers_channels_and_meet_apps_to_chrome() {
+    for id in [
+        "com.google.Chrome.helper.renderer",
+        "com.google.Chrome.beta",
+        "com.google.Chrome.canary",
+        "com.google.Chrome.app.kjgfgldnnfoeklkmfkjfagphfepbbdan",
+    ] {
+        assert_eq!(kind_key_of(id), Some(("chrome", Kind::Browser)), "{id}");
+    }
+    assert_eq!(
+        kind_key_of("com.microsoft.edgemac.app.abc"),
+        Some(("edge", Kind::Browser))
+    );
+    assert_eq!(
+        kind_key_of("com.brave.Browser.beta.helper"),
+        Some(("brave", Kind::Browser))
+    );
+}
+
+#[test]
+fn it_maps_the_other_browsers_to_their_own_family() {
+    for (id, key) in [
+        ("ai.perplexity.comet", "comet"),
+        ("ai.perplexity.comet.helper", "comet"),
+        ("org.chromium.Chromium", "chromium"),
+        ("com.vivaldi.Vivaldi.helper", "vivaldi"),
+        ("com.operasoftware.Opera", "opera"),
+        ("com.operasoftware.OperaGX.helper", "opera"),
+        ("com.kagi.kagimacOS", "orion"),
+        ("app.zen-browser.zen", "zen"),
+        ("org.mozilla.firefoxdeveloperedition", "firefox"),
+        ("org.mozilla.nightly", "firefox"),
+        ("com.apple.SafariTechnologyPreview", "safari"),
+        ("com.apple.Safari.WebApp.abc", "safari"),
+    ] {
+        assert_eq!(kind_key_of(id), Some((key, Kind::Browser)), "{id}");
+    }
+}
+
+#[test]
+fn it_maps_the_zoom_teams_and_webex_helpers_to_their_call_app() {
+    for (id, key) in [
+        ("us.zoom.xos.helper", "zoom"),
+        ("com.microsoft.teams2.helper", "teams"),
+        ("com.microsoft.teams2.modulehost", "teams"),
+        ("Cisco-Systems.Spark", "webex"),
+        ("com.webex.meetingmanager", "webex"),
+    ] {
+        assert_eq!(kind_key_of(id), Some((key, Kind::App)), "{id}");
+    }
+}
+
+#[test]
+fn it_lists_every_bundle_root_once() {
+    let mut roots: Vec<&str> = FAMILIES
+        .iter()
+        .flat_map(|family| family.bundle_ids.iter().copied())
+        .collect();
+    let total = roots.len();
+    roots.sort_unstable();
+    roots.dedup();
+    assert_eq!(roots.len(), total);
+}
+
+#[test]
+fn it_offers_a_call_for_dia_after_8_seconds_of_input_and_output() {
+    let rig = watching_rig();
+    run(&rig, in_call("company.thebrowser.dia.helper"), 0, 9_000);
+    assert_eq!(phase_of(&rig, "dia"), Some(Phase::Present));
+    assert_eq!(phase_of(&rig, "arc"), None);
 }
 
 #[test]
