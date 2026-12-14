@@ -24,7 +24,7 @@ type Props = {
 };
 
 const TOOL_CLASS =
-  'inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2 text-chip text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex h-6 shrink-0 items-center gap-1 rounded-md in-data-[material=glass]:rounded-full px-2 text-chip text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 
 const SESSION_PLACEHOLDER = 'What should this run get done? The session goal, or one part of it.';
 

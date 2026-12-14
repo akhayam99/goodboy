@@ -14,7 +14,7 @@ type Props = {
 };
 
 const TOOL_CLASS =
-  'inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2 text-meta text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex h-6 shrink-0 items-center gap-1 rounded-md in-data-[material=glass]:rounded-full px-2 text-meta text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 
 export const RulesGuidanceBand = ({ workspaceId, rules, onChange }: Props) => {
   const [draft, setDraft] = useState(rules.standingGuidance);

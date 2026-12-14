@@ -135,7 +135,7 @@ soft shadow under its one edge line (`material-sheet`, `--material-sheet`; no
 inner highlight, so the edge never reads double) and its radius grows to 14px.
 A closed detail panel drops the shadow, so nothing bleeds from a zero width
 frame. Every button, every icon button, menu triggers, the search field,
-the find bar, the selection bar, reference chips, the segmented track and its
+quiet select triggers, the find bar, the selection bar, reference chips, the segmented track and its
 segments, the page tabs and the top bar search turn to capsules
 (`in-data-[material=glass]:rounded-full`, so the radius changes only in glass).
 A button that draws its own radius (a tile, a card) keeps it. A studio closes

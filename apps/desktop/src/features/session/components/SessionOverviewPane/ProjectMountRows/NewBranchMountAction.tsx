@@ -109,7 +109,7 @@ export const NewBranchMountAction = ({
               className={cn(
                 triggerClassName ??
                   cn(
-                    'inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2 text-chip text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground',
+                    'inline-flex h-6 shrink-0 items-center gap-1 rounded-md in-data-[material=glass]:rounded-full px-2 text-chip text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground',
                     FOCUS_RING,
                   ),
               )}

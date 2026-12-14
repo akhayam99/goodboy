@@ -40,7 +40,7 @@ export const DisplayMenu = ({ fit, onLayout, wrap, onWrap }: Props) => {
           aria-haspopup="dialog"
           aria-expanded={dropdown.open}
           className={cn(
-            'inline-flex h-7 items-center gap-2 rounded-md px-2 text-meta text-muted-foreground',
+            'inline-flex h-7 items-center gap-2 rounded-md in-data-[material=glass]:rounded-full px-2 text-meta text-muted-foreground',
             'hover:bg-hover hover:text-foreground',
             FOCUS_RING,
             dropdown.open && 'bg-hover text-foreground',

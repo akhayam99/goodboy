@@ -31,7 +31,7 @@ const PHRASE_CLASS = {
 } as const satisfies Record<TailState, string>;
 
 const QUIET_ACTION = cn(
-  'inline-flex h-6 items-center gap-1 rounded-md px-2 text-ui text-muted-foreground hover:bg-hover hover:text-foreground',
+  'inline-flex h-6 items-center gap-1 rounded-md in-data-[material=glass]:rounded-full px-2 text-ui text-muted-foreground hover:bg-hover hover:text-foreground',
   FOCUS_RING,
 );
 
