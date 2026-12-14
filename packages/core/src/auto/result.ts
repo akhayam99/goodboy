@@ -7,7 +7,12 @@ import { reportLinesOf } from './envelopeLines';
 import { checksTextOf } from './checks';
 import { publishTextOf, type ResultPublish } from './publish';
 import { STEP_OUTPUT_EXCERPT_CHARS } from '../summarizer/step-output';
-import { isMissingShellText, rerouteHintOf } from './roleTools';
+import {
+  canAutoRoleRunCommands,
+  commandDeniedHintOf,
+  isMissingShellText,
+  rerouteHintOf,
+} from './roleTools';
 import type { AutoDelegationRole } from './roles';
 
 export const DELEGATION_RESULT_SCHEMA_VERSION = 1;
@@ -110,6 +115,7 @@ export type ResolveOutcomeParams = Readonly<{
   artifactCount: number;
   artifactPersistence: DelegationResultV1['artifactPersistence'];
   isArtifactExpected: boolean;
+  role?: AutoDelegationRole;
 }>;
 
 export type ResolvedOutcome = Readonly<{
@@ -119,19 +125,24 @@ export type ResolvedOutcome = Readonly<{
 
 type ReturnReasonParams = {
   readonly closing: ChildClosing | null;
+  readonly role: AutoDelegationRole | undefined;
 };
 
-const returnReasonOf = ({ closing }: ReturnReasonParams): string => {
+const returnReasonOf = ({ closing, role }: ReturnReasonParams): string => {
   const needs = closing?.returned?.needs ?? null;
+  if (needs !== null && needs.kind === 'shell') {
+    return role !== undefined && canAutoRoleRunCommands({ role }) ? 'command_denied' : 'no_shell';
+  }
   if (needs !== null) {
     return `needs_${needs.kind}`;
   }
-  return isMissingShellText({ text: closing?.summary ?? '' }) ? 'needs_shell' : 'needs_user';
+  return isMissingShellText({ text: closing?.summary ?? '' }) ? 'no_shell' : 'needs_user';
 };
 
 const REROUTE_NEED: ReadonlyMap<string, 'shell' | 'writer'> = new Map([
   ['missing_tool', 'shell'],
   ['needs_shell', 'shell'],
+  ['no_shell', 'shell'],
   ['needs_writer', 'writer'],
 ]);
 
@@ -142,6 +153,7 @@ export const resolveDelegationOutcome = ({
   artifactCount,
   artifactPersistence,
   isArtifactExpected,
+  role,
 }: ResolveOutcomeParams): ResolvedOutcome => {
   if (isTimedOut) {
     return { outcome: 'timed_out', reason: 'deadline_passed' };
@@ -154,7 +166,7 @@ export const resolveDelegationOutcome = ({
   }
   const completion = closing?.completion ?? 'none';
   if (closing?.isLegacyBlock === true && closing.returned?.needs == null) {
-    return { outcome: 'blocked', reason: returnReasonOf({ closing }) };
+    return { outcome: 'blocked', reason: returnReasonOf({ closing, role }) };
   }
   if (isArtifactExpected && artifactPersistence === 'failed') {
     return { outcome: 'failed', reason: 'artifact_persistence_failed' };
@@ -166,7 +178,7 @@ export const resolveDelegationOutcome = ({
     };
   }
   if (completion === 'blocked') {
-    return { outcome: 'blocked', reason: returnReasonOf({ closing }) };
+    return { outcome: 'blocked', reason: returnReasonOf({ closing, role }) };
   }
   if (completion === 'done') {
     return { outcome: 'completed', reason: null };
@@ -224,6 +236,7 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
     artifactCount: params.artifacts.length,
     artifactPersistence: params.artifactPersistence,
     isArtifactExpected: params.isArtifactExpected,
+    role: params.role,
   });
   const summary = (params.summary ?? params.closing?.summary ?? '').slice(
     0,
@@ -419,6 +432,9 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
   const need = result.reason === null ? undefined : REROUTE_NEED.get(result.reason);
   if (need !== undefined) {
     lines.push(rerouteHintOf({ role: result.role, need }));
+  }
+  if (result.reason === 'command_denied') {
+    lines.push(commandDeniedHintOf());
   }
   if (result.declared.completion === 'none') {
     lines.push('  it did not close its work with the closing line');

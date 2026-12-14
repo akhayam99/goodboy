@@ -1,13 +1,20 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AUTO_SEED_ROOT, AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { listAutoOutbox, setSetting } from '@goodboy/db';
-import { brandId, DEFAULT_WORKFLOW_RULES, type AutoTreeId, type WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  DEFAULT_WORKFLOW_RULES,
+  type AgentId,
+  type AutoTreeId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import { currentAutoUserTurnPort } from '../features/auto/autoUserTurnPort';
 import { currentChecksRerunPort } from '../features/auto/checksRerunPort';
 import { currentDelegationDecisionPort } from '../features/auto/delegationDecisionPort';
 import { currentPublishPort } from '../features/auto/publishPort';
 import { currentTreeStopPort } from '../features/auto/treeStopPort';
+import { withMountsReserved } from './runtime/auto/mountGuard/withMountsReserved';
 import { createAutoScheduler } from './runtime/auto/scheduler';
 import { WORLD_TREE } from './runtime/auto/testing/autoWorld';
 import {
@@ -213,6 +220,79 @@ describe('the Auto runtime on the real store', () => {
       'SELECT phase, stop_state FROM auto_trees',
     );
     expect(rows[0]).toMatchObject({ phase: 'stopped', stop_state: 'confirmed' });
+  });
+
+  it('refuses a message to a second Lead with busy, and points at the Lead that works', async () => {
+    const db = await seedSessionWithAutoAgent({ kind: 'auto' });
+    await db.execute(
+      'INSERT INTO session_worktrees (id, session_id, branch, created_at) VALUES (?, ?, ?, 1)',
+      ['mount-ledger-core', AUTO_SEED_SESSION, 'main'],
+    );
+    await seedTree(db);
+    await db.execute(
+      `UPDATE auto_trees SET phase = 'answering', active_run_id = 'run-1', primary_mount_id = 'mount-ledger-core'`,
+    );
+    await db.execute(
+      'INSERT INTO agents (id, session_id, ordinal, name, status, kind) VALUES (?, ?, 1, ?, ?, ?)',
+      ['agent-auto-second', AUTO_SEED_SESSION, 'Second', 'pending', 'auto'],
+    );
+    stops.push(await startAutoRuntime({ isEnabled: true, tickMs: 10 }));
+
+    const result = await currentAutoUserTurnPort()?.({
+      agentId: brandId<AgentId>({ value: 'agent-auto-second' }),
+      sessionId: AUTO_SEED_SESSION,
+      workspaceId: 'workspace-harborline',
+      text: 'take over',
+    });
+
+    expect(result).toBe('busy');
+    expect(await db.select('SELECT id FROM auto_trees')).toHaveLength(1);
+    await vi.waitFor(() => {
+      expect(useAppStore.getState().notifications).toContainEqual(
+        expect.objectContaining({
+          title: 'Another Lead is working on this folder',
+          action: { kind: 'open-agent', sessionId: AUTO_SEED_SESSION, agentId: AUTO_SEED_ROOT },
+        }),
+      );
+    });
+  });
+
+  it('waits for the reservation of the folder before it checks and starts a Lead', async () => {
+    const db = await seedSessionWithAutoAgent({ kind: 'auto' });
+    await db.execute(
+      'INSERT INTO session_worktrees (id, session_id, branch, created_at) VALUES (?, ?, ?, 1)',
+      ['mount-ledger-core', AUTO_SEED_SESSION, 'main'],
+    );
+    stops.push(await startAutoRuntime({ isEnabled: true, tickMs: 10 }));
+    let release: () => void = () => undefined;
+    const held = withMountsReserved({
+      mountIds: ['mount-ledger-core'],
+      run: () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    });
+    let isDone = false;
+    const sent = currentAutoUserTurnPort()?.({
+      agentId: AUTO_SEED_ROOT,
+      sessionId: AUTO_SEED_SESSION,
+      workspaceId: 'workspace-harborline',
+      text: 'take this folder',
+    }).then((result) => {
+      isDone = true;
+      return result;
+    });
+
+    for (let round = 0; round < 10; round += 1) {
+      await db.select('SELECT id FROM auto_trees');
+    }
+
+    expect(isDone).toBe(false);
+    expect(await db.select('SELECT id FROM auto_trees')).toHaveLength(0);
+    release();
+    await held;
+    expect(await sent).toBe('queued');
+    expect(await db.select('SELECT id FROM auto_trees')).toHaveLength(1);
   });
 
   it('answers a card of a delegation nobody remembers with lost', async () => {

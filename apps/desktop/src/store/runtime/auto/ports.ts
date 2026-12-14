@@ -2,6 +2,7 @@ import type {
   AutoDelegationRole,
   BranchFacts,
   CheckReport,
+  KnownPullRequest,
   LeadEditPart,
   MountNote,
   MountSnapshot,
@@ -229,6 +230,11 @@ export type ReadBranchFactsParams = Readonly<{
 
 export type BranchFactsParts = Omit<BranchFacts, 'mountLabel'>;
 
+export type ReadKnownPullRequestParams = Readonly<{
+  sessionId: SessionId;
+  mountId: string;
+}>;
+
 export type AutoCheckScript = Readonly<{
   id: string;
   name: string;
@@ -283,7 +289,7 @@ export type PublishScribeParams = Readonly<{
   mountId: string;
   agentId: AgentId;
   output: ExtractedScribeText;
-  sha: string;
+  sha: string | null;
   isDraft: boolean;
 }>;
 
@@ -299,7 +305,13 @@ export type TurnOnAutoMergeOutcome =
   Readonly<{ kind: 'on' }> | Readonly<{ kind: 'off'; message: string }>;
 
 export type ScribePublication =
-  | Readonly<{ kind: 'opened'; number: number; url: string }>
+  | Readonly<{
+      kind: 'opened';
+      number: number;
+      url: string;
+      headSha?: string | null;
+      isKept?: boolean;
+    }>
   | Readonly<{ kind: 'failed'; message: string }>;
 
 export type PushBranchParams = Readonly<{
@@ -448,6 +460,7 @@ export type AutoPorts = Readonly<{
   readHostChanges: (params: ReadHostChangesParams) => Promise<HostChanges>;
   readRemoteHead: (params: ReadRemoteHeadParams) => Promise<RemoteRead>;
   readBranchFacts: (params: ReadBranchFactsParams) => Promise<BranchFactsParts>;
+  readKnownPullRequest: (params: ReadKnownPullRequestParams) => Promise<KnownPullRequest | null>;
   listChecks: (params: ListChecksParams) => Promise<AutoCheckList>;
   runCheck: (params: RunCheckParams) => Promise<CheckReport['status']>;
   cancelRun: (params: CancelRunParams) => Promise<CancelRunOutcome>;

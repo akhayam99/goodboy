@@ -57,7 +57,7 @@ const harness = ({ endings }: HarnessParams) => {
       scribeWork = { [KEY]: workOf({ ending, output: input.output }) };
     },
   };
-  const publish = (assistantText: string) =>
+  const publish = (assistantText: string, sha = 'abc123') =>
     publishScribePullRequest({
       getState: () => state,
       params: {
@@ -65,7 +65,7 @@ const harness = ({ endings }: HarnessParams) => {
         mountId: 'mount-ledger-core',
         agentId: AGENT_ID,
         output: extractScribeText(assistantText),
-        sha: 'abc123',
+        sha,
         isDraft: false,
       },
     });

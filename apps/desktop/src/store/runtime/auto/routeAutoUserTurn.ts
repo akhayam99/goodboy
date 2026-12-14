@@ -57,6 +57,8 @@ const AUTO_MESSAGE_LOST_MESSAGE = "The Lead couldn't take your message. Send it 
 
 const AUTO_NO_RUNTIME_MESSAGE = AUTO_STARTING_SENTENCE;
 
+const AUTO_LEAD_BUSY_MESSAGE = 'Another Lead is working on this folder, so this one waits.';
+
 const REFUSED_TITLE = "The Lead didn't get your message";
 
 type RefuseParams = {
@@ -204,6 +206,9 @@ export const routeAutoUserTurn = async ({
       queued.isRepeat = isRepeat;
     },
   });
+  if (result === 'busy') {
+    throw new ReportedError(AUTO_LEAD_BUSY_MESSAGE);
+  }
   if (result === 'lost') {
     return refuse({ get, input, message: AUTO_MESSAGE_LOST_MESSAGE });
   }

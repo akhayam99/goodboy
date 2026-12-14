@@ -5,6 +5,8 @@ import {
   buildArtifactLedgerBlock,
   buildDeliveryParts,
   buildMountsLine,
+  openPullRequestLineOf,
+  userAsksBlockOf,
   buildStateDigest,
   isResultsPayload,
   isUserPayload,
@@ -18,6 +20,7 @@ import {
   type DigestDelegation,
   type LeadDeliveryPart,
   type LeadExchange,
+  type MountPullRequestFact,
   type PickableMount,
   isLeadPlanOwner,
 } from '@goodboy/core/auto';
@@ -43,6 +46,7 @@ export type BuildDeliveryMessageParams = Readonly<{
   tree: AutoTree;
   rows: ReadonlyArray<AutoOutboxRow>;
   mounts: ReadonlyArray<PickableMount>;
+  pullRequests?: ReadonlyArray<MountPullRequestFact>;
   nowMs: number;
 }>;
 
@@ -243,6 +247,30 @@ const leadExchangesOf = async ({
   );
 };
 
+const earlierUserAsksOf = async ({
+  db,
+  tree,
+  rows,
+}: ExchangesParams): Promise<ReadonlyArray<string>> => {
+  const current = new Set(rows.map((row) => String(row.id)));
+  const earlier = await listAutoOutbox({
+    db,
+    treeId: tree.id,
+    states: ['accepted'],
+    kinds: ['user'],
+  });
+  return earlier.flatMap((row): ReadonlyArray<string> => {
+    if (current.has(String(row.id)) || !isUserPayload(row.payload)) {
+      return [];
+    }
+    const { origin } = row.payload;
+    if (origin !== undefined && origin !== 'operator') {
+      return [];
+    }
+    return [row.payload.userText ?? row.payload.text];
+  });
+};
+
 type CurrentChangeParams = {
   readonly payload: unknown;
   readonly entries: ReadonlyArray<AutoLedgerEntry>;
@@ -287,6 +315,7 @@ export const buildDeliveryMessage = async ({
   tree,
   rows,
   mounts,
+  pullRequests = [],
   nowMs,
 }: BuildDeliveryMessageParams): Promise<ReadonlyArray<LeadDeliveryPart>> => {
   const entries = await treeArtifacts({ db, treeId: tree.id });
@@ -313,6 +342,8 @@ export const buildDeliveryMessage = async ({
     }),
     budgetLine: budget === null ? '' : budget.promptLine,
     mountsLine: buildMountsLine({ mounts }),
+    pullRequestLine: openPullRequestLineOf({ facts: pullRequests }),
+    asksBlock: userAsksBlockOf({ asks: await earlierUserAsksOf({ db, tree, rows }) }),
     digestBlock: buildStateDigest({ delegations: digest, nowMs }),
     artifactsBlock: buildArtifactBodiesBlock({ artifacts: bodies }),
     rows: rows.map((row) => ({

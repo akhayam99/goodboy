@@ -203,3 +203,6 @@ export const rerouteHintOf = ({ role, need = 'shell' }: RerouteParams): string =
   }
   return `  it had no shell tool, so the work did not run. This is not the answer for the user: hand the same task once to a role that can run commands (${roles}), and say the check is read only. Pull request, head commit, check and branch facts go to a scout whose "facts" names the mounts, not to a writer.`;
 };
+
+export const commandDeniedHintOf = (): string =>
+  '  the permissions of this run denied a command the task needed, and the same task on another agent is denied too. This is not the answer for the user: a push goes through "publish":"push" on the agent that made the change, a pull request through a scribe. Say so in the next brief and do not hand the same command to another writer.';

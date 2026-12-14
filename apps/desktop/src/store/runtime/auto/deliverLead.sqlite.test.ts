@@ -69,7 +69,11 @@ describe('the text a delivery hands to the Lead turn', () => {
 
     const text = state.ports.autoTurns[0]?.text ?? '';
     expect(text).toContain('EARLIER IN THIS CONVERSATION, OLDEST FIRST');
-    expect(text).not.toContain('question one');
+    expect(text.split('question one')).toHaveLength(2);
+    expect(text).toContain('WHAT THE USER ASKED IN THIS RUN, OLDEST FIRST');
+    expect(text.split('EARLIER IN THIS CONVERSATION, OLDEST FIRST')[1]).not.toContain(
+      'question one',
+    );
     expect(text).toContain('question two');
     expect(text).toContain('question three');
     expect(text).toContain('question four');
