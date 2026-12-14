@@ -34,6 +34,14 @@ Keep a task moving when a provider runs out. With another eligible provider conn
 
 When no provider can take the turn, because you pinned the model or only one provider is connected, the stopped turn offers **Continue at 18:40** (the reset time the provider gave) next to **Retry**. Nothing starts until you click it. After the click the turn waits and starts at that time, and **Cancel** takes it back. Goodboy has to stay open for it to start, and a new message to the same agent drops the offer.
 
+#### A provider that stops
+
+Goodboy checks every provider on its own, every few minutes, and sooner while one is down. The check asks the CLI and the usage pages, so it costs no tokens. The top bar ring and the provider page show a provider that is signed out, out of quota, rate limited or not reachable.
+
+When a helper of the Lead loses its provider mid-work, the same helper goes on with another provider of the same weight, in the same worktree. The Lead notes the move in one line. Failing tests and code errors never move it.
+
+A pinned model is never moved on its own, and a helper moves at most twice. When no other provider can take the work, you get one notification naming the provider to sign in to. The work goes on by itself once it is back.
+
 ### Provider order and weights
 
 Choose which providers a workspace uses and in what order, and which models count as heavy, standard or light. Open **Settings › This workspace › Models**. The page has three bands.
