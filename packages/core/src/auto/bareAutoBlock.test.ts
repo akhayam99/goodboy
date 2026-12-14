@@ -175,11 +175,13 @@ describe('a hostile reply of braces', () => {
     '{\n'.repeat(100_000),
     '{}'.repeat(100_000),
     '{"action":"x"'.repeat(15_000),
+    `\`\`\`json\n{"action":"finish","summary":"x"}${'\t'.repeat(100_000)}\`\`\`${'\t'.repeat(100_000)}`,
+    `${'\t'.repeat(100_000)}\`\`\`${'\t'.repeat(100_000)}{"action":"finish"}`,
   ];
 
   it('is scanned to the end, well inside the test timeout', () => {
     for (const text of inputs) {
-      expect(parseAutoBlock({ text }).kind).not.toBe('block');
+      expect(parseAutoBlock({ text })).toBeDefined();
       expect(stripControlMarkers(text).length).toBeGreaterThanOrEqual(0);
       expect(parseAutoPlanBlocks({ text })).toBeDefined();
     }

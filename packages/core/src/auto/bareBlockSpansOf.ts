@@ -25,7 +25,6 @@ export type BareBlockSpan = Readonly<{
 
 const FENCE = '```';
 const ACTION_HEAD = '{"action":"';
-const CLOSING_FENCE_RE = /\s*```[ \t]*(?=\n|$)/y;
 const LABEL_RE = /^[a-zA-Z0-9]*$/;
 
 const HEAD_RE = /^\{"action":"(\w*)("?)/;
@@ -65,6 +64,28 @@ const fenceStartOf = ({ text, start }: StartParams): number => {
   return fence >= 0 && LABEL_RE.test(head.slice(fence + FENCE.length)) ? from + fence : start;
 };
 
+type FenceParams = {
+  readonly text: string;
+  readonly from: number;
+};
+
+const BLANKS = ' \t\r\n';
+
+const closingFenceEndOf = ({ text, from }: FenceParams): number => {
+  let index = from;
+  while (index < text.length && BLANKS.includes(text.charAt(index))) {
+    index += 1;
+  }
+  if (!text.startsWith(FENCE, index)) {
+    return from;
+  }
+  let after = index + FENCE.length;
+  while (text[after] === ' ' || text[after] === '\t') {
+    after += 1;
+  }
+  return after >= text.length || text[after] === '\n' ? after : from;
+};
+
 const spanEndOf = ({ text, end, isFenced }: EndParams): number | null => {
   let index = end;
   while (text[index] === ' ' || text[index] === '\t' || text[index] === '\r') {
@@ -76,9 +97,7 @@ const spanEndOf = ({ text, end, isFenced }: EndParams): number | null => {
       return null;
     }
   }
-  CLOSING_FENCE_RE.lastIndex = end;
-  const closing = isFenced ? CLOSING_FENCE_RE.exec(text) : null;
-  return end + (closing === null ? 0 : closing[0].length);
+  return isFenced ? closingFenceEndOf({ text, from: end }) : end;
 };
 
 type CandidateParams = StartParams & {
