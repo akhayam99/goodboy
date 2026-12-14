@@ -20,6 +20,8 @@ describe('figmaFramePromptLine', () => {
     expect(line).toContain(URL);
     expect(line).toContain('node 12-34');
     expect(line).toContain('Connections page');
+    expect(line).toContain('permission settings');
+    expect(line).toContain("aren't available in this run");
     expect(line).not.toContain('get_design_context');
   });
 

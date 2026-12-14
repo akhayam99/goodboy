@@ -46,8 +46,8 @@ link reaches the Lead and every child whatever the provider can do.
 The rest of the line depends on `figma_reach`. When the run has the server, it
 names the figma MCP read tools and no writes, and a Lead is asked to copy the
 link and node id into the task of an agent it hands design work to. When the run
-has not, the line says Figma is not connected for it and asks for one line that
-names the Connections page. It never says that agents cannot open Figma.
+has not (not connected, Cursor Full access, or a repository rule that blocks MCP), the line says the tools are unavailable in this run and asks for one line that
+asks the user to check the Connections page and the permission settings. It never says that agents cannot open Figma.
 
 `figma_reach` is true for Claude when the run config holds a Figma server: the
 user's `.claude.json` `figma` entry (the worktree's own entry, else the owning

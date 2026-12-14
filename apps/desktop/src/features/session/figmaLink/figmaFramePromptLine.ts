@@ -33,5 +33,5 @@ export const figmaFramePromptLine = ({
   const delegation = isLead
     ? " Still copy the link and node id into the task of an agent you hand design work to, and never say that agents can't open Figma."
     : '';
-  return `A Figma frame is linked to this session: ${target}. This run has no Figma read tools, so Figma isn't connected for it. Tell the user in one line to connect Figma on the Connections page, then go on without reading it.${delegation}`;
+  return `A Figma frame is linked to this session: ${target}. The Figma read tools aren't available in this run. Tell the user in one line to check that Figma is connected on the Connections page and that this run's permission settings allow it, then go on without reading it.${delegation}`;
 };
