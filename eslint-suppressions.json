@@ -12242,9 +12242,6 @@
   "packages/ui/src/components/Switch.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 4
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
     }
   },
   "packages/ui/src/components/Textarea.tsx": {
