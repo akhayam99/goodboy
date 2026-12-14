@@ -1,3 +1,5 @@
+import { sentenceCase } from '../../shared/utils/sentenceCase';
+
 export const REPORT_TYPES = ['session-summary', 'change-summary'] as const;
 
 export type ReportType = (typeof REPORT_TYPES)[number];
@@ -34,3 +36,14 @@ export const requestedReportType = ({
 
 export const asReportType = ({ value }: { readonly value: string }): ReportType | null =>
   REPORT_TYPES.find((candidate) => candidate === value) ?? REPORT_TYPE_ALIAS[value] ?? null;
+
+const FALLBACK_REPORT_LABEL = 'Report';
+
+export const reportTypeLabelOf = ({ value }: { readonly value: string }): string => {
+  const known = asReportType({ value });
+  if (known !== null) {
+    return REPORT_TYPE_LABEL[known];
+  }
+  const words = value.trim().replace(/[-_]+/g, ' ');
+  return words === '' ? FALLBACK_REPORT_LABEL : sentenceCase({ text: words });
+};

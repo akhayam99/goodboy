@@ -72,9 +72,9 @@ An agent that is still writing takes the comments in its queue, as a chat messag
 
 ### Report as a document
 
-Read a report as one document. The **Outline** on the left jumps to each section, and **Edit** changes the text in place.
+Read a report as one document. The page head names it once, with who wrote it and when. The document starts with its kind and date, never an id. The **Outline** on the left jumps to each section, and **Edit** changes the text in place.
 
-**Regenerate** sits above the report and opens a hint field with the chips **Shorter**, **More numbers** and **For a non developer**. The same agent writes the report again in place, from the stored report and your hint, so it works after the session was closed. While it writes, the report stays readable and **Stop** keeps it. **Undo** brings back the version before, until the next regenerate or until you leave the page.
+**Regenerate** sits in the page head, beside the other actions, and opens a hint field with the chips **Shorter**, **More numbers** and **For a non developer**. The same agent writes the report again in place, from the stored report and your hint, so it works after the session was closed. While it writes, the report stays readable and **Stop** keeps it. **Undo** brings back the version before, until the next regenerate or until you leave the page.
 
 If it fails, the error and **Retry report** show and the report you had is untouched. In a second window the first regenerate wins and the late one is dropped. The same chips sit under the brief when you create a report.
 

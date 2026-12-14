@@ -921,7 +921,7 @@ describe('the Auto role, while it is not offered', () => {
     expect(AGENT_KIND_META.auto.label).toBe('Lead');
     expect(ROLE_LABEL.auto).toBe(AGENT_KIND_META.auto.label);
     expect(AGENT_KIND_PALETTE.auto.label).toBe(AGENT_KIND_META.auto.noun);
-    expect(AGENT_KIND_PALETTE.auto).toMatchObject({ bg: 'bg-agent-auto', fg: 'text-agent-auto' });
+    expect(AGENT_KIND_PALETTE.auto).toMatchObject({ bg: 'bg-agent-lead', fg: 'text-agent-lead' });
     expect(agentKindPalette({ kind: 'auto' })).toBe(AGENT_KIND_PALETTE.auto);
   });
 

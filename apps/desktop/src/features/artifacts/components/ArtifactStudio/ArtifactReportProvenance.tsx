@@ -9,7 +9,7 @@ import type {
 } from '@goodboy/types';
 import { useAppStore, agentPlace } from '../../../../store';
 import { collectReportSourceLinks } from '../../../reports/reportSourceLinks';
-import { asReportType, REPORT_TYPE_LABEL } from '../../../reports/reportTypes';
+import { reportTypeLabelOf } from '../../../reports/reportTypes';
 import { ReportProvenanceRow } from '../../../reports/components/ReportStudio/ReportProvenanceRow';
 
 type Props = {
@@ -38,13 +38,9 @@ export const ArtifactReportProvenance = ({
       }),
     [agents, artifacts, artifact.id, artifact.sourceText],
   );
-  const reportType = asReportType({ value: artifact.metadata.reportType });
-
   return (
     <ReportProvenanceRow
-      reportType={
-        reportType === null ? artifact.metadata.reportType : REPORT_TYPE_LABEL[reportType]
-      }
+      reportType={reportTypeLabelOf({ value: artifact.metadata.reportType })}
       links={links}
       onOpenAgent={(agentId: AgentId) => navigate({ to: agentPlace({ sessionId, agentId }) })}
       onOpenArtifact={onSelectArtifact}

@@ -46,4 +46,19 @@ describe('the markdown references scene', () => {
     expect(container.textContent).toContain('[[agent:id|label]]');
     expect(container.textContent).not.toContain('[[agent:mock-auto-planner');
   });
+
+  it('tints the role chips by kind of work, the same for roles that share one', async () => {
+    const Scene = U31_MARKDOWN_REFERENCES_SCENES['u31-markdown-references'];
+    render(<Scene />);
+
+    await screen.findByRole('button', { name: 'Open Tester' });
+    const ringOf = (name: string) =>
+      /ring-agent-[a-z]+\/25/.exec(
+        screen.getAllByRole('button', { name: `Open ${name}` })[0]?.className ?? '',
+      )?.[0];
+    expect(ringOf('Tester')).toBe(ringOf('Reviewer'));
+    expect(ringOf('Planner')).not.toBe(ringOf('Implementer'));
+    expect(ringOf('Implementer')).not.toBe(ringOf('Tester'));
+    expect(ringOf('Planner')).toBeDefined();
+  });
 });

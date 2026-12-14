@@ -57,7 +57,7 @@ export const ArtifactReadingDrawer = ({ sessionId, artifactId, onClose }: Props)
       >
         <Suspense fallback={<ArtifactSkeleton />}>
           {artifact.kind === 'report' ? (
-            <ReportStudio sessionId={sessionId} artifact={artifact} />
+            <ReportStudio sessionId={sessionId} artifact={artifact} headSlot={null} />
           ) : (
             <WireframeViewer sessionId={sessionId} artifact={artifact} />
           )}
