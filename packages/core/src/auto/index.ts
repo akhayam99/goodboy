@@ -540,6 +540,14 @@ export {
   isCloseNudgeDue,
   missedClosingOf,
 } from './closeNudge';
+export { composeFailoverKickoff } from './composeFailoverKickoff';
+export {
+  failoverClassOf,
+  failoverVerdictOf,
+  MAX_PROVIDER_MOVES,
+  PROVIDER_FAILOVER_CLASSES,
+  type FailoverVerdict,
+} from './failover';
 export { roleFitOf, roleNarrowerMessage } from './roleFit';
 export { AUTO_WITHDRAWN_REASON } from './AUTO_WITHDRAWN_REASON';
 

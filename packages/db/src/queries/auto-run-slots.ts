@@ -1,6 +1,7 @@
 import type { AutoDelegationId, AutoTreeId } from '@goodboy/types';
-import type { Database, GuardedStatement } from '../client';
+import type { Database, GuardedStatement, PlainStatement } from '../client';
 import { autoBudgetLeftSql } from './auto-reservations';
+import type { AutoJsonObject } from './auto-delegations';
 import { AUTO_OWNER_GUARD_SQL, autoOwnerGuardParams } from './auto-trees';
 
 type TreeRefParams = {
@@ -111,4 +112,20 @@ export const autoTakeRunSlotStatement = ({
   params: [deadlineAt, delegationId, generation, maxRunning],
   abortWhen: 'noChanges',
   abortCode,
+});
+
+type PatchLiveRoutingParams = {
+  readonly delegationId: AutoDelegationId;
+  readonly generation: number;
+  readonly routing: AutoJsonObject;
+};
+
+export const patchLiveAutoDelegationRoutingStatement = ({
+  delegationId,
+  generation,
+  routing,
+}: PatchLiveRoutingParams): PlainStatement => ({
+  sql: `UPDATE auto_delegations SET routing_json = ?
+    WHERE id = ? AND generation = ? AND state IN ('starting', 'running')`,
+  params: [JSON.stringify(routing), delegationId, generation],
 });

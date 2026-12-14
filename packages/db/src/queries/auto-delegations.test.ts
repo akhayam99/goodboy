@@ -20,6 +20,7 @@ import {
   markAutoAttemptRunningStatement,
   pauseAutoAttemptStatement,
 } from './auto-attempts';
+import { patchLiveAutoDelegationRoutingStatement } from './auto-run-slots';
 import {
   casAutoDelegationStateStatement,
   getAutoDelegation,
@@ -211,6 +212,52 @@ describe('auto delegations', () => {
     expect((await run({ db, statements: [move(2)] })).status).toBe('aborted');
     expect((await run({ db, statements: [move(1)] })).status).toBe('committed');
     expect((await run({ db, statements: [move(1)] })).status).toBe('aborted');
+  });
+});
+
+describe('a live delegation routing patch', () => {
+  const patch = (generation: number) =>
+    patchLiveAutoDelegationRoutingStatement({
+      delegationId: brandId<AutoDelegationId>({ value: 'delegation-1' }),
+      generation,
+      routing: { provider: 'codex', model: 'standard-model', failovers: ['moved'] },
+    });
+
+  it('writes the routing of a starting delegation of the current generation', async () => {
+    const db = await world();
+    await run({
+      db,
+      statements: [
+        insertAutoDelegationStatement({
+          delegation: delegation({ id: 'delegation-1', state: 'starting' }),
+        }),
+      ],
+    });
+
+    const stale = patch(2);
+    expect((await db.execute(stale.sql, stale.params)).rowsAffected).toBe(0);
+    const current = patch(1);
+    expect((await db.execute(current.sql, current.params)).rowsAffected).toBe(1);
+
+    const stored = await getAutoDelegation({
+      db,
+      delegationId: brandId<AutoDelegationId>({ value: 'delegation-1' }),
+    });
+    expect(stored?.routing).toMatchObject({ provider: 'codex', failovers: ['moved'] });
+  });
+
+  it('leaves an accepted delegation to the queued patch', async () => {
+    const db = await world();
+    await run({
+      db,
+      statements: [
+        insertAutoDelegationStatement({ delegation: delegation({ id: 'delegation-1' }) }),
+      ],
+    });
+
+    const written = patch(1);
+
+    expect((await db.execute(written.sql, written.params)).rowsAffected).toBe(0);
   });
 });
 
