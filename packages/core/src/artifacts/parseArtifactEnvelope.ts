@@ -19,7 +19,7 @@ const MAX_TITLE_LENGTH = 300;
 
 const STRICT_VERSION_RE = /^[0-9]{1,9}$/;
 
-const DEFAULT_REPORT_TYPE = 'session-summary';
+const DEFAULT_REPORT_TYPE = 'report';
 
 const MAX_REPORTED_WIREFRAME_ISSUES = 3;
 

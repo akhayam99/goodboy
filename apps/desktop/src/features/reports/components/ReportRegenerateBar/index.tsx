@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Button, FieldError } from '@goodboy/ui';
 import type { ReportArtifact, SessionId } from '@goodboy/types';
 import { ReportHintPopover } from '../../../../shared/components/ReportHintPopover';
@@ -10,6 +11,7 @@ import { useReportRegenerate } from '../../useReportRegenerate';
 type Props = {
   readonly sessionId: SessionId;
   readonly artifact: ReportArtifact;
+  readonly headSlot: HTMLElement | null;
 };
 
 type PressParams = {
@@ -17,7 +19,7 @@ type PressParams = {
   readonly task: () => Promise<void>;
 };
 
-export const ReportRegenerateBar = ({ sessionId, artifact }: Props) => {
+export const ReportRegenerateBar = ({ sessionId, artifact, headSlot }: Props) => {
   const [isHintOpen, setIsHintOpen] = useState(false);
   const regenerate = useReportRegenerate({ sessionId, artifact });
   const { pendingKeys, run } = usePendingAction({ sessionId });
@@ -38,56 +40,63 @@ export const ReportRegenerateBar = ({ sessionId, artifact }: Props) => {
   const pressAction = ({ key, task }: PressParams) =>
     void run({ key, failureTitle: "Couldn't update the report", task });
 
-  return (
-    <div data-testid="report-regenerate" className="flex min-w-0 flex-col gap-2">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        {regenerate.isRegenerating ? (
-          <>
-            <Button size="sm" variant="secondary" isBusy busyLabel="Regenerating" disabled>
-              Regenerate
-            </Button>
+  const controls = (
+    <span data-testid="report-regenerate" className="flex min-w-0 items-center gap-2">
+      {regenerate.isRegenerating ? (
+        <>
+          <Button size="sm" variant="secondary" isBusy busyLabel="Regenerating" disabled>
+            Regenerate
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            intent={actionIntentOf({ verb: 'Stop' })}
+            disabled={pendingKeys.has('stop')}
+            onClick={() => pressAction({ key: 'stop', task: regenerate.stop })}
+          >
+            Stop
+          </Button>
+        </>
+      ) : (
+        <>
+          <ReportHintPopover
+            title="Regenerate report"
+            confirmLabel="Regenerate"
+            isOpen={isHintOpen}
+            onCancel={() => setIsHintOpen(false)}
+            onConfirm={({ hint }) => {
+              setIsHintOpen(false);
+              void regenerate.regenerate({ hint });
+            }}
+            trigger={() => (
+              <Button size="sm" variant="secondary" onClick={() => setIsHintOpen(true)}>
+                Regenerate
+              </Button>
+            )}
+          />
+          {regenerate.canUndo ? (
             <Button
               size="sm"
               variant="ghost"
-              intent={actionIntentOf({ verb: 'Stop' })}
-              disabled={pendingKeys.has('stop')}
-              onClick={() => pressAction({ key: 'stop', task: regenerate.stop })}
+              disabled={pendingKeys.has('undo')}
+              onClick={() => pressAction({ key: 'undo', task: regenerate.undo })}
             >
-              Stop
+              Undo
             </Button>
-          </>
-        ) : (
-          <>
-            <ReportHintPopover
-              title="Regenerate report"
-              confirmLabel="Regenerate"
-              isOpen={isHintOpen}
-              onCancel={() => setIsHintOpen(false)}
-              onConfirm={({ hint }) => {
-                setIsHintOpen(false);
-                void regenerate.regenerate({ hint });
-              }}
-              trigger={() => (
-                <Button size="sm" variant="secondary" onClick={() => setIsHintOpen(true)}>
-                  Regenerate
-                </Button>
-              )}
-            />
-            {regenerate.canUndo ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={pendingKeys.has('undo')}
-                onClick={() => pressAction({ key: 'undo', task: regenerate.undo })}
-              >
-                Undo
-              </Button>
-            ) : null}
-          </>
-        )}
-      </div>
+          ) : null}
+        </>
+      )}
+    </span>
+  );
+
+  return (
+    <>
+      {headSlot === null ? null : createPortal(controls, headSlot)}
       {regenerate.error === null ? null : (
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div
+          data-testid="report-regenerate-problem"
+          className="flex min-w-0 flex-wrap items-center gap-2"
+        >
           <FieldError id="report-regenerate-problem" error={regenerate.error} />
           {regenerate.isRegenerating ? null : (
             <Button
@@ -101,6 +110,6 @@ export const ReportRegenerateBar = ({ sessionId, artifact }: Props) => {
           )}
         </div>
       )}
-    </div>
+    </>
   );
 };

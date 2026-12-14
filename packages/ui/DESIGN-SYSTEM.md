@@ -1315,8 +1315,8 @@ concept cannot get an icon without a tone, or a tone without an icon.
   stage.
 - **An agent color is not a state color.** No `--color-agent-*` token equals
   another agent token, `primary` or a tone, in either theme
-  (`identity-palette-avoids-state-hues.test.ts`). Auto is its own green-teal,
-  CI fixer its own cyan.
+  (`identity-palette-avoids-state-hues.test.ts`). The five agent tones are
+  listed under [Agent tones](#agent-tones).
 - **On an artifact, colour says the state, never the kind.** `plan`, `report`
   and `wireframe` are `neutral`: the glyph and the word name the kind. A plan
   nobody ran is `warning` (the next click is yours), one that ran is `success`,
@@ -1408,10 +1408,36 @@ block, not in a chip: see [Needs you and the two views](design/rail-and-work.md#
 
 Agent kinds (`--color-agent-*`) and provider glyphs (`--color-provider-*`) are
 identity palettes of their own. Each has a single accessor and is held to the
-same floor test. Agent kinds keep their hue and share one lightness and chroma
-per theme (0.78 and 0.12 in dark, 0.465 in light), so no kind shouts louder
-than another. Anything else that reaches for an identity colour is a bug.
+same floor test. Anything else that reaches for an identity colour is a bug.
 Add a tone instead.
+
+#### Agent tones
+
+An agent role shows five tones, not one hue per role, so a paragraph of chips
+stays calm. `agentToneOf({ kind })` in `features/session/agentKindTone.ts` is the
+one function that maps a role to a tone, and `agentTintOf` returns its classes.
+`AGENT_KIND_PALETTE` reads them, so the chip, the glyph, the timeline row, the
+role picker and the agents list never pick a colour at a call site.
+
+| Tone      | Roles                                               |
+| --------- | --------------------------------------------------- |
+| `lead`    | Lead (auto), Generalist                             |
+| `build`   | Implementer, Debugger, Resolver, Rewriter, CI fixer |
+| `check`   | Reviewer, PR reviewer, Tester, CI debugger          |
+| `explore` | Scout, Planner                                      |
+| `write`   | Scribe, Docs, Report, Wireframe                     |
+
+- The tint goes on the icon. A labelled chip adds a faint wash (8%) and a faint
+  ring (25%) of the same tone. The label stays neutral text.
+- The five tokens (`--color-agent-lead`, `-build`, `-check`, `-explore`,
+  `-write`) sit at least 40 degrees apart in hue and share one lightness and
+  chroma per theme (0.78 and 0.12 in dark, 0.465 in light), so none shouts
+  louder than another and each reads on both themes
+  (`agentKindTone.test.ts`).
+- A kind the app does not know, and an agent that left the session, stay in the
+  muted grey with no ring.
+- A tone is a kind of work, never a state. `success`, `warning` and `danger`
+  keep the state meanings.
 
 The rail, work node and row vocabulary continues in [Rail and work vocabulary](design/rail-and-work.md).
 

@@ -98,4 +98,30 @@ describe('AgentKindChip', () => {
     render(<AgentKindChip kind="tester" density="glyph" title="Cover the retry path" />);
     screen.getByRole('img', { name: 'Cover the retry path' });
   });
+
+  it('tints only the icon of a labelled chip, with a faint wash and ring, and a neutral label', () => {
+    const { container } = render(<AgentKindChip kind="reviewer" />);
+
+    const chip = screen.getByText('Reviewer');
+    expect(container.querySelector('svg.text-agent-check')).not.toBeNull();
+    expect(chip.closest('[class*="text-agent-"]')).toBeNull();
+    expect(chip.matches('[class~="bg-agent-check/8"][class~="ring-agent-check/25"]')).toBe(true);
+  });
+
+  it('gives roles of one kind of work the same tint and other kinds another', () => {
+    const tintOf = (kind: AgentKind) => {
+      const { container } = render(<AgentKindChip kind={kind} density="bare" />);
+      const text = container
+        .querySelector('[class*="text-agent-"]')
+        ?.className.match(/text-agent-[a-z]+/)?.[0];
+      cleanup();
+      return text;
+    };
+
+    expect(tintOf('implementer')).toBe('text-agent-build');
+    expect(tintOf('implementer')).toBe(tintOf('ci-fixer'));
+    expect(tintOf('reviewer')).toBe(tintOf('tester'));
+    expect(tintOf('implementer')).not.toBe(tintOf('reviewer'));
+    expect(tintOf('scout')).not.toBe(tintOf('scribe'));
+  });
 });

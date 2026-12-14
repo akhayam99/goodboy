@@ -22,6 +22,7 @@ import type { AutoLimitContext } from '../../store/slices/providerLimits/autoLim
 import { CONCEPT_ICONS } from '../../shared/components/conceptIcons';
 import { NAMES } from '../../shared/utils/names';
 import { kindAutoContext } from './kindAutoContext';
+import { agentTintOf, type AgentTint } from './agentKindTone';
 import type {
   Agent,
   AgentEffort,
@@ -275,113 +276,94 @@ export const AGENT_KIND_META: Record<
   },
 };
 
-export type AgentKindPaletteEntry = {
-  readonly bg: string;
-  readonly fg: string;
+export type AgentKindPaletteEntry = AgentTint & {
   readonly label: string;
   readonly icon: IconGlyph;
 };
 
 export const AGENT_KIND_PALETTE: Record<AgentKind, AgentKindPaletteEntry> = {
   scout: {
-    bg: 'bg-agent-scout',
-    fg: 'text-agent-scout',
+    ...agentTintOf({ kind: 'scout' }),
     label: AGENT_KIND_META.scout.noun,
     icon: Telescope,
   },
   planner: {
-    bg: 'bg-agent-planner',
-    fg: 'text-agent-planner',
+    ...agentTintOf({ kind: 'planner' }),
     label: AGENT_KIND_META.planner.noun,
     icon: MapIcon,
   },
   implementer: {
-    bg: 'bg-agent-implementer',
-    fg: 'text-agent-implementer',
+    ...agentTintOf({ kind: 'implementer' }),
     label: AGENT_KIND_META.implementer.noun,
     icon: CodeXml,
   },
   debugger: {
-    bg: 'bg-agent-debugger',
-    fg: 'text-agent-debugger',
+    ...agentTintOf({ kind: 'debugger' }),
     label: AGENT_KIND_META.debugger.noun,
     icon: BugPlay,
   },
   tester: {
-    bg: 'bg-agent-tester',
-    fg: 'text-agent-tester',
+    ...agentTintOf({ kind: 'tester' }),
     label: AGENT_KIND_META.tester.noun,
     icon: FlaskConical,
   },
   reviewer: {
-    bg: 'bg-agent-reviewer',
-    fg: 'text-agent-reviewer',
+    ...agentTintOf({ kind: 'reviewer' }),
     label: AGENT_KIND_META.reviewer.noun,
     icon: Eye,
   },
   'pr-reviewer': {
-    bg: 'bg-agent-pr-reviewer',
-    fg: 'text-agent-pr-reviewer',
+    ...agentTintOf({ kind: 'pr-reviewer' }),
     label: AGENT_KIND_META['pr-reviewer'].noun,
     icon: GitPullRequestArrow,
   },
   docs: {
-    bg: 'bg-agent-docs',
-    fg: 'text-agent-docs',
+    ...agentTintOf({ kind: 'docs' }),
     label: AGENT_KIND_META.docs.noun,
     icon: BookOpen,
   },
   report: {
-    bg: 'bg-agent-report',
-    fg: 'text-agent-report',
+    ...agentTintOf({ kind: 'report' }),
     label: AGENT_KIND_META.report.noun,
     icon: CONCEPT_ICONS.report,
   },
   wireframe: {
-    bg: 'bg-agent-wireframe',
-    fg: 'text-agent-wireframe',
+    ...agentTintOf({ kind: 'wireframe' }),
     label: AGENT_KIND_META.wireframe.noun,
     icon: CONCEPT_ICONS.wireframe,
   },
   resolver: {
-    bg: 'bg-agent-resolver',
-    fg: 'text-agent-resolver',
+    ...agentTintOf({ kind: 'resolver' }),
     label: AGENT_KIND_META.resolver.noun,
     icon: CONCEPT_ICONS.resolve,
   },
   rewriter: {
-    bg: 'bg-agent-rewriter',
-    fg: 'text-agent-rewriter',
+    ...agentTintOf({ kind: 'rewriter' }),
     label: AGENT_KIND_META.rewriter.noun,
     icon: CONCEPT_ICONS.history,
   },
   scribe: {
-    bg: 'bg-agent-scribe',
-    fg: 'text-agent-scribe',
+    ...agentTintOf({ kind: 'scribe' }),
     label: AGENT_KIND_META.scribe.noun,
     icon: Feather,
   },
   'ci-debugger': {
-    bg: 'bg-agent-ci-debugger',
-    fg: 'text-agent-ci-debugger',
+    ...agentTintOf({ kind: 'ci-debugger' }),
     label: AGENT_KIND_META['ci-debugger'].noun,
     icon: ScanSearch,
   },
   'ci-fixer': {
-    bg: 'bg-agent-ci-fixer',
-    fg: 'text-agent-ci-fixer',
+    ...agentTintOf({ kind: 'ci-fixer' }),
     label: AGENT_KIND_META['ci-fixer'].noun,
     icon: Wrench,
   },
   auto: {
-    bg: 'bg-agent-auto',
-    fg: 'text-agent-auto',
+    ...agentTintOf({ kind: 'auto' }),
     label: AGENT_KIND_META.auto.noun,
     icon: CONCEPT_ICONS.auto,
   },
   generic: {
-    bg: 'bg-agent-generic',
-    fg: 'text-agent-generic',
+    ...agentTintOf({ kind: 'generic' }),
     label: AGENT_KIND_META.generic.noun,
     icon: Bot,
   },
@@ -392,8 +374,10 @@ const UNKNOWN_KIND_LABEL_LENGTH = 9;
 const UNKNOWN_KIND_STYLE = {
   bg: 'bg-faint-foreground',
   fg: 'text-muted-foreground',
+  wash: 'bg-fill',
+  ring: 'ring-border-soft',
   icon: Bot,
-} satisfies Pick<AgentKindPaletteEntry, 'bg' | 'fg' | 'icon'>;
+} satisfies Pick<AgentKindPaletteEntry, 'bg' | 'fg' | 'wash' | 'ring' | 'icon'>;
 
 const PALETTE_BY_KIND: ReadonlyMap<string, AgentKindPaletteEntry> = new Map(
   Object.entries(AGENT_KIND_PALETTE),
