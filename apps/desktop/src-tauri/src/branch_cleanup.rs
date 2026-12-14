@@ -504,6 +504,9 @@ fn restore_with(
         });
     };
     let pushed = push_to_remote(cwd, &["push", &remote, &args.branch], token, run);
+    if pushed.is_ok() && remote == "origin" {
+        crate::branch_remote::ensure_upstream(cwd, &args.branch);
+    }
     Ok(BranchRestoreOutcome {
         pushed_to_origin: pushed.is_ok(),
         origin_error: pushed.err(),
