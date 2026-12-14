@@ -12,7 +12,7 @@ describe('autoDockStopOf', () => {
       delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'running' })],
     });
     const showTrace = vi.fn();
-    const now = { segmentKey: 'plan-a' };
+    const now = { segmentKey: 'plan-a', progress: '1 of 10 done' };
 
     const stop = autoDockStopOf({
       view,

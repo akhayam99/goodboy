@@ -302,7 +302,9 @@ the most specific live fact and changes as the Lead works: what the Lead's tool
 does (**Reading checkout.ts**, **Running pnpm test**), else **Thinking** or
 **Writing the answer**, else what the phase is (**Deciding what to do next**,
 **Starting agents**, **Waiting for Implementer and Reviewer**, **The Lead is
-reading the results**, a refused hand over in the user voice). A clock and the
+reading the results**, a refused hand over in the user voice). While agents of
+a plan run, the row ends with their progress after a middle dot (**Waiting for
+Implementer and Reviewer · 1 of 10 done**), counted once by `traceNowOf`. A clock and the
 glyph of the live state sit beside it (`TailClock`, `TailGlyph`). The row goes
 away when the next message lands, when the tree rests, stops, waits at the limit
 or fails, and it asks nothing: those states keep their dock block.

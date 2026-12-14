@@ -19,7 +19,10 @@ describe('traceNowOf', () => {
       }),
     });
 
-    expect(traceNowOf({ segments })?.segmentKey).toBe(segments[0]?.key);
+    expect(traceNowOf({ segments })).toMatchObject({
+      segmentKey: segments[0]?.key,
+      progress: '1 of 12 done',
+    });
   });
 
   it('says nothing when no agent runs', () => {

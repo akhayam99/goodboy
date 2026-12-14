@@ -102,6 +102,7 @@ const FACTS: Record<LeadLiveRowState, () => AutoLiveRowFacts | null> = {
       rootAgent: AGENT,
       lastItem: undefined,
       project: null,
+      progress: '1 of 10 done',
     }),
 };
 

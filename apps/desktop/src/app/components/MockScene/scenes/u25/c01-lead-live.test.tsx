@@ -34,7 +34,7 @@ describe('lead live row scenes', () => {
     screen.getByText('Thinking');
     screen.getByText('Reading export.ts');
     screen.getByText('Running pnpm test');
-    screen.getByText('Waiting for Implementer and Reviewer');
+    screen.getByText('Waiting for Implementer and Reviewer · 1 of 10 done');
     expect(container.querySelectorAll('[data-auto-live-row]')).toHaveLength(5);
     expect(screen.getAllByText(/^\d+[hms]( \d+[ms])?$/).length).toBeGreaterThan(0);
   });
