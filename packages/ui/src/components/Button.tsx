@@ -24,15 +24,15 @@ export type ButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
 
 export const BUTTON_VARIANT_CLASSES = {
   primary:
-    'material-lens bg-primary-solid text-on-primary hover:bg-primary-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current in-data-[material=glass]:rounded-full',
+    'material-lens bg-primary-solid text-on-primary hover:bg-primary-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
   secondary:
-    'material-lens bg-button-secondary text-foreground shadow-button-secondary hover:bg-hover border-border disabled:bg-fill disabled:text-disabled-foreground disabled:shadow-none in-data-[material=glass]:rounded-full',
+    'material-lens bg-button-secondary text-foreground shadow-button-secondary hover:bg-hover border-border disabled:bg-fill disabled:text-disabled-foreground disabled:shadow-none',
   ghost:
     'material-lens-quiet border-0 text-foreground hover:bg-hover disabled:bg-transparent disabled:text-disabled-foreground',
   quiet:
     'material-lens-quiet border-0 text-muted-foreground hover:bg-hover hover:text-foreground disabled:bg-transparent disabled:text-disabled-foreground',
   danger:
-    'material-lens bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current in-data-[material=glass]:rounded-full',
+    'material-lens bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
   'ghost-danger':
     'border-0 text-danger hover:bg-danger-subtle disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
   setting:
@@ -47,7 +47,7 @@ export const BUTTON_SIZE_CLASSES = {
 } as const satisfies Record<ButtonSize, string>;
 
 export const BUTTON_FLUSH_CLASS =
-  'relative isolate px-0 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-md hover:bg-none hover:bg-transparent hover:before:bg-hover';
+  'relative isolate px-0 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-md in-data-[material=glass]:before:rounded-full hover:bg-none hover:bg-transparent hover:before:bg-hover';
 
 export const BUTTON_INTENT_CLASSES = {
   caution: {
@@ -105,6 +105,7 @@ export const buttonClasses = ({ variant, size, intent }: ButtonClassParams): str
     PRESS_MOTION,
     variantClassesOf({ variant, intent }),
     BUTTON_SIZE_CLASSES[size],
+    'in-data-[material=glass]:rounded-full',
   );
 
 export const Button = ({
