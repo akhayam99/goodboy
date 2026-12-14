@@ -1,5 +1,6 @@
 import type { CalendarEvent, CalendarRoleEntry } from '@goodboy/types';
 import { joinFacts } from '../../shared/utils/joinFacts';
+import { canTranscribeNowOf } from '../meetings/canTranscribeNowOf';
 import { formatClock } from '../../shared/utils/time/formatClock';
 import { callsOf } from './chip/callsOf';
 import type { ChipCall } from './chip/callChipTypes';
@@ -18,12 +19,17 @@ export type NowNextJoin = {
   readonly isFilled: boolean;
 };
 
+export type NowNextTranscribe = {
+  readonly id: string;
+};
+
 export type NowNextLine = {
   readonly kind: NowNextKind;
   readonly lead: string;
   readonly title: string;
   readonly facts: string;
   readonly join: NowNextJoin | null;
+  readonly transcribe: NowNextTranscribe | null;
 };
 
 type Params = {
@@ -48,6 +54,11 @@ type ItemParams = {
 type JoinParams = {
   readonly item: Item;
   readonly calls: ReadonlyArray<ChipCall>;
+  readonly now: number;
+};
+
+type TranscribeParams = {
+  readonly item: Item;
   readonly now: number;
 };
 
@@ -86,6 +97,9 @@ const joinOf = ({ item, calls, now }: JoinParams): NowNextJoin | null => {
     isFilled: item.event.start - now < JOIN_FILLED_MS,
   };
 };
+
+const transcribeOf = ({ item, now }: TranscribeParams): NowNextTranscribe | null =>
+  canTranscribeNowOf({ event: item.event, now }) ? { id: item.event.id } : null;
 
 const thenOf = ({ item, now }: NextFactsParams): string | null => {
   if (item === undefined) {
@@ -138,6 +152,7 @@ export const nowNextOf = ({ events, roles, now }: Params): NowNextLine | null =>
         facts: [left === null ? null : `ends in ${left}`, thenOf({ item: upcoming, now })],
       }),
       join: joinOf({ item: live, calls, now }),
+      transcribe: transcribeOf({ item: live, now }),
     };
   }
 
@@ -148,6 +163,7 @@ export const nowNextOf = ({ events, roles, now }: Params): NowNextLine | null =>
       title: untilClockOf({ item: heldFocus }),
       facts: upcoming === undefined ? '' : (thenOf({ item: upcoming, now }) ?? ''),
       join: upcoming === undefined ? null : joinOf({ item: upcoming, calls, now }),
+      transcribe: null,
     };
   }
 
@@ -171,6 +187,7 @@ export const nowNextOf = ({ events, roles, now }: Params): NowNextLine | null =>
         ],
       }),
       join: joinOf({ item: upcoming, calls, now }),
+      transcribe: null,
     };
   }
 
@@ -184,7 +201,15 @@ export const nowNextOf = ({ events, roles, now }: Params): NowNextLine | null =>
       title: tomorrow.title,
       facts: `at ${formatClock({ at: tomorrow.event.start })}`,
       join: null,
+      transcribe: null,
     };
   }
-  return { kind: 'done', lead: '', title: 'Nothing else today', facts: '', join: null };
+  return {
+    kind: 'done',
+    lead: '',
+    title: 'Nothing else today',
+    facts: '',
+    join: null,
+    transcribe: null,
+  };
 };

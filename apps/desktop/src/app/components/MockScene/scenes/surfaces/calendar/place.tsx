@@ -6,6 +6,7 @@ const WIDTH_1728 = 1728;
 
 export const CALENDAR_PLACE_SCENES = {
   'calendar-day': () => <CalendarScene variant="day" />,
+  'calendar-live': () => <CalendarScene variant="live" />,
   'calendar-open': () => <CalendarScene variant="open" />,
   'calendar-open-late': () => <CalendarScene variant="late" />,
   'calendar-week': () => <CalendarScene variant="week" />,

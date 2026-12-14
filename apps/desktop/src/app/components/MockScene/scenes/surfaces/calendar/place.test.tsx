@@ -21,6 +21,8 @@ import { MOCK_SCENES } from '../../../registry';
 import { YourListStudio } from '../../../../../../features/capture/components/YourListStudio';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { PageSheet } from '../../PageSheet';
+import { useStartedMeetingStore } from '../../../../../../features/meetings/startedMeetingStore';
+import { useCallChipRecorderStore } from '../../../../../../features/calendar/chip/callChipRecorderStore';
 import { CALENDAR_PLACE_SCENES } from './place';
 
 const WAIT = { timeout: 5_000 };
@@ -36,6 +38,8 @@ beforeAll(async () => {
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: THURSDAY_MORNING });
   await resetStoryStore();
+  useCallChipRecorderStore.setState({ snapshot: null, receivedAt: 0, model: null });
+  useStartedMeetingStore.setState({ byEventId: {} });
   storySpies.tauriInvoke.mockImplementation((command, args) =>
     sceneInvoke({ command: String(command), args }),
   );
@@ -97,6 +101,23 @@ const block = async ({ name, view }: BlockParams): Promise<HTMLElement> =>
 const MERGE = 'Mark done: Merge payments-api #412';
 const DONE = 'Done: Merge payments-api #412';
 
+type ArgsParams = {
+  readonly args: unknown;
+};
+
+const recordOf = ({ args }: ArgsParams): Record<string, unknown> =>
+  typeof args === 'object' && args !== null ? Object.fromEntries(Object.entries(args)) : {};
+
+const sqlOf = ({ args }: ArgsParams): string => {
+  const sql = recordOf({ args })['sql'];
+  return typeof sql === 'string' ? sql.replace(/\s+/g, ' ') : '';
+};
+
+const paramsOf = ({ args }: ArgsParams): ReadonlyArray<unknown> => {
+  const params = recordOf({ args })['params'];
+  return Array.isArray(params) ? params : [];
+};
+
 type CheckParams = {
   readonly name: string;
 };
@@ -112,6 +133,7 @@ describe('the Calendar place scenes', () => {
       'calendar-busy',
       'calendar-day',
       'calendar-empty',
+      'calendar-live',
       'calendar-meeting-failed',
       'calendar-meeting-notes',
       'calendar-meeting-report',
@@ -266,6 +288,122 @@ describe('the Calendar place scenes', () => {
         }),
       WAIT,
     );
+  });
+
+  it('calendar-live offers Start transcribing next to Join call in the Now bar without any detection', async () => {
+    mount({ id: 'calendar-live' });
+
+    const bar = await screen.findByRole('group', { name: 'Now and next' }, WAIT);
+    within(bar).getByText('ledger-core standup');
+    within(bar).getByRole('button', { name: /^Join ledger-core standup/ });
+    within(bar).getByRole('button', { name: 'Start transcribing' });
+  });
+
+  it('calendar-live offers Start transcribing in the event panel and starts through the recorder', async () => {
+    let stored: Record<string, unknown> | null = null;
+    storySpies.tauriInvoke.mockImplementation((command, args) => {
+      if (command === 'transcribe_model_status') {
+        return Promise.resolve({
+          revision: 1,
+          state: 'ready',
+          model: 'large-v3-turbo',
+          sizeBytes: 1,
+          doneBytes: 1,
+          failure: null,
+          message: null,
+        });
+      }
+      if (command === 'meeting_recorder_start') {
+        return Promise.resolve(null);
+      }
+      const sql = sqlOf({ args });
+      if (command === 'db_execute' && sql.startsWith('INSERT INTO meetings')) {
+        const [
+          id,
+          sourceId,
+          eventUid,
+          occurrenceDate,
+          title,
+          startAt,
+          endAt,
+          createdAt,
+          updatedAt,
+        ] = paramsOf({ args });
+        stored = {
+          id,
+          source_id: sourceId,
+          event_uid: eventUid,
+          occurrence_date: occurrenceDate,
+          title_snapshot: title,
+          start_at: startAt,
+          end_at: endAt,
+          created_at: createdAt,
+          updated_at: updatedAt,
+        };
+        return Promise.resolve({ rowsAffected: 1 });
+      }
+      if (command === 'db_select' && sql.includes('FROM meetings') && stored !== null) {
+        return Promise.resolve([stored]);
+      }
+      return sceneInvoke({ command: String(command), args });
+    });
+    mount({ id: 'calendar-live' });
+
+    fireEvent.click(await block({ name: /ledger-core standup/, view: 'Day' }));
+
+    const card = await screen.findByRole('region', { name: 'ledger-core standup' }, WAIT);
+    within(card).getByRole('button', { name: 'Join call' });
+    fireEvent.click(within(card).getByRole('button', { name: 'Start transcribing' }));
+    await waitFor(
+      () =>
+        expect(storySpies.tauriInvoke).toHaveBeenCalledWith(
+          'meeting_recorder_start',
+          expect.objectContaining({ hasConsent: false }),
+        ),
+      WAIT,
+    );
+    const meetingKey = String(stored?.['id']);
+    act(() => {
+      useCallChipRecorderStore.setState({
+        snapshot: {
+          state: 'recording',
+          revision: 4,
+          meetingKey,
+          elapsedMs: 61_000,
+          mic: 'capturing',
+          system: 'capturing',
+          failure: null,
+          notice: null,
+          engine: 'ready',
+          segmentCount: 2,
+          hasHeardCall: true,
+          isCaptureAvailable: true,
+          isMicPaused: false,
+          pauseCause: null,
+          leaveEndAt: null,
+          leftAt: null,
+          rejoinUntil: null,
+          keepGoingUntil: null,
+        },
+        receivedAt: Date.now(),
+      });
+    });
+    const live = await screen.findByRole('region', { name: 'ledger-core standup' }, WAIT);
+    const running = await within(live).findByRole('status', {}, WAIT);
+    expect(running.textContent).toContain('Transcribing');
+    within(live).getByRole('button', { name: 'Stop' });
+    expect(within(live).queryByRole('button', { name: 'Start transcribing' })).toBeNull();
+    const bar = screen.getByRole('group', { name: 'Now and next' });
+    within(bar).getByRole('button', { name: 'Stop' });
+  });
+
+  it('offers no Start transcribing for a meeting that has not started', async () => {
+    mount({ id: 'calendar-day' });
+
+    fireEvent.click(await block({ name: /Northwind sync/, view: 'Day' }));
+
+    const card = await screen.findByRole('region', { name: /^Northwind sync/ }, WAIT);
+    expect(within(card).queryByRole('button', { name: 'Start transcribing' })).toBeNull();
   });
 
   it('keeps an ended call without Join call', async () => {

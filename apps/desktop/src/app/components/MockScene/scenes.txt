@@ -254,6 +254,7 @@ calendar-connect-link
 calendar-connect-pick
 calendar-day
 calendar-empty
+calendar-live
 calendar-meeting-failed
 calendar-meeting-notes
 calendar-meeting-report
