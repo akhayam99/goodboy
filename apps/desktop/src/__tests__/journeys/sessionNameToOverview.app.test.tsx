@@ -321,7 +321,17 @@ describe('journey: the session name inside a run opens the Overview, with the pa
 
   it('from a run opened through the Board', async () => {
     const sessionId = await startOnOverview();
+    const cardSelector = `article[data-select-id="${sessionId}"]`;
+    let hasLaneCard = false;
+    const watcher = new MutationObserver(() => {
+      hasLaneCard = hasLaneCard || document.querySelector(cardSelector) !== null;
+    });
+    watcher.observe(document.body, { childList: true, subtree: true });
     await pressBoardKey();
+    await settle(LONG_SETTLE_ROUNDS);
+    watcher.disconnect();
+    expect(hasLaneCard).toBe(false);
+    expect(document.querySelector(cardSelector)).toBeNull();
     const card = await waitFor(() => {
       const found = document.querySelector<HTMLElement>(`[data-needs-you-card="${sessionId}"]`);
       if (found === null) {
