@@ -536,12 +536,29 @@ export {
 } from './roles';
 
 export {
-  AUTO_COMMAND_ROLES,
-  autoShellRefusalOf,
+  AUTO_HOST_ACTIONS_MAX,
+  hostActionKeyOf,
+  hostActionLabelOf,
+  hostActionMarkerOf,
+  hostActionsOf,
+  type HostAction,
+  type HostActionOutcome,
+} from './hostActions';
+export {
+  autoNeedRefusalOf,
+  canAutoRoleRunCommands,
   commandDeniedHintOf,
   isMissingShellText,
   rerouteHintOf,
 } from './roleTools';
+export {
+  AUTO_CAPABILITIES,
+  AUTO_ROLE_CAPABILITIES,
+  roleHasCapability,
+  rolesWithCapabilityOf,
+  type AutoCapability,
+} from './roleCapabilities';
+export type { RoleToolFlags } from './roleToolFlags';
 export {
   closingAfterNudge,
   composeCloseNudgeKickoff,

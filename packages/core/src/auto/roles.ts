@@ -51,7 +51,8 @@ export const AUTO_ROLE_WHEN = {
   implementer: 'change source code and commit it when no narrower role fits',
   tester: 'write or fix tests for a named behavior',
   docs: 'write documentation, a README or a changelog',
-  scribe: 'open the pull request; `"merge":true` if goal or guidance asks to merge',
+  scribe:
+    'write pull request text, comments and replies, which the app publishes; `"merge":true` if goal or guidance asks to merge',
   'ci-fixer': 'fix a failing check and commit it, never push',
   rewriter: 'rewrite or tidy the commit history of the branch: squash, reword, reorder or split',
 } as const satisfies Readonly<Record<AutoDelegationRole, string>>;

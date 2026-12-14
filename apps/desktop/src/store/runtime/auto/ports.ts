@@ -2,6 +2,8 @@ import type {
   AutoDelegationRole,
   BranchFacts,
   CheckReport,
+  HostAction,
+  HostActionOutcome,
   KnownPullRequest,
   LeadEditPart,
   MountNote,
@@ -304,6 +306,13 @@ export type PublishScribeParams = Readonly<{
   isDraft: boolean;
 }>;
 
+export type PerformHostActionParams = Readonly<{
+  sessionId: SessionId;
+  mountId: string;
+  action: HostAction;
+  key: string;
+}>;
+
 export type TurnOnAutoMergeParams = Readonly<{
   sessionId: SessionId;
   mountId: string;
@@ -499,6 +508,7 @@ export type AutoPorts = Readonly<{
   isRunLive: (params: IsRunLiveParams) => Promise<boolean>;
   readRunOutcome: (params: ReadRunOutcomeParams) => Promise<RunOutcome | null>;
   publishScribePullRequest: (params: PublishScribeParams) => Promise<ScribePublication>;
+  performHostAction: (params: PerformHostActionParams) => Promise<HostActionOutcome>;
   turnOnAutoMerge: (params: TurnOnAutoMergeParams) => Promise<TurnOnAutoMergeOutcome>;
   pushBranch: (params: PushBranchParams) => Promise<PushBranchOutcome>;
   createBackup: (params: CreateBackupParams) => Promise<string>;

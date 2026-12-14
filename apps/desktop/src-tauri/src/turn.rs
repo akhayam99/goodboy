@@ -167,6 +167,8 @@ pub struct SpawnArgs {
     #[serde(default)]
     pub launch_guard: Option<crate::providers::launch_guard::LaunchGuardArgs>,
     #[serde(default)]
+    pub role_tools: Option<crate::providers::role_tools::RoleToolsArgs>,
+    #[serde(default)]
     pub delivery_id: Option<String>,
     #[serde(default)]
     pub has_admission: bool,
@@ -252,6 +254,7 @@ pub(crate) struct SpawnOneArgs<'a> {
     pub can_reach_pull_request: bool,
     pub excludes_tmp: bool,
     pub launch_guard: Option<&'a crate::providers::launch_guard::LaunchGuardArgs>,
+    pub role_tools: Option<&'a crate::providers::role_tools::RoleToolsArgs>,
     pub claude_mcp_config: Option<&'a str>,
 }
 
@@ -819,6 +822,7 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
             can_reach_pull_request: args.can_reach_pull_request,
             excludes_tmp: args.excludes_tmp,
             launch_guard: args.launch_guard.as_ref(),
+            role_tools: args.role_tools.as_ref(),
             claude_mcp_config: claude_mcp_config.as_deref().and_then(|path| path.to_str()),
         },
     );
@@ -1442,6 +1446,7 @@ mod tests {
             can_reach_pull_request: false,
             excludes_tmp: false,
             launch_guard: None,
+            role_tools: None,
             claude_mcp_config: None,
         };
         assert_eq!(args.run_id, "run-1");
@@ -1487,6 +1492,7 @@ mod tests {
             can_reach_pull_request: false,
             excludes_tmp: false,
             launch_guard: None,
+            role_tools: None,
             claude_mcp_config: None,
         }
     }

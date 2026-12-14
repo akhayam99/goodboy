@@ -1,6 +1,6 @@
 import { isNullableString } from '../../shared/utils/isNullableString';
 import { invokeCommand } from '../../shared/lib/invokeCommand';
-import type { LaunchGuardRules } from '@goodboy/core/auto';
+import type { LaunchGuardRules, RoleToolFlags } from '@goodboy/core/auto';
 import {
   createJsonLineAssembler,
   type AcpRun,
@@ -131,6 +131,7 @@ type SpawnArgs = {
   readonly canReachPullRequest?: boolean;
   readonly excludesTmp?: boolean;
   readonly launchGuard?: LaunchGuardRules;
+  readonly roleTools?: RoleToolFlags;
   readonly hasAdmission?: boolean;
   readonly writerLease?: {
     readonly path: string;

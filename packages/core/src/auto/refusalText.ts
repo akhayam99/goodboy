@@ -41,7 +41,8 @@ export const AUTO_REFUSAL_TEXT = {
   not_paused: 'That agent is not waiting for an answer.',
   no_run: 'There is no turn to attach this to.',
   retry_unavailable: 'That agent cannot be retried right now.',
-  role_lacks_shell: 'That role has no shell, so it cannot run the commands of the task.',
+  role_lacks_shell:
+    'That role does not have the capability the task needs, so nothing was started.',
   role_narrower:
     'A narrower role fits this task. Send it to that role, or keep yours with "roleReason".',
   crew_too_big:

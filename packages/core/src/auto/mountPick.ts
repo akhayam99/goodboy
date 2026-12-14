@@ -133,13 +133,13 @@ export const pickAutoMount = ({
     if (usable.length > 1) {
       return refuse({
         code: 'mount_ambiguous',
-        message: `A ${role} changes files and more than one mount fits, so name the one it works in. If the request does not say which, ask the user.`,
+        message: `A ${role} works in a mount and more than one mount fits, so name the one it works in. If the request does not say which, ask the user.`,
         mounts,
       });
     }
     return refuse({
       code: 'mount_missing',
-      message: `A ${role} changes files and no folder is attached yet. The project the task names is attached, or the user picks the folder.`,
+      message: `A ${role} works in a mount and no folder is attached yet. The project the task names is attached, or the user picks the folder.`,
       mounts,
     });
   }

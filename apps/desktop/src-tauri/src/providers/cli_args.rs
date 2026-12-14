@@ -1,3 +1,4 @@
+use super::role_tools::{grant_only, RoleToolsArgs};
 use super::spec::{cli_of_binary_name, spec_of};
 use crate::aux_spawn::CLAUDE_SETTING_SOURCES;
 use crate::turn::SpawnOneArgs;
@@ -443,15 +444,15 @@ pub(crate) enum RoleAccess {
     Writer,
 }
 
-const READ_ONLY_ROLES: &[&str] = &["scout", "planner", "investigator", "reviewer", "auto"];
-const WRITER_ROLES: &[&str] = &[
-    "implementer",
-    "tester",
-    "docs",
+const READ_ONLY_ROLES: &[&str] = &[
+    "scout",
+    "planner",
+    "investigator",
+    "reviewer",
     "scribe",
-    "ci-fixer",
-    "rewriter",
+    "auto",
 ];
+const WRITER_ROLES: &[&str] = &["implementer", "tester", "docs", "ci-fixer", "rewriter"];
 const READ_ONLY_CLAUDE_TOOLS: &str = "Read,Grep,Glob";
 const NATIVE_SUBAGENT_TOOLS: &[&str] = &["Task", "Agent"];
 const READ_ONLY_DENIED_TOOLS: &[&str] = &["Bash", "Edit", "Write", "MultiEdit", "NotebookEdit"];
@@ -494,14 +495,29 @@ fn is_scoped_read_grant(grant: &str) -> bool {
 
 fn claude_allowed_tools(args: &SpawnOneArgs<'_>, access: Option<RoleAccess>) -> Vec<String> {
     if access == Some(RoleAccess::ReadOnly) {
-        return args
+        let mut grants: Vec<String> = args
             .allowed_tools
             .iter()
             .filter(|grant| is_scoped_read_grant(grant))
             .cloned()
             .collect();
+        if let Some(role_tools) = grant_only_tools_of(args) {
+            grants.extend(role_tools.allowed.iter().cloned());
+        }
+        return grants;
     }
     args.allowed_tools.to_vec()
+}
+
+fn role_tools_of<'a>(args: &SpawnOneArgs<'a>) -> Option<&'a RoleToolsArgs> {
+    if args.confined_role == Some("auto") {
+        return None;
+    }
+    args.role_tools
+}
+
+fn grant_only_tools_of<'a>(args: &SpawnOneArgs<'a>) -> Option<&'a RoleToolsArgs> {
+    grant_only(role_tools_of(args))
 }
 
 fn confinement_of(args: &SpawnOneArgs<'_>) -> Option<RoleAccess> {
@@ -524,6 +540,9 @@ fn effective_permission_mode<'a>(
         }
         return "default";
     }
+    if cli == Cli::Claude && grant_only_tools_of(args).is_some_and(RoleToolsArgs::has_shell) {
+        return "default";
+    }
     if access == Some(RoleAccess::ReadOnly) {
         return "plan";
     }
@@ -542,7 +561,10 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
     let Some(cli) = Cli::of_binary(binary) else {
         return Vec::new();
     };
-    let access = confinement_of(args);
+    let access = match grant_only_tools_of(args).is_some() {
+        true => Some(RoleAccess::ReadOnly),
+        false => confinement_of(args),
+    };
     let permission_mode =
         effective_permission_mode(EffectivePermissionModeParams { cli, args, access });
     match cli {
@@ -783,7 +805,10 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
             v.extend(effort_args(cli, args.effort));
             if access == Some(RoleAccess::ReadOnly) {
                 v.push("--tools".to_string());
-                v.push(READ_ONLY_CLAUDE_TOOLS.to_string());
+                v.push(match grant_only_tools_of(args) {
+                    Some(role_tools) => role_tools.tools.join(","),
+                    None => READ_ONLY_CLAUDE_TOOLS.to_string(),
+                });
             }
             let mut allowed_tools = claude_allowed_tools(args, access);
             let has_mcp_config = args.claude_mcp_config.is_some();
@@ -804,7 +829,16 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                 disallowed_tools.extend(NATIVE_SUBAGENT_TOOLS.iter().map(|tool| tool.to_string()));
             }
             if access == Some(RoleAccess::ReadOnly) {
-                disallowed_tools.extend(READ_ONLY_DENIED_TOOLS.iter().map(|tool| tool.to_string()));
+                let has_shell = grant_only_tools_of(args).is_some_and(RoleToolsArgs::has_shell);
+                disallowed_tools.extend(
+                    READ_ONLY_DENIED_TOOLS
+                        .iter()
+                        .filter(|tool| !(has_shell && **tool == "Bash"))
+                        .map(|tool| tool.to_string()),
+                );
+            }
+            if let Some(role_tools) = role_tools_of(args) {
+                disallowed_tools.extend(role_tools.denied.iter().cloned());
             }
             if args.is_auto_child {
                 disallowed_tools
@@ -1078,6 +1112,7 @@ mod tests {
             can_reach_pull_request: false,
             excludes_tmp: false,
             launch_guard: None,
+            role_tools: None,
             claude_mcp_config: Some("/tmp/goodboy-claude-mcp/run.json"),
         }
     }
@@ -1292,6 +1327,85 @@ mod tests {
                 Some("plan")
             );
         }
+    }
+
+    fn role_tools(is_grant_only: bool) -> RoleToolsArgs {
+        RoleToolsArgs {
+            tools: strings(&["Read", "Grep", "Glob", "Bash"]),
+            allowed: strings(&["Bash(git diff:*)", "Bash(gh pr comment:*)"]),
+            denied: strings(&["Bash(gh pr merge:*)"]),
+            is_grant_only,
+        }
+    }
+
+    #[test]
+    fn a_grant_only_role_gets_its_tools_grants_and_denials_from_the_table() {
+        let allowed = strings(&["Bash(rm:*)", "Read(src/**)"]);
+        let table = role_tools(true);
+        for role in ["reviewer", "scribe"] {
+            let mut args = spawn_args("bypassPermissions", Some(role), &allowed, &[], &[]);
+            args.role_tools = Some(&table);
+            let argv = turn_args("claude", &args);
+            assert_eq!(
+                value_after(&argv, "--tools").as_deref(),
+                Some("Read,Grep,Glob,Bash"),
+                "{role}"
+            );
+            assert_eq!(
+                value_after(&argv, "--permission-mode").as_deref(),
+                Some("default"),
+                "{role}"
+            );
+            let granted = value_after(&argv, "--allowedTools").expect("allow list");
+            assert!(
+                granted.starts_with("Read(src/**),Bash(git diff:*),Bash(gh pr comment:*)"),
+                "{role}"
+            );
+            assert!(!granted.contains("Bash(rm:*)"), "{role}");
+            let denied = value_after(&argv, "--disallowedTools").expect("deny list");
+            let entries: Vec<&str> = denied.split(',').collect();
+            assert!(entries.contains(&"Bash(gh pr merge:*)"), "{role}");
+            assert!(entries.contains(&"Edit"), "{role}");
+            assert!(!entries.contains(&"Bash"), "{role}");
+        }
+    }
+
+    #[test]
+    fn a_writer_role_keeps_its_tools_and_takes_only_the_denials_of_the_table() {
+        let table = RoleToolsArgs {
+            denied: strings(&["Bash(gh pr merge:*)"]),
+            ..RoleToolsArgs::default()
+        };
+        let mut args = spawn_args("acceptEdits", Some("implementer"), &[], &[], &[]);
+        args.role_tools = Some(&table);
+        let argv = turn_args("claude", &args);
+        assert!(!argv.contains(&"--tools".to_string()));
+        assert_eq!(
+            value_after(&argv, "--permission-mode").as_deref(),
+            Some("acceptEdits")
+        );
+        let denied = value_after(&argv, "--disallowedTools").expect("deny list");
+        assert!(denied
+            .split(',')
+            .any(|entry| entry == "Bash(gh pr merge:*)"));
+        assert!(!denied.split(',').any(|entry| entry == "Edit"));
+    }
+
+    #[test]
+    fn the_lead_and_other_providers_never_take_the_role_table() {
+        let table = role_tools(true);
+        let mut lead = spawn_args("default", Some("auto"), &[], &[], &[]);
+        lead.role_tools = Some(&table);
+        let argv = turn_args("claude", &lead);
+        assert_eq!(
+            value_after(&argv, "--tools").as_deref(),
+            Some("Read,Grep,Glob")
+        );
+        let mut codex = spawn_args("bypassPermissions", Some("scribe"), &[], &[], &[]);
+        codex.role_tools = Some(&table);
+        let argv = turn_args("codex", &codex);
+        assert!(!argv.iter().any(|arg| arg.contains("Bash")));
+        assert_eq!(value_after(&argv, "-s").as_deref(), Some("read-only"));
     }
 
     #[test]
@@ -1896,12 +2010,18 @@ mod tests {
             .find("AUTO_WRITER_ROLES = [")
             .expect("AUTO_WRITER_ROLES in core");
         let end = start + source[start..].find(']').expect("end of the list");
-        let mut core: Vec<&str> = source[start..end].split('\'').skip(1).step_by(2).collect();
+        let mut core: Vec<&str> = source[start..end]
+            .split('\'')
+            .skip(1)
+            .step_by(2)
+            .filter(|role| *role != "scribe")
+            .collect();
         let mut rust: Vec<&str> = WRITER_ROLES.to_vec();
         core.sort_unstable();
         rust.sort_unstable();
         assert_eq!(core, rust);
-        for role in ["scribe", "ci-fixer", "rewriter"] {
+        assert_eq!(role_access("scribe"), Some(RoleAccess::ReadOnly));
+        for role in ["ci-fixer", "rewriter"] {
             assert_eq!(role_access(role), Some(RoleAccess::Writer));
             let args = spawn_args("acceptEdits", Some(role), &[], &[], &[]);
             let argv = turn_args("claude", &args);

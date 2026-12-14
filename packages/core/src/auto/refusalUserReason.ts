@@ -34,7 +34,7 @@ export const AUTO_REFUSAL_USER_REASON = {
   not_paused: "that agent isn't waiting for an answer",
   no_run: 'that agent has no run to continue',
   retry_unavailable: "that work can't be retried",
-  role_lacks_shell: 'the role it chose cannot run commands',
+  role_lacks_shell: 'the role it chose cannot do what the task asks',
   role_narrower: 'a narrower role fits the task',
   crew_too_big: 'it asked for more agents than the work needs',
   second_not_ok: 'a light agent came back not ok twice',

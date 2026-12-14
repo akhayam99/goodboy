@@ -32,6 +32,7 @@ import { codexMeasuredUsage } from './codexMeasuredUsage';
 import { copilotTurnUsage } from './copilotTurnUsage';
 import type { GetFn, SetFn } from './types';
 import { confinedRoleOf, READ_ONLY_ANSWER_ROLE } from './confinedRoleOf';
+import { roleToolsOf } from './roleTools/roleToolsOf';
 import { isAutoChildTurn } from './isAutoChildTurn';
 import { canReachPullRequest } from './reach/canReachPullRequest';
 import { readReachSources } from './reach/readReachSources';
@@ -113,6 +114,8 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
     workspaceId: session.workspaceId,
     agentId: activeAgentId,
   });
+  const isAutoChild = isAutoChildTurn({ input: ctx.input, confinedRole, childTurn: ctx.childTurn });
+  const roleTools = roleToolsOf({ confinedRole, isAutoChild });
   const childGuard = ctx.childTurn?.guard ?? null;
   const launchGuard = childGuard === null ? null : launchGuardRulesOf({ guard: childGuard });
   for await (const rawEvent of runTurn(
@@ -140,9 +143,8 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       ...(ctx.input.deliveryId !== undefined && { deliveryId: ctx.input.deliveryId }),
       ...(ctx.hasAdmission && { hasAdmission: true }),
       ...((isolatedCopyPath !== null || isScribeTurn) && { blocksPush: true }),
-      ...(isAutoChildTurn({ input: ctx.input, confinedRole, childTurn: ctx.childTurn }) && {
-        isAutoChild: true,
-      }),
+      ...(isAutoChild && { isAutoChild: true }),
+      ...(roleTools !== null && { roleTools }),
       ...(canReachPullRequest({
         goal: session.goal,
         content: ctx.input.content,

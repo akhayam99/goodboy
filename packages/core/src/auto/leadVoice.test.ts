@@ -10,7 +10,7 @@ import { READING_ORDER_RULE } from './readingOrderRule';
 import { AUTO_REFUSAL_TEXT } from './refusalText';
 import { AUTO_REFUSAL_USER_REASON } from './refusalUserReason';
 import { AUTO_DELEGATION_ROLES } from './roles';
-import { rerouteHintOf, roleCannotRunCommandsMessage } from './roleTools';
+import { rerouteHintOf, roleLacksCapabilityMessage } from './roleTools';
 
 const THIRD_PARTY_RE = /\bGoodboy\b|\bGOODBOY\b|\bAuto\b/;
 const LEVELS = [1, 2, 3, 4, 5] as const;
@@ -99,7 +99,7 @@ describe('the Lead voice', () => {
       READING_ORDER_RULE,
       AUTO_RESTART_NOTICE,
       autoCapabilityTable(),
-      roleCannotRunCommandsMessage({ role: 'scout', match: 'git log' }),
+      roleLacksCapabilityMessage({ role: 'scout', capability: 'runChecks', match: 'git log' }),
       rerouteHintOf({ role: 'scout' }),
       rerouteHintOf({ role: 'scout', need: 'writer' }),
     ];

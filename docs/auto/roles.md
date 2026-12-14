@@ -2,15 +2,15 @@
 
 > **Read this when** you change how a Lead chooses a role for a child: the
 > capability table in its prompt, the role fit check, the
-> Scribe and the Rewriter, what a read-only role may be asked to run, or the
-> branch facts a scout gets. **Not for** what a role is
+> Scribe and the Rewriter, what each role may be asked to do (the capability
+> table), or the branch facts a scout gets. **Not for** what a role is
 > ([concepts.md](../concepts.md)) or which provider a child runs on
 > ([providers.md](providers.md)).
 
 ## Prompt rules
 
 These are prompt rules: a test proves the prompt holds each row, not that the
-model follows it. Role fit and the shell check are what the code enforces.
+model follows it. Role fit and the capability check are what the code enforces.
 
 ### CAPABILITY TABLE
 
@@ -20,11 +20,11 @@ generated from `AUTO_ROLE_WHEN`, one line per role, so no role joins without one
 diagnosing a failure to an Investigator, tests to a Tester, text about code to
 Docs, code changes to an Implementer when no narrower role fits, the pull request
 to a Scribe, a failing check to a CI fixer. A role the Lead cannot start yet (the
-Rewriter, `AUTO_CLOSED_ROLES`) has no row. The lines above the rows say which
-roles change files and which have a shell (`AUTO_COMMAND_ROLES`), that the
-narrowest role wins, that an implementer is the fallback and comes back once
+Rewriter, `AUTO_CLOSED_ROLES`) has no row. The line above the rows says that
+the narrowest role wins, that an implementer is the fallback and comes back once
 when a narrower role fits (`roleReason` keeps it), and that a reviewer always
-joins a force push. The prompt stays under 1,500 words at every level, which
+joins a force push. Under the rows come the capability lines, written from the
+table below (`roleCapabilityLinesOf`). The prompt stays under 1,500 words at every level, which
 `leadVoice.test.ts` holds.
 
 The Lead reads the code itself and sends a small change to one light writer
@@ -87,8 +87,8 @@ file that was already dirty is not seen. A Reviewer that failed, was stopped, wa
 
 ## Scribe and Rewriter
 
-Scribe, CI fixer and Rewriter are writers (m232 widens the role CHECK of
-`auto_delegations`; Rust `WRITER_ROLES` holds them).
+Scribe, CI fixer and Rewriter are delegation roles (m232 widens the role CHECK of
+`auto_delegations`).
 
 A Rewriter cannot start: its turn needs the copy the History flow prepares
 (`leaseTurnWriter` throws without a `historyRewriters` binding). So
@@ -97,8 +97,13 @@ tells Auto to use an Implementer with `publish: {mode: "force"}`. Goodboy checks
 the tree, keeps a backup and asks you to confirm the force push; it does not
 check each rewritten commit ([pushing.md](pushing.md#a-force-push)).
 
-A Scribe writes `<<pr-title>>` and `<<pr-body>>` and never runs gh. When it ends
-completed, `finishAttempt` calls the `publishScribePullRequest` port, through
+A Scribe writes `<<pr-title>>` and `<<pr-body>>`, and marked host actions: `<<pr-comment>>text<</pr-comment>>`,
+`<<thread-reply id="PRRT_...">>text<</thread-reply>>` and `<<thread-resolve id="PRRT_...">><</thread-resolve>>`.
+It never writes to the host itself: Goodboy publishes each action through the mount's host with the workspace
+credential (`performHostAction`, GitHub first; GitLab and Bitbucket report the action as unsupported). Each action
+carries a key over the tree, the action, its target and its body, written as a marker in the comment, so a retry finds
+it and does nothing. The Lead reads one line per action. A Scribe that ends with host actions and no title or body
+succeeds; one that ends with neither fails. When it ends completed with text, `finishAttempt` calls the `publishScribePullRequest` port, through
 `resumeScribePullRequest` and `openScribePullRequest`, the Branch page's path
 (draft, the repository's base, never a second request on a branch that has one).
 
@@ -110,23 +115,56 @@ completed, `finishAttempt` calls the `publishScribePullRequest` port, through
   `origin/main` opens against `main`.
 - The push and pull request rows can hold it ([publish.md](publish.md)).
 
-## Read-only roles and commands
+## What each role may do
 
-Only a writer has a shell. Scout, Planner, Investigator and Reviewer run with
-`Read,Grep,Glob` (`READ_ONLY_ROLES` in `cli_args.rs`).
-`packages/core/src/auto/roleTools.ts` holds that fact for Auto: each role line
-says whether it has a shell, and a task that runs a command goes only to one
-that does.
+One table, `AUTO_ROLE_CAPABILITIES` in `packages/core/src/auto/roleCapabilities.ts`,
+says which capabilities each role holds. Every other rule reads it.
 
-`resolveDelegateChild` enforces it through `autoShellRefusalOf`. A read-only
-role whose task, done-when or expected output names a command (`git log`,
-`pnpm test`, `git -C`, `npx`, "run the tests", "verify the tests pass", a range
-such as `a1b2c3d4e..HEAD`, or an output only git gives, such as a trailer or
-whether the remote branch exists) is refused `role_lacks_shell`, and nothing is
-written. "make sure" and "make the change" are not commands; `make all` in
-backticks or after "run" is. The message lists
-the roles that run commands (`AUTO_COMMAND_ROLES`: never a closed role, never
-the scribe) and quotes the match (`commandMentionOf`). A revise is not checked.
+| Capability     | What it is                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| `readFiles`    | Read files                                                                                                |
+| `search`       | Grep and Glob                                                                                             |
+| `readCommands` | `git log`, `diff`, `show`, `status`, `branch`, `ls-remote`; `gh pr view`, `gh pr diff`, `gh api` (GET)    |
+| `editFiles`    | Edit, Write, MultiEdit, NotebookEdit                                                                      |
+| `runChecks`    | Tests, lint, typecheck and build scripts                                                                  |
+| `commit`       | Stage and commit                                                                                          |
+| `pushBranch`   | Push the branch, only through the publish path and its lease; a raw `git push` is always denied           |
+| `writeToHost`  | Write pull request text, comments and thread replies; Goodboy publishes them, the role has no shell write |
+| `merge`        | No role holds it                                                                                          |
+
+| Role                                          | Holds                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| scout, reviewer                               | `readFiles`, `search`, `readCommands`                                                       |
+| planner, investigator                         | `readFiles`, `search`                                                                       |
+| implementer, tester, docs, CI fixer, rewriter | `readFiles`, `search`, `readCommands`, `editFiles`, `runChecks`, `commit`, `pushBranch`     |
+| scribe                                        | `readFiles`, `search`, `readCommands`, `writeToHost` (published by Goodboy, no shell write) |
+| the Lead                                      | Not in the table: it keeps `Read`, `Grep`, `Glob` and no shell                              |
+
+Enforcement reads the table in two places.
+
+- **Tool flags.** `roleToolFlagsOf` turns a role's row into the Claude flags of
+  its turn: a tool list, `--allowedTools` Bash patterns for what it holds and
+  `--disallowedTools` patterns for what it does not (`git commit` and the other
+  index and history commands without `commit`; `gh pr edit`, `gh pr comment`,
+  every `gh api` write flag and `graphql` for every role; `git --output` and every
+  `git branch` form but a listing for a role without `editFiles`; `gh pr merge`
+  for all). A role without
+  `editFiles` gets `--tools Read,Grep,Glob` plus `Bash` when it holds a command
+  capability, and runs in `default` mode, so a command no pattern allows is
+  refused. `readTurnStream` sends the flags as `roleTools` for an Auto child
+  turn only (`roleToolsOf`); `providers/cli_args.rs` applies them on Claude and
+  never for the Lead. Other CLIs keep their read-only mode, so a reading role has
+  no shell there and returns `needs="shell"`.
+- **Admission.** `resolveDelegateChild` checks each child's task, done-when and
+  expected output with `autoNeedRefusalOf`. `commandNeedsOf` reads every command
+  the text asks for and maps each to the capability it needs (`git log` to
+  `readCommands`, `pnpm test`, "run the tests" and "verify the tests pass" to
+  `runChecks`, `git commit` to `commit`, `gh pr comment` and a `gh api` with `-f`, `-F`, `--field`,
+  `--raw-field`, `--input` or a method other than GET to `writeToHost`,
+  `gh pr merge` to `merge`; only the clause of the command counts). The first one the role does not hold is refused
+  `role_lacks_shell`, nothing is written, and the message names the roles that hold
+  it (`rolesWithCapabilityOf`) and quotes the phrase. A merge names no role: it is
+  `"merge":true` on the scribe. A revise is not checked.
 
 - A command inside a prohibition does not count: no, never, not, don't, without,
   skip or avoid (and `non`, `senza`, `mai`) within six words before it in the
@@ -134,9 +172,10 @@ the scribe) and quotes the match (`commandMentionOf`). A revise is not checked.
 - A clause ends at `.`, `!`, `?`, `;`, `:`, a new line, "but", "then", "instead",
   or a comma followed by "run" or "execute", so "Do not run git log, run pnpm
   test" counts `pnpm test`. The scan is a linear walk.
+- "make sure" and "make the change" are not commands; `make all` in backticks or
+  after "run" is.
 
-There is no read-only shell role yet: a read-only check goes to a writer with
-"read only, change nothing" in the task. A child that returns with
+A child that returns with
 `needs="writer"` gets `needs_writer`, and its result tells Auto to hand the same
 task once to a role that can. A child that returns with `needs="shell"` gets one
 of two reasons, told by its role (`returnReasonOf`): a role with no shell
@@ -152,11 +191,10 @@ over, checked by the same refusal.
 
 ## Branch facts for a scout
 
-A scout cannot run `git log` or `gh pr view`, and a shell for a read-only role
-would give the Auto root one too (they share the tool policy). So a scout spec
-may carry `"facts":["<mount id>"]`, up to `AUTO_FACTS_MOUNTS_MAX` (4). A question
-about a pull request's state goes to a scout, never a writer, and the
-`role_lacks_shell` message says so.
+A scout may run `git log` or `gh pr view` itself, but facts read for it before it
+starts cost no turn. So a scout spec may carry `"facts":["<mount id>"]`, up to
+`AUTO_FACTS_MOUNTS_MAX` (4). A question about a pull request's state goes to a
+scout, never a writer, and the refusal for `readCommands` says so.
 
 `resolveDelegateChild` calls `gatherBranchFacts` before the kickoff. Per mount
 the `readBranchFacts` port reads the commits since the base, the pull or merge

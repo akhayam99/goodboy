@@ -5,6 +5,8 @@ import {
   type ResultPullRequest,
 } from '@goodboy/core/auto';
 import { delegationRoleOf } from '../attemptEnvelope';
+import { extractScribeText } from '@goodboy/core/context';
+import { scribeHostActionsOf } from '../asks/scribeHostActionsOf';
 import { scribePublicationOf } from '../asks/scribePublicationOf';
 import type { PlainOutcome, PlainOutcomeParams } from './plainOutcomeOf';
 
@@ -33,6 +35,15 @@ const withLeadLine = ({ declared, line }: LeadLineParams): DelegationResultV1['d
   };
 };
 
+type TextParams = {
+  readonly text: string;
+};
+
+const hasScribeText = ({ text }: TextParams): boolean => {
+  const output = extractScribeText(text);
+  return output.prTitle !== null || output.prBody !== null;
+};
+
 export const publishedOutcomeOf = async ({
   params,
   envelope,
@@ -47,6 +58,28 @@ export const publishedOutcomeOf = async ({
     typeof mountId === 'string';
   if (!isPublishable) {
     return { ...plain, declared: envelope.declared, pullRequest: null };
+  }
+  const actions = await scribeHostActionsOf({
+    ctx,
+    tree,
+    mountId,
+    assistantText: ended.assistantText,
+  });
+  const isHostOnly = actions.line !== null && !hasScribeText({ text: ended.assistantText });
+  if (isHostOnly && actions.isFailed) {
+    return {
+      outcome: 'failed',
+      reason: actions.line ?? '',
+      declared: envelope.declared,
+      pullRequest: null,
+    };
+  }
+  if (isHostOnly) {
+    return {
+      ...plain,
+      declared: withLeadLine({ declared: envelope.declared, line: actions.line ?? '' }),
+      pullRequest: null,
+    };
   }
   const published = await scribePublicationOf({
     ctx,
@@ -66,7 +99,10 @@ export const publishedOutcomeOf = async ({
   }
   return {
     ...plain,
-    declared: withLeadLine({ declared: envelope.declared, line: published.line }),
+    declared: withLeadLine({
+      declared: envelope.declared,
+      line: actions.line === null ? published.line : `${published.line}. ${actions.line}`,
+    }),
     pullRequest: published.pullRequest,
     raisedPush: published.raisedPush,
   };

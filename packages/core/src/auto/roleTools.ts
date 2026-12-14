@@ -1,9 +1,11 @@
 import {
-  AUTO_WRITER_ROLES,
-  isAutoRoleStartable,
-  isAutoWriterRole,
-  type AutoDelegationRole,
-} from './roles';
+  AUTO_CAPABILITY_SUMMARY,
+  AUTO_READ_GIT_VERBS,
+  roleHasCapability,
+  rolesWithCapabilityOf,
+  type AutoCapability,
+} from './roleCapabilities';
+import type { AutoDelegationRole } from './roles';
 
 const COMMAND_TOOL_RE = /\b(?:git|gh|npm|pnpm|yarn|cargo|docker|kubectl|curl)[ \t]+[a-z][a-z-]*/i;
 const MAKE_COMMAND_RE =
@@ -32,15 +34,6 @@ type RoleParams = {
 type TextParams = {
   readonly text: string;
 };
-
-export const canAutoRoleRunCommands = ({ role }: RoleParams): boolean => isAutoWriterRole({ role });
-
-const AUTO_TEXT_ONLY_ROLES = ['scribe'] as const satisfies ReadonlyArray<AutoDelegationRole>;
-
-export const AUTO_COMMAND_ROLES: ReadonlyArray<AutoDelegationRole> = AUTO_WRITER_ROLES.filter(
-  (role) =>
-    isAutoRoleStartable({ role }) && !AUTO_TEXT_ONLY_ROLES.some((textOnly) => textOnly === role),
-);
 
 const NEGATION_WORDS: ReadonlySet<string> = new Set([
   'no',
@@ -129,39 +122,116 @@ const isNegatedMention = ({ text, at }: NegatedParams): boolean => {
   return false;
 };
 
-const COMMAND_MENTION_PATTERNS: ReadonlyArray<RegExp> = [
-  COMMAND_TOOL_RE,
-  MAKE_COMMAND_RE,
-  EXPLICIT_MAKE_RE,
-  TOOL_FOLDER_RE,
-  RUNNER_RE,
-  RUN_COMMAND_RE,
-  VERIFY_RUN_RE,
-  LS_REMOTE_RE,
-  COMMIT_RANGE_RE,
-  GIT_OUTPUT_RE,
+const GIT_FOLDER = String.raw`git[ \t]+(?:-c[ \t]+\S+[ \t]+)?`;
+const READ_GIT_RE = new RegExp(`^${GIT_FOLDER}(?:${AUTO_READ_GIT_VERBS.join('|')})\\b`);
+const PUSH_GIT_RE = new RegExp(`^${GIT_FOLDER}push\\b`);
+const OTHER_GIT_RE = new RegExp(`^${GIT_FOLDER}[a-z]`);
+const MERGE_HOST_RE = /^gh[ \t]+(?:pr[ \t]+merge\b|api\b[^\n]*\/merge\b)/;
+const API_WRITE_RE =
+  /^gh[ \t]+api\b[^\n]*(?:[ \t](?:-f|--field|--raw-field|--input)|[ \t](?:-x|--method)[ \t=]*(?!get\b)[a-z]|[ \t]graphql\b)/;
+const WRITE_HOST_RE =
+  /^gh[ \t]+(?:pr[ \t]+(?:create|edit|comment|review|close|reopen|ready)\b|issue[ \t]+[a-z]+\b)/;
+const READ_HOST_RE = /^gh[ \t]+(?:pr[ \t]+(?:view|diff)\b|api\b)/;
+
+type CapabilityRule = {
+  readonly re: RegExp;
+  readonly capability: AutoCapability;
+};
+
+const HOST_AND_GIT_RULES: ReadonlyArray<CapabilityRule> = [
+  { re: MERGE_HOST_RE, capability: 'merge' },
+  { re: WRITE_HOST_RE, capability: 'writeToHost' },
+  { re: API_WRITE_RE, capability: 'writeToHost' },
+  { re: PUSH_GIT_RE, capability: 'pushBranch' },
+  { re: READ_GIT_RE, capability: 'readCommands' },
+  { re: READ_HOST_RE, capability: 'readCommands' },
+  { re: OTHER_GIT_RE, capability: 'commit' },
 ];
 
-export const commandMentionOf = ({ text }: TextParams): string | null => {
-  let found: { readonly at: number; readonly phrase: string } | null = null;
+type MentionPattern = {
+  readonly re: RegExp;
+  readonly capability: AutoCapability | null;
+};
+
+const COMMAND_MENTION_PATTERNS: ReadonlyArray<MentionPattern> = [
+  { re: COMMAND_TOOL_RE, capability: null },
+  { re: TOOL_FOLDER_RE, capability: null },
+  { re: MAKE_COMMAND_RE, capability: 'runChecks' },
+  { re: EXPLICIT_MAKE_RE, capability: 'runChecks' },
+  { re: RUNNER_RE, capability: 'runChecks' },
+  { re: RUN_COMMAND_RE, capability: 'runChecks' },
+  { re: VERIFY_RUN_RE, capability: 'runChecks' },
+  { re: LS_REMOTE_RE, capability: 'readCommands' },
+  { re: COMMIT_RANGE_RE, capability: 'readCommands' },
+  { re: GIT_OUTPUT_RE, capability: 'readCommands' },
+];
+
+const NEED_WINDOW_CHARS = 120;
+const COMMAND_END_RE = /\.(?=\s|$)|[\n;&|]/;
+
+const clauseOf = ({ text }: TextParams): string => {
+  const end = text.search(COMMAND_END_RE);
+  return end < 0 ? text : text.slice(0, end);
+};
+
+type CapabilityOfParams = {
+  readonly text: string;
+  readonly at: number;
+};
+
+const capabilityOfMention = ({ text, at }: CapabilityOfParams): AutoCapability => {
+  const rest = clauseOf({ text: text.slice(at, at + NEED_WINDOW_CHARS) }).toLowerCase();
+  return HOST_AND_GIT_RULES.find((rule) => rule.re.test(rest))?.capability ?? 'runChecks';
+};
+
+export type CommandNeed = {
+  readonly phrase: string;
+  readonly capability: AutoCapability;
+};
+
+type Mention = CommandNeed & {
+  readonly at: number;
+  readonly end: number;
+};
+
+export const commandNeedsOf = ({ text }: TextParams): ReadonlyArray<CommandNeed> => {
+  const mentions: Mention[] = [];
   for (const pattern of COMMAND_MENTION_PATTERNS) {
-    for (const match of text.matchAll(new RegExp(pattern.source, `${pattern.flags}g`))) {
+    for (const match of text.matchAll(new RegExp(pattern.re.source, `${pattern.re.flags}g`))) {
       const at = match.index ?? 0;
-      if (found !== null && at >= found.at) {
-        break;
+      if (isNegatedMention({ text, at })) {
+        continue;
       }
-      if (!isNegatedMention({ text, at })) {
-        found = { at, phrase: match[0].trim() };
-        break;
-      }
+      mentions.push({
+        at,
+        end: at + match[0].length,
+        phrase: match[0].trim(),
+        capability: pattern.capability ?? capabilityOfMention({ text, at }),
+      });
     }
   }
-  return found === null ? null : found.phrase;
+  mentions.sort((left, right) =>
+    left.at === right.at ? right.end - left.end : left.at - right.at,
+  );
+  const needs: CommandNeed[] = [];
+  let lastEnd = 0;
+  for (const mention of mentions) {
+    if (mention.at < lastEnd) {
+      continue;
+    }
+    lastEnd = mention.end;
+    needs.push({ phrase: mention.phrase, capability: mention.capability });
+  }
+  return needs;
 };
+
+export const canAutoRoleRunCommands = ({ role }: RoleParams): boolean =>
+  roleHasCapability({ role, capability: 'runChecks' });
 
 export const isMissingShellText = ({ text }: TextParams): boolean => MISSING_SHELL_RE.test(text);
 
-type CommandMessageParams = RoleParams & {
+type LacksParams = RoleParams & {
+  readonly capability: AutoCapability;
   readonly match?: string | null;
 };
 
@@ -172,24 +242,41 @@ type MatchParams = {
 const matchSentenceOf = ({ match }: MatchParams): string =>
   match === null
     ? ''
-    : ` The task matched: \`${match}\`. Reword or drop that phrase if the task does not need the command run (a phrase after no, never or do not is not counted).`;
+    : ` The task matched: \`${match}\`. Reword or drop that phrase if the task does not need it (a phrase after no, never or do not is not counted).`;
 
-export const roleCannotRunCommandsMessage = ({
+const CAPABILITY_HINT: Readonly<Partial<Record<AutoCapability, string>>> = {
+  writeToHost:
+    ' A comment, a thread reply or a resolve is written by the scribe as a marked action, never by a shell command.',
+  runChecks: ' Say in the task that the check is read only.',
+  readCommands:
+    ' Commits, pull request, head commit, review thread and check facts of a branch need no command: a scout with "facts" naming the mounts has them read for it.',
+};
+
+export const roleLacksCapabilityMessage = ({
   role,
+  capability,
   match = null,
-}: CommandMessageParams): string =>
-  `${role} has no shell, so it cannot run commands such as git or tests. A task that runs commands goes to a role that can: ${AUTO_COMMAND_ROLES.join(', ')}. Say in the task that the check is read only. A task that only reads files can stay with ${role}: write it without command lines. Commits, pull request, head commit, review thread and check facts of a branch are not commands: a scout with "facts" naming the mounts has them read for it.${matchSentenceOf({ match })}`;
+}: LacksParams): string => {
+  const roles = rolesWithCapabilityOf({ capability });
+  const lacks = `${role} cannot ${AUTO_CAPABILITY_SUMMARY[capability]}.`;
+  const goesTo =
+    capability === 'merge'
+      ? 'No role merges by command: set "merge":true on the scribe that opens the pull request.'
+      : `A task that needs it goes to a role that can (${capability}): ${roles.join(', ')}.${CAPABILITY_HINT[capability] ?? ''}`;
+  return `${lacks} ${goesTo}${matchSentenceOf({ match })}`;
+};
 
-type ShellRefusalParams = RoleParams & {
+type NeedRefusalParams = RoleParams & {
   readonly texts: ReadonlyArray<string>;
 };
 
-export const autoShellRefusalOf = ({ role, texts }: ShellRefusalParams): string | null => {
-  if (canAutoRoleRunCommands({ role })) {
-    return null;
-  }
-  const match = commandMentionOf({ text: texts.join('\n') });
-  return match === null ? null : roleCannotRunCommandsMessage({ role, match });
+export const autoNeedRefusalOf = ({ role, texts }: NeedRefusalParams): string | null => {
+  const lacking = commandNeedsOf({ text: texts.join('\n') }).find(
+    (need) => !roleHasCapability({ role, capability: need.capability }),
+  );
+  return lacking === undefined
+    ? null
+    : roleLacksCapabilityMessage({ role, capability: lacking.capability, match: lacking.phrase });
 };
 
 type RerouteParams = RoleParams & {
@@ -197,11 +284,16 @@ type RerouteParams = RoleParams & {
 };
 
 export const rerouteHintOf = ({ role, need = 'shell' }: RerouteParams): string => {
-  const roles = AUTO_COMMAND_ROLES.filter((candidate) => candidate !== role).join(', ');
   if (need === 'writer') {
-    return `  it reads only and the task needs files changed. This is not the answer for the user: hand the same task once to a role that changes files (${roles}), with its report as input.`;
+    const writers = rolesWithCapabilityOf({ capability: 'editFiles' }).filter(
+      (candidate) => candidate !== role,
+    );
+    return `  it reads only and the task needs files changed. This is not the answer for the user: hand the same task once to a role that changes files (${writers.join(', ')}), with its report as input.`;
   }
-  return `  it had no shell tool, so the work did not run. This is not the answer for the user: hand the same task once to a role that can run commands (${roles}), and say the check is read only. Pull request, head commit, check and branch facts go to a scout whose "facts" names the mounts, not to a writer.`;
+  const runners = rolesWithCapabilityOf({ capability: 'runChecks' }).filter(
+    (candidate) => candidate !== role,
+  );
+  return `  it had no shell tool, so the work did not run. This is not the answer for the user: hand the same task once to a role that can run commands (${runners.join(', ')}), and say the check is read only. Pull request, head commit, check and branch facts go to a scout whose "facts" names the mounts, not to a writer.`;
 };
 
 export const commandDeniedHintOf = (): string =>

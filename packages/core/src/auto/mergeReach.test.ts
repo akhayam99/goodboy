@@ -29,7 +29,7 @@ describe('the workspace merging choice', () => {
     const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain(
-      '- scribe: open the pull request; `"merge":true` if goal or guidance asks to merge.',
+      '- scribe: write pull request text, comments and replies, which the app publishes; `"merge":true` if goal or guidance asks to merge.',
     );
     expect(prompt).toContain('Never release, deploy or publish');
   });

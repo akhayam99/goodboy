@@ -63,10 +63,11 @@ describe('the delegate rules and the model', () => {
 });
 
 describe('the pull request rule', () => {
-  it('sends a pull request to the scribe and never to a shell role', () => {
-    expect(buildAutoSystemPrompt({})).toContain(
-      'Only a scribe opens a pull request, through the app, never a role running `gh` or `git push`.',
-    );
+  it('gives the pull request and the host to the scribe alone', () => {
+    const prompt = buildAutoSystemPrompt({});
+    expect(prompt).toContain('- scribe: write pull request text');
+    expect(prompt).toContain('writeToHost: scribe');
+    expect(prompt).toContain('An agent never pushes');
   });
 });
 

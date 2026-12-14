@@ -1,37 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { parseChildClosing } from './closing';
-import { buildAutoSystemPrompt } from './prompt';
 import { buildDelegationResult, renderDelegationResult, type BuildResultParams } from './result';
+import { rolesWithCapabilityOf } from './roleCapabilities';
 import {
-  AUTO_COMMAND_ROLES,
-  autoShellRefusalOf,
-  canAutoRoleRunCommands,
-  commandMentionOf,
+  autoNeedRefusalOf,
+  commandNeedsOf,
   isMissingShellText,
   rerouteHintOf,
-  roleCannotRunCommandsMessage,
+  roleLacksCapabilityMessage,
 } from './roleTools';
-import {
-  AUTO_CLOSED_ROLES,
-  AUTO_DELEGATION_ROLES,
-  AUTO_WRITER_ROLES,
-  isAutoRoleStartable,
-} from './roles';
+import { AUTO_CLOSED_ROLES, AUTO_DELEGATION_ROLES } from './roles';
 
-describe('canAutoRoleRunCommands', () => {
-  it('gives a shell to the writer roles only', () => {
-    const withShell = AUTO_DELEGATION_ROLES.filter((role) => canAutoRoleRunCommands({ role }));
-    expect(withShell).toEqual([...AUTO_WRITER_ROLES]);
-    expect(AUTO_COMMAND_ROLES).toEqual(
-      AUTO_WRITER_ROLES.filter((role) => isAutoRoleStartable({ role }) && role !== 'scribe'),
-    );
-    expect(canAutoRoleRunCommands({ role: 'investigator' })).toBe(false);
-    expect(canAutoRoleRunCommands({ role: 'scout' })).toBe(false);
-    expect(canAutoRoleRunCommands({ role: 'implementer' })).toBe(true);
-  });
-});
+const firstPhraseOf = ({ text }: { readonly text: string }): string | null =>
+  commandNeedsOf({ text })[0]?.phrase ?? null;
 
-describe('commandMentionOf', () => {
+describe('commandNeedsOf', () => {
   it.each([
     'Run git log on the branch and git ls-remote on origin to compare them.',
     'Check what ls-remote returns for ledger-core.',
@@ -44,7 +27,7 @@ describe('commandMentionOf', () => {
     'Say whether the remote branch of notify-relay still exists.',
     'Check that the remote branch exists before the rewrite.',
   ])('flags a task that runs commands: %s', (text) => {
-    expect(commandMentionOf({ text })).not.toBeNull();
+    expect(commandNeedsOf({ text })).not.toEqual([]);
   });
 
   it.each([
@@ -55,7 +38,7 @@ describe('commandMentionOf', () => {
     'Wait... then read the file; deadbeef is not a commit here.',
     '',
   ])('leaves a task that only reads: %s', (text) => {
-    expect(commandMentionOf({ text })).toBeNull();
+    expect(commandNeedsOf({ text })).toEqual([]);
   });
 });
 
@@ -71,7 +54,7 @@ describe('a command named inside a prohibition', () => {
     'Non lanciare git push.',
     'Do not run the tests.',
   ])('is not a command to run: %s', (text) => {
-    expect(commandMentionOf({ text })).toBeNull();
+    expect(commandNeedsOf({ text })).toEqual([]);
   });
 
   it.each([
@@ -82,12 +65,12 @@ describe('a command named inside a prohibition', () => {
     ['Never push by hand but then git push the branch.', 'git push'],
     ['No node_modules here.\nThen run cargo build.', 'run cargo build'],
   ])('still counts the command that is asked for: %s', (text, match) => {
-    expect(commandMentionOf({ text })).not.toBeNull();
-    expect(commandMentionOf({ text })).toBe(match);
+    expect(commandNeedsOf({ text })).not.toEqual([]);
+    expect(firstPhraseOf({ text })).toBe(match);
   });
 
   it('names the first command that is asked for', () => {
-    expect(commandMentionOf({ text: 'No yarn install. Check git log and pnpm test.' })).toBe(
+    expect(firstPhraseOf({ text: 'No yarn install. Check git log and pnpm test.' })).toBe(
       'git log',
     );
   });
@@ -108,7 +91,7 @@ describe('commands written in other ways', () => {
     'Execute `make all` in ledger-core.',
     'Run make all in notify-relay.',
   ])('counts as a command: %s', (text) => {
-    expect(commandMentionOf({ text })).not.toBeNull();
+    expect(commandNeedsOf({ text })).not.toEqual([]);
   });
 
   it.each([
@@ -121,29 +104,92 @@ describe('commands written in other ways', () => {
     'Report whether the tests cover the retry limit.',
     'Do not verify that the tests pass.',
   ])('leaves a reading task: %s', (text) => {
-    expect(commandMentionOf({ text })).toBeNull();
+    expect(commandNeedsOf({ text })).toEqual([]);
   });
 });
 
-describe('autoShellRefusalOf', () => {
-  it('lets a role with a shell run any command', () => {
-    expect(autoShellRefusalOf({ role: 'tester', texts: ['Run pnpm test.'] })).toBeNull();
+describe('what a command needs', () => {
+  it.each([
+    ['Run git log on the branch.', 'readCommands'],
+    ['Use git -C ledger-core diff to compare.', 'readCommands'],
+    ['Check what ls-remote returns for notify-relay.', 'readCommands'],
+    ['Check each commit in `a1b2c3d4e..HEAD`.', 'readCommands'],
+    ['Look at gh pr view 421 and gh pr diff 421.', 'readCommands'],
+    ['Run pnpm test in the mount.', 'runChecks'],
+    ['Verify the tests pass after reading the change.', 'runChecks'],
+    ['Then git commit the change.', 'commit'],
+    ['Then git push the branch.', 'pushBranch'],
+    ['Post it with gh pr comment 421.', 'writeToHost'],
+    ['Fix the text with gh pr edit 421.', 'writeToHost'],
+    ['Resolve the thread with gh api graphql.', 'writeToHost'],
+    ['Finish with gh pr merge 421.', 'merge'],
+    ['Run gh api repos/x/y/issues/1/comments -f body=hi.', 'writeToHost'],
+    ['Run gh api repos/x/y/pulls/1 --input patch.json.', 'writeToHost'],
+    ['Run gh api repos/x/y/pulls/1 --method GET.', 'readCommands'],
+    ['Run gh api repos/x/y/contents/a.txt.', 'readCommands'],
+  ])('reads %s as %s', (text, capability) => {
+    expect(commandNeedsOf({ text })[0]?.capability).toBe(capability);
   });
 
-  it('lets a read only role take a task that only reads', () => {
+  it('bounds the class of a command to the command, not the prose after it', () => {
     expect(
-      autoShellRefusalOf({ role: 'scout', texts: ['Find the retry limit.', '', 'A report.'] }),
+      commandNeedsOf({
+        text: 'Run gh api repos/x/y/pulls/1. Then explain the field and the method used.',
+      }).map((need) => need.capability),
+    ).toEqual(['readCommands']);
+  });
+
+  it('lists every command of a brief in order', () => {
+    expect(
+      commandNeedsOf({ text: 'Read git diff, then run pnpm test.' }).map((need) => need.capability),
+    ).toEqual(['readCommands', 'runChecks']);
+  });
+});
+
+describe('autoNeedRefusalOf', () => {
+  it('lets a role with the capability take the command', () => {
+    expect(autoNeedRefusalOf({ role: 'tester', texts: ['Run pnpm test.'] })).toBeNull();
+    expect(autoNeedRefusalOf({ role: 'reviewer', texts: ['Read git diff.'] })).toBeNull();
+    expect(autoNeedRefusalOf({ role: 'scribe', texts: ['Post gh pr comment 421.'] })).toBeNull();
+  });
+
+  it('lets a role take a task that only reads', () => {
+    expect(
+      autoNeedRefusalOf({ role: 'planner', texts: ['Find the retry limit.', '', 'A report.'] }),
     ).toBeNull();
   });
 
-  it('refuses a read only role when any part of the brief asks for a command', () => {
-    const refusal = autoShellRefusalOf({
+  it('refuses a brief that asks for what the row does not grant, naming the roles that can', () => {
+    const refusal = autoNeedRefusalOf({
       role: 'reviewer',
-      texts: ['Review the retry change.', 'The tests pass.', 'The output of git log.'],
+      texts: ['Review the retry change.', 'Verify the tests pass.', 'The output of git log.'],
     });
-    expect(refusal).toContain('reviewer has no shell');
-    expect(refusal).toContain(AUTO_COMMAND_ROLES.join(', '));
-    expect(refusal).toContain('The task matched: `git log`.');
+    expect(refusal).toContain('reviewer cannot run tests');
+    expect(refusal).toContain(rolesWithCapabilityOf({ capability: 'runChecks' }).join(', '));
+    expect(refusal).toContain('The task matched: `Verify the tests pass`');
+  });
+
+  it('refuses the later command when the first one is allowed', () => {
+    expect(
+      autoNeedRefusalOf({ role: 'scout', texts: ['Read git diff, then git commit it.'] }),
+    ).toContain('scout cannot stage and commit');
+  });
+
+  it('refuses a scribe that is asked to commit or run checks, and an implementer that is asked to comment', () => {
+    expect(autoNeedRefusalOf({ role: 'scribe', texts: ['Run pnpm test first.'] })).toContain(
+      'a role that can (runChecks)',
+    );
+    expect(
+      autoNeedRefusalOf({ role: 'implementer', texts: ['Post gh pr comment 421.'] }),
+    ).toContain('a role that can (writeToHost): scribe');
+  });
+
+  it('refuses a merge for every role and points at the scribe flag', () => {
+    for (const role of AUTO_DELEGATION_ROLES) {
+      expect(autoNeedRefusalOf({ role, texts: ['Finish with gh pr merge 421.'] })).toContain(
+        '"merge":true',
+      );
+    }
   });
 });
 
@@ -159,63 +205,53 @@ describe('isMissingShellText', () => {
   });
 });
 
-describe('roleCannotRunCommandsMessage', () => {
-  it('names the roles that can run commands', () => {
-    const message = roleCannotRunCommandsMessage({ role: 'investigator' });
-    expect(message).toContain('investigator has no shell');
+describe('roleLacksCapabilityMessage', () => {
+  it('names the roles that have the capability', () => {
+    const message = roleLacksCapabilityMessage({ role: 'investigator', capability: 'runChecks' });
+    expect(message).toContain('investigator cannot run tests');
     expect(message).toContain('implementer');
     expect(message).not.toContain('scout,');
   });
 
   it('never lists a role Auto cannot start', () => {
     for (const closed of AUTO_CLOSED_ROLES) {
-      expect(AUTO_COMMAND_ROLES).not.toContain(closed);
-      expect(roleCannotRunCommandsMessage({ role: 'scout' })).not.toContain(closed);
+      expect(roleLacksCapabilityMessage({ role: 'planner', capability: 'commit' })).not.toContain(
+        closed,
+      );
       expect(rerouteHintOf({ role: 'scout' })).not.toContain(closed);
       expect(rerouteHintOf({ role: 'scout', need: 'writer' })).not.toContain(closed);
     }
   });
 
-  it('never offers the scribe for a command, since its brief forbids gh and Goodboy opens the pull request', () => {
-    expect(AUTO_COMMAND_ROLES).not.toContain('scribe');
-    expect(roleCannotRunCommandsMessage({ role: 'scout' })).not.toContain('scribe');
+  it('offers the scribe for a write to the host and for nothing that runs code', () => {
+    expect(roleLacksCapabilityMessage({ role: 'scout', capability: 'writeToHost' })).toContain(
+      'scribe',
+    );
+    expect(roleLacksCapabilityMessage({ role: 'scout', capability: 'runChecks' })).not.toContain(
+      'scribe',
+    );
     expect(rerouteHintOf({ role: 'scout' })).not.toContain('scribe');
     expect(rerouteHintOf({ role: 'scout', need: 'writer' })).not.toContain('scribe');
   });
 
   it('is unchanged when no phrase matched', () => {
-    expect(roleCannotRunCommandsMessage({ role: 'planner' })).toBe(
-      roleCannotRunCommandsMessage({ role: 'planner', match: null }),
+    expect(roleLacksCapabilityMessage({ role: 'planner', capability: 'commit' })).toBe(
+      roleLacksCapabilityMessage({ role: 'planner', capability: 'commit', match: null }),
     );
-    expect(roleCannotRunCommandsMessage({ role: 'planner' })).not.toContain('matched');
+    expect(roleLacksCapabilityMessage({ role: 'planner', capability: 'commit' })).not.toContain(
+      'matched',
+    );
   });
 
   it('quotes the exact phrase that matched so the brief can be fixed in one try', () => {
     const text = 'Plan the export. Run pnpm test before you write it.';
-    const message = roleCannotRunCommandsMessage({
+    const message = roleLacksCapabilityMessage({
       role: 'planner',
-      match: commandMentionOf({ text }),
+      capability: 'runChecks',
+      match: firstPhraseOf({ text }),
     });
     expect(message).toContain('The task matched: `Run pnpm test`.');
     expect(message).toContain('Reword or drop that phrase');
-  });
-});
-
-describe('the Auto prompt', () => {
-  it('lists the roles that have a shell in the capability table', () => {
-    const prompt = buildAutoSystemPrompt({});
-    expect(prompt).toContain(
-      `Has a shell, for a task that runs a command: ${AUTO_COMMAND_ROLES.join(', ')}.`,
-    );
-  });
-
-  it('names no role with a shell that the admission check would refuse', () => {
-    const refused = AUTO_DELEGATION_ROLES.filter(
-      (role) => autoShellRefusalOf({ role, texts: ['Run pnpm test.'] }) !== null,
-    );
-    for (const role of refused) {
-      expect(AUTO_COMMAND_ROLES).not.toContain(role);
-    }
   });
 });
 

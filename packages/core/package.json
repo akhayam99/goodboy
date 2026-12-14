@@ -16,6 +16,10 @@
       "types": "./src/auto/index.ts",
       "default": "./src/auto/index.ts"
     },
+    "./auto/role-tool-flags": {
+      "types": "./src/auto/roleToolFlags.ts",
+      "default": "./src/auto/roleToolFlags.ts"
+    },
     "./budget": {
       "types": "./src/budget/index.ts",
       "default": "./src/budget/index.ts"

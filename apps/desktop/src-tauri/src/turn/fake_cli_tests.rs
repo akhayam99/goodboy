@@ -162,6 +162,7 @@ impl Run {
             can_reach_pull_request: self.can_reach_pull_request,
             excludes_tmp: false,
             launch_guard: self.guard.as_ref(),
+            role_tools: None,
             claude_mcp_config: None,
         };
         spawn_one(
@@ -298,6 +299,7 @@ fn expected_argv(binary: &str, run: &Run) -> Vec<String> {
         can_reach_pull_request: false,
         excludes_tmp: false,
         launch_guard: None,
+        role_tools: None,
         claude_mcp_config: None,
     };
     let mut argv = turn_args(binary, &args);

@@ -99,6 +99,12 @@ fn wire_shape_spawn_args_reads_camel_case() {
             "env": [{ "name": "UV_OFFLINE", "value": "1" }],
             "isNetworkOff": true,
         },
+        "roleTools": {
+            "tools": ["Read", "Bash"],
+            "allowed": ["Bash(git diff:*)"],
+            "denied": ["Bash(gh pr merge:*)"],
+            "isGrantOnly": true,
+        },
         "deliveryId": "d1",
     }))
     .unwrap();
@@ -128,6 +134,14 @@ fn wire_shape_spawn_args_reads_camel_case() {
     assert!(args.can_reach_pull_request);
     assert!(args.excludes_tmp);
     assert_eq!(args.delivery_id.as_deref(), Some("d1"));
+    let role_tools = args.role_tools.as_ref().expect("role tools");
+    assert_eq!(
+        role_tools.tools,
+        vec!["Read".to_string(), "Bash".to_string()]
+    );
+    assert_eq!(role_tools.allowed, vec!["Bash(git diff:*)".to_string()]);
+    assert_eq!(role_tools.denied, vec!["Bash(gh pr merge:*)".to_string()]);
+    assert!(role_tools.is_grant_only);
 }
 
 #[test]

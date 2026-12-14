@@ -8,7 +8,7 @@ import {
   AUTO_FACTS_MOUNTS_MAX,
   AUTO_FACTS_THREADS_MAX,
 } from './limits';
-import { roleCannotRunCommandsMessage, rerouteHintOf } from './roleTools';
+import { roleLacksCapabilityMessage, rerouteHintOf } from './roleTools';
 
 const FULL: BranchFacts = {
   mountLabel: 'mount-ledger-core (ledger-core, branch ak/ledger-export)',
@@ -226,6 +226,8 @@ describe('the facts section of a kickoff', () => {
 describe('the reroute hint', () => {
   it('sends branch facts to a scout', () => {
     expect(rerouteHintOf({ role: 'scout' })).toContain('facts');
-    expect(roleCannotRunCommandsMessage({ role: 'scout' })).toContain('"facts"');
+    expect(roleLacksCapabilityMessage({ role: 'planner', capability: 'readCommands' })).toContain(
+      '"facts"',
+    );
   });
 });
