@@ -553,7 +553,8 @@ An activity line (`SessionLine`) of an agent carries `title` (its name) and
 which stays for version 9.
 
 Contract version 11 changes only the agent colors in the tokens; a phone on
-version 10 keeps its own colors and asks for nothing new.
+version 10 keeps its own colors and asks for nothing new. Version 12 does the
+same: the agent colors shrink to five tones.
 
 ### Needs you across workspaces
 

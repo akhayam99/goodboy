@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { DrawerFrame } from '@goodboy/ui';
 import type { ArtifactId, SessionId } from '@goodboy/types';
 import { sessionPlace, useAppStore } from '../../../store';
@@ -26,6 +26,7 @@ type Props = {
 export const ArtifactReadingDrawer = ({ sessionId, artifactId, onClose }: Props) => {
   const artifact = useAppStore((s) => readingArtifactOf({ state: s, sessionId, artifactId }));
   const navigate = useAppStore((s) => s.navigate);
+  const [headSlot, setHeadSlot] = useState<HTMLElement | null>(null);
 
   if (artifact === null) {
     return null;
@@ -37,6 +38,9 @@ export const ArtifactReadingDrawer = ({ sessionId, artifactId, onClose }: Props)
       icon={CONCEPT_ICONS.artifacts}
       iconClassName="text-muted-foreground"
       count={`v${artifact.revision}`}
+      action={
+        artifact.kind === 'report' ? <span ref={setHeadSlot} className="flex min-w-0" /> : undefined
+      }
       onClose={onClose}
       page={{
         tooltip: 'Open in Artifacts',
@@ -57,7 +61,7 @@ export const ArtifactReadingDrawer = ({ sessionId, artifactId, onClose }: Props)
       >
         <Suspense fallback={<ArtifactSkeleton />}>
           {artifact.kind === 'report' ? (
-            <ReportStudio sessionId={sessionId} artifact={artifact} headSlot={null} />
+            <ReportStudio sessionId={sessionId} artifact={artifact} headSlot={headSlot} />
           ) : (
             <WireframeViewer sessionId={sessionId} artifact={artifact} />
           )}

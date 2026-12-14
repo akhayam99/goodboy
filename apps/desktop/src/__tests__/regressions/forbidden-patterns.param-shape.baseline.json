@@ -531,7 +531,7 @@
     "apps/desktop/src/features/reports/components/ReportStudio/useOutlinePlacement/index.ts": 2,
     "apps/desktop/src/features/reports/composeDiffScoutKickoff.ts": 1,
     "apps/desktop/src/features/reports/reportOutline.ts": 2,
-    "apps/desktop/src/features/reports/reportTypes.ts": 3,
+    "apps/desktop/src/features/reports/reportTypes.ts": 2,
     "apps/desktop/src/features/resolve/attemptHistory.ts": 3,
     "apps/desktop/src/features/resolve/buildResolveQueueRows.ts": 6,
     "apps/desktop/src/features/resolve/bulkAccept.ts": 2,

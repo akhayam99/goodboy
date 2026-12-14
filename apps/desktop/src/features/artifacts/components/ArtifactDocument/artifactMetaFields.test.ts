@@ -40,6 +40,15 @@ describe('artifactMetaFields', () => {
     );
   });
 
+  it('trims after the separators are replaced', () => {
+    expect(artifactMetaFields({ artifact: reportOf({ reportType: '--' }) }).eyebrowLabel).toBe(
+      'Report',
+    );
+    expect(
+      artifactMetaFields({ artifact: reportOf({ reportType: '_incident' }) }).eyebrowLabel,
+    ).toBe('Incident');
+  });
+
   it('carries the kind and a date, with no workspace slug and no id', () => {
     const meta = artifactMetaFields({ artifact: reportOf({ reportType: 'review' }) });
 
