@@ -81,14 +81,18 @@ export const AgentKindChip = ({
     <Chip
       tone="neutral"
       kind="state"
-      icon={<Icon size={ICON_SIZE.mark} aria-hidden className="shrink-0" />}
+      icon={
+        <Icon
+          size={ICON_SIZE.mark}
+          aria-hidden
+          className={cn('shrink-0', muted === true ? '' : palette.fg)}
+        />
+      }
       label={text}
       title={title}
       className={cn(
         'shrink-0 whitespace-nowrap',
-        muted === true
-          ? 'bg-muted text-faint-foreground'
-          : [palette.fg, 'bg-current/12 ring-current/25'],
+        muted === true ? 'bg-muted text-faint-foreground' : [palette.wash, palette.ring],
         className,
       )}
     />

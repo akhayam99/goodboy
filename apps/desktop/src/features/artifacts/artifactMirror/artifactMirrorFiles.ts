@@ -46,7 +46,7 @@ export const artifactMirrorFiles = async ({
     files: [
       {
         path: 'index.html',
-        contents: renderArtifactFile({ artifact, workspaceName: workspaceSlug }),
+        contents: renderArtifactFile({ artifact }),
       },
       { path: ARTIFACT_DOCUMENT_CSS_FILE, contents: artifactDocumentCss() },
       { path: 'source.md', contents: `${artifact.sourceText}\n` },

@@ -15,22 +15,13 @@ import { ArtifactStateChip } from './ArtifactStateChip';
 type Props = {
   readonly kind: ArtifactKind;
   readonly title: string;
-  readonly isTitleInDocument?: boolean;
   readonly state: ArtifactState | null;
   readonly chip: ReactNode;
   readonly actions: ReactNode;
   readonly meta: ReactNode;
 };
 
-export const ArtifactShellHeader = ({
-  kind,
-  title,
-  isTitleInDocument = false,
-  state,
-  chip,
-  actions,
-  meta,
-}: Props) => {
+export const ArtifactShellHeader = ({ kind, title, state, chip, actions, meta }: Props) => {
   const targetRef = useRef<ArtifactActionTarget | null>(null);
   const [viewingId, setViewingId] = useState<string | null>(null);
   const register = useCallback((target: ArtifactActionTarget | null) => {
@@ -59,7 +50,6 @@ export const ArtifactShellHeader = ({
     <>
       <ArtifactStateChip state={state} />
       {chip}
-      {isTitleInDocument ? metaLine : null}
     </>
   );
 
@@ -74,19 +64,15 @@ export const ArtifactShellHeader = ({
         <PaneTitleRow
           titleTestId="artifact-title"
           title={
-            isTitleInDocument ? (
-              <span className="sr-only">{title}</span>
-            ) : (
-              <span className="flex min-w-0 items-center gap-2">
-                <ArtifactKindGlyph kind={kind} size={ICON_SIZE.control} />
-                <TruncatedText as="span" className="min-w-0 flex-1">
-                  {title}
-                </TruncatedText>
-              </span>
-            )
+            <span className="flex min-w-0 items-center gap-2">
+              <ArtifactKindGlyph kind={kind} size={ICON_SIZE.control} />
+              <TruncatedText as="span" className="min-w-0 flex-1">
+                {title}
+              </TruncatedText>
+            </span>
           }
           badge={badge}
-          meta={isTitleInDocument ? null : metaLine}
+          meta={metaLine}
           actions={actions}
         />
       </div>

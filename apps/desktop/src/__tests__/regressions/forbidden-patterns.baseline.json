@@ -691,7 +691,7 @@
     "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/UsageGroup/ResetCreditRow/ResetStrongStop.tsx": 2,
     "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/UsageGroup/SpendInGoodboy.tsx": 1,
     "apps/desktop/src/features/providers/ProviderDetailBody/ProviderTitle.tsx": 1,
-    "apps/desktop/src/features/reports/components/ReportRegenerateBar/index.tsx": 3,
+    "apps/desktop/src/features/reports/components/ReportRegenerateBar/index.tsx": 2,
     "apps/desktop/src/features/reports/components/ReportStudio/ReportProvenanceRow/index.tsx": 1,
     "apps/desktop/src/features/resolve/components/FixCommentsDrawer/BatchActions.tsx": 2,
     "apps/desktop/src/features/resolve/components/FixCommentsDrawer/CommentOutcomeRow.tsx": 2,

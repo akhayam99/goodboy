@@ -1,9 +1,8 @@
 import type { ArtifactKind, SessionArtifact } from '@goodboy/types';
-import { asReportType, REPORT_TYPE_LABEL } from '../../../reports/reportTypes';
+import { reportTypeLabelOf } from '../../../reports/reportTypes';
 import { formatDate } from '../../../../shared/utils/time/formatDate';
 
-const KIND_LABEL: Readonly<Record<ArtifactKind, string>> = {
-  report: 'Report',
+const KIND_LABEL: Readonly<Record<Exclude<ArtifactKind, 'report'>, string>> = {
   plan: 'Plan',
   wireframe: 'Wireframe',
 };
@@ -15,18 +14,14 @@ export type ArtifactDocumentMeta = Readonly<{
 
 type Params = {
   readonly artifact: SessionArtifact;
-  readonly workspaceName: string;
 };
 
-const typeLabel = ({ artifact }: { readonly artifact: SessionArtifact }): string => {
-  if (artifact.kind !== 'report') {
-    return KIND_LABEL[artifact.kind];
-  }
-  const reportType = asReportType({ value: artifact.metadata.reportType });
-  return reportType === null ? KIND_LABEL.report : REPORT_TYPE_LABEL[reportType];
-};
+const kindLabelOf = ({ artifact }: Params): string =>
+  artifact.kind === 'report'
+    ? reportTypeLabelOf({ value: artifact.metadata.reportType })
+    : KIND_LABEL[artifact.kind];
 
-export const artifactMetaFields = ({ artifact, workspaceName }: Params): ArtifactDocumentMeta => ({
-  eyebrowLabel: `${workspaceName} · ${typeLabel({ artifact })}`,
+export const artifactMetaFields = ({ artifact }: Params): ArtifactDocumentMeta => ({
+  eyebrowLabel: kindLabelOf({ artifact }),
   dateLabel: formatDate({ at: artifact.createdAt }),
 });

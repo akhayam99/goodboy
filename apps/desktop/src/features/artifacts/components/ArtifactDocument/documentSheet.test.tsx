@@ -66,7 +66,7 @@ afterEach(cleanup);
 const renderSheet = (): HTMLElement => {
   const { container } = render(
     <div className="print-sheet" data-medium="screen">
-      <ArtifactDocument artifact={report} medium="screen" workspaceName="harborline" />
+      <ArtifactDocument artifact={report} medium="screen" />
     </div>,
   );
   return container;
@@ -147,13 +147,36 @@ describe('artifactDocument.css', () => {
   it('reads Inter from the global face, never its own face or a runtime style tag', () => {
     const { container } = render(
       <div className="print-sheet" data-medium="screen">
-        <ArtifactDocument artifact={report} medium="screen" workspaceName="harborline" />
+        <ArtifactDocument artifact={report} medium="screen" />
       </div>,
     );
     expect(container.querySelectorAll('style')).toHaveLength(0);
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
     expect(SHEET_CSS).not.toContain('@font-face');
     expect(SHEET_CSS).toContain("font-family: 'Inter', var(--font-sans);");
+  });
+
+  it('leaves the title to the pane head on screen and prints it once in the file', () => {
+    const screenView = renderSheet();
+    expect(screenView.textContent).not.toContain(report.title);
+    expect(screenView.querySelectorAll('.print-title')).toHaveLength(0);
+    cleanup();
+
+    const { container } = render(
+      <div className="print-sheet" data-medium="file">
+        <ArtifactDocument artifact={report} medium="file" />
+      </div>,
+    );
+    expect(container.querySelectorAll('.print-title')).toHaveLength(1);
+    expect(container.textContent?.split(report.title)).toHaveLength(2);
+  });
+
+  it('shows the kind and the date in the eyebrow, never a workspace slug or an id', () => {
+    const eyebrow = renderSheet().querySelector('.print-eyebrow')?.textContent ?? '';
+
+    expect(eyebrow).toContain('Session summary');
+    expect(eyebrow).not.toMatch(/[A-Za-z0-9]+-[0-9A-F]{8}/i);
+    expect(eyebrow).not.toContain('harborline');
   });
 
   it('numbers every h2 section with a css counter, never a hardcoded digit', () => {
@@ -185,23 +208,37 @@ describe('artifactDocument.css', () => {
     expect(getComputedStyle(cell).borderBottomWidth).toBe('0px');
   });
 
-  it('hides the footer title on screen and feeds it to the printed page footer', () => {
-    const title = renderSheet().querySelector('.print-footer-title') as Element;
-    const print = printBlock();
-    const footerTitle = childNamed(print, '.print-footer-title');
-    const margins = childNamed(print, '@page');
-    const left = childNamed(margins, '@bottom-left');
+  it('draws no footer title, the printed margin carries only the page counter', () => {
+    const container = renderSheet();
+    const margins = childNamed(printBlock(), '@page');
     const right = childNamed(margins, '@bottom-right');
-    const named = /^(\S+) content\(\)$/.exec(footerTitle.declarations['string-set'] ?? '');
 
-    expect(title.textContent).toContain(report.title);
-    expect(getComputedStyle(title).overflow).toBe('hidden');
-    expect(getComputedStyle(title).height).toBe('0px');
-    expect(named).not.toBeNull();
-    expect(left.declarations.content).toBe(`string(${named?.[1]})`);
+    expect(container.querySelector('.print-footer-title')).toBeNull();
+    expect(SHEET_CSS).not.toContain('print-footer-title');
+    expect(margins.children.map((block) => block.selector)).toEqual(['@bottom-right']);
     expect(right.declarations.content).toBe("'Page ' counter(page) ' of ' counter(pages)");
-    expect(screenSelectors()).not.toContain('@bottom-left');
     expect(screenSelectors()).not.toContain('@bottom-right');
+  });
+
+  it('keeps hyphens tight, because only numeric cells ask for tabular figures', () => {
+    const root = SHEET_TREE.find((block) => block.selector === '.print-sheet');
+
+    expect(root?.declarations['font-variant-numeric']).toBe('normal');
+    expect(root?.declarations['font-feature-settings']).toBeUndefined();
+    for (const block of SHEET_TREE.flatMap(function flatten(item): ReadonlyArray<CssBlock> {
+      return [item, ...item.children.flatMap(flatten)];
+    })) {
+      if (block.declarations['font-variant-numeric'] === 'tabular-nums') {
+        expect(block.selector).toMatch(
+          /print-contents-number|li::before|td$|metric-value|timeline-entry|@bottom-right/,
+        );
+      }
+    }
+    const prose = renderSheet().querySelector('.print-body');
+    expect(prose).not.toBeNull();
+    expect(prose === null ? '' : getComputedStyle(prose).fontVariantNumeric).not.toBe(
+      'tabular-nums',
+    );
   });
 
   it('pins the A4 paper and lets the page margin alone set the text block', () => {
