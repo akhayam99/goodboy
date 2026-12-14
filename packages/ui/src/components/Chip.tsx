@@ -41,7 +41,8 @@ export type ChipProps = {
 
 export const CHIP_KIND_CLASSES = {
   state: 'material-rim h-5 shrink-0 rounded-full px-2 text-chip',
-  reference: 'material-rim h-6 shrink-0 gap-1 rounded-md px-2 text-meta',
+  reference:
+    'material-rim h-6 shrink-0 gap-1 rounded-md px-2 text-meta in-data-[material=glass]:rounded-full',
   id: 'h-5 shrink-0 rounded-sm px-1 font-mono text-chip',
 } as const satisfies Record<ChipKind, string>;
 

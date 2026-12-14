@@ -148,7 +148,7 @@ export const StudioRailLayout = ({
       ref={rootRef}
       data-studio-rail={placement}
       style={resizable.style}
-      className={cn('relative flex h-full min-h-0 flex-1', isPage ? 'bg-background' : 'bg-chrome')}
+      className={cn('relative flex h-full min-h-0 flex-1', isPage ? 'bg-background' : 'bg-canvas')}
     >
       {(isRailShown && !isOverPage) ||
       onCollapsedChange === undefined ||
@@ -181,7 +181,7 @@ export const StudioRailLayout = ({
             isOverPage
               ? cn(
                   'absolute inset-y-0 left-0 z-20 border-r border-border-soft shadow-xl',
-                  isPage ? 'bg-background' : 'bg-chrome',
+                  isPage ? 'bg-background' : 'bg-canvas',
                 )
               : 'relative',
           )}

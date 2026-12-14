@@ -1066,9 +1066,7 @@ html[data-material='glass'] {
     0 1px 2px oklch(0 0 0 / 0.5), 0 6px 16px -6px oklch(0 0 0 / 0.6),
     inset 0 1px 0 oklch(1 0 0 / 0.2), inset 0 -1px 0 oklch(1 0 0 / 0.04),
     inset 0 0 0 0.5px oklch(1 0 0 / 0.08);
-  --material-sheet:
-    0 0 0 0.5px oklch(1 0 0 / 0.1), inset 0 1px 0 oklch(1 0 0 / 0.08),
-    0 16px 40px -12px oklch(0 0 0 / 0.7);
+  --material-sheet: 0 16px 40px -12px oklch(0 0 0 / 0.7);
   --elevation-button-secondary: 0 1px 2px oklch(0 0 0 / 0.5), 0 6px 16px -6px oklch(0 0 0 / 0.6);
   --material-bloom: 1.04;
   --material-blur: blur(28px) saturate(1.8) brightness(1.04);
@@ -1130,8 +1128,7 @@ html[data-theme='light'][data-material='glass'] {
     inset 0 1px 0 oklch(1 0 0 / 0.95), inset 0 -1px 0 oklch(0.3 0.03 260 / 0.06),
     inset 0 0 0 0.5px oklch(0.3 0.03 260 / 0.08);
   --material-sheet:
-    0 0 0 0.5px oklch(0.3 0.03 260 / 0.1), 0 2px 4px oklch(0.3 0.03 260 / 0.04),
-    0 12px 32px -12px oklch(0.3 0.03 260 / 0.18);
+    0 2px 4px oklch(0.3 0.03 260 / 0.04), 0 12px 32px -12px oklch(0.3 0.03 260 / 0.18);
   --elevation-button-secondary:
     0 0 0 0.5px oklch(0.3 0.03 260 / 0.1), 0 0.5px 1px oklch(0.3 0.03 260 / 0.1),
     0 3px 10px -3px oklch(0.3 0.03 260 / 0.16);
@@ -1329,6 +1326,19 @@ body {
   }
 }
 
+@utility bg-canvas {
+  background-color: var(--color-chrome);
+  :where(html[data-vibrancy][data-material='glass']) & {
+    background-color: transparent;
+  }
+}
+
+html[data-vibrancy][data-material='glass']
+  [data-studio-host]:has(> [data-studio-slot]:not(:empty))
+  > [data-studio-main] {
+  visibility: hidden;
+}
+
 html[data-vibrancy][data-material='glass'],
 html[data-vibrancy][data-material='glass'] body,
 html[data-vibrancy][data-material='glass'] #root {
@@ -1396,7 +1406,11 @@ html[data-vibrancy][data-material='glass'] #root {
 
 @utility material-lens-quiet {
   :where(html[data-material='glass'])
-    &:not(:disabled, [data-flush]):is(:hover, [aria-expanded='true'], [data-state='open']) {
+    &:not(:disabled, [data-flush]):is(
+      :hover,
+      [aria-haspopup][aria-expanded='true'],
+      [data-state='open']
+    ) {
     --tw-inset-shadow: var(--material-lens, 0 0 #0000);
     box-shadow:
       var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
@@ -1439,7 +1453,6 @@ html[data-vibrancy][data-material='glass'] #root {
 
 @utility material-sheet {
   :where(html[data-material='glass']) & {
-    border-color: transparent;
     box-shadow: var(--material-sheet);
   }
 }

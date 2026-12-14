@@ -83,7 +83,7 @@ export const FileRow = ({
       data-tree-row={row.id}
       onContextMenu={menu.onContextMenu}
       className={cn(
-        'relative list-none rounded-sm',
+        'relative list-none rounded-md',
         isCursor && isTreeFocused && 'ring-2 ring-inset ring-focus-ring',
       )}
     >
@@ -96,9 +96,9 @@ export const FileRow = ({
           height: rowHeightOf(row),
         }}
         className={cn(
-          'flex w-full min-w-0 items-center gap-2 rounded-sm pr-2 text-left text-body',
+          'flex w-full min-w-0 items-center gap-2 rounded-md pr-2 text-left text-body',
           ROW_INTERACTIVE,
-          isActive && 'bg-overlay-selected',
+          isActive && 'material-raised bg-selected',
           isViewed ? 'text-muted-foreground' : 'text-foreground',
         )}
       >

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { currentPlatform } from '../platform';
 import { STORAGE_KEYS } from './storage-keys';
 
@@ -7,6 +8,7 @@ export type Material = 'solid' | 'glass';
 
 const ATTRIBUTE = 'data-material';
 const VIBRANCY_ATTRIBUTE = 'data-vibrancy';
+const MAIN_WINDOW = 'main';
 const LIT_SURFACE = '.material-lens';
 const BLOOM_SURFACE = '.material-lens, .material-lens-quiet';
 const BLOOM_MAX = 0.04;
@@ -138,7 +140,7 @@ const onStorage = ({ key, newValue }: StorageParams): void => {
 };
 
 const markVibrancy = (): void => {
-  if (currentPlatform() !== 'darwin' || !isTauri()) {
+  if (currentPlatform() !== 'darwin' || !isTauri() || getCurrentWindow().label !== MAIN_WINDOW) {
     return;
   }
   document.documentElement.setAttribute(VIBRANCY_ATTRIBUTE, '');

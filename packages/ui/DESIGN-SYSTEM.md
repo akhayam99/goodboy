@@ -103,7 +103,11 @@ clear over the native sidebar material (`transparent` and `windowEffects` in
 `data-vibrancy`, and in glass the root goes clear and `bg-backdrop` paints
 `--material-canvas`, the chrome at 55% in dark and 62% in light, so the desktop
 shows through blurred. Without glass, or with reduced transparency, the canvas
-stays opaque chrome.
+stays opaque chrome. A layer that only sets the canvas (a cover studio, a studio
+rail, the slot behind a studio sheet) uses `bg-canvas`, which is chrome and goes
+clear under vibrancy in glass, so no opaque square shows behind a rounded sheet;
+under vibrancy the page under an open studio is hidden for the same reason. Only
+the main window is marked `data-vibrancy`.
 
 **Glass material.** The top bar switch next to the theme puts
 `data-material="glass"` on the root (off by default, kept in local storage like
@@ -122,10 +126,12 @@ turns a cool near white, panels (`subtle`, the `Band` card and the
 `StudioWidget` frame) turn white with a soft drop shadow in `--material-pane-rim`,
 and a row inside a panel keeps the sheet tone, so it reads sunk into the card.
 Every surface glass redraws stays opaque and keeps text at 4.5:1. The content sheet floats on it with a
-soft shadow and no border line (`material-sheet`, `--material-sheet`) and its
-radius grows to 14px. Filled and outlined buttons, outlined icon buttons, the
-segmented track and its segments, the page tabs and the top bar search turn to
-capsules (`in-data-[material=glass]:rounded-full`, so the radius changes only
+soft shadow under its one edge line (`material-sheet`, `--material-sheet`; no
+inner highlight, so the edge never reads double) and its radius grows to 14px.
+A closed detail panel drops the shadow, so nothing bleeds from a zero width
+frame. Filled and outlined buttons, every icon button, menu triggers,
+the search field, reference chips, the segmented track and its segments, the
+page tabs and the top bar search turn to capsules (`in-data-[material=glass]:rounded-full`, so the radius changes only
 in glass).
 
 - `material-raised` makes a selected row, the page tab fill and the top bar
@@ -147,8 +153,9 @@ in glass).
   delegated pointer listener (`followPointer` in `material.ts`) moves a small
   highlight on the control under the pointer through `--material-x` and
   `--material-y`. `material-lens-quiet` gives ghost and quiet buttons the same
-  lens and bloom only while hovered, open or pressed, and never on a flush
-  button (`data-flush`).
+  lens and bloom only while hovered, while its popup is open
+  (`aria-haspopup` with `aria-expanded`) or pressed, and never on a flush button
+  (`data-flush`). An open disclosure toggle stays flat.
 - In glass the secondary button fill is white at 7% in dark, so it reads as
   clear glass rather than grey paint. `material-tint` fills a caution or
   destructive outline button with its own tone at 10% (from `currentColor`),

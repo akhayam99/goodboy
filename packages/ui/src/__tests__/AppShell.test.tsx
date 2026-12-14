@@ -197,7 +197,7 @@ describe('AppShell studio in the main slot', () => {
     const slot = screen.getByText('impact studio').parentElement;
 
     expect(slot?.className).toContain('bg-background');
-    expect(slot?.className).toContain('has-[[data-studio-sheet-owner]]:bg-chrome');
+    expect(slot?.className).toContain('has-[[data-studio-sheet-owner]]:bg-canvas');
   });
 
   it('parks the drawer under a studio: mounted, hidden, inert, out of the flow, with no exit', () => {
