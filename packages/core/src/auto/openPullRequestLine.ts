@@ -28,7 +28,7 @@ type FactParams = {
   readonly fact: MountPullRequestFact;
 };
 
-const entryOf = ({ fact }: FactParams): string => {
+const factLineOf = ({ fact }: FactParams): string => {
   const { pullRequest } = fact;
   const checks = pullRequest.checks === null ? 'checks unknown' : CHECKS_WORD[pullRequest.checks];
   const name = fact.mountName === null ? '' : ` (${fact.mountName})`;
@@ -44,5 +44,5 @@ export const openPullRequestLineOf = ({ facts }: PullRequestLineParams): string 
   if (live.length === 0) {
     return '';
   }
-  return `PULL REQUEST ALREADY OPEN: ${live.map((fact) => entryOf({ fact })).join('; ')}. Never ask for another one: a scribe updates its text, an implementer pushes to its branch.`;
+  return `PULL REQUEST ALREADY OPEN: ${live.map((fact) => factLineOf({ fact })).join('; ')}. Never ask for another one: a scribe updates its text, an implementer pushes to its branch.`;
 };

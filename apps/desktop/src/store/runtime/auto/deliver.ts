@@ -34,7 +34,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type AutoReservationId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { deliveryPartsOf } from './deliveryPartsOf';
+import { deliveryPartsOf } from './branchFacts/deliveryPartsOf';
 import type { OwnTurns } from './createOwnTurns';
 import { chooseDeliveryRows } from './deliveryRows';
 import type { AutoTurnEnded, TurnStartOutcome } from './ports';

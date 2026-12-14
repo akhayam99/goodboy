@@ -4,8 +4,8 @@ import {
   type MountPullRequestFact,
 } from '@goodboy/core/auto';
 import type { AutoOutboxRow, AutoTree } from '@goodboy/db';
-import { buildDeliveryMessage } from './buildDeliveryMessage';
-import type { AgentVerbContext } from './verbContext';
+import { buildDeliveryMessage } from '../buildDeliveryMessage';
+import type { AgentVerbContext } from '../verbContext';
 
 type Params = {
   readonly ctx: AgentVerbContext;
