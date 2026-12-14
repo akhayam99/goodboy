@@ -1576,6 +1576,12 @@ both still closes both.
 
 ## Motion registry
 
+No state changes in one frame. The base layer gives every button, link, tab,
+option, menu item, tree item and row a quick fade of colour, fill, edge, shadow
+and opacity (`--duration-quick`, `--ease-enter`) under `prefers-reduced-motion:
+no-preference`; a class that sets its own transition wins, and a theme switch
+still turns every transition off.
+
 Four animations, one meaning each: `spin-border`, `soft-pulse`, `cost-tick`
 and `text-shimmer`, described below. The Skeleton pulse is `soft-pulse` under
 the Tailwind name `animate-pulse` (`--animate-pulse` points at it), so the

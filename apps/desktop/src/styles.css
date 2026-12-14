@@ -1706,6 +1706,26 @@ html[data-vibrancy][data-material='glass'] #root {
     flex-shrink: 0;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    :where(
+      button,
+      a[href],
+      summary,
+      [role='button'],
+      [role='tab'],
+      [role='option'],
+      [role='menuitem'],
+      [role='menuitemradio'],
+      [role='menuitemcheckbox'],
+      [role='treeitem'],
+      [role='row']
+    ) {
+      transition-property: color, background-color, border-color, box-shadow, opacity;
+      transition-duration: var(--duration-quick);
+      transition-timing-function: var(--ease-enter);
+    }
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-focus-ring);
     outline-offset: 1px;
