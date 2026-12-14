@@ -41,8 +41,8 @@ export const RecommendationRow = ({
         className={cn(
           'flex w-full items-center justify-between gap-2 px-3 py-2 text-meta transition-colors',
           active
-            ? 'bg-background text-foreground'
-            : 'text-muted-foreground hover:bg-background hover:text-foreground',
+            ? 'bg-selected text-foreground'
+            : 'text-muted-foreground hover:bg-hover hover:text-foreground',
         )}
       >
         <span className="flex shrink-0 items-center gap-2">
