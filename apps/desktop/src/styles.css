@@ -1370,6 +1370,12 @@ body {
 }
 
 html[data-vibrancy][data-material='glass']
+  [data-slot='reveal-region'][data-reveal-top]
+  > :is([data-slot='reveal-overlay'], [data-slot='reveal-header']) {
+  background-color: transparent;
+}
+
+html[data-vibrancy][data-material='glass']
   [data-studio-host]:has(> [data-studio-slot]:not(:empty))
   > [data-studio-main] {
   visibility: hidden;

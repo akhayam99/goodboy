@@ -112,7 +112,7 @@ panel, help, a studio body) uses `bg-sheet`: the page background, which under
 vibrancy in glass becomes `--material-sheet-fill`, the background at 93%, so the
 desktop tints it the way macOS tints a window. Everything inside reads the same
 background, so a nested surface keeps the tint, and reduced transparency keeps
-it opaque. Content stays on this sheet, never on glass.
+it opaque. Content stays on this sheet, never on glass. A pinned page head paints that background a second time, so in glass it stays clear while its page sits at the top (`data-reveal-top` on the reveal region) and covers the content only once it scrolls under; otherwise the head would show as a whiter band.
 
 **Glass material.** The top bar switch next to the theme puts
 `data-material="glass"` on the root (off by default, kept in local storage like
