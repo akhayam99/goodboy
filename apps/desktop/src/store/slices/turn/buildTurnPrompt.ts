@@ -131,13 +131,16 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
             permissionMode,
           }),
         });
+  const isFigmaStillLinked =
+    get().sessionSlots[sessionId]?.find((slot) => slot.key === FIGMA_FRAME_SLOT_KEY)?.value ===
+    figmaFrameUrl;
   const contextPreamble = joinDeliveryParts({
     parts: contextPreambleParts({
       sharedSlots,
       contextItems: audience.items,
       isLead: confinedRole === AUTO_CONFINED_ROLE,
-      figmaFrameUrl,
-      ...(figmaAccess !== undefined && { figmaAccess }),
+      figmaFrameUrl: isFigmaStillLinked ? figmaFrameUrl : null,
+      ...(isFigmaStillLinked && figmaAccess !== undefined && { figmaAccess }),
       ...(slotFilter !== undefined && { slotFilter }),
     }),
   });

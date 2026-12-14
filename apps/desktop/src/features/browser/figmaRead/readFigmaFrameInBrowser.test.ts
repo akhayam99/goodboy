@@ -109,6 +109,12 @@ describe('readFigmaFrameInBrowser', () => {
     expect(await readFrame()).toMatchObject({ kind: 'read', imageBase64: null });
   });
 
+  it('fails instead of attaching a page the tab moved to while it settled', async () => {
+    stubBrowser({ pages: [FRAME_PAGE, LOGIN_PAGE] });
+    expect(await readFrame()).toEqual({ kind: 'failed', reason: 'not_signed_in' });
+    expect(closes).toEqual([TAB_ID]);
+  });
+
   it('drops a blank picture and keeps the text', async () => {
     stubBrowser({ pages: [FRAME_PAGE], picture: 'iVBORw0KGgoAAAAA' });
     expect(await readFrame()).toMatchObject({ kind: 'read', imageBase64: null });

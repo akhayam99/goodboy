@@ -41,7 +41,11 @@ const figmaPageOf = async ({ sessionId, tabId }: PageParams): Promise<BrowserPag
 };
 
 const watchPage = async ({ sessionId, tabId, isCurrent }: WatchParams): Promise<Watched> => {
+  const startedAt = Date.now();
   for (let poll = 0; poll < FIGMA_READ_BUDGETS.maxPolls; poll += 1) {
+    if (Date.now() - startedAt > FIGMA_READ_BUDGETS.deadlineMs) {
+      return { kind: 'timeout' };
+    }
     if (!isCurrent()) {
       return { kind: 'stale' };
     }
@@ -94,7 +98,20 @@ const readingOf = async ({
     };
   }
   await pauseFigmaRead({ ms: FIGMA_READ_BUDGETS.settleMs });
-  const settled = (await figmaPageOf({ sessionId, tabId })) ?? watched.page;
+  const settled = await figmaPageOf({ sessionId, tabId });
+  if (settled === null) {
+    return { kind: 'failed', reason: 'unreadable' };
+  }
+  const settledState = figmaPageStateOf({ page: settled });
+  if (settledState === 'login') {
+    return { kind: 'failed', reason: 'not_signed_in' };
+  }
+  if (settledState === 'no_access') {
+    return { kind: 'failed', reason: 'no_access' };
+  }
+  if (settledState !== 'ready') {
+    return { kind: 'failed', reason: 'unreadable' };
+  }
   const imageBase64 = await figmaFramePictureOf({ sessionId, tabId });
   const text = settled.text.trim().slice(0, FIGMA_READ_BUDGETS.maxTextChars);
   if (text === '' && imageBase64 === null) {

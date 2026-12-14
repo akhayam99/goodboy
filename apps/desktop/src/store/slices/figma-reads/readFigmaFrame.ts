@@ -71,6 +71,7 @@ const commit = async ({
     );
   } catch (error) {
     console.warn('saving the Figma frame to the session failed', error);
+    await dropFigmaFrameFiles({ get, sessionId, keepUrl: null });
     if (!isCurrent()) {
       return null;
     }

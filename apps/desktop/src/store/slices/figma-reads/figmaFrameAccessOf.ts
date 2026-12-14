@@ -24,7 +24,7 @@ const figmaFilePathOf = ({ get, sessionId, attachment }: PathParams): string | n
   return (
     attachmentAbsolutePathOf({
       relPath: attachment.relPath,
-      worktreeDir: null,
+      worktreeDir: get().sessionWorktrees[sessionId]?.[0] ?? null,
       scratchDir: get().sessionScratchDirs[sessionId] ?? null,
     }) ?? attachment.relPath
   );
@@ -62,7 +62,11 @@ export const figmaFrameAccessOf = async ({
   if (saved !== null) {
     return saved;
   }
-  const read = await get().readFigmaFrame({ sessionId, url });
+  const read = await get().readFigmaFrame({
+    sessionId,
+    url,
+    isRetry: get().figmaReads[sessionId]?.phase === 'ready',
+  });
   if (read?.phase === 'ready') {
     return savedFilesOf({ get, sessionId, url }) ?? { kind: 'blocked', reason: 'unreadable' };
   }

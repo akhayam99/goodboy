@@ -39,8 +39,11 @@ export const useFigmaReadNotice = ({ sessionId }: Params): FigmaReadNotice => {
   }, [sessionId, url]);
 
   const signIn = useCallback(() => {
-    setHasOpenedSignIn(true);
-    void openFigmaSignIn({ sessionId });
+    void openFigmaSignIn({ sessionId }).then((outcome) => {
+      if (outcome === 'opened') {
+        setHasOpenedSignIn(true);
+      }
+    });
   }, [sessionId]);
 
   if (url === null || read === undefined || read.url !== url || read.phase === 'ready') {

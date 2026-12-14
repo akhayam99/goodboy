@@ -19,7 +19,7 @@ vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 vi.mock('../../../../../browser/figmaRead/openFigmaSignIn', () => ({
-  openFigmaSignIn: vi.fn(async () => undefined),
+  openFigmaSignIn: vi.fn(async () => 'opened' as const),
 }));
 
 const SESSION_ID = nextSessionId();
@@ -79,17 +79,27 @@ describe('FigmaReadNotice', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('asks the user once to sign in, opens Figma in the browser, then offers to read again', () => {
+  it('asks the user once to sign in, opens Figma in the browser, then offers to read again', async () => {
     render(<FigmaReadNotice sessionId={SESSION_ID} />);
     seed({ read: { phase: 'blocked', url: URL, reason: 'not_signed_in' } });
     screen.getByText("This frame wasn't read because you're not signed in to Figma.");
     fireEvent.click(screen.getByRole('button', { name: 'Sign in to Figma' }));
     expect(openFigmaSignIn).toHaveBeenCalledWith({ sessionId: SESSION_ID });
     expect(readFigmaFrame).not.toHaveBeenCalled();
-    screen.getByText('Sign in to Figma in the browser, then read the frame again.');
+    await screen.findByText('Sign in to Figma in the browser, then read the frame again.');
     fireEvent.click(screen.getByRole('button', { name: 'Read the frame' }));
     expect(readFigmaFrame).toHaveBeenCalledWith({ sessionId: SESSION_ID, url: URL, isRetry: true });
     expect(openFigmaSignIn).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the sign-in action when the browser tab could not be opened', async () => {
+    vi.mocked(openFigmaSignIn).mockResolvedValueOnce('failed');
+    render(<FigmaReadNotice sessionId={SESSION_ID} />);
+    seed({ read: { phase: 'blocked', url: URL, reason: 'not_signed_in' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to Figma' }));
+    await vi.waitFor(() => expect(openFigmaSignIn).toHaveBeenCalledTimes(1));
+    screen.getByRole('button', { name: 'Sign in to Figma' });
+    expect(screen.queryByRole('button', { name: 'Read the frame' })).toBeNull();
   });
 
   it('names the reason of any other failure on one line and offers Retry', () => {
