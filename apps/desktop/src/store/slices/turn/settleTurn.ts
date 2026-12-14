@@ -52,8 +52,14 @@ export const settleTurn = async ({ set, get, ctx }: Params) => {
     resolveAttemptId,
     resolvedPrompt,
   } = ctx;
-  const { assistantText, lastError, failureReason, turnWasCancelled, filesTouchedThisTurn } =
-    ctx.progress;
+  const {
+    assistantText,
+    lastError,
+    failureReason,
+    providerFailure,
+    turnWasCancelled,
+    filesTouchedThisTurn,
+  } = ctx.progress;
   if (isScribeTurn && !turnWasCancelled) {
     void get()
       .settleScribe({
@@ -273,6 +279,7 @@ export const settleTurn = async ({ set, get, ctx }: Params) => {
     assistantText,
     hasFailed: lastError !== null,
     ...(lastError !== null && failureReason !== null && { failureReason }),
+    ...(lastError !== null && providerFailure !== null && { providerFailure }),
     wasCancelled: turnWasCancelled,
     filesTouched: Array.from(filesTouchedThisTurn),
   });

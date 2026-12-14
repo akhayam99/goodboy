@@ -30,6 +30,7 @@ import { applyAgentTurnState, cancelledRunIds } from '../sessions/sessionMutator
 import { captureMaterializeRequestsFromTurn } from './turnHelpers';
 import { resolveErrorTurnMessage } from './resolveErrorTurnMessage';
 import { feedAuthRefusal } from '../providers/feedAuthRefusal';
+import { providerFailureOf } from '../../../features/providers/providerFailureOf';
 import { learnFromCliRefusal } from './learnFromCliRefusal';
 import { turnFailureReasonOf } from './turnFailure/turnFailureReasonOf';
 import { fallbackNoticeMessage } from './fallbackNoticeMessage';
@@ -169,6 +170,10 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
         atMs: Date.now(),
       }),
     }));
+  }
+  const failureClass = cancelledBeforeFailure ? null : providerFailureOf({ message: rawMessage });
+  if (failureClass !== null) {
+    get().markProviderFailure({ providerId: provider, failure: failureClass });
   }
   const fallbackRole = phaseDefinition?.role ?? KIND_TO_ROLE[earlyAgentKind];
   const preferredFallback = nextRoleModelChoice({
@@ -390,6 +395,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   }
   progress.lastError = createTranscriptOwnedTurnError({ message: rawMessage, cause: err });
   progress.failureReason = turnFailureReasonOf({ message: rawMessage });
+  progress.providerFailure = failureClass;
   if (!cancelledBeforeFailure && assistantText.length > 0) {
     try {
       await captureMaterializeRequestsFromTurn({

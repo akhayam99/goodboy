@@ -20,6 +20,7 @@ export const useProviderStateWord = ({ info }: Params): ProviderStateWord => {
   const cliRequirements = useAppStore((state) => state.cliRequirements);
   const health = useAppStore((state) => state.providerHealth[info.id]);
   const limits = useAppStore((state) => state.providerLimits[info.id]);
+  const availability = useAppStore((state) => state.providerAvailability[info.id]);
   const nowMs = useNow(CLOCK_MS);
   const { word, tone } = connectionStateOf({
     subject: {
@@ -28,6 +29,7 @@ export const useProviderStateWord = ({ info }: Params): ProviderStateWord => {
       state: {
         cliRequirements,
         providerLimits: { [info.id]: limits },
+        providerAvailability: { [info.id]: availability },
         ...(health !== undefined && {
           providerHealth: { ...INITIAL_HEALTH_MAP, [info.id]: health },
         }),

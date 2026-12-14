@@ -11,7 +11,13 @@ import type {
 } from '@goodboy/core/auto';
 import type { ExtractedScribeText } from '@goodboy/core/context';
 import type { WorkflowRoutingWireFields } from '@goodboy/core/orchestrator';
-import type { Candidate, CandidateCause, ModelFamily } from '@goodboy/core/providers';
+import type {
+  Candidate,
+  CandidateCause,
+  ModelFamily,
+  ProviderAvailabilityState,
+  ProviderFailureClass,
+} from '@goodboy/core/providers';
 import type { AutoDelegation } from '@goodboy/db';
 import type {
   AgentId,
@@ -164,6 +170,7 @@ export type ChildTurnEnded = Readonly<{
   assistantText: string;
   exit: TurnExit;
   failure?: string;
+  providerFailure?: ProviderFailureClass;
   costUsd: number | null;
   filesTouched: ReadonlyArray<string>;
   durationMs: number;
@@ -437,8 +444,27 @@ export type NoteLeadEditParams = Readonly<{
   applied: Extract<ApplyLeadEditOutcome, { kind: 'applied' }>;
 }>;
 
+export type ReportProviderFailureParams = Readonly<{
+  provider: ProviderId;
+  failure: ProviderFailureClass;
+}>;
+
+export type ReadProviderAvailabilityParams = Readonly<{
+  provider: ProviderId;
+}>;
+
+export type AskToSignInParams = Readonly<{
+  sessionId: SessionId;
+  provider: ProviderId;
+  title: string;
+  body: string;
+}>;
+
 export type AutoPorts = Readonly<{
   newId: () => string;
+  reportProviderFailure: (params: ReportProviderFailureParams) => void;
+  readProviderAvailability: (params: ReadProviderAvailabilityParams) => ProviderAvailabilityState;
+  askToSignIn: (params: AskToSignInParams) => void;
   refreshSessionArtifacts: (params: RefreshSessionArtifactsParams) => Promise<void>;
   noteApproval: (params: NoteApprovalParams) => void;
   retireAsks: (params: RetireAsksParams) => void;

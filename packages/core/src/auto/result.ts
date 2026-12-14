@@ -83,6 +83,7 @@ export type DelegationResultV1 = Readonly<{
   childAgentId: string;
   role: AutoDelegationRole;
   routing: Readonly<{ provider: string; model: string; effort: string; reason: string }>;
+  failovers?: ReadonlyArray<string>;
   outcome: DelegationOutcome;
   process: Readonly<{ exit: ProcessExit; turns: number; durationMs: number }>;
   declared: Readonly<{
@@ -198,6 +199,7 @@ export type BuildResultParams = Readonly<{
   childAgentId: string;
   role: AutoDelegationRole;
   routing: DelegationResultV1['routing'];
+  failovers?: ReadonlyArray<string>;
   exit: ProcessExit;
   isTimedOut: boolean;
   turns: number;
@@ -254,6 +256,8 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
     childAgentId: params.childAgentId,
     role: params.role,
     routing: params.routing,
+    ...(params.failovers !== undefined &&
+      params.failovers.length > 0 && { failovers: params.failovers }),
     outcome: resolved.outcome,
     process: { exit: params.exit, turns: params.turns, durationMs: params.durationMs },
     declared: {
@@ -416,6 +420,7 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
     lines.push('  the user declined this step, so it never ran');
     return lines.join('\n');
   }
+  lines.push(...(result.failovers ?? []).map((line) => `  ${line}`));
   const envelope = storedEnvelopeOf({ value: result.declared.envelope });
   lines.push(...reportLinesOf({ result }));
   const needs = result.returned?.needs ?? null;

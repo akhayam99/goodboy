@@ -1,4 +1,5 @@
 import type { UserOrigin } from '@goodboy/core/auto';
+import type { ProviderFailureClass } from '@goodboy/core/providers';
 import type {
   AgentId,
   AttachmentInput,
@@ -37,6 +38,7 @@ type TurnSettledInfo = Readonly<{
   assistantText: string;
   hasFailed: boolean;
   failureReason?: TurnFailureReason;
+  providerFailure?: ProviderFailureClass;
   wasCancelled: boolean;
   filesTouched: ReadonlyArray<string>;
 }>;
@@ -106,6 +108,7 @@ export type TurnProgress = {
   readonly plan: string | null;
   streamFailure: string | null;
   failureReason: TurnFailureReason | null;
+  providerFailure: ProviderFailureClass | null;
   turnWasCancelled: boolean;
   readonly filesTouchedThisTurn: Set<string>;
   readonly editedPathsThisTurn: Set<string>;

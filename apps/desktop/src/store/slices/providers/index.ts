@@ -1,4 +1,7 @@
 import { cancelProviderConnect } from './cancelProviderConnect';
+import { checkProviderAvailability } from './checkProviderAvailability';
+import { ensureFreshAvailability } from './ensureFreshAvailability';
+import { markProviderFailure } from './markProviderFailure';
 import { clearModelUnavailable } from './clearModelUnavailable';
 import { learnListedModels } from './learnListedModels';
 import { learnModelUnavailable } from './learnModelUnavailable';
@@ -25,6 +28,9 @@ export const createProvidersSlice = ({ set, get }: SliceDeps) => {
     ...createAcpAgentsSlice({ set, get }),
     testProviderConnection: testProviderConnection({ set, get }),
     refreshProviders: refreshProviders({ set, get }),
+    checkProviderAvailability: checkProviderAvailability({ set, get }),
+    ensureFreshAvailability: ensureFreshAvailability({ get }),
+    markProviderFailure: markProviderFailure({ set, get }),
     probeAgent: probeAgent({ set, get }),
     logoutProvider: logoutProvider(set, get),
     connectProvider: connectProvider(set, get),

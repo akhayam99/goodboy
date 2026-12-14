@@ -20,7 +20,7 @@ type ProviderTarget = {
 
 export const useProviderTarget = ({ info, isReady }: Params): ProviderTarget => {
   const id = info.id;
-  const refreshProviders = useAppStore((state) => state.refreshProviders);
+  const checkProviderAvailability = useAppStore((state) => state.checkProviderAvailability);
   const connectProvider = useAppStore((state) => state.connectProvider);
   const logoutProvider = useAppStore((state) => state.logoutProvider);
   const testProviderConnection = useAppStore((state) => state.testProviderConnection);
@@ -33,11 +33,11 @@ export const useProviderTarget = ({ info, isReady }: Params): ProviderTarget => 
   const refresh = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      await refreshProviders({ isFresh: true });
+      await checkProviderAvailability({ isFresh: true });
     } finally {
       setIsRefreshing(false);
     }
-  }, [refreshProviders]);
+  }, [checkProviderAvailability]);
 
   const closeHistory = useCallback(() => setIsHistoryOpen(false), []);
   const isChecking = isRefreshing || isTesting;

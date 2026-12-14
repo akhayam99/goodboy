@@ -5,9 +5,10 @@ import {
   type AutoDelegation,
   type AutoTree,
 } from '@goodboy/db';
-import { isRecord } from '@goodboy/types/helpers';
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
 import type { AgentVerbContext } from '../verbContext';
+import { askedEffortOf } from './askedEffortOf';
+import { inputRefsOf } from './inputRefsOf';
 import { routingPickOf } from './routingPickOf';
 import { failedStartsOf } from './failedStartsOf';
 import { writerFamilyOf } from './writerFamilyOf';
@@ -23,36 +24,6 @@ const REPLACING_CAUSES: ReadonlyArray<CandidateCause> = [
   'failed-start',
   'no-access',
 ];
-
-type InputRefsParams = {
-  readonly delegation: AutoDelegation;
-};
-
-const inputRefsOf = ({ delegation }: InputRefsParams) => {
-  const inputs = delegation.request['inputArtifacts'];
-  return (Array.isArray(inputs) ? inputs : []).flatMap((input: unknown) =>
-    isRecord(input) &&
-    typeof input['artifactId'] === 'string' &&
-    typeof input['revision'] === 'number'
-      ? [{ artifactId: input['artifactId'], revision: input['revision'] }]
-      : [],
-  );
-};
-
-type AskedEffortParams = {
-  readonly routing: AutoDelegation['routing'];
-};
-
-const askedEffortOf = ({ routing }: AskedEffortParams): string | undefined => {
-  if (routing['effortAsked'] === null) {
-    return undefined;
-  }
-  return (
-    textFieldOf({ source: routing, key: 'effortAsked' }) ??
-    textFieldOf({ source: routing, key: 'effort' }) ??
-    undefined
-  );
-};
 
 export type RecheckedRouting =
   | Readonly<{ kind: 'ready'; delegation: AutoDelegation }>

@@ -258,6 +258,7 @@ export const NON_SESSION_STATE_KEYS = [
   'authResults',
   'providers',
   'providerHealth',
+  'providerAvailability',
   'providerConnectionTests',
   'providerProbeSeq',
   'providerLifecycle',

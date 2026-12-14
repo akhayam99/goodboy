@@ -21,11 +21,17 @@ import { workspaceRulesFor } from '../../slices/workflows/runLimit/workspaceRule
 import { atLimitAfterRuns } from './atLimitAfterRuns';
 import { runningAgentsOf } from './runningAgentsOf';
 import { selectModelContext, type ModelState } from './selectModelContext';
+import { unavailableProvidersOf } from './unavailableProvidersOf';
 
 export type CandidateState = ModelState &
   Pick<
     AppStore,
-    'providerCooldowns' | 'budgetAlerts' | 'providerStrikes' | 'sessionPhaseRuns' | 'runRouting'
+    | 'providerCooldowns'
+    | 'budgetAlerts'
+    | 'providerStrikes'
+    | 'providerAvailability'
+    | 'sessionPhaseRuns'
+    | 'runRouting'
   >;
 
 type Params = {
@@ -83,6 +89,7 @@ export const selectCandidateInputs = ({
       }),
     ]),
   );
+  const unavailable = unavailableProvidersOf({ availability: state.providerAvailability });
   const rules =
     scope.workspaceId === null
       ? DEFAULT_WORKFLOW_RULES
@@ -109,7 +116,11 @@ export const selectCandidateInputs = ({
     coolingDown: availability.coolingDownProviders,
     budgetBlocked: availability.budgetBlockedProviders,
     breakerOpen: providers
-      .filter((provider) => provider.connection === 'connected' && provider.isBreakerOpen === true)
+      .filter(
+        (provider) =>
+          provider.connection === 'connected' &&
+          (provider.isBreakerOpen === true || unavailable.includes(provider.id)),
+      )
       .map((provider) => provider.id),
     runProviders: null,
     room,

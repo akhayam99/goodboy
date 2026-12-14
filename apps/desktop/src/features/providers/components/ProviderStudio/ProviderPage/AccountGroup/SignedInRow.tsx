@@ -15,6 +15,7 @@ export const SignedInRow = ({ info, planLabel, target }: AccountGroupProps) => {
     useShallow((store) => ({
       cliRequirements: store.cliRequirements,
       providerHealth: store.providerHealth,
+      providerAvailability: store.providerAvailability,
     })),
   );
   const isTestFailed = useAppStore(

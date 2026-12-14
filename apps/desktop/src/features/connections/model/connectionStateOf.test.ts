@@ -92,6 +92,25 @@ describe('connectionStateOf, a provider', () => {
     });
   });
 
+  it('does not say Signed in for a connected CLI that a run marked down', () => {
+    const state = connectionStateOf({
+      subject: {
+        kind: 'provider',
+        provider: aProvider({ connection: 'connected' }),
+        state: {
+          cliRequirements: [],
+          providerAvailability: {
+            anthropic: { state: 'down', checkedAt: NOW, nextCheckAt: NOW, failure: null },
+          },
+        },
+        nowMs: NOW,
+      },
+    });
+
+    expect(state.word).not.toBe('Signed in');
+    expect(state.tone).not.toBeNull();
+  });
+
   it('says Key saved for a connected key provider', () => {
     expect(providerState({ id: 'openrouter', connection: 'connected' })).toMatchObject({
       word: 'Key saved',

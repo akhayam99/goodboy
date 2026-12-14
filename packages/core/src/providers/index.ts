@@ -342,3 +342,27 @@ export {
   type ResolveVia,
   type SkipReason,
 } from './resolve';
+
+export {
+  FAILURE_HOLD_MS,
+  providerAvailabilityOf,
+  RATE_LIMITED_HOLD_MS,
+} from './availability/providerAvailabilityOf';
+
+export {
+  FOCUS_THROTTLE_MS,
+  HEALTHY_CHECK_MS,
+  isAvailabilityStale,
+  nextAvailabilityProbeAt,
+  RESET_MARGIN_MS,
+  STALE_CHECK_MS,
+} from './availability/nextAvailabilityProbeAt';
+
+export { isProviderUsable } from './availability/isProviderUsable';
+
+export type {
+  ProviderAvailability,
+  ProviderAvailabilityState,
+  ProviderFailureClass,
+  ProviderFailureMark,
+} from './availability/types';

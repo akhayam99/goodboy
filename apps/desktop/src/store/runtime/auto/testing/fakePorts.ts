@@ -5,9 +5,13 @@ import type {
   PickableMount,
   RemoteRead,
 } from '@goodboy/core/auto';
+import type { ProviderAvailabilityState, ProviderFailureClass } from '@goodboy/core/providers';
+import type { ProviderId } from '@goodboy/types';
 import { AUTO_SEED_ROOT, AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import type {
   AgentGrant,
+  AskToSignInParams,
+  ReportProviderFailureParams,
   ApplyLeadEditOutcome,
   ApplyLeadEditParams,
   NoteLeadEditParams,
@@ -50,6 +54,18 @@ import type {
   TurnStartOutcome,
 } from '../ports';
 import { WORLD_RUN, WORLD_TREE } from './autoWorld';
+
+const MARKED_STATE: Readonly<Record<ProviderFailureClass, ProviderAvailabilityState>> = {
+  authentication: 'signed-out',
+  usage_limit: 'quota',
+  rate_limit: 'rate-limited',
+  unreachable: 'down',
+};
+
+type SetAvailabilityParams = Readonly<{
+  provider: ProviderId;
+  state: ProviderAvailabilityState;
+}>;
 
 type CreateBackupParams = Parameters<AutoPorts['createBackup']>[0];
 
@@ -170,6 +186,9 @@ export type FakePorts = AutoPorts &
     setMounts: (mounts: ReadonlyArray<PickableMount>) => void;
     setRouting: (routing: RoutingOutcome) => void;
     routingRequests: Array<RoutingRequest>;
+    providerFailures: Array<ReportProviderFailureParams>;
+    signInAsks: Array<AskToSignInParams>;
+    setProviderAvailability: (params: SetAvailabilityParams) => void;
     setPlanApproval: (isRequired: boolean) => void;
     setAutoTurnOutcome: (outcome: TurnStartOutcome | null) => void;
     setAutoTurnFailure: (error: Error | null) => void;
@@ -230,6 +249,9 @@ export const makeFakePorts = ({
   let mounts: ReadonlyArray<PickableMount> = [LEDGER_MOUNT, NOTIFY_MOUNT];
   let routing: RoutingOutcome = READY_ROUTING;
   const routingRequests: Array<RoutingRequest> = [];
+  const providerFailures: Array<ReportProviderFailureParams> = [];
+  const signInAsks: Array<AskToSignInParams> = [];
+  const availability = new Map<string, ProviderAvailabilityState>();
   let isApprovalRequired = true;
   let forcedOutcome: TurnStartOutcome | null = null;
   let forcedChildOutcome: ChildStartOutcome | null = null;
@@ -316,6 +338,19 @@ export const makeFakePorts = ({
       routing = next;
     },
     routingRequests,
+    providerFailures,
+    signInAsks,
+    setProviderAvailability: ({ provider, state }) => {
+      availability.set(provider, state);
+    },
+    reportProviderFailure: (params) => {
+      providerFailures.push(params);
+      availability.set(params.provider, MARKED_STATE[params.failure]);
+    },
+    readProviderAvailability: ({ provider }) => availability.get(provider) ?? 'available',
+    askToSignIn: (params) => {
+      signInAsks.push(params);
+    },
     setPlanApproval: (isRequired) => {
       isApprovalRequired = isRequired;
     },

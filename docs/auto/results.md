@@ -140,6 +140,14 @@ patch of the attempt (`patchLineCountsOf`); a binary file counts as a file only.
 `changedTotals` come from one parser.
 `verified.changedTotals` sums files, added and removed over the attempt's files.
 
+## A move to another provider
+
+`failovers` in the envelope holds one line per time the helper moved to another
+provider, written by `failoverLineOf`. `renderDelegationResult` prints them under
+the "ran on" line, so the Lead reads that the work moved and why in the result
+that settles the delegation. The Lead asks the person nothing about it. See
+[providers.md](providers.md#a-provider-that-stops-mid-work).
+
 ## The outcome line
 
 Every message that ends a child's work starts with one

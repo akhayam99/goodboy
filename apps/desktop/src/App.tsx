@@ -42,6 +42,7 @@ import { startWorktreeWriterBridge } from './features/session/resolve/worktreeWr
 import { startPrWriteBridge } from './features/review/prWriteBridge';
 import { useHiddenWindowPause } from './shared/hooks/useHiddenWindowPause';
 import { useProviderRefreshOnFocus } from './shared/hooks/useProviderRefreshOnFocus';
+import { useProviderAvailabilityChecks } from './shared/hooks/useProviderAvailabilityChecks';
 import { useProviderLimitsProbe } from './shared/hooks/useProviderLimitsProbe';
 import { useBrowserWindowShortcuts } from './features/browser/hooks/useBrowserWindowShortcuts';
 import { useKeepFullScreenOnEscape } from './shared/hooks/useKeepFullScreenOnEscape';
@@ -131,6 +132,7 @@ export const App = () => {
   useHiddenWindowPause();
   useProviderRefreshOnFocus();
   useProviderLimitsProbe();
+  useProviderAvailabilityChecks();
   useUpdaterPolling();
   useWindowPresence();
   useViewedOnReturn();

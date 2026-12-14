@@ -7,6 +7,7 @@ import type { ProviderDisplayInfo } from '../../../providers';
 const { state } = vi.hoisted(() => {
   const providerConnectionTests: Record<string, unknown> = {};
   const providerHealth: Record<string, unknown> = {};
+  const providerAvailability: Record<string, unknown> = {};
   return {
     state: {
       providerConnect: { anthropic: { phase: 'idle' }, codex: { phase: 'idle' } } as Record<
@@ -16,6 +17,8 @@ const { state } = vi.hoisted(() => {
       connectProvider: vi.fn(async () => undefined),
       logoutProvider: vi.fn(async () => undefined),
       refreshProviders: vi.fn(async () => undefined),
+      checkProviderAvailability: vi.fn(async () => undefined),
+      providerAvailability,
       providers: [] as ReadonlyArray<unknown>,
       providerCredentials: [] as ReadonlyArray<{ providerId: string }>,
       authResults: { anthropic: { state: 'connected', identity: 'dev@acme.test', plan: 'team' } },
@@ -274,7 +277,7 @@ describe('ProviderPage', () => {
     }
   });
 
-  it('checks again by refreshing the providers and testing the connection', async () => {
+  it('checks again by recomputing availability and testing the connection', async () => {
     render(
       <ProviderDetailBody
         info={info}
@@ -290,7 +293,7 @@ describe('ProviderPage', () => {
       fireEvent.click(screen.getByRole('menuitem', { name: 'Check again' }));
     });
 
-    expect(state.refreshProviders).toHaveBeenCalledWith({ isFresh: true });
+    expect(state.checkProviderAvailability).toHaveBeenCalledWith({ isFresh: true });
     expect(state.testProviderConnection).toHaveBeenCalledWith({ providerId: 'anthropic' });
   });
 

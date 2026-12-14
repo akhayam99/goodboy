@@ -1,6 +1,7 @@
 import {
   composeAnswerKickoff,
   composeCloseNudgeKickoff,
+  composeFailoverKickoff,
   isAutoProviderResuming,
   isAutoWriterRole,
   launchGuardBriefOf,
@@ -35,6 +36,9 @@ import { isChildStartLive } from './childRouting/isChildStartLive';
 import { childImagesOf } from './childImagesOf';
 import { delegationRoleOf } from './attemptEnvelope';
 import { failAttempt } from './failAttempt';
+import { failoverOf } from './failover/failoverOf';
+import { isFailoverWaiting } from './failover/isFailoverWaiting';
+import { launchFailover } from './failover/launchFailover';
 import { launchImagesOf } from './launchSnapshot/launchImagesOf';
 import { launchSnapshotFor } from './launchSnapshot/launchSnapshotFor';
 import { readLaunchPermissions } from './level/readLaunchPermissions';
@@ -190,12 +194,25 @@ const isSessionKept = ({ delegation }: SessionParams): boolean => {
 const kickoffTextOf = ({ delegation, attempt }: TextParams): string => {
   const resume = resumeOf({ baseline: attempt.baseline });
   const nudge = closeNudgeOf({ baseline: attempt.baseline });
+  const failover = failoverOf({ baseline: attempt.baseline });
   const kickoff = delegation.request['kickoff'];
   const guard = storedLaunchGuardOf({ writeSet: attempt.writeSet });
   const guardBrief =
     guard === null ? null : launchGuardBriefOf({ guard, childAgentId: delegation.childAgentId });
   const stored = typeof kickoff === 'string' ? kickoff : '';
   const brief = guardBrief === null ? stored : `${stored}\n\n${guardBrief}`;
+  if (failover !== null) {
+    const answered = resume ?? nudge?.answered ?? null;
+    return composeFailoverKickoff({
+      failure: failover.failure,
+      brief,
+      tail: failover.tail,
+      answered:
+        answered === null
+          ? null
+          : { question: answered.question, answer: answered.answer, report: answered.report },
+    });
+  }
   if (nudge !== null) {
     return composeCloseNudgeKickoff({
       role: delegationRoleOf({ delegation }),
@@ -372,6 +389,40 @@ const launchOne = async ({
     });
     return;
   }
+  const failover = failoverOf({ baseline: attempt.baseline });
+  const launch =
+    failover === null
+      ? ({ kind: 'go', delegation } as const)
+      : await launchFailover({ ctx, tree, delegation, attempt, failover, role });
+  if (launch.kind === 'wait') {
+    return;
+  }
+  await runAttempt({
+    ctx,
+    tree,
+    delegation: launch.delegation,
+    onChildEnded,
+    attempt,
+    role,
+    target,
+  });
+};
+
+type RunAttemptParams = LaunchOneParams & {
+  readonly attempt: AutoAttempt;
+  readonly role: AutoDelegationRole;
+  readonly target: ChildMountTarget;
+};
+
+const runAttempt = async ({
+  ctx,
+  tree,
+  delegation,
+  onChildEnded,
+  attempt,
+  role,
+  target,
+}: RunAttemptParams): Promise<void> => {
   const isReminder = closeNudgeOf({ baseline: attempt.baseline }) !== null;
   const fail = (reason: string) =>
     failAttempt({
@@ -428,10 +479,23 @@ export const launchChildren = async ({
     open: await listOpenAutoDelegations({ db: ctx.db, treeId }),
     nowMs: ctx.now(),
   });
+  const starting: AutoDelegation[] = [];
+  for (const delegation of open) {
+    if (
+      delegation.state === 'starting' &&
+      !launching.has(delegation.id) &&
+      !(await isFailoverWaiting({
+        ctx,
+        tree,
+        delegation,
+        role: delegationRoleOf({ delegation }),
+      }))
+    ) {
+      starting.push(delegation);
+    }
+  }
   const launchable = [
-    ...open.filter(
-      (delegation) => delegation.state === 'starting' && !launching.has(delegation.id),
-    ),
+    ...starting,
     ...queuedToStartOf({
       open,
       free: await readFreeSlots({ db: ctx.db, treeId }),

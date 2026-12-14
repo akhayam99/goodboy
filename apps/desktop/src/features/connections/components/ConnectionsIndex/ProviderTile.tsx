@@ -41,6 +41,7 @@ export const ProviderTile = ({ providerId, nowMs, onOpen }: Props) => {
   );
   const limits = useAppStore((state) => state.providerLimits[providerId]);
   const health = useAppStore((state) => state.providerHealth[providerId]);
+  const availability = useAppStore((state) => state.providerAvailability[providerId]);
   const cliRequirements = useAppStore((state) => state.cliRequirements);
   const authPlan = useAppStore((state) => state.authResults?.[providerId]?.plan ?? null);
   const hiddenRaw = useAppStore((state) => state.settings?.[SETTING_HIDDEN_MODELS] ?? null);
@@ -55,6 +56,7 @@ export const ProviderTile = ({ providerId, nowMs, onOpen }: Props) => {
         cliRequirements,
         providerLimits: { [providerId]: limits },
         providerHealth: { [providerId]: health },
+        providerAvailability: { [providerId]: availability },
       },
       nowMs,
     },
