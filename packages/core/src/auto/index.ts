@@ -219,12 +219,6 @@ export { LEGACY_GATE_TEXTS } from './legacyGateTexts';
 export { AUTO_REFUSAL_TEXT, describeAutoRefusal, type RefusalChild } from './refusalText';
 
 export {
-  AUTO_REPEATED_REFUSAL_TEXT,
-  isRepeatedRefusal,
-  withRepeatedRefusalNote,
-} from './repeatedRefusal';
-
-export {
   AUTO_OWN_PROVIDERS,
   AUTO_UNCONFINED_PROVIDERS,
   AUTO_UNCONFINED_WRITER_PROVIDERS,
@@ -502,7 +496,7 @@ export {
   type PickableMount,
 } from './mountPick';
 
-export { buildMountsLine, type DivergedMount } from './mountsLine';
+export { buildMountsLine } from './mountsLine';
 export { parseMountSpec, type MountSpec } from './mountSpec';
 
 export {

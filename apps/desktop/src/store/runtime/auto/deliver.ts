@@ -263,11 +263,8 @@ type PartsParams = {
 
 const deliveryPartsOf = async ({ ctx, tree, rows }: PartsParams) => {
   const mounts = await ctx.ports.loadMounts({ sessionId: tree.sessionId });
-  const diverged =
-    ctx.ports.readDivergedMounts === undefined
-      ? []
-      : await ctx.ports.readDivergedMounts({ mounts });
-  return buildDeliveryMessage({ db: ctx.db, tree, rows, mounts, diverged, nowMs: ctx.now() });
+  const divergedLine = (await ctx.ports.readDivergedLine?.({ mounts })) ?? '';
+  return buildDeliveryMessage({ db: ctx.db, tree, rows, mounts, divergedLine, nowMs: ctx.now() });
 };
 
 type IdleParams = {

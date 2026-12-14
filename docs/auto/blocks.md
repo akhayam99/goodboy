@@ -226,7 +226,7 @@ another spec is not refused: the spec runs under that id plus its hash
 `request_conflict` refusal.
 
 A refusal that repeats the last one of the same generation, same action and
-same code, carries one more line (`AUTO_REPEATED_REFUSAL_TEXT`, written by
+same code, carries one more line (`noteRepeatedRefusal`, called by
 `writeRefusal`): do not send it again, end the turn with a question to the user
 in the chat. A refusal of another action or code, and a mount note, never
 repeat.
@@ -303,9 +303,9 @@ never a prose yes or no question.
 text of a turn that ended ok: the last complete block, code fences stripped, raw
 line breaks in strings escaped, the last `}` when the close marker is missing.
 A reply with no `<<auto>>` marker at all still counts when it ends with one JSON
-object whose `action` is a block action, bare or in a code fence
-(`trailingBareBlockOf`), or when such an object stands alone on its own lines,
-prose before or after it (`bareBlockSpansOf`). An object inside a sentence stays
+object whose `action` is a block action, bare or in a code fence,
+or when such an object stands alone on its own lines, prose before or after it
+(`bareBlockSpansOf`). An object inside a sentence stays
 plain text. The `action` key can sit anywhere in the object. The chat never shows
 that object, whole, fenced, half streamed or malformed (`withoutBareBlockOf` in
 `stripControlMarkers`): a valid one must parse as a block, or hold the `steps` or
@@ -379,7 +379,7 @@ the budget
 mounts as `id (project, branch)` (`buildMountsLine`). With no mount it says none
 is attached yet and that a writer is still delegated. A usable mount that is
 both ahead of and behind origin adds a `DIVERGED BRANCHES:` line
-(`readDivergedMounts`, `buildDivergedLine`): no agent can push it over origin, so
+(`divergedLineOf`): no agent can push it over origin, so
 a Lead the user asked to push says in one line that the user has **Push over
 origin** under Next, and plans no push.
 

@@ -123,6 +123,45 @@ describe('a Lead block written without markers', () => {
     });
   });
 
+  describe('which block wins', () => {
+    const HOLD = '{"action":"hold","reason":"Waiting on Northwind"}';
+    const BROKEN = '{"action":"plan","title":"x","steps":[{"id":"1",}]}';
+
+    it('refuses a later broken block instead of running an earlier valid one', () => {
+      const parsed = parseAutoBlock({ text: `First.\n${HOLD}\nThen.\n${BROKEN}` });
+      expect(parsed.kind).toBe('invalid');
+    });
+
+    it('runs the last valid block when no later one is broken', () => {
+      const parsed = parseAutoBlock({ text: `First.\n${BROKEN}\nThen.\n${HOLD}` });
+      expect(parsed.kind === 'block' ? parsed.block.action : null).toBe('hold');
+    });
+
+    it('skips a whole object that is not an action and its nested values', () => {
+      const wrapper = `{"example":\n${HOLD}\n}`;
+      expect(parseAutoBlock({ text: `Shape:\n${wrapper}` }).kind).toBe('none');
+      expect(stripControlMarkers(`Shape:\n${wrapper}`)).toContain('"example"');
+    });
+
+    it('continues past a stray brace in prose', () => {
+      const parsed = parseAutoBlock({ text: `Set { aside.\n${HOLD}` });
+      expect(parsed.kind === 'block' ? parsed.block.action : null).toBe('hold');
+      expect(stripControlMarkers(`Set { aside.\n${HOLD}`)).toContain('Set {');
+    });
+
+    it('never reads a plan inside a marked block as a bare plan', () => {
+      const text = `<<auto>>\n${PLAN}\n<</auto>>\n<<auto>>{"action":"hold","reason":"x"}<</auto>>`;
+      expect(parseAutoPlanBlocks({ text })).toHaveLength(1);
+    });
+
+    it('hides a partial plan that stands alone beside a marked block', () => {
+      const partial = '{"action":"plan","title":"Ship led';
+      const text = `<<auto>>{"action":"hold","reason":"x"}<</auto>>\nPlan:\n${partial}`;
+      expect(stripControlMarkers(text)).not.toContain('"action":"plan"');
+      expect(stripControlMarkers(`<<auto>>${PLAN}<</auto>>\nUse ${partial}`)).toContain(partial);
+    });
+  });
+
   it('keeps an example beside a block with markers', () => {
     const text = `<<auto>>${PLAN}<</auto>>\nThe body is {"action":"finish"}`;
     expect(stripControlMarkers(text)).toContain('"finish"');

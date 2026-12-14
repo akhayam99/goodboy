@@ -2,7 +2,6 @@ import type {
   AutoDelegationRole,
   BranchFacts,
   CheckReport,
-  DivergedMount,
   LeadEditPart,
   MountNote,
   MountSnapshot,
@@ -99,7 +98,7 @@ type LoadMountsParams = Readonly<{
   sessionId: SessionId;
 }>;
 
-type ReadDivergedMountsParams = Readonly<{
+type ReadDivergedLineParams = Readonly<{
   mounts: ReadonlyArray<PickableMount>;
 }>;
 
@@ -438,7 +437,7 @@ export type AutoPorts = Readonly<{
   applyLeadEdit: (params: ApplyLeadEditParams) => Promise<ApplyLeadEditOutcome>;
   noteLeadEdit: (params: NoteLeadEditParams) => void;
   loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;
-  readDivergedMounts?: (params: ReadDivergedMountsParams) => Promise<ReadonlyArray<DivergedMount>>;
+  readDivergedLine?: (params: ReadDivergedLineParams) => Promise<string>;
   mountTaskFolders: (params: MountTaskFoldersParams) => Promise<TaskFoldersAdded>;
   attachMount: (params: AttachMountParams) => Promise<AttachMountOutcome>;
   mountProject: (params: MountProjectParams) => Promise<MountProjectOutcome>;

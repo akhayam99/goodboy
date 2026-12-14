@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { PickableMount } from '@goodboy/core/auto';
 import type { GitDistance } from '@goodboy/types';
-import { readDivergedMounts } from './readDivergedMounts';
+import { divergedLineOf } from './divergedLineOf';
 
 const mount = (id: string, overrides: Partial<PickableMount> = {}): PickableMount => ({
   id,
@@ -21,7 +21,7 @@ const known = (ahead: number, behind: number): GitDistance => ({
   behind,
 });
 
-describe('the mounts that diverged from origin', () => {
+describe('the diverged branches line of a delivery', () => {
   it('lists only a mount that is ahead and behind', async () => {
     const distances: Record<string, GitDistance> = {
       '/work/a': known(10, 3),
@@ -30,28 +30,39 @@ describe('the mounts that diverged from origin', () => {
       '/work/d': { kind: 'unknown', reason: 'no-upstream' },
     };
 
-    const diverged = await readDivergedMounts({
+    const line = await divergedLineOf({
       mounts: ['a', 'b', 'c', 'd'].map((id) => mount(id)),
       readStatus: async ({ worktreePath }) => ({ upstreamDistance: distances[worktreePath] }),
     });
 
-    expect(diverged).toEqual([{ id: 'a', branch: 'ak/a', ahead: 10, behind: 3 }]);
+    expect(line).toContain('a (branch ak/a, 10 ahead and 3 behind');
+    expect(line).not.toContain('ak/b');
+    expect(line).not.toContain('ak/c');
+    expect(line).not.toContain('ak/d');
   });
 
-  it('skips a mount that is not usable and never reads its folder', async () => {
-    const readStatus = vi.fn(async () => ({ upstreamDistance: known(1, 1) }));
-
-    const diverged = await readDivergedMounts({
-      mounts: [mount('gone', { diskState: 'missing' }), mount('detached', { isAttached: false })],
-      readStatus,
+  it('tells the Lead the user has Push over origin and that no agent can push it', async () => {
+    const line = await divergedLineOf({
+      mounts: [mount('a'), mount('b')],
+      readStatus: async () => ({ upstreamDistance: known(2, 1) }),
     });
 
-    expect(diverged).toEqual([]);
+    expect(line).toContain('a (branch ak/a, 2 ahead and 1 behind');
+    expect(line).toContain('b (branch ak/b, 2 ahead and 1 behind');
+    expect(line).toContain('"Push over origin" under Next');
+    expect(line).toContain('no agent can run it');
+    expect(line).toContain('Do not plan or delegate that push');
+  });
+
+  it('says nothing when no mount is given and reads nothing', async () => {
+    const readStatus = vi.fn(async () => ({ upstreamDistance: known(1, 1) }));
+
+    expect(await divergedLineOf({ mounts: [], readStatus })).toBe('');
     expect(readStatus).not.toHaveBeenCalled();
   });
 
   it('keeps the other mounts when one status read fails', async () => {
-    const diverged = await readDivergedMounts({
+    const line = await divergedLineOf({
       mounts: [mount('a'), mount('b')],
       readStatus: async ({ worktreePath }) => {
         if (worktreePath === '/work/a') {
@@ -61,15 +72,11 @@ describe('the mounts that diverged from origin', () => {
       },
     });
 
-    expect(diverged).toEqual([{ id: 'b', branch: 'ak/b', ahead: 5, behind: 2 }]);
+    expect(line).toContain('b (branch ak/b, 5 ahead and 2 behind');
+    expect(line).not.toContain('ak/a,');
   });
 
   it('reads nothing when the status has no distance', async () => {
-    const diverged = await readDivergedMounts({
-      mounts: [mount('a')],
-      readStatus: async () => ({}),
-    });
-
-    expect(diverged).toEqual([]);
+    expect(await divergedLineOf({ mounts: [mount('a')], readStatus: async () => ({}) })).toBe('');
   });
 });

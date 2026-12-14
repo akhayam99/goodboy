@@ -13,7 +13,7 @@ import {
   type AutoRequestId,
 } from '@goodboy/types';
 import { textOf } from '@goodboy/types/helpers';
-import { replayAdmission, type AdmitChildInput, type AdmitOutcome } from './admit';
+import { resolveRequestReplay, type AdmitChildInput, type AdmitOutcome } from './admit';
 import { delegationReceipt } from './delegationReceipt';
 import type { AgentCommand, BridgeOutcome } from './ports';
 import { chainStepsOf } from './plan/chainStepsOf';
@@ -130,26 +130,13 @@ export const delegate = async ({
       perChild: parsed.perChild,
     });
   }
-  const asked = brandId<AutoRequestId>({ value: requestIdText });
-  const first = await replayAdmission({
+  const { requestId, replay } = await resolveRequestReplay({
     db: ctx.db,
     treeId: grant.treeId,
-    requestId: asked,
+    requestIdText,
     requestHash: parsed.hash,
+    canDerive: !isProposal,
   });
-  const isIdReused =
-    !isProposal && first !== null && first.kind === 'refused' && first.code === 'request_conflict';
-  const requestId = isIdReused
-    ? brandId<AutoRequestId>({ value: `${requestIdText}-${parsed.hash.slice(0, 8)}` })
-    : asked;
-  const replay = isIdReused
-    ? await replayAdmission({
-        db: ctx.db,
-        treeId: grant.treeId,
-        requestId,
-        requestHash: parsed.hash,
-      })
-    : first;
   if (replay !== null && replay.kind === 'replayed') {
     return receiptOutcome({ ctx, command, requestId, isReplay: true });
   }

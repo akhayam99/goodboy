@@ -1,5 +1,5 @@
 import { askBatchOf } from '../../../features/permissions/askBatchOf';
-import { pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
+import { isUsableMount, pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
 import { readRunCostUsd, readRunLedgerOutcome, type Database } from '@goodboy/db';
 import {
   brandId,
@@ -51,7 +51,6 @@ import { pushAutoBranch } from './pushAutoBranch';
 import { restoreAutoBackup } from './restoreAutoBackup';
 import { baseBranchReaderOf, type DefaultBranchReader } from './launchGuard/baseBranchReaderOf';
 import { readHostChanges, type HostChangeReaders } from './launchGuard/readHostChanges';
-import { readDivergedMounts } from './mount/readDivergedMounts';
 import { readRemoteHead, type BranchOfParams, type RemoteHeadReaders } from './readRemoteHead';
 import { makeStartAutoTurn } from './startAutoTurn';
 import { startDeliveredTurn, type ReadRunCostParams, type SleepParams } from './startDeliveredTurn';
@@ -251,8 +250,11 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     },
     loadMounts: async ({ sessionId }) =>
       (await deps.loadSessionMounts({ sessionId })).map((view) => pickableOf({ view })),
-    readDivergedMounts: ({ mounts }) =>
-      readDivergedMounts({ mounts, readStatus: deps.worktreeStatus }),
+    readDivergedLine: async ({ mounts }) =>
+      (await import('./mount/divergedLineOf')).divergedLineOf({
+        mounts: mounts.filter((mount) => isUsableMount({ mount })),
+        readStatus: deps.worktreeStatus,
+      }),
     mountTaskFolders: (params) => mountAutoTaskFolders({ get: deps.getState, params }),
     attachMount: ({ sessionId, mountId }) =>
       attachAutoMount({ get: deps.getState, params: { sessionId, mountId } }),

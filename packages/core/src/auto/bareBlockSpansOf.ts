@@ -16,45 +16,30 @@ type EndParams = Params & {
   readonly isFenced: boolean;
 };
 
-type CandidateParams = StartParams & {
-  readonly json: string;
-};
-
 export type BareBlockSpan = Readonly<{
   start: number;
   end: number;
   json: string;
-  kind: 'json' | 'malformed';
+  kind: 'json' | 'malformed' | 'partial';
 }>;
 
 const FENCE = '```';
-const FENCE_LANGUAGE_RE = /^[a-zA-Z0-9]*$/;
 const ACTION_HEAD = '{"action":"';
-const HEAD_CHARS = 200;
+const CLOSING_FENCE_RE = /^\s*```[ \t]*(?=\n|$)/;
+const LABEL_RE = /^[a-zA-Z0-9]*$/;
 
-type NameParams = {
-  readonly name: unknown;
-};
+const HEAD_RE = /^\{"action":"(\w*)("?)/;
 
-const isActionName = ({ name }: NameParams): boolean =>
-  AUTO_BLOCK_ACTIONS.some((action) => action === name);
-
-const hasActionHead = ({ text, start }: StartParams): boolean => {
-  const compact = text.slice(start, start + HEAD_CHARS).replace(/\s/g, '');
-  if (!compact.startsWith(ACTION_HEAD)) {
-    return false;
+const isActionHead = ({ text, start }: StartParams): boolean => {
+  const compact = text.slice(start, start + 200).replace(/\s/g, '');
+  const head = HEAD_RE.exec(compact);
+  if (head === null) {
+    return compact.length >= 3 && ACTION_HEAD.startsWith(compact);
   }
-  const [name = '', ...rest] = compact.slice(ACTION_HEAD.length).split('"');
-  return rest.length > 0 && isActionName({ name });
-};
-
-const spanKindOf = ({ text, start, json }: CandidateParams): BareBlockSpan['kind'] | null => {
-  try {
-    const value: unknown = JSON.parse(escapeControlCharsInStrings({ value: json }));
-    return isRecord(value) && isActionName({ name: value['action'] }) ? 'json' : null;
-  } catch {
-    return hasActionHead({ text, start }) ? 'malformed' : null;
-  }
+  const [, name = '', quote] = head;
+  return AUTO_BLOCK_ACTIONS.some((action) =>
+    quote === '"' ? action === name : action.startsWith(name),
+  );
 };
 
 const isLineStart = ({ text, start }: StartParams): boolean => {
@@ -65,14 +50,8 @@ const isLineStart = ({ text, start }: StartParams): boolean => {
 const fenceStartOf = ({ text, start }: StartParams): number => {
   const head = text.slice(0, start).trimEnd();
   const fence = head.lastIndexOf(FENCE);
-  if (fence < 0) {
-    return start;
-  }
-  const label = head.slice(fence + FENCE.length);
-  return FENCE_LANGUAGE_RE.test(label) ? fence : start;
+  return fence >= 0 && LABEL_RE.test(head.slice(fence + FENCE.length)) ? fence : start;
 };
-
-const CLOSING_FENCE_RE = /^\s*```[ \t]*(?=\n|$)/;
 
 const spanEndOf = ({ text, end, isFenced }: EndParams): number | null => {
   const newline = text.indexOf('\n', end);
@@ -84,24 +63,52 @@ const spanEndOf = ({ text, end, isFenced }: EndParams): number | null => {
   return end + (closing === null ? 0 : closing[0].length);
 };
 
+type CandidateParams = StartParams & {
+  readonly json: string;
+};
+
+const spanKindOf = ({
+  text,
+  start,
+  json,
+}: CandidateParams): BareBlockSpan['kind'] | 'plain' | null => {
+  try {
+    const value: unknown = JSON.parse(escapeControlCharsInStrings({ value: json }));
+    return isRecord(value) && AUTO_BLOCK_ACTIONS.some((action) => action === value['action'])
+      ? 'json'
+      : 'plain';
+  } catch {
+    return isActionHead({ text, start }) ? 'malformed' : null;
+  }
+};
+
 export const bareBlockSpansOf = ({ text }: Params): ReadonlyArray<BareBlockSpan> => {
   const spans: BareBlockSpan[] = [];
   let start = text.indexOf('{');
   while (start >= 0) {
+    const from = fenceStartOf({ text, start });
     const end = objectEndOf({ text, from: start });
     if (end === null) {
-      return spans;
+      if (isActionHead({ text, start })) {
+        return [
+          ...spans,
+          { start: from, end: text.length, json: text.slice(start), kind: 'partial' },
+        ];
+      }
+      start = text.indexOf('{', start + 1);
+      continue;
     }
-    const isFenced = fenceStartOf({ text, start }) < start;
-    const spanEnd = isLineStart({ text, start }) ? spanEndOf({ text, end, isFenced }) : null;
+    const spanEnd = spanEndOf({ text, end, isFenced: from < start });
+    const isBlock =
+      spanEnd !== null && (text.slice(end).trim() === '' || isLineStart({ text, start }));
     const json = text.slice(start, end);
-    const kind = spanEnd === null ? null : spanKindOf({ text, start, json });
-    if (spanEnd !== null && kind !== null) {
-      spans.push({ start: fenceStartOf({ text, start }), end: spanEnd, json, kind });
+    const kind = isBlock ? spanKindOf({ text, start, json }) : null;
+    if (spanEnd !== null && (kind === 'json' || kind === 'malformed')) {
+      spans.push({ start: from, end: spanEnd, json, kind });
       start = text.indexOf('{', spanEnd);
       continue;
     }
-    start = text.indexOf('{', start + 1);
+    start = text.indexOf('{', kind === 'plain' ? end : start + 1);
   }
   return spans;
 };

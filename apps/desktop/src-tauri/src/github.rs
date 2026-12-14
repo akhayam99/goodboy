@@ -580,15 +580,15 @@ pub(crate) fn lease_argument(branch: &str, expected_remote_sha: Option<&str>) ->
 const HOOK_OUTPUT_LINES: usize = 20;
 
 fn with_hook_output(message: &str, stdout: &str) -> String {
-    let lines: Vec<&str> = stdout
+    let redacted = crate::util::redact::redact_output(stdout);
+    let lines: Vec<&str> = redacted
         .lines()
         .filter(|line| !line.trim().is_empty())
         .collect();
     if lines.is_empty() {
         return message.to_string();
     }
-    let tail = lines[lines.len().saturating_sub(HOOK_OUTPUT_LINES)..].join("\n");
-    let hook = crate::util::redact::redact_output(&tail);
+    let hook = lines[lines.len().saturating_sub(HOOK_OUTPUT_LINES)..].join("\n");
     format!("{hook}\n{message}")
 }
 
@@ -1299,6 +1299,27 @@ mod tests {
         assert!(message.starts_with("$ yarn knip --cache"));
         assert!(message.contains("Unused files (15)"));
         assert!(message.ends_with("error: failed to push some refs"));
+    }
+
+    #[test]
+    fn a_long_private_key_in_hook_output_is_masked_before_the_tail_is_cut() {
+        let body = (0..40)
+            .map(|index| format!("QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo{index}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let stdout = format!(
+            "-----BEGIN RSA PRIVATE KEY-----\n{body}\n-----END RSA PRIVATE KEY-----\nhook failed"
+        );
+        let outcome = lease_push_outcome(&GhRunResult {
+            stdout,
+            stderr: "error: failed to push some refs".to_string(),
+            exit_code: 1,
+        });
+        let LeasePushOutcome::Failed { message } = outcome else {
+            panic!("a hook failure is a failed push");
+        };
+        assert!(!message.contains("QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo"));
+        assert!(message.contains("hook failed"));
     }
 
     #[test]

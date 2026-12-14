@@ -18,7 +18,6 @@ import {
   type DigestDelegation,
   type LeadDeliveryPart,
   type LeadExchange,
-  type DivergedMount,
   type PickableMount,
   isLeadPlanOwner,
 } from '@goodboy/core/auto';
@@ -44,7 +43,7 @@ export type BuildDeliveryMessageParams = Readonly<{
   tree: AutoTree;
   rows: ReadonlyArray<AutoOutboxRow>;
   mounts: ReadonlyArray<PickableMount>;
-  diverged?: ReadonlyArray<DivergedMount>;
+  divergedLine?: string;
   nowMs: number;
 }>;
 
@@ -289,7 +288,7 @@ export const buildDeliveryMessage = async ({
   tree,
   rows,
   mounts,
-  diverged = [],
+  divergedLine = '',
   nowMs,
 }: BuildDeliveryMessageParams): Promise<ReadonlyArray<LeadDeliveryPart>> => {
   const entries = await treeArtifacts({ db, treeId: tree.id });
@@ -315,7 +314,7 @@ export const buildDeliveryMessage = async ({
       generation: tree.generation,
     }),
     budgetLine: budget === null ? '' : budget.promptLine,
-    mountsLine: buildMountsLine({ mounts, diverged }),
+    mountsLine: `${buildMountsLine({ mounts })}${divergedLine}`,
     digestBlock: buildStateDigest({ delegations: digest, nowMs }),
     artifactsBlock: buildArtifactBodiesBlock({ artifacts: bodies }),
     rows: rows.map((row) => ({

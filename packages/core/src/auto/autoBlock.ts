@@ -13,7 +13,6 @@ import { parseProposeSpec } from './proposeSpec';
 import { clippedTextOf, isRecord } from '@goodboy/types/helpers';
 import { AUTO_BLOCK_ACTIONS } from './autoBlockActions';
 import { bareBlockSpansOf } from './bareBlockSpansOf';
-import { trailingBareBlockOf } from './trailingBareBlockOf';
 
 export const AUTO_BLOCK_OPEN = '<<auto>>';
 export const AUTO_BLOCK_CLOSE = '<</auto>>';
@@ -323,24 +322,18 @@ const deviateOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
   return { kind: 'block', block: { action: 'deviate', change, step, reason } };
 };
 
-const bareSliceOf = ({ text }: ParseAutoBlockParams): string | null => {
-  const spans = bareBlockSpansOf({ text }).filter((span) => span.kind === 'json');
-  return spans.at(-1)?.json ?? trailingBareBlockOf({ text })?.json ?? null;
-};
-
 export const parseAutoBlock = ({ text }: ParseAutoBlockParams): AutoBlockOutcome => {
+  const isMarked = text.includes(AUTO_BLOCK_OPEN);
+  const last = isMarked ? undefined : bareBlockSpansOf({ text }).at(-1);
   const slice =
     lastCompleteSlice({ text }) ??
     unclosedSlice({ text }) ??
-    (text.includes(AUTO_BLOCK_OPEN) ? null : bareSliceOf({ text }));
+    (last?.kind === 'json' ? last.json : null);
   if (slice === null) {
-    if (
-      !text.includes(AUTO_BLOCK_OPEN) &&
-      bareBlockSpansOf({ text }).some((span) => span.kind === 'malformed')
-    ) {
+    if (last?.kind === 'malformed') {
       return invalid({ reason: 'the block does not hold one JSON object' });
     }
-    return text.includes(AUTO_BLOCK_OPEN)
+    return isMarked
       ? invalid({ reason: 'the block is not closed and holds no JSON object' })
       : { kind: 'none' };
   }
@@ -431,34 +424,29 @@ export const parseAutoNoteBlocks = ({
     });
 
 const PLAN_HEAD_RE = /^\{\s*"action"\s*:\s*"plan"/;
+const MARKED_RE = /<<auto>>[\s\S]*?(?:<<\/auto>>|$)/g;
 
-const bareEarlierPlans = ({ text }: ParseAutoBlockParams): ReadonlyArray<AutoBlockOutcome> => {
-  const spans = bareBlockSpansOf({ text });
-  const lastOpen = text.lastIndexOf(AUTO_BLOCK_OPEN);
-  const earlier = lastOpen < 0 ? spans.slice(0, -1) : spans.filter((span) => span.start < lastOpen);
-  return earlier.flatMap((span): ReadonlyArray<AutoBlockOutcome> => {
-    if (span.kind === 'malformed') {
-      return PLAN_HEAD_RE.test(span.json)
-        ? [invalid({ reason: 'the plan block does not hold one JSON object' })]
-        : [];
-    }
-    const parsed = parseJson({ value: span.json });
-    return isRecord(parsed) && parsed['action'] === 'plan'
-      ? [planOutcomeOf({ fields: parsed })]
-      : [];
+const bareEarlierSlices = ({ text }: ParseAutoBlockParams): ReadonlyArray<string> => {
+  const open = text.lastIndexOf(AUTO_BLOCK_OPEN);
+  const spans = bareBlockSpansOf({
+    text: text.replace(MARKED_RE, (block) => ' '.repeat(block.length)),
   });
+  return (open < 0 ? spans.slice(0, -1) : spans.filter((span) => span.start < open))
+    .filter((span) => span.kind !== 'partial')
+    .map((span) => span.json);
 };
 
 export const parseAutoPlanBlocks = ({
   text,
-}: ParseAutoBlockParams): ReadonlyArray<AutoBlockOutcome> => [
-  ...completeSlices({ text })
-    .slice(0, -1)
-    .flatMap((slice): ReadonlyArray<AutoBlockOutcome> => {
+}: ParseAutoBlockParams): ReadonlyArray<AutoBlockOutcome> =>
+  [...completeSlices({ text }).slice(0, -1), ...bareEarlierSlices({ text })].flatMap(
+    (slice): ReadonlyArray<AutoBlockOutcome> => {
       const parsed = parseJson({ value: slice });
-      return isRecord(parsed) && parsed['action'] === 'plan'
-        ? [planOutcomeOf({ fields: parsed })]
+      if (isRecord(parsed)) {
+        return parsed['action'] === 'plan' ? [planOutcomeOf({ fields: parsed })] : [];
+      }
+      return PLAN_HEAD_RE.test(slice)
+        ? [invalid({ reason: 'the plan block does not hold one JSON object' })]
         : [];
-    }),
-  ...bareEarlierPlans({ text }),
-];
+    },
+  );

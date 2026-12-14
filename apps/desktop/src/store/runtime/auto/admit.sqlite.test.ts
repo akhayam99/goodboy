@@ -8,11 +8,13 @@ import {
   readAutoTreeSpend,
 } from '@goodboy/db';
 import { AUTO_SEED_ROOT } from '@goodboy/db/test-helpers/auto-seeds';
+import { resolveRequestReplay } from './admit';
 import {
   batchInput,
   childInput,
   makeAutoWorld,
   secondScheduler,
+  startNewTurn,
   WORLD_NOW,
   WORLD_RUN,
   WORLD_TREE,
@@ -92,6 +94,39 @@ describe('atomic admission', () => {
     );
     expect(other).toMatchObject({ kind: 'refused', code: 'request_conflict' });
     expect(await rowCounts({ world })).toEqual({ delegations: 1, reservations: 1 });
+  });
+
+  it('finds the admission of a reused request id under its derived id, so a duplicate settle replays', async () => {
+    const world = await makeAutoWorld();
+    await world.scheduler.admit(batchInput({ children: [childInput({ key: 'a' })] }));
+    const asked = {
+      db: world.db,
+      treeId: WORLD_TREE,
+      requestIdText: 'request-1',
+      requestHash: 'hash-other-spec',
+    };
+    const first = await resolveRequestReplay({ ...asked, canDerive: true });
+    expect(first.requestId).toBe('request-1-hash-oth');
+    expect(first.replay).toBeNull();
+    const tree = await getAutoTree({ db: world.db, treeId: WORLD_TREE });
+    await startNewTurn({
+      world,
+      expectedPhaseRev: tree?.phaseRev ?? 0,
+      from: ['delegating'],
+    });
+    const second = await world.scheduler.admit(
+      batchInput({
+        requestId: first.requestId,
+        requestHash: asked.requestHash,
+        children: [childInput({ key: 'b' })],
+      }),
+    );
+    expect(second.kind).toBe('accepted');
+    const again = await resolveRequestReplay({ ...asked, canDerive: true });
+    expect(again.requestId).toBe(first.requestId);
+    expect(again.replay?.kind).toBe('replayed');
+    const proposal = await resolveRequestReplay({ ...asked, canDerive: false });
+    expect(proposal.replay).toMatchObject({ kind: 'refused', code: 'request_conflict' });
   });
 
   it('writes nothing for a refused batch', async () => {

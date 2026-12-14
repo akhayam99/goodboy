@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { AUTO_REPEATED_REFUSAL_TEXT, isAutoGateBlock, storedDeliveryOf } from '@goodboy/core/auto';
+import { isAutoGateBlock, storedDeliveryOf } from '@goodboy/core/auto';
+
+const AUTO_REPEATED_REFUSAL_TEXT = 'End this turn with a question to the user';
 import {
   getAutoTree,
   listAutoAttemptsOfTree,
