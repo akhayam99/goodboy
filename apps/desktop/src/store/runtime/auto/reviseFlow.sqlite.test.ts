@@ -561,6 +561,24 @@ describe('retrying a revise', () => {
     expect(world.errors).toEqual([]);
   });
 
+  it('keeps the receipt of a landed version when a message to the settled agent finds it, and never says it resumed', async () => {
+    const world = await revisingWorld();
+    await childTurnEnds({ world, index: 0, text: newPlan('# Plan v2\n\n- step two, shorter\n') });
+    const original = await reviseDelegation(world);
+
+    const outcome = await autoCommand({
+      world,
+      verb: 'message',
+      args: { delegation: original.id, text: 'Make step two shorter again.' },
+    });
+
+    expect(outcome).toMatchObject({
+      isOk: true,
+      data: { accepted: false, recovered: [{ artifactId: 'plan-1', revision: 2 }] },
+    });
+    expect(outcome.data).not.toHaveProperty('resumed');
+  });
+
   it('returns the landed version instead of repeating a revise that already applied', async () => {
     const world = await revisingWorld();
     await childTurnEnds({ world, index: 0, text: newPlan('# Plan v2\n\n- step two, shorter\n') });

@@ -260,7 +260,7 @@ describe('closing the work of one child', () => {
 
     const delegation = await delegationOf(world);
     expect(delegation.outcome).toBe('blocked');
-    expect(delegation.reason).toBe('needs_shell');
+    expect(delegation.reason).toBe('no_shell');
     expect(delegation.result).toMatchObject({
       returned: {
         needs: { kind: 'shell' },

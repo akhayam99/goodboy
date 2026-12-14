@@ -9,6 +9,7 @@ import {
   isAutoMountedCode,
   isRefusalPayload,
   isResultsPayload,
+  isUserPayload,
   joinDeliveryParts,
   storedDeliveryOf,
   turnGate,
@@ -33,7 +34,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type AutoReservationId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { buildDeliveryMessage } from './buildDeliveryMessage';
+import { deliveryPartsOf } from './branchFacts/deliveryPartsOf';
 import type { OwnTurns } from './createOwnTurns';
 import { chooseDeliveryRows } from './deliveryRows';
 import type { AutoTurnEnded, TurnStartOutcome } from './ports';
@@ -255,18 +256,6 @@ const acceptDelivery = async ({
   return outcome.status === 'committed';
 };
 
-type PartsParams = {
-  readonly ctx: AgentVerbContext;
-  readonly tree: AutoTree;
-  readonly rows: ReadonlyArray<AutoOutboxRow>;
-};
-
-const deliveryPartsOf = async ({ ctx, tree, rows }: PartsParams) => {
-  const mounts = await ctx.ports.loadMounts({ sessionId: tree.sessionId });
-  const divergedLine = (await ctx.ports.readDivergedLine?.({ mounts })) ?? '';
-  return buildDeliveryMessage({ db: ctx.db, tree, rows, mounts, divergedLine, nowMs: ctx.now() });
-};
-
 type IdleParams = {
   readonly ctx: AgentVerbContext;
   readonly tree: AutoTree;
@@ -285,6 +274,13 @@ const hasNoRunningChild = async ({ ctx, tree, pending }: IdleParams): Promise<bo
     (delegation) => delegation.state === 'starting' || delegation.state === 'running',
   );
 };
+
+type AnswerRowParams = {
+  readonly row: AutoOutboxRow;
+};
+
+const isAnswerRow = ({ row }: AnswerRowParams): boolean =>
+  isUserPayload(row.payload) && row.payload.origin === 'permission';
 
 type AtOnceParams = Omit<IdleParams, 'ctx'>;
 
@@ -324,7 +320,12 @@ export const deliverNext = async ({
   if (primary === undefined) {
     return { kind: 'idle', reason: 'no_rows' };
   }
-  if (isIdle && sendNowId === undefined && primary.kind === 'user') {
+  if (
+    isIdle &&
+    sendNowId === undefined &&
+    primary.kind === 'user' &&
+    !isAnswerRow({ row: primary })
+  ) {
     console.warn(`[auto] tree ${treeId} waited with no running agent, delivering a user message`);
   }
   const spend = await readAutoTreeSpend({ db: ctx.db, treeId });

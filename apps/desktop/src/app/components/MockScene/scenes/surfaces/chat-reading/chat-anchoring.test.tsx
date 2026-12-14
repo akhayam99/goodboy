@@ -82,8 +82,11 @@ describe('the chat anchoring scene', () => {
     const turns = container.querySelectorAll('[data-turn]');
     expect(turns).toHaveLength(3);
     expect(turns[turns.length - 1]?.textContent).toContain(SENT_QUESTION);
-    expect(container.querySelector('[data-dock-live]')?.textContent).toContain(
-      'The Lead is answering',
+    const row = container.querySelector('[data-auto-live-row]');
+    expect(row?.closest('[data-turn]')).toBe(turns[turns.length - 1]);
+    expect(row?.textContent).not.toBe('');
+    expect(container.querySelector('[data-dock-live]')?.textContent ?? '').not.toContain(
+      row?.textContent ?? 'none',
     );
   });
 

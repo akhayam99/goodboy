@@ -1,3 +1,5 @@
+import { activeLeadOnMount, mountsOfLeadOf } from './mountGuard/activeLeadOnMount';
+import { withMountsReserved } from './mountGuard/withMountsReserved';
 import { CHECK_STATE } from '../../slices/notifications/errorRecovery';
 import { listAutoTreesToRecover, type Database } from '@goodboy/db';
 import { brandId, type AutoDelegationId, type AutoTreeId, type WorkspaceId } from '@goodboy/types';
@@ -58,6 +60,9 @@ import {
 } from './startAutoTrees';
 
 const AUTO_TICK_MS = 15_000;
+
+const LEAD_BUSY_TEXT =
+  'Another Lead is running on this folder. Your message was not sent: go to the running Lead, or wait until it rests.';
 
 const NO_RUNTIME = "The Lead isn't running in the main window.";
 
@@ -353,21 +358,41 @@ export const startAutoRuntime = async ({
       userText,
       onQueued,
     }) => {
-      const started = await startAutoTree({
-        ctx: runtime.ctx,
-        agent: { agentId, sessionId, workspaceId },
-        ...treeCaps,
+      const mountIds = await mountsOfLeadOf({ db, sessionId, agentId });
+      const turn = await withMountsReserved({
+        mountIds,
+        run: async () => {
+          const busy = await activeLeadOnMount({ db, sessionId, agentId });
+          if (busy !== null) {
+            return busy;
+          }
+          const started = await startAutoTree({
+            ctx: runtime.ctx,
+            agent: { agentId, sessionId, workspaceId },
+            ...treeCaps,
+          });
+          return runtime.say({
+            treeId: started.tree.id,
+            text,
+            ...(images !== undefined && { images }),
+            ...(permissionOnceAllows !== undefined && { permissionOnceAllows }),
+            ...(deliveryId !== undefined && { deliveryId }),
+            ...(focusArtifactId !== undefined && { facts: { focusArtifactId } }),
+            ...(origin !== undefined && { origin }),
+            ...(userText !== undefined && { userText }),
+          });
+        },
       });
-      const outcome = await runtime.say({
-        treeId: started.tree.id,
-        text,
-        ...(images !== undefined && { images }),
-        ...(permissionOnceAllows !== undefined && { permissionOnceAllows }),
-        ...(deliveryId !== undefined && { deliveryId }),
-        ...(focusArtifactId !== undefined && { facts: { focusArtifactId } }),
-        ...(origin !== undefined && { origin }),
-        ...(userText !== undefined && { userText }),
-      });
+      if ('rootAgentId' in turn) {
+        void getState().reportError({
+          recovery: { action: { kind: 'open-agent', sessionId, agentId: turn.rootAgentId } },
+          title: 'Another Lead is working on this folder',
+          error: new Error(LEAD_BUSY_TEXT),
+          sessionId,
+        });
+        return 'busy';
+      }
+      const outcome = turn;
       if (outcome.kind !== 'queued') {
         return 'lost';
       }

@@ -55,7 +55,7 @@ const runTurnOnce = ({
     turns.delete(messageId);
   };
   result.then((outcome) => {
-    if (outcome === 'lost') {
+    if (outcome === 'lost' || outcome === 'busy') {
       forget();
     }
   }, forget);

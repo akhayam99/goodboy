@@ -249,12 +249,12 @@ const blockedBy = (summary: string): BuildResultParams => ({
 });
 
 describe('a child blocked for a missing shell', () => {
-  it('reads an old block that says it had no shell as needs_shell and tells Auto to reroute once', () => {
+  it('reads an old block that says it had no shell as no_shell and tells Auto to reroute once', () => {
     const result = buildDelegationResult(
       blockedBy('Check incomplete: no shell tool in this session, so neither git command ran.'),
     );
     expect(result.outcome).toBe('blocked');
-    expect(result.reason).toBe('needs_shell');
+    expect(result.reason).toBe('no_shell');
     const text = renderDelegationResult({ result });
     expect(text).toContain('hand the same task once to a role that can run commands');
     expect(text).not.toContain('investigator)');

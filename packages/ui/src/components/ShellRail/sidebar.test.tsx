@@ -179,6 +179,7 @@ describe('a quiet count mark', () => {
     const chip = container.querySelector('[data-count-chip]');
     expect(chip?.textContent).toBe('7');
     expect(chip?.querySelector('svg')).not.toBeNull();
+    expect(chip?.querySelector('.rounded-full')).not.toBeNull();
     expect(
       screen.queryByRole('button', { name: 'Switch workspace: Acme, 7 projects to pull' }),
     ).not.toBeNull();

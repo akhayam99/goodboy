@@ -1,4 +1,10 @@
-import type { CheckReport, MountSnapshot, PickableMount, RemoteRead } from '@goodboy/core/auto';
+import type {
+  CheckReport,
+  KnownPullRequest,
+  MountSnapshot,
+  PickableMount,
+  RemoteRead,
+} from '@goodboy/core/auto';
 import { AUTO_SEED_ROOT, AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import type {
   AgentGrant,
@@ -172,6 +178,7 @@ export type FakePorts = AutoPorts &
     setSnapshots: (path: string, snapshots: ReadonlyArray<MountSnapshot | null>) => void;
     factReads: Array<ReadBranchFactsParams>;
     setBranchFacts: (mountId: string, parts: BranchFactsParts | Error | 'hang') => void;
+    setKnownPullRequest: (mountId: string, pullRequest: KnownPullRequest | null) => void;
     remoteReads: Array<ReadRemoteHeadParams>;
     setRemoteReads: (path: string, reads: ReadonlyArray<RemoteRead>) => void;
     committedReads: Array<ReadCommittedFilesParams>;
@@ -241,6 +248,7 @@ export const makeFakePorts = ({
   const remoteReads: Array<ReadRemoteHeadParams> = [];
   const factReads: Array<ReadBranchFactsParams> = [];
   const branchFacts = new Map<string, BranchFactsParts | Error | 'hang'>();
+  const knownPullRequests = new Map<string, KnownPullRequest | null>();
   const committedFiles = new Map<string, ReadonlyArray<string> | Error>();
   const committedReads: Array<ReadCommittedFilesParams> = [];
   const hostChanges = new Map<string, ReadonlyArray<string> | Error>();
@@ -329,6 +337,9 @@ export const makeFakePorts = ({
     factReads,
     setBranchFacts: (mountId, next) => {
       branchFacts.set(mountId, next);
+    },
+    setKnownPullRequest: (mountId, next) => {
+      knownPullRequests.set(mountId, next);
     },
     remoteReads,
     setRemoteReads: (path, next) => {
@@ -511,6 +522,7 @@ export const makeFakePorts = ({
         }
       );
     },
+    readKnownPullRequest: async ({ mountId }) => knownPullRequests.get(mountId) ?? null,
     readBranchFacts: async (params) => {
       factReads.push(params);
       const next = branchFacts.get(params.mountId) ?? CLEAN_FACTS;

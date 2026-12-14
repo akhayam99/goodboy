@@ -447,6 +447,7 @@ describe('waiting text and composer line', () => {
     expect(waitingTextOf({ view: aView({ phase: 'merging' }) })).toBe(
       'The Lead is reading the results',
     );
+    expect(waitingTextOf({ view: aView({ phase: 'delegating' }) })).toBe('Starting agents');
     expect(waitingTextOf({ view: aView({ phase: 'answering' }) })).toBeNull();
     expect(waitingTextOf({ view: aView({ phase: 'deciding' }) })).toBe('Deciding what to do next');
     expect(waitingTextOf({ view: aView({ phase: 'done' }) })).toBeNull();
