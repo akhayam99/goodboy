@@ -497,6 +497,13 @@ export {
 } from './mountPick';
 
 export { buildMountsLine } from './mountsLine';
+export {
+  isPullRequestLive,
+  openPullRequestLineOf,
+  type KnownPullRequest,
+  type MountPullRequestFact,
+} from './openPullRequestLine';
+export { userAsksBlockOf } from './userAsksBlockOf';
 export { parseMountSpec, type MountSpec } from './mountSpec';
 
 export {

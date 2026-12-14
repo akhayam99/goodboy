@@ -6,11 +6,13 @@ import type { AutoRuntime } from '../createAutoRuntime';
 import { restartAfterGrant } from '../launchGuard/restartAfterGrant';
 import { answerGrant } from './answerGrant';
 import { answerPullRequest } from './answerPullRequest';
+import type { LeadAskRef } from './leadAskIdOf';
 import { parseLeadAskId } from './parseLeadAskId';
+import { tellLeadTheAnswer } from './tellLeadTheAnswer';
 
 export type AskRuntime = Pick<
   AutoRuntime,
-  'ctx' | 'confirm' | 'publish' | 'drive' | 'continueChild'
+  'ctx' | 'confirm' | 'publish' | 'drive' | 'continueChild' | 'say'
 >;
 
 type Params = {
@@ -48,11 +50,13 @@ const answerPush = async ({
   return answer === 'allow' ? 'allowed' : 'declined';
 };
 
-export const answerAsk = async ({ runtime, askId, answer }: Params): Promise<AskAnswerResult> => {
-  const ref = parseLeadAskId({ askId });
-  if (ref === null) {
-    return 'settled';
-  }
+type SettleParams = {
+  readonly runtime: AskRuntime;
+  readonly ref: LeadAskRef;
+  readonly answer: AskAnswer;
+};
+
+const settleAsk = async ({ runtime, ref, answer }: SettleParams): Promise<AskAnswerResult> => {
   if (ref.kind === 'start') {
     const outcome = await runtime.confirm({
       delegationId: ref.delegationId,
@@ -81,4 +85,16 @@ export const answerAsk = async ({ runtime, askId, answer }: Params): Promise<Ask
     await restartAfterGrant({ runtime, grant, answer });
   }
   return outcome.result;
+};
+
+export const answerAsk = async ({ runtime, askId, answer }: Params): Promise<AskAnswerResult> => {
+  const ref = parseLeadAskId({ askId });
+  if (ref === null) {
+    return 'settled';
+  }
+  const result = await settleAsk({ runtime, ref, answer });
+  if (result === 'allowed' || result === 'declined') {
+    await tellLeadTheAnswer({ runtime, ref, answer });
+  }
+  return result;
 };

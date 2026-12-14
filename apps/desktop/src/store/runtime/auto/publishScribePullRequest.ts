@@ -1,12 +1,23 @@
 import { brandId, type MountId } from '@goodboy/types';
+import { formatError } from '@goodboy/ui';
 import type { AppStore } from '../../store';
 import { scribeKeyOf } from '../../slices/scribe/scribeKeyOf';
 import type { PublishScribeParams, ScribePublication } from './ports';
 
 const SCRIBE_NO_TEXT = 'Scribe wrote no title or description.';
 const SCRIBE_NOT_OPENED = 'The pull request was not opened.';
+const SCRIBE_NOT_LIVE =
+  'The pull request is open but the app could not read it, so its text was not updated.';
 
-type ScribePublisherState = Pick<AppStore, 'resumeScribePullRequest' | 'scribeWork'>;
+type ScribePublisherState = Pick<
+  AppStore,
+  'refreshSessionPr' | 'resumeScribePullRequest' | 'scribeWork'
+> &
+  Readonly<{
+    mountGithub: Readonly<
+      Record<string, Readonly<{ pr: Readonly<{ state: string }> | null }> | undefined>
+    >;
+  }>;
 
 type PublishScribePullRequestParams = {
   readonly getState: () => ScribePublisherState;
@@ -22,12 +33,24 @@ export const publishScribePullRequest = async ({
     return { kind: 'failed', message: SCRIBE_NO_TEXT };
   }
   const mountId = brandId<MountId>({ value: params.mountId });
+  if (params.sha === null) {
+    const refreshError = await getState()
+      .refreshSessionPr(params.sessionId, { mountId, force: true, silent: true })
+      .then(
+        (): string | null => null,
+        (error: unknown): string => formatError(error),
+      );
+    const seen = getState().mountGithub[mountId]?.pr ?? null;
+    if (seen === null || seen.state === 'merged' || seen.state === 'closed') {
+      return { kind: 'failed', message: refreshError ?? SCRIBE_NOT_LIVE };
+    }
+  }
   await getState().resumeScribePullRequest({
     sessionId: params.sessionId,
     mountId,
     agentId: params.agentId,
     output,
-    pushSha: params.sha,
+    ...(params.sha === null ? {} : { pushSha: params.sha }),
     isDraft: params.isDraft,
   });
   const work = getState().scribeWork[scribeKeyOf({ mountId, kind: 'pr' })];

@@ -9,6 +9,7 @@ import {
   isAutoMountedCode,
   isRefusalPayload,
   isResultsPayload,
+  isUserPayload,
   joinDeliveryParts,
   storedDeliveryOf,
   turnGate,
@@ -33,7 +34,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type AutoReservationId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { buildDeliveryMessage } from './buildDeliveryMessage';
+import { deliveryPartsOf } from './deliveryPartsOf';
 import type { OwnTurns } from './createOwnTurns';
 import { chooseDeliveryRows } from './deliveryRows';
 import type { AutoTurnEnded, TurnStartOutcome } from './ports';
@@ -274,6 +275,13 @@ const hasNoRunningChild = async ({ ctx, tree, pending }: IdleParams): Promise<bo
   );
 };
 
+type AnswerRowParams = {
+  readonly row: AutoOutboxRow;
+};
+
+const isAnswerRow = ({ row }: AnswerRowParams): boolean =>
+  isUserPayload(row.payload) && row.payload.origin === 'permission';
+
 type AtOnceParams = Omit<IdleParams, 'ctx'>;
 
 const isMessageAtOnce = ({ tree, pending }: AtOnceParams): boolean =>
@@ -312,7 +320,12 @@ export const deliverNext = async ({
   if (primary === undefined) {
     return { kind: 'idle', reason: 'no_rows' };
   }
-  if (isIdle && sendNowId === undefined && primary.kind === 'user') {
+  if (
+    isIdle &&
+    sendNowId === undefined &&
+    primary.kind === 'user' &&
+    !isAnswerRow({ row: primary })
+  ) {
     console.warn(`[auto] tree ${treeId} waited with no running agent, delivering a user message`);
   }
   const spend = await readAutoTreeSpend({ db: ctx.db, treeId });
@@ -333,13 +346,7 @@ export const deliverNext = async ({
   const parts =
     stored !== null && stored.rowIds.length === rows.length
       ? null
-      : await buildDeliveryMessage({
-          db: ctx.db,
-          tree,
-          rows,
-          mounts: await ctx.ports.loadMounts({ sessionId: tree.sessionId }),
-          nowMs: ctx.now(),
-        });
+      : await deliveryPartsOf({ ctx, tree, rows });
   const text = parts === null ? (stored?.text ?? '') : joinDeliveryParts({ parts });
   const runId = ctx.ports.newId();
   const claims = claimStatements({ ctx, tree, rows, runId, text });

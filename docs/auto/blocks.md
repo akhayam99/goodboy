@@ -376,6 +376,20 @@ the delivery into named parts and `joinDeliveryParts` joins them.
   cut at `AUTO_LEAD_EXCHANGE_CHARS`, `<<auto>>` blocks left out
   (`leadExchangesBlockOf`). The messages of the delivery itself are not
   repeated there.
+- The asks of the user stay outside that window. `earlierUserAsksOf` lists every
+  earlier operator message of the tree, one line each cut at `AUTO_USER_ASK_CHARS`
+  (`userAsksBlockOf`, the `asks` part), and never trims the list while the tree
+  lives. An answer to an ask, a system note and a row from `permission` are not
+  asks.
+- A pull request the app already knows for a mount (`readKnownPullRequest`: the
+  GitHub state, else a live row of `mount_pr_links`) adds one line,
+  `PULL REQUEST ALREADY OPEN` with the number, the state and the checks
+  (`openPullRequestLineOf`, the `pullRequest` part). A merged or closed one adds
+  none.
+- An answer to an ask (start, push, pull request, dependency or change grant)
+  reaches the Lead as a `user` row with origin `permission`
+  (`tellLeadTheAnswer`, called by `answerAsk` after a yes or a no that took
+  effect). Its delivery id is the ask and the answer, so a repeat adds nothing.
 - A result line is the envelope the agent sent back: a verdict (ok, not ok or
   blocked), what it said (100 characters), what it needs (200) and up to three
   notes, with the facts the app read (changed files, who ran the checks) and no

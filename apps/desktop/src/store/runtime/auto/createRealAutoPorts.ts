@@ -45,6 +45,7 @@ import { resolveChildRouting } from './childRouting/resolveChildRouting';
 import { runAutoCheckScript } from './runAutoCheckScript';
 import { createHistoryBackup } from '../../../features/history/historyEngine';
 import { publishScribePullRequest } from './publishScribePullRequest';
+import { readKnownPullRequest } from './branchFacts/readKnownPullRequest';
 import { turnOnRunAutoMerge } from '../reach/turnOnRunAutoMerge';
 import { pushAutoBranch } from './pushAutoBranch';
 import { restoreAutoBackup } from './restoreAutoBackup';
@@ -299,6 +300,12 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
           commitRange: deps.worktreeCommitRange,
         }),
         params,
+      }),
+    readKnownPullRequest: ({ sessionId, mountId }) =>
+      readKnownPullRequest({
+        db: deps.db,
+        getState: deps.getState,
+        params: { sessionId, mountId },
       }),
     listChecks: (params) => listAutoChecks({ getState: deps.getState, params }),
     runCheck: (params) => runAutoCheckScript({ getState: deps.getState, params }),

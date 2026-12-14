@@ -1,10 +1,11 @@
 import {
   pullRequestAskTextOf,
+  type KnownPullRequest,
   pullRequestTextVersionOf,
   type ResultPublish,
   type ResultPullRequest,
 } from '@goodboy/core/auto';
-import { extractScribeText } from '@goodboy/core/context';
+import { extractScribeText, type ExtractedScribeText } from '@goodboy/core/context';
 import type { AutoAttempt, AutoDelegation, AutoTree } from '@goodboy/db';
 import { readIsPullRequestDraftAsked } from '../../reach/readIsPullRequestDraftAsked';
 import { readPublishPermissions } from '../level/readPublishPermissions';
@@ -34,6 +35,54 @@ export type ScribePublicationOutcome =
       raisedPush: ResultPublish | null;
     }>;
 
+type LiveParams = Omit<Params, 'assistantText'> & {
+  readonly output: ExtractedScribeText;
+  readonly live: KnownPullRequest;
+};
+
+const settleOnLivePullRequest = async ({
+  ctx,
+  tree,
+  delegation,
+  attempt,
+  mountId,
+  output,
+  live,
+}: LiveParams): Promise<ScribePublicationOutcome> => {
+  const published = await ctx.ports.publishScribePullRequest({
+    sessionId: tree.sessionId,
+    mountId,
+    agentId: delegation.childAgentId,
+    output,
+    sha: null,
+    isDraft: live.state === 'draft',
+  });
+  if (published.kind === 'failed') {
+    return published;
+  }
+  return {
+    kind: 'done',
+    line: `Pull request #${published.number} is open and up to date: ${published.url}`,
+    pullRequest: {
+      state: 'opened',
+      mountId,
+      grantId: null,
+      textVersion: pullRequestTextVersionOf({
+        attemptId: attempt.id,
+        title: output.prTitle,
+        body: output.prBody,
+      }),
+      title: output.prTitle,
+      body: output.prBody,
+      number: published.number,
+      url: published.url,
+      message: null,
+      startedAt: null,
+    },
+    raisedPush: null,
+  };
+};
+
 export const scribePublicationOf = async ({
   ctx,
   tree,
@@ -45,6 +94,12 @@ export const scribePublicationOf = async ({
   const output = extractScribeText(assistantText);
   const hasText = output.prTitle !== null || output.prBody !== null;
   const { pullRequest } = await readPublishPermissions({ db: ctx.db, treeId: tree.id });
+  const live = hasText
+    ? await ctx.ports.readKnownPullRequest({ sessionId: tree.sessionId, mountId })
+    : null;
+  if (live !== null) {
+    return settleOnLivePullRequest({ ctx, tree, delegation, attempt, mountId, output, live });
+  }
   if (hasText && pullRequest === 'ask') {
     const held = await holdScribePullRequest({ ctx, delegation, attempt, mountId, output });
     if (held.kind === 'failed') {

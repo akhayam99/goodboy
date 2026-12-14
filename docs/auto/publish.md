@@ -44,6 +44,11 @@ reaches the host; the delegation completes with "The pull request waits for you
 to open it: <title>". `leadAsksOf` lists the grant only while a current settled
 delegation holds its text.
 
+A mount that already has an open pull request raises no ask. `scribePublicationOf`
+reads `readKnownPullRequest` first; when it finds a live one it publishes with no
+push sha, and `publishScribePullRequest` reads the host again and edits the open
+pull request (or fails with the reason, never opens a second one).
+
 **Open** goes through `answerPullRequest`:
 
 1. it moves the grant through `answerGrant`;
