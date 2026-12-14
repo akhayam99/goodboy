@@ -75,6 +75,20 @@ read at a time per session, a failure shows `ActionRunLine` with Retry, and a
 read that finishes after its run was cleared is dropped by its token. A page
 never calls this command; it is walled like every other.
 
+## Figma frame read
+
+`readFigmaFrame` (`figma-reads` slice) is the one reader that is not a press: it
+reads a tab on its own when a session has a linked Figma frame and the run
+has no Figma tools ([routing-and-prompt.md](../turns/routing-and-prompt.md)). It
+opens the frame in a hidden tab with `browser_tab_open` (`isShown` false), polls
+`browser_page_text` for host `www.figma.com` until the page is a file page, a
+login or a closed file, takes `browser_pick` and `browser_element_snapshot` of the
+whole view, and closes the tab in every case. It reads no other host and writes
+nothing to the page. Signing in is the user's: **Sign in to Figma** opens
+`https://www.figma.com/login` in a tab beside the session (`openFigmaSignIn`), the
+password goes to figma.com only, and the profile keeps the cookie like for any
+site.
+
 ## The click rule
 
 `openTarget` in `features/open/` decides where a target opens: a web address, a

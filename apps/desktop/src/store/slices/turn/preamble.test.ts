@@ -40,10 +40,10 @@ describe('buildContextPreamble', () => {
       sharedSlots: [],
       isLead: true,
       figmaFrameUrl: url,
-      isFigmaReachable: false,
+      figmaAccess: { kind: 'blocked', reason: 'not_signed_in' },
     });
     expect(out).toContain(url);
-    expect(out).toContain('Connections page');
+    expect(out).toContain("you're not signed in to Figma");
     expect(out).not.toContain('get_design_context');
   });
 

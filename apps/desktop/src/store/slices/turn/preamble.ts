@@ -10,6 +10,7 @@ import {
 import type { LeadDeliveryPart } from '@goodboy/core/auto';
 import { DECISION_FIRST_RULE } from '@goodboy/core/decisionFirstRule';
 import type { ContextSlot, SessionContextItem, TurnEvent } from '@goodboy/types';
+import type { FigmaFrameAccess } from '../../../features/session/figmaLink/figmaFrameAccess';
 import { figmaFramePromptLine } from '../../../features/session/figmaLink/figmaFramePromptLine';
 import { contextWindowFor } from '../../../features/session/contextWindowFor';
 import { estimateTokens } from '../../../shared/utils/estimate-tokens';
@@ -26,7 +27,7 @@ type PreamblePartsParams = Readonly<{
   contextItems?: ReadonlyArray<SessionContextItem>;
   isLead?: boolean;
   figmaFrameUrl?: string | null;
-  isFigmaReachable?: boolean;
+  figmaAccess?: FigmaFrameAccess;
 }>;
 
 export const contextPreambleParts = ({
@@ -35,7 +36,7 @@ export const contextPreambleParts = ({
   contextItems = [],
   isLead = false,
   figmaFrameUrl = null,
-  isFigmaReachable = true,
+  figmaAccess = { kind: 'tools' },
 }: PreamblePartsParams): ReadonlyArray<LeadDeliveryPart> => {
   const enabledSlots = sharedSlots.filter((slot) => slot.enabled !== false);
   const filtered =
@@ -54,7 +55,7 @@ export const contextPreambleParts = ({
     text:
       figmaFrameUrl === null
         ? ''
-        : figmaFramePromptLine({ url: figmaFrameUrl, isReachable: isFigmaReachable, isLead }),
+        : figmaFramePromptLine({ url: figmaFrameUrl, access: figmaAccess, isLead }),
   };
   if (isLead) {
     const hasNotes = filtered.some((slot) => slot.value.trim() !== '');

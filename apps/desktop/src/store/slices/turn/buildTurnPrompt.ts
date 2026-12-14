@@ -26,6 +26,7 @@ import {
 import { handoffNoticeMessage } from './handoffNoticeMessage';
 import { figmaFrameReach } from '../../../features/session/figmaLink/figmaFrameReach';
 import { FIGMA_FRAME_SLOT_KEY } from '../../../features/session/figmaLink/figmaFrameSlotKey';
+import { figmaFrameAccessOf } from '../figma-reads/figmaFrameAccessOf';
 import { movedProviderOf } from './movedProviderOf';
 import { attachmentAbsolutePathOf } from '../attachments/attachmentAbsolutePathOf';
 import { buildGoalAttachmentsBlock } from './turnHelpers';
@@ -117,16 +118,26 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   });
   const linkedFigmaUrl = sharedSlots.find((slot) => slot.key === FIGMA_FRAME_SLOT_KEY)?.value ?? '';
   const figmaFrameUrl = linkedFigmaUrl === '' ? null : linkedFigmaUrl;
-  const isFigmaReachable =
-    figmaFrameUrl !== null &&
-    (await figmaFrameReach({ provider, workingDir: ctx.workingDir, permissionMode }));
+  const figmaAccess =
+    figmaFrameUrl === null
+      ? undefined
+      : await figmaFrameAccessOf({
+          get,
+          sessionId,
+          url: figmaFrameUrl,
+          isReachable: await figmaFrameReach({
+            provider,
+            workingDir: ctx.workingDir,
+            permissionMode,
+          }),
+        });
   const contextPreamble = joinDeliveryParts({
     parts: contextPreambleParts({
       sharedSlots,
       contextItems: audience.items,
       isLead: confinedRole === AUTO_CONFINED_ROLE,
       figmaFrameUrl,
-      isFigmaReachable,
+      ...(figmaAccess !== undefined && { figmaAccess }),
       ...(slotFilter !== undefined && { slotFilter }),
     }),
   });

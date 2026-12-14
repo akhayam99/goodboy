@@ -3,6 +3,7 @@ import { ComposerAttachments } from '../../../../../shared/components/ComposerSu
 import type { PromptFieldFiles } from '../../../../../shared/components/PromptField';
 import { useSessionFigmaFrame } from '../hooks/useSessionFigmaFrame';
 import { FigmaDesignChip } from './FigmaDesignChip';
+import { FigmaReadNotice } from './FigmaReadNotice';
 
 type Props = {
   readonly session: Session;
@@ -15,7 +16,14 @@ export const ComposerAttachmentsRow = ({ session, files }: Props) => {
     <ComposerAttachments
       attachments={files.attachments}
       onRemove={files.onRemove}
-      extra={figmaUrl === null ? null : <FigmaDesignChip sessionId={session.id} />}
+      extra={
+        figmaUrl === null ? null : (
+          <>
+            <FigmaDesignChip sessionId={session.id} />
+            <FigmaReadNotice sessionId={session.id} />
+          </>
+        )
+      }
     />
   );
 };
