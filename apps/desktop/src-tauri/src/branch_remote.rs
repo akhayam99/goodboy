@@ -33,6 +33,27 @@ pub(crate) fn remote_of(configured: Option<&str>) -> &str {
         .unwrap_or(DEFAULT_REMOTE)
 }
 
+pub(crate) fn ensure_upstream(cwd: &Path, branch: &str) {
+    let branch = branch.trim();
+    if branch.is_empty() || crate::worktree::current_branch_name(cwd).is_none() {
+        return;
+    }
+    let has_upstream = git(cwd, &["config", "--get", &format!("branch.{branch}.merge")])
+        .map(|found| !found.trim().is_empty())
+        .unwrap_or(false);
+    if has_upstream {
+        return;
+    }
+    let own = format!("{DEFAULT_REMOTE}/{branch}");
+    if tracking_sha(cwd, &own).is_none() {
+        return;
+    }
+    let _ = git(
+        cwd,
+        &["branch", &format!("--set-upstream-to={own}"), branch],
+    );
+}
+
 pub(crate) fn tracking_sha(cwd: &Path, tracking: &str) -> Option<String> {
     git(
         cwd,
@@ -184,8 +205,8 @@ pub async fn worktree_sync_branch_ref(
 #[cfg(test)]
 mod tests {
     use super::{
-        branch_remote, fetch_branch_ref, sync_branch_ref, BranchRemote, ConfiguredUpstream,
-        SyncOutcome,
+        branch_remote, ensure_upstream, fetch_branch_ref, sync_branch_ref, BranchRemote,
+        ConfiguredUpstream, SyncOutcome,
     };
     use crate::worktree::resolve_upstream;
     use crate::worktree::{GitDistance, GitUnknownReason};
@@ -617,6 +638,82 @@ mod tests {
                 reason: GitUnknownReason::DetachedHead
             }
         );
+        std::fs::remove_dir_all(&fixture.root).unwrap();
+    }
+
+    fn upstream_of(fixture: &Fixture) -> Option<String> {
+        resolve_upstream(&fixture.session)
+    }
+
+    #[test]
+    fn a_sha_push_leaves_the_branch_tracking_its_remote_branch() {
+        let fixture = session_branch("sha-push");
+        git_ok(&fixture.session, &["branch", "--unset-upstream"]);
+        let sha = commit(&fixture.session, "one");
+        let args = crate::github::push_args(Some("feature"), Some(&sha)).unwrap();
+        let args: Vec<&str> = args.iter().map(String::as_str).collect();
+        git_ok(&fixture.session, &args);
+
+        ensure_upstream(&fixture.session, "feature");
+
+        assert_eq!(upstream_of(&fixture).as_deref(), Some("origin/feature"));
+        git_ok(&fixture.session, &["push"]);
+        std::fs::remove_dir_all(&fixture.root).unwrap();
+    }
+
+    #[test]
+    fn a_branch_pushed_by_hand_gets_its_upstream_on_the_next_status_read() {
+        let fixture = session_branch("status-heal");
+        git_ok(&fixture.session, &["branch", "--unset-upstream"]);
+        commit(&fixture.session, "one");
+        git_ok(&fixture.session, &["push", "--quiet", "origin", "feature"]);
+        assert_eq!(upstream_of(&fixture), None);
+
+        let status = crate::worktree::worktree_status_blocking(
+            fixture.session.to_string_lossy().into_owned(),
+            None,
+        )
+        .unwrap();
+
+        assert_eq!(upstream_of(&fixture).as_deref(), Some("origin/feature"));
+        assert_eq!(status.upstream.as_deref(), Some("origin/feature"));
+        std::fs::remove_dir_all(&fixture.root).unwrap();
+    }
+
+    #[test]
+    fn no_remote_branch_changes_nothing() {
+        let fixture = session_branch("no-remote-branch");
+        git_ok(&fixture.session, &["branch", "--unset-upstream"]);
+
+        ensure_upstream(&fixture.session, "feature");
+
+        assert_eq!(upstream_of(&fixture), None);
+        std::fs::remove_dir_all(&fixture.root).unwrap();
+    }
+
+    #[test]
+    fn an_existing_upstream_with_another_name_is_left_alone() {
+        let fixture = session_branch("keeps-upstream");
+        commit(&fixture.session, "one");
+        git_ok(&fixture.session, &["push", "--quiet", "origin", "feature"]);
+
+        ensure_upstream(&fixture.session, "feature");
+
+        assert_eq!(upstream_of(&fixture).as_deref(), Some("origin/main"));
+        std::fs::remove_dir_all(&fixture.root).unwrap();
+    }
+
+    #[test]
+    fn a_detached_head_is_a_no_op() {
+        let fixture = session_branch("detached-ensure");
+        git_ok(&fixture.session, &["branch", "--unset-upstream"]);
+        git_ok(&fixture.session, &["push", "--quiet", "origin", "feature"]);
+        git_ok(&fixture.session, &["checkout", "--quiet", "--detach"]);
+
+        ensure_upstream(&fixture.session, "feature");
+
+        git_ok(&fixture.session, &["checkout", "--quiet", "feature"]);
+        assert_eq!(upstream_of(&fixture), None);
         std::fs::remove_dir_all(&fixture.root).unwrap();
     }
 }
