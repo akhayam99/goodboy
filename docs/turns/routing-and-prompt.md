@@ -56,7 +56,7 @@ a picture of the view, and closes the tab (`readFigmaFrameInBrowser`). Both go t
 the session as goal attachments (`figma-frame-<file>-<node>.png` and `.md`), so
 they sit with the files the composer attaches and survive a restart. The line then
 names the two paths and a Lead copies them into the task of an agent it hands
-design work to. The read runs once per session and link: the next turn, the
+design work to. A picture that comes back blank (empty, not a png, or a few hundred bytes) is never attached: the text file says "Image not captured, text only." and the line names only the text path. Linking a different frame, or removing the link, deletes the files of the old one, so the Lead and the children read only the current frame. The read runs once per session and link: the next turn, the
 Lead's and every child's, finds the files and reads nothing. A turn waits for it
 at most about 40 seconds.
 
@@ -65,7 +65,7 @@ access, network, nothing readable, not saved), tells the agent to go on without
 the frame and not to repeat the reason, and never says that agents cannot open
 Figma. The user sees the same reason once, with one action, next to the Figma
 chip (`FigmaReadNotice`). A failed read is not retried by the next turn: the
-action reads again, and a late answer for a link that was removed or changed, or
+action reads again, and when that read succeeds the Lead gets a short follow-up message through its agent queue (`deliverFigmaFrameToLead`), so the user sends nothing. A late answer for a link that was removed or changed, or
 for a read that a newer one replaced, is dropped (`figma-reads` slice).
 
 `figma_reach` is true for Claude when the run config holds a Figma server: the

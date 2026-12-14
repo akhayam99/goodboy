@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
+import type { GoalAttachment } from '@goodboy/types';
+import { nextAgentId, nextSessionId, nextWorkspaceId, TEST_NOW } from '@goodboy/types/testing';
 import {
+  buildStoryAgent,
   buildStorySession,
   importStore,
   resetStoryStore,
@@ -24,6 +26,7 @@ vi.mock('../../../shared/lib/db', async () =>
 
 const WORKSPACE_ID = nextWorkspaceId();
 const SESSION_ID = nextSessionId();
+const PICTURE = `iVBORw0KGgo${'A'.repeat(8_000)}`;
 const URL = 'https://www.figma.com/design/AcmeFileKey123/Harborline?node-id=12-34';
 const OTHER_URL = 'https://www.figma.com/design/AcmeFileKey123/Harborline?node-id=56-78';
 const TAB_ID = 'tab-figma-read';
@@ -48,6 +51,10 @@ let page: Page;
 let pageGate: Promise<void> | null;
 let opened: number;
 const added = vi.fn();
+const enqueued = vi.fn();
+const drained = vi.fn();
+const removed = vi.fn();
+const LEAD_ID = nextAgentId();
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -61,6 +68,11 @@ beforeEach(async () => {
   opened = 0;
   added.mockReset();
   added.mockResolvedValue(undefined);
+  enqueued.mockReset();
+  enqueued.mockResolvedValue(true);
+  drained.mockReset();
+  removed.mockReset();
+  removed.mockResolvedValue(undefined);
   stubStoryInvoke({
     browser_tab_open: () => {
       opened += 1;
@@ -71,19 +83,43 @@ beforeEach(async () => {
       return page;
     },
     browser_pick: { doc: 'doc-1', picks: [] },
-    browser_element_snapshot: 'iVBORw==',
+    browser_element_snapshot: PICTURE,
     browser_tab_close: null,
   });
   useAppStore.setState({
     sessions: [buildStorySession({ id: SESSION_ID, workspaceId: WORKSPACE_ID })],
     sessionSlots: { [SESSION_ID]: [{ key: 'figma_frame', value: URL, enabled: true }] },
     addGoalAttachments: added,
+    enqueueAgentMessage: enqueued,
+    drainAgentQueue: drained,
+    removeGoalAttachment: removed,
+    loadGoalAttachments: vi.fn().mockResolvedValue(undefined),
+    sessionAttachments: {},
+    sessionPhaseRuns: {
+      [SESSION_ID]: [buildStoryAgent({ id: LEAD_ID, sessionId: SESSION_ID, kind: 'auto' })],
+    },
   });
 });
 
 afterEach(() => {
   vi.useRealTimers();
   storySpies.tauriInvoke.mockReset();
+});
+
+type SavedFileParams = {
+  readonly id: string;
+  readonly fileName: string;
+};
+
+const savedFile = ({ id, fileName }: SavedFileParams): GoalAttachment => ({
+  id,
+  ownerType: 'session',
+  ownerId: SESSION_ID,
+  relPath: `.goodboy/attachments/${fileName}`,
+  kind: 'file',
+  fileName,
+  mimeType: 'application/octet-stream',
+  createdAt: TEST_NOW,
 });
 
 const readFrame = async ({ url = URL, isRetry = false } = {}) => {
@@ -118,6 +154,33 @@ describe('readFigmaFrame', () => {
     expect(added).toHaveBeenCalledTimes(1);
   });
 
+  it('hands the frame to the waiting Lead on its own once a retry after sign-in succeeds', async () => {
+    page = LOGIN_PAGE;
+    await readFrame();
+    expect(enqueued).not.toHaveBeenCalled();
+    page = FRAME_PAGE;
+    await readFrame({ isRetry: true });
+    expect(enqueued).toHaveBeenCalledTimes(1);
+    expect(enqueued).toHaveBeenCalledWith(
+      expect.objectContaining({
+        turn: expect.objectContaining({ agentId: LEAD_ID }),
+      }),
+    );
+    expect(drained).toHaveBeenCalledWith({ sessionId: SESSION_ID, agentId: LEAD_ID });
+  });
+
+  it('does not message the Lead for a first read, which the turn itself waits for', async () => {
+    await readFrame();
+    expect(enqueued).not.toHaveBeenCalled();
+  });
+
+  it('does not message the Lead when the retry fails again', async () => {
+    page = LOGIN_PAGE;
+    await readFrame();
+    await readFrame({ isRetry: true });
+    expect(enqueued).not.toHaveBeenCalled();
+  });
+
   it('shares one read between two turns that ask at the same time', async () => {
     const first = useAppStore.getState().readFigmaFrame({ sessionId: SESSION_ID, url: URL });
     const second = useAppStore.getState().readFigmaFrame({ sessionId: SESSION_ID, url: URL });
@@ -140,6 +203,34 @@ describe('readFigmaFrame', () => {
     expect(await reading).toBeNull();
     expect(useAppStore.getState().figmaReads[SESSION_ID]).toBeUndefined();
     expect(added).not.toHaveBeenCalled();
+  });
+
+  it('removes the files of the old frame when a different frame is linked', async () => {
+    useAppStore.setState({
+      sessionAttachments: {
+        [SESSION_ID]: [
+          savedFile({ id: 'old-png', fileName: 'figma-frame-AcmeFileKey123-12-34.png' }),
+          savedFile({ id: 'old-md', fileName: 'figma-frame-AcmeFileKey123-12-34.md' }),
+          savedFile({ id: 'new-png', fileName: 'figma-frame-AcmeFileKey123-56-78.png' }),
+          savedFile({ id: 'spec', fileName: 'spec.pdf' }),
+        ],
+      },
+    });
+    await useAppStore.getState().setSessionFigmaFrame({ sessionId: SESSION_ID, url: OTHER_URL });
+    expect(removed.mock.calls.map((call) => call[1])).toEqual(['old-png', 'old-md']);
+  });
+
+  it('removes every frame file when the link is removed', async () => {
+    useAppStore.setState({
+      sessionAttachments: {
+        [SESSION_ID]: [
+          savedFile({ id: 'old-png', fileName: 'figma-frame-AcmeFileKey123-12-34.png' }),
+          savedFile({ id: 'spec', fileName: 'spec.pdf' }),
+        ],
+      },
+    });
+    await useAppStore.getState().setSessionFigmaFrame({ sessionId: SESSION_ID, url: null });
+    expect(removed.mock.calls.map((call) => call[1])).toEqual(['old-png']);
   });
 
   it('drops the answer of a read for a link that is no longer the linked one', async () => {

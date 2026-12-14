@@ -1,6 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import { browserHost } from '../browserHost';
 import { FIGMA_READ_BUDGETS } from './figmaReadBudgets';
+import { isBlankFigmaPicture } from './isBlankFigmaPicture';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -19,7 +20,7 @@ export const figmaFramePictureOf = async ({ sessionId, tabId }: Params): Promise
       doc: read.doc,
       rect: FIGMA_READ_BUDGETS.bounds,
     });
-    return picture === null || picture === '' ? null : picture;
+    return isBlankFigmaPicture({ base64: picture }) ? null : picture;
   } catch {
     return null;
   }

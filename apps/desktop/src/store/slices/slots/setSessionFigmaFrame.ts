@@ -2,6 +2,7 @@ import type { SessionId } from '@goodboy/types';
 import { writeContextSlotQuietly } from '@goodboy/db/write-context-slot-quietly';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { FIGMA_FRAME_SLOT_KEY } from '../../../features/session/figmaLink/figmaFrameSlotKey';
+import { dropFigmaFrameFiles } from '../figma-reads/dropFigmaFrameFiles';
 import { mergeSlots, type GetFn, type SetFn } from './types';
 
 type SetParams = {
@@ -33,5 +34,6 @@ export const setSessionFigmaFrame = ({ set, get }: Props) => {
           : mergeSlots(existing, { key: FIGMA_FRAME_SLOT_KEY, value: url, enabled: true });
       return { sessionSlots: { ...state.sessionSlots, [sessionId]: next } };
     });
+    await dropFigmaFrameFiles({ get, sessionId, keepUrl: url });
   };
 };

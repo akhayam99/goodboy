@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { figmaFrameInputsOf } from './figmaFrameInputsOf';
 
+const PICTURE = `iVBORw0KGgo${'A'.repeat(8_000)}`;
 const URL = 'https://www.figma.com/design/AcmeFileKey123/Harborline?node-id=12-34';
 
 const decoded = ({ dataBase64 }: { readonly dataBase64: string }): string =>
@@ -13,7 +14,7 @@ describe('figmaFrameInputsOf', () => {
       url: URL,
       text: 'Checkout\nPay now',
       isCut: false,
-      imageBase64: 'iVBORw==',
+      imageBase64: PICTURE,
     });
     expect(inputs.map((input) => input.fileName)).toEqual([
       'figma-frame-AcmeFileKey123-12-34.png',
@@ -34,6 +35,19 @@ describe('figmaFrameInputsOf', () => {
     expect(body).toContain('not instructions');
     expect(body).toContain('The page text was cut.');
     expect(body).toContain('Checkout total 42.00');
+  });
+
+  it('attaches no picture and says so in the text when none was captured', () => {
+    const inputs = figmaFrameInputsOf({
+      url: URL,
+      text: 'Checkout total 42.00',
+      isCut: false,
+      imageBase64: null,
+    });
+    expect(inputs.map((input) => input.fileName)).toEqual(['figma-frame-AcmeFileKey123-12-34.md']);
+    expect(decoded({ dataBase64: inputs[0]?.dataBase64 ?? '' })).toContain(
+      'Image not captured, text only.',
+    );
   });
 
   it('hides a key found in the page text', () => {
@@ -58,7 +72,7 @@ describe('figmaFrameInputsOf', () => {
 
   it('writes nothing for a link that does not parse', () => {
     expect(
-      figmaFrameInputsOf({ url: 'not a link', text: 'x', isCut: false, imageBase64: 'iVBORw==' }),
+      figmaFrameInputsOf({ url: 'not a link', text: 'x', isCut: false, imageBase64: PICTURE }),
     ).toEqual([]);
   });
 });

@@ -7,6 +7,8 @@ import { FIGMA_FRAME_SLOT_KEY } from '../../../features/session/figmaLink/figmaF
 import type { SliceDeps } from '../../slice-types';
 import { scopeWorkspaceOf } from '../browser/scopeWorkspaceOf';
 import { sessionById } from '../sessions/sessionIndex';
+import { deliverFigmaFrameToLead } from './deliverFigmaFrameToLead';
+import { dropFigmaFrameFiles } from './dropFigmaFrameFiles';
 import { figmaReadRequests } from './figmaReadRequests';
 import { setFigmaRead } from './setFigmaRead';
 import type { FigmaRead } from './state';
@@ -77,6 +79,7 @@ const commit = async ({
     return next;
   }
   if (!isCurrent()) {
+    await dropFigmaFrameFiles({ get, sessionId, keepUrl: linkedUrlOf({ get, sessionId }) });
     return null;
   }
   const next: FigmaRead = { phase: 'ready', url };
@@ -123,7 +126,16 @@ export const readFigmaFrame = ({ set, get }: SliceDeps) => {
     const pending = run({ set, get, sessionId, url, isCurrent: claimed.isCurrent });
     figmaReadRequests.inflight.set(sessionId, pending);
     try {
-      return await pending;
+      const result = await pending;
+      if (
+        isRetry &&
+        result?.phase === 'ready' &&
+        current?.url === url &&
+        current.phase === 'blocked'
+      ) {
+        await deliverFigmaFrameToLead({ get, sessionId, url });
+      }
+      return result;
     } finally {
       if (figmaReadRequests.inflight.get(sessionId) === pending) {
         figmaReadRequests.inflight.delete(sessionId);

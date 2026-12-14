@@ -11,6 +11,7 @@ vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
+const PICTURE = `iVBORw0KGgo${'A'.repeat(8_000)}`;
 const SESSION_ID = nextSessionId();
 const WORKSPACE_ID = nextWorkspaceId();
 const URL = 'https://www.figma.com/design/AcmeFileKey123/Harborline?node-id=12-34';
@@ -41,7 +42,7 @@ type StubParams = {
   readonly picture?: string | null;
 };
 
-const stubBrowser = ({ pages, picture = 'iVBORw==' }: StubParams) => {
+const stubBrowser = ({ pages, picture = PICTURE }: StubParams) => {
   let read = 0;
   stubStoryInvoke({
     browser_tab_open: (args: unknown) => {
@@ -93,7 +94,7 @@ describe('readFigmaFrameInBrowser', () => {
       kind: 'read',
       text: 'Checkout\nPay now',
       isCut: false,
-      imageBase64: 'iVBORw==',
+      imageBase64: PICTURE,
     });
     expect(opens).toEqual([
       expect.objectContaining({
@@ -105,6 +106,11 @@ describe('readFigmaFrameInBrowser', () => {
 
   it('keeps the text when the picture cannot be taken', async () => {
     stubBrowser({ pages: [FRAME_PAGE], picture: null });
+    expect(await readFrame()).toMatchObject({ kind: 'read', imageBase64: null });
+  });
+
+  it('drops a blank picture and keeps the text', async () => {
+    stubBrowser({ pages: [FRAME_PAGE], picture: 'iVBORw0KGgoAAAAA' });
     expect(await readFrame()).toMatchObject({ kind: 'read', imageBase64: null });
   });
 

@@ -1,3 +1,4 @@
+import { FIGMA_FRAME_FILE_PREFIX } from './figmaFrameFilePrefix';
 import { parseFigmaFrameUrl } from './parseFigmaFrameUrl';
 
 type Params = {
@@ -16,6 +17,6 @@ export const figmaFrameFileNamesOf = ({ url }: Params): FigmaFrameFileNames | nu
   if (parsed.kind !== 'ok') {
     return null;
   }
-  const stem = `figma-frame-${parsed.frame.fileKey}-${parsed.frame.nodeId.replace(UNSAFE, '-')}`;
+  const stem = `${FIGMA_FRAME_FILE_PREFIX}${parsed.frame.fileKey}-${parsed.frame.nodeId.replace(UNSAFE, '-')}`;
   return { image: `${stem}.png`, text: `${stem}.md` };
 };

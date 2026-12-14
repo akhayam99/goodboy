@@ -73,6 +73,7 @@ const isSessionId = (value: unknown): value is SessionId => typeof value === 'st
 
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline-figma' });
 const AT = brandId<IsoDateTime>({ value: '2026-12-14T09:30:00.000Z' });
+const PICTURE = `iVBORw0KGgo${'A'.repeat(8_000)}`;
 const FIGMA_URL = 'https://www.figma.com/design/AcmeFileKey123/Harborline?node-id=244-2089';
 const TEXT = 'e questo il link di figma';
 
@@ -126,7 +127,7 @@ const browserHandlersOf = ({ page }: { readonly page: FigmaPage }) => {
     browser_tab_open: record('browser_tab_open', { id: 'tab-figma-read' }),
     browser_page_text: record('browser_page_text', page),
     browser_pick: record('browser_pick', { doc: 'doc-1', picks: [] }),
-    browser_element_snapshot: record('browser_element_snapshot', 'iVBORw=='),
+    browser_element_snapshot: record('browser_element_snapshot', PICTURE),
     browser_tab_close: record('browser_tab_close', null),
   };
 };
