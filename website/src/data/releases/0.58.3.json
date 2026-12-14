@@ -1,7 +1,7 @@
 {
   "version": "0.58.3",
   "date": "2026-12-14",
-  "summary": "The Lead updates the pull request you already have, shows what it is doing in the chat, and any ongoing call can be transcribed.",
+  "summary": "The Lead updates the pull request you already have, shows what it is doing in the chat, reports read cleanly, and any ongoing call can be transcribed.",
   "new": [],
   "groups": [
     {
