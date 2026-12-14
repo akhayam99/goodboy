@@ -1,9 +1,12 @@
 import { useSyncExternalStore } from 'react';
+import { isTauri } from '@tauri-apps/api/core';
+import { currentPlatform } from '../platform';
 import { STORAGE_KEYS } from './storage-keys';
 
 export type Material = 'solid' | 'glass';
 
 const ATTRIBUTE = 'data-material';
+const VIBRANCY_ATTRIBUTE = 'data-vibrancy';
 const LIT_SURFACE = '.material-lens';
 const BLOOM_SURFACE = '.material-lens, .material-lens-quiet';
 const BLOOM_MAX = 0.04;
@@ -134,7 +137,15 @@ const onStorage = ({ key, newValue }: StorageParams): void => {
   applyDocumentMaterial({ material: materialOf({ raw: newValue }) });
 };
 
+const markVibrancy = (): void => {
+  if (currentPlatform() !== 'darwin' || !isTauri()) {
+    return;
+  }
+  document.documentElement.setAttribute(VIBRANCY_ATTRIBUTE, '');
+};
+
 export const bootstrapMaterial = (): (() => void) => {
+  markVibrancy();
   applyDocumentMaterial({ material: readStored() });
   window.addEventListener('storage', onStorage);
   document.addEventListener('pointermove', followPointer, { passive: true });

@@ -20,13 +20,18 @@
         "height": 900,
         "minWidth": 1024,
         "minHeight": 700,
-        "backgroundColor": "#0d0e10",
+        "transparent": true,
+        "windowEffects": {
+          "effects": ["sidebar"],
+          "state": "followsWindowActiveState"
+        },
         "center": true,
         "resizable": true,
         "fullscreen": false,
         "visible": false
       }
     ],
+    "macOSPrivateApi": true,
     "security": {
       "freezePrototype": false,
       "csp": "default-src 'self'; img-src 'self' data: blob:; media-src blob:;style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src gbframe: http://gbframe.localhost; connect-src 'self' ipc: http://ipc.localhost; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"

@@ -97,7 +97,13 @@ top bar and the left column, and only `AppShell` (and the c02 levels scene that
 stands in for it) paints it; the sheet, the session rail and every drawer stay
 opaque and flat. The boot splash and the Welcome cover that follows it paint
 `bg-backdrop-cover`, the same chrome, so the handoff has no seam. No glow sits
-behind the window, unless the glass material is on.
+behind the window, unless the glass material is on. On macOS the window is
+clear over the native sidebar material (`transparent` and `windowEffects` in
+`tauri.conf.json`, which needs `macOSPrivateApi`); the boot marks the root
+`data-vibrancy`, and in glass the root goes clear and `bg-backdrop` paints
+`--material-canvas`, the chrome at 55% in dark and 62% in light, so the desktop
+shows through blurred. Without glass, or with reduced transparency, the canvas
+stays opaque chrome.
 
 **Glass material.** The top bar switch next to the theme puts
 `data-material="glass"` on the root (off by default, kept in local storage like
