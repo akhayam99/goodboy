@@ -89,18 +89,23 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(screen.getByText('Not checked: timed out')).toBeDefined();
   });
 
-  it('Auto phase words and the one Stop: the dock line and the session head', async () => {
+  it('Auto phase words and the one Stop: the live row in the chat and the session head', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-working'] });
 
-    const dock = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[data-dock-live]');
+    const row = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[data-auto-live-row]');
       expect(found?.textContent).toContain('Implementer');
       return found;
     }, WAIT);
-    if (dock === null) {
-      throw new Error('no dock');
+    if (row === null) {
+      throw new Error('no live row');
     }
-    expect(within(dock).queryByRole('button', { name: 'Stop run' })).toBeNull();
+    const dock = document.querySelector<HTMLElement>('[data-dock-live]');
+    expect(dock?.textContent ?? '').not.toContain('Implementer');
+    expect(row.closest('[data-dock-live]')).toBeNull();
+    if (dock !== null) {
+      expect(within(dock).queryByRole('button', { name: 'Stop run' })).toBeNull();
+    }
     expect(await screen.findByRole('button', { name: 'Stop run' }, WAIT)).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Change approach' })).toBeNull();
   });
