@@ -14,6 +14,7 @@ type BaseProps = {
   readonly animationClassName?: string;
   readonly scroll?: 'body' | 'self';
   readonly revealKey?: string;
+  readonly contentKey?: string;
   readonly tabs?: ReactNode;
   readonly dock?: ReactNode;
   readonly dockEdge?: 'line' | 'space';
@@ -56,6 +57,7 @@ export const PaneShell = (props: Props) => {
     animationClassName = 'motion-safe:animate-studio-in',
     scroll = 'body',
     revealKey,
+    contentKey,
     tabs,
     dock,
     dockEdge = 'line',
@@ -138,6 +140,7 @@ export const PaneShell = (props: Props) => {
       dockBlock={dockBlock}
       isSelfScroll={scroll === 'self'}
       resetKey={revealKey ?? null}
+      contentKey={contentKey ?? null}
       animationClassName={animationClassName}
     >
       {children}

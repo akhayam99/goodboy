@@ -85,6 +85,7 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
     <PaneShell
       page="connections"
       scroll="body"
+      contentKey={tab}
       title={NAMES.accounts}
       meta={connectionsSubtitle({ groups })}
       actions={

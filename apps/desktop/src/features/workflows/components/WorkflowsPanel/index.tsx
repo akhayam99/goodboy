@@ -182,6 +182,7 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
       <PaneShell
         page="workflows"
         scroll="body"
+        contentKey={view}
         title={LEAD_AND_WORKFLOWS}
         actions={actions}
         guide={<PageGuideButton />}

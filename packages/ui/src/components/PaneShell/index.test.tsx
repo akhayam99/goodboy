@@ -315,3 +315,24 @@ describe('PaneShell inherited tabs', () => {
     expect(screen.getByRole('navigation', { name: 'Branch pages' })).toBeTruthy();
   });
 });
+
+describe('PaneShell content swap', () => {
+  it('fades the body in when its tab changes and enters normally the first time', () => {
+    const { container, rerender } = render(
+      <PaneShell title="Accounts" contentKey="providers">
+        <p>Claude</p>
+      </PaneShell>,
+    );
+    const first = container.querySelector('[data-slot="pane-body"]');
+    expect(first?.className).not.toContain('animate-fade-in');
+
+    rerender(
+      <PaneShell title="Accounts" contentKey="calendar">
+        <p>Cascadia calendar</p>
+      </PaneShell>,
+    );
+    const swapped = container.querySelector('[data-slot="pane-body"]');
+    expect(swapped?.className).toContain('motion-safe:animate-fade-in');
+    expect(container.querySelector('[data-slot="pane-title-row"]')).not.toBeNull();
+  });
+});
