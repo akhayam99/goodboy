@@ -45,7 +45,10 @@ import { resolveChildRouting } from './childRouting/resolveChildRouting';
 import { runAutoCheckScript } from './runAutoCheckScript';
 import { createHistoryBackup } from '../../../features/history/historyEngine';
 import { performHostAction } from './hostActions/performHostAction';
+import { editLivePullRequest } from './livePullRequest/editLivePullRequest';
+import { liveHostOf } from './livePullRequest/liveHostOf';
 import { publishScribePullRequest } from './publishScribePullRequest';
+import { readKnownPullRequest } from './branchFacts/readKnownPullRequest';
 import { turnOnRunAutoMerge } from '../reach/turnOnRunAutoMerge';
 import { pushAutoBranch } from './pushAutoBranch';
 import { restoreAutoBackup } from './restoreAutoBackup';
@@ -301,6 +304,12 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         }),
         params,
       }),
+    readKnownPullRequest: ({ sessionId, mountId }) =>
+      readKnownPullRequest({
+        db: deps.db,
+        getState: deps.getState,
+        params: { sessionId, mountId },
+      }),
     listChecks: (params) => listAutoChecks({ getState: deps.getState, params }),
     runCheck: (params) => runAutoCheckScript({ getState: deps.getState, params }),
     cancelRun: async ({ sessionId, agentId, by = 'you' }) => {
@@ -319,7 +328,19 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     isRunLive: async ({ runId }) => (await deps.listLiveRunIds()).has(runId),
     readRunOutcome: ({ runId, agentId }) => readRunLedgerOutcome({ db: deps.db, runId, agentId }),
     publishScribePullRequest: (params) =>
-      publishScribePullRequest({ getState: deps.getState, params }),
+      params.sha === null
+        ? editLivePullRequest({
+            host: liveHostOf({
+              getState: deps.getState,
+              sessionId: params.sessionId,
+              mountId: params.mountId,
+            }),
+            params,
+          })
+        : publishScribePullRequest({
+            getState: deps.getState,
+            params: { ...params, sha: params.sha },
+          }),
     performHostAction: ({ sessionId, mountId, action, key }) =>
       performHostAction({
         getState: deps.getState,

@@ -9,6 +9,8 @@ import { sessionById } from '../../../slices/sessions/sessionIndex';
 import { getSessionRepo } from '../../../slices/worktrees/getSessionRepo';
 import type { AppStore } from '../../../store';
 import type { PerformHostActionParams } from '../ports';
+import { formatError } from '@goodboy/ui';
+import { liveHostOf } from '../livePullRequest/liveHostOf';
 import { publishHostAction } from './publishHostAction';
 
 type Params = Readonly<{
@@ -43,9 +45,15 @@ export const performHostAction = async ({
   if (host !== 'github') {
     return { kind: 'unsupported', line: `Did not ${label}: ${host} has no publisher for it yet` };
   }
-  const github = getState().mountGithub?.[mountId];
-  const prNumber = github?.pr?.number ?? null;
-  const repoSlug = github?.repository ?? '';
+  const live = liveHostOf({ getState, sessionId, mountId: params.mountId });
+  let prNumber: number | null = null;
+  try {
+    await live?.refresh();
+    prNumber = (await live?.port()?.read())?.number ?? null;
+  } catch (error) {
+    return { kind: 'failed', line: `Could not ${label}: ${formatError(error)}` };
+  }
+  const repoSlug = getState().mountGithub?.[mountId]?.repository ?? '';
   if (prNumber === null || repoSlug === '') {
     return { kind: 'failed', line: `Could not ${label}: ${NO_PULL_REQUEST}` };
   }

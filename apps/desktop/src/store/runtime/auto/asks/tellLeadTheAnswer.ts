@@ -1,0 +1,54 @@
+import { getAutoDelegation, getAutoGrant } from '@goodboy/db';
+import type { AskAnswer } from '../../../../features/auto/askAnswerPort';
+import type { AutoRuntime } from '../createAutoRuntime';
+import { leadAskIdOf, type LeadAskRef } from './leadAskIdOf';
+
+type Params = {
+  readonly runtime: Pick<AutoRuntime, 'ctx' | 'say'>;
+  readonly ref: LeadAskRef;
+  readonly answer: AskAnswer;
+};
+
+type GrantNoteParams = {
+  readonly isAllowed: boolean;
+  readonly kind: string;
+  readonly subject: string;
+};
+
+const grantNoteOf = ({ isAllowed, kind, subject }: GrantNoteParams): string => {
+  if (kind === 'pull_request') {
+    return isAllowed
+      ? `The user allowed opening the pull request for ${subject}.`
+      : `The user declined opening the pull request for ${subject}. Its text is kept.`;
+  }
+  const what = kind === 'dependency' ? subject : `a change to ${subject}`;
+  return isAllowed ? `The user allowed ${what}.` : `The user did not allow ${what}.`;
+};
+
+export const tellLeadTheAnswer = async ({ runtime, ref, answer }: Params): Promise<void> => {
+  const { db } = runtime.ctx;
+  const isAllowed = answer === 'allow';
+  const deliveryId = `ask:${leadAskIdOf({ ref })}:${answer}`;
+  if (ref.kind === 'grant') {
+    const grant = await getAutoGrant({ db, grantId: ref.grantId });
+    if (grant === null) {
+      return;
+    }
+    await runtime.say({
+      treeId: grant.treeId,
+      text: grantNoteOf({ isAllowed, kind: grant.kind, subject: grant.subject }),
+      origin: 'permission',
+      deliveryId,
+    });
+    return;
+  }
+  const delegation = await getAutoDelegation({ db, delegationId: ref.delegationId });
+  if (delegation === null) {
+    return;
+  }
+  const text =
+    ref.kind === 'start'
+      ? `The user ${isAllowed ? 'confirmed' : 'declined'} starting the ${delegation.role}.`
+      : `The user ${isAllowed ? 'allowed' : 'declined'} the push of ${ref.sha.slice(0, 7)}.`;
+  await runtime.say({ treeId: delegation.treeId, text, origin: 'permission', deliveryId });
+};

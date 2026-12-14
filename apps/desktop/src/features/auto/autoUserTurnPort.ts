@@ -21,7 +21,7 @@ export type AutoUserTurnParams = Readonly<{
   onQueued?: (queued: AutoUserTurnQueued) => void;
 }>;
 
-export type AutoUserTurnResult = 'queued' | 'lost';
+export type AutoUserTurnResult = 'queued' | 'lost' | 'busy';
 
 export type AutoUserTurnPort = (params: AutoUserTurnParams) => Promise<AutoUserTurnResult>;
 

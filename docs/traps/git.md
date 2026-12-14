@@ -30,6 +30,8 @@ A branch cut from a remote-tracking ref (`worktree add -b <b> <path> origin/main
 
 `branch_remote::branch_remote` compares HEAD with `<remote>/<branch>` and is the one reader for `worktree_status`, `worktree_commits` (`pushed`) and `project_git_status`; `upstream` is that ref or null. New branches are cut `--no-track` and the in-app push passes `--set-upstream`, but old branches still track main, so never go back to `@{u}`.
 
+Goodboy keeps a session branch tracking origin when the remote branch exists, so a plain `git push` works in the terminal. `branch_remote::ensure_upstream` sets it after every push (`git_push`, `git_push_with_lease`, branch restore) and on every `worktree_status` read, only when the branch has no upstream, HEAD is attached and `refs/remotes/origin/<branch>` exists. It is local only: no fetch, no push, no commit moves.
+
 ### A commit list and its count share one base
 
 `worktree_status` (`mainDistance`) and `worktree_commits` take the mount's resolved base branch, and a caller that holds it passes it to `listBranchCommits` (`useSessionDiff`, `loadHistoryDraft`, `collectReportDiffEvidence`). Without it Rust uses the repository default and the numbers disagree.

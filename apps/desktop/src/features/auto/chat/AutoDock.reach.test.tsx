@@ -95,10 +95,10 @@ describe('the Auto dock Stop outside working', () => {
 });
 
 describe('the Auto dock live region', () => {
-  it('announces the working sentence the glance line leaves out', () => {
+  it('leaves the working sentence to the live row in the chat', () => {
     renderDock({ view: aView({ phase: 'waiting', delegations: RUNNING }) });
 
-    expect(screen.getByRole('status').textContent).toBe('Implementer running');
+    expect(screen.getByRole('status').textContent).toBe('');
   });
 });
 

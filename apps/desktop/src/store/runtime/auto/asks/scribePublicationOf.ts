@@ -1,20 +1,57 @@
 import {
   pullRequestAskTextOf,
+  type KnownPullRequest,
   pullRequestTextVersionOf,
   type ResultPublish,
   type ResultPullRequest,
 } from '@goodboy/core/auto';
-import { extractScribeText } from '@goodboy/core/context';
+import { extractScribeText, type ExtractedScribeText } from '@goodboy/core/context';
 import type { AutoAttempt, AutoDelegation, AutoTree } from '@goodboy/db';
 import { readIsPullRequestDraftAsked } from '../../reach/readIsPullRequestDraftAsked';
 import { readPublishPermissions } from '../level/readPublishPermissions';
+import type { ScribePublication } from '../ports';
 import type { AgentVerbContext } from '../verbContext';
 import { holdScribePullRequest } from './holdScribePullRequest';
 import { pullRequestPushGateOf } from './pullRequestPushGateOf';
 import { runAutoMergeNoteOf } from './runAutoMergeNoteOf';
-import { runMergeOf } from './runMergeOf';
+import { runMergeOf, type RunMerge } from './runMergeOf';
 
 const NO_TEXT = 'Scribe wrote no title or description.';
+const KEPT_NOTE = 'A person edited the text, so it was kept.';
+const NO_HEAD =
+  'It does not merge by itself: the host did not report the head of this pull request.';
+
+type LiveMergeParams = {
+  readonly ctx: AgentVerbContext;
+  readonly merge: RunMerge;
+  readonly tree: AutoTree;
+  readonly mountId: string;
+  readonly published: Extract<ScribePublication, { kind: 'opened' }>;
+};
+
+const liveMergeNoteOf = async ({
+  ctx,
+  merge,
+  tree,
+  mountId,
+  published,
+}: LiveMergeParams): Promise<string | null> => {
+  if (merge.kind === 'off') {
+    return merge.note;
+  }
+  const sha = published.headSha ?? null;
+  if (sha === null) {
+    return NO_HEAD;
+  }
+  return runAutoMergeNoteOf({
+    ctx,
+    merge,
+    sessionId: tree.sessionId,
+    mountId,
+    number: published.number,
+    sha,
+  });
+};
 
 type Params = {
   readonly ctx: AgentVerbContext;
@@ -34,6 +71,60 @@ export type ScribePublicationOutcome =
       raisedPush: ResultPublish | null;
     }>;
 
+type LiveParams = Omit<Params, 'assistantText'> & {
+  readonly output: ExtractedScribeText;
+  readonly live: KnownPullRequest;
+};
+
+const settleOnLivePullRequest = async ({
+  ctx,
+  tree,
+  delegation,
+  attempt,
+  mountId,
+  output,
+  live,
+}: LiveParams): Promise<ScribePublicationOutcome> => {
+  const published = await ctx.ports.publishScribePullRequest({
+    sessionId: tree.sessionId,
+    mountId,
+    agentId: delegation.childAgentId,
+    output,
+    sha: null,
+    isDraft: live.state === 'draft',
+  });
+  if (published.kind === 'failed') {
+    return published;
+  }
+  const merge = await runMergeOf({ ctx, delegation });
+  const note = await liveMergeNoteOf({ ctx, merge, tree, mountId, published });
+  const isKept = published.isKept === true;
+  const line = isKept
+    ? `Pull request #${published.number} is open and its text was kept because a person edited it: ${published.url}`
+    : `Pull request #${published.number} is open and up to date: ${published.url}`;
+  return {
+    kind: 'done',
+    line: note === null ? line : `${line} ${note}`,
+    pullRequest: {
+      state: 'opened',
+      mountId,
+      grantId: null,
+      textVersion: pullRequestTextVersionOf({
+        attemptId: attempt.id,
+        title: output.prTitle,
+        body: output.prBody,
+      }),
+      title: output.prTitle,
+      body: output.prBody,
+      number: published.number,
+      url: published.url,
+      message: isKept ? KEPT_NOTE : note,
+      startedAt: null,
+    },
+    raisedPush: null,
+  };
+};
+
 export const scribePublicationOf = async ({
   ctx,
   tree,
@@ -45,6 +136,12 @@ export const scribePublicationOf = async ({
   const output = extractScribeText(assistantText);
   const hasText = output.prTitle !== null || output.prBody !== null;
   const { pullRequest } = await readPublishPermissions({ db: ctx.db, treeId: tree.id });
+  const live = hasText
+    ? await ctx.ports.readKnownPullRequest({ sessionId: tree.sessionId, mountId })
+    : null;
+  if (live !== null) {
+    return settleOnLivePullRequest({ ctx, tree, delegation, attempt, mountId, output, live });
+  }
   if (hasText && pullRequest === 'ask') {
     const held = await holdScribePullRequest({ ctx, delegation, attempt, mountId, output });
     if (held.kind === 'failed') {

@@ -497,6 +497,13 @@ export {
 } from './mountPick';
 
 export { buildMountsLine } from './mountsLine';
+export {
+  isPullRequestLive,
+  openPullRequestLineOf,
+  type KnownPullRequest,
+  type MountPullRequestFact,
+} from './openPullRequestLine';
+export { userAsksBlockOf } from './userAsksBlockOf';
 export { parseMountSpec, type MountSpec } from './mountSpec';
 
 export {
@@ -537,7 +544,13 @@ export {
   type HostAction,
   type HostActionOutcome,
 } from './hostActions';
-export { autoNeedRefusalOf, isMissingShellText, rerouteHintOf } from './roleTools';
+export {
+  autoNeedRefusalOf,
+  canAutoRoleRunCommands,
+  commandDeniedHintOf,
+  isMissingShellText,
+  rerouteHintOf,
+} from './roleTools';
 export {
   AUTO_CAPABILITIES,
   AUTO_ROLE_CAPABILITIES,

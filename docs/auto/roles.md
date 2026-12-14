@@ -175,12 +175,19 @@ Enforcement reads the table in two places.
 - "make sure" and "make the change" are not commands; `make all` in backticks or
   after "run" is.
 
-A child that returns with `needs="shell"` or `needs="writer"` gets `needs_shell`
-or `needs_writer`, and its result tells Auto to hand the same task once to a role
-that can. A closing with no `needs` (an old CLI) that says in English it had no
-shell tool reads `needs_shell` too (`isMissingShellText`). The reroute is Auto's
-own next hand over, checked by the same refusal. `"publish"` is admitted for a
-role that holds `pushBranch`.
+A child that returns with
+`needs="writer"` gets `needs_writer`, and its result tells Auto to hand the same
+task once to a role that can. A child that returns with `needs="shell"` gets one
+of two reasons, told by its role (`returnReasonOf`): a role with no shell
+(`canAutoRoleRunCommands`) gets `no_shell`, and Auto hands the task once to a
+role that can run commands; a role with a shell gets `command_denied`, because a
+permission refused a command (a push, `gh pr create`). A second writer would be
+denied the same command, so the result says to use `"publish":"push"` or a
+scribe instead (`commandDeniedHintOf`). A closing with no `needs` (an old CLI)
+that says in English it had no shell tool reads `no_shell` too
+(`isMissingShellText`). `needs_shell` stays only on rows written before the split
+and is worded by `delegationReasonTextOf`. The reroute is Auto's own next hand
+over, checked by the same refusal.
 
 ## Branch facts for a scout
 

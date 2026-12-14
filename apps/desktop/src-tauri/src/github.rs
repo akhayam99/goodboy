@@ -532,6 +532,11 @@ pub async fn git_push(
                 None,
                 cancel_id.as_deref(),
             )?;
+            if result.exit_code == 0 {
+                if let Some(pushed) = branch.as_deref() {
+                    crate::branch_remote::ensure_upstream(std::path::Path::new(&cwd), pushed);
+                }
+            }
             Ok(redacted_push_result(result))
         })
     })
@@ -610,6 +615,9 @@ pub(crate) fn push_with_lease_blocking(
         .map_err(GithubError::Validation)?;
     let args: Vec<&str> = owned.iter().map(String::as_str).collect();
     let result = crate::remote_auth::run_git_authenticated(&args, cwd, token)?;
+    if result.exit_code == 0 {
+        crate::branch_remote::ensure_upstream(std::path::Path::new(cwd), branch);
+    }
     Ok(lease_push_outcome(&result))
 }
 

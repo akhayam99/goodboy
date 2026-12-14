@@ -587,6 +587,7 @@ describe('a push of the same branch and commit on another mount', () => {
     await runChild({ world, child: pusher({}), text: done });
     await answererOf(world)({ askId: (await onlyAskOf(world)).id, answer: 'allow' });
     expect(world.state.ports.pushes).toHaveLength(1);
+    await autoTurnEnds({ world });
 
     await runChild({ world, child: scribe({ mount: fork }), text: scribeText, index: 1 });
 

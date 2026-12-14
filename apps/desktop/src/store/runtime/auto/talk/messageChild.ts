@@ -6,9 +6,10 @@ import {
   type AutoDelegation,
 } from '@goodboy/db';
 import { brandId, type AutoDelegationId } from '@goodboy/types';
-import { textOf } from '@goodboy/types/helpers';
+import { isRecord, textOf } from '@goodboy/types/helpers';
 import { AUTO_MESSAGE_QUEUE_PREFIX } from '../../../../features/auto/AUTO_MESSAGE_QUEUE_PREFIX';
 import { delegationContinueOf } from '../../../../features/auto/delegationContinueOf';
+import { delegate } from '../delegate';
 import type { AgentCommand, BridgeOutcome } from '../ports';
 import { refuseOutcome } from '../refuseOutcome';
 import type { AgentVerbContext } from '../verbContext';
@@ -25,6 +26,46 @@ const WORKING_STATES: ReadonlyArray<string> = ['starting', 'running'];
 
 const NEXT =
   'The agent reads it as its next turn when its current turn ends. Its answer comes back to you as a result.';
+
+const RESUMED =
+  'That agent was not working, so it was continued with your text, as with "retryOf". Its answer comes back to you as a result.';
+
+const RESUME_REASON = 'The Lead wrote to this agent after it settled.';
+
+type ResumeParams = {
+  readonly ctx: AgentVerbContext;
+  readonly command: AgentCommand;
+  readonly delegation: AutoDelegation;
+  readonly text: string;
+};
+
+const resumeSettled = async ({
+  ctx,
+  command,
+  delegation,
+  text,
+}: ResumeParams): Promise<BridgeOutcome> => {
+  const spec = { children: [{ retryOf: delegation.id, task: text, reason: RESUME_REASON }] };
+  const outcome = await delegate({
+    ctx,
+    command: {
+      ...command,
+      verb: 'delegate',
+      args: {
+        'request-id': `message-${command.grant.runId}-${delegation.id}`,
+        spec: JSON.stringify(spec),
+      },
+    },
+  });
+  const receipt = outcome.data;
+  if (!outcome.isOk || !isRecord(receipt) || receipt['accepted'] !== true) {
+    return outcome;
+  }
+  return {
+    ...outcome,
+    data: { ...receipt, resumed: true, delegationId: delegation.id, next: RESUMED },
+  };
+};
 
 type SavedParams = {
   readonly ctx: AgentVerbContext;
@@ -114,6 +155,9 @@ export const messageChild = async ({
     };
   }
   const messageId = `${runPrefix}${nextIndexOf({ saved, runPrefix })}`;
+  if (delegation.state === 'settled') {
+    return resumeSettled({ ctx, command, delegation, text });
+  }
   if (!WORKING_STATES.includes(delegation.state)) {
     return refuseOutcome({ code: 'not_running' });
   }
