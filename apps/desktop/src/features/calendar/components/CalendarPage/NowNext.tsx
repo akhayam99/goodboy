@@ -1,6 +1,6 @@
 import type { CalendarEvent } from '@goodboy/types';
 import { Button, StatusDot } from '@goodboy/ui';
-import { EventTranscript } from '../../../meetings/EventTranscript';
+import { NowTranscript } from '../../../meetings/NowTranscript';
 import { useIsEventJoined } from '../../chip/hooks/useIsEventJoined';
 import { useJoinEvent } from '../../hooks/useJoinEvent';
 import type { NowNextLine } from '../../nowNextOf';
@@ -14,8 +14,6 @@ export const NowNext = ({ line, events }: Props) => {
   const onJoin = useJoinEvent({ events });
   const { join, transcribe } = line;
   const isJoined = useIsEventJoined({ eventId: transcribe?.id ?? null });
-  const transcribed =
-    transcribe === null ? undefined : events.find((event) => event.id === transcribe.id);
   return (
     <div
       data-now-next={line.kind}
@@ -42,9 +40,7 @@ export const NowNext = ({ line, events }: Props) => {
           Join call
         </Button>
       )}
-      {transcribed === undefined ? null : (
-        <EventTranscript event={transcribed} size="xs" isPrimary={isJoined} />
-      )}
+      <NowTranscript events={events} offeredId={transcribe?.id ?? null} />
     </div>
   );
 };

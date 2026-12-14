@@ -30,10 +30,15 @@ export const CalendarEventDetail = ({ event, heading, when, row, roles, needsYou
   const call = callsOf({ events: [event], roles, now })[0] ?? null;
   const isJoinShown = kind === 'event' && event.callLink !== null && !isEnded;
   const isJoined = useIsEventJoined({ eventId: event.id });
-  const isTranscriptShown = kind === 'event' && canTranscribeNowOf({ event, now });
-  const transcript = isTranscriptShown ? (
-    <EventTranscript event={event} size="sm" isPrimary={isJoined} />
-  ) : null;
+  const transcript =
+    kind === 'event' ? (
+      <EventTranscript
+        event={event}
+        size="sm"
+        isPrimary={isJoined}
+        canStart={canTranscribeNowOf({ event, now })}
+      />
+    ) : null;
 
   return (
     <div data-calendar-event={event.id} className="flex min-w-0 flex-col gap-section p-default">

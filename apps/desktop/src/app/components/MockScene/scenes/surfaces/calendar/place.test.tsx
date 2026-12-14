@@ -21,7 +21,6 @@ import { MOCK_SCENES } from '../../../registry';
 import { YourListStudio } from '../../../../../../features/capture/components/YourListStudio';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { PageSheet } from '../../PageSheet';
-import { useStartedMeetingStore } from '../../../../../../features/meetings/startedMeetingStore';
 import { useCallChipRecorderStore } from '../../../../../../features/calendar/chip/callChipRecorderStore';
 import { CALENDAR_PLACE_SCENES } from './place';
 
@@ -39,7 +38,6 @@ beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: THURSDAY_MORNING });
   await resetStoryStore();
   useCallChipRecorderStore.setState({ snapshot: null, receivedAt: 0, model: null });
-  useStartedMeetingStore.setState({ byEventId: {} });
   storySpies.tauriInvoke.mockImplementation((command, args) =>
     sceneInvoke({ command: String(command), args }),
   );

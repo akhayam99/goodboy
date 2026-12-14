@@ -6,44 +6,50 @@ import { isRecorderActive } from '../calendar/chip/isRecorderActive';
 import { usePendingAction } from '../../shared/hooks/usePendingAction';
 import { START_TRANSCRIBING_COPY } from './copy/startTranscribingCopy';
 import { EventTranscriptLive } from './EventTranscriptLive';
+import { useActiveMeeting } from './hooks/useActiveMeeting';
 import { useEventMeeting } from './hooks/useEventMeeting';
+import { isMeetingOfEvent } from './isMeetingOfEvent';
 import { BLOCKED_LINE } from './meetingBarOf';
 import { startEventTranscript } from './startEventTranscript';
-import { useStartedMeetingStore } from './startedMeetingStore';
 
 type Props = {
   readonly event: CalendarEvent;
   readonly size: 'xs' | 'sm';
   readonly isPrimary: boolean;
+  readonly canStart: boolean;
 };
 
 const START_KEY = 'start-event-transcript';
 
-export const EventTranscript = ({ event, size, isPrimary }: Props) => {
+export const EventTranscript = ({ event, size, isPrimary, canStart }: Props) => {
   const state = useEventMeeting({ event });
-  const started = useStartedMeetingStore((current) => current.byEventId[event.id] ?? null);
+  const active = useActiveMeeting();
   const snapshot = useCallChipRecorderStore((current) => current.snapshot);
   const { pendingKeys, run } = usePendingAction();
-  const meeting = state?.meeting ?? started;
   const isActive = snapshot !== null && isRecorderActive({ snapshot });
-  const isOwn = meeting !== null && snapshot !== null && snapshot.meetingKey === meeting.id;
+  const isOwn = isActive && isMeetingOfEvent({ meeting: active, event });
 
-  if (meeting !== null && isActive && isOwn) {
+  if (active !== null && isOwn) {
     return (
       <EventTranscriptLive
-        meeting={meeting}
+        meeting={active}
         minutes={state?.transcriptMinutes ?? null}
         size={size}
       />
     );
   }
 
+  if (!canStart) {
+    return null;
+  }
+
   const look = actionButtonLookOf({
     verb: START_TRANSCRIBING_COPY.startLabel,
     variant: isPrimary ? 'primary' : 'secondary',
   });
-  const isConsenting = isOwn && snapshot.state === 'consenting';
-  const isBlocked = isActive && !isOwn;
+  const isConsenting =
+    snapshot?.state === 'consenting' && snapshot.meetingKey === state?.meeting.id;
+  const isBlocked = isActive;
 
   return (
     <Button
