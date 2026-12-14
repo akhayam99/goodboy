@@ -1074,6 +1074,8 @@ html[data-material='glass'] {
   --material-pane-rim:
     inset 0 0.5px 0 0 oklch(1 0 0 / 0.16), inset 0 0 0 0.5px oklch(1 0 0 / 0.04),
     inset 0 48px 64px -48px oklch(1 0 0 / 0.07), 0 8px 24px -12px oklch(0 0 0 / 0.55);
+  --material-pane-depth:
+    inset 0 48px 64px -48px oklch(1 0 0 / 0.07), 0 8px 24px -12px oklch(0 0 0 / 0.55);
   --material-rim:
     inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.14), inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.05);
   --material-well: inset 0 0.5px 1.5px 0 oklch(0 0 0 / 0.35);
@@ -1137,6 +1139,8 @@ html[data-theme='light'][data-material='glass'] {
   --material-pane-rim:
     0 0 0 0.5px oklch(0.3 0.03 260 / 0.08), 0 1px 2px oklch(0.3 0.03 260 / 0.05),
     0 6px 16px -8px oklch(0.3 0.03 260 / 0.12), inset 0 1px 0 0 oklch(1 0 0 / 0.9);
+  --material-pane-depth:
+    0 1px 2px oklch(0.3 0.03 260 / 0.05), 0 6px 16px -8px oklch(0.3 0.03 260 / 0.12);
   --color-segment-active: oklch(1 0 0 / 0.8);
   --material-rim:
     inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.7), inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.3);
@@ -1188,6 +1192,13 @@ html[data-material='glass']
     var(--tw-shadow, 0 0 #0000);
 }
 
+html[data-material='glass']
+  :is(.material-pane, .bg-elevated, .bg-subtle, .bg-muted):is(.border, .ring-1):not(
+    .border-transparent
+  ) {
+  --tw-inset-shadow: var(--material-pane-depth, 0 0 #0000);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html[data-material='glass'] :is(.material-lens, .material-lens-quiet) {
     transition-property: color, background-color, border-color, box-shadow, scale;
@@ -1213,6 +1224,7 @@ html[data-material='glass']
     --material-floating: var(--color-floating);
     --material-canvas: var(--color-chrome);
     --material-pane-rim: 0 0 #0000;
+    --material-pane-depth: 0 0 #0000;
     --material-glow: transparent;
     --material-sheen: transparent;
     --material-gloss: none;
@@ -1227,6 +1239,7 @@ html[data-material='glass']
     --material-edge: none;
     --material-floating: var(--color-floating);
     --material-pane-rim: 0 0 #0000;
+    --material-pane-depth: 0 0 #0000;
     --material-glow: transparent;
     --material-sheen: transparent;
     --material-gloss: none;

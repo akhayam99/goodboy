@@ -69,9 +69,11 @@ export const PageHeader = (props: PageHeaderProps) => {
     ) : (
       <>
         {props.actions}
+        {props.guide}
         {inheritedActions}
       </>
     );
+  const guide = inheritedActions == null ? props.guide : undefined;
   const hasTitleRow = props.title != null || titleActions != null || props.guide != null;
   const isEmpty =
     props.row === undefined &&
@@ -120,7 +122,7 @@ export const PageHeader = (props: PageHeaderProps) => {
                 meta={props.meta}
                 description={props.description}
                 actions={titleActions}
-                guide={props.guide}
+                guide={guide}
               />
             ) : null}
             {props.toolbar != null ? (

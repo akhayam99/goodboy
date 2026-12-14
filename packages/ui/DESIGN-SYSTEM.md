@@ -166,6 +166,9 @@ in glass).
   (`--material-pane-rim`) with no change to its fill: the `Band` card, the
   `StudioWidget` frame and the inline and banner `Notice` carry it. A raw
   rounded lane, card or panel (`subtle`, `muted`, `elevated`) gets the same edge.
+  A panel that already draws a border (or a 1px ring) keeps only the depth of
+  the rim (`--material-pane-depth`): its border is its one edge line, so a card
+  never shows a border and a rim side by side.
 - `material-veil` turns a bar pinned over scrolling content into glass: the
   page fill at 72% over the same blur, with a 24px fade above it so a passing
   row dissolves into the bar instead of being cut. The session overview ask
