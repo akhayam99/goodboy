@@ -492,6 +492,7 @@ fn build_chat_cli_args(
         can_reach_pull_request: false,
         excludes_tmp: true,
         launch_guard: None,
+        role_tools: None,
         claude_mcp_config: None,
     };
     let cli = turn_args_with_prompt(shape, &spawn);

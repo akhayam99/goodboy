@@ -264,5 +264,9 @@ delegation again (`continueAfterLimit`, `noticeAutoOfRefusedContinue`). A note
 Auto did not take shows in the child's transcript.
 
 A reading role (Scout, Planner, Investigator, Reviewer) cannot write: Read, Grep
-and Glob in plan mode on Claude, the read-only sandbox on Codex (read-only
-commands still run), `--mode plan` without `--force` on Cursor.
+and Glob on Claude, plus a Bash allow list of read commands for a Scout and a
+Reviewer (`git log`, `diff`, `show`, `status`, `branch`, `ls-remote`, `gh pr
+view`, `gh pr diff`, `gh api` GET), in plan mode for a Planner and an
+Investigator and in `default` mode for a role with that list; the read-only
+sandbox on Codex (read-only commands still run), `--mode plan` without `--force`
+on Cursor.

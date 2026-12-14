@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { AUTO_COMMAND_ROLES } from '@goodboy/core/auto';
+import { rolesWithCapabilityOf } from '@goodboy/core/auto';
 import { listAutoDelegations } from '@goodboy/db';
 import {
   autoTurnEndsWithBlock,
@@ -29,7 +29,7 @@ describe('a task that needs a shell on a role without one', () => {
   it.each([
     ['task', { task: 'Run pnpm test on ledger-core.' }],
     ['done when', { task: 'Review the export.', doneWhen: 'Confirm the tests pass.' }],
-    ['expected output', { task: 'Review the export.', expected: 'The output of git log.' }],
+    ['expected output', { task: 'Review the export.', expected: 'The output of git commit.' }],
   ])('is refused before any helper starts when the %s asks for a command', async (_, fields) => {
     const world = await startLead();
 
@@ -50,16 +50,51 @@ describe('a task that needs a shell on a role without one', () => {
     await autoTurnEndsWithBlock({
       world,
       block: delegateBlock([
-        { role: 'scout', task: 'Run git log on ledger-core.', reason: 'a search' },
+        { role: 'scout', task: 'Run pnpm test on ledger-core.', reason: 'a search' },
       ]),
     });
 
     const told = world.state.ports.autoTurns[1]?.text ?? '';
     expect(world.state.ports.autoTurns).toHaveLength(2);
     expect(told).toContain('REFUSED, NOT DONE');
-    expect(told).toContain('scout has no shell');
-    expect(told).toContain(`a role that can: ${AUTO_COMMAND_ROLES.join(', ')}`);
+    expect(told).toContain('scout cannot run tests');
+    expect(told).toContain(
+      `a role that can (runChecks): ${rolesWithCapabilityOf({ capability: 'runChecks' }).join(', ')}`,
+    );
     expect(world.state.ports.childTurns).toEqual([]);
+  });
+
+  it('names the scribe when a role without the host is asked to comment on the pull request', async () => {
+    const world = await startLead();
+
+    await autoTurnEndsWithBlock({
+      world,
+      block: delegateBlock([
+        { role: 'implementer', task: 'Post gh pr comment 421 with the result.', reason: 'a fix' },
+      ]),
+    });
+
+    const told = world.state.ports.autoTurns[1]?.text ?? '';
+    expect(told).toContain('implementer cannot write to the host');
+    expect(told).toContain('a role that can (writeToHost): scribe');
+    expect(world.state.ports.childTurns).toEqual([]);
+  });
+
+  it.each([
+    ['scribe', 'Answer the review thread with gh pr comment 421.'],
+    ['reviewer', 'Review the diff from git diff and the pull request from gh pr view 421.'],
+  ])('starts a %s whose task uses only what its row grants', async (role, task) => {
+    const world = await startLead();
+
+    await autoTurnEndsWithBlock({
+      world,
+      block: delegateBlock([
+        { role, task, mount: 'mount-ledger-core', reason: 'its row grants it' },
+      ]),
+    });
+
+    expect(world.state.ports.childTurns).toHaveLength(1);
+    expect(world.errors).toEqual([]);
   });
 
   it('starts a reading helper whose task says make sure', async () => {

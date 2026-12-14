@@ -13,7 +13,10 @@ Claude's Auto lead uses `--permission-mode default` at every session mode but
 Full access, where it uses `bypassPermissions`, with
 `--tools Read` and explicit shell and write denies
 (`effective_permission_mode` in `providers/cli_args.rs`). Other Claude read-only
-roles keep plan mode; Codex keeps `-s read-only` and Cursor `--mode plan`.
+roles keep plan mode, except a role whose capability row grants commands (scout,
+reviewer, scribe): it runs in `default` mode with a Bash allow list
+([roles.md](roles.md#what-each-role-may-do)). Codex keeps `-s read-only` and
+Cursor `--mode plan`.
 
 Auto has no shell and never calls Goodboy inside its turn: no bridge command, no
 capability token, no allow rule. It ends its final reply with at most one block:
@@ -338,18 +341,19 @@ that does not parse.
 - `mount_ambiguous` and `mount_missing` are asked instead
   ([projects.md](projects.md#the-project-ask)).
 
-### A command for a role without a shell
+### A task a role does not hold
 
-`resolveDelegateChild` checks each child's brief with `autoShellRefusalOf`
-before any agent exists. A read-only role whose task, done-when or expected
-output asks for a command is refused `role_lacks_shell`: the batch writes no
-delegation and starts no helper. The refusal row settles with the Lead's own
-turn and goes out as the next message, a waiting tree included
-(`chooseDeliveryRows`), so the Lead picks again without waiting for a result.
-It names the role, the matched phrase and the roles that run commands
-(`AUTO_COMMAND_ROLES`). The capability table of the prompt lists the same
-roles as the ones with a shell
-([roles.md](roles.md#read-only-roles-and-commands)).
+`resolveDelegateChild` checks each child's brief with `autoNeedRefusalOf`
+before any agent exists. A role whose task, done-when or expected output asks
+for a command its capability row does not grant (a reviewer asked to run tests, a
+planner asked for `git log`, an implementer asked for `gh pr comment`) is refused
+`role_lacks_shell`: the batch writes no delegation and starts no helper. The
+refusal row settles with the Lead's own turn and goes out as the next message, a
+waiting tree included (`chooseDeliveryRows`), so the Lead picks again without
+waiting for a result. It names the role, the capability, the matched phrase and
+the roles that hold it (`rolesWithCapabilityOf`). The capability lines of the
+prompt print the same table
+([roles.md](roles.md#what-each-role-may-do)).
 
 ## The delivery text
 

@@ -258,14 +258,14 @@ describe('the delegate command', () => {
     expect(rows[0]?.target).toMatchObject({ mountId: 'mount-ledger-core', mountSource: 'primary' });
   });
 
-  it('refuses a reviewer asked to judge each commit of a range, which only git can list', async () => {
+  it('refuses a planner asked to judge each commit of a range, which only git can list', async () => {
     const state = await setup();
     const refused = await run(
       state,
       delegateCommand({
         children: [
           {
-            role: 'reviewer',
+            role: 'planner',
             task: 'Check each commit in `a1b2c3d4e..HEAD`: does its subject match its diff?',
             reason: 'an audit of the history',
           },
@@ -363,14 +363,14 @@ describe('the delegate command', () => {
     expect(rows[0]?.request['roleFit']).toBeUndefined();
   });
 
-  it('refuses a scout asked for outputs only git gives', async () => {
+  it('refuses an investigator asked for outputs only git gives', async () => {
     const state = await setup();
     const refused = await run(
       state,
       delegateCommand({
         children: [
           {
-            role: 'scout',
+            role: 'investigator',
             task: 'List the files of each commit on ledger-core and say whether the remote branch exists.',
             reason: 'facts of the branch',
           },

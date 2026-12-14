@@ -528,12 +528,16 @@ export {
   type AutoWriterRole,
 } from './roles';
 
+export { autoNeedRefusalOf, isMissingShellText, rerouteHintOf } from './roleTools';
 export {
-  AUTO_COMMAND_ROLES,
-  autoShellRefusalOf,
-  isMissingShellText,
-  rerouteHintOf,
-} from './roleTools';
+  AUTO_CAPABILITIES,
+  AUTO_ROLE_CAPABILITIES,
+  roleHasCapability,
+  rolesWithCapabilityOf,
+  roleToolFlagsOf,
+  type AutoCapability,
+  type RoleToolFlags,
+} from './roleCapabilities';
 export {
   closingAfterNudge,
   composeCloseNudgeKickoff,

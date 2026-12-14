@@ -41,7 +41,7 @@ export const AUTO_DEFAULT_EXPECTED = {
   reviewer: artifactBlock('report'),
   docs: `A short text summary and the results of the checks you ran.${LONG_REPORT_NOTE}`,
   scribe:
-    'The pull request text in one `<<pr-title>>...<</pr-title>>` block and one `<<pr-body>>...<</pr-body>>` block. Do not run gh or git push: the pull request is opened for you.',
+    'The pull request text in one `<<pr-title>>...<</pr-title>>` block and one `<<pr-body>>...<</pr-body>>` block. The pull request is opened for you. You may use gh pr edit, gh pr comment and gh api to reply to review threads or resolve them. Never edit files, commit, git push or merge.',
   'ci-fixer': `A short text summary, the commit you made and the checks you ran.${LONG_REPORT_NOTE}`,
   rewriter: 'The new commit list (sha and subject) and the checks you ran.',
 } as const satisfies Readonly<Record<AutoDelegationRole, string>>;

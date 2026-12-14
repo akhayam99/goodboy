@@ -1,15 +1,15 @@
 import {
   AUTO_BRIEF_VERSION,
   AUTO_DELEGATION_DEADLINE_MINUTES,
-  autoShellRefusalOf,
+  autoNeedRefusalOf,
   composeBranchFacts,
   composeBriefDecisions,
   composeDelegationKickoff,
   delegationDepthOf,
   roleFitOf,
+  roleHasCapability,
   roleNarrowerMessage,
   isAutoSubstepRole,
-  isAutoWriterRole,
   substepLinkOf,
   type AutoDelegationRole,
   type AdmissionSubstep,
@@ -189,7 +189,7 @@ export const resolveDelegateChild = async ({
     child.forQuestion === null || parent === null
       ? null
       : { parentDelegationId: parent.id, questionId: child.forQuestion };
-  if (child.publish !== null && (!isAutoWriterRole({ role }) || role === 'scribe')) {
+  if (child.publish !== null && !roleHasCapability({ role, capability: 'pushBranch' })) {
     return refuse({
       slot,
       code: 'spec_invalid',
@@ -217,15 +217,15 @@ export const resolveDelegateChild = async ({
       return refuse({ slot, code: 'review_small', message: review });
     }
   }
-  const shellRefusal =
+  const needRefusal =
     revise === null
-      ? autoShellRefusalOf({
+      ? autoNeedRefusalOf({
           role,
           texts: [autoWordsOf({ child, continueWith }), child.doneWhen ?? '', child.expected ?? ''],
         })
       : null;
-  if (shellRefusal !== null) {
-    return refuse({ slot, code: 'role_lacks_shell', message: shellRefusal });
+  if (needRefusal !== null) {
+    return refuse({ slot, code: 'role_lacks_shell', message: needRefusal });
   }
   const step = await stepOfChild({
     ctx,
