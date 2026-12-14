@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ProviderFailureClass } from '@goodboy/core/providers';
 import { listAutoAttemptsOfDelegation, listAutoDelegations } from '@goodboy/db';
+import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import type { RoutingOutcome } from '../ports';
 import {
   autoDelegates,
@@ -225,10 +226,9 @@ describe('a helper whose provider stops', () => {
     expect(world.state.ports.childTurns).toHaveLength(1);
     expect(world.state.ports.signInAsks).toHaveLength(1);
     expect(world.state.ports.signInAsks[0]?.body).toContain('Sign in to Claude');
-    const requestsWhileWaiting = world.state.ports.routingRequests.length;
     await world.runtime.drive(world.treeId);
     await world.runtime.drive(world.treeId);
-    expect(world.state.ports.routingRequests).toHaveLength(requestsWhileWaiting);
+    expect(world.state.ports.childTurns).toHaveLength(1);
 
     world.state.ports.setProviderAvailability({ provider: 'anthropic', state: 'available' });
     await world.runtime.drive(world.treeId);
@@ -238,6 +238,54 @@ describe('a helper whose provider stops', () => {
     expect(turnOf(world, 1).routedModel?.provider).toBe('anthropic');
     expect(world.state.ports.signInAsks).toHaveLength(1);
     expect(world.errors).toEqual([]);
+  });
+
+  it('resumes a held helper on a different equivalent provider as soon as one can take it', async () => {
+    const world = await startWith();
+    world.state.ports.setRouting(NONE);
+    await providerFails({ world, index: 0, failure: 'authentication' });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+    expect(world.state.ports.childTurns).toHaveLength(1);
+    expect(world.state.ports.signInAsks).toHaveLength(1);
+
+    world.state.ports.setRouting(ready('codex'));
+    world.state.ports.setProviderAvailability({ provider: 'codex', state: 'available' });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(2);
+    expect(turnOf(world, 1).routedModel?.provider).toBe('codex');
+    expect(world.state.ports.signInAsks).toHaveLength(1);
+    expect((await delegationOf(world)).routing['failovers']).toHaveLength(1);
+  });
+
+  it('keeps a helper held when the only provider that flips is locked out by routing_lock', async () => {
+    const world = await startWith();
+    await world.state.world.db.execute(
+      'INSERT OR IGNORE INTO agents (id, session_id, ordinal, name, status) VALUES (?, ?, 9, ?, ?)',
+      [turnOf(world, 0).childAgentId, AUTO_SEED_SESSION, 'helper', 'running'],
+    );
+    await world.state.world.db.execute('UPDATE agents SET routing_lock = ? WHERE id = ?', [
+      JSON.stringify({ provider: 'anthropic', model: 'standard-model' }),
+      turnOf(world, 0).childAgentId,
+    ]);
+    world.state.ports.setRouting(ready('codex'));
+    await providerFails({ world, index: 0, failure: 'authentication' });
+    await world.runtime.drive(world.treeId);
+
+    world.state.ports.setProviderAvailability({ provider: 'codex', state: 'available' });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(1);
+    expect(world.state.ports.signInAsks).toHaveLength(1);
+
+    world.state.ports.setProviderAvailability({ provider: 'anthropic', state: 'available' });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+    expect(turnOf(world, 1).routedModel?.provider).toBe('anthropic');
   });
 
   it('moves at most twice, then asks', async () => {

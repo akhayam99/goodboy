@@ -7,16 +7,12 @@ import {
   type AutoDelegation,
   type AutoTree,
 } from '@goodboy/db';
-import { PROVIDER_IDS } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
-import { textFieldOf } from '../../../../shared/utils/textFieldOf';
-import { askedEffortOf } from '../childRouting/askedEffortOf';
-import { inputRefsOf } from '../childRouting/inputRefsOf';
 import { routingPickOf } from '../childRouting/routingPickOf';
-import { writerFamilyOf } from '../childRouting/writerFamilyOf';
 import type { AgentVerbContext } from '../verbContext';
 import type { FailoverInfo } from './failoverOf';
 import { failoverLineOf } from './failoverLineOf';
+import { failoverPickOf } from './failoverPickOf';
 import { signInAskOf } from './signInAskOf';
 
 export type FailoverLaunch =
@@ -41,31 +37,11 @@ const movedDelegationOf = async ({
   role,
 }: MoveParams): Promise<AutoDelegation | null> => {
   const { routing } = delegation;
-  const outcome = await ctx.ports.resolveRouting({
-    sessionId: tree.sessionId,
-    role,
-    fields: {
-      effort: askedEffortOf({ routing }),
-      taskType: textFieldOf({ source: delegation.request, key: 'taskType' }) ?? undefined,
-      difficulty:
-        textFieldOf({ source: routing, key: 'weight' }) ??
-        textFieldOf({ source: delegation.request, key: 'difficulty' }) ??
-        undefined,
-    },
-    promptText: textFieldOf({ source: delegation.request, key: 'task' }) ?? '',
-    writerFamily: await writerFamilyOf({
-      ctx,
-      tree,
-      role,
-      inputs: inputRefsOf({ delegation }),
-    }),
-    failedStarts: [failover.from],
-  });
-  const target =
-    outcome.kind === 'ready' ? PROVIDER_IDS.find((id) => id === outcome.provider) : undefined;
-  if (outcome.kind !== 'ready' || target === undefined || target === failover.from) {
+  const pick = await failoverPickOf({ ctx, tree, delegation, from: failover.from, role });
+  if (pick === null) {
     return null;
   }
+  const { outcome, target } = pick;
   const earlier = Array.isArray(routing['failovers']) ? routing['failovers'] : [];
   const line = failoverLineOf({
     roleLabel: NAMES.role[role],

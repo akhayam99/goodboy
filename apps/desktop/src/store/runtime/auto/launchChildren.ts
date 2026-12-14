@@ -475,7 +475,12 @@ export const launchChildren = async ({
     if (
       delegation.state === 'starting' &&
       !launching.has(delegation.id) &&
-      !(await isFailoverWaiting({ db: ctx.db, delegation, ports: ctx.ports }))
+      !(await isFailoverWaiting({
+        ctx,
+        tree,
+        delegation,
+        role: delegationRoleOf({ delegation }),
+      }))
     ) {
       starting.push(delegation);
     }

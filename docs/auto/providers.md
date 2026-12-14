@@ -127,9 +127,11 @@ person and no wake of the Lead (`failover/tryFailover.ts`, `launchFailover.ts`).
 - When nothing can take it, or a move is not allowed, the attempt waits with
   `isHeld` or no pick and the person gets one notification naming the provider to
   sign in to (`askToSignIn`, once per attempt). The attempt then sits out of the
-  launch pass with no timer and no probe of its own. It starts on the original
-  provider when the availability turns usable: the probe at the provider's reset
-  time, or the person's sign-in
+  launch pass with no timer and no probe of its own. Each runtime tick asks the same
+  picker (`failoverPickOf`) again, and the attempt starts when another provider of
+  the same weight can take it, still within the 2 moves, or when the original
+  provider turns usable (the probe at its reset time, or the person's sign-in). A
+  locked route or a reached cap waits for the original provider only
 - The provider is marked at once (`reportProviderFailure`), so the next pick
   skips it and the move happens immediately. A pick runs one fresh availability
   check first only when the state is older than 5 minutes
