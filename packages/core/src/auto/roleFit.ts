@@ -14,6 +14,7 @@ type FitRow = Readonly<{
   scope: FitScope;
   seen: string;
   label: string;
+  cue?: string;
   triggers: ReadonlyArray<FitTrigger>;
 }>;
 
@@ -54,6 +55,7 @@ const ROLE_FIT_ROWS: ReadonlyArray<FitRow> = [
     scope: 'whole',
     seen: 'names a red check',
     label: 'a CI fixer',
+    cue: 'Failing check',
     triggers: [
       {
         steps: [
@@ -75,6 +77,7 @@ const ROLE_FIT_ROWS: ReadonlyArray<FitRow> = [
     scope: 'whole',
     seen: 'writes or opens the pull request',
     label: 'a scribe',
+    cue: 'Pull request title or body',
     triggers: [
       { steps: [PR_WORDS, new Set(['title', 'body', 'description', 'text'])] },
       { steps: [new Set(['title', 'body', 'description']), PR_WORDS] },
@@ -97,6 +100,7 @@ const ROLE_FIT_ROWS: ReadonlyArray<FitRow> = [
     scope: 'lead',
     seen: 'asks for tests',
     label: 'a tester',
+    cue: 'Writing tests',
     triggers: [
       {
         steps: [
@@ -117,6 +121,7 @@ const ROLE_FIT_ROWS: ReadonlyArray<FitRow> = [
     scope: 'lead',
     seen: 'changes the docs',
     label: 'a docs agent',
+    cue: 'README, changelog, docs or release notes',
     triggers: [
       {
         steps: [
@@ -361,4 +366,11 @@ export const roleNarrowerMessage = ({ fit, chosen }: NarrowerParams): string => 
   const seen = row?.seen ?? 'fits a narrower role';
   const label = row?.label ?? `a ${fit}`;
   return `This task ${seen}: ${label} fits. Send it to ${label} ("role":"${fit}"), or keep the ${chosen} with "roleReason": one line on why the ${chosen} fits better. Nothing was started`;
+};
+
+export const roleFitRuleOf = (): string => {
+  const rows = ROLE_FIT_ROWS.flatMap((row) =>
+    row.cue === undefined ? [] : [`${row.cue}: ${row.role}.`],
+  );
+  return `NARROWER ROLE. ${rows.join(' ')} Else implementer, or "roleReason" saying why. Example: Northwind README typo: docs.`;
 };

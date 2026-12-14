@@ -1,3 +1,4 @@
+import { roleFitRuleOf } from './roleFit';
 import { roleCapabilityLinesOf } from './roleCapabilities';
 import {
   AUTO_DELEGATION_ROLES,
@@ -15,7 +16,8 @@ const roleRowOf = ({ role }: RoleRowParams): string => `- ${role}: ${AUTO_ROLE_W
 export const autoCapabilityTable = (): string => {
   const roles = AUTO_DELEGATION_ROLES.filter((role) => isAutoRoleStartable({ role }));
   return [
-    'CAPABILITY TABLE. Pick the narrowest role; an implementer is the fallback and comes back to you once when a narrower role fits ("roleReason" keeps it). A reviewer always joins a force push.',
+    'CAPABILITY TABLE. A reviewer always joins a force push.',
+    roleFitRuleOf(),
     ...roles.map((role) => roleRowOf({ role })),
     ...roleCapabilityLinesOf(),
   ].join('\n');

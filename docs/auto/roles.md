@@ -21,9 +21,12 @@ diagnosing a failure to an Investigator, tests to a Tester, text about code to
 Docs, code changes to an Implementer when no narrower role fits, the pull request
 to a Scribe, a failing check to a CI fixer. A role the Lead cannot start yet (the
 Rewriter, `AUTO_CLOSED_ROLES`) has no row. The line above the rows says that
-the narrowest role wins, that an implementer is the fallback and comes back once
-when a narrower role fits (`roleReason` keeps it), and that a reviewer always
-joins a force push. Under the rows come the capability lines, written from the
+a reviewer always joins a force push. The narrower-role rule comes next, written
+from the rows of `roleFitOf` (`roleFitRuleOf`, one `cue` per row), so the prompt
+and the admission check cannot drift: README, changelog, docs or release notes go
+to docs, a pull request title or body to a scribe, writing tests to a tester,
+anything else to an implementer, or an implementer kept with a `roleReason`. One
+example with a mock name follows. Under the rows come the capability lines, written from the
 table below (`roleCapabilityLinesOf`). The prompt stays under 1,500 words at every level, which
 `leadVoice.test.ts` holds.
 

@@ -29,7 +29,37 @@ const NO_AGENTS: LeadEvalOutcome = {
   isRefused: false,
 };
 
+const READ_TOOLS: ReadonlySet<string> = new Set(['Read', 'Grep', 'Glob']);
+const INVOKE_RE = /<invoke\s+name="([^"]*)"[^>]*>[\s\S]*?<\/invoke>/g;
+const CALL_WRAPPER_RE = /<\/?(?:antml:)?function_calls>/g;
+
+type ToolCallsParams = {
+  readonly reply: string;
+};
+
+type ToolCalls = Readonly<{
+  names: ReadonlyArray<string>;
+  hasProse: boolean;
+}>;
+
+const toolCallsOf = ({ reply }: ToolCallsParams): ToolCalls => {
+  const names = [...reply.matchAll(INVOKE_RE)].map((match) => match[1] ?? '');
+  const prose = reply.replace(INVOKE_RE, '').replace(CALL_WRAPPER_RE, '').trim();
+  return { names, hasProse: prose !== '' };
+};
+
 export const leadEvalOutcomeOf = ({ reply }: LeadEvalOutcomeParams): LeadEvalOutcome => {
+  const calls = toolCallsOf({ reply });
+  if (calls.names.length > 0 && !calls.hasProse) {
+    const stray = calls.names.filter((name) => !READ_TOOLS.has(name));
+    if (stray.length > 0) {
+      return {
+        ...NO_AGENTS,
+        refusals: [`the reply calls ${stray.join(', ')}, which the Lead does not have`],
+      };
+    }
+    return { ...NO_AGENTS, move: 'reads' };
+  }
   const parsed = parseAutoBlock({ text: reply });
   if (parsed.kind === 'invalid') {
     return { ...NO_AGENTS, isRefused: true };

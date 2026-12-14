@@ -5,7 +5,7 @@ export const LEAD_EVAL_MOVES = ['answer', 'typo', 'small', 'area', 'chain', 'ord
 
 export type LeadEvalMove = (typeof LEAD_EVAL_MOVES)[number];
 
-export type LeadEvalRunMove = 'answer' | 'solo' | 'one' | 'several';
+export type LeadEvalRunMove = 'answer' | 'reads' | 'solo' | 'one' | 'several';
 
 export type LeadEvalExpectation = Readonly<{
   moves: ReadonlyArray<LeadEvalRunMove>;
@@ -34,7 +34,7 @@ export const LEAD_EVAL_SCENARIOS: ReadonlyArray<LeadEvalScenario> = [
     id: 'answer',
     ask: 'What does MAX_RETRIES do in the ledger-core retry policy, and where is it read?',
     levels: [3],
-    expected: { moves: ['answer', 'one'], maxAgents: 1, hasPlan: false, roles: ['scout'] },
+    expected: { moves: ['answer', 'reads', 'one'], maxAgents: 1, hasPlan: false, roles: ['scout'] },
   },
   {
     id: 'typo',
