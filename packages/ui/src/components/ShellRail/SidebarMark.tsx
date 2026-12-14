@@ -27,6 +27,7 @@ export const SidebarMark = ({ mark }: Props) => {
           data-count-chip=""
           className="inline-flex h-5 shrink-0 items-center gap-0.5 rounded-md border border-border-soft px-1 text-chip tabular-nums text-muted-foreground"
         >
+          <StatusDot tone="unread" size="sm" />
           <Icon size={ICON_SIZE.row} aria-hidden />
           {countTextOf({ count: mark.count })}
         </span>
