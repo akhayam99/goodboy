@@ -39,6 +39,15 @@ describe('lead live row scenes', () => {
     expect(screen.getAllByText(/^\d+[hms]( \d+[ms])?$/).length).toBeGreaterThan(0);
   });
 
+  it('announces each change politely', () => {
+    const Scene = U25_C01_LEAD_LIVE_SCENES['lead-live-running'];
+    const { container } = render(<Scene />);
+
+    expect(container.querySelector('[data-auto-live-row]')?.getAttribute('aria-live')).toBe(
+      'polite',
+    );
+  });
+
   it('says the waiting state quietly and the working states as live', () => {
     const Scene = U25_C01_LEAD_LIVE_SCENES['lead-live-waiting'];
     const { container } = render(<Scene />);

@@ -19,7 +19,7 @@ export const DockLiveLine = ({ live, stop, isStopArmed }: Props) => {
   const sentence = dockLiveSentenceOf({ live, stop });
   const extras = stop.extras ?? [];
   const actions = stop.show === undefined ? extras : [...extras, stop.show];
-  if (sentence === '' && actions.length === 0 && stop.isButtonInHead === true) {
+  if (sentence === '' && actions.length === 0 && stop.isButtonInHead === true && !isStopArmed) {
     return null;
   }
   return (

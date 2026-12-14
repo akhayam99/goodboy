@@ -110,6 +110,12 @@ describe('DockLiveLine', () => {
     expect(container.firstChild).toBeNull();
   });
 
+  it('keeps the strip while Esc is armed, so the hint shows', () => {
+    renderLine({ stop: stopOf({ sentence: '', isButtonInHead: true }), isStopArmed: true });
+
+    screen.getByText('Esc again to stop');
+  });
+
   it('reads the waiting phrase over a thinking phrase', () => {
     renderLine({ live: { ...LIVE, phrase: THINKING_PHRASE, waitingFor: 'Tester' } });
 

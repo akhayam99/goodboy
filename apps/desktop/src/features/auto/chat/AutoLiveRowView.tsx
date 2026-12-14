@@ -10,7 +10,7 @@ type Props = {
 export const AutoLiveRowView = ({ facts }: Props) => (
   <div
     role="status"
-    aria-live="off"
+    aria-live="polite"
     data-auto-live-row=""
     data-live-state={facts.state}
     className="flex min-h-7 min-w-0 items-center gap-tight text-ui"
