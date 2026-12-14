@@ -211,4 +211,37 @@ describe('nowNextOf', () => {
     expect(line?.title).toBe('Busy');
     expect(line?.join).toBeNull();
   });
+
+  it('offers Start transcribing for a live meeting with a link, whatever the detection says', () => {
+    const line = lineOf([
+      eventOf({ id: 'Harborline sync', from: -10, minutes: 30, callLink: LINK }),
+    ]);
+
+    expect(line?.transcribe).toEqual({ id: 'Harborline sync' });
+  });
+
+  it('offers Start transcribing for a live meeting with guests and no link', () => {
+    const guest = {
+      name: 'Mara Ilic',
+      status: 'accepted',
+      isOrganizer: true,
+      isYou: false,
+    } as const;
+    const event = { ...eventOf({ id: 'Acme review', from: -10, minutes: 30 }), attendees: [guest] };
+
+    expect(lineOf([event])?.transcribe).toEqual({ id: 'Acme review' });
+  });
+
+  it('offers no Start transcribing for a lone live block, a coming meeting or a busy block', () => {
+    expect(
+      lineOf([eventOf({ id: 'Cascadia solo', from: -10, minutes: 30 })])?.transcribe,
+    ).toBeNull();
+    expect(
+      lineOf([eventOf({ id: 'Harborline sync', from: 10, minutes: 30, callLink: LINK })])
+        ?.transcribe,
+    ).toBeNull();
+    expect(
+      lineOf([eventOf({ id: 'Dentist', from: -10, minutes: 30, isBusyOnly: true })])?.transcribe,
+    ).toBeNull();
+  });
 });

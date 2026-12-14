@@ -47,7 +47,7 @@ type ActionParams = {
   readonly isDisabled?: boolean;
 };
 
-const BLOCKED_LINE = 'Another meeting is being transcribed. Stop it first.';
+export const BLOCKED_LINE = 'Another meeting is being transcribed. Stop it first.';
 const CONSENT_LINE = 'Tell the others first, then press Start transcribing on the call chip.';
 
 const barActionOf = ({
