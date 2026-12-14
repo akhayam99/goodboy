@@ -86,7 +86,7 @@ const processOf = ({ pid, cwd, cpu = 1 }: ProcessParams) => ({
   argsMasked: 'node server.js',
 });
 
-const publishCounts = (): Promise<void> =>
+const publishCounts = (): void =>
   createPublishSessionCounts({ set: useAppStore.setState, get: useAppStore.getState })();
 
 const worktreeOf = (): string =>
@@ -189,7 +189,7 @@ describe('SessionTools', () => {
         { port: 5173, description: 'Vite' },
       ],
     });
-    await publishCounts();
+    publishCounts();
     render(<SessionTools sessionId={SESSION_ID} />);
 
     await screen.findByTestId('tool-count');
@@ -217,7 +217,7 @@ describe('SessionTools', () => {
         isPlatformSupported: true,
       },
     });
-    await publishCounts();
+    publishCounts();
     render(<SessionTools sessionId={SESSION_ID} />);
 
     expect(screen.queryByTestId('tool-count')).toBeNull();
@@ -235,7 +235,7 @@ describe('SessionTools', () => {
       monitorPinned: [{ port: 9000, description: 'Mock API' }],
       monitorHotStreaks: { '77:b': 36 },
     });
-    await publishCounts();
+    publishCounts();
     render(<SessionTools sessionId={SESSION_ID} />);
 
     await screen.findByTestId('tool-count');

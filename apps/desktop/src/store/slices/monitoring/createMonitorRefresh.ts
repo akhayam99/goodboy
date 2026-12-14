@@ -116,7 +116,7 @@ export const createMonitorRefresh = ({ set, get }: SliceDeps) => {
           }));
         },
       });
-      void publishSessionCounts().catch((error) => set({ monitorError: formatError(error) }));
+      publishSessionCounts();
       if (ports !== undefined) {
         return;
       }

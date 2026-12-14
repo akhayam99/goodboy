@@ -147,14 +147,14 @@ describe('monitorBoardOf session counts', () => {
     expect(countOf({ sessionId })).toBe(0);
   });
 
-  it('publishes the counts into the store once the snapshot has landed', async () => {
+  it('publishes the counts into the store once the snapshot has landed', () => {
     const sessionId = seedMonitoring({ hasPortsHere: true });
     const publish = createPublishSessionCounts({
       set: useAppStore.setState,
       get: useAppStore.getState,
     });
 
-    await publish();
+    publish();
 
     expect(useAppStore.getState().monitorSessionCounts[sessionId]).toBe(2);
   });

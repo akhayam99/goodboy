@@ -1,11 +1,11 @@
+import { monitorBoardOf } from '../../../features/monitoring/monitorBoardOf';
 import type { SliceDeps } from '../../slice-types';
 import { selectOwnedMounts } from './selectOwnedMounts';
 import { selectPortRows } from './selectPortRows';
 
 export const createPublishSessionCounts =
   ({ set, get }: SliceDeps) =>
-  async (): Promise<void> => {
-    const { monitorBoardOf } = await import('../../../features/monitoring/monitorBoardOf');
+  (): void => {
     const state = get();
     const board = monitorBoardOf({
       rows: selectPortRows(state),
