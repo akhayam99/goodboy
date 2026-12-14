@@ -9,7 +9,7 @@ type Props = {
 };
 
 export const RecordDetailEmptyState = ({ provider, title, description }: Props) => (
-  <div className="flex h-full items-center justify-center px-8">
+  <div className="flex flex-col items-start p-inset">
     <EmptyState
       bordered
       tone={CONCEPT_TONE[provider]}

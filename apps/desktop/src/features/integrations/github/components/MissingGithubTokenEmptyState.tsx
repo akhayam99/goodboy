@@ -35,7 +35,5 @@ export const MissingGithubTokenEmptyState = ({
     return panel;
   }
 
-  return (
-    <div className={compact ? 'flex justify-center py-inset' : 'flex justify-center'}>{panel}</div>
-  );
+  return <div className={compact ? 'flex py-inset' : 'flex'}>{panel}</div>;
 };

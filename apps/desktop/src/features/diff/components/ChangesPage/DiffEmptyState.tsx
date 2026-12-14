@@ -91,15 +91,15 @@ export const DiffEmptyState = ({
 }: Props) => {
   const switchLabel = switchLabelOf({ alternate, baseBranch });
   return (
-    <div className="flex min-h-0 flex-1 items-center justify-center px-4 pb-section">
+    <div className="flex min-h-0 flex-1 flex-col items-start">
       <EmptyState
-        size="section"
+        size="page"
         tone={CONCEPT_TONE.diff}
         icon={CONCEPT_ICONS.diff}
         title={titleOf({ view, baseBranch, alternate })}
         description={blurbOf({ view, baseBranch, alternate })}
         action={
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {alternate === null || switchLabel === null ? null : (
               <Button size="sm" variant="secondary" onClick={() => onChange(alternate.view)}>
                 {switchLabel}
