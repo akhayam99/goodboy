@@ -119,6 +119,25 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
     ).toContain('roles outside investigator, scout: implementer');
   });
 
+  it('an implementer sent to fix the README is refused, as the app refuses it', () => {
+    const outcome = leadEvalOutcomeOf({
+      reply: delegateOf({
+        children: [
+          {
+            role: 'implementer',
+            title: 'Fix the README typo',
+            task: 'Fix the typo in the README retry section.',
+            reason: 'r',
+          },
+        ],
+      }),
+    });
+
+    expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'typo' }).expected, outcome })).toContain(
+      'the app refuses 1 child(ren) of the crew',
+    );
+  });
+
   it('a find-then-fix ask that starts an investigator and no plan passes the chain case', () => {
     const outcome = leadEvalOutcomeOf({
       reply: delegateOf({
