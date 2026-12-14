@@ -5,16 +5,29 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 
-use crate::mcp_read_allowlist::claude_server_names;
+use crate::mcp_read_allowlist::{claude_plugins, claude_server_names};
 
 const KEPT_KEYS: [&str; 4] = ["type", "url", "command", "args"];
 const CONFIG_DIR: &str = "goodboy-claude-mcp";
+const PLUGINS_FILE: &str = "installed_plugins.json";
 
 pub(crate) fn user_config_path() -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os("CLAUDE_CONFIG_DIR") {
         return Some(PathBuf::from(dir).join(".claude.json"));
     }
     Some(dirs::home_dir()?.join(".claude.json"))
+}
+
+pub(crate) fn plugins_path() -> Option<PathBuf> {
+    if let Some(dir) = std::env::var_os("CLAUDE_CONFIG_DIR") {
+        return Some(PathBuf::from(dir).join("plugins").join(PLUGINS_FILE));
+    }
+    Some(
+        dirs::home_dir()?
+            .join(".claude")
+            .join("plugins")
+            .join(PLUGINS_FILE),
+    )
 }
 
 fn entry_of(servers: Option<&Value>, name: &str) -> Option<Value> {
@@ -73,12 +86,54 @@ pub(crate) fn servers_of(root: &Value, working_dir: &str) -> Map<String, Value> 
     found
 }
 
-fn read_root(source: &Path) -> Option<Value> {
-    serde_json::from_slice(&fs::read(source).ok()?).ok()
+fn plugin_server_of(installed: &Value, plugin: &str, server: &str) -> Option<Value> {
+    let installs = installed.get("plugins")?.as_object()?;
+    installs
+        .iter()
+        .filter(|(key, _)| key.split('@').next() == Some(plugin))
+        .flat_map(|(_, list)| list.as_array().into_iter().flatten().rev())
+        .find_map(|install| {
+            let root = Path::new(install.get("installPath")?.as_str()?);
+            let declared = read_root(&root.join(".mcp.json"))?;
+            let servers = declared.get("mcpServers").unwrap_or(&declared);
+            let entry = entry_of(Some(servers), server)?;
+            entry.get("url")?;
+            Some(entry)
+        })
 }
 
-pub(crate) fn has_server(source: &Path, working_dir: &str, name: &str) -> bool {
-    read_root(source).is_some_and(|root| servers_of(&root, working_dir).contains_key(name))
+pub(crate) fn plugin_servers_of(installed: &Value) -> Map<String, Value> {
+    let mut found = Map::new();
+    for plugin in claude_plugins() {
+        let mut parts = plugin.config_key.splitn(3, ':').skip(1);
+        let (Some(name), Some(server)) = (parts.next(), parts.next()) else {
+            continue;
+        };
+        if let Some(entry) = plugin_server_of(installed, name, server) {
+            found.insert(plugin.config_key.clone(), entry);
+        }
+    }
+    found
+}
+
+pub(crate) fn run_servers(
+    source: &Path,
+    plugins: Option<&Path>,
+    working_dir: &str,
+) -> Map<String, Value> {
+    let mut servers = read_root(source)
+        .map(|root| servers_of(&root, working_dir))
+        .unwrap_or_default();
+    let plugged = plugins
+        .and_then(read_root)
+        .map(|installed| plugin_servers_of(&installed))
+        .unwrap_or_default();
+    servers.extend(plugged);
+    servers
+}
+
+fn read_root(source: &Path) -> Option<Value> {
+    serde_json::from_slice(&fs::read(source).ok()?).ok()
 }
 
 fn file_name_of(working_dir: &str) -> String {
@@ -93,12 +148,11 @@ fn file_name_of(working_dir: &str) -> String {
 
 pub(crate) fn write_run_config(
     source: &Path,
+    plugins: Option<&Path>,
     target_dir: &Path,
     working_dir: &str,
 ) -> io::Result<PathBuf> {
-    let servers = read_root(source)
-        .map(|root| servers_of(&root, working_dir))
-        .unwrap_or_default();
+    let servers = run_servers(source, plugins, working_dir);
     let body = serde_json::json!({ "mcpServers": Value::Object(servers) });
     fs::create_dir_all(target_dir)?;
     #[cfg(unix)]
@@ -115,17 +169,20 @@ pub(crate) fn write_run_config(
 pub(crate) fn run_config_for(working_dir: &str) -> Option<PathBuf> {
     let source = user_config_path()?;
     let target = std::env::temp_dir().join(CONFIG_DIR);
-    write_run_config(&source, &target, working_dir).ok()
+    write_run_config(&source, plugins_path().as_deref(), &target, working_dir).ok()
 }
 
 pub(crate) fn has_figma(working_dir: &str) -> bool {
-    user_config_path().is_some_and(|source| {
-        has_server(
-            &source,
-            working_dir,
-            crate::mcp_read_allowlist::CLAUDE_FIGMA_SERVER,
-        )
-    })
+    let Some(source) = user_config_path() else {
+        return false;
+    };
+    let plugins = plugins_path();
+    let servers = run_servers(&source, plugins.as_deref(), working_dir);
+    claude_plugins()
+        .iter()
+        .map(|plugin| plugin.config_key.as_str())
+        .chain([crate::mcp_read_allowlist::CLAUDE_FIGMA_SERVER])
+        .any(|key| servers.contains_key(key))
 }
 
 #[cfg(test)]
@@ -169,7 +226,7 @@ mod tests {
             }
         }));
         let target = scratch();
-        let path = write_run_config(&source, &target, "/work/ledger-core").expect("written");
+        let path = write_run_config(&source, None, &target, "/work/ledger-core").expect("written");
         let text = fs::read_to_string(&path).expect("read");
         let written: Value = serde_json::from_str(&text).expect("json");
         assert_eq!(
@@ -254,10 +311,10 @@ mod tests {
     fn no_entry_or_no_file_gives_an_empty_config() {
         let target = scratch();
         let missing = scratch().join("absent.json");
-        let path = write_run_config(&missing, &target, "/work/ledger-core").expect("written");
+        let path = write_run_config(&missing, None, &target, "/work/ledger-core").expect("written");
         let written: Value = serde_json::from_slice(&fs::read(path).expect("read")).expect("json");
         assert_eq!(written, json!({ "mcpServers": {} }));
-        assert!(!has_server(&missing, "/work/ledger-core", "figma"));
+        assert!(run_servers(&missing, None, "/work/ledger-core").is_empty());
     }
 
     #[cfg(unix)]
@@ -266,9 +323,89 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         let source = source_with(&json!({ "mcpServers": {} }));
         let target = scratch();
-        let path = write_run_config(&source, &target, "/work/ledger-core").expect("written");
+        let path = write_run_config(&source, None, &target, "/work/ledger-core").expect("written");
         let mode_of = |p: &Path| fs::metadata(p).expect("meta").permissions().mode() & 0o777;
         assert_eq!(mode_of(&path), 0o600);
         assert_eq!(mode_of(&target), 0o700);
+    }
+
+    fn plugin_index(plugin_dir: &Path, name: &str, declared: &Value) -> PathBuf {
+        fs::create_dir_all(plugin_dir).expect("plugin dir");
+        fs::write(
+            plugin_dir.join(".mcp.json"),
+            serde_json::to_vec(declared).expect("json"),
+        )
+        .expect("mcp");
+        let dir = scratch();
+        let path = dir.join("installed_plugins.json");
+        let body = json!({ "version": 2, "plugins": {
+            format!("{name}@acme-marketplace"): [
+                { "scope": "user", "installPath": plugin_dir.to_string_lossy(), "version": "1.0.0" }
+            ]
+        } });
+        fs::write(&path, serde_json::to_vec(&body).expect("json")).expect("write");
+        path
+    }
+
+    #[test]
+    fn a_figma_plugin_server_joins_the_config_under_the_key_claude_gives_it() {
+        let source = source_with(&json!({ "mcpServers": {} }));
+        let plugin_dir = scratch().join("figma-plugin");
+        let plugins = plugin_index(
+            &plugin_dir,
+            "figma",
+            &json!({ "mcpServers": { "figma": {
+                "type": "http",
+                "url": "https://mcp.example.test/figma",
+                "headers": { "Authorization": "Bearer secret-value" }
+            } } }),
+        );
+        let target = scratch();
+        let path = write_run_config(&source, Some(&plugins), &target, "/work/ledger-core")
+            .expect("written");
+        let text = fs::read_to_string(&path).expect("read");
+        let written: Value = serde_json::from_str(&text).expect("json");
+        assert_eq!(
+            written,
+            json!({ "mcpServers": { "plugin:figma:figma": {
+                "type": "http", "url": "https://mcp.example.test/figma"
+            } } })
+        );
+        assert!(!text.contains("secret-value"));
+        assert!(run_servers(&source, Some(&plugins), "/work/ledger-core")
+            .contains_key("plugin:figma:figma"));
+    }
+
+    #[test]
+    fn a_plugin_that_is_not_on_the_allowlist_or_has_no_url_adds_nothing() {
+        let source = source_with(&json!({ "mcpServers": {} }));
+        let other = plugin_index(
+            &scratch().join("github-plugin"),
+            "github",
+            &json!({ "mcpServers": { "github": { "type": "http", "url": "https://x.example.test" } } }),
+        );
+        let local = plugin_index(
+            &scratch().join("figma-local"),
+            "figma",
+            &json!({ "mcpServers": { "figma": { "command": "node", "args": ["server.js"] } } }),
+        );
+        for plugins in [other, local] {
+            assert!(run_servers(&source, Some(&plugins), "/work/ledger-core").is_empty());
+        }
+    }
+
+    #[test]
+    fn a_user_entry_and_a_plugin_entry_both_load() {
+        let source = source_with(&json!({
+            "mcpServers": { "figma": { "type": "http", "url": "https://user.example.test/mcp" } }
+        }));
+        let plugins = plugin_index(
+            &scratch().join("figma-plugin"),
+            "figma",
+            &json!({ "figma": { "type": "http", "url": "https://mcp.example.test/figma" } }),
+        );
+        let servers = run_servers(&source, Some(&plugins), "/work/ledger-core");
+        assert!(servers.contains_key("figma"));
+        assert!(servers.contains_key("plugin:figma:figma"));
     }
 }

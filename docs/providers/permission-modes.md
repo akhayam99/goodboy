@@ -85,9 +85,13 @@ tools). The choice never reads the model or the provider weight.
   servers load at all and the user's own allow rules for other servers never
   apply. The config is a private file (mode 0600, in a 0700 folder under the temp
   directory, one per working folder) holding the Figma entry copied by name from
-  the user's `.claude.json` (the worktree's entry wins, then the owning repository's entry, then the user entry). Only
+  the user's `.claude.json` (the worktree's entry wins, then the owning repository's entry, then the user entry). When the
+  `figma` plugin is installed in Claude Code, its `url` entry from the plugin's
+  `.mcp.json` joins under the key `plugin:figma:figma`, and the run allows and
+  denies `mcp__plugin_figma_figma__<tool>` by the same lists. Only
   `type`, `url`, `command` and `args` are copied, never headers or env, and an
-  entry the user does not have is absent. Linear is not in the config: its write
+  entry the user does not have is absent. A Figma connector of claude.ai is not a
+  local server and is not loaded, so `figma_reach` is false for it. Linear is not in the config: its write
   tool names are not published, so no deny list can be written for it. The run
   passes `--allowedTools mcp__figma__<tool>` for each read, and `--disallowedTools`
   names every Figma write tool (`write_tools` in `mcp_read_allowlist.rs`, from

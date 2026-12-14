@@ -62,6 +62,10 @@ denies each Figma write tool by name. A new Figma tool goes into `tools` or
 `write_tools` of `mcp_read_allowlist.rs` the day Figma lists it: an unlisted tool
 is in the config but neither allowed nor denied, and in Full access it would run.
 Never add a wildcard allow, and never copy `headers` or `env` into the config.
+A Figma that Claude Code knows only as a plugin or a claude.ai connector is not in
+`.claude.json`, so the strict config used to drop it and every agent read nothing.
+The plugin is read from `installed_plugins.json` (`plugin_servers_of`) and goes in
+under `plugin:figma:figma`, whose tools Claude names `mcp__plugin_figma_figma__*`.
 
 ### The Figma link is a context slot row that is not a slot key
 

@@ -39,14 +39,26 @@ guards and the kind prompt per provider.
 ### The linked Figma frame
 
 A session with a linked frame (`figma_frame` in `context_slots`) gets one line
-after the shared context (`figmaFramePromptLine`): the url, the figma MCP read
-tools to use, and no writes. The line is sent only when the run can reach the
-server (`figma_reach`): Claude when the user's `.claude.json` has a `figma`
-entry (the worktree's own entry, else the owning repository's, else the user's),
-Cursor when `cursor-agent mcp list` shows a `figma` or `plugin-figma-figma` server
-that is not disabled (a Full access Cursor turn still calls no MCP tool), Codex
-when `codex mcp list` shows an enabled `figma` server. Any other provider, and a run without the server, gets no
-line, so the agent is never told to use tools it does not have.
+after the shared context (`figmaFramePromptLine`), for every agent and for the
+Lead. The line always carries the url, the file key and the node id, so the
+link reaches the Lead and every child whatever the provider can do.
+
+The rest of the line depends on `figma_reach`. When the run has the server, it
+names the figma MCP read tools and no writes, and a Lead is asked to copy the
+link and node id into the task of an agent it hands design work to. When the run
+has not, the line says Figma is not connected for it and asks for one line that
+names the Connections page. It never says that agents cannot open Figma.
+
+`figma_reach` is true for Claude when the run config holds a Figma server: the
+user's `.claude.json` `figma` entry (the worktree's own entry, else the owning
+repository's, else the user's), or the `figma` plugin installed in Claude Code
+(`installed_plugins.json`, then that plugin's `.mcp.json`, kept under the key
+`plugin:figma:figma`). A Figma connector added in claude.ai is not a local
+server, so a strict run cannot load it. For Cursor it is true when
+`cursor-agent mcp list` shows a `figma` or `plugin-figma-figma` server that is not
+disabled (a Full access Cursor turn still calls no MCP tool), and for Codex when
+`codex mcp list` shows an enabled `figma` server. Any other provider has no gate
+and reads nothing.
 
 ### History for a provider that keeps none
 
