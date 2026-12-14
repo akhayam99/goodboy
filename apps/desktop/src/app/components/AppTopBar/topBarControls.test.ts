@@ -19,12 +19,12 @@ const BAR_SIZES = /(?<![\w-])(?:h|size)-(?:5|6|8|9)(?![\w.-])/;
 const sourceOf = ({ path }: { readonly path: string }): string =>
   readFileSync(join(SRC, path), 'utf8');
 
-describe('every control in the top bar is 28 high with a 6px radius', () => {
-  it('has one token for the bar control: 28 high, square, rounded-md', () => {
+describe('every control in the top bar is 28 high and round', () => {
+  it('has one token for the bar control: 28 high, square, rounded-full', () => {
     expect(TOP_BAR_CONTROL.heightPx).toBe(28);
     expect(TOP_BAR_CONTROL.height).toBe('h-7');
     expect(TOP_BAR_CONTROL.square).toBe('size-7');
-    expect(TOP_BAR_CONTROL.radius).toBe('rounded-md');
+    expect(TOP_BAR_CONTROL.radius).toBe('rounded-full');
   });
 
   it.each(CONTROL_SOURCES)('%s takes its geometry from the token', (path) => {

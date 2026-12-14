@@ -66,7 +66,7 @@ describe('StudioFrame', () => {
     );
 
     const frame = container.querySelector('[data-studio-frame]');
-    expect(frame?.className).toContain('bg-chrome');
+    expect(frame?.className).toContain('bg-canvas');
     expect(screen.getByRole('status', { name: 'Loading Tasks' })).toBeDefined();
     expect(container.querySelector('[data-studio-skeleton="rows"]')).not.toBeNull();
     expect(container.querySelector('[data-studio-skeleton="cards"]')).toBeNull();

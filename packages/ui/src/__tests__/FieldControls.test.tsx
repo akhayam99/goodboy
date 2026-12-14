@@ -66,7 +66,7 @@ describe('SearchField', () => {
     const input = screen.getByRole('searchbox', { name: 'Search scripts' });
     expect(classesOf(input)).toContain('text-ui');
     expect(classesOf(fieldOf({ input }))).toEqual(
-      expect.arrayContaining(['h-7', 'rounded-md', 'border']),
+      expect.arrayContaining(['h-7', 'rounded-full', 'border']),
     );
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
   });
@@ -132,6 +132,22 @@ describe('Checkbox', () => {
     fireEvent.click(screen.getByText('Include drafts'));
 
     expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it('keeps the primary fill under its tick when a checked box is disabled', () => {
+    render(<Checkbox ariaLabel="Done item" checked disabled onChange={vi.fn()} />);
+
+    const box = screen.getByRole('checkbox', { name: 'Done item' });
+    expect(classesOf(box)).toContain('checked:bg-primary-solid');
+    expect(classesOf(box)).not.toContain('disabled:bg-fill');
+  });
+
+  it('fills an unchecked disabled box with the quiet fill', () => {
+    render(<Checkbox ariaLabel="Locked item" checked={false} disabled onChange={vi.fn()} />);
+
+    expect(classesOf(screen.getByRole('checkbox', { name: 'Locked item' }))).toContain(
+      'disabled:bg-fill',
+    );
   });
 });
 

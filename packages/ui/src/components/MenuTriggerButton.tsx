@@ -41,7 +41,7 @@ export const MenuTriggerButton = ({
       data-size={size}
       className={cn(
         'shrink-0 motion-safe:transition-colors',
-        'inline-flex items-center justify-center rounded-md',
+        'inline-flex items-center justify-center rounded-full',
         FOCUS_RING,
         TRIGGER_SIZE[size],
         disabled

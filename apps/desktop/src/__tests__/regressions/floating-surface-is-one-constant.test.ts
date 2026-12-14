@@ -33,7 +33,10 @@ describe('the floating fill', () => {
   it('is painted by a tsx file only through the constant, but for a fixed baseline that only falls', () => {
     const painters = [DESKTOP_SRC, UI_SRC]
       .flatMap((root) => sourceFiles({ root }))
-      .filter((path) => /bg-floating/.test(read(path)) && !/FLOATING_SURFACE/.test(read(path)))
+      .filter(
+        (path) =>
+          /bg-floating|material-floating/.test(read(path)) && !/FLOATING_SURFACE/.test(read(path)),
+      )
       .map((path) => path.slice(REPO_ROOT.length + 1))
       .sort();
 
@@ -42,8 +45,10 @@ describe('the floating fill', () => {
 });
 
 describe('the floating surface', () => {
-  it('is one border, one fill and one shadow', () => {
-    expect(FLOATING_SURFACE).toBe('rounded-lg border border-floating-edge bg-floating shadow-lg');
+  it('is one border, one material and one shadow', () => {
+    expect(FLOATING_SURFACE).toBe(
+      'rounded-lg border border-floating-edge material-floating shadow-lg',
+    );
   });
 
   it.each([
@@ -70,7 +75,7 @@ describe('the floating surface', () => {
     const source = read(path);
 
     expect(source).toContain('FLOATING_SURFACE');
-    expect(source).not.toMatch(/bg-floating/);
+    expect(source).not.toMatch(/bg-floating|material-floating/);
     expect(source).not.toMatch(/shadow-(?:md|lg|xl)/);
   });
 
@@ -78,7 +83,7 @@ describe('the floating surface', () => {
     const source = read(join(UI_SRC, 'components', 'Tooltip.tsx'));
 
     expect(source).toContain('FLOATING_SURFACE');
-    expect(source).not.toMatch(/bg-floating/);
+    expect(source).not.toMatch(/bg-floating|material-floating/);
   });
 
   it('keeps the FactCard parts free of a surface of their own', () => {
@@ -89,7 +94,7 @@ describe('the floating surface', () => {
     expect(parts.length).toBeGreaterThan(0);
     parts.forEach((file) => {
       expect(read(join(UI_SRC, 'components', 'FactCard', file))).not.toMatch(
-        /bg-floating|bg-elevated|shadow-(?:md|lg|xl)/,
+        /bg-floating|material-floating|bg-elevated|shadow-(?:md|lg|xl)/,
       );
     });
   });
@@ -104,7 +109,9 @@ describe('the floating surface', () => {
     const source = read(path);
 
     expect(source).toContain('<AnchoredPopover');
-    expect(source).not.toMatch(/bg-floating|border-border-soft|shadow-(?:md|lg|xl)/);
+    expect(source).not.toMatch(
+      /bg-floating|material-floating|border-border-soft|shadow-(?:md|lg|xl)/,
+    );
   });
 
   it('lets UpdateArrivalCard take the Popover surface without overriding it', () => {
@@ -113,6 +120,8 @@ describe('the floating surface', () => {
     );
 
     expect(source).toContain('<Popover');
-    expect(source).not.toMatch(/bg-floating|border-border-soft|shadow-(?:md|lg|xl)/);
+    expect(source).not.toMatch(
+      /bg-floating|material-floating|border-border-soft|shadow-(?:md|lg|xl)/,
+    );
   });
 });

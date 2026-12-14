@@ -3,6 +3,7 @@ import {
   FitRow,
   ICON_SIZE,
   ROW_HOVER,
+  Reveal,
   RowMarkSwap,
   SelectionCheckbox,
   StatusDot,
@@ -158,9 +159,11 @@ export const MonitorItemRow = ({ item, now, idleCounts }: Props) => {
         ) : null}
         <MonitorItemActions target={target} />
       </FitRow>
-      {command.isOpen && item.process !== null ? (
-        <CommandLine args={item.process.argsMasked} />
-      ) : null}
+      {item.process === null ? null : (
+        <Reveal open={command.isOpen}>
+          <CommandLine args={item.process.argsMasked} />
+        </Reveal>
+      )}
       {requests.isForceOpen ? (
         <ForceStopStrip pid={item.pid} name={item.name} onClose={requests.closeForce} />
       ) : null}

@@ -34,10 +34,10 @@ export const PickerChip = ({
       aria-pressed={active}
       data-roving={isRoving ? '' : undefined}
       className={cn(
-        'inline-flex min-w-0 items-center gap-2 rounded-md px-2 py-1 text-meta transition-colors',
+        'inline-flex min-w-0 items-center gap-2 rounded-full px-2 py-1 text-meta transition-colors',
         active
           ? cn('font-medium shadow-sm', CHIP_ACTIVE)
-          : 'text-muted-foreground hover:bg-background hover:text-foreground',
+          : 'text-muted-foreground hover:bg-hover hover:text-foreground',
         disabled && 'cursor-not-allowed opacity-60',
       )}
     >

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FileText, Image, type IconGlyph } from '@goodboy/ui/icons';
-import { Button, ICON_SIZE } from '@goodboy/ui';
+import { Button, ICON_SIZE, Reveal } from '@goodboy/ui';
 import { countNoun } from '../../../shared/utils/countNoun';
 import type { GivenSnapshotItem, GivenSnapshotKind } from '../chat/launchSnapshotOf';
 
@@ -32,26 +32,28 @@ export const AutoChildGiven = ({ items }: Props) => {
         <FileText size={ICON_SIZE.control} aria-hidden />
         {`${countNoun({ count: items.length, one: 'file' })} given`}
       </Button>
-      {isOpen ? (
-        <ul
-          aria-label="Given to the agent"
-          className="flex w-full min-w-0 flex-wrap gap-x-3 gap-y-1"
-        >
-          {items.map((item) => {
-            const Icon = ICONS[item.kind];
-            return (
-              <li key={`${item.kind}:${item.ref}`} className="flex min-w-0 items-center gap-1">
-                <Icon
-                  size={ICON_SIZE.control}
-                  className="shrink-0 text-muted-foreground"
-                  aria-hidden
-                />
-                <span className="min-w-0 truncate text-foreground">{item.label}</span>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
+      <div className="w-full min-w-0 empty:hidden">
+        <Reveal open={isOpen}>
+          <ul
+            aria-label="Given to the agent"
+            className="flex w-full min-w-0 flex-wrap gap-x-3 gap-y-1"
+          >
+            {items.map((item) => {
+              const Icon = ICONS[item.kind];
+              return (
+                <li key={`${item.kind}:${item.ref}`} className="flex min-w-0 items-center gap-1">
+                  <Icon
+                    size={ICON_SIZE.control}
+                    className="shrink-0 text-muted-foreground"
+                    aria-hidden
+                  />
+                  <span className="min-w-0 truncate text-foreground">{item.label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Reveal>
+      </div>
     </>
   );
 };

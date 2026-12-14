@@ -20,7 +20,7 @@ export const WeekGridHead = ({ days, template, selectedKey, onSelect, renderMore
   return (
     <div
       data-week-head=""
-      className="sticky top-0 z-20 bg-background"
+      className="sticky-surface sticky top-0 z-20"
       style={{ boxShadow: HEAD_EDGE }}
     >
       <div className="grid" style={{ gridTemplateColumns: template }}>

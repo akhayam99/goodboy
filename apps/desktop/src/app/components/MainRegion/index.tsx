@@ -129,7 +129,9 @@ export const MainRegion = ({
             content: (
               <>
                 <HomeTasksFeed workspaceId={workspaceId} />
-                <Suspense fallback={<PlaceSkeleton shape="cards" label="Loading Home" />}>
+                <Suspense
+                  fallback={<PlaceSkeleton shape="cards" page="home" label="Loading Home" />}
+                >
                   <HomePage workspaceId={workspaceId} />
                 </Suspense>
               </>
@@ -142,7 +144,11 @@ export const MainRegion = ({
           {
             key: 'draft',
             content: (
-              <Suspense fallback={<PlaceSkeleton shape="prose" label="Loading the new session" />}>
+              <Suspense
+                fallback={
+                  <PlaceSkeleton shape="prose" page="overview" label="Loading the new session" />
+                }
+              >
                 <SessionDraftPane workspaceId={workspaceId} />
               </Suspense>
             ),

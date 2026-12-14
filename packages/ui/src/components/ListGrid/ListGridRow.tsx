@@ -2,6 +2,7 @@ import {
   useContext,
   useId,
   useLayoutEffect,
+  useState,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -14,6 +15,7 @@ import { SelectionCheckbox } from '../SelectionCheckbox';
 import { TEXT_ROLE } from '../../textRoles';
 import { TruncatedText } from '../TruncatedText';
 import { cellListOf } from './cellListOf';
+import { ListGridSettledContext } from './ListGridSettledContext';
 import { filledHideableKeyOf } from './filledHideableKeyOf';
 import { ListGridColumnsContext } from './ListGridColumnsContext';
 import { spannedOf } from './spannedOf';
@@ -102,6 +104,9 @@ export const ListGridRow = ({
   onKeyDown,
 }: ListGridRowProps) => {
   const { columns, hiddenKeys, hasHideable, reportFilled } = useContext(ListGridColumnsContext);
+  const settled = useContext(ListGridSettledContext);
+  const [isArrival] = useState(() => settled.current);
+  const arrivalClass = isArrival && 'motion-safe:animate-fade-in';
   const rowId = useId();
   const cells = cellListOf({ cells: given, columns });
   const filledKey = hasHideable ? filledHideableKeyOf({ cells, columns }) : '';
@@ -143,7 +148,7 @@ export const ListGridRow = ({
   const itemRole = isOption ? 'presentation' : undefined;
   if (onSelect === undefined) {
     return (
-      <li role={itemRole} className="col-span-full grid grid-cols-subgrid">
+      <li role={itemRole} className={cn('col-span-full grid grid-cols-subgrid', arrivalClass)}>
         <div className={rowClass}>{body}</div>
       </li>
     );
@@ -178,6 +183,7 @@ export const ListGridRow = ({
       className={cn(
         'group/grid-row col-span-full grid grid-cols-subgrid',
         selection !== undefined && 'group/select-row',
+        arrivalClass,
       )}
     >
       <OptionalTooltip content={tooltip}>

@@ -1,7 +1,7 @@
 import { READ_FAILED } from '../../../../../store/slices/notifications/errorRecovery';
 import { useEffect, useMemo, useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
-import { Button, Notice } from '@goodboy/ui';
+import { Button, Notice, Reveal } from '@goodboy/ui';
 import { useAppStore } from '../../../../../store';
 import { pluralize } from '../../../../../shared/utils/pluralize';
 import { SavedModelsRow } from './SavedModelsRow';
@@ -83,7 +83,7 @@ export const SavedModelsNotice = ({ workspaceId }: Props) => {
         </Button>
       }
     >
-      {isExpanded ? (
+      <Reveal open={isExpanded} className="w-full">
         <ul aria-label="Saved model settings" className="flex flex-col gap-tight">
           {page.pinCount > 0 ? (
             <SavedModelsRow
@@ -101,7 +101,7 @@ export const SavedModelsNotice = ({ workspaceId }: Props) => {
             />
           ))}
         </ul>
-      ) : null}
+      </Reveal>
     </Notice>
   );
 };

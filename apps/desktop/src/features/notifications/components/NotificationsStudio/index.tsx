@@ -208,7 +208,7 @@ export const NotificationsStudio = ({ onClose }: Props) => {
                           <button
                             type="button"
                             onClick={clearFilters}
-                            className="rounded-md px-2 py-1 text-meta text-foreground ring-1 ring-inset ring-border hover:bg-hover"
+                            className="rounded-full px-2 py-1 text-meta text-foreground ring-1 ring-inset ring-border hover:bg-hover"
                           >
                             Clear filters
                           </button>
@@ -265,7 +265,7 @@ export const NotificationsStudio = ({ onClose }: Props) => {
                         type="button"
                         onClick={() => void loadOlderNotifications()}
                         disabled={isLoading}
-                        className="rounded-md px-2 py-1 font-medium text-foreground ring-1 ring-inset ring-border-soft motion-safe:transition-colors hover:bg-hover disabled:opacity-50"
+                        className="rounded-full px-2 py-1 font-medium text-foreground ring-1 ring-inset ring-border-soft motion-safe:transition-colors hover:bg-hover disabled:opacity-50"
                       >
                         Load older
                       </button>

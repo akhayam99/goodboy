@@ -139,7 +139,7 @@ export const DrawerColumn = ({
             className={cn(
               'col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col focus-visible:outline-none',
               isCovered && 'invisible',
-              isSheet && 'overflow-hidden bg-background',
+              isSheet && 'overflow-hidden bg-sheet',
               isSheet && SHEET_CLASSES[sheetState],
             )}
           >

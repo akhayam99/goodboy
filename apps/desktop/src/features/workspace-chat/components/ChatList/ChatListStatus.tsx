@@ -37,7 +37,7 @@ export const ChatListStatus = ({
         title="Couldn't load chats"
         detail={error}
         actions={
-          <Button size="sm" onClick={onRetry}>
+          <Button size="sm" variant="secondary" onClick={onRetry}>
             Retry
           </Button>
         }

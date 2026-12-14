@@ -140,7 +140,7 @@ export const ChoiceChips = <T extends string>({
               'h-auto min-h-7 max-w-full justify-start whitespace-normal border-border-soft bg-transparent py-1 text-left',
               SELECTED_ROW_CLASSES,
               'data-[selected=true]:border-border',
-              isVertical && 'w-full border-transparent',
+              isVertical && 'w-full rounded-md border-transparent',
             )}
           >
             {isNumbered ? (

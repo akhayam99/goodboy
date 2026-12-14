@@ -10,7 +10,7 @@ type Props = {
 };
 
 export const BrowserParkedTab = ({ tab, onWake }: Props) => (
-  <div className="flex min-h-0 flex-1 items-center justify-center p-6">
+  <div className="flex min-h-0 flex-1 flex-col items-start p-inset">
     <EmptyState
       icon={Moon}
       title={`${hostOf({ url: tab.url })} · ${NAMES.browserClosed}`}

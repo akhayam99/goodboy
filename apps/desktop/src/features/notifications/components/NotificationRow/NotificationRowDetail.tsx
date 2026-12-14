@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Bug, SlidersHorizontal } from '@goodboy/ui/icons';
 import type { Notification } from '@goodboy/db';
-import { cn, ICON_SIZE, Tooltip } from '@goodboy/ui';
+import { cn, ICON_SIZE, Reveal, Tooltip } from '@goodboy/ui';
 
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import { formatDateTime } from '../../../../shared/utils/time/formatDateTime';
@@ -88,8 +88,10 @@ export const NotificationRowDetail = ({ notifications }: Props) => {
           )}
         </div>
       )}
-      {isPickerOpen && retryAction != null && (
-        <RetryWithPicker action={retryAction} onDone={() => setIsPickerOpen(false)} />
+      {retryAction == null ? null : (
+        <Reveal open={isPickerOpen}>
+          <RetryWithPicker action={retryAction} onDone={() => setIsPickerOpen(false)} />
+        </Reveal>
       )}
     </div>
   );

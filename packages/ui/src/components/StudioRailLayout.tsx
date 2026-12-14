@@ -148,7 +148,7 @@ export const StudioRailLayout = ({
       ref={rootRef}
       data-studio-rail={placement}
       style={resizable.style}
-      className={cn('relative flex h-full min-h-0 flex-1', isPage ? 'bg-background' : 'bg-chrome')}
+      className={cn('relative flex h-full min-h-0 flex-1', isPage ? 'bg-background' : 'bg-canvas')}
     >
       {(isRailShown && !isOverPage) ||
       onCollapsedChange === undefined ||
@@ -219,7 +219,7 @@ export const StudioRailLayout = ({
         <div
           {...(!isPage && { 'data-sheet': 'wrapped', 'data-left-resize': activity })}
           className={cn(
-            'min-h-0 min-w-0 flex-1 overflow-hidden bg-background',
+            'min-h-0 min-w-0 flex-1 overflow-hidden bg-sheet',
             !isPage && SHEET_CLASSES.wrapped,
             detailClassName,
           )}

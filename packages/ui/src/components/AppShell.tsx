@@ -145,7 +145,11 @@ export const AppShell = ({
                   data-studio-host=""
                   className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col"
                 >
-                  <div className="flex min-h-0 min-w-0 flex-1 flex-col" inert={isStudioShown}>
+                  <div
+                    data-studio-main=""
+                    className="flex min-h-0 min-w-0 flex-1 flex-col"
+                    inert={isStudioShown}
+                  >
                     <ShellRailContext.Provider value={rightRail != null || isStudioShown}>
                       {main}
                     </ShellRailContext.Provider>
@@ -153,7 +157,7 @@ export const AppShell = ({
                   {isStudioShown ? (
                     <div
                       data-studio-slot="content"
-                      className="absolute inset-0 z-studio flex min-h-0 min-w-0 flex-col overflow-hidden bg-background empty:hidden has-[[data-studio-sheet-owner]]:bg-chrome"
+                      className="absolute inset-0 z-studio flex min-h-0 min-w-0 flex-col overflow-hidden bg-background empty:hidden has-[[data-studio-sheet-owner]]:bg-canvas"
                     >
                       <StudioSlotContext.Provider value>
                         <ShellDockContext.Provider
@@ -189,7 +193,7 @@ export const AppShell = ({
               aria-label="Help"
               data-container="help"
               className={cn(
-                'flex min-h-0 w-96 shrink-0 flex-col overflow-hidden bg-background',
+                'flex min-h-0 w-96 shrink-0 flex-col overflow-hidden bg-sheet motion-safe:animate-sheet-in',
                 SHEET_CLASSES.pushed,
               )}
             >

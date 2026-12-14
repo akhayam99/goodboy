@@ -20,10 +20,10 @@ const WIDE_COLUMNS: ReadonlyArray<ListGridColumn> = [
   { key: 'method', width: 56 },
   { key: 'path', width: 'fill', isTitle: true },
   { key: 'status', width: 52 },
-  { key: 'type', width: 52 },
-  { key: 'size', width: 64, align: 'end', isNumeric: true },
-  { key: 'time', width: 64, align: 'end', isNumeric: true },
-  { key: 'waterfall', width: 160, isShrinkable: true },
+  { key: 'type', width: 52, hideBelow: 480 },
+  { key: 'size', width: 64, align: 'end', isNumeric: true, hideBelow: 560 },
+  { key: 'time', width: 64, align: 'end', isNumeric: true, hideBelow: 420 },
+  { key: 'waterfall', width: 160, isShrinkable: true, hideBelow: 640 },
 ];
 
 const NARROW_KEYS: ReadonlySet<string> = new Set(['method', 'path', 'status']);

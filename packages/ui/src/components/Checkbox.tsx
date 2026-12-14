@@ -51,8 +51,9 @@ export const Checkbox = ({
         className={cn(
           'peer size-4 cursor-pointer appearance-none rounded-sm border border-border-control bg-background transition-colors checked:border-primary-solid checked:bg-primary-solid',
           FOCUS_RING,
-          'disabled:cursor-not-allowed disabled:bg-fill',
+          'disabled:cursor-not-allowed',
           indeterminate === true && 'border-primary-solid bg-primary-solid',
+          !checked && indeterminate !== true && 'disabled:bg-fill',
         )}
       />
       {checked && indeterminate !== true ? (

@@ -19,6 +19,7 @@ type Props = {
   readonly dockBlock: ReactNode;
   readonly isSelfScroll: boolean;
   readonly resetKey: string | null;
+  readonly contentKey: string | null;
   readonly animationClassName: string;
   readonly children: ReactNode;
 };
@@ -32,10 +33,17 @@ export const RevealPane = ({
   dockBlock,
   isSelfScroll,
   resetKey,
+  contentKey,
   animationClassName,
   children,
 }: Props) => {
   const [fill, setFill] = useState<HTMLDivElement | null>(null);
+  const [firstContentKey] = useState(contentKey);
+  const [hasSwapped, setHasSwapped] = useState(false);
+  if (!hasSwapped && contentKey !== firstContentKey) {
+    setHasSwapped(true);
+  }
+  const swapClassName = hasSwapped ? 'motion-safe:animate-fade-in' : undefined;
   const trail = useContext(PageTrailContext);
   const isOuterUnderTrail = useContext(UnderTrailContext);
   const isUnderHead = useContext(UnderHeadContext);
@@ -126,9 +134,10 @@ export const RevealPane = ({
                   className="flex min-h-0 min-w-0 flex-1 flex-col pt-[var(--reveal-inset,0px)]"
                 >
                   <div
+                    key={contentKey ?? undefined}
                     ref={setFill}
                     data-slot="pane-fill"
-                    className="flex min-h-0 min-w-0 flex-1 flex-col"
+                    className={cn('flex min-h-0 min-w-0 flex-1 flex-col', swapClassName)}
                   >
                     <PinnedInsetContext.Provider value={fill}>
                       {children}
@@ -139,8 +148,9 @@ export const RevealPane = ({
                 <ScrollFade className="min-h-0 flex-1" fadeSize={24} isUnderPinned>
                   <PageColumn width={width} className="pb-inset">
                     <div
+                      key={contentKey ?? undefined}
                       data-slot="pane-body"
-                      className={cn(PANE_RHYTHM.stack, animationClassName)}
+                      className={cn(PANE_RHYTHM.stack, swapClassName ?? animationClassName)}
                     >
                       {children}
                     </div>

@@ -166,7 +166,11 @@ export const ArtifactList = ({
             title="Couldn't load artifacts"
             detail={error}
             actions={
-              <Button size="sm" onClick={() => void loadSessionArtifacts(sessionId)}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => void loadSessionArtifacts(sessionId)}
+              >
                 Retry
               </Button>
             }

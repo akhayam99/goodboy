@@ -46,6 +46,7 @@ export const NeedsYouQuestion = ({ sessionId, question }: Props) => {
         question={question}
         sessionId={sessionId}
         variant="compact"
+        isFramed={false}
         onDismiss={dismiss}
       />
     </div>

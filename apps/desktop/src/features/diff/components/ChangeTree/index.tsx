@@ -259,7 +259,7 @@ export const ChangeTree = ({
               }
             }}
             onBlur={() => setIsTreeFocused(false)}
-            className="flex min-w-0 flex-col rounded-sm px-1 pb-4 focus-visible:outline-none"
+            className="flex min-w-0 flex-col rounded-sm px-tight pb-4 focus-visible:outline-none"
             style={isWindowed ? { paddingTop: padTop, paddingBottom: padBottom + 16 } : undefined}
           >
             {shownRows.map((row) => {

@@ -28,6 +28,10 @@ type EvaluateParams = ViewportParams & {
   readonly isUserScroll: boolean;
 };
 
+type MarkTopParams = {
+  readonly viewport: HTMLElement | null;
+};
+
 type ScrollerParams = {
   readonly scroller: PageScroller;
 };
@@ -88,6 +92,14 @@ export const revealEngine = ({
       isShown ? 'var(--duration-base)' : 'var(--duration-quick)',
     );
     region.style.setProperty('--reveal-ease', isShown ? 'var(--ease-enter)' : 'var(--ease-exit)');
+  };
+
+  const markTop = ({ viewport }: MarkTopParams) => {
+    const region = regionRef.current;
+    if (region === null) {
+      return;
+    }
+    region.toggleAttribute('data-reveal-top', viewport !== null && viewport.scrollTop <= 0);
   };
 
   const liveViewport = (): HTMLElement | null => {
@@ -162,6 +174,7 @@ export const revealEngine = ({
       state = { isShown: true, anchor: viewport === null ? 0 : clampedTopOf({ viewport }) };
     }
     paint();
+    markTop({ viewport });
     if (viewport !== null && !isSettling && drag === null) {
       evaluate({ viewport, isUserScroll: false });
     }
@@ -174,6 +187,7 @@ export const revealEngine = ({
     const top = clampedTopOf({ viewport });
     const before = lastTop;
     lastTop = top;
+    markTop({ viewport });
     if (!isSliding || drag !== null) {
       return;
     }

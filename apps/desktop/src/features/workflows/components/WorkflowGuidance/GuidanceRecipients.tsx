@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Check } from '@goodboy/ui/icons';
 import type { AgentRole } from '@goodboy/types';
-import { Button, Chip, ICON_SIZE } from '@goodboy/ui';
+import { Button, Chip, ICON_SIZE, Reveal } from '@goodboy/ui';
 
 import { GUIDANCE_ROLE_CHOICES, guidanceLeftOutText, guidanceRoleNames } from '../../guidanceRoles';
 
@@ -42,7 +42,7 @@ export const GuidanceRecipients = ({
           </Button>
         )}
       </div>
-      {isOpen && !disabled ? (
+      <Reveal open={isOpen && !disabled}>
         <div className="flex flex-col gap-2" role="group" aria-label="Roles that get the guidance">
           <div className="flex flex-wrap gap-2">
             {GUIDANCE_ROLE_CHOICES.map((choice) => {
@@ -71,7 +71,7 @@ export const GuidanceRecipients = ({
           </div>
           <span className="text-meta text-faint-foreground">{guidanceLeftOutText({ roles })}</span>
         </div>
-      ) : null}
+      </Reveal>
     </div>
   );
 };

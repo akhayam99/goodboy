@@ -21,7 +21,7 @@ export const CommandCenter = () => {
           TOP_BAR_CONTROL.height,
           TOP_BAR_CONTROL.radius,
           FOCUS_RING,
-          'flex min-w-0 items-center gap-1 border border-border-soft bg-subtle px-2 text-chip text-faint-foreground motion-safe:transition-colors hover:border-border hover:text-muted-foreground @min-chrome-labels/topbar:w-50 @min-chrome-wide/topbar:w-70',
+          'material-raised flex min-w-0 items-center gap-1 border border-border-soft bg-subtle px-2 in-data-[material=glass]:border-transparent in-data-[material=glass]:bg-(--material-raised-fill) text-chip text-faint-foreground motion-safe:transition-colors hover:border-border hover:text-muted-foreground @min-chrome-labels/topbar:w-50 @min-chrome-wide/topbar:w-70',
         )}
       >
         <Search size={ICON_SIZE.row} aria-hidden className="shrink-0" />

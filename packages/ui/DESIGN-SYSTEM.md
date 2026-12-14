@@ -97,7 +97,100 @@ top bar and the left column, and only `AppShell` (and the c02 levels scene that
 stands in for it) paints it; the sheet, the session rail and every drawer stay
 opaque and flat. The boot splash and the Welcome cover that follows it paint
 `bg-backdrop-cover`, the same chrome, so the handoff has no seam. No glow sits
-behind the window.
+behind the window, unless the glass material is on. On macOS the window is
+clear over the native sidebar material (`transparent` and `windowEffects` in
+`tauri.conf.json`, which needs `macOSPrivateApi`); the boot marks the root
+`data-vibrancy`, and in glass the root goes clear and `bg-backdrop` paints
+`--material-canvas`, the chrome at 55% in dark and 62% in light, so the desktop
+shows through blurred. Without glass, or with reduced transparency, the canvas
+stays opaque chrome. A layer that only sets the canvas (a cover studio, a studio
+rail, the slot behind a studio sheet) uses `bg-canvas`, which is chrome and goes
+clear under vibrancy in glass, so no opaque square shows behind a rounded sheet;
+under vibrancy the page under an open studio is hidden for the same reason. Only
+the main window is marked `data-vibrancy`. A content sheet (the page, the detail
+panel, help, a studio body) uses `bg-sheet`: the page background, which under
+vibrancy in glass becomes `--material-sheet-fill`, the background at 93%, so the
+desktop tints it the way macOS tints a window. Everything inside reads the same
+background, so a nested surface keeps the tint, and reduced transparency keeps
+it opaque. Content stays on this sheet, never on glass. A pinned page head paints that background a second time, so in glass it stays clear while its page sits at the top (`data-reveal-top` on the reveal region) and covers the content only once it scrolls under; otherwise the head would show as a whiter band.
+
+**Glass material.** The top bar switch next to the theme puts
+`data-material="glass"` on the root (off by default, kept in local storage like
+the theme). The material lives in tokens and nine utilities inside the
+primitives, never at a call site, and it never changes a size, a padding or a
+border width: it only paints. Glass sits on the controls and the layers that
+float over content. Content itself stays opaque: the page, lanes, cards and
+the frame keep their solid fills, so nothing tints, bands or patches.
+
+Glass reads through depth, not through transparency alone. The window canvas
+(`chrome`) takes a cool tone in light (`oklch(0.915 0.012 255)`) and sinks in
+dark, so the white controls on it have something to stand off; it stays opaque
+and every text token keeps 4.5:1 on it. In light, glass redraws the surface
+ladder the way a grouped list does: the sheet (`background`, and the drawer)
+turns a cool near white, panels (`subtle`, the `Band` card and the
+`StudioWidget` frame) turn white with a soft drop shadow in `--material-pane-rim`,
+and a row inside a panel keeps the sheet tone, so it reads sunk into the card.
+Every surface glass redraws stays opaque and keeps text at 4.5:1. The content sheet floats on it with a
+soft shadow under its one edge line (`material-sheet`, `--material-sheet`; no
+inner highlight, so the edge never reads double) and its radius grows to 14px.
+A closed detail panel drops the shadow, so nothing bleeds from a zero width
+frame. Every button, every icon button, menu triggers, the search field,
+quiet select triggers, the find bar, the selection bar, reference chips, the segmented track and its
+segments, the page tabs and the top bar search are capsules (`rounded-full`) in
+both materials: glass changes the fill and the light, never the shape.
+A button that draws its own radius (a tile, a card) keeps it. A studio closes
+with the same icon-only X as a session page, never a worded Close.
+
+- `material-raised` makes a selected row, the page tab fill and the top bar
+  search a piece of raised glass that stays see-through in both themes: ink at
+  9% in light and white at 8% in dark (through `--color-overlay-selected`, so
+  `bg-selected` paints it), never an opaque white chip, with a soft drop shadow
+  and a hairline edge (`--material-raised`).
+
+- `material-floating` is the fill of `FLOATING_SURFACE` (menus, tooltips,
+  toasts) and of the floating `Dialog`: floating at 80% over a 28px blur with
+  1.8 saturation, so it frosts the content it covers.
+- `material-lens` makes a filled or outlined button, an outlined icon button
+  and the active segment read as a lens: a light line on top, a faint caustic
+  at the bottom, a soft inner glow and a gloss that fades by the middle, with
+  the 1px border turned into light where `--material-light-angle` hits. A
+  press deepens the glow and blooms the control by 4%, never more than 6px
+  across, so a wide row stays inside its container (`sizeBloom` in `material.ts`
+  sets `--material-bloom` for the pressed control); on release it springs back
+  on `--ease-spring` in `--duration-spring`. One
+  delegated pointer listener (`followPointer` in `material.ts`) moves a small
+  highlight on the control under the pointer through `--material-x` and
+  `--material-y`. `material-lens-quiet` gives ghost and quiet buttons the same
+  lens and bloom only while hovered, while its popup is open
+  (`aria-haspopup` with `aria-expanded`) or pressed, and never on a flush button
+  (`data-flush`). An open disclosure toggle stays flat.
+- In glass the secondary button fill is white at 7% in dark, so it reads as
+  clear glass rather than grey paint. `material-tint` fills a caution or
+  destructive outline button with its own tone at 10% (from `currentColor`),
+  so it reads as tinted glass; hover and disabled keep their usual fills.
+- `material-rim` gives chips and stat cards a half-pixel inner
+  highlight, and `material-well` sinks the segmented track and the switch
+  track. `material-pane` gives a content container its lit top edge
+  (`--material-pane-rim`) with no change to its fill: the `Band` card, the
+  `StudioWidget` frame and the inline and banner `Notice` carry it. A raw
+  rounded lane, card or panel (`subtle`, `muted`, `elevated`) gets the same edge.
+  A panel that already draws a border (or a 1px ring) keeps only the depth of
+  the rim (`--material-pane-depth`): its border is its one edge line, so a card
+  never shows a border and a rim side by side.
+- `material-veil` turns a bar pinned over scrolling content into glass: the
+  page fill at 72% over the same blur, with a 24px fade above it so a passing
+  row dissolves into the bar instead of being cut. The session overview ask
+  bar carries it; without glass the bar stays opaque.
+
+Glass also brightens `frame-edge` and `floating-edge` and gives the elevation
+shadows the same half-pixel highlight. A disabled control keeps its plain
+border. Every text token stays at 4.5:1 on the floating material over every
+surface it can cover, and the glass blocks never redefine a content token
+(`glass-material-contrast.test.ts`). With reduced transparency, reduced motion
+or forced colors everything falls back to the opaque fills with no blur, no
+bloom and no pointer light. The engine in the macOS window cannot bend or show
+what is behind the window, so a see-through top bar and left column need a
+transparent window with the native vibrancy effect behind it.
 
 `drawer` sits beside the page surface, not on the ladder: a right drawer is its
 own container next to the sheet and is painted one step quieter than
@@ -113,7 +206,8 @@ it sits on (white 6% in dark, ink 6% in light), so a neutral chip or a
 skeleton moves the right way on any surface. The secondary button paints
 `button-secondary`: `fill` in dark, white with `shadow-xs` (its
 `shadow-button-secondary`) in light, so it stands on the page instead of
-sinking into it. `idle` is
+sinking into it. In glass it stays see-through in both themes (white 7% in dark,
+ink 6% in light) and its rim and shadow lift it. `idle` is
 the single grey for "not yet" and "off": pending and queued dots, an off switch
 track, inactive bars. States that share it differ by shape (filled, ring,
 dash), never by another opacity.
@@ -181,7 +275,8 @@ A selected row has one treatment everywhere: `bg-selected`, foreground text and
 medium weight, driven by `data-selected` (`selectedRow.ts`, used by
 `SelectableRow`). `SegmentedTabs` is the one exception, because a segment that
 only darkens read as disabled in light mode: a `fill` track, and the active
-segment raised on it (`bg-segment-active`, white in light and white 10% in dark),
+segment raised on it (`bg-segment-active`, white in light and white 10% in dark;
+in glass light the same see-through ink at 9% as a selected row),
 outlined in the quiet `border` and with no shadow; the white step and the
 hairline carry it. A
 selected nav entry also lights its icon in its own kind color, never the
@@ -788,13 +883,13 @@ between them, so a popover at 8 with 4 of padding holds rows at 4.
 Bare `rounded` comes out at 3.75px on the 15px root, so it is always written
 `rounded-sm`.
 
-| token           | value | used for                                                        |
-| --------------- | ----- | --------------------------------------------------------------- |
-| `rounded-frame` | 10px  | only the content sheet and the right drawer container           |
-| `rounded-lg`    | 8px   | surfaces: cards, popovers, menus, bands, notices, toasts        |
-| `rounded-md`    | 6px   | controls: buttons, inputs, triggers, icon buttons, sidebar rows |
-| `rounded-sm`    | 4px   | role pill, kbd, inline code, checkbox, rows inside a popover    |
-| `rounded-full`  | n/a   | avatars, nodes, status bars, thumbs                             |
+| token           | value | used for                                                             |
+| --------------- | ----- | -------------------------------------------------------------------- |
+| `rounded-frame` | 10px  | only the content sheet and the right drawer container; 14px in glass |
+| `rounded-lg`    | 8px   | surfaces: cards, popovers, menus, bands, notices, toasts             |
+| `rounded-md`    | 6px   | inputs, sidebar rows; buttons, triggers and chips are `rounded-full` |
+| `rounded-sm`    | 4px   | role pill, kbd, inline code, checkbox, rows inside a popover         |
+| `rounded-full`  | n/a   | buttons, icon buttons, triggers, chips, segments, page tabs, avatars |
 
 ## Elevation
 
@@ -976,6 +1071,9 @@ An icon is one of five sizes, `ICON_SIZE` in `packages/ui/src/iconSize.ts`
 (imported from `@goodboy/ui`, never re-exported from a domain file), and
 nothing else: no numeric `size=` on an icon, in a prop, a default parameter or a
 ternary. `icon-size-uses-a-token.test.ts` scans the app and `packages/ui`.
+An icon never shrinks in a flex row (the base layer sets `flex-shrink: 0` on
+every `svg`). Beside text that can wrap, the row is `items-start` and the icon
+sits in a `h-[1lh]` box, so it lines up with the first line.
 
 | token               | px  | used for                                                  |
 | ------------------- | --- | --------------------------------------------------------- |
@@ -1481,13 +1579,19 @@ both still closes both.
 
 ## Motion registry
 
+No state changes in one frame. The base layer gives every button, link, tab,
+option, menu item, tree item and row a quick fade of colour, fill, edge, shadow
+and opacity (`--duration-quick`, `--ease-enter`) under `prefers-reduced-motion:
+no-preference`; a class that sets its own transition wins, and a theme switch
+still turns every transition off. A list row that appears after its `ListGrid` settled (a Show all, a new run, a filter) fades in; the rows of the first paint do not. A page whose tabs swap its body passes the tab as `contentKey` to `PaneShell`: the body fades in on each change while the head and the tab strip stay put. The Help sheet slides in from the right edge with `sheet-in` when it opens.
+
 Four animations, one meaning each: `spin-border`, `soft-pulse`, `cost-tick`
 and `text-shimmer`, described below. The Skeleton pulse is `soft-pulse` under
 the Tailwind name `animate-pulse` (`--animate-pulse` points at it), so the
 app has one breathing animation, not two: a loading skeleton and a running
 sign share the same period and dip, and the surface they sit on says which
 one it is. Transition keyframes (`reveal-fade`, `fade-in`, `history-arrive`,
-`nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `item-out`, `toast-in`, `toast-fade`, `toast-fade-out`, `studio-in`, `studio-out`, `studio-body-in`,
+`nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `sheet-in`, `item-out`, `toast-in`, `toast-fade`, `toast-fade-out`, `studio-in`, `studio-out`, `studio-body-in`,
 `layer-in`, `layer-out`, `drawer-fade-out`, `drawer-overlay-in`,
 `drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `trail-crumb-in`, `crumb-menu-in`, `mark-pop`,
 `popover-in`, `popover-out`, `fold-fade-in`, `fold-fade-out`, `wizard-fade-in`,
@@ -1509,12 +1613,20 @@ met. The rule applies to the first mount per key: a mount that already has
 data shows content at once, and a refresh never brings a skeleton back.
 Reduced motion swaps in place at the same times.
 
-**Three durations, two curves.** Every transition and animation takes one of
+**Three durations, two curves, two springs.** Every transition and animation takes one of
 `--duration-quick` (120ms: a popover, a fade, anything that leaves),
 `--duration-base` (200ms: a width, a drawer, a level, a swap) and
 `--duration-slow` (280ms: a studio opening), and one of `--ease-enter`
 (`cubic-bezier(0.2, 0, 0, 1)`: what arrives) and `--ease-exit`
-(`cubic-bezier(0.4, 0, 1, 1)`: what leaves). A stagger is `--delay-step`
+(`cubic-bezier(0.4, 0, 1, 1)`: what leaves). The glass press is the one
+spring: `--ease-spring`, a `linear()` curve that overshoots and settles, over
+`--duration-spring` (520ms), only on the release of a lens control. The switch
+thumb, the page tab fill and the segmented track's active fill settle on
+`--ease-settle`, a softer `linear()` overshoot, over `--duration-settle`
+(360ms): the active segment slides to the one picked instead of swapping in
+place (a track with a custom node or an accent colour keeps the swap). A fold
+that opens a region in place (details, an editor, an older list) opens through
+`Reveal`, never by mounting the body bare. A stagger is `--delay-step`
 (60ms). Four values sit outside the scale on purpose: the three loop periods
 `--loop-pulse`, `--loop-spin` and `--loop-shimmer`, and `--hold-history-arrive`
 (the 1.4s fade of a landed history row). The fold and level timers are

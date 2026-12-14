@@ -15,6 +15,25 @@ const OPTIONS = [
 afterEach(cleanup);
 
 describe('SegmentedTabs', () => {
+  it('paints the picked closable tab itself, since its wrapper would offset a sliding fill', () => {
+    const { container } = render(
+      <SegmentedTabs
+        ariaLabel="Open files"
+        options={[
+          { value: 'a', label: 'ledger.ts', onClose: vi.fn() },
+          { value: 'b', label: 'notify.ts', onClose: vi.fn() },
+        ]}
+        value="b"
+        onChange={vi.fn()}
+      />,
+    );
+
+    expect(container.querySelector('[data-slot="segment-fill"]')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'notify.ts' }).className.split(' ')).toContain(
+      'bg-segment-active',
+    );
+  });
+
   it('renders every option and marks the selected tab', () => {
     render(<SegmentedTabs ariaLabel="view" options={OPTIONS} value="first" onChange={vi.fn()} />);
 
@@ -103,7 +122,7 @@ describe('SegmentedTabs', () => {
     expect(screen.getByRole('tablist').className.split(' ')).toContain('h-7');
     screen.getAllByRole('tab').forEach((tab) => {
       expect(tab.className.split(' ')).toContain('h-6');
-      expect(tab.className).toContain('rounded-sm');
+      expect(tab.className.split(' ')).toContain('rounded-full');
     });
 
     rerender(

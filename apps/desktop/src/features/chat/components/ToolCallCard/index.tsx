@@ -106,7 +106,7 @@ export const ToolCallCard = ({
           type="button"
           onClick={() => setRawMode((value) => !value)}
           data-testid="raw-toggle"
-          className="rounded-md px-2 py-0.5 text-chip text-faint-foreground hover:bg-hover hover:text-foreground"
+          className="rounded-full px-2 py-0.5 text-chip text-faint-foreground hover:bg-hover hover:text-foreground"
         >
           {rawMode ? 'structured' : 'raw json'}
         </button>

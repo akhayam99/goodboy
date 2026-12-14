@@ -21,7 +21,7 @@ describe('Dialog', () => {
     );
 
     const dialog = document.querySelector('dialog');
-    expect(dialog?.className).toContain('bg-floating');
+    expect(dialog?.className).toContain('material-floating');
     expect(dialog?.className).not.toContain('bg-background');
   });
 
@@ -34,7 +34,7 @@ describe('Dialog', () => {
 
     const dialog = document.querySelector('dialog');
     expect(dialog?.className).toContain('bg-background');
-    expect(dialog?.className).not.toContain('bg-floating');
+    expect(dialog?.className).not.toContain('material-floating');
   });
 
   it('focuses the first enabled field in the dialog body', () => {

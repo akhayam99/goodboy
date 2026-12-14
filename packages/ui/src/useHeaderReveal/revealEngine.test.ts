@@ -102,6 +102,21 @@ const headerState = ({ region }: RegionParams): string | null =>
   region.getAttribute('data-reveal-header');
 
 describe('revealEngine', () => {
+  it('marks the region at the top only while its page scroller sits at the top', () => {
+    const { region, body, engine } = pageOf();
+    const scroller = scrollerOf({ body });
+    engine.reveal.register(scroller);
+    flushFrames();
+    appScroll({ viewport: scroller.viewport, top: 0 });
+    expect(region.hasAttribute('data-reveal-top')).toBe(true);
+
+    appScroll({ viewport: scroller.viewport, top: 240 });
+    expect(region.hasAttribute('data-reveal-top')).toBe(false);
+
+    appScroll({ viewport: scroller.viewport, top: 0 });
+    expect(region.hasAttribute('data-reveal-top')).toBe(true);
+  });
+
   it('drops the settle of a scroller that left before its frames ran', () => {
     const { region, body, engine } = pageOf();
     const first = scrollerOf({ body });

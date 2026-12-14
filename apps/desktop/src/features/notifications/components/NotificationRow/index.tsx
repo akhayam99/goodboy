@@ -185,7 +185,7 @@ export const NotificationRow = ({
       data-selected={isSelected}
       className={cn(
         'group/row rounded-md motion-safe:transition-colors',
-        isSelected ? 'bg-subtle ring-1 ring-inset ring-border-soft' : 'hover:bg-hover',
+        isSelected ? 'material-raised bg-selected' : 'hover:bg-hover',
       )}
     >
       <ObjectMenuArea target={target} anchorKey={anchorKey}>

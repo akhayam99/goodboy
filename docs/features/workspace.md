@@ -237,7 +237,7 @@ A refused stop leaves the row and reports why. After a stop the pane says "Stopp
 
 One line on top names the worst case. It is a process over 80% of a core for three minutes, one over 2 GB of memory, or one that looks stuck. It can also be a pinned port that fell or a port also in use in another worktree. **Show** filters the list to it and **Stop it** stops it. The rail count and the Now chip say the same in one line. Nothing pops up and nothing plays a sound.
 
-With nothing running the page says **Nothing is running.** It works on macOS and Linux.
+With nothing running the page says **Nothing is running**. It works on macOS and Linux.
 
 ### Copy settings from another workspace
 

@@ -24,7 +24,7 @@ describe('AppShell', () => {
     expect(container.querySelectorAll('.bg-backdrop')).toHaveLength(1);
     expect(screen.getByText('places').closest('aside')?.className).not.toMatch(/\bbg-/);
     const page = screen.getByText('main').closest('[data-container="page"]');
-    expect(page?.className).toContain('bg-background');
+    expect(page?.className).toContain('bg-sheet');
     expect(page?.className).not.toContain('bg-backdrop');
   });
 
@@ -197,7 +197,7 @@ describe('AppShell studio in the main slot', () => {
     const slot = screen.getByText('impact studio').parentElement;
 
     expect(slot?.className).toContain('bg-background');
-    expect(slot?.className).toContain('has-[[data-studio-sheet-owner]]:bg-chrome');
+    expect(slot?.className).toContain('has-[[data-studio-sheet-owner]]:bg-canvas');
   });
 
   it('parks the drawer under a studio: mounted, hidden, inert, out of the flow, with no exit', () => {

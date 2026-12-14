@@ -36,7 +36,7 @@ describe('boot shell', () => {
     expect(html).not.toMatch(/gradient/);
     expect(styles).not.toMatch(/--app-backdrop/);
     expect(styles).toMatch(
-      /@utility bg-backdrop \{\s*background-color: var\(--color-chrome\);\s*\}/,
+      /@utility bg-backdrop \{\s*background-color: var\(--color-chrome\);\s*:where\(html\[data-vibrancy\]\[data-material='glass'\]\) & \{\s*background-color: var\(--material-canvas, var\(--color-chrome\)\);\s*\}\s*\}/,
     );
     expect(styles).toMatch(
       /@utility bg-backdrop-cover \{\s*background-color: var\(--color-chrome\);\s*\}/,
@@ -50,8 +50,18 @@ describe('boot shell', () => {
     expect(html).not.toMatch(/<(strong|span|small)\b/);
   });
 
-  it('opens the native window on dark chrome, never the old gray', () => {
-    expect(tauriConf).toContain('"backgroundColor": "#0d0e10"');
+  it('opens a clear native window on the sidebar material, never the old gray', () => {
+    const compact = tauriConf.replace(/\s+/g, '');
+    expect(compact).toContain('"transparent":true');
+    expect(compact).toContain(
+      '"windowEffects":{"effects":["sidebar"],"state":"followsWindowActiveState"}',
+    );
     expect(tauriConf).not.toContain('#202225');
+  });
+
+  it('keeps the window canvas opaque unless glass is on over the native material', () => {
+    expect(styles).toMatch(
+      /html\[data-vibrancy\]\[data-material='glass'\],\s*html\[data-vibrancy\]\[data-material='glass'\] body,\s*html\[data-vibrancy\]\[data-material='glass'\] #root \{\s*background: transparent;\s*\}/,
+    );
   });
 });

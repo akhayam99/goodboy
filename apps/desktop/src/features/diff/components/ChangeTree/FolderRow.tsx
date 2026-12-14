@@ -50,7 +50,7 @@ export const FolderRow = ({
       data-tree-row={row.id}
       onContextMenu={menu.onContextMenu}
       className={cn(
-        'relative list-none rounded-sm',
+        'relative list-none rounded-md',
         isCursor && isTreeFocused && 'ring-2 ring-inset ring-focus-ring',
       )}
     >
@@ -60,7 +60,7 @@ export const FolderRow = ({
         onClick={onToggle}
         style={{ paddingLeft: treeIndentPx({ depth: row.depth }), height: rowHeightOf(row) }}
         className={cn(
-          'flex w-full min-w-0 items-center gap-2 rounded-sm pr-2 text-left text-ui',
+          'flex w-full min-w-0 items-center gap-2 rounded-md pr-2 text-left text-ui',
           ROW_INTERACTIVE,
         )}
       >

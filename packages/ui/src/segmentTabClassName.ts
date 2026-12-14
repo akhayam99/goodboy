@@ -14,9 +14,9 @@ const TAB_CLASSES = {
 
 export const segmentTabClassName = ({ isActive, step }: Params): string =>
   cn(
-    'relative flex items-center justify-center gap-2 rounded-sm border border-transparent text-meta motion-safe:transition-colors',
+    'relative flex items-center justify-center gap-2 rounded-full border border-transparent text-meta motion-safe:transition-colors',
     TAB_CLASSES[step],
     isActive
-      ? 'border-border bg-segment-active text-foreground'
+      ? 'material-lens border-border bg-segment-active text-foreground'
       : 'text-muted-foreground hover:bg-hover hover:text-foreground',
   );

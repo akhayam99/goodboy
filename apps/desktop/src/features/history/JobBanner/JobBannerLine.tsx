@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollFade } from '@goodboy/ui';
+import { Reveal, ScrollFade } from '@goodboy/ui';
 import type { RebaseJob } from '../rebaseJob';
 
 type Props = {
@@ -38,15 +38,15 @@ export const JobBannerLine = ({ job }: Props) => {
           line
         )}
       </p>
-      {hasLink && isOpen ? (
-        <div id={OUTPUT_ID} className="rounded-md bg-background">
+      {detail === null ? null : (
+        <Reveal open={hasLink && isOpen} id={OUTPUT_ID} className="rounded-md bg-background">
           <ScrollFade className="max-h-40" fadeFrom="background">
             <pre className="whitespace-pre-wrap break-words px-3 py-2 text-code text-muted-foreground">
               {detail.slice(0, DETAIL_LIMIT)}
             </pre>
           </ScrollFade>
-        </div>
-      ) : null}
+        </Reveal>
+      )}
     </div>
   );
 };

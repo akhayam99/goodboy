@@ -34,7 +34,7 @@ export const ControlChip = ({
     aria-expanded={isOpen}
     aria-label={`${label}: ${suffix === null ? value : `${value}, ${suffix}`}`}
     className={cn(
-      'max-w-72 justify-start bg-subtle font-normal',
+      'max-w-72 justify-start font-normal',
       isInvalid ? tintClasses('danger').borderSoft : 'border-border-soft hover:border-border',
     )}
   >

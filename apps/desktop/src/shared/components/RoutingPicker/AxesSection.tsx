@@ -98,7 +98,7 @@ export const AxesSection = ({
           <div
             role="group"
             aria-label={toggleRowLabel}
-            className="flex flex-wrap justify-end gap-1 rounded-lg bg-background p-1"
+            className="flex flex-wrap justify-end gap-1 rounded-full bg-fill p-1"
           >
             {axes.toggles.map((toggle) => (
               <PickerChip

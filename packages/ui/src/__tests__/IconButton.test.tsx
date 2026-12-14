@@ -105,7 +105,7 @@ describe('IconButton', () => {
     ] as const) {
       const button = screen.getByRole('button', { name: label });
       expect(button.className.split(' ')).toContain(side);
-      expect(button.className.split(' ')).toContain('rounded-md');
+      expect(button.className.split(' ')).toContain('rounded-full');
       expect(button.querySelector('svg')?.getAttribute('width')).toBe(glyph);
     }
   });

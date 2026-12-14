@@ -19,7 +19,13 @@ export const Collapsible = ({
 }: CollapsibleProps) => {
   const panelId = useId();
   return (
-    <div className={cn('flex flex-col rounded-md', open && 'bg-subtle', className)}>
+    <div
+      className={cn(
+        'flex flex-col rounded-md motion-safe:transition-colors motion-safe:duration-quick',
+        open && 'bg-subtle',
+        className,
+      )}
+    >
       <button
         type="button"
         aria-expanded={open}

@@ -90,6 +90,6 @@ describe('the secondary Monitoring scenes', () => {
   it('u26s-monitoring-empty teaches what fills the page', async () => {
     mount({ id: 'u26s-monitoring-empty' });
 
-    expect(await screen.findByRole('heading', { name: 'Nothing is running.' }, WAIT)).toBeDefined();
+    expect(await screen.findByRole('heading', { name: 'Nothing is running' }, WAIT)).toBeDefined();
   });
 });

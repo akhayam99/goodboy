@@ -12,6 +12,7 @@ import {
   TruncatedText,
   useDropdown,
   FOCUS_RING,
+  SelectableRow,
 } from '@goodboy/ui';
 import type { BranchCommit, DiffView, WorktreeStatus } from '@goodboy/types';
 import { PickerSection } from '../../../../shared/components/RoutingPicker/PickerSection';
@@ -343,8 +344,7 @@ export const DiffViewSelector = ({
             aria-haspopup="dialog"
             aria-expanded={open}
             className={cn(
-              'inline-flex min-w-0 items-center gap-2 rounded-md px-2 py-1 text-meta text-muted-foreground',
-              'hover:bg-hover hover:text-foreground',
+              'inline-flex min-w-0 items-center gap-2 rounded-full px-2 py-1 text-meta text-muted-foreground hover:bg-hover hover:text-foreground',
               FOCUS_RING,
             )}
           >
@@ -397,54 +397,54 @@ export const DiffViewSelector = ({
                 const isActive = viewEquals({ left: view, right: row.view });
                 const isFocused = currentOptionIndex === focusIndex;
                 return (
-                  <button
+                  <div
                     key={`${section.label}-${row.label}-${currentOptionIndex}`}
-                    type="button"
-                    aria-pressed={isActive}
                     onMouseEnter={() => setFocusIndex(currentOptionIndex)}
-                    onClick={() => selectView({ next: row.view })}
-                    className={cn(
-                      'flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-meta transition-colors',
-                      isActive
-                        ? 'bg-background text-foreground shadow-sm ring-1 ring-inset ring-border-soft'
-                        : 'text-foreground hover:bg-background',
-                      isFocused && !isActive && 'bg-background text-foreground',
-                    )}
                   >
-                    <span
-                      aria-hidden
+                    <SelectableRow
+                      selected={isActive}
+                      isPressed={isActive}
+                      onClick={() => selectView({ next: row.view })}
                       className={cn(
-                        'size-1.5 shrink-0 rounded-full ring-1 ring-inset',
-                        isActive
-                          ? cn('bg-primary-solid', tintClasses('primary').ringStrong)
-                          : 'bg-transparent ring-transparent',
+                        'items-center gap-2 px-2 py-2 text-meta text-foreground',
+                        isFocused && !isActive && 'bg-hover',
                       )}
-                    />
-                    {row.commit != null ? (
-                      <>
-                        <span className="shrink-0 font-mono text-meta text-muted-foreground">
-                          {row.commit.shortSha}
-                        </span>
-                        <TruncatedText className="min-w-0 flex-1 truncate">
-                          {row.commit.subject}
-                        </TruncatedText>
-                        {row.commit.pushed && (
-                          <Chip
-                            tone="neutral"
-                            kind="state"
-                            bordered={false}
-                            label="pushed"
-                            className="shrink-0"
-                          />
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          'size-1.5 shrink-0 rounded-full ring-1 ring-inset',
+                          isActive
+                            ? cn('bg-primary-solid', tintClasses('primary').ringStrong)
+                            : 'bg-transparent ring-transparent',
                         )}
-                        <span className="shrink-0 text-meta text-faint-foreground">
-                          {formatAdaptiveAge({ at: row.commit.timestamp * 1000, now })}
-                        </span>
-                      </>
-                    ) : (
-                      <span className="min-w-0 flex-1 truncate">{row.label}</span>
-                    )}
-                  </button>
+                      />
+                      {row.commit != null ? (
+                        <>
+                          <span className="shrink-0 font-mono text-meta text-muted-foreground">
+                            {row.commit.shortSha}
+                          </span>
+                          <TruncatedText className="min-w-0 flex-1 truncate">
+                            {row.commit.subject}
+                          </TruncatedText>
+                          {row.commit.pushed && (
+                            <Chip
+                              tone="neutral"
+                              kind="state"
+                              bordered={false}
+                              label="pushed"
+                              className="shrink-0"
+                            />
+                          )}
+                          <span className="shrink-0 text-meta text-faint-foreground">
+                            {formatAdaptiveAge({ at: row.commit.timestamp * 1000, now })}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="min-w-0 flex-1 truncate">{row.label}</span>
+                      )}
+                    </SelectableRow>
+                  </div>
                 );
               })}
             </div>

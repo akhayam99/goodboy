@@ -88,7 +88,7 @@ export const FindBar = ({
       data-placement={placement}
       className={cn(
         FLOATING_SURFACE,
-        'flex h-10 w-90 max-w-full items-center gap-tight px-tight motion-safe:animate-popover-in',
+        'flex h-10 w-90 max-w-full items-center gap-tight px-default motion-safe:animate-popover-in rounded-full',
         PLACEMENT_CLASSES[placement],
       )}
     >

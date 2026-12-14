@@ -13,7 +13,7 @@ export const ArtifactLoadFailed = ({ label, onRetry }: Props) => (
       role="alert"
       title={`Couldn't load ${label}`}
       actions={
-        <Button size="sm" onClick={onRetry}>
+        <Button size="sm" variant="secondary" onClick={onRetry}>
           Retry
         </Button>
       }

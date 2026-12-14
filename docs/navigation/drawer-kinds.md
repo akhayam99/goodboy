@@ -235,8 +235,8 @@ group if needed).
 A Tasks record opens in the studio's `DrawerColumn` beside the list on the reader
 tier (`InboxStudioLayout` passes `sizing: 'reader'` through `useStudioDrawer`); a
 window too narrow lifts the pane over the list. Open in the pane header puts the
-record at the 720 measure in place of the list (`TaskFullPage`), claiming the band
-with Tasks › its key (`StudioTrail`). Escape closes the record before the studio.
+record on the page column in place of the list (`TaskFullPage`), claiming the band
+with Tasks › its key (`StudioTrail`), so the crumbs and the record share one left edge. Escape closes the record before the studio.
 
 ## Conversation
 

@@ -88,7 +88,9 @@ and `Divider`, and the pane frame built from them. `PaneShell` lives at
 header and body share one `PageColumn` with the session trail band above it. It has one `h1` per surface.
 `meta` holds counts and totals in `tabular-nums` on one muted line 4px under the
 title row, never a control. The title row is fixed (`h-8`, centred, no wrap): a long
-title truncates and the actions never drop under it. A record title passes
+title truncates and the actions never drop under it. Its right end always reads
+the page actions, then the help button, then the close of a studio, so close is
+the last control on every page. A record title passes
 `isWrapping` and wraps instead, on a row of at least 32px (`RecordHeader`). The pane
 owns the gap below the header, and children add no top margins. The root is
 `@container min-w-0 flex-1` in every scroll mode, so inside a flex row such as

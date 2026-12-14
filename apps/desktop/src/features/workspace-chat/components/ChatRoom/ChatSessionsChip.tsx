@@ -38,7 +38,7 @@ export const ChatSessionsChip = ({ entries, stage, onOpen }: Props) => {
           aria-expanded={dropdown.open}
           aria-label={`${label}: ${CHAT_SESSIONS_LABEL}`}
           className={cn(
-            'flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 text-chip text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground',
+            'flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 text-chip text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground',
             FOCUS_RING,
             dropdown.open && 'bg-hover text-foreground',
           )}

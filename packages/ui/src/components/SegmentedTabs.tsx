@@ -12,6 +12,7 @@ import { IconButton } from './IconButton';
 import { tabBadgeOf } from './tabBadgeOf';
 import { moveTabFocus } from './tabListKeys';
 import { segmentTabClassName } from '../segmentTabClassName';
+import { useTabFill } from './PageTabs/useTabFill';
 
 export type SegmentedTabOption<T extends string = string> = {
   readonly value: T;
@@ -76,6 +77,12 @@ export const SegmentedTabs = <T extends string>({
 }: Props<T>) => {
   const tablistRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
+  const segmentFill = useTabFill({
+    tablistRef,
+    viewportRef: tablistRef,
+    selectedValue: value,
+    signature: options.map((option) => `${option.value}|${option.label}`).join('\n'),
+  });
 
   if (variant === 'card') {
     return (
@@ -103,6 +110,8 @@ export const SegmentedTabs = <T extends string>({
   const hasNodes = options.some((option) => option.node !== undefined);
   const hasCloses = options.some((option) => option.onClose !== undefined);
   const isOwnedList = hasNodes || hasCloses;
+  const isSliding = !isOwnedList && options.every((option) => option.accent == null);
+  const slide = isSliding ? segmentFill.fill : null;
   const tabIdOf = ({ value }: TabIdParams): string => `${baseId}-${value}`;
   const ownedIds = options
     .filter((option) => option.node === undefined)
@@ -115,13 +124,24 @@ export const SegmentedTabs = <T extends string>({
       aria-label={isOwnedList ? undefined : ariaLabel}
       data-size={step}
       className={cn(
-        'gap-0.5 rounded-md bg-fill p-0.5',
+        'material-well relative gap-0.5 rounded-full bg-fill p-0.5',
         SEGMENTED_FRAME_CLASSES[step],
         fill ? 'grid w-full' : 'inline-flex w-fit items-center',
         className,
       )}
       style={gridStyle}
     >
+      {slide === null ? null : (
+        <span
+          aria-hidden
+          data-slot="segment-fill"
+          data-animated={segmentFill.isAnimated}
+          style={{ translate: `${slide.left}px 0`, width: slide.width }}
+          className="pointer-events-none absolute inset-y-0.5 left-0 flex data-[animated=true]:transition-[translate,width] data-[animated=true]:duration-settle data-[animated=true]:ease-settle"
+        >
+          <span className="material-lens flex-1 border border-border bg-segment-active rounded-full" />
+        </span>
+      )}
       {isOwnedList && ownedIds.length > 0 ? (
         <div
           role="tablist"
@@ -185,7 +205,8 @@ export const SegmentedTabs = <T extends string>({
               onKeyDown={(event) => moveTabFocus({ event, index, options, tablistRef, onChange })}
               style={activeStyle}
               className={cn(
-                segmentTabClassName({ isActive, step }),
+                segmentTabClassName({ isActive: isActive && slide === null, step }),
+                isActive && slide !== null && 'text-foreground hover:bg-transparent',
                 fill && 'w-full',
                 FOCUS_RING,
                 option.disabled === true &&

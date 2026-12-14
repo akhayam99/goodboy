@@ -45,7 +45,7 @@ export const AllFilesRow = ({
 }: Props) => {
   const { entry } = row;
   const frame = cn(
-    'relative list-none rounded-sm',
+    'relative list-none rounded-md',
     isCursor && isTreeFocused && 'ring-2 ring-inset ring-focus-ring',
   );
   const lane = { paddingLeft: treeIndentPx({ depth: row.depth }), height: ALL_FILES_ROW_PX };

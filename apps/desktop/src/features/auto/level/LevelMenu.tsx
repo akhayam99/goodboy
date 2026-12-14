@@ -85,15 +85,19 @@ export const LevelMenu = ({
       {pullRequestFrom === null ? null : (
         <p
           data-level-pull-request={shown}
-          className="flex items-center gap-2 px-2 text-meta text-muted-foreground"
+          className="flex items-start gap-2 px-2 text-meta text-muted-foreground"
         >
-          <GitPullRequestArrow size={ICON_SIZE.row} aria-hidden />
+          <span className="flex h-[1lh] shrink-0 items-center">
+            <GitPullRequestArrow size={ICON_SIZE.row} aria-hidden />
+          </span>
           {pullRequestLineOf({ level: shown, from: pullRequestFrom })}
         </p>
       )}
       {reach === null ? null : (
-        <p className="flex items-center gap-2 px-2 text-meta text-muted-foreground">
-          <GitPullRequestArrow size={ICON_SIZE.row} aria-hidden />
+        <p className="flex items-start gap-2 px-2 text-meta text-muted-foreground">
+          <span className="flex h-[1lh] shrink-0 items-center">
+            <GitPullRequestArrow size={ICON_SIZE.row} aria-hidden />
+          </span>
           {reach}
         </p>
       )}

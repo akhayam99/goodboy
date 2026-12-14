@@ -378,6 +378,31 @@ const braceBlockOf = ({ css, selector }) => {
 };
 
 const COLOR_DECLARATION = /^\s*(--color-[a-z0-9-]+)\s*:\s*([^;]+);/gm;
+const DESKTOP_ONLY_RULE = 'data-material';
+
+const themeColorCountOf = ({ css }) => {
+  const selectors = [];
+  let pending = '';
+  let total = 0;
+  for (const line of css.split('\n')) {
+    const isDeclaration = /^\s*--color-[a-z0-9-]+\s*:/.test(line);
+    if (isDeclaration && !selectors.some((selector) => selector.includes(DESKTOP_ONLY_RULE))) {
+      total += 1;
+    }
+    const selector = `${pending} ${line}`;
+    const isRuleEdge = line.includes('{') || line.includes('}') || line.trim().endsWith(';');
+    pending = isRuleEdge ? '' : selector;
+    const opens = line.split('{').length - 1;
+    const closes = line.split('}').length - 1;
+    for (let index = 0; index < opens; index += 1) {
+      selectors.push(selector);
+    }
+    for (let index = 0; index < closes; index += 1) {
+      selectors.pop();
+    }
+  }
+  return total;
+};
 
 const declarationsOf = ({ block }) => {
   const declared = new Map();
@@ -483,7 +508,7 @@ export const tokensOf = ({ root }) => {
   const lightMore = declarationsOf({
     block: braceBlockOf({ css, selector: "html[data-theme='light'][data-contrast='more']" }),
   });
-  const declaredTotal = [...css.matchAll(COLOR_DECLARATION)].length;
+  const declaredTotal = themeColorCountOf({ css });
   const parsedTotal = dark.size + light.size + darkMore.size + lightMore.size;
   if (declaredTotal !== parsedTotal) {
     throw new Error(

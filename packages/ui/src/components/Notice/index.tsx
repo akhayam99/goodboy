@@ -5,6 +5,7 @@ import { FOCUS_RING } from '../../focusRing';
 import { ICON_SIZE, ICON_WEIGHT } from '../../iconSize';
 import { FLOATING_SURFACE } from '../../floatingSurface';
 import { tintClasses } from '../../tint';
+import { Reveal } from '../Reveal';
 import { ScrollFade } from '../ScrollFade';
 
 export type NoticeTone = 'danger' | 'warning' | 'info' | 'success';
@@ -34,8 +35,8 @@ const TONE_ICON = {
 
 const PLACEMENT_SURFACE = {
   transcript: 'bg-transparent py-2 pl-4 pr-3',
-  inline: 'rounded-md bg-subtle p-default',
-  banner: 'rounded-md bg-subtle p-default',
+  inline: 'material-pane rounded-md bg-subtle p-default',
+  banner: 'material-pane rounded-md bg-subtle p-default',
   floating: cn(FLOATING_SURFACE, 'p-default'),
 } as const satisfies Record<NoticePlacement, string>;
 
@@ -148,18 +149,22 @@ export const Notice = ({
               Details
             </button>
           )}
-          {hasDetail && isDetailOpen && (
-            <ScrollFade
-              fadeFrom="background"
-              className="max-h-48 w-full rounded-md border border-border-soft bg-background"
-            >
-              <pre
-                id={detailId}
-                className="whitespace-pre-wrap break-words px-3 py-2 text-code text-muted-foreground"
-              >
-                {detail}
-              </pre>
-            </ScrollFade>
+          {hasDetail && (
+            <div className="w-full min-w-0 empty:hidden">
+              <Reveal open={isDetailOpen}>
+                <ScrollFade
+                  fadeFrom="background"
+                  className="max-h-48 w-full rounded-md border border-border-soft bg-background"
+                >
+                  <pre
+                    id={detailId}
+                    className="whitespace-pre-wrap break-words px-3 py-2 text-code text-muted-foreground"
+                  >
+                    {detail}
+                  </pre>
+                </ScrollFade>
+              </Reveal>
+            </div>
           )}
           {hasContent({ node: children }) && <div className="w-full">{children}</div>}
         </div>

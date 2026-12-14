@@ -100,7 +100,10 @@ export const BranchRow = ({
           />
         </Tooltip>
       </span>
-      <span data-cell="age" className="text-right text-meta tabular-nums text-muted-foreground">
+      <span
+        data-cell="age"
+        className="whitespace-nowrap text-right text-meta tabular-nums text-muted-foreground"
+      >
         {age}
       </span>
       <span data-cell="action" className="row-actions flex justify-end">

@@ -70,8 +70,8 @@ export const PageTabs = <T extends string>({ options, value, onChange, ariaLabel
             aria-hidden
             data-slot="page-tabs-fill"
             data-animated={isAnimated}
-            style={{ left: fill.left, width: fill.width }}
-            className="pointer-events-none absolute top-1 h-7 rounded-sm bg-selected data-[animated=true]:transition-[left,width] data-[animated=true]:duration-base data-[animated=true]:ease-enter"
+            style={{ translate: `${fill.left}px 0`, width: fill.width }}
+            className="material-raised pointer-events-none absolute left-0 top-1 h-7 rounded-full bg-selected data-[animated=true]:transition-[translate,width] data-[animated=true]:duration-settle data-[animated=true]:ease-settle"
           />
         )}
         {options.map((option, index) => {
@@ -94,7 +94,7 @@ export const PageTabs = <T extends string>({ options, value, onChange, ariaLabel
                 onClick={() => onChange(option.value)}
                 onKeyDown={(event) => moveTabFocus({ event, index, options, tablistRef, onChange })}
                 className={cn(
-                  'relative flex max-w-[200px] shrink-0 items-center gap-2 rounded-sm px-3 text-ui motion-safe:transition-colors',
+                  'relative flex max-w-[200px] shrink-0 items-center gap-2 rounded-full px-3 text-ui motion-safe:transition-colors',
                   isActive
                     ? 'text-foreground [&_[data-muted-count]]:text-muted-foreground'
                     : 'text-muted-foreground hover:bg-hover hover:text-foreground',

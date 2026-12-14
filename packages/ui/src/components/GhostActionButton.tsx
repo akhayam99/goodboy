@@ -50,7 +50,7 @@ export const GhostActionButton = ({
         disabled={disabled || isBusy}
         onClick={onClick}
         className={cn(
-          'inline-flex min-h-7 items-center gap-1 rounded-md px-2 text-meta font-semibold transition-colors',
+          'inline-flex min-h-7 items-center gap-1 rounded-full px-2 text-meta font-semibold transition-colors',
           FOCUS_RING,
           'disabled:pointer-events-none disabled:text-disabled-foreground',
           tone === 'neutral'

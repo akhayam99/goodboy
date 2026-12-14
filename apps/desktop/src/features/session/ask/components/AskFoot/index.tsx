@@ -14,7 +14,7 @@ export const AskFoot = ({ session }: Props) => {
     return null;
   }
   return (
-    <div data-overview-ask="" className="sticky bottom-0 z-10 bg-background">
+    <div data-overview-ask="" className="material-veil sticky bottom-0 z-10 bg-background">
       <AskFootBody session={session} />
     </div>
   );
