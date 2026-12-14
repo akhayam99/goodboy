@@ -406,9 +406,9 @@ export const DiffViewSelector = ({
                     className={cn(
                       'flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-meta transition-colors',
                       isActive
-                        ? 'bg-background text-foreground shadow-sm ring-1 ring-inset ring-border-soft'
-                        : 'text-foreground hover:bg-background',
-                      isFocused && !isActive && 'bg-background text-foreground',
+                        ? 'material-raised bg-selected text-foreground'
+                        : 'text-foreground hover:bg-hover',
+                      isFocused && !isActive && 'bg-hover text-foreground',
                     )}
                   >
                     <span
