@@ -120,7 +120,7 @@ export const buttonClasses = ({
     PRESS_MOTION,
     variantClassesOf({ variant, intent }),
     BUTTON_SIZE_CLASSES[size],
-    !hasOwnShape && 'in-data-[material=glass]:rounded-full',
+    !hasOwnShape && 'rounded-full',
   );
 
 export const Button = ({

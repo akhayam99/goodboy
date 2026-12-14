@@ -1,6 +1,6 @@
 import { Check } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../conceptIcons';
-import { cn, ICON_SIZE } from '@goodboy/ui';
+import { cn, ICON_SIZE, SelectableRow } from '@goodboy/ui';
 import { PROVIDER_BRAND } from '../../../features/providers/components/provider-brand';
 import { PROVIDER_LABEL } from '../../../features/providers/providerLabel';
 import { AUTO_LABEL } from './AutoTriggerLabel';
@@ -33,17 +33,12 @@ export const RecommendationRow = ({
   const shownLabel = isAuto ? AUTO_LABEL : label;
   return (
     <div className="flex flex-col gap-1">
-      <button
-        type="button"
+      <SelectableRow
+        selected={active}
+        isPressed={active}
         onClick={onSelect}
-        aria-pressed={active}
-        aria-label={isAuto ? `${AUTO_LABEL}, now ${summary}` : `${label} ${summary}`}
-        className={cn(
-          'flex w-full items-center justify-between gap-2 px-3 py-2 text-meta transition-colors',
-          active
-            ? 'bg-selected text-foreground'
-            : 'text-muted-foreground hover:bg-hover hover:text-foreground',
-        )}
+        ariaLabel={isAuto ? `${AUTO_LABEL}, now ${summary}` : `${label} ${summary}`}
+        className="items-center justify-between gap-2 rounded-none px-3 py-2 text-meta"
       >
         <span className="flex shrink-0 items-center gap-2">
           {isAuto ? (
@@ -79,7 +74,7 @@ export const RecommendationRow = ({
             <TriggerLabel provider={routing.provider} label={routing.label} />
           )}
         </span>
-      </button>
+      </SelectableRow>
       {reason != null && reason !== '' ? (
         <p className="px-3 pb-1 text-meta text-muted-foreground">{reason}</p>
       ) : null}

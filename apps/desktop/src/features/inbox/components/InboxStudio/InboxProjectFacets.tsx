@@ -54,7 +54,7 @@ export const InboxProjectFacets = ({ projects, filters, counts, note, onFiltersC
           aria-expanded={isShowingEmpty}
           onClick={() => setIsShowingEmpty((current) => !current)}
           className={cn(
-            'self-start rounded-md px-2 py-1 text-meta text-faint-foreground hover:bg-hover hover:text-muted-foreground',
+            'self-start rounded-full px-2 py-1 text-meta text-faint-foreground hover:bg-hover hover:text-muted-foreground',
             FOCUS_RING,
           )}
         >

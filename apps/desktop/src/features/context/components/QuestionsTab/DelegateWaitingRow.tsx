@@ -41,7 +41,7 @@ export const DelegateWaitingRow = ({ onOpen, onTakeBack }: Props) => (
         data-testid="delegate-take-back"
         onClick={onTakeBack}
         className={cn(
-          'shrink-0 rounded-md px-2 py-1 text-chip text-muted-foreground',
+          'shrink-0 rounded-full px-2 py-1 text-chip text-muted-foreground',
           'transition-[color,background-color] duration-150',
           'hover:bg-hover hover:text-foreground',
           FOCUS_RING,

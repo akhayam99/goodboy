@@ -124,7 +124,7 @@ export const SegmentedTabs = <T extends string>({
       aria-label={isOwnedList ? undefined : ariaLabel}
       data-size={step}
       className={cn(
-        'material-well relative gap-0.5 rounded-md bg-fill p-0.5 in-data-[material=glass]:rounded-full',
+        'material-well relative gap-0.5 rounded-full bg-fill p-0.5',
         SEGMENTED_FRAME_CLASSES[step],
         fill ? 'grid w-full' : 'inline-flex w-fit items-center',
         className,
@@ -139,7 +139,7 @@ export const SegmentedTabs = <T extends string>({
           style={{ translate: `${slide.left}px 0`, width: slide.width }}
           className="pointer-events-none absolute inset-y-0.5 left-0 flex data-[animated=true]:transition-[translate,width] data-[animated=true]:duration-settle data-[animated=true]:ease-settle"
         >
-          <span className="material-lens flex-1 rounded-sm border border-border bg-segment-active in-data-[material=glass]:rounded-full" />
+          <span className="material-lens flex-1 border border-border bg-segment-active rounded-full" />
         </span>
       )}
       {isOwnedList && ownedIds.length > 0 ? (

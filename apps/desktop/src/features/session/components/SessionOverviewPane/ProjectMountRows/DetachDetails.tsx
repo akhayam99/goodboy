@@ -21,7 +21,7 @@ export const DetachDetails = ({ projectName, details, isBusy, onKeepFiles }: Pro
         aria-label={`Removal details for ${projectName}`}
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-fit items-center gap-1 rounded-md px-1 py-0.5 text-chip text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground"
+        className="flex w-fit items-center gap-1 rounded-full px-1 py-0.5 text-chip text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground"
       >
         <Chevron size={ICON_SIZE.mark} aria-hidden />
         Details

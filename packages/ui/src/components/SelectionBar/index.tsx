@@ -167,7 +167,7 @@ export const SelectionBar = ({
           aria-label={ariaLabel ?? `${count} selected`}
           className={cn(
             FLOATING_SURFACE,
-            'flex max-w-full flex-wrap items-center gap-x-4 gap-y-2 py-1 pl-1 pr-2 motion-safe:animate-studio-in in-data-[material=glass]:rounded-full',
+            'flex max-w-full flex-wrap items-center gap-x-4 gap-y-2 py-1 pl-1 pr-2 motion-safe:animate-studio-in rounded-full',
           )}
         >
           <span className="flex items-center gap-2">
@@ -187,7 +187,7 @@ export const SelectionBar = ({
                   type="button"
                   onClick={onSelectAll}
                   className={cn(
-                    'whitespace-nowrap rounded-md px-2 py-1 text-meta text-muted-foreground hover:bg-hover hover:text-foreground motion-safe:transition-colors in-data-[material=glass]:rounded-full',
+                    'whitespace-nowrap rounded-full px-2 py-1 text-meta text-muted-foreground hover:bg-hover hover:text-foreground motion-safe:transition-colors',
                     FOCUS_RING,
                   )}
                 >

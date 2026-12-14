@@ -62,7 +62,7 @@ describe('Chip', () => {
       expect.arrayContaining(['h-5', 'rounded-full', 'text-chip']),
     );
     expect(classesOf('reference').split(' ')).toEqual(
-      expect.arrayContaining(['h-6', 'rounded-md', 'text-meta']),
+      expect.arrayContaining(['h-6', 'rounded-full', 'text-meta']),
     );
     expect(classesOf('id').split(' ')).toEqual(
       expect.arrayContaining(['h-5', 'rounded-sm', 'font-mono']),
@@ -113,7 +113,7 @@ describe('Chip', () => {
 
     const chip = screen.getByRole('button', { name: 'Context' });
     expect(chip.className).toContain('h-6');
-    expect(chip.className).toContain('rounded-md');
+    expect(chip.className.split(' ')).toContain('rounded-full');
   });
 
   it('gives a button chip the focus ring and a tone hover instead of fading', () => {

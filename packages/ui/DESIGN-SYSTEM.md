@@ -136,8 +136,8 @@ inner highlight, so the edge never reads double) and its radius grows to 14px.
 A closed detail panel drops the shadow, so nothing bleeds from a zero width
 frame. Every button, every icon button, menu triggers, the search field,
 quiet select triggers, the find bar, the selection bar, reference chips, the segmented track and its
-segments, the page tabs and the top bar search turn to capsules
-(`in-data-[material=glass]:rounded-full`, so the radius changes only in glass).
+segments, the page tabs and the top bar search are capsules (`rounded-full`) in
+both materials: glass changes the fill and the light, never the shape.
 A button that draws its own radius (a tile, a card) keeps it. A studio closes
 with the same icon-only X as a session page, never a worded Close.
 
@@ -206,7 +206,8 @@ it sits on (white 6% in dark, ink 6% in light), so a neutral chip or a
 skeleton moves the right way on any surface. The secondary button paints
 `button-secondary`: `fill` in dark, white with `shadow-xs` (its
 `shadow-button-secondary`) in light, so it stands on the page instead of
-sinking into it. `idle` is
+sinking into it. In glass it stays see-through in both themes (white 7% in dark,
+ink 6% in light) and its rim and shadow lift it. `idle` is
 the single grey for "not yet" and "off": pending and queued dots, an off switch
 track, inactive bars. States that share it differ by shape (filled, ring,
 dash), never by another opacity.
@@ -886,9 +887,9 @@ Bare `rounded` comes out at 3.75px on the 15px root, so it is always written
 | --------------- | ----- | -------------------------------------------------------------------- |
 | `rounded-frame` | 10px  | only the content sheet and the right drawer container; 14px in glass |
 | `rounded-lg`    | 8px   | surfaces: cards, popovers, menus, bands, notices, toasts             |
-| `rounded-md`    | 6px   | controls: buttons, inputs, triggers, icon buttons, sidebar rows      |
+| `rounded-md`    | 6px   | inputs, sidebar rows; buttons, triggers and chips are `rounded-full` |
 | `rounded-sm`    | 4px   | role pill, kbd, inline code, checkbox, rows inside a popover         |
-| `rounded-full`  | n/a   | avatars, nodes, status bars, thumbs                                  |
+| `rounded-full`  | n/a   | buttons, icon buttons, triggers, chips, segments, page tabs, avatars |
 
 ## Elevation
 

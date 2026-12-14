@@ -66,7 +66,7 @@ describe('SearchField', () => {
     const input = screen.getByRole('searchbox', { name: 'Search scripts' });
     expect(classesOf(input)).toContain('text-ui');
     expect(classesOf(fieldOf({ input }))).toEqual(
-      expect.arrayContaining(['h-7', 'rounded-md', 'border']),
+      expect.arrayContaining(['h-7', 'rounded-full', 'border']),
     );
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
   });

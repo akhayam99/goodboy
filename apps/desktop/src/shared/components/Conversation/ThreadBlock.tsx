@@ -95,7 +95,7 @@ export const ThreadBlock = ({ thread, source, model, isHeadContinuation }: Props
                 type="button"
                 onClick={() => setIsEarlierOpen(true)}
                 className={cn(
-                  'h-7 rounded-md px-2 text-chip text-muted-foreground hover:bg-hover hover:text-foreground',
+                  'h-7 rounded-full px-2 text-chip text-muted-foreground hover:bg-hover hover:text-foreground',
                   FOCUS_RING,
                 )}
               >

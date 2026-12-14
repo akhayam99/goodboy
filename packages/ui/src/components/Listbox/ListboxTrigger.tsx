@@ -47,7 +47,7 @@ const variantClasses = ({
   }
   if (variant === 'quiet') {
     return cn(
-      'gap-1 rounded-md in-data-[material=glass]:rounded-full',
+      'gap-1 rounded-full',
       QUIET_SIZE[size],
       disabled
         ? 'text-disabled-foreground'

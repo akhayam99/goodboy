@@ -81,7 +81,7 @@ export const IconButton = ({
         data-mark={mark}
         data-variant={variant}
         className={cn(
-          'relative inline-flex shrink-0 items-center justify-center rounded-md in-data-[material=glass]:rounded-full',
+          'relative inline-flex shrink-0 items-center justify-center rounded-full',
           ICON_BUTTON_SIZE_CLASSES[size],
           'text-muted-foreground',
           PRESS_MOTION,

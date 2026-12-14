@@ -103,7 +103,7 @@ describe('SegmentedTabs', () => {
     expect(screen.getByRole('tablist').className.split(' ')).toContain('h-7');
     screen.getAllByRole('tab').forEach((tab) => {
       expect(tab.className.split(' ')).toContain('h-6');
-      expect(tab.className).toContain('rounded-sm');
+      expect(tab.className.split(' ')).toContain('rounded-full');
     });
 
     rerender(
