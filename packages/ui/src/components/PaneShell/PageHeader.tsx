@@ -128,7 +128,7 @@ export const PageHeader = (props: PageHeaderProps) => {
             {props.toolbar != null ? (
               <div
                 data-slot="pane-toolbar"
-                className="flex min-h-9 min-w-0 flex-wrap items-center gap-tight"
+                className="flex min-h-9 min-w-0 flex-wrap items-center gap-tight empty:hidden"
               >
                 {props.toolbar}
               </div>
