@@ -13,6 +13,7 @@ import { monitorTrendOf } from './monitorTrendOf';
 import { learnedPortsKey } from './settingKeys';
 import { isMonitorDataSame } from './isMonitorDataSame';
 import { mergePortSnapshot } from './mergePortSnapshot';
+import { createPublishSessionCounts } from './publishSessionCounts';
 import { selectPortRows } from './selectPortRows';
 import type { SliceDeps } from '../../slice-types';
 
@@ -49,6 +50,7 @@ type QueueParams = {
 
 export const createMonitorRefresh = ({ set, get }: SliceDeps) => {
   const latest = createLatestOnly();
+  const publishSessionCounts = createPublishSessionCounts({ set, get });
   let inflight: Promise<void> | null = null;
   let isInflightNarrow = false;
   let isFullPending = false;
@@ -114,6 +116,7 @@ export const createMonitorRefresh = ({ set, get }: SliceDeps) => {
           }));
         },
       });
+      void publishSessionCounts().catch((error) => set({ monitorError: formatError(error) }));
       if (ports !== undefined) {
         return;
       }

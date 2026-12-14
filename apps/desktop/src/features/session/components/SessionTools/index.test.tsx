@@ -26,6 +26,7 @@ import {
   SESSION_ID,
   seedActivityRunScene,
 } from '../../../../app/components/MockScene/scenes/activityRunSeed';
+import { createPublishSessionCounts } from '../../../../store/slices/monitoring/publishSessionCounts';
 import { SessionTools } from '.';
 import { RAIL_TOOLS } from './sessionTools';
 
@@ -84,6 +85,9 @@ const processOf = ({ pid, cwd, cpu = 1 }: ProcessParams) => ({
   uid: 501,
   argsMasked: 'node server.js',
 });
+
+const publishCounts = (): Promise<void> =>
+  createPublishSessionCounts({ set: useAppStore.setState, get: useAppStore.getState })();
 
 const worktreeOf = (): string =>
   useAppStore.getState().sessionProjectMounts[SESSION_ID]?.[0]?.worktreePath ?? '';
@@ -185,6 +189,7 @@ describe('SessionTools', () => {
         { port: 5173, description: 'Vite' },
       ],
     });
+    await publishCounts();
     render(<SessionTools sessionId={SESSION_ID} />);
 
     await screen.findByTestId('tool-count');
@@ -212,10 +217,8 @@ describe('SessionTools', () => {
         isPlatformSupported: true,
       },
     });
+    await publishCounts();
     render(<SessionTools sessionId={SESSION_ID} />);
-    await act(async () => {
-      await import('../../../monitoring/sessionMonitorCountOf');
-    });
 
     expect(screen.queryByTestId('tool-count')).toBeNull();
     expect(toggle('monitoring').getAttribute('aria-label')).toBe('Monitoring');
@@ -232,6 +235,7 @@ describe('SessionTools', () => {
       monitorPinned: [{ port: 9000, description: 'Mock API' }],
       monitorHotStreaks: { '77:b': 36 },
     });
+    await publishCounts();
     render(<SessionTools sessionId={SESSION_ID} />);
 
     await screen.findByTestId('tool-count');

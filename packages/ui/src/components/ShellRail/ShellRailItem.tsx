@@ -11,16 +11,8 @@ import { SidebarRow } from './SidebarRow';
 import type { ShellRailItemProps } from './shellRailItemProps';
 import { ShellRailFormContext } from './shellRailFormContext';
 import { ShellRailRing } from './ShellRailRing';
-import type { ShellRailMark } from './shellRailMark';
-
-type MarkParams = {
-  readonly mark: ShellRailMark | null;
-};
 
 const LIT_TILE = 'bg-selected text-foreground hover:bg-selected';
-
-const isMarkShown = ({ mark }: MarkParams): boolean =>
-  mark !== null && (mark.kind !== 'count' || mark.count > 0);
 
 export const ShellRailItem = ({
   id,
@@ -76,7 +68,7 @@ export const ShellRailItem = ({
   const isInert = isCurrent && !canReselect;
   const isFaint = isQuiet && !isLit;
   const tinted = tint === undefined ? null : tintClasses(tint);
-  const isMarked = mark !== null && isMarkShown({ mark });
+  const isMarked = mark !== null && (mark.kind !== 'count' || mark.count > 0);
   const name = isMarked ? `${label}, ${mark.name}` : label;
   return (
     <span

@@ -82,7 +82,7 @@ export const OtherWorkspaceRow = ({
           </span>
         </span>
         {attention === null ? null : (
-          <WorkspaceAttentionMark count={attention.count} tone={attention.tone} variant="words" />
+          <WorkspaceAttentionMark count={attention.count} tone={attention.tone} />
         )}
         {hasUnread ? <StatusDot tone="warning" size="sm" title="Unread activity" /> : null}
         {digitShortcut === null ? null : <Kbd>{shortcutGlyphs(digitShortcut)}</Kbd>}

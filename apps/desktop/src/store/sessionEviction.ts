@@ -430,6 +430,7 @@ export const NON_SESSION_STATE_KEYS = [
   'monitorDiskError',
   'monitorPendingStops',
   'monitorLastStop',
+  'monitorSessionCounts',
   'monitoringViews',
   'terminalArchivedOpen',
   'undoStack',

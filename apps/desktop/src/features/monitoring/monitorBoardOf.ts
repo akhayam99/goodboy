@@ -32,6 +32,7 @@ export type MonitorBoard = {
   readonly split: SplitPortRows;
   readonly onPageRows: ReadonlyArray<PortRow>;
   readonly allItems: ReadonlyArray<MonitorItem>;
+  readonly sessionCounts: Readonly<Record<string, number>>;
   readonly processByPid: ReadonlyMap<number, MonitorProcess>;
 };
 
@@ -68,5 +69,12 @@ export const monitorBoardOf = ({
     ledgerBySpawn,
     mounts,
   });
-  return { split, onPageRows, allItems, processByPid };
+  const sessionCounts: Record<string, number> = {};
+  for (const item of allItems) {
+    const sessionId = item.mount?.sessionId;
+    if (sessionId !== undefined) {
+      sessionCounts[sessionId] = (sessionCounts[sessionId] ?? 0) + 1;
+    }
+  }
+  return { split, onPageRows, allItems, sessionCounts, processByPid };
 };

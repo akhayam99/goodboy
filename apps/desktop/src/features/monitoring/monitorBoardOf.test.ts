@@ -21,7 +21,7 @@ import { selectOwnedMounts } from '../../store/slices/monitoring/selectOwnedMoun
 import { selectPortRows } from '../../store/slices/monitoring/selectPortRows';
 import { monitorBoardOf } from './monitorBoardOf';
 import { sessionGroupsOf } from './sessionGroupsOf';
-import { sessionMonitorCountOf } from './sessionMonitorCountOf';
+import { createPublishSessionCounts } from '../../store/slices/monitoring/publishSessionCounts';
 
 let useAppStore: StoryStore;
 
@@ -97,18 +97,8 @@ const seedMonitoring = ({ hasPortsHere }: SeedParams): string => {
 
 const paneItemsOf = ({ sessionId }: PaneParams): number => {
   const state = useAppStore.getState();
-  const board = monitorBoardOf({
-    rows: selectPortRows(state),
-    pinned: state.monitorPinned,
-    hidden: state.monitorHidden,
-    scanned: state.monitorScanned,
-    snapshot: state.monitorSnapshot,
-    ledger: state.monitorLedger,
-    projects: state.projects,
-    mounts: selectOwnedMounts({ state }),
-  });
   const grouped = sessionGroupsOf({
-    items: board.allItems,
+    items: boardOf().allItems,
     sessions: state.sessions,
     projects: state.projects,
     diskOf: () => null,
@@ -119,29 +109,53 @@ const paneItemsOf = ({ sessionId }: PaneParams): number => {
     .reduce((sum, group) => sum + group.items.length, 0);
 };
 
-describe('sessionMonitorCountOf', () => {
+const boardOf = () => {
+  const state = useAppStore.getState();
+  return monitorBoardOf({
+    rows: selectPortRows(state),
+    pinned: state.monitorPinned,
+    hidden: state.monitorHidden,
+    scanned: state.monitorScanned,
+    snapshot: state.monitorSnapshot,
+    ledger: state.monitorLedger,
+    projects: state.projects,
+    mounts: selectOwnedMounts({ state }),
+  });
+};
+
+const countOf = ({ sessionId }: PaneParams): number => boardOf().sessionCounts[sessionId] ?? 0;
+
+describe('monitorBoardOf session counts', () => {
   it('equals the rows the pane lists under this session', () => {
     const sessionId = seedMonitoring({ hasPortsHere: true });
 
-    const count = sessionMonitorCountOf({ state: useAppStore.getState(), sessionId });
-
-    expect(count).toBe(2);
-    expect(count).toBe(paneItemsOf({ sessionId }));
+    expect(countOf({ sessionId })).toBe(2);
+    expect(countOf({ sessionId })).toBe(paneItemsOf({ sessionId }));
   });
 
-  it('draws no count when ports are open elsewhere and none belongs to this session', () => {
+  it('counts nothing when ports are open elsewhere and none belongs to this session', () => {
     const sessionId = seedMonitoring({ hasPortsHere: false });
 
-    expect(sessionMonitorCountOf({ state: useAppStore.getState(), sessionId })).toBe(0);
+    expect(countOf({ sessionId })).toBe(0);
     expect(paneItemsOf({ sessionId })).toBe(0);
   });
 
-  it('draws no count with no session, and none before the first snapshot', () => {
+  it('counts nothing before the first snapshot', () => {
     const sessionId = seedMonitoring({ hasPortsHere: true });
-
-    expect(sessionMonitorCountOf({ state: useAppStore.getState(), sessionId: null })).toBe(0);
-
     useAppStore.setState({ monitorSnapshot: null });
-    expect(sessionMonitorCountOf({ state: useAppStore.getState(), sessionId })).toBe(0);
+
+    expect(countOf({ sessionId })).toBe(0);
+  });
+
+  it('publishes the counts into the store once the snapshot has landed', async () => {
+    const sessionId = seedMonitoring({ hasPortsHere: true });
+    const publish = createPublishSessionCounts({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+    });
+
+    await publish();
+
+    expect(useAppStore.getState().monitorSessionCounts[sessionId]).toBe(2);
   });
 });

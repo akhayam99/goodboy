@@ -27,6 +27,7 @@ export type MonitoringSliceState = {
   readonly monitorDiskError: string | null;
   readonly monitorPendingStops: Readonly<Record<number, PendingStop>>;
   readonly monitorLastStop: LastStop | null;
+  readonly monitorSessionCounts: Readonly<Record<string, number>>;
 };
 
 export const monitoringInitialState: MonitoringSliceState = {
@@ -46,4 +47,5 @@ export const monitoringInitialState: MonitoringSliceState = {
   monitorDiskError: null,
   monitorPendingStops: {},
   monitorLastStop: null,
+  monitorSessionCounts: {},
 };

@@ -62,10 +62,10 @@ tooltips open upward and their captions follow the footer's own `@container/foot
   (`toolCountOf`, `ToolCountMark`), warning when a pinned port is down, a process stayed
   hot, one uses over 2 GB or a port is in use in two worktrees (`monitoringAttentionOf`);
   with nothing listed a down pin shows a warning `StatusDot` instead (`tool-warning`),
-  since a zero badge draws nothing. Count and fact come from `sessionMonitorCountOf`,
-  which builds the pane's own items (`monitorBoardOf`, the function `useMonitoringModel`
-  lists from) and keeps the ones mounted on this session, so a port open elsewhere on the
-  Mac never numbers a pane that shows nothing for the session. The left door and the
+  since a zero badge draws nothing. The rail reads `monitorSessionCounts`, which the
+  monitoring refresh fills after each scan from `monitorBoardOf`'s `sessionCounts`, the function `useMonitoringModel` lists from; it keeps the items
+  mounted on each session, so a port open elsewhere on the Mac never numbers a pane that
+  shows nothing for the session. The left door and the
   top bar keep the machine-wide `monitoringSignal` and say "on this Mac".
 - The signal dot anchors to the 16px glyph (`tool-glyph`,
   `TOOL_CORNER_SLOT`), at its top end; a count sits inline after the name. A dot sits with any state and keeps its
