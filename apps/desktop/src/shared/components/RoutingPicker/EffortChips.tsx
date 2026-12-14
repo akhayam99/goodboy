@@ -27,7 +27,7 @@ export const EffortChips = ({ axis, value, canEdit, onPick }: Props) => (
     role="group"
     aria-label={axis.label}
     onKeyDown={(event) => moveWithArrows({ event, orientation: 'horizontal' })}
-    className="flex flex-1 flex-wrap justify-end gap-1 rounded-lg bg-background p-1"
+    className="flex flex-1 flex-wrap justify-end gap-1 rounded-lg bg-fill p-1"
   >
     {axis.levels.map(({ level, available: isAvailable }) => (
       <PickerChip
