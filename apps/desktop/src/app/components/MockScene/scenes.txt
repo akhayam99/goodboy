@@ -421,6 +421,12 @@ inbox
 inbox-source
 inbox-states
 integration-issue-focused
+lead-live-deciding
+lead-live-reading
+lead-live-rows
+lead-live-running
+lead-live-thinking
+lead-live-waiting
 lead-permission-wait
 lead-transcript-narrow-dark
 lead-transcript-narrow-light

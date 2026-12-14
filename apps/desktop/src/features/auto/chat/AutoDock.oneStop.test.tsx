@@ -61,7 +61,7 @@ describe('the one Stop of Auto', () => {
     });
     renderDock({ view });
 
-    screen.getByText('Implementer running, Tester queued');
+    expect(screen.getByRole('status').textContent).toBe('');
     expect(screen.queryByRole('button', { name: 'Change approach' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Stop run' }));
 

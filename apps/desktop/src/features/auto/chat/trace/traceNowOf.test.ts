@@ -6,7 +6,7 @@ import { traceNowOf } from './traceNowOf';
 import { traceSegmentsOf } from './traceSegmentsOf';
 
 describe('traceNowOf', () => {
-  it('reads the step, the total of the plan and how many run', () => {
+  it('names the trace segment that has an agent running', () => {
     const steps = Array.from({ length: 10 }, (_, i) => ({ id: String(i + 1), title: `t${i + 1}` }));
     const segments = traceSegmentsOf({
       view: aView({
@@ -19,12 +19,7 @@ describe('traceNowOf', () => {
       }),
     });
 
-    expect(traceNowOf({ segments })).toMatchObject({
-      step: 7,
-      total: 10,
-      runningCount: 2,
-      sentence: '2 agents working, 1 of 12 done',
-    });
+    expect(traceNowOf({ segments })?.segmentKey).toBe(segments[0]?.key);
   });
 
   it('says nothing when no agent runs', () => {

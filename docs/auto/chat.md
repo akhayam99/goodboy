@@ -238,8 +238,7 @@ plan's agents). The trace numbers nothing itself.
   stored).
 - The trace sits where its first agent's batch was launched, as the cards do
   (`traceInsertionOf`), and takes the plan approval line of its replies.
-- While an agent runs, the live row of the dock is the one strip above the composer (`DockLiveLine`). **Open plan** (a settled plan) and **See notes** (notes changed) sit in it as quiet actions before **Show in chat** (`ConversationStop.extras`). Below 32rem of strip width (a container rule, not the window) two or more of them take a second line; **Stop run** stays beside the state text; when nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block. It says **Implementer is working, 1 of 3 done**, or **2 agents working, 1 of 10 done** (`traceNowOf`, `autoDockStopOf`) with **Show in chat**
-  (`ConversationStop.show`, `scrollToTrace`) beside **Stop run**.
+- While an agent runs, the strip above the composer holds only actions (`DockLiveLine`): **Stop run**, then **Open plan** (a settled plan), **See notes** (notes changed) and **Show in chat**, a quiet jump to the trace (`ConversationStop.extras`, `ConversationStop.show`, `scrollToTrace`). Below 32rem of strip width (a container rule, not the window) two or more of them take a second line. It says no state text: that lives in the live row at the end of the chat. When nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block.
 
 ## The dock
 
@@ -297,21 +296,40 @@ and the next step's **Continue** is secondary.
 
 ### The live row
 
-Without a plan the dock folds to the live row (`DockLiveLine`): what runs
-(**Implementer running, Tester queued**), its clock and one quiet **Stop run**
-for the Lead and its agents (`autoDockStopOf`). Esc twice presses it.
+While the Lead works, one live row sits under the last message of the chat
+(`AutoLiveRowView`, placed by `useAutoLiveRow` as a tail insertion). It says
+the most specific live fact and changes as the Lead works: what the Lead's tool
+does (**Reading checkout.ts**, **Running pnpm test**), else **Thinking** or
+**Writing the answer**, else what the phase is (**Deciding what to do next**,
+**Starting agents**, **Waiting for Implementer and Reviewer**, **The Lead is
+reading the results**, a refused hand over in the user voice). A clock and the
+glyph of the live state sit beside it (`TailClock`, `TailGlyph`). The row goes
+away when the next message lands, when the tree rests, stops, waits at the limit
+or fails, and it asks nothing: those states keep their dock block.
 
-- It sits outside the dock's scroll, so a long ask never pushes Stop away, with
-  **Esc again to stop** beside it. At the limit and on a failed tree Stop stays
-  here and the limit row keeps only the moves.
+- The text comes from `autoLiveRowOf`: the tool and thinking phrases from
+  `workingPhraseOf` and `livePhraseOf`, the phase phrases from `waitingTextOf`.
+  No second phrase mapper.
+- The status is said once. The strip above the composer keeps **Stop run** and
+  its quiet actions, never the sentence or the clock (`autoDockStopOf` returns
+  an empty sentence). With the stop in the page head and no action to show, the
+  strip is not drawn (`DockLiveLine`).
+- Stop is one button for the Lead and its agents (`autoDockStopOf`). Esc twice
+  presses it, with **Esc again to stop** beside it. At the limit and on a failed
+  tree Stop stays in the strip and the limit row keeps only the moves.
 - Stop shows whenever a delegation is open, a plan that waits for approval and a
   blocked tree included (`openDelegationCountOf`). A tree stopped while the root
   was idle reads **Stopped by you** (`AutoDockLive`).
+- The row follows the end of the chat while the chat is scrolled to the bottom
+  (`useScrollPin` watches the content size).
+- The plain agent chat and the chat of an agent the Lead started still show
+  their live phrase in the strip above the composer.
 
 ### The state
 
-Auto's state is said once, in the dock (`AutoDock`, `AutoDockAttention`, phrases
-from `autoTreeLive`), never at the end of the chat. It covers what runs,
+Auto's attention state is said once, in the dock (`AutoDock`, `AutoDockAttention`,
+phrases from `autoTreeLive`). What runs is said once, in the live row at the end
+of the chat. The state covers what runs,
 **Starting agents**, **Reading the results**, **Deciding what to do next**, a
 refused hand over in the user voice, the limit line with **Raise to $10**,
 **Change limit** and **Stop run** ([limits.md](limits.md#at-the-limit)) plus a
@@ -325,8 +343,8 @@ chat, in the Tool calls drawer.
   (`answering`, `done`, `finished`) draws no tail and no Stop.
 - A failed Stop or Retry says why inline under the line, never only in the
   notifications.
-- While Auto's turn runs, the thread's thinking line speaks instead. No separate
-  strip lists running children.
+- While Auto's turn runs, the live row speaks with the tool or thinking phrase.
+  No separate strip lists running children.
 
 ## The composer
 

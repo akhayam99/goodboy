@@ -124,7 +124,10 @@ describe('the agents trace scenes', () => {
       screen.getByText('Sent more work to');
       expect(container.querySelector('[data-lead-edit]')).not.toBeNull();
       expect(container.querySelector('[data-sent-work]')).not.toBeNull();
-      screen.getByText(/is working, 1 of 3 done/);
+      expect(container.querySelector('[data-auto-live-row]')?.textContent).toMatch(/^Waiting for /);
+      expect(container.querySelector('[data-dock-live]')?.textContent ?? '').not.toMatch(
+        /Waiting for/,
+      );
       expect(container.querySelectorAll('[data-agent-node]')).toHaveLength(3);
     },
   );

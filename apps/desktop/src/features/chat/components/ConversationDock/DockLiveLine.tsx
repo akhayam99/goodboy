@@ -19,6 +19,9 @@ export const DockLiveLine = ({ live, stop, isStopArmed }: Props) => {
   const sentence = dockLiveSentenceOf({ live, stop });
   const extras = stop.extras ?? [];
   const actions = stop.show === undefined ? extras : [...extras, stop.show];
+  if (sentence === '' && actions.length === 0 && stop.isButtonInHead === true) {
+    return null;
+  }
   return (
     <div
       data-dock-row=""
@@ -38,18 +41,22 @@ export const DockLiveLine = ({ live, stop, isStopArmed }: Props) => {
               )}
             />
           )}
-          <span
-            role="status"
-            aria-label={NAMES.running}
-            className="min-w-0 truncate text-foreground"
-          >
-            {sentence}
-          </span>
-          <TailClock
-            startedAt={live.startedAt}
-            stepAgentId={live.stepAgentId}
-            isRunning={isStopIdle}
-          />
+          {sentence === '' ? null : (
+            <>
+              <span
+                role="status"
+                aria-label={NAMES.running}
+                className="min-w-0 truncate text-foreground"
+              >
+                {sentence}
+              </span>
+              <TailClock
+                startedAt={live.startedAt}
+                stepAgentId={live.stepAgentId}
+                isRunning={isStopIdle}
+              />
+            </>
+          )}
           <span className="flex-1" />
           {isStopArmed ? (
             <span
