@@ -314,7 +314,7 @@ describe('the Monitoring pane states', () => {
 
     renderPage();
 
-    await screen.findByRole('heading', { name: 'Monitoring needs macOS or Linux.' });
+    await screen.findByRole('heading', { name: 'Monitoring needs macOS or Linux' });
     screen.getByText("Windows isn't supported yet.");
   });
 

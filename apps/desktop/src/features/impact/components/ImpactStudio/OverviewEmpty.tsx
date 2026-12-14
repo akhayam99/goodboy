@@ -13,7 +13,7 @@ export const OverviewEmpty = ({ onStartSession }: Props) => (
     title="No finished sessions yet"
     description="A finished session shows what it shipped and how long it took."
     action={
-      <Button variant="secondary" size="sm" onClick={onStartSession}>
+      <Button onClick={onStartSession}>
         <Plus size={ICON_SIZE.control} aria-hidden />
         New session
       </Button>

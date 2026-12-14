@@ -12,7 +12,7 @@ export const BoardEmpty = () => (
       size="page"
       headingLevel={2}
       action={
-        <Button size="md" onClick={() => dispatchWindowEvent({ name: 'goodboy:new-session' })}>
+        <Button onClick={() => dispatchWindowEvent({ name: 'goodboy:new-session' })}>
           <Plus size={ICON_SIZE.control} aria-hidden />
           New session
         </Button>

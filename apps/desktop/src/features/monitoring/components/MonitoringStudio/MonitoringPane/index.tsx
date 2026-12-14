@@ -135,7 +135,7 @@ export const MonitoringPane = ({ model, memoryPrefix }: Props) => {
               <EmptyState
                 icon={CONCEPT_ICONS.monitoring}
                 tone={CONCEPT_TONE.monitoring}
-                title="Monitoring needs macOS or Linux."
+                title="Monitoring needs macOS or Linux"
                 description="Windows isn't supported yet."
                 size="page"
                 headingLevel={2}
@@ -148,7 +148,7 @@ export const MonitoringPane = ({ model, memoryPrefix }: Props) => {
               <EmptyState
                 icon={CONCEPT_ICONS.monitoring}
                 tone={CONCEPT_TONE.monitoring}
-                title="Nothing is running."
+                title="Nothing is running"
                 description="Start a script or open a terminal."
                 size="page"
                 headingLevel={2}
