@@ -79,7 +79,7 @@ export const WorkspaceTerminalFolderRow = ({ workspaceId }: Props) => {
     <div
       role="group"
       aria-label="Terminal folder"
-      className="flex h-8 min-w-0 items-center gap-2 px-2"
+      className="flex h-8 min-w-0 items-center gap-2 pl-2"
     >
       <Terminal size={ICON_SIZE.row} aria-hidden className="shrink-0 text-muted-foreground" />
       <span className="shrink-0 text-meta text-muted-foreground">Terminal folder</span>
