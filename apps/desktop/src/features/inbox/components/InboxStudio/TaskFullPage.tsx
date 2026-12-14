@@ -24,7 +24,7 @@ export const TaskFullPage = ({ identifier, onBack, children }: Props) => (
         { id: 'task', label: identifier, icon: CONCEPT_ICONS.inbox },
       ]}
     />
-    <PageColumn width="measure" className="flex min-h-0 flex-1 flex-col px-0 @max-[720px]:px-0">
+    <PageColumn className="flex min-h-0 flex-1 flex-col px-0 @max-[720px]:px-0">
       {children}
     </PageColumn>
   </div>
