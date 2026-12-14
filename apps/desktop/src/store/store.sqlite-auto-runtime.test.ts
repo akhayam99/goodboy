@@ -283,7 +283,9 @@ describe('the Auto runtime on the real store', () => {
       return result;
     });
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    for (let round = 0; round < 10; round += 1) {
+      await db.select('SELECT id FROM auto_trees');
+    }
 
     expect(isDone).toBe(false);
     expect(await db.select('SELECT id FROM auto_trees')).toHaveLength(0);

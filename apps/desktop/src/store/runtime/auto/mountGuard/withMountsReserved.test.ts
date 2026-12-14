@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { withMountsReserved } from './withMountsReserved';
 
-const pause = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 5));
+const pause = async (): Promise<void> => {
+  for (let turn = 0; turn < 5; turn += 1) {
+    await Promise.resolve();
+  }
+};
 
 describe('reserving the mounts of a Lead start', () => {
   it('runs two starts on one mount one after the other', async () => {
