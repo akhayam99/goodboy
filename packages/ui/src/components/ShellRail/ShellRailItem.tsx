@@ -11,16 +11,8 @@ import { SidebarRow } from './SidebarRow';
 import type { ShellRailItemProps } from './shellRailItemProps';
 import { ShellRailFormContext } from './shellRailFormContext';
 import { ShellRailRing } from './ShellRailRing';
-import type { ShellRailMark } from './shellRailMark';
-
-type MarkParams = {
-  readonly mark: ShellRailMark | null;
-};
 
 const LIT_TILE = 'bg-selected text-foreground hover:bg-selected';
-
-const isMarkShown = ({ mark }: MarkParams): boolean =>
-  mark !== null && (mark.kind !== 'count' || mark.count > 0);
 
 export const ShellRailItem = ({
   id,
@@ -76,7 +68,8 @@ export const ShellRailItem = ({
   const isInert = isCurrent && !canReselect;
   const isFaint = isQuiet && !isLit;
   const tinted = tint === undefined ? null : tintClasses(tint);
-  const name = mark !== null && isMarkShown({ mark }) ? `${label}, ${mark.name}` : label;
+  const isMarked = mark !== null && (mark.kind !== 'count' || mark.count > 0);
+  const name = isMarked ? `${label}, ${mark.name}` : label;
   return (
     <span
       data-slot="shell-rail-item"
@@ -86,13 +79,17 @@ export const ShellRailItem = ({
         <IconButton
           icon={icon}
           label={name}
-          tooltip={tooltip}
+          tooltip={tooltip !== undefined && isMarked ? `${tooltip}, ${mark.name}` : tooltip}
           shortcut={shortcut}
           busy={isBusy}
           tooltipSide="right"
           isTooltipSuppressed={
             isExpanded === true ||
-            (form === 'wide' && shortcut === undefined && word === label && tooltip === undefined)
+            (form === 'wide' &&
+              !isMarked &&
+              shortcut === undefined &&
+              word === label &&
+              tooltip === undefined)
           }
           size="md"
           {...(tint !== undefined && { tone: tint, 'data-tint': tint })}

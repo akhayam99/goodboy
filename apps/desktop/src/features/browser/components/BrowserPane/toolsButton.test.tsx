@@ -329,7 +329,7 @@ describe('the Console button', () => {
     finishLoad();
 
     await waitFor(() => expect(errorsNote()).toBe('1 error'));
-    expect(badge()?.textContent).toBe('1');
+    expect(badge()?.getAttribute('data-placement')).toBe('corner');
     expect(tools()).toBeNull();
   });
 

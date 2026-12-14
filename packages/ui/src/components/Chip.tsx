@@ -7,7 +7,7 @@ import { FOCUS_RING } from '../focusRing';
 import { TEXT_ROLE } from '../textRoles';
 import { tintClasses, type Tone } from '../tint';
 
-export type ChipKind = 'state' | 'reference' | 'id' | 'count';
+export type ChipKind = 'state' | 'reference' | 'id';
 export type ChipEmphasis = 'subtle' | 'soft' | 'strong';
 
 export type ChipProps = {
@@ -43,7 +43,6 @@ export const CHIP_KIND_CLASSES = {
   state: 'h-5 shrink-0 rounded-full px-2 text-chip',
   reference: 'h-6 shrink-0 gap-1 rounded-md px-2 text-meta',
   id: 'h-5 shrink-0 rounded-sm px-1 font-mono text-chip',
-  count: 'h-4 min-w-4 shrink-0 justify-center rounded-full px-1 text-chip tabular-nums',
 } as const satisfies Record<ChipKind, string>;
 
 const widthClasses: Record<'sm' | 'md' | 'lg', string> = {

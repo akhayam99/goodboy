@@ -215,7 +215,7 @@ If the two were saved apart, the row names both until you pick one. Each Lead ca
 
 See what runs on this Mac, grouped by session, and stop what you don't need.
 
-**Monitoring** on the right rail opens a panel beside your page. Its number shows ports in use. It warns when a pinned port is down, a process stayed hot or a port is in use in two worktrees.
+**Monitoring** on the right rail opens a panel beside your page. Its dot and number count what the panel lists for this session, and nothing shows when it lists nothing there. It warns when a pinned port is down, a process stayed hot or a port is in use in two worktrees.
 
 #### Groups and rows
 

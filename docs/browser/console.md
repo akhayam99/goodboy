@@ -228,7 +228,7 @@ nothing sent until you send.
 ## Errors
 
 The Console button carries the error count of the shown tab (the `errors` of
-`consoleCounts`, capped at 9+) as a danger `CountBadge` in its corner, only
+`consoleCounts`, capped at 9+) as a danger `CountBadge` dot in its corner, only
 while the shown load has an error entry: a thrown error, a rejection, a
 `console.error` or a failed request. A warning never counts. The button's name
 stays Console; the count is in its tooltip ("Console, 2 errors") and its

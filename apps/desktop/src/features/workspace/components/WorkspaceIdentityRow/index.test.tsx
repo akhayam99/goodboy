@@ -231,7 +231,7 @@ describe('WorkspaceIdentityRow', () => {
       const { container } = renderMark();
 
       const mark = container.querySelector('[data-count-badge]');
-      expect(mark?.textContent).toBe('2');
+      expect(mark?.getAttribute('data-placement')).toBe('corner');
       expect(mark?.getAttribute('data-count-badge')).toBe('warning');
       expect(
         screen
@@ -252,8 +252,8 @@ describe('WorkspaceIdentityRow', () => {
       const { container } = renderMark();
 
       const mark = container.querySelector('[data-count-badge]');
-      expect(mark?.textContent).toBe('3');
       expect(mark?.getAttribute('data-count-badge')).toBe('danger');
+      screen.getByLabelText('Switch workspace: Acme, 3 sessions need you in other workspaces');
     });
 
     it('leaves out the count of the workspace this window shows', () => {
@@ -277,7 +277,8 @@ describe('WorkspaceIdentityRow', () => {
       });
       const { container } = renderMark();
 
-      expect(container.querySelector('[data-count-badge]')?.textContent).toBe('5');
+      expect(container.querySelector('[data-count-badge]')).not.toBeNull();
+      screen.getByLabelText('Switch workspace: Acme, 5 sessions need you in other workspaces');
     });
 
     it('goes back to the database once no window shows the workspace', () => {
@@ -290,7 +291,8 @@ describe('WorkspaceIdentityRow', () => {
       });
       const { container } = renderMark();
 
-      expect(container.querySelector('[data-count-badge]')?.textContent).toBe('2');
+      expect(container.querySelector('[data-count-badge]')).not.toBeNull();
+      screen.getByLabelText('Switch workspace: Acme, 2 sessions need you in other workspaces');
     });
 
     it('shows nothing for a window report of zero over a stale database count', () => {
@@ -425,7 +427,7 @@ describe('WorkspaceIdentityRow', () => {
 
       await screen.findByLabelText('Switch workspace: Acme, 2 projects to pull');
       const badge = container.querySelector('[data-count-badge]');
-      expect(badge?.textContent).toBe('2');
+      expect(badge?.getAttribute('data-placement')).toBe('corner');
       expect(badge?.getAttribute('data-count-badge')).toBe('neutral');
     });
 

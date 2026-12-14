@@ -4,15 +4,16 @@ import type { MonitoringSignal } from '../../../monitoring/monitoringSignal';
 
 type Params = {
   readonly monitoring: MonitoringSignal | null;
+  readonly itemCount: number;
   readonly alerts: ReadonlyArray<MonitoringAlert>;
 };
 
-export const portsFactOf = ({ monitoring, alerts }: Params): string | null => {
+export const portsFactOf = ({ monitoring, itemCount, alerts }: Params): string | null => {
   if (monitoring === null) {
     return null;
   }
-  const { inUse, downPins } = monitoring;
-  const inUseFact = inUse > 0 ? `${inUse} in use` : null;
+  const { downPins } = monitoring;
+  const inUseFact = itemCount > 0 ? `${itemCount} running` : null;
   const ports = downPins.map((port) => `:${port}`).join(', ');
   const down =
     downPins.length === 0

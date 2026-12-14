@@ -55,7 +55,6 @@ describe('Chip', () => {
         <Chip tone="neutral" kind="state" label="state" />
         <Chip tone="neutral" kind="reference" label="reference" />
         <Chip tone="neutral" kind="id" label="id" />
-        <Chip tone="neutral" kind="count" label="3" />
       </>,
     );
 
@@ -67,9 +66,6 @@ describe('Chip', () => {
     );
     expect(classesOf('id').split(' ')).toEqual(
       expect.arrayContaining(['h-5', 'rounded-sm', 'font-mono']),
-    );
-    expect(classesOf('3').split(' ')).toEqual(
-      expect.arrayContaining(['h-4', 'min-w-4', 'rounded-full', 'tabular-nums']),
     );
   });
 

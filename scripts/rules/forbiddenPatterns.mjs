@@ -3,7 +3,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { booleanNameLines } from './ast/booleanName.mjs';
 import { BOOLEAN_PREFIXES } from './ast/booleanPrefixes.mjs';
-import { ABSOLUTE_POPOVER_RULE } from './absolutePopover.mjs';
+import { DESIGN_RULES } from './designRules.mjs';
 import { DIFF_FONT_SANS_RULE } from './diffFontSans.mjs';
 import { HAND_WRITTEN_AGE_RULE } from './handWrittenAge.mjs';
 import { MOTION_BYPASS_RULE } from './motionBypass.mjs';
@@ -427,7 +427,7 @@ export const RULES = [
     matches: (line) => TONE_BORDER_RAIL.test(line) && ROUNDED.test(line),
     hint: 'a tone on a rounded box is a bar inside it, not a side border',
   }),
-  ABSOLUTE_POPOVER_RULE,
+  ...DESIGN_RULES,
   lineRule({
     id: 'footer-cta-bar',
     matches: (line) => FOOTER_CTA_BAR.test(line),

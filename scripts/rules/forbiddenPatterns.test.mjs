@@ -747,6 +747,11 @@ const FIXTURES = {
     flagged: '<p className="absolute bottom-full left-0 z-popover">',
     allowed: '<AnchoredLayer side="top">',
   },
+  'count-pill': {
+    path: TSX,
+    flagged: "'inline-flex h-4 min-w-4 rounded-full px-1 text-chip tabular-nums'",
+    allowed: "'flex h-5 items-center rounded-full px-2 text-chip tabular-nums'",
+  },
   'footer-cta-bar': { path: TSX, flagged: '<footer className="x">', allowed: '<FormActions />' },
   'diff-font-sans': {
     path: 'apps/desktop/src/features/diff/x.tsx',

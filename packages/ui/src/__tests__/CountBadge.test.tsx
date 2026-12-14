@@ -43,20 +43,34 @@ describe('CountBadge', () => {
     const badge = () => container.firstElementChild;
     expect(badge()?.getAttribute('data-count-badge')).toBe('neutral');
     expect(badge()?.className).toContain('text-muted-foreground');
+    expect(badge()?.querySelector('span')?.className).toContain('bg-muted-foreground');
     rerender(<CountBadge count={2} tone="warning" />);
     expect(badge()?.getAttribute('data-count-badge')).toBe('warning');
-    expect(badge()?.className).toContain('bg-warning-solid');
+    expect(badge()?.className).toContain('text-warning');
+    expect(badge()?.querySelector('span')?.className).toContain('bg-warning');
   });
 
-  it('is a small tabular pill, anchored on the top end corner when placed there', () => {
-    const { container, rerender } = render(<CountBadge count={4} />);
-    const classes = () => container.firstElementChild?.className.split(' ') ?? [];
-    expect(classes()).toEqual(
-      expect.arrayContaining(['h-3.5', 'min-w-3.5', 'rounded-full', 'tabular-nums', 'text-chip']),
+  it('draws a tone dot with the number beside it, never a filled box', () => {
+    const { container } = render(<CountBadge count={4} tone="danger" />);
+    const badge = container.firstElementChild;
+    const classes = badge?.className.split(' ') ?? [];
+    expect(classes).toEqual(
+      expect.arrayContaining(['inline-flex', 'gap-1', 'tabular-nums', 'text-chip']),
     );
-    expect(classes()).not.toContain('absolute');
-    rerender(<CountBadge count={4} placement="corner" />);
-    expect(classes()).toEqual(expect.arrayContaining(COUNT_BADGE_CORNER.end.split(' ')));
-    expect(container.firstElementChild?.getAttribute('data-placement')).toBe('corner');
+    expect(classes).not.toContain('rounded-full');
+    expect(classes.some((name) => name.startsWith('bg-'))).toBe(false);
+    expect(badge?.querySelector('span')?.className).toContain('rounded-full');
+    expect(badge?.textContent).toBe('4');
+  });
+
+  it('is a bare dot on the top end corner when placed there, the count left to the label', () => {
+    const { container } = render(<CountBadge count={4} placement="corner" label="4 open" />);
+    const badge = container.firstElementChild;
+    expect(badge?.className.split(' ')).toEqual(
+      expect.arrayContaining(COUNT_BADGE_CORNER.end.split(' ')),
+    );
+    expect(badge?.getAttribute('data-placement')).toBe('corner');
+    expect(badge?.textContent).toBe('');
+    expect(badge?.getAttribute('aria-label')).toBe('4 open');
   });
 });

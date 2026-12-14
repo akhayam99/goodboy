@@ -52,11 +52,7 @@ export const WorkspaceRow = ({ workspace, home, onOpen, onOpenNewWindow, onDisco
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate text-ui text-foreground">{workspace.name}</span>
             {attention === null ? null : (
-              <WorkspaceAttentionMark
-                count={attention.count}
-                tone={attention.tone}
-                variant="words"
-              />
+              <WorkspaceAttentionMark count={attention.count} tone={attention.tone} />
             )}
             {hasUnread ? <StatusDot tone="warning" size="sm" title="Unread activity" /> : null}
           </span>

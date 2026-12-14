@@ -47,13 +47,16 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
   const runningCount = useAppStore((state) => runningTerminalCount({ tabs: state.terminalTabs }));
   const workspaceId = useAppStore((state) => state.currentWorkspaceId);
   const tabCount = useAppStore((state) => selectBrowserTabCount({ state, workspaceId }));
+  const itemCount = useAppStore((state) =>
+    sessionId === null ? 0 : (state.monitorSessionCounts[sessionId] ?? 0),
+  );
   const portsFact = useAppStore((state) =>
     portsFactOf({
       monitoring: monitoringSignalOf({ state }),
+      itemCount,
       alerts: monitoringAttentionOf({ state }),
     }),
   );
-  const portsInUse = useAppStore((state) => monitoringSignalOf({ state })?.inUse ?? 0);
   const hasAttention = useAppStore((state) => monitoringAttentionOf({ state }).length > 0);
   const drag = useRailToolDrag({ sessionId });
   const tools = RAIL_TOOLS;
@@ -139,7 +142,7 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
               tabCount,
               portsFact,
             })}
-            count={toolCountOf({ pane: tool.pane, portsInUse, hasAttention })}
+            count={toolCountOf({ pane: tool.pane, itemCount, hasAttention })}
             signal={tool.pane === 'terminal' ? terminalSignal : null}
             {...rovingOf({ index })}
             onToggle={() => toggleRailTool({ pane: tool.pane, sessionId })}

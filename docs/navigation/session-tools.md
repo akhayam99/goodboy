@@ -58,12 +58,15 @@ tooltips open upward and their captions follow the footer's own `@container/foot
 - Terminal names its running terminals (`Terminal, 2 running`) and Browser its tabs
   (`Browser, 3 tabs`), from `toolFactOf` over `runningTerminalCount` and
   `selectBrowserTabCount`, in the tooltip.
-- Monitoring shows ports in use as a `CountBadge` (`toolCountOf`, `ToolCountMark`),
-  warning when a pinned port is down, a process stayed hot, one uses over 2 GB or a port is in
-  use in two worktrees (`monitoringAttentionOf`); with no port in use a down pin shows a warning
-  `StatusDot` instead (`tool-warning`), since a zero badge draws nothing. Count and
-  fact come from `monitoringSignalOf`, on the same `monitoringSignal` as the left
-  door.
+- Monitoring shows the items its pane lists under this session as a `CountBadge`
+  (`toolCountOf`, `ToolCountMark`), warning when a pinned port is down, a process stayed
+  hot, one uses over 2 GB or a port is in use in two worktrees (`monitoringAttentionOf`);
+  with nothing listed a down pin shows a warning `StatusDot` instead (`tool-warning`),
+  since a zero badge draws nothing. The rail reads `monitorSessionCounts`, which the
+  monitoring refresh fills after each scan from `monitorBoardOf`'s `sessionCounts`, the function `useMonitoringModel` lists from; it keeps the items
+  mounted on each session, so a port open elsewhere on the Mac never numbers a pane that
+  shows nothing for the session. The left door and the
+  top bar keep the machine-wide `monitoringSignal` and say "on this Mac".
 - The signal dot anchors to the 16px glyph (`tool-glyph`,
   `TOOL_CORNER_SLOT`), at its top end; a count sits inline after the name. A dot sits with any state and keeps its
   reason in the accessible name: updating, failed, changed, or a finished script or

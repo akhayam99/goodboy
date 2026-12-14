@@ -1,7 +1,6 @@
-import { cn } from '../../cn';
 import { countTextOf } from '../../countTextOf';
 import { ICON_SIZE } from '../../iconSize';
-import { tintClasses } from '../../tint';
+import { CountBadge } from '../CountBadge';
 import { StatusDot } from '../StatusDot';
 import type { ShellRailMark } from './shellRailMark';
 
@@ -33,19 +32,7 @@ export const SidebarMark = ({ mark }: Props) => {
         </span>
       );
     }
-    return (
-      <span
-        aria-hidden
-        data-count-badge={tone}
-        className={cn(
-          'inline-flex shrink-0 items-center gap-1 text-chip tabular-nums',
-          tone === 'neutral' ? 'text-muted-foreground' : tintClasses(tone).text,
-        )}
-      >
-        <StatusDot tone={tone} size="sm" />
-        {countTextOf({ count: mark.count })}
-      </span>
-    );
+    return <CountBadge count={mark.count} tone={tone} isAnnounced={false} />;
   }
   if (mark.kind === 'dot') {
     return <StatusDot tone="unread" size="sm" className="shrink-0" />;

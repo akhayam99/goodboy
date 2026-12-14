@@ -487,7 +487,7 @@ the project filter. The Running lane's own count adds those cards to its
 running sessions. A session counts when its stage is needs you and one of its
 reasons is `warning` or `danger`; a session waiting only on `unread-reply` or
 `pr-approved` is quiet and does not count. On the places rail the Board item
-wears the count as a `CountBadge` on its glyph (`railMarkOf`), in `warning`, or
+wears the count as a `CountBadge` dot on its glyph (`railMarkOf`), in `warning`, or
 `danger` as soon as one counted session has a danger reason (`agent-error`,
 `run-stopped`, `push-failed`, `ci-failed`); with only quiet sessions it wears no
 mark. The tooltip and the label keep the
