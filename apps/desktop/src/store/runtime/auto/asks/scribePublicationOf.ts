@@ -9,13 +9,49 @@ import { extractScribeText, type ExtractedScribeText } from '@goodboy/core/conte
 import type { AutoAttempt, AutoDelegation, AutoTree } from '@goodboy/db';
 import { readIsPullRequestDraftAsked } from '../../reach/readIsPullRequestDraftAsked';
 import { readPublishPermissions } from '../level/readPublishPermissions';
+import type { ScribePublication } from '../ports';
 import type { AgentVerbContext } from '../verbContext';
 import { holdScribePullRequest } from './holdScribePullRequest';
 import { pullRequestPushGateOf } from './pullRequestPushGateOf';
 import { runAutoMergeNoteOf } from './runAutoMergeNoteOf';
-import { runMergeOf } from './runMergeOf';
+import { runMergeOf, type RunMerge } from './runMergeOf';
 
 const NO_TEXT = 'Scribe wrote no title or description.';
+const KEPT_NOTE = 'A person edited the text, so it was kept.';
+const NO_HEAD =
+  'It does not merge by itself: the host did not report the head of this pull request.';
+
+type LiveMergeParams = {
+  readonly ctx: AgentVerbContext;
+  readonly merge: RunMerge;
+  readonly tree: AutoTree;
+  readonly mountId: string;
+  readonly published: Extract<ScribePublication, { kind: 'opened' }>;
+};
+
+const liveMergeNoteOf = async ({
+  ctx,
+  merge,
+  tree,
+  mountId,
+  published,
+}: LiveMergeParams): Promise<string | null> => {
+  if (merge.kind === 'off') {
+    return merge.note;
+  }
+  const sha = published.headSha ?? null;
+  if (sha === null) {
+    return NO_HEAD;
+  }
+  return runAutoMergeNoteOf({
+    ctx,
+    merge,
+    sessionId: tree.sessionId,
+    mountId,
+    number: published.number,
+    sha,
+  });
+};
 
 type Params = {
   readonly ctx: AgentVerbContext;
@@ -60,9 +96,15 @@ const settleOnLivePullRequest = async ({
   if (published.kind === 'failed') {
     return published;
   }
+  const merge = await runMergeOf({ ctx, delegation });
+  const note = await liveMergeNoteOf({ ctx, merge, tree, mountId, published });
+  const isKept = published.isKept === true;
+  const line = isKept
+    ? `Pull request #${published.number} is open and its text was kept because a person edited it: ${published.url}`
+    : `Pull request #${published.number} is open and up to date: ${published.url}`;
   return {
     kind: 'done',
-    line: `Pull request #${published.number} is open and up to date: ${published.url}`,
+    line: note === null ? line : `${line} ${note}`,
     pullRequest: {
       state: 'opened',
       mountId,
@@ -76,7 +118,7 @@ const settleOnLivePullRequest = async ({
       body: output.prBody,
       number: published.number,
       url: published.url,
-      message: null,
+      message: isKept ? KEPT_NOTE : note,
       startedAt: null,
     },
     raisedPush: null,

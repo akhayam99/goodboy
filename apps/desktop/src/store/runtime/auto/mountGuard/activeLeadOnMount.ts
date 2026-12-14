@@ -25,7 +25,7 @@ type LeadRow = {
   readonly root_agent_id: string;
 };
 
-const mountsOfNewLeadOf = async ({
+export const mountsOfLeadOf = async ({
   db,
   sessionId,
   agentId,
@@ -44,32 +44,31 @@ const mountsOfNewLeadOf = async ({
   return attached.map((mount) => mount.id);
 };
 
-const LIVE_WORK = `(t.active_run_id IS NOT NULL OR EXISTS (
-  SELECT 1 FROM auto_delegations d
-  WHERE d.tree_id = t.id AND d.state IN ('starting', 'running')))`;
-
 export const activeLeadOnMount = async ({
   db,
   sessionId,
   agentId,
 }: Params): Promise<ActiveLead | null> => {
-  const mounts = await mountsOfNewLeadOf({ db, sessionId, agentId });
+  const mounts = await mountsOfLeadOf({ db, sessionId, agentId });
   if (mounts.length === 0) {
     return null;
   }
   const marks = mounts.map(() => '?').join(', ');
   const [busy] = await db.select<LeadRow>(
     `SELECT t.id, t.root_agent_id FROM auto_trees t
-     WHERE t.session_id = ? AND t.root_agent_id <> ? AND t.stop_state = 'none'
-       AND t.phase NOT IN ('done', 'finished', 'blocked', 'stopping', 'stopped')
-       AND ${LIVE_WORK}
-       AND (t.primary_mount_id IN (${marks}) OR EXISTS (
-         SELECT 1 FROM auto_delegations d
-         WHERE d.tree_id = t.id AND d.state IN ('starting', 'running')
-           AND json_extract(d.target_json, '$.mountId') IN (${marks})))
+     WHERE t.session_id = ? AND t.root_agent_id <> ?
+       AND ((t.stop_state = 'none'
+             AND t.phase NOT IN ('done', 'finished', 'blocked', 'stopping', 'stopped')
+             AND t.active_run_id IS NOT NULL
+             AND t.primary_mount_id IN (${marks}))
+         OR EXISTS (
+           SELECT 1 FROM auto_delegations d
+           WHERE d.tree_id = t.id AND d.state IN ('starting', 'running')
+             AND (t.primary_mount_id IN (${marks})
+               OR json_extract(d.target_json, '$.mountId') IN (${marks}))))
      ORDER BY t.created_at
      LIMIT 1`,
-    [sessionId, agentId, ...mounts, ...mounts],
+    [sessionId, agentId, ...mounts, ...mounts, ...mounts],
   );
   return busy === undefined
     ? null

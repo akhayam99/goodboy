@@ -46,8 +46,14 @@ delegation holds its text.
 
 A mount that already has an open pull request raises no ask. `scribePublicationOf`
 reads `readKnownPullRequest` first; when it finds a live one it publishes with no
-push sha, and `publishScribePullRequest` reads the host again and edits the open
-pull request (or fails with the reason, never opens a second one).
+push sha, and `editLivePullRequest` refreshes the host of the mount (GitHub, GitLab
+or Bitbucket), reads the request through that host's port and edits its title and
+body there. A failed refresh, a failed read or a merged or closed request is a
+failure, never an edit from a cached copy and never a second pull request. A body
+a person edited is kept: the Lead is told the text was kept, not that it is up
+to date. A scribe asked to merge keeps the merge policy on a live request:
+`runMergeOf` decides, and auto merge is turned on against the head the host
+reported, or the refusal goes to the Lead.
 
 **Open** goes through `answerPullRequest`:
 

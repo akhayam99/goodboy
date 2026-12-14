@@ -6,7 +6,7 @@ import {
   type AutoDelegation,
 } from '@goodboy/db';
 import { brandId, type AutoDelegationId } from '@goodboy/types';
-import { textOf } from '@goodboy/types/helpers';
+import { isRecord, textOf } from '@goodboy/types/helpers';
 import { AUTO_MESSAGE_QUEUE_PREFIX } from '../../../../features/auto/AUTO_MESSAGE_QUEUE_PREFIX';
 import { delegationContinueOf } from '../../../../features/auto/delegationContinueOf';
 import { delegate } from '../delegate';
@@ -57,10 +57,14 @@ const resumeSettled = async ({
       },
     },
   });
-  if (!outcome.isOk) {
+  const receipt = outcome.data;
+  if (!outcome.isOk || !isRecord(receipt) || receipt['accepted'] !== true) {
     return outcome;
   }
-  return { ...outcome, data: { resumed: true, delegationId: delegation.id, next: RESUMED } };
+  return {
+    ...outcome,
+    data: { ...receipt, resumed: true, delegationId: delegation.id, next: RESUMED },
+  };
 };
 
 type SavedParams = {

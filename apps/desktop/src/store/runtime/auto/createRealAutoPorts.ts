@@ -44,6 +44,8 @@ import { readBranchFactsOf } from './branchFacts/readBranchFactsOf';
 import { resolveChildRouting } from './childRouting/resolveChildRouting';
 import { runAutoCheckScript } from './runAutoCheckScript';
 import { createHistoryBackup } from '../../../features/history/historyEngine';
+import { editLivePullRequest } from './livePullRequest/editLivePullRequest';
+import { liveHostOf } from './livePullRequest/liveHostOf';
 import { publishScribePullRequest } from './publishScribePullRequest';
 import { readKnownPullRequest } from './branchFacts/readKnownPullRequest';
 import { turnOnRunAutoMerge } from '../reach/turnOnRunAutoMerge';
@@ -325,7 +327,19 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     isRunLive: async ({ runId }) => (await deps.listLiveRunIds()).has(runId),
     readRunOutcome: ({ runId, agentId }) => readRunLedgerOutcome({ db: deps.db, runId, agentId }),
     publishScribePullRequest: (params) =>
-      publishScribePullRequest({ getState: deps.getState, params }),
+      params.sha === null
+        ? editLivePullRequest({
+            host: liveHostOf({
+              getState: deps.getState,
+              sessionId: params.sessionId,
+              mountId: params.mountId,
+            }),
+            params,
+          })
+        : publishScribePullRequest({
+            getState: deps.getState,
+            params: { ...params, sha: params.sha },
+          }),
     turnOnAutoMerge: turnOnRunAutoMerge({ getState: deps.getState }),
     pushBranch: (params) => pushAutoBranch({ getState: deps.getState, params }),
     createBackup: (params) => createHistoryBackup(params),

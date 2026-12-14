@@ -14,6 +14,7 @@ import { currentChecksRerunPort } from '../features/auto/checksRerunPort';
 import { currentDelegationDecisionPort } from '../features/auto/delegationDecisionPort';
 import { currentPublishPort } from '../features/auto/publishPort';
 import { currentTreeStopPort } from '../features/auto/treeStopPort';
+import { withMountsReserved } from './runtime/auto/mountGuard/withMountsReserved';
 import { createAutoScheduler } from './runtime/auto/scheduler';
 import { WORLD_TREE } from './runtime/auto/testing/autoWorld';
 import {
@@ -254,6 +255,42 @@ describe('the Auto runtime on the real store', () => {
         }),
       );
     });
+  });
+
+  it('waits for the reservation of the folder before it checks and starts a Lead', async () => {
+    const db = await seedSessionWithAutoAgent({ kind: 'auto' });
+    await db.execute(
+      'INSERT INTO session_worktrees (id, session_id, branch, created_at) VALUES (?, ?, ?, 1)',
+      ['mount-ledger-core', AUTO_SEED_SESSION, 'main'],
+    );
+    stops.push(await startAutoRuntime({ isEnabled: true, tickMs: 10 }));
+    let release: () => void = () => undefined;
+    const held = withMountsReserved({
+      mountIds: ['mount-ledger-core'],
+      run: () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    });
+    let isDone = false;
+    const sent = currentAutoUserTurnPort()?.({
+      agentId: AUTO_SEED_ROOT,
+      sessionId: AUTO_SEED_SESSION,
+      workspaceId: 'workspace-harborline',
+      text: 'take this folder',
+    }).then((result) => {
+      isDone = true;
+      return result;
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(isDone).toBe(false);
+    expect(await db.select('SELECT id FROM auto_trees')).toHaveLength(0);
+    release();
+    await held;
+    expect(await sent).toBe('queued');
+    expect(await db.select('SELECT id FROM auto_trees')).toHaveLength(1);
   });
 
   it('answers a card of a delegation nobody remembers with lost', async () => {

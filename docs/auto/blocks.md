@@ -94,7 +94,8 @@ malformed proposal starts nothing and comes back as a refusal
 next turn when the current one ends, never mid-turn (`messageChild`). A child that
 already settled is continued with the text, as a `retryOf` delegate does
 (`resumeSettled`, request id from the run and the delegation, so a replay adds
-nothing), and the same admission can refuse it. A child that waits for an answer
+nothing), and the same admission can refuse it. Only a started delegation answers
+`resumed`: a refusal or a landed revise version comes back as its own receipt. A child that waits for an answer
 is refused `not_running`. The queue id is the delegation and Auto's
 turn, so a recovered turn that applies the block again replays it without
 queueing or counting twice.

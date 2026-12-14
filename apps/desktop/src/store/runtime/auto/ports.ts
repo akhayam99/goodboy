@@ -305,7 +305,13 @@ export type TurnOnAutoMergeOutcome =
   Readonly<{ kind: 'on' }> | Readonly<{ kind: 'off'; message: string }>;
 
 export type ScribePublication =
-  | Readonly<{ kind: 'opened'; number: number; url: string }>
+  | Readonly<{
+      kind: 'opened';
+      number: number;
+      url: string;
+      headSha?: string | null;
+      isKept?: boolean;
+    }>
   | Readonly<{ kind: 'failed'; message: string }>;
 
 export type PushBranchParams = Readonly<{

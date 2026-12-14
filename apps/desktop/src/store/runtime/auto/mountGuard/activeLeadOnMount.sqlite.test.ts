@@ -94,6 +94,23 @@ describe('one Lead at a time on a folder', () => {
     expect(delegation?.state).toBe('settled');
   });
 
+  it('keeps refusing while a child still works, even when the first tree is blocked or stopping', async () => {
+    const world = await worldOf();
+    await userSays({ world, id: 'outbox-user-1', text: 'find the ledger export callers' });
+    await autoDelegates({ world, spec: [SCOUT] });
+    await autoTurnEnds({ world });
+
+    for (const phase of ['blocked', 'stopping']) {
+      await world.state.world.db.execute('UPDATE auto_trees SET phase = ?', [phase]);
+
+      expect(await busyOf(world)).toMatchObject({ rootAgentId: AUTO_SEED_ROOT });
+    }
+
+    await world.state.world.db.execute("UPDATE auto_delegations SET state = 'paused'");
+
+    expect(await busyOf(world)).toBeNull();
+  });
+
   it('releases when the first tree is stopped', async () => {
     const world = await worldOf();
     await userSays({ world, id: 'outbox-user-1', text: 'find the ledger export callers' });

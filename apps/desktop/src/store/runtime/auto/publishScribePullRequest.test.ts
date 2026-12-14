@@ -20,8 +20,6 @@ type Ending = Readonly<{
 
 type HarnessParams = {
   readonly endings: ReadonlyArray<Ending>;
-  readonly seen?: 'open' | 'merged' | 'none';
-  readonly refreshError?: Error;
 };
 
 type WorkOfParams = {
@@ -42,23 +40,13 @@ const workOf = ({ ending, output }: WorkOfParams): ScribeWork => ({
   updatedAt: 1,
 });
 
-const harness = ({ endings, seen = 'none', refreshError }: HarnessParams) => {
+const harness = ({ endings }: HarnessParams) => {
   const calls: Array<ResumeScribePullRequestInput> = [];
-  const refreshes: Array<string> = [];
   const queue = [...endings];
   let scribeWork: Readonly<Record<string, ScribeWork>> = {};
   const state = {
     get scribeWork() {
       return scribeWork;
-    },
-    get mountGithub() {
-      return seen === 'none' ? {} : { [MOUNT_ID]: { pr: { state: seen } } };
-    },
-    refreshSessionPr: async (_sessionId: SessionId, options?: { readonly mountId?: MountId }) => {
-      refreshes.push(String(options?.mountId));
-      if (refreshError !== undefined) {
-        throw refreshError;
-      }
     },
     resumeScribePullRequest: async (input: ResumeScribePullRequestInput): Promise<void> => {
       calls.push(input);
@@ -69,7 +57,7 @@ const harness = ({ endings, seen = 'none', refreshError }: HarnessParams) => {
       scribeWork = { [KEY]: workOf({ ending, output: input.output }) };
     },
   };
-  const publish = (assistantText: string, sha: string | null = 'abc123') =>
+  const publish = (assistantText: string, sha = 'abc123') =>
     publishScribePullRequest({
       getState: () => state,
       params: {
@@ -81,7 +69,7 @@ const harness = ({ endings, seen = 'none', refreshError }: HarnessParams) => {
         isDraft: false,
       },
     });
-  return { publish, calls, refreshes };
+  return { publish, calls };
 };
 
 describe('publishing the pull request an Auto Scribe wrote', () => {
@@ -133,33 +121,5 @@ describe('publishing the pull request an Auto Scribe wrote', () => {
       message: 'Scribe wrote no title or description.',
     });
     expect(built.calls).toHaveLength(0);
-  });
-
-  it('reads the host again and edits the open pull request when there is no push to wait for', async () => {
-    const built = harness({
-      seen: 'open',
-      endings: [{ status: 'created', error: null, agentId: AGENT_ID }],
-    });
-
-    expect(await built.publish(TEXT, null)).toEqual({ kind: 'opened', number: 421, url: URL });
-    expect(built.refreshes).toEqual([String(MOUNT_ID)]);
-    expect(built.calls[0]).not.toHaveProperty('pushSha');
-  });
-
-  it('never opens a second pull request when the host read finds none open', async () => {
-    const merged = harness({ seen: 'merged', endings: [] });
-    const none = harness({
-      seen: 'none',
-      refreshError: new Error('the host did not answer'),
-      endings: [],
-    });
-
-    expect(await merged.publish(TEXT, null)).toMatchObject({ kind: 'failed' });
-    expect(await none.publish(TEXT, null)).toEqual({
-      kind: 'failed',
-      message: 'the host did not answer',
-    });
-    expect(merged.calls).toHaveLength(0);
-    expect(none.calls).toHaveLength(0);
   });
 });
