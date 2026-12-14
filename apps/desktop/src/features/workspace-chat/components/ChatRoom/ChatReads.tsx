@@ -32,18 +32,20 @@ export const ChatReads = ({ reads }: Props) => {
           className={cn('motion-safe:transition-transform', isOpen && 'rotate-90')}
         />
       </button>
-      <Reveal open={isOpen} className="w-full">
-        <ul
-          aria-label="Files read"
-          className="flex w-full flex-col rounded-lg bg-subtle px-3 py-2 text-code text-faint-foreground"
-        >
-          {reads.map((path) => (
-            <li key={path} className="truncate">
-              {path}
-            </li>
-          ))}
-        </ul>
-      </Reveal>
+      <div className="w-full min-w-0 empty:hidden">
+        <Reveal open={isOpen}>
+          <ul
+            aria-label="Files read"
+            className="flex w-full flex-col rounded-lg bg-subtle px-3 py-2 text-code text-faint-foreground"
+          >
+            {reads.map((path) => (
+              <li key={path} className="truncate">
+                {path}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </div>
     </div>
   );
 };

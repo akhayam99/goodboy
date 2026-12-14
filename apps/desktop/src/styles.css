@@ -1230,6 +1230,16 @@ html[data-material='glass']
   }
 }
 
+html[data-contrast='more'][data-material='glass'] {
+  --color-frame-edge: oklch(1 0 0 / 0.28);
+  --material-raised-fill: oklch(1 0 0 / 0.2);
+}
+
+html[data-theme='light'][data-contrast='more'][data-material='glass'] {
+  --color-frame-edge: oklch(0.215 0.012 264 / 0.33);
+  --material-raised-fill: oklch(0.215 0.012 264 / 0.19);
+}
+
 @media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce) {
   html[data-material='glass'],
   html[data-theme='light'][data-material='glass'] {
@@ -1243,6 +1253,7 @@ html[data-material='glass']
     --material-sheen: transparent;
     --material-gloss: none;
     --material-lens-press: var(--material-lens);
+    --material-veil-mix: 100%;
   }
 }
 
@@ -1259,6 +1270,7 @@ html[data-material='glass']
     --material-sheen: transparent;
     --material-gloss: none;
     --material-lens-press: var(--material-lens);
+    --material-veil-mix: 100%;
   }
 }
 
@@ -1370,7 +1382,11 @@ body {
 
 html[data-vibrancy][data-material='glass']
   [data-slot='reveal-region'][data-reveal-top]
-  > :is([data-slot='reveal-overlay'], [data-slot='reveal-header']) {
+  > :is([data-slot='reveal-overlay'], [data-slot='reveal-header']),
+html[data-vibrancy][data-material='glass']
+  [data-slot='reveal-region'][data-reveal-top]
+  > :is([data-slot='reveal-overlay'], [data-slot='reveal-header'])
+  [data-slot='reveal-pinned'] {
   background-color: transparent;
 }
 
@@ -1522,7 +1538,11 @@ html[data-vibrancy][data-material='glass'] #root {
 
 @utility material-veil {
   :where(html[data-material='glass']) & {
-    background-color: color-mix(in oklab, var(--color-background) 72%, transparent);
+    background-color: color-mix(
+      in oklab,
+      var(--color-background) var(--material-veil-mix, 72%),
+      transparent
+    );
     -webkit-backdrop-filter: var(--material-blur, none);
     backdrop-filter: var(--material-blur, none);
   }

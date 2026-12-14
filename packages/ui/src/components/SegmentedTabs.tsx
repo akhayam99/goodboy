@@ -110,7 +110,7 @@ export const SegmentedTabs = <T extends string>({
   const hasNodes = options.some((option) => option.node !== undefined);
   const hasCloses = options.some((option) => option.onClose !== undefined);
   const isOwnedList = hasNodes || hasCloses;
-  const isSliding = !hasNodes && options.every((option) => option.accent == null);
+  const isSliding = !isOwnedList && options.every((option) => option.accent == null);
   const slide = isSliding ? segmentFill.fill : null;
   const tabIdOf = ({ value }: TabIdParams): string => `${baseId}-${value}`;
   const ownedIds = options

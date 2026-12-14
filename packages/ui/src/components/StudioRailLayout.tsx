@@ -181,7 +181,7 @@ export const StudioRailLayout = ({
             isOverPage
               ? cn(
                   'absolute inset-y-0 left-0 z-20 border-r border-border-soft shadow-xl',
-                  isPage ? 'bg-background' : 'bg-canvas',
+                  isPage ? 'bg-background' : 'bg-chrome',
                 )
               : 'relative',
           )}
