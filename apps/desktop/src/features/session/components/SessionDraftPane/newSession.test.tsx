@@ -250,6 +250,18 @@ const WORKFLOW_NAME = 'Scout, plan, build';
 const offerOf = (): HTMLElement | null =>
   screen.queryByRole('group', { name: 'Workflow suggestion' });
 
+const pressEscapeAtFirstPaintOfOffer = (): Promise<void> =>
+  new Promise<void>((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (offerOf() !== null) {
+        observer.disconnect();
+        fireEvent.keyDown(textBox('Goal'), { key: 'Escape' });
+        resolve();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+
 const isAuto = (): boolean => workflowControlOf({ name: WORKFLOW_NAME }) === null;
 
 const pickKind = async ({ name }: KindParams): Promise<void> => {
@@ -516,11 +528,10 @@ describe('New session page', () => {
     useAppStore.setState({ startSessionFromDraft: startThenRun, loadSetting: noSetting });
     await openPage();
     typeGoal(FITTING_GOAL);
-    await waitFor(() => expect(offerOf()).not.toBeNull(), { timeout: 3000 });
 
-    fireEvent.keyDown(textBox('Goal'), { key: 'Escape' });
+    await pressEscapeAtFirstPaintOfOffer();
 
-    await waitFor(() => expect(offerOf()).toBeNull());
+    expect(offerOf()).toBeNull();
     expect(isAuto()).toBe(true);
     expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]?.workflowId ?? null).toBeNull();
     fireEvent.click(startButton());

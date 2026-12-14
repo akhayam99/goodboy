@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef } from 'react';
+import { useContext, useLayoutEffect, useRef } from 'react';
 import { DrawerParkedContext } from '../drawerParkedContext';
 import { registerEscapeLayer } from '../escape';
 
@@ -9,7 +9,7 @@ export const useEscapeLayer = (onEscape: () => void, active = true, isBase = fal
   const isParkedRef = useRef(isParked);
   isParkedRef.current = isParked;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active) {
       return;
     }
