@@ -91,8 +91,11 @@ malformed proposal starts nothing and comes back as a refusal
 ### message
 
 `text` is at most `AUTO_CHILD_MESSAGE_CHARS` (2,000). It reaches the child as its
-next turn when the current one ends, never mid-turn (`messageChild`). A child not
-working is refused `not_running`. The queue id is the delegation and Auto's
+next turn when the current one ends, never mid-turn (`messageChild`). A child that
+already settled is continued with the text, as a `retryOf` delegate does
+(`resumeSettled`, request id from the run and the delegation, so a replay adds
+nothing), and the same admission can refuse it. A child that waits for an answer
+is refused `not_running`. The queue id is the delegation and Auto's
 turn, so a recovered turn that applies the block again replays it without
 queueing or counting twice.
 

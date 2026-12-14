@@ -746,9 +746,38 @@ describe('Auto messages a working child', () => {
     expect(new Set(otherWindow.map((row) => row.id)).size).toBe(2);
   });
 
-  it('refuses a message to a child that already ended', async () => {
+  it('continues a child that already ended, as with retryOf, instead of refusing', async () => {
     const world = await settledScout();
     const original = await onlyDelegation(world);
+    await userSays({ world, id: 'outbox-user-2', text: 'and notify-relay?' });
+
+    const outcome = await autoCommand({
+      world,
+      verb: 'message',
+      args: { delegation: original.id, text: 'Also read notify-relay.' },
+    });
+    await autoTurnEnds({ world });
+
+    expect(outcome).toMatchObject({
+      isOk: true,
+      data: { resumed: true, delegationId: original.id },
+    });
+    const continued = (await delegationsOf(world)).find((row) => row.retryOf === original.id);
+    expect(continued).toMatchObject({ childAgentId: original.childAgentId, role: 'scout' });
+    expect(
+      continued === undefined ? null : delegationContinueOf({ delegation: continued }),
+    ).toMatchObject({
+      text: 'Also read notify-relay.',
+    });
+  });
+
+  it('still refuses a message to a child that waits for an answer', async () => {
+    const world = await runningScout();
+    const original = await onlyDelegation(world);
+    await world.state.world.db.execute(
+      "UPDATE auto_delegations SET state = 'paused' WHERE id = ?",
+      [original.id],
+    );
 
     expect(
       await autoCommand({
