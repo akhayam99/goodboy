@@ -1580,7 +1580,7 @@ No state changes in one frame. The base layer gives every button, link, tab,
 option, menu item, tree item and row a quick fade of colour, fill, edge, shadow
 and opacity (`--duration-quick`, `--ease-enter`) under `prefers-reduced-motion:
 no-preference`; a class that sets its own transition wins, and a theme switch
-still turns every transition off. A list row that appears after its `ListGrid` settled (a Show all, a new run, a filter) fades in; the rows of the first paint do not. A page whose tabs swap its body passes the tab as `contentKey` to `PaneShell`: the body fades in on each change while the head and the tab strip stay put.
+still turns every transition off. A list row that appears after its `ListGrid` settled (a Show all, a new run, a filter) fades in; the rows of the first paint do not. A page whose tabs swap its body passes the tab as `contentKey` to `PaneShell`: the body fades in on each change while the head and the tab strip stay put. The Help sheet slides in from the right edge with `sheet-in` when it opens.
 
 Four animations, one meaning each: `spin-border`, `soft-pulse`, `cost-tick`
 and `text-shimmer`, described below. The Skeleton pulse is `soft-pulse` under
@@ -1588,7 +1588,7 @@ the Tailwind name `animate-pulse` (`--animate-pulse` points at it), so the
 app has one breathing animation, not two: a loading skeleton and a running
 sign share the same period and dip, and the surface they sit on says which
 one it is. Transition keyframes (`reveal-fade`, `fade-in`, `history-arrive`,
-`nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `item-out`, `toast-in`, `toast-fade`, `toast-fade-out`, `studio-in`, `studio-out`, `studio-body-in`,
+`nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `sheet-in`, `item-out`, `toast-in`, `toast-fade`, `toast-fade-out`, `studio-in`, `studio-out`, `studio-body-in`,
 `layer-in`, `layer-out`, `drawer-fade-out`, `drawer-overlay-in`,
 `drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `trail-crumb-in`, `crumb-menu-in`, `mark-pop`,
 `popover-in`, `popover-out`, `fold-fade-in`, `fold-fade-out`, `wizard-fade-in`,

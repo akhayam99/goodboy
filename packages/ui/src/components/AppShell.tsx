@@ -193,7 +193,7 @@ export const AppShell = ({
               aria-label="Help"
               data-container="help"
               className={cn(
-                'flex min-h-0 w-96 shrink-0 flex-col overflow-hidden bg-sheet',
+                'flex min-h-0 w-96 shrink-0 flex-col overflow-hidden bg-sheet motion-safe:animate-sheet-in',
                 SHEET_CLASSES.pushed,
               )}
             >
