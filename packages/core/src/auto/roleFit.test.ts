@@ -156,6 +156,22 @@ describe('roleFitRuleOf', () => {
     );
   });
 
+  it('names every role roleFitOf can return', () => {
+    const rule = roleFitRuleOf();
+    const tasks = [
+      'Fix the red lint check on ak/fix-retry.',
+      'Write the pull request title for ak/fix-retry.',
+      'Add tests for the Harborline retry limit.',
+      'Fix a typo in the Northwind README.',
+      'Regroup the 12 commits of ak/feat-retry into four clusters.',
+    ];
+    for (const task of tasks) {
+      const role = roleFitOf({ title: null, task });
+      expect(role).not.toBeNull();
+      expect(rule, task).toContain(role === 'implementer' ? 'implementer' : `: ${role}.`);
+    }
+  });
+
   it('reaches the Lead system prompt', () => {
     const prompt = buildAutoSystemPrompt({ level: 3 });
     expect(prompt).toContain(roleFitRuleOf());

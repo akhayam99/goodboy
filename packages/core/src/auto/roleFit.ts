@@ -55,6 +55,7 @@ const ROLE_FIT_ROWS: ReadonlyArray<FitRow> = [
     scope: 'whole',
     seen: 'names a red check',
     label: 'a CI fixer',
+    cue: 'Failing check',
     triggers: [
       {
         steps: [
@@ -371,5 +372,5 @@ export const roleFitRuleOf = (): string => {
   const rows = ROLE_FIT_ROWS.flatMap((row) =>
     row.cue === undefined ? [] : [`${row.cue}: ${row.role}.`],
   );
-  return `NARROWER ROLE. ${rows.join(' ')} Else implementer, or keep it with "roleReason" saying why. Example: a Northwind README typo goes to docs.`;
+  return `NARROWER ROLE. ${rows.join(' ')} Else implementer, or "roleReason" saying why. Example: Northwind README typo: docs.`;
 };

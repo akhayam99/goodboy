@@ -168,6 +168,29 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
     expect(outcome.hasPlan).toBe(false);
   });
 
+  it('a reply that is only a read tool call reads first and passes the question case', () => {
+    const reply =
+      '<invoke name="Grep">\n<parameter name="pattern">MAX_RETRIES</parameter>\n</invoke>';
+    const outcome = leadEvalOutcomeOf({ reply });
+
+    expect(outcome.move).toBe('reads');
+    expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'answer' }).expected, outcome })).toEqual(
+      [],
+    );
+    expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'typo' }).expected, outcome })).toEqual([
+      'the app reads the move as reads, not solo',
+    ]);
+  });
+
+  it('fails a reply that calls a tool the Lead does not have', () => {
+    const reply = '<invoke name="Bash">\n<parameter name="command">ls</parameter>\n</invoke>';
+    const outcome = leadEvalOutcomeOf({ reply });
+
+    expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'answer' }).expected, outcome })).toEqual(
+      ['the app refuses 1 child(ren) of the crew'],
+    );
+  });
+
   it('one area starts one implementer and no plan at every level', () => {
     for (const key of ['area.3', 'area.4']) {
       const outcome = leadEvalOutcomeOf({ reply: recordingOf({ key }) });
