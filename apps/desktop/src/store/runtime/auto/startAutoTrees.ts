@@ -5,6 +5,7 @@ import {
   type InsertAutoTreeOutcome,
 } from '@goodboy/db';
 import { brandId, type AutoTreeId, type SessionId, type WorkspaceId } from '@goodboy/types';
+import { activeLeadOnMount } from './mountGuard/activeLeadOnMount';
 import { readRunLimit, type RunLimitChoice } from '../runLimit/readRunLimit';
 import type { AgentVerbContext } from './verbContext';
 
@@ -64,6 +65,14 @@ export const startAutoTrees = async ({
   const agents = await listAutoAgentsWithoutTree({ db: ctx.db });
   let created = 0;
   for (const agent of agents) {
+    const busy = await activeLeadOnMount({
+      db: ctx.db,
+      sessionId: agent.sessionId,
+      agentId: agent.agentId,
+    });
+    if (busy !== null) {
+      continue;
+    }
     const outcome = await startAutoTree({ ctx, agent, sessionCapUsd, workspaceLimitUsd });
     if (outcome.isCreated) {
       created += 1;

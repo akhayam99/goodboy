@@ -1,3 +1,4 @@
+import { activeLeadOnMount } from './mountGuard/activeLeadOnMount';
 import { CHECK_STATE } from '../../slices/notifications/errorRecovery';
 import { listAutoTreesToRecover, type Database } from '@goodboy/db';
 import { brandId, type AutoDelegationId, type AutoTreeId, type WorkspaceId } from '@goodboy/types';
@@ -58,6 +59,9 @@ import {
 } from './startAutoTrees';
 
 const AUTO_TICK_MS = 15_000;
+
+const LEAD_BUSY_TEXT =
+  'Another Lead is running on this folder. Your message was not sent: go to the running Lead, or wait until it rests.';
 
 const NO_RUNTIME = "The Lead isn't running in the main window.";
 
@@ -353,6 +357,16 @@ export const startAutoRuntime = async ({
       userText,
       onQueued,
     }) => {
+      const busy = await activeLeadOnMount({ db, sessionId, agentId });
+      if (busy !== null) {
+        void getState().reportError({
+          recovery: { action: { kind: 'open-agent', sessionId, agentId: busy.rootAgentId } },
+          title: 'Another Lead is working on this folder',
+          error: new Error(LEAD_BUSY_TEXT),
+          sessionId,
+        });
+        return 'busy';
+      }
       const started = await startAutoTree({
         ctx: runtime.ctx,
         agent: { agentId, sessionId, workspaceId },
