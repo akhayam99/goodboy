@@ -538,6 +538,7 @@ export {
 export {
   AUTO_COMMAND_ROLES,
   autoShellRefusalOf,
+  commandDeniedHintOf,
   isMissingShellText,
   rerouteHintOf,
 } from './roleTools';

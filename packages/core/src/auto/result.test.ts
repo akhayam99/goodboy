@@ -263,13 +263,13 @@ describe('the outcome of a delegation', () => {
     });
     expect(buildDelegationResult({ ...returned, artifactPersistence: 'ok' })).toMatchObject({
       outcome: 'blocked',
-      reason: 'needs_shell',
+      reason: 'no_shell',
     });
   });
 
   it('reads the reason of a return from its needs attribute', () => {
     const cases = [
-      ['shell', 'needs_shell'],
+      ['shell', 'command_denied'],
       ['writer', 'needs_writer'],
       ['role:investigator', 'needs_role'],
       ['decision', 'needs_decision'],
@@ -291,12 +291,13 @@ describe('the outcome of a delegation', () => {
   it('lets the attribute win over a closing written in another language', () => {
     const result = buildDelegationResult(
       base({
+        role: 'scout',
         closing: closingOf(
           `Non posso leggere i commit di payments-api.\n<<step-done id="${ID}" status="blocked" needs="shell">>\nServe una shell.`,
         ),
       }),
     );
-    expect(result).toMatchObject({ outcome: 'blocked', reason: 'needs_shell' });
+    expect(result).toMatchObject({ outcome: 'blocked', reason: 'no_shell' });
     expect(renderDelegationResult({ result })).toContain('a role that can run commands');
     expect(renderDelegationResult({ result })).toContain('it asks: Serve una shell.');
   });
@@ -315,7 +316,7 @@ describe('the outcome of a delegation', () => {
           closing: closingOf(`I have no shell here.\n<<step-done id="${ID}" status="blocked">>`),
         }),
       ),
-    ).toMatchObject({ reason: 'needs_shell' });
+    ).toMatchObject({ reason: 'no_shell' });
     expect(
       buildDelegationResult(
         base({
@@ -325,6 +326,22 @@ describe('the outcome of a delegation', () => {
         }),
       ),
     ).toMatchObject({ reason: 'needs_decision' });
+  });
+
+  it('says a command was denied, and not that there was no shell, when the role has a shell', () => {
+    const result = buildDelegationResult(
+      base({
+        role: 'implementer',
+        closing: closingOf(
+          `The push was denied by the permissions.\n<<step-done id="${ID}" status="returned" needs="shell">>\nOpen the pull request.`,
+        ),
+      }),
+    );
+    expect(result).toMatchObject({ outcome: 'blocked', reason: 'command_denied' });
+    const text = renderDelegationResult({ result });
+    expect(text).toContain('denied a command');
+    expect(text).toContain('"publish":"push"');
+    expect(text).not.toContain('a role that can run commands');
   });
 
   it('adds the writer reroute line to a return that needs files changed', () => {
@@ -350,7 +367,7 @@ describe('the outcome of a delegation', () => {
         closing: closingOf(`I have no shell here.\n<<step-done id="${ID}" status="blocked">>`),
       }),
     );
-    expect(result).toMatchObject({ outcome: 'blocked', reason: 'needs_shell' });
+    expect(result).toMatchObject({ outcome: 'blocked', reason: 'no_shell' });
     expect(renderDelegationResult({ result })).toContain('a role that can run commands');
   });
 

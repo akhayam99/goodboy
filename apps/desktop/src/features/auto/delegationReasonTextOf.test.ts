@@ -29,6 +29,16 @@ describe('delegationReasonTextOf', () => {
     }
   });
 
+  it('tells a missing shell from a denied command, and keeps the old code readable', () => {
+    expect(delegationReasonTextOf({ reason: 'no_shell' })).toBe(
+      'This kind of agent has no shell, so it could not run the commands of the task.',
+    );
+    expect(delegationReasonTextOf({ reason: 'command_denied' })).toBe(
+      "A command it needed was denied by this run's permissions.",
+    );
+    expect(delegationReasonTextOf({ reason: 'needs_shell' })).not.toBeNull();
+  });
+
   it('shows a sentence the failure already wrote for the person', () => {
     const reason =
       "Couldn't open the pull request: the branch isn't on GitHub yet. Push it and retry.";
