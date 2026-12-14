@@ -142,9 +142,10 @@ A button that draws its own radius (a tile, a card) keeps it. A studio closes
 with the same icon-only X as a session page, never a worded Close.
 
 - `material-raised` makes a selected row, the page tab fill and the top bar
-  search a piece of raised glass: white at 72% in light and 8% in dark (through
-  `--color-overlay-selected`, so `bg-selected` paints it), a soft drop shadow,
-  a bright top edge and a faint bottom edge (`--material-raised`).
+  search a piece of raised glass that stays see-through in both themes: ink at
+  9% in light and white at 8% in dark (through `--color-overlay-selected`, so
+  `bg-selected` paints it), never an opaque white chip, with a soft drop shadow
+  and a hairline edge (`--material-raised`).
 
 - `material-floating` is the fill of `FLOATING_SURFACE` (menus, tooltips,
   toasts) and of the floating `Dialog`: floating at 80% over a 28px blur with
@@ -273,7 +274,8 @@ A selected row has one treatment everywhere: `bg-selected`, foreground text and
 medium weight, driven by `data-selected` (`selectedRow.ts`, used by
 `SelectableRow`). `SegmentedTabs` is the one exception, because a segment that
 only darkens read as disabled in light mode: a `fill` track, and the active
-segment raised on it (`bg-segment-active`, white in light and white 10% in dark),
+segment raised on it (`bg-segment-active`, white in light and white 10% in dark;
+in glass light the same see-through ink at 9% as a selected row),
 outlined in the quiet `border` and with no shadow; the white step and the
 hairline carry it. A
 selected nav entry also lights its icon in its own kind color, never the
