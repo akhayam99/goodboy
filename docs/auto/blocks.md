@@ -221,6 +221,20 @@ holder `lead-edit:<run id>`) and reads the mount again once it has it. A folder
 held by an agent is refused, and the Lead is told an agent is changing files
 there.
 
+A plan is its own block, written before the delegate block (`LEAD_PLAN_NONE_TEXT`).
+`parseAutoPlanBlocks` also reads a bare plan object that stands before the final
+block, and a broken one comes back as not saved, so the Lead never says it saved
+a plan it did not. The chat hides both. A request id the Lead used before with
+another spec is not refused: the spec runs under that id plus its hash
+(`delegate`), and the same spec sent again replays. A proposal keeps the
+`request_conflict` refusal.
+
+A refusal that repeats the last one of the same generation, same action and
+same code, carries one more line (`noteRepeatedRefusal`, called by
+`writeRefusal`): do not send it again, end the turn with a question to the user
+in the chat. A refusal of another action or code, and a mount note, never
+repeat.
+
 An applied edit wakes nobody: no agent starts and the tree rests as after a
 plain answer. The app adds a `lead_edit` turn event to the Lead's chat, drawn as
 a card with the short sha and Committed, the files and lines, the branch,
@@ -293,12 +307,16 @@ never a prose yes or no question.
 text of a turn that ended ok: the last complete block, code fences stripped, raw
 line breaks in strings escaped, the last `}` when the close marker is missing.
 A reply with no `<<auto>>` marker at all still counts when it ends with one JSON
-object whose `action` is a block action, bare or in a code fence
-(`trailingBareBlockOf`); prose after the object makes it plain text. The `action`
-key can sit anywhere in the object. The chat hides only that trailing object, whole
-or half streamed (`withoutBareBlockOf` in `stripControlMarkers`): it must parse as a
-block, or hold the `steps` or `children` of a refused one. Any other object stays
-in the text, so an example in a reply is never lost.
+object whose `action` is a block action, bare or in a code fence,
+or when such an object stands alone on its own lines, prose before or after it
+(`bareBlockSpansOf`). An object inside a sentence stays
+plain text. The `action` key can sit anywhere in the object. The chat never shows
+that object, whole, fenced, half streamed or malformed (`withoutBareBlockOf` in
+`stripControlMarkers`): a valid one must parse as a block, or hold the `steps` or
+`children` of a refused one, and a broken one that starts with a block `action`
+goes too, prose kept. A broken object on its own lines is refused
+(`the block does not hold one JSON object`), so the Lead writes it again. Any
+other valid object stays in the text, so an example in a reply is never lost.
 
 `store/runtime/auto/applyAutoBlock.ts` runs at the top of `settleAutoTurn`, only
 for the current run of a `deciding` tree that is not stopping. A duplicate
@@ -363,7 +381,11 @@ older one grouped by role and outcome ("9 Scouts, 9 ok"), questions waiting,
 the budget
 ([limits.md](limits.md#one-formula-for-money)) and a `MOUNTS:` line of usable
 mounts as `id (project, branch)` (`buildMountsLine`). With no mount it says none
-is attached yet and that a writer is still delegated.
+is attached yet and that a writer is still delegated. A usable mount that is
+both ahead of and behind origin adds a `DIVERGED BRANCHES:` line
+(`divergedLineOf`): no agent can push it over origin, so
+a Lead the user asked to push says in one line that the user has **Push over
+origin** under Next, and plans no push.
 
 ### Every turn is whole
 

@@ -123,7 +123,7 @@ export const LEAD_PLAN_CREATE_SHAPE =
 export const LEAD_PLAN_NONE_TEXT = [
   'PLAN',
   'You have no plan. Write one only when the work has parts: ordered parts, two repositories, two writers, or the user asks. One area of work or a small change takes none.',
-  `Write it before your delegate block: ${LEAD_PLAN_CREATE_SHAPE}. At least 2 steps, short ids, an approach of two sentences at most. Then put "step":"<id>" on each child that works a step.`,
+  `Write it before your delegate block: <<auto>>${LEAD_PLAN_CREATE_SHAPE}<</auto>>. At least 2 steps, short ids, an approach of two sentences at most. Then put "step":"<id>" on each child that works a step.`,
 ].join('\n');
 
 type StateParams = {

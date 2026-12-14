@@ -12,7 +12,7 @@ import { parseLeadPlanBlock, type LeadPlanBlock } from './leadPlanBlock';
 import { parseProposeSpec } from './proposeSpec';
 import { clippedTextOf, isRecord } from '@goodboy/types/helpers';
 import { AUTO_BLOCK_ACTIONS } from './autoBlockActions';
-import { trailingBareBlockOf } from './trailingBareBlockOf';
+import { bareBlockSpansOf } from './bareBlockSpansOf';
 
 export const AUTO_BLOCK_OPEN = '<<auto>>';
 export const AUTO_BLOCK_CLOSE = '<</auto>>';
@@ -323,12 +323,17 @@ const deviateOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
 };
 
 export const parseAutoBlock = ({ text }: ParseAutoBlockParams): AutoBlockOutcome => {
+  const isMarked = text.includes(AUTO_BLOCK_OPEN);
+  const last = isMarked ? undefined : bareBlockSpansOf({ text }).at(-1);
   const slice =
     lastCompleteSlice({ text }) ??
     unclosedSlice({ text }) ??
-    (text.includes(AUTO_BLOCK_OPEN) ? null : (trailingBareBlockOf({ text })?.json ?? null));
+    (last?.kind === 'json' ? last.json : null);
   if (slice === null) {
-    return text.includes(AUTO_BLOCK_OPEN)
+    if (last?.kind === 'malformed') {
+      return invalid({ reason: 'the block does not hold one JSON object' });
+    }
+    return isMarked
       ? invalid({ reason: 'the block is not closed and holds no JSON object' })
       : { kind: 'none' };
   }
@@ -418,14 +423,30 @@ export const parseAutoNoteBlocks = ({
       return parsed['action'] === 'deviate' ? [deviateOf({ fields: parsed })] : [];
     });
 
+const PLAN_HEAD_RE = /^\{\s*"action"\s*:\s*"plan"/;
+const MARKED_RE = /<<auto>>[\s\S]*?(?:<<\/auto>>|$)/g;
+
+const bareEarlierSlices = ({ text }: ParseAutoBlockParams): ReadonlyArray<string> => {
+  const open = text.lastIndexOf(AUTO_BLOCK_OPEN);
+  const spans = bareBlockSpansOf({
+    text: text.replace(MARKED_RE, (block) => ' '.repeat(block.length)),
+  });
+  return (open < 0 ? spans.slice(0, -1) : spans.filter((span) => span.start < open))
+    .filter((span) => span.kind !== 'partial')
+    .map((span) => span.json);
+};
+
 export const parseAutoPlanBlocks = ({
   text,
 }: ParseAutoBlockParams): ReadonlyArray<AutoBlockOutcome> =>
-  completeSlices({ text })
-    .slice(0, -1)
-    .flatMap((slice): ReadonlyArray<AutoBlockOutcome> => {
+  [...completeSlices({ text }).slice(0, -1), ...bareEarlierSlices({ text })].flatMap(
+    (slice): ReadonlyArray<AutoBlockOutcome> => {
       const parsed = parseJson({ value: slice });
-      return isRecord(parsed) && parsed['action'] === 'plan'
-        ? [planOutcomeOf({ fields: parsed })]
+      if (isRecord(parsed)) {
+        return parsed['action'] === 'plan' ? [planOutcomeOf({ fields: parsed })] : [];
+      }
+      return PLAN_HEAD_RE.test(slice)
+        ? [invalid({ reason: 'the plan block does not hold one JSON object' })]
         : [];
-    });
+    },
+  );

@@ -1,5 +1,5 @@
-import type { MountNote, RefusalPayload } from '@goodboy/core/auto';
-import { insertAutoOutbox, type AutoTree } from '@goodboy/db';
+import { isAutoMountedCode, type MountNote, type RefusalPayload } from '@goodboy/core/auto';
+import { insertAutoOutbox, listAutoOutbox, type AutoTree } from '@goodboy/db';
 import { brandId, type AutoOutboxId } from '@goodboy/types';
 import type { AgentVerbContext } from '../verbContext';
 
@@ -26,12 +26,23 @@ export const writeRefusal = async ({
   mount,
   joinKey = `refusal:${runId}`,
 }: Params): Promise<void> => {
+  const earlier = await listAutoOutbox({ db: ctx.db, treeId: tree.id, kinds: ['refusal'] });
+  const noted = isAutoMountedCode({ code })
+    ? text
+    : (await import('./noteRepeatedRefusal')).noteRepeatedRefusal({
+        payloads: earlier
+          .filter((row) => row.generation === tree.generation && row.joinKey !== joinKey)
+          .map((row) => row.payload),
+        action,
+        code,
+        text,
+      });
   const payload: RefusalPayload = {
     kind: 'refusal',
     runId,
     action,
     code,
-    text,
+    text: noted,
     roles,
     ...(mount === undefined ? {} : { mount }),
   };

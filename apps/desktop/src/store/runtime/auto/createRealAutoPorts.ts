@@ -1,8 +1,9 @@
 import { askBatchOf } from '../../../features/permissions/askBatchOf';
-import { pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
+import { isUsableMount, pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
 import { readRunCostUsd, readRunLedgerOutcome, type Database } from '@goodboy/db';
 import {
   brandId,
+  type GitDistance,
   type IsoDateTime,
   type MountId,
   type ProviderRunId,
@@ -80,7 +81,9 @@ export type RealAutoPortsDeps = Readonly<{
   worktreeDiffFromMergeBase: HostChangeReaders['diffFromMergeBase'];
   worktreeCommitRange: MakeBranchFactsReadersParams['commitRange'];
   repoDefaultBaseBranch: DefaultBranchReader;
-  worktreeStatus: (params: BranchOfParams) => Promise<Readonly<{ branch: string | null }>>;
+  worktreeStatus: (
+    params: BranchOfParams,
+  ) => Promise<Readonly<{ branch: string | null; upstreamDistance?: GitDistance }>>;
   worktreeRemoteHead: RemoteHeadReaders['remoteHeadOf'];
   listLiveRunIds: () => Promise<ReadonlySet<string>>;
   isPlanApprovalRequired: () => boolean;
@@ -267,6 +270,11 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     },
     loadMounts: async ({ sessionId }) =>
       (await deps.loadSessionMounts({ sessionId })).map((view) => pickableOf({ view })),
+    readDivergedLine: async ({ mounts }) =>
+      (await import('./mount/divergedLineOf')).divergedLineOf({
+        mounts: mounts.filter((mount) => isUsableMount({ mount })),
+        readStatus: deps.worktreeStatus,
+      }),
     mountTaskFolders: (params) => mountAutoTaskFolders({ get: deps.getState, params }),
     attachMount: ({ sessionId, mountId }) =>
       attachAutoMount({ get: deps.getState, params: { sessionId, mountId } }),

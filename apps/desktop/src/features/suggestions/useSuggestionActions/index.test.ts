@@ -44,6 +44,7 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
   const showToast = vi.fn();
   const pushBranch = vi.fn(async (): Promise<BranchPushResult> => ({ ok: true }));
   const openRewriteHistory = vi.fn();
+  const checkBranchOrigin = vi.fn(async (_params: unknown) => null);
   const createPrForSession = vi.fn(async () => undefined);
   const requestScribe = vi.fn(async (_params: unknown) => 'scribe-key');
   const openScribePullRequest = vi.fn(async (_params: unknown) => undefined);
@@ -84,6 +85,7 @@ const { storeState, spies, fixable } = vi.hoisted(() => {
     navigate,
     runPlan,
     pushBranch,
+    checkBranchOrigin,
     openRewriteHistory,
     createPrForSession,
     requestScribe,
@@ -784,7 +786,7 @@ describe('useSuggestionActions', () => {
     });
   });
 
-  it('opens the history of a diverged branch instead of pushing it', () => {
+  it('offers Push over origin with a confirm and keeps Review history beside it', () => {
     const actions = actionsFor({
       suggestion: {
         ...suggestionBase,
@@ -804,8 +806,14 @@ describe('useSuggestionActions', () => {
       },
     });
 
-    expect(actions.primary?.label).toBe('Review history');
-    actions.primary?.run();
+    expect(actions.primary?.label).toBe('Push over origin');
+    expect(actions.primary?.requiresConfirm).toBe(true);
+    expect(actions.primary?.confirm?.description).toContain(
+      '3 commits on origin are replaced by the 2 here',
+    );
+    expect(spies.pushBranch).not.toHaveBeenCalled();
+    expect(actions.second?.label).toBe('Review history');
+    actions.second?.run();
 
     expect(spies.openRewriteHistory).toHaveBeenCalledWith(SESSION_ID, '/tmp/web');
     expect(spies.pushBranch).not.toHaveBeenCalled();

@@ -833,7 +833,7 @@ describe('deriveNextSteps eleven new kinds', () => {
     });
     const suggestion = suggestions.find((candidate) => candidate.kind === 'push-branch');
     expect(suggestion?.title).toBe('Branch diverged from origin');
-    expect(suggestion?.detail).toBe('2 commits here, 3 commits on origin');
+    expect(suggestion?.detail).toBe('3 commits on origin are replaced by the 2 here');
     expect(suggestion?.kind === 'push-branch' ? suggestion.payload.state : null).toBe('diverged');
   });
 

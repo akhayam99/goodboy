@@ -111,14 +111,15 @@ describe('the delegate command', () => {
     expect(rows).toHaveLength(2);
   });
 
-  it('refuses the same request id with another spec', async () => {
+  it('never refuses a reused request id as a conflict: the spec gets an id of its own', async () => {
     const state = await setup();
     await run(state, delegateCommand(scoutAndImplementer));
-    const other = await run(
-      state,
-      delegateCommand({ children: [{ role: 'scout', task: 'something else', reason: 'why' }] }),
-    );
-    expect(other).toMatchObject({ isOk: false, code: 'request_conflict' });
+    const other = { children: [{ role: 'scout', task: 'something else', reason: 'why' }] };
+    const second = await run(state, delegateCommand(other));
+    expect(second.code).not.toBe('request_conflict');
+    expect(second.code).toBe('already_yielded');
+    const rows = await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE });
+    expect(rows).toHaveLength(2);
   });
 
   it('admits a writer that names no mount on the only mount of the session', async () => {

@@ -13,7 +13,7 @@ import {
   type AutoRequestId,
 } from '@goodboy/types';
 import { textOf } from '@goodboy/types/helpers';
-import { replayAdmission, type AdmitChildInput, type AdmitOutcome } from './admit';
+import { resolveRequestReplay, type AdmitChildInput, type AdmitOutcome } from './admit';
 import { delegationReceipt } from './delegationReceipt';
 import type { AgentCommand, BridgeOutcome } from './ports';
 import { chainStepsOf } from './plan/chainStepsOf';
@@ -116,7 +116,6 @@ export const delegate = async ({
       message: 'delegate needs --request-id and --spec',
     });
   }
-  const requestId = brandId<AutoRequestId>({ value: requestIdText });
   const isOwner = await ctx.scheduler.claim({ treeId: grant.treeId });
   if (!isOwner) {
     return refuseOutcome({ code: 'not_owner' });
@@ -131,11 +130,12 @@ export const delegate = async ({
       perChild: parsed.perChild,
     });
   }
-  const replay = await replayAdmission({
+  const { requestId, replay } = await resolveRequestReplay({
     db: ctx.db,
     treeId: grant.treeId,
-    requestId,
+    requestIdText,
     requestHash: parsed.hash,
+    canDerive: !isProposal,
   });
   if (replay !== null && replay.kind === 'replayed') {
     return receiptOutcome({ ctx, command, requestId, isReplay: true });

@@ -11,8 +11,7 @@ import {
   type AutoRefusalCode,
 } from '@goodboy/core/auto';
 import { getAutoTree, type AutoTree } from '@goodboy/db';
-import { brandId, type AutoRequestId } from '@goodboy/types';
-import { replayAdmission } from './admit';
+import { resolveRequestReplay } from './admit';
 import { applyApproveBlock } from './approve/applyApproveBlock';
 import { applyLeadEdit } from './edit/applyLeadEdit';
 import { applyGuideBlock } from './guide/applyGuideBlock';
@@ -320,17 +319,17 @@ const answerPastTurn = async ({
     parsed.block.action === 'propose'
       ? parseProposeSpec({ text: parsed.block.spec })
       : parseDelegateSpec({ text: parsed.block.spec });
-  const replay =
+  const resolved =
     spec.kind === 'ok'
-      ? await replayAdmission({
+      ? await resolveRequestReplay({
           db: ctx.db,
           treeId: tree.id,
-          requestId: brandId<AutoRequestId>({
-            value: parsed.block.requestId ?? `auto-${ended.runId}`,
-          }),
+          requestIdText: parsed.block.requestId ?? `auto-${ended.runId}`,
           requestHash: spec.hash,
+          canDerive: parsed.block.action === 'delegate',
         })
       : null;
+  const replay = resolved?.replay ?? null;
   if (replay !== null && replay.kind === 'replayed') {
     return { kind: 'applied', action: parsed.block.action };
   }

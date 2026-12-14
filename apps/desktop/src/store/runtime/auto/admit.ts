@@ -301,6 +301,30 @@ export const replayAdmission = async ({
   return { kind: 'replayed', receipt };
 };
 
+type ResolveRequestParams = {
+  readonly db: Database;
+  readonly treeId: AutoTreeId;
+  readonly requestIdText: string;
+  readonly requestHash: string;
+  readonly canDerive: boolean;
+};
+
+export const resolveRequestReplay = async ({
+  db,
+  treeId,
+  requestIdText,
+  requestHash,
+  canDerive,
+}: ResolveRequestParams) => {
+  const asked = brandId<AutoRequestId>({ value: requestIdText });
+  const rows = await listAutoDelegationsOfRequest({ db, treeId, requestId: asked });
+  const isTaken = canDerive && rows.length > 0 && rows[0]?.requestHash !== requestHash;
+  const requestId = isTaken
+    ? brandId<AutoRequestId>({ value: `${requestIdText}-${requestHash.slice(0, 8)}` })
+    : asked;
+  return { requestId, replay: await replayAdmission({ db, treeId, requestId, requestHash }) };
+};
+
 type IsRaceAbortParams = {
   readonly abortCode: string;
   readonly slots: number;

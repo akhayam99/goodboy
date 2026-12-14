@@ -105,6 +105,10 @@ type LoadMountsParams = Readonly<{
   sessionId: SessionId;
 }>;
 
+type ReadDivergedLineParams = Readonly<{
+  mounts: ReadonlyArray<PickableMount>;
+}>;
+
 export type TurnExit = 'ok' | 'error' | 'cancelled';
 
 export type AutoTurnEnded = Readonly<{
@@ -471,6 +475,7 @@ export type AutoPorts = Readonly<{
   applyLeadEdit: (params: ApplyLeadEditParams) => Promise<ApplyLeadEditOutcome>;
   noteLeadEdit: (params: NoteLeadEditParams) => void;
   loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;
+  readDivergedLine?: (params: ReadDivergedLineParams) => Promise<string>;
   mountTaskFolders: (params: MountTaskFoldersParams) => Promise<TaskFoldersAdded>;
   attachMount: (params: AttachMountParams) => Promise<AttachMountOutcome>;
   mountProject: (params: MountProjectParams) => Promise<MountProjectOutcome>;

@@ -32,11 +32,13 @@ export const deliveryPartsOf = async ({
           : [{ mountId: mount.id, mountName: mount.mountName, pullRequest }];
       }),
   );
+  const divergedLine = (await ctx.ports.readDivergedLine?.({ mounts })) ?? '';
   return buildDeliveryMessage({
     db: ctx.db,
     tree,
     rows,
     mounts,
+    divergedLine,
     pullRequests: known.flat(),
     nowMs: ctx.now(),
   });

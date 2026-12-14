@@ -1,18 +1,22 @@
 import { isRecord } from '@goodboy/types/helpers';
 import { escapeControlCharsInStrings } from '../providers/shared/escapeControlCharsInStrings';
 import { AUTO_BLOCK_OPEN, parseAutoBlock } from './autoBlock';
-import { trailingBareBlockOf } from './trailingBareBlockOf';
+import { bareBlockSpansOf, type BareBlockSpan } from './bareBlockSpansOf';
 
 type Params = {
   readonly raw: string;
   readonly shown: string;
 };
 
-type JsonParams = {
-  readonly json: string;
+type SpanParams = {
+  readonly span: BareBlockSpan;
 };
 
-const isLeadReply = ({ json }: JsonParams): boolean => {
+const PLAN_RE = /"action"\s*:\s*"plan"/;
+const LINE_START_RE = /(?:^|\n)[ \t]*$/;
+
+const isLeadReply = ({ span }: SpanParams): boolean => {
+  const { json } = span;
   if (parseAutoBlock({ text: json }).kind === 'block') {
     return true;
   }
@@ -20,10 +24,19 @@ const isLeadReply = ({ json }: JsonParams): boolean => {
   return isRecord(value) && (Array.isArray(value['steps']) || Array.isArray(value['children']));
 };
 
+const isHidden = ({ span }: SpanParams): boolean => span.kind !== 'json' || isLeadReply({ span });
+
 export const withoutBareBlockOf = ({ raw, shown }: Params): string => {
-  const block = raw.includes(AUTO_BLOCK_OPEN) ? null : trailingBareBlockOf({ text: shown });
-  if (block === null || (block.json !== null && !isLeadReply({ json: block.json }))) {
-    return shown;
-  }
-  return shown.slice(0, block.start).trim();
+  const isMarked = raw.includes(AUTO_BLOCK_OPEN);
+  return bareBlockSpansOf({ text: shown })
+    .filter((span) =>
+      isMarked
+        ? PLAN_RE.test(span.json) && LINE_START_RE.test(shown.slice(0, span.start))
+        : isHidden({ span }),
+    )
+    .reduceRight(
+      (kept, span) =>
+        `${kept.slice(0, span.start).trimEnd()}\n\n${kept.slice(span.end).trimStart()}`.trim(),
+      shown,
+    );
 };
