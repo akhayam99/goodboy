@@ -29,9 +29,7 @@ export const GroupHeader = ({
   const totals = [
     formatCpu({ percent: cpuPercent }),
     formatMemory({ bytes: memoryBytes }),
-    ...(diskBytes === undefined
-      ? []
-      : [diskBytes === null ? '-' : `${formatMemory({ bytes: diskBytes })} on disk`]),
+    ...(diskBytes == null ? [] : [`${formatMemory({ bytes: diskBytes })} on disk`]),
   ];
   return (
     <div className="flex min-h-10 items-center gap-tight px-2">
@@ -51,7 +49,7 @@ export const GroupHeader = ({
       <span className="shrink-0 text-meta tabular-nums text-muted-foreground">
         {totals.join(' · ')}
       </span>
-      {menu}
+      {menu ?? <span aria-hidden className="size-6 shrink-0" />}
     </div>
   );
 };
