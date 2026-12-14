@@ -376,6 +376,8 @@ features-report-sheet
 features-review-push-confirm
 features-write-review
 field-error
+figma-read-failed
+figma-read-sign-in
 file-actions-header
 file-whole-drawer-split
 file-whole-drawer-unified

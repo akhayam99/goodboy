@@ -12,7 +12,7 @@ export const createSlotsSlice = ({ set, get }: SliceDeps) => {
     loadSessionSlots: loadSessionSlots(set),
     ensureSessionSlots: ensureSessionSlots(get),
     upsertSessionSlot: upsertSessionSlot(set, get),
-    setSessionFigmaFrame: setSessionFigmaFrame({ set }),
+    setSessionFigmaFrame: setSessionFigmaFrame({ set, get }),
     loadSlotHistory: loadSlotHistory(set),
   };
 };

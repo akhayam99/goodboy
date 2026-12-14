@@ -104,6 +104,7 @@ import type { RebaseAllState } from './slices/rebaseAll/state';
 import type { ArtifactDraftsState } from './slices/artifactDrafts/state';
 import type { WorkflowStudioState } from './slices/workflowStudio/types';
 import type { AttachmentsState } from './slices/attachments/state';
+import type { FigmaReadsState } from './slices/figma-reads/state';
 import type { CleanupState } from './slices/cleanup/state';
 import type { StorageState } from './slices/storage/state';
 import type { ScriptsSliceState } from './slices/scripts/state';
@@ -244,6 +245,7 @@ type AppSliceState = ArtifactsState &
   ArtifactDraftsState &
   WorkflowStudioState &
   AttachmentsState &
+  FigmaReadsState &
   StorageState &
   CleanupState &
   ScriptsSliceState &

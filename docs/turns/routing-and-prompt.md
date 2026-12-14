@@ -43,11 +43,30 @@ after the shared context (`figmaFramePromptLine`), for every agent and for the
 Lead. The line always carries the url, the file key and the node id, so the
 link reaches the Lead and every child whatever the provider can do.
 
-The rest of the line depends on `figma_reach`. When the run has the server, it
-names the figma MCP read tools and no writes, and a Lead is asked to copy the
-link and node id into the task of an agent it hands design work to. When the run
-has not (not connected, Cursor Full access, or a repository rule that blocks MCP), the line says the tools are unavailable in this run and asks for one line that
-asks the user to check the Connections page and the permission settings. It never says that agents cannot open Figma.
+The rest of the line depends on `figma_reach` and then on Goodboy's own reader
+(`figmaFrameAccessOf`, three answers). The provider comes first: when the run has
+the server, the line names the figma MCP read tools and no writes, and a Lead is
+asked to copy the link and node id into the task of an agent it hands design work
+to. Only when the run has not (not connected, Cursor Full access, or a
+repository rule that blocks MCP) does Goodboy read the frame itself.
+
+The reader opens the frame in a hidden tab of the workspace's browser profile,
+where the user is signed in to figma.com, waits for the page, takes its text and
+a picture of the view, and closes the tab (`readFigmaFrameInBrowser`). Both go to
+the session as goal attachments (`figma-frame-<file>-<node>.png` and `.md`), so
+they sit with the files the composer attaches and survive a restart. The line then
+names the two paths and a Lead copies them into the task of an agent it hands
+design work to. A picture that comes back blank (empty, not a png, or a few hundred bytes) is never attached: the text file says "Image not captured, text only." and the line names only the text path. Linking a different frame, or removing the link, deletes the files of the old one, so the Lead and the children read only the current frame. The read runs once per session and link: the next turn, the
+Lead's and every child's, finds the files and reads nothing. A turn waits for it
+at most about 40 seconds.
+
+When the read fails the line says why (`figmaReadFailureText`: not signed in, no
+access, network, nothing readable, not saved), tells the agent to go on without
+the frame and not to repeat the reason, and never says that agents cannot open
+Figma. The user sees the same reason once, with one action, next to the Figma
+chip (`FigmaReadNotice`). A failed read is not retried by the next turn: the
+action reads again, and when that read succeeds the Lead gets a short follow-up message through its agent queue (`deliverFigmaFrameToLead`), so the user sends nothing. A late answer for a link that was removed or changed, or
+for a read that a newer one replaced, is dropped (`figma-reads` slice).
 
 `figma_reach` is true for Claude when the run config holds a Figma server: the
 user's `.claude.json` `figma` entry (the worktree's own entry, else the owning

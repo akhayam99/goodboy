@@ -71,6 +71,10 @@ under `plugin:figma:figma`, whose tools Claude names `mcp__plugin_figma_figma__*
 
 `figma_frame` lives in `context_slots` next to the five `SLOT_KEYS`. `serializeSlotsBudgeted` and the drawer read by key, so they never show it. Write it only with `setSessionFigmaFrame`: `upsertSessionSlot` would add history rows that the Context tab counts.
 
+### Goodboy's own Figma read is a hidden browser tab, not an API
+
+When `figma_reach` is false, `readFigmaFrame` opens the frame in a hidden tab of the workspace profile and reads `browser_page_text` and `browser_element_snapshot`. It calls no Figma API and holds no token, so a sign-in only lives in the browser profile and never in Goodboy. Three things to keep. The page strings that tell a login or a closed file (`figmaPageStateOf`) are read from the page, so a Figma redesign makes a read time out as a network failure until they are updated. A hidden webview can give an empty picture, so a read keeps the text when the picture is missing. A failed read stays in `figmaReads` until the user reads again: a turn never retries it, or each Lead and child turn would reopen the tab.
+
 ### A denied Cursor MCP call is not a sign-in failure
 
 Cursor words a denial as `User rejected MCP: <server>-<tool>` although nobody saw a prompt, so Goodboy shows its own wording. Both end a tool call with a refusal, and a lead that guesses says "needs auth" for

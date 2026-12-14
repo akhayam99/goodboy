@@ -46,6 +46,7 @@ import { createSessionEventsSlice } from './slices/session-events';
 import { createWorkEventsSlice } from './slices/work-events';
 import { createDormantSpendSlice } from './slices/dormant-spend';
 import { createAttachmentsSlice } from './slices/attachments';
+import { createFigmaReadsSlice, figmaReadsInitialState } from './slices/figma-reads';
 import { createGithubSlice } from './slices/github';
 import { mountRequestInitialState } from './slices/mount-request/state';
 import { createMountRequestSlice } from './slices/mount-request';
@@ -318,6 +319,7 @@ export type AppStore = AppState &
   ReturnType<typeof createWorkEventsSlice> &
   ReturnType<typeof createDormantSpendSlice> &
   ReturnType<typeof createAttachmentsSlice> &
+  ReturnType<typeof createFigmaReadsSlice> &
   ReturnType<typeof createWorktreesSlice> &
   ReturnType<typeof createTurnSlice> &
   ReturnType<typeof createAgentsSlice> &
@@ -461,6 +463,7 @@ const initialState: AppState = {
   ...diffCommentsInitialState,
   ...fileVersionsInitialState,
   ...attachmentsInitialState,
+  ...figmaReadsInitialState,
   ...notificationsInitialState,
   ...taskArrivalsInitialState,
   ...plansInitialState,
@@ -498,6 +501,7 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createWorkEventsSlice({ set, get }),
   ...createDormantSpendSlice({ set, get }),
   ...createAttachmentsSlice({ set, get }),
+  ...createFigmaReadsSlice({ set, get }),
   ...createGithubSlice({ set, get }),
   ...createMountRequestSlice({ set, get }),
   ...createSlackThreadsSlice({ set, get }),
