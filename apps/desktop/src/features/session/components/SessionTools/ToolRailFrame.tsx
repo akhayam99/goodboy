@@ -7,7 +7,6 @@ import { selectDetailDrawer } from '../../../../store/slices/drawer/selectDetail
 import { shellPanelsOf } from '../../../../store/slices/drawer/shellPanelsOf';
 import { monitoringAttentionOf } from '../../../monitoring/monitoringAttentionOf';
 import { monitoringSignalOf } from '../../../monitoring/monitoringSignalOf';
-import { sessionMonitorCountOf } from '../../../monitoring/sessionMonitorCountOf';
 import { runningTerminalCount } from '../../../terminal/runningTerminalCount';
 import { portsFactOf } from './portsFactOf';
 import { RAIL_TOOLS, type RailToolId } from './sessionTools';
@@ -17,6 +16,7 @@ import { toggleRailTool } from './toggleRailTool';
 import { toolbarIndexAfter } from './toolbarIndexAfter';
 import { toolFactOf } from './toolFactOf';
 import { toolCountOf } from './toolCountOf';
+import { useSessionMonitorCount } from './useSessionMonitorCount';
 import type { ToolSignal } from './ToolSignal';
 
 type Props = {
@@ -48,7 +48,7 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
   const runningCount = useAppStore((state) => runningTerminalCount({ tabs: state.terminalTabs }));
   const workspaceId = useAppStore((state) => state.currentWorkspaceId);
   const tabCount = useAppStore((state) => selectBrowserTabCount({ state, workspaceId }));
-  const itemCount = useAppStore((state) => sessionMonitorCountOf({ state, sessionId }));
+  const itemCount = useSessionMonitorCount({ sessionId });
   const portsFact = useAppStore((state) =>
     portsFactOf({
       monitoring: monitoringSignalOf({ state }),

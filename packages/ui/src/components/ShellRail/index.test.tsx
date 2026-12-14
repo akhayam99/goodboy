@@ -177,7 +177,20 @@ describe('ShellRail', () => {
       .forEach((button) => expect(button.className.split(' ')).toContain(SHELL_RAIL_TILE));
   });
 
-  it('keeps a wide item without a shortcut free of a tooltip, since the word says it', () => {
+  it('keeps a wide item without a shortcut or a count free of a tooltip, since the word says it', () => {
+    renderRail({ form: 'wide' });
+    const places = within(railOf()).getAllByRole('button');
+    const quiet = places.find((button) => button.getAttribute('aria-label') === 'Terminal');
+    vi.useFakeTimers();
+    fireEvent.mouseEnter(quiet ?? places[0]!);
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    vi.useRealTimers();
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('shows the count in the tooltip of a wide item that wears one', () => {
     renderRail({ form: 'wide' });
     const board = within(railOf()).getByRole('button', { name: 'Board, 3 need you' });
     vi.useFakeTimers();
@@ -186,7 +199,7 @@ describe('ShellRail', () => {
       vi.advanceTimersByTime(400);
     });
     vi.useRealTimers();
-    expect(screen.queryByRole('tooltip')).toBeNull();
+    expect(screen.getByRole('tooltip').textContent).toContain('3 need you');
   });
 
   it('draws a short word under the icon and keeps the full name, shown in the tooltip', () => {

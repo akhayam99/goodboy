@@ -163,7 +163,7 @@ describe('SessionTools', () => {
     expect(drawerKind()).toBeNull();
   });
 
-  it('numbers Monitor with the rows its pane lists for this session, ports elsewhere left out', () => {
+  it('numbers Monitor with the rows its pane lists for this session, ports elsewhere left out', async () => {
     const worktree = worktreeOf();
     useAppStore.setState({
       monitorSnapshot: {
@@ -187,6 +187,7 @@ describe('SessionTools', () => {
     });
     render(<SessionTools sessionId={SESSION_ID} />);
 
+    await screen.findByTestId('tool-count');
     const badge = toggle('monitoring').querySelector('[data-testid="tool-count"]');
     expect(badge?.textContent).toBe('2');
     expect(badge?.getAttribute('data-count-badge')).toBe('warning');
@@ -196,7 +197,7 @@ describe('SessionTools', () => {
     expect(screen.queryAllByTestId('tool-count')).toHaveLength(1);
   });
 
-  it('draws no number on Monitor when ports are open elsewhere and none belongs here', () => {
+  it('draws no number on Monitor when ports are open elsewhere and none belongs here', async () => {
     useAppStore.setState({
       monitorSnapshot: {
         listeners: [
@@ -212,12 +213,15 @@ describe('SessionTools', () => {
       },
     });
     render(<SessionTools sessionId={SESSION_ID} />);
+    await act(async () => {
+      await import('../../../monitoring/sessionMonitorCountOf');
+    });
 
     expect(screen.queryByTestId('tool-count')).toBeNull();
     expect(toggle('monitoring').getAttribute('aria-label')).toBe('Monitoring');
   });
 
-  it('warns on Monitor and says why when a process stayed hot', () => {
+  it('warns on Monitor and says why when a process stayed hot', async () => {
     useAppStore.setState({
       monitorSnapshot: {
         listeners: [{ port: 9000, address: '127.0.0.1', protocol: 'tcp', pid: 77 }],
@@ -230,6 +234,7 @@ describe('SessionTools', () => {
     });
     render(<SessionTools sessionId={SESSION_ID} />);
 
+    await screen.findByTestId('tool-count');
     const badge = toggle('monitoring').querySelector('[data-testid="tool-count"]');
     expect(badge?.getAttribute('data-count-badge')).toBe('warning');
     expect(toggle('monitoring').getAttribute('aria-label')).toBe(

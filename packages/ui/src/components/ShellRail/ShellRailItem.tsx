@@ -76,7 +76,8 @@ export const ShellRailItem = ({
   const isInert = isCurrent && !canReselect;
   const isFaint = isQuiet && !isLit;
   const tinted = tint === undefined ? null : tintClasses(tint);
-  const name = mark !== null && isMarkShown({ mark }) ? `${label}, ${mark.name}` : label;
+  const isMarked = mark !== null && isMarkShown({ mark });
+  const name = isMarked ? `${label}, ${mark.name}` : label;
   return (
     <span
       data-slot="shell-rail-item"
@@ -86,13 +87,17 @@ export const ShellRailItem = ({
         <IconButton
           icon={icon}
           label={name}
-          tooltip={tooltip}
+          tooltip={tooltip !== undefined && isMarked ? `${tooltip}, ${mark.name}` : tooltip}
           shortcut={shortcut}
           busy={isBusy}
           tooltipSide="right"
           isTooltipSuppressed={
             isExpanded === true ||
-            (form === 'wide' && shortcut === undefined && word === label && tooltip === undefined)
+            (form === 'wide' &&
+              !isMarked &&
+              shortcut === undefined &&
+              word === label &&
+              tooltip === undefined)
           }
           size="md"
           {...(tint !== undefined && { tone: tint, 'data-tint': tint })}

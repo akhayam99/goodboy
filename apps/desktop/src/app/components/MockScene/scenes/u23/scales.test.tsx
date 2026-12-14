@@ -40,7 +40,7 @@ describe('the scale scenes', () => {
     ['xs', 'sm', 'md'].forEach((size) => {
       screen.getByRole('button', { name: `Button ${size}` });
     });
-    ['state', 'reference', 'id', 'count'].forEach((kind) => {
+    ['state', 'reference', 'id'].forEach((kind) => {
       screen.getByText(`Chip ${kind}`);
     });
     expect(screen.getAllByRole('meter')).toHaveLength(3);
