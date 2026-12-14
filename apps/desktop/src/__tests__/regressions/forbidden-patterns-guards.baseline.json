@@ -41,6 +41,7 @@
   "raw-scroller": {},
   "tone-border-rail": {},
   "absolute-popover": {},
+  "count-pill": {},
   "footer-cta-bar": {
     "website/src/pages/home/sections/Footer.tsx": 1
   },

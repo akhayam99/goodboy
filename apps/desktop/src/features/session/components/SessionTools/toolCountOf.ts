@@ -3,13 +3,13 @@ import type { RailToolId } from './sessionTools';
 
 type Params = {
   readonly pane: RailToolId;
-  readonly portsInUse: number;
+  readonly itemCount: number;
   readonly hasAttention: boolean;
 };
 
-export const toolCountOf = ({ pane, portsInUse, hasAttention }: Params): ToolCount | null => {
-  if (pane !== 'monitoring' || (portsInUse === 0 && !hasAttention)) {
+export const toolCountOf = ({ pane, itemCount, hasAttention }: Params): ToolCount | null => {
+  if (pane !== 'monitoring' || (itemCount === 0 && !hasAttention)) {
     return null;
   }
-  return { count: portsInUse, tone: hasAttention ? 'warning' : 'neutral' };
+  return { count: itemCount, tone: hasAttention ? 'warning' : 'neutral' };
 };

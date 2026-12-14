@@ -289,6 +289,7 @@
   },
   "tone-border-rail": {},
   "absolute-popover": {},
+  "count-pill": {},
   "footer-cta-bar": {},
   "diff-font-sans": {
     "apps/desktop/src/features/diff/components/DiffView/DiffFile.tsx": 1

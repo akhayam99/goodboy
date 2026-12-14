@@ -24,7 +24,7 @@ const KIND_OF_LEDGER: Readonly<Record<LedgerKind, MonitorItemKind>> = {
 type Params = {
   readonly ports: ReadonlyArray<PortRow>;
   readonly started: ReadonlyArray<StartedRow>;
-  readonly processOf: (pid: number | null) => MonitorProcess | null;
+  readonly processByPid: ReadonlyMap<number, MonitorProcess>;
   readonly ledgerBySpawn: ReadonlyMap<string, LedgerRow>;
   readonly mounts: ReadonlyArray<OwnedMount>;
 };
@@ -73,7 +73,7 @@ const spawnOfOwner = ({ row }: RowParams): string | null => {
 export const monitorItemsOf = ({
   ports,
   started,
-  processOf,
+  processByPid,
   ledgerBySpawn,
   mounts,
 }: Params): ReadonlyArray<MonitorItem> => {
@@ -98,7 +98,7 @@ export const monitorItemsOf = ({
     drafts.set(row.pid, draft);
   }
   return [...drafts.entries()].map(([pid, draft]) => {
-    const process = processOf(pid);
+    const process = processByPid.get(pid) ?? null;
     const label = draft.ports.map((row) => portLabel({ row })).find((text) => text !== '');
     const processName =
       process?.name ?? draft.ports[0]?.processName ?? draft.started?.processName ?? 'process';

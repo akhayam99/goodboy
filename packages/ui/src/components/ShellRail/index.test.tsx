@@ -154,7 +154,9 @@ describe('ShellRail', () => {
     renderRail({ form: 'wide' });
     within(railOf()).getByRole('button', { name: 'Board, 3 need you' });
     within(railOf()).getByText('Board');
-    within(railOf()).getByText('3');
+    const mark = railOf().querySelector('[data-count-badge]');
+    expect(mark?.getAttribute('data-placement')).toBe('corner');
+    expect(mark?.textContent).toBe('');
     expect(railOf().style.width).toBe('64px');
   });
 

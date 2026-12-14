@@ -355,15 +355,15 @@ A session row in the left column carries one mark, a `StatusMark` from `sessionM
 
 **Marks across pages.** One colour role per meaning on every page: success for done or added, warning for what needs you, danger for what failed or was deleted, info for what runs, neutral for the rest. A mark never takes a role for a second meaning. Counts come in two drawings only.
 
-| Surface                                               | Mark                    | Drawing                                                                                                                                                                                                                                                                                                |
-| ----------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Session tabs, bell                                    | inline count            | the status mark's count drawing: one `text-chip` tabular number beside the word or icon, warning when it needs you, info while it runs, the quiet unread tone on the bell, faint otherwise; no dot beside it                                                                                           |
-| Places rail                                           | count badge, unread dot | Board wears its needs-you count as a `CountBadge` on the glyph corner, warning or danger, and in the sidebar as a tone dot with the number beside it, never inside (`SidebarMark`); a count with an icon is a quiet chip (the workspace pull count); Tasks wears the quiet `unread` dot (`railMarkOf`) |
-| Tools rail (Terminal, Browser, Scripts, Ask, Monitor) | signal dot, port count  | Terminal and Browser counts live in the tooltip; Monitor shows ports in use from `monitoringSignal` through `toolCountOf`; the signal dot (danger for a failure, primary for a change to look at) sits on the 16px glyph's top end corner (`TOOL_CORNER_SLOT`)                                         |
-| Workspace launcher row                                | count badge             | `CountBadge` in its tone: warning or danger, because the number is sessions that need you                                                                                                                                                                                                              |
-| Top bar Now pill                                      | state dot               | neutral ring for Idle, info dot for running; Needs you is not drawn here, the Board badge owns it                                                                                                                                                                                                      |
-| Now popover iPhone row                                | state dot               | beside the phone glyph, never on it: success dot for Live, warning dot for Offline (a phone that has gone quiet is worth a look, not an alarm), danger dot for broken pairing, no dot when no phone is paired                                                                                          |
-| Files rail, All files, diff header                    | status letter           | `FileStatusMark`: one letter in one 12px slot, A success, D danger, M and R neutral                                                                                                                                                                                                                    |
+| Surface                                               | Mark                    | Drawing                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Session tabs, bell                                    | inline count            | the status mark's count drawing: one `text-chip` tabular number beside the word or icon, warning when it needs you, info while it runs, the quiet unread tone on the bell, faint otherwise; no dot beside it                                                                                                 |
+| Places rail                                           | count badge, unread dot | Board wears its needs-you count as a `CountBadge` dot on the glyph corner, warning or danger, and in the sidebar as the same `CountBadge` with the number beside the dot (`SidebarMark`); a count with an icon is a quiet chip (the workspace pull count); Tasks wears the quiet `unread` dot (`railMarkOf`) |
+| Tools rail (Terminal, Browser, Scripts, Ask, Monitor) | signal dot, port count  | Terminal and Browser counts live in the tooltip; Monitor shows the items its pane lists for this session through `sessionMonitorCountOf` and `toolCountOf`; the signal dot (danger for a failure, primary for a change to look at) sits on the 16px glyph's top end corner (`TOOL_CORNER_SLOT`)              |
+| Workspace launcher row                                | count badge             | `CountBadge` in its tone: warning or danger, because the number is sessions that need you                                                                                                                                                                                                                    |
+| Top bar Now pill                                      | state dot               | neutral ring for Idle, info dot for running; Needs you is not drawn here, the Board badge owns it                                                                                                                                                                                                            |
+| Now popover iPhone row                                | state dot               | beside the phone glyph, never on it: success dot for Live, warning dot for Offline (a phone that has gone quiet is worth a look, not an alarm), danger dot for broken pairing, no dot when no phone is paired                                                                                                |
+| Files rail, All files, diff header                    | status letter           | `FileStatusMark`: one letter in one 12px slot, A success, D danger, M and R neutral                                                                                                                                                                                                                          |
 
 **A row title keeps one weight whatever its state.** Every title of a session, pinned, done, run, run-tree or notification row stays in its row role (`text-ui`, 13/400 in the sidebar) when it is unread, live, current or selected. State lives in the trailing mark and the text colour only: unread or new activity is the quiet unread dot (in the sidebar the dot alone in the mark box; elsewhere `isUnreadDot` on the node's corner) plus full foreground; read is muted foreground; selected is the selected surface (`bg-selected`). Weight never marks state, the way Linear and Arc keep one weight down their sidebars and let a dot and colour carry unread. `row-title-weight.test.ts` fails a weight class keyed on unread, new, active, current or selected, and `@goodboy/ui` exports no unread title role.
 
@@ -391,22 +391,23 @@ selection without a column of its own.
 
 ### Count badge
 
-`CountBadge` is the one count pill: a 14px tall `text-chip` tabular number on
-a full round, at least as wide as it is tall. It draws nothing at 0, and past
-nine it reads `9+` (`countTextOf`, the one cap every count, door and bell
-uses). It is neutral by default, `bg-selected` under muted text, so it steps
-one level on any surface, the selected tile included; `warning` and `danger`
-paint the tone's solid and are for a number that needs you. It names itself
-`n open` (`label` overrides it), and a control whose own name already says the
-number passes `isAnnounced={false}`. `placement="corner"` hangs it off the top
+`CountBadge` is the one counter drawing: a 6px tone dot with a `text-chip`
+tabular number beside it, no filled box, no border, never a pill or a circle.
+The dot and the number take the tone: muted for neutral (the default), `warning`
+and `danger` for a number that needs you. It draws nothing at 0, and past nine
+it reads `9+` (`countTextOf`, the one cap every count, door and bell uses). It
+names itself `n open` (`label` overrides it), and a control whose own name
+already says the number passes `isAnnounced={false}`. The sidebar count
+(`SidebarMark`) is this component, so the look lives in one place and no call
+site draws its own counter; `count-pill` in the forbidden-patterns ratchet fails
+a number drawn inside a rounded filled shape. `placement="corner"` sits over an
+icon button, which has no room for a number: it is the bare dot alone on the top
 end corner of the box it sits in (`COUNT_BADGE_CORNER`), a box the size of the
-glyph and never of the button, so the pill overlaps the glyph's corner by a
-few pixels and stays clear of the label under it, the way macOS dock badges
-sit. A count beside a word stays the inline number above, never a pill, the
-way Linear sidebar counts read. So does a count on a tab, a group or a facet:
-the muted `tabular-nums` number, which stays when its tab is picked; groups and
+glyph and never of the button, and the number lives in the control's name and
+tooltip ("Board, 3 need you"). A count on a tab, a group or a facet stays the
+muted `tabular-nums` number, which stays when its tab is picked; groups and
 facets hide 0, never 1 ([layout.md](design/layout.md) → Tabs and counts). The
-pill is for attention only: the bar, a corner, a filter, "N similar". A count of things that are fine (terminals
+mark is for attention only: the bar, a corner, a filter, "N similar". A count of things that are fine (terminals
 running, tabs open) is no badge at all: Terminal and Browser keep it in the tooltip
 (`session-tools-quiet`), and its signal dot takes the same corner
 (`session-tools-signal`, which `validateScenesToolSignal.mjs` fails when the

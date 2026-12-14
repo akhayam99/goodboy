@@ -14,7 +14,7 @@ import { Section } from './Section';
 import { ROW_HEIGHTS } from './rowHeights';
 
 const BUTTON_SIZES: ReadonlyArray<ButtonSize> = ['xs', 'sm', 'md'];
-const CHIP_KINDS: ReadonlyArray<ChipKind> = ['state', 'reference', 'id', 'count'];
+const CHIP_KINDS: ReadonlyArray<ChipKind> = ['state', 'reference', 'id'];
 
 export const ControlsScaleScene = () => (
   <Frame>

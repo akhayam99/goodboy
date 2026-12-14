@@ -9,13 +9,8 @@ import { selectPortRows } from '../../../../store/slices/monitoring/selectPortRo
 import { filterMonitorItems } from '../../filterMonitorItems';
 import { filterPortRows } from '../../filterPortRows';
 import type { LeftoverRow } from '../../leftoverRows';
+import { monitorBoardOf } from '../../monitorBoardOf';
 import type { MonitorItem } from '../../monitorItem';
-import { monitorItemsOf } from '../../monitorItemsOf';
-import { portRowsOnMacOf } from '../../portRowsOnMacOf';
-import { splitPortRows } from '../../splitPortRows';
-import { startedByGoodboy } from '../../startedByGoodboy';
-import { unmatchedStarted } from '../../unmatchedStarted';
-import { workspacePortSet } from '../../workspacePortSet';
 import { useLeftoverRows } from '../useLeftoverRows';
 
 const NO_PROCESSES: ReadonlyArray<MonitorProcess> = [];
@@ -71,34 +66,21 @@ export const useMonitoringModel = (): MonitoringModel => {
   const leftovers = useLeftoverRows();
 
   return useMemo(() => {
-    const split = splitPortRows({
+    const { split, onPageRows, allItems, processByPid } = monitorBoardOf({
       rows,
       pinned,
       hidden,
-      workspacePorts: workspacePortSet({ scanned }),
+      scanned,
+      snapshot,
+      ledger,
+      projects,
+      mounts,
     });
     const projectNameOf = (projectId: string | null): string | null =>
       projectById(projects, projectId)?.name ?? null;
-    const processes = new Map<number, MonitorProcess>();
-    for (const process of snapshot?.processes ?? []) {
-      processes.set(process.pid, process);
-    }
     const processOf = (pid: number | null): MonitorProcess | null =>
-      pid === null ? null : (processes.get(pid) ?? null);
-    const ledgerBySpawn = new Map(ledger.map((entry) => [entry.spawnId, entry]));
-    const started = unmatchedStarted({
-      started: startedByGoodboy({ snapshot, ledger, projects, mounts }),
-      rows,
-    });
+      pid === null ? null : (processByPid.get(pid) ?? null);
     const onPagePinned = split.pinned;
-    const onPageRows = portRowsOnMacOf({ split });
-    const allItems = monitorItemsOf({
-      ports: onPageRows,
-      started,
-      processOf,
-      ledgerBySpawn,
-      mounts,
-    });
     const items = filterMonitorItems({ items: allItems, query });
     return {
       status: statusOf({

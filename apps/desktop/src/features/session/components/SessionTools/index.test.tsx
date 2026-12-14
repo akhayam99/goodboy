@@ -64,6 +64,30 @@ const BROWSER: OpenDrawer = { kind: 'browser', sessionId: SESSION_ID, payload: n
 const stateOf = (name: ToolName) =>
   toggle(name).closest('[data-slot="session-tool"]')?.getAttribute('data-state');
 
+type ProcessParams = {
+  readonly pid: number;
+  readonly cwd: string;
+  readonly cpu?: number;
+};
+
+const processOf = ({ pid, cwd, cpu = 1 }: ProcessParams) => ({
+  pid,
+  ppid: 1,
+  pgid: pid,
+  name: 'node',
+  cwd,
+  startedAt: 1,
+  birthId: 'b',
+  cpuPercent: cpu,
+  cpuInstantPercent: cpu,
+  rssBytes: 100,
+  uid: 501,
+  argsMasked: 'node server.js',
+});
+
+const worktreeOf = (): string =>
+  useAppStore.getState().sessionProjectMounts[SESSION_ID]?.[0]?.worktreePath ?? '';
+
 describe('SessionTools', () => {
   it('holds the four tools as labelled buttons in a horizontal toolbar with no heading', () => {
     render(<SessionTools sessionId={SESSION_ID} />);
@@ -139,14 +163,20 @@ describe('SessionTools', () => {
     expect(drawerKind()).toBeNull();
   });
 
-  it('numbers Monitor with the ports in use, the one count the ports signal gives', () => {
+  it('numbers Monitor with the rows its pane lists for this session, ports elsewhere left out', () => {
+    const worktree = worktreeOf();
     useAppStore.setState({
       monitorSnapshot: {
         listeners: [
           { port: 9000, address: '127.0.0.1', protocol: 'tcp', pid: 77 },
           { port: 4300, address: '127.0.0.1', protocol: 'tcp', pid: 78 },
+          { port: 5432, address: '127.0.0.1', protocol: 'tcp', pid: 90 },
         ],
-        processes: [],
+        processes: [
+          processOf({ pid: 77, cwd: `${worktree}/api` }),
+          processOf({ pid: 78, cwd: `${worktree}/web` }),
+          processOf({ pid: 90, cwd: '/mock/northwind/elsewhere' }),
+        ],
         takenAt: 1,
         isPlatformSupported: true,
       },
@@ -155,48 +185,55 @@ describe('SessionTools', () => {
         { port: 5173, description: 'Vite' },
       ],
     });
-    render(<SessionTools sessionId={null} />);
+    render(<SessionTools sessionId={SESSION_ID} />);
 
     const badge = toggle('monitoring').querySelector('[data-testid="tool-count"]');
     expect(badge?.textContent).toBe('2');
     expect(badge?.getAttribute('data-count-badge')).toBe('warning');
     expect(toggle('monitoring').getAttribute('aria-label')).toBe(
-      'Monitoring, 2 in use, pinned port :5173 is down',
+      'Monitoring, 2 running, pinned port :5173 is down',
     );
     expect(screen.queryAllByTestId('tool-count')).toHaveLength(1);
   });
 
+  it('draws no number on Monitor when ports are open elsewhere and none belongs here', () => {
+    useAppStore.setState({
+      monitorSnapshot: {
+        listeners: [
+          { port: 5432, address: '127.0.0.1', protocol: 'tcp', pid: 90 },
+          { port: 5433, address: '127.0.0.1', protocol: 'tcp', pid: 91 },
+        ],
+        processes: [
+          processOf({ pid: 90, cwd: '/mock/northwind/elsewhere' }),
+          processOf({ pid: 91, cwd: '/mock/northwind/elsewhere' }),
+        ],
+        takenAt: 1,
+        isPlatformSupported: true,
+      },
+    });
+    render(<SessionTools sessionId={SESSION_ID} />);
+
+    expect(screen.queryByTestId('tool-count')).toBeNull();
+    expect(toggle('monitoring').getAttribute('aria-label')).toBe('Monitoring');
+  });
+
   it('warns on Monitor and says why when a process stayed hot', () => {
-    const process = {
-      pid: 77,
-      ppid: 1,
-      pgid: 77,
-      name: 'node',
-      cwd: '/mock/harborline/payments-api',
-      startedAt: 1,
-      birthId: 'b',
-      cpuPercent: 90,
-      cpuInstantPercent: 90,
-      rssBytes: 100,
-      uid: 501,
-      argsMasked: 'node server.js',
-    };
     useAppStore.setState({
       monitorSnapshot: {
         listeners: [{ port: 9000, address: '127.0.0.1', protocol: 'tcp', pid: 77 }],
-        processes: [process],
+        processes: [processOf({ pid: 77, cwd: `${worktreeOf()}/api`, cpu: 90 })],
         takenAt: 1,
         isPlatformSupported: true,
       },
       monitorPinned: [{ port: 9000, description: 'Mock API' }],
       monitorHotStreaks: { '77:b': 36 },
     });
-    render(<SessionTools sessionId={null} />);
+    render(<SessionTools sessionId={SESSION_ID} />);
 
     const badge = toggle('monitoring').querySelector('[data-testid="tool-count"]');
     expect(badge?.getAttribute('data-count-badge')).toBe('warning');
     expect(toggle('monitoring').getAttribute('aria-label')).toBe(
-      'Monitoring, 1 in use, 1 process is running hot',
+      'Monitoring, 1 running, 1 process is running hot',
     );
   });
 

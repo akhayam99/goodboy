@@ -105,7 +105,7 @@ const itemsOf = (): ReadonlyArray<MonitorItem> =>
       },
     ],
     started: [],
-    processOf: (pid) => (pid === null ? null : (PROCESSES.get(pid) ?? null)),
+    processByPid: PROCESSES,
     ledgerBySpawn: LEDGER,
     mounts: [MOUNT_A, MOUNT_B],
   });

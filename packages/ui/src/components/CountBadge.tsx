@@ -2,6 +2,7 @@ import { cn } from '../cn';
 import { COUNT_BADGE_CORNER } from '../countBadgeCorner';
 import { countTextOf } from '../countTextOf';
 import { tintClasses } from '../tint';
+import { StatusDot } from './StatusDot';
 
 export type CountBadgeTone = 'neutral' | 'warning' | 'danger';
 
@@ -15,13 +16,6 @@ type Props = {
   readonly className?: string;
 };
 
-type ToneParams = {
-  readonly tone: CountBadgeTone;
-};
-
-const toneClassOf = ({ tone }: ToneParams): string =>
-  tone === 'neutral' ? 'bg-selected text-muted-foreground' : tintClasses(tone).solid;
-
 export const CountBadge = ({
   count,
   tone = 'neutral',
@@ -34,6 +28,7 @@ export const CountBadge = ({
   if (count <= 0) {
     return null;
   }
+  const isCorner = placement === 'corner';
   return (
     <span
       {...(isAnnounced
@@ -43,13 +38,14 @@ export const CountBadge = ({
       data-placement={placement}
       data-testid={testId}
       className={cn(
-        'inline-flex h-3.5 min-w-3.5 shrink-0 items-center justify-center rounded-full px-0.5 text-chip tabular-nums',
-        toneClassOf({ tone }),
-        placement === 'corner' && COUNT_BADGE_CORNER.end,
+        'inline-flex shrink-0 items-center gap-1 text-chip tabular-nums',
+        tintClasses(tone).text,
+        isCorner && COUNT_BADGE_CORNER.end,
         className,
       )}
     >
-      {countTextOf({ count })}
+      <StatusDot tone={tone} size="sm" />
+      {isCorner ? null : countTextOf({ count })}
     </span>
   );
 };
