@@ -38,7 +38,7 @@
   color: var(--print-ink);
   font-family: 'Inter', var(--font-sans);
   font-size: var(--print-body-size);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: normal;
   line-height: var(--print-body-line);
   overflow-wrap: break-word;
   width: 100%;
@@ -827,11 +827,6 @@
 .print-sheet .print-body button {
   display: none;
 }
-.print-sheet .print-footer-title {
-  height: 0;
-  overflow: hidden;
-  width: 0;
-}
 @media print {
   .print-sheet {
     max-width: none;
@@ -842,16 +837,7 @@
     max-width: none;
     min-height: 0;
   }
-  .print-footer-title {
-    string-set: gb-doc-title content();
-  }
   @page {
-    @bottom-left {
-      content: string(gb-doc-title);
-      color: var(--print-muted);
-      font-family: 'Inter', var(--font-sans);
-      font-size: 7.5pt;
-    }
     @bottom-right {
       content: 'Page ' counter(page) ' of ' counter(pages);
       color: var(--print-muted);

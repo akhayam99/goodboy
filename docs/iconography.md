@@ -191,9 +191,12 @@ red `failed` mark stays (`switcherDotOf`).
 
 ## Agent kinds
 
-Each agent kind has one glyph and one color, both on its entry in
-`AGENT_KIND_PALETTE` (`icon`, `fg`, `bg`) in `features/session/agent-kind.ts`,
-read through `agentKindPalette({ kind })`. A kind the app does not know falls
+Each agent kind has one glyph and one tone, both on its entry in
+`AGENT_KIND_PALETTE` (`icon`, `fg`, `bg`, `wash`, `ring`) in
+`features/session/agent-kind.ts`, read through `agentKindPalette({ kind })`.
+The tone comes from `agentToneOf` in `features/session/agentKindTone.ts`: five
+tones shared by roles of one kind of work, listed in
+[DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#agent-tones). A kind the app does not know falls
 back to `Bot` in the muted tone. Where a kind means the same thing as a concept,
 it reuses the concept glyph: report, wireframe, resolver (`resolve`), history
 rewriter (`history`) and the Lead (`auto`, `Network`, in the `agent-auto`

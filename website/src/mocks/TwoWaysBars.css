@@ -116,26 +116,26 @@
 }
 
 .twoWays .twBar.fresh {
-  background: var(--g-agent-generic);
+  background: var(--g-agent-lead);
 }
 
 .twoWays .twBar[data-tone='scout'] {
-  background: var(--g-agent-scout);
+  background: var(--g-agent-explore);
 }
 .twoWays .twBar[data-tone='planner'] {
-  background: var(--g-agent-planner);
+  background: var(--g-agent-explore);
 }
 .twoWays .twBar[data-tone='implementer'] {
-  background: var(--g-agent-implementer);
+  background: var(--g-agent-build);
 }
 .twoWays .twBar[data-tone='tester'] {
-  background: var(--g-agent-tester);
+  background: var(--g-agent-check);
 }
 .twoWays .twBar[data-tone='reviewer'] {
-  background: var(--g-agent-reviewer);
+  background: var(--g-agent-check);
 }
 .twoWays .twBar[data-tone='resolver'] {
-  background: var(--g-agent-resolver);
+  background: var(--g-agent-build);
 }
 
 .twoWays .twValue {

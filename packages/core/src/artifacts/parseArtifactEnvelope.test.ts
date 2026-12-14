@@ -51,6 +51,22 @@ describe('parseArtifactEnvelope', () => {
     expect(result.artifact.origin).toBe('envelope');
   });
 
+  it('files a report that names no type as a plain report, never as a session summary', () => {
+    const result = parseArtifactEnvelope(
+      envelope(
+        'v=1 kind=report',
+        JSON.stringify({
+          title: 'Review of the retry fix',
+          format: 'markdown',
+          content: '## Findings\nnone',
+        }),
+      ),
+    );
+    expect(result.status).toBe('captured');
+    if (result.status !== 'captured') return;
+    expect(result.artifact.metadata).toEqual({ reportType: 'report' });
+  });
+
   it('captures a plan envelope with clusters', () => {
     const result = parseArtifactEnvelope(
       envelope(

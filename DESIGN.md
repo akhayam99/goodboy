@@ -177,6 +177,10 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   title row. The page is named once, never as a crumb and a title. The crumbs
   and Esc walk the same chain one step up. A tab has no crumbs. Close, an icon at
   the end of the trail, leaves the session, and no crumb names the Board.
+- **A document is named once.** An artifact page (a report, a plan, a
+  wireframe) draws its title in the page head only. The document below starts
+  with its kind and date, and never repeats the title, a footer line or a raw id.
+  The exported file has no head, so it carries the title once at the top.
 - **One left edge and one centred column per page.** The head, the crumbs, the
   page header and the content share one left edge and sit in one centred column.
   A page picks its width from the four tiers (measure, reading, column, full),

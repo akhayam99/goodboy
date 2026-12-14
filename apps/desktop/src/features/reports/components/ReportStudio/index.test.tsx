@@ -29,6 +29,7 @@ const renderStudio = (overrides: Record<string, unknown> = {}) =>
   render(
     <ReportStudio
       sessionId={SESSION_ID}
+      headSlot={null}
       artifact={JSON.parse(JSON.stringify({ ...report, ...overrides }))}
     />,
   );
@@ -62,26 +63,27 @@ describe('ReportStudio', () => {
     expect(document.innerHTML).not.toContain('text-xs');
   });
 
-  it('shows the title once, in the document letterhead, not again as a body heading', () => {
+  it('draws no title of its own, the pane head owns it, and the body heading is dropped', () => {
     renderStudio({
       title: 'Rounding drift in ledger-core postings',
       sourceText:
         '# Rounding drift in ledger-core postings\n\nlead.\n\n## What was wrong\n\ndrift.',
     });
     expect(
-      screen.getAllByRole('heading', { name: 'Rounding drift in ledger-core postings' }),
-    ).toHaveLength(1);
+      screen.queryAllByRole('heading', { name: 'Rounding drift in ledger-core postings' }),
+    ).toHaveLength(0);
+    expect(screen.queryByText(/ledger-core postings$/)).toBeNull();
     const outline = screen.getByRole('navigation', { name: 'Report outline' });
     expect([...outline.querySelectorAll('button')].map((node) => node.textContent)).toEqual([
       'What was wrong',
     ]);
   });
 
-  it('carries no edit field, the shell header owns Edit, and offers Regenerate above the text', () => {
+  it('carries no edit field and no Regenerate button, the shell header owns both', () => {
     renderStudio();
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
-    screen.getByRole('button', { name: 'Regenerate' });
+    expect(screen.queryByRole('button', { name: 'Regenerate' })).toBeNull();
   });
 
   it('scrolls to the repeated heading the reader picked, not to the first of its name', () => {

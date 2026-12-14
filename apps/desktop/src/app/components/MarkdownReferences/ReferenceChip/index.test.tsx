@@ -94,6 +94,24 @@ describe('a reference chip in a chat answer', () => {
     expect(drawer?.sessionId).toBe(SESSION);
   });
 
+  it('tints the icon and a faint ring by role, and leaves the label neutral', async () => {
+    renderAnswer('Ask [[agent:agent-scout|Scout]] about it');
+
+    const chip = await screen.findByTestId('ask-chip');
+    expect(chip.matches('[class~="ring-agent-explore/25"][class~="bg-agent-explore/8"]')).toBe(
+      true,
+    );
+    expect(chip.querySelector('[class~="text-agent-explore"]')).not.toBeNull();
+    expect(screen.getByText('Scout').closest('[class~="text-agent-explore"]')).toBeNull();
+  });
+
+  it('keeps an agent from outside this session grey, with no role tint', async () => {
+    renderAnswer('Ask [[agent:agent-gone|Archivist]]');
+
+    const chip = await screen.findByTestId('ask-chip');
+    expect(chip.matches('[class*="agent-"]')).toBe(false);
+  });
+
   it('opens the file reader at the cited line', async () => {
     renderAnswer('See [[file:src/webhook.ts#88|webhook.ts:88]]');
 

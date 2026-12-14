@@ -188,7 +188,6 @@
     "apps/desktop/src/features/artifacts/components/ArtifactCreationPane/ArtifactMountRows.tsx": 2,
     "apps/desktop/src/features/artifacts/components/ArtifactCreationPane/useArtifactAttachments/index.ts": 3,
     "apps/desktop/src/features/artifacts/components/ArtifactCreationPane/useArtifactCreationDraft/index.ts": 1,
-    "apps/desktop/src/features/artifacts/components/ArtifactDocument/artifactMetaFields.ts": 1,
     "apps/desktop/src/features/artifacts/components/ArtifactDocument/PrintContents.tsx": 1,
     "apps/desktop/src/features/artifacts/components/ArtifactDocumentDrawer/PlanDrawerFrame.tsx": 1,
     "apps/desktop/src/features/artifacts/components/ArtifactDocumentDrawer/usePlanVersionNote/index.ts": 1,

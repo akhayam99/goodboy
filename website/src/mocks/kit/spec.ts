@@ -20,20 +20,20 @@ export type KindPaletteEntry = {
 };
 
 export const AGENT_KIND_PALETTE: Record<AgentKind, KindPaletteEntry> = {
-  scout: { label: 'Scout', color: 'var(--g-agent-scout)' },
-  planner: { label: 'Planner', color: 'var(--g-agent-planner)' },
-  implementer: { label: 'Implementer', color: 'var(--g-agent-implementer)' },
-  debugger: { label: 'Debugger', color: 'var(--g-agent-debugger)' },
-  tester: { label: 'Tester', color: 'var(--g-agent-tester)' },
-  reviewer: { label: 'Reviewer', color: 'var(--g-agent-reviewer)' },
-  'pr-reviewer': { label: 'PR reviewer', color: 'var(--g-agent-pr-reviewer)' },
-  docs: { label: 'Docs', color: 'var(--g-agent-docs)' },
-  report: { label: 'Report', color: 'var(--g-agent-report)' },
-  wireframe: { label: 'Wireframe', color: 'var(--g-agent-wireframe)' },
-  resolver: { label: 'Resolver', color: 'var(--g-agent-resolver)' },
-  rewriter: { label: 'History rewriter', color: 'var(--g-agent-rewriter)' },
-  scribe: { label: 'Scribe', color: 'var(--g-agent-scribe)' },
-  generic: { label: 'Generalist', color: 'var(--g-agent-generic)' },
+  scout: { label: 'Scout', color: 'var(--g-agent-explore)' },
+  planner: { label: 'Planner', color: 'var(--g-agent-explore)' },
+  implementer: { label: 'Implementer', color: 'var(--g-agent-build)' },
+  debugger: { label: 'Debugger', color: 'var(--g-agent-build)' },
+  tester: { label: 'Tester', color: 'var(--g-agent-check)' },
+  reviewer: { label: 'Reviewer', color: 'var(--g-agent-check)' },
+  'pr-reviewer': { label: 'PR reviewer', color: 'var(--g-agent-check)' },
+  docs: { label: 'Docs', color: 'var(--g-agent-write)' },
+  report: { label: 'Report', color: 'var(--g-agent-write)' },
+  wireframe: { label: 'Wireframe', color: 'var(--g-agent-write)' },
+  resolver: { label: 'Resolver', color: 'var(--g-agent-build)' },
+  rewriter: { label: 'History rewriter', color: 'var(--g-agent-build)' },
+  scribe: { label: 'Scribe', color: 'var(--g-agent-write)' },
+  generic: { label: 'Generalist', color: 'var(--g-agent-lead)' },
 };
 
 export const UNKNOWN_KIND_COLOR = 'var(--g-muted-foreground)';
