@@ -181,6 +181,7 @@ Its pages sit in their own list at its left, which folds, in two groups named fo
 
 - **Appearance** holds the theme and **More contrast**. Search or run has the theme too: type Theme for **Theme: dark**, **Theme: light** and **Theme: system**.
 - **More contrast** gives stronger borders, hover marks and quiet text. It turns on by itself when your system asks for more contrast, and on request with the switch, which is remembered on this Mac.
+- The drop in the top bar turns the window translucent: the sidebar, the bars and the menus let your desktop show through. The page you read stays solid. Click it again to go back. The choice is remembered on this Mac.
 - **Notifications** holds **Banner when away** and **Dock badge**. The banner asks once and the badge starts on. Both are remembered on this Mac. **Call prompt** sits in **Meetings**.
 - **Updates** ends the page: the version you run, **Check for updates**, What's new and the switch to download in the background. A new version puts its dot on Look and alerts.
 
