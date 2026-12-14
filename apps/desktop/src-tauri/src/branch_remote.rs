@@ -50,7 +50,11 @@ pub(crate) fn ensure_upstream(cwd: &Path, branch: &str) {
     }
     let _ = git(
         cwd,
-        &["branch", &format!("--set-upstream-to={own}"), branch],
+        &[
+            "branch",
+            &format!("--set-upstream-to=refs/remotes/{own}"),
+            branch,
+        ],
     );
 }
 
@@ -677,6 +681,28 @@ mod tests {
 
         assert_eq!(upstream_of(&fixture).as_deref(), Some("origin/feature"));
         assert_eq!(status.upstream.as_deref(), Some("origin/feature"));
+        std::fs::remove_dir_all(&fixture.root).unwrap();
+    }
+
+    #[test]
+    fn a_local_ref_named_like_the_remote_branch_does_not_block_the_upstream() {
+        let fixture = session_branch("ambiguous-ref");
+        git_ok(&fixture.session, &["branch", "--unset-upstream"]);
+        commit(&fixture.session, "one");
+        git_ok(&fixture.session, &["push", "--quiet", "origin", "feature"]);
+        git_ok(&fixture.session, &["tag", "origin/feature"]);
+
+        ensure_upstream(&fixture.session, "feature");
+
+        assert_eq!(
+            crate::worktree::git(
+                &fixture.session,
+                &["config", "--get", "branch.feature.merge"]
+            )
+            .unwrap()
+            .trim(),
+            "refs/heads/feature"
+        );
         std::fs::remove_dir_all(&fixture.root).unwrap();
     }
 
