@@ -33,7 +33,7 @@ export const PartCommentFrame = ({ index, title, children }: Props) => {
           <CommentButton
             label={`Comment on part ${index + 1}`}
             onClick={() => api.startComposing({ anchor: { kind: 'part', index, title } })}
-            className="absolute right-2 top-1"
+            className="absolute right-2 top-1 bg-transparent"
           />
         ) : null}
       </div>
