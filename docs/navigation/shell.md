@@ -246,7 +246,7 @@ window, so words only drop under zoom.
   workspace** with `Search workspaces` (name and folder path) over the other
   workspaces. The foot holds one **New workspace**, which opens the one form.
 - **Projects** (`RepoEntry`, drawn by `RepoEntryPanel`) is where repositories live,
-  not the top bar. The selector row carries a quiet chip, a pull arrow and the
+  not the top bar. The selector row carries a quiet chip, a blue dot, a pull arrow and the
   number of projects behind or diverged, named "N projects to pull"
   (`repoEntryFactsOf`, `workspaceMarkOf`), only when there is one; another workspace that needs you takes the one mark slot first. The
   section lists the repos that need attention first, each with its state, **Pull**
