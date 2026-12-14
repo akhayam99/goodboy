@@ -244,4 +244,48 @@ describe('markProviderFailure', () => {
 
     expect(availabilityOf('cursor')?.state).toBe('available');
   });
+
+  it('keeps the time of the last real check, so a run failure is not counted as a check', async () => {
+    await check();
+    const checkedAt = availabilityOf('cursor')?.checkedAt;
+
+    vi.setSystemTime(Date.now() + 60_000);
+    useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'unreachable' });
+    useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'unreachable' });
+
+    expect(availabilityOf('cursor')).toMatchObject({ state: 'down', checkedAt });
+  });
+
+  it('stays unavailable until the reported reset of a usage limit that sent no usage ring', async () => {
+    await check();
+    useAppStore.setState({
+      providerCooldowns: { cursor: Date.now() + 45 * 60_000 },
+    });
+    useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'usage_limit' });
+
+    vi.setSystemTime(Date.now() + 10 * 60_000);
+    await check();
+
+    expect(availabilityOf('cursor')).toMatchObject({
+      state: 'quota',
+      nextCheckAt: Date.now() + 35 * 60_000 + 30_000,
+    });
+
+    vi.setSystemTime(Date.now() + 36 * 60_000);
+    await check();
+
+    expect(availabilityOf('cursor')?.state).toBe('available');
+  });
+});
+
+describe('check again from the provider page', () => {
+  it('recomputes the availability at once, clearing a mark that has run out', async () => {
+    useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'unreachable' });
+    vi.setSystemTime(Date.now() + 130_000);
+    expect(availabilityOf('cursor')?.state).toBe('down');
+
+    await useAppStore.getState().checkProviderAvailability({ isFresh: true });
+
+    expect(availabilityOf('cursor')?.state).toBe('available');
+  });
 });

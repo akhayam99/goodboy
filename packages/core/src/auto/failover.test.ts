@@ -54,4 +54,20 @@ describe('composeFailoverKickoff', () => {
     expect(text).toContain('it ran out of quota');
     expect(text).not.toContain('Where you stopped');
   });
+
+  it('carries the question, the answer and the report of a helper that had resumed', () => {
+    const text = composeFailoverKickoff({
+      failure: 'rate_limit',
+      brief: 'Brief.',
+      tail: null,
+      answered: {
+        question: 'Which table?',
+        answer: 'The invoices table.',
+        report: 'Read the schema.',
+      },
+    });
+    expect(text).toContain('**You asked** Which table?');
+    expect(text).toContain('**The answer you got** The invoices table.');
+    expect(text).toContain('Read the schema.');
+  });
 });

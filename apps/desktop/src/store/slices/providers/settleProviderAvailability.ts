@@ -12,9 +12,16 @@ type Params = {
   readonly get: GetFn;
   readonly providerIds: ReadonlyArray<ProviderId>;
   readonly nowMs: number;
+  readonly isCheck?: boolean;
 };
 
-export const settleProviderAvailability = ({ set, get, providerIds, nowMs }: Params): void => {
+export const settleProviderAvailability = ({
+  set,
+  get,
+  providerIds,
+  nowMs,
+  isCheck = true,
+}: Params): void => {
   const state = get();
   const next: Partial<Record<ProviderId, ProviderAvailability>> = {};
   for (const providerId of providerIds) {
@@ -25,10 +32,15 @@ export const settleProviderAvailability = ({ set, get, providerIds, nowMs }: Par
       limits: state.providerLimits?.[providerId],
       nowMs,
     }).resetsAt;
-    const resetAtMs = resetsAt === null ? Number.NaN : Date.parse(resetsAt);
+    const cooldownUntil = state.providerCooldowns?.[providerId];
+    const ringResetMs = resetsAt === null ? Number.NaN : Date.parse(resetsAt);
+    const resetAtMs =
+      Number.isNaN(ringResetMs) && cooldownUntil !== undefined && cooldownUntil > nowMs
+        ? cooldownUntil
+        : ringResetMs;
     next[providerId] = {
       state: availability,
-      checkedAt: nowMs,
+      checkedAt: isCheck ? nowMs : (previous?.checkedAt ?? null),
       nextCheckAt: nextAvailabilityProbeAt({
         state: availability,
         resetAtMs: Number.isNaN(resetAtMs) ? null : resetAtMs,

@@ -72,7 +72,7 @@ export const closeNudgeBaselineOf = ({
   tail,
 }: CloseNudgeBaselineParams): AutoJsonObject => {
   const kept = isRecord(baseline)
-    ? Object.entries(baseline).filter(([key]) => key !== 'resume')
+    ? Object.entries(baseline).filter(([key]) => key !== 'resume' && key !== 'failover')
     : [];
   const resume = isRecord(baseline) ? baseline['resume'] : null;
   const answered = isRecord(resume) ? { answered: resume } : {};

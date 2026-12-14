@@ -202,7 +202,16 @@ const kickoffTextOf = ({ delegation, attempt }: TextParams): string => {
   const stored = typeof kickoff === 'string' ? kickoff : '';
   const brief = guardBrief === null ? stored : `${stored}\n\n${guardBrief}`;
   if (failover !== null) {
-    return composeFailoverKickoff({ failure: failover.failure, brief, tail: failover.tail });
+    const answered = resume ?? nudge?.answered ?? null;
+    return composeFailoverKickoff({
+      failure: failover.failure,
+      brief,
+      tail: failover.tail,
+      answered:
+        answered === null
+          ? null
+          : { question: answered.question, answer: answered.answer, report: answered.report },
+    });
   }
   if (nudge !== null) {
     return composeCloseNudgeKickoff({

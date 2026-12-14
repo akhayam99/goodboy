@@ -10,6 +10,7 @@ import {
   type AutoTree,
 } from '@goodboy/db';
 import { failAttempt } from './failAttempt';
+import { failoverOf } from './failover/failoverOf';
 import type { AgentVerbContext } from './verbContext';
 
 export type EnforceDeadlinesParams = Readonly<{
@@ -113,6 +114,9 @@ export const enforceDeadlines = async ({
     });
     const attempt = attempts[attempts.length - 1];
     if (attempt === undefined || attempt.state === 'paused') {
+      continue;
+    }
+    if (attempt.runId === null && failoverOf({ baseline: attempt.baseline })?.isAsked === true) {
       continue;
     }
     if (!(await isIdle({ ctx, delegation, attempt, watchedSinceMs, nowMs }))) {

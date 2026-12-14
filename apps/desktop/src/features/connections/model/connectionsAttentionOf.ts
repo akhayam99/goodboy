@@ -14,6 +14,7 @@ type Params = {
     | 'cliRequirements'
     | 'providerLimits'
     | 'providerHealth'
+    | 'providerAvailability'
     | 'currentWorkspaceId'
     | 'workspaceIntegrations'
     | 'githubWorkspaceStatus'

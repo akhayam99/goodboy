@@ -228,8 +228,13 @@ describe('a live delegation routing patch', () => {
     await run({
       db,
       statements: [
-        insertAutoDelegationStatement({
-          delegation: delegation({ id: 'delegation-1', state: 'starting' }),
+        insertAutoDelegationStatement({ delegation: delegation({ id: 'delegation-1' }) }),
+        casAutoDelegationStateStatement({
+          delegationId: brandId<AutoDelegationId>({ value: 'delegation-1' }),
+          generation: 1,
+          from: ['accepted'],
+          to: 'starting',
+          abortCode: 'cas',
         }),
       ],
     });

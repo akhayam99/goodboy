@@ -1,6 +1,8 @@
 import { isAvailabilityStale } from '@goodboy/core/providers';
 import type { GetFn } from './types';
 
+const MAX_WAIT_MS = 8_000;
+
 type Params = { readonly get: GetFn };
 
 export const ensureFreshAvailability =
@@ -8,15 +10,21 @@ export const ensureFreshAvailability =
   async (): Promise<void> => {
     const state = get();
     const nowMs = Date.now();
-    const isStale = state.providers.some(
-      (provider) =>
-        provider.connection === 'connected' &&
-        isAvailabilityStale({
-          checkedAt: state.providerAvailability[provider.id]?.checkedAt ?? null,
-          nowMs,
-        }),
+    const isStale = Object.values(state.providerAvailability).some(
+      (entry) =>
+        entry !== undefined &&
+        entry.checkedAt !== null &&
+        isAvailabilityStale({ checkedAt: entry.checkedAt, nowMs }),
     );
-    if (isStale) {
-      await state.checkProviderAvailability();
+    if (!isStale) {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const gave = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, MAX_WAIT_MS);
+    });
+    await Promise.race([state.checkProviderAvailability().catch(() => undefined), gave]);
+    if (timer !== null) {
+      clearTimeout(timer);
     }
   };

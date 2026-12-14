@@ -5,6 +5,7 @@ import { listAutoAttemptsOfDelegation, listAutoDelegations } from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import type { RoutingOutcome } from '../ports';
 import {
+  autoAnswers,
   autoDelegates,
   autoTurnEnds,
   childTurnEnds,
@@ -286,6 +287,64 @@ describe('a helper whose provider stops', () => {
     await world.runtime.drive(world.treeId);
     await world.runtime.settled();
     expect(turnOf(world, 1).routedModel?.provider).toBe('anthropic');
+  });
+
+  it('is never timed out while a held failover waits for its provider', async () => {
+    const world = await startWith({ routing: ready('anthropic', 'pin') });
+    await providerFails({ world, index: 0, failure: 'authentication' });
+    await world.runtime.drive(world.treeId);
+    expect(world.state.ports.signInAsks).toHaveLength(1);
+
+    world.state.world.clock.advance({ ms: 45 * 60_000 });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+    expect(await delegationOf(world)).toMatchObject({ outcome: null });
+    expect(world.state.ports.childTurns).toHaveLength(1);
+
+    world.state.ports.setProviderAvailability({ provider: 'anthropic', state: 'available' });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(2);
+  });
+
+  it('carries the question and the answer of a helper that had resumed into the new kickoff', async () => {
+    const world = await startWith();
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: 'I need a choice.\n<<ctx-question blocking="true">>Which export format?<</ctx-question>>',
+    });
+    await autoAnswers({
+      world,
+      delegationId: (await delegationOf(world)).id,
+      questionId: `question-${turnOf(world, 0).attemptId}`,
+      text: 'Use json lines.',
+    });
+    await autoTurnEnds({ world });
+    expect(world.state.ports.childTurns).toHaveLength(2);
+    world.state.ports.setRouting(ready('codex'));
+
+    await providerFails({ world, index: 1, failure: 'authentication' });
+
+    const kickoff = turnOf(world, 2).text;
+    expect(kickoff).toContain('Which export format?');
+    expect(kickoff).toContain('Use json lines.');
+  });
+
+  it('does not replay the move when the moved helper later misses its closing line', async () => {
+    const world = await startWith();
+    world.state.ports.setRouting(ready('codex'));
+    await providerFails({ world, index: 0, failure: 'authentication' });
+    const requests = world.state.ports.routingRequests.length;
+
+    await childTurnEnds({ world, index: 1, text: PARTIAL });
+
+    expect(world.state.ports.childTurns).toHaveLength(3);
+    expect(turnOf(world, 2).text).toContain('This is the only reminder.');
+    expect(turnOf(world, 2).text).not.toContain('The provider you ran on stopped');
+    expect(world.state.ports.routingRequests).toHaveLength(requests);
+    expect((await delegationOf(world)).routing['failovers']).toHaveLength(1);
   });
 
   it('moves at most twice, then asks', async () => {

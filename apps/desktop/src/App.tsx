@@ -38,7 +38,7 @@ import { listenWindowFacts } from './app/listenWindowFacts';
 import { startCompanionBridge } from './features/companion/startCompanionBridge';
 import { listenProjectMaterializeRequests } from './features/session/projectMaterializeBridge';
 import { listenMountCommands } from './features/session/mountQueryBridge';
-import { startAutoRuntime } from './store/runtime/auto/startAutoRuntime';
+import { startAutoRuntimeLazy } from './store/runtime/auto/startAutoRuntimeLazy';
 import { startWorktreeWriterBridge } from './features/session/resolve/worktreeWriterBridge';
 import { startPrWriteBridge } from './features/review/prWriteBridge';
 import { useHiddenWindowPause } from './shared/hooks/useHiddenWindowPause';
@@ -147,7 +147,7 @@ export const App = () => {
   useAsyncSubscription({ start: listenWindowFacts });
   useAsyncSubscription({ start: listenProjectMaterializeRequests });
   useAsyncSubscription({ start: listenMountCommands });
-  useAsyncSubscription({ start: startAutoRuntime });
+  useAsyncSubscription({ start: startAutoRuntimeLazy });
   useAsyncSubscription({ start: startWorktreeWriterBridge });
   useAsyncSubscription({ start: startPrWriteBridge });
 

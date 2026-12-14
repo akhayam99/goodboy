@@ -94,6 +94,20 @@ describe('startAvailabilityChecks', () => {
     stop();
   });
 
+  it('re-arms an earlier timer when a failure mark brings a check due sooner', async () => {
+    const stop = start();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(checks).toBe(1);
+
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+    change({ cursor: entry({ state: 'down', nextCheckAt: Date.now() + 30_000 }) });
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(checks).toBe(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(checks).toBe(2);
+    stop();
+  });
+
   it('runs no timer for a provider that is signed out', async () => {
     availability = { cursor: entry({ state: 'signed-out', nextCheckAt: null }) };
     const stop = start();

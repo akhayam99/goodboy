@@ -171,6 +171,10 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
       }),
     }));
   }
+  const failureClass = cancelledBeforeFailure ? null : providerFailureOf({ message: rawMessage });
+  if (failureClass !== null) {
+    get().markProviderFailure({ providerId: provider, failure: failureClass });
+  }
   const fallbackRole = phaseDefinition?.role ?? KIND_TO_ROLE[earlyAgentKind];
   const preferredFallback = nextRoleModelChoice({
     role: fallbackRole,
@@ -391,12 +395,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   }
   progress.lastError = createTranscriptOwnedTurnError({ message: rawMessage, cause: err });
   progress.failureReason = turnFailureReasonOf({ message: rawMessage });
-  progress.providerFailure = cancelledBeforeFailure
-    ? null
-    : providerFailureOf({ message: rawMessage });
-  if (progress.providerFailure !== null) {
-    get().markProviderFailure({ providerId: provider, failure: progress.providerFailure });
-  }
+  progress.providerFailure = failureClass;
   if (!cancelledBeforeFailure && assistantText.length > 0) {
     try {
       await captureMaterializeRequestsFromTurn({

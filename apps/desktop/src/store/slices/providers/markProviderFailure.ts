@@ -26,5 +26,5 @@ export const markProviderFailure =
         },
       },
     }));
-    settleProviderAvailability({ set, get, providerIds: [providerId], nowMs });
+    settleProviderAvailability({ set, get, providerIds: [providerId], nowMs, isCheck: false });
   };

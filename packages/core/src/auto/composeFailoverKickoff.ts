@@ -7,18 +7,39 @@ const REASON_OF: Readonly<Record<ProviderFailureClass, string>> = {
   unreachable: 'it could not be reached',
 };
 
+export type FailoverAnswered = Readonly<{
+  question: string;
+  answer: string;
+  report: string | null;
+}>;
+
 type Params = Readonly<{
   failure: ProviderFailureClass;
   brief: string;
   tail: string | null;
+  answered?: FailoverAnswered | null;
 }>;
 
-export const composeFailoverKickoff = ({ failure, brief, tail }: Params): string => {
+export const composeFailoverKickoff = ({
+  failure,
+  brief,
+  tail,
+  answered = null,
+}: Params): string => {
   const sections = [
     `The provider you ran on stopped, and ${REASON_OF[failure]}. That is not about your work. You go on from where you stopped, on another provider. Your files are still in the worktree: read what is there before you change anything, and do not start over.`,
     'Here is what you were given.',
     brief,
   ];
+  if (answered !== null) {
+    sections.push(
+      `**You asked** ${answered.question}`,
+      `**The answer you got** ${answered.answer}`,
+    );
+    if (answered.report !== null && answered.report !== '') {
+      sections.push(`**What you reported before the question** ${answered.report}`);
+    }
+  }
   if (tail !== null && tail !== '') {
     sections.push(`**Where you stopped** ${tail}`);
   }
