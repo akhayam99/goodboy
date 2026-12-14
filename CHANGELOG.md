@@ -12,6 +12,46 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.58.3
+
+The Lead updates the pull request you already have, shows what it is doing in the chat, reports read cleanly, and any ongoing call can be transcribed.
+
+### Improved
+
+#### The Lead works on the open pull request
+<!-- gb area=agents -->
+
+When the branch already has a pull request, the Lead and its writers update that one. No more asks to open a new one. Your open questions stay in front of the Lead, and a message to an agent that had finished starts it again.
+
+#### Live status in the Lead chat
+<!-- gb area=agents -->
+
+A line under the last message says what the Lead is doing right now, like thinking or waiting for an agent, with how far along the plan is.
+
+#### Transcribe a call from the calendar
+<!-- gb area=app -->
+
+While a meeting is on, the Now bar and the event panel offer Start transcribing next to Join call, even when Goodboy has not noticed the call. Once it runs, both show the clock and Stop. Calls in Dia, Comet, Vivaldi, Opera, Orion and Zen are now recognized too.
+
+#### Reports read cleanly
+<!-- gb area=artifacts -->
+
+A report shows its title once, in the page head, with who wrote it and when. The kind reads right, like Review, and hyphens in the text no longer look spaced out. Regenerate sits in the head.
+
+#### Agents wear a calm tone by role
+<!-- gb area=agents -->
+
+Builders, checkers, explorers and writers each carry a quiet tone on their icon, so you can tell them apart at a glance in chips, rows and lists.
+
+#### A dot on the pull chip
+<!-- gb area=app -->
+
+The chip that pulls new commits for your projects carries a blue dot, so it stands out.
+
+### Fixed
+
+- A pushed session branch now tracks its remote branch. <!-- gb area=sessions -->
+
 ## Goodboy v0.58.2
 
 Opening a session no longer shows actions that vanish a second later.
