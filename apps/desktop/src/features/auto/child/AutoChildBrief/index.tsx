@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { MessageAttachment } from '@goodboy/types';
-import { Button, Chip, cn } from '@goodboy/ui';
+import { Button, Chip, cn, Reveal } from '@goodboy/ui';
 import { AttributionLine } from '../../../../shared/components/AttributionLine';
 import { NAMES } from '../../../../shared/utils/names';
 import { modelLineOf } from '../../../providers/modelLine/modelLineOf';
@@ -60,11 +60,13 @@ export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
           {task}
         </p>
       )}
-      {card.doneWhen === null || !isOpen ? null : (
-        <p data-auto-child-done-when="" className="text-muted-foreground">
-          <span className="text-faint-foreground">Done when: </span>
-          {card.doneWhen}
-        </p>
+      {card.doneWhen === null ? null : (
+        <Reveal open={isOpen}>
+          <p data-auto-child-done-when="" className="text-muted-foreground">
+            <span className="text-faint-foreground">Done when: </span>
+            {card.doneWhen}
+          </p>
+        </Reveal>
       )}
       {isFoldable || given !== null ? (
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">

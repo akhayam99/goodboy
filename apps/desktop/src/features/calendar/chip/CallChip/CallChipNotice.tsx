@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Notice } from '@goodboy/ui';
+import { Button, Notice, Reveal } from '@goodboy/ui';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { START_TRANSCRIBING_COPY } from '../../../meetings/copy/startTranscribingCopy';
 import type { TranscribeView } from '../callChipTranscribeTypes';
@@ -82,11 +82,11 @@ export const CallChipNotice = ({ view, onAct }: Props) => {
       >
         Details
       </Button>
-      {isDetailOpen ? (
+      <Reveal open={isDetailOpen}>
         <p className="text-meta text-faint-foreground">
           {START_TRANSCRIBING_COPY.noticeIsNotConsentLine}
         </p>
-      ) : null}
+      </Reveal>
     </div>
   );
 };

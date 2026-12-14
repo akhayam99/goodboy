@@ -3,6 +3,7 @@ import { GripVertical } from '@goodboy/ui/icons';
 import {
   cn,
   ICON_SIZE,
+  Reveal,
   Tooltip,
   WORK_META_COLUMN,
   WorkMeta,
@@ -147,7 +148,7 @@ export const StepRow = ({
             </Tooltip>
           </span>
         </div>
-        {isExpanded ? editor : null}
+        <Reveal open={isExpanded}>{editor}</Reveal>
       </div>
     </li>
   );

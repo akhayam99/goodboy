@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '@goodboy/ui';
+import { cn, Reveal } from '@goodboy/ui';
 import { RoutingLabel } from '../../../../../shared/components/RoutingLabel';
 import { ROLE_LABEL, kindForRole } from '../../../../session/agent-kind';
 import { AgentKindChip } from '../../../../../shared/components/AgentKindChip';
@@ -59,7 +59,7 @@ export const SavedStepRow = ({ step, note, isExpanded, editor, onToggle }: Props
           )}
         </span>
       </button>
-      {isExpanded ? editor : null}
+      <Reveal open={isExpanded}>{editor}</Reveal>
     </li>
   );
 };

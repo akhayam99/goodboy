@@ -31,7 +31,8 @@ export const QuestionCardHead = ({
   onDismiss,
 }: Props) => {
   const hasControls = pager !== null || onDismiss !== null || menu !== null;
-  const hasCompactTop = isCompact && (isDocked || isBlocking || hasControls);
+  const hasMarkRow = isCompact && (isDocked || isBlocking);
+  const hasInlineControls = isCompact && !hasMarkRow && hasControls;
   return (
     <>
       {isCompact ? null : (
@@ -43,13 +44,10 @@ export const QuestionCardHead = ({
           onDismiss={onDismiss}
         />
       )}
-      {hasCompactTop ? (
+      {hasMarkRow ? (
         <div
           data-question-top=""
-          className={cn(
-            'flex min-h-6 min-w-0 items-center gap-2',
-            isBlocking || isDocked ? 'justify-between' : 'justify-end',
-          )}
+          className="flex min-h-6 min-w-0 items-center justify-between gap-2"
         >
           {isDocked ? (
             <span className={cn('min-w-0 flex-1 truncate text-ui', tintClasses('warning').text)}>
@@ -62,7 +60,16 @@ export const QuestionCardHead = ({
           ) : null}
         </div>
       ) : null}
-      <QuestionCardText parts={parts} isCompact={isCompact} />
+      {hasInlineControls ? (
+        <div data-question-top="" className="flex min-w-0 items-start gap-tight">
+          <div className="min-w-0 flex-1">
+            <QuestionCardText parts={parts} isCompact={isCompact} />
+          </div>
+          <QuestionCardControls pager={pager} menu={menu} onDismiss={onDismiss} />
+        </div>
+      ) : (
+        <QuestionCardText parts={parts} isCompact={isCompact} />
+      )}
     </>
   );
 };

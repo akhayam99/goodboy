@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import { ChevronRight } from '@goodboy/ui/icons';
 import type { DeletedBranch } from '@goodboy/types';
 import { DELETED_BRANCH_KEEP_DAYS } from '@goodboy/types';
-import { Band, cn, EmptyLine, ICON_SIZE, FOCUS_RING } from '@goodboy/ui';
+import { Band, cn, EmptyLine, ICON_SIZE, FOCUS_RING, Reveal } from '@goodboy/ui';
 import { PlaceSkeleton } from '../../../../shared/components/PlaceSkeleton';
 import { useAppStore } from '../../../../store';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
@@ -93,9 +93,9 @@ export const RecentlyDeletedBranches = ({ scope }: Props) => {
           {DELETED_BRANCH_KEEP_DAYS} days to restore
         </span>
       </button>
-      {isOpen ? (
+      <Reveal open={isOpen} id={bodyId}>
         <Band variant="card">
-          <div id={bodyId} className="flex flex-col gap-1 pb-1">
+          <div className="flex flex-col gap-1 pb-1">
             {!isLoaded ? (
               <PlaceSkeleton shape="rows" label="Reading deleted branches" />
             ) : entries.length === 0 ? (
@@ -125,7 +125,7 @@ export const RecentlyDeletedBranches = ({ scope }: Props) => {
             </p>
           </div>
         </Band>
-      ) : null}
+      </Reveal>
     </section>
   );
 };

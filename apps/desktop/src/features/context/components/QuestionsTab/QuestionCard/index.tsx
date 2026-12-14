@@ -26,6 +26,7 @@ type Props = {
   readonly question: OpenQuestion;
   readonly variant: 'full' | 'compact';
   readonly isDocked?: boolean;
+  readonly isFramed?: boolean;
   readonly state: QuestionCardState;
   readonly askerName: string | null;
   readonly askerKind?: AgentKind | null;
@@ -51,6 +52,7 @@ export const QuestionCard = ({
   question,
   variant,
   isDocked = false,
+  isFramed = true,
   state,
   askerName,
   askerKind = null,
@@ -186,7 +188,7 @@ export const QuestionCard = ({
       style={{ outline: 'none' }}
       className={cn(
         '@container flex min-w-0 flex-col outline-none motion-safe:animate-fade-in',
-        isCompact && !isDocked && 'rounded-lg bg-subtle p-default',
+        isCompact && !isDocked && isFramed && 'rounded-lg bg-subtle p-default',
         isCompact ? 'gap-2' : 'gap-4',
       )}
     >

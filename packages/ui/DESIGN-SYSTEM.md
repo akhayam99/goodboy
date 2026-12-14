@@ -1599,8 +1599,12 @@ Reduced motion swaps in place at the same times.
 (`cubic-bezier(0.4, 0, 1, 1)`: what leaves). The glass press is the one
 spring: `--ease-spring`, a `linear()` curve that overshoots and settles, over
 `--duration-spring` (520ms), only on the release of a lens control. The switch
-thumb and the page tab fill settle on `--ease-settle`, a softer `linear()`
-overshoot, over `--duration-settle` (360ms). A stagger is `--delay-step`
+thumb, the page tab fill and the segmented track's active fill settle on
+`--ease-settle`, a softer `linear()` overshoot, over `--duration-settle`
+(360ms): the active segment slides to the one picked instead of swapping in
+place (a track with a custom node or an accent colour keeps the swap). A fold
+that opens a region in place (details, an editor, an older list) opens through
+`Reveal`, never by mounting the body bare. A stagger is `--delay-step`
 (60ms). Four values sit outside the scale on purpose: the three loop periods
 `--loop-pulse`, `--loop-spin` and `--loop-shimmer`, and `--hold-history-arrive`
 (the 1.4s fade of a landed history row). The fold and level timers are

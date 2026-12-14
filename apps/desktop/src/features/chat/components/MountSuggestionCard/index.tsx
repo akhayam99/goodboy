@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronRight } from '@goodboy/ui/icons';
-import { Button, cn, Eyebrow, ICON_SIZE, IconButton, tintClasses } from '@goodboy/ui';
+import { Button, cn, Eyebrow, ICON_SIZE, IconButton, Reveal, tintClasses } from '@goodboy/ui';
 import type { MaterializationDeferralCause } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { NAMES } from '../../../../shared/utils/names';
@@ -107,25 +107,23 @@ export const MountSuggestionCard = ({
           data-testid="mount-suggestion-disclosure"
         />
       </div>
-      {isOpen ? (
-        <div className="flex min-w-0 flex-col gap-2 pl-6">
-          <Eyebrow label="Reason" />
-          <span className="min-w-0 text-meta text-foreground">{reason}</span>
-          <span className="text-meta text-muted-foreground">
-            Requested by {agentName} for {projectName}.
-          </span>
-          <span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onDismiss}
-              data-testid="mount-suggestion-dismiss"
-            >
-              Dismiss suggestion
-            </Button>
-          </span>
-        </div>
-      ) : null}
+      <Reveal open={isOpen} className="flex min-w-0 flex-col gap-2 pl-6">
+        <Eyebrow label="Reason" />
+        <span className="min-w-0 text-meta text-foreground">{reason}</span>
+        <span className="text-meta text-muted-foreground">
+          Requested by {agentName} for {projectName}.
+        </span>
+        <span>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onDismiss}
+            data-testid="mount-suggestion-dismiss"
+          >
+            Dismiss suggestion
+          </Button>
+        </span>
+      </Reveal>
     </section>
   );
 };

@@ -2,7 +2,7 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 import { GripVertical } from '@goodboy/ui/icons';
 import { AUTO_UNCONFINED_WRITER_PROVIDERS } from '@goodboy/core/auto';
 import type { ProviderPolicyState } from '@goodboy/types';
-import { Button, cn, ICON_SIZE, tintClasses, Tooltip, FOCUS_RING } from '@goodboy/ui';
+import { Button, cn, ICON_SIZE, Reveal, tintClasses, Tooltip, FOCUS_RING } from '@goodboy/ui';
 
 import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
 import { PROVIDER_LABEL } from '../../providerLabel';
@@ -107,9 +107,9 @@ export const ProviderPolicyRow = ({
           <PolicyStateSegment label={`${name} policy`} value={row.state} onChange={onState} />
         )}
       </div>
-      {isExpanded ? (
+      <Reveal open={isExpanded}>
         <PolicyMarks row={row} onToggleKeepAfterLimit={onToggleKeepAfterLimit} />
-      ) : null}
+      </Reveal>
     </li>
   );
 };

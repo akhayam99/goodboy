@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronRight, History } from '@goodboy/ui/icons';
-import { Eyebrow, ICON_SIZE, SelectableRow } from '@goodboy/ui';
+import { Eyebrow, ICON_SIZE, Reveal, SelectableRow } from '@goodboy/ui';
 
 import type { ChangelogCatchUp } from '../../changelogCatchUp';
 import type { ReleaseEntry } from '../../parseChangelog';
@@ -122,18 +122,18 @@ export const ReleaseList = ({
                 />
                 {group.label}
               </button>
-              {isOlderOpen
-                ? group.releases.map((release) => (
-                    <ReleaseRow
-                      key={release.version}
-                      release={release}
-                      dateLabel={releaseDateLabel({ publishedAt: dates[release.version] })}
-                      isActive={release.version === selectedVersion}
-                      installedVersion={installedVersion}
-                      onSelect={onSelect}
-                    />
-                  ))
-                : null}
+              <Reveal open={isOlderOpen} className="flex flex-col gap-tight">
+                {group.releases.map((release) => (
+                  <ReleaseRow
+                    key={release.version}
+                    release={release}
+                    dateLabel={releaseDateLabel({ publishedAt: dates[release.version] })}
+                    isActive={release.version === selectedVersion}
+                    installedVersion={installedVersion}
+                    onSelect={onSelect}
+                  />
+                ))}
+              </Reveal>
             </div>
           );
         }
