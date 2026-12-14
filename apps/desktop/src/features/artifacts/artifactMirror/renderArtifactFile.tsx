@@ -33,10 +33,9 @@ const CSP = "default-src 'none'; style-src 'self' file:; font-src data:; img-src
 
 type Params = {
   readonly artifact: SessionArtifact;
-  readonly workspaceName: string;
 };
 
-export const renderArtifactFile = ({ artifact, workspaceName }: Params): string =>
+export const renderArtifactFile = ({ artifact }: Params): string =>
   [
     '<!doctype html>',
     '<html lang="en" data-theme="light">',
@@ -49,7 +48,7 @@ export const renderArtifactFile = ({ artifact, workspaceName }: Params): string 
     '</head>',
     '<body>',
     `<div class="print-sheet" data-medium="file" data-page="portrait">${renderToStaticMarkup(
-      <ArtifactDocument artifact={artifact} medium="file" workspaceName={workspaceName} />,
+      <ArtifactDocument artifact={artifact} medium="file" />,
     )}</div>`,
     '</body>',
     '</html>',

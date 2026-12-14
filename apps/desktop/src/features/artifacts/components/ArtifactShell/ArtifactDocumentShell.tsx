@@ -56,14 +56,13 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
   const [draft, setDraft] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [headSlot, setHeadSlot] = useState<HTMLElement | null>(null);
   const [wireframeScreenId, setWireframeScreenId] = useState<string | null>(null);
   const partRows = usePlanPartRows({ sessionId, plan, agents });
   const handoff = usePlanHandoff({ sessionId, plan });
   const hasRun = plan !== null && plan.consumptionCount > 0;
   const progress = planPartsProgress({ rows: partRows, hasRun });
   const isPlanRunning = progress.kind === 'running' || progress.kind === 'question';
-
-  const copyLabel = artifact.sourceFormat === 'json' ? 'Copy JSON' : 'Copy markdown';
 
   const run = async () => {
     if (plan === null) {
@@ -117,7 +116,7 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
     },
     copySource: {
       run: exporter.copySource,
-      label: copyLabel,
+      label: artifact.sourceFormat === 'json' ? 'Copy JSON' : 'Copy markdown',
       isBusy: exporter.status.kind === 'busy',
     },
     saveSource: {
@@ -160,6 +159,7 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
   const readerActions = (
     <span className="flex min-w-0 items-center gap-2">
       <ArtifactExportStatus status={exporter.status} />
+      {subject.kind === 'report' ? <span ref={setHeadSlot} className="flex min-w-0" /> : null}
       {subject.kind === 'wireframe' ? (
         <WireframeShellActions
           sessionId={sessionId}
@@ -230,7 +230,6 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
     <ArtifactShellHeader
       kind={artifact.kind}
       title={artifact.title}
-      isTitleInDocument={subject.kind === 'report' && draft === null}
       state={state}
       chip={chip}
       actions={actionsNode()}
@@ -291,7 +290,7 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
           />
         ) : null}
         {draft === null && subject.kind === 'report' ? (
-          <ReportStudio sessionId={sessionId} artifact={subject.artifact} />
+          <ReportStudio sessionId={sessionId} artifact={subject.artifact} headSlot={headSlot} />
         ) : null}
         {subject.kind === 'wireframe' ? (
           <WireframeViewer

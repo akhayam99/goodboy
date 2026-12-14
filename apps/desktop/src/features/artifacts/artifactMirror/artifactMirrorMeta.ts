@@ -1,6 +1,6 @@
 import type { SessionArtifact } from '@goodboy/types';
 
-export const ARTIFACT_RENDERER_VERSION = '2';
+export const ARTIFACT_RENDERER_VERSION = '3';
 
 export type ArtifactMirrorMeta = Readonly<{
   id: string;

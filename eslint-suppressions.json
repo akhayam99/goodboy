@@ -1396,7 +1396,7 @@
   },
   "apps/desktop/src/features/artifacts/components/ArtifactDocument/documentSheet.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
+      "count": 10
     }
   },
   "apps/desktop/src/features/artifacts/components/ArtifactDocumentDrawer/index.test.tsx": {

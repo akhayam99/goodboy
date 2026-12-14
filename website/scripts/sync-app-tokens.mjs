@@ -9,22 +9,7 @@ const outputPath = resolve(
 );
 const checkOnly = process.argv.includes('--check');
 
-const AGENT_TOKEN_NAMES = [
-  'generic',
-  'scout',
-  'planner',
-  'implementer',
-  'debugger',
-  'tester',
-  'reviewer',
-  'pr-reviewer',
-  'docs',
-  'report',
-  'resolver',
-  'rewriter',
-  'scribe',
-  'wireframe',
-];
+const AGENT_TOKEN_NAMES = ['lead', 'build', 'check', 'explore', 'write'];
 
 const TONE_NAMES = ['primary', 'info', 'success', 'warning', 'danger', 'merged', 'draft'];
 

@@ -43,7 +43,7 @@ describe('identity palette', () => {
     ];
     const reserved = ['primary', 'info', 'merged', 'draft', 'success', 'warning', 'danger'];
 
-    expect(tokens.length).toBeGreaterThan(10);
+    expect(tokens).toHaveLength(5);
     for (const scope of themes) {
       const values = [...scope.matchAll(/--color-([a-z0-9-]+): (oklch\([^)]+\))/g)].map(
         (match) => ({ token: match[1] ?? '', value: match[2] ?? '' }),
