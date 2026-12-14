@@ -24,15 +24,15 @@ export type ButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
 
 export const BUTTON_VARIANT_CLASSES = {
   primary:
-    'material-lens bg-primary-solid text-on-primary hover:bg-primary-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
+    'material-lens bg-primary-solid text-on-primary hover:bg-primary-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current in-data-[material=glass]:rounded-full',
   secondary:
-    'material-lens bg-button-secondary text-foreground shadow-button-secondary hover:bg-hover border-border disabled:bg-fill disabled:text-disabled-foreground disabled:shadow-none',
+    'material-lens bg-button-secondary text-foreground shadow-button-secondary hover:bg-hover border-border disabled:bg-fill disabled:text-disabled-foreground disabled:shadow-none in-data-[material=glass]:rounded-full',
   ghost:
     'material-lens-quiet border-0 text-foreground hover:bg-hover disabled:bg-transparent disabled:text-disabled-foreground',
   quiet:
     'material-lens-quiet border-0 text-muted-foreground hover:bg-hover hover:text-foreground disabled:bg-transparent disabled:text-disabled-foreground',
   danger:
-    'material-lens bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
+    'material-lens bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current in-data-[material=glass]:rounded-full',
   'ghost-danger':
     'border-0 text-danger hover:bg-danger-subtle disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
   setting:

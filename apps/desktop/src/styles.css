@@ -1058,6 +1058,17 @@ html[data-theme='light'][data-contrast='more'] {
 
 html[data-material='glass'] {
   --material-light-angle: 145deg;
+  --color-chrome: oklch(0.13 0.006 264);
+  --radius-frame: 14px;
+  --material-raised-fill: oklch(1 0 0 / 0.08);
+  --material-raised:
+    0 1px 2px oklch(0 0 0 / 0.5), 0 6px 16px -6px oklch(0 0 0 / 0.6),
+    inset 0 1px 0 oklch(1 0 0 / 0.2), inset 0 -1px 0 oklch(1 0 0 / 0.04),
+    inset 0 0 0 0.5px oklch(1 0 0 / 0.08);
+  --material-sheet:
+    0 0 0 0.5px oklch(1 0 0 / 0.1), inset 0 1px 0 oklch(1 0 0 / 0.08),
+    0 16px 40px -12px oklch(0 0 0 / 0.7);
+  --elevation-button-secondary: 0 1px 2px oklch(0 0 0 / 0.5), 0 6px 16px -6px oklch(0 0 0 / 0.6);
   --material-bloom: 1.04;
   --material-blur: blur(28px) saturate(1.8) brightness(1.04);
   --material-floating: color-mix(in oklab, var(--color-floating) 80%, transparent);
@@ -1106,6 +1117,18 @@ html[data-material='glass'] {
 }
 
 html[data-theme='light'][data-material='glass'] {
+  --color-chrome: oklch(0.915 0.012 255);
+  --material-raised-fill: oklch(1 0 0 / 0.72);
+  --material-raised:
+    0 0.5px 1px oklch(0.3 0.03 260 / 0.1), 0 3px 10px -3px oklch(0.3 0.03 260 / 0.16),
+    inset 0 1px 0 oklch(1 0 0 / 0.95), inset 0 -1px 0 oklch(0.3 0.03 260 / 0.06),
+    inset 0 0 0 0.5px oklch(0.3 0.03 260 / 0.08);
+  --material-sheet:
+    0 0 0 0.5px oklch(0.3 0.03 260 / 0.1), 0 2px 4px oklch(0.3 0.03 260 / 0.04),
+    0 12px 32px -12px oklch(0.3 0.03 260 / 0.18);
+  --elevation-button-secondary:
+    0 0 0 0.5px oklch(0.3 0.03 260 / 0.1), 0 0.5px 1px oklch(0.3 0.03 260 / 0.1),
+    0 3px 10px -3px oklch(0.3 0.03 260 / 0.16);
   --material-blur: blur(28px) saturate(1.8) brightness(1.03);
   --material-floating: color-mix(in oklab, var(--color-floating) 80%, transparent);
   --material-pane-rim:
@@ -1388,6 +1411,20 @@ body {
     var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
     var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
     var(--tw-shadow, 0 0 #0000);
+}
+
+@utility material-raised {
+  :where(html[data-material='glass']) & {
+    --color-overlay-selected: var(--material-raised-fill);
+    box-shadow: var(--material-raised);
+  }
+}
+
+@utility material-sheet {
+  :where(html[data-material='glass']) & {
+    border-color: transparent;
+    box-shadow: var(--material-sheet);
+  }
 }
 
 @utility switch-thumb {

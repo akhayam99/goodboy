@@ -6,6 +6,7 @@ import {
   THEME_NAMES,
   contrastRatio,
   over,
+  resolveToken,
   tokenOf,
   type Theme,
 } from '../../test/styleTokens';
@@ -50,7 +51,7 @@ const floatingAlphaOf = ({ theme }: ThemeParams): number =>
     })[1],
   ) / 100;
 
-const CONTENT_TOKENS = ['background', 'subtle', 'muted', 'elevated', 'drawer', 'chrome'] as const;
+const CONTENT_TOKENS = ['background', 'subtle', 'muted', 'elevated', 'drawer'] as const;
 
 describe('the glass material keeps text readable', () => {
   it.each(THEME_NAMES)('%s: every text token on a glass floating surface stays at AA', (theme) => {
@@ -74,6 +75,20 @@ describe('the glass material keeps text readable', () => {
     const touched = CONTENT_TOKENS.filter((name) => block.includes(`--color-${name}:`));
 
     expect(touched).toEqual([]);
+  });
+
+  it.each(THEME_NAMES)('%s: every text token on the glass window canvas stays at AA', (theme) => {
+    const value = String(declarationOf({ theme, pattern: /--color-chrome: (oklch\([^)]+\));/ })[1]);
+    const canvas = resolveToken({ declared: new Map([['chrome', value]]), name: 'chrome' });
+    if (canvas === null || canvas.alpha < 1) {
+      throw new Error(`the ${theme} glass canvas is not an opaque oklch color`);
+    }
+    const failures = TEXTS.map((text) => ({
+      text,
+      ratio: contrastRatio({ first: tokenOf({ theme, name: text }).rgb, second: canvas.rgb }),
+    })).filter(({ ratio }) => ratio < BODY_FLOOR);
+
+    expect(failures).toEqual([]);
   });
 
   it('turns opaque when the system asks for less transparency or less motion', () => {

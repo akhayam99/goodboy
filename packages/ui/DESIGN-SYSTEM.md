@@ -101,11 +101,26 @@ behind the window, unless the glass material is on.
 
 **Glass material.** The top bar switch next to the theme puts
 `data-material="glass"` on the root (off by default, kept in local storage like
-the theme). The material lives in tokens and seven utilities inside the
+the theme). The material lives in tokens and nine utilities inside the
 primitives, never at a call site, and it never changes a size, a padding or a
 border width: it only paints. Glass sits on the controls and the layers that
 float over content. Content itself stays opaque: the page, lanes, cards and
 the frame keep their solid fills, so nothing tints, bands or patches.
+
+Glass reads through depth, not through transparency alone. The window canvas
+(`chrome`) takes a cool tone in light (`oklch(0.915 0.012 255)`) and sinks in
+dark, so the white controls on it have something to stand off; it stays opaque
+and every text token keeps 4.5:1 on it. The content sheet floats on it with a
+soft shadow and no border line (`material-sheet`, `--material-sheet`) and its
+radius grows to 14px. Filled and outlined buttons, outlined icon buttons, the
+segmented track and its segments, the page tabs and the top bar search turn to
+capsules (`in-data-[material=glass]:rounded-full`, so the radius changes only
+in glass).
+
+- `material-raised` makes a selected row, the page tab fill and the top bar
+  search a piece of raised glass: white at 72% in light and 8% in dark (through
+  `--color-overlay-selected`, so `bg-selected` paints it), a soft drop shadow,
+  a bright top edge and a faint bottom edge (`--material-raised`).
 
 - `material-floating` is the fill of `FLOATING_SURFACE` (menus, tooltips,
   toasts) and of the floating `Dialog`: floating at 80% over a 28px blur with
@@ -127,7 +142,7 @@ the frame keep their solid fills, so nothing tints, bands or patches.
   clear glass rather than grey paint. `material-tint` fills a caution or
   destructive outline button with its own tone at 10% (from `currentColor`),
   so it reads as tinted glass; hover and disabled keep their usual fills.
-- `material-rim` gives chips, stat cards and selected rows a half-pixel inner
+- `material-rim` gives chips and stat cards a half-pixel inner
   highlight, and `material-well` sinks the segmented track and the switch
   track. `material-pane` gives a content container its lit top edge
   (`--material-pane-rim`) with no change to its fill: the `Band` card, the
@@ -837,13 +852,13 @@ between them, so a popover at 8 with 4 of padding holds rows at 4.
 Bare `rounded` comes out at 3.75px on the 15px root, so it is always written
 `rounded-sm`.
 
-| token           | value | used for                                                        |
-| --------------- | ----- | --------------------------------------------------------------- |
-| `rounded-frame` | 10px  | only the content sheet and the right drawer container           |
-| `rounded-lg`    | 8px   | surfaces: cards, popovers, menus, bands, notices, toasts        |
-| `rounded-md`    | 6px   | controls: buttons, inputs, triggers, icon buttons, sidebar rows |
-| `rounded-sm`    | 4px   | role pill, kbd, inline code, checkbox, rows inside a popover    |
-| `rounded-full`  | n/a   | avatars, nodes, status bars, thumbs                             |
+| token           | value | used for                                                             |
+| --------------- | ----- | -------------------------------------------------------------------- |
+| `rounded-frame` | 10px  | only the content sheet and the right drawer container; 14px in glass |
+| `rounded-lg`    | 8px   | surfaces: cards, popovers, menus, bands, notices, toasts             |
+| `rounded-md`    | 6px   | controls: buttons, inputs, triggers, icon buttons, sidebar rows      |
+| `rounded-sm`    | 4px   | role pill, kbd, inline code, checkbox, rows inside a popover         |
+| `rounded-full`  | n/a   | avatars, nodes, status bars, thumbs                                  |
 
 ## Elevation
 

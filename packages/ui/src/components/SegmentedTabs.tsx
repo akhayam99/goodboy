@@ -115,7 +115,7 @@ export const SegmentedTabs = <T extends string>({
       aria-label={isOwnedList ? undefined : ariaLabel}
       data-size={step}
       className={cn(
-        'material-well gap-0.5 rounded-md bg-fill p-0.5',
+        'material-well gap-0.5 rounded-md bg-fill p-0.5 in-data-[material=glass]:rounded-full',
         SEGMENTED_FRAME_CLASSES[step],
         fill ? 'grid w-full' : 'inline-flex w-fit items-center',
         className,
