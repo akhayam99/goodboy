@@ -25,7 +25,7 @@ export type BareBlockSpan = Readonly<{
 
 const FENCE = '```';
 const ACTION_HEAD = '{"action":"';
-const CLOSING_FENCE_RE = /^\s*```[ \t]*(?=\n|$)/;
+const CLOSING_FENCE_RE = /\s*```[ \t]*(?=\n|$)/y;
 const LABEL_RE = /^[a-zA-Z0-9]*$/;
 
 const HEAD_RE = /^\{"action":"(\w*)("?)/;
@@ -43,23 +43,41 @@ const isActionHead = ({ text, start }: StartParams): boolean => {
 };
 
 const isLineStart = ({ text, start }: StartParams): boolean => {
-  const newline = text.lastIndexOf('\n', start - 1);
-  return text.slice(newline < 0 ? 0 : newline + 1, start).trim() === '';
+  for (let index = start - 1; index >= 0; index -= 1) {
+    const char = text[index];
+    if (char === '\n') {
+      return true;
+    }
+    if (char !== ' ' && char !== '\t' && char !== '\r') {
+      return false;
+    }
+  }
+  return true;
 };
 
+const LOOKBACK = 64;
+const WORK_FACTOR = 8;
+
 const fenceStartOf = ({ text, start }: StartParams): number => {
-  const head = text.slice(0, start).trimEnd();
+  const from = Math.max(0, start - LOOKBACK);
+  const head = text.slice(from, start).trimEnd();
   const fence = head.lastIndexOf(FENCE);
-  return fence >= 0 && LABEL_RE.test(head.slice(fence + FENCE.length)) ? fence : start;
+  return fence >= 0 && LABEL_RE.test(head.slice(fence + FENCE.length)) ? from + fence : start;
 };
 
 const spanEndOf = ({ text, end, isFenced }: EndParams): number | null => {
-  const newline = text.indexOf('\n', end);
-  const sameLine = text.slice(end, newline < 0 ? text.length : newline).trim();
-  if (sameLine !== '' && sameLine !== FENCE) {
-    return null;
+  let index = end;
+  while (text[index] === ' ' || text[index] === '\t' || text[index] === '\r') {
+    index += 1;
   }
-  const closing = isFenced ? CLOSING_FENCE_RE.exec(text.slice(end)) : null;
+  if (index < text.length && text[index] !== '\n') {
+    const newline = text.indexOf('\n', index);
+    if (text.slice(index, newline < 0 ? text.length : newline).trim() !== FENCE) {
+      return null;
+    }
+  }
+  CLOSING_FENCE_RE.lastIndex = end;
+  const closing = isFenced ? CLOSING_FENCE_RE.exec(text) : null;
   return end + (closing === null ? 0 : closing[0].length);
 };
 
@@ -84,10 +102,14 @@ const spanKindOf = ({
 
 export const bareBlockSpansOf = ({ text }: Params): ReadonlyArray<BareBlockSpan> => {
   const spans: BareBlockSpan[] = [];
+  const contentEnd = text.trimEnd().length;
+  const budget = WORK_FACTOR * text.length + 1_000;
+  let work = 0;
   let start = text.indexOf('{');
-  while (start >= 0) {
+  while (start >= 0 && work <= budget) {
     const from = fenceStartOf({ text, start });
     const end = objectEndOf({ text, from: start });
+    work += (end ?? text.length) - start + LOOKBACK;
     if (end === null) {
       if (isActionHead({ text, start })) {
         return [
@@ -99,8 +121,7 @@ export const bareBlockSpansOf = ({ text }: Params): ReadonlyArray<BareBlockSpan>
       continue;
     }
     const spanEnd = spanEndOf({ text, end, isFenced: from < start });
-    const isBlock =
-      spanEnd !== null && (text.slice(end).trim() === '' || isLineStart({ text, start }));
+    const isBlock = spanEnd !== null && (end >= contentEnd || isLineStart({ text, start }));
     const json = text.slice(start, end);
     const kind = isBlock ? spanKindOf({ text, start, json }) : null;
     if (spanEnd !== null && (kind === 'json' || kind === 'malformed')) {

@@ -167,3 +167,23 @@ describe('a Lead block written without markers', () => {
     expect(stripControlMarkers(text)).toContain('"finish"');
   });
 });
+
+describe('a hostile reply of braces', () => {
+  const inputs = [
+    '{"a":'.repeat(40_000),
+    '{'.repeat(200_000),
+    '{\n'.repeat(100_000),
+    '{}'.repeat(100_000),
+    '{"action":"x"'.repeat(15_000),
+  ];
+
+  it('is scanned in linear time', () => {
+    for (const text of inputs) {
+      const started = performance.now();
+      parseAutoBlock({ text });
+      stripControlMarkers(text);
+      parseAutoPlanBlocks({ text });
+      expect(performance.now() - started).toBeLessThan(1_000);
+    }
+  });
+});
