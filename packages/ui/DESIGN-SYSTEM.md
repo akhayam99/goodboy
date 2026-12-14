@@ -110,7 +110,12 @@ the frame keep their solid fills, so nothing tints, bands or patches.
 Glass reads through depth, not through transparency alone. The window canvas
 (`chrome`) takes a cool tone in light (`oklch(0.915 0.012 255)`) and sinks in
 dark, so the white controls on it have something to stand off; it stays opaque
-and every text token keeps 4.5:1 on it. The content sheet floats on it with a
+and every text token keeps 4.5:1 on it. In light, glass redraws the surface
+ladder the way a grouped list does: the sheet (`background`, and the drawer)
+turns a cool near white, panels (`subtle`, the `Band` card and the
+`StudioWidget` frame) turn white with a soft drop shadow in `--material-pane-rim`,
+and a row inside a panel keeps the sheet tone, so it reads sunk into the card.
+Every surface glass redraws stays opaque and keeps text at 4.5:1. The content sheet floats on it with a
 soft shadow and no border line (`material-sheet`, `--material-sheet`) and its
 radius grows to 14px. Filled and outlined buttons, outlined icon buttons, the
 segmented track and its segments, the page tabs and the top bar search turn to

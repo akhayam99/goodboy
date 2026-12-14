@@ -1074,7 +1074,7 @@ html[data-material='glass'] {
   --material-floating: color-mix(in oklab, var(--color-floating) 80%, transparent);
   --material-pane-rim:
     inset 0 0.5px 0 0 oklch(1 0 0 / 0.16), inset 0 0 0 0.5px oklch(1 0 0 / 0.04),
-    inset 0 48px 64px -48px oklch(1 0 0 / 0.07);
+    inset 0 48px 64px -48px oklch(1 0 0 / 0.07), 0 8px 24px -12px oklch(0 0 0 / 0.55);
   --material-rim:
     inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.14), inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.05);
   --material-well: inset 0 0.5px 1.5px 0 oklch(0 0 0 / 0.35);
@@ -1118,6 +1118,10 @@ html[data-material='glass'] {
 
 html[data-theme='light'][data-material='glass'] {
   --color-chrome: oklch(0.915 0.012 255);
+  --color-background: oklch(0.976 0.004 255);
+  --color-drawer: oklch(0.976 0.004 255);
+  --color-subtle: oklch(1 0 0);
+  --color-muted: oklch(0.955 0.006 255);
   --material-raised-fill: oklch(1 0 0 / 0.72);
   --material-raised:
     0 0.5px 1px oklch(0.3 0.03 260 / 0.1), 0 3px 10px -3px oklch(0.3 0.03 260 / 0.16),
@@ -1132,7 +1136,8 @@ html[data-theme='light'][data-material='glass'] {
   --material-blur: blur(28px) saturate(1.8) brightness(1.03);
   --material-floating: color-mix(in oklab, var(--color-floating) 80%, transparent);
   --material-pane-rim:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.9), inset 0 56px 72px -56px oklch(1 0 0 / 0.45);
+    0 0 0 0.5px oklch(0.3 0.03 260 / 0.08), 0 1px 2px oklch(0.3 0.03 260 / 0.05),
+    0 6px 16px -8px oklch(0.3 0.03 260 / 0.12), inset 0 1px 0 0 oklch(1 0 0 / 0.9);
   --color-segment-active: oklch(1 0 0 / 0.8);
   --material-rim:
     inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.7), inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.3);

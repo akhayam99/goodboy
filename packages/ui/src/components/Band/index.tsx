@@ -19,7 +19,7 @@ const INSET_CLASS = {
 } satisfies Record<string, string>;
 
 const FLAT_CLASS = 'gap-tight';
-const CARD_CLASS = 'material-pane rounded-lg bg-fill';
+const CARD_CLASS = 'material-pane rounded-lg bg-fill in-data-[material=glass]:bg-subtle';
 
 export type BandVariant = 'flat' | 'card';
 
