@@ -26,6 +26,7 @@ type PreamblePartsParams = Readonly<{
   contextItems?: ReadonlyArray<SessionContextItem>;
   isLead?: boolean;
   figmaFrameUrl?: string | null;
+  isFigmaReachable?: boolean;
 }>;
 
 export const contextPreambleParts = ({
@@ -34,6 +35,7 @@ export const contextPreambleParts = ({
   contextItems = [],
   isLead = false,
   figmaFrameUrl = null,
+  isFigmaReachable = true,
 }: PreamblePartsParams): ReadonlyArray<LeadDeliveryPart> => {
   const enabledSlots = sharedSlots.filter((slot) => slot.enabled !== false);
   const filtered =
@@ -49,7 +51,10 @@ export const contextPreambleParts = ({
       : '';
   const figma = {
     name: 'figma',
-    text: figmaFrameUrl === null ? '' : figmaFramePromptLine({ url: figmaFrameUrl }),
+    text:
+      figmaFrameUrl === null
+        ? ''
+        : figmaFramePromptLine({ url: figmaFrameUrl, isReachable: isFigmaReachable, isLead }),
   };
   if (isLead) {
     const hasNotes = filtered.some((slot) => slot.value.trim() !== '');

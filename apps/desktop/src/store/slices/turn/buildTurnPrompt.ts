@@ -116,17 +116,17 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     slots: audience.slots,
   });
   const linkedFigmaUrl = sharedSlots.find((slot) => slot.key === FIGMA_FRAME_SLOT_KEY)?.value ?? '';
-  const figmaFrameUrl =
-    linkedFigmaUrl !== '' &&
-    (await figmaFrameReach({ provider, workingDir: ctx.workingDir, permissionMode }))
-      ? linkedFigmaUrl
-      : null;
+  const figmaFrameUrl = linkedFigmaUrl === '' ? null : linkedFigmaUrl;
+  const isFigmaReachable =
+    figmaFrameUrl !== null &&
+    (await figmaFrameReach({ provider, workingDir: ctx.workingDir, permissionMode }));
   const contextPreamble = joinDeliveryParts({
     parts: contextPreambleParts({
       sharedSlots,
       contextItems: audience.items,
       isLead: confinedRole === AUTO_CONFINED_ROLE,
       figmaFrameUrl,
+      isFigmaReachable,
       ...(slotFilter !== undefined && { slotFilter }),
     }),
   });

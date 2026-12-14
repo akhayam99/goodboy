@@ -34,6 +34,19 @@ describe('buildContextPreamble', () => {
     expect(buildContextPreamble({ sharedSlots: [] })).not.toContain('Figma frame');
   });
 
+  it('keeps the linked frame in the line when the run cannot reach Figma', () => {
+    const url = 'https://www.figma.com/design/AcmeFileKey123/Harborline?node-id=12-34';
+    const out = buildContextPreamble({
+      sharedSlots: [],
+      isLead: true,
+      figmaFrameUrl: url,
+      isFigmaReachable: false,
+    });
+    expect(out).toContain(url);
+    expect(out).toContain('Connections page');
+    expect(out).not.toContain('get_design_context');
+  });
+
   it('tells every agent to follow a settling decision instead of asking', () => {
     expect(buildContextPreamble({ sharedSlots: [] })).toContain('follow it and do not ask');
   });

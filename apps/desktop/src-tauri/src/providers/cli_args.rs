@@ -1796,6 +1796,51 @@ mod tests {
     }
 
     #[test]
+    fn an_auto_child_of_every_role_holds_the_figma_read_tools_on_claude_under_both_server_keys() {
+        for role in ["scout", "planner", "reviewer", "implementer", "tester"] {
+            for key in ["figma", "plugin_figma_figma"] {
+                let mut args = spawn_args("default", Some(role), &[], &[], &[]);
+                args.is_auto_child = true;
+                let argv = turn_args("claude", &args);
+                let allowed = allowed_of(&argv);
+                for tool in ["get_design_context", "get_screenshot", "get_metadata"] {
+                    assert!(
+                        allowed.contains(&format!("mcp__{key}__{tool}")),
+                        "{key} {tool} for {role}"
+                    );
+                }
+                assert!(argv.contains(&"--strict-mcp-config".to_string()));
+                assert_eq!(
+                    value_after(&argv, "--mcp-config").as_deref(),
+                    Some("/tmp/goodboy-claude-mcp/run.json")
+                );
+                let denied = value_after(&argv, "--disallowedTools").unwrap_or_default();
+                assert!(!denied.split(',').any(|entry| entry == "mcp__*"), "{role}");
+            }
+        }
+    }
+
+    #[test]
+    fn an_auto_child_on_cursor_and_codex_gets_no_flag_that_hides_mcp_tools() {
+        for binary in ["cursor-agent", "codex"] {
+            for role in ["scout", "reviewer", "implementer"] {
+                let mut args = spawn_args("default", Some(role), &[], &[], &[]);
+                args.is_auto_child = true;
+                let argv = turn_args(binary, &args);
+                assert!(
+                    argv.iter()
+                        .all(|arg| !arg.contains("mcp__") && !arg.contains("--strict-mcp-config")),
+                    "{binary} {role}"
+                );
+                assert!(
+                    !argv.contains(&"--disable-builtin-mcps".to_string()),
+                    "{binary} {role}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn a_run_with_a_generated_mcp_config_loads_only_that_config() {
         let args = spawn_args("bypassPermissions", None, &[], &[], &[]);
         let argv = turn_args("claude", &args);
