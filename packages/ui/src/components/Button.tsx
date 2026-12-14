@@ -72,7 +72,17 @@ type ButtonClassParams = {
   readonly variant: ButtonVariant;
   readonly size: ButtonSize;
   readonly intent?: ButtonIntent;
+  readonly hasOwnShape?: boolean;
 };
+
+type ShapeParams = {
+  readonly className: string | undefined;
+};
+
+const OWN_SHAPE = /(?:^|\s)rounded-/;
+
+const hasOwnShapeOf = ({ className }: ShapeParams): boolean =>
+  className !== undefined && OWN_SHAPE.test(className);
 
 type ToneLookParams = {
   readonly variant: ButtonVariant;
@@ -98,14 +108,19 @@ const variantClassesOf = ({ variant, intent }: Pick<ButtonClassParams, 'variant'
   return BUTTON_VARIANT_CLASSES[variant];
 };
 
-export const buttonClasses = ({ variant, size, intent }: ButtonClassParams): string =>
+export const buttonClasses = ({
+  variant,
+  size,
+  intent,
+  hasOwnShape = false,
+}: ButtonClassParams): string =>
   cn(
     'relative inline-flex items-center justify-center whitespace-nowrap rounded-md border border-transparent font-medium disabled:pointer-events-none',
     FOCUS_RING,
     PRESS_MOTION,
     variantClassesOf({ variant, intent }),
     BUTTON_SIZE_CLASSES[size],
-    'in-data-[material=glass]:rounded-full',
+    !hasOwnShape && 'in-data-[material=glass]:rounded-full',
   );
 
 export const Button = ({
@@ -131,7 +146,7 @@ export const Button = ({
       data-intent={intent}
       data-flush={isFlush ? '' : undefined}
       className={cn(
-        buttonClasses({ variant, size, intent }),
+        buttonClasses({ variant, size, intent, hasOwnShape: hasOwnShapeOf({ className }) }),
         isFlush && BUTTON_FLUSH_CLASS,
         className,
       )}

@@ -129,10 +129,12 @@ Every surface glass redraws stays opaque and keeps text at 4.5:1. The content sh
 soft shadow under its one edge line (`material-sheet`, `--material-sheet`; no
 inner highlight, so the edge never reads double) and its radius grows to 14px.
 A closed detail panel drops the shadow, so nothing bleeds from a zero width
-frame. Filled and outlined buttons, every icon button, menu triggers,
-the search field, reference chips, the segmented track and its segments, the
-page tabs and the top bar search turn to capsules (`in-data-[material=glass]:rounded-full`, so the radius changes only
-in glass).
+frame. Every button, every icon button, menu triggers, the search field,
+the find bar, the selection bar, reference chips, the segmented track and its
+segments, the page tabs and the top bar search turn to capsules
+(`in-data-[material=glass]:rounded-full`, so the radius changes only in glass).
+A button that draws its own radius (a tile, a card) keeps it. A studio closes
+with the same icon-only X as a session page, never a worded Close.
 
 - `material-raised` makes a selected row, the page tab fill and the top bar
   search a piece of raised glass: white at 72% in light and 8% in dark (through

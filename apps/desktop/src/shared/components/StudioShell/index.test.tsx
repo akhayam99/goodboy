@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Settings } from '@goodboy/ui/icons';
 import { findGlyph } from '@goodboy/ui/icons/testing/findGlyph';
 import { PaneShell } from '@goodboy/ui';
@@ -170,7 +170,8 @@ describe('StudioShell band', () => {
       </StudioShell>,
     );
     const header = screen.getByRole('banner', { name: 'Changelog' });
-    expect(header.textContent?.replace(/\s+/g, '')).toBe('Close');
+    const buttons = within(header).getAllByRole('button');
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual(['close']);
   });
 });
 

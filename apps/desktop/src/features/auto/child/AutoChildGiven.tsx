@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FileText, Image, type IconGlyph } from '@goodboy/ui/icons';
-import { Button, ICON_SIZE } from '@goodboy/ui';
+import { Button, ICON_SIZE, Reveal } from '@goodboy/ui';
 import { countNoun } from '../../../shared/utils/countNoun';
 import type { GivenSnapshotItem, GivenSnapshotKind } from '../chat/launchSnapshotOf';
 
@@ -32,7 +32,7 @@ export const AutoChildGiven = ({ items }: Props) => {
         <FileText size={ICON_SIZE.control} aria-hidden />
         {`${countNoun({ count: items.length, one: 'file' })} given`}
       </Button>
-      {isOpen ? (
+      <Reveal open={isOpen} className="w-full">
         <ul
           aria-label="Given to the agent"
           className="flex w-full min-w-0 flex-wrap gap-x-3 gap-y-1"
@@ -51,7 +51,7 @@ export const AutoChildGiven = ({ items }: Props) => {
             );
           })}
         </ul>
-      ) : null}
+      </Reveal>
     </>
   );
 };

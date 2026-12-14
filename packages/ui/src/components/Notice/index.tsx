@@ -5,6 +5,7 @@ import { FOCUS_RING } from '../../focusRing';
 import { ICON_SIZE, ICON_WEIGHT } from '../../iconSize';
 import { FLOATING_SURFACE } from '../../floatingSurface';
 import { tintClasses } from '../../tint';
+import { Reveal } from '../Reveal';
 import { ScrollFade } from '../ScrollFade';
 
 export type NoticeTone = 'danger' | 'warning' | 'info' | 'success';
@@ -148,18 +149,20 @@ export const Notice = ({
               Details
             </button>
           )}
-          {hasDetail && isDetailOpen && (
-            <ScrollFade
-              fadeFrom="background"
-              className="max-h-48 w-full rounded-md border border-border-soft bg-background"
-            >
-              <pre
-                id={detailId}
-                className="whitespace-pre-wrap break-words px-3 py-2 text-code text-muted-foreground"
+          {hasDetail && (
+            <Reveal open={isDetailOpen} className="w-full">
+              <ScrollFade
+                fadeFrom="background"
+                className="max-h-48 w-full rounded-md border border-border-soft bg-background"
               >
-                {detail}
-              </pre>
-            </ScrollFade>
+                <pre
+                  id={detailId}
+                  className="whitespace-pre-wrap break-words px-3 py-2 text-code text-muted-foreground"
+                >
+                  {detail}
+                </pre>
+              </ScrollFade>
+            </Reveal>
           )}
           {hasContent({ node: children }) && <div className="w-full">{children}</div>}
         </div>

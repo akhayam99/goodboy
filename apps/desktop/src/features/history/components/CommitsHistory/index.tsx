@@ -198,7 +198,7 @@ export const CommitsHistory = ({ sessionId, worktreePath, isReadOnly = false }: 
         title="Couldn't load commits"
         detail={draft?.loadError}
         actions={
-          <Button size="sm" onClick={flow.refresh}>
+          <Button size="sm" variant="secondary" onClick={flow.refresh}>
             Retry
           </Button>
         }

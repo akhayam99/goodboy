@@ -1,4 +1,4 @@
-import { Button, ICON_SIZE } from '@goodboy/ui';
+import { IconButton } from '@goodboy/ui';
 import { X } from '@goodboy/ui/icons';
 
 type Props = {
@@ -7,7 +7,5 @@ type Props = {
 };
 
 export const StudioCloseButton = ({ label, onClose }: Props) => (
-  <Button variant="ghost" size="sm" onClick={onClose} aria-label={label}>
-    <X size={ICON_SIZE.control} aria-hidden /> Close
-  </Button>
+  <IconButton icon={X} label={label} shortcut="app.close" size="xs" onClick={onClose} />
 );

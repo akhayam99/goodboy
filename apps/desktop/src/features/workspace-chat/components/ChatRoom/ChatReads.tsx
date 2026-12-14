@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, ChevronRight } from '@goodboy/ui/icons';
-import { cn, ICON_SIZE, FOCUS_RING } from '@goodboy/ui';
+import { cn, ICON_SIZE, FOCUS_RING, Reveal } from '@goodboy/ui';
 
 import { pluralize } from '../../../../shared/utils/pluralize';
 
@@ -32,7 +32,7 @@ export const ChatReads = ({ reads }: Props) => {
           className={cn('motion-safe:transition-transform', isOpen && 'rotate-90')}
         />
       </button>
-      {isOpen ? (
+      <Reveal open={isOpen} className="w-full">
         <ul
           aria-label="Files read"
           className="flex w-full flex-col rounded-lg bg-subtle px-3 py-2 text-code text-faint-foreground"
@@ -43,7 +43,7 @@ export const ChatReads = ({ reads }: Props) => {
             </li>
           ))}
         </ul>
-      ) : null}
+      </Reveal>
     </div>
   );
 };

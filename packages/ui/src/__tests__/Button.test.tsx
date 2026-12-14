@@ -179,3 +179,20 @@ describe('Button', () => {
     expect(BUTTON_VARIANT_CLASSES.primary).toContain('disabled:bg-fill');
   });
 });
+
+describe('Button glass shape', () => {
+  it('turns to a capsule in glass unless the caller draws its own radius', () => {
+    render(
+      <>
+        <Button>Plain</Button>
+        <Button className="rounded-lg">Tile</Button>
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Plain' }).className).toContain(
+      'in-data-[material=glass]:rounded-full',
+    );
+    expect(screen.getByRole('button', { name: 'Tile' }).className).not.toContain(
+      'in-data-[material=glass]:rounded-full',
+    );
+  });
+});
