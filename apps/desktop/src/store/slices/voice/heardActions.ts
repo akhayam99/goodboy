@@ -59,12 +59,15 @@ export const createHeardActions = ({ set }: Deps) => ({
   voiceHearPartial: ({ captureId, text, language }: HearPartialParams): void => {
     set((state) => {
       const heard = state.voiceHeard;
-      if (heard === null || heard.verdict !== 'listening' || heard.captureId !== captureId) {
+      if (heard === null || heard.verdict !== 'listening') {
+        return {};
+      }
+      if (heard.captureId !== null && heard.captureId !== captureId) {
         return {};
       }
       const { stable, tail } = splitTail({ text });
       return {
-        voiceHeard: { ...heard, said: stable, partial: tail, language },
+        voiceHeard: { ...heard, captureId, said: stable, partial: tail, language },
         voiceLanguage: { ...state.voiceLanguage, detected: language },
       };
     });

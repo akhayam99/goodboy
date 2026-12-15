@@ -33,7 +33,7 @@ type FinishParams = HoldParams & {
   readonly captureId: string;
 };
 
-type TalkHold = {
+export type TalkHold = {
   readonly press: () => void;
   readonly release: () => void;
   readonly abort: () => void;

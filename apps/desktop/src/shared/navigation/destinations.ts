@@ -12,6 +12,7 @@ export type DestinationId =
   | 'workflows'
   | 'chat'
   | 'calendar'
+  | 'voice'
   | 'yourList'
   | 'connections'
   | 'impact'
@@ -64,6 +65,7 @@ export const PLACE_ORDER = [
   'inbox',
   'chat',
   'calendar',
+  'voice',
   'workflows',
   'impact',
   'connections',
@@ -71,11 +73,16 @@ export const PLACE_ORDER = [
   'help',
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
+export const CHORD_PLACE_ORDER: ReadonlyArray<RailPlaceId> = PLACE_ORDER.filter(
+  (id) => id !== 'voice',
+);
+
 export const RAIL_ORDER = [
   'board',
   'inbox',
   'chat',
   'calendar',
+  'voice',
   'connections',
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
@@ -152,6 +159,17 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     aliases: ['Meetings'],
     group: 'daily',
     meaning: 'Your time: meetings, notes and your own list.',
+  },
+  {
+    id: 'voice',
+    label: NAMES.voice,
+    icon: CONCEPT_ICONS.voice,
+    menuId: 'menu.voice',
+    home: 'column',
+    scope: 'workspace',
+    aliases: ['voice', 'voce', 'voice control', NAMES.voiceControl],
+    group: 'daily',
+    meaning: 'Say or type what you want done, then confirm or undo.',
   },
   {
     id: 'yourList',
