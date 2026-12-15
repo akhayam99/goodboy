@@ -15,4 +15,5 @@ export const GUIDE_NAV = {
   reviewPrs: 'Review agent PRs',
   sessions: 'Manage sessions',
   claudeSessions: 'Claude Code sessions',
+  agenticIde: 'Agentic IDE vs ADE',
 } as const satisfies Record<keyof typeof SITE.guides, string>;

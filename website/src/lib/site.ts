@@ -24,6 +24,7 @@ export const SITE = {
     reviewPrs: '/review-ai-generated-pull-requests',
     sessions: '/manage-multiple-coding-agent-sessions',
     claudeSessions: '/run-multiple-claude-code-sessions-at-once',
+    agenticIde: '/agentic-ide',
   },
   demo: 'https://demo.goodboy-ai.dev',
   howItWorks: '/#tour',
