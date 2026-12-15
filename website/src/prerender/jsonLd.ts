@@ -1,3 +1,4 @@
+import { AUTHOR } from '../lib/AUTHOR';
 import INTEGRATED_PROVIDERS from '../lib/integratedProviders.json';
 import { BUILD_ASSET_URLS } from '../lib/downloads';
 import { SITE } from '../lib/site';
@@ -16,7 +17,7 @@ const ORGANIZATION_ID = `${SITE.origin}/#organization`;
 const WEBSITE_ID = `${SITE.origin}/#website`;
 const SOFTWARE_ID = `${SITE.origin}/#software`;
 
-const AUTHOR = { '@type': 'Person', name: 'Amin Khayam', url: 'https://github.com/akhayam99' };
+const PERSON = { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url };
 
 const SCHEMA_TYPE = {
   home: 'WebPage',
@@ -80,7 +81,7 @@ const software = () => {
     installUrl: `${SITE.origin}/#install`,
     image: `${SITE.origin}/og-image.png`,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    author: AUTHOR,
+    author: PERSON,
     publisher: { '@id': ORGANIZATION_ID },
     sameAs: [SITE.repo],
     featureList: FEATURE_LIST,
@@ -127,7 +128,7 @@ const webPage = ({ page }: Params) => {
     inLanguage: 'en',
     datePublished: isRelease ? page.lastmod : page.published,
     dateModified: isRelease ? undefined : page.lastmod,
-    author: isArticle ? AUTHOR : undefined,
+    author: isArticle ? PERSON : undefined,
     publisher: isArticle ? { '@id': ORGANIZATION_ID } : undefined,
     isPartOf: { '@id': WEBSITE_ID },
     about: { '@id': SOFTWARE_ID },
