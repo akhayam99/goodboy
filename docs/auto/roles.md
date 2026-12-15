@@ -139,7 +139,7 @@ Git agent's are separate: each role runs only its own.
   Allow deletes the branch and a failure keeps the ask, so it can be retried.
 
 A branch name is checked (`isHostBranchName`) in the marker, in the host call and in the `gh` allowlist
-(`api-pull-base`, `api-branch-delete`), so a hostile name never reaches the host. m262 widens the role CHECK of
+(`api-pull-base`, `api-branch-delete`), so a hostile name never reaches the host. m263 widens the role CHECK of
 `auto_delegations` with `git` and the kind CHECK of `auto_grants` with `branch_delete`.
 
 ## What each role may do

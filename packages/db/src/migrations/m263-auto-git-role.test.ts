@@ -15,7 +15,7 @@ const CHILD_TABLES = [
   'auto_artifacts',
 ] as const;
 
-const BEFORE_M262 = 260;
+const BEFORE_M263 = 260;
 
 const insertDelegation = async ({
   db,
@@ -74,14 +74,14 @@ const indexesOf = async ({ db }: { readonly db: Database }) =>
     )
   ).map((row) => row.name);
 
-describe('m262 auto git role', () => {
+describe('m263 auto git role', () => {
   it('rebuilds auto_delegations without losing a row of it or of the tables that hang on it', async () => {
-    const db = await makeMigratedTestDatabase({ throughVersion: BEFORE_M262 });
+    const db = await makeMigratedTestDatabase({ throughVersion: BEFORE_M263 });
     await seedTreeWithChildren({ db });
     const before = await childCounts({ db });
     const indexes = await indexesOf({ db });
 
-    await migrateThrough({ db, version: 262 });
+    await migrateThrough({ db, version: 263 });
 
     expect(await childCounts({ db })).toEqual(before);
     expect(before['auto_attempts']).toBe(1);
@@ -103,7 +103,7 @@ describe('m262 auto git role', () => {
   });
 
   it('accepts a branch delete grant and keeps the old grants of the table', async () => {
-    const db = await makeMigratedTestDatabase({ throughVersion: BEFORE_M262 });
+    const db = await makeMigratedTestDatabase({ throughVersion: BEFORE_M263 });
     await seedTreeWithChildren({ db });
     await db.execute(
       `INSERT INTO auto_grants
@@ -112,7 +112,7 @@ describe('m262 auto git role', () => {
       [AUTO_SEED_NOW, AUTO_SEED_NOW],
     );
 
-    await migrateThrough({ db, version: 262 });
+    await migrateThrough({ db, version: 263 });
 
     const kept = await db.select<{ id: string }>('SELECT id FROM auto_grants');
     expect(kept).toEqual([{ id: 'grant-1' }]);
@@ -150,7 +150,7 @@ describe('m262 auto git role', () => {
 
   it('is refused by an older build instead of being read with a narrower check', async () => {
     const db = await makeMigratedTestDatabase();
-    const olderBuild = migrations.filter((migration) => migration.version < 262);
+    const olderBuild = migrations.filter((migration) => migration.version < 263);
     const failure = await migrate(db, olderBuild).catch((error: unknown) => error);
     expect(failure).toBeInstanceOf(DatabaseFromNewerBuildError);
   });

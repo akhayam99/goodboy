@@ -1,4 +1,4 @@
-export const m262AutoGitRole = `
+export const m263AutoGitRole = `
 PRAGMA foreign_keys = OFF;
 
 DROP TABLE IF EXISTS auto_delegations_new;
