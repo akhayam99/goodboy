@@ -29,7 +29,7 @@ const SHOTS = [
   {
     name: 'workspace',
     scene: 'settings-projects-rows',
-    window: { width: 1240, height: 990 },
+    window: { width: 1500, height: 900 },
     after: inOrder({ steps: [hideSettingsChrome(), clickRowStarting({ text: 'ledger-core' })] }),
     region: sheetRegion({ indexes: [0] }),
     site: 'workspace',
@@ -38,7 +38,8 @@ const SHOTS = [
   {
     name: 'team',
     scene: 'hero-chat',
-    window: { width: 1512, height: 850 },
+    window: { width: 1512, height: 700 },
+    after: scrollToTop(),
     region: sheetRegion({ indexes: [1] }),
     site: 'team',
     readme: 'readme-team-dark.webp',
@@ -46,7 +47,7 @@ const SHOTS = [
   {
     name: 'weight',
     scene: 'settings-providers',
-    window: { width: 1240, height: 990 },
+    window: { width: 1500, height: 990 },
     after: inOrder({ steps: [hideSettingsChrome(), scrollToText({ text: 'Models by weight' })] }),
     region: sheetRegion({ indexes: [0] }),
     site: 'weight',
@@ -55,7 +56,7 @@ const SHOTS = [
   {
     name: 'report',
     scene: 'artifact-report',
-    window: { width: 1240, height: 990 },
+    window: { width: 1500, height: 900 },
     after: scrollToTop(),
     region: sheetRegion({ indexes: [0] }),
     site: 'report',
@@ -64,7 +65,7 @@ const SHOTS = [
   {
     name: 'review',
     scene: 'resolve-queue-shell',
-    window: { width: 1240, height: 990 },
+    window: { width: 1500, height: 900 },
     region: sheetRegion({ indexes: [0] }),
     site: 'review',
     readme: 'readme-review-dark.webp',
@@ -72,7 +73,7 @@ const SHOTS = [
   {
     name: 'calendar',
     scene: 'calendar-meeting-report',
-    window: { width: 1400, height: 990 },
+    window: { width: 1500, height: 930 },
     region: sheetRegion({ indexes: [1, 2] }),
     site: 'calendar',
     readme: 'readme-meetings-dark.webp',
