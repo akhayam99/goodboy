@@ -1393,9 +1393,10 @@ the outline look, `ghost` and `quiet` the quiet look.
 
 ### Run spine
 
-Three pieces draw the agents of a run once, for the Agents graph and the
-Activity run lanes (`packages/ui/src/components/RunSpine/`). All three take data
-only: no store, no app type, and the state word arrives as text.
+The pieces below draw the agents of a run once, for the Agents graph and the
+Activity run lanes (`packages/ui/src/components/RunSpine/`, subpath
+`@goodboy/ui/run-spine`). All of them take data only: no store, no app type,
+and the state word arrives as text.
 
 - **`RunSpine`** is the list. It takes `rows`, the open row id and an
   `onOpenChange`, draws the spine and the lanes as one SVG behind the rows from
@@ -1421,6 +1422,34 @@ only: no store, no app type, and the state word arrives as text.
 Keys, owned by `RunSpine` with one tab stop: Up and Down move between rows,
 Home and End jump to the first and last, Enter or Space opens the story, Escape
 closes it.
+
+Activity draws the same spine with a second list, `ActivitySpine`, built on the
+same rings, lanes and keys:
+
+- **`ActivitySpine`** takes `items` (a day rule, a fact or a run), the `openIds`
+  of the runs that show their lane, and `onToggle`. Several runs may be open.
+  Use it for the Activity page, never for the agents graph.
+- **Run head** is the row of a run: ring, the run's newest time, title, one
+  state word, a meta line and an unread dot. The head is a disclosure button
+  with `aria-expanded` and `aria-controls` for its lane. The `verbs` (Open run)
+  and the `action` (Answer) sit in a trailing cell outside the button, so the
+  head never holds a second control. Up, Down, Home and End move between heads;
+  Escape closes the run that holds focus and returns focus to its head.
+- **Event row** has a free `content` slot, a sentence that may hold inline agent
+  links, and the same trailing cell. A **fact row** is the same on the main
+  spine, with no author. Neither is a button: the controls are the links and the
+  trailing cell.
+- **`SpineDot`** is the one dot of the spine. A `fact` dot sits on the main
+  spine; `ok`, `bad`, `warn` and `neutral` sit on a lane; `question` is the
+  bare question ring on a lane. Do not draw a dot by hand in a feature.
+- **`SpineDayRule`** is the day label inside the spine, with a hairline. The
+  first day reads "Today, now": there is no separate Now head.
+- **Run lane.** An event lane forks at its run head and merges where the run
+  began (the last event), whether or not the run is over; a graph lane forks at
+  its parent and merges only when every child is settled. A lane takes the info
+  colour only while the run is Running, never for Needs you or Stopped.
+- **Verbs stay visible**, quiet beside the sentence: no action shows only on
+  hover (`no-hover-only-actions.test.ts`).
 
 ## Icon and tone vocabulary
 

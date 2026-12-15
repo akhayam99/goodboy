@@ -137,6 +137,7 @@ import { FormsAuditScene } from '../scenes/audit/FormsAuditScene';
 import { ImpactScopesScene } from '../scenes/audit/ImpactScopesScene';
 import { ActionIntentsScene } from '../scenes/ActionIntentsScene';
 import { DesignScaleScene } from '../scenes/DesignScaleScene';
+import { ActivitySpineScene } from '../scenes/ActivitySpineScene';
 import { RunSpineScene } from '../scenes/RunSpineScene';
 import { ListboxScene } from '../scenes/ListboxScene';
 import { FeaturesImpactOverviewScene } from '../scenes/features/ImpactOverviewScene';
@@ -460,6 +461,9 @@ export const BASE_SCENES = {
   'run-spine': RunSpineScene,
   'run-spine-light': () =>
     createElement(ThemedScene, { theme: 'light', children: createElement(RunSpineScene) }),
+  'run-spine-activity': ActivitySpineScene,
+  'run-spine-activity-light': () =>
+    createElement(ThemedScene, { theme: 'light', children: createElement(ActivitySpineScene) }),
   'action-intents': ActionIntentsScene,
   listbox: ListboxScene,
   'features-impact-overview': FeaturesImpactOverviewScene,

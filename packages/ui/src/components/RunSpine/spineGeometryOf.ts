@@ -15,6 +15,7 @@ export type SpinePath = {
   readonly kind: 'trunk' | 'lane';
   readonly isDashed: boolean;
   readonly isMerged: boolean;
+  readonly isLive: boolean;
   readonly d: string;
 };
 
@@ -44,20 +45,21 @@ const trunkPathsOf = ({ nodes }: GeometryParams): ReadonlyArray<SpinePath> => {
         kind: 'trunk' as const,
         isDashed: upper.state === 'queued' || node.state === 'queued',
         isMerged: false,
+        isLive: false,
         d: `M${X_TRUNK} ${upper.y} L${X_TRUNK} ${node.y}`,
       },
     ];
   });
 };
 
-const lanePathOf = ({ nodes, parent, parentIndex }: LaneParams): SpinePath | null => {
+const lanePathsOf = ({ nodes, parent, parentIndex }: LaneParams): ReadonlyArray<SpinePath> => {
   const children = nodes
     .map((node, index) => ({ node, index }))
     .filter(({ node }) => node.lane === 1 && node.parentId === parent.id);
   const head = children[0];
   const tail = children[children.length - 1];
   if (head === undefined || tail === undefined) {
-    return null;
+    return [];
   }
   const direction = head.index > parentIndex ? 1 : -1;
   const nearest = direction === 1 ? head : tail;
@@ -76,14 +78,33 @@ const lanePathOf = ({ nodes, parent, parentIndex }: LaneParams): SpinePath | nul
           .slice(0, lastIndex)
           .reverse()
           .find((node) => node.lane === 0);
-  const isMerged = beyond !== undefined && children.every(({ node }) => node.isSettled);
-  if (beyond !== undefined && isMerged) {
-    const reach = Math.min(Math.abs(beyond.y - last.y), SPINE_MERGE_REACH_PX);
+  const isRunLane = head.node.isRunLane === true;
+  const isMerged =
+    isRunLane || (beyond !== undefined && children.every(({ node }) => node.isSettled));
+  const tails: SpinePath[] = [];
+  if (isMerged) {
+    const room = beyond === undefined ? SPINE_MERGE_REACH_PX : Math.abs(beyond.y - last.y);
+    const reach = Math.min(room, SPINE_MERGE_REACH_PX);
     const end = last.y + direction * reach;
     const pull = last.y + direction * SPINE_MERGE_BEND_PX;
     d += ` C${X_LANE} ${pull} ${X_TRUNK} ${pull} ${X_TRUNK} ${end}`;
+    const lastTop = nodes.filter((node) => node.lane === 0).pop();
+    if (beyond === undefined && direction === 1 && lastTop !== undefined && lastTop.y < end) {
+      tails.push({
+        key: `tail-${parent.id}`,
+        kind: 'trunk',
+        isDashed: false,
+        isMerged: false,
+        isLive: false,
+        d: `M${X_TRUNK} ${lastTop.y} L${X_TRUNK} ${end}`,
+      });
+    }
   }
-  return { key: `lane-${parent.id}`, kind: 'lane', isDashed: false, isMerged, d };
+  const isLive = isRunLane && parent.state === 'running';
+  return [
+    { key: `lane-${parent.id}`, kind: 'lane', isDashed: false, isMerged, isLive, d },
+    ...tails,
+  ];
 };
 
 export const spineGeometryOf = ({ nodes }: GeometryParams): ReadonlyArray<SpinePath> => {
@@ -91,8 +112,7 @@ export const spineGeometryOf = ({ nodes }: GeometryParams): ReadonlyArray<SpineP
     if (node.lane !== 0) {
       return [];
     }
-    const path = lanePathOf({ nodes, parent: node, parentIndex: index });
-    return path === null ? [] : [path];
+    return lanePathsOf({ nodes, parent: node, parentIndex: index });
   });
   return [...trunkPathsOf({ nodes }), ...lanes];
 };
