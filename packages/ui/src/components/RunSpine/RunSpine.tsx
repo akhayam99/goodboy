@@ -25,6 +25,10 @@ export const RunSpine = ({ label, rows, openId, onOpenChange, className }: RunSp
   const listRef = useRef<HTMLDivElement>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const ids = useMemo(() => rows.map((row) => row.id), [rows]);
+  const headIds = useMemo(
+    () => rows.filter((row) => row.isMarker !== true).map((row) => row.id),
+    [rows],
+  );
   const layoutKey = `${ids.join('|')}#${openId ?? ''}`;
   const { ys, height } = useSpineRowYs({ listRef, ids, layoutKey });
   const paths = useMemo(() => {
@@ -46,7 +50,8 @@ export const RunSpine = ({ label, rows, openId, onOpenChange, className }: RunSp
     });
     return spineGeometryOf({ nodes });
   }, [rows, ys]);
-  const tabStopId = currentId !== null && ids.includes(currentId) ? currentId : (ids[0] ?? null);
+  const tabStopId =
+    currentId !== null && headIds.includes(currentId) ? currentId : (headIds[0] ?? null);
 
   useEscapeLayer(() => {
     const list = listRef.current;
@@ -72,14 +77,14 @@ export const RunSpine = ({ label, rows, openId, onOpenChange, className }: RunSp
     }
     const next = spineKeyTargetOf({
       key: event.key,
-      index: ids.indexOf(target.dataset.spineHead),
-      count: ids.length,
+      index: headIds.indexOf(target.dataset.spineHead),
+      count: headIds.length,
     });
     if (next === null) {
       return;
     }
     event.preventDefault();
-    const nextId = ids[next];
+    const nextId = headIds[next];
     if (nextId !== undefined) {
       spineHeadOf({ list, id: nextId })?.focus();
     }

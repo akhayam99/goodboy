@@ -23,6 +23,7 @@ export type SpineNode = {
   readonly isSettled: boolean;
   readonly isRunLane?: boolean;
   readonly laneTone?: SpineLaneTone;
+  readonly isMarker?: boolean;
 };
 
 export type SpineRowData = SpineNode & {
@@ -30,7 +31,7 @@ export type SpineRowData = SpineNode & {
   readonly stateWord: string;
   readonly title: string;
   readonly model: string | null;
-  readonly time: string | null;
+  readonly time: ReactNode;
   readonly glyph: ReactNode;
   readonly provider: ReactNode;
   readonly action: ReactNode;

@@ -334,4 +334,20 @@ describe('RunSpine', () => {
     expect(lane?.getAttribute('data-spine-tone')).toBe('build');
     expect(lane?.getAttribute('class')).toContain('stroke-agent-build');
   });
+
+  it('draws a marker as a dot row that the keys skip', () => {
+    const marker: SpineRowData = {
+      ...rowOf({ id: 'you' }),
+      isMarker: true,
+      title: 'You, 21:12, Fix the Harborline export',
+    };
+    const rows = [...ROWS.slice(0, 1), marker, ...ROWS.slice(1)];
+    const { container } = render(<Harness rows={rows} />);
+    expect(container.querySelectorAll('[data-spine-marker]')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /You/ })).toBeNull();
+    fireEvent.keyDown(headOf({ id: '3' }), { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(headOf({ id: '2.1' }));
+    fireEvent.keyDown(headOf({ id: '2.1' }), { key: 'End' });
+    expect(document.activeElement).toBe(headOf({ id: '1' }));
+  });
 });

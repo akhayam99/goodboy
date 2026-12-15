@@ -1,5 +1,6 @@
 import { cn } from '../../cn';
 import { SelectableRow } from '../SelectableRow';
+import { SpineDot } from './SpineDot';
 import { SpineRing } from './SpineRing';
 import { SPINE_GUTTER_PX, SPINE_LANE_X_PX, SPINE_RING_PX } from './spineLayout';
 import type { SpineState } from './spineState';
@@ -34,10 +35,27 @@ export const SpineRow = ({
   isExpanded,
   isCurrent,
   isTabStop,
+  isMarker = false,
   onToggle,
   onFocusRow,
 }: SpineRowProps) => {
   const storyId = `spine-story-${id}`;
+  const labelOf = `${number} ${title}`.trim();
+  if (isMarker) {
+    return (
+      <li
+        data-spine-row={id}
+        data-spine-marker=""
+        data-spine-node={id}
+        className="flex h-7 items-center"
+      >
+        <span aria-hidden className="relative h-7 shrink-0" style={{ width: SPINE_GUTTER_PX }}>
+          <SpineDot tone="fact" lane={lane} />
+        </span>
+        <span className="min-w-0 truncate px-2 text-meta text-faint-foreground">{title}</span>
+      </li>
+    );
+  }
   return (
     <li data-spine-row={id} data-spine-state={state} className="flex flex-col">
       <div className="flex items-center">
@@ -52,7 +70,7 @@ export const SpineRow = ({
           selected={isCurrent}
           isExpanded={isExpanded}
           ariaControls={storyId}
-          ariaLabel={`${number} ${title}, ${stateWord}`}
+          ariaLabel={`${labelOf}, ${stateWord}`}
           tabIndex={isTabStop ? 0 : -1}
           onClick={() => onToggle({ id })}
           onFocus={() => onFocusRow({ id })}
@@ -99,7 +117,7 @@ export const SpineRow = ({
       <div
         id={storyId}
         role="region"
-        aria-label={`${number} ${title}`}
+        aria-label={labelOf}
         hidden={!isExpanded}
         style={{ paddingLeft: STORY_INSET_PX }}
         className="flex flex-col gap-tight pb-2"
