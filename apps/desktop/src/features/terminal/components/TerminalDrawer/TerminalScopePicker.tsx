@@ -40,6 +40,7 @@ export const TerminalScopePicker = ({
     ...targets.map((target) => ({
       value: target.key,
       label: target.label,
+      ...(target.group !== undefined && { group: target.group, keywords: target.group }),
       ...(busyPaths.has(target.path) && { leading: runningDot }),
     })),
     ...(isBranchless ? [{ value: SESSION_FOLDER_KEY, label: 'Session folder' }] : []),

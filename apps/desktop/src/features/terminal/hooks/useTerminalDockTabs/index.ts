@@ -38,7 +38,6 @@ export const useTerminalDockTabs = ({ workspaceId }: Params): TerminalDockTabs =
     selectedId: null,
     selectedWorktreeKey: null,
     focusSessionId: pageSessionId,
-    scope: 'session',
     onSelect: showSelectedTerminal,
   });
   const terminals = useMemo(() => dockTerminalsOf({ groups: model.groups }), [model.groups]);
