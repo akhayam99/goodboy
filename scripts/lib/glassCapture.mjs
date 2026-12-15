@@ -37,7 +37,13 @@ export const capturePass = async ({ base, scene, width, height, scale, settleMs,
     if (applied.result?.result?.value !== 'glass') {
       throw new Error(`${scene} did not render in glass ${JSON.stringify(applied)}`);
     }
-    await send('Runtime.evaluate', { expression: HEAL, awaitPromise: true, returnByValue: true });
+    const healed = await send('Runtime.evaluate', { expression: HEAL, awaitPromise: true, returnByValue: true });
+    if (healed.result?.exceptionDetails !== undefined) {
+      throw new Error(`${scene} heal threw ${JSON.stringify(healed.result.exceptionDetails.exception ?? {})}`);
+    }
+    if (healed.result?.result?.value !== false) {
+      throw new Error(`${scene} still shows a failed read after healing ${JSON.stringify(healed.result ?? {})}`);
+    }
     if (after !== undefined) {
       const stepped = await send('Runtime.evaluate', {
         expression: after,

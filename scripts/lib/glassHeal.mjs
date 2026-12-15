@@ -1,7 +1,7 @@
 export const HEAL = `
 (async () => {
   const { useAppStore } = await import('/src/store/index.ts');
-  const internals = window.__TAURI_INTERNALS__;
+  const internals = window.__TAURI_INTERNALS__ ?? { invoke: async () => null };
   const original = internals.invoke;
   internals.invoke = async (cmd, args, options) => {
     if (cmd === 'worktree_status') {
