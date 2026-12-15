@@ -1,5 +1,6 @@
 import type {
   Agent,
+  AgentId,
   IsoDateTime,
   OpenQuestion,
   OpenQuestionId,
@@ -8,6 +9,7 @@ import type {
   SessionEventPayload,
 } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
+import { AT, gRootAgent } from '../../auto/graph/runGraphFixtures';
 import { FIXTURE_NOW, FIXTURE_SESSION } from '../../auto/testing/autoViewFixtures';
 import { questionFixture } from '../../../__tests__/helpers/actionFixtures';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
@@ -161,3 +163,22 @@ type RunsOfParams = {
 
 export const runsOf = ({ items }: RunsOfParams): ReadonlyArray<SpineRun> =>
   items.flatMap((item): ReadonlyArray<SpineRun> => (item.kind === 'run' ? [item] : []));
+
+export const bigSpineEntriesOf = (): ReadonlyArray<TimelineTopLevelEntry> => {
+  const trees = Array.from({ length: 32 }, (_, index) =>
+    agentEntryOf({
+      agent: { ...gRootAgent(), id: brandId<AgentId>({ value: `root-${index}` }) },
+      kind: 'auto',
+    }),
+  );
+  const decisions = Array.from({ length: 876 }, (_, index) =>
+    eventEntryOf({
+      id: `pd-${index}`,
+      kind: 'decisions_changed',
+      atMs: AT - (index % 5) * 86_400_000 + index * 1_000,
+      payload:
+        index % 3 === 0 ? { added: 1 } : { consolidatedAfter: `#${index} merged`, merged: 1 },
+    }),
+  );
+  return [...trees, ...decisions];
+};

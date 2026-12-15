@@ -81,7 +81,7 @@ type GroupOfParams = {
   readonly key: string;
 };
 
-const groupOf = ({ groups, key }: GroupOfParams): Group => {
+const decisionGroupOf = ({ groups, key }: GroupOfParams): Group => {
   const known = groups.get(key);
   if (known !== undefined) {
     return known;
@@ -165,18 +165,19 @@ export const decisionsOf = ({ entries, context }: Params): SpineDecisions => {
           ? null
           : requestIndexOfEntry({ runId, entry, context });
       if (runId !== undefined) {
-        groupOf({ groups: signed, key: `${runId}|${agentId}|${requestIndex ?? 'x'}` }).entries.push(
-          entry,
-        );
+        decisionGroupOf({
+          groups: signed,
+          key: `${runId}|${agentId}|${requestIndex ?? 'x'}`,
+        }).entries.push(entry);
         continue;
       }
       if (agentPartOfId({ agentId, context, isSubject: true }) !== null) {
-        groupOf({ groups: signedFacts, key: `${day}|${agentId}` }).entries.push(entry);
+        decisionGroupOf({ groups: signedFacts, key: `${day}|${agentId}` }).entries.push(entry);
         continue;
       }
     }
     if (payload?.consolidatedAfter === undefined) {
-      groupOf({ groups: unsigned, key: day }).entries.push(entry);
+      decisionGroupOf({ groups: unsigned, key: day }).entries.push(entry);
       continue;
     }
     if (payload.consolidatedAfter === RUN_FINISHED) {
@@ -190,13 +191,13 @@ export const decisionsOf = ({ entries, context }: Params): SpineDecisions => {
             parts: [{ kind: 'text', text: 'Context consolidated after the run finished' }],
             requestIndex: requestIndexOfEntry({ runId, entry, context }),
             open: { kind: 'entry', entry },
-            openLabel: 'Open decisions',
+            openLabel: 'Open in Context',
           }),
         });
         continue;
       }
     }
-    groupOf({ groups: consolidated, key: day }).entries.push(entry);
+    decisionGroupOf({ groups: consolidated, key: day }).entries.push(entry);
   }
   const facts: Array<SpineFact> = [];
   for (const group of signed.values()) {
@@ -222,7 +223,7 @@ export const decisionsOf = ({ entries, context }: Params): SpineDecisions => {
         ],
         requestIndex: requestKey === 'x' || requestKey === undefined ? null : Number(requestKey),
         open: { kind: 'entry', entry: newest },
-        openLabel: 'Open decisions',
+        openLabel: 'Open in Context',
       }),
     });
   }

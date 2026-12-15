@@ -26,7 +26,7 @@ const REQUEST_TEXT_LIMIT = 80;
 const NO_OPEN: OpenFor = { open: null, label: null };
 
 const OPEN_LABEL = {
-  changed_files: 'Open changes',
+  changed_files: 'Open in Changes',
   plan_written: 'Open plan',
   plan_approved: 'Open plan',
   report_written: 'Open report',
@@ -49,7 +49,7 @@ const openOf = ({ event }: OpenParams): OpenFor => {
   return NO_OPEN;
 };
 
-const partsOf = ({ event, graph }: PartsParams): ReadonlyArray<SpinePart> => {
+const graphPartsOf = ({ event, graph }: PartsParams): ReadonlyArray<SpinePart> => {
   let isSubjectTaken = false;
   const parts = event.parts.map((part): SpinePart => {
     if (part.kind === 'text') {
@@ -90,7 +90,7 @@ export const graphEventsOf = ({
       id: `${runId}:${event.key}`,
       atMs: event.atMs,
       tone: event.tone,
-      parts: partsOf({ event, graph }),
+      parts: graphPartsOf({ event, graph }),
       extraAgentIds: agentIds,
       mountIds: [...new Set(agentIds.flatMap((id) => mountIdByAgentId.get(id) ?? []))],
       requestIndex: event.requestIndex,

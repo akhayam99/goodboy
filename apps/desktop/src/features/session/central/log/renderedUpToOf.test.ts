@@ -7,7 +7,8 @@ import {
   type IsoDateTime,
   type SessionId,
 } from '@goodboy/types';
-import type { TimelineAgentEntry, TimelineTopLevelEntry } from '../../timeline/buildTimelineGroups';
+import type { TimelineAgentEntry } from '../../timeline/buildTimelineGroups';
+import type { SpineItem, SpineRun } from '../../timeline/sessionSpineTypes';
 import { renderedUpToOf } from './renderedUpToOf';
 
 const T1 = brandId<IsoDateTime>({ value: '2026-05-01T10:00:00.000Z' });
@@ -45,26 +46,49 @@ const entryOf = ({ agent, children = [] }: EntryParams): TimelineAgentEntry => (
   chain: null,
 });
 
+const runOf = ({ entry }: { readonly entry: TimelineAgentEntry }): SpineRun => ({
+  kind: 'run',
+  id: entry.id,
+  runKind: 'agent',
+  entry,
+  agentId: entry.agent.id,
+  state: 'done',
+  stateWord: 'Done',
+  title: entry.agent.name,
+  atMs: 0,
+  startedAtMs: null,
+  meta: [],
+  isOpenByDefault: false,
+  isUnread: false,
+  events: [],
+  agentIds: [entry.agent.id],
+  mountIds: [],
+  text: entry.agent.name,
+});
+
 describe('renderedUpToOf', () => {
   it('is null when no agent row is shown', () => {
-    expect(renderedUpToOf({ entries: [] })).toBeNull();
+    expect(renderedUpToOf({ items: [] })).toBeNull();
   });
 
   it('is the newest finish among the rows shown, children included', () => {
-    const entries: ReadonlyArray<TimelineTopLevelEntry> = [
-      entryOf({
-        agent: agentOf({ id: 'a1', lastFinishedAt: T1 }),
-        children: [entryOf({ agent: agentOf({ id: 'a2', lastFinishedAt: T3 }) })],
+    const items: ReadonlyArray<SpineItem> = [
+      runOf({
+        entry: entryOf({
+          agent: agentOf({ id: 'a1', lastFinishedAt: T1 }),
+          children: [entryOf({ agent: agentOf({ id: 'a2', lastFinishedAt: T3 }) })],
+        }),
       }),
-      entryOf({ agent: agentOf({ id: 'a3', lastFinishedAt: T2 }) }),
+      runOf({ entry: entryOf({ agent: agentOf({ id: 'a3', lastFinishedAt: T2 }) }) }),
+      { kind: 'day', id: 'today', label: 'Today' },
     ];
-    expect(renderedUpToOf({ entries })).toBe(T3);
+    expect(renderedUpToOf({ items })).toBe(T3);
   });
 
   it('is null when the rows shown have not finished a turn', () => {
-    const entries: ReadonlyArray<TimelineTopLevelEntry> = [
-      entryOf({ agent: agentOf({ id: 'a1' }) }),
+    const items: ReadonlyArray<SpineItem> = [
+      runOf({ entry: entryOf({ agent: agentOf({ id: 'a1' }) }) }),
     ];
-    expect(renderedUpToOf({ entries })).toBeNull();
+    expect(renderedUpToOf({ items })).toBeNull();
   });
 });
