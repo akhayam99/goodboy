@@ -78,7 +78,7 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
     }
   };
 
-  const message = isInvalid ? `Enter an amount above ${formatUsd(capUsd)}.` : error;
+  const message = isInvalid ? `Enter an amount over ${formatUsd(capUsd)}.` : error;
 
   return (
     <div className="flex min-w-0 flex-col gap-tight">

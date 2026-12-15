@@ -241,7 +241,7 @@ describe('the inline budget card of a Lead, on the real store and database', () 
 
     fireEvent.change(input, { target: { value: '90' } });
     expect(set).toHaveProperty('disabled', true);
-    screen.getByText('Enter an amount above $100.00.');
+    screen.getByText('Enter an amount over $100.00.');
 
     fireEvent.change(input, { target: { value: '150,5' } });
     fireEvent.click(set);
