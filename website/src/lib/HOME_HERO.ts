@@ -2,8 +2,8 @@ import type { CaptureImage } from './CaptureImage';
 
 export const HOME_HERO = {
   name: 'hero',
-  width: 3456,
-  height: 2160,
-  alt: 'A Harborline session on top, its dev server running in the terminal below, and the checkout page open in the browser on the right',
-  crop: { x: 236, y: 44, w: 752, h: 708, bw: 1728 },
+  width: 5718,
+  height: 3732,
+  alt: 'A Harborline session where the Lead has three agents on one task, two done and one still reviewing, with the test run in the terminal below and the changes on the right',
+  crop: { x: 366, y: 102, w: 666, h: 540, bw: 1906 },
 } as const satisfies CaptureImage;

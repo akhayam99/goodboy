@@ -108,6 +108,7 @@ describe('llmsFullTxt', () => {
     updated: '2026-11-02',
     title: 'What is an ADE?',
     definition: 'An ADE runs agents.',
+    names: { heading: 'Other names', text: 'Also called an agent workbench.' },
     compare: {
       heading: 'Compare',
       intro: 'Rows.',
@@ -222,6 +223,7 @@ describe('llmsFullTxt', () => {
   });
 
   it('carries the compare rows and jobs of the ade page and the body of a doc', () => {
+    assert.ok(text.includes('## Other names\n\nAlso called an agent workbench.'));
     assert.ok(text.includes('- ADE: Agents'));
     assert.ok(text.includes('Need: Many.'));
     assert.ok(text.includes('Install it.\n\n### Steps\n\nRun it.'));

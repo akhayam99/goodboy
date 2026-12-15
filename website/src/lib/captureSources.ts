@@ -6,9 +6,9 @@ type Params = {
 
 const PHONE_MAX_PX = 759;
 const PHONE_FRAME_PX = 64;
-const WIDE_FRAME_PX = 128;
+const WIDE_FRAME_PX = 64;
 const WIDE_MAX_PX = 1263;
-const STAGE_MAX_PX = 1136;
+const STAGE_MAX_PX = 1200;
 const RATIO_DIGITS = 3;
 
 type FileParams = {
