@@ -10,7 +10,7 @@ import {
   sessionEventSecondary,
   type TimelineLabelSegment,
 } from '../../../../timeline/sessionEventPresentation';
-import { timelineEntrySegmentsOf } from './timelineEntrySegmentsOf';
+import { timelineEntrySegmentsOf } from '../../../../timeline/timelineEntrySegmentsOf';
 import type {
   TimelineRowItem,
   TimelineStreamEntry,

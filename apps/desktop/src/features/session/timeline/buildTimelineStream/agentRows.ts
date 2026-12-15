@@ -96,7 +96,7 @@ export const outputsByAgentEntryIdOf = ({
 
 export const NO_EXPANDED_GROUPS: ReadonlySet<string> = new Set();
 
-const agentRowStateOf = ({
+export const agentRowStateOf = ({
   entry,
   questionRowIds = NO_QUESTION_ROWS,
   turn = null,
@@ -164,7 +164,7 @@ type EmitAgentParams = {
   readonly context: EmitContext;
 };
 
-const rowStateOfAgentRow = ({
+export const rowStateOfAgentRow = ({
   resolved,
   reviewFacts,
   jobFacts,
