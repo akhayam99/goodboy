@@ -313,12 +313,6 @@ const ENTRIES: ReadonlyArray<Entry> = [
     drawer: { kind: 'lead-notes', sessionId: SESSION, payload: null },
   },
   {
-    kind: 'lead-agents',
-    region: 'Agents',
-    seed: seedSession,
-    drawer: { kind: 'lead-agents', sessionId: SESSION, payload: { rootAgentId: AGENT } },
-  },
-  {
     kind: 'calendar-event',
     region: 'Event',
     drawer: { kind: 'calendar-event', sessionId: null, payload: { eventId: 'gone' } },

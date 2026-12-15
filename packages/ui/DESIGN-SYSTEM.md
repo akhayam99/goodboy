@@ -1403,8 +1403,10 @@ and the state word arrives as text.
   their measured positions, and owns the keys. A lane forks at its parent row
   and merges back to the next top-level row only when every child `isSettled`.
   The row order is the order given, so a parent may sit above or below its
-  children. Do not use it for a flat list with no parent and child, or for a
-  list that does not open a story: that is a `ListGrid`.
+  children. A row may carry `laneTone` (`lead`, `build`, `check`, `explore` or
+  `write`): the lane tints with that role token, and the caller gives the same
+  tone to every child of one lane. Do not use it for a flat list with no parent
+  and child, or for a list that does not open a story: that is a `ListGrid`.
 - **`SpineRing`** is the one mark of an agent state, an icon only with no number
   inside: done, failed, needs you, running, queued, refused, stopped, blocked,
   needs approval, skipped, paused, timed out. The two states that ask you are a

@@ -139,7 +139,7 @@ composer (**Talking to a child**). See
 
 ## The Lead page
 
-`LeadPage` frames a run: the shown agent's page, with no side rail. See [auto/lead-page.md](auto/lead-page.md#the-lead-page).
+`LeadPage` frames a run: the shown agent's page, with no side rail, and a Chat | Agents switch in the head that swaps the chat for the run graph. See [auto/lead-page.md](auto/lead-page.md#the-lead-page).
 
 ## Following a workflow
 

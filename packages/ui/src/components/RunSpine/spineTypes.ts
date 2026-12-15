@@ -3,6 +3,10 @@ import type { SpineState } from './spineState';
 
 export type SpineLane = 0 | 1;
 
+export const SPINE_LANE_TONES = ['lead', 'build', 'check', 'explore', 'write'] as const;
+
+export type SpineLaneTone = (typeof SPINE_LANE_TONES)[number];
+
 export type SpineIdParams = {
   readonly id: string;
 };
@@ -18,6 +22,8 @@ export type SpineNode = {
   readonly state: SpineState;
   readonly isSettled: boolean;
   readonly isRunLane?: boolean;
+  readonly laneTone?: SpineLaneTone;
+  readonly isMarker?: boolean;
 };
 
 export type SpineRowData = SpineNode & {
@@ -25,7 +31,7 @@ export type SpineRowData = SpineNode & {
   readonly stateWord: string;
   readonly title: string;
   readonly model: string | null;
-  readonly time: string | null;
+  readonly time: ReactNode;
   readonly glyph: ReactNode;
   readonly provider: ReactNode;
   readonly action: ReactNode;

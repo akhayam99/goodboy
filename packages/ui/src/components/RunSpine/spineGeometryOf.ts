@@ -4,7 +4,7 @@ import {
   SPINE_MERGE_BEND_PX,
   SPINE_MERGE_REACH_PX,
 } from './spineLayout';
-import type { SpineNode } from './spineTypes';
+import type { SpineLaneTone, SpineNode } from './spineTypes';
 
 export type SpineMeasuredNode = SpineNode & {
   readonly y: number;
@@ -16,6 +16,7 @@ export type SpinePath = {
   readonly isDashed: boolean;
   readonly isMerged: boolean;
   readonly isLive: boolean;
+  readonly tone: SpineLaneTone | null;
   readonly d: string;
 };
 
@@ -46,6 +47,7 @@ const trunkPathsOf = ({ nodes }: GeometryParams): ReadonlyArray<SpinePath> => {
         isDashed: upper.state === 'queued' || node.state === 'queued',
         isMerged: false,
         isLive: false,
+        tone: null,
         d: `M${X_TRUNK} ${upper.y} L${X_TRUNK} ${node.y}`,
       },
     ];
@@ -96,13 +98,22 @@ const lanePathsOf = ({ nodes, parent, parentIndex }: LaneParams): ReadonlyArray<
         isDashed: false,
         isMerged: false,
         isLive: false,
+        tone: null,
         d: `M${X_TRUNK} ${lastTop.y} L${X_TRUNK} ${end}`,
       });
     }
   }
   const isLive = isRunLane && parent.state === 'running';
   return [
-    { key: `lane-${parent.id}`, kind: 'lane', isDashed: false, isMerged, isLive, d },
+    {
+      key: `lane-${parent.id}`,
+      kind: 'lane',
+      isDashed: false,
+      isMerged,
+      isLive,
+      tone: head.node.laneTone ?? null,
+      d,
+    },
     ...tails,
   ];
 };
