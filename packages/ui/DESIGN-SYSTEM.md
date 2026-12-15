@@ -58,6 +58,16 @@ each clears 4.5:1 on the terminal background, except dark black and light
 bright white (3:1), pinned by `terminal-ansi-contrast.test.ts`. Its search
 highlights use the amber steps and its selection the `selection` token.
 
+Text sits above AA with margin. `foreground` and `muted-foreground` clear 7:1
+and `faint-foreground` 5:1 on every surface step, and the six status tones
+(`primary`, `info`, `success`, `warning`, `danger`, `merged`) clear 5.5:1, in
+both themes. A status keeps 5:1 inside its own chip (`<tone>-subtle`), whose
+fill has real chroma so the chip reads as the colour and not as a grey. A
+filled status button keeps its label at 5.5:1 at rest and 4.5:1 on hover.
+Blue, cyan and violet sit apart: in dark `info` leans cyan (hue 200) and
+`merged` violet (hue 317), so a list of states never blurs into one blue
+(`token-contrast-floor.test.ts`).
+
 ## Surface ladder
 
 Six opaque roles, from the back of the window to the eye. Components step

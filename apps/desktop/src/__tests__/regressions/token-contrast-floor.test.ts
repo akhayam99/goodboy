@@ -8,6 +8,12 @@ import { THEME_BLOCKS } from '../../test/styleTokens';
 const STYLES = join(__dirname, '..', '..', 'styles.css');
 
 const BODY_FLOOR = 4.5;
+const READING_TARGET = 7;
+const TONE_TARGET = 5.5;
+const HINT_TARGET = 5;
+const CHIP_TARGET = 5;
+const SOLID_TARGET = 5.5;
+const STATUS_TONES = ['primary', 'info', 'success', 'warning', 'danger', 'merged'] as const;
 const LARGE_FLOOR = 3;
 
 const SURFACES = ['chrome', 'background', 'subtle', 'muted', 'elevated', 'floating'] as const;
@@ -196,6 +202,42 @@ describe.each(['dark', 'light'] as const)('%s palette', (theme) => {
         ratio: contrast(swatch(palette, token), swatch(palette, surface)),
       }))
       .filter(({ ratio }) => ratio < BODY_FLOOR);
+    expect(failures).toEqual([]);
+  });
+
+  it.each(READ_SURFACES)('carries text above AA with margin on %s', (surface) => {
+    const targets = [
+      ['foreground', READING_TARGET],
+      ['muted-foreground', READING_TARGET],
+      ['faint-foreground', HINT_TARGET],
+      ...STATUS_TONES.map((tone) => [tone, TONE_TARGET] as const),
+    ] as const;
+    const failures = targets
+      .map(([token, target]) => ({
+        token,
+        target,
+        ratio: contrast(swatch(palette, token), swatch(palette, surface)),
+      }))
+      .filter(({ ratio, target }) => ratio < target);
+    expect(failures).toEqual([]);
+  });
+
+  it('keeps every status readable inside its own chip', () => {
+    const failures = STATUS_TONES.map((tone) => ({
+      tone,
+      ratio: contrast(swatch(palette, tone), swatch(palette, `${tone}-subtle`)),
+    })).filter(({ ratio }) => ratio < CHIP_TARGET);
+    expect(failures).toEqual([]);
+  });
+
+  it('keeps the label on every filled status button above AA with margin', () => {
+    const failures = STATUS_TONES.filter((tone) => tone !== 'warning')
+      .map((tone) => ({
+        tone,
+        ratio: contrast(swatch(palette, `on-${tone}`), swatch(palette, `${tone}-solid`)),
+        hover: contrast(swatch(palette, `on-${tone}`), swatch(palette, `${tone}-solid-hover`)),
+      }))
+      .filter(({ ratio, hover }) => ratio < SOLID_TARGET || hover < BODY_FLOOR);
     expect(failures).toEqual([]);
   });
 
