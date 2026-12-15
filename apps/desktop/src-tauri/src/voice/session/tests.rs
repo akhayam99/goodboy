@@ -5,10 +5,12 @@ use super::{Captures, CapturesParams, StartParams};
 use crate::meeting_recorder::capture::{
     Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel, SAMPLE_RATE,
 };
+use crate::transcribe::link::CommandRequest;
 use crate::voice::error::VoiceError;
 use crate::voice::ports::{VoiceEvents, VoiceSpeech};
 use crate::voice::types::{
-    MicState, Readiness, Spoken, TranscriptPayload, MAX_CAPTURE_SAMPLES, MAX_MUTED_INTERVALS,
+    MicState, Readiness, Spoken, TranscriptPayload, Unheard, MAX_CAPTURE_SAMPLES,
+    MAX_MUTED_INTERVALS, MAX_VOCABULARY_WORDS,
 };
 
 static CLOCK: AtomicI64 = AtomicI64::new(1_000);
@@ -81,8 +83,9 @@ impl CaptureBackend for FakeMic {
 
 struct FakeSpeech {
     readiness: Mutex<Readiness>,
-    reply: Mutex<Result<Spoken, String>>,
+    reply: Mutex<Result<Spoken, Unheard>>,
     heard: Mutex<Vec<(usize, String)>>,
+    requests: Mutex<Vec<CommandRequest>>,
 }
 
 impl FakeSpeech {
@@ -94,6 +97,7 @@ impl FakeSpeech {
                 language: Some("it".to_string()),
             })),
             heard: Mutex::new(Vec::new()),
+            requests: Mutex::new(Vec::new()),
         }
     }
 }
@@ -103,11 +107,12 @@ impl VoiceSpeech for FakeSpeech {
         self.readiness.lock().unwrap().clone()
     }
 
-    fn transcribe(&self, samples: Vec<f32>, language: &str) -> Result<Spoken, String> {
+    fn transcribe(&self, request: CommandRequest) -> Result<Spoken, Unheard> {
         self.heard
             .lock()
             .unwrap()
-            .push((samples.len(), language.to_string()));
+            .push((request.samples.len(), request.language.clone()));
+        self.requests.lock().unwrap().push(request);
         self.reply.lock().unwrap().clone()
     }
 }
@@ -163,6 +168,7 @@ fn begin(rig: &Rig, window_label: &str) -> Result<String, VoiceError> {
     rig.captures.start(StartParams {
         window_label,
         language: "it",
+        vocabulary: vec!["ledger-core".to_string()],
     })
 }
 
@@ -307,6 +313,7 @@ fn a_language_outside_the_offered_six_is_refused() {
     let result = rig.captures.start(StartParams {
         window_label: "main",
         language: "xx",
+        vocabulary: Vec::new(),
     });
     assert_eq!(result, Err(VoiceError::InvalidLanguage));
     assert_eq!(rig.mic.opened.load(Ordering::SeqCst), 0);
@@ -315,7 +322,7 @@ fn a_language_outside_the_offered_six_is_refused() {
 #[test]
 fn a_failed_decode_shows_the_error_and_leaves_the_text_empty() {
     let rig = rig();
-    *rig.speech.reply.lock().unwrap() = Err("Speech engine stopped".to_string());
+    *rig.speech.reply.lock().unwrap() = Err(Unheard::Failed("Speech engine stopped".to_string()));
     let id = begin(&rig, "main").unwrap();
     rig.mic.say(1.0);
     rig.captures.stop(&id).unwrap().run();
@@ -435,4 +442,128 @@ fn a_lost_device_with_no_audio_reports_the_fault() {
         transcripts[0].1.error.as_deref(),
         Some("the microphone was unplugged")
     );
+}
+
+fn begin_auto(rig: &Rig, vocabulary: Vec<String>) -> String {
+    rig.captures
+        .start(StartParams {
+            window_label: "main",
+            language: "auto",
+            vocabulary,
+        })
+        .unwrap()
+}
+
+fn partials_of(rig: &Rig) -> Vec<TranscriptPayload> {
+    rig.events
+        .transcripts
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|(_, payload)| !payload.is_final)
+        .map(|(_, payload)| payload.clone())
+        .collect()
+}
+
+#[test]
+fn a_final_phrase_goes_out_as_a_command_with_its_vocabulary() {
+    let rig = rig();
+    let id = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    rig.captures.stop(&id).unwrap().run();
+    let requests = rig.speech.requests.lock().unwrap();
+    assert_eq!(requests.len(), 1);
+    assert!(!requests[0].is_partial);
+    assert_eq!(requests[0].language, "it");
+    assert_eq!(requests[0].vocabulary, vec!["ledger-core".to_string()]);
+}
+
+#[test]
+fn the_vocabulary_is_trimmed_and_bounded() {
+    let rig = rig();
+    let mut words = vec!["  ".to_string(), " payments-api ".to_string()];
+    words.extend((0..200).map(|index| format!("word-{index}")));
+    let id = begin_auto(&rig, words);
+    rig.mic.say(1.0);
+    rig.captures.stop(&id).unwrap().run();
+    let requests = rig.speech.requests.lock().unwrap();
+    assert_eq!(requests[0].vocabulary.len(), MAX_VOCABULARY_WORDS);
+    assert_eq!(requests[0].vocabulary[0], "payments-api");
+}
+
+#[test]
+fn a_partial_shows_the_words_so_far_without_ending_the_capture() {
+    let rig = rig();
+    let id = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    assert!(rig.captures.partial(&id));
+    let partials = partials_of(&rig);
+    assert_eq!(partials.len(), 1);
+    assert_eq!(partials[0].capture_id, id);
+    assert_eq!(partials[0].text, "apri il calendario");
+    assert!(rig.speech.requests.lock().unwrap()[0].is_partial);
+    assert!(!rig.mic.is_stopped());
+}
+
+#[test]
+fn a_partial_skips_the_engine_until_new_audio_arrives() {
+    let rig = rig();
+    let id = begin(&rig, "main").unwrap();
+    rig.mic.say(0.1);
+    assert!(rig.captures.partial(&id));
+    assert!(rig.speech.requests.lock().unwrap().is_empty());
+    rig.mic.say(1.0);
+    assert!(rig.captures.partial(&id));
+    assert!(rig.captures.partial(&id));
+    assert_eq!(rig.speech.requests.lock().unwrap().len(), 1);
+}
+
+#[test]
+fn an_auto_partial_uses_the_language_the_last_phrase_was_heard_in() {
+    let rig = rig();
+    let first = begin_auto(&rig, Vec::new());
+    rig.mic.say(1.0);
+    assert!(rig.captures.partial(&first));
+    rig.captures.stop(&first).unwrap().run();
+    let second = begin_auto(&rig, Vec::new());
+    rig.mic.say(1.0);
+    assert!(rig.captures.partial(&second));
+    let requests = rig.speech.requests.lock().unwrap();
+    let partial_languages: Vec<&str> = requests
+        .iter()
+        .filter(|request| request.is_partial)
+        .map(|request| request.language.as_str())
+        .collect();
+    assert_eq!(partial_languages, vec!["en", "it"]);
+    let final_request = requests.iter().find(|request| !request.is_partial).unwrap();
+    assert_eq!(final_request.language, "auto");
+}
+
+#[test]
+fn a_partial_for_a_stopped_capture_ends_its_ticker_and_shows_nothing() {
+    let rig = rig();
+    let id = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    rig.captures.stop(&id).unwrap().run();
+    assert!(!rig.captures.partial(&id));
+    assert!(partials_of(&rig).is_empty());
+}
+
+#[test]
+fn a_superseded_partial_shows_nothing_and_keeps_listening() {
+    let rig = rig();
+    *rig.speech.reply.lock().unwrap() = Err(Unheard::Superseded);
+    let id = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    assert!(rig.captures.partial(&id));
+    assert!(partials_of(&rig).is_empty());
+}
+
+#[test]
+fn only_one_ticker_runs_for_a_capture() {
+    let rig = rig();
+    let id = begin(&rig, "main").unwrap();
+    assert!(rig.captures.claim_ticker(&id));
+    assert!(!rig.captures.claim_ticker(&id));
+    assert!(!rig.captures.claim_ticker("voice-capture-99"));
 }

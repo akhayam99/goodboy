@@ -44,6 +44,7 @@ const mount = ({ isEnabled = true, language = 'it' }: MountParams = {}) =>
       useVoiceTalkKey({
         windowLabel: 'main',
         language: props.language,
+        vocabulary: ['ledger-core'],
         isEnabled: props.isEnabled,
         onFault: ({ error }) => faults.push(error),
       }),
@@ -68,7 +69,9 @@ describe('useVoiceTalkKey', () => {
     keyUp();
     await settle();
 
-    expect(callsTo('voice_capture_start')).toEqual([{ windowLabel: 'main', language: 'it' }]);
+    expect(callsTo('voice_capture_start')).toEqual([
+      { windowLabel: 'main', language: 'it', vocabulary: ['ledger-core'] },
+    ]);
     expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
   });
 
@@ -88,7 +91,9 @@ describe('useVoiceTalkKey', () => {
     keyDown();
     await settle();
 
-    expect(callsTo('voice_capture_start')).toEqual([{ windowLabel: 'main', language: 'de' }]);
+    expect(callsTo('voice_capture_start')).toEqual([
+      { windowLabel: 'main', language: 'de', vocabulary: ['ledger-core'] },
+    ]);
   });
 
   it('stops the capture when the key comes up before the mic has opened', async () => {

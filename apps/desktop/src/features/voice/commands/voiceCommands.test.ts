@@ -19,12 +19,17 @@ beforeEach(() => {
 
 describe('voice command wrappers', () => {
   it('start names its window and language and returns the capture id', async () => {
-    const started = await voiceCaptureStart({ windowLabel: 'win-2', language: 'auto' });
+    const started = await voiceCaptureStart({
+      windowLabel: 'win-2',
+      language: 'auto',
+      vocabulary: ['ledger-core'],
+    });
 
     expect(started).toEqual({ captureId: 'voice-capture-1' });
     expect(storySpies.tauriInvoke).toHaveBeenCalledWith('voice_capture_start', {
       windowLabel: 'win-2',
       language: 'auto',
+      vocabulary: ['ledger-core'],
     });
   });
 
@@ -47,7 +52,9 @@ describe('voice command wrappers', () => {
       },
     });
 
-    await expect(voiceCaptureStart({ windowLabel: 'main', language: 'en' })).rejects.toMatchObject({
+    await expect(
+      voiceCaptureStart({ windowLabel: 'main', language: 'en', vocabulary: [] }),
+    ).rejects.toMatchObject({
       kind: 'denied',
     });
   });
