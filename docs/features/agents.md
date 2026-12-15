@@ -324,6 +324,7 @@ A Lead hands work to helpers, writes a plan only for work with parts, and asks y
 Work with parts gets a plan with a short approach and its steps, and each helper says which step it works on. The Lead can add, split or drop a step later, and each change is one line in the chat. A change that only drops steps keeps your approval, but an added or split step asks you again.
 
 The Lead writes in the first person, in at most three plain sentences. It handles a refusal or a limit itself, and it speaks up only when you must act, naming your setting and the button.
+When a Lead message names an agent by its role, such as the implementer or the reviewer, the name is a chip with the role icon. A click opens that agent beside the chat. A role with two agents running, or two finished ones and none running, stays plain text.
 
 When there is something to make, the Lead hands the work to the narrowest role that fits:
 
@@ -496,6 +497,7 @@ This part is for contributors and agents who change the feature.
 
 - Lead page: `LeadPage` draws only the shown agent's `AgentDetailPane`, with no rail. The Activity agent row puts the role glyph first and keeps its ordinal for screen readers only (`TimelineRowLabel`). Details in `docs/auto.md`.
 - Agent card: `agentCardOf` turns `declared.envelope` into the verdict and facts. A result with no envelope keeps the old state word. A child agent draws as `AgentRow`, in the card and in `AutoTrace`, and Open in Changes lives in the agent menu.
+- Lead role chips: `AssistantText` runs a Lead message through `useLeadAgentMentions`, which calls `linkAgentMentions` over the session's agents and rewrites the first mention of a role word (`mentionWords`) into the stable reference `[[agent:<id>|Implementer]]`. `mentionTargetOf` picks the one running agent of the role, or the only one of it when none runs, and never guesses. Code, links and existing references stay untouched. `Markdown` then draws the chip through `MarkdownReferenceProvider`, the same chip as Ask (`docs/turns/session-ask.md`).
 - Lead notes: a `user` outbox row carries `origin` and `userText`, and `noteTextOf` keeps a note only for an `operator` row or a denial reason with words. See `docs/auto/messages.md`.
 - Chat queue: `submitChatMessage` queues (`enqueueChatMessage`) when `chatStreams` holds the chat and sends otherwise. The queue is `chatQueues` in `store/slices/chatQueue`, keyed by chat, so a switch of chats keeps each list and a late answer only drains its own chat. `deleteChats` drops the queue.
 - Chat queue drain: `sendChatMessage` drains after a reply that ended `done` (`drainChatQueue`) and removes the row when it accepts it (`queuedId`). A stopped or failed reply drains nothing. A send that does not start leaves the row `failed` with its reason (`retryQueuedChatMessage`).
