@@ -137,6 +137,8 @@ import { FormsAuditScene } from '../scenes/audit/FormsAuditScene';
 import { ImpactScopesScene } from '../scenes/audit/ImpactScopesScene';
 import { ActionIntentsScene } from '../scenes/ActionIntentsScene';
 import { DesignScaleScene } from '../scenes/DesignScaleScene';
+import { ActivityDecisionsDayScene } from '../scenes/activity/ActivityDecisionsDayScene';
+import { ActivitySpineSessionScene } from '../scenes/activity/ActivitySpineSessionScene';
 import { ActivitySpineScene } from '../scenes/ActivitySpineScene';
 import { RunSpineScene } from '../scenes/RunSpineScene';
 import { ListboxScene } from '../scenes/ListboxScene';
@@ -461,6 +463,11 @@ export const BASE_SCENES = {
   'run-spine': RunSpineScene,
   'run-spine-light': () =>
     createElement(ThemedScene, { theme: 'light', children: createElement(RunSpineScene) }),
+  'activity-spine': () => createElement(ActivitySpineSessionScene, { state: 'working' }),
+  'activity-agent': () =>
+    createElement(ActivitySpineSessionScene, { state: 'working', clicks: ['Implementer'] }),
+  'activity-long-run': () => createElement(ActivitySpineSessionScene, { state: 'done' }),
+  'activity-decisions-day': ActivityDecisionsDayScene,
   'run-spine-activity': ActivitySpineScene,
   'run-spine-activity-light': () =>
     createElement(ThemedScene, { theme: 'light', children: createElement(ActivitySpineScene) }),
