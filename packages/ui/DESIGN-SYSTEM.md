@@ -1391,6 +1391,37 @@ the outline look, `ghost` and `quiet` the quiet look.
   `primary-solid` rail. `brand-accent` has no consumer in
   the product today; the rail signature does not read it.
 
+### Run spine
+
+Three pieces draw the agents of a run once, for the Agents graph and the
+Activity run lanes (`packages/ui/src/components/RunSpine/`). All three take data
+only: no store, no app type, and the state word arrives as text.
+
+- **`RunSpine`** is the list. It takes `rows`, the open row id and an
+  `onOpenChange`, draws the spine and the lanes as one SVG behind the rows from
+  their measured positions, and owns the keys. A lane forks at its parent row
+  and merges back to the next top-level row only when every child `isSettled`.
+  The row order is the order given, so a parent may sit above or below its
+  children. Do not use it for a flat list with no parent and child, or for a
+  list that does not open a story: that is a `ListGrid`.
+- **`SpineRing`** is the one mark of an agent state, an icon only with no number
+  inside: done, failed, needs you, running, queued, refused, stopped, blocked,
+  needs approval, skipped, paused, timed out. The two states that ask you are a
+  bare glyph in warning, as the [status marks](#status-marks) say; the rest are a
+  ring. Only running moves, and only when motion is allowed (`motion-safe`). Do not use it for a session row (that is `StatusMark`) or for
+  progress (that is `Ring`).
+- **`SpineRow`** is the row grid: gutter, number, role glyph, title, model with
+  its provider mark, one state word cell, time, and a trailing action cell
+  outside the row button. The button carries `aria-expanded`, `aria-controls`
+  for the story and a name that ends in the state word. The current row takes
+  the neutral selected fill; a row that asks you adds a warning rail, never a
+  warm fill. Do not put a second control inside the button: the action goes in
+  the trailing cell.
+
+Keys, owned by `RunSpine` with one tab stop: Up and Down move between rows,
+Home and End jump to the first and last, Enter or Space opens the story, Escape
+closes it.
+
 ## Icon and tone vocabulary
 
 One module holds two maps with the same keys. One maps a concept to its icon,
