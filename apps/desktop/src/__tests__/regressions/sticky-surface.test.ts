@@ -21,7 +21,7 @@ const utilityBody = (name: string): string => {
 };
 
 const fillAlphaOf = ({ name }: { readonly name: string }): number => {
-  const match = /color-mix\(in oklab, var\(--color-[\w-]+\) (\d+)%, transparent\)/.exec(
+  const match = /color-mix\(in oklab, var\(--(?:color|sheet)-[\w-]+\) (\d+)%, transparent\)/.exec(
     utilityBody(name),
   );
   if (match === null) {
@@ -47,7 +47,7 @@ describe('sticky-surface', () => {
   const body = utilityBody('sticky-surface');
 
   it('paints the background at 80% over a 12px blur, saturated, with no shadow', () => {
-    expect(body).toContain('color-mix(in oklab, var(--color-background) 80%, transparent)');
+    expect(body).toContain('color-mix(in oklab, var(--sheet-solid) 80%, transparent)');
     expect(body).toContain('backdrop-filter: blur(12px) saturate(1.4);');
     expect(body).not.toMatch(/shadow|gradient/);
   });
@@ -70,7 +70,7 @@ describe('sticky-surface-head', () => {
   const body = utilityBody('sticky-surface-head');
 
   it('is the opaque sheet: no blur, no alpha, no shadow, so nothing reads through the head', () => {
-    expect(body).toContain('background-color: var(--color-background);');
+    expect(body).toContain('background-color: var(--sheet-solid);');
     expect(body).not.toMatch(/backdrop-filter|color-mix|transparent|shadow|gradient/);
   });
 });
@@ -90,7 +90,9 @@ describe.each(['sticky-surface', 'sticky-surface-subtle'])('%s', (name) => {
     const body = utilityBody(name);
 
     expect(body).toContain('@media (prefers-reduced-transparency: reduce)');
-    expect(body).toMatch(/background-color: var\(--color-[\w-]+\);\s+backdrop-filter: none/);
+    expect(body).toMatch(
+      /background-color: var\(--(?:color|sheet)-[\w-]+\);\s+backdrop-filter: none/,
+    );
   });
 });
 
