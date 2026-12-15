@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { upsertMountPullRequestLink } from '@goodboy/db';
 import { AUTO_SEED_SESSION, seedAutoSession } from '@goodboy/db/test-helpers/auto-seeds';
-import type { IsoDateTime, MountPullRequestLink } from '@goodboy/types';
+import { brandId, type MountId, type MountPullRequestLink } from '@goodboy/types';
 import {
   importStore,
   openStorySqlite,
@@ -38,7 +38,7 @@ type LinkParams = {
 
 const linkOf = ({ state }: LinkParams): MountPullRequestLink => ({
   id: 'link-payments-api',
-  mountId: MOUNT_ID as MountPullRequestLink['mountId'],
+  mountId: brandId<MountId>({ value: MOUNT_ID }),
   provider: 'github',
   host: 'github.com',
   repoSlug: 'harborline/payments-api',
@@ -48,7 +48,7 @@ const linkOf = ({ state }: LinkParams): MountPullRequestLink => ({
   url: 'https://github.com/harborline/payments-api/pull/41',
   state,
   snapshot: {},
-  mergedAt: state === 'merged' ? (DATE as IsoDateTime) : null,
+  mergedAt: state === 'merged' ? DATE : null,
   lastObservedAt: DATE,
   createdAt: DATE,
   updatedAt: DATE,
