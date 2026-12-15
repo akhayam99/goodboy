@@ -53,6 +53,10 @@ export const useVoiceControl = (): void => {
   });
 
   useEffect(() => {
+    void useAppStore.getState().loadVoiceHistory();
+  }, []);
+
+  useEffect(() => {
     let stop: (() => void) | null = null;
     let isGone = false;
     void listenVoiceEvents({

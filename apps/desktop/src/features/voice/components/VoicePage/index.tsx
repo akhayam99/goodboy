@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { PageColumn, PaneShell } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
@@ -21,10 +21,6 @@ export const VoicePage = () => {
   const plan = useAppStore((state) => state.voicePlan);
   const history = useAppStore((state) => state.voiceHistory);
   const [draft, setDraft] = useState('');
-
-  useEffect(() => {
-    void useAppStore.getState().loadVoiceHistory();
-  }, []);
 
   const send = useCallback(() => {
     const text = draft.trim();
@@ -52,7 +48,14 @@ export const VoicePage = () => {
           <MicNotice mic={mic} />
           <TalkBox draft={draft} onDraft={setDraft} onSend={send} />
           <HeardLine />
-          {plan === null ? null : <PlanView plan={plan} ports={ports} canUndo={canUndo} />}
+          {plan === null ? null : (
+            <PlanView
+              plan={plan}
+              ports={ports}
+              canUndo={canUndo}
+              isUndone={planEntry?.status === 'undone'}
+            />
+          )}
           {plan === null && history.length === 0 ? (
             <VoiceEmpty commands={ports.commands} onExample={setDraft} />
           ) : null}

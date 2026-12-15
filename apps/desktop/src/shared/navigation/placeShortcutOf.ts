@@ -6,7 +6,9 @@ type Params = {
   readonly id: RailPlaceId;
 };
 
+const ORDER: ReadonlyArray<RailPlaceId> = CHORD_PLACE_ORDER;
+
 export const placeShortcutOf = ({ id }: Params): ShortcutId | undefined => {
-  const position = CHORD_PLACE_ORDER.indexOf(id);
+  const position = ORDER.indexOf(id);
   return position === -1 ? undefined : PLACE_SHORTCUT_IDS[position];
 };

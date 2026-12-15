@@ -29,6 +29,7 @@ import { resolveArgsDouble } from '../../../../test/storyHarness/resolveArgsDoub
 import { NAMES } from '../../../../shared/utils/names';
 import { COMMAND_MAP } from '../../../commands/map/commandMap';
 import { commandCountOf } from '../../commandCountOf';
+import { VoiceControlBridge } from '../VoiceControlBridge';
 import { VoicePage } from './index';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
@@ -97,6 +98,8 @@ describe('the Voice control page', () => {
 
     await waitFor(() => expect(themeOf()).toBe('dark'));
     await waitFor(() => expect(store.getState().voiceHistory[0]?.status).toBe('undone'));
+    expect(document.querySelector('[data-voice-note]')?.textContent).toBe('Undone');
+    expect(screen.queryByRole('button', { name: NAMES.undoVoiceCommand })).toBeNull();
   });
 
   it('says plainly when no command matches and offers a retry in Earlier', async () => {
@@ -112,14 +115,19 @@ describe('the Voice control page', () => {
     expect(within(earlier).getByRole('button', { name: NAMES.retryVoiceCommand })).toBeTruthy();
   });
 
-  it('keeps Earlier after a reload of the store', async () => {
+  it('keeps Earlier after a restart, read once by the shell bridge', async () => {
     render(<VoicePage />);
     type('switch to light theme');
     await waitFor(() => expect(themeOf()).toBe('light'));
     cleanup();
 
     store.setState({ voiceHistory: [], voicePlan: null, undoStack: [] });
-    render(<VoicePage />);
+    render(
+      <>
+        <VoiceControlBridge />
+        <VoicePage />
+      </>,
+    );
 
     const earlier = await screen.findByRole('region', { name: NAMES.earlierVoiceCommands });
     expect(within(earlier).getByText('“switch to light theme”')).toBeTruthy();

@@ -10,14 +10,20 @@ type Props = {
   readonly plan: Plan;
   readonly ports: VoicePorts;
   readonly canUndo: boolean;
+  readonly isUndone: boolean;
 };
 
-export const PlanView = ({ plan, ports, canUndo }: Props) => (
+export const PlanView = ({ plan, ports, canUndo, isUndone }: Props) => (
   <section aria-label={NAMES.whatIUnderstood} className="flex min-w-0 flex-col gap-tight">
     <div className="flex min-w-0 items-center gap-tight">
       <h2 className="flex-1 text-heading text-foreground">{NAMES.whatIUnderstood}</h2>
-      <span data-voice-note="" className="text-meta text-muted-foreground">
-        {planProgressOf({ plan })}
+      <span
+        role="status"
+        aria-live="polite"
+        data-voice-note=""
+        className="text-meta text-muted-foreground"
+      >
+        {isUndone ? 'Undone' : planProgressOf({ plan })}
       </span>
       {canUndo ? (
         <Button

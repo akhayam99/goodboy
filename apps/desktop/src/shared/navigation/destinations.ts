@@ -73,7 +73,7 @@ export const PLACE_ORDER = [
   'help',
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
-export const CHORD_PLACE_ORDER: ReadonlyArray<RailPlaceId> = PLACE_ORDER.filter(
+export const CHORD_PLACE_ORDER: ReadonlyArray<(typeof PLACE_ORDER)[number]> = PLACE_ORDER.filter(
   (id) => id !== 'voice',
 );
 
