@@ -17,7 +17,9 @@ use crate::meeting_recorder::events::EventSink;
 use crate::meeting_recorder::state::{EngineStatus, RecorderSnapshot, RecorderState};
 use crate::meeting_recorder::transcript::memory::MemoryTranscript;
 use crate::meeting_recorder::Recorder;
-use crate::transcribe::link::{HelperLauncher, HelperLink, LinkError, Reply};
+use crate::transcribe::link::{
+    CommandReply, CommandRequest, HelperLauncher, HelperLink, LinkError, Reply,
+};
 use crate::transcribe::manifest::Manifest;
 use crate::transcribe::model::{
     DiskProbe, FailureKind, ModelEvents, ModelManager, ModelParams, ModelSnapshot, ModelState,
@@ -25,6 +27,8 @@ use crate::transcribe::model::{
 };
 use crate::transcribe::offer::Offer;
 use crate::transcribe::wire::{FailureReason, WireHeard, WireTurn, WireUtterance};
+
+mod command;
 
 const FILE_NAME: &str = "ggml-harborline-turbo.bin";
 
@@ -144,6 +148,10 @@ struct Seen {
     loaded: Mutex<Vec<PathBuf>>,
     windows: Mutex<Vec<(usize, String)>>,
     launches: AtomicUsize,
+    commands: Mutex<VecDeque<Result<CommandReply, LinkError>>>,
+    command_log: Mutex<Vec<CommandRequest>>,
+    order: Mutex<Vec<String>>,
+    hold: Mutex<Option<std::sync::mpsc::Receiver<()>>>,
 }
 
 struct FakeLink {
@@ -167,10 +175,39 @@ impl HelperLink for FakeLink {
             .lock()
             .expect("lock")
             .push((window.samples.len(), language.to_string()));
+        self.seen
+            .order
+            .lock()
+            .expect("lock")
+            .push(format!("meeting:{}", window.samples.len()));
+        if window.samples.len() == command::HELD_WINDOW {
+            if let Some(release) = self.seen.hold.lock().expect("lock").as_ref() {
+                let _ = release.recv();
+            }
+        }
         self.script
             .answers
             .pop_front()
             .unwrap_or_else(|| Err(LinkError::Gone("no more answers".to_string())))
+    }
+
+    fn command(&mut self, request: &CommandRequest) -> Result<CommandReply, LinkError> {
+        self.seen
+            .order
+            .lock()
+            .expect("lock")
+            .push("command".to_string());
+        self.seen
+            .command_log
+            .lock()
+            .expect("lock")
+            .push(request.clone());
+        self.seen
+            .commands
+            .lock()
+            .expect("lock")
+            .pop_front()
+            .unwrap_or_else(|| Err(LinkError::Gone("no more commands".to_string())))
     }
 
     fn load_speaker(&mut self, model_path: &Path, can_hear_room: bool) -> Result<(), LinkError> {
@@ -247,6 +284,10 @@ fn build_rig_with(
         loaded: Mutex::new(Vec::new()),
         windows: Mutex::new(Vec::new()),
         launches: AtomicUsize::new(0),
+        commands: Mutex::new(VecDeque::new()),
+        command_log: Mutex::new(Vec::new()),
+        order: Mutex::new(Vec::new()),
+        hold: Mutex::new(None),
     });
     let launcher = Arc::new(FakeLauncher {
         is_present,

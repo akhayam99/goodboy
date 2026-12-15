@@ -20,6 +20,8 @@ Goodboy checks the model against a fixed checksum after the download and again b
 
 The engine runs on this Mac, in a separate process, so a crash in it never ends a recording. If it stops, Goodboy starts it again and decodes the window of speech it was on. If it stops twice in a row, that window is skipped and the recording goes on.
 
+The same engine hears short spoken commands. A command keeps words a call would drop, such as "stop" or "yes". It goes ahead of the windows waiting in line and never cuts one short. Its language comes from your choice or from the phrase, among Italian, English, Spanish, French and German.
+
 The call is never sent anywhere to be turned into text. The only network calls are the two model downloads.
 
 ### What it writes
@@ -126,6 +128,10 @@ A call needs no calendar event. When Goodboy hears a call in an app or a browser
 - The helper: `apps/desktop/src-tauri/helpers/transcribe/` is a separate crate with its own `Cargo.lock`. `whisper.rs` binds whisper.cpp through `whisper-rs` behind the `whisper` feature, so a plain `cargo test` needs no CMake.
 - The frames: a frame is a 4 byte header length, a JSON header and little endian f32 samples. `protocol.rs` and `src-tauri/src/transcribe/wire.rs` both parse `tests/fixtures/wire.json`.
 - The process: `proc/engine_helper.rs` starts the helper with a spawn tag, records it in the process ledger, drains its stderr and ends it on drop. `link.rs` kills it after 300 seconds without an answer.
+- Command mode: the `command` request and the `command_text` answer carry the language, `sample_count`, `vocabulary` and `is_partial`. `apps/desktop/src-tauri/helpers/transcribe/src/command.rs` never uses `LanguageLock` or the meeting `Guard`. It drops silence and pure noise before decoding. It drops a stock phrase only on quiet audio or a doubtful `no_speech`.
+- Command speed: the same file sizes `audio_ctx` and `max_tokens` from the phrase and decodes greedy with `no_context`. The vocabulary is the initial prompt, capped near 200 tokens. `apps/desktop/src-tauri/helpers/transcribe/examples/measure_command.rs` times it.
+- Command language: with `auto` the helper decodes in the last confident command language. It then runs `lang_detect` on the same small window, restricted to `it`, `en`, `es`, `fr` and `de`. It decodes again only on a confident mismatch. A partial uses the fixed language only.
+- Command queue: `WhisperEngine::transcribe_command` waits in `engine/turn.rs`. A command runs before waiting windows and never cuts a decode in progress. A newer command drops a partial still waiting.
 - The engine: `engine.rs` is the `TranscriptionEngine`. It checks the model hash before each load and loads the helper once. On a lost helper it starts a new one and sends the same window again, once.
 - The cuts: `vad.rs` finds speech by frame level against a floor measured on the window. It merges gaps under 600 ms, drops spans under 200 ms and pads 400 ms on each side. A span whose loud frames are under 2.5 times its quiet ones (`STEADY_RATIO`) is steady noise and is dropped. A span past 28 seconds is split at its quietest frame.
 - The window end: `quiet_cut` in `windower.rs` ends a full window at the quietest 200 ms of its last 8 seconds, and the next window starts there.
