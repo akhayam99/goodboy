@@ -10,59 +10,111 @@ export const AGENTIC_IDE_GUIDE = {
   title: 'Agentic IDE vs ADE: which one do you need?',
   navLabel: GUIDE_NAV.agenticIde,
   description:
-    'An agentic IDE puts one coding agent inside your editor. An ADE runs several agents on their own branches. What each does and how to choose.',
-  summary: 'What an agentic IDE does, where an ADE differs, and which one fits your work.',
+    'What an agentic IDE does, what it is good at and where it strains, how an ADE differs, and how to pick the one that fits your work.',
+  summary: 'What an agentic IDE does, where it strains, and when an ADE fits better.',
   definition:
-    'An agentic IDE is a code editor with a coding agent built in. You work in the open project while the agent plans a change, edits files and runs commands beside you. An agentic development environment (ADE) runs several agents at once, each on its own branch, while you direct them and review what they change.',
+    'An agentic IDE is a code editor with a coding agent built in. You give the agent a task in the project you have open, and it plans the change, edits files, runs commands and shows you the result. An agentic development environment (ADE) runs several agents at once, each on its own branch, while you direct them and review what they change.',
   sections: [
     {
-      id: 'what-it-does',
-      heading: 'What an agentic IDE does',
+      id: 'agent-loop',
+      heading: 'How the agent works inside the editor',
       paragraphs: [
-        'An agentic IDE starts from the editor. Next to your files sits an agent that reads the project, plans a change, edits several files and runs your tests, then shows you the diff to keep or undo.',
-        'Unlike autocomplete, the agent takes a whole task instead of the next line. You still work in one window, on one checkout, and mostly on one task at a time.',
-      ],
-      links: [{ label: 'What is an agentic development environment?', href: SITE.ade }],
-    },
-    {
-      id: 'where-ade-differs',
-      heading: 'Where an ADE is different',
-      paragraphs: [
-        'An ADE starts from the agents instead of the editor. Four things change when the agents, not the files, are at the center.',
+        'Unlike autocomplete, which offers the next line, the agent in an agentic IDE takes a whole task. A typical round has four steps.',
       ],
       items: [
         {
-          id: 'several-agents',
-          title: 'Several agents instead of one',
+          id: 'loop-plan',
+          title: 'It reads and plans',
           paragraphs: [
-            'An agentic IDE gives you one agent in the window you are looking at. An ADE runs a session for each goal and shows every task, its stage and what waits on you in one place.',
+            'The agent searches the open project, reads the files the task touches and writes down the steps it means to take.',
           ],
-          links: [{ label: 'Run coding agents in parallel', href: SITE.guides.parallel }],
+          links: [],
         },
         {
-          id: 'own-copy',
-          title: 'A copy of the code for each agent',
+          id: 'loop-edit',
+          title: 'It edits several files',
           paragraphs: [
-            'In an editor the agent changes your open checkout. In an ADE each branch gets its own git worktree, so two agents never write to the same files.',
+            'It changes every file the task needs, in your open checkout, not only the one in front of you.',
+          ],
+          links: [],
+        },
+        {
+          id: 'loop-run',
+          title: 'It runs commands',
+          paragraphs: [
+            'It runs the build, the tests or a linter, reads the output and fixes what failed, often asking you before each command.',
+          ],
+          links: [],
+        },
+        {
+          id: 'loop-review',
+          title: 'You keep or undo the edits',
+          paragraphs: [
+            'The changes show up as a diff in the editor. You accept them, reject them or ask for another pass.',
+          ],
+          links: [],
+        },
+      ],
+    },
+    {
+      id: 'good-at',
+      heading: 'What an agentic IDE is good at',
+      paragraphs: [
+        'It shines when you want to stay close to the code. You see each edit the moment it lands, and you can stop the agent and type the fix yourself.',
+        'It suits a single task you can describe in a few sentences, such as a bug with a clear cause or a small feature in code you know. It is also a fast way to learn an unfamiliar codebase, because the agent reads it with you.',
+      ],
+    },
+    {
+      id: 'where-it-strains',
+      heading: 'Where it starts to strain',
+      paragraphs: [
+        'The trouble starts when you want a second task running while the first one is still open.',
+      ],
+      items: [
+        {
+          id: 'one-checkout',
+          title: 'One checkout for every task',
+          paragraphs: [
+            'The agent edits the folder you have open. A second task in the same folder writes over the first, and your own uncommitted work mixes in with both.',
           ],
           links: [{ label: 'Git worktrees for coding agents', href: SITE.guides.worktrees }],
         },
         {
-          id: 'context',
-          title: 'Context that carries to the next agent',
+          id: 'one-chat',
+          title: 'Context that stays in one chat',
           paragraphs: [
-            'In an editor the context lives in that chat. An ADE keeps the goal, the decisions and a summary, and hands them to the next agent, even one on another model.',
+            'What you told the agent lives in that conversation. A new chat, or another agent, starts without the goal and the decisions unless you repeat them.',
           ],
-          links: [{ label: 'Context handoff between coding agents', href: SITE.guides.handoff }],
+          links: [{ label: 'Why coding agents forget', href: SITE.guides.forget }],
         },
         {
-          id: 'review',
-          title: 'Review before anything merges',
+          id: 'one-view',
+          title: 'You watch instead of working',
           paragraphs: [
-            'An editor shows edits as they land. An ADE collects each branch as a diff with its checks and comments, and nothing reaches your main branch until you say so.',
+            'While the agent works, the window you need is the one it is using. Much of your time goes to watching edits land and approving commands.',
+          ],
+          links: [],
+        },
+        {
+          id: 'review-as-it-lands',
+          title: 'Review happens edit by edit',
+          paragraphs: [
+            'You judge each change as it arrives, not as a finished branch with its checks. Two tasks done this way are hard to tell apart in one diff.',
           ],
           links: [{ label: 'Review AI-generated pull requests', href: SITE.guides.reviewPrs }],
         },
+      ],
+    },
+    {
+      id: 'ade',
+      heading: 'What an ADE changes',
+      paragraphs: [
+        'An ADE starts from the agents instead of the editor. Each task becomes a session with its own branch and its own copy of the code, so several can run at once.',
+        'The goal and the decisions stay with the session and reach the next agent. You review each branch as a finished diff before anything merges, and any file opens in your editor when you want it.',
+      ],
+      links: [
+        { label: 'What is an agentic development environment?', href: SITE.ade },
+        { label: 'Run coding agents in parallel', href: SITE.guides.parallel },
       ],
     },
     {
@@ -76,7 +128,7 @@ export const AGENTIC_IDE_GUIDE = {
           id: 'pick-ide',
           title: 'An agentic IDE, for one task at a time',
           paragraphs: [
-            'Pick it when you work on one task and want to stay in the code. You read each edit as it happens and steer the agent as you go.',
+            'Pick it when you work on one task and want to stay in the code, reading each edit as it happens.',
           ],
           links: [],
         },
@@ -92,7 +144,7 @@ export const AGENTIC_IDE_GUIDE = {
           id: 'use-both',
           title: 'Both, side by side',
           paragraphs: [
-            'The two do not compete. The ADE runs the agents, and you open a file in your editor whenever you want to read or change it yourself.',
+            'The two do not compete. The ADE runs the agents on their branches, and your editor stays open for the code you write yourself.',
           ],
           links: [],
         },
@@ -129,14 +181,6 @@ export const AGENTIC_IDE_GUIDE = {
           ],
           links: [{ label: 'Open in editor', href: `${SITE.doc('keyboard')}#open-in-editor` }],
         },
-        {
-          id: 'needs-you',
-          title: 'The task that needs you comes first',
-          paragraphs: [
-            'A session that waits on you moves to the top of the Running lane, with its question and how long it has waited.',
-          ],
-          links: [{ label: 'Needs you', href: `${SITE.doc('board')}#needs-you` }],
-        },
       ],
     },
   ],
@@ -146,12 +190,12 @@ export const AGENTIC_IDE_GUIDE = {
       {
         question: 'What is an agentic IDE?',
         answer:
-          'A code editor with a coding agent built in. The agent plans a change, edits files and runs commands in the project you have open, and you accept or undo the result.',
+          'A code editor with a coding agent built in. The agent plans a change, edits files and runs commands in the project you have open, and you keep or undo the result.',
       },
       {
         question: 'Is an agentic IDE the same as an ADE?',
         answer:
-          'The names overlap, and some tools use both. An agentic IDE starts from the editor and one agent. An ADE starts from several agents, each on its own branch, and the review of their work.',
+          'The names overlap, and no standard says where one ends. An agentic IDE usually starts from the editor and one agent. An ADE starts from several agents, each on its own branch, and the review of their work.',
       },
       {
         question: 'Is Goodboy an agentic IDE?',
@@ -163,21 +207,11 @@ export const AGENTIC_IDE_GUIDE = {
         answer:
           'Yes. Keep your editor for the code you write yourself, and let the ADE run agents on other branches at the same time.',
       },
-      {
-        question: 'Is there a free ADE?',
-        answer:
-          'Goodboy is free to download and needs no account. You use it with the coding agents and plans you already have.',
-      },
     ],
   },
   cta: {
     heading: 'Run your agents next to your editor',
     lead: 'Install Goodboy, sign in to an agent you already use and start a session for each task.',
   },
-  related: [
-    SITE.guides.parallel,
-    SITE.guides.worktrees,
-    SITE.guides.together,
-    SITE.guides.workflow,
-  ],
+  related: [SITE.guides.parallel, SITE.guides.worktrees, SITE.guides.forget, SITE.guides.workflow],
 } as const satisfies Guide;

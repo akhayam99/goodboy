@@ -211,5 +211,6 @@ export const PARALLEL_AGENTS_GUIDE = {
     SITE.guides.sessions,
     SITE.guides.worktrees,
     SITE.guides.together,
+    SITE.guides.agenticIde,
   ],
 } as const satisfies Guide;
