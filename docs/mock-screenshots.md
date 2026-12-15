@@ -886,15 +886,20 @@ panel on the same wallpaper, with no sidebar and no settings nav:
 - `--keep <folder>` saves the pass 1 and the composed PNGs. Name the shots to
   shoot a few (`pnpm site:shots team weight`). Look at every file before
   keeping it: no error row, no empty pane, no real name.
+- A shot sets `scale` 4 when its page sits beside the text on the home page
+  (`workspace`, `team`, `report`, `review`), so the narrow file stays sharp.
+  `selectorRegion` crops to one element, like the comment drawer. On the home
+  page those four sit beside their text and alternate sides; `weight` and
+  `calendar` run past the page edge, and the phone crop keeps what matters.
 
 | Shot        | Scene                     | Step                                          |
 | ----------- | ------------------------- | --------------------------------------------- |
 | `hero`      | `hero-desk-glass`         | none                                          |
-| `workspace` | `settings-projects-rows`  | hides the settings nav, opens ledger-core     |
+| `workspace` | `hero-desk`               | scrolls the session pane to Projects, at 4x   |
 | `team`      | `hero-chat`               | keeps the Lead chat pane                      |
 | `weight`    | `settings-providers`      | hides the settings nav, scrolls to the models |
 | `report`    | `artifact-report`         | scrolls to the top                            |
-| `review`    | `resolve-queue-shell`     | none                                          |
+| `review`    | `resolve-item`            | crops to the comment drawer, at 4x            |
 | `calendar`  | `calendar-meeting-report` | keeps the week and the open meeting           |
 | `desk`      | `hero-desk`               | keeps the session pane                        |
 | `board`     | `board-shell`             | none                                          |

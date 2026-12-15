@@ -501,7 +501,9 @@ Rules that run on every page:
 - An eyebrow is a `FEATURES.md` group name verbatim, or one of the
   page eyebrows listed in the script (the hero's "Your subscription, our harness" and "All features").
 - On `/`, the first heading of each section sits on the shell's left edge,
-  within 1 px, unless it is centred. On both pages, a card's title and caption
+  within 1 px, unless it is centred. A tour beat with its picture first
+  (`data-layout="imageStart"`) puts its text in the second column, and the
+  heading sits on that column's left edge instead. On both pages, a card's title and caption
   share the card's left edge.
 - Gradients: no gradient paints anything but `--g-stage-gradient` and `--g-ring-shade`, the
   black shade behind the home page rings. A source scan

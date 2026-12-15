@@ -7,7 +7,7 @@ import { DEFAULT_SHOT_URL } from './lib/figures.mjs';
 import { BACKDROP_HEIGHT, BACKDROP_WIDTH, TINTS, backdropHtml } from './lib/glassBackdrops.mjs';
 import { capturePass, renderPage } from './lib/glassCapture.mjs';
 import { canvasOf, composeHtml } from './lib/glassCompose.mjs';
-import { clickRowStarting, hideSettingsChrome, inOrder, scrollToText, scrollToTop, sheetRegion } from './lib/glassSteps.mjs';
+import { hideSettingsChrome, inOrder, scrollToText, scrollToTop, selectorRegion, sheetRegion } from './lib/glassSteps.mjs';
 
 const ROOT_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const README_DIRECTORY = resolve(ROOT_DIRECTORY, 'docs/readme');
@@ -28,9 +28,10 @@ const SHOTS = [
   },
   {
     name: 'workspace',
-    scene: 'settings-projects-rows',
+    scene: 'hero-desk',
     window: { width: 1500, height: 900 },
-    after: inOrder({ steps: [hideSettingsChrome(), clickRowStarting({ text: 'ledger-core' })] }),
+    scale: 4,
+    after: scrollToText({ text: 'Projects' }),
     region: sheetRegion({ indexes: [0] }),
     site: 'workspace',
     readme: 'readme-workspace-dark.webp',
@@ -38,7 +39,8 @@ const SHOTS = [
   {
     name: 'team',
     scene: 'hero-chat',
-    window: { width: 1512, height: 700 },
+    window: { width: 1040, height: 760 },
+    scale: 4,
     after: scrollToTop(),
     region: sheetRegion({ indexes: [1] }),
     site: 'team',
@@ -56,7 +58,8 @@ const SHOTS = [
   {
     name: 'report',
     scene: 'artifact-report',
-    window: { width: 1500, height: 900 },
+    window: { width: 820, height: 820 },
+    scale: 4,
     after: scrollToTop(),
     region: sheetRegion({ indexes: [0] }),
     site: 'report',
@@ -64,9 +67,10 @@ const SHOTS = [
   },
   {
     name: 'review',
-    scene: 'resolve-queue-shell',
-    window: { width: 1500, height: 900 },
-    region: sheetRegion({ indexes: [0] }),
+    scene: 'resolve-item',
+    window: { width: 1100, height: 760 },
+    scale: 4,
+    region: selectorRegion({ selector: 'aside[aria-label="Comment drawer"]' }),
     site: 'review',
     readme: 'readme-review-dark.webp',
   },
@@ -172,7 +176,7 @@ const renderWalls = async ({ workDirectory }) => {
   return walls;
 };
 
-const compose = async ({ workDirectory, kind, wall, shotPng, window, rect, name }) => {
+const compose = async ({ workDirectory, kind, wall, shotPng, window, rect, name, scale }) => {
   const frame = rect === null ? window : { width: rect.width, height: rect.height };
   const crop = rect === null ? undefined : { x: rect.x, y: rect.y, full: window };
   const canvas = canvasOf({ window: frame });
@@ -193,11 +197,11 @@ const compose = async ({ workDirectory, kind, wall, shotPng, window, rect, name 
     url: pathToFileURL(page).href,
     width: canvas.width,
     height: canvas.height,
-    scale: SCALE,
+    scale,
     settleMs: 2500,
     output,
   });
-  return { output, width: canvas.width * SCALE, height: canvas.height * SCALE };
+  return { output, width: canvas.width * scale, height: canvas.height * scale };
 };
 
 const sizeOf = ({ path }) => `${Math.round(statSync(path).size / 1024)} KB`;
@@ -214,7 +218,7 @@ try {
       scene: shot.scene,
       width: window.width,
       height: window.height,
-      scale: SCALE,
+      scale: shot.scale ?? SCALE,
       settleMs: SETTLE_MS,
       after: shot.after,
       region: shot.region,
@@ -233,6 +237,7 @@ try {
         window,
         rect,
         name: shot.name,
+        scale: shot.scale ?? SCALE,
       });
       if (keepDirectory !== undefined) {
         mkdirSync(keepDirectory, { recursive: true });

@@ -9,10 +9,11 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     id: 'workspace',
     title: 'One workspace holds all your repos',
     rest: 'and one session can work across them',
-    lead: 'A workspace holds one repo or a folder of several. Star the ones you use most and switch from the sidebar.',
+    lead: 'One session mounts the repos its task needs. Each gets its own branch and pull request, and you see where each one stands.',
     href: `${FEATURES}#context`,
     about: 'workspaces',
     capture: TOUR_CAPTURES.workspace,
+    layout: 'imageEnd',
   },
   {
     id: 'team',
@@ -22,6 +23,7 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     href: `${FEATURES}#agents`,
     about: 'the Lead and its agents',
     capture: TOUR_CAPTURES.team,
+    layout: 'imageStart',
   },
   {
     id: 'weight',
@@ -31,6 +33,7 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     href: `${FEATURES}#providers`,
     about: 'models by weight',
     capture: TOUR_CAPTURES.weight,
+    layout: 'bleedEnd',
   },
   {
     id: 'report',
@@ -40,6 +43,7 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     href: `${FEATURES}#tools`,
     about: 'session reports',
     capture: TOUR_CAPTURES.report,
+    layout: 'imageEnd',
   },
   {
     id: 'review',
@@ -49,6 +53,7 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     href: `${FEATURES}#review`,
     about: 'review',
     capture: TOUR_CAPTURES.review,
+    layout: 'imageStart',
   },
   {
     id: 'meetings',
@@ -58,5 +63,6 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     href: `${FEATURES}#running`,
     about: 'meetings and reports',
     capture: TOUR_CAPTURES.calendar,
+    layout: 'bleedStart',
   },
 ];

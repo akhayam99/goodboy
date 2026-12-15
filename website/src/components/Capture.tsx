@@ -8,6 +8,10 @@ type Props = {
   readonly isHero?: boolean;
 };
 
+type FrameStyle = CSSProperties & {
+  readonly '--shot-w': string;
+};
+
 type CropStyle = CSSProperties & {
   readonly '--cx': number;
   readonly '--cy': number;
@@ -27,8 +31,15 @@ export const Capture = ({ capture, isHero = false }: Props) => {
     '--bw': crop.bw,
   };
 
+  const frameStyle: FrameStyle = { '--shot-w': `${crop.bw}px` };
+
   return (
-    <div className="capture" data-reveal="" data-hero-capture={isHero ? '' : undefined}>
+    <div
+      className="capture"
+      style={frameStyle}
+      data-reveal=""
+      data-hero-capture={isHero ? '' : undefined}
+    >
       <div className="captureShot" style={style}>
         <img
           src={src}
