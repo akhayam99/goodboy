@@ -39,7 +39,7 @@ export const sendAgentMessage = ({ set, get }: SliceDeps) => {
       return ELSEWHERE;
     }
     const delivery = await deliverQueuedTurn({ set, get, sessionId, turn: written, isForced });
-    if (!delivery.isDelivered) {
+    if (!delivery.isDelivered || delivery.isQueued === true) {
       ownSends.drop({ agentId });
     }
     return delivery;

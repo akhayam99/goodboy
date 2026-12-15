@@ -17,6 +17,7 @@ import {
   type AutoChildTurnPort,
   type AutoChildTurnResult,
 } from '../../../../features/auto/autoChildTurnPort';
+import { waitTurnSettledFor } from '../../../slices/turn/turnSettled';
 import { QUEUE_DELIVERY_PREFIX } from '../../../slices/agentQueue/QUEUE_DELIVERY_PREFIX';
 import type { AttachMountInput } from '../../../slices/project-mounts/types';
 import type { ReportErrorParams } from '../../../slices/notifications/reportError';
@@ -45,8 +46,12 @@ const CONTINUED: SendTurnResult = { blockedOverBudget: false };
 
 const DROPPED: SendTurnResult = { blockedOverBudget: false, isAlreadySent: true };
 
-const WORKING_MESSAGE =
-  'This agent is still working for the Lead. Your message waits: send it again when its turn ends.';
+const CHILD_BUSY: SendTurnResult = { blockedOverBudget: false, isChildBusy: true };
+
+const PERMISSION_WAIT_MS = 60_000;
+
+const PERMISSION_PENDING_MESSAGE =
+  'This agent is still finishing its turn, so it cannot take your answer yet. Answer again in a moment.';
 
 const LOST_MESSAGE = 'The Lead could not be reached to continue this agent. Send it again.';
 
@@ -81,6 +86,7 @@ type RefuseChildTurnParams = {
   readonly input: SendTurnInput;
   readonly name: string;
   readonly message: string;
+  readonly title?: string;
   readonly cause?: unknown;
   readonly restore?: Readonly<{ mountId: string; mountName: string }>;
 };
@@ -90,13 +96,14 @@ const refuseChildTurn = async ({
   input,
   name,
   message,
+  title,
   cause,
   restore,
 }: RefuseChildTurnParams): Promise<never> => {
   const error = new ReportedError(message);
   await get().reportError({
     recovery: CHECK_STATE,
-    title: `Your message did not reach ${name}`,
+    title: title ?? `Your message did not reach ${name}`,
     error: cause ?? error,
     sessionId: input.sessionId,
     ...(restore === undefined
@@ -110,7 +117,7 @@ const refuseChildTurn = async ({
   throw error;
 };
 
-type AskParams = Omit<RefuseChildTurnParams, 'message' | 'cause'> & {
+type AskParams = Omit<RefuseChildTurnParams, 'message' | 'cause' | 'title'> & {
   readonly port: AutoChildTurnPort;
   readonly turn: AutoChildTurnParams;
 };
@@ -147,26 +154,37 @@ export const routeAutoChildTurn = async ({
   const from = deliveryId.startsWith(`${QUEUE_DELIVERY_PREFIX}${AUTO_MESSAGE_QUEUE_PREFIX}`)
     ? 'auto-message'
     : 'user';
-  const result = await askAuto({
-    ...refusal,
-    port,
-    turn: {
-      agentId,
-      sessionId: input.sessionId,
-      text: input.content,
-      from,
-      hasFiles: (input.attachments ?? []).length > 0,
-      isBusy: BUSY_TURN_KINDS.has(state.agentTurnState[agentId]?.kind ?? 'idle'),
-      deliveryId: input.deliveryId ?? null,
-      permissionOnceAllows: input.permissionOnceAllows ?? [],
-      isPermissionAnswer: input.rowOrigin === 'permission',
-    },
+  const turnOf = (): AutoChildTurnParams => ({
+    agentId,
+    sessionId: input.sessionId,
+    text: input.content,
+    from,
+    hasFiles: (input.attachments ?? []).length > 0,
+    isBusy: BUSY_TURN_KINDS.has(get().agentTurnState[agentId]?.kind ?? 'idle'),
+    deliveryId: input.deliveryId ?? null,
+    permissionOnceAllows: input.permissionOnceAllows ?? [],
+    isPermissionAnswer: input.rowOrigin === 'permission',
   });
+  const isAnswer = input.rowOrigin === 'permission';
+  let turn = turnOf();
+  let result = await askAuto({ ...refusal, port, turn });
+  if (result.kind === 'working' && isAnswer) {
+    await waitTurnSettledFor({ agentId, ms: PERMISSION_WAIT_MS });
+    turn = { ...turnOf(), isBusy: false };
+    result = await askAuto({ ...refusal, port, turn });
+    if (result.kind === 'working') {
+      return refuseChildTurn({
+        ...refusal,
+        title: `Your answer did not reach ${child.name}`,
+        message: PERMISSION_PENDING_MESSAGE,
+      });
+    }
+  }
   if (result.kind === 'plain') {
     return from === 'auto-message' ? DROPPED : null;
   }
   if (result.kind === 'working') {
-    return refuseChildTurn({ ...refusal, message: WORKING_MESSAGE });
+    return CHILD_BUSY;
   }
   if (result.kind === 'refused') {
     return refuseChildTurn({
