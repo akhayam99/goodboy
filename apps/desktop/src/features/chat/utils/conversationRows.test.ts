@@ -53,7 +53,11 @@ const tool = ({
   endedAt: isEnded ? AT : null,
 });
 
-const delivery = ({ key }: { readonly key: string }): TranscriptItem => ({
+type DeliveryParams = {
+  readonly key: string;
+};
+
+const delivery = ({ key }: DeliveryParams): TranscriptItem => ({
   kind: 'auto_delivery',
   key,
   runId: RUN,
