@@ -50,9 +50,6 @@ const CHILD_BUSY: SendTurnResult = { blockedOverBudget: false, isChildBusy: true
 
 const PERMISSION_WAIT_MS = 60_000;
 
-const NOT_SETTLED_MESSAGE =
-  'This agent has not finished its last step for the Lead yet. Send it again in a moment.';
-
 const PERMISSION_PENDING_MESSAGE =
   'This agent is still finishing its turn, so it cannot take your answer yet. Answer again in a moment.';
 
@@ -187,10 +184,7 @@ export const routeAutoChildTurn = async ({
     return from === 'auto-message' ? DROPPED : null;
   }
   if (result.kind === 'working') {
-    if (turn.isBusy) {
-      return CHILD_BUSY;
-    }
-    return refuseChildTurn({ ...refusal, message: NOT_SETTLED_MESSAGE });
+    return CHILD_BUSY;
   }
   if (result.kind === 'refused') {
     return refuseChildTurn({

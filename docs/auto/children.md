@@ -209,8 +209,9 @@ window's `continueChild`).
   row in the order it was written, with no toast. It shows in the tray, you can
   remove it before it goes, and it survives a restart like any queued send. The
   `deliveryId` rides the port, so a replay never runs twice. A child that is idle
-  but whose last step is not settled yet is refused once, with a held row and
-  **Retry**.
+  but whose last step is not settled yet is held the same way. The next turn
+  change drains it, and `scheduleRedrain` tries up to three more times, 3 seconds
+  apart, so it never sits there on its own.
 - **Permission answer.** Allow, Always allow, Deny with a reason and Never allow
   are not new messages: they are what the blocked child waits for
   (`isPermissionAnswer`). When the child is still finishing its turn,

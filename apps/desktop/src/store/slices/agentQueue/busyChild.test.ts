@@ -171,4 +171,43 @@ describe('a message to a child that is still working for the Lead', () => {
       'm1',
     ]);
   });
+
+  it('goes out by itself a moment later when no turn change comes', async () => {
+    vi.useFakeTimers();
+    try {
+      await store.getState().sendAgentMessage({
+        sessionId: SESSION_ID,
+        turn: turnOf({ id: 'm1', content: 'Do not get stuck' }),
+      });
+      isChildBusy = false;
+
+      await vi.advanceTimersByTimeAsync(3_100);
+
+      expect(delivered).toEqual(['Do not get stuck']);
+      expect(queue()).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('retries a bounded number of times and then waits for the next turn change', async () => {
+    vi.useFakeTimers();
+    try {
+      await store.getState().sendAgentMessage({
+        sessionId: SESSION_ID,
+        turn: turnOf({ id: 'm2', content: 'Still busy' }),
+      });
+
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      const calls = sendTurn.mock.calls.length;
+      expect(calls).toBeGreaterThan(1);
+      expect(calls).toBeLessThanOrEqual(4);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(sendTurn).toHaveBeenCalledTimes(calls);
+      expect(queue().map((item) => item.id)).toEqual(['m2']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

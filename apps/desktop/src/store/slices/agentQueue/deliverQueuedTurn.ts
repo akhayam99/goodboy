@@ -8,6 +8,7 @@ import { isTranscriptOwnedTurnError } from '../../../features/chat/turn-errors';
 import { ReportedError, isReportedError } from '../notifications/reportedError';
 import { turnRefusalMessage } from '../turn/refusal/turnRefusalMessage';
 import { turnRefusalOf } from '../turn/refusal/turnRefusalOf';
+import { scheduleRedrain } from './scheduleRedrain';
 import { persistAgentQueue, readAgentQueue, writeAgentQueue } from './queueStore';
 import { QUEUE_DELIVERY_PREFIX } from './QUEUE_DELIVERY_PREFIX';
 import type { AgentQueueHold, AgentQueuedTurn, GetFn, QueuedTurnDelivery, SetFn } from './types';
@@ -80,6 +81,7 @@ export const deliverQueuedTurn = async ({
       at === -1 ? [...rest, waiting] : [...rest.slice(0, at), waiting, ...rest.slice(at)];
     writeAgentQueue({ set, agentId, queue });
     await persistAgentQueue({ get, agentId });
+    scheduleRedrain({ get, sessionId, agentId, itemId: turn.id });
   };
   const markWriting = async (): Promise<void> => {
     const textsBefore = writtenTexts;

@@ -242,17 +242,14 @@ describe('a message typed to a child Auto started', () => {
     expect(appendTurnEvent).not.toHaveBeenCalled();
   });
 
-  it('refuses a message once when the child is idle but its last step is not settled', async () => {
+  it('holds a message for the queue when the child is idle but its last step is not settled', async () => {
     registerAutoChildTurnPort({ port: async () => ({ kind: 'working' }) });
     const { get, reportError } = harness();
 
-    await expect(
-      routeAutoChildTurn({ get, input: inputOf({ agentId: CHILD_AGENT }) }),
-    ).rejects.toThrow('has not finished its last step');
+    const result = await routeAutoChildTurn({ get, input: inputOf({ agentId: CHILD_AGENT }) });
 
-    expect(reportError).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Your message did not reach Scout' }),
-    );
+    expect(result).toEqual({ blockedOverBudget: false, isChildBusy: true });
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it('delivers a permission answer after the child turn ends, with no refusal', async () => {

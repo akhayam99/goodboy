@@ -9,6 +9,7 @@ import { isReportedError } from '../../../../store/slices/notifications/reported
 import { useAskerNoun } from '../../../../store/hooks/useAskerNoun';
 import { modeCopyOf } from '../../modeCopy';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
+import { permissionSubjectOf } from '../../permissionSubjectOf';
 import { permissionAskTitleOf } from '../../permissionAskTitleOf';
 
 type Params = {
@@ -80,6 +81,8 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
   const rule = prefixRuleFor({ toolName: item.toolName, input: item.input });
   const place = workspaceName === null ? rule.label : `${rule.label} in ${workspaceName}`;
   const { toolUseId, toolName, runId } = item;
+  const askedSubject =
+    permissionSubjectOf({ toolName, input: item.input })?.replace(/\s+/g, ' ') ?? rule.subject;
 
   const withBusy = async ({ kind, action }: BusyParams): Promise<void> => {
     if (isInFlight.current || isSettling) {
@@ -116,7 +119,7 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
     pending,
     isResolved: resolved !== null,
     resolvedLine:
-      resolved === null ? null : resolvedLineOf({ kind: resolved, subject: rule.subject }),
+      resolved === null ? null : resolvedLineOf({ kind: resolved, subject: askedSubject }),
     canAct: resolved === null && target !== null,
     askerNoun,
     title: permissionAskTitleOf({ asker: askerNoun ?? 'The agent', toolName }),
