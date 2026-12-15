@@ -446,7 +446,7 @@ describe('PermissionRequestCard', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
     });
-    expect(screen.getByText('Allowed: pnpm test --filter ledger-core')).toBeDefined();
+    screen.getByText('Allowed: pnpm test --filter ledger-core');
     expect(screen.queryByRole('button', { name: 'Allow and continue' })).toBeNull();
   });
 
@@ -462,7 +462,7 @@ describe('PermissionRequestCard', () => {
       fireEvent.click(retry);
     });
     expect(allowAndContinueMock).toHaveBeenCalledTimes(2);
-    expect(screen.getByText('Allowed: pnpm test --filter ledger-core')).toBeDefined();
+    screen.getByText('Allowed: pnpm test --filter ledger-core');
   });
 
   it('names a file edit by its path and clips a long command to one line', async () => {
@@ -478,7 +478,7 @@ describe('PermissionRequestCard', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
     });
-    expect(screen.getByText('Allowed: /repo/src/refund.ts')).toBeDefined();
+    screen.getByText('Allowed: /repo/src/refund.ts');
     cleanup();
     const long = `gh api graphql -f query='${'x'.repeat(120)}'\nsecond line`;
     render(
