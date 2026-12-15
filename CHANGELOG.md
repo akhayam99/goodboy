@@ -12,6 +12,14 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.59.1
+
+A toast keeps to its corner when the message field beside it leaves room.
+
+### Fixed
+
+- A toast stays in the bottom corner unless the message field below it would be covered. <!-- gb area=app pr=2802 -->
+
 ## Goodboy v0.59.0
 
 You can make the window translucent with one click, and Goodboy reads a linked Figma frame itself when an agent cannot.
