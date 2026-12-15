@@ -38,6 +38,7 @@ const signatureOf = (view: AutoTreeView): string =>
     ]),
     view.budget,
     view.pendingRefusal,
+    view.refusals ?? [],
     view.hold ?? null,
     view.guide ?? null,
     view.pendingMessages,

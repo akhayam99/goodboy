@@ -32,6 +32,7 @@ import { echoTextOf } from './echoTextOf';
 import { noteTextOf } from './noteTextOf';
 import { askTimesOf } from './askTimesOf';
 import { readMessagesOf } from './readMessagesOf';
+import { refusalsOf } from './refusalsOf';
 import { sentChangeOf } from './sentChangeOf';
 import type { AutoPendingMessage, AutoPendingRefusal, AutoTreeView } from './state';
 
@@ -172,6 +173,7 @@ export const readAutoTreeViews = async ({
         artifacts,
         budget: spend === null ? null : autoBudgetOf({ spend }),
         pendingRefusal: pendingRefusalOf({ tree, pending }),
+        refusals: refusalsOf({ rows: [...pending, ...accepted] }),
         hold:
           guide?.check === 'held'
             ? {

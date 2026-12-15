@@ -150,9 +150,22 @@ describe('readAutoTreeViews', () => {
       roles: ['implementer'],
     });
 
+    expect((views[0]?.refusals ?? []).map((row) => row.code)).toEqual([
+      'budget',
+      'mount_ambiguous',
+      'tree_busy',
+    ]);
+    expect(views[0]?.refusals?.[0]).toMatchObject({
+      runId: 'run-budget',
+      readByRunId: null,
+      action: 'delegate',
+      roles: ['implementer'],
+    });
+
     await world.db.execute("UPDATE auto_outbox SET state = 'accepted' WHERE kind = 'refusal'", []);
     const later = await readAutoTreeViews({ db: world.db, sessionId: AUTO_SEED_SESSION });
     expect(later[0]?.pendingRefusal).toBeNull();
+    expect(later[0]?.refusals).toHaveLength(3);
     expect(sameAutoTreeViews({ first: views, second: later })).toBe(false);
   });
 
