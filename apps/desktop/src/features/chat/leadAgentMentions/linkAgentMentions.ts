@@ -15,7 +15,7 @@ type ProseParams = Params & {
 const FENCE = /^```([^\s`]*)\s*$/;
 
 const PROTECTED =
-  /^[^\n]*\|[^\n]*$|`[^`]*`|\[\[[^\]\n]*\]\]|\[[^\]\n]*\]\([^)\n]*\)|https?:\/\/\S+/gm;
+  /^[^\n|]*\|[^\n]*$|`[^`]*`|\[\[[^\]\n]*\]\]|\[[^\]\n]*\]\([^)\n]*\)|https?:\/\/\S+/gm;
 
 const WORDS = MENTION_WORDS.map(({ word }) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 
