@@ -454,6 +454,7 @@ const READ_ONLY_ROLES: &[&str] = &[
 ];
 const WRITER_ROLES: &[&str] = &["implementer", "tester", "docs", "ci-fixer", "rewriter"];
 const READ_ONLY_CLAUDE_TOOLS: &str = "Read,Grep,Glob";
+const LEAD_SEARCH_CLAUDE_TOOLS: &str = "Grep,Glob";
 const NATIVE_SUBAGENT_TOOLS: &[&str] = &["Task", "Agent"];
 const READ_ONLY_DENIED_TOOLS: &[&str] = &["Bash", "Edit", "Write", "MultiEdit", "NotebookEdit"];
 const PLANNER_READING_DENIED_TOOLS: &[&str] = &[
@@ -481,6 +482,13 @@ pub(crate) fn role_access(role: &str) -> Option<RoleAccess> {
         return Some(RoleAccess::Writer);
     }
     None
+}
+
+fn claude_read_tools(args: &SpawnOneArgs<'_>) -> &'static str {
+    if args.confined_role == Some("auto") && !args.is_attachment_read_needed {
+        return LEAD_SEARCH_CLAUDE_TOOLS;
+    }
+    READ_ONLY_CLAUDE_TOOLS
 }
 
 fn is_scoped_read_grant(grant: &str) -> bool {
@@ -807,7 +815,7 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                 v.push("--tools".to_string());
                 v.push(match grant_only_tools_of(args) {
                     Some(role_tools) => role_tools.tools.join(","),
-                    None => READ_ONLY_CLAUDE_TOOLS.to_string(),
+                    None => claude_read_tools(args).to_string(),
                 });
             }
             let mut allowed_tools = claude_allowed_tools(args, access);
@@ -1111,6 +1119,7 @@ mod tests {
             is_auto_child: false,
             can_reach_pull_request: false,
             excludes_tmp: false,
+            is_attachment_read_needed: false,
             launch_guard: None,
             role_tools: None,
             claude_mcp_config: Some("/tmp/goodboy-claude-mcp/run.json"),
@@ -1200,7 +1209,7 @@ mod tests {
         assert_eq!(allowed_of(&argv), expected);
         assert_eq!(
             value_after(&argv, "--tools").as_deref(),
-            Some("Read,Grep,Glob")
+            Some("Grep,Glob")
         );
         let denied = value_after(&argv, "--disallowedTools").expect("deny list");
         for tool in ["Read(.env)", "Bash", "Edit", "Write"] {
@@ -1399,7 +1408,7 @@ mod tests {
         let argv = turn_args("claude", &lead);
         assert_eq!(
             value_after(&argv, "--tools").as_deref(),
-            Some("Read,Grep,Glob")
+            Some("Grep,Glob")
         );
         let mut codex = spawn_args("bypassPermissions", Some("scribe"), &[], &[], &[]);
         codex.role_tools = Some(&table);
@@ -1841,7 +1850,7 @@ mod tests {
             ] {
                 assert_eq!(
                     value_after(&argv, "--tools").as_deref(),
-                    Some("Read,Grep,Glob")
+                    Some("Grep,Glob")
                 );
                 let expected = match mode {
                     "bypassPermissions" => "bypassPermissions",
@@ -2031,6 +2040,34 @@ mod tests {
                 Some("plan")
             );
         }
+    }
+
+    #[test]
+    fn the_lead_reads_no_file_unless_the_message_carries_one() {
+        for mode in ["default", "bypassPermissions"] {
+            let mut args = spawn_args(mode, Some("auto"), &[], &[], &[]);
+            let argv = turn_args("claude", &args);
+            assert_eq!(
+                value_after(&argv, "--tools").as_deref(),
+                Some("Grep,Glob")
+            );
+            args.is_attachment_read_needed = true;
+            let argv = turn_args("claude", &args);
+            assert_eq!(
+                value_after(&argv, "--tools").as_deref(),
+                Some("Read,Grep,Glob")
+            );
+        }
+    }
+
+    #[test]
+    fn a_scout_keeps_the_read_tool_whatever_the_message_carries() {
+        let args = spawn_args("default", Some("scout"), &[], &[], &[]);
+        let argv = turn_args("claude", &args);
+        assert_eq!(
+            value_after(&argv, "--tools").as_deref(),
+            Some("Read,Grep,Glob")
+        );
     }
 
     #[test]

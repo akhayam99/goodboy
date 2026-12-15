@@ -44,7 +44,7 @@ to `FAIL_CLOSED_PERMISSION_MODE`.
 A level also says where a doubt goes first (`doubtsOfLevel`): at 1 and 2 to
 you, at 3 and 4 to a reading agent that knows the product and then to you, at 5
 to that agent only. The Lead prompt says the same per level: a question is the
-Lead's own read first, then a light scout from level 3, and level 5 never asks
+Lead's own search first, then a light scout from level 3, and level 5 never asks
 the user inside the goal.
 
 An open question gets the same agent as **Let an agent decide**, by rule.
