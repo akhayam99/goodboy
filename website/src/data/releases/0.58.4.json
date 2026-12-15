@@ -1,7 +1,7 @@
 {
   "version": "0.58.4",
   "date": "2026-12-14",
-  "summary": "The Lead and its agents read the Figma frame you link, every agent role does exactly what its job needs, and counters read the same everywhere.",
+  "summary": "This release lets the Lead and its agents read the Figma frame you link, and gives every agent role only the permissions its job needs.",
   "new": [],
   "groups": [
     {
