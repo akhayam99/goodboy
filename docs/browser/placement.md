@@ -108,8 +108,10 @@ stack opened (`toastHeightsOf`), so a move never changes the next answer:
 The toasts go back to the corner when the view goes away.
 
 A composer under the toast column lifts the stack (`toastLiftOf`), but only a
-composer in the lower half of the window with a real height. A composer measured
-off screen or empty never lifts the stack.
+composer in the lower half of the window with a real height, and only when it
+reaches more than 16px into the column. A composer that only grazes the column
+leaves the stack in the corner. A composer measured off screen or empty never
+lifts the stack.
 
 ## Under the hood
 

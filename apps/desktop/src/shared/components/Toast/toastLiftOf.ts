@@ -23,7 +23,8 @@ export const toastLiftOf = ({
   }
   const columnLeft = viewportWidth - TOAST_GUTTER_PX - TOAST_WIDTH_PX;
   const columnRight = viewportWidth - TOAST_GUTTER_PX;
-  if (composer.right <= columnLeft || composer.left >= columnRight) {
+  const overlap = Math.min(composer.right, columnRight) - Math.max(composer.left, columnLeft);
+  if (overlap <= TOAST_GUTTER_PX) {
     return null;
   }
   return Math.round(viewportHeight - composer.top + gap);
