@@ -122,6 +122,7 @@ describe('auto artifacts', () => {
             reviseOf: planId,
             baseRevision: 1,
             isAdopted: false,
+            spawnedByRunId: null,
             deadlineAt: AUTO_SEED_NOW + 1_800_000,
             nowMs: AUTO_SEED_NOW,
           },

@@ -235,3 +235,7 @@ Each child that works a step carries `"step":"<id>"` (a chain with no plan is nu
 plan with the agent of every step under **Your plan**, and the Lead changes it
 with a patch that adds, splits or drops a step. The block and its refusals are in
 [auto/blocks.md](auto/blocks.md#plan).
+
+## Under the hood
+
+A delegation row keeps the Lead run that admitted it in `auto_delegations.spawned_by_run_id` (m261). `admitBatch` in `store/runtime/auto/admit.ts` writes the run id; `continueChild` and the adoption insert leave it NULL. The delegation read model and `AutoTreeView` carry it as `spawnedByRunId`, and `sameAutoTreeViews` compares it so a view redraws when it changes.

@@ -67,6 +67,7 @@ describe('atomic admission', () => {
       [0, 'agent-a', 'scout', 'accepted', 'batch-request-1'],
       [1, 'agent-b', 'planner', 'accepted', 'batch-request-1'],
     ]);
+    expect(rows.map((row) => row.spawnedByRunId)).toEqual([WORLD_RUN, WORLD_RUN]);
     expect(rows[0]?.request).toMatchObject({
       capture: { mode: 'new' },
       task: 'look into a in ledger-core',
