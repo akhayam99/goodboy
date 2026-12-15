@@ -21,4 +21,6 @@ render() {
 render it "${ITALIAN_VOICE:-Alice}"
 render en "${ENGLISH_VOICE:-Samantha}"
 render lead "${ENGLISH_VOICE:-Samantha}"
+render cmd_it "${ITALIAN_VOICE:-Alice}"
+render cmd_en "${ENGLISH_VOICE:-Samantha}"
 echo "rendered into $out"

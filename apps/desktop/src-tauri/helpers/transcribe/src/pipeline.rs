@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use crate::command::{answer_command, CommandAnswer, CommandJob};
 use crate::echo::EchoGate;
 use crate::guard::{Guard, NO_SPEECH_LIMIT};
 use crate::language_lock::{LanguageLock, Observation};
@@ -37,8 +38,24 @@ pub struct Guess {
     pub probability: f32,
 }
 
+pub struct CommandDecode<'a> {
+    pub samples: &'a [f32],
+    pub language: &'a str,
+    pub prompt: &'a str,
+    pub audio_ctx: i32,
+    pub max_tokens: i32,
+}
+
 pub trait Decoder {
     fn detect(&mut self, _samples: &[f32]) -> Option<Guess> {
+        None
+    }
+
+    fn decode_command(&mut self, job: &CommandDecode) -> Result<Decoded, String> {
+        self.decode(job.samples, job.language)
+    }
+
+    fn command_guesses(&mut self) -> Option<Vec<Guess>> {
         None
     }
 
@@ -74,6 +91,7 @@ pub struct Pipeline<D: Decoder> {
     guard: Guard,
     listeners: HashMap<Channel, Listener>,
     last_start: HashMap<Channel, u64>,
+    command_hint: Option<String>,
 }
 
 impl<D: Decoder> Pipeline<D> {
@@ -84,7 +102,12 @@ impl<D: Decoder> Pipeline<D> {
             guard: Guard::default(),
             listeners: HashMap::new(),
             last_start: HashMap::new(),
+            command_hint: None,
         }
+    }
+
+    pub fn run_command(&mut self, job: &CommandJob) -> Result<CommandAnswer, String> {
+        answer_command(&mut self.decoder, &mut self.command_hint, job)
     }
 
     fn begin_if_new_meeting(&mut self, channel: Channel, start_ms: u64) {

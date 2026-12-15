@@ -2,6 +2,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::rc::Rc;
 
+use crate::command::{CommandAnswer, CommandJob};
 use crate::diarize::listener::{Heard, Listener, ListenerFault};
 use crate::diarize::session::Embedder;
 use crate::pipeline::{Decoder, Output, Pipeline, Window};
@@ -26,6 +27,8 @@ pub trait Backend {
     fn load(&mut self, model_path: &str) -> Result<String, Failure>;
 
     fn transcribe(&mut self, window: Window) -> Result<Output, Failure>;
+
+    fn command(&mut self, job: CommandJob) -> Result<CommandAnswer, Failure>;
 
     fn load_speaker(&mut self, model_path: &str, can_hear_room: bool) -> Result<String, Failure>;
 
@@ -96,6 +99,18 @@ impl<D: Decoder, Load: Fn(&str) -> Result<D, Failure>> Backend for PipelineBacke
         Ok(output)
     }
 
+    fn command(&mut self, job: CommandJob) -> Result<CommandAnswer, Failure> {
+        let Some(pipeline) = self.pipeline.as_mut() else {
+            return Err(Failure::new(
+                FailureReason::NotLoaded,
+                "no model is loaded yet",
+            ));
+        };
+        pipeline
+            .run_command(&job)
+            .map_err(|message| Failure::new(FailureReason::Decode, &message))
+    }
+
     fn load_speaker(&mut self, model_path: &str, can_hear_room: bool) -> Result<String, Failure> {
         self.listener = None;
         let Some(loader) = self.load_embedder.as_ref() else {
@@ -154,6 +169,33 @@ fn answer(request: Request, samples: Vec<f32>, backend: &mut impl Backend) -> Re
                     id,
                     language: output.language,
                     utterances: output.utterances,
+                },
+                Err(failure) => failed(id, failure),
+            }
+        }
+        Request::Command {
+            id,
+            language,
+            vocabulary,
+            is_partial,
+            ..
+        } => {
+            let job = CommandJob {
+                language,
+                vocabulary,
+                is_partial,
+                samples,
+            };
+            match backend.command(job) {
+                Ok(CommandAnswer {
+                    text,
+                    language,
+                    probability,
+                }) => Response::CommandText {
+                    id,
+                    text,
+                    language,
+                    language_probability: probability,
                 },
                 Err(failure) => failed(id, failure),
             }
@@ -622,6 +664,94 @@ mod tests {
                 ..
             }
         ));
+    }
+
+    fn command_request(id: u64, language: &str, samples: &[f32]) -> Request {
+        Request::Command {
+            id,
+            language: language.to_string(),
+            sample_count: samples.len() as u32,
+            vocabulary: vec!["ledger-core".to_string()],
+            is_partial: false,
+        }
+    }
+
+    fn spoken() -> Vec<f32> {
+        [silence(0.2), tone(1.0, 0.3), silence(0.2)]
+            .into_iter()
+            .flatten()
+            .collect()
+    }
+
+    #[test]
+    fn a_command_before_a_load_is_refused() {
+        let samples = spoken();
+        let responses = run(
+            &[(command_request(1, "en", &samples), samples)],
+            &mut fake_backend(),
+        );
+        assert!(matches!(
+            responses[0],
+            Response::Failed {
+                id: 1,
+                reason: FailureReason::NotLoaded,
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn a_command_answers_with_its_text_and_id_and_repeats_are_not_dropped() {
+        let samples = spoken();
+        let mut requests = vec![(
+            Request::Load {
+                id: 1,
+                model_path: "/models/ggml-test.bin".to_string(),
+            },
+            Vec::new(),
+        )];
+        for id in [2, 3] {
+            requests.push((command_request(id, "it", &samples), samples.clone()));
+        }
+        let responses = run(&requests, &mut fake_backend());
+        for (index, id) in [(1, 2_u64), (2, 3_u64)] {
+            assert_eq!(
+                responses[index],
+                Response::CommandText {
+                    id,
+                    text: "hello from Northwind".to_string(),
+                    language: Some("it".to_string()),
+                    language_probability: 1.0
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn a_command_over_silence_answers_empty_text() {
+        let samples = silence(1.0);
+        let responses = run(
+            &[
+                (
+                    Request::Load {
+                        id: 1,
+                        model_path: "/m/x.bin".to_string(),
+                    },
+                    Vec::new(),
+                ),
+                (command_request(2, "auto", &samples), samples),
+            ],
+            &mut fake_backend(),
+        );
+        assert_eq!(
+            responses[1],
+            Response::CommandText {
+                id: 2,
+                text: String::new(),
+                language: None,
+                language_probability: 0.0
+            }
+        );
     }
 
     #[test]

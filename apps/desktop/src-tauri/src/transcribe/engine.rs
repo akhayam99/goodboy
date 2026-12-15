@@ -1,9 +1,12 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use super::link::{HelperLauncher, HelperLink, LinkError};
+use self::turn::{Kind, Turnstile};
+use super::link::{CommandReply, CommandRequest, HelperLauncher, HelperLink, LinkError};
 use super::model::ModelManager;
 use super::wire::{FailureReason, WireHeard, WireUtterance};
 use crate::meeting_recorder::engine::{AudioWindow, EngineError, TranscriptionEngine, Utterance};
+
+mod turn;
 
 pub(crate) const ROOM_MEASURED: bool = false;
 pub(crate) const AUTO_LANGUAGE: &str = "auto";
@@ -28,6 +31,13 @@ pub(crate) enum TurnsFault {
     Failed(String),
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum CommandFault {
+    NotReady,
+    Superseded,
+    Failed(String),
+}
+
 pub(crate) struct WhisperEngine {
     model: ModelManager,
     speaker: Option<ModelManager>,
@@ -35,6 +45,7 @@ pub(crate) struct WhisperEngine {
     language: Mutex<String>,
     heard_language: Mutex<Option<String>>,
     helper: Mutex<Option<Running>>,
+    turnstile: Turnstile,
     can_hear_room: bool,
 }
 
@@ -71,6 +82,7 @@ impl WhisperEngine {
             language: Mutex::new(AUTO_LANGUAGE.to_string()),
             heard_language: Mutex::new(None),
             helper: Mutex::new(None),
+            turnstile: Turnstile::default(),
             can_hear_room: ROOM_MEASURED,
         }
     }
@@ -198,6 +210,47 @@ impl TranscriptionEngine for WhisperEngine {
             return Err(EngineError::NotReady);
         }
         let language = self.language();
+        let Ok(_turn) = self.turnstile.wait(Kind::Meeting) else {
+            return Err(EngineError::Failed(STOPPED.to_string()));
+        };
+        let reply = self.on_helper(|running| {
+            self.sync_speaker(running);
+            running.link.transcribe(window, &language)
+        })?;
+        if reply.language.is_some() {
+            *lock(&self.heard_language) = reply.language;
+        }
+        Ok(utterances_of(reply.utterances))
+    }
+}
+
+impl WhisperEngine {
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn transcribe_command(
+        &self,
+        request: CommandRequest,
+    ) -> Result<CommandReply, CommandFault> {
+        if !self.is_ready() {
+            return Err(CommandFault::NotReady);
+        }
+        let kind = match request.is_partial {
+            true => Kind::Partial,
+            false => Kind::Final,
+        };
+        let Ok(_turn) = self.turnstile.wait(kind) else {
+            return Err(CommandFault::Superseded);
+        };
+        self.on_helper(|running| running.link.command(&request))
+            .map_err(|error| match error {
+                EngineError::NotReady => CommandFault::NotReady,
+                EngineError::Failed(message) => CommandFault::Failed(message),
+            })
+    }
+
+    fn on_helper<T>(
+        &self,
+        mut call: impl FnMut(&mut Running) -> Result<T, LinkError>,
+    ) -> Result<T, EngineError> {
         let mut slot = lock(&self.helper);
         let mut last = EngineError::Failed(STOPPED.to_string());
         for _ in 0..MAX_ATTEMPTS {
@@ -207,14 +260,8 @@ impl TranscriptionEngine for WhisperEngine {
             let Some(running) = slot.as_mut() else {
                 return Err(last);
             };
-            self.sync_speaker(running);
-            match running.link.transcribe(window, &language) {
-                Ok(reply) => {
-                    if reply.language.is_some() {
-                        *lock(&self.heard_language) = reply.language;
-                    }
-                    return Ok(utterances_of(reply.utterances));
-                }
+            match call(running) {
+                Ok(reply) => return Ok(reply),
                 Err(LinkError::Gone(message)) => {
                     *slot = None;
                     last = EngineError::Failed(format!("{STOPPED}: {message}"));
