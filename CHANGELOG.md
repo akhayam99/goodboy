@@ -28,7 +28,7 @@ Click the drop in the top bar and the sidebar, the bars and the menus let your d
 #### Goodboy reads a Figma frame for you
 <!-- gb area=agents pr=2796 -->
 
-When an agent's provider cannot open Figma, Goodboy reads the linked frame in its own browser and gives the Lead and every agent the same text and picture. Signed out of Figma, you get one button that opens it so you can sign in, then the frame is read.
+When an agent's provider cannot open Figma, Goodboy reads the linked frame in its own browser and gives the Lead and every agent its text, with a picture when one can be taken. Signed out of Figma, one button opens it so you can sign in, then **Read the frame** reads it.
 
 ### Fixed
 
