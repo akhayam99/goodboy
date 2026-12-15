@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://goodboy-ai.dev"><img src="./docs/readme/readme-hero-dark.webp" width="100%" alt="A Harborline session where the Lead has three agents on one task, two done and one still reviewing, with the test run in the terminal below and the changes on the right"></a>
+<a href="https://goodboy-ai.dev"><img src="./docs/readme/readme-hero-dark.webp" width="100%" alt="A Harborline session: the Lead runs three agents on one task, tests run below and the changes sit on the right"></a>
 
 <br>
 
