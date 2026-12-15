@@ -1,4 +1,5 @@
 import type { CaptureImage } from '../../../lib/CaptureImage';
+import type { TourLayout } from './TourLayout';
 
 export type TourBeat = {
   readonly id: string;
@@ -8,4 +9,5 @@ export type TourBeat = {
   readonly href: string;
   readonly about: string;
   readonly capture: CaptureImage;
+  readonly layout: TourLayout;
 };

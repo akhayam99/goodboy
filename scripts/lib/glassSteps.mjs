@@ -30,22 +30,6 @@ export const scrollToText = ({ text }) =>
     args: [String(text)],
   });
 
-export const clickRowStarting = ({ text }) =>
-  invoke({
-    fn: async (prefix) => {
-      const target = [...document.querySelectorAll('button, [role=button], [role=row], div')]
-        .filter((node) => node.children.length < 6 && node.textContent.trim().startsWith(prefix) && node.textContent.length < 90)
-        .pop();
-      if (target === undefined) {
-        throw new Error('no row ' + prefix);
-      }
-      target.click();
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      return 1;
-    },
-    args: [String(text)],
-  });
-
 export const hideSettingsChrome = () =>
   invoke({
     fn: async () => {
@@ -104,6 +88,19 @@ export const sheetRegion = ({ indexes }) =>
       return { x: Math.round(left), y: Math.round(top), width: Math.round(right - left), height: Math.round(line - top) };
     },
     args: [indexes.map((index) => Number(index))],
+  });
+
+export const selectorRegion = ({ selector }) =>
+  invoke({
+    fn: (query) => {
+      const node = document.querySelector(query);
+      if (node === null) {
+        return null;
+      }
+      const rect = node.getBoundingClientRect();
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+    },
+    args: [String(selector)],
   });
 
 export const inOrder = ({ steps }) =>

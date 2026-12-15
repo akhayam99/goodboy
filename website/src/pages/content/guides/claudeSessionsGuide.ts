@@ -1,3 +1,4 @@
+import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -121,6 +122,7 @@ export const CLAUDE_SESSIONS_GUIDE = {
       paragraphs: [
         'Goodboy runs the Claude Code you already have, signed in with your own plan. You write the goal, it starts the agents in their own worktrees, and it tells you when one needs you.',
       ],
+      figure: GUIDE_CAPTURES.desk,
       items: [
         {
           id: 'session-per-goal',

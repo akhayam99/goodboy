@@ -6,6 +6,11 @@ import { captureSources } from '../lib/captureSources';
 type Props = {
   readonly capture: CaptureImage;
   readonly isHero?: boolean;
+  readonly maxPx?: number;
+};
+
+type FrameStyle = CSSProperties & {
+  readonly '--shot-w': string;
 };
 
 type CropStyle = CSSProperties & {
@@ -16,9 +21,9 @@ type CropStyle = CSSProperties & {
   readonly '--bw': number;
 };
 
-export const Capture = ({ capture, isHero = false }: Props) => {
+export const Capture = ({ capture, isHero = false, maxPx }: Props) => {
   const { crop } = capture;
-  const { src, srcSet, sizes } = captureSources({ capture });
+  const { src, srcSet, sizes } = captureSources({ capture, maxPx });
   const style: CropStyle = {
     '--cx': crop.x,
     '--cy': crop.y,
@@ -27,8 +32,15 @@ export const Capture = ({ capture, isHero = false }: Props) => {
     '--bw': crop.bw,
   };
 
+  const frameStyle: FrameStyle = { '--shot-w': `${crop.bw}px` };
+
   return (
-    <div className="capture" data-reveal="" data-hero-capture={isHero ? '' : undefined}>
+    <div
+      className="capture"
+      style={frameStyle}
+      data-reveal=""
+      data-hero-capture={isHero ? '' : undefined}
+    >
       <div className="captureShot" style={style}>
         <img
           src={src}
