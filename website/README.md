@@ -219,7 +219,7 @@ is too long.
   Two guides never answer the same question; sharpen one or merge them. The
   `updated` date moves only when that guide's content changes, never in a sweep.
   Under the lead every guide and the ADE page show who wrote it and when
-  (`GuideByline`), with the name from `src/lib/AUTHOR.ts`, the same source as
+  (`GuideByline`), with the name from `website/src/lib/AUTHOR.ts`, the same source as
   the meta author and the JSON-LD author.
   Word count, keyword repetition and an exact-match H1 do nothing; a guide is
   as long as its answer.
