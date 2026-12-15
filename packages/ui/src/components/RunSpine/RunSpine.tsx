@@ -2,8 +2,9 @@ import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { cn } from '../../cn';
 import { useEscapeLayer } from '../../useEscapeLayer';
 import { SpineRow } from './SpineRow';
-import { SPINE_GUTTER_PX, SPINE_STROKE_PX } from './spineLayout';
+import { SpineLanes } from './SpineLanes';
 import { spineGeometryOf } from './spineGeometryOf';
+import { spineHeadOf } from './spineHeadOf';
 import { spineKeyTargetOf } from './spineKeyTargetOf';
 import type { SpineOpenParams, SpineRowData } from './spineTypes';
 import { useSpineRowYs } from './useSpineRowYs';
@@ -16,19 +17,9 @@ export type RunSpineProps = {
   readonly className?: string;
 };
 
-type HeadParams = {
-  readonly list: HTMLElement;
-  readonly id: string;
-};
-
 type KeyDownParams = {
   readonly event: KeyboardEvent<HTMLUListElement>;
 };
-
-const spineHeadOf = ({ list, id }: HeadParams) =>
-  Array.from(list.querySelectorAll<HTMLElement>('[data-spine-head]')).find(
-    (head) => head.dataset.spineHead === id,
-  ) ?? null;
 
 export const RunSpine = ({ label, rows, openId, onOpenChange, className }: RunSpineProps) => {
   const listRef = useRef<HTMLDivElement>(null);
@@ -95,27 +86,7 @@ export const RunSpine = ({ label, rows, openId, onOpenChange, className }: RunSp
 
   return (
     <div ref={listRef} className={cn('relative', className)}>
-      <svg
-        aria-hidden
-        data-spine-lanes=""
-        width={SPINE_GUTTER_PX}
-        height={height}
-        className="pointer-events-none absolute left-0 top-0 overflow-visible"
-      >
-        {paths.map((path) => (
-          <path
-            key={path.key}
-            data-spine-path={path.kind}
-            data-spine-merged={path.isMerged}
-            d={path.d}
-            fill="none"
-            strokeWidth={SPINE_STROKE_PX}
-            strokeLinecap="round"
-            strokeDasharray={path.isDashed ? '3 3' : undefined}
-            className={path.kind === 'trunk' ? 'stroke-border-strong' : 'stroke-faint-foreground'}
-          />
-        ))}
-      </svg>
+      <SpineLanes paths={paths} height={height} />
       <ul
         aria-label={label}
         onKeyDown={(event) => handleKeyDown({ event })}
