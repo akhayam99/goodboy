@@ -576,10 +576,10 @@ describe('mount path guards', () => {
   });
 });
 
-describe('listSessionMounts for removed mounts', () => {
-  it('lists only the mounts whose branch and folder are gone', async () => {
+describe('listSessionMounts for detached mounts', () => {
+  it('lists the mounts that are no longer attached, whatever their disk state', async () => {
     const db = await seed();
-    for (const id of ['wt-live', 'wt-gone']) {
+    for (const id of ['wt-live', 'wt-removed', 'wt-missing', 'wt-unchecked']) {
       await insertSessionWorktree(db, {
         id,
         sessionId,
@@ -589,13 +589,23 @@ describe('listSessionMounts for removed mounts', () => {
         createdAt: Date.now(),
       });
     }
-    await db.execute(
-      "UPDATE session_worktrees SET worktree_path = NULL, is_attached = 0, disk_state = 'removed' WHERE id = 'wt-gone'",
-    );
+    for (const [id, diskState] of [
+      ['wt-removed', 'removed'],
+      ['wt-missing', 'missing'],
+      ['wt-unchecked', 'unchecked'],
+    ] as const) {
+      await db.execute(
+        `UPDATE session_worktrees SET worktree_path = NULL, is_attached = 0, disk_state = '${diskState}' WHERE id = '${id}'`,
+      );
+    }
 
-    const removed = await listSessionMounts({ db, sessionIds: [sessionId, otherSessionId] });
+    const detached = await listSessionMounts({ db, sessionIds: [sessionId, otherSessionId] });
 
-    expect(removed.map((mount) => mount.id)).toEqual(['wt-gone']);
+    expect(detached.map((mount) => mount.id).sort()).toEqual([
+      'wt-missing',
+      'wt-removed',
+      'wt-unchecked',
+    ]);
     expect(await listSessionMounts({ db, sessionIds: [] })).toEqual([]);
   });
 });
