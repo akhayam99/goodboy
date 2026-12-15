@@ -59,4 +59,4 @@ saw an image and did nothing leave it as it was.
 `attachments.sqlite.test.ts` runs each transition (explicit pass, open only, a plan
 step, resolved on addressed plus success, unchanged after a failed or stopped run,
 a reading role, `not_relevant`, silence, reopen, reload);
-`AutoDockAttachments.test.tsx` and `AutoChildBrief/index.test.tsx` hold the screen.
+`AutoDockAttachments/index.test.tsx` and `AutoChildBrief/index.test.tsx` hold the screen.
