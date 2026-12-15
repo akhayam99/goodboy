@@ -11,7 +11,7 @@ import { brandId, type ArtifactId, type MessageAttachment } from '@goodboy/types
 import { isRecord } from '@goodboy/types/helpers';
 import type { LaunchSnapshotItem } from '../../../../features/auto/chat/launchSnapshotOf';
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
-import { userImagesOf } from '../userImagesOf';
+import { childAttachmentsOf } from '../attachments/childAttachmentsOf';
 import type { AgentVerbContext } from '../verbContext';
 import { childRowsOf } from './childRowsOf';
 
@@ -180,7 +180,7 @@ export const launchSnapshotFor = async ({
 }: Params): Promise<LaunchSnapshot> => {
   const accepted = await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['accepted'] });
   const rows = childRowsOf({ accepted, tree, delegation });
-  const images = userImagesOf({ rows });
+  const { attached: images } = await childAttachmentsOf({ db: ctx.db, tree, delegation });
   const artifacts = await Promise.all(
     artifactRefsOf({ request: delegation.request }).map((ref) => artifactEntryOf({ ctx, ref })),
   );

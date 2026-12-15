@@ -1,5 +1,6 @@
 import {
   AUTO_WITHDRAWN_REASON,
+  attachmentStateOf,
   autoBudgetOf,
   isRefusalPayload,
   isUserPayload,
@@ -24,6 +25,7 @@ import type { SessionId } from '@goodboy/types';
 import { delegationClosedOf } from '../../../features/auto/delegationClosedOf';
 import { readAutoLevel } from '../../runtime/auto/level/readAutoLevel';
 import { readRunGuide } from '../../runtime/runGuide/readRunGuide';
+import { readAttachmentLedger } from '../../runtime/auto/attachments/readAttachmentLedger';
 import { userImagesOf } from '../../runtime/auto/userImagesOf';
 import { deliveredResultsOf } from './deliveredResultsOf';
 import { hiddenChildIdsOf } from './hiddenChildIdsOf';
@@ -143,6 +145,7 @@ export const readAutoTreeViews = async ({
         snapshots,
         runSlots,
         guide,
+        ledger,
       ] = await Promise.all([
         listAutoDelegations({ db, treeId: tree.id }),
         listGoneAutoChildIds({ db, treeId: tree.id, sessionId }),
@@ -156,6 +159,7 @@ export const readAutoTreeViews = async ({
         listAutoLaunchSnapshotsOfTree({ db, treeId: tree.id }),
         readAutoRunSlots({ db, treeId: tree.id }),
         readRunGuide({ db, treeId: tree.id }),
+        readAttachmentLedger({ db, tree }),
       ]);
       const discardedChildIds = delegations
         .filter((delegation) => delegationClosedOf({ delegation })?.as === 'discarded')
@@ -200,6 +204,15 @@ export const readAutoTreeViews = async ({
         rootAsk,
         level,
         grantAsks,
+        attachments: ledger.candidates.map((attachment) => ({
+          id: attachment.id,
+          fileName: attachment.fileName,
+          state: attachmentStateOf({
+            attachment,
+            resolvedIds: ledger.resolvedIds,
+            plannedIds: ledger.plannedIds,
+          }),
+        })),
         launchSnapshots: Object.fromEntries(
           snapshots.map((row) => [String(row.delegationId), row.launchSnapshot]),
         ),

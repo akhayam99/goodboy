@@ -17,6 +17,7 @@ import {
   type NewAutoOutbox,
 } from '@goodboy/db';
 import { brandId, type ArtifactId, type AutoOutboxId } from '@goodboy/types';
+import { resolveAddressedAttachments } from './attachments/resolveAddressedAttachments';
 import { attemptEnvelope, delegationRoleOf, isArtifactRole } from './attemptEnvelope';
 import { attemptClosingOf } from './closeNudge/attemptClosingOf';
 import { nudgeToClose } from './closeNudge/nudgeToClose';
@@ -356,6 +357,14 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
   if (settled.kind !== 'settled') {
     return { kind: 'dropped', reason: settled.reason };
   }
+  await resolveAddressedAttachments({
+    ctx,
+    tree,
+    delegation,
+    attempt,
+    closing,
+    isSuccess: outcome === 'completed' && closing.envelope.verdict === 'ok',
+  });
   if (publish?.state === 'pushing') {
     await pushSettledPublish({ ctx, attemptId: attempt.id });
   }

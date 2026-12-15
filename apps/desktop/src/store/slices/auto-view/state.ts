@@ -1,4 +1,4 @@
-import type { AutoLevel } from '@goodboy/core/auto';
+import type { AttachmentState, AutoLevel } from '@goodboy/core/auto';
 import type {
   AutoArtifactLedgerRow,
   AutoDelegation,
@@ -16,6 +16,12 @@ import type {
   OutcomeLine,
 } from '@goodboy/core/auto';
 import type { AgentId, MessageAttachment, ProviderRunId, SessionId } from '@goodboy/types';
+
+export type AutoAttachmentView = Readonly<{
+  id: string;
+  fileName: string;
+  state: AttachmentState;
+}>;
 
 export type AutoTreeView = Readonly<{
   tree: AutoTree;
@@ -38,6 +44,7 @@ export type AutoTreeView = Readonly<{
   level?: AutoLevel;
   grantAsks?: ReadonlyArray<AutoGrant>;
   launchSnapshots?: Readonly<Record<string, unknown>>;
+  attachments?: ReadonlyArray<AutoAttachmentView>;
 }>;
 
 export type AutoDeliveredArtifact = Readonly<{

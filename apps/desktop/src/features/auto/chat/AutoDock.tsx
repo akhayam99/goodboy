@@ -7,6 +7,7 @@ import { autoTreeWordOf } from '../autoTreeWordOf';
 import { dockPlanOf } from '../dockPlanOf';
 import { planDiscardAskOf } from '../planDiscardAskOf';
 import { askBarsOf } from './askBarOf';
+import { AutoDockAttachments } from './AutoDockAttachments';
 import { AutoDockAsk } from './AutoDockAsk';
 import { AutoDockHold } from './AutoDockHold';
 import { AutoDockLive } from './AutoDockLive';
@@ -109,6 +110,7 @@ export const AutoDock = ({
         />
       )}
       <AutoDockNotes sessionId={sessionId} isUpdatedHidden={isInStrip} />
+      <AutoDockAttachments sessionId={sessionId} view={view} />
       <AutoDockLive sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />
     </div>
   );

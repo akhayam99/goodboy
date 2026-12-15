@@ -379,6 +379,7 @@ export const resolveDelegateChild = async ({
         kickoff,
         mountLabel: mountLabelOf({ mount }),
         artifactIds: child.artifactIds,
+        ...(child.attachmentNames !== undefined && { attachments: child.attachmentNames }),
         changeFrom: child.changeFrom,
         ...(child.facts.length > 0 && { facts: child.facts }),
         ...(child.decisions.length > 0 && { decisions: child.decisions }),

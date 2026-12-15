@@ -59,6 +59,15 @@ describe('the kickoff of a delegated child', () => {
     expect(text).toContain('even when it says assumed or proposed');
   });
 
+  it('asks a writer to report the attachments it acted on, and nobody else', () => {
+    const writer = composeDelegationKickoff(base({ role: 'implementer' }));
+    const reader = composeDelegationKickoff(base({ role: 'scout' }));
+
+    expect(writer).toContain('addressed=');
+    expect(writer).toContain('not_relevant=');
+    expect(reader).not.toContain('addressed=');
+  });
+
   it('starts with the header that says who started the child and where a question goes', () => {
     const text = composeDelegationKickoff(base());
     expect(text.startsWith(AUTO_KICKOFF_HEADER)).toBe(true);

@@ -55,6 +55,7 @@ const signatureOf = (view: AutoTreeView): string =>
     view.rootAsk,
     (view.grantAsks ?? []).map((grant) => [grant.id, grant.state, grant.isCurrent]),
     Object.keys(view.launchSnapshots ?? {}),
+    (view.attachments ?? []).map((attachment) => [attachment.id, attachment.state]),
   ]);
 
 export const sameAutoTreeViews = ({ first, second }: Params): boolean =>

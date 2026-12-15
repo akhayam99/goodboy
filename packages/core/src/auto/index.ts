@@ -302,6 +302,23 @@ export {
 export { verdictWordOf, type VerdictWord } from './envelopeLines';
 
 export {
+  ATTACHMENTS_HEADER,
+  ATTACHMENT_RESOLVER_ROLES,
+  ATTACHMENT_STATES,
+  AUTO_ATTACH_MAX,
+  attachmentStateOf,
+  attachmentsCitedIn,
+  attachmentsForChildOf,
+  attachmentsNamedBy,
+  attachmentsOutlineOf,
+  attachmentsResolvedBy,
+  isAttachmentNamed,
+  type AttachmentReport,
+  type AttachmentSelection,
+  type AttachmentState,
+} from './attachmentStates';
+
+export {
   parseChildClosing,
   type ChildClosing,
   type ChildCompletion,

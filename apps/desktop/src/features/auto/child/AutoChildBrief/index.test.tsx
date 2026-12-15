@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { MessageAttachment } from '@goodboy/types';
 import { aDelegation } from '../../testing/autoViewFixtures';
 import { delegationCardOf } from '../../chat/delegationCardOf';
 import type { GivenSnapshotItem } from '../../chat/launchSnapshotOf';
@@ -15,12 +16,13 @@ const GIVEN: ReadonlyArray<GivenSnapshotItem> = [
 ];
 
 type ShowParams = {
+  readonly images?: ReadonlyArray<MessageAttachment>;
   readonly task: string;
   readonly doneWhen?: string;
   readonly given?: ReadonlyArray<GivenSnapshotItem> | null;
 };
 
-const show = ({ task, doneWhen, given = null }: ShowParams) => {
+const show = ({ task, doneWhen, given = null, images = [] }: ShowParams) => {
   const delegation = aDelegation({ key: 'impl', role: 'implementer', state: 'running' });
   const card = delegationCardOf({
     delegation: {
@@ -33,7 +35,7 @@ const show = ({ task, doneWhen, given = null }: ShowParams) => {
     <AutoChildBrief
       card={card}
       routing={{ provider: card.provider, model: card.model, effort: card.effort, route: null }}
-      images={[]}
+      images={images}
       given={given}
     />,
   );
@@ -70,5 +72,38 @@ describe('the brief at the top of an Auto child page', () => {
     const list = screen.getByRole('list', { name: 'Given to the agent' });
     expect(list.textContent).toContain('Scout result');
     expect(list.textContent).toContain('Retry audit');
+  });
+
+  it('names the first images it received and counts the rest', () => {
+    const images: ReadonlyArray<MessageAttachment> = Array.from({ length: 7 }, (_, index) => ({
+      id: `image-${index}`,
+      kind: 'image',
+      fileName: `northwind-${index}.png`,
+      mimeType: 'image/png',
+      relPath: `northwind-${index}.png`,
+    }));
+    show({ task: 'Fix the retry in payments-api.', images });
+
+    const list = screen.getByRole('list', { name: /Images the .* passed on/ });
+    expect(list.textContent).toContain('northwind-0.png');
+    expect(list.textContent).toContain('northwind-3.png');
+    expect(list.textContent).not.toContain('northwind-4.png');
+    expect(list.textContent).toContain('+3');
+  });
+
+  it('lists no more than a few given files and counts the rest', () => {
+    const given: ReadonlyArray<GivenSnapshotItem> = Array.from({ length: 8 }, (_, index) => ({
+      kind: 'image',
+      ref: `image-${index}`,
+      label: `harborline-${index}.png`,
+      detail: null,
+    }));
+    show({ task: 'Fix the retry in payments-api.', given });
+
+    fireEvent.click(screen.getByRole('button', { name: '8 files given' }));
+    const list = screen.getByRole('list', { name: 'Given to the agent' });
+    expect(list.textContent).toContain('harborline-4.png');
+    expect(list.textContent).not.toContain('harborline-5.png');
+    expect(list.textContent).toContain('+3');
   });
 });

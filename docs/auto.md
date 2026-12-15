@@ -83,6 +83,7 @@ window." on the tail.
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [starting.md](auto/starting.md)                       | **Start a run**, moving an agent to the Lead, rebase conflicts, what a start stores |
 | [messages.md](auto/messages.md)                       | A message to the Lead, the queue above the composer, Send to Lead, files            |
+| [attachments.md](auto/attachments.md)                 | Which images a child gets: open, planned, resolved, and who moves them              |
 | [limits.md](auto/limits.md)                           | The spend limit, No limit, the session cap, money on screen                         |
 | [chat.md](auto/chat.md)                               | The Lead's page, glance line, dock, cards and Overview row                          |
 | [children.md](auto/children.md)                       | A child's line, name, stuck state, result card, page and composer                   |

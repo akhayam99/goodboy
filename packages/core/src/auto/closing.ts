@@ -1,6 +1,7 @@
 import { canonicalizeMarkers } from '../context/canonicalizeMarkers';
 import { extractMarkers, stripControlMarkers } from '../context/marker-parsing';
 import { excerptStepOutput } from '../summarizer/step-output';
+import { EMPTY_ATTACHMENT_REPORT, type AttachmentReport } from './attachmentStates';
 import {
   childEnvelopeOf,
   declaredVerdictOf,
@@ -37,6 +38,7 @@ export type ChildClosing = Readonly<{
   isLegacyBlock: boolean;
   summary: string;
   envelope: ChildEnvelope;
+  attachments: AttachmentReport;
 }>;
 
 const CHILD_REQUEST_MAX_CHARS = 300;
@@ -232,6 +234,7 @@ type Ending = Readonly<{
   returned: ChildReturn | null;
   isLegacyBlock: boolean;
   declared: DeclaredVerdict | null;
+  attachments: AttachmentReport;
 }>;
 
 const NO_ENDING: Ending = {
@@ -239,6 +242,7 @@ const NO_ENDING: Ending = {
   returned: null,
   isLegacyBlock: false,
   declared: null,
+  attachments: EMPTY_ATTACHMENT_REPORT,
 };
 
 type FoundClosing = Readonly<{
@@ -260,6 +264,19 @@ const firstClosingOf = ({ text, childAgentId }: CompletionParams): FoundClosing 
   return null;
 };
 
+type NamesParams = {
+  readonly value: string | undefined;
+};
+
+const ATTACHMENT_NAMES_MAX = 20;
+
+const namesOf = ({ value }: NamesParams): ReadonlyArray<string> =>
+  (value ?? '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name !== '')
+    .slice(0, ATTACHMENT_NAMES_MAX);
+
 const endingOf = ({ text: rawText, childAgentId }: CompletionParams): Ending => {
   const text = canonicalizeMarkers({ text: rawText });
   const first = firstClosingOf({ text, childAgentId });
@@ -273,11 +290,16 @@ const endingOf = ({ text: rawText, childAgentId }: CompletionParams): Ending => 
       returned: null,
       isLegacyBlock: false,
       declared: declaredVerdictOf({ value: first.attrs['verdict'] }),
+      attachments: {
+        addressed: namesOf({ value: first.attrs['addressed'] }),
+        notRelevant: namesOf({ value: first.attrs['not_relevant'] }),
+      },
     };
   }
   return {
     completion: 'blocked',
     declared: null,
+    attachments: EMPTY_ATTACHMENT_REPORT,
     isLegacyBlock: status === LEGACY_BLOCK_STATUS,
     returned: {
       needs: needsOf({ value: first.attrs['needs'] }),
@@ -325,6 +347,7 @@ export const parseChildClosing = ({ text, childAgentId }: CompletionParams): Chi
     returned: ending.returned,
     isLegacyBlock: ending.isLegacyBlock,
     summary: closingSummaryOf({ text, said }),
+    attachments: ending.attachments,
     envelope: childEnvelopeOf({
       lines: proseLinesOf({
         text: stripOutcomeLine({ text: textAfterOutcomeLine({ text }) ?? '' }),

@@ -415,6 +415,8 @@ The plan waits in the dock joined to the message field with **Approve and start 
 
 A message to the Lead takes the same files as the session chat, a PDF included, and the Lead reads them with your words.
 
+An image follows its work. A new agent gets the images that are still open, never the whole chat. Once a plan names an image, only the steps that name it get it. An image is done when an agent that changes files finished its work and said it acted on it, or when you mark it done. A run that stopped or failed, or an agent that only read the image, leaves it open. The dock says how many images are still in play: open it to mark one **done** or **reopen** it.
+
 A message you send while the Lead works waits in one list above the message box, in the order you sent it, until the Lead has read it. Each row reads:
 
 - **Waits for this reply**
