@@ -3,6 +3,8 @@ import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
 import type { AppStore } from '../../../store/store';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
+import { sessionById } from '../../../store/slices/sessions/sessionIndex';
+import { askInputText } from './askInputText';
 
 type AllowArgs = {
   readonly sessionId: SessionId;
@@ -22,6 +24,16 @@ const openAskOf = ({ state, agentId, toolUseId }: AskParams) =>
     turnState: state.agentTurnState[agentId],
   }).find((candidate) => candidate.toolUseId === toolUseId);
 
+type OwnerParams = {
+  readonly state: AppStore;
+  readonly agentId: AgentId;
+};
+
+const agentOf = ({ state, agentId }: OwnerParams) =>
+  Object.values(state.sessionPhaseRuns)
+    .flat()
+    .find((candidate) => candidate.id === agentId);
+
 export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
   command: {
     id: 'lead.allow',
@@ -36,13 +48,27 @@ export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
     risk: 'confirm',
     undo: 'none',
     verb: 'Allow',
-    pre: ({ args, state }) =>
-      openAskOf({ state, agentId: args.agentId, toolUseId: args.toolUseId }) === undefined
+    pre: ({ args, state }) => {
+      const owner = agentOf({ state, agentId: args.agentId });
+      if (owner !== undefined && owner.sessionId !== args.sessionId) {
+        return { reason: 'That request belongs to another session.' };
+      }
+      return openAskOf({ state, agentId: args.agentId, toolUseId: args.toolUseId }) === undefined
         ? { reason: 'That request was already answered.' }
-        : null,
+        : null;
+    },
     describe: ({ args, state }) => {
       const ask = openAskOf({ state, agentId: args.agentId, toolUseId: args.toolUseId });
-      return ask === undefined ? 'Allow the request' : `Allow ${ask.toolName}`;
+      if (ask === undefined) {
+        return 'Allow the request';
+      }
+      const input = askInputText({ input: ask.input });
+      const owner = agentOf({ state, agentId: args.agentId });
+      const goal = sessionById(state.sessions, args.sessionId)?.goal;
+      const what = input === null ? ask.toolName : `${ask.toolName} \`${input}\``;
+      const who = owner === undefined ? '' : ` for ${owner.name}`;
+      const where = goal === undefined ? '' : ` in ${goal}`;
+      return `Allow ${what}${who}${where}`;
     },
     run: async ({ args, env }) => {
       const state = env.getState();

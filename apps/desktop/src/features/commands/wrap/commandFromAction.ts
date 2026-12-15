@@ -24,6 +24,7 @@ type Params<A> = {
   readonly target: (params: ArgsParams<A>) => ObjectTarget;
   readonly describe: (params: CommandReadParams<A>) => string;
   readonly touched: (params: ArgsParams<A>) => ReadonlyArray<TouchedId>;
+  readonly choice?: (params: ArgsParams<A>) => string | null;
 };
 
 type ResolvedParams = {
@@ -50,6 +51,7 @@ export const commandFromAction = <A>({
   target,
   describe,
   touched,
+  choice,
 }: Params<A>): AnyVoiceCommand => {
   const action = actions.find((candidate) => candidate.id === actionId);
   if (action === undefined) {
@@ -87,7 +89,14 @@ export const commandFromAction = <A>({
       describe,
       run: async ({ args: given, env }) => {
         const bound = bindTarget({ state: env.getState(), target: target({ args: given }) });
-        const outcome = (await bound?.run({ actionId, env })) ?? 'unchanged';
+        if (bound === null) {
+          return { isOk: false, reason: GONE };
+        }
+        const outcome = await bound.run({
+          actionId,
+          env,
+          choice: choice?.({ args: given }) ?? null,
+        });
         return outcome === 'done'
           ? { isOk: true, touched: touched({ args: given }) }
           : { isOk: false, reason: 'Nothing changed.' };

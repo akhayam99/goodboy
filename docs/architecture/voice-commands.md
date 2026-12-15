@@ -16,10 +16,13 @@ runs commands, and only commands.
   `place`, `text`, `number`, `money`, `choice` and the rest). An object argument
   arrives as `{ spoken }` or `{ from: "stepN" }` and reaches `run` as ids,
   through the `ResolveArgs` port. A command never reads a name.
-- **Risk** is derived by `riskOf`, the strictest of three: what the command
+- **Risk** is derived by `riskOf`, the strictest of four: what the command
   declares, the floor of its effect (delete, host, send, permission and spend
-  are always `confirm`), and the floor of a wrapped registry action (a
-  `confirm` or a `danger` group is `confirm` unless the action has Undo).
+  are always `confirm`), the floor of a wrapped registry action (a `confirm` or
+  a `danger` group is `confirm` unless the action has Undo), and the floor of
+  its id: a push, force, merge, delete, remove, send, message, answer, allow,
+  raise or close verb, or `createPullRequest`, is `confirm` whatever the
+  command declares and whether or not it has Undo.
 - **Undo** is `toast` (the wrapped action already registered one on the undo
   stack), `{ inverse }` (the outcome carries the arguments of the inverse
   command) or `none`.
@@ -40,17 +43,20 @@ A command that depends on the state it finds can also ask at run time
 
 ## How a plan runs
 
-`startPlan` stores the plan, reads the screen once, and `runVoicePlan` walks the
+`startPlan` makes the plan id, stores the plan, reads the screen once, and `runVoicePlan` walks the
 steps one by one. For each step it resolves the arguments once and keeps the
 ids on the step, checks `pre`, pauses on `needs` for a clarify or a confirm,
 then runs through `commitAfterConfirm`. A confirm command cannot run without an
 explicit `confirmStep`: the executor throws if it is asked to. The first failure
-stops the plan, the later steps are skipped, and `retryStep` reruns only the
-failed step on its stored ids. A retry of a confirm step asks again. A new plan
+stops the plan and the later steps are skipped. `retryStep` reruns the failed
+step on its stored ids, then puts back the steps the failure skipped and
+continues with them. A retry of a confirm step asks again, and a confirm step in
+the tail asks too. Steps that `cancelPlan` skipped stay skipped. A new plan
 or `cancelPlan` invalidates the claim of the old one: steps that have not
 started are skipped, a step that is running finishes and reports into the
 history. Every action names its plan id and step index, and an answer for an
-old plan id is dropped.
+old plan id is dropped. A step shows `running` only while its command runs: a
+cancel during the resolve skips it.
 
 The history is written after each outcome through `writeHistory`, the one
 function that owns its storage. `undoHistoryEntry` undoes an entry through the
@@ -58,11 +64,12 @@ undo stack.
 
 ## The map is covered by a test
 
-`commandMap.coverage.test.ts` lists every registry action, destination, menu id
-and shortcut. Each is mapped, listed in `commandMap.exclusions.json` with a
-reason, or listed in `command-map-pending.baseline.json`. A new one in none of
-the three fails. The pending file only shrinks: a key that gets a command must
-leave it.
+`commandMap.coverage.test.ts` lists every plain registry action, every kind
+that builds actions from facts (`adapted:<noun>`), destination, menu id and
+shortcut. Each is mapped, listed in `commandMap.exclusions.json` with a reason
+from a fixed list, or listed in `command-map-pending.baseline.json`. A new one
+in none of the three fails. `pnpm check:baselines` keeps the pending file from
+growing: a key that gets a command must leave it.
 
 ## Under the hood
 

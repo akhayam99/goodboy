@@ -33,5 +33,5 @@ export const pickCandidate =
         picked: { ...step.picked, [pending.argName]: candidate.value },
       },
     });
-    await runVoicePlan({ set, get, planId, fromIndex: stepIndex, isSingle: false, run });
+    await runVoicePlan({ set, get, planId, fromIndex: stepIndex, run });
   };

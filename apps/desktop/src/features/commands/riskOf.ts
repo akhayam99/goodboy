@@ -43,6 +43,28 @@ const riskOfEffect = ({ effect, hasUndo }: EffectParams): CommandRisk => {
 const strictest = ({ risks }: RisksParams): CommandRisk =>
   risks.reduce((worst, risk) => (STRICTNESS[risk] > STRICTNESS[worst] ? risk : worst));
 
+const CONFIRM_WORDS: ReadonlySet<string> = new Set([
+  'push',
+  'force',
+  'merge',
+  'delete',
+  'remove',
+  'send',
+  'message',
+  'answer',
+  'allow',
+  'raise',
+  'close',
+]);
+
+const CONFIRM_SEGMENTS: ReadonlySet<string> = new Set(['createPullRequest']);
+
+const verbFloorOf = ({ command }: Params): CommandRisk => {
+  const segment = command.id.split('.').at(-1) ?? '';
+  const word = /^[a-z]+/.exec(segment)?.[0] ?? '';
+  return CONFIRM_WORDS.has(word) || CONFIRM_SEGMENTS.has(segment) ? 'confirm' : 'read';
+};
+
 const sourceFloorOf = ({ command }: Params): CommandRisk => {
   const { source } = command;
   if (source.kind !== 'action') {
@@ -59,5 +81,6 @@ export const riskOf = ({ command }: Params): CommandRisk =>
       command.risk,
       riskOfEffect({ effect: command.effect, hasUndo: command.undo !== 'none' }),
       sourceFloorOf({ command }),
+      verbFloorOf({ command }),
     ],
   });
