@@ -1,34 +1,26 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { Button } from '@goodboy/ui';
 import type { PendingConfirm } from '../../../commands/plan';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { NAMES } from '../../../../shared/utils/names';
+import { useFocusReturn } from '../../hooks/useFocusReturn';
 
 type Props = {
   readonly confirm: PendingConfirm;
+  readonly isSpoken: boolean;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
 };
 
-export const ConfirmCard = ({ confirm, onConfirm, onCancel }: Props) => {
+export const ConfirmCard = ({ confirm, isSpoken, onConfirm, onCancel }: Props) => {
   const confirmRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    confirmRef.current?.focus();
-  }, []);
+  useFocusReturn({ target: () => confirmRef.current });
 
   return (
     <div
       role="group"
       aria-label={confirm.text}
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape') {
-          return;
-        }
-        event.preventDefault();
-        event.stopPropagation();
-        onCancel();
-      }}
+      data-voice-confirm=""
       className="flex min-w-0 flex-col gap-default rounded-lg bg-subtle p-default"
     >
       <p className="text-ui text-foreground">{confirm.text}</p>
@@ -42,11 +34,11 @@ export const ConfirmCard = ({ confirm, onConfirm, onCancel }: Props) => {
         >
           {confirm.verb}
         </Button>
-        <Button variant="quiet" size="sm" aria-label={NAMES.cancelVoiceStep} onClick={onCancel}>
+        <Button variant="quiet" size="sm" aria-label={NAMES.cancelVoiceSteps} onClick={onCancel}>
           Cancel
         </Button>
         <span className="text-meta text-faint-foreground">
-          Say yes or press Enter. Esc cancels.
+          {isSpoken ? 'Say yes or press Enter. Esc cancels.' : 'Press Enter. Esc cancels.'}
         </span>
       </div>
     </div>

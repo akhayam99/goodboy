@@ -1,5 +1,7 @@
 export type VoiceLanguage = 'auto' | 'it' | 'en' | 'es' | 'fr' | 'de';
 
+export type MicPermission = 'granted' | 'denied' | 'undetermined';
+
 export type VoiceMicState = 'ready' | 'listening' | 'working' | 'blocked' | 'downloading';
 
 export type VoiceFaultKind =
@@ -27,4 +29,8 @@ export type VoiceTranscript = {
 
 export type VoiceMicStatePayload = {
   readonly state: VoiceMicState;
+};
+
+export type VoiceLevelPayload = {
+  readonly level: number;
 };

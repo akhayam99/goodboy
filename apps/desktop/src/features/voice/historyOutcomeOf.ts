@@ -19,7 +19,17 @@ type TextParams = {
 
 export const NOT_UNDERSTOOD = 'No command matches these words';
 
-const verbOf = ({ step }: StepParams): string => step.text.split(' ')[0] ?? step.text;
+const idWordsOf = ({ text }: TextParams): string =>
+  text.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+
+const upperFirst = ({ text }: TextParams): string =>
+  `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+const stepObjectOf = ({ step }: StepParams): string =>
+  idWordsOf({ text: step.commandId.split('.')[0] ?? step.commandId });
+
+const stepActionOf = ({ step }: StepParams): string =>
+  idWordsOf({ text: step.commandId.split('.').at(-1) ?? step.commandId });
 
 const clauseOf = ({ text }: TextParams): string => {
   const trimmed = text.trim().replace(/\.$/, '');
@@ -39,9 +49,20 @@ const stoppedOf = ({ steps }: Pick<Params, 'steps'>): string => {
 const isUndoable = ({ step }: StepParams): boolean =>
   step.inverse !== null || (step.undoId ?? null) !== null;
 
+const isLasting = ({ step }: StepParams): boolean =>
+  step.touched.some((touched) => touched.kind !== 'place');
+
+const undoneOf = ({ steps }: Pick<Params, 'steps'>): string => {
+  const undone = steps.find((step) => step.status === 'undone');
+  const kept = steps.find((step) => step.status === 'done' && isLasting({ step }));
+  const restored =
+    undone === undefined
+      ? 'Undone'
+      : `${upperFirst({ text: stepObjectOf({ step: undone }) })} restored`;
+  return kept === undefined ? restored : `${restored} · The ${stepActionOf({ step: kept })} stays`;
+};
+
 export const historyOutcomeOf = ({ status, steps }: Params): string => {
-  const done = steps.filter((step) => step.status === 'done');
-  const kept = done.find((step) => !isUndoable({ step }));
   if (status === 'stopped') {
     return 'Stopped when Goodboy quit';
   }
@@ -49,14 +70,16 @@ export const historyOutcomeOf = ({ status, steps }: Params): string => {
     return stoppedOf({ steps });
   }
   if (status === 'undone') {
-    return kept === undefined ? 'Undone' : `Undone · ${verbOf({ step: kept })} stays`;
+    return undoneOf({ steps });
   }
+  const done = steps.filter((step) => step.status === 'done');
   if (status === 'running') {
     return `Step ${Math.min(done.length + 1, steps.length)} of ${steps.length}`;
   }
+  const kept = done.find((step) => !isUndoable({ step }) && isLasting({ step }));
   const count = `${done.length} ${done.length === 1 ? 'step' : 'steps'} done`;
   const hasUndo = done.some((step) => isUndoable({ step }));
   return hasUndo && kept !== undefined
-    ? `${count} · ${verbOf({ step: kept })} cannot be undone`
+    ? `${count} · ${upperFirst({ text: stepActionOf({ step: kept }) })} cannot be undone`
     : count;
 };

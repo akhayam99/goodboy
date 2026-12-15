@@ -4,19 +4,21 @@ Say or type what you want done, check the steps, confirm and undo.
 
 ### The Voice page
 
-Voice sits after Calendar in the left column, in the Go menu and in Search or run. The head shows the mic state in a word, with a dot: Ready, Listening, Working, Microphone blocked or Speech model downloading. Beside it, the speech language reads **Auto · Italian** once Goodboy has heard you. Its menu sets Auto, English, Italian, Spanish, French or German.
+Voice sits after Calendar in the left column, in the Go menu and in Search or run. The head shows the mic state in a word, with a dot: Ready, Listening, Working, Microphone blocked or Speech model downloading. Beside it, the speech language reads **Auto · Italian** once Goodboy has heard you. Its menu sets Auto, English, Italian, Spanish, French or German. Goodboy keeps your choice after a restart. It is separate from the meetings language.
 
 - With nothing said yet, the page shows example phrases by area. Click one to put it in the box.
-- **See every command** lists what the voice can run, with the count in its name.
-- **Earlier** keeps one row per phrase, newest first, with what happened and one action: **Undo**, **Retry** or none. An undone phrase says **Undone**.
+- **See every command** lists what the voice can run, with the count in its name, and a search above the list.
+- **Earlier** keeps one row per phrase, newest first, with what happened and one action: **Undo**, **Retry** or none. A finished phrase says what cannot be undone. An undone phrase says **Undone** and what came back, such as **Theme restored**.
 
 ### Hold to talk
 
 Hold **⌥ Space** anywhere in the app. Goodboy opens the Voice page and listens while you hold. Let go to send. On the page you can also hold the round mic button, with the mouse or with Space or Enter when it has focus.
 
-- Your words show as you speak. The last two words stay grey until Goodboy is sure of them.
-- You can type instead. Enter sends the line, Esc clears it.
-- When macOS blocks the microphone, the page says so and **Open System Settings** opens the Microphone pane. Typing still works.
+- Your words show as you speak, with a level bar under them. The last two words stay grey until Goodboy is sure of them. Esc while you hold drops what you said, and nothing runs.
+- You can type instead. Enter sends the line, Esc clears it. A typed phrase carries a **Typed** tag.
+- Your phrase stays in the box. When it did not work, click the box to fix it and press Enter again.
+- While a phrase runs, the head says Working.
+- When macOS blocks the microphone, the page says so and **Open System Settings** opens the Microphone pane. When you come back to Goodboy with the microphone allowed, the head says Ready again. Typing works all along.
 - While the speech model downloads, the mic waits and typing works.
 - The sound never leaves your Mac and is never saved.
 
@@ -24,18 +26,21 @@ Hold **⌥ Space** anywhere in the app. Goodboy opens the Voice page and listens
 
 **What I understood** lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
 
-- When a name fits more than one thing, Goodboy asks which one and numbers the choices. Press **1**, **2** or **3**, or say the number.
-- A step that merges, sends, deletes or spends waits for you. The card has one button that says what it does, and **Cancel**. Enter confirms and Esc cancels.
-- A failed step says why in plain words, and **Retry** runs only that step again. The steps after it are skipped.
-- **Undo** on a finished phrase undoes its steps in reverse order. It still works after a restart, as long as what it changed is still there.
+- Each step shows what it acts on in small, such as the project of a session.
+- When a name fits more than one thing, Goodboy asks which one and numbers the choices. Press **1**, **2** or **3** anywhere on the page. Esc cancels the question.
+- A step that merges, sends, deletes or spends waits for you. The card has one button that says what it does, and **Cancel**. Enter confirms and Esc cancels, wherever the focus is on the page. Focus goes back where it was when the card closes.
+- While steps run, **Stop** or Esc stops the steps that have not started yet.
+- A failed step says why in plain words. **Retry** runs the failed step again, then the steps after it. A step that needs you still waits for you.
+- **Undo** on a finished phrase undoes its steps in reverse order. ⌘Z undoes the same thing, and after either one the row says **Undone**. It still works after a restart, as long as what it changed is still there.
 
 ## Under the hood
 
 This part is for contributors and agents who change the feature.
 
 - Page: `VoiceStudio` and `VoicePage` in `apps/desktop/src/features/voice/components/`, a `column` page named `voice` in `packages/ui/src/frameGeometry.ts`. The place is `voice` in `DESTINATIONS`, the Go menu row is `menu.voice`, and `CHORD_PLACE_ORDER` leaves it without a ⌃ chord.
-- One controller: `VoiceControlBridge` in `ShellBridges` mounts `useVoiceControl` once. It loads the history and registers the `voice.talk` hold through `useVoiceTalkKey`. A press opens the page and calls `voiceListen`. It listens to `voice-transcript` and `voice-mic-state` on its own window (`listenVoiceEvents`) and hands each transcript to `hearTranscript`. Faults map through `voiceFaultOf`. The mic button shares the same hold through `voiceTalkPort`.
+- One controller: `VoiceControlBridge` in `ShellBridges` mounts `useVoiceControl` once. It loads the history and the `voice.language` setting (`loadVoiceLanguage`), and registers the `voice.talk` hold through `useVoiceTalkKey`. A press opens the page and calls `voiceListen`. While listening, an escape layer aborts the hold. On window focus while blocked, `recheckMicPermission` asks `voice_mic_permission`. It listens to `voice-transcript`, `voice-mic-state` and `voice-level` (at most every 100 ms) on its own window (`listenVoiceEvents`) and hands each transcript to `hearTranscript`. Faults map through `voiceFaultOf`. The mic button shares the same hold through `voiceTalkPort`.
 - Words in: partials land in `voiceHearPartial` with the last two words apart. A final goes to `submitUtterance` with `source: 'voice'`; the box sends `source: 'typed'`. The vocabulary sent to the speech helper comes from `vocabularyOf`.
-- Steps: `PlanView`, `PlanStepItem`, `ClarifyBlock` (listbox, keys 1 to n) and `ConfirmCard` (focus on the verb, `actionIntentOf` for its intent). Mic words come from `micLookOf`, step words from `stepLookOf`, the count from `commandCountOf`, the row action from `historyActionOf`.
+- Steps: `PlanView`, `PlanStepItem`, `ClarifyBlock` (buttons with `role="option"`) and `ConfirmCard` (focus on the verb, `actionIntentOf` for its intent), both through `useFocusReturn`. Page keys come from `pageKeyOf`, Esc from one escape layer on the page. Mic words come from `micWordOf` and `micLookOf`, step words from `stepLookOf`, the target line from `stepTargetOf`. Area names come from `voiceAreaNameOf`, the count from `commandCountOf`, the list from `commandRowsOf`. The row action comes from `historyActionOf`, the row text from `historyOutcomeOf`. The spoken half of the hints shows only when `isSpokenControlOn` finds `voice.confirm` in the map.
+- Undo: `registerUndo` wraps the stack entry so ⌘Z and the row Undo both mark the step through `markStepsUndone`. A row whose undo id left the stack never falls back to its inverse in the same session.
 - History: the `voice_history` table, read and written only by `@goodboy/db/voice-history`, one row per phrase with its steps and their inverse calls. No audio is stored. See [voice commands](../architecture/voice-commands.md).
 - Tests: `VoicePage.sqlite.test.tsx`, `hearTranscript.sqlite.test.ts`, `voiceHistory.sqlite.test.ts`, and the `voice-*` scenes in `MockScene/scenes/surfaces/voice/`.

@@ -5,12 +5,13 @@ import { StepGlyph } from './StepGlyph';
 
 type Props = {
   readonly step: PlanStep;
+  readonly text: string;
   readonly meta: string | null;
   readonly action: ReactNode;
   readonly children?: ReactNode;
 };
 
-export const StepRow = ({ step, meta, action, children }: Props) => {
+export const StepRow = ({ step, text, meta, action, children }: Props) => {
   const look = stepLookOf({ status: step.status });
   return (
     <li data-voice-step={step.status} className="flex min-w-0 flex-col gap-default py-2">
@@ -20,9 +21,7 @@ export const StepRow = ({ step, meta, action, children }: Props) => {
         </span>
         <StepGlyph status={step.status} />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-ui text-foreground">
-            {step.describe ?? step.commandId}
-          </span>
+          <span className="truncate text-ui text-foreground">{text}</span>
           {meta === null ? null : (
             <span className="truncate text-meta text-muted-foreground">{meta}</span>
           )}
