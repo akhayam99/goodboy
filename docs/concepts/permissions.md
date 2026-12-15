@@ -79,6 +79,18 @@ a send that never starts leaves the ask open.
   counts. Every decision and settled turn sends `agent-turn` on
   `goodboy:data-changed`, and the other windows refresh and drain.
 
+### Pressing an answer
+
+`usePermissionAsk` is the one hook of the docked ask, the inline ask and the
+home and overview verbs. The pressed button shows `isBusy` at once, the other
+actions are disabled, and a second press while one is in flight is ignored
+(`isInFlight`). A docked ask shows its buttons disabled for its first 400 ms
+(`ASK_SETTLE_MS`) instead of dropping a press silently. A refused answer keeps
+the ask with one error (a `ReportedError` is not reported twice) and a press
+works again. A landed answer collapses the ask to a line such as `Allowed: gh api
+graphql -f query=…` (the command on one line, clipped, or the file path). To a Lead child that is mid-turn the answer waits for the turn to settle
+([auto/children.md](../auto/children.md#talking-to-a-child)).
+
 ### Several asks and owed answers
 
 Several asks of one agent are answered in turn (the dock shows `1 of 2`). An

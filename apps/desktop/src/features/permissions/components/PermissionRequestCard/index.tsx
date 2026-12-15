@@ -13,10 +13,10 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { TranscriptShell } from '../../../chat/components/TranscriptShell';
 import { AppMenuList } from '../../../actions/AppMenuList';
 import { formatRequestInput } from '../../formatRequestInput';
-import { AgentComposer } from '../../../../shared/components/AgentComposer';
 import { useAgentFiles } from '../../../../shared/hooks/useAgentFiles';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
+import { DenyReasonPanel } from './DenyReasonPanel';
 import { PermissionDockAsk } from './PermissionDockAsk';
 import { askedCommandOf } from './askedCommandOf';
 import { usePermissionAsk } from '../../hooks/usePermissionAsk';
@@ -136,36 +136,15 @@ export const PermissionRequestCard = ({
             />
           )}
           {overflowView === 'denyReason' && (
-            <div className="flex flex-col gap-tight p-default">
-              <AgentComposer
-                kind="document"
-                label="Why you deny it"
-                text={denyReason}
-                onTextChange={setDenyReason}
-                attach="files"
-                files={denyFiles}
-                placeholder="Say why, so it doesn't try again this way"
-                minRows={2}
-                maxRows={4}
-                className="w-full bg-elevated"
-                textClassName="text-meta"
-              />
-              <div className="flex justify-end gap-2">
-                <Button variant="ghost" size="sm" disabled={ask.isBusy} onClick={closeOverflow}>
-                  Cancel
-                </Button>
-                <Button
-                  variant="ghost-danger"
-                  size="sm"
-                  disabled={ask.isBusy}
-                  onClick={() =>
-                    ask.deny({ reason: denyReason, attachments: denyFiles.attachments })
-                  }
-                >
-                  Deny
-                </Button>
-              </div>
-            </div>
+            <DenyReasonPanel
+              reason={denyReason}
+              files={denyFiles}
+              isBusy={ask.isBusy}
+              isDenying={ask.pending === 'deny'}
+              onReasonChange={setDenyReason}
+              onCancel={closeOverflow}
+              onDeny={() => ask.deny({ reason: denyReason, attachments: denyFiles.attachments })}
+            />
           )}
         </AnchoredPopover>
       )}
@@ -193,6 +172,7 @@ export const PermissionRequestCard = ({
         isMessageTyped={isMessageTyped}
         canAct={ask.canAct}
         isBusy={ask.isBusy}
+        pending={ask.pending}
         alwaysAllowLabel={ask.alwaysAllowLabel}
         openAsker={openAsker}
         moreActions={moreActions}
@@ -213,9 +193,9 @@ export const PermissionRequestCard = ({
       <div className="flex flex-wrap items-center gap-2">
         <Lock size={ICON_SIZE.control} aria-hidden className={warningTint.icon} />
         <span className="text-heading text-foreground">{ask.title}</span>
-        {ask.isResolved ? (
-          <span className="ml-auto text-meta text-muted-foreground">Resolved</span>
-        ) : null}
+        {ask.resolvedLine === null ? null : (
+          <span className="ml-auto text-meta text-muted-foreground">{ask.resolvedLine}</span>
+        )}
       </div>
       {preview}
       {ask.modeLabel !== null && (
@@ -225,13 +205,19 @@ export const PermissionRequestCard = ({
       )}
       {ask.canAct && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" disabled={ask.isBusy} onClick={ask.allow}>
+          <Button
+            size="sm"
+            disabled={ask.isBusy}
+            isBusy={ask.pending === 'allow'}
+            onClick={ask.allow}
+          >
             Allow and continue
           </Button>
           <Button
             variant="secondary"
             size="sm"
             disabled={ask.isBusy}
+            isBusy={ask.pending === 'alwaysAllow'}
             onClick={() => void ask.alwaysAllow({ scope: 'workspace' })}
           >
             {ask.alwaysAllowLabel}
@@ -240,6 +226,7 @@ export const PermissionRequestCard = ({
             variant="ghost"
             size="sm"
             disabled={ask.isBusy}
+            isBusy={ask.pending === 'deny'}
             onClick={() => ask.deny({ reason: '' })}
             className="text-danger hover:text-danger"
           >

@@ -109,7 +109,7 @@ describe('the narrow tool head scenes', () => {
   });
 
   it.each(['tool-heads-narrow', 'tool-heads-narrow-dark'])(
-    'keeps each narrow head to its title, its menu and Close (%s)',
+    'keeps each narrow head to its tab, its menu and Close, with the dock keys in the menu (%s)',
     async (id) => {
       mount({ id });
 
@@ -126,6 +126,10 @@ describe('the narrow tool head scenes', () => {
       expect(within(terminalHead).queryByRole('button', { name: 'Open full page' })).toBeNull();
       within(terminalHead).getByRole('button', { name: /^More on / });
       within(terminalHead).getByRole('button', { name: 'Close' });
+      expect(within(terminalHead).queryByRole('button', { name: /^Move to|Maximize/ })).toBeNull();
+      expect(within(terminalHead).queryByRole('button', { name: 'Run a script' })).toBeNull();
+      within(terminalHead).getByRole('button', { name: 'New terminal' });
+      within(terminalHead).getByRole('tab');
 
       const browser = paneOf({ id: 'browser' });
       await within(browser).findByRole('button', { name: /^Edit address/ }, WAIT);
@@ -133,6 +137,8 @@ describe('the narrow tool head scenes', () => {
       within(browser).getByRole('button', { name: 'Console' });
       within(browser).getByRole('button', { name: 'Page menu' });
       within(browser).getByRole('button', { name: 'Close' });
+      expect(within(browser).queryByRole('button', { name: /^Move to|Maximize/ })).toBeNull();
+      within(browser).getByRole('button', { name: 'More actions' });
       expect(screen.queryAllByRole('tooltip')).toHaveLength(0);
     },
   );

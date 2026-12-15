@@ -1,6 +1,6 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
-import { DrawerFrame } from '@goodboy/ui';
+import { DrawerFrame, cn } from '@goodboy/ui';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
@@ -165,27 +165,17 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
         title="Terminal"
         titleContent={<TerminalDockHead />}
         action={
-          <>
-            <TerminalScopePicker
-              worktree={worktree}
-              targets={targets}
-              isBranchless={isBranchless}
-              busyPaths={busyPaths}
-              elsewhere={elsewhere}
-              elsewhereNote={elsewhereNote}
-              onPickTarget={pickTarget}
-              onPickSessionFolder={pickSessionFolder}
-              onPickElsewhere={(shell) => pickElsewhereShell({ shell })}
-            />
-            {worktree.path === null ? null : (
-              <TerminalRunMenu
-                sessionId={sessionId}
-                workspaceId={workspaceId}
-                worktreePath={worktree.path}
-                projectName={worktree.projectName}
-              />
-            )}
-          </>
+          <TerminalScopePicker
+            worktree={worktree}
+            targets={targets}
+            isBranchless={isBranchless}
+            busyPaths={busyPaths}
+            elsewhere={elsewhere}
+            elsewhereNote={elsewhereNote}
+            onPickTarget={pickTarget}
+            onPickSessionFolder={pickSessionFolder}
+            onPickElsewhere={(shell) => pickElsewhereShell({ shell })}
+          />
         }
         menu={
           <TerminalStripActions
@@ -200,7 +190,13 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
         scroll="self"
       >
         <div onKeyDown={handleKeyDown} className="flex h-full min-h-0 flex-1 flex-col gap-2 pb-2">
-          <div className="flex min-h-0 flex-1 flex-col px-2">
+          <div
+            data-terminal-body=""
+            className={cn(
+              'relative flex min-h-0 flex-1 flex-col px-2',
+              worktree.path === null ? null : 'pb-section',
+            )}
+          >
             <TerminalPane
               key={selected.id}
               tab={selected}
@@ -219,6 +215,19 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
                 )
               }
             />
+            {worktree.path === null ? null : (
+              <div
+                data-terminal-run=""
+                className="absolute bottom-tight right-default z-20 flex items-center"
+              >
+                <TerminalRunMenu
+                  sessionId={sessionId}
+                  workspaceId={workspaceId}
+                  worktreePath={worktree.path}
+                  projectName={worktree.projectName}
+                />
+              </div>
+            )}
           </div>
         </div>
       </DrawerFrame>

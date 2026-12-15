@@ -199,6 +199,27 @@ const runDev = async () => {
 };
 
 describe('Run replaces the Scripts menu', () => {
+  it('floats in the corner of the terminal body, out of the head', async () => {
+    const tabId = store.getState().addTerminalTab({
+      owner: { kind: 'session', sessionId: session.id },
+      cwd: payments.worktreePath,
+    });
+    store.getState().openDrawer({
+      kind: 'terminal',
+      sessionId: session.id,
+      payload: { terminalId: tabId },
+    });
+    renderDock({ terminalId: tabId });
+
+    const run = await screen.findByRole('button', { name: 'Run a script' });
+    const head = document.querySelector('[data-dock-panel-head]');
+    const body = document.querySelector('[data-terminal-body]');
+    const corner = run.closest('[data-terminal-run]');
+    expect(head?.contains(run)).toBe(false);
+    expect(body?.contains(run)).toBe(true);
+    expect(run.textContent).toBe('Run');
+  });
+
   it('starts the script in a new terminal and tracks its run', async () => {
     const entry = await runDev();
 

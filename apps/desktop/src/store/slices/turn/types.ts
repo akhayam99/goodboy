@@ -24,6 +24,7 @@ export type SendTurnResult = Readonly<{
   isLaneQueued?: boolean;
   isAlreadySent?: boolean;
   isTurnRunning?: boolean;
+  isChildBusy?: boolean;
   autoChildRefusal?: AutoChildRefusal;
 }>;
 

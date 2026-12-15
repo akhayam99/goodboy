@@ -43,6 +43,7 @@ export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props
       data-move-verb=""
       className="shrink-0"
       disabled={permission.isBusy || !permission.canAct}
+      isBusy={permission.pending === 'allow'}
       onClick={permission.allow}
     >
       {ALLOW}

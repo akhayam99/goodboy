@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://goodboy-ai.dev"><img src="./docs/readme/readme-hero-dark.webp" width="100%" alt="A Harborline session on top, its dev server running in the terminal below, and the checkout page open in the browser on the right"></a>
+<a href="https://goodboy-ai.dev"><img src="./docs/readme/readme-hero-dark.webp" width="100%" alt="A Harborline session: the Lead runs three agents on one task, tests run below and the changes sit on the right"></a>
 
 <br>
 
@@ -39,13 +39,13 @@ A workspace holds one repo or a folder of several, and one session can work acro
 
 The Lead splits each task and runs a team of agents on it. Each task gets a plan and parallel agents, each in its own git worktree: one builds, one tests, one reviews. [Docs →](./docs/features/agents.md#lead)
 
-<img src="./docs/readme/readme-team-dark.webp" width="100%" alt="A Tester, an Implementer and a Reviewer finished the payout export, beside the session's projects payments-api and notify-relay">
+<img src="./docs/readme/readme-team-dark.webp" width="100%" alt="The Lead chat after a Tester, an Implementer and a Reviewer finished the payout export">
 
 ### Models by weight
 
 The Lead weighs every step and sends it to the model that fits. Hard design goes to heavy models and small edits to light ones, so your plan lasts longer. [Docs →](./docs/features/providers.md#models-by-weight)
 
-<img src="./docs/readme/readme-weight-dark.webp" width="100%" alt="Models by weight: heavy, standard and light, each with its Claude and Codex models">
+<img src="./docs/readme/readme-weight-dark.webp" width="100%" alt="Models by weight: heavy, standard and light, each with its Claude, Codex, Cursor and Gemini models">
 
 ### Session report
 

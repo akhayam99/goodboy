@@ -6,7 +6,8 @@ import { useDropdown } from '../../useDropdown';
 import { AnchoredPopover } from '../AnchoredPopover';
 import { Button } from '../Button';
 import { PopoverPin } from '../PopoverPin';
-import { Tooltip } from '../Tooltip';
+import { ListboxTriggerTip } from './ListboxTriggerTip';
+import { selectedValuesOf } from './selectedValuesOf';
 import { filterOptions, type ListboxMatch } from './filterOptions';
 import { HighlightedLabel } from './HighlightedLabel';
 import { ListboxList, listboxOptionId } from './ListboxList';
@@ -41,6 +42,7 @@ type CommonProps<T extends ListboxValue> = {
   readonly errorId?: string;
   readonly disabled?: boolean;
   readonly disabledReason?: string;
+  readonly triggerTooltip?: string;
   readonly valueLabel?: ReactNode;
   readonly create?: ListboxCreate;
   readonly status?: ReactNode;
@@ -74,16 +76,7 @@ export const LISTBOX_SEARCH_THRESHOLD = 8;
 
 const LISTBOX_MAX_WIDTH = 360;
 
-const NO_VALUES: ReadonlyArray<never> = [];
-
 const NO_MATCH: ListboxMatch = [];
-
-const selectedValuesOf = <T extends ListboxValue>(props: ListboxProps<T>): ReadonlyArray<T> => {
-  if (props.multiple === true) {
-    return props.value;
-  }
-  return props.value === null ? NO_VALUES : [props.value];
-};
 
 export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
   const {
@@ -103,6 +96,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
     errorId,
     disabled = false,
     disabledReason,
+    triggerTooltip,
     valueLabel,
     create,
     status,
@@ -134,7 +128,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
   const isOpen = dropdown.open;
   const isMultiple = props.multiple === true;
   const isSearchable = searchable ?? options.length > LISTBOX_SEARCH_THRESHOLD;
-  const selectedValues = selectedValuesOf(props);
+  const selectedValues = selectedValuesOf({ props });
   const trimmedQuery = query.trim();
   const entries = useMemo(() => filterOptions({ options, query }), [options, query]);
   const hasExactMatch = options.some(
@@ -264,6 +258,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
       activeDescendant={isSearchable ? undefined : activeId}
       buttonRef={triggerRef}
       className={className}
+      tooltip={triggerTooltip}
       onClick={dropdown.toggle}
       onKeyDown={keyboard.onKeyDown}
     >
@@ -282,11 +277,9 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
       className="origin-top"
       bodyClassName="max-h-80"
       trigger={
-        disabled && disabledReason !== undefined ? (
-          <Tooltip content={disabledReason}>{triggerButton}</Tooltip>
-        ) : (
-          triggerButton
-        )
+        <ListboxTriggerTip reason={disabled ? disabledReason : undefined}>
+          {triggerButton}
+        </ListboxTriggerTip>
       }
     >
       {isSearchable ? (
