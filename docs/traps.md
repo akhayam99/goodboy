@@ -43,7 +43,6 @@ Before you change something that looks wrong:
 - [A shared file is replaced, never rewritten](traps/rust.md#a-shared-file-is-replaced-never-rewritten)
 - [Rust returns a kind, never a sentence](traps/rust.md#rust-returns-a-kind-and-its-numbers-never-a-sentence)
 - [A window close goes through one guard](traps/rust.md#a-window-close-goes-through-one-guard-with-a-rust-fallback)
-- [Which app holds the mic is measured, not assumed](traps/rust.md#which-app-holds-the-mic-is-measured-not-assumed)
 
 ## Provider CLIs and processes
 
