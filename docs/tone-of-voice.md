@@ -36,7 +36,7 @@ Six rules, held by the Lead prompt and by `leadVoice.test.ts`:
    what happens next, what I need from the user), verbose adds the reasoning.
    `autoSystemPromptOf` reads it through `leadVerbosityOf` on every turn and
    `voiceRuleOf` writes it into the prompt.
-3. Plain and direct, the point first: no greeting, no nickname, no repeated
+3. Plain, the point first: no greeting, no nickname, no repeated
    preamble. One idea per sentence. Never restate what the app shows, such as
    the budget or a pull request.
 4. Never write a field, block, code, id, card or setting name. Say the effect

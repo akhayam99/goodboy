@@ -14,7 +14,7 @@ import { rerouteHintOf, roleLacksCapabilityMessage } from './roleTools';
 
 const THIRD_PARTY_RE = /\bGoodboy\b|\bGOODBOY\b|\bAuto\b/;
 const LEVELS = [1, 2, 3, 4, 5] as const;
-const WORD_BUDGET = 1540;
+const WORD_BUDGET = 1500;
 
 const wordsOf = (text: string): number => text.split(/\s+/).length;
 

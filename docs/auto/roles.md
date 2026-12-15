@@ -32,8 +32,7 @@ table below (`roleCapabilityLinesOf`). The prompt stays under 1,500 words at eve
 
 The Lead reads the code itself and sends a small change to one light writer
 ([the Lead's tools](../auto.md#the-leads-model-and-tools)). When it says what
-happens next it names the hand over and the role ("I asked an implementer to
-reinstall the dependencies"). It writes as "I" and follows the five rules of the
+happens next it names the hand over by its role. It writes as "I" and follows the six rules of the
 Lead voice ([tone-of-voice.md](../tone-of-voice.md#lead-voice)). The role fit
 check below enforces the narrower rows.
 
