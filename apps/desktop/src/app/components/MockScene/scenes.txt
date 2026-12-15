@@ -594,6 +594,14 @@ resolve-transcript-drawer-multi-done
 review-modes
 rules-no-limits
 rules-teleport
+run-graph
+run-graph-light
+run-graph-long
+run-graph-long-light
+run-graph-refused
+run-graph-refused-light
+run-graph-retry
+run-graph-retry-light
 run-head-menu
 run-head-menu-light
 run-page-agent
