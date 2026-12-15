@@ -1,12 +1,12 @@
 {
   "version": "0.59.0",
   "date": "2026-12-15",
-  "summary": "You can make the window translucent with one click, and Goodboy reads a linked Figma frame itself when an agent cannot.",
+  "summary": "This release adds a translucent window you turn on with one click, and lets Goodboy read a linked Figma frame when an agent can't.",
   "new": [
     {
-      "title": "A translucent window",
+      "title": "Translucent window",
       "area": "app",
-      "copy": "Click the drop in the top bar and the sidebar, the bars and the menus let your desktop show through."
+      "copy": "You can now make the window translucent."
     }
   ],
   "groups": [

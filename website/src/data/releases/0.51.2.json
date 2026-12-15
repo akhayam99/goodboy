@@ -1,7 +1,7 @@
 {
   "version": "0.51.2",
   "date": "2026-12-06",
-  "summary": "The chat stays where you scroll, a session title takes you back to the Overview, and a tool under the page shows its panel.",
+  "summary": "This release keeps the chat where you scrolled and makes the session title open the Overview.",
   "new": [],
   "groups": [
     {

@@ -1,17 +1,17 @@
 {
   "version": "0.50.3",
   "date": "2026-12-05",
-  "summary": "Trust a repository's agent config before it loads, regenerate a report with a hint, and read every message at one size.",
+  "summary": "This release lets you trust a repository's agent config before it loads, and regenerate a report with a hint.",
   "new": [
     {
-      "title": "Trust a repository's agent config",
+      "title": "Repository agent config trust",
       "area": "settings",
-      "copy": "Settings, Permissions lists each repository that ships its own agent config, with Trust this config or Stop trusting."
+      "copy": "You can now trust a repository's agent config."
     },
     {
-      "title": "Regenerate a report with a hint",
+      "title": "Report regeneration with a hint",
       "area": "artifacts",
-      "copy": "Meeting and session reports share Create report and Regenerate, with a hint field and three chips: Shorter, More numbers, For a non developer."
+      "copy": "You can now regenerate a meeting or session report with a hint, or with a chip: Shorter, More numbers, For a non developer."
     }
   ],
   "groups": [

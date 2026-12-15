@@ -1,17 +1,17 @@
 {
   "version": "0.50.4",
   "date": "2026-12-05",
-  "summary": "Runs open on the latest Lead, each terminal gets its own dock tab, and one message box sends text and files to any agent.",
+  "summary": "This release lets you run a script and see its page, and gives every agent the same message box.",
   "new": [
     {
-      "title": "Run a script and see its page",
+      "title": "Run scripts",
       "area": "scripts",
-      "copy": "Run at the end of the dock head lists the scripts of the folder."
+      "copy": "You can now run a script from Run at the end of the dock head."
     },
     {
-      "title": "Send what you point at to the Lead",
+      "title": "Send an element to the Lead",
       "area": "agents",
-      "copy": "In the browser, Select an element opens a message box under the address row, addressed to the Lead of the tab's session."
+      "copy": "You can now send what you point at to the Lead."
     }
   ],
   "groups": [

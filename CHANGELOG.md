@@ -14,562 +14,577 @@ onto its own paragraph.
 
 ## Goodboy v0.59.1
 
-A toast keeps to its corner when the message field beside it leaves room.
+This release keeps toasts in their corner while you type.
 
 ### Fixed
 
-- A toast stays in the bottom corner unless the message field below it would be covered. <!-- gb area=app pr=2802 -->
+- Fixed toasts leaving the bottom corner when there was room for them. <!-- gb area=app pr=2802 -->
 
 ## Goodboy v0.59.0
 
-You can make the window translucent with one click, and Goodboy reads a linked Figma frame itself when an agent cannot.
+This release adds a translucent window you turn on with one click, and lets Goodboy read a linked Figma frame when an agent can't.
 
 ### New
 
-#### A translucent window
+#### Translucent window
 <!-- gb area=app image=translucent-window pr=2797 -->
 
-Click the drop in the top bar and the sidebar, the bars and the menus let your desktop show through. The page you read stays solid, so text keeps its contrast. Click the drop again to go back. Goodboy remembers your choice on this Mac.
+You can now make the window translucent. Click the drop in the top bar and the sidebar, the bars and the menus let your desktop show through, while the page you read stays solid.
+
+Click the drop again to go back. Goodboy remembers your choice on this Mac.
 
 ### Improved
 
-#### Goodboy reads a Figma frame for you
+#### Figma frames read by Goodboy
 <!-- gb area=agents pr=2796 -->
 
-When an agent's provider cannot open Figma, Goodboy reads the linked frame in its own browser and gives the Lead and every agent its text, with a picture when one can be taken. Signed out of Figma, one button opens it so you can sign in, then **Read the frame** reads it.
+Goodboy now reads a linked Figma frame in its own browser when an agent's provider can't open Figma, and gives the Lead and every agent its text, with a picture when one can be taken.
+
+If you're signed out of Figma, one button opens it so you can sign in, then **Read the frame** reads it.
 
 ### Fixed
 
-- Buttons, tabs, chips and search fields share one rounded shape, and selected rows read the same in light and dark. <!-- gb area=app pr=2797 -->
-- The Lead gives a task that only changes a README to the docs agent. <!-- gb area=agents pr=2798 -->
-- Escape closes a workflow suggestion as soon as it shows. <!-- gb area=workflows pr=2799 -->
-- Opening the Board no longer flashes a session that just moved to Needs you. <!-- gb area=sessions pr=2799 -->
+- Fixed buttons, tabs, chips and search fields using different rounded shapes. <!-- gb area=app pr=2797 -->
+- Fixed selected rows looking different in light and dark. <!-- gb area=app pr=2797 -->
+- Fixed tasks that only change a README going to an agent other than the docs agent. <!-- gb area=agents pr=2798 -->
+- Fixed a workflow suggestion staying open when you pressed Escape. <!-- gb area=workflows pr=2799 -->
+- Fixed the Board flashing a session that had just moved to Needs you when you opened it. <!-- gb area=sessions pr=2799 -->
 
 ## Goodboy v0.58.4
 
-The Lead and its agents read the Figma frame you link, every agent role does exactly what its job needs, and counters read the same everywhere.
+This release lets the Lead and its agents read the Figma frame you link, and gives every agent role only the permissions its job needs.
 
 ### Improved
 
-#### The Lead reads your Figma link
+#### Figma links in the Lead chat
 <!-- gb area=agents -->
 
-A Figma frame linked in the Lead chat reaches the Lead with its node, and the Lead passes it on to the agents it starts. When Figma is connected they read the frame themselves. When it is not, the Lead says so in one line and points to Connections.
+A Figma frame you link in the Lead chat now reaches the Lead, which passes it on to the agents it starts. When Figma is connected they read the frame themselves. When it isn't, the Lead says so and points you to Connections.
 
-#### One set of rights per agent role
+#### Agent permissions by role
 <!-- gb area=agents -->
 
-Each agent role has one list of what it may do, and every step follows it. The scribe can update the pull request title and body and answer review threads, without editing files or pushing.
+Every agent now gets only the permissions its job needs. The agent that writes your pull request description can update its title and body and answer review threads, but it can't edit files or push.
 
-#### Counters look the same everywhere
-<!-- gb area=app -->
+### Fixed
 
-Every count is a small dot with the number beside it. The Monitoring tab counts what the session shows in its pane.
+- Fixed counts looking different from one screen to the next. <!-- gb area=app -->
+- Fixed the Monitoring tab count not matching its pane. <!-- gb area=app -->
 
 ## Goodboy v0.58.3
 
-The Lead updates the pull request you already have, shows what it is doing in the chat, reports read cleanly, and any ongoing call can be transcribed.
+This release keeps the Lead on the pull request you already have, and shows you what it's doing while you wait.
 
 ### Improved
 
-#### The Lead works on the open pull request
+#### Updates to your open pull request
 <!-- gb area=agents -->
 
-When the branch already has a pull request, the Lead and its writers update that one. No more asks to open a new one. Your open questions stay in front of the Lead, and a message to an agent that had finished starts it again.
+When the branch already has a pull request, the Lead and the agents that write for it now update that one instead of asking to open a new one. A message to an agent that had finished starts it again.
 
 #### Live status in the Lead chat
 <!-- gb area=agents -->
 
-A line under the last message says what the Lead is doing right now, like thinking or waiting for an agent, with how far along the plan is.
+A line under the last message now says what the Lead is doing, like thinking or waiting for an agent, and how far along the plan is.
 
-#### Transcribe a call from the calendar
+#### Transcribing a call from the calendar
 <!-- gb area=app -->
 
-While a meeting is on, the Now bar and the event panel offer Start transcribing next to Join call, even when Goodboy has not noticed the call. Once it runs, both show the clock and Stop. Calls in Dia, Comet, Vivaldi, Opera, Orion and Zen are now recognized too.
+You can now start transcribing from the Now bar or the event panel while a meeting is on, even when Goodboy hasn't noticed the call. Calls in Dia, Comet, Vivaldi, Opera, Orion and Zen are now recognized too.
 
-#### Reports read cleanly
+#### Report header
 <!-- gb area=artifacts -->
 
-A report shows its title once, in the page head, with who wrote it and when. The kind reads right, like Review, and hyphens in the text no longer look spaced out. Regenerate sits in the head.
+A report now shows its title once, in the page head, with who wrote it and when. Regenerate sits in the head too.
 
-#### Agents wear a calm tone by role
+#### Agent role tones
 <!-- gb area=agents -->
 
-Builders, checkers, explorers and writers each carry a quiet tone on their icon, so you can tell them apart at a glance in chips, rows and lists.
+Builders, checkers, explorers and writers now each carry a quiet tone on their icon, so you can tell them apart in chips, rows and lists.
 
-#### A dot on the pull chip
-<!-- gb area=app -->
-
-The chip that pulls new commits for your projects carries a blue dot, so it stands out.
-
-#### Agents switch provider when one stops
+#### Provider fallback for agents
 <!-- gb area=agents -->
 
-When a helper's provider is signed out, out of quota, rate limited or unreachable, the helper moves to a matching model of another provider and goes on. The Lead gets one line about it.
+When an agent's provider is signed out, out of quota, rate limited or unreachable, the agent now moves to a matching model of another provider and goes on. The Lead gets one line about it.
 
 ### Fixed
 
-- A pushed session branch now tracks its remote branch. <!-- gb area=sessions -->
-- A branch that moved away from its remote can be pushed over origin from Next, and the Lead chat never shows plan code. <!-- gb area=sessions -->
+- Fixed a pushed session branch having no remote branch to track. <!-- gb area=sessions -->
+- Fixed a branch that moved away from its remote refusing to push. <!-- gb area=sessions -->
+- Fixed the Lead chat showing raw plan text. <!-- gb area=sessions -->
 
 ## Goodboy v0.58.2
 
-Opening a session no longer shows actions that vanish a second later.
+This release stops session actions from showing up and vanishing a second later.
 
 ### Improved
 
-#### Session actions wait for the branch
+#### Session actions after the branch loads
 <!-- gb area=sessions -->
 
-When you open a session, actions like Push or Open a pull request wait until the branch and its pull request are read. A placeholder holds their place until then. If the read fails, one row offers to read the branch again instead of guessing.
+When you open a session, actions like Push or Open a pull request now wait until the branch and its pull request are read. If the read fails, one row offers to read the branch again.
 
 ## Goodboy v0.58.1
 
-A meeting drawer in three tabs, chips for what an answer cites, a light and dark switch, and newer models.
+This release adds a meeting drawer in three tabs and chips for what an answer cites.
 
 ### New
 
-#### Switch light and dark from the top bar
+#### Light and dark switch
 <!-- gb area=app -->
 
-A sun or moon button next to the bell switches the theme in one click.
+You can now switch the theme in one click with the sun or moon button next to the bell in the top bar.
 
-#### Chips for what an answer cites
+#### Chips in answers
 <!-- gb area=sessions -->
 
-When an answer names an agent, a file or a pull request, it shows as a chip. Click an agent to read its transcript, or a file to open it at the cited line.
+When an answer names an agent, a file or a pull request, it now shows as a chip. Click an agent to read its transcript, or a file to open it at the cited line.
 
-#### Choose the transcription language
+#### Transcription language
 <!-- gb area=settings -->
 
-Pick Auto, Italian, English, Spanish, French or German for meeting transcripts in Settings. On Auto, the transcript settles on a language only once someone speaks clearly.
+You can now pick the language for meeting transcripts in Settings: Auto, Italian, English, Spanish, French or German. On Auto, the transcript settles on a language only once someone speaks clearly.
 
 #### Newer models
 <!-- gb area=providers -->
 
-GPT-6.3 Astra runs on Codex and OpenRouter, and GLM-5.4 on OpenRouter. Copilot adds Sonnet 5, Fable 5 and 5.1, GPT-6 Sol, GPT-5.6 Sol and Luna, Gemini 4 Argon, Kimi K3 and Grok 4.5.
+GPT-6.3 Astra now runs on Codex and OpenRouter, and GLM-5.4 on OpenRouter. Copilot adds Sonnet 5, Fable 5 and 5.1, GPT-6 Sol, GPT-5.6 Sol and Luna, Gemini 4 Argon, Kimi K3 and Grok 4.5.
 
 ### Improved
 
-#### A meeting drawer in three tabs
+#### Meeting drawer tabs
 <!-- gb area=app -->
 
-Report, Notes and Transcript each get a tab, and every meeting action sits in the drawer head. Ask for the report you need in one box. If it fails, the reason shows under the box and your question stays. Find words in the transcript, where each speaker is named once per turn.
+Report, Notes and Transcript now each get a tab, and every meeting action sits in the drawer head. You can ask for the report you need in one box, and find words in the transcript.
 
 ### Fixed
 
-- Sidebar rows show the linked task key before the title again. <!-- gb area=app -->
-- Sidebar counts show a dot with the number beside it, and projects to pull show as a chip with a pull arrow. <!-- gb area=app -->
-- The help button in a page head is shown whole. <!-- gb area=app -->
-- Spend for Claude models reads the right price for every model name. <!-- gb area=providers -->
-- A failed report shows why it failed. <!-- gb area=app -->
-- Transcripts drop filler lines made up over silence. <!-- gb area=app -->
-- Toasts stay in place when a browser panel is covered or hidden. <!-- gb area=app -->
-- Dragging a panel shows one drop card per place. <!-- gb area=app -->
-- Chips inside an answer keep a gap between lines. <!-- gb area=sessions -->
+- Fixed sidebar rows missing the linked task key before the title. <!-- gb area=app -->
+- Fixed sidebar counts missing their dot with the number beside it. <!-- gb area=app -->
+- Fixed projects to pull missing their chip with a pull arrow. <!-- gb area=app -->
+- Fixed the help button in a page head being cut off. <!-- gb area=app -->
+- Fixed spend for Claude models showing the wrong price for some model names. <!-- gb area=providers -->
+- Fixed a failed report giving no reason. <!-- gb area=app -->
+- Fixed transcripts containing filler lines made up over silence. <!-- gb area=app -->
+- Fixed toasts moving when a browser panel was covered or hidden. <!-- gb area=app -->
+- Fixed dragging a panel showing more than one drop card per place. <!-- gb area=app -->
+- Fixed chips inside an answer touching between lines. <!-- gb area=sessions -->
 
 ## Goodboy v0.58.0
 
-Your providers at a glance, a Run menu in every terminal, one place for help, clearer agent cards, and a calmer demo.
+This release adds provider usage in the top bar and a Run menu in every terminal, and puts help in one place.
 
 ### New
 
 #### Provider usage in the top bar
 <!-- gb area=providers -->
 
-Each provider you use shows a ring in the top bar that fills as you spend its window. Click it to see each window and when it resets.
+Each provider you use now shows a ring in the top bar that fills as you spend its window. Click it to see each window and when it resets.
 
 #### Run scripts from the terminal
 <!-- gb area=scripts -->
 
-The Run menu in the terminal lists your package scripts by folder, your pinned and saved commands, and what is running, with its port as a link. Edit or delete a saved command from its row. It works with no session open too, and offers to start again the services that were running before.
+You can now run your package scripts, pinned and saved commands from the terminal's Run menu, and see what is running with its port as a link.
+
+It works with no session open too, and offers to start again the services that were running before.
 
 #### One place for help
 <!-- gb area=app -->
 
-Press `?` or the help button for a panel on the right: search the guides, see the keys for the page you are on, and open what is new or report a bug.
+Press `?` or the help button to open a panel on the right. Search the guides, see the keys for the page you're on, and open what's new or report a bug.
 
-#### Add providers from ready tiles
+#### Provider tiles
 <!-- gb area=providers -->
 
-Add a provider by picking its tile, grouped by kind. Junie, Together AI and other agents and APIs come with their command or address already filled in, and a missing agent shows how to install it and sign in.
+You can now add a provider by picking its tile, grouped by kind. Junie, Together AI and other agents and APIs come with their command or address already filled in, and a missing agent shows how to install it and sign in.
 
 ### Improved
 
-#### Agent cards you read at a glance
+#### Agent cards
 <!-- gb area=agents -->
 
-Each agent in the Lead's card sits on its own row with its provider's icon. A ring around the role icon fills as the agent works toward its estimate, and turns amber when it needs you. What it made sits under the agent that made it.
+Each agent in the Lead's card now sits on its own row with its provider's icon. A ring around the role icon fills as the agent works toward its estimate, and turns amber when it needs you.
 
-#### A model picker grouped by family
+#### Model picker by family
 <!-- gb area=providers -->
 
-The model picker groups each provider's models by family and shows providers as a row of icons, so the list stays short.
+The model picker now groups each provider's models by family and shows providers as a row of icons, so the list stays short.
 
-#### Shortcuts grouped by what they do
+#### Shortcuts by group
 <!-- gb area=settings -->
 
-The keyboard shortcuts page shows its keys in groups on up to three columns. Search by name or by keys, and a row says so when two keys collide.
+The keyboard shortcuts page now shows its keys in groups. You can search by name or by keys, and a row says so when two keys collide.
 
-#### A shorter, calmer demo
+#### Shorter demo
 <!-- gb area=app -->
 
-The playground walks eight steps under four ticks, starts on a real task, and draws one outline on the control to press with a single sentence below.
+The playground now walks eight steps, starts on a real task, and draws one outline on the control to press with a single sentence below.
 
 ### Fixed
 
-- The page bottom stays still when a panel opens beside it. <!-- gb area=app -->
-- Open in editor also finds PyCharm, GoLand, RustRover, PhpStorm, Rider, CLion and RubyMine, at the right line. <!-- gb area=app -->
-- The free reset row on a provider page has its padding back. <!-- gb area=providers -->
-- A pinned port that is down can be unpinned from its own row. <!-- gb area=app -->
+- Fixed the bottom of the page jumping when a panel opened beside it. <!-- gb area=app -->
+- Fixed Open in editor skipping PyCharm, GoLand, RustRover, PhpStorm, Rider, CLion and RubyMine. <!-- gb area=app -->
+- Fixed the free reset row on a provider page having no padding. <!-- gb area=providers -->
+- Fixed a pinned port that is down having no way to unpin from its own row. <!-- gb area=app -->
 
 ## Goodboy v0.57.4
 
-A sidebar you can resize again, a calmer Settings, and Monitoring numbers that agree.
+This release lets you resize the sidebar again and makes the Monitoring numbers agree.
 
 ### Improved
 
-#### Resize the sidebar
+#### Resizable sidebar
 <!-- gb area=app -->
 
-Drag the edge of the sidebar to make it wider or narrower. It keeps your width, and a double click puts it back.
+You can now drag the edge of the sidebar to make it wider or narrower. It keeps your width, and a double click puts it back.
 
-#### Settings without the extra search
+#### Settings search
 <!-- gb area=settings -->
 
-Find any setting with Search or run. The settings list no longer has its own search field or a heading for this Mac.
-
-#### Content sits like a card
-<!-- gb area=app -->
-
-The main content keeps a small gap on the right, so its corners show where panels can sit side by side.
+You can now find any setting with Search or run. The settings list no longer has its own search field.
 
 ### Fixed
 
-- Monitoring counts the same ports in the top bar and in its panel, the search filters only the list, and each number says what it covers. <!-- gb area=app -->
-- The divider beside Settings, Chat and other pages runs the full height. <!-- gb area=app -->
-- The terminal folder picker shows the whole name when there is room. <!-- gb area=app -->
+- Fixed Monitoring showing different port counts in the top bar and in its panel. <!-- gb area=app -->
+- Fixed the Monitoring search filtering more than the list. <!-- gb area=app -->
+- Fixed Monitoring numbers with no label for what they cover. <!-- gb area=app -->
+- Fixed the divider beside Settings, Chat and other pages stopping short of the full height. <!-- gb area=app -->
+- Fixed the terminal folder picker shortening the name when there was room for all of it. <!-- gb area=app -->
 
 ## Goodboy v0.57.3
 
-Every session in the sidebar, a Lead that stops repeating itself, permissions that stick, and a pull request in one step.
+This release puts every open session in the sidebar and lets you open a pull request by asking the Lead for it.
 
 ### Improved
 
-#### Every open session sits in the sidebar
+#### Open sessions in the sidebar
 <!-- gb area=app -->
 
-Pinned sessions come first, then every open session, newest first, with no separate list to open. Your avatar shows your initials.
+Pinned sessions now come first, then every open session, newest first, with no separate list to open. Your avatar shows your initials.
 
-#### Open a pull request by asking for it
+#### Pull requests on request
 <!-- gb area=agents -->
 
-Ask the Lead for a pull request in the chat and it opens in one step, as a draft when you say draft. Without your ask, the proposal still waits for you.
+You can now ask the Lead for a pull request in the chat and it opens in one step, as a draft when you say draft. Without your ask, the proposal still waits for you.
 
-#### A failed push reads in one line
+#### Failed push message
 <!-- gb area=agents -->
 
-A push that fails says why in one line, with the full output under Details.
+A push that fails now says why in one line, with the full output under Details.
 
-#### Comments in a diff stay in view
+#### Diff comments
 <!-- gb area=review -->
 
-A comment on a line wraps inside the visible width of the file, even with long lines unwrapped.
+A comment on a line now wraps inside the visible width of the file, even with long lines unwrapped.
 
 ### Fixed
 
-- Allowing a command now reaches the agent that asked, a message to the Lead no longer turns down another agent's request, and a request for a run that ended disappears. <!-- gb area=agents -->
-- The same blocked result reaches the Lead once, retries stop at their limit, and a reply you already read stays in the chat. <!-- gb area=agents -->
-- The session head stays still while you scroll, and long diffs scroll without stutter. <!-- gb area=review -->
-- A long toast title stays inside its card, and the window can no longer grow past the screen. <!-- gb area=app -->
+- Fixed an allowed command never reaching the agent that asked. <!-- gb area=agents -->
+- Fixed a message to the Lead declining another agent's request. <!-- gb area=agents -->
+- Fixed a request for a run that had ended staying on screen. <!-- gb area=agents -->
+- Fixed the same blocked result reaching the Lead more than once. <!-- gb area=agents -->
+- Fixed an agent retrying over and over. <!-- gb area=agents -->
+- Fixed a reply you had already read vanishing from the chat. <!-- gb area=agents -->
+- Fixed the session head moving while you scrolled. <!-- gb area=review -->
+- Fixed long diffs scrolling with stutter. <!-- gb area=review -->
+- Fixed a long toast title spilling outside its card. <!-- gb area=app -->
+- Fixed the window growing past the screen. <!-- gb area=app -->
 
 ## Goodboy v0.57.2
 
-A calmer window: search in the middle, tools at the bottom, sessions you can drag anywhere, and fewer toasts.
+This release moves search to the middle of the top bar and tools to a slim bar at the bottom, and lets you drag a session to any side.
 
 ### Improved
 
-#### The top bar keeps only what you look for
+#### Top bar and tool bar
 <!-- gb area=app -->
 
-Search, back and forward and the notes pen sit in the middle of the top bar, and notifications sit in the top right corner. Terminal, Browser, Scripts, Monitoring and Ask move to a slim bar at the bottom right. New session sits under the workspace name in the sidebar.
+Search, back and forward and the notes pen now sit in the middle of the top bar, and notifications in the top right corner. Terminal, Browser, Scripts, Monitoring and Ask move to a slim bar at the bottom right.
 
-#### Projects live in the workspace menu
+#### Projects in the workspace menu
 <!-- gb area=app -->
 
-The workspace name shows when projects are behind. Its menu lists the projects with Pull and Pull all, filters them once there are more than six, and switches workspace below.
+The workspace name now shows when projects are behind. Its menu lists the projects with Pull and Pull all, and switches workspace below.
 
-#### Drag a session to any side
+#### Dragging sessions to any side
 <!-- gb area=sessions -->
 
-While you drag, the sessions on screen slide aside to open the room where the drop lands, and small cards show the other places: left, right, top, bottom or swap. A session already placed moves by dragging its head.
+You can now drag a session to the left, right, top or bottom, or swap it with another. While you drag, the sessions on screen slide aside to open room where the drop lands.
 
 #### Fewer toasts
 <!-- gb area=app -->
 
-Placing, swapping or closing a pane, moving a panel or a card and other changes you already see show no toast. ⌘Z still undoes them.
+Placing, swapping or closing a pane, moving a panel or a card and other changes you already see now show no toast. ⌘Z still undoes them.
 
-#### Conversations sit in the middle
+#### Centered conversations
 <!-- gb area=sessions -->
 
-An agent conversation and its head share one centred column. The chat list has a line between it and the chat, and a session head glides into place when it folds.
+An agent conversation and its head now share one centered column. The chat list has a line between it and the chat, and a session head glides into place when it folds.
 
 ## Goodboy v0.57.1
 
-A cleaner chat: your messages stand apart from the agents' cards, in a narrower column.
+This release sets your messages apart from the agents' cards, in a narrower chat column.
 
 ### Improved
 
-#### Your messages stand apart in a chat
+#### Chat message layout
 <!-- gb area=sessions -->
 
-Your messages are the only filled bubble in a conversation, with the time and copy under them. Agent cards have an outline instead of a fill, and every reply reads at the same size. The conversation and its composer sit in a narrower column. Each agent in a card shows its role, model and state on one line and its result on the line below.
+Your messages are now the only filled bubble in a conversation, with the time and copy under them. Agent cards have an outline instead of a fill, and the conversation and its composer sit in a narrower column.
+
+Each agent in a card shows its role, model and state on one line and its result on the line below.
 
 ## Goodboy v0.57.0
 
-Sessions side by side, a sidebar with your pins, one light header, tools as panels, a Home that steps aside, and meeting reminders as toasts.
+This release adds a sidebar with your pinned sessions and lets you open up to four sessions side by side.
 
 ### New
 
-#### A sidebar for places and pinned sessions
+#### Sidebar with pinned sessions
 <!-- gb area=app -->
 
-Board, Tasks, Chat and Calendar sit in a sidebar, with your pinned sessions below. Accounts, Settings and your name sit at the foot, and Help moved into your profile menu. Hide the sidebar from the header, or bring it back with Cmd B.
+You can now reach Board, Tasks, Chat and Calendar from a sidebar, with your pinned sessions below. Hide it from the header, or bring it back with Cmd B. Help moved into your profile menu.
 
-#### One light header
+#### One-row header
 <!-- gb area=app -->
 
-The header is one row: back and forward beside search, the pen, provider gauges, notifications, your session tools and one New session button. The gauges stay in view, and a popover shows each provider's use, limit and reset.
+The header now holds back and forward, search, provider gauges, notifications, your session tools and one New session button. A popover shows each provider's use, limit and reset.
 
-#### Tools open only as panels
+#### Tools as panels
 <!-- gb area=app -->
 
-Terminal, Browser and Monitoring no longer have a full page. They open on the right or at the bottom, and every panel head has Move, Maximize and Restore. Maximize keeps the other panels running, so a terminal keeps its output.
+Terminal, Browser and Monitoring now open as panels on the right or at the bottom instead of a full page. Move, Maximize and Restore are on every panel head, and a maximized panel keeps the others running.
 
 #### Sessions side by side
 <!-- gb area=app -->
 
-Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it. Up to four fit. Option Return in the palette and Option-click a sidebar row do the same. Close a pane and Undo brings it back while its toast is on screen.
+You can now drag a session from the sidebar, the Board or a list to the side of the one you're in, and it opens beside it. Up to four fit. Close a pane and Undo brings it back while its toast is on screen.
 
-#### A Home that gives way to your tools
+#### Home when nothing is open
 <!-- gb area=app -->
 
-Home shows when nothing else is open and returns when you close the last tool. A new Home has six cards: Needs you, Next meetings, New tasks, Transcripts to finish, Space used and Branches you can clean. Needs you leaves when nothing needs you. If you saved your own Home, it keeps your cards. Add the new ones from Hidden, under Customize.
+Home now shows when nothing else is open and returns when you close the last tool. A new Home has six cards, from Needs you to Branches you can clean. If you saved your own Home, add the new cards from Hidden, under Customize.
 
 #### Lead and workflows in Settings
 <!-- gb area=workflows -->
 
-Workflows, Run defaults and Saved steps are one page in Settings under this workspace. The composer shows a Workflow chip only when a workflow is taken. Open the page from Settings or the command palette. Impact opens from the workspace menu or from the Spend card on Home.
+Workflows, Run defaults and Saved steps are now one page in Settings under this workspace. Impact opens from the workspace menu or from the Spend card on Home.
 
 ### Improved
 
-#### A note about what moved, and a reset
+#### Layout note and reset
 <!-- gb area=app -->
 
-After you update, a short note in the sidebar says where things went, once. Reset panel layout is in Settings, in the command palette and in the View menu. It shows the sidebar and puts the panels of the open session back where they start.
+After you update, a short note in the sidebar tells you once where things went. You can put the panels of the open session back where they start with Reset panel layout, in Settings, the command palette or the View menu.
 
-#### Clear names on Home buttons
+#### Home button names
 <!-- gb area=app -->
 
-Home buttons now say what they do and to what, such as Open the session, Review branches, Review storage and Write the report.
+Home buttons now say what they do and to what, such as Open the session, Review branches and Write the report.
 
-#### Meeting reminders as toasts
+#### Meeting reminder toasts
 <!-- gb area=app -->
 
-A meeting about to start shows as a toast while Goodboy is in front, with Join call when it has a link and a plain reminder when it has none. Over another app, the small window sits in the bottom right corner, clear of the Dock. These notices stay below other toasts until you close them. Toasts now enter and leave smoothly.
+A meeting about to start now shows as a toast with Join call when it has a link. Over another app, the small window sits in the bottom right corner, clear of the Dock.
 
 ### Fixed
 
-- A Sentry error now counts as a new task on Home and in the Tasks badge. <!-- gb area=inbox -->
-- A saved layout that cannot be read starts the default layout and says so, instead of failing silently. <!-- gb area=app -->
+- Fixed a Sentry error not counting as a new task on Home and in the Tasks badge. <!-- gb area=inbox -->
+- Fixed a broken saved layout loading with no message. <!-- gb area=app -->
 
 ## Goodboy v0.56.2
 
-A Lead chat that shows who does what, Figma designs from the composer, and quieter toasts in the corner of the window.
+This release shows who does what in the Lead chat and lets you add a Figma design from the composer.
 
 ### Improved
 
-#### The Lead chat shows who does what
+#### Who does what in the Lead chat
 <!-- gb area=agents -->
 
-Agents sit on one line from first to last, each with its role, task, result, time and state. A waiting agent says who it waits for. When the Lead sends more work to an agent, the chat says so. One strip above the composer shows who is working.
+Agents now sit on one line from first to last, each with its role, task, result, time and state. A waiting agent says who it waits for, and one strip above the composer shows who is working.
 
-#### Add a Figma design from the composer
+#### Figma design from the composer
 <!-- gb area=integrations -->
 
-Open the + menu, pick Add Figma design and paste a frame link. The design shows as a chip above your message and stays linked to the session until you remove it.
+You can now open the + menu, pick Add Figma design and paste a frame link. The design shows as a chip above your message and stays linked to the session until you remove it.
 
 #### Toasts in the corner of the window
 <!-- gb area=app -->
 
-Toasts are smaller and sit at the bottom right of the whole window, over the side panels too. They move aside when the Browser covers that corner.
+Toasts are now smaller and sit at the bottom right of the whole window, over the side panels too. They move aside when the Browser covers that corner.
 
 ### Fixed
 
-- A new Lead session takes its name from your message, or from the task it started from. <!-- gb area=sessions -->
-- Your first message stays in view while the Lead starts, and a session started from a task opens with that task. <!-- gb area=sessions -->
-- The Lead can open images you attach when no project is mounted. <!-- gb area=agents -->
-- The Lead's plan no longer shows as raw text in the chat. <!-- gb area=agents -->
-- Answers that wait for an agent read as plain words above the composer. <!-- gb area=agents -->
-- A model your plan does not include is marked after Chat or Ask tries it, with a clear message in Chat. <!-- gb area=providers -->
+- Fixed a new Lead session not taking its name from your message or from the task it started from. <!-- gb area=sessions -->
+- Fixed your first message leaving view while the Lead starts. <!-- gb area=sessions -->
+- Fixed a session started from a task not opening with that task. <!-- gb area=sessions -->
+- Fixed the Lead being unable to open images you attach when no project is mounted. <!-- gb area=agents -->
+- Fixed the Lead's plan showing as raw text in the chat. <!-- gb area=agents -->
+- Fixed waiting answers showing as raw text above the composer. <!-- gb area=agents -->
+- Fixed Chat and Ask giving no mark for a model your plan doesn't include. <!-- gb area=providers -->
+- Fixed Chat giving no reason when a model isn't in your plan. <!-- gb area=providers -->
 
 ## Goodboy v0.56.1
 
-Calendar events open safely again, and Chat and Ask now run on Cursor, read-only.
+This release lets Chat and Ask run on Cursor, read-only.
 
 ### Improved
 
-#### Chat and Ask run on Cursor
+#### Chat and Ask on Cursor
 <!-- gb area=providers -->
 
-Pick Cursor in Chat or in a session's Ask, read-only. Goodboy picks it for you when Claude and Codex are at their limit. A project with its own Cursor permissions, hooks or untrusted agent config is left out of the question.
+You can now pick Cursor in Chat or in a session's Ask, read-only. Goodboy picks it for you when Claude and Codex are at their limit. A project with its own Cursor permissions, hooks or untrusted agent config is left out of the question.
 
 ### Fixed
 
-- Opening a calendar event no longer closes the app when a guest is in your Contacts. <!-- gb area=app -->
-- A Cursor answer that read files before replying shows its text once, with the files it read. <!-- gb area=providers -->
+- Fixed a calendar event with a guest from your Contacts failing to open. <!-- gb area=app -->
+- Fixed a Cursor answer that read files before replying showing its text more than once. <!-- gb area=providers -->
 
 ## Goodboy v0.56.0
 
-A meeting is one page, the calendar holds busy days, Monitoring replaces Ports, and Cmd+K, find and the new session page get quieter.
+This release makes a meeting one page and replaces Ports with Monitoring.
 
 This version updates your data in one direction. To go back to 0.55, restore the backup Goodboy made before updating.
 
 ### New
 
-#### A heard call shows on the calendar
+#### Heard calls on the calendar
 <!-- gb area=app -->
 
-A call you transcribe outside the calendar appears at the time it really started and ended. If it overlaps an event, Goodboy attaches it there, and Undo detaches it. Rejoining the same call adds to the same capture, and two captures merge with Undo.
+A call you transcribe outside the calendar now appears at the time it really started and ended. If it overlaps an event, Goodboy attaches it there, and Undo detaches it.
 
-#### One page for a meeting, and questions for its report
+#### One page per meeting
 <!-- gb area=app -->
 
-A meeting opens as one page with a report rail and no tabs. Ask the report a question and read the answer in sections that stay with the meeting.
+A meeting now opens as one page with a report rail and no tabs. Ask the report a question and read the answer in sections that stay with the meeting.
 
-#### Monitoring replaces Ports
+#### Monitoring
 <!-- gb area=app -->
 
-Monitoring shows totals, processes grouped by session, and CPU and disk use per folder. A hot or stuck process shows on the rail, the Now chip and the pane. Stop waits five seconds with Cancel and Stop now, and a group has Stop all.
+Monitoring replaces Ports. It shows processes grouped by session, with CPU and disk use per folder. A hot or stuck process shows on the rail, and Stop waits five seconds so you can cancel.
 
-#### Select several rows, then act once
+#### Multi-select in lists
 <!-- gb area=storage -->
 
-Sweep across rows, Shift-click a range, toggle with Cmd and select all with Cmd A in the storage lists, a session's artifacts and its runs. One bar holds the verb and its confirm in place, and a delete has one Undo.
+You can now select several rows by sweeping, Shift-click or Cmd A in the storage lists, a session's artifacts and its runs. One bar holds the action and its confirm, and a delete has one Undo.
 
-#### Agents from a chip in the Lead head
+#### Agents chip in the Lead head
 <!-- gb area=agents -->
 
-The Agents chip opens a short list with the working agents first, then the ones that ended last. Each row shows the task of the agent, then its result. Show all agents opens the full list in the right rail, grouped In progress and Finished, and the chat keeps its width.
+The Agents chip now opens a short list with the working agents first. Show all agents opens the full list in the right rail, grouped In progress and Finished.
 
 ### Improved
 
-#### Cmd+K and find are split and quieter
+#### Cmd+K and find
 <!-- gb area=app -->
 
-The palette has one look, one key footer and a short empty list that follows the rail order. Find is one bar for the page, the terminal and the browser, apart from search. Eight shortcuts are retired, and the shortcuts page shows the key planes with a search.
+Find is now one bar for the page, the terminal and the browser, apart from search. The palette has one look and a short empty list, and eight shortcuts are retired.
 
-#### A calmer new session page
+#### New session page
 <!-- gb area=sessions -->
 
-Guidance is a Hint chip with a default and a text for this session. The footer has two rows, a workflow shows its steps in the picker and can be cleared, and the model is Auto, Light, Standard or Heavy. Reset sits in the page head.
+Guidance is now a Hint chip with a default and a text for this session. A workflow shows its steps in the picker and can be cleared, and Reset sits in the page head.
 
-#### A week grid that fits busy days
+#### Calendar week grid
 <!-- gb area=app -->
 
-Overlapping events stack, and a plus chip opens the rest in a popover. Blocks, lines and the now line are redrawn, a short block keeps its whole title, and the calendar head has three sections.
+Overlapping events now stack, and a plus chip opens the rest in a popover. A short block keeps its whole title.
 
-#### A quieter jot popover
+#### Jot popover
 <!-- gb area=app -->
 
-Kind is one control beside the field, and the preview shows only when, repo and meeting chips. Recent lists your rows with their kind and time, and the footer shows the keys.
+Kind is now one control beside the field, and Recent lists your rows with their kind and time.
 
-#### Motion lives in the design system
+#### Shared motion
 <!-- gb area=app -->
 
-Popovers, menus and buttons share one enter, exit and press motion, and reduced motion turns it off. Drop zones are quiet and show a small live thumbnail of where a card lands.
+Popovers, menus and buttons now share one enter, exit and press motion, and reduced motion turns it off. Drop zones show a small live thumbnail of where a card lands.
 
-#### A pull request panel for a branch with no pull request
+#### Pull request panel for a branch without a pull request
 <!-- gb area=review -->
 
-Drop a branch with no pull request on a side of the dock and its files and diff open there, with Back to the changes. The branch head loses Switch branch and its Start, Terminal, Browser and Ports icons.
+You can now drop a branch with no pull request on a side of the dock, and its files and diff open there, with Back to the changes. The branch head loses Switch branch and its Start, Terminal, Browser and Ports icons.
 
 ### Fixed
 
-- Dragging across storage rows no longer highlights text. <!-- gb area=storage -->
-- In Storage, an artifact or worktree you choose to keep leaves the selection, so a bulk delete skips it. <!-- gb area=storage -->
-- The Lead can push a new branch from a folder with no base branch set, by using the default branch of the repository. <!-- gb area=agents -->
-- A call heard outside the calendar saves its real start and end, not the auto stop limit. <!-- gb area=app -->
+- Fixed text getting highlighted when you drag across storage rows. <!-- gb area=storage -->
+- Fixed a bulk delete in Storage removing an artifact or worktree you chose to keep. <!-- gb area=storage -->
+- Fixed the Lead being unable to push a new branch from a folder with no base branch set. <!-- gb area=agents -->
+- Fixed a call heard outside the calendar showing the wrong start and end. <!-- gb area=app -->
 
 ## Goodboy v0.55.2
 
-Link a Figma frame to a session, carry MCP sign-ins into Cursor worktrees, and open heavier pages in the browser.
+This release lets you link a Figma frame to a session and shows which MCP servers need a sign-in.
 
 ### New
 
-#### Link a Figma frame to a session
+#### Figma frame link on a session
 <!-- gb area=sessions -->
 
-**Link frame** in the session head takes a Figma frame link, and **Link this frame to the session** does the same from a Figma tab in the browser. Agents that can reach Figma get the link with their task, so they can read the frame.
+You can now link a Figma frame to a session. **Link frame** in the session head takes a frame link, and **Link this frame to the session** does the same from a Figma tab in the browser. Agents that can reach Figma get the link with their task.
 
-#### See which MCP servers need a sign-in
+#### MCP servers that need a sign-in
 <!-- gb area=providers -->
 
-The Cursor and Codex provider pages list your MCP servers as ready or needing a sign-in, with **Copy login command** for each one that needs it.
+The Cursor and Codex provider pages now list your MCP servers as ready or needing a sign-in, with **Copy login command** for each one that needs it.
 
 ### Fixed
 
-- Cursor agents keep your MCP sign-ins when they work in a worktree. <!-- gb area=providers -->
-- Goodboy allows Cursor agents only read tools from MCP servers, and a refused call says so instead of asking to sign in. <!-- gb area=providers -->
-- Cursor agents in Full access, or in a repository with its own Cursor permissions, get no copied MCP sign-ins. <!-- gb area=providers -->
-- The MCP server list can be refreshed, shows disabled servers as disabled, and a Figma link that fails to remove says why. <!-- gb area=providers -->
-- The browser lets pages open blank pop-ups and stops copying large responses, which could leave heavy pages blank. <!-- gb area=app -->
+- Fixed Cursor agents losing your MCP sign-ins when they work in a worktree. <!-- gb area=providers -->
+- Fixed a Cursor agent's refused MCP call asking you to sign in instead of saying it was refused. <!-- gb area=providers -->
+- Fixed Cursor agents in Full access, or in a repository with its own Cursor permissions, receiving copied MCP sign-ins. <!-- gb area=providers -->
+- Fixed the MCP server list having no way to refresh and showing disabled servers as enabled. <!-- gb area=providers -->
+- Fixed a Figma link that fails to remove giving no reason. <!-- gb area=providers -->
+- Fixed heavy pages staying blank in the browser. <!-- gb area=app -->
 
 ## Goodboy v0.55.1
 
-Browser tabs shrink to icons, a deleted pull request leaves review, and session branches are named in English.
+This release fixes browser tabs that hid when they didn't fit, and pull requests deleted on the host staying in review.
 
 ### Fixed
 
-- Browser tabs that do not fit shrink to their icons instead of hiding. <!-- gb area=app pr=2754 -->
-- A pull request deleted on the host leaves review instead of staying in it. <!-- gb area=sessions pr=2756 -->
-- Session branches get English names whatever language the goal is in. <!-- gb area=sessions pr=2752 -->
-- The session head keeps even spacing and its details row no longer gets cut. <!-- gb area=sessions pr=2750 -->
-- The ports table keeps its cells apart. <!-- gb area=app pr=2753 -->
-- Custom providers and custom agents sections in Settings are laid out evenly. <!-- gb area=providers pr=2751 -->
-- The command palette keeps its order, says when nothing matches and keeps date words when a note changes type. <!-- gb area=app -->
+- Fixed browser tabs that don't fit hiding instead of shrinking to their icons. <!-- gb area=app pr=2754 -->
+- Fixed a pull request deleted on the host staying in review. <!-- gb area=sessions pr=2756 -->
+- Fixed session branches getting names in the language of the goal instead of English. <!-- gb area=sessions pr=2752 -->
+- Fixed uneven spacing in the session head. <!-- gb area=sessions pr=2750 -->
+- Fixed the details row in the session head getting cut. <!-- gb area=sessions pr=2750 -->
+- Fixed cells running together in the ports table. <!-- gb area=app pr=2753 -->
+- Fixed uneven layout in the custom providers and custom agents sections in Settings. <!-- gb area=providers pr=2751 -->
+- Fixed the command palette changing its order. <!-- gb area=app -->
+- Fixed the command palette giving no message when nothing matches. <!-- gb area=app -->
+- Fixed date words disappearing when a note changes type. <!-- gb area=app -->
 
 ## Goodboy v0.55.0
 
-The Lead asks for a heavy, standard or light agent, and Models lists your models by weight.
+This release lets the Lead ask for a heavy, standard or light agent, and Models now lists your models by weight.
 
 This version updates your data in one direction. To go back to 0.54, restore the backup Goodboy made before updating.
 
 ### New
 
-#### The Lead asks for a weight and an effort
+#### Weight and effort requests from the Lead
 <!-- gb area=agents -->
 
-When the Lead hands work to an agent, it asks for heavy, standard or light, and for an effort that weight offers. Goodboy picks the first model of that weight with room and lowers the effort to what the model supports. The agent's page says what was asked and what ran.
+When the Lead hands work to an agent, it now asks for heavy, standard or light, and for an effort that weight offers. Goodboy picks the first model of that weight with room and lowers the effort to what the model supports. The agent's page says what was asked and what ran.
 
 #### Models by weight
 <!-- gb area=providers -->
 
-Models lists your connected models under Heavy, Standard and Light. Move a model to another weight, turn older versions on, and show only the providers you choose. A provider you have not connected shows no models.
+Models now lists your connected models under Heavy, Standard and Light. You can move a model to another weight, turn older versions on, and show only the providers you choose.
 
-#### A weight on each workflow step
+#### Weight on each workflow step
 <!-- gb area=workflows -->
 
-A step follows its role or takes Heavy, Standard or Light, with an optional effort. Goodboy picks the model when the step runs, and never on a provider that is Off.
+A step can now follow its role or take Heavy, Standard or Light, with an optional effort. Goodboy picks the model when the step runs, and never on a provider that is Off.
 
 ### Improved
 
-#### A shorter Models page
+#### Shorter Models page
 <!-- gb area=providers -->
 
-The page has three bands: Providers, Models by weight and Lead and chats. The order is the rule, so the priority switch, the room list, Never picked and Last 5 hours are gone.
+The page now has three bands: Providers, Models by weight and Lead and chats. The priority switch, the room list, Never picked and Last 5 hours are gone.
 
-#### No model rows for roles and tasks
+#### Run defaults without model rows
 <!-- gb area=workflows -->
 
 Run defaults no longer sets a model or an effort per role or task. Pins from the old page show in a notice on Models, and Discard removes them.
@@ -577,98 +592,100 @@ Run defaults no longer sets a model or an effort per role or task. Pins from the
 #### Newest models on by default
 <!-- gb area=providers -->
 
-Only the newest version of each model line is on, and older versions stay off until you turn them on. A saved choice of Sonnet 4.5 moves to Sonnet 5.5.
+Only the newest version of each model line is on now, and older versions stay off until you turn them on. A saved choice of Sonnet 4.5 moves to Sonnet 5.5.
 
 ### Fixed
 
-- Models with no effort setting no longer offer an effort. <!-- gb area=providers -->
-- A step that pinned a model now runs on a model of the same weight. <!-- gb area=workflows -->
-- An agent that writes code can run on Copilot and Gemini too, and a refused agent now says the real reason. <!-- gb area=agents -->
+- Fixed models with no effort setting offering an effort. <!-- gb area=providers -->
+- Fixed a workflow step with a pinned model running on a model of a different weight. <!-- gb area=workflows -->
+- Fixed agents that write code being unable to run on Copilot and Gemini. <!-- gb area=agents -->
+- Fixed a refused agent giving no real reason. <!-- gb area=agents -->
 
 ## Goodboy v0.54.0
 
-Every page shares one spacing scale, the calendar head fits one row, and the agents card says which agent did what.
+This release gives every page one spacing scale and puts the calendar head in one row.
 
 ### New
 
-#### A line for what is on now and what is next
+#### Now and next line
 <!-- gb area=app -->
 
-One line above the week names the meeting that is live and when it ends, or the next one with its countdown and the free time before it. Join call shows on a live or next call and fills in the last five minutes.
+You can now see one line above the week that names the live meeting and when it ends, or the next one with its countdown. Join call shows on a live or next call.
 
-#### Open a meeting in a drawer beside the week
+#### Meeting drawer beside the week
 <!-- gb area=app -->
 
-Click a meeting and its time, source and call link open in a drawer, and the week keeps its place. Open meeting swaps the drawer for Notes, Transcript and Report beside the week. Esc closes it and puts focus back on the meeting.
+Click a meeting and its time, source and call link open in a drawer, and the week keeps its place. Open meeting swaps the drawer for Notes, Transcript and Report.
 
-#### Notes in a drawer
+#### Notes drawer
 <!-- gb area=app -->
 
-Notes in the calendar head opens your meetings and your own list in one drawer, with the count of what is due. Each tab has a button that opens its full page.
+Notes in the calendar head now opens your meetings and your own list in one drawer, with the count of what is due.
 
-#### Which agent did what
+#### Agent, provider and model on each row
 <!-- gb area=agents -->
 
-Each row on the agents card leads with the icon of its role and names the provider and model of its last turn. Hover a row and its segment in the strip lights up, and the other way round.
+Each row on the agents card now leads with the icon of its role and names the provider and model of its last turn. Hover a row and its segment in the strip lights up, and the other way round.
 
-#### A question mark ends every page head
+#### Guide button on every page head
 <!-- gb area=app -->
 
-Every page head ends with a `?` that opens the guide at that page. The description lines and the Read the guide links are gone.
+Every page head now ends with a `?` that opens the guide at that page. The description lines and the Read the guide links are gone.
 
 ### Improved
 
-#### One row for the calendar head
+#### Calendar head in one row
 <!-- gb area=app -->
 
-The range, Previous, Today, Next, Day or Week, Notes and Calendars sit in a single row. The month calendar opens from the range, and the grid gets the room the rail used.
+The range, Previous, Today, Next, Day or Week, Notes and Calendars now sit in a single row, and the grid gets the room the rail used.
 
-#### Meetings you can read at a glance
+#### One-line meetings
 <!-- gb area=app -->
 
-Every meeting is one line, the title and then the time. Hover or focus it for the full title, and the +N chip names the meetings it hides. Busy and focus time sit behind the meetings as a quiet band.
+Every meeting is now one line, the title and then the time. Hover or focus it for the full title, and the +N chip names the meetings it hides.
 
-#### One spacing scale on every page
+#### One spacing scale
 <!-- gb area=app -->
 
-Gaps and padding use three distances, and groups are set apart by space, not by lines. Titles, rows and the right edge of actions line up on the same lines from page to page.
+Gaps and padding now use three distances, and groups are set apart by space, not by lines. Titles, rows and the right edge of actions line up from page to page.
 
 #### Quieter secondary pages
 <!-- gb area=app -->
 
-Settings, Accounts, Providers, Help, Tasks, Workflows, Impact, Home and Board lose their description lines, repeated counts and extra boxes. Each says a fact once, and Impact reads as groups.
+Settings, Accounts, Providers, Help, Tasks, Workflows, Impact, Home and Board lose their description lines, repeated counts and extra boxes.
 
-#### The branch and the model in the session head
+#### Branch and model in the session head
 <!-- gb area=sessions -->
 
-The branch shows as a chip, and a click copies its name. The head names the model by its display name.
+The branch now shows as a chip, and a click copies its name. The head names the model by its display name.
 
-#### One toolbar row on the Artifacts tab
+#### Artifacts toolbar
 <!-- gb area=artifacts -->
 
-The filters and the files action share one row. A filter with nothing in it shows no count.
+The filters and the files action now share one row. A filter with nothing in it shows no count.
 
-#### A simpler tool calls drawer
+#### Tool calls drawer
 <!-- gb area=agents -->
 
-The drawer is called Tool calls and lists each call with its input and output. It has no reply field and no usage header, and a child agent has one row design everywhere.
+The drawer is now called Tool calls and lists each call with its input and output. It has no reply field and no usage header.
 
-#### Retired screens removed
+#### Retired screens
 <!-- gb area=app -->
 
 Open transcript leaves the Lead dock, and the run kind chip is gone. The phone companion no longer starts an agent with a role.
 
 ### Fixed
 
-- A chat turn with no text shows no empty model line. <!-- gb area=agents -->
-- The dock no longer opens the whole Lead history. <!-- gb area=sessions -->
-- The call link mark shows without hovering. <!-- gb area=app -->
-- The now line runs across today's column only. <!-- gb area=app -->
-- A meeting that lasts the whole day sits in one row above the grid, and a day with more shows a +N. <!-- gb area=app -->
+- Fixed an empty model line showing on a chat turn with no text. <!-- gb area=agents -->
+- Fixed the dock opening the whole Lead history. <!-- gb area=sessions -->
+- Fixed the call link mark showing only when you hover. <!-- gb area=app -->
+- Fixed the now line running past today's column. <!-- gb area=app -->
+- Fixed all-day meetings landing outside the row above the grid. <!-- gb area=app -->
+- Fixed extra all-day meetings hiding without a +N chip. <!-- gb area=app -->
 
 ## Goodboy v0.53.0
 
-Every run starts from one box, the session head folds while you read, and the browser opens tabs outside a session.
+This release gives every run one start box, folds the session head while you read, and opens browser tabs outside a session.
 
 This version updates your data in one direction. To go back to 0.52, restore the backup Goodboy made before updating.
 
@@ -677,369 +694,371 @@ This version updates your data in one direction. To go back to 0.52, restore the
 #### Browser tabs outside a session
 <!-- gb area=app pr=2744 -->
 
-The dock browser opens tabs on the Board, Home and Calendar too. They belong to the workspace and come back after a restart. Open a session and it shows its own tabs, and leaving it brings the workspace tabs back.
+You can now open dock browser tabs on the Board, Home and Calendar too. They belong to the workspace and come back after a restart. A session shows its own tabs, and leaving it brings the workspace tabs back.
 
-#### Droid and Kimi Code join the agents
+#### Droid and Kimi Code agents
 <!-- gb area=agents pr=2746 -->
 
-Add Droid and Add Kimi Code fill in the command and check the install and the sign in. An agent you added that cannot chat says why in the model picker.
+You can now add Droid and Kimi Code as agents. Goodboy fills in the command and checks the install and the sign in. An agent you added that can't chat says why in the model picker.
 
-#### Start every run from one box
+#### One start box for every run
 <!-- gb area=sessions -->
 
-The start form is one box with a footer: files, branch, initiative, limit and guidance on the left, the model and Start on the right. Every start makes a Lead. A workflow suggestion shows after you pause, and Tab takes it.
+Starting a run now takes one box: files, branch, initiative, limit and guidance on the left, the model and Start on the right. Every start makes a Lead. A workflow suggestion shows after you pause, and Tab takes it.
 
 ### Improved
 
-#### A compact session head that folds while you read
+#### Session head that folds while you read
 <!-- gb area=sessions pr=2736,2741,2743 -->
 
-The head is a trail and a title row on every session page. As you read it folds to one row that keeps the current tab as a pill, and it opens when you scroll up or click it. On the Overview a click on the title renames the session.
+The session head now folds to one row as you read, keeping the current tab as a pill. It opens when you scroll up or click it. On the Overview, a click on the title renames the session.
 
-#### One agents card for each Lead turn
+#### One agents card per Lead turn
 <!-- gb area=agents pr=2734 -->
 
-Each Lead turn shows one card with a strip of the agents and a row for each: state, time, cost, and a plain reason when it failed or waits. Short Lead messages fold into one line.
+Each Lead turn now shows one card with the state, time and cost of every agent, and a plain reason when one failed or waits. Short Lead messages fold into one line.
 
-#### Where a comment run came from
+#### Origin of a comment run
 <!-- gb area=review pr=2738 -->
 
-A run started from review comments shows its origin as one line in the head: who, which file and line, and how many are open. A click opens the comments beside the chat, and the chat quotes them once at the top.
+A run started from review comments now shows who sent them, which file and line, and how many are open. A click opens the comments beside the chat.
 
-#### The dock keeps its layout
+#### Dock layout
 <!-- gb area=app pr=2745 -->
 
-A terminal you move to the bottom stays there across the Board and sessions. Terminal tabs shrink like browser tabs and then scroll. Drag a tool from the rail to the bottom and back.
+A terminal you move to the bottom now stays there across the Board and sessions. You can drag a tool from the rail to the bottom and back.
 
-#### The calendar starts today
+#### Calendar starting today
 <!-- gb area=app pr=2735 -->
 
-Week shows seven days from today and Day shows today, so past days stay out of sight until you step back. Previous steps back by the days on screen, and Today brings you home.
+Week now shows seven days from today and Day shows today, so past days stay out of sight until you step back. Today brings you home.
 
-#### Page tabs are pills
+#### Pill page tabs
 <!-- gb area=app pr=2737 -->
 
-The selected tab has a fill that slides to the next one, and Home and End jump to the first and last tab.
+The selected tab now has a fill that slides to the next one, and Home and End jump to the first and last tab.
 
 ### Fixed
 
-- The Lead limit sits in the chat box footer, and the spend chip in the head splits the cost by agent. <!-- gb area=agents -->
-- Goodboy shows your workspace first and tidies older runs right after. <!-- gb area=app pr=2729 -->
-- Run links in Workflows say where they lead: the session Overview or the lead agent. <!-- gb area=workflows pr=2729 -->
-- The scroll track starts under the head line instead of behind it. <!-- gb area=app pr=2739 -->
-- Backslashes and padded code in comments and chat read as written. <!-- gb area=app pr=2734 -->
+- Fixed the Lead limit missing from the chat box footer. <!-- gb area=agents -->
+- Fixed the spend chip in the head not splitting the cost by agent. <!-- gb area=agents -->
+- Fixed your workspace waiting for older runs to be tidied before it showed. <!-- gb area=app pr=2729 -->
+- Fixed run links in Workflows not saying whether they lead to the session Overview or the lead agent. <!-- gb area=workflows pr=2729 -->
+- Fixed the scroll track starting behind the head line instead of under it. <!-- gb area=app pr=2739 -->
+- Fixed backslashes and padded code in comments and chat showing differently from what you wrote. <!-- gb area=app pr=2734 -->
 
 ## Goodboy v0.52.0
 
-You choose from which level the Lead opens a pull request, text reads in fewer, clearer styles, and Goodboy opens with less to load.
+This release lets you choose from which level the Lead opens a pull request, and cuts text down to nine styles.
 
 This version updates your data in one direction. To go back to 0.51, restore the backup Goodboy made before updating.
 
 ### New
 
-#### Choose from which level the Lead opens a pull request
+#### Pull request level for the Lead
 <!-- gb area=settings pr=2710 -->
 
-Settings has a row for when the Lead opens a pull request by itself: from level 1 to 5, or never. Under that level it asks first, and at levels 1 and 2 it now asks by default. The initiative picker says for each level whether the Lead opens one. If you had set the Lead to ask before every pull request, the row starts on never.
+You can now set in Settings from which level, 1 to 5, or never, the Lead opens a pull request by itself. Under that level it asks first, and at levels 1 and 2 it now asks by default.
+
+The initiative picker says for each level whether the Lead opens one. If you had set the Lead to ask before every pull request, the row starts on never.
 
 ### Improved
 
-#### Fewer text styles across the app
+#### Fewer text styles
 <!-- gb area=app pr=2690 -->
 
-Headings, messages, labels and status lines share nine text styles instead of seventeen, so quiet text no longer splits into four near-equal greys. Captions in the side rails grow from 9 to 11 px.
+Headings, messages, labels and status lines now share nine text styles instead of seventeen. Captions in the side rails are larger.
 
-#### Goodboy starts with less to load
+#### Faster launch
 <!-- gb area=app pr=2698 -->
 
-A launch fetches about a sixth less code. The session page loads in the first quiet moment after start, so opening a session shows no blank.
+Goodboy now starts faster, and opening a session no longer flashes a blank page.
 
 ### Fixed
 
-- The pull request panel in the dock now comes back after a restart. <!-- gb area=app -->
-- Agent pages show every level of the trail above them, and a crumb that is still loading shows a placeholder. <!-- gb area=sessions -->
-- A Board row with no branch opens the session Overview. <!-- gb area=sessions -->
+- Fixed the pull request panel in the dock disappearing after a restart. <!-- gb area=app -->
+- Fixed agent pages missing levels of the trail above them. <!-- gb area=sessions -->
+- Fixed a loading crumb in the trail showing nothing until it loaded. <!-- gb area=sessions -->
+- Fixed a Board row with no branch doing nothing when you opened it. <!-- gb area=sessions -->
 
 ## Goodboy v0.51.3
 
-A workspace opens at once, the session name takes you to the Overview, and the calendar list opens under its button.
+This release opens your workspace straight away and puts the calendar list under its button.
 
 ### Fixed
 
-- Opening a workspace shows it at once, and its sessions fill in right after. <!-- gb area=app -->
-- The session name at the top of a run opens the Overview again and stays there. <!-- gb area=sessions pr=2717 -->
-- The calendar list opens in a popover under its button instead of pushing the week down. <!-- gb area=app pr=2716 -->
+- Fixed a workspace waiting for its sessions before it opened. <!-- gb area=app -->
+- Fixed the session name at the top of a run not opening the Overview, or leaving it right away. <!-- gb area=sessions pr=2717 -->
+- Fixed the calendar list pushing the week down instead of opening under its button. <!-- gb area=app pr=2716 -->
 
 ## Goodboy v0.51.2
 
-The chat stays where you scroll, a session title takes you back to the Overview, and a tool under the page shows its panel.
+This release keeps the chat where you scrolled and makes the session title open the Overview.
 
 ### Fixed
 
-- The chat stays where you scrolled while you read, and moves only for a message you send. <!-- gb area=agents pr=2707 -->
-- On a run page the session title opens the Overview, and Back returns to the run. A card on the Board opens its session on the Overview. <!-- gb area=sessions pr=2708 -->
-- On a branch, pull request or artifact page the session title opens the Overview instead of a rename. <!-- gb area=sessions pr=2709 -->
-- A tool dropped under the page in an empty dock shows its panel, and a pull request tab shows its number. <!-- gb area=app pr=2706 -->
+- Fixed the chat jumping while you read. <!-- gb area=agents pr=2707 -->
+- Fixed the session title on a run page not opening the Overview, and Back not returning to the run. <!-- gb area=sessions pr=2708 -->
+- Fixed a card on the Board not opening its session on the Overview. <!-- gb area=sessions pr=2708 -->
+- Fixed the session title on a branch, pull request or artifact page opening a rename instead of the Overview. <!-- gb area=sessions pr=2709 -->
+- Fixed a tool dropped under the page in an empty dock showing no panel. <!-- gb area=app pr=2706 -->
+- Fixed a pull request tab showing no number. <!-- gb area=app pr=2706 -->
 
 
 ## Goodboy v0.51.1
 
-Clean every leftover from one list in Storage, drag a branch tile into the dock, and drag tabs out of a merged dock cell.
+This release adds one Storage list that cleans every leftover, and lets you drag a branch tile into the dock.
 
 ### New
 
-#### Clean up leftovers from Storage
+#### Cleanup in Storage
 <!-- gb area=storage pr=2689 -->
 
-**Cleanup**, the first section of **Storage**, lists worktrees past a merged pull request or an archived session, plus scratch folders, database snapshots, dev copies and browser stores that nothing uses. Each row says why it is offered and its size. Untick what you keep, then **Clean**: everything goes to the Trash and **Undo** puts it back.
+You can now clean every leftover from **Cleanup**, the first section of **Storage**. It lists worktrees past a merged pull request or an archived session, plus scratch folders, database snapshots, dev copies and browser stores that nothing uses, each with why it is offered and its size. Untick what you keep, then **Clean**: everything goes to the Trash and **Undo** puts it back.
 
 A worktree with unpushed work, a live session or a running process is never offered.
 
-#### Drag a branch into the dock
+#### Branch tiles in the dock
 <!-- gb area=app pr=2686 -->
 
-Drag a branch tile from the Overview to the right and it opens in the dock where you let go. A pull request opens as a page with its title, checks, files and conversation, and a branch without one opens a terminal in its folder. **Esc** cancels and `⌘Z` undoes.
+You can now drag a branch tile from the Overview to the right and it opens in the dock where you let go. A pull request opens as a page, and a branch without one opens a terminal in its folder. **Esc** cancels and `⌘Z` undoes.
 
 ### Improved
 
-#### Drag a tab out of a merged dock cell
+#### Dragging tabs out of a merged dock cell
 <!-- gb area=app pr=2681 -->
 
-Drag a tab to the right edge of the dock for a column, onto a panel for a tab or a stack, or to the foot of the page. The outline shows the layout before you drop. Each tab shows its icon, its name and an x that closes that tool.
+You can now drag a tab to the right edge of the dock for a column, onto a panel for a tab or a stack, or to the foot of the page. The outline shows the layout before you drop.
 
 ## Goodboy v0.51.0
 
-One initiative level sets how far the Lead goes on its own, you can add your own providers and agents, and tools can sit under the page.
+This release adds one initiative level from 1 to 5 for how far the Lead goes on its own, and lets you add your own providers and agents.
 
 This version updates your data in one direction. To go back to 0.50, restore the backup Goodboy made before updating.
 
 ### New
 
-#### One initiative level from 1 to 5
+#### Initiative levels
 <!-- gb area=agents pr=2680,2684 -->
 
-One **Initiative** chip on the Lead page and on Start replaces the Stops, Edits and Asks chips. Its five levels run from **Asks often** to **Free to act**, and `⌘⇧P` opens it. No level merges, releases, deploys or publishes. After the update, each workspace shows one note that lists what now asks.
+You can now set how far the Lead goes on its own with one **Initiative** chip on the Lead page and on Start, which replaces the Stops, Edits and Asks chips. Its five levels run from **Asks often** to **Free to act**, and `⌘⇧P` opens it. No level merges, releases, deploys or publishes. After the update, each workspace shows one note that lists what now asks.
 
 From level 3, a new question goes first to an agent who knows the product. **Answer differently** sends your own answer as the next turn.
 
-#### Choose when a run may merge
+#### Merging permission
 <!-- gb area=settings pr=2688,2685 -->
 
-**Settings › Permissions** has **What a goal may reach**, with one Merging row: when the goal or the workflow says so, never, or once reviews and checks pass. A sentence under the row says what this workspace does, and the level chip follows it.
+You can now choose when a run may merge in **Settings › Permissions**: when the goal or the workflow says so, never, or once reviews and checks pass. Agents get your GitHub access only when their goal reaches a pull request.
 
-Agents get your GitHub access only when their goal reaches a pull request.
-
-#### Add a provider with your own key
+#### Custom providers
 <!-- gb area=providers screen=settings/providers pr=2673 -->
 
-**Add a provider** takes a name, an address and a key. Goodboy tests the key, lists the models it finds and lets you pick the ones agents may use, with optional prices. The key stays in your system keychain. Without a price, spend says price unknown.
+You can now add a provider with your own key. Goodboy tests the key, lists the models it finds and lets you pick the ones agents may use, with optional prices. The key stays in your system keychain.
 
-#### Run an agent of your choice
+#### Custom agents
 <!-- gb area=providers screen=settings/providers pr=2675,2676 -->
 
-**Agents you run** adds any agent that speaks the Agent Client Protocol, from its command and arguments, or from a ready preset. **Test the agent** starts it once and names what went wrong before anything is saved. A saved agent shows in the model picker under its own name.
+You can now run any agent that speaks the Agent Client Protocol, from its command or a ready preset. **Test the agent** names what went wrong before anything is saved. A saved agent shows in the model picker under its own name.
 
 #### Tools under the page
 <!-- gb area=app pr=2674 -->
 
-Drag a dock tab to the foot of the page to keep the tool under it, on any page, up to two side by side. A preview shows the layout before you drop. `Esc` puts it back and `⌘Z` undoes the move.
+You can now drag a dock tab to the foot of the page to keep the tool under it, up to two side by side. `Esc` puts it back and `⌘Z` undoes the move.
 
 ### Improved
 
-#### Terminals stay alive
+#### Terminals that stay alive
 <!-- gb area=app pr=2671 -->
 
-Switching terminal tabs or moving a terminal between the dock and the page keeps it as it was, and a tab you left keeps receiving output. Errors and suggestions float over the terminal, so it never changes size while you type. **Plain renderer** in Settings draws without the graphics card.
+Switching terminal tabs or moving a terminal between the dock and the page now keeps it as it was, and a tab you left keeps receiving output. **Plain renderer** in Settings draws without the graphics card.
 
-#### Back returns to every place
+#### Places that survive a reload
 <!-- gb area=app pr=2679 -->
 
-Calendar, Your list and a meeting come back after a reload, and Back returns to the last place you were.
+Calendar, Your list and a meeting now come back after a reload, and Back returns to the last place you were.
 
-#### Replies name the route that ran them
+#### Route in the model hover
 <!-- gb area=agents pr=2682 -->
 
-The model hover on a reply or an agent row ends with what ran it: a sign in, a key's name or a gateway. Older replies show no route.
+The model hover on a reply or an agent row now ends with what ran it: a sign in, a key's name or a gateway.
 
-#### Older runs become read only notes
+#### Older runs as read only notes
 <!-- gb area=workflows pr=2678 -->
 
-Each run from the earlier workflow engine is saved once as a read only report in its session's Artifacts, titled **Older run** with its goal.
+Each run from the earlier workflow engine is now saved once as a read only report in its session's Artifacts, titled **Older run** with its goal.
 
 ### Fixed
 
-- A new terminal now uses its real width from the first line. <!-- gb area=app pr=2694 -->
+- Fixed a new terminal starting with the wrong width on its first line. <!-- gb area=app pr=2694 -->
 
 ## Goodboy v0.50.4
 
-Runs open on the latest Lead, each terminal gets its own dock tab, and one message box sends text and files to any agent.
+This release lets you run a script and see its page, and gives every agent the same message box.
 
 ### New
 
-#### Run a script and see its page
+#### Run scripts
 <!-- gb area=scripts pr=2661 -->
 
-**Run** at the end of the dock head lists the scripts of the folder. A pick opens a new terminal tab, starts the script and shows the first port it opens in the browser beside the session.
+You can now run a script from **Run** at the end of the dock head. It opens a terminal tab, starts the script and shows the first port it opens in the browser beside the session.
 
 When no port opens within 30 seconds, the tab asks for you. A run that fails shows its exit code and last lines on hover.
 
-#### Send what you point at to the Lead
+#### Send an element to the Lead
 <!-- gb area=agents pr=2672 -->
 
-In the browser, **Select an element** opens a message box under the address row, addressed to the Lead of the tab's session. Add a note, files and a model, then **Send** and stay on the page. A line confirms the Lead has it, with **Retry** and **Undo**. With no open Lead, Send starts one.
+You can now send what you point at to the Lead. **Select an element** in the browser opens a message box for the Lead of the tab's session. Add a note, files and a model, then **Send** and stay on the page.
 
 ### Improved
 
-#### Runs open on the latest Lead
+#### Runs tab
 <!-- gb area=workflows pr=2668,2657 -->
 
-The Runs tab opens the latest Lead, or the newest live run, or the Start a run form when there is none. Other runs sit in the title switcher of the Lead, newest first, each with its state. Going up from a Lead or a run lands on the Overview.
+The Runs tab now opens the latest Lead, or the newest live run, or the Start a run form when there is none. Other runs sit in the title switcher of the Lead, newest first.
 
-The Lead page head is one row: session title, run title, state, one spend chip and a menu with reply length and actions.
-
-#### Each terminal is a dock tab
+#### Terminal tabs in the dock
 <!-- gb area=app pr=2658,2656,2662 -->
 
-The dock Terminal shows one tab per terminal with a state dot, its name and **Restart** once it exits. Hover a tab to see what runs, its folder, branch and uptime, with one button per listening port. `+` opens a terminal in the folder of the page you are on.
-
-Changing page keeps what each dock panel shows.
+The dock Terminal now shows one tab per terminal, with **Restart** once it exits. Hover a tab to see what runs and its listening ports. `+` opens a terminal in the folder of the page you are on.
 
 #### One message box for every agent
 <!-- gb area=agents pr=2669,2663 -->
 
-Chat, Ask, transcript replies, denial reasons, wireframe changes, **Move to Auto**, **Launch session** and **Turn into work** share one message box that takes files. Workspace Ask takes images and a model, and opens the answer in Chat.
+Chat, Ask, transcript replies and the other message fields now share one message box that takes files. `⌘⇧M` opens the picker on the model and `⌘⇧E` on the effort.
 
-The model chip marks a choice that differs from the default and offers **Use default**. `⌘⇧M` opens the picker on the model and `⌘⇧E` on the effort.
-
-#### The meeting head follows the call
+#### Meeting call bar
 <!-- gb area=app pr=2666 -->
 
-The meeting page head holds one bar that follows the call from **Join call** and **Start transcript** through live, paused and stopping to saved. Capture starts only when you click **Start transcript**. A saved meeting offers **Copy as Markdown** and **Create report**.
+The meeting page now has one bar that follows the call from **Join call** through live, paused and stopping to saved. Capture starts only when you click **Start transcript**. A saved meeting offers **Copy as Markdown** and **Create report**.
 
-#### Agent pages state their outcome once
+#### Agent page outcome
 <!-- gb area=agents pr=2659 -->
 
-An agent page opens on one row with its role, task and state. The brief folds to two lines, and one outcome line closes the page with **Back to the Lead**.
+An agent page now opens on one row with its role, task and state, and one outcome line closes the page with **Back to the Lead**.
 
 ## Goodboy v0.50.3
 
-Trust a repository's agent config before it loads, regenerate a report with a hint, and read every message at one size.
+This release lets you trust a repository's agent config before it loads, and regenerate a report with a hint.
 
 ### New
 
-#### Trust a repository's agent config
+#### Repository agent config trust
 <!-- gb area=settings pr=2649 -->
 
-Settings, Permissions lists each repository that ships its own agent config, with **Trust this config** or **Stop trusting**. A repository's config loads only once you trust it, and Goodboy asks again when the config changes. A fork's branch never loads it.
+You can now trust a repository's agent config. Settings, Permissions lists each repository that ships one, with **Trust this config** or **Stop trusting**. A config loads only once you trust it, and Goodboy asks again when it changes. A fork's branch never loads it.
 
-Repositories you already had stay trusted, with one notice you can dismiss. A turn whose config was held back says so in its first line, and a Cursor turn on Full access waits until you trust the config.
+Repositories you already had stay trusted, with one notice you can dismiss. A turn whose config was held back says so in its first line.
 
-#### Regenerate a report with a hint
+#### Report regeneration with a hint
 <!-- gb area=artifacts pr=2655 -->
 
-Meeting and session reports share **Create report** and **Regenerate**, with a hint field and three chips: Shorter, More numbers, For a non developer. Regenerate rewrites the report in place and keeps the current one readable while it writes. **Undo** brings back the report before, and a failure keeps your report and offers **Retry report**.
+You can now regenerate a meeting or session report with a hint, or with a chip: Shorter, More numbers, For a non developer. **Undo** brings back the report before, and a failure keeps your report and offers **Retry report**.
 
 ### Improved
 
 #### One reading size for messages and documents
 <!-- gb area=agents pr=2651 -->
 
-Replies, comments, documents and drawers read at one size and one spacing. Inline code scales with its text without a box, artifact headings keep their proportion and code blocks run full width. Chat, Ask and the session page show your messages in the same bubble.
+Replies, comments, documents and drawers now read at one size and one spacing. Chat, Ask and the session page show your messages in the same bubble.
 
 ### Fixed
 
-- Pages, drawers and panels that are still loading show a skeleton in their own shape instead of a blank space. <!-- gb area=app pr=2648 -->
-- Providers, saved steps, deleted branches, linked issues and API keys wait for their data before saying they are empty. <!-- gb area=app pr=2650 -->
-- Terminal, Monitor, Scripts and Ask in the dock widen as far as the browser when you drag their edge. <!-- gb area=app pr=2653 -->
+- Fixed pages, drawers and panels showing a blank space while they were still loading. <!-- gb area=app pr=2648 -->
+- Fixed providers, saved steps, deleted branches, linked issues and API keys saying they were empty before their data arrived. <!-- gb area=app pr=2650 -->
+- Fixed Terminal, Monitor, Scripts and Ask in the dock stopping short of the browser's width when you dragged their edge. <!-- gb area=app pr=2653 -->
 
 ## Goodboy v0.50.2
 
-Answer a question where it shows, read each meeting's state on the calendar, and see the model behind every reply in one line.
+This release lets you answer a question where it shows, and shows each meeting's state on the calendar.
 
 ### Improved
 
-#### Answer a question where it shows
+#### Answering a question where it shows
 <!-- gb area=agents pr=2637 -->
 
-The dock, the chat, the run page, plan notes and the plan card show a question's options and **Write an answer**, so **Answer** no longer leaves the page. After you send, **Answer sent** offers **Undo** until the agent starts on your answer.
+The dock, the chat, the run page and the plan card now show a question's options and **Write an answer**, so **Answer** no longer leaves the page. **Undo** stays on offer until the agent starts on your answer.
 
-#### Calendar cards show each meeting's state
+#### Meeting state on calendar cards
 <!-- gb area=app pr=2630,2638,2639 -->
 
-A meeting card says when it is live, starting soon, waiting for your reply, a maybe, declined or cancelled, and offers **Join call** when the call link is known. The now line draws over every meeting, with its time in the hour margin. A card keeps its title first and its full time range.
+A meeting card now says when it is live, starting soon, waiting for your reply, a maybe, declined or cancelled, and offers **Join call** when the call link is known.
 
-#### One line names the model on every reply
+#### Model line on every reply
 <!-- gb area=agents pr=2641 -->
 
-Every reply footer, Chat and Ask answer and agent card shows the model and the time in one line. Effort and route sit in its hover. A run that switched provider shows both models.
+Every reply footer, Chat and Ask answer and agent card now shows the model and the time in one line. A run that switched provider shows both models.
 
-#### Merging from an iPhone is its own switch
+#### iPhone merging switch
 <!-- gb area=settings pr=2634 -->
 
-A newly paired iPhone can reply and approve. Merging pull requests stays off until you turn on its switch in Settings, iPhone. An iPhone paired earlier has merging turned off once, with a notice on its row.
+A newly paired iPhone can reply and approve, but merging pull requests stays off until you turn on its switch in Settings, iPhone. An iPhone paired earlier has merging turned off once, with a notice on its row.
 
 #### Clear browser data from the browser
 <!-- gb area=app pr=2642 -->
 
-**Clear browser data** in the browser's page menu clears **This site** or **Everything** and says how many sites it removed. The Settings row opens the browser there.
+**Clear browser data** in the browser's page menu now clears **This site** or **Everything** and says how many sites it removed.
 
 ### Fixed
 
-- A failed session start shows its cause on the start form of its own workspace and keeps your goal. <!-- gb area=sessions pr=2647 -->
-- Switching agents shows the transcript at once, or a skeleton while it loads, and a failed load offers **Retry**. <!-- gb area=agents pr=2643 -->
-- Agent results and Lead batch cards keep their place next to your replies. <!-- gb area=agents pr=2626 -->
-- Scrolling up a long transcript keeps its trackpad momentum. <!-- gb area=agents pr=2632 -->
-- The terminal types accented letters, moves with Option and Command arrows, and redraws full screen programs after a tab switch. <!-- gb area=app pr=2629 -->
-- Git, editor and script commands handle unusual branch names and paths safely. <!-- gb area=app pr=2635 -->
-- The places in the left rail sit at one even gap. <!-- gb area=app pr=2640 -->
+- Fixed a failed session start losing your goal and showing its cause on the wrong workspace's start form. <!-- gb area=sessions pr=2647 -->
+- Fixed switching agents not showing the transcript at once. <!-- gb area=agents pr=2643 -->
+- Fixed a failed transcript load offering no **Retry**. <!-- gb area=agents pr=2643 -->
+- Fixed agent results and Lead batch cards losing their place next to your replies. <!-- gb area=agents pr=2626 -->
+- Fixed scrolling up a long transcript losing its trackpad momentum. <!-- gb area=agents pr=2632 -->
+- Fixed the terminal not typing accented letters. <!-- gb area=app pr=2629 -->
+- Fixed the terminal ignoring Option and Command arrows. <!-- gb area=app pr=2629 -->
+- Fixed full screen programs in the terminal looking broken after a tab switch. <!-- gb area=app pr=2629 -->
+- Fixed git, editor and script commands handling unusual branch names and paths unsafely. <!-- gb area=app pr=2635 -->
+- Fixed the places in the left rail sitting at uneven gaps. <!-- gb area=app pr=2640 -->
 
 ## Goodboy v0.50.1
 
-The Lead asks for a push once in the chat, the run dock waits while a new plan is written, and Changes opens on a comment with a run to join.
+This release makes the Lead ask for a push once in the chat, and keeps the run dock from offering Approve on a plan being replaced.
 
 ### Fixed
 
-- The Lead asks for a push or force push once, in the chat. When that row is out of view, a Push waiting pill takes you to it. <!-- gb area=agents pr=2625 -->
-- While the Planner writes a new plan version, the run dock no longer offers Approve for the version being replaced. <!-- gb area=agents pr=2619 -->
-- Changes opens on a diff whose review comment has a run to join. <!-- gb area=review pr=2623 -->
+- Fixed the Lead asking for a push or force push more than once in the chat. <!-- gb area=agents pr=2625 -->
+- Fixed a push request out of view having no Push waiting pill to take you to it. <!-- gb area=agents pr=2625 -->
+- Fixed the run dock offering Approve for a plan version being replaced while a new one was written. <!-- gb area=agents pr=2619 -->
+- Fixed Changes not opening on a diff whose review comment has a run to join. <!-- gb area=review pr=2623 -->
 
 ## Goodboy v0.50.0
 
-The Lead works in the chat, writes a plan only when the work needs one, fixes small things itself and keeps notes you can edit.
+This release moves the Lead into the chat, has it write a plan only when the work needs one, and lets it fix small things itself.
 
 ### New
 
-#### The Lead edits small things itself
+#### Small edits by the Lead
 <!-- gb area=agents pr=2606 -->
 
-For a typo or a short wording change, the Lead edits the file in your checkout and commits it, with no agent. It edits only a clean file on a branch that is not your base branch. The card shows the files, the lines and the branch, and Undo edit takes it back until you push.
+For a typo or a short wording change, the Lead now edits the file in your checkout and commits it, with no agent. It edits only a clean file on a branch that is not your base branch. The card shows the files, the lines and the branch, and Undo edit takes it back until you push.
 
-#### Notes the Lead keeps
+#### Lead notes
 <!-- gb area=agents pr=2598 -->
 
-The Lead keeps notes on the goal, your decisions and the constraints you gave it. Open See notes to read or edit them, and what you change stays as you wrote it. When your goal changes, the Lead offers Start a new Lead.
+The Lead now keeps notes on the goal, your decisions and the constraints you gave it. Open See notes to read or edit them. When your goal changes, the Lead offers Start a new Lead.
 
 #### One trace for a workflow
 <!-- gb area=agents pr=2604 -->
 
-A chain or a plan shows as one block that links its agents and steps, with a bar for their states and a line where one step hands off to the next. A long run folds its done steps, and the plan's steps and changes read in place.
+A chain or a plan now shows as one block that links its agents and steps, with a bar for their states. A long run folds its done steps.
 
 ### Improved
 
-#### The Lead page is a chat
+#### Lead page as a chat
 <!-- gb area=agents pr=2597 -->
 
 The Lead page drops the agents column, so the chat takes the page. The dock shows only the action that applies: Stop, Approve or Push.
 
-#### Agents as compact cards
+#### Compact agent cards
 <!-- gb area=agents pr=2603,2600 -->
 
-Each agent the Lead starts is a three line card in the chat: role and verdict, what it said or needs, then the files it changed with Transcript and Changes. Agents answer the Lead with a short verdict.
+Each agent the Lead starts is now a three line card in the chat: role and verdict, what it said or needs, then the files it changed. Agents answer the Lead with a short verdict.
 
-#### A plan only when the work needs one
+#### Plans only when the work needs one
 <!-- gb area=agents pr=2595,2605,2609,2596 -->
 
-The Lead writes a short plan when the work has ordered parts, spans two repos or needs two writers. A small change goes to one light agent, a bug with an unknown cause starts with one Investigator, and a Reviewer joins only on a large diff.
+The Lead now writes a short plan when the work has ordered parts, spans two repos or needs two writers. A small change goes to one light agent, and a Reviewer joins only on a large diff.
 
 ## Goodboy v0.49.0
 

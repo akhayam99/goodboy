@@ -1,7 +1,7 @@
 {
   "version": "0.56.1",
   "date": "2026-12-10",
-  "summary": "Calendar events open safely again, and Chat and Ask now run on Cursor, read-only.",
+  "summary": "This release lets Chat and Ask run on Cursor, read-only.",
   "new": [],
   "groups": [
     {
