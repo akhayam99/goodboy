@@ -1,7 +1,7 @@
 {
   "version": "0.57.3",
   "date": "2026-12-11",
-  "summary": "Every session in the sidebar, a Lead that stops repeating itself, permissions that stick, and a pull request in one step.",
+  "summary": "This release puts every open session in the sidebar and lets you open a pull request by asking the Lead for it.",
   "new": [],
   "groups": [
     {

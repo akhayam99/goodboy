@@ -8,6 +8,8 @@ import type { ActionListOf, ActionMenuBehavior, ActionViewing, ObjectTarget } fr
 import type { OnArm } from '../../../../shared/components/HeaderConfirm/armedAction';
 import { visibleActionsOf } from './visibleActionsOf';
 
+const NO_ENTRIES: ReadonlyArray<MenuEntry> = [];
+
 type RunParams = {
   readonly actionId: string;
   readonly choice?: string | null;
@@ -24,6 +26,7 @@ type Props = ActionMenuBehavior & {
   readonly onClose: () => void;
   readonly viewing?: ActionViewing | null;
   readonly onArm?: OnArm | undefined;
+  readonly trailing?: ReadonlyArray<MenuEntry>;
 };
 
 export const ObjectOverflowList = ({
@@ -40,6 +43,7 @@ export const ObjectOverflowList = ({
   onPreview,
   track,
   isHeld,
+  trailing = NO_ENTRIES,
 }: Props) => {
   const base = useActionEnv({ origin: 'overflow', anchorKey, viewing });
   const [opener] = useState(() =>
@@ -80,10 +84,20 @@ export const ObjectOverflowList = ({
               ? { ...entry, isDisabled: isHeld({ actionId: entry.key }) }
               : entry,
           );
+    const withTrailing: ReadonlyArray<MenuEntry> =
+      trailing.length === 0
+        ? base
+        : [
+            ...base,
+            ...(base.length === 0
+              ? []
+              : [{ kind: 'separator' as const, key: 'dock-panel-separator' }]),
+            ...trailing,
+          ];
     if (onArm === undefined) {
-      return base;
+      return withTrailing;
     }
-    return base.map((entry): MenuEntry => {
+    return withTrailing.map((entry): MenuEntry => {
       if (entry.kind !== 'item' || entry.confirm == null) {
         return entry;
       }
@@ -97,6 +111,6 @@ export const ObjectOverflowList = ({
         onSelect: () => onArm({ action, run: () => run({ actionId: action.id }) }),
       };
     });
-  }, [actions, env, isHeld, omit, onArm, onPreview, only, onlyOf, relabel, run]);
+  }, [actions, env, isHeld, omit, onArm, onPreview, only, onlyOf, relabel, run, trailing]);
   return <MenuList label={label} entries={entries} onClose={onClose} />;
 };

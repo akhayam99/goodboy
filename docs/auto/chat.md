@@ -176,7 +176,7 @@ There is no strip: progress lives on each agent's node.
   does not vanish when a newer one arrives. The
   card asks for them with `claimsLead`, and `claimedLeadLinesOf` gives it the
   messages between your two messages, in the same pass as the replies.
-- The text Auto built for its Lead is never drawn.
+- The text Auto built for its Lead is never drawn. It also starts a turn of its own in the conversation (`conversationRows`), so a message the Lead already wrote stays when its next turn runs or uses a tool.
 
 ### The comment quote
 

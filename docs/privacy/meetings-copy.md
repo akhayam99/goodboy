@@ -10,8 +10,7 @@ This page lists the final strings. The code owns them in
 `apps/desktop/src/features/meetings/copy/`, one file per string or small
 group, and `meetingsCopy.test.ts` checks them against the rules below. A unit
 that shows one of these strings imports it. It never retypes it. A change to a
-string changes its file, this page and the lawyer read
-([lawyer-brief.md](./lawyer-brief.md)) in the same commit.
+string changes its file and this page in the same commit.
 
 ## Rules for every label
 
@@ -116,8 +115,7 @@ audio into text. The notice, the title and the consent line did not change. The
 consent line still says `press Stop on the call chip`, and the button reads
 **Stop transcript**. `meetingsCopy.test.ts` checks that the button starts with
 the word the line names and that every quote on this page is the shipped
-string, and the lawyer is told the label and the line changed
-([lawyer-brief.md](./lawyer-brief.md)).
+string.
 
 The button is **Retry**, not Try again, because `retiredNames.ts` retires Try
 again for the shared retry name.

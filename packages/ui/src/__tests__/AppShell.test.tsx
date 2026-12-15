@@ -350,12 +350,33 @@ describe('AppShell right inset', () => {
     expect(footer?.closest('main')).toBeNull();
   });
 
-  it('draws no inset and a flush sheet when the shell has no places rail', () => {
+  it('keeps the same inset on both sides and a rounded sheet when the places rail is collapsed', () => {
     render(<AppShell main={<div>main</div>} />);
 
     const page = document.querySelector<HTMLElement>('[data-drawer-main]');
-    expect(page?.dataset['sheet']).toBe('flush');
-    expect(page?.closest('main')?.className.split(' ')).not.toContain('pr-tight');
+    const classes = page?.closest('main')?.className.split(' ');
+    expect(page?.dataset['sheet']).toBe('pushed');
+    expect(classes).toContain('pl-tight');
+    expect(classes).toContain('pr-tight');
+  });
+
+  it('leaves the left edge to the places rail while it is open', () => {
+    render(<AppShell leftRail={<nav aria-label="Places" />} main={<div>main</div>} />);
+
+    const classes = document
+      .querySelector<HTMLElement>('[data-drawer-main]')
+      ?.closest('main')
+      ?.className.split(' ');
+    expect(classes).not.toContain('pl-tight');
+  });
+
+  it('insets a drawer from the window edge when the places rail is collapsed', () => {
+    render(<AppShell main={<div>main</div>} drawer={<div>panel</div>} />);
+
+    const box = document.querySelector<HTMLElement>('[data-container="drawer"]');
+    expect(box?.className.split(' ')).toContain('rounded-frame');
+    expect(box?.className.split(' ')).toContain('border');
+    expect(box?.closest('main')?.className.split(' ')).toContain('pr-tight');
   });
 });
 

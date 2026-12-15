@@ -54,7 +54,7 @@
   "packages/db/src/queries/impact.ts": 773,
   "packages/db/src/queries/session-workflow.ts": 627,
   "packages/db/src/queries/workflow.ts": 614,
-  "packages/ui/src/components/Listbox/index.tsx": 348,
+  "packages/ui/src/components/Listbox/index.tsx": 343,
   "packages/ui/src/components/Markdown/index.tsx": 668,
   "packages/ui/src/components/ReportSheet/index.tsx": 306,
   "packages/ui/src/components/Tooltip.tsx": 319,

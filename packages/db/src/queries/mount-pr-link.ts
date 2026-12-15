@@ -35,7 +35,7 @@ type ListMountPullRequestLinksParams = {
   readonly mountId: MountId;
 };
 
-type ListRemovedMountLinksParams = {
+type ListDetachedMountLinksParams = {
   readonly db: Database;
   readonly sessionIds: ReadonlyArray<SessionId>;
 };
@@ -115,7 +115,7 @@ export const upsertMountPullRequestLink = async ({
 export const listMountPullRequestLinks = async ({
   db,
   ...scope
-}: ListMountPullRequestLinksParams | ListRemovedMountLinksParams): Promise<
+}: ListMountPullRequestLinksParams | ListDetachedMountLinksParams): Promise<
   ReadonlyArray<MountPullRequestLink>
 > => {
   if ('sessionIds' in scope) {
@@ -128,7 +128,6 @@ export const listMountPullRequestLinks = async ({
        FROM mount_pr_links link
        JOIN session_worktrees mount ON mount.id = link.mount_id
        WHERE mount.session_id IN (${placeholders}) AND mount.is_attached = 0
-         AND mount.disk_state = 'removed'
        ORDER BY link.created_at, link.id`,
       scope.sessionIds,
     );

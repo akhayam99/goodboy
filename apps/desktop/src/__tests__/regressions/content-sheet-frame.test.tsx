@@ -29,11 +29,11 @@ describe('the content is a sheet on the chrome', () => {
     expect(sheet.dataset.sheet).toBe('pushed');
   });
 
-  it('leaves the sheet flush when nothing wraps it', () => {
+  it('rounds the sheet inside the same inset when the places rail is collapsed', () => {
     render(<AppShell main={<div>content</div>} />);
     const sheet = sheetOf();
 
-    expect(sheet.dataset.sheet).toBe('flush');
+    expect(sheet.dataset.sheet).toBe('pushed');
   });
 
   it('draws the sidebar handle on the rail edge, and leaves the sheet edge to its own colour', () => {

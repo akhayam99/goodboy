@@ -115,7 +115,7 @@ describe('mount pull request merged head', () => {
     expect(await listWorkspacePullRequestLinks({ db, workspaceId })).toEqual([]);
   });
 
-  it('lists the links of removed mounts only, whatever the host', async () => {
+  it('lists the links of detached mounts only, whatever the host and disk state', async () => {
     const db = await seed();
     await upsertMountPullRequestLink({
       db,
@@ -126,7 +126,7 @@ describe('mount pull request merged head', () => {
     expect(await listMountPullRequestLinks({ db, sessionIds: [sessionId] })).toEqual([]);
 
     await db.execute(
-      "UPDATE session_worktrees SET worktree_path = NULL, is_attached = 0, disk_state = 'removed' WHERE id = 'mount'",
+      "UPDATE session_worktrees SET worktree_path = NULL, is_attached = 0, disk_state = 'missing' WHERE id = 'mount'",
     );
     const found = await listMountPullRequestLinks({ db, sessionIds: [sessionId] });
 

@@ -414,6 +414,7 @@ help-panel-open
 help-shortcuts-wide
 hero-chat
 hero-desk
+hero-desk-glass
 home-busy
 home-busy-light
 home-next-up

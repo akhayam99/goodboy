@@ -32,7 +32,8 @@ edits this section first.
    mirror the action catalog.
 8. **The sidebar resizes and never folds. Holds.** 232px by default, 200 to 400px by drag, saved.
    One toggle in the top bar hides it (`sidebar.hidden`); an old folded choice
-   changes nothing (`regressions/places-rail.test.tsx`).
+   changes nothing (`regressions/places-rail.test.tsx`). Hidden or open, the page
+   keeps the 8px inset from the window edges on both sides (`AppShell`).
 9. **The right rail opens the dock on every screen. Holds.** A tool opens beside the
    page, in a session or out of one, and stays open from one place to the next
    (`watchSessionDockGrid.test.ts`).

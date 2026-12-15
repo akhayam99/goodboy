@@ -1,12 +1,12 @@
 {
   "version": "0.52.0",
   "date": "2026-12-06",
-  "summary": "You choose from which level the Lead opens a pull request, text reads in fewer, clearer styles, and Goodboy opens with less to load.",
+  "summary": "This release lets you choose from which level the Lead opens a pull request, and cuts text down to nine styles.",
   "new": [
     {
-      "title": "Choose from which level the Lead opens a pull request",
+      "title": "Pull request level for the Lead",
       "area": "settings",
-      "copy": "Settings has a row for when the Lead opens a pull request by itself: from level 1 to 5, or never."
+      "copy": "You can now set in Settings from which level, 1 to 5, or never, the Lead opens a pull request by itself."
     }
   ],
   "groups": [

@@ -1,17 +1,17 @@
 {
   "version": "0.55.2",
   "date": "2026-12-10",
-  "summary": "Link a Figma frame to a session, carry MCP sign-ins into Cursor worktrees, and open heavier pages in the browser.",
+  "summary": "This release lets you link a Figma frame to a session and shows which MCP servers need a sign-in.",
   "new": [
     {
-      "title": "Link a Figma frame to a session",
+      "title": "Figma frame link on a session",
       "area": "sessions",
-      "copy": "Link frame in the session head takes a Figma frame link, and Link this frame to the session does the same from a Figma tab in the browser."
+      "copy": "You can now link a Figma frame to a session."
     },
     {
-      "title": "See which MCP servers need a sign-in",
+      "title": "MCP servers that need a sign-in",
       "area": "providers",
-      "copy": "The Cursor and Codex provider pages list your MCP servers as ready or needing a sign-in, with Copy login command for each one that needs it."
+      "copy": "The Cursor and Codex provider pages now list your MCP servers as ready or needing a sign-in, with Copy login command for each one that needs it."
     }
   ],
   "groups": [

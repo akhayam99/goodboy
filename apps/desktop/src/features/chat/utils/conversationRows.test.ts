@@ -53,6 +53,18 @@ const tool = ({
   endedAt: isEnded ? AT : null,
 });
 
+type DeliveryParams = {
+  readonly key: string;
+};
+
+const delivery = ({ key }: DeliveryParams): TranscriptItem => ({
+  kind: 'auto_delivery',
+  key,
+  runId: RUN,
+  text: 'Results from payments-api',
+  at: AT,
+});
+
 const usage = ({ key }: { readonly key: string }): TranscriptItem => ({
   kind: 'usage',
   key,
@@ -240,5 +252,65 @@ describe('conversationRows', () => {
       'running',
       'todo',
     ]);
+  });
+
+  describe('a Lead that takes several turns after one message', () => {
+    it('keeps the message it already showed while the next turn runs', () => {
+      const items = [
+        user({ key: 'u1' }),
+        delivery({ key: 'd1' }),
+        text({ key: 'first' }),
+        usage({ key: 'f1' }),
+        delivery({ key: 'd2' }),
+        text({ key: 'draft' }),
+        tool({ key: 't1', isEnded: false }),
+      ];
+      const rows = kindsOf({ items, isLive: true });
+
+      expect(rows).toContain('assistant_text:first');
+      expect(rows).not.toContain('assistant_text:draft');
+    });
+
+    it('keeps the message of an earlier turn when a later turn used a tool', () => {
+      const items = [
+        user({ key: 'u1' }),
+        delivery({ key: 'd1' }),
+        text({ key: 'first' }),
+        usage({ key: 'f1' }),
+        delivery({ key: 'd2' }),
+        tool({ key: 't1' }),
+        text({ key: 'second' }),
+        usage({ key: 'f2' }),
+      ];
+
+      expect(kindsOf({ items, isLive: false })).toEqual([
+        'user_text:u1',
+        'auto_delivery:d1',
+        'assistant_text:first',
+        'usage:f1',
+        'auto_delivery:d2',
+        'summary:summary-t1',
+        'assistant_text:second',
+        'usage:f2',
+      ]);
+    });
+
+    it('draws the final text of the new turn once, after it ended', () => {
+      const items = [
+        user({ key: 'u1' }),
+        delivery({ key: 'd1' }),
+        text({ key: 'first' }),
+        delivery({ key: 'd2' }),
+        text({ key: 'narration' }),
+        tool({ key: 't1' }),
+        text({ key: 'final' }),
+      ];
+      const rows = kindsOf({ items, isLive: false });
+
+      expect(rows.filter((row) => row.startsWith('assistant_text'))).toEqual([
+        'assistant_text:first',
+        'assistant_text:final',
+      ]);
+    });
   });
 });

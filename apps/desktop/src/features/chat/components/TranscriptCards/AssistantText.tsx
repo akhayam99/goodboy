@@ -16,6 +16,7 @@ import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
 import { LeadVoiceContext } from '../../leadVoiceContext';
 import { TranscriptViewingContext } from '../../transcriptViewingContext';
 import { useRevealedMarkdown } from '../../reveal/useRevealedMarkdown';
+import { useLeadAgentMentions } from '../../hooks/useLeadAgentMentions';
 import { ReadingOrderMessage } from '../../readingOrder/ReadingOrderMessage';
 import { READING_BUDGETS } from '../../readingOrder/readingBudgets';
 
@@ -42,7 +43,9 @@ export const AssistantText = ({
   isComplete = true,
   workingDir = null,
 }: Props) => {
-  const displayText = stripControlMarkers(stripOutcomeLine({ text }));
+  const isLead = useContext(LeadVoiceContext);
+  const plainText = stripControlMarkers(stripOutcomeLine({ text }));
+  const displayText = useLeadAgentMentions({ text: plainText, sessionId, isEnabled: isLead });
   const outcomeText = parseOutcomeLine({ text });
   const reveal = useRevealedMarkdown({
     runId: runId ?? NO_RUN,
@@ -56,9 +59,8 @@ export const AssistantText = ({
   );
   const codeTarget = useMemo(() => ({ sessionId, workingDir }), [sessionId, workingDir]);
   const viewing = useContext(TranscriptViewingContext);
-  const isLead = useContext(LeadVoiceContext);
   const menu = useObjectMenuTrigger({
-    target: { kind: 'message', text: displayText, sessionId, agentId },
+    target: { kind: 'message', text: plainText, sessionId, agentId },
     anchorKey: null,
     viewing,
   });
@@ -103,7 +105,7 @@ export const AssistantText = ({
           </div>
         )}
       </ReadingOrderMessage>
-      {reveal.isRevealing || hasCommentResolvedMarker || displayText.length === 0 ? null : (
+      {reveal.isRevealing || hasCommentResolvedMarker || plainText.length === 0 ? null : (
         <div data-message-meta="" className="row-actions absolute top-0 right-0">
           <CopyButton
             presentation="icon"

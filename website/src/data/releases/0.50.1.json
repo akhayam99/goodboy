@@ -1,7 +1,7 @@
 {
   "version": "0.50.1",
   "date": "2026-12-04",
-  "summary": "The Lead asks for a push once in the chat, the run dock waits while a new plan is written, and Changes opens on a comment with a run to join.",
+  "summary": "This release makes the Lead ask for a push once in the chat, and keeps the run dock from offering Approve on a plan being replaced.",
   "new": [],
   "groups": [
     {

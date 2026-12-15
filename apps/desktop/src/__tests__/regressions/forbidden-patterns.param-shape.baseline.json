@@ -1956,7 +1956,7 @@
     "packages/ui/src/components/IconButton.tsx": 1,
     "packages/ui/src/components/Kbd.tsx": 1,
     "packages/ui/src/components/KbdPill.tsx": 1,
-    "packages/ui/src/components/Listbox/index.tsx": 4,
+    "packages/ui/src/components/Listbox/index.tsx": 3,
     "packages/ui/src/components/Listbox/ListboxList.tsx": 1,
     "packages/ui/src/components/Listbox/useListboxKeyboard/index.ts": 2,
     "packages/ui/src/components/ListGrid/ListGrid.tsx": 1,
