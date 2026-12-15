@@ -14,8 +14,9 @@ runs commands, and only commands.
 
 - **Arguments** are typed by kind (`session`, `project`, `pullRequest`, `agent`,
   `place`, `text`, `number`, `money`, `choice` and the rest). An object argument
-  arrives as `{ spoken }` or `{ from: "stepN" }` and reaches `run` as ids,
-  through the `ResolveArgs` port. A command never reads a name.
+  arrives as `{ spoken }` or `{ from: "stepN" }` (steps count from one) and
+  reaches `run` as ids, through the `ResolveArgs` port. A command never reads a
+  name.
 - **Risk** is derived by `riskOf`, the strictest of three: what the command
   declares, the floor of its effect (delete, host, send, permission and spend
   are always `confirm`), and the floor of a wrapped registry action (a
@@ -56,6 +57,30 @@ The history is written after each outcome through `writeHistory`, the one
 function that owns its storage. `undoHistoryEntry` undoes an entry through the
 undo stack.
 
+## How a spoken name becomes an id
+
+`resolveSpokenArgs` in `features/commands/resolve/` is the real `ResolveArgs`.
+The model only sends the words. The app reads one index per kind from the store
+snapshot the step was given, scores it, and decides:
+
+- **One match** with a clear margin over the second resolves. Two or three
+  close ones stop the step with a clarify (up to three candidates, each with its
+  project and last activity). None fails the step in plain words ("No session
+  matches "webhooks"."). The resolver never guesses between two.
+- **Risk** is part of the request. A `confirm` command clarifies whenever more
+  than one name matches, even when the first is far ahead.
+- **Matching** folds case and accents, joins and splits words ("legger core",
+  "ledgercore"), compares a phonetic key, reads number words in Italian,
+  English, Spanish, French and German, and knows place and lens aliases in the
+  same languages. A number is tried on pull requests first.
+- **"This"** (and "questa", "qui", "current") is the session on screen, read
+  once when the plan starts and stored on the plan. **"That"** and "it" are what
+  the latest step touched. `{ from: "stepN" }` is the outcome of step N. When
+  there is nothing to point at, the step asks instead of guessing.
+- **Settings keys, models and lenses** come from the `choices` the command
+  declares for the argument, so a command that takes one must declare them.
+- A spoken ordinal ("la prima", "the second one", "2") is read by `ordinalOf`.
+
 ## The map is covered by a test
 
 `commandMap.coverage.test.ts` lists every registry action, destination, menu id
@@ -69,5 +94,9 @@ leave it.
 - Types and wraps: `apps/desktop/src/features/commands/`; the seed map is in
   `features/commands/map/`.
 - Slice and executor: `apps/desktop/src/store/slices/voice/` (`runVoicePlan`).
+- Resolver: `features/commands/resolve/` (`resolveSpokenArgs`, one index per
+  kind in `entries/`, scoring in `entryScoreOf` and `wordScoreOf`, the decision
+  in `decideMatches`).
 - Test double for the resolver and the test commands: `resolveArgsDouble` and
-  `voiceTestKit` in `src/test/storyHarness/`.
+  `voiceTestKit` in `src/test/storyHarness/`; the Northwind fixture for the real
+  resolver is `northwindFixture` there.
