@@ -2,10 +2,14 @@ import type { SliceDeps } from '../../slice-types';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { cancelPlan } from './cancelPlan';
 import { confirmStep } from './confirmStep';
+import { createHeardActions } from './heardActions';
+import { loadVoiceHistory } from './loadVoiceHistory';
 import { pickCandidate } from './pickCandidate';
 import { createPlanPorts } from './planPorts';
+import { retryHistoryEntry } from './retryHistoryEntry';
 import { retryStep } from './retryStep';
 import { startPlan } from './startPlan';
+import { submitUtterance } from './submitUtterance';
 import { undoHistoryEntry } from './undoHistoryEntry';
 
 export const createVoiceSlice = ({ set, get }: SliceDeps) => {
@@ -13,11 +17,15 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
   const planPorts = createPlanPorts();
   return {
     startPlan: startPlan({ set, get, latest, planPorts }),
+    submitUtterance: submitUtterance({ set, get }),
     confirmStep: confirmStep({ set, get, planPorts }),
     cancelPlan: cancelPlan({ set, get, latest }),
     pickCandidate: pickCandidate({ set, get, planPorts }),
     retryStep: retryStep({ set, get, planPorts }),
     undoHistoryEntry: undoHistoryEntry({ set, get }),
+    retryHistoryEntry: retryHistoryEntry({ get }),
+    loadVoiceHistory: loadVoiceHistory({ set, get }),
+    ...createHeardActions({ set }),
   };
 };
 export { voiceInitialState } from './state';

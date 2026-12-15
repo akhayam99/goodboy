@@ -3,6 +3,7 @@ import { PLAN_KEY } from './planKey';
 import type { PlanPorts } from './planPorts';
 import { runVoicePlan } from './runVoicePlan';
 import { seedPlan } from './seedPlan';
+import { syncPlanHistory } from './syncPlanHistory';
 import type { GetFn, SetFn, StartPlanParams } from './types';
 
 type Deps = {
@@ -14,10 +15,18 @@ type Deps = {
 
 export const startPlan =
   ({ set, get, latest, planPorts }: Deps) =>
-  async ({ planId, utterance, steps, ports }: StartPlanParams): Promise<void> => {
+  async ({
+    planId,
+    utterance,
+    language = null,
+    source = 'typed',
+    steps,
+    ports,
+  }: StartPlanParams): Promise<void> => {
     const claim = latest.claim({ key: PLAN_KEY });
     const run = { ports, isCurrent: claim.isCurrent };
     planPorts.save({ planId, run });
-    seedPlan({ set, planId, utterance, steps, screen: ports.readScreen() });
+    seedPlan({ set, planId, utterance, language, source, steps, screen: ports.readScreen() });
+    await syncPlanHistory({ set, get, planId });
     await runVoicePlan({ set, get, planId, fromIndex: 0, isSingle: false, run });
   };

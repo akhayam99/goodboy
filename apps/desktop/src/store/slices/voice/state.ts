@@ -1,5 +1,5 @@
+import type { VoiceHistoryRecord, VoiceHistorySource, VoiceHistoryStep } from '@goodboy/types';
 import type { Plan } from '../../../features/commands/plan';
-import type { StepOutcome } from '../../../features/commands/stepOutcome';
 
 export type VoiceMic = 'ready' | 'listening' | 'working' | 'blocked' | 'downloading';
 
@@ -10,19 +10,26 @@ export type VoiceLanguage = {
   readonly detected: string | null;
 };
 
-export type VoiceHistoryStatus = 'done' | 'failed' | 'undone';
-
-export type VoiceHistoryEntry = {
-  readonly id: string;
-  readonly planId: string;
-  readonly stepIndex: number;
-  readonly commandId: string;
-  readonly text: string;
-  readonly status: VoiceHistoryStatus;
-  readonly reason: string | null;
+export type VoiceHistoryStepEntry = VoiceHistoryStep & {
   readonly undoId: string | null;
-  readonly outcome: StepOutcome;
-  readonly at: string;
+};
+
+export type VoiceHistoryEntry = Omit<VoiceHistoryRecord, 'steps'> & {
+  readonly steps: ReadonlyArray<VoiceHistoryStepEntry>;
+};
+
+export type VoiceHeardVerdict =
+  'idle' | 'listening' | 'working' | 'planned' | 'notUnderstood' | 'unheard' | 'failed';
+
+export type VoiceHeard = {
+  readonly id: string;
+  readonly captureId: string | null;
+  readonly said: string;
+  readonly partial: string;
+  readonly source: VoiceHistorySource;
+  readonly language: string | null;
+  readonly verdict: VoiceHeardVerdict;
+  readonly error: string | null;
 };
 
 export type VoiceState = {
@@ -30,6 +37,7 @@ export type VoiceState = {
   readonly voiceLanguage: VoiceLanguage;
   readonly voicePlan: Plan | null;
   readonly voiceHistory: ReadonlyArray<VoiceHistoryEntry>;
+  readonly voiceHeard: VoiceHeard | null;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -37,4 +45,5 @@ export const voiceInitialState: VoiceState = {
   voiceLanguage: { choice: 'auto', detected: null },
   voicePlan: null,
   voiceHistory: [],
+  voiceHeard: null,
 };

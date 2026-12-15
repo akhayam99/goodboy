@@ -1656,6 +1656,18 @@ CREATE TABLE "browser_tabs" (
   CHECK ((session_id IS NOT NULL) + (project_id IS NOT NULL) + (workspace_id IS NOT NULL) = 1)
 );
 
+CREATE TABLE voice_history (
+  id TEXT PRIMARY KEY,
+  said TEXT NOT NULL,
+  language TEXT,
+  source TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  status TEXT NOT NULL,
+  steps TEXT NOT NULL DEFAULT '[]',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
 CREATE INDEX idx_permission_audit_retry_created ON permission_audit_retry(created_at);
 
 CREATE INDEX idx_turn_events_agent_created ON turn_events(agent_id, created_at);
@@ -2100,6 +2112,8 @@ CREATE INDEX idx_browser_tabs_session ON browser_tabs(session_id, position);
 CREATE INDEX idx_browser_tabs_project ON browser_tabs(project_id, position);
 
 CREATE INDEX idx_browser_tabs_workspace ON browser_tabs(workspace_id, position);
+
+CREATE INDEX idx_voice_history_created ON voice_history (created_at DESC, id);
 
 CREATE VIEW live_agents AS SELECT * FROM agents WHERE deleted_at IS NULL;
 

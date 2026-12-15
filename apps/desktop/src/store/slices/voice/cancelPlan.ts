@@ -1,6 +1,8 @@
+import { historyEntryOf } from '../../../features/voice/historyEntryOf';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { PLAN_KEY } from './planKey';
 import type { CancelPlanParams, GetFn, SetFn } from './types';
+import { writeHistory } from './writeHistory';
 
 type Deps = {
   readonly set: SetFn;
@@ -10,7 +12,7 @@ type Deps = {
 
 export const cancelPlan =
   ({ set, get, latest }: Deps) =>
-  ({ planId }: CancelPlanParams): void => {
+  async ({ planId }: CancelPlanParams): Promise<void> => {
     const plan = get().voicePlan;
     if (plan === null || plan.id !== planId || plan.status === 'cancelled') {
       return;
@@ -21,5 +23,15 @@ export const cancelPlan =
         ? { ...step, status: 'skipped' as const, pending: null, reason: 'Cancelled.' }
         : step,
     );
-    set({ voicePlan: { ...plan, steps, status: 'cancelled' } });
+    const cancelled = { ...plan, steps, status: 'cancelled' as const };
+    const previous = get().voiceHistory.find((entry) => entry.id === planId);
+    await writeHistory({
+      set,
+      get,
+      entry: historyEntryOf({
+        plan: cancelled,
+        createdAt: previous?.createdAt ?? new Date().toISOString(),
+      }),
+    });
+    set((state) => (state.voicePlan?.id === planId ? { voicePlan: cancelled } : {}));
   };

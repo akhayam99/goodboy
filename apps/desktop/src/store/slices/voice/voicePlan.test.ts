@@ -100,12 +100,11 @@ describe('first failure stops the plan', () => {
     expect(planOf()?.steps[1]?.reason).toBe('The host said no.');
     expect(planOf()?.status).toBe('failed');
     expect(kit.log).toEqual([`mark:${B.id}`, `flaky:${B.id}`]);
-    expect(
-      store
-        .getState()
-        .voiceHistory.map((entry) => entry.status)
-        .reverse(),
-    ).toEqual(['done', 'failed']);
+    const [entry] = store.getState().voiceHistory;
+    expect(store.getState().voiceHistory).toHaveLength(1);
+    expect(entry?.status).toBe('failed');
+    expect(entry?.steps.map((step) => step.status)).toEqual(['done', 'failed', 'skipped']);
+    expect(entry?.outcome).toBe('Stopped at step 2: the host said no');
   });
 
   it('shows a command that throws as failed in plain words and leaves nothing done', async () => {

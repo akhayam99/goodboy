@@ -1,4 +1,4 @@
-import type { SessionId } from '@goodboy/types';
+import type { SessionId, VoiceHistorySource } from '@goodboy/types';
 import type { CommandId } from './commandId';
 import type { RawArgs } from './rawArgs';
 import type { ResolvedArgs, ResolvedValue } from './resolvedArgs';
@@ -38,6 +38,11 @@ export type PlanInputStep = {
   readonly args: RawArgs;
 };
 
+export type StepInverse = {
+  readonly commandId: CommandId;
+  readonly args: ResolvedArgs;
+};
+
 export type PlanStep = {
   readonly index: number;
   readonly commandId: CommandId;
@@ -51,11 +56,14 @@ export type PlanStep = {
   readonly outcome: StepOutcome | null;
   readonly reason: string | null;
   readonly undoId: string | null;
+  readonly inverse: StepInverse | null;
 };
 
 export type Plan = {
   readonly id: string;
   readonly utterance: string;
+  readonly language: string | null;
+  readonly source: VoiceHistorySource;
   readonly status: PlanStatus;
   readonly screen: ScreenContext;
   readonly steps: ReadonlyArray<PlanStep>;

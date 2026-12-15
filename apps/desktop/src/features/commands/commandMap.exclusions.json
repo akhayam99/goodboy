@@ -36,5 +36,6 @@
   "action:sessions.copyTitles": "copies text to the clipboard, nothing to say aloud",
   "action:terminalTab.copyPath": "copies text to the clipboard, nothing to say aloud",
   "action:workspace.copyName": "copies text to the clipboard, nothing to say aloud",
-  "action:worktree.copyPath": "copies text to the clipboard, nothing to say aloud"
+  "action:worktree.copyPath": "copies text to the clipboard, nothing to say aloud",
+  "shortcut:voice.talk": "holds the microphone open, it is how you speak, not a command"
 }
