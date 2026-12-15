@@ -367,7 +367,7 @@ describe('PermissionRequestCard', () => {
     it('shows the buttons disabled in the first 400ms after the ask changes, then allows', async () => {
       renderDocked();
       expect(
-        (screen.getByRole('button', { name: 'Allow and continue' }) as HTMLButtonElement).disabled,
+        screen.getByRole('button', { name: 'Allow and continue' }).hasAttribute('disabled'),
       ).toBe(true);
       settle();
       await act(async () => {
@@ -432,10 +432,9 @@ describe('PermissionRequestCard', () => {
     });
     expect(allow.getAttribute('aria-busy')).toBe('true');
     expect(
-      (screen.getByRole('button', { name: 'Always allow "pnpm test"' }) as HTMLButtonElement)
-        .disabled,
+      screen.getByRole('button', { name: 'Always allow "pnpm test"' }).hasAttribute('disabled'),
     ).toBe(true);
-    expect((screen.getByRole('button', { name: 'Deny' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Deny' }).hasAttribute('disabled')).toBe(true);
     expect(allowAndContinueMock).toHaveBeenCalledTimes(1);
     await act(async () => {
       finish();
