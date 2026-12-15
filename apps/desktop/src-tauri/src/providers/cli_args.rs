@@ -450,6 +450,7 @@ const READ_ONLY_ROLES: &[&str] = &[
     "investigator",
     "reviewer",
     "scribe",
+    "git",
     "auto",
 ];
 const WRITER_ROLES: &[&str] = &["implementer", "tester", "docs", "ci-fixer", "rewriter"];
@@ -2014,13 +2015,14 @@ mod tests {
             .split('\'')
             .skip(1)
             .step_by(2)
-            .filter(|role| *role != "scribe")
+            .filter(|role| *role != "scribe" && *role != "git")
             .collect();
         let mut rust: Vec<&str> = WRITER_ROLES.to_vec();
         core.sort_unstable();
         rust.sort_unstable();
         assert_eq!(core, rust);
         assert_eq!(role_access("scribe"), Some(RoleAccess::ReadOnly));
+        assert_eq!(role_access("git"), Some(RoleAccess::ReadOnly));
         for role in ["ci-fixer", "rewriter"] {
             assert_eq!(role_access(role), Some(RoleAccess::Writer));
             let args = spawn_args("acceptEdits", Some(role), &[], &[], &[]);

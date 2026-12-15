@@ -27,4 +27,5 @@ export const MENTION_WORDS: ReadonlyArray<MentionWord> = [
     label: AGENT_KIND_META[kind].noun,
   })),
   { word: 'docs agent', kind: 'docs' as const, label: 'Docs agent' },
+  { word: 'git agent', kind: 'git' as const, label: 'Git agent' },
 ].sort((first, second) => second.word.length - first.word.length);

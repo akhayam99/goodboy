@@ -9,7 +9,7 @@ import {
 } from './roles';
 
 describe('AUTO_DELEGATION_ROLES', () => {
-  it('is the closed list of ten roles, in one order', () => {
+  it('is the closed list of eleven roles, in one order', () => {
     expect([...AUTO_DELEGATION_ROLES]).toEqual([
       'scout',
       'planner',
@@ -21,6 +21,7 @@ describe('AUTO_DELEGATION_ROLES', () => {
       'scribe',
       'ci-fixer',
       'rewriter',
+      'git',
     ]);
   });
 
@@ -37,7 +38,7 @@ describe('AUTO_DELEGATION_ROLES', () => {
     }
   });
 
-  it('has six writers and no reader among them', () => {
+  it('has seven writers and no reader among them', () => {
     expect([...AUTO_WRITER_ROLES]).toEqual([
       'implementer',
       'tester',
@@ -45,6 +46,7 @@ describe('AUTO_DELEGATION_ROLES', () => {
       'scribe',
       'ci-fixer',
       'rewriter',
+      'git',
     ]);
     for (const role of AUTO_DELEGATION_ROLES) {
       expect(isAutoWriterRole({ role })).toBe(AUTO_WRITER_ROLES.some((writer) => writer === role));

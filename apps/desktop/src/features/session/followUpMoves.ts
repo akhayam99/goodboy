@@ -4,7 +4,7 @@ import type { AgentKind } from './agent-kind';
 
 export type FollowUpKind = Exclude<
   AgentKind,
-  'resolver' | 'rewriter' | 'scribe' | 'pr-reviewer' | 'ci-debugger' | 'ci-fixer' | 'auto'
+  'resolver' | 'rewriter' | 'scribe' | 'pr-reviewer' | 'ci-debugger' | 'ci-fixer' | 'git' | 'auto'
 >;
 
 const FOLLOW_UP_KINDS: Readonly<Record<AgentKind, ReadonlyArray<FollowUpKind>>> = {
@@ -24,6 +24,7 @@ const FOLLOW_UP_KINDS: Readonly<Record<AgentKind, ReadonlyArray<FollowUpKind>>> 
   scribe: [],
   'ci-debugger': [],
   'ci-fixer': [],
+  git: [],
   'pr-reviewer': [],
 };
 

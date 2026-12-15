@@ -19,13 +19,40 @@ describe('the role capability table', () => {
     }
   });
 
-  it('lets only the roles that change code edit, commit and run checks', () => {
+  it('lets only the roles that change code edit and run checks', () => {
     const writers = ['implementer', 'tester', 'docs', 'ci-fixer', 'rewriter'];
-    for (const capability of ['editFiles', 'runChecks', 'commit', 'pushBranch'] as const) {
+    for (const capability of ['editFiles', 'runChecks'] as const) {
       expect(
         AUTO_DELEGATION_ROLES.filter((role) => roleHasCapability({ role, capability })),
       ).toEqual(AUTO_DELEGATION_ROLES.filter((role) => writers.includes(role)));
     }
+  });
+
+  it('lets the writers and the git agent commit and push, and only the git agent move a branch', () => {
+    const committers = ['implementer', 'tester', 'docs', 'ci-fixer', 'rewriter', 'git'];
+    for (const capability of ['commit', 'pushBranch'] as const) {
+      expect(
+        AUTO_DELEGATION_ROLES.filter((role) => roleHasCapability({ role, capability })),
+      ).toEqual(AUTO_DELEGATION_ROLES.filter((role) => committers.includes(role)));
+    }
+    for (const capability of ['retargetPullRequest', 'deleteRemoteBranch'] as const) {
+      expect(rolesWithCapabilityOf({ capability })).toEqual(['git']);
+    }
+  });
+
+  it('gives the git agent history and a push through the app and no file edit', () => {
+    expect(AUTO_ROLE_CAPABILITIES.git).toEqual([
+      'readFiles',
+      'search',
+      'readCommands',
+      'commit',
+      'pushBranch',
+      'retargetPullRequest',
+      'deleteRemoteBranch',
+    ]);
+    expect(roleHasCapability({ role: 'git', capability: 'editFiles' })).toBe(false);
+    expect(roleHasCapability({ role: 'git', capability: 'runChecks' })).toBe(false);
+    expect(roleHasCapability({ role: 'git', capability: 'writeToHost' })).toBe(false);
   });
 
   it('gives the scribe the host and the reading and nothing that writes code', () => {
@@ -82,6 +109,30 @@ describe('the tool flags of a role', () => {
     expect(flags.denied).toContain('Bash(gh pr comment:*)');
     expect(flags.denied).toContain('Bash(gh api* -X*)');
     expect(flags.denied).toContain('Bash(git commit:*)');
+  });
+
+  it('lets the git agent run history commands and never a raw push, an interactive rebase or the host', () => {
+    const flags = roleToolFlagsOf({ role: 'git' });
+    expect(flags.isGrantOnly).toBe(true);
+    expect(flags.tools).toEqual(['Read', 'Grep', 'Glob', 'Bash']);
+    for (const verb of ['commit', 'rebase', 'reset', 'cherry-pick', 'add']) {
+      expect(flags.allowed).toContain(`Bash(git ${verb}:*)`);
+    }
+    expect(flags.allowed).toContain('Bash(git log:*)');
+    expect(flags.allowed.some((grant) => /git push|gh pr merge|gh pr edit/.test(grant))).toBe(
+      false,
+    );
+    expect(flags.denied).not.toContain('Bash(git commit:*)');
+    expect(flags.denied).not.toContain('Bash(git rebase:*)');
+    expect(flags.denied).toContain('Bash(git push:*)');
+    expect(flags.denied).toContain('Bash(*--no-verify*)');
+    expect(flags.denied).toContain('Bash(git rebase -i*)');
+    expect(flags.denied).toContain('Bash(gh pr edit:*)');
+    expect(flags.denied).toContain('Bash(gh pr merge:*)');
+    expect(flags.denied).toContain('Bash(gh api* -X*)');
+    for (const tool of ['Edit', 'Write', 'MultiEdit', 'NotebookEdit']) {
+      expect(flags.tools).not.toContain(tool);
+    }
   });
 
   it('keeps a planner without a shell', () => {
@@ -208,9 +259,8 @@ describe('the Auto prompt', () => {
   it('prints the capability table grouped by capability with the roles that hold it', () => {
     const prompt = buildAutoSystemPrompt({});
     expect(prompt).toContain('ROLE CAPABILITIES');
-    expect(prompt).toContain(
-      '- editFiles, runChecks, commit, pushBranch: implementer, tester, docs, ci-fixer',
-    );
+    expect(prompt).toContain('- editFiles, runChecks: implementer, tester, docs, ci-fixer');
+    expect(prompt).toContain('- commit, pushBranch: implementer, tester, docs, ci-fixer, git');
     expect(prompt).toContain('writeToHost: scribe');
     expect(prompt).toMatch(/readCommands \([^)]*gh pr view[^)]*\): scout, reviewer, implementer/);
     expect(prompt).not.toContain('rewriter');

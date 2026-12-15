@@ -311,6 +311,7 @@ export const NAMES = {
     scribe: 'Scribe',
     'ci-debugger': 'CI debugger',
     'ci-fixer': 'CI fixer',
+    git: 'Git',
     auto: LEAD,
     custom: 'Generalist',
   } satisfies Record<AgentRole, string>,
