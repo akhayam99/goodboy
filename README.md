@@ -127,7 +127,7 @@ pnpm tauri:dev
 
 ## License
 
-Goodboy is released under the [Functional Source License 1.1, MIT Future License](./LICENSE.md).
+Goodboy is open source under the [MIT license](./LICENSE.md).
 
 <br>
 
