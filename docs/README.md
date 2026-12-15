@@ -110,6 +110,7 @@ The recipe column links the steps for the change you are about to make: [recipes
 | support        | `apps/desktop/src/features/bug-report/**`                             | [features/support.md](features/support.md)                         | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | keyboard       | `apps/desktop/src/features/terminal/**`                               | [features/keyboard.md](features/keyboard.md)                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | actions        | `apps/desktop/src/features/actions/**`                                | [concepts.md](concepts.md)                                         | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
+| commands       | `apps/desktop/src/features/commands/**`                               | [architecture/voice-commands.md](architecture/voice-commands.md)   | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | attachments    | `apps/desktop/src/features/attachments/**`                            | [concepts.md](concepts.md)                                         | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | auto           | `apps/desktop/src/features/auto/**`                                   | [auto.md](auto.md)                                                 | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | bootstrap      | `apps/desktop/src/features/bootstrap/**`                              | [architecture.md](architecture.md)                                 | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
@@ -308,6 +309,7 @@ only when your task reaches the case it covers.
   picked, the boot path, git status reads, or DB migrations. It is the index
   of the pages in [architecture/](architecture/):
   [boot](architecture/boot.md), [commands](architecture/commands.md),
+  [voice commands](architecture/voice-commands.md),
   [frontend](architecture/frontend.md), [logging](architecture/logging.md),
   [environment](architecture/environment.md),
   [processes](architecture/processes.md), [monitor](architecture/monitor.md),

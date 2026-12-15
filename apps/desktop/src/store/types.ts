@@ -46,6 +46,7 @@ import type { CaptureState } from './slices/capture/state';
 import type { MonitoringSliceState } from './slices/monitoring/state';
 import type { BugReportDraftState } from './slices/bugReportDraft/state';
 import type { HelpState } from './slices/help/state';
+import type { VoiceState } from './slices/voice/state';
 import type { SessionDraftState } from './slices/sessionDraft/state';
 import type { HomeState } from './slices/home/state';
 import type { ContextDrawerSliceState } from './slices/contextDrawer/state';
@@ -185,6 +186,7 @@ type AppSliceState = ArtifactsState &
   SlackThreadsSliceState &
   BugReportDraftState &
   HelpState &
+  VoiceState &
   SessionDraftState &
   HomeState &
   ContextDrawerSliceState &

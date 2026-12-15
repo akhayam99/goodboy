@@ -29,3 +29,4 @@ export const createFolderPurposeSlice = ({ set, get }: SliceDeps): FolderPurpose
     dismissFolderGitNotice: dismissFolderGitNotice({ set, get }),
   };
 };
+export { folderPurposeInitialState } from './state';

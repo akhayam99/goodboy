@@ -466,6 +466,10 @@ export const NON_SESSION_STATE_KEYS = [
   'meetingPage',
   'meetingUndos',
   'captureEntries',
+  'voiceMic',
+  'voiceLanguage',
+  'voicePlan',
+  'voiceHistory',
 ] as const satisfies ReadonlyArray<keyof AppState>;
 
 type RegisteredKey =

@@ -1,9 +1,6 @@
-import { createUndoSlice } from './slices/undo';
-import { undoInitialState } from './slices/undo/state';
-import { createBootstrapSlice } from './slices/bootstrap';
-import { bootstrapInitialState } from './slices/bootstrap/state';
-import { createFolderPurposeSlice } from './slices/folder-purpose';
-import { folderPurposeInitialState } from './slices/folder-purpose/state';
+import { createUndoSlice, undoInitialState } from './slices/undo';
+import { createBootstrapSlice, bootstrapInitialState } from './slices/bootstrap';
+import { createFolderPurposeSlice, folderPurposeInitialState } from './slices/folder-purpose';
 import { createResolveSlice } from './slices/resolve';
 import { createReviewNavigationSlice } from './slices/review-navigation';
 import { createReviewBulkSlice } from './slices/review-bulk';
@@ -159,8 +156,8 @@ import { updaterInitialState } from './slices/updater/state';
 import { createChangelogSlice } from './slices/changelog';
 import { changelogInitialState } from './slices/changelog/state';
 import { createBugReportDraftSlice } from './slices/bugReportDraft';
-import { createHelpSlice } from './slices/help';
-import { helpInitialState } from './slices/help/state';
+import { createHelpSlice, helpInitialState } from './slices/help';
+import { createVoiceSlice, voiceInitialState } from './slices/voice';
 import { createSessionDraftSlice } from './slices/sessionDraft';
 import { createContextDrawerSlice } from './slices/contextDrawer';
 import { contextDrawerInitialState } from './slices/contextDrawer/state';
@@ -272,6 +269,7 @@ export type AppStore = AppState &
   ReturnType<typeof createChangelogSlice> &
   ReturnType<typeof createBugReportDraftSlice> &
   ReturnType<typeof createHelpSlice> &
+  ReturnType<typeof createVoiceSlice> &
   ReturnType<typeof createSessionDraftSlice> &
   ReturnType<typeof createContextDrawerSlice> &
   ReturnType<typeof createContextItemsSlice> &
@@ -362,6 +360,7 @@ const initialState: AppState = {
   ...changelogInitialState,
   ...bugReportDraftInitialState,
   ...helpInitialState,
+  ...voiceInitialState,
   ...sessionDraftInitialState,
   ...homeInitialState,
   ...contextDrawerInitialState,
@@ -593,6 +592,7 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createChangelogSlice({ set, get }),
   ...createBugReportDraftSlice({ set, get }),
   ...createHelpSlice({ set, get }),
+  ...createVoiceSlice({ set, get }),
   ...createSessionDraftSlice({ set, get }),
   ...createContextDrawerSlice({ set, get }),
   ...createContextItemsSlice({ set, get }),

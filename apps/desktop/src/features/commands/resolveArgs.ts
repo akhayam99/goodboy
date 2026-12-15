@@ -1,0 +1,27 @@
+import type { AppStore } from '../../store/store';
+import type { ArgSpec } from './argSpec';
+import type { RawArgs } from './rawArgs';
+import type { ResolvedArgs } from './resolvedArgs';
+import type { Candidate, ScreenContext } from './plan';
+import type { StepOutcome } from './stepOutcome';
+
+export type ResolveRequest = {
+  readonly schema: { readonly [name: string]: ArgSpec };
+  readonly raw: RawArgs;
+  readonly picked: ResolvedArgs;
+  readonly outcomes: ReadonlyArray<StepOutcome | null>;
+  readonly screen: ScreenContext;
+  readonly state: AppStore;
+};
+
+export type ResolveResult =
+  | { readonly kind: 'resolved'; readonly args: ResolvedArgs }
+  | {
+      readonly kind: 'clarify';
+      readonly question: string;
+      readonly argName: string;
+      readonly candidates: ReadonlyArray<Candidate>;
+    }
+  | { readonly kind: 'notFound'; readonly reason: string };
+
+export type ResolveArgs = (request: ResolveRequest) => Promise<ResolveResult>;

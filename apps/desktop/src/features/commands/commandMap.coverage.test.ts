@@ -1,0 +1,159 @@
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../store/storyHarness')).dbModuleMock());
+vi.mock('../../shared/lib/db', async () =>
+  (await import('../../store/storyHarness')).dbLibModuleMock(),
+);
+
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { DESTINATIONS } from '../../shared/navigation/destinations';
+import { SHORTCUT_IDS } from '../../shared/keyboard/registry';
+import { STORE_IMPORT_TIMEOUT_MS } from '../../store/storyHarness';
+import exclusions from './commandMap.exclusions.json';
+import pending from '../../__tests__/regressions/command-map-pending.baseline.json';
+import type { AnyVoiceCommand } from './voiceCommand';
+
+type ActionLike = {
+  readonly id: string;
+  readonly group: string;
+  readonly shortcut?: string;
+};
+
+type KindLike = {
+  readonly actions: ReadonlyArray<ActionLike>;
+};
+
+type Sources = {
+  readonly keys: ReadonlySet<string>;
+  readonly actions: ReadonlyMap<string, ActionLike>;
+  readonly menuIds: ReadonlyArray<string>;
+};
+
+type PrefixParams = {
+  readonly prefix: string;
+};
+
+type Mapped = {
+  readonly commands: ReadonlyArray<AnyVoiceCommand>;
+  readonly sources: Sources;
+  readonly openable: ReadonlyArray<string>;
+};
+
+let sources: Sources;
+let mapped: ReadonlySet<string>;
+
+const kindModules = import.meta.glob<Record<string, unknown>>(
+  ['../actions/kinds/*.ts', '!../actions/kinds/*.test.ts'],
+  { eager: true },
+);
+
+const sourcesOf = async (): Promise<Sources> => {
+  const kinds = Object.values(kindModules).flatMap((exported) =>
+    Object.values(exported).filter(
+      (value): value is KindLike =>
+        typeof value === 'object' &&
+        value !== null &&
+        'actions' in value &&
+        Array.isArray(value.actions),
+    ),
+  );
+  const actions = new Map<string, ActionLike>();
+  for (const kind of kinds) {
+    for (const action of kind.actions) {
+      actions.set(action.id, action);
+    }
+  }
+  const { MENU_ACTIONS } = await import('../../app/hooks/useMenuCommands/menuActions');
+  const menuIds = [
+    ...new Set([
+      ...Object.keys(MENU_ACTIONS),
+      ...DESTINATIONS.flatMap(({ menuId }) => (menuId === undefined ? [] : [menuId])),
+    ]),
+  ];
+  const keys = new Set([
+    ...[...actions.keys()].map((id) => `action:${id}`),
+    ...DESTINATIONS.map(({ id }) => `destination:${id}`),
+    ...menuIds.map((id) => `menu:${id}`),
+    ...SHORTCUT_IDS.map((id) => `shortcut:${id}`),
+  ]);
+  return { keys, actions, menuIds };
+};
+
+const mappedKeysOf = ({ commands, sources: found, openable }: Mapped): ReadonlySet<string> => {
+  const commandIds = new Set(commands.map((command) => command.id));
+  const hasPlaceOpen = commandIds.has('place.open');
+  const coveredDestinations = DESTINATIONS.filter(
+    ({ id }) => hasPlaceOpen && openable.includes(id),
+  );
+  const coveredActions = [...found.actions.values()].filter(({ id }) => commandIds.has(id));
+  const shortcuts = new Set([
+    ...coveredActions.flatMap(({ shortcut }) => (shortcut === undefined ? [] : [shortcut])),
+    ...coveredDestinations.flatMap(({ shortcutId }) =>
+      shortcutId === undefined ? [] : [shortcutId],
+    ),
+    ...SHORTCUT_IDS.filter((id) => commandIds.has(id)),
+  ]);
+  return new Set([
+    ...coveredActions.map(({ id }) => `action:${id}`),
+    ...coveredDestinations.map(({ id }) => `destination:${id}`),
+    ...coveredDestinations.flatMap(({ menuId }) =>
+      menuId === undefined ? [] : [`menu:${menuId}`],
+    ),
+    ...found.menuIds.filter((id) => commandIds.has(id)).map((id) => `menu:${id}`),
+    ...[...shortcuts].map((id) => `shortcut:${id}`),
+  ]);
+};
+
+beforeAll(async () => {
+  sources = await sourcesOf();
+  const { COMMAND_MAP } = await import('./map/commandMap');
+  const { OPENABLE_PLACE_IDS } = await import('./map/openablePlaceIds');
+  mapped = mappedKeysOf({ commands: COMMAND_MAP, sources, openable: OPENABLE_PLACE_IDS });
+}, STORE_IMPORT_TIMEOUT_MS);
+
+const excludedKeys = Object.keys(exclusions);
+const pendingKeys = Object.keys(pending);
+
+describe('the command map covers every source of an action', () => {
+  it('reads each source, so an empty sweep cannot pass', () => {
+    const count = ({ prefix }: PrefixParams): number =>
+      [...sources.keys].filter((key) => key.startsWith(prefix)).length;
+
+    expect(count({ prefix: 'action:' })).toBeGreaterThan(200);
+    expect(count({ prefix: 'destination:' })).toBeGreaterThan(8);
+    expect(count({ prefix: 'menu:' })).toBeGreaterThan(8);
+    expect(count({ prefix: 'shortcut:' })).toBeGreaterThan(40);
+    expect(mapped.has('action:session.archive')).toBe(true);
+    expect(mapped.has('destination:board')).toBe(true);
+    expect(mapped.has('menu:menu.tasks')).toBe(true);
+    expect(mapped.has('action:session.rename')).toBe(false);
+  });
+
+  it('has every action, destination, menu id and shortcut in the map, the exclusions or PENDING', () => {
+    const unclassified = [...sources.keys].filter(
+      (key) => !mapped.has(key) && !excludedKeys.includes(key) && !pendingKeys.includes(key),
+    );
+
+    expect(unclassified).toEqual([]);
+  });
+
+  it('keeps one line of reason for each exclusion and no exclusion for a key that is gone or mapped', () => {
+    const reasons = Object.entries(exclusions).filter(
+      ([, reason]) => typeof reason !== 'string' || reason.trim() === '' || reason.includes('\n'),
+    );
+
+    expect(reasons).toEqual([]);
+    expect(excludedKeys.filter((key) => !sources.keys.has(key))).toEqual([]);
+    expect(excludedKeys.filter((key) => mapped.has(key))).toEqual([]);
+  });
+
+  it('lets PENDING only shrink: no stale key, no mapped key, no excluded key', () => {
+    expect(pendingKeys.filter((key) => !sources.keys.has(key))).toEqual([]);
+    expect(pendingKeys.filter((key) => mapped.has(key))).toEqual([]);
+    expect(pendingKeys.filter((key) => excludedKeys.includes(key))).toEqual([]);
+  });
+});
