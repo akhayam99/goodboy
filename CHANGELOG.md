@@ -12,6 +12,43 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.59.2
+
+This release lets you raise a low Lead budget from the chat, and makes Allow reach an agent that is still working.
+
+### Improved
+
+#### Raise the budget from the chat
+<!-- gb area=agents pr=2814 -->
+
+When a tenth or less of the Lead's limit is left, a card at the end of the chat shows what was spent and what is left, and lets you raise the limit in one click. You can undo a raise. The spend in the Lead head now reads as spent of the limit, so it only grows.
+
+The Lead now follows your Reply length setting, and mentions the budget only when it changes the plan.
+
+#### Messages to a busy agent
+<!-- gb area=agents pr=2810 -->
+
+A message to an agent that is still working now waits in a queue and goes out as soon as the agent is free, in the order you sent it. Allow and Deny respond the moment you press them.
+
+#### Agent names as chips
+<!-- gb area=agents pr=2806 -->
+
+When the Lead names an agent by its role, the name shows as a chip. Click it to read that agent's transcript.
+
+#### A calmer terminal head
+<!-- gb area=app pr=2812 -->
+
+Run now sits in the bottom-right corner of the terminal, and Move and Maximize live in the More menu of every panel. The project label shows only the branch name, with the full names in its tooltip.
+
+### Fixed
+
+- Fixed Allow not reaching an agent that was still working. <!-- gb area=agents pr=2810 -->
+- Fixed merged sessions missing from Done on the board after their branch was deleted. <!-- gb area=sessions pr=2815 -->
+- Fixed a Lead message you had read disappearing from the chat. <!-- gb area=agents pr=2804 -->
+- Fixed the page losing its inset and its motion with the translucent window and the sidebar hidden. <!-- gb area=app pr=2805 -->
+- Fixed text showing through a pinned page head with the translucent window. <!-- gb area=app pr=2805 -->
+- Fixed two sessions side by side sharing one background. <!-- gb area=sessions pr=2818 -->
+
 ## Goodboy v0.59.1
 
 This release keeps toasts in their corner while you type.
