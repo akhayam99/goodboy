@@ -57,6 +57,6 @@ export const submitUtterance =
       return 'notUnderstood';
     }
     patchHeard({ set, heardId, patch: { verdict: 'planned' } });
-    await get().startPlan({ planId: heardId, utterance: said, language, source, steps, ports });
+    await get().startPlan({ utterance: said, language, source, steps, ports });
     return 'planned';
   };

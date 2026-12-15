@@ -48,7 +48,7 @@ const oneOf = ({
     }
     return names[raw.spoken] ?? { kind: 'notFound', reason: `I can't find ${raw.spoken}.` };
   }
-  const from = Number(raw.from.slice('step'.length));
+  const from = Number(raw.from.slice('step'.length)) - 1;
   const kind = request.schema[argName]?.kind;
   const touched = request.outcomes[from]?.isOk === true ? request.outcomes[from] : null;
   const found = touched?.isOk === true ? touched.touched.find((id) => id.kind === kind) : undefined;

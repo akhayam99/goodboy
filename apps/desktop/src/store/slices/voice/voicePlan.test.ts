@@ -42,7 +42,6 @@ const statusesOf = () => planOf()?.steps.map((step) => step.status);
 describe('target identity', () => {
   it('writes to the session that was named, not the one on screen', async () => {
     await store.getState().startPlan({
-      planId: 'p1',
       utterance: 'mark the webhook one',
       ports: kit.ports,
       steps: [{ commandId: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } }],
@@ -53,7 +52,6 @@ describe('target identity', () => {
 
   it('keeps "this" on the session read at the start after the page changes between steps', async () => {
     await store.getState().startPlan({
-      planId: 'p2',
       utterance: 'go to the webhook one then mark this',
       ports: kit.ports,
       steps: [
@@ -68,12 +66,11 @@ describe('target identity', () => {
 
   it('hands a later step the id an earlier step touched', async () => {
     await store.getState().startPlan({
-      planId: 'p3',
       utterance: 'mark the webhook one then mark it again',
       ports: kit.ports,
       steps: [
         { commandId: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } },
-        { commandId: 'test.mark', args: { sessionId: { from: 'step0' } } },
+        { commandId: 'test.mark', args: { sessionId: { from: 'step1' } } },
       ],
     });
 
@@ -86,7 +83,6 @@ describe('first failure stops the plan', () => {
     kit.failNext({ times: 1 });
 
     await store.getState().startPlan({
-      planId: 'p4',
       utterance: 'mark, flake, mark',
       ports: kit.ports,
       steps: [
@@ -109,7 +105,6 @@ describe('first failure stops the plan', () => {
 
   it('shows a command that throws as failed in plain words and leaves nothing done', async () => {
     await store.getState().startPlan({
-      planId: 'p5',
       utterance: 'explode',
       ports: kit.ports,
       steps: [{ commandId: 'test.explode', args: { sessionId: B.id } }],
@@ -122,7 +117,6 @@ describe('first failure stops the plan', () => {
 
   it('fails a step that names no command and one whose arguments the resolver cannot find', async () => {
     await store.getState().startPlan({
-      planId: 'p6',
       utterance: 'nonsense',
       ports: kit.ports,
       steps: [
@@ -139,15 +133,14 @@ describe('first failure stops the plan', () => {
 describe('retry', () => {
   it('reruns the failed step on its stored target while the screen shows another session', async () => {
     kit.failNext({ times: 1 });
-    await store.getState().startPlan({
-      planId: 'p7',
+    const planP7 = await store.getState().startPlan({
       utterance: 'flake the webhook one',
       ports: kit.ports,
       steps: [{ commandId: 'test.flaky', args: { sessionId: { spoken: 'the webhook one' } } }],
     });
     store.setState({ currentSessionId: A.id });
 
-    await store.getState().retryStep({ planId: 'p7', stepIndex: 0 });
+    await store.getState().retryStep({ planId: planP7, stepIndex: 0 });
 
     expect(kit.log).toEqual([`flaky:${B.id}`, `flaky:${B.id}`]);
     expect(planOf()?.steps[0]?.status).toBe('done');
@@ -156,23 +149,21 @@ describe('retry', () => {
 
   it('keeps the old target when the spoken name now means something else', async () => {
     kit.failNext({ times: 1 });
-    await store.getState().startPlan({
-      planId: 'p8',
+    const planP8 = await store.getState().startPlan({
       utterance: 'flake the webhook one',
       ports: kit.ports,
       steps: [{ commandId: 'test.flaky', args: { sessionId: { spoken: 'the webhook one' } } }],
     });
     store.setState({ sessions: [A, { ...B, goal: 'Renamed' }] });
 
-    await store.getState().retryStep({ planId: 'p8', stepIndex: 0 });
+    await store.getState().retryStep({ planId: planP8, stepIndex: 0 });
 
     expect(kit.log.at(-1)).toBe(`flaky:${B.id}`);
   });
 
-  it('runs only the failed step and leaves the done step and the skipped tail alone', async () => {
+  it('continues with the tail the failure skipped and runs it in order', async () => {
     kit.failNext({ times: 1 });
-    await store.getState().startPlan({
-      planId: 'p9',
+    const planP9 = await store.getState().startPlan({
       utterance: 'mark, flake, mark',
       ports: kit.ports,
       steps: [
@@ -182,35 +173,34 @@ describe('retry', () => {
       ],
     });
 
-    await store.getState().retryStep({ planId: 'p9', stepIndex: 1 });
+    await store.getState().retryStep({ planId: planP9, stepIndex: 1 });
 
-    expect(kit.log).toEqual([`mark:${B.id}`, `flaky:${B.id}`, `flaky:${B.id}`]);
-    expect(statusesOf()).toEqual(['done', 'done', 'skipped']);
+    expect(kit.log).toEqual([`mark:${B.id}`, `flaky:${B.id}`, `flaky:${B.id}`, `mark:${A.id}`]);
+    expect(statusesOf()).toEqual(['done', 'done', 'done']);
+    expect(planOf()?.status).toBe('done');
   });
 
   it('shows the failure again when the retry fails too, and a thrown retry is not marked done', async () => {
-    await store.getState().startPlan({
-      planId: 'p10',
+    const planP10 = await store.getState().startPlan({
       utterance: 'explode',
       ports: kit.ports,
       steps: [{ commandId: 'test.explode', args: { sessionId: B.id } }],
     });
 
-    await store.getState().retryStep({ planId: 'p10', stepIndex: 0 });
+    await store.getState().retryStep({ planId: planP10, stepIndex: 0 });
 
     expect(kit.log).toEqual([`explode:${B.id}`, `explode:${B.id}`]);
     expect(planOf()?.steps[0]?.status).toBe('failed');
   });
 
   it('ignores a retry of a step that did not fail and a retry for an old plan', async () => {
-    await store.getState().startPlan({
-      planId: 'p11',
+    const planP11 = await store.getState().startPlan({
       utterance: 'mark',
       ports: kit.ports,
       steps: [{ commandId: 'test.mark', args: { sessionId: B.id } }],
     });
 
-    await store.getState().retryStep({ planId: 'p11', stepIndex: 0 });
+    await store.getState().retryStep({ planId: planP11, stepIndex: 0 });
     await store.getState().retryStep({ planId: 'old', stepIndex: 0 });
 
     expect(kit.log).toEqual([`mark:${B.id}`]);
@@ -233,8 +223,7 @@ describe('an ambiguous name', () => {
       }),
     };
 
-    await store.getState().startPlan({
-      planId: 'p12',
+    const planP12 = await store.getState().startPlan({
       utterance: 'mark the webhook',
       ports,
       steps: [{ commandId: 'test.mark', args: { sessionId: { spoken: 'webhook' } } }],
@@ -245,7 +234,7 @@ describe('an ambiguous name', () => {
     expect(pending?.kind === 'clarify' ? pending.candidates : []).toHaveLength(3);
     expect(kit.log).toEqual([]);
 
-    await store.getState().pickCandidate({ planId: 'p12', stepIndex: 0, candidateIndex: 1 });
+    await store.getState().pickCandidate({ planId: planP12, stepIndex: 0, candidateIndex: 1 });
 
     expect(kit.log).toEqual([`mark:${B.id}`]);
     expect(planOf()?.status).toBe('done');
@@ -265,14 +254,13 @@ describe('an ambiguous name', () => {
         },
       }),
     };
-    await store.getState().startPlan({
-      planId: 'p13',
+    const planP13 = await store.getState().startPlan({
       utterance: 'mark the webhook',
       ports,
       steps: [{ commandId: 'test.mark', args: { sessionId: { spoken: 'webhook' } } }],
     });
 
-    await store.getState().pickCandidate({ planId: 'p13', stepIndex: 0, candidateIndex: 5 });
+    await store.getState().pickCandidate({ planId: planP13, stepIndex: 0, candidateIndex: 5 });
 
     expect(planOf()?.status).toBe('needs');
   });

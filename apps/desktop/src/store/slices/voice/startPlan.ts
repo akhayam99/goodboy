@@ -16,17 +16,18 @@ type Deps = {
 export const startPlan =
   ({ set, get, latest, planPorts }: Deps) =>
   async ({
-    planId,
     utterance,
     language = null,
     source = 'typed',
     steps,
     ports,
-  }: StartPlanParams): Promise<void> => {
+  }: StartPlanParams): Promise<string> => {
+    const planId = crypto.randomUUID();
     const claim = latest.claim({ key: PLAN_KEY });
     const run = { ports, isCurrent: claim.isCurrent };
     planPorts.save({ planId, run });
     seedPlan({ set, planId, utterance, language, source, steps, screen: ports.readScreen() });
     await syncPlanHistory({ set, get, planId });
-    await runVoicePlan({ set, get, planId, fromIndex: 0, isSingle: false, run });
+    await runVoicePlan({ set, get, planId, fromIndex: 0, run });
+    return planId;
   };

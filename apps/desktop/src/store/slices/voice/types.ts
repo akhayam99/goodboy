@@ -6,7 +6,6 @@ export type { GetFn, SetFn } from '../../slice-types';
 import type { VoiceLanguageChoice, VoiceMic } from './state';
 
 export type StartPlanParams = {
-  readonly planId: string;
   readonly utterance: string;
   readonly language?: string | null;
   readonly source?: VoiceHistorySource;

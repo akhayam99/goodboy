@@ -7,6 +7,7 @@ import { commitAfterConfirm } from '../../runtime/state-writes/commitAfterConfir
 import { patchStep } from './patchStep';
 import type { PlanRun } from './planPorts';
 import { registerUndo } from './registerUndo';
+import { SKIPPED_BY_FAILURE } from './skippedByFailure';
 import { stepOf } from './stepOf';
 import type { GetFn, SetFn } from './types';
 import { syncPlanHistory } from './syncPlanHistory';
@@ -16,7 +17,6 @@ type Params = {
   readonly get: GetFn;
   readonly planId: string;
   readonly fromIndex: number;
-  readonly isSingle: boolean;
   readonly run: PlanRun;
 };
 
@@ -45,7 +45,7 @@ type StepResult = 'next' | 'paused' | 'failed' | 'stop';
 
 const NO_RISK_CONFIRMED = 'A confirm command can only run after an explicit confirm.';
 
-const confirmVerbOf = ({ command }: CommandParams): string => {
+const verbOf = ({ command }: CommandParams): string => {
   if (command.verb !== undefined) {
     return command.verb;
   }
@@ -90,6 +90,7 @@ const resolveStep = async ({
     picked: step.picked,
     outcomes: plan?.steps.map((candidate) => candidate.outcome) ?? [],
     screen: plan?.screen ?? { sessionId: null },
+    risk: riskOf({ command }),
     state: get(),
   });
   if (!run.isCurrent()) {
@@ -145,7 +146,7 @@ const gateStep = ({
   }
   const prompt =
     riskOf({ command }) === 'confirm'
-      ? { text, verb: confirmVerbOf({ command }) }
+      ? { text, verb: verbOf({ command }) }
       : (command.confirmNow?.({ args, state }) ?? null);
   if (prompt === null || step.isConfirmed) {
     patchStep({ set, planId, index, patch: { describe: text } });
@@ -202,6 +203,21 @@ const recordDone = ({
   });
 };
 
+type RunParams = {
+  readonly command: AnyVoiceCommand;
+  readonly args: ResolvedArgs;
+  readonly run: PlanRun;
+};
+
+const runCommand = async ({ command, args, run }: RunParams): Promise<StepOutcome> => {
+  try {
+    return await command.run({ args, env: run.ports.env });
+  } catch {
+    const text = command.describe({ args, state: run.ports.env.getState() });
+    return { isOk: false, reason: `Couldn't ${lowerFirst({ text })}.` };
+  }
+};
+
 const executeStep = async ({
   set,
   get,
@@ -217,6 +233,16 @@ const executeStep = async ({
     riskOf({ command }) === 'confirm' ||
     (command.confirmNow?.({ args, state: get() }) ?? null) !== null;
   if (isConfirmRequired && !step.isConfirmed) {
+    failStep({
+      set,
+      get,
+      planId,
+      index,
+      run,
+      commandId: command.id,
+      text,
+      reason: NO_RISK_CONFIRMED,
+    });
     throw new Error(NO_RISK_CONFIRMED);
   }
   const stackIdsBefore = get().undoStack.map((entry) => entry.id);
@@ -225,7 +251,7 @@ const executeStep = async ({
     get,
     failureTitle: `Couldn't ${lowerFirst({ text })}`,
     target: {},
-    step: async () => ({ outcome: await command.run({ args, env: run.ports.env }) }),
+    step: async () => ({ outcome: await runCommand({ command, args, run }) }),
     commit: ({ outcome }) =>
       recordDone({ set, get, planId, index, run, command, text, outcome, stackIdsBefore }),
   });
@@ -254,7 +280,6 @@ const runStep = async ({ set, get, planId, index, run }: StepParams): Promise<St
       reason: "I don't know that command.",
     });
   }
-  patchStep({ set, planId, index, patch: { status: 'running', pending: null } });
   const base = { set, get, planId, index, run, step, command };
   const resolved = await resolveStep(base);
   if (typeof resolved === 'string') {
@@ -267,14 +292,7 @@ const runStep = async ({ set, get, planId, index, run }: StepParams): Promise<St
   return executeStep({ ...base, args: resolved });
 };
 
-export const runVoicePlan = async ({
-  set,
-  get,
-  planId,
-  fromIndex,
-  isSingle,
-  run,
-}: Params): Promise<void> => {
+export const runVoicePlan = async ({ set, get, planId, fromIndex, run }: Params): Promise<void> => {
   const count = get().voicePlan?.steps.length ?? 0;
   for (let index = fromIndex; index < count; index += 1) {
     if (!run.isCurrent()) {
@@ -292,7 +310,7 @@ export const runVoicePlan = async ({
         }
         const steps = plan.steps.map((step) =>
           step.status === 'waiting'
-            ? { ...step, status: 'skipped' as const, reason: 'Skipped because a step failed.' }
+            ? { ...step, status: 'skipped' as const, reason: SKIPPED_BY_FAILURE }
             : step,
         );
         return {
@@ -306,7 +324,7 @@ export const runVoicePlan = async ({
       await syncPlanHistory({ set, get, planId });
       return;
     }
-    if (result !== 'next' || isSingle) {
+    if (result !== 'next') {
       return;
     }
   }
