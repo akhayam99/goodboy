@@ -70,7 +70,7 @@ describe('target identity', () => {
       ports: kit.ports,
       steps: [
         { commandId: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } },
-        { commandId: 'test.mark', args: { sessionId: { from: 'step0' } } },
+        { commandId: 'test.mark', args: { sessionId: { from: 'step1' } } },
       ],
     });
 

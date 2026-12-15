@@ -110,6 +110,7 @@ const resolveStep = async ({
     picked: step.picked,
     outcomes: plan?.steps.map((candidate) => candidate.outcome) ?? [],
     screen: plan?.screen ?? { sessionId: null },
+    risk: riskOf({ command }),
     state: get(),
   });
   if (!run.isCurrent()) {

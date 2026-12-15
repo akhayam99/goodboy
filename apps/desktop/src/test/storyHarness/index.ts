@@ -23,6 +23,7 @@ export {
 export { resetStoryStore } from './resetStoryStore';
 export { resolveArgsDouble } from './resolveArgsDouble';
 export { voiceTestKit } from './voiceTestKit';
+export { githubOf, isoAt, northwindFixture } from './northwindFixture';
 export { storyDbStubs } from './dbStubs';
 export { sliceInitialStates } from './sliceStates';
 export { olderRunsSpies } from './olderRunsSpies';
