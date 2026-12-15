@@ -36,6 +36,10 @@ type Ask = {
   readonly outcomes?: ReadonlyArray<StepOutcome | null>;
 };
 
+type SpokenParams = {
+  readonly spoken: string;
+};
+
 let store: StoryStore;
 let fx: ReturnType<typeof northwindFixture>;
 
@@ -178,6 +182,30 @@ describe('agents and scripts', () => {
 
   it('agt-02 resolves the reviewer', async () => {
     expect(await valueOf({ kind: 'agent', raw: { spoken: 'reviewer' } })).toBe(fx.a2.id);
+  });
+
+  it('agt-03 asks which model for a stronger one, and resolves an exact label', async () => {
+    const modelOf = async ({ spoken }: SpokenParams): Promise<ResolveResult> =>
+      resolveSpokenArgs({
+        schema: { agent: { kind: 'agent' }, model: { kind: 'model' } },
+        raw: { agent: { spoken: 'implementer' }, model: { spoken } },
+        picked: {},
+        outcomes: [],
+        screen: { sessionId: null },
+        risk: 'read',
+        state: store.getState(),
+      });
+
+    const stronger = await modelOf({ spoken: 'più forte' });
+
+    expect(stronger.kind).toBe('clarify');
+    const label = labelsOf(stronger)[0] ?? '';
+    expect(label).not.toBe('');
+
+    const exact = await modelOf({ spoken: label });
+
+    expect(exact.kind).toBe('resolved');
+    expect(exact.kind === 'resolved' ? exact.args['agent'] : null).toBe(fx.a1.id);
   });
 
   it('term-02 resolves lint inside the named project', async () => {

@@ -5,6 +5,7 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromAction } from '../wrap/commandFromAction';
 import { agentLabelOf } from './agentLabelOf';
 import { agentSessionOf } from './agentSessionOf';
+import { modelEntries } from '../resolve/entries/modelEntries';
 
 type ModelArgs = {
   readonly agent: AgentId;
@@ -28,7 +29,11 @@ export const AGENT_MODEL: AnyVoiceCommand = commandFromAction<ModelArgs>({
     return sessionId === null ? null : { kind: 'agent', sessionId, agentId: args.agent };
   },
   choice: ({ args }) => args.model,
-  describe: ({ args, state }) =>
-    `Switch ${agentLabelOf({ state, agentId: args.agent })} to ${args.model}`,
+  describe: ({ args, state }) => {
+    const label =
+      modelEntries({ state, agentId: args.agent }).find((entry) => entry.value === args.model)
+        ?.label ?? 'another model';
+    return `Switch ${agentLabelOf({ state, agentId: args.agent })} to ${label}`;
+  },
   touched: ({ args }) => [{ kind: 'agent', id: args.agent }],
 });
