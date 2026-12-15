@@ -155,7 +155,8 @@ const weightPickAt = ({ provider, need, context }: WeightPickParams): WeightPick
         provider,
         weight: need.weight,
         effort: need.effort ?? null,
-        canUseThinker: THINKING_ROLES.has(need.role),
+        canUseThinker: THINKING_ROLES.has(need.role) || need.pinKey != null,
+        ...(need.pinKey != null && { pinKey: need.pinKey }),
         context,
       });
 
