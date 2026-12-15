@@ -208,7 +208,7 @@ export const ADE_GUIDE = {
       {
         question: 'Is Goodboy free?',
         answer:
-          'Yes. Goodboy is free to download and needs no account. Its source is available on GitHub under FSL-1.1-MIT.',
+          'Yes. Goodboy is free to download and needs no account. It is open source under the MIT license.',
       },
       {
         question: 'Does an ADE run locally?',

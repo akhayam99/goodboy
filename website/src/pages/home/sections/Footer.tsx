@@ -115,7 +115,7 @@ export const Footer = () => (
         <div className="footerLegal">
           <div className="footerCopy">
             <span>
-              © {new Date().getFullYear()} Goodboy · <a href={SITE.license}>Source available</a>
+              © {new Date().getFullYear()} Goodboy · <a href={SITE.license}>Open source</a>
             </span>
           </div>
           <nav className="footerLegalLinks" aria-label="Legal">

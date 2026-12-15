@@ -74,8 +74,8 @@ period on a title, one form for a settings path and a key).
 - **Invite, don't disclaim.** Try it on real work, open an issue when
   something feels off. No list of what is missing, no "not yet", no
   verification status.
-- **The license is one line.** Name it, link it, stop. Goodboy is source
-  available, never "open source".
+- **The license is one line.** Name it, link it, stop. Goodboy is open
+  source under the MIT license.
 
 ## Headings
 
@@ -217,7 +217,7 @@ read.
 - Em dashes and en dashes.
 - A competitor's name, a real company or person in an example (mock names
   only: Harborline, Northwind, Acme, Cascadia, ledger-core, notify-relay,
-  payments-api), or "open source" for Goodboy.
+  payments-api).
 - A fact nobody checked.
 
 ## Examples
