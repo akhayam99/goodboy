@@ -60,8 +60,8 @@ const show = ({ id = 'hero-chat' }: ShowParams = {}) => {
 };
 
 describe('the hero scene', () => {
-  it('registers the chat hero and the desk hero', () => {
-    expect(Object.keys(HERO_SCENES)).toEqual(['hero-chat', 'hero-desk']);
+  it('registers the chat hero and the two desk heroes', () => {
+    expect(Object.keys(HERO_SCENES)).toEqual(['hero-chat', 'hero-desk', 'hero-desk-glass']);
   });
 
   it('shows the agents card with all three agents done', async () => {
@@ -105,5 +105,14 @@ describe('the hero scene', () => {
     expect(await screen.findByText('Order summary', undefined, WAIT)).toBeInstanceOf(HTMLElement);
     expect(container.querySelector('[data-browser-view] [data-hero-desk-site]')).not.toBeNull();
     expect(screen.getByText('Pay $648.00')).toBeInstanceOf(HTMLElement);
+  });
+
+  it('opens the glass desk with two agents done, one reviewing and no browser', async () => {
+    const { container } = show({ id: 'hero-desk-glass' });
+
+    expect(await screen.findByText('2 of 3 done', undefined, WAIT)).toBeInstanceOf(HTMLElement);
+    expect(screen.getByText('Review the diff against main')).toBeInstanceOf(HTMLElement);
+    expect(screen.getByText('Sam Rivera')).toBeInstanceOf(HTMLElement);
+    expect(container.querySelector('[data-browser-view]')).toBeNull();
   });
 });

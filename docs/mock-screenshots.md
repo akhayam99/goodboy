@@ -847,49 +847,63 @@ where, and how it is cropped, is in `website/README.md` under Product views.
 `scripts/glass-shots.mjs` (`pnpm site:shots`, or `pnpm site:hero` for the hero
 alone) makes every README image and every home capture in one pass, all in the
 dark theme, from the mock dev server (`--base <url>`, `GOODBOY_SHOT_URL`, else
-`http://localhost:5230`). A shot is the real app window with the glass material
-on, floating on a procedural wallpaper, like a macOS window on a desktop:
+`http://localhost:5230`). The hero is the whole app window with the glass
+material on, floating on a procedural wallpaper, like a macOS window on a
+desktop. Every other shot is one page of the app, framed as a rounded glass
+panel on the same wallpaper, with no sidebar and no settings nav:
 
 - Pass 1 loads the scene in headless Chrome at 3x with a transparent page. Before
   the load it stores the glass material and the dark theme, and after it sets
   `data-vibrancy`, `--titlebar-inset` (room for the traffic lights) and a
   transparent root, the same as the `desk-glass-*` scenes, so the sidebar, top
-  bar and footer keep their alpha. A short script then answers `worktree_status`
-  and presses **Read the branch again**, since a scene that does not answer it
-  shows a failed branch read. Chrome drops the alpha channel when a media
-  emulation is set, so pass 1 sets none.
+  bar and footer keep their alpha. It also sets the shell canvas to 38 percent
+  and a pane fill to 84 percent, so the wallpaper reads through the gaps
+  between panes. A short script then answers `worktree_status` and presses
+  **Read the branch again**, since a scene that does not answer it shows a
+  failed branch read. Chrome drops the alpha channel when a media emulation is
+  set, so pass 1 sets none.
+- A feature shot measures the page it keeps (`sheetRegion` in
+  `scripts/lib/glassSteps.mjs`): one pane, or two for the calendar. The settings
+  shots first hide the settings nav and its back row, so the page takes the
+  width. The crop ends above the first line of text that the bottom edge or a
+  fade would cut, so no row is cut in half.
 - Pass 2 composes in Chrome at the same scale: the sharp wallpaper, a blurred and
-  tinted copy of it clipped to the window (the chrome shows it), the pass 1 picture
-  on top, a hairline rim, a soft shadow, a 12 px radius and three traffic lights.
-  The margin is 7 percent of the canvas width at the sides and 5 percent at the
-  top and bottom.
-- Two wallpapers are drawn from CSS in `scripts/lib/glassBackdrops.mjs`, at 4K:
-  `site`, a sober teal, deep blue and near black field in the palette of the
-  page, and `readme`, a soft violet, blue and peach field. Each shot writes both:
-  the README file with the `readme` wallpaper and the site files with the `site`
-  one. Nothing is downloaded.
+  tinted copy of it clipped to the window or panel (the chrome shows it), the
+  pass 1 picture on top, a hairline rim, a soft shadow and a 12 px radius (14 px
+  for a panel). The hero adds three traffic lights; a panel has none. The margin
+  is 7 percent of the canvas width at the sides and 5 percent at the top and
+  bottom.
+- One wallpaper is drawn in `scripts/lib/glassBackdrops.mjs`, at 4K: layered
+  blurred ridges under a soft glow. It has two palettes: `site`, a muted
+  teal-slate that fits the page, and `readme`, a muted slate blue. Each shot
+  writes both: the README file with the `readme` palette and the site files with
+  the `site` one. Nothing is downloaded.
 - Files are encoded with `cwebp` at quality 93 and `-sharp_yuv`, so colored text
   keeps its edge. App pixels are never resampled, except in the site's half-width
-  file. A standard window is 1512 by 990 in a 1758 by 1100 canvas, so a file is
-  5274 pixels wide; the hero window is 1640 by 1040.
+  file. The hero window is 1640 by 1120 in a 1906 by 1244 canvas, so its file is
+  5718 pixels wide. A feature shot is as wide as its page, about 1160 canvas
+  pixels at 3x.
 - `--keep <folder>` saves the pass 1 and the composed PNGs. Name the shots to
   shoot a few (`pnpm site:shots team weight`). Look at every file before
   keeping it: no error row, no empty pane, no real name.
 
-| Shot        | Scene                     | Step                        |
-| ----------- | ------------------------- | --------------------------- |
-| `hero`      | `hero-desk`               | none                        |
-| `workspace` | `settings-projects-rows`  | opens the ledger-core row   |
-| `team`      | `hero-chat`               | none                        |
-| `weight`    | `settings-providers`      | scrolls to Models by weight |
-| `report`    | `artifact-report`         | scrolls to the top          |
-| `review`    | `resolve-queue-shell`     | none                        |
-| `calendar`  | `calendar-meeting-report` | none                        |
+| Shot        | Scene                     | Step                                          |
+| ----------- | ------------------------- | --------------------------------------------- |
+| `hero`      | `hero-desk-glass`         | none                                          |
+| `workspace` | `settings-projects-rows`  | hides the settings nav, opens ledger-core     |
+| `team`      | `hero-chat`               | keeps the Lead chat pane                      |
+| `weight`    | `settings-providers`      | hides the settings nav, scrolls to the models |
+| `report`    | `artifact-report`         | scrolls to the top                            |
+| `review`    | `resolve-queue-shell`     | none                                          |
+| `calendar`  | `calendar-meeting-report` | keeps the week and the open meeting           |
 
 The README names them `readme-<name>-dark.webp`, `calendar` is `meetings`.
-Changing the window of a shot changes the size of its file: update `width`,
-`height` and `bw` in `website/src/lib/HOME_HERO.ts` or
-`website/src/pages/home/sections/TOUR_BEATS.ts`, and the crop for a phone.
+`hero-desk-glass` is a Lead session with three agents, two done and one
+reviewing, a test run in the terminal below and the changes on the right, and no
+browser. Changing the window or the step of a shot changes the size of its file:
+update `width`, `height` and `bw` in `website/src/lib/HOME_HERO.ts` or
+`website/src/pages/home/sections/TOUR_BEATS.ts`, and the crop for a phone. Delete
+the old sizes from `website/public/home` when a size changes.
 
 The scenes listed in `FRAME_SCENES` (`scripts/validateScenesFrame.mjs`) are also measured by the scene job at three window widths, so changing their layout can fail the frame probe: [testing.md](./testing.md) → Frame probe.
 

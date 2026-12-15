@@ -266,11 +266,12 @@ tokens as the page, so it is sharp at any zoom and ships no raster file.
 - A mock that plays runs once, when it scrolls into view, through
   `usePlayOnce`. It rests on its final state under `prefers-reduced-motion`.
 - The home page shows the app through `Capture`: a crop of a capture of the app,
-  never a React mock. Every capture is a glass shot: the real window with the
-  glass material on, floating on a dark teal wallpaper made for the page (the
-  `site` backdrop of `scripts/glass-shots.mjs`), with macOS corners, a shadow and
-  three traffic lights. The chrome shows the wallpaper through it, blurred; the
-  panels stay crisp. The picture is the whole stage, so from 760 px the capture
+  never a React mock. The hero is the whole app window, with the glass material
+  on, floating on a dark teal-slate wallpaper made for the page (the `site`
+  palette of `scripts/glass-shots.mjs`), with macOS corners, a shadow and three
+  traffic lights. Every other capture is one page of the app as a rounded glass
+  panel on the same wallpaper, with no sidebar. The chrome shows the wallpaper
+  through it, blurred; the panels stay crisp. The picture is the whole stage, so from 760 px the capture
   fills its frame with no padding and no second gradient behind it, and a phone
   keeps the padded stage around the crop. A beat names its capture in
   `TOUR_BEATS.ts` and the hero in `website/src/lib/HOME_HERO.ts`, each as a

@@ -13,13 +13,13 @@ const AFTER_LOAD = `
   root.style.setProperty('--titlebar-inset', '72px');
   root.setAttribute('data-vibrancy', '');
   const style = document.createElement('style');
-  style.textContent = "html, html[data-material='glass'], body, #root { background: transparent !important; }";
+  style.textContent = "html, html[data-material='glass'], body, #root { background: transparent !important; } html[data-material='glass'] { --material-canvas: color-mix(in oklab, var(--color-chrome) 38%, transparent) !important; --material-sheet-fill: color-mix(in oklab, var(--color-background) 84%, transparent) !important; }";
   document.head.appendChild(style);
   return root.getAttribute('data-material');
 })()
 `;
 
-export const capturePass = async ({ base, scene, width, height, scale, settleMs, after, output }) => {
+export const capturePass = async ({ base, scene, width, height, scale, settleMs, after, region, output }) => {
   const { send, close } = await openBrowser({ width, height });
   try {
     await send('Emulation.setDeviceMetricsOverride', {
@@ -49,11 +49,20 @@ export const capturePass = async ({ base, scene, width, height, scale, settleMs,
       }
     }
     await pause(1500);
+    let rect = null;
+    if (region !== undefined) {
+      const measured = await send('Runtime.evaluate', { expression: region, awaitPromise: true, returnByValue: true });
+      rect = measured.result?.result?.value ?? null;
+      if (rect === null) {
+        throw new Error(`${scene} region not found ${JSON.stringify(measured.result ?? {})}`);
+      }
+    }
     const shot = await send('Page.captureScreenshot', { format: 'png', fromSurface: true });
     if (shot.result?.data === undefined) {
       throw new Error(`capture failed ${JSON.stringify(shot.error ?? {})}`);
     }
     writeFileSync(output, Buffer.from(shot.result.data, 'base64'));
+    return rect;
   } finally {
     close();
   }

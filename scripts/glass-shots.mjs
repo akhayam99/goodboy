@@ -7,7 +7,7 @@ import { DEFAULT_SHOT_URL } from './lib/figures.mjs';
 import { BACKDROP_HEIGHT, BACKDROP_WIDTH, TINTS, backdropHtml } from './lib/glassBackdrops.mjs';
 import { capturePass, renderPage } from './lib/glassCapture.mjs';
 import { canvasOf, composeHtml } from './lib/glassCompose.mjs';
-import { clickRowStarting, scrollToText, scrollToTop } from './lib/glassSteps.mjs';
+import { clickRowStarting, hideSettingsChrome, inOrder, scrollToText, scrollToTop, sheetRegion } from './lib/glassSteps.mjs';
 
 const ROOT_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const README_DIRECTORY = resolve(ROOT_DIRECTORY, 'docs/readme');
@@ -21,47 +21,59 @@ const BACKDROPS = ['site', 'readme'];
 const SHOTS = [
   {
     name: 'hero',
-    scene: 'hero-desk',
-    window: { width: 1640, height: 1040 },
+    scene: 'hero-desk-glass',
+    window: { width: 1640, height: 1120 },
     site: 'hero',
     readme: 'readme-hero-dark.webp',
   },
   {
     name: 'workspace',
     scene: 'settings-projects-rows',
-    after: clickRowStarting({ text: 'ledger-core' }),
+    window: { width: 1240, height: 990 },
+    after: inOrder({ steps: [hideSettingsChrome(), clickRowStarting({ text: 'ledger-core' })] }),
+    region: sheetRegion({ indexes: [0] }),
     site: 'workspace',
     readme: 'readme-workspace-dark.webp',
   },
   {
     name: 'team',
     scene: 'hero-chat',
+    window: { width: 1512, height: 990 },
+    region: sheetRegion({ indexes: [1] }),
     site: 'team',
     readme: 'readme-team-dark.webp',
   },
   {
     name: 'weight',
     scene: 'settings-providers',
-    after: scrollToText({ text: 'Models by weight' }),
+    window: { width: 1240, height: 990 },
+    after: inOrder({ steps: [hideSettingsChrome(), scrollToText({ text: 'Models by weight' })] }),
+    region: sheetRegion({ indexes: [0] }),
     site: 'weight',
     readme: 'readme-weight-dark.webp',
   },
   {
     name: 'report',
     scene: 'artifact-report',
+    window: { width: 1240, height: 990 },
     after: scrollToTop(),
+    region: sheetRegion({ indexes: [0] }),
     site: 'report',
     readme: 'readme-report-dark.webp',
   },
   {
     name: 'review',
     scene: 'resolve-queue-shell',
+    window: { width: 1240, height: 990 },
+    region: sheetRegion({ indexes: [0] }),
     site: 'review',
     readme: 'readme-review-dark.webp',
   },
   {
     name: 'calendar',
     scene: 'calendar-meeting-report',
+    window: { width: 1400, height: 990 },
+    region: sheetRegion({ indexes: [1, 2] }),
     site: 'calendar',
     readme: 'readme-meetings-dark.webp',
   },
@@ -117,15 +129,18 @@ const renderWalls = async ({ workDirectory }) => {
   return walls;
 };
 
-const compose = async ({ workDirectory, kind, wall, shotPng, window, name }) => {
-  const canvas = canvasOf({ window });
+const compose = async ({ workDirectory, kind, wall, shotPng, window, rect, name }) => {
+  const frame = rect === null ? window : { width: rect.width, height: rect.height };
+  const crop = rect === null ? undefined : { x: rect.x, y: rect.y, full: window };
+  const canvas = canvasOf({ window: frame });
   const page = join(workDirectory, `compose-${name}-${kind}.html`);
   const output = join(workDirectory, `${name}-${kind}.png`);
   writeFileSync(
     page,
     composeHtml({
       canvas,
-      window,
+      window: frame,
+      crop,
       wall: pathToFileURL(wall).href,
       tint: TINTS[kind],
       shot: pathToFileURL(shotPng).href,
@@ -151,7 +166,7 @@ try {
   for (const shot of shots) {
     const window = shot.window ?? DEFAULT_WINDOW;
     const shotPng = join(workDirectory, `${shot.name}-pass1.png`);
-    await capturePass({
+    const rect = await capturePass({
       base,
       scene: shot.scene,
       width: window.width,
@@ -159,6 +174,7 @@ try {
       scale: SCALE,
       settleMs: SETTLE_MS,
       after: shot.after,
+      region: shot.region,
       output: shotPng,
     });
     if (keepDirectory !== undefined) {
@@ -172,6 +188,7 @@ try {
         wall: walls[kind],
         shotPng,
         window,
+        rect,
         name: shot.name,
       });
       if (keepDirectory !== undefined) {
