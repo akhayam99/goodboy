@@ -265,14 +265,24 @@ tokens as the page, so it is sharp at any zoom and ships no raster file.
   `--accent` never comes from that copy.
 - A mock that plays runs once, when it scrolls into view, through
   `usePlayOnce`. It rests on its final state under `prefers-reduced-motion`.
-- The home page shows the app through `Capture`: a stage frame holding a crop of a
-  capture of the app, never a React mock. A beat names its capture in
+- The home page shows the app through `Capture`: a crop of a capture of the app,
+  never a React mock. Every capture is a glass shot: the real window with the
+  glass material on, floating on a dark teal wallpaper made for the page (the
+  `site` backdrop of `scripts/glass-shots.mjs`), with macOS corners, a shadow and
+  three traffic lights. The chrome shows the wallpaper through it, blurred; the
+  panels stay crisp. The picture is the whole stage, so from 760 px the capture
+  fills its frame with no padding and no second gradient behind it, and a phone
+  keeps the padded stage around the crop. A beat names its capture in
   `TOUR_BEATS.ts` and the hero in `website/src/lib/HOME_HERO.ts`, each as a
   `CaptureImage`: the file name, its pixel size, the alt text and the crop (`x`,
-  `y`, `w`, `h` and the width `bw` the crop is measured against). On a phone the
+  `y`, `w`, `h` and the width `bw` the crop is measured against, the shot's width
+  in CSS pixels, which is a third of `width`). On a phone the
   frame shows that crop; from 760 px the whole capture shows. The files are
-  `website/public/home/cap-<name>-<width>.webp`, one at full size and one at half,
-  and `captureSources` writes their `src`, `srcset` and `sizes`. The hero is the
+  `website/public/home/cap-<name>-<width>.webp`, one at full size (a 3x shot) and
+  one at half, and `captureSources` writes their `src`, `srcset` and `sizes`.
+  `pnpm site:shots` shoots all of them from the mock dev server and `pnpm
+site:hero` only the hero, see [docs/mock-screenshots.md](../docs/mock-screenshots.md).
+  A new window size changes the `width`, `height` and `bw` of its entry. The hero is the
   one `Capture` with `isHero`: it sets `data-hero-capture`, loads eagerly with
   `fetchpriority="high"`, and the head of `/` carries one
   `<link rel="preload" as="image" fetchpriority="high">` with the same `srcset` and

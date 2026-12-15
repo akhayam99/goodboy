@@ -13,10 +13,10 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     about: 'workspaces',
     capture: {
       name: 'workspace',
-      width: 3024,
-      height: 1890,
+      width: 5274,
+      height: 3300,
       alt: 'The Harborline workspace settings with ledger-core open: its description for the agents, base branch, folder and pinned scripts',
-      crop: { x: 392, y: 48, w: 624, h: 446, bw: 1512 },
+      crop: { x: 623, y: 205, w: 780, h: 500, bw: 1758 },
     },
   },
   {
@@ -28,10 +28,10 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     about: 'the Lead and its agents',
     capture: {
       name: 'team',
-      width: 3024,
-      height: 1890,
+      width: 5274,
+      height: 3300,
       alt: 'A Tester, an Implementer and a Reviewer finished the payout export',
-      crop: { x: 56, y: 48, w: 756, h: 544, bw: 1512 },
+      crop: { x: 368, y: 115, w: 700, h: 520, bw: 1758 },
     },
   },
   {
@@ -43,10 +43,10 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     about: 'models by weight',
     capture: {
       name: 'weight',
-      width: 3024,
-      height: 1890,
-      alt: 'Models by weight: heavy, standard and light, each with its Claude and Codex models',
-      crop: { x: 400, y: 492, w: 322, h: 340, bw: 1512 },
+      width: 5274,
+      height: 3300,
+      alt: 'Models by weight: the heavy column with its Claude, Codex, Cursor and Gemini models',
+      crop: { x: 628, y: 215, w: 360, h: 380, bw: 1758 },
     },
   },
   {
@@ -58,10 +58,10 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     about: 'session reports',
     capture: {
       name: 'report',
-      width: 3024,
-      height: 1890,
-      alt: 'A session report: retried webhooks no longer double credit',
-      crop: { x: 478, y: 140, w: 780, h: 440, bw: 1512 },
+      width: 5274,
+      height: 3300,
+      alt: 'A session report: what was wrong with retried webhooks and what changed',
+      crop: { x: 708, y: 195, w: 780, h: 440, bw: 1758 },
     },
   },
   {
@@ -73,10 +73,10 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     about: 'review',
     capture: {
       name: 'review',
-      width: 3024,
-      height: 1890,
-      alt: 'Eight review comments on pull request 318, four already fixed',
-      crop: { x: 1110, y: 40, w: 402, h: 560, bw: 1512 },
+      width: 5274,
+      height: 3300,
+      alt: 'Eight review comments on a pull request, four of them being fixed',
+      crop: { x: 513, y: 195, w: 620, h: 440, bw: 1758 },
     },
   },
   {
@@ -88,10 +88,10 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     about: 'meetings and reports',
     capture: {
       name: 'calendar',
-      width: 3024,
-      height: 1890,
+      width: 5274,
+      height: 3300,
       alt: 'The calendar week with the Northwind sync open: transcript saved, report summary and decisions',
-      crop: { x: 1110, y: 40, w: 402, h: 560, bw: 1512 },
+      crop: { x: 1228, y: 100, w: 395, h: 560, bw: 1758 },
     },
   },
 ];
