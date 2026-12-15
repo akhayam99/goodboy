@@ -203,6 +203,28 @@ describe('DockPanelHead', () => {
     expect(host.onRestore).toHaveBeenCalledTimes(1);
   });
 
+  it('returns focus to the trigger when Escape or Tab closes the menu', () => {
+    headIn({ host: hostOf() });
+
+    const trigger = screen.getByRole('button', { name: 'More actions' });
+    fireEvent.click(trigger);
+    fireEvent.keyDown(
+      within(screen.getByRole('menu')).getByRole('menuitem', { name: /Maximize/ }),
+      {
+        key: 'Escape',
+      },
+    );
+    expect(document.activeElement).toBe(trigger);
+    fireEvent.click(trigger);
+    fireEvent.keyDown(
+      within(screen.getByRole('menu')).getByRole('menuitem', { name: /Maximize/ }),
+      {
+        key: 'Tab',
+      },
+    );
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('draws no menu when the page gave up its room, with nothing to restore', () => {
     headIn({ host: hostOf({ isYielded: true }) });
 

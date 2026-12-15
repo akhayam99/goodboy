@@ -1,4 +1,4 @@
-import { Listbox, StatusDot, Tooltip, type ListboxOption } from '@goodboy/ui';
+import { Listbox, StatusDot, type ListboxOption } from '@goodboy/ui';
 import type { ElsewhereShell } from '../../elsewhereShellsOf';
 import type { TerminalTarget } from '../../terminalTargets';
 import type { TerminalWorktree } from '../../terminalWorktrees';
@@ -62,17 +62,16 @@ export const TerminalScopePicker = ({
       size="sm"
       ariaLabel="Terminal folder"
       searchable
+      triggerTooltip={names.full}
       valueLabel={
-        <Tooltip content={names.full} anchorClassName="flex min-w-0 items-center gap-1">
-          <span className="flex min-w-0 items-center gap-1 text-ui">
-            <span className={label.isMono ? 'min-w-0 truncate font-mono' : 'min-w-0 truncate'}>
-              {names.compact}
-            </span>
-            {elsewhereNote === null ? null : (
-              <StatusDot tone="info" size="sm" ariaLabel={elsewhereNote} />
-            )}
+        <span className="flex min-w-0 items-center gap-1 text-ui">
+          <span className={label.isMono ? 'min-w-0 truncate font-mono' : 'min-w-0 truncate'}>
+            {names.compact}
           </span>
-        </Tooltip>
+          {elsewhereNote === null ? null : (
+            <StatusDot tone="info" size="sm" ariaLabel={elsewhereNote} />
+          )}
+        </span>
       }
       align="start"
       anchorClassName="min-w-0 max-w-[26cqw]"

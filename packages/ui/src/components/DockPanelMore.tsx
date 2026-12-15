@@ -20,6 +20,10 @@ export const DockPanelMore = ({ entries }: Props) => {
     expectedHeight: 120,
     expectedWidth: 240,
   });
+  const closeToTrigger = () => {
+    dropdown.close();
+    dropdown.containerRef.current?.querySelector<HTMLElement>('button')?.focus();
+  };
   return (
     <AnchoredPopover
       dropdown={dropdown}
@@ -37,7 +41,7 @@ export const DockPanelMore = ({ entries }: Props) => {
         </MenuTriggerButton>
       }
     >
-      <MenuList label={LABEL} entries={entries} onClose={dropdown.close} />
+      <MenuList label={LABEL} entries={entries} onClose={closeToTrigger} />
     </AnchoredPopover>
   );
 };

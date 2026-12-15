@@ -251,10 +251,11 @@ describe('the head of a docked terminal', () => {
 
     const head = await headOf();
     const scope = within(head).getByRole('combobox', { name: 'Terminal folder' });
-    fireEvent.mouseEnter(within(scope).getByText(session.id));
-    const tip = await screen.findByRole('tooltip');
+    fireEvent.focusIn(scope);
+    const tip = await screen.findByRole('tooltip', {}, { timeout: 3000 });
     expect(tip.textContent).toContain(`${payments.branch}`);
     expect(tip.textContent).toContain('payments-api');
+    expect(scope.getAttribute('aria-describedby')).toBe(tip.id);
     within(head).getByRole('tab', { name: /payments-api/ });
     within(head).getByRole('button', { name: 'New terminal' });
   });
