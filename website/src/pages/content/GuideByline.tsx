@@ -7,7 +7,7 @@ type Props = {
 
 export const GuideByline = ({ updated }: Props) => (
   <p className="cpDate">
-    By <a href={AUTHOR.url}>{AUTHOR.name}</a>, who builds Goodboy. Last updated{' '}
+    <a href={AUTHOR.url}>{AUTHOR.name}</a> · Last updated{' '}
     <time dateTime={updated}>{formatDate(updated)}</time>
   </p>
 );
