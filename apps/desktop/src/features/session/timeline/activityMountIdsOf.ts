@@ -1,5 +1,5 @@
 import { brandId, type MountId, type SessionProjectMount } from '@goodboy/types';
-import type { TimelineAgentEntry, TimelineTopLevelEntry } from '../../timeline/buildTimelineGroups';
+import type { TimelineAgentEntry, TimelineTopLevelEntry } from './buildTimelineGroups';
 
 type Params = {
   readonly entry: TimelineTopLevelEntry;

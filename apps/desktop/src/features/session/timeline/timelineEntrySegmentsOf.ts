@@ -1,11 +1,11 @@
-import { agentDisplayName } from '../../../../../../shared/utils/agentDisplayName';
+import { agentDisplayName } from '../../../shared/utils/agentDisplayName';
 import {
   sessionEventLabel,
   sessionEventProjectRunLabel,
   type TimelineLabelSegment,
-} from '../../../../timeline/sessionEventPresentation';
-import type { TimelineStreamEntry } from '../../../../timeline/buildTimelineStream';
-import { workEventLabel } from '../../../../timeline/workEventLabel';
+} from './sessionEventPresentation';
+import type { TimelineStreamEntry } from './buildTimelineStream';
+import { workEventLabel } from './workEventLabel';
 
 type Params = {
   readonly entry: TimelineStreamEntry;

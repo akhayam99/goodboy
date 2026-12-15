@@ -1,7 +1,7 @@
 import type { MountId, SessionProjectMount } from '@goodboy/types';
 import type { TimelineTopLevelEntry } from '../../timeline/buildTimelineGroups';
 import { activityKindOf, type ActivityKind } from './activityKindOf';
-import { activityMountIdsOf } from './activityMountIdsOf';
+import { activityMountIdsOf } from '../../timeline/activityMountIdsOf';
 
 export type ActivityFilter = {
   readonly kind: ActivityKind | null;
