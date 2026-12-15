@@ -833,23 +833,63 @@ The README and feature-area guide docs are captured from these scenes. The
 branch `hl/fix-duplicate-credit`, payments-api #318 and notify-relay #57, with
 ledger-core only read), and `scenes/brand/canon.ts` holds the names and numbers
 every picture shares. Add `&brand=1` to skip onboarding and hide the toasts a
-browser tab raises. The README images live in `docs/readme/`: a dark banner
-with the board of `board-shell`, then one dark and one light card per feature, a
-tight crop of the real component at twice its size on a rounded panel. The cards
-come from `story-bring` (Tasks), `story-plan` (the Lead, Plans and Providers and
-limits), `story-direction` (Questions), `overview-full` (Projects),
-`branch-pr-github` (Pull requests), `browser-pick`, `monitoring-ports` and
-`demo-storage`, with the `director=1` param so the demo flow plays. The
+browser tab raises. The README images live in `docs/readme/`: seven dark glass shots, one per
+feature, shot from the scenes in the table under Glass shots. The
 feature-area guide images live in the public
 [goodboy-media](https://github.com/akhayam99/goodboy-media) repo, as dark and
 light `.webp` pairs. The website home page shows the app through captures, the files
 `website/public/home/cap-<name>-<width>.webp`, each at its full size and at
 half. Every other product view on the site is a React mock. Which capture sits
-where, and how it is cropped, is in `website/README.md` under Pages. `pnpm
-site:hero` shoots the `hero-desk` scene (the session, its dev server in the
-terminal and a checkout page in the browser) at 1728 by 1080 and writes
-`cap-hero-1728.webp` and `cap-hero-3456.webp`; it needs the mock dev server on
-port 5230.
+where, and how it is cropped, is in `website/README.md` under Product views.
+
+### Glass shots
+
+`scripts/glass-shots.mjs` (`pnpm site:shots`, or `pnpm site:hero` for the hero
+alone) makes every README image and every home capture in one pass, all in the
+dark theme, from the mock dev server (`--base <url>`, `GOODBOY_SHOT_URL`, else
+`http://localhost:5230`). A shot is the real app window with the glass material
+on, floating on a procedural wallpaper, like a macOS window on a desktop:
+
+- Pass 1 loads the scene in headless Chrome at 3x with a transparent page. Before
+  the load it stores the glass material and the dark theme, and after it sets
+  `data-vibrancy`, `--titlebar-inset` (room for the traffic lights) and a
+  transparent root, the same as the `desk-glass-*` scenes, so the sidebar, top
+  bar and footer keep their alpha. A short script then answers `worktree_status`
+  and presses **Read the branch again**, since a scene that does not answer it
+  shows a failed branch read. Chrome drops the alpha channel when a media
+  emulation is set, so pass 1 sets none.
+- Pass 2 composes in Chrome at the same scale: the sharp wallpaper, a blurred and
+  tinted copy of it clipped to the window (the chrome shows it), the pass 1 picture
+  on top, a hairline rim, a soft shadow, a 12 px radius and three traffic lights.
+  The margin is 7 percent of the canvas width at the sides and 5 percent at the
+  top and bottom.
+- Two wallpapers are drawn from CSS in `scripts/lib/glassBackdrops.mjs`, at 4K:
+  `site`, a sober teal, deep blue and near black field in the palette of the
+  page, and `readme`, a soft violet, blue and peach field. Each shot writes both:
+  the README file with the `readme` wallpaper and the site files with the `site`
+  one. Nothing is downloaded.
+- Files are encoded with `cwebp` at quality 93 and `-sharp_yuv`, so colored text
+  keeps its edge. App pixels are never resampled, except in the site's half-width
+  file. A standard window is 1512 by 990 in a 1758 by 1100 canvas, so a file is
+  5274 pixels wide; the hero window is 1640 by 1040.
+- `--keep <folder>` saves the pass 1 and the composed PNGs. Name the shots to
+  shoot a few (`pnpm site:shots team weight`). Look at every file before
+  keeping it: no error row, no empty pane, no real name.
+
+| Shot        | Scene                     | Step                        |
+| ----------- | ------------------------- | --------------------------- |
+| `hero`      | `hero-desk`               | none                        |
+| `workspace` | `settings-projects-rows`  | opens the ledger-core row   |
+| `team`      | `hero-chat`               | none                        |
+| `weight`    | `settings-providers`      | scrolls to Models by weight |
+| `report`    | `artifact-report`         | scrolls to the top          |
+| `review`    | `resolve-queue-shell`     | none                        |
+| `calendar`  | `calendar-meeting-report` | none                        |
+
+The README names them `readme-<name>-dark.webp`, `calendar` is `meetings`.
+Changing the window of a shot changes the size of its file: update `width`,
+`height` and `bw` in `website/src/lib/HOME_HERO.ts` or
+`website/src/pages/home/sections/TOUR_BEATS.ts`, and the crop for a phone.
 
 The scenes listed in `FRAME_SCENES` (`scripts/validateScenesFrame.mjs`) are also measured by the scene job at three window widths, so changing their layout can fail the frame probe: [testing.md](./testing.md) → Frame probe.
 
@@ -926,7 +966,7 @@ pnpm features:reshoot
 
 It replays the `recipe` of every guide figure in `docs/figures.json` through
 `scripts/feature-shots.mjs`, one after the other. The README figures have no
-recipe and are shot on their own. Each finished figure moves to the version of the
+recipe and come from `pnpm site:shots`. Each finished figure moves to the version of the
 checkout. A failed figure is named at the end and the exit code is 1; the rest
 still run.
 

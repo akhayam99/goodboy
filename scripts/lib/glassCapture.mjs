@@ -1,0 +1,82 @@
+import { writeFileSync } from 'node:fs';
+import { openBrowser, pause } from './glassBrowser.mjs';
+import { HEAL } from './glassHeal.mjs';
+
+const BEFORE_LOAD = `
+localStorage.setItem('goodboy:material:v1', 'glass');
+localStorage.setItem('goodboy:theme', 'dark');
+`;
+
+const AFTER_LOAD = `
+(() => {
+  const root = document.documentElement;
+  root.style.setProperty('--titlebar-inset', '72px');
+  root.setAttribute('data-vibrancy', '');
+  const style = document.createElement('style');
+  style.textContent = "html, html[data-material='glass'], body, #root { background: transparent !important; }";
+  document.head.appendChild(style);
+  return root.getAttribute('data-material');
+})()
+`;
+
+export const capturePass = async ({ base, scene, width, height, scale, settleMs, after, output }) => {
+  const { send, close } = await openBrowser({ width, height });
+  try {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height,
+      deviceScaleFactor: scale,
+      mobile: false,
+    });
+    await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
+    await send('Page.enable');
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: BEFORE_LOAD });
+    await send('Page.navigate', { url: `${base}/?scene=${scene}&theme=dark&brand=1` });
+    await pause(settleMs);
+    const applied = await send('Runtime.evaluate', { expression: AFTER_LOAD, returnByValue: true });
+    if (applied.result?.result?.value !== 'glass') {
+      throw new Error(`${scene} did not render in glass ${JSON.stringify(applied)}`);
+    }
+    await send('Runtime.evaluate', { expression: HEAL, awaitPromise: true, returnByValue: true });
+    if (after !== undefined) {
+      const stepped = await send('Runtime.evaluate', {
+        expression: after,
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      if (stepped.result?.exceptionDetails !== undefined) {
+        throw new Error(`${scene} step failed ${JSON.stringify(stepped.result.exceptionDetails.exception ?? {})}`);
+      }
+    }
+    await pause(1500);
+    const shot = await send('Page.captureScreenshot', { format: 'png', fromSurface: true });
+    if (shot.result?.data === undefined) {
+      throw new Error(`capture failed ${JSON.stringify(shot.error ?? {})}`);
+    }
+    writeFileSync(output, Buffer.from(shot.result.data, 'base64'));
+  } finally {
+    close();
+  }
+};
+
+export const renderPage = async ({ url, width, height, scale, settleMs, output }) => {
+  const { send, close } = await openBrowser({ width, height });
+  try {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height,
+      deviceScaleFactor: scale,
+      mobile: false,
+    });
+    await send('Page.enable');
+    await send('Page.navigate', { url });
+    await pause(settleMs);
+    const shot = await send('Page.captureScreenshot', { format: 'png', fromSurface: true });
+    if (shot.result?.data === undefined) {
+      throw new Error(`render failed ${JSON.stringify(shot.error ?? {})}`);
+    }
+    writeFileSync(output, Buffer.from(shot.result.data, 'base64'));
+  } finally {
+    close();
+  }
+};
