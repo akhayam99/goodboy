@@ -111,7 +111,7 @@ Six rules, written so you can check a diff against them directly.
   chevron (Questions "Answered" like Artifacts "Consumed"). Runs by branch
   keeps the rule instead: finished branches fold under one closed **Finished**
   row with its count, since a branch holds a whole body of work.
-- **The row is the button.** A list row opens its object; it carries no faint
+- **The row is the button.** A list row opens its object (the run graph is the exception: a row opens its short story in place, under the row, because the story is a few lines about that row); it carries no faint
   `⋯` at rest, icon wall or bordered button. Its verbs live in the right click
   menu and Shift+F10 (the action registry), in the opened object's header or pane, and on a `⋯` in a `row-actions` cell that is empty at rest and shown on hover, focus, an open menu and the current row (the Folders tree branch rows). At most
   one trailing control stays on the row, only when it is the row's own toggle
@@ -182,9 +182,10 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   A page picks its width from the four tiers (measure, reading, column, full),
   never its own.
 - **Side rails on the left drive the centre.** A list that changes what the
-  centre shows (the Files of a pull request, the Agents of a run) is a rail on
+  centre shows (the Files of a pull request) is a rail on
   the left of the content, with its own first row, scroll and remembered width.
   It folds to a toggle on a narrow window.
+- **The Agents of a run are a view, not a rail.** A Chat | Agents switch in the run head swaps the chat for the run graph at full width; the view is in the address.
 - **Panels keep one order.** Page content, then the Ask pane of the session (it
   sits beside every tab and lies over the right of the page under 1100px), then
   the detail panel (an artifact, a check analysis), then the tool dock (Terminal,
