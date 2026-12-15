@@ -1360,7 +1360,7 @@ CREATE TABLE "auto_delegations" (
   deadline_at INTEGER NOT NULL,
   result_json TEXT CHECK (result_json IS NULL OR json_valid(result_json)),
   created_at INTEGER NOT NULL,
-  settled_at INTEGER,
+  settled_at INTEGER, spawned_by_run_id TEXT,
   UNIQUE (tree_id, request_id, slot),
   CHECK ((state = 'settled') = (outcome IS NOT NULL)),
   CHECK (state <> 'settled' OR settled_at IS NOT NULL),

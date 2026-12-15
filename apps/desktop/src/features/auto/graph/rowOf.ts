@@ -16,6 +16,7 @@ import type {
   RunGraphStateKey,
 } from './runGraphTypes';
 import { stateKeyOf } from './stateKeyOf';
+import { requestIndexOf } from './requestIndexOf';
 import { storyOf } from './storyOf';
 
 export type RowContext = Readonly<{
@@ -39,14 +40,6 @@ type Params = {
 
 const SETTLED_KEYS: ReadonlyArray<RunGraphStateKey> = ['done', 'skipped', 'refused', 'stopped'];
 const READ_KEYS: ReadonlyArray<RunGraphStateKey> = ['failed', 'blocked', 'timed_out'];
-
-type RequestParams = {
-  readonly boundaries: ReadonlyArray<number>;
-  readonly at: number;
-};
-
-const requestIndexOf = ({ boundaries, at }: RequestParams): number =>
-  boundaries.filter((boundary) => boundary <= at).length;
 
 type StartedParams = {
   readonly node: GraphNode;

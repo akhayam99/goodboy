@@ -9,7 +9,7 @@ type RootParams = {
   readonly byId: ReadonlyMap<string, AutoDelegation>;
 };
 
-const rootOf = ({ delegation, byId }: RootParams): AutoDelegation => {
+const retryRootOf = ({ delegation, byId }: RootParams): AutoDelegation => {
   const seen = new Set<string>([delegation.id]);
   let current = delegation;
   while (current.retryOf !== null) {
@@ -31,7 +31,7 @@ export const attemptsOf = ({
   );
   const groups = new Map<string, Array<AutoDelegation>>();
   for (const delegation of delegations) {
-    const root = rootOf({ delegation, byId });
+    const root = retryRootOf({ delegation, byId });
     const group = groups.get(root.id);
     if (group === undefined) {
       groups.set(root.id, [delegation]);

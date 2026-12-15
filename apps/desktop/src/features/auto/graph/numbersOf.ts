@@ -46,38 +46,41 @@ export const numbersOf = ({ entries }: Params): ReadonlyMap<string, GraphNumber>
       ? first.order - second.order
       : first.createdAt - second.createdAt,
   );
-  const siblings = new Map<string | null, Array<string>>();
   const parents = new Map<string, string | null>();
   for (const entry of sorted) {
     const parent = parentOf({ entry });
     parents.set(entry.key, parent);
-    const list = siblings.get(parent) ?? [];
-    list.push(entry.key);
-    siblings.set(parent, list);
   }
-  const ordinalOf = new Map<string, number>();
-  for (const list of siblings.values()) {
-    list.forEach((key, index) => ordinalOf.set(key, index + 1));
-  }
-  const result = new Map<string, GraphNumber>();
-  const resolve = ({ key }: KeyParams): GraphNumber => {
-    const done = result.get(key);
+  const treeRootOf = new Map<string, string>();
+  const resolveRoot = ({ key }: KeyParams): string => {
+    const done = treeRootOf.get(key);
     if (done !== undefined) {
       return done;
     }
     const parent = parents.get(key) ?? null;
-    const ordinal = ordinalOf.get(key) ?? 1;
-    const above = parent === null ? null : resolve({ key: parent });
-    const made: GraphNumber = {
-      number: above === null ? String(ordinal) : `${above.number}.${ordinal}`,
-      depth: above === null ? 0 : above.depth + 1,
-      parentKey: parent,
-    };
-    result.set(key, made);
-    return made;
+    const root = parent === null ? key : resolveRoot({ key: parent });
+    treeRootOf.set(key, root);
+    return root;
   };
+  const ordinalOf = new Map<string, number>();
+  const nextByRoot = new Map<string | null, number>();
   for (const entry of sorted) {
-    resolve({ key: entry.key });
+    const root = resolveRoot({ key: entry.key });
+    const group = root === entry.key ? null : root;
+    const ordinal = (nextByRoot.get(group) ?? 0) + 1;
+    nextByRoot.set(group, ordinal);
+    ordinalOf.set(entry.key, ordinal);
+  }
+  const result = new Map<string, GraphNumber>();
+  for (const entry of sorted) {
+    const root = resolveRoot({ key: entry.key });
+    const ordinal = ordinalOf.get(entry.key) ?? 1;
+    const rootNumber = String(ordinalOf.get(root) ?? 1);
+    result.set(entry.key, {
+      number: root === entry.key ? rootNumber : `${rootNumber}.${ordinal}`,
+      depth: root === entry.key ? 0 : 1,
+      parentKey: parents.get(entry.key) ?? null,
+    });
   }
   return result;
 };

@@ -5,6 +5,7 @@ import { foldsOf } from './foldsOf';
 import { nodesOf } from './nodesOf';
 import { numberOrderOf } from './numberOrderOf';
 import { numbersOf } from './numbersOf';
+import { requestBoundariesOf } from './requestBoundariesOf';
 import { rowOf, type RowContext } from './rowOf';
 import type { RunGraph, RunGraphNote, RunGraphRow } from './runGraphTypes';
 import { runParentsOf } from './runParentsOf';
@@ -83,9 +84,7 @@ const buildOf = ({
     replacedByKeyOf,
     notesByDelegationId,
     deliveredDelegationIds: new Set(view.deliveredResults.map((result) => result.delegationId)),
-    boundaries: [...(view.readMessages ?? [])]
-      .map((message) => message.createdAt)
-      .sort((first, second) => first - second),
+    boundaries: requestBoundariesOf({ messages: view.readMessages }),
     turnByAgentId,
     openQuestionsByAgentId,
     spendByAgentId,

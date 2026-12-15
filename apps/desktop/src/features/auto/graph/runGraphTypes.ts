@@ -104,6 +104,9 @@ export type RunGraphFold = Readonly<{
   agentCount: number;
   refusedCount: number;
   countsByState: Readonly<Partial<Record<RunGraphStateKey, number>>>;
+  reportCount: number;
+  startedAtMs: number;
+  endedAtMs: number;
   firstNumber: string;
   lastNumber: string;
 }>;

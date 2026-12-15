@@ -76,6 +76,7 @@ type DelegationParams = {
   readonly routing?: Readonly<Record<string, unknown>>;
   readonly alternatives?: ReadonlyArray<Readonly<{ label: string; role: string }>>;
   readonly replaces?: string | null;
+  readonly spawnedByRunId?: string | null;
 };
 
 export const aDelegation = ({
@@ -94,6 +95,7 @@ export const aDelegation = ({
   routing = {},
   alternatives = [],
   replaces = null,
+  spawnedByRunId = null,
 }: DelegationParams): AutoDelegation => ({
   id: brandId<AutoDelegationId>({ value: `delegation-${key}` }),
   treeId: FIXTURE_TREE,
@@ -120,6 +122,7 @@ export const aDelegation = ({
   reviseOf,
   baseRevision,
   isAdopted: false,
+  spawnedByRunId,
   isStopping: false,
   questionCycles: 0,
   deadlineAt: FIXTURE_NOW + 1_800_000,

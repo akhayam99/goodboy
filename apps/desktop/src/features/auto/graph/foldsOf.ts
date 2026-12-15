@@ -34,6 +34,9 @@ export const foldsOf = ({ rows }: Params): GraphFolds => {
       agentCount: group.filter((row) => row.kind === 'agent').length,
       refusedCount: group.filter((row) => row.kind === 'refusal').length,
       countsByState: countsByStateOf({ rows: group }),
+      reportCount: group.reduce((total, row) => total + row.story.made.reportCount, 0),
+      startedAtMs: Math.min(...group.map((row) => row.createdAt)),
+      endedAtMs: Math.max(...group.map((row) => row.settledAt ?? row.createdAt)),
       firstNumber: first.number,
       lastNumber: last.number,
     });

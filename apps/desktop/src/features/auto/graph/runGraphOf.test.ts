@@ -201,8 +201,65 @@ describe('runGraphOf rows', () => {
         gAgent({ key: 'h11', parent: 'h1' }),
       ],
     });
-    expect(numbersOf(graph)).toEqual(['1', '1.1', '1.1.1', '1.2']);
+    expect(numbersOf(graph)).toEqual(['1', '1.1', '1.2', '1.3']);
     expect(graph.counts.agents).toBe(4);
+  });
+
+  it('keeps numbers at two levels and names the exact result in Started by', () => {
+    const graph = graphOf({
+      view: gView({
+        delegations: [
+          gDelegation({ key: 'a', at: AT + 1, runId: 'run-1' }),
+          gDelegation({ key: 'c', at: AT + 3, runId: 'run-2', role: 'reviewer' }),
+          gDelegation({ key: 'd', at: AT + 5, runId: 'run-3', role: 'tester' }),
+          gDelegation({ key: 'e', at: AT + 7, runId: 'run-4', role: 'scout' }),
+        ],
+        results: [
+          gResult({ runId: 'run-2', key: 'a' }),
+          gResult({ runId: 'run-3', key: 'c', role: 'reviewer' }),
+          gResult({ runId: 'run-4', key: 'd', role: 'tester' }),
+        ],
+      }),
+      agents: [
+        gAgent({ key: 'a' }),
+        gAgent({ key: 'c' }),
+        gAgent({ key: 'd' }),
+        gAgent({ key: 'e' }),
+      ],
+    });
+    expect(numbersOf(graph)).toEqual(['1', '1.1', '1.2', '1.3']);
+    expect(rowOf(graph, 'd').depth).toBe(1);
+    expect(rowOf(graph, 'd').parentKey).toBe(rowOf(graph, 'c').key);
+    expect(rowOf(graph, 'd').story.startedBy.parentNumber).toBe('1.1');
+    expect(rowOf(graph, 'd').story.startedBy.readResultNumbers).toEqual(['1.1']);
+    expect(rowOf(graph, 'e').story.startedBy.parentNumber).toBe('1.2');
+  });
+
+  it('counts a second top-level agent apart from the first tree', () => {
+    const graph = graphOf({
+      view: gView({
+        delegations: [
+          gDelegation({ key: 'a', at: AT + 1, runId: 'run-1' }),
+          gDelegation({ key: 'b', at: AT + 2, runId: 'run-1', role: 'scout' }),
+          gDelegation({ key: 'c', at: AT + 3, runId: 'run-2', role: 'reviewer' }),
+          gDelegation({ key: 'd', at: AT + 4, runId: 'run-3', role: 'tester' }),
+          gDelegation({ key: 'e', at: AT + 5, runId: 'run-4', role: 'scout' }),
+        ],
+        results: [
+          gResult({ runId: 'run-2', key: 'b', role: 'scout' }),
+          gResult({ runId: 'run-3', key: 'c', role: 'reviewer' }),
+          gResult({ runId: 'run-4', key: 'd', role: 'tester' }),
+        ],
+      }),
+      agents: [
+        gAgent({ key: 'a' }),
+        gAgent({ key: 'b' }),
+        gAgent({ key: 'c' }),
+        gAgent({ key: 'd' }),
+        gAgent({ key: 'e' }),
+      ],
+    });
+    expect(numbersOf(graph)).toEqual(['1', '2', '2.1', '2.2', '2.3']);
   });
 
   it('makes a delegate refusal a Refused row with plain words', () => {
