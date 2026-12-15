@@ -213,7 +213,8 @@ One pass, in this order. Do not write a line of the notes before steps 1 and 2.
      names what the user saw go wrong.
    - **Grouped line**: several small visible changes on one screen (a label, a
      spacing, a tooltip) become one `Fixed` bullet that names the screen,
-     such as `Settings labels read clearer: ...`. Never a title, never a picture.
+     such as `Fixed unclear labels and uneven spacing in Settings: ...`. Never
+     a title, never a picture.
    - **Dropped**: everything a user cannot see. Refactors, tests, CI, docs,
      tooling, store or file layout, performance work with no felt change,
      internal renames, and anything the previous release already said.

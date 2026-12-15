@@ -41,7 +41,6 @@ export const DrawerColumn = ({
   sizing = 'side',
   placement: basePlacement = 'auto',
   frame = 'none',
-  sheetEdge = 'wrapped',
   hasRightInset = false,
   isParked = false,
   className,
@@ -106,7 +105,7 @@ export const DrawerColumn = ({
   const isPushed = panels.mode === 'push' && (panels.isDockShown || panels.isDetailShown);
   const isSheet = frame === 'sheet';
   const isBesideRail = hasRail || isPushed;
-  const sheetState: SheetEdge = isBesideRail || (isSheet && hasRightInset) ? 'pushed' : sheetEdge;
+  const sheetState: SheetEdge = isBesideRail || (isSheet && hasRightInset) ? 'pushed' : 'wrapped';
   const isContainerIdle =
     detail !== undefined && !isOpen && !panels.dockPanel.exit.isExiting && !hasRail;
   const asideFrameClass = panels.isFloating
