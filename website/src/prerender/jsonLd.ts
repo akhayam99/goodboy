@@ -17,7 +17,7 @@ const ORGANIZATION_ID = `${SITE.origin}/#organization`;
 const WEBSITE_ID = `${SITE.origin}/#website`;
 const SOFTWARE_ID = `${SITE.origin}/#software`;
 
-const PERSON = { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url };
+const PERSON = { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url, sameAs: [AUTHOR.github] };
 
 const SCHEMA_TYPE = {
   home: 'WebPage',
