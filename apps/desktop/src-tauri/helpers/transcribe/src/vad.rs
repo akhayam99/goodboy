@@ -9,6 +9,7 @@ const MIN_SPEECH_FRAMES: usize = 10;
 const PAD_FRAMES: usize = 20;
 const MAX_SPAN_FRAMES: usize = 1_400;
 const SPLIT_SEARCH_FRAMES: usize = 150;
+const STEADY_RATIO: f32 = 2.5;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Span {
@@ -82,6 +83,13 @@ fn voiced_runs(levels: &[f32], threshold: f32) -> Vec<Span> {
     runs
 }
 
+fn is_varied(span: &Span, levels: &[f32]) -> bool {
+    let mut sorted =
+        levels[span.start_frame.min(levels.len())..span.end_frame.min(levels.len())].to_vec();
+    sorted.sort_by(|a, b| a.total_cmp(b));
+    percentile(&sorted, 90) >= percentile(&sorted, 10) * STEADY_RATIO
+}
+
 fn merge_close(runs: Vec<Span>) -> Vec<Span> {
     let mut merged: Vec<Span> = Vec::new();
     for run in runs {
@@ -133,6 +141,7 @@ pub fn speech_spans(samples: &[f32]) -> Vec<Span> {
     merge_close(voiced_runs(&levels, threshold))
         .into_iter()
         .filter(|span| span.end_frame - span.start_frame >= MIN_SPEECH_FRAMES)
+        .filter(|span| is_varied(span, &levels))
         .flat_map(|span| split_long(span, &levels))
         .map(|span| padded(span, levels.len()))
         .collect()
@@ -144,10 +153,13 @@ pub mod test_support {
 
     pub fn tone(seconds: f32, amplitude: f32) -> Vec<f32> {
         let count = (seconds * SAMPLE_RATE as f32) as usize;
+        let rate = SAMPLE_RATE as f32;
         (0..count)
             .map(|index| {
-                let phase = index as f32 * 2.0 * std::f32::consts::PI * 220.0 / SAMPLE_RATE as f32;
-                amplitude * phase.sin()
+                let time = index as f32 / rate;
+                let carrier = (time * 2.0 * std::f32::consts::PI * 220.0).sin();
+                let syllable = 0.55 - 0.45 * (time * 2.0 * std::f32::consts::PI * 4.0).cos();
+                amplitude * syllable * carrier
             })
             .collect()
     }
@@ -189,6 +201,22 @@ mod tests {
     fn a_hissing_channel_with_no_voice_holds_no_span() {
         let samples = hiss(60.0, 0.003);
         assert!(speech_spans(&samples).is_empty());
+    }
+
+    #[test]
+    fn a_steady_fan_louder_than_the_floor_holds_no_span() {
+        let samples = hiss(60.0, 0.02);
+        assert!(speech_spans(&samples).is_empty());
+    }
+
+    #[test]
+    fn a_voice_over_a_steady_fan_is_still_found() {
+        let voice = joined(vec![silence(1.0), tone(4.0, 0.3), silence(1.0)]);
+        let fan = hiss(6.0, 0.02);
+        let samples: Vec<f32> = voice.iter().zip(fan).map(|(a, b)| a + b).collect();
+        let spans = speech_spans(&samples);
+        assert_eq!(spans.len(), 1);
+        assert!(spans[0].start_ms() <= 1_000);
     }
 
     #[test]

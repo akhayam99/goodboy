@@ -380,8 +380,6 @@ mod tests {
         fn decode(&mut self, samples: &[f32], _: &str) -> Result<crate::pipeline::Decoded, String> {
             self.said += 1;
             Ok(crate::pipeline::Decoded {
-                language: Some("en".to_string()),
-                language_probability: 0.9,
                 segments: vec![crate::pipeline::DecodedSegment {
                     start_ms: 0,
                     end_ms: samples.len() as u64 / 16,
