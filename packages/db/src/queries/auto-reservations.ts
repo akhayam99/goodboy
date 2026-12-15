@@ -257,7 +257,12 @@ export const reconcileAutoReservationStatement = ({
   sql: `UPDATE auto_reservations
     SET state = 'reconciled',
         actual_usd = CASE WHEN ? IS NOT NULL THEN ?
-          WHEN owner_kind = 'attempt' THEN 0 ELSE reserved_usd END,
+          WHEN owner_kind = 'attempt' THEN (
+            SELECT COALESCE(SUM(telemetry_records.estimated_cost_usd), 0) FROM auto_attempts
+              JOIN telemetry_records ON telemetry_records.run_id = auto_attempts.run_id
+              WHERE auto_attempts.id = auto_reservations.owner_id
+                AND auto_attempts.tree_id = auto_reservations.tree_id)
+          ELSE reserved_usd END,
         cost_known = CASE WHEN ? IS NULL THEN 0 ELSE 1 END,
         updated_at = ?
     WHERE tree_id = ? AND owner_kind = ? AND owner_id = ? AND state = 'reserved'`,

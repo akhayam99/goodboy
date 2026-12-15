@@ -191,6 +191,22 @@ describe('auto budget facts', () => {
     expect(isAutoBudgetLow({ facts: factsOf(100) })).toBe(false);
   });
 
+  it('decides the low line on whole cents, not on float products', () => {
+    const factsOf = (settledUsd: number) =>
+      autoBudgetOf({
+        spend: autoTreeSpendOf({
+          capUsd: 0.7,
+          settledUsd,
+          liveUsd: 0,
+          reservedUsd: 0,
+          estimatedUsd: 0,
+        }),
+      });
+
+    expect(isAutoBudgetLow({ facts: factsOf(0.63) })).toBe(true);
+    expect(isAutoBudgetLow({ facts: factsOf(0.62) })).toBe(false);
+  });
+
   it('never calls a budget with no cap low', () => {
     const facts = autoBudgetOf({
       spend: autoTreeSpendOf({

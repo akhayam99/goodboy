@@ -2,7 +2,6 @@ import { formatUsd } from '@goodboy/ui';
 import { isAutoBudgetLow } from '@goodboy/core/auto';
 import type { AutoTreeId } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
-import { isAutoTreeActive } from '../autoTreePhases';
 import { leadBudgetStepsOf } from './leadBudgetStepsOf';
 
 type Params = {
@@ -21,7 +20,10 @@ export const leadBudgetCardOf = ({ view }: Params): LeadBudgetCard | null => {
   if (facts === null || facts.capUsd === null || facts.remainingUsd === null) {
     return null;
   }
-  if (!isAutoTreeActive({ phase: view.tree.phase }) || !isAutoBudgetLow({ facts })) {
+  if (view.tree.phase === 'finished' || view.tree.phase === 'stopped') {
+    return null;
+  }
+  if (!isAutoBudgetLow({ facts })) {
     return null;
   }
   return {

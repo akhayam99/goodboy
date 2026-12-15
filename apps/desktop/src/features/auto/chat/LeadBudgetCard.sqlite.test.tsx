@@ -251,6 +251,57 @@ describe('the inline budget card of a Lead, on the real store and database', () 
     screen.getByText('Budget raised to $150.50');
   });
 
+  it('rounds a custom amount to cents before it checks and saves it', async () => {
+    const world = await boot();
+    await spend({ world, usd: 98.1 });
+    showCard(world);
+    const input = await screen.findByRole('textbox', { name: 'New budget in dollars' });
+
+    fireEvent.change(input, { target: { value: '100.001' } });
+    expect(screen.getByRole('button', { name: 'Set budget' })).toHaveProperty('disabled', true);
+
+    fireEvent.change(input, { target: { value: '150.501' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Set budget' }));
+
+    await waitFor(() => expect(cardsOf()).toHaveLength(0));
+    expect(await capOf({ world })).toBe(150.5);
+  });
+
+  it('puts the old budget back on Undo, and skips Undo when the budget moved again', async () => {
+    const world = await boot();
+    await spend({ world, usd: 98.1 });
+    showCard(world);
+    fireEvent.click(await screen.findByRole('button', { name: 'Raise budget by $25.00' }));
+    await waitFor(() => expect(useAppStore.getState().undoStack).toHaveLength(1));
+    expect(await capOf({ world })).toBe(125);
+
+    await useAppStore.getState().undoLastOperation();
+    expect(await capOf({ world })).toBe(100);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Raise budget by $25.00' }));
+    await waitFor(() => expect(useAppStore.getState().undoStack).toHaveLength(1));
+    await setCap({ world, usd: 140 });
+    await useAppStore.getState().undoLastOperation();
+    expect(await capOf({ world })).toBe(140);
+  });
+
+  it('keeps the card while the Lead is idle, and drops it once the tree is stopped', async () => {
+    const world = await boot();
+    await spend({ world, usd: 98.1 });
+    await storySqlite().execute("UPDATE auto_trees SET phase = 'done' WHERE id = ?", [
+      world.treeId,
+    ]);
+    await useAppStore.getState().loadAutoTrees({ sessionId: world.sessionId });
+    showCard(world);
+    await screen.findByRole('group', { name: 'The budget is running low' });
+
+    await storySqlite().execute("UPDATE auto_trees SET phase = 'stopped' WHERE id = ?", [
+      world.treeId,
+    ]);
+    await useAppStore.getState().loadAutoTrees({ sessionId: world.sessionId });
+    await waitFor(() => expect(cardsOf()).toHaveLength(0));
+  });
+
   it('keeps the old budget and says why when another window changed it first', async () => {
     const world = await boot();
     await spend({ world, usd: 98.1 });

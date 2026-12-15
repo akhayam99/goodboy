@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button, FieldError, formatUsd, Input } from '@goodboy/ui';
 import type { AutoTreeId, SessionId } from '@goodboy/types';
+import { undoable } from '../../../shared/utils/undoable';
 import { useAppStore } from '../../../store';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
 import { parseSpendLimit } from '../../budget/parseSpendLimit';
@@ -35,6 +36,12 @@ type StepLabelParams = {
 
 const INPUT_LABEL = 'New budget in dollars';
 
+type CentsParams = {
+  readonly usd: number;
+};
+
+const centsOf = ({ usd }: CentsParams): number => Math.round(usd * 100) / 100;
+
 const stepLabelOf = ({ stepUsd }: StepLabelParams): string =>
   `Raise budget by ${formatUsd(stepUsd)}`;
 
@@ -43,10 +50,14 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
   const sessionCapUsd = useAppStore((state) =>
     pausingSessionCapOf({ budget: state.sessionBudgets[sessionId] }),
   );
+  const capOf = (): number | null =>
+    (useAppStore.getState().autoTreeViews[sessionId] ?? []).find((view) => view.tree.id === treeId)
+      ?.budget?.capUsd ?? null;
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
-  const parsed = parseSpendLimit(draft);
+  const parsedRaw = parseSpendLimit(draft);
+  const parsed = parsedRaw === null ? null : centsOf({ usd: parsedRaw });
   const isInvalid = draft.trim() !== '' && (parsed === null || parsed <= capUsd);
   const canSet = parsed !== null && parsed > capUsd && !isBusy;
 
@@ -59,6 +70,7 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
       setError(sessionFirst);
       return;
     }
+    const previousUsd = capUsd;
     setIsBusy(true);
     setError(null);
     const failure = await save({ expectedCapUsd: capUsd, capUsd: usd });
@@ -67,6 +79,18 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
       setError(failure);
       return;
     }
+    undoable({
+      isSilent: true,
+      message: 'Lead limit changed.',
+      conflictMessage: 'The Lead limit changed again, so Undo was skipped.',
+      isCurrent: () => capOf() === usd,
+      undo: async () => {
+        const undone = await save({ expectedCapUsd: usd, capUsd: previousUsd });
+        if (undone !== null) {
+          throw new Error(undone);
+        }
+      },
+    });
     setDraft('');
     onRaised({ capUsd: usd });
   };
