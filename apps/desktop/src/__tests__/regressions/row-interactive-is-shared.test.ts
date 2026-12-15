@@ -23,6 +23,18 @@ const SHARED_STYLE_ROWS: ReadonlyArray<string> = [
   `${CHANGE_TREE}/FolderRow.tsx`,
 ];
 
+const SPINE_ROWS: ReadonlyArray<string> = [
+  'apps/desktop/src/features/session/central/activity/ActivitySpine.tsx',
+  'apps/desktop/src/features/session/central/activity/ActivityRunHead.tsx',
+  'apps/desktop/src/features/session/central/activity/ActivityEventRow.tsx',
+  'apps/desktop/src/features/session/central/activity/ActivityFactRow.tsx',
+  'apps/desktop/src/features/session/central/activity/ActivityVerb.tsx',
+  'packages/ui/src/components/RunSpine/SpineRow.tsx',
+  'packages/ui/src/components/RunSpine/SpineRunHead.tsx',
+  'packages/ui/src/components/RunSpine/SpineEventRow.tsx',
+  'packages/ui/src/components/RunSpine/SpineFactRow.tsx',
+];
+
 const OWN_HOVER_LAYER = /hover:bg-hover/;
 const OWN_FOCUS_RING = /focus-visible:ring-2/;
 const SHARED_STYLE = /ROW_INTERACTIVE|ROW_HOVER/;
@@ -40,6 +52,13 @@ describe('a clickable row takes its hover and focus from ROW_INTERACTIVE', () =>
 
   it.each(SHARED_STYLE_ROWS)('%s reads the shared style', (path) => {
     expect(SHARED_STYLE.test(sourceOf({ path }))).toBe(true);
+  });
+
+  it.each(SPINE_ROWS)('%s carries no copy of the hover layer or the ring', (path) => {
+    const source = sourceOf({ path });
+
+    expect(OWN_HOVER_LAYER.test(source)).toBe(false);
+    expect(OWN_FOCUS_RING.test(source)).toBe(false);
   });
 
   it('keeps the shared style as the one place that names the layer', () => {

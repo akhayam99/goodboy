@@ -144,7 +144,7 @@ archived runs left out.
 
 Questions are not a page. Open ones are rows of Needs you on the Overview, and the
 **Questions** section at the top of the Activity page (`QuestionsPane`, drawn by
-`ActivityPage` above the log, `data-activity-questions`) holds the grouped view:
+`ActivityPage` above the spine, `data-activity-questions`) holds the grouped view:
 one `ListGrid` (`parts/QuestionsGrid`) with **Needs you** then **Answered**, each
 counted from two (`questionGroupsOf` in `questionsLensModel`). The section draws
 nothing while the questions load and nothing when the session has no question; a

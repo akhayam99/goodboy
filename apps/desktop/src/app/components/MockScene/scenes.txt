@@ -8,12 +8,15 @@ action-run-failed-light
 action-run-idle
 action-run-idle-light
 activity
+activity-agent
+activity-decisions-day
 activity-groups
 activity-groups-light
 activity-kinds-light
 activity-light
 activity-log
 activity-log-light
+activity-long-run
 activity-one-signal
 activity-question
 activity-question-light
@@ -21,6 +24,7 @@ activity-resolves
 activity-run
 activity-run-finished
 activity-run-hover
+activity-spine
 agent-brief
 agent-brief-question
 agent-running-stop
