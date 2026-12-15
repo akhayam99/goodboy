@@ -15,6 +15,7 @@ import { TRAIL_SLOT } from '../../../../shared/components/trailingSlot';
 import { useMountRowMenu } from '../../hooks/useMountRowMenu';
 import { MountRowMenuButton } from '../MountRowMenuButton';
 import { boardRowCellsOf } from '../../central/board/boardRowCellsOf';
+import { isTitleRepeated } from '../../central/board/isTitleRepeated';
 import type { ActionCardModel } from '../../central/next/actionCardsOf';
 import type { DockCardTool } from '../../dockCards/dockCardTool';
 import { isDockCardOpen, openDockCard } from '../../dockCards/openDockCard';
@@ -146,7 +147,8 @@ const BoardTileView = ({ rowId }: Props) => {
           )}
         </span>
         {entry === null ? (
-          branchRow.word === null ? null : (
+          branchRow.word === null ||
+          isTitleRepeated({ title, word: branchRow.word.word }) ? null : (
             <span
               data-board-facts=""
               className="min-w-0 truncate text-meta tabular-nums text-muted-foreground"
