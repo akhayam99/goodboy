@@ -1,7 +1,7 @@
 {
   "version": "0.55.1",
   "date": "2026-12-09",
-  "summary": "Browser tabs shrink to icons, a deleted pull request leaves review, and session branches are named in English.",
+  "summary": "This release fixes browser tabs that hid when they didn't fit, and pull requests deleted on the host staying in review.",
   "new": [],
   "groups": [
     {

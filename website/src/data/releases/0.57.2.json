@@ -1,7 +1,7 @@
 {
   "version": "0.57.2",
   "date": "2026-12-11",
-  "summary": "A calmer window: search in the middle, tools at the bottom, sessions you can drag anywhere, and fewer toasts.",
+  "summary": "This release moves search to the middle of the top bar and tools to a slim bar at the bottom, and lets you drag a session to any side.",
   "new": [],
   "groups": [
     {

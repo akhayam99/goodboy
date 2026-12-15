@@ -1,7 +1,7 @@
 {
   "version": "0.56.2",
   "date": "2026-12-10",
-  "summary": "A Lead chat that shows who does what, Figma designs from the composer, and quieter toasts in the corner of the window.",
+  "summary": "This release shows who does what in the Lead chat and lets you add a Figma design from the composer.",
   "new": [],
   "groups": [
     {

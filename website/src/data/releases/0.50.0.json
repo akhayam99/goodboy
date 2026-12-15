@@ -1,22 +1,22 @@
 {
   "version": "0.50.0",
   "date": "2026-12-04",
-  "summary": "The Lead works in the chat, writes a plan only when the work needs one, fixes small things itself and keeps notes you can edit.",
+  "summary": "This release moves the Lead into the chat, has it write a plan only when the work needs one, and lets it fix small things itself.",
   "new": [
     {
-      "title": "The Lead edits small things itself",
+      "title": "Small edits by the Lead",
       "area": "agents",
-      "copy": "For a typo or a short wording change, the Lead edits the file in your checkout and commits it, with no agent."
+      "copy": "For a typo or a short wording change, the Lead now edits the file in your checkout and commits it, with no agent."
     },
     {
-      "title": "Notes the Lead keeps",
+      "title": "Lead notes",
       "area": "agents",
-      "copy": "The Lead keeps notes on the goal, your decisions and the constraints you gave it."
+      "copy": "The Lead now keeps notes on the goal, your decisions and the constraints you gave it."
     },
     {
       "title": "One trace for a workflow",
       "area": "agents",
-      "copy": "A chain or a plan shows as one block that links its agents and steps, with a bar for their states and a line where one step hands off to the next."
+      "copy": "A chain or a plan now shows as one block that links its agents and steps, with a bar for their states."
     }
   ],
   "groups": [

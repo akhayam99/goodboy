@@ -1,37 +1,37 @@
 {
   "version": "0.57.0",
   "date": "2026-12-11",
-  "summary": "Sessions side by side, a sidebar with your pins, one light header, tools as panels, a Home that steps aside, and meeting reminders as toasts.",
+  "summary": "This release adds a sidebar with your pinned sessions and lets you open up to four sessions side by side.",
   "new": [
     {
-      "title": "A sidebar for places and pinned sessions",
+      "title": "Sidebar with pinned sessions",
       "area": "app",
-      "copy": "Board, Tasks, Chat and Calendar sit in a sidebar, with your pinned sessions below."
+      "copy": "You can now reach Board, Tasks, Chat and Calendar from a sidebar, with your pinned sessions below."
     },
     {
-      "title": "One light header",
+      "title": "One-row header",
       "area": "app",
-      "copy": "The header is one row: back and forward beside search, the pen, provider gauges, notifications, your session tools and one New session button."
+      "copy": "The header now holds back and forward, search, provider gauges, notifications, your session tools and one New session button."
     },
     {
-      "title": "Tools open only as panels",
+      "title": "Tools as panels",
       "area": "app",
-      "copy": "Terminal, Browser and Monitoring no longer have a full page."
+      "copy": "Terminal, Browser and Monitoring now open as panels on the right or at the bottom instead of a full page."
     },
     {
       "title": "Sessions side by side",
       "area": "app",
-      "copy": "Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it."
+      "copy": "You can now drag a session from the sidebar, the Board or a list to the side of the one you're in, and it opens beside it."
     },
     {
-      "title": "A Home that gives way to your tools",
+      "title": "Home when nothing is open",
       "area": "app",
-      "copy": "Home shows when nothing else is open and returns when you close the last tool."
+      "copy": "Home now shows when nothing else is open and returns when you close the last tool."
     },
     {
       "title": "Lead and workflows in Settings",
       "area": "workflows",
-      "copy": "Workflows, Run defaults and Saved steps are one page in Settings under this workspace."
+      "copy": "Workflows, Run defaults and Saved steps are now one page in Settings under this workspace."
     }
   ],
   "groups": [

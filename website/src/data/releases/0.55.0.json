@@ -1,22 +1,22 @@
 {
   "version": "0.55.0",
   "date": "2026-12-09",
-  "summary": "The Lead asks for a heavy, standard or light agent, and Models lists your models by weight.",
+  "summary": "This release lets the Lead ask for a heavy, standard or light agent, and Models now lists your models by weight.",
   "new": [
     {
-      "title": "The Lead asks for a weight and an effort",
+      "title": "Weight and effort requests from the Lead",
       "area": "agents",
-      "copy": "When the Lead hands work to an agent, it asks for heavy, standard or light, and for an effort that weight offers."
+      "copy": "When the Lead hands work to an agent, it now asks for heavy, standard or light, and for an effort that weight offers."
     },
     {
       "title": "Models by weight",
       "area": "providers",
-      "copy": "Models lists your connected models under Heavy, Standard and Light."
+      "copy": "Models now lists your connected models under Heavy, Standard and Light."
     },
     {
-      "title": "A weight on each workflow step",
+      "title": "Weight on each workflow step",
       "area": "workflows",
-      "copy": "A step follows its role or takes Heavy, Standard or Light, with an optional effort."
+      "copy": "A step can now follow its role or take Heavy, Standard or Light, with an optional effort."
     }
   ],
   "groups": [

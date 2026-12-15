@@ -1,22 +1,22 @@
 {
   "version": "0.53.0",
   "date": "2026-12-07",
-  "summary": "Every run starts from one box, the session head folds while you read, and the browser opens tabs outside a session.",
+  "summary": "This release gives every run one start box, folds the session head while you read, and opens browser tabs outside a session.",
   "new": [
     {
       "title": "Browser tabs outside a session",
       "area": "app",
-      "copy": "The dock browser opens tabs on the Board, Home and Calendar too."
+      "copy": "You can now open dock browser tabs on the Board, Home and Calendar too."
     },
     {
-      "title": "Droid and Kimi Code join the agents",
+      "title": "Droid and Kimi Code agents",
       "area": "agents",
-      "copy": "Add Droid and Add Kimi Code fill in the command and check the install and the sign in."
+      "copy": "You can now add Droid and Kimi Code as agents."
     },
     {
-      "title": "Start every run from one box",
+      "title": "One start box for every run",
       "area": "sessions",
-      "copy": "The start form is one box with a footer: files, branch, initiative, limit and guidance on the left, the model and Start on the right."
+      "copy": "Starting a run now takes one box: files, branch, initiative, limit and guidance on the left, the model and Start on the right."
     }
   ],
   "groups": [

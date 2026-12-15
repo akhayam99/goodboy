@@ -1,27 +1,27 @@
 {
   "version": "0.58.1",
   "date": "2026-12-12",
-  "summary": "A meeting drawer in three tabs, chips for what an answer cites, a light and dark switch, and newer models.",
+  "summary": "This release adds a meeting drawer in three tabs and chips for what an answer cites.",
   "new": [
     {
-      "title": "Switch light and dark from the top bar",
+      "title": "Light and dark switch",
       "area": "app",
-      "copy": "A sun or moon button next to the bell switches the theme in one click."
+      "copy": "You can now switch the theme in one click with the sun or moon button next to the bell in the top bar."
     },
     {
-      "title": "Chips for what an answer cites",
+      "title": "Chips in answers",
       "area": "sessions",
-      "copy": "When an answer names an agent, a file or a pull request, it shows as a chip."
+      "copy": "When an answer names an agent, a file or a pull request, it now shows as a chip."
     },
     {
-      "title": "Choose the transcription language",
+      "title": "Transcription language",
       "area": "settings",
-      "copy": "Pick Auto, Italian, English, Spanish, French or German for meeting transcripts in Settings."
+      "copy": "You can now pick the language for meeting transcripts in Settings: Auto, Italian, English, Spanish, French or German."
     },
     {
       "title": "Newer models",
       "area": "providers",
-      "copy": "GPT-6.3 Astra runs on Codex and OpenRouter, and GLM-5.4 on OpenRouter."
+      "copy": "GPT-6.3 Astra now runs on Codex and OpenRouter, and GLM-5.4 on OpenRouter."
     }
   ],
   "groups": [
