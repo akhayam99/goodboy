@@ -83,6 +83,7 @@ export const seedWorkWorld = async ({ db, sessions }: Params): Promise<void> => 
           reviseOf: null,
           baseRevision: null,
           isAdopted: false,
+          spawnedByRunId: null,
           deadlineAt: AUTO_SEED_NOW + AUTO_SEED_DAY_MS,
           nowMs: AUTO_SEED_NOW,
         },
