@@ -7,7 +7,7 @@ type Params = {
   readonly plan: Plan | null;
 };
 
-export type PageKey =
+type PageKey =
   | { readonly kind: 'confirm'; readonly stepIndex: number }
   | { readonly kind: 'pick'; readonly stepIndex: number; readonly candidateIndex: number };
 

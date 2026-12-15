@@ -7,7 +7,7 @@ type Params = {
   readonly query: string;
 };
 
-export type CommandRow = {
+type CommandRow = {
   readonly id: string;
   readonly label: string;
   readonly area: string;
