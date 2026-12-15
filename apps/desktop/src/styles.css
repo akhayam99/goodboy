@@ -472,6 +472,10 @@
 }
 
 :root {
+  --avatar-fill-lightness: 0.36;
+  --avatar-fill-chroma: 0.07;
+  --avatar-ink-lightness: 0.9;
+  --avatar-ink-chroma: 0.06;
   --material-blur-thin: blur(8px) saturate(1.2);
   --elevation-xs: 0 1px 2px 0 oklch(0 0 0 / 0.3);
   --elevation-sm: 0 1px 2px 0 oklch(0 0 0 / 0.32), inset 0 1px 0 0 oklch(1 0 0 / 0.035);
@@ -825,6 +829,10 @@ html[data-theme-switching] *::after {
    Nothing is brighter than white, so above elevated the lift is shadow-lg.
    Nesting (what sits inside): background > subtle > muted > fill. */
 html[data-theme='light'] {
+  --avatar-fill-lightness: 0.92;
+  --avatar-fill-chroma: 0.04;
+  --avatar-ink-lightness: 0.38;
+  --avatar-ink-chroma: 0.09;
   --color-surround: oklch(0.912 0.005 264);
   --color-chrome: oklch(0.966 0.003 264);
   --color-background: oklch(0.984 0.002 264);

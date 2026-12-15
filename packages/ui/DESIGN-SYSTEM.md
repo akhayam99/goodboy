@@ -1475,7 +1475,10 @@ returned data uri. Without a loader, on a refusal or on a late answer for an
 address no longer on screen, it shows a monogram: the first letter on a hue
 from `personHueOf`, which hashes the login onto eight hues from 120 to 330
 degrees so a person never reads as danger or warning. One login keeps one hue
-in every surface. The app wires `loadAvatarImage`, which keeps one request per
+in every surface. The monogram takes its lightness and chroma from the theme
+(`--avatar-fill-*` and `--avatar-ink-*`): a deep fill with light initials in
+dark, a pale fill with dark initials in light, the initials at 4.5:1 on every
+hue (`avatar-tone-contrast.test.ts`). The app wires `loadAvatarImage`, which keeps one request per
 address per run.
 
 `Person` (in the app's `shared/components/Person`) is the one chip for a person:

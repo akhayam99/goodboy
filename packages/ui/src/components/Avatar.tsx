@@ -108,8 +108,8 @@ export const Avatar = ({
       <span
         aria-hidden
         style={{
-          backgroundColor: `oklch(0.92 0.04 ${hue})`,
-          color: `oklch(0.38 0.09 ${hue})`,
+          backgroundColor: `oklch(var(--avatar-fill-lightness) var(--avatar-fill-chroma) ${hue})`,
+          color: `oklch(var(--avatar-ink-lightness) var(--avatar-ink-chroma) ${hue})`,
         }}
         className={cn(MONOGRAM_CLASS, dimension, FALLBACK_TEXT_CLASS[size])}
       >
