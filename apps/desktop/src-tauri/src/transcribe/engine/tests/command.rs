@@ -3,6 +3,8 @@ use std::time::Duration;
 
 use super::*;
 use crate::transcribe::engine::CommandFault;
+use crate::voice::types::Unheard;
+use crate::voice::whisper::hear;
 
 pub(super) const HELD_WINDOW: usize = 100;
 const QUEUED_WINDOW: usize = 200;
@@ -202,4 +204,37 @@ fn a_final_phrase_drops_the_partial_waiting_before_it_and_is_answered() {
             "apri il calendario"
         );
     });
+}
+
+#[test]
+fn a_voice_capture_during_a_meeting_leaves_the_meeting_pipeline_untouched() {
+    let rig = rig(vec![script(vec![Ok(heard("ciao")), Ok(heard("a tutti"))])]);
+    queue_commands(&rig, vec![Ok(said(" apri il calendario "))]);
+    let window_size = window().samples.len();
+    assert_eq!(texts(rig.engine.transcribe(&window())), ["ciao"]);
+    let spoken = hear(&rig.engine, phrase(1_600, false)).expect("spoken");
+    assert_eq!(spoken.text, "apri il calendario");
+    assert_eq!(spoken.language.as_deref(), Some("it"));
+    assert_eq!(texts(rig.engine.transcribe(&window())), ["a tutti"]);
+    assert_eq!(
+        order_of(&rig),
+        vec![
+            format!("meeting:{window_size}"),
+            "command".to_string(),
+            format!("meeting:{window_size}"),
+        ]
+    );
+    assert_eq!(rig.seen.windows.lock().expect("lock").len(), 2);
+    assert_eq!(rig.engine.take_language().as_deref(), Some("it"));
+}
+
+#[test]
+fn a_voice_phrase_without_an_engine_reports_a_plain_line() {
+    let missing = rig_with(false, vec![script(vec![])]);
+    assert_eq!(
+        hear(&missing.engine, phrase(1_600, false)),
+        Err(Unheard::Failed(
+            "speech to text is not ready yet".to_string()
+        ))
+    );
 }

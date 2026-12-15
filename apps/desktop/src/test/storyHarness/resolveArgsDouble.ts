@@ -1,3 +1,4 @@
+import type { ArgKind } from '../../features/commands/argKind';
 import type { Candidate } from '../../features/commands/plan';
 import type {
   ResolveArgs,
@@ -5,6 +6,8 @@ import type {
   ResolveResult,
 } from '../../features/commands/resolveArgs';
 import type { ResolvedArgs, ResolvedValue } from '../../features/commands/resolvedArgs';
+
+const CONTEXT_KINDS: ReadonlySet<ArgKind> = new Set<ArgKind>(['ask', 'question', 'lead']);
 
 type Ambiguity = {
   readonly question: string;
@@ -48,7 +51,7 @@ const oneOf = ({
     }
     return names[raw.spoken] ?? { kind: 'notFound', reason: `I can't find ${raw.spoken}.` };
   }
-  const from = Number(raw.from.slice('step'.length));
+  const from = Number(raw.from.slice('step'.length)) - 1;
   const kind = request.schema[argName]?.kind;
   const touched = request.outcomes[from]?.isOk === true ? request.outcomes[from] : null;
   const found = touched?.isOk === true ? touched.touched.find((id) => id.kind === kind) : undefined;
@@ -67,6 +70,34 @@ export const resolveArgsDouble =
         request.picked[argName] === undefined &&
         request.schema[argName]?.isOptional === true
       ) {
+        continue;
+      }
+      const spec = request.schema[argName];
+      if (
+        spec !== undefined &&
+        CONTEXT_KINDS.has(spec.kind) &&
+        request.raw[argName] === undefined &&
+        request.picked[argName] === undefined
+      ) {
+        const { resolveSpokenArgs } =
+          await import('../../features/commands/resolve/resolveSpokenArgs');
+        const real = await resolveSpokenArgs({
+          ...request,
+          schema: Object.fromEntries(
+            Object.entries(request.schema).filter(
+              ([name]) => name === argName || args[name] !== undefined,
+            ),
+          ),
+          raw: {},
+          picked: { ...args },
+        });
+        if (real.kind !== 'resolved') {
+          return real;
+        }
+        const value = real.args[argName];
+        if (value !== undefined) {
+          args[argName] = value;
+        }
         continue;
       }
       const one = oneOf({ names, ambiguous, request, argName });

@@ -13,6 +13,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
   type AgentId,
+  type AutoTreeId,
   type IsoDateTime,
   type OpenQuestion,
   type OpenQuestionId,
@@ -26,13 +27,23 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { aView, FIXTURE_ROOT, FIXTURE_SESSION } from '../../auto/testing/autoViewFixtures';
+import {
+  aPlanRow,
+  aTree,
+  aView,
+  FIXTURE_ROOT,
+  FIXTURE_SESSION,
+} from '../../auto/testing/autoViewFixtures';
+import { bumpSendSequence } from '../../companion/actions/sendSequence';
 import type { PlanInputStep } from '../plan';
+import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { SEEN_CHANGED } from './seenChanged';
 
 const AT = brandId<IsoDateTime>({ value: '2026-12-15T10:00:00.000Z' });
 const RUN = brandId<ProviderRunId>({ value: 'run-1' });
 const AGENT = brandId<AgentId>({ value: 'agent-reviewer' });
+const LIVE_ROOT = brandId<AgentId>({ value: 'agent-auto-live' });
 const QUESTION = brandId<OpenQuestionId>({ value: 'question-1' });
 const session = aSession({ id: FIXTURE_SESSION, goal: 'Retry webhooks without double credit' });
 
@@ -56,175 +67,243 @@ beforeEach(async () => {
 
 type RunParams = {
   readonly step: PlanInputStep;
-  readonly planId: string;
 };
 
-const runStep = async ({ step, planId }: RunParams) => {
+const runStep = async ({ step }: RunParams) => {
   const kit = voiceTestKit({ store, extra: commandMap });
-  await store.getState().startPlan({ planId, utterance: 'test', ports: kit.ports, steps: [step] });
+  await store.getState().startPlan({ utterance: 'test', ports: kit.ports, steps: [step] });
   return store.getState().voicePlan?.steps[0];
 };
 
-const seedAsk = (): void => {
-  store.setState({
-    transcripts: {
-      [AGENT]: [
-        {
-          kind: 'permission_request',
-          runId: RUN,
-          toolUseId: 'tu-1',
-          toolName: 'Bash',
-          input: { command: 'pnpm test' },
-          at: AT,
-        },
-      ],
-    },
-    agentTurnState: { [AGENT]: { kind: 'blocked', runId: RUN, blockedAt: AT } },
-  });
+const livePlanId = (): string => store.getState().voicePlan?.id ?? '';
+
+const confirm = async (): Promise<void> => {
+  await store.getState().confirmStep({ planId: livePlanId(), stepIndex: 0 });
 };
+
+const cancel = async (): Promise<void> => {
+  await store.getState().cancelPlan({ planId: livePlanId() });
+};
+
+const byId = ({ id }: { readonly id: string }): AnyVoiceCommand => {
+  const found = commandMap.find((command) => command.id === id);
+  if (found === undefined) {
+    throw new Error(`missing ${id}`);
+  }
+  return found;
+};
+
+const okTurn = () =>
+  vi.fn(async (params: { readonly onStarted?: () => void }) => {
+    params.onStarted?.();
+    return { blockedOverBudget: false };
+  });
+
+const twoTrees = () => {
+  const finished = aView({ phase: 'finished' });
+  const live = aView();
+  return [
+    finished,
+    {
+      ...live,
+      tree: {
+        ...aTree(),
+        id: brandId<AutoTreeId>({ value: 'tree-live' }),
+        rootAgentId: LIVE_ROOT,
+        updatedAt: finished.tree.updatedAt + 1,
+      },
+    },
+  ];
+};
+
+describe('every confirm command of the Lead and its agents is confirm', () => {
+  it.each([
+    'lead.send',
+    'lead.answer',
+    'lead.allow',
+    'lead.raiseBudget',
+    'plan.approve',
+    'plan.requestChanges',
+    'agent.message',
+    'agent.delete',
+  ])('%s', (id) => {
+    expect(riskOf({ command: byId({ id }) })).toBe('confirm');
+  });
+});
 
 describe('lead.send', () => {
   it('shows the text, sends nothing before the yes, then sends to the Lead of that session only', async () => {
-    const sendTurn = vi.fn(async (params: { readonly onStarted?: () => void }) => {
-      params.onStarted?.();
-      return { blockedOverBudget: false };
-    });
+    const sendTurn = okTurn();
     store.setState({ sendTurn });
 
     await runStep({
       step: {
         commandId: 'lead.send',
-        args: { session: session.id, text: ' also update the changelog ' },
+        args: { session: session.id, text: ' update the changelog ' },
       },
-      planId: 'send-1',
     });
 
     expect(sendTurn).not.toHaveBeenCalled();
     const pending = store.getState().voicePlan?.steps[0]?.pending;
-    expect(pending?.kind).toBe('confirm');
-    expect(pending?.kind === 'confirm' ? pending.text : '').toContain('also update the changelog');
+    expect(pending?.kind === 'confirm' ? pending.text : '').toBe(
+      'Send to the Lead of Retry webhooks without double credit: update the changelog',
+    );
 
-    await store.getState().confirmStep({ planId: 'send-1', stepIndex: 0 });
+    await confirm();
 
     expect(sendTurn).toHaveBeenCalledTimes(1);
     expect(sendTurn).toHaveBeenCalledWith(
       expect.objectContaining({
         sessionId: session.id,
         agentId: FIXTURE_ROOT,
-        content: 'also update the changelog',
-        origin: 'operator',
+        content: 'update the changelog',
       }),
     );
   });
 
-  it('fails in plain words when the session is over its limit, and asks again on retry', async () => {
-    store.setState({ sendTurn: vi.fn(async () => ({ blockedOverBudget: true })) });
-    await runStep({
-      step: { commandId: 'lead.send', args: { session: session.id, text: 'go on' } },
-      planId: 'send-2',
+  it('a cancel sends nothing', async () => {
+    const sendTurn = okTurn();
+    store.setState({ sendTurn });
+    await runStep({ step: { commandId: 'lead.send', args: { session: session.id, text: 'go' } } });
+
+    await cancel();
+
+    expect(sendTurn).not.toHaveBeenCalled();
+  });
+
+  it('refuses the yes when another surface sent to the Lead after the card', async () => {
+    const sendTurn = okTurn();
+    store.setState({ sendTurn });
+    await runStep({ step: { commandId: 'lead.send', args: { session: session.id, text: 'go' } } });
+
+    bumpSendSequence({ agentId: FIXTURE_ROOT });
+    await confirm();
+
+    expect(sendTurn).not.toHaveBeenCalled();
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+  });
+
+  it('lead-13 asks which Lead when two are live, and never picks the first tree', async () => {
+    const sendTurn = okTurn();
+    const live = twoTrees()[1];
+    store.setState({
+      sendTurn,
+      autoTreeViews: { [session.id]: live === undefined ? [] : [aView(), live] },
     });
-    await store.getState().confirmStep({ planId: 'send-2', stepIndex: 0 });
 
-    const failed = store.getState().voicePlan?.steps[0];
-    expect(failed?.status).toBe('failed');
-    expect(failed?.reason).toBe('The session is over its limit. Raise it first.');
+    const step = await runStep({
+      step: { commandId: 'lead.send', args: { session: session.id, text: 'wait for CI' } },
+    });
 
-    await store.getState().retryStep({ planId: 'send-2', stepIndex: 0 });
+    expect(step?.pending?.kind).toBe('clarify');
+    expect(sendTurn).not.toHaveBeenCalled();
+  });
 
-    expect(store.getState().voicePlan?.steps[0]?.pending?.kind).toBe('confirm');
+  it('sends to the live Lead when the other one is finished, whatever the order', async () => {
+    const sendTurn = okTurn();
+    store.setState({ sendTurn, autoTreeViews: { [session.id]: twoTrees() } });
+
+    await runStep({ step: { commandId: 'lead.send', args: { session: session.id, text: 'go' } } });
+    await confirm();
+
+    expect(sendTurn).toHaveBeenCalledWith(expect.objectContaining({ agentId: LIVE_ROOT }));
   });
 
   it('refuses a session with no Lead and an empty message', async () => {
     store.setState({ autoTreeViews: {} });
     const noLead = await runStep({
       step: { commandId: 'lead.send', args: { session: session.id, text: 'go on' } },
-      planId: 'send-3',
     });
     store.setState({ autoTreeViews: { [session.id]: [aView()] } });
     const empty = await runStep({
       step: { commandId: 'lead.send', args: { session: session.id, text: '  ' } },
-      planId: 'send-4',
     });
 
-    expect(noLead?.reason).toBe('This session has no Lead.');
+    expect(noLead?.reason).toBe('There is no Lead here.');
     expect(empty?.reason).toBe('The message is empty.');
   });
 });
 
-describe('lead.allow and lead.deny', () => {
-  it('allow waits for a confirm that names the request, then allows exactly that request', async () => {
-    const allowAndContinue = vi.fn(async () => undefined);
-    seedAsk();
-    store.setState({ allowAndContinue });
+describe('lead.stop', () => {
+  it('lead-10 resolves the live Lead of that session and stays act', async () => {
+    store.setState({ autoTreeViews: { [session.id]: twoTrees() } });
+    const step = await runStep({ step: { commandId: 'lead.stop', args: { session: session.id } } });
 
-    await runStep({
-      step: { commandId: 'lead.allow', args: { session: session.id, request: 'tu-1' } },
-      planId: 'allow-1',
+    expect(step?.resolved).toEqual({
+      session: session.id,
+      lead: LIVE_ROOT,
     });
-
-    expect(allowAndContinue).not.toHaveBeenCalled();
-    expect(store.getState().voicePlan?.steps[0]?.pending).toEqual({
-      kind: 'confirm',
-      text: 'Allow Bash',
-      verb: 'Allow',
-    });
-
-    await store.getState().confirmStep({ planId: 'allow-1', stepIndex: 0 });
-
-    expect(allowAndContinue).toHaveBeenCalledWith({
-      sessionId: session.id,
-      agentId: AGENT,
-      toolUseId: 'tu-1',
-      toolName: 'Bash',
-      input: { command: 'pnpm test' },
-      runId: RUN,
-    });
+    expect(riskOf({ command: byId({ id: 'lead.stop' }) })).toBe('act');
   });
+});
 
-  it('deny runs at once, names the request and says the reason it was given', async () => {
+describe('lead.deny', () => {
+  const seedAsk = (): void => {
+    store.setState({
+      transcripts: {
+        [AGENT]: [
+          {
+            kind: 'permission_request',
+            runId: RUN,
+            toolUseId: 'tu-1',
+            toolName: 'Bash',
+            input: { command: 'pnpm test' },
+            at: AT,
+          },
+        ],
+      },
+      agentTurnState: { [AGENT]: { kind: 'blocked', runId: RUN, blockedAt: AT } },
+    });
+  };
+
+  it('lead-02 runs at once with no reason and needs no request id', async () => {
     const denyWithReason = vi.fn(async () => undefined);
     seedAsk();
     store.setState({ denyWithReason });
 
     const plain = await runStep({
-      step: { commandId: 'lead.deny', args: { session: session.id, request: 'tu-1' } },
-      planId: 'deny-1',
-    });
-    const reasoned = await runStep({
-      step: {
-        commandId: 'lead.deny',
-        args: { session: session.id, request: 'tu-1', reason: 'run the unit tests only' },
-      },
-      planId: 'deny-2',
+      step: { commandId: 'lead.deny', args: { session: session.id } },
     });
 
     expect(plain?.status).toBe('done');
-    expect(reasoned?.status).toBe('done');
-    expect(denyWithReason).toHaveBeenNthCalledWith(
-      1,
-      expect.objectContaining({
-        sessionId: session.id,
-        agentId: AGENT,
-        toolUseId: 'tu-1',
-        reason: 'Denied by voice.',
-      }),
-    );
-    expect(denyWithReason).toHaveBeenNthCalledWith(
-      2,
-      expect.objectContaining({ reason: 'run the unit tests only' }),
+    expect(denyWithReason).toHaveBeenCalledWith(
+      expect.objectContaining({ agentId: AGENT, toolUseId: 'tu-1', reason: 'Denied by voice.' }),
     );
   });
 
-  it('say the request was already answered when there is no open ask', async () => {
+  it('lead-11 asks first when a reason is dictated, and the card shows the reason', async () => {
     const denyWithReason = vi.fn(async () => undefined);
+    seedAsk();
     store.setState({ denyWithReason });
 
     const step = await runStep({
-      step: { commandId: 'lead.deny', args: { session: session.id, request: 'tu-9' } },
-      planId: 'deny-3',
+      step: {
+        commandId: 'lead.deny',
+        args: { session: session.id, reason: 'use pnpm test:unit instead' },
+      },
     });
 
-    expect(step?.reason).toBe('That request was already answered.');
+    expect(step?.pending).toEqual({
+      kind: 'confirm',
+      text: 'Deny Bash `pnpm test` and tell the agent: use pnpm test:unit instead',
+      verb: 'Deny',
+    });
+    expect(denyWithReason).not.toHaveBeenCalled();
+
+    await confirm();
+
+    expect(denyWithReason).toHaveBeenCalledWith(
+      expect.objectContaining({ toolUseId: 'tu-1', reason: 'use pnpm test:unit instead' }),
+    );
+  });
+
+  it('says there is no request when none is open', async () => {
+    const denyWithReason = vi.fn(async () => undefined);
+    store.setState({ denyWithReason });
+
+    const step = await runStep({ step: { commandId: 'lead.deny', args: { session: session.id } } });
+
+    expect(step?.reason).toBe('There is no request here.');
     expect(denyWithReason).not.toHaveBeenCalled();
   });
 });
@@ -241,21 +320,20 @@ describe('lead.answer', () => {
     createdAt: AT,
   } satisfies OpenQuestion;
 
-  it('asks first, then answers the one open question with the dictated text', async () => {
+  it('lead-12 asks first, then answers exactly the question the card showed', async () => {
     const answerOpenQuestions = vi.fn(async () => undefined);
-    store.setState({
-      answerOpenQuestions,
-      sessionOpenQuestions: { [session.id]: [question] },
-    });
+    store.setState({ answerOpenQuestions, sessionOpenQuestions: { [session.id]: [question] } });
 
-    await runStep({
+    const step = await runStep({
       step: { commandId: 'lead.answer', args: { session: session.id, text: 'keep it a week' } },
-      planId: 'answer-1',
     });
 
+    expect(step?.pending).toMatchObject({
+      text: 'Answer "Keep the old webhook table or drop it?" with: keep it a week',
+    });
     expect(answerOpenQuestions).not.toHaveBeenCalled();
 
-    await store.getState().confirmStep({ planId: 'answer-1', stepIndex: 0 });
+    await confirm();
 
     expect(answerOpenQuestions).toHaveBeenCalledWith(
       session.id,
@@ -264,66 +342,153 @@ describe('lead.answer', () => {
     );
   });
 
-  it('sends the user to the page when two questions are open, and when none is', async () => {
+  it('answers nothing when the question was replaced between the card and the yes', async () => {
     const answerOpenQuestions = vi.fn(async () => undefined);
+    store.setState({ answerOpenQuestions, sessionOpenQuestions: { [session.id]: [question] } });
+    await runStep({
+      step: { commandId: 'lead.answer', args: { session: session.id, text: 'keep it' } },
+    });
+
     store.setState({
-      answerOpenQuestions,
+      sessionOpenQuestions: {
+        [session.id]: [
+          {
+            ...question,
+            id: brandId<OpenQuestionId>({ value: 'question-2' }),
+            text: 'Drop the table today?',
+            createdAt: brandId<IsoDateTime>({ value: '2026-12-15T10:05:00.000Z' }),
+          },
+        ],
+      },
+    });
+    await confirm();
+
+    expect(answerOpenQuestions).not.toHaveBeenCalled();
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+  });
+
+  it('asks which question when two are open, and says so when none is', async () => {
+    store.setState({
       sessionOpenQuestions: {
         [session.id]: [question, { ...question, id: brandId<OpenQuestionId>({ value: 'q-2' }) }],
       },
     });
     const many = await runStep({
       step: { commandId: 'lead.answer', args: { session: session.id, text: 'yes' } },
-      planId: 'answer-2',
     });
     store.setState({ sessionOpenQuestions: {} });
     const none = await runStep({
       step: { commandId: 'lead.answer', args: { session: session.id, text: 'yes' } },
-      planId: 'answer-3',
     });
 
-    expect(many?.reason).toBe('The Lead has several open questions. Answer them on the page.');
-    expect(none?.reason).toBe('The Lead has no open question.');
-    expect(answerOpenQuestions).not.toHaveBeenCalled();
+    expect(many?.pending?.kind).toBe('clarify');
+    expect(none?.reason).toBe('There is no question here.');
+  });
+});
+
+describe('plan.approve and plan.requestChanges', () => {
+  beforeEach(() => {
+    store.setState({ autoTreeViews: { [session.id]: [aView({ artifacts: [aPlanRow()] })] } });
+  });
+
+  it('lead-15 shows a card that names the session and keeps the plan version it showed', async () => {
+    const step = await runStep({
+      step: { commandId: 'plan.approve', args: { session: session.id } },
+    });
+
+    expect(step?.pending).toEqual({
+      kind: 'confirm',
+      text: 'Approve the plan of Retry webhooks without double credit',
+      verb: 'Approve',
+    });
+    expect(step?.seen).toEqual({ planId: 'artifact-plan', revision: 1 });
+  });
+
+  it('approves nothing when the plan was revised between the card and the yes', async () => {
+    await runStep({ step: { commandId: 'plan.approve', args: { session: session.id } } });
+
+    store.setState({
+      autoTreeViews: { [session.id]: [aView({ artifacts: [aPlanRow({ revision: 2 })] })] },
+    });
+    await confirm();
+
+    const step = store.getState().voicePlan?.steps[0];
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).not.toBeNull();
+  });
+
+  it('a cancel writes nothing for a change request', async () => {
+    const sendTurn = okTurn();
+    store.setState({ sendTurn });
+    await runStep({
+      step: { commandId: 'plan.requestChanges', args: { session: session.id, text: 'add tests' } },
+    });
+
+    await cancel();
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('skipped');
+    expect(sendTurn).not.toHaveBeenCalled();
+  });
+
+  it('a run with no seen version refuses instead of reading the store again', async () => {
+    const kit = voiceTestKit({ store, extra: commandMap });
+
+    const outcome = await byId({ id: 'plan.approve' }).run({
+      args: { session: session.id },
+      env: kit.ports.env,
+    });
+
+    expect(outcome).toEqual({ isOk: false, reason: SEEN_CHANGED });
   });
 });
 
 describe('lead.raiseBudget', () => {
-  it('asks before raising, and refuses an amount under the current limit', async () => {
-    const low = await runStep({
-      step: { commandId: 'lead.raiseBudget', args: { session: session.id, amount: 5 } },
-      planId: 'raise-1',
+  it('asks before raising and refuses an amount under the current limit', async () => {
+    const step = await runStep({
+      step: { commandId: 'lead.raiseBudget', args: { session: session.id, amount: 25 } },
     });
 
-    expect(low?.pending?.kind === 'confirm' || low?.status === 'failed').toBe(true);
+    expect(step?.pending).toEqual({
+      kind: 'confirm',
+      text: 'Raise the Lead limit of Retry webhooks without double credit to $25.00',
+      verb: 'Raise',
+    });
+    expect(step?.resolved).toEqual({ session: session.id, lead: FIXTURE_ROOT, amount: 25 });
+    expect(step?.seen).toEqual({ limit: 10 });
 
     const below = await runStep({
       step: { commandId: 'lead.raiseBudget', args: { session: session.id, amount: 1 } },
-      planId: 'raise-2',
     });
 
     expect(below?.status).toBe('failed');
     expect(below?.reason).toBe('The new limit must be more than $10.00.');
   });
+
+  it('refuses the yes when the limit changed after the card', async () => {
+    await runStep({
+      step: { commandId: 'lead.raiseBudget', args: { session: session.id, amount: 25 } },
+    });
+
+    store.setState({ autoTreeViews: { [session.id]: [aView({ capUsd: 20 })] } });
+    await confirm();
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+  });
 });
 
 describe('agent commands', () => {
   it('agent.message asks first, then sends to that agent of that session', async () => {
-    const sendTurn = vi.fn(async (params: { readonly onStarted?: () => void }) => {
-      params.onStarted?.();
-      return { blockedOverBudget: false };
-    });
+    const sendTurn = okTurn();
     store.setState({ sendTurn });
 
     await runStep({
       step: { commandId: 'agent.message', args: { agent: AGENT, text: 'check the retry guard' } },
-      planId: 'agent-1',
     });
 
     expect(sendTurn).not.toHaveBeenCalled();
     expect(store.getState().voicePlan?.steps[0]?.pending?.kind).toBe('confirm');
 
-    await store.getState().confirmStep({ planId: 'agent-1', stepIndex: 0 });
+    await confirm();
 
     expect(sendTurn).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -341,10 +506,7 @@ describe('agent commands', () => {
       agentTurnState: { [AGENT]: { kind: 'running', runId: RUN, startedAt: AT } },
     });
 
-    const stopped = await runStep({
-      step: { commandId: 'agent.stop', args: { agent: AGENT } },
-      planId: 'agent-2',
-    });
+    const stopped = await runStep({ step: { commandId: 'agent.stop', args: { agent: AGENT } } });
 
     expect(cancelCurrentTurn).toHaveBeenCalledWith(session.id, AGENT, 'user');
     expect(stopped?.status).toBe('done');
@@ -355,23 +517,23 @@ describe('agent commands', () => {
     });
   });
 
-  it('agent.continue resumes exactly that agent of that session', async () => {
-    const continueStoppedAgent = vi.fn(async () => undefined);
-    store.setState({ continueStoppedAgent });
+  it('agent.delete shows a card, deletes nothing before the yes and nothing on a cancel', async () => {
+    const deleteAgent = vi.fn(async () => undefined);
+    store.setState({ deleteAgent });
 
-    const step = await runStep({
-      step: { commandId: 'agent.continue', args: { agent: AGENT } },
-      planId: 'agent-4',
-    });
+    const step = await runStep({ step: { commandId: 'agent.delete', args: { agent: AGENT } } });
 
-    expect(step?.status).toBe('done');
-    expect(continueStoppedAgent).toHaveBeenCalledWith({ sessionId: session.id, agentId: AGENT });
+    expect(step?.pending?.kind).toBe('confirm');
+    expect(deleteAgent).not.toHaveBeenCalled();
+
+    await cancel();
+
+    expect(deleteAgent).not.toHaveBeenCalled();
   });
 
-  it('agent.delete and agent.message name a gone agent in plain words', async () => {
+  it('agent.message names a gone agent in plain words', async () => {
     const step = await runStep({
       step: { commandId: 'agent.message', args: { agent: 'agent-nobody', text: 'hi' } },
-      planId: 'agent-3',
     });
 
     expect(step?.reason).toBe("That agent isn't available.");

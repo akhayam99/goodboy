@@ -1,0 +1,33 @@
+import type { ArgKind } from '../argKind';
+import type { RawArg } from '../rawArgs';
+import type { ResolveRequest } from '../resolveArgs';
+import type { ArgResult } from './argResult';
+import { choiceEntries } from './entries/choiceEntries';
+import { resolveEntryArg } from './resolveEntryArg';
+
+type Params = {
+  readonly argName: string;
+  readonly kind: ArgKind;
+  readonly choices: ReadonlyArray<string>;
+  readonly raw: RawArg;
+  readonly request: ResolveRequest;
+};
+
+export const resolveChoiceArg = ({ argName, kind, choices, raw, request }: Params): ArgResult => {
+  if (typeof raw === 'object' && 'from' in raw) {
+    return { kind: 'notFound', reason: `A step can't hand over a ${kind}.` };
+  }
+  const spoken = typeof raw === 'object' ? raw.spoken : String(raw);
+  const exact = choices.find((choice) => choice === spoken.trim());
+  if (exact !== undefined) {
+    return { kind: 'value', value: exact };
+  }
+  return resolveEntryArg({
+    argName,
+    spoken,
+    noun: kind === 'choice' ? 'option' : kind,
+    entries: choiceEntries({ choices }),
+    risk: request.risk,
+    isNumeric: false,
+  });
+};

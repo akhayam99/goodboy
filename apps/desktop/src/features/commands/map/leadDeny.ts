@@ -1,6 +1,8 @@
 import type { SessionId } from '@goodboy/types';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
+import { askLabelOf } from './askLabelOf';
+import { loadBlockedTranscripts } from './loadBlockedTranscripts';
 import { openAskOfSession } from './openAskOfSession';
 
 type DenyArgs = {
@@ -20,7 +22,7 @@ export const LEAD_DENY: AnyVoiceCommand = commandFromStoreWrite<DenyArgs>({
     page: 'anywhere',
     args: {
       session: { kind: 'session' },
-      request: { kind: 'choice' },
+      request: { kind: 'ask' },
       reason: { kind: 'text', isOptional: true },
     },
     effect: 'write',
@@ -30,17 +32,23 @@ export const LEAD_DENY: AnyVoiceCommand = commandFromStoreWrite<DenyArgs>({
       it: ['nega', 'rifiuta la richiesta', 'dì di no al Lead'],
       en: ['deny that', 'say no to the lead', 'reject the request'],
     },
+    prepare: loadBlockedTranscripts,
     pre: ({ args, state }) =>
       openAskOfSession({ state, sessionId: args.session, toolUseId: args.request }) === null
         ? { reason: ANSWERED }
         : null,
+    confirmNow: ({ args, state }) => {
+      const reason = args.reason?.trim() ?? '';
+      if (reason === '') {
+        return null;
+      }
+      const found = openAskOfSession({ state, sessionId: args.session, toolUseId: args.request });
+      const what = found === null ? 'the request' : askLabelOf({ ask: found.ask });
+      return { text: `Deny ${what} and tell the agent: ${reason}`, verb: 'Deny' };
+    },
     describe: ({ args, state }) => {
-      const found = openAskOfSession({
-        state,
-        sessionId: args.session,
-        toolUseId: args.request,
-      });
-      return found === null ? 'Deny the request' : `Deny ${found.ask.toolName}`;
+      const found = openAskOfSession({ state, sessionId: args.session, toolUseId: args.request });
+      return found === null ? 'Deny the request' : `Deny ${askLabelOf({ ask: found.ask })}`;
     },
     run: async ({ args, env }) => {
       const found = openAskOfSession({
@@ -51,13 +59,14 @@ export const LEAD_DENY: AnyVoiceCommand = commandFromStoreWrite<DenyArgs>({
       if (found === null) {
         return { isOk: false, reason: ANSWERED };
       }
+      const reason = args.reason?.trim() ?? '';
       await env.getState().denyWithReason({
         sessionId: args.session,
         agentId: found.agentId,
         toolUseId: found.ask.toolUseId,
         toolName: found.ask.toolName,
         runId: found.ask.runId,
-        reason: args.reason ?? DEFAULT_REASON,
+        reason: reason === '' ? DEFAULT_REASON : reason,
       });
       return { isOk: true, touched: [{ kind: 'agent', id: found.agentId }] };
     },

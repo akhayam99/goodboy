@@ -24,13 +24,29 @@ type ActionLike = {
 };
 
 type KindLike = {
+  readonly noun: string;
   readonly actions: ReadonlyArray<ActionLike>;
+  readonly adapted?: unknown;
+};
+
+const ALLOWED_REASONS: ReadonlyArray<string> = [
+  'copies text to the clipboard, nothing to say aloud',
+  'works on a multi-selection, nothing to say aloud',
+  'is a drag, nothing to say aloud',
+  'starts the voice itself, nothing to say aloud',
+];
+
+const COVERED_PREFIXES: ReadonlyArray<string> = ['opens a form, covered by ', 'covered by '];
+
+type ReasonParams = {
+  readonly reason: string;
 };
 
 type Sources = {
   readonly keys: ReadonlySet<string>;
   readonly actions: ReadonlyMap<string, ActionLike>;
   readonly menuIds: ReadonlyArray<string>;
+  readonly adaptedNouns: ReadonlyArray<string>;
 };
 
 type PrefixParams = {
@@ -45,6 +61,7 @@ type Mapped = {
 
 let sources: Sources;
 let mapped: ReadonlySet<string>;
+let commandIds: ReadonlySet<string>;
 
 const kindModules = import.meta.glob<Record<string, unknown>>(
   ['../actions/kinds/*.ts', '!../actions/kinds/*.test.ts'],
@@ -58,6 +75,8 @@ const sourcesOf = async (): Promise<Sources> => {
         typeof value === 'object' &&
         value !== null &&
         'actions' in value &&
+        'noun' in value &&
+        typeof value.noun === 'string' &&
         Array.isArray(value.actions),
     ),
   );
@@ -74,13 +93,17 @@ const sourcesOf = async (): Promise<Sources> => {
       ...DESTINATIONS.flatMap(({ menuId }) => (menuId === undefined ? [] : [menuId])),
     ]),
   ];
+  const adaptedNouns = kinds
+    .filter((kind) => typeof kind.adapted === 'function')
+    .map((kind) => kind.noun);
   const keys = new Set([
     ...[...actions.keys()].map((id) => `action:${id}`),
+    ...adaptedNouns.map((noun) => `adapted:${noun}`),
     ...DESTINATIONS.map(({ id }) => `destination:${id}`),
     ...menuIds.map((id) => `menu:${id}`),
     ...SHORTCUT_IDS.map((id) => `shortcut:${id}`),
   ]);
-  return { keys, actions, menuIds };
+  return { keys, actions, menuIds, adaptedNouns };
 };
 
 const mappedKeysOf = ({ commands, sources: found, openable }: Mapped): ReadonlySet<string> => {
@@ -99,6 +122,9 @@ const mappedKeysOf = ({ commands, sources: found, openable }: Mapped): ReadonlyS
   ]);
   return new Set([
     ...coveredActions.map(({ id }) => `action:${id}`),
+    ...found.adaptedNouns
+      .filter((noun) => commandIds.has(`${noun}.adapted`))
+      .map((noun) => `adapted:${noun}`),
     ...coveredDestinations.map(({ id }) => `destination:${id}`),
     ...coveredDestinations.flatMap(({ menuId }) =>
       menuId === undefined ? [] : [`menu:${menuId}`],
@@ -113,6 +139,7 @@ beforeAll(async () => {
   const { COMMAND_MAP } = await import('./map/commandMap');
   const { OPENABLE_PLACE_IDS } = await import('./map/openablePlaceIds');
   mapped = mappedKeysOf({ commands: COMMAND_MAP, sources, openable: OPENABLE_PLACE_IDS });
+  commandIds = new Set(COMMAND_MAP.map((command) => command.id));
 }, STORE_IMPORT_TIMEOUT_MS);
 
 const excludedKeys = Object.keys(exclusions);
@@ -124,6 +151,9 @@ describe('the command map covers every source of an action', () => {
       [...sources.keys].filter((key) => key.startsWith(prefix)).length;
 
     expect(count({ prefix: 'action:' })).toBeGreaterThan(200);
+    expect(sources.keys.has('adapted:record')).toBe(true);
+    expect(sources.keys.has('adapted:suggestion')).toBe(true);
+    expect(sources.keys.has('adapted:card')).toBe(true);
     expect(count({ prefix: 'destination:' })).toBeGreaterThan(8);
     expect(count({ prefix: 'menu:' })).toBeGreaterThan(8);
     expect(count({ prefix: 'shortcut:' })).toBeGreaterThan(40);
@@ -142,10 +172,21 @@ describe('the command map covers every source of an action', () => {
     expect(unclassified).toEqual([]);
   });
 
-  it('keeps one line of reason for each exclusion and no exclusion for a key that is gone or mapped', () => {
-    const reasons = Object.entries(exclusions).filter(
-      ([, reason]) => typeof reason !== 'string' || reason.trim() === '' || reason.includes('\n'),
-    );
+  it('keeps a reason from the fixed list for each exclusion and no exclusion for a key that is gone or mapped', () => {
+    const coveredBy = ({ reason }: ReasonParams): string | null => {
+      const prefix = COVERED_PREFIXES.find((candidate) => reason.startsWith(candidate));
+      return prefix === undefined ? null : reason.slice(prefix.length);
+    };
+    const reasons = Object.entries(exclusions).filter(([, reason]) => {
+      if (typeof reason !== 'string') {
+        return true;
+      }
+      if (ALLOWED_REASONS.includes(reason)) {
+        return false;
+      }
+      const command = coveredBy({ reason });
+      return command === null || !commandIds.has(command);
+    });
 
     expect(reasons).toEqual([]);
     expect(excludedKeys.filter((key) => !sources.keys.has(key))).toEqual([]);

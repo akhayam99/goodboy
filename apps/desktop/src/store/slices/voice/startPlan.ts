@@ -1,8 +1,11 @@
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
+import { CONTROL_ONLY } from '../../../features/commands/controlOnly';
 import { PLAN_KEY } from './planKey';
+import { refusePlan } from './refusePlan';
 import type { PlanPorts } from './planPorts';
 import { runVoicePlan } from './runVoicePlan';
 import { seedPlan } from './seedPlan';
+import { syncPlanHistory } from './syncPlanHistory';
 import type { GetFn, SetFn, StartPlanParams } from './types';
 
 type Deps = {
@@ -14,10 +17,28 @@ type Deps = {
 
 export const startPlan =
   ({ set, get, latest, planPorts }: Deps) =>
-  async ({ planId, utterance, steps, ports }: StartPlanParams): Promise<void> => {
+  async ({
+    utterance,
+    language = null,
+    source = 'typed',
+    steps,
+    ports,
+  }: StartPlanParams): Promise<string> => {
+    const planId = crypto.randomUUID();
     const claim = latest.claim({ key: PLAN_KEY });
     const run = { ports, isCurrent: claim.isCurrent };
     planPorts.save({ planId, run });
-    seedPlan({ set, planId, utterance, steps, screen: ports.readScreen() });
-    await runVoicePlan({ set, get, planId, fromIndex: 0, isSingle: false, run });
+    seedPlan({ set, planId, utterance, language, source, steps, screen: ports.readScreen() });
+    const isControlInPlan = steps.some(
+      (step) =>
+        ports.commands.find((command) => command.id === step.commandId)?.control !== undefined,
+    );
+    if (isControlInPlan) {
+      refusePlan({ set, planId, reason: CONTROL_ONLY });
+      await syncPlanHistory({ set, get, planId });
+      return planId;
+    }
+    await syncPlanHistory({ set, get, planId });
+    await runVoicePlan({ set, get, planId, fromIndex: 0, run });
+    return planId;
   };

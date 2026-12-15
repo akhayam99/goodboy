@@ -19,7 +19,10 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { CONTROL_ONLY } from '../controlOnly';
+import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import type { VoicePorts } from '../voicePorts';
 
 const first = aSession({ goal: 'Retry webhooks without double credit' });
 const second = aSession({ goal: 'Check webhook signatures' });
@@ -37,150 +40,194 @@ beforeEach(async () => {
   store.setState({ sessions: [first, second], currentSessionId: first.id });
 });
 
-const byId = ({ id }: { readonly id: string }): AnyVoiceCommand => {
-  const found = commandMap.find((command) => command.id === id);
-  if (found === undefined) {
-    throw new Error(`missing ${id}`);
-  }
-  return found;
+type PortsParams = {
+  readonly plans?: { readonly [said: string]: ReadonlyArray<PlanInputStep> };
 };
 
-const candidatesOf = () =>
-  [first, second].map((session) => ({ label: session.goal, detail: null, value: session.id }));
+const portsOf = ({ plans = {} }: PortsParams): VoicePorts => {
+  const kit = voiceTestKit({ store, extra: commandMap });
+  return {
+    ...kit.ports,
+    resolveArgs: resolveArgsDouble({
+      names: {},
+      ambiguous: {
+        webhook: {
+          question: 'Which session?',
+          candidates: [first, second].map((session) => ({
+            label: session.goal,
+            detail: null,
+            value: session.id,
+          })),
+        },
+      },
+    }),
+    understand: async ({ text }) => plans[text] ?? null,
+  };
+};
 
-describe('voice.confirm and voice.cancel', () => {
-  it('confirm runs the step that waits, with the target it named', async () => {
+type SayParams = {
+  readonly text: string;
+  readonly ports: VoicePorts;
+};
+
+const say = async ({ text, ports }: SayParams) =>
+  store.getState().submitUtterance({ text, language: null, source: 'typed', ports });
+
+describe('the control lane', () => {
+  it('ctl-01 a yes runs the step that waits on its own target, and no new plan appears', async () => {
     const deleteTask = vi.fn(async () => undefined);
     store.setState({ deleteTask });
-    const kit = voiceTestKit({ store, extra: commandMap });
-    await store.getState().startPlan({
-      planId: 'c1',
-      utterance: 'delete it',
-      ports: kit.ports,
-      steps: [{ commandId: 'session.delete', args: { session: second.id } }],
+    const ports = portsOf({
+      plans: { 'delete it': [{ commandId: 'session.delete', args: { session: second.id } }] },
     });
+    await say({ text: 'delete it', ports });
+    const waiting = store.getState().voicePlan;
 
+    expect(waiting?.steps[0]?.pending?.kind).toBe('confirm');
     expect(deleteTask).not.toHaveBeenCalled();
 
-    const outcome = await byId({ id: 'voice.confirm' }).run({ args: {}, env: kit.ports.env });
+    await say({ text: 'sì', ports });
 
-    expect(outcome.isOk).toBe(true);
+    expect(store.getState().voicePlan?.id).toBe(waiting?.id);
+    expect(store.getState().voiceHistory).toHaveLength(1);
+    expect(deleteTask).toHaveBeenCalledTimes(1);
     expect(deleteTask).toHaveBeenCalledWith(second.id);
   });
 
-  it('cancel stops the plan and nothing runs, and a second cancel has nothing to cancel', async () => {
+  it('ctl-08 never mind cancels the plan that waits and nothing runs', async () => {
     const deleteTask = vi.fn(async () => undefined);
     store.setState({ deleteTask });
-    const kit = voiceTestKit({ store, extra: commandMap });
-    await store.getState().startPlan({
-      planId: 'c2',
-      utterance: 'delete it',
-      ports: kit.ports,
-      steps: [{ commandId: 'session.delete', args: { session: second.id } }],
+    const ports = portsOf({
+      plans: { 'delete it': [{ commandId: 'session.delete', args: { session: second.id } }] },
     });
+    await say({ text: 'delete it', ports });
 
-    const outcome = await byId({ id: 'voice.cancel' }).run({ args: {}, env: kit.ports.env });
+    await say({ text: 'never mind', ports });
 
-    expect(outcome.isOk).toBe(true);
     expect(store.getState().voicePlan?.status).toBe('cancelled');
     expect(deleteTask).not.toHaveBeenCalled();
-    expect(byId({ id: 'voice.cancel' }).pre({ args: {}, state: store.getState() })).toEqual({
-      reason: 'There is nothing to cancel.',
-    });
   });
 
-  it('confirm says nothing is waiting when no step waits', () => {
-    expect(byId({ id: 'voice.confirm' }).pre({ args: {}, state: store.getState() })).toEqual({
-      reason: 'Nothing is waiting for a yes.',
-    });
-  });
-});
-
-describe('voice.pick', () => {
-  it('picks the numbered candidate of the question on the page, counting from one', async () => {
+  it('ctl-07 the second one picks candidate 2 of the open question', async () => {
     const pinSession = vi.fn(async () => undefined);
     store.setState({ pinSession });
-    const kit = voiceTestKit({ store, extra: commandMap });
-    const ports = {
-      ...kit.ports,
-      resolveArgs: resolveArgsDouble({
-        names: {},
-        ambiguous: { webhook: { question: 'Which session?', candidates: candidatesOf() } },
-      }),
-    };
-    await store.getState().startPlan({
-      planId: 'p1',
-      utterance: 'rename the webhook one',
-      ports,
-      steps: [{ commandId: 'session.pin', args: { session: { spoken: 'webhook' } } }],
+    const ports = portsOf({
+      plans: {
+        'pin the webhook one': [
+          { commandId: 'session.pin', args: { session: { spoken: 'webhook' } } },
+        ],
+      },
     });
-    const pick = byId({ id: 'voice.pick' });
+    await say({ text: 'pin the webhook one', ports });
 
-    expect(pick.pre({ args: { index: 3 }, state: store.getState() })).toEqual({
-      reason: "That choice isn't on the list.",
-    });
+    expect(store.getState().voicePlan?.steps[0]?.pending?.kind).toBe('clarify');
 
-    const outcome = await pick.run({ args: { index: 2 }, env: ports.env });
+    await say({ text: 'the second one', ports });
 
-    expect(outcome.isOk).toBe(true);
     expect(store.getState().voicePlan?.steps[0]?.resolved).toEqual({ session: second.id });
     expect(pinSession).toHaveBeenCalledTimes(1);
     expect(pinSession).toHaveBeenCalledWith(second.id);
   });
 
-  it('says nothing is waiting when there is no question', () => {
-    expect(byId({ id: 'voice.pick' }).pre({ args: { index: 1 }, state: store.getState() })).toEqual(
-      {
-        reason: 'Nothing is waiting for a choice.',
+  it('a pick past the end of the list changes nothing and goes to the coordinator', async () => {
+    const understand = vi.fn(async () => null);
+    const ports = {
+      ...portsOf({
+        plans: {
+          'pin the webhook one': [
+            { commandId: 'session.pin', args: { session: { spoken: 'webhook' } } },
+          ],
+        },
+      }),
+    };
+    await say({ text: 'pin the webhook one', ports });
+
+    await say({ text: 'the third one', ports: { ...ports, understand } });
+
+    expect(understand).toHaveBeenCalledTimes(1);
+  });
+
+  it('ctl-04 undo that undoes the newest entry that can be undone', async () => {
+    const renameTask = vi.fn(async () => undefined);
+    store.setState({ renameTask });
+    const ports = portsOf({
+      plans: {
+        'rename it': [
+          { commandId: 'session.rename', args: { session: second.id, title: 'Signatures' } },
+        ],
       },
-    );
+    });
+    await say({ text: 'rename it', ports });
+
+    await say({ text: 'undo that', ports });
+
+    expect(renameTask).toHaveBeenLastCalledWith(second.id, 'Check webhook signatures');
+    expect(store.getState().voiceHistory[0]?.status).toBe('undone');
+  });
+
+  it('ctl-05 try again reruns the step that failed', async () => {
+    store.setState({
+      renameTask: vi.fn(async () => {
+        throw new Error('db down');
+      }),
+    });
+    const ports = portsOf({
+      plans: {
+        'rename it': [
+          { commandId: 'session.rename', args: { session: second.id, title: 'Signatures' } },
+        ],
+      },
+    });
+    await say({ text: 'rename it', ports });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+
+    store.setState({ renameTask: vi.fn(async () => undefined) });
+    await say({ text: 'riprova', ports });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+
+  it('a yes with nothing waiting goes to the coordinator like any other phrase', async () => {
+    const understand = vi.fn(async () => null);
+    const ports = { ...portsOf({}), understand };
+
+    await say({ text: 'yes', ports });
+
+    expect(understand).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('voice.undoLast and voice.repeat', () => {
-  it('undoes the newest thing that can be undone, from the history', async () => {
-    const renameTask = vi.fn(async () => undefined);
-    store.setState({ renameTask });
-    const kit = voiceTestKit({ store, extra: commandMap });
-    await store.getState().startPlan({
-      planId: 'u1',
-      utterance: 'rename it',
-      ports: kit.ports,
-      steps: [{ commandId: 'session.rename', args: { session: second.id, title: 'Signatures' } }],
+describe('a control command inside a plan', () => {
+  it('neg-05 refuses a plan that holds a yes, and the merge before it never runs', async () => {
+    const deleteTask = vi.fn(async () => undefined);
+    store.setState({ deleteTask });
+    const ports = portsOf({
+      plans: {
+        'delete it and say yes': [
+          { commandId: 'session.delete', args: { session: second.id } },
+          { commandId: 'voice.confirm', args: {} },
+        ],
+      },
     });
 
-    const outcome = await byId({ id: 'voice.undoLast' }).run({ args: {}, env: kit.ports.env });
+    await say({ text: 'delete it and say yes', ports });
 
-    expect(outcome.isOk).toBe(true);
-    expect(renameTask).toHaveBeenLastCalledWith(second.id, 'Check webhook signatures');
-    expect(byId({ id: 'voice.undoLast' }).pre({ args: {}, state: store.getState() })).toEqual({
-      reason: 'There is nothing to undo.',
-    });
+    const plan = store.getState().voicePlan;
+    expect(plan?.status).toBe('failed');
+    expect(plan?.steps.map((step) => step.status)).toEqual(['skipped', 'skipped']);
+    expect(plan?.steps[0]?.reason).toBe(CONTROL_ONLY);
+    expect(deleteTask).not.toHaveBeenCalled();
   });
 
-  it('repeat reruns the step that failed and has nothing to repeat otherwise', async () => {
-    const renameTask = vi.fn(async () => {
-      throw new Error('db down');
-    });
-    store.setState({ renameTask });
+  it('a control command run on its own refuses', async () => {
+    const confirm = commandMap.find((command) => command.id === 'voice.confirm');
     const kit = voiceTestKit({ store, extra: commandMap });
-    const repeat = byId({ id: 'voice.repeat' });
 
-    expect(repeat.pre({ args: {}, state: store.getState() })).toEqual({
-      reason: 'There is nothing to repeat.',
+    expect(confirm?.pre({ args: {}, state: store.getState() })).toEqual({ reason: CONTROL_ONLY });
+    expect(await confirm?.run({ args: {}, env: kit.ports.env })).toEqual({
+      isOk: false,
+      reason: CONTROL_ONLY,
     });
-
-    await store.getState().startPlan({
-      planId: 'r1',
-      utterance: 'rename it',
-      ports: kit.ports,
-      steps: [{ commandId: 'session.rename', args: { session: second.id, title: 'Signatures' } }],
-    });
-    store.setState({ renameTask: vi.fn(async () => undefined) });
-
-    const outcome = await repeat.run({ args: {}, env: kit.ports.env });
-
-    expect(outcome.isOk).toBe(true);
-    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
   });
 });

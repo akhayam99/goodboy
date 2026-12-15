@@ -1,21 +1,18 @@
-import type { SessionId } from '@goodboy/types';
+import { agentStateOf } from '../../companion/actions/targets';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
-import { leadAgentOf } from './leadAgentOf';
+import type { LeadArgs } from './leadArgs';
+import { leadOfOtherSession } from './leadOfOtherSession';
+import { seenTextOf } from './seenTextOf';
+import { sessionLabelOf } from './sessionLabelOf';
 import { stopOrContinueAgent } from './stopOrContinueAgent';
-
-type LeadArgs = {
-  readonly session: SessionId;
-};
-
-const NO_LEAD = 'This session has no Lead.';
 
 export const LEAD_STOP: AnyVoiceCommand = commandFromStoreWrite<LeadArgs>({
   command: {
     id: 'lead.stop',
     area: 'lead',
     page: 'anywhere',
-    args: { session: { kind: 'session' } },
+    args: { session: { kind: 'session' }, lead: { kind: 'lead' } },
     effect: 'write',
     risk: 'act',
     undo: { inverse: 'lead.continue' },
@@ -23,21 +20,24 @@ export const LEAD_STOP: AnyVoiceCommand = commandFromStoreWrite<LeadArgs>({
       it: ['ferma il Lead', 'stoppa il Lead'],
       en: ['stop the lead', 'pause the lead'],
     },
-    pre: ({ args, state }) =>
-      leadAgentOf({ state, sessionId: args.session }) === null ? { reason: NO_LEAD } : null,
-    describe: () => 'Stop the Lead',
-    run: async ({ args, env }) => {
-      const agentId = leadAgentOf({ state: env.getState(), sessionId: args.session });
-      if (agentId === null) {
-        return { isOk: false, reason: NO_LEAD };
-      }
+    pre: leadOfOtherSession,
+    seen: ({ args, state }) => ({
+      agentState: agentStateOf({ store: state, sessionId: args.session, agentId: args.lead }),
+    }),
+    describe: ({ args, state }) =>
+      `Stop the Lead of ${sessionLabelOf({ state, sessionId: args.session })}`,
+    run: async ({ args, env, seen, key }) => {
       const outcome = await stopOrContinueAgent({
         env,
         sessionId: args.session,
-        agentId,
+        agentId: args.lead,
         kind: 'stopAgent',
+        seenState: seenTextOf({ seen, name: 'agentState' }),
+        key,
       });
-      return outcome.isOk ? { ...outcome, inverse: { args: { session: args.session } } } : outcome;
+      return outcome.isOk
+        ? { ...outcome, inverse: { args: { session: args.session, lead: args.lead } } }
+        : outcome;
     },
   },
 });

@@ -8,6 +8,9 @@ vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness'))
 vi.mock('../../../shared/lib/db', async () =>
   (await import('../../../store/storyHarness')).dbLibModuleMock(),
 );
+vi.mock('../../chat/turn', async () =>
+  (await import('../../../store/storyHarness')).turnModuleMock(),
+);
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -22,16 +25,20 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  storySpies,
+  stubStoryInvoke,
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
 import { riskOf } from '../riskOf';
+import { resolveSpokenArgs } from '../resolve/resolveSpokenArgs';
 import type { AnyVoiceCommand } from '../voiceCommand';
 
 const AGENT_ID = brandId<AgentId>({ value: 'agent-1' });
 const RUN_ID = brandId<ProviderRunId>({ value: 'run-1' });
 const ASKED_AT = brandId<IsoDateTime>({ value: '2026-12-15T10:00:00.000Z' });
 const session = aSession({ goal: 'Refund the duplicate payout' });
+const otherSession = aSession({ goal: 'Retry the webhook in payments-api' });
 const SESSION_ID: SessionId = session.id;
 
 let store: StoryStore;
@@ -72,6 +79,17 @@ describe('the seed commands', () => {
     expect(inverses.filter((id) => riskOf({ command: byId({ id }) }) === 'confirm')).toEqual([]);
   });
 
+  it('confirm every command whose id names a push, merge, delete, send, allow or spend verb', () => {
+    const verbs =
+      /\.(push|force\w*|merge\w*|createPullRequest|delete\w*|remove\w*|send\w*|message|answer|allow|raise\w*)$/;
+    const risky = commandMap.filter((command) => verbs.test(command.id));
+
+    expect(risky.map((command) => command.id)).toContain('lead.allow');
+    expect(
+      risky.filter((command) => riskOf({ command }) !== 'confirm').map((command) => command.id),
+    ).toEqual([]);
+  });
+
   it('use unique ids', () => {
     const ids = commandMap.map((command) => command.id);
 
@@ -95,7 +113,6 @@ describe('place.open', () => {
     const kit = voiceTestKit({ store, extra: commandMap });
 
     await store.getState().startPlan({
-      planId: 'o1',
       utterance: 'open the terminal',
       ports: kit.ports,
       steps: [{ commandId: 'place.open', args: { place: 'terminal' } }],
@@ -108,7 +125,6 @@ describe('place.open', () => {
     const kit = voiceTestKit({ store, extra: commandMap });
 
     await store.getState().startPlan({
-      planId: 'o2',
       utterance: 'open settings',
       ports: kit.ports,
       steps: [{ commandId: 'place.open', args: { place: 'settings' } }],
@@ -123,11 +139,8 @@ describe('place.open', () => {
 });
 
 describe('lead.allow', () => {
-  const allowAndContinue = vi.fn(async () => undefined);
-
   const seedAsk = (): void => {
     store.setState({
-      allowAndContinue,
       transcripts: {
         [AGENT_ID]: [
           {
@@ -146,42 +159,176 @@ describe('lead.allow', () => {
   };
 
   beforeEach(() => {
-    allowAndContinue.mockClear();
+    storySpies.turnSpawn.mockClear();
+    storySpies.runTurn.mockImplementation(async function* () {
+      yield* [];
+    });
+    stubStoryInvoke({
+      scratch_dir_prepare: () => '/scratch/session-folder',
+      check_provider_budget: () => ({
+        remainingUsd: 100,
+        pct: 1,
+        exceeded: false,
+        overThreshold: false,
+      }),
+      permission_rule_list: () => [],
+      permission_audit_insert: () => null,
+      permission_audit_retry_enqueue: () => null,
+    });
   });
 
   const allowStep = {
     commandId: 'lead.allow',
-    args: { session: SESSION_ID, request: 'tu-1' },
+    args: { session: SESSION_ID },
   };
 
   it('waits for a confirm that names the request, then allows exactly that request', async () => {
     seedAsk();
     const kit = voiceTestKit({ store, extra: commandMap });
 
-    await store.getState().startPlan({
-      planId: 'a1',
+    const planA1 = await store.getState().startPlan({
       utterance: 'allow it',
       ports: kit.ports,
       steps: [allowStep],
     });
 
-    expect(allowAndContinue).not.toHaveBeenCalled();
+    expect(storySpies.turnSpawn).not.toHaveBeenCalled();
     expect(store.getState().voicePlan?.steps[0]?.pending).toEqual({
       kind: 'confirm',
-      text: 'Allow Bash',
+      text: 'Allow Bash `pnpm test` for agent 1 in Refund the duplicate payout',
       verb: 'Allow',
     });
 
-    await store.getState().confirmStep({ planId: 'a1', stepIndex: 0 });
+    await store.getState().confirmStep({ planId: planA1, stepIndex: 0 });
 
-    expect(allowAndContinue).toHaveBeenCalledWith({
-      sessionId: SESSION_ID,
-      agentId: AGENT_ID,
-      toolUseId: 'tu-1',
-      toolName: 'Bash',
-      input: { command: 'pnpm test' },
-      runId: RUN_ID,
+    expect(storySpies.turnSpawn).toHaveBeenCalledTimes(1);
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBeNull();
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+
+  it('shows the agent name on the card when the agent is known', async () => {
+    seedAsk();
+    store.setState({
+      sessionPhaseRuns: {
+        [SESSION_ID]: [anAgent({ id: AGENT_ID, sessionId: SESSION_ID, name: 'reviewer' })],
+      },
     });
+    const kit = voiceTestKit({ store, extra: commandMap });
+
+    await store.getState().startPlan({
+      utterance: 'allow it',
+      ports: kit.ports,
+      steps: [allowStep],
+    });
+
+    expect(store.getState().voicePlan?.steps[0]?.pending).toMatchObject({
+      text: 'Allow Bash `pnpm test` for reviewer in Refund the duplicate payout',
+    });
+  });
+
+  it('never sees a request of an agent of another session', async () => {
+    seedAsk();
+    store.setState({
+      sessions: [session, otherSession],
+      sessionPhaseRuns: {
+        [otherSession.id]: [
+          anAgent({ id: AGENT_ID, sessionId: otherSession.id, name: 'reviewer' }),
+        ],
+      },
+    });
+    const kit = voiceTestKit({ store, extra: commandMap });
+
+    await store.getState().startPlan({
+      utterance: 'allow it',
+      ports: kit.ports,
+      steps: [allowStep],
+    });
+
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBe('There is no request here.');
+    expect(storySpies.turnSpawn).not.toHaveBeenCalled();
+  });
+
+  it('lead-14 asks which request when two are open, with the tool and the command', async () => {
+    seedAsk();
+    const second = {
+      kind: 'permission_request' as const,
+      runId: RUN_ID,
+      toolUseId: 'tu-2',
+      toolName: 'Bash',
+      input: { command: 'pnpm lint' },
+      at: ASKED_AT,
+    };
+    store.setState((state) => ({
+      transcripts: { [AGENT_ID]: [...(state.transcripts[AGENT_ID] ?? []), second] },
+    }));
+    const kit = voiceTestKit({ store, extra: commandMap });
+
+    await store
+      .getState()
+      .startPlan({ utterance: 'allow it', ports: kit.ports, steps: [allowStep] });
+    const pending = store.getState().voicePlan?.steps[0]?.pending;
+
+    expect(pending?.kind).toBe('clarify');
+    expect(pending?.kind === 'clarify' ? pending.candidates.map((c) => c.label) : []).toEqual([
+      'Bash `pnpm test`',
+      'Bash `pnpm lint`',
+    ]);
+    expect(pending?.kind === 'clarify' ? pending.candidates[1]?.value : null).toBe('tu-2');
+    expect(storySpies.turnSpawn).not.toHaveBeenCalled();
+  });
+
+  it('ranks the open requests by what was said', async () => {
+    seedAsk();
+    store.setState((state) => ({
+      transcripts: {
+        [AGENT_ID]: [
+          ...(state.transcripts[AGENT_ID] ?? []),
+          {
+            kind: 'permission_request' as const,
+            runId: RUN_ID,
+            toolUseId: 'tu-2',
+            toolName: 'Bash',
+            input: { command: 'pnpm lint' },
+            at: ASKED_AT,
+          },
+        ],
+      },
+    }));
+    const kit = voiceTestKit({ store, extra: commandMap });
+
+    await store.getState().startPlan({
+      utterance: 'allow the lint',
+      ports: { ...kit.ports, resolveArgs: resolveSpokenArgs },
+      steps: [
+        {
+          commandId: 'lead.allow',
+          args: { session: { spoken: 'current' }, request: { spoken: 'lint' } },
+        },
+      ],
+    });
+
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBeNull();
+    expect(store.getState().voicePlan?.steps[0]?.resolved).toEqual({
+      session: SESSION_ID,
+      request: 'tu-2',
+    });
+  });
+
+  it('fails the confirmed step when the request was answered elsewhere after the card', async () => {
+    seedAsk();
+    const kit = voiceTestKit({ store, extra: commandMap });
+    const planId = await store.getState().startPlan({
+      utterance: 'allow it',
+      ports: kit.ports,
+      steps: [allowStep],
+    });
+    store.setState({ agentTurnState: {} });
+
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBe('That request was already answered.');
+    expect(storySpies.turnSpawn).not.toHaveBeenCalled();
   });
 
   it('fails in plain words when the request was already answered', async () => {
@@ -190,13 +337,12 @@ describe('lead.allow', () => {
     store.setState({ agentTurnState: {} });
 
     await store.getState().startPlan({
-      planId: 'a2',
       utterance: 'allow it',
       ports: kit.ports,
       steps: [allowStep],
     });
 
-    expect(store.getState().voicePlan?.steps[0]?.reason).toBe('That request was already answered.');
-    expect(allowAndContinue).not.toHaveBeenCalled();
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBe('There is no request here.');
+    expect(storySpies.turnSpawn).not.toHaveBeenCalled();
   });
 });

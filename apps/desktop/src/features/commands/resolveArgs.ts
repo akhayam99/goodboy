@@ -1,5 +1,6 @@
 import type { AppStore } from '../../store/store';
 import type { ArgSpec } from './argSpec';
+import type { CommandRisk } from './commandRisk';
 import type { RawArgs } from './rawArgs';
 import type { ResolvedArgs } from './resolvedArgs';
 import type { Candidate, ScreenContext } from './plan';
@@ -11,6 +12,7 @@ export type ResolveRequest = {
   readonly picked: ResolvedArgs;
   readonly outcomes: ReadonlyArray<StepOutcome | null>;
   readonly screen: ScreenContext;
+  readonly risk: CommandRisk;
   readonly state: AppStore;
 };
 

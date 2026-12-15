@@ -51,7 +51,6 @@ beforeEach(async () => {
 const runStep = async ({ step }: { readonly step: PlanInputStep }) => {
   const kit = voiceTestKit({ store, extra: commandMap });
   await store.getState().startPlan({
-    planId: `plan-${step.commandId}`,
     utterance: 'test',
     ports: kit.ports,
     steps: [step],
@@ -61,7 +60,10 @@ const runStep = async ({ step }: { readonly step: PlanInputStep }) => {
 
 const undoLast = async (): Promise<boolean> => {
   const entry = store.getState().voiceHistory[0];
-  return store.getState().undoHistoryEntry({ entryId: entry?.id ?? '' });
+  return store.getState().undoHistoryEntry({
+    entryId: entry?.id ?? '',
+    ports: voiceTestKit({ store, extra: commandMap }).ports,
+  });
 };
 
 describe('window.translucent', () => {
@@ -114,7 +116,9 @@ describe('sidebar.toggle', () => {
 
     const saveSetting = vi.fn(async () => undefined);
     store.setState({ saveSetting });
-    await store.getState().retryStep({ planId: 'plan-sidebar.toggle', stepIndex: 0 });
+    await store
+      .getState()
+      .retryStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
 
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
     expect(saveSetting).toHaveBeenCalledTimes(1);

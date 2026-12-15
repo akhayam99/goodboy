@@ -1,6 +1,6 @@
 import type { PlanPorts } from './planPorts';
-import { patchStep } from './patchStep';
 import { runVoicePlan } from './runVoicePlan';
+import { SKIPPED_BY_FAILURE } from './skippedByFailure';
 import { stepOf } from './stepOf';
 import type { GetFn, SetFn, StepTargetParams } from './types';
 
@@ -18,18 +18,31 @@ export const retryStep =
     if (step === null || run === null || step.status !== 'failed' || !run.isCurrent()) {
       return;
     }
-    patchStep({
-      set,
-      planId,
-      index: stepIndex,
-      patch: {
-        status: 'waiting',
-        reason: null,
-        pending: null,
-        isConfirmed: false,
-        outcome: null,
-        undoId: null,
-      },
+    set((state) => {
+      const plan = state.voicePlan;
+      if (plan === null || plan.id !== planId || plan.status === 'cancelled') {
+        return {};
+      }
+      const steps = plan.steps.map((candidate) => {
+        if (candidate.index === stepIndex) {
+          return {
+            ...candidate,
+            status: 'waiting' as const,
+            reason: null,
+            pending: null,
+            isConfirmed: false,
+            outcome: null,
+            undoId: null,
+            seen: null,
+          };
+        }
+        return candidate.index > stepIndex &&
+          candidate.status === 'skipped' &&
+          candidate.reason === SKIPPED_BY_FAILURE
+          ? { ...candidate, status: 'waiting' as const, reason: null }
+          : candidate;
+      });
+      return { voicePlan: { ...plan, steps, status: 'running' as const } };
     });
-    await runVoicePlan({ set, get, planId, fromIndex: stepIndex, isSingle: true, run });
+    await runVoicePlan({ set, get, planId, fromIndex: stepIndex, run });
   };

@@ -45,7 +45,6 @@ beforeEach(async () => {
 const runStep = async ({ step }: { readonly step: PlanInputStep }) => {
   const kit = voiceTestKit({ store, extra: commandMap });
   await store.getState().startPlan({
-    planId: `plan-${step.commandId}`,
     utterance: 'test',
     ports: kit.ports,
     steps: [step],

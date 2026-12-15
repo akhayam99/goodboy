@@ -54,12 +54,11 @@ beforeEach(async () => {
 
 type RunParams = {
   readonly step: PlanInputStep;
-  readonly planId?: string;
 };
 
-const runStep = async ({ step, planId = `plan-${step.commandId}` }: RunParams) => {
+const runStep = async ({ step }: RunParams) => {
   const kit = voiceTestKit({ store, extra: commandMap });
-  await store.getState().startPlan({ planId, utterance: 'test', ports: kit.ports, steps: [step] });
+  await store.getState().startPlan({ utterance: 'test', ports: kit.ports, steps: [step] });
   return store.getState().voicePlan?.steps[0];
 };
 
@@ -92,7 +91,10 @@ describe('session.rename', () => {
     });
     const entry = store.getState().voiceHistory[0];
 
-    const isUndone = await store.getState().undoHistoryEntry({ entryId: entry?.id ?? '' });
+    const isUndone = await store.getState().undoHistoryEntry({
+      entryId: entry?.id ?? '',
+      ports: voiceTestKit({ store, extra: commandMap }).ports,
+    });
 
     expect(isUndone).toBe(true);
     expect(renameTask).toHaveBeenLastCalledWith(other.id, 'Check webhook signatures');
@@ -106,7 +108,6 @@ describe('session.rename', () => {
     });
     const failed = await runStep({
       step: { commandId: 'session.rename', args: { session: other.id, title: 'Signature checks' } },
-      planId: 'rename-retry',
     });
 
     expect(failed?.status).toBe('failed');
@@ -114,7 +115,9 @@ describe('session.rename', () => {
 
     const renameTask = vi.fn(async () => undefined);
     store.setState({ renameTask });
-    await store.getState().retryStep({ planId: 'rename-retry', stepIndex: 0 });
+    await store
+      .getState()
+      .retryStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
 
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
     expect(renameTask).toHaveBeenCalledTimes(1);
@@ -154,7 +157,10 @@ describe('session.pin and session.unpin', () => {
     expect(pinSession).toHaveBeenCalledWith(other.id);
 
     const entry = store.getState().voiceHistory[0];
-    await store.getState().undoHistoryEntry({ entryId: entry?.id ?? '' });
+    await store.getState().undoHistoryEntry({
+      entryId: entry?.id ?? '',
+      ports: voiceTestKit({ store, extra: commandMap }).ports,
+    });
 
     expect(unpinSession).toHaveBeenCalledWith(other.id);
   });
@@ -175,7 +181,6 @@ describe('session.delete and session.stopAll', () => {
 
     await runStep({
       step: { commandId: 'session.delete', args: { session: other.id } },
-      planId: 'delete-1',
     });
 
     expect(deleteTask).not.toHaveBeenCalled();
@@ -185,7 +190,9 @@ describe('session.delete and session.stopAll', () => {
       verb: 'Delete',
     });
 
-    await store.getState().confirmStep({ planId: 'delete-1', stepIndex: 0 });
+    await store
+      .getState()
+      .confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
 
     expect(deleteTask).toHaveBeenCalledTimes(1);
     expect(deleteTask).toHaveBeenCalledWith(other.id);
@@ -196,10 +203,9 @@ describe('session.delete and session.stopAll', () => {
     store.setState({ deleteTask });
     await runStep({
       step: { commandId: 'session.delete', args: { session: other.id } },
-      planId: 'delete-2',
     });
 
-    store.getState().cancelPlan({ planId: 'delete-2' });
+    await store.getState().cancelPlan({ planId: store.getState().voicePlan?.id ?? '' });
 
     expect(deleteTask).not.toHaveBeenCalled();
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('skipped');
@@ -242,7 +248,6 @@ describe('session.restore', () => {
     });
     const failed = await runStep({
       step: { commandId: 'session.restore', args: { session: parquet.id } },
-      planId: 'restore-retry',
     });
 
     expect(failed?.status).toBe('failed');
@@ -250,7 +255,9 @@ describe('session.restore', () => {
     store.setState({
       bulkUnarchiveTask: vi.fn(async () => ({ succeeded: [parquet.id], failed: [] })),
     });
-    await store.getState().retryStep({ planId: 'restore-retry', stepIndex: 0 });
+    await store
+      .getState()
+      .retryStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
 
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
   });
@@ -311,14 +318,15 @@ describe('session.create', () => {
         commandId: 'session.create',
         args: { project: project.id, goal: 'add a CSV export' },
       },
-      planId: 'create-retry',
     });
 
     expect(failed?.status).toBe('failed');
 
     const startSessionFromDraft = vi.fn(async () => other);
     store.setState({ startSessionFromDraft });
-    await store.getState().retryStep({ planId: 'create-retry', stepIndex: 0 });
+    await store
+      .getState()
+      .retryStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
 
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
     expect(startSessionFromDraft).toHaveBeenCalledTimes(1);

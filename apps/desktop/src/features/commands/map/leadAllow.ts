@@ -1,7 +1,11 @@
 import type { SessionId } from '@goodboy/types';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
+import { agentNameOf } from './agentNameOf';
+import { askLabelOf } from './askLabelOf';
+import { loadBlockedTranscripts } from './loadBlockedTranscripts';
 import { openAskOfSession } from './openAskOfSession';
+import { sessionLabelOf } from './sessionLabelOf';
 
 type AllowArgs = {
   readonly session: SessionId;
@@ -15,26 +19,29 @@ export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
     id: 'lead.allow',
     area: 'lead',
     page: 'anywhere',
-    args: { session: { kind: 'session' }, request: { kind: 'choice' } },
+    args: { session: { kind: 'session' }, request: { kind: 'ask' } },
     effect: 'permission',
     risk: 'confirm',
     undo: 'none',
     verb: 'Allow',
     phrases: {
-      it: ["dai l'ok al Lead", 'consenti', 'permetti'],
-      en: ['allow it', 'let the lead run that', 'approve the request'],
+      it: ["dai l'ok al Lead", 'consenti', 'permetti', 'sì, fallo pure'],
+      en: ['allow it', 'let the lead run that', 'approve the request', 'go ahead and run it'],
     },
+    prepare: loadBlockedTranscripts,
     pre: ({ args, state }) =>
       openAskOfSession({ state, sessionId: args.session, toolUseId: args.request }) === null
         ? { reason: ANSWERED }
         : null,
     describe: ({ args, state }) => {
-      const found = openAskOfSession({
-        state,
-        sessionId: args.session,
-        toolUseId: args.request,
-      });
-      return found === null ? 'Allow the request' : `Allow ${found.ask.toolName}`;
+      const found = openAskOfSession({ state, sessionId: args.session, toolUseId: args.request });
+      if (found === null) {
+        return 'Allow the request';
+      }
+      const who = agentNameOf({ state, agentId: found.agentId });
+      const forWho = who === null ? '' : ` for ${who}`;
+      const where = sessionLabelOf({ state, sessionId: args.session });
+      return `Allow ${askLabelOf({ ask: found.ask })}${forWho} in ${where}`;
     },
     run: async ({ args, env }) => {
       const found = openAskOfSession({

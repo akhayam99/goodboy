@@ -35,7 +35,7 @@ type Params<A> = {
   readonly describe: (params: CommandReadParams<A>) => string;
   readonly touched: (params: ArgsParams<A>) => ReadonlyArray<TouchedId>;
   readonly inverseArgs?: (params: ArgsParams<A>) => ResolvedArgs;
-  readonly choice?: (params: ArgsParams<A>) => string;
+  readonly choice?: (params: ArgsParams<A>) => string | null;
 };
 
 type ResolvedParams = {
@@ -111,25 +111,31 @@ export const commandFromAction = <A>({
         }
         return null;
       },
-      confirmNow: ({ args: given, state }) => {
-        const confirm = resolvedOf({
-          state,
-          target: target({ args: given, state }),
-          actionId,
-        })?.confirm;
-        return confirm == null ? null : { text: confirm.title, verb: confirm.confirmLabel };
-      },
+      ...(action.confirm === undefined
+        ? {}
+        : {
+            confirmNow: ({ args: given, state }: CommandReadParams<A>) => {
+              const confirm = resolvedOf({
+                state,
+                target: target({ args: given, state }),
+                actionId,
+              })?.confirm;
+              return confirm == null ? null : { text: confirm.title, verb: confirm.confirmLabel };
+            },
+          }),
       describe,
       run: async ({ args: given, env }) => {
         const state = env.getState();
         const resolved = target({ args: given, state });
         const bound = resolved === null ? null : bindTarget({ state, target: resolved });
-        const outcome =
-          (await bound?.run({
-            actionId,
-            env,
-            ...(choice === undefined ? {} : { choice: choice({ args: given }) }),
-          })) ?? 'unchanged';
+        if (bound === null) {
+          return { isOk: false, reason: GONE };
+        }
+        const outcome = await bound.run({
+          actionId,
+          env,
+          choice: choice?.({ args: given }) ?? null,
+        });
         return outcome === 'done'
           ? {
               isOk: true,

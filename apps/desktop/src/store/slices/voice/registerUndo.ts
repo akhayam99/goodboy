@@ -26,7 +26,7 @@ export const registerUndo = ({
   }
   if (command.undo === 'toast') {
     const added = get().undoStack.filter((entry) => !stackIdsBefore.includes(entry.id));
-    return added.at(-1)?.id ?? null;
+    return added.length === 1 ? (added[0]?.id ?? null) : null;
   }
   const { inverse: inverseId } = command.undo;
   const inverse = ports.commands.find((candidate) => candidate.id === inverseId);
@@ -40,7 +40,10 @@ export const registerUndo = ({
     conflictMessage: 'This can no longer be undone.',
     undo: async () => {
       const state = get();
-      if (inverse.pre({ args, state }) !== null) {
+      if (
+        inverse.pre({ args, state }) !== null ||
+        (inverse.confirmNow?.({ args, state }) ?? null) !== null
+      ) {
         return false;
       }
       const undone = await inverse.run({ args, env: ports.env });

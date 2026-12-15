@@ -167,6 +167,8 @@ export { Chat as MessageSquareText } from './generated/Chat';
 export { ChatOff as MessageSquareWarning } from './generated/ChatOff';
 export { Forum as MessagesSquare } from './generated/Forum';
 export { Maximize } from './generated/Maximize';
+export { Microphone } from './generated/Microphone';
+export { MicrophoneSlash } from './generated/MicrophoneSlash';
 export { Milestone } from './generated/Milestone';
 export { Subtract as Minus } from './generated/Subtract';
 export { SubtractAlt as MinusCircle } from './generated/SubtractAlt';

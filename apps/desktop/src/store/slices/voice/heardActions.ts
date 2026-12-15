@@ -1,0 +1,103 @@
+import type { VoiceHeard } from './state';
+import type {
+  HearFailedParams,
+  HearPartialParams,
+  ListenParams,
+  SetFn,
+  SetVoiceLanguageParams,
+  SetVoiceMicParams,
+} from './types';
+
+type Deps = {
+  readonly set: SetFn;
+};
+
+type ShowHeardParams = {
+  readonly heard: VoiceHeard;
+};
+
+type TextParams = {
+  readonly text: string;
+};
+
+type Split = {
+  readonly stable: string;
+  readonly tail: string;
+};
+
+const TAIL_WORDS = 2;
+
+const splitTail = ({ text }: TextParams): Split => {
+  const words = text
+    .trim()
+    .split(/\s+/)
+    .filter((word) => word !== '');
+  const cut = Math.max(0, words.length - TAIL_WORDS);
+  const stable = words.slice(0, cut).join(' ');
+  return { stable: stable === '' ? '' : `${stable} `, tail: words.slice(cut).join(' ') };
+};
+
+export const createHeardActions = ({ set }: Deps) => ({
+  voiceShowHeard: ({ heard }: ShowHeardParams): void => {
+    set({ voiceHeard: heard });
+  },
+  voiceListen: ({ captureId }: ListenParams): void => {
+    set({
+      voiceMic: 'listening',
+      voiceHeard: {
+        id: crypto.randomUUID(),
+        captureId,
+        said: '',
+        partial: '',
+        source: 'voice',
+        language: null,
+        verdict: 'listening',
+        error: null,
+      },
+    });
+  },
+  voiceHearPartial: ({ captureId, text, language }: HearPartialParams): void => {
+    set((state) => {
+      const heard = state.voiceHeard;
+      if (heard === null || heard.verdict !== 'listening') {
+        return {};
+      }
+      if (heard.captureId !== null && heard.captureId !== captureId) {
+        return {};
+      }
+      const { stable, tail } = splitTail({ text });
+      return {
+        voiceHeard: { ...heard, captureId, said: stable, partial: tail, language },
+        voiceLanguage: { ...state.voiceLanguage, detected: language },
+      };
+    });
+  },
+  voiceHearFailed: ({ error }: HearFailedParams): void => {
+    set((state) => {
+      const heard = state.voiceHeard;
+      if (heard === null) {
+        return {};
+      }
+      return {
+        voiceHeard: {
+          ...heard,
+          partial: '',
+          verdict: error === null ? 'unheard' : 'failed',
+          error,
+        },
+      };
+    });
+  },
+  voiceForgetHeard: (): void => {
+    set((state) => ({
+      voiceHeard: null,
+      voiceMic: state.voiceMic === 'listening' ? 'ready' : state.voiceMic,
+    }));
+  },
+  setVoiceMic: ({ mic }: SetVoiceMicParams): void => {
+    set({ voiceMic: mic });
+  },
+  setVoiceLanguage: ({ choice }: SetVoiceLanguageParams): void => {
+    set((state) => ({ voiceLanguage: { ...state.voiceLanguage, choice } }));
+  },
+});

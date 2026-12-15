@@ -94,8 +94,7 @@ const planOf = () => store.getState().voicePlan;
 
 describe('a confirm command never runs without an explicit confirm', () => {
   it('stops on the card with the text and verb and runs only after confirmStep', async () => {
-    await store.getState().startPlan({
-      planId: 'c1',
+    const planC1 = await store.getState().startPlan({
       utterance: 'mark then send',
       ports: kit.ports,
       steps: [
@@ -112,7 +111,7 @@ describe('a confirm command never runs without an explicit confirm', () => {
     });
     expect(kit.log).toEqual([`mark:${B.id}`]);
 
-    await store.getState().confirmStep({ planId: 'c1', stepIndex: 1 });
+    await store.getState().confirmStep({ planId: planC1, stepIndex: 1 });
 
     expect(kit.log).toEqual([`mark:${B.id}`, `send:${B.id}`]);
     expect(planOf()?.status).toBe('done');
@@ -120,7 +119,6 @@ describe('a confirm command never runs without an explicit confirm', () => {
 
   it('treats the class of the effect as the floor even when the command says read', async () => {
     await store.getState().startPlan({
-      planId: 'c2',
       utterance: 'send',
       ports: kit.ports,
       steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
@@ -131,8 +129,7 @@ describe('a confirm command never runs without an explicit confirm', () => {
   });
 
   it('ignores a confirm for another plan, another step, or a step that asks nothing', async () => {
-    await store.getState().startPlan({
-      planId: 'c3',
+    const planC3 = await store.getState().startPlan({
       utterance: 'mark then send',
       ports: kit.ports,
       steps: [
@@ -142,8 +139,8 @@ describe('a confirm command never runs without an explicit confirm', () => {
     });
 
     await store.getState().confirmStep({ planId: 'other', stepIndex: 1 });
-    await store.getState().confirmStep({ planId: 'c3', stepIndex: 0 });
-    await store.getState().confirmStep({ planId: 'c3', stepIndex: 7 });
+    await store.getState().confirmStep({ planId: planC3, stepIndex: 0 });
+    await store.getState().confirmStep({ planId: planC3, stepIndex: 7 });
 
     expect(kit.log).toEqual([`mark:${B.id}`]);
     expect(planOf()?.steps[1]?.status).toBe('needs');
@@ -151,21 +148,20 @@ describe('a confirm command never runs without an explicit confirm', () => {
 
   it('asks again on a retry, so a failed send never repeats without a new confirm', async () => {
     kit.failNext({ times: 1 });
-    await store.getState().startPlan({
-      planId: 'c4',
+    const planC4 = await store.getState().startPlan({
       utterance: 'send',
       ports: kit.ports,
       steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
     });
-    await store.getState().confirmStep({ planId: 'c4', stepIndex: 0 });
+    await store.getState().confirmStep({ planId: planC4, stepIndex: 0 });
     expect(planOf()?.steps[0]?.status).toBe('failed');
 
-    await store.getState().retryStep({ planId: 'c4', stepIndex: 0 });
+    await store.getState().retryStep({ planId: planC4, stepIndex: 0 });
 
     expect(planOf()?.steps[0]?.status).toBe('needs');
     expect(kit.log).toEqual([`send:${B.id}`]);
 
-    await store.getState().confirmStep({ planId: 'c4', stepIndex: 0 });
+    await store.getState().confirmStep({ planId: planC4, stepIndex: 0 });
 
     expect(kit.log).toEqual([`send:${B.id}`, `send:${B.id}`]);
     expect(planOf()?.status).toBe('done');
@@ -174,7 +170,6 @@ describe('a confirm command never runs without an explicit confirm', () => {
   it('asks when the command says so for the state it finds, and runs at once when it does not', async () => {
     isBusyNow = true;
     await store.getState().startPlan({
-      planId: 'c5',
       utterance: 'run',
       ports: kit.ports,
       steps: [{ commandId: 'test.askFirst', args: { sessionId: B.id } }],
@@ -189,7 +184,6 @@ describe('a confirm command never runs without an explicit confirm', () => {
 
     isBusyNow = false;
     await store.getState().startPlan({
-      planId: 'c6',
       utterance: 'run',
       ports: kit.ports,
       steps: [{ commandId: 'test.askFirst', args: { sessionId: B.id } }],
@@ -203,7 +197,6 @@ describe('the executor asserts the confirm itself', () => {
   it('throws instead of running a command that asks for a confirm it never got', async () => {
     await expect(
       store.getState().startPlan({
-        planId: 'x1',
         utterance: 'run late',
         ports: kit.ports,
         steps: [{ commandId: 'test.askLate', args: { sessionId: B.id } }],
@@ -211,13 +204,16 @@ describe('the executor asserts the confirm itself', () => {
     ).rejects.toThrow('explicit confirm');
 
     expect(kit.log).toEqual([]);
+    expect(planOf()?.steps[0]?.status).toBe('failed');
+    expect(planOf()?.steps[0]?.reason).toBe(
+      'A confirm command can only run after an explicit confirm.',
+    );
   });
 });
 
 describe('cancel keeps only the latest plan', () => {
   it('skips what has not started when the plan waits on a confirm, and a later confirm does nothing', async () => {
-    await store.getState().startPlan({
-      planId: 'l1',
+    const planL1 = await store.getState().startPlan({
       utterance: 'send then mark',
       ports: kit.ports,
       steps: [
@@ -226,8 +222,8 @@ describe('cancel keeps only the latest plan', () => {
       ],
     });
 
-    store.getState().cancelPlan({ planId: 'l1' });
-    await store.getState().confirmStep({ planId: 'l1', stepIndex: 0 });
+    await store.getState().cancelPlan({ planId: planL1 });
+    await store.getState().confirmStep({ planId: planL1, stepIndex: 0 });
 
     expect(planOf()?.status).toBe('cancelled');
     expect(planOf()?.steps.map((step) => step.status)).toEqual(['skipped', 'skipped']);
@@ -236,7 +232,6 @@ describe('cancel keeps only the latest plan', () => {
 
   it('lets the running step finish and report, and starts none after it', async () => {
     const running = store.getState().startPlan({
-      planId: 'l2',
       utterance: 'hold then mark',
       ports: kit.ports,
       steps: [
@@ -246,7 +241,7 @@ describe('cancel keeps only the latest plan', () => {
     });
     await vi.waitFor(() => expect(kit.log).toEqual([`hold:start:${B.id}`]));
 
-    store.getState().cancelPlan({ planId: 'l2' });
+    await store.getState().cancelPlan({ planId: planOf()?.id ?? '' });
     kit.release();
     await running;
 
@@ -257,7 +252,6 @@ describe('cancel keeps only the latest plan', () => {
 
   it('drops the late answer of an old plan from the screen and keeps it in the history', async () => {
     const first = store.getState().startPlan({
-      planId: 'l3',
       utterance: 'hold then mark',
       ports: kit.ports,
       steps: [
@@ -266,9 +260,9 @@ describe('cancel keeps only the latest plan', () => {
       ],
     });
     await vi.waitFor(() => expect(kit.log).toEqual([`hold:start:${B.id}`]));
+    const firstId = planOf()?.id ?? '';
 
-    await store.getState().startPlan({
-      planId: 'l4',
+    const secondId = await store.getState().startPlan({
       utterance: 'mark',
       ports: kit.ports,
       steps: [{ commandId: 'test.mark', args: { sessionId: A.id } }],
@@ -276,26 +270,25 @@ describe('cancel keeps only the latest plan', () => {
     kit.release();
     await first;
 
-    expect(planOf()?.id).toBe('l4');
+    expect(planOf()?.id).toBe(secondId);
     expect(planOf()?.steps.map((step) => step.status)).toEqual(['done']);
     expect(kit.log).toEqual([`hold:start:${B.id}`, `mark:${A.id}`, `hold:end:${B.id}`]);
     expect(
       store
         .getState()
-        .voiceHistory.map((entry) => entry.planId)
+        .voiceHistory.map((entry) => entry.id)
         .sort(),
-    ).toEqual(['l3', 'l4']);
+    ).toEqual([firstId, secondId].sort());
   });
 
   it('ignores a cancel for a plan that is not the current one', async () => {
     await store.getState().startPlan({
-      planId: 'l5',
       utterance: 'send',
       ports: kit.ports,
       steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
     });
 
-    store.getState().cancelPlan({ planId: 'old' });
+    await store.getState().cancelPlan({ planId: 'old' });
 
     expect(planOf()?.status).toBe('needs');
   });

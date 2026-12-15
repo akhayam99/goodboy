@@ -318,6 +318,18 @@ Jot a todo, a note or a reminder from the top bar, and find it again on one page
 
 [More on capture](docs/features/capture.md)
 
+<a id="the-voice-page"></a><a id="hold-to-talk"></a><a id="confirm-and-undo"></a>
+
+## Voice control
+
+Say or type what you want done, check the steps, confirm and undo.
+
+- **The Voice page**: Voice sits after Calendar in the left column, in the Go menu and in Search or run.
+- **Hold to talk**: Hold ⌥ Space anywhere in the app.
+- **Confirm and undo**: What I understood lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
+
+[More on voice control](docs/features/voice.md)
+
 <a id="report-a-bug"></a>
 
 ## Support Goodboy

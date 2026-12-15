@@ -7,7 +7,7 @@ import type { StepOutcome, TouchedId } from '../stepOutcome';
 type BaseParams = {
   readonly state: AppStore;
   readonly sessionId: SessionId;
-  readonly kind: string;
+  readonly key: string | undefined;
 };
 
 type DecideBase = {
@@ -21,11 +21,15 @@ type OutcomeParams = {
   readonly touched: ReadonlyArray<TouchedId>;
 };
 
-export const decideBaseOf = ({ state, sessionId, kind }: BaseParams): DecideBase | null => {
+export const decideBaseOf = ({ state, sessionId, key }: BaseParams): DecideBase | null => {
   const session = sessionById(state.sessions, sessionId);
   return session === undefined
     ? null
-    : { actionId: `voice:${kind}:${sessionId}`, workspaceId: session.workspaceId, sessionId };
+    : {
+        actionId: key ?? `voice:${crypto.randomUUID()}`,
+        workspaceId: session.workspaceId,
+        sessionId,
+      };
 };
 
 export const outcomeOfHandler = ({ result, touched }: OutcomeParams): StepOutcome => {

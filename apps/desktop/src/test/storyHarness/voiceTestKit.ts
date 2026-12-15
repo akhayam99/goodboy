@@ -172,6 +172,7 @@ export const voiceTestKit = ({ store, names = {}, extra = [] }: KitParams) => {
   const ports: VoicePorts = {
     commands,
     resolveArgs: resolveArgsDouble({ names }),
+    understand: async () => null,
     env,
     readScreen: () => ({ sessionId: store.getState().currentSessionId }),
   };

@@ -14,5 +14,5 @@ export const sessionLabelOf = ({ state, sessionId }: Params): string => {
     Object.values(state.archivedSessions)
       .flat()
       .find((candidate) => candidate.id === sessionId);
-  return found === undefined ? sessionId : sessionTitle({ session: found });
+  return found === undefined ? 'a session' : sessionTitle({ session: found });
 };

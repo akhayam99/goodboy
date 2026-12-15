@@ -1,49 +1,48 @@
-import type { SessionId } from '@goodboy/types';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { sendSequenceOf } from '../../companion/actions/sendSequence';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
-import { leadAgentOf } from './leadAgentOf';
+import type { LeadArgs } from './leadArgs';
+import { leadOfOtherSession } from './leadOfOtherSession';
+import { seenTextOf } from './seenTextOf';
 import { sendVoiceMessage } from './sendVoiceMessage';
 import { sessionLabelOf } from './sessionLabelOf';
 
-type SendArgs = {
-  readonly session: SessionId;
+type SendArgs = LeadArgs & {
   readonly text: string;
 };
-
-const NO_LEAD = 'This session has no Lead.';
 
 export const LEAD_SEND: AnyVoiceCommand = commandFromStoreWrite<SendArgs>({
   command: {
     id: 'lead.send',
     area: 'lead',
     page: 'anywhere',
-    args: { session: { kind: 'session' }, text: { kind: 'text' } },
+    args: { session: { kind: 'session' }, lead: { kind: 'lead' }, text: { kind: 'text' } },
     effect: 'send',
     risk: 'confirm',
     undo: 'none',
     verb: 'Send',
     phrases: {
-      it: ['chiedi al Lead', 'di al Lead di', 'scrivi al Lead'],
+      it: ['chiedi al Lead di', 'di al Lead di', 'scrivi al Lead', 'digli di'],
       en: ['tell the lead to', 'ask the lead', 'message the lead'],
     },
-    pre: ({ args, state }) =>
-      leadAgentOf({ state, sessionId: args.session }) === null
-        ? { reason: NO_LEAD }
-        : args.text.trim() === ''
-          ? { reason: 'The message is empty.' }
-          : null,
+    pre: ({ args, state }) => {
+      const other = leadOfOtherSession({ args, state });
+      if (other !== null) {
+        return other;
+      }
+      return args.text.trim() === '' ? { reason: 'The message is empty.' } : null;
+    },
+    seen: ({ args }) => ({ sendSequence: sendSequenceOf({ agentId: args.lead }) }),
     describe: ({ args, state }) =>
       `Send to the Lead of ${sessionLabelOf({ state, sessionId: args.session })}: ${args.text.trim()}`,
-    run: async ({ args, env }) => {
-      const agentId = leadAgentOf({ state: env.getState(), sessionId: args.session });
-      return agentId === null
-        ? { isOk: false, reason: NO_LEAD }
-        : sendVoiceMessage({
-            env,
-            sessionId: args.session,
-            agentId,
-            text: args.text.trim(),
-          });
-    },
+    run: async ({ args, env, seen, key }) =>
+      sendVoiceMessage({
+        env,
+        sessionId: args.session,
+        agentId: args.lead,
+        text: args.text.trim(),
+        seenVersion: seenTextOf({ seen, name: 'sendSequence' }),
+        key,
+      }),
   },
 });

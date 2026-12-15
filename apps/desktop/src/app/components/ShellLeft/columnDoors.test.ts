@@ -23,18 +23,20 @@ describe('the column doors', () => {
     expect(CONCEPT_ICONS.board).not.toBe(CONCEPT_ICONS.stageRunning);
   });
 
-  it('lists the five places in rail order, with no Home, Workflows, Impact, tool or Ports door', () => {
+  it('lists the six places in rail order, with no Home, Workflows, Impact, tool or Ports door', () => {
     expect(COLUMN_DOORS.map((entry) => entry.label)).toEqual([
       'Board',
       'Tasks',
       'Chat',
       'Calendar',
+      'Voice',
       'Accounts',
     ]);
   });
 
   it('puts every day first, then set up', () => {
     expect(COLUMN_DOORS.map((entry) => entry.group)).toEqual([
+      'daily',
       'daily',
       'daily',
       'daily',
@@ -72,15 +74,27 @@ describe('the column doors', () => {
       openWorkflows: vi.fn(),
       openNewChat: vi.fn(),
       openCalendar: vi.fn(),
+      openVoice: vi.fn(),
       openConnections: vi.fn(),
       openImpact: vi.fn(),
       openSettings: vi.fn(),
       openChangelog: vi.fn(),
     };
     openColumnDoor({ id: 'calendar', actions });
+    openColumnDoor({ id: 'voice', actions });
 
     expect(actions.openCalendar).toHaveBeenCalledOnce();
+    expect(actions.openVoice).toHaveBeenCalledOnce();
     expect(actions.openConnections).not.toHaveBeenCalled();
+  });
+
+  it('places Voice right after Calendar in the daily group', () => {
+    const ids = COLUMN_DOORS.map((entry) => entry.id);
+    const door = COLUMN_DOORS.find((entry) => entry.id === 'voice');
+
+    expect(ids.indexOf('voice')).toBe(ids.indexOf('calendar') + 1);
+    expect(door?.icon).toBe(CONCEPT_ICONS.voice);
+    expect(door?.group).toBe('daily');
   });
 
   it('draws Accounts at full weight with the plug glyph, last of the doors, in set up', () => {
@@ -92,12 +106,13 @@ describe('the column doors', () => {
     expect(door?.shortcutId).toBe('place.8');
   });
 
-  it('gives each door the place chord of its position in the rail', () => {
+  it('gives each door the place chord of its position in the rail, and Voice none', () => {
     expect(COLUMN_DOORS.map((door) => door.shortcutId)).toEqual([
       'place.2',
       'place.3',
       'place.4',
       'place.5',
+      undefined,
       'place.8',
     ]);
   });
