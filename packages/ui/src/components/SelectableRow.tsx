@@ -24,6 +24,8 @@ export type SelectableRowProps = {
   readonly role?: 'option';
   readonly ariaSelected?: boolean;
   readonly isExpanded?: boolean;
+  readonly ariaControls?: string;
+  readonly onFocus?: () => void;
   readonly tabIndex?: number;
   readonly className?: string;
   readonly selectedIconTone?: Tone;
@@ -54,6 +56,8 @@ export const SelectableRow = ({
   role,
   ariaSelected,
   isExpanded,
+  ariaControls,
+  onFocus,
   tabIndex,
   className,
   selectedIconTone,
@@ -73,6 +77,8 @@ export const SelectableRow = ({
         role={role}
         aria-selected={ariaSelected}
         aria-expanded={isExpanded}
+        aria-controls={ariaControls}
+        onFocus={onFocus}
         aria-haspopup={ariaHasPopup}
         {...dataAttributes}
         data-icon-tone={selected && selectedIconTone !== undefined ? selectedIconTone : undefined}
