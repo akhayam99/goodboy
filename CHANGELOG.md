@@ -12,6 +12,31 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.59.0
+
+You can make the window translucent with one click, and Goodboy reads a linked Figma frame itself when an agent cannot.
+
+### New
+
+#### A translucent window
+<!-- gb area=app image=translucent-window pr=2797 -->
+
+Click the drop in the top bar and the sidebar, the bars and the menus let your desktop show through. The page you read stays solid, so text keeps its contrast. Click the drop again to go back. Goodboy remembers your choice on this Mac.
+
+### Improved
+
+#### Goodboy reads a Figma frame for you
+<!-- gb area=agents pr=2796 -->
+
+When an agent's provider cannot open Figma, Goodboy reads the linked frame in its own browser and gives the Lead and every agent its text, with a picture when one can be taken. Signed out of Figma, one button opens it so you can sign in, then **Read the frame** reads it.
+
+### Fixed
+
+- Buttons, tabs, chips and search fields share one rounded shape, and selected rows read the same in light and dark. <!-- gb area=app pr=2797 -->
+- The Lead gives a task that only changes a README to the docs agent. <!-- gb area=agents pr=2798 -->
+- Escape closes a workflow suggestion as soon as it shows. <!-- gb area=workflows pr=2799 -->
+- Opening the Board no longer flashes a session that just moved to Needs you. <!-- gb area=sessions pr=2799 -->
+
 ## Goodboy v0.58.4
 
 The Lead and its agents read the Figma frame you link, every agent role does exactly what its job needs, and counters read the same everywhere.
