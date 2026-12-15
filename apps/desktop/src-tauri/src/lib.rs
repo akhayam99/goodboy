@@ -117,6 +117,7 @@ mod turn_live;
 mod turn_quiet;
 mod usage_probe;
 mod util;
+mod voice;
 mod window_close;
 mod window_heartbeat;
 mod work_ledger;
@@ -263,6 +264,12 @@ pub fn run() {
             {
                 presence.window_destroyed(window.label());
             }
+            if let Some(captures) = window
+                .app_handle()
+                .try_state::<std::sync::Arc<voice::Captures>>()
+            {
+                captures.cancel_window(window.label());
+            }
             let app = window.app_handle();
             let survivors = app
                 .windows()
@@ -345,6 +352,7 @@ pub fn run() {
             let transcribe = transcribe::start(app.handle());
             let engine = transcribe.recorder_engine();
             app.manage(transcribe);
+            app.manage(voice::start(app.handle()));
             app.manage(meeting_recorder::start_recorder(app.handle(), engine));
             app.manage(meeting_recorder::start_presence(app.handle()));
             calendar::alerts_runner::start(
@@ -444,6 +452,9 @@ pub fn run() {
             transcribe::commands::transcribe_model_cancel,
             transcribe::commands::transcribe_language,
             transcribe::commands::transcribe_set_language,
+            voice::commands::voice_capture_start,
+            voice::commands::voice_capture_stop,
+            voice::commands::voice_capture_cancel,
             editor::detect_editors,
             editor::detect_browsers,
             editor::open_in_editor,

@@ -5,7 +5,7 @@ mod events;
 mod http;
 mod link;
 mod manifest;
-mod model;
+pub(crate) mod model;
 mod offer;
 pub(crate) mod speaker_store;
 mod speakers;
