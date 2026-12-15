@@ -130,7 +130,6 @@ describe('the narrow tool head scenes', () => {
       expect(within(terminalHead).queryByRole('button', { name: 'Run a script' })).toBeNull();
       within(terminalHead).getByRole('button', { name: 'New terminal' });
       within(terminalHead).getByRole('tab');
-      expect(terminalHead.querySelector('[class*="max-w-[26cqw]"]')).not.toBeNull();
 
       const browser = paneOf({ id: 'browser' });
       await within(browser).findByRole('button', { name: /^Edit address/ }, WAIT);

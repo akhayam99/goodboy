@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { DockCellContext, DockPanelHostContext, type DockPanelHost } from '@goodboy/ui';
+import { useEffect, useState, type ContextType } from 'react';
+import { DockCellContext, DockPanelHostContext } from '@goodboy/ui';
 import type { MountId } from '@goodboy/types';
 import { BrowserPane } from '../../../../../../features/browser/components/BrowserPane';
 import { brandedId } from '../../../../../../features/history/testing/brandedId';
@@ -21,7 +21,7 @@ const PANE_CLASS =
 
 const noop = () => undefined;
 
-const HOST: DockPanelHost = {
+const HOST: NonNullable<ContextType<typeof DockPanelHostContext>> = {
   bottomKeys: [],
   isYielded: false,
   isMaximized: false,

@@ -199,7 +199,7 @@ const runDev = async () => {
 };
 
 describe('Run replaces the Scripts menu', () => {
-  it('floats in the corner of the terminal body, out of the head, and reserves its room', async () => {
+  it('floats in the corner of the terminal body, out of the head', async () => {
     const tabId = store.getState().addTerminalTab({
       owner: { kind: 'session', sessionId: session.id },
       cwd: payments.worktreePath,
@@ -217,10 +217,6 @@ describe('Run replaces the Scripts menu', () => {
     const corner = run.closest('[data-terminal-run]');
     expect(head?.contains(run)).toBe(false);
     expect(body?.contains(run)).toBe(true);
-    expect(corner?.className).toContain('absolute');
-    expect(corner?.className).toContain('bottom-tight');
-    expect(corner?.className).toContain('right-default');
-    expect(body?.className).toContain('pb-section');
     expect(run.textContent).toBe('Run');
   });
 

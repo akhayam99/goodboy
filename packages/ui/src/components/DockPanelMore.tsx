@@ -15,8 +15,6 @@ type Props = {
 
 export const DockPanelMore = ({ entries }: Props) => {
   const dropdown = useDropdown({
-    side: 'bottom',
-    align: 'end',
     width: 'min-w-[200px]',
     maxWidth: MENU_MAX_WIDTH,
     expectedHeight: 120,

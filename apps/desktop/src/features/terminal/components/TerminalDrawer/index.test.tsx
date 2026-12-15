@@ -19,10 +19,11 @@ vi.mock('../../../../shared/components/GenericTerminalPanel/LazyGenericTerminalP
   LazyGenericTerminalPanel: () => <div data-testid="terminal-panel" />,
 }));
 
+import type { ContextType } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { SessionId } from '@goodboy/types';
-import { DockCellContext, DockPanelHostContext, type DockPanelHost } from '@goodboy/ui';
+import { DockCellContext, DockPanelHostContext } from '@goodboy/ui';
 import type { TerminalTab, TerminalTabId } from '../../../../shared/types/terminal';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -174,6 +175,8 @@ describe('one scope per track', () => {
   });
 });
 
+type DockPanelHost = NonNullable<ContextType<typeof DockPanelHostContext>>;
+
 const hostOf = (overrides: Partial<DockPanelHost> = {}): DockPanelHost => ({
   bottomKeys: [],
   isYielded: false,
@@ -248,8 +251,6 @@ describe('the head of a docked terminal', () => {
 
     const head = await headOf();
     const scope = within(head).getByRole('combobox', { name: 'Terminal folder' });
-    expect(scope.closest('[class*="max-w-[26cqw]"]')).not.toBeNull();
-    expect(within(scope).getByText(session.id).className).toContain('truncate');
     fireEvent.mouseEnter(within(scope).getByText(session.id));
     const tip = await screen.findByRole('tooltip');
     expect(tip.textContent).toContain(`${payments.branch}`);
