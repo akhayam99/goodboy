@@ -7,7 +7,8 @@ Run them side by side and let Goodboy pick the right model and effort for every 
 
 **Download for** [**macOS**](https://github.com/akhayam99/goodboy/releases/latest) &nbsp;&bull;&nbsp; [**Linux**](https://github.com/akhayam99/goodboy/releases/latest)
 
-Free, with no account. Nothing is pushed until you say so.
+One goal in, a reviewed branch out. Free, with no account.<br>
+Goodboy pushes nothing until you say so. The app has no servers of ours.
 
 <a href="https://goodboy-ai.dev"><img src="./docs/readme/readme-hero-dark.webp" width="100%" alt="A Harborline session: the Lead runs three agents on one task, tests run below and the changes sit on the right"></a>
 
@@ -22,7 +23,7 @@ Free, with no account. Nothing is pushed until you say so.
 
 ## What it does
 
-You give Goodboy a goal and you get back a reviewed branch. It runs the coding agents you already pay for, Claude Code, Codex, Cursor, Gemini and more, on your own plans or on local models. GitHub, GitLab, Bitbucket, Jira, Linear, Sentry and Slack sit beside them. [Docs →](./docs/providers.md)
+Goodboy runs the coding agents you already pay for, Claude Code, Codex, Cursor, Gemini and more, on your own plans or on local models. GitHub, GitLab, Bitbucket, Jira, Linear, Sentry and Slack sit beside them. [Docs →](./docs/providers.md)
 
 ### The Lead
 
