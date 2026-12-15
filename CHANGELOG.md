@@ -437,7 +437,7 @@ You can now pick Cursor in Chat or in a session's Ask, read-only. Goodboy picks 
 
 ### Fixed
 
-- Fixed opening a calendar event with a guest from your Contacts. <!-- gb area=app -->
+- Fixed a calendar event with a guest from your Contacts failing to open. <!-- gb area=app -->
 - Fixed a Cursor answer that read files before replying showing its text more than once. <!-- gb area=providers -->
 
 ## Goodboy v0.56.0
@@ -1008,7 +1008,7 @@ A newly paired iPhone can reply and approve, but merging pull requests stays off
 - Fixed the terminal not typing accented letters. <!-- gb area=app pr=2629 -->
 - Fixed the terminal ignoring Option and Command arrows. <!-- gb area=app pr=2629 -->
 - Fixed full screen programs in the terminal looking broken after a tab switch. <!-- gb area=app pr=2629 -->
-- Fixed git, editor and script commands failing on unusual branch names and paths. <!-- gb area=app pr=2635 -->
+- Fixed git, editor and script commands handling unusual branch names and paths unsafely. <!-- gb area=app pr=2635 -->
 - Fixed the places in the left rail sitting at uneven gaps. <!-- gb area=app pr=2640 -->
 
 ## Goodboy v0.50.1
