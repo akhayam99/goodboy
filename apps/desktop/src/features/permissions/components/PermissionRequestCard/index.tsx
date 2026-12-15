@@ -13,10 +13,10 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { TranscriptShell } from '../../../chat/components/TranscriptShell';
 import { AppMenuList } from '../../../actions/AppMenuList';
 import { formatRequestInput } from '../../formatRequestInput';
-import { AgentComposer } from '../../../../shared/components/AgentComposer';
 import { useAgentFiles } from '../../../../shared/hooks/useAgentFiles';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
+import { DenyReasonPanel } from './DenyReasonPanel';
 import { PermissionDockAsk } from './PermissionDockAsk';
 import { askedCommandOf } from './askedCommandOf';
 import { usePermissionAsk } from '../../hooks/usePermissionAsk';
@@ -136,37 +136,15 @@ export const PermissionRequestCard = ({
             />
           )}
           {overflowView === 'denyReason' && (
-            <div className="flex flex-col gap-tight p-default">
-              <AgentComposer
-                kind="document"
-                label="Why you deny it"
-                text={denyReason}
-                onTextChange={setDenyReason}
-                attach="files"
-                files={denyFiles}
-                placeholder="Say why, so it doesn't try again this way"
-                minRows={2}
-                maxRows={4}
-                className="w-full bg-elevated"
-                textClassName="text-meta"
-              />
-              <div className="flex justify-end gap-2">
-                <Button variant="ghost" size="sm" disabled={ask.isBusy} onClick={closeOverflow}>
-                  Cancel
-                </Button>
-                <Button
-                  variant="ghost-danger"
-                  size="sm"
-                  disabled={ask.isBusy}
-                  isBusy={ask.pending === 'deny'}
-                  onClick={() =>
-                    ask.deny({ reason: denyReason, attachments: denyFiles.attachments })
-                  }
-                >
-                  Deny
-                </Button>
-              </div>
-            </div>
+            <DenyReasonPanel
+              reason={denyReason}
+              files={denyFiles}
+              isBusy={ask.isBusy}
+              isDenying={ask.pending === 'deny'}
+              onReasonChange={setDenyReason}
+              onCancel={closeOverflow}
+              onDeny={() => ask.deny({ reason: denyReason, attachments: denyFiles.attachments })}
+            />
           )}
         </AnchoredPopover>
       )}
