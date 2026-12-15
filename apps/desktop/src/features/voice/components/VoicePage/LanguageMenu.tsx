@@ -19,7 +19,9 @@ export const LanguageMenu = () => {
     label: languageNameOf({ code }) ?? code,
     hint: code === 'auto' && detectedName !== null ? `last ${detectedName}` : null,
     isActive: code === choice,
-    onSelect: () => useAppStore.getState().setVoiceLanguage({ choice: code }),
+    onSelect: () => {
+      void useAppStore.getState().setVoiceLanguage({ choice: code });
+    },
   }));
   return (
     <OverflowMenu

@@ -3,6 +3,7 @@ import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { cancelPlan } from './cancelPlan';
 import { confirmStep } from './confirmStep';
 import { createHeardActions } from './heardActions';
+import { createLanguageActions } from './languageActions';
 import { loadVoiceHistory } from './loadVoiceHistory';
 import { pickCandidate } from './pickCandidate';
 import { createPlanPorts } from './planPorts';
@@ -26,6 +27,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     retryHistoryEntry: retryHistoryEntry({ get }),
     loadVoiceHistory: loadVoiceHistory({ set, get }),
     ...createHeardActions({ set }),
+    ...createLanguageActions({ set, get }),
   };
 };
 export { voiceInitialState } from './state';

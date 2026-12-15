@@ -4,7 +4,7 @@ import type {
   HearPartialParams,
   ListenParams,
   SetFn,
-  SetVoiceLanguageParams,
+  SetVoiceLevelParams,
   SetVoiceMicParams,
 } from './types';
 
@@ -44,6 +44,7 @@ export const createHeardActions = ({ set }: Deps) => ({
   voiceListen: ({ captureId }: ListenParams): void => {
     set({
       voiceMic: 'listening',
+      voiceLevel: 0,
       voiceHeard: {
         id: crypto.randomUUID(),
         captureId,
@@ -95,9 +96,9 @@ export const createHeardActions = ({ set }: Deps) => ({
     }));
   },
   setVoiceMic: ({ mic }: SetVoiceMicParams): void => {
-    set({ voiceMic: mic });
+    set(mic === 'listening' ? { voiceMic: mic } : { voiceMic: mic, voiceLevel: 0 });
   },
-  setVoiceLanguage: ({ choice }: SetVoiceLanguageParams): void => {
-    set((state) => ({ voiceLanguage: { ...state.voiceLanguage, choice } }));
+  setVoiceLevel: ({ level }: SetVoiceLevelParams): void => {
+    set((state) => (state.voiceMic === 'listening' ? { voiceLevel: level } : {}));
   },
 });

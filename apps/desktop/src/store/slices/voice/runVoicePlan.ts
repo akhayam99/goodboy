@@ -190,7 +190,17 @@ const recordDone = ({
   if (!outcome.isOk) {
     return;
   }
-  const undoId = registerUndo({ get, command, outcome, text, stackIdsBefore, ports: run.ports });
+  const undoId = registerUndo({
+    set,
+    get,
+    planId,
+    index,
+    command,
+    outcome,
+    text,
+    stackIdsBefore,
+    ports: run.ports,
+  });
   const inverse =
     typeof command.undo === 'object' && outcome.inverse !== undefined
       ? { commandId: command.undo.inverse, args: outcome.inverse.args }

@@ -31,6 +31,10 @@ export type SetVoiceMicParams = {
   readonly mic: VoiceMic;
 };
 
+export type SetVoiceLevelParams = {
+  readonly level: number;
+};
+
 export type SetVoiceLanguageParams = {
   readonly choice: VoiceLanguageChoice;
 };
