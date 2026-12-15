@@ -14,10 +14,12 @@ type Deps = {
 
 export const startPlan =
   ({ set, get, latest, planPorts }: Deps) =>
-  async ({ planId, utterance, steps, ports }: StartPlanParams): Promise<void> => {
+  async ({ utterance, steps, ports }: StartPlanParams): Promise<string> => {
+    const planId = crypto.randomUUID();
     const claim = latest.claim({ key: PLAN_KEY });
     const run = { ports, isCurrent: claim.isCurrent };
     planPorts.save({ planId, run });
     seedPlan({ set, planId, utterance, steps, screen: ports.readScreen() });
-    await runVoicePlan({ set, get, planId, fromIndex: 0, isSingle: false, run });
+    await runVoicePlan({ set, get, planId, fromIndex: 0, run });
+    return planId;
   };

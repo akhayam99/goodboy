@@ -28,7 +28,7 @@ use tauri::AppHandle;
 
 pub(crate) use recorder::Recorder;
 
-fn platform_backend() -> Arc<dyn capture::CaptureBackend> {
+pub(crate) fn platform_backend() -> Arc<dyn capture::CaptureBackend> {
     #[cfg(target_os = "macos")]
     {
         Arc::new(mac_backend::MacBackend)

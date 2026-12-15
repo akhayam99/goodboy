@@ -24,5 +24,5 @@ export const confirmStep =
       index: stepIndex,
       patch: { status: 'waiting', pending: null, isConfirmed: true },
     });
-    await runVoicePlan({ set, get, planId, fromIndex: stepIndex, isSingle: false, run });
+    await runVoicePlan({ set, get, planId, fromIndex: stepIndex, run });
   };

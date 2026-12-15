@@ -1,0 +1,213 @@
+// @vitest-environment happy-dom
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../../store/storyHarness';
+import type { CommandError } from '../../../../shared/lib/invokeCommand';
+import type { VoiceLanguage } from '../../voiceTypes';
+import { useVoiceTalkKey } from '.';
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('../../../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
+
+const callsTo = (command: string): ReadonlyArray<unknown> =>
+  storySpies.tauriInvoke.mock.calls.filter((call) => call[0] === command).map((call) => call[1]);
+
+const settle = async (): Promise<void> => {
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+};
+
+const keyDown = (init: KeyboardEventInit = {}): void => {
+  window.dispatchEvent(
+    new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true, ...init }),
+  );
+};
+
+const keyUp = (init: KeyboardEventInit = {}): void => {
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true, ...init }));
+};
+
+type MountParams = {
+  readonly isEnabled?: boolean;
+  readonly language?: VoiceLanguage;
+};
+
+const faults: CommandError[] = [];
+
+const mount = ({ isEnabled = true, language = 'it' }: MountParams = {}) =>
+  renderHook(
+    (props: Required<MountParams>) =>
+      useVoiceTalkKey({
+        windowLabel: 'main',
+        language: props.language,
+        isEnabled: props.isEnabled,
+        onFault: ({ error }) => faults.push(error),
+      }),
+    { initialProps: { isEnabled, language } },
+  );
+
+beforeEach(() => {
+  resetStorySpies();
+  faults.length = 0;
+  stubStoryInvoke({
+    voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
+    voice_capture_stop: () => null,
+    voice_capture_cancel: () => null,
+  });
+});
+
+describe('useVoiceTalkKey', () => {
+  it('starts the capture of its own window on key down and stops that capture on key up', async () => {
+    mount();
+    keyDown();
+    await settle();
+    keyUp();
+    await settle();
+
+    expect(callsTo('voice_capture_start')).toEqual([{ windowLabel: 'main', language: 'it' }]);
+    expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
+  });
+
+  it('opens one capture however long the key repeats', async () => {
+    mount();
+    keyDown();
+    keyDown({ repeat: true });
+    keyDown({ repeat: true });
+    await settle();
+
+    expect(callsTo('voice_capture_start')).toHaveLength(1);
+  });
+
+  it('reads the language at the moment of the press', async () => {
+    const { rerender } = mount({ language: 'it' });
+    rerender({ isEnabled: true, language: 'de' });
+    keyDown();
+    await settle();
+
+    expect(callsTo('voice_capture_start')).toEqual([{ windowLabel: 'main', language: 'de' }]);
+  });
+
+  it('stops the capture when the key comes up before the mic has opened', async () => {
+    let open: (value: { captureId: string }) => void = () => undefined;
+    stubStoryInvoke({
+      voice_capture_start: () =>
+        new Promise((resolve) => {
+          open = resolve;
+        }),
+      voice_capture_stop: () => null,
+    });
+    mount();
+    keyDown();
+    keyUp();
+    await settle();
+
+    expect(callsTo('voice_capture_stop')).toEqual([]);
+
+    open({ captureId: 'voice-capture-7' });
+    await settle();
+
+    expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-7' }]);
+  });
+
+  it('stops when the window loses focus while the key is held', async () => {
+    mount();
+    keyDown();
+    await settle();
+    window.dispatchEvent(new Event('blur'));
+    await settle();
+
+    expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
+  });
+
+  it('stops when the option key comes up first', async () => {
+    mount();
+    keyDown();
+    await settle();
+    keyUp({ code: 'AltLeft', key: 'Alt', altKey: false });
+    await settle();
+
+    expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
+  });
+
+  it('reports a denied mic with its kind, stops nothing, and lets the next press try again', async () => {
+    stubStoryInvoke({
+      voice_capture_start: () => {
+        throw { kind: 'denied', message: 'the microphone is blocked for Goodboy' };
+      },
+    });
+    mount();
+    keyDown();
+    await settle();
+    keyUp();
+    await settle();
+
+    expect(faults.map((fault) => fault.kind)).toEqual(['denied']);
+    expect(callsTo('voice_capture_stop')).toEqual([]);
+
+    stubStoryInvoke({
+      voice_capture_start: () => ({ captureId: 'voice-capture-2' }),
+      voice_capture_stop: () => null,
+    });
+    keyDown();
+    await settle();
+    keyUp();
+    await settle();
+
+    expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-2' }]);
+  });
+
+  it('reports a window that is not the mic owner as busy', async () => {
+    stubStoryInvoke({
+      voice_capture_start: () => {
+        throw { kind: 'busy_in_other_window', message: 'another window is using the microphone' };
+      },
+    });
+    mount();
+    keyDown();
+    await settle();
+
+    expect(faults.map((fault) => fault.kind)).toEqual(['busy_in_other_window']);
+  });
+
+  it('reports a stop that Rust refuses', async () => {
+    stubStoryInvoke({
+      voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
+      voice_capture_stop: () => {
+        throw { kind: 'unknown_capture', message: 'this capture is not live' };
+      },
+    });
+    mount();
+    keyDown();
+    await settle();
+    keyUp();
+    await settle();
+
+    expect(faults.map((fault) => fault.kind)).toEqual(['unknown_capture']);
+  });
+
+  it('cancels a capture that is live when the window lets go of the key handler', async () => {
+    const { unmount } = mount();
+    keyDown();
+    await settle();
+    unmount();
+    await settle();
+
+    expect(callsTo('voice_capture_cancel')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(callsTo('voice_capture_stop')).toEqual([]);
+  });
+
+  it('does nothing while it is off, and after it is unmounted', async () => {
+    const { unmount } = mount({ isEnabled: false });
+    keyDown();
+    await settle();
+    unmount();
+    keyDown();
+    await settle();
+
+    expect(callsTo('voice_capture_start')).toEqual([]);
+  });
+});

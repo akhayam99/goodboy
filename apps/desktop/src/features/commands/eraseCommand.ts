@@ -39,7 +39,7 @@ export const eraseCommand = <A>({ command }: Params<A>): AnyVoiceCommand => {
         }),
     describe: ({ args, state }) => {
       const typed = typedOf({ args });
-      return typed === null ? command.id : command.describe({ args: typed, state });
+      return typed === null ? 'Unknown command' : command.describe({ args: typed, state });
     },
     run: async ({ args, env }) => {
       const typed = typedOf({ args });

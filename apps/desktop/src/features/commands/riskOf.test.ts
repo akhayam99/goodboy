@@ -8,6 +8,7 @@ import { riskOf } from './riskOf';
 import type { AnyVoiceCommand } from './voiceCommand';
 
 type Shape = {
+  readonly id?: string;
   readonly effect: CommandEffect;
   readonly risk?: CommandRisk;
   readonly undo?: CommandUndo;
@@ -15,12 +16,13 @@ type Shape = {
 };
 
 const commandOf = ({
+  id = 'test.command',
   effect,
   risk = 'read',
   undo = 'none',
   source = { kind: 'store' },
 }: Shape): AnyVoiceCommand => ({
-  id: 'test.command',
+  id,
   area: 'test',
   page: 'anywhere',
   args: {},
@@ -84,6 +86,43 @@ describe('riskOf', () => {
       'reversible',
     );
   });
+
+  it.each([
+    'mount.push',
+    'mount.createPullRequest',
+    'pullRequest.merge',
+    'pullRequest.mergeWhenGreen',
+    'pullRequest.close',
+    'branch.delete',
+    'artifact.deletePermanently',
+    'commit.remove',
+    'lead.send',
+    'lead.answer',
+    'lead.raiseBudget',
+    'agent.message',
+    'lead.allow',
+    'git.forcePush',
+  ])('floors %s at confirm even when declared as an undoable write', (id) => {
+    const source: CommandSource = {
+      kind: 'action',
+      actionId: id,
+      traits: { group: 'act', hasConfirm: false, isUndoable: true },
+    };
+
+    expect(riskOf({ command: commandOf({ id, effect: 'write', undo: 'toast', source }) })).toBe(
+      'confirm',
+    );
+    expect(riskOf({ command: commandOf({ id, effect: 'write', undo: 'toast' }) })).toBe('confirm');
+  });
+
+  it.each(['session.archive', 'session.rename', 'session.pin', 'theme.set'])(
+    'leaves %s reversible',
+    (id) => {
+      expect(riskOf({ command: commandOf({ id, effect: 'write', undo: 'toast' }) })).toBe(
+        'reversible',
+      );
+    },
+  );
 });
 
 type SourceParams = {

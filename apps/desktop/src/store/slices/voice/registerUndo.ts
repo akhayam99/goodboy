@@ -26,12 +26,17 @@ export const registerUndo = ({
   }
   if (command.undo === 'toast') {
     const added = get().undoStack.filter((entry) => !stackIdsBefore.includes(entry.id));
-    return added.at(-1)?.id ?? null;
+    return added.length === 1 ? (added[0]?.id ?? null) : null;
   }
   const { inverse: inverseId } = command.undo;
   const inverse = ports.commands.find((candidate) => candidate.id === inverseId);
   const args = outcome.inverse?.args;
-  if (inverse === undefined || args === undefined || riskOf({ command: inverse }) === 'confirm') {
+  if (
+    inverse === undefined ||
+    args === undefined ||
+    inverse.confirmNow !== undefined ||
+    riskOf({ command: inverse }) === 'confirm'
+  ) {
     return null;
   }
   return get().undoable({
