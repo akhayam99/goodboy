@@ -663,7 +663,7 @@
     "apps/desktop/src/features/permissions/components/PermissionDecisionCard/index.tsx": 3,
     "apps/desktop/src/features/permissions/components/PermissionModePicker/index.tsx": 4,
     "apps/desktop/src/features/permissions/components/PermissionRecordLine/index.tsx": 3,
-    "apps/desktop/src/features/permissions/components/PermissionRequestCard/index.tsx": 4,
+    "apps/desktop/src/features/permissions/components/PermissionRequestCard/index.tsx": 3,
     "apps/desktop/src/features/permissions/components/PermissionRequestCard/PermissionDockAsk.tsx": 3,
     "apps/desktop/src/features/permissions/components/PermissionsSettings/ProviderSupportTable.tsx": 1,
     "apps/desktop/src/features/permissions/components/PermissionsSettings/RecentDecisions.tsx": 1,

@@ -38,7 +38,7 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/workspace-chat/components/TurnIntoWorkPanel/index.tsx': ['document'],
   'features/auto/adopt/MoveToAutoPanel.tsx': ['document'],
   'shared/components/StartHint.tsx': ['document'],
-  'features/permissions/components/PermissionRequestCard/index.tsx': ['document'],
+  'features/permissions/components/PermissionRequestCard/DenyReasonPanel.tsx': ['document'],
   'features/integrations/components/LaunchSessionPanel/index.tsx': ['document'],
   'features/work/sendToLead/PickToLeadField.tsx': ['message'],
   'features/session/ask/components/WorkspaceAskPane/index.tsx': ['message'],
