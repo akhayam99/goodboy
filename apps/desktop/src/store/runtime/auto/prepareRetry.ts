@@ -276,6 +276,7 @@ export const prepareRetry = async ({
     replaces: null,
     shouldConfirm: child.shouldConfirm || original.request['confirm'] === true,
     isMergeAsked: original.request['merge'] === true,
+    isUserAsked: false,
     step: textFieldOf({ source: original.request, key: 'step' }),
   };
   return { kind: 'resolve', child: synthetic, original, continueWith };

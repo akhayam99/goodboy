@@ -11,7 +11,7 @@
 
 Claude's Auto lead uses `--permission-mode default` at every session mode but
 Full access, where it uses `bypassPermissions`, with
-`--tools Read` and explicit shell and write denies
+`--tools Grep,Glob` (`Read` joins them only on a turn with an attached file) and explicit shell and write denies
 (`effective_permission_mode` in `providers/cli_args.rs`). Other Claude read-only
 roles keep plan mode, except a role whose capability row grants commands (scout,
 reviewer, scribe): it runs in `default` mode with a Bash allow list
@@ -67,6 +67,16 @@ that starts its first steps. `hold` is the last block of its turn.
   Lead turn after it. The app decides it from the stored facts, `parseDelegateSpec`
   reads no `solo` flag, and `crew_too_big` refuses a Planner or Reviewer beside
   it ([auto.md](../auto.md#the-leads-model-and-tools)).
+- `userAsked` (`true`) marks a Reviewer the user asked for in their latest message.
+  The app checks the flag against that message (`isReviewAskedIn`, read from the
+  `user` outbox rows by `latestUserTextOf`), so a Lead cannot lift the floor by
+  writing it. A `model` the latest message names (`isModelNamedIn`, spaces and
+  dashes ignored, so "Fable 5.2" is `fable-5.2`) runs as written: the child is
+  routed with `isModelNamed`, the writer family rule and the weight of the
+  request do not apply to it, and when that model cannot run the delegate is
+  refused `no_provider` with the model named. The refusal tells the Lead to
+  say so to the user and never to pick another model
+  ([providers/routing.md](../providers/routing.md#a-model-the-user-names)).
 - `title` is in [children.md](children.md#names); `replaces` and `decisions` in
   [returns.md](returns.md); `facts` in
   [roles.md](roles.md#branch-facts-for-a-scout); `forQuestion` in

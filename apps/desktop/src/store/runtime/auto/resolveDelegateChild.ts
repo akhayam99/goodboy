@@ -46,6 +46,9 @@ import { inputsOf } from './resolveChild/inputsOf';
 import { refuse } from './resolveChild/refuse';
 import { reviseTargetOf, type ReviseTarget } from './resolveChild/reviseTargetOf';
 import { userWordsOf } from './resolveChild/userWordsOf';
+import { latestUserTextOf } from './resolveChild/latestUserTextOf';
+import { isModelNamedByUser } from './resolveChild/isModelNamedByUser';
+import { isReviewAskedByUser } from './resolveChild/isReviewAskedByUser';
 
 export type ResolveDelegateChildParams = Readonly<{
   ctx: AgentVerbContext;
@@ -211,8 +214,26 @@ export const resolveDelegateChild = async ({
       message: roleNarrowerMessage({ fit, chosen: role }),
     });
   }
-  if (role === 'reviewer' && revise === null && retry === null && continueWith === null) {
-    const review = await reviewGateRefusalOf({ ctx, tree, isBatchWithWriter });
+  const userText =
+    child.isUserAsked || child.model !== null ? await latestUserTextOf({ ctx, tree }) : null;
+  const isModelNamed = isModelNamedByUser({ child, userText });
+  const isReviewExempt = isReviewAskedByUser({ child, userText }) || isModelNamed;
+  if (
+    role === 'reviewer' &&
+    revise === null &&
+    retry === null &&
+    continueWith === null &&
+    !isReviewExempt
+  ) {
+    const review = await reviewGateRefusalOf({
+      ctx,
+      tree,
+      sessionId: grant.sessionId,
+      isBatchWithWriter,
+      task: child.task,
+      mountId: child.mount,
+      mounts,
+    });
     if (review !== null) {
       return refuse({ slot, code: 'review_small', message: review });
     }
@@ -318,6 +339,7 @@ export const resolveDelegateChild = async ({
     writerFamily,
     failedStarts,
     ...(child.ignoredEffort !== undefined && { ignoredEffort: child.ignoredEffort }),
+    ...(isModelNamed && { isModelNamed }),
     ...(notedNoAccess.length > 0 && { notedNoAccess }),
   });
   if (routing.kind === 'blocked') {
