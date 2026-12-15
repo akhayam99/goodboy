@@ -311,6 +311,7 @@ export type PerformHostActionParams = Readonly<{
   mountId: string;
   action: HostAction;
   key: string;
+  isConfirmed?: boolean;
 }>;
 
 export type TurnOnAutoMergeParams = Readonly<{

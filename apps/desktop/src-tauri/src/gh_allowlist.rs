@@ -70,6 +70,23 @@ fn is_slug(value: &str) -> bool {
     }
 }
 
+fn is_branch_name(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 255
+        && !value.starts_with(['-', '/', '.'])
+        && !value.ends_with(['/', '.'])
+        && !value.ends_with(".lock")
+        && !value.contains("..")
+        && !value.contains("//")
+        && !value.contains("/.")
+        && !value.contains(".lock/")
+        && value.chars().all(|c| is_word_char(c) || c == '/')
+}
+
+fn is_base_field(value: &str) -> bool {
+    value.strip_prefix("base=").is_some_and(is_branch_name)
+}
+
 fn is_sha(value: &str) -> bool {
     (7..=64).contains(&value.len()) && value.chars().all(|c| c.is_ascii_hexdigit())
 }
@@ -117,6 +134,7 @@ fn slot_matches(slot: &str, value: &str) -> bool {
         "slug" => is_slug(value),
         "word" => is_word(value),
         "sha" => is_sha(value),
+        "basefield" => is_base_field(value),
         "fields" => is_fields(value),
         "ref" => is_ref(value),
         "text" => !value.contains('\0'),
@@ -147,12 +165,19 @@ fn consume_slot(slot: &str, rest: &str) -> Option<usize> {
             let len = word_len(rest);
             (len > 0).then_some(len)
         }
+        "branch" => {
+            let len = rest
+                .chars()
+                .take_while(|c| is_word_char(*c) || *c == '/')
+                .count();
+            is_branch_name(&rest[..len]).then_some(len)
+        }
         _ => None,
     }
 }
 
 fn is_template_slot(name: &str) -> bool {
-    matches!(name, "number" | "sha" | "slug" | "word" | "ref")
+    matches!(name, "number" | "sha" | "slug" | "word" | "ref" | "branch")
 }
 
 fn template_matches(template: &str, value: &str) -> bool {
@@ -625,10 +650,87 @@ mod tests {
                 "-F",
                 "threadId=PRT_1",
             ]),
+            argv(&[
+                "api",
+                "repos/acme/ledger-core/pulls/12",
+                "-X",
+                "PATCH",
+                "-f",
+                "base=release/1.2",
+            ]),
+            argv(&[
+                "api",
+                "repos/acme/ledger-core/git/refs/heads/feat/old-ledger",
+                "-X",
+                "DELETE",
+            ]),
         ];
         for args in callers {
             assert_eq!(check_args(&args), Ok(()), "{args:?}");
         }
+    }
+
+    #[test]
+    fn retargeting_and_deleting_a_branch_take_only_their_own_shape() {
+        let patch = |field: &str| {
+            argv(&[
+                "api",
+                "repos/acme/ledger-core/pulls/12",
+                "-X",
+                "PATCH",
+                "-f",
+                field,
+            ])
+        };
+        assert_eq!(check_args(&patch("base=main")), Ok(()));
+        for field in [
+            "title=New",
+            "state=closed",
+            "base=",
+            "base=../main",
+            "base=-main",
+            "base=main/",
+            "base=ma in",
+        ] {
+            assert!(check_args(&patch(field)).is_err(), "{field}");
+        }
+        assert!(check_args(&argv(&[
+            "api",
+            "repos/acme/ledger-core/pulls/12",
+            "-f",
+            "base=main"
+        ]))
+        .is_err());
+        assert!(check_args(&argv(&[
+            "api",
+            "repos/acme/ledger-core/pulls/12",
+            "-X",
+            "PUT",
+            "-f",
+            "base=main"
+        ]))
+        .is_err());
+        let delete = |path: &str| argv(&["api", path, "-X", "DELETE"]);
+        assert_eq!(
+            check_args(&delete("repos/acme/ledger-core/git/refs/heads/old")),
+            Ok(())
+        );
+        for path in [
+            "repos/acme/ledger-core/git/refs/heads/",
+            "repos/acme/ledger-core/git/refs/heads/../main",
+            "repos/acme/ledger-core/git/refs/heads/-x",
+            "repos/acme/ledger-core/git/refs/tags/v1",
+            "repos/acme/ledger-core/git/refs/heads/a b",
+            "repos/acme/ledger-core/git/refs/heads/x.lock",
+            "repos/acme/ledger-core/issues/7",
+        ] {
+            assert!(check_args(&delete(path)).is_err(), "{path}");
+        }
+        assert!(check_args(&argv(&[
+            "api",
+            "repos/acme/ledger-core/git/refs/heads/old"
+        ]))
+        .is_err());
     }
 
     #[test]
@@ -722,7 +824,7 @@ mod tests {
             argv(&["pr", "list", "--state", "weird"]),
             argv(&[
                 "api",
-                "repos/acme/ledger-core/git/refs/heads/main",
+                "repos/acme/ledger-core/git/refs/tags/v1",
                 "-X",
                 "DELETE",
             ]),
