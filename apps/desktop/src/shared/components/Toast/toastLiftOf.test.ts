@@ -16,6 +16,18 @@ describe('toastLiftOf', () => {
     ).toBeNull();
   });
 
+  it('keeps the toast at the bottom when the composer only grazes the column', () => {
+    expect(
+      toastLiftOf({ ...BASE, composer: { left: 300, right: 1074, top: 780, bottom: 880 } }),
+    ).toBeNull();
+  });
+
+  it('keeps the toast at the bottom when the composer only grazes the right edge of the column', () => {
+    expect(
+      toastLiftOf({ ...BASE, composer: { left: 1395, right: 1600, top: 780, bottom: 880 } }),
+    ).toBeNull();
+  });
+
   it('keeps the toast at the bottom when the composer starts right of the column', () => {
     expect(
       toastLiftOf({ ...BASE, composer: { left: 1430, right: 1600, top: 780, bottom: 880 } }),
