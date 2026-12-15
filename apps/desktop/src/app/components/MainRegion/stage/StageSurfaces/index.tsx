@@ -39,7 +39,12 @@ export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
   const rects = paneRectsOf({ tree: shown, width: size.width, height: size.height });
   const gutters = paneGuttersOf({ tree: shown, width: size.width, height: size.height });
   return (
-    <div ref={size.ref} data-stage-surfaces="" className="relative h-full w-full min-h-0 min-w-0">
+    <div
+      ref={size.ref}
+      data-stage-surfaces=""
+      data-stage-cells={tree === null ? undefined : ''}
+      className="relative h-full w-full min-h-0 min-w-0"
+    >
       {ids.map((id) => {
         const rect = rects.find((candidate) => candidate.id === id);
         const isCell = rect !== undefined && tree !== null;

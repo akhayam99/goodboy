@@ -357,6 +357,12 @@ beside, stacking, swapping, resizing, maximizing, closing and Undo never remount
 a surface: transcript scroll and composer focus stay. A test counts mounts
 through all of them (`StageSurfaces/index.test.tsx`).
 
+With two cells or more each cell is its own sheet (`bg-sheet`, rounded, framed)
+and the page sheet around them steps aside, so the gap between cells shows the
+shell, glass included. `StageSurfaces` sets `data-stage-cells` and `AppShell`
+drops the outer sheet's fill, frame and shadow while it is inside. A single
+session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx`).
+
 - Limits: 400 px wide and 320 px high at least per cell, three in a row, two in a
   column, four in all. A drop that breaks a limit is refused with a sentence.
 - Focus is `currentSessionId`: the focused cell is the leaf with that id. Tools
