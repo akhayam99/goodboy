@@ -455,6 +455,7 @@ pub fn run() {
             voice::commands::voice_capture_start,
             voice::commands::voice_capture_stop,
             voice::commands::voice_capture_cancel,
+            voice::commands::voice_mic_permission,
             editor::detect_editors,
             editor::detect_browsers,
             editor::open_in_editor,

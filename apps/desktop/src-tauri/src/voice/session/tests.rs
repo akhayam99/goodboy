@@ -9,7 +9,7 @@ use crate::transcribe::link::CommandRequest;
 use crate::voice::error::VoiceError;
 use crate::voice::ports::{VoiceEvents, VoiceSpeech};
 use crate::voice::types::{
-    MicState, Readiness, Spoken, TranscriptPayload, Unheard, MAX_CAPTURE_SAMPLES,
+    level_of, MicState, Readiness, Spoken, TranscriptPayload, Unheard, MAX_CAPTURE_SAMPLES,
     MAX_MUTED_INTERVALS, MAX_VOCABULARY_WORDS,
 };
 
@@ -121,6 +121,7 @@ impl VoiceSpeech for FakeSpeech {
 struct Recorded {
     transcripts: Mutex<Vec<(String, TranscriptPayload)>>,
     states: Mutex<Vec<(String, MicState)>>,
+    levels: Mutex<Vec<(String, f32)>>,
 }
 
 impl VoiceEvents for Recorded {
@@ -136,6 +137,13 @@ impl VoiceEvents for Recorded {
             .lock()
             .unwrap()
             .push((window_label.to_string(), state));
+    }
+
+    fn level(&self, window_label: &str, level: f32) {
+        self.levels
+            .lock()
+            .unwrap()
+            .push((window_label.to_string(), level));
     }
 }
 
@@ -566,4 +574,22 @@ fn only_one_ticker_runs_for_a_capture() {
     assert!(rig.captures.claim_ticker(&id));
     assert!(!rig.captures.claim_ticker(&id));
     assert!(!rig.captures.claim_ticker("voice-capture-99"));
+}
+
+#[test]
+fn the_level_is_zero_for_silence_and_capped_at_one() {
+    assert_eq!(level_of(&[]), 0.0);
+    assert_eq!(level_of(&[0.0; 160]), 0.0);
+    assert_eq!(level_of(&[0.1; 160]), 0.63);
+    assert_eq!(level_of(&[1.0; 160]), 1.0);
+}
+
+#[test]
+fn speaking_sends_the_level_to_the_listening_window_only() {
+    let rig = rig();
+    let id = begin(&rig, "win-2").unwrap();
+    rig.mic.say(0.1);
+    let levels = rig.events.levels.lock().unwrap().clone();
+    assert_eq!(levels, vec![("win-2".to_string(), 0.63)]);
+    rig.captures.cancel(&id);
 }
