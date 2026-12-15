@@ -39,6 +39,7 @@ beforeAll(async () => {
 const askFirst = commandFromStoreWrite<SessionArgs>({
   command: {
     id: 'test.askFirst',
+    phrases: { it: ['prova'], en: ['test'] },
     area: 'test',
     page: 'anywhere',
     args: { sessionId: { kind: 'session' } },
@@ -61,6 +62,7 @@ let askCalls = 0;
 const askLate = commandFromStoreWrite<SessionArgs>({
   command: {
     id: 'test.askLate',
+    phrases: { it: ['prova'], en: ['test'] },
     area: 'test',
     page: 'anywhere',
     args: { sessionId: { kind: 'session' } },

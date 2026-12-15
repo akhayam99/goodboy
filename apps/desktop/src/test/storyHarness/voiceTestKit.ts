@@ -43,6 +43,7 @@ export const voiceTestKit = ({ store, names = {}, extra = [] }: KitParams) => {
   const mark = commandFromStoreWrite<SessionArgs>({
     command: {
       id: 'test.mark',
+      phrases: { it: ['prova'], en: ['test'] },
       area: 'test',
       page: 'anywhere',
       args: SESSION_ARG,
@@ -60,6 +61,7 @@ export const voiceTestKit = ({ store, names = {}, extra = [] }: KitParams) => {
   const navigate = commandFromStoreWrite<SessionArgs>({
     command: {
       id: 'test.navigate',
+      phrases: { it: ['prova'], en: ['test'] },
       area: 'test',
       page: 'anywhere',
       args: SESSION_ARG,
@@ -78,6 +80,7 @@ export const voiceTestKit = ({ store, names = {}, extra = [] }: KitParams) => {
   const flaky = commandFromStoreWrite<SessionArgs>({
     command: {
       id: 'test.flaky',
+      phrases: { it: ['prova'], en: ['test'] },
       area: 'test',
       page: 'anywhere',
       args: SESSION_ARG,
@@ -99,6 +102,7 @@ export const voiceTestKit = ({ store, names = {}, extra = [] }: KitParams) => {
   const explode = commandFromStoreWrite<SessionArgs>({
     command: {
       id: 'test.explode',
+      phrases: { it: ['prova'], en: ['test'] },
       area: 'test',
       page: 'anywhere',
       args: SESSION_ARG,
@@ -116,6 +120,7 @@ export const voiceTestKit = ({ store, names = {}, extra = [] }: KitParams) => {
   const send = commandFromStoreWrite<SessionArgs>({
     command: {
       id: 'test.send',
+      phrases: { it: ['prova'], en: ['test'] },
       area: 'test',
       page: 'anywhere',
       args: SESSION_ARG,
@@ -138,6 +143,7 @@ export const voiceTestKit = ({ store, names = {}, extra = [] }: KitParams) => {
   const hold = commandFromStoreWrite<SessionArgs>({
     command: {
       id: 'test.hold',
+      phrases: { it: ['prova'], en: ['test'] },
       area: 'test',
       page: 'anywhere',
       args: SESSION_ARG,

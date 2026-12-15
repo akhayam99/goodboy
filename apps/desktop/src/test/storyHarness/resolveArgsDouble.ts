@@ -62,6 +62,13 @@ export const resolveArgsDouble =
   async (request) => {
     const args: { [name: string]: ResolvedValue } = {};
     for (const argName of Object.keys(request.schema)) {
+      if (
+        request.raw[argName] === undefined &&
+        request.picked[argName] === undefined &&
+        request.schema[argName]?.isOptional === true
+      ) {
+        continue;
+      }
       const one = oneOf({ names, ambiguous, request, argName });
       if (typeof one === 'object' && 'kind' in one) {
         return one;

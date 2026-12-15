@@ -27,6 +27,7 @@ const commandOf = ({
   effect,
   risk,
   undo,
+  phrases: { it: ['prova'], en: ['test'] },
   source,
   pre: () => null,
   describe: () => 'Test',

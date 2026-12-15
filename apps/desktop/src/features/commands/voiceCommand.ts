@@ -5,6 +5,7 @@ import type { Blocked } from './blocked';
 import type { CommandEffect } from './commandEffect';
 import type { CommandId } from './commandId';
 import type { CommandPage } from './commandPage';
+import type { CommandPhrases } from './commandPhrases';
 import type { CommandRisk } from './commandRisk';
 import type { CommandSource } from './commandSource';
 import type { CommandUndo } from './commandUndo';
@@ -32,6 +33,7 @@ export type VoiceCommand<A> = {
   readonly undo: CommandUndo;
   readonly source: CommandSource;
   readonly verb?: string;
+  readonly phrases: CommandPhrases;
   readonly pre: (params: CommandReadParams<A>) => Blocked | null;
   readonly confirmNow?: (params: CommandReadParams<A>) => ConfirmPrompt | null;
   readonly describe: (params: CommandReadParams<A>) => string;

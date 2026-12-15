@@ -24,6 +24,7 @@ export const eraseCommand = <A>({ command }: Params<A>): AnyVoiceCommand => {
     risk: command.risk,
     undo: command.undo,
     source: command.source,
+    phrases: command.phrases,
     ...(command.verb === undefined ? {} : { verb: command.verb }),
     pre: ({ args, state }) => {
       const typed = typedOf({ args });
