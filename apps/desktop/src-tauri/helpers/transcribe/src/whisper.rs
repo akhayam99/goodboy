@@ -3,7 +3,7 @@ use whisper_rs::{
     WhisperState,
 };
 
-use crate::pipeline::{Decoded, DecodedSegment, Decoder, Guess};
+use crate::pipeline::{CommandDecode, Decoded, DecodedSegment, Decoder, Guess};
 use crate::protocol::FailureReason;
 use crate::server::Failure;
 
@@ -36,6 +36,20 @@ impl WhisperDecoder {
             threads: thread_count(),
         })
     }
+
+    fn segments(&self) -> Vec<DecodedSegment> {
+        self.state
+            .as_iter()
+            .map(|segment| DecodedSegment {
+                start_ms: centiseconds_to_ms(segment.start_timestamp()),
+                end_ms: centiseconds_to_ms(segment.end_timestamp()),
+                text: segment
+                    .to_str_lossy()
+                    .map_or_else(|_| String::new(), |text| text.into_owned()),
+                no_speech: segment.no_speech_probability(),
+            })
+            .collect()
+    }
 }
 
 fn centiseconds_to_ms(value: i64) -> u64 {
@@ -54,6 +68,49 @@ impl Decoder for WhisperDecoder {
         })
     }
 
+    fn decode_command(&mut self, job: &CommandDecode) -> Result<Decoded, String> {
+        let mut params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
+        params.set_n_threads(self.threads);
+        params.set_language(Some(job.language));
+        params.set_translate(false);
+        params.set_no_context(true);
+        params.set_single_segment(true);
+        params.set_max_tokens(job.max_tokens);
+        params.set_suppress_blank(true);
+        params.set_temperature_inc(0.0);
+        params.set_audio_ctx(job.audio_ctx);
+        params.set_no_speech_thold(NO_SPEECH_THRESHOLD);
+        params.set_print_special(false);
+        params.set_print_progress(false);
+        params.set_print_realtime(false);
+        params.set_print_timestamps(false);
+        if !job.prompt.is_empty() {
+            params.set_initial_prompt(job.prompt);
+        }
+        self.state
+            .full(params, job.samples)
+            .map_err(|error| error.to_string())?;
+        Ok(Decoded {
+            segments: self.segments(),
+        })
+    }
+
+    fn command_guesses(&mut self) -> Option<Vec<Guess>> {
+        let (_, probabilities) = self.state.lang_detect(0, self.threads as usize).ok()?;
+        let guesses = probabilities
+            .iter()
+            .enumerate()
+            .filter_map(|(id, probability)| {
+                let language = get_lang_str(i32::try_from(id).ok()?)?;
+                Some(Guess {
+                    language: language.to_string(),
+                    probability: *probability,
+                })
+            })
+            .collect();
+        Some(guesses)
+    }
+
     fn decode(&mut self, samples: &[f32], language: &str) -> Result<Decoded, String> {
         let mut params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
         params.set_n_threads(self.threads);
@@ -69,18 +126,8 @@ impl Decoder for WhisperDecoder {
         self.state
             .full(params, samples)
             .map_err(|error| error.to_string())?;
-        let segments = self
-            .state
-            .as_iter()
-            .map(|segment| DecodedSegment {
-                start_ms: centiseconds_to_ms(segment.start_timestamp()),
-                end_ms: centiseconds_to_ms(segment.end_timestamp()),
-                text: segment
-                    .to_str_lossy()
-                    .map_or_else(|_| String::new(), |text| text.into_owned()),
-                no_speech: segment.no_speech_probability(),
-            })
-            .collect();
-        Ok(Decoded { segments })
+        Ok(Decoded {
+            segments: self.segments(),
+        })
     }
 }

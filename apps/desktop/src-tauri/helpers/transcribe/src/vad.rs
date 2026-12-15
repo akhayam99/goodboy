@@ -135,6 +135,17 @@ fn padded(span: Span, frame_count: usize) -> Span {
     }
 }
 
+const MIN_COMMAND_FRAMES: usize = 4;
+
+pub fn has_voice(samples: &[f32]) -> bool {
+    let levels = frame_levels(samples);
+    let threshold = threshold_of(&levels);
+    merge_close(voiced_runs(&levels, threshold))
+        .into_iter()
+        .filter(|span| span.end_frame - span.start_frame >= MIN_COMMAND_FRAMES)
+        .any(|span| is_varied(&span, &levels))
+}
+
 pub fn speech_spans(samples: &[f32]) -> Vec<Span> {
     let levels = frame_levels(samples);
     let threshold = threshold_of(&levels);

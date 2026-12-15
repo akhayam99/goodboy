@@ -26,6 +26,15 @@ pub(crate) enum Request {
         language: String,
         sample_count: u32,
     },
+    Command {
+        id: u64,
+        language: String,
+        sample_count: u32,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        vocabulary: Vec<String>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        is_partial: bool,
+    },
     LoadSpeaker {
         id: u64,
         model_path: String,
@@ -97,6 +106,12 @@ pub(crate) enum Response {
         language: Option<String>,
         utterances: Vec<WireUtterance>,
     },
+    CommandText {
+        id: u64,
+        text: String,
+        language: Option<String>,
+        language_probability: f32,
+    },
     Pong {
         id: u64,
     },
@@ -114,6 +129,7 @@ impl Request {
             | Request::LoadSpeaker { id, .. }
             | Request::Turns { id }
             | Request::Transcribe { id, .. }
+            | Request::Command { id, .. }
             | Request::Ping { id }
             | Request::Shutdown { id } => *id,
         }
@@ -127,6 +143,7 @@ impl Response {
             | Response::SpeakerLoaded { id, .. }
             | Response::Turns { id, .. }
             | Response::Utterances { id, .. }
+            | Response::CommandText { id, .. }
             | Response::Pong { id }
             | Response::Failed { id, .. } => *id,
         }

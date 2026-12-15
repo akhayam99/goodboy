@@ -1,3 +1,4 @@
+pub mod command;
 pub mod diarize;
 pub mod echo;
 pub mod guard;
