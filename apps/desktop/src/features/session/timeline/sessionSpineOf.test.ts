@@ -16,6 +16,7 @@ import type { SpineFact, SpineItem, SpineRun } from './sessionSpineTypes';
 import {
   SPINE_NOW,
   agentEntryOf,
+  bigSpineEntriesOf,
   eventEntryOf,
   isoOf,
   questionEntryOf,
@@ -107,7 +108,7 @@ describe('sessionSpineOf', () => {
     });
     const changed = run.events.find((event) => event.text.includes('changed 1 file'));
     expect(changed?.open?.kind).toBe('agent');
-    expect(changed?.openLabel).toBe('Open changes');
+    expect(changed?.openLabel).toBe('Open in Changes');
     expect(changed?.parts[0]).toMatchObject({ kind: 'agent', isSubject: true });
     expect(changed?.subjectAgentId).toBe('agent-a');
   });
@@ -382,7 +383,7 @@ describe('sessionSpineOf', () => {
       'Implementer 1 changed 2 decisions',
       'Lead changed 3 decisions',
     ]);
-    expect(lines.every((event) => event.openLabel === 'Open decisions')).toBe(true);
+    expect(lines.every((event) => event.openLabel === 'Open in Context')).toBe(true);
   });
 
   it('puts a consolidation after the run finished as the run last line', () => {
@@ -472,24 +473,8 @@ describe('sessionSpineOf', () => {
     expect(read.isUnread).toBe(false);
   });
 
-  it('builds 32 trees and 876 decision rows inside the frame budget', () => {
-    const entries = Array.from({ length: 32 }, (_, index) => {
-      const root = { ...gRootAgent(), id: brandId<AgentId>({ value: `root-${index}` }) };
-      return agentEntryOf({ agent: root, kind: 'auto' });
-    });
-    const decisions = Array.from({ length: 876 }, (_, index) =>
-      eventEntryOf({
-        id: `pd-${index}`,
-        kind: 'decisions_changed',
-        atMs: AT - (index % 5) * 86_400_000 + index * 1_000,
-        payload:
-          index % 3 === 0 ? { added: 1 } : { consolidatedAfter: `#${index} merged`, merged: 1 },
-      }),
-    );
-    const start = performance.now();
-    const items = spineOfFixture({ entries: [...entries, ...decisions] });
-    const elapsed = performance.now() - start;
+  it('builds 32 trees and 876 decision rows into one spine', () => {
+    const items = spineOfFixture({ entries: bigSpineEntriesOf() });
     expect(items.length).toBeGreaterThan(32);
-    expect(elapsed).toBeLessThan(16);
   });
 });

@@ -29,7 +29,7 @@ const partsOfSegments = ({ segments }: PartsOfSegmentsParams): ReadonlyArray<Spi
       : { kind: 'text', text: segment.text },
   );
 
-const partsOf = ({ entry }: PartsParams): ReadonlyArray<SpinePart> => {
+const factPartsOf = ({ entry }: PartsParams): ReadonlyArray<SpinePart> => {
   if (entry.kind === 'plan') {
     return [
       { kind: 'text', text: `${ARTIFACT_KIND_MARKER_LABEL.plan} created: ${entry.plan.title}` },
@@ -71,7 +71,7 @@ const partsOf = ({ entry }: PartsParams): ReadonlyArray<SpinePart> => {
 };
 
 export const factOf = ({ entry, context }: Params): SpineFact => {
-  const parts = partsOf({ entry });
+  const parts = factPartsOf({ entry });
   return {
     kind: 'fact',
     id: entry.id,

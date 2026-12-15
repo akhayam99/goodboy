@@ -15,7 +15,7 @@ type OpenParams = {
   readonly entry: TimelineQuestionEntry;
 };
 
-const isOpen = ({ entry }: OpenParams): boolean =>
+const isQuestionOpen = ({ entry }: OpenParams): boolean =>
   entry.questions.some((question) => question.status === 'open');
 
 const askerOf = ({ entry }: OpenParams): string | null =>
@@ -37,10 +37,10 @@ export const laneQuestionsOf = ({
       questions.find(
         (entry) =>
           !used.has(entry.id) &&
-          isOpen({ entry }) &&
+          isQuestionOpen({ entry }) &&
           event.subjectAgentId !== null &&
           askerOf({ entry }) === event.subjectAgentId,
-      ) ?? questions.find((entry) => !used.has(entry.id) && isOpen({ entry }));
+      ) ?? questions.find((entry) => !used.has(entry.id) && isQuestionOpen({ entry }));
     if (match === undefined) {
       return event;
     }
@@ -55,7 +55,7 @@ export const laneQuestionsOf = ({
     const asker = askerOf({ entry });
     const part =
       asker === null ? null : agentPartOfId({ agentId: asker, context, isSubject: true });
-    if (isOpen({ entry })) {
+    if (isQuestionOpen({ entry })) {
       return [
         spineEventOf({
           id: `${runId}:${entry.id}`,

@@ -1,62 +1,34 @@
-import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useState, useTransition } from 'react';
 import { CheckCheck } from '@goodboy/ui/icons';
-import {
-  Button,
-  ErrorStrip,
-  ICON_SIZE,
-  Listbox,
-  SearchField,
-  type ListboxOption,
-} from '@goodboy/ui';
-import type { IsoDateTime, MountId, Session, SessionId, SessionProjectMount } from '@goodboy/types';
+import { Button, EmptyLine, ErrorStrip, ICON_SIZE, SearchField } from '@goodboy/ui';
+import type { MountId, Session, SessionId, SessionProjectMount } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { agentHasUnread } from '../../../../store/slices/agents/agentHasUnread';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
+import { TimelineEmpty } from '../../components/SessionWorkspace/parts/TimelinePane/TimelineEmpty';
 import { TimelineSkeleton } from '../../components/SessionWorkspace/parts/TimelinePane/TimelineSkeleton';
 import { NAMES } from '../../../../shared/utils/names';
-import type { TimelineTopLevelEntry } from '../../timeline/buildTimelineGroups';
-import type { ActivityKind } from './activityKindOf';
-import { activityEntriesOf } from './activityEntriesOf';
-import { ActivityProjectFilter } from './ActivityProjectFilter';
-import { LogRows } from './LogRows';
+import { countNoun } from '../../../../shared/utils/countNoun';
 import { useWorkEvents } from '../../hooks/useWorkEvents';
+import { ActivityFocusChip } from '../activity/ActivityFocusChip';
+import { ActivitySpine } from '../activity/ActivitySpine';
+import { useActivitySpine } from '../activity/hooks/useActivitySpine';
+import { useAgentFocus } from '../activity/hooks/useAgentFocus';
+import { ActivityProjectFilter } from './ActivityProjectFilter';
+import { LOG_PAGE_ROWS, logPageOf } from './logPageOf';
+import { renderedUpToOf } from './renderedUpToOf';
+import { spinePageOf } from './spinePageOf';
 import { workEntriesOf } from './workEntriesOf';
 
 const MARK_SEEN_KEY = 'mark-all-seen';
 const SEARCH_ENTRIES = NAMES.searchEntries;
 const MIN_PROJECTS_FOR_FILTER = 2;
-const ALL = 'all';
 const WORK_LABELS: ReadonlyArray<string> = ['scripts and commands'];
-
-type KindValue = ActivityKind | typeof ALL;
-
-const KIND_OPTIONS: ReadonlyArray<ListboxOption<KindValue>> = [
-  { value: ALL, label: NAMES.allActivity },
-  { value: 'agents', label: NAMES.agents },
-  { value: 'branch', label: NAMES.branches },
-  { value: 'check', label: NAMES.checks },
-  { value: 'script', label: NAMES.scripts },
-  { value: 'context', label: NAMES.context },
-];
-
 const NO_MOUNT_IDS: ReadonlySet<MountId> = new Set();
-
 const NO_MOUNTS: ReadonlyArray<SessionProjectMount> = [];
 
 type Props = {
   readonly session: Session;
-};
-
-type RenderedParams = {
-  readonly upTo: IsoDateTime | null;
-};
-
-type RenderedState = RenderedParams & {
-  readonly sessionId: SessionId;
-};
-
-type NarrowParams = {
-  readonly entries: ReadonlyArray<TimelineTopLevelEntry>;
 };
 
 type MountIdsParams = {
@@ -64,24 +36,20 @@ type MountIdsParams = {
 };
 
 export const LogPane = ({ session }: Props) => {
-  const sessionId = session.id;
+  const sessionId: SessionId = session.id;
   const markAllAgentsSeen = useAppStore((s) => s.markAllAgentsSeen);
   const hasUnread = useAppStore((s) =>
     (s.sessionPhaseRuns[sessionId] ?? EMPTY_ARRAY).some((agent) => agentHasUnread(agent, false)),
   );
-  const [rendered, setRendered] = useState<RenderedState | null>(null);
-  const onRendered = useCallback(
-    ({ upTo }: RenderedParams) => setRendered({ sessionId, upTo }),
-    [sessionId],
-  );
-  const renderedUpTo = rendered?.sessionId === sessionId ? rendered.upTo : null;
   const mounts = useAppStore((s) => s.sessionProjectMounts[sessionId] ?? NO_MOUNTS);
   const pending = usePendingAction({ sessionId });
   const [query, setQuery] = useState('');
-  const [kind, setKind] = useState<KindValue>(ALL);
   const [mountIds, setMountIds] = useState<ReadonlySet<MountId>>(NO_MOUNT_IDS);
+  const [limit, setLimit] = useState(LOG_PAGE_ROWS);
+  const [isShowingMore, startShowingMore] = useTransition();
   const drawnSessionId = useDeferredValue<SessionId | null>(sessionId, null);
   const work = useWorkEvents({ sessionId });
+  const { focus, focusAgent, clearFocus } = useAgentFocus();
   const workEntries = useMemo(
     () => workEntriesOf({ events: work.events, mounts }),
     [mounts, work.events],
@@ -90,19 +58,90 @@ export const LogPane = ({ session }: Props) => {
     () => new Set([...mountIds].filter((id) => mounts.some((mount) => mount.mountId === id))),
     [mountIds, mounts],
   );
-  const filter = useMemo(
-    () => ({ kind: kind === ALL ? null : kind, mountIds: knownMountIds }),
-    [kind, knownMountIds],
+  const spine = useActivitySpine({
+    session,
+    mounts,
+    query,
+    mountIds: knownMountIds,
+    focusAgentId: focus === null ? null : focus.agentId,
+    extraEntries: workEntries,
+  });
+  const { items, forcedOpenIds } = spine.view;
+  const page = spinePageOf({ items, limit });
+  const pageInfo = logPageOf({ count: page.count, limit });
+  const renderedUpTo = useMemo(
+    () => (spine.isLoaded ? renderedUpToOf({ items }) : null),
+    [items, spine.isLoaded],
   );
-  const isFiltered = filter.kind !== null || filter.mountIds.size > 0;
-  const narrow = useCallback(
-    ({ entries }: NarrowParams) => activityEntriesOf({ entries, filter, mounts }),
-    [filter, mounts],
-  );
+  const focusRunTitle = useMemo(() => {
+    if (focus === null) {
+      return null;
+    }
+    const run = items.find((item) => item.kind === 'run' && item.agentIds.includes(focus.agentId));
+    return run?.kind === 'run' ? run.title : null;
+  }, [focus, items]);
+  const isFiltered = knownMountIds.size > 0 || focus !== null;
+  const isSearching = query.trim() !== '';
   const clearFilters = useCallback(() => {
-    setKind(ALL);
     setMountIds(NO_MOUNT_IDS);
-  }, []);
+    clearFocus();
+  }, [clearFocus]);
+
+  const shouldLoadOlder = work.hasOlder && spine.isLoaded && pageInfo.nextCount === 0;
+  const { loadOlder } = work;
+  useEffect(() => {
+    if (!shouldLoadOlder) {
+      return;
+    }
+    loadOlder();
+  }, [loadOlder, shouldLoadOlder]);
+
+  const body = () => {
+    if (drawnSessionId !== sessionId || (!spine.isLoaded && spine.all.length === 0)) {
+      return <TimelineSkeleton />;
+    }
+    if (items.length === 0 && isFiltered) {
+      return (
+        <EmptyLine
+          className="px-3"
+          action={
+            <Button variant="ghost" size="xs" onClick={clearFilters}>
+              {NAMES.clearFilters}
+            </Button>
+          }
+        >
+          {NAMES.noActivityMatches}
+        </EmptyLine>
+      );
+    }
+    if (items.length === 0) {
+      return (
+        <TimelineEmpty view="log" isSearching={isSearching} onClearSearch={() => setQuery('')} />
+      );
+    }
+    return (
+      <>
+        <ActivitySpine
+          sessionId={sessionId}
+          items={page.items}
+          forcedOpenIds={forcedOpenIds}
+          onFocusAgent={focusAgent}
+        />
+        {pageInfo.nextCount > 0 ? (
+          <Button
+            variant="quiet"
+            size="sm"
+            className="self-start"
+            disabled={isShowingMore}
+            aria-busy={isShowingMore}
+            onClick={() => startShowingMore(() => setLimit(pageInfo.shownCount + LOG_PAGE_ROWS))}
+          >
+            {`${isShowingMore ? 'Showing' : 'Show'} ${countNoun({ count: pageInfo.nextCount, one: 'older run' })}`}
+          </Button>
+        ) : null}
+      </>
+    );
+  };
 
   return (
     <section aria-label="Log entries" className="@container/activity flex flex-col gap-2">
@@ -114,19 +153,18 @@ export const LogPane = ({ session }: Props) => {
           onChange={setQuery}
           className="min-w-48 flex-1"
         />
-        <Listbox
-          trigger="chip"
-          size="sm"
-          ariaLabel={NAMES.activityKindFilter}
-          options={KIND_OPTIONS}
-          value={kind}
-          onChange={setKind}
-        />
         {mounts.length >= MIN_PROJECTS_FOR_FILTER ? (
           <ActivityProjectFilter
             mounts={mounts}
             selected={knownMountIds}
             onChange={({ mountIds: next }: MountIdsParams) => setMountIds(next)}
+          />
+        ) : null}
+        {focus !== null && focusRunTitle !== null ? (
+          <ActivityFocusChip
+            agentLabel={focus.label}
+            runTitle={focusRunTitle}
+            onClear={clearFocus}
           />
         ) : null}
         {hasUnread ? (
@@ -151,23 +189,7 @@ export const LogPane = ({ session }: Props) => {
         ) : null}
       </div>
       <ErrorStrip labels={WORK_LABELS} error={work.error} onRetry={work.retry} />
-      {drawnSessionId === sessionId ? (
-        <LogRows
-          key={sessionId}
-          session={session}
-          query={query}
-          onClearSearch={() => setQuery('')}
-          extraEntries={workEntries}
-          narrow={narrow}
-          hasOlder={work.hasOlder}
-          onReachEnd={work.loadOlder}
-          isFiltered={isFiltered}
-          onClearFilters={clearFilters}
-          onRendered={onRendered}
-        />
-      ) : (
-        <TimelineSkeleton />
-      )}
+      {body()}
     </section>
   );
 };

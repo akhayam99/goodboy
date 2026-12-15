@@ -30,7 +30,11 @@ type TitleParams = {
 
 const TITLE_LIMIT = 48;
 
-const askOf = ({ askByRequestIndex, requestIndex, rootAsk }: TitleParams): string | null => {
+const requestTitleOf = ({
+  askByRequestIndex,
+  requestIndex,
+  rootAsk,
+}: TitleParams): string | null => {
   const text = askByRequestIndex.get(requestIndex) ?? (requestIndex === 0 ? rootAsk : null);
   if (text === null) {
     return null;
@@ -120,7 +124,7 @@ export const foldedEventsOf = ({
       runId,
       fold,
       ordinal: indexes.indexOf(fold.requestIndex) + 1,
-      title: askOf({ askByRequestIndex, requestIndex: fold.requestIndex, rootAsk }),
+      title: requestTitleOf({ askByRequestIndex, requestIndex: fold.requestIndex, rootAsk }),
       atMs,
       hidden: inside,
       leadAgentId,
