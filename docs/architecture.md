@@ -35,6 +35,8 @@ Startup and the window:
   Tauri command.
 - [frontend.md](architecture/frontend.md): hidden pages, render errors, the
   code highlighter.
+- [voice-commands.md](architecture/voice-commands.md): the command layer, how a
+  plan runs, the coverage test.
 - [logging.md](architecture/logging.md): what a log line may hold, where the
   log lives, rotation.
 

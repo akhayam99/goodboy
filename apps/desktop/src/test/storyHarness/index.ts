@@ -21,6 +21,8 @@ export {
   resetStorySpies,
 } from './spies';
 export { resetStoryStore } from './resetStoryStore';
+export { resolveArgsDouble } from './resolveArgsDouble';
+export { voiceTestKit } from './voiceTestKit';
 export { storyDbStubs } from './dbStubs';
 export { sliceInitialStates } from './sliceStates';
 export { olderRunsSpies } from './olderRunsSpies';

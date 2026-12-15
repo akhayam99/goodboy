@@ -1,0 +1,41 @@
+import type { ActionEnv } from '../actions/types';
+import type { AppStore } from '../../store/store';
+import type { ArgSchema } from './argSchema';
+import type { Blocked } from './blocked';
+import type { CommandEffect } from './commandEffect';
+import type { CommandId } from './commandId';
+import type { CommandPage } from './commandPage';
+import type { CommandRisk } from './commandRisk';
+import type { CommandSource } from './commandSource';
+import type { CommandUndo } from './commandUndo';
+import type { ConfirmPrompt } from './confirmPrompt';
+import type { ResolvedArgs } from './resolvedArgs';
+import type { StepOutcome } from './stepOutcome';
+
+export type CommandReadParams<A> = {
+  readonly args: A;
+  readonly state: AppStore;
+};
+
+export type CommandRunParams<A> = {
+  readonly args: A;
+  readonly env: ActionEnv;
+};
+
+export type VoiceCommand<A> = {
+  readonly id: CommandId;
+  readonly area: string;
+  readonly page: CommandPage;
+  readonly args: ArgSchema<A>;
+  readonly effect: CommandEffect;
+  readonly risk: CommandRisk;
+  readonly undo: CommandUndo;
+  readonly source: CommandSource;
+  readonly verb?: string;
+  readonly pre: (params: CommandReadParams<A>) => Blocked | null;
+  readonly confirmNow?: (params: CommandReadParams<A>) => ConfirmPrompt | null;
+  readonly describe: (params: CommandReadParams<A>) => string;
+  readonly run: (params: CommandRunParams<A>) => Promise<StepOutcome>;
+};
+
+export type AnyVoiceCommand = VoiceCommand<ResolvedArgs>;

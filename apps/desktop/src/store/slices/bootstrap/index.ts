@@ -25,3 +25,4 @@ export const createBootstrapSlice = ({ set, get }: SliceDeps): BootstrapSlice =>
       return { bootstrapMoveReport: rest };
     }),
 });
+export { bootstrapInitialState } from './state';
