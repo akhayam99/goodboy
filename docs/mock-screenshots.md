@@ -896,13 +896,20 @@ panel on the same wallpaper, with no sidebar and no settings nav:
 | `report`    | `artifact-report`         | scrolls to the top                            |
 | `review`    | `resolve-queue-shell`     | none                                          |
 | `calendar`  | `calendar-meeting-report` | keeps the week and the open meeting           |
+| `desk`      | `hero-desk`               | keeps the session pane                        |
+| `board`     | `board-shell`             | none                                          |
+| `files`     | `branch-files`            | keeps the file tree and the diff              |
+| `context`   | `context-drawer`          | none                                          |
+| `spend`     | `u26s-impact-spend`       | none                                          |
+| `workflows` | `frame-studio-workflows`  | none                                          |
 
-The README names them `readme-<name>-dark.webp`, `calendar` is `meetings`.
+The README names them `readme-<name>-dark.webp`, `calendar` is `meetings`. The last six are guide
+shots: they have no `readme` file and only write the site files.
 `hero-desk-glass` is a Lead session with three agents, two done and one
 reviewing, a test run in the terminal below and the changes on the right, and no
 browser. Changing the window or the step of a shot changes the size of its file:
-update `width`, `height` and `bw` in `website/src/lib/HOME_HERO.ts` or
-`website/src/pages/home/sections/TOUR_BEATS.ts`, and the crop for a phone. Delete
+update `width`, `height` and `bw` in `website/src/lib/HOME_HERO.ts`,
+`website/src/lib/TOUR_CAPTURES.ts` or `website/src/lib/GUIDE_CAPTURES.ts`, and the crop for a phone. Delete
 the old sizes from `website/public/home` when a size changes.
 
 The scenes listed in `FRAME_SCENES` (`scripts/validateScenesFrame.mjs`) are also measured by the scene job at three window widths, so changing their layout can fail the frame probe: [testing.md](./testing.md) → Frame probe.

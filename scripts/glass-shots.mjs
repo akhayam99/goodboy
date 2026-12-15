@@ -78,6 +78,48 @@ const SHOTS = [
     site: 'calendar',
     readme: 'readme-meetings-dark.webp',
   },
+  {
+    name: 'desk',
+    scene: 'hero-desk',
+    window: { width: 1500, height: 900 },
+    region: sheetRegion({ indexes: [0, 1, 2, 3] }),
+    site: 'desk',
+  },
+  {
+    name: 'board',
+    scene: 'board-shell',
+    window: { width: 1500, height: 780 },
+    region: sheetRegion({ indexes: [0, 1, 2, 3] }),
+    site: 'board',
+  },
+  {
+    name: 'files',
+    scene: 'branch-files',
+    window: { width: 1500, height: 900 },
+    region: sheetRegion({ indexes: [0, 1, 2, 3] }),
+    site: 'files',
+  },
+  {
+    name: 'context',
+    scene: 'context-drawer',
+    window: { width: 1500, height: 900 },
+    region: sheetRegion({ indexes: [0, 1, 2, 3] }),
+    site: 'context',
+  },
+  {
+    name: 'spend',
+    scene: 'u26s-impact-spend',
+    window: { width: 1500, height: 900 },
+    region: sheetRegion({ indexes: [0, 1, 2, 3] }),
+    site: 'spend',
+  },
+  {
+    name: 'workflows',
+    scene: 'frame-studio-workflows',
+    window: { width: 1500, height: 420 },
+    region: sheetRegion({ indexes: [0, 1, 2, 3] }),
+    site: 'workflows',
+  },
 ];
 
 const argOf = ({ flag }) => {
@@ -182,7 +224,7 @@ try {
       mkdirSync(keepDirectory, { recursive: true });
       writeFileSync(join(keepDirectory, `${shot.name}-pass1.png`), readFileSync(shotPng));
     }
-    for (const kind of BACKDROPS) {
+    for (const kind of BACKDROPS.filter((backdrop) => backdrop === 'site' || shot.readme !== undefined)) {
       const composed = await compose({
         workDirectory,
         kind,

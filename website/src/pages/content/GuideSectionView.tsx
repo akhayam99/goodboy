@@ -1,3 +1,4 @@
+import { Capture } from '../../components/Capture';
 import type { GuideSection } from './Guide';
 import { GuideItems } from './GuideItems';
 import { GuideLinks } from './GuideLinks';
@@ -14,6 +15,7 @@ export const GuideSectionView = ({ section }: Props) => (
       {section.paragraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
+      {section.figure === undefined ? null : <Capture capture={section.figure} />}
       {section.steps === undefined ? null : <GuideSteps steps={section.steps} />}
       {section.items === undefined ? null : <GuideItems items={section.items} />}
       {section.links === undefined ? null : <GuideLinks links={section.links} />}

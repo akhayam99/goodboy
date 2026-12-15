@@ -262,7 +262,7 @@ table row) it has in the area file. Check the page fails when they drift.
 
 ## Product views
 
-The home page shows real app captures, kept in `website/public/home/`, never
+The home page and the guides show real app captures, kept in `website/public/home/`, never
 a mock. Every product view on `/features` is a React mock, built from the same
 tokens as the page, so it is sharp at any zoom and ships no raster file.
 
@@ -286,8 +286,8 @@ tokens as the page, so it is sharp at any zoom and ships no raster file.
   panel on the same wallpaper, with no sidebar. The chrome shows the wallpaper
   through it, blurred; the panels stay crisp. The picture is the whole stage, so from 760 px the capture
   fills its frame with no padding and no second gradient behind it, and a phone
-  keeps the padded stage around the crop. A beat names its capture in
-  `TOUR_BEATS.ts` and the hero in `website/src/lib/HOME_HERO.ts`, each as a
+  keeps the padded stage around the crop. A beat names its capture from
+  `website/src/lib/TOUR_CAPTURES.ts` in `TOUR_BEATS.ts` and the hero in `website/src/lib/HOME_HERO.ts`, each as a
   `CaptureImage`: the file name, its pixel size, the alt text and the crop (`x`,
   `y`, `w`, `h` and the width `bw` the crop is measured against, the shot's width
   in CSS pixels, which is a third of `width`). On a phone the
@@ -302,6 +302,13 @@ site:hero` only the hero, see [docs/mock-screenshots.md](../docs/mock-screenshot
   `<link rel="preload" as="image" fetchpriority="high">` with the same `srcset` and
   `sizes`, so the `img` reuses the request. At least 240 px of it must show in the
   first 900 px at 1440. Every other capture loads lazily.
+- A guide shows one capture, in the section about Goodboy, through the same
+  `Capture`: a section's `figure` names a tour capture, the hero or one of
+  `website/src/lib/GUIDE_CAPTURES.ts`. A guide capture is the content panels of
+  one scene with no sidebar, shot by `pnpm site:shots` like the home captures
+  but with no README copy (a shot without `readme`). Its alt text says what
+  the picture shows, and a guide never shows a capture that contradicts its
+  text.
 - On `/` and `/features` the only other images are brand assets, see
   [docs/brand.md](../docs/brand.md). The `/docs` pages show the guide's own
   screenshots.
