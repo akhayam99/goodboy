@@ -210,13 +210,19 @@ window's `continueChild`).
   remove it before it goes, and it survives a restart like any queued send. The
   `deliveryId` rides the port, so a replay never runs twice. A child that is idle
   but whose last step is not settled yet is held the same way. The next turn
-  change drains it, and `scheduleRedrain` tries up to three more times, 3 seconds
-  apart, so it never sits there on its own.
+  change drains it, and `scheduleRedrain` always follows a requeue: at once when
+  the child is idle (the child can end while the reply is pending, and its own
+  drain skips a `sending` row), then up to two more times 3 seconds apart. A
+  requeue keeps the row's place, so messages that share a millisecond keep their
+  order. A message from the phone (`sendToAgent`) to a busy child is queued the
+  same way.
 - **Permission answer.** Allow, Always allow, Deny with a reason and Never allow
   are not new messages: they are what the blocked child waits for
   (`isPermissionAnswer`). When the child is still finishing its turn,
-  `routeAutoChildTurn` waits for that turn to settle (`waitTurnSettledFor`) and
-  asks the port again once, so the answer lands without a toast. If the child is
+  `routeAutoChildTurn` waits for that turn to settle (`waitTurnSettledFor`, which
+  only sees turns of its own window) and asks the port again once with `isBusy`
+  false, so the main window's `continueChild` waits for the delegation to settle
+  in the database. The answer lands without a toast, from any window. If the child is
   still busy after that, the ask stays and one error says so, and the same
   button works again.
 - **Old tree.** A child of a finished, stopped or detached tree, or an older

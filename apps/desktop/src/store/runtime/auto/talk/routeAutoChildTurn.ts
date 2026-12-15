@@ -170,7 +170,7 @@ export const routeAutoChildTurn = async ({
   let result = await askAuto({ ...refusal, port, turn });
   if (result.kind === 'working' && isAnswer) {
     await waitTurnSettledFor({ agentId, ms: PERMISSION_WAIT_MS });
-    turn = turnOf();
+    turn = { ...turnOf(), isBusy: false };
     result = await askAuto({ ...refusal, port, turn });
     if (result.kind === 'working') {
       return refuseChildTurn({

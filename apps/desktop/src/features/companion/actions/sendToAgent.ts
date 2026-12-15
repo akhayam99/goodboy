@@ -5,6 +5,7 @@ import type { HandlerParams, HandlerResult } from './handlerTypes';
 import type { DecideActionOf } from './decideAction';
 import { turnRefusalOf } from '../../../store/slices/turn/refusal/turnRefusalOf';
 import { doneResult, failedResult, refusedResult } from './handlerResults';
+import { scheduleRedrain } from '../../../store/slices/agentQueue/scheduleRedrain';
 import { bumpSendSequence, sendSequenceOf } from './sendSequence';
 import { isAgentOfSession } from './targets';
 import { sessionIdOf, agentIdOf } from './ids';
@@ -33,6 +34,28 @@ const acceptedTurnOf = ({
     turn.then(resolve, reject);
   });
 
+type QueuedParams = TurnParams & {
+  readonly getStore: () => AppStore;
+};
+
+const queuedResultOf = async ({
+  store,
+  getStore,
+  sessionId,
+  agentId,
+  content,
+}: QueuedParams): Promise<HandlerResult> => {
+  const itemId = crypto.randomUUID();
+  const isSaved = await store.enqueueAgentMessage({
+    turn: { id: itemId, agentId, content, attachments: [], override: undefined },
+  });
+  if (!isSaved) {
+    return failedResult({ error: "The agent is busy and the message couldn't be queued." });
+  }
+  scheduleRedrain({ get: getStore, sessionId, agentId, itemId });
+  return doneResult();
+};
+
 export const sendToAgent = async ({
   action,
   getStore,
@@ -59,6 +82,13 @@ export const sendToAgent = async ({
     const sent = await acceptedTurnOf({ store, sessionId, agentId, content });
     if (sent?.blockedOverBudget === true) {
       return failedResult({ error: 'The session is over its limit. Raise it first.' });
+    }
+    if (sent?.isChildBusy === true) {
+      const queued = await queuedResultOf({ store, getStore, sessionId, agentId, content });
+      if (queued.kind === 'done') {
+        bumpSendSequence({ agentId: action.agentId });
+      }
+      return queued;
     }
     if (sent !== undefined && turnRefusalOf({ result: sent }) !== null) {
       return failedResult({ error: "The agent can't take a message right now. Try again." });

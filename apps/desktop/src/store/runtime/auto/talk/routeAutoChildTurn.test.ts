@@ -273,6 +273,26 @@ describe('a message typed to a child Auto started', () => {
     expect(reportError).not.toHaveBeenCalled();
   });
 
+  it('lets the main window wait for the settle when this window has no turn to wait on', async () => {
+    const asked: Array<boolean> = [];
+    registerAutoChildTurnPort({
+      port: async ({ isBusy }) => {
+        asked.push(isBusy);
+        return isBusy ? { kind: 'working' } : { kind: 'continued' };
+      },
+    });
+    const { get, reportError } = harness({ isChildRunning: true });
+
+    const result = await routeAutoChildTurn({
+      get,
+      input: { ...inputOf({ agentId: CHILD_AGENT }), rowOrigin: 'permission' },
+    });
+
+    expect(result).toEqual({ blockedOverBudget: false });
+    expect(asked).toEqual([true, false]);
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
   it('keeps a permission answer that still cannot land as one error you can retry', async () => {
     registerAutoChildTurnPort({ port: async () => ({ kind: 'working' }) });
     const { get, reportError } = harness({ isChildRunning: true });

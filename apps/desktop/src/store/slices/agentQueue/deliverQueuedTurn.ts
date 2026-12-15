@@ -68,8 +68,7 @@ export const deliverQueuedTurn = async ({
     await persistAgentQueue({ get, agentId });
   };
   const requeue = async (): Promise<void> => {
-    const rest = readAgentQueue({ get, agentId }).filter((item) => item.id !== turn.id);
-    const at = rest.findIndex((item) => item.createdAt > turn.createdAt);
+    const current = readAgentQueue({ get, agentId });
     const waiting: AgentQueuedTurn = {
       ...turn,
       status: 'queued',
@@ -77,8 +76,10 @@ export const deliverQueuedTurn = async ({
       writtenTexts,
       isTextShown: false,
     };
-    const queue =
-      at === -1 ? [...rest, waiting] : [...rest.slice(0, at), waiting, ...rest.slice(at)];
+    const isKept = current.some((item) => item.id === turn.id);
+    const queue = isKept
+      ? current.map((item) => (item.id === turn.id ? waiting : item))
+      : [waiting, ...current];
     writeAgentQueue({ set, agentId, queue });
     await persistAgentQueue({ get, agentId });
     scheduleRedrain({ get, sessionId, agentId, itemId: turn.id });

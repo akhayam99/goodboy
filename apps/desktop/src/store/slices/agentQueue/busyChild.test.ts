@@ -210,4 +210,49 @@ describe('a message to a child that is still working for the Lead', () => {
       vi.useRealTimers();
     }
   });
+
+  it('keeps the written order of messages that share a millisecond', async () => {
+    vi.useFakeTimers({ now: new Date('2026-11-02T14:05:00.000Z') });
+    try {
+      for (const id of ['m1', 'm2', 'm3']) {
+        await store.getState().sendAgentMessage({
+          sessionId: SESSION_ID,
+          turn: turnOf({ id, content: `note ${id}` }),
+        });
+      }
+      expect(new Set(queue().map((item) => item.createdAt)).size).toBe(1);
+      expect(queue().map((item) => item.id)).toEqual(['m1', 'm2', 'm3']);
+      isChildBusy = false;
+
+      await drain();
+      await drain();
+      await drain();
+
+      expect(delivered).toEqual(['note m1', 'note m2', 'note m3']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('drains at once when the child finished while the answer was still pending', async () => {
+    vi.useFakeTimers();
+    try {
+      sendTurn.mockImplementationOnce(async () => {
+        await drain();
+        isChildBusy = false;
+        return { blockedOverBudget: false, isChildBusy: true };
+      });
+
+      await store.getState().sendAgentMessage({
+        sessionId: SESSION_ID,
+        turn: turnOf({ id: 'race-1', content: 'Sent as the turn ended' }),
+      });
+      await vi.advanceTimersByTimeAsync(10);
+
+      expect(delivered).toEqual(['Sent as the turn ended']);
+      expect(queue()).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
