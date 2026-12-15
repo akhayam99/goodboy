@@ -7,6 +7,7 @@ import { readProviderAgentTurns } from '../../models/readProviderAgentTurns';
 import { selectCandidateInputs } from '../../models/selectCandidateInputs';
 import { ensureRunGuide } from '../../runGuide/ensureRunGuide';
 import { readRunGuidance } from '../../runGuidance/readRunGuidance';
+import { leadVerbosityOf } from './leadVerbosityOf';
 import { readAutoLevel } from './readAutoLevel';
 import { readIsLeadClosing } from './readIsLeadClosing';
 
@@ -40,6 +41,7 @@ export const autoSystemPromptOf = async ({
     guidance,
     isLeadClosing,
     guide,
+    verbosity: agentId === null ? 'normal' : leadVerbosityOf({ state, sessionId, agentId }),
     weights: weightsMenuOf({
       inputs: selectCandidateInputs({
         state,

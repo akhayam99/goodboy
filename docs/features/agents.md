@@ -134,7 +134,7 @@ Each turn ends with a quiet footer with its time. The footer shows the provider 
 
 An agent page has the same head as every page of a session. The session name opens the Overview, the crumbs show every agent above it, and the agent's title comes next with its state right after it. The branch and the model sit on one line under the title, with the one action and the menu at the right. The branch is a chip, and a click copies its name. The model shows its display name. A Lead has the same head. Its title shows the state and a switcher between runs, and the right side holds the spend chip and a menu with the reply length.
 
-The Lead's spend chip opens the split of this run: the total on top, the Lead with its share, the costliest agents and the rest folded, with a **Change the limit** link. The limit itself sits in the footer of the chat box.
+The Lead's spend chip shows what the Lead has spent of its limit, such as "$98.84 of $100.00", and only goes up. It opens the amount left and the amount reserved, this request, the Lead with its share and the costliest agents, with the same raise control as the low budget card. The limit itself sits in the footer of the chat box.
 
 A Lead turns its conversation into notes: the goal, what was decided, what you said binds the work, open questions, and what failed and why. The notes update after every turn, the chat stays whole, and a line says "Notes updated" with **See notes**. **See notes** opens a **Notes** drawer where you can edit each heading and the open questions. Goodboy never overwrites an edit, and editing one heading leaves the others to update. When your message starts a new goal, a card offers two choices. **Start a new Lead** opens a new task with the notes carried over, your limit and your guidance. **Keep it here** moves the goal here and stops asking about it.
 
@@ -409,7 +409,7 @@ The plan waits in the dock joined to the message field with **Approve and start 
 - An agent's page, a run's page and a Lead page have the same line under their title, with the state, one sentence, what that agent spent and its settings. A Lead reads "Stops after the plan · Ask first · Limit $10.00", an agent "Ask first · No limit". Each word opens one choice, and its tooltip says what it changes.
 - A Lead that started agents shows two amounts there. **Lead** is what its own conversation cost. **Run total** adds every agent under it.
 - Next to the Lead's amount, a percent such as **18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads in the warning color. The Lead's figures count from your last message to it, so an old run doesn't inflate them.
-- The **Limit** popover shows **Counted to limit**, the amount the limit is checked against. It can differ from **Run total**.
+- The **Limit** popover shows **Spent so far**, the amount the limit is checked against. It can differ from **Run total**.
 - The model is picked in the message box, beside **Send**. A dot on it means this message is off the default, and the picker names the default with **Use default**. **⌘⇧M** opens the picker, **⌘⇧E** opens it on the effort row.
 - A Lead page shows its level of initiative in the message box, and **⌘⇧P** opens it. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
 
@@ -439,6 +439,7 @@ When the Lead needs a choice, it shows one **Next step** card, never a yes or no
 A Lead goes on while your settings allow it, and stops when one of these happens:
 
 - Its limit: "The run reached its limit." with **Raise limit**.
+- Its limit running low is not a stop: when a tenth or less is left, the chat ends with a card, **The budget is running low**, with the spent and left amounts, three steps such as **Raise budget by $25.00** and a box for another amount. The Lead no longer asks you for it in words.
 - Three replies that leave the work where it was: "The Lead replied 3 times with no next step." with **Retry**.
 - With no limit set, six returns in 30 minutes: "Agents came back to the Lead 6 times in 30 minutes with no limit set."
 - An agent that keeps coming back, or a task handed over again and again, ends in **Needs you** with its reason.

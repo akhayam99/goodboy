@@ -67,9 +67,9 @@ describe('Auto: every capability keeps a home in Auto', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /^Limit: \$10\.00/ }, WAIT));
     const popover = await screen.findByRole('dialog', { name: 'Spend and limit' });
-    expect(within(popover).getByText('Counted to limit')).toBeDefined();
-    expect(within(popover).getAllByText('$0.27').length).toBeGreaterThan(0);
-    expect(within(popover).getByText('Reserved')).toBeDefined();
+    expect(within(popover).getByText('Spent so far')).toBeDefined();
+    expect(within(popover).getAllByText('$0.27 of $10.00').length).toBeGreaterThan(0);
+    expect(within(popover).getByText('Reserved for the running turn')).toBeDefined();
     expect(within(popover).getByText('$4.50')).toBeDefined();
     expect(within(popover).getByText('Turns')).toBeDefined();
   });

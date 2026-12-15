@@ -2,41 +2,49 @@
   "answer.3": {
     "sha256": "d1c1587d557d0382401f39d3c4dce42cb8605b3f8ab01be856cb4c786a4c8be8",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14"
+    "date": "2026-12-14",
+    "staleSince": "0.59.1"
   },
   "typo.3": {
     "sha256": "fec2a6c9057221b5e8625037d2a92d7e772522bd567a5f710a913d700348f920",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14"
+    "date": "2026-12-14",
+    "staleSince": "0.59.1"
   },
   "small.3": {
     "sha256": "bf3fd65ea27cca84867640dfa7dae302fb43097e1a8dcc6833968ad8e9ff3802",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14"
+    "date": "2026-12-14",
+    "staleSince": "0.59.1"
   },
   "small.4": {
     "sha256": "4751c8c76fef8e0d39d4f2cae69354822d49c0b539b8d9443e2aed049984d5f6",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14"
+    "date": "2026-12-14",
+    "staleSince": "0.59.1"
   },
   "area.3": {
     "sha256": "432254516a62d099880aa714add0f306c06cb61f8a7dcc54d281ad50915f0bdf",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14"
+    "date": "2026-12-14",
+    "staleSince": "0.59.1"
   },
   "area.4": {
     "sha256": "40839468a56c91a74506b93c2576475681a9746a9af11ce8ce10098c050ed17d",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14"
+    "date": "2026-12-14",
+    "staleSince": "0.59.1"
   },
   "chain.3": {
     "sha256": "1f33356b55892078b13ec99fa2adfa9f42e3025d741f499d50a886e0c437c501",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14"
+    "date": "2026-12-14",
+    "staleSince": "0.59.1"
   },
   "ordered.3": {
     "sha256": "4835c4f948306e06d3394c37b7479007863f824b18fc6b709064271dce67df6b",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14"
+    "date": "2026-12-14",
+    "staleSince": "0.59.1"
   }
 }

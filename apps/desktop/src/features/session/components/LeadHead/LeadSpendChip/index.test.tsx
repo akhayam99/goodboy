@@ -34,7 +34,8 @@ const SESSION = aSession({
 
 const FIGURES: LeadSpendFigures = {
   chip: '$0.85',
-  totalLabel: 'This run',
+  totalLabel: 'This request',
+  requestUsd: 0.13,
   rows: [
     { key: 'lead', label: 'Lead', value: '$0.60 · 70%', isWarning: true },
     { key: 'agent:implementer', label: 'Implementer', value: '$0.20', isWarning: false },
@@ -52,7 +53,7 @@ const FACTS: AutoBudgetFacts = {
 
 const show = () => {
   render(<LeadSpendChip session={SESSION} treeId={TREE_ID} facts={FACTS} figures={FIGURES} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Spend $0.85' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Spent $0.85 of $5.00' }));
   return screen.getByRole('dialog', { name: 'Spend' });
 };
 
@@ -67,18 +68,28 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the spend chip of the Lead head', () => {
-  it('names the spend only on the chip, with no limit in its name', () => {
+  it('says what is spent of the limit on the chip, never a request', () => {
     render(<LeadSpendChip session={SESSION} treeId={TREE_ID} facts={FACTS} figures={FIGURES} />);
 
-    expect(screen.queryByRole('button', { name: /Limit/ })).toBeNull();
-    screen.getByRole('button', { name: 'Spend $0.85' });
+    screen.getByRole('button', { name: 'Spent $0.85 of $5.00' });
+    expect(screen.getByRole('button', { name: /Spent/ }).textContent).toBe('$0.85 of $5.00');
   });
 
-  it('shows the total on top, then the Lead, the top agents and the rest folded', () => {
+  it('reads top down: spent of the limit, left, reserved, this request, then the agents', () => {
     const popover = show();
 
-    const total = popover.querySelector('[data-spend-total]');
-    expect(total?.textContent).toBe('This run$0.85');
+    expect(
+      [...popover.querySelectorAll('[data-spend-figures] > *')].map((node) => node.textContent),
+    ).toEqual([
+      'Spent so far',
+      '$0.85 of $5.00',
+      'Left',
+      '$3.75',
+      'Reserved for the running turn',
+      '$0.40',
+      'This request',
+      '$0.13',
+    ]);
     expect(
       within(popover)
         .getAllByRole('listitem')
@@ -86,22 +97,28 @@ describe('the spend chip of the Lead head', () => {
     ).toEqual(['Lead$0.60 · 70%', 'Implementer$0.20', '2 more$0.05']);
   });
 
-  it('says counted and reserved on one quiet line from the same figures as the limit', () => {
+  it('holds the raise control of the low budget card in place of Change the limit', () => {
     const popover = show();
 
-    expect(popover.querySelector('[data-spend-limit-line]')?.textContent).toBe(
-      'Counted to limit $0.85 · Reserved $0.40',
-    );
+    within(popover).getByRole('button', { name: 'Raise budget by $5.00' });
+    within(popover).getByRole('textbox', { name: 'New budget in dollars' });
+    expect(within(popover).queryByRole('button', { name: 'Change the limit' })).toBeNull();
   });
 
-  it('holds no limit form, and Change the limit opens the limit in the chat box and closes', () => {
+  it('keeps Change the limit for a Lead with no limit', () => {
     const opened = vi.fn();
     window.addEventListener(autoLimitOpenEvent({ treeId: TREE_ID }), opened);
-    const popover = show();
+    render(
+      <LeadSpendChip
+        session={SESSION}
+        treeId={TREE_ID}
+        facts={{ ...FACTS, capUsd: null, remainingUsd: null }}
+        figures={FIGURES}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Spent $0.85' }));
 
-    expect(within(popover).queryByRole('textbox')).toBeNull();
-    expect(within(popover).queryByLabelText('Limit in dollars')).toBeNull();
-    fireEvent.click(within(popover).getByRole('button', { name: 'Change the limit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Change the limit' }));
 
     expect(opened).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog', { name: 'Spend' })).toBeNull();

@@ -19,6 +19,7 @@ import {
   seedAutoTree,
 } from '@goodboy/db/test-helpers/auto-seeds';
 import { insertSettingIfAbsent, upsertWorkflow } from '@goodboy/db';
+import { anAgent } from '@goodboy/types/testing';
 import {
   brandId,
   type AgentId,
@@ -243,5 +244,42 @@ describe('autoSystemPromptOf with a workflow', () => {
     const bare = await promptOf({ sessionId: AUTO_SEED_SESSION });
 
     expect(prompt).toBe(bare);
+  });
+});
+
+describe('autoSystemPromptOf with the reply length of the Lead', () => {
+  const setLength = (verbosity: 'brief' | 'normal' | 'verbose' | undefined): void => {
+    useAppStore.setState({
+      sessionPhaseRuns: {
+        [AUTO_SEED_SESSION]: [anAgent({ id: AUTO_SEED_ROOT, verbosity })],
+      },
+    });
+  };
+
+  it('carries the length picked for this Lead', async () => {
+    setLength('brief');
+
+    const prompt = await promptOf({ sessionId: AUTO_SEED_SESSION, agentId: AUTO_SEED_ROOT });
+
+    expect(prompt).toContain('Reply length is brief');
+    expect(prompt).not.toContain('at most three plain sentences');
+  });
+
+  it('follows a length changed between two turns', async () => {
+    setLength('brief');
+    const first = await promptOf({ sessionId: AUTO_SEED_SESSION, agentId: AUTO_SEED_ROOT });
+    setLength('verbose');
+    const second = await promptOf({ sessionId: AUTO_SEED_SESSION, agentId: AUTO_SEED_ROOT });
+
+    expect(first).toContain('Reply length is brief');
+    expect(second).toContain('Reply length is verbose');
+  });
+
+  it('falls back to the length of the settings when the Lead picked none', async () => {
+    setLength(undefined);
+
+    const prompt = await promptOf({ sessionId: AUTO_SEED_SESSION, agentId: AUTO_SEED_ROOT });
+
+    expect(prompt).toContain('Reply length is normal');
   });
 });

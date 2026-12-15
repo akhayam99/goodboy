@@ -112,7 +112,7 @@ describe('the limit setting of the Lead footer', () => {
   it('holds spend rows and the limit form in one popover', () => {
     const popover = show({ sessionCapUsd: null });
 
-    within(popover).getByText('Counted to limit');
+    within(popover).getByText('Spent so far');
     within(popover).getByRole('form', { name: 'Limit for this Lead' });
   });
 
