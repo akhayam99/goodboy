@@ -121,6 +121,7 @@ Follow one agent's work as one conversation you can write in. Each finished turn
 - A message you send sits near the top of the view, and the reply grows below it. The view doesn't follow the reply. **Scroll to latest** shows when the reply passes the bottom and takes you to the last line.
 - A finished answer of plain text shows its first 12 lines with **Show more**. An answer that holds a code block or a table always shows whole. Earlier notes stay folded.
 - **Copy** appears at the end of a message when you point at it or tab to it, and the right click menu of a message always has it.
+- A message from the Lead appears once it is final, and a message you have read stays. While the Lead works on its next turn, the chat shows the thinking row and keeps the earlier messages.
 - A message you type shows once, as you wrote it. Text Goodboy writes for an agent, such as a Lead delivery or a delegated brief, stays out of the view, so it never shows as yours.
 
 #### Footer and Tool calls

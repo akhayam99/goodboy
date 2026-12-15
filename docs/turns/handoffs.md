@@ -202,7 +202,12 @@ opened in place. The agent page is one conversation (`ChatView` `mode="conversat
   one checklist (`planChecklist`) in the turn that first wrote it.
 
 Narration before the last tool call, the live turn and plan updates leave the
-center. A pending permission request moves to the dock (`isAskInDock`) unless
+center. A turn is the rows after a user message, a handoff, an answer to a
+question or a delivery Auto wrote for its agent (`auto_delivery`). A Lead
+that takes several turns after one message keeps the answer of each finished
+turn: a new turn hides only itself, so a message you read never leaves the chat.
+A message enters the chat once its turn ended, final, and the thinking row
+stands in while it runs. A pending permission request moves to the dock (`isAskInDock`) unless
 no dock can show it, and an answered one leaves one quiet line
 (`PermissionRecordLine`). Steps keeps error explanations after a later reply
 succeeds, without recovery buttons (`TranscriptErrorRow` `isReadOnly`).
