@@ -90,6 +90,64 @@ export const sheetRegion = ({ indexes }) =>
     args: [indexes.map((index) => Number(index))],
   });
 
+export const pinBelowTop = ({ selector, topPx }) =>
+  invoke({
+    fn: async (query, top) => {
+      const node = document.querySelector(query);
+      if (node === null) {
+        throw new Error('no element ' + query);
+      }
+      const scrollerOf = (element) => {
+        const parent = element.parentElement;
+        if (parent === null) {
+          return null;
+        }
+        const style = getComputedStyle(parent);
+        return /(auto|scroll)/.test(style.overflowY) && parent.scrollHeight > parent.clientHeight
+          ? parent
+          : scrollerOf(parent);
+      };
+      const scroller = scrollerOf(node);
+      if (scroller === null) {
+        return 0;
+      }
+      const pin = () => {
+        scroller.scrollTop += node.getBoundingClientRect().top - top;
+      };
+      const timer = setInterval(pin, 100);
+      pin();
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      window.addEventListener('beforeunload', () => clearInterval(timer));
+      return 1;
+    },
+    args: [String(selector), Number(topPx)],
+  });
+
+export const hideFloating = ({ selector }) =>
+  invoke({
+    fn: async (query) => {
+      const floatingOf = (element) => {
+        if (element === null) {
+          return null;
+        }
+        const position = getComputedStyle(element).position;
+        return position === 'sticky' || position === 'absolute' || position === 'fixed'
+          ? element
+          : floatingOf(element.parentElement);
+      };
+      [...document.querySelectorAll(query)].forEach((node) => {
+        const target = floatingOf(node) ?? node;
+        target.style.setProperty('display', 'none', 'important');
+      });
+      [...document.querySelectorAll('button[aria-label]')]
+        .filter((button) => /latest|bottom/i.test(button.getAttribute('aria-label') ?? ''))
+        .forEach((button) => button.style.setProperty('display', 'none', 'important'));
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      return 1;
+    },
+    args: [String(selector)],
+  });
+
 export const selectorRegion = ({ selector }) =>
   invoke({
     fn: (query) => {

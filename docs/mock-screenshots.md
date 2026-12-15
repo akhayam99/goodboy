@@ -892,21 +892,22 @@ panel on the same wallpaper, with no sidebar and no settings nav:
   page those four sit beside their text and alternate sides; `weight` and
   `calendar` run past the page edge, and the phone crop keeps what matters.
 
-| Shot        | Scene                     | Step                                          |
-| ----------- | ------------------------- | --------------------------------------------- |
-| `hero`      | `hero-desk-glass`         | none                                          |
-| `workspace` | `hero-desk`               | scrolls the session pane to Projects, at 4x   |
-| `team`      | `hero-chat`               | keeps the Lead chat pane                      |
-| `weight`    | `settings-providers`      | hides the settings nav, scrolls to the models |
-| `report`    | `artifact-report`         | scrolls to the top                            |
-| `review`    | `resolve-item`            | crops to the comment drawer, at 4x            |
-| `calendar`  | `calendar-meeting-report` | keeps the week and the open meeting           |
-| `desk`      | `hero-desk`               | keeps the session pane                        |
-| `board`     | `board-shell`             | none                                          |
-| `files`     | `branch-files`            | keeps the file tree and the diff              |
-| `context`   | `context-drawer`          | none                                          |
-| `spend`     | `u26s-impact-spend`       | none                                          |
-| `workflows` | `frame-studio-workflows`  | none                                          |
+| Shot        | Scene                          | Step                                                          |
+| ----------- | ------------------------------ | ------------------------------------------------------------- |
+| `hero`      | `hero-desk-glass`              | none                                                          |
+| `workspace` | `hero-desk`                    | scrolls the session pane to Projects, at 4x                   |
+| `team`      | `hero-chat`                    | keeps the Lead chat pane                                      |
+| `weight`    | `settings-providers`           | hides the settings nav, scrolls to the models                 |
+| `report`    | `artifact-report`              | scrolls to the top                                            |
+| `review`    | `resolve-item`                 | crops to the comment drawer, at 4x                            |
+| `calendar`  | `calendar-meeting-report`      | keeps the week and the open meeting                           |
+| `desk`      | `hero-desk`                    | keeps the session pane                                        |
+| `board`     | `board-shell`                  | none                                                          |
+| `agents`    | `agents-trace-10-running-dark` | hides the Next step dock, pins the card under the head, at 4x |
+| `files`     | `branch-files`                 | keeps the file tree and the diff                              |
+| `context`   | `context-drawer`               | none                                                          |
+| `spend`     | `u26s-impact-spend`            | none                                                          |
+| `workflows` | `frame-studio-workflows`       | none                                                          |
 
 The README names them `readme-<name>-dark.webp`, `calendar` is `meetings`. The last six are guide
 shots: they have no `readme` file and only write the site files.
