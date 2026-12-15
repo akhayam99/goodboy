@@ -64,6 +64,30 @@ is gone. No migration moves a row between the two engines; m256 deletes the
 rows of a session that holds the done marker, and every launch drops them again
 after the export (`dropExportedOlderRuns`), so a copy from 0.50 loses them too.
 
+## Agent numbers
+
+Every agent of a run has one number, and the same number is used wherever the
+agent shows. A number is the address of the work, not the order of the roles.
+
+- The first agents are 1, 2, 3, and the count goes on across your messages.
+- Numbers have two levels at most. An agent the Lead starts after it read a result
+  takes the number of the tree that result belongs to: after 4 the next is 4.1,
+  and after 4.1 the next is 4.2. The story says exactly which result it read, for
+  example "after Reviewer 4.1 said not ok". If the Lead read several results, it is
+  the newest one.
+- A Lead that wakes only on your message starts at the top level again.
+- A Lead that wakes only on a refusal starts the work the refused request would have started.
+- A helper takes the number of the tree of the agent it works for. A question scout takes the
+  top level and says it started from your answer.
+- A try on the same agent, or a move to another model, stays one row with its
+  tries. A replacement is another agent: it has its own number and says which one it
+  replaces.
+- A refusal is a row only when the Lead tried to start an agent. A first request
+  that was not valid and was then sent again is a note on the row that followed.
+- A run that is not led by a Lead numbers an agent in the tree of the agent that started it.
+- Your finished requests fold into one row with the counts. The one still working,
+  and anything that needs you or that the Lead has not read, stays open.
+
 ## Status
 
 The feature is always on: there is no gate, no setting and no context to read.
@@ -237,5 +261,20 @@ with a patch that adds, splits or drops a step. The block and its refusals are i
 [auto/blocks.md](auto/blocks.md#plan).
 
 ## Under the hood
+
+`runGraphOf` (`features/auto/graph/`) turns one `AutoTreeView` and the agents of
+its session into the rows, folds and counts of a run, memoized on the view.
+`numbersOf` gives the numbers, `runParentsOf` finds the result a run read,
+`refusalFoldsOf` folds a `spec_invalid` refusal into the request after it, and
+`foldsOf` folds a finished request. The refusals come from `refusalsOf` in the
+auto-view slice (`AutoTreeView.refusals`). The state of a row is `agentStateOf`,
+the spend is `agentSpendById`. `spawnedByRunIdOf` reads the field of a delegation
+that records the run that started it, and returns null for a row older than it,
+which then numbers at the top level. `agentEventsOf` lists the events of a run
+newest first (changed files, a verdict, a refusal, a move to another model, sent
+back or continued by the Lead, a question for you, a plan written or approved, a
+report, your request), each with its subject, the other agents it names, a tone
+and sentence parts as data. A folded request carries `reportCount` and its time
+span next to the counts, from the same rows as the graph.
 
 A delegation row keeps the Lead run that admitted it in `auto_delegations.spawned_by_run_id` (m261). `admitBatch` in `store/runtime/auto/admit.ts` writes the run id; `continueChild` and the adoption insert leave it NULL. The delegation read model and `AutoTreeView` carry it as `spawnedByRunId`, and `sameAutoTreeViews` compares it so a view redraws when it changes.
