@@ -239,8 +239,6 @@ const executeStep = async ({
       planId,
       index,
       run,
-      commandId: command.id,
-      text,
       reason: NO_RISK_CONFIRMED,
     });
     throw new Error(NO_RISK_CONFIRMED);

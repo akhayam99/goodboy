@@ -137,7 +137,6 @@ describe('the Voice control page', () => {
   it('confirms on Enter of the focused verb, and the step runs only then', async () => {
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({
-      planId: 'c1',
       utterance: 'send it',
       ports: kit.ports,
       steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
@@ -156,7 +155,6 @@ describe('the Voice control page', () => {
   it('cancels on Esc and skips the rest', async () => {
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({
-      planId: 'c2',
       utterance: 'send then mark',
       ports: kit.ports,
       steps: [
@@ -190,7 +188,6 @@ describe('the Voice control page', () => {
       }),
     };
     await store.getState().startPlan({
-      planId: 'k1',
       utterance: 'mark the webhook one',
       ports,
       steps: [{ commandId: 'test.mark', args: { sessionId: { spoken: 'webhook' } } }],
@@ -210,7 +207,6 @@ describe('the Voice control page', () => {
     const kit = voiceTestKit({ store });
     kit.failNext({ times: 1 });
     await store.getState().startPlan({
-      planId: 'f1',
       utterance: 'flake',
       ports: kit.ports,
       steps: [{ commandId: 'test.flaky', args: { sessionId: B.id } }],

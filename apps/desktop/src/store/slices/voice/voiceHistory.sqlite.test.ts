@@ -73,8 +73,7 @@ const archiveWebhooks = {
 
 describe('voice history in the database', () => {
   it('saves one row per command with its words, language, steps and undo call', async () => {
-    await store.getState().startPlan({
-      planId: 'p1',
+    const planId = await store.getState().startPlan({
       utterance: 'switch to light theme',
       language: null,
       source: 'typed',
@@ -84,7 +83,7 @@ describe('voice history in the database', () => {
 
     const [row] = await savedRows();
     expect(row).toMatchObject({
-      id: 'p1',
+      id: planId,
       said: 'switch to light theme',
       source: 'typed',
       status: 'done',
@@ -94,8 +93,7 @@ describe('voice history in the database', () => {
   });
 
   it('survives a store reload and still undoes a theme switch from the saved inverse', async () => {
-    await store.getState().startPlan({
-      planId: 'p2',
+    const planId = await store.getState().startPlan({
       utterance: 'passa al tema chiaro',
       language: 'it',
       source: 'voice',
@@ -109,7 +107,7 @@ describe('voice history in the database', () => {
     expect(entry?.language).toBe('it');
     expect(entry?.steps[0]?.undoId).toBeNull();
 
-    const isUndone = await store.getState().undoHistoryEntry({ entryId: 'p2', ports: kit.ports });
+    const isUndone = await store.getState().undoHistoryEntry({ entryId: planId, ports: kit.ports });
 
     expect(isUndone).toBe(true);
     expect(themeOf()).toBe('dark');
@@ -117,8 +115,7 @@ describe('voice history in the database', () => {
   });
 
   it('keeps no undo after a restart for a step whose undo lived only in the session', async () => {
-    await store.getState().startPlan({
-      planId: 'p3',
+    const planId = await store.getState().startPlan({
       utterance: 'archive the webhook session',
       ports: kit.ports,
       steps: [archiveWebhooks],
@@ -126,7 +123,7 @@ describe('voice history in the database', () => {
     expect(store.getState().voiceHistory[0]?.steps[0]?.undoId).not.toBeNull();
     await restart();
 
-    const isUndone = await store.getState().undoHistoryEntry({ entryId: 'p3', ports: kit.ports });
+    const isUndone = await store.getState().undoHistoryEntry({ entryId: planId, ports: kit.ports });
 
     expect(isUndone).toBe(false);
     expect(store.getState().voiceHistory[0]?.status).toBe('done');
@@ -134,7 +131,6 @@ describe('voice history in the database', () => {
 
   it('reads a command still running when the app quit as stopped', async () => {
     const run = store.getState().startPlan({
-      planId: 'p4',
       utterance: 'hold the webhook session',
       ports: kit.ports,
       steps: [{ commandId: 'test.hold', args: { sessionId: B.id } }],
@@ -153,7 +149,6 @@ describe('voice history in the database', () => {
   it('writes nothing done for a step that failed', async () => {
     kit.failNext({ times: 1 });
     await store.getState().startPlan({
-      planId: 'p5',
       utterance: 'flake',
       ports: kit.ports,
       steps: [{ commandId: 'test.flaky', args: { sessionId: B.id } }],
@@ -169,7 +164,6 @@ describe('voice history in the database', () => {
     injectDbFault({ match: /INSERT INTO voice_history/ });
 
     await store.getState().startPlan({
-      planId: 'p6',
       utterance: 'switch to light theme',
       ports: kit.ports,
       steps: [lightTheme],
@@ -227,8 +221,7 @@ describe('a said or typed command', () => {
   });
 
   it('cancels a plan waiting on a confirm when new words arrive', async () => {
-    await store.getState().startPlan({
-      planId: 'p7',
+    const planId = await store.getState().startPlan({
       utterance: 'send to the webhook session',
       ports: kit.ports,
       steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
@@ -243,7 +236,7 @@ describe('a said or typed command', () => {
     });
 
     const rows = await savedRows();
-    expect(rows.find((row) => row.id === 'p7')?.status).toBe('cancelled');
+    expect(rows.find((row) => row.id === planId)?.status).toBe('cancelled');
     expect(kit.log).toEqual([]);
   });
 
@@ -251,16 +244,16 @@ describe('a said or typed command', () => {
     const understand = vi.fn(async () => [lightTheme]);
     const ports = { ...kit.ports, understand };
     const run = store.getState().startPlan({
-      planId: 'p8',
       utterance: 'switch to light theme',
       source: 'typed',
       ports: kit.ports,
       steps: [{ commandId: 'test.hold', args: { sessionId: B.id } }],
     });
     await vi.waitFor(() => expect(kit.log).toHaveLength(1));
+    const planId = store.getState().voicePlan?.id ?? '';
     await restart();
 
-    await store.getState().retryHistoryEntry({ entryId: 'p8', ports });
+    await store.getState().retryHistoryEntry({ entryId: planId, ports });
 
     expect(understand).toHaveBeenCalledWith({ text: 'switch to light theme', language: null });
     expect(themeOf()).toBe('light');

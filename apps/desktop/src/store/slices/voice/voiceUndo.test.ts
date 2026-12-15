@@ -224,14 +224,16 @@ describe('the toast undo of a step', () => {
   it('binds the entry the step registered when it registered exactly one', async () => {
     await runWith({ count: 1 });
 
-    expect(store.getState().voiceHistory[0]?.undoId).toBe(store.getState().undoStack.at(-1)?.id);
+    expect(store.getState().voiceHistory[0]?.steps[0]?.undoId).toBe(
+      store.getState().undoStack.at(-1)?.id,
+    );
   });
 
   it('binds nothing when two entries landed while the step ran', async () => {
     await runWith({ count: 2 });
 
     expect(store.getState().undoStack).toHaveLength(2);
-    expect(store.getState().voiceHistory[0]?.undoId).toBeNull();
+    expect(store.getState().voiceHistory[0]?.steps[0]?.undoId).toBeNull();
     expect(planOf()?.steps[0]?.status).toBe('done');
   });
 });
