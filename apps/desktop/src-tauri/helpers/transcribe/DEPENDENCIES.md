@@ -58,9 +58,18 @@ cargo test --locked --test speaker_measure
 cargo run --locked --features speaker --example measure_speakers -- --stand-in
 ```
 
-Run the real model on recorded pieces (`NN_<speaker>.wav`, 16 kHz mono) or on
-one labelled recording (`--wav call.wav --labels call.json`). It prints PASS or
-FAIL on the 2 second line. Never commit a real person's recording.
+Run the real model on recorded pieces or on one labelled recording. Every file
+is a 16 kHz mono 16 bit PCM WAV (`afconvert -f WAVE -d LEI16@16000 -c 1
+call.m4a call.wav`). Pieces are named `NN_<speaker>.wav` and join in name
+order. A recording takes `--wav call.wav --labels call.json`, where `who` is
+the zero based index in `speakers` and times are in milliseconds:
+
+```
+{"speakers":["You","Call"],"said":[{"start_ms":1200,"end_ms":6400,"who":0},{"start_ms":7100,"end_ms":11800,"who":1}]}
+```
+
+It prints PASS or FAIL on the 2 second line. Never commit a real person's
+recording.
 
 ```
 cargo run --release --features speaker --example measure_speakers -- --model <voxceleb_resnet34.onnx> --pieces pieces
@@ -95,6 +104,8 @@ synthetic voiced audio through voice activity and the decoder.
 | CPU with Accelerate | 1.24 to 1.39                            | 0.041 to 0.046   | 5.2            |
 | Metal               | 0.35 to 0.40 (0.80 on the first window) | 0.012 to 0.013   | 0.22           |
 
-First load with Metal takes 5.9 seconds. The aarch64 release binary with Metal
+The audio is synthetic, so the decoder produced no text: the figures cover the
+encoder, the voice activity and the start of a decode, not the cost per
+decoded token. First load with Metal takes 5.9 seconds. The aarch64 release binary with Metal
 is 2.2 MB stripped, so the helper ships inside the app and not as a second
 download.
