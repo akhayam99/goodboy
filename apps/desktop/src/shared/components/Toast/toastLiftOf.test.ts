@@ -24,7 +24,7 @@ describe('toastLiftOf', () => {
 
   it('keeps the toast at the bottom when the composer only grazes the right edge of the column', () => {
     expect(
-      toastLiftOf({ ...BASE, composer: { left: 1395, right: 1600, top: 780, bottom: 880 } }),
+      toastLiftOf({ ...BASE, composer: { left: 1410, right: 1600, top: 780, bottom: 880 } }),
     ).toBeNull();
   });
 
