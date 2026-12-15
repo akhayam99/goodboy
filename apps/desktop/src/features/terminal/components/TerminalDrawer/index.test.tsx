@@ -22,6 +22,7 @@ vi.mock('../../../../shared/components/GenericTerminalPanel/LazyGenericTerminalP
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { SessionId } from '@goodboy/types';
+import { DockCellContext, DockPanelHostContext, type DockPanelHost } from '@goodboy/ui';
 import type { TerminalTab, TerminalTabId } from '../../../../shared/types/terminal';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -144,8 +145,8 @@ describe('one scope per track', () => {
     expect(screen.queryByRole('tablist', { name: 'Worktrees' })).toBeNull();
     expect(scope.closest('[data-dock-panel-head]')).not.toBeNull();
     expect(document.querySelectorAll('[data-dock-tool-row]')).toHaveLength(0);
-    within(scope).getByText(payments.branch);
-    within(scope).getByText(`· ${session.id}`);
+    within(scope).getByText(session.id);
+    expect(within(scope).queryByText(payments.branch)).toBeNull();
 
     fireEvent.click(scope);
     await screen.findByRole('option', { name: /payments-api/ });
@@ -170,6 +171,91 @@ describe('one scope per track', () => {
     });
     expect(shownTerminal()?.id).toBe(TAB.id);
     expect(store.getState().terminalTabs[session.id]).toHaveLength(2);
+  });
+});
+
+const hostOf = (overrides: Partial<DockPanelHost> = {}): DockPanelHost => ({
+  bottomKeys: [],
+  isYielded: false,
+  isMaximized: false,
+  onMove: vi.fn(),
+  onMaximize: vi.fn(),
+  onRestore: vi.fn(),
+  ...overrides,
+});
+
+const renderDocked = ({ host }: { readonly host: DockPanelHost }) =>
+  render(
+    <ToastProvider>
+      <DockPanelHostContext.Provider value={host}>
+        <DockCellContext.Provider value="terminal">
+          <TerminalDrawer sessionId={session.id} terminalId={TAB.id} onClose={onClose} />
+        </DockCellContext.Provider>
+      </DockPanelHostContext.Provider>
+    </ToastProvider>,
+  );
+
+const headOf = async (): Promise<HTMLElement> =>
+  waitFor(() => {
+    const found = document.querySelector<HTMLElement>('[data-drawer-header-row]');
+    if (found === null) {
+      throw new Error('The terminal draws no head.');
+    }
+    return found;
+  });
+
+describe('the head of a docked terminal', () => {
+  it('moves the dock and maximizes from More, with no key of its own in the row', async () => {
+    const host = hostOf();
+    renderDocked({ host });
+
+    const head = await headOf();
+    expect(within(head).queryByRole('button', { name: /^Move to/ })).toBeNull();
+    expect(within(head).queryByRole('button', { name: 'Maximize' })).toBeNull();
+    expect(within(head).queryByRole('button', { name: 'Run a script' })).toBeNull();
+    expect(within(head).queryAllByRole('button', { name: /^More/ })).toHaveLength(1);
+
+    fireEvent.click(within(head).getByRole('button', { name: 'More on payments-api' }));
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /Maximize/ }));
+    expect(host.onMaximize).toHaveBeenCalledWith({ key: 'terminal' });
+
+    fireEvent.click(within(head).getByRole('button', { name: 'More on payments-api' }));
+    fireEvent.click(
+      within(screen.getByRole('menu')).getByRole('menuitem', { name: /Move to the bottom/ }),
+    );
+    expect(host.onMove).toHaveBeenCalledWith({
+      key: 'terminal',
+      unit: 'panel',
+      target: { at: 'bottom', index: 0 },
+      isKeyboard: true,
+    });
+  });
+
+  it('offers Move to the right and Restore when the panel sits at the bottom and is maximized', async () => {
+    const host = hostOf({ bottomKeys: ['terminal'], isMaximized: true, isYielded: true });
+    renderDocked({ host });
+
+    const head = await headOf();
+    fireEvent.click(within(head).getByRole('button', { name: 'More on payments-api' }));
+    const menu = screen.getByRole('menu');
+    expect(within(menu).queryByRole('menuitem', { name: /Maximize/ })).toBeNull();
+    fireEvent.click(within(menu).getByRole('menuitem', { name: /Restore/ }));
+    expect(host.onRestore).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the size of the strip on the tabs: the scope names the last segment and the full name stays in its tooltip', async () => {
+    renderDocked({ host: hostOf() });
+
+    const head = await headOf();
+    const scope = within(head).getByRole('combobox', { name: 'Terminal folder' });
+    expect(scope.closest('[class*="max-w-[26cqw]"]')).not.toBeNull();
+    expect(within(scope).getByText(session.id).className).toContain('truncate');
+    fireEvent.mouseEnter(within(scope).getByText(session.id));
+    const tip = await screen.findByRole('tooltip');
+    expect(tip.textContent).toContain(`${payments.branch}`);
+    expect(tip.textContent).toContain('payments-api');
+    within(head).getByRole('tab', { name: /payments-api/ });
+    within(head).getByRole('button', { name: 'New terminal' });
   });
 });
 

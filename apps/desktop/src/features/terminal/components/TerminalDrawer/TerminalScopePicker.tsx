@@ -1,7 +1,8 @@
-import { Listbox, StatusDot, TEXT_ROLE, type ListboxOption } from '@goodboy/ui';
+import { Listbox, StatusDot, Tooltip, type ListboxOption } from '@goodboy/ui';
 import type { ElsewhereShell } from '../../elsewhereShellsOf';
 import type { TerminalTarget } from '../../terminalTargets';
 import type { TerminalWorktree } from '../../terminalWorktrees';
+import { scopeNamesOf } from './scopeNamesOf';
 import { scopeLabelOf } from './terminalScope';
 
 const SESSION_FOLDER_KEY = 'session-folder';
@@ -34,6 +35,7 @@ export const TerminalScopePicker = ({
   onPickElsewhere,
 }: Props) => {
   const label = scopeLabelOf({ worktree, isBranchless });
+  const names = scopeNamesOf({ label });
   const options: ReadonlyArray<ListboxOption<string>> = [
     ...targets.map((target) => ({
       value: target.key,
@@ -61,27 +63,19 @@ export const TerminalScopePicker = ({
       ariaLabel="Terminal folder"
       searchable
       valueLabel={
-        <span className="flex min-w-0 items-center gap-1 text-ui">
-          {label.project === null ? null : (
-            <span className={`min-w-0 shrink-[8] truncate whitespace-pre ${TEXT_ROLE.secondary}`}>
-              {`${label.project} · `}
+        <Tooltip content={names.full} anchorClassName="flex min-w-0 items-center gap-1">
+          <span className="flex min-w-0 items-center gap-1 text-ui">
+            <span className={label.isMono ? 'min-w-0 truncate font-mono' : 'min-w-0 truncate'}>
+              {names.compact}
             </span>
-          )}
-          <span className={label.isMono ? 'min-w-0 truncate font-mono' : 'min-w-0 truncate'}>
-            {label.place}
+            {elsewhereNote === null ? null : (
+              <StatusDot tone="info" size="sm" ariaLabel={elsewhereNote} />
+            )}
           </span>
-          {label.folder === null ? null : (
-            <span className={`min-w-0 shrink-[4] truncate font-mono ${TEXT_ROLE.secondary}`}>
-              {`· ${label.folder}`}
-            </span>
-          )}
-          {elsewhereNote === null ? null : (
-            <StatusDot tone="info" size="sm" ariaLabel={elsewhereNote} />
-          )}
-        </span>
+        </Tooltip>
       }
       align="start"
-      anchorClassName="min-w-0 max-w-[50cqw]"
+      anchorClassName="min-w-0 max-w-[26cqw]"
       popupWidth="content"
       onChange={(key) => {
         if (key === SESSION_FOLDER_KEY) {

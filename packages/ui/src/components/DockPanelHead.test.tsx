@@ -1,13 +1,16 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DockCellContext } from '../dockCellContext';
 import { DockPanelHostContext, type DockPanelHost } from '../dockPanelHostContext';
 import { DockDragContext } from '../dockDragContext';
 import { DockTabsContext, type DockTabs } from '../dockTabsContext';
 import { Plus } from '../icons';
+import { useDockPanelMenuClaim } from '../useDockPanelMenuClaim';
 import { DockPanelHead } from './DockPanelHead';
+import { MenuList } from './ContextMenu/MenuList';
 import { IconButton } from './IconButton';
 
 afterEach(cleanup);
@@ -34,6 +37,17 @@ const hostOf = (overrides: Partial<DockPanelHost> = {}): DockPanelHost => ({
   onRestore: vi.fn(),
   ...overrides,
 });
+
+const ClaimingMenu = () => {
+  const entries = useDockPanelMenuClaim();
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <button type="button" aria-label="More on the panel" onClick={() => setIsOpen(true)} />
+      {isOpen ? <MenuList label="More on the panel" entries={entries} onClose={vi.fn()} /> : null}
+    </>
+  );
+};
 
 const headIn = ({ host, cell = 'terminal' }: { host: DockPanelHost; cell?: string }) =>
   render(
@@ -136,27 +150,32 @@ describe('DockPanelHead', () => {
     expect(tabs.claim).toHaveBeenCalledWith({ paneKey: 'terminal' });
   });
 
-  it('offers Move to the bottom and Maximize on a panel beside the page', () => {
+  const openMore = (): HTMLElement => {
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    return screen.getByRole('menu');
+  };
+
+  it('offers Move to the bottom and Maximize in one menu on a panel beside the page', () => {
     const host = hostOf();
     headIn({ host });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Move to the bottom' }));
+    expect(screen.queryByRole('button', { name: /^Move to|Maximize|Restore/ })).toBeNull();
+    fireEvent.click(within(openMore()).getByRole('menuitem', { name: /Move to the bottom/ }));
     expect(host.onMove).toHaveBeenCalledWith({
       key: 'terminal',
       unit: 'panel',
       target: { at: 'bottom', index: 0 },
       isKeyboard: true,
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Maximize' }));
+    fireEvent.click(within(openMore()).getByRole('menuitem', { name: /Maximize/ }));
     expect(host.onMaximize).toHaveBeenCalledWith({ key: 'terminal' });
-    expect(screen.queryByRole('button', { name: 'Restore' })).toBeNull();
   });
 
   it('offers Move to the right on a panel under the page', () => {
     const host = hostOf({ bottomKeys: ['terminal'] });
     headIn({ host });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Move to the right' }));
+    fireEvent.click(within(openMore()).getByRole('menuitem', { name: /Move to the right/ }));
     expect(host.onMove).toHaveBeenCalledWith({
       key: 'terminal',
       unit: 'panel',
@@ -168,29 +187,48 @@ describe('DockPanelHead', () => {
   it('hides Move to when the region under the page is full', () => {
     headIn({ host: hostOf({ bottomKeys: ['browser', 'ask'] }) });
 
-    expect(screen.queryByRole('button', { name: /^Move to/ })).toBeNull();
-    screen.getByRole('button', { name: 'Maximize' });
+    const menu = openMore();
+    expect(within(menu).queryByRole('menuitem', { name: /^Move to/ })).toBeNull();
+    within(menu).getByRole('menuitem', { name: /Maximize/ });
   });
 
   it('swaps Maximize for Restore and drops Move to while maximized', () => {
     const host = hostOf({ isYielded: true, isMaximized: true });
     headIn({ host });
 
-    expect(screen.queryByRole('button', { name: /^Move to/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Maximize' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
+    const menu = openMore();
+    expect(within(menu).queryByRole('menuitem', { name: /^Move to/ })).toBeNull();
+    expect(within(menu).queryByRole('menuitem', { name: /Maximize/ })).toBeNull();
+    fireEvent.click(within(menu).getByRole('menuitem', { name: /Restore/ }));
     expect(host.onRestore).toHaveBeenCalledTimes(1);
   });
 
-  it('offers neither when the page gave up its room, with nothing to restore', () => {
+  it('draws no menu when the page gave up its room, with nothing to restore', () => {
     headIn({ host: hostOf({ isYielded: true }) });
 
-    expect(screen.queryByRole('button', { name: /^Move to|Maximize|Restore/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
   });
 
-  it('draws no placement keys outside a dock grid', () => {
+  it('draws no placement menu outside a dock grid', () => {
     render(<DockPanelHead title="Ask" onClose={vi.fn()} />);
 
-    expect(screen.queryByRole('button', { name: /^Move to|Maximize|Restore/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
+  });
+
+  it('hands the placement items to a menu of the panel and draws none of its own', () => {
+    const host = hostOf();
+    render(
+      <DockPanelHostContext.Provider value={host}>
+        <DockCellContext.Provider value="terminal">
+          <DockPanelHead title="Terminal" menu={<ClaimingMenu />} onClose={vi.fn()} />
+        </DockCellContext.Provider>
+      </DockPanelHostContext.Provider>,
+    );
+
+    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'More on the panel' }));
+    const menu = screen.getByRole('menu');
+    within(menu).getByRole('menuitem', { name: /Move to the bottom/ });
+    within(menu).getByRole('menuitem', { name: /Maximize/ });
   });
 });
