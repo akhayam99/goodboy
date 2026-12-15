@@ -105,7 +105,7 @@ is too long.
   page is a WebPage with the `datePublished` of its snapshot, the two index pages
   are CollectionPages, and every other page a WebPage. Mark up only what the page shows: no rating, no `license` and no FAQ
   that isn't on the page. The ADE guide page and each topic guide with a FAQ add a FAQPage built from the
-  same questions the page prints (`guideFaqOf`). The check fails on a type outside that list.
+  same questions the page prints (`guideFaqOf`). Google stopped showing FAQ rich results in May 2026; the markup stays for other engines and agents, and earns no ranking. The check fails on a type outside that list.
 - `website/src/prerender/PAGE_REGISTRY.ts` is the one list of pages: the home page,
   features, every content page and the 404, each with its `PageMeta`. The build writes `dist/sitemap.xml` and `dist/llms.txt` from it, so they cannot
   disagree, and `/changelog.xml` from the release snapshots; a new release or doc shows up in all three on its own. A patch release (`x.y.z` with `z` not 0, decided by `isPatchRelease`) is `noindex`: its page still renders and the changelog index and the feed still link it, but the sitemap and `llms.txt` leave it out. A page has a `lastmod`
@@ -210,6 +210,16 @@ is too long.
   guide and to at least two sibling guides. The footer has a Guides column of five of
   them, short labels from `GUIDE_NAV`, because a longer column pushes the home page past
   its height budget; the ADE page lists all fifteen.
+- A guide follows Google's people-first rules
+  (developers.google.com/search/docs/fundamentals/creating-helpful-content and
+  the spam policies). It answers one question a reader already has, and that
+  question is the bulk of the page: the Goodboy section comes last and stays
+  short. It adds something a reader cannot get elsewhere: a real command, a
+  screen from the app, a failure we hit, a number with how it was measured.
+  Two guides never answer the same question; sharpen one or merge them. The
+  `updated` date moves only when that guide's content changes, never in a sweep.
+  Word count, keyword repetition and an exact-match H1 do nothing; a guide is
+  as long as its answer.
 - `/changelog`, every release newest first, and `/changelog/<version>`, one
   page per release, titled `Goodboy <version>: <summary theme>` in 60 characters or fewer and described by its summary, plus the first note entries when the summary is short: its date and summary from the snapshot in
   `website/src/data/releases/`, and its New, Improved and Fixed notes from the
