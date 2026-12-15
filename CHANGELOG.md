@@ -7605,11 +7605,11 @@ Autorun also stops an agent and tells you when it has sent too many turns withou
 
 ## Goodboy v0.4.0
 
-This release moves Goodboy to a new license.
+This release moves Goodboy to the FSL-1.1-MIT license.
 
-### A new license
+### FSL-1.1-MIT license
 
-Goodboy now ships under a new license. Nothing changes in how the app works, and every feature is still included.
+Goodboy now ships under [FSL-1.1-MIT](https://github.com/akhayam99/goodboy/blob/main/LICENSE.md). Nothing changes in how the app works, and every feature is still included.
 
 ## Goodboy v0.3.15
 

@@ -97,7 +97,7 @@
           "title": "Start a run",
           "copy": "Write what you want done and press Start; Goodboy picks how to run it.",
           "image": null,
-          "isNew": true
+          "isNew": false
         },
         {
           "id": "how-do-you-want-to-start",

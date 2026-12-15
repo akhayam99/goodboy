@@ -130,7 +130,7 @@
           "title": "Start blank, set it up step by step",
           "copy": "New opens a fresh session right away, with nothing to fill in first.",
           "image": null,
-          "isNew": false
+          "isNew": true
         },
         {
           "id": "pick-up-a-task-with-a-drafted-brief",

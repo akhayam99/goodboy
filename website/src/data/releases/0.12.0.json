@@ -538,7 +538,7 @@
           "title": "See why each decision was made",
           "copy": "Read the reason behind a decision without opening the run.",
           "image": null,
-          "isNew": false
+          "isNew": true
         },
         {
           "id": "running-summary",
@@ -825,7 +825,7 @@
           "title": "Pull request, Diff and Review as layers",
           "copy": "Move between a pull request, its Diff and its Review without losing your place.",
           "image": null,
-          "isNew": true
+          "isNew": false
         },
         {
           "id": "write-it-for-me",
@@ -1119,7 +1119,7 @@
           "title": "Command palette",
           "copy": "Press ⌘K to act on what you are looking at: the verbs of the open session or agent come first, and → shows every action of any row.",
           "image": null,
-          "isNew": true
+          "isNew": false
         },
         {
           "id": "search",

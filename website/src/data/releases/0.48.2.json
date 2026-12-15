@@ -2111,7 +2111,7 @@
           "title": "Pause me",
           "copy": "On a call you may mute yourself and talk to someone in the room.",
           "image": null,
-          "isNew": true
+          "isNew": false
         },
         {
           "id": "where-it-works",
