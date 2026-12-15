@@ -1,4 +1,4 @@
-import type { ObjectArgKind } from '../argKind';
+import type { ObjectArgKind } from './objectArgKinds';
 import type { RawArg, StepRef } from '../rawArgs';
 import type { ResolveRequest } from '../resolveArgs';
 import type { ResolvedArgs } from '../resolvedArgs';

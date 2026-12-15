@@ -1,4 +1,5 @@
-import { SCALAR_ARG_KINDS, type ArgKind, type ScalarArgKind } from '../argKind';
+import type { ArgKind } from '../argKind';
+import { SCALAR_ARG_KINDS, type ScalarArgKind } from './scalarArgKinds';
 
 type Params = {
   readonly kind: ArgKind;

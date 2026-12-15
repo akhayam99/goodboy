@@ -1,5 +1,5 @@
 import type { AppStore } from '../../../store/store';
-import type { ObjectArgKind } from '../argKind';
+import type { ObjectArgKind } from './objectArgKinds';
 import type { ResolvedValue } from '../resolvedArgs';
 import type { StepOutcome } from '../stepOutcome';
 import { entriesOf } from './entriesOf';

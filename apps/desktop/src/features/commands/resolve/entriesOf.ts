@@ -1,5 +1,5 @@
 import type { AppStore } from '../../../store/store';
-import type { ObjectArgKind } from '../argKind';
+import type { ObjectArgKind } from './objectArgKinds';
 import { agentEntries } from './entries/agentEntries';
 import { branchEntries } from './entries/branchEntries';
 import { choiceEntries } from './entries/choiceEntries';

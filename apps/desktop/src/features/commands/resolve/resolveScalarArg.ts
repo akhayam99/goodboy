@@ -1,4 +1,4 @@
-import type { ScalarArgKind } from '../argKind';
+import type { ScalarArgKind } from './scalarArgKinds';
 import type { RawArg } from '../rawArgs';
 import type { ArgResult } from './argResult';
 import { numberOfWords } from './numberOfWords';

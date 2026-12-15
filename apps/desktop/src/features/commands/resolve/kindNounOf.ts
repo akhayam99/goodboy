@@ -1,4 +1,4 @@
-import type { ObjectArgKind } from '../argKind';
+import type { ObjectArgKind } from './objectArgKinds';
 
 type Params = {
   readonly kind: ObjectArgKind;

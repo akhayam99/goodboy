@@ -1,6 +1,6 @@
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { AppStore } from '../../../store/store';
-import type { ObjectArgKind } from '../argKind';
+import type { ObjectArgKind } from './objectArgKinds';
 import type { ScreenContext } from '../plan';
 import type { ResolvedValue } from '../resolvedArgs';
 import { sessionPullRequestsOf } from './sessionPullRequestsOf';

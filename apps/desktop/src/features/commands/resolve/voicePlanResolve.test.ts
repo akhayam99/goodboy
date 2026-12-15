@@ -41,7 +41,6 @@ const portsWith = (resolveArgs: ResolveArgs) => ({ ...kit.ports, resolveArgs });
 describe('names resolved by the app inside a plan', () => {
   it('keeps "this" on the session read at the start after the page changes', async () => {
     await store.getState().startPlan({
-      planId: 'r1',
       utterance: 'open the rounding drift session then mark this one',
       ports: portsWith(resolveSpokenArgs),
       steps: [
@@ -56,7 +55,6 @@ describe('names resolved by the app inside a plan', () => {
 
   it('hands "that" the session the step before touched', async () => {
     await store.getState().startPlan({
-      planId: 'r2',
       utterance: 'mark the signatures session and mark that too',
       ports: portsWith(resolveSpokenArgs),
       steps: [
@@ -69,8 +67,7 @@ describe('names resolved by the app inside a plan', () => {
   });
 
   it('stops on two close names, then continues on the candidate that was picked', async () => {
-    await store.getState().startPlan({
-      planId: 'r3',
+    const planId = await store.getState().startPlan({
       utterance: 'mark the webhooks session',
       ports: portsWith(resolveSpokenArgs),
       steps: [{ commandId: 'test.mark', args: { sessionId: { spoken: 'webhooks' } } }],
@@ -83,7 +80,7 @@ describe('names resolved by the app inside a plan', () => {
     ]);
     expect(kit.log).toEqual([]);
 
-    await store.getState().pickCandidate({ planId: 'r3', stepIndex: 0, candidateIndex: 1 });
+    await store.getState().pickCandidate({ planId, stepIndex: 0, candidateIndex: 1 });
 
     expect(kit.log).toEqual([`mark:${fx.s3.id}`]);
     expect(store.getState().voicePlan?.status).toBe('done');
@@ -91,7 +88,6 @@ describe('names resolved by the app inside a plan', () => {
 
   it('fails the step in plain words when no session matches', async () => {
     await store.getState().startPlan({
-      planId: 'r4',
       utterance: 'mark the kubernetes session',
       ports: portsWith(resolveSpokenArgs),
       steps: [{ commandId: 'test.mark', args: { sessionId: { spoken: 'kubernetes' } } }],
@@ -114,13 +110,11 @@ describe('names resolved by the app inside a plan', () => {
     };
 
     const older = store.getState().startPlan({
-      planId: 'old',
       utterance: 'mark the rounding drift session',
       ports: portsWith(slow),
       steps: [{ commandId: 'test.mark', args: { sessionId: { spoken: 'rounding drift' } } }],
     });
-    await store.getState().startPlan({
-      planId: 'new',
+    const newerId = await store.getState().startPlan({
       utterance: 'mark the signatures session',
       ports: portsWith(resolveSpokenArgs),
       steps: [{ commandId: 'test.mark', args: { sessionId: { spoken: 'webhook signatures' } } }],
@@ -129,7 +123,7 @@ describe('names resolved by the app inside a plan', () => {
     await older;
 
     expect(kit.log).toEqual([`mark:${fx.s3.id}`]);
-    expect(store.getState().voicePlan?.id).toBe('new');
+    expect(store.getState().voicePlan?.id).toBe(newerId);
   });
 
   it('answers from the state it was given even when the store changes meanwhile', async () => {
