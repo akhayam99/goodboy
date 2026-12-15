@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { AgentKindLabel } from '@goodboy/core/first-turn-classifier';
 import { Button, ICON_SIZE, cn } from '@goodboy/ui';
 import {
   RunSpine,
@@ -10,10 +11,11 @@ import {
 import { ProviderIcon } from '../../../../features/providers/components/ProviderIcon';
 import { actionIntentOf } from '../../../../features/actions/actionIntentOf';
 import { agentKindPalette } from '../../../../features/session/agent-kind';
+import { agentToneOf } from '../../../../features/session/agentKindTone';
 
 type RowSpec = {
   readonly id: string;
-  readonly kind: string;
+  readonly kind: AgentKindLabel;
   readonly state: SpineState;
   readonly word: string;
   readonly title: string;
@@ -154,7 +156,7 @@ const SPECS: ReadonlyArray<RowSpec> = [
   },
   {
     id: '2',
-    kind: 'investigator',
+    kind: 'debugger',
     state: 'blocked',
     word: 'Blocked',
     title: 'Check the Northwind sandbox credentials',
@@ -187,6 +189,9 @@ type RowParams = {
   readonly spec: RowSpec;
 };
 
+const laneKindOf = ({ spec }: RowParams): AgentKindLabel =>
+  SPECS.filter((other) => other.parentId === spec.parentId).at(-1)?.kind ?? spec.kind;
+
 const rowOf = ({ spec }: RowParams): SpineRowData => {
   const palette = agentKindPalette({ kind: spec.kind });
   const Icon = palette.icon;
@@ -197,6 +202,9 @@ const rowOf = ({ spec }: RowParams): SpineRowData => {
     parentId: spec.parentId ?? null,
     state: spec.state,
     isSettled: SETTLED.includes(spec.state),
+    ...(spec.parentId === undefined
+      ? {}
+      : { laneTone: agentToneOf({ kind: laneKindOf({ spec }) }) }),
     stateWord: spec.word,
     title: spec.title,
     model: spec.model,

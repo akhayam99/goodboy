@@ -300,4 +300,38 @@ describe('RunSpine', () => {
     const lane = container.querySelector('[data-spine-path="lane"]');
     expect(lane?.getAttribute('data-spine-merged')).toBe('true');
   });
+  it('tints a lane by the tone of its first agent', () => {
+    const nodes: ReadonlyArray<SpineMeasuredNode> = [
+      { id: 'b', lane: 1, parentId: 'a', state: 'done', isSettled: true, laneTone: 'check', y: 20 },
+      { id: 'a', lane: 0, parentId: null, state: 'done', isSettled: true, y: 60 },
+      { id: 'c', lane: 0, parentId: null, state: 'done', isSettled: true, y: 100 },
+    ];
+    const paths = spineGeometryOf({ nodes });
+    expect(paths.filter((path) => path.kind === 'lane').map((path) => path.tone)).toEqual([
+      'check',
+    ]);
+    expect(paths.filter((path) => path.kind === 'trunk').every((path) => path.tone === null)).toBe(
+      true,
+    );
+  });
+
+  it('draws a toned lane with its token stroke', () => {
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function rect(this: HTMLElement) {
+        const id = this.dataset.spineHead;
+        const index = id === undefined ? 0 : ROWS.findIndex((row) => row.id === id);
+        return new DOMRect(0, id === undefined ? 0 : index * 40, 0, id === undefined ? 0 : 40);
+      });
+    const toned = ROWS.map((row) =>
+      row.lane === 1 ? { ...row, laneTone: 'build' as const } : row,
+    );
+    const { container } = render(
+      <RunSpine label="Agents" rows={toned} openId={null} onOpenChange={() => undefined} />,
+    );
+    spy.mockRestore();
+    const lane = container.querySelector('[data-spine-path="lane"]');
+    expect(lane?.getAttribute('data-spine-tone')).toBe('build');
+    expect(lane?.getAttribute('class')).toContain('stroke-agent-build');
+  });
 });

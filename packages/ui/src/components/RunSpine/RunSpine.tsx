@@ -39,6 +39,7 @@ export const RunSpine = ({ label, rows, openId, onOpenChange, className }: RunSp
               parentId: row.parentId,
               state: row.state,
               isSettled: row.isSettled,
+              ...(row.laneTone === undefined ? {} : { laneTone: row.laneTone }),
               y,
             },
           ];
