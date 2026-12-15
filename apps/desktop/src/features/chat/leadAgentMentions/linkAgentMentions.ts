@@ -12,8 +12,10 @@ type ProseParams = Params & {
   readonly linked: Set<AgentId>;
 };
 
+const FENCE = /^```([^\s`]*)\s*$/;
+
 const PROTECTED =
-  /```[\s\S]*?(?:```|$)|`[^`\n]*`|\[\[[^\]\n]*\]\]|\[[^\]\n]*\]\([^)\n]*\)|https?:\/\/\S+/g;
+  /^[^\n]*\|[^\n]*$|`[^`]*`|\[\[[^\]\n]*\]\]|\[[^\]\n]*\]\([^)\n]*\)|https?:\/\/\S+/gm;
 
 const WORDS = MENTION_WORDS.map(({ word }) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 
@@ -33,11 +35,7 @@ const linkProse = ({ text, candidates, linked }: ProseParams): string =>
     return `[[agent:${target.id}|${entry.label}]]`;
   });
 
-export const linkAgentMentions = ({ text, candidates }: Params): string => {
-  if (candidates.length === 0) {
-    return text;
-  }
-  const linked = new Set<AgentId>();
+const linkSegment = ({ text, candidates, linked }: ProseParams): string => {
   let result = '';
   let cursor = 0;
   for (const block of text.matchAll(PROTECTED)) {
@@ -46,4 +44,36 @@ export const linkAgentMentions = ({ text, candidates }: Params): string => {
     cursor = at + block[0].length;
   }
   return result + linkProse({ text: text.slice(cursor), candidates, linked });
+};
+
+export const linkAgentMentions = ({ text, candidates }: Params): string => {
+  if (candidates.length === 0) {
+    return text;
+  }
+  const linked = new Set<AgentId>();
+  const out: Array<string> = [];
+  let prose: Array<string> = [];
+  let isFenced = false;
+  const flush = (): void => {
+    if (prose.length > 0) {
+      out.push(linkSegment({ text: prose.join('\n'), candidates, linked }));
+      prose = [];
+    }
+  };
+  for (const line of text.split('\n')) {
+    if (isFenced) {
+      out.push(line);
+      isFenced = !FENCE.test(line);
+      continue;
+    }
+    if (FENCE.test(line)) {
+      flush();
+      out.push(line);
+      isFenced = true;
+      continue;
+    }
+    prose.push(line);
+  }
+  flush();
+  return out.join('\n');
 };

@@ -61,4 +61,28 @@ describe('linkAgentMentions', () => {
       'the [[agent:agent-a|PR reviewer]] and the [[agent:agent-b|Docs agent]]',
     );
   });
+
+  it('leaves a multi-line inline code span alone', () => {
+    const text = 'run `the\nimplementer` then the implementer';
+
+    expect(linkAgentMentions({ text, candidates: [candidate('agent-a', 'implementer')] })).toBe(
+      'run `the\nimplementer` then the [[agent:agent-a|Implementer]]',
+    );
+  });
+
+  it('leaves a fenced block alone, even with a triple backtick inside a line', () => {
+    const text = '```\nuse ```implementer``` here\nthe implementer\n```\nthe implementer';
+
+    expect(linkAgentMentions({ text, candidates: [candidate('agent-a', 'implementer')] })).toBe(
+      '```\nuse ```implementer``` here\nthe implementer\n```\nthe [[agent:agent-a|Implementer]]',
+    );
+  });
+
+  it('adds no reference inside a table row', () => {
+    const text = '| role | state |\n| --- | --- |\n| implementer | done |';
+
+    expect(linkAgentMentions({ text, candidates: [candidate('agent-a', 'implementer')] })).toBe(
+      text,
+    );
+  });
 });
