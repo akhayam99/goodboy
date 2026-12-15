@@ -1,0 +1,10 @@
+Yes, that works.
+So, let's open the checkout card for Harborline.
+Okay, the first step stays the same.
+The flow should be as light as possible, because people drop off.
+Got it.
+Then we review the pull request on ledger core.
+Tomorrow we ship the build for Northwind.
+The change always applies to the time slot, while the cancellation depends on the plan.
+So on mobile, when there are several bookings, we show a carousel.
+Perfect, talk to you after the demo.

@@ -3,7 +3,7 @@ use whisper_rs::{
     WhisperState,
 };
 
-use crate::pipeline::{Decoded, DecodedSegment, Decoder, AUTO_LANGUAGE};
+use crate::pipeline::{Decoded, DecodedSegment, Decoder, Guess};
 use crate::protocol::FailureReason;
 use crate::server::Failure;
 
@@ -42,23 +42,19 @@ fn centiseconds_to_ms(value: i64) -> u64 {
     value.max(0) as u64 * CENTISECOND_MS
 }
 
-impl WhisperDecoder {
-    fn detect(&mut self, samples: &[f32]) -> Option<(String, f32)> {
+impl Decoder for WhisperDecoder {
+    fn detect(&mut self, samples: &[f32]) -> Option<Guess> {
         let threads = self.threads as usize;
         self.state.pcm_to_mel(samples, threads).ok()?;
         let (id, probabilities) = self.state.lang_detect(0, threads).ok()?;
         let probability = probabilities.get(usize::try_from(id).ok()?).copied()?;
-        get_lang_str(id).map(|language| (language.to_string(), probability))
+        get_lang_str(id).map(|language| Guess {
+            language: language.to_string(),
+            probability,
+        })
     }
-}
 
-impl Decoder for WhisperDecoder {
     fn decode(&mut self, samples: &[f32], language: &str) -> Result<Decoded, String> {
-        let guess = if language == AUTO_LANGUAGE {
-            self.detect(samples)
-        } else {
-            None
-        };
         let mut params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
         params.set_n_threads(self.threads);
         params.set_language(Some(language));
@@ -73,14 +69,6 @@ impl Decoder for WhisperDecoder {
         self.state
             .full(params, samples)
             .map_err(|error| error.to_string())?;
-        let (detected, language_probability) = match (language == AUTO_LANGUAGE, guess) {
-            (false, _) => (Some(language.to_string()), 1.0),
-            (true, Some((guessed, probability))) => (Some(guessed), probability),
-            (true, None) => (
-                get_lang_str(self.state.full_lang_id_from_state()).map(str::to_string),
-                0.0,
-            ),
-        };
         let segments = self
             .state
             .as_iter()
@@ -93,10 +81,6 @@ impl Decoder for WhisperDecoder {
                 no_speech: segment.no_speech_probability(),
             })
             .collect();
-        Ok(Decoded {
-            language: detected,
-            language_probability,
-            segments,
-        })
+        Ok(Decoded { segments })
     }
 }

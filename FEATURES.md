@@ -300,7 +300,7 @@ Turn a call into text on your own Mac, with a speech model that downloads once.
 
 - **The speech model**: Goodboy downloads the speech model once, in the background, the first time it starts after the install.
 - **The speech engine**: The engine runs on this Mac, in a separate process, so a crash in it never ends a recording.
-- **What it writes**: Your microphone and the call are decoded apart, in windows of 30 seconds.
+- **What it writes**: Your microphone and the call are decoded apart, in windows of up to 30 seconds.
 - **Who said what**: When a meeting ends, Goodboy can tell the voices on the call apart and label them Speaker A, Speaker B and so on.
 - **Where it works**: Transcription works on a Mac with Apple silicon.
 

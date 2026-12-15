@@ -24,13 +24,13 @@ The call is never sent anywhere to be turned into text. The only network calls a
 
 ### What it writes
 
-Your microphone and the call are decoded apart, in windows of 30 seconds. Inside a window the speech is cut at the pauses, with a little overlap. A channel with no voice makes no lines, even after ten silent minutes. Goodboy drops a line the model repeats.
+Your microphone and the call are decoded apart, in windows of up to 30 seconds. Each window ends in a pause, so a sentence is not cut in two. Inside a window the speech is cut at the pauses, with a little overlap. A channel with no voice makes no lines, even after ten silent minutes. A steady noise such as a fan makes no lines either. Goodboy drops a line the model repeats.
 
 The transcript reads in the order the lines were said, even though each channel is written as it finishes. On a tie, **You** comes before **Call**. A call you paused and resumed keeps its parts in the order they were recorded.
 
 When the call comes out of your speakers and your microphone hears it, the echo isn't written a second time. A line of yours that repeats the call at the same moment isn't written twice. Your own words stay, and a short reply such as "okay" or "sounds good" is never dropped.
 
-On Auto, Goodboy listens for the language until it is sure, then keeps it until the next meeting. Silence, music and noise never decide it. If a meeting is always in one language, pick it with **Transcription language** in **Settings › This Mac › General › Meetings**. The choice stays after a restart. Goodboy saves the language with the transcript.
+On Auto, Goodboy picks the language from the last 30 seconds of speech, for your microphone and for the call apart. It keeps the language until the next meeting and changes it only when the speech clearly moves to another one. A short reply such as "okay" never decides it, and silence, music and noise never do. If a meeting is always in one language, pick it with **Transcription language** in **Settings › This Mac › General › Meetings**. The choice stays after a restart. Goodboy saves the language with the transcript.
 
 ### Who said what
 
@@ -127,7 +127,9 @@ A call needs no calendar event. When Goodboy hears a call in an app or a browser
 - The frames: a frame is a 4 byte header length, a JSON header and little endian f32 samples. `protocol.rs` and `src-tauri/src/transcribe/wire.rs` both parse `tests/fixtures/wire.json`.
 - The process: `proc/engine_helper.rs` starts the helper with a spawn tag, records it in the process ledger, drains its stderr and ends it on drop. `link.rs` kills it after 300 seconds without an answer.
 - The engine: `engine.rs` is the `TranscriptionEngine`. It checks the model hash before each load and loads the helper once. On a lost helper it starts a new one and sends the same window again, once.
-- The cuts: `vad.rs` finds speech by frame level against a floor measured on the window. It merges gaps under 600 ms, drops spans under 200 ms and pads 400 ms on each side. A span past 28 seconds is split at its quietest frame.
+- The cuts: `vad.rs` finds speech by frame level against a floor measured on the window. It merges gaps under 600 ms, drops spans under 200 ms and pads 400 ms on each side. A span whose loud frames are under 2.5 times its quiet ones (`STEADY_RATIO`) is steady noise and is dropped. A span past 28 seconds is split at its quietest frame.
+- The window end: `quiet_cut` in `windower.rs` ends a full window at the quietest 200 ms of its last 8 seconds, and the next window starts there.
+- The speech check: `apps/desktop/src-tauri/helpers/transcribe/tests/speech/render.sh` renders the mock lines with the Mac voices. `apps/desktop/src-tauri/helpers/transcribe/examples/measure_speech.rs` runs them through the real model. It fails over 15 percent of wrong words, or on a line from silence or a fan. See `DEPENDENCIES.md`.
 - The guard: `guard.rs` drops noise markers, short lines the model doubts, and a repeat on the same channel. It also drops a whole line that is a stock whisper phrase, in any case. `STOCK_PHRASES` and `STOCK_PREFIXES` list them, such as thank you, music or subtitles by. The same phrase inside a longer line stays.
 - The echo gate: `echo.rs` drops a microphone span when the call is active for 60 percent of it. It also needs one of two things. Either the microphone is under 80 percent of the call level, or its level tracks the call level at a lag of 0 to 300 ms.
 - The echo tracking: it means a Pearson correlation of 0.85 or more over the frames where the microphone is above 0.01. It needs at least 25 frames, and both envelopes must swing 15 percent around their mean. The second rule catches speaker bleed above 80 percent. Your voice over the call does not follow the call envelope and stays. The numbers are constants to tune on a signed build with speakers.
@@ -136,8 +138,8 @@ A call needs no calendar event. When Goodboy hears a call in an app or a browser
 - The order: `seq` is only the insert order. `SqliteTranscript::segments` and `readMeetingTranscript` in `packages/db/src/queries/meetingText.ts` both read by capture start, capture id, start, end, channel (`mic` first) and `seq`, and `Segment::time_key` and `MemoryTranscript` follow the same key. Views never sort; a line is addressed by its segment id.
 - The language: `transcribe_set_language` takes `auto` or a two letter code. The app setting is `transcribe.language`.
 - The language setting: `TranscriptionLanguageRow` sets the engine first and saves second. `useApplyTranscribeLanguage` in `ChipRecorderFeed` hands the saved value to the engine at launch.
-- The language lock: with `auto`, `whisper.rs` detects the language and its probability before each decode. `pipeline.rs` records one `Observation` per span, and `locked_language` in `language_lock.rs` decides.
-- The lock rule: one speech span at 0.8 or more locks. So do two speech spans in a row that agree at 0.5 or more. A span is speech only when the guard kept a line and a segment is under the no speech limit. Until then each window decodes on `auto`.
+- The language lock: with `auto`, `pipeline.rs` keeps 30 seconds (`CONTEXT_SAMPLES`) of heard speech per channel. `Decoder::detect` runs once per window on it plus the window's spans. `LanguageLock` in `language_lock.rs` decides, one per channel. Until it locks, a window decodes in the language detected for it.
+- The lock rule: a window counts only when the guard kept a line under the no speech limit and the channel holds 6 seconds of heard speech (`LOCK_SPEECH_MS`). One counted window at 0.8 or more locks, and so do two in a row that agree at 0.5 or more. Two counted windows in a row at 0.8 or more in another language move the lock. Forcing English on Italian speech makes the model translate and invent, so one short English reply must never lock a meeting: `a_short_english_reply_first_does_not_lock_an_italian_meeting_on_english` proves it.
 - The new meeting: a window that starts at or before the last one of its channel begins a new meeting, and `pipeline.rs` forgets the language.
 - The saved language: the helper reports the locked or chosen language, `WhisperEngine::take_language` hands it over once, and the recorder writes it to `meeting_captures.language` when the capture stops.
 - The bundle: `tauri.conf.json` copies `helpers/transcribe/dist/goodboy-transcribe` to `Contents/MacOS`. `release.yml` builds it per slice, joins the slices with `lipo` and signs it before `tauri-action` runs.
