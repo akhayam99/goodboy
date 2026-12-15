@@ -187,7 +187,7 @@ export const AppShell = ({
             isParked={isDrawerParked ?? isStudioShown}
             frame="sheet"
             hasRightInset
-            className={cn(STUDIO_SHEET_OWNED, STAGE_CELLS_OWNED)}
+            className={cn(STUDIO_SHEET_OWNED, isStudioShown ? null : STAGE_CELLS_OWNED)}
             ariaLabel="Side panel"
             resizeLabel="Resize side panel"
           />

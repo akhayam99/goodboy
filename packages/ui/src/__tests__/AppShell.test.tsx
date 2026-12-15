@@ -144,6 +144,19 @@ describe('AppShell studio in the main slot', () => {
     });
   });
 
+  it('keeps the outer sheet for a studio opened over session cells', () => {
+    render(
+      <AppShell
+        leftRail={<nav aria-label="Places" />}
+        main={<div data-stage-cells="">two sessions</div>}
+        studio={<div>settings</div>}
+      />,
+    );
+    const column = document.querySelector<HTMLElement>('[data-drawer-main]')?.parentElement;
+
+    expect(column?.className).not.toContain('[data-stage-cells]');
+  });
+
   it('keeps the right rail at the sheet edge beside the page, never under it', () => {
     render(
       <AppShell
