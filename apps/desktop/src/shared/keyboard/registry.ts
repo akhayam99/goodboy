@@ -85,6 +85,13 @@ export const SHORTCUTS = {
   },
   'session.new': { combo: 'cmd+KeyN', label: 'New session', plane: 'app', group: 'general' },
   'view.reload': { combo: 'cmd+KeyR', label: 'Reload', plane: 'app', group: 'general' },
+  'voice.talk': {
+    combo: 'alt+Space',
+    offMacCombo: 'ctrl+shift+alt+Space',
+    label: 'Hold to talk',
+    plane: 'lens',
+    group: 'general',
+  },
 
   'workspace.switcher': {
     combo: 'cmd+KeyO',
