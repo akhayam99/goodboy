@@ -1,10 +1,11 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isFilePathTool, prefixRuleFor } from '@goodboy/core/permissions';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { toAttachmentInputs, type PendingAttachment } from '../../../attachments/pendingAttachment';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
+import { isReportedError } from '../../../../store/slices/notifications/reportedError';
 import { useAskerNoun } from '../../../../store/hooks/useAskerNoun';
 import { modeCopyOf } from '../../modeCopy';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
@@ -27,16 +28,42 @@ type ReasonParams = {
   readonly attachments?: ReadonlyArray<PendingAttachment>;
 };
 
+export type AskAction = 'allow' | 'alwaysAllow' | 'deny' | 'neverAllow';
+
 type BusyParams = {
+  readonly kind: AskAction;
   readonly action: () => Promise<unknown>;
+};
+
+type ResolvedLineParams = {
+  readonly kind: AskAction;
+  readonly subject: string;
 };
 
 const ASK_SETTLE_MS = 400;
 
+const RESOLVED_VERB: Readonly<Record<AskAction, string>> = {
+  allow: 'Allowed',
+  alwaysAllow: 'Always allowed',
+  deny: 'Denied',
+  neverAllow: 'Never allowed',
+};
+
+const resolvedLineOf = ({ kind, subject }: ResolvedLineParams): string =>
+  `${RESOLVED_VERB[kind]}: ${subject}`;
+
 export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswered }: Params) => {
-  const [shownAt] = useState(() => Date.now());
-  const [isResolved, setIsResolved] = useState(false);
-  const [isBusy, setIsBusy] = useState(false);
+  const [isSettling, setIsSettling] = useState(isDocked);
+  const [resolved, setResolved] = useState<AskAction | null>(null);
+  const [pending, setPending] = useState<AskAction | null>(null);
+  const isInFlight = useRef(false);
+  useEffect(() => {
+    if (!isDocked) {
+      return;
+    }
+    const timer = setTimeout(() => setIsSettling(false), ASK_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [isDocked]);
   const session = useAppStore((state) =>
     sessionId === null ? null : (sessionById(state.sessions, sessionId) ?? null),
   );
@@ -54,24 +81,28 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
   const place = workspaceName === null ? rule.label : `${rule.label} in ${workspaceName}`;
   const { toolUseId, toolName, runId } = item;
 
-  const withBusy = async ({ action }: BusyParams): Promise<void> => {
-    if (isBusy || (isDocked && Date.now() - shownAt < ASK_SETTLE_MS)) {
+  const withBusy = async ({ kind, action }: BusyParams): Promise<void> => {
+    if (isInFlight.current || isSettling) {
       return;
     }
-    setIsBusy(true);
+    isInFlight.current = true;
+    setPending(kind);
     try {
       await action();
       onAnswered();
-      setIsResolved(true);
+      setResolved(kind);
     } catch (err) {
-      void reportError({
-        recovery: CHECK_STATE,
-        title: `Couldn't answer the ${toolName} request`,
-        error: err,
-        sessionId: sessionId ?? undefined,
-      });
+      if (!isReportedError(err)) {
+        void reportError({
+          recovery: CHECK_STATE,
+          title: `Couldn't answer the ${toolName} request`,
+          error: err,
+          sessionId: sessionId ?? undefined,
+        });
+      }
     } finally {
-      setIsBusy(false);
+      isInFlight.current = false;
+      setPending(null);
     }
   };
 
@@ -81,9 +112,12 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
       : { sessionId, agentId, toolUseId, toolName, runId };
 
   return {
-    isBusy,
-    isResolved,
-    canAct: !isResolved && target !== null,
+    isBusy: pending !== null || isSettling,
+    pending,
+    isResolved: resolved !== null,
+    resolvedLine:
+      resolved === null ? null : resolvedLineOf({ kind: resolved, subject: rule.subject }),
+    canAct: resolved === null && target !== null,
     askerNoun,
     title: permissionAskTitleOf({ asker: askerNoun ?? 'The agent', toolName }),
     modeLabel: session === null ? null : modeCopyOf({ mode: session.permissionMode }).label,
@@ -93,12 +127,16 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
     neverLabel: `Never allow ${rule.subject} in this session`,
     allow: () => {
       if (target !== null) {
-        void withBusy({ action: () => allowAndContinue({ ...target, input: item.input }) });
+        void withBusy({
+          kind: 'allow',
+          action: () => allowAndContinue({ ...target, input: item.input }),
+        });
       }
     },
     alwaysAllow: async ({ scope }: ScopeParams): Promise<void> => {
       if (target !== null) {
         await withBusy({
+          kind: 'alwaysAllow',
           action: () => allowWithRule({ ...target, scope, pattern: rule.pattern }),
         });
       }
@@ -106,6 +144,7 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
     allowSession: () => {
       if (target !== null) {
         void withBusy({
+          kind: 'alwaysAllow',
           action: () =>
             allowWithRule({ ...target, scope: 'session', pattern: rule.sessionPattern }),
         });
@@ -113,12 +152,16 @@ export const usePermissionAsk = ({ item, sessionId, agentId, isDocked, onAnswere
     },
     neverAllow: () => {
       if (target !== null) {
-        void withBusy({ action: () => neverAllowTool({ ...target, pattern: rule.pattern }) });
+        void withBusy({
+          kind: 'neverAllow',
+          action: () => neverAllowTool({ ...target, pattern: rule.pattern }),
+        });
       }
     },
     deny: ({ reason, attachments = [] }: ReasonParams) => {
       if (target !== null) {
         void withBusy({
+          kind: 'deny',
           action: async () =>
             denyWithReason({
               ...target,

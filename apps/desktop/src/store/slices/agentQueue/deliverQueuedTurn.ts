@@ -66,6 +66,21 @@ export const deliverQueuedTurn = async ({
     });
     await persistAgentQueue({ get, agentId });
   };
+  const requeue = async (): Promise<void> => {
+    const rest = readAgentQueue({ get, agentId }).filter((item) => item.id !== turn.id);
+    const at = rest.findIndex((item) => item.createdAt > turn.createdAt);
+    const waiting: AgentQueuedTurn = {
+      ...turn,
+      status: 'queued',
+      isDirect: false,
+      writtenTexts,
+      isTextShown: false,
+    };
+    const queue =
+      at === -1 ? [...rest, waiting] : [...rest.slice(0, at), waiting, ...rest.slice(at)];
+    writeAgentQueue({ set, agentId, queue });
+    await persistAgentQueue({ get, agentId });
+  };
   const markWriting = async (): Promise<void> => {
     const textsBefore = writtenTexts;
     writtenTexts += 1;
@@ -125,6 +140,10 @@ export const deliverQueuedTurn = async ({
         void accept();
       },
     });
+    if (result.isChildBusy === true && !isAccepted) {
+      await requeue();
+      return { isDelivered: turn.isDirect === true, failure: null, isQueued: true };
+    }
     const refusal = turnRefusalOf({ result });
     if (refusal !== null && !isAccepted) {
       await hold({ reason: turnRefusalMessage({ refusal }) });

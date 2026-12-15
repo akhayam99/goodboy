@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { AskAction } from '../../hooks/usePermissionAsk';
 import { Button, StatusDot, cn, tintClasses } from '@goodboy/ui';
 
 type Props = {
@@ -8,6 +9,7 @@ type Props = {
   readonly isMessageTyped: boolean;
   readonly canAct: boolean;
   readonly isBusy: boolean;
+  readonly pending: AskAction | null;
   readonly alwaysAllowLabel: string;
   readonly openAsker: ReactNode;
   readonly moreActions: ReactNode;
@@ -27,6 +29,7 @@ export const PermissionDockAsk = ({
   isMessageTyped,
   canAct,
   isBusy,
+  pending,
   alwaysAllowLabel,
   openAsker,
   moreActions,
@@ -51,22 +54,46 @@ export const PermissionDockAsk = ({
     {canAct ? (
       <div className="flex min-w-0 items-end gap-2">
         {isMessageTyped ? (
-          <Button variant="quiet" size="xs" disabled={isBusy} onClick={onAllow}>
+          <Button
+            variant="quiet"
+            size="xs"
+            disabled={isBusy}
+            isBusy={pending === 'allow'}
+            onClick={onAllow}
+          >
             {ALLOW}
           </Button>
         ) : (
           <>
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-              <Button variant="quiet" size="xs" disabled={isBusy} onClick={onAlwaysAllow}>
+              <Button
+                variant="quiet"
+                size="xs"
+                disabled={isBusy}
+                isBusy={pending === 'alwaysAllow'}
+                onClick={onAlwaysAllow}
+              >
                 {alwaysAllowLabel}
               </Button>
-              <Button variant="ghost-danger" size="xs" disabled={isBusy} onClick={onDeny}>
+              <Button
+                variant="ghost-danger"
+                size="xs"
+                disabled={isBusy}
+                isBusy={pending === 'deny'}
+                onClick={onDeny}
+              >
                 Deny
               </Button>
               {openAsker}
               {moreActions}
             </div>
-            <Button size="sm" className="shrink-0" disabled={isBusy} onClick={onAllow}>
+            <Button
+              size="sm"
+              className="shrink-0"
+              disabled={isBusy}
+              isBusy={pending === 'allow'}
+              onClick={onAllow}
+            >
               {ALLOW}
             </Button>
           </>

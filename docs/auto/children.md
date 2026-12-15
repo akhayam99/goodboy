@@ -203,9 +203,21 @@ window's `continueChild`).
   caps). It settles to Auto like any attempt and shows in Auto's next delivery,
   so Auto may answer before the child does.
 - **Working child.** The message waits in the agent queue (`agentQueue`, a DB row
-  every window reads) and runs as that continue when the turn ends; a send that
-  reaches it working is refused "still working for Auto" (`isBusy`). The
-  `deliveryId` rides the port, so a resend replays instead of running twice.
+  every window reads) and runs as that continue when the turn ends. A send that
+  reaches it working (`isBusy`) is not refused: `routeAutoChildTurn` answers
+  `isChildBusy` and `deliverQueuedTurn` puts the message back as a plain queued
+  row in the order it was written, with no toast. It shows in the tray, you can
+  remove it before it goes, and it survives a restart like any queued send. The
+  `deliveryId` rides the port, so a replay never runs twice. A child that is idle
+  but whose last step is not settled yet is refused once, with a held row and
+  **Retry**.
+- **Permission answer.** Allow, Always allow, Deny with a reason and Never allow
+  are not new messages: they are what the blocked child waits for
+  (`isPermissionAnswer`). When the child is still finishing its turn,
+  `routeAutoChildTurn` waits for that turn to settle (`waitTurnSettledFor`) and
+  asks the port again once, so the answer lands without a toast. If the child is
+  still busy after that, the ask stays and one error says so, and the same
+  button works again.
 - **Old tree.** A child of a finished, stopped or detached tree, or an older
   generation, keeps the plain confined turn, files included: `routeAutoChildTurn`
   passes `hasFiles`, and `continueChild` refuses files only after that plain

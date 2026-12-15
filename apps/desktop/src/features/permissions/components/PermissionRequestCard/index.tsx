@@ -158,6 +158,7 @@ export const PermissionRequestCard = ({
                   variant="ghost-danger"
                   size="sm"
                   disabled={ask.isBusy}
+                  isBusy={ask.pending === 'deny'}
                   onClick={() =>
                     ask.deny({ reason: denyReason, attachments: denyFiles.attachments })
                   }
@@ -193,6 +194,7 @@ export const PermissionRequestCard = ({
         isMessageTyped={isMessageTyped}
         canAct={ask.canAct}
         isBusy={ask.isBusy}
+        pending={ask.pending}
         alwaysAllowLabel={ask.alwaysAllowLabel}
         openAsker={openAsker}
         moreActions={moreActions}
@@ -213,9 +215,9 @@ export const PermissionRequestCard = ({
       <div className="flex flex-wrap items-center gap-2">
         <Lock size={ICON_SIZE.control} aria-hidden className={warningTint.icon} />
         <span className="text-heading text-foreground">{ask.title}</span>
-        {ask.isResolved ? (
-          <span className="ml-auto text-meta text-muted-foreground">Resolved</span>
-        ) : null}
+        {ask.resolvedLine === null ? null : (
+          <span className="ml-auto text-meta text-muted-foreground">{ask.resolvedLine}</span>
+        )}
       </div>
       {preview}
       {ask.modeLabel !== null && (
@@ -225,13 +227,19 @@ export const PermissionRequestCard = ({
       )}
       {ask.canAct && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" disabled={ask.isBusy} onClick={ask.allow}>
+          <Button
+            size="sm"
+            disabled={ask.isBusy}
+            isBusy={ask.pending === 'allow'}
+            onClick={ask.allow}
+          >
             Allow and continue
           </Button>
           <Button
             variant="secondary"
             size="sm"
             disabled={ask.isBusy}
+            isBusy={ask.pending === 'alwaysAllow'}
             onClick={() => void ask.alwaysAllow({ scope: 'workspace' })}
           >
             {ask.alwaysAllowLabel}
@@ -240,6 +248,7 @@ export const PermissionRequestCard = ({
             variant="ghost"
             size="sm"
             disabled={ask.isBusy}
+            isBusy={ask.pending === 'deny'}
             onClick={() => ask.deny({ reason: '' })}
             className="text-danger hover:text-danger"
           >

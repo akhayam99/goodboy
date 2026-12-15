@@ -229,18 +229,67 @@ describe('a message typed to a child Auto started', () => {
     ).rejects.toThrow('not files yet');
   });
 
-  it('never injects a message into a running child turn of a live tree', async () => {
+  it('never injects a message into a running child turn, and asks the queue to hold it', async () => {
     const port = vi.fn<AutoChildTurnPort>(async () => ({ kind: 'working' }));
     registerAutoChildTurnPort({ port });
-    const { get, reportError } = harness({ isChildRunning: true });
+    const { get, reportError, appendTurnEvent } = harness({ isChildRunning: true });
+
+    const result = await routeAutoChildTurn({ get, input: inputOf({ agentId: CHILD_AGENT }) });
+
+    expect(result).toEqual({ blockedOverBudget: false, isChildBusy: true });
+    expect(port).toHaveBeenCalledWith(expect.objectContaining({ isBusy: true }));
+    expect(reportError).not.toHaveBeenCalled();
+    expect(appendTurnEvent).not.toHaveBeenCalled();
+  });
+
+  it('refuses a message once when the child is idle but its last step is not settled', async () => {
+    registerAutoChildTurnPort({ port: async () => ({ kind: 'working' }) });
+    const { get, reportError } = harness();
 
     await expect(
       routeAutoChildTurn({ get, input: inputOf({ agentId: CHILD_AGENT }) }),
-    ).rejects.toThrow('still working for the Lead');
+    ).rejects.toThrow('has not finished its last step');
 
-    expect(port).toHaveBeenCalledWith(expect.objectContaining({ isBusy: true }));
     expect(reportError).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Your message did not reach Scout' }),
+    );
+  });
+
+  it('delivers a permission answer after the child turn ends, with no refusal', async () => {
+    const port = vi
+      .fn<AutoChildTurnPort>()
+      .mockResolvedValueOnce({ kind: 'working' })
+      .mockResolvedValueOnce({ kind: 'continued' });
+    registerAutoChildTurnPort({ port });
+    const { get, reportError } = harness({ isChildRunning: true });
+    const onStarted = vi.fn();
+
+    const result = await routeAutoChildTurn({
+      get,
+      input: { ...inputOf({ agentId: CHILD_AGENT, onStarted }), rowOrigin: 'permission' },
+    });
+
+    expect(result).toEqual({ blockedOverBudget: false });
+    expect(port).toHaveBeenCalledTimes(2);
+    expect(port).toHaveBeenLastCalledWith(expect.objectContaining({ isPermissionAnswer: true }));
+    expect(onStarted).toHaveBeenCalledOnce();
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it('keeps a permission answer that still cannot land as one error you can retry', async () => {
+    registerAutoChildTurnPort({ port: async () => ({ kind: 'working' }) });
+    const { get, reportError } = harness({ isChildRunning: true });
+
+    await expect(
+      routeAutoChildTurn({
+        get,
+        input: { ...inputOf({ agentId: CHILD_AGENT }), rowOrigin: 'permission' },
+      }),
+    ).rejects.toThrow('still finishing its turn');
+
+    expect(reportError).toHaveBeenCalledTimes(1);
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Your answer did not reach Scout' }),
     );
   });
 
