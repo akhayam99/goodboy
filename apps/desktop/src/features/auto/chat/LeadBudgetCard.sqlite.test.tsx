@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { autoBudgetPromptLine } from '@goodboy/core/auto';
 import { getAutoTree, insertWorkspace } from '@goodboy/db';
 import { type Agent, type AutoTreeId, type SessionId } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
@@ -21,6 +22,8 @@ import {
 } from '../../../store/storyHarness';
 import { LeadBudgetFromStore } from '../testing/LeadBudgetFromStore';
 import { AUTO_LIMIT_COPY } from './autoLimitCopy';
+import { leadLimitFiguresOf } from './leadLimitFiguresOf';
+import { spentOfLimitTextOf } from './spentOfLimitTextOf';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
@@ -316,5 +319,118 @@ describe('the inline budget card of a Lead, on the real store and database', () 
     screen.getByText('$115.00 spent of $125.00. $10.00 left.');
     expect(document.querySelectorAll('[data-lead-budget-raised]')).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: /^Raise budget by/ })).toHaveLength(3);
+  });
+});
+
+type ReservationParams = {
+  readonly world: World;
+  readonly id: string;
+  readonly ownerKind: 'auto_turn' | 'attempt';
+  readonly state: 'reconciled' | 'reserved' | 'released';
+  readonly usd: number;
+};
+
+const reserve = async ({ world, id, ownerKind, state, usd }: ReservationParams): Promise<void> => {
+  const isSettled = state === 'reconciled';
+  await storySqlite().execute(
+    `INSERT INTO auto_reservations (
+      id, tree_id, owner_kind, owner_id, reserved_usd, state, actual_usd, cost_known,
+      created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      id,
+      world.treeId,
+      ownerKind,
+      id,
+      usd,
+      state,
+      isSettled ? usd : null,
+      isSettled ? 1 : null,
+      Date.now(),
+      Date.now(),
+    ],
+  );
+};
+
+const budgetOf = (world: World) =>
+  useAppStore.getState().autoTreeViews[world.sessionId]?.[0]?.budget ?? null;
+
+describe('the figures of the Lead budget, from one ledger', () => {
+  it('counts every settled Lead turn and every settled agent run, and only those', async () => {
+    const world = await boot();
+    await reserve({ world, id: 'turn-1', ownerKind: 'auto_turn', state: 'reconciled', usd: 0.4 });
+    await reserve({ world, id: 'turn-2', ownerKind: 'auto_turn', state: 'reconciled', usd: 0.1 });
+    await reserve({ world, id: 'run-1', ownerKind: 'attempt', state: 'reconciled', usd: 2 });
+    await reserve({ world, id: 'turn-gone', ownerKind: 'auto_turn', state: 'released', usd: 5 });
+    await useAppStore.getState().loadAutoTrees({ sessionId: world.sessionId });
+
+    expect(budgetOf(world)?.spentUsd).toBe(2.5);
+  });
+
+  it('keeps reserved apart from spent and takes both off what is left', async () => {
+    const world = await boot();
+    await reserve({ world, id: 'turn-1', ownerKind: 'auto_turn', state: 'reconciled', usd: 98.84 });
+    await reserve({ world, id: 'turn-2', ownerKind: 'auto_turn', state: 'reserved', usd: 0.5 });
+    await useAppStore.getState().loadAutoTrees({ sessionId: world.sessionId });
+
+    expect(budgetOf(world)).toMatchObject({
+      capUsd: 100,
+      spentUsd: 98.84,
+      reservedUsd: 0.5,
+      remainingUsd: 0.66,
+    });
+  });
+
+  it('only grows from turn to turn and on a reload, never resetting on a request', async () => {
+    const world = await boot();
+    const seen: Array<number> = [];
+    for (const [index, usd] of [0.39, 1.04, 0.13].entries()) {
+      await reserve({
+        world,
+        id: `turn-${index}`,
+        ownerKind: 'auto_turn',
+        state: 'reconciled',
+        usd,
+      });
+      await useAppStore.getState().loadAutoTrees({ sessionId: world.sessionId });
+      seen.push(budgetOf(world)?.spentUsd ?? -1);
+    }
+    useAppStore.setState({ autoTreeViews: {} });
+    await useAppStore.getState().loadAutoTrees({ sessionId: world.sessionId });
+    seen.push(budgetOf(world)?.spentUsd ?? -1);
+
+    expect(seen).toEqual([0.39, 1.43, 1.56, 1.56]);
+  });
+
+  it('says the same figures in the chip text, the popover list and the Lead prompt line', async () => {
+    const world = await boot();
+    await reserve({ world, id: 'turn-1', ownerKind: 'auto_turn', state: 'reconciled', usd: 98.84 });
+    await reserve({ world, id: 'turn-2', ownerKind: 'auto_turn', state: 'reserved', usd: 0.5 });
+    await storySqlite().execute('UPDATE auto_trees SET turns_used = 230 WHERE id = ?', [
+      world.treeId,
+    ]);
+    await useAppStore.getState().loadAutoTrees({ sessionId: world.sessionId });
+    const facts = budgetOf(world);
+    if (facts === null) {
+      throw new Error('the tree has no budget');
+    }
+    const turns = useAppStore.getState().autoTreeViews[world.sessionId]?.[0]?.tree.turnsUsed ?? 0;
+
+    expect(spentOfLimitTextOf({ facts })).toBe('$98.84 of $100.00');
+    expect(
+      leadLimitFiguresOf({ facts, turns, requestUsd: 0.13 }).map((figure) => [
+        figure.label,
+        figure.value,
+      ]),
+    ).toEqual([
+      ['Spent so far', '$98.84 of $100.00'],
+      ['Left', '$0.66'],
+      ['Reserved for the running turn', '$0.50'],
+      ['This request', '$0.13'],
+      ['Turns', '230'],
+    ]);
+    expect(autoBudgetPromptLine({ facts, turnReservedUsd: 0 })).toBe(
+      'Budget for this conversation: 100.00 USD. Spent 98.84 USD. Left 0.66 USD.',
+    );
   });
 });

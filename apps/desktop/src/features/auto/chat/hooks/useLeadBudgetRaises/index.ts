@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { AutoTreeId } from '@goodboy/types';
-import type { LeadBudgetRaised } from '../../LeadBudgetCard';
+import type { LeadBudgetRaised } from '../../LeadBudgetRaiseForm';
 import type { LeadBudgetRaise } from '../../leadBudgetInsertionsOf';
 
 type Params = {

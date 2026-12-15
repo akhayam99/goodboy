@@ -46,7 +46,7 @@ figures, then the limit ("$5.00 from Harborline" by `autoLimitWordsOf`: the sour
 names the winner, "this Lead" once set), and the popover ends with the chain ("This Lead $5.00, then session $8.00, then
 Harborline $5.00. $5.00 comes first.").
 
-- The Lead head keeps the spend chip (`LeadSpendChip`): a read only popover with the total on top, the rows of `leadSpendRowsOf` (Lead with its share in the warning tone over the mark, the three costliest agents, "n more"), counted and reserved on one quiet line, and **Change the limit**, which closes the chip and fires `autoLimitOpenEvent` so the footer setting opens. The chip is named "Spend $x" and holds no limit form.
+- The Lead head keeps the spend chip (`LeadSpendChip`): "$98.84 of $100.00" spent (the facts of the limit, `spentOfLimitTextOf`, only ever growing), and a popover with `leadLimitFiguresOf` (spent of the limit, left, reserved for the running turn, this request, turns), the rows of `leadSpendRowsOf` for this request (Lead with its share in the warning tone over the mark, the three costliest agents, "n more") and the raise control of the low budget card (`LeadBudgetRaiseForm`). With no limit it keeps **Change the limit**, which closes the chip and fires `autoLimitOpenEvent`. The footer chip says "Limit: $100.00".
 - The popover applies on Enter or close, also while the tree
   runs, with **Undo**. **Raise limit** on the tail opens it
   (`autoLimitOpenEvent`).
@@ -153,9 +153,11 @@ background summaries left out. One function owns each number.
   `mergeRunHistory`). A failed load keeps what is there and says so, and the next
   open tries again. An answer that arrives after a workspace switch is dropped.
 
-The limit popover reads the limit's own ledger instead, as **Counted to limit**
-beside **Reserved** (`leadLimitFiguresOf`, read by the footer setting and the
-head chip alike). It can differ from the run total.
+The limit popover reads the limit's own ledger instead, as **Spent so far**,
+**Left** and **Reserved for the running turn** (`leadLimitFiguresOf`, read by the
+footer setting and the head chip alike). The ledger counts every settled Lead
+turn and every settled agent run of the tree once; the run total sums
+telemetry, so it can differ.
 
 ## One formula for money
 

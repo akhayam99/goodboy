@@ -61,19 +61,23 @@ box footer (`LeadLimitSetting`). No settings or glance line sits under it.
   the head; the Runs rows say them.
 - The limit setting (`LeadLimitSetting`) sits in the composer footer after the
   level chip, and is the only limit control of a Lead. Its popover, **Spend
-  and limit**, holds **Counted to limit**, **Reserved** and **Turns**
-  (`leadLimitFiguresOf`) and the limit form.
+  and limit**, holds **Spent so far** ("$98.84 of $100.00"), **Left**, **Reserved for the
+  running turn** and **Turns** (`leadLimitFiguresOf`) and the limit form. Its
+  chip reads "Limit: $100.00" (`AUTO_LIMIT_COPY.labelOf`).
 - A low budget adds one card at the end of the chat (`LeadBudgetCard`, built by
   `leadBudgetInsertionsOf` in `useAutoChat`) that raises the same limit; how it
   is decided and what a failure does is in
   [limits.md](limits.md#a-low-budget).
-- The spend chip in the head (`LeadSpendChip`, named "Spend $x") opens a read only
-  popover: the total of this run or this request on top, then the Lead with its
-  share, then the three costliest agents and the rest folded into "n more"
-  (`leadSpendRowsOf`), then counted and reserved on one quiet line from the same
-  `leadLimitFiguresOf`, then **Change the limit**, which opens the footer setting
-  (`autoLimitOpenEvent`). A share above a quarter on a run above 0.50 USD reads in
-  the warning tone.
+- The spend chip in the head (`LeadSpendChip`, named "Spent $98.84 of $100.00")
+  shows what the whole Lead has spent against its limit, from the same facts as
+  the limit (`spentOfLimitTextOf`), so it only grows. Its popover reads top
+  down: `leadLimitFiguresOf` (spent of the limit, left, reserved for the
+  running turn, this request, turns), then the Lead with its share and the three
+  costliest agents with the rest folded into "n more" (`leadSpendRowsOf`, this
+  request only), then the same raise control as the low budget card
+  (`LeadBudgetRaiseForm`). A Lead with no limit keeps **Change the limit**,
+  which opens the footer setting (`autoLimitOpenEvent`). A share above a quarter
+  on a request above 0.50 USD reads in the warning tone.
 - The menu holds **Reply length** first (`LeadReplyLength`, `useLeadReplyLength`,
   one write of `setAgentVerbosity` for this Lead that keeps the latest pick and,
   on a failure, keeps the old length and says why), then **Rename** and **Mark

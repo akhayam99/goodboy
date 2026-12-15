@@ -1,7 +1,8 @@
 import type { AutoTreeId, SessionId } from '@goodboy/types';
 import type { TranscriptInsertion } from '../../../shared/types/transcriptInsertion';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
-import { LeadBudgetCard, type LeadBudgetRaised } from './LeadBudgetCard';
+import { LeadBudgetCard } from './LeadBudgetCard';
+import type { LeadBudgetRaised } from './LeadBudgetRaiseForm';
 import { LeadBudgetRaisedLine } from './LeadBudgetRaisedLine';
 import { leadBudgetCardOf } from './leadBudgetCardOf';
 

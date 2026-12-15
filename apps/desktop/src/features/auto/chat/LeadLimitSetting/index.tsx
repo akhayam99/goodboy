@@ -96,7 +96,7 @@ export const LeadLimitSetting = ({ session, treeId, facts }: Props) => {
       name={name}
       title="Spend and limit"
       icon={<CircleDollarSign size={ICON_SIZE.row} aria-hidden />}
-      value={AUTO_LIMIT_COPY.valueOf({ usd: facts.capUsd })}
+      value={label}
       isChanged={facts.capUsd !== workspaceLimitUsd}
       tooltip={name}
       foot={words.chain}
