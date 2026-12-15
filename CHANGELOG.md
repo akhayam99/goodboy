@@ -7646,7 +7646,7 @@ This release moves Goodboy to the FSL-1.1-MIT license.
 
 ### FSL-1.1-MIT license
 
-Goodboy now ships under [FSL-1.1-MIT](https://github.com/akhayam99/goodboy/blob/main/LICENSE.md). Nothing changes in how the app works, and every feature is still included.
+Goodboy now ships under [FSL-1.1-MIT](https://github.com/akhayam99/goodboy/blob/v0.4.0/LICENSE.md). Nothing changes in how the app works, and every feature is still included.
 
 ## Goodboy v0.3.15
 
