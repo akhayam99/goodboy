@@ -48,6 +48,10 @@
       "types": "./src/queries/acp-agent.ts",
       "default": "./src/queries/acp-agent.ts"
     },
+    "./voice-history": {
+      "types": "./src/queries/voice-history.ts",
+      "default": "./src/queries/voice-history.ts"
+    },
     "./migrations": {
       "types": "./src/migrations/boot.ts",
       "default": "./src/migrations/boot.ts"

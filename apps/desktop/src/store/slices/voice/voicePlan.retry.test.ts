@@ -192,7 +192,7 @@ describe('retry with a tail', () => {
       ],
     });
 
-    store.getState().cancelPlan({ planId });
+    await store.getState().cancelPlan({ planId });
     await store.getState().retryStep({ planId, stepIndex: 1 });
 
     expect(statusesOf()).toEqual(['done', 'failed', 'skipped']);
@@ -210,7 +210,7 @@ describe('retry with a tail', () => {
       ],
     });
 
-    store.getState().cancelPlan({ planId });
+    await store.getState().cancelPlan({ planId });
     await store.getState().retryStep({ planId, stepIndex: 0 });
 
     expect(planOf()?.steps.map((step) => step.reason)).toEqual(['Cancelled.', 'Cancelled.']);
@@ -280,7 +280,7 @@ describe('cancel or replace while a step resolves', () => {
     });
     const planId = planOf()?.id ?? '';
 
-    store.getState().cancelPlan({ planId });
+    await store.getState().cancelPlan({ planId });
     gate.release();
     await running;
 

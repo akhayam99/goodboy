@@ -1,10 +1,11 @@
 use std::sync::Arc;
+use std::time::Duration;
 
 use tauri::{State, Window};
 
 use super::error::VoiceError;
 use super::session::{Captures, StartParams};
-use super::types::StartedCapture;
+use super::types::{StartedCapture, PARTIAL_EVERY_MS};
 
 fn check_window(caller: &str, claimed: &str) -> Result<(), VoiceError> {
     if caller != claimed {
@@ -30,17 +31,31 @@ pub(crate) async fn voice_capture_start(
     window: Window,
     window_label: String,
     language: String,
+    vocabulary: Vec<String>,
 ) -> Result<StartedCapture, VoiceError> {
     check_window(window.label(), &window_label)?;
     blocking(&captures, move |captures| {
-        captures
-            .start(StartParams {
-                window_label: &window_label,
-                language: &language,
-            })
-            .map(|capture_id| StartedCapture { capture_id })
+        let capture_id = captures.start(StartParams {
+            window_label: &window_label,
+            language: &language,
+            vocabulary,
+        })?;
+        if captures.claim_ticker(&capture_id) {
+            let id = capture_id.clone();
+            std::thread::spawn(move || tick_partials(&captures, &id));
+        }
+        Ok(StartedCapture { capture_id })
     })
     .await
+}
+
+fn tick_partials(captures: &Arc<Captures>, id: &str) {
+    loop {
+        std::thread::sleep(Duration::from_millis(PARTIAL_EVERY_MS));
+        if !captures.partial(id) {
+            return;
+        }
+    }
 }
 
 #[tauri::command]

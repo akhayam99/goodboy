@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../../store/storyHarness';
 import type { CommandError } from '../../../../shared/lib/invokeCommand';
 import type { VoiceLanguage } from '../../voiceTypes';
+import { voiceTalkPort } from '../../voiceTalkPort';
 import { useVoiceTalkKey } from '.';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -37,6 +38,7 @@ type MountParams = {
 };
 
 const faults: CommandError[] = [];
+const presses: string[] = [];
 
 const mount = ({ isEnabled = true, language = 'it' }: MountParams = {}) =>
   renderHook(
@@ -44,7 +46,9 @@ const mount = ({ isEnabled = true, language = 'it' }: MountParams = {}) =>
       useVoiceTalkKey({
         windowLabel: 'main',
         language: props.language,
+        getVocabulary: () => ['ledger-core'],
         isEnabled: props.isEnabled,
+        onPress: () => presses.push('press'),
         onFault: ({ error }) => faults.push(error),
       }),
     { initialProps: { isEnabled, language } },
@@ -53,6 +57,7 @@ const mount = ({ isEnabled = true, language = 'it' }: MountParams = {}) =>
 beforeEach(() => {
   resetStorySpies();
   faults.length = 0;
+  presses.length = 0;
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
     voice_capture_stop: () => null,
@@ -68,7 +73,20 @@ describe('useVoiceTalkKey', () => {
     keyUp();
     await settle();
 
-    expect(callsTo('voice_capture_start')).toEqual([{ windowLabel: 'main', language: 'it' }]);
+    expect(callsTo('voice_capture_start')).toEqual([
+      { windowLabel: 'main', language: 'it', vocabulary: ['ledger-core'] },
+    ]);
+    expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(presses).toEqual(['press']);
+  });
+
+  it('lets the mic button hold the same capture through the talk port', async () => {
+    mount();
+    voiceTalkPort.hold?.press();
+    await settle();
+    voiceTalkPort.hold?.release();
+    await settle();
+
     expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
   });
 
@@ -88,7 +106,9 @@ describe('useVoiceTalkKey', () => {
     keyDown();
     await settle();
 
-    expect(callsTo('voice_capture_start')).toEqual([{ windowLabel: 'main', language: 'de' }]);
+    expect(callsTo('voice_capture_start')).toEqual([
+      { windowLabel: 'main', language: 'de', vocabulary: ['ledger-core'] },
+    ]);
   });
 
   it('stops the capture when the key comes up before the mic has opened', async () => {

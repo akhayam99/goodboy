@@ -4,12 +4,14 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use super::error::VoiceError;
 use super::ports::{VoiceEvents, VoiceSpeech};
 use super::types::{
-    is_voice_language, MicState, MutedInterval, Readiness, TranscriptPayload, MAX_CAPTURE_SAMPLES,
-    MAX_MUTED_INTERVALS, MIN_SPEECH_SAMPLES,
+    is_voice_language, partial_language, vocabulary_of, MicState, MutedInterval, Readiness, Spoken,
+    TranscriptPayload, Unheard, AUTO_LANGUAGE, MAX_CAPTURE_SAMPLES, MAX_MUTED_INTERVALS,
+    MIN_SPEECH_SAMPLES,
 };
 use crate::meeting_recorder::capture::{
     Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel,
 };
+use crate::transcribe::link::CommandRequest;
 
 #[derive(Default)]
 struct Heard {
@@ -21,9 +23,12 @@ struct Slot {
     id: String,
     window_label: String,
     language: String,
+    vocabulary: Vec<String>,
     heard: Arc<Mutex<Heard>>,
     capture: Option<Box<dyn Capture>>,
     started_at_ms: i64,
+    has_ticker: bool,
+    partial_samples: usize,
 }
 
 #[derive(Default)]
@@ -32,6 +37,7 @@ struct Inner {
     latest: Option<String>,
     next: u64,
     muted: VecDeque<MutedInterval>,
+    heard_language: Option<String>,
 }
 
 pub(crate) struct CapturesParams {
@@ -52,6 +58,7 @@ pub(crate) struct Captures {
 pub(crate) struct StartParams<'a> {
     pub window_label: &'a str,
     pub language: &'a str,
+    pub vocabulary: Vec<String>,
 }
 
 pub(crate) struct Pending {
@@ -59,6 +66,7 @@ pub(crate) struct Pending {
     id: String,
     window_label: String,
     language: String,
+    vocabulary: Vec<String>,
     samples: Vec<f32>,
     fault: Option<CaptureFault>,
 }
@@ -115,6 +123,7 @@ impl Captures {
         let StartParams {
             window_label,
             language,
+            vocabulary,
         } = params;
         if !is_voice_language(language) {
             return Err(VoiceError::InvalidLanguage);
@@ -144,9 +153,12 @@ impl Captures {
                 id: id.clone(),
                 window_label: window_label.to_string(),
                 language: language.to_string(),
+                vocabulary: vocabulary_of(vocabulary),
                 heard: Arc::clone(&heard),
                 capture: None,
                 started_at_ms: (self.now_ms)(),
+                has_ticker: false,
+                partial_samples: 0,
             });
             id
         };
@@ -216,6 +228,7 @@ impl Captures {
             id: slot.id.clone(),
             window_label: slot.window_label.clone(),
             language: slot.language.clone(),
+            vocabulary: slot.vocabulary.clone(),
             samples: std::mem::take(&mut heard.samples),
             fault: heard.fault.take(),
         })
@@ -246,6 +259,77 @@ impl Captures {
     fn is_latest(&self, id: &str) -> bool {
         lock(&self.inner).latest.as_deref() == Some(id)
     }
+
+    fn is_live(&self, id: &str) -> bool {
+        lock(&self.inner)
+            .slot
+            .as_ref()
+            .is_some_and(|slot| slot.id == id)
+    }
+
+    fn remember_language(&self, chosen: &str, spoken: &Spoken) {
+        if chosen != AUTO_LANGUAGE {
+            return;
+        }
+        let Some(language) = spoken.language.as_ref() else {
+            return;
+        };
+        lock(&self.inner).heard_language = Some(language.clone());
+    }
+
+    pub(crate) fn claim_ticker(&self, id: &str) -> bool {
+        let mut inner = lock(&self.inner);
+        let Some(slot) = inner.slot.as_mut().filter(|slot| slot.id == id) else {
+            return false;
+        };
+        if slot.has_ticker {
+            return false;
+        }
+        slot.has_ticker = true;
+        true
+    }
+
+    pub(crate) fn partial(&self, id: &str) -> bool {
+        let (window_label, request) = {
+            let mut inner = lock(&self.inner);
+            let heard_language = inner.heard_language.clone();
+            let Some(slot) = inner.slot.as_mut().filter(|slot| slot.id == id) else {
+                return false;
+            };
+            let samples = lock(&slot.heard).samples.clone();
+            if samples.len() < MIN_SPEECH_SAMPLES || samples.len() == slot.partial_samples {
+                return true;
+            }
+            slot.partial_samples = samples.len();
+            let request = CommandRequest {
+                samples,
+                language: partial_language(&slot.language, heard_language.as_deref()),
+                vocabulary: slot.vocabulary.clone(),
+                is_partial: true,
+            };
+            (slot.window_label.clone(), request)
+        };
+        let language = request.language.clone();
+        let heard = self.speech.transcribe(request);
+        if !self.is_live(id) {
+            return false;
+        }
+        let Ok(spoken) = heard else {
+            return true;
+        };
+        if spoken.text.is_empty() {
+            return true;
+        }
+        let payload = TranscriptPayload {
+            capture_id: id.to_string(),
+            text: spoken.text,
+            language,
+            is_final: false,
+            error: None,
+        };
+        self.events.transcript(&window_label, &payload);
+        true
+    }
 }
 
 impl Pending {
@@ -255,16 +339,28 @@ impl Pending {
             id,
             window_label,
             language,
+            vocabulary,
             samples,
             fault,
         } = self;
         let outcome = match (samples.len() < MIN_SPEECH_SAMPLES, fault) {
-            (true, Some(fault)) => Err(error_of(fault).to_string()),
+            (true, Some(fault)) => Err(Unheard::Failed(error_of(fault).to_string())),
             (true, None) => Ok(None),
-            (false, _) => captures.speech.transcribe(samples, &language).map(Some),
+            (false, _) => captures
+                .speech
+                .transcribe(CommandRequest {
+                    samples,
+                    language: language.clone(),
+                    vocabulary,
+                    is_partial: false,
+                })
+                .map(Some),
         };
         if !captures.is_latest(&id) {
             return;
+        }
+        if let Ok(Some(spoken)) = outcome.as_ref() {
+            captures.remember_language(&language, spoken);
         }
         let payload = match outcome {
             Ok(Some(spoken)) => TranscriptPayload {
@@ -281,7 +377,14 @@ impl Pending {
                 is_final: true,
                 error: None,
             },
-            Err(message) => TranscriptPayload {
+            Err(Unheard::Superseded) => TranscriptPayload {
+                capture_id: id,
+                text: String::new(),
+                language,
+                is_final: true,
+                error: None,
+            },
+            Err(Unheard::Failed(message)) => TranscriptPayload {
                 capture_id: id,
                 text: String::new(),
                 language,

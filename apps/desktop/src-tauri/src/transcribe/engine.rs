@@ -225,7 +225,6 @@ impl TranscriptionEngine for WhisperEngine {
 }
 
 impl WhisperEngine {
-    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn transcribe_command(
         &self,
         request: CommandRequest,

@@ -1,9 +1,9 @@
 pub(crate) mod commands;
 pub(crate) mod diarize;
-mod engine;
+pub(crate) mod engine;
 mod events;
 mod http;
-mod link;
+pub(crate) mod link;
 mod manifest;
 pub(crate) mod model;
 mod offer;

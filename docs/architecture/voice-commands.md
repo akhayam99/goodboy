@@ -59,9 +59,13 @@ history. Every action names its plan id and step index, and an answer for an
 old plan id is dropped. A step shows `running` only while its command runs: a
 cancel during the resolve skips it.
 
-The history is written after each outcome through `writeHistory`, the one
-function that owns its storage. `undoHistoryEntry` undoes an entry through the
-undo stack.
+The history is one `voice_history` row per phrase, written after each outcome
+through `writeHistory`, the one function that owns its storage: it saves the
+row first and changes the store only after the save. Each step keeps its ids
+and its inverse call. `undoHistoryEntry` undoes the steps of an entry in
+reverse, through the undo stack in the same run and through the saved inverse
+after a restart, when `pre` still passes. `loadVoiceHistory` runs once at boot
+and marks a row still running as stopped.
 
 ## How a spoken name becomes an id
 

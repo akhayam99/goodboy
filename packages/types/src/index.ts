@@ -278,6 +278,7 @@ export type { OpenCodeRouting, ProviderKind } from './provider-catalog';
 export type { ProviderCredential } from './provider-credential';
 export type * from './custom-provider';
 export type * from './acp-agent';
+export type * from './voice-history';
 export type {
   ProviderLifecycleAction,
   ProviderLifecycleCommands,

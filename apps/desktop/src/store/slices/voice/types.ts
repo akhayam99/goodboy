@@ -1,12 +1,52 @@
+import type { VoiceHistorySource } from '@goodboy/types';
 import type { PlanInputStep } from '../../../features/commands/plan';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 
 export type { GetFn, SetFn } from '../../slice-types';
+import type { VoiceLanguageChoice, VoiceMic } from './state';
 
 export type StartPlanParams = {
   readonly utterance: string;
+  readonly language?: string | null;
+  readonly source?: VoiceHistorySource;
   readonly steps: ReadonlyArray<PlanInputStep>;
   readonly ports: VoicePorts;
+};
+
+export type SubmitUtteranceParams = {
+  readonly text: string;
+  readonly language: string | null;
+  readonly source: VoiceHistorySource;
+  readonly ports: VoicePorts;
+};
+
+export type SubmitVerdict = 'planned' | 'notUnderstood' | 'empty';
+
+export type HistoryEntryActionParams = {
+  readonly entryId: string;
+  readonly ports: VoicePorts;
+};
+
+export type SetVoiceMicParams = {
+  readonly mic: VoiceMic;
+};
+
+export type SetVoiceLanguageParams = {
+  readonly choice: VoiceLanguageChoice;
+};
+
+export type HearPartialParams = {
+  readonly captureId: string;
+  readonly text: string;
+  readonly language: string;
+};
+
+export type ListenParams = {
+  readonly captureId: string | null;
+};
+
+export type HearFailedParams = {
+  readonly error: string | null;
 };
 
 export type StepTargetParams = {
@@ -22,6 +62,4 @@ export type CancelPlanParams = {
   readonly planId: string;
 };
 
-export type UndoHistoryEntryParams = {
-  readonly entryId: string;
-};
+export type UndoHistoryEntryParams = HistoryEntryActionParams;

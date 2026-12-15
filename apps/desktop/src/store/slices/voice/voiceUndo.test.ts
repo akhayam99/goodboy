@@ -85,9 +85,11 @@ describe('undo of a step through the history', () => {
     });
     const [entry] = store.getState().voiceHistory;
     expect(archived).toEqual([B.id]);
-    expect(entry?.undoId).not.toBeNull();
+    expect(entry?.steps[0]?.undoId).not.toBeNull();
 
-    const isUndone = await store.getState().undoHistoryEntry({ entryId: entry?.id ?? '' });
+    const isUndone = await store
+      .getState()
+      .undoHistoryEntry({ entryId: entry?.id ?? '', ports: kit.ports });
 
     expect(isUndone).toBe(true);
     expect(restored).toEqual([B.id]);
@@ -105,7 +107,7 @@ describe('undo of a step through the history', () => {
 
     await store
       .getState()
-      .undoHistoryEntry({ entryId: store.getState().voiceHistory[0]?.id ?? '' });
+      .undoHistoryEntry({ entryId: store.getState().voiceHistory[0]?.id ?? '', ports: kit.ports });
 
     expect(themeOf()).toBe('dark');
   });
@@ -119,8 +121,8 @@ describe('undo of a step through the history', () => {
     const entryId = store.getState().voiceHistory[0]?.id ?? '';
     restoreFails = 1;
 
-    const isFirstUndone = await store.getState().undoHistoryEntry({ entryId });
-    const isSecondUndone = await store.getState().undoHistoryEntry({ entryId });
+    const isFirstUndone = await store.getState().undoHistoryEntry({ entryId, ports: kit.ports });
+    const isSecondUndone = await store.getState().undoHistoryEntry({ entryId, ports: kit.ports });
 
     expect(isFirstUndone).toBe(false);
     expect(isSecondUndone).toBe(true);
@@ -137,11 +139,11 @@ describe('undo of a step through the history', () => {
     const entryId = store.getState().voiceHistory[0]?.id ?? '';
     isRestoreEmpty = true;
 
-    const isUndone = await store.getState().undoHistoryEntry({ entryId });
+    const isUndone = await store.getState().undoHistoryEntry({ entryId, ports: kit.ports });
 
     expect(isUndone).toBe(false);
     expect(store.getState().voiceHistory[0]?.status).toBe('done');
-    expect(store.getState().voiceHistory[0]?.undoId).toBeNull();
+    expect(store.getState().voiceHistory[0]?.steps[0]?.undoId).toBeNull();
   });
 
   it('undoes the step that landed while a later step of the same plan failed', async () => {
@@ -154,9 +156,11 @@ describe('undo of a step through the history', () => {
         { commandId: 'test.flaky', args: { sessionId: B.id } },
       ],
     });
-    const done = store.getState().voiceHistory.find((entry) => entry.commandId === 'theme.set');
+    const done = store
+      .getState()
+      .voiceHistory.find((entry) => entry.steps.some((step) => step.commandId === 'theme.set'));
 
-    await store.getState().undoHistoryEntry({ entryId: done?.id ?? '' });
+    await store.getState().undoHistoryEntry({ entryId: done?.id ?? '', ports: kit.ports });
 
     expect(planOf()?.steps.map((step) => step.status)).toEqual(['undone', 'failed']);
     expect(themeOf()).toBe('dark');
@@ -172,7 +176,7 @@ describe('undo of a step through the history', () => {
 
     const isUndone = await store
       .getState()
-      .undoHistoryEntry({ entryId: store.getState().voiceHistory[0]?.id ?? '' });
+      .undoHistoryEntry({ entryId: store.getState().voiceHistory[0]?.id ?? '', ports: kit.ports });
 
     expect(isUndone).toBe(false);
   });
@@ -220,14 +224,16 @@ describe('the toast undo of a step', () => {
   it('binds the entry the step registered when it registered exactly one', async () => {
     await runWith({ count: 1 });
 
-    expect(store.getState().voiceHistory[0]?.undoId).toBe(store.getState().undoStack.at(-1)?.id);
+    expect(store.getState().voiceHistory[0]?.steps[0]?.undoId).toBe(
+      store.getState().undoStack.at(-1)?.id,
+    );
   });
 
   it('binds nothing when two entries landed while the step ran', async () => {
     await runWith({ count: 2 });
 
     expect(store.getState().undoStack).toHaveLength(2);
-    expect(store.getState().voiceHistory[0]?.undoId).toBeNull();
+    expect(store.getState().voiceHistory[0]?.steps[0]?.undoId).toBeNull();
     expect(planOf()?.steps[0]?.status).toBe('done');
   });
 });

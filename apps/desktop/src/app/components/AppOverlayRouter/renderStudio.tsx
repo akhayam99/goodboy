@@ -39,6 +39,10 @@ const CalendarStudio = lazyNamed({
   load: () => import('../../../features/calendar/components/CalendarStudio'),
   pick: ({ CalendarStudio }) => CalendarStudio,
 });
+const VoiceStudio = lazyNamed({
+  load: () => import('../../../features/voice/components/VoiceStudio'),
+  pick: ({ VoiceStudio }) => VoiceStudio,
+});
 const YourListStudio = lazyNamed({
   load: () => import('../../../features/capture/components/YourListStudio'),
   pick: ({ YourListStudio }) => YourListStudio,
@@ -109,6 +113,8 @@ export const renderStudio = ({
       return currentWorkspace === null ? null : (
         <CalendarStudio workspaceId={currentWorkspace.id} onClose={close} />
       );
+    case 'voice':
+      return <VoiceStudio onClose={close} />;
     case 'yourList':
       return currentWorkspace === null ? null : (
         <YourListStudio workspaceId={currentWorkspace.id} onClose={close} />

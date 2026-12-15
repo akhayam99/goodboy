@@ -1,34 +1,40 @@
-use std::sync::atomic::{AtomicU64, Ordering};
-
 use tauri::{AppHandle, Manager};
 
 use super::ports::VoiceSpeech;
-use super::types::{Readiness, Spoken};
-use crate::meeting_recorder::capture::Channel;
-use crate::meeting_recorder::engine::{AudioWindow, TranscriptionEngine};
+use super::types::{Readiness, Spoken, Unheard};
+use crate::transcribe::engine::{CommandFault, WhisperEngine};
+use crate::transcribe::link::CommandRequest;
 use crate::transcribe::model::ModelState;
 use crate::transcribe::Transcribe;
 
-const WINDOW_STEP_MS: u64 = 60_000;
+const NOT_READY: &str = "speech to text is not ready yet";
 
 pub(crate) struct WhisperSpeech {
     app: AppHandle,
-    clock_ms: AtomicU64,
 }
 
 impl WhisperSpeech {
     pub(crate) fn new(app: AppHandle) -> Self {
-        WhisperSpeech {
-            app,
-            clock_ms: AtomicU64::new(0),
-        }
+        WhisperSpeech { app }
+    }
+}
+
+pub(crate) fn hear(engine: &WhisperEngine, request: CommandRequest) -> Result<Spoken, Unheard> {
+    match engine.transcribe_command(request) {
+        Ok(reply) => Ok(Spoken {
+            text: reply.text.trim().to_string(),
+            language: reply.language,
+        }),
+        Err(CommandFault::Superseded) => Err(Unheard::Superseded),
+        Err(CommandFault::NotReady) => Err(Unheard::Failed(NOT_READY.to_string())),
+        Err(CommandFault::Failed(message)) => Err(Unheard::Failed(message)),
     }
 }
 
 impl VoiceSpeech for WhisperSpeech {
     fn readiness(&self) -> Readiness {
         let Some(transcribe) = self.app.try_state::<Transcribe>() else {
-            return Readiness::Unavailable("speech to text is not ready yet".to_string());
+            return Readiness::Unavailable(NOT_READY.to_string());
         };
         let snapshot = transcribe.model().snapshot();
         match snapshot.state {
@@ -49,29 +55,10 @@ impl VoiceSpeech for WhisperSpeech {
         }
     }
 
-    fn transcribe(&self, samples: Vec<f32>, _language: &str) -> Result<Spoken, String> {
+    fn transcribe(&self, request: CommandRequest) -> Result<Spoken, Unheard> {
         let Some(transcribe) = self.app.try_state::<Transcribe>() else {
-            return Err("speech to text is not ready yet".to_string());
+            return Err(Unheard::Failed(NOT_READY.to_string()));
         };
-        let engine = transcribe.engine();
-        let start_ms = self.clock_ms.fetch_add(WINDOW_STEP_MS, Ordering::SeqCst);
-        let window = AudioWindow {
-            channel: Channel::Mic,
-            start_ms,
-            samples,
-        };
-        let utterances = engine
-            .transcribe(&window)
-            .map_err(|error| format!("{error:?}"))?;
-        let text = utterances
-            .iter()
-            .map(|utterance| utterance.text.trim())
-            .filter(|text| !text.is_empty())
-            .collect::<Vec<_>>()
-            .join(" ");
-        Ok(Spoken {
-            text,
-            language: engine.take_language(),
-        })
+        hear(transcribe.engine(), request)
     }
 }

@@ -1038,5 +1038,9 @@
   {
     "version": 260,
     "sql": "\nALTER TABLE meeting_reports ADD COLUMN ask TEXT NOT NULL DEFAULT '';\nALTER TABLE meeting_reports ADD COLUMN sections TEXT NOT NULL DEFAULT '[]'\n  CHECK (json_valid(sections) AND json_type(sections) = 'array');\n"
+  },
+  {
+    "version": 261,
+    "sql": "\nCREATE TABLE voice_history (\n  id TEXT PRIMARY KEY,\n  said TEXT NOT NULL,\n  language TEXT,\n  source TEXT NOT NULL,\n  outcome TEXT NOT NULL,\n  status TEXT NOT NULL,\n  steps TEXT NOT NULL DEFAULT '[]',\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL\n);\nCREATE INDEX idx_voice_history_created ON voice_history (created_at DESC, id);\n"
   }
 ]

@@ -220,7 +220,7 @@ describe('cancel keeps only the latest plan', () => {
       ],
     });
 
-    store.getState().cancelPlan({ planId: planL1 });
+    await store.getState().cancelPlan({ planId: planL1 });
     await store.getState().confirmStep({ planId: planL1, stepIndex: 0 });
 
     expect(planOf()?.status).toBe('cancelled');
@@ -239,7 +239,7 @@ describe('cancel keeps only the latest plan', () => {
     });
     await vi.waitFor(() => expect(kit.log).toEqual([`hold:start:${B.id}`]));
 
-    store.getState().cancelPlan({ planId: planOf()?.id ?? '' });
+    await store.getState().cancelPlan({ planId: planOf()?.id ?? '' });
     kit.release();
     await running;
 
@@ -274,7 +274,7 @@ describe('cancel keeps only the latest plan', () => {
     expect(
       store
         .getState()
-        .voiceHistory.map((entry) => entry.planId)
+        .voiceHistory.map((entry) => entry.id)
         .sort(),
     ).toEqual([firstId, secondId].sort());
   });
@@ -286,7 +286,7 @@ describe('cancel keeps only the latest plan', () => {
       steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
     });
 
-    store.getState().cancelPlan({ planId: 'old' });
+    await store.getState().cancelPlan({ planId: 'old' });
 
     expect(planOf()?.status).toBe('needs');
   });

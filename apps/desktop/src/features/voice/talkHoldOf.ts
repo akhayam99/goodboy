@@ -11,6 +11,7 @@ export type FaultParams = {
 type Params = {
   readonly windowLabel: string;
   readonly getLanguage: () => VoiceLanguage;
+  readonly getVocabulary: () => ReadonlyArray<string>;
   readonly onFault: (params: FaultParams) => void;
 };
 
@@ -32,13 +33,18 @@ type FinishParams = HoldParams & {
   readonly captureId: string;
 };
 
-type TalkHold = {
+export type TalkHold = {
   readonly press: () => void;
   readonly release: () => void;
   readonly abort: () => void;
 };
 
-export const talkHoldOf = ({ windowLabel, getLanguage, onFault }: Params): TalkHold => {
+export const talkHoldOf = ({
+  windowLabel,
+  getLanguage,
+  getVocabulary,
+  onFault,
+}: Params): TalkHold => {
   let live: Hold | null = null;
 
   const fail = ({ rejection }: FailParams): void => onFault({ error: toCommandError(rejection) });
@@ -57,7 +63,11 @@ export const talkHoldOf = ({ windowLabel, getLanguage, onFault }: Params): TalkH
 
   const open = async ({ hold }: HoldParams): Promise<void> => {
     try {
-      const { captureId } = await voiceCaptureStart({ windowLabel, language: getLanguage() });
+      const { captureId } = await voiceCaptureStart({
+        windowLabel,
+        language: getLanguage(),
+        vocabulary: getVocabulary(),
+      });
       hold.captureId = captureId;
       if (hold.isReleased || hold.isAborted) {
         void finish({ hold, captureId });

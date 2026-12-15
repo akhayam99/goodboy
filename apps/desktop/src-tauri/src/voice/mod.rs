@@ -3,8 +3,8 @@ mod error;
 mod events;
 mod ports;
 mod session;
-mod types;
-mod whisper;
+pub(crate) mod types;
+pub(crate) mod whisper;
 
 use std::sync::Arc;
 
