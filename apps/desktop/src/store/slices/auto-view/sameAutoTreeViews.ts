@@ -23,6 +23,7 @@ const signatureOf = (view: AutoTreeView): string =>
       delegation.outcome,
       delegation.settledAt,
       delegation.isStopping,
+      delegation.spawnedByRunId,
       delegation.questionCycles,
       publishOfResult({ result: delegation.result }),
       checksRunOfResult({ result: delegation.result }),

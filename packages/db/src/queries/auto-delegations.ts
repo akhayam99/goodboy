@@ -50,6 +50,7 @@ export type AutoDelegation = Readonly<{
   reviseOf: string | null;
   baseRevision: number | null;
   isAdopted: boolean;
+  spawnedByRunId: string | null;
   isStopping: boolean;
   questionCycles: number;
   deadlineAt: number;
@@ -79,6 +80,7 @@ type DelegationRow = {
   readonly revise_of: string | null;
   readonly base_revision: number | null;
   readonly adopted: number;
+  readonly spawned_by_run_id: string | null;
   readonly is_stopping: number;
   readonly question_cycles: number;
   readonly deadline_at: number;
@@ -105,7 +107,7 @@ type TextParams = {
 
 const DELEGATION_SELECT = `SELECT id, tree_id, generation, request_id, request_hash, batch_id, slot,
   child_agent_id, first_attempt_id, role, request_json, target_json, routing_json, state, outcome,
-  reason, retry_of, revise_of, base_revision, adopted, is_stopping, question_cycles, deadline_at,
+  reason, retry_of, revise_of, base_revision, adopted, spawned_by_run_id, is_stopping, question_cycles, deadline_at,
   result_json, created_at, settled_at FROM auto_delegations`;
 
 export const parseAutoJson = ({ text }: NullableTextParams): unknown => {
@@ -148,6 +150,7 @@ const toDelegation = ({ row }: ToDelegationParams): AutoDelegation => ({
   reviseOf: row.revise_of,
   baseRevision: row.base_revision,
   isAdopted: row.adopted === 1,
+  spawnedByRunId: row.spawned_by_run_id,
   isStopping: row.is_stopping === 1,
   questionCycles: row.question_cycles,
   deadlineAt: row.deadline_at,
@@ -175,6 +178,7 @@ export type NewAutoDelegation = Readonly<{
   reviseOf: string | null;
   baseRevision: number | null;
   isAdopted: boolean;
+  spawnedByRunId: string | null;
   deadlineAt: number;
   nowMs: number;
 }>;
@@ -205,8 +209,8 @@ export const insertAutoDelegationStatement = ({
   sql: `INSERT INTO auto_delegations (
       id, tree_id, generation, request_id, request_hash, batch_id, slot, child_agent_id,
       first_attempt_id, role, request_json, target_json, routing_json, state, retry_of, revise_of,
-      base_revision, adopted, deadline_at, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      base_revision, adopted, spawned_by_run_id, deadline_at, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   params: [
     delegation.id,
     delegation.treeId,
@@ -226,6 +230,7 @@ export const insertAutoDelegationStatement = ({
     delegation.reviseOf,
     delegation.baseRevision,
     delegation.isAdopted ? 1 : 0,
+    delegation.spawnedByRunId,
     delegation.deadlineAt,
     delegation.nowMs,
   ],

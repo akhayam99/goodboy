@@ -63,6 +63,7 @@ const delegation = ({ id, ...rest }: DelegationOverrides): NewAutoDelegation => 
   reviseOf: null,
   baseRevision: null,
   isAdopted: false,
+  spawnedByRunId: null,
   deadlineAt: AUTO_SEED_NOW + 1_800_000,
   nowMs: AUTO_SEED_NOW,
   ...rest,
@@ -98,6 +99,7 @@ describe('auto delegations', () => {
       request: { task: 'find the retry loop in notify-relay' },
       target: { mountId: 'mount-ledger-core' },
     });
+    expect(stored?.spawnedByRunId).toBeNull();
     expect(await listAutoDelegations({ db, treeId })).toHaveLength(1);
     expect(
       await listAutoDelegationsOfRequest({
@@ -106,6 +108,25 @@ describe('auto delegations', () => {
         requestId: brandId<AutoRequestId>({ value: 'request-1' }),
       }),
     ).toHaveLength(1);
+  });
+
+  it('keeps the Lead run that admitted the delegation', async () => {
+    const db = await world();
+    await run({
+      db,
+      statements: [
+        insertAutoDelegationStatement({
+          delegation: delegation({ id: 'delegation-1', spawnedByRunId: 'run-lead-2' }),
+        }),
+      ],
+    });
+
+    const stored = await getAutoDelegation({
+      db,
+      delegationId: brandId<AutoDelegationId>({ value: 'delegation-1' }),
+    });
+
+    expect(stored?.spawnedByRunId).toBe('run-lead-2');
   });
 
   it('refuses a second slot with the same request id and slot', async () => {
