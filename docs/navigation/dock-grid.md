@@ -75,10 +75,13 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
 ## Panel heads and moving panels
 
 Every dock panel opens with the same 40px head (`DockPanelHead` from `@goodboy/ui`,
-drawn by `DrawerFrame` with `isDock`): title or tab strip, at most two actions, a
-menu, **Move to the bottom** or **Move to the right**, **Maximize** or **Restore**, Close in the same
-place, no grip icon. The last three come from the grid, not from the panel (`DockPanelKeys` reads
-`DockPanelHostContext`), so every caller has them. When the tab strip of a merged cell does not fit, every
+drawn by `DrawerFrame` with `isDock`): title or tab strip, at most two actions, one
+menu and Close in the same place, no grip icon. **Move to the bottom** or **Move to the right**
+and **Maximize** or **Restore** are items of that menu, not buttons. They come from the grid, not
+from the panel (`useDockPanelEntries` reads `DockPanelHostContext`): a panel menu built on
+`ObjectOverflowMenu` takes them at its end (`useDockPanelMenuClaim`), and a head whose panel has
+no menu of its own draws a **More actions** menu with just them (`DockPanelMore`), so every caller
+has them. **Maximize** shows ⌘⇧↵. When the tab strip of a merged cell does not fit, every
 tab collapses to its icon with its name as tooltip and label, never behind a menu (`tabFormOf`,
 the same function the Browser's tabs use). A head that is not a `DockPanelHead`
 fails `panel-head.test.ts`. The Browser keeps Back, Forward, Reload and the address
@@ -156,8 +159,8 @@ none: its tabs are the head's.
   host for bottom cells (`useShellRight`), and a dock with only bottom cells opens no side panel
   (`useDockFrame`). A tool dragged from the foot to an empty dock lands beside the page. ⌘K lists
   `Move {tool} to the bottom` for each open tool beside the page and `Move {tool} to the right` for
-  each one in the region (`dockPlaceMoveOf`, `dockPanelEntries`), and every panel head has it as one
-  button, **Move to the bottom** or **Move to the right** (`DockPanelKeys`).
+  each one in the region (`dockPlaceMoveOf`, `dockPanelEntries`), and every panel head menu has it as one
+  item, **Move to the bottom** or **Move to the right** (`useDockPanelEntries`).
 - **The right rail as a source.** Each rail button drags into the dock through the same intake
   (`useRailToolDrag` on `SessionToolButton`, `isOpen: false` so an open tool gets every zone, the foot
   included). The drop runs `dropRailTool`: a closed tool opens as a click would, then

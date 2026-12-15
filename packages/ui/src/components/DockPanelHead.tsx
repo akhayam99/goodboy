@@ -1,6 +1,8 @@
 import {
   useCallback,
   useContext,
+  useMemo,
+  useState,
   useLayoutEffect,
   useRef,
   type KeyboardEvent,
@@ -10,16 +12,18 @@ import {
 import { cn } from '../cn';
 import { FOCUS_RING } from '../focusRing';
 import { DockDragContext } from '../dockDragContext';
+import { DockPanelMenuContext } from '../dockPanelMenuContext';
 import { DockTabsContext } from '../dockTabsContext';
 import { X } from '../icons';
 import type { IconGlyph } from '../icons';
 import { ICON_SIZE } from '../iconSize';
 import { useDockGrip } from '../useDockGrip';
+import { useDockPanelEntries } from '../useDockPanelEntries';
 import { tabFormOf } from '../tabFormOf';
 import { useBoxWidth } from '../useBoxWidth';
 import { useIsNarrow } from '../useIsNarrow';
 import type { DrawerPage } from './DrawerFrame';
-import { DockPanelKeys } from './DockPanelKeys';
+import { DockPanelMore } from './DockPanelMore';
 import { DrawerHeadKeys } from './DrawerHeadKeys';
 import { IconButton } from './IconButton';
 import { ScrollFade } from './ScrollFade';
@@ -83,6 +87,13 @@ export const DockPanelHead = ({
     groupCount: 0,
     reservedPx: ADD_SLOT_PX,
   });
+  const entries = useDockPanelEntries();
+  const [claimCount, setClaimCount] = useState(0);
+  const claimMenu = useCallback(() => {
+    setClaimCount((count) => count + 1);
+    return () => setClaimCount((count) => count - 1);
+  }, []);
+  const panelMenu = useMemo(() => ({ entries, claim: claimMenu }), [entries, claimMenu]);
   const claim = tabs?.claim;
   const takeFocus = tabs?.takeFocus;
   const paneKey = tabs?.paneKey;
@@ -215,8 +226,8 @@ export const DockPanelHead = ({
       )}
       <div className="flex shrink-0 items-center gap-1">
         {actions}
-        {menu}
-        <DockPanelKeys />
+        <DockPanelMenuContext.Provider value={panelMenu}>{menu}</DockPanelMenuContext.Provider>
+        {claimCount === 0 && entries.length > 0 ? <DockPanelMore entries={entries} /> : null}
         <DrawerHeadKeys page={page} />
         {isClosedByTab ? null : (
           <IconButton icon={X} label="Close" variant="ghost" onClick={onClose} />

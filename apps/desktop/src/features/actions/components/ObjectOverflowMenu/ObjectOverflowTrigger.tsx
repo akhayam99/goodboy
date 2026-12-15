@@ -5,6 +5,7 @@ import {
   MENU_MAX_WIDTH,
   MenuTriggerButton,
   type MenuTriggerSize,
+  useDockPanelMenuClaim,
   useDropdown,
 } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
@@ -61,6 +62,7 @@ export const ObjectOverflowTrigger = ({
   track,
   isHeld,
 }: ObjectOverflowTriggerProps) => {
+  const panelEntries = useDockPanelMenuClaim();
   const dropdown = useDropdown({
     disabled,
     side,
@@ -115,6 +117,7 @@ export const ObjectOverflowTrigger = ({
         onPreview={onPreview}
         track={track}
         isHeld={isHeld}
+        trailing={panelEntries}
       />
     </AnchoredPopover>
   );
