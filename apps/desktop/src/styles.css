@@ -1213,20 +1213,29 @@ html[data-material='glass']
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html[data-material='glass'] :is(.material-lens, .material-lens-quiet) {
-    transition-property: color, background-color, border-color, box-shadow, scale;
-    transition-duration:
-      var(--duration-quick), var(--duration-quick), var(--duration-quick), var(--duration-quick),
-      var(--duration-spring);
-    transition-timing-function:
-      var(--ease-enter), var(--ease-enter), var(--ease-enter), var(--ease-enter), var(--ease-spring);
+  @layer components {
+    html[data-material='glass'] :is(.material-lens, .material-lens-quiet) {
+      --tw-duration:
+        var(--duration-quick), var(--duration-quick), var(--duration-quick), var(--duration-quick),
+        var(--duration-spring);
+      --tw-ease:
+        var(--ease-enter), var(--ease-enter), var(--ease-enter), var(--ease-enter),
+        var(--ease-spring);
+      transition-property: color, background-color, border-color, box-shadow, scale;
+      transition-duration: var(--tw-duration);
+      transition-timing-function: var(--tw-ease);
+    }
+
+    html[data-material='glass']
+      :is(.material-lens, .material-lens-quiet:not([data-flush])):active:not(:disabled) {
+      --tw-duration: var(--duration-quick);
+      --tw-ease: var(--ease-enter);
+    }
   }
 
   html[data-material='glass']
     :is(.material-lens, .material-lens-quiet:not([data-flush])):active:not(:disabled) {
     scale: var(--material-bloom);
-    transition-duration: var(--duration-quick);
-    transition-timing-function: var(--ease-enter);
   }
 }
 
@@ -1275,6 +1284,7 @@ html[data-theme='light'][data-contrast='more'][data-material='glass'] {
 }
 
 :root {
+  --sheet-solid: var(--color-background);
   --titlebar-inset: 0px;
   --dropdown-bottom-inset: 36px;
 }
@@ -1604,10 +1614,10 @@ html[data-vibrancy][data-material='glass'] #root {
 }
 
 @utility sticky-surface {
-  background-color: color-mix(in oklab, var(--color-background) 80%, transparent);
+  background-color: color-mix(in oklab, var(--sheet-solid) 80%, transparent);
   backdrop-filter: blur(12px) saturate(1.4);
   @media (prefers-reduced-transparency: reduce) {
-    background-color: var(--color-background);
+    background-color: var(--sheet-solid);
     backdrop-filter: none;
   }
 }
@@ -1663,7 +1673,7 @@ html[data-vibrancy][data-material='glass'] #root {
 }
 
 @utility sticky-surface-head {
-  background-color: var(--color-background);
+  background-color: var(--sheet-solid);
 }
 
 @utility sticky-surface-subtle {
@@ -1689,7 +1699,7 @@ html[data-vibrancy][data-material='glass'] #root {
 }
 
 @utility panel-on-page {
-  --panel-surface: var(--color-background);
+  --panel-surface: var(--sheet-solid);
 }
 
 @utility panel-on-rail {
