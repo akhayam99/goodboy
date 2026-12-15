@@ -134,7 +134,8 @@ export const AppShell = ({
           className={cn(
             'flex min-h-0 min-w-0 flex-row',
             isHelpShown && 'gap-tight',
-            hasLeftRail && 'pr-tight',
+            'pr-tight',
+            !hasLeftRail && 'pl-tight',
           )}
           style={{ gridArea: 'main' }}
         >
@@ -182,8 +183,7 @@ export const AppShell = ({
             placement={drawerPlacement}
             isParked={isDrawerParked ?? isStudioShown}
             frame="sheet"
-            sheetEdge={hasLeftRail ? 'wrapped' : 'flush'}
-            hasRightInset={hasLeftRail || isHelpShown}
+            hasRightInset
             className={STUDIO_SHEET_OWNED}
             ariaLabel="Side panel"
             resizeLabel="Resize side panel"
