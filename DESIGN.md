@@ -1,15 +1,11 @@
 # Goodboy: Design
 
-> **Read this when** you're judging whether a screen or flow is right, against the three questions and the north star. **Not for** concrete tokens and primitives (`packages/ui/DESIGN-SYSTEM.md`), Tailwind mechanics (`docs/styling.md`), or nav structure (`docs/navigation.md`).
+> **Read this when** you're judging whether a screen or flow is right, against the three questions. **Not for** concrete tokens and primitives (`packages/ui/DESIGN-SYSTEM.md`), Tailwind mechanics (`docs/styling.md`), or nav structure (`docs/navigation.md`).
 
 This file says how Goodboy should look and read. These are rules, not
 suggestions. When a screen feels off, it has broken one of them. The
 primitives, tokens and visual building blocks that carry these rules live in
 [packages/ui/DESIGN-SYSTEM.md](./packages/ui/DESIGN-SYSTEM.md).
-
-> **North star**: Cursor's calm. Linear's typographic discipline. Stripe's
-> number-density. A whisper of Warp's command-surface. Goodboy is playful in
-> its marketing and surgical inside the app. Never both at once.
 
 ## The three questions
 

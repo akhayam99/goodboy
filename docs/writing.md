@@ -119,18 +119,6 @@ period on a title, one form for a settings path and a key).
 The home page is the reference. Copy for a new section reads like the copy
 next to it.
 
-- **The hero names what Goodboy is.** The title reads "The agentic development
-  environment" and "for your coding agents", one per line, with no full stop.
-  The eyebrow above carries the motto, "Your subscription, our harness". The
-  lead under it says where it runs and what you do with it.
-- **A film chapter has a sentence heading and a short lead.** The heading is
-  the whole beat in one sentence ("Testers and a reviewer check the work
-  before it reaches you"). The lead adds who does it and what you do, in one
-  or two sentences ("A Resolver reads the comment, pushes the fix and drafts
-  the reply. You read it and send it.").
-- **Short beats only at the edges.** The opener and the close may be short
-  spoken lines ("Time and tokens matter", "Save them"). A line used once on the
-  page does not come back in the close.
 - **The reassurance sits next to the action.** "Free on macOS and Linux"
   belongs beside the download button, where the cursor already is.
 - **One link per section, and no repeats.** The hero has no second call to

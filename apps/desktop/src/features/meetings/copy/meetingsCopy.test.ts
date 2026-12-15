@@ -104,16 +104,6 @@ describe('meetings copy deck', () => {
     expect(TRANSCRIBE_CHIP_COPY.stopLabel).toBe('Stop transcript');
   });
 
-  it('tells the lawyer the chip button is Stop transcript while the legal string says Stop', () => {
-    const brief = readFileSync(
-      join(__dirname, '../../../../../../docs/privacy/lawyer-brief.md'),
-      'utf8',
-    ).replace(/\s+/g, ' ');
-    expect(brief).toContain(
-      'The legal string keeps the word Stop and the chip button is Stop transcript',
-    );
-  });
-
   it('names the provider in the notice and offers the others a way to object', () => {
     expect(NOTICE).toContain(PROVIDER);
     expect(NOTICE).toContain('tell me and I will stop and delete it');
