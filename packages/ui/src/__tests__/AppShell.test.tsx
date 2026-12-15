@@ -130,6 +130,20 @@ describe('AppShell studio in the main slot', () => {
     );
   });
 
+  it('drops the outer sheet while the main area holds session cells', () => {
+    render(
+      <AppShell
+        leftRail={<nav aria-label="Places" />}
+        main={<div data-stage-cells="">two sessions</div>}
+      />,
+    );
+    const column = document.querySelector<HTMLElement>('[data-drawer-main]')?.parentElement;
+
+    ['rounded-none', 'border-0', 'bg-transparent', 'shadow-none'].forEach((name) => {
+      expect(column?.className).toContain(`[&>[data-drawer-main]:has([data-stage-cells])]:${name}`);
+    });
+  });
+
   it('keeps the right rail at the sheet edge beside the page, never under it', () => {
     render(
       <AppShell

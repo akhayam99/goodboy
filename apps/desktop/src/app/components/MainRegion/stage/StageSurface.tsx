@@ -74,7 +74,7 @@ export const StageSurface = ({
         !isVisible && 'hidden',
         isVisible && !isCell && 'inset-0',
         isCell &&
-          'material-sheet overflow-clip rounded-frame border border-frame-edge bg-background outline-none',
+          'material-sheet overflow-clip rounded-frame border border-frame-edge bg-sheet outline-none',
       )}
     >
       {isCell ? (

@@ -43,6 +43,9 @@ export const COLLAPSED_RAIL_WIDTH = 44;
 const STUDIO_SHEET_OWNED =
   '[&>[data-drawer-main]:has([data-studio-sheet-owner])]:rounded-none [&>[data-drawer-main]:has([data-studio-sheet-owner])]:border-0 [&>[data-drawer-main]:has([data-studio-sheet-owner])]:bg-transparent';
 
+const STAGE_CELLS_OWNED =
+  '[&>[data-drawer-main]:has([data-stage-cells])]:rounded-none [&>[data-drawer-main]:has([data-stage-cells])]:border-0 [&>[data-drawer-main]:has([data-stage-cells])]:bg-transparent [&>[data-drawer-main]:has([data-stage-cells])]:shadow-none';
+
 type LayoutParams = {
   readonly hasLeftRail: boolean;
   readonly hasFooter: boolean;
@@ -184,7 +187,7 @@ export const AppShell = ({
             isParked={isDrawerParked ?? isStudioShown}
             frame="sheet"
             hasRightInset
-            className={STUDIO_SHEET_OWNED}
+            className={cn(STUDIO_SHEET_OWNED, STAGE_CELLS_OWNED)}
             ariaLabel="Side panel"
             resizeLabel="Resize side panel"
           />
