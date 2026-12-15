@@ -15,6 +15,13 @@ export const GUIDE_CAPTURES = {
     alt: 'The Harborline board with sessions in five lanes: Open 3, Running 4 with two waiting on a question, In review 2 with pull requests #318 and #90, Done 2 and Archive 2',
     crop: { x: 0, y: 0, w: 1466, h: 782, bw: 1466 },
   },
+  agents: {
+    name: 'agents',
+    width: 3352,
+    height: 1968,
+    alt: 'One Lead with 10 agents on a task: four done, an Implementer, a Tester and a Docs agent running at the same time, a Reviewer waiting on you and an Implementer waiting for the Reviewer',
+    crop: { x: 0, y: 0, w: 838, h: 492, bw: 838 },
+  },
   files: {
     name: 'files',
     width: 4398,

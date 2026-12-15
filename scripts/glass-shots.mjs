@@ -7,7 +7,7 @@ import { DEFAULT_SHOT_URL } from './lib/figures.mjs';
 import { BACKDROP_HEIGHT, BACKDROP_WIDTH, TINTS, backdropHtml } from './lib/glassBackdrops.mjs';
 import { capturePass, renderPage } from './lib/glassCapture.mjs';
 import { canvasOf, composeHtml } from './lib/glassCompose.mjs';
-import { hideSettingsChrome, inOrder, scrollToText, scrollToTop, selectorRegion, sheetRegion } from './lib/glassSteps.mjs';
+import { hideFloating, hideSettingsChrome, inOrder, pinBelowTop, scrollToText, scrollToTop, selectorRegion, sheetRegion } from './lib/glassSteps.mjs';
 
 const ROOT_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const README_DIRECTORY = resolve(ROOT_DIRECTORY, 'docs/readme');
@@ -123,6 +123,20 @@ const SHOTS = [
     window: { width: 1500, height: 420 },
     region: sheetRegion({ indexes: [0, 1, 2, 3] }),
     site: 'workflows',
+  },
+  {
+    name: 'agents',
+    scene: 'agents-trace-10-running-dark',
+    window: { width: 1100, height: 900 },
+    scale: 4,
+    after: inOrder({
+      steps: [
+        hideFloating({ selector: 'section[aria-label="Next step"]' }),
+        pinBelowTop({ selector: '[data-auto-trace]', topPx: 92 }),
+      ],
+    }),
+    region: selectorRegion({ selector: '[data-auto-trace]' }),
+    site: 'agents',
   },
 ];
 
