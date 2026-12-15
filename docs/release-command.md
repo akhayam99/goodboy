@@ -209,16 +209,18 @@ One pass, in this order. Do not write a line of the notes before steps 1 and 2.
 2. **Sort every change into one of four bins.**
    - **Entry** (`New` or `Improved`): a user can see or do something they
      could not before, and would notice at a glance. One entry per capability.
-   - **Fixed line**: a bug a user hit. One line on what works now.
+   - **Fixed line**: a bug a user hit. One line that starts with "Fixed" and
+     names what the user saw go wrong.
    - **Grouped line**: several small visible changes on one screen (a label, a
      spacing, a tooltip) become one `Fixed` bullet that names the screen,
      such as `Settings labels read clearer: ...`. Never a title, never a picture.
    - **Dropped**: everything a user cannot see. Refactors, tests, CI, docs,
      tooling, store or file layout, performance work with no felt change,
      internal renames, and anything the previous release already said.
-3. **Write.** Follow [writing.md](writing.md) → Changelog and release notes. Each
-   title names a capability a user can name. Each sentence starts with a verb
-   or with what the user sees, and says one concrete thing.
+3. **Write.** Follow [writing.md](writing.md) → Changelog and release notes. The
+   opening sentence names the main change, each title is the feature's name,
+   each entry opens on what the user can do now, and each fix starts with
+   "Fixed" and names what the user saw go wrong.
 4. **Decide pictures.** An entry gets a pair only when all of these hold:
    - the change is visible in one frame, and a person who has never seen the
      entry can tell the two frames apart in under two seconds;
@@ -271,7 +273,7 @@ doc.
 ```text
 ## Goodboy v0.7.0
 
-You can open plans and reports as files, and replies to reviewers now sound like you.
+This release lets you open plans and reports as files, and makes replies to reviewers sound like you.
 
 This version updates your data in one direction. To go back to 0.6, restore the backup Goodboy made before updating.
 
@@ -284,7 +286,7 @@ Replies to review comments follow two templates, one for a fix and one for a cha
 
 ### Fixed
 
-- Learning your reply style keeps going when a provider reaches its usage limit. <!-- gb area=review pr=1886 -->
+- Fixed learning your reply style stopping when a provider reached its usage limit. <!-- gb area=review pr=1886 -->
 ```
 
 - Section heading `## Goodboy vX.Y.Z`, exact. Add it above the previous one.
