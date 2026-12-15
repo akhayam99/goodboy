@@ -1,7 +1,7 @@
 {
   "version": "0.31.4",
   "date": "2026-11-03",
-  "summary": "Scrolled pages lose the full-width line under the header, and diffs and branch pages read cleaner.",
+  "summary": "This release removes the full-width line under scrolled page headers and cleans up diffs and branch pages.",
   "new": [],
   "groups": [
     {

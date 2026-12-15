@@ -1,22 +1,22 @@
 {
   "version": "0.44.1",
   "date": "2026-11-27",
-  "summary": "A workspace opens on a Home page, the diff shows comments with their state, tools stay open from screen to screen, and your iPhone sees every workspace.",
+  "summary": "This release opens each workspace on a Home page, shows comments in the diff with their state, and lets your iPhone see every workspace.",
   "new": [
     {
-      "title": "A Home page for each workspace",
+      "title": "Home page for each workspace",
       "area": "app",
-      "copy": "A workspace opens on Home, the first door of the rail, with cards for what needs you, what runs, usage, spend and tasks."
+      "copy": "A workspace now opens on Home, the first door of the rail, with cards for what needs you, what runs, usage, spend and tasks."
     },
     {
-      "title": "Ask about the workspace from any screen",
+      "title": "Asking about the workspace",
       "area": "app",
-      "copy": "Ask works on Home, the Board and every screen with no session."
+      "copy": "Ask now works on Home, the Board and every screen with no session."
     },
     {
-      "title": "Your iPhone sees every workspace",
+      "title": "iPhone with every workspace",
       "area": "app",
-      "copy": "Your iPhone sees every workspace, shows what the Lead is asking, and can start the next step it proposes."
+      "copy": "Your iPhone now sees every workspace, shows what the Lead is asking, and can start the next step it proposes."
     }
   ],
   "groups": [

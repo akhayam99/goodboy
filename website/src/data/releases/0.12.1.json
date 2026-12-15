@@ -1,22 +1,22 @@
 {
   "version": "0.12.1",
   "date": "2026-09-28",
-  "summary": "Rewrite history is rebuilt: drag commits to fold, squash or move them, and see what the branch becomes before you apply.",
+  "summary": "This release rebuilds Rewrite history: drag commits to fold, squash or move them, and see what the branch becomes before you apply.",
   "new": [
     {
-      "title": "Rewrite history as two graphs",
+      "title": "Rewrite history with two graphs",
       "area": "review",
-      "copy": "The branch is drawn as it is Now, next to what it becomes After Apply, with a color for each kind of change."
+      "copy": "You can now see the branch as it is Now, next to what it becomes After Apply, with a color for each kind of change."
     },
     {
-      "title": "Every rewrite is tried on a copy first",
+      "title": "Trial run before a rewrite",
       "area": "review",
-      "copy": "Apply tries each change on a temporary copy and checks the result, and only then moves your branch."
+      "copy": "Apply now tries each change on a temporary copy and checks the result before it moves your branch."
     },
     {
-      "title": "Backups you can restore",
+      "title": "Backups before a rewrite",
       "area": "review",
-      "copy": "Every rewrite saves a backup first."
+      "copy": "Every rewrite now saves a backup first."
     }
   ],
   "groups": [

@@ -1,7 +1,7 @@
 {
   "version": "0.31.6",
   "date": "2026-11-04",
-  "summary": "Auto no longer stops when a project is missing, and files attach to a run before it has a worktree.",
+  "summary": "This release stops Auto from giving up when a project is missing, and lets you attach files to a run before it has a worktree.",
   "new": [],
   "groups": [
     {

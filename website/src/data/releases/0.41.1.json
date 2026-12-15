@@ -1,7 +1,7 @@
 {
   "version": "0.41.1",
   "date": "2026-11-23",
-  "summary": "An archived session keeps its branch and pull request, and a merged pull request stops offering review moves.",
+  "summary": "This release makes an archived session keep its branch and pull request, and stops a merged pull request offering review moves.",
   "new": [],
   "groups": [
     {

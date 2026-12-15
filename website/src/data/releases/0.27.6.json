@@ -1,17 +1,17 @@
 {
   "version": "0.27.6",
   "date": "2026-10-19",
-  "summary": "Answers write themselves in at a steady pace, every branch sits on one line of the Projects card, and a new overview tells each branch's story.",
+  "summary": "This release makes answers write in at a steady pace and adds a new session overview to try.",
   "new": [
     {
-      "title": "Answers that write themselves in",
+      "title": "Live answer writing",
       "area": "agents",
-      "copy": "An agent's answer now writes itself in at a steady pace, with the newest words fading in softly."
+      "copy": "An agent's answer now writes in at a steady pace, with the newest words fading in softly."
     },
     {
-      "title": "New session overview to try",
+      "title": "Session overview toggle",
       "area": "sessions",
-      "copy": "A Classic and New toggle sits left of New in a session header."
+      "copy": "A Classic and New toggle now sits left of New in a session header."
     },
     {
       "title": "Agents panel for runs and Auto",

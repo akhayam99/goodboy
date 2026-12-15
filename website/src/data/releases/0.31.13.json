@@ -1,22 +1,22 @@
 {
   "version": "0.31.13",
   "date": "2026-11-08",
-  "summary": "The Branch page ranks what blocks the merge and gathers its runs, questions and artifacts, and every process names the branch it runs on.",
+  "summary": "This release adds a Work tab and a merge box that ranks what blocks the merge on the Branch page, and every process now names its branch.",
   "new": [
     {
-      "title": "A Work tab on the Branch page",
+      "title": "Work tab on the Branch page",
       "area": "review",
-      "copy": "The Branch page has a sixth tab, Work: the runs, questions and artifacts of that branch in one place, with or without a pull request."
+      "copy": "The Branch page now has a sixth tab, Work, with the runs, questions and artifacts of that branch in one place, with or without a pull request."
     },
     {
-      "title": "Processes know their branch",
+      "title": "Process branch tracking",
       "area": "scripts",
-      "copy": "Shells, scripts and agent processes remember the session, agent, run and branch they started on, and keep that branch when the worktree switches."
+      "copy": "Shells, scripts and agent processes now remember the session, agent, run and branch they started on, and keep that branch when the worktree switches."
     },
     {
-      "title": "Terminal rows show the last command",
+      "title": "Last command in terminal rows",
       "area": "scripts",
-      "copy": "A zsh terminal row reads the command that is running, or how the last one ended, such as pnpm test failed, exit 1."
+      "copy": "A zsh terminal row now reads the command that's running, or how the last one ended, such as pnpm test failed, exit 1."
     }
   ],
   "groups": [

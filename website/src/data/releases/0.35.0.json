@@ -1,27 +1,27 @@
 {
   "version": "0.35.0",
   "date": "2026-11-14",
-  "summary": "Pull requests get an overview with faces and a rail, pages share one title band, the browser gains a console and width presets, and launch is faster.",
+  "summary": "This release adds a pull request overview with a rail, one title band for every page, and a browser console with width presets.",
   "new": [
     {
-      "title": "Images and video in pull request bodies",
+      "title": "Media in pull request bodies",
       "area": "review",
-      "copy": "Images, collapsible details and video in a description or a comment show in place."
+      "copy": "Images, collapsible details and video in a description or a comment now show in place."
     },
     {
-      "title": "Browser console and network rows",
+      "title": "Browser console",
       "area": "sessions",
-      "copy": "The Console button after More, or ⌘⇧J, opens a console under the page."
+      "copy": "You can now open a console under the page with the Console button after More, or ⌘⇧J."
     },
     {
       "title": "Browser width presets",
       "area": "sessions",
-      "copy": "Develop holds Desktop, Tablet and Phone."
+      "copy": "Develop now holds Desktop, Tablet and Phone."
     },
     {
       "title": "Send a browser page to an agent",
       "area": "sessions",
-      "copy": "⌘⇧S, or Send to the agent under More, puts the text you see on the page on the message box as a chip."
+      "copy": "You can now put the text you see on a page on the message box as a chip with ⌘⇧S, or Send to the agent under More."
     }
   ],
   "groups": [

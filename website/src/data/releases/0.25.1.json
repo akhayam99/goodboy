@@ -1,7 +1,7 @@
 {
   "version": "0.25.1",
   "date": "2026-10-13",
-  "summary": "Decisions can be marked as read, Ask has a Reset chat, the chat transcript fills its column, and question blocks and diff stats show right.",
+  "summary": "This release lets you mark changed decisions as read and adds Reset chat to Ask.",
   "new": [],
   "groups": [
     {

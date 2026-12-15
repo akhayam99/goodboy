@@ -1,7 +1,7 @@
 {
   "version": "0.40.1",
   "date": "2026-11-18",
-  "summary": "A Lead keeps going for as long as your settings allow: no hidden time limit, and no cap on the agents it hands work to.",
+  "summary": "This release lets a Lead keep going without a hidden time limit and hand work to as many agents as it needs.",
   "new": [],
   "groups": [
     {

@@ -1,12 +1,12 @@
 {
   "version": "0.42.0",
   "date": "2026-11-25",
-  "summary": "The Lead follows a workflow as a guide and stops on a failed first check, and New session and Start run share one launcher.",
+  "summary": "This release makes the Lead follow a workflow as a guide and stop on a failed first check, and gives New session and Start run one launcher.",
   "new": [
     {
-      "title": "The Lead follows a workflow and stops on a failed check",
+      "title": "Workflow guide for the Lead",
       "area": "workflows",
-      "copy": "A Lead run that follows a workflow reads its first check and its stop rule on every turn, and no agent writes code before the Lead reports the first check."
+      "copy": "A Lead run that follows a workflow now reads its first check and its stop rule on every turn, and no agent writes code before the Lead reports the first check."
     }
   ],
   "groups": [

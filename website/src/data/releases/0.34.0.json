@@ -1,37 +1,37 @@
 {
   "version": "0.34.0",
   "date": "2026-11-13",
-  "summary": "The browser shows each page by its title, finds text in it, suggests from your tabs as you type and opens local files beside the session.",
+  "summary": "This release makes the browser show pages by title, find text in a page, suggest from your tabs and open local files beside the session.",
   "new": [
     {
-      "title": "Open local files in a browser tab",
+      "title": "Local files in a browser tab",
       "area": "sessions",
-      "copy": "Type the path of a local page, image or PDF in the address, after ⌘L or in ⌘K, and it opens in a tab beside the session."
+      "copy": "You can now type the path of a local page, image or PDF in the address, after ⌘L or in ⌘K, and it opens in a tab beside the session."
     },
     {
       "title": "Find in page",
       "area": "sessions",
-      "copy": "⌘F opens a find bar under the address row while the browser is on screen."
+      "copy": "You can now press ⌘F to open a find bar under the address row while the browser is on screen."
     },
     {
       "title": "Suggestions as you type an address",
       "area": "sessions",
-      "copy": "The address is a command field."
+      "copy": "The address is now a command field."
     },
     {
       "title": "Browser keys",
       "area": "sessions",
-      "copy": "While the browser is on screen, ⌘T opens a tab, ⌘W closes the shown one, ⌘⇧T reopens the last you closed, ⌘⇧[ and ⌘⇧] step through the tabs and ⌘D pins or unpins."
+      "copy": "You can now use browser keys while the browser is on screen: ⌘T opens a tab, ⌘W closes the shown one, ⌘⇧T reopens the last you closed, ⌘⇧[ and ⌘⇧] step through the tabs and ⌘D pins or unpins."
     },
     {
-      "title": "Web links open beside the session",
+      "title": "Web links beside the session",
       "area": "sessions",
-      "copy": "A web address in a terminal, a port chip and a running service's port open beside the session, on the tab already showing that page when there is one."
+      "copy": "A web address in a terminal, a port chip and a running service's port now open beside the session, on the tab already showing that page when there is one."
     },
     {
       "title": "Inspect in Safari",
       "area": "sessions",
-      "copy": "On macOS, Inspect in Safari under More makes the shown tab visible in Safari's Develop menu, to see why a page renders differently here."
+      "copy": "On macOS, you can now make the shown tab visible in Safari's Develop menu with Inspect in Safari under More, to see why a page renders differently here."
     }
   ],
   "groups": [

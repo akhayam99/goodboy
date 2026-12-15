@@ -1,7 +1,7 @@
 {
   "version": "0.33.2",
   "date": "2026-11-12",
-  "summary": "Every message box holds its model picker, ⌘R reloads what you're looking at, and Runs puts live work first.",
+  "summary": "This release puts the model picker in every message box, makes ⌘R reload what you're looking at, and puts live work first on Runs.",
   "new": [],
   "groups": [
     {

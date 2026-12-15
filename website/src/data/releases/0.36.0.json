@@ -1,27 +1,27 @@
 {
   "version": "0.36.0",
   "date": "2026-11-15",
-  "summary": "Work brings the Lead and asks you answer as rows, the Overview ends with the full log, and commit edits use git words.",
+  "summary": "This release adds Work and the Lead, with a choice of what the Lead asks you, and ends the Overview with the full log.",
   "new": [
     {
       "title": "Work and the Lead",
       "area": "agents",
-      "copy": "Turn on Work (experimental) in Settings, under Experiments, and the agent that leads a run is called the Lead."
+      "copy": "You can now turn on Work (experimental) in Settings, under Experiments, and the agent that leads a run is called the Lead."
     },
     {
-      "title": "Choose what the Lead asks you",
+      "title": "Lead permission rows",
       "area": "agents",
-      "copy": "Asks you opens one row per decision: approve the plan, start agents that read or write, push a branch, open a pull request, add dependencies, change protected files, add a project and close the work."
+      "copy": "You can now choose what the Lead asks you, one row per decision: approve the plan, start agents that read or write, push a branch, open a pull request, add dependencies, change protected files, add a project and close the work."
     },
     {
-      "title": "Answer asks above the composer",
+      "title": "Answering asks above the composer",
       "area": "agents",
-      "copy": "A row set to Ask waits above the composer, one at a time: Push or Don't push, Open the pull request, Allow a dependency or a protected file, or Do it without."
+      "copy": "A row set to Ask now waits above the composer, one at a time: Push or Don't push, Open the pull request, Allow a dependency or a protected file, or Do it without."
     },
     {
       "title": "What went in to an agent",
       "area": "agents",
-      "copy": "An agent page lists what it was given when it started: the notes, artifacts, guidance and images that went in."
+      "copy": "An agent page now lists what it was given when it started: the notes, artifacts, guidance and images that went in."
     }
   ],
   "groups": [

@@ -1,22 +1,22 @@
 {
   "version": "0.22.0",
   "date": "2026-10-07",
-  "summary": "Plans are approved in a drawer where you read them, sessions can be pinned, checks say what they know, and the Branch page and the Board sit in the middle.",
+  "summary": "This release lets you approve a plan in a drawer where you read it, and adds pinned sessions and clearer checks.",
   "new": [
     {
       "title": "Approve a plan where you read it",
       "area": "workflows",
-      "copy": "Review plan on a run opens the planner's plan in a drawer over the run page."
+      "copy": "Review plan on a run now opens the Planner's plan in a drawer over the run page."
     },
     {
       "title": "Pin sessions to the top",
       "area": "sessions",
-      "copy": "Pin session, in a row's right-click menu or the command palette, moves a session to a Pinned group above the rest, in the order you pinned them, whatever the sort, grouping or project filter."
+      "copy": "You can now pin a session from its right-click menu or the command palette."
     },
     {
       "title": "Checks say what they know",
       "area": "review",
-      "copy": "The Checks tab reads checks, reviewers and review requests apart, so a check Goodboy can't read no longer hides who approved."
+      "copy": "The Checks tab now reads checks, reviewers and review requests apart, so a check Goodboy can't read no longer hides who approved."
     }
   ],
   "groups": [

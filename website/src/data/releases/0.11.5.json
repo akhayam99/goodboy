@@ -1,22 +1,22 @@
 {
   "version": "0.11.5",
   "date": "2026-09-28",
-  "summary": "The Task, Workflow and Agent kickoff is back with Start blank and the full workflow builder, and sessions find pull requests made elsewhere.",
+  "summary": "This release brings back the kickoff with Start blank and the full workflow builder, and sessions now find pull requests made elsewhere.",
   "new": [
     {
       "title": "Run a workflow",
       "area": "workflows",
-      "copy": "New opens the kickoff again, with Pick up a task, Run a workflow and Ask an agent."
+      "copy": "New opens the kickoff again, with Pick up a task, Run a workflow and Ask an agent, in place of the setup steps on the Overview from 0.11.4."
     },
     {
       "title": "Start blank",
       "area": "sessions",
-      "copy": "Start blank in the kickoff header opens a new session straight on its Overview, where you add the goal, projects and work when you are ready."
+      "copy": "You can now open a new session straight on its Overview with Start blank in the kickoff header, then add the goal, projects and work when you're ready."
     },
     {
       "title": "Refresh a session",
       "area": "sessions",
-      "copy": "Pull requests an agent opened or you made in a terminal show up when the turn ends or when you come back to the window."
+      "copy": "You can now refresh a session with Refresh, next to Archive and Delete in the session header, which re-reads projects, branches and pull requests right away."
     }
   ],
   "groups": [

@@ -1,7 +1,7 @@
 {
   "version": "0.29.8",
   "date": "2026-10-31",
-  "summary": "Agents grouped by state, answers under each question, a smaller blocking question, and a quieter header and sidebar.",
+  "summary": "This release groups agents by state, shows answers under each question and shrinks the blocking question card.",
   "new": [],
   "groups": [
     {

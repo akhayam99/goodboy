@@ -1,12 +1,12 @@
 {
   "version": "0.13.1",
   "date": "2026-09-29",
-  "summary": "A new Sonnet joins the picker, Chat shows when it is working or has a new reply, and a resolver that committed no longer ends as a failed draft.",
+  "summary": "This release adds a new Sonnet model to the picker and shows in Chat when it is working or has a new reply.",
   "new": [
     {
       "title": "Claude Sonnet 5.5",
       "area": "providers",
-      "copy": "Sonnet 5.5 is available for Claude, Cursor and OpenRouter."
+      "copy": "Sonnet 5.5 is now available for Claude, Cursor and OpenRouter."
     }
   ],
   "groups": [

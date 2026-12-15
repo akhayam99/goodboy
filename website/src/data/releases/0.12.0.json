@@ -1,47 +1,47 @@
 {
   "version": "0.12.0",
   "date": "2026-09-28",
-  "summary": "Right click any object, reach any action from Cmd+K, find anything with Cmd+F, and take review comments from draft to push in one flow.",
+  "summary": "This release adds a right-click menu on every object, a command palette built around actions, and search across everything in Goodboy.",
   "new": [
     {
-      "title": "Right click on everything",
+      "title": "Right-click menus",
       "area": "app",
-      "copy": "Sessions, agents, workflow runs, artifacts, pull requests, worktree rows, diff files and messages open a menu at the pointer with every action they have."
+      "copy": "You can now right click sessions, agents, workflow runs, artifacts, pull requests, worktree rows, diff files and messages to get every action they have."
     },
     {
-      "title": "A command palette built around actions",
+      "title": "Command palette",
       "area": "app",
-      "copy": "Cmd+K opens on what you are looking at, named in a chip, with its actions first."
+      "copy": "Cmd+K now opens on what you're looking at, named in a chip, with its actions first."
     },
     {
-      "title": "Search sessions, messages, plans and more",
+      "title": "Search across Goodboy",
       "area": "app",
-      "copy": "Cmd+F searches sessions, messages, agents, plans, reports, decisions, questions, issues, pull requests, branches, workflows and diff comments."
+      "copy": "Cmd+F now searches sessions, messages, agents, plans, reports, decisions, questions, issues, pull requests, branches, workflows and diff comments."
     },
     {
-      "title": "See why each decision was made",
+      "title": "Reasons on decisions",
       "area": "sessions",
       "copy": "When Goodboy records a decision from a session, it now keeps the reason that came with it."
     },
     {
-      "title": "Pull request, Diff and Review open as layers",
+      "title": "Pull request, Diff and Review as layers",
       "area": "review",
-      "copy": "From a session, the pull request, its Diff and its Review open as one path in the trail, and Back walks it."
+      "copy": "From a session, the pull request, its Diff and its Review now open as one path in the trail, and Back walks it."
     },
     {
-      "title": "Review as one flow with one push",
+      "title": "Review as one flow",
       "area": "review",
-      "copy": "Review lists the comments on the left, grouped as Open, Waiting for the push and Done, with the one you picked on the right."
+      "copy": "Review now lists the comments on the left, grouped as Open, Waiting for the push and Done, with the one you picked on the right."
     },
     {
-      "title": "Write a review as a form",
+      "title": "Write review form",
       "area": "review",
-      "copy": "Write review puts its form under the diff: your line comments with Edit and Delete, the verdict and the summary, then one button named after the verdict (Approve, Request changes, Submit comments)."
+      "copy": "Write review now puts its form under the diff: your line comments, the verdict and the summary, then one button named after the verdict."
     },
     {
-      "title": "A quieter changelog list",
+      "title": "Changelog list",
       "area": "app",
-      "copy": "The release list drops the date on every row."
+      "copy": "The release list no longer shows the date on every row."
     }
   ],
   "groups": [

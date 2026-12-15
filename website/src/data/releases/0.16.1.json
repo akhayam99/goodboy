@@ -1,12 +1,12 @@
 {
   "version": "0.16.1",
   "date": "2026-10-04",
-  "summary": "Settings open on the page you used last, every studio closes the same way, and type, spacing and copy share one scale.",
+  "summary": "This release lets you put a linked task on a branch in one step, and opens Settings on the page you used last.",
   "new": [
     {
       "title": "Put a linked task on a branch",
       "area": "inbox",
-      "copy": "After you link a task, one step puts it on a branch or a worktree, so the work starts where the task lives."
+      "copy": "After you link a task, one step now puts it on a branch or a worktree, so the work starts where the task lives."
     }
   ],
   "groups": [

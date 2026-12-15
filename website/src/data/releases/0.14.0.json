@@ -1,52 +1,52 @@
 {
   "version": "0.14.0",
   "date": "2026-09-30",
-  "summary": "Fix review comments in parallel on GitHub, GitLab and Bitbucket, start and track sessions from a chat, and read an agent's header in two rows.",
+  "summary": "This release lets you fix review comments in parallel on GitHub, GitLab and Bitbucket, and start sessions from a chat.",
   "new": [
     {
       "title": "Fix review comments in parallel",
       "area": "review",
-      "copy": "Press Fix on a comment, or select several with the box that shows on hover, X or Cmd+A, and press Fix N separately."
+      "copy": "You can now press Fix on a comment, or select several with the box that shows on hover, X or Cmd+A, and press Fix N separately."
     },
     {
       "title": "Review pull requests from GitLab and Bitbucket",
       "area": "review",
-      "copy": "The picker under the Review title lists every pull request and merge request of the session with its provider icon and open count."
+      "copy": "The picker under the Review title now lists every pull request and merge request of the session with its provider icon and open count."
     },
     {
       "title": "Commits view in Review",
       "area": "review",
-      "copy": "Review has two views, Comments and Commits, and V switches them."
+      "copy": "Review now has two views, Comments and Commits, and V switches them."
     },
     {
-      "title": "What git says on each comment",
+      "title": "Git state on each comment",
       "area": "review",
-      "copy": "A comment whose fix you already pushed reads Already on origin."
+      "copy": "A comment whose fix you already pushed now reads Already on origin."
     },
     {
       "title": "Re-check a fix that went missing",
       "area": "review",
-      "copy": "When the commit of a fix is no longer on the branch or on origin, the comment reads Fix went missing."
+      "copy": "When the commit of a fix is no longer on the branch or on origin, the comment now reads Fix went missing."
     },
     {
       "title": "Start a session from a chat",
       "area": "app",
-      "copy": "Start session creates the session and opens it on its overview with the title and goal, and nothing running yet."
+      "copy": "You can now start a session from a chat."
     },
     {
-      "title": "Choose the model and effort for each chat",
+      "title": "Model and effort for each chat",
       "area": "app",
-      "copy": "The chat message box uses the same model picker as sessions, with an effort level kept for that chat."
+      "copy": "The chat message box now uses the same model picker as sessions, with an effort level kept for that chat."
     },
     {
       "title": "Sessions linked to a chat",
       "area": "app",
-      "copy": "Once a session came from a chat, the chat header shows 1 session with a dot in the color of the session's stage."
+      "copy": "When a session came from a chat, the chat header now shows 1 session with a dot in the color of the session's stage."
     },
     {
       "title": "Manage your chats",
       "area": "app",
-      "copy": "Hover a chat for Pin and the menu, or right click it: Rename, Mark as unread, Pin, Archive and Delete."
+      "copy": "You can now hover a chat for Pin and the menu, or right click it: Rename, Mark as unread, Pin, Archive and Delete."
     }
   ],
   "groups": [

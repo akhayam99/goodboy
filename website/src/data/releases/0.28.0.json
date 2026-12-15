@@ -1,57 +1,57 @@
 {
   "version": "0.28.0",
   "date": "2026-10-26",
-  "summary": "Needs you counts everywhere, agents stop and resume cleanly, terminals re-run what they ran, and set up, shortcuts and security get sturdier.",
+  "summary": "This release counts what needs you across sessions and workspaces, and lets you stop agents and re-run what terminals ran.",
   "new": [
     {
-      "title": "Needs you counts across sessions and workspaces",
+      "title": "Needs you across sessions and workspaces",
       "area": "sessions",
-      "copy": "A card in Needs you says why, in the board and the list, and its round button goes where the reason clears."
+      "copy": "A card in Needs you now says why, and its round button goes where the reason clears."
     },
     {
-      "title": "Stop an agent from its message box",
+      "title": "Stopping an agent from its message box",
       "area": "agents",
-      "copy": "A running agent has a Stop square in the message box and a Stop in its header."
+      "copy": "A running agent now has a Stop square in the message box and a Stop in its header."
     },
     {
-      "title": "Copy, re-run and send back what an agent ran",
+      "title": "Copy, re-run and send back commands",
       "area": "scripts",
-      "copy": "Commands an agent ran can be copied, re-run in a terminal (typed, never run for you) or sent back to the agent from their card."
+      "copy": "You can now copy a command an agent ran, re-run it in a terminal (typed, never run for you) or send it back to the agent from its card."
     },
     {
-      "title": "Terminals and scripts survive a restart",
+      "title": "Terminals and scripts after a restart",
       "area": "scripts",
-      "copy": "After a restart, a terminal that ran a command shows \"ended when Goodboy quit\" with Run it again, Scripts offers to start the services that were running, and Restart on an exited terminal runs its last command again."
+      "copy": "After a restart, a terminal that ran a command now shows \"ended when Goodboy quit\" with Run it again."
     },
     {
-      "title": "Set up clones a repository and finds your folders",
+      "title": "Set up clones a repository",
       "area": "app",
-      "copy": "Set up can clone a repository from GitHub, GitLab or Bitbucket into a folder you choose."
+      "copy": "Set up can now clone a repository from GitHub, GitLab or Bitbucket into a folder you choose."
     },
     {
-      "title": "Branches shows a pull request series",
+      "title": "Pull request series in Branches",
       "area": "review",
-      "copy": "Branches shows Part 2 of 3 and a series strip for pull requests an agent declared as a series, and Next offers Merge in order, which stops at the first part that cannot merge."
+      "copy": "Branches now shows Part 2 of 3 and a series strip for pull requests an agent declared as a series, and Next offers Merge in order, which stops at the first part that can't merge."
     },
     {
-      "title": "Keyboard shortcuts you can change",
+      "title": "Changeable keyboard shortcuts",
       "area": "settings",
-      "copy": "In Settings, Keyboard shortcuts, click a row's keys to give it another chord."
+      "copy": "In Settings, Keyboard shortcuts, you can now click a row's keys to give it another chord."
     },
     {
-      "title": "New branches start with your ignored files and setup",
+      "title": "Ignored files and setup for new branches",
       "area": "settings",
-      "copy": "Settings can tick the git-ignored files (.env, local config) a new branch should start with, and proposes its setup (pnpm install) on the branch with a Run button."
+      "copy": "You can now tick the git-ignored files, such as local environment and config files, that a new branch should start with."
     },
     {
-      "title": "Backup import shows what it brings",
+      "title": "Backup import preview",
       "area": "storage",
-      "copy": "Backup import lists every allow rule and script, refuses a file that changed after the preview, needs its own consent for allow-anything rules, and brings scripts in disabled."
+      "copy": "Backup import now lists every allow rule and script, refuses a file that changed after the preview, and needs its own consent for allow-anything rules."
     },
     {
-      "title": "Continue a stopped turn at a time you choose",
+      "title": "Continuing a stopped turn at a chosen time",
       "area": "providers",
-      "copy": "A usage limit with no other provider to move to offers Continue at 18:40 on the stopped turn."
+      "copy": "When a usage limit has no other provider to move to, the stopped turn now offers Continue at 18:40."
     }
   ],
   "groups": [

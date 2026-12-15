@@ -1,7 +1,7 @@
 {
   "version": "0.49.0",
   "date": "2026-12-03",
-  "summary": "Runs left open by an earlier version close when Goodboy starts, and you can still read every step they took.",
+  "summary": "This release closes runs an earlier version left open when Goodboy starts, and keeps every step they took readable.",
   "new": [],
   "groups": [
     {

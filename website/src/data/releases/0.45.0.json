@@ -1,27 +1,27 @@
 {
   "version": "0.45.0",
   "date": "2026-11-28",
-  "summary": "Your calendar gets a place in Goodboy, a chip opens before each call, and reminders land in Needs you.",
+  "summary": "This release adds a Calendar place, a chip that opens before each call, and reminders that land in Needs you.",
   "new": [
     {
-      "title": "A Calendar place",
+      "title": "Calendar place",
       "area": "app",
-      "copy": "Calendar sits on the rail between Chat and Connections."
+      "copy": "Calendar now sits on the rail between Chat and Connections."
     },
     {
-      "title": "Connect your calendars",
+      "title": "Connecting your calendars",
       "area": "integrations",
-      "copy": "Connect the calendars on this Mac or paste a calendar link."
+      "copy": "You can now connect the calendars on this Mac or paste a calendar link."
     },
     {
-      "title": "A chip before each call",
+      "title": "Chip before each call",
       "area": "app",
-      "copy": "Five minutes before a call with a link, a small chip opens over every app with Join call and who needs you."
+      "copy": "Five minutes before a call with a link, a small chip now opens over every app with Join call and who needs you."
     },
     {
       "title": "Reminders",
       "area": "app",
-      "copy": "Type a reminder on the Calendar page, or ask for one when CI is green from a pull request menu."
+      "copy": "You can now type a reminder on the Calendar page, or ask for one when CI is green from a pull request menu."
     }
   ],
   "groups": [

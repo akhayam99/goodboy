@@ -1,37 +1,37 @@
 {
   "version": "0.27.0",
   "date": "2026-10-17",
-  "summary": "Each session gets its own rail and tools column, every page shares one header, and comments, repositories and titles each take one click.",
+  "summary": "This release gives each session its own rail and tools column, and puts every page under one shared header.",
   "new": [
     {
       "title": "A session rail beside the page",
       "area": "sessions",
-      "copy": "The sidebar always shows the workspace: New session, the doors, Pinned and Sessions."
+      "copy": "The sidebar always shows the workspace, and an open session now has its own rail with its pages, a Projects card and a Linked card."
     },
     {
       "title": "Session tools in one column",
       "area": "sessions",
-      "copy": "Ask, Terminal, Explore, Context and Scripts sit as icons in a thin column at the right of the session, the same on every page and rail level."
+      "copy": "Ask, Terminal, Explore, Context and Scripts now sit as icons in a thin column at the right of the session, the same on every page."
     },
     {
       "title": "Repository status in the top bar",
       "area": "app",
-      "copy": "A Repositories entry beside the workspace switcher says which repos have something to pull, such as 3 behind or Diverged."
+      "copy": "A Repositories entry beside the workspace switcher now says which repos have something to pull, such as 3 behind or Diverged."
     },
     {
       "title": "Orchestrated runs on their own page",
       "area": "workflows",
-      "copy": "Orchestrated runs have their own page after Runs."
+      "copy": "Orchestrated runs now have their own page after Runs."
     },
     {
       "title": "Four ways to start a session",
       "area": "sessions",
-      "copy": "New session asks how you want to start: Pick up a task, Run a workflow, Orchestrate or Ask an agent."
+      "copy": "New session now asks how you want to start: Pick up a task, Run a workflow, Orchestrate or Ask an agent."
     },
     {
       "title": "Auto agents page",
       "area": "agents",
-      "copy": "Auto has its own page beside Agents, marked Experimental, and no longer needs a switch in Settings."
+      "copy": "Auto now has its own page beside Agents, marked Experimental, and no longer needs a switch in Settings."
     }
   ],
   "groups": [

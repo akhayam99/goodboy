@@ -1,12 +1,12 @@
 {
   "version": "0.41.3",
   "date": "2026-11-24",
-  "summary": "The Board shows what needs you as cards, Ask opens beside the session, and the Lead picks each helper's model.",
+  "summary": "This release shows what needs you as cards on the Board, opens Ask beside the session, and lets the Lead pick each helper's model.",
   "new": [
     {
       "title": "Agents tab in Impact",
       "area": "providers",
-      "copy": "Impact has an Agents tab: which roles did the agent work, on which models, at which effort and for what cost."
+      "copy": "Impact now has an Agents tab: which roles worked, on which models, at which effort and for what cost."
     }
   ],
   "groups": [

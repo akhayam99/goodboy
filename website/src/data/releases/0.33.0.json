@@ -1,12 +1,12 @@
 {
   "version": "0.33.0",
   "date": "2026-11-10",
-  "summary": "Every section opens as a page in one place, Settings sits beside the sidebar, and Terminal and Browser dock on the right of every screen.",
+  "summary": "This release docks Terminal and Browser on the right of every screen and opens Settings and every other section as a page.",
   "new": [
     {
       "title": "Terminal and Browser in the right dock",
       "area": "sessions",
-      "copy": "The right rail shows on every screen of a workspace."
+      "copy": "You can now open Terminal and Browser from the right rail on every screen of a workspace, each as a dock beside the page."
     }
   ],
   "groups": [

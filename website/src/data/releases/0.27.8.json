@@ -1,7 +1,7 @@
 {
   "version": "0.27.8",
   "date": "2026-10-20",
-  "summary": "The Agents drawer reads like Activity, right click opens a Goodboy menu on every row, and Auto agents keep working until their task is done.",
+  "summary": "This release makes the Agents drawer read like Activity and opens a Goodboy menu on right click for every row.",
   "new": [],
   "groups": [
     {

@@ -1,12 +1,12 @@
 {
   "version": "0.13.0",
   "date": "2026-09-29",
-  "summary": "Ask the whole workspace a question in Chat, and answer every agent question from one card with a number key.",
+  "summary": "This release adds Chat for asking the whole workspace a question, and one card for answering every agent question with a number key.",
   "new": [
     {
       "title": "Ask the workspace in Chat",
       "area": "app",
-      "copy": "Chat, right of Board, answers questions about the workspace without starting a session."
+      "copy": "You can now ask questions about the workspace in Chat, right of Board, without starting a session."
     }
   ],
   "groups": [

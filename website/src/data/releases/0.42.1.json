@@ -1,7 +1,7 @@
 {
   "version": "0.42.1",
   "date": "2026-11-25",
-  "summary": "The Board and the Overview read cleaner, the Browser keeps its tabs in one row, and Console and Network open in a dock you place.",
+  "summary": "This release puts Browser tabs in one row, opens Console and Network in a dock you place, and puts Needs you at the top of Running on the Board.",
   "new": [],
   "groups": [
     {

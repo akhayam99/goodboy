@@ -1,27 +1,27 @@
 {
   "version": "0.27.13",
   "date": "2026-10-23",
-  "summary": "The Pull request page leads with its one next step, the Overview sorts a session into five cards, and Asks you sets when a run stops for you.",
+  "summary": "This release makes the Pull request page lead with its next step and sorts the Overview into five cards.",
   "new": [
     {
-      "title": "The Pull request page leads with its next step",
+      "title": "Next step on the Pull request page",
       "area": "review",
-      "copy": "The branch header's one button is the next step: Request review, Fix checks, Fix comments, Mark ready for review, the merge method, Push or Rebase on main."
+      "copy": "The branch header's one button is now the next step: Request review, Fix checks, Fix comments, Mark ready for review, the merge method, Push or Rebase on main."
     },
     {
-      "title": "A branch with no pull request gets its own page",
+      "title": "Page for a branch with no pull request",
       "area": "review",
-      "copy": "Every branch row lands on Pull request."
+      "copy": "Every branch row now lands on Pull request."
     },
     {
-      "title": "The Overview sorts a session into five cards",
+      "title": "Overview in five cards",
       "area": "sessions",
-      "copy": "Needs you, Running, Next, Branches and Done, in that order, each with its count, and an empty card stays hidden."
+      "copy": "The Overview now sorts a session into Needs you, Running, Next, Branches and Done, in that order, each with its count."
     },
     {
-      "title": "Asks you sets when a run stops for you",
+      "title": "Asks you for runs",
       "area": "workflows",
-      "copy": "Asks you replaces Autonomy, and its values Every step, After the plan and Never replace Ask me, Balanced and Autopilot for runs."
+      "copy": "Asks you now sets when a run stops for you."
     }
   ],
   "groups": [

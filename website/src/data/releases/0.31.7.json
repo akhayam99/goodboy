@@ -1,7 +1,7 @@
 {
   "version": "0.31.7",
   "date": "2026-11-04",
-  "summary": "A step that cannot finish no longer stops the run, and every waiting message sits in one place.",
+  "summary": "This release lets a run go on past a step that can't finish, and puts every waiting message in one queue above the message box.",
   "new": [],
   "groups": [
     {

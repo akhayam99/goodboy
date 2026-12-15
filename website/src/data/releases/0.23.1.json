@@ -1,7 +1,7 @@
 {
   "version": "0.23.1",
   "date": "2026-10-09",
-  "summary": "Workflow steps, agent start and handoffs keep the provider you pick in the model picker.",
+  "summary": "This release keeps the provider you pick in the model picker for workflow steps, agent start and handoffs.",
   "new": [],
   "groups": [
     {
