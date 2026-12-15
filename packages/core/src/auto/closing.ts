@@ -270,7 +270,7 @@ type NamesParams = {
 
 const ATTACHMENT_NAMES_MAX = 20;
 
-const namesOf = ({ value }: NamesParams): ReadonlyArray<string> =>
+const reportedNamesOf = ({ value }: NamesParams): ReadonlyArray<string> =>
   (value ?? '')
     .split(',')
     .map((name) => name.trim())
@@ -291,8 +291,8 @@ const endingOf = ({ text: rawText, childAgentId }: CompletionParams): Ending => 
       isLegacyBlock: false,
       declared: declaredVerdictOf({ value: first.attrs['verdict'] }),
       attachments: {
-        addressed: namesOf({ value: first.attrs['addressed'] }),
-        notRelevant: namesOf({ value: first.attrs['not_relevant'] }),
+        addressed: reportedNamesOf({ value: first.attrs['addressed'] }),
+        notRelevant: reportedNamesOf({ value: first.attrs['not_relevant'] }),
       },
     };
   }

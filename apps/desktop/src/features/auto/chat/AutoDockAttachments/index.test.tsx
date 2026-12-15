@@ -1,16 +1,16 @@
 // @vitest-environment happy-dom
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
 import type { AttachmentState } from '@goodboy/core/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { FIXTURE_SESSION, aView } from '../testing/autoViewFixtures';
-import { AutoDockAttachments } from './AutoDockAttachments';
+import { FIXTURE_SESSION, aView } from '../../testing/autoViewFixtures';
+import { AutoDockAttachments } from '.';
 
 afterEach(cleanup);
 

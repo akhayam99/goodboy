@@ -2,10 +2,9 @@ import { useState } from 'react';
 import { Image } from '@goodboy/ui/icons';
 import type { SessionId } from '@goodboy/types';
 import { Button, ICON_SIZE, Reveal } from '@goodboy/ui';
-import { useAppStore } from '../../../store';
-import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
-import type { AutoAttachmentView, AutoTreeView } from '../../../store/slices/auto-view/state';
-import { setAttachmentResolved } from '../setAttachmentResolved';
+import type { AutoAttachmentView, AutoTreeView } from '../../../../store/slices/auto-view/state';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
+import { setAttachmentResolved } from '../../setAttachmentResolved';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -20,27 +19,24 @@ type ToggleParams = {
 
 export const AutoDockAttachments = ({ sessionId, view }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
+  const pending = usePendingAction({ sessionId });
   const attachments = view.attachments ?? [];
   if (attachments.length === 0) {
     return null;
   }
   const inPlay = attachments.filter((attachment) => attachment.state !== 'resolved');
-  const toggle = async ({ attachment }: ToggleParams): Promise<void> => {
-    try {
-      await setAttachmentResolved({
-        sessionId,
-        treeId: view.tree.id,
-        attachmentId: attachment.id,
-        isResolved: attachment.state !== 'resolved',
-      });
-    } catch (error) {
-      await useAppStore.getState().reportError({
-        title: "Couldn't update the image",
-        error,
-        sessionId,
-        recovery: CHECK_STATE,
-      });
-    }
+  const toggle = ({ attachment }: ToggleParams): void => {
+    void pending.run({
+      key: attachment.id,
+      failureTitle: "Couldn't update the image",
+      task: () =>
+        setAttachmentResolved({
+          sessionId,
+          treeId: view.tree.id,
+          attachmentId: attachment.id,
+          isResolved: attachment.state !== 'resolved',
+        }),
+    });
   };
   return (
     <div data-dock-attachments="" className="flex min-w-0 flex-col gap-1 text-meta">
@@ -60,7 +56,12 @@ export const AutoDockAttachments = ({ sessionId, view }: Props) => {
             <li key={attachment.id} className="flex min-w-0 items-center gap-tight">
               <span className="min-w-0 truncate text-foreground">{attachment.fileName}</span>
               <span className="shrink-0 text-muted-foreground">{attachment.state}</span>
-              <Button variant="quiet" size="xs" onClick={() => void toggle({ attachment })}>
+              <Button
+                variant="quiet"
+                size="xs"
+                isBusy={pending.pendingKeys.has(attachment.id)}
+                onClick={() => toggle({ attachment })}
+              >
                 {attachment.state === 'resolved' ? 'Reopen image' : 'Mark image done'}
               </Button>
             </li>

@@ -238,3 +238,5 @@ export const markAutoGrantUsedStatement = ({
   abortWhen: 'noChanges',
   abortCode,
 });
+
+export * from './auto-attachments';

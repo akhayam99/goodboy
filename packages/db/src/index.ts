@@ -699,7 +699,6 @@ export {
   type AutoJsonObject,
   type AutoOutcome,
 } from './queries/auto-delegations';
-export * from './queries/auto-attachments';
 export * from './queries/auto-grants';
 export {
   AUTO_OUTBOX_KINDS,
