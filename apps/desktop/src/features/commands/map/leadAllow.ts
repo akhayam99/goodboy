@@ -1,68 +1,59 @@
-import type { AgentId, SessionId } from '@goodboy/types';
-import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
-import type { AppStore } from '../../../store/store';
+import type { SessionId } from '@goodboy/types';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
+import { openAskOfSession } from './openAskOfSession';
 
 type AllowArgs = {
-  readonly sessionId: SessionId;
-  readonly agentId: AgentId;
-  readonly toolUseId: string;
+  readonly session: SessionId;
+  readonly request: string;
 };
 
-type AskParams = {
-  readonly state: AppStore;
-  readonly agentId: AgentId;
-  readonly toolUseId: string;
-};
-
-const openAskOf = ({ state, agentId, toolUseId }: AskParams) =>
-  openPermissionAsksOf({
-    events: state.transcripts[agentId] ?? [],
-    turnState: state.agentTurnState[agentId],
-  }).find((candidate) => candidate.toolUseId === toolUseId);
+const ANSWERED = 'That request was already answered.';
 
 export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
   command: {
     id: 'lead.allow',
     area: 'lead',
     page: 'anywhere',
-    args: {
-      sessionId: { kind: 'session' },
-      agentId: { kind: 'agent' },
-      toolUseId: { kind: 'choice' },
-    },
+    args: { session: { kind: 'session' }, request: { kind: 'choice' } },
     effect: 'permission',
     risk: 'confirm',
     undo: 'none',
     verb: 'Allow',
+    phrases: {
+      it: ["dai l'ok al Lead", 'consenti', 'permetti'],
+      en: ['allow it', 'let the lead run that', 'approve the request'],
+    },
     pre: ({ args, state }) =>
-      openAskOf({ state, agentId: args.agentId, toolUseId: args.toolUseId }) === undefined
-        ? { reason: 'That request was already answered.' }
+      openAskOfSession({ state, sessionId: args.session, toolUseId: args.request }) === null
+        ? { reason: ANSWERED }
         : null,
     describe: ({ args, state }) => {
-      const ask = openAskOf({ state, agentId: args.agentId, toolUseId: args.toolUseId });
-      return ask === undefined ? 'Allow the request' : `Allow ${ask.toolName}`;
+      const found = openAskOfSession({
+        state,
+        sessionId: args.session,
+        toolUseId: args.request,
+      });
+      return found === null ? 'Allow the request' : `Allow ${found.ask.toolName}`;
     },
     run: async ({ args, env }) => {
-      const state = env.getState();
-      if (state.transcripts[args.agentId] === undefined) {
-        await state.loadAgentTranscript(args.sessionId, args.agentId, { isSelecting: false });
-      }
-      const fresh = env.getState();
-      const ask = openAskOf({ state: fresh, agentId: args.agentId, toolUseId: args.toolUseId });
-      if (ask === undefined) {
-        return { isOk: false, reason: 'That request was already answered.' };
-      }
-      await fresh.allowAndContinue({
-        sessionId: args.sessionId,
-        agentId: args.agentId,
-        toolUseId: ask.toolUseId,
-        toolName: ask.toolName,
-        input: ask.input,
-        runId: ask.runId,
+      const found = openAskOfSession({
+        state: env.getState(),
+        sessionId: args.session,
+        toolUseId: args.request,
       });
-      return { isOk: true, touched: [{ kind: 'agent', id: args.agentId }] };
+      if (found === null) {
+        return { isOk: false, reason: ANSWERED };
+      }
+      await env.getState().allowAndContinue({
+        sessionId: args.session,
+        agentId: found.agentId,
+        toolUseId: found.ask.toolUseId,
+        toolName: found.ask.toolName,
+        input: found.ask.input,
+        runId: found.ask.runId,
+      });
+      return { isOk: true, touched: [{ kind: 'agent', id: found.agentId }] };
     },
   },
 });

@@ -130,7 +130,8 @@ describe('the command map covers every source of an action', () => {
     expect(mapped.has('action:session.archive')).toBe(true);
     expect(mapped.has('destination:board')).toBe(true);
     expect(mapped.has('menu:menu.tasks')).toBe(true);
-    expect(mapped.has('action:session.rename')).toBe(false);
+    expect(mapped.has('action:session.rename')).toBe(true);
+    expect(mapped.has('action:pullRequest.merge')).toBe(false);
   });
 
   it('has every action, destination, menu id and shortcut in the map, the exclusions or PENDING', () => {

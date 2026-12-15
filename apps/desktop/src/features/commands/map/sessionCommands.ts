@@ -1,0 +1,211 @@
+import type { AnyVoiceCommand } from '../voiceCommand';
+import { SESSION_ARCHIVE } from './sessionArchive';
+import { SESSION_CREATE } from './sessionCreate';
+import { SESSION_OPEN } from './sessionOpen';
+import { SESSION_RENAME } from './sessionRename';
+import { sessionActionCommand } from './sessionActionCommand';
+
+export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
+  SESSION_CREATE,
+  SESSION_OPEN,
+  SESSION_RENAME,
+  SESSION_ARCHIVE,
+  sessionActionCommand({
+    actionId: 'session.pin',
+    verb: 'Pin',
+    effect: 'write',
+    undo: { inverse: 'session.unpin' },
+    hasInverse: true,
+    phrases: {
+      it: ['fissa in alto la sessione', 'fissa la sessione'],
+      en: ['pin the session', 'pin this session to the top'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.unpin',
+    verb: 'Unpin',
+    effect: 'write',
+    undo: { inverse: 'session.pin' },
+    hasInverse: true,
+    phrases: {
+      it: ['stacca la sessione', 'togli la sessione dai fissati'],
+      en: ['unpin the session', 'remove the pin'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.restore',
+    verb: 'Restore',
+    effect: 'write',
+    undo: { inverse: 'session.archive' },
+    hasInverse: true,
+    phrases: {
+      it: ['ripristina la migrazione parquet', 'ripristina la sessione'],
+      en: ['restore the parquet migration', 'bring the session back'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.delete',
+    verb: 'Delete',
+    effect: 'delete',
+    undo: 'none',
+    phrases: {
+      it: ['elimina la sessione parquet', 'cancella la sessione'],
+      en: ['delete the parquet session', 'delete this session'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.markRead',
+    verb: 'Mark as read',
+    effect: 'write',
+    undo: { inverse: 'session.markUnread' },
+    hasInverse: true,
+    phrases: {
+      it: ['segna la sessione come letta', 'segna come letto'],
+      en: ['mark the session as read', 'mark it read'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.markUnread',
+    verb: 'Mark as unread',
+    effect: 'write',
+    undo: { inverse: 'session.markRead' },
+    hasInverse: true,
+    phrases: {
+      it: ['segna la sessione come da leggere', 'segna come non letto'],
+      en: ['mark the session as unread', 'mark it unread'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.stopAll',
+    verb: 'Stop everything in',
+    effect: 'write',
+    risk: 'confirm',
+    undo: 'toast',
+    phrases: {
+      it: ['ferma tutto nella sessione', 'stoppa tutti gli agenti'],
+      en: ['stop everything in the session', 'stop all agents'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.openBeside',
+    verb: 'Open beside',
+    effect: 'navigate',
+    undo: 'none',
+    phrases: {
+      it: ['aprila di fianco', 'apri la sessione accanto'],
+      en: ['open it beside', 'open the session side by side'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.diff',
+    verb: 'Show the changes of',
+    effect: 'navigate',
+    undo: 'none',
+    phrases: {
+      it: ['mostrami le modifiche', 'fammi vedere il diff'],
+      en: ['show me the changes', 'show the diff'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.review',
+    verb: 'Open the review of',
+    effect: 'navigate',
+    undo: 'none',
+    phrases: {
+      it: ['apri la review', 'vai alla review'],
+      en: ['open the review', 'go to the review'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.refresh',
+    verb: 'Refresh',
+    effect: 'write',
+    undo: 'none',
+    phrases: {
+      it: ['aggiorna la sessione', 'ricarica la sessione'],
+      en: ['refresh the session', 'reload the session'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.pinnedUp',
+    verb: 'Move the pin up for',
+    effect: 'write',
+    undo: { inverse: 'session.pinnedDown' },
+    hasInverse: true,
+    phrases: {
+      it: ['sposta la sessione più in alto tra i fissati', 'sali di una posizione'],
+      en: ['move the pinned session up', 'move the pin up'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.pinnedDown',
+    verb: 'Move the pin down for',
+    effect: 'write',
+    undo: { inverse: 'session.pinnedUp' },
+    hasInverse: true,
+    phrases: {
+      it: ['sposta la sessione più in basso tra i fissati', 'scendi di una posizione'],
+      en: ['move the pinned session down', 'move the pin down'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.maximize',
+    verb: 'Maximize',
+    effect: 'write',
+    undo: 'none',
+    phrases: {
+      it: ['massimizza la sessione', 'a schermo intero'],
+      en: ['maximize the session', 'make it fill the stage'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.closePane',
+    verb: 'Close the pane of',
+    effect: 'write',
+    undo: 'none',
+    phrases: {
+      it: ['chiudi il pannello della sessione', 'chiudi il riquadro'],
+      en: ['close the session pane', 'close this pane'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.moveLeft',
+    verb: 'Shift left',
+    effect: 'write',
+    undo: 'none',
+    phrases: {
+      it: ['sposta la sessione a sinistra', 'mettila a sinistra'],
+      en: ['move the session to the left', 'put it on the left'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.moveRight',
+    verb: 'Shift right',
+    effect: 'write',
+    undo: 'none',
+    phrases: {
+      it: ['sposta la sessione a destra', 'mettila a destra'],
+      en: ['move the session to the right', 'put it on the right'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.moveAbove',
+    verb: 'Move to the top',
+    effect: 'write',
+    undo: 'none',
+    phrases: {
+      it: ['sposta la sessione in alto', 'mettila sopra'],
+      en: ['move the session to the top', 'put it on top'],
+    },
+  }),
+  sessionActionCommand({
+    actionId: 'session.moveBelow',
+    verb: 'Move to the bottom',
+    effect: 'write',
+    undo: 'none',
+    phrases: {
+      it: ['sposta la sessione in basso', 'mettila sotto'],
+      en: ['move the session to the bottom', 'put it underneath'],
+    },
+  }),
+];

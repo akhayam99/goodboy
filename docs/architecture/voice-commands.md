@@ -29,6 +29,12 @@ runs commands, and only commands.
 A command that depends on the state it finds can also ask at run time
 (`confirmNow`): archive asks only when agents are running.
 
+Every command carries `phrases`, at least one Italian and one English way to
+say it, which the resolver sees and a test requires. An argument marked
+`isOptional` may be absent (the reason of a denial). A wrapped action that
+offers choices (a settings page, a model) takes the spoken choice and fails in
+plain words when the screen does not offer it.
+
 ## Four ways to wrap
 
 - an action of the registry with a target made of ids only
@@ -37,6 +43,10 @@ A command that depends on the state it finds can also ask at run time
 - an existing executor or store write (`commandFromStoreWrite`);
 - a new action with no functions in its target, written once and used by the
   button too (not started).
+
+The Lead and agent commands reuse the handlers the phone companion already
+trusts (`decideShim`): they take the version they find in the store, so a
+spoken answer or Allow acts on what the screen shows at that moment.
 
 ## How a plan runs
 
@@ -66,8 +76,10 @@ leave it.
 
 ## Under the hood
 
-- Types and wraps: `apps/desktop/src/features/commands/`; the seed map is in
-  `features/commands/map/`.
+- Types and wraps: `apps/desktop/src/features/commands/`; the map is in
+  `features/commands/map/`, one file per command and one array per area
+  (`navigationCommands`, `sessionCommands`, `leadCommands`, `terminalCommands`,
+  `lookCommands`, `voiceCommands`).
 - Slice and executor: `apps/desktop/src/store/slices/voice/` (`runVoicePlan`).
 - Test double for the resolver and the test commands: `resolveArgsDouble` and
   `voiceTestKit` in `src/test/storyHarness/`.

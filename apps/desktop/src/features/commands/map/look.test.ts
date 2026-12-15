@@ -1,0 +1,186 @@
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../../store/storyHarness')).dbLibModuleMock(),
+);
+
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { brandId, type WorkspaceId } from '@goodboy/types';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  voiceTestKit,
+  type StoryStore,
+} from '../../../store/storyHarness';
+import { selectGridTool } from '../../../store/slices/drawer/selectGridTool';
+import { getAppliedMaterial, switchMaterial } from '../../../shared/lib/material';
+import type { PlanInputStep } from '../plan';
+import type { AnyVoiceCommand } from '../voiceCommand';
+
+const zoom = vi.hoisted(() => ({
+  zoomIn: vi.fn(async () => undefined),
+  zoomOut: vi.fn(async () => undefined),
+  zoomReset: vi.fn(async () => undefined),
+}));
+
+vi.mock('../../../shared/lib/zoom', () => zoom);
+
+const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-northwind' });
+
+let store: StoryStore;
+let commandMap: ReadonlyArray<AnyVoiceCommand>;
+
+beforeAll(async () => {
+  store = await importStore();
+  commandMap = (await import('./commandMap')).COMMAND_MAP;
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  store.setState({ currentWorkspaceId: WORKSPACE });
+  switchMaterial({ to: 'solid' });
+  vi.clearAllMocks();
+});
+
+const runStep = async ({ step }: { readonly step: PlanInputStep }) => {
+  const kit = voiceTestKit({ store, extra: commandMap });
+  await store.getState().startPlan({
+    planId: `plan-${step.commandId}`,
+    utterance: 'test',
+    ports: kit.ports,
+    steps: [step],
+  });
+  return store.getState().voicePlan?.steps[0];
+};
+
+const undoLast = async (): Promise<boolean> => {
+  const entry = store.getState().voiceHistory[0];
+  return store.getState().undoHistoryEntry({ entryId: entry?.id ?? '' });
+};
+
+describe('window.translucent', () => {
+  it('turns the glass material on and the undo turns it off again', async () => {
+    const step = await runStep({
+      step: { commandId: 'window.translucent', args: { mode: 'on' } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(getAppliedMaterial()).toBe('glass');
+    expect(await undoLast()).toBe(true);
+    expect(getAppliedMaterial()).toBe('solid');
+  });
+
+  it("refuses a mode that isn't on or off", async () => {
+    const step = await runStep({
+      step: { commandId: 'window.translucent', args: { mode: 'maybe' } },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(getAppliedMaterial()).toBe('solid');
+  });
+});
+
+describe('sidebar.toggle', () => {
+  it('saves the hidden setting and the undo saves the shown one', async () => {
+    const saveSetting = vi.fn(async () => undefined);
+    store.setState({ saveSetting });
+
+    const step = await runStep({ step: { commandId: 'sidebar.toggle', args: { mode: 'hide' } } });
+
+    expect(step?.status).toBe('done');
+    expect(saveSetting).toHaveBeenLastCalledWith('sidebar.hidden', '1');
+    expect(await undoLast()).toBe(true);
+    expect(saveSetting).toHaveBeenLastCalledWith('sidebar.hidden', '0');
+  });
+
+  it('fails in plain words and records nothing when the save throws, then works on retry', async () => {
+    store.setState({
+      saveSetting: vi.fn(async () => {
+        throw new Error('db down');
+      }),
+    });
+    await runStep({ step: { commandId: 'sidebar.toggle', args: { mode: 'hide' } } });
+
+    const failed = store.getState().voicePlan?.steps[0];
+    expect(failed?.status).toBe('failed');
+    expect(failed?.reason).toBe("Couldn't change the sidebar.");
+    expect(store.getState().voiceHistory.filter((entry) => entry.status === 'done')).toEqual([]);
+
+    const saveSetting = vi.fn(async () => undefined);
+    store.setState({ saveSetting });
+    await store.getState().retryStep({ planId: 'plan-sidebar.toggle', stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+    expect(saveSetting).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('dock.open, dock.close and dock.maximize', () => {
+  it('opens a tool in the dock and the undo closes exactly that tool', async () => {
+    const step = await runStep({ step: { commandId: 'dock.open', args: { tool: 'monitoring' } } });
+
+    expect(step?.status).toBe('done');
+    expect(selectGridTool({ state: store.getState(), kind: 'monitoring' })).not.toBeNull();
+    expect(await undoLast()).toBe(true);
+    expect(selectGridTool({ state: store.getState(), kind: 'monitoring' })).toBeNull();
+  });
+
+  it("closes an open tool and says so when the tool isn't open", async () => {
+    const closed = await runStep({
+      step: { commandId: 'dock.close', args: { tool: 'monitoring' } },
+    });
+
+    expect(closed?.reason).toBe("The monitoring panel isn't open.");
+
+    store.getState().openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
+    const step = await runStep({ step: { commandId: 'dock.close', args: { tool: 'monitoring' } } });
+
+    expect(step?.status).toBe('done');
+    expect(selectGridTool({ state: store.getState(), kind: 'monitoring' })).toBeNull();
+  });
+
+  it("maximizes only a tool that is open and refuses a tool that doesn't exist", async () => {
+    const notOpen = await runStep({
+      step: { commandId: 'dock.maximize', args: { tool: 'monitoring' } },
+    });
+    store.getState().openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
+    const open = await runStep({
+      step: { commandId: 'dock.maximize', args: { tool: 'monitoring' } },
+    });
+    const unknown = await runStep({ step: { commandId: 'dock.open', args: { tool: 'toaster' } } });
+
+    expect(notOpen?.status).toBe('failed');
+    expect(open?.status).toBe('done');
+    expect(store.getState().maximizedDock).toBe('monitoring');
+    expect(unknown?.status).toBe('failed');
+  });
+
+  it('refuses to open a tool with no workspace', async () => {
+    store.setState({ currentWorkspaceId: null });
+
+    const step = await runStep({ step: { commandId: 'dock.open', args: { tool: 'browser' } } });
+
+    expect(step?.reason).toBe('Open a workspace first.');
+  });
+});
+
+describe('zoom', () => {
+  it('zooms in and the undo zooms out, zoom reset has no undo', async () => {
+    await runStep({ step: { commandId: 'zoom.in', args: {} } });
+
+    expect(zoom.zoomIn).toHaveBeenCalledTimes(1);
+    expect(await undoLast()).toBe(true);
+    expect(zoom.zoomOut).toHaveBeenCalledTimes(1);
+
+    const reset = await runStep({ step: { commandId: 'zoom.reset', args: {} } });
+
+    expect(zoom.zoomReset).toHaveBeenCalledTimes(1);
+    expect(reset?.undoId).toBeNull();
+  });
+});

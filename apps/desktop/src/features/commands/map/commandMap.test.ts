@@ -17,7 +17,7 @@ import {
   type ProviderRunId,
   type SessionId,
 } from '@goodboy/types';
-import { aSession } from '@goodboy/types/testing';
+import { aSession, anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -91,7 +91,7 @@ describe('place.open', () => {
     expect(blocked).toEqual({ reason: 'Open a workspace first.' });
   });
 
-  it('rejects a place that is not a page, such as a dock', async () => {
+  it("rejects a place that isn't a page, such as a dock", async () => {
     const kit = voiceTestKit({ store, extra: commandMap });
 
     await store.getState().startPlan({
@@ -141,6 +141,7 @@ describe('lead.allow', () => {
         ],
       },
       agentTurnState: { [AGENT_ID]: { kind: 'blocked', runId: RUN_ID, blockedAt: ASKED_AT } },
+      sessionPhaseRuns: { [SESSION_ID]: [anAgent({ id: AGENT_ID, sessionId: SESSION_ID })] },
     });
   };
 
@@ -150,7 +151,7 @@ describe('lead.allow', () => {
 
   const allowStep = {
     commandId: 'lead.allow',
-    args: { sessionId: SESSION_ID, agentId: AGENT_ID, toolUseId: 'tu-1' },
+    args: { session: SESSION_ID, request: 'tu-1' },
   };
 
   it('waits for a confirm that names the request, then allows exactly that request', async () => {
