@@ -192,9 +192,20 @@ const EARLIER: ReadonlyArray<VoiceHistoryEntry> = [
     said: 'passa al tema scuro',
     language: 'it',
     source: 'voice',
-    outcome: 'Undone',
+    outcome: 'Theme restored',
     status: 'undone',
-    steps: [],
+    steps: [
+      {
+        index: 0,
+        commandId: 'theme.set',
+        text: 'Switch to the dark theme',
+        status: 'undone',
+        reason: null,
+        touched: [{ kind: 'setting', id: 'theme' }],
+        inverse: null,
+        undoId: null,
+      },
+    ],
     createdAt: minutesAgo({ minutes: 58 }),
   },
   {
@@ -214,7 +225,7 @@ const doneEntry = ({ status }: EntryParams): VoiceHistoryEntry => ({
   said: ROUNDING,
   language: 'it',
   source: 'voice',
-  outcome: status === 'done' ? '2 steps done' : 'Undone',
+  outcome: status === 'done' ? '2 steps done' : 'Session restored',
   status,
   steps: [
     {
@@ -236,8 +247,16 @@ const CLARIFY: PendingStep = {
   question: 'Which webhook session?',
   argName: 'sessionId',
   candidates: [
-    { label: 'Retry the webhook in payments-api', detail: 'payments-api', value: 'session-a' },
-    { label: 'Webhook signatures for notify-relay', detail: 'notify-relay', value: 'session-b' },
+    {
+      label: 'Retry the webhook in payments-api',
+      detail: 'payments-api · 2h ago',
+      value: 'session-a',
+    },
+    {
+      label: 'Webhook signatures for notify-relay',
+      detail: 'notify-relay · 1d ago',
+      value: 'session-b',
+    },
   ],
 };
 

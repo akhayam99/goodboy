@@ -45,8 +45,7 @@ export const MicNotice = ({ mic }: Props) => {
         tone="info"
         placement="inline"
         role="status"
-        title="The speech model is downloading, so the microphone waits."
-        body="Typing works now."
+        title="The speech model is downloading. Typing works now."
       />
     );
   }

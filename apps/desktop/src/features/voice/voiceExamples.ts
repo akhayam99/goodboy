@@ -10,20 +10,20 @@ export type VoiceExampleArea = {
 
 export const VOICE_EXAMPLES: ReadonlyArray<VoiceExampleArea> = [
   {
-    area: 'Sessions',
+    area: 'sessions',
     examples: [
       { phrase: 'apri la sessione del rounding drift e lancia i test', language: 'it' },
       { phrase: 'archive the finished notify-relay sessions', language: 'en' },
     ],
   },
   {
-    area: 'Lead',
+    area: 'lead',
     examples: [{ phrase: 'chiedi a Lead di ricontrollare i test falliti', language: 'it' }],
   },
   {
-    area: 'Branches and PRs',
+    area: 'pullRequests',
     examples: [{ phrase: 'merge payments-api#318 when checks pass', language: 'en' }],
   },
-  { area: 'Terminal', examples: [{ phrase: 'lancia pnpm test in ledger-core', language: 'it' }] },
-  { area: 'Look', examples: [{ phrase: 'switch to light theme', language: 'en' }] },
+  { area: 'terminal', examples: [{ phrase: 'lancia pnpm test in ledger-core', language: 'it' }] },
+  { area: 'look', examples: [{ phrase: 'switch to light theme', language: 'en' }] },
 ];
