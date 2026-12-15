@@ -38,7 +38,7 @@ const SHOTS = [
   {
     name: 'team',
     scene: 'hero-chat',
-    window: { width: 1512, height: 990 },
+    window: { width: 1512, height: 850 },
     region: sheetRegion({ indexes: [1] }),
     site: 'team',
     readme: 'readme-team-dark.webp',

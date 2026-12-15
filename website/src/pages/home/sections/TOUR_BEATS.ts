@@ -29,7 +29,7 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     capture: {
       name: 'team',
       width: 2508,
-      height: 3042,
+      height: 2232,
       alt: 'The Lead chat of a payout export: a Tester, an Implementer and a Reviewer, all three done',
       crop: { x: 0, y: 0, w: 836, h: 640, bw: 836 },
     },

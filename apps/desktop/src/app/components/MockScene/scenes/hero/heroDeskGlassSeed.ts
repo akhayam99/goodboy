@@ -87,12 +87,6 @@ const EVENTS: ReadonlyArray<TurnEvent> = [
     at: iso({ minutes: 14 }),
   },
   {
-    kind: 'user_text',
-    runId: RUN_TWO,
-    text: 'Keep the retries at three.',
-    at: iso({ minutes: 2 }),
-  },
-  {
     kind: 'tool_call_start',
     runId: RUN_TWO,
     toolUseId: 'mock-desk-tool-read',
@@ -121,8 +115,8 @@ type AgentParams = {
 const runningOf = ({ agent }: AgentParams): Agent => ({
   ...agent,
   status: 'running',
-  completedAt: null,
-  lastFinishedAt: null,
+  completedAt: undefined,
+  lastFinishedAt: undefined,
 });
 
 export const seedHeroDeskGlass = (): void => {
@@ -151,14 +145,8 @@ export const seedHeroDeskGlass = (): void => {
       case 'monitor_watched_ports':
       case 'process_ledger_list':
         return [];
-      case 'worktree_status': {
-        const isHero =
-          typeof args === 'object' &&
-          args !== null &&
-          'worktreePath' in args &&
-          args.worktreePath === API_PATH;
-        return isHero ? (useAppStore.getState().worktreeStatuses?.[API_PATH] ?? null) : null;
-      }
+      case 'worktree_status':
+        return null;
       default:
         return null;
     }
@@ -173,13 +161,14 @@ export const seedHeroDeskGlass = (): void => {
       if (agent.kind === 'reviewer') {
         return { ...runningOf({ agent }), name: TASKS.reviewer ?? agent.name };
       }
-      return { ...agent, name: TASKS[agent.kind] ?? agent.name };
+      return { ...agent, name: TASKS[agent.kind ?? ''] ?? agent.name };
     });
     const delegations = chat.view.delegations.map((delegation) => {
-      const task = TASKS[delegation.role] ?? delegation.task;
-      const summary = SUMMARIES[delegation.role] ?? '';
-      const base = { ...delegation, task, request: { ...delegation.request, task } };
-      if (delegation.role === 'reviewer') {
+      const role = delegation.role ?? 'implementer';
+      const task = TASKS[role] ?? delegation.request.task;
+      const summary = SUMMARIES[role] ?? '';
+      const base = { ...delegation, request: { ...delegation.request, task } };
+      if (role === 'reviewer') {
         return {
           ...base,
           state: 'running' as const,
@@ -189,22 +178,22 @@ export const seedHeroDeskGlass = (): void => {
           createdAt: Date.now() - 3 * 60_000,
         };
       }
-      const declared = delegation.result?.declared;
       return {
         ...base,
-        result:
-          delegation.result === null || declared === undefined
-            ? delegation.result
-            : {
-                ...delegation.result,
-                declared: {
-                  ...declared,
-                  summary,
-                  envelope: { ...declared.envelope, said: summary, notes: [summary] },
-                },
-              },
-        createdAt: Date.now() - (delegation.role === 'implementer' ? 9 : 13) * 60_000,
-        settledAt: Date.now() - (delegation.role === 'implementer' ? 4 : 9) * 60_000,
+        result: {
+          schemaVersion: 1,
+          declared: {
+            completion: 'done',
+            summary,
+            envelope: { verdict: 'ok', said: summary, needs: '', notes: [summary] },
+          },
+          verified: { changedFiles: [], checks: [] },
+          artifacts: [],
+          openQuestions: [],
+          reason: null,
+        },
+        createdAt: Date.now() - (role === 'implementer' ? 9 : 13) * 60_000,
+        settledAt: Date.now() - (role === 'implementer' ? 4 : 9) * 60_000,
       };
     });
     return {
