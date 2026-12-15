@@ -4,6 +4,8 @@ import { GuideItems } from './GuideItems';
 import { GuideLinks } from './GuideLinks';
 import { GuideSteps } from './GuideSteps';
 
+const GUIDE_COLUMN_PX = 880;
+
 type Props = {
   readonly section: GuideSection;
 };
@@ -15,7 +17,9 @@ export const GuideSectionView = ({ section }: Props) => (
       {section.paragraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
-      {section.figure === undefined ? null : <Capture capture={section.figure} />}
+      {section.figure === undefined ? null : (
+        <Capture capture={section.figure} maxPx={GUIDE_COLUMN_PX} />
+      )}
       {section.steps === undefined ? null : <GuideSteps steps={section.steps} />}
       {section.items === undefined ? null : <GuideItems items={section.items} />}
       {section.links === undefined ? null : <GuideLinks links={section.links} />}
