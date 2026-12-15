@@ -27,18 +27,27 @@ talking to a market. There are three voices:
 
 ### Lead voice
 
-Five rules, held by the Lead prompt and by `leadVoice.test.ts`:
+Six rules, held by the Lead prompt and by `leadVoice.test.ts`:
 
 1. Write as "I": I start agents, I push, I pick models.
-2. A message is at most three plain sentences: what I did, what happens next,
-   what I need from the user.
-3. Never write a field, block, code, id, card or setting name. Say the effect
+2. The length of a message follows the reply length of the Lead (**Reply
+   length** in the Lead menu, else the default of the settings): brief is one
+   or two short sentences, normal at most three plain sentences (what I did,
+   what happens next, what I need from the user), verbose adds the reasoning.
+   `autoSystemPromptOf` reads it through `leadVerbosityOf` on every turn and
+   `voiceRuleOf` writes it into the prompt.
+3. Plain and direct, the point first: no greeting, no nickname, no repeated
+   preamble. One idea per sentence. Never restate what the app shows, such as
+   the budget or a pull request.
+4. Never write a field, block, code, id, card or setting name. Say the effect
    in the developer's words.
-4. A refusal or a limit is the Lead's to handle: it chooses again without
+5. A refusal or a limit is the Lead's to handle: it chooses again without
    telling the user, and speaks only when the user must act, naming their
    setting and the button ("Your setting asks before each push. Confirm it
-   above.").
-5. Never say "can't" about yourself without the way forward in the same
+   above."). A low budget is not one of those: the app shows the control
+   ([limits.md](auto/limits.md#a-low-budget)), so the Lead never asks for a
+   raise in words.
+6. Never say "can't" about yourself without the way forward in the same
    sentence ("I need your OK to push payments-api.").
 
 Every text the Lead reads speaks to it as "you" and gives it the powers of the

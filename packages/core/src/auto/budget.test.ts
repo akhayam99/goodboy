@@ -7,6 +7,7 @@ import {
   autoRemainingForGates,
   autoTreeSpendOf,
   capTextOf,
+  isAutoBudgetLow,
 } from './budget';
 
 describe('auto budget facts', () => {
@@ -170,5 +171,37 @@ describe('auto budget facts', () => {
         estimatedUsd: 0,
       }).remainingUsd,
     ).toBeNull();
+  });
+
+  it('calls the budget low from a tenth of the limit down to, but not including, nothing', () => {
+    const factsOf = (settledUsd: number) =>
+      autoBudgetOf({
+        spend: autoTreeSpendOf({
+          capUsd: 100,
+          settledUsd,
+          liveUsd: 0,
+          reservedUsd: 0,
+          estimatedUsd: 0,
+        }),
+      });
+
+    expect(isAutoBudgetLow({ facts: factsOf(80) })).toBe(false);
+    expect(isAutoBudgetLow({ facts: factsOf(90) })).toBe(true);
+    expect(isAutoBudgetLow({ facts: factsOf(98.1) })).toBe(true);
+    expect(isAutoBudgetLow({ facts: factsOf(100) })).toBe(false);
+  });
+
+  it('never calls a budget with no cap low', () => {
+    const facts = autoBudgetOf({
+      spend: autoTreeSpendOf({
+        capUsd: null,
+        settledUsd: 500,
+        liveUsd: 0,
+        reservedUsd: 0,
+        estimatedUsd: 0,
+      }),
+    });
+
+    expect(isAutoBudgetLow({ facts })).toBe(false);
   });
 });

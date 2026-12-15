@@ -14,7 +14,7 @@ import { rerouteHintOf, roleLacksCapabilityMessage } from './roleTools';
 
 const THIRD_PARTY_RE = /\bGoodboy\b|\bGOODBOY\b|\bAuto\b/;
 const LEVELS = [1, 2, 3, 4, 5] as const;
-const WORD_BUDGET = 1500;
+const WORD_BUDGET = 1540;
 
 const wordsOf = (text: string): number => text.split(/\s+/).length;
 
@@ -69,10 +69,30 @@ describe('the Lead voice', () => {
 
     expect(prompt).toContain('You are the Lead');
     expect(prompt).toContain('Write as "I"');
-    expect(prompt).toContain('At most three plain sentences');
+    expect(prompt).toContain('at most three plain sentences');
     expect(prompt).toContain('Never write a field, block, code, id, card or setting name');
     expect(prompt).toContain('A refusal or a limit is yours to handle');
     expect(prompt).toContain('Never say "can\'t" without the way forward');
+  });
+
+  it('follows the reply length set for the Lead', () => {
+    const brief = buildAutoSystemPrompt({ verbosity: 'brief' });
+    const verbose = buildAutoSystemPrompt({ verbosity: 'verbose' });
+
+    expect(brief).toContain('Reply length is brief');
+    expect(brief).not.toContain('at most three plain sentences');
+    expect(verbose).toContain('Reply length is verbose');
+    expect(verbose).not.toContain('at most three plain sentences');
+    expect(buildAutoSystemPrompt({})).toBe(buildAutoSystemPrompt({ verbosity: 'normal' }));
+  });
+
+  it('keeps the voice plain and leaves the budget to the control', () => {
+    const prompt = buildAutoSystemPrompt({});
+
+    expect(prompt).toContain('no greeting, no nickname');
+    expect(prompt).toContain('never restate what the app shows');
+    expect(prompt).toContain('never ask for it in words');
+    expect(AUTO_REFUSAL_TEXT.budget).not.toMatch(/ask the user to raise/i);
   });
 
   it('keeps one capability table with a row for every role the Lead can start', () => {

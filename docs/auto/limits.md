@@ -105,6 +105,28 @@ still does not cover Auto's turn keeps it paused with the results kept. How it
 reads is in
 [stops.md](stops.md#a-tree-at-its-limit).
 
+## A low budget
+
+When what is left of a limit is a tenth of it or less, and not nothing
+(`isAutoBudgetLow`, from the same facts as every other figure), the chat ends
+with one card: **The budget is running low**, the sentence "$98.10 spent of
+$100.00. $1.90 left." (`leadBudgetCardOf`) and **Raise budget by $25.00**, two
+larger steps (`leadBudgetStepsOf`) and a box for another amount with **Set
+budget**. The app decides this from the figures, never from what the Lead
+wrote.
+
+- A step or an amount writes through `useAutoTreeCap` and `setAutoTreeCap`, the
+  write of the footer limit, with the cap it read. The footer limit and the
+  card show the same figure because both read the tree view.
+- A write that fails keeps the old limit and says why on the card ("The limit
+  changed in another window."); pressing again retries from the stored limit. A
+  pausing session limit comes first (`sessionLimitFirstOf`).
+- There is one live card per Lead. After a raise it becomes the quiet line
+  "Budget raised to $125.00" (`LeadBudgetRaisedLine`) at the place of the raise,
+  and a later low budget draws a new card. The quiet line is kept by the open
+  window only; another window shows the new limit and no line.
+- At nothing left the dock takes over ([At the limit](#at-the-limit)).
+
 ## Spend on screen
 
 Spend on screen is worked out from the telemetry rows of each agent's runs,

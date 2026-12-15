@@ -63,6 +63,15 @@ const usdText = ({ usd }: RoundUsdParams): string => `${usd.toFixed(2)} USD`;
 
 const dollarText = ({ usd }: RoundUsdParams): string => `$${usd.toFixed(2)}`;
 
+const LOW_BUDGET_SHARE = 0.1;
+
+export const isAutoBudgetLow = ({ facts }: FactsParams): boolean => {
+  if (facts.capUsd === null || facts.remainingUsd === null || facts.capUsd <= 0) {
+    return false;
+  }
+  return facts.remainingUsd > 0 && facts.remainingUsd <= facts.capUsd * LOW_BUDGET_SHARE;
+};
+
 export const autoBudgetUsedUsd = ({ facts }: FactsParams): number =>
   roundUsd({ usd: facts.spentUsd + facts.reservedUsd });
 

@@ -63,6 +63,10 @@ box footer (`LeadLimitSetting`). No settings or glance line sits under it.
   level chip, and is the only limit control of a Lead. Its popover, **Spend
   and limit**, holds **Counted to limit**, **Reserved** and **Turns**
   (`leadLimitFiguresOf`) and the limit form.
+- A low budget adds one card at the end of the chat (`LeadBudgetCard`, built by
+  `leadBudgetInsertionsOf` in `useAutoChat`) that raises the same limit; how it
+  is decided and what a failure does is in
+  [limits.md](limits.md#a-low-budget).
 - The spend chip in the head (`LeadSpendChip`, named "Spend $x") opens a read only
   popover: the total of this run or this request on top, then the Lead with its
   share, then the three costliest agents and the rest folded into "n more"

@@ -437,6 +437,7 @@ When the Lead needs a choice, it shows one **Next step** card, never a yes or no
 A Lead goes on while your settings allow it, and stops when one of these happens:
 
 - Its limit: "The run reached its limit." with **Raise limit**.
+- Its limit running low is not a stop: when a tenth or less is left, the chat ends with a card, **The budget is running low**, with the spent and left amounts, three steps such as **Raise budget by $25.00** and a box for another amount. The Lead no longer asks you for it in words.
 - Three replies that leave the work where it was: "The Lead replied 3 times with no next step." with **Retry**.
 - With no limit set, six returns in 30 minutes: "Agents came back to the Lead 6 times in 30 minutes with no limit set."
 - An agent that keeps coming back, or a task handed over again and again, ends in **Needs you** with its reason.

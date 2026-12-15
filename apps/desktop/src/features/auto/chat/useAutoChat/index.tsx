@@ -16,6 +16,8 @@ import { AutoDock } from '../AutoDock';
 import { AutoTurnCard } from '../AutoTurnCard';
 import { AutoWorkTime } from '../AutoWorkTime';
 import { mountedLineOf } from '../mountedLineOf';
+import { leadBudgetInsertionsOf } from '../leadBudgetInsertionsOf';
+import { useLeadBudgetRaises } from '../hooks/useLeadBudgetRaises';
 import { turnAgentsOf } from '../turnAgentsOf';
 import { composerPlaceholderOf } from '../composerPlaceholderOf';
 import { useAutoLiveRow } from '../hooks/useAutoLiveRow';
@@ -60,6 +62,8 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
   const child = useAutoChildChat({ session, agent, tree });
 
   const commentQuote = useCommentRunQuote({ sessionId: session.id, agent });
+
+  const { raises, onRaised } = useLeadBudgetRaises({ treeId: view?.tree.id ?? null });
 
   const segments = useMemo(() => (view === null ? [] : traceSegmentsOf({ view })), [view]);
 
@@ -141,8 +145,9 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
               ),
             },
           ];
-    return [...lines, ...mountedLine, tail];
-  }, [view, segments, agents, openChild, openArtifact, session, commentQuote]);
+    const budget = leadBudgetInsertionsOf({ sessionId: session.id, view, raises, onRaised });
+    return [...lines, ...mountedLine, ...budget, tail];
+  }, [view, segments, agents, openChild, openArtifact, session, commentQuote, raises, onRaised]);
 
   const liveRow = useAutoLiveRow({ agent, view });
   const shownInsertions = useMemo(
