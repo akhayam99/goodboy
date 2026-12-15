@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Button, formatUsd, Input } from '@goodboy/ui';
+import { Button, FieldError, formatUsd, Input } from '@goodboy/ui';
 import type { AutoTreeId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
@@ -122,11 +122,7 @@ export const LeadBudgetRaiseForm = ({ treeId, capUsd, stepsUsd, sessionId, onRai
           Set budget
         </Button>
       </form>
-      {message === null ? null : (
-        <p role="alert" className="text-meta text-danger">
-          {message}
-        </p>
-      )}
+      <FieldError id={`lead-budget-error-${treeId}`} error={message} />
     </div>
   );
 };

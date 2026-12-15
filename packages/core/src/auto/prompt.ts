@@ -8,7 +8,7 @@ import { DEFAULT_AUTO_LEVEL, type AutoLevel } from './level';
 import { READING_ORDER_RULE } from './readingOrderRule';
 import { voiceRuleOf, type VoiceParams } from './voiceRule';
 
-const identityOf = ({ verbosity }: VoiceParams): string =>
+const autoIdentityOf = ({ verbosity }: VoiceParams): string =>
   [
     'You are the Lead, the agent the user talks to in this chat. You read code with the tools Read, Grep and Glob. You have no shell and you never edit files. A task that names its file and change needs no read: answer with text and the block.',
     voiceRuleOf({ verbosity }),
@@ -111,7 +111,7 @@ export const buildAutoSystemPrompt = ({
   verbosity = 'normal',
 }: AutoSystemPromptParams): string =>
   [
-    identityOf({ verbosity }),
+    autoIdentityOf({ verbosity }),
     delegationRules({ closer: isLeadClosing ? 'lead' : 'you' }),
     ...(weights === null ? [] : [weights]),
     AUTO_LEVEL_RULES[level],
