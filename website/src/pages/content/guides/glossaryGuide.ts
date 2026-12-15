@@ -50,6 +50,14 @@ export const GLOSSARY_GUIDE = {
           links: [{ label: 'What is an ADE?', href: SITE.ade }],
         },
         {
+          id: 'agentic-ide',
+          title: 'Agentic IDE',
+          paragraphs: [
+            'A code editor with a coding agent built in, working in the project you have open. An ADE runs several agents at once instead, each on its own branch.',
+          ],
+          links: [{ label: 'Agentic IDE vs ADE', href: SITE.guides.agenticIde }],
+        },
+        {
           id: 'branch',
           title: 'Branch',
           paragraphs: [
