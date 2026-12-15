@@ -17,6 +17,7 @@ export type SpineNode = {
   readonly parentId: string | null;
   readonly state: SpineState;
   readonly isSettled: boolean;
+  readonly isRunLane?: boolean;
 };
 
 export type SpineRowData = SpineNode & {

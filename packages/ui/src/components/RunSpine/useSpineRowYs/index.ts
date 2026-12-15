@@ -35,9 +35,9 @@ export const useSpineRowYs = ({ listRef, ids, layoutKey }: Params): SpineYs => {
     const measure = () => {
       const top = list.getBoundingClientRect().top;
       const ys = new Map<string, number>();
-      const heads = Array.from(list.querySelectorAll<HTMLElement>('[data-spine-head]'));
+      const heads = Array.from(list.querySelectorAll<HTMLElement>('[data-spine-node]'));
       heads.forEach((head) => {
-        const id = head.dataset.spineHead;
+        const id = head.dataset.spineNode;
         if (id === undefined || !ids.includes(id)) {
           return;
         }

@@ -56,7 +56,7 @@ export const SpineRow = ({
           tabIndex={isTabStop ? 0 : -1}
           onClick={() => onToggle({ id })}
           onFocus={() => onFocusRow({ id })}
-          dataAttributes={{ 'data-spine-head': id }}
+          dataAttributes={{ 'data-spine-head': id, 'data-spine-node': id }}
           className={cn('relative grid h-10 min-w-0 flex-1 items-center gap-x-tight px-2', COLUMNS)}
         >
           {ASKS.includes(state) ? (
