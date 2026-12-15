@@ -4,7 +4,6 @@ import type { VoicePorts } from '../../../features/commands/voicePorts';
 export type { GetFn, SetFn } from '../../slice-types';
 
 export type StartPlanParams = {
-  readonly planId: string;
   readonly utterance: string;
   readonly steps: ReadonlyArray<PlanInputStep>;
   readonly ports: VoicePorts;
