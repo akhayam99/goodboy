@@ -1,7 +1,7 @@
 {
   "version": "0.31.12",
   "date": "2026-11-07",
-  "summary": "Every session page, run and agent reads the same way: one page, one dock, one word per state, and an error that says what to do next.",
+  "summary": "This release makes every session, run and agent read the same way, with one page and one dock for each and errors that say what to do next.",
   "new": [],
   "groups": [
     {

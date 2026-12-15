@@ -1,17 +1,17 @@
 {
   "version": "0.48.1",
   "date": "2026-12-01",
-  "summary": "Goodboy offers to transcribe a call it hears, the Lead approves a plan when you tell it to, and Next pushes before it opens a pull request.",
+  "summary": "This release offers to transcribe a call Goodboy hears, lets you tell the Lead to approve a plan, and has Next push before it opens a pull request.",
   "new": [
     {
-      "title": "Transcribe a call Goodboy hears",
+      "title": "Offer to transcribe a call",
       "area": "app",
-      "copy": "When a call starts in a call app or browser Goodboy knows, the call chip says it hears a call and offers Transcribe this call, with or without a calendar event."
+      "copy": "When a call starts in a call app or browser Goodboy knows, the call chip now says it hears a call and offers Transcribe this call, with or without a calendar event."
     },
     {
       "title": "Approve a plan from the chat",
       "area": "agents",
-      "copy": "Tell the Lead to go ahead and it approves the plan, with a line in the chat."
+      "copy": "You can now tell the Lead to go ahead and it approves the plan, with a line in the chat."
     }
   ],
   "groups": [

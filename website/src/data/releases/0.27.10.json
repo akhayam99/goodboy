@@ -1,12 +1,12 @@
 {
   "version": "0.27.10",
   "date": "2026-10-22",
-  "summary": "Next groups its rows by what you do, every run of a session sits under Runs, and Start a run picks how to run what you write.",
+  "summary": "This release adds Start a run, which picks how to run what you write, and groups Next by what you do.",
   "new": [
     {
-      "title": "Start a run picks how to run what you write",
+      "title": "Start a run",
       "area": "sessions",
-      "copy": "Write what you want done at the top of New session or a session's Runs page and press Start."
+      "copy": "You can now write what you want done at the top of New session or a session's Runs page and press Start."
     }
   ],
   "groups": [
@@ -97,7 +97,7 @@
           "title": "Start a run",
           "copy": "Write what you want done and press Start; Goodboy picks how to run it.",
           "image": null,
-          "isNew": false
+          "isNew": true
         },
         {
           "id": "how-do-you-want-to-start",

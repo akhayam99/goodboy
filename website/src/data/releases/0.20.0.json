@@ -1,30 +1,30 @@
 {
   "version": "0.20.0",
   "date": "2026-10-05",
-  "summary": "One agent works through a pull request's comments, every comment in a fix run has one of five words, and Fix, answer and accept work on many comments at once.",
+  "summary": "This release adds one fix run that works through the comments you pick, with five words for every comment and bulk fix, answer and accept.",
   "new": [
     {
       "title": "One fix run for the comments you pick",
       "area": "review",
-      "copy": "Fix on one comment or on many starts one fix run: one agent in one copy of your branch, working through the comments in order and reporting each as it finishes."
+      "copy": "You can now fix one comment or many in one fix run: one agent in one copy of your branch, working through the comments in order and reporting each as it finishes."
     },
     {
-      "title": "Five words for comments in a fix run",
+      "title": "Comment states in a fix run",
       "area": "review",
-      "copy": "A comment in a fix run reads Working, Needs you, Ready, Couldn't fix or Done, in the list, on the Branch page, in Activity and in Needs you. A comment that is not in a fix run reads Open."
+      "copy": "A comment in a fix run now reads Working, Needs you, Ready, Couldn't fix or Done, in the list, on the Branch page, in Activity and in Needs you."
     },
     {
-      "title": "The agent asks only when it must",
+      "title": "Questions from the fix agent",
       "area": "review",
       "copy": "The agent no longer asks permission to commit."
     },
     {
-      "title": "Launch panel where you clicked",
+      "title": "Fix launch panel",
       "area": "review",
-      "copy": "Fix opens its panel in the right column, in place of the thread: the comments it covers with a check to drop any, the model it runs on and an optional note."
+      "copy": "Fix now opens its panel in the right column, in place of the thread: the comments it covers with a check to drop any, the model it runs on and an optional note."
     },
     {
-      "title": "Fix, answer, retry and accept in bulk",
+      "title": "Bulk fix, answer, retry and accept",
       "area": "review",
       "copy": "With no run going, Fix 9 open comments checks every comment you can fix and opens the panel, and Cmd+A checks the same set."
     }

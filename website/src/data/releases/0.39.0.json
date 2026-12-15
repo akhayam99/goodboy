@@ -1,7 +1,7 @@
 {
   "version": "0.39.0",
   "date": "2026-11-16",
-  "summary": "A new palette in both themes: blue for what you can press, cyan for what is running, and a light mode without heavy borders.",
+  "summary": "This release brings a new palette in both themes: blue for what you can press, cyan for what is running, and a light mode without heavy borders.",
   "new": [],
   "groups": [
     {

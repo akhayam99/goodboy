@@ -1,12 +1,12 @@
 {
   "version": "0.28.5",
   "date": "2026-10-28",
-  "summary": "Copilot joins as a provider, and the Running list, the step bar and the session tools read at a glance.",
+  "summary": "This release adds Copilot as a provider and groups the Running list by what you do next.",
   "new": [
     {
-      "title": "Copilot is a provider",
+      "title": "Copilot as a provider",
       "area": "providers",
-      "copy": "Connect the Copilot command line tool, pick its models in the model picker and run turns on it."
+      "copy": "You can now connect the Copilot command line tool, pick its models in the model picker and run turns on it."
     }
   ],
   "groups": [

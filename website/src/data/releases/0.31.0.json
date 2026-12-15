@@ -1,37 +1,37 @@
 {
   "version": "0.31.0",
   "date": "2026-11-02",
-  "summary": "One Needs you card, a Sessions page that is the Board, tabs on the branch page, a shorter setup and a quicker app, and Skills are removed.",
+  "summary": "This release adds one Needs you card and tabs on the branch page, makes the Sessions page the Board, shortens setup and speeds up the app.",
   "new": [
     {
       "title": "One Needs you card",
       "area": "sessions",
-      "copy": "Runs waiting for you, open questions and fixes to review sit in one Needs you card on the session Overview."
+      "copy": "Runs waiting for you, open questions and fixes to review now sit in one Needs you card on the session Overview, which reads Nothing needs you when it's empty."
     },
     {
       "title": "Tabs on the branch page",
       "area": "review",
-      "copy": "The branch page has a tab strip under its title: Pull request, Comments, Files, Commits and Checks, each with its count."
+      "copy": "The branch page now has a tab strip under its title: Pull request, Comments, Files, Commits and Checks, each with its count."
     },
     {
       "title": "A shorter setup",
       "area": "app",
-      "copy": "Setup is three steps: Agents, Workspace and First session."
+      "copy": "Setup is now three steps: Agents, Workspace and First session, with Linear or Jira connecting from the first session step."
     },
     {
       "title": "Run defaults in one place",
       "area": "settings",
-      "copy": "Run defaults is one page in Settings, under This workspace, and the Workflows studio no longer has a Run defaults tab."
+      "copy": "Run defaults is now one page in Settings, under This workspace, and the Workflows studio no longer has a Run defaults tab."
     },
     {
       "title": "One Help window",
       "area": "app",
-      "copy": "Guide, What's new and Shortcuts are one Help window with one search."
+      "copy": "Guide, What's new and Shortcuts are now one Help window with one search."
     },
     {
       "title": "Ask this session",
       "area": "sessions",
-      "copy": "Ask has its own icon, reads Ask this session on hover and opens with a Scope chip naming the session."
+      "copy": "Ask now has its own icon, reads Ask this session on hover and opens with a Scope chip naming the session."
     }
   ],
   "groups": [

@@ -1,12 +1,12 @@
 {
   "version": "0.30.0",
   "date": "2026-11-01",
-  "summary": "The pull request page counts the review threads you have not read, and Comments marks them for that visit.",
+  "summary": "This release counts the review threads you haven't read on the pull request page, and Comments marks them for that visit.",
   "new": [
     {
       "title": "Unread review threads",
       "area": "review",
-      "copy": "The line at the top of the pull request page now also counts the threads you have not read yet, after the open ones and the ones that need you."
+      "copy": "The line at the top of the pull request page now also counts the threads you haven't read, after the open ones and the ones that need you."
     }
   ],
   "groups": [

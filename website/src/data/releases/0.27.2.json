@@ -1,22 +1,22 @@
 {
   "version": "0.27.2",
   "date": "2026-10-18",
-  "summary": "Setup is one guided flow, every surface says folder, and the session rail, rebase, Settings and update card get a pass.",
+  "summary": "This release turns setup into one guided flow and makes every surface say folder instead of project.",
   "new": [
     {
       "title": "Setup in four steps",
       "area": "app",
-      "copy": "Welcome shows the Goodboy tile, then four steps: Agents, Tools, Workspace and First session."
+      "copy": "You can now set up Goodboy in four steps: Agents, Tools, Workspace and First session."
     },
     {
       "title": "Home with one New workspace door",
       "area": "app",
-      "copy": "Home shows the Goodboy lockup and one New workspace door, also on ⌘N."
+      "copy": "Home now shows one New workspace door, also on ⌘N."
     },
     {
       "title": "Rebase all",
       "area": "sessions",
-      "copy": "A rebase conflict asks in place."
+      "copy": "A rebase conflict now asks you in place."
     }
   ],
   "groups": [

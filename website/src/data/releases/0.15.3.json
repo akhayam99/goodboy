@@ -1,17 +1,17 @@
 {
   "version": "0.15.3",
   "date": "2026-10-02",
-  "summary": "Start a project from an empty folder, pick the model new chats start on, and read context changes as a diff in the activity timeline.",
+  "summary": "This release lets you start a project from an empty folder and pick the model new chats start on.",
   "new": [
     {
       "title": "Start a project from nothing",
       "area": "app",
-      "copy": "Choose Start a new project on the empty screen, in the workspace launcher or in the setup wizard."
+      "copy": "You can now choose Start a new project on the empty screen, in the workspace launcher or in the setup wizard."
     },
     {
       "title": "Default model for new chats",
       "area": "providers",
-      "copy": "Pick the provider, model and effort that new chats in a workspace start on."
+      "copy": "You can now pick the provider, model and effort that new chats in a workspace start on."
     }
   ],
   "groups": [

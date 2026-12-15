@@ -1,7 +1,7 @@
 {
   "version": "0.28.4",
   "date": "2026-10-28",
-  "summary": "Runs, start a run, review comments and failed pushes now say what is going on and what you can do next.",
+  "summary": "This release makes Start a run say what it starts, and shows the question on a blocked run and the reason a push failed.",
   "new": [],
   "groups": [
     {

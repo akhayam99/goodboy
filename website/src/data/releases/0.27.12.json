@@ -1,22 +1,22 @@
 {
   "version": "0.27.12",
   "date": "2026-10-22",
-  "summary": "New session starts from the task and asks what kind of run, agents pick the folders they need, and a stopped rebase lands where you can act on it.",
+  "summary": "This release makes New session start from the task and ask what kind of run, and shows a stopped rebase in one panel you can act on.",
   "new": [
     {
-      "title": "New session starts from the task",
+      "title": "New session from the task",
       "area": "sessions",
-      "copy": "Write the task first, or use Pick from Tasks."
+      "copy": "You can now write the task first, or use Pick from Tasks."
     },
     {
-      "title": "Agents pick the folders they need",
+      "title": "Folders picked by agents",
       "area": "agents",
-      "copy": "With nothing pinned in Where, a new session adds the workspace's only repo, the repo of a linked GitHub or GitLab issue, and the repos the task names."
+      "copy": "With nothing pinned in Where, a new session now adds the workspace's only repo, the repo of a linked GitHub or GitLab issue, and the repos the task names."
     },
     {
-      "title": "A stopped rebase opens one panel you can act on",
+      "title": "Stopped rebase panel",
       "area": "sessions",
-      "copy": "A stopped rebase shows one panel on its own branch page, with the files or the new online commits and one row of verbs: Resolve with Auto, Resolve myself, Keep branch as it was, Bring them in, Undo rebase, Retry."
+      "copy": "A stopped rebase now shows one panel on its own branch page, with the files or the new online commits and one row of actions to resolve, keep, undo or retry."
     }
   ],
   "groups": [

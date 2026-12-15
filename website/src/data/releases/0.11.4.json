@@ -1,17 +1,17 @@
 {
   "version": "0.11.4",
   "date": "2026-09-27",
-  "summary": "New sessions open blank on their overview and set up in three short steps, with every kind of workflow one pick away.",
+  "summary": "This release opens new sessions blank on their overview with a three-step setup, and puts every kind of workflow one pick away.",
   "new": [
     {
-      "title": "Start blank, set it up step by step",
+      "title": "Blank sessions with step-by-step setup",
       "area": "sessions",
-      "copy": "New opens a session right away, with nothing to fill in first, and lands on its Overview."
+      "copy": "New now opens a session right away, with nothing to fill in first, on its Overview."
     },
     {
-      "title": "Pick any workflow to start the work",
+      "title": "Any workflow from Start the work",
       "area": "workflows",
-      "copy": "Start the work lists your workflows, the built-in ones, and an orchestrated or custom workflow."
+      "copy": "Start the work now lists your workflows, the built-in ones, and an orchestrated or custom workflow."
     }
   ],
   "groups": [
@@ -130,7 +130,7 @@
           "title": "Start blank, set it up step by step",
           "copy": "New opens a fresh session right away, with nothing to fill in first.",
           "image": null,
-          "isNew": true
+          "isNew": false
         },
         {
           "id": "pick-up-a-task-with-a-drafted-brief",

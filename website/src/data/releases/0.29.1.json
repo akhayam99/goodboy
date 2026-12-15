@@ -1,7 +1,7 @@
 {
   "version": "0.29.1",
   "date": "2026-10-29",
-  "summary": "A run that asks several questions shows them all on its page, and you answer them in one go.",
+  "summary": "This release lets you answer every question a run asks from its page in one go.",
   "new": [],
   "groups": [
     {

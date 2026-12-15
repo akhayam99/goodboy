@@ -1,7 +1,7 @@
 {
   "version": "0.27.4",
   "date": "2026-10-19",
-  "summary": "Next names the branch it opens a pull request for, a plan Auto already handed off stops asking for an implementer, and the rail says Projects again.",
+  "summary": "This release makes Next name the branch it opens a pull request for, and brings back the Projects name in the rail.",
   "new": [],
   "groups": [
     {

@@ -1,42 +1,42 @@
 {
   "version": "0.21.0",
   "date": "2026-10-06",
-  "summary": "One column on the left holds every place and every session, pages share one left edge with panels on the right, and ⌘K ranks what to do by what a session needs.",
+  "summary": "This release puts every place and every session in one left column, with pages on one left edge and panels on the right.",
   "new": [
     {
       "title": "One left column for every place",
       "area": "app",
-      "copy": "Under New session sit Board, Inbox, Chat and Workflows, then your sessions."
+      "copy": "You can now reach Board, Inbox, Chat, Workflows and your sessions from one column on the left, beside every screen."
     },
     {
-      "title": "Where Board, Chat, Settings and Impact went",
+      "title": "Top bar and Settings list",
       "area": "app",
-      "copy": "The top bar keeps Back, Forward, search, your spend and the limits of each provider."
+      "copy": "Board and Chat now live in the column, and Impact is the icon beside the bell."
     },
     {
-      "title": "Session rows that show state",
+      "title": "Session rows with status",
       "area": "sessions",
-      "copy": "A session is one line: a sign and its title."
+      "copy": "Every session is now one line with a sign for needs you, running, done, idle or archived."
     },
     {
       "title": "Ask in a session",
       "area": "sessions",
-      "copy": "The Ask button at the right end of a session's page bar, or ⌘L, opens a panel that reads the session for you."
+      "copy": "You can now open a panel that reads the session for you with the Ask button at the right end of a session's page bar, or ⌘L."
     },
     {
       "title": "One left edge, panels on the right",
       "area": "app",
-      "copy": "Every page starts at the same left edge."
+      "copy": "Every page now starts at the same left edge."
     },
     {
       "title": "Diff split and comments in place",
       "area": "review",
-      "copy": "Split in the Display menu shows old and new side by side."
+      "copy": "Split in the Display menu now shows old and new side by side, and a narrow window falls back to Unified and says so."
     },
     {
-      "title": "The fix run transcript beside comments",
+      "title": "Fix run transcript beside comments",
       "area": "review",
-      "copy": "A fix run's agent opens beside the Comments tab, with the run summary on top and a field to write to the agent."
+      "copy": "A fix run's agent now opens beside the Comments tab, with the run summary on top and a field to write to the agent."
     }
   ],
   "groups": [

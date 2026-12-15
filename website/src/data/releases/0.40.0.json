@@ -1,22 +1,22 @@
 {
   "version": "0.40.0",
   "date": "2026-11-18",
-  "summary": "A new frame: places on the left, tools on the right, your sessions one key away, and every fix shows its work on the row you clicked.",
+  "summary": "This release brings a new frame with places on the left, tools on the right and your sessions one key away.",
   "new": [
     {
-      "title": "Your sessions moved to Sessions in the top bar",
+      "title": "Sessions in the top bar",
       "area": "sessions",
-      "copy": "The sidebar list is gone."
+      "copy": "You can now find a session by title or project from Sessions at the left of the top bar, or with ⌘B from anywhere."
     },
     {
-      "title": "Places on the left, in one narrow rail",
+      "title": "Narrow left rail",
       "area": "app",
-      "copy": "A narrow rail on the left holds the workspace mark, New, then Board, Tasks, Workflows, Chat, Connect and Impact, with Settings, Report and the Goodboy mark at the foot."
+      "copy": "A narrow rail on the left now holds the workspace mark, New, then Board, Tasks, Workflows, Chat, Connect and Impact, with Settings, Report and the Goodboy mark at the foot."
     },
     {
-      "title": "Tools open from a rail at the right edge",
+      "title": "Tools rail",
       "area": "app",
-      "copy": "The tools rail sits at the right edge of every page: Terminal, Browser, Scripts, Ask and Monitor."
+      "copy": "The tools rail at the right edge of every page now holds Terminal, Browser, Scripts, Ask and Monitor."
     }
   ],
   "groups": [

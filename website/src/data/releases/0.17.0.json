@@ -1,17 +1,17 @@
 {
   "version": "0.17.0",
   "date": "2026-10-04",
-  "summary": "Every Activity group hangs on a numbered ball, a review comment is the message the agent gets, and each thing has one name.",
+  "summary": "This release hangs every Activity group on a numbered ball, sends your review comment to the agent as you wrote it, and gives each thing one name.",
   "new": [
     {
-      "title": "One numbered ball for every group",
+      "title": "Numbered Activity groups",
       "area": "sessions",
-      "copy": "Every group in Activity opens from an indented, numbered ball with its own lane."
+      "copy": "Every group in Activity now opens from an indented, numbered ball with its own lane."
     },
     {
-      "title": "Your review comment is the message",
+      "title": "Review comment as the agent's message",
       "area": "review",
-      "copy": "When you resolve a review comment, the agent gets your words as written."
+      "copy": "When you resolve a review comment, the agent now gets your words as written."
     }
   ],
   "groups": [

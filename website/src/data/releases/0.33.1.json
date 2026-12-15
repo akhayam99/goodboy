@@ -1,7 +1,7 @@
 {
   "version": "0.33.1",
   "date": "2026-11-11",
-  "summary": "Goodboy stays open when a browser tab has no address yet.",
+  "summary": "This release fixes opening Goodboy with a browser tab that has no address.",
   "new": [],
   "groups": [
     {

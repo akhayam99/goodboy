@@ -1,7 +1,7 @@
 {
   "version": "0.28.6",
   "date": "2026-10-28",
-  "summary": "Runs name their model, steps finish when the agent is done, plan parts stop colliding, and merged branches offer a clean up.",
+  "summary": "This release adds a model chip where a run starts and plans parts in waves so parts that share files never run together.",
   "new": [],
   "groups": [
     {

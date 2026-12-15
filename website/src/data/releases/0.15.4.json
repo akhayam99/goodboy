@@ -1,7 +1,7 @@
 {
   "version": "0.15.4",
   "date": "2026-10-03",
-  "summary": "Impact counts deleted sessions and what they shipped, Auto runs the newest model of each line, and one-click agents show their model before they start.",
+  "summary": "This release makes Impact count deleted sessions and what they shipped, and Auto run the newest model of each line.",
   "new": [],
   "groups": [
     {

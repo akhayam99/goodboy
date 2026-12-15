@@ -1,22 +1,22 @@
 {
   "version": "0.31.1",
   "date": "2026-11-03",
-  "summary": "An identifier peek in the right drawer, a folded sidebar that shows only sessions with news, named session tools and a smoother stream.",
+  "summary": "This release adds an identifier peek in the right drawer, a folded sidebar that shows only sessions with news, and named session tools.",
   "new": [
     {
       "title": "Identifier peek in the right drawer",
       "area": "review",
-      "copy": "Choosing any result in the identifier popover opens the right drawer and never moves the page."
+      "copy": "Choosing a result in the identifier popover now opens the right drawer and never moves the page."
     },
     {
-      "title": "Folded sidebar shows sessions with news",
+      "title": "Folded sidebar with news",
       "area": "sessions",
-      "copy": "The folded sidebar draws only sessions that need you, are running or have unread news, in that order, up to seven."
+      "copy": "The folded sidebar now draws only sessions that need you, are running or have unread news, in that order, up to seven."
     },
     {
-      "title": "Every session tool is named",
+      "title": "Named session tools",
       "area": "sessions",
-      "copy": "Each tool in the session rail carries its name under its icon, in a slightly smaller caption."
+      "copy": "Each tool in the session rail now carries its name under its icon, in a slightly smaller caption."
     }
   ],
   "groups": [

@@ -1,7 +1,7 @@
 {
   "version": "0.41.2",
   "date": "2026-11-24",
-  "summary": "The agent card names each model an agent ran on and its effort, and the Goodboy mark on the rail opens What's new.",
+  "summary": "This release shows each model an agent ran on and its effort in the agent card, and makes the Goodboy mark on the rail open What's new.",
   "new": [],
   "groups": [
     {

@@ -1,7 +1,7 @@
 {
   "version": "0.28.2",
   "date": "2026-10-27",
-  "summary": "A new install of Goodboy opens again on its first start, and so does an update from an older version.",
+  "summary": "This release lets a new install of Goodboy, or an update from an older version, open on its first start.",
   "new": [],
   "groups": [
     {

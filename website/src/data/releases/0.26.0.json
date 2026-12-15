@@ -1,32 +1,32 @@
 {
   "version": "0.26.0",
   "date": "2026-10-14",
-  "summary": "One New drawer starts a run, an agent or a document, a failed check goes from Analyze to Push, and terminals follow your worktrees.",
+  "summary": "This release adds one New drawer to start a run, an agent or a document, and takes a failed check from Analyze to Push.",
   "new": [
     {
       "title": "The New drawer",
       "area": "sessions",
-      "copy": "New in a session opens one drawer with three tabs."
+      "copy": "New in a session now opens one drawer with three tabs."
     },
     {
       "title": "Fix a failed check from Analyze to Push",
       "area": "review",
-      "copy": "Analyze asks an agent why a check failed, Start fix commits a fix on the branch, and Push sends it."
+      "copy": "You can now take a failed check from Analyze to Push."
     },
     {
       "title": "Terminals grouped by worktree",
       "area": "app",
-      "copy": "The Terminal page groups terminals by session with one row per worktree."
+      "copy": "The Terminal page now groups terminals by session with one row per worktree."
     },
     {
       "title": "Hints when a fix starts",
       "area": "review",
-      "copy": "Every start that launches a fix has one quiet line, Add a hint."
+      "copy": "You can now add a hint to every start that launches a fix."
     },
     {
       "title": "Auto agent, an experiment in Settings",
       "area": "agents",
-      "copy": "Auto answers a question itself and, when there is something to make, hands it to a Planner, Implementer, Tester, Reviewer or another role, chooses a model for each and reads what comes back."
+      "copy": "You can now try Auto agent by turning it on in Settings, under Experiments."
     }
   ],
   "groups": [

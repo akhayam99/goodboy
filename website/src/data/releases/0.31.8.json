@@ -1,7 +1,7 @@
 {
   "version": "0.31.8",
   "date": "2026-11-05",
-  "summary": "Declining a step no longer locks an Auto chat.",
+  "summary": "This release lets you keep chatting with Auto after you decline a step.",
   "new": [],
   "groups": [
     {

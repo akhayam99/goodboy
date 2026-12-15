@@ -1,27 +1,27 @@
 {
   "version": "0.23.0",
   "date": "2026-10-09",
-  "summary": "A page for the pull request on every host, review notes in their own drawer, branches in the sidebar, one frame for every page, and Tasks in place of Inbox.",
+  "summary": "This release adds a page for the pull request on every host, review notes in their own drawer, and Tasks in place of Inbox.",
   "new": [
     {
       "title": "A page for the pull request",
       "area": "review",
-      "copy": "The Pull request tab is the first tab of the Branch page, on GitHub, GitLab and Bitbucket."
+      "copy": "The Pull request tab is now the first tab of the Branch page, on GitHub, GitLab and Bitbucket."
     },
     {
       "title": "Review notes in their own drawer",
       "area": "review",
-      "copy": "Notes N opens the notes you left on your own diff in a drawer, apart from the comments on the pull request."
+      "copy": "Notes N now opens the notes you left on your own diff in a drawer, apart from the comments on the pull request."
     },
     {
       "title": "Branches of a session in the sidebar",
       "area": "sessions",
-      "copy": "A session lists its branches under its row in the sidebar."
+      "copy": "A session now lists its branches under its row in the sidebar, and one click switches the page to a branch."
     },
     {
       "title": "Start from an issue in one block",
       "area": "sessions",
-      "copy": "Start from an issue opens the New session draft with the issue picked and its brief being written."
+      "copy": "Start from an issue now opens the New session draft with the issue picked and its brief being written."
     }
   ],
   "groups": [

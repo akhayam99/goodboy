@@ -1,27 +1,27 @@
 {
   "version": "0.11.3",
   "date": "2026-09-27",
-  "summary": "Report a bug from any screen with one shortcut, see your GitHub pull requests in the Inbox, and spot free disk space from the header.",
+  "summary": "This release adds a bug report from any screen with one shortcut, GitHub pull requests in the Inbox, and a free disk space chip in the header.",
   "new": [
     {
       "title": "Report a bug from any screen",
       "area": "app",
-      "copy": "Press Cmd+I (Ctrl+Shift+I on Windows and Linux) to open a one-line report sheet over whatever you are looking at."
+      "copy": "You can now press Cmd+I (Ctrl+Shift+I on Windows and Linux) to open a one-line report sheet over whatever you're looking at."
     },
     {
       "title": "GitHub pull requests in the Inbox",
       "area": "inbox",
-      "copy": "Pull requests waiting on your review and your own open pull requests from the last week show in the Inbox, next to GitLab and Bitbucket, with the same detail pane and Pick up flow."
+      "copy": "Pull requests waiting on your review and your own open pull requests from the last week now show in the Inbox, next to GitLab and Bitbucket, with the same detail pane and Pick up flow."
     },
     {
       "title": "Link an inbox item to a session",
       "area": "inbox",
-      "copy": "Link to a session sits next to Launch session on every inbox item."
+      "copy": "You can now link an inbox item to a session with Link to a session, next to Launch session."
     },
     {
-      "title": "Free space in the header",
+      "title": "Free disk space chip",
       "area": "storage",
-      "copy": "When at least 1 GB of worktree folders can go, the top bar shows a Free N GB chip."
+      "copy": "When at least 1 GB of worktree folders can go, the top bar now shows a Free N GB chip."
     }
   ],
   "groups": [

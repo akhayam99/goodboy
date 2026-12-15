@@ -1,17 +1,17 @@
 {
   "version": "0.29.0",
   "date": "2026-10-29",
-  "summary": "Auto asks you as much as you want, proposes its next step as a card, and its agents answer in one short reading order.",
+  "summary": "This release lets you choose how much Auto asks you, and has Auto propose its next step as a card.",
   "new": [
     {
-      "title": "Choose how much Auto asks you",
+      "title": "Auto asks-you level",
       "area": "agents",
-      "copy": "Auto has an Asks you level: Every step, After the plan or Never."
+      "copy": "You can now choose how much Auto asks you: Every step, After the plan or Never."
     },
     {
-      "title": "Auto proposes its next step as a card",
+      "title": "Next step card from Auto",
       "area": "agents",
-      "copy": "Auto no longer ends on a yes or no question in prose."
+      "copy": "Auto now proposes the next agent as a card with one main action, up to two alternatives and a hint field, instead of ending on a yes or no question."
     }
   ],
   "groups": [

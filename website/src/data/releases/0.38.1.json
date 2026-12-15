@@ -1,7 +1,7 @@
 {
   "version": "0.38.1",
   "date": "2026-11-16",
-  "summary": "Runs start their next step when the orchestrator picks a GitHub Copilot model.",
+  "summary": "This release fixes runs that failed to start a step on a GitHub Copilot model.",
   "new": [],
   "groups": [
     {

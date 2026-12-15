@@ -1,7 +1,7 @@
 {
   "version": "0.27.14",
   "date": "2026-10-24",
-  "summary": "Auto runs on Cursor again, Codex agents can rebase in their worktree, and pull request writes act on the branch on screen.",
+  "summary": "This release brings back Auto on Cursor, lets Codex agents rebase in their worktree and makes pull request writes act on the branch on screen.",
   "new": [],
   "groups": [
     {

@@ -1,7 +1,7 @@
 {
   "version": "0.44.0",
   "date": "2026-11-27",
-  "summary": "Your iPhone finds your Mac again and needs pairing again if you go back a version, with newer models on every provider and the Lead's cost in each run.",
+  "summary": "This release shows the Lead's cost in each run, and helps your iPhone find your Mac again after a restart.",
   "new": [],
   "groups": [
     {

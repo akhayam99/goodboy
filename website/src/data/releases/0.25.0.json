@@ -1,27 +1,27 @@
 {
   "version": "0.25.0",
   "date": "2026-10-12",
-  "summary": "You edit branch history live with Undo and Redo, the session terminal moves to a drawer, and Monitoring, Resolve and the queue get clearer.",
+  "summary": "This release lets you edit branch history live with Undo and Redo, and moves the session terminal to a drawer.",
   "new": [
     {
       "title": "Edit branch history live",
       "area": "review",
-      "copy": "Commits applies each edit to the branch at once, with Undo and Redo in the header."
+      "copy": "You can now edit branch history live."
     },
     {
       "title": "Previous versions",
       "area": "review",
-      "copy": "Every history edit and rebase keeps a version of the branch."
+      "copy": "Every history edit and rebase now keeps a version of the branch."
     },
     {
       "title": "Fix a failed push",
       "area": "review",
-      "copy": "When a push fails, Fix with agent starts an agent on the failure, and Open terminal here opens a terminal on the worktree with the command ready."
+      "copy": "When a push fails, Fix with agent now starts an agent on the failure, and Open terminal here opens a terminal on the worktree with the command ready."
     },
     {
       "title": "Read queued messages",
       "area": "workflows",
-      "copy": "When a run finishes with messages waiting, Read queued message hands them to the orchestrator in one turn."
+      "copy": "When a run finishes with messages waiting, Read queued message now hands them to the Orchestrator in one turn."
     }
   ],
   "groups": [

@@ -1,7 +1,7 @@
 {
   "version": "0.31.2",
   "date": "2026-11-03",
-  "summary": "The orchestrator hint box keeps what you are typing when a step ends.",
+  "summary": "This release keeps what you're typing in the Orchestrator hint box when a step ends.",
   "new": [],
   "groups": [
     {

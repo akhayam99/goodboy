@@ -1,32 +1,32 @@
 {
   "version": "0.27.3",
   "date": "2026-10-18",
-  "summary": "A folder without git is a full workspace: agents edit it in place, every turn is saved, and Auto picks each model from the role, the provider and the step.",
+  "summary": "This release makes a folder without git a full workspace and lets Auto pick each model from the role, the provider and the step.",
   "new": [
     {
       "title": "Plain folders without git",
       "area": "storage",
-      "copy": "A folder with no git history opens as a workspace."
+      "copy": "A folder with no git history now opens as a workspace."
     },
     {
-      "title": "Agents edit in place, every turn saved",
+      "title": "In-place edits with every turn saved",
       "area": "sessions",
-      "copy": "One session writes in a plain folder at a time, in the folder itself."
+      "copy": "One session now writes in a plain folder at a time, in the folder itself."
     },
     {
-      "title": "First commit, and git that appears later",
+      "title": "First commit and git that appears later",
       "area": "sessions",
-      "copy": "Track a Code folder with git when it is created or later from Settings, Folders."
+      "copy": "You can now track a Code folder with git when it's created or later from Settings, Folders."
     },
     {
-      "title": "Models chosen by role, provider and step",
+      "title": "Models by role, provider and step",
       "area": "providers",
-      "copy": "Auto picks a model for each role from one ladder per provider, five rungs from Quick to Top, and a small or large step moves the rung."
+      "copy": "Auto now picks a model for each role from one ladder per provider, five rungs from Quick to Top, and a small or large step moves the rung."
     },
     {
-      "title": "New boot splash",
+      "title": "Boot splash",
       "area": "app",
-      "copy": "Goodboy starts on a splash with the tile, the name and a progress bar that fills with each boot phase, then crossfades into the app."
+      "copy": "Goodboy now starts on a splash with the tile, the name and a progress bar that fills with each boot phase, then crossfades into the app."
     }
   ],
   "groups": [

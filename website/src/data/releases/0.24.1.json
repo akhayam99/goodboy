@@ -1,7 +1,7 @@
 {
   "version": "0.24.1",
   "date": "2026-10-12",
-  "summary": "Ports sort into four groups, Terminal works like Chat, the side column is tidier, and pushes, deletes and popovers behave.",
+  "summary": "This release sorts ports into four groups and makes Terminal work like Chat.",
   "new": [],
   "groups": [
     {

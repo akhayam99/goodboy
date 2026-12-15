@@ -1,27 +1,27 @@
 {
   "version": "0.48.0",
   "date": "2026-12-01",
-  "summary": "A calmer map with the rail in three groups and one Now pill, and a Lead that reads the code, sizes the work and wakes once a step.",
+  "summary": "This release regroups the rail in three groups with one Now pill, and teaches the Lead to read the code, size the work and wake once a step.",
   "new": [
     {
-      "title": "A left rail in three groups",
+      "title": "Rail in three groups",
       "area": "app",
-      "copy": "Home, Board, Tasks, Chat and Calendar sit on top, Workflows and Impact in the middle, then Accounts, Settings and Help."
+      "copy": "Home, Board, Tasks, Chat and Calendar now sit on top, Workflows and Impact in the middle, then Accounts, Settings and Help."
     },
     {
-      "title": "Ctrl+1 to 9 for places",
+      "title": "Shortcuts for places",
       "area": "app",
-      "copy": "Press Ctrl and a number to open a place, in the order of the rail."
+      "copy": "You can now press Ctrl and a number to open a place, in the order of the rail."
     },
     {
       "title": "One Now pill",
       "area": "app",
-      "copy": "The top bar has one pill with what is running and the limit closest to its cap."
+      "copy": "The top bar now has one pill with what is running and the limit closest to its cap."
     },
     {
-      "title": "Help in one menu",
+      "title": "Help menu",
       "area": "app",
-      "copy": "The dog at the bottom of the rail opens Guide, What's new, Keyboard shortcuts and Report a bug."
+      "copy": "The dog at the bottom of the rail now opens Guide, What's new, Keyboard shortcuts and Report a bug."
     }
   ],
   "groups": [
