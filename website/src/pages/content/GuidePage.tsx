@@ -2,7 +2,7 @@ import type { Crumb } from '../../lib/Crumb';
 import type { Guide } from './Guide';
 import { ContentPage } from './ContentPage';
 import { GuideCta } from './GuideCta';
-import { GuideDate } from './GuideDate';
+import { GuideByline } from './GuideByline';
 import { GuideFaq } from './GuideFaq';
 import { GuideRelated } from './GuideRelated';
 import { GuideSectionView } from './GuideSectionView';
@@ -17,7 +17,7 @@ export const GuidePage = ({ guide, crumbs }: Props) => (
     crumbs={crumbs}
     title={guide.title}
     lead={guide.definition}
-    links={<GuideDate updated={guide.updated} />}
+    links={<GuideByline updated={guide.updated} />}
   >
     {guide.sections.map((section) => (
       <GuideSectionView key={section.id} section={section} />

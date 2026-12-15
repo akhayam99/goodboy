@@ -1,17 +1,17 @@
 {
   "version": "0.35.1",
   "date": "2026-11-15",
-  "summary": "Every session page shares one head, details open as crumbs, the run page lists its agents on the left and Changes sits on the branch page.",
+  "summary": "This release gives every session page one head, and adds an Agents rail to the run page and Changes to the branch page.",
   "new": [
     {
-      "title": "An Agents rail on the run page",
+      "title": "Agents rail on the run page",
       "area": "agents",
-      "copy": "The run page has an Agents rail on its left, with the count in its header and the activity trace of every agent."
+      "copy": "The run page now has an Agents rail on its left, with the count in its header and the activity trace of every agent."
     },
     {
       "title": "Ask in a side panel",
       "area": "sessions",
-      "copy": "Ask, in the session head, opens as a panel beside the page, so you can ask about the session while you read it."
+      "copy": "Ask, in the session head, now opens as a panel beside the page, so you can ask about the session while you read it."
     }
   ],
   "groups": [

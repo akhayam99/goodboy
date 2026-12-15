@@ -88,7 +88,7 @@ tooltips open upward and their captions follow the footer's own `@container/foot
   the session's terminal or tabs, elsewhere on the workspace's (for Browser, the
   first session that holds a tab, with an empty state when there is none).
 - **No tool has a page.** Terminal, Browser, Ports and Ask open only as panes. A pane is made
-  larger with **Maximize** in its head and put back with **Restore**
+  larger with **Maximize** in its head menu and put back with **Restore**
   ([dock-grid.md](dock-grid.md#panel-heads-and-moving-panels)). An Ask thread is listed in Chat; the
   Ask head has no button for it.
 - **Browser** opens a page beside the work (kind `browser`, `features/browser/`):
@@ -96,7 +96,7 @@ tooltips open upward and their captions follow the footer's own `@container/foot
   ([browser.md](../browser.md#the-pane)).
 - **Ask is a dock tool.** `toggleRailTool` names the session when there is one;
   `DrawerHost` renders `AskPane` in a `DrawerFrame` grid cell.
-- **Scripts have no tool.** They live in the Run menu of the terminal head
+- **Scripts have no tool.** They live in the Run menu in the corner of the terminal
   (`TerminalRunMenu`), opened with its button or with ⌘⌥S (`terminal.run`, through
   `requestRunMenu`, which also opens the terminal when it is closed). The palette's
   Run a script (`mount.scripts`) and the stored `open-lens` notification open the
@@ -134,7 +134,7 @@ tooltips open upward and their captions follow the footer's own `@container/foot
 
 ## The Run menu
 
-One popover on the terminal head (`TerminalRunMenu`, rows from `runMenuGroupsOf`,
+One popover on the corner of the terminal body (`TerminalRunMenu`, rows from `runMenuGroupsOf`,
 the state from `useRunMenuGroups`). It reads the scripts of the terminal's mount
 through `buildSessionScripts`, so saved and manifest scripts show together.
 

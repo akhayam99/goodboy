@@ -1,7 +1,7 @@
 {
   "version": "0.43.2",
   "date": "2026-11-26",
-  "summary": "Move dock panels with the keyboard, drag any tab out of a folded cell, and read your projects without extra asks.",
+  "summary": "This release lets you move dock panels with the keyboard and drag any tab out of a folded cell.",
   "new": [],
   "groups": [
     {

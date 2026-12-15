@@ -1,7 +1,7 @@
 {
   "version": "0.29.9",
   "date": "2026-10-31",
-  "summary": "Images as thumbnails with a viewer, hints on the run track, and fixes for multi repo runs and the terminal panel.",
+  "summary": "This release adds image thumbnails with a viewer and hints on the run track, and shows pictures in What's new whole.",
   "new": [],
   "groups": [
     {

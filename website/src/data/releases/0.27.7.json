@@ -1,17 +1,17 @@
 {
   "version": "0.27.7",
   "date": "2026-10-20",
-  "summary": "Auto checks and pushes what its agents write, Claude and Cursor answers show sooner, and hover facts sit in one card across the app.",
+  "summary": "This release has Auto check and push what its agents write, and shows Claude and Cursor answers sooner.",
   "new": [
     {
-      "title": "Auto checks and pushes its agents' work",
+      "title": "Auto checks and pushes agent work",
       "area": "agents",
-      "copy": "Mark a project script as an Auto check from its row in the folder's scripts."
+      "copy": "You can now mark a project script as an Auto check from its row in the folder's scripts."
     },
     {
       "title": "Role glyphs in the Preset menu",
       "area": "workflows",
-      "copy": "Each preset in the Preset menu shows one role glyph per step, in step order, with +n after the fifth."
+      "copy": "Each preset in the Preset menu now shows one role glyph per step, in step order, with +n after the fifth."
     }
   ],
   "groups": [

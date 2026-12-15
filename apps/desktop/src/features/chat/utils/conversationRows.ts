@@ -40,7 +40,12 @@ const STEP_KINDS = new Set<TranscriptItem['kind']>([
   'permission_decision',
 ]);
 
-const BOUNDARY_KINDS = new Set<TranscriptItem['kind']>(['user_text', 'handoff', 'oq_answer']);
+const BOUNDARY_KINDS = new Set<TranscriptItem['kind']>([
+  'user_text',
+  'handoff',
+  'oq_answer',
+  'auto_delivery',
+]);
 
 type ItemParams = {
   readonly item: TranscriptItem;

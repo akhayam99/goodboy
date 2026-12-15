@@ -1,47 +1,47 @@
 {
   "version": "0.24.0",
   "date": "2026-10-11",
-  "summary": "The Branch page is one page, Terminal and Monitoring join the column, and one drawer fixes every open comment.",
+  "summary": "This release turns the Branch page into one page, adds Terminal and Monitoring, and lets one drawer fix every open comment.",
   "new": [
     {
       "title": "The Branch page is one page",
       "area": "review",
-      "copy": "A rail on the left lists the sections of the branch, Overview, Comments, Files, Commits and Checks, and only the ones that make sense."
+      "copy": "The Branch page is now one page."
     },
     {
       "title": "Fix comments in one drawer",
       "area": "review",
-      "copy": "Fix comments opens a drawer beside the page with every open comment, your notes and the host's, grouped by file."
+      "copy": "Fix comments now opens a drawer beside the page with every open comment, your notes and the host's, grouped by file."
     },
     {
       "title": "Analyze a failing check",
       "area": "review",
-      "copy": "Analyze on a failing check starts the Debugger."
+      "copy": "Analyze on a failing check now starts the Debugger."
     },
     {
       "title": "Terminal",
       "area": "sessions",
-      "copy": "One studio lists every terminal of the workspace and of its sessions."
+      "copy": "One studio now lists every terminal of the workspace and of its sessions."
     },
     {
       "title": "Monitoring",
       "area": "sessions",
-      "copy": "Monitoring says which ports are taken and by whom: a worktree, a main checkout, or a script, terminal or agent Goodboy started."
+      "copy": "Monitoring now says which ports are taken and by whom: a worktree, a main checkout, or a script, terminal or agent Goodboy started."
     },
     {
       "title": "Start one session from several issues",
       "area": "sessions",
-      "copy": "Pick up to five issues in Tasks and start one session from them."
+      "copy": "You can now pick several issues in Tasks and start one session from them."
     },
     {
       "title": "Write a title and goal from linked work",
       "area": "sessions",
-      "copy": "A session started blank and linked to issues offers Write on its Overview."
+      "copy": "A session started blank and linked to issues now offers Write on its Overview."
     },
     {
       "title": "Test a provider connection",
       "area": "providers",
-      "copy": "Test connection on Claude, Codex and Cursor makes a real account call and shows how long it took, or why it failed."
+      "copy": "Test connection on Claude, Codex and Cursor now makes a real account call and shows how long it took, or why it failed."
     }
   ],
   "groups": [

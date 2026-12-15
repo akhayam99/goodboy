@@ -17,7 +17,7 @@ const docHeadings = ({ file }) => {
     if (summary !== null) {
       return [summary[1]];
     }
-    return /^#{1,3} /.test(line) ? [line.replace(/^#{1,3} /, '').trim()] : [];
+    return /^#{1,4} /.test(line) ? [line.replace(/^#{1,4} /, '').trim()] : [];
   });
 };
 

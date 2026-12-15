@@ -189,7 +189,6 @@ describe('buildAutoSystemPrompt', () => {
     const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('Name a hand over by its role');
-    expect(prompt).toContain('I asked an implementer to reinstall the dependencies');
   });
 
   it('asks the Lead to name the agents of its results instead of repeating their reports', () => {

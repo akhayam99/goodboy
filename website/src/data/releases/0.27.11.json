@@ -1,17 +1,17 @@
 {
   "version": "0.27.11",
   "date": "2026-10-22",
-  "summary": "Start a run is the one way to start work, each run shows how Auto runs it and why, and a preset is the plan a run starts from.",
+  "summary": "This release makes Start a run the one way to start work, and shows how and why Auto runs each run.",
   "new": [
     {
-      "title": "Change how Auto runs each run",
+      "title": "Changing how Auto runs a run",
       "area": "sessions",
-      "copy": "Under a run that Start a run routed, one line shows what Auto chose and why, such as a plan from your preset because your ask matches it."
+      "copy": "Under a run that Start a run routed, one line now shows what Auto chose and why."
     },
     {
       "title": "Presets as the plan a run starts from",
       "area": "workflows",
-      "copy": "A run from a preset keeps the preset's steps as its plan."
+      "copy": "A run from a preset now keeps the preset's steps as its plan."
     }
   ],
   "groups": [

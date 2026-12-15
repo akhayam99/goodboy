@@ -1,9 +1,13 @@
+import { Fragment } from 'react';
 import { AnchoredPopover, Button, cn, tintClasses, useDropdown } from '@goodboy/ui';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
 import type { AutoTreeId, Session } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { autoLimitOpenEvent } from '../../../../auto/chat/autoLimitOpenEvent';
+import { leadBudgetStepsOf } from '../../../../auto/chat/leadBudgetStepsOf';
+import { LeadBudgetRaiseForm } from '../../../../auto/chat/LeadBudgetRaiseForm';
 import { leadLimitFiguresOf } from '../../../../auto/chat/leadLimitFiguresOf';
+import { spentOfLimitTextOf } from '../../../../auto/chat/spentOfLimitTextOf';
 import type { LeadSpendFigures } from '../../../glance/leadSpendRowsOf';
 
 type Props = {
@@ -21,9 +25,7 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
       (state.autoTreeViews[sessionId] ?? []).find((view) => view.tree.id === treeId)?.tree
         .turnsUsed ?? 0,
   );
-  const limitLine = leadLimitFiguresOf({ facts, turns })
-    .map((figure) => `${figure.label} ${figure.value}`)
-    .join(' · ');
+  const chipText = spentOfLimitTextOf({ facts });
 
   const openLimit = () => {
     dropdown.close();
@@ -43,18 +45,25 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
           variant="setting"
           aria-haspopup="dialog"
           aria-expanded={dropdown.open}
-          aria-label={`Spend ${figures.chip}`}
+          aria-label={`Spent ${chipText}`}
           onClick={dropdown.toggle}
           className={cn(dropdown.open && 'border-border bg-selected')}
         >
-          <span className="tabular-nums text-meta text-foreground">{figures.chip}</span>
+          <span className="tabular-nums text-meta text-foreground">{chipText}</span>
         </Button>
       }
     >
-      <div data-spend-total="" className="flex items-baseline justify-between gap-tight">
-        <span className="text-meta text-muted-foreground">{figures.totalLabel}</span>
-        <span className="tabular-nums text-heading text-foreground">{figures.chip}</span>
-      </div>
+      <dl
+        data-spend-figures=""
+        className="grid grid-cols-[auto_1fr] gap-x-default gap-y-0.5 text-meta tabular-nums"
+      >
+        {leadLimitFiguresOf({ facts, turns, requestUsd: figures.requestUsd }).map((figure) => (
+          <Fragment key={figure.key}>
+            <dt className="text-muted-foreground">{figure.label}</dt>
+            <dd className="text-right text-foreground">{figure.value}</dd>
+          </Fragment>
+        ))}
+      </dl>
       {figures.rows.length === 0 ? null : (
         <ul className="flex flex-col gap-0.5 text-meta tabular-nums">
           {figures.rows.map((row) => (
@@ -72,12 +81,19 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
           ))}
         </ul>
       )}
-      <p data-spend-limit-line="" className="text-meta tabular-nums text-faint-foreground">
-        {limitLine}
-      </p>
-      <Button variant="quiet" size="xs" className="self-start" onClick={openLimit}>
-        Change the limit
-      </Button>
+      {facts.capUsd === null ? (
+        <Button variant="quiet" size="xs" className="self-start" onClick={openLimit}>
+          Change the limit
+        </Button>
+      ) : (
+        <LeadBudgetRaiseForm
+          treeId={treeId}
+          capUsd={facts.capUsd}
+          stepsUsd={leadBudgetStepsOf({ capUsd: facts.capUsd })}
+          sessionId={sessionId}
+          onRaised={dropdown.close}
+        />
+      )}
     </AnchoredPopover>
   );
 };

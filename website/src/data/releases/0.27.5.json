@@ -1,7 +1,7 @@
 {
   "version": "0.27.5",
   "date": "2026-10-19",
-  "summary": "The files list beside the diff stays where you left it while you scroll the changes.",
+  "summary": "This release keeps the files list beside the diff in place while you scroll the changes.",
   "new": [],
   "groups": [
     {

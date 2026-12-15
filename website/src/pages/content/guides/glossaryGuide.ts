@@ -1,3 +1,4 @@
+import { HOME_HERO } from '../../../lib/HOME_HERO';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -48,6 +49,14 @@ export const GLOSSARY_GUIDE = {
             'Where you run several coding agents at once and stay in charge of the work. Each agent works on its own branch in an isolated copy of the code, and you review the result before anything merges.',
           ],
           links: [{ label: 'What is an ADE?', href: SITE.ade }],
+        },
+        {
+          id: 'agentic-ide',
+          title: 'Agentic IDE',
+          paragraphs: [
+            'A code editor with a coding agent built in, working in the project you have open. An ADE runs several agents at once instead, each on its own branch.',
+          ],
+          links: [{ label: 'Agentic IDE vs ADE', href: SITE.guides.agenticIde }],
         },
         {
           id: 'branch',
@@ -128,6 +137,7 @@ export const GLOSSARY_GUIDE = {
       id: 'goodboy-terms',
       heading: 'Terms in Goodboy',
       paragraphs: ['These are the words the app uses on screen, in alphabetical order.'],
+      figure: HOME_HERO,
       items: [
         {
           id: 'artifact',

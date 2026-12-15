@@ -68,9 +68,10 @@ const session = (): Session => ({
 type ViewParams = {
   readonly id: MountId;
   readonly isAttached: boolean;
+  readonly diskState?: SessionMountView['diskState'];
 };
 
-const viewOf = ({ id, isAttached }: ViewParams): SessionMountView => ({
+const viewOf = ({ id, isAttached, diskState }: ViewParams): SessionMountView => ({
   id,
   sessionId: FIXTURE_SESSION,
   projectId: paymentsApi.id,
@@ -83,7 +84,7 @@ const viewOf = ({ id, isAttached }: ViewParams): SessionMountView => ({
   repoSlug: null,
   repoRoot: '/tmp/payments-api',
   isAttached,
-  diskState: isAttached ? 'present' : 'removed',
+  diskState: diskState ?? (isAttached ? 'present' : 'removed'),
   revision: 1,
   createdAt: DATE,
   updatedAt: DATE,
@@ -115,6 +116,9 @@ const linkOf = ({ provider, state }: LinkParams): MountPullRequestLink => ({
 type SeedParams = LinkParams & {
   readonly isLiveMountAdded?: boolean;
   readonly isFailedTreeSeeded?: boolean;
+  readonly isNewBranchAdded?: boolean;
+  readonly isNewRunAdded?: boolean;
+  readonly diskState?: SessionMountView['diskState'];
 };
 
 const seed = ({
@@ -122,12 +126,15 @@ const seed = ({
   state,
   isLiveMountAdded = false,
   isFailedTreeSeeded = false,
+  isNewBranchAdded = false,
+  isNewRunAdded = false,
+  diskState,
 }: SeedParams): Session => {
   const seeded = session();
   seedColumn({ store: useAppStore, sessions: [seeded], currentSessionId: seeded.id });
   const views = [
-    viewOf({ id: REMOVED_ID, isAttached: false }),
-    ...(isLiveMountAdded ? [viewOf({ id: LIVE_ID, isAttached: true })] : []),
+    viewOf({ id: REMOVED_ID, isAttached: false, diskState }),
+    ...(isLiveMountAdded || isNewBranchAdded ? [viewOf({ id: LIVE_ID, isAttached: true })] : []),
   ];
   const github = mergedGithub();
   useAppStore.setState({
@@ -152,6 +159,15 @@ const seed = ({
         }
       : {},
     mountPrLinks: { [REMOVED_ID]: linkOf({ provider, state }) },
+    ...(isNewRunAdded
+      ? {
+          sessionPhaseRuns: {
+            [seeded.id]: [
+              anAgent({ id: FIXTURE_ROOT, sessionId: seeded.id, kind: 'auto', status: 'running' }),
+            ],
+          },
+        }
+      : {}),
     ...(isFailedTreeSeeded
       ? {
           sessionPhaseRuns: {
@@ -177,6 +193,29 @@ describe('a session whose branch was deleted after its merge', () => {
 
     expect(info.stage).toBe('done');
     expect(info.reason).toBe(reason);
+  });
+
+  it.each(['removed', 'missing', 'unchecked'] as const)(
+    'is done when the branch folder is %s on disk',
+    (diskState) => {
+      const info = infoOf(seed({ provider: 'github', state: 'merged', diskState }));
+
+      expect(info.stage).toBe('done');
+      expect(info.reason).toBe('PR #41 merged');
+    },
+  );
+
+  it('goes back to review when a new branch starts with no request yet', () => {
+    const info = infoOf(seed({ provider: 'github', state: 'merged', isNewBranchAdded: true }));
+
+    expect(info.stage).toBe('review');
+    expect(info.reason).toContain('without a request');
+  });
+
+  it('goes back to running when a new run starts', () => {
+    const info = infoOf(seed({ provider: 'github', state: 'merged', isNewRunAdded: true }));
+
+    expect(info.stage).toBe('running');
   });
 
   it.each(['github', 'gitlab', 'bitbucket'] as const)(

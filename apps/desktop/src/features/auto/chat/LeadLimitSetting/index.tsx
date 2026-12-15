@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { formatUsd, ICON_SIZE, useDropdown } from '@goodboy/ui';
+import { ICON_SIZE, useDropdown } from '@goodboy/ui';
 import { CircleDollarSign } from '@goodboy/ui/icons';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
 import type { AutoTreeId, Session } from '@goodboy/types';
@@ -14,6 +14,7 @@ import { useAutoTreeLimit } from '../../useAutoTreeLimit';
 import { autoLimitOpenEvent } from '../autoLimitOpenEvent';
 import { autoLimitWordsOf } from '../autoLimitWordsOf';
 import { leadLimitFiguresOf } from '../leadLimitFiguresOf';
+import { sessionLimitFirstOf } from '../sessionLimitFirstOf';
 import { useAutoTreeCap } from '../useAutoTreeCap';
 
 type Props = {
@@ -57,9 +58,9 @@ export const LeadLimitSetting = ({ session, treeId, facts }: Props) => {
       ?.budget?.capUsd ?? null;
 
   const apply = async ({ usd }: ApplyParams): Promise<string | null> => {
-    const isOverSession = sessionCapUsd !== null && (usd === null || usd > sessionCapUsd);
-    if (isOverSession) {
-      return `The session limit is ${formatUsd(sessionCapUsd)} and comes first. Raise it first.`;
+    const sessionFirst = sessionLimitFirstOf({ sessionCapUsd, usd });
+    if (sessionFirst !== null) {
+      return sessionFirst;
     }
     const previous = facts.capUsd;
     const failure = await save({ expectedCapUsd: previous, capUsd: usd });
@@ -95,7 +96,7 @@ export const LeadLimitSetting = ({ session, treeId, facts }: Props) => {
       name={name}
       title="Spend and limit"
       icon={<CircleDollarSign size={ICON_SIZE.row} aria-hidden />}
-      value={AUTO_LIMIT_COPY.valueOf({ usd: facts.capUsd })}
+      value={label}
       isChanged={facts.capUsd !== workspaceLimitUsd}
       tooltip={name}
       foot={words.chain}

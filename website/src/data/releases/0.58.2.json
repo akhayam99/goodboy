@@ -1,7 +1,7 @@
 {
   "version": "0.58.2",
   "date": "2026-12-13",
-  "summary": "Opening a session no longer shows actions that vanish a second later.",
+  "summary": "This release stops session actions from showing up and vanishing a second later.",
   "new": [],
   "groups": [
     {

@@ -1,27 +1,27 @@
 {
   "version": "0.58.0",
   "date": "2026-12-12",
-  "summary": "Your providers at a glance, a Run menu in every terminal, one place for help, clearer agent cards, and a calmer demo.",
+  "summary": "This release adds provider usage in the top bar and a Run menu in every terminal, and puts help in one place.",
   "new": [
     {
       "title": "Provider usage in the top bar",
       "area": "providers",
-      "copy": "Each provider you use shows a ring in the top bar that fills as you spend its window."
+      "copy": "Each provider you use now shows a ring in the top bar that fills as you spend its window."
     },
     {
       "title": "Run scripts from the terminal",
       "area": "scripts",
-      "copy": "The Run menu in the terminal lists your package scripts by folder, your pinned and saved commands, and what is running, with its port as a link."
+      "copy": "You can now run your package scripts, pinned and saved commands from the terminal's Run menu, and see what is running with its port as a link."
     },
     {
       "title": "One place for help",
       "area": "app",
-      "copy": "Press ?"
+      "copy": "Press ? or the help button to open a panel on the right."
     },
     {
-      "title": "Add providers from ready tiles",
+      "title": "Provider tiles",
       "area": "providers",
-      "copy": "Add a provider by picking its tile, grouped by kind."
+      "copy": "You can now add a provider by picking its tile, grouped by kind."
     }
   ],
   "groups": [

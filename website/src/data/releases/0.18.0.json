@@ -1,37 +1,37 @@
 {
   "version": "0.18.0",
   "date": "2026-10-05",
-  "summary": "Activity shows one row per launch, one Branch page replaces four, and a task link comes off at once with Undo.",
+  "summary": "This release replaces four review pages with one Branch page and shows Activity as one row per launch.",
   "new": [
     {
       "title": "One Branch page",
       "area": "review",
-      "copy": "A branch has one page with the tabs Comments, Files, Commits and Checks."
+      "copy": "A branch now has one page with the tabs Comments, Files, Commits and Checks."
     },
     {
       "title": "One Push in the header",
       "area": "review",
-      "copy": "Pick the commits in the Branch header and press Push with their count."
+      "copy": "You can now pick the commits in the Branch header and press Push with their count."
     },
     {
-      "title": "Fix run replaces the resolver Brief",
+      "title": "Fix run page",
       "area": "review",
-      "copy": "A resolver run opens as a read-only Fix run: the comment it answers, its transcript and the commit it made."
+      "copy": "A Resolver run now opens as a read-only Fix run: the comment it answers, its transcript and the commit it made."
     },
     {
-      "title": "Needs you and the Log",
+      "title": "Needs you block and Log tab",
       "area": "sessions",
-      "copy": "Activity starts with a Needs you block: the questions, failed steps and comments that wait for you, each with its button."
+      "copy": "Activity now starts with a Needs you block: the questions, failed steps and comments that wait for you, each with its button."
     },
     {
-      "title": "Notes belong to a branch",
+      "title": "Notes per branch",
       "area": "review",
-      "copy": "A note is saved with its project and its branch, and shows on that branch."
+      "copy": "A note is now saved with its project and its branch, and shows on that branch."
     },
     {
       "title": "Unlink a task with Undo",
       "area": "integrations",
-      "copy": "A task chip opens the task, and its cross unlinks at once."
+      "copy": "A task chip opens the task, and its cross now unlinks at once."
     }
   ],
   "groups": [

@@ -1,12 +1,12 @@
 {
   "version": "0.32.1",
   "date": "2026-11-10",
-  "summary": "The Auto push card shows each push and how it ended, browser tabs run real sites, and the newest Claude Fable joins the model list.",
+  "summary": "This release adds a new Claude Fable model to the list and shows each push on the Auto card with how it ended.",
   "new": [
     {
-      "title": "Claude Fable 5.2 in the model list",
+      "title": "Claude Fable 5.2",
       "area": "providers",
-      "copy": "Claude Fable 5.2 is in the Claude catalog, with a 1M context window and every effort from low to max."
+      "copy": "Claude Fable 5.2 is now in the Claude catalog, with a 1M context window and every effort from low to max."
     }
   ],
   "groups": [

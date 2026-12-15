@@ -20,6 +20,12 @@ repo root, one entry each: `{ "rule", "file", "count", "reason", "release" }`.
 (`else-branch`), `file` is the key that grew, `count` is the most it may reach,
 `release` is the release that lists it. The release PR lists every entry.
 
+A new rule starts at its first measured count in its own baseline file, and
+gets a case in `scripts/rules/forbiddenPatterns.test.mjs`. Remove the entries
+you fixed with the tool that owns the file (`--prune-suppressions` for
+`eslint-suppressions.json`), never by hand. Then run `pnpm run check:rules`
+and `pnpm run check:baselines`.
+
 ## One counter per rule, and a guard budget
 
 A rule has one counter. Casts keep `test-casts.baseline.json` beside the lint,

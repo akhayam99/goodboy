@@ -1,7 +1,7 @@
 {
   "version": "0.43.1",
   "date": "2026-11-26",
-  "summary": "The Network tab becomes a request table, tools in the dock merge into tabs by drag, and the Browser clears one site's data.",
+  "summary": "This release turns the Network tab into a request table, lets you merge dock tools into tabs by drag, and clears one site's data in the Browser.",
   "new": [],
   "groups": [
     {

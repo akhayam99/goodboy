@@ -1,7 +1,7 @@
 {
   "version": "0.28.7",
   "date": "2026-10-29",
-  "summary": "Auto shows its agents at work and their artifacts, pull requests open on two short cards, and commits fit on one line.",
+  "summary": "This release shows Auto's agents at work as live cards and opens a pull request on two short cards.",
   "new": [],
   "groups": [
     {

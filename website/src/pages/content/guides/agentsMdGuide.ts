@@ -1,3 +1,4 @@
+import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -96,6 +97,7 @@ export const AGENTS_MD_GUIDE = {
         "A brief file describes the project, not the task. When one agent hands work to the next, the next one also needs the goal, what's decided and where the work stands.",
         'Goodboy carries those three with the session, on top of whatever brief file each agent reads. A decision is recorded once with its reason, and a running summary lists what comes next, written for the next agent.',
       ],
+      figure: GUIDE_CAPTURES.context,
       links: [
         { label: 'Shared context', href: SITE.doc('context') },
         { label: 'Context handoff between coding agents', href: SITE.guides.handoff },

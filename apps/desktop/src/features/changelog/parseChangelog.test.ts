@@ -44,7 +44,9 @@ describe('parseChangelog', () => {
     expect(release?.shape).toBe('markdown');
     expect(release?.sections.new).toEqual([]);
     expect(release?.markdown).not.toBeNull();
-    expect(release?.markdown).toContain('The board and your sessions answer every click again');
+    expect(release?.markdown).toContain(
+      'This release makes the board and your sessions answer every click again',
+    );
   });
 
   it('falls back a whole release to markdown when a block is out of place', () => {

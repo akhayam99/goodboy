@@ -1,42 +1,42 @@
 {
   "version": "0.46.0",
   "date": "2026-11-29",
-  "summary": "The calendar becomes a week you can work in, the pen captures a thought, and every meeting keeps your notes and a transcript you can turn into a report.",
+  "summary": "This release makes the calendar a week you can work in, adds a pen to capture a thought, and keeps your notes and a transcript for every meeting.",
   "new": [
     {
-      "title": "A week and a day you can work in",
+      "title": "Week and day calendar",
       "area": "app",
-      "copy": "The calendar shows hours, a line for now and overlapping events side by side, with a month rail and a card that opens on the event."
+      "copy": "The calendar now shows hours, a line for now and overlapping events side by side, with a month rail and a card that opens on the event."
     },
     {
       "title": "The pen and Your list",
       "area": "app",
-      "copy": "Press the pen in the top bar to write a thought, a task or a reminder in plain words."
+      "copy": "You can now press the pen in the top bar to write a thought, a task or a reminder in plain words."
     },
     {
-      "title": "A page for every meeting",
+      "title": "Meeting page",
       "area": "app",
-      "copy": "Open a meeting from the calendar or from Meetings to write notes and read its transcript, with you and the call told apart."
+      "copy": "You can now open a meeting from the calendar or from Meetings to write notes and read its transcript, with you and the call told apart."
     },
     {
-      "title": "Transcribe a call from the chip",
+      "title": "Transcribing a call from the chip",
       "area": "app",
-      "copy": "Start transcribing on the call chip, read the notice and Goodboy writes the call down on your Mac as it runs."
+      "copy": "You can now press Start transcribing on the call chip, read the notice, and Goodboy writes the call down on your Mac as it runs."
     },
     {
       "title": "Who said what",
       "area": "app",
-      "copy": "A transcript names the people on the call, and you can name a voice on its first line."
+      "copy": "A transcript now names the people on the call, and you can name a voice on its first line."
     },
     {
       "title": "Prepare report on a meeting",
       "area": "app",
-      "copy": "Prepare report turns a meeting into a summary, decisions and actions with the agent you pick."
+      "copy": "Prepare report turns a meeting into a summary, decisions and actions with the agent you pick, and only when you press it."
     },
     {
       "title": "Photos for guests",
       "area": "app",
-      "copy": "Guests on an event show their photo from your Contacts, with their reply to the invite."
+      "copy": "Guests on an event now show their photo from your Contacts, with their reply to the invite."
     }
   ],
   "groups": [

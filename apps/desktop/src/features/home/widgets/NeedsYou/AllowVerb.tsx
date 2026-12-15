@@ -28,6 +28,7 @@ export const AllowVerb = ({ sessionId, ask, isFirst }: Props) => {
       intent={look.intent}
       data-home-verb=""
       disabled={permission.isBusy || !permission.canAct}
+      isBusy={permission.pending === 'allow'}
       onClick={permission.allow}
     >
       {ALLOW_VERB}

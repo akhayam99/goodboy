@@ -8,7 +8,12 @@ type Props = {
 };
 
 export const Beat = ({ beat }: Props) => (
-  <section className="beat" id={beat.id} aria-labelledby={`${beat.id}-title`}>
+  <section
+    className="beat"
+    id={beat.id}
+    data-layout={beat.layout}
+    aria-labelledby={`${beat.id}-title`}
+  >
     <div className="shell beatShell">
       <SectionHead
         headingId={`${beat.id}-title`}
@@ -18,7 +23,9 @@ export const Beat = ({ beat }: Props) => (
         href={beat.href}
         about={beat.about}
       />
-      <Capture capture={beat.capture} />
+      <div className="beatMedia">
+        <Capture capture={beat.capture} />
+      </div>
     </div>
   </section>
 );

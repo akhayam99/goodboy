@@ -1,12 +1,12 @@
 {
   "version": "0.39.1",
   "date": "2026-11-17",
-  "summary": "Cleaner flows: one stop rule for workflows and the Lead, a Plan row to start a run, and fewer buttons on every session page.",
+  "summary": "This release adds one stop rule for workflows and the Lead, a Plan row to start a run, and fewer buttons on every session page.",
   "new": [
     {
       "title": "Fine-tune one run of the Lead",
       "area": "agents",
-      "copy": "Fine-tune this run, the last row of the Stops menu on a run, opens the Lead details beside the chat, like Terminal and Browser."
+      "copy": "You can now open Fine-tune this run, the last row of the Stops menu on a run, to see the Lead details beside the chat, like Terminal and Browser."
     }
   ],
   "groups": [

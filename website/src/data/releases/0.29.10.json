@@ -1,7 +1,7 @@
 {
   "version": "0.29.10",
   "date": "2026-11-01",
-  "summary": "Needs you reads like Waiting for you, and a stopped run shows its open questions.",
+  "summary": "This release makes Needs you read like Waiting for you, and shows the open questions of a stopped run.",
   "new": [],
   "groups": [
     {

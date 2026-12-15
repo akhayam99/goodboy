@@ -1,32 +1,32 @@
 {
   "version": "0.16.0",
   "date": "2026-10-03",
-  "summary": "Workflows follow your rules and can wait after the plan, branches take the name you set, tasks link to a branch or the workspace, and chats take images.",
+  "summary": "This release adds workflow rules that set when runs ask you, branch names you choose, and tasks you can link to a branch or the workspace.",
   "new": [
     {
       "title": "Workflow rules",
       "area": "workflows",
-      "copy": "A Rules tab in Workflows sets how every run in the workspace starts: when it asks you, a default spend cap per run, and standing guidance."
+      "copy": "You can now set how every run in the workspace starts from a Rules tab in Workflows: when it asks you, a default spend cap per run, and standing guidance."
     },
     {
       "title": "Branch names",
       "area": "sessions",
-      "copy": "New sessions, in workspace settings, picks how branches are named: task id first, the default, without a task id, or Custom with placeholders for the prefix, the task id, a short name and your user."
+      "copy": "You can now choose how new sessions name their branches, in workspace settings under New sessions: task id first, the default, without a task id, or Custom with placeholders for the prefix, the task id, a short name and your user."
     },
     {
       "title": "Tasks linked to a branch or the workspace",
       "area": "inbox",
-      "copy": "Link work links a task to This session, This branch or Whole workspace, or to the session and its branch at once, and says whether merging the pull request closes it."
+      "copy": "Link work now links a task to This session, This branch or Whole workspace, or to the session and its branch at once, and says whether merging the pull request closes it."
     },
     {
       "title": "Learned",
       "area": "agents",
-      "copy": "List topics under Explain more when it touches, in About you, and Goodboy keeps what agents explained about them."
+      "copy": "You can now list topics under Explain more when it touches, in About you, and Goodboy keeps what agents explained about them."
     },
     {
       "title": "Images in chat",
       "area": "sessions",
-      "copy": "Paste, drop or attach up to 10 images to a chat message, in PNG, JPEG, GIF or WebP."
+      "copy": "You can now paste, drop or attach up to 10 images to a chat message, in PNG, JPEG, GIF or WebP."
     }
   ],
   "groups": [

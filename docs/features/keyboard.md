@@ -32,7 +32,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 
 #### Run a script
 
-- **Run** at the end of the dock head opens the Run menu: the scripts of the folder in groups, each with its state. Picking one opens a new tab and starts the script ([Run a script](#run-a-script)).
+- **Run**, in the bottom-right corner of the terminal, opens the Run menu: the scripts of the folder in groups, each with its state. Picking one opens a new tab and starts the script ([Run a script](#run-a-script)).
 - The first port the script opens shows in the browser beside the session, once per run. The browser names where it came from, for example **from dev in payments-api**. If a browser tab is already on that port, nothing opens.
 - If the script opens no port within 30 seconds, the tab's dot asks for you and its hover says so. A script that exits with an error shows its exit code and the last lines of output.
 
@@ -196,7 +196,7 @@ On a Mac the menu bar carries the same keys.
 
 Pin the scripts you use and run them from the terminal.
 
-- Open the Run menu from **Run** in the terminal's head, or with ⌘⌥S. The key opens the terminal first when it is closed.
+- Open the Run menu from **Run** in the corner of the terminal, or with ⌘⌥S. The key opens the terminal first when it is closed.
 - Scripts are grouped by where they come from: **Pinned** first, then `package.json`, `Makefile`, `justfile` and the other manifests, then **Saved commands**.
 - Each row shows the script's name, its command and its state: running, passed or failed, with the time of the last run.
 - **Run** or **Stop** and **Pin** or **Unpin** sit on the right of each row. Stop ends a running service with Ctrl-C.

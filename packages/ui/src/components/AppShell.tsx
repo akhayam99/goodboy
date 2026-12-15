@@ -43,6 +43,9 @@ export const COLLAPSED_RAIL_WIDTH = 44;
 const STUDIO_SHEET_OWNED =
   '[&>[data-drawer-main]:has([data-studio-sheet-owner])]:rounded-none [&>[data-drawer-main]:has([data-studio-sheet-owner])]:border-0 [&>[data-drawer-main]:has([data-studio-sheet-owner])]:bg-transparent';
 
+const STAGE_CELLS_OWNED =
+  '[&>[data-drawer-main]:has([data-stage-cells])]:rounded-none [&>[data-drawer-main]:has([data-stage-cells])]:border-0 [&>[data-drawer-main]:has([data-stage-cells])]:bg-transparent [&>[data-drawer-main]:has([data-stage-cells])]:shadow-none';
+
 type LayoutParams = {
   readonly hasLeftRail: boolean;
   readonly hasFooter: boolean;
@@ -134,7 +137,8 @@ export const AppShell = ({
           className={cn(
             'flex min-h-0 min-w-0 flex-row',
             isHelpShown && 'gap-tight',
-            hasLeftRail && 'pr-tight',
+            'pr-tight',
+            !hasLeftRail && 'pl-tight',
           )}
           style={{ gridArea: 'main' }}
         >
@@ -182,9 +186,8 @@ export const AppShell = ({
             placement={drawerPlacement}
             isParked={isDrawerParked ?? isStudioShown}
             frame="sheet"
-            sheetEdge={hasLeftRail ? 'wrapped' : 'flush'}
-            hasRightInset={hasLeftRail || isHelpShown}
-            className={STUDIO_SHEET_OWNED}
+            hasRightInset
+            className={cn(STUDIO_SHEET_OWNED, isStudioShown ? null : STAGE_CELLS_OWNED)}
             ariaLabel="Side panel"
             resizeLabel="Resize side panel"
           />

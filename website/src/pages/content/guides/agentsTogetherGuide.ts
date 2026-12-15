@@ -1,3 +1,4 @@
+import { TOUR_CAPTURES } from '../../../lib/TOUR_CAPTURES';
 import { AGENT_NAMES } from '../../../lib/agentNames';
 import { LEAD_AGENT_NAMES } from '../../../lib/leadAgentNames';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
@@ -87,6 +88,7 @@ export const AGENTS_TOGETHER_GUIDE = {
       paragraphs: [
         'Goodboy runs the agents already installed on your computer. You sign in to each from the app and keep the plans you already pay for.',
       ],
+      figure: TOUR_CAPTURES.team,
       items: [
         {
           id: 'sign-in',
@@ -179,5 +181,5 @@ export const AGENTS_TOGETHER_GUIDE = {
     heading: 'Start with the agents you already use',
     lead: 'Install Goodboy, check which agents are ready on your computer and start a session with the one you prefer.',
   },
-  related: [SITE.guides.costs, SITE.guides.handoff, SITE.guides.parallel],
+  related: [SITE.guides.costs, SITE.guides.handoff, SITE.guides.parallel, SITE.guides.agenticIde],
 } as const satisfies Guide;

@@ -1,12 +1,12 @@
 {
   "version": "0.37.0",
   "date": "2026-11-15",
-  "summary": "Providers and integrations share one home, Connections, and Settings keeps only settings, each one in a single place.",
+  "summary": "This release puts providers and integrations on one Connections page and leaves Settings with only settings.",
   "new": [
     {
       "title": "Connections in the sidebar",
       "area": "providers",
-      "copy": "Connections sits in the sidebar after Chat, and in the Go menu."
+      "copy": "You can now open Connections from the sidebar after Chat, or from the Go menu."
     },
     {
       "title": "Providers and integrations on one page",
@@ -14,12 +14,12 @@
       "copy": "Connections shows a tile for every provider on this Mac and every integration of the workspace."
     },
     {
-      "title": "A page for each provider",
+      "title": "Provider page",
       "area": "providers",
       "copy": "A provider page opens from its tile with its state, plan and CLI at the top, then Usage, the models in the picker and your account."
     },
     {
-      "title": "A page for each integration",
+      "title": "Integration page",
       "area": "integrations",
       "copy": "An integration page shows the account, the key and when it was last checked, and what the tool does in this workspace."
     }

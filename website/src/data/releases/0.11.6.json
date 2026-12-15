@@ -1,17 +1,17 @@
 {
   "version": "0.11.6",
   "date": "2026-09-28",
-  "summary": "Agents pick up where they were after a restart or an update, every form ends on one action row, and an open question shows once.",
+  "summary": "This release lets agents pick up where they were after a restart or an update, and ends every form on one action row.",
   "new": [
     {
-      "title": "Agents resume after a restart",
+      "title": "Agents resuming after a restart",
       "area": "agents",
-      "copy": "Restart Goodboy or install an update and the agents that were running pick up where they stopped, with a note in their transcript."
+      "copy": "When you restart Goodboy or install an update, the agents that were running now pick up where they stopped, with a note in their transcript."
     },
     {
       "title": "Pick up a task with the workflow builder",
       "area": "workflows",
-      "copy": "Pick up a task opens the same workflow builder as Run a workflow, with the issue as the goal."
+      "copy": "Pick up a task now opens the same workflow builder as Run a workflow, with the issue as the goal."
     }
   ],
   "groups": [

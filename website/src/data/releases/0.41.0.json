@@ -1,47 +1,47 @@
 {
   "version": "0.41.0",
   "date": "2026-11-23",
-  "summary": "A session overview that reads top to bottom, a Board that opens on what waits on you, and a Desk that puts your tools beside the session.",
+  "summary": "This release adds a Board queue of what waits on you, an overview that reads top to bottom, and a Desk with your tools beside the session.",
   "new": [
     {
-      "title": "The Board opens on a queue of what waits on you",
+      "title": "Board queue",
       "area": "sessions",
-      "copy": "The Board opens on Queue, with Stages one click away in its head."
+      "copy": "The Board now opens on Queue, with Stages one click away in its head."
     },
     {
-      "title": "Merge ready pull requests in order",
+      "title": "Merging ready pull requests in order",
       "area": "review",
       "copy": "Ready to merge on the Board lists approved pull requests with green checks and proposes an order: the smallest change first, and a branch before the one that builds on it."
     },
     {
-      "title": "The Desk puts your tools beside the session",
+      "title": "Desk with tools beside the session",
       "area": "sessions",
       "copy": "Open Terminal, Browser, Scripts, Ask or Monitor from the right rail in a session and the page splits: the overview becomes a column on the left, and the tools fill the rest, up to two columns of two."
     },
     {
-      "title": "Ask the session what it is doing",
+      "title": "Asking the session what it is doing",
       "area": "sessions",
-      "copy": "The Ask line at the foot of the overview has two starters, What are you doing?"
+      "copy": "You can now ask the session what it is doing from the Ask line at the foot of the overview."
     },
     {
-      "title": "Send a failed check to a Lead",
+      "title": "Send to Lead for a failed check",
       "area": "agents",
-      "copy": "A failed check on the overview offers Send to Lead."
+      "copy": "A failed check on the overview now offers Send to Lead."
     },
     {
-      "title": "A terminal per worktree, each on its own port",
+      "title": "Terminal per worktree with its own port",
       "area": "scripts",
-      "copy": "The Terminal panel has one tab per worktree, named after its project."
+      "copy": "The Terminal panel now has one tab per worktree, named after its project."
     },
     {
-      "title": "Manage a project's worktrees from its block",
+      "title": "Worktree list on each project",
       "area": "storage",
-      "copy": "Worktrees on a project block lists every worktree of that project, from every session, with its branch, size and state, such as Clean, 2 ahead or Unsaved changes."
+      "copy": "Worktrees on a project block now lists every worktree of that project, from every session, with its branch, size and state, such as Clean, 2 ahead or Unsaved changes."
     },
     {
-      "title": "The Context tab shows what each agent receives",
+      "title": "What each agent receives",
       "area": "agents",
-      "copy": "A new card, What Goodboy sends, lists the parts of the shared brief each role gets, each with its size in tokens."
+      "copy": "A new card in the Context tab, What Goodboy sends, lists the parts of the shared brief each role gets, each with its size in tokens."
     }
   ],
   "groups": [

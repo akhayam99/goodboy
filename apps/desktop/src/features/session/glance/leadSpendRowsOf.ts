@@ -17,6 +17,7 @@ export type LeadSpendRow = Readonly<{
 export type LeadSpendFigures = Readonly<{
   chip: string;
   totalLabel: string;
+  requestUsd: number | null;
   rows: ReadonlyArray<LeadSpendRow>;
 }>;
 
@@ -26,8 +27,9 @@ const SHOWN_AGENTS = 3;
 export const leadSpendRowsOf = ({ spend }: Params): LeadSpendFigures => {
   const total = spendTextOf({ spentUsd: spend.runUsd }) ?? formatUsd(0);
   const totalLabel = spend.isForRequest ? 'This request' : 'This run';
+  const requestUsd = spend.isForRequest ? spend.runUsd : null;
   if (spend.runUsd - spend.ownUsd < CENT) {
-    return { chip: total, totalLabel, rows: [] };
+    return { chip: total, totalLabel, requestUsd, rows: [] };
   }
   const share = leadShareOf({ spend });
   const lead: LeadSpendRow = {
@@ -46,7 +48,7 @@ export const leadSpendRowsOf = ({ spend }: Params): LeadSpendFigures => {
   }));
   const rest = spent.slice(SHOWN_AGENTS);
   if (rest.length === 0) {
-    return { chip: total, totalLabel, rows: [lead, ...shown] };
+    return { chip: total, totalLabel, requestUsd, rows: [lead, ...shown] };
   }
   const more: LeadSpendRow = {
     key: 'more',
@@ -54,5 +56,5 @@ export const leadSpendRowsOf = ({ spend }: Params): LeadSpendFigures => {
     value: formatUsd(rest.reduce((sum, helper) => sum + helper.usd, 0)),
     isWarning: false,
   };
-  return { chip: total, totalLabel, rows: [lead, ...shown, more] };
+  return { chip: total, totalLabel, requestUsd, rows: [lead, ...shown, more] };
 };

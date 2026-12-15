@@ -1,7 +1,7 @@
 {
   "version": "0.31.10",
   "date": "2026-11-05",
-  "summary": "A run shows what it is doing right after the last step.",
+  "summary": "This release shows what a run is doing right after its last step.",
   "new": [],
   "groups": [
     {

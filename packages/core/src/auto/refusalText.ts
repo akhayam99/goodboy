@@ -7,7 +7,8 @@ export const AUTO_REFUSAL_TEXT = {
   depth_cap: 'Only the Lead of a conversation hands work over. An agent never delegates.',
   substep_cap: 'A substep never has its own. Answer it yourself.',
   empty_batch: 'The batch has no children.',
-  budget: 'This conversation reached its limit. Ask the user to raise the limit.',
+  budget:
+    'This conversation reached its limit, so nothing new starts. The app shows the user a control to raise it: say what is done and what waits.',
   already_yielded:
     'You already handed work over in this turn. End your turn now. The agents start when it is over.',
   not_deciding: 'This is not a turn you are answering in right now.',

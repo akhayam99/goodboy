@@ -1,17 +1,17 @@
 {
   "version": "0.45.1",
   "date": "2026-11-28",
-  "summary": "Home cards can be hidden, moved and resized, a workspace picks the language its agents answer in, and the needs-you count reads the same everywhere.",
+  "summary": "This release lets you hide, move and resize Home cards, and pick the language a workspace's agents answer in.",
   "new": [
     {
-      "title": "Hide, move and resize the Home cards",
+      "title": "Home card layout",
       "area": "app",
-      "copy": "Hide a Home card and bring it back from the Hidden row, drag a card to move it, or drag its corner to resize it."
+      "copy": "You can now hide a Home card and bring it back from the Hidden row, drag a card to move it, or drag its corner to resize it."
     },
     {
-      "title": "A language for your agents",
+      "title": "Agent language",
       "area": "agents",
-      "copy": "A workspace can pick the language its agents answer in, under Every run, Agents."
+      "copy": "A workspace can now pick the language its agents answer in, under Every run, Agents."
     }
   ],
   "groups": [

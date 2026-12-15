@@ -1,32 +1,32 @@
 {
   "version": "0.32.0",
   "date": "2026-11-09",
-  "summary": "A browser opens beside your session, the side slot keeps the drawer it replaced, and Auto picks the narrowest role that fits.",
+  "summary": "This release opens a browser beside your session, keeps the drawer the side slot replaced, and lets Auto pick the narrowest role that fits.",
   "new": [
     {
       "title": "A browser beside your session",
       "area": "sessions",
-      "copy": "Browser in the session tools opens a pane in the side slot, beside the work."
+      "copy": "You can now open Browser in the session tools to get a pane in the side slot, beside the work."
     },
     {
-      "title": "The Browser page and its tile",
+      "title": "Browser page",
       "area": "sessions",
-      "copy": "Browser in the sidebar opens one page with every tab of the workspace, grouped by session, then the pins of each project."
+      "copy": "You can now open Browser in the sidebar to see every tab of the workspace, grouped by session, then the pins of each project."
     },
     {
       "title": "Open servers and links in the browser",
       "area": "sessions",
-      "copy": "The port chip of a terminal tab and the port of a running Service open http://localhost:<port> in the session's browser, or show the tab already on that server."
+      "copy": "You can now click the port chip of a terminal tab or the port of a running Service to open it in the session's browser, or to show the tab already on that server."
     },
     {
       "title": "Browser profiles per workspace",
       "area": "sessions",
-      "copy": "On macOS 14 and later, sign-ins in one workspace never show in another: each workspace keeps its own cookies and site data."
+      "copy": "On macOS 14 and later, each workspace now keeps its own cookies and site data, so sign-ins in one workspace never show in another."
     },
     {
-      "title": "Hidden tabs sleep, and four stay live",
+      "title": "Sleeping tabs",
       "area": "sessions",
-      "copy": "A tab hidden for 10 minutes closes its page and frees the memory."
+      "copy": "A tab hidden for 10 minutes now closes its page and frees the memory, and keeps its address and title in the list."
     }
   ],
   "groups": [

@@ -1,32 +1,32 @@
 {
   "version": "0.51.0",
   "date": "2026-12-05",
-  "summary": "One initiative level sets how far the Lead goes on its own, you can add your own providers and agents, and tools can sit under the page.",
+  "summary": "This release adds one initiative level from 1 to 5 for how far the Lead goes on its own, and lets you add your own providers and agents.",
   "new": [
     {
-      "title": "One initiative level from 1 to 5",
+      "title": "Initiative levels",
       "area": "agents",
-      "copy": "One Initiative chip on the Lead page and on Start replaces the Stops, Edits and Asks chips."
+      "copy": "You can now set how far the Lead goes on its own with one Initiative chip on the Lead page and on Start, which replaces the Stops, Edits and Asks chips."
     },
     {
-      "title": "Choose when a run may merge",
+      "title": "Merging permission",
       "area": "settings",
-      "copy": "Settings › Permissions has What a goal may reach, with one Merging row: when the goal or the workflow says so, never, or once reviews and checks pass."
+      "copy": "You can now choose when a run may merge in Settings › Permissions: when the goal or the workflow says so, never, or once reviews and checks pass."
     },
     {
-      "title": "Add a provider with your own key",
+      "title": "Custom providers",
       "area": "providers",
-      "copy": "Add a provider takes a name, an address and a key."
+      "copy": "You can now add a provider with your own key."
     },
     {
-      "title": "Run an agent of your choice",
+      "title": "Custom agents",
       "area": "providers",
-      "copy": "Agents you run adds any agent that speaks the Agent Client Protocol, from its command and arguments, or from a ready preset."
+      "copy": "You can now run any agent that speaks the Agent Client Protocol, from its command or a ready preset."
     },
     {
       "title": "Tools under the page",
       "area": "app",
-      "copy": "Drag a dock tab to the foot of the page to keep the tool under it, on any page, up to two side by side."
+      "copy": "You can now drag a dock tab to the foot of the page to keep the tool under it, up to two side by side."
     }
   ],
   "groups": [

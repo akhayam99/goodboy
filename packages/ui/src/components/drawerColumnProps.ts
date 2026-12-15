@@ -1,7 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 import type { DockGridSpec } from '../dockGridSpec';
 import type { DrawerPlacement, DrawerSizing } from '../drawerGeometry';
-import type { SheetEdge } from '../sheet';
 
 export type DrawerColumnFrame = 'sheet' | 'none';
 
@@ -22,7 +21,6 @@ export type DrawerColumnProps = {
   readonly sizing?: DrawerSizing;
   readonly placement?: DrawerPlacement;
   readonly frame?: DrawerColumnFrame;
-  readonly sheetEdge?: Exclude<SheetEdge, 'pushed'>;
   readonly hasRightInset?: boolean;
   readonly isParked?: boolean;
   readonly className?: string;

@@ -1,7 +1,7 @@
 {
   "version": "0.15.2",
   "date": "2026-10-02",
-  "summary": "Codex agents can run the newest Sol model, and the workflow builder and Studio list steps top down, step 1 first.",
+  "summary": "This release adds a new GPT model for Codex agents and lists workflow steps from the top, step 1 first.",
   "new": [
     {
       "title": "GPT-6.1 Sol on Codex",

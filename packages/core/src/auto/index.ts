@@ -38,6 +38,7 @@ export {
   autoBudgetLabel,
   autoBudgetPromptLine,
   autoBudgetUsedUsd,
+  isAutoBudgetLow,
   autoRemainingForGates,
   autoTreeSpendOf,
   capTextOf,

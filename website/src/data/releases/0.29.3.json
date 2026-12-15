@@ -1,7 +1,7 @@
 {
   "version": "0.29.3",
   "date": "2026-10-30",
-  "summary": "Runs and agents read like a person wrote them, every agent shows its model by name, and every failure links to its transcript.",
+  "summary": "This release makes runs and agents read like a person wrote them, shows every agent's model by name, and links every failure to its transcript.",
   "new": [],
   "groups": [
     {

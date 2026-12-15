@@ -69,7 +69,7 @@ Below is the full index. Other docs and agents use it to find their way.
 - [FEATURES.md](../FEATURES.md): when you want the main features in task order.
   Each entry links to its focused page in [features](features/).
 - [DESIGN.md](../DESIGN.md): when you are judging whether a screen or flow
-  is right, against the three questions and the north star.
+  is right, against the three questions.
 - [AGENTS.md](../AGENTS.md): when you are an agent about to write code here.
   It has the minimum you need to remember and the list of patterns you
   must not use.
@@ -324,6 +324,10 @@ only when your task reaches the case it covers.
   [backup](architecture/backup.md),
   [artifact frames](architecture/artifact-frames.md) and
   [untrusted text](architecture/untrusted-text.md).
+- [privacy/meetings-copy.md](privacy/meetings-copy.md): when you write or
+  change a string a person reads while a call is transcribed, or after it.
+- [recipes/drawer-studio-page.md](recipes/drawer-studio-page.md): when you add
+  a page, a studio or a right drawer.
 - [rust.md](rust.md): when you write or review Rust under `src-tauri`, like
   command errors, the one clock, or the shape of a wire struct.
 - [keyboard.md](keyboard.md): when you add a contextual shortcut, or change

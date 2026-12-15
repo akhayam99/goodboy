@@ -1,12 +1,12 @@
 {
   "version": "0.43.0",
   "date": "2026-11-26",
-  "summary": "Pick an element on the page for your agent, keep all five tools in the dock at once, and let a paired phone decide, start and merge with the rights you give it.",
+  "summary": "This release lets you pick an element on the page for your agent, keep all five tools in the dock at once, and give a paired phone its own rights.",
   "new": [
     {
-      "title": "Pick an element and add it to your message",
+      "title": "Element picker",
       "area": "app",
-      "copy": "Select an element in the Browser address row, or press ⌘⇧C, then click the element you mean."
+      "copy": "You can now select an element in the Browser address row, or press ⌘⇧C, then click the element you mean."
     },
     {
       "title": "Page errors in their own tab",
@@ -14,14 +14,14 @@
       "copy": "A red count shows in the Browser address row only while the page has an error."
     },
     {
-      "title": "Scripts and Ask dock like every tool",
+      "title": "Scripts and Ask in the dock",
       "area": "app",
-      "copy": "Scripts and Ask open as cells of the dock beside Terminal, Browser and Monitor."
+      "copy": "Scripts and Ask now open as cells of the dock beside Terminal, Browser and Monitor."
     },
     {
-      "title": "Phones with their own rights",
+      "title": "Phone rights",
       "area": "settings",
-      "copy": "A paired phone can answer questions, approve plans, answer permission asks, raise limits, and stop or continue a run."
+      "copy": "A paired phone can now answer questions, approve plans, answer permission asks, raise limits, and stop or continue a run."
     }
   ],
   "groups": [

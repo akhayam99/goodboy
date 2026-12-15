@@ -167,7 +167,8 @@
   color: var(--t1);
 }
 
-.prose a {
+.prose a,
+.cpDate a {
   color: var(--t1);
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
@@ -175,7 +176,8 @@
   transition: text-decoration-color 0.16s;
 }
 
-.prose a:hover {
+.prose a:hover,
+.cpDate a:hover {
   text-decoration-color: var(--t1);
 }
 

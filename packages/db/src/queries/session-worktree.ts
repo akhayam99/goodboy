@@ -57,7 +57,7 @@ type ListSessionMountsParams = {
   readonly sessionId: SessionId;
 };
 
-type ListRemovedMountsParams = {
+type ListDetachedMountsParams = {
   readonly db: Database;
   readonly sessionIds: ReadonlyArray<SessionId>;
 };
@@ -216,7 +216,7 @@ export const getSessionMount = async ({
 export const listSessionMounts = async ({
   db,
   ...scope
-}: ListSessionMountsParams | ListRemovedMountsParams): Promise<ReadonlyArray<SessionMount>> => {
+}: ListSessionMountsParams | ListDetachedMountsParams): Promise<ReadonlyArray<SessionMount>> => {
   if ('sessionIds' in scope) {
     if (scope.sessionIds.length === 0) {
       return [];
@@ -224,7 +224,7 @@ export const listSessionMounts = async ({
     const placeholders = scope.sessionIds.map(() => '?').join(', ');
     const removed = await db.select<SessionWorktreeRow>(
       `SELECT * FROM session_worktrees
-       WHERE session_id IN (${placeholders}) AND is_attached = 0 AND disk_state = 'removed'
+       WHERE session_id IN (${placeholders}) AND is_attached = 0
        ORDER BY session_id, parallel_index, created_at, id`,
       scope.sessionIds,
     );

@@ -203,6 +203,21 @@ describe('treeSpend', () => {
     });
   });
 
+  it('keeps what a stopped child spent so far when it reports no cost', async () => {
+    const world = await makeAutoWorld({ capUsd: 50 });
+    await world.scheduler.admit(
+      batchInput({ children: [childInput({ key: 'a', role: 'implementer' })] }),
+    );
+    await run({ world, key: 'a' });
+    await spendLive({ world, key: 'a', usd: 4.25 });
+    await settle({ world, key: 'a', costUsd: null });
+    expect(await requireSpend({ world })).toMatchObject({
+      settledUsd: 4.25,
+      liveUsd: 0,
+      remainingUsd: 45.75,
+    });
+  });
+
   it('reads an old reservation held for a running child as nothing held', async () => {
     const world = await makeAutoWorld({ capUsd: 5 });
     await world.scheduler.admit(

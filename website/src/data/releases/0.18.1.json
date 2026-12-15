@@ -1,17 +1,17 @@
 {
   "version": "0.18.1",
   "date": "2026-10-05",
-  "summary": "The Files tab gets a changed-files tree with reading progress, filters and keys, and you can comment on a whole file.",
+  "summary": "This release adds a changed-files tree to the Files tab, with reading progress, filters and keys, and lets you comment on a whole file.",
   "new": [
     {
       "title": "Changed files tree",
       "area": "review",
-      "copy": "The Files tab lists the changed files as a tree beside the code, folders first, with a progress ring on each folder that fills as you mark its files Viewed."
+      "copy": "The Files tab now lists the changed files as a tree beside the code, folders first, with a progress ring on each folder that fills as you mark its files Viewed."
     },
     {
       "title": "Comment on a whole file",
       "area": "review",
-      "copy": "Every file header, and its row in the tree, has Comment on file."
+      "copy": "Every file header, and its row in the tree, now has Comment on file."
     }
   ],
   "groups": [

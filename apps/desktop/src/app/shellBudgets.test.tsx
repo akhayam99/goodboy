@@ -52,6 +52,7 @@ let useAppStore: StoryStore;
 
 beforeAll(async () => {
   useAppStore = await importStore();
+  await import('../store/runtime/auto/startAutoRuntime');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 type Counts = ReadonlyMap<string, number>;

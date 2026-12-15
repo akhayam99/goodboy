@@ -228,3 +228,31 @@ describe('StageSurfaces mounting', () => {
     expect(probeLog.unmounts[c] ?? 0).toBe(0);
   });
 });
+
+describe('StageSurfaces sheets', () => {
+  it('marks the wrapper as cell-owned and gives each pane its own group with two sessions', async () => {
+    const [a, b] = ids;
+    if (a === undefined || b === undefined) {
+      throw new Error('the board seed needs two sessions');
+    }
+    render(viewOf({ tree: row(leaf({ id: a }), leaf({ id: b })), activeId: a, shown: [a, b] }));
+    await screen.findAllByRole('group');
+
+    expect(document.querySelectorAll('[data-stage-cells]')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-pane-cell]')).toHaveLength(2);
+    expect(screen.getAllByRole('group')).toHaveLength(2);
+  });
+
+  it('leaves the wrapper unmarked with one session', async () => {
+    const [a] = ids;
+    if (a === undefined) {
+      throw new Error('the board seed needs a session');
+    }
+    render(viewOf({ tree: null, activeId: a, shown: [a] }));
+    await screen.findByTestId(`probe-${a}`);
+
+    expect(document.querySelector('[data-stage-cells]')).toBeNull();
+    expect(document.querySelector('[data-pane-cell]')).toBeNull();
+    expect(document.querySelector('[data-pane-solo]')).not.toBeNull();
+  });
+});

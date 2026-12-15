@@ -1,7 +1,7 @@
 {
   "version": "0.50.2",
   "date": "2026-12-05",
-  "summary": "Answer a question where it shows, read each meeting's state on the calendar, and see the model behind every reply in one line.",
+  "summary": "This release lets you answer a question where it shows, and shows each meeting's state on the calendar.",
   "new": [],
   "groups": [
     {

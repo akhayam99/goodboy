@@ -1,7 +1,7 @@
 {
   "version": "0.31.11",
   "date": "2026-11-05",
-  "summary": "Commits on your machine go up before anything else.",
+  "summary": "This release makes commits on your machine go up before anything else.",
   "new": [],
   "groups": [
     {

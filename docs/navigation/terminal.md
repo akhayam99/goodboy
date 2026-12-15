@@ -46,8 +46,10 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   workspace, from every session and the workspace folder (`dockTerminalsOf`), then `+`
   (`TerminalNewTab`, in the folder of the page). A merged cell draws the same terminal
   tabs in its own strip, beside Browser and Ask (`DockGridCell.tabNode`, `tabAdd`). The
-  strip is the only row: no tool row stacks under the head, and the folder chip and the
-  Run menu sit at the head's end, before More and Close.
+  strip is the only row: no tool row stacks under the head, and the folder chip sits at
+  the head's end, before More and Close. **Run** is not in the head: it floats in the
+  bottom-right corner of the terminal body (`data-terminal-run` in `TerminalDrawerBody`), and the
+  body keeps a `section` of padding under the shell so the button never covers a prompt.
 - **The strip shrinks like a browser.** The head measures its free width
   (`TerminalDockHead`, `useElementWidth`) and every tab takes one even width from
   `terminalTabWidthOf`: 160px down to a 64px floor that holds only the dot and the
@@ -67,9 +69,11 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   (`terminalLiveFeed`, read by `useTerminalLive`); it runs while a reader is mounted and
   stops with none. A port opens through `openWebLink`, in the Goodboy browser unless
   the links setting says otherwise.
-- The scope chip is `TerminalScopePicker`, a combobox named `Terminal folder` (at most 10rem wide): the
-  project, then the branch in mono (the project truncates first), never the worktree
-  folder hash. A small info dot on it counts the running shells of other sessions
+- The scope chip is `TerminalScopePicker`, a combobox named `Terminal folder` (at most 26% of the
+  head, so the tabs and `+` keep the room): the last segment of the branch in mono
+  (`scopeNamesOf`), cut with an ellipsis when it is still long. Its tooltip names the
+  project, the whole branch and the folder; its menu lists each place in full. It never
+  shows the worktree folder hash. A small info dot on it counts the running shells of other sessions
   (`elsewhereNoteOf`, the dot's label, for example `1 shell running in other
 sessions`).
 - Its menu names each place `project · branch`: this session's worktrees (an info dot
@@ -80,8 +84,8 @@ sessions`).
   strip of worktree tabs: the menu is the switch.
 - The menu's `Elsewhere` group names the running shells of other sessions by session,
   project and branch; a pick remembers that folder for the session and opens it
-  (`pickElsewhereShell`), so the shell shown is the one picked. A Run menu ends
-  the row (`TerminalRunMenu`: a pick opens a tab in the chip's folder and types
+  (`pickElsewhereShell`), so the shell shown is the one picked. The Run menu
+  (`TerminalRunMenu`, in the body corner: a pick opens a tab in the chip's folder and types
   the command, `scriptCommandOf`, and starts a run in `terminalRuns`, `startScriptRun`).
 - **A run** watches its terminal (`useTerminalRunWatch`, on the one `terminal_list_live` feed
   and the monitor snapshot, no poll of its own). The first listener of its process tree

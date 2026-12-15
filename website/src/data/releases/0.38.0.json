@@ -1,17 +1,17 @@
 {
   "version": "0.38.0",
   "date": "2026-11-16",
-  "summary": "Work folds into Runs: every new run in a session has a Lead that plans the job and starts the agents it needs.",
+  "summary": "This release gives every new run a Lead that plans the job and starts the agents it needs.",
   "new": [
     {
-      "title": "Every new run has a Lead",
+      "title": "Lead on every run",
       "area": "agents",
-      "copy": "Write what you want done in Start a run and press Start."
+      "copy": "You can now write what you want done in Start a run and press Start."
     },
     {
       "title": "Start a run on a branch",
       "area": "sessions",
-      "copy": "The Start a run field has a Branch chip with the session's branches."
+      "copy": "You can now pick a branch for a run with the Branch chip in Start a run."
     }
   ],
   "groups": [

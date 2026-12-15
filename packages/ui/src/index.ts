@@ -5,7 +5,7 @@ export { StudioSlotContext } from './studioSlotContext';
 export { ShellDockContext } from './shellDockContext';
 export type { ShellDock } from './shellDockContext';
 export { DOCK_FOCUS_DETAIL, DOCK_FOCUS_PAGE } from './dockGridSpec';
-export { DockCellContext } from './dockCellContext';
+export { DockCellContext, DockPanelHostContext, useDockPanelMenuClaim } from './dockApi';
 export type { DockGridCell, DockGridMove, DockGridSpec, DockGridSplit } from './dockGridSpec';
 export { dockSplitKeyOf } from './dockSplitKeyOf';
 export { useDockIntake } from './useDockIntake';

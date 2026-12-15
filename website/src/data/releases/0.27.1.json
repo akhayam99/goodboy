@@ -1,7 +1,7 @@
 {
   "version": "0.27.1",
   "date": "2026-10-17",
-  "summary": "Every start reads one verb, a finished orchestrated run takes a hint to keep going, and a question opens the agent that asked it.",
+  "summary": "This release gives every start one verb and lets you send a hint to keep a finished orchestrated run going.",
   "new": [],
   "groups": [
     {

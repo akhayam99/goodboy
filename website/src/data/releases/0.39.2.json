@@ -1,17 +1,17 @@
 {
   "version": "0.39.2",
   "date": "2026-11-17",
-  "summary": "A comment that asks for a rework becomes a run, the Lead hears changes to a waiting plan, and every action answers where you clicked.",
+  "summary": "This release lets a comment that asks for a rework start a run, and lets the Lead close what it no longer needs.",
   "new": [
     {
       "title": "Start a run from a comment",
       "area": "review",
-      "copy": "A comment that asks for a rework offers Start a run next to Reply."
+      "copy": "You can now start a run from a comment that asks for a rework."
     },
     {
-      "title": "The Lead closes what it no longer needs",
+      "title": "Lead closing agents and plans",
       "area": "agents",
-      "copy": "The Lead can close an agent, skip it or discard it, and does the same with a plan."
+      "copy": "The Lead can now close an agent, skip it or discard it, and do the same with a plan."
     }
   ],
   "groups": [

@@ -1,7 +1,7 @@
 {
   "version": "0.59.1",
   "date": "2026-12-15",
-  "summary": "A toast keeps to its corner when the message field beside it leaves room.",
+  "summary": "This release keeps toasts in their corner while you type.",
   "new": [],
   "groups": [
     {

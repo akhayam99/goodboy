@@ -1,27 +1,27 @@
 {
   "version": "0.15.5",
   "date": "2026-10-03",
-  "summary": "Settings open on a home, each workspace sets which providers it runs on, finished runs fold into one row, and one composer and selection bar work everywhere.",
+  "summary": "This release adds a Settings home, a provider order for each workspace, and finished runs that fold into one row.",
   "new": [
     {
       "title": "Settings home",
       "area": "settings",
-      "copy": "Settings, its footer button, Cmd+, and the palette open on a home with App, Workspace, Providers & models and Integrations as cards, each page with its status."
+      "copy": "Settings, its footer button, Cmd+, and the palette now open on a home with App, Workspace, Providers & models and Integrations as cards, each page with its status."
     },
     {
       "title": "Provider order and Auto",
       "area": "providers",
-      "copy": "Providers in Defaults is one ordered list where each provider is On, Backup only or Off."
+      "copy": "Providers in Defaults is now one ordered list where each provider is On, Backup only or Off."
     },
     {
       "title": "Pause, resume and skip",
       "area": "workflows",
-      "copy": "Pause lets the step in flight finish and starts nothing new."
+      "copy": "You can now pause a run: Pause lets the step in flight finish and starts nothing new."
     },
     {
-      "title": "Fix diff notes with one agent per note",
+      "title": "Fix for diff notes",
       "area": "review",
-      "copy": "A note in the diff offers Fix, Close note and Delete, and the toolbar offers Fix N notes."
+      "copy": "A note in the diff now offers Fix, Close note and Delete, and the toolbar offers Fix N notes."
     }
   ],
   "groups": [

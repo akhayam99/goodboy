@@ -1,7 +1,7 @@
 {
   "version": "0.51.3",
   "date": "2026-12-06",
-  "summary": "A workspace opens at once, the session name takes you to the Overview, and the calendar list opens under its button.",
+  "summary": "This release opens your workspace straight away and puts the calendar list under its button.",
   "new": [],
   "groups": [
     {

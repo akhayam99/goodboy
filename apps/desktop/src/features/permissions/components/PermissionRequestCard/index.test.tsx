@@ -340,7 +340,9 @@ describe('PermissionRequestCard', () => {
       );
 
     const settle = () => {
-      vi.advanceTimersByTime(401);
+      act(() => {
+        vi.advanceTimersByTime(401);
+      });
     };
 
     beforeEach(() => {
@@ -362,12 +364,11 @@ describe('PermissionRequestCard', () => {
       expect(screen.queryByText(/is on$/)).toBeNull();
     });
 
-    it('ignores a press in the first 400ms after the ask changes, then allows', async () => {
+    it('shows the buttons disabled in the first 400ms after the ask changes, then allows', async () => {
       renderDocked();
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
-      });
-      expect(allowAndContinueMock).not.toHaveBeenCalled();
+      expect(
+        screen.getByRole('button', { name: 'Allow and continue' }).hasAttribute('disabled'),
+      ).toBe(true);
       settle();
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
@@ -413,5 +414,85 @@ describe('PermissionRequestCard', () => {
       expect.objectContaining({ title: "Couldn't answer the Bash request" }),
     );
     expect(screen.getByRole('button', { name: 'Allow and continue' })).toBeDefined();
+  });
+
+  it('shows the pressed button as pending at once, disables the rest and ignores a second click', async () => {
+    let finish: () => void = () => undefined;
+    allowAndContinueMock.mockImplementationOnce(
+      () =>
+        new Promise<undefined>((done) => {
+          finish = () => done(undefined);
+        }),
+    );
+    render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    const allow = screen.getByRole('button', { name: 'Allow and continue' });
+    await act(async () => {
+      fireEvent.click(allow);
+      fireEvent.click(allow);
+    });
+    expect(allow.getAttribute('aria-busy')).toBe('true');
+    expect(
+      screen.getByRole('button', { name: 'Always allow "pnpm test"' }).hasAttribute('disabled'),
+    ).toBe(true);
+    expect(screen.getByRole('button', { name: 'Deny' }).hasAttribute('disabled')).toBe(true);
+    expect(allowAndContinueMock).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      finish();
+    });
+  });
+
+  it('collapses to a quiet line naming what was allowed once the answer lands', async () => {
+    render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
+    });
+    screen.getByText('Allowed: pnpm test --filter ledger-core');
+    expect(screen.queryByRole('button', { name: 'Allow and continue' })).toBeNull();
+  });
+
+  it('lets you retry after a failed answer', async () => {
+    allowAndContinueMock.mockRejectedValueOnce(new Error('database is locked'));
+    render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
+    });
+    const retry = screen.getByRole('button', { name: 'Allow and continue' });
+    expect(retry.getAttribute('aria-busy')).toBeNull();
+    await act(async () => {
+      fireEvent.click(retry);
+    });
+    expect(allowAndContinueMock).toHaveBeenCalledTimes(2);
+    screen.getByText('Allowed: pnpm test --filter ledger-core');
+  });
+
+  it('names a file edit by its path and clips a long command to one line', async () => {
+    render(
+      <PermissionRequestCard
+        item={makeItem({
+          over: { toolName: 'Edit', input: { file_path: '/repo/src/refund.ts' } },
+        })}
+        sessionId={SESSION_ID}
+        agentId={AGENT_ID}
+      />,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
+    });
+    screen.getByText('Allowed: /repo/src/refund.ts');
+    cleanup();
+    const long = `gh api graphql -f query='${'x'.repeat(120)}'\nsecond line`;
+    render(
+      <PermissionRequestCard
+        item={makeItem({ over: { input: { command: long } } })}
+        sessionId={SESSION_ID}
+        agentId={AGENT_ID}
+      />,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
+    });
+    const line = screen.getByText(/^Allowed: gh api graphql/);
+    expect(line.textContent?.endsWith('…')).toBe(true);
+    expect(line.textContent).not.toContain('\n');
   });
 });

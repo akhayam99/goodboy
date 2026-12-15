@@ -1,7 +1,7 @@
 {
   "version": "0.31.9",
   "date": "2026-11-05",
-  "summary": "The branch page says each thing once.",
+  "summary": "This release makes the branch page say each thing once, with the tabs as the one way around a branch.",
   "new": [],
   "groups": [
     {

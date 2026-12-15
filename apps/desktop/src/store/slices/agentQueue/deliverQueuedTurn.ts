@@ -8,6 +8,7 @@ import { isTranscriptOwnedTurnError } from '../../../features/chat/turn-errors';
 import { ReportedError, isReportedError } from '../notifications/reportedError';
 import { turnRefusalMessage } from '../turn/refusal/turnRefusalMessage';
 import { turnRefusalOf } from '../turn/refusal/turnRefusalOf';
+import { scheduleRedrain } from './scheduleRedrain';
 import { persistAgentQueue, readAgentQueue, writeAgentQueue } from './queueStore';
 import { QUEUE_DELIVERY_PREFIX } from './QUEUE_DELIVERY_PREFIX';
 import type { AgentQueueHold, AgentQueuedTurn, GetFn, QueuedTurnDelivery, SetFn } from './types';
@@ -65,6 +66,23 @@ export const deliverQueuedTurn = async ({
       ],
     });
     await persistAgentQueue({ get, agentId });
+  };
+  const requeue = async (): Promise<void> => {
+    const current = readAgentQueue({ get, agentId });
+    const waiting: AgentQueuedTurn = {
+      ...turn,
+      status: 'queued',
+      isDirect: false,
+      writtenTexts,
+      isTextShown: false,
+    };
+    const isKept = current.some((item) => item.id === turn.id);
+    const queue = isKept
+      ? current.map((item) => (item.id === turn.id ? waiting : item))
+      : [waiting, ...current];
+    writeAgentQueue({ set, agentId, queue });
+    await persistAgentQueue({ get, agentId });
+    scheduleRedrain({ get, sessionId, agentId, itemId: turn.id });
   };
   const markWriting = async (): Promise<void> => {
     const textsBefore = writtenTexts;
@@ -125,6 +143,10 @@ export const deliverQueuedTurn = async ({
         void accept();
       },
     });
+    if (result.isChildBusy === true && !isAccepted) {
+      await requeue();
+      return { isDelivered: turn.isDirect === true, failure: null, isQueued: true };
+    }
     const refusal = turnRefusalOf({ result });
     if (refusal !== null && !isAccepted) {
       await hold({ reason: turnRefusalMessage({ refusal }) });

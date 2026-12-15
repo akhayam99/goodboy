@@ -1,17 +1,17 @@
 {
   "version": "0.31.14",
   "date": "2026-11-08",
-  "summary": "Auto decides on every child that comes back, continues, messages or stops its children, and you can message an Auto child.",
+  "summary": "This release lets Auto decide on every child that comes back, and lets you message an Auto child.",
   "new": [
     {
-      "title": "Auto children return a report and one request",
+      "title": "Auto child returns",
       "area": "agents",
-      "copy": "A child of Auto that can't finish does what it can and returns its report with one request: a shell, a writer, another role, a decision or you."
+      "copy": "A child of Auto that can't finish now does what it can and returns its report with one request: a shell, a writer, another role, a decision or you."
     },
     {
-      "title": "Auto continues, messages and stops its children",
+      "title": "Messages and stops for Auto children",
       "area": "agents",
-      "copy": "Auto can continue a child with new instructions, send it a message that runs as its next turn, or stop it."
+      "copy": "Auto can now continue a child with new instructions, send it a message that runs as its next turn, or stop it."
     }
   ],
   "groups": [

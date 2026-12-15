@@ -74,8 +74,8 @@ period on a title, one form for a settings path and a key).
 - **Invite, don't disclaim.** Try it on real work, open an issue when
   something feels off. No list of what is missing, no "not yet", no
   verification status.
-- **The license is one line.** Name it, link it, stop. Goodboy is source
-  available, never "open source".
+- **The license is one line.** Name it, link it, stop. Goodboy is open
+  source under the MIT license.
 
 ## Headings
 
@@ -119,18 +119,6 @@ period on a title, one form for a settings path and a key).
 The home page is the reference. Copy for a new section reads like the copy
 next to it.
 
-- **The hero names what Goodboy is.** The title reads "The agentic development
-  environment" and "for your coding agents", one per line, with no full stop.
-  The eyebrow above carries the motto, "Your subscription, our harness". The
-  lead under it says where it runs and what you do with it.
-- **A film chapter has a sentence heading and a short lead.** The heading is
-  the whole beat in one sentence ("Testers and a reviewer check the work
-  before it reaches you"). The lead adds who does it and what you do, in one
-  or two sentences ("A Resolver reads the comment, pushes the fix and drafts
-  the reply. You read it and send it.").
-- **Short beats only at the edges.** The opener and the close may be short
-  spoken lines ("Time and tokens matter", "Save them"). A line used once on the
-  page does not come back in the close.
 - **The reassurance sits next to the action.** "Free on macOS and Linux"
   belongs beside the download button, where the cursor already is.
 - **One link per section, and no repeats.** The hero has no second call to
@@ -150,19 +138,36 @@ The contract Goodboy reads (headings, the one-way paragraph, the hidden meta,
 the length caps and the lint) is [release-command.md](release-command.md) →
 Format. This section is how the words read.
 
-- **The opening line is one sentence about what you can now do.** Not three
-  clauses stitched together for rhythm. "You can clean every leftover from one
-  list in Storage, and branches and tabs now drag straight into the dock."
-- **An entry title names a capability a user can name**, as a verb and an
-  object or a plain name. Objects do not tell, know, feel or remember: "Pull
-  requests carry the queued check state", not "The pull request tells the
-  truth".
-- **An entry says what you can do now.** Second person, present tense, the
-  point in the first sentence, one or two short paragraphs. The headline entry
-  may take a third.
-- **A fix is one line about what works now.** "Goodboy opens straight to your
-  board on every launch." Never the cause, the mechanism, how long it lasted
-  or who it hit. The internals belong in the issue tracker.
+Release notes speak as the team that makes Goodboy: "we" decide and explain,
+"you" get the result. The voice is confident and plain, with no greeting, no
+sign-off and no jokes. Most of an entry reads like a list you scan; the voice
+shows in the opening sentence and in the odd line on why.
+
+- **The opening sentence names the main change.** Start with "This release",
+  say the one or two things that matter most and stop. It is never an index of
+  every entry.
+- **An entry title is the feature's name.** A noun phrase a user would search
+  for, like "Translucent window" or "Agent permissions by role". Not a
+  sentence, not a metaphor, and never an object that acts ("Agents wear a calm
+  tone by role").
+- **An entry opens on what you can do now.** "You can now ...", or what is now
+  true for you: "Every agent now gets ...". Two sentences, three for the main
+  entry of the release.
+- **Say why only when it isn't obvious.** One "we" sentence on what we wanted
+  for you, usually only in the main entry: "We wanted Goodboy to sit on your
+  desktop instead of covering it." The why is the intent, never what broke
+  inside. A "we wanted" on every entry reads like a press release.
+- **A fix names what you saw go wrong, in the past tense.** Start with
+  "Fixed", then the symptom on screen: "Fixed toasts leaving the bottom corner
+  when there was room for them." Write "Fixed an issue where" only when the
+  sentence needs it. One fix per line. Never the cause, the mechanism, how
+  long it lasted or who it hit. The internals belong in the issue tracker.
+- **The words on the screen, never ours.** Name what the user sees. No
+  internal name for a role, a step or a part of the app ("the scribe", "a
+  helper", "plan code").
+- **A patch stays short.** Two or three entries at most, the rest are `Fixed`
+  lines. A small visible tweak (a dot, a color, how a count looks) is never an
+  entry.
 - **What stays out.** Anything a user cannot see: refactors, tests, CI,
   tooling, docs, file or store layout, renames, performance nobody can feel,
   and what the previous release already said. File paths, function, module,
@@ -171,6 +176,15 @@ Format. This section is how the words read.
   entry.
 - **Several small changes on one screen** become one `Fixed` line that names
   the screen.
+
+| Part    | Before                                                                                                                                                      | After                                                                                                                                                                         |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Opening | The Lead updates the pull request you already have, shows what it is doing in the chat, reports read cleanly, and any ongoing call can be transcribed.      | This release keeps the Lead on the pull request you already have, and shows you what it's doing while you wait.                                                               |
+| Title   | One set of rights per agent role                                                                                                                            | Agent permissions by role                                                                                                                                                     |
+| Entry   | Each agent role has one list of what it may do, and every step follows it. The scribe can update the pull request title and body and answer review threads. | Every agent now gets only the permissions its job needs. The one that writes the payments-api pull request description can answer reviewers, but it can't edit files or push. |
+| Why     | Click the drop in the top bar and the sidebar, the bars and the menus let your desktop show through.                                                        | We wanted Goodboy to sit on your desktop instead of covering it. Click the drop in the top bar and the sidebar, bars and menus let your wallpaper through.                    |
+| Fix     | A toast stays in the bottom corner unless the message field below it would be covered.                                                                      | Fixed toasts leaving the bottom corner when there was room for them.                                                                                                          |
+| Fix     | Pull requests in ledger-core show the queued check state.                                                                                                   | Fixed ledger-core pull requests not showing their queued checks.                                                                                                              |
 
 ## Commits and pull requests
 
@@ -203,7 +217,7 @@ read.
 - Em dashes and en dashes.
 - A competitor's name, a real company or person in an example (mock names
   only: Harborline, Northwind, Acme, Cascadia, ledger-core, notify-relay,
-  payments-api), or "open source" for Goodboy.
+  payments-api).
 - A fact nobody checked.
 
 ## Examples
@@ -218,4 +232,4 @@ read.
 | Your tools. Your keys.                                                                                  | Connect the tools you work in and the coding agents you already pay for                             |
 | It runs on your machine, against your repos.                                                            | Free on macOS and Linux.                                                                            |
 | Why a monthly cap does not stop a runaway session                                                       | Why a monthly cap doesn't stop a runaway session                                                    |
-| Five of seven launches used to show an empty window. Every database call ran on the thread that paints. | Goodboy opens straight to your board on every launch.                                               |
+| Five of seven launches used to show an empty window. Every database call ran on the thread that paints. | Fixed the window opening empty at launch.                                                           |

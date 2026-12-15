@@ -1,17 +1,17 @@
 {
   "version": "0.48.2",
   "date": "2026-12-02",
-  "summary": "A transcript ends by itself when the call is over, Pause me keeps your voice out, and Push and Open pull request can be stopped.",
+  "summary": "This release ends a transcript by itself when the call is over, adds Pause me to keep your voice out, and lets you stop a push or a pull request.",
   "new": [
     {
-      "title": "A transcript ends when the call is over",
+      "title": "Transcript ending with the call",
       "area": "app",
-      "copy": "The transcript stops by itself once the meeting is over, when your next call starts, or after 20 minutes with nothing written, and the text is kept."
+      "copy": "A transcript now stops by itself once the meeting is over, when your next call starts, or after 20 minutes with nothing written, and the text is kept."
     },
     {
-      "title": "Pause me keeps your voice out",
+      "title": "Pause me",
       "area": "app",
-      "copy": "Pause me on the call chip keeps your own voice out of the transcript while the call goes on being written."
+      "copy": "You can now press Pause me on the call chip to keep your own voice out of the transcript while the call is still written."
     }
   ],
   "groups": [

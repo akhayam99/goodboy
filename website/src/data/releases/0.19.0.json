@@ -1,27 +1,27 @@
 {
   "version": "0.19.0",
   "date": "2026-10-05",
-  "summary": "Activity reads newest first and says who did the work, plans open beside the planner and take comments, and the Files tab keeps its place.",
+  "summary": "This release makes Activity read newest first and say who did the work, and opens plans beside the Planner so you can comment on them.",
   "new": [
     {
-      "title": "Activity reads newest first",
+      "title": "Newest-first Activity",
       "area": "sessions",
-      "copy": "The feed reads up like a git graph: the newest row on top, the steps of a run above the run row, and the clock never rising as you go down."
+      "copy": "Activity now reads like a git graph: the newest row on top, the steps of a run above the run row, and the clock never rising as you go down."
     },
     {
-      "title": "Who did the work on every row",
+      "title": "Role and model on every row",
       "area": "sessions",
-      "copy": "Each agent row starts with its role as a small icon, and a workflow row with an icon of its own."
+      "copy": "Each agent row now starts with its role as a small icon, and a workflow row has an icon of its own."
     },
     {
-      "title": "Plans open beside the planner",
+      "title": "Plans beside the Planner",
       "area": "artifacts",
-      "copy": "In the planner's chat and in its Brief, a plan is one row as wide as the page, with its version, its state and Run plan."
+      "copy": "In the Planner's chat and in its Brief, a plan is now one row as wide as the page, with its version, its state and Run plan."
     },
     {
       "title": "Comments on a plan",
       "area": "artifacts",
-      "copy": "Point at a part, a heading, a paragraph or a few selected words of a plan and leave a comment, on the Artifacts page or in the drawer."
+      "copy": "You can now point at a heading, a paragraph or a few selected words of a plan and leave a comment, on the Artifacts page or in the drawer."
     }
   ],
   "groups": [

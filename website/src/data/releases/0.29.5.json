@@ -1,7 +1,7 @@
 {
   "version": "0.29.5",
   "date": "2026-10-30",
-  "summary": "Agent chats read in a calm column with room between turns, a sent message stays in view, and the Next step card is short and quiet.",
+  "summary": "This release puts agent chats in one calm column, keeps your sent message in view, and makes the Next step card short and quiet.",
   "new": [],
   "groups": [
     {

@@ -1,7 +1,7 @@
 {
   "version": "0.23.2",
   "date": "2026-10-10",
-  "summary": "Providers say what they know, the Models page shows the model each task runs, and a long list of small breakages is fixed.",
+  "summary": "This release makes providers say what they know and shows the model each task runs on the Models page.",
   "new": [],
   "groups": [
     {

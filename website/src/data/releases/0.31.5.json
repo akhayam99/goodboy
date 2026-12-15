@@ -1,7 +1,7 @@
 {
   "version": "0.31.5",
   "date": "2026-11-04",
-  "summary": "The folded session rail tells branches apart, and the Running card says only what differs.",
+  "summary": "This release makes branches easier to tell apart in the folded session rail and quiets the Running card.",
   "new": [],
   "groups": [
     {

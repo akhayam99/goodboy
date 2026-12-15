@@ -1,4 +1,5 @@
 import { SITE } from '../../../lib/site';
+import { TOUR_CAPTURES } from '../../../lib/TOUR_CAPTURES';
 import type { TourBeat } from './TourBeat';
 
 const FEATURES = SITE.features;
@@ -8,16 +9,11 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     id: 'workspace',
     title: 'One workspace holds all your repos',
     rest: 'and one session can work across them',
-    lead: 'A workspace holds one repo or a folder of several. Star the ones you use most and switch from the sidebar.',
+    lead: 'One session mounts the repos its task needs. Each gets its own branch and pull request, and you see where each one stands.',
     href: `${FEATURES}#context`,
     about: 'workspaces',
-    capture: {
-      name: 'workspace',
-      width: 3024,
-      height: 1890,
-      alt: 'The Harborline workspace settings with ledger-core open: its description for the agents, base branch, folder and pinned scripts',
-      crop: { x: 392, y: 48, w: 624, h: 446, bw: 1512 },
-    },
+    capture: TOUR_CAPTURES.workspace,
+    layout: 'imageEnd',
   },
   {
     id: 'team',
@@ -26,13 +22,8 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     lead: 'Each task gets a plan and parallel agents, each in its own git worktree: one builds, one tests, one reviews.',
     href: `${FEATURES}#agents`,
     about: 'the Lead and its agents',
-    capture: {
-      name: 'team',
-      width: 3024,
-      height: 1890,
-      alt: 'A Tester, an Implementer and a Reviewer finished the payout export',
-      crop: { x: 56, y: 48, w: 756, h: 544, bw: 1512 },
-    },
+    capture: TOUR_CAPTURES.team,
+    layout: 'imageStart',
   },
   {
     id: 'weight',
@@ -41,13 +32,8 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     lead: 'Hard design goes to heavy models and small edits to light ones, so your plan lasts longer.',
     href: `${FEATURES}#providers`,
     about: 'models by weight',
-    capture: {
-      name: 'weight',
-      width: 3024,
-      height: 1890,
-      alt: 'Models by weight: heavy, standard and light, each with its Claude and Codex models',
-      crop: { x: 400, y: 492, w: 322, h: 340, bw: 1512 },
-    },
+    capture: TOUR_CAPTURES.weight,
+    layout: 'bleedEnd',
   },
   {
     id: 'report',
@@ -56,13 +42,8 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     lead: 'When the agents finish, the session report says what was done, why, and what changed.',
     href: `${FEATURES}#tools`,
     about: 'session reports',
-    capture: {
-      name: 'report',
-      width: 3024,
-      height: 1890,
-      alt: 'A session report: retried webhooks no longer double credit',
-      crop: { x: 478, y: 140, w: 780, h: 440, bw: 1512 },
-    },
+    capture: TOUR_CAPTURES.report,
+    layout: 'imageEnd',
   },
   {
     id: 'review',
@@ -71,13 +52,8 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     lead: 'Each comment shows its proposed change, and the reply goes back to the pull request when you post it.',
     href: `${FEATURES}#review`,
     about: 'review',
-    capture: {
-      name: 'review',
-      width: 3024,
-      height: 1890,
-      alt: 'Eight review comments on pull request 318, four already fixed',
-      crop: { x: 1110, y: 40, w: 402, h: 560, bw: 1512 },
-    },
+    capture: TOUR_CAPTURES.review,
+    layout: 'imageStart',
   },
   {
     id: 'meetings',
@@ -86,12 +62,7 @@ export const TOUR_BEATS: readonly TourBeat[] = [
     lead: 'Every call in your calendar keeps its transcript, and Goodboy writes the report you ask for.',
     href: `${FEATURES}#running`,
     about: 'meetings and reports',
-    capture: {
-      name: 'calendar',
-      width: 3024,
-      height: 1890,
-      alt: 'The calendar week with the Northwind sync open: transcript saved, report summary and decisions',
-      crop: { x: 1110, y: 40, w: 402, h: 560, bw: 1512 },
-    },
+    capture: TOUR_CAPTURES.calendar,
+    layout: 'bleedStart',
   },
 ];
