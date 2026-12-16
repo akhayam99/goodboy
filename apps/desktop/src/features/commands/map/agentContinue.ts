@@ -24,7 +24,7 @@ export const AGENT_CONTINUE: AnyVoiceCommand = commandFromStoreWrite<ContinueArg
     risk: 'act',
     undo: 'none',
     phrases: {
-      it: ["riprendi l'implementer", 'fai continuare il reviewer'],
+      it: ["riprendi l'implementer", 'fai continuare il reviewer', 'fai ripartire il reviewer'],
       en: ['continue the implementer', 'resume the reviewer'],
     },
     pre: ({ args, state }) =>

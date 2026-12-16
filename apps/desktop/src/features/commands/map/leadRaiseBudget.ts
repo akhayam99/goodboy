@@ -50,8 +50,12 @@ export const LEAD_RAISE_BUDGET: AnyVoiceCommand = commandFromStoreWrite<BudgetAr
     undo: 'none',
     verb: 'Raise',
     phrases: {
-      it: ['alza il budget a cinque dollari', 'alza il limite del Lead'],
-      en: ['raise the budget to five dollars', 'raise the lead limit'],
+      it: [
+        'alza il budget a cinque dollari',
+        'alza il limite del Lead a dieci dollari',
+        'porta il budget a venti dollari',
+      ],
+      en: ['raise the budget to five dollars', 'raise the lead limit to ten dollars'],
     },
     pre: ({ args, state }) => {
       const other = leadOfOtherSession({ args, state });
