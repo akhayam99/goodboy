@@ -31,6 +31,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   sessionActionCommand({
     actionId: 'session.pin',
+    restoredText: 'Pin removed',
     verb: 'Pin',
     effect: 'write',
     undo: { inverse: 'session.unpin' },
@@ -42,6 +43,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   sessionActionCommand({
     actionId: 'session.unpin',
+    restoredText: 'Pin restored',
     verb: 'Unpin',
     effect: 'write',
     undo: { inverse: 'session.pin' },
@@ -53,6 +55,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   sessionActionCommand({
     actionId: 'session.restore',
+    restoredText: 'Session archived again',
     verb: 'Restore',
     unchanged: 'The session was not restored. It is still archived.',
     effect: 'write',
@@ -65,6 +68,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   sessionActionCommand({
     actionId: 'session.delete',
+    keptNoun: 'deletion',
     verb: 'Delete',
     effect: 'delete',
     undo: 'none',
@@ -75,6 +79,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   sessionActionCommand({
     actionId: 'session.markRead',
+    restoredText: 'Marked unread again',
     verb: 'Mark as read',
     effect: 'write',
     undo: { inverse: 'session.markUnread' },
@@ -86,6 +91,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   sessionActionCommand({
     actionId: 'session.markUnread',
+    restoredText: 'Marked read again',
     verb: 'Mark as unread',
     effect: 'write',
     undo: { inverse: 'session.markRead' },
@@ -97,6 +103,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   sessionActionCommand({
     actionId: 'session.stopAll',
+    restoredText: 'Agents resumed',
     verb: 'Stop everything in',
     effect: 'write',
     risk: 'act',
@@ -148,6 +155,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   sessionActionCommand({
     actionId: 'session.pinnedUp',
+    restoredText: 'Pin order restored',
     verb: 'Move the pin up for',
     effect: 'write',
     undo: { inverse: 'session.pinnedDown' },
@@ -159,6 +167,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   sessionActionCommand({
     actionId: 'session.pinnedDown',
+    restoredText: 'Pin order restored',
     verb: 'Move the pin down for',
     effect: 'write',
     undo: { inverse: 'session.pinnedUp' },

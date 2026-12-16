@@ -18,6 +18,7 @@ export const SESSION_RENAME: AnyVoiceCommand = commandFromStoreWrite<RenameArgs>
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'session.rename' },
+    restoredText: 'Session name restored',
     phrases: {
       it: ['rinomina la sessione in arrotondamento export', 'chiama la sessione'],
       en: ['rename the session to export rounding', 'call this session'],

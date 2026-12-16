@@ -15,6 +15,7 @@ export const SIDEBAR_TOGGLE: AnyVoiceCommand = commandFromStoreWrite<SidebarArgs
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'sidebar.toggle' },
+    restoredText: 'Sidebar restored',
     phrases: {
       it: ['nascondi la sidebar', 'mostra la sidebar'],
       en: ['hide the sidebar', 'show the sidebar'],

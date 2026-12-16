@@ -1,0 +1,135 @@
+import type { Plan, PlanStep } from '../commands/plan';
+import type { AnyVoiceCommand } from '../commands/voiceCommand';
+import type { VoiceHeard, VoiceHistoryEntry, VoiceMic } from '../../store/slices/voice/state';
+import { commandLabelOf } from './commandLabelOf';
+import { historyActionOf } from './historyActionOf';
+import { NOT_UNDERSTOOD } from './historyOutcomeOf';
+import { UNHEARD_LINE } from './unheardLine';
+
+export type FloatLineAction =
+  | { readonly kind: 'none' }
+  | { readonly kind: 'undo'; readonly entryId: string }
+  | { readonly kind: 'retryEntry'; readonly entryId: string }
+  | { readonly kind: 'retryStep'; readonly planId: string; readonly stepIndex: number };
+
+export type FloatLineTone = 'done' | 'failed' | 'undone';
+
+export type FloatView =
+  | { readonly kind: 'none' }
+  | { readonly kind: 'listening'; readonly said: string; readonly partial: string }
+  | { readonly kind: 'working'; readonly said: string }
+  | { readonly kind: 'plan'; readonly plan: Plan }
+  | {
+      readonly kind: 'line';
+      readonly tone: FloatLineTone;
+      readonly text: string;
+      readonly action: FloatLineAction;
+    };
+
+type Params = {
+  readonly floatId: string | null;
+  readonly isVoicePage: boolean;
+  readonly mic: VoiceMic;
+  readonly heard: VoiceHeard | null;
+  readonly plan: Plan | null;
+  readonly history: ReadonlyArray<VoiceHistoryEntry>;
+  readonly commands: ReadonlyArray<AnyVoiceCommand>;
+};
+
+type StepTextParams = {
+  readonly step: PlanStep;
+  readonly commands: ReadonlyArray<AnyVoiceCommand>;
+};
+
+type PlanLineParams = {
+  readonly plan: Plan;
+  readonly entry: VoiceHistoryEntry | undefined;
+  readonly commands: ReadonlyArray<AnyVoiceCommand>;
+};
+
+const NONE: FloatView = { kind: 'none' };
+const NO_ACTION: FloatLineAction = { kind: 'none' };
+
+const stepTextOf = ({ step, commands }: StepTextParams): string => {
+  if (step.describe !== null) {
+    return step.describe;
+  }
+  const command = commands.find((candidate) => candidate.id === step.commandId);
+  return command === undefined ? step.commandId : commandLabelOf({ command });
+};
+
+const planLineOf = ({ plan, entry, commands }: PlanLineParams): FloatView => {
+  if (entry?.status === 'undone') {
+    return { kind: 'line', tone: 'undone', text: entry.outcome, action: NO_ACTION };
+  }
+  if (plan.status === 'failed') {
+    const failed = plan.steps.find((step) => step.status === 'failed');
+    const text = failed?.reason ?? entry?.outcome ?? 'Stopped';
+    const action: FloatLineAction =
+      failed === undefined
+        ? NO_ACTION
+        : { kind: 'retryStep', planId: plan.id, stepIndex: failed.index };
+    return { kind: 'line', tone: 'failed', text, action };
+  }
+  const done = plan.steps.filter((step) => step.status === 'done');
+  const only = done.length === 1 ? done[0] : undefined;
+  const text =
+    only === undefined
+      ? (entry?.outcome ?? `${done.length} steps done`)
+      : stepTextOf({ step: only, commands });
+  const canUndo = entry !== undefined && historyActionOf({ entry }) === 'undo';
+  const action: FloatLineAction = canUndo ? { kind: 'undo', entryId: plan.id } : NO_ACTION;
+  return { kind: 'line', tone: 'done', text, action };
+};
+
+export const floatViewOf = ({
+  floatId,
+  isVoicePage,
+  mic,
+  heard,
+  plan,
+  history,
+  commands,
+}: Params): FloatView => {
+  if (floatId === null || isVoicePage || heard === null) {
+    return NONE;
+  }
+  if (heard.verdict === 'listening' && mic === 'listening') {
+    return { kind: 'listening', said: heard.said, partial: heard.partial };
+  }
+  if (heard.verdict === 'listening') {
+    return { kind: 'working', said: `${heard.said}${heard.partial}` };
+  }
+  if (heard.verdict === 'working') {
+    return { kind: 'working', said: heard.said };
+  }
+  if (heard.verdict === 'unheard') {
+    return { kind: 'line', tone: 'failed', text: UNHEARD_LINE, action: NO_ACTION };
+  }
+  if (heard.verdict === 'failed') {
+    return { kind: 'line', tone: 'failed', text: heard.error ?? UNHEARD_LINE, action: NO_ACTION };
+  }
+  if (heard.verdict === 'notUnderstood') {
+    const hasEntry = history.some((entry) => entry.id === heard.id);
+    return {
+      kind: 'line',
+      tone: 'failed',
+      text: `“${heard.said}”: ${NOT_UNDERSTOOD}.`,
+      action: hasEntry ? { kind: 'retryEntry', entryId: heard.id } : NO_ACTION,
+    };
+  }
+  if (heard.verdict !== 'planned') {
+    return NONE;
+  }
+  if (plan === null) {
+    return { kind: 'working', said: heard.said };
+  }
+  if (plan.status === 'needs' || plan.status === 'running') {
+    return { kind: 'plan', plan };
+  }
+  if (plan.status === 'cancelled') {
+    return NONE;
+  }
+  const entry = history.find((candidate) => candidate.id === plan.id);
+  return planLineOf({ plan, entry, commands });
+};

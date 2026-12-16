@@ -13,6 +13,7 @@ export const ZOOM_RESET: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'zoom.set' },
+    restoredText: 'Zoom restored',
     phrases: {
       it: ['zoom normale', 'dimensione reale'],
       en: ['reset the zoom', 'actual size'],

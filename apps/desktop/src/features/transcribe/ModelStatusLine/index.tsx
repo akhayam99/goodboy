@@ -1,5 +1,5 @@
 import { Button } from '@goodboy/ui';
-import { useModelStatus } from '../hooks/useModelStatus';
+import { useModelStatus } from '../../../shared/hooks/useModelStatus';
 import { modelStatusLineOf } from '../modelStatusLineOf';
 
 export const ModelStatusLine = () => {

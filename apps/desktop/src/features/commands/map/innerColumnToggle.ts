@@ -13,6 +13,7 @@ export const INNER_COLUMN_TOGGLE: AnyVoiceCommand = commandFromStoreWrite<NoArgs
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'innerColumn.toggle' },
+    restoredText: 'Column restored',
     phrases: {
       it: ['nascondi la colonna interna', 'mostra la colonna interna'],
       en: ['hide the inner column', 'show the inner column'],

@@ -7,6 +7,7 @@ import { PAGE_SHORTCUTS } from './pageShortcuts';
 import { COMPOSER_SHORTCUTS } from './composerShortcuts';
 import { PLACE_SHORTCUTS } from './placeShortcuts';
 import type { ShortcutScope } from './shortcutScopes';
+import { VOICE_SHORTCUTS } from './voiceShortcuts';
 import { WINDOW_SHORTCUTS } from './windowShortcuts';
 import { overrideState } from './overrides/overrideState';
 
@@ -85,13 +86,7 @@ export const SHORTCUTS = {
   },
   'session.new': { combo: 'cmd+KeyN', label: 'New session', plane: 'app', group: 'general' },
   'view.reload': { combo: 'cmd+KeyR', label: 'Reload', plane: 'app', group: 'general' },
-  'voice.talk': {
-    combo: 'alt+Space',
-    offMacCombo: 'ctrl+shift+alt+Space',
-    label: 'Hold to talk',
-    plane: 'lens',
-    group: 'general',
-  },
+  ...VOICE_SHORTCUTS,
 
   'workspace.switcher': {
     combo: 'cmd+KeyO',

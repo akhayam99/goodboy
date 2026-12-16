@@ -16,6 +16,7 @@ export const LEAD_STOP: AnyVoiceCommand = commandFromStoreWrite<LeadArgs>({
     effect: 'write',
     risk: 'act',
     undo: { inverse: 'lead.continue' },
+    restoredText: 'Lead resumed',
     phrases: {
       it: ['ferma il Lead', 'stoppa il Lead'],
       en: ['stop the lead', 'pause the lead'],

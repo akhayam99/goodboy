@@ -1,7 +1,7 @@
 import { formatBytes } from '../../shared/utils/formatBytes';
 import { modelDownloadLineOf } from '../meetings/copy/modelDownloadLineOf';
 import { modelStatusLineOf, type ModelLineAction } from './modelStatusLineOf';
-import type { ModelStatus } from './transcribeTypes';
+import type { ModelStatus } from '../../shared/speechModel/transcribeTypes';
 
 export type ModelSettingsRowCopy = {
   readonly title: string;

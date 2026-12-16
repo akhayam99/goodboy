@@ -12,6 +12,8 @@ pub(crate) const FALLBACK_PARTIAL_LANGUAGE: &str = "en";
 pub(crate) const MAX_VOCABULARY_WORDS: usize = 96;
 pub(crate) const MAX_VOCABULARY_CHARS: usize = 64;
 pub(crate) const PARTIAL_EVERY_MS: u64 = 700;
+pub(crate) const LEVEL_EVERY_MS: i64 = 100;
+const LEVEL_GAIN: f32 = 4.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -21,6 +23,14 @@ pub(crate) enum MicState {
     Working,
     Blocked,
     Downloading,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum MicPermission {
+    Granted,
+    Denied,
+    Undetermined,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -38,6 +48,20 @@ pub(crate) struct TranscriptPayload {
     pub is_final: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub(crate) struct LevelPayload {
+    pub level: f32,
+}
+
+pub(crate) fn level_of(samples: &[f32]) -> f32 {
+    if samples.is_empty() {
+        return 0.0;
+    }
+    let power = samples.iter().map(|sample| sample * sample).sum::<f32>() / samples.len() as f32;
+    let level = (power.sqrt() * LEVEL_GAIN).sqrt().min(1.0);
+    (level * 100.0).round() / 100.0
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

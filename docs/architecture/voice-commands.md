@@ -86,7 +86,10 @@ through `writeHistory`, the one function that owns its storage: it saves the
 row first and changes the store only after the save. Each step keeps its ids
 and its inverse call. `undoHistoryEntry` undoes the steps of an entry in
 reverse, through the undo stack in the same run and through the saved inverse
-after a restart, when `pre` still passes. `loadVoiceHistory` runs once at boot
+after a restart, when `pre` still passes. `registerUndo` wraps the stack entry
+so the global undo marks the same step through `markStepsUndone`; once its undo
+id has left the stack, a row never falls back to the inverse in the same run.
+`loadVoiceHistory` runs once at boot
 and marks a row still running as stopped.
 
 ## The control lane

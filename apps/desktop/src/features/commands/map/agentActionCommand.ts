@@ -18,6 +18,8 @@ type Params = {
   readonly undo: CommandUndo;
   readonly phrases: CommandPhrases;
   readonly hasInverse?: boolean;
+  readonly restoredText?: string;
+  readonly keptNoun?: string;
 };
 
 export const agentActionCommand = ({
@@ -28,6 +30,8 @@ export const agentActionCommand = ({
   undo,
   phrases,
   hasInverse,
+  restoredText,
+  keptNoun,
 }: Params): AnyVoiceCommand =>
   commandFromAction<AgentArg>({
     actions: AGENT_KIND.actions,
@@ -45,5 +49,7 @@ export const agentActionCommand = ({
     },
     describe: ({ args, state }) => `${verb} ${agentLabelOf({ state, agentId: args.agent })}`,
     touched: ({ args }) => [{ kind: 'agent', id: args.agent }],
+    ...(restoredText === undefined ? {} : { restoredText }),
+    ...(keptNoun === undefined ? {} : { keptNoun }),
     ...(hasInverse === true ? { inverseArgs: ({ args }) => ({ agent: args.agent }) } : {}),
   });

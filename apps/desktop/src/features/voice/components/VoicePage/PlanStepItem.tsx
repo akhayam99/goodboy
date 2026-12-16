@@ -1,8 +1,11 @@
+import { useMemo } from 'react';
 import { Button } from '@goodboy/ui';
 import type { Plan, PlanStep } from '../../../commands/plan';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
+import { commandLabelOf } from '../../commandLabelOf';
+import { stepTargetOf } from '../../stepTargetOf';
 import { ClarifyBlock } from './ClarifyBlock';
 import { ConfirmCard } from './ConfirmCard';
 import { StepRow } from './StepRow';
@@ -11,23 +14,19 @@ type Props = {
   readonly plan: Plan;
   readonly step: PlanStep;
   readonly ports: VoicePorts;
+  readonly isSpoken: boolean;
 };
 
-type MetaParams = {
-  readonly step: PlanStep;
-  readonly ports: VoicePorts;
-};
-
-const metaOf = ({ step, ports }: MetaParams): string | null => {
-  if (step.status === 'failed' && step.reason !== null) {
-    return step.reason;
-  }
-  return ports.commands.find((command) => command.id === step.commandId)?.area ?? null;
-};
-
-export const PlanStepItem = ({ plan, step, ports }: Props) => {
+export const PlanStepItem = ({ plan, step, ports, isSpoken }: Props) => {
   const target = { planId: plan.id, stepIndex: step.index };
   const pending = step.status === 'needs' ? step.pending : null;
+  const command = ports.commands.find((candidate) => candidate.id === step.commandId);
+  const text = step.describe ?? (command === undefined ? '' : commandLabelOf({ command }));
+  const detail = useMemo(
+    () => stepTargetOf({ step, command, state: useAppStore.getState(), now: Date.now() }),
+    [step, command],
+  );
+  const meta = step.status === 'failed' && step.reason !== null ? step.reason : detail;
   const retry =
     step.status === 'failed' ? (
       <Button
@@ -40,10 +39,11 @@ export const PlanStepItem = ({ plan, step, ports }: Props) => {
       </Button>
     ) : null;
   return (
-    <StepRow step={step} meta={metaOf({ step, ports })} action={retry}>
+    <StepRow step={step} text={text} meta={meta} action={retry}>
       {pending?.kind === 'clarify' ? (
         <ClarifyBlock
           clarify={pending}
+          isSpoken={isSpoken}
           onPick={(candidateIndex) =>
             void useAppStore.getState().pickCandidate({ ...target, candidateIndex })
           }
@@ -52,6 +52,7 @@ export const PlanStepItem = ({ plan, step, ports }: Props) => {
       {pending?.kind === 'confirm' ? (
         <ConfirmCard
           confirm={pending}
+          isSpoken={isSpoken}
           onConfirm={() => void useAppStore.getState().confirmStep(target)}
           onCancel={() => void useAppStore.getState().cancelPlan({ planId: plan.id })}
         />

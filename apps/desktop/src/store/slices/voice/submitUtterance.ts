@@ -11,7 +11,13 @@ type Deps = {
 
 export const submitUtterance =
   ({ set, get }: Deps) =>
-  async ({ text, language, source, ports }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
+  async ({
+    text,
+    language,
+    source,
+    isFloating = false,
+    ports,
+  }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
     const said = text.trim();
     if (said === '') {
       return 'empty';
@@ -19,6 +25,7 @@ export const submitUtterance =
     const heardId = crypto.randomUUID();
     const captureId = source === 'voice' ? (get().voiceHeard?.captureId ?? null) : null;
     get().voiceShowHeard({
+      isFloating,
       heard: {
         id: heardId,
         captureId,

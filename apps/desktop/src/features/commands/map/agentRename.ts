@@ -20,6 +20,7 @@ export const AGENT_RENAME: AnyVoiceCommand = commandFromStoreWrite<RenameArgs>({
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'agent.rename' },
+    restoredText: 'Agent name restored',
     phrases: {
       it: ["rinomina l'agente in revisore export", "chiama l'agente"],
       en: ['rename the agent to export reviewer', 'call this agent'],

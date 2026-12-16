@@ -18,6 +18,7 @@ export const DOCK_CLOSE: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'dock.open' },
+    restoredText: 'Panel reopened',
     phrases: {
       it: ['chiudi il pannello del browser', 'chiudi il pannello', 'chiudi il terminale'],
       en: ['close the browser panel', 'close the panel', 'close the terminal'],

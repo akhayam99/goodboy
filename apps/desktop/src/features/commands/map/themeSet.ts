@@ -21,6 +21,7 @@ export const THEME_SET: AnyVoiceCommand = commandFromStoreWrite<ThemeArgs>({
       it: ['modalità scura', 'passa al tema chiaro', 'tema scuro'],
       en: ['dark mode', 'switch to the dark theme', 'light theme please'],
     },
+    restoredText: 'Theme restored',
     pre: () => null,
     describe: ({ args }) => `Switch to the ${args.theme} theme`,
     run: async ({ args }) => {

@@ -4,8 +4,9 @@ import type {
   HearPartialParams,
   ListenParams,
   SetFn,
-  SetVoiceLanguageParams,
+  SetVoiceLevelParams,
   SetVoiceMicParams,
+  SinkFloatParams,
 } from './types';
 
 type Deps = {
@@ -14,6 +15,7 @@ type Deps = {
 
 type ShowHeardParams = {
   readonly heard: VoiceHeard;
+  readonly isFloating?: boolean;
 };
 
 type TextParams = {
@@ -38,12 +40,18 @@ const splitTail = ({ text }: TextParams): Split => {
 };
 
 export const createHeardActions = ({ set }: Deps) => ({
-  voiceShowHeard: ({ heard }: ShowHeardParams): void => {
-    set({ voiceHeard: heard });
+  voiceShowHeard: ({ heard, isFloating = false }: ShowHeardParams): void => {
+    if (heard.source !== 'typed') {
+      set({ voiceHeard: heard });
+      return;
+    }
+    set({ voiceHeard: heard, voiceFloatId: isFloating ? crypto.randomUUID() : null });
   },
-  voiceListen: ({ captureId }: ListenParams): void => {
+  voiceListen: ({ captureId, isFloating = false }: ListenParams): void => {
     set({
       voiceMic: 'listening',
+      voiceLevel: 0,
+      voiceFloatId: isFloating ? crypto.randomUUID() : null,
       voiceHeard: {
         id: crypto.randomUUID(),
         captureId,
@@ -91,13 +99,17 @@ export const createHeardActions = ({ set }: Deps) => ({
   voiceForgetHeard: (): void => {
     set((state) => ({
       voiceHeard: null,
+      voiceFloatId: null,
       voiceMic: state.voiceMic === 'listening' ? 'ready' : state.voiceMic,
     }));
   },
-  setVoiceMic: ({ mic }: SetVoiceMicParams): void => {
-    set({ voiceMic: mic });
+  voiceSinkFloat: ({ floatId }: SinkFloatParams): void => {
+    set((state) => (state.voiceFloatId === floatId ? { voiceFloatId: null } : {}));
   },
-  setVoiceLanguage: ({ choice }: SetVoiceLanguageParams): void => {
-    set((state) => ({ voiceLanguage: { ...state.voiceLanguage, choice } }));
+  setVoiceMic: ({ mic }: SetVoiceMicParams): void => {
+    set(mic === 'listening' ? { voiceMic: mic } : { voiceMic: mic, voiceLevel: 0 });
+  },
+  setVoiceLevel: ({ level }: SetVoiceLevelParams): void => {
+    set((state) => (state.voiceMic === 'listening' ? { voiceLevel: level } : {}));
   },
 });

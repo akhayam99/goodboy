@@ -20,6 +20,7 @@ export const SESSION_CREATE: AnyVoiceCommand = commandFromStoreWrite<CreateArgs>
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'session.archive' },
+    restoredText: 'New session archived',
     phrases: {
       it: ['crea una sessione vuota su ledger-core', 'crea una sessione vuota'],
       en: ['make an empty session on ledger-core', 'make an empty session'],

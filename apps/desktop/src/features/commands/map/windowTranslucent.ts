@@ -15,6 +15,7 @@ export const WINDOW_TRANSLUCENT: AnyVoiceCommand = commandFromStoreWrite<Translu
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'window.translucent' },
+    restoredText: 'Window look restored',
     phrases: {
       it: ['rendi la finestra traslucida', 'superfici solide'],
       en: ['make the window translucent', 'make surfaces solid'],

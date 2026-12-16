@@ -18,6 +18,7 @@ export type SubmitUtteranceParams = {
   readonly text: string;
   readonly language: string | null;
   readonly source: VoiceHistorySource;
+  readonly isFloating?: boolean;
   readonly ports: VoicePorts;
 };
 
@@ -32,6 +33,10 @@ export type SetVoiceMicParams = {
   readonly mic: VoiceMic;
 };
 
+export type SetVoiceLevelParams = {
+  readonly level: number;
+};
+
 export type SetVoiceLanguageParams = {
   readonly choice: VoiceLanguageChoice;
 };
@@ -44,6 +49,11 @@ export type HearPartialParams = {
 
 export type ListenParams = {
   readonly captureId: string | null;
+  readonly isFloating?: boolean;
+};
+
+export type SinkFloatParams = {
+  readonly floatId: string;
 };
 
 export type HearFailedParams = {

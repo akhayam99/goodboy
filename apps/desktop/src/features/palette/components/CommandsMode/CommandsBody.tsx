@@ -9,9 +9,13 @@ import {
   defaultCommandKey,
   flattenRows,
   type CommandRow,
+  type VoicePhraseOf,
 } from '../../commandList';
 import { levelListOf } from '../../levelListOf';
 import { ASK_KEYS, askEntries } from '../../sources/askEntries';
+import { voicePhraseEntry } from '../../sources/voicePhraseEntry';
+import { phraseKindOf } from '../../../voice/phraseKindOf';
+import { useVoicePorts } from '../../../voice/hooks/useVoicePorts';
 import { useAppStore } from '../../../../store';
 import { readFrecency, recordPaletteUse } from '../../frecencyStorage';
 import { useBrowserEntries } from '../../hooks/useBrowserEntries';
@@ -65,6 +69,7 @@ export const CommandsBody = ({
   palette,
 }: Props) => {
   const env = useActionEnv({ origin: 'palette' });
+  const voicePorts = useVoicePorts();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const listboxId = useId();
@@ -163,10 +168,28 @@ export const CommandsBody = ({
     [askSessionId, browser.opens, hasWorkspace, query],
   );
 
+  const voicePhraseOf = useMemo<VoicePhraseOf | null>(
+    () =>
+      query.trim() === '' || parseQuery(query).prefix !== null
+        ? null
+        : ({ hasSearchResults, isExactMatch }) => {
+            const read = phraseKindOf({ text: query, hasSearchResults, isExactMatch });
+            return read === null
+              ? null
+              : {
+                  strength: read.strength,
+                  kind: read.kind,
+                  entry: voicePhraseEntry({ phrase: query, kind: read.kind, ports: voicePorts }),
+                };
+          },
+    [query, voicePorts],
+  );
+
   const builtSections = useMemo(
     () =>
       level === null
         ? buildCommandList({
+            voicePhraseOf,
             query,
             entries: pool,
             scopeVerbs: sessionList,
@@ -203,6 +226,7 @@ export const CommandsBody = ({
       frecency,
       now,
       asks,
+      voicePhraseOf,
       activePalette,
       scope?.kind,
       allActions,

@@ -9,7 +9,7 @@ use crate::transcribe::link::CommandRequest;
 use crate::voice::error::VoiceError;
 use crate::voice::ports::{VoiceEvents, VoiceSpeech};
 use crate::voice::types::{
-    MicState, Readiness, Spoken, TranscriptPayload, Unheard, MAX_CAPTURE_SAMPLES,
+    level_of, MicState, Readiness, Spoken, TranscriptPayload, Unheard, MAX_CAPTURE_SAMPLES,
     MAX_MUTED_INTERVALS, MAX_VOCABULARY_WORDS,
 };
 
@@ -45,6 +45,11 @@ impl FakeMic {
         let samples = vec![0.1; (seconds * SAMPLE_RATE as f32) as usize];
         let sink = self.sink.lock().unwrap().clone().unwrap();
         sink(CaptureEvent::Samples(Channel::Mic, samples));
+    }
+
+    fn say_at(&self, amplitude: f32) {
+        let sink = self.sink.lock().unwrap().clone().unwrap();
+        sink(CaptureEvent::Samples(Channel::Mic, vec![amplitude; 160]));
     }
 
     fn fail_with(&self, fault: CaptureFault) {
@@ -121,6 +126,7 @@ impl VoiceSpeech for FakeSpeech {
 struct Recorded {
     transcripts: Mutex<Vec<(String, TranscriptPayload)>>,
     states: Mutex<Vec<(String, MicState)>>,
+    levels: Mutex<Vec<(String, f32)>>,
 }
 
 impl VoiceEvents for Recorded {
@@ -136,6 +142,13 @@ impl VoiceEvents for Recorded {
             .lock()
             .unwrap()
             .push((window_label.to_string(), state));
+    }
+
+    fn level(&self, window_label: &str, level: f32) {
+        self.levels
+            .lock()
+            .unwrap()
+            .push((window_label.to_string(), level));
     }
 }
 
@@ -566,4 +579,40 @@ fn only_one_ticker_runs_for_a_capture() {
     assert!(rig.captures.claim_ticker(&id));
     assert!(!rig.captures.claim_ticker(&id));
     assert!(!rig.captures.claim_ticker("voice-capture-99"));
+}
+
+#[test]
+fn the_level_is_zero_for_silence_and_capped_at_one() {
+    assert_eq!(level_of(&[]), 0.0);
+    assert_eq!(level_of(&[0.0; 160]), 0.0);
+    assert_eq!(level_of(&[0.1; 160]), 0.63);
+    assert_eq!(level_of(&[1.0; 160]), 1.0);
+}
+
+#[test]
+fn speaking_sends_the_level_to_the_listening_window_only() {
+    let rig = rig();
+    let id = begin(&rig, "win-2").unwrap();
+    rig.mic.say(0.1);
+    let levels = rig.events.levels.lock().unwrap().clone();
+    assert_eq!(levels, vec![("win-2".to_string(), 0.63)]);
+    rig.captures.cancel(&id);
+}
+
+#[test]
+fn the_level_sent_is_the_peak_since_the_last_one() {
+    let rig = rig();
+    let id = begin(&rig, "win-2").unwrap();
+    rig.mic.say_at(0.1);
+    rig.mic.say_at(1.0);
+    for _ in 0..200 {
+        if rig.events.levels.lock().unwrap().len() > 1 {
+            break;
+        }
+        rig.mic.say_at(0.001);
+    }
+    let levels = rig.events.levels.lock().unwrap().clone();
+    assert_eq!(levels.len(), 2);
+    assert_eq!(levels[1].1, 1.0);
+    rig.captures.cancel(&id);
 }

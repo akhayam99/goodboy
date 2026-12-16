@@ -13,6 +13,7 @@ export const ZOOM_OUT: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'zoom.set' },
+    restoredText: 'Zoom restored',
     phrases: {
       it: ['più piccolo', 'rimpicciolisci il testo', 'zoom indietro'],
       en: ['zoom out', 'make the text smaller'],

@@ -4,9 +4,9 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use super::error::VoiceError;
 use super::ports::{VoiceEvents, VoiceSpeech};
 use super::types::{
-    is_voice_language, partial_language, vocabulary_of, MicState, MutedInterval, Readiness, Spoken,
-    TranscriptPayload, Unheard, AUTO_LANGUAGE, MAX_CAPTURE_SAMPLES, MAX_MUTED_INTERVALS,
-    MIN_SPEECH_SAMPLES,
+    is_voice_language, level_of, partial_language, vocabulary_of, MicState, MutedInterval,
+    Readiness, Spoken, TranscriptPayload, Unheard, AUTO_LANGUAGE, LEVEL_EVERY_MS,
+    MAX_CAPTURE_SAMPLES, MAX_MUTED_INTERVALS, MIN_SPEECH_SAMPLES,
 };
 use crate::meeting_recorder::capture::{
     Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel,
@@ -17,6 +17,14 @@ use crate::transcribe::link::CommandRequest;
 struct Heard {
     samples: Vec<f32>,
     fault: Option<CaptureFault>,
+    level_at_ms: i64,
+    peak: f32,
+}
+
+struct Meter {
+    events: Arc<dyn VoiceEvents>,
+    window_label: String,
+    now_ms: fn() -> i64,
 }
 
 struct Slot {
@@ -77,12 +85,25 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
         .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-fn sink_of(heard: Arc<Mutex<Heard>>) -> CaptureSink {
+fn sink_of(heard: Arc<Mutex<Heard>>, meter: Meter) -> CaptureSink {
     Arc::new(move |event| match event {
         CaptureEvent::Samples(Channel::Mic, samples) => {
-            let mut guard = lock(&heard);
-            let room = MAX_CAPTURE_SAMPLES.saturating_sub(guard.samples.len());
-            guard.samples.extend(samples.into_iter().take(room));
+            let now = (meter.now_ms)();
+            let level = level_of(&samples);
+            let due_peak = {
+                let mut guard = lock(&heard);
+                let room = MAX_CAPTURE_SAMPLES.saturating_sub(guard.samples.len());
+                guard.samples.extend(samples.into_iter().take(room));
+                guard.peak = guard.peak.max(level);
+                let is_due = now - guard.level_at_ms >= LEVEL_EVERY_MS;
+                is_due.then(|| {
+                    guard.level_at_ms = now;
+                    std::mem::take(&mut guard.peak)
+                })
+            };
+            if let Some(peak) = due_peak {
+                meter.events.level(&meter.window_label, peak);
+            }
         }
         CaptureEvent::Fault(_, fault) => {
             lock(&heard).fault = Some(fault);
@@ -162,7 +183,12 @@ impl Captures {
             });
             id
         };
-        let opened = self.backend.start(Channel::Mic, sink_of(heard));
+        let meter = Meter {
+            events: Arc::clone(&self.events),
+            window_label: window_label.to_string(),
+            now_ms: self.now_ms,
+        };
+        let opened = self.backend.start(Channel::Mic, sink_of(heard, meter));
         let capture = match opened {
             Ok(capture) => capture,
             Err(fault) => {

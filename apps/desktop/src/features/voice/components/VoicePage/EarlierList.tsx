@@ -11,7 +11,7 @@ type Props = {
 export const EarlierList = ({ entries, ports }: Props) => (
   <section aria-label={NAMES.earlierVoiceCommands} className="flex min-w-0 flex-col gap-tight">
     <h2 className="text-heading text-foreground">{NAMES.earlierVoiceCommands}</h2>
-    <ul className="flex min-w-0 flex-col divide-y divide-border-soft">
+    <ul className="flex min-w-0 flex-col">
       {entries.map((entry) => (
         <EarlierRow key={entry.id} entry={entry} ports={ports} />
       ))}

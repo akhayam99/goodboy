@@ -27,7 +27,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../../store/storyHarness';
-import { modelStatusOf } from '../../../../transcribe/testing/modelStatusOf';
+import { modelStatusOf } from '../../../../../shared/speechModel/testing/modelStatusOf';
 import { MeetingsBand } from '.';
 
 const SOURCE_ID = brandId<CalendarSourceId>({ value: 'src-northwind' });

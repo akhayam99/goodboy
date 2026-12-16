@@ -48,6 +48,7 @@ export const LEAD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   agentActionCommand({
     actionId: 'agent.stop',
+    restoredText: 'Agent resumed',
     verb: 'Stop',
     effect: 'write',
     risk: 'act',
@@ -90,6 +91,7 @@ export const LEAD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   agentActionCommand({
     actionId: 'agent.close',
+    restoredText: 'Agent reopened',
     verb: 'Close',
     effect: 'write',
     undo: 'toast',
@@ -110,6 +112,7 @@ export const LEAD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   agentActionCommand({
     actionId: 'agent.delete',
+    keptNoun: 'deletion',
     verb: 'Delete',
     effect: 'delete',
     undo: 'none',
@@ -130,6 +133,7 @@ export const LEAD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   agentActionCommand({
     actionId: 'agent.markAutoFinished',
+    restoredText: 'Lead reopened',
     verb: 'Mark the Lead finished for',
     effect: 'write',
     undo: 'toast',

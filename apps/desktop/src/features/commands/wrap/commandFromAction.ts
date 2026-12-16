@@ -37,6 +37,8 @@ type Params<A> = {
   readonly inverseArgs?: (params: ArgsParams<A>) => ResolvedArgs;
   readonly choice?: (params: ArgsParams<A>) => string | null;
   readonly unchanged?: string;
+  readonly restoredText?: string;
+  readonly keptNoun?: string;
 };
 
 type ResolvedParams = {
@@ -72,6 +74,8 @@ export const commandFromAction = <A>({
   inverseArgs,
   choice,
   unchanged,
+  restoredText,
+  keptNoun,
 }: Params<A>): AnyVoiceCommand => {
   const action = actions.find((candidate) => candidate.id === actionId);
   if (action === undefined) {
@@ -87,6 +91,8 @@ export const commandFromAction = <A>({
       risk,
       undo,
       phrases,
+      ...(restoredText === undefined ? {} : { restoredText }),
+      ...(keptNoun === undefined ? {} : { keptNoun }),
       source: {
         kind: 'action',
         actionId,

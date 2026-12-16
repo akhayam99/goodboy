@@ -199,7 +199,17 @@ const recordDone = ({
   if (!outcome.isOk) {
     return;
   }
-  const undoId = registerUndo({ get, command, outcome, text, stackIdsBefore, ports: run.ports });
+  const undoId = registerUndo({
+    set,
+    get,
+    planId,
+    index,
+    command,
+    outcome,
+    text,
+    stackIdsBefore,
+    ports: run.ports,
+  });
   const inverse =
     typeof command.undo === 'object' && outcome.inverse !== undefined
       ? { commandId: command.undo.inverse, args: outcome.inverse.args }
@@ -208,7 +218,15 @@ const recordDone = ({
     set,
     planId,
     index,
-    patch: { status: 'done', outcome, undoId, inverse, reason: null },
+    patch: {
+      status: 'done',
+      outcome,
+      undoId,
+      inverse,
+      reason: null,
+      ...(command.restoredText === undefined ? {} : { restoredText: command.restoredText }),
+      ...(command.keptNoun === undefined ? {} : { keptNoun: command.keptNoun }),
+    },
   });
 };
 

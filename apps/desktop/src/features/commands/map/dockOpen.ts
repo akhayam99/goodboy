@@ -24,6 +24,7 @@ export const DOCK_OPEN: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'dock.close' },
+    restoredText: 'Panel closed again',
     phrases: {
       it: ['apri il pannello del browser', 'apri il pannello di monitoraggio'],
       en: ['open the browser panel', 'open the monitoring panel'],

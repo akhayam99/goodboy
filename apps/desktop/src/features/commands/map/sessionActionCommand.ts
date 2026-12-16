@@ -16,6 +16,8 @@ type Params = {
   readonly undo: CommandUndo;
   readonly phrases: CommandPhrases;
   readonly hasInverse?: boolean;
+  readonly restoredText?: string;
+  readonly keptNoun?: string;
   readonly unchanged?: string;
 };
 
@@ -27,6 +29,8 @@ export const sessionActionCommand = ({
   undo,
   phrases,
   hasInverse,
+  restoredText,
+  keptNoun,
   unchanged,
 }: Params): AnyVoiceCommand =>
   commandFromAction<SessionArg>({
@@ -42,6 +46,8 @@ export const sessionActionCommand = ({
     target: ({ args }) => ({ kind: 'session', sessionId: args.session }),
     describe: ({ args, state }) => `${verb} ${sessionLabelOf({ state, sessionId: args.session })}`,
     touched: ({ args }) => [{ kind: 'session', id: args.session }],
+    ...(restoredText === undefined ? {} : { restoredText }),
+    ...(keptNoun === undefined ? {} : { keptNoun }),
     ...(hasInverse === true ? { inverseArgs: ({ args }) => ({ session: args.session }) } : {}),
     ...(unchanged === undefined ? {} : { unchanged }),
   });

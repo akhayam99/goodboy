@@ -48,6 +48,7 @@ export const SCRIPT_STOP: AnyVoiceCommand = commandFromStoreWrite<ScriptArgs>({
     effect: 'write',
     risk: 'act',
     undo: { inverse: 'script.run' },
+    restoredText: 'Script running again',
     verb: 'Stop',
     phrases: {
       it: ['ferma i test', 'stoppa lo script di build'],

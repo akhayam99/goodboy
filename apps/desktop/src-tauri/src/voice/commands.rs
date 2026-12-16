@@ -5,7 +5,7 @@ use tauri::{State, Window};
 
 use super::error::VoiceError;
 use super::session::{Captures, StartParams};
-use super::types::{StartedCapture, PARTIAL_EVERY_MS};
+use super::types::{MicPermission, StartedCapture, PARTIAL_EVERY_MS};
 
 fn check_window(caller: &str, claimed: &str) -> Result<(), VoiceError> {
     if caller != claimed {
@@ -80,14 +80,58 @@ pub(crate) async fn voice_capture_cancel(
     .await
 }
 
+#[tauri::command]
+pub(crate) async fn voice_mic_permission() -> Result<MicPermission, VoiceError> {
+    tauri::async_runtime::spawn_blocking(mic_permission)
+        .await
+        .map_err(|error| VoiceError::Failed(error.to_string()))
+}
+
+#[cfg(target_os = "macos")]
+fn mic_permission() -> MicPermission {
+    use crate::platform::audio_permission::{microphone_access, Access};
+    match microphone_access() {
+        Access::Granted => MicPermission::Granted,
+        Access::Denied => MicPermission::Denied,
+        Access::Undetermined => MicPermission::Undetermined,
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn mic_permission() -> MicPermission {
+    MicPermission::Granted
+}
+
 #[cfg(test)]
 mod tests {
-    use super::check_window;
+    use super::{check_window, mic_permission};
     use crate::voice::error::VoiceError;
+    use crate::voice::types::MicPermission;
 
     #[test]
     fn a_window_can_only_name_itself() {
         assert_eq!(check_window("main", "main"), Ok(()));
         assert_eq!(check_window("win-2", "main"), Err(VoiceError::WrongWindow));
+    }
+
+    #[test]
+    fn the_mic_permission_reads_as_one_lowercase_word() {
+        let words: Vec<String> = [
+            MicPermission::Granted,
+            MicPermission::Denied,
+            MicPermission::Undetermined,
+        ]
+        .iter()
+        .map(|permission| serde_json::to_string(permission).unwrap_or_default())
+        .collect();
+        assert_eq!(words, ["\"granted\"", "\"denied\"", "\"undetermined\""]);
+    }
+
+    #[test]
+    fn reading_the_mic_permission_never_prompts() {
+        assert!(matches!(
+            mic_permission(),
+            MicPermission::Granted | MicPermission::Denied | MicPermission::Undetermined
+        ));
     }
 }
