@@ -3,7 +3,7 @@
 import { createRef, useRef } from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DockDragNote } from '../components/DockDragNote';
+import { DropLiveRegion } from '../dropRoom/DropLiveRegion';
 import { DockDropGhost } from '../components/DockDropGhost';
 import { DockGrid } from '../components/DockGrid';
 import { DrawerFrame } from '../components/DrawerFrame';
@@ -88,7 +88,7 @@ const Harness = ({ intake, onMove, isSwapped = false }: HarnessProps) => {
         moves={moves}
       />
       {moves.drag.liftedKey === null ? null : <DockDropGhost store={moves.drag.store} />}
-      <DockDragNote text={moves.drag.note} />
+      <DropLiveRegion />
     </div>
   );
 };

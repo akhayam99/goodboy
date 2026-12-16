@@ -21,6 +21,7 @@ import { dockRectOf } from '../dockRectOf';
 import { dockPressOf, type DockPress } from '../dockPressOf';
 import { dockFrozenPressOf } from '../dockFrozenPressOf';
 import { dockStatusOf } from '../dockStatusOf';
+import { dropLiveStore } from '../dropRoom/dropLiveStore';
 import { dockZoneAt } from '../dockZoneAt';
 import { dragHoldsTarget } from '../dragHoldsTarget';
 import { dragPointIsOutside } from '../dragPointIsOutside';
@@ -105,7 +106,6 @@ type DockDrag = {
   readonly liftedKey: string | null;
   readonly liftedUnit: DockMoveUnit;
   readonly store: DockDragStore;
-  readonly note: string;
   readonly start: (params: StartParams) => void;
   readonly startIntake: (params: DockIntakeStart) => void;
   readonly liftIntake: (params: DockIntakeLift) => void;
@@ -136,8 +136,6 @@ export const useDockDrag = ({
 }: Params): DockDrag => {
   const [store] = useState(createDockDragStore);
   const [lifted, setLifted] = useState<{ key: string; unit: DockMoveUnit } | null>(null);
-  const [note, setNote] = useState('');
-  const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pressRef = useRef<DockPress | null>(null);
   const layoutAtPressRef = useRef('');
   const frameRef = useRef<number | null>(null);
@@ -159,24 +157,8 @@ export const useDockDrag = ({
   }, []);
 
   const announce = useCallback(({ text }: NoteParams): void => {
-    if (noteTimer.current !== null) {
-      clearTimeout(noteTimer.current);
-    }
-    setNote(text);
-    noteTimer.current = setTimeout(() => {
-      noteTimer.current = null;
-      setNote('');
-    }, NOTE_MS);
+    dropLiveStore.say({ text, ms: NOTE_MS });
   }, []);
-
-  useEffect(
-    () => () => {
-      if (noteTimer.current !== null) {
-        clearTimeout(noteTimer.current);
-      }
-    },
-    [],
-  );
 
   const finish = useCallback(() => {
     listeners.current?.abort();
@@ -278,7 +260,6 @@ export const useDockDrag = ({
                 zone,
                 names: press.names,
                 isSwap,
-                folds: ghost?.folds ?? [],
                 position,
               }),
       };
@@ -291,7 +272,6 @@ export const useDockDrag = ({
   const dropOn = useCallback(
     ({ zone, isSwap }: DropParams): void => {
       const press = pressRef.current;
-      const folds = store.get()?.ghost?.folds;
       finish();
       if (press === null || zone === null) {
         return;
@@ -318,7 +298,6 @@ export const useDockDrag = ({
         zone,
         names: press.names,
         isSwap,
-        folds: folds ?? [],
         position: null,
       });
       void Promise.resolve(moved).then((isMoved) => {
@@ -328,7 +307,7 @@ export const useDockDrag = ({
         });
       });
     },
-    [announce, finish, gridRef, store],
+    [announce, finish, gridRef],
   );
 
   const choose = useCallback(
@@ -518,8 +497,10 @@ export const useDockDrag = ({
         pointRef.current = { x, y };
         const current = hoverRef.current;
         const held = press.zones.find((zone) => zone.id === current) ?? null;
-        const isHeld = held !== null && dragHoldsTarget({ rect: held.rect, x, y });
-        const hover = isHeld ? held : dockZoneAt({ zones: press.zones, x, y });
+        const under = dockZoneAt({ zones: press.zones, x, y });
+        const isHeld =
+          under === null && held !== null && dragHoldsTarget({ rect: held.rect, x, y });
+        const hover = isHeld ? held : under;
         const id = hover?.id ?? null;
         if (id === current || id === null || current === null) {
           clearPending();
@@ -621,7 +602,6 @@ export const useDockDrag = ({
     liftedKey: lifted?.key ?? null,
     liftedUnit: lifted?.unit ?? 'cell',
     store,
-    note,
     start,
     startIntake,
     liftIntake,

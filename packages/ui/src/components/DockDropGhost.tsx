@@ -9,6 +9,7 @@ import { dropRoomOf, type DropRoom } from '../dropRoom/dropRoomOf';
 import { dropEdgeBarOf } from '../dropRoom/dropEdgeBarOf';
 import type { DropMarkShape } from '../dropRoom/dropMarkShape';
 import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
+import { useDropSay } from '../dropRoom/useDropSay';
 import type { PaneSide } from '../pane/paneTree';
 
 type Props = {
@@ -69,6 +70,9 @@ export const DockDropGhost = ({ store }: Props) => {
         });
   const find = useCallback(findPane, []);
   useDropMakeRoom({ rooms, find, isInstantRelease: view === null, isHandedOff: false });
+  useDropSay({
+    text: view === null || (view.isKeyboard && hoveredZone === null) ? null : view.status,
+  });
   if (view === null) {
     return null;
   }
@@ -120,9 +124,6 @@ export const DockDropGhost = ({ store }: Props) => {
         title={view.title}
         sentence={ghost === null ? null : view.status}
       />
-      <p data-dock-status="" role="status" aria-live="polite" className="sr-only">
-        {view.status}
-      </p>
     </div>,
     document.body,
   );

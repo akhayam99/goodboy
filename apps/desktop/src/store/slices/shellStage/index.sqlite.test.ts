@@ -132,7 +132,7 @@ describe('the stage of a workspace', () => {
     });
 
     expect(narrow.isDone).toBe(false);
-    expect(narrow.sentence).toBe('Hide the sidebar or close the Terminal to make room');
+    expect(narrow.sentence).toBe('Hide the sidebar to make room.');
     expect(idsOnStage()).toEqual([]);
   });
 

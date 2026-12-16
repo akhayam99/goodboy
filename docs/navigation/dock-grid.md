@@ -147,8 +147,8 @@ none: its tabs are the head's.
      merge keeps the tabs the solver had folded into it (`keeps` on the `tab` target). Rail buttons
      and cards dragged to the dock use the same zones. The overlay redraws from a
      small store at most once a frame (`dockDragStore`), so panels render only at drag start and end.
-     The status line (`data-dock-status`) is the one live region and keeps the words for a screen
-     reader. Under forced colors the landing is a 2px Highlight border; under reduced transparency the
+     One live region (`DropLiveRegion`, `data-drop-live`, fed by `dropLiveStore`) keeps the words for a
+     screen reader, for the dock and for the stage alike. Under forced colors the landing is a 2px Highlight border; under reduced transparency the
      chip is opaque (`drop-chip`, `drop-landing` in `styles.css`, `drop-chip.test.ts`, `drop-marks.test.ts`).
   3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser view hides under
      its cover.
@@ -164,7 +164,7 @@ none: its tabs are the head's.
   shows two halves (before or after it), and a full region swaps with the cell under the pointer
   (`dockFootZonesOf`). The landing is the opened cell itself (`DockBottom` draws it, the drop ghost
   draws no second outline) and both take their height from `dockFootHeightOf`, so they match in
-  every frame. The pointer chip says "Under the whole page" (`DOCK_FOOT_STATUS`). The region opens
+  every frame. The pointer chip says "Under the whole page" (`dockStatusOf`). The region opens
   in 120 ms (`duration-quick`) and the cells slide to make room. With two or more cells on the
   stage the foot band is a 32 px strip at the bottom of the page, so it leaves the cells' own feet
   free; with one it stays at 30 percent of the page. The region height
@@ -204,7 +204,8 @@ none: its tabs are the head's.
   drag, the arrows walk the targets in screen order (`dockZoneStepOf`), Enter drops on the chosen
   target and chooses nothing before one is chosen, Esc cancels (`registerEscapeLayer`), and so
   does the focus leaving the grid. A polite live region says the lift, each target with its place
-  in the list and what folds, the drop and the cancel (`data-dock-status`, `data-dock-note`).
+  in the list, the drop and the cancel, all in the one `data-drop-live` region. A panel that closes
+  during a drag ends the drag with "{title} closed, move cancelled." in the same region.
   After a drop the focus goes to the head of the moved panel (`focusPanelHead`, through
   `DockGridMove.isKeyboard`).
 - **From the palette**, ⌘K lists `Move Terminal panel…` per tool when two or more

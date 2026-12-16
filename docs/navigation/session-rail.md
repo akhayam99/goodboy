@@ -378,7 +378,13 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   the left edge of the next are never two bars for one result. The middle shows a
   row from the sidebar in place of the session in that cell, with Undo, and swaps
   a cell that is already on the stage. A zone that would break a limit, or leave
-  the layout as it is, is not drawn and says why in the chip when the pointer is on it.
+  the layout as it is, is not drawn. After the pointer rests 300 ms on such a place the chip
+  says why (`paneFitSentenceOf`), and it names the Terminal or the sidebar only when that one is
+  open (`stageFitHintsOf`). The chip always says the result of the armed target, in the
+  session's title: "Right of {title}", "Above {title}", "Replace {title}", "Swap with {title}"
+  (`stageSideNameOf`, `stageJudgementOf`). The stage and the dock share one live region
+  (`DropLiveRegion`, `data-drop-live`) that says the same sentence. A session that closes during
+  a drag ends the drag with "{title} closed, move cancelled." in that region.
 - Only near targets are drawn: the bars of the cell under the pointer and the gaps
   within 160 px, four at most, plus the landing. When three or fewer targets are
   valid in the whole window, all of them show from the lift, and a keyboard lift
