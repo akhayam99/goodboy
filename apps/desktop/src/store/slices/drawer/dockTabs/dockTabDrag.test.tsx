@@ -2,7 +2,13 @@
 
 import { useContext } from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { DockCellContext, DrawerColumn, DrawerFrame, type DockGridSpec } from '@goodboy/ui';
+import {
+  AppShell,
+  DockCellContext,
+  DrawerColumn,
+  DrawerFrame,
+  type DockGridSpec,
+} from '@goodboy/ui';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeShellPanel } from '../../../../shared/shellFocus/closeShellPanel';
 import { moveShellPanel } from '../../../../shared/shellFocus/moveShellPanel';
@@ -102,16 +108,18 @@ const specOf = (): DockGridSpec => {
 
 const renderDock = () =>
   render(
-    <>
-      <DrawerColumn
-        main={<p>Board</p>}
-        drawer={<Cell />}
-        dockGrid={specOf()}
-        frame="sheet"
-        ariaLabel="Side panel"
-        resizeLabel="Resize side panel"
-      />
-    </>,
+    <AppShell
+      main={
+        <DrawerColumn
+          main={<p>Board</p>}
+          drawer={<Cell />}
+          dockGrid={specOf()}
+          frame="sheet"
+          ariaLabel="Side panel"
+          resizeLabel="Resize side panel"
+        />
+      }
+    />,
   );
 
 type PointParams = {
