@@ -44,7 +44,7 @@ const refreshOf = ({ state, shown, day, isTodayKnown }: RefreshParams): AnswerRe
         ...(isTodayKnown ? {} : { isOfferedNow: true }),
       };
 
-const dayOf = ({ now }: DayParams): Day => {
+const todayRangeOf = ({ now }: DayParams): Day => {
   const date = new Date(now);
   const from = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const to = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
@@ -52,7 +52,7 @@ const dayOf = ({ now }: DayParams): Day => {
 };
 
 export const todayAnswerOf = ({ state, now }: Params): Answer => {
-  const day = dayOf({ now });
+  const day = todayRangeOf({ now });
   const shown = state.calendarDay;
   const isTodayKnown = shown !== null && shown.range.from <= day.from && shown.range.to >= day.to;
   const events = isTodayKnown
