@@ -35,6 +35,7 @@ import {
   sessionOf,
 } from '../../../features/workspace/testing/sessionColumn';
 import { FIXTURE_ROOT, FIXTURE_SESSION } from '../../../features/auto/testing/autoViewFixtures';
+import { cachedStageInfoOf } from './cachedStageInfoOf';
 import { stageInfoOf } from './stageInfoOf';
 
 let useAppStore: StoryStore;
@@ -286,5 +287,29 @@ describe('the merged share of a session', () => {
     const info = infoOf({ branches: [{ ...FLAG, isDeleted: true }, CARD] });
 
     expect([info.mergedRequests, info.countedRequests]).toEqual([1, 2]);
+  });
+});
+
+describe('the cached stage of a half-merged session', () => {
+  it('keeps its stage on an agent write and moves to done once the draft merges', () => {
+    const seeded = seed({ branches: [FLAG, CARD] });
+    const first = cachedStageInfoOf({ state: useAppStore.getState(), session: seeded });
+
+    useAppStore.setState({ agentTurnState: {} });
+
+    expect(cachedStageInfoOf({ state: useAppStore.getState(), session: seeded })).toBe(first);
+    expect(first.reason).toBe('1 of 2 pull requests merged');
+
+    const merged = linkOf({ ...CARD, state: 'merged' });
+    useAppStore.setState((state) => ({
+      mountPrLinks: {
+        ...state.mountPrLinks,
+        ...Object.fromEntries(merged.map((link) => [link.mountId, link])),
+      },
+    }));
+    const next = cachedStageInfoOf({ state: useAppStore.getState(), session: seeded });
+
+    expect(next.stage).toBe('done');
+    expect(next.reason).toBe('2 merged');
   });
 });

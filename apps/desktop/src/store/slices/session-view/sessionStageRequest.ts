@@ -5,7 +5,7 @@ import {
   type MountRequestState,
   type MountRequestView,
 } from '../project-mounts/mountRowModel';
-import { requestIdentityKeyOf } from '../project-mounts/requestIdentityKeyOf';
+import { requestIdentityKeyOf } from '../project-mounts/workRecord/requestIdentityKeyOf';
 import { storedRequestOf } from '../project-mounts/workRecord/storedRequestOf';
 import type { AppState } from '../../types';
 import { isPullRequestApproved } from './pullRequestGroup';

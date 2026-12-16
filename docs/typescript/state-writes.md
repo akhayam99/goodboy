@@ -181,6 +181,12 @@ A record read whole (`Object.values`, `in`, a spread) is compared whole, and a
 derivation that lists the whole state is never kept. A Map, a Set or an array
 in the state is compared whole too.
 
+The branch and pull request facts of a session (`branchFactsOf`: its requests,
+its mount work, its fetch state) are kept apart by `cachedBranchFactsOf`, with
+their own reads. Those keys are compared once per state for every session
+together, so an agent write does not re-check each branch of each session. The
+stage keeps its derivation while the branch facts are the same object.
+
 Keep the derivation pure: it reads the state it is given and nothing else. A
 read of a module variable, the clock or another store is not recorded, and a
 change to it never re-derives. Put such a value in the store first.

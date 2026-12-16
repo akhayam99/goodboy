@@ -1,7 +1,7 @@
 import type { PrSeriesView, SessionId } from '@goodboy/types';
 import type { AppState } from '../../types';
 import { mountRequestOf, sessionMountViews, type MountRequestState } from './mountRowModel';
-import { requestIdentityKeyOf } from './requestIdentityKeyOf';
+import { requestIdentityKeyOf } from './workRecord/requestIdentityKeyOf';
 import { storedRequestOf } from './workRecord/storedRequestOf';
 
 export type MountWorkState = MountRequestState &
