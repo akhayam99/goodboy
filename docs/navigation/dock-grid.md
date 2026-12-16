@@ -124,11 +124,12 @@ none: its tabs are the head's.
      segment to the head and the merged tools cannot be switched); a press on a control
      in the head, or in a layer it portals out (a menu, the address suggestions),
      never starts one.
-  2. While dragging, `DockDropGhost` draws one landing at the exact rect of the result (`dockGhostOf`), a
-     thin edge bar for every other live place (one bar per landing: two targets with the same
-     result share one bar), and makes room: the panes
-     the landing overlaps move and shrink aside through `useDropMakeRoom` (`dropRoomOf` over the pane
-     rects taken at the lift), and are put back on Esc or when the pointer moves off. No menu, the page
+  2. While dragging, `DockDropGhost` draws one landing at the exact rect of the result (`dockGhostOf`)
+     in place of the armed bar, a thin edge bar for every other live place (one bar per landing: two
+     targets with the same result share one bar), and makes room: every other pane
+     moves to the place the committed layout gives it, through `useDropMakeRoom` (`dockRoomsOf` over
+     the places of `dockGhostOf`, from the pane rects taken at the lift; a tab join moves nothing),
+     and is put back on Esc or when the pointer moves off. No menu, the page
      is not dimmed. The pointer decides the
      target (`dockZoneAt`, the highest layer wins). Every panel has the same five zones as a
      session on the stage: four edge bands that split on that side (a quarter of the side, 56 to 160 px,
@@ -143,8 +144,10 @@ none: its tabs are the head's.
      start, so the preview never feeds back into the hit areas, and a target takes 80 ms of hover
      before the room opens. Only the bars near the pointer are drawn: those of the panel under it and
      those within 160 px, at most four, and all of them when three or fewer are live or the lift is
-     from the keyboard (`dropQuietIdsOf`). The outline of a merge is the target panel itself, and the
-     merge keeps the tabs the solver had folded into it (`keeps` on the `tab` target). Rail buttons
+     from the keyboard (`dropQuietIdsOf`). A merge draws no landing over the panel: an insert line
+     after the last tab of its head and a washed head (`dockTabInsertOf`), or the target inset by 4 px
+     while Option swaps. The merge keeps the tabs the solver had folded into it (`keeps` on the `tab`
+     target). Rail buttons
      and cards dragged to the dock use the same zones. The overlay redraws from a
      small store at most once a frame (`dockDragStore`), so panels render only at drag start and end.
      One live region (`DropLiveRegion`, `data-drop-live`, fed by `dropLiveStore`) keeps the words for a
@@ -164,7 +167,8 @@ none: its tabs are the head's.
   shows two halves (before or after it), and a full region swaps with the cell under the pointer
   (`dockFootZonesOf`). The landing is the opened cell itself (`DockBottom` draws it, the drop ghost
   draws no second outline) and both take their height from `dockFootHeightOf`, so they match in
-  every frame. The pointer chip says "Under the whole page" (`dockStatusOf`). The region opens
+  every frame. Near the empty foot a quiet bar runs the width of the page, longer than any
+  cell bar (`dockFootBarOf`). The pointer chip says "Under the whole page" (`dockStatusOf`). The region opens
   in 120 ms (`duration-quick`) and the cells slide to make room. With two or more cells on the
   stage the foot band is a 32 px strip at the bottom of the page, so it leaves the cells' own feet
   free; with one it stays at 30 percent of the page. The region height

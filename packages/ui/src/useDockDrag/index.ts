@@ -8,7 +8,7 @@ import {
 } from '../dockDragStore';
 import type { CanDropParams, DockDropZone } from '../dockDropZonesOf';
 import type { DockGridColumnBox } from '../dockGridColumnBox';
-import { dockFoldedOf, dockGhostOf, type DockGhost } from '../dockGhostOf';
+import { dockGhostOf, type DockGhost } from '../dockGhostOf';
 import type { DockGridMove } from '../dockGridSpec';
 import type { DockGroups } from '../dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from '../dockMoveTarget';
@@ -200,7 +200,7 @@ export const useDockDrag = ({
         return null;
       }
       if (zone.slot !== null) {
-        return { rect: zone.slot, folds: [] };
+        return { rect: zone.slot };
       }
       if (press.dock === null) {
         return null;
@@ -215,7 +215,6 @@ export const useDockDrag = ({
         dock: press.dock,
         key: press.key,
         groups: layout.groups,
-        was: dockFoldedOf({ boxes: latest.current.boxes, groups: latest.current.groups }),
       });
       const target = dockIsMerge({ zone, isSwap })
         ? dockPaneRectOf({ grid: gridRef.current, key: zone.paneKey })

@@ -43,6 +43,17 @@ describe('useDropMakeRoom', () => {
     expect(cell?.style.width).toBe('400px');
   });
 
+  it('puts a fractional width back, as the browser rounds what it stores', () => {
+    const third = { ...ROOM, to: { x: 200, y: 0, width: 1424 / 3, height: 300 } };
+    const view = render(<Harness rooms={[third]} isInstantRelease />);
+    const cell = document.querySelector<HTMLElement>('[data-cell="a"]');
+    if (cell !== null) {
+      cell.style.width = '474.667px';
+    }
+    view.rerender(<Harness rooms={[]} isInstantRelease />);
+    expect(cell?.style.width).toBe('400px');
+  });
+
   it('puts the cell back when it unmounts mid drag', () => {
     const view = render(<Harness rooms={[ROOM]} isInstantRelease />);
     const cell = document.querySelector<HTMLElement>('[data-cell="a"]');

@@ -70,7 +70,7 @@ describe('the drag overlay', () => {
       viewOf({
         hoverId: zone?.id ?? null,
         status: 'Merge into Terminal as a tab',
-        ghost: { rect: { x: 0, y: 0, width: 400, height: 600 }, folds: [] },
+        ghost: { rect: { x: 0, y: 0, width: 400, height: 600 } },
       }),
     );
 
@@ -125,7 +125,7 @@ describe('the drag overlay', () => {
     expect(document.querySelector('[data-drop-slot]')).toBeNull();
   });
 
-  it('lights the hovered edge as the armed bar and the landing at the exact rect', () => {
+  it('arms the hovered edge, then shows the landing at the exact rect in its place', () => {
     const edge = ZONES.find(
       (candidate) => candidate.scope === 'dock' && candidate.placement === 'right',
     );
@@ -133,7 +133,7 @@ describe('the drag overlay', () => {
       viewOf({
         hoverId: edge?.id ?? null,
         status: 'Place right of the dock',
-        ghost: { rect: { x: 900, y: 0, width: 300, height: 600 }, folds: [] },
+        ghost: { rect: { x: 900, y: 0, width: 300, height: 600 } },
       }),
     );
 
@@ -141,21 +141,47 @@ describe('the drag overlay', () => {
     expect(document.querySelectorAll('[data-drop-mark="landing"]')).toHaveLength(1);
     expect(landing?.style.left).toBe('900px');
     expect(landing?.style.width).toBe('300px');
-    expect(document.querySelectorAll('[data-drop-mark="edge"][data-armed]')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-drop-mark="edge"][data-armed]')).toHaveLength(0);
   });
 
-  it('draws the landing at the ghost rect and no fold row when nothing folds', () => {
+  it('keeps the armed bar while the landing is not known yet', () => {
+    const edge = ZONES.find(
+      (candidate) => candidate.scope === 'dock' && candidate.placement === 'right',
+    );
+    shown(viewOf({ hoverId: edge?.id ?? null, status: 'Place right of the dock' }));
+
+    expect(document.querySelectorAll('[data-drop-mark="edge"][data-armed]')).toHaveLength(1);
+    expect(document.querySelector('[data-drop-mark="landing"]')).toBeNull();
+  });
+
+  it('marks a tab join with the insert line in the washed head of the target, not a landing', () => {
     shown(
       viewOf({
         hoverId: 'merge:terminal',
-        ghost: { rect: { x: 0, y: 0, width: 400, height: 600 }, folds: [] },
+        ghost: { rect: { x: 0, y: 0, width: 400, height: 600 } },
       }),
     );
 
-    const landing = document.querySelector<HTMLElement>('[data-drop-mark="landing"]');
-    expect(landing?.style.left).toBe('0px');
-    expect(landing?.style.width).toBe('400px');
+    const wash = document.querySelector<HTMLElement>('[data-drop-mark="wash"]');
+    expect(document.querySelector('[data-drop-mark="landing"]')).toBeNull();
+    expect(document.querySelector('[data-drop-mark="insert"]')).not.toBeNull();
+    expect(wash?.style.width).toBe('400px');
+    expect(wash?.style.height).toBe('40px');
     expect(document.querySelector('[data-dock-fold]')).toBeNull();
+  });
+
+  it('marks an Option swap as a replace inside the target', () => {
+    shown(
+      viewOf({
+        hoverId: 'merge:terminal',
+        isSwap: true,
+        ghost: { rect: { x: 0, y: 0, width: 400, height: 600 } },
+      }),
+    );
+
+    const replace = document.querySelector<HTMLElement>('[data-drop-mark="replace"]');
+    expect(replace?.style.left).toBe('4px');
+    expect(replace?.style.width).toBe('392px');
   });
 
   it('carries the fold line inside the one chip sentence, only for the hovered target', () => {
@@ -164,11 +190,6 @@ describe('the drag overlay', () => {
       status: 'Merge into Terminal as a tab. Folds Monitor, Scripts +1 more into Browser',
       ghost: {
         rect: { x: 0, y: 0, width: 400, height: 500 },
-        folds: [
-          { key: 'monitoring', into: 'browser' },
-          { key: 'scripts', into: 'browser' },
-          { key: 'ask', into: 'browser' },
-        ],
       },
     });
     const store = shown(view);
@@ -279,7 +300,7 @@ describe('the drag overlay', () => {
       viewOf({
         hoverId: 'dock-right',
         panes: PANES,
-        ghost: { rect: { x: 1012, y: 0, width: 200, height: 600 }, folds: [] },
+        ghost: { rect: { x: 1012, y: 0, width: 200, height: 600 } },
       }),
     );
 

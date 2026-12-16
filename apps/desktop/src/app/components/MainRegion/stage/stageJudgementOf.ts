@@ -18,6 +18,7 @@ type Params = {
   readonly isDraggedKnown: boolean;
   readonly zone: PaneZone;
   readonly zoneTitle: string;
+  readonly twinTitle?: string | null;
   readonly hints: StageFitHints;
   readonly width: number;
   readonly height: number;
@@ -30,6 +31,7 @@ export const stageJudgementOf = ({
   isDraggedKnown,
   zone,
   zoneTitle,
+  twinTitle = null,
   hints,
   width,
   height,
@@ -68,6 +70,9 @@ export const stageJudgementOf = ({
   const fit = paneFitOf({ tree: next, width, height });
   if (fit !== 'fits') {
     return { isAllowed: false, sentence: paneFitSentenceOf({ fit, ...hints }) };
+  }
+  if (twinTitle !== null) {
+    return { isAllowed: true, label: `Between ${zoneTitle} and ${twinTitle}` };
   }
   return { isAllowed: true, label: stageSideNameOf({ side: zone.side, title: zoneTitle }) };
 };

@@ -35,6 +35,20 @@ describe('what a drop on the stage means', () => {
     expect(judged).toEqual({ isAllowed: true, label: 'Right of Payout delay notice' });
   });
 
+  it('names both sessions when the target is the gap between them', () => {
+    const judged = stageJudgementOf({
+      ...base,
+      zoneTitle: 'Stop retried webhooks',
+      twinTitle: 'Payout delay notice',
+      zone: { kind: 'edge', anchorId: 'ledger-core', side: 'right', rect: RECT },
+    });
+
+    expect(judged).toEqual({
+      isAllowed: true,
+      label: 'Between Stop retried webhooks and Payout delay notice',
+    });
+  });
+
   it('refuses a fourth cell in a row at a narrow window', () => {
     const judged = stageJudgementOf({
       ...base,

@@ -8,6 +8,7 @@ export type PaneJudgement =
 export type PaneDropRequest = {
   readonly id: string;
   readonly zone: PaneZone;
+  readonly twinId?: string;
 };
 
 export type PaneLanding = {
