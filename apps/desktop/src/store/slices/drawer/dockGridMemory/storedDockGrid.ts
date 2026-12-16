@@ -15,6 +15,7 @@ import {
   type DrawerGridSplits,
   type DrawerGridTabs,
   type DrawerGridTerminals,
+  type TerminalPanelAt,
   type DrawerGridWidths,
   type OpenDrawer,
   type WorkspaceToolKind,
@@ -249,6 +250,22 @@ type TerminalsParams = ValueParams & {
   readonly columns: DrawerGrid['columns'];
 };
 
+const MAX_TERMINAL_INDEX = 16;
+
+const indexOf = ({ value }: ValueParams): number | null =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < MAX_TERMINAL_INDEX
+    ? value
+    : null;
+
+const terminalAtOf = ({ value }: ValueParams): TerminalPanelAt | null => {
+  if (!isRecord(value) || typeof value.isAlone !== 'boolean') {
+    return null;
+  }
+  const column = indexOf({ value: value.column });
+  const row = indexOf({ value: value.row });
+  return column === null || row === null ? null : { column, row, isAlone: value.isAlone };
+};
+
 const terminalsOf = ({ value, columns }: TerminalsParams): DrawerGridTerminals | undefined => {
   if (!isRecord(value) || !columns.some((column) => column.some((p) => p.kind === 'terminal'))) {
     return undefined;
@@ -272,12 +289,14 @@ const terminalsOf = ({ value, columns }: TerminalsParams): DrawerGridTerminals |
       return [];
     }
     shells.forEach((id) => claimed.add(id));
+    const at = key === 'terminal' ? null : terminalAtOf({ value: panel.at });
     return [
       [
         key,
         {
           shells: shells.map((id) => brandId<TerminalTabId>({ value: id })),
           side: key === 'terminal' ? null : side,
+          ...(at === null ? {} : { at }),
         },
       ] as const,
     ];

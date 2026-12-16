@@ -31,7 +31,41 @@ const stripOf = ({ panelKey, shells, top = 0 }: StripParams): TerminalShellStrip
 });
 
 const idsOf = (shellId: TerminalTabId, strips: ReadonlyArray<TerminalShellStrip>) =>
-  terminalShellTargetsOf({ shellId, strips, cell: CELL }).map((target) => target.id);
+  terminalShellTargetsOf({ shellId, strips, cells: { terminal: CELL } }).map((target) => target.id);
+
+describe('where a torn shell lands', () => {
+  it('draws the landing the dock solves for the new panel, on the panel the shell leaves', () => {
+    const solved: PaneRect = { x: 260, y: 0, width: 240, height: 300 };
+    const asked: Array<string> = [];
+    const targets = terminalShellTargetsOf({
+      shellId: LOGS,
+      strips: [stripOf({ panelKey: 'terminal:2', shells: [TEST, LOGS] })],
+      cells: { terminal: CELL, 'terminal:2': { x: 0, y: 320, width: 400, height: 300 } },
+      landingOf: ({ from, side }) => {
+        asked.push(`${from} ${side}`);
+        return { isFitting: true, rect: side === 'right' ? solved : null };
+      },
+    });
+    const right = targets.find((target) => target.id === 'edge:right');
+    const down = targets.find((target) => target.id === 'edge:down');
+
+    expect(asked).toEqual(['terminal:2 right', 'terminal:2 down']);
+    expect(right?.kind === 'edge' ? right.landing : null).toEqual(solved);
+    expect(down?.kind === 'edge' ? down.bar.y : null).toBe(320 + 300 - 6);
+  });
+
+  it('offers no edge whose new panel would not fit', () => {
+    const ids = terminalShellTargetsOf({
+      shellId: TEST,
+      strips: [stripOf({ panelKey: 'terminal', shells: [DEV, TEST] })],
+      cells: { terminal: CELL },
+      landingOf: ({ side }) => ({ isFitting: side === 'down', rect: null }),
+    }).map((target) => target.id);
+
+    expect(ids).toContain('edge:down');
+    expect(ids).not.toContain('edge:right');
+  });
+});
 
 describe('where a shell can be dropped', () => {
   it('offers every slot of the strip except the one it already holds', () => {
@@ -44,7 +78,7 @@ describe('where a shell can be dropped', () => {
     const targets = terminalShellTargetsOf({
       shellId: LOGS,
       strips: [stripOf({ panelKey: 'terminal', shells: [DEV, TEST, LOGS] })],
-      cell: CELL,
+      cells: { terminal: CELL },
     });
     const first = targets[0];
 
@@ -59,7 +93,7 @@ describe('where a shell can be dropped', () => {
         stripOf({ panelKey: 'terminal', shells: [DEV, TEST] }),
         stripOf({ panelKey: 'terminal:2', shells: [LOGS], top: 120 }),
       ],
-      cell: CELL,
+      cells: { terminal: CELL },
     });
     const joins = targets.flatMap((target) =>
       target.kind === 'strip' && target.panelKey === 'terminal:2' ? [target.words] : [],
@@ -75,7 +109,7 @@ describe('where a shell can be dropped', () => {
         stripOf({ panelKey: 'terminal', shells: [DEV] }),
         stripOf({ panelKey: 'terminal:2', shells: [LOGS, TEST], top: 120 }),
       ],
-      cell: CELL,
+      cells: { terminal: CELL },
     });
 
     expect(targets).toEqual([]);
@@ -104,7 +138,7 @@ describe('where a shell can be dropped', () => {
     const targets = terminalShellTargetsOf({
       shellId: TEST,
       strips: [stripOf({ panelKey: 'terminal', shells: [DEV, TEST, LOGS] })],
-      cell: CELL,
+      cells: { terminal: CELL },
     });
 
     expect(terminalShellTargetAt({ targets, x: 12, y: 20, isTorn: false })?.id).toBe('terminal:0');
@@ -117,7 +151,7 @@ describe('where a shell can be dropped', () => {
     const targets = terminalShellTargetsOf({
       shellId: TEST,
       strips: [stripOf({ panelKey: 'terminal', shells: [DEV, TEST, LOGS] })],
-      cell: CELL,
+      cells: { terminal: CELL },
     });
     const strip = targets.find((target) => target.kind === 'strip') ?? null;
     const edge = targets.find((target) => target.id === 'edge:right') ?? null;

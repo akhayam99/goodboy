@@ -2,7 +2,9 @@ import type { TerminalTabId } from '../../../../shared/types/terminal';
 import { TERMINAL_PANEL_KEYS, type DrawerGrid, type TerminalPanelSide } from '../state';
 import { gridWithTerminalPanels } from './gridWithTerminalPanels';
 import { terminalPanelKeyOf } from './terminalPanelKeyOf';
+import { terminalPanelsAfterLayout } from './terminalPanelsAfterLayout';
 import { terminalPanelsOf } from './terminalPanelsOf';
+import { terminalSplitLayoutOf } from './terminalSplitLayoutOf';
 
 type Params = {
   readonly grid: DrawerGrid;
@@ -35,5 +37,10 @@ export const gridAfterTerminalSplit = ({
   const ordered = [...kept, { key: next, shells: [shellId], side }].sort(
     (a, b) => TERMINAL_PANEL_KEYS.indexOf(a.key) - TERMINAL_PANEL_KEYS.indexOf(b.key),
   );
-  return gridWithTerminalPanels({ grid, panels: ordered });
+  const layout = terminalSplitLayoutOf({ grid, panels, from, next, side });
+  return gridWithTerminalPanels({
+    grid,
+    panels:
+      layout === null ? ordered : terminalPanelsAfterLayout({ layout, panels: ordered }).panels,
+  });
 };

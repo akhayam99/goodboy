@@ -1,6 +1,6 @@
 import type { PaneRect } from '@goodboy/ui';
 import type { TerminalTabId } from '../../../shared/types/terminal';
-import type { TerminalPanelKey } from '../../../store/slices/drawer/state';
+import type { TerminalPanelKey, TerminalPanelSide } from '../../../store/slices/drawer/state';
 import { canSplitTerminalPanel } from '../canSplitTerminalPanel';
 import type { TerminalShellDropTarget } from './terminalShellDropTarget';
 
@@ -23,11 +23,24 @@ export type TerminalShellStrip = {
   readonly tabs: ReadonlyArray<TerminalShellTab>;
 };
 
+export type TerminalShellLanding = {
+  readonly isFitting: boolean;
+  readonly rect: PaneRect | null;
+};
+
+type LandingParams = {
+  readonly from: TerminalPanelKey;
+  readonly side: TerminalPanelSide;
+};
+
 type Params = {
   readonly shellId: TerminalTabId;
   readonly strips: ReadonlyArray<TerminalShellStrip>;
-  readonly cell: PaneRect | null;
+  readonly cells: Readonly<Partial<Record<TerminalPanelKey, PaneRect>>>;
+  readonly landingOf?: (params: LandingParams) => TerminalShellLanding;
 };
+
+const FITTING: TerminalShellLanding = { isFitting: true, rect: null };
 
 type StripParams = {
   readonly strip: TerminalShellStrip;
@@ -88,13 +101,15 @@ const stripTargetsOf = ({
 export const terminalShellTargetsOf = ({
   shellId,
   strips,
-  cell,
+  cells,
+  landingOf = () => FITTING,
 }: Params): ReadonlyArray<TerminalShellDropTarget> => {
   const home = strips.find((strip) => strip.tabs.some((tab) => tab.id === shellId));
   if (home === undefined) {
     return [];
   }
   const canLeave = home.tabs.length > 1 || home.panelKey !== 'terminal';
+  const cell = cells[home.panelKey] ?? null;
   const canTear =
     canSplitTerminalPanel({ panelCount: strips.length, shellCount: home.tabs.length }) &&
     cell !== null;
@@ -104,8 +119,9 @@ export const terminalShellTargetsOf = ({
   if (!canTear || cell === null) {
     return joins;
   }
-  return [
-    ...joins,
+  const right = landingOf({ from: home.panelKey, side: 'right' });
+  const down = landingOf({ from: home.panelKey, side: 'down' });
+  const edges: ReadonlyArray<TerminalShellDropTarget> = [
     {
       kind: 'edge',
       id: 'edge:right',
@@ -116,7 +132,7 @@ export const terminalShellTargetsOf = ({
         width: EDGE_BAR_PX,
         height: Math.max(0, cell.height - 64),
       },
-      landing: {
+      landing: right.rect ?? {
         x: cell.x + cell.width / 2,
         y: cell.y,
         width: cell.width / 2,
@@ -140,7 +156,7 @@ export const terminalShellTargetsOf = ({
         width: Math.max(0, cell.width - BAR_INSET_PX * 2),
         height: EDGE_BAR_PX,
       },
-      landing: {
+      landing: down.rect ?? {
         x: cell.x,
         y: cell.y + cell.height / 2,
         width: cell.width,
@@ -154,5 +170,11 @@ export const terminalShellTargetsOf = ({
       },
       words: 'Under Terminal, new panel',
     },
+  ];
+  return [
+    ...joins,
+    ...edges.filter((edge) =>
+      edge.kind === 'edge' && edge.side === 'right' ? right.isFitting : down.isFitting,
+    ),
   ];
 };

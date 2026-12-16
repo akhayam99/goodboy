@@ -2,11 +2,18 @@ import { brandId } from '@goodboy/types';
 import type { PaneRect } from '@goodboy/ui';
 import type { TerminalTabId } from '../../../shared/types/terminal';
 import { terminalPanelKeyFrom } from '../../../store/slices/drawer/terminalPanels/terminalPanelEntryOf';
+import { TERMINAL_PANEL_KEYS, type TerminalPanelKey } from '../../../store/slices/drawer/state';
 import type { TerminalShellStrip } from './terminalShellTargetsOf';
 
 export type TerminalShellGeometry = {
   readonly strips: ReadonlyArray<TerminalShellStrip>;
-  readonly cell: PaneRect | null;
+  readonly cells: Readonly<Partial<Record<TerminalPanelKey, PaneRect>>>;
+  readonly panes: ReadonlyArray<TerminalShellPane>;
+};
+
+export type TerminalShellPane = {
+  readonly key: string;
+  readonly rect: PaneRect;
 };
 
 type RectParams = {
@@ -45,6 +52,19 @@ export const terminalShellGeometryOf = (): TerminalShellGeometry => {
       ];
     },
   );
-  const cell = document.querySelector('[data-dock-pane="terminal"]');
-  return { strips, cell: cell === null ? null : paneRectOf({ element: cell }) };
+  const panes = [...document.querySelectorAll<HTMLElement>('[data-dock-pane]')];
+  const cells = Object.fromEntries(
+    TERMINAL_PANEL_KEYS.flatMap((key) => {
+      const element = panes.find((pane) => pane.dataset.dockPane === key);
+      return element === undefined ? [] : [[key, paneRectOf({ element })] as const];
+    }),
+  );
+  return {
+    strips,
+    cells,
+    panes: panes.map((element) => ({
+      key: element.dataset.dockPane ?? '',
+      rect: paneRectOf({ element }),
+    })),
+  };
 };

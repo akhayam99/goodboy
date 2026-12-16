@@ -12,6 +12,7 @@ type JoinParams = {
   readonly panelKey: TerminalPanelKey;
   readonly index: number;
   readonly known?: ReadonlyArray<TerminalTabId>;
+  readonly isUndoable?: boolean;
 };
 
 export const joinTerminalShell = ({ set, get }: SliceDeps) => {
@@ -22,6 +23,7 @@ export const joinTerminalShell = ({ set, get }: SliceDeps) => {
     panelKey,
     index,
     known,
+    isUndoable = true,
   }: JoinParams): Promise<boolean> =>
     committedTerminalPanels({
       set,
@@ -32,6 +34,6 @@ export const joinTerminalShell = ({ set, get }: SliceDeps) => {
       message: 'Shell moved',
       failureTitle: "Couldn't move the shell",
       undoFailureTitle: "Couldn't bring the shell back",
-      isUndoable: true,
+      isUndoable,
     });
 };

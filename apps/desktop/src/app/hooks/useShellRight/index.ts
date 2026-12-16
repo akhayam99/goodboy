@@ -12,6 +12,7 @@ import { panelFocusKeyOf } from '../../../store/slices/drawer/panelFocusKeyOf';
 import { shellPanelsOf } from '../../../store/slices/drawer/shellPanelsOf';
 import {
   EMPTY_DRAWER_GRID,
+  TERMINAL_PANEL_KEYS,
   type OpenDrawer,
   type TerminalPanelKey,
 } from '../../../store/slices/drawer/state';
@@ -168,8 +169,9 @@ export const useShellRight = ({}: Params): ShellRight => {
       terminalEntry === undefined
         ? []
         : terminalPanelsOf({ grid: drawerGrid ?? EMPTY_DRAWER_GRID });
+    const staged = (drawerGrid ?? EMPTY_DRAWER_GRID).stage?.keys ?? [];
     const extraKeys: ReadonlyArray<TerminalPanelKey> = terminalPanels.flatMap((panel) =>
-      panel.key === 'terminal' ? [] : panel.key,
+      panel.key === 'terminal' || staged.includes(panel.key) ? [] : panel.key,
     );
     const extraCellOf = ({ key }: ExtraCellParams): DockGridCell =>
       terminalEntry === undefined
@@ -178,7 +180,7 @@ export const useShellRight = ({}: Params): ShellRight => {
             ...cellOf({ panel: terminalEntry }),
             key,
             savedWidth: drawerGrid.widths[key],
-            tabAdd: undefined,
+            canGroup: false,
           };
     const focusKey = panelFocusKeyOf({ panels });
     return {
@@ -189,6 +191,7 @@ export const useShellRight = ({}: Params): ShellRight => {
       },
       columns: terminalPanelColumnsOf({
         panels: terminalPanels,
+        hidden: staged,
         cellOf: extraCellOf,
         columns: panels.layout.map((column) =>
           column.map((panel) => {
@@ -207,10 +210,17 @@ export const useShellRight = ({}: Params): ShellRight => {
           }),
         ),
       }),
-      incoming: incomingCellsOf({
-        open: [...allPanels, ...panels.bottom].map((panel) => panel.kind),
-        widths: (drawerGrid ?? EMPTY_DRAWER_GRID).widths,
-      }),
+      incoming: [
+        ...incomingCellsOf({
+          open: [...allPanels, ...panels.bottom].map((panel) => panel.kind),
+          widths: (drawerGrid ?? EMPTY_DRAWER_GRID).widths,
+        }),
+        ...(terminalEntry === undefined
+          ? []
+          : TERMINAL_PANEL_KEYS.filter(
+              (key) => !terminalPanels.some((panel) => panel.key === key),
+            ).map((key) => extraCellOf({ key }))),
+      ],
       focus:
         focusKey === 'terminal' &&
         focusedTerminalPanel !== null &&
