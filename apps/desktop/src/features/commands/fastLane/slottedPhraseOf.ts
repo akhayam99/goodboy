@@ -138,7 +138,7 @@ const argFor = ({ key, open }: PickParams): Arg | null => {
   return null;
 };
 
-const choiceOf = ({ keys, spec }: ChoiceParams): string | null => {
+const saidChoiceOf = ({ keys, spec }: ChoiceParams): string | null => {
   const hits = choiceEntries({ choices: spec.choices ?? [] }).filter((entry) =>
     [entry.label, ...entry.secondary].some((name) => {
       const words = name.split(' ').map((word) => foldOf({ text: word }));
@@ -194,7 +194,7 @@ export const slottedPhraseOf = ({ text, schema }: Params): SlottedPhrase | null 
   }
   const keys = new Set(out.map((word) => foldOf({ text: word })));
   for (const arg of open.filter((item) => (item.spec.choices ?? []).length > 0)) {
-    const choice = choiceOf({ keys, spec: arg.spec });
+    const choice = saidChoiceOf({ keys, spec: arg.spec });
     if (choice !== null) {
       fixed[arg.name] = choice;
       open = open.filter((item) => item.name !== arg.name);

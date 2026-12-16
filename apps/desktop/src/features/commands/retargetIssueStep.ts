@@ -62,11 +62,11 @@ const ISSUE_KEY = /\b[a-z][a-z0-9]{0,9}-\d{1,6}\b/iu;
 const spokenOf = ({ value }: SpokenParams): string | null =>
   typeof value === 'object' && 'spoken' in value ? value.spoken.trim().toLowerCase() : null;
 
-const keyOf = ({ spoken }: TextParams): string | null =>
+const spokenIssueKeyOf = ({ spoken }: TextParams): string | null =>
   ISSUE_KEY.exec(spoken)?.[0]?.toLowerCase() ?? null;
 
 const isLinked = ({ spoken, state }: MatchParams): boolean => {
-  const key = keyOf({ spoken });
+  const key = spokenIssueKeyOf({ spoken });
   const rows = Object.values(state.sessionExternalTasks).flatMap((list) => list ?? []);
   return rows.some((row) =>
     key === null
@@ -76,11 +76,11 @@ const isLinked = ({ spoken, state }: MatchParams): boolean => {
 };
 
 const isNamedObject = ({ spoken }: TextParams): boolean =>
-  keyOf({ spoken }) !== null || spoken.split(/\s+/u).length > 2;
+  spokenIssueKeyOf({ spoken }) !== null || spoken.split(/\s+/u).length > 2;
 
 const isMove = ({ twin, spoken, state }: MoveParams): boolean => {
   if (twin.when === 'issueKey') {
-    return keyOf({ spoken }) !== null;
+    return spokenIssueKeyOf({ spoken }) !== null;
   }
   if (twin.when === 'linked') {
     return isLinked({ spoken, state });
