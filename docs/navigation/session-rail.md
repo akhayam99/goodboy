@@ -372,6 +372,10 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   beside** in the palette (`⌥↵`) and in every session menu; Option-click on a
   sidebar row. **Move left, right, to the top, to the bottom**, **Maximize** and
   **Close pane** are session actions too.
+- A drag ends with nothing written on Esc, a blur, a hidden window, a lost pointer capture,
+  a second pointer or a release outside the window (`onDragCancel` in `usePaneDrag`). A
+  resize, a closed cell or a changed stage freezes the targets again, and a dragged session
+  that closed ends the drag.
 - Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell and move the keyboard
   with it; `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
   restores, while the page and not a tool has the focus (`isStageFocused`).

@@ -13,15 +13,18 @@ import type { DockGridMove } from '../dockGridSpec';
 import type { DockGroups } from '../dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from '../dockMoveTarget';
 import type { DockIntake, DockIntakeLift, DockIntakeStart } from '../dockIntake';
-import { dockRectOf } from '../dockRectOf';
 import { dockPaneRectOf } from '../dockPaneRectOf';
 import { dockIsMerge } from '../dockIsMerge';
 import { dockDropIntake } from '../dockDropIntake';
 import { dockLayoutKeyOf } from '../dockLayoutKeyOf';
-import { dockPaneElementsOf, dockPressOf, type DockPress } from '../dockPressOf';
-import { dockPressZonesOf } from '../dockPressZonesOf';
+import { dockRectOf } from '../dockRectOf';
+import { dockPressOf, type DockPress } from '../dockPressOf';
+import { dockFrozenPressOf } from '../dockFrozenPressOf';
 import { dockStatusOf } from '../dockStatusOf';
 import { dockZoneAt } from '../dockZoneAt';
+import { dragHoldsTarget } from '../dragHoldsTarget';
+import { dragPointIsOutside } from '../dragPointIsOutside';
+import { onDragCancel } from '../onDragCancel';
 import { registerEscapeLayer } from '../escape';
 import { SPLIT_DRAG_ATTRIBUTE } from '../splitDragAttribute';
 import { useDockDragKeys, type DockDragKeys } from '../useDockDragKeys';
@@ -83,6 +86,11 @@ type ActivateParams = {
   readonly press: DockPress;
 };
 
+type FreezeParams = {
+  readonly root: HTMLElement;
+  readonly press: DockPress;
+};
+
 type NoteParams = {
   readonly text: string;
 };
@@ -140,6 +148,7 @@ export const useDockDrag = ({
   latest.current = { columns, groups, bottom, bottomHeight, boxes, canDrop, boxesOf, onMove };
   const listeners = useRef<AbortController | null>(null);
   const escapeRef = useRef<(() => void) | null>(null);
+  const resizeRef = useRef<AbortController | null>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
 
   const clearPending = useCallback(() => {
@@ -172,6 +181,8 @@ export const useDockDrag = ({
   const finish = useCallback(() => {
     listeners.current?.abort();
     listeners.current = null;
+    resizeRef.current?.abort();
+    resizeRef.current = null;
     escapeRef.current?.();
     escapeRef.current = null;
     pressRef.current = null;
@@ -347,29 +358,54 @@ export const useDockDrag = ({
       }),
   });
 
+  const freeze = useCallback(
+    ({ root, press }: FreezeParams): DockPress =>
+      dockFrozenPressOf({ root, grid: gridRef.current, press, ...latest.current }),
+    [gridRef],
+  );
+
+  const refreeze = useCallback((): void => {
+    const press = pressRef.current;
+    const root = rootRef.current;
+    if (press === null || !press.isActive || root === null) {
+      return;
+    }
+    const { columns: now, groups: grouped, bottom: lower } = latest.current;
+    const isPresent = [...now.flat(), ...lower, ...Object.values(grouped).flat()].includes(
+      press.key,
+    );
+    if (press.intake === null && !isPresent) {
+      announce({ text: `${press.title} closed, move cancelled.` });
+      finish();
+      return;
+    }
+    clearPending();
+    const frozen = freeze({ root, press });
+    pressRef.current = frozen;
+    const hoverId = press.isKeyboard
+      ? (frozen.zones.find((zone) => zone.id === hoverRef.current)?.id ?? null)
+      : (dockZoneAt({ zones: frozen.zones, ...pointRef.current })?.id ?? null);
+    render({ ...pointRef.current, hoverId, isSwap: false, position: null });
+  }, [announce, clearPending, finish, freeze, render, rootRef]);
+
+  const layoutKey = dockLayoutKeyOf({ columns, groups, bottom });
+  useEffect(() => {
+    if (pressRef.current?.isActive === true && layoutKey !== layoutAtPressRef.current) {
+      refreeze();
+    }
+  }, [layoutKey, refreeze]);
+
   const activate = useCallback(
     ({ root, press }: ActivateParams): void => {
-      const { zones, dock } = dockPressZonesOf({
-        root,
-        grid: gridRef.current,
-        press,
-        columns: latest.current.columns,
-        groups: latest.current.groups,
-        bottom: latest.current.bottom,
-        bottomHeight: latest.current.bottomHeight,
-        boxes: latest.current.boxes,
-        canDrop: latest.current.canDrop,
-        boxesOf: latest.current.boxesOf,
-      });
-      const grid = gridRef.current;
-      const panes =
-        grid === null
-          ? []
-          : dockPaneElementsOf({ grid }).map((element) => ({
-              key: element.dataset.dockPane ?? '',
-              rect: dockRectOf({ element }),
-            }));
-      pressRef.current = { ...press, isActive: true, zones, dock, panes };
+      pressRef.current = freeze({ root, press });
+      resizeRef.current = new AbortController();
+      window.addEventListener(
+        'resize',
+        () => {
+          requestAnimationFrame(refreeze);
+        },
+        { signal: resizeRef.current.signal },
+      );
       document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
       document.body.style.cursor = 'grabbing';
       document.body.style.userSelect = 'none';
@@ -385,7 +421,7 @@ export const useDockDrag = ({
       root.focus({ preventScroll: true });
       setLifted({ key: press.key, unit: press.unit });
     },
-    [announce, finish, gridRef],
+    [announce, finish, freeze, refreeze],
   );
 
   const lift = useCallback(
@@ -479,9 +515,11 @@ export const useDockDrag = ({
           return;
         }
         pointRef.current = { x, y };
-        const hover = dockZoneAt({ zones: press.zones, x, y });
-        const id = hover?.id ?? null;
         const current = hoverRef.current;
+        const held = press.zones.find((zone) => zone.id === current) ?? null;
+        const isHeld = held !== null && dragHoldsTarget({ rect: held.rect, x, y });
+        const hover = isHeld ? held : dockZoneAt({ zones: press.zones, x, y });
+        const id = hover?.id ?? null;
         if (id === current || id === null || current === null) {
           clearPending();
           render({ x, y, hoverId: id, isSwap, position: null });
@@ -545,6 +583,10 @@ export const useDockDrag = ({
             return;
           }
           const press = pressRef.current;
+          if (dragPointIsOutside({ x: up.clientX, y: up.clientY })) {
+            finish();
+            return;
+          }
           const zone =
             press === null || !press.isActive
               ? null
@@ -557,16 +599,7 @@ export const useDockDrag = ({
         },
         options,
       );
-      window.addEventListener(
-        'pointercancel',
-        (cancel) => {
-          if (!isOther({ event: cancel })) {
-            finish();
-          }
-        },
-        options,
-      );
-      window.addEventListener('blur', finish, { signal: controller.signal });
+      onDragCancel({ signal: controller.signal, holder, pointerId, onCancel: finish });
     },
     [activate, clearPending, dropOn, finish, render, rootRef],
   );

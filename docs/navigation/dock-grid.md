@@ -146,7 +146,11 @@ none: its tabs are the head's.
   3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser view hides under
      its cover.
   4. Esc cancels through the escape stack and puts everything back; pointer up drops through
-     `moveDockPanel`, and ⌘Z undoes the move (`app.undo`, silent, no toast).
+     `moveDockPanel`, and ⌘Z undoes the move (`app.undo`, silent, no toast). So do a lost
+     pointer capture, a blur, a hidden window, a right click, a second pointer and a release
+     outside the window (`onDragCancel`, `dragPointIsOutside`), and nothing is written. A resize
+     or a layout change freezes the zones again; a panel that closed mid-drag ends the drag with
+     a sentence. The chosen landing holds for 8 px past its edge (`dragHoldsTarget`).
 - **Under the page.** Any tool can sit in a bottom region under whatever page is open (`DockBottom`),
   up to two cells side by side (`DOCK_BOTTOM_CAP`). Dragging a tab to the page's foot shows the final
   layout under the pointer: the empty foot shows the region's landing slot, a region with one cell

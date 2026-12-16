@@ -69,6 +69,17 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
                 candidate.getAttribute('data-pane-cell') === id ||
                 candidate.getAttribute('data-pane-solo') === id,
             ) ?? null,
+          isKnown: ({ id }) => sessionById(useAppStore.getState().sessions, id) !== undefined,
+          subscribe: ({ listener }) =>
+            useAppStore.subscribe((state, before) => {
+              if (
+                state.sessions !== before.sessions ||
+                state.shellStage !== before.shellStage ||
+                state.currentSessionId !== before.currentSessionId
+              ) {
+                listener();
+              }
+            }),
           onDrop: ({ id, zone }) => dropOnStage({ request: { id, zone } }),
         },
       }),
