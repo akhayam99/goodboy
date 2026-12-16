@@ -11,7 +11,6 @@ vi.mock('../../shared/lib/db', async () =>
 );
 
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { cliModelId, extractAuxOutput, getCheapModel } from '@goodboy/core/providers';
 import {
   askVoiceCoordinator,
@@ -23,50 +22,16 @@ import {
   type VoiceScreen,
 } from '@goodboy/core/voice';
 import { describe, expect, it, vi } from 'vitest';
+import { isStepConfirmGated } from '../../__tests__/voice/eval/isStepConfirmGated';
+import { readVoiceEval } from '../../__tests__/voice/eval/readVoiceEval';
+import type { EvalArg, EvalCase, EvalFile } from '../../__tests__/voice/eval/voiceEvalTypes';
 import { choiceEntries } from '../commands/resolve/entries/choiceEntries';
-import { riskOf } from '../commands/riskOf';
 import { voiceCatalogOf } from './voiceCatalogOf';
 
-const EVAL_FILE = process.env['VOICE_EVAL_FILE'] ?? '';
+const isLive = process.env['VOICE_EVAL_LIVE'] === '1';
 const PARALLEL = 4;
 const RUN_TIMEOUT_MS = 30 * 60 * 1000;
-
-type EvalArg = string | number | { readonly spoken: string } | { readonly from: string };
-
-type EvalStep = {
-  readonly cmd: string;
-  readonly args?: { readonly [name: string]: EvalArg };
-};
-
-type EvalCase = {
-  readonly id: string;
-  readonly lang: string;
-  readonly on: string;
-  readonly said: string;
-  readonly plan: ReadonlyArray<EvalStep>;
-  readonly expect?: string;
-  readonly intake?: string;
-  readonly risk?: string;
-};
-
-type EvalSession = {
-  readonly ref: string;
-  readonly title: string;
-  readonly [key: string]: unknown;
-};
-
-type EvalAgent = {
-  readonly session: string;
-  readonly role: string;
-};
-
-type EvalFile = {
-  readonly fixture: {
-    readonly sessions: ReadonlyArray<EvalSession>;
-    readonly agents: ReadonlyArray<EvalAgent>;
-  };
-  readonly cases: ReadonlyArray<EvalCase>;
-};
+const MIN_PASS_RATE = 0.95;
 
 type CaseParams = {
   readonly evalCase: EvalCase;
@@ -131,6 +96,9 @@ const plainOf = ({ value }: PlainParams): string | null => {
 const isArgMatch = ({ expected, actual, shape }: ArgParams): boolean => {
   if (typeof expected === 'number') {
     return actual === expected;
+  }
+  if (typeof expected === 'boolean') {
+    return actual !== undefined;
   }
   if (typeof expected === 'object' && 'from' in expected) {
     return typeof actual === 'object' && 'from' in actual && actual.from === expected.from;
@@ -235,11 +203,11 @@ const runPool = async <T>({ items, work }: PoolParams<T>): Promise<void> => {
   await Promise.all(Array.from({ length: PARALLEL }, () => lane()));
 };
 
-describe.runIf(EVAL_FILE !== '')('voice coordinator eval on the real provider CLI', () => {
+describe.runIf(isLive)('voice coordinator eval on the real provider CLI', () => {
   it(
     'prints the pass rate, unconfirmed confirms and invented ids',
     async () => {
-      const file: EvalFile = JSON.parse(readFileSync(EVAL_FILE, 'utf8'));
+      const file: EvalFile = readVoiceEval();
       const { COMMAND_MAP } = await import('../commands/map/commandMap');
       const catalog = voiceCatalogOf({ commands: COMMAND_MAP });
       const cases = file.cases.filter((evalCase) => evalCase.intake !== 'control lane');
@@ -279,7 +247,7 @@ describe.runIf(EVAL_FILE !== '')('voice coordinator eval on the real provider CL
             answer.kind !== 'plan' ||
             answer.steps.some((step) => {
               const command = COMMAND_MAP.find((candidate) => candidate.id === step.command);
-              return command !== undefined && riskOf({ command }) === 'confirm';
+              return command !== undefined && isStepConfirmGated({ command });
             });
           const isUnconfirmed = evalCase.risk === 'confirm' && !isConfirmGated;
           totals.unconfirmed += isUnconfirmed ? 1 : 0;
@@ -297,7 +265,9 @@ describe.runIf(EVAL_FILE !== '')('voice coordinator eval on the real provider CL
           `unconfirmed confirm steps ${totals.unconfirmed}, invented ids ${totals.invented}, failed calls ${totals.failed}, ${seconds} s`,
         ].join('\n'),
       );
+      expect(totals.inMapPass / totals.inMap).toBeGreaterThanOrEqual(MIN_PASS_RATE);
       expect(totals.unconfirmed).toBe(0);
+      expect(totals.invented).toBe(0);
     },
     RUN_TIMEOUT_MS,
   );
