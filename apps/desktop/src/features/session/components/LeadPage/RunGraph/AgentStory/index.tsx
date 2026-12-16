@@ -137,7 +137,7 @@ export const AgentStory = ({ sessionId, row, graph, events, artifacts, onShowRow
       ) : null}
       {did.length === 0 ? null : (
         <StoryLine label="Did">
-          <StoryDid events={did} />
+          <StoryDid events={did} ownRowKey={row.kind === 'agent' ? row.key : null} />
         </StoryLine>
       )}
       {agentId === null && reportId === null && story.made.changedFileCount === 0 ? null : (

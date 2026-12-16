@@ -213,6 +213,7 @@ export const AgentDetailPane = ({
             model={autoChat.runGraph}
             openKey={runView.openKey}
             storyAgentId={runView.storyAgentId}
+            requestIndex={runView.requestIndex}
             onOpenKeyChange={runView.setOpenKey}
           />
         ) : (

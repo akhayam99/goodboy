@@ -6,9 +6,15 @@ type Params = {
   readonly sessionId: SessionId;
   readonly leadAgentId: AgentId;
   readonly storyAgentId: AgentId | null;
+  readonly requestIndex?: number;
 };
 
-export const openAgentStory = ({ sessionId, leadAgentId, storyAgentId }: Params): void => {
+export const openAgentStory = ({
+  sessionId,
+  leadAgentId,
+  storyAgentId,
+  requestIndex,
+}: Params): void => {
   const state = useAppStore.getState();
   state.navigate({ to: agentPlace({ sessionId, agentId: leadAgentId }) });
   state.amendFocus({
@@ -17,6 +23,7 @@ export const openAgentStory = ({ sessionId, leadAgentId, storyAgentId }: Params)
         agentId: leadAgentId,
         openKey: null,
         ...(storyAgentId === null ? {} : { storyAgentId }),
+        ...(requestIndex === undefined ? {} : { requestIndex }),
       },
     },
   });
