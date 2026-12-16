@@ -3,11 +3,13 @@ import type { ResolvedValue } from '../resolvedArgs';
 import type { ObjectArgKind } from './objectArgKinds';
 import { objectKindOf } from './objectKindOf';
 import { resolveArg } from './resolveArg';
+import { screenDefaultOf } from './screenDefaultOf';
 
 const CONTEXT_KINDS: ReadonlySet<ObjectArgKind> = new Set<ObjectArgKind>([
   'ask',
   'question',
   'lead',
+  'reviewThread',
 ]);
 
 export const resolveSpokenArgs: ResolveArgs = async ({
@@ -36,14 +38,18 @@ export const resolveSpokenArgs: ResolveArgs = async ({
     }
     const given = raw[argName];
     const objectKind = objectKindOf({ kind: spec.kind });
+    const screenValue =
+      given === undefined && spec.isScreenDefault === true
+        ? screenDefaultOf({ kind: objectKind, state, screen })
+        : null;
+    if (screenValue !== null) {
+      resolved[argName] = screenValue;
+      continue;
+    }
     const rawValue =
       given === undefined && objectKind !== null && CONTEXT_KINDS.has(objectKind)
         ? { spoken: '' }
         : given;
-    if (rawValue === undefined && spec.isScreenDefault === true && screen.sessionId !== null) {
-      resolved[argName] = screen.sessionId;
-      continue;
-    }
     if (rawValue === undefined && spec.isOptional === true) {
       continue;
     }

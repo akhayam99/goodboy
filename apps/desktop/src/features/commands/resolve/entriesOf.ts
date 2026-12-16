@@ -7,14 +7,18 @@ import { choiceEntries } from './entries/choiceEntries';
 import { leadEntries } from './entries/leadEntries';
 import { meetingEntries } from './entries/meetingEntries';
 import { modelEntries } from './entries/modelEntries';
+import { projectBranchEntries } from './entries/projectBranchEntries';
 import { projectEntries } from './entries/projectEntries';
 import { pullRequestEntries } from './entries/pullRequestEntries';
 import { questionEntries } from './entries/questionEntries';
+import { reviewThreadEntries } from './entries/reviewThreadEntries';
 import { reminderEntries } from './entries/reminderEntries';
+import { reportActionEntries } from './entries/reportActionEntries';
 import { scriptEntries } from './entries/scriptEntries';
 import { sessionEntries } from './entries/sessionEntries';
 import { thingEntries } from './entries/thingEntries';
 import { workflowEntries } from './entries/workflowEntries';
+import { worktreeEntries } from './entries/worktreeEntries';
 import { workspaceEntries } from './entries/workspaceEntries';
 import type { IndexEntry } from './indexEntry';
 
@@ -62,6 +66,14 @@ export const entriesOf = ({
       return leadEntries({ state, now });
     case 'workspace':
       return workspaceEntries({ state });
+    case 'reviewThread':
+      return reviewThreadEntries({ state });
+    case 'worktree':
+      return worktreeEntries({ state });
+    case 'projectBranch':
+      return projectBranchEntries({ state });
+    case 'reportAction':
+      return reportActionEntries({ state });
     case 'thing':
       return thingEntries({ state, now });
     case 'place':

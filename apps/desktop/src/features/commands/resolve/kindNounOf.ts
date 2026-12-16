@@ -21,6 +21,10 @@ const NOUNS: Readonly<Record<ObjectArgKind, string>> = {
   question: 'question',
   lead: 'Lead',
   workspace: 'workspace',
+  reviewThread: 'review comment',
+  worktree: 'worktree',
+  projectBranch: 'branch',
+  reportAction: 'meeting action',
   thing: 'one',
 };
 

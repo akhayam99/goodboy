@@ -12,7 +12,6 @@ import {
 } from '../../../store/storyHarness';
 import { SETTING_LINKS_OPEN } from '../../../shared/lib/linksOpenSetting';
 import type { ActionDefinition, ActionEnv } from '../types';
-import { ISSUE_CANDIDATE_KIND, type IssueCandidateFacts } from './issueCandidate';
 import { LINK_KIND, type LinkFacts } from './link';
 import { PORT_KIND, type PortKindFacts } from './port';
 import { PULL_REQUEST_KIND } from './pullRequest';
@@ -127,14 +126,6 @@ const reviewCommentFacts: ReviewCommentFacts = {
 
 const linkFacts: LinkFacts = { href: 'https://docs.harborline.dev/tax' };
 
-const issueCandidateFacts: IssueCandidateFacts = {
-  identifier: 'HBL-501',
-  url: ISSUE_URL,
-  isSelected: false,
-  onToggle: () => undefined,
-  onPickAlone: () => undefined,
-};
-
 const portFacts: PortKindFacts = {
   port: 5173,
   layer: 'goodboy',
@@ -186,15 +177,6 @@ const ROWS: ReadonlyArray<Row> = [
     name: 'link.open',
     url: linkFacts.href,
     run: runOf({ actions: LINK_KIND.actions, id: 'link.open', facts: linkFacts }),
-  },
-  {
-    name: 'issueCandidate.openLink',
-    url: ISSUE_URL,
-    run: runOf({
-      actions: ISSUE_CANDIDATE_KIND.actions,
-      id: 'issueCandidate.openLink',
-      facts: issueCandidateFacts,
-    }),
   },
   {
     name: 'port.openInBrowser',
