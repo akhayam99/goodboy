@@ -11,6 +11,7 @@ import { deixisOf } from './deixisOf';
 import { entriesOf } from './entriesOf';
 import { focusValueOf } from './focusValueOf';
 import type { IndexEntry } from './indexEntry';
+import { askEarlierOrScreen } from './askEarlierOrScreen';
 import { kindNounOf } from './kindNounOf';
 import { outcomeValueOf } from './outcomeValueOf';
 import { resolveEntryArg } from './resolveEntryArg';
@@ -125,6 +126,7 @@ const fromContext = ({ argName, noun, entries }: ContextParams): ArgResult => {
       .sort((a, b) => b.activityAt - a.activityAt)
       .slice(0, MAX_OPTIONS)
       .map((entry) => candidateOf({ entry })),
+    ...(pool.length > MAX_OPTIONS ? { more: pool.length - MAX_OPTIONS } : {}),
   };
 };
 
@@ -227,7 +229,11 @@ export const resolveObjectArg = ({
   const earlier =
     deixis === null ? null : focusValueOf({ kind, focus: request.focus ?? [], state, now });
   if (earlier !== null) {
-    return { kind: 'value', value: earlier, isFromEarlier: true };
+    const disagreement =
+      request.risk === 'confirm' && screenValue !== null
+        ? askEarlierOrScreen({ argName, noun, entries, earlier, screenValue })
+        : null;
+    return disagreement ?? { kind: 'value', value: earlier, isFromEarlier: true };
   }
   if (deixis === 'outcome' && screenValue !== null) {
     return { kind: 'value', value: screenValue };
@@ -241,6 +247,7 @@ export const resolveObjectArg = ({
           argName,
           question: `Which ${noun}?`,
           candidates: options.map((entry) => candidateOf({ entry })),
+          ...(entries.length > options.length ? { more: entries.length - options.length } : {}),
         };
   }
   if (kind === 'thing') {

@@ -57,6 +57,9 @@ export const ClarifyBlock = ({ clarify, isSpoken, shouldTakeFocus, onPick }: Pro
           </SelectableRow>
         ))}
       </div>
+      {(clarify.more ?? 0) > 0 ? (
+        <p className="text-meta text-muted-foreground">{`${clarify.more} more in Search or run`}</p>
+      ) : null}
       <p className="text-meta text-faint-foreground">
         {hintOf({ count: clarify.candidates.length, isSpoken })}
       </p>
