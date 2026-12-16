@@ -124,8 +124,8 @@ describe('the pull requests of a session with several branches', () => {
       boardSignalOf({
         info: infoOf({
           requests: [
-            { number: 63, state: 'draft' },
-            { number: 92, state: 'merged' },
+            { key: 'acme/ledger-core#63', number: 63, state: 'draft' },
+            { key: 'acme/ledger-core#92', number: 92, state: 'merged' },
           ],
         }),
         request: PR,
@@ -136,22 +136,37 @@ describe('the pull requests of a session with several branches', () => {
     ).toEqual({
       kind: 'request',
       requests: [
-        { state: 'draft', number: 63 },
-        { state: 'merged', number: 92 },
+        { key: 'acme/ledger-core#63', state: 'draft', number: 63 },
+        { key: 'acme/ledger-core#92', state: 'merged', number: 92 },
       ],
     });
   });
 
-  it('keeps the one request of a session with one branch', () => {
+  it('keeps the live chip of the one request when it matches', () => {
     expect(
       boardSignalOf({
-        info: infoOf({ requests: [{ number: 92, state: 'merged' }] }),
+        info: infoOf({ requests: [{ key: 'acme/ledger-core#418', number: 418, state: 'open' }] }),
         request: PR,
         prFetchState: 'known',
         runningCount: 0,
         isArchived: false,
       }),
-    ).toEqual({ kind: 'request', requests: [PR] });
+    ).toEqual({ kind: 'request', requests: [{ ...PR, key: 'acme/ledger-core#418' }] });
+  });
+
+  it('shows the stored request of a cold session over a stale live one', () => {
+    const mark = { key: 'acme/ledger-core#92', number: 92, state: 'merged' } as const;
+    for (const request of [PR, NONE]) {
+      expect(
+        boardSignalOf({
+          info: infoOf({ requests: [mark] }),
+          request,
+          prFetchState: 'known',
+          runningCount: 0,
+          isArchived: false,
+        }),
+      ).toEqual({ kind: 'request', requests: [mark] });
+    }
   });
 });
 

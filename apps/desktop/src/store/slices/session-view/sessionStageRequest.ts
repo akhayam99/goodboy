@@ -1,12 +1,11 @@
 import type { SessionId, SessionStageInfo } from '@goodboy/types';
 import {
-  mountRequestOf,
   sessionMountViews,
   type MountRequestState,
   type MountRequestView,
 } from '../project-mounts/mountRowModel';
 import { requestIdentityKeyOf } from '../project-mounts/workRecord/requestIdentityKeyOf';
-import { storedRequestOf } from '../project-mounts/workRecord/storedRequestOf';
+import { branchRequestOf } from '../project-mounts/workRecord/branchRequestOf';
 import type { AppState } from '../../types';
 import { isPullRequestApproved } from './pullRequestGroup';
 import type { StagePullRequest } from './attentionFactsOf';
@@ -55,10 +54,7 @@ const rankOf = ({ request }: RankParams): number => {
 const branchRequestsOf = ({ state, sessionId }: Params): ReadonlyArray<MountRequestView> => {
   const seen = new Set<string>();
   return sessionMountViews({ state, sessionId }).flatMap((view) => {
-    const link = state.mountPrLinks?.[view.id];
-    const request =
-      mountRequestOf({ state, mountId: view.id }) ??
-      (link === undefined ? null : storedRequestOf({ link }));
+    const request = branchRequestOf({ state, view });
     if (request === null || (!view.isAttached && request.state !== 'merged')) {
       return [];
     }
@@ -85,6 +81,10 @@ export const sessionStageRequestOf = ({ state, sessionId }: Params): StageReques
   return {
     pr,
     requestLabel: worst.request.label,
-    requests: ranked.map(({ request }) => ({ number: request.number, state: request.state })),
+    requests: ranked.map(({ request }) => ({
+      key: requestIdentityKeyOf({ request }),
+      number: request.number,
+      state: request.state,
+    })),
   };
 };

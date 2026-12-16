@@ -1,8 +1,8 @@
 import type { PrSeriesView, SessionId } from '@goodboy/types';
 import type { AppState } from '../../types';
-import { mountRequestOf, sessionMountViews, type MountRequestState } from './mountRowModel';
+import { sessionMountViews, type MountRequestState } from './mountRowModel';
 import { requestIdentityKeyOf } from './workRecord/requestIdentityKeyOf';
-import { storedRequestOf } from './workRecord/storedRequestOf';
+import { branchRequestOf } from './workRecord/branchRequestOf';
 
 export type MountWorkState = MountRequestState &
   Pick<AppState, 'sessionMounts' | 'sessionProjectMounts' | 'prSeries'> &
@@ -77,10 +77,7 @@ export const summarizeMountWork = ({ state, sessionId }: SummaryParams): MountWo
     if (!view.isAttached || view.worktreePath === null || view.branch === '') {
       continue;
     }
-    const link = state.mountPrLinks?.[view.id];
-    const request =
-      mountRequestOf({ state, mountId: view.id }) ??
-      (link === undefined ? null : storedRequestOf({ link }));
+    const request = branchRequestOf({ state, view });
     if (request === null) {
       mountsWithoutRequest += 1;
       continue;

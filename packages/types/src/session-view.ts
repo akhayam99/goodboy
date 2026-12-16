@@ -38,6 +38,7 @@ export type SessionAttentionReason =
 export type SessionPrFetchState = 'unknown' | 'unreachable' | 'known';
 
 export type SessionRequestMark = Readonly<{
+  key: string;
   number: number;
   state: PullRequestStateKind;
 }>;

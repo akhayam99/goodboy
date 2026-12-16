@@ -179,7 +179,7 @@ describe('a session with several branches on the board', () => {
 
     expect(info.stage).toBe('done');
     expect(info.reason).toBe('2 merged');
-    expect(info.requests).toEqual([
+    expect(info.requests?.map(({ number, state }) => ({ number, state }))).toEqual([
       { number: 63, state: 'merged' },
       { number: 92, state: 'merged' },
     ]);
@@ -190,7 +190,7 @@ describe('a session with several branches on the board', () => {
 
     expect(info.stage).toBe('review');
     expect(info.reason).toBe('1 of 2 pull requests merged');
-    expect(info.requests).toEqual([
+    expect(info.requests?.map(({ number, state }) => ({ number, state }))).toEqual([
       { number: 63, state: 'draft' },
       { number: 92, state: 'merged' },
     ]);
@@ -209,6 +209,31 @@ describe('a session with several branches on the board', () => {
 
     expect(info.stage).toBe('building');
     expect(info.reason).toBe('PR #92 merged, 1 branch has no PR');
+  });
+
+  it('goes back to open while a branch has no request next to a merged and a draft one', () => {
+    const info = infoOf({
+      branches: [FLAG, CARD, { slug: 'feat/acme-card-copy', number: null }],
+    });
+
+    expect(info.stage).toBe('building');
+    expect(info.reason).toBe('1 of 2 pull requests merged, 1 branch has no PR');
+  });
+
+  it('does not reuse the merged request of the branch a mount switched away from', () => {
+    const seeded = seed({ branches: [FLAG] });
+    useAppStore.setState((state) => ({
+      mountPrLinks: Object.fromEntries(
+        Object.entries(state.mountPrLinks).map(([mountId, link]) => [
+          mountId,
+          { ...link, headBranch: 'ak/acme-card-old' },
+        ]),
+      ),
+    }));
+    const info = stageInfoOf(useAppStore.getState(), seeded);
+
+    expect(info.stage).toBe('building');
+    expect(info.requests).toEqual([]);
   });
 
   it('stays done on the merged request of a deleted branch', () => {

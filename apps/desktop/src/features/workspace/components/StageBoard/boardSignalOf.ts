@@ -84,10 +84,14 @@ export const boardSignalOf = ({
     return compactSignalOf({ info, reason: 'ci-failed' });
   }
   const marks = info.requests ?? [];
-  if (marks.length > 1) {
+  if (marks.length > 0) {
     return {
       kind: 'request',
-      requests: marks.map((mark) => ({ state: mark.state, number: mark.number })),
+      requests: marks.map((mark) =>
+        marks.length === 1 && request.number === mark.number && request.state === mark.state
+          ? { ...request, key: mark.key }
+          : { key: mark.key, state: mark.state, number: mark.number },
+      ),
     };
   }
   if (request.state !== 'none') {

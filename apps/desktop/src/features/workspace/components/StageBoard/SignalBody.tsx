@@ -50,7 +50,7 @@ export const SignalBody = ({ signal, onGlyphEnter, onGlyphLeave }: Props) => {
           {shown.map((request) =>
             request.state === 'none' ? null : (
               <PullRequestChip
-                key={`${request.state}-${request.number ?? ''}`}
+                key={request.key ?? `${request.state}-${request.number ?? ''}`}
                 state={request.state}
                 variant="compact"
                 number={request.number}

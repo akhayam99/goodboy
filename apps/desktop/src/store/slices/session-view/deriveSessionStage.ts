@@ -124,6 +124,19 @@ const settledWordsOf = ({ requests }: ShareParams): string | null => {
   return merged === 0 ? `${closed} closed` : `${merged} merged, ${closed} closed`;
 };
 
+type MissingParams = {
+  readonly count: number;
+  readonly host: PullRequestHost;
+};
+
+const missingWordsOf = ({ count, host }: MissingParams): string | null => {
+  if (count === 0) {
+    return null;
+  }
+  const noun = PULL_REQUEST_NOUNS[host].short;
+  return count === 1 ? `1 branch has no ${noun}` : `${count} branches have no ${noun}`;
+};
+
 const deriveStage = (params: Params): StageWithoutRequest => {
   const {
     pr,
@@ -233,19 +246,11 @@ const deriveStage = (params: Params): StageWithoutRequest => {
         }
       : { stage: 'building', reason: 'not started', attention: null };
   }
+  const missing = missingWordsOf({ count: branchesWithoutRequest, host: requestHost });
   if (pr.state === 'merged' || pr.state === 'closed') {
     const settled = settledWordsOf({ requests }) ?? `${label} ${pr.state}`;
-    if (branchesWithoutRequest > 0) {
-      const noun = PULL_REQUEST_NOUNS[requestHost].short;
-      const missing =
-        branchesWithoutRequest === 1
-          ? `1 branch has no ${noun}`
-          : `${branchesWithoutRequest} branches have no ${noun}`;
-      return {
-        stage: 'building',
-        reason: `${settled}, ${missing}`,
-        attention: null,
-      };
+    if (missing !== null) {
+      return { stage: 'building', reason: `${settled}, ${missing}`, attention: null };
     }
     if (remainingWork > 0) {
       return {
@@ -255,6 +260,9 @@ const deriveStage = (params: Params): StageWithoutRequest => {
       };
     }
     return { stage: 'done', reason: settled, attention: null };
+  }
+  if (tally !== null && missing !== null) {
+    return { stage: 'building', reason: `${tally}, ${missing}`, attention: null };
   }
   if (tally !== null) {
     return { stage: 'review', reason: tally, attention: null };
