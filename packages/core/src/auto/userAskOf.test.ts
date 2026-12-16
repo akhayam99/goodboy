@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseDelegateSpec } from './delegateSpec';
 import { reviewRefusalOf, reviewWorkOfPatch } from './reviewGate';
-import { isModelNamedIn, isPullNamedIn, isReviewAskedIn, userModelIdOf } from './userAskOf';
+import { isModelNamedIn, isPullNamedIn, isReviewAskedIn } from './userAskOf';
 
 describe('what the user asked for in a message', () => {
   it('reads a review ask', () => {

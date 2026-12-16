@@ -188,7 +188,7 @@ export {
 } from './changeGate';
 export { pathsOfPatch, type PathsOfPatchParams } from './patchPaths';
 export { changedLinesOfPatch } from './patchLineCount';
-export { isModelNamedIn, isPullNamedIn, isReviewAskedIn, userModelIdOf } from './userAskOf';
+export { isModelNamedIn, isPullNamedIn, isReviewAskedIn } from './userAskOf';
 export {
   isReviewDeferred,
   isReviewWarranted,
