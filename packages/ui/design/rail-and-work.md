@@ -2,43 +2,25 @@
 
 > **Read this when** you draw the session rail, a work node, a row state, the history graph or the plan in the workflow builder. **Not for** tokens and scales ([DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md)) or intent and product judgment ([DESIGN.md](../../../DESIGN.md)).
 
-## Needs you and the two views
+## Activity and Needs you
 
-The feed has a header of its own: **Activity | Log**, a `SegmentedTabs` at
-`xs` size with `role="tablist"`. It is the only control that changes what the
-feed shows. There is no filter, no preset, no category, no hidden count and no
-tag that says a row was shown because you started it. Every kind of row has
-exactly one home (`activityView.ts`, `entriesOfView`):
+The Activity page draws the run spine (`RunSpine` in `packages/ui/src/components/RunSpine/`,
+see [DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md)): one run head per launch, its facts under it, newest
+first. There is no Log tab, no filter and no preset. [docs/concepts/activity.md](../../../docs/concepts/activity.md)
+owns what each row says.
 
-- **Activity** holds what you launched, one row per launch: an agent, a
-  workflow run, a fix run. The right side of a row says its state or
-  its one action, then time, then cost, and never reserves an empty slot. A
-  launch folds what happens inside it into its own row: steps and subagents
-  (a chip, "4 subagents"), answered questions (the tally), and its plans,
-  reports, wireframes and learnings behind the chip "N outputs", which opens
-  them as rows below the launch. A history row that still has a recovery
-  (a rewrite with a backup, a push, a stopped rewrite) stays in Activity with
-  no verb and no `⋯` of its own: `Undo rewrite`, `Restore previous history`,
-  `Retry` and `Retry with a note` live in the Commits tab of the Branch page,
-  and the row opens it. No Activity row has a `⋯`.
-- **Log** holds the facts: plans, reports, wireframes and learnings without a
-  launch, Context, branch and worktree events, link events (an unlink carries
-  **Re-link**), pull request events, answered questions without a launch and
-  the session archive and restore. It is flat, newest first, with the `fact`
-  grade, one muted row per fact, rows of one kind and day merged, and a search
-  box at the top. Each row opens its own object.
-- **Needs you** is a block on top of Activity, drawn only while it is not
-  empty: a card on `bg-subtle` with one inner `warning` `ToneBar`, a neutral
-  eyebrow and one row per owner, never one per child. The line is the only
-  amber on the card: no ring, no triangle, muted row icons. A row is an icon,
-  one line of text (`#318 · 1 question · 5 to review`,
-  `Retry policy · 1 question`, `Rebase of feat/export stopped ×2`) and a ghost
-  `xs` **Open** that goes to whoever owns the action: the first comment that waits on you (the question
-  before the reviews, the reviews before the failures), the exact question, the
-  branch. A pull request is one row however many fix runs it had. It never
-  offers Push or Answer, because the verb stays with its owner. The owners come
-  from the same row states as the rows themselves (`needsYouOwners`), so a
-  question is counted once however many rows could show it.
+**Needs you** is a block on top of Activity, drawn only while it is not
+empty: a card on `bg-subtle` with one inner `warning` `ToneBar`, a neutral
+eyebrow and one row per owner, never one per child. The line is the only
+amber on the card: no ring, no triangle, muted row icons. A row is an icon,
+one line of text (`#318 · 1 question · 5 to review`,
+`Retry policy · 1 question`, `Rebase of feat/export stopped ×2`) and a ghost
+`xs` **Open** that goes to whoever owns the action: the first comment that waits on you (the question
+before the reviews, the reviews before the failures), the exact question, the
+branch. A pull request is one row however many fix runs it had. It never
+offers Push or Answer, because the verb stays with its owner. The owners come
+from the same row states as the rows themselves (`needsYouOwners`), so a
+question is counted once however many rows could show it.
 
 A fix run is one row, `Fix run · #318 · 9 comments`: the resolver agent's own
 row, with the tally of its comments in the five words (`5 ready · 1 needs you
@@ -74,8 +56,7 @@ stay aligned across rows; the time gutter is unchanged. A lane of another group
 beside the marker that runs through a row and would touch the label (the next
 column over for the 5px count node, two columns or more for a full node) pushes
 that row's label to 10px past the lane, for every row kind.
-`railInsetOf` in `railGeometry.ts` computes the space; the run page keeps its
-one global rail width. The step ordinal is left-aligned in a 16px slot.
+The run page keeps its one global rail width. The step ordinal is left-aligned in a 16px slot.
 
 A lane starts at its origin marker with a quarter curve out of the column of
 the row above it in the hierarchy and climbs through its members. The origin
@@ -126,17 +107,8 @@ rejoins a queued child lane into its parent lane, because the dash up to NOW
 says it. The lane has no hover wash and no thicker hover stroke, because they
 would light a whole run for a pointer that is only passing.
 
-Geometry is computed in
-`apps/desktop/src/features/workTreeModel/railGeometry.ts`. Rows are laid out
-against `apps/desktop/src/features/workTreeModel/timelineRhythm.ts`. Its grades
-fix line height and box height (entry 40px, step 32px, queued 24px, fact 28px,
-count 24px), so a node centres on its label's line and not on its row box. Every grade
-carries the same 20px node. `fact` is the grade of every row of the Log: the
-Context row ("Context · 1 added, 2 replaced", words and no diff colours), an
-answered question, a plan or an artifact created without a launch ("Plan
-created · Refund idempotency plan"), and every session event. It takes an 8px
-gap instead of 12px and a 12px muted label, so a log row weighs the same as a
-step and never as an agent.
+A node centres on its label's line and not on its row box, and every row
+carries the same 20px node.
 
 The direction of time is one rule: the feed is newest first at every level. A
 run or an agent sits where its origin started and its members stand
@@ -148,7 +120,7 @@ two rows of different days.
 dashed node, on the dashed stretch above the newest dated row. A failed step or
 a parent you closed ends there; queued children of a failed parent cannot start
 and draw as skipped when you closed the parent. The row states come from each
-row's `RowState` in `buildTimelineStream`, not from a second status check.
+row's `RowState` (`rowStatesOf`), not from a second status check.
 
 Suggestions are not scheduled work, so they never draw a dash and never sit in
 the activity feed. They live in the **Needs you** and **Next** cards of the
@@ -159,7 +131,6 @@ one count row, opened one level**. Nothing inside a finished launch is a row
 until you open its count row, and a state that needs you can never hide inside
 a folded branch: a branch with something that needs you, or something still
 working or failed, is not finished and stays open, and Needs you carries it.
-Density comes from the grades in `timelineRhythm.ts`.
 
 ## History graph
 
@@ -311,13 +282,13 @@ when it opens; the trees (the run page and a Brief) always show them.
 
 A finished workflow run or agent chain, whatever its size, is a third group
 kind, `steps`: the run row keeps its own node (the state of the run, never a
-count), and its count row sits above it with the summary from `groupSummary`
+count), and its count row sits above it with its summary
 (`8 steps · 1 question answered · Context · 2 added, 2 replaced`), never
 truncated: the Context part is the same string as the Context row inside the run
 (`CONTEXT_LABEL` and `decisionCountsText`), summed over the rows of the run's
 agents, and shows only when a row changed something. Those Context rows are
 members of the run, graded `fact`, and a folded run hides them; a Context event
-with no agent is a row of the Log. An answered or dismissed question inside a
+with no agent is a fact of the Activity page. An answered or dismissed question inside a
 run is counted in the summary and drawn as no row, and an open one keeps the run
 open and is carried by Needs you. The run row's click opens the run page, not
 the fold. A run that asks you something, failed or is still running is never
@@ -355,8 +326,8 @@ work reads as calm good news, and only what needs you stands out.
 Needs you and Failed are the only solid nodes, so they outweigh a column of
 checks. A solid disc never draws the frozen progress arc; the running ring
 keeps its spin and its arc. The disc fills the `sm` node (14px) and is 16px in
-the `md` one. The feed marker (`TimelineRowMarker`) draws every node quiet, so
-the overview, the Activity page and the run page take it at once.
+the `md` one. The spine draws every node quiet, so the overview, the Activity page and
+the run page take it at once.
 
 ## Activity row
 
@@ -383,17 +354,14 @@ pointer turns to a hand, `bg-hover` washes it, and a keyboard focus draws the
 focus ring. The three live in one string, `ROW_INTERACTIVE`
 (`packages/ui/src/rowInteractive.ts`), and a row never copies it. `bg-hover`
 is a `background-image` layer, so a waiting or unread row keeps its tint and
-shows the wash on top of it. `SelectableRow` and the Activity rows
-(`TimelineStreamRow`, `TimelineCountRow`, `TimelineMoreRow`) carry the whole
+shows the wash on top of it. `SelectableRow` and the spine run head (`SpineRunHead`) carry the whole
 string on their one clickable element. `InteractiveRow` splits it, because its
 frame is not the control: the frame takes `ROW_HOVER` so the wash stays while
 the pointer is over an inner link or button, and the overlay button that opens
 the row takes the ring. A row that opens nothing carries none of it, and no
 pseudo-element stands in for the layer. The Files tree rows of a
 diff (`ChangeTree`) take the shared string; a Board card washes
-whole through `sessionCardShell` and its title button shows the pointer. An unread row keeps its tint under the
-pointer: hovering it for 450ms marks it seen when the pointer leaves, never
-while it is still on the row.
+whole through `sessionCardShell` and its title button shows the pointer.
 `row-interactive-is-shared.test.ts` holds the listed rows to the shared string.
 
 A tree indents by one step. `treeIndentPx({ depth })` (12px a level on an 8px base) is the only source: the Changes tree and the All files tree set their row padding with it, so a user moving between them sees the same indent. Arrow keys in the Changes and Files trees are one pure function, `treeKeyMove` in `shared/utils`: Down and Up move a row, Right opens a branch and then enters its first child, Left closes an open branch and then goes to the parent, Enter and Space act on the row, Home and End jump. Each tree maps its rows to that shape and its result back to its own action. `hand-indent.test.ts` counts a `pl-5`, `pl-7` or `pl-9` and an inline `paddingLeft` that does not come from `treeIndentPx`.
@@ -624,9 +592,8 @@ run row takes the time column and the cost column like any other row.
 The step rows of the activity timeline and of the run tree (Runs, the run page
 and a Brief's Subagents) are one grammar: role icon, step title, model with
 effort, then time over cost. Both draw it from the same pieces, so they cannot
-drift: `TimelineRoleGlyph` for the icon, `AgentRowMeta` for the right side
-(`TimelineModelCell` and the stacked `TimelineRowMeta`), `agentRowIdentity` for
-the card and the accessible name, and `useRowCard` for when the card opens.
+drift: the role icon, `TimelineModelCell` and the stacked `TimelineRowMeta`
+for the right side.
 The role is an icon only, never a coloured role-name pill: the 18px glyph has
 the role as its accessible name (`role="img"`) and in the card header. The
 workflow builder keeps its role pill because the role is a field there.
@@ -658,7 +625,7 @@ Open plan. A label never passes nine characters and the row title
 names the object. A row has no menu slot.
 
 The role glyph before the title and the model cell are the only two hover
-targets that open a card (`RoleCard`, `RowModelsCard`).
+targets that open a card (`RoleCard`).
 Each one wraps its trigger in a `FactCard` and sends data only (header, facts,
 a footnote, six rows at most: a model list or a run with many steps keeps five
 and a footnote says how many more), so the cards sit on the floating surface
@@ -669,7 +636,7 @@ row's click layer (`WORK_ROW.pointerLayer`) and a click on them still opens the
 step. A trigger passes through `TimelineRowIdentity.wrapCard`, so the glyph and
 the model cell never import a card. Keyboard focus on a row opens the identity
 card after the same 500ms (a click never does), blur and Escape close it, and
-`i` on a focused row toggles it at once (`useRowCard`). Nothing is only in a card: the Brief has the same facts and the
+`i` on a focused row toggles it at once. Nothing is only in a card: the Brief has the same facts and the
 accessible name of a feed row reads "Implementer", then "Sonnet 5.5, High".
 
 The narrow rules are container queries, never window breakpoints, because

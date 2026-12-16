@@ -9,10 +9,3 @@ type CardWrapParams = {
 };
 
 export type CardWrap = (params: CardWrapParams) => ReactNode;
-
-export type TimelineRowIdentity = {
-  readonly roleLabel: string | null;
-  readonly summary: string | null;
-  readonly hasGlyph: boolean;
-  readonly wrapCard: CardWrap;
-};

@@ -497,7 +497,7 @@ Get agents and summaries in the language of your goal. To fix the language inste
 
 This part is for contributors and agents who change the feature.
 
-- Lead page: `LeadPage` draws only the shown agent's `AgentDetailPane`, with no rail. The Activity agent row puts the role glyph first and keeps its ordinal for screen readers only (`TimelineRowLabel`). Details in `docs/auto.md`.
+- Lead page: `LeadPage` draws only the shown agent's `AgentDetailPane`, with no rail. The Activity page draws each agent run as a spine head (`ActivityRunHead`). Details in `docs/auto.md`.
 - Agent card: `agentCardOf` turns `declared.envelope` into the verdict and facts. A result with no envelope keeps the old state word. A child agent draws as `AgentRow`, in the card and in `AutoTrace`, and Open in Changes lives in the agent menu.
 - Lead role chips: `AssistantText` runs a Lead message through `useLeadAgentMentions`, which calls `linkAgentMentions` over the session's agents and rewrites the first mention of a role word (`mentionWords`) into the stable reference `[[agent:<id>|Implementer]]`. `mentionTargetOf` picks the one running agent of the role, or the only one of it when none runs, and never guesses. Code, links and existing references stay untouched. `Markdown` then draws the chip through `MarkdownReferenceProvider`, the same chip as Ask (`docs/turns/session-ask.md`).
 - Lead notes: a `user` outbox row carries `origin` and `userText`, and `noteTextOf` keeps a note only for an `operator` row or a denial reason with words. See `docs/auto/messages.md`.

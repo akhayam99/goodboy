@@ -457,7 +457,7 @@ cuts goes behind `TruncatedText`: it renders the element (`as` takes `span`, `di
 enters, and shows its text (or `tooltip`) only when `scrollWidth` is wider than
 `clientWidth` or `scrollHeight` is taller than `clientHeight`. A control with a
 `title` prop (`Chip`, `StatusDot`, `GhostActionButton`, `SelectableRow`,
-`ValueToken`, a `SegmentedTabs` option, a `SelectionBar` verb) shows it in a
+a `SegmentedTabs` option, a `SelectionBar` verb) shows it in a
 `Tooltip`, never as an attribute; `SelectableRow` also takes the tooltip's
 `shortcut` and `tooltipSide`, and `isPressed` for a row that toggles a pane
 (the session tools). An empty tooltip shows nothing, so a
