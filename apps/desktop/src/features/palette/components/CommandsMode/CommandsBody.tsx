@@ -175,16 +175,17 @@ export const CommandsBody = ({
         ? null
         : ({ hasSearchResults, hasMatch }) => {
             const read = phraseKindOf({ text: query, hasSearchResults, hasMatch });
-            return read === null
-              ? null
-              : {
-                  strength: read.strength,
-                  kind: read.kind,
-                  isAnswerable:
-                    read.kind === 'ask' &&
-                    isAnswerablePhrase({ text: query, commands: voicePorts.commands }),
-                  entry: voicePhraseEntry({ phrase: query, kind: read.kind, ports: voicePorts }),
-                };
+            if (read === null) {
+              return null;
+            }
+            const isAnswerable = isAnswerablePhrase({ text: query, commands: voicePorts.commands });
+            const kind = isAnswerable ? 'ask' : read.kind;
+            return {
+              strength: read.strength,
+              kind,
+              isAnswerable,
+              entry: voicePhraseEntry({ phrase: query, kind, ports: voicePorts }),
+            };
           },
     [query, voicePorts],
   );

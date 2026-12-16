@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Button } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
+import { useNow } from '../../../shared/hooks/useNow';
 import { usePendingAction } from '../../../shared/hooks/usePendingAction';
 import { actionIntentOf } from '../../actions/actionIntentOf';
 import { talkingAboutOf } from '../thread/talkingAboutOf';
@@ -13,6 +14,7 @@ export const TalkingAbout = () => {
   const thread = useAppStore((state) => state.voiceThread);
   const loadedFor = thread?.workspaceId ?? null;
   const { pendingKeys, run } = usePendingAction({ workspaceId });
+  const now = useNow(60_000);
 
   useEffect(() => {
     if (workspaceId === null || loadedFor === workspaceId) {
@@ -21,7 +23,7 @@ export const TalkingAbout = () => {
     void useAppStore.getState().loadVoiceThread({ workspaceId });
   }, [workspaceId, loadedFor]);
 
-  const labels = talkingAboutOf({ thread, workspaceId, now: Date.now() });
+  const labels = talkingAboutOf({ thread, workspaceId, now });
   if (labels === null || workspaceId === null) {
     return null;
   }
@@ -34,8 +36,8 @@ export const TalkingAbout = () => {
       <Button
         variant="quiet"
         size="sm"
-        intent={actionIntentOf({ verb: 'Clear' })}
-        aria-label="Clear the topic and start a new one"
+        intent={actionIntentOf({ verb: 'New topic' })}
+        aria-label="Start a new topic"
         isBusy={pendingKeys.has(CLEAR_KEY)}
         onClick={() =>
           void run({
@@ -45,7 +47,7 @@ export const TalkingAbout = () => {
           })
         }
       >
-        Clear
+        New topic
       </Button>
     </span>
   );

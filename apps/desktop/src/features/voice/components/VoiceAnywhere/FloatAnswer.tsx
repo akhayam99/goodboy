@@ -8,6 +8,7 @@ import { useAppStore } from '../../../../store';
 import { useAutoClose } from '../../hooks/useAutoClose';
 import { useCardEscape } from '../../hooks/useCardEscape';
 import { AnswerCard } from '../AnswerCard';
+import { TalkingAbout } from '../TalkingAbout';
 import { VoiceTag } from '../VoiceTag';
 
 const ANSWER_DISMISS_MS = 30_000;
@@ -52,6 +53,7 @@ export const FloatAnswer = ({ floatId, plan, answer, stepIndex, ports }: Props) 
         </span>
         <VoiceTag source={plan.source} language={plan.language} />
       </div>
+      <TalkingAbout />
       <AnswerCard
         answer={answer}
         planId={plan.id}

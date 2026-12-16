@@ -105,6 +105,34 @@ describe('typed phrases in Search or run', () => {
     expect(selectedName()).toBe('Ask Goodboy: which agents are running?');
   });
 
+  it('puts Ask Goodboy first for the owner status phrase with the thing first', () => {
+    const { input } = renderPalette();
+
+    type(input, 'ma la card nuova degli appuntamenti a che stato è?');
+
+    expect(optionNames()[0]).toBe(
+      'Ask Goodboy: ma la card nuova degli appuntamenti a che stato è?',
+    );
+  });
+
+  it('labels an answerable question Ask Goodboy even without a question word', () => {
+    const { input } = renderPalette();
+
+    type(input, 'la PR aperta è verde');
+
+    expect(optionNames()[0]).toBe('Ask Goodboy: la PR aperta è verde');
+  });
+
+  it('keeps a question about the code for the chat', () => {
+    store.setState({ currentWorkspaceId: A.workspaceId });
+    const { input } = renderPalette();
+
+    type(input, 'where do we validate IBANs?');
+
+    expect(optionNames().some((name) => name?.startsWith('Ask Goodboy') === true)).toBe(true);
+    expect(optionNames()[0]?.startsWith('Ask Goodboy')).toBe(false);
+  });
+
   it('keeps a pure search term as search', () => {
     const { input } = renderPalette();
 

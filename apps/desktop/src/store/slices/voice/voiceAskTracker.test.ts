@@ -264,6 +264,17 @@ describe('the status of a tracker task and its pull request', () => {
     expect(answer?.refresh?.workspaceId).toBe(fx.workspace.id);
   });
 
+  it('gives the same card for the typed owner phrase without the coordinator', async () => {
+    seed({ provider: 'linear', records: OPEN_TASKS });
+    seed({ provider: 'github', records: [appointmentsPr] });
+
+    await say({ text: 'ma la card nuova degli appuntamenti a che stato è?' });
+
+    expect(answerNow()?.headline).toBe(
+      'New appointments card is in progress; its pull request is failing checks',
+    );
+  });
+
   it('finds the same card from the English phrase in the fast lane', async () => {
     seed({ provider: 'linear', records: OPEN_TASKS });
     seed({ provider: 'github', records: [appointmentsPr] });

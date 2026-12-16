@@ -4,6 +4,7 @@ import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
 import { answerRefreshKeyOf } from '../../../../store/slices/voice/answerRefreshKeyOf';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
+import { useNow } from '../../../../shared/hooks/useNow';
 import { asOfTextOf } from '../../asOfTextOf';
 import { openAnswerTarget } from '../../openAnswerTarget';
 import { AnswerFacts } from './AnswerFacts';
@@ -22,7 +23,8 @@ export const AnswerCard = ({ answer, planId, stepIndex, ports, isLive }: Props) 
   const refreshing = useAppStore((state) =>
     state.voiceAnswerRefresh?.key === key ? state.voiceAnswerRefresh : null,
   );
-  const asOf = asOfTextOf({ answer, now: Date.now() });
+  const now = useNow(60_000);
+  const asOf = asOfTextOf({ answer, now });
   const target = answer.target;
   const canRefresh = answer.refresh !== null && (asOf !== null || refreshing?.error != null);
   return (
