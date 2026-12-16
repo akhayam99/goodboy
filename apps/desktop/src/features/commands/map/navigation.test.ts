@@ -11,7 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type WorkspaceId } from '@goodboy/types';
-import { aSession } from '@goodboy/types/testing';
+import { aSession, aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -229,5 +229,31 @@ describe('palette.open and search.run', () => {
     window.removeEventListener('goodboy:open-command-palette', listener);
     expect(details).toEqual([{}, { mode: 'search', query: 'double credit' }]);
     expect(empty?.status).toBe('failed');
+  });
+});
+
+describe('workspace.open', () => {
+  it('switches to exactly the named workspace and refuses the one already open', async () => {
+    const acme = aWorkspace({ id: brandId<WorkspaceId>({ value: 'ws-acme' }), name: 'Acme' });
+    const openWorkspace = vi.fn(async () => ({ kind: 'opened' as const }));
+    store.setState({
+      openWorkspace,
+      workspaces: [aWorkspace({ id: WORKSPACE, name: 'Northwind' }), acme],
+    });
+
+    const step = await runStep({
+      step: { commandId: 'workspace.open', args: { workspace: acme.id } },
+    });
+    const same = await runStep({
+      step: { commandId: 'workspace.open', args: { workspace: WORKSPACE } },
+    });
+
+    expect(step?.describe).toBe('Switch to Acme');
+    expect(openWorkspace).toHaveBeenCalledExactlyOnceWith({
+      id: acme.id,
+      title: 'Acme',
+      onRunning: 'new-window',
+    });
+    expect(same?.reason).toBe('That workspace is already open.');
   });
 });

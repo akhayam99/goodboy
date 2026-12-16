@@ -2,6 +2,8 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { AGENT_CONTINUE } from './agentContinue';
 import { AGENT_MESSAGE } from './agentMessage';
 import { AGENT_MODEL } from './agentModel';
+import { AGENT_RENAME } from './agentRename';
+import { questionActionCommand } from './questionActionCommand';
 import { agentActionCommand } from './agentActionCommand';
 import { LEAD_ALLOW } from './leadAllow';
 import { LEAD_ANSWER } from './leadAnswer';
@@ -23,6 +25,17 @@ export const LEAD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   LEAD_RAISE_BUDGET,
   PLAN_APPROVE,
   PLAN_REQUEST_CHANGES,
+  agentActionCommand({
+    actionId: 'agent.moveToAuto',
+    verb: 'Hand over to the Lead',
+    effect: 'write',
+    risk: 'act',
+    undo: 'none',
+    phrases: {
+      it: ["passa l'agente al Lead", 'dai questo lavoro al Lead'],
+      en: ['hand the agent over to the lead', 'give this work to the lead'],
+    },
+  }),
   agentActionCommand({
     actionId: 'agent.open',
     verb: 'Open',
@@ -48,6 +61,23 @@ export const LEAD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   AGENT_CONTINUE,
   AGENT_MESSAGE,
   AGENT_MODEL,
+  AGENT_RENAME,
+  questionActionCommand({
+    actionId: 'question.open',
+    verb: 'Open the question',
+    phrases: {
+      it: ['apri la domanda', 'fammi vedere la domanda'],
+      en: ['open the question', 'show me the question'],
+    },
+  }),
+  questionActionCommand({
+    actionId: 'question.openAsker',
+    verb: 'Open the agent that asked',
+    phrases: {
+      it: ["apri l'agente che ha chiesto", 'chi ha fatto la domanda'],
+      en: ['open the agent that asked', 'who asked the question'],
+    },
+  }),
   agentActionCommand({
     actionId: 'agent.changes',
     verb: 'Show the changes of',

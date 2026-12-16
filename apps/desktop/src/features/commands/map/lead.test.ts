@@ -539,3 +539,70 @@ describe('agent commands', () => {
     expect(step?.reason).toBe("That agent isn't available.");
   });
 });
+
+describe('agent.rename', () => {
+  it('renames exactly the named agent and the undo gives the old name back', async () => {
+    const renameAgent = vi.fn(async () => undefined);
+    store.setState({ renameAgent });
+    const previous = store.getState().sessionPhaseRuns[session.id]?.[0]?.name ?? '';
+
+    const step = await runStep({
+      step: { commandId: 'agent.rename', args: { agent: AGENT, title: '  Export reviewer ' } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(renameAgent).toHaveBeenCalledExactlyOnceWith(session.id, AGENT, 'Export reviewer');
+
+    const entry = store.getState().voiceHistory[0];
+    const isUndone = await store.getState().undoHistoryEntry({
+      entryId: entry?.id ?? '',
+      ports: voiceTestKit({ store, extra: commandMap }).ports,
+    });
+
+    expect(isUndone).toBe(true);
+    expect(renameAgent).toHaveBeenLastCalledWith(session.id, AGENT, previous);
+  });
+
+  it('refuses an empty name and an agent that is gone', async () => {
+    const renameAgent = vi.fn(async () => undefined);
+    store.setState({ renameAgent });
+
+    const empty = await runStep({
+      step: { commandId: 'agent.rename', args: { agent: AGENT, title: ' ' } },
+    });
+    const gone = await runStep({
+      step: { commandId: 'agent.rename', args: { agent: 'agent-missing', title: 'x' } },
+    });
+
+    expect(empty?.reason).toBe('Say the new name.');
+    expect(gone?.reason).toBe("That agent isn't available.");
+    expect(renameAgent).not.toHaveBeenCalled();
+  });
+});
+
+describe('question.open', () => {
+  it('opens exactly the named question of the named session', async () => {
+    const question = {
+      id: QUESTION,
+      sessionId: session.id,
+      text: 'Keep the old webhook table or drop it?',
+      suggestedAnswers: [],
+      isBlocking: true,
+      userAnswer: null,
+      status: 'open',
+      createdAt: AT,
+    } satisfies OpenQuestion;
+    const navigate = vi.fn();
+    store.setState({ navigate, sessionOpenQuestions: { [session.id]: [question] } });
+
+    const step = await runStep({
+      step: { commandId: 'question.open', args: { session: session.id, question: QUESTION } },
+    });
+    const gone = await runStep({
+      step: { commandId: 'question.open', args: { session: session.id, question: 'question-x' } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(gone?.status).toBe('failed');
+  });
+});

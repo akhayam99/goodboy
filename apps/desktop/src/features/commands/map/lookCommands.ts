@@ -2,6 +2,9 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { DOCK_CLOSE } from './dockClose';
 import { DOCK_MAXIMIZE } from './dockMaximize';
 import { DOCK_OPEN } from './dockOpen';
+import { HELP_TOGGLE } from './helpToggle';
+import { INNER_COLUMN_TOGGLE } from './innerColumnToggle';
+import { PANELS_RESET } from './panelsReset';
 import { SIDEBAR_TOGGLE } from './sidebarToggle';
 import { THEME_SET } from './themeSet';
 import { WINDOW_TRANSLUCENT } from './windowTranslucent';
@@ -19,4 +22,7 @@ export const LOOK_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   ZOOM_IN,
   ZOOM_OUT,
   ZOOM_RESET,
+  HELP_TOGGLE,
+  INNER_COLUMN_TOGGLE,
+  PANELS_RESET,
 ];

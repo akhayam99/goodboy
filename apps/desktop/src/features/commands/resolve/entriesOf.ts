@@ -14,6 +14,7 @@ import { reminderEntries } from './entries/reminderEntries';
 import { scriptEntries } from './entries/scriptEntries';
 import { sessionEntries } from './entries/sessionEntries';
 import { workflowEntries } from './entries/workflowEntries';
+import { workspaceEntries } from './entries/workspaceEntries';
 import type { IndexEntry } from './indexEntry';
 
 type Params = {
@@ -58,6 +59,8 @@ export const entriesOf = ({
       return questionEntries({ state });
     case 'lead':
       return leadEntries({ state });
+    case 'workspace':
+      return workspaceEntries({ state });
     case 'place':
     case 'setting':
       return choiceEntries({ choices });

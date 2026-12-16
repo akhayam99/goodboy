@@ -9,6 +9,7 @@ vi.mock('../../../shared/lib/db', async () =>
   (await import('../../../store/storyHarness')).dbLibModuleMock(),
 );
 
+import { innerColumnStore } from '@goodboy/ui';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import {
@@ -186,5 +187,19 @@ describe('zoom', () => {
 
     expect(zoom.zoomReset).toHaveBeenCalledTimes(1);
     expect(reset?.undoId).toBeNull();
+  });
+});
+
+describe('innerColumn.toggle', () => {
+  it('toggles the inner column and the undo toggles it back', async () => {
+    const toggle = vi.spyOn(innerColumnStore, 'toggleCurrent').mockImplementation(() => true);
+
+    const step = await runStep({ step: { commandId: 'innerColumn.toggle', args: {} } });
+
+    expect(step?.status).toBe('done');
+    expect(toggle).toHaveBeenCalledTimes(1);
+    expect(await undoLast()).toBe(true);
+    expect(toggle).toHaveBeenCalledTimes(2);
+    toggle.mockRestore();
   });
 });

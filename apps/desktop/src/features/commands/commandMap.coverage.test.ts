@@ -15,6 +15,7 @@ import { SHORTCUT_IDS } from '../../shared/keyboard/registry';
 import { STORE_IMPORT_TIMEOUT_MS } from '../../store/storyHarness';
 import exclusions from './commandMap.exclusions.json';
 import pending from '../../__tests__/regressions/command-map-pending.baseline.json';
+import owners from './commandMap.pendingOwners.json';
 import type { AnyVoiceCommand } from './voiceCommand';
 
 type ActionLike = {
@@ -34,6 +35,28 @@ const ALLOWED_REASONS: ReadonlyArray<string> = [
   'works on a multi-selection, nothing to say aloud',
   'is a drag, nothing to say aloud',
   'starts the voice itself, nothing to say aloud',
+  'moves keyboard focus, nothing to say aloud',
+];
+
+const WAVES: ReadonlyArray<string> = ['U10', 'U11'];
+
+const WAVE_ONE_PREFIXES: ReadonlyArray<string> = [
+  'action:question.',
+  'action:agent.',
+  'action:workspace.',
+  'shortcut:workspace.',
+  'shortcut:nav.',
+  'shortcut:help.',
+  'shortcut:innerColumn.',
+  'shortcut:panel.',
+  'shortcut:stage.',
+  'shortcut:find.',
+  'shortcut:list.search',
+  'shortcut:lens.',
+  'menu:menu.resetPanels',
+  'action:session.ask',
+  'action:session.spend',
+  'action:session.writeFromWork',
 ];
 
 const COVERED_PREFIXES: ReadonlyArray<string> = ['opens a form, covered by ', 'covered by '];
@@ -191,6 +214,15 @@ describe('the command map covers every source of an action', () => {
     expect(reasons).toEqual([]);
     expect(excludedKeys.filter((key) => !sources.keys.has(key))).toEqual([]);
     expect(excludedKeys.filter((key) => mapped.has(key))).toEqual([]);
+  });
+
+  it('names the wave that owns every PENDING key and keeps none of an area this wave closed', () => {
+    const owned: Readonly<Record<string, string>> = owners;
+    expect(pendingKeys.filter((key) => !WAVES.includes(owned[key] ?? ''))).toEqual([]);
+    expect(Object.keys(owned).filter((key) => !pendingKeys.includes(key))).toEqual([]);
+    expect(
+      pendingKeys.filter((key) => WAVE_ONE_PREFIXES.some((prefix) => key.startsWith(prefix))),
+    ).toEqual([]);
   });
 
   it('lets PENDING only shrink: no stale key, no mapped key, no excluded key', () => {
