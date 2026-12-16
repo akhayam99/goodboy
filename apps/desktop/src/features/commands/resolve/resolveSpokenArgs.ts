@@ -1,6 +1,14 @@
 import type { ResolveArgs } from '../resolveArgs';
 import type { ResolvedValue } from '../resolvedArgs';
+import type { ObjectArgKind } from './objectArgKinds';
+import { objectKindOf } from './objectKindOf';
 import { resolveArg } from './resolveArg';
+
+const CONTEXT_KINDS: ReadonlySet<ObjectArgKind> = new Set<ObjectArgKind>([
+  'ask',
+  'question',
+  'lead',
+]);
 
 export const resolveSpokenArgs: ResolveArgs = async ({
   schema,
@@ -24,7 +32,19 @@ export const resolveSpokenArgs: ResolveArgs = async ({
       resolved[argName] = pickedValue;
       continue;
     }
-    const rawValue = raw[argName];
+    const given = raw[argName];
+    const objectKind = objectKindOf({ kind: spec.kind });
+    const rawValue =
+      given === undefined && objectKind !== null && CONTEXT_KINDS.has(objectKind)
+        ? { spoken: '' }
+        : given;
+    if (rawValue === undefined && spec.isScreenDefault === true && screen.sessionId !== null) {
+      resolved[argName] = screen.sessionId;
+      continue;
+    }
+    if (rawValue === undefined && spec.isOptional === true) {
+      continue;
+    }
     if (rawValue === undefined) {
       return { kind: 'notFound', reason: `A value for ${argName} is missing.` };
     }

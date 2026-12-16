@@ -41,12 +41,7 @@ const undoIdOf = ({
   const { inverse: inverseId } = command.undo;
   const inverse = ports.commands.find((candidate) => candidate.id === inverseId);
   const args = outcome.inverse?.args;
-  if (
-    inverse === undefined ||
-    args === undefined ||
-    inverse.confirmNow !== undefined ||
-    riskOf({ command: inverse }) === 'confirm'
-  ) {
+  if (inverse === undefined || args === undefined || riskOf({ command: inverse }) === 'confirm') {
     return null;
   }
   return get().undoable({
@@ -55,7 +50,10 @@ const undoIdOf = ({
     conflictMessage: 'This can no longer be undone.',
     undo: async () => {
       const state = get();
-      if (inverse.pre({ args, state }) !== null) {
+      if (
+        inverse.pre({ args, state }) !== null ||
+        (inverse.confirmNow?.({ args, state }) ?? null) !== null
+      ) {
         return false;
       }
       const undone = await inverse.run({ args, env: ports.env });

@@ -63,6 +63,7 @@ const writesThenThrows = ({ log }: LogParams): AnyVoiceCommand => {
   return commandFromStoreWrite<SessionArgs>({
     command: {
       id: 'test.writeThenThrow',
+      phrases: { it: [], en: [] },
       area: 'test',
       page: 'anywhere',
       args: { sessionId: { kind: 'session' } },
@@ -84,6 +85,7 @@ const liveOnly = ({ log }: LogParams): AnyVoiceCommand =>
   commandFromStoreWrite<SessionArgs>({
     command: {
       id: 'test.markLive',
+      phrases: { it: [], en: [] },
       area: 'test',
       page: 'anywhere',
       args: { sessionId: { kind: 'session' } },

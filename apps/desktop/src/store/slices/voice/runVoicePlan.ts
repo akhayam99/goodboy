@@ -83,6 +83,12 @@ const resolveStep = async ({
   if (step.resolved !== null) {
     return step.resolved;
   }
+  if (command.prepare !== undefined) {
+    await command.prepare({ env: run.ports.env });
+    if (!run.isCurrent()) {
+      return 'stop';
+    }
+  }
   const plan = get().voicePlan;
   const result = await run.ports.resolveArgs({
     schema: command.args,
@@ -140,6 +146,9 @@ const gateStep = ({
   const state = get();
   const text = command.describe({ args, state });
   const blocked = command.pre({ args, state });
+  if (blocked === null && step.seen === null && command.seen !== undefined) {
+    patchStep({ set, planId, index, patch: { seen: command.seen({ args, state }) } });
+  }
   if (blocked !== null) {
     patchStep({ set, planId, index, patch: { describe: text } });
     return failStep({ set, get, planId, index, run, reason: blocked.reason });
@@ -225,11 +234,13 @@ type RunParams = {
   readonly command: AnyVoiceCommand;
   readonly args: ResolvedArgs;
   readonly run: PlanRun;
+  readonly seen: ResolvedArgs;
+  readonly key: string;
 };
 
-const runCommand = async ({ command, args, run }: RunParams): Promise<StepOutcome> => {
+const runCommand = async ({ command, args, run, seen, key }: RunParams): Promise<StepOutcome> => {
   try {
-    return await command.run({ args, env: run.ports.env });
+    return await command.run({ args, env: run.ports.env, seen, key });
   } catch {
     const text = command.describe({ args, state: run.ports.env.getState() });
     return { isOk: false, reason: `Couldn't ${lowerFirst({ text })}.` };
@@ -267,7 +278,15 @@ const executeStep = async ({
     get,
     failureTitle: `Couldn't ${lowerFirst({ text })}`,
     target: {},
-    step: async () => ({ outcome: await runCommand({ command, args, run }) }),
+    step: async () => ({
+      outcome: await runCommand({
+        command,
+        args,
+        run,
+        seen: stepOf({ get, planId, index })?.seen ?? {},
+        key: `voice:${planId}:${index}`,
+      }),
+    }),
     commit: ({ outcome }) =>
       recordDone({ set, get, planId, index, run, command, text, outcome, stackIdsBefore }),
   });

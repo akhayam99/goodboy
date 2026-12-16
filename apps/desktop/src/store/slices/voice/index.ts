@@ -9,6 +9,7 @@ import { pickCandidate } from './pickCandidate';
 import { createPlanPorts } from './planPorts';
 import { retryHistoryEntry } from './retryHistoryEntry';
 import { retryStep } from './retryStep';
+import { runControl } from './runControl';
 import { startPlan } from './startPlan';
 import { submitUtterance } from './submitUtterance';
 import { undoHistoryEntry } from './undoHistoryEntry';
@@ -24,6 +25,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     pickCandidate: pickCandidate({ set, get, planPorts }),
     retryStep: retryStep({ set, get, planPorts }),
     undoHistoryEntry: undoHistoryEntry({ set, get }),
+    runControl: runControl({ get }),
     retryHistoryEntry: retryHistoryEntry({ get }),
     loadVoiceHistory: loadVoiceHistory({ set, get }),
     ...createHeardActions({ set }),

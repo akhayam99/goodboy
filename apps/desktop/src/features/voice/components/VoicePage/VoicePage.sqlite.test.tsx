@@ -279,7 +279,7 @@ describe('the Voice control page', () => {
 
     const verb = screen.getByRole('button', { name: 'Send' });
     expect(document.activeElement).toBe(verb);
-    screen.getByText('Press Enter. Esc cancels.');
+    screen.getByText('Say yes or press Enter. Esc cancels.');
     expect(kit.log).toEqual([]);
 
     fireEvent.click(verb);
@@ -421,8 +421,7 @@ describe('the Voice control page', () => {
     const options = screen.getAllByRole('option');
     expect(document.activeElement).toBe(options[0]);
     within(options[0] ?? page()).getByText('payments-api · 2h ago');
-    screen.getByText('Press 1 or 2');
-    expect(screen.queryByText(/Say the number/)).toBeNull();
+    screen.getByText('Say the number or press 1 or 2');
 
     fireEvent.keyDown(options[0] ?? page(), { key: '2' });
 
@@ -437,7 +436,7 @@ describe('the Voice control page', () => {
       ],
     });
     render(<VoicePage />);
-    screen.getByText('Press 1 to 3');
+    screen.getByText('Say the number or press 1 to 3');
     act(() => page().focus());
 
     fireEvent.keyDown(page(), { key: '3' });

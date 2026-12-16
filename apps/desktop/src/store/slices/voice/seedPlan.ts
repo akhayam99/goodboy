@@ -43,6 +43,7 @@ export const seedPlan = ({
         reason: null,
         undoId: null,
         inverse: null,
+        seen: null,
       })),
     },
   });

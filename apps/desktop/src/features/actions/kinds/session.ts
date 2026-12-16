@@ -45,6 +45,7 @@ import type {
   ActionConfirm,
   ActionDefinition,
   ActionEnv,
+  ActionRunOutcome,
   ObjectKindDefinition,
   SessionActionTarget,
 } from '../types';
@@ -129,12 +130,14 @@ type LifecycleParams = {
   readonly session: Session;
 };
 
-const archive = async ({ env, session }: LifecycleParams): Promise<void> => {
-  await archiveSessions({ sessions: [session], ...lifecyclePortsOf({ env }) });
+const archive = async ({ env, session }: LifecycleParams): Promise<ActionRunOutcome> => {
+  const outcome = await archiveSessions({ sessions: [session], ...lifecyclePortsOf({ env }) });
+  return outcome.archived.length === 0 ? 'unchanged' : 'done';
 };
 
-const restore = async ({ env, session }: LifecycleParams): Promise<void> => {
-  await restoreSessions({ sessions: [session], ...lifecyclePortsOf({ env }) });
+const restore = async ({ env, session }: LifecycleParams): Promise<ActionRunOutcome> => {
+  const count = await restoreSessions({ sessions: [session], ...lifecyclePortsOf({ env }) });
+  return count === 0 ? 'unchanged' : 'done';
 };
 
 const deleteConfirm = ({ facts }: { readonly facts: SessionFacts }): ActionConfirm => ({

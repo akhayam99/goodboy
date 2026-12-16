@@ -50,6 +50,10 @@ export const zoomOut = async (): Promise<void> => {
   await applyZoom({ factor: appliedZoom.read() - ZOOM_STEP });
 };
 
+export const zoomTo = async ({ factor }: FactorParams): Promise<void> => {
+  await applyZoom({ factor });
+};
+
 export const zoomReset = async (): Promise<void> => {
   await applyZoom({ factor: 1 });
 };

@@ -68,7 +68,7 @@ const restart = async (): Promise<void> => {
 const lightTheme = { commandId: 'theme.set', args: { theme: 'light' } };
 const archiveWebhooks = {
   commandId: 'session.archive',
-  args: { sessionId: { spoken: 'webhook' } },
+  args: { session: { spoken: 'webhook' } },
 };
 
 describe('voice history in the database', () => {

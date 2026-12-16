@@ -29,6 +29,7 @@ const commandOf = ({
   effect,
   risk,
   undo,
+  phrases: { it: ['prova'], en: ['test'] },
   source,
   pre: () => null,
   describe: () => 'Test',
@@ -115,12 +116,19 @@ describe('riskOf', () => {
     expect(riskOf({ command: commandOf({ id, effect: 'write', undo: 'toast' }) })).toBe('confirm');
   });
 
-  it.each(['session.archive', 'session.rename', 'session.pin', 'theme.set'])(
+  it.each(['session.archive', 'session.rename', 'session.pin', 'theme.set', 'dock.close'])(
     'leaves %s reversible',
     (id) => {
       expect(riskOf({ command: commandOf({ id, effect: 'write', undo: 'toast' }) })).toBe(
         'reversible',
       );
+    },
+  );
+
+  it.each(['dock.close', 'agent.close', 'session.closePane'])(
+    'keeps %s below confirm: closing a panel or a pane loses nothing',
+    (id) => {
+      expect(riskOf({ command: commandOf({ id, effect: 'write' }) })).toBe('act');
     },
   );
 });

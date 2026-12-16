@@ -33,6 +33,7 @@ export const retryStep =
             isConfirmed: false,
             outcome: null,
             undoId: null,
+            seen: null,
           };
         }
         return candidate.index > stepIndex &&

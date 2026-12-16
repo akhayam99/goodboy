@@ -1,95 +1,67 @@
-import type { AgentId, SessionId } from '@goodboy/types';
-import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
-import type { AppStore } from '../../../store/store';
+import type { SessionId } from '@goodboy/types';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
-import { sessionById } from '../../../store/slices/sessions/sessionIndex';
-import { askInputText } from './askInputText';
+import { agentNameOf } from './agentNameOf';
+import { askLabelOf } from './askLabelOf';
+import { loadBlockedTranscripts } from './loadBlockedTranscripts';
+import { openAskOfSession } from './openAskOfSession';
+import { sessionLabelOf } from './sessionLabelOf';
 
 type AllowArgs = {
-  readonly sessionId: SessionId;
-  readonly agentId: AgentId;
-  readonly toolUseId: string;
+  readonly session: SessionId;
+  readonly request: string;
 };
 
-type AskParams = {
-  readonly state: AppStore;
-  readonly agentId: AgentId;
-  readonly toolUseId: string;
-};
-
-const openAskOf = ({ state, agentId, toolUseId }: AskParams) =>
-  openPermissionAsksOf({
-    events: state.transcripts[agentId] ?? [],
-    turnState: state.agentTurnState[agentId],
-  }).find((candidate) => candidate.toolUseId === toolUseId);
-
-type OwnerParams = {
-  readonly state: AppStore;
-  readonly agentId: AgentId;
-};
-
-const agentOf = ({ state, agentId }: OwnerParams) =>
-  Object.values(state.sessionPhaseRuns)
-    .flat()
-    .find((candidate) => candidate.id === agentId);
+const ANSWERED = 'That request was already answered.';
 
 export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
   command: {
     id: 'lead.allow',
     area: 'lead',
     page: 'anywhere',
-    args: {
-      sessionId: { kind: 'session' },
-      agentId: { kind: 'agent' },
-      toolUseId: { kind: 'choice' },
-    },
+    args: { session: { kind: 'session' }, request: { kind: 'ask' } },
     effect: 'permission',
     risk: 'confirm',
     undo: 'none',
     verb: 'Allow',
     keptNoun: 'permission',
-    pre: ({ args, state }) => {
-      const owner = agentOf({ state, agentId: args.agentId });
-      if (owner !== undefined && owner.sessionId !== args.sessionId) {
-        return { reason: 'That request belongs to another session.' };
-      }
-      return openAskOf({ state, agentId: args.agentId, toolUseId: args.toolUseId }) === undefined
-        ? { reason: 'That request was already answered.' }
-        : null;
+    phrases: {
+      it: ["dai l'ok al Lead", 'consenti', 'permetti', 'sì, fallo pure'],
+      en: ['allow it', 'let the lead run that', 'approve the request', 'go ahead and run it'],
     },
+    prepare: loadBlockedTranscripts,
+    pre: ({ args, state }) =>
+      openAskOfSession({ state, sessionId: args.session, toolUseId: args.request }) === null
+        ? { reason: ANSWERED }
+        : null,
     describe: ({ args, state }) => {
-      const ask = openAskOf({ state, agentId: args.agentId, toolUseId: args.toolUseId });
-      if (ask === undefined) {
+      const found = openAskOfSession({ state, sessionId: args.session, toolUseId: args.request });
+      if (found === null) {
         return 'Allow the request';
       }
-      const input = askInputText({ input: ask.input });
-      const owner = agentOf({ state, agentId: args.agentId });
-      const goal = sessionById(state.sessions, args.sessionId)?.goal;
-      const what = input === null ? ask.toolName : `${ask.toolName} \`${input}\``;
-      const who = owner === undefined ? '' : ` for ${owner.name}`;
-      const where = goal === undefined ? '' : ` in ${goal}`;
-      return `Allow ${what}${who}${where}`;
+      const who = agentNameOf({ state, agentId: found.agentId });
+      const forWho = who === null ? '' : ` for ${who}`;
+      const where = sessionLabelOf({ state, sessionId: args.session });
+      return `Allow ${askLabelOf({ ask: found.ask })}${forWho} in ${where}`;
     },
     run: async ({ args, env }) => {
-      const state = env.getState();
-      if (state.transcripts[args.agentId] === undefined) {
-        await state.loadAgentTranscript(args.sessionId, args.agentId, { isSelecting: false });
-      }
-      const fresh = env.getState();
-      const ask = openAskOf({ state: fresh, agentId: args.agentId, toolUseId: args.toolUseId });
-      if (ask === undefined) {
-        return { isOk: false, reason: 'That request was already answered.' };
-      }
-      await fresh.allowAndContinue({
-        sessionId: args.sessionId,
-        agentId: args.agentId,
-        toolUseId: ask.toolUseId,
-        toolName: ask.toolName,
-        input: ask.input,
-        runId: ask.runId,
+      const found = openAskOfSession({
+        state: env.getState(),
+        sessionId: args.session,
+        toolUseId: args.request,
       });
-      return { isOk: true, touched: [{ kind: 'agent', id: args.agentId }] };
+      if (found === null) {
+        return { isOk: false, reason: ANSWERED };
+      }
+      await env.getState().allowAndContinue({
+        sessionId: args.session,
+        agentId: found.agentId,
+        toolUseId: found.ask.toolUseId,
+        toolName: found.ask.toolName,
+        input: found.ask.input,
+        runId: found.ask.runId,
+      });
+      return { isOk: true, touched: [{ kind: 'agent', id: found.agentId }] };
     },
   },
 });

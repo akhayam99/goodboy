@@ -1,3 +1,4 @@
+import { controlOf } from '../../../features/commands/controlOf';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import { patchHeard } from './patchHeard';
 import type { GetFn, SetFn, SubmitUtteranceParams, SubmitVerdict } from './types';
@@ -36,6 +37,11 @@ export const submitUtterance =
         error: null,
       },
     });
+    const control = controlOf({ text: said, commands: ports.commands });
+    if (control !== null && (await get().runControl({ control, ports }))) {
+      patchHeard({ set, heardId, patch: { verdict: 'planned' } });
+      return 'planned';
+    }
     const steps = await ports.understand({ text: said, language });
     if (get().voiceHeard?.id !== heardId) {
       return 'empty';

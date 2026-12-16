@@ -56,6 +56,7 @@ const stepOf = ({ status }: StepParams): PlanStep => ({
   reason: status === 'failed' ? REFUSED : null,
   undoId: null,
   inverse: null,
+  seen: null,
 });
 
 const planOf = ({ status }: StepParams): Plan => ({

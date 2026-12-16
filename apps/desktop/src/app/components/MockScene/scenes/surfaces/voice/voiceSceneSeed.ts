@@ -88,6 +88,7 @@ const stepOf = ({
   reason,
   undoId: null,
   inverse: null,
+  seen: null,
 });
 
 const planOf = ({

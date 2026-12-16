@@ -1,5 +1,7 @@
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
+import { CONTROL_ONLY } from '../../../features/commands/controlOnly';
 import { PLAN_KEY } from './planKey';
+import { refusePlan } from './refusePlan';
 import type { PlanPorts } from './planPorts';
 import { runVoicePlan } from './runVoicePlan';
 import { seedPlan } from './seedPlan';
@@ -27,6 +29,15 @@ export const startPlan =
     const run = { ports, isCurrent: claim.isCurrent };
     planPorts.save({ planId, run });
     seedPlan({ set, planId, utterance, language, source, steps, screen: ports.readScreen() });
+    const isControlInPlan = steps.some(
+      (step) =>
+        ports.commands.find((command) => command.id === step.commandId)?.control !== undefined,
+    );
+    if (isControlInPlan) {
+      refusePlan({ set, planId, reason: CONTROL_ONLY });
+      await syncPlanHistory({ set, get, planId });
+      return planId;
+    }
     await syncPlanHistory({ set, get, planId });
     await runVoicePlan({ set, get, planId, fromIndex: 0, run });
     return planId;
