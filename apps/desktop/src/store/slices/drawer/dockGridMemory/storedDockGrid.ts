@@ -6,12 +6,14 @@ import type { TerminalTabId } from '../../../../shared/types/terminal';
 import { bottomOf } from '../dockBottom/bottomOf';
 import { layoutOf } from '../dockTabs/layoutOf';
 import {
+  TERMINAL_PANEL_KEYS,
   WORKSPACE_TOOL_KINDS,
   type DrawerContent,
   type DrawerFocus,
   type DrawerGrid,
   type DrawerGridSplits,
   type DrawerGridTabs,
+  type DrawerGridTerminals,
   type DrawerGridWidths,
   type OpenDrawer,
   type WorkspaceToolKind,
@@ -207,13 +209,58 @@ const widthsOf = ({ value }: ValueParams): DrawerGridWidths => {
     return {};
   }
   return Object.fromEntries(
-    TOOL_KINDS.flatMap((kind) => {
+    [...TOOL_KINDS, ...TERMINAL_PANEL_KEYS.filter((key) => key !== 'terminal')].flatMap((kind) => {
       const width = value[kind];
       return typeof width === 'number' && Number.isFinite(width) && width > 0
         ? [[kind, Math.round(width)] as const]
         : [];
     }),
   );
+};
+
+type TerminalsParams = ValueParams & {
+  readonly columns: DrawerGrid['columns'];
+};
+
+const terminalsOf = ({ value, columns }: TerminalsParams): DrawerGridTerminals | undefined => {
+  if (!isRecord(value) || !columns.some((column) => column.some((p) => p.kind === 'terminal'))) {
+    return undefined;
+  }
+  const claimed = new Set<string>();
+  const entries = TERMINAL_PANEL_KEYS.flatMap((key) => {
+    const panel = value[key];
+    if (!isRecord(panel) || !Array.isArray(panel.shells)) {
+      return [];
+    }
+    const listed: ReadonlyArray<unknown> = panel.shells;
+    const shells = listed.filter(
+      (id): id is string =>
+        typeof id === 'string' &&
+        id !== '' &&
+        listed.indexOf(id) === listed.lastIndexOf(id) &&
+        !claimed.has(id),
+    );
+    const side = panel.side === 'right' || panel.side === 'down' ? panel.side : null;
+    if (key !== 'terminal' && (side === null || shells.length === 0)) {
+      return [];
+    }
+    shells.forEach((id) => claimed.add(id));
+    return [
+      [
+        key,
+        {
+          shells: shells.map((id) => brandId<TerminalTabId>({ value: id })),
+          side: key === 'terminal' ? null : side,
+        },
+      ] as const,
+    ];
+  });
+  return entries.length === 0 ? undefined : Object.fromEntries(entries);
+};
+
+const terminalsPartOf = ({ value, columns }: TerminalsParams): Pick<DrawerGrid, 'terminals'> => {
+  const terminals = terminalsOf({ value, columns });
+  return terminals === undefined ? {} : { terminals };
 };
 
 const isSplitKey = ({ value }: ValueParams): boolean => {
@@ -250,6 +297,7 @@ export const storedDockGridOf = ({ grid }: GridParams): string =>
     widths: grid.widths,
     ...(grid.tabs === undefined || Object.keys(grid.tabs).length === 0 ? {} : { tabs: grid.tabs }),
     ...(Object.keys(grid.splits).length === 0 ? {} : { splits: grid.splits }),
+    ...(grid.terminals === undefined ? {} : { terminals: grid.terminals }),
     ...(grid.bottom === undefined ? {} : { bottom: grid.bottom }),
   });
 
@@ -283,6 +331,7 @@ export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
     focus: storedFocusOf({ value: value.focus, kinds }),
     widths: widthsOf({ value: value.widths }),
     splits: splitsOf({ value: value.splits }),
+    ...terminalsPartOf({ value: value.terminals, columns }),
     ...bottomOf({ keys: bottomKeys, height: bottomHeightOf({ value: value.bottom }) }),
   };
 };

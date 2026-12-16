@@ -414,6 +414,7 @@ describe('the dock grid on a database the previous build left', () => {
     expect(state.currentSessionId).toBe(SESSION);
     expect(state.drawer?.kind).toBe('terminal');
     expect(selectGridTool({ state, kind: 'terminal' })).not.toBeNull();
+    expect(state.drawerGrid.terminals).toBeUndefined();
   });
 
   it('lists the width keys a dock column started from as gone, with no retired row left', () => {

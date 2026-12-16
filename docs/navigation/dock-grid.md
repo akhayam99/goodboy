@@ -9,7 +9,8 @@ two (`DOCK_GRID_CAP` in `packages/ui`, the solver's cap), the order of use, and 
 focus (the page, the detail or one tool).
 
 - The tools are Terminal, Browser, Monitor, Scripts and Ask (`WORKSPACE_TOOL_KINDS`),
-  so all five fit; one panel per kind, so a second Terminal takes the first's place.
+  so all five fit; one panel per kind, except the Terminal, which has up to three panels, each
+  a group of shells (see Terminal panels below).
 - A column-kind tool (Terminal, Browser) opens in a new column next to the rail; a
   row-kind tool (Monitor, Scripts, Ask) stacks in one shared column, taking a new
   column when it is full. With every column full a tool opens under the column with
@@ -23,6 +24,29 @@ focus (the page, the detail or one tool).
 - Archiving or deleting a session removes its tools, and `clearDrawer` empties the
   grid with the slot. `panelsOf` hands the frame the dock, the detail, the columns and
   the focus.
+
+## Terminal panels
+
+The first Terminal panel is the grid's `terminal` entry, so every saved row and every toggle keeps
+working. Two more panels, keyed `terminal:2` and `terminal:3` (`TERMINAL_PANEL_KEYS`), hold the
+shells that were split off. `drawerGrid.terminals` maps each open panel key to its shells in
+order and the side it was split to (`right` or `down`); a width is saved under the panel's key in
+`drawerGrid.widths`.
+
+- A shell no panel lists belongs to the first panel (`terminalPanelKeyOf`), so a new shell shows
+  where it always did.
+- `splitTerminalShell` makes the next free panel with one shell, `joinTerminalShell` moves a shell
+  into a panel at an index and drops the panel it left empty, `closeTerminalPanel` moves the shells
+  of a closed panel to the first one and kills none. Each names its workspace and its session, writes
+  the row first and changes the grid only after the write succeeds. A split and a join are undone
+  with ⌘Z; a fourth panel, a split of the only shell of a panel and a join into a panel that is not
+  open change nothing.
+- The Terminal button closes the newest extra panel first, then the Terminal. Closing the first panel
+  closes the Terminal and forgets the map; the shells wait, as they always did.
+- The extra panels are stored beside `columns`, never in it: an older build reads the row as one
+  Terminal, ignores `terminals` and the extra widths, and keeps the first panel. The row stays at
+  version 3. Splitting is a one-way door in practice, because the older build saves the row
+  again without the extra panels.
 
 ## The frame draws the whole grid
 

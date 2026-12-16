@@ -42,6 +42,9 @@ export const gridWithout = ({ grid, kinds }: Params): DrawerGrid => {
     widths: grid.widths,
     splits: grid.splits,
     ...(Object.keys(tabs).length > 0 ? { tabs } : {}),
+    ...(grid.terminals === undefined || kinds.includes('terminal')
+      ? {}
+      : { terminals: grid.terminals }),
     ...bottom,
   };
 };
