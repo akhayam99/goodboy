@@ -361,7 +361,18 @@ tool. Moving a tool to or from the stage writes the tree first, then the grid, a
 tree back as it was when the grid write fails; one Undo reverts both (`placeToolOnStage`,
 `returnToolFromStage`, `createStageToolMove`). `StageSurfaces` draws a guest as a sibling in the
 same flat list (`StageToolCell`, the dock cell inside `DockCellContext`, like the foot), so it
-stays mounted while it moves and resizes. Dragging onto the stage as a guest comes later.
+stays mounted while it moves and resizes. When the stage closes or loses the guest, the key
+leaves `stage` and the tool goes back to the dock (`createGuestRelease`).
+
+A Terminal or Browser dragged from the dock gets three kinds of target on a stage of two sessions or
+more: the gap between two cells (the magnet wins), the left edge of the stage, and the foot of one
+cell, a bar as long as that cell. The foot of the whole page stays the dock's foot, with a bar as
+long as the stage when two sessions show, so the two feet read apart by length. The right edge of the
+stage stays the dock column. The stage builds the targets with the same marks as a session drag
+(`paneMarksOf` fed by `stageToolTreeOf`, the function the drop runs), so a bar is drawn only if the
+drop commits that landing (`stageGuestSpotsOf`, `every-guest-target-commits.test.tsx`). The chip says
+the result: "Between Ledger core and Notify relay", "Left of Ledger core", "Under Ledger core". A
+target that would put the tool in a nested split instead of at the edge it names is not drawn.
 
 Every session surface is a sibling in one flat list keyed by session id
 (`StageSurfaces`), placed by the rectangle `paneRectsOf` gives it, with the

@@ -5,6 +5,7 @@ import type { SliceDeps } from '../../slice-types';
 import { NOTHING_CHANGED } from '../notifications/errorRecovery';
 import { gridWithStageTool } from '../drawer/dockStage/gridWithStageTool';
 import { gridWithoutStageTool } from '../drawer/dockStage/gridWithoutStageTool';
+import { createGuestRelease } from './createGuestRelease';
 import { createStageToolMove } from './createStageToolMove';
 import { changeShellStage, type StageChange, type StageSettled } from './changeShellStage';
 import { readShellStage } from './readShellStage';
@@ -39,6 +40,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
   const queue = createSerialQueue();
   const latest = createLatestOnly();
   const moveTool = createStageToolMove({ set, get, queue });
+  const releaseGuests = createGuestRelease({ set, get });
 
   const write = ({ workspaceId, change, failureTitle }: RunParams): Promise<RunResult> =>
     queue.run({
@@ -52,6 +54,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
             }
             if (settled.isChanged) {
               storeShellStage({ set, workspaceId, tree: settled.tree });
+              await releaseGuests({ workspaceId, tree: settled.tree });
             }
             return { settled };
           } catch (error) {
@@ -115,6 +118,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
           });
         },
       });
+      await releaseGuests({ workspaceId, tree: get().shellStage[workspaceId] ?? null });
       if (pruned.count > 0) {
         await write({
           workspaceId,

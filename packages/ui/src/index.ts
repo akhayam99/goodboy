@@ -24,6 +24,7 @@ export { dockColumnsAfterMove } from './dockColumnsAfterMove';
 export { dockLayoutAfterMove } from './dockLayoutAfterMove';
 export type { DockGroups, DockLayout } from './dockLayoutAfterMove';
 export type { DockMoveTarget, DockMoveUnit } from './dockMoveTarget';
+export type { DockStageSource, DockStageSpot } from './dockStageSpot';
 export { dockFitProbe } from './dockFitProbe';
 export { useDockGrip } from './useDockGrip';
 export { ShellRailContext } from './shellRailContext';
@@ -407,7 +408,13 @@ export { PaneDropGhost } from './pane/PaneDropGhost';
 export { usePaneDrag } from './pane/usePaneDrag';
 export { paneDropRegistry } from './pane/paneDropTarget';
 export { paneDragStore } from './pane/paneDragStore';
-export type { PaneDropRequest, PaneDropTarget, PaneJudgement } from './pane/paneDropTarget';
+export type {
+  PaneDropRequest,
+  PaneDropTarget,
+  PaneJudgement,
+  PaneLanding,
+} from './pane/paneDropTarget';
+export { dropBandPxOf } from './dropRoom/dropBandPxOf';
 export { paneZoneAt } from './pane/paneZoneAt';
 export { paneMarksOf } from './pane/paneMarksOf';
 export { paneDragViewOf } from './pane/paneDragViewOf';

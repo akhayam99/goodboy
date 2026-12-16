@@ -12,7 +12,7 @@ export type DockRect = {
 
 export type DockZonePlacement = 'left' | 'right' | 'above' | 'below' | 'merge' | 'bottom';
 
-export type DockZoneScope = 'dock' | 'panel' | 'foot';
+export type DockZoneScope = 'dock' | 'panel' | 'foot' | 'stage';
 
 export const DOCK_ZONE_LABELS: Readonly<Record<DockZonePlacement, string>> = {
   left: 'Place left',
@@ -33,6 +33,7 @@ export type DockDropZone = {
   readonly rect: DockRect;
   readonly slot: DockRect | null;
   readonly label: string;
+  readonly bar?: DockRect | null;
   readonly layout: DockLayout;
   readonly swap: DockLayout | null;
 };
@@ -68,6 +69,7 @@ export type DockZoneCandidate = {
   readonly layer: number;
   readonly rect: DockRect;
   readonly slot?: DockRect | null;
+  readonly bar?: DockRect | null;
 };
 
 type ZoneParams = {

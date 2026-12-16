@@ -47,6 +47,19 @@ describe('the page foot as a drop target', () => {
     expect(zones[0]?.slot?.y).toBeGreaterThan(PAGE.height / 2);
   });
 
+  it('draws a bar as long as the stage when two sessions are on it, and none with one', () => {
+    const several = dockFootZonesOf({
+      shared: shared(),
+      foot: { ...EMPTY, stageCells: 2 },
+      hasDock: true,
+    });
+    const single = dockFootZonesOf({ shared: shared(), foot: EMPTY, hasDock: true });
+
+    expect(several[0]?.bar?.width).toBe(PAGE.width - 24);
+    expect(several[0]?.bar?.height).toBe(3);
+    expect(single[0]?.bar ?? null).toBeNull();
+  });
+
   it('offers none when the page is too short to share', () => {
     const short: DockFoot = { ...EMPTY, page: { ...PAGE, height: 300 } };
 

@@ -58,6 +58,24 @@ export const dockFootLandingOf = ({ foot }: BandParams): DockRect => {
   return { x: page.x, y: page.y + page.height - height, width: page.width, height };
 };
 
+const FOOT_BAR_PX = 3;
+const FOOT_BAR_INSET_PX = 12;
+const FOOT_BAR_EDGE_PX = 4;
+
+export const dockFootBarOf = ({ foot }: BandParams): DockRect | null => {
+  const { page } = foot;
+  const width = page.width - FOOT_BAR_INSET_PX * 2;
+  if (foot.stageCells < 2 || width <= 0) {
+    return null;
+  }
+  return {
+    x: page.x + FOOT_BAR_INSET_PX,
+    y: page.y + page.height - FOOT_BAR_EDGE_PX - FOOT_BAR_PX,
+    width,
+    height: FOOT_BAR_PX,
+  };
+};
+
 const isRoomy = ({ foot }: BandParams): boolean =>
   foot.page.height >= DOCK_BOTTOM_HEIGHT_PX.pageMin + DOCK_BOTTOM_HEIGHT_PX.min + SHELL_GUTTER_PX;
 
@@ -135,6 +153,7 @@ export const dockFootZonesOf = ({ shared, foot, hasDock }: Params): ReadonlyArra
           layer: LAYER_FOOT,
           rect: dockFootBandOf({ foot }),
           slot: dockFootLandingOf({ foot }),
+          bar: dockFootBarOf({ foot }),
         },
       ];
     }

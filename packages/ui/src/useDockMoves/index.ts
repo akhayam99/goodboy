@@ -56,6 +56,7 @@ export const useDockMoves = ({
     boxesOf,
     onMove,
     ...(spec?.scope !== undefined && { scope: spec.scope }),
+    stage: spec?.stage ?? null,
   });
   const { start: startDrag, lift: liftDrag } = drag;
   const keyList = [

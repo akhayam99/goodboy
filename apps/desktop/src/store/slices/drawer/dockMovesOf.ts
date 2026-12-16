@@ -14,7 +14,10 @@ type Params = {
   readonly fits: (params: FitParams) => boolean;
 };
 
-export type DockMoveTargetBesideDock = Exclude<DockMoveTarget, { readonly at: 'bottom' }>;
+export type DockMoveTargetBesideDock = Exclude<
+  DockMoveTarget,
+  { readonly at: 'bottom' } | { readonly at: 'stage' }
+>;
 
 export type DockMove = {
   readonly target: DockMoveTargetBesideDock;

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { IconGlyph } from './icons';
 import type { SegmentNodeParams } from './components/SegmentedTabs';
 import type { DockMoveTarget, DockMoveUnit } from './dockMoveTarget';
+import type { DockStageSource } from './dockStageSpot';
 import type { DrawerSizing } from './drawerGeometry';
 import type { DockFold } from './useDockFoldReport';
 
@@ -69,6 +70,7 @@ export type DockGridSpec = {
   readonly splits?: Readonly<Record<string, number>>;
   readonly foldOrder?: ReadonlyArray<string>;
   readonly scope?: string;
+  readonly stage?: DockStageSource;
   readonly maximized?: string | null;
   readonly isPageYielded?: boolean;
   readonly onFocus: (params: KeyParams) => void;

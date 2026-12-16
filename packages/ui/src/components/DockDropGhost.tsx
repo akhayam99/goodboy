@@ -27,6 +27,9 @@ const SIDES = {
 } as const satisfies Partial<Record<DockDropZone['placement'], PaneSide>>;
 
 const sideOf = ({ zone }: SideParams): PaneSide | null =>
+  zone.scope === 'foot' ? (zone.bar == null ? null : 'bottom') : zoneSideOf({ zone });
+
+const zoneSideOf = ({ zone }: SideParams): PaneSide | null =>
   zone.placement === 'left' ||
   zone.placement === 'right' ||
   zone.placement === 'above' ||
@@ -36,11 +39,17 @@ const sideOf = ({ zone }: SideParams): PaneSide | null =>
 
 const dockBarRectOf = ({ zone }: SideParams): DockRect | null => {
   const side = sideOf({ zone });
-  if (side === null || zone.scope === 'foot') {
+  if (side === null) {
     return null;
   }
-  return dropEdgeBarOf({ bounds: zone.rect, side });
+  if (zone.bar != null) {
+    return zone.bar;
+  }
+  return zone.scope === 'foot' ? null : dropEdgeBarOf({ bounds: zone.rect, side });
 };
+
+const shapeOf = ({ zone }: SideParams): string =>
+  zone.scope === 'stage' || zone.bar != null ? zone.id : JSON.stringify(zone.layout);
 
 const isFootRow = ({ zone }: SideParams): boolean =>
   zone.scope === 'foot' && zone.target.at === 'bottom';
@@ -60,7 +69,11 @@ export const DockDropGhost = ({ store }: Props) => {
   const hoveredSide = hoveredZone === null ? null : sideOf({ zone: hoveredZone });
   const landing = view?.ghost?.rect ?? null;
   const rooms: ReadonlyArray<DropRoom> =
-    view === null || hoveredSide === null || landing === null || hoveredZone?.scope === 'foot'
+    view === null ||
+    hoveredSide === null ||
+    landing === null ||
+    hoveredZone?.scope === 'foot' ||
+    hoveredZone?.scope === 'stage'
       ? []
       : dropRoomOf({
           cells: view.panes.map((pane) => ({ id: pane.key, rect: pane.rect })),
@@ -74,14 +87,14 @@ export const DockDropGhost = ({ store }: Props) => {
   }
   const hovered = hoveredZone;
   const ghost = hovered === null ? null : (view.ghost?.rect ?? null);
-  const drawn = new Set<string>(hovered === null ? [] : [JSON.stringify(hovered.layout)]);
+  const drawn = new Set<string>(hovered === null ? [] : [shapeOf({ zone: hovered })]);
   const bars = view.zones.flatMap((zone): ReadonlyArray<DropMarkShape> => {
     const rect = dockBarRectOf({ zone });
     const side = sideOf({ zone });
     if (rect === null || side === null || rect.width <= 0 || rect.height <= 0) {
       return [];
     }
-    const shape = JSON.stringify(zone.layout);
+    const shape = shapeOf({ zone });
     if (zone.id !== hovered?.id && drawn.has(shape)) {
       return [];
     }

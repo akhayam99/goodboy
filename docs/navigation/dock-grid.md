@@ -196,7 +196,10 @@ none: its tabs are the head's.
   every frame. The pointer chip says "Under the whole page" (`DOCK_FOOT_STATUS`). The region opens
   in 120 ms (`duration-quick`) and the cells slide to make room. With two or more cells on the
   stage the foot band is a 32 px strip at the bottom of the page, so it leaves the cells' own feet
-  free; with one it stays at 30 percent of the page. The region height
+  free; with one it stays at 30 percent of the page. With two or more cells the foot also draws a
+  quiet bar as long as the stage (`dockFootBarOf`), and the cells' own foot bars are shorter: the
+  length tells the whole page from one cell (stage targets for a Terminal or Browser,
+  `dockStageZonesOf`, are in [session-rail.md](./session-rail.md)). The region height
   is saved on the grid (`bottom.height`, kept per window, a drag of its handle writes it through
   `resizeDockBottom`, a double click resets it to 280px, the floor is 120px and the page keeps at
   least 240px). A tool in the region renders even when no column is open: the shell mounts the dock

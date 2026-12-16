@@ -28,6 +28,7 @@ import { onDragCancel } from '../onDragCancel';
 import { registerEscapeLayer } from '../escape';
 import { SPLIT_DRAG_ATTRIBUTE } from '../splitDragAttribute';
 import { useDockDragKeys, type DockDragKeys } from '../useDockDragKeys';
+import type { DockStageSource } from '../dockStageSpot';
 
 type Params = {
   readonly rootRef: RefObject<HTMLElement | null>;
@@ -41,6 +42,7 @@ type Params = {
   readonly boxesOf: (params: CanDropParams) => ReadonlyArray<DockGridColumnBox> | null;
   readonly onMove: ((params: DockGridMove) => void | Promise<boolean>) | null;
   readonly scope?: string;
+  readonly stage?: DockStageSource | null;
 };
 
 type StartParams = DockDragStart & {
@@ -133,6 +135,7 @@ export const useDockDrag = ({
   boxesOf,
   onMove,
   scope,
+  stage = null,
 }: Params): DockDrag => {
   const [store] = useState(createDockDragStore);
   const [lifted, setLifted] = useState<{ key: string; unit: DockMoveUnit } | null>(null);
@@ -144,8 +147,28 @@ export const useDockDrag = ({
   const hoverRef = useRef<string | null>(null);
   const pendingRef = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   const pointRef = useRef<PointParams>({ x: 0, y: 0 });
-  const latest = useRef({ columns, groups, bottom, bottomHeight, boxes, canDrop, boxesOf, onMove });
-  latest.current = { columns, groups, bottom, bottomHeight, boxes, canDrop, boxesOf, onMove };
+  const latest = useRef({
+    columns,
+    groups,
+    bottom,
+    bottomHeight,
+    boxes,
+    canDrop,
+    boxesOf,
+    onMove,
+    stage,
+  });
+  latest.current = {
+    columns,
+    groups,
+    bottom,
+    bottomHeight,
+    boxes,
+    canDrop,
+    boxesOf,
+    onMove,
+    stage,
+  };
   const listeners = useRef<AbortController | null>(null);
   const escapeRef = useRef<(() => void) | null>(null);
   const resizeRef = useRef<AbortController | null>(null);
