@@ -6,6 +6,7 @@ import type { AppStore } from '../../../store/store';
 import { formatAge } from '../../../shared/utils/time/formatAge';
 import type { Answer, AnswerFact, AnswerTarget } from '../answer';
 import { answerOf } from './answerOf';
+import { linkedAboutOf } from './linkedAboutOf';
 import { nextStepOf } from './nextStepOf';
 import { prReadOf, type PullRequestRead } from './prReadOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
@@ -84,6 +85,13 @@ export const linkedWorkAnswerOf = ({ state, link, now }: Params): Answer => {
     now,
     facts,
     target: linkTargetOf({ link }),
+    about: linkedAboutOf({
+      state,
+      task,
+      pullRequest,
+      sessionId: session?.id ?? null,
+      prNumber: sessionRead?.number ?? null,
+    }),
     asOf: times.length === 0 ? null : Math.min(...times),
     refresh: trackerRefreshOf({
       state,

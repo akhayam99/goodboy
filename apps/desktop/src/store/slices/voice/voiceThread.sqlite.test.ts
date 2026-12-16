@@ -17,6 +17,8 @@ import type { PlanInputStep } from '../../../features/commands/plan';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 import { resolveSpokenArgs } from '../../../features/commands/resolve/resolveSpokenArgs';
 import { focusRefsOfPlan } from '../../../features/voice/thread/focusRefsOfPlan';
+import { githubPrRecordOf } from '../../../test/storyHarness/githubPrRecordOf';
+import { linearTaskOf } from '../../../test/storyHarness/linearTaskOf';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -349,5 +351,73 @@ describe('a failed save', () => {
         "Couldn't save the voice conversation",
       ),
     );
+  });
+});
+
+describe('a follow-up about tracker work', () => {
+  const OWNER_PHRASE = 'ma la card nuova degli appuntamenti a che stato è?';
+
+  const seedTracker = () => {
+    const at = Date.now();
+    store.getState().noteTrackerFetch({
+      workspaceId: NORTHWIND,
+      provider: 'linear',
+      records: [
+        linearTaskOf({
+          id: 'lin-42',
+          identifier: 'NW-42',
+          title: 'New appointments card',
+          updatedAt: '2026-12-15T12:00:00.000Z',
+        }),
+      ],
+      fetchedAt: at,
+    });
+    store.getState().noteTrackerFetch({
+      workspaceId: NORTHWIND,
+      provider: 'github',
+      records: [
+        githubPrRecordOf({
+          number: 57,
+          title: 'Show the new appointments card',
+          headBranch: 'nw/NW-42-appointments-card',
+          updatedAt: '2026-12-15T12:30:00.000Z',
+          checks: 'failure',
+        }),
+      ],
+      fetchedAt: at,
+    });
+  };
+
+  it('puts the task and its pull request on the focus, then answers its PR from earlier', async () => {
+    seedTracker();
+    ports = {
+      ...ports,
+      understand: async ({ text }) =>
+        text === OWNER_PHRASE
+          ? [
+              {
+                commandId: 'ask.status',
+                args: {
+                  thing: { spoken: 'la card nuova degli appuntamenti' },
+                  gloss: 'the new appointments card',
+                },
+              },
+            ]
+          : null,
+    };
+
+    await say({ text: OWNER_PHRASE });
+
+    expect(thread()?.focus.map((ref) => ref.kind)).toEqual(['task', 'pullRequest']);
+    expect(thread()?.focus[0]?.label).toBe('New appointments card');
+
+    await say({ text: 'e la sua PR è verde?' });
+
+    const step = store.getState().voicePlan?.steps[0];
+    expect(step?.commandId).toBe('ask.prChecks');
+    expect(step?.fromEarlier).toEqual(['pullRequest']);
+    const outcome = step?.outcome;
+    const answer = outcome !== null && outcome?.isOk === true ? outcome.answer : undefined;
+    expect(answer?.headline).toBe('No: checks failing on Show the new appointments card');
   });
 });

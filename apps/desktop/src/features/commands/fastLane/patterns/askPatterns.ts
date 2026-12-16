@@ -30,6 +30,17 @@ export const ASK_PATTERNS: ReadonlyArray<FastEntry> = [
     },
   },
   {
+    commandId: 'ask.prChecks',
+    fixed: { pullRequest: { spoken: 'its' } },
+    phrases: {
+      it: ['e la sua PR è verde', 'la sua PR è verde', 'i suoi check sono verdi'],
+      en: ['is its PR green', 'and is its PR green', 'are its checks green'],
+      es: ['está verde su PR'],
+      fr: ['sa PR est verte'],
+      de: ['ist sein PR grün'],
+    },
+  },
+  {
     commandId: 'ask.lastChange',
     phrases: {
       it: ['cosa è cambiato in {session}'],

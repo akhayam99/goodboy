@@ -4,6 +4,7 @@ import type { AppStore } from '../../../store/store';
 import { formatAge } from '../../../shared/utils/time/formatAge';
 import type { Answer } from '../answer';
 import { agentsWordOf } from './agentsWordOf';
+import { linkedAboutOf } from './linkedAboutOf';
 import { answerOf } from './answerOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
 import { statusHeadlineOf } from './statusHeadlineOf';
@@ -33,6 +34,13 @@ export const sessionStatusAnswerOf = ({ state, session, now }: Params): Answer =
       },
     ],
     target: { kind: 'session', sessionId: session.id },
+    about: linkedAboutOf({
+      state,
+      task: null,
+      pullRequest: null,
+      sessionId: session.id,
+      prNumber: pr?.number ?? null,
+    }),
     asOf: pr?.fetchedAt ?? null,
     refresh: pr === null ? null : { workspaceId: null, sessionIds: [session.id] },
   });

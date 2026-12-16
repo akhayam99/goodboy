@@ -1,5 +1,6 @@
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import type { PageDestinationId } from '../../shared/navigation/destinations';
+import type { TouchedId } from './stepOutcome';
 
 export type AnswerTarget =
   | { readonly kind: 'session'; readonly sessionId: SessionId }
@@ -30,4 +31,5 @@ export type Answer = {
   readonly items: ReadonlyArray<AnswerItem>;
   readonly asOf: number;
   readonly refresh: AnswerRefresh | null;
+  readonly about?: ReadonlyArray<TouchedId>;
 };

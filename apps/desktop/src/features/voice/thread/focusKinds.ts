@@ -9,4 +9,5 @@ export const FOCUS_KINDS: ReadonlySet<ObjectArgKind> = new Set<ObjectArgKind>([
   'workflow',
   'meeting',
   'reminder',
+  'task',
 ]);
