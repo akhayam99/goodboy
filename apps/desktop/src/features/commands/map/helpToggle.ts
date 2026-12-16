@@ -1,14 +1,16 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 
-type NoArgs = Record<never, never>;
+type ModeArgs = {
+  readonly mode: string;
+};
 
-export const HELP_TOGGLE: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
+export const HELP_TOGGLE: AnyVoiceCommand = commandFromStoreWrite<ModeArgs>({
   command: {
     id: 'help.toggle',
     area: 'look',
     page: 'anywhere',
-    args: {},
+    args: { mode: { kind: 'choice', choices: ['show', 'hide'] } },
     effect: 'navigate',
     risk: 'read',
     undo: 'none',
@@ -17,9 +19,12 @@ export const HELP_TOGGLE: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
       en: ['open the help', 'close the help'],
     },
     pre: () => null,
-    describe: () => 'Show or hide the help',
-    run: async ({ env }) => {
-      env.getState().toggleHelp();
+    describe: ({ args }) => (args.mode === 'hide' ? 'Close the help' : 'Open the help'),
+    run: async ({ args, env }) => {
+      const state = env.getState();
+      if (state.isHelpOpen !== (args.mode === 'show')) {
+        state.toggleHelp();
+      }
       return { isOk: true, touched: [] };
     },
   },

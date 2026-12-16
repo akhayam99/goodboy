@@ -2,14 +2,16 @@ import { innerColumnStore } from '@goodboy/ui';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 
-type NoArgs = Record<never, never>;
+type ModeArgs = {
+  readonly mode: string;
+};
 
-export const INNER_COLUMN_TOGGLE: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
+export const INNER_COLUMN_TOGGLE: AnyVoiceCommand = commandFromStoreWrite<ModeArgs>({
   command: {
     id: 'innerColumn.toggle',
     area: 'look',
     page: 'anywhere',
-    args: {},
+    args: { mode: { kind: 'choice', choices: ['show', 'hide'] } },
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'innerColumn.toggle' },
@@ -19,12 +21,19 @@ export const INNER_COLUMN_TOGGLE: AnyVoiceCommand = commandFromStoreWrite<NoArgs
       en: ['hide the inner column', 'show the inner column'],
     },
     pre: () => null,
-    describe: () => 'Show or hide the inner column',
-    run: async () => {
-      if (!innerColumnStore.toggleCurrent()) {
+    describe: ({ args }) =>
+      args.mode === 'hide' ? 'Hide the inner column' : 'Show the inner column',
+    run: async ({ args }) => {
+      const column = innerColumnStore.current();
+      if (column === null) {
         return { isOk: false, reason: 'There is no inner column here.' };
       }
-      return { isOk: true, touched: [], inverse: { args: {} } };
+      const wasHidden = column.label.startsWith('Show ');
+      if (wasHidden === (args.mode === 'hide')) {
+        return { isOk: true, touched: [] };
+      }
+      innerColumnStore.toggleCurrent();
+      return { isOk: true, touched: [], inverse: { args: { mode: wasHidden ? 'hide' : 'show' } } };
     },
   },
 });
