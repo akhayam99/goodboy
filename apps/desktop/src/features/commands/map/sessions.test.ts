@@ -19,8 +19,10 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
+import type { DiscardParams, StartLaunchParams } from '../../companion/actions/handlerTypes';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { sessionStartOf } from './sessionStartOf';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const ARCHIVED_AT = brandId<IsoDateTime>({ value: '2026-12-14T10:00:00.000Z' });
@@ -260,6 +262,108 @@ describe('session.restore', () => {
       .retryStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
 
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+});
+
+describe('session.start', () => {
+  const startPorts = () => ({
+    launch: vi.fn(async (_params: StartLaunchParams) => undefined),
+    discard: vi.fn(async (_params: DiscardParams) => undefined),
+  });
+
+  type StartParams = {
+    readonly ports: ReturnType<typeof startPorts>;
+    readonly goal: string;
+  };
+
+  const runStart = async ({ ports, goal }: StartParams) => {
+    const extra = [
+      sessionStartOf({ ports }),
+      ...commandMap.filter((command) => command.id !== 'session.start'),
+    ];
+    const kit = voiceTestKit({ store, extra });
+    await store.getState().startPlan({
+      utterance: 'test',
+      ports: kit.ports,
+      steps: [{ commandId: 'session.start', args: { project: project.id, goal } }],
+    });
+    return store.getState().voicePlan?.steps[0];
+  };
+
+  it('ses-06 shows the project, the goal and the limit, and starts nothing before the yes', async () => {
+    const createSession = vi.fn(async () => ({ session: other }));
+    store.setState({ createSession });
+    const ports = startPorts();
+
+    const step = await runStart({ ports, goal: ' add a CSV export ' });
+
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Start the Lead on ledger-core with no limit: add a CSV export',
+    );
+    expect(createSession).not.toHaveBeenCalled();
+
+    await store
+      .getState()
+      .confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: WORKSPACE,
+        projectId: project.id,
+        goal: 'add a CSV export',
+      }),
+    );
+    expect(ports.launch).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: other.id, startKind: 'lead', ask: 'add a CSV export' }),
+    );
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+
+  it('a cancel creates nothing', async () => {
+    const createSession = vi.fn(async () => ({ session: other }));
+    store.setState({ createSession });
+    const ports = startPorts();
+    await runStart({ ports, goal: 'fix retries' });
+
+    await store.getState().cancelPlan({ planId: store.getState().voicePlan?.id ?? '' });
+
+    expect(createSession).not.toHaveBeenCalled();
+    expect(ports.launch).not.toHaveBeenCalled();
+  });
+
+  it('discards the new session when the Lead fails to start, then retries to success', async () => {
+    const logError = console.error;
+    const kept: Array<unknown> = [];
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation((...line: Array<unknown>) => {
+      if (line[0] === '[voice] session.start failed') {
+        kept.push(line[0]);
+        return;
+      }
+      logError(...line);
+    });
+    store.setState({ createSession: vi.fn(async () => ({ session: other })) });
+    const ports = startPorts();
+    ports.launch.mockRejectedValueOnce(new Error('no route'));
+    await runStart({ ports, goal: 'fix retries' });
+    const planId = store.getState().voicePlan?.id ?? '';
+
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBe(
+      'The session did not start. Nothing was kept.',
+    );
+    expect(ports.discard).toHaveBeenCalledWith({ sessionId: other.id });
+    expect(kept).toEqual(['[voice] session.start failed']);
+
+    await store.getState().retryStep({ planId, stepIndex: 0 });
+    const retried = store.getState().voicePlan?.steps[0];
+    if (retried?.pending?.kind === 'confirm') {
+      await store.getState().confirmStep({ planId, stepIndex: 0 });
+    }
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+    expect(ports.launch).toHaveBeenCalledTimes(2);
+    errorSpy.mockRestore();
   });
 });
 

@@ -1,12 +1,14 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { SESSION_ARCHIVE } from './sessionArchive';
 import { SESSION_CREATE } from './sessionCreate';
+import { SESSION_START } from './sessionStart';
 import { SESSION_OPEN } from './sessionOpen';
 import { SESSION_RENAME } from './sessionRename';
 import { sessionActionCommand } from './sessionActionCommand';
 
 export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   SESSION_CREATE,
+  SESSION_START,
   SESSION_OPEN,
   SESSION_RENAME,
   SESSION_ARCHIVE,
