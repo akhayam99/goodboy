@@ -41,6 +41,7 @@ type RunParams = {
 type StoryParams = {
   readonly run: SpineRun;
   readonly storyAgentId: string | null;
+  readonly requestIndex?: number;
 };
 
 const OPEN_RUN = 'Open run';
@@ -60,11 +61,12 @@ export const ActivitySpine = ({ sessionId, items, forcedOpenIds, onFocusAgent }:
   );
 
   const openStory = useCallback(
-    ({ run, storyAgentId }: StoryParams) =>
+    ({ run, storyAgentId, requestIndex }: StoryParams) =>
       openAgentStory({
         sessionId,
         leadAgentId: brandId<AgentId>({ value: run.agentId }),
         storyAgentId: storyAgentId === null ? null : brandId<AgentId>({ value: storyAgentId }),
+        ...(requestIndex === undefined ? {} : { requestIndex }),
       }),
     [sessionId],
   );
@@ -93,7 +95,7 @@ export const ActivitySpine = ({ sessionId, items, forcedOpenIds, onFocusAgent }:
         return (
           <ActivityVerb
             label={event.openLabel ?? OPEN_IN_GRAPH}
-            onClick={() => openStory({ run, storyAgentId: null })}
+            onClick={() => openStory({ run, storyAgentId: null, requestIndex: open.requestIndex })}
           />
         );
       }
@@ -115,6 +117,7 @@ export const ActivitySpine = ({ sessionId, items, forcedOpenIds, onFocusAgent }:
       }
       return (
         <ActivityVerb
+          isAnswer
           label={ANSWER}
           onClick={() =>
             run.runKind === 'lead'
@@ -173,7 +176,7 @@ export const ActivitySpine = ({ sessionId, items, forcedOpenIds, onFocusAgent }:
             tone: event.isAsk && event.answer !== null ? 'question' : event.tone,
             content: <ActivityEventRow event={event} onFocusAgent={onFocusAgent} />,
             action: actionOfEvent({ event, run: item }),
-            verbs: verbsOfEvent({ event, run: item }),
+            verbs: event.answer === null ? verbsOfEvent({ event, run: item }) : null,
           })),
         };
       }),
