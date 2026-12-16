@@ -19,6 +19,7 @@ export type ArgKind =
   | 'worktree'
   | 'projectBranch'
   | 'reportAction'
+  | 'thing'
   | 'text'
   | 'number'
   | 'money'

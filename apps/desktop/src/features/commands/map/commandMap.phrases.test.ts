@@ -170,6 +170,7 @@ describe('every command of the map', () => {
         'changes',
         'storage',
         'meetings',
+        'questions',
       ]),
     );
   });

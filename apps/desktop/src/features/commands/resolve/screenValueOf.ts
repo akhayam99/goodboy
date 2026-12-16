@@ -5,6 +5,7 @@ import type { ObjectArgKind } from './objectArgKinds';
 import type { ScreenContext } from '../plan';
 import type { ResolvedValue } from '../resolvedArgs';
 import { sessionPullRequestsOf } from './sessionPullRequestsOf';
+import { thingValueOf } from '../answers/thingValueOf';
 
 type Params = {
   readonly kind: ObjectArgKind;
@@ -31,6 +32,9 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
     return open?.kind === 'conversation' && open.sessionId === sessionId
       ? open.payload.threadId
       : null;
+  }
+  if (kind === 'thing') {
+    return thingValueOf({ kind: 'session', id: sessionId });
   }
   const session = sessionById(state.sessions, sessionId);
   if (session === undefined) {

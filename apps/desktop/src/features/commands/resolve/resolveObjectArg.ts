@@ -14,6 +14,7 @@ import type { IndexEntry } from './indexEntry';
 import { kindNounOf } from './kindNounOf';
 import { outcomeValueOf } from './outcomeValueOf';
 import { resolveEntryArg } from './resolveEntryArg';
+import { GLOSS_ARG, resolveThingArg } from './resolveThingArg';
 import { screenValueOf } from './screenValueOf';
 import { tierDirectionOf, type TierDirection } from './tierDirectionOf';
 
@@ -240,6 +241,15 @@ export const resolveObjectArg = ({
           question: `Which ${noun}?`,
           candidates: options.map((entry) => candidateOf({ entry })),
         };
+  }
+  if (kind === 'thing') {
+    return resolveThingArg({
+      argName,
+      spoken,
+      gloss: request.raw[GLOSS_ARG],
+      entries,
+      risk: request.risk,
+    });
   }
   return resolveEntryArg({
     argName,

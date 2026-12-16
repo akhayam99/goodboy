@@ -447,6 +447,7 @@ export const NON_SESSION_STATE_KEYS = [
   'taskFeedLoading',
   'taskFeedFailed',
   'taskFeedRetries',
+  'trackerSources',
   'endedWork',
   'planStarts',
   'browserLoads',
@@ -474,6 +475,7 @@ export const NON_SESSION_STATE_KEYS = [
   'voiceHeard',
   'voiceLevel',
   'voiceFloatId',
+  'voiceAnswerRefresh',
   'voiceThread',
 ] as const satisfies ReadonlyArray<keyof AppState>;
 

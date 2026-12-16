@@ -16,6 +16,7 @@ import { reminderEntries } from './entries/reminderEntries';
 import { reportActionEntries } from './entries/reportActionEntries';
 import { scriptEntries } from './entries/scriptEntries';
 import { sessionEntries } from './entries/sessionEntries';
+import { thingEntries } from './entries/thingEntries';
 import { workflowEntries } from './entries/workflowEntries';
 import { worktreeEntries } from './entries/worktreeEntries';
 import { workspaceEntries } from './entries/workspaceEntries';
@@ -73,6 +74,8 @@ export const entriesOf = ({
       return projectBranchEntries({ state });
     case 'reportAction':
       return reportActionEntries({ state });
+    case 'thing':
+      return thingEntries({ state, now });
     case 'place':
     case 'setting':
       return choiceEntries({ choices });

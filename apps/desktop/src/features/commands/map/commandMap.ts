@@ -1,6 +1,7 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { BRANCH_COMMANDS } from './branchCommands';
 import { DIFF_COMMANDS } from './diffCommands';
+import { ASK_COMMANDS } from './askCommands';
 import { LEAD_COMMANDS } from './leadCommands';
 import { LOOK_COMMANDS } from './lookCommands';
 import { NAVIGATION_COMMANDS } from './navigationCommands';
@@ -25,4 +26,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...WORKTREE_COMMANDS,
   ...BRANCH_COMMANDS,
   ...REPORT_ACTION_COMMANDS,
+  ...ASK_COMMANDS,
 ];
