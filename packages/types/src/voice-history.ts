@@ -32,6 +32,8 @@ export type VoiceHistoryStep = {
   readonly reason: string | null;
   readonly touched: ReadonlyArray<VoiceHistoryTouched>;
   readonly inverse: VoiceHistoryInverse | null;
+  readonly restoredText?: string;
+  readonly keptNoun?: string;
 };
 
 export type VoiceHistoryRecord = {

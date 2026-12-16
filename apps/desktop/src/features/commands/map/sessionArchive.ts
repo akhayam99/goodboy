@@ -16,6 +16,7 @@ export const SESSION_ARCHIVE: AnyVoiceCommand = commandFromAction<ArchiveArgs>({
   args: { sessionId: { kind: 'session' } },
   effect: 'write',
   undo: 'toast',
+  restoredText: 'Session restored',
   target: ({ args }) => ({ kind: 'session', sessionId: args.sessionId }),
   describe: ({ args, state }) => {
     const goal = sessionById(state.sessions, args.sessionId)?.goal;

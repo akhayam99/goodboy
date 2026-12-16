@@ -121,6 +121,8 @@ const stepOf = ({ value }: ValueParams): VoiceHistoryStep | null => {
     reason: typeof reason === 'string' ? reason : null,
     touched: touchedOf({ value: record.touched }),
     inverse: inverseOf({ value: record.inverse }),
+    ...(typeof record.restoredText === 'string' ? { restoredText: record.restoredText } : {}),
+    ...(typeof record.keptNoun === 'string' ? { keptNoun: record.keptNoun } : {}),
   };
 };
 

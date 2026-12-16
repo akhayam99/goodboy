@@ -1,5 +1,5 @@
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
-import { isTauriRuntime } from '../../shared/lib/isTauriRuntime';
+import { isTauriRuntime } from '../lib/isTauriRuntime';
 import type { ModelStatus } from './transcribeTypes';
 
 const MODEL_EVENT = 'transcribe-model';

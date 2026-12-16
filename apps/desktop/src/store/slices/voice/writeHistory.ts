@@ -27,6 +27,8 @@ export const writeHistory = async ({ set, get, entry }: Params): Promise<boolean
           reason: step.reason,
           touched: step.touched,
           inverse: step.inverse,
+          ...(step.restoredText === undefined ? {} : { restoredText: step.restoredText }),
+          ...(step.keptNoun === undefined ? {} : { keptNoun: step.keptNoun }),
         })),
       },
     });

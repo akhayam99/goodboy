@@ -32,7 +32,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { modelStatusOf } from '../../transcribe/testing/modelStatusOf';
+import { modelStatusOf } from '../../../shared/speechModel/testing/modelStatusOf';
 import { MeetingsHost } from './MeetingsHost';
 import { ChipRecorderFeed } from '../../../app/components/ChipRecorderFeed';
 

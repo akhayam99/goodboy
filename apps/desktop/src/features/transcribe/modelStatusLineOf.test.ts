@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { modelStatusOf } from './testing/modelStatusOf';
+import { modelStatusOf } from '../../shared/speechModel/testing/modelStatusOf';
 import { modelStatusLineOf } from './modelStatusLineOf';
 
 describe('modelStatusLineOf', () => {

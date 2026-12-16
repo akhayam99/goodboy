@@ -4,6 +4,7 @@ import { useAppStore } from '../../../../store';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import { invokeCommand } from '../../../../shared/lib/invokeCommand';
 import { NAMES } from '../../../../shared/utils/names';
+import { DownloadNotice } from './DownloadNotice';
 
 type Props = {
   readonly mic: VoiceMic;
@@ -40,14 +41,7 @@ export const MicNotice = ({ mic }: Props) => {
     );
   }
   if (mic === 'downloading') {
-    return (
-      <Notice
-        tone="info"
-        placement="inline"
-        role="status"
-        title="The speech model is downloading. Typing works now."
-      />
-    );
+    return <DownloadNotice />;
   }
   return null;
 };
