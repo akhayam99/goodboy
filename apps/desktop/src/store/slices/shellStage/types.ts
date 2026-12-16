@@ -26,6 +26,21 @@ type OpenBesideParams = WorkspaceParams & {
   readonly room?: StageRoom;
 };
 
+type PlaceToolParams = WorkspaceParams & {
+  readonly sessionId: SessionId | null;
+  readonly key: string;
+  readonly anchorId: string;
+  readonly side: PaneSide;
+  readonly title: string;
+  readonly room?: StageRoom;
+};
+
+type ReturnToolParams = WorkspaceParams & {
+  readonly sessionId: SessionId | null;
+  readonly key: string;
+  readonly title: string;
+};
+
 type ShowHereParams = WorkspaceParams & {
   readonly targetId: SessionId;
   readonly sessionId: SessionId;
@@ -63,6 +78,8 @@ type ReconcileParams = WorkspaceParams & {
 export type ShellStageSlice = ShellStageState & {
   loadShellStage(params: WorkspaceParams): Promise<void>;
   openBesideOnStage(params: OpenBesideParams): Promise<StageOutcome>;
+  placeToolOnStage(params: PlaceToolParams): Promise<StageOutcome>;
+  returnToolFromStage(params: ReturnToolParams): Promise<StageOutcome>;
   showSessionOnStage(params: ShowHereParams): Promise<StageOutcome>;
   swapOnStage(params: SwapParams): Promise<StageOutcome>;
   closeStageCell(params: CloseCellParams): Promise<StageOutcome>;

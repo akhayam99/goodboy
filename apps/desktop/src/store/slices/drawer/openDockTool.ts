@@ -31,7 +31,12 @@ export const openDockTool = ({ set, get }: SliceDeps) => {
     });
     const kind = request.kind;
     const bottom = before.bottom?.keys ?? [];
-    const layout = layoutOf({ columns: before.columns, tabs: before.tabs, bottom });
+    const layout = layoutOf({
+      columns: before.columns,
+      tabs: before.tabs,
+      bottom,
+      stage: before.stage?.keys,
+    });
     const moved =
       target === null
         ? null

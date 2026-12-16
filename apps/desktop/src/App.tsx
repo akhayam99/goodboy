@@ -218,6 +218,7 @@ export const App = () => {
                 )
               }
               drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
+              stageTool={<DrawerHost slot="dock" />}
               drawerSizing={shellRight.dockSizing}
               dockGrid={shellRight.dockGrid}
               detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}

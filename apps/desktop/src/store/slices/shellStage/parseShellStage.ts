@@ -1,4 +1,11 @@
-import { paneLeavesOf, paneNormalized, type PaneNode } from '@goodboy/ui';
+import {
+  paneLeavesOf,
+  paneNormalized,
+  paneRemoveTool,
+  paneToolsOf,
+  type PaneNode,
+} from '@goodboy/ui';
+import { stageGuestKeyOf } from './stageGuestKeyOf';
 
 type Params = {
   readonly raw: string | null;
@@ -12,9 +19,15 @@ type WeightsParams = {
   readonly value: unknown;
 };
 
+type VersionParams = {
+  readonly version: unknown;
+};
+
 const isWeights = ({ value }: WeightsParams): boolean =>
   Array.isArray(value) &&
   value.every((weight) => typeof weight === 'number' && Number.isFinite(weight) && weight >= 0);
+
+const isKnownVersion = ({ version }: VersionParams): boolean => version === 1 || version === 2;
 
 const stageNodeOf = ({ value }: NodeParams): PaneNode | null => {
   if (typeof value !== 'object' || value === null) {
@@ -24,6 +37,10 @@ const stageNodeOf = ({ value }: NodeParams): PaneNode | null => {
   if (kind === 'leaf') {
     const id: unknown = Reflect.get(value, 'id');
     return typeof id === 'string' && id !== '' ? { kind: 'leaf', id } : null;
+  }
+  if (kind === 'tool') {
+    const key: unknown = Reflect.get(value, 'key');
+    return typeof key === 'string' && key !== '' ? { kind: 'tool', key } : null;
   }
   const axis: unknown = Reflect.get(value, 'axis');
   const weights: unknown = Reflect.get(value, 'weights');
@@ -57,7 +74,11 @@ export const parseShellStage = ({ raw }: Params): PaneNode | null => {
   } catch {
     parsed = null;
   }
-  if (typeof parsed !== 'object' || parsed === null || Reflect.get(parsed, 'v') !== 1) {
+  if (
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    !isKnownVersion({ version: Reflect.get(parsed, 'v') })
+  ) {
     return null;
   }
   const node = stageNodeOf({ value: Reflect.get(parsed, 'tree') });
@@ -65,9 +86,20 @@ export const parseShellStage = ({ raw }: Params): PaneNode | null => {
     return null;
   }
   const normal = paneNormalized({ node });
-  const ids = paneLeavesOf({ tree: normal }).map((leaf) => leaf.id);
-  if (ids.length < 2 || new Set(ids).size !== ids.length) {
+  const strangers = paneToolsOf({ tree: normal }).filter(
+    (tool) => !stageGuestKeyOf({ key: tool.key }),
+  );
+  const known = strangers.reduce<PaneNode | null>(
+    (tree, tool) => (tree === null ? null : paneRemoveTool({ tree, key: tool.key })),
+    normal,
+  );
+  if (known === null) {
     return null;
   }
-  return normal;
+  const ids = paneLeavesOf({ tree: known }).map((leaf) => leaf.id);
+  const keys = paneToolsOf({ tree: known }).map((tool) => tool.key);
+  if (ids.length < 2 || new Set(ids).size !== ids.length || new Set(keys).size !== keys.length) {
+    return null;
+  }
+  return known;
 };

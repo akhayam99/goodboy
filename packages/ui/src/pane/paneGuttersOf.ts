@@ -23,7 +23,7 @@ type NodeParams = {
 };
 
 const guttersIn = ({ node, rect, path }: NodeParams): ReadonlyArray<PaneGutter> => {
-  if (node.kind === 'leaf') {
+  if (node.kind !== 'split') {
     return [];
   }
   const gap = PANE_LIMITS.gapPx;

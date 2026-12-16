@@ -15,7 +15,7 @@ vi.mock('../../../KeepAliveWorkSurface', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { paneRectsOf, type PaneNode } from '@goodboy/ui';
+import { paneRectsOf, StageToolHostContext, type PaneNode } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -28,7 +28,7 @@ import {
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { WORKSPACE_ID, seedBoardScene } from '../../../MockScene/scenes/BoardScene';
 import { StageSurfaces } from '.';
-import { probeLog, resetProbeLog } from './testing/surfaceProbe';
+import { probeLog, resetProbeLog, toolHostNode } from './testing/surfaceProbe';
 
 const WIDTH = 1200;
 const HEIGHT = 700;
@@ -106,7 +106,9 @@ type ViewParams = {
 
 const viewOf = ({ tree, activeId, shown }: ViewParams) => (
   <ToastProvider>
-    <StageSurfaces workspaceId={WORKSPACE_ID} tree={tree} activeId={activeId} ids={shown} />
+    <StageToolHostContext.Provider value={toolHostNode}>
+      <StageSurfaces workspaceId={WORKSPACE_ID} tree={tree} activeId={activeId} ids={shown} />
+    </StageToolHostContext.Provider>
   </ToastProvider>
 );
 
@@ -226,6 +228,91 @@ describe('StageSurfaces mounting', () => {
     expect(probeLog.mounts[c]).toBe(1);
     expect(probeLog.unmounts[b] ?? 0).toBe(0);
     expect(probeLog.unmounts[c] ?? 0).toBe(0);
+  });
+});
+
+type ToolParams = {
+  readonly key: string;
+};
+
+const tool = ({ key }: ToolParams): PaneNode => ({ kind: 'tool', key });
+
+describe('StageSurfaces tool leaf', () => {
+  it('draws the tool in its own cell between two sessions', async () => {
+    const [a, b] = ids;
+    if (a === undefined || b === undefined) {
+      throw new Error('the board seed needs two sessions');
+    }
+    const tree = row(leaf({ id: a }), tool({ key: 'terminal' }), leaf({ id: b }));
+    render(viewOf({ tree, activeId: a, shown: [a, b] }));
+    await screen.findByTestId('tool-terminal');
+
+    const guest = document.querySelector<HTMLElement>('[data-pane-guest="terminal"]');
+    expect(guest).not.toBeNull();
+    expect(document.querySelectorAll('[data-pane-cell]')).toHaveLength(2);
+    const expected = paneRectsOf({ tree, width: WIDTH, height: HEIGHT }).find(
+      (rect) => rect.id === 'terminal',
+    );
+    expect(parseFloat(guest?.style.left ?? '')).toBeCloseTo(expected?.x ?? -1, 2);
+    expect(parseFloat(guest?.style.width ?? '')).toBeCloseTo(expected?.width ?? -1, 2);
+  });
+
+  it('keeps the tool mounted while it moves, resizes and the sessions around it change', async () => {
+    const [a, b, c] = ids;
+    if (a === undefined || b === undefined || c === undefined) {
+      throw new Error('the board seed needs three sessions');
+    }
+    const view = render(
+      viewOf({
+        tree: row(leaf({ id: a }), tool({ key: 'terminal' }), leaf({ id: b })),
+        activeId: a,
+        shown: [a, b, c],
+      }),
+    );
+    const mounted = await screen.findByTestId('tool-terminal');
+
+    const steps: ReadonlyArray<ViewParams> = [
+      {
+        tree: row(tool({ key: 'terminal' }), leaf({ id: a }), leaf({ id: b })),
+        activeId: a,
+        shown: [a, b, c],
+      },
+      {
+        tree: column(leaf({ id: a }), tool({ key: 'terminal' })),
+        activeId: a,
+        shown: [a, b, c],
+      },
+      {
+        tree: split({
+          axis: 'row',
+          children: [leaf({ id: b }), tool({ key: 'terminal' }), leaf({ id: c })],
+          weights: [0.3, 0.3, 0.4],
+        }),
+        activeId: b,
+        shown: [a, b, c],
+      },
+    ];
+    for (const step of steps) {
+      await act(async () => {
+        view.rerender(viewOf(step));
+      });
+      expect(screen.getByTestId('tool-terminal')).toBe(mounted);
+    }
+
+    expect(probeLog.mounts['tool-terminal']).toBe(1);
+    expect(probeLog.unmounts['tool-terminal'] ?? 0).toBe(0);
+    expect(probeLog.unmounts[a] ?? 0).toBe(0);
+  });
+
+  it('draws a guest only when the stage has cells', async () => {
+    const [a] = ids;
+    if (a === undefined) {
+      throw new Error('the board seed needs a session');
+    }
+    render(viewOf({ tree: null, activeId: a, shown: [a] }));
+    await screen.findByTestId(`probe-${a}`);
+
+    expect(document.querySelector('[data-pane-guest]')).toBeNull();
   });
 });
 

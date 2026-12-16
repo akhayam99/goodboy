@@ -16,6 +16,7 @@ import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import { sessionTitle } from '../../../../../shared/utils/sessionTitle';
 import { stageLabelOf } from '../stageLabelOf';
 import { StageSurface } from '../StageSurface';
+import { StageToolCell } from '../StageToolCell';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -46,7 +47,7 @@ export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
       className="relative h-full w-full min-h-0 min-w-0"
     >
       {ids.map((id) => {
-        const rect = rects.find((candidate) => candidate.id === id);
+        const rect = rects.find((candidate) => !candidate.isTool && candidate.id === id);
         const isCell = rect !== undefined && tree !== null;
         const style: CSSProperties | undefined = isCell
           ? { left: rect.x, top: rect.y, width: rect.width, height: rect.height }
@@ -72,6 +73,17 @@ export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
           />
         );
       })}
+      {tree === null
+        ? null
+        : rects
+            .filter((rect) => rect.isTool)
+            .map((rect) => (
+              <StageToolCell
+                key={rect.id}
+                toolKey={rect.id}
+                style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
+              />
+            ))}
       {tree === null
         ? null
         : gutters.map((gutter) => {

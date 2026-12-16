@@ -209,10 +209,15 @@ export type DrawerGridBottom = {
   readonly height?: number;
 };
 
+export type DrawerGridStage = {
+  readonly keys: ReadonlyArray<string>;
+};
+
 export type DrawerGrid = {
   readonly columns: ReadonlyArray<ReadonlyArray<OpenDrawer>>;
   readonly tabs?: DrawerGridTabs;
   readonly bottom?: DrawerGridBottom;
+  readonly stage?: DrawerGridStage;
   readonly used: ReadonlyArray<DrawerContent['kind']>;
   readonly focus: DrawerFocus;
   readonly widths: DrawerGridWidths;
