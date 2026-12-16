@@ -1,6 +1,7 @@
 import type { DockDropZone } from './dockDropZonesOf';
 import type { DockGhostFold } from './dockGhostOf';
 import type { DockDragPosition } from './dockDragStore';
+import { DOCK_FOOT_STATUS } from './dockFootStatus';
 
 export const DOCK_IDLE_STATUS = 'Drop on a highlighted area, Esc to cancel.';
 
@@ -43,7 +44,7 @@ const placeLineOf = ({
   if (zone.scope === 'foot') {
     const name = zone.paneKey === null ? '' : dockNameOf({ names, key: zone.paneKey });
     if (zone.target.at === 'bottom') {
-      return `Bottom row, position ${zone.target.index + 1}`;
+      return DOCK_FOOT_STATUS;
     }
     return `Swap with ${name}`;
   }

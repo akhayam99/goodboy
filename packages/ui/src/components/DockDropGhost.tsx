@@ -42,6 +42,9 @@ const dockBarRectOf = ({ zone }: SideParams): DockRect | null => {
   return dropEdgeBarOf({ bounds: zone.rect, side });
 };
 
+const isFootRow = ({ zone }: SideParams): boolean =>
+  zone.scope === 'foot' && zone.target.at === 'bottom';
+
 type FindParams = {
   readonly id: string;
 };
@@ -105,7 +108,9 @@ export const DockDropGhost = ({ store }: Props) => {
   });
   const edges = bars.filter((bar) => bar.id === hovered?.id || quiet.has(bar.id));
   const landingMarks: ReadonlyArray<DropMarkShape> =
-    hovered === null || ghost === null ? [] : [{ kind: 'landing', id: hovered.id, rect: ghost }];
+    hovered === null || ghost === null || isFootRow({ zone: hovered })
+      ? []
+      : [{ kind: 'landing', id: hovered.id, rect: ghost }];
   return createPortal(
     <div data-dock-drop="" className="pointer-events-none fixed inset-0 z-drag">
       <DropMarks marks={[...edges, ...landingMarks]} armedId={hovered?.id ?? null} />

@@ -162,7 +162,12 @@ none: its tabs are the head's.
   up to two cells side by side (`DOCK_BOTTOM_CAP`). Dragging a tab to the page's foot shows the final
   layout under the pointer: the empty foot shows the region's landing slot, a region with one cell
   shows two halves (before or after it), and a full region swaps with the cell under the pointer
-  (`dockFootZonesOf`). The region opens in 150 ms and the cells slide to make room. The region height
+  (`dockFootZonesOf`). The landing is the opened cell itself (`DockBottom` draws it, the drop ghost
+  draws no second outline) and both take their height from `dockFootHeightOf`, so they match in
+  every frame. The pointer chip says "Under the whole page" (`DOCK_FOOT_STATUS`). The region opens
+  in 120 ms (`duration-quick`) and the cells slide to make room. With two or more cells on the
+  stage the foot band is a 32 px strip at the bottom of the page, so it leaves the cells' own feet
+  free; with one it stays at 30 percent of the page. The region height
   is saved on the grid (`bottom.height`, kept per window, a drag of its handle writes it through
   `resizeDockBottom`, a double click resets it to 280px, the floor is 120px and the page keeps at
   least 240px). A tool in the region renders even when no column is open: the shell mounts the dock
