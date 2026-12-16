@@ -1,19 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Agent, AgentId, IsoDateTime, SessionId } from '@goodboy/types';
-import { buildTimelineGroups } from '../buildTimelineGroups';
-import { buildTimelineStream, type TimelineRowItem } from '.';
-import { dayLabel } from '../dayLabel';
-import { needsYouOwners } from '../needsYou';
+import { buildTimelineGroups } from './buildTimelineGroups';
+import { rowStatesOf, type EntryRowState } from './rowStatesOf';
+import { needsYouOwners } from './needsYou';
 import {
   resolveFactsByAgentId,
   withoutWorkflowStepAttempts,
   type ResolveActivityFacts,
-} from '../resolveActivity';
-import { rowStateNode, rowStateSentence, rowStateTone } from '../../../workTreeModel/rowStateCopy';
+} from './resolveActivity';
+import { rowStateNode, rowStateSentence, rowStateTone } from '../../workTreeModel/rowStateCopy';
 
 const SESSION_ID = 'session-1' as SessionId;
-const NOW = new Date(2026, 7, 18, 12, 0);
-
 const agentAt = ({ id, ordinal }: { readonly id: string; readonly ordinal: number }): Agent => ({
   id: id as AgentId,
   sessionId: SESSION_ID,
@@ -31,7 +28,7 @@ const rowsFor = ({
   readonly agents: ReadonlyArray<Agent>;
   readonly facts: ReadonlyMap<string, ResolveActivityFacts>;
 }) => {
-  const { items } = buildTimelineStream({
+  const items = rowStatesOf({
     entries: buildTimelineGroups({
       sessionId: SESSION_ID,
       agents,
@@ -43,11 +40,9 @@ const rowsFor = ({
       events: [],
       agentKindOverride: {},
     }).entries,
-    unreadAgentIds: new Set(),
-    dayLabelFor: ({ at }) => dayLabel({ at, now: NOW }),
     resolveFactsByAgentId: facts,
   });
-  const rows = items.filter((item): item is TimelineRowItem => item.kind === 'row');
+  const rows = items;
   return { items, byId: new Map(rows.map((row) => [row.id, row])) };
 };
 

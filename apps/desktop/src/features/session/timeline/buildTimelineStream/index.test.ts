@@ -21,7 +21,6 @@ import type {
 import { buildTimelineGroups } from '../buildTimelineGroups';
 import { buildTimelineStream, type TimelineStreamItem, type TimelineRowItem } from '.';
 import { dayLabel } from '../dayLabel';
-import { needsYouOwners } from '../needsYou';
 import { layoutTimelineRail } from '../../../workTreeModel/railGeometry';
 import { rowStateNode, rowStateTone } from '../../../workTreeModel/rowStateCopy';
 import { markerCenterY, TIMELINE_RHYTHM } from '../../../workTreeModel/timelineRhythm';
@@ -1377,7 +1376,6 @@ describe('buildTimelineStream, question artifact rows', () => {
     );
 
     expect(asks).toEqual(['agent']);
-    expect(needsYouOwners({ items, entries: [], events: [] })).toHaveLength(1);
   });
 });
 

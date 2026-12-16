@@ -70,7 +70,7 @@
     "apps/desktop/src/features/session/resolve/worktreeWriterBridge.test.ts": 2,
     "apps/desktop/src/features/session/timeline/buildTimelineGroups.test.ts": 2,
     "apps/desktop/src/features/session/timeline/buildTimelineStream/index.test.ts": 1,
-    "apps/desktop/src/features/session/timeline/needsYou.test.ts": 3,
+    "apps/desktop/src/features/session/timeline/needsYou.test.ts": 2,
     "apps/desktop/src/features/session/timeline/sessionEventPresentation.test.ts": 1,
     "apps/desktop/src/features/suggestions/eligibleThreads.test.ts": 2,
     "apps/desktop/src/features/wireframes/collectWireframeDesignProfile.test.ts": 1,

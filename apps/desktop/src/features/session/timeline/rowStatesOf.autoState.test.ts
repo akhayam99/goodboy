@@ -1,20 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { Agent, AgentId, IsoDateTime, SessionId } from '@goodboy/types';
-import type { AutoRowFacts } from '../../../auto/autoRowFacts';
-import { brandedId } from '../../../history/testing/brandedId';
+import type { AutoRowFacts } from '../../auto/autoRowFacts';
+import { brandedId } from '../../history/testing/brandedId';
 import {
   rowStateNode,
   rowStateSentence,
   rowStateShortSentence,
-} from '../../../workTreeModel/rowStateCopy';
-import { buildTimelineGroups } from '../buildTimelineGroups';
-import { buildTimelineStream } from '.';
-import { dayLabel } from '../dayLabel';
+} from '../../workTreeModel/rowStateCopy';
+import { buildTimelineGroups } from './buildTimelineGroups';
+import { rowStatesOf } from './rowStatesOf';
 
 const SESSION_ID = brandedId<SessionId>({ value: 'session-payments' });
 const AUTO_ID = brandedId<AgentId>({ value: 'agent-auto' });
-const NOW = new Date(2026, 9, 10, 12, 0);
-
 const autoAgent: Agent = {
   id: AUTO_ID,
   sessionId: SESSION_ID,
@@ -30,7 +27,7 @@ type RowParams = {
 };
 
 const rowOf = ({ facts }: RowParams) => {
-  const { items } = buildTimelineStream({
+  const items = rowStatesOf({
     entries: buildTimelineGroups({
       sessionId: SESSION_ID,
       agents: [autoAgent],
@@ -42,12 +39,10 @@ const rowOf = ({ facts }: RowParams) => {
       events: [],
       agentKindOverride: { [AUTO_ID]: 'auto' },
     }).entries,
-    unreadAgentIds: new Set(),
-    dayLabelFor: ({ at }) => dayLabel({ at, now: NOW }),
     ...(facts !== undefined && { autoFactsByAgentId: new Map([[AUTO_ID, facts]]) }),
   });
-  const row = items.find((item) => item.kind === 'row' && item.entry.kind === 'agent');
-  if (row === undefined || row.kind !== 'row') {
+  const row = items.find((item) => item.entry.kind === 'agent');
+  if (row === undefined) {
     throw new Error('no agent row');
   }
   return row;
