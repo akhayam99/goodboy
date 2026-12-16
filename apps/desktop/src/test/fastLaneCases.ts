@@ -354,6 +354,35 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
   },
   { id: 'ask-11', said: 'cosa mi aspetta', commandId: 'ask.needsMe' },
   { id: 'ask-12', said: 'is the open PR green', commandId: 'ask.prChecks' },
+  { id: 'cal-01', said: 'torna a oggi', commandId: 'calendar.today' },
+  { id: 'cal-02', said: 'show next week', commandId: 'calendar.next' },
+  {
+    id: 'cal-03',
+    said: 'mostra la settimana',
+    commandId: 'calendar.view',
+    fixed: { span: 'week' },
+  },
+  { id: 'cal-04', said: 'day view', commandId: 'calendar.view', fixed: { span: 'day' } },
+  {
+    id: 'cal-05',
+    said: 'ricordami di controllare il deploy di Cascadia',
+    commandId: 'capture.add',
+    slots: ['text'],
+  },
+  {
+    id: 'cal-06',
+    said: 'jot down check the ledger-core export',
+    commandId: 'capture.add',
+    slots: ['text'],
+  },
+  {
+    id: 'ntf-01',
+    said: 'segna tutte le notifiche come lette',
+    commandId: 'notifications.markAllRead',
+  },
+  { id: 'ntf-02', said: 'delete all notifications', commandId: 'notifications.deleteAll' },
+  { id: 'tsk-01', said: 'aggiorna le task', commandId: 'taskList.refresh' },
+  { id: 'tsk-02', said: 'open task HAR-42', commandId: 'task.open', slots: ['task'] },
 ];
 
 export const COORDINATOR_PHRASES: ReadonlyArray<string> = [
