@@ -140,6 +140,7 @@ export const submitUtterance =
       language,
       source,
       steps: route.steps,
+      isGuessed: route.isGuessed === true,
       ports,
       focus: live?.focus ?? [],
       workspaceId,

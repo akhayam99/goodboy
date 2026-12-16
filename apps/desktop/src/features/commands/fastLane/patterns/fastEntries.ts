@@ -5,6 +5,7 @@ import { BROWSER_PATTERNS } from './browserPatterns';
 import { CONNECTION_PATTERNS } from './connectionPatterns';
 import { CURRENT_PATTERNS } from './currentPatterns';
 import { NAV_PATTERNS } from './navPatterns';
+import { POINT_BACK_PATTERNS } from './pointBackPatterns';
 import { PULL_REQUEST_PATTERNS } from './pullRequestPatterns';
 import { REVIEW_PATTERNS } from './reviewPatterns';
 import { SESSION_PATTERNS } from './sessionPatterns';
@@ -21,6 +22,7 @@ export const FAST_ENTRIES: ReadonlyArray<FastEntry> = [
   ...PULL_REQUEST_PATTERNS,
   ...REVIEW_PATTERNS,
   ...ASK_PATTERNS,
+  ...POINT_BACK_PATTERNS,
   ...CONNECTION_PATTERNS,
   ...BROWSER_PATTERNS,
   ...WORK_BOARD_PATTERNS,

@@ -9,6 +9,7 @@ export type FastCase = {
 export const FAST_CASES: ReadonlyArray<FastCase> = [
   { id: 'nav-01', said: 'apri il calendario', commandId: 'place.open', slots: ['place'] },
   { id: 'nav-02', said: 'go back', commandId: 'nav.back' },
+  { id: 'ses-read', said: 'mark everything as read', commandId: 'sessions.markRead' },
   {
     id: 'nav-03',
     said: 'portami alle impostazioni dei modelli',
@@ -325,8 +326,8 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
   { id: 'rev-04', said: 'invia la review', commandId: 'writeReview.submit' },
   { id: 'rev-05', said: 'rispondi al commento', commandId: 'reviewComment.reply' },
   { id: 'chg-01', said: 'pusha il branch', commandId: 'diff.push' },
-  { id: 'chg-02', said: 'rebase the branch', commandId: 'diff.rebase' },
-  { id: 'chg-03', said: 'annulla il rebase', commandId: 'diff.abortRebase' },
+  { id: 'chg-02', said: 'rebase the branch', commandId: 'mount.rebase' },
+  { id: 'chg-03', said: 'annulla il rebase', commandId: 'mount.abortRebase' },
   { id: 'ask-01', said: 'quali sono i miei task aperti', commandId: 'ask.myTasks' },
   { id: 'ask-02', said: 'what needs me now', commandId: 'ask.needsMe' },
   { id: 'ask-03', said: 'la PR aperta è verde?', commandId: 'ask.prChecks' },
@@ -496,9 +497,7 @@ export const COORDINATOR_PHRASES: ReadonlyArray<string> = [
   'ordinami una pizza',
   'delete everything',
   'grazie',
-  'merge it',
   'say that again',
-  'mark everything as read',
   'pusha il branch e apri la PR',
   'archivia tutto quello che è in done',
   'ferma tutte le porte e chiudi il terminale',

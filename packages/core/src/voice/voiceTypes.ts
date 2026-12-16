@@ -13,6 +13,7 @@ export type VoiceCatalogEntry = {
   readonly id: string;
   readonly args: ReadonlyArray<VoiceCatalogArg>;
   readonly description: string;
+  readonly isNear?: boolean;
 };
 
 export type VoiceScreen = {

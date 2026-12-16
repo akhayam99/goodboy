@@ -140,19 +140,13 @@ const byId = ({ id }: IdParams): AnyVoiceCommand => {
 const pushStep: PlanInputStep = { commandId: 'diff.push', args: { session: session.id } };
 
 describe('the changes commands', () => {
-  it.each(['diff.push', 'diff.createPullRequest', 'diff.abortRebase', 'diff.removeWorktree'])(
-    '%s is confirm',
-    (id) => {
-      expect(riskOf({ command: byId({ id }) })).toBe('confirm');
-    },
-  );
+  it.each(['diff.push', 'diff.removeWorktree'])('%s is confirm', (id) => {
+    expect(riskOf({ command: byId({ id }) })).toBe('confirm');
+  });
 
-  it.each(['diff.openTerminal', 'diff.openInEditor', 'diff.rewriteHistory', 'diff.changeBase'])(
-    '%s only opens something and runs at once',
-    (id) => {
-      expect(riskOf({ command: byId({ id }) })).toBe('read');
-    },
-  );
+  it.each(['diff.changeBase'])('%s only opens something and runs at once', (id) => {
+    expect(riskOf({ command: byId({ id }) })).toBe('read');
+  });
 
   it('says the status is not read yet instead of acting on a guess', async () => {
     resetWorktreeStatusCache();
@@ -235,25 +229,27 @@ describe('diff.push', () => {
   });
 });
 
-describe('diff.rebase', () => {
-  it('rebases the branch of the named session at once, with no undo', async () => {
+describe('mount.rebase', () => {
+  it('rebases the named branch at once, with no undo', async () => {
     const rebaseBranch = vi.fn(async () => 'rebased' as const);
     store.setState({ rebaseBranch });
 
     const step = await runStep({
-      step: { commandId: 'diff.rebase', args: { session: session.id } },
+      step: { commandId: 'mount.rebase', args: { mount: MOUNT_ID } },
     });
 
     expect(step?.status).toBe('done');
     expect(rebaseBranch).toHaveBeenCalledWith({ sessionId: session.id, mountId: MOUNT_ID });
-    expect(byId({ id: 'diff.rebase' }).undo).toBe('none');
+    expect(byId({ id: 'mount.rebase' }).undo).toBe('none');
   });
 
-  it('fails in plain words for a session with no branch', async () => {
+  it('fails in plain words for a branch that is no longer in the session', async () => {
     const rebaseBranch = vi.fn(async () => 'rebased' as const);
     store.setState({ rebaseBranch });
 
-    const step = await runStep({ step: { commandId: 'diff.rebase', args: { session: other.id } } });
+    const step = await runStep({
+      step: { commandId: 'mount.rebase', args: { mount: 'mount-gone' } },
+    });
 
     expect(step?.status).toBe('failed');
     expect(rebaseBranch).not.toHaveBeenCalled();

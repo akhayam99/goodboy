@@ -1,7 +1,70 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { frontCommand } from './frontCommand';
 import { reviewCommentActionCommand } from './reviewCommentActionCommand';
 
 const UNDO_DECISION = { inverse: 'reviewComment.undo' } as const;
+
+const IGNORE_FIX_ELSEWHERE = reviewCommentActionCommand({
+  actionId: 'reviewComment.fixAnyway',
+  verb: 'Ignore the fix found elsewhere for',
+  effect: 'write',
+  phrases: {
+    it: ['ignora il fix trovato altrove'],
+    en: ['ignore the fix found elsewhere'],
+  },
+});
+
+const FIX_WITH_AGENT_ANYWAY = reviewCommentActionCommand({
+  actionId: 'reviewComment.fixItAnyway',
+  verb: 'Fix with an agent anyway',
+  effect: 'navigate',
+  phrases: {
+    it: ['sistema comunque il commento con un agente'],
+    en: ['fix the comment with an agent anyway'],
+  },
+});
+
+const REPLY_AND_RESOLVE = reviewCommentActionCommand({
+  actionId: 'reviewComment.replyAndResolve',
+  verb: 'Reply and resolve',
+  effect: 'host',
+  isSeenGuarded: true,
+  unchanged: 'The comment is still open.',
+  keptNoun: 'reply',
+  phrases: {
+    it: ['rispondi e risolvi il commento', 'risolvi il commento con la risposta'],
+    en: ['reply and resolve the comment', 'resolve the comment with the reply'],
+    es: ['responde y resuelve el comentario'],
+    fr: ['réponds et résous le commentaire'],
+    de: ['antworte und löse den kommentar'],
+  },
+});
+
+const RESOLVE_REPLIED = reviewCommentActionCommand({
+  actionId: 'reviewComment.resolveOnly',
+  verb: 'Resolve',
+  effect: 'host',
+  isSeenGuarded: true,
+  unchanged: 'The comment is still open.',
+  keptNoun: 'resolve',
+  phrases: {
+    it: ['risolvi il commento a cui ho risposto'],
+    en: ['resolve the comment I replied to'],
+  },
+});
+
+const CLOSE_WITH_REPLY = reviewCommentActionCommand({
+  actionId: 'reviewComment.closeWithReply',
+  verb: 'Close with the reply',
+  effect: 'host',
+  isSeenGuarded: true,
+  unchanged: 'The comment is still open.',
+  keptNoun: 'reply',
+  phrases: {
+    it: ['chiudi il commento con la risposta'],
+    en: ['close the comment with the reply'],
+  },
+});
 
 export const REVIEW_COMMENT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   reviewCommentActionCommand({
@@ -32,33 +95,6 @@ export const REVIEW_COMMENT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     },
   }),
   reviewCommentActionCommand({
-    actionId: 'reviewComment.replyAndResolve',
-    verb: 'Reply and resolve',
-    effect: 'host',
-    isSeenGuarded: true,
-    unchanged: 'The comment is still open.',
-    keptNoun: 'reply',
-    phrases: {
-      it: ['rispondi e risolvi il commento', 'risolvi il commento con la risposta'],
-      en: ['reply and resolve the comment', 'resolve the comment with the reply'],
-      es: ['responde y resuelve el comentario'],
-      fr: ['réponds et résous le commentaire'],
-      de: ['antworte und löse den kommentar'],
-    },
-  }),
-  reviewCommentActionCommand({
-    actionId: 'reviewComment.closeWithReply',
-    verb: 'Close with the reply',
-    effect: 'host',
-    isSeenGuarded: true,
-    unchanged: 'The comment is still open.',
-    keptNoun: 'reply',
-    phrases: {
-      it: ['chiudi il commento con la risposta'],
-      en: ['close the comment with the reply'],
-    },
-  }),
-  reviewCommentActionCommand({
     actionId: 'reviewComment.recheck',
     verb: 'Check again',
     effect: 'write',
@@ -83,27 +119,6 @@ export const REVIEW_COMMENT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     phrases: {
       it: ['aggiungi un suggerimento al fix del commento'],
       en: ['add a hint to the comment fix'],
-    },
-  }),
-  reviewCommentActionCommand({
-    actionId: 'reviewComment.resolveOnly',
-    verb: 'Resolve',
-    effect: 'host',
-    isSeenGuarded: true,
-    unchanged: 'The comment is still open.',
-    keptNoun: 'resolve',
-    phrases: {
-      it: ['risolvi il commento a cui ho risposto'],
-      en: ['resolve the comment I replied to'],
-    },
-  }),
-  reviewCommentActionCommand({
-    actionId: 'reviewComment.fixAnyway',
-    verb: 'Ignore the fix found elsewhere for',
-    effect: 'write',
-    phrases: {
-      it: ['ignora il fix trovato altrove'],
-      en: ['ignore the fix found elsewhere'],
     },
   }),
   reviewCommentActionCommand({
@@ -185,21 +200,12 @@ export const REVIEW_COMMENT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     },
   }),
   reviewCommentActionCommand({
-    actionId: 'reviewComment.fixItAnyway',
-    verb: 'Fix with an agent anyway',
-    effect: 'navigate',
-    phrases: {
-      it: ['sistema comunque il commento con un agente'],
-      en: ['fix the comment with an agent anyway'],
-    },
-  }),
-  reviewCommentActionCommand({
     actionId: 'reviewComment.replyOnly',
     verb: 'Reply only to',
     effect: 'write',
     phrases: {
-      it: ['rispondi soltanto al commento senza modifiche'],
-      en: ['only reply to the comment and drop the change'],
+      it: ['solo risposta, niente modifica', 'rispondi soltanto al commento senza modifiche'],
+      en: ['just reply, no code change', 'only reply to the comment and drop the change'],
     },
   }),
   reviewCommentActionCommand({
@@ -393,5 +399,33 @@ export const REVIEW_COMMENT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
       it: ["lascia la run com'è"],
       en: ['keep the run as it is'],
     },
+  }),
+  frontCommand({
+    id: 'reviewComment.fixAnyway',
+    verb: 'Fix anyway',
+    phrases: {
+      it: ['sistemalo comunque', 'fallo sistemare lo stesso', 'ignora il fix trovato altrove'],
+      en: ['fix it anyway', 'fix the comment anyway', 'ignore the fix found elsewhere'],
+    },
+    members: [IGNORE_FIX_ELSEWHERE, FIX_WITH_AGENT_ANYWAY],
+  }),
+  frontCommand({
+    id: 'reviewComment.resolve',
+    verb: 'Resolve',
+    phrases: {
+      it: [
+        'risolvi il commento',
+        'rispondi e risolvi il commento',
+        'risolvi il commento a cui ho risposto',
+        'chiudi il commento con la risposta',
+      ],
+      en: [
+        'resolve the comment',
+        'reply and resolve the comment',
+        'resolve the comment I replied to',
+        'close the comment with the reply',
+      ],
+    },
+    members: [REPLY_AND_RESOLVE, RESOLVE_REPLIED, CLOSE_WITH_REPLY],
   }),
 ];

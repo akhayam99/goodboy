@@ -7,6 +7,25 @@ describe('buildVoicePrompt', () => {
     expect(buildVoicePrompt(VOICE_FIXTURE)).toMatchSnapshot();
   });
 
+  it('lists the nearest commands with what they do and the rest by name only', () => {
+    const [first, ...rest] = VOICE_FIXTURE.catalog;
+    if (first === undefined) {
+      throw new Error('the fixture has no catalog');
+    }
+    const { userMessage } = buildVoicePrompt({
+      ...VOICE_FIXTURE,
+      catalog: [{ ...first, isNear: true }, ...rest],
+    });
+    const [nearPart, morePart] = userMessage.split('More commands:');
+    expect(nearPart).toContain(`- ${first.id}(`);
+    expect(nearPart).toContain(first.description);
+    for (const entry of rest) {
+      expect(nearPart).not.toContain(`- ${entry.id}(`);
+      expect(morePart).toContain(`- ${entry.id}(`);
+      expect(morePart).not.toContain(entry.description);
+    }
+  });
+
   it('fences the titles on screen as untrusted text', () => {
     const { userMessage } = buildVoicePrompt({
       ...VOICE_FIXTURE,

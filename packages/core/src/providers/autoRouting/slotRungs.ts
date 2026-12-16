@@ -49,7 +49,7 @@ export const SLOT_RUNGS: Readonly<Record<AutoSlotId, SlotRung>> = {
   pr_draft: fixed({ rung: 'light' }),
   rebase: fixed({ rung: 'standard' }),
   recheck: fixed({ rung: 'light' }),
-  voice_coordinator: fixed({ rung: 'quick' }),
+  voice_coordinator: fixed({ rung: 'standard' }),
 };
 
 type LowestParams = {

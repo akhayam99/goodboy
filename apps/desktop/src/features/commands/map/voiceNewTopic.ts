@@ -9,7 +9,7 @@ export const VOICE_NEW_TOPIC: AnyVoiceCommand = controlCommand<NoArgs>({
   args: {},
   phrases: {
     it: ['nuovo argomento', 'cambiamo argomento', 'lascia stare quello di prima'],
-    en: ['new topic', 'forget that', 'change of topic'],
+    en: ['new topic', 'forget that', 'change of topic', 'scratch that'],
   },
   describe: () => 'Start a new topic',
 });

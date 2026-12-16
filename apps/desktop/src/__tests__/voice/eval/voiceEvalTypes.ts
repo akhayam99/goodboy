@@ -19,6 +19,7 @@ export type EvalCase = {
   readonly resolves?: { readonly [name: string]: string };
   readonly candidates?: ReadonlyArray<string>;
   readonly why?: string;
+  readonly isCore?: boolean;
 };
 
 export type EvalTurn = {

@@ -44,6 +44,8 @@ type FailParams = StepParams & {
 
 type StepResult = 'next' | 'paused' | 'failed' | 'stop';
 
+const GUESS_QUESTION = 'Run this?';
+
 const NO_RISK_CONFIRMED = 'A confirm command can only run after an explicit confirm.';
 
 const verbOf = ({ command }: CommandParams): string => {
@@ -183,10 +185,16 @@ const gateStep = ({
     patchStep({ set, planId, index, patch: { describe: text } });
     return failStep({ set, get, planId, index, run, reason: blocked.reason });
   }
+  const risk = riskOf({ command });
+  const isGuessedChange =
+    state.voicePlan?.id === planId && state.voicePlan.isGuessed === true && risk !== 'read';
+  const guessPrompt = isGuessedChange
+    ? { text: GUESS_QUESTION, verb: verbOf({ command }), isGuess: true }
+    : null;
   const prompt =
-    riskOf({ command }) === 'confirm'
+    risk === 'confirm'
       ? { text, verb: verbOf({ command }) }
-      : (command.confirmNow?.({ args, state }) ?? null);
+      : (command.confirmNow?.({ args, state }) ?? guessPrompt);
   if (prompt === null || step.isConfirmed) {
     patchStep({ set, planId, index, patch: { describe: text } });
     return null;
@@ -198,7 +206,12 @@ const gateStep = ({
     patch: {
       status: 'needs',
       describe: text,
-      pending: { kind: 'confirm', text: prompt.text, verb: prompt.verb },
+      pending: {
+        kind: 'confirm',
+        text: prompt.text,
+        verb: prompt.verb,
+        ...('isGuess' in prompt ? { isGuess: true } : {}),
+      },
     },
   });
   set({ voiceConfirmWait: { planId, stepIndex: index, askedAt: Date.now(), refusedWord: null } });

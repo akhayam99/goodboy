@@ -54,10 +54,7 @@ const PENDING_IN_MAP: ReadonlyArray<string> = [
   'models.setRole',
   'setting.set',
 ];
-const KNOWN_FAST_LANE_DIVERGENCES: ReadonlyArray<string> = [
-  'gen-branch.openSession-it',
-  'gen-session.openBeside-it',
-];
+const KNOWN_FAST_LANE_DIVERGENCES: ReadonlyArray<string> = [];
 const NO_PLAN: ReadonlySet<string> = new Set(['refuse', 'notUnderstood', 'nothing']);
 
 type CaseParams = {

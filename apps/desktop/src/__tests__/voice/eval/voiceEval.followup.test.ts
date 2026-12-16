@@ -11,6 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 import { brandId, type VoiceFocusRef, type WorkspaceId } from '@goodboy/types';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveSpokenArgs } from '../../../features/commands/resolve/resolveSpokenArgs';
+import { sessionPullRequestsOf } from '../../../features/commands/resolve/sessionPullRequestsOf';
 import { valueKeyOf } from '../../../features/commands/resolve/valueKeyOf';
 import type { ResolvedArgs } from '../../../features/commands/resolvedArgs';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
@@ -87,6 +88,17 @@ const refsOfAbout = ({ turn }: AboutParams): ReadonlyArray<VoiceFocusRef> => {
     if (id !== null && session !== undefined) {
       refs.push({ kind: 'session', id, label: session.goal });
     }
+  }
+  const number = turn.about?.pullRequest?.split('#')[1];
+  const pullRequest = (fx.state.sessions ?? [])
+    .flatMap((session) => sessionPullRequestsOf({ state: store.getState(), sessionId: session.id }))
+    .find((candidate) => String(candidate.number) === number);
+  if (pullRequest !== undefined) {
+    refs.unshift({
+      kind: 'pullRequest',
+      id: `${pullRequest.repo}#${pullRequest.number}`,
+      label: pullRequest.title,
+    });
   }
   return refs;
 };
