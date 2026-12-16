@@ -10,13 +10,22 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brandId, type WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  type IsoDateTime,
+  type MountId,
+  type ProjectScript,
+  type ProjectScriptId,
+  type SessionProjectMount,
+  type WorkspaceId,
+} from '@goodboy/types';
 import type { TerminalTabId } from '../../../shared/types/terminal';
-import { aSession } from '@goodboy/types/testing';
+import { aProject, aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  storySpies,
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
@@ -108,5 +117,109 @@ describe('terminal.close', () => {
 
     expect(closed?.status).toBe('done');
     expect(selectGridTool({ state: store.getState(), kind: 'terminal' })).toBeNull();
+  });
+});
+
+describe('script.run and script.stop', () => {
+  const project = aProject({ workspaceId: WORKSPACE, name: 'ledger-core' });
+  const AT = brandId<IsoDateTime>({ value: '2026-12-15T10:00:00.000Z' });
+  const script = {
+    id: brandId<ProjectScriptId>({ value: 'script-test' }),
+    projectId: project.id,
+    name: 'test',
+    body: 'pnpm test',
+    sortOrder: 0,
+    createdAt: AT,
+    updatedAt: AT,
+  } satisfies ProjectScript;
+  const mount = {
+    mountId: brandId<MountId>({ value: 'mount-ledger' }),
+    sessionId: session.id,
+    projectId: project.id,
+    mountName: 'ledger-core',
+    worktreePath: '/work/ledger-core',
+    lastWorktreePath: null,
+    repoRoot: '/work/ledger-core',
+    branch: 'fix/rounding',
+    baseBranch: 'main',
+    parallelIndex: 0,
+    isAttached: true,
+    diskState: 'present',
+    revision: 1,
+  } satisfies SessionProjectMount;
+
+  beforeEach(() => {
+    store.setState({
+      projects: [project],
+      projectScripts: { [WORKSPACE]: [script] },
+      sessionMounts: {},
+      sessionProjectMounts: { [session.id]: [mount] },
+    });
+  });
+
+  it('term-01 runs the named script in the folder of that session and shows the command line', async () => {
+    const startTerminalRun = vi.fn();
+    store.setState({ startTerminalRun });
+
+    const step = await runStep({
+      step: { commandId: 'script.run', args: { session: session.id, script: script.id } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(step?.describe).toBe('Run `pnpm test` in ledger-core');
+    expect(startTerminalRun).toHaveBeenCalledWith(
+      expect.objectContaining({
+        run: expect.objectContaining({
+          scriptName: 'test',
+          projectName: 'ledger-core',
+          sessionId: session.id,
+        }),
+      }),
+    );
+  });
+
+  it('refuses a session with no folder for that project', async () => {
+    store.setState({ sessionProjectMounts: { [session.id]: [] } });
+
+    const step = await runStep({
+      step: { commandId: 'script.run', args: { session: session.id, script: script.id } },
+    });
+
+    expect(step?.reason).toBe('This session has no folder for ledger-core.');
+  });
+
+  it('stops the running script in its terminal and says when nothing runs', async () => {
+    const idle = await runStep({
+      step: { commandId: 'script.stop', args: { session: session.id, script: script.id } },
+    });
+    expect(idle?.reason).toBe("That script isn't running.");
+
+    store.setState({
+      terminalRuns: {
+        'terminal-1': {
+          scriptName: 'test',
+          projectName: 'ledger-core',
+          sessionId: session.id,
+          startedAt: 0,
+          phase: 'opened',
+          url: null,
+          exitCode: null,
+          tail: [],
+        },
+      },
+    });
+    storySpies.tauriInvoke.mockImplementationOnce(async () => undefined);
+    const step = await runStep({
+      step: { commandId: 'script.stop', args: { session: session.id, script: script.id } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith(
+      'terminal_write',
+      expect.objectContaining({ sessionId: 'terminal-1' }),
+    );
+    expect(step?.outcome?.isOk === true ? step.outcome.inverse : null).toEqual({
+      args: { session: session.id, script: script.id },
+    });
   });
 });
