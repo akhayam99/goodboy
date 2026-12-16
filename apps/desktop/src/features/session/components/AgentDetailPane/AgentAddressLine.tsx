@@ -6,17 +6,17 @@ import { agentAddressOf } from '../../../auto/graph/agentAddressOf';
 import { headStartedByOf } from '../../../auto/graph/headStartedByOf';
 import { openAgentStory } from '../../openAgentStory';
 import { openLeadTurn } from '../../openLeadTurn';
-import { useRunGraph } from '../../../../shared/hooks/useRunGraph';
+import type { RunGraph } from '../../../auto/graph/runGraphTypes';
 
 type Props = {
   readonly session: Session;
   readonly agent: Agent;
   readonly view: AutoTreeView;
+  readonly graph: RunGraph;
 };
 
-export const AgentAddressLine = ({ session, agent, view }: Props) => {
+export const AgentAddressLine = ({ session, agent, view, graph }: Props) => {
   const leadAgentId = view.tree.rootAgentId;
-  const { graph } = useRunGraph({ sessionId: session.id, rootAgentId: leadAgentId, view });
   const address = agentAddressOf({ graph, agentId: agent.id });
   const row = address === null ? undefined : graph.rowByKey.get(address.rowKey);
   if (address === null || row === undefined) {

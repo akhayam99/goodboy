@@ -43,6 +43,7 @@ import {
   gView,
   graphOf,
 } from '../../../../auto/graph/runGraphFixtures';
+import { useRunGraph } from '../../../../auto/chat/hooks/useRunGraph';
 import { RunGraph } from '.';
 
 const session = aSession({ id: FIXTURE_SESSION });
@@ -93,11 +94,16 @@ type HarnessProps = {
 
 const Harness = ({ view = VIEW, initialOpenKey = null }: HarnessProps) => {
   const [openKey, setOpenKey] = useState<string | null>(initialOpenKey);
+  const model = useRunGraph({ sessionId: session.id, rootAgentId: root.id, view });
+  if (model === null) {
+    return null;
+  }
   return (
     <RunGraph
       session={session}
       agent={root}
       view={view}
+      model={model}
       openKey={openKey}
       onOpenKeyChange={({ key }) => setOpenKey(key)}
     />

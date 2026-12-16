@@ -8,26 +8,20 @@ import type {
   TelemetryRecord,
   TurnState,
 } from '@goodboy/types';
-import { useAppStore, useSessionOpenQuestions } from '../../../store';
-import type { AutoTreeView } from '../../../store/slices/auto-view/state';
-import { useSessionRunHistory } from '../useSessionRunHistory';
-import { agentSpendById } from '../../utils/agentSpendById';
-import type { AgentEvent } from '../../../features/auto/graph/agentEventTypes';
-import { agentEventsOf } from '../../../features/auto/graph/agentEventsOf';
-import type { RunGraph } from '../../../features/auto/graph/runGraphTypes';
-import { runGraphOf } from '../../../features/auto/graph/runGraphOf';
-import { descendantAgentsOf } from '../../../features/session/descendantAgentsOf';
+import { useAppStore, useSessionOpenQuestions } from '../../../../../store';
+import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
+import { useSessionRunHistory } from '../../../../../shared/hooks/useSessionRunHistory';
+import { agentSpendById } from '../../../../../shared/utils/agentSpendById';
+import { agentEventsOf } from '../../../graph/agentEventsOf';
+import type { RunGraphModel } from '../../../graph/runGraphTypes';
+import { runGraphOf } from '../../../graph/runGraphOf';
+import { descendantAgentsOf } from '../../../../session/descendantAgentsOf';
 
 type Params = {
   readonly sessionId: SessionId;
   readonly rootAgentId: AgentId;
-  readonly view: AutoTreeView;
+  readonly view: AutoTreeView | null;
 };
-
-export type RunGraphModel = Readonly<{
-  graph: RunGraph;
-  events: ReadonlyArray<AgentEvent>;
-}>;
 
 const NO_AGENTS: ReadonlyArray<Agent> = [];
 const NO_TELEMETRY: ReadonlyArray<TelemetryRecord> = [];
@@ -51,7 +45,7 @@ const openQuestionsByAgentOf = ({
   return grouped;
 };
 
-export const useRunGraph = ({ sessionId, rootAgentId, view }: Params): RunGraphModel => {
+export const useRunGraph = ({ sessionId, rootAgentId, view }: Params): RunGraphModel | null => {
   const agents = useAppStore((state) => state.sessionPhaseRuns[sessionId] ?? NO_AGENTS);
   const telemetry = useAppStore((state) => state.sessionTelemetry[sessionId] ?? NO_TELEMETRY);
   const questions = useSessionOpenQuestions(sessionId);
@@ -77,17 +71,17 @@ export const useRunGraph = ({ sessionId, rootAgentId, view }: Params): RunGraphM
     () => agentSpendById({ records: telemetry, agents, agentRunHistory }),
     [agentRunHistory, agents, telemetry],
   );
-  const graph = useMemo(
-    () =>
-      runGraphOf({
-        view,
-        agents: descendants,
-        turnByAgentId,
-        openQuestionsByAgentId,
-        spendByAgentId,
-      }),
-    [descendants, openQuestionsByAgentId, spendByAgentId, turnByAgentId, view],
-  );
-  const events = useMemo(() => agentEventsOf({ view, graph }), [graph, view]);
-  return { graph, events };
+  return useMemo((): RunGraphModel | null => {
+    if (view === null) {
+      return null;
+    }
+    const graph = runGraphOf({
+      view,
+      agents: descendants,
+      turnByAgentId,
+      openQuestionsByAgentId,
+      spendByAgentId,
+    });
+    return { graph, events: agentEventsOf({ view, graph }) };
+  }, [descendants, openQuestionsByAgentId, spendByAgentId, turnByAgentId, view]);
 };

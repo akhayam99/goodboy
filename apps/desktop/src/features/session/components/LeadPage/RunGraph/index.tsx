@@ -7,7 +7,7 @@ import { AutoWorkTime } from '../../../../auto/chat/AutoWorkTime';
 import { RunGraphMeta } from './RunGraphMeta';
 import { foldIndexOf } from './foldIndexOf';
 import { spineRowsOf } from './spineRowsOf';
-import { useRunGraph } from '../../../../../shared/hooks/useRunGraph';
+import type { RunGraphModel } from '../../../../auto/graph/runGraphTypes';
 
 type OpenKeyParams = {
   readonly key: string | null;
@@ -17,6 +17,7 @@ type Props = {
   readonly session: Session;
   readonly agent: Agent;
   readonly view: AutoTreeView;
+  readonly model: RunGraphModel;
   readonly openKey: string | null;
   readonly storyAgentId?: AgentId | null;
   readonly onOpenKeyChange: (params: OpenKeyParams) => void;
@@ -30,11 +31,12 @@ export const RunGraph = ({
   session,
   agent,
   view,
+  model,
   openKey,
   storyAgentId = null,
   onOpenKeyChange,
 }: Props) => {
-  const { graph, events } = useRunGraph({ sessionId: session.id, rootAgentId: agent.id, view });
+  const { graph, events } = model;
   const [openFolds, setOpenFolds] = useState<ReadonlySet<number>>(new Set());
   const [focusKey, setFocusKey] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);

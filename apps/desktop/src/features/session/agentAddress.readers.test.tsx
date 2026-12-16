@@ -66,6 +66,8 @@ const AGENTS = [
   gAgent({ key: 'b', kind: 'reviewer' }),
 ];
 
+const GRAPH = graphOf({ view: VIEW, agents: AGENTS.slice(1) });
+
 let useAppStore: StoryStore;
 
 beforeAll(async () => {
@@ -111,7 +113,7 @@ describe('one address for one agent in every reader', () => {
       .flatMap((part) => (part.kind === 'agent' ? [part.label] : []));
 
     cleanup();
-    render(<AgentAddressLine session={session} agent={reviewer} view={VIEW} />);
+    render(<AgentAddressLine session={session} agent={reviewer} view={VIEW} graph={GRAPH} />);
     const head = document.querySelector('[data-agent-address]')?.textContent ?? '';
 
     expect(card).toContain('Reviewer 1.1');
@@ -120,7 +122,7 @@ describe('one address for one agent in every reader', () => {
   });
 
   it('says who started the agent and links to the graph row and the Lead turn', () => {
-    render(<AgentAddressLine session={session} agent={reviewer} view={VIEW} />);
+    render(<AgentAddressLine session={session} agent={reviewer} view={VIEW} graph={GRAPH} />);
 
     screen.getByText('Started by after Implementer 1 reported');
 
@@ -137,7 +139,7 @@ describe('one address for one agent in every reader', () => {
   it('draws no address and no link for an agent the graph no longer holds', () => {
     const gone = gAgent({ key: 'gone', kind: 'reviewer' });
 
-    render(<AgentAddressLine session={session} agent={gone} view={VIEW} />);
+    render(<AgentAddressLine session={session} agent={gone} view={VIEW} graph={GRAPH} />);
 
     expect(document.querySelector('[data-agent-address]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Show in graph' })).toBeNull();

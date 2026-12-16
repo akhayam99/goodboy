@@ -2,6 +2,7 @@ import type { AutoCloseAs, EnvelopeVerdict } from '@goodboy/core/auto';
 import type { AutoOutcome } from '@goodboy/db';
 import type { AgentId, PullRequestHost } from '@goodboy/types';
 import type { AgentState } from '../../workTreeModel/agentStateOf';
+import type { AgentEvent } from './agentEventTypes';
 
 export type RunGraphStateKey =
   | 'done'
@@ -127,4 +128,9 @@ export type RunGraph = Readonly<{
   counts: RunGraphCounts;
   rowByKey: ReadonlyMap<string, RunGraphRow>;
   rowKeyByAgentId: ReadonlyMap<AgentId, string>;
+}>;
+
+export type RunGraphModel = Readonly<{
+  graph: RunGraph;
+  events: ReadonlyArray<AgentEvent>;
 }>;

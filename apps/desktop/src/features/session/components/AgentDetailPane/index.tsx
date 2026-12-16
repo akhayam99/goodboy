@@ -185,8 +185,13 @@ export const AgentDetailPane = ({
           badge={badge}
           actions={actions}
           address={
-            autoChat.tree?.kind === 'child' ? (
-              <AgentAddressLine session={session} agent={agent} view={autoChat.tree.view} />
+            autoChat.tree?.kind === 'child' && autoChat.runGraph !== null ? (
+              <AgentAddressLine
+                session={session}
+                agent={agent}
+                view={autoChat.tree.view}
+                graph={autoChat.runGraph.graph}
+              />
             ) : null
           }
           origin={headOrigin}
@@ -200,11 +205,12 @@ export const AgentDetailPane = ({
           header: <AgentHeader title={title} badge={badge} actions={actions} />,
         })}
       >
-        {isLeadPage && runView.isAgents && rootView !== null ? (
+        {isLeadPage && runView.isAgents && rootView !== null && autoChat.runGraph !== null ? (
           <RunGraph
             session={session}
             agent={agent}
             view={rootView}
+            model={autoChat.runGraph}
             openKey={runView.openKey}
             storyAgentId={runView.storyAgentId}
             onOpenKeyChange={runView.setOpenKey}

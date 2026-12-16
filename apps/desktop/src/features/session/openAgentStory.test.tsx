@@ -32,6 +32,7 @@ import {
   gRootAgent,
   gView,
 } from '../auto/graph/runGraphFixtures';
+import { useRunGraph } from '../auto/chat/hooks/useRunGraph';
 import { RunGraph } from './components/LeadPage/RunGraph';
 import { useRunView } from './hooks/useRunView';
 import { openAgentStory } from './openAgentStory';
@@ -71,11 +72,16 @@ afterEach(cleanup);
 
 const Page = () => {
   const runView = useRunView({ agentId: root.id });
+  const model = useRunGraph({ sessionId: session.id, rootAgentId: root.id, view: VIEW });
+  if (model === null) {
+    return null;
+  }
   return (
     <RunGraph
       session={session}
       agent={root}
       view={VIEW}
+      model={model}
       openKey={runView.openKey}
       storyAgentId={runView.storyAgentId}
       onOpenKeyChange={runView.setOpenKey}
