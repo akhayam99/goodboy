@@ -11,7 +11,8 @@ describe('the delegate rules and the model', () => {
     expect(prompt).toContain('a weight, an effort and a done-when line');
     expect(prompt).toContain('light, standard or heavy');
     expect(prompt).toContain('one the weights menu lists, or omit it');
-    expect(prompt).toContain('never write a provider, a model or a model reason');
+    expect(prompt).toContain('write one only if the user named it');
+    expect(prompt).toContain('"userAsked":true');
     expect(prompt).not.toContain('an effort or a model reason');
     expect(prompt).not.toContain("Pick each child's model from the models list");
     expect(prompt).not.toContain('copy "provider"');
@@ -92,11 +93,17 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('you never edit files');
   });
 
-  it('lets the Lead read and search the code itself before any scout', () => {
+  it('lets the Lead search a little and sends every read of code to a scout', () => {
     const prompt = buildAutoSystemPrompt({});
 
-    expect(prompt).toContain('You read code with the tools Read, Grep and Glob.');
-    expect(prompt).toContain('A question, a read or a search of the code is yours first.');
+    expect(prompt).toContain(
+      'You search with Grep and Glob, three searches a turn, and never read code',
+    );
+    expect(prompt).toContain(
+      'A question that needs more than a quick search goes to one light scout.',
+    );
+    expect(prompt).not.toContain('Read, Grep and Glob');
+    expect(prompt).toContain('Never do refused work yourself.');
     expect(prompt).not.toContain('Never read or search the code');
     expect(prompt).not.toContain('send a scout one narrow question');
   });

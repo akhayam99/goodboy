@@ -150,8 +150,8 @@ describe('one scope per track', () => {
     expect(within(scope).queryByText(payments.branch)).toBeNull();
 
     fireEvent.click(scope);
-    await screen.findByRole('option', { name: /payments-api/ });
-    screen.getByRole('option', { name: /notify-relay/ });
+    await screen.findByRole('option', { name: /^payments-api · goodboy[/]/ });
+    screen.getByRole('option', { name: /^notify-relay · goodboy[/]/ });
   });
 
   it('opens the shell of a track on its first pick and reuses it after', async () => {
@@ -160,7 +160,7 @@ describe('one scope per track', () => {
 
     fireEvent.click(scope);
     act(() => {
-      fireEvent.click(screen.getByRole('option', { name: /notify-relay/ }));
+      fireEvent.click(screen.getByRole('option', { name: /^notify-relay · goodboy[/]/ }));
     });
     const opened = shownTerminal();
     expect(opened?.cwd).toBe(relay.worktreePath);
@@ -168,7 +168,7 @@ describe('one scope per track', () => {
 
     fireEvent.click(await screen.findByRole('combobox', { name: 'Terminal folder' }));
     act(() => {
-      fireEvent.click(screen.getByRole('option', { name: /payments-api/ }));
+      fireEvent.click(screen.getByRole('option', { name: /^payments-api · goodboy[/]/ }));
     });
     expect(shownTerminal()?.id).toBe(TAB.id);
     expect(store.getState().terminalTabs[session.id]).toHaveLength(2);

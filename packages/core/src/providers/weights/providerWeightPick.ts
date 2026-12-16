@@ -18,6 +18,7 @@ type Params = {
   readonly weight: WeightClass;
   readonly effort?: EffortLevel | null;
   readonly canUseThinker: boolean;
+  readonly pinKey?: string;
   readonly context: AutoContext;
 };
 
@@ -26,9 +27,11 @@ export const providerWeightPick = ({
   weight,
   effort = null,
   canUseThinker,
+  pinKey,
   context,
 }: Params): WeightPick | null => {
-  const model = rankedWeightModels({ provider, weight, canUseThinker, context })[0];
+  const ranked = rankedWeightModels({ provider, weight, canUseThinker, context });
+  const model = ranked.find((candidate) => candidate.key === pinKey) ?? ranked[0];
   if (model === undefined) {
     return null;
   }

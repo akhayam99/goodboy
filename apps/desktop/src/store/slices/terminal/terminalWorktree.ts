@@ -1,4 +1,4 @@
-import type { SessionProjectMount } from '@goodboy/types';
+import { brandId, type SessionId, type SessionProjectMount } from '@goodboy/types';
 import type { TerminalTab } from '../../../shared/types/terminal';
 import type { AppStore } from '../../store';
 import { terminalOwnerKey } from './terminalOwner';
@@ -64,6 +64,11 @@ type KeyMountParams = {
 export const mountIdOfWorktreeKey = ({ key }: KeyMountParams): string | null => {
   const at = key.indexOf(MOUNT_SEGMENT);
   return at < 0 ? null : key.slice(at + MOUNT_SEGMENT.length);
+};
+
+export const sessionIdOfWorktreeKey = ({ key }: KeyMountParams): SessionId | null => {
+  const at = key.indexOf(MOUNT_SEGMENT);
+  return at <= 0 ? null : brandId<SessionId>({ value: key.slice(0, at) });
 };
 
 type FindParams = {

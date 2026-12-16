@@ -183,5 +183,10 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
     heading: 'Give each step its own agent',
     lead: 'Install Goodboy, pick a workflow and run plan, build and review with a short brief between them.',
   },
-  related: [SITE.guides.together, SITE.guides.handoff, SITE.guides.parallel],
+  related: [
+    SITE.guides.together,
+    SITE.guides.handoff,
+    SITE.guides.parallel,
+    SITE.guides.orchestrator,
+  ],
 } as const satisfies Guide;

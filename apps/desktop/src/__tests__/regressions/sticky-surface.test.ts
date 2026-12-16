@@ -46,9 +46,9 @@ const backdropsOf = ({ theme }: { readonly theme: Theme }): ReadonlyArray<Rgb> =
 describe('sticky-surface', () => {
   const body = utilityBody('sticky-surface');
 
-  it('paints the background at 80% over a 12px blur, saturated, with no shadow', () => {
+  it('paints the background at 80% over the thin glass, with no shadow', () => {
     expect(body).toContain('color-mix(in oklab, var(--sheet-solid) 80%, transparent)');
-    expect(body).toContain('backdrop-filter: blur(12px) saturate(1.4);');
+    expect(body).toContain('backdrop-filter: var(--material-blur-thin);');
     expect(body).not.toMatch(/shadow|gradient/);
   });
 
@@ -76,11 +76,11 @@ describe('sticky-surface-head', () => {
 });
 
 describe('sticky-surface-subtle', () => {
-  it('keeps the light frost for a row that parks inside a scroller', () => {
+  it('frosts a row that parks inside a scroller with the same thin glass', () => {
     const body = utilityBody('sticky-surface-subtle');
 
     expect(body).toContain('color-mix(in oklab, var(--color-subtle) 90%, transparent)');
-    expect(body).toContain('backdrop-filter: blur(3px) saturate(1.2);');
+    expect(body).toContain('backdrop-filter: var(--material-blur-thin);');
     expect(body).not.toMatch(/shadow|gradient/);
   });
 });
@@ -93,6 +93,12 @@ describe.each(['sticky-surface', 'sticky-surface-subtle'])('%s', (name) => {
     expect(body).toMatch(
       /background-color: var\(--(?:color|sheet)-[\w-]+\);\s+backdrop-filter: none/,
     );
+  });
+});
+
+describe('thin glass', () => {
+  it('is one token every sticky bar reads', () => {
+    expect(STYLES).toContain('--material-blur-thin: blur(8px) saturate(1.2);');
   });
 });
 

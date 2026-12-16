@@ -51,6 +51,7 @@ export type DelegateChildSpec = Readonly<{
   replaces: string | null;
   shouldConfirm: boolean;
   isMergeAsked: boolean;
+  isUserAsked: boolean;
   step: string | null;
 }>;
 
@@ -250,6 +251,7 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
       replaces: null,
       shouldConfirm: raw['confirm'] === true,
       isMergeAsked: false,
+      isUserAsked: raw['userAsked'] === true,
       step: null,
     },
   };
@@ -345,6 +347,7 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       replaces: clippedTextOf({ value: raw['replaces'], max: DELEGATE_FIELD_CHARS }),
       shouldConfirm: raw['confirm'] === true,
       isMergeAsked: raw['merge'] === true,
+      isUserAsked: raw['userAsked'] === true,
       step: clippedTextOf({ value: raw['step'], max: DELEGATE_FIELD_CHARS }),
     },
   };
@@ -418,6 +421,7 @@ export const hashDelegateChildren = ({ children }: HashParams): string =>
         ...(child.modelReason === null ? [] : [['modelReason', child.modelReason]]),
         ...(child.shouldConfirm ? [['confirm', true]] : []),
         ...(child.isMergeAsked ? [['merge', true]] : []),
+        ...(child.isUserAsked ? [['userAsked', true]] : []),
         ...(child.step === null ? [] : [['step', child.step]]),
       ]),
     ),

@@ -46,6 +46,9 @@ import { inputsOf } from './resolveChild/inputsOf';
 import { refuse } from './resolveChild/refuse';
 import { reviseTargetOf, type ReviseTarget } from './resolveChild/reviseTargetOf';
 import { userWordsOf } from './resolveChild/userWordsOf';
+import { latestUserTextOf } from './resolveChild/latestUserTextOf';
+import { isModelNamedByUser } from './resolveChild/isModelNamedByUser';
+import { isReviewAskedByUser } from './resolveChild/isReviewAskedByUser';
 
 export type ResolveDelegateChildParams = Readonly<{
   ctx: AgentVerbContext;
@@ -211,8 +214,32 @@ export const resolveDelegateChild = async ({
       message: roleNarrowerMessage({ fit, chosen: role }),
     });
   }
-  if (role === 'reviewer' && revise === null && retry === null && continueWith === null) {
-    const review = await reviewGateRefusalOf({ ctx, tree, isBatchWithWriter });
+  const userText =
+    child.isUserAsked || child.model !== null ? await latestUserTextOf({ ctx, tree }) : null;
+  const isModelNamed = isModelNamedByUser({ child, userText });
+  const isReviewExempt = isReviewAskedByUser({ child, userText }) || isModelNamed;
+  const retriedModel = retry?.request['namedModel'];
+  const namedModel = isModelNamed
+    ? child.model
+    : typeof retriedModel === 'string'
+      ? retriedModel
+      : null;
+  if (
+    role === 'reviewer' &&
+    revise === null &&
+    retry === null &&
+    continueWith === null &&
+    !isReviewExempt
+  ) {
+    const review = await reviewGateRefusalOf({
+      ctx,
+      tree,
+      sessionId: grant.sessionId,
+      isBatchWithWriter,
+      task: child.task,
+      mountId: child.mount,
+      mounts,
+    });
     if (review !== null) {
       return refuse({ slot, code: 'review_small', message: review });
     }
@@ -306,7 +333,11 @@ export const resolveDelegateChild = async ({
     fields: {
       provider:
         child.provider ?? textFieldOf({ source: producerRouting, key: 'provider' }) ?? undefined,
-      model: child.model ?? textFieldOf({ source: producerRouting, key: 'model' }) ?? undefined,
+      model:
+        namedModel ??
+        child.model ??
+        textFieldOf({ source: producerRouting, key: 'model' }) ??
+        undefined,
       effort: child.effort ?? textFieldOf({ source: producerRouting, key: 'effort' }) ?? undefined,
       taskType: child.taskType ?? undefined,
       difficulty: child.difficulty ?? undefined,
@@ -318,6 +349,7 @@ export const resolveDelegateChild = async ({
     writerFamily,
     failedStarts,
     ...(child.ignoredEffort !== undefined && { ignoredEffort: child.ignoredEffort }),
+    ...(namedModel !== null && { isModelNamed: true }),
     ...(notedNoAccess.length > 0 && { notedNoAccess }),
   });
   if (routing.kind === 'blocked') {
@@ -370,6 +402,7 @@ export const resolveDelegateChild = async ({
             roleReason: retry.request['roleReason'],
           }),
         ...(child.shouldConfirm && { confirm: true }),
+        ...(namedModel !== null && { namedModel }),
         ...(stepNumber !== null && { step: stepNumber }),
         ...(child.step !== null &&
           step.planRevision !== null && { planRevision: step.planRevision }),

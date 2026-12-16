@@ -181,5 +181,11 @@ export const AGENTS_TOGETHER_GUIDE = {
     heading: 'Start with the agents you already use',
     lead: 'Install Goodboy, check which agents are ready on your computer and start a session with the one you prefer.',
   },
-  related: [SITE.guides.costs, SITE.guides.handoff, SITE.guides.parallel, SITE.guides.agenticIde],
+  related: [
+    SITE.guides.costs,
+    SITE.guides.handoff,
+    SITE.guides.parallel,
+    SITE.guides.local,
+    SITE.guides.agenticIde,
+  ],
 } as const satisfies Guide;

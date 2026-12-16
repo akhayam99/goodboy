@@ -114,7 +114,7 @@ export const FolderGitCard = ({ projectId, isInitiallyOpen, isEmbedded = false }
       className={
         isEmbedded
           ? 'flex flex-col gap-2'
-          : 'flex flex-col gap-2 rounded-md bg-background py-2 pl-4 pr-3'
+          : 'flex flex-col gap-2 rounded-md bg-nested py-2 pl-4 pr-3'
       }
     >
       {notice === null ? null : <FolderGitNotice project={project} notice={notice} />}

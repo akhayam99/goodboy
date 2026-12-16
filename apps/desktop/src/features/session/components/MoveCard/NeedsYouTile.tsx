@@ -25,7 +25,7 @@ export const NeedsYouTile = ({
     data-sent-key={sentKey ?? undefined}
     data-move-density="row"
     data-move-primary={isPrimary ? '' : undefined}
-    className="flex min-w-0 flex-col gap-1 rounded-md bg-background px-3 py-2"
+    className="flex min-w-0 flex-col gap-1 rounded-md bg-nested px-3 py-2"
   >
     <div className="flex min-h-10 min-w-0 items-center gap-tight">
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
