@@ -8,7 +8,6 @@ type Params = {
   readonly utterance: string;
   readonly language: string | null;
   readonly source: VoiceHistorySource;
-  readonly isGuessed: boolean;
   readonly steps: ReadonlyArray<PlanInputStep>;
   readonly screen: ScreenContext;
 };
@@ -19,7 +18,6 @@ export const seedPlan = ({
   utterance,
   language,
   source,
-  isGuessed,
   steps,
   screen,
 }: Params): void => {
@@ -29,7 +27,6 @@ export const seedPlan = ({
       utterance,
       language,
       source,
-      ...(isGuessed ? { isGuessed } : {}),
       status: steps.length === 0 ? 'done' : 'running',
       screen,
       steps: steps.map((step, index) => ({

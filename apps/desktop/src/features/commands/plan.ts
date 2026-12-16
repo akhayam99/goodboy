@@ -19,7 +19,6 @@ export type PendingConfirm = {
   readonly kind: 'confirm';
   readonly text: string;
   readonly verb: string;
-  readonly isGuess?: boolean;
 };
 
 export type PendingClarify = {
@@ -72,7 +71,6 @@ export type Plan = {
   readonly utterance: string;
   readonly language: string | null;
   readonly source: VoiceHistorySource;
-  readonly isGuessed?: boolean;
   readonly status: PlanStatus;
   readonly screen: ScreenContext;
   readonly steps: ReadonlyArray<PlanStep>;
