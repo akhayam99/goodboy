@@ -563,6 +563,7 @@ export {
   hostActionKeyOf,
   hostActionLabelOf,
   hostActionMarkerOf,
+  hostActionsLeftOutOf,
   hostActionsOf,
   type HostAction,
   type HostActionOutcome,

@@ -52,6 +52,17 @@ describe('the kickoff of an answered question', () => {
   });
 });
 
+describe('the brief of a scribe on review threads', () => {
+  it('reads the threads with the query tool, never stops on a partial list and batches past the cap', () => {
+    const kickoff = composeDelegationKickoff(
+      base({ role: 'scribe', childAgentId: 'agent-scribe-1', task: 'answer the review threads' }),
+    );
+    expect(kickoff).toContain('`"$GOODBOY_BIN" query github pr-comments`: it reads every page');
+    expect(kickoff).toContain('Never stop on a list that looks partial');
+    expect(kickoff).toContain('At most 20 marked actions run in one turn');
+  });
+});
+
 describe('the kickoff of a delegated child', () => {
   it('tells the child to follow a settling decision instead of asking', () => {
     const text = composeDelegationKickoff(base());

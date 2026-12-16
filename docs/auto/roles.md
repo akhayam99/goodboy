@@ -122,7 +122,10 @@ A Scribe writes `<<pr-title>>` and `<<pr-body>>`, and marked host actions: `<<pr
 It never writes to the host itself: Goodboy publishes each action through the mount's host with the workspace
 credential (`performHostAction`, GitHub first; GitLab and Bitbucket report the action as unsupported). Each action
 carries a key over the tree, the action, its target and its body, written as a marker in the comment, so a retry finds
-it and does nothing. The Lead reads one line per action. A Scribe that ends with host actions and no title or body
+it and does nothing. The Lead reads one line per action. At most `AUTO_HOST_ACTIONS_MAX` (20) run in one turn; the
+rest are not dropped in silence: `hostActionsLeftOutOf` counts them and the Lead reads how many were not published and
+hands them to another scribe. The brief tells the scribe to read thread ids and their state with
+`"$GOODBOY_BIN" query github pr-comments`, which reads every page, and never to stop on a list that looks partial. A Scribe that ends with host actions and no title or body
 succeeds; one that ends with neither fails. When it ends completed with text, `finishAttempt` calls the `publishScribePullRequest` port, through
 `resumeScribePullRequest` and `openScribePullRequest`, the Branch page's path
 (draft, the repository's base, never a second request on a branch that has one).
