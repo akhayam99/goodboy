@@ -179,6 +179,7 @@ describe('every command of the map', () => {
         'ports',
         'branches',
         'documents',
+        'files',
         'calendar',
         'notifications',
       ]),

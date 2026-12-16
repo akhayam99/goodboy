@@ -7,6 +7,7 @@ import type { ScreenContext } from '../plan';
 import type { ResolvedValue } from '../resolvedArgs';
 import { sessionPullRequestsOf } from './sessionPullRequestsOf';
 import { thingValueOf } from '../answers/thingValueOf';
+import { exploreFilesOf } from '../map/exploreFilesOf';
 
 type Params = {
   readonly kind: ObjectArgKind;
@@ -17,6 +18,9 @@ type Params = {
 export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | null => {
   if (kind === 'terminalTab') {
     return screen.terminalTabId ?? null;
+  }
+  if (kind === 'file') {
+    return exploreFilesOf({ state }).find((found) => !found.entry.isDir)?.path ?? null;
   }
   const sessionId = screen.sessionId;
   if (sessionId === null) {

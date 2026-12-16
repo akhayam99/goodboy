@@ -24,6 +24,7 @@
   "action:diffFile.copyPath": "copies text to the clipboard, nothing to say aloud",
   "action:diffFile.openInEditor": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "action:diffFile.showWhole": "acts on a selection inside an open view; say the command that opens it and use the keys there",
+  "action:exploreFile.ask": "covered by agent.message",
   "action:exploreFile.copyPath": "copies text to the clipboard, nothing to say aloud",
   "action:fixRun.openTranscript": "covered by reviewComment.transcript",
   "action:fixRun.retryWithHint": "covered by reviewComment.addHint",

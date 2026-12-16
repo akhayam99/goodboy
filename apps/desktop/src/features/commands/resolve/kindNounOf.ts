@@ -27,6 +27,7 @@ const NOUNS: Readonly<Record<ObjectArgKind, string>> = {
   reportAction: 'meeting action',
   thing: 'one',
   artifact: 'document',
+  file: 'file',
   chat: 'chat',
   port: 'port',
   mount: 'branch',

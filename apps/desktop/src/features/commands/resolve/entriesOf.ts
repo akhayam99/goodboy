@@ -2,6 +2,7 @@ import type { AppStore } from '../../../store/store';
 import type { ObjectArgKind } from './objectArgKinds';
 import { agentEntries } from './entries/agentEntries';
 import { artifactEntries } from './entries/artifactEntries';
+import { fileEntries } from './entries/fileEntries';
 import { chatEntries } from './entries/chatEntries';
 import { mountEntries } from './entries/mountEntries';
 import { portEntries } from './entries/portEntries';
@@ -86,6 +87,8 @@ export const entriesOf = ({
       return thingEntries({ state, now });
     case 'artifact':
       return artifactEntries({ state });
+    case 'file':
+      return fileEntries({ state });
     case 'chat':
       return chatEntries({ state });
     case 'port':

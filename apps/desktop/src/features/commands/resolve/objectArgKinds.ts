@@ -23,6 +23,7 @@ export const OBJECT_ARG_KINDS = [
   'reportAction',
   'thing',
   'artifact',
+  'file',
   'chat',
   'port',
   'mount',
