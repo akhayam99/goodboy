@@ -137,6 +137,56 @@ describe('session.lens and session.open', () => {
     });
   });
 
+  it('says the session has no branch for the review of a branchless session', async () => {
+    const navigate = vi.fn();
+    store.setState({ navigate, sessionBranches: { [session.id]: '' } });
+
+    const step = await runStep({
+      step: { commandId: 'session.lens', args: { session: session.id, lens: 'review' } },
+    });
+
+    expect(step?.reason).toBe('This session has no branch yet.');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('sends review to the comments tab of the branch, as the shortcut does', async () => {
+    const navigate = vi.fn();
+    store.setState({ navigate });
+
+    const step = await runStep({
+      step: { commandId: 'session.lens', args: { session: session.id, lens: 'review' } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(navigate).toHaveBeenCalledWith({
+      to: expect.objectContaining({
+        sessionId: session.id,
+        view: expect.objectContaining({
+          lens: 'branch',
+          target: expect.objectContaining({ tab: 'comments' }),
+        }),
+      }),
+    });
+  });
+
+  it('opens all the files for explore and names the tab in words', async () => {
+    const navigate = vi.fn();
+    store.setState({ navigate });
+
+    const step = await runStep({
+      step: { commandId: 'session.lens', args: { session: session.id, lens: 'explore' } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(step?.describe).toBe('Open all the files of Retry webhooks without double credit');
+    expect(navigate).toHaveBeenCalledWith({
+      to: expect.objectContaining({
+        sessionId: session.id,
+        view: expect.objectContaining({ lens: 'files' }),
+      }),
+    });
+  });
+
   it("refuse a tab that doesn't exist", async () => {
     const navigate = vi.fn();
     store.setState({ navigate });
