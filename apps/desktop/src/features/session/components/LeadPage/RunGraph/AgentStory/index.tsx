@@ -68,7 +68,7 @@ export const AgentStory = ({ sessionId, row, graph, events, artifacts, onShowRow
   return (
     <div
       data-agent-story={row.key}
-      className="flex max-w-2xl flex-col gap-default border-l-2 border-border-soft py-tight pl-default"
+      className="flex flex-col gap-default border-l-2 border-border-soft py-tight pl-default"
     >
       {verdict === null && sentence === null ? null : (
         <p className="text-ui text-foreground">
