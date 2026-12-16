@@ -1,50 +1,42 @@
 {
   "answer.3": {
-    "sha256": "d1c1587d557d0382401f39d3c4dce42cb8605b3f8ab01be856cb4c786a4c8be8",
+    "sha256": "a2e47f8621d222c2662772a530748d55f93c35a309861bcbff6dbb1b17a9a39b",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14",
-    "staleSince": "0.59.1"
+    "date": "2026-12-16"
   },
   "typo.3": {
-    "sha256": "fec2a6c9057221b5e8625037d2a92d7e772522bd567a5f710a913d700348f920",
+    "sha256": "cdd086f268563c36bb64a3edfa91a0f0eda176503ab0f2748f278cb49fc6d5a2",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14",
-    "staleSince": "0.59.1"
+    "date": "2026-12-16"
   },
   "small.3": {
-    "sha256": "bf3fd65ea27cca84867640dfa7dae302fb43097e1a8dcc6833968ad8e9ff3802",
+    "sha256": "127a22c6677d005835e9c826595fbf6008cb14c5f0b37c0e04591168e59bd42c",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14",
-    "staleSince": "0.59.1"
+    "date": "2026-12-16"
   },
   "small.4": {
-    "sha256": "4751c8c76fef8e0d39d4f2cae69354822d49c0b539b8d9443e2aed049984d5f6",
+    "sha256": "baa4077ba3e93540471d690dc34d24694f64fd8b3764fbbf9316a39f4e778da4",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14",
-    "staleSince": "0.59.1"
+    "date": "2026-12-16"
   },
   "area.3": {
-    "sha256": "432254516a62d099880aa714add0f306c06cb61f8a7dcc54d281ad50915f0bdf",
+    "sha256": "5c8104f7806b753d75171b54f3279c5e98594b86d15bfb585627cc276cdbd0a8",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14",
-    "staleSince": "0.59.1"
+    "date": "2026-12-16"
   },
   "area.4": {
-    "sha256": "40839468a56c91a74506b93c2576475681a9746a9af11ce8ce10098c050ed17d",
+    "sha256": "9e6c176e0b7b455ac7cf64010811869c00620e4b3bb63c4b3d6d49c2d3ee123f",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14",
-    "staleSince": "0.59.1"
+    "date": "2026-12-16"
   },
   "chain.3": {
-    "sha256": "1f33356b55892078b13ec99fa2adfa9f42e3025d741f499d50a886e0c437c501",
+    "sha256": "f04b85c4bfd0668189192c8d778b784df3b7a2693674034532687f760467eac9",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14",
-    "staleSince": "0.59.1"
+    "date": "2026-12-16"
   },
   "ordered.3": {
-    "sha256": "4835c4f948306e06d3394c37b7479007863f824b18fc6b709064271dce67df6b",
+    "sha256": "70efa5bbb816efa7b95dc3a427a8a219af8696f29df53cdab71f2f5064e883f0",
     "model": "claude-sonnet-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-14",
-    "staleSince": "0.59.1"
+    "date": "2026-12-16"
   }
 }
