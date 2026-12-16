@@ -235,6 +235,7 @@ describe('confirm commands of the work board', () => {
       'notification.delete',
       'notifications.deleteAll',
       'savedCommand.delete',
+      'task.moveTo',
       'terminalTab.sendLastOutput',
     ];
     expect(

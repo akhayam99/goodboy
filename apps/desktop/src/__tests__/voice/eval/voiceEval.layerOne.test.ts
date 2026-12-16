@@ -52,7 +52,6 @@ const PENDING_IN_MAP: ReadonlyArray<string> = [
   'meeting.start',
   'meeting.stop',
   'models.setRole',
-  'sessions.markRead',
   'setting.set',
 ];
 const KNOWN_FAST_LANE_DIVERGENCES: ReadonlyArray<string> = [];

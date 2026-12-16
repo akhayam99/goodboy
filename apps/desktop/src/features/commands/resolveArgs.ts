@@ -29,6 +29,7 @@ export type ResolveResult =
       readonly question: string;
       readonly argName: string;
       readonly candidates: ReadonlyArray<Candidate>;
+      readonly more?: number;
     }
   | { readonly kind: 'notFound'; readonly reason: string };
 

@@ -29,11 +29,13 @@ export const AGENT_MESSAGE: AnyVoiceCommand = commandFromStoreWrite<MessageArgs>
         "scrivi all'implementer",
         'manda un messaggio al reviewer',
         "di' al reviewer di ricontrollare la guardia",
+        "di' all'implementer di committare",
       ],
       en: [
         'tell the implementer',
         'message the reviewer',
         'tell the reviewer to check the guard again',
+        'tell the implementer to commit',
       ],
     },
     pre: ({ args, state }) => {

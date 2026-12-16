@@ -43,8 +43,18 @@ export const LEAD_ANSWER: AnyVoiceCommand = commandFromStoreWrite<AnswerArgs>({
     undo: 'none',
     verb: 'Answer',
     phrases: {
-      it: ['rispondi al Lead', 'rispondi alla domanda', 'rispondi di sì al Lead'],
-      en: ['answer the lead', 'reply to the question', 'tell the lead yes'],
+      it: [
+        'rispondi al Lead',
+        'rispondi alla domanda',
+        'rispondi di sì al Lead',
+        "rispondi all'agente: usa postgres",
+      ],
+      en: [
+        'answer the lead',
+        'reply to the question',
+        'tell the lead yes',
+        "answer the implementer's question with yes",
+      ],
     },
     pre: ({ args, state }) => {
       if (openQuestionOf({ state, args }) === undefined) {

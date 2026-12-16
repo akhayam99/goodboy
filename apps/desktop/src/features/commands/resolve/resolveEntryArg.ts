@@ -48,5 +48,6 @@ export const resolveEntryArg = ({
     argName,
     question: `Which ${noun}?`,
     candidates: decision.options.map(({ entry }) => candidateOf({ entry })),
+    ...(decision.more > 0 ? { more: decision.more } : {}),
   };
 };

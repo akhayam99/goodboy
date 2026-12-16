@@ -1,4 +1,5 @@
 import type { VoiceHistoryStatus, VoiceHistoryStep } from '@goodboy/types';
+import { CONFIRM_EXPIRED } from './confirmExpired';
 import { doneTextOf } from './doneTextOf';
 
 type OutcomeStep = VoiceHistoryStep & {
@@ -34,7 +35,10 @@ const stoppedOf = ({ steps }: Pick<Params, 'steps'>): string => {
   if (step === undefined) {
     return steps.length === 0 ? NOT_UNDERSTOOD : 'Stopped';
   }
-  const reason = step.status === 'failed' && step.reason !== null ? step.reason : 'you cancelled';
+  const reason =
+    (step.status === 'failed' || step.reason === CONFIRM_EXPIRED) && step.reason !== null
+      ? step.reason
+      : 'you cancelled';
   return `Stopped at step ${at + 1}: ${clauseOf({ text: reason })}`;
 };
 

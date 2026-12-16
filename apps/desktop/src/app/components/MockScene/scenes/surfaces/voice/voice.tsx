@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { ThemedScene } from '../../u37/ThemedScene';
 import { VoiceScene } from './VoiceScene';
 
 export const VOICE_SCENES = {
@@ -16,4 +17,15 @@ export const VOICE_SCENES = {
   'voice-downloading': () => <VoiceScene variant="downloading" />,
   'voice-language': () => <VoiceScene variant="language" />,
   'voice-typed': () => <VoiceScene variant="typed" />,
+  'voice-topics': () => <VoiceScene variant="topics" />,
+  'voice-topics-light': () => (
+    <ThemedScene theme="light">
+      <VoiceScene variant="topics" />
+    </ThemedScene>
+  ),
+  'voice-confirm-light': () => (
+    <ThemedScene theme="light">
+      <VoiceScene variant="confirm" />
+    </ThemedScene>
+  ),
 } satisfies Readonly<Record<string, ComponentType>>;

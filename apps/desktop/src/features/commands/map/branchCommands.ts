@@ -4,7 +4,8 @@ import { listedProjectBranches } from '../../storage/branches/listedProjectBranc
 import type { CommandEffect } from '../commandEffect';
 import type { CommandPhrases } from '../commandPhrases';
 import type { CommandUndo } from '../commandUndo';
-import type { AnyVoiceCommand } from '../voiceCommand';
+import type { ResolvedArgs } from '../resolvedArgs';
+import type { AnyVoiceCommand, CommandReadParams } from '../voiceCommand';
 import { commandFromAction } from '../wrap/commandFromAction';
 
 type BranchArg = {
@@ -56,17 +57,44 @@ const branchCommand = ({ actionId, verb, effect, undo, phrases }: Params): AnyVo
   };
 };
 
+const OPEN_SESSION = branchCommand({
+  actionId: 'branch.openSession',
+  verb: 'Open the session of',
+  effect: 'navigate',
+  undo: 'none',
+  phrases: {
+    it: [
+      'apri la sessione del branch',
+      'vai alla sessione di questo branch',
+      'passa al branch release',
+      'passa al branch fix-retry',
+    ],
+    en: [
+      'open the session of the branch',
+      'go to the session of this branch',
+      'switch to the release branch',
+      'switch to branch fix-retry',
+    ],
+  },
+});
+
+const noSessionReasonOf = ({ args, state }: CommandReadParams<ResolvedArgs>): string => {
+  const listed = listedProjectBranches({ state, now: Date.now() }).find(
+    (candidate) => candidate.key === args.branch,
+  );
+  return listed === undefined
+    ? 'No session works on that branch.'
+    : `No session works on ${listed.entry.branch.name}. Say "new session on ${listed.project.name}" to start one.`;
+};
+
 export const BRANCH_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
-  branchCommand({
-    actionId: 'branch.openSession',
-    verb: 'Open the session of',
-    effect: 'navigate',
-    undo: 'none',
-    phrases: {
-      it: ['apri la sessione del branch', 'vai alla sessione di questo branch'],
-      en: ['open the session of the branch', 'go to the session of this branch'],
-    },
-  }),
+  {
+    ...OPEN_SESSION,
+    pre: ({ args, state }) =>
+      OPEN_SESSION.pre({ args, state }) === null
+        ? null
+        : { reason: noSessionReasonOf({ args, state }) },
+  },
   branchCommand({
     actionId: 'branch.delete',
     verb: 'Delete',

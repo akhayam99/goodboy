@@ -11,7 +11,8 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type IsoDateTime, type StarredIssue } from '@goodboy/types';
-import { aWorkspace } from '@goodboy/types/testing';
+import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
+import type { DiscardParams, StartLaunchParams } from '../../companion/actions/handlerTypes';
 import type { InboxRecord } from '../../inbox/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -22,6 +23,7 @@ import {
 } from '../../../store/storyHarness';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { recordLaunchOf } from './recordLaunchOf';
 
 const workspace = aWorkspace({ name: 'Harborline' });
 const RECORD_KEY = 'jira:ACME-12';
@@ -168,5 +170,104 @@ describe('record.adapted', () => {
 
     expect(step?.status).toBe('failed');
     expect(step?.pending).toBeNull();
+  });
+});
+
+describe('record.launch', () => {
+  const project = aProject({ workspaceId: workspace.id, name: 'payments-api' });
+  const other = aSession({ goal: 'Retry webhooks on payments-api', workspaceId: workspace.id });
+
+  const launchPorts = () => ({
+    launch: vi.fn(async (_params: StartLaunchParams) => undefined),
+    discard: vi.fn(async (_params: DiscardParams) => undefined),
+  });
+
+  type LaunchParams = {
+    readonly ports: ReturnType<typeof launchPorts>;
+    readonly args: PlanInputStep['args'];
+  };
+
+  const runLaunch = async ({ ports, args }: LaunchParams) => {
+    const extra = [
+      recordLaunchOf({ ports }),
+      ...commandMap.filter((command) => command.id !== 'record.launch'),
+    ];
+    const kit = voiceTestKit({ store, extra, names: {} });
+    await store.getState().startPlan({
+      utterance: 'lavora su ACME-12',
+      ports: kit.ports,
+      steps: [{ commandId: 'record.launch', args }],
+    });
+    return store.getState().voicePlan?.steps[0];
+  };
+
+  const confirm = async (): Promise<void> => {
+    await store
+      .getState()
+      .confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+  };
+
+  it('names the issue and the project, starts nothing before the yes, then links the issue', async () => {
+    const createSession = vi.fn(async () => ({ session: other }));
+    store.setState({ projects: [project], createSession });
+    const ports = launchPorts();
+
+    const step = await runLaunch({ ports, args: { record: RECORD_KEY, project: project.id } });
+
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Start the Lead on payments-api from ACME-12: Retry webhooks on payments-api',
+    );
+    expect(createSession).not.toHaveBeenCalled();
+
+    await confirm();
+
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: workspace.id,
+        projectId: project.id,
+        externalTasks: [expect.objectContaining({ provider: 'jira', identifier: 'ACME-12' })],
+      }),
+    );
+    expect(ports.launch).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: other.id, startKind: 'lead' }),
+    );
+  });
+
+  it('asks for a project when the issue names none, and starts nothing', async () => {
+    const createSession = vi.fn(async () => ({ session: other }));
+    store.setState({ projects: [project], createSession });
+    const ports = launchPorts();
+
+    const step = await runLaunch({ ports, args: { record: RECORD_KEY } });
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe('Say which project to start ACME-12 on.');
+    expect(createSession).not.toHaveBeenCalled();
+  });
+
+  it('discards the new session when the Lead fails to start, then a retry asks again', async () => {
+    const createSession = vi.fn(async () => ({ session: other }));
+    store.setState({ projects: [project], createSession });
+    const ports = launchPorts();
+    ports.launch.mockRejectedValueOnce(new Error('no route'));
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    await runLaunch({ ports, args: { record: RECORD_KEY, project: project.id } });
+    await confirm();
+
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBe(
+      'The session did not start. Nothing was kept.',
+    );
+    expect(ports.discard).toHaveBeenCalledWith({ sessionId: other.id });
+
+    await store
+      .getState()
+      .retryStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.pending?.kind).toBe('confirm');
+    await confirm();
+
+    expect(ports.launch).toHaveBeenCalledTimes(2);
+    logError.mockRestore();
   });
 });

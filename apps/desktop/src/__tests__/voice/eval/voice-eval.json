@@ -722,14 +722,10 @@
       "said": "mark everything as read",
       "plan": [
         {
-          "cmd": "sessions.markRead",
-          "args": {
-            "sessions": {
-              "spoken": "everything"
-            }
-          }
+          "cmd": "sessions.markRead"
         }
-      ]
+      ],
+      "risk": "act"
     },
     {
       "id": "cal-01",
@@ -8743,44 +8739,22 @@
       "risk": "read"
     },
     {
-      "id": "para-project.newBranch-it",
+      "id": "neg-branch-it",
       "lang": "it",
       "on": "session:S2",
       "said": "aggiungi un branch a ledger-core in questa sessione",
-      "plan": [
-        {
-          "cmd": "project.newBranch",
-          "args": {
-            "session": {
-              "spoken": "questa sessione"
-            },
-            "project": {
-              "spoken": "ledger-core"
-            }
-          }
-        }
-      ],
-      "risk": "act"
+      "plan": [],
+      "expect": "notUnderstood",
+      "why": "a session owns its branch: no command adds one (exclusions)"
     },
     {
-      "id": "para-project.newBranch-en",
+      "id": "neg-branch-en",
       "lang": "en",
       "on": "session:S2",
       "said": "create one more branch for notify-relay here",
-      "plan": [
-        {
-          "cmd": "project.newBranch",
-          "args": {
-            "session": {
-              "spoken": "here"
-            },
-            "project": {
-              "spoken": "notify-relay"
-            }
-          }
-        }
-      ],
-      "risk": "act"
+      "plan": [],
+      "expect": "notUnderstood",
+      "why": "a session owns its branch: no command adds one (exclusions)"
     },
     {
       "id": "para-project.detach-it",
@@ -11243,6 +11217,364 @@
           }
         }
       ]
+    },
+    {
+      "id": "eff-01",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "pensa di più in questa sessione",
+      "plan": [
+        {
+          "cmd": "session.effort",
+          "args": {
+            "session": {
+              "spoken": "questa"
+            },
+            "level": "high"
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "sug-01",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fai la prossima mossa",
+      "plan": [
+        {
+          "cmd": "suggestion.run",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "sug-02",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "fix the failing checks",
+      "plan": [
+        {
+          "cmd": "suggestion.run",
+          "args": {
+            "session": {
+              "spoken": "this"
+            },
+            "move": "failing checks"
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "sug-03",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "metti da parte questa mossa",
+      "plan": [
+        {
+          "cmd": "suggestion.notNow",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "rec-01",
+      "lang": "it",
+      "on": "board",
+      "said": "lavora su LIN-142",
+      "plan": [
+        {
+          "cmd": "record.launch",
+          "args": {
+            "record": {
+              "spoken": "LIN-142"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "run-01",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "run the feature workflow here to add tests for the retry guard",
+      "plan": [
+        {
+          "cmd": "session.startRun",
+          "args": {
+            "session": {
+              "spoken": "this"
+            },
+            "workflow": {
+              "spoken": "feature"
+            },
+            "goal": "add tests for the retry guard"
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "chat-01",
+      "lang": "it",
+      "on": "board",
+      "said": "chiedi in chat come si configura il webhook di payments-api",
+      "plan": [
+        {
+          "cmd": "chat.send",
+          "args": {
+            "text": "come si configura il webhook di payments-api"
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "read-01",
+      "lang": "it",
+      "on": "board",
+      "said": "segna tutte le sessioni come lette",
+      "plan": [
+        {
+          "cmd": "sessions.markRead"
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "commit-01",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "committa queste modifiche",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "this"
+            },
+            "text": "Commit the changes in this session"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "the app never commits: the Lead of the session gets the ask behind a confirm"
+    },
+    {
+      "id": "br-03",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "passa al branch nw/fix-settlement-rounding",
+      "plan": [
+        {
+          "cmd": "branch.openSession",
+          "args": {
+            "branch": {
+              "spoken": "nw/fix-settlement-rounding"
+            }
+          }
+        }
+      ],
+      "risk": "read",
+      "why": "no checkout by voice: the session that owns the branch opens"
+    },
+    {
+      "id": "web-01",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "open localhost:3000/settings",
+      "plan": [
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "localhost:3000/settings"
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "ask-discard-01",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "no, non aggiungere quel progetto",
+      "plan": [
+        {
+          "cmd": "projectAsk.discard",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "eff-02",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "set the effort of this session to low",
+      "plan": [
+        {
+          "cmd": "session.effort",
+          "args": {
+            "session": {
+              "spoken": "this"
+            },
+            "level": "low"
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "sug-04",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "not now for this next step",
+      "plan": [
+        {
+          "cmd": "suggestion.notNow",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "sug-05",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "parliamone con il Lead di questa mossa",
+      "plan": [
+        {
+          "cmd": "suggestion.talkWithAuto",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "sug-06",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "talk this next step through",
+      "plan": [
+        {
+          "cmd": "suggestion.talkWithAuto",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "rec-02",
+      "lang": "en",
+      "on": "board",
+      "said": "start work on LIN-142 in ledger-core",
+      "plan": [
+        {
+          "cmd": "record.launch",
+          "args": {
+            "record": {
+              "spoken": "LIN-142"
+            },
+            "project": {
+              "spoken": "ledger-core"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "run-02",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "avvia una run qui per sistemare il retry",
+      "plan": [
+        {
+          "cmd": "session.startRun",
+          "args": {
+            "session": {
+              "spoken": "qui"
+            },
+            "goal": "sistemare il retry"
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "chat-02",
+      "lang": "en",
+      "on": "board",
+      "said": "ask the chat how the notify-relay queue drains",
+      "plan": [
+        {
+          "cmd": "chat.send",
+          "args": {
+            "text": "how the notify-relay queue drains"
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "web-02",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "apri localhost:3000 nel browser",
+      "plan": [
+        {
+          "cmd": "browser.open",
+          "args": {
+            "url": "localhost:3000"
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "ask-discard-02",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "discard that project request",
+      "plan": [
+        {
+          "cmd": "projectAsk.discard",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore simulates the 30 minute rollover. Question turns (expect answer) need U13.",

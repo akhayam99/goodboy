@@ -13,12 +13,17 @@ type CaptureArgs = {
 
 const EMPTY = 'Say what to jot down.';
 
+const NO_WORKSPACE = 'Open a workspace first.';
+
 export const CAPTURE_ADD: AnyVoiceCommand = commandFromStoreWrite<CaptureArgs>({
   command: {
     id: 'capture.add',
     area: 'calendar',
     page: 'anywhere',
-    args: { text: { kind: 'text' }, workspace: { kind: 'workspace', isOptional: true } },
+    args: {
+      text: { kind: 'text' },
+      workspace: { kind: 'workspace', isOptional: true, isScreenDefault: true },
+    },
     effect: 'write',
     risk: 'reversible',
     undo: 'toast',
@@ -30,20 +35,18 @@ export const CAPTURE_ADD: AnyVoiceCommand = commandFromStoreWrite<CaptureArgs>({
       fr: ['note', 'rappelle-moi de'],
       de: ['notier', 'erinnere mich daran'],
     },
-    pre: ({ args, state }) => {
+    pre: ({ args }) => {
       if (args.text.trim() === '') {
         return { reason: EMPTY };
       }
-      return (args.workspace ?? state.currentWorkspaceId) === null
-        ? { reason: 'Open a workspace first.' }
-        : null;
+      return args.workspace === undefined ? { reason: NO_WORKSPACE } : null;
     },
     describe: ({ args }) => `Jot down "${args.text.trim()}"`,
     run: async ({ args, env }) => {
       const state = env.getState();
-      const workspaceId = args.workspace ?? state.currentWorkspaceId;
-      if (workspaceId === null) {
-        return { isOk: false, reason: 'Open a workspace first.' };
+      const workspaceId = args.workspace;
+      if (workspaceId === undefined) {
+        return { isOk: false, reason: NO_WORKSPACE };
       }
       const now = Date.now();
       const draft = captureDraftOf({

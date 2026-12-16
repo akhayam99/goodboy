@@ -68,6 +68,25 @@ type TextParams = {
 const lowerFirst = ({ text }: TextParams): string =>
   `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
 
+type ClarifyResult = {
+  readonly candidates: ReadonlyArray<unknown>;
+  readonly more?: number;
+};
+
+type MoreField = {
+  readonly more?: number;
+};
+
+type MoreParams = {
+  readonly result: ClarifyResult;
+};
+
+const moreOf = ({ result }: MoreParams): MoreField => {
+  const cut = Math.max(0, result.candidates.length - 3);
+  const more = (result.more ?? 0) + cut;
+  return more > 0 ? { more } : {};
+};
+
 const failStep = ({ set, get, planId, index, reason }: FailParams): StepResult => {
   const step = stepOf({ get, planId, index });
   patchStep({ set, planId, index, patch: { status: 'failed', reason, pending: null } });
@@ -118,6 +137,7 @@ const resolveStep = async ({
           question: result.question,
           argName: result.argName,
           candidates: result.candidates.slice(0, 3),
+          ...moreOf({ result }),
         },
       },
     });
@@ -194,6 +214,7 @@ const gateStep = ({
       },
     },
   });
+  set({ voiceConfirmWait: { planId, stepIndex: index, askedAt: Date.now(), refusedWord: null } });
   return 'paused';
 };
 

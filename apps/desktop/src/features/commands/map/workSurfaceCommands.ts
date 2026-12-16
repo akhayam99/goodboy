@@ -29,18 +29,6 @@ export const WORK_SURFACE_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     },
   }),
   projectCommand({
-    id: 'project.newBranch',
-    verb: 'Open the new branch field for',
-    eventOf: ({ facts }) => ({ name: facts.newBranchEvent }),
-    phrases: {
-      it: ['nuovo branch in payments-api', 'crea un altro branch nel progetto'],
-      en: ['new branch in payments-api', 'add another branch to the project'],
-      es: ['nueva rama en payments-api'],
-      fr: ['nouvelle branche dans payments-api'],
-      de: ['neuer Branch in payments-api'],
-    },
-  }),
-  projectCommand({
     id: 'project.detach',
     verb: 'Open the remove check for',
     eventOf: ({ facts }) => ({

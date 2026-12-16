@@ -119,7 +119,7 @@ export const VoicePage = () => {
             {plan === null && history.length === 0 ? null : (
               <EveryCommand commands={ports.commands} />
             )}
-            <HeardLine />
+            <HeardLine ports={ports} />
             {plan === null ? null : (
               <PlanView plan={plan} ports={ports} isUndone={isUndone} isCompact={false} />
             )}

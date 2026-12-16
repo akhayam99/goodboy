@@ -10,7 +10,14 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brandId, type IsoDateTime, type SessionId, type WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  type IsoDateTime,
+  type SessionId,
+  type Workflow,
+  type WorkflowId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { aProject, aSession, anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -24,6 +31,7 @@ import type { DiscardParams, StartLaunchParams } from '../../companion/actions/h
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { sessionStartOf } from './sessionStartOf';
+import { sessionStartRunOf } from './sessionStartRunOf';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const ARCHIVED_AT = brandId<IsoDateTime>({ value: '2026-12-14T10:00:00.000Z' });
@@ -644,5 +652,211 @@ describe('session.ask', () => {
     await store.getState().cancelPlan({ planId: store.getState().voicePlan?.id ?? '' });
 
     expect(sendAskQuestion).not.toHaveBeenCalled();
+  });
+});
+
+describe('session.effort', () => {
+  type EffortParams = {
+    readonly sessionId: SessionId;
+  };
+
+  const effortOf = ({ sessionId }: EffortParams): string | undefined =>
+    store.getState().sessions.find(({ id }) => id === sessionId)?.effort ?? undefined;
+
+  it('sets the effort of the named session only and the undo puts the old level back', async () => {
+    const kit = voiceTestKit({ store, extra: commandMap });
+    await store.getState().startPlan({
+      utterance: 'pensa di più',
+      ports: kit.ports,
+      steps: [{ commandId: 'session.effort', args: { session: other.id, level: 'high' } }],
+    });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+    expect(effortOf({ sessionId: other.id })).toBe('high');
+    expect(effortOf({ sessionId: session.id })).toBeUndefined();
+
+    const isUndone = await store.getState().undoHistoryEntry({
+      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      ports: kit.ports,
+    });
+
+    expect(isUndone).toBe(true);
+    expect(effortOf({ sessionId: other.id })).toBeUndefined();
+  });
+
+  it('keeps the old level when the save fails, then a retry sets it', async () => {
+    const setSessionConfig = vi
+      .fn<ReturnType<StoryStore['getState']>['setSessionConfig']>()
+      .mockRejectedValueOnce(new Error('disk full'))
+      .mockResolvedValue(undefined);
+    store.setState({ setSessionConfig });
+
+    const step = await runStep({
+      step: { commandId: 'session.effort', args: { session: other.id, level: 'low' } },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe("Couldn't change the effort.");
+
+    await store
+      .getState()
+      .retryStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+
+    expect(setSessionConfig).toHaveBeenCalledTimes(2);
+    expect(setSessionConfig).toHaveBeenLastCalledWith(other.id, { effort: 'low' });
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+
+  it('refuses a level the app does not offer and writes nothing', async () => {
+    const setSessionConfig = vi.fn(async () => undefined);
+    store.setState({ setSessionConfig });
+
+    const step = await runStep({
+      step: { commandId: 'session.effort', args: { session: other.id, level: 'turbo' } },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(setSessionConfig).not.toHaveBeenCalled();
+  });
+});
+
+describe('sessions.markRead', () => {
+  const FINISHED = brandId<IsoDateTime>({ value: '2026-12-16T08:00:00.000Z' });
+
+  it('marks the unread sessions of the named workspace and nothing else', async () => {
+    const elsewhere = aSession({
+      goal: 'Cascadia exports',
+      workspaceId: brandId<WorkspaceId>({ value: 'ws-cascadia' }),
+    });
+    const markAllAgentsSeen = vi.fn(async () => undefined);
+    store.setState({
+      sessions: [session, other, elsewhere],
+      markAllAgentsSeen,
+      sessionPhaseRuns: {
+        [other.id]: [anAgent({ sessionId: other.id, lastFinishedAt: FINISHED })],
+        [elsewhere.id]: [anAgent({ sessionId: elsewhere.id, lastFinishedAt: FINISHED })],
+      },
+    });
+
+    const step = await runStep({
+      step: { commandId: 'sessions.markRead', args: { workspace: WORKSPACE } },
+    });
+
+    expect(step?.describe).toBe('Mark 1 session as read');
+    expect(step?.status).toBe('done');
+    expect(markAllAgentsSeen).toHaveBeenCalledTimes(1);
+    expect(markAllAgentsSeen).toHaveBeenCalledWith({ sessionId: other.id });
+  });
+
+  it('says in plain words when nothing is unread', async () => {
+    const step = await runStep({
+      step: { commandId: 'sessions.markRead', args: { workspace: WORKSPACE } },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe('Every session is already read.');
+  });
+});
+
+describe('session.startRun', () => {
+  const PRESET = {
+    id: brandId<WorkflowId>({ value: 'wf-feature' }),
+    workspaceId: WORKSPACE,
+    name: 'Feature',
+    description: '',
+    steps: [],
+    isPreset: true,
+    createdAt: ARCHIVED_AT,
+    updatedAt: ARCHIVED_AT,
+  } satisfies Workflow;
+
+  const launchPorts = () => ({
+    launch: vi.fn(async (_params: StartLaunchParams) => undefined),
+  });
+
+  type RunInParams = {
+    readonly ports: ReturnType<typeof launchPorts>;
+    readonly workflow?: string;
+  };
+
+  const runIn = async ({ ports, workflow }: RunInParams) => {
+    const extra = [
+      sessionStartRunOf({ ports }),
+      ...commandMap.filter((command) => command.id !== 'session.startRun'),
+    ];
+    const kit = voiceTestKit({ store, extra });
+    await store.getState().startPlan({
+      utterance: 'test',
+      ports: kit.ports,
+      steps: [
+        {
+          commandId: 'session.startRun',
+          args: {
+            session: other.id,
+            goal: ' add tests for the retry guard ',
+            ...(workflow === undefined ? {} : { workflow }),
+          },
+        },
+      ],
+    });
+    return store.getState().voicePlan?.steps[0];
+  };
+
+  beforeEach(() => {
+    store.setState({ phaseTemplates: { [WORKSPACE]: [PRESET] } });
+  });
+
+  it('names the workflow and the session, starts nothing before the yes, then runs in that session', async () => {
+    const ports = launchPorts();
+
+    const step = await runIn({ ports, workflow: PRESET.id });
+
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Start the Feature workflow in Check webhook signatures: add tests for the retry guard',
+    );
+    expect(ports.launch).not.toHaveBeenCalled();
+
+    await store
+      .getState()
+      .confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+
+    expect(ports.launch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sessionId: other.id,
+        startKind: 'leadPlan',
+        preset: PRESET,
+        ask: 'add tests for the retry guard',
+        mode: other.permissionMode,
+      }),
+    );
+  });
+
+  it('refuses a workflow that cannot start and launches nothing', async () => {
+    const ports = launchPorts();
+
+    const step = await runIn({ ports, workflow: 'wf-missing' });
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe("That workflow can't start a run.");
+    expect(ports.launch).not.toHaveBeenCalled();
+  });
+
+  it('a failed start says so and a retry asks again before it runs', async () => {
+    const ports = launchPorts();
+    ports.launch.mockRejectedValueOnce(new Error('no route'));
+    await runIn({ ports });
+    const planId = store.getState().voicePlan?.id ?? '';
+
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBe('The run did not start.');
+
+    await store.getState().retryStep({ planId, stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.pending?.kind).toBe('confirm');
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+
+    expect(ports.launch).toHaveBeenCalledTimes(2);
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
   });
 });

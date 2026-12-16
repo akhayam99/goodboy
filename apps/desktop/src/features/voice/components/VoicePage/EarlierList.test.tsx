@@ -12,7 +12,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { brandId, type VoiceThreadRecord, type WorkspaceId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -92,7 +92,7 @@ describe('earlier commands by topic', () => {
     entryOf({ id: 'p1', said: 'mark the rounding one', ago: 120 }),
   ];
 
-  it('shows a divider per topic, the live one by what it is about, the old one by its summary', () => {
+  it('shows a divider per topic with its time and what it was about, and every row', () => {
     const live = topicOf({
       id: 't2',
       from: 3,
@@ -100,39 +100,49 @@ describe('earlier commands by topic', () => {
       summary: '',
       focusLabel: 'New appointments card',
     });
-    const old = topicOf({ id: 't1', from: 125, to: 119, summary: 'Marked the rounding session.' });
+    const old = topicOf({
+      id: 't1',
+      from: 125,
+      to: 119,
+      summary: 'Marked the rounding session.',
+      focusLabel: 'Rounding drift',
+    });
     store.setState({ voiceThread: live, voiceTopics: [live, old] });
 
     renderList({ entries: ENTRIES });
 
-    const dividers = earlier().querySelectorAll('[data-voice-topic-divider]');
-    expect(
-      [...dividers].map((divider) => divider.getAttribute('data-voice-topic-divider')),
-    ).toEqual(['live', 'past']);
-    expect(within(earlier()).getByText('Talking about: New appointments card')).toBeTruthy();
-    expect(within(earlier()).getByText('Marked the rounding session.')).toBeTruthy();
-    expect(within(earlier()).getByText('“is its PR green”')).toBeTruthy();
-    expect(within(earlier()).queryByText('“mark the rounding one”')).toBeNull();
+    const dividers = [...earlier().querySelectorAll('[data-voice-topic-divider]')];
+    expect(dividers.map((divider) => divider.getAttribute('data-voice-topic-divider'))).toEqual([
+      'live',
+      'past',
+    ]);
+    expect(dividers.map((divider) => divider.textContent)).toEqual([
+      'NowTalking about: New appointments card',
+      '1h agoTalked about: Rounding drift',
+    ]);
+    expect(within(earlier()).queryByText('Marked the rounding session.')).toBeNull();
+    within(earlier()).getByText('“is its PR green”');
+    within(earlier()).getByText('“mark the rounding one”');
   });
 
-  it('shows the rows of an old topic when its divider is clicked', () => {
+  it('has no button on a divider, so nothing filters or hides the rows', () => {
     const live = topicOf({ id: 't2', from: 3, to: 2, summary: '', focusLabel: 'Acme keys' });
     const old = topicOf({ id: 't1', from: 125, to: 119, summary: 'Marked the rounding session.' });
     store.setState({ voiceThread: live, voiceTopics: [live, old] });
     renderList({ entries: ENTRIES });
 
-    fireEvent.click(within(earlier()).getByRole('button', { name: /Marked the rounding session/ }));
+    const dividers = [...earlier().querySelectorAll('[data-voice-topic-divider]')];
 
-    expect(within(earlier()).getByText('“mark the rounding one”')).toBeTruthy();
-    expect(within(earlier()).queryByText('“is its PR green”')).toBeNull();
+    expect(dividers.every((divider) => divider.querySelector('button') === null)).toBe(true);
   });
 
-  it('names a topic without a summary by its first phrase', () => {
+  it('names a topic without labels by its first phrase', () => {
     const old = topicOf({ id: 't1', from: 125, to: 119, summary: '' });
     store.setState({ voiceThread: old, voiceTopics: [old] });
 
     renderList({ entries: ENTRIES });
 
-    expect(within(earlier()).getByRole('button', { name: /mark the rounding one/ })).toBeTruthy();
+    const divider = earlier().querySelector('[data-voice-topic-divider]');
+    expect(divider?.textContent).toContain('mark the rounding one');
   });
 });

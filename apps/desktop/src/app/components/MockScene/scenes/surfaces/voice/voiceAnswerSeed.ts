@@ -2,19 +2,14 @@ import type { SessionId } from '@goodboy/types';
 import type { Answer } from '../../../../../../features/commands/answer';
 import type { Plan } from '../../../../../../features/commands/plan';
 import { useAppStore } from '../../../../../../store';
+import { trackerShapeOf } from './trackerShapeOf';
+import type { VoiceAnswerShape as Shape } from './voiceAnswerShape';
 import type { VoiceHistoryEntry } from '../../../../../../store/slices/voice/state';
 
-export type VoiceAnswerVariant = 'status' | 'list' | 'checks' | 'stale';
+export type VoiceAnswerVariant = 'status' | 'list' | 'checks' | 'stale' | 'tracker';
 
 type VariantParams = {
   readonly variant: VoiceAnswerVariant;
-};
-
-type Shape = {
-  readonly said: string;
-  readonly commandId: string;
-  readonly describe: string;
-  readonly answer: Answer;
 };
 
 type ShapeParams = {
@@ -29,6 +24,9 @@ const firstSessionId = (): SessionId | null => useAppStore.getState().sessions[0
 
 const shapeOf = ({ variant }: VariantParams): Shape => {
   const now = Date.now();
+  if (variant === 'tracker') {
+    return trackerShapeOf({ now });
+  }
   const sessionId = firstSessionId();
   const target =
     sessionId === null ? null : ({ kind: 'session', sessionId } satisfies Answer['target']);

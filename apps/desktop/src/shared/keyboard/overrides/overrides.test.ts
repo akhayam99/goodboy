@@ -126,9 +126,28 @@ describe('which rows can be rebound', () => {
       'terminal.newTab',
       'terminal.prevTab',
       'terminal.renameTab',
+      'voice.talk',
     ];
 
     expect(open.filter((id) => !isRebindable({ id }))).toEqual([]);
+  });
+
+  it('moves the hold-to-talk key and its hint to the saved chord', () => {
+    setShortcutOverrides({ overrides: { 'voice.talk': 'ctrl+alt+KeyT' } });
+
+    expect(shortcutGlyphs('voice.talk')).toBe('⌃⌥T');
+    expect(
+      eventMatches({
+        event: keyEvent({ code: 'KeyT', ctrlKey: true, altKey: true }),
+        entry: SHORTCUTS['voice.talk'],
+      }),
+    ).toBe(true);
+    expect(
+      eventMatches({
+        event: keyEvent({ code: 'Space', altKey: true }),
+        entry: SHORTCUTS['voice.talk'],
+      }),
+    ).toBe(false);
   });
 
   it('lists every menu bar shortcut of the native menu', () => {

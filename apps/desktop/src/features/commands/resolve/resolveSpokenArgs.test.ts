@@ -11,6 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type AgentId, type AutoTreeId, type SessionId } from '@goodboy/types';
+import { aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   githubOf,
@@ -80,6 +81,37 @@ const valueOf = async (params: Ask): Promise<unknown> => {
 
 const labelsOf = (result: ResolveResult): ReadonlyArray<string> =>
   result.kind === 'clarify' ? result.candidates.map((candidate) => candidate.label) : [];
+
+describe('which session, when many share a word', () => {
+  const sync = (day: number) =>
+    aSession({
+      goal: `Cascadia sync day ${day}`,
+      updatedAt: isoAt({ value: `2026-12-${String(day).padStart(2, '0')}T09:00:00.000Z` }),
+    });
+
+  it('lists the latest activity first and counts the rest for Search or run', async () => {
+    const days = [3, 9, 5, 12, 7];
+    store.setState({ sessions: days.map(sync) });
+
+    const result = await ask({ kind: 'session', raw: { spoken: 'cascadia sync' } });
+
+    expect(labelsOf(result)).toEqual([
+      'Cascadia sync day 12',
+      'Cascadia sync day 9',
+      'Cascadia sync day 7',
+    ]);
+    expect(result.kind === 'clarify' ? result.more : null).toBe(2);
+  });
+
+  it('counts nothing more when every match fits', async () => {
+    store.setState({ sessions: [sync(3), sync(9)] });
+
+    const result = await ask({ kind: 'session', raw: { spoken: 'cascadia sync' } });
+
+    expect(labelsOf(result)).toEqual(['Cascadia sync day 9', 'Cascadia sync day 3']);
+    expect(result.kind === 'clarify' ? result.more : null).toBeUndefined();
+  });
+});
 
 describe('sessions by spoken name', () => {
   it('ses-01 resolves the rounding drift session', async () => {
@@ -639,5 +671,27 @@ describe('a spoken pick', () => {
 
     expect(seen).toEqual({ kind: 'resolved', args: { tool: 'ask', session: fx.s2.id } });
     expect(none).toEqual({ kind: 'resolved', args: { tool: 'ask' } });
+  });
+
+  it('fills an unsaid workspace from the workspace open when the plan starts', async () => {
+    const workspaceId = store.getState().currentWorkspaceId;
+    const result = await resolveSpokenArgs({
+      schema: {
+        text: { kind: 'text' },
+        workspace: { kind: 'workspace', isOptional: true, isScreenDefault: true },
+      },
+      raw: { text: 'call Robin Hale' },
+      picked: {},
+      outcomes: [],
+      screen: { sessionId: null },
+      risk: 'reversible',
+      state: store.getState(),
+    });
+
+    expect(workspaceId).not.toBeNull();
+    expect(result).toEqual({
+      kind: 'resolved',
+      args: { text: 'call Robin Hale', workspace: workspaceId },
+    });
   });
 });

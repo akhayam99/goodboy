@@ -74,17 +74,21 @@ const runStep = async ({ step }: RunParams) => {
 };
 
 describe('the project commands', () => {
-  it('opens the session of the named folder for a new branch', async () => {
+  it('opens the session of the named folder for the remove check', async () => {
     const navigate = vi.fn();
     store.setState({ navigate });
 
     const step = await runStep({
-      step: { commandId: 'project.newBranch', args: { session: session.id, project: PROJECT_ID } },
+      step: { commandId: 'project.detach', args: { session: session.id, project: PROJECT_ID } },
     });
 
-    expect(step?.describe).toBe('Open the new branch field for payments-api in Retry webhooks');
+    expect(step?.describe).toBe('Open the remove check for payments-api in Retry webhooks');
     expect(step?.status).toBe('done');
     expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('has no command that makes a branch, because a session owns its branch', () => {
+    expect(commandMap.some((command) => command.id === 'project.newBranch')).toBe(false);
   });
 
   it('refuses a folder that is not in the session and moves nothing', async () => {

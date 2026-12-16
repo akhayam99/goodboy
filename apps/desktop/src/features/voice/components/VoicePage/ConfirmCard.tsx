@@ -3,19 +3,43 @@ import { Button } from '@goodboy/ui';
 import type { PendingConfirm } from '../../../commands/plan';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { NAMES } from '../../../../shared/utils/names';
+import { useAppStore } from '../../../../store';
+import { confirmHintOf } from '../../confirmHintOf';
+import { useConfirmExpiry } from '../../hooks/useConfirmExpiry';
 import { useFocusReturn } from '../../hooks/useFocusReturn';
 
 type Props = {
+  readonly planId: string;
+  readonly stepIndex: number;
   readonly confirm: PendingConfirm;
+  readonly isStrict: boolean;
   readonly isSpoken: boolean;
   readonly shouldTakeFocus: boolean;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
 };
 
-export const ConfirmCard = ({ confirm, isSpoken, shouldTakeFocus, onConfirm, onCancel }: Props) => {
+export const ConfirmCard = ({
+  planId,
+  stepIndex,
+  confirm,
+  isStrict,
+  isSpoken,
+  shouldTakeFocus,
+  onConfirm,
+  onCancel,
+}: Props) => {
   const confirmRef = useRef<HTMLButtonElement>(null);
   useFocusReturn({ target: () => (shouldTakeFocus ? confirmRef.current : null) });
+  const askedAt = useAppStore((state) => {
+    const wait = state.voiceConfirmWait;
+    return wait?.planId === planId && wait.stepIndex === stepIndex ? wait.askedAt : null;
+  });
+  const refusedWord = useAppStore((state) => {
+    const wait = state.voiceConfirmWait;
+    return wait?.planId === planId && wait.stepIndex === stepIndex ? wait.refusedWord : null;
+  });
+  useConfirmExpiry({ planId, stepIndex, askedAt });
 
   return (
     <div
@@ -43,7 +67,7 @@ export const ConfirmCard = ({ confirm, isSpoken, shouldTakeFocus, onConfirm, onC
           Cancel
         </Button>
         <span className="text-meta text-faint-foreground">
-          {isSpoken ? 'Say yes or press Enter. Esc cancels.' : 'Press Enter. Esc cancels.'}
+          {confirmHintOf({ verb: confirm.verb, isSpoken, isStrict, refusedWord })}
         </span>
       </div>
     </div>

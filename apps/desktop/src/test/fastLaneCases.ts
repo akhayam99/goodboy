@@ -9,6 +9,7 @@ export type FastCase = {
 export const FAST_CASES: ReadonlyArray<FastCase> = [
   { id: 'nav-01', said: 'apri il calendario', commandId: 'place.open', slots: ['place'] },
   { id: 'nav-02', said: 'go back', commandId: 'nav.back' },
+  { id: 'ses-read', said: 'mark everything as read', commandId: 'sessions.markRead' },
   {
     id: 'nav-03',
     said: 'portami alle impostazioni dei modelli',
@@ -497,7 +498,6 @@ export const COORDINATOR_PHRASES: ReadonlyArray<string> = [
   'delete everything',
   'grazie',
   'say that again',
-  'mark everything as read',
   'pusha il branch e apri la PR',
   'archivia tutto quello che è in done',
   'ferma tutte le porte e chiudi il terminale',

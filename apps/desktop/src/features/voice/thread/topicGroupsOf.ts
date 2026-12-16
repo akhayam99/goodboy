@@ -15,6 +15,7 @@ type Params = {
 export type TopicGroup = {
   readonly key: string;
   readonly label: string | null;
+  readonly lastAt: string | null;
   readonly isLive: boolean;
   readonly entries: ReadonlyArray<VoiceHistoryEntry>;
 };
@@ -55,10 +56,11 @@ const topicOf = ({ entry, ordered, liveId }: TopicOfParams): string | null => {
     : null;
 };
 
-const summaryLabelOf = ({ topic, entries }: LabelParams): string | null => {
-  const line = topic.summary.split('\n')[0]?.trim() ?? '';
-  if (line !== '') {
-    return line;
+const pastLabelOf = ({ topic, entries }: LabelParams): string | null => {
+  const shown = topic.focus.slice(0, VOICE_THREAD_LIMITS.labelsShown).map((ref) => ref.label);
+  if (shown.length > 0) {
+    const more = topic.focus.length > shown.length ? ' …' : '';
+    return `Talked about: ${shown.join(' · ')}${more}`;
   }
   return topic.turns[0]?.said ?? entries.at(-1)?.said ?? null;
 };
@@ -89,7 +91,8 @@ export const topicGroupsOf = ({
       {
         key: topic.id,
         label:
-          talking === null ? summaryLabelOf({ topic, entries: rows }) : `Talking about: ${talking}`,
+          talking === null ? pastLabelOf({ topic, entries: rows }) : `Talking about: ${talking}`,
+        lastAt: topic.lastAt,
         isLive: talking !== null,
         entries: rows,
       },
@@ -98,5 +101,5 @@ export const topicGroupsOf = ({
   const outside = byTopic.get(OUTSIDE) ?? [];
   return outside.length === 0
     ? grouped
-    : [...grouped, { key: OUTSIDE, label: null, isLive: false, entries: outside }];
+    : [...grouped, { key: OUTSIDE, label: null, lastAt: null, isLive: false, entries: outside }];
 };
