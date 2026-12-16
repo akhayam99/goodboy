@@ -172,8 +172,11 @@ describe('the Voice control page', () => {
     });
     expect(document.querySelectorAll('[data-voice-commands] li')).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole('button', { name: /switch to light theme/ }));
-    expect(screen.getByDisplayValue('switch to light theme')).toBe(box());
+    const examples = [...document.querySelectorAll('dd button')].map((row) => row.textContent);
+    expect(examples[0]).toContain('cosa mi aspetta');
+    expect(examples.join(' ')).not.toContain('archive the finished');
+    fireEvent.click(screen.getByRole('button', { name: /switch to the light theme/ }));
+    expect(screen.getByDisplayValue('switch to the light theme')).toBe(box());
     expect(document.activeElement).toBe(box());
   });
 
@@ -509,6 +512,19 @@ describe('the Voice control page', () => {
 
     type({ text: 'switch to light theme' });
     await waitFor(() => expect(themeOf()).toBe('light'));
+  });
+
+  it('opens the keyboard shortcuts to change the talk key', async () => {
+    render(<VoicePage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Change the talk key' }));
+
+    await waitFor(() =>
+      expect(store.getState().appStudio).toMatchObject({
+        kind: 'settings',
+        focus: { scope: 'app', section: 'shortcuts' },
+      }),
+    );
   });
 
   it('tells you the speech model is downloading and lets you type', () => {
