@@ -249,7 +249,7 @@ row says its state at the same x and the title takes the rest and truncates.
 Quiet final states (Pushed, Accepted, Resolved, Reply only, Skipped, Closed)
 show as an icon in their tone, with the word in the tooltip and for screen
 readers; states that ask you or report trouble (Needs you, Ready,
-Couldn't fix, Longer than usual, Step 3 ready) stay a word, in their short form,
+Couldn't fix, Step 3 ready) stay a word, in their short form,
 with the full sentence in the tooltip. A new state is a row in the
 `statePresentation` tables, never a branch in the component.
 When several conditions hold, failed wins, then waiting (an answer, then the
@@ -279,24 +279,6 @@ wireframe or a learning as rows above it, on a lane of their own. Children grow
 with `Reveal` like a group's, closing runs it backwards, and the lane keeps its
 column whether it is open or not. A folded chain or run shows its descendants
 when it opens; the trees (the run page and a Brief) always show them.
-
-A finished workflow run or agent chain, whatever its size, is a third group
-kind, `steps`: the run row keeps its own node (the state of the run, never a
-count), and its count row sits above it with its summary
-(`8 steps · 1 question answered · Context · 2 added, 2 replaced`), never
-truncated: the Context part is the same string as the Context row inside the run
-(`CONTEXT_LABEL`), summed over the rows of the run's
-agents, and shows only when a row changed something. Those Context rows are
-members of the run, graded `fact`, and a folded run hides them; a Context event
-with no agent is a fact of the Activity page. An answered or dismissed question inside a
-run is counted in the summary and drawn as no row, and an open one keeps the run
-open and is carried by Needs you. The run row's click opens the run page, not
-the fold. A run that asks you something, failed or is still running is never
-folded. The gutter clock carries a tooltip with the row's own times ("Started
-16:41 · finished 16:57", "Started 10:09 · running"). The count row's label
-aligns with the step titles, a step's ordinal and role glyph included. A row
-already on screen never grows again: when a run finishes under the pointer its
-rows join the group already open.
 
 A resolver takes its row state from the comment it fixes, not from the agent:
 the `review` reason carries the Review state and its word, one of five (Working,
@@ -624,21 +606,6 @@ the same edge in every row (`scripts/validate-scenes.mjs` measures it on
 Open plan. A label never passes nine characters and the row title
 names the object. A row has no menu slot.
 
-The role glyph before the title and the model cell are the only two hover
-targets that open a card.
-Each one wraps its trigger in a `FactCard` and sends data only (header, facts,
-a footnote, six rows at most: a model list or a run with many steps keeps five
-and a footnote says how many more), so the cards sit on the floating surface
-with the session hover card's timing: the pointer rests 500ms, the card closes
-180ms after it leaves, and a card opens at once when another closed less than
-300ms ago. The run tree opens the same cards: its glyph and meta sit above the
-row's click layer (`WORK_ROW.pointerLayer`) and a click on them still opens the
-step. A trigger passes through `TimelineRowIdentity.wrapCard`, so the glyph and
-the model cell never import a card. Keyboard focus on a row opens the identity
-card after the same 500ms (a click never does), blur and Escape close it, and
-`i` on a focused row toggles it at once. Nothing is only in a card: the Brief has the same facts and the
-accessible name of a feed row reads "Implementer", then "Sonnet 5.5, High".
-
 The narrow rules are container queries, never window breakpoints, because
 the same feed sits in a wide overview and in a split pane. The activity feed
 puts the container on each row's content box (`WORK_ROW.container`, right of
@@ -660,10 +627,6 @@ drops the time gutter; the day and Now labels move beside the rail. Label segmen
 leading words and tokens whole ("Opened #612:") and only the last segment
 truncates. A row carries no hover hint on its right; the open target and the
 keys are read by screen readers (`aria-description`, `aria-keyshortcuts`).
-"Longer than usual" shows only on a running step, never on a finished one, and
-it is not a word in the row: the duration turns to the warning tone, the note
-leads its tooltip and screen readers hear it after the time, so it never pushes
-the model column.
 What leaves the row stays in the routing tooltip, which
 always reads the whole route ("Claude · Opus 5.5 · High"). The builder and the plan
 parts draw the same block through `RoutingModelBlock`, with no fill and no chip. Its words come from
