@@ -59,7 +59,7 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
   {
     id: 'ses-06',
     said: 'new session on ledger-core to add a CSV export',
-    commandId: 'session.start',
+    commandId: 'session.create',
     slots: ['project', 'goal'],
   },
   {
@@ -446,6 +446,46 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
   { id: 'ntf-02', said: 'delete all notifications', commandId: 'notifications.deleteAll' },
   { id: 'tsk-01', said: 'aggiorna le task', commandId: 'taskList.refresh' },
   { id: 'tsk-02', said: 'open task HAR-42', commandId: 'task.open', slots: ['task'] },
+  { id: 'cht-01', said: 'fissa la chat idee webhook', commandId: 'chat.pin', slots: ['chat'] },
+  {
+    id: 'cht-02',
+    said: 'archive the webhook ideas chat',
+    commandId: 'chat.archive',
+    slots: ['chat'],
+  },
+  { id: 'prt-01', said: 'ferma la porta 3000', commandId: 'port.stop', slots: ['port'] },
+  {
+    id: 'prt-02',
+    said: 'open port 5173 in the browser',
+    commandId: 'port.openInBrowser',
+    slots: ['port'],
+  },
+  {
+    id: 'trm-01',
+    said: 'mostra il terminale server',
+    commandId: 'terminal.showTab',
+    slots: ['tab'],
+  },
+  { id: 'trm-02', said: 'go to the tests terminal', commandId: 'terminal.showTab', slots: ['tab'] },
+  {
+    id: 'doc-01',
+    said: 'apri il report webhook retries',
+    commandId: 'artifact.open',
+    slots: ['artifact'],
+  },
+  {
+    id: 'doc-02',
+    said: 'delete the webhook retries document',
+    commandId: 'artifact.delete',
+    slots: ['artifact'],
+  },
+  {
+    id: 'mnt-01',
+    said: 'fai push del branch fix webhooks',
+    commandId: 'mount.push',
+    slots: ['mount'],
+  },
+  { id: 'mnt-02', said: 'push the fix webhooks branch', commandId: 'mount.push', slots: ['mount'] },
 ];
 
 export const COORDINATOR_PHRASES: ReadonlyArray<string> = [
@@ -461,4 +501,12 @@ export const COORDINATOR_PHRASES: ReadonlyArray<string> = [
   'mark everything as read',
   'pusha il branch e apri la PR',
   'archivia tutto quello che è in done',
+  'ferma tutte le porte e chiudi il terminale',
+  'stop every port',
+  'cancella tutti i documenti',
+  'delete the report and run the plan again',
+  'pusha tutti i branch',
+  'push the branch and merge it',
+  'archivia tutte le chat',
+  'pin the chat, then archive it',
 ];

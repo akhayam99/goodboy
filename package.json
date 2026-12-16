@@ -22,6 +22,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test --continue",
     "test:perf": "turbo run test:perf --continue",
+    "voice:eval": "VOICE_EVAL_LIVE=1 pnpm --filter @goodboy/desktop exec vitest run --project unit src/features/voice/voiceCoordinatorEval.live.test.ts --silent=false",
     "tauri:dev": "pnpm --filter @goodboy/desktop tauri:dev",
     "tauri:build": "pnpm --filter @goodboy/desktop tauri:build",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",

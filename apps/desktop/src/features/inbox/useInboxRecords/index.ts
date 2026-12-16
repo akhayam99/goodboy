@@ -148,6 +148,10 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
       })),
     });
   }, [noteTaskRecords, workspaceId, records, isLoading, failedKey]);
+  const publishInboxRecords = useAppStore((state) => state.publishInboxRecords);
+  useEffect(() => {
+    publishInboxRecords({ workspaceId, records });
+  }, [publishInboxRecords, workspaceId, records]);
   const connected = INBOX_PROVIDERS.filter((provider) => isTracked({ provider }));
   const noteToolUseCounts = useAppStore((state) => state.noteToolUseCounts);
   const settledKey = connected

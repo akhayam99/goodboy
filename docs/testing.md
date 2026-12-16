@@ -180,6 +180,14 @@ A recording is not a run of the provider CLI. The Lead system text and the messa
 
 To re-record, run `node scripts/lead-eval-dump.mjs <dir>`: it writes `<case>.system.txt`, `<case>.message.txt` and `<case>.sha256` for every case. Give each pair to a cheap model with no tools, save its final text over the recording and copy the hash, the model and the date into the manifest, and drop its `staleSince`. Re-record every case in one go after a change to the shared prompt. Never paste the hash from a failing run without re-recording: the hash only proves the prompt, the recording is what the eval reads. The typo scenario passes with one light writer or with an `edit` block, which the eval reads as the Lead doing the work itself: solo, no agent.
 
+## The voice eval has two layers
+
+`apps/desktop/src/__tests__/voice/eval/voice-eval.json` is the one source of the voice cases: the phrase, the language, the screen, the plan the voice must make and the risk. Every case uses mock names. A new command of the voice map brings one Italian and one English phrase to it, and `voiceEval.phrases.test.ts` fails without them.
+
+Layer one runs on every pull request and calls no model. `voiceEval.layerOne.test.ts` checks that each planned command is in the map with args of its schema, that no case states a risk the map holds lower, that the control words, the fast lane and the resolver agree with the case on the Northwind fixture, and that no confirm step runs before a yes. `voiceEval.followup.test.ts` plays each conversation turn by turn through the thread, with the coordinator mocked to return the expected plan. A command that the eval names and the map does not hold yet is listed in `PENDING_IN_MAP`, and the list only shrinks.
+
+Layer two calls the real provider CLI on the cheap model. Run `pnpm voice:eval` before a release that touches the voice map or the coordinator prompt. It prints the pass rate on cases whose commands are mapped, the confirm steps planned without a confirm, and the invented ids. It fails under 95 percent, with one unconfirmed confirm or with one invented id. No CI job runs it.
+
 ## Fake CLI binaries for the Rust spawn tests
 
 `apps/desktop/src-tauri/tests/fixtures/fake-cli/` holds POSIX `sh` scripts named `claude`, `codex`, `cursor-agent`, `agy`, `copilot` and `opencode`, plus `streams/` with one recorded output per provider. The Rust tests copy the folder to a temp dir with `FakeCli::stage(mode)` (`src/fake_cli.rs`) and start the copy through the real code: `spawn_one` in `turn.rs` for a turn, `run_planner` and `run_summarize` for the side jobs, `detect_binary_within` and the `check_*_auth_with` functions in `providers.rs` for detection and sign-in. The tests live in `src/turn/fake_cli_tests.rs`, `src/providers/fake_cli_tests.rs` and `src/providers/cli_args/fake_cli_tests.rs`, and run under plain `cargo test --locked`.

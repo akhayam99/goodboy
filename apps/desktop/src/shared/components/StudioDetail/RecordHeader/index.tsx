@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ResolvedFact } from '../../../detail-fields/factTypes';
 import { RecordFrameContext } from '../RecordFrameContext';
 import { RecordProperties } from '../RecordProperties';
@@ -21,6 +21,7 @@ import { NO_RECORD_VERBS, type RecordFrame, type RecordVerbs } from '../RecordAc
 import { ObjectOverflowMenu } from '../../../../features/actions/components/ObjectOverflowMenu';
 import { useObjectMenuTrigger } from '../../../../features/actions/useObjectMenuTrigger';
 import type { RecordActionTarget } from '../../../../features/actions/types';
+import { registerOpenRecord } from '../../../../features/actions/registerOpenRecord';
 
 const NO_FACTS: ReadonlyArray<ResolvedFact> = [];
 
@@ -86,6 +87,17 @@ export const RecordHeader = ({
   useEffect(() => {
     setArmedKey(null);
   }, [identifier]);
+
+  const latestTarget = useRef(target);
+  latestTarget.current = target;
+  useEffect(
+    () =>
+      registerOpenRecord({
+        key: `record-header:${identifier}`,
+        read: () => latestTarget.current,
+      }),
+    [identifier],
+  );
 
   return (
     <div data-slot="record-header" className="flex min-w-0 flex-col gap-2">

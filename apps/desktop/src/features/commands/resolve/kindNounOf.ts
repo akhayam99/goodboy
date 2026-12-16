@@ -26,6 +26,13 @@ const NOUNS: Readonly<Record<ObjectArgKind, string>> = {
   projectBranch: 'branch',
   reportAction: 'meeting action',
   thing: 'one',
+  artifact: 'document',
+  file: 'file',
+  chat: 'chat',
+  port: 'port',
+  mount: 'branch',
+  terminalTab: 'terminal',
+  record: 'issue',
   notification: 'notification',
   task: 'task',
 };

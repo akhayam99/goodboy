@@ -112,6 +112,9 @@ sha is compared with that checked file. What to run and when is in
 the rc on, and what the macOS pull request check does and does not prove, are
 in [ci/macos.md](ci/macos.md).
 
+A release that changes the voice command map or the coordinator prompt also
+runs `pnpm voice:eval` first ([release-command.md](release-command.md)).
+
 ## Signing and notarization
 
 The app is signed under the maintainer's **personal Apple Developer

@@ -22,6 +22,13 @@ export const OBJECT_ARG_KINDS = [
   'projectBranch',
   'reportAction',
   'thing',
+  'artifact',
+  'file',
+  'chat',
+  'port',
+  'mount',
+  'terminalTab',
+  'record',
   'notification',
   'task',
 ] as const satisfies ReadonlyArray<ArgKind>;
