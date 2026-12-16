@@ -115,7 +115,7 @@ const dragTo = async ({ x, y }: Pick<PointerParams, 'x' | 'y'>) => {
   await nextFrame();
 };
 
-const statusOf = (): string => document.querySelector('[data-dock-status]')?.textContent ?? '';
+const statusOf = (): string => document.querySelector('[data-drop-live]')?.textContent ?? '';
 
 afterEach(() => {
   cleanup();
