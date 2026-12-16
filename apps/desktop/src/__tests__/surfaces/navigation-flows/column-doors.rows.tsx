@@ -267,8 +267,8 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Go to Voice',
-    covers: ['palette:Voice'],
-    open: () => openPalette(/^Voice$/, 'voice control'),
+    covers: ['palette:Voice control'],
+    open: () => openPalette(/^Voice control$/, 'voice'),
     lands: () => studio('Voice control'),
   },
   {
