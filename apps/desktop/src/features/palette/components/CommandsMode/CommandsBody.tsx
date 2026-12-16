@@ -9,14 +9,10 @@ import {
   defaultCommandKey,
   flattenRows,
   type CommandRow,
-  type VoicePhraseOf,
 } from '../../commandList';
 import { levelListOf } from '../../levelListOf';
 import { ASK_KEYS, askEntries } from '../../sources/askEntries';
-import { voicePhraseEntry } from '../../sources/voicePhraseEntry';
-import { isAnswerablePhrase } from '../../../voice/isAnswerablePhrase';
-import { phraseKindOf } from '../../../voice/phraseKindOf';
-import { voicePortsOf } from '../../../voice/voicePortsOf';
+import { useVoicePhraseOf } from '../../hooks/useVoicePhraseOf';
 import { useAppStore } from '../../../../store';
 import { readFrecency, recordPaletteUse } from '../../frecencyStorage';
 import { useBrowserEntries } from '../../hooks/useBrowserEntries';
@@ -37,6 +33,7 @@ import { CommandsList } from './CommandsList';
 import { EntryPreview } from './EntryPreview';
 import { PreviewHints } from './PreviewHints';
 import { sessionIdOfScope } from './sessionIdOfScope';
+import { askSessionIdOf } from './askSessionIdOf';
 import { useIsScopeLoaded } from './useIsScopeLoaded';
 import { useCommandVerbs } from './useCommandVerbs';
 import { useScopeInfo } from './useScopeInfo';
@@ -70,7 +67,6 @@ export const CommandsBody = ({
   palette,
 }: Props) => {
   const env = useActionEnv({ origin: 'palette' });
-  const voicePorts = useMemo(() => voicePortsOf({ env }), [env]);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const listboxId = useId();
@@ -93,12 +89,7 @@ export const CommandsBody = ({
   );
   const entries = useCommandEntries();
   const needsYou = useNeedsYouEntries({ isScoped: scopeTarget !== null });
-  const askSessionId =
-    scopeTarget?.kind === 'session'
-      ? scopeTarget.sessionId
-      : parentTarget?.kind === 'session'
-        ? parentTarget.sessionId
-        : null;
+  const askSessionId = askSessionIdOf({ scopeTarget, parentTarget });
   const browser = useBrowserEntries({ query, scopeSessionId: askSessionId });
   const hasWorkspace = useAppStore((state) => state.currentWorkspaceId !== null);
   const isScopeLoaded = useIsScopeLoaded({ scopeSessionId });
@@ -169,26 +160,7 @@ export const CommandsBody = ({
     [askSessionId, browser.opens, hasWorkspace, query],
   );
 
-  const voicePhraseOf = useMemo<VoicePhraseOf | null>(
-    () =>
-      query.trim() === '' || parseQuery(query).prefix !== null
-        ? null
-        : ({ hasSearchResults, hasMatch }) => {
-            const read = phraseKindOf({ text: query, hasSearchResults, hasMatch });
-            if (read === null) {
-              return null;
-            }
-            const isAnswerable = isAnswerablePhrase({ text: query, commands: voicePorts.commands });
-            const kind = isAnswerable ? 'ask' : read.kind;
-            return {
-              strength: read.strength,
-              kind,
-              isAnswerable,
-              entry: voicePhraseEntry({ phrase: query, kind, ports: voicePorts }),
-            };
-          },
-    [query, voicePorts],
-  );
+  const voicePhraseOf = useVoicePhraseOf({ query, env });
 
   const builtSections = useMemo(
     () =>

@@ -280,12 +280,7 @@ export type * from './custom-provider';
 export type * from './acp-agent';
 export type * from './voice-history';
 export type * from './voice-thread';
-export type {
-  ProviderLifecycleAction,
-  ProviderLifecycleCommands,
-  ProviderPlatform,
-  ProviderPlatformCommands,
-} from './provider-commands';
+export type * from './provider-commands';
 export type { ProviderConnectCapability, ProviderConnectTier } from './provider-connect';
 export type { SessionProviderPreference, TurnProviderOverride } from './provider-preference';
 export type {

@@ -15,3 +15,4 @@ export const createInboxIndexSlice = ({ set }: SliceDeps) => ({
         : { inboxRecordIndex: { ...state.inboxRecordIndex, [workspaceId]: records } },
     ),
 });
+export { inboxIndexInitialState } from './state';

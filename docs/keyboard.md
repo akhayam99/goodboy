@@ -5,7 +5,8 @@
 > ([features/keyboard.md](features/keyboard.md)).
 
 Every chord is an entry of the shortcut registry (`shared/keyboard/registry.ts`,
-with the window keys in `windowShortcuts.ts`) and runs through the shared
+with the window keys in `windowShortcuts.ts` and the workspace keys in
+`workspaceShortcuts.ts`) and runs through the shared
 dispatcher.
 
 ## Contextual handlers
