@@ -50,4 +50,10 @@ describe('childRoutingRefusal', () => {
     expect(writer).toContain('Cursor: cannot be confined to a worktree, so it never writes code');
     expect(reader).not.toContain('cannot be confined');
   });
+
+  it('says why the git agent does not run on Codex', () => {
+    const message = childRoutingRefusal({ ...BASE, role: 'git', connected: ['codex'] });
+
+    expect(message).toContain('Codex: cannot limit its shell to git commands');
+  });
 });

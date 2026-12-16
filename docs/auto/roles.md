@@ -146,13 +146,18 @@ It writes two marked host actions, and Goodboy performs them through the mount's
 credential (GitHub first; GitLab and Bitbucket report them as unsupported). A scribe's marked actions and the
 Git agent's are separate: each role runs only its own.
 
+The Git agent runs only on Claude, the one CLI whose shell can be limited to git commands. Another
+provider would start it read-only, so the routing leaves it out with the reason "cannot limit its
+shell to git commands", and the spawn refuses it there too.
+
 - `<<pr-retarget base="main">><</pr-retarget>>` changes the base of the pull request on the mount. A base that
   already is the target reports `already`, so a retry does nothing. The old base is kept and the change shows an
   **Undo** that puts it back only while the new base is still in place.
 - `<<branch-delete name="old-branch">><</branch-delete>>` never deletes at once. The host refuses it for the default
   branch and while an open pull request uses the branch as its head or base, and the message tells the Lead to
   retarget first. Otherwise it raises a `branch_delete` ask (Delete / Keep it) that says it can't be undone.
-  Allow deletes the branch and a failure keeps the ask, so it can be retried.
+  Allow claims the ask first and deletes after it, so a Stop that lands before deletes nothing, and a failure
+  puts the ask back, so it can be retried.
 
 A branch name is checked (`isHostBranchName`) in the marker, in the host call and in the `gh` allowlist
 (`api-pull-base`, `api-branch-delete`), so a hostile name never reaches the host. m263 widens the role CHECK of

@@ -230,6 +230,7 @@ export {
   isAutoChildProvider,
   isAutoProviderResuming,
   isAutoOwnProvider,
+  isAutoGitUnconfined,
   isAutoWriterUnconfined,
 } from './providers';
 
