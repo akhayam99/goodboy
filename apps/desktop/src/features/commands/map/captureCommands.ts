@@ -15,7 +15,7 @@ export const CAPTURE_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     unchanged: 'The line was not snoozed.',
     phrases: {
       it: ["posticipa il promemoria di un'ora", "rimanda di un'ora"],
-      en: ['snooze the reminder for an hour', 'remind me in an hour'],
+      en: ['snooze this capture line for an hour', 'remind me in an hour'],
       es: ['pospón el recordatorio una hora'],
       fr: ["reporte le rappel d'une heure"],
       de: ['verschiebe die Erinnerung um eine Stunde'],
@@ -30,7 +30,7 @@ export const CAPTURE_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     restoredText: 'Snooze undone',
     unchanged: 'The line was not snoozed.',
     phrases: {
-      it: ['rimanda il promemoria a domani', 'posticipa a domani mattina'],
+      it: ['rimanda questa nota a domani', 'posticipa a domani mattina'],
       en: ['snooze the reminder to tomorrow', 'push it to tomorrow morning'],
       es: ['pospón el recordatorio a mañana'],
       fr: ['reporte le rappel à demain'],

@@ -18,6 +18,7 @@ import { WORK_SURFACE_COMMANDS } from './workSurfaceCommands';
 import { CHAT_COMMANDS } from './chatCommands';
 import { PORT_COMMANDS } from './portCommands';
 import { MOUNT_COMMANDS } from './mountCommands';
+import { WORK_BOARD_COMMANDS } from './workBoardCommands';
 import { WORKTREE_COMMANDS } from './worktreeCommands';
 
 export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
@@ -41,4 +42,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...CHAT_COMMANDS,
   ...PORT_COMMANDS,
   ...MOUNT_COMMANDS,
+  ...WORK_BOARD_COMMANDS,
 ];

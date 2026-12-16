@@ -32,6 +32,8 @@ const NOUNS: Readonly<Record<ObjectArgKind, string>> = {
   mount: 'branch',
   terminalTab: 'terminal',
   record: 'issue',
+  notification: 'notification',
+  task: 'task',
 };
 
 export const kindNounOf = ({ kind }: Params): string => NOUNS[kind];

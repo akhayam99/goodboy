@@ -27,6 +27,8 @@ export type ArgKind =
   | 'terminalTab'
   | 'record'
   | 'file'
+  | 'notification'
+  | 'task'
   | 'text'
   | 'number'
   | 'money'

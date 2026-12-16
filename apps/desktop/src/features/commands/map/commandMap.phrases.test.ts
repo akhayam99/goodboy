@@ -178,6 +178,8 @@ describe('every command of the map', () => {
         'chats',
         'ports',
         'branches',
+        'calendar',
+        'notifications',
       ]),
     );
   });
