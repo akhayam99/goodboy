@@ -211,7 +211,7 @@ describe('a pane drag that goes wrong', () => {
     });
 
     expect(paneDragStore.get()?.cells).toEqual([]);
-    expect(paneDragStore.get()?.spots).toEqual([]);
+    expect(paneDragStore.get()?.marks).toEqual([]);
   });
 
   it('ends with no write when the dragged session closed', async () => {

@@ -14,7 +14,7 @@ const viewOf = (landing: PaneDragView['landing']): PaneDragView => ({
     { id: 'a', rect: LEFT },
     { id: 'b', rect: RIGHT },
   ],
-  spots: [],
+  marks: [],
   zone: null,
   landing,
   isDropping: false,
