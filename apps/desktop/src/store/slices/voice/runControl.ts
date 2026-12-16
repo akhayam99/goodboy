@@ -24,7 +24,7 @@ type VerdictParams = {
   readonly isRan: boolean;
 };
 
-const verdictOf = ({ isRan }: VerdictParams): ControlVerdict => (isRan ? 'ran' : 'none');
+const controlVerdictOf = ({ isRan }: VerdictParams): ControlVerdict => (isRan ? 'ran' : 'none');
 
 export const runControl =
   ({ set, get }: Deps) =>
@@ -87,7 +87,7 @@ export const runControl =
       const workspaceId = ports.readWorkspace();
       return workspaceId === null
         ? 'none'
-        : verdictOf({ isRan: await get().startVoiceTopic({ workspaceId }) });
+        : controlVerdictOf({ isRan: await get().startVoiceTopic({ workspaceId }) });
     }
     const entry = get().voiceHistory.find(
       (candidate) =>

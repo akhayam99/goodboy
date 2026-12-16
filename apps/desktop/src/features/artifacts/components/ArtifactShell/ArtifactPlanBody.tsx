@@ -5,7 +5,7 @@ import { dropLeadingTitleHeading } from '../../../../shared/utils/dropLeadingTit
 import { dropPartsSection } from '../../../plans/dropPartsSection';
 import { splitPlanBody } from '../../../plans/splitPlanBody';
 import { PlanParts } from '../../../plans/components/PlanParts';
-import type { PlanPartRow } from '../../../plans/components/PlanParts/planPartRows';
+import type { PlanPartRow } from '../../../plans/planPartRows';
 import { PartCommentFrame } from '../PlanComments/PartCommentFrame';
 import { PlanCommentsProvider } from '../PlanComments/PlanCommentsProvider';
 import { PlanProse } from '../PlanComments/PlanProse';

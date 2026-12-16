@@ -8,7 +8,7 @@ import type { AppStore } from '../../store/store';
 import type { WorktreeActionTarget } from '../actions/types';
 import { openFolder } from '../open/openFolder';
 import { terminalsInFolder } from '../terminal/terminalsInFolder';
-import { folderRemoveCopyOf } from './components/StoragePage/folderRemoveCopyOf';
+import { folderRemoveCopyOf } from './folderRemoveCopyOf';
 import { worktreeRemoveIntentOf } from './worktreeRemoveIntentOf';
 
 type Params = {

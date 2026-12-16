@@ -1,5 +1,5 @@
-import { CONTEXT_SECTION_SLOT } from '../../session/components/ContextDrawer/contextSectionSlots';
-import { CONTEXT_SECTION_LABEL } from '../../session/components/ContextDrawer/contextSections';
+import { CONTEXT_SECTION_SLOT } from '../../session/contextSectionSlots';
+import { CONTEXT_SECTION_LABEL } from '../../session/contextSections';
 import type { AppStore } from '../../../store/store';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';

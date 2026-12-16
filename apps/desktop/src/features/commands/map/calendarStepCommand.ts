@@ -21,7 +21,7 @@ type SpanParams = {
   readonly state: AppStore;
 };
 
-const spanOf = ({ state }: SpanParams) => {
+const calendarSpanOf = ({ state }: SpanParams) => {
   const workspaceId = state.currentWorkspaceId;
   return parseCalendarSpan({
     raw: workspaceId === null ? undefined : state.workspaceValues[workspaceId]?.[CALENDAR_SPAN_KEY],
@@ -42,12 +42,12 @@ export const calendarStepCommand = ({ id, direction, phrases }: Params): AnyVoic
       pre: ({ state }) =>
         state.currentWorkspaceId === null ? { reason: 'Open a workspace first.' } : null,
       describe: ({ state }) => {
-        const unit = spanOf({ state }) === 'day' ? 'day' : 'week';
+        const unit = calendarSpanOf({ state }) === 'day' ? 'day' : 'week';
         return direction === 1 ? `Show the next ${unit}` : `Show the previous ${unit}`;
       },
       run: async ({ env }) => {
         const state = env.getState();
-        const span = spanOf({ state });
+        const span = calendarSpanOf({ state });
         showCalendarFirst({ state });
         stepShownDay({
           days: calendarStepDaysOf({ shown: env.getState().calendarDaysShown, span }),

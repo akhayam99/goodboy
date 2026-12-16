@@ -25,3 +25,4 @@ export const createOutputHandoffsSlice = ({ set }: SliceDeps): OutputHandoffsSli
       return { outputHandoffs: { ...state.outputHandoffs, [agentId]: rest } };
     }),
 });
+export { outputHandoffsInitialState } from './state';

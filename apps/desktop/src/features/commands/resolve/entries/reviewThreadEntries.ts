@@ -12,7 +12,7 @@ type PathParams = {
 
 const LABEL_LENGTH = 120;
 
-const fileOf = ({ path }: PathParams): ReadonlyArray<string> => {
+const pathPartsOf = ({ path }: PathParams): ReadonlyArray<string> => {
   if (path === null) {
     return [];
   }
@@ -33,7 +33,7 @@ export const reviewThreadEntries = ({ state }: Params): ReadonlyArray<IndexEntry
         return {
           value: row.thread.threadId,
           label: body.slice(0, LABEL_LENGTH),
-          secondary: [...fileOf({ path }), ...(author === null ? [] : [author])],
+          secondary: [...pathPartsOf({ path }), ...(author === null ? [] : [author])],
           detail: note?.location ?? path,
           sessionId: session.id,
           projectId: null,

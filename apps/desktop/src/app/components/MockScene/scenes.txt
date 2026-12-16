@@ -913,6 +913,9 @@ voice-answer-checks
 voice-answer-list
 voice-answer-stale
 voice-answer-status
+voice-answer-status-light
+voice-answer-tracker
+voice-answer-tracker-light
 voice-anywhere-confirm
 voice-anywhere-failed
 voice-anywhere-listening
@@ -920,6 +923,7 @@ voice-anywhere-result
 voice-blocked
 voice-clarify
 voice-confirm
+voice-confirm-light
 voice-done
 voice-downloading
 voice-failed
@@ -928,6 +932,8 @@ voice-idle
 voice-language
 voice-listening
 voice-running
+voice-topics
+voice-topics-light
 voice-typed
 voice-understood
 voice-undone

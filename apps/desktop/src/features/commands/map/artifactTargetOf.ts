@@ -2,6 +2,7 @@ import type { SessionId } from '@goodboy/types';
 import type { ArtifactActionTarget } from '../../actions/types';
 import { buildArtifactListRows } from '../../artifacts/artifactListRows';
 import { askingAgentIdsOf } from '../../plans/askingAgentIdsOf';
+import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { AppStore } from '../../../store/store';
 
 type Params = {
@@ -13,12 +14,20 @@ type RunningParams = Params & {
   readonly sessionId: SessionId;
 };
 
-const ownerOf = ({ state, artifactId }: Params): SessionId | null =>
-  state.sessions.find(
-    (session) =>
-      (state.sessionArtifacts[session.id] ?? []).some((artifact) => artifact.id === artifactId) ||
-      (state.sessionPlans[session.id] ?? []).some((plan) => plan.id === artifactId),
-  )?.id ?? null;
+const artifactOwnerOf = ({ state, artifactId }: Params): SessionId | null => {
+  const holders: ReadonlyArray<{ readonly id: string; readonly ids: ReadonlyArray<string> }> = [
+    ...Object.entries(state.sessionArtifacts).map(([id, items]) => ({
+      id,
+      ids: items.map((item) => String(item.id)),
+    })),
+    ...Object.entries(state.sessionPlans).map(([id, items]) => ({
+      id,
+      ids: items.map((item) => String(item.id)),
+    })),
+  ];
+  const owner = holders.find((holder) => holder.ids.includes(artifactId));
+  return sessionById(state.sessions, owner?.id)?.id ?? null;
+};
 
 const isRunningOf = ({ state, artifactId, sessionId }: RunningParams): boolean => {
   const questions = state.sessionOpenQuestions[sessionId] ?? [];
@@ -37,7 +46,7 @@ const isRunningOf = ({ state, artifactId, sessionId }: RunningParams): boolean =
 };
 
 export const artifactTargetOf = ({ state, artifactId }: Params): ArtifactActionTarget | null => {
-  const sessionId = ownerOf({ state, artifactId });
+  const sessionId = artifactOwnerOf({ state, artifactId });
   if (sessionId === null) {
     return null;
   }

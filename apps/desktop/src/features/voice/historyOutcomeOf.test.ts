@@ -27,7 +27,7 @@ const ARCHIVE_UNDONE = stepOf({
 const MERGE_DONE = stepOf({ index: 0, commandId: 'pullRequest.merge', keptNoun: 'merge' });
 
 describe('historyOutcomeOf', () => {
-  it('says what cannot be undone once a plan is done', () => {
+  it('says what stays done once a plan is done', () => {
     const steps = [
       MERGE_DONE,
       stepOf({
@@ -37,7 +37,7 @@ describe('historyOutcomeOf', () => {
       }),
     ];
     expect(historyOutcomeOf({ status: 'done', steps })).toBe(
-      '2 steps done · Merge cannot be undone',
+      "2 steps done · Merge can't be undone",
     );
   });
 

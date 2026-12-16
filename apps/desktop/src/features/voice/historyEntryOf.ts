@@ -13,7 +13,7 @@ type PlanParams = {
   readonly plan: Plan;
 };
 
-const statusOf = ({ plan }: PlanParams): VoiceHistoryStatus => {
+const historyStatusOf = ({ plan }: PlanParams): VoiceHistoryStatus => {
   if (plan.status === 'running' || plan.status === 'needs') {
     return 'running';
   }
@@ -39,7 +39,7 @@ export const historyEntryOf = ({ plan, createdAt }: Params): VoiceHistoryEntry =
     ...(step.restoredText === undefined ? {} : { restoredText: step.restoredText }),
     ...(step.keptNoun === undefined ? {} : { keptNoun: step.keptNoun }),
   }));
-  const status = statusOf({ plan });
+  const status = historyStatusOf({ plan });
   const headline = status === 'done' ? answerOfPlan({ plan })?.answer.headline : undefined;
   return {
     id: plan.id,

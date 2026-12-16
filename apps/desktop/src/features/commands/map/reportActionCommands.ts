@@ -23,7 +23,7 @@ type FindParams = {
   readonly key: string;
 };
 
-const GONE = 'That meeting action is not on the open report any more.';
+const GONE = "That meeting action isn't on the open report any more.";
 
 const NO_WORKSPACE = 'Open a workspace first, then say it again.';
 

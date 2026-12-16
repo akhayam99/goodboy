@@ -118,7 +118,7 @@ export const SUGGESTION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
       en: ['not now', 'put this step aside'],
     },
     actOf: ({ move }) => move.notNow,
-    unavailable: () => 'This step cannot be put aside.',
+    unavailable: () => "This step can't be put aside.",
   }),
   moveCommand({
     id: 'suggestion.talkWithAuto',
@@ -131,6 +131,6 @@ export const SUGGESTION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
       en: ['discuss it with the Lead', 'talk this step through with the Lead'],
     },
     actOf: ({ move }) => move.discuss,
-    unavailable: () => 'The Lead cannot take this step.',
+    unavailable: () => "The Lead can't take this step.",
   }),
 ];

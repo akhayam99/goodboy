@@ -54,7 +54,7 @@ const unfence = ({ text }: TextParams): string => {
   return body.slice(0, end);
 };
 
-const clip = ({ text }: TextParams): string => {
+const summaryLineOf = ({ text }: TextParams): string => {
   const flat = unfence({ text }).split(/\s+/).join(' ').trim();
   const unquoted =
     flat.length > 1 && flat.startsWith('"') && flat.endsWith('"') ? flat.slice(1, -1) : flat;
@@ -67,7 +67,9 @@ const clip = ({ text }: TextParams): string => {
 };
 
 export const foldVoiceSummary = async ({ summary, turns, complete }: Params): Promise<string> => {
-  const text = clip({ text: await complete({ prompt: foldPromptOf({ summary, turns }) }) });
+  const text = summaryLineOf({
+    text: await complete({ prompt: foldPromptOf({ summary, turns }) }),
+  });
   if (text === '') {
     throw new Error('The model gave an empty summary.');
   }

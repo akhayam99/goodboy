@@ -17,7 +17,7 @@ type CommandParams = {
   readonly command: AnyVoiceCommand;
 };
 
-const shapeOf = ({ spec }: SpecParams): VoiceArgShape => {
+const argShapeOf = ({ spec }: SpecParams): VoiceArgShape => {
   if ((spec.choices ?? []).length > 0) {
     return 'choice';
   }
@@ -43,7 +43,7 @@ export const voiceCatalogOf = ({ commands }: Params): ReadonlyArray<VoiceCatalog
       args: Object.entries(command.args).map(([name, spec]) => ({
         name,
         kind: spec.kind,
-        shape: shapeOf({ spec }),
+        shape: argShapeOf({ spec }),
         isOptional: spec.isOptional === true || spec.isScreenDefault === true,
         choices: spec.choices ?? [],
         choiceLabels: choiceEntries({ choices: spec.choices ?? [] }).map((entry) => entry.label),

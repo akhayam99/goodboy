@@ -1,4 +1,4 @@
-import { canTestConnection } from '../../providers/components/ProviderStudio/ProviderPage/AccountGroup/ConnectionTest/canTestConnection';
+import { canTestConnection } from '../../providers/canTestConnection';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import type { ProviderArg } from './providerArg';

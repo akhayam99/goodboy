@@ -75,7 +75,7 @@ type WordsParams = {
   readonly text: string;
 };
 
-const wordsOf = ({ text }: WordsParams): ReadonlyArray<string> =>
+const phraseWordsOf = ({ text }: WordsParams): ReadonlyArray<string> =>
   text
     .trim()
     .toLowerCase()
@@ -87,7 +87,7 @@ export const phraseKindOf = ({
   hasSearchResults,
   hasMatch = false,
 }: Params): PhraseRead | null => {
-  const words = wordsOf({ text });
+  const words = phraseWordsOf({ text });
   const first = words[0];
   if (first === undefined || words.length < 2) {
     return null;

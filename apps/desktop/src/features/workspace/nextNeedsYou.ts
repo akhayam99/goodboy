@@ -5,10 +5,10 @@ import type {
   SessionStage,
   SessionViewPrefs,
 } from '@goodboy/types';
-import type { AppStore } from '../../../../store/store';
-import { sessionMatchesProjectFilter } from '../../../../store/slices/sessionFilters/sessionMatchesProjectFilter';
-import { sortAndGroupSessions } from '../../../../store/slices/session-view/sortAndGroupSessions';
-import { stageInfoOf } from '../../../../store/slices/session-view/stageInfoOf';
+import type { AppStore } from '../../store/store';
+import { sessionMatchesProjectFilter } from '../../store/slices/sessionFilters/sessionMatchesProjectFilter';
+import { sortAndGroupSessions } from '../../store/slices/session-view/sortAndGroupSessions';
+import { stageInfoOf } from '../../store/slices/session-view/stageInfoOf';
 
 type Params = {
   readonly state: AppStore;

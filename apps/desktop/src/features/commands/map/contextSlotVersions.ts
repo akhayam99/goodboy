@@ -1,4 +1,4 @@
-import { CONTEXT_SECTION_LABEL } from '../../session/components/ContextDrawer/contextSections';
+import { CONTEXT_SECTION_LABEL } from '../../session/contextSections';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { CONTEXT_SLOT_SECTIONS, type ContextSlotArgs } from './contextSlotArgs';

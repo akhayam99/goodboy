@@ -19,7 +19,7 @@ type LevelParams = {
   readonly level: string;
 };
 
-const effortOf = ({ level }: LevelParams): EffortLevel | null =>
+const spokenEffortOf = ({ level }: LevelParams): EffortLevel | null =>
   isEffortLevel(level) ? level : null;
 
 export const SESSION_EFFORT: AnyVoiceCommand = commandFromStoreWrite<EffortArgs>({
@@ -43,7 +43,7 @@ export const SESSION_EFFORT: AnyVoiceCommand = commandFromStoreWrite<EffortArgs>
       if (sessionById(state.sessions, args.session) === undefined) {
         return { reason: GONE };
       }
-      return LEVELS.includes(args.level) ? null : { reason: 'That effort level is not offered.' };
+      return LEVELS.includes(args.level) ? null : { reason: "That effort level isn't offered." };
     },
     describe: ({ args, state }) => {
       const label = sessionLabelOf({ state, sessionId: args.session });
@@ -59,7 +59,9 @@ export const SESSION_EFFORT: AnyVoiceCommand = commandFromStoreWrite<EffortArgs>
       }
       const previous = session.effort ?? DEFAULT_LEVEL;
       try {
-        await state.setSessionConfig(args.session, { effort: effortOf({ level: args.level }) });
+        await state.setSessionConfig(args.session, {
+          effort: spokenEffortOf({ level: args.level }),
+        });
       } catch {
         return { isOk: false, reason: "Couldn't change the effort." };
       }

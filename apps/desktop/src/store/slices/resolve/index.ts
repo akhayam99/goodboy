@@ -330,3 +330,4 @@ export const createResolveSlice = ({ set, get }: SliceParams): ResolveActions =>
       }),
   };
 };
+export { resolveInitialState } from './state';

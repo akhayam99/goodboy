@@ -14,7 +14,7 @@ type TimeParams = {
   readonly iso: string | null | undefined;
 };
 
-const timeOf = ({ iso }: TimeParams): number | null => {
+const epochOf = ({ iso }: TimeParams): number | null => {
   const at = iso == null ? Number.NaN : Date.parse(iso);
   return Number.isFinite(at) ? at : null;
 };
@@ -28,6 +28,6 @@ export const pullRequestReadOf = ({ state, sessionId }: Params): PullRequestRead
   return prReadOf({
     pr,
     runs: checksRunsOf({ pr, detail: github?.detail ?? null }),
-    fetchedAt: timeOf({ iso: github?.detailFetchedAt ?? github?.fetchedAt }),
+    fetchedAt: epochOf({ iso: github?.detailFetchedAt ?? github?.fetchedAt }),
   });
 };

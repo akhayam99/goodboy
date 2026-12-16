@@ -1,5 +1,5 @@
 import type { SlotKey } from '@goodboy/core/context';
-import type { ContextDrawerSection } from '../../../../store/slices/drawer/state';
+import type { ContextDrawerSection } from '../../store/slices/drawer/state';
 
 type ContextSlotSection = Exclude<ContextDrawerSection, 'explanations'>;
 

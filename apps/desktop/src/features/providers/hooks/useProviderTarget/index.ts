@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { PROVIDER_CONNECT_CAPABILITIES, canLogout, isApiProvider } from '@goodboy/core/providers';
 import { useAppStore } from '../../../../store';
 import type { ProviderActionTarget } from '../../../actions/types';
-import { canTestConnection } from '../../components/ProviderStudio/ProviderPage/AccountGroup/ConnectionTest/canTestConnection';
+import { canTestConnection } from '../../canTestConnection';
 import type { ProviderDisplayInfo } from '../../providers';
 
 type Params = {

@@ -29,7 +29,7 @@ type DerivedParams = EntryParams & {
   readonly kind: ObjectArgKind;
 };
 
-const entryOf = ({ ref, state, now }: EntryParams): IndexEntry | null => {
+const focusEntryOf = ({ ref, state, now }: EntryParams): IndexEntry | null => {
   const kind = OBJECT_ARG_KINDS.find((candidate) => candidate === ref.kind);
   if (kind === undefined) {
     return null;
@@ -42,7 +42,7 @@ const entryOf = ({ ref, state, now }: EntryParams): IndexEntry | null => {
 };
 
 const derivedOf = ({ kind, ref, state, now }: DerivedParams): ResolvedValue | null => {
-  const sessionId = entryOf({ ref, state, now })?.sessionId ?? null;
+  const sessionId = focusEntryOf({ ref, state, now })?.sessionId ?? null;
   if (sessionId === null) {
     return null;
   }
@@ -90,7 +90,7 @@ export const focusValueOf = ({ kind, focus, state, now }: Params): ResolvedValue
     if (ref.kind !== kind) {
       continue;
     }
-    const entry = entryOf({ ref, state, now });
+    const entry = focusEntryOf({ ref, state, now });
     if (entry !== null) {
       return entry.value;
     }

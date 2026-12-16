@@ -8,6 +8,7 @@ import {
   Undo2,
   type IconGlyph,
 } from '@goodboy/ui/icons';
+import { ICON_SIZE } from '@goodboy/ui';
 import type { StepStatus } from '../../../commands/plan';
 import { stepLookOf } from '../../stepLookOf';
 
@@ -30,7 +31,7 @@ export const StepGlyph = ({ status }: Props) => {
   const look = stepLookOf({ status });
   return (
     <span role="img" aria-label={look.word} className={`flex size-4 shrink-0 ${look.className}`}>
-      <Glyph size={16} aria-hidden />
+      <Glyph size={ICON_SIZE.notice} aria-hidden />
     </span>
   );
 };

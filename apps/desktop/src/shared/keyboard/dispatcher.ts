@@ -4,6 +4,7 @@ import { isTerminalFocused } from './isTerminalFocused';
 import { isTextEntryTarget, isTypingTarget } from './isTypingTarget';
 import { typedKeyOf } from './typedKeyOf';
 import { SHORTCUTS, platformCombo, type ShortcutEntry, type ShortcutId } from './registry';
+import type { ShortcutScope } from './shortcutScopes';
 
 type Parsed = {
   readonly code: string;
@@ -95,6 +96,20 @@ type KeyUpParams = {
 const holds = new Map<ShortcutId, Hold>();
 let listening = false;
 
+const LAYER_SCOPES: ReadonlySet<ShortcutScope> = new Set<ShortcutScope>(['voiceCard']);
+
+type RankParams = {
+  readonly id: ShortcutId;
+};
+
+const precedenceOf = ({ id }: RankParams): number => {
+  const entry: ShortcutEntry = SHORTCUTS[id];
+  if (entry.scope === undefined) {
+    return 0;
+  }
+  return LAYER_SCOPES.has(entry.scope) ? 2 : 1;
+};
+
 const isPlainKey = (entry: ShortcutEntry): boolean => {
   const parsed = parseCombo(platformCombo({ entry }));
   return !parsed.meta && !parsed.ctrl && !parsed.alt && !parsed.shift;
@@ -169,8 +184,7 @@ const onKeyDown = (event: KeyboardEvent): void => {
     return;
   }
   const ordered = [...registrations.values()].sort(
-    (first, second) =>
-      Number('scope' in SHORTCUTS[second.id]) - Number('scope' in SHORTCUTS[first.id]),
+    (first, second) => precedenceOf({ id: second.id }) - precedenceOf({ id: first.id }),
   );
   for (const registration of ordered) {
     const entry: ShortcutEntry = SHORTCUTS[registration.id];

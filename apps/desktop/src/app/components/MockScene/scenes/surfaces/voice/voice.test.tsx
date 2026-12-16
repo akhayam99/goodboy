@@ -57,7 +57,7 @@ const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['voice-clarify', 'Which webhook session?'],
   ['voice-confirm', 'Press Enter. Esc cancels.'],
   ['voice-running', 'Step 2 of 2'],
-  ['voice-done', '2 steps done · Merge cannot be undone'],
+  ['voice-done', "2 steps done · Merge can't be undone"],
   ['voice-undone', 'Session restored · The merge stays'],
   ['voice-failed', 'Checks are still running on payments-api#318.'],
   ['voice-history', '“archive the finished notify-relay sessions”'],

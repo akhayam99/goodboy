@@ -1,8 +1,8 @@
 import { dismissTopEscapeLayer } from '@goodboy/ui';
-import { isOverlayOpen } from '../../../shared/keyboard/isOverlayOpen';
-import { useAppStore } from '../../../store';
-import { selectDrawerPanel } from '../../../store/slices/drawer/selectDrawerPanel';
-import { captureLocation } from '../../../store/slices/navigation/captureLocation';
+import { isOverlayOpen } from './isOverlayOpen';
+import { useAppStore } from '../../store';
+import { selectDrawerPanel } from '../../store/slices/drawer/selectDrawerPanel';
+import { captureLocation } from '../../store/slices/navigation/captureLocation';
 
 type Params = Record<never, never>;
 

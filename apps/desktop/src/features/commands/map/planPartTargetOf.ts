@@ -1,5 +1,6 @@
 import type { PlanPartActionTarget } from '../../actions/types';
-import { planPartRows } from '../../plans/components/PlanParts/planPartRows';
+import { planPartRows } from '../../plans/planPartRows';
+import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { AppStore } from '../../../store/store';
 
 type Params = {
@@ -16,7 +17,7 @@ export const planPartTargetOf = ({ state, planId, part }: Params): PlanPartActio
     if (plan === undefined) {
       continue;
     }
-    const session = state.sessions.find((candidate) => candidate.id === sessionId);
+    const session = sessionById(state.sessions, sessionId);
     if (session === undefined) {
       return null;
     }

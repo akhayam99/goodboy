@@ -1,4 +1,4 @@
-import { goUp } from '../../../app/hooks/useAppShortcuts/goUp';
+import { goUp } from '../../../shared/keyboard/goUp';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 
@@ -15,7 +15,7 @@ export const NAV_UP: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
     undo: 'none',
     phrases: {
       it: ['sali di un livello', 'torna alla pagina sopra'],
-      en: ['go up a level', 'go to the page above'],
+      en: ['go up a level', 'go to the parent page'],
     },
     pre: () => null,
     describe: () => 'Go up a level',

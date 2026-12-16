@@ -48,7 +48,7 @@ const GUESS_QUESTION = 'Run this?';
 
 const NO_RISK_CONFIRMED = 'A confirm command can only run after an explicit confirm.';
 
-const verbOf = ({ command }: CommandParams): string => {
+const confirmVerbOf = ({ command }: CommandParams): string => {
   if (command.verb !== undefined) {
     return command.verb;
   }
@@ -189,11 +189,11 @@ const gateStep = ({
   const isGuessedChange =
     state.voicePlan?.id === planId && state.voicePlan.isGuessed === true && risk !== 'read';
   const guessPrompt = isGuessedChange
-    ? { text: GUESS_QUESTION, verb: verbOf({ command }), isGuess: true }
+    ? { text: GUESS_QUESTION, verb: confirmVerbOf({ command }), isGuess: true }
     : null;
   const prompt =
     risk === 'confirm'
-      ? { text, verb: verbOf({ command }) }
+      ? { text, verb: confirmVerbOf({ command }) }
       : (command.confirmNow?.({ args, state }) ?? guessPrompt);
   if (prompt === null || step.isConfirmed) {
     patchStep({ set, planId, index, patch: { describe: text } });

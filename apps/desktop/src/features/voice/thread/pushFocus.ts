@@ -10,13 +10,13 @@ type RefParams = {
   readonly ref: VoiceFocusRef;
 };
 
-const keyOf = ({ ref }: RefParams): string => `${ref.kind}:${ref.id}`;
+const refKeyOf = ({ ref }: RefParams): string => `${ref.kind}:${ref.id}`;
 
 export const pushFocus = ({ focus, refs }: Params): ReadonlyArray<VoiceFocusRef> => {
   const seen = new Set<string>();
   return [...refs, ...focus]
     .filter((ref) => {
-      const key = keyOf({ ref });
+      const key = refKeyOf({ ref });
       if (seen.has(key)) {
         return false;
       }

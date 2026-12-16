@@ -37,7 +37,7 @@ export const WORK_SURFACE_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     }),
     phrases: {
       it: ['togli payments-api dalla sessione', 'stacca il progetto dalla sessione'],
-      en: ['remove payments-api from the session', 'detach the project from this session'],
+      en: ['take payments-api out of the session', 'detach the project from this session'],
       es: ['quita payments-api de la sesión'],
       fr: ['retire payments-api de la session'],
       de: ['entferne payments-api aus der Sitzung'],

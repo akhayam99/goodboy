@@ -24,7 +24,7 @@ type Params = {
   readonly isOnBranchPage?: boolean;
 };
 
-const NOT_READ = 'The branch status is not read yet. Open its changes and say it again.';
+const NOT_READ = "The branch status isn't read yet. Open its changes and say it again.";
 
 export const diffActionCommand = ({
   actionId,

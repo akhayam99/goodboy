@@ -19,7 +19,7 @@ type NameParams = {
   readonly path: string;
 };
 
-const nameOf = ({ path }: NameParams): string =>
+const lastSegmentOf = ({ path }: NameParams): string =>
   path
     .split(/[\\/]/)
     .filter((part) => part !== '')
@@ -48,7 +48,7 @@ export const exploreFilesOf = ({ state }: Params): ReadonlyArray<ExploreFileFoun
         sessionId: session.id,
         sessionDir: mount.worktreePath,
         entry: {
-          name: nameOf({ path: mount.worktreePath }),
+          name: lastSegmentOf({ path: mount.worktreePath }),
           relPath: '',
           isDir: true,
           sizeBytes: null,

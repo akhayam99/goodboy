@@ -9,7 +9,7 @@ type LostParams = {
   readonly active: Element | null;
 };
 
-const isFocusLost = ({ active }: LostParams): boolean =>
+const isCardFocusLost = ({ active }: LostParams): boolean =>
   active === null || active === document.body || !active.isConnected;
 
 export const useCardFocusReturn = (): CardFocus => {
@@ -17,7 +17,7 @@ export const useCardFocusReturn = (): CardFocus => {
 
   useEffect(() => {
     const before = beforeRef.current;
-    if (before === null || !isFocusLost({ active: document.activeElement })) {
+    if (before === null || !isCardFocusLost({ active: document.activeElement })) {
       return;
     }
     beforeRef.current = null;

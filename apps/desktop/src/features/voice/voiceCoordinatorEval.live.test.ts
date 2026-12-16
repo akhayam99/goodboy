@@ -19,7 +19,7 @@ import {
 } from '@goodboy/core/voice';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { askClaudeCli } from '../../__tests__/voice/eval/askClaudeCli';
-import { evalFixture, idOfRef, sessionOfOn } from '../../__tests__/voice/eval/evalWorld';
+import { evalFixture, idOfRef, sessionOfOn } from '../../__tests__/voice/eval/testing/evalWorld';
 import { gradeRoute } from '../../__tests__/voice/eval/gradeRoute';
 import { readVoiceEval } from '../../__tests__/voice/eval/readVoiceEval';
 import { runPool } from '../../__tests__/voice/eval/runPool';

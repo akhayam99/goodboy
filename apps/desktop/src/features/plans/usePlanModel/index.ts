@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { Agent, ArtifactId, PlanWithCount, SessionArtifact, SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore, useSessionOpenQuestions, useSessionPlans } from '../../../store';
 import { artifactStateOf, type ArtifactState } from '../../artifacts/artifactStateOf';
-import type { PlanPartRow } from '../components/PlanParts/planPartRows';
+import type { PlanPartRow } from '../planPartRows';
 import { usePlanPartRows } from '../components/PlanParts/usePlanPartRows';
 import type { PlanRevising } from '../planRevising';
 import { planStateInputsOf } from '../planStateInputs';

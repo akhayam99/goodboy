@@ -41,7 +41,7 @@ const isSameWord = ({ a, b }: PairParams): boolean =>
   a === b ||
   (a.length >= PREFIX && b.length >= PREFIX && a.slice(0, PREFIX) === b.slice(0, PREFIX));
 
-const scoreOf = ({ said, phrase }: ScoreParams): number => {
+const phraseScoreOf = ({ said, phrase }: ScoreParams): number => {
   if (said.length === 0 || phrase.length === 0) {
     return 0;
   }
@@ -60,7 +60,7 @@ export const nearestCommandsOf = ({ text, commands }: Params): ReadonlyArray<Nea
     }
     let best: Scored | null = null;
     for (const phrase of phrasesOf({ phrases: command.phrases })) {
-      const score = scoreOf({ said, phrase: keysOf({ text: phrase }) });
+      const score = phraseScoreOf({ said, phrase: keysOf({ text: phrase }) });
       if (score > 0 && (best === null || score > best.score)) {
         best = { commandId: command.id, label: commandLabelOf({ command }), phrase, score };
       }

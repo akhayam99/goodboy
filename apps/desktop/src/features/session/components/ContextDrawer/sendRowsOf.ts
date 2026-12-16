@@ -12,8 +12,8 @@ import { ROLE_SLOTS } from '../../../context/slotRouting';
 import { briefSlotsOf } from '../../../../store/slices/turn/briefSlotsOf';
 import { estimateTokens } from '../../../../shared/utils/estimate-tokens';
 import { NAMES } from '../../../../shared/utils/names';
-import { CONTEXT_SECTION_LABEL } from './contextSections';
-import { rolesLabelOf, SHOWN_ROLES } from './roleVisibility';
+import { CONTEXT_SECTION_LABEL } from '../../contextSections';
+import { rolesLabelOf, SHOWN_ROLES } from '../../roleVisibility';
 
 export type SendPart = {
   readonly key: SlotKey;

@@ -1,7 +1,7 @@
 import { useCallback, useRef } from 'react';
 import type { Session } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
-import { StartRun } from '../StartRun/StartRun';
+import { useAppStore } from '../../../../../store';
+import { StartRun } from '../../StartRun/StartRun';
 
 type Props = {
   readonly session: Session;

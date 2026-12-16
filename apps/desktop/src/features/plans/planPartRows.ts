@@ -5,8 +5,8 @@ import type {
   ImplementationCluster,
   PlanWithCount,
 } from '@goodboy/types';
-import { resolveAgentRowState } from '../../../workTreeModel/rowState';
-import { ROW_NODE_LABEL, rowStateNode, type RowNode } from '../../../workTreeModel/rowStateCopy';
+import { resolveAgentRowState } from '../workTreeModel/rowState';
+import { ROW_NODE_LABEL, rowStateNode, type RowNode } from '../workTreeModel/rowStateCopy';
 
 export type PlanPartRow = Readonly<{
   index: number;

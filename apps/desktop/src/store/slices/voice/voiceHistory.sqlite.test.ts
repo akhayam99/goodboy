@@ -141,7 +141,7 @@ describe('voice history in the database', () => {
     await restart();
 
     expect(store.getState().voiceHistory[0]?.status).toBe('stopped');
-    expect(store.getState().voiceHistory[0]?.outcome).toBe('Stopped when Goodboy quit');
+    expect(store.getState().voiceHistory[0]?.outcome).toBe('Stopped when the app quit');
     kit.release();
     await run;
   });

@@ -1,6 +1,6 @@
-import { CONTEXT_SECTION_SLOT } from '../../session/components/ContextDrawer/contextSectionSlots';
-import { CONTEXT_SECTION_LABEL } from '../../session/components/ContextDrawer/contextSections';
-import { slotVisibility } from '../../session/components/ContextDrawer/roleVisibility';
+import { CONTEXT_SECTION_SLOT } from '../../session/contextSectionSlots';
+import { CONTEXT_SECTION_LABEL } from '../../session/contextSections';
+import { slotVisibility } from '../../session/roleVisibility';
 import { answerOf } from '../answers/answerOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { askCommand } from './askCommand';

@@ -16,7 +16,7 @@ export const LOCAL_SHORTCUTS = {
     mentions: 'voice.talk',
   },
   'nav.crumbUp': {
-    file: `${DESKTOP}/app/hooks/useAppShortcuts/closeCurrentLevel.ts`,
+    file: `${DESKTOP}/shared/keyboard/closeCurrentLevel.ts`,
     mentions: 'dismissTopEscapeLayer',
   },
   'overlay.close': ESCAPE_STACK,

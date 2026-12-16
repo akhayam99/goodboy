@@ -2,7 +2,7 @@ import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { CHECK_STATE } from '../../../../../store/slices/notifications/errorRecovery';
 import type { ContextDrawerSection } from '../../../../../store/slices/drawer/state';
-import { CONTEXT_SECTION_SLOT } from '../contextSectionSlots';
+import { CONTEXT_SECTION_SLOT } from '../../../contextSectionSlots';
 
 type Params = {
   readonly sessionId: SessionId;

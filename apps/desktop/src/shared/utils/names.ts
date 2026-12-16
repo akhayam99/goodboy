@@ -251,6 +251,7 @@ export const NAMES = {
   calendar: 'Calendar',
   voice: 'Voice',
   voiceControl: 'Voice control',
+  replyVoice: 'Reply voice',
   holdToTalk: 'Hold to talk',
   speechLanguage: 'Speech language',
   seeEveryCommand: 'See every command',

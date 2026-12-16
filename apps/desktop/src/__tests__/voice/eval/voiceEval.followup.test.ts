@@ -26,7 +26,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { evalFixture, fixtureIdsOf, idOfRef, inputStepOf, sessionOfOn } from './evalWorld';
+import { evalFixture, fixtureIdsOf, idOfRef, inputStepOf, sessionOfOn } from './testing/evalWorld';
 import { readVoiceEval } from './readVoiceEval';
 import type { EvalConversation, EvalTurn } from './voiceEvalTypes';
 

@@ -4,6 +4,7 @@ import type { Plan, PlanStep } from '../../../commands/plan';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { riskOf } from '../../../commands/riskOf';
 import { CONFIRM_EXPIRED } from '../../confirmExpired';
 import { commandLabelOf } from '../../commandLabelOf';
@@ -30,7 +31,9 @@ export const PlanStepItem = ({
   shouldTakeFocus,
   isAnswerLive = false,
 }: Props) => {
+  const { pendingKeys, run } = usePendingAction();
   const target = { planId: plan.id, stepIndex: step.index };
+  const retryKey = `${plan.id}:${step.index}`;
   const pending = step.status === 'needs' ? step.pending : null;
   const command = ports.commands.find((candidate) => candidate.id === step.commandId);
   const said = step.describe ?? (command === undefined ? '' : commandLabelOf({ command }));
@@ -51,7 +54,14 @@ export const PlanStepItem = ({
         variant="quiet"
         size="sm"
         aria-label={NAMES.retryVoiceStep}
-        onClick={() => void useAppStore.getState().retryStep(target)}
+        isBusy={pendingKeys.has(retryKey)}
+        onClick={() => {
+          void run({
+            key: retryKey,
+            failureTitle: NAMES.retryVoiceStep,
+            task: () => useAppStore.getState().retryStep(target),
+          });
+        }}
       >
         Retry
       </Button>

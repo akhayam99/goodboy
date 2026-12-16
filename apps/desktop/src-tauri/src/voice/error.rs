@@ -16,7 +16,7 @@ pub(crate) enum VoiceError {
     Cancelled,
     #[error("a language is auto, it, en, es, fr or de")]
     InvalidLanguage,
-    #[error("this window cannot use the capture of another window")]
+    #[error("this capture belongs to another window")]
     WrongWindow,
     #[error("{0}")]
     Failed(String),

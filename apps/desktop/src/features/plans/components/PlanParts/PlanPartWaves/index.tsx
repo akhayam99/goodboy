@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@goodboy/ui';
 import type { PlanPartOrder } from '../../../waves/planPartOrder';
-import type { PlanPartRow as Row } from '../planPartRows';
+import type { PlanPartRow as Row } from '../../../planPartRows';
 import { PlanPartBlock } from '../PlanPartBlock';
 
 type RowParams = Readonly<{

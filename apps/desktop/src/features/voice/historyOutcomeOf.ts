@@ -73,7 +73,7 @@ const doneLineOf = ({ done }: DoneParams): string => {
 
 export const historyOutcomeOf = ({ status, steps }: Params): string => {
   if (status === 'stopped') {
-    return 'Stopped when Goodboy quit';
+    return 'Stopped when the app quit';
   }
   if (status === 'failed' || status === 'cancelled') {
     return stoppedOf({ steps });
@@ -91,6 +91,6 @@ export const historyOutcomeOf = ({ status, steps }: Params): string => {
   const count = doneLineOf({ done });
   const hasUndo = done.some((step) => isUndoable({ step }));
   return hasUndo && noun !== undefined
-    ? `${count} · ${upperFirst({ text: noun })} cannot be undone`
+    ? `${count} · ${upperFirst({ text: noun })} can't be undone`
     : count;
 };

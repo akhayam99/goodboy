@@ -42,6 +42,7 @@ type PlaceFields = {
 type DestinationBase = {
   readonly id: DestinationId;
   readonly label: string;
+  readonly paletteLabel?: string;
   readonly icon: IconGlyph;
   readonly menuId?: string;
   readonly scope: DestinationScope;
@@ -163,11 +164,12 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
   {
     id: 'voice',
     label: NAMES.voice,
+    paletteLabel: NAMES.voiceControl,
     icon: CONCEPT_ICONS.voice,
     menuId: 'menu.voice',
     home: 'column',
     scope: 'workspace',
-    aliases: ['voice', 'voce', 'voice control', NAMES.voiceControl],
+    aliases: ['voce'],
     group: 'daily',
     meaning: 'Say or type what you want done, then confirm or undo.',
   },

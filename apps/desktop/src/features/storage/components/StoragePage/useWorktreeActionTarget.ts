@@ -7,7 +7,7 @@ import { revealInFileManager } from '../../../../shared/lib/reveal';
 import { openGuideChapter } from '../../../../shared/navigation/openGuideChapter';
 import type { WorktreeActionTarget } from '../../../actions/types';
 import { worktreeRemoveIntentOf } from '../../worktreeRemoveIntentOf';
-import type { RemoveIntent } from './folderRemoveCopyOf';
+import type { RemoveIntent } from '../../folderRemoveCopyOf';
 
 type Params = {
   readonly folder: StorageFolder;

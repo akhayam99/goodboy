@@ -34,7 +34,11 @@ type FailedParams = {
   readonly stale: ReadonlyArray<InboxProvider>;
 };
 
-const failedOf = ({ get, workspaceId, stale }: FailedParams): ReadonlyArray<InboxProvider> => {
+const failedProvidersOf = ({
+  get,
+  workspaceId,
+  stale,
+}: FailedParams): ReadonlyArray<InboxProvider> => {
   const failed = get().taskFeedFailed[workspaceId] ?? [];
   return stale.filter((provider) => failed.includes(provider));
 };
@@ -62,7 +66,7 @@ export const refreshTrackerItems = ({ get }: SliceDeps) => {
       }
       const isLoading = get().taskFeedLoading[workspaceId] === true;
       hasLoaded = hasLoaded || isLoading;
-      const failed = failedOf({ get, workspaceId, stale });
+      const failed = failedProvidersOf({ get, workspaceId, stale });
       if (hasLoaded && !isLoading && failed.length === stale.length) {
         throw new Error(
           `${failed.map((provider) => INBOX_SOURCE_NAME[provider]).join(', ')} did not answer`,

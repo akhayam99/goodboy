@@ -15,7 +15,8 @@ type StepParams = {
   readonly step: PlanInputStep;
 };
 
-const keyOf = ({ step }: StepParams): string => `${step.commandId} ${JSON.stringify(step.args)}`;
+const stepIdentityOf = ({ step }: StepParams): string =>
+  `${step.commandId} ${JSON.stringify(step.args)}`;
 
 export const settleGuessedSteps = ({
   text,
@@ -25,7 +26,9 @@ export const settleGuessedSteps = ({
 }: Params): ReadonlyArray<PlanInputStep> | null => {
   const once = steps
     .filter(
-      (step, index) => index === 0 || keyOf({ step }) !== keyOf({ step: steps[index - 1] ?? step }),
+      (step, index) =>
+        index === 0 ||
+        stepIdentityOf({ step }) !== stepIdentityOf({ step: steps[index - 1] ?? step }),
     )
     .map((step) => retargetIssueStep({ step, state }));
   return isConfirmVerbMiss({ text, steps: once, commands }) ? null : once;

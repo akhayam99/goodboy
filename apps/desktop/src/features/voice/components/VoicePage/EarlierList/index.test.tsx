@@ -1,14 +1,16 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
+vi.mock('@goodboy/db', async () =>
+  (await import('../../../../../store/storyHarness')).dbModuleMock(),
+);
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).dbLibModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,10 +22,10 @@ import {
   resetStoryStore,
   voiceTestKit,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import type { VoiceHistoryEntry } from '../../../../store/slices/voice/state';
-import { NAMES } from '../../../../shared/utils/names';
-import { EarlierList } from './EarlierList';
+} from '../../../../../store/storyHarness';
+import type { VoiceHistoryEntry } from '../../../../../store/slices/voice/state';
+import { NAMES } from '../../../../../shared/utils/names';
+import { EarlierList } from '.';
 
 const NORTHWIND = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const MINUTE = 60_000;

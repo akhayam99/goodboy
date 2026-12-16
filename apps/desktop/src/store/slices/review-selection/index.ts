@@ -36,3 +36,4 @@ export const createReviewSelectionSlice = ({ set }: SliceDeps): ReviewSelectionS
       return { reviewSelection: { ...state.reviewSelection, [sessionId]: [] } };
     }),
 });
+export { reviewSelectionInitialState } from './state';
