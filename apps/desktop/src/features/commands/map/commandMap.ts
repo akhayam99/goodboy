@@ -10,6 +10,7 @@ import { SESSION_WORK_COMMANDS } from './sessionWorkCommands';
 import { TERMINAL_COMMANDS } from './terminalCommands';
 import { VOICE_COMMANDS } from './voiceCommands';
 import { WORK_SURFACE_COMMANDS } from './workSurfaceCommands';
+import { CHAT_COMMANDS } from './chatCommands';
 
 export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...NAVIGATION_COMMANDS,
@@ -23,4 +24,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...CAPTURE_COMMANDS,
   ...RECORD_COMMANDS,
   ...WORK_SURFACE_COMMANDS,
+  ...CHAT_COMMANDS,
 ];

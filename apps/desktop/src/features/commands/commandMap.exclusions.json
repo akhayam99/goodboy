@@ -55,6 +55,7 @@
   "menu:menu.browser": "covered by dock.open",
   "menu:menu.newTerminal": "covered by terminal.open",
   "menu:terminal.studio": "covered by dock.open",
+  "shortcut:chat.newHere": "covered by chat.new",
   "shortcut:find.next": "moves keyboard focus, nothing to say aloud",
   "shortcut:find.previous": "moves keyboard focus, nothing to say aloud",
   "shortcut:find.view": "opens a form, covered by search.run",

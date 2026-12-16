@@ -170,6 +170,7 @@ describe('every command of the map', () => {
         'capture',
         'tasks',
         'plans',
+        'chats',
       ]),
     );
   });
