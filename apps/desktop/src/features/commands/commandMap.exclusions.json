@@ -106,6 +106,7 @@
   "shortcut:lens.overview": "covered by session.lens",
   "shortcut:lens.plans": "covered by session.lens",
   "shortcut:lens.workflows": "covered by session.lens",
+  "shortcut:list.dismiss": "covered by notification.delete",
   "shortcut:list.next": "moves keyboard focus, nothing to say aloud",
   "shortcut:list.open": "covered by record.open",
   "shortcut:list.openInTool": "covered by record.openInProvider",

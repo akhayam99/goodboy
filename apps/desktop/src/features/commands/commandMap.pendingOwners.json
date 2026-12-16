@@ -1,19 +1,4 @@
 {
-  "action:artifact.delete": "U10",
-  "action:artifact.deletePermanently": "U10",
-  "action:artifact.edit": "U10",
-  "action:artifact.newVariant": "U10",
-  "action:artifact.open": "U10",
-  "action:artifact.openAgent": "U10",
-  "action:artifact.openInBrowser": "U10",
-  "action:artifact.regenerate": "U10",
-  "action:artifact.restore": "U10",
-  "action:artifact.retry": "U10",
-  "action:artifact.runAgain": "U10",
-  "action:artifact.runPlan": "U10",
-  "action:artifact.saveSource": "U10",
-  "action:artifact.showInFinder": "U10",
-  "action:artifact.stop": "U10",
   "action:browserTab.sendToAgent": "U11",
   "action:contextSlot.edit": "U10",
   "action:contextSlot.versions": "U10",
@@ -55,7 +40,6 @@
   "shortcut:browser.reopenTab": "U11",
   "shortcut:browser.sendToAgent": "U11",
   "shortcut:home.newWorkspace": "U11",
-  "shortcut:list.dismiss": "U10",
   "shortcut:session.effort": "U11",
   "shortcut:session.permissions": "U11"
 }
