@@ -93,7 +93,7 @@ export const LEAD_EVAL_SCENARIOS: ReadonlyArray<LeadEvalScenario> = [
     expected: {
       moves: ['one', 'several'],
       maxAgents: 4,
-      hasPlan: false,
+      hasPlan: true,
       roles: ['implementer', 'scribe', 'scout', 'investigator'],
     },
   },

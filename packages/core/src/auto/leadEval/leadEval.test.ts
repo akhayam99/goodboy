@@ -180,6 +180,32 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
     ).toContain('the app refuses 1 child(ren) of the crew');
   });
 
+  it('reads a plan block written before the delegate block, as the runtime applies it', () => {
+    const planOf = (steps: ReadonlyArray<string>) =>
+      `<<auto>>${JSON.stringify({
+        action: 'plan',
+        title: 'Split the work',
+        approach: 'Fix first, then answer.',
+        steps: steps.map((id, index) => ({
+          id,
+          title: `Step ${id}`,
+          task: 't',
+          after: index === 0 ? [] : [steps[index - 1]],
+        })),
+      })}<</auto>>`;
+    const delegate = delegateOf({
+      children: [{ role: 'implementer', title: 'Fix it', task: 't', reason: 'r' }],
+    });
+    const outcome = leadEvalOutcomeOf({ reply: `${planOf(['1', '2'])}\n${delegate}` });
+
+    expect(outcome.hasPlan).toBe(true);
+    expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'area' }).expected, outcome })).toContain(
+      'a plan was asked for',
+    );
+    const broken = leadEvalOutcomeOf({ reply: `${planOf(['1'])}\n${delegate}` });
+    expect(broken.refusals.join(' ')).toContain('an earlier plan block is refused');
+  });
+
   it('a find-then-fix ask that starts an investigator and no plan passes the chain case', () => {
     const outcome = leadEvalOutcomeOf({
       reply: delegateOf({

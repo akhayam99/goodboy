@@ -1,4 +1,4 @@
-import { parseAutoBlock } from '../autoBlock';
+import { parseAutoBlock, parseAutoPlanBlocks } from '../autoBlock';
 import { parseDelegateSpec } from '../delegateSpec';
 import { roleFitOf, roleNarrowerMessage } from '../roleFit';
 import { autoNeedRefusalOf } from '../roleTools';
@@ -49,7 +49,7 @@ const toolCallsOf = ({ reply }: ToolCallsParams): ToolCalls => {
   return { names, hasProse: prose !== '' };
 };
 
-export const leadEvalOutcomeOf = ({ reply }: LeadEvalOutcomeParams): LeadEvalOutcome => {
+const lastBlockOutcomeOf = ({ reply }: LeadEvalOutcomeParams): LeadEvalOutcome => {
   const calls = toolCallsOf({ reply });
   if (calls.names.length > 0 && !calls.hasProse) {
     const stray = calls.names.filter((name) => !READ_TOOLS.has(name));
@@ -133,5 +133,21 @@ export const leadEvalOutcomeOf = ({ reply }: LeadEvalOutcomeParams): LeadEvalOut
     move: runMoveOf({ delegations, generation: 0 }),
     refusals: [...refusals.map((refusal) => refusal.message), ...narrower, ...lacking],
     isRefused: false,
+  };
+};
+
+export const leadEvalOutcomeOf = ({ reply }: LeadEvalOutcomeParams): LeadEvalOutcome => {
+  const last = lastBlockOutcomeOf({ reply });
+  const earlier = parseAutoPlanBlocks({ text: reply });
+  const hasEarlierPlan = earlier.some(
+    (outcome) => outcome.kind === 'block' && outcome.block.action === 'plan',
+  );
+  const invalid = earlier.flatMap((outcome) =>
+    outcome.kind === 'invalid' ? [`an earlier plan block is refused: ${outcome.reason}`] : [],
+  );
+  return {
+    ...last,
+    hasPlan: last.hasPlan || hasEarlierPlan,
+    refusals: [...last.refusals, ...invalid],
   };
 };
