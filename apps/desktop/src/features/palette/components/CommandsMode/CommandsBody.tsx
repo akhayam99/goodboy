@@ -14,6 +14,7 @@ import {
 import { levelListOf } from '../../levelListOf';
 import { ASK_KEYS, askEntries } from '../../sources/askEntries';
 import { voicePhraseEntry } from '../../sources/voicePhraseEntry';
+import { isAnswerablePhrase } from '../../../voice/isAnswerablePhrase';
 import { phraseKindOf } from '../../../voice/phraseKindOf';
 import { useVoicePorts } from '../../../voice/hooks/useVoicePorts';
 import { useAppStore } from '../../../../store';
@@ -179,6 +180,9 @@ export const CommandsBody = ({
               : {
                   strength: read.strength,
                   kind: read.kind,
+                  isAnswerable:
+                    read.kind === 'ask' &&
+                    isAnswerablePhrase({ text: query, commands: voicePorts.commands }),
                   entry: voicePhraseEntry({ phrase: query, kind: read.kind, ports: voicePorts }),
                 };
           },

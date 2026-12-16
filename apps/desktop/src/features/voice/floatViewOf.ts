@@ -1,6 +1,8 @@
+import type { Answer } from '../commands/answer';
 import type { Plan } from '../commands/plan';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
 import type { VoiceHeard, VoiceHistoryEntry, VoiceMic } from '../../store/slices/voice/state';
+import { answerOfPlan } from './answerOfPlan';
 import { historyActionOf } from './historyActionOf';
 import { NOT_UNDERSTOOD } from './historyOutcomeOf';
 import { UNHEARD_LINE } from './unheardLine';
@@ -18,6 +20,12 @@ export type FloatView =
   | { readonly kind: 'listening'; readonly said: string; readonly partial: string }
   | { readonly kind: 'working'; readonly said: string }
   | { readonly kind: 'plan'; readonly plan: Plan }
+  | {
+      readonly kind: 'answer';
+      readonly plan: Plan;
+      readonly answer: Answer;
+      readonly stepIndex: number;
+    }
   | {
       readonly kind: 'line';
       readonly tone: FloatLineTone;
@@ -119,6 +127,10 @@ export const floatViewOf = ({
   }
   if (plan.status === 'cancelled') {
     return NONE;
+  }
+  const found = plan.status === 'done' ? answerOfPlan({ plan }) : null;
+  if (found !== null) {
+    return { kind: 'answer', plan, answer: found.answer, stepIndex: found.stepIndex };
   }
   const entry = history.find((candidate) => candidate.id === plan.id);
   return planLineOf({ plan, entry, commands });

@@ -13,6 +13,7 @@ import { questionEntries } from './entries/questionEntries';
 import { reminderEntries } from './entries/reminderEntries';
 import { scriptEntries } from './entries/scriptEntries';
 import { sessionEntries } from './entries/sessionEntries';
+import { thingEntries } from './entries/thingEntries';
 import { workflowEntries } from './entries/workflowEntries';
 import { workspaceEntries } from './entries/workspaceEntries';
 import type { IndexEntry } from './indexEntry';
@@ -61,6 +62,8 @@ export const entriesOf = ({
       return leadEntries({ state, now });
     case 'workspace':
       return workspaceEntries({ state });
+    case 'thing':
+      return thingEntries({ state, now });
     case 'place':
     case 'setting':
       return choiceEntries({ choices });

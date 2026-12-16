@@ -96,12 +96,13 @@ describe('typed phrases in Search or run', () => {
     expect(entry?.source).toBe('typed');
   });
 
-  it('shows Ask for a question', () => {
+  it('puts Ask first and makes it the Enter default for a question Goodboy answers', () => {
     const { input } = renderPalette();
 
-    type(input, 'what is running right now?');
+    type(input, 'which agents are running?');
 
-    expect(optionNames()).toContain('Ask Goodboy: what is running right now?');
+    expect(optionNames()[0]).toBe('Ask Goodboy: which agents are running?');
+    expect(selectedName()).toBe('Ask Goodboy: which agents are running?');
   });
 
   it('keeps a pure search term as search', () => {

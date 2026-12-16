@@ -34,7 +34,7 @@ You stay where you are. Hold **⌥ Space** on any page and **Search or run** in 
 - When a step fails, the line says why, with **Retry** and **Open in Voice**. It closes after 30 seconds.
 - With two windows open, the microphone belongs to the window in front. The other one shows nothing.
 - On the Voice page there is no card: the page shows the steps.
-- You can type it too. Press **⌘K** and type a phrase such as `switch to light theme`. A first row says **Do it** with your phrase, or **Ask Goodboy** for a question. Press Enter and the card opens under the pill, the same as when you speak. When a top result contains what you typed, the phrase waits below it, so a plain search still opens what you searched for. The phrase joins **Earlier** with the **Typed** tag. Esc closes the palette and runs nothing.
+- You can type it too. Press **⌘K** and type a phrase such as `switch to light theme`. A first row says **Do it** with your phrase, or **Ask Goodboy** for a question Goodboy can answer. Other questions keep **Ask in chat** first and **Ask Goodboy** below it. Press Enter and the card opens under the pill, the same as when you speak. When a top result contains what you typed, the phrase waits below it, so a plain search still opens what you searched for. The phrase joins **Earlier** with the **Typed** tag. Esc closes the palette and runs nothing.
 - A short command is spotted in English and Italian, a question in English, Italian, Spanish, French and German. Longer phrases go to Goodboy in all five.
 
 ### Longer phrases
@@ -56,6 +56,20 @@ Goodboy remembers what you are talking about, so a follow-up can say "it" or "th
 - Say **new topic**, **forget that** or **nuovo argomento** to start over. After 30 minutes without a phrase, the next one starts a new topic too.
 - Spoken and typed phrases share one conversation per workspace. Goodboy keeps the last six phrases and a short summary of the ones before, written in the background by the **Voice commands** model.
 - The conversation stays on this Mac, with the 20 newest topics of each workspace. It goes only to the provider you chose for voice commands, with your next phrase.
+
+### Ask a question
+
+Ask Goodboy about your work and it answers in one short card.
+
+- Ask "what are my open tasks", "what needs me", "is the open PR green" or "a che punto è la card degli appuntamenti".
+- Ask "what is running", "what do I have today", "how much did I spend" or "what changed".
+- The card starts with the answer in one sentence, such as "2 of 3 checks passed, 1 still running". Up to four facts sit under it, such as the review state or whether it can merge.
+- A list answer shows up to five rows. Click a row to open it. **Open** opens what the answer is about.
+- A question never asks you to confirm and has nothing to undo. It reads only what Goodboy already has on screen or fetched before.
+- When the pull request data is a few minutes old, the card says **As of** with its age, and **Refresh** reads it again. When the refresh fails, the old answer stays with the reason.
+- A name can be said in any language. Goodboy matches it against session, workflow and meeting titles, and asks which one when two fit. When nothing fits, it says so.
+- The answer joins **Earlier** and the conversation, so "open it" opens what you just asked about.
+- **My open tasks** counts the sessions on the board and the new tasks waiting in Tasks.
 
 ### Confirm and undo
 
@@ -94,6 +108,7 @@ This part is for contributors and agents who change the feature.
 - Coordinator prompt: `buildVoicePrompt` in `packages/core/src/voice/`, fed by `voiceCatalogOf` and `voiceScreenOf`. `parseVoiceAnswer` rejects an unknown command, an extra arg, a wrong kind or an id, `askVoiceCoordinator` retries once with the reason, then gives up as not understood. Tests: `parseVoiceAnswer.test.ts`, `askVoiceCoordinator.test.ts`, `buildVoicePrompt.test.ts`.
 - Live eval: `voiceCoordinatorEval.live.test.ts` runs an eval set through the real provider CLI on the cheap model only when `VOICE_EVAL_FILE` points to it, so CI skips it. It prints the pass rate, confirm intents planned without a confirm step and invented ids.
 - Conversation: the `voice_threads` table through `@goodboy/db/voice-thread`, held as `voiceThread` in the voice slice. `threadActions` has `loadVoiceThread`, `recordVoiceTurn` (answers use it too), `startVoiceTopic` and `foldVoiceThread`, run one after another, state set after the save. `notePlanTurn` adds a finished plan with refs from `ports.focusOf` (`focusRefsOfPlan`). `resolveObjectArg` reads `focusValueOf` after the plan's own outcomes and before the screen, and marks `fromEarlier`. `voiceContextOf` feeds `buildVoicePrompt`. `foldVoiceSummary` in core folds turns past six (latest only, a quiet warning on failure, retried on the next turn). `voice.newTopic` is a control. Tests: `voiceThread.sqlite.test.ts`, `TalkingAbout.sqlite.test.tsx`, `foldVoiceSummary.test.ts`.
+- Answers: `ask.*` commands in `features/commands/map/ask*.ts` (`askCommand`: risk read, undo none) return an `Answer` on the step outcome, built in `features/commands/answers/` from store data only (`pullRequestReadOf` over `checksRollup`, `boardByStageOf`, `needsYouOf`, `sumSessionCost`). The `thing` arg resolves through `resolveThingArg`, scoring the spoken words and the `gloss` arg. `AnswerCard` renders it in `PlanStepItem` and in `FloatAnswer` (the `answer` kind of `floatViewOf`). `refreshAnswer` refetches the PR with a latest-only claim and keeps the old answer on failure (`voiceAnswerRefresh`). `answerTargetsOf` gives the targets; the primary one is the step's `touched`, so it joins the focus. The palette puts **Ask Goodboy** first when `isAnswerablePhrase` finds an `ask.*` pattern. Tests: `voiceAsk.test.ts`, `matchFastLane.test.ts`, `voicePhrase.sqlite.test.tsx`, the `voice-answer-*` scenes.
 - Undo: `registerUndo` wraps the stack entry so ⌘Z and the row Undo both mark the step through `markStepsUndone`. A row whose undo id left the stack never falls back to its inverse in the same session.
 - History: the `voice_history` table, read and written only by `@goodboy/db/voice-history`, one row per phrase with its steps and their inverse calls. No audio is stored. See [voice commands](../architecture/voice-commands.md).
 - Tests: `VoicePage.sqlite.test.tsx`, `hearTranscript.sqlite.test.ts`, `voiceHistory.sqlite.test.ts`, `VoiceAnywhere.sqlite.test.tsx`, and the `voice-*` and `voice-anywhere-*` scenes in `MockScene/scenes/surfaces/voice/`.
