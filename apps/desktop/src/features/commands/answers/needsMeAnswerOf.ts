@@ -4,9 +4,14 @@ import { stageInfosOf } from '../../../store/slices/session-view/stageInfosOf';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { AppStore } from '../../../store/store';
 import { countNoun } from '../../../shared/utils/countNoun';
-import type { Answer } from '../answer';
+import type { Answer, AnswerTarget } from '../answer';
 import { answerOf } from './answerOf';
+import { isReviewAsk } from './isReviewAsk';
 import { openSessionsOf } from './openSessionsOf';
+import { trackerAsOfOf } from './trackerAsOfOf';
+import { trackerItemsOf } from './trackerItemsOf';
+import { trackerItemTargetOf } from './trackerItemTargetOf';
+import { trackerRefreshOf } from './trackerRefreshOf';
 
 type Params = {
   readonly state: AppStore;
@@ -35,25 +40,44 @@ export const needsMeAnswerOf = ({ state, now }: Params): Answer => {
     infos: stageInfosOf({ state, sessions }),
     openQuestions: state.sessionOpenQuestions,
   });
-  if (needs.moveCount === 0) {
-    return answerOf({ headline: 'Nothing needs you right now', now });
+  const reviews = trackerItemsOf({ state })
+    .filter(({ record }) => isReviewAsk({ record }))
+    .sort((a, b) => Date.parse(b.record.updatedAt) - Date.parse(a.record.updatedAt));
+  const asOf = trackerAsOfOf({ state });
+  const refresh = trackerRefreshOf({ state });
+  const total = needs.moveCount + reviews.length;
+  if (total === 0) {
+    return answerOf({ headline: 'Nothing needs you right now', now, asOf, refresh });
   }
-  const many = countNoun({ count: needs.moveCount, one: 'thing' });
+  const many = countNoun({ count: total, one: 'thing' });
   return answerOf({
-    headline: `${many} ${needs.moveCount === 1 ? 'needs' : 'need'} you`,
+    headline: `${many} ${total === 1 ? 'needs' : 'need'} you`,
     now,
-    facts: KINDS.map((kind) => ({
-      label: kind.label,
-      count: needs.moves.filter((move) => kind.reasons.includes(move.reason)).length,
-    }))
+    facts: [
+      ...KINDS.map((kind) => ({
+        label: kind.label,
+        count: needs.moves.filter((move) => kind.reasons.includes(move.reason)).length,
+      })),
+      { label: 'Reviews for you', count: reviews.length },
+    ]
       .filter((kind) => kind.count > 0)
       .map((kind) => ({ label: kind.label, value: String(kind.count) })),
-    target: { kind: 'place', place: 'board' },
-    items: needs.moves.map((move) => ({
-      key: move.id,
-      label: move.title,
-      detail: sessionById(state.sessions, move.sessionId)?.goal ?? null,
-      target: { kind: 'session', sessionId: move.sessionId },
-    })),
+    target: { kind: 'place', place: needs.moveCount === 0 ? 'inbox' : 'board' },
+    items: [
+      ...needs.moves.map((move) => ({
+        key: move.id,
+        label: move.title,
+        detail: sessionById(state.sessions, move.sessionId)?.goal ?? null,
+        target: { kind: 'session', sessionId: move.sessionId } satisfies AnswerTarget,
+      })),
+      ...reviews.map(({ record }) => ({
+        key: record.key,
+        label: `Review ${record.title}`,
+        detail: [record.identifier, record.context].filter((text) => text !== '').join(' · '),
+        target: trackerItemTargetOf({ record }),
+      })),
+    ],
+    asOf,
+    refresh,
   });
 };

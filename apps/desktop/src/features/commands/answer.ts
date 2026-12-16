@@ -1,4 +1,4 @@
-import type { SessionId } from '@goodboy/types';
+import type { SessionId, WorkspaceId } from '@goodboy/types';
 import type { PageDestinationId } from '../../shared/navigation/destinations';
 
 export type AnswerTarget =
@@ -18,7 +18,13 @@ export type AnswerItem = {
   readonly target: AnswerTarget;
 };
 
-export type AnswerRefresh = { readonly kind: 'pullRequest'; readonly sessionId: SessionId };
+export type AnswerRefresh =
+  | { readonly kind: 'pullRequest'; readonly sessionId: SessionId }
+  | {
+      readonly kind: 'tracker';
+      readonly workspaceId: WorkspaceId;
+      readonly sessionId: SessionId | null;
+    };
 
 export type Answer = {
   readonly headline: string;

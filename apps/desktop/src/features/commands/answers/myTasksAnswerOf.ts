@@ -11,6 +11,8 @@ import { formatAge } from '../../../shared/utils/time/formatAge';
 import type { Answer, AnswerFact } from '../answer';
 import { answerOf } from './answerOf';
 import { openSessionsOf } from './openSessionsOf';
+import { trackerRefreshOf } from './trackerRefreshOf';
+import { trackerTasksOf, type DatedItem } from './trackerTasksOf';
 
 type Params = {
   readonly state: AppStore;
@@ -57,22 +59,46 @@ export const myTasksAnswerOf = ({ state, now }: Params): Answer => {
   const workspaceId = state.currentWorkspaceId;
   const newTasks = workspaceId === null ? 0 : (state.taskNewRows[workspaceId]?.length ?? 0);
   const recent = [...open].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
-  return answerOf({
-    headline:
-      open.length === 0
-        ? 'Nothing open on the board'
-        : `${countNoun({ count: open.length, one: 'open session' })} on the board`,
+  const tracker = trackerTasksOf({
+    state,
+    boardSessionIds: new Set(open.map((session) => session.id)),
     now,
-    facts: [
-      ...counts,
-      ...(newTasks === 0 ? [] : [{ label: 'New in Tasks', value: String(newTasks) }]),
-    ],
-    target: { kind: 'place', place: 'board' },
-    items: recent.map((session) => ({
+  });
+  const boardItems: ReadonlyArray<DatedItem> = recent.map((session) => ({
+    item: {
       key: session.id,
       label: session.goal,
       detail: formatAge({ from: session.updatedAt, now }),
       target: { kind: 'session', sessionId: session.id },
-    })),
+    },
+    activityAt: Date.parse(session.updatedAt),
+  }));
+  if (tracker.asOf === null) {
+    return answerOf({
+      headline:
+        open.length === 0
+          ? 'Nothing open on the board'
+          : `${countNoun({ count: open.length, one: 'open session' })} on the board`,
+      now,
+      facts: [
+        ...counts,
+        ...(newTasks === 0 ? [] : [{ label: 'New in Tasks', value: String(newTasks) }]),
+      ],
+      target: { kind: 'place', place: 'board' },
+      items: boardItems.map(({ item }) => item),
+    });
+  }
+  const total = open.length + tracker.count;
+  return answerOf({
+    headline:
+      total === 0 ? 'Nothing open for you' : `${countNoun({ count: total, one: 'open task' })}`,
+    now,
+    facts: [{ label: 'Board', value: String(open.length) }, ...tracker.facts],
+    target: { kind: 'place', place: tracker.count > 0 ? 'inbox' : 'board' },
+    items: [...boardItems, ...tracker.items]
+      .sort((a, b) => b.activityAt - a.activityAt)
+      .map(({ item }) => item),
+    asOf: tracker.asOf,
+    refresh: trackerRefreshOf({ state }),
   });
 };
