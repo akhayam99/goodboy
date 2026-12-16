@@ -8,6 +8,7 @@ import { REVIEW_COMMANDS } from './reviewCommands';
 import { SESSION_COMMANDS } from './sessionCommands';
 import { TERMINAL_COMMANDS } from './terminalCommands';
 import { VOICE_COMMANDS } from './voiceCommands';
+import { WORKTREE_COMMANDS } from './worktreeCommands';
 
 export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...NAVIGATION_COMMANDS,
@@ -19,4 +20,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...PULL_REQUEST_COMMANDS,
   ...REVIEW_COMMANDS,
   ...DIFF_COMMANDS,
+  ...WORKTREE_COMMANDS,
 ];

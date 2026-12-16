@@ -168,6 +168,7 @@ describe('every command of the map', () => {
         'pullRequests',
         'reviews',
         'changes',
+        'storage',
       ]),
     );
   });

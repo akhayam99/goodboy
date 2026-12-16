@@ -1,4 +1,5 @@
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
+import { selectDisplayedMount } from '../../../store/slices/project-mounts/selectors';
 import type { AppStore } from '../../../store/store';
 import type { ObjectArgKind } from './objectArgKinds';
 import type { ScreenContext } from '../plan';
@@ -18,6 +19,12 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
   }
   if (kind === 'session') {
     return sessionId;
+  }
+  if (kind === 'worktree') {
+    const path = selectDisplayedMount({ state, sessionId })?.worktreePath ?? null;
+    return path !== null && state.storageFolders.some((folder) => folder.path === path)
+      ? path
+      : null;
   }
   if (kind === 'reviewThread') {
     const open = state.drawer;

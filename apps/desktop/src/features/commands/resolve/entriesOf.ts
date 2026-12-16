@@ -15,6 +15,7 @@ import { reminderEntries } from './entries/reminderEntries';
 import { scriptEntries } from './entries/scriptEntries';
 import { sessionEntries } from './entries/sessionEntries';
 import { workflowEntries } from './entries/workflowEntries';
+import { worktreeEntries } from './entries/worktreeEntries';
 import { workspaceEntries } from './entries/workspaceEntries';
 import type { IndexEntry } from './indexEntry';
 
@@ -64,6 +65,8 @@ export const entriesOf = ({
       return workspaceEntries({ state });
     case 'reviewThread':
       return reviewThreadEntries({ state });
+    case 'worktree':
+      return worktreeEntries({ state });
     case 'place':
     case 'setting':
       return choiceEntries({ choices });

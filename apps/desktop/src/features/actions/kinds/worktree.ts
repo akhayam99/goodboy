@@ -8,6 +8,14 @@ export const KEEP_DAYS = 30;
 
 export type WorktreeRemoveIntent = 'safe' | 'force' | 'untracked';
 
+type WorktreeKeepParams = {
+  readonly days: number | null;
+};
+
+type WorktreeRemoveParams = {
+  readonly intent: WorktreeRemoveIntent;
+};
+
 export type WorktreeFacts = {
   readonly path: string;
   readonly isInUse: boolean;
@@ -15,9 +23,9 @@ export type WorktreeFacts = {
   readonly removeIntent: WorktreeRemoveIntent | null;
   readonly onReveal: () => void;
   readonly onEditor: () => void;
-  readonly onKeep: (days: number | null) => void;
+  readonly onKeep: (params: WorktreeKeepParams) => void;
   readonly onStopKeeping: () => void;
-  readonly onRemove: (intent: WorktreeRemoveIntent) => void;
+  readonly onRemove: (params: WorktreeRemoveParams) => void;
   readonly onLearn: () => void;
 };
 
@@ -59,7 +67,7 @@ export const WORKTREE_KIND: ObjectKindDefinition<WorktreeActionTarget, WorktreeF
       icon: Clock,
       group: 'act',
       when: canKeep,
-      run: ({ facts }) => facts.onKeep(KEEP_DAYS),
+      run: ({ facts }) => facts.onKeep({ days: KEEP_DAYS }),
     },
     {
       id: 'worktree.keep',
@@ -67,7 +75,7 @@ export const WORKTREE_KIND: ObjectKindDefinition<WorktreeActionTarget, WorktreeF
       icon: Bookmark,
       group: 'act',
       when: canKeep,
-      run: ({ facts }) => facts.onKeep(null),
+      run: ({ facts }) => facts.onKeep({ days: null }),
     },
     {
       id: 'worktree.stopKeeping',
@@ -97,7 +105,7 @@ export const WORKTREE_KIND: ObjectKindDefinition<WorktreeActionTarget, WorktreeF
       when: ({ facts }) => facts.removeIntent !== null,
       run: ({ facts }) => {
         if (facts.removeIntent !== null) {
-          facts.onRemove(facts.removeIntent);
+          facts.onRemove({ intent: facts.removeIntent });
         }
       },
     },
