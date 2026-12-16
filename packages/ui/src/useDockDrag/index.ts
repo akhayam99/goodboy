@@ -8,13 +8,12 @@ import {
 } from '../dockDragStore';
 import type { CanDropParams, DockDropZone } from '../dockDropZonesOf';
 import type { DockGridColumnBox } from '../dockGridColumnBox';
-import { dockFoldedOf, dockGhostOf, type DockGhost } from '../dockGhostOf';
+import type { DockGhost } from '../dockGhostOf';
+import { dockZoneGhostOf } from '../dockZoneGhostOf';
 import type { DockGridMove } from '../dockGridSpec';
 import type { DockGroups } from '../dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from '../dockMoveTarget';
 import type { DockIntake, DockIntakeLift, DockIntakeStart } from '../dockIntake';
-import { dockPaneRectOf } from '../dockPaneRectOf';
-import { dockIsMerge } from '../dockIsMerge';
 import { dockDropIntake } from '../dockDropIntake';
 import { dockLayoutKeyOf } from '../dockLayoutKeyOf';
 import { dockRectOf } from '../dockRectOf';
@@ -235,34 +234,16 @@ export const useDockDrag = ({
   }, [scope, finish]);
 
   const ghostOf = useCallback(
-    ({ zone, isSwap }: DropParams): DockGhost | null => {
-      const press = pressRef.current;
-      if (zone === null || press === null) {
-        return null;
-      }
-      if (zone.slot !== null) {
-        return { rect: zone.slot, folds: [] };
-      }
-      if (press.dock === null) {
-        return null;
-      }
-      const layout = isSwap && zone.swap !== null ? zone.swap : zone.layout;
-      const moved = latest.current.boxesOf(layout);
-      if (moved === null) {
-        return null;
-      }
-      const ghost = dockGhostOf({
-        boxes: moved,
-        dock: press.dock,
-        key: press.key,
-        groups: layout.groups,
-        was: dockFoldedOf({ boxes: latest.current.boxes, groups: latest.current.groups }),
-      });
-      const target = dockIsMerge({ zone, isSwap })
-        ? dockPaneRectOf({ grid: gridRef.current, key: zone.paneKey })
-        : null;
-      return target === null ? ghost : { ...ghost, rect: target };
-    },
+    ({ zone, isSwap }: DropParams): DockGhost | null =>
+      dockZoneGhostOf({
+        press: pressRef.current,
+        zone,
+        isSwap,
+        boxes: latest.current.boxes,
+        groups: latest.current.groups,
+        boxesOf: latest.current.boxesOf,
+        grid: gridRef.current,
+      }),
     [gridRef],
   );
 

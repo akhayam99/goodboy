@@ -373,6 +373,11 @@ stage stays the dock column. The stage builds the targets with the same marks as
 drop commits that landing (`stageGuestSpotsOf`, `every-guest-target-commits.test.tsx`). The chip says
 the result: "Between Ledger core and Notify relay", "Left of Ledger core", "Under Ledger core". A
 target that would put the tool in a nested split instead of at the edge it names is not drawn.
+A guest on the stage has a drag grip like a dock panel (`useStageGuestDrag`, an intake of the dock,
+so every dock zone and every stage target shows with the same marks). Dropping it on a stage target
+moves it on the stage; dropping it on a dock target first returns it (`returnToolFromStage`), then
+moves it (`dropStageGuest`). If the second step fails the tool stays in the dock, where it was
+returned, and the failure shows.
 
 Every session surface is a sibling in one flat list keyed by session id
 (`StageSurfaces`), placed by the rectangle `paneRectsOf` gives it, with the

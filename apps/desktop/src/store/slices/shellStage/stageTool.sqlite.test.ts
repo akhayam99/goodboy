@@ -47,10 +47,14 @@ beforeEach(async () => {
     db,
     workspace: buildStoryWorkspace({ id: HARBORLINE, name: 'Harborline', slug: 'harborline' }),
   });
-  for (const id of [LEDGER, NOTIFY]) {
-    await insertSession(db, buildStorySession({ id, workspaceId: HARBORLINE, goal: id }));
+  const sessions = [LEDGER, NOTIFY].map((id) =>
+    buildStorySession({ id, workspaceId: HARBORLINE, goal: id }),
+  );
+  for (const session of sessions) {
+    await insertSession(db, session);
   }
   useAppStore.setState({
+    sessions,
     shellStage: {},
     shellStageNotice: {},
     undoStack: [],

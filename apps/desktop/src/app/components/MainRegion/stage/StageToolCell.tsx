@@ -1,6 +1,7 @@
 import { useContext, type CSSProperties } from 'react';
-import { DockCellContext, StageToolHostContext } from '@goodboy/ui';
+import { DockCellContext, DockDragContext, StageToolHostContext } from '@goodboy/ui';
 import { dockToolLabelOf } from '../../../hooks/useShellRight/dockToolLabelOf';
+import { useStageGuestDrag } from '../../../hooks/useStageGuestDrag';
 
 type Props = {
   readonly toolKey: string;
@@ -9,6 +10,7 @@ type Props = {
 
 export const StageToolCell = ({ toolKey, style }: Props) => {
   const host = useContext(StageToolHostContext);
+  const drag = useStageGuestDrag({ toolKey });
   return (
     <div
       data-pane-guest={toolKey}
@@ -17,7 +19,9 @@ export const StageToolCell = ({ toolKey, style }: Props) => {
       style={style}
       className="absolute flex min-h-0 min-w-0 flex-col overflow-clip rounded-frame border border-frame-edge bg-drawer"
     >
-      <DockCellContext.Provider value={toolKey}>{host}</DockCellContext.Provider>
+      <DockCellContext.Provider value={toolKey}>
+        <DockDragContext.Provider value={drag}>{host}</DockDragContext.Provider>
+      </DockCellContext.Provider>
     </div>
   );
 };

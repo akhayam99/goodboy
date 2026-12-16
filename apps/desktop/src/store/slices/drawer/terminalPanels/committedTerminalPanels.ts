@@ -1,5 +1,6 @@
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import type { SliceDeps } from '../../../slice-types';
+import { sessionById } from '../../sessions/sessionIndex';
 import { committedDockGrid } from '../dockGridMemory/committedDockGrid';
 import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../state';
 
@@ -28,7 +29,7 @@ export const committedTerminalPanels = async ({
   undoFailureTitle,
   isUndoable,
 }: Params): Promise<boolean> => {
-  const session = sessionId === null ? null : get().sessions.find((item) => item.id === sessionId);
+  const session = sessionId === null ? null : sessionById(get().sessions, sessionId);
   if (session !== null && session?.workspaceId !== workspaceId) {
     return false;
   }

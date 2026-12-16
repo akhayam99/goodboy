@@ -48,7 +48,7 @@ const dockBarRectOf = ({ zone }: SideParams): DockRect | null => {
   return zone.scope === 'foot' ? null : dropEdgeBarOf({ bounds: zone.rect, side });
 };
 
-const shapeOf = ({ zone }: SideParams): string =>
+const dragShapeOf = ({ zone }: SideParams): string =>
   zone.scope === 'stage' || zone.bar != null ? zone.id : JSON.stringify(zone.layout);
 
 const isFootRow = ({ zone }: SideParams): boolean =>
@@ -87,14 +87,14 @@ export const DockDropGhost = ({ store }: Props) => {
   }
   const hovered = hoveredZone;
   const ghost = hovered === null ? null : (view.ghost?.rect ?? null);
-  const drawn = new Set<string>(hovered === null ? [] : [shapeOf({ zone: hovered })]);
+  const drawn = new Set<string>(hovered === null ? [] : [dragShapeOf({ zone: hovered })]);
   const bars = view.zones.flatMap((zone): ReadonlyArray<DropMarkShape> => {
     const rect = dockBarRectOf({ zone });
     const side = sideOf({ zone });
     if (rect === null || side === null || rect.width <= 0 || rect.height <= 0) {
       return [];
     }
-    const shape = shapeOf({ zone });
+    const shape = dragShapeOf({ zone });
     if (zone.id !== hovered?.id && drawn.has(shape)) {
       return [];
     }

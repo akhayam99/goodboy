@@ -96,7 +96,8 @@ export const stageGuestSpotsOf = ({
       }),
     );
   };
-  const { marks, seams } = paneMarksOf({ cells, id: key, judge, landing });
+  const others = cells.filter((cell) => cell.id !== key);
+  const { marks, seams } = paneMarksOf({ cells: others, id: key, judge, landing });
   return marks.flatMap((mark): ReadonlyArray<DockStageSpot> => {
     const { zone } = mark;
     if (zone.kind !== 'edge' || mark.bar === null) {
@@ -120,7 +121,7 @@ export const stageGuestSpotsOf = ({
         },
       ];
     }
-    const cell = cells.find((candidate) => candidate.id === zone.anchorId);
+    const cell = others.find((candidate) => candidate.id === zone.anchorId);
     if (cell === undefined) {
       return [];
     }
