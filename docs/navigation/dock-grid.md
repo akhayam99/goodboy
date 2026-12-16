@@ -11,6 +11,11 @@ focus (the page, the detail or one tool).
 - The tools are Terminal, Browser, Monitor, Scripts and Ask (`WORKSPACE_TOOL_KINDS`),
   so all five fit; one panel per kind, except the Terminal, which has up to three panels, each
   a group of shells (see Terminal panels below).
+- One place per tool: a dock column, the foot (`bottom`) or the stage (`stage`, at most two
+  keys, Terminal panels and Browser only). The grid stays the only owner of which tools are open; a
+  tool on the stage keeps its panel in `columns`, leaves the dock layout (`layoutOf`) and is
+  drawn by `StageSurfaces` ([session-rail.md](session-rail.md#several-sessions-on-one-screen)).
+  Closing the tool removes it from `stage` too, and an older build reads it as a dock column.
 - A column-kind tool (Terminal, Browser) opens in a new column next to the rail; a
   row-kind tool (Monitor, Scripts, Ask) stacks in one shared column, taking a new
   column when it is full. With every column full a tool opens under the column with

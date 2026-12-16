@@ -11,7 +11,7 @@ import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown'
 import { WorkspaceBoard } from '../../../features/workspace/components/StageBoard/WorkspaceBoard';
 import { HomeTasksFeed } from './HomeTasksFeed';
 import { selectStageSessionIds } from '../../../shared/navigation/selectStageSessionIds';
-import { selectStageTree } from '../../../shared/navigation/selectStageTree';
+import { selectStageViewTree } from '../../../shared/navigation/selectStageViewTree';
 import { StageSurfaces } from './stage/StageSurfaces';
 import { StageNotice } from './stage/StageNotice';
 import { useStageDropTarget } from '../../hooks/useStageDropTarget';
@@ -89,7 +89,7 @@ export const MainRegion = ({
   const rootRef = useRef<HTMLDivElement | null>(null);
   useStageDropTarget({ rootRef });
   useStageFollow();
-  const stageTree = useAppStore((state) => selectStageTree({ state }));
+  const stageTree = useAppStore((state) => selectStageViewTree({ state }));
   const stageIds = useAppStore(useShallow((state) => selectStageSessionIds({ state })));
   const maximizedId = useAppStore((state) => state.shellStageMaximized[workspaceId] ?? null);
   const isStageShown = stageTree !== null && stageIds.length > 1 && maximizedId !== activeId;

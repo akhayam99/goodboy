@@ -22,6 +22,7 @@ export const resizeDockRow = ({ set }: Params) => {
         columns: grid.columns,
         tabs: grid.tabs,
         bottom: grid.bottom?.keys,
+        stage: grid.stage?.keys,
       }).columns.some(
         (column) =>
           column.length === kinds.length &&

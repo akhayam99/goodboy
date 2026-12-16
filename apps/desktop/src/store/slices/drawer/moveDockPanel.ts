@@ -18,7 +18,12 @@ export const moveDockPanel = ({ set, get }: SliceDeps) => {
   return async ({ sessionId, kind, target, unit = 'panel' }: MoveParams): Promise<boolean> => {
     const before = get().drawerGrid ?? EMPTY_DRAWER_GRID;
     const bottom = before.bottom?.keys ?? [];
-    const layout = layoutOf({ columns: before.columns, tabs: before.tabs, bottom });
+    const layout = layoutOf({
+      columns: before.columns,
+      tabs: before.tabs,
+      bottom,
+      stage: before.stage?.keys,
+    });
     const moved = dockLayoutAfterMove({
       columns: layout.columns.map((column) => column.map((panel) => panel.kind)),
       groups: tabGroupsOf({ tabs: before.tabs }),

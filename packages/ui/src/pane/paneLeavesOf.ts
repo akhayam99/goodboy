@@ -5,7 +5,7 @@ type Params = {
 };
 
 export const paneLeavesOf = ({ tree }: Params): ReadonlyArray<PaneLeaf> => {
-  if (tree === null) {
+  if (tree === null || tree.kind === 'tool') {
     return [];
   }
   if (tree.kind === 'leaf') {

@@ -3,6 +3,7 @@ import type { PaneNode, PaneRect } from './paneTree';
 
 export type PaneLeafRect = PaneRect & {
   readonly id: string;
+  readonly isTool: boolean;
 };
 
 type Params = {
@@ -18,7 +19,10 @@ type NodeParams = {
 
 const rectsIn = ({ node, rect }: NodeParams): ReadonlyArray<PaneLeafRect> => {
   if (node.kind === 'leaf') {
-    return [{ id: node.id, ...rect }];
+    return [{ id: node.id, isTool: false, ...rect }];
+  }
+  if (node.kind === 'tool') {
+    return [{ id: node.key, isTool: true, ...rect }];
   }
   const gaps = PANE_LIMITS.gapPx * (node.children.length - 1);
   const room = (node.axis === 'row' ? rect.width : rect.height) - gaps;

@@ -4,6 +4,7 @@ import { STORED_DOCK_GRID_VERSION } from './STORED_DOCK_GRID_VERSION';
 import { DOCK_BOTTOM_CAP, DOCK_BOTTOM_HEIGHT_PX, DOCK_GRID_CAP } from '@goodboy/ui';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
 import { bottomOf } from '../dockBottom/bottomOf';
+import { stageOf } from '../dockStage/stageOf';
 import { layoutOf } from '../dockTabs/layoutOf';
 import {
   TERMINAL_PANEL_KEYS,
@@ -20,6 +21,8 @@ import {
 } from '../state';
 
 const TOOL_KINDS = WORKSPACE_TOOL_KINDS;
+
+const STAGE_GUEST_CAP = 2;
 
 type GridParams = {
   readonly grid: DrawerGrid;
@@ -170,6 +173,30 @@ const bottomKeysOf = ({ value, columns, tabs }: BottomParams): ReadonlyArray<str
   return keys;
 };
 
+type StageParams = TabsParams & {
+  readonly tabs: DrawerGridTabs;
+  readonly bottom: ReadonlyArray<string>;
+};
+
+const stageKeysOf = ({ value, columns, tabs, bottom }: StageParams): ReadonlyArray<string> => {
+  if (!isRecord(value) || !Array.isArray(value.keys)) {
+    return [];
+  }
+  const listed: ReadonlyArray<unknown> = value.keys;
+  const grouped = new Set(Object.values(tabs).flatMap((tab) => tab.keys));
+  const kinds = columns.flat().map((panel) => panel.kind);
+  return listed
+    .filter(
+      (key, at): key is string =>
+        typeof key === 'string' &&
+        listed.indexOf(key) === at &&
+        kinds.some((kind) => kind === key) &&
+        !grouped.has(key) &&
+        !bottom.includes(key),
+    )
+    .slice(0, STAGE_GUEST_CAP);
+};
+
 const bottomHeightOf = ({ value }: ValueParams): number | undefined => {
   if (!isRecord(value)) {
     return undefined;
@@ -299,6 +326,7 @@ export const storedDockGridOf = ({ grid }: GridParams): string =>
     ...(Object.keys(grid.splits).length === 0 ? {} : { splits: grid.splits }),
     ...(grid.terminals === undefined ? {} : { terminals: grid.terminals }),
     ...(grid.bottom === undefined ? {} : { bottom: grid.bottom }),
+    ...(grid.stage === undefined ? {} : { stage: grid.stage }),
   });
 
 export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
@@ -317,9 +345,14 @@ export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
   }
   const tabs = tabsOf({ value: value.tabs, columns });
   const bottomKeys = bottomKeysOf({ value: value.bottom, columns, tabs });
+  if (bottomKeys === null) {
+    return null;
+  }
+  const stageKeys = stageKeysOf({ value: value.stage, columns, tabs, bottom: bottomKeys });
   if (
-    bottomKeys === null ||
-    !isWithinCap({ columns: layoutOf({ columns, tabs, bottom: bottomKeys }).columns })
+    !isWithinCap({
+      columns: layoutOf({ columns, tabs, bottom: bottomKeys, stage: stageKeys }).columns,
+    })
   ) {
     return null;
   }
@@ -333,5 +366,6 @@ export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
     splits: splitsOf({ value: value.splits }),
     ...terminalsPartOf({ value: value.terminals, columns }),
     ...bottomOf({ keys: bottomKeys, height: bottomHeightOf({ value: value.bottom }) }),
+    ...stageOf({ keys: stageKeys }),
   };
 };

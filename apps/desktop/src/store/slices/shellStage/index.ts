@@ -3,10 +3,13 @@ import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { createSerialQueue } from '../../runtime/state-writes/serialQueue';
 import type { SliceDeps } from '../../slice-types';
 import { NOTHING_CHANGED } from '../notifications/errorRecovery';
+import { gridWithStageTool } from '../drawer/dockStage/gridWithStageTool';
+import { gridWithoutStageTool } from '../drawer/dockStage/gridWithoutStageTool';
+import { createStageToolMove } from './createStageToolMove';
 import { changeShellStage, type StageChange, type StageSettled } from './changeShellStage';
 import { readShellStage } from './readShellStage';
 import { shellStageInitialState } from './state';
-import { STAGE_KEPT_CHANGING, STAGE_UNDO_CONFLICT } from './stageRefusals';
+import { STAGE_KEPT_CHANGING, STAGE_TOOL_NOT_OPEN, STAGE_UNDO_CONFLICT } from './stageRefusals';
 import { stageChanges } from './stageChanges';
 import type { StageRefusal } from './stageRefusal';
 import { goneNoticeOf } from './goneNoticeOf';
@@ -35,6 +38,7 @@ type UndoParams = {
 export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice => {
   const queue = createSerialQueue();
   const latest = createLatestOnly();
+  const moveTool = createStageToolMove({ set, get, queue });
 
   const write = ({ workspaceId, change, failureTitle }: RunParams): Promise<RunResult> =>
     queue.run({
@@ -135,6 +139,36 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         });
       }
       return stageOutcomeOf({ settled: result.settled, refusal });
+    },
+    placeToolOnStage: async ({ workspaceId, sessionId, key, anchorId, side, title, room }) => {
+      const refusal: StageRefusal = { sentence: null };
+      return moveTool({
+        workspaceId,
+        sessionId,
+        change: stageChanges.toolBeside({ anchorId, key, side, room, refusal }),
+        refusal,
+        gridAfter: ({ grid }) => gridWithStageTool({ grid, key }),
+        headline: 'Moved beside the sessions',
+        message: title,
+        stageFailureTitle: "Couldn't open the tool beside",
+        gridFailureTitle: "Couldn't move the panel",
+        notOpenSentence: STAGE_TOOL_NOT_OPEN,
+      });
+    },
+    returnToolFromStage: async ({ workspaceId, sessionId, key, title }) => {
+      const refusal: StageRefusal = { sentence: null };
+      return moveTool({
+        workspaceId,
+        sessionId,
+        change: stageChanges.toolOut({ key, refusal }),
+        refusal,
+        gridAfter: ({ grid }) => gridWithoutStageTool({ grid, key }),
+        headline: 'Moved back to the dock',
+        message: title,
+        stageFailureTitle: "Couldn't move the tool back",
+        gridFailureTitle: "Couldn't move the panel",
+        notOpenSentence: STAGE_TOOL_NOT_OPEN,
+      });
     },
     showSessionOnStage: async ({ workspaceId, targetId, sessionId }) => {
       const refusal: StageRefusal = { sentence: null };

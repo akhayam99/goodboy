@@ -344,10 +344,24 @@ board card's menu, `⌘K`, every session menu).
 
 The main area can hold up to four sessions, laid out as a tree of cells
 (`packages/ui/src/pane/`: `paneTree.ts`, `paneRectsOf`, `paneGuttersOf`, `paneLimits.ts`). The tree
-lives per workspace in `workspace_values` (key `shell.stage`, JSON `{ v: 1, tree }`),
+lives per workspace in `workspace_values` (key `shell.stage`, JSON `{ v, tree }`),
 written by compare and swap with one retry and applied only after the write
 succeeded (`store/slices/shellStage`). A single cell is the classic screen and
 stores nothing.
+
+A leaf is a session (`{ kind: 'leaf', id }`) or a tool (`{ kind: 'tool', key }`), a guest.
+Terminal and Browser can be guests, at most two, and a guest counts in the row of three and the
+column of two but not in the four sessions; it needs 320 px by 200 px at least. The tree saves as
+`v: 2` only while it holds a guest (`serializeShellStage`), else `v: 1` as before, so a build that
+reads only `v: 1` sees no stage while a guest is there and keeps every session open. The dock grid
+owns which tools are open and where each one sits: the dock columns, the foot (`bottom`) or the
+stage (`stage` on `drawerGrid`); the tree only owns where a guest sits. A guest whose tool is not
+placed on the stage by the grid in view is not drawn (`selectStageViewTree`) and never opens the
+tool. Moving a tool to or from the stage writes the tree first, then the grid, and writes the
+tree back as it was when the grid write fails; one Undo reverts both (`placeToolOnStage`,
+`returnToolFromStage`, `createStageToolMove`). `StageSurfaces` draws a guest as a sibling in the
+same flat list (`StageToolCell`, the dock cell inside `DockCellContext`, like the foot), so it
+stays mounted while it moves and resizes. Dragging onto the stage as a guest comes later.
 
 Every session surface is a sibling in one flat list keyed by session id
 (`StageSurfaces`), placed by the rectangle `paneRectsOf` gives it, with the
@@ -364,9 +378,11 @@ drops the outer sheet's fill, frame and shadow while it is inside. A single
 session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx`).
 
 - Limits: 400 px wide and 320 px high at least per cell, three in a row, two in a
-  column, four in all. A drop that breaks a limit is refused with a sentence.
+  column, four sessions in all, and two guests on top. A drop that breaks a limit is refused
+  with a sentence.
 - Focus is `currentSessionId`: the focused cell is the leaf with that id. Tools
-  (Terminal, Browser, Scripts, Ports, Ask) stay global edges and follow it.
+  (Terminal, Browser, Scripts, Ports, Ask) stay global edges and follow it, except a
+  Terminal or Browser placed among the sessions as a guest.
 - Ways to open a session beside: drag a sidebar row, a Board card or a list row to
   an edge of a cell (the middle is refused, the head of a cell swaps); **Open
   beside** in the palette (`⌥↵`) and in every session menu; Option-click on a

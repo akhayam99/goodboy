@@ -41,6 +41,7 @@ export const dockMovesOf = ({ grid, kind, fits }: Params): ReadonlyArray<DockMov
     columns: grid.columns,
     tabs: grid.tabs,
     bottom: grid.bottom?.keys,
+    stage: grid.stage?.keys,
   }).columns.map((column) => column.map((panel) => panel.kind));
   const groups = tabGroupsOf({ tabs: grid.tabs });
   const seen = new Set<string>();

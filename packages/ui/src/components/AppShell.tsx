@@ -4,6 +4,7 @@ import { DrawerColumn } from './DrawerColumn';
 import type { DrawerPlacement, DrawerSizing } from '../drawerGeometry';
 import type { DockGridSpec } from '../dockGridSpec';
 import { ShellDockContext } from '../shellDockContext';
+import { StageToolHostContext } from '../stageToolHostContext';
 import { ShellRailContext } from '../shellRailContext';
 import { StudioSlotContext } from '../studioSlotContext';
 import { useResizableWidth } from '../useResizableWidth';
@@ -23,6 +24,7 @@ export type AppShellProps = {
   readonly leftRail?: ReactNode;
   readonly main: ReactNode;
   readonly drawer?: ReactNode;
+  readonly stageTool?: ReactNode;
   readonly drawerSizing?: DrawerSizing;
   readonly dockGrid?: DockGridSpec | null;
   readonly detail?: ReactNode;
@@ -79,6 +81,7 @@ export const AppShell = ({
   leftRail,
   main,
   drawer,
+  stageTool,
   drawerSizing,
   dockGrid = null,
   detail,
@@ -155,7 +158,9 @@ export const AppShell = ({
                     inert={isStudioShown}
                   >
                     <ShellRailContext.Provider value={rightRail != null || isStudioShown}>
-                      {main}
+                      <StageToolHostContext.Provider value={stageTool ?? null}>
+                        {main}
+                      </StageToolHostContext.Provider>
                     </ShellRailContext.Provider>
                   </div>
                   {isStudioShown ? (
