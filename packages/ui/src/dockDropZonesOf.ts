@@ -2,6 +2,7 @@ import { dropBandPxOf } from './dropRoom/dropBandPxOf';
 import { dockGroupLeadOf } from './dockGroupLeadOf';
 import { dockLayoutAfterMove, type DockLayout } from './dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from './dockMoveTarget';
+import { dockRectWithin } from './dockRectWithin';
 
 export type DockRect = {
   readonly x: number;
@@ -149,17 +150,6 @@ type EdgeParams = {
   readonly dock: DockRect;
   readonly side: 'left' | 'right';
 };
-
-type InsideParams = {
-  readonly inner: DockRect;
-  readonly outer: DockRect;
-};
-
-const isInside = ({ inner, outer }: InsideParams): boolean =>
-  inner.x >= outer.x &&
-  inner.y >= outer.y &&
-  inner.x + inner.width <= outer.x + outer.width &&
-  inner.y + inner.height <= outer.y + outer.height;
 
 const zoneShapeOf = ({ zone }: ShapeParams): string => JSON.stringify(zone.layout);
 
@@ -360,7 +350,7 @@ export const dockDropZonesOf = ({
         !edges.some(
           (edge) =>
             zoneShapeOf({ zone: edge }) === zoneShapeOf({ zone }) &&
-            isInside({ inner: zone.rect, outer: edge.rect }),
+            dockRectWithin({ inner: zone.rect, outer: edge.rect }),
         ),
     );
   const left = edges.find((zone) => zone.id === 'dock-left');

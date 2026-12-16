@@ -18,6 +18,7 @@ import type { StageChange } from './changeShellStage';
 import type { StageRefusal } from './stageRefusal';
 import { stageToolTreeOf } from './stageToolTreeOf';
 import { STAGE_ALREADY_HERE, STAGE_NOT_HERE, STAGE_TOOL_NOT_HERE } from './stageRefusals';
+import type { StageFitHints } from './stageFitHintsOf';
 import type { StageRoom } from './types';
 
 const BIG_PX = 100000;
@@ -27,6 +28,7 @@ type BesideParams = {
   readonly sessionId: string;
   readonly side: PaneSide;
   readonly room: StageRoom | undefined;
+  readonly hints: StageFitHints;
   readonly refusal: StageRefusal;
 };
 
@@ -39,7 +41,7 @@ const hasLeaf = ({ tree, id }: LeafParams): boolean =>
   paneLeavesOf({ tree }).some((leaf) => leaf.id === id);
 
 const besideChange =
-  ({ anchorId, sessionId, side, room, refusal }: BesideParams): StageChange =>
+  ({ anchorId, sessionId, side, room, hints, refusal }: BesideParams): StageChange =>
   ({ tree: current }) => {
     if (anchorId === sessionId) {
       refusal.sentence = STAGE_ALREADY_HERE;
@@ -64,7 +66,7 @@ const besideChange =
       height: room?.height ?? BIG_PX,
     });
     if (fit !== 'fits') {
-      refusal.sentence = paneFitSentenceOf({ fit });
+      refusal.sentence = paneFitSentenceOf({ fit, ...hints });
       return undefined;
     }
     return next;

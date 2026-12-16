@@ -4,11 +4,14 @@ import { dragPointIsOutside } from '../../dragPointIsOutside';
 import { registerEscapeLayer } from '../../escape';
 import { onDragCancel } from '../../onDragCancel';
 import { SPLIT_DRAG_ATTRIBUTE } from '../../splitDragAttribute';
+import { dropLiveStore } from '../../dropRoom/dropLiveStore';
 import { paneDragStore } from '../paneDragStore';
 import { paneDragViewOf } from '../paneDragViewOf';
 import { paneDropRegistry, type PaneDropRequest } from '../paneDropTarget';
 import { paneMarksOf, type PaneMarkSet } from '../paneMarksOf';
 import { paneZoneAt, type PaneCellBox, type PaneZone } from '../paneZoneAt';
+
+const CANCEL_NOTE_MS = 4000;
 
 export type PaneDragStartParams = {
   readonly event: PointerEvent<HTMLElement>;
@@ -111,6 +114,7 @@ export const usePaneDrag = (): PaneDrag => {
     const target = paneDropRegistry.current();
     if (target?.isKnown?.({ id: press.id }) === false) {
       finish();
+      dropLiveStore.say({ text: `${press.title} closed, move cancelled.`, ms: CANCEL_NOTE_MS });
       return;
     }
     const cells = target?.cells() ?? [];

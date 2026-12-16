@@ -55,7 +55,11 @@ export const StageSplitScene = ({ layout, theme }: Props) => {
         ...state.shellStageNotice,
         [workspaceId]:
           layout === 'noRoom' || layout === 'narrow'
-            ? paneFitSentenceOf({ fit: layout === 'noRoom' ? 'columnFull' : 'narrow' })
+            ? paneFitSentenceOf({
+                fit: layout === 'noRoom' ? 'columnFull' : 'narrow',
+                isTerminalOpen: false,
+                isSidebarShown: true,
+              })
             : null,
       },
     });

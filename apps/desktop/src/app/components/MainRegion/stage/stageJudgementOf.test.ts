@@ -19,6 +19,8 @@ const base = {
   anchorId: 'ledger-core',
   draggedId: 'payments-api',
   isDraggedKnown: true,
+  zoneTitle: 'Payout delay notice',
+  hints: { isTerminalOpen: false, isSidebarShown: true },
   width: 1440,
   height: 900,
 } as const;
@@ -30,7 +32,7 @@ describe('what a drop on the stage means', () => {
       zone: { kind: 'edge', anchorId: 'notify-relay', side: 'right', rect: RECT },
     });
 
-    expect(judged).toEqual({ isAllowed: true, label: 'Open right' });
+    expect(judged).toEqual({ isAllowed: true, label: 'Right of Payout delay notice' });
   });
 
   it('refuses a fourth cell in a row at a narrow window', () => {
@@ -40,7 +42,26 @@ describe('what a drop on the stage means', () => {
       zone: { kind: 'edge', anchorId: 'notify-relay', side: 'right', rect: RECT },
     });
 
-    expect(judged.isAllowed).toBe(false);
+    expect(judged).toEqual({ isAllowed: false, sentence: 'Hide the sidebar to make room.' });
+  });
+
+  it('names the Terminal in a refusal only when it is open', () => {
+    const zone = { kind: 'edge', anchorId: 'notify-relay', side: 'right', rect: RECT } as const;
+    const open = stageJudgementOf({
+      ...base,
+      width: 1100,
+      zone,
+      hints: { isTerminalOpen: true, isSidebarShown: false },
+    });
+    const closed = stageJudgementOf({
+      ...base,
+      width: 1100,
+      zone,
+      hints: { isTerminalOpen: false, isSidebarShown: false },
+    });
+
+    expect(open).toEqual({ isAllowed: false, sentence: 'Close the Terminal to make room.' });
+    expect(JSON.stringify(closed)).not.toContain('Terminal');
   });
 
   it('swaps a session already on the stage, and shows one that is not', () => {
@@ -54,8 +75,8 @@ describe('what a drop on the stage means', () => {
       zone: { kind: 'swap', targetId: 'ledger-core', rect: RECT },
     });
 
-    expect(onStage).toEqual({ isAllowed: true, label: 'Swap places' });
-    expect(other).toEqual({ isAllowed: true, label: 'Show here' });
+    expect(onStage).toEqual({ isAllowed: true, label: 'Swap with Payout delay notice' });
+    expect(other).toEqual({ isAllowed: true, label: 'Replace Payout delay notice' });
   });
 
   it('refuses a session of another workspace and the cell itself', () => {

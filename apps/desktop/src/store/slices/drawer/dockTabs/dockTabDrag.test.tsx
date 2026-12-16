@@ -102,14 +102,16 @@ const specOf = (): DockGridSpec => {
 
 const renderDock = () =>
   render(
-    <DrawerColumn
-      main={<p>Board</p>}
-      drawer={<Cell />}
-      dockGrid={specOf()}
-      frame="sheet"
-      ariaLabel="Side panel"
-      resizeLabel="Resize side panel"
-    />,
+    <>
+      <DrawerColumn
+        main={<p>Board</p>}
+        drawer={<Cell />}
+        dockGrid={specOf()}
+        frame="sheet"
+        ariaLabel="Side panel"
+        resizeLabel="Resize side panel"
+      />
+    </>,
   );
 
 type PointParams = {
@@ -195,7 +197,7 @@ describe('a merged cell with two tabs', () => {
     await nextFrame();
 
     await vi.waitFor(() =>
-      expect(document.querySelector('[data-dock-status]')?.textContent).toContain('right'),
+      expect(document.querySelector('[data-drop-live]')?.textContent).toContain('right'),
     );
     expect(layoutOf().tabs).toEqual(['monitoring', 'browser']);
 
