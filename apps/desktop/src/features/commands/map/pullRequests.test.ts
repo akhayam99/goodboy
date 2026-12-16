@@ -10,6 +10,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { brandId, type IsoDateTime, type PullRequestState } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -27,7 +28,13 @@ const session = aSession({ goal: 'Retry webhooks without double credit' });
 const other = aSession({ goal: 'Check webhook signatures' });
 const REF = { repo: 'repo', number: 318 };
 
-const prOf = ({ headSha, isDraft }: { readonly headSha: string; readonly isDraft: boolean }) => ({
+const prOf = ({
+  headSha,
+  isDraft,
+}: {
+  readonly headSha: string;
+  readonly isDraft: boolean;
+}): PullRequestState => ({
   number: 318,
   title: 'Retry webhooks',
   url: 'https://github.com/harborline/payments-api/pull/318',
@@ -61,7 +68,18 @@ const seedPr = ({ headSha, isDraft = false }: SeedParams): void => {
   store.setState({
     githubStatus: { mode: 'gh-cli', available: true, user: 'mara-l' },
     sessionGithub: {
-      [session.id]: { pr: prOf({ headSha, isDraft }), detail: null } as never,
+      [session.id]: {
+        pr: prOf({ headSha, isDraft }),
+        linkedIssues: [],
+        fetchedAt: brandId<IsoDateTime>({ value: FIXTURE_NOW }),
+        failedAt: null,
+        loading: false,
+        error: null,
+        detail: null,
+        detailFetchedAt: null,
+        detailLoading: false,
+        detailError: null,
+      },
     },
   });
 };
