@@ -18,8 +18,10 @@ import {
   resetStoryStore,
 } from '../../../../store/storyHarness';
 import { useAppStore } from '../../../../store';
-import { buildTimelineGroups } from '../../timeline/buildTimelineGroups';
-import type { TimelineStreamEntry } from '../../timeline/buildTimelineStream';
+import {
+  buildTimelineGroups,
+  type TimelineTopLevelEntry,
+} from '../../timeline/buildTimelineGroups';
 import { brandedId } from '../../../history/testing/brandedId';
 import { useTimelineOpen } from './index';
 
@@ -86,7 +88,7 @@ const checkAgent = ({ id, kind, isFromCheck = true }: CheckAgentParams): Agent =
   ...(isFromCheck ? { sourceKind: 'failed_check' as const, sourceCommentUrl: CHECK_URL } : {}),
 });
 
-const entryOf = ({ agents }: { readonly agents: ReadonlyArray<Agent> }): TimelineStreamEntry => {
+const entryOf = ({ agents }: { readonly agents: ReadonlyArray<Agent> }): TimelineTopLevelEntry => {
   const [entry] = buildTimelineGroups({
     sessionId: SESSION.id,
     agents,

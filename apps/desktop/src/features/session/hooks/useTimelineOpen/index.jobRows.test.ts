@@ -27,8 +27,10 @@ import {
 } from '../../../../store/storyHarness';
 import { useAppStore } from '../../../../store';
 import type { AgentKind } from '../../agent-kind';
-import { buildTimelineGroups } from '../../timeline/buildTimelineGroups';
-import type { TimelineStreamEntry } from '../../timeline/buildTimelineStream';
+import {
+  buildTimelineGroups,
+  type TimelineTopLevelEntry,
+} from '../../timeline/buildTimelineGroups';
 import { useTimelineOpen } from './index';
 import { brandedId } from '../../../history/testing/brandedId';
 
@@ -54,7 +56,7 @@ const agentEntry = ({
 }: {
   readonly id: string;
   readonly kind: AgentKind;
-}): TimelineStreamEntry => {
+}): TimelineTopLevelEntry => {
   const agent: Agent = {
     id: brandedId<AgentId>({ value: id }),
     sessionId: A_REBASE_SESSION_ID,
@@ -85,7 +87,7 @@ type EventEntryParams = {
   readonly payload: SessionEventPayload;
 };
 
-const eventEntry = ({ kind, payload }: EventEntryParams): TimelineStreamEntry => {
+const eventEntry = ({ kind, payload }: EventEntryParams): TimelineTopLevelEntry => {
   const event: SessionEvent = {
     id: brandedId<SessionEventId>({ value: 'ev-stop' }),
     sessionId: A_REBASE_SESSION_ID,
