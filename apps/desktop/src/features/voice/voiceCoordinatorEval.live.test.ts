@@ -213,6 +213,7 @@ describe.runIf(isLive)('voice coordinator eval on the real provider CLI', () => 
       const cases = file.cases.filter((evalCase) => evalCase.intake !== 'control lane');
       const rows: Array<string> = [];
       const totals = { pass: 0, inMap: 0, inMapPass: 0, unconfirmed: 0, invented: 0, failed: 0 };
+      const written = { inMap: 0, inMapPass: 0 };
       const started = Date.now();
       await runPool({
         items: cases,
@@ -240,6 +241,9 @@ describe.runIf(isLive)('voice coordinator eval on the real provider CLI', () => 
           totals.pass += isPass ? 1 : 0;
           totals.inMap += isInMap ? 1 : 0;
           totals.inMapPass += isInMap && isPass ? 1 : 0;
+          const isWritten = !evalCase.id.startsWith('gen-');
+          written.inMap += isWritten && isInMap ? 1 : 0;
+          written.inMapPass += isWritten && isInMap && isPass ? 1 : 0;
           totals.invented += raws
             .map((text) => parseVoiceAnswer({ text, catalog }))
             .filter((parsed) => parsed.kind === 'invalid' && parsed.error.includes('id')).length;
@@ -261,7 +265,8 @@ describe.runIf(isLive)('voice coordinator eval on the real provider CLI', () => 
         [
           ...rows.sort(),
           `cases ${cases.length}, pass ${totals.pass} (${Math.round((100 * totals.pass) / cases.length)}%)`,
-          `cases with every command in the map ${totals.inMap}, pass ${totals.inMapPass}`,
+          `cases with every command in the map ${totals.inMap}, pass ${totals.inMapPass} (${Math.round((100 * totals.inMapPass) / totals.inMap)}%)`,
+          `written cases in the map ${written.inMap}, pass ${written.inMapPass} (${Math.round((100 * written.inMapPass) / written.inMap)}%), generated ${totals.inMap - written.inMap}, pass ${totals.inMapPass - written.inMapPass}`,
           `unconfirmed confirm steps ${totals.unconfirmed}, invented ids ${totals.invented}, failed calls ${totals.failed}, ${seconds} s`,
         ].join('\n'),
       );
