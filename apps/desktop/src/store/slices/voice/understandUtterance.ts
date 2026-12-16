@@ -1,9 +1,11 @@
 import { matchFastLane } from '../../../features/commands/fastLane/matchFastLane';
 import { settleGroups } from '../../../features/commands/fastLane/settleGroups';
+import type { VoiceFocusRef } from '@goodboy/types';
 import type { CoordinateParams } from './types';
 import type { UtteranceRoute } from './utteranceRoute';
 
 type Params = CoordinateParams & {
+  readonly focus?: ReadonlyArray<VoiceFocusRef>;
   readonly coordinate: (params: CoordinateParams) => Promise<UtteranceRoute>;
 };
 
@@ -12,11 +14,12 @@ export const understandUtterance = async ({
   language,
   ports,
   context,
+  focus = [],
   coordinate,
 }: Params): Promise<UtteranceRoute> => {
   const verdict = matchFastLane({ text, commands: ports.commands });
   if (verdict.kind === 'match') {
-    const fast = await settleGroups({ groups: verdict.groups, ports });
+    const fast = await settleGroups({ groups: verdict.groups, ports, focus });
     if (fast !== null) {
       return { kind: 'steps', steps: fast };
     }

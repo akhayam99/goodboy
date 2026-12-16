@@ -96,7 +96,7 @@ export const submitUtterance =
       language,
       ports,
       coordinate,
-      ...(live === null ? {} : { context: voiceContextOf({ thread: live }) }),
+      ...(live === null ? {} : { context: voiceContextOf({ thread: live }), focus: live.focus }),
     });
     if (route.kind === 'stale' || get().voiceHeard?.id !== heardId) {
       return 'empty';
