@@ -18,6 +18,7 @@ struct Heard {
     samples: Vec<f32>,
     fault: Option<CaptureFault>,
     level_at_ms: i64,
+    peak: f32,
 }
 
 struct Meter {
@@ -89,18 +90,19 @@ fn sink_of(heard: Arc<Mutex<Heard>>, meter: Meter) -> CaptureSink {
         CaptureEvent::Samples(Channel::Mic, samples) => {
             let now = (meter.now_ms)();
             let level = level_of(&samples);
-            let is_due = {
+            let due_peak = {
                 let mut guard = lock(&heard);
                 let room = MAX_CAPTURE_SAMPLES.saturating_sub(guard.samples.len());
                 guard.samples.extend(samples.into_iter().take(room));
+                guard.peak = guard.peak.max(level);
                 let is_due = now - guard.level_at_ms >= LEVEL_EVERY_MS;
-                if is_due {
+                is_due.then(|| {
                     guard.level_at_ms = now;
-                }
-                is_due
+                    std::mem::take(&mut guard.peak)
+                })
             };
-            if is_due {
-                meter.events.level(&meter.window_label, level);
+            if let Some(peak) = due_peak {
+                meter.events.level(&meter.window_label, peak);
             }
         }
         CaptureEvent::Fault(_, fault) => {
