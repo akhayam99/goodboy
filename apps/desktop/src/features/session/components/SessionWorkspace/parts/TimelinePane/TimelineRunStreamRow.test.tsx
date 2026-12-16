@@ -43,47 +43,47 @@ const renderActivity = () =>
     </ToastProvider>,
   );
 
-describe('the Activity feed as a quiet ledger', () => {
-  const workRows = (container: HTMLElement): ReadonlyArray<HTMLElement> =>
-    Array.from(
-      container.querySelectorAll<HTMLElement>('[data-row-id^="run:"], [data-row-id^="agent:"]'),
-    );
+describe('the Activity spine as a quiet ledger', () => {
+  const runHeads = (container: HTMLElement): ReadonlyArray<HTMLElement> =>
+    Array.from(container.querySelectorAll<HTMLElement>('[data-spine-run]'));
 
-  it('draws every run and agent as one feed line with the same columns in the same order', () => {
+  it('draws every run as one head with a ring, one state word and a time', () => {
     const { container } = renderActivity();
-    const rows = workRows(container);
+    const heads = runHeads(container);
 
-    expect(rows.length).toBeGreaterThan(1);
-    for (const row of rows) {
-      const columns = Array.from(
-        row.querySelectorAll('[data-testid="activity-meta"] > [data-meta-column]'),
-      ).map((cell) => cell.getAttribute('data-meta-column'));
-
+    expect(heads.length).toBeGreaterThan(1);
+    for (const head of heads) {
+      expect(head.querySelectorAll('[data-spine-word]')).toHaveLength(1);
+      expect(head.querySelector('[data-spine-ring]')).not.toBeNull();
       expect(
-        row.querySelector('[data-testid="activity-row"]')?.getAttribute('data-activity-density'),
-      ).toBe('feed');
-      expect(columns).toEqual(['state', 'model', 'time']);
+        head.querySelector('time, [data-spine-time]')?.textContent ?? head.textContent,
+      ).toMatch(/\d{1,2}:\d{2}/);
     }
   });
 
-  it('keeps the cost off every row', () => {
+  it('keeps every head a disclosure and puts its verbs outside it', () => {
     const { container } = renderActivity();
 
-    expect(container.querySelector('[data-meta-column="cost"]')).toBeNull();
+    for (const head of runHeads(container)) {
+      const button = head.querySelector<HTMLElement>('[data-spine-head]');
+      expect(button?.getAttribute('aria-expanded')).not.toBeNull();
+      expect(button?.getAttribute('aria-controls')).not.toBeNull();
+      expect(button?.querySelector('button')).toBeNull();
+    }
   });
 });
 
-describe('every clickable row in Activity', () => {
+describe('every clickable control in Activity', () => {
   it('names where it goes, so none is a bare click target', () => {
     const { container } = renderActivity();
-    const rows = Array.from(container.querySelectorAll<HTMLElement>('[data-row-id]'));
-    const controls = rows.flatMap((row) =>
-      Array.from(row.querySelectorAll<HTMLElement>('button[aria-description]')),
+    const controls = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-spine-run] button, [data-spine-fact] button'),
     );
 
     expect(controls.length).toBeGreaterThan(3);
     for (const control of controls) {
-      expect(control.getAttribute('aria-description')).toMatch(/, Enter$/);
+      const name = control.getAttribute('aria-label') ?? control.textContent ?? '';
+      expect(name.trim()).not.toBe('');
     }
   });
 });
