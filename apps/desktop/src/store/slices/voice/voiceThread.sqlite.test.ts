@@ -396,7 +396,9 @@ describe('the summary', () => {
     await sayTurns({ count: 1 });
 
     await vi.waitFor(() => expect(foldCalls()).toHaveLength(2));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    replies.push({ text: '' });
+    await sayTurns({ count: 1 });
+    await vi.waitFor(() => expect(foldCalls()).toHaveLength(3));
     expect(
       store
         .getState()
