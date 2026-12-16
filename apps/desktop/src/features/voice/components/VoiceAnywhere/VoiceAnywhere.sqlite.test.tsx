@@ -12,7 +12,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 vi.mock('../../../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { aSession } from '@goodboy/types/testing';
 import {
   importStore,
@@ -31,8 +31,9 @@ import { NAMES } from '../../../../shared/utils/names';
 import { COMMAND_MAP } from '../../../commands/map/commandMap';
 import type { PlanInputStep } from '../../../commands/plan';
 import type { VoicePorts } from '../../../commands/voicePorts';
+import { registerEscapeLayer } from '@goodboy/ui';
 import { FLOAT_DISMISS_MS } from '../../floatDismissMs';
-import { literalResolveArgs } from '../../literalResolveArgs';
+import { resolveSpokenArgs } from '../../../commands/resolve/resolveSpokenArgs';
 import { seedUnderstand } from '../../seedUnderstand';
 import { VoiceControlBridge } from '../VoiceControlBridge';
 
@@ -108,7 +109,7 @@ const realPorts = (): VoicePorts => ({
   ...voiceTestKit({ store }).ports,
   commands: COMMAND_MAP,
   understand: seedUnderstand,
-  resolveArgs: literalResolveArgs,
+  resolveArgs: resolveSpokenArgs,
 });
 
 const speak = async ({ text, ports }: SpeakParams): Promise<void> => {
@@ -116,6 +117,7 @@ const speak = async ({ text, ports }: SpeakParams): Promise<void> => {
   press();
   await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(before + 1));
   release();
+  act(() => store.getState().setVoiceMic({ mic: 'ready' }));
   await act(async () => {
     await store.getState().submitUtterance({ text, language: 'en', source: 'voice', ports });
   });
@@ -128,9 +130,26 @@ const renderBar = () =>
     <>
       <VoiceControlBridge />
       <button type="button">Outside</button>
+      <textarea aria-label="Composer" />
+      <div role="tab" tabIndex={0} aria-selected={false}>
+        Activity
+      </div>
       <CommandCenter />
     </>,
   );
+
+const announced = () => document.querySelector('[data-voice-announce]')?.textContent ?? '';
+
+type KeyParams = {
+  readonly target: EventTarget;
+  readonly key: string;
+};
+
+const keyOn = ({ target, key }: KeyParams): void => {
+  act(() => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  });
+};
 
 const searchName = () => `${NAMES.searchOrRun} (${shortcutGlyphs('palette.open')})`;
 
@@ -140,9 +159,9 @@ describe('voice from any page', () => {
     press();
     await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(1));
 
-    const pill = screen.getByRole('status', {
-      name: `Listening, release ${shortcutGlyphs('voice.talk')} to run`,
-    });
+    const pill = screen.getByLabelText(`Listening, release ${shortcutGlyphs('voice.talk')} to run`);
+    expect(pill.getAttribute('role')).toBeNull();
+    expect(announced()).toBe('Listening');
     expect(screen.queryByRole('button', { name: searchName() })).toBeNull();
     act(() =>
       store.getState().voiceHearPartial({
@@ -157,7 +176,8 @@ describe('voice from any page', () => {
     release();
     await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
     act(() => store.getState().setVoiceMic({ mic: 'working' }));
-    screen.getByRole('status', { name: 'Working' });
+    screen.getByLabelText('Working');
+    expect(announced()).toBe('Working');
     expect(store.getState().appStudio).toBeNull();
     expect(store.getState().currentSessionId).toBe(A.id);
   });
@@ -182,8 +202,9 @@ describe('voice from any page', () => {
     });
 
     await waitFor(() => expect(store.getState().voicePlan?.status).toBe('done'));
-    const line = await screen.findByText(`Send to ${B.id}`);
+    const line = await within(card()).findByText('“send it to the webhook one”');
     expect(line.closest('[data-voice-card]')?.getAttribute('data-voice-card')).toBe('line');
+    expect(card().textContent).not.toContain('test.send');
     screen.getByRole('button', { name: OPEN_IN_VOICE });
   });
 
@@ -216,9 +237,11 @@ describe('voice from any page', () => {
     const outside = screen.getByRole('button', { name: 'Outside' });
     act(() => outside.focus());
     await speak({ text: 'send it', ports });
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Send' }));
+    expect(document.activeElement).toBe(outside);
+    const cancel = screen.getByRole('button', { name: NAMES.cancelVoiceSteps });
+    act(() => cancel.focus());
 
-    fireEvent.click(screen.getByRole('button', { name: NAMES.cancelVoiceSteps }));
+    fireEvent.click(cancel);
 
     await waitFor(() => expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull());
     expect(document.activeElement).toBe(outside);
@@ -295,7 +318,7 @@ describe('voice from any page', () => {
     expect(screen.queryByRole('button', { name: NAMES.undoVoiceCommand })).toBeNull();
 
     act(() => {
-      vi.advanceTimersByTime(FLOAT_DISMISS_MS);
+      vi.advanceTimersByTime(FLOAT_DISMISS_MS.undone);
     });
     expect(store.getState().voiceFloatId).toBeNull();
     expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
@@ -327,8 +350,8 @@ describe('voice from any page', () => {
     renderBar();
     await speak({ text: 'flake it', ports });
 
-    await screen.findByText('The host said no.');
-    expect(screen.getByRole('alert').textContent).toContain('The host said no.');
+    await within(card()).findByText('The host said no.');
+    expect(announced()).toContain('The host said no.');
 
     fireEvent.click(screen.getByRole('button', { name: NAMES.retryVoiceStep }));
 
@@ -357,5 +380,176 @@ describe('voice from any page', () => {
       });
     });
     expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
+  });
+});
+
+describe('voice card stays out of your way', () => {
+  const sendPorts = () => {
+    const kit = voiceTestKit({ store });
+    const ports: VoicePorts = {
+      ...kit.ports,
+      understand: async () => [{ commandId: 'test.send', args: { sessionId: B.id } }],
+    };
+    return { kit, ports };
+  };
+
+  it('keeps focus in the composer when the card appears, and Enter there confirms nothing', async () => {
+    const { kit, ports } = sendPorts();
+    renderBar();
+    const composer = screen.getByRole('textbox', { name: 'Composer' });
+    act(() => composer.focus());
+
+    await speak({ text: 'send it', ports });
+    card();
+
+    expect(document.activeElement).toBe(composer);
+    keyOn({ target: composer, key: 'Enter' });
+    keyOn({ target: composer, key: '1' });
+    await act(async () => undefined);
+    expect(store.getState().voicePlan?.status).toBe('needs');
+    expect(kit.log).toEqual([]);
+  });
+
+  it('gives focus back to the composer after Send is pressed from the card', async () => {
+    const { kit, ports } = sendPorts();
+    renderBar();
+    const composer = screen.getByRole('textbox', { name: 'Composer' });
+    act(() => composer.focus());
+    await speak({ text: 'send it', ports });
+    const send = screen.getByRole('button', { name: 'Send' });
+    act(() => send.focus());
+
+    fireEvent.click(send);
+
+    await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
+    await waitFor(() => expect(document.activeElement).toBe(composer));
+  });
+
+  it('leaves the plan waiting when Esc is pressed in a text field', async () => {
+    const { kit, ports } = sendPorts();
+    renderBar();
+    const composer = screen.getByRole('textbox', { name: 'Composer' });
+    act(() => composer.focus());
+    await speak({ text: 'send it', ports });
+
+    keyOn({ target: composer, key: 'Escape' });
+
+    expect(store.getState().voicePlan?.status).toBe('needs');
+    card();
+    expect(kit.log).toEqual([]);
+  });
+
+  it('does not confirm with Enter on a focused tab of the page', async () => {
+    const { kit, ports } = sendPorts();
+    renderBar();
+    const tab = screen.getByRole('tab', { name: 'Activity' });
+    act(() => tab.focus());
+    await speak({ text: 'send it', ports });
+
+    keyOn({ target: tab, key: 'Enter' });
+
+    await act(async () => undefined);
+    expect(store.getState().voicePlan?.status).toBe('needs');
+    expect(kit.log).toEqual([]);
+  });
+
+  it('lets an open popover take Esc before the result line', async () => {
+    const closePopover = vi.fn();
+    const unregister = registerEscapeLayer(closePopover);
+    renderBar();
+    await speak({ text: 'switch to light theme', ports: realPorts() });
+    card();
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    });
+
+    expect(closePopover).toHaveBeenCalledTimes(1);
+    card();
+    unregister();
+  });
+
+  it('says what happened in the past tense and announces it in the live region', async () => {
+    renderBar();
+    await speak({ text: 'switch to light theme', ports: realPorts() });
+
+    await within(card()).findByText('Switched to the light theme');
+    expect(announced()).toBe('Switched to the light theme');
+  });
+
+  it('announces a confirm that needs you', async () => {
+    const { ports } = sendPorts();
+    renderBar();
+    await speak({ text: 'send it', ports });
+
+    expect(announced()).toMatch(/^Needs you: .+\. Enter confirms, Esc cancels\.$/);
+  });
+
+  it('holds the line while hovered and closes it after you leave', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    renderBar();
+    await speak({ text: 'switch to light theme', ports: realPorts() });
+    const line = card().querySelector<HTMLElement>('[data-voice-card="line"]');
+    if (line === null) {
+      throw new Error('the result line is missing');
+    }
+
+    act(() => {
+      vi.advanceTimersByTime(11_000);
+    });
+    fireEvent.pointerEnter(line);
+    act(() => {
+      vi.advanceTimersByTime(20_000);
+    });
+    card();
+
+    fireEvent.pointerLeave(line);
+    act(() => {
+      vi.advanceTimersByTime(FLOAT_DISMISS_MS.done);
+    });
+    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
+  });
+
+  it('closes a failed line after 30 seconds', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const kit = voiceTestKit({ store });
+    kit.failNext({ times: 1 });
+    const ports: VoicePorts = {
+      ...kit.ports,
+      understand: async () => [{ commandId: 'test.flaky', args: { sessionId: B.id } }],
+    };
+    renderBar();
+    await speak({ text: 'flake it', ports });
+    await within(card()).findByText('The host said no.');
+
+    act(() => {
+      vi.advanceTimersByTime(FLOAT_DISMISS_MS.done);
+    });
+    card();
+    act(() => {
+      vi.advanceTimersByTime(FLOAT_DISMISS_MS.failed);
+    });
+    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
+  });
+
+  it('brings the waiting card back when a new hold hears nothing', async () => {
+    const { kit, ports } = sendPorts();
+    renderBar();
+    await speak({ text: 'send it', ports });
+    card();
+
+    press();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(2));
+    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
+    release();
+    act(() => {
+      store.getState().setVoiceMic({ mic: 'ready' });
+      store.getState().voiceHearFailed({ error: null });
+    });
+
+    card();
+    screen.getByRole('button', { name: 'Send' });
+    expect(store.getState().voicePlan?.status).toBe('needs');
+    expect(kit.log).toEqual([]);
   });
 });

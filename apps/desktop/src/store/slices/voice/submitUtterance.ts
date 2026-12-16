@@ -1,17 +1,56 @@
+import type { VoiceHistorySource } from '@goodboy/types';
 import { controlOf } from '../../../features/commands/controlOf';
-import { routeUtterance } from '../../../features/commands/fastLane/routeUtterance';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import { patchHeard } from './patchHeard';
-import type { GetFn, SetFn, SubmitUtteranceParams, SubmitVerdict } from './types';
+import type { CoordinateParams, GetFn, SetFn, SubmitUtteranceParams, SubmitVerdict } from './types';
+import { understandUtterance } from './understandUtterance';
+import type { UtteranceRoute } from './utteranceRoute';
 import { writeHistory } from './writeHistory';
 
 type Deps = {
   readonly set: SetFn;
   readonly get: GetFn;
+  readonly coordinate: (params: CoordinateParams) => Promise<UtteranceRoute>;
+};
+
+type UnplannedParams = {
+  readonly set: SetFn;
+  readonly get: GetFn;
+  readonly heardId: string;
+  readonly said: string;
+  readonly language: string | null;
+  readonly source: VoiceHistorySource;
+  readonly outcome: string;
+};
+
+const writeUnplanned = async ({
+  set,
+  get,
+  heardId,
+  said,
+  language,
+  source,
+  outcome,
+}: UnplannedParams): Promise<void> => {
+  await writeHistory({
+    set,
+    get,
+    entry: {
+      id: heardId,
+      said,
+      language,
+      source,
+      outcome,
+      status: 'failed',
+      steps: [],
+      createdAt: new Date().toISOString(),
+    },
+  });
+  set({ voicePlan: null });
 };
 
 export const submitUtterance =
-  ({ set, get }: Deps) =>
+  ({ set, get, coordinate }: Deps) =>
   async ({
     text,
     language,
@@ -43,34 +82,32 @@ export const submitUtterance =
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       return 'planned';
     }
-    const steps = await routeUtterance({ text: said, language, ports });
-    if (get().voiceHeard?.id !== heardId) {
+    const route = await understandUtterance({ text: said, language, ports, coordinate });
+    if (route.kind === 'stale' || get().voiceHeard?.id !== heardId) {
       return 'empty';
     }
     const open = get().voicePlan;
     if (open !== null && (open.status === 'running' || open.status === 'needs')) {
       await get().cancelPlan({ planId: open.id });
     }
-    if (steps === null || steps.length === 0) {
-      set({ voicePlan: null });
-      await writeHistory({
-        set,
-        get,
-        entry: {
-          id: heardId,
-          said,
-          language,
-          source,
-          outcome: NOT_UNDERSTOOD,
-          status: 'failed',
-          steps: [],
-          createdAt: new Date().toISOString(),
-        },
-      });
+    const unplanned = { set, get, heardId, said, language, source };
+    if (route.kind === 'failed') {
+      const error = `Couldn't plan these words: ${route.reason}`;
+      await writeUnplanned({ ...unplanned, outcome: error });
+      patchHeard({ set, heardId, patch: { verdict: 'failed', error } });
+      return 'notUnderstood';
+    }
+    if (route.kind === 'clarify') {
+      await writeUnplanned({ ...unplanned, outcome: route.question });
+      patchHeard({ set, heardId, patch: { verdict: 'notUnderstood', question: route.question } });
+      return 'notUnderstood';
+    }
+    if (route.kind === 'notUnderstood') {
+      await writeUnplanned({ ...unplanned, outcome: NOT_UNDERSTOOD });
       patchHeard({ set, heardId, patch: { verdict: 'notUnderstood' } });
       return 'notUnderstood';
     }
     patchHeard({ set, heardId, patch: { verdict: 'planned' } });
-    await get().startPlan({ utterance: said, language, source, steps, ports });
+    await get().startPlan({ utterance: said, language, source, steps: route.steps, ports });
     return 'planned';
   };

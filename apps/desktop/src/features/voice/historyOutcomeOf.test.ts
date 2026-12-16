@@ -81,4 +81,28 @@ describe('historyOutcomeOf', () => {
     });
     expect(historyOutcomeOf({ status: 'done', steps: [lasting, undoable] })).toBe('2 steps done');
   });
+
+  it('says what happened in the past tense for one done step', () => {
+    const step = stepOf({
+      index: 0,
+      commandId: 'lead.allow',
+      text: 'Allow pnpm test in ledger-core',
+    });
+    expect(historyOutcomeOf({ status: 'done', steps: [step] })).toBe(
+      'Allowed pnpm test in ledger-core',
+    );
+  });
+
+  it('names the first step and counts the rest', () => {
+    const open = stepOf({ index: 0, commandId: 'place.open', text: 'Open Calendar' });
+    const theme = stepOf({ index: 1, commandId: 'theme.set', text: 'Switch to the dark theme' });
+    expect(historyOutcomeOf({ status: 'done', steps: [open, theme] })).toBe(
+      'Opened Calendar and 1 more',
+    );
+  });
+
+  it('counts the steps when the verb has no past form, and never shows a command id', () => {
+    const step = stepOf({ index: 0, commandId: 'script.run', text: 'Frobnicate ledger-core' });
+    expect(historyOutcomeOf({ status: 'done', steps: [step] })).toBe('1 step done');
+  });
 });

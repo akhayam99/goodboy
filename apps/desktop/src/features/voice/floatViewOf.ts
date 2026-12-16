@@ -1,7 +1,6 @@
-import type { Plan, PlanStep } from '../commands/plan';
+import type { Plan } from '../commands/plan';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
 import type { VoiceHeard, VoiceHistoryEntry, VoiceMic } from '../../store/slices/voice/state';
-import { commandLabelOf } from './commandLabelOf';
 import { historyActionOf } from './historyActionOf';
 import { NOT_UNDERSTOOD } from './historyOutcomeOf';
 import { UNHEARD_LINE } from './unheardLine';
@@ -36,11 +35,6 @@ type Params = {
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
 };
 
-type StepTextParams = {
-  readonly step: PlanStep;
-  readonly commands: ReadonlyArray<AnyVoiceCommand>;
-};
-
 type PlanLineParams = {
   readonly plan: Plan;
   readonly entry: VoiceHistoryEntry | undefined;
@@ -49,14 +43,6 @@ type PlanLineParams = {
 
 const NONE: FloatView = { kind: 'none' };
 const NO_ACTION: FloatLineAction = { kind: 'none' };
-
-const stepTextOf = ({ step, commands }: StepTextParams): string => {
-  if (step.describe !== null) {
-    return step.describe;
-  }
-  const command = commands.find((candidate) => candidate.id === step.commandId);
-  return command === undefined ? step.commandId : commandLabelOf({ command });
-};
 
 const planLineOf = ({ plan, entry, commands }: PlanLineParams): FloatView => {
   if (entry?.status === 'undone') {
@@ -71,12 +57,10 @@ const planLineOf = ({ plan, entry, commands }: PlanLineParams): FloatView => {
         : { kind: 'retryStep', planId: plan.id, stepIndex: failed.index };
     return { kind: 'line', tone: 'failed', text, action };
   }
-  const done = plan.steps.filter((step) => step.status === 'done');
-  const only = done.length === 1 ? done[0] : undefined;
-  const text =
-    only === undefined
-      ? (entry?.outcome ?? `${done.length} steps done`)
-      : stepTextOf({ step: only, commands });
+  const isKnown = plan.steps.every((step) =>
+    commands.some((command) => command.id === step.commandId),
+  );
+  const text = isKnown && entry !== undefined ? entry.outcome : `“${plan.utterance}”`;
   const canUndo = entry !== undefined && historyActionOf({ entry }) === 'undo';
   const action: FloatLineAction = canUndo ? { kind: 'undo', entryId: plan.id } : NO_ACTION;
   return { kind: 'line', tone: 'done', text, action };
@@ -103,6 +87,9 @@ export const floatViewOf = ({
   if (heard.verdict === 'working') {
     return { kind: 'working', said: heard.said };
   }
+  if ((heard.verdict === 'unheard' || heard.verdict === 'failed') && plan?.status === 'needs') {
+    return { kind: 'plan', plan };
+  }
   if (heard.verdict === 'unheard') {
     return { kind: 'line', tone: 'failed', text: UNHEARD_LINE, action: NO_ACTION };
   }
@@ -114,7 +101,10 @@ export const floatViewOf = ({
     return {
       kind: 'line',
       tone: 'failed',
-      text: `“${heard.said}”: ${NOT_UNDERSTOOD}.`,
+      text:
+        heard.question === undefined
+          ? `“${heard.said}”: ${NOT_UNDERSTOOD}.`
+          : `“${heard.said}”: ${heard.question}`,
       action: hasEntry ? { kind: 'retryEntry', entryId: heard.id } : NO_ACTION,
     };
   }

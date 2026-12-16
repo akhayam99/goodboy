@@ -6,29 +6,42 @@ import { NAMES } from '../../../../shared/utils/names';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { isSpokenControlOn } from '../../isSpokenControlOn';
 import { planProgressOf } from '../../planProgressOf';
+import { useIsLongRun } from '../../hooks/useIsLongRun';
 import { PlanStepItem } from './PlanStepItem';
 
 type Props = {
   readonly plan: Plan;
   readonly ports: VoicePorts;
   readonly isUndone: boolean;
+  readonly isCompact: boolean;
 };
 
-export const PlanView = ({ plan, ports, isUndone }: Props) => {
+export const PlanView = ({ plan, ports, isUndone, isCompact }: Props) => {
   const isSpoken = isSpokenControlOn({ commands: ports.commands });
+  const runningStep = plan.steps.find((step) => step.status === 'running');
+  const isLongRun = useIsLongRun({
+    runKey: runningStep === undefined ? null : `${plan.id}:${runningStep.index}`,
+  });
+  const canStop = plan.status === 'running' && (!isCompact || isLongRun);
   return (
     <section aria-label={NAMES.whatIUnderstood} className="flex min-w-0 flex-col gap-tight">
       <div className="flex min-w-0 items-center gap-tight">
-        <h2 className="flex-1 text-heading text-foreground">{NAMES.whatIUnderstood}</h2>
-        <span
-          role="status"
-          aria-live="polite"
-          data-voice-note=""
-          className="text-meta text-muted-foreground"
-        >
-          {isUndone ? 'Undone' : planProgressOf({ plan })}
-        </span>
-        {plan.status === 'running' ? (
+        {isCompact ? (
+          <p className="flex-1 text-meta text-faint-foreground">{NAMES.whatIUnderstood}</p>
+        ) : (
+          <h2 className="flex-1 text-heading text-foreground">{NAMES.whatIUnderstood}</h2>
+        )}
+        {isCompact ? null : (
+          <span
+            role="status"
+            aria-live="polite"
+            data-voice-note=""
+            className="text-meta text-muted-foreground"
+          >
+            {isUndone ? 'Undone' : planProgressOf({ plan })}
+          </span>
+        )}
+        {canStop ? (
           <Button
             variant="quiet"
             size="sm"
@@ -48,6 +61,7 @@ export const PlanView = ({ plan, ports, isUndone }: Props) => {
             step={step}
             ports={ports}
             isSpoken={isSpoken}
+            shouldTakeFocus={!isCompact}
           />
         ))}
       </ol>

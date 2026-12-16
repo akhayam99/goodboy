@@ -22,6 +22,12 @@ export type SubmitUtteranceParams = {
   readonly ports: VoicePorts;
 };
 
+export type CoordinateParams = {
+  readonly text: string;
+  readonly language: string | null;
+  readonly ports: VoicePorts;
+};
+
 export type SubmitVerdict = 'planned' | 'notUnderstood' | 'empty';
 
 export type HistoryEntryActionParams = {

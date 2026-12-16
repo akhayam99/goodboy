@@ -8,13 +8,14 @@ import { useFocusReturn } from '../../hooks/useFocusReturn';
 type Props = {
   readonly confirm: PendingConfirm;
   readonly isSpoken: boolean;
+  readonly shouldTakeFocus: boolean;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
 };
 
-export const ConfirmCard = ({ confirm, isSpoken, onConfirm, onCancel }: Props) => {
+export const ConfirmCard = ({ confirm, isSpoken, shouldTakeFocus, onConfirm, onCancel }: Props) => {
   const confirmRef = useRef<HTMLButtonElement>(null);
-  useFocusReturn({ target: () => confirmRef.current });
+  useFocusReturn({ target: () => (shouldTakeFocus ? confirmRef.current : null) });
 
   return (
     <div

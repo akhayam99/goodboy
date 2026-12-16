@@ -112,6 +112,10 @@
       "types": "./src/untrustedBlock.ts",
       "default": "./src/untrustedBlock.ts"
     },
+    "./voice": {
+      "types": "./src/voice/index.ts",
+      "default": "./src/voice/index.ts"
+    },
     "./workflows": {
       "types": "./src/workflows/index.ts",
       "default": "./src/workflows/index.ts"
