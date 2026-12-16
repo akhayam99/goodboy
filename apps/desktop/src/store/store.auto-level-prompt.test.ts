@@ -78,7 +78,7 @@ describe('Auto level instructions at the provider boundary', () => {
       expect(prompt).not.toContain('delegate to a planner first');
       expect(prompt).toContain('Once the user approves a plan, writers start without asking');
       expect(prompt).toContain('Never end a turn with a yes or no question in prose');
-      expect(prompt).toContain('a proposal the app renders as a card');
+      expect(prompt).toContain('a choice is a proposal card');
       expect(prompt).toContain(
         '"publish":{"mode":"force"}` for a history rewrite (the user confirms it first)',
       );

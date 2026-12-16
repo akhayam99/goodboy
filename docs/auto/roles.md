@@ -24,11 +24,12 @@ Rewriter, `AUTO_CLOSED_ROLES`) has no row. The line above the rows says that
 a reviewer always joins a force push. The narrower-role rule comes next, written
 from the rows of `roleFitOf` (`roleFitRuleOf`, one `cue` per row), so the prompt
 and the admission check cannot drift: README, changelog, docs or release notes go
-to docs, a pull request title or body to a scribe, branch and history work to the git agent, writing tests to a tester,
+to docs, pull request text or review threads (a reply, a resolve) to a scribe, branch and history work to the git agent, writing tests to a tester,
 anything else to an implementer, or an implementer kept with a `roleReason`. One
 example with a mock name follows. Under the rows come the capability lines, written from the
 table below (`roleCapabilityLinesOf`). The prompt stays under 1,500 words at every level, which
-`leadVoice.test.ts` holds.
+`leadVoice.test.ts` holds. Next to the never-stop rule, the prompt says no agent does every job: asked for one,
+the Lead says so in one line and splits the work by role.
 
 The Lead reads the code itself and sends a small change to one light writer
 ([the Lead's tools](../auto.md#the-leads-model-and-tools)). When it says what

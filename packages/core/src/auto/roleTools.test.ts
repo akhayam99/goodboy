@@ -6,6 +6,7 @@ import {
   autoNeedRefusalOf,
   commandNeedsOf,
   isMissingShellText,
+  commandDeniedHintOf,
   rerouteHintOf,
   roleLacksCapabilityMessage,
 } from './roleTools';
@@ -326,8 +327,24 @@ describe('roleLacksCapabilityMessage', () => {
     expect(roleLacksCapabilityMessage({ role: 'scout', capability: 'runChecks' })).not.toContain(
       'scribe',
     );
-    expect(rerouteHintOf({ role: 'scout' })).not.toContain('scribe');
+    expect(rerouteHintOf({ role: 'scout' })).toMatch(/run commands \([^)]*\)/);
+    expect(/run commands \(([^)]*)\)/.exec(rerouteHintOf({ role: 'scout' }))?.[1]).not.toContain(
+      'scribe',
+    );
     expect(rerouteHintOf({ role: 'scout', need: 'writer' })).not.toContain('scribe');
+  });
+
+  it('sends review thread work to the scribe and never sends the user to settings', () => {
+    expect(rerouteHintOf({ role: 'scout' })).toContain(
+      'Review thread ids, replies and resolves go to a scribe',
+    );
+    const denied = commandDeniedHintOf();
+    expect(denied).toContain('a thread reply or a resolve through a scribe');
+    expect(denied).toContain("reads the review threads with the app's query tool");
+    expect(denied).toContain('Never ask the user to change a permission or a setting');
+    expect(roleLacksCapabilityMessage({ role: 'scout', capability: 'writeToHost' })).toContain(
+      'the scribe reads the thread ids itself',
+    );
   });
 
   it('is unchanged when no phrase matched', () => {

@@ -326,7 +326,7 @@ A review you ask for always starts, on the model you name. If that model can't r
 
 Work with parts gets a plan with a short approach and its steps, and each helper says which step it works on. The Lead can add, split or drop a step later, and each change is one line in the chat. A change that only drops steps keeps your approval, but an added or split step asks you again.
 
-The Lead writes in the first person, in at most three plain sentences. It handles a refusal or a limit itself, and it speaks up only when you must act, naming your setting and the button.
+The Lead writes in the first person, in at most three plain sentences. It handles a refusal or a limit itself and never sends you to settings or permissions. Asked for one agent that does everything, it says in one line that none does and splits the work by role.
 When a Lead message names an agent by its role, such as the implementer or the reviewer, the name is a chip with the role icon. A click opens that agent beside the chat. A role with two agents running, or two finished ones and none running, stays plain text.
 
 When there is something to make, the Lead hands the work to the narrowest role that fits:

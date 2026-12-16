@@ -279,7 +279,7 @@ const matchSentenceOf = ({ match }: MatchParams): string =>
 
 const CAPABILITY_HINT: Readonly<Partial<Record<AutoCapability, string>>> = {
   writeToHost:
-    ' A comment, a thread reply or a resolve is written by the scribe as a marked action, never by a shell command.',
+    ' A comment, a thread reply or a resolve is written by the scribe as a marked action, never by a shell command; the scribe reads the thread ids itself with the query tool.',
   retargetPullRequest:
     ' The git agent changes a pull request base with a marked action, never with gh.',
   deleteRemoteBranch:
@@ -331,8 +331,8 @@ export const rerouteHintOf = ({ role, need = 'shell' }: RerouteParams): string =
   const runners = rolesWithCapabilityOf({ capability: 'runChecks' }).filter(
     (candidate) => candidate !== role,
   );
-  return `  it had no shell tool, so the work did not run. This is not the answer for the user: hand the same task once to a role that can run commands (${runners.join(', ')}), and say the check is read only. Pull request, head commit, check and branch facts go to a scout whose "facts" names the mounts, not to a writer.`;
+  return `  it had no shell tool, so the work did not run. This is not the answer for the user: hand the same task once to a role that can run commands (${runners.join(', ')}), and say the check is read only. Pull request, head commit, check and branch facts go to a scout whose "facts" names the mounts, not to a writer. Review thread ids, replies and resolves go to a scribe.`;
 };
 
 export const commandDeniedHintOf = (): string =>
-  '  the permissions of this run denied a command the task needed, and the same task on another agent is denied too. This is not the answer for the user: a push goes through "publish":"push" on the agent that made the change, a pull request through a scribe. Say so in the next brief and do not hand the same command to another writer.';
+  '  the permissions of this run denied a command the task needed, and the same task on another agent is denied too. This is not the answer for the user: a push goes through "publish":"push" on the agent that made the change, a pull request, a thread reply or a resolve through a scribe, which reads the review threads with the app\'s query tool. Say so in the next brief and do not hand the same command to another writer. Never ask the user to change a permission or a setting for it.';
