@@ -96,7 +96,10 @@ describe('the stage scenes', () => {
     await waitFor(() => expect(document.querySelector('[data-pane-drop]')).not.toBeNull());
     cleanup();
     await mount('stage-split-center');
-    await waitFor(() => expect(document.querySelector('[data-pane-ghost]')).not.toBeNull());
+    await waitFor(() =>
+      expect(document.querySelector('[data-drop-chip]')?.children).toHaveLength(2),
+    );
+    expect(document.querySelector('[data-drop-mark="landing"]')).toBeNull();
   });
 
   it('says why there is no room, and offers Undo after a close', async () => {

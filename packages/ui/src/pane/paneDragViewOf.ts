@@ -32,7 +32,6 @@ export const paneDragViewOf = ({
     title,
     x,
     y,
-    stage: target?.stage() ?? null,
     cells,
     spots: spots ?? (target === null ? [] : paneSpotsOf({ cells, id, judge: target.judge })),
     zone,

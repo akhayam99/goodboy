@@ -1,6 +1,5 @@
 import type { PaneLanding } from './paneDropTarget';
 import type { PaneSpot } from './paneSpotsOf';
-import type { PaneRect } from './paneTree';
 import type { PaneCellBox, PaneZone } from './paneZoneAt';
 
 export type PaneDragView = {
@@ -8,7 +7,6 @@ export type PaneDragView = {
   readonly title: string;
   readonly x: number;
   readonly y: number;
-  readonly stage: PaneRect | null;
   readonly cells: ReadonlyArray<PaneCellBox>;
   readonly spots: ReadonlyArray<PaneSpot>;
   readonly zone: PaneZone | null;
