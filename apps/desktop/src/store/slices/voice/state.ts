@@ -39,6 +39,7 @@ export type VoiceState = {
   readonly voiceHistory: ReadonlyArray<VoiceHistoryEntry>;
   readonly voiceHeard: VoiceHeard | null;
   readonly voiceLevel: number;
+  readonly voiceFloatId: string | null;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -48,4 +49,5 @@ export const voiceInitialState: VoiceState = {
   voiceHistory: [],
   voiceHeard: null,
   voiceLevel: 0,
+  voiceFloatId: null,
 };

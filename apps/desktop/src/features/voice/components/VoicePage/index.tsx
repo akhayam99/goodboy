@@ -91,7 +91,7 @@ export const VoicePage = () => {
             data-voice-page=""
             tabIndex={-1}
             onKeyDown={(event) => {
-              const key = pageKeyOf({ event, plan });
+              const key = pageKeyOf({ event: event.nativeEvent, plan });
               if (key === null || plan === null) {
                 return;
               }
