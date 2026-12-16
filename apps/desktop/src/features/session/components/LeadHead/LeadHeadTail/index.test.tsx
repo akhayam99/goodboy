@@ -29,6 +29,7 @@ const ROOT = gRootAgent();
 const runViewOf = ({ isAgents }: { readonly isAgents: boolean }): RunView => ({
   isAgents,
   openKey: null,
+  storyAgentId: null,
   showChat: vi.fn(),
   showAgents: vi.fn(),
   setOpenKey: vi.fn(),

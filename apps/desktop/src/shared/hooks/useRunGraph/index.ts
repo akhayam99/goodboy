@@ -8,15 +8,15 @@ import type {
   TelemetryRecord,
   TurnState,
 } from '@goodboy/types';
-import { useAppStore, useSessionOpenQuestions } from '../../../../../../store';
-import type { AutoTreeView } from '../../../../../../store/slices/auto-view/state';
-import { useSessionRunHistory } from '../../../../../../shared/hooks/useSessionRunHistory';
-import { agentSpendById } from '../../../../../../shared/utils/agentSpendById';
-import type { AgentEvent } from '../../../../../auto/graph/agentEventTypes';
-import { agentEventsOf } from '../../../../../auto/graph/agentEventsOf';
-import type { RunGraph } from '../../../../../auto/graph/runGraphTypes';
-import { runGraphOf } from '../../../../../auto/graph/runGraphOf';
-import { descendantAgentsOf } from '../../../../descendantAgentsOf';
+import { useAppStore, useSessionOpenQuestions } from '../../../store';
+import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import { useSessionRunHistory } from '../useSessionRunHistory';
+import { agentSpendById } from '../../utils/agentSpendById';
+import type { AgentEvent } from '../../../features/auto/graph/agentEventTypes';
+import { agentEventsOf } from '../../../features/auto/graph/agentEventsOf';
+import type { RunGraph } from '../../../features/auto/graph/runGraphTypes';
+import { runGraphOf } from '../../../features/auto/graph/runGraphOf';
+import { descendantAgentsOf } from '../../../features/session/descendantAgentsOf';
 
 type Params = {
   readonly sessionId: SessionId;

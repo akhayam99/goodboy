@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EmptyLine, PageColumn, ScrollFade } from '@goodboy/ui';
 import { RunSpine } from '@goodboy/ui/run-spine';
-import type { Agent, Session } from '@goodboy/types';
+import type { Agent, AgentId, Session } from '@goodboy/types';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { AutoWorkTime } from '../../../../auto/chat/AutoWorkTime';
 import { RunGraphMeta } from './RunGraphMeta';
 import { foldIndexOf } from './foldIndexOf';
 import { spineRowsOf } from './spineRowsOf';
-import { useRunGraph } from './useRunGraph';
+import { useRunGraph } from '../../../../../shared/hooks/useRunGraph';
 
 type OpenKeyParams = {
   readonly key: string | null;
@@ -18,6 +18,7 @@ type Props = {
   readonly agent: Agent;
   readonly view: AutoTreeView;
   readonly openKey: string | null;
+  readonly storyAgentId?: AgentId | null;
   readonly onOpenKeyChange: (params: OpenKeyParams) => void;
 };
 
@@ -25,7 +26,14 @@ type ShowParams = {
   readonly rowKey: string;
 };
 
-export const RunGraph = ({ session, agent, view, openKey, onOpenKeyChange }: Props) => {
+export const RunGraph = ({
+  session,
+  agent,
+  view,
+  openKey,
+  storyAgentId = null,
+  onOpenKeyChange,
+}: Props) => {
   const { graph, events } = useRunGraph({ sessionId: session.id, rootAgentId: agent.id, view });
   const [openFolds, setOpenFolds] = useState<ReadonlySet<number>>(new Set());
   const [focusKey, setFocusKey] = useState<string | null>(null);
@@ -41,9 +49,21 @@ export const RunGraph = ({ session, agent, view, openKey, onOpenKeyChange }: Pro
     },
     [graph],
   );
+  const addressedKey =
+    storyAgentId === null ? null : (graph.rowKeyByAgentId.get(storyAgentId) ?? null);
+  const shownFolds = useMemo((): ReadonlySet<number> => {
+    const requestIndex =
+      addressedKey === null ? undefined : graph.rowByKey.get(addressedKey)?.requestIndex;
+    const isFolded =
+      addressedKey !== null && graph.folds.some((fold) => fold.rowKeys.includes(addressedKey));
+    return requestIndex !== undefined && isFolded
+      ? new Set([...openFolds, requestIndex])
+      : openFolds;
+  }, [addressedKey, graph, openFolds]);
   const rows = useMemo(
-    () => spineRowsOf({ sessionId: session.id, view, graph, events, openFolds, onShowRow }),
-    [session.id, view, graph, events, openFolds, onShowRow],
+    () =>
+      spineRowsOf({ sessionId: session.id, view, graph, events, openFolds: shownFolds, onShowRow }),
+    [session.id, view, graph, events, shownFolds, onShowRow],
   );
   useEffect(() => {
     if (focusKey === null) {
@@ -57,7 +77,8 @@ export const RunGraph = ({ session, agent, view, openKey, onOpenKeyChange }: Pro
     head.focus();
     setFocusKey(null);
   }, [focusKey, rows]);
-  const openId = openKey !== null && rows.some((row) => row.id === openKey) ? openKey : null;
+  const wantedKey = openKey ?? addressedKey;
+  const openId = wantedKey !== null && rows.some((row) => row.id === wantedKey) ? wantedKey : null;
   return (
     <ScrollFade className="min-h-0 flex-1" fadeFrom="background">
       <AutoWorkTime session={session}>
