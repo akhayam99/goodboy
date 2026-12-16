@@ -1,8 +1,1 @@
-{
-  "action:message.openAgent": 1,
-  "action:message.quote": 1,
-  "action:newForm.report": 1,
-  "action:newForm.wireframe": 1,
-  "action:planComments.approveAnyway": 1,
-  "action:planComments.discard": 1
-}
+{}

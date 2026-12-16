@@ -42,6 +42,7 @@
   "action:mount.scripts": "opens a form, covered by script.run",
   "action:newForm.startRun": "opens a form, covered by session.lens",
   "action:notification.copyText": "copies text to the clipboard, nothing to say aloud",
+  "action:planComments.approveAnyway": "covered by plan.approve",
   "action:planPart.copyInstructions": "copies text to the clipboard, nothing to say aloud",
   "action:port.copyAddress": "copies text to the clipboard, nothing to say aloud",
   "action:projectAsk.discard": "covered by lead.send",

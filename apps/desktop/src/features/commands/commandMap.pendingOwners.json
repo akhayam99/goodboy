@@ -1,8 +1,1 @@
-{
-  "action:message.openAgent": "U10",
-  "action:message.quote": "U10",
-  "action:newForm.report": "U10",
-  "action:newForm.wireframe": "U10",
-  "action:planComments.approveAnyway": "U10",
-  "action:planComments.discard": "U10"
-}
+{}
