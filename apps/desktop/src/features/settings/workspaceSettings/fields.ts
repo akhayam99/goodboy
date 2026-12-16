@@ -162,7 +162,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
   }),
   erase({
     id: 'replyVoice',
-    label: 'Voice',
+    label: NAMES.replyVoice,
     fallback: REPLY_SETTINGS_DEFAULT.voice,
     parse: oneOf(REPLY_VOICES),
     stored: ({ overrides }) => overrides?.replyVoice ?? null,

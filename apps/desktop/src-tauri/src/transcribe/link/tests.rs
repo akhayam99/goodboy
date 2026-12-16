@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use super::{HelperLauncher, LinkError, ProcessLauncher};
+use super::{CommandRequest, HelperLauncher, LinkError, ProcessLauncher};
 use crate::meeting_recorder::capture::Channel;
 use crate::meeting_recorder::engine::AudioWindow;
 use crate::proc::engine_helper::HelperCommand;
@@ -22,6 +22,16 @@ while (defined(my $h = rd(4))) {
     else { reply(qq({"kind":"speaker_loaded","id":$id,"model":"voxceleb_fake.onnx"})); }
   } elsif ($json =~ /"kind":"turns"/) {
     reply(qq({"kind":"turns","id":$id,"turns":[{"start_ms":0,"end_ms":21000,"speaker":0},{"start_ms":21000,"end_ms":40000,"speaker":1}],"room":[{"start_ms":50000,"end_ms":58000,"speaker":0}]}));
+  } elsif ($json =~ /"kind":"command"/) {
+    my ($n) = $json =~ /"sample_count":(\d+)/;
+    rd($n * 4);
+    if ($json =~ /"language":"crash"/) { exit 3; }
+    if ($json =~ /"language":"hang"/) { sleep 30; }
+    if ($json =~ /"language":"stale"/) { reply(qq({"kind":"command_text","id":0,"text":"late answer","language":"it","language_probability":1.0})); }
+    my $heard = ($json =~ /"is_partial":true/) ? "apri il" : "apri il calendario";
+    my ($vocab) = $json =~ /"vocabulary":\["([^"]*)"/;
+    $heard .= " $vocab" if defined $vocab;
+    reply(qq({"kind":"command_text","id":$id,"text":"$heard","language":"it","language_probability":0.9}));
   } elsif ($json =~ /"kind":"transcribe"/) {
     my ($n) = $json =~ /"sample_count":(\d+)/;
     rd($n * 4);
@@ -56,6 +66,63 @@ fn a_loaded_helper_answers_a_window_with_its_utterances() {
     assert_eq!(reply.language.as_deref(), Some("it"));
     assert_eq!(reply.utterances.len(), 1);
     assert_eq!(reply.utterances[0].text, "ciao da Harborline");
+}
+
+fn phrase(language: &str, vocabulary: &[&str], is_partial: bool) -> CommandRequest {
+    CommandRequest {
+        samples: vec![0.1; 1_600],
+        language: language.to_string(),
+        vocabulary: vocabulary.iter().map(|word| word.to_string()).collect(),
+        is_partial,
+    }
+}
+
+#[test]
+fn a_command_comes_back_as_text_language_and_probability() {
+    let mut link = launcher().launch().expect("launch");
+    link.load(Path::new("/models/ggml-fake.bin")).expect("load");
+    let reply = link
+        .command(&phrase("auto", &["ledger-core"], false))
+        .expect("command");
+    assert_eq!(reply.text, "apri il calendario ledger-core");
+    assert_eq!(reply.language.as_deref(), Some("it"));
+    assert_eq!(reply.language_probability, 0.9);
+}
+
+#[test]
+fn a_partial_is_flagged_on_the_wire() {
+    let mut link = launcher().launch().expect("launch");
+    link.load(Path::new("/models/ggml-fake.bin")).expect("load");
+    let reply = link.command(&phrase("it", &[], true)).expect("command");
+    assert_eq!(reply.text, "apri il");
+}
+
+#[test]
+fn a_late_answer_for_an_older_request_is_dropped_by_its_id() {
+    let mut link = launcher().launch().expect("launch");
+    link.load(Path::new("/models/ggml-fake.bin")).expect("load");
+    let reply = link.command(&phrase("stale", &[], true)).expect("command");
+    assert_eq!(reply.text, "apri il");
+    let next = link.command(&phrase("it", &[], false)).expect("command");
+    assert_eq!(next.text, "apri il calendario");
+}
+
+#[test]
+fn a_helper_that_dies_on_a_command_is_reported_gone() {
+    let mut link = launcher().launch().expect("launch");
+    link.load(Path::new("/models/ggml-fake.bin")).expect("load");
+    let error = link
+        .command(&phrase("crash", &[], false))
+        .expect_err("gone");
+    assert!(matches!(error, LinkError::Gone(_)));
+}
+
+#[test]
+fn a_command_that_hangs_times_out_as_gone() {
+    let mut link = launcher().launch().expect("launch");
+    link.load(Path::new("/models/ggml-fake.bin")).expect("load");
+    let error = link.command(&phrase("hang", &[], false)).expect_err("gone");
+    assert!(matches!(error, LinkError::Gone(_)));
 }
 
 #[test]

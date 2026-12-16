@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { TruncatedText } from '@goodboy/ui';
-import type { PlanPartRow } from '../planPartRows';
+import type { PlanPartRow } from '../../../planPartRows';
 
 type Props = {
   readonly row: PlanPartRow;

@@ -1,5 +1,5 @@
 import { useShortcut } from '../../../shared/keyboard/useShortcut';
-import { PLACE_ORDER } from '../../../shared/navigation/destinations';
+import { CHORD_PLACE_ORDER } from '../../../shared/navigation/destinations';
 import { openDestination } from '../../../shared/navigation/openDestination';
 import { useAppStore } from '../../../store';
 
@@ -13,7 +13,7 @@ type PositionParams = {
 
 export const usePlaceShortcuts = ({ openSettings }: Params): void => {
   const openPlace = ({ position }: PositionParams): void => {
-    const id = PLACE_ORDER[position];
+    const id = CHORD_PLACE_ORDER[position];
     if (id === undefined || id === 'help') {
       return;
     }

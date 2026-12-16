@@ -64,6 +64,7 @@ export const helpPageOf = ({ place, studio }: Params): GuidePageId | null => {
       return settingsPageOf({ studio });
     case 'notifications':
       return 'notifications';
+    case 'voice':
     case 'help':
     case 'new':
     case 'addWorkspace':

@@ -3,6 +3,7 @@ import { HeightMotion, PANE_RHYTHM, SPACE_PX } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { AskFoot } from '../../ask/components/AskFoot';
 import { useMoveKeys } from '../../hooks/useMoveKeys';
+import { useVoiceMoves } from '../../hooks/useVoiceMoves';
 import { ProjectBlocks } from '../ProjectBlocks';
 import { EmptySessionStart } from './EmptySessionStart';
 import { FolderCard } from './FolderCard';
@@ -43,6 +44,7 @@ export const CentralColumn = ({ session }: Props) => {
   } = useOverviewModel({ session });
   const columnRef = useRef<HTMLDivElement>(null);
   useMoveKeys({ sessionId, containerRef: columnRef, moves, actionsFor });
+  useVoiceMoves({ sessionId, moves, actionsFor });
   return (
     <div ref={columnRef} data-central-column className={PANE_RHYTHM.stack}>
       {isEmpty ? null : <OverviewFacts sessionId={sessionId} elapsedMs={board.kpis.elapsedMs} />}

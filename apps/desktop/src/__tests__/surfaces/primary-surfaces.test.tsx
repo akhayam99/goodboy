@@ -42,7 +42,7 @@ import { SessionDraftPane } from '../../features/session/components/SessionDraft
 import { WorkspaceSwitcher } from '../../features/workspace/components/WorkspaceSwitcher';
 import { ContextDrawer } from '../../features/session/components/ContextDrawer';
 import { BranchPage } from '../../features/branch/components/BranchPage';
-import { CONTEXT_SECTION_LABEL } from '../../features/session/components/ContextDrawer/contextSections';
+import { CONTEXT_SECTION_LABEL } from '../../features/session/contextSections';
 import type { SettingsFocus } from '../../features/settings/settingsFocus';
 
 const LINKED_PR_URL = 'https://example.invalid/cascade/pull/231';

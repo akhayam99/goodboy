@@ -20,7 +20,8 @@ export type AuxTaskId =
   | 'question_delegate'
   | 'pr_draft'
   | 'rebase'
-  | 'recheck';
+  | 'recheck'
+  | 'voice_coordinator';
 
 export type TaskModelFallback = Readonly<{
   providerId: ProviderId;

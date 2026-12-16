@@ -15,7 +15,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../../../../../../store/storyHarness';
-import { canTestConnection } from './canTestConnection';
+import { canTestConnection } from '../../../../../canTestConnection';
 import { ConnectionTest } from './index';
 
 let store: StoryStore;

@@ -12,6 +12,22 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.61.0
+
+This release adds voice control: say or type what you want done in Goodboy, check the steps, and undo them.
+
+### New
+
+#### Voice control
+<!-- gb area=app pr=2827 -->
+
+Hold Option and Space on any page, say what you want, and let go. Goodboy shows your words, then the steps it runs, with Undo. Short phrases run at once; longer ones go to a model of your first provider, which never gets the sound or your code. Pushing, merging, sending and deleting always wait for you. Voice works in Italian and English, and the sound never leaves your Mac.
+
+#### The Voice page
+<!-- gb area=app pr=2827 -->
+
+The Voice page lists phrases to try, every command the voice can run, and what you said earlier, each with Undo or Retry. You can type a phrase there or in Search or run instead of speaking. A later phrase can say "it" or "that PR", and New topic starts over.
+
 ## Goodboy v0.60.1
 
 This release makes dragging sessions and panels clear, and keeps the Lead from stalling on pull request threads and needless questions.

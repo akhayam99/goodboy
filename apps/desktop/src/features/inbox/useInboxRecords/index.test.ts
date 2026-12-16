@@ -51,6 +51,8 @@ const h = vi.hoisted(() => ({
 const loadProjectSentryLinks = vi.fn(async () => undefined);
 const noteTaskRecords = vi.fn();
 const noteToolUseCounts = vi.fn();
+const noteTrackerFetch = vi.fn();
+const publishInboxRecords = vi.fn();
 
 vi.mock('../../../store', () => ({
   EMPTY_ARRAY: Object.freeze([]),
@@ -62,6 +64,8 @@ vi.mock('../../../store', () => ({
       loadProjectSentryLinks: typeof loadProjectSentryLinks;
       noteTaskRecords: typeof noteTaskRecords;
       noteToolUseCounts: typeof noteToolUseCounts;
+      noteTrackerFetch: typeof noteTrackerFetch;
+      publishInboxRecords: typeof publishInboxRecords;
     }) => T,
   ) =>
     selector({
@@ -71,6 +75,8 @@ vi.mock('../../../store', () => ({
       loadProjectSentryLinks,
       noteTaskRecords,
       noteToolUseCounts,
+      noteTrackerFetch,
+      publishInboxRecords,
     }),
 }));
 
@@ -231,6 +237,17 @@ describe('useInboxRecords', () => {
     expect(result.current.records.map((record) => record.provider)).toEqual(['jira', 'github']);
   });
 
+  it('publishes the records it shows for the workspace it was asked about', () => {
+    h.jira = { groups: jiraGroups('2026-08-03T10:00:00Z'), isLoading: false, error: null };
+
+    const { result } = renderHook(() => useInboxRecords({ workspaceId, rootPath: '/repo' }));
+
+    expect(publishInboxRecords).toHaveBeenLastCalledWith({
+      workspaceId,
+      records: result.current.records,
+    });
+  });
+
   it('notes every loaded record for the arrivals ledger, with who it is for', () => {
     h.github = {
       groups: githubGroups('2026-08-01T10:00:00Z'),
@@ -250,6 +267,30 @@ describe('useInboxRecords', () => {
         { key: expect.stringContaining('jira'), isForMe: false, row: expect.any(Object) },
         { key: expect.stringContaining('github'), isForMe: true, row: expect.any(Object) },
       ],
+    });
+  });
+
+  it('puts a finished read in the store with its time, and nothing for a read that failed', () => {
+    h.github = { groups: [], loading: true, error: null, hasRemote: true };
+    h.jira = { groups: [], isLoading: true, error: null };
+    const { rerender } = renderHook(() => useInboxRecords({ workspaceId, rootPath: '/repo' }));
+    expect(noteTrackerFetch).not.toHaveBeenCalled();
+
+    h.github = {
+      groups: githubGroups('2026-08-01T10:00:00Z'),
+      loading: false,
+      error: null,
+      hasRemote: true,
+    };
+    h.jira = { groups: [], isLoading: false, error: 'offline' };
+    rerender();
+
+    expect(noteTrackerFetch).toHaveBeenCalledTimes(1);
+    expect(noteTrackerFetch).toHaveBeenCalledWith({
+      workspaceId,
+      provider: 'github',
+      records: [expect.objectContaining({ provider: 'github' })],
+      fetchedAt: expect.any(Number),
     });
   });
 

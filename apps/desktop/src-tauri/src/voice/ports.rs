@@ -1,0 +1,16 @@
+use super::types::{MicState, Readiness, Spoken, TranscriptPayload, Unheard};
+use crate::transcribe::link::CommandRequest;
+
+pub(crate) trait VoiceEvents: Send + Sync {
+    fn transcript(&self, window_label: &str, payload: &TranscriptPayload);
+
+    fn mic_state(&self, window_label: &str, state: MicState);
+
+    fn level(&self, window_label: &str, level: f32);
+}
+
+pub(crate) trait VoiceSpeech: Send + Sync {
+    fn readiness(&self) -> Readiness;
+
+    fn transcribe(&self, request: CommandRequest) -> Result<Spoken, Unheard>;
+}

@@ -52,7 +52,7 @@ describe('SLOT_RUNGS', () => {
     }
   });
 
-  it('puts the five writing jobs on quick, re-checks and Scribe on light', () => {
+  it('puts the five writing jobs on quick, re-checks and Scribe on light, voice on standard', () => {
     for (const task of [
       'summarizer',
       'learnings',
@@ -65,6 +65,7 @@ describe('SLOT_RUNGS', () => {
     expect(SLOT_RUNGS.recheck.normal).toBe('light');
     expect(SLOT_RUNGS.pr_draft.normal).toBe('light');
     expect(SLOT_RUNGS.workflow_orchestrator.normal).toBe('standard');
+    expect(SLOT_RUNGS.voice_coordinator.normal).toBe('standard');
   });
 });
 

@@ -302,7 +302,7 @@ All the work of a session lives in one rail entry, **Runs**: the runs a Lead lea
 
 ### Start blank
 
-Open an empty session and add the goal, projects and work yourself. **Start blank** opens the session straight on its Overview. The Overview is as wide as Runs, Artifacts and the branch pages, so nothing shifts as you move between them. Once you link an issue, **Write title and goal** drafts both from it for you to review.
+Open an empty session and add the goal, projects and work yourself. **Start blank** opens the session straight on its Overview. The Overview is as wide as Runs, Artifacts and the branch pages, so nothing shifts as you move between them. Once you link an issue, **Write title and goal** drafts both from it for you to review. What you type in its Start field stays there when you leave, until you press Start.
 
 ### Named by Goodboy
 

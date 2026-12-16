@@ -1,5 +1,5 @@
 import { EFFORT_LABEL, modelLabel } from '../../../chat/utils/chat-constants';
-import type { PlanPartRow } from './planPartRows';
+import type { PlanPartRow } from '../../planPartRows';
 
 export const partRoutingLabel = ({ row }: { readonly row: PlanPartRow }): string => {
   if (row.model === null) {

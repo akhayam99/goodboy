@@ -1,8 +1,10 @@
 import { parseQuery } from '../quick-actions/grammar';
 import { ACTION_GROUPS, type ActionGroup } from '../actions/types';
+import type { PhraseKind, PhraseStrength } from '../voice/phraseKindOf';
 import { recentKeys, type FrecencyState } from './frecency';
 import { isDanger, rankSessionVerbs, type PaletteTier } from './paletteTiers';
-import { rankCandidates } from './rank';
+import { rankCandidates, type Ranked } from './rank';
+import { foldText } from '../search/findInView/foldText';
 import type { PaletteEntry, PaletteKind } from './types';
 
 export type CommandRow = {
@@ -32,7 +34,22 @@ type Params = {
   readonly next?: ReadonlyArray<PaletteEntry>;
   readonly needsYou?: ReadonlyArray<PaletteEntry>;
   readonly extra?: ReadonlyArray<PaletteEntry>;
+  readonly voicePhraseOf?: VoicePhraseOf | null;
 };
+
+type VoicePhrase = {
+  readonly entry: PaletteEntry;
+  readonly strength: PhraseStrength;
+  readonly kind: PhraseKind;
+  readonly isAnswerable: boolean;
+};
+
+type VoicePhraseParams = {
+  readonly hasSearchResults: boolean;
+  readonly hasMatch: boolean;
+};
+
+export type VoicePhraseOf = (params: VoicePhraseParams) => VoicePhrase | null;
 
 type ActionsParams = {
   readonly query: string;
@@ -44,6 +61,27 @@ type ActionsParams = {
 const RECENT_LIMIT = 5;
 
 const JUMP_TO_TITLE = 'Go to';
+
+const TOP_MATCH_COUNT = 3;
+
+type TopMatchParams = {
+  readonly rows: ReadonlyArray<Ranked<PaletteEntry>>;
+  readonly query: string;
+};
+
+const hasTopMatch = ({ rows, query }: TopMatchParams): boolean => {
+  const needle = foldText({ text: query.trim() }).folded;
+  if (needle === '') {
+    return false;
+  }
+  return rows
+    .slice(0, TOP_MATCH_COUNT)
+    .some((row) =>
+      [row.item.label, ...(row.item.secondary ?? [])].some((field) =>
+        foldText({ text: field }).folded.includes(needle),
+      ),
+    );
+};
 
 const QUESTION_WORDS = 4;
 
@@ -114,6 +152,7 @@ export const buildCommandList = ({
   next = [],
   needsYou = [],
   extra = [],
+  voicePhraseOf = null,
 }: Params): ReadonlyArray<CommandSection> => {
   const parsed = parseQuery(query);
   const pool = [...scopeVerbs, ...parentVerbs, ...extra, ...entries];
@@ -137,12 +176,25 @@ export const buildCommandList = ({
       now,
       limit: RESULT_LIMIT,
     });
-    if (asks.length === 0) {
-      return [{ title: null, rows }];
+    const phrase =
+      voicePhraseOf?.({
+        hasSearchResults: rows.length > 0,
+        hasMatch: hasTopMatch({ rows, query: parsed.query }),
+      }) ?? null;
+    const isStrong = phrase?.strength === 'strong';
+    const isFirst = phrase?.kind === 'do' || phrase?.isAnswerable === true;
+    const lead = isStrong && isFirst ? [phrase.entry] : [];
+    const afterAsks = isStrong && !isFirst ? [phrase.entry] : [];
+    const results =
+      phrase?.strength === 'weak'
+        ? [...rows.slice(0, TOP_MATCH_COUNT), plain(phrase.entry), ...rows.slice(TOP_MATCH_COUNT)]
+        : rows;
+    if (asks.length === 0 && lead.length === 0 && afterAsks.length === 0) {
+      return [{ title: null, rows: results }];
     }
     return [
-      { title: null, rows: asks.map(plain) },
-      ...(rows.length === 0 ? [] : [{ title: JUMP_TO_TITLE, rows }]),
+      { title: null, rows: [...lead, ...asks, ...afterAsks].map(plain) },
+      ...(rows.length === 0 ? [] : [{ title: JUMP_TO_TITLE, rows: results }]),
     ];
   }
   const tiered = ({

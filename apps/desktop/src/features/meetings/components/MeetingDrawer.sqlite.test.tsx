@@ -37,7 +37,7 @@ import { DrawerHost } from '../../../app/components/DrawerHost';
 import { ChipRecorderFeed } from '../../../app/components/ChipRecorderFeed';
 import { NowChip } from '../../../app/components/AppTopBar/NowChip';
 import { openChipMeeting } from '../../calendar/chip/openChipMeeting';
-import { modelStatusOf } from '../../transcribe/testing/modelStatusOf';
+import { modelStatusOf } from '../../../shared/speechModel/testing/modelStatusOf';
 import { MeetingsHost } from './MeetingsHost';
 
 const SOURCE_ID = brandId<CalendarSourceId>({ value: 'src-northwind' });

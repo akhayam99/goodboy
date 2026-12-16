@@ -130,7 +130,7 @@ mod tests {
     #[test]
     fn talking_over_the_call_is_kept() {
         let call = tone(4.0, 0.3);
-        let mic = mixed(&tone(4.0, 0.5), &call, 0.1);
+        let mic = mixed(&own_voice(4.0, 0.5), &call, 0.1);
         let gate = gate_with_call(&call);
         assert!(!gate.is_echo(0, &frame_levels(&mic)));
     }
@@ -143,6 +143,16 @@ mod tests {
                 let time = index as f32 / 16_000.0;
                 let swing = 0.5 + 0.5 * (std::f32::consts::TAU * time / period_seconds).sin();
                 sample * (0.15 + 0.85 * swing)
+            })
+            .collect()
+    }
+
+    fn own_voice(seconds: f32, amplitude: f32) -> Vec<f32> {
+        (0..(seconds * 16_000.0) as usize)
+            .map(|index| {
+                let time = index as f32 / 16_000.0;
+                let syllable = 0.55 - 0.45 * (std::f32::consts::TAU * 5.3 * time).cos();
+                amplitude * syllable * (std::f32::consts::TAU * 180.0 * time).sin()
             })
             .collect()
     }

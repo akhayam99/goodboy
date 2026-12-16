@@ -289,6 +289,9 @@ on a step routing call without its scope.
   Task models never affect chat turns
 - A pin on a disconnected provider moves to its fallback, then to Auto
 - Re-checks are the `recheck` task in the Review group
+- Voice commands are the `voice_coordinator` task in the Voice group, on the
+  standard rung on Auto: the quick rung planned a wrong action five times as
+  often in the voice eval
 
 ### Agent roles
 

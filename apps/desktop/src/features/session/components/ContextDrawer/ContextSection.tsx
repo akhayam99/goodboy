@@ -1,12 +1,12 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Band, Reveal } from '@goodboy/ui';
 import type { ContextDrawerSection } from '../../../../store/slices/drawer/state';
-import { CONTEXT_SECTION_LABEL } from './contextSections';
+import { CONTEXT_SECTION_LABEL } from '../../contextSections';
 import { CONTEXT_CARD_BODY } from './contextCardBody';
 import { ContextCardHead } from './ContextCardHead';
 import { ContextVisibility } from './ContextVisibility';
 import { SlotSourceActions } from './SlotSourceActions';
-import type { Visibility } from './roleVisibility';
+import type { Visibility } from '../../roleVisibility';
 
 type Props = {
   readonly section: ContextDrawerSection;

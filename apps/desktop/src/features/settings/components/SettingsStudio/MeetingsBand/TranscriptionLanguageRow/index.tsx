@@ -4,7 +4,7 @@ import { isTauriRuntime } from '../../../../../../shared/lib/isTauriRuntime';
 import { useAppStore } from '../../../../../../store';
 import { CHECK_STATE } from '../../../../../../store/slices/notifications/errorRecovery';
 import { useTranscribeLanguage } from '../../../../../../shared/hooks/useTranscribeLanguage';
-import { transcribeCommands } from '../../../../../transcribe/transcribeCommands';
+import { transcribeCommands } from '../../../../../../shared/speechModel/transcribeCommands';
 import { transcribeLanguageOf } from '../../../../../../shared/lib/transcribeLanguageOf';
 import {
   DEFAULT_TRANSCRIBE_LANGUAGE,

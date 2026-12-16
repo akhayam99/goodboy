@@ -11,8 +11,12 @@ const REVIEW_FLOW = `${DESKTOP}/features/resolve/components/ReviewFlow/index.tsx
 const ESCAPE_STACK: LocalReader = { file: 'packages/ui/src/escape.ts', mentions: 'Escape' };
 
 export const LOCAL_SHORTCUTS = {
+  'voice.talk': {
+    file: `${DESKTOP}/features/voice/hooks/useVoiceTalkKey/index.ts`,
+    mentions: 'voice.talk',
+  },
   'nav.crumbUp': {
-    file: `${DESKTOP}/app/hooks/useAppShortcuts/closeCurrentLevel.ts`,
+    file: `${DESKTOP}/shared/keyboard/closeCurrentLevel.ts`,
     mentions: 'dismissTopEscapeLayer',
   },
   'overlay.close': ESCAPE_STACK,

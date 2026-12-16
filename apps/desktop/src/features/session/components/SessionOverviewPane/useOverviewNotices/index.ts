@@ -4,7 +4,7 @@ import { useAppStore } from '../../../../../store';
 import { useLapProject } from '../../../../bootstrap/useLapProject';
 import type { RemoteBranchState } from '../../../../worktree/worktree';
 import { useWorktreeStatusSnapshot } from '../../../hooks/useWorktreeStatuses';
-import { worktreeStatusTargetsOf } from '../../../hooks/useWorktreeStatuses/targets';
+import { worktreeStatusTargetsOf } from '../../../worktreeStatusTargetsOf';
 import type { MountRowView } from '../../../../../store/slices/project-mounts/mountRowModel';
 import { liveDismissalsOf } from '../liveDismissalsOf';
 import { mismatchDismissalKeyOf } from '../mismatchDismissalKeyOf';

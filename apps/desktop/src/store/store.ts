@@ -1,24 +1,16 @@
-import { createUndoSlice } from './slices/undo';
-import { undoInitialState } from './slices/undo/state';
-import { createBootstrapSlice } from './slices/bootstrap';
-import { bootstrapInitialState } from './slices/bootstrap/state';
-import { createFolderPurposeSlice } from './slices/folder-purpose';
-import { folderPurposeInitialState } from './slices/folder-purpose/state';
-import { createResolveSlice } from './slices/resolve';
+import { createUndoSlice, undoInitialState } from './slices/undo';
+import { createBootstrapSlice, bootstrapInitialState } from './slices/bootstrap';
+import { createFolderPurposeSlice, folderPurposeInitialState } from './slices/folder-purpose';
+import { createResolveSlice, resolveInitialState } from './slices/resolve';
 import { createReviewNavigationSlice } from './slices/review-navigation';
-import { createReviewBulkSlice } from './slices/review-bulk';
-import { reviewBulkInitialState } from './slices/review-bulk/state';
-import { createReviewLaunchSlice } from './slices/review-launch';
-import { reviewLaunchInitialState } from './slices/review-launch/state';
+import { createReviewBulkSlice, reviewBulkInitialState } from './slices/review-bulk';
+import { createReviewLaunchSlice, reviewLaunchInitialState } from './slices/review-launch';
 import { createCommentRunStartSlice } from './slices/comment-run-start';
 import { commentRunStartInitialState } from './slices/comment-run-start/state';
-import { createOutputHandoffsSlice } from './slices/output-handoffs';
-import { outputHandoffsInitialState } from './slices/output-handoffs/state';
-import { createReviewSelectionSlice } from './slices/review-selection';
-import { reviewSelectionInitialState } from './slices/review-selection/state';
+import { createOutputHandoffsSlice, outputHandoffsInitialState } from './slices/output-handoffs';
+import { createReviewSelectionSlice, reviewSelectionInitialState } from './slices/review-selection';
 import { reviewNavigationInitialState } from './slices/review-navigation/state';
 import { createReviewSourceSlice, reviewSourceInitialState } from './slices/review-source';
-import { resolveInitialState } from './slices/resolve/state';
 import { createStore } from 'zustand/vanilla';
 import { createTrackedStore } from './createTrackedStore';
 import { createNotificationsSlice } from './slices/notifications';
@@ -30,6 +22,7 @@ import {
   artifactCommentsInitialState,
 } from './slices/artifact-comments';
 import { createPlansSlice } from './slices/plans';
+import { createInboxIndexSlice, inboxIndexInitialState } from './slices/inbox-index';
 import { createOpenQuestionsSlice } from './slices/open-questions';
 import { createSlackDraftsSlice } from './slices/slack-drafts';
 import { createBudgetSlice, type ProviderSpendEntry } from './slices/budget';
@@ -48,11 +41,9 @@ import { createDormantSpendSlice } from './slices/dormant-spend';
 import { createAttachmentsSlice } from './slices/attachments';
 import { createFigmaReadsSlice, figmaReadsInitialState } from './slices/figma-reads';
 import { createGithubSlice } from './slices/github';
-import { mountRequestInitialState } from './slices/mount-request/state';
-import { createMountRequestSlice } from './slices/mount-request';
+import { createMountRequestSlice, mountRequestInitialState } from './slices/mount-request';
 import { createSlackThreadsSlice, slackThreadsInitialState } from './slices/slack-threads';
-import { createReviewDraftsSlice } from './slices/review-drafts';
-import { reviewDraftsInitialState } from './slices/review-drafts/state';
+import { createReviewDraftsSlice, reviewDraftsInitialState } from './slices/review-drafts';
 import { createIntegrationsSlice } from './slices/integrations';
 import { createSidebarSlice } from './slices/sidebar';
 import { createSettingsLastPageSlice } from './slices/settings-last-page';
@@ -159,8 +150,8 @@ import { updaterInitialState } from './slices/updater/state';
 import { createChangelogSlice } from './slices/changelog';
 import { changelogInitialState } from './slices/changelog/state';
 import { createBugReportDraftSlice } from './slices/bugReportDraft';
-import { createHelpSlice } from './slices/help';
-import { helpInitialState } from './slices/help/state';
+import { createHelpSlice, helpInitialState } from './slices/help';
+import { createVoiceSlice, voiceInitialState } from './slices/voice';
 import { createSessionDraftSlice } from './slices/sessionDraft';
 import { createContextDrawerSlice } from './slices/contextDrawer';
 import { contextDrawerInitialState } from './slices/contextDrawer/state';
@@ -272,6 +263,7 @@ export type AppStore = AppState &
   ReturnType<typeof createChangelogSlice> &
   ReturnType<typeof createBugReportDraftSlice> &
   ReturnType<typeof createHelpSlice> &
+  ReturnType<typeof createVoiceSlice> &
   ReturnType<typeof createSessionDraftSlice> &
   ReturnType<typeof createContextDrawerSlice> &
   ReturnType<typeof createContextItemsSlice> &
@@ -337,6 +329,7 @@ export type AppStore = AppState &
   ReturnType<typeof createCredentialsSlice> &
   ReturnType<typeof createProvidersSlice> &
   ReturnType<typeof createPlansSlice> &
+  ReturnType<typeof createInboxIndexSlice> &
   ReturnType<typeof createOpenQuestionsSlice> &
   ReturnType<typeof createArtifactDraftsSlice> &
   ReturnType<typeof createBudgetSlice> &
@@ -362,6 +355,7 @@ const initialState: AppState = {
   ...changelogInitialState,
   ...bugReportDraftInitialState,
   ...helpInitialState,
+  ...voiceInitialState,
   ...sessionDraftInitialState,
   ...homeInitialState,
   ...contextDrawerInitialState,
@@ -467,6 +461,7 @@ const initialState: AppState = {
   ...notificationsInitialState,
   ...taskArrivalsInitialState,
   ...plansInitialState,
+  ...inboxIndexInitialState,
   ...nudgesInitialState,
   ...openQuestionsInitialState,
   ...slackDraftsInitialState,
@@ -485,6 +480,7 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createArtifactsSlice({ set, get }),
   ...createArtifactCommentsSlice({ set, get }),
   ...createPlansSlice({ set, get }),
+  ...createInboxIndexSlice({ set, get }),
   ...createOpenQuestionsSlice({ set, get }),
   ...createSlackDraftsSlice({ set, get }),
   ...createBudgetSlice({ set, get }),
@@ -593,6 +589,7 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createChangelogSlice({ set, get }),
   ...createBugReportDraftSlice({ set, get }),
   ...createHelpSlice({ set, get }),
+  ...createVoiceSlice({ set, get }),
   ...createSessionDraftSlice({ set, get }),
   ...createContextDrawerSlice({ set, get }),
   ...createContextItemsSlice({ set, get }),

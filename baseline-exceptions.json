@@ -607,5 +607,12 @@
     "count": 2,
     "reason": "0.60.0 drops the activity kind filter names, which nothing reads, and adds the Git agent",
     "release": "0.60.0"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 2,
+    "reason": "0.61.0 adds the voice control names",
+    "release": "0.61.0"
   }
 ]

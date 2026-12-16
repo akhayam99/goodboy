@@ -3793,7 +3793,7 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/plans/components/PlanParts/planPartRows.test.ts": {
+  "apps/desktop/src/features/plans/planPartRows.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 16
     }
@@ -4637,7 +4637,7 @@
       "count": 5
     }
   },
-  "apps/desktop/src/features/session/components/ContextDrawer/roleVisibility.ts": {
+  "apps/desktop/src/features/session/roleVisibility.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
@@ -4921,7 +4921,7 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/session/hooks/useWorktreeStatuses/targets.test.ts": {
+  "apps/desktop/src/features/session/worktreeStatusTargetsOf.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
     }

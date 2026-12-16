@@ -1,0 +1,10 @@
+Sì, va bene.
+Allora, apriamo la card del checkout di Harborline.
+Ok, lo step iniziale resta uguale.
+Il flusso deve essere il più leggero possibile, perché le persone abbandonano.
+Chiaro.
+Poi facciamo la review della pull request su ledger-core.
+Domani rilasciamo la build per Northwind.
+La modifica resta sempre sull'orario, mentre la cancellazione dipende dal piano.
+Quindi su mobile, quando ci sono più prenotazioni, mostriamo un carosello.
+Perfetto, ci sentiamo dopo la demo.

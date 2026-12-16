@@ -7,7 +7,7 @@ import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { NAMES } from '../../../../shared/utils/names';
 import { useMountRows } from '../../../../shared/hooks/useMountRows';
 import { useWorktreeStatusSnapshot } from '../../../../features/session/hooks/useWorktreeStatuses';
-import { worktreeStatusTargetsOf } from '../../../../features/session/hooks/useWorktreeStatuses/targets';
+import { worktreeStatusTargetsOf } from '../../../../features/session/worktreeStatusTargetsOf';
 import { BRANCH_LENSES } from '../branchLenses';
 import { useLapProject } from '../../../../features/bootstrap/useLapProject';
 import { MountProjectAction } from '../../../../features/session/components/SessionOverviewPane/ProjectMountRows/MountProjectAction';
