@@ -190,16 +190,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Ignore the changed comment text and let the running Lead run carry on unchanged.',
   'diff.continueRebase':
     'Open the terminal on the branch to finish a rebase that stopped on conflicts.',
-  'diff.openTerminal': 'Open a terminal in the branch folder; not offered during a rebase.',
-  'diff.openInEditor': 'Open the branch folder in the code editor from the changes page.',
-  'diff.rebase':
-    'Rebase the branch on its base branch; offered when it is behind and not rebasing.',
   'diff.push':
     'Push the branch commits to the remote, after confirmation; offered when commits are unpushed.',
-  'diff.createPullRequest':
-    'Create the pull request for the branch; offered when it has none and has commits ahead.',
-  'diff.abortRebase': 'Abort the rebase in progress and restore the branch, after confirmation.',
-  'diff.rewriteHistory': 'Open the editor to reorder, squash or reword the commits of the branch.',
   'diff.changeBase':
     'Change the base branch the changes are compared against; not with a pull request.',
   'diff.restoreBackup': 'Show previous versions of the branch saved before history rewrites.',
@@ -229,8 +221,6 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'ask.budget': 'Answer: how much was spent and how much budget is left.',
   'ask.lastChange': 'Answer: what changed most recently in a session.',
   'captureLine.edit': 'Rewrite the text of a captured reminder or note line.',
-  'captureLine.snoozeHour': 'Snooze a captured reminder line for one hour.',
-  'captureLine.snoozeTomorrow': 'Snooze a captured reminder line until tomorrow morning.',
   'captureLine.startSession':
     'Start a session from a captured reminder; not for notes, and only in the current workspace.',
   'captureLine.delete': 'Delete a captured reminder or note line after confirmation.',
@@ -284,8 +274,6 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Create a pull request for a mounted branch that has none and is ahead.',
   'mount.rebase': 'Rebase a mounted branch on its base branch; offered when behind and clean.',
   'mount.abortRebase': 'Abort the rebase in progress on a mounted branch, after confirmation.',
-  'mount.abortRebaseConflict':
-    'Abort a rebase stopped on conflicts that the user is resolving, after confirmation.',
   'mount.resolveRebaseWithAuto': 'Start a Lead to resolve the conflicts of a stopped rebase.',
   'mount.close': 'Close a mounted branch and remove its worktree, after confirmation.',
   'mount.closeKeepFolder':

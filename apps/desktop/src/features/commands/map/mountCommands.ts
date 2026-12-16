@@ -1,5 +1,28 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { frontCommand } from './frontCommand';
 import { mountActionCommand } from './mountActionCommand';
+
+const ABORT_REBASE = mountActionCommand({
+  actionId: 'mount.abortRebase',
+  verb: 'Abort the rebase of',
+  effect: 'write',
+  risk: 'confirm',
+  phrases: {
+    it: ['annulla il rebase di fix/webhooks'],
+    en: ['abort the rebase of fix/webhooks'],
+  },
+});
+
+const ABORT_REBASE_CONFLICT = mountActionCommand({
+  actionId: 'mount.abortRebaseConflict',
+  verb: 'Abort the stopped rebase of',
+  effect: 'write',
+  risk: 'confirm',
+  phrases: {
+    it: ['annulla il rebase con i conflitti'],
+    en: ['abort the rebase with conflicts'],
+  },
+});
 
 export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   mountActionCommand({
@@ -18,8 +41,16 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     effect: 'host',
     risk: 'confirm',
     phrases: {
-      it: ['apri una pull request per questo branch', 'crea la PR'],
-      en: ['create a pull request for this branch', 'open a PR for fix/webhooks'],
+      it: [
+        'apri una pull request per questo branch',
+        'crea la PR',
+        'crea la pull request del branch',
+      ],
+      en: [
+        'create a pull request for this branch',
+        'open a PR for fix/webhooks',
+        'create the pull request for the branch',
+      ],
     },
   }),
   mountActionCommand({
@@ -28,29 +59,22 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     effect: 'write',
     risk: 'act',
     phrases: {
-      it: ['fai il rebase di fix/webhooks', 'aggiorna fix/webhooks su main'],
-      en: ['rebase fix/webhooks', 'rebase fix/webhooks on main'],
+      it: [
+        'fai il rebase di fix/webhooks',
+        'aggiorna fix/webhooks su main',
+        'fai il rebase del branch',
+      ],
+      en: ['rebase fix/webhooks', 'rebase fix/webhooks on main', 'rebase the branch'],
     },
   }),
-  mountActionCommand({
-    actionId: 'mount.abortRebase',
+  frontCommand({
+    id: 'mount.abortRebase',
     verb: 'Abort the rebase of',
-    effect: 'write',
-    risk: 'confirm',
     phrases: {
-      it: ['annulla il rebase di fix/webhooks'],
-      en: ['abort the rebase of fix/webhooks'],
+      it: ['annulla il rebase', 'interrompi il rebase', 'annulla il rebase di fix/webhooks'],
+      en: ['abort the rebase', 'stop the rebase', 'abort the rebase of fix/webhooks'],
     },
-  }),
-  mountActionCommand({
-    actionId: 'mount.abortRebaseConflict',
-    verb: 'Abort the stopped rebase of',
-    effect: 'write',
-    risk: 'confirm',
-    phrases: {
-      it: ['annulla il rebase con i conflitti'],
-      en: ['abort the rebase with conflicts'],
-    },
+    members: [ABORT_REBASE, ABORT_REBASE_CONFLICT],
   }),
   mountActionCommand({
     actionId: 'mount.resolveRebaseWithAuto',
@@ -167,8 +191,8 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     verb: 'Open a terminal in',
     effect: 'navigate',
     phrases: {
-      it: ['apri il terminale nel branch'],
-      en: ['open a terminal in the branch'],
+      it: ['apri il terminale nel branch', 'apri il terminale del branch'],
+      en: ['open a terminal in the branch', 'open the terminal of the branch'],
     },
   }),
   mountActionCommand({
@@ -176,8 +200,8 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     verb: 'Open in the editor',
     effect: 'navigate',
     phrases: {
-      it: ["apri fix/webhooks nell'editor"],
-      en: ['open fix/webhooks in the editor'],
+      it: ["apri fix/webhooks nell'editor", "apri il branch nell'editor"],
+      en: ['open fix/webhooks in the editor', 'open the branch in the editor'],
     },
   }),
   mountActionCommand({
@@ -203,8 +227,8 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     verb: 'Edit the commits of',
     effect: 'navigate',
     phrases: {
-      it: ['modifica i commit di fix/webhooks'],
-      en: ['edit the commits of fix/webhooks'],
+      it: ['modifica i commit di fix/webhooks', 'riscrivi la storia del branch'],
+      en: ['edit the commits of fix/webhooks', 'rewrite the branch history'],
     },
   }),
   mountActionCommand({

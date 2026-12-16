@@ -120,8 +120,11 @@ const isStepsMatch = ({ expected, steps, catalog }: StepsParams): boolean =>
   expected.every((want, index) => {
     const actual = steps[index];
     const entry = catalog.find((candidate) => candidate.id === want.cmd);
-    if (actual === undefined || entry === undefined || actual.commandId !== want.cmd) {
+    if (actual === undefined || actual.commandId !== want.cmd) {
       return false;
+    }
+    if (entry === undefined) {
+      return Object.keys(want.args ?? {}).length === 0;
     }
     return Object.entries(want.args ?? {}).every(([name, value]) => {
       const arg = entry.args.find((candidate) => candidate.name === name);

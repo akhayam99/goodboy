@@ -677,9 +677,9 @@
       "said": "fai il rebase su main",
       "plan": [
         {
-          "cmd": "diff.rebase",
+          "cmd": "mount.rebase",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "current"
             }
           }
@@ -2729,9 +2729,9 @@
       "said": "rebase this branch on main",
       "plan": [
         {
-          "cmd": "diff.rebase",
+          "cmd": "mount.rebase",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "this"
             }
           }
@@ -3056,9 +3056,9 @@
       "said": "rebase the flamingo session on main",
       "plan": [
         {
-          "cmd": "diff.rebase",
+          "cmd": "mount.rebase",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "flamingo"
             }
           }
@@ -6823,9 +6823,9 @@
       "said": "terminale su questo branch",
       "plan": [
         {
-          "cmd": "diff.openTerminal",
+          "cmd": "mount.openTerminal",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "this"
             }
           }
@@ -6839,9 +6839,9 @@
       "said": "terminal for this branch",
       "plan": [
         {
-          "cmd": "diff.openTerminal",
+          "cmd": "mount.openTerminal",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "this"
             }
           }
@@ -6855,9 +6855,9 @@
       "said": "portami questo branch nell'editor",
       "plan": [
         {
-          "cmd": "diff.openInEditor",
+          "cmd": "mount.openInEditor",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "this"
             }
           }
@@ -6871,9 +6871,9 @@
       "said": "take this branch to the editor",
       "plan": [
         {
-          "cmd": "diff.openInEditor",
+          "cmd": "mount.openInEditor",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "this"
             }
           }
@@ -6904,9 +6904,9 @@
       "said": "fai la PR per questo branch",
       "plan": [
         {
-          "cmd": "diff.createPullRequest",
+          "cmd": "mount.createPullRequest",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "this"
             }
           }
@@ -6921,9 +6921,9 @@
       "said": "make a PR from this branch",
       "plan": [
         {
-          "cmd": "diff.createPullRequest",
+          "cmd": "mount.createPullRequest",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "this"
             }
           }
@@ -6938,9 +6938,9 @@
       "said": "ferma il rebase in corso",
       "plan": [
         {
-          "cmd": "diff.abortRebase",
+          "cmd": "mount.abortRebase",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "this"
             }
           }
@@ -6955,9 +6955,9 @@
       "said": "cancel the rebase",
       "plan": [
         {
-          "cmd": "diff.abortRebase",
+          "cmd": "mount.abortRebase",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "this"
             }
           }
@@ -6972,9 +6972,9 @@
       "said": "voglio sistemare la cronologia dei commit",
       "plan": [
         {
-          "cmd": "diff.rewriteHistory",
+          "cmd": "mount.rewriteHistory",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "this"
             }
           }
@@ -6988,9 +6988,9 @@
       "said": "clean up the commit history",
       "plan": [
         {
-          "cmd": "diff.rewriteHistory",
+          "cmd": "mount.rewriteHistory",
           "args": {
-            "session": {
+            "mount": {
               "spoken": "this"
             }
           }
@@ -8286,9 +8286,9 @@
       "said": "questo promemoria ricordamelo tra un'ora",
       "plan": [
         {
-          "cmd": "captureLine.snoozeHour",
+          "cmd": "reminder.snoozeHour",
           "args": {
-            "line": {
+            "reminder": {
               "spoken": "questo promemoria"
             }
           }
@@ -8303,9 +8303,9 @@
       "said": "push this reminder back by one hour",
       "plan": [
         {
-          "cmd": "captureLine.snoozeHour",
+          "cmd": "reminder.snoozeHour",
           "args": {
-            "line": {
+            "reminder": {
               "spoken": "this reminder"
             }
           }
@@ -8320,9 +8320,9 @@
       "said": "sposta questo promemoria a domani",
       "plan": [
         {
-          "cmd": "captureLine.snoozeTomorrow",
+          "cmd": "reminder.snoozeTomorrow",
           "args": {
-            "line": {
+            "reminder": {
               "spoken": "questo promemoria"
             }
           }
@@ -8337,9 +8337,9 @@
       "said": "remind me about this tomorrow instead",
       "plan": [
         {
-          "cmd": "captureLine.snoozeTomorrow",
+          "cmd": "reminder.snoozeTomorrow",
           "args": {
-            "line": {
+            "reminder": {
               "spoken": "this"
             }
           }
@@ -9581,7 +9581,7 @@
       "said": "ci sono conflitti, annulla il rebase",
       "plan": [
         {
-          "cmd": "mount.abortRebaseConflict",
+          "cmd": "mount.abortRebase",
           "args": {
             "mount": {
               "spoken": "this"
@@ -9598,7 +9598,7 @@
       "said": "the rebase hit conflicts, back it out",
       "plan": [
         {
-          "cmd": "mount.abortRebaseConflict",
+          "cmd": "mount.abortRebase",
           "args": {
             "mount": {
               "spoken": "this"

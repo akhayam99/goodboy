@@ -4,7 +4,7 @@ import type { CommandRisk } from '../commandRisk';
 import type { ResolvedArgs } from '../resolvedArgs';
 import { riskOf } from '../riskOf';
 import type { AppStore } from '../../../store/store';
-import type { AnyVoiceCommand, CommandRunParams } from '../voiceCommand';
+import type { AnyVoiceCommand, CommandRunParams, PrepareParams } from '../voiceCommand';
 
 type Params = {
   readonly id: CommandId;
@@ -34,6 +34,8 @@ export const frontCommand = ({ id, verb, phrases, members }: Params): AnyVoiceCo
   );
   const pick = ({ args, state }: PickParams): AnyVoiceCommand | null =>
     members.find((member) => member.pre({ args, state }) === null) ?? null;
+  const hasPrepare = members.some((member) => member.prepare !== undefined);
+  const hasSeen = members.some((member) => member.seen !== undefined);
   return {
     id,
     area: first.area,
@@ -47,14 +49,27 @@ export const frontCommand = ({ id, verb, phrases, members }: Params): AnyVoiceCo
     phrases,
     pre: ({ args, state }) => (pick({ args, state }) === null ? first.pre({ args, state }) : null),
     confirmNow: ({ args, state }) => pick({ args, state })?.confirmNow?.({ args, state }) ?? null,
-    seen: ({ args, state }) => pick({ args, state })?.seen?.({ args, state }) ?? args,
+    ...(hasSeen
+      ? {
+          seen: ({ args, state }: PickParams) =>
+            pick({ args, state })?.seen?.({ args, state }) ?? args,
+        }
+      : {}),
+    ...(hasPrepare
+      ? {
+          prepare: async ({ env }: PrepareParams) => {
+            for (const member of members) {
+              await member.prepare?.({ env });
+            }
+          },
+        }
+      : {}),
     describe: ({ args, state }) => (pick({ args, state }) ?? first).describe({ args, state }),
     run: async ({ args, env, seen, key }: CommandRunParams<ResolvedArgs>) => {
       const member = pick({ args, state: env.getState() });
       if (member === null) {
         return { isOk: false, reason: "That isn't available right now." };
       }
-      await member.prepare?.({ env });
       return member.run({
         args,
         env,

@@ -6,38 +6,6 @@ import { doneLaneCommand } from './doneLaneCommand';
 export const CAPTURE_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   CAPTURE_LINE_EDIT,
   captureLineCommand({
-    actionId: 'captureLine.snoozeHour',
-    verb: 'Snooze for an hour',
-    effect: 'write',
-    risk: 'reversible',
-    undo: 'toast',
-    restoredText: 'Snooze undone',
-    unchanged: 'The line was not snoozed.',
-    phrases: {
-      it: ["posticipa il promemoria di un'ora", "rimanda di un'ora"],
-      en: ['snooze this capture line for an hour', 'remind me in an hour'],
-      es: ['pospón el recordatorio una hora'],
-      fr: ["reporte le rappel d'une heure"],
-      de: ['verschiebe die Erinnerung um eine Stunde'],
-    },
-  }),
-  captureLineCommand({
-    actionId: 'captureLine.snoozeTomorrow',
-    verb: 'Snooze to tomorrow',
-    effect: 'write',
-    risk: 'reversible',
-    undo: 'toast',
-    restoredText: 'Snooze undone',
-    unchanged: 'The line was not snoozed.',
-    phrases: {
-      it: ['rimanda questa nota a domani', 'posticipa a domani mattina'],
-      en: ['snooze the reminder to tomorrow', 'push it to tomorrow morning'],
-      es: ['pospón el recordatorio a mañana'],
-      fr: ['reporte le rappel à demain'],
-      de: ['verschiebe die Erinnerung auf morgen'],
-    },
-  }),
-  captureLineCommand({
     actionId: 'captureLine.startSession',
     verb: 'Open a new session draft from',
     effect: 'write',
