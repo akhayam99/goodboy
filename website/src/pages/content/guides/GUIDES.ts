@@ -10,9 +10,11 @@ import { GLOSSARY_GUIDE } from './glossaryGuide';
 import { MULTI_AGENT_WORKFLOW_GUIDE } from './multiAgentWorkflowGuide';
 import { MANAGE_SESSIONS_GUIDE } from './manageSessionsGuide';
 import { MULTI_REPO_GUIDE } from './multiRepoGuide';
+import { ORCHESTRATOR_GUIDE } from './orchestratorGuide';
 import { PARALLEL_AGENTS_GUIDE } from './parallelAgentsGuide';
 import { REVIEW_AGENT_PR_GUIDE } from './reviewAgentPrGuide';
 import { REVIEW_COMMENTS_GUIDE } from './reviewCommentsGuide';
+import { RUN_LOCALLY_GUIDE } from './runLocallyGuide';
 import { WORKTREES_GUIDE } from './worktreesGuide';
 
 export const GUIDES: readonly Guide[] = [
@@ -30,5 +32,7 @@ export const GUIDES: readonly Guide[] = [
   REVIEW_AGENT_PR_GUIDE,
   MANAGE_SESSIONS_GUIDE,
   AGENTIC_IDE_GUIDE,
+  RUN_LOCALLY_GUIDE,
+  ORCHESTRATOR_GUIDE,
   GLOSSARY_GUIDE,
 ];
