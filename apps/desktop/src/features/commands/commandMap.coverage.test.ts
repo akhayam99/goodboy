@@ -11,18 +11,19 @@ vi.mock('../../shared/lib/db', async () =>
 
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { DESTINATIONS } from '../../shared/navigation/destinations';
-import { SHORTCUT_IDS } from '../../shared/keyboard/registry';
+import { SHORTCUTS, SHORTCUT_IDS } from '../../shared/keyboard/registry';
 import { STORE_IMPORT_TIMEOUT_MS } from '../../store/storyHarness';
 import { lensDestinations } from '../session/lens-destinations';
 import { LENS_CHOICES } from './map/sessionLensChoices';
 import exclusions from './commandMap.exclusions.json';
-import pending from '../../__tests__/regressions/command-map-pending.baseline.json';
-import owners from './commandMap.pendingOwners.json';
+import coveredWhy from './commandMap.coveredWhy.json';
+import storeOperations from './commandMap.storeOperations.json';
 import type { AnyVoiceCommand } from './voiceCommand';
 
 type ActionLike = {
   readonly id: string;
   readonly group: string;
+  readonly label?: unknown;
   readonly shortcut?: string;
 };
 
@@ -32,6 +33,15 @@ type KindLike = {
   readonly adapted?: unknown;
 };
 
+const NOT_BY_VOICE = 'not by voice: a misheard change costs too much';
+
+const NOT_BY_VOICE_KEYS: ReadonlyArray<string> = [
+  'shortcut:session.permissions',
+  'store:session.permissionMode',
+  'store:branch.forcePush',
+  'store:branch.bringOriginInAndPush',
+];
+
 const ALLOWED_REASONS: ReadonlyArray<string> = [
   'copies text to the clipboard, nothing to say aloud',
   'works on a multi-selection, nothing to say aloud',
@@ -39,33 +49,27 @@ const ALLOWED_REASONS: ReadonlyArray<string> = [
   'starts the voice itself, nothing to say aloud',
   'moves keyboard focus, nothing to say aloud',
   'acts on a selection inside an open view; say the command that opens it and use the keys there',
-];
-
-const WAVES: ReadonlyArray<string> = ['U10', 'U11'];
-
-const WAVE_ONE_PREFIXES: ReadonlyArray<string> = [
-  'action:question.',
-  'action:agent.',
-  'action:workspace.',
-  'shortcut:workspace.',
-  'shortcut:nav.',
-  'shortcut:help.',
-  'shortcut:innerColumn.',
-  'shortcut:panel.',
-  'shortcut:stage.',
-  'shortcut:find.',
-  'shortcut:list.search',
-  'shortcut:lens.',
-  'menu:menu.resetPanels',
-  'action:session.ask',
-  'action:session.spend',
-  'action:session.writeFromWork',
+  'opens a system dialog, nothing to say aloud',
+  'records a call: start, pause and stop it on the call chip, where the recording shows',
+  'a session owns its branch: say the session, or start a new one on the project',
+  NOT_BY_VOICE,
 ];
 
 const COVERED_PREFIXES: ReadonlyArray<string> = ['opens a form, covered by ', 'covered by '];
 
+const MIN_WORD = 4;
+
 type ReasonParams = {
   readonly reason: string;
+};
+
+type TextParams = {
+  readonly text: string;
+};
+
+type PairParams = {
+  readonly key: string;
+  readonly command: AnyVoiceCommand;
 };
 
 type Sources = {
@@ -88,6 +92,52 @@ type Mapped = {
 let sources: Sources;
 let mapped: ReadonlySet<string>;
 let commandIds: ReadonlySet<string>;
+let commandsById: ReadonlyMap<string, AnyVoiceCommand>;
+
+const wordsOf = ({ text }: TextParams): ReadonlyArray<string> =>
+  text
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^\p{L}]+/u)
+    .filter((word) => word.length >= MIN_WORD);
+
+const coveredByOf = ({ reason }: ReasonParams): string | null => {
+  const prefix = COVERED_PREFIXES.find((candidate) => reason.startsWith(candidate));
+  return prefix === undefined ? null : reason.slice(prefix.length);
+};
+
+const labelOf = ({ key }: Pick<PairParams, 'key'>): unknown => {
+  const name = key.slice(key.indexOf(':') + 1);
+  if (key.startsWith('shortcut:')) {
+    return Object.entries(SHORTCUTS).find(([id]) => id === name)?.[1].label;
+  }
+  if (key.startsWith('destination:')) {
+    return DESTINATIONS.find(({ id }) => id === name)?.label;
+  }
+  return sources.actions.get(name)?.label;
+};
+
+const excludedWordsOf = ({ key }: Pick<PairParams, 'key'>): ReadonlyArray<string> => {
+  const name = key.slice(key.indexOf(':') + 1);
+  const label = labelOf({ key });
+  return [
+    ...wordsOf({ text: name.slice(name.indexOf('.') + 1) }),
+    ...(typeof label === 'string' ? wordsOf({ text: label }) : []),
+  ];
+};
+
+const coveringWordsOf = ({ command }: Pick<PairParams, 'command'>): ReadonlySet<string> =>
+  new Set([
+    ...wordsOf({ text: command.id }),
+    ...Object.values(command.phrases).flatMap((phrases) =>
+      (phrases ?? []).flatMap((phrase) => wordsOf({ text: phrase })),
+    ),
+  ]);
+
+const sharesMeaning = ({ key, command }: PairParams): boolean => {
+  const covering = coveringWordsOf({ command });
+  return excludedWordsOf({ key }).some((word) => covering.has(word));
+};
 
 const kindModules = import.meta.glob<Record<string, unknown>>(
   ['../actions/kinds/*.ts', '!../actions/kinds/*.test.ts'],
@@ -128,6 +178,7 @@ const sourcesOf = async (): Promise<Sources> => {
     ...DESTINATIONS.map(({ id }) => `destination:${id}`),
     ...menuIds.map((id) => `menu:${id}`),
     ...SHORTCUT_IDS.map((id) => `shortcut:${id}`),
+    ...storeOperations.map((id) => `store:${id}`),
   ]);
   return { keys, actions, menuIds, adaptedNouns };
 };
@@ -157,6 +208,7 @@ const mappedKeysOf = ({ commands, sources: found, openable }: Mapped): ReadonlyS
     ),
     ...found.menuIds.filter((id) => commandIds.has(id)).map((id) => `menu:${id}`),
     ...[...shortcuts].map((id) => `shortcut:${id}`),
+    ...storeOperations.filter((id) => commandIds.has(id)).map((id) => `store:${id}`),
   ]);
 };
 
@@ -166,10 +218,11 @@ beforeAll(async () => {
   const { OPENABLE_PLACE_IDS } = await import('./map/openablePlaceIds');
   mapped = mappedKeysOf({ commands: COMMAND_MAP, sources, openable: OPENABLE_PLACE_IDS });
   commandIds = new Set(COMMAND_MAP.map((command) => command.id));
+  commandsById = new Map(COMMAND_MAP.map((command) => [command.id, command]));
 }, STORE_IMPORT_TIMEOUT_MS);
 
 const excludedKeys = Object.keys(exclusions);
-const pendingKeys = Object.keys(pending);
+const whyOf: Readonly<Record<string, string>> = coveredWhy;
 
 describe('the command map covers every source of an action', () => {
   it('reads each source, so an empty sweep cannot pass', () => {
@@ -190,19 +243,21 @@ describe('the command map covers every source of an action', () => {
     expect(mapped.has('action:pullRequest.merge')).toBe(true);
   });
 
-  it('has every action, destination, menu id and shortcut in the map, the exclusions or PENDING', () => {
+  it('reads the store operations a button or a hook runs, so a store-only write is classified too', () => {
+    expect(storeOperations.length).toBeGreaterThan(10);
+    expect(new Set(storeOperations).size).toBe(storeOperations.length);
+    expect(sources.keys.has('store:session.permissionMode')).toBe(true);
+  });
+
+  it('has every action, destination, menu id, shortcut and store operation in the map or the exclusions', () => {
     const unclassified = [...sources.keys].filter(
-      (key) => !mapped.has(key) && !excludedKeys.includes(key) && !pendingKeys.includes(key),
+      (key) => !mapped.has(key) && !excludedKeys.includes(key),
     );
 
     expect(unclassified).toEqual([]);
   });
 
   it('keeps a reason from the fixed list for each exclusion and no exclusion for a key that is gone or mapped', () => {
-    const coveredBy = ({ reason }: ReasonParams): string | null => {
-      const prefix = COVERED_PREFIXES.find((candidate) => reason.startsWith(candidate));
-      return prefix === undefined ? null : reason.slice(prefix.length);
-    };
     const reasons = Object.entries(exclusions).filter(([, reason]) => {
       if (typeof reason !== 'string') {
         return true;
@@ -210,13 +265,48 @@ describe('the command map covers every source of an action', () => {
       if (ALLOWED_REASONS.includes(reason)) {
         return false;
       }
-      const command = coveredBy({ reason });
+      const command = coveredByOf({ reason });
       return command === null || !commandIds.has(command);
     });
 
     expect(reasons).toEqual([]);
     expect(excludedKeys.filter((key) => !sources.keys.has(key))).toEqual([]);
     expect(excludedKeys.filter((key) => mapped.has(key))).toEqual([]);
+  });
+
+  it('keeps "not by voice" to the permission mode and to the pushes that rewrite a remote', () => {
+    const notByVoice = Object.entries(exclusions)
+      .filter(([, reason]) => reason === NOT_BY_VOICE)
+      .map(([key]) => key)
+      .sort();
+
+    expect(notByVoice).toEqual([...NOT_BY_VOICE_KEYS].sort());
+  });
+
+  it('covers each excluded action with a command that says the same thing, or says why in one line', () => {
+    const unexplained = Object.entries(exclusions).flatMap(([key, reason]) => {
+      const id = coveredByOf({ reason });
+      const command = id === null ? undefined : commandsById.get(id);
+      if (command === undefined || sharesMeaning({ key, command })) {
+        return [];
+      }
+      return (whyOf[key] ?? '').trim() === '' ? [`${key} -> ${id ?? ''}`] : [];
+    });
+
+    expect(unexplained).toEqual([]);
+  });
+
+  it('keeps a why only for a covered pair that needs one', () => {
+    const stale = Object.keys(whyOf).filter((key) => {
+      const reason: unknown = Object.entries(exclusions).find(
+        ([excluded]) => excluded === key,
+      )?.[1];
+      const id = typeof reason === 'string' ? coveredByOf({ reason }) : null;
+      const command = id === null ? undefined : commandsById.get(id);
+      return command === undefined || sharesMeaning({ key, command });
+    });
+
+    expect(stale).toEqual([]);
   });
 
   it('backs every "covered by session.lens" shortcut with a lens choice that opens the same place', () => {
@@ -244,20 +334,5 @@ describe('the command map covers every source of an action', () => {
       });
 
     expect(unbacked).toEqual([]);
-  });
-
-  it('names the wave that owns every PENDING key and keeps none of an area this wave closed', () => {
-    const owned: Readonly<Record<string, string>> = owners;
-    expect(pendingKeys.filter((key) => !WAVES.includes(owned[key] ?? ''))).toEqual([]);
-    expect(Object.keys(owned).filter((key) => !pendingKeys.includes(key))).toEqual([]);
-    expect(
-      pendingKeys.filter((key) => WAVE_ONE_PREFIXES.some((prefix) => key.startsWith(prefix))),
-    ).toEqual([]);
-  });
-
-  it('lets PENDING only shrink: no stale key, no mapped key, no excluded key', () => {
-    expect(pendingKeys.filter((key) => !sources.keys.has(key))).toEqual([]);
-    expect(pendingKeys.filter((key) => mapped.has(key))).toEqual([]);
-    expect(pendingKeys.filter((key) => excludedKeys.includes(key))).toEqual([]);
   });
 });

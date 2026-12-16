@@ -34,7 +34,7 @@ export const TASK_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   taskActionCommand({
     actionId: 'task.moveTo',
     verb: 'Move',
-    effect: 'write',
+    effect: 'host',
     undo: 'toast',
     restoredText: 'Task moved back',
     args: { task: { kind: 'task' }, to: { kind: 'text' } },

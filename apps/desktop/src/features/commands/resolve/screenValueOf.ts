@@ -19,6 +19,9 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
   if (kind === 'terminalTab') {
     return screen.terminalTabId ?? null;
   }
+  if (kind === 'workspace') {
+    return state.currentWorkspaceId;
+  }
   if (kind === 'file') {
     return exploreFilesOf({ state }).find((found) => !found.entry.isDir)?.path ?? null;
   }

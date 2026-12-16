@@ -1,36 +1,25 @@
-import {
-  DEFAULT_WORKFLOW_RULES,
-  type ProjectId,
-  type SessionId,
-  type WorkspaceId,
-} from '@goodboy/types';
+import type { ProjectId } from '@goodboy/types';
 import { projectById } from '../../../store/slices/projects/projectIndex';
-import type { AppStore } from '../../../store/store';
-import type { StartPorts } from '../../companion/actions/handlerTypes';
-import { ACCESS_MODE } from '../../companion/actions/startSession';
 import { MAX_GOAL_LENGTH } from '../../companion/actions/startState';
-import { phoneStartLimitOf } from '../../companion/actions/phoneStartLimitOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
+import { launchNewSession, type LaunchPorts } from './launchNewSession';
+import { presetOf } from './presetOf';
+import { startLimitUsdOf } from './startLimitUsdOf';
 
 type StartArgs = {
   readonly project: ProjectId;
   readonly goal: string;
-};
-
-type LimitParams = {
-  readonly state: AppStore;
-  readonly workspaceId: WorkspaceId;
+  readonly workflow?: string;
 };
 
 type SessionStartParams = {
-  readonly ports: Pick<StartPorts, 'launch' | 'discard'>;
+  readonly ports: LaunchPorts;
 };
 
 const NO_PROJECT = "That project isn't available.";
 
-const limitUsdOf = ({ state, workspaceId }: LimitParams): number | null =>
-  (state.workspaceOverrides[workspaceId]?.workflowRules ?? DEFAULT_WORKFLOW_RULES).spendLimitUsd;
+const NO_WORKFLOW = "That workflow can't start a session.";
 
 export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =>
   commandFromStoreWrite<StartArgs>({
@@ -38,7 +27,11 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
       id: 'session.start',
       area: 'sessions',
       page: 'anywhere',
-      args: { project: { kind: 'project' }, goal: { kind: 'text' } },
+      args: {
+        project: { kind: 'project' },
+        goal: { kind: 'text' },
+        workflow: { kind: 'workflow', isOptional: true },
+      },
       effect: 'spend',
       risk: 'confirm',
       undo: 'none',
@@ -56,23 +49,38 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
         ],
       },
       pre: ({ args, state }) => {
-        if (projectById(state.projects, args.project) === undefined) {
+        const project = projectById(state.projects, args.project);
+        if (project === undefined) {
           return { reason: NO_PROJECT };
         }
         const goal = args.goal.trim();
         if (goal === '') {
           return { reason: 'Say what the session is for.' };
         }
-        return goal.length > MAX_GOAL_LENGTH ? { reason: 'The goal is too long.' } : null;
+        if (goal.length > MAX_GOAL_LENGTH) {
+          return { reason: 'The goal is too long.' };
+        }
+        const workflowId = args.workflow;
+        if (workflowId === undefined) {
+          return null;
+        }
+        return presetOf({ state, workspaceId: project.workspaceId, workflowId }) === null
+          ? { reason: NO_WORKFLOW }
+          : null;
       },
       describe: ({ args, state }) => {
         const project = projectById(state.projects, args.project);
         if (project === undefined) {
           return 'Start a session';
         }
-        const limit = limitUsdOf({ state, workspaceId: project.workspaceId });
+        const limit = startLimitUsdOf({ state, workspaceId: project.workspaceId });
         const spend = limit === null ? 'with no limit' : `with a $${limit.toFixed(2)} limit`;
-        return `Start the Lead on ${project.name} ${spend}: ${args.goal.trim()}`;
+        const preset =
+          args.workflow === undefined
+            ? null
+            : presetOf({ state, workspaceId: project.workspaceId, workflowId: args.workflow });
+        const how = preset === null ? 'the Lead' : `the ${preset.name} workflow`;
+        return `Start ${how} on ${project.name} ${spend}: ${args.goal.trim()}`;
       },
       run: async ({ args, env }) => {
         const state = env.getState();
@@ -80,37 +88,22 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
         if (project === undefined) {
           return { isOk: false, reason: NO_PROJECT };
         }
-        const goal = args.goal.trim();
-        const defaultUsd = limitUsdOf({ state, workspaceId: project.workspaceId });
-        const created: { sessionId: SessionId | null } = { sessionId: null };
-        try {
-          const { session } = await state.createSession({
-            workspaceId: project.workspaceId,
-            projectId: project.id,
-            shouldPickFolders: true,
-            goal,
-          });
-          created.sessionId = session.id;
-          await ports.launch({
-            sessionId: session.id,
-            mode: ACCESS_MODE.askFirst,
-            startKind: 'lead',
-            preset: null,
-            ask: goal,
-            limit: phoneStartLimitOf({ limitUsd: null, defaultUsd }),
-            level: null,
-          });
-          return { isOk: true, touched: [{ kind: 'session', id: session.id }] };
-        } catch (error) {
-          console.error('[voice] session.start failed', error);
-          const sessionId = created.sessionId;
-          if (sessionId !== null) {
-            await ports.discard({ sessionId }).catch((discardError: unknown) => {
-              console.error('[voice] session.start discard failed', discardError);
-            });
-          }
-          return { isOk: false, reason: 'The session did not start. Nothing was kept.' };
+        const preset =
+          args.workflow === undefined
+            ? null
+            : presetOf({ state, workspaceId: project.workspaceId, workflowId: args.workflow });
+        if (args.workflow !== undefined && preset === null) {
+          return { isOk: false, reason: NO_WORKFLOW };
         }
+        return launchNewSession({
+          state,
+          ports,
+          workspaceId: project.workspaceId,
+          projectId: project.id,
+          goal: args.goal.trim(),
+          preset,
+          externalTask: null,
+        });
       },
     },
   });

@@ -22,8 +22,14 @@ export const LEAD_SEND: AnyVoiceCommand = commandFromStoreWrite<SendArgs>({
     undo: 'none',
     verb: 'Send',
     phrases: {
-      it: ['chiedi al Lead di', 'di al Lead di', 'scrivi al Lead', 'digli di'],
-      en: ['tell the lead to', 'ask the lead', 'message the lead'],
+      it: [
+        'chiedi al Lead di',
+        'di al Lead di',
+        'scrivi al Lead',
+        'digli di',
+        'committa queste modifiche',
+      ],
+      en: ['tell the lead to', 'ask the lead', 'message the lead', 'commit these changes'],
     },
     pre: ({ args, state }) => {
       const other = leadOfOtherSession({ args, state });

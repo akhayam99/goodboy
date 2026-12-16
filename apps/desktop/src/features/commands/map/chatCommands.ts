@@ -2,6 +2,7 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { chatCommand } from './chatCommand';
 import { CHAT_RENAME } from './chatRename';
+import { CHAT_SEND } from './chatSend';
 
 const CHAT_NEW: AnyVoiceCommand = commandFromStoreWrite<Record<never, never>>({
   command: {
@@ -31,6 +32,7 @@ const CHAT_NEW: AnyVoiceCommand = commandFromStoreWrite<Record<never, never>>({
 
 export const CHAT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   CHAT_NEW,
+  CHAT_SEND,
   CHAT_RENAME,
   chatCommand({
     id: 'chat.pin',
