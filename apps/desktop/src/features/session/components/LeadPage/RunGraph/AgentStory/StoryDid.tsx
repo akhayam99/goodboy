@@ -3,6 +3,12 @@ import { formatClock } from '../../../../../../shared/utils/time/formatClock';
 
 type Props = {
   readonly events: ReadonlyArray<AgentEvent>;
+  readonly ownRowKey: string | null;
+};
+
+type TextParams = {
+  readonly event: AgentEvent;
+  readonly ownRowKey: string | null;
 };
 
 type PartParams = {
@@ -16,7 +22,14 @@ const partTextOf = ({ part }: PartParams): string => {
   return part.number === null ? part.noun : `${part.noun} ${part.number}`;
 };
 
-export const StoryDid = ({ events }: Props) => (
+const eventTextOf = ({ event, ownRowKey }: TextParams): string => {
+  const [first, ...rest] = event.parts;
+  const isOwnSubject =
+    ownRowKey !== null && first?.kind === 'agent' && first.rowKey === ownRowKey && rest.length > 0;
+  return (isOwnSubject ? rest : event.parts).map((part) => partTextOf({ part })).join(' ');
+};
+
+export const StoryDid = ({ events, ownRowKey }: Props) => (
   <ol className="flex flex-col gap-tight">
     {events.map((event) => (
       <li
@@ -27,7 +40,7 @@ export const StoryDid = ({ events }: Props) => (
         <span className="tabular-nums text-faint-foreground">
           {formatClock({ at: event.atMs })}
         </span>
-        <span className="min-w-0">{event.parts.map((part) => partTextOf({ part })).join(' ')}</span>
+        <span className="min-w-0">{eventTextOf({ event, ownRowKey })}</span>
       </li>
     ))}
   </ol>

@@ -15,6 +15,7 @@ export type RunView = Readonly<{
   isAgents: boolean;
   openKey: string | null;
   storyAgentId: AgentId | null;
+  requestIndex: number | null;
   showChat: () => void;
   showAgents: () => void;
   setOpenKey: (params: OpenKeyParams) => void;
@@ -36,6 +37,7 @@ export const useRunView = ({ agentId }: Params): RunView => {
     isAgents: focus !== null,
     openKey: focus?.openKey ?? null,
     storyAgentId: focus?.storyAgentId ?? null,
+    requestIndex: focus?.requestIndex ?? null,
     showChat,
     showAgents,
     setOpenKey,
