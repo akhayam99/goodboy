@@ -14,7 +14,7 @@ type RunningParams = Params & {
   readonly sessionId: SessionId;
 };
 
-const ownerOf = ({ state, artifactId }: Params): SessionId | null => {
+const artifactOwnerOf = ({ state, artifactId }: Params): SessionId | null => {
   const holders: ReadonlyArray<{ readonly id: string; readonly ids: ReadonlyArray<string> }> = [
     ...Object.entries(state.sessionArtifacts).map(([id, items]) => ({
       id,
@@ -46,7 +46,7 @@ const isRunningOf = ({ state, artifactId, sessionId }: RunningParams): boolean =
 };
 
 export const artifactTargetOf = ({ state, artifactId }: Params): ArtifactActionTarget | null => {
-  const sessionId = ownerOf({ state, artifactId });
+  const sessionId = artifactOwnerOf({ state, artifactId });
   if (sessionId === null) {
     return null;
   }

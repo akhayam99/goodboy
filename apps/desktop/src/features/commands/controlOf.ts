@@ -13,10 +13,10 @@ type TextParams = {
   readonly text: string;
 };
 
-const plainOf = ({ text }: TextParams): string => wordsOf({ text }).join(' ');
+const plainSaidOf = ({ text }: TextParams): string => wordsOf({ text }).join(' ');
 
 export const controlOf = ({ text, commands }: Params): VoiceControl | null => {
-  const said = plainOf({ text });
+  const said = plainSaidOf({ text });
   if (said === '') {
     return null;
   }
@@ -27,7 +27,7 @@ export const controlOf = ({ text, commands }: Params): VoiceControl | null => {
       continue;
     }
     const phrases = phrasesOf({ phrases: command.phrases });
-    if (phrases.some((phrase) => plainOf({ text: phrase }) === said)) {
+    if (phrases.some((phrase) => plainSaidOf({ text: phrase }) === said)) {
       return { kind, index: null };
     }
   }

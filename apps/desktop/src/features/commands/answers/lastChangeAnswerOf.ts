@@ -26,7 +26,7 @@ const finishedAtOf = ({ agent }: AgentParams): number => {
   return Number.isFinite(at) ? at : 0;
 };
 
-const firstSentenceOf = ({ text }: SummaryParams): string => {
+const summarySentenceOf = ({ text }: SummaryParams): string => {
   const line = text.trim().split('\n')[0] ?? '';
   const end = line.search(/[.!?](\s|$)/);
   const sentence = end < 0 ? line : line.slice(0, end + 1);
@@ -46,7 +46,7 @@ export const lastChangeAnswerOf = ({ state, session, now }: Params): Answer => {
   const summary = last.outputSummary ?? '';
   return answerOf({
     headline:
-      summary.trim() === '' ? `${last.name} finished ${age}` : firstSentenceOf({ text: summary }),
+      summary.trim() === '' ? `${last.name} finished ${age}` : summarySentenceOf({ text: summary }),
     now,
     facts: [
       { label: 'Session', value: session.goal },

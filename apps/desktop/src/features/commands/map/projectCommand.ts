@@ -34,7 +34,7 @@ type FactsParams = {
   readonly args: ProjectArgs;
 };
 
-const factsOf = ({ state, args }: FactsParams): ProjectFacts | null =>
+const projectFactsOf = ({ state, args }: FactsParams): ProjectFacts | null =>
   PROJECT_KIND.facts({
     state,
     target: { kind: 'project', sessionId: args.session, projectId: args.project },
@@ -45,7 +45,7 @@ type OfferedParams = FactsParams & {
 };
 
 const isOffered = ({ state, args, id }: OfferedParams): boolean => {
-  const facts = factsOf({ state, args });
+  const facts = projectFactsOf({ state, args });
   const action = PROJECT_KIND.actions.find((candidate) => candidate.id === id);
   return facts !== null && action !== undefined && action.when({ facts });
 };
@@ -65,10 +65,10 @@ export const projectCommand = ({ id, verb, phrases, eventOf }: Params): AnyVoice
       phrases,
       pre: ({ args, state }) => (isOffered({ state, args, id }) ? null : { reason: NOT_HERE }),
       describe: ({ args, state }) =>
-        `${verb} ${factsOf({ state, args })?.projectName ?? 'the folder'} in ${sessionLabelOf({ state, sessionId: args.session })}`,
+        `${verb} ${projectFactsOf({ state, args })?.projectName ?? 'the folder'} in ${sessionLabelOf({ state, sessionId: args.session })}`,
       run: async ({ args, env }) => {
         const state = env.getState();
-        const facts = factsOf({ state, args });
+        const facts = projectFactsOf({ state, args });
         if (facts === null || !isOffered({ state, args, id })) {
           return { isOk: false, reason: NOT_HERE };
         }

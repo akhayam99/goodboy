@@ -28,7 +28,7 @@ const STAGE_PHASE: Readonly<Record<SessionStage, string>> = {
   done: 'done',
 };
 
-const phaseOf = ({ stage, task }: PhaseParams): string => {
+const spokenPhaseOf = ({ stage, task }: PhaseParams): string => {
   if (stage !== null) {
     return STAGE_PHASE[stage];
   }
@@ -76,7 +76,7 @@ export const statusHeadlineOf = ({ title, stage, read, task }: Params): string =
       ? `${title} shipped; the task is still open`
       : `${title} shipped`;
   }
-  const phase = phaseOf({ stage, task });
+  const phase = spokenPhaseOf({ stage, task });
   if (read === null) {
     return `${title} is ${phase}`;
   }

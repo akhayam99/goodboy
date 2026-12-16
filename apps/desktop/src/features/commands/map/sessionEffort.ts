@@ -19,7 +19,7 @@ type LevelParams = {
   readonly level: string;
 };
 
-const effortOf = ({ level }: LevelParams): EffortLevel | null =>
+const spokenEffortOf = ({ level }: LevelParams): EffortLevel | null =>
   isEffortLevel(level) ? level : null;
 
 export const SESSION_EFFORT: AnyVoiceCommand = commandFromStoreWrite<EffortArgs>({
@@ -59,7 +59,9 @@ export const SESSION_EFFORT: AnyVoiceCommand = commandFromStoreWrite<EffortArgs>
       }
       const previous = session.effort ?? DEFAULT_LEVEL;
       try {
-        await state.setSessionConfig(args.session, { effort: effortOf({ level: args.level }) });
+        await state.setSessionConfig(args.session, {
+          effort: spokenEffortOf({ level: args.level }),
+        });
       } catch {
         return { isOk: false, reason: "Couldn't change the effort." };
       }

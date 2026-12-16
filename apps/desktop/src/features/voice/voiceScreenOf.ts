@@ -18,7 +18,7 @@ type TextParams = {
   readonly text: string;
 };
 
-const clipped = ({ text }: TextParams): string => {
+const titleLineOf = ({ text }: TextParams): string => {
   const line = text.split('\n')[0]?.trim() ?? '';
   return line.length > MAX_TITLE_LENGTH ? line.slice(0, MAX_TITLE_LENGTH) : line;
 };
@@ -44,7 +44,7 @@ const titlesOf = ({ state, sessionId }: Params): ReadonlyArray<string> => {
 export const voiceScreenOf = ({ state, sessionId }: Params): VoiceScreen => ({
   place: railPlaceOf({ place: selectColumnPlace({ state }) }),
   titles: titlesOf({ state, sessionId })
-    .map((text) => clipped({ text }))
+    .map((text) => titleLineOf({ text }))
     .filter((text) => text !== '')
     .slice(0, MAX_TITLES),
 });

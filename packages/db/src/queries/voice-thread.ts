@@ -18,11 +18,11 @@ type TextParams = {
   readonly text: string;
 };
 
-const listOf = ({ text }: TextParams): ReadonlyArray<unknown> =>
+const jsonListOf = ({ text }: TextParams): ReadonlyArray<unknown> =>
   parseJsonColumn<ReadonlyArray<unknown>>({ value: text, isValid: isJsonArray, fallback: [] });
 
-const focusOf = ({ text }: TextParams): ReadonlyArray<VoiceFocusRef> =>
-  listOf({ text }).flatMap((entry) => {
+const focusRefsOf = ({ text }: TextParams): ReadonlyArray<VoiceFocusRef> =>
+  jsonListOf({ text }).flatMap((entry) => {
     if (!isJsonRecord(entry)) {
       return [];
     }
@@ -34,7 +34,7 @@ const focusOf = ({ text }: TextParams): ReadonlyArray<VoiceFocusRef> =>
   });
 
 const turnsOf = ({ text }: TextParams): ReadonlyArray<VoiceTurn> =>
-  listOf({ text }).flatMap((entry) => {
+  jsonListOf({ text }).flatMap((entry) => {
     if (!isJsonRecord(entry)) {
       return [];
     }
@@ -55,13 +55,13 @@ type RowParams = {
   readonly row: VoiceThreadRow;
 };
 
-const toRecord = ({ row }: RowParams): VoiceThreadRecord => ({
+const threadRecordOf = ({ row }: RowParams): VoiceThreadRecord => ({
   id: row.id,
   workspaceId: row.workspace_id,
   startedAt: new Date(row.created_at).toISOString(),
   lastAt: new Date(row.updated_at).toISOString(),
   summary: row.summary,
-  focus: focusOf({ text: row.focus }),
+  focus: focusRefsOf({ text: row.focus }),
   turns: turnsOf({ text: row.turns }),
 });
 
@@ -83,7 +83,7 @@ export const listVoiceThreads = async ({
     'SELECT * FROM voice_threads WHERE workspace_id = ? ORDER BY updated_at DESC, id DESC LIMIT ?',
     [workspaceId, KEPT_PER_WORKSPACE],
   );
-  return rows.map((row) => toRecord({ row }));
+  return rows.map((row) => threadRecordOf({ row }));
 };
 
 export const saveVoiceThread = async ({ db, record }: RecordParams): Promise<void> => {

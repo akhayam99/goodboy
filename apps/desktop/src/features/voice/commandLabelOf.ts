@@ -8,12 +8,12 @@ type WordParams = {
   readonly word: string;
 };
 
-const wordsOf = ({ word }: WordParams): string =>
+const spacedWordsOf = ({ word }: WordParams): string =>
   word.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
 
 export const commandLabelOf = ({ command }: Params): string => {
   const [object = '', action = ''] = command.id.split('.');
-  const verb = command.verb ?? wordsOf({ word: action });
-  const label = `${verb} ${wordsOf({ word: object })}`.trim();
+  const verb = command.verb ?? spacedWordsOf({ word: action });
+  const label = `${verb} ${spacedWordsOf({ word: object })}`.trim();
   return `${label.charAt(0).toUpperCase()}${label.slice(1)}`;
 };

@@ -27,7 +27,7 @@ const pairOf = ({ args, state }: PairParams) => {
   return into === undefined ? null : { from: from.meeting, into };
 };
 
-const textOf = ({ args, state }: PairParams): string => {
+const mergeTextOf = ({ args, state }: PairParams): string => {
   const from = meetingStateIn({ state, meetingId: args.meeting })?.meeting.titleSnapshot;
   const into = meetingStateIn({ state, meetingId: args.into })?.meeting.titleSnapshot;
   return `Merge ${from ?? 'the meeting'} into ${into ?? 'the other meeting'}`;
@@ -54,7 +54,7 @@ export const MEETING_MERGE: AnyVoiceCommand = commandFromStoreWrite<MergeArgs>({
       pairOf({ args, state }) === null
         ? { reason: "Those two calls can't be merged right now." }
         : null,
-    describe: textOf,
+    describe: mergeTextOf,
     run: async ({ args, env }) => {
       const pair = pairOf({ args, state: env.getState() });
       if (pair === null) {

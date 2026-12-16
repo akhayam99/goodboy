@@ -10,7 +10,7 @@ import type {
   VoiceHistoryTouched,
 } from '@goodboy/types';
 import type { Database } from '../client';
-import { isJsonRecord } from '../shared/parseJsonColumn';
+import { isJsonArray, isJsonRecord, parseJsonColumn } from '../shared/parseJsonColumn';
 
 type VoiceHistoryRow = {
   id: string;
@@ -50,14 +50,14 @@ type ValueParams = {
   readonly value: unknown;
 };
 
-const recordOf = ({ value }: ValueParams): Readonly<Record<string, unknown>> | null =>
+const jsonRecordOf = ({ value }: ValueParams): Readonly<Record<string, unknown>> | null =>
   isJsonRecord(value) ? value : null;
 
 const argValueOf = ({ value }: ValueParams): VoiceHistoryArgValue | null => {
   if (typeof value === 'string' || typeof value === 'number') {
     return value;
   }
-  const record = recordOf({ value });
+  const record = jsonRecordOf({ value });
   if (record === null || typeof record.repo !== 'string' || typeof record.number !== 'number') {
     return null;
   }
@@ -65,7 +65,7 @@ const argValueOf = ({ value }: ValueParams): VoiceHistoryArgValue | null => {
 };
 
 const argsOf = ({ value }: ValueParams): VoiceHistoryArgs | null => {
-  const record = recordOf({ value });
+  const record = jsonRecordOf({ value });
   if (record === null) {
     return null;
   }
@@ -82,7 +82,7 @@ const argsOf = ({ value }: ValueParams): VoiceHistoryArgs | null => {
 
 const touchedOf = ({ value }: ValueParams): ReadonlyArray<VoiceHistoryTouched> =>
   (Array.isArray(value) ? value : []).flatMap((entry: unknown) => {
-    const record = recordOf({ value: entry });
+    const record = jsonRecordOf({ value: entry });
     if (record === null || typeof record.kind !== 'string' || typeof record.id !== 'string') {
       return [];
     }
@@ -90,7 +90,7 @@ const touchedOf = ({ value }: ValueParams): ReadonlyArray<VoiceHistoryTouched> =
   });
 
 const inverseOf = ({ value }: ValueParams): VoiceHistoryInverse | null => {
-  const record = recordOf({ value });
+  const record = jsonRecordOf({ value });
   if (record === null || typeof record.commandId !== 'string') {
     return null;
   }
@@ -98,8 +98,8 @@ const inverseOf = ({ value }: ValueParams): VoiceHistoryInverse | null => {
   return args === null ? null : { commandId: record.commandId, args };
 };
 
-const stepOf = ({ value }: ValueParams): VoiceHistoryStep | null => {
-  const record = recordOf({ value });
+const historyStepOf = ({ value }: ValueParams): VoiceHistoryStep | null => {
+  const record = jsonRecordOf({ value });
   if (record === null) {
     return null;
   }
@@ -130,23 +130,21 @@ type TextParams = {
   readonly text: string;
 };
 
-const stepsOf = ({ text }: TextParams): ReadonlyArray<VoiceHistoryStep> => {
-  try {
-    const parsed: unknown = JSON.parse(text);
-    return (Array.isArray(parsed) ? parsed : []).flatMap((entry: unknown) => {
-      const step = stepOf({ value: entry });
-      return step === null ? [] : [step];
-    });
-  } catch {
-    return [];
-  }
-};
+const historyStepsOf = ({ text }: TextParams): ReadonlyArray<VoiceHistoryStep> =>
+  parseJsonColumn<ReadonlyArray<unknown>>({
+    value: text,
+    isValid: isJsonArray,
+    fallback: [],
+  }).flatMap((entry) => {
+    const step = historyStepOf({ value: entry });
+    return step === null ? [] : [step];
+  });
 
 type ToRecordParams = {
   readonly row: VoiceHistoryRow;
 };
 
-const toRecord = ({ row }: ToRecordParams): VoiceHistoryRecord | null => {
+const historyRecordOf = ({ row }: ToRecordParams): VoiceHistoryRecord | null => {
   const source = SOURCES.find((candidate) => candidate === row.source);
   const status = STATUSES.find((candidate) => candidate === row.status);
   if (source === undefined || status === undefined) {
@@ -159,7 +157,7 @@ const toRecord = ({ row }: ToRecordParams): VoiceHistoryRecord | null => {
     source,
     outcome: row.outcome,
     status,
-    steps: stepsOf({ text: row.steps }),
+    steps: historyStepsOf({ text: row.steps }),
     createdAt: new Date(row.created_at).toISOString(),
   };
 };
@@ -180,7 +178,7 @@ export const listVoiceHistory = async ({
     [KEPT],
   );
   return rows.flatMap((row) => {
-    const record = toRecord({ row });
+    const record = historyRecordOf({ row });
     return record === null ? [] : [record];
   });
 };

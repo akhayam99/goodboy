@@ -25,7 +25,7 @@ type Params = {
   readonly phrases: CommandPhrases;
 };
 
-const targetOf = ({ state, agentId }: TargetParams): MessageActionTarget | null => {
+const messageTargetOf = ({ state, agentId }: TargetParams): MessageActionTarget | null => {
   const sessionId = agentSessionOf({ state, agentId });
   if (sessionId === null) {
     return null;
@@ -48,7 +48,7 @@ const messageCommand = ({ actionId, verb, effect, phrases }: Params): AnyVoiceCo
     effect,
     undo: 'none',
     phrases,
-    target: ({ args, state }) => targetOf({ state, agentId: args.agent }),
+    target: ({ args, state }) => messageTargetOf({ state, agentId: args.agent }),
     describe: ({ args, state }) => `${verb} ${agentLabelOf({ state, agentId: args.agent })}`,
     touched: ({ args }) => [{ kind: 'agent', id: args.agent }],
   });

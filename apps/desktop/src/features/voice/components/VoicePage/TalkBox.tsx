@@ -16,9 +16,9 @@ type Props = {
 
 const HOLD_KEYS = new Set([' ', 'Enter']);
 
-const press = (): void => voiceTalkPort.hold?.press();
+const pressTalk = (): void => voiceTalkPort.hold?.press();
 
-const release = (): void => voiceTalkPort.hold?.release();
+const releaseTalk = (): void => voiceTalkPort.hold?.release();
 
 export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Props) => {
   const mic = useAppStore((state) => state.voiceMic);
@@ -44,16 +44,16 @@ export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Prop
           aria-keyshortcuts="Alt+Space"
           aria-pressed={isListening}
           disabled={!canListen}
-          onPointerDown={press}
-          onPointerUp={release}
-          onPointerLeave={release}
+          onPointerDown={pressTalk}
+          onPointerUp={releaseTalk}
+          onPointerLeave={releaseTalk}
           onKeyDown={(event) => {
             if (!HOLD_KEYS.has(event.key)) {
               return;
             }
             event.preventDefault();
             if (!event.repeat) {
-              press();
+              pressTalk();
             }
           }}
           onKeyUp={(event) => {
@@ -61,7 +61,7 @@ export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Prop
               return;
             }
             event.preventDefault();
-            release();
+            releaseTalk();
           }}
         >
           {canListen ? <Microphone aria-hidden /> : <MicrophoneSlash aria-hidden />}

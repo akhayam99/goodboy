@@ -46,7 +46,7 @@ type StepResult = 'next' | 'paused' | 'failed' | 'stop';
 
 const NO_RISK_CONFIRMED = 'A confirm command can only run after an explicit confirm.';
 
-const verbOf = ({ command }: CommandParams): string => {
+const confirmVerbOf = ({ command }: CommandParams): string => {
   if (command.verb !== undefined) {
     return command.verb;
   }
@@ -185,7 +185,7 @@ const gateStep = ({
   }
   const prompt =
     riskOf({ command }) === 'confirm'
-      ? { text, verb: verbOf({ command }) }
+      ? { text, verb: confirmVerbOf({ command }) }
       : (command.confirmNow?.({ args, state }) ?? null);
   if (prompt === null || step.isConfirmed) {
     patchStep({ set, planId, index, patch: { describe: text } });

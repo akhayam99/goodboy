@@ -17,7 +17,7 @@ type FindParams = {
   readonly value: ResolvedValue;
 };
 
-const entryOf = ({ entries, value }: FindParams): IndexEntry | undefined => {
+const matchingEntryOf = ({ entries, value }: FindParams): IndexEntry | undefined => {
   const key = valueKeyOf({ value });
   return entries.find((entry) => valueKeyOf({ value: entry.value }) === key);
 };
@@ -32,8 +32,8 @@ export const askEarlierOrScreen = ({
   if (valueKeyOf({ value: earlier }) === valueKeyOf({ value: screenValue })) {
     return null;
   }
-  const talked = entryOf({ entries, value: earlier });
-  const shown = entryOf({ entries, value: screenValue });
+  const talked = matchingEntryOf({ entries, value: earlier });
+  const shown = matchingEntryOf({ entries, value: screenValue });
   if (talked === undefined || shown === undefined) {
     return null;
   }

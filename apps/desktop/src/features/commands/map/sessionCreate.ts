@@ -15,7 +15,7 @@ type GoalParams = {
 
 const NO_PROJECT = "That project isn't available.";
 
-const goalOf = ({ args }: GoalParams): string => (args.goal ?? '').trim();
+const spokenGoalOf = ({ args }: GoalParams): string => (args.goal ?? '').trim();
 
 export const SESSION_CREATE: AnyVoiceCommand = commandFromStoreWrite<CreateArgs>({
   command: {
@@ -47,7 +47,7 @@ export const SESSION_CREATE: AnyVoiceCommand = commandFromStoreWrite<CreateArgs>
       projectById(state.projects, args.project) === undefined ? { reason: NO_PROJECT } : null,
     describe: ({ args, state }) => {
       const name = projectById(state.projects, args.project)?.name ?? 'the project';
-      const goal = goalOf({ args });
+      const goal = spokenGoalOf({ args });
       return goal === ''
         ? `Make an empty session on ${name}`
         : `Make a session on ${name} with a draft: ${goal}`;
@@ -58,7 +58,7 @@ export const SESSION_CREATE: AnyVoiceCommand = commandFromStoreWrite<CreateArgs>
       if (project === undefined) {
         return { isOk: false, reason: NO_PROJECT };
       }
-      const goal = goalOf({ args });
+      const goal = spokenGoalOf({ args });
       const { session } = await state.createSession({
         workspaceId: project.workspaceId,
         goal: '',
