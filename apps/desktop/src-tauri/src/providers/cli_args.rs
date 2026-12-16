@@ -1207,10 +1207,7 @@ mod tests {
         let mut expected = strings(&["Read(//notify-relay/README.md)"]);
         expected.extend(mcp_grants());
         assert_eq!(allowed_of(&argv), expected);
-        assert_eq!(
-            value_after(&argv, "--tools").as_deref(),
-            Some("Grep,Glob")
-        );
+        assert_eq!(value_after(&argv, "--tools").as_deref(), Some("Grep,Glob"));
         let denied = value_after(&argv, "--disallowedTools").expect("deny list");
         for tool in ["Read(.env)", "Bash", "Edit", "Write"] {
             assert!(denied.split(',').any(|entry| entry == tool));
@@ -1406,10 +1403,7 @@ mod tests {
         let mut lead = spawn_args("default", Some("auto"), &[], &[], &[]);
         lead.role_tools = Some(&table);
         let argv = turn_args("claude", &lead);
-        assert_eq!(
-            value_after(&argv, "--tools").as_deref(),
-            Some("Grep,Glob")
-        );
+        assert_eq!(value_after(&argv, "--tools").as_deref(), Some("Grep,Glob"));
         let mut codex = spawn_args("bypassPermissions", Some("scribe"), &[], &[], &[]);
         codex.role_tools = Some(&table);
         let argv = turn_args("codex", &codex);
@@ -1848,10 +1842,7 @@ mod tests {
                 turn_args("claude", &args),
                 turn_args_with_prompt("claude", &args),
             ] {
-                assert_eq!(
-                    value_after(&argv, "--tools").as_deref(),
-                    Some("Grep,Glob")
-                );
+                assert_eq!(value_after(&argv, "--tools").as_deref(), Some("Grep,Glob"));
                 let expected = match mode {
                     "bypassPermissions" => "bypassPermissions",
                     _ => "default",
@@ -2047,10 +2038,7 @@ mod tests {
         for mode in ["default", "bypassPermissions"] {
             let mut args = spawn_args(mode, Some("auto"), &[], &[], &[]);
             let argv = turn_args("claude", &args);
-            assert_eq!(
-                value_after(&argv, "--tools").as_deref(),
-                Some("Grep,Glob")
-            );
+            assert_eq!(value_after(&argv, "--tools").as_deref(), Some("Grep,Glob"));
             args.is_attachment_read_needed = true;
             let argv = turn_args("claude", &args);
             assert_eq!(

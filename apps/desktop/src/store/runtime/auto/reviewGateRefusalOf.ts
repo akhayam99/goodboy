@@ -1,4 +1,5 @@
 import {
+  isReviewDeferred,
   reviewRefusalOf,
   reviewWorkOf,
   reviewWorkOfPatch,
@@ -28,33 +29,32 @@ export const reviewGateRefusalOf = async ({
   mountId,
   mounts,
 }: RefusalParams): Promise<string | null> => {
+  const rows = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
+  const delegations = rows.map((row) => ({
+    role: row.role,
+    outcome: row.outcome,
+    request: row.request,
+    result: row.result,
+    createdAt: row.createdAt,
+    settledAt: row.settledAt,
+  }));
+  const recent = reviewWorkOf({ delegations, isBatchWithWriter });
   const named = namedReviewMountOf({
     task,
     mountId,
     primaryMountId: tree.primaryMountId,
     mounts,
   });
-  if (named !== null) {
-    if (named.worktreePath === null) {
-      return null;
-    }
-    const patch = await ctx.ports.readReviewPatch({ sessionId, worktreePath: named.worktreePath });
-    if (patch === null || patch.trim() === '') {
-      return null;
-    }
-    return reviewRefusalOf({ work: reviewWorkOfPatch({ patch }), scope: 'named' });
+  if (named === null) {
+    return reviewRefusalOf({ work: recent });
   }
-  const rows = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
-  const work = reviewWorkOf({
-    delegations: rows.map((row) => ({
-      role: row.role,
-      outcome: row.outcome,
-      request: row.request,
-      result: row.result,
-      createdAt: row.createdAt,
-      settledAt: row.settledAt,
-    })),
-    isBatchWithWriter,
-  });
-  return reviewRefusalOf({ work });
+  if (named.worktreePath === null || isReviewDeferred({ delegations, isBatchWithWriter })) {
+    return null;
+  }
+  const patch = await ctx.ports.readReviewPatch({ sessionId, worktreePath: named.worktreePath });
+  if (patch === null || patch.trim() === '') {
+    return null;
+  }
+  const work = reviewWorkOfPatch({ patch, isForcePush: recent?.isForcePush === true });
+  return reviewRefusalOf({ work, scope: 'named' });
 };

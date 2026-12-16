@@ -18,8 +18,13 @@ describe('what the user asked for in a message', () => {
     expect(isModelNamedIn({ text: 'anything', model: '  ' })).toBe(false);
   });
 
-  it('turns the words of a model into its catalog key', () => {
-    expect(userModelIdOf({ text: ' Fable 5.2 ' })).toBe('fable-5.2');
+  it('never takes another version or a longer name for the one named', () => {
+    const text = 'Review with a Fable 5.2 agent.';
+
+    expect(isModelNamedIn({ text, model: 'Fable 5.2' })).toBe(true);
+    expect(isModelNamedIn({ text, model: 'Fable 5' })).toBe(false);
+    expect(isModelNamedIn({ text, model: 'fable-5.2-fast' })).toBe(false);
+    expect(isModelNamedIn({ text: 'use fable 5.20', model: 'fable 5.2' })).toBe(false);
   });
 
   it('reads a named pull request', () => {
@@ -42,7 +47,7 @@ describe('the diff of a named pull request', () => {
   ].join('\n');
 
   it('counts its lines and files', () => {
-    expect(reviewWorkOfPatch({ patch })).toEqual({
+    expect(reviewWorkOfPatch({ patch, isForcePush: false })).toEqual({
       lines: 3,
       paths: ['src/retry/policy.ts'],
       isForcePush: false,
@@ -50,7 +55,10 @@ describe('the diff of a named pull request', () => {
   });
 
   it('is refused as small with words about the named target, and admitted past the floor', () => {
-    const small = reviewRefusalOf({ work: reviewWorkOfPatch({ patch }), scope: 'named' });
+    const small = reviewRefusalOf({
+      work: reviewWorkOfPatch({ patch, isForcePush: false }),
+      scope: 'named',
+    });
 
     expect(small).toContain('The pull request or branch you named is 3 changed lines');
     expect(small).toContain('"userAsked":true');

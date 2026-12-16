@@ -85,13 +85,20 @@ export const reviewWorkOf = ({ delegations, isBatchWithWriter }: WorkParams): Re
 
 type PatchWorkParams = {
   readonly patch: string;
+  readonly isForcePush: boolean;
 };
 
-export const reviewWorkOfPatch = ({ patch }: PatchWorkParams): ReviewWork => ({
+export const reviewWorkOfPatch = ({ patch, isForcePush }: PatchWorkParams): ReviewWork => ({
   lines: changedLinesOfPatch({ patch }),
   paths: [...pathsOfPatch({ patch })].sort(),
-  isForcePush: false,
+  isForcePush,
 });
+
+export const isReviewDeferred = ({ delegations, isBatchWithWriter }: WorkParams): boolean =>
+  isBatchWithWriter ||
+  delegations.some(
+    (delegation) => isWriterDelegation({ delegation }) && delegation.outcome === null,
+  );
 
 export type ReviewScope = 'recent' | 'named';
 

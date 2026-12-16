@@ -77,6 +77,7 @@ export type RoutingRequest = Readonly<{
   ignoredEffort?: string;
   isModelNamed?: boolean;
   askedModel?: string;
+  namedPick?: Readonly<{ provider: ProviderId; key: string }>;
 }>;
 
 export type RoutingProposalFate = 'kept' | 'adjusted' | 'replaced' | 'none';

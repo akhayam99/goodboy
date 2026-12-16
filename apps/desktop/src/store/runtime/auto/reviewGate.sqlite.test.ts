@@ -564,3 +564,71 @@ describe('the refusal of a small review', () => {
     expect(AUTO_REFUSAL_TEXT.review_small).not.toMatch(SELF_SERVICE);
   });
 });
+
+describe('a reviewer on a model the user named', () => {
+  it('keeps the named model through a retry of that reviewer', async () => {
+    const state = await setup();
+    await userSays({ state, id: 'user-1', text: 'check the retry cap with a Fable 5.2 agent' });
+    await delegate({
+      state,
+      spec: { children: [{ ...REVIEWER, model: 'Fable 5.2' }] },
+      requestId: 'request-review',
+    });
+    const reviewer = (await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).find(
+      (row) => row.role === 'reviewer',
+    );
+    await settle({ state, requestId: 'request-review', result: { schemaVersion: 1 } });
+
+    const retried = await delegate({
+      state,
+      spec: { children: [{ retryOf: reviewer?.id ?? '', reason: 'the report was cut' }] },
+      requestId: 'request-retry',
+    });
+
+    expect(retried).toMatchObject({ isOk: true });
+    const asked = state.ports.routingRequests.at(-1);
+    expect(asked).toMatchObject({ isModelNamed: true });
+    expect(asked?.fields.model).toBe('Fable 5.2');
+  });
+});
+
+describe('the floor on a named pull request while work is still going', () => {
+  const NAMED = { ...REVIEWER, task: 'review pull request #321 of ledger-core' };
+
+  it('waits for the diff while a writer is unsettled', async () => {
+    const state = await setup();
+    await writerOf({ state, requestId: 'request-running', lines: null, isSettled: false });
+    state.ports.setReviewPatch(LEDGER_PATH, patchOf({ lines: 10 }));
+
+    const outcome = await delegate({ state, spec: { children: [NAMED] }, requestId: 'request-r' });
+
+    expect(outcome).toMatchObject({ isOk: true });
+  });
+
+  it('is admitted beside a writer in the same block', async () => {
+    const state = await setup();
+    state.ports.setReviewPatch(LEDGER_PATH, patchOf({ lines: 10 }));
+
+    const outcome = await delegate({
+      state,
+      spec: { children: [IMPLEMENTER, NAMED] },
+      requestId: 'request-block',
+    });
+
+    expect(outcome).toMatchObject({ isOk: true });
+  });
+
+  it('takes an explicit mount by name and never measures another checkout', async () => {
+    const state = await setup();
+    await writerOf({ state, requestId: 'request-big', lines: 400 });
+    state.ports.setReviewPatch(LEDGER_PATH, patchOf({ lines: 10 }));
+
+    const outcome = await delegate({
+      state,
+      spec: { children: [{ ...NAMED, mount: 'ledger-core' }] },
+      requestId: 'request-r',
+    });
+
+    expect(outcome).toMatchObject({ isOk: false, code: 'review_small' });
+  });
+});

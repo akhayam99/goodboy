@@ -511,7 +511,18 @@ export const resolveChildRouting = async ({
   nowMs,
   turns,
 }: ResolveChildRoutingParams): Promise<RoutingOutcome> => {
-  const request = namedModelFieldsOf({ request: given });
+  const request = namedModelFieldsOf({
+    request: given,
+    providers: autoRoutableProviders({ providers: state.providers ?? [] }),
+  });
+  if (request.isModelNamed === true && request.namedPick === undefined) {
+    return (
+      namedModelRefusalOf({
+        request,
+        outcome: { kind: 'blocked', code: 'no_provider', message: '' },
+      }) ?? BLOCKED_NO_SESSION
+    );
+  }
   const session = sessionById(state.sessions, request.sessionId);
   if (session === undefined) {
     return BLOCKED_NO_SESSION;
@@ -519,7 +530,26 @@ export const resolveChildRouting = async ({
   const finished = turns ?? (await readProviderAgentTurns({ nowMs }));
   const scope = scopeOf({ state, request, session, nowMs, turns: finished });
   if (request.stepLock != null || request.agentLock != null) {
-    return resolveLocked({ state, request, session, nowMs, scope });
+    const locked = resolveLocked({ state, request, session, nowMs, scope });
+    if (request.isModelNamed !== true) {
+      return locked;
+    }
+    const isNamedPick =
+      locked.kind === 'ready' &&
+      locked.provider === request.namedPick?.provider &&
+      catalogModelForId({
+        provider: request.namedPick.provider,
+        modelId: locked.model,
+      })?.key === request.namedPick.key;
+    return isNamedPick
+      ? locked
+      : (namedModelRefusalOf({
+          request,
+          outcome:
+            locked.kind === 'blocked'
+              ? locked
+              : { kind: 'blocked', code: 'no_provider', message: '' },
+        }) ?? locked);
   }
   if (scope.availability.isSessionBudgetBlocked === true) {
     return scope.refusal({});

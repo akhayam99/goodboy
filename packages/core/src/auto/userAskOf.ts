@@ -11,23 +11,24 @@ type ModelParams = TextParams & {
   readonly model: string;
 };
 
-type SlugParams = {
-  readonly value: string;
-};
+const EDGE_PUNCTUATION = /^[^a-z0-9]+|[^a-z0-9]+$/g;
 
-const slugOf = ({ value }: SlugParams): string =>
-  value
-    .trim()
+const askWordsOf = ({ text }: TextParams): ReadonlyArray<string> =>
+  text
     .toLowerCase()
-    .replace(/[\s_-]+/g, '-');
+    .split(/[\s_-]+/)
+    .map((token) => token.replace(EDGE_PUNCTUATION, ''))
+    .filter((token) => token !== '');
 
 export const isReviewAskedIn = ({ text }: TextParams): boolean => REVIEW_WORD.test(text);
 
 export const isModelNamedIn = ({ text, model }: ModelParams): boolean => {
-  const wanted = slugOf({ value: model });
-  return wanted !== '' && slugOf({ value: text }).includes(wanted);
+  const wanted = askWordsOf({ text: model });
+  const given = askWordsOf({ text });
+  if (wanted.length === 0) {
+    return false;
+  }
+  return given.some((_, start) => wanted.every((token, offset) => given[start + offset] === token));
 };
 
 export const isPullNamedIn = ({ text }: TextParams): boolean => PULL_NAMED.test(text);
-
-export const userModelIdOf = ({ text }: TextParams): string => slugOf({ value: text });

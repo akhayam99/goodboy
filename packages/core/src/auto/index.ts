@@ -190,6 +190,7 @@ export { pathsOfPatch, type PathsOfPatchParams } from './patchPaths';
 export { changedLinesOfPatch } from './patchLineCount';
 export { isModelNamedIn, isPullNamedIn, isReviewAskedIn, userModelIdOf } from './userAskOf';
 export {
+  isReviewDeferred,
   isReviewWarranted,
   reviewRefusalOf,
   reviewWorkOf,

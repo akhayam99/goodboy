@@ -218,6 +218,12 @@ export const resolveDelegateChild = async ({
     child.isUserAsked || child.model !== null ? await latestUserTextOf({ ctx, tree }) : null;
   const isModelNamed = isModelNamedByUser({ child, userText });
   const isReviewExempt = isReviewAskedByUser({ child, userText }) || isModelNamed;
+  const retriedModel = retry?.request['namedModel'];
+  const namedModel = isModelNamed
+    ? child.model
+    : typeof retriedModel === 'string'
+      ? retriedModel
+      : null;
   if (
     role === 'reviewer' &&
     revise === null &&
@@ -327,7 +333,11 @@ export const resolveDelegateChild = async ({
     fields: {
       provider:
         child.provider ?? textFieldOf({ source: producerRouting, key: 'provider' }) ?? undefined,
-      model: child.model ?? textFieldOf({ source: producerRouting, key: 'model' }) ?? undefined,
+      model:
+        namedModel ??
+        child.model ??
+        textFieldOf({ source: producerRouting, key: 'model' }) ??
+        undefined,
       effort: child.effort ?? textFieldOf({ source: producerRouting, key: 'effort' }) ?? undefined,
       taskType: child.taskType ?? undefined,
       difficulty: child.difficulty ?? undefined,
@@ -339,7 +349,7 @@ export const resolveDelegateChild = async ({
     writerFamily,
     failedStarts,
     ...(child.ignoredEffort !== undefined && { ignoredEffort: child.ignoredEffort }),
-    ...(isModelNamed && { isModelNamed }),
+    ...(namedModel !== null && { isModelNamed: true }),
     ...(notedNoAccess.length > 0 && { notedNoAccess }),
   });
   if (routing.kind === 'blocked') {
@@ -392,6 +402,7 @@ export const resolveDelegateChild = async ({
             roleReason: retry.request['roleReason'],
           }),
         ...(child.shouldConfirm && { confirm: true }),
+        ...(namedModel !== null && { namedModel }),
         ...(stepNumber !== null && { step: stepNumber }),
         ...(child.step !== null &&
           step.planRevision !== null && { planRevision: step.planRevision }),

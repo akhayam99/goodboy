@@ -1,26 +1,50 @@
-import { userModelIdOf } from '@goodboy/core/auto';
-import { MODEL_CATALOGS } from '@goodboy/core/providers';
-import { PROVIDER_IDS } from '@goodboy/types';
+import { MODEL_CATALOGS, resolveStoredModelSelection } from '@goodboy/core/providers';
+import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
 import type { RoutingRequest } from '../ports';
 import { askedModelOf } from './askedModelOf';
 
 type Params = {
   readonly request: RoutingRequest;
+  readonly providers: ReadonlyArray<ProviderId>;
 };
 
-export const namedModelFieldsOf = ({ request }: Params): RoutingRequest => {
+type KeyParams = {
+  readonly provider: ProviderId;
+  readonly asked: string;
+};
+
+const currentKeyOf = ({ provider, asked }: KeyParams): string | null => {
+  if (MODEL_CATALOGS[provider].length === 0) {
+    return null;
+  }
+  const slug = asked.trim().toLowerCase().split(/\s+/).join('-');
+  for (const id of [asked, slug]) {
+    const stored = resolveStoredModelSelection({ provider, id });
+    if (stored.report === null) {
+      return stored.selection.key;
+    }
+  }
+  return null;
+};
+
+export const namedModelFieldsOf = ({ request, providers }: Params): RoutingRequest => {
   const asked = askedModelOf({ request });
   if (request.isModelNamed !== true || asked === null) {
     return request;
   }
-  const model = userModelIdOf({ text: asked });
-  const provider =
-    request.fields.provider ??
-    PROVIDER_IDS.find((id) => MODEL_CATALOGS[id].some((candidate) => candidate.key === model));
-  return {
-    ...request,
-    writerFamily: null,
-    askedModel: asked,
-    fields: { ...request.fields, model, ...(provider !== undefined && { provider }) },
-  };
+  const explicit = PROVIDER_IDS.find((id) => id === request.fields.provider);
+  const pool = explicit === undefined ? providers : [explicit];
+  for (const provider of pool) {
+    const key = currentKeyOf({ provider, asked });
+    if (key !== null) {
+      return {
+        ...request,
+        writerFamily: null,
+        askedModel: asked,
+        namedPick: { provider, key },
+        fields: { ...request.fields, provider, model: key },
+      };
+    }
+  }
+  return { ...request, writerFamily: null, askedModel: asked };
 };
