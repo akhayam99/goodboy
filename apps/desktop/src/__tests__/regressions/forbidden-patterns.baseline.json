@@ -752,8 +752,6 @@
     "apps/desktop/src/features/session/ask/components/AskDrawer/AskActions.tsx": 1,
     "apps/desktop/src/features/session/ask/components/AskFoot/AskFootBody.tsx": 1,
     "apps/desktop/src/features/session/ask/components/AskPane/AskFoldedTurn.tsx": 1,
-    "apps/desktop/src/features/session/central/log/ActivityPage.tsx": 1,
-    "apps/desktop/src/features/session/central/log/LogPane.tsx": 2,
     "apps/desktop/src/features/session/components/AgentDetailPane/AgentAnsweringFor.tsx": 1,
     "apps/desktop/src/features/session/components/AgentDetailPane/AgentDockChanges/AgentDockBranch.tsx": 1,
     "apps/desktop/src/features/session/components/AgentDetailPane/AgentFollowUpChild.tsx": 1,

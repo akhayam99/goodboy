@@ -5,6 +5,7 @@ import { useDayClock } from '../../../../../../shared/hooks/useDayClock';
 import { useSessionRunHistory } from '../../../../../../shared/hooks/useSessionRunHistory';
 import { agentSpendById } from '../../../../../../shared/utils/agentSpendById';
 import type { TimelineTopLevelEntry } from '../../../../timeline/buildTimelineGroups';
+import { childQuestionEntriesOf } from '../../../../timeline/childQuestionEntriesOf';
 import { entriesOfView } from '../../../../timeline/activityView';
 import { sessionSpineOf } from '../../../../timeline/sessionSpineOf';
 import type { SpineItem } from '../../../../timeline/sessionSpineTypes';
@@ -48,15 +49,25 @@ export const useActivitySpine = ({
     [agentRunHistory, agents, telemetry],
   );
   const inView = useMemo(
-    () =>
-      entriesOfView({
+    () => [
+      ...entriesOfView({
         entries: extraEntries.length === 0 ? work.entries : [...work.entries, ...extraEntries],
         events,
         view: 'all',
         liveAgentIds,
         settledStopIds,
       }),
-    [events, extraEntries, liveAgentIds, settledStopIds, work.entries],
+      ...childQuestionEntriesOf({ views: work.autoTrees, questions: openQuestions }),
+    ],
+    [
+      events,
+      extraEntries,
+      liveAgentIds,
+      openQuestions,
+      settledStopIds,
+      work.autoTrees,
+      work.entries,
+    ],
   );
   const all = useMemo(
     () =>

@@ -1,10 +1,11 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState, useTransition } from 'react';
 import { CheckCheck } from '@goodboy/ui/icons';
-import { Button, EmptyLine, ErrorStrip, ICON_SIZE, SearchField } from '@goodboy/ui';
+import { Button, EmptyLine, ErrorStrip, ICON_SIZE, PaneShell, SearchField } from '@goodboy/ui';
 import type { MountId, Session, SessionId, SessionProjectMount } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { agentHasUnread } from '../../../../store/slices/agents/agentHasUnread';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
+import { QuestionsPane } from '../../components/SessionWorkspace/parts/QuestionsPane';
 import { TimelineEmpty } from '../../components/SessionWorkspace/parts/TimelinePane/TimelineEmpty';
 import { TimelineSkeleton } from '../../components/SessionWorkspace/parts/TimelinePane/TimelineSkeleton';
 import { NAMES } from '../../../../shared/utils/names';
@@ -103,7 +104,6 @@ export const LogPane = ({ session }: Props) => {
     if (items.length === 0 && isFiltered) {
       return (
         <EmptyLine
-          className="px-3"
           action={
             <Button variant="ghost" size="xs" onClick={clearFilters}>
               {NAMES.clearFilters}
@@ -143,53 +143,65 @@ export const LogPane = ({ session }: Props) => {
     );
   };
 
-  return (
-    <section aria-label="Log entries" className="@container/activity flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <SearchField
-          ariaLabel={SEARCH_ENTRIES}
-          placeholder={SEARCH_ENTRIES}
-          value={query}
-          onChange={setQuery}
-          className="min-w-48 flex-1"
+  const controls = (
+    <>
+      {hasUnread ? (
+        <Button
+          variant="quiet"
+          size="sm"
+          disabled={pending.pendingKeys.has(MARK_SEEN_KEY) || renderedUpTo === null}
+          onClick={() =>
+            void pending.run({
+              key: MARK_SEEN_KEY,
+              failureTitle: "Couldn't mark the agents as seen",
+              task: () =>
+                renderedUpTo === null
+                  ? Promise.resolve()
+                  : markAllAgentsSeen({ sessionId, seenUpTo: renderedUpTo }),
+            })
+          }
+        >
+          <CheckCheck size={ICON_SIZE.row} aria-hidden />
+          {NAMES.markAsRead}
+        </Button>
+      ) : null}
+      {mounts.length >= MIN_PROJECTS_FOR_FILTER ? (
+        <ActivityProjectFilter
+          mounts={mounts}
+          selected={knownMountIds}
+          onChange={({ mountIds: next }: MountIdsParams) => setMountIds(next)}
         />
-        {mounts.length >= MIN_PROJECTS_FOR_FILTER ? (
-          <ActivityProjectFilter
-            mounts={mounts}
-            selected={knownMountIds}
-            onChange={({ mountIds: next }: MountIdsParams) => setMountIds(next)}
-          />
-        ) : null}
-        {focus !== null && focusRunTitle !== null ? (
-          <ActivityFocusChip
-            agentLabel={focus.label}
-            runTitle={focusRunTitle}
-            onClear={clearFocus}
-          />
-        ) : null}
-        {hasUnread ? (
-          <Button
-            variant="quiet"
-            size="sm"
-            disabled={pending.pendingKeys.has(MARK_SEEN_KEY) || renderedUpTo === null}
-            onClick={() =>
-              void pending.run({
-                key: MARK_SEEN_KEY,
-                failureTitle: "Couldn't mark the agents as seen",
-                task: () =>
-                  renderedUpTo === null
-                    ? Promise.resolve()
-                    : markAllAgentsSeen({ sessionId, seenUpTo: renderedUpTo }),
-              })
-            }
-          >
-            <CheckCheck size={ICON_SIZE.row} aria-hidden />
-            {NAMES.markAsRead}
-          </Button>
-        ) : null}
+      ) : null}
+      <SearchField
+        ariaLabel={SEARCH_ENTRIES}
+        placeholder={SEARCH_ENTRIES}
+        value={query}
+        onChange={setQuery}
+        className="w-56"
+      />
+    </>
+  );
+
+  return (
+    <PaneShell
+      page="activity"
+      title={NAMES.activitySection}
+      actions={<div className="flex items-center gap-tight">{controls}</div>}
+    >
+      <div className="flex min-w-0 flex-col gap-default">
+        <QuestionsPane session={session} />
+        <section aria-label="Log entries" className="@container/activity flex flex-col gap-tight">
+          {focus !== null && focusRunTitle !== null ? (
+            <ActivityFocusChip
+              agentLabel={focus.label}
+              runTitle={focusRunTitle}
+              onClear={clearFocus}
+            />
+          ) : null}
+          <ErrorStrip labels={WORK_LABELS} error={work.error} onRetry={work.retry} />
+          {body()}
+        </section>
       </div>
-      <ErrorStrip labels={WORK_LABELS} error={work.error} onRetry={work.retry} />
-      {body()}
-    </section>
+    </PaneShell>
   );
 };

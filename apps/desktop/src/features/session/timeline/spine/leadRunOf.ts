@@ -1,5 +1,6 @@
 import { formatUsd } from '@goodboy/ui';
 import { agentDisplayName } from '../../../../shared/utils/agentDisplayName';
+import { firstLineOf } from '../../../../shared/utils/firstLineOf';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { agentEventsOf } from '../../../auto/graph/agentEventsOf';
 import type { TimelineAgentEntry, TimelineQuestionEntry } from '../buildTimelineGroups';
@@ -20,6 +21,22 @@ type Params = {
   readonly spendUsd: number | null;
   readonly isUnread: boolean;
   readonly context: SpineContext;
+};
+
+type TitleParams = {
+  readonly ask: string | null;
+  readonly fallback: string;
+};
+
+const TITLE_LIMIT = 64;
+
+const runTitleOf = ({ ask, fallback }: TitleParams): string => {
+  const line = ask === null ? null : firstLineOf({ text: ask });
+  if (line === null) {
+    return fallback;
+  }
+  const clean = line.replace(/\s+/g, ' ');
+  return clean.length > TITLE_LIMIT ? `${clean.slice(0, TITLE_LIMIT)}...` : clean;
 };
 
 export const leadRunOf = ({
@@ -73,7 +90,10 @@ export const leadRunOf = ({
     runKind: 'lead',
     entry,
     runState,
-    title: agentDisplayName({ name: entry.agent.name, kind: entry.agentKind }),
+    title: runTitleOf({
+      ask: askByRequestIndex.get(0) ?? view.rootAsk,
+      fallback: agentDisplayName({ name: entry.agent.name, kind: entry.agentKind }),
+    }),
     meta: [
       'Lead',
       ...agentsText,
