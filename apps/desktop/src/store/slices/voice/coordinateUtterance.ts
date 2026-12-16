@@ -1,7 +1,6 @@
 import { askVoiceCoordinator } from '@goodboy/core/voice';
 import { formatError } from '@goodboy/ui';
-import { voiceCatalogOf } from '../../../features/voice/voiceCatalogOf';
-import { voiceScreenOf } from '../../../features/voice/voiceScreenOf';
+import { coordinatorInputOf } from '../../../features/voice/coordinatorInputOf';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { sessionById } from '../sessions/sessionIndex';
@@ -40,13 +39,14 @@ export const coordinateUtterance = ({ set, get, latest }: Deps) => {
     const sessionId = ports.readScreen().sessionId;
     const workspaceId =
       sessionId === null ? null : (sessionById(state.sessions, sessionId)?.workspaceId ?? null);
-    const input = {
-      catalog: voiceCatalogOf({ commands: ports.commands }),
-      screen: voiceScreenOf({ state, sessionId }),
-      utterance: text,
+    const input = coordinatorInputOf({
+      commands: ports.commands,
+      state,
+      sessionId,
+      text,
       language,
       ...(context === undefined ? {} : { context }),
-    };
+    });
     const complete = voiceModelComplete({
       set,
       get,

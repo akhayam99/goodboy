@@ -1,6 +1,7 @@
 import type { PlanInputStep } from '../plan';
 import type { RawArgs } from '../rawArgs';
 import type { CompiledPattern, SlotRange, Token } from './fastTypes';
+import { isOtherKindNoun } from './isOtherKindNoun';
 import { trimEdges } from './trimEdges';
 
 type Params = {
@@ -14,8 +15,6 @@ export type StepFromMatch =
   | { readonly kind: 'step'; readonly step: PlanInputStep }
   | { readonly kind: 'broken' }
   | { readonly kind: 'rejected' };
-
-const MAX_OBJECT_WORDS = 6;
 
 const BULK_WORDS: ReadonlySet<string> = new Set([
   'everything',
@@ -53,7 +52,11 @@ export const stepFromMatch = ({ text, tokens, pattern, slots }: Params): StepFro
     if (words.slice(0, -1).some((token) => token.isBreak)) {
       return { kind: 'broken' };
     }
-    if (words.length > MAX_OBJECT_WORDS || words.some((token) => BULK_WORDS.has(token.key))) {
+    if (words.length > pattern.maxSlotWords || words.some((token) => BULK_WORDS.has(token.key))) {
+      return { kind: 'rejected' };
+    }
+    const kind = pattern.slotKinds[slot.name];
+    if (kind !== undefined && isOtherKindNoun({ kind, keys: words.map((token) => token.key) })) {
       return { kind: 'rejected' };
     }
     args[slot.name] = { spoken: value };

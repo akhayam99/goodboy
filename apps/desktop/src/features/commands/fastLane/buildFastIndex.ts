@@ -2,20 +2,35 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { compiledPatternsOf } from './compiledPatternsOf';
 import { FAST_ENTRIES } from './patterns/fastEntries';
 import type { CompiledPattern, FastEntry, FastIndex } from './fastTypes';
-import { isOwnedPhrase } from './isOwnedPhrase';
+import { phrasesOf } from './phrasesOf';
+import { slottedPhraseOf } from './slottedPhraseOf';
 
 type Params = {
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
 };
 
-const ownedEntriesOf = ({ commands }: Params): ReadonlyArray<FastEntry> =>
+const declaredEntriesOf = ({ commands }: Params): ReadonlyArray<FastEntry> =>
   commands
-    .filter((command) => isOwnedPhrase({ command }))
-    .map((command) => ({ commandId: command.id, phrases: command.phrases }));
+    .filter((command) => command.control === undefined)
+    .flatMap((command) =>
+      phrasesOf({ phrases: command.phrases }).flatMap((text) => {
+        const slotted = slottedPhraseOf({ text, schema: command.args });
+        return slotted === null
+          ? []
+          : [
+              {
+                commandId: command.id,
+                phrases: { it: [slotted.text], en: [] },
+                fixed: slotted.fixed,
+                isDerived: true,
+              },
+            ];
+      }),
+    );
 
 export const buildFastIndex = ({ commands }: Params): FastIndex => {
   const index = new Map<string, CompiledPattern[]>();
-  const entries = [...ownedEntriesOf({ commands }), ...FAST_ENTRIES];
+  const entries = [...declaredEntriesOf({ commands }), ...FAST_ENTRIES];
   for (const pattern of compiledPatternsOf({ commands, entries })) {
     const first = pattern?.parts[0];
     if (pattern === null || first === undefined || first.kind !== 'word') {

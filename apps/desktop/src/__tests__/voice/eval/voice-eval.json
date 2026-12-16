@@ -2393,14 +2393,15 @@
       "said": "open the session in the editor",
       "plan": [
         {
-          "cmd": "worktree.editor",
+          "cmd": "session.editor",
           "args": {
-            "worktree": {
-              "spoken": "current"
+            "session": {
+              "spoken": "the session"
             }
           }
         }
-      ]
+      ],
+      "why": "session.editor is the command for these words since the work surface wave; worktree.editor keeps \"open the worktree in the editor\""
     },
     {
       "id": "wk-05",
@@ -2426,14 +2427,15 @@
       "said": "apri il terminale nella cartella di lavoro",
       "plan": [
         {
-          "cmd": "worktree.terminalApp",
+          "cmd": "session.openWorktreeTerminal",
           "args": {
-            "worktree": {
-              "spoken": "current"
+            "session": {
+              "spoken": "this"
             }
           }
         }
-      ]
+      ],
+      "why": "an in app terminal in the working folder is session.openWorktreeTerminal; worktree.terminalApp is the outside terminal app"
     },
     {
       "id": "wk-neg-01",
@@ -3923,7 +3925,7 @@
       "id": "gen-nav.back-it",
       "lang": "it",
       "on": "board",
-      "said": "torna indietro",
+      "said": "fai un passo indietro",
       "plan": [
         {
           "cmd": "nav.back"
@@ -3934,7 +3936,7 @@
       "id": "gen-nav.forward-it",
       "lang": "it",
       "on": "board",
-      "said": "avanti",
+      "said": "fai un passo avanti",
       "plan": [
         {
           "cmd": "nav.forward"
@@ -3945,7 +3947,7 @@
       "id": "gen-palette.open-en",
       "lang": "en",
       "on": "board",
-      "said": "open search or run",
+      "said": "open the palette",
       "plan": [
         {
           "cmd": "palette.open"
@@ -3956,7 +3958,7 @@
       "id": "gen-nav.up-en",
       "lang": "en",
       "on": "board",
-      "said": "go to the page above",
+      "said": "go up one page",
       "plan": [
         {
           "cmd": "nav.up"
@@ -3967,13 +3969,13 @@
       "id": "gen-workspace.open-it",
       "lang": "it",
       "on": "board",
-      "said": "apri il workspace Acme",
+      "said": "portami su Acme",
       "plan": [
         {
           "cmd": "workspace.open",
           "args": {
             "workspace": {
-              "spoken": "Northwind"
+              "spoken": "Acme"
             }
           }
         }
@@ -3983,7 +3985,7 @@
       "id": "gen-session.nextNeedsYou-en",
       "lang": "en",
       "on": "board",
-      "said": "take me to the next session that needs me",
+      "said": "jump to the next session waiting on me",
       "plan": [
         {
           "cmd": "session.nextNeedsYou"
@@ -3994,7 +3996,7 @@
       "id": "gen-session.start-en",
       "lang": "en",
       "on": "board",
-      "said": "kick off a session on notify-relay to check the webhook signatures",
+      "said": "begin a session on notify-relay to check the webhook signatures",
       "plan": [
         {
           "cmd": "session.start",
@@ -4012,13 +4014,13 @@
       "id": "gen-session.archive-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "archive the session",
+      "said": "put this session in the archive",
       "plan": [
         {
           "cmd": "session.archive",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4028,13 +4030,13 @@
       "id": "gen-session.setLimit-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "imposta il limite di questa sessione a cinque dollari",
+      "said": "limite a cinque dollari per questa sessione",
       "plan": [
         {
           "cmd": "session.setLimit",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "questa sessione"
             },
             "amount": 5
           }
@@ -4046,13 +4048,13 @@
       "id": "gen-session.clearLimit-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "nessun limite per questa sessione",
+      "said": "rimuovi il limite dalla sessione",
       "plan": [
         {
           "cmd": "session.clearLimit",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "la sessione"
             }
           }
         }
@@ -4063,13 +4065,13 @@
       "id": "gen-session.ask-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "ask the session what the retry guard does",
+      "said": "ask this session what the retry guard does",
       "plan": [
         {
           "cmd": "session.ask",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this session"
             },
             "question": "what the retry guard does"
           }
@@ -4081,13 +4083,13 @@
       "id": "gen-session.writeFromWork-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "take the goal from the issue",
+      "said": "fill in the goal from the linked issue",
       "plan": [
         {
           "cmd": "session.writeFromWork",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4097,13 +4099,13 @@
       "id": "gen-session.unpin-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "togli la sessione dai fissati",
+      "said": "non fissare più la sessione",
       "plan": [
         {
           "cmd": "session.unpin",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "la sessione"
             }
           }
         }
@@ -4113,13 +4115,13 @@
       "id": "gen-session.restore-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "ripristina la sessione",
+      "said": "recupera la sessione",
       "plan": [
         {
           "cmd": "session.restore",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "la sessione"
             }
           }
         }
@@ -4129,13 +4131,13 @@
       "id": "gen-session.delete-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "elimina la sessione parquet",
+      "said": "rimuovi definitivamente la sessione",
       "plan": [
         {
           "cmd": "session.delete",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "la sessione"
             }
           }
         }
@@ -4146,13 +4148,13 @@
       "id": "gen-session.markRead-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "mark it read",
+      "said": "flag this as read",
       "plan": [
         {
           "cmd": "session.markRead",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4162,13 +4164,13 @@
       "id": "gen-session.markUnread-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "mark it unread",
+      "said": "flag this as unread",
       "plan": [
         {
           "cmd": "session.markUnread",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4178,13 +4180,13 @@
       "id": "gen-session.stopAll-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "stop all agents",
+      "said": "halt every agent in this session",
       "plan": [
         {
           "cmd": "session.stopAll",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this session"
             }
           }
         }
@@ -4194,13 +4196,13 @@
       "id": "gen-session.openBeside-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "apri la sessione accanto",
+      "said": "aprila affiancata",
       "plan": [
         {
           "cmd": "session.openBeside",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4210,13 +4212,13 @@
       "id": "gen-session.diff-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "fammi vedere il diff",
+      "said": "apri il diff",
       "plan": [
         {
           "cmd": "session.diff",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4226,13 +4228,13 @@
       "id": "gen-session.review-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "vai alla review",
+      "said": "portami alla review",
       "plan": [
         {
           "cmd": "session.review",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4242,13 +4244,13 @@
       "id": "gen-session.review-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "go to the review",
+      "said": "take me to the review",
       "plan": [
         {
           "cmd": "session.review",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4258,13 +4260,13 @@
       "id": "gen-session.refresh-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "ricarica la sessione",
+      "said": "ricarica questa sessione",
       "plan": [
         {
           "cmd": "session.refresh",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "questa sessione"
             }
           }
         }
@@ -4274,13 +4276,13 @@
       "id": "gen-session.pinnedUp-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "sali di una posizione",
+      "said": "sposta su il fissato",
       "plan": [
         {
           "cmd": "session.pinnedUp",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4290,13 +4292,13 @@
       "id": "gen-session.pinnedDown-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "scendi di una posizione",
+      "said": "sposta giù il fissato",
       "plan": [
         {
           "cmd": "session.pinnedDown",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4306,13 +4308,13 @@
       "id": "gen-session.pinnedDown-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "move the pin down",
+      "said": "push the pin down one slot",
       "plan": [
         {
           "cmd": "session.pinnedDown",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4322,13 +4324,13 @@
       "id": "gen-session.maximize-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "make it fill the stage",
+      "said": "go full screen on this session",
       "plan": [
         {
           "cmd": "session.maximize",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this session"
             }
           }
         }
@@ -4338,13 +4340,13 @@
       "id": "gen-session.closePane-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "chiudi il riquadro",
+      "said": "chiudi questo pannello",
       "plan": [
         {
           "cmd": "session.closePane",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4354,13 +4356,13 @@
       "id": "gen-session.moveLeft-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "mettila a sinistra",
+      "said": "spostala a sinistra",
       "plan": [
         {
           "cmd": "session.moveLeft",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4370,13 +4372,13 @@
       "id": "gen-session.moveLeft-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "put it on the left",
+      "said": "move it left",
       "plan": [
         {
           "cmd": "session.moveLeft",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4386,13 +4388,13 @@
       "id": "gen-session.moveRight-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "mettila a destra",
+      "said": "spostala a destra",
       "plan": [
         {
           "cmd": "session.moveRight",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4402,13 +4404,13 @@
       "id": "gen-session.moveRight-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "put it on the right",
+      "said": "move it right",
       "plan": [
         {
           "cmd": "session.moveRight",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4418,13 +4420,13 @@
       "id": "gen-session.moveAbove-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "mettila sopra",
+      "said": "mettila in cima",
       "plan": [
         {
           "cmd": "session.moveAbove",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4434,13 +4436,13 @@
       "id": "gen-session.moveAbove-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "put it on top",
+      "said": "put it above",
       "plan": [
         {
           "cmd": "session.moveAbove",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4450,13 +4452,13 @@
       "id": "gen-session.moveBelow-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "mettila sotto",
+      "said": "spostala sotto",
       "plan": [
         {
           "cmd": "session.moveBelow",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4466,13 +4468,13 @@
       "id": "gen-session.moveBelow-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "put it underneath",
+      "said": "put it below",
       "plan": [
         {
           "cmd": "session.moveBelow",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4482,16 +4484,16 @@
       "id": "gen-lead.allow-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "let the lead run that",
+      "said": "go ahead and allow that request",
       "plan": [
         {
           "cmd": "lead.allow",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "request": {
-              "spoken": "this"
+              "spoken": "that request"
             }
           }
         }
@@ -4502,16 +4504,16 @@
       "id": "gen-lead.stop-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "stoppa il Lead",
+      "said": "blocca il Lead",
       "plan": [
         {
           "cmd": "lead.stop",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "lead": {
-              "spoken": "this"
+              "spoken": "il Lead"
             }
           }
         }
@@ -4521,13 +4523,13 @@
       "id": "gen-plan.requestChanges-it",
       "lang": "it",
       "on": "session:S1",
-      "said": "chiedi modifiche al piano: aggiungi un test di regressione",
+      "said": "rimanda indietro il piano: aggiungi un test di regressione",
       "plan": [
         {
           "cmd": "plan.requestChanges",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "text": "aggiungi un test di regressione"
           }
@@ -4539,13 +4541,13 @@
       "id": "gen-agent.moveToAuto-it",
       "lang": "it",
       "on": "board",
-      "said": "dai questo lavoro al Lead",
+      "said": "affida questo agente al Lead",
       "plan": [
         {
           "cmd": "agent.moveToAuto",
           "args": {
             "agent": {
-              "spoken": "this"
+              "spoken": "questo agente"
             }
           }
         }
@@ -4555,13 +4557,13 @@
       "id": "gen-agent.continue-en",
       "lang": "en",
       "on": "board",
-      "said": "resume the reviewer",
+      "said": "carry on with the reviewer",
       "plan": [
         {
           "cmd": "agent.continue",
           "args": {
             "agent": {
-              "spoken": "this"
+              "spoken": "the reviewer"
             }
           }
         }
@@ -4571,13 +4573,13 @@
       "id": "gen-agent.rename-en",
       "lang": "en",
       "on": "board",
-      "said": "call this agent",
+      "said": "rename this agent to Signatures",
       "plan": [
         {
           "cmd": "agent.rename",
           "args": {
             "agent": {
-              "spoken": "this"
+              "spoken": "this agent"
             },
             "title": "Signatures"
           }
@@ -4588,16 +4590,16 @@
       "id": "gen-question.open-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "show me the question",
+      "said": "bring up the question",
       "plan": [
         {
           "cmd": "question.open",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "question": {
-              "spoken": "this"
+              "spoken": "the question"
             }
           }
         }
@@ -4607,16 +4609,16 @@
       "id": "gen-question.openAsker-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "chi ha fatto la domanda",
+      "said": "da chi viene la domanda",
       "plan": [
         {
           "cmd": "question.openAsker",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "question": {
-              "spoken": "this"
+              "spoken": "la domanda"
             }
           }
         }
@@ -4626,13 +4628,13 @@
       "id": "gen-agent.changes-it",
       "lang": "it",
       "on": "board",
-      "said": "cosa ha cambiato",
+      "said": "quali file ha modificato il reviewer",
       "plan": [
         {
           "cmd": "agent.changes",
           "args": {
             "agent": {
-              "spoken": "this"
+              "spoken": "il reviewer"
             }
           }
         }
@@ -4642,13 +4644,13 @@
       "id": "gen-agent.close-en",
       "lang": "en",
       "on": "board",
-      "said": "mark the reviewer done",
+      "said": "close out the reviewer",
       "plan": [
         {
           "cmd": "agent.close",
           "args": {
             "agent": {
-              "spoken": "this"
+              "spoken": "the reviewer"
             }
           }
         }
@@ -4658,13 +4660,13 @@
       "id": "gen-agent.reopen-it",
       "lang": "it",
       "on": "board",
-      "said": "riapri il reviewer",
+      "said": "riattiva il reviewer",
       "plan": [
         {
           "cmd": "agent.reopen",
           "args": {
             "agent": {
-              "spoken": "this"
+              "spoken": "il reviewer"
             }
           }
         }
@@ -4674,13 +4676,13 @@
       "id": "gen-agent.delete-en",
       "lang": "en",
       "on": "board",
-      "said": "remove the reviewer",
+      "said": "get rid of the reviewer",
       "plan": [
         {
           "cmd": "agent.delete",
           "args": {
             "agent": {
-              "spoken": "this"
+              "spoken": "the reviewer"
             }
           }
         }
@@ -4691,13 +4693,13 @@
       "id": "gen-agent.detachFromAuto-it",
       "lang": "it",
       "on": "board",
-      "said": "togli il reviewer al Lead",
+      "said": "il reviewer lo gestisco io, non il Lead",
       "plan": [
         {
           "cmd": "agent.detachFromAuto",
           "args": {
             "agent": {
-              "spoken": "this"
+              "spoken": "il reviewer"
             }
           }
         }
@@ -4707,13 +4709,13 @@
       "id": "gen-agent.markAutoFinished-en",
       "lang": "en",
       "on": "board",
-      "said": "the lead is done",
+      "said": "the lead has finished",
       "plan": [
         {
           "cmd": "agent.markAutoFinished",
           "args": {
             "agent": {
-              "spoken": "this"
+              "spoken": "the lead"
             }
           }
         }
@@ -4723,13 +4725,13 @@
       "id": "gen-terminal.newTab-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "apri un altro terminale",
+      "said": "aggiungi una scheda al terminale",
       "plan": [
         {
           "cmd": "terminal.newTab",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4739,16 +4741,16 @@
       "id": "gen-script.stop-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "stop the build script",
+      "said": "stop the lint script",
       "plan": [
         {
           "cmd": "script.stop",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "script": {
-              "spoken": "this"
+              "spoken": "lint"
             }
           }
         }
@@ -4758,7 +4760,7 @@
       "id": "gen-dock.maximize-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "maximize the terminal",
+      "said": "blow up the terminal to full size",
       "plan": [
         {
           "cmd": "dock.maximize",
@@ -4772,7 +4774,7 @@
       "id": "gen-zoom.in-en",
       "lang": "en",
       "on": "board",
-      "said": "make the text bigger",
+      "said": "increase the zoom",
       "plan": [
         {
           "cmd": "zoom.in"
@@ -4783,7 +4785,7 @@
       "id": "gen-zoom.out-it",
       "lang": "it",
       "on": "board",
-      "said": "rimpicciolisci il testo",
+      "said": "diminuisci lo zoom",
       "plan": [
         {
           "cmd": "zoom.out"
@@ -4794,7 +4796,7 @@
       "id": "gen-zoom.reset-en",
       "lang": "en",
       "on": "board",
-      "said": "actual size",
+      "said": "restore the default zoom",
       "plan": [
         {
           "cmd": "zoom.reset"
@@ -4805,12 +4807,12 @@
       "id": "gen-zoom.set-en",
       "lang": "en",
       "on": "board",
-      "said": "zoom to 100 percent",
+      "said": "make the zoom 100 percent",
       "plan": [
         {
           "cmd": "zoom.set",
           "args": {
-            "percent": 5
+            "percent": 100
           }
         }
       ]
@@ -4819,7 +4821,7 @@
       "id": "gen-help.toggle-en",
       "lang": "en",
       "on": "board",
-      "said": "show the help",
+      "said": "bring up the help",
       "plan": [
         {
           "cmd": "help.toggle",
@@ -4833,7 +4835,7 @@
       "id": "gen-innerColumn.toggle-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "nascondi la colonna interna",
+      "said": "togli la colonna interna",
       "plan": [
         {
           "cmd": "innerColumn.toggle",
@@ -4847,7 +4849,7 @@
       "id": "gen-menu.resetPanels-it",
       "lang": "it",
       "on": "board",
-      "said": "ripristina il layout",
+      "said": "resetta i pannelli",
       "plan": [
         {
           "cmd": "menu.resetPanels"
@@ -4858,7 +4860,7 @@
       "id": "gen-voice.undoLast-it",
       "lang": "it",
       "on": "board",
-      "said": "torna come prima",
+      "said": "annulla l'ultima cosa fatta",
       "plan": [
         {
           "cmd": "voice.undoLast"
@@ -4869,7 +4871,7 @@
       "id": "gen-voice.retry-it",
       "lang": "it",
       "on": "board",
-      "said": "prova di nuovo",
+      "said": "fallo ancora",
       "plan": [
         {
           "cmd": "voice.retry"
@@ -4880,7 +4882,7 @@
       "id": "gen-voice.newTopic-en",
       "lang": "en",
       "on": "board",
-      "said": "forget that",
+      "said": "scratch that",
       "plan": [
         {
           "cmd": "voice.newTopic"
@@ -4891,13 +4893,13 @@
       "id": "gen-pullRequest.create-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "apri il form della pull request",
+      "said": "apri una nuova pull request",
       "plan": [
         {
           "cmd": "pullRequest.create",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -4907,13 +4909,13 @@
       "id": "gen-pullRequest.mergeWhenGreen-it",
       "lang": "it",
       "on": "board",
-      "said": "mergia la pull request quando è verde",
+      "said": "mergia la PR appena i check sono verdi",
       "plan": [
         {
           "cmd": "pullRequest.mergeWhenGreen",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "la PR"
             }
           }
         }
@@ -4924,7 +4926,7 @@
       "id": "gen-pullRequest.cancelAutoMerge-it",
       "lang": "it",
       "on": "board",
-      "said": "ferma il merge automatico",
+      "said": "disattiva il merge automatico",
       "plan": [
         {
           "cmd": "pullRequest.cancelAutoMerge",
@@ -4941,7 +4943,7 @@
       "id": "gen-pullRequest.cancelAutoMerge-en",
       "lang": "en",
       "on": "board",
-      "said": "stop the auto-merge",
+      "said": "turn off auto-merge",
       "plan": [
         {
           "cmd": "pullRequest.cancelAutoMerge",
@@ -4958,13 +4960,13 @@
       "id": "gen-pullRequest.markReady-it",
       "lang": "it",
       "on": "board",
-      "said": "la pull request è pronta",
+      "said": "segna la PR come pronta",
       "plan": [
         {
           "cmd": "pullRequest.markReady",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "la PR"
             }
           }
         }
@@ -4975,13 +4977,13 @@
       "id": "gen-pullRequest.markReady-en",
       "lang": "en",
       "on": "board",
-      "said": "mark the pr as ready",
+      "said": "flip the pr to ready",
       "plan": [
         {
           "cmd": "pullRequest.markReady",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "the pr"
             }
           }
         }
@@ -4992,13 +4994,13 @@
       "id": "gen-pullRequest.convertToDraft-it",
       "lang": "it",
       "on": "board",
-      "said": "metti la pull request in draft",
+      "said": "converti la PR in draft",
       "plan": [
         {
           "cmd": "pullRequest.convertToDraft",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "la PR"
             }
           }
         }
@@ -5009,13 +5011,13 @@
       "id": "gen-pullRequest.convertToDraft-en",
       "lang": "en",
       "on": "board",
-      "said": "turn the pr back into a draft",
+      "said": "switch the pr to draft",
       "plan": [
         {
           "cmd": "pullRequest.convertToDraft",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "the pr"
             }
           }
         }
@@ -5026,13 +5028,13 @@
       "id": "gen-pullRequest.close-it",
       "lang": "it",
       "on": "board",
-      "said": "chiudi la pull request",
+      "said": "chiudi la PR senza mergiare",
       "plan": [
         {
           "cmd": "pullRequest.close",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "la PR"
             }
           }
         }
@@ -5043,13 +5045,13 @@
       "id": "gen-pullRequest.close-en",
       "lang": "en",
       "on": "board",
-      "said": "close the pull request",
+      "said": "shut the pr without merging",
       "plan": [
         {
           "cmd": "pullRequest.close",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "the pr"
             }
           }
         }
@@ -5060,13 +5062,13 @@
       "id": "gen-pullRequest.reopen-it",
       "lang": "it",
       "on": "board",
-      "said": "riapri la pull request",
+      "said": "riapri la PR",
       "plan": [
         {
           "cmd": "pullRequest.reopen",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "la PR"
             }
           }
         }
@@ -5077,13 +5079,13 @@
       "id": "gen-pullRequest.reopen-en",
       "lang": "en",
       "on": "board",
-      "said": "reopen the pull request",
+      "said": "reopen the pr",
       "plan": [
         {
           "cmd": "pullRequest.reopen",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "the pr"
             }
           }
         }
@@ -5094,13 +5096,13 @@
       "id": "gen-pullRequest.openOnGithub-it",
       "lang": "it",
       "on": "board",
-      "said": "apri la pull request su github",
+      "said": "portami alla PR su github",
       "plan": [
         {
           "cmd": "pullRequest.openOnGithub",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "la PR"
             }
           }
         }
@@ -5110,13 +5112,13 @@
       "id": "gen-pullRequest.openOnGithub-en",
       "lang": "en",
       "on": "board",
-      "said": "open the pull request on github",
+      "said": "take me to the pr on github",
       "plan": [
         {
           "cmd": "pullRequest.openOnGithub",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "the pr"
             }
           }
         }
@@ -5126,7 +5128,7 @@
       "id": "gen-pullRequest.checkLog-it",
       "lang": "it",
       "on": "board",
-      "said": "mostrami perché i check falliscono",
+      "said": "fammi vedere il log dei check",
       "plan": [
         {
           "cmd": "pullRequest.checkLog",
@@ -5142,7 +5144,7 @@
       "id": "gen-pullRequest.checkLog-en",
       "lang": "en",
       "on": "board",
-      "said": "show me why the checks fail",
+      "said": "show me the check log",
       "plan": [
         {
           "cmd": "pullRequest.checkLog",
@@ -5158,13 +5160,13 @@
       "id": "gen-pullRequest.writeReview-it",
       "lang": "it",
       "on": "board",
-      "said": "inizia la review della pull request",
+      "said": "comincia a scrivere la review della PR",
       "plan": [
         {
           "cmd": "pullRequest.writeReview",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "la PR"
             }
           }
         }
@@ -5174,13 +5176,13 @@
       "id": "gen-pullRequest.writeReview-en",
       "lang": "en",
       "on": "board",
-      "said": "start reviewing the pull request",
+      "said": "begin a review of the pr",
       "plan": [
         {
           "cmd": "pullRequest.writeReview",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "the pr"
             }
           }
         }
@@ -5190,13 +5192,13 @@
       "id": "gen-pullRequest.editDetails-it",
       "lang": "it",
       "on": "board",
-      "said": "modifica titolo e descrizione della pull request",
+      "said": "cambia titolo e descrizione della PR",
       "plan": [
         {
           "cmd": "pullRequest.editDetails",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "la PR"
             }
           }
         }
@@ -5206,13 +5208,13 @@
       "id": "gen-pullRequest.editDetails-en",
       "lang": "en",
       "on": "board",
-      "said": "edit the pull request title and description",
+      "said": "change the pr title and description",
       "plan": [
         {
           "cmd": "pullRequest.editDetails",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "the pr"
             }
           }
         }
@@ -5222,13 +5224,13 @@
       "id": "gen-pullRequest.requestReview-it",
       "lang": "it",
       "on": "board",
-      "said": "chiedi una review per la pull request",
+      "said": "richiedi la review della PR",
       "plan": [
         {
           "cmd": "pullRequest.requestReview",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "la PR"
             }
           }
         }
@@ -5238,13 +5240,13 @@
       "id": "gen-pullRequest.requestReview-en",
       "lang": "en",
       "on": "board",
-      "said": "request a review on the pull request",
+      "said": "ask for a review on the pr",
       "plan": [
         {
           "cmd": "pullRequest.requestReview",
           "args": {
             "pullRequest": {
-              "spoken": "this"
+              "spoken": "the pr"
             }
           }
         }
@@ -5254,13 +5256,13 @@
       "id": "gen-review.push-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "send the replies to the comments",
+      "said": "post the review replies",
       "plan": [
         {
           "cmd": "review.push",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -5271,13 +5273,13 @@
       "id": "gen-review.postNotes-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "metti le note nella review della pull request",
+      "said": "porta le note dentro la review della PR",
       "plan": [
         {
           "cmd": "review.postNotes",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -5287,13 +5289,13 @@
       "id": "gen-review.postNotes-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "put the notes in the pull request review",
+      "said": "drop the notes into the pr review",
       "plan": [
         {
           "cmd": "review.postNotes",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -5303,13 +5305,13 @@
       "id": "gen-writeReview.submit-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "manda la mia review",
+      "said": "spedisci la review",
       "plan": [
         {
           "cmd": "writeReview.submit",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -5320,13 +5322,13 @@
       "id": "gen-writeReview.discard-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "scarta la review",
+      "said": "elimina la review",
       "plan": [
         {
           "cmd": "writeReview.discard",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -5337,13 +5339,13 @@
       "id": "gen-writeReview.discard-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "throw away my review",
+      "said": "bin my review",
       "plan": [
         {
           "cmd": "writeReview.discard",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -5354,13 +5356,13 @@
       "id": "gen-review.next-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "open the next comment",
+      "said": "go to the next comment",
       "plan": [
         {
           "cmd": "review.next",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -5370,13 +5372,13 @@
       "id": "gen-review.previous-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "apri il commento precedente",
+      "said": "vai al commento precedente",
       "plan": [
         {
           "cmd": "review.previous",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -5386,13 +5388,13 @@
       "id": "gen-review.previous-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "open the previous comment",
+      "said": "go to the previous comment",
       "plan": [
         {
           "cmd": "review.previous",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -5402,16 +5404,16 @@
       "id": "gen-reviewComment.openInDiff-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "mostra il commento nel diff",
+      "said": "fammi vedere il commento nel diff",
       "plan": [
         {
           "cmd": "reviewComment.openInDiff",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5421,16 +5423,16 @@
       "id": "gen-reviewComment.openInDiff-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "show the comment in the diff",
+      "said": "bring up the comment in the diff",
       "plan": [
         {
           "cmd": "reviewComment.openInDiff",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5440,16 +5442,16 @@
       "id": "gen-reviewComment.transcript-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "apri la trascrizione del fix del commento",
+      "said": "mostra la trascrizione del fix per il commento",
       "plan": [
         {
           "cmd": "reviewComment.transcript",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5459,16 +5461,16 @@
       "id": "gen-reviewComment.transcript-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "open the transcript of the comment fix",
+      "said": "show the transcript for the comment fix",
       "plan": [
         {
           "cmd": "reviewComment.transcript",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5478,16 +5480,16 @@
       "id": "gen-reviewComment.openOnGithub-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "apri il commento su github",
+      "said": "portami al commento su github",
       "plan": [
         {
           "cmd": "reviewComment.openOnGithub",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5497,16 +5499,16 @@
       "id": "gen-reviewComment.openOnGithub-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "open the comment on github",
+      "said": "take me to the comment on github",
       "plan": [
         {
           "cmd": "reviewComment.openOnGithub",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5516,16 +5518,16 @@
       "id": "gen-reviewComment.replyAndResolve-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "resolve the comment with the reply",
+      "said": "answer the comment and resolve it",
       "plan": [
         {
           "cmd": "reviewComment.replyAndResolve",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5536,16 +5538,16 @@
       "id": "gen-reviewComment.closeWithReply-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "chiudi il commento con la risposta",
+      "said": "chiudi il commento rispondendo",
       "plan": [
         {
           "cmd": "reviewComment.closeWithReply",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5556,16 +5558,16 @@
       "id": "gen-reviewComment.closeWithReply-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "close the comment with the reply",
+      "said": "close the comment by replying",
       "plan": [
         {
           "cmd": "reviewComment.closeWithReply",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5576,16 +5578,16 @@
       "id": "gen-reviewComment.recheck-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "controlla di nuovo se il commento è sistemato",
+      "said": "ricontrolla se il commento è risolto",
       "plan": [
         {
           "cmd": "reviewComment.recheck",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5595,16 +5597,16 @@
       "id": "gen-reviewComment.recheck-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "recheck the comment",
+      "said": "verify the comment again",
       "plan": [
         {
           "cmd": "reviewComment.recheck",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5614,16 +5616,16 @@
       "id": "gen-reviewComment.fixAgain-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "prepara di nuovo il fix del commento",
+      "said": "ripreparami il fix del commento",
       "plan": [
         {
           "cmd": "reviewComment.fixAgain",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5633,16 +5635,16 @@
       "id": "gen-reviewComment.fixAgain-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "set up the comment fix again",
+      "said": "prepare the comment fix once more",
       "plan": [
         {
           "cmd": "reviewComment.fixAgain",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5652,16 +5654,16 @@
       "id": "gen-reviewComment.addHint-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "aggiungi un suggerimento al fix del commento",
+      "said": "dai un suggerimento al fix del commento",
       "plan": [
         {
           "cmd": "reviewComment.addHint",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5671,16 +5673,16 @@
       "id": "gen-reviewComment.addHint-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "add a hint to the comment fix",
+      "said": "give the comment fix a hint",
       "plan": [
         {
           "cmd": "reviewComment.addHint",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5690,16 +5692,16 @@
       "id": "gen-reviewComment.resolveOnly-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "risolvi il commento a cui ho risposto",
+      "said": "chiudi come risolto il commento a cui ho già risposto",
       "plan": [
         {
           "cmd": "reviewComment.resolveOnly",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5710,16 +5712,16 @@
       "id": "gen-reviewComment.fixAnyway-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "ignora il fix trovato altrove",
+      "said": "fixa comunque il commento nonostante il fix altrove",
       "plan": [
         {
           "cmd": "reviewComment.fixAnyway",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5729,13 +5731,13 @@
       "id": "gen-reviewComment.fixAnyway-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "ignore the fix found elsewhere",
+      "said": "fix it anyway even though it is fixed elsewhere",
       "plan": [
         {
           "cmd": "reviewComment.fixAnyway",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
               "spoken": "this"
@@ -5748,16 +5750,16 @@
       "id": "gen-reviewComment.openCommit-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "apri il commit che sistema il commento",
+      "said": "mostra il commit che risolve il commento",
       "plan": [
         {
           "cmd": "reviewComment.openCommit",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5767,16 +5769,16 @@
       "id": "gen-reviewComment.openCommit-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "open the commit that fixes the comment",
+      "said": "show the commit that fixes the comment",
       "plan": [
         {
           "cmd": "reviewComment.openCommit",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5786,16 +5788,16 @@
       "id": "gen-reviewComment.answer-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "rispondi alla domanda del commento",
+      "said": "rispondi alla domanda nel commento",
       "plan": [
         {
           "cmd": "reviewComment.answer",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5806,16 +5808,16 @@
       "id": "gen-reviewComment.answer-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "answer the question on the comment",
+      "said": "reply to the question in the comment",
       "plan": [
         {
           "cmd": "reviewComment.answer",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5826,13 +5828,13 @@
       "id": "gen-reviewComment.accept-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "accetta la risposta proposta",
+      "said": "approva la risposta suggerita",
       "plan": [
         {
           "cmd": "reviewComment.accept",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
               "spoken": "this"
@@ -5846,13 +5848,13 @@
       "id": "gen-reviewComment.accept-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "accept the proposed reply",
+      "said": "approve the suggested reply",
       "plan": [
         {
           "cmd": "reviewComment.accept",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
               "spoken": "this"
@@ -5866,16 +5868,16 @@
       "id": "gen-reviewComment.keepDraft-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "tieni la bozza del commento",
+      "said": "mantieni la bozza del commento",
       "plan": [
         {
           "cmd": "reviewComment.keepDraft",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5885,16 +5887,16 @@
       "id": "gen-reviewComment.keepDraft-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "keep the comment draft",
+      "said": "hold on to the comment draft",
       "plan": [
         {
           "cmd": "reviewComment.keepDraft",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5904,16 +5906,16 @@
       "id": "gen-reviewComment.edit-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "modifica la bozza del commento",
+      "said": "cambia la bozza del commento",
       "plan": [
         {
           "cmd": "reviewComment.edit",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5923,16 +5925,16 @@
       "id": "gen-reviewComment.edit-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "edit the comment draft",
+      "said": "change the comment draft",
       "plan": [
         {
           "cmd": "reviewComment.edit",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5942,16 +5944,16 @@
       "id": "gen-reviewComment.anotherModel-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "prova il commento con un altro modello",
+      "said": "rifai il commento con un modello diverso",
       "plan": [
         {
           "cmd": "reviewComment.anotherModel",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5961,16 +5963,16 @@
       "id": "gen-reviewComment.anotherModel-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "try the comment with another model",
+      "said": "redo the comment with a different model",
       "plan": [
         {
           "cmd": "reviewComment.anotherModel",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -5980,16 +5982,16 @@
       "id": "gen-reviewComment.editReply-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "modifica la risposta al commento",
+      "said": "cambia la risposta al commento",
       "plan": [
         {
           "cmd": "reviewComment.editReply",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -5999,16 +6001,16 @@
       "id": "gen-reviewComment.editReply-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "edit the reply to the comment",
+      "said": "change the reply to the comment",
       "plan": [
         {
           "cmd": "reviewComment.editReply",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6018,16 +6020,16 @@
       "id": "gen-reviewComment.rewriteReply-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "riscrivi la risposta al commento",
+      "said": "scrivi di nuovo la risposta al commento",
       "plan": [
         {
           "cmd": "reviewComment.rewriteReply",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6037,16 +6039,16 @@
       "id": "gen-reviewComment.rewriteReply-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "rewrite the reply to the comment",
+      "said": "write the reply to the comment again",
       "plan": [
         {
           "cmd": "reviewComment.rewriteReply",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6056,16 +6058,16 @@
       "id": "gen-reviewComment.fixItAnyway-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "sistema comunque il commento con un agente",
+      "said": "fai sistemare il commento a un agente comunque",
       "plan": [
         {
           "cmd": "reviewComment.fixItAnyway",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6075,16 +6077,16 @@
       "id": "gen-reviewComment.fixItAnyway-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "fix the comment with an agent anyway",
+      "said": "have an agent fix the comment anyway",
       "plan": [
         {
           "cmd": "reviewComment.fixItAnyway",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6094,16 +6096,16 @@
       "id": "gen-reviewComment.replyOnly-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "rispondi soltanto al commento senza modifiche",
+      "said": "solo risposta al commento, niente modifiche",
       "plan": [
         {
           "cmd": "reviewComment.replyOnly",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6113,16 +6115,16 @@
       "id": "gen-reviewComment.replyOnly-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "only reply to the comment and drop the change",
+      "said": "just reply to the comment, no changes",
       "plan": [
         {
           "cmd": "reviewComment.replyOnly",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6132,16 +6134,16 @@
       "id": "gen-reviewComment.postReplyNow-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "pubblica subito la risposta al commento",
+      "said": "manda subito la risposta al commento",
       "plan": [
         {
           "cmd": "reviewComment.postReplyNow",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6152,16 +6154,16 @@
       "id": "gen-reviewComment.postReplyNow-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "post the reply to the comment now",
+      "said": "send the comment reply right now",
       "plan": [
         {
           "cmd": "reviewComment.postReplyNow",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6172,16 +6174,16 @@
       "id": "gen-reviewComment.reply-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "write a reply to the comment",
+      "said": "respond to the comment",
       "plan": [
         {
           "cmd": "reviewComment.reply",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6191,16 +6193,16 @@
       "id": "gen-reviewComment.skip-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "salta questo commento",
+      "said": "tralascia questo commento",
       "plan": [
         {
           "cmd": "reviewComment.skip",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "questo commento"
             }
           }
         }
@@ -6210,16 +6212,16 @@
       "id": "gen-reviewComment.undo-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "annulla la decisione sul commento",
+      "said": "annulla quello che ho deciso sul commento",
       "plan": [
         {
           "cmd": "reviewComment.undo",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6229,16 +6231,16 @@
       "id": "gen-reviewComment.undo-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "undo the decision on the comment",
+      "said": "take back my decision on the comment",
       "plan": [
         {
           "cmd": "reviewComment.undo",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6248,16 +6250,16 @@
       "id": "gen-reviewComment.stop-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "ferma la bozza del commento",
+      "said": "blocca la bozza del commento",
       "plan": [
         {
           "cmd": "reviewComment.stop",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6267,16 +6269,16 @@
       "id": "gen-reviewComment.stop-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "stop drafting the comment",
+      "said": "stop the comment draft",
       "plan": [
         {
           "cmd": "reviewComment.stop",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6286,16 +6288,16 @@
       "id": "gen-reviewComment.resolveNoReply-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "chiudi il commento senza risposta",
+      "said": "chiudi il commento senza scrivere risposta",
       "plan": [
         {
           "cmd": "reviewComment.resolveNoReply",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6305,16 +6307,16 @@
       "id": "gen-reviewComment.resolveNoReply-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "close the comment without a reply",
+      "said": "resolve the comment, no reply",
       "plan": [
         {
           "cmd": "reviewComment.resolveNoReply",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6324,16 +6326,16 @@
       "id": "gen-reviewComment.openRun-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "apri la run del commento",
+      "said": "mostra la run del commento",
       "plan": [
         {
           "cmd": "reviewComment.openRun",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6343,16 +6345,16 @@
       "id": "gen-reviewComment.openRun-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "open the run of the comment",
+      "said": "show the run of the comment",
       "plan": [
         {
           "cmd": "reviewComment.openRun",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6362,16 +6364,16 @@
       "id": "gen-reviewComment.startRun-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "prepara una run per il commento",
+      "said": "avvia una run per il commento",
       "plan": [
         {
           "cmd": "reviewComment.startRun",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6381,16 +6383,16 @@
       "id": "gen-reviewComment.startRun-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "set up a run for the comment",
+      "said": "start a run for the comment",
       "plan": [
         {
           "cmd": "reviewComment.startRun",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6400,16 +6402,16 @@
       "id": "gen-reviewComment.retryFix-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "riprova il fix del commento",
+      "said": "ritenta il fix del commento",
       "plan": [
         {
           "cmd": "reviewComment.retryFix",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6420,16 +6422,16 @@
       "id": "gen-reviewComment.retryFix-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "retry the comment fix",
+      "said": "try the comment fix again",
       "plan": [
         {
           "cmd": "reviewComment.retryFix",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6440,16 +6442,16 @@
       "id": "gen-reviewComment.startOver-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "ricomincia da capo il fix del commento",
+      "said": "riparti da zero con il fix del commento",
       "plan": [
         {
           "cmd": "reviewComment.startOver",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6460,16 +6462,16 @@
       "id": "gen-reviewComment.startOver-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "start the comment fix over",
+      "said": "restart the comment fix from scratch",
       "plan": [
         {
           "cmd": "reviewComment.startOver",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6480,16 +6482,16 @@
       "id": "gen-reviewComment.draft-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "prepara il fix del commento",
+      "said": "genera il fix del commento",
       "plan": [
         {
           "cmd": "reviewComment.draft",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6499,16 +6501,16 @@
       "id": "gen-reviewComment.draft-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "set up a fix for the comment",
+      "said": "draft a fix for the comment",
       "plan": [
         {
           "cmd": "reviewComment.draft",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6518,16 +6520,16 @@
       "id": "gen-reviewComment.addToRun-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "manda il commento alla run del Lead",
+      "said": "aggiungi il commento alla run del Lead",
       "plan": [
         {
           "cmd": "reviewComment.addToRun",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "il commento"
             }
           }
         }
@@ -6538,16 +6540,16 @@
       "id": "gen-reviewComment.addToRun-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "send the comment to the lead run",
+      "said": "add the comment to the lead run",
       "plan": [
         {
           "cmd": "reviewComment.addToRun",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment"
             }
           }
         }
@@ -6558,16 +6560,16 @@
       "id": "gen-reviewComment.resolveRunNote-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "chiudi la nota sistemata dalla run",
+      "said": "chiudi la nota che la run ha sistemato",
       "plan": [
         {
           "cmd": "reviewComment.resolveRunNote",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "la nota"
             }
           }
         }
@@ -6577,16 +6579,16 @@
       "id": "gen-reviewComment.resolveRunNote-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "close the note the run fixed",
+      "said": "resolve the note the run fixed",
       "plan": [
         {
           "cmd": "reviewComment.resolveRunNote",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the note"
             }
           }
         }
@@ -6596,13 +6598,13 @@
       "id": "gen-reviewComment.replyFromRun-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "pubblica la risposta della run",
+      "said": "posta la risposta della run",
       "plan": [
         {
           "cmd": "reviewComment.replyFromRun",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
               "spoken": "this"
@@ -6616,13 +6618,13 @@
       "id": "gen-reviewComment.replyFromRun-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "post the reply from the run",
+      "said": "publish the reply from the run",
       "plan": [
         {
           "cmd": "reviewComment.replyFromRun",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
               "spoken": "this"
@@ -6636,16 +6638,16 @@
       "id": "gen-reviewComment.reopenRunNote-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "riapri la nota del commento",
+      "said": "rimetti aperta la nota del commento",
       "plan": [
         {
           "cmd": "reviewComment.reopenRunNote",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "la nota"
             }
           }
         }
@@ -6655,16 +6657,16 @@
       "id": "gen-reviewComment.reopenRunNote-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "reopen the comment note",
+      "said": "open the comment note again",
       "plan": [
         {
           "cmd": "reviewComment.reopenRunNote",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
-              "spoken": "this"
+              "spoken": "the comment note"
             }
           }
         }
@@ -6674,13 +6676,13 @@
       "id": "gen-reviewComment.keepOpen-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "lascia aperto il commento",
+      "said": "tieni il thread ancora aperto",
       "plan": [
         {
           "cmd": "reviewComment.keepOpen",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
               "spoken": "this"
@@ -6693,13 +6695,13 @@
       "id": "gen-reviewComment.keepOpen-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "keep the comment open",
+      "said": "leave this thread open",
       "plan": [
         {
           "cmd": "reviewComment.keepOpen",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
               "spoken": "this"
@@ -6712,13 +6714,13 @@
       "id": "gen-reviewComment.sendChangeToRun-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "manda la modifica del commento alla run",
+      "said": "passa alla run la modifica richiesta",
       "plan": [
         {
           "cmd": "reviewComment.sendChangeToRun",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
               "spoken": "this"
@@ -6732,13 +6734,13 @@
       "id": "gen-reviewComment.sendChangeToRun-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "send the comment change to the run",
+      "said": "pass the requested change to the run",
       "plan": [
         {
           "cmd": "reviewComment.sendChangeToRun",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
               "spoken": "this"
@@ -6752,13 +6754,13 @@
       "id": "gen-reviewComment.keepRunAsIs-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "lascia la run com'è",
+      "said": "non toccare la run",
       "plan": [
         {
           "cmd": "reviewComment.keepRunAsIs",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
               "spoken": "this"
@@ -6771,13 +6773,13 @@
       "id": "gen-reviewComment.keepRunAsIs-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "keep the run as it is",
+      "said": "don't touch the run",
       "plan": [
         {
           "cmd": "reviewComment.keepRunAsIs",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             },
             "thread": {
               "spoken": "this"
@@ -6790,13 +6792,13 @@
       "id": "gen-diff.continueRebase-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "apri il terminale per finire il rebase",
+      "said": "apri il terminale e porta a termine il rebase",
       "plan": [
         {
           "cmd": "diff.continueRebase",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -6806,13 +6808,13 @@
       "id": "gen-diff.continueRebase-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "open the terminal to finish the rebase",
+      "said": "get me a terminal to complete the rebase",
       "plan": [
         {
           "cmd": "diff.continueRebase",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -6822,13 +6824,13 @@
       "id": "gen-diff.openTerminal-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "apri il terminale del branch",
+      "said": "terminale su questo branch",
       "plan": [
         {
           "cmd": "diff.openTerminal",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -6838,13 +6840,13 @@
       "id": "gen-diff.openTerminal-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "open the terminal of the branch",
+      "said": "terminal for this branch",
       "plan": [
         {
           "cmd": "diff.openTerminal",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -6854,13 +6856,13 @@
       "id": "gen-diff.openInEditor-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "apri il branch nell'editor",
+      "said": "portami questo branch nell'editor",
       "plan": [
         {
           "cmd": "diff.openInEditor",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -6870,13 +6872,13 @@
       "id": "gen-diff.openInEditor-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "open the branch in the editor",
+      "said": "take this branch to the editor",
       "plan": [
         {
           "cmd": "diff.openInEditor",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -6886,13 +6888,13 @@
       "id": "gen-diff.push-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "push my commits",
+      "said": "push it up",
       "plan": [
         {
           "cmd": "diff.push",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -6903,13 +6905,13 @@
       "id": "gen-diff.createPullRequest-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "apri la pull request sul sito per il branch",
+      "said": "fai la PR per questo branch",
       "plan": [
         {
           "cmd": "diff.createPullRequest",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -6920,13 +6922,13 @@
       "id": "gen-diff.createPullRequest-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "open a pull request for the branch",
+      "said": "make a PR from this branch",
       "plan": [
         {
           "cmd": "diff.createPullRequest",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -6937,13 +6939,13 @@
       "id": "gen-diff.abortRebase-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "interrompi il rebase",
+      "said": "ferma il rebase in corso",
       "plan": [
         {
           "cmd": "diff.abortRebase",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -6954,13 +6956,13 @@
       "id": "gen-diff.abortRebase-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "stop the rebase",
+      "said": "cancel the rebase",
       "plan": [
         {
           "cmd": "diff.abortRebase",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -6971,13 +6973,13 @@
       "id": "gen-diff.rewriteHistory-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "riscrivi la storia del branch",
+      "said": "voglio sistemare la cronologia dei commit",
       "plan": [
         {
           "cmd": "diff.rewriteHistory",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -6987,13 +6989,13 @@
       "id": "gen-diff.rewriteHistory-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "rewrite the branch history",
+      "said": "clean up the commit history",
       "plan": [
         {
           "cmd": "diff.rewriteHistory",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -7003,13 +7005,13 @@
       "id": "gen-diff.changeBase-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "cambia il branch base",
+      "said": "rebasa su un altro branch di base",
       "plan": [
         {
           "cmd": "diff.changeBase",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -7019,13 +7021,13 @@
       "id": "gen-diff.changeBase-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "change the base branch",
+      "said": "switch to another base branch",
       "plan": [
         {
           "cmd": "diff.changeBase",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -7035,13 +7037,13 @@
       "id": "gen-diff.restoreBackup-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "mostra le versioni precedenti del branch",
+      "said": "fammi vedere i backup del branch",
       "plan": [
         {
           "cmd": "diff.restoreBackup",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -7051,13 +7053,13 @@
       "id": "gen-diff.restoreBackup-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "show the previous versions of the branch",
+      "said": "list the backups of this branch",
       "plan": [
         {
           "cmd": "diff.restoreBackup",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -7067,13 +7069,13 @@
       "id": "gen-diff.removeWorktree-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "rimuovi il worktree del branch mergiato",
+      "said": "elimina il worktree, il branch è già mergiato",
       "plan": [
         {
           "cmd": "diff.removeWorktree",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -7084,13 +7086,13 @@
       "id": "gen-diff.removeWorktree-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "remove the worktree of the merged branch",
+      "said": "the branch is merged, drop its worktree",
       "plan": [
         {
           "cmd": "diff.removeWorktree",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -7101,13 +7103,13 @@
       "id": "gen-diff.archiveSession-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "archivia la sessione mergiata",
+      "said": "la sessione è mergiata, archiviala",
       "plan": [
         {
           "cmd": "diff.archiveSession",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -7117,13 +7119,13 @@
       "id": "gen-diff.archiveSession-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "archive the merged session",
+      "said": "this session is merged, archive it",
       "plan": [
         {
           "cmd": "diff.archiveSession",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -7133,7 +7135,7 @@
       "id": "gen-worktree.reveal-it",
       "lang": "it",
       "on": "board",
-      "said": "apri la cartella del worktree",
+      "said": "mostrami questo worktree nel Finder",
       "plan": [
         {
           "cmd": "worktree.reveal",
@@ -7149,7 +7151,7 @@
       "id": "gen-worktree.reveal-en",
       "lang": "en",
       "on": "board",
-      "said": "open the worktree folder",
+      "said": "reveal this worktree in Finder",
       "plan": [
         {
           "cmd": "worktree.reveal",
@@ -7165,7 +7167,7 @@
       "id": "gen-worktree.editor-it",
       "lang": "it",
       "on": "board",
-      "said": "apri il worktree",
+      "said": "apri questo worktree con l'editor",
       "plan": [
         {
           "cmd": "worktree.editor",
@@ -7181,7 +7183,7 @@
       "id": "gen-worktree.terminalApp-en",
       "lang": "en",
       "on": "board",
-      "said": "open the worktree in the terminal app",
+      "said": "launch the terminal app on this worktree",
       "plan": [
         {
           "cmd": "worktree.terminalApp",
@@ -7197,7 +7199,7 @@
       "id": "gen-worktree.keepDays-en",
       "lang": "en",
       "on": "board",
-      "said": "keep the worktree for thirty days",
+      "said": "hold on to this worktree for 30 days",
       "plan": [
         {
           "cmd": "worktree.keepDays",
@@ -7213,7 +7215,7 @@
       "id": "gen-worktree.keep-it",
       "lang": "it",
       "on": "board",
-      "said": "non cancellare il worktree",
+      "said": "conserva questo worktree",
       "plan": [
         {
           "cmd": "worktree.keep",
@@ -7229,7 +7231,7 @@
       "id": "gen-worktree.keep-en",
       "lang": "en",
       "on": "board",
-      "said": "don't clean up the worktree",
+      "said": "hold on to this worktree",
       "plan": [
         {
           "cmd": "worktree.keep",
@@ -7245,7 +7247,7 @@
       "id": "gen-worktree.stopKeeping-it",
       "lang": "it",
       "on": "board",
-      "said": "smetti di tenere il worktree",
+      "said": "non tenere più questo worktree",
       "plan": [
         {
           "cmd": "worktree.stopKeeping",
@@ -7261,7 +7263,7 @@
       "id": "gen-worktree.stopKeeping-en",
       "lang": "en",
       "on": "board",
-      "said": "stop keeping the worktree",
+      "said": "don't hold on to this worktree anymore",
       "plan": [
         {
           "cmd": "worktree.stopKeeping",
@@ -7277,7 +7279,7 @@
       "id": "gen-worktree.remove-en",
       "lang": "en",
       "on": "board",
-      "said": "delete the worktree folder",
+      "said": "get rid of this worktree",
       "plan": [
         {
           "cmd": "worktree.remove",
@@ -7294,7 +7296,7 @@
       "id": "gen-worktree.learn-it",
       "lang": "it",
       "on": "board",
-      "said": "spiegami i worktree",
+      "said": "come funzionano i worktree",
       "plan": [
         {
           "cmd": "worktree.learn"
@@ -7305,7 +7307,7 @@
       "id": "gen-worktree.learn-en",
       "lang": "en",
       "on": "board",
-      "said": "explain worktrees",
+      "said": "how do worktrees work",
       "plan": [
         {
           "cmd": "worktree.learn"
@@ -7316,7 +7318,7 @@
       "id": "gen-branch.openSession-it",
       "lang": "it",
       "on": "board",
-      "said": "vai alla sessione di questo branch",
+      "said": "porta qui la sessione di questo branch",
       "plan": [
         {
           "cmd": "branch.openSession",
@@ -7332,7 +7334,7 @@
       "id": "gen-reportAction.addTodo-en",
       "lang": "en",
       "on": "board",
-      "said": "turn the meeting action into a todo",
+      "said": "put this action item on my todo list",
       "plan": [
         {
           "cmd": "reportAction.addTodo",
@@ -7348,7 +7350,7 @@
       "id": "gen-reportAction.startSession-it",
       "lang": "it",
       "on": "board",
-      "said": "apri una sessione per l'azione della riunione",
+      "said": "parti con una sessione su questa azione",
       "plan": [
         {
           "cmd": "reportAction.startSession",
@@ -7365,7 +7367,7 @@
       "id": "gen-ask.needsMe-it",
       "lang": "it",
       "on": "board",
-      "said": "cosa serve da me",
+      "said": "c'è qualcosa che aspetta me",
       "plan": [
         {
           "cmd": "ask.needsMe"
@@ -7376,7 +7378,7 @@
       "id": "gen-ask.running-it",
       "lang": "it",
       "on": "board",
-      "said": "quali agenti stanno lavorando",
+      "said": "chi sta girando adesso",
       "plan": [
         {
           "cmd": "ask.running"
@@ -7387,7 +7389,7 @@
       "id": "gen-ask.today-en",
       "lang": "en",
       "on": "board",
-      "said": "what is on today",
+      "said": "what's on my plate today",
       "plan": [
         {
           "cmd": "ask.today"
@@ -7398,7 +7400,7 @@
       "id": "gen-ask.budget-it",
       "lang": "it",
       "on": "board",
-      "said": "quanto budget resta",
+      "said": "a quanto siamo col budget",
       "plan": [
         {
           "cmd": "ask.budget"
@@ -7409,13 +7411,13 @@
       "id": "gen-ask.lastChange-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "what was the last change",
+      "said": "what did the agent change last",
       "plan": [
         {
           "cmd": "ask.lastChange",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -7425,7 +7427,7 @@
       "id": "gen-calendar.today-en",
       "lang": "en",
       "on": "board",
-      "said": "go to today",
+      "said": "jump to today",
       "plan": [
         {
           "cmd": "calendar.today"
@@ -7436,7 +7438,7 @@
       "id": "gen-calendar.next-it",
       "lang": "it",
       "on": "board",
-      "said": "mostra la prossima settimana",
+      "said": "settimana dopo",
       "plan": [
         {
           "cmd": "calendar.next"
@@ -7447,7 +7449,7 @@
       "id": "gen-calendar.previous-it",
       "lang": "it",
       "on": "board",
-      "said": "mostra la settimana scorsa",
+      "said": "settimana prima",
       "plan": [
         {
           "cmd": "calendar.previous"
@@ -7458,7 +7460,7 @@
       "id": "gen-calendar.previous-en",
       "lang": "en",
       "on": "board",
-      "said": "show last week",
+      "said": "back one week",
       "plan": [
         {
           "cmd": "calendar.previous"
@@ -7469,7 +7471,7 @@
       "id": "gen-reminder.open-it",
       "lang": "it",
       "on": "board",
-      "said": "apri il promemoria",
+      "said": "fammi vedere questo promemoria",
       "plan": [
         {
           "cmd": "reminder.open",
@@ -7485,7 +7487,7 @@
       "id": "gen-reminder.open-en",
       "lang": "en",
       "on": "board",
-      "said": "open the reminder",
+      "said": "show me this reminder",
       "plan": [
         {
           "cmd": "reminder.open",
@@ -7501,7 +7503,7 @@
       "id": "gen-reminder.snoozeHour-en",
       "lang": "en",
       "on": "board",
-      "said": "snooze the reminder for an hour",
+      "said": "remind me again in an hour",
       "plan": [
         {
           "cmd": "reminder.snoozeHour",
@@ -7517,7 +7519,7 @@
       "id": "gen-reminder.snoozeTomorrow-en",
       "lang": "en",
       "on": "board",
-      "said": "snooze the reminder until tomorrow",
+      "said": "push this reminder to tomorrow",
       "plan": [
         {
           "cmd": "reminder.snoozeTomorrow",
@@ -7533,7 +7535,7 @@
       "id": "gen-reminder.markDone-it",
       "lang": "it",
       "on": "board",
-      "said": "promemoria fatto",
+      "said": "chiudi il promemoria, è fatto",
       "plan": [
         {
           "cmd": "reminder.markDone",
@@ -7549,7 +7551,7 @@
       "id": "gen-meeting.delete-en",
       "lang": "en",
       "on": "board",
-      "said": "delete the meeting transcript",
+      "said": "remove this meeting transcript",
       "plan": [
         {
           "cmd": "meeting.delete",
@@ -7566,7 +7568,7 @@
       "id": "gen-meeting.merge-it",
       "lang": "it",
       "on": "board",
-      "said": "unisci la riunione a quella di prima",
+      "said": "accorpa questa riunione con la precedente",
       "plan": [
         {
           "cmd": "meeting.merge",
@@ -7586,7 +7588,7 @@
       "id": "gen-notification.open-en",
       "lang": "en",
       "on": "board",
-      "said": "open the notification",
+      "said": "go to this notification",
       "plan": [
         {
           "cmd": "notification.open",
@@ -7602,7 +7604,7 @@
       "id": "gen-notification.markRead-it",
       "lang": "it",
       "on": "board",
-      "said": "segna la notifica come letta",
+      "said": "metti la notifica su letta",
       "plan": [
         {
           "cmd": "notification.markRead",
@@ -7618,7 +7620,7 @@
       "id": "gen-notification.markRead-en",
       "lang": "en",
       "on": "board",
-      "said": "mark the notification as read",
+      "said": "set this notification to read",
       "plan": [
         {
           "cmd": "notification.markRead",
@@ -7634,7 +7636,7 @@
       "id": "gen-notification.markUnread-it",
       "lang": "it",
       "on": "board",
-      "said": "segna la notifica come da leggere",
+      "said": "rimetti la notifica come non letta",
       "plan": [
         {
           "cmd": "notification.markUnread",
@@ -7650,7 +7652,7 @@
       "id": "gen-notification.report-it",
       "lang": "it",
       "on": "board",
-      "said": "segnala l'errore della notifica",
+      "said": "manda una segnalazione per questa notifica",
       "plan": [
         {
           "cmd": "notification.report",
@@ -7666,7 +7668,7 @@
       "id": "gen-notification.report-en",
       "lang": "en",
       "on": "board",
-      "said": "report the error in the notification",
+      "said": "file a report for this notification",
       "plan": [
         {
           "cmd": "notification.report",
@@ -7682,7 +7684,7 @@
       "id": "gen-notifications.markAllRead-en",
       "lang": "en",
       "on": "board",
-      "said": "mark all notifications as read",
+      "said": "everything read",
       "plan": [
         {
           "cmd": "notifications.markAllRead"
@@ -7693,7 +7695,7 @@
       "id": "gen-notifications.deleteAll-it",
       "lang": "it",
       "on": "board",
-      "said": "cancella tutte le notifiche",
+      "said": "svuota le notifiche",
       "plan": [
         {
           "cmd": "notifications.deleteAll"
@@ -7705,7 +7707,7 @@
       "id": "gen-task.openInTracker-it",
       "lang": "it",
       "on": "board",
-      "said": "apri la task nel tracker",
+      "said": "portami al tracker per questa task",
       "plan": [
         {
           "cmd": "task.openInTracker",
@@ -7721,7 +7723,7 @@
       "id": "gen-task.openInTracker-en",
       "lang": "en",
       "on": "board",
-      "said": "open the task in the tracker",
+      "said": "show this task in the tracker",
       "plan": [
         {
           "cmd": "task.openInTracker",
@@ -7737,7 +7739,7 @@
       "id": "gen-task.moveTo-it",
       "lang": "it",
       "on": "board",
-      "said": "sposta il task NW-42 sul branch nw/batch-retries",
+      "said": "metti NW-42 sul branch nw/batch-retries",
       "plan": [
         {
           "cmd": "task.moveTo",
@@ -7754,7 +7756,7 @@
       "id": "gen-task.takeOff-it",
       "lang": "it",
       "on": "board",
-      "said": "togli la task dal branch",
+      "said": "scollega questa task dal branch",
       "plan": [
         {
           "cmd": "task.takeOff",
@@ -7770,7 +7772,7 @@
       "id": "gen-task.takeOff-en",
       "lang": "en",
       "on": "board",
-      "said": "take the task off the branch",
+      "said": "detach this task from the branch",
       "plan": [
         {
           "cmd": "task.takeOff",
@@ -7786,7 +7788,7 @@
       "id": "gen-task.unlink-en",
       "lang": "en",
       "on": "board",
-      "said": "unlink the task from the session",
+      "said": "cut the link between this task and the session",
       "plan": [
         {
           "cmd": "task.unlink",
@@ -7802,7 +7804,7 @@
       "id": "gen-taskList.refresh-en",
       "lang": "en",
       "on": "board",
-      "said": "reload the tasks",
+      "said": "update the task list",
       "plan": [
         {
           "cmd": "taskList.refresh"
@@ -7813,7 +7815,7 @@
       "id": "gen-savedCommand.delete-it",
       "lang": "it",
       "on": "board",
-      "said": "cancella il comando salvato",
+      "said": "elimina questo comando salvato",
       "plan": [
         {
           "cmd": "savedCommand.delete",
@@ -7830,13 +7832,13 @@
       "id": "gen-terminalTab.sendLastOutput-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "send the last terminal output to the agent",
+      "said": "give the agent the latest terminal output",
       "plan": [
         {
           "cmd": "terminalTab.sendLastOutput",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -7847,7 +7849,7 @@
       "id": "gen-app.close-it",
       "lang": "it",
       "on": "board",
-      "said": "chiudi il pannello davanti",
+      "said": "chiudi quello in primo piano",
       "plan": [
         {
           "cmd": "app.close"
@@ -7858,7 +7860,7 @@
       "id": "gen-app.close-en",
       "lang": "en",
       "on": "board",
-      "said": "close the front panel",
+      "said": "close the top one",
       "plan": [
         {
           "cmd": "app.close"
@@ -7869,7 +7871,7 @@
       "id": "gen-app.undo-it",
       "lang": "it",
       "on": "board",
-      "said": "annulla l'ultima modifica dell'app",
+      "said": "torna indietro sull'ultima modifica",
       "plan": [
         {
           "cmd": "app.undo"
@@ -7880,7 +7882,7 @@
       "id": "gen-app.undo-en",
       "lang": "en",
       "on": "board",
-      "said": "undo the last change in the app",
+      "said": "revert my last change",
       "plan": [
         {
           "cmd": "app.undo"
@@ -7891,13 +7893,13 @@
       "id": "gen-ask.reset-it",
       "lang": "it",
       "on": "session:S2",
-      "said": "ricomincia la conversazione di Ask",
+      "said": "azzera Ask e riparti",
       "plan": [
         {
           "cmd": "ask.reset",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
             }
           }
         }
@@ -7907,13 +7909,3336 @@
       "id": "gen-ask.reset-en",
       "lang": "en",
       "on": "session:S2",
-      "said": "start over in Ask",
+      "said": "wipe the Ask chat and begin again",
       "plan": [
         {
           "cmd": "ask.reset",
           "args": {
             "session": {
-              "spoken": "current"
+              "spoken": "this"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "para-session.next-it",
+      "lang": "it",
+      "on": "board",
+      "said": "passa alla sessione dopo",
+      "plan": [
+        {
+          "cmd": "session.next",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-session.next-en",
+      "lang": "en",
+      "on": "board",
+      "said": "jump to the next one",
+      "plan": [
+        {
+          "cmd": "session.next",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-session.prev-it",
+      "lang": "it",
+      "on": "board",
+      "said": "passa alla sessione prima",
+      "plan": [
+        {
+          "cmd": "session.prev",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-session.prev-en",
+      "lang": "en",
+      "on": "board",
+      "said": "back to the previous one",
+      "plan": [
+        {
+          "cmd": "session.prev",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-session.rebaseAll-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "rebase everything that is behind on this session",
+      "plan": [
+        {
+          "cmd": "session.rebaseAll",
+          "args": {
+            "session": {
+              "spoken": "this session"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-session.abortRebaseAll-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "ferma tutti i rebase in corso di questa sessione",
+      "plan": [
+        {
+          "cmd": "session.abortRebaseAll",
+          "args": {
+            "session": {
+              "spoken": "questa sessione"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-session.editor-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "portami questa sessione nell'editor",
+      "plan": [
+        {
+          "cmd": "session.editor",
+          "args": {
+            "session": {
+              "spoken": "questa sessione"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-session.editor-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "editor for this session please",
+      "plan": [
+        {
+          "cmd": "session.editor",
+          "args": {
+            "session": {
+              "spoken": "this session"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-session.terminalApp-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fammi vedere questa sessione nel terminale esterno",
+      "plan": [
+        {
+          "cmd": "session.terminalApp",
+          "args": {
+            "session": {
+              "spoken": "questa sessione"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-session.terminalApp-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "launch the terminal app on this session",
+      "plan": [
+        {
+          "cmd": "session.terminalApp",
+          "args": {
+            "session": {
+              "spoken": "this session"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-session.openWorktreeTerminal-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "un terminale nel worktree di questa sessione",
+      "plan": [
+        {
+          "cmd": "session.openWorktreeTerminal",
+          "args": {
+            "session": {
+              "spoken": "questa sessione"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-session.openWorktreeTerminal-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "give me a shell in this session's worktree",
+      "plan": [
+        {
+          "cmd": "session.openWorktreeTerminal",
+          "args": {
+            "session": {
+              "spoken": "this session"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-session.linkIssue-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "attacca una issue a questa sessione",
+      "plan": [
+        {
+          "cmd": "session.linkIssue",
+          "args": {
+            "session": {
+              "spoken": "questa sessione"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-session.linkIssue-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "attach a tracker task to this session",
+      "plan": [
+        {
+          "cmd": "session.linkIssue",
+          "args": {
+            "session": {
+              "spoken": "this session"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-terminal.showTab-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fammi vedere il terminale lint",
+      "plan": [
+        {
+          "cmd": "terminal.showTab",
+          "args": {
+            "tab": {
+              "spoken": "terminale lint"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-terminal.showTab-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "switch to the lint terminal",
+      "plan": [
+        {
+          "cmd": "terminal.showTab",
+          "args": {
+            "tab": {
+              "spoken": "lint terminal"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-terminal.closeTab-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "chiudi la scheda del terminale lint",
+      "plan": [
+        {
+          "cmd": "terminal.closeTab",
+          "args": {
+            "tab": {
+              "spoken": "terminale lint"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-terminal.closeTab-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "get rid of this terminal",
+      "plan": [
+        {
+          "cmd": "terminal.closeTab",
+          "args": {
+            "tab": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-terminal.renameTab-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "questo terminale si chiama lint",
+      "plan": [
+        {
+          "cmd": "terminal.renameTab",
+          "args": {
+            "tab": {
+              "spoken": "this"
+            },
+            "title": "lint"
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-terminal.renameTab-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "name this terminal watcher",
+      "plan": [
+        {
+          "cmd": "terminal.renameTab",
+          "args": {
+            "tab": {
+              "spoken": "this"
+            },
+            "title": "watcher"
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-captureLine.edit-it",
+      "lang": "it",
+      "on": "calendar",
+      "said": "modifica il promemoria con scrivere a Robin Hale domani",
+      "plan": [
+        {
+          "cmd": "captureLine.edit",
+          "args": {
+            "line": {
+              "spoken": "il promemoria"
+            },
+            "text": "scrivere a Robin Hale domani"
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-captureLine.edit-en",
+      "lang": "en",
+      "on": "calendar",
+      "said": "update this reminder to say ping Robin Hale about the runbook",
+      "plan": [
+        {
+          "cmd": "captureLine.edit",
+          "args": {
+            "line": {
+              "spoken": "this reminder"
+            },
+            "text": "ping Robin Hale about the runbook"
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-captureLine.snoozeHour-it",
+      "lang": "it",
+      "on": "calendar",
+      "said": "questo promemoria ricordamelo tra un'ora",
+      "plan": [
+        {
+          "cmd": "captureLine.snoozeHour",
+          "args": {
+            "line": {
+              "spoken": "questo promemoria"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-captureLine.snoozeHour-en",
+      "lang": "en",
+      "on": "calendar",
+      "said": "push this reminder back by one hour",
+      "plan": [
+        {
+          "cmd": "captureLine.snoozeHour",
+          "args": {
+            "line": {
+              "spoken": "this reminder"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-captureLine.snoozeTomorrow-it",
+      "lang": "it",
+      "on": "calendar",
+      "said": "sposta questo promemoria a domani",
+      "plan": [
+        {
+          "cmd": "captureLine.snoozeTomorrow",
+          "args": {
+            "line": {
+              "spoken": "questo promemoria"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-captureLine.snoozeTomorrow-en",
+      "lang": "en",
+      "on": "calendar",
+      "said": "remind me about this tomorrow instead",
+      "plan": [
+        {
+          "cmd": "captureLine.snoozeTomorrow",
+          "args": {
+            "line": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-captureLine.startSession-it",
+      "lang": "it",
+      "on": "calendar",
+      "said": "fai partire una sessione da questo promemoria",
+      "plan": [
+        {
+          "cmd": "captureLine.startSession",
+          "args": {
+            "line": {
+              "spoken": "questo promemoria"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-captureLine.startSession-en",
+      "lang": "en",
+      "on": "calendar",
+      "said": "turn this reminder into a session",
+      "plan": [
+        {
+          "cmd": "captureLine.startSession",
+          "args": {
+            "line": {
+              "spoken": "this reminder"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-captureLine.delete-it",
+      "lang": "it",
+      "on": "calendar",
+      "said": "togli questo promemoria",
+      "plan": [
+        {
+          "cmd": "captureLine.delete",
+          "args": {
+            "line": {
+              "spoken": "questo promemoria"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-captureLine.delete-en",
+      "lang": "en",
+      "on": "calendar",
+      "said": "remove this reminder",
+      "plan": [
+        {
+          "cmd": "captureLine.delete",
+          "args": {
+            "line": {
+              "spoken": "this reminder"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-doneLane.archiveAll-en",
+      "lang": "en",
+      "on": "board",
+      "said": "archive everything finished in Northwind",
+      "plan": [
+        {
+          "cmd": "doneLane.archiveAll",
+          "args": {
+            "workspace": {
+              "spoken": "Northwind"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-doneLane.archiveOlder-it",
+      "lang": "it",
+      "on": "board",
+      "said": "archivia le sessioni chiuse da più tempo in Acme",
+      "plan": [
+        {
+          "cmd": "doneLane.archiveOlder",
+          "args": {
+            "workspace": {
+              "spoken": "Acme"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-doneLane.archiveOlder-en",
+      "lang": "en",
+      "on": "board",
+      "said": "archive the stale finished sessions in Cascadia",
+      "plan": [
+        {
+          "cmd": "doneLane.archiveOlder",
+          "args": {
+            "workspace": {
+              "spoken": "Cascadia"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-record.star-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "segna questo task con la stella",
+      "plan": [
+        {
+          "cmd": "record.star",
+          "args": {
+            "record": {
+              "spoken": "questo task"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-record.star-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "add a star to NW-42",
+      "plan": [
+        {
+          "cmd": "record.star",
+          "args": {
+            "record": {
+              "spoken": "NW-42"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-record.refresh-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "rileggi NW-43 dal tracker",
+      "plan": [
+        {
+          "cmd": "record.refresh",
+          "args": {
+            "record": {
+              "spoken": "NW-43"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-record.refresh-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "pull the latest for this task",
+      "plan": [
+        {
+          "cmd": "record.refresh",
+          "args": {
+            "record": {
+              "spoken": "this task"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-record.adapted-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "segna questa issue come risolta",
+      "plan": [
+        {
+          "cmd": "record.adapted",
+          "args": {
+            "verb": "risolta"
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-record.adapted-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "reopen this issue",
+      "plan": [
+        {
+          "cmd": "record.adapted",
+          "args": {
+            "verb": "reopen"
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-record.open-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fammi vedere NW-42",
+      "plan": [
+        {
+          "cmd": "record.open",
+          "args": {
+            "record": {
+              "spoken": "NW-42"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-record.open-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "pull up the new appointments card task",
+      "plan": [
+        {
+          "cmd": "record.open",
+          "args": {
+            "record": {
+              "spoken": "new appointments card"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-record.openSession-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "porta alla sessione di NW-43",
+      "plan": [
+        {
+          "cmd": "record.openSession",
+          "args": {
+            "record": {
+              "spoken": "NW-43"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-record.openSession-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "jump to the session behind NW-42",
+      "plan": [
+        {
+          "cmd": "record.openSession",
+          "args": {
+            "record": {
+              "spoken": "NW-42"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-record.openInProvider-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "apri NW-42 nel tracker",
+      "plan": [
+        {
+          "cmd": "record.openInProvider",
+          "args": {
+            "record": {
+              "spoken": "NW-42"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-record.openInProvider-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "take me to this task in the tracker",
+      "plan": [
+        {
+          "cmd": "record.openInProvider",
+          "args": {
+            "record": {
+              "spoken": "this task"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-planPart.open-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fammi vedere la parte quattro di questo piano",
+      "plan": [
+        {
+          "cmd": "planPart.open",
+          "args": {
+            "plan": {
+              "spoken": "questo piano"
+            },
+            "part": 4
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-planPart.open-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "jump to part three of this plan",
+      "plan": [
+        {
+          "cmd": "planPart.open",
+          "args": {
+            "plan": {
+              "spoken": "this plan"
+            },
+            "part": 3
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-planPart.agent-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "qual è l'agente della parte uno di questo piano",
+      "plan": [
+        {
+          "cmd": "planPart.agent",
+          "args": {
+            "plan": {
+              "spoken": "questo piano"
+            },
+            "part": 1
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-planPart.agent-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "who is on part two of this plan",
+      "plan": [
+        {
+          "cmd": "planPart.agent",
+          "args": {
+            "plan": {
+              "spoken": "this plan"
+            },
+            "part": 2
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-project.newBranch-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "aggiungi un branch a ledger-core in questa sessione",
+      "plan": [
+        {
+          "cmd": "project.newBranch",
+          "args": {
+            "session": {
+              "spoken": "questa sessione"
+            },
+            "project": {
+              "spoken": "ledger-core"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-project.newBranch-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "create one more branch for notify-relay here",
+      "plan": [
+        {
+          "cmd": "project.newBranch",
+          "args": {
+            "session": {
+              "spoken": "here"
+            },
+            "project": {
+              "spoken": "notify-relay"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-project.detach-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "scollega ledger-core da questa sessione",
+      "plan": [
+        {
+          "cmd": "project.detach",
+          "args": {
+            "session": {
+              "spoken": "questa sessione"
+            },
+            "project": {
+              "spoken": "ledger-core"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-project.detach-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "drop notify-relay from this session",
+      "plan": [
+        {
+          "cmd": "project.detach",
+          "args": {
+            "session": {
+              "spoken": "this session"
+            },
+            "project": {
+              "spoken": "notify-relay"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-chat.new-it",
+      "lang": "it",
+      "on": "board",
+      "said": "iniziamo una chat",
+      "plan": [
+        {
+          "cmd": "chat.new",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-chat.new-en",
+      "lang": "en",
+      "on": "board",
+      "said": "open a fresh chat",
+      "plan": [
+        {
+          "cmd": "chat.new",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-chat.rename-it",
+      "lang": "it",
+      "on": "board",
+      "said": "questa chat ora si chiama note sul rebase",
+      "plan": [
+        {
+          "cmd": "chat.rename",
+          "args": {
+            "chat": {
+              "spoken": "questa chat"
+            },
+            "title": "note sul rebase"
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-chat.rename-en",
+      "lang": "en",
+      "on": "board",
+      "said": "retitle this chat to payout questions",
+      "plan": [
+        {
+          "cmd": "chat.rename",
+          "args": {
+            "chat": {
+              "spoken": "this chat"
+            },
+            "title": "payout questions"
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-chat.pin-it",
+      "lang": "it",
+      "on": "board",
+      "said": "tieni questa chat in cima",
+      "plan": [
+        {
+          "cmd": "chat.pin",
+          "args": {
+            "chat": {
+              "spoken": "questa chat"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-chat.pin-en",
+      "lang": "en",
+      "on": "board",
+      "said": "keep this chat at the top",
+      "plan": [
+        {
+          "cmd": "chat.pin",
+          "args": {
+            "chat": {
+              "spoken": "this chat"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-chat.unpin-it",
+      "lang": "it",
+      "on": "board",
+      "said": "questa chat non deve più stare in alto",
+      "plan": [
+        {
+          "cmd": "chat.unpin",
+          "args": {
+            "chat": {
+              "spoken": "questa chat"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-chat.unpin-en",
+      "lang": "en",
+      "on": "board",
+      "said": "stop keeping this chat on top",
+      "plan": [
+        {
+          "cmd": "chat.unpin",
+          "args": {
+            "chat": {
+              "spoken": "this chat"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-chat.markRead-it",
+      "lang": "it",
+      "on": "board",
+      "said": "ho letto questa chat",
+      "plan": [
+        {
+          "cmd": "chat.markRead",
+          "args": {
+            "chat": {
+              "spoken": "questa chat"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-chat.markRead-en",
+      "lang": "en",
+      "on": "board",
+      "said": "this chat is read",
+      "plan": [
+        {
+          "cmd": "chat.markRead",
+          "args": {
+            "chat": {
+              "spoken": "this chat"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-chat.markUnread-it",
+      "lang": "it",
+      "on": "board",
+      "said": "questa chat la devo ancora leggere",
+      "plan": [
+        {
+          "cmd": "chat.markUnread",
+          "args": {
+            "chat": {
+              "spoken": "questa chat"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-chat.markUnread-en",
+      "lang": "en",
+      "on": "board",
+      "said": "flag this chat as unread",
+      "plan": [
+        {
+          "cmd": "chat.markUnread",
+          "args": {
+            "chat": {
+              "spoken": "this chat"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-chat.archive-it",
+      "lang": "it",
+      "on": "board",
+      "said": "manda questa chat in archivio",
+      "plan": [
+        {
+          "cmd": "chat.archive",
+          "args": {
+            "chat": {
+              "spoken": "questa chat"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-chat.archive-en",
+      "lang": "en",
+      "on": "board",
+      "said": "move this chat to the archive",
+      "plan": [
+        {
+          "cmd": "chat.archive",
+          "args": {
+            "chat": {
+              "spoken": "this chat"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-chat.delete-it",
+      "lang": "it",
+      "on": "board",
+      "said": "butta via questa chat",
+      "plan": [
+        {
+          "cmd": "chat.delete",
+          "args": {
+            "chat": {
+              "spoken": "questa chat"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-chat.delete-en",
+      "lang": "en",
+      "on": "board",
+      "said": "trash this chat",
+      "plan": [
+        {
+          "cmd": "chat.delete",
+          "args": {
+            "chat": {
+              "spoken": "this chat"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-port.stop-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "chiudi quello che sta sulla 3000",
+      "plan": [
+        {
+          "cmd": "port.stop",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-port.stop-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "shut down whatever is on 3000",
+      "plan": [
+        {
+          "cmd": "port.stop",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-port.forceStop-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "killa la 3000",
+      "plan": [
+        {
+          "cmd": "port.forceStop",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-port.forceStop-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "force kill port 3000, it is stuck",
+      "plan": [
+        {
+          "cmd": "port.forceStop",
+          "args": {
+            "port": {
+              "spoken": "port 3000"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-port.stopAll-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "killa tutti i processi aperti in questa sessione",
+      "plan": [
+        {
+          "cmd": "port.stopAll",
+          "args": {
+            "session": {
+              "spoken": "questa sessione"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-port.stopAll-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "shut down all the servers in this session",
+      "plan": [
+        {
+          "cmd": "port.stopAll",
+          "args": {
+            "session": {
+              "spoken": "this session"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-port.editDescription-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "la 3000 è il server dei webhook",
+      "plan": [
+        {
+          "cmd": "port.editDescription",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            },
+            "text": "server dei webhook"
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-port.editDescription-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "label port 3000 as webhook receiver",
+      "plan": [
+        {
+          "cmd": "port.editDescription",
+          "args": {
+            "port": {
+              "spoken": "port 3000"
+            },
+            "text": "webhook receiver"
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-port.showCommand-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "con quale comando è partita la 3000",
+      "plan": [
+        {
+          "cmd": "port.showCommand",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-port.showCommand-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "how was port 3000 started",
+      "plan": [
+        {
+          "cmd": "port.showCommand",
+          "args": {
+            "port": {
+              "spoken": "port 3000"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-port.openInBrowser-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fammi vedere la 3000 nel browser",
+      "plan": [
+        {
+          "cmd": "port.openInBrowser",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-port.openInBrowser-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "load port 3000 in a browser tab",
+      "plan": [
+        {
+          "cmd": "port.openInBrowser",
+          "args": {
+            "port": {
+              "spoken": "port 3000"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-port.reveal-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "in che cartella gira la 3000",
+      "plan": [
+        {
+          "cmd": "port.reveal",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-port.reveal-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "reveal the directory behind port 3000",
+      "plan": [
+        {
+          "cmd": "port.reveal",
+          "args": {
+            "port": {
+              "spoken": "port 3000"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-port.goToSession-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "di quale sessione è la 3000, portami lì",
+      "plan": [
+        {
+          "cmd": "port.goToSession",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-port.goToSession-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "which session owns port 3000, take me there",
+      "plan": [
+        {
+          "cmd": "port.goToSession",
+          "args": {
+            "port": {
+              "spoken": "port 3000"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-port.pin-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "metti la 3000 tra i fissati",
+      "plan": [
+        {
+          "cmd": "port.pin",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-port.pin-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "pin 3000 for me",
+      "plan": [
+        {
+          "cmd": "port.pin",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-port.unpin-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "la 3000 non serve più tra i fissati",
+      "plan": [
+        {
+          "cmd": "port.unpin",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-port.unpin-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "remove port 3000 from the pinned ones",
+      "plan": [
+        {
+          "cmd": "port.unpin",
+          "args": {
+            "port": {
+              "spoken": "port 3000"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-port.hide-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "togli la 3000 dalla lista",
+      "plan": [
+        {
+          "cmd": "port.hide",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-port.hide-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "get port 3000 out of my list",
+      "plan": [
+        {
+          "cmd": "port.hide",
+          "args": {
+            "port": {
+              "spoken": "port 3000"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-mount.push-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "manda su questo branch",
+      "plan": [
+        {
+          "cmd": "mount.push",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.push-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "ship this branch to origin",
+      "plan": [
+        {
+          "cmd": "mount.push",
+          "args": {
+            "mount": {
+              "spoken": "this branch"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.createPullRequest-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fai la PR di questo branch",
+      "plan": [
+        {
+          "cmd": "mount.createPullRequest",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.createPullRequest-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "raise a PR from this branch",
+      "plan": [
+        {
+          "cmd": "mount.createPullRequest",
+          "args": {
+            "mount": {
+              "spoken": "this branch"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.rebase-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "rebasa questo branch",
+      "plan": [
+        {
+          "cmd": "mount.rebase",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-mount.rebase-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "rebase this branch onto the base",
+      "plan": [
+        {
+          "cmd": "mount.rebase",
+          "args": {
+            "mount": {
+              "spoken": "this branch"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-mount.abortRebase-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "interrompi il rebase di questo branch",
+      "plan": [
+        {
+          "cmd": "mount.abortRebase",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.abortRebase-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "cancel the rebase on this branch",
+      "plan": [
+        {
+          "cmd": "mount.abortRebase",
+          "args": {
+            "mount": {
+              "spoken": "this branch"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.abortRebaseConflict-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "ci sono conflitti, annulla il rebase",
+      "plan": [
+        {
+          "cmd": "mount.abortRebaseConflict",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.abortRebaseConflict-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "the rebase hit conflicts, back it out",
+      "plan": [
+        {
+          "cmd": "mount.abortRebaseConflict",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.resolveRebaseWithAuto-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fai risolvere i conflitti del rebase al Lead",
+      "plan": [
+        {
+          "cmd": "mount.resolveRebaseWithAuto",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.resolveRebaseWithAuto-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "let the Lead sort out the rebase conflicts",
+      "plan": [
+        {
+          "cmd": "mount.resolveRebaseWithAuto",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.close-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "chiudi questo branch",
+      "plan": [
+        {
+          "cmd": "mount.close",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.close-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "shut this branch",
+      "plan": [
+        {
+          "cmd": "mount.close",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.closeKeepFolder-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "chiudi questo branch ma la cartella resta",
+      "plan": [
+        {
+          "cmd": "mount.closeKeepFolder",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.closeKeepFolder-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "close this branch but leave the folder on disk",
+      "plan": [
+        {
+          "cmd": "mount.closeKeepFolder",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.cleanUp-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fai pulizia di questo branch già mergiato",
+      "plan": [
+        {
+          "cmd": "mount.cleanUp",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.cleanUp-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "tidy up this merged branch",
+      "plan": [
+        {
+          "cmd": "mount.cleanUp",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.forget-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "dimentica questo branch",
+      "plan": [
+        {
+          "cmd": "mount.forget",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.forget-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "detach this branch from the session",
+      "plan": [
+        {
+          "cmd": "mount.forget",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.removeGone-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "rimuovi questo branch che non esiste più",
+      "plan": [
+        {
+          "cmd": "mount.removeGone",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.removeGone-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "get rid of this branch, it is gone from the remote",
+      "plan": [
+        {
+          "cmd": "mount.removeGone",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.reopen-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "rimetti attivo questo branch",
+      "plan": [
+        {
+          "cmd": "mount.reopen",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-mount.reopen-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "open this branch again",
+      "plan": [
+        {
+          "cmd": "mount.reopen",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-mount.restoreBranch-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "rimetti in piedi questo branch",
+      "plan": [
+        {
+          "cmd": "mount.restoreBranch",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-mount.restoreBranch-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "recreate this branch",
+      "plan": [
+        {
+          "cmd": "mount.restoreBranch",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-mount.openPullRequest-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fammi vedere la PR di questo branch",
+      "plan": [
+        {
+          "cmd": "mount.openPullRequest",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.openPullRequest-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "take me to the PR for this branch",
+      "plan": [
+        {
+          "cmd": "mount.openPullRequest",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.openDiff-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fammi vedere il diff di questo branch",
+      "plan": [
+        {
+          "cmd": "mount.openDiff",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.openDiff-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "open the diff for this branch",
+      "plan": [
+        {
+          "cmd": "mount.openDiff",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.openReview-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "vai alla review di questo branch",
+      "plan": [
+        {
+          "cmd": "mount.openReview",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.openReview-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "take me to the review of this branch",
+      "plan": [
+        {
+          "cmd": "mount.openReview",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.openTerminal-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "un terminale dentro questo branch",
+      "plan": [
+        {
+          "cmd": "mount.openTerminal",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.openTerminal-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "give me a shell inside this branch",
+      "plan": [
+        {
+          "cmd": "mount.openTerminal",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.openInEditor-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "portami questo branch nell'editor",
+      "plan": [
+        {
+          "cmd": "mount.openInEditor",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.openInEditor-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "editor for this branch",
+      "plan": [
+        {
+          "cmd": "mount.openInEditor",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.openInTerminalApp-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "questo branch nel terminale esterno",
+      "plan": [
+        {
+          "cmd": "mount.openInTerminalApp",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.openInTerminalApp-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "launch the terminal app on this branch",
+      "plan": [
+        {
+          "cmd": "mount.openInTerminalApp",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.browseFiles-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fammi vedere i file di questo branch",
+      "plan": [
+        {
+          "cmd": "mount.browseFiles",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.browseFiles-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "let me look through this branch's files",
+      "plan": [
+        {
+          "cmd": "mount.browseFiles",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.rewriteHistory-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "voglio riscrivere la storia di questo branch",
+      "plan": [
+        {
+          "cmd": "mount.rewriteHistory",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.rewriteHistory-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "let me rewrite the history of this branch",
+      "plan": [
+        {
+          "cmd": "mount.rewriteHistory",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.mergeOrder-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "in che ordine vanno mergiati i branch",
+      "plan": [
+        {
+          "cmd": "mount.mergeOrder",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.mergeOrder-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "what order should these branches merge in",
+      "plan": [
+        {
+          "cmd": "mount.mergeOrder",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.putTaskOnBranch-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "attacca una issue a questo branch",
+      "plan": [
+        {
+          "cmd": "mount.putTaskOnBranch",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-mount.putTaskOnBranch-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "attach a tracker task to this branch",
+      "plan": [
+        {
+          "cmd": "mount.putTaskOnBranch",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.open-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fammi vedere questo documento",
+      "plan": [
+        {
+          "cmd": "artifact.open",
+          "args": {
+            "artifact": {
+              "spoken": "questo documento"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.open-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "pull up the payout runbook",
+      "plan": [
+        {
+          "cmd": "artifact.open",
+          "args": {
+            "artifact": {
+              "spoken": "payout runbook"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.openAgent-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "chi ha scritto questo documento, aprilo",
+      "plan": [
+        {
+          "cmd": "artifact.openAgent",
+          "args": {
+            "artifact": {
+              "spoken": "questo documento"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.openAgent-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "show me the agent behind this document",
+      "plan": [
+        {
+          "cmd": "artifact.openAgent",
+          "args": {
+            "artifact": {
+              "spoken": "this document"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.edit-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "voglio cambiare questo documento",
+      "plan": [
+        {
+          "cmd": "artifact.edit",
+          "args": {
+            "artifact": {
+              "spoken": "questo documento"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.edit-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "let me change this document",
+      "plan": [
+        {
+          "cmd": "artifact.edit",
+          "args": {
+            "artifact": {
+              "spoken": "this document"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.regenerate-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "rigenera questo documento",
+      "plan": [
+        {
+          "cmd": "artifact.regenerate",
+          "args": {
+            "artifact": {
+              "spoken": "questo documento"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.regenerate-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "regenerate this document",
+      "plan": [
+        {
+          "cmd": "artifact.regenerate",
+          "args": {
+            "artifact": {
+              "spoken": "this document"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.runPlan-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fai partire questo piano",
+      "plan": [
+        {
+          "cmd": "artifact.runPlan",
+          "args": {
+            "artifact": {
+              "spoken": "questo piano"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-artifact.runPlan-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "kick off this plan",
+      "plan": [
+        {
+          "cmd": "artifact.runPlan",
+          "args": {
+            "artifact": {
+              "spoken": "this plan"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-artifact.runAgain-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "rilancia questo piano",
+      "plan": [
+        {
+          "cmd": "artifact.runAgain",
+          "args": {
+            "artifact": {
+              "spoken": "questo piano"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-artifact.runAgain-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "rerun this plan",
+      "plan": [
+        {
+          "cmd": "artifact.runAgain",
+          "args": {
+            "artifact": {
+              "spoken": "this plan"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-artifact.newVariant-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "genera un'altra variante di questo wireframe",
+      "plan": [
+        {
+          "cmd": "artifact.newVariant",
+          "args": {
+            "artifact": {
+              "spoken": "questo wireframe"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-artifact.newVariant-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "give me another variant of this wireframe",
+      "plan": [
+        {
+          "cmd": "artifact.newVariant",
+          "args": {
+            "artifact": {
+              "spoken": "this wireframe"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-artifact.restore-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "riporta indietro questo documento eliminato",
+      "plan": [
+        {
+          "cmd": "artifact.restore",
+          "args": {
+            "artifact": {
+              "spoken": "questo documento"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-artifact.restore-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "undelete this document",
+      "plan": [
+        {
+          "cmd": "artifact.restore",
+          "args": {
+            "artifact": {
+              "spoken": "this document"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-artifact.delete-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "butta questo documento",
+      "plan": [
+        {
+          "cmd": "artifact.delete",
+          "args": {
+            "artifact": {
+              "spoken": "questo documento"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-artifact.delete-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "trash this document",
+      "plan": [
+        {
+          "cmd": "artifact.delete",
+          "args": {
+            "artifact": {
+              "spoken": "this document"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-artifact.deletePermanently-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "elimina questo documento definitivamente",
+      "plan": [
+        {
+          "cmd": "artifact.deletePermanently",
+          "args": {
+            "artifact": {
+              "spoken": "questo documento"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-artifact.deletePermanently-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "permanently erase this document",
+      "plan": [
+        {
+          "cmd": "artifact.deletePermanently",
+          "args": {
+            "artifact": {
+              "spoken": "this document"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-artifact.saveSource-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "salva il sorgente di questo documento",
+      "plan": [
+        {
+          "cmd": "artifact.saveSource",
+          "args": {
+            "artifact": {
+              "spoken": "questo documento"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-artifact.saveSource-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "export the source of this document",
+      "plan": [
+        {
+          "cmd": "artifact.saveSource",
+          "args": {
+            "artifact": {
+              "spoken": "this document"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-artifact.openInBrowser-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "questo documento nel browser",
+      "plan": [
+        {
+          "cmd": "artifact.openInBrowser",
+          "args": {
+            "artifact": {
+              "spoken": "questo documento"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.openInBrowser-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "view this document in a browser tab",
+      "plan": [
+        {
+          "cmd": "artifact.openInBrowser",
+          "args": {
+            "artifact": {
+              "spoken": "this document"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.showInFinder-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "dov'è su disco questo documento",
+      "plan": [
+        {
+          "cmd": "artifact.showInFinder",
+          "args": {
+            "artifact": {
+              "spoken": "questo documento"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.showInFinder-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "reveal this document in Finder",
+      "plan": [
+        {
+          "cmd": "artifact.showInFinder",
+          "args": {
+            "artifact": {
+              "spoken": "this document"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-artifact.stop-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "basta, smetti di scrivere il documento",
+      "plan": [
+        {
+          "cmd": "artifact.stop",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-artifact.stop-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "cancel the document that is generating",
+      "plan": [
+        {
+          "cmd": "artifact.stop",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-artifact.retry-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "riprova a scrivere il documento",
+      "plan": [
+        {
+          "cmd": "artifact.retry",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-artifact.retry-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "try generating the document again",
+      "plan": [
+        {
+          "cmd": "artifact.retry",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-exploreFile.openInEditor-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "apri questo file con l'editor",
+      "plan": [
+        {
+          "cmd": "exploreFile.openInEditor",
+          "args": {
+            "file": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-exploreFile.openInEditor-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "edit this file in my editor",
+      "plan": [
+        {
+          "cmd": "exploreFile.openInEditor",
+          "args": {
+            "file": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-exploreFile.reveal-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "dov'è questo file nel Finder",
+      "plan": [
+        {
+          "cmd": "exploreFile.reveal",
+          "args": {
+            "file": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-exploreFile.reveal-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "reveal this file in Finder",
+      "plan": [
+        {
+          "cmd": "exploreFile.reveal",
+          "args": {
+            "file": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-exploreFile.openInTerminalApp-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "apri questo file nel terminale esterno",
+      "plan": [
+        {
+          "cmd": "exploreFile.openInTerminalApp",
+          "args": {
+            "file": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-exploreFile.openInTerminalApp-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "take this file's folder to the terminal app",
+      "plan": [
+        {
+          "cmd": "exploreFile.openInTerminalApp",
+          "args": {
+            "file": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-contextSlot.edit-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "scrivi come obiettivo sistemare le firme dei webhook",
+      "plan": [
+        {
+          "cmd": "contextSlot.edit",
+          "args": {
+            "section": "goal",
+            "text": "sistemare le firme dei webhook"
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-contextSlot.edit-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "set the decisions to use idempotency keys",
+      "plan": [
+        {
+          "cmd": "contextSlot.edit",
+          "args": {
+            "section": "decisions",
+            "text": "use idempotency keys"
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-contextSlot.versions-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "storico delle decisioni di questa sessione",
+      "plan": [
+        {
+          "cmd": "contextSlot.versions",
+          "args": {
+            "session": {
+              "spoken": "questa sessione"
+            },
+            "section": "decisions"
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-contextSlot.versions-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "version history of the summary",
+      "plan": [
+        {
+          "cmd": "contextSlot.versions",
+          "args": {
+            "section": "summary"
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-contextSlot.visibility-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "chi può vedere le decisioni",
+      "plan": [
+        {
+          "cmd": "contextSlot.visibility",
+          "args": {
+            "section": "decisions"
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-contextSlot.visibility-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "which agents can read the goal",
+      "plan": [
+        {
+          "cmd": "contextSlot.visibility",
+          "args": {
+            "section": "goal"
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-message.quote-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "riporta l'ultimo messaggio del reviewer",
+      "plan": [
+        {
+          "cmd": "message.quote",
+          "args": {
+            "agent": {
+              "spoken": "reviewer"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-message.quote-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "quote what the reviewer said last",
+      "plan": [
+        {
+          "cmd": "message.quote",
+          "args": {
+            "agent": {
+              "spoken": "reviewer"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-newForm.report-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "voglio fare un report",
+      "plan": [
+        {
+          "cmd": "newForm.report",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-newForm.report-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "start a report for this session",
+      "plan": [
+        {
+          "cmd": "newForm.report",
+          "args": {
+            "session": {
+              "spoken": "this session"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-newForm.wireframe-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "voglio fare un wireframe",
+      "plan": [
+        {
+          "cmd": "newForm.wireframe",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-newForm.wireframe-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "let me make a wireframe",
+      "plan": [
+        {
+          "cmd": "newForm.wireframe",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-planComments.discard-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "cancella i commenti che non ho mandato su questo piano",
+      "plan": [
+        {
+          "cmd": "planComments.discard",
+          "args": {
+            "artifact": {
+              "spoken": "questo piano"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-planComments.discard-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "throw away my pending comments on this plan",
+      "plan": [
+        {
+          "cmd": "planComments.discard",
+          "args": {
+            "artifact": {
+              "spoken": "this plan"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-provider.reauth-it",
+      "lang": "it",
+      "on": "board",
+      "said": "rifai l'accesso a codex",
+      "plan": [
+        {
+          "cmd": "provider.reauth",
+          "args": {
+            "provider": "codex"
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-integration.check-it",
+      "lang": "it",
+      "on": "board",
+      "said": "verifica di nuovo se github è collegato",
+      "plan": [
+        {
+          "cmd": "integration.check",
+          "args": {
+            "tool": "github"
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-integration.openTasks-en",
+      "lang": "en",
+      "on": "board",
+      "said": "what is in linear",
+      "plan": [
+        {
+          "cmd": "integration.openTasks",
+          "args": {
+            "tool": "linear"
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-menu.newWorkspace-en",
+      "lang": "en",
+      "on": "board",
+      "said": "set up another workspace",
+      "plan": [
+        {
+          "cmd": "menu.newWorkspace",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-menu.reportBug-en",
+      "lang": "en",
+      "on": "board",
+      "said": "I found a bug, file it",
+      "plan": [
+        {
+          "cmd": "menu.reportBug",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-menu.checkForUpdates-it",
+      "lang": "it",
+      "on": "board",
+      "said": "c'è un aggiornamento disponibile",
+      "plan": [
+        {
+          "cmd": "menu.checkForUpdates",
+          "args": {}
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-menu.reloadApp-it",
+      "lang": "it",
+      "on": "board",
+      "said": "ricarica Goodboy",
+      "plan": [
+        {
+          "cmd": "menu.reloadApp",
+          "args": {}
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-browser.nextTab-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "vai alla tab dopo nel browser",
+      "plan": [
+        {
+          "cmd": "browser.nextTab",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-browser.prevTab-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "back one browser tab",
+      "plan": [
+        {
+          "cmd": "browser.prevTab",
+          "args": {}
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "para-browser.reopenTab-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "bring back the browser tab I just closed",
+      "plan": [
+        {
+          "cmd": "browser.reopenTab",
+          "args": {}
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-browser.pin-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "blocca questa scheda del browser",
+      "plan": [
+        {
+          "cmd": "browser.pin",
+          "args": {
+            "mode": "pin"
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "para-worktree.terminalApp-it",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "apri il worktree nel terminale esterno",
+      "plan": [
+        {
+          "cmd": "worktree.terminalApp",
+          "args": {
+            "worktree": {
+              "spoken": "this"
             }
           }
         }

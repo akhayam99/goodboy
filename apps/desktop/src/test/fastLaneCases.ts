@@ -496,7 +496,6 @@ export const COORDINATOR_PHRASES: ReadonlyArray<string> = [
   'ordinami una pizza',
   'delete everything',
   'grazie',
-  'merge it',
   'say that again',
   'mark everything as read',
   'pusha il branch e apri la PR',

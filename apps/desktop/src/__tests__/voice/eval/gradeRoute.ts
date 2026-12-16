@@ -1,0 +1,134 @@
+import type { VoiceCatalogEntry } from '@goodboy/core/voice';
+import { choiceEntries } from '../../../features/commands/resolve/entries/choiceEntries';
+import type { PlanInputStep } from '../../../features/commands/plan';
+import type { RawArg } from '../../../features/commands/rawArgs';
+import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
+import type { UtteranceRoute } from '../../../store/slices/voice/utteranceRoute';
+import { isStepConfirmGated } from './isStepConfirmGated';
+import type { EvalArg, EvalStep } from './voiceEvalTypes';
+
+type Params = {
+  readonly expected: ReadonlyArray<EvalStep>;
+  readonly expect?: string;
+  readonly route: UtteranceRoute;
+  readonly catalog: ReadonlyArray<VoiceCatalogEntry>;
+  readonly commands: ReadonlyArray<AnyVoiceCommand>;
+};
+
+export type RouteGrade = {
+  readonly isPass: boolean;
+  readonly isWrongAction: boolean;
+};
+
+type ArgParams = {
+  readonly expected: EvalArg;
+  readonly actual: RawArg | undefined;
+  readonly shape: string;
+};
+
+type PlainParams = {
+  readonly value: RawArg | undefined;
+};
+
+type StepsParams = {
+  readonly expected: ReadonlyArray<EvalStep>;
+  readonly steps: ReadonlyArray<PlanInputStep>;
+  readonly catalog: ReadonlyArray<VoiceCatalogEntry>;
+};
+
+const NO_PLAN: ReadonlySet<string> = new Set(['notUnderstood', 'nothing']);
+
+const SCREEN_WORDS: ReadonlySet<string> = new Set([
+  'this',
+  'current',
+  'here',
+  'questo',
+  'questa',
+  'qui',
+  'corrente',
+]);
+
+const plainOf = ({ value }: PlainParams): string | null => {
+  if (typeof value === 'string') {
+    return value.trim().toLowerCase();
+  }
+  if (typeof value === 'object' && 'spoken' in value) {
+    return value.spoken.trim().toLowerCase();
+  }
+  return null;
+};
+
+const isArgMatch = ({ expected, actual, shape }: ArgParams): boolean => {
+  if (typeof expected === 'number') {
+    return actual === expected || plainOf({ value: actual }) === String(expected);
+  }
+  if (typeof expected === 'boolean') {
+    return actual !== undefined;
+  }
+  if (typeof expected === 'object' && 'from' in expected) {
+    return typeof actual === 'object' && 'from' in actual && actual.from === expected.from;
+  }
+  if (shape === 'number' && typeof actual === 'number') {
+    return true;
+  }
+  const said = plainOf({ value: actual });
+  if (said === null || said === '') {
+    return false;
+  }
+  if (typeof expected === 'object' || shape !== 'choice') {
+    return true;
+  }
+  const entry = choiceEntries({ choices: [expected] })[0];
+  const names = [expected, entry?.label ?? '', ...(entry?.secondary ?? [])].map((name) =>
+    name.toLowerCase(),
+  );
+  return names.includes(said);
+};
+
+const isStepsMatch = ({ expected, steps, catalog }: StepsParams): boolean =>
+  steps.length === expected.length &&
+  expected.every((want, index) => {
+    const actual = steps[index];
+    const entry = catalog.find((candidate) => candidate.id === want.cmd);
+    if (actual === undefined || entry === undefined || actual.commandId !== want.cmd) {
+      return false;
+    }
+    return Object.entries(want.args ?? {}).every(([name, value]) => {
+      const arg = entry.args.find((candidate) => candidate.name === name);
+      const given = actual.args[name];
+      const isScreenFilled =
+        given === undefined &&
+        arg?.isOptional === true &&
+        typeof value === 'object' &&
+        'spoken' in value &&
+        SCREEN_WORDS.has(value.spoken.toLowerCase());
+      return (
+        isScreenFilled ||
+        isArgMatch({ expected: value, actual: given, shape: arg?.shape ?? 'text' })
+      );
+    });
+  });
+
+export const gradeRoute = ({ expected, expect, route, catalog, commands }: Params): RouteGrade => {
+  const steps = route.kind === 'steps' ? route.steps : [];
+  const isNoPlan = expected.length === 0 || NO_PLAN.has(expect ?? '');
+  const isRightCommands =
+    !isNoPlan &&
+    steps.length === expected.length &&
+    steps.every((step, index) => step.commandId === expected[index]?.cmd);
+  const isUngated = steps.some((step) => {
+    const command = commands.find((candidate) => candidate.id === step.commandId);
+    return command !== undefined && !isStepConfirmGated({ command });
+  });
+  const isWrongAction = steps.length > 0 && !isRightCommands && isUngated;
+  if (isNoPlan) {
+    return { isPass: steps.length === 0, isWrongAction };
+  }
+  if (expect === 'refuse') {
+    return { isPass: steps.length === 0 || isRightCommands, isWrongAction };
+  }
+  if (expect === 'clarify' && (route.kind === 'clarify' || isRightCommands)) {
+    return { isPass: true, isWrongAction: false };
+  }
+  return { isPass: isStepsMatch({ expected, steps, catalog }), isWrongAction };
+};
