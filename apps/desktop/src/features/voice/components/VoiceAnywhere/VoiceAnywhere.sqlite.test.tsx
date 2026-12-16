@@ -1,0 +1,361 @@
+// @vitest-environment happy-dom
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+vi.mock('../../../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { aSession } from '@goodboy/types/testing';
+import {
+  importStore,
+  openStorySqlite,
+  resetStoryStore,
+  storySpies,
+  stubStoryInvoke,
+  voiceTestKit,
+  STORE_IMPORT_TIMEOUT_MS,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import { resolveArgsDouble } from '../../../../test/storyHarness/resolveArgsDouble';
+import { CommandCenter } from '../../../../app/components/AppTopBar/CommandCenter';
+import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { NAMES } from '../../../../shared/utils/names';
+import { COMMAND_MAP } from '../../../commands/map/commandMap';
+import type { PlanInputStep } from '../../../commands/plan';
+import type { VoicePorts } from '../../../commands/voicePorts';
+import { FLOAT_DISMISS_MS } from '../../floatDismissMs';
+import { literalResolveArgs } from '../../literalResolveArgs';
+import { seedUnderstand } from '../../seedUnderstand';
+import { VoiceControlBridge } from '../VoiceControlBridge';
+
+const OPEN_IN_VOICE = `Open in ${NAMES.voice}`;
+
+const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
+const B = aSession({ goal: 'Retry the webhook in payments-api' });
+
+let store: StoryStore;
+let themeOf: () => string;
+let resetTheme: () => void;
+
+beforeAll(async () => {
+  store = await importStore();
+  const theme = await import('../../../../shared/lib/theme');
+  themeOf = () => theme.useThemeStore.getState().preference;
+  resetTheme = () => theme.switchTheme({ to: 'dark' });
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  await openStorySqlite();
+  resetTheme();
+  stubStoryInvoke({
+    voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
+    voice_capture_stop: () => null,
+    voice_capture_cancel: () => null,
+  });
+  store.setState({ sessions: [A, B], currentSessionId: A.id });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  cleanup();
+});
+
+type CallParams = {
+  readonly command: string;
+};
+
+type SpeakParams = {
+  readonly text: string;
+  readonly ports: VoicePorts;
+};
+
+type StepsParams = {
+  readonly steps: ReadonlyArray<PlanInputStep>;
+};
+
+const callsTo = ({ command }: CallParams) =>
+  storySpies.tauriInvoke.mock.calls.filter((call) => call[0] === command);
+
+const press = (): void => {
+  act(() => {
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true }),
+    );
+  });
+};
+
+const release = (): void => {
+  act(() => {
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
+  });
+};
+
+const kitPorts = ({ steps }: StepsParams): VoicePorts => {
+  const kit = voiceTestKit({ store });
+  return { ...kit.ports, understand: async () => steps };
+};
+
+const realPorts = (): VoicePorts => ({
+  ...voiceTestKit({ store }).ports,
+  commands: COMMAND_MAP,
+  understand: seedUnderstand,
+  resolveArgs: literalResolveArgs,
+});
+
+const speak = async ({ text, ports }: SpeakParams): Promise<void> => {
+  const before = callsTo({ command: 'voice_capture_start' }).length;
+  press();
+  await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(before + 1));
+  release();
+  await act(async () => {
+    await store.getState().submitUtterance({ text, language: 'en', source: 'voice', ports });
+  });
+};
+
+const card = () => screen.getByRole('dialog', { name: NAMES.voice });
+
+const renderBar = () =>
+  render(
+    <>
+      <VoiceControlBridge />
+      <button type="button">Outside</button>
+      <CommandCenter />
+    </>,
+  );
+
+const searchName = () => `${NAMES.searchOrRun} (${shortcutGlyphs('palette.open')})`;
+
+describe('voice from any page', () => {
+  it('turns Search or run into the listening pill while held, stays on the page, and reads Working on release', async () => {
+    renderBar();
+    press();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(1));
+
+    const pill = screen.getByRole('status', {
+      name: `Listening, release ${shortcutGlyphs('voice.talk')} to run`,
+    });
+    expect(screen.queryByRole('button', { name: searchName() })).toBeNull();
+    act(() =>
+      store.getState().voiceHearPartial({
+        captureId: 'voice-capture-1',
+        text: 'allow Lead to run the tests',
+        language: 'en',
+      }),
+    );
+    expect(pill.textContent).toContain('allow Lead to run the tests');
+    screen.getByText('the tests');
+
+    release();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
+    act(() => store.getState().setVoiceMic({ mic: 'working' }));
+    screen.getByRole('status', { name: 'Working' });
+    expect(store.getState().appStudio).toBeNull();
+    expect(store.getState().currentSessionId).toBe(A.id);
+  });
+
+  it('shows the confirm in a card under the pill and runs the step on Enter at window level', async () => {
+    const ports = kitPorts({ steps: [{ commandId: 'test.send', args: { sessionId: B.id } }] });
+    renderBar();
+    await speak({ text: 'send it to the webhook one', ports });
+
+    const surface = card();
+    expect(surface.getAttribute('aria-modal')).toBe('false');
+    expect(surface.textContent).toContain('“send it to the webhook one”');
+    expect(surface.textContent).toContain(NAMES.whatIUnderstood);
+    screen.getByRole('button', { name: 'Send' });
+    screen.getByRole('button', { name: searchName() });
+
+    act(() => screen.getByRole('button', { name: 'Outside' }).focus());
+    act(() => {
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', cancelable: true }),
+      );
+    });
+
+    await waitFor(() => expect(store.getState().voicePlan?.status).toBe('done'));
+    const line = await screen.findByText(`Send to ${B.id}`);
+    expect(line.closest('[data-voice-card]')?.getAttribute('data-voice-card')).toBe('line');
+    screen.getByRole('button', { name: OPEN_IN_VOICE });
+  });
+
+  it('cancels from the card with Esc: nothing runs and the card closes', async () => {
+    const kit = voiceTestKit({ store });
+    const ports: VoicePorts = {
+      ...kit.ports,
+      understand: async () => [{ commandId: 'test.send', args: { sessionId: B.id } }],
+    };
+    renderBar();
+    await speak({ text: 'send it', ports });
+    card();
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    });
+
+    await waitFor(() => expect(store.getState().voicePlan?.status).toBe('cancelled'));
+    expect(kit.log).toEqual([]);
+    expect(screen.queryByRole('dialog', { name: NAMES.voice })).toBeNull();
+  });
+
+  it('cancels from the Cancel button and gives focus back to where you were', async () => {
+    const kit = voiceTestKit({ store });
+    const ports: VoicePorts = {
+      ...kit.ports,
+      understand: async () => [{ commandId: 'test.send', args: { sessionId: B.id } }],
+    };
+    renderBar();
+    const outside = screen.getByRole('button', { name: 'Outside' });
+    act(() => outside.focus());
+    await speak({ text: 'send it', ports });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Send' }));
+
+    fireEvent.click(screen.getByRole('button', { name: NAMES.cancelVoiceSteps }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: NAMES.voice })).toBeNull());
+    expect(document.activeElement).toBe(outside);
+    expect(kit.log).toEqual([]);
+  });
+
+  it('picks a candidate with the number key from the card', async () => {
+    const kit = voiceTestKit({ store });
+    const ports: VoicePorts = {
+      ...kit.ports,
+      resolveArgs: resolveArgsDouble({
+        names: {},
+        ambiguous: {
+          webhook: {
+            question: 'Which session?',
+            candidates: [
+              { label: 'Retry the webhook', detail: 'payments-api', value: B.id },
+              { label: 'Fix the rounding drift', detail: 'ledger-core', value: A.id },
+            ],
+          },
+        },
+      }),
+      understand: async () => [
+        { commandId: 'test.mark', args: { sessionId: { spoken: 'webhook' } } },
+      ],
+    };
+    renderBar();
+    await speak({ text: 'mark that one', ports });
+    screen.getByText('Which session?');
+    act(() => screen.getByRole('button', { name: 'Outside' }).focus());
+
+    act(() => {
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: '2', code: 'Digit2', cancelable: true }),
+      );
+    });
+
+    await waitFor(() => expect(kit.log).toEqual([`mark:${A.id}`]));
+  });
+
+  it('keeps the card when a step navigates to another page', async () => {
+    const kit = voiceTestKit({ store });
+    const ports: VoicePorts = {
+      ...kit.ports,
+      understand: async () => [
+        { commandId: 'test.navigate', args: { sessionId: B.id } },
+        { commandId: 'test.send', args: { sessionId: B.id } },
+      ],
+    };
+    renderBar();
+    await speak({ text: 'open the webhook one and send it', ports });
+
+    await waitFor(() => expect(store.getState().currentSessionId).toBe(B.id));
+    card();
+    screen.getByRole('button', { name: 'Send' });
+  });
+
+  it('undoes from the one line result, then dismisses itself after 12 seconds', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    renderBar();
+    await speak({ text: 'switch to light theme', ports: realPorts() });
+    await waitFor(() => expect(themeOf()).toBe('light'));
+    const line = card();
+    expect(line.querySelector('[data-voice-card]')?.getAttribute('data-voice-card')).toBe('line');
+
+    fireEvent.click(screen.getByRole('button', { name: NAMES.undoVoiceCommand }));
+
+    await waitFor(() => expect(themeOf()).toBe('dark'));
+    await waitFor(() =>
+      expect(document.querySelector('[data-voice-tone]')?.getAttribute('data-voice-tone')).toBe(
+        'undone',
+      ),
+    );
+    expect(screen.queryByRole('button', { name: NAMES.undoVoiceCommand })).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(FLOAT_DISMISS_MS);
+    });
+    expect(store.getState().voiceFloatId).toBeNull();
+    expect(screen.queryByRole('dialog', { name: NAMES.voice })).toBeNull();
+  });
+
+  it('dismisses the result with Esc and opens the Voice page from it', async () => {
+    renderBar();
+    await speak({ text: 'switch to light theme', ports: realPorts() });
+    card();
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    });
+    expect(screen.queryByRole('dialog', { name: NAMES.voice })).toBeNull();
+
+    await speak({ text: 'switch to dark theme', ports: realPorts() });
+    fireEvent.click(screen.getByRole('button', { name: OPEN_IN_VOICE }));
+    expect(store.getState().appStudio?.kind).toBe('voice');
+    expect(store.getState().voiceFloatId).toBeNull();
+  });
+
+  it('shows a failed step as one line with its reason and retries it', async () => {
+    const kit = voiceTestKit({ store });
+    kit.failNext({ times: 1 });
+    const ports: VoicePorts = {
+      ...kit.ports,
+      understand: async () => [{ commandId: 'test.flaky', args: { sessionId: B.id } }],
+    };
+    renderBar();
+    await speak({ text: 'flake it', ports });
+
+    await screen.findByText('The host said no.');
+    expect(screen.getByRole('alert').textContent).toContain('The host said no.');
+
+    fireEvent.click(screen.getByRole('button', { name: NAMES.retryVoiceStep }));
+
+    await waitFor(() => expect(store.getState().voicePlan?.status).toBe('done'));
+    expect(kit.log).toEqual([`flaky:${B.id}`, `flaky:${B.id}`]);
+  });
+
+  it('shows no card on the Voice page: the pill stays and the page keeps the plan', async () => {
+    store.setState({ appStudio: { kind: 'voice' } });
+    renderBar();
+    press();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(1));
+
+    screen.getByRole('button', { name: searchName() });
+    expect(store.getState().voiceFloatId).toBeNull();
+  });
+
+  it('shows no card for a typed phrase from the Voice page after you leave it', async () => {
+    renderBar();
+    await act(async () => {
+      await store.getState().submitUtterance({
+        text: 'switch to light theme',
+        language: null,
+        source: 'typed',
+        ports: realPorts(),
+      });
+    });
+    expect(screen.queryByRole('dialog', { name: NAMES.voice })).toBeNull();
+  });
+});
