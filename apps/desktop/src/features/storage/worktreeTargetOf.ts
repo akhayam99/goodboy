@@ -46,7 +46,13 @@ export const worktreeTargetOf = ({ state, path, now }: Params): WorktreeActionTa
             paths: [folder.path],
             mode: folderRemoveCopyOf({ folder, intent }).mode,
           })
-          .then(() => undefined),
+          .then((summary) => {
+            const refused = summary.kept[0];
+            if (refused === undefined || refused.kind === 'removed') {
+              return;
+            }
+            throw new Error(refused.message ?? 'The folder was kept.');
+          }),
       onLearn: () => openGuideChapter({ id: 'words' }),
     },
   };

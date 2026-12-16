@@ -134,6 +134,34 @@ describe('worktree.remove', () => {
     expect(removeStorageFolders).toHaveBeenCalledWith({ paths: [PATH], mode: 'safe' });
   });
 
+  it('fails the step with the reason when the folder is kept, and removes it on the retry', async () => {
+    const refused: StorageRemovalSummary = {
+      ...SUMMARY,
+      removed: 0,
+      freedBytes: 0,
+      kept: [{ kind: 'failed', path: PATH, message: 'the folder is locked by another app' }],
+    };
+    store.setState({ removeStorageFolders: vi.fn(async () => refused) });
+    await runStep({ step: removeStep });
+
+    await store.getState().confirmStep({ planId: livePlanId(), stepIndex: 0 });
+
+    const failed = store.getState().voicePlan?.steps[0];
+    expect(failed?.status).toBe('failed');
+    expect(failed?.reason).toBe("Couldn't remove the folder of hl/feat-rates.");
+
+    const removeStorageFolders = vi.fn(async () => SUMMARY);
+    store.setState({ removeStorageFolders });
+    await store.getState().retryStep({ planId: livePlanId(), stepIndex: 0 });
+    const retried = store.getState().voicePlan?.steps[0];
+    if (retried?.pending?.kind === 'confirm') {
+      await store.getState().confirmStep({ planId: livePlanId(), stepIndex: 0 });
+    }
+
+    expect(removeStorageFolders).toHaveBeenCalledTimes(1);
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+
   it('a cancel removes nothing', async () => {
     const removeStorageFolders = vi.fn(async () => SUMMARY);
     store.setState({ removeStorageFolders });
