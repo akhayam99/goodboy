@@ -55,7 +55,7 @@ describe('a card dropped into the dock', () => {
 });
 
 const PAGE = { x: 0, y: 0, width: 800, height: 700 };
-const EMPTY_FOOT: DockFoot = { page: PAGE, region: null, cells: [], height: 280 };
+const EMPTY_FOOT: DockFoot = { page: PAGE, region: null, cells: [], height: 280, stageCells: 1 };
 
 const shared = (overrides: Partial<DockZoneShared> = {}): DockZoneShared => ({
   dragKey: 'pull-request',
