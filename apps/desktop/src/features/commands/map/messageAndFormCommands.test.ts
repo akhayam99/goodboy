@@ -111,7 +111,7 @@ const runStep = async ({ step }: RunParams) => {
 
 const planId = (): string => store.getState().voicePlan?.id ?? '';
 
-describe('message.quote and message.openAgent', () => {
+describe('message.quote', () => {
   it("quotes the named agent's last reply into its draft", async () => {
     const step = await runStep({ step: { commandId: 'message.quote', args: { agent: AGENT_ID } } });
 
@@ -119,15 +119,6 @@ describe('message.quote and message.openAgent', () => {
     expect(store.getState().agentDraft[AGENT_ID]).toBe(
       '> The guard runs before the transaction opens.\n\n',
     );
-  });
-
-  it('opens the named agent', async () => {
-    const navigate = vi.fn();
-    store.setState({ navigate });
-
-    await runStep({ step: { commandId: 'message.openAgent', args: { agent: AGENT_ID } } });
-
-    expect(navigate).toHaveBeenCalledTimes(1);
   });
 });
 

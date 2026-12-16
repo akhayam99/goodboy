@@ -37,6 +37,7 @@
   "action:meeting.copy": "copies text to the clipboard, nothing to say aloud",
   "action:message.copy": "copies text to the clipboard, nothing to say aloud",
   "action:message.copyMarkdown": "copies text to the clipboard, nothing to say aloud",
+  "action:message.openAgent": "covered by agent.open",
   "action:mount.copyBranch": "copies text to the clipboard, nothing to say aloud",
   "action:mount.copyPath": "copies text to the clipboard, nothing to say aloud",
   "action:mount.scripts": "opens a form, covered by script.run",

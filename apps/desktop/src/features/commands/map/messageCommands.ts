@@ -19,9 +19,9 @@ type TargetParams = {
 };
 
 type Params = {
-  readonly actionId: 'message.openAgent' | 'message.quote';
+  readonly actionId: 'message.quote';
   readonly verb: string;
-  readonly effect: 'navigate' | 'write';
+  readonly effect: 'write';
   readonly phrases: CommandPhrases;
 };
 
@@ -54,15 +54,6 @@ const messageCommand = ({ actionId, verb, effect, phrases }: Params): AnyVoiceCo
   });
 
 export const MESSAGE_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
-  messageCommand({
-    actionId: 'message.openAgent',
-    verb: 'Open',
-    effect: 'navigate',
-    phrases: {
-      it: ["apri l'implementer", 'vai dal reviewer'],
-      en: ['open the implementer', 'go to the reviewer'],
-    },
-  }),
   messageCommand({
     actionId: 'message.quote',
     verb: 'Quote the last reply of',
