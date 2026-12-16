@@ -66,10 +66,14 @@ Ask Goodboy about your work and it answers in one short card.
 - The card starts with the answer in one sentence, such as "2 of 3 checks passed, 1 still running". Up to four facts sit under it, such as the review state or whether it can merge.
 - A list answer shows up to five rows. Click a row to open it. **Open** opens what the answer is about.
 - A question never asks you to confirm and has nothing to undo. It reads only what Goodboy already has on screen or fetched before.
-- When the pull request data is a few minutes old, the card says **As of** with its age, and **Refresh** reads it again. When the refresh fails, the old answer stays with the reason.
-- A name can be said in any language. Goodboy matches it against session, workflow and meeting titles, and asks which one when two fit. When nothing fits, it says so.
+- When the data is a few minutes old, the card says **As of** with its age, and **Refresh** reads it again. When the refresh fails, the old answer stays with the reason.
+- A name can be said in any language. Goodboy matches it against session, workflow and meeting titles, tracker tasks and pull requests, and asks which one when two fit. When nothing fits, it says so.
+- A task, its session and its pull request answer as one card: the stage, the pull request with its checks, and the next step.
 - The answer joins **Earlier** and the conversation, so "open it" opens what you just asked about.
-- **My open tasks** counts the sessions on the board and the new tasks waiting in Tasks.
+- **My open tasks** counts the sessions on the board and the tracker tasks assigned to you, one line per tool, newest first.
+- **What needs me** also lists the pull requests waiting on your review.
+- **Is the open PR green** also reads your own open pull request from Tasks.
+- Tracker data is what Tasks last fetched. A tool that was not read yet does not show.
 
 ### Confirm and undo
 
@@ -109,6 +113,7 @@ This part is for contributors and agents who change the feature.
 - Live eval: `voiceCoordinatorEval.live.test.ts` runs an eval set through the real provider CLI on the cheap model only when `VOICE_EVAL_FILE` points to it, so CI skips it. It prints the pass rate, confirm intents planned without a confirm step and invented ids.
 - Conversation: the `voice_threads` table through `@goodboy/db/voice-thread`, held as `voiceThread` in the voice slice. `threadActions` has `loadVoiceThread`, `recordVoiceTurn` (answers use it too), `startVoiceTopic` and `foldVoiceThread`, run one after another, state set after the save. `notePlanTurn` adds a finished plan with refs from `ports.focusOf` (`focusRefsOfPlan`). `resolveObjectArg` reads `focusValueOf` after the plan's own outcomes and before the screen, and marks `fromEarlier`. `voiceContextOf` feeds `buildVoicePrompt`. `foldVoiceSummary` in core folds turns past six (latest only, a quiet warning on failure, retried on the next turn). `voice.newTopic` is a control. Tests: `voiceThread.sqlite.test.ts`, `TalkingAbout.sqlite.test.tsx`, `foldVoiceSummary.test.ts`.
 - Answers: `ask.*` commands in `features/commands/map/ask*.ts` (`askCommand`: risk read, undo none) return an `Answer` on the step outcome, built in `features/commands/answers/` from store data only (`pullRequestReadOf` over `checksRollup`, `boardByStageOf`, `needsYouOf`, `sumSessionCost`). The `thing` arg resolves through `resolveThingArg`, scoring the spoken words and the `gloss` arg. `AnswerCard` renders it in `PlanStepItem` and in `FloatAnswer` (the `answer` kind of `floatViewOf`). `refreshAnswer` refetches the PR with a latest-only claim and keeps the old answer on failure (`voiceAnswerRefresh`). `answerTargetsOf` gives the targets; the primary one is the step's `touched`, so it joins the focus. The palette puts **Ask Goodboy** first when `isAnswerablePhrase` finds an `ask.*` pattern. Tests: `voiceAsk.test.ts`, `matchFastLane.test.ts`, `voicePhrase.sqlite.test.tsx`, the `voice-answer-*` scenes.
+- Tracker answers: they read `trackerSources` in the taskArrivals slice. `useNoteTrackerFetches` in `useInboxRecords` writes a source when its read finishes. `workLinksOf` joins a task, its session and its pull request. `linkedWorkAnswerOf` and `nextStepOf` build the card. A `tracker` refresh runs `refreshTrackerItems`: `retryTaskFeed`, then it waits for every source. Tests: `voiceAskTracker.test.ts`, `trackerSources.test.ts`.
 - Undo: `registerUndo` wraps the stack entry so ⌘Z and the row Undo both mark the step through `markStepsUndone`. A row whose undo id left the stack never falls back to its inverse in the same session.
 - History: the `voice_history` table, read and written only by `@goodboy/db/voice-history`, one row per phrase with its steps and their inverse calls. No audio is stored. See [voice commands](../architecture/voice-commands.md).
 - Tests: `VoicePage.sqlite.test.tsx`, `hearTranscript.sqlite.test.ts`, `voiceHistory.sqlite.test.ts`, `VoiceAnywhere.sqlite.test.tsx`, and the `voice-*` and `voice-anywhere-*` scenes in `MockScene/scenes/surfaces/voice/`.
