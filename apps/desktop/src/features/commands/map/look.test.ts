@@ -28,6 +28,8 @@ const zoom = vi.hoisted(() => ({
   zoomIn: vi.fn(async () => undefined),
   zoomOut: vi.fn(async () => undefined),
   zoomReset: vi.fn(async () => undefined),
+  zoomTo: vi.fn(async (_params: { readonly factor: number }) => undefined),
+  currentZoom: vi.fn(() => 2.5),
 }));
 
 vi.mock('../../../shared/lib/zoom', () => zoom);
@@ -176,17 +178,32 @@ describe('dock.open, dock.close and dock.maximize', () => {
 });
 
 describe('zoom', () => {
-  it('zooms in and the undo zooms out, zoom reset has no undo', async () => {
+  it('zooms in at the top and the undo gives back the exact level it saw', async () => {
     await runStep({ step: { commandId: 'zoom.in', args: {} } });
 
     expect(zoom.zoomIn).toHaveBeenCalledTimes(1);
     expect(await undoLast()).toBe(true);
-    expect(zoom.zoomOut).toHaveBeenCalledTimes(1);
+    expect(zoom.zoomOut).not.toHaveBeenCalled();
+    expect(zoom.zoomTo).toHaveBeenLastCalledWith({ factor: 2.5 });
+  });
 
+  it('resets the zoom and the undo restores the level before', async () => {
+    zoom.currentZoom.mockReturnValueOnce(1.3);
     const reset = await runStep({ step: { commandId: 'zoom.reset', args: {} } });
 
     expect(zoom.zoomReset).toHaveBeenCalledTimes(1);
-    expect(reset?.undoId).toBeNull();
+    expect(reset?.undoId).not.toBeNull();
+    expect(await undoLast()).toBe(true);
+    expect(zoom.zoomTo).toHaveBeenLastCalledWith({ factor: 1.3 });
+  });
+
+  it('sets a spoken level and refuses one out of range', async () => {
+    const set = await runStep({ step: { commandId: 'zoom.set', args: { percent: 150 } } });
+    const tooBig = await runStep({ step: { commandId: 'zoom.set', args: { percent: 900 } } });
+
+    expect(set?.describe).toBe('Set the zoom to 150%');
+    expect(zoom.zoomTo).toHaveBeenCalledWith({ factor: 1.5 });
+    expect(tooBig?.reason).toBe('Say a zoom between 50 and 250 percent.');
   });
 });
 

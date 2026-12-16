@@ -1,4 +1,4 @@
-import { zoomIn } from '../../../shared/lib/zoom';
+import { currentZoom, zoomIn } from '../../../shared/lib/zoom';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 
@@ -12,7 +12,7 @@ export const ZOOM_IN: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
     args: {},
     effect: 'write',
     risk: 'reversible',
-    undo: { inverse: 'zoom.out' },
+    undo: { inverse: 'zoom.set' },
     phrases: {
       it: ['più grande', 'ingrandisci il testo', 'zoom avanti'],
       en: ['zoom in', 'make the text bigger'],
@@ -20,11 +20,12 @@ export const ZOOM_IN: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
     pre: () => null,
     describe: () => 'Zoom in',
     run: async () => {
+      const percent = Math.round(currentZoom() * 100);
       await zoomIn();
       return {
         isOk: true,
         touched: [{ kind: 'setting', id: 'zoom' }],
-        inverse: { args: {} },
+        inverse: { args: { percent } },
       };
     },
   },

@@ -11,6 +11,7 @@ import { WINDOW_TRANSLUCENT } from './windowTranslucent';
 import { ZOOM_IN } from './zoomIn';
 import { ZOOM_OUT } from './zoomOut';
 import { ZOOM_RESET } from './zoomReset';
+import { ZOOM_SET } from './zoomSet';
 
 export const LOOK_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   THEME_SET,
@@ -22,6 +23,7 @@ export const LOOK_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   ZOOM_IN,
   ZOOM_OUT,
   ZOOM_RESET,
+  ZOOM_SET,
   HELP_TOGGLE,
   INNER_COLUMN_TOGGLE,
   PANELS_RESET,

@@ -36,6 +36,7 @@ type Params<A> = {
   readonly touched: (params: ArgsParams<A>) => ReadonlyArray<TouchedId>;
   readonly inverseArgs?: (params: ArgsParams<A>) => ResolvedArgs;
   readonly choice?: (params: ArgsParams<A>) => string | null;
+  readonly unchanged?: string;
 };
 
 type ResolvedParams = {
@@ -70,6 +71,7 @@ export const commandFromAction = <A>({
   touched,
   inverseArgs,
   choice,
+  unchanged,
 }: Params<A>): AnyVoiceCommand => {
   const action = actions.find((candidate) => candidate.id === actionId);
   if (action === undefined) {
@@ -144,7 +146,7 @@ export const commandFromAction = <A>({
                 ? {}
                 : { inverse: { args: inverseArgs({ args: given }) } }),
             }
-          : { isOk: false, reason: 'Nothing changed.' };
+          : { isOk: false, reason: unchanged ?? 'Nothing changed.' };
       },
     },
   });

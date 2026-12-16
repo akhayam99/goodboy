@@ -1,4 +1,4 @@
-import { zoomReset } from '../../../shared/lib/zoom';
+import { currentZoom, zoomReset } from '../../../shared/lib/zoom';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 
@@ -12,7 +12,7 @@ export const ZOOM_RESET: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
     args: {},
     effect: 'write',
     risk: 'reversible',
-    undo: 'none',
+    undo: { inverse: 'zoom.set' },
     phrases: {
       it: ['zoom normale', 'dimensione reale'],
       en: ['reset the zoom', 'actual size'],
@@ -20,10 +20,12 @@ export const ZOOM_RESET: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
     pre: () => null,
     describe: () => 'Reset the zoom',
     run: async () => {
+      const percent = Math.round(currentZoom() * 100);
       await zoomReset();
       return {
         isOk: true,
         touched: [{ kind: 'setting', id: 'zoom' }],
+        inverse: { args: { percent } },
       };
     },
   },

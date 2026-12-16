@@ -241,6 +241,19 @@ describe('session.delete and session.stopAll', () => {
 });
 
 describe('session.restore', () => {
+  it('says the session was not archived when the archive changed nothing', async () => {
+    const bulkArchiveTask = vi.fn(async () => ({ succeeded: [], failed: [other.id] }));
+    store.setState({ bulkArchiveTask });
+
+    const step = await runStep({
+      step: { commandId: 'session.archive', args: { session: other.id } },
+    });
+
+    expect(bulkArchiveTask).toHaveBeenCalledWith([other.id]);
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe('The session was not archived. It is still open.');
+  });
+
   it('restores the archived session and reports it', async () => {
     const bulkUnarchiveTask = vi.fn(async () => ({ succeeded: [parquet.id], failed: [] }));
     store.setState({ bulkUnarchiveTask });
@@ -266,6 +279,7 @@ describe('session.restore', () => {
     });
 
     expect(failed?.status).toBe('failed');
+    expect(failed?.reason).toBe('The session was not restored. It is still archived.');
 
     store.setState({
       bulkUnarchiveTask: vi.fn(async () => ({ succeeded: [parquet.id], failed: [] })),

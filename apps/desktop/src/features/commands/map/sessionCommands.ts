@@ -54,6 +54,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   sessionActionCommand({
     actionId: 'session.restore',
     verb: 'Restore',
+    unchanged: 'The session was not restored. It is still archived.',
     effect: 'write',
     undo: { inverse: 'session.archive' },
     hasInverse: true,
