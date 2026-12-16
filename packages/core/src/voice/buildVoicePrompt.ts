@@ -1,0 +1,71 @@
+import { untrustedBlock } from '../untrustedBlock';
+import type {
+  VoiceCatalogArg,
+  VoiceCatalogEntry,
+  VoicePrompt,
+  VoicePromptInput,
+} from './voiceTypes';
+
+const SYSTEM_RULES = [
+  'You turn one sentence a developer said to a desktop coding app into a plan of app commands.',
+  'Answer with one JSON object and nothing else: no prose, no code fence.',
+  'Shape: {"steps":[{"command":"<command id>","args":{"<arg name>":<value>}}],"clarify":"<question>","notUnderstood":true}. Leave out clarify and notUnderstood when you have steps.',
+  'Use only command ids from the catalog, with exactly the arg names the catalog lists for them.',
+  'An object arg is what the developer said for it: {"spoken":"<their words>"}. Use {"spoken":"this"} for the object on screen. Use {"from":"stepN"} for the object an earlier step N acted on. Never write an id, a path or a number you did not hear.',
+  'A choice arg is one value from its list, as written there.',
+  'A text arg is the words to use, kept in the language they were said in.',
+  'A number arg is a JSON number.',
+  'Leave out an optional arg nobody said.',
+  'Several actions make several steps, in the order they were said.',
+  'Small talk, thanks, or a sentence no command can do: {"steps":[],"notUnderstood":true}.',
+  'Only when two or more commands fit and you cannot tell which: {"steps":[],"clarify":"<one short question in the language of the sentence>"}.',
+  'Never plan words like yes, confirm, cancel, stop or undo: the app handles them itself.',
+  'Never plan an action on everything at once: name the objects or answer notUnderstood.',
+].join('\n');
+
+type ArgParams = {
+  readonly arg: VoiceCatalogArg;
+};
+
+const argLineOf = ({ arg }: ArgParams): string => {
+  const optional = arg.isOptional ? '?' : '';
+  if (arg.shape === 'choice') {
+    return `${arg.name}${optional}: one of ${arg.choices.join(' | ')}`;
+  }
+  if (arg.shape === 'object') {
+    return `${arg.name}${optional}: ${arg.kind} object`;
+  }
+  return `${arg.name}${optional}: ${arg.shape}`;
+};
+
+type EntryParams = {
+  readonly entry: VoiceCatalogEntry;
+};
+
+const entryLineOf = ({ entry }: EntryParams): string => {
+  const args = entry.args.map((arg) => argLineOf({ arg })).join(', ');
+  return `- ${entry.id}(${args}) ${entry.description}`;
+};
+
+export const buildVoicePrompt = ({
+  catalog,
+  screen,
+  utterance,
+  language,
+}: VoicePromptInput): VoicePrompt => {
+  const titles =
+    screen.titles.length === 0
+      ? 'Nothing named on screen.'
+      : untrustedBlock({ source: 'titles on screen', text: screen.titles.join('\n') });
+  const userMessage = [
+    'Catalog:',
+    ...catalog.map((entry) => entryLineOf({ entry })),
+    '',
+    `Place on screen: ${screen.place}`,
+    titles,
+    '',
+    `Language: ${language ?? 'unknown'}`,
+    `Sentence: ${JSON.stringify(utterance)}`,
+  ].join('\n');
+  return { systemPrompt: SYSTEM_RULES, userMessage };
+};

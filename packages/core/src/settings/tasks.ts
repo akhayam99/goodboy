@@ -60,4 +60,9 @@ export const TASKS: ReadonlyArray<{
     label: 'Re-checks',
     description: 'Checks a fixed comment again against the new commits.',
   },
+  {
+    id: 'voice_coordinator',
+    label: 'Voice commands',
+    description: 'Turns a spoken or typed sentence into app commands.',
+  },
 ];
