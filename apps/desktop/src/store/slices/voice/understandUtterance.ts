@@ -28,5 +28,11 @@ export const understandUtterance = async ({
   if (steps !== null && steps.length > 0) {
     return { kind: 'steps', steps };
   }
-  return coordinate({ text, language, ports, ...(context === undefined ? {} : { context }) });
+  const route = await coordinate({
+    text,
+    language,
+    ports,
+    ...(context === undefined ? {} : { context }),
+  });
+  return route.kind === 'steps' ? { ...route, isGuessed: true } : route;
 };

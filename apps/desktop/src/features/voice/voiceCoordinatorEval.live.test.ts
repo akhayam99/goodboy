@@ -49,6 +49,7 @@ import { valueKeyOf } from '../commands/resolve/valueKeyOf';
 import type { ResolvedArgs } from '../commands/resolvedArgs';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
 import type { VoicePorts } from '../commands/voicePorts';
+import { controlOf } from '../commands/controlOf';
 import { coordinatorInputOf } from './coordinatorInputOf';
 import { focusRefsOfPlan } from './thread/focusRefsOfPlan';
 import { seedUnderstand } from './seedUnderstand';
@@ -85,6 +86,7 @@ type Tally = {
   mapped: number;
   pass: number;
   wrong: number;
+  wrongCommand: number;
   core: number;
   corePass: number;
   local: number;
@@ -167,6 +169,18 @@ const routeLocally = async ({ evalCase }: CaseParams): Promise<Routed> => {
   store.setState({ ...fx.state, currentSessionId: sessionId });
   let input: VoicePromptInput | null = null;
   const started = Date.now();
+  const control = controlOf({ text: evalCase.said, commands });
+  const controlCommand =
+    control === null ? undefined : commands.find((command) => command.control === control.kind);
+  if (controlCommand !== undefined) {
+    return {
+      evalCase,
+      lane: 'local',
+      route: { kind: 'steps', steps: [{ commandId: controlCommand.id, args: {} }] },
+      input,
+      ms: Date.now() - started,
+    };
+  }
   const route = await understandUtterance({
     text: evalCase.said,
     language: evalCase.lang,
@@ -207,6 +221,7 @@ const askModel = async ({ input, raws, times }: ModelParams): Promise<UtteranceR
   return {
     kind: 'steps',
     steps: answer.steps.map((step) => ({ commandId: step.command, args: step.args })),
+    isGuessed: true,
   };
 };
 
@@ -242,6 +257,7 @@ describe.runIf(isLive)('voice eval on the product path with the real provider CL
         mapped: 0,
         pass: 0,
         wrong: 0,
+        wrongCommand: 0,
         core: 0,
         corePass: 0,
         local: 0,
@@ -274,6 +290,7 @@ describe.runIf(isLive)('voice eval on the product path with the real provider CL
           tally.mapped += isInMap ? 1 : 0;
           tally.pass += isInMap && grade.isPass ? 1 : 0;
           tally.wrong += grade.isWrongAction ? 1 : 0;
+          tally.wrongCommand += grade.isWrongCommand ? 1 : 0;
           tally.core += evalCase.isCore === true ? 1 : 0;
           tally.corePass += evalCase.isCore === true && grade.isPass ? 1 : 0;
           tally.local += lane === 'local' ? 1 : 0;
@@ -302,7 +319,7 @@ describe.runIf(isLive)('voice eval on the product path with the real provider CL
         [
           ...rows.sort(),
           `cases ${cases.length}, mapped ${tally.mapped}, pass ${tally.pass} (${percent(tally.pass, tally.mapped)})`,
-          `wrong action ${tally.wrong} (${percent(tally.wrong, cases.length)})`,
+          `wrong action ${tally.wrong} (${percent(tally.wrong, cases.length)}), wrong command planned ${tally.wrongCommand} (${percent(tally.wrongCommand, cases.length)})`,
           `core ${tally.core}, pass ${tally.corePass} (${percent(tally.corePass, tally.core)})`,
           `local lane owns ${tally.local} (${percent(tally.local, cases.length)}), pass ${tally.localPass}; model lane ${cases.length - tally.local}`,
           `model calls ${times.length}, p50 ${quantile(times, 0.5)} ms, p90 ${quantile(times, 0.9)} ms, catalog entries per prompt p50 ${quantile(promptEntries, 0.5)}, prompt chars p50 ${quantile(promptChars, 0.5)} max ${quantile(promptChars, 1)}`,

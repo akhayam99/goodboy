@@ -22,7 +22,11 @@ export const ConfirmCard = ({ confirm, isSpoken, shouldTakeFocus, onConfirm, onC
       role="group"
       aria-label={confirm.text}
       data-voice-confirm=""
-      className="flex min-w-0 flex-col gap-default rounded-lg bg-subtle p-default"
+      className={
+        confirm.isGuess === true
+          ? 'flex min-w-0 flex-wrap items-center gap-tight'
+          : 'flex min-w-0 flex-col gap-default rounded-lg bg-subtle p-default'
+      }
     >
       <p className="text-ui text-foreground">{confirm.text}</p>
       <div className="flex flex-wrap items-center gap-tight">
