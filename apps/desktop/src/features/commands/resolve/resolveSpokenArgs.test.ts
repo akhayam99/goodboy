@@ -10,7 +10,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SessionId } from '@goodboy/types';
+import { brandId, type AgentId, type AutoTreeId, type SessionId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   githubOf,
@@ -20,6 +20,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { aView } from '../../auto/testing/autoViewFixtures';
 import type { ArgKind } from '../argKind';
 import type { CommandRisk } from '../commandRisk';
 import type { RawArg } from '../rawArgs';
@@ -490,6 +491,47 @@ describe('a spoken pick', () => {
     });
 
     expect(result.kind).toBe('notFound');
+  });
+
+  it('picks one of two live Leads of a session by words of its own ask', async () => {
+    const backfill = aView({ rootAsk: 'Drop the old webhook table' });
+    const guard = aView({ rootAsk: 'Add the retry guard' });
+    const guardRoot = brandId<AgentId>({ value: 'agent-auto-guard' });
+    store.setState({
+      autoTreeViews: {
+        [fx.s2.id]: [
+          { ...backfill, tree: { ...backfill.tree, sessionId: fx.s2.id } },
+          {
+            ...guard,
+            tree: {
+              ...guard.tree,
+              id: brandId<AutoTreeId>({ value: 'tree-guard' }),
+              sessionId: fx.s2.id,
+              rootAgentId: guardRoot,
+            },
+          },
+        ],
+      },
+    });
+    const CURRENT = { spoken: 'current' };
+    const leadOf = async ({ spoken }: SpokenParams): Promise<ResolveResult> =>
+      resolveSpokenArgs({
+        schema: { session: { kind: 'session' }, lead: { kind: 'lead' } },
+        raw: spoken === '' ? { session: CURRENT } : { session: CURRENT, lead: { spoken } },
+        picked: {},
+        outcomes: [],
+        screen: { sessionId: fx.s2.id },
+        risk: 'act',
+        state: store.getState(),
+      });
+
+    const unsaid = await leadOf({ spoken: '' });
+    const said = await leadOf({ spoken: 'the retry guard' });
+
+    expect(labelsOf(unsaid)).toEqual(
+      expect.arrayContaining(['Drop the old webhook table', 'Add the retry guard']),
+    );
+    expect(said).toEqual({ kind: 'resolved', args: { session: fx.s2.id, lead: guardRoot } });
   });
 
   it('lead-02 skips an optional value that was never said and keeps the rest', async () => {

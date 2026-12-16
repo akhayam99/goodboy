@@ -1,17 +1,17 @@
-import type { SessionId } from '@goodboy/types';
 import { decidePorts } from '../../companion/actions/decidePorts';
 import { requestPlanChanges } from '../../companion/actions/requestPlanChanges';
-import type { ResolvedArgs } from '../resolvedArgs';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { decideBaseOf, outcomeOfHandler } from './decideShim';
-import { pendingPlanOf } from './pendingPlanOf';
+import type { LeadArgs } from './leadArgs';
+import { planBlockOf } from './planBlockOf';
+import { planNameOf } from './planNameOf';
+import { planSeenOf } from './planSeenOf';
 import { SEEN_CHANGED } from './seenChanged';
 import { seenNumberOf } from './seenNumberOf';
 import { seenTextOf } from './seenTextOf';
 
-type ChangesArgs = {
-  readonly session: SessionId;
+type ChangesArgs = LeadArgs & {
   readonly text: string;
 };
 
@@ -22,7 +22,7 @@ export const PLAN_REQUEST_CHANGES: AnyVoiceCommand = commandFromStoreWrite<Chang
     id: 'plan.requestChanges',
     area: 'lead',
     page: 'anywhere',
-    args: { session: { kind: 'session' }, text: { kind: 'text' } },
+    args: { session: { kind: 'session' }, lead: { kind: 'lead' }, text: { kind: 'text' } },
     effect: 'send',
     risk: 'confirm',
     undo: 'none',
@@ -32,16 +32,15 @@ export const PLAN_REQUEST_CHANGES: AnyVoiceCommand = commandFromStoreWrite<Chang
       en: ['ask for changes to the plan', 'change the plan'],
     },
     pre: ({ args, state }) => {
-      if (pendingPlanOf({ state, sessionId: args.session }) === null) {
-        return { reason: NO_PLAN };
+      const blocked = planBlockOf({ args, state });
+      if (blocked !== null) {
+        return blocked;
       }
       return args.text.trim() === '' ? { reason: 'Say what to change.' } : null;
     },
-    seen: ({ args, state }): ResolvedArgs => {
-      const plan = pendingPlanOf({ state, sessionId: args.session });
-      return plan === null ? {} : { planId: plan.planId, revision: plan.revision };
-    },
-    describe: ({ args }) => `Ask for plan changes: ${args.text.trim()}`,
+    seen: planSeenOf,
+    describe: ({ args, state }) =>
+      `Ask for changes to ${planNameOf({ args, state })}: ${args.text.trim()}`,
     run: async ({ args, env, seen, key }) => {
       const planId = seenTextOf({ seen, name: 'planId' });
       const revision = seenNumberOf({ seen, name: 'revision' });

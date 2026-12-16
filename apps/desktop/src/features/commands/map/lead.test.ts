@@ -14,6 +14,7 @@ import * as goodboyDb from '@goodboy/db';
 import {
   brandId,
   type AgentId,
+  type ArtifactId,
   type AutoTreeId,
   type IsoDateTime,
   type OpenQuestion,
@@ -198,6 +199,27 @@ describe('lead.send', () => {
 
     expect(step?.pending?.kind).toBe('clarify');
     expect(sendTurn).not.toHaveBeenCalled();
+  });
+
+  it('names each live Lead by its own ask and its state in the question', async () => {
+    const live = twoTrees()[1];
+    const backfill =
+      live === undefined ? [] : [aView({ rootAsk: 'Drop the old webhook table' }), live];
+    const withAsk = backfill.map((view, index) =>
+      index === 1 ? { ...view, rootAsk: 'Add the retry guard\nthen run the suite' } : view,
+    );
+    store.setState({ autoTreeViews: { [session.id]: withAsk } });
+
+    const asked = await runStep({
+      step: { commandId: 'lead.stop', args: { session: session.id } },
+    });
+
+    expect(
+      asked?.pending?.kind === 'clarify' ? asked.pending.candidates.map((c) => c.label) : [],
+    ).toEqual(expect.arrayContaining(['Drop the old webhook table', 'Add the retry guard']));
+    expect(asked?.pending?.kind === 'clarify' ? asked.pending.candidates[0]?.detail : null).toMatch(
+      /^working/,
+    );
   });
 
   it('sends to the live Lead when the other one is finished, whatever the order', async () => {
@@ -433,14 +455,14 @@ describe('plan.approve and plan.requestChanges', () => {
     store.setState({ autoTreeViews: { [session.id]: [aView({ artifacts: [aPlanRow()] })] } });
   });
 
-  it('lead-15 shows a card that names the session and keeps the plan version it showed', async () => {
+  it('lead-15 shows a card that names the plan and its session and keeps the version it showed', async () => {
     const step = await runStep({
       step: { commandId: 'plan.approve', args: { session: session.id } },
     });
 
     expect(step?.pending).toEqual({
       kind: 'confirm',
-      text: 'Approve the plan of Retry webhooks without double credit',
+      text: 'Approve "Retry-safe credit retries" for the Lead of Retry webhooks without double credit',
       verb: 'Approve',
     });
     expect(step?.seen).toEqual({ planId: 'artifact-plan', revision: 1 });
@@ -487,11 +509,84 @@ describe('plan.approve and plan.requestChanges', () => {
     expect(sendTurn).not.toHaveBeenCalled();
   });
 
+  it('a cancel approves nothing', async () => {
+    const approve = vi.mocked(goodboyDb.approveAutoArtifact);
+    approve.mockClear();
+    await runStep({ step: { commandId: 'plan.approve', args: { session: session.id } } });
+
+    await cancel();
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('skipped');
+    expect(approve).not.toHaveBeenCalled();
+  });
+
+  it('lead-17 asks which Lead when two live Leads each wait on a plan, then approves only that one', async () => {
+    const approve = vi
+      .mocked(goodboyDb.approveAutoArtifact)
+      .mockResolvedValueOnce({ kind: 'approved', revision: 3, stoppedRevise: null });
+    store.setState({ sendTurn: okTurn() });
+    const first = aView({
+      rootAsk: 'Drop the old webhook table',
+      artifacts: [aPlanRow({ title: 'Drop the table in two steps' })],
+    });
+    const otherRow = aPlanRow({ title: 'Round half to even, then backfill', revision: 3 });
+    const second = aView({
+      rootAsk: 'Backfill the ledger',
+      artifacts: [
+        {
+          ...otherRow,
+          artifact: {
+            ...otherRow.artifact,
+            artifactId: brandId<ArtifactId>({ value: 'artifact-backfill' }),
+          },
+        },
+      ],
+    });
+    store.setState({
+      autoTreeViews: {
+        [session.id]: [
+          first,
+          {
+            ...second,
+            tree: {
+              ...second.tree,
+              id: brandId<AutoTreeId>({ value: 'tree-live' }),
+              rootAgentId: LIVE_ROOT,
+            },
+          },
+        ],
+      },
+    });
+
+    const asked = await runStep({
+      step: { commandId: 'plan.approve', args: { session: session.id } },
+    });
+
+    expect(asked?.pending?.kind).toBe('clarify');
+    expect(approve).not.toHaveBeenCalled();
+
+    const card = await runStep({
+      step: { commandId: 'plan.approve', args: { session: session.id, lead: LIVE_ROOT } },
+    });
+
+    expect(card?.pending).toEqual({
+      kind: 'confirm',
+      text: 'Approve "Round half to even, then backfill" for the Lead of Retry webhooks without double credit',
+      verb: 'Approve',
+    });
+
+    await confirm();
+
+    expect(approve).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ artifactId: 'artifact-backfill', expectedRevision: 3 }),
+    );
+  });
+
   it('a run with no seen version refuses instead of reading the store again', async () => {
     const kit = voiceTestKit({ store, extra: commandMap });
 
     const outcome = await byId({ id: 'plan.approve' }).run({
-      args: { session: session.id },
+      args: { session: session.id, lead: FIXTURE_ROOT },
       env: kit.ports.env,
     });
 
