@@ -254,12 +254,14 @@ A role that owes an artifact and wrote it, then returned with `needs` of
 that only the gap goes to a role that can. A `user` or `decision` need still
 blocks.
 
-The same role on the same brief (same task, case and spacing aside) runs at most
-twice when it came back short: failed, blocked, timed out or done with a note.
+The same role on the same brief (same task, case and spacing aside) and the same
+mount and branch runs at most twice when it came back short: failed, blocked,
+timed out or done with a note. Earlier proposals, continues and revises are left
+out of the count.
 A third start, fresh or with `replaces`, is refused `same_brief_relaunch`, with
 the count and the last reason, and asks the Lead to change the brief or the role
 and say so in one line (`sameBriefRelaunchRefusalOf`). A continue, a revise and a
-proposal the user decides are not counted.
+proposal the user decides are not checked either.
 
 ## Branch facts for a scout
 

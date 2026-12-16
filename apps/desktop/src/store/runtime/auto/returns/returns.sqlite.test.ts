@@ -826,6 +826,60 @@ describe('the caps on returns', () => {
     ).toHaveLength(1);
   });
 
+  it('lets the same brief run on another project after two short runs on the first', async () => {
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
+    let returned = await childReturns({ world, index: 0 });
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'delegate',
+        requestId: 'relaunch-ledger',
+        children: [{ ...LEDGER, replaces: returned, reason: 'again' }],
+      },
+    });
+    returned = await childReturns({ world });
+
+    const elsewhere = await autoCommand({
+      world,
+      verb: 'delegate',
+      args: {
+        'request-id': 'relaunch-notify',
+        spec: JSON.stringify({
+          children: [
+            { ...LEDGER, mount: NOTIFY.mount, replaces: returned, reason: 'other project' },
+          ],
+        }),
+      },
+    });
+    expect(elsewhere).toMatchObject({ isOk: true });
+  });
+
+  it('never counts earlier continues toward a blind relaunch', async () => {
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
+    let returned = await childReturns({ world, index: 0 });
+    for (let round = 0; round < 2; round += 1) {
+      await autoTurnEndsWithBlock({
+        world,
+        block: {
+          action: 'delegate',
+          requestId: `continue-same-${round}`,
+          children: [{ retryOf: returned, task: LEDGER.task, reason: 'go on' }],
+        },
+      });
+      returned = await childReturns({ world });
+    }
+
+    const fresh = await autoCommand({
+      world,
+      verb: 'delegate',
+      args: {
+        'request-id': 'fresh-after-continues',
+        spec: JSON.stringify({ children: [{ ...LEDGER, replaces: returned, reason: 'fresh' }] }),
+      },
+    });
+    expect(fresh).toMatchObject({ isOk: true });
+  });
+
   it('refuses a second blind relaunch of the same role on the same brief, and says why', async () => {
     const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     let returned = await childReturns({ world, index: 0 });

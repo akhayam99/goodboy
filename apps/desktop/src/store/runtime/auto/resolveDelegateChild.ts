@@ -220,22 +220,6 @@ export const resolveDelegateChild = async ({
       message: roleNarrowerMessage({ fit, chosen: role }),
     });
   }
-  if (revise === null && retry === null && continueWith === null && !isProposal) {
-    const earlier = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
-    const relaunch = sameBriefRelaunchRefusalOf({
-      role,
-      task: child.task,
-      earlier: earlier.map((row) => ({
-        role: row.role,
-        task: row.request['task'],
-        outcome: row.outcome,
-        reason: row.reason,
-      })),
-    });
-    if (relaunch !== null) {
-      return refuse({ slot, code: 'same_brief_relaunch', message: relaunch });
-    }
-  }
   const userText =
     child.isUserAsked || child.model !== null ? await latestUserTextOf({ ctx, tree }) : null;
   const isModelNamed = isModelNamedByUser({ child, userText });
@@ -378,6 +362,25 @@ export const resolveDelegateChild = async ({
     return refuse({ slot, code: routing.code, message: routing.message });
   }
   const mount = picked.mount;
+  if (revise === null && retry === null && continueWith === null && !isProposal) {
+    const earlier = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
+    const relaunch = sameBriefRelaunchRefusalOf({
+      role,
+      task: child.task,
+      target: { mountId: mount.id, branch: mount.branch },
+      earlier: earlier.map((row) => ({
+        role: row.role,
+        task: row.request['task'],
+        target: { mountId: row.target['mountId'], branch: row.target['branch'] },
+        isFresh: row.retryOf === null && row.reviseOf === null && !('alternatives' in row.request),
+        outcome: row.outcome,
+        reason: row.reason,
+      })),
+    });
+    if (relaunch !== null) {
+      return refuse({ slot, code: 'same_brief_relaunch', message: relaunch });
+    }
+  }
   const childAgentId =
     revise === null
       ? (retry?.childAgentId ?? brandId<AgentId>({ value: ctx.ports.newId() }))

@@ -76,6 +76,7 @@ export { startWaitOf, type StartWait } from './startWaitOf';
 export {
   AUTO_SAME_BRIEF_RELAUNCHES,
   sameBriefRelaunchRefusalOf,
+  type BriefTarget,
   type EarlierBrief,
 } from './sameBriefRelaunchRefusalOf';
 
