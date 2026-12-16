@@ -252,6 +252,43 @@ describe('a new thread', () => {
     expect(thread()?.id).not.toBe(old?.id);
   });
 
+  it('folds the old topic into its summary in the background when a new topic starts', async () => {
+    await say({ text: 'mark the webhooks one' });
+    const old = thread();
+    replies.push({ text: 'Marked the webhooks session.' });
+
+    await say({ text: 'new topic' });
+
+    await vi.waitFor(async () => {
+      const closed = (await savedThreads()).find((row) => row.id === old?.id);
+      expect(closed?.summary).toBe('Marked the webhooks session.');
+    });
+    const closed = (await savedThreads()).find((row) => row.id === old?.id);
+    expect(closed?.turns).toEqual([]);
+    const topics = store.getState().voiceTopics;
+    expect(topics.map((topic) => topic.id).sort()).toEqual([thread()?.id, old?.id].sort());
+    expect(topics.find((topic) => topic.id === old?.id)?.summary).toBe(
+      'Marked the webhooks session.',
+    );
+  });
+
+  it('keeps the old topic turns when its fold fails and warns once', async () => {
+    await say({ text: 'mark the webhooks one' });
+    const old = thread();
+    replies.push({ text: '' });
+
+    await say({ text: 'new topic' });
+
+    await vi.waitFor(() =>
+      expect(store.getState().notifications.at(-1)?.title).toBe(
+        "Couldn't shorten the voice conversation",
+      ),
+    );
+    const kept = (await savedThreads()).find((row) => row.id === old?.id);
+    expect(kept?.turns).toHaveLength(1);
+    expect(kept?.summary).toBe('');
+  });
+
   it('picks up the saved thread after a restart', async () => {
     await say({ text: 'mark the webhooks one' });
     store.setState({ voiceThread: null });
@@ -307,6 +344,31 @@ describe('the summary', () => {
 
     await vi.waitFor(() => expect(thread()?.summary).toBe('Marked two sessions.'));
     expect(thread()?.turns).toHaveLength(6);
+  });
+
+  it('warns once per topic while the provider is down, not on every turn', async () => {
+    await sayTurns({ count: 6 });
+    replies.push({ text: '' });
+    await sayTurns({ count: 1 });
+    await vi.waitFor(() => expect(foldCalls()).toHaveLength(1));
+    await vi.waitFor(() =>
+      expect(
+        store
+          .getState()
+          .notifications.filter((note) => note.title === "Couldn't shorten the voice conversation"),
+      ).toHaveLength(1),
+    );
+    replies.push({ text: '' });
+
+    await sayTurns({ count: 1 });
+
+    await vi.waitFor(() => expect(foldCalls()).toHaveLength(2));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(
+      store
+        .getState()
+        .notifications.filter((note) => note.title === "Couldn't shorten the voice conversation"),
+    ).toHaveLength(1);
   });
 
   it('drops a late summary for a thread that was replaced meanwhile', async () => {

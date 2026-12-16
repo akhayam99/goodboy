@@ -4,6 +4,7 @@ import type { VoiceThreadRecord } from '@goodboy/types';
 import { foldableTurnsOf } from '../../../features/voice/thread/foldableTurnsOf';
 import { freshThread } from '../../../features/voice/thread/freshThread';
 import { nextThread } from '../../../features/voice/thread/nextThread';
+import { topicsWith } from '../../../features/voice/thread/topicsWith';
 import { tauriDatabase } from '../../../shared/lib/db';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { NOTHING_CHANGED, READ_FAILED } from '../notifications/errorRecovery';
@@ -12,6 +13,7 @@ import { voiceModelComplete } from './voiceModelComplete';
 
 const FOLD_KEY = 'voice-thread-fold';
 const LOAD_KEY = 'voice-thread-load';
+const CLOSE_KEY = 'voice-thread-close';
 
 type Deps = {
   readonly set: SetFn;
@@ -29,6 +31,20 @@ type SaveParams = {
 
 type FoldParams = VoiceThreadTargetParams & {
   readonly threadId: string;
+};
+
+type CloseParams = VoiceThreadTargetParams & {
+  readonly thread: VoiceThreadRecord | null;
+  readonly nextId: string;
+};
+
+type CompleteParams = VoiceThreadTargetParams & {
+  readonly shouldStop: () => boolean;
+};
+
+type WarnParams = VoiceThreadTargetParams & {
+  readonly threadId: string;
+  readonly error: unknown;
 };
 
 export const createThreadActions = ({ set, get, latest }: Deps) => {
@@ -52,7 +68,70 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
       });
       return false;
     }
-    set({ voiceThread: thread });
+    set({ voiceThread: thread, voiceTopics: topicsWith({ topics: get().voiceTopics, thread }) });
+    return true;
+  };
+
+  const warned = new Set<string>();
+
+  const warnFold = ({ workspaceId, threadId, error }: WarnParams): null => {
+    if (warned.has(threadId)) {
+      return null;
+    }
+    warned.add(threadId);
+    void get().reportError({
+      title: "Couldn't shorten the voice conversation",
+      error,
+      severity: 'warning',
+      recovery: NOTHING_CHANGED,
+      coalesceKey: 'voice-thread-fold',
+      isRead: true,
+      workspaceId,
+    });
+    return null;
+  };
+
+  const completeFor = ({ workspaceId, shouldStop }: CompleteParams) =>
+    voiceModelComplete({
+      set,
+      get,
+      sessionId: null,
+      workspaceId,
+      shouldStop,
+      onRun: () => undefined,
+    });
+
+  const closeVoiceThread = async ({
+    workspaceId,
+    thread,
+    nextId,
+  }: CloseParams): Promise<boolean> => {
+    if (thread === null || thread.id === nextId || thread.turns.length === 0) {
+      return false;
+    }
+    const claim = latest.claim({ key: `${CLOSE_KEY}:${thread.id}` });
+    const summary = await foldVoiceSummary({
+      summary: thread.summary,
+      turns: thread.turns,
+      complete: completeFor({ workspaceId, shouldStop: () => !claim.isCurrent() }),
+    }).catch((error: unknown) => warnFold({ workspaceId, threadId: thread.id, error }));
+    if (summary === null || !claim.isCurrent()) {
+      return false;
+    }
+    const closed: VoiceThreadRecord = { ...thread, summary, turns: [] };
+    try {
+      await saveVoiceThread({ db: tauriDatabase, record: closed });
+    } catch (error: unknown) {
+      void get().reportError({
+        title: "Couldn't save the voice conversation",
+        error,
+        recovery: NOTHING_CHANGED,
+        coalesceKey: 'voice-thread',
+      });
+      return false;
+    }
+    warned.delete(thread.id);
+    set({ voiceTopics: topicsWith({ topics: get().voiceTopics, thread: closed }) });
     return true;
   };
 
@@ -66,31 +145,14 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
     if (turns.length === 0) {
       return false;
     }
-    const complete = voiceModelComplete({
-      set,
-      get,
-      sessionId: null,
-      workspaceId,
-      shouldStop: () => !claim.isCurrent(),
-      onRun: () => undefined,
-    });
+    const complete = completeFor({ workspaceId, shouldStop: () => !claim.isCurrent() });
     const summary = await foldVoiceSummary({ summary: thread.summary, turns, complete }).catch(
-      (error: unknown) => {
-        void get().reportError({
-          title: "Couldn't shorten the voice conversation",
-          error,
-          severity: 'warning',
-          recovery: NOTHING_CHANGED,
-          coalesceKey: 'voice-thread-fold',
-          isRead: true,
-          workspaceId,
-        });
-        return null;
-      },
+      (error: unknown) => warnFold({ workspaceId, threadId, error }),
     );
     if (summary === null || !claim.isCurrent()) {
       return false;
     }
+    warned.delete(threadId);
     const folded = new Set(turns.map((turn) => turn.id));
     return serial({
       work: async () => {
@@ -117,9 +179,9 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
           return true;
         }
         try {
-          const [latestThread] = await listVoiceThreads({ db: tauriDatabase, workspaceId });
+          const topics = await listVoiceThreads({ db: tauriDatabase, workspaceId });
           if (claim.isCurrent()) {
-            set({ voiceThread: latestThread ?? null });
+            set({ voiceThread: topics[0] ?? null, voiceTopics: topics });
           }
           return true;
         } catch (error: unknown) {
@@ -141,26 +203,35 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
   }: RecordVoiceTurnParams): Promise<boolean> => {
     const saved = await serial({
       work: async () => {
-        const thread = nextThread({
-          thread: get().voiceThread,
-          workspaceId,
-          turn,
-          now: Date.now(),
-        });
-        return (await save({ thread })) ? thread : null;
+        const previous = get().voiceThread;
+        const thread = nextThread({ thread: previous, workspaceId, turn, now: Date.now() });
+        return (await save({ thread })) ? { thread, previous } : null;
       },
     });
     if (saved === null) {
       return false;
     }
-    if (foldableTurnsOf({ thread: saved }).length > 0) {
-      void foldVoiceThread({ workspaceId, threadId: saved.id });
+    void closeVoiceThread({ workspaceId, thread: saved.previous, nextId: saved.thread.id });
+    if (foldableTurnsOf({ thread: saved.thread }).length > 0) {
+      void foldVoiceThread({ workspaceId, threadId: saved.thread.id });
     }
     return true;
   };
 
-  const startVoiceTopic = async ({ workspaceId }: VoiceThreadTargetParams): Promise<boolean> =>
-    serial({ work: () => save({ thread: freshThread({ workspaceId, now: Date.now() }) }) });
+  const startVoiceTopic = async ({ workspaceId }: VoiceThreadTargetParams): Promise<boolean> => {
+    const started = await serial({
+      work: async () => {
+        const previous = get().voiceThread;
+        const thread = freshThread({ workspaceId, now: Date.now() });
+        return (await save({ thread })) ? { thread, previous } : null;
+      },
+    });
+    if (started === null) {
+      return false;
+    }
+    void closeVoiceThread({ workspaceId, thread: started.previous, nextId: started.thread.id });
+    return true;
+  };
 
   return { loadVoiceThread, recordVoiceTurn, startVoiceTopic, foldVoiceThread };
 };
