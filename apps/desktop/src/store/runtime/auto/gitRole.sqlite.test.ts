@@ -213,6 +213,23 @@ describe('deleting a remote branch', () => {
     expect(await answererOf(world)({ askId: ask?.id ?? '', answer: 'allow' })).toBe('allowed');
   });
 
+  it('deletes nothing when Stop lands before the Allow is claimed', async () => {
+    const world = await worldOf();
+    world.state.ports.setHostActionOutcome(askedDelete);
+    await runChild({ world, lines: [DELETE] });
+    world.state.ports.setHostActionOutcome(() => ({ kind: 'done', line: 'Did delete' }));
+    const [ask] = await asksOf(world);
+    await world.state.world.db.execute(
+      "UPDATE auto_trees SET stop_state = 'requested' WHERE id = ?",
+      [world.treeId],
+    );
+
+    const result = await answererOf(world)({ askId: ask?.id ?? '', answer: 'allow' });
+
+    expect(result).toBe('settled');
+    expect(world.state.ports.hostActions.filter((call) => call.isConfirmed === true)).toEqual([]);
+  });
+
   it('answers a second Allow once', async () => {
     const world = await worldOf();
     world.state.ports.setHostActionOutcome(askedDelete);

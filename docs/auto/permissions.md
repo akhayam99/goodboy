@@ -254,9 +254,11 @@ settled. Another window answers through the bridge
 ### A remote branch delete
 
 A Git agent that writes `<<branch-delete>>` raises a `branch_delete` grant (m263) bound to its attempt, with the branch as
-its subject. The delete is not done until the user allows it: `answerBranchDelete` performs it through
-`performHostAction` with `isConfirmed`, which reads the default branch and the open pull requests again first. A failure
-throws, so the ask stays and can be answered again; Keep it declines the grant and deletes nothing.
+its subject. The delete is not done until the user allows it: `answerBranchDelete` first claims the grant through `answerGrant`,
+which checks that the tree is live, owned and not stopping and that the grant is still current, and only then performs
+it through `performHostAction` with `isConfirmed`, which reads the default branch and the open pull requests again
+first. A failure puts the grant back to asked and throws, so the ask stays and can be answered again; Keep it declines
+the grant and deletes nothing.
 
 ## Action bar asks
 

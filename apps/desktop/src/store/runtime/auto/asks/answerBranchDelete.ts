@@ -1,4 +1,4 @@
-import { hostActionKeyOf } from '@goodboy/core/auto';
+import { hostActionKeyOf, type HostActionOutcome } from '@goodboy/core/auto';
 import { getAutoDelegation, getAutoTree, type AutoGrant } from '@goodboy/db';
 import type { AskAnswer, AskAnswerResult } from '../../../../features/auto/askAnswerPort';
 import type { AgentVerbContext } from '../verbContext';
@@ -8,6 +8,45 @@ type Params = {
   readonly ctx: AgentVerbContext;
   readonly grant: AutoGrant;
   readonly answer: AskAnswer;
+};
+
+type ReopenParams = {
+  readonly ctx: AgentVerbContext;
+  readonly grant: AutoGrant;
+};
+
+const reopenGrant = async ({ ctx, grant }: ReopenParams): Promise<void> => {
+  const nowMs = ctx.now();
+  await ctx.db.transaction({
+    statements: [
+      {
+        sql: `UPDATE auto_grants SET state = 'asked', answered_at = NULL, updated_at = ?
+          WHERE id = ? AND state = 'allowed'`,
+        params: [nowMs, grant.id],
+      },
+      {
+        sql: 'UPDATE auto_trees SET phase_rev = phase_rev + 1, updated_at = ? WHERE id = ?',
+        params: [nowMs, grant.treeId],
+      },
+    ],
+  });
+};
+
+type DeleteParams = {
+  readonly ctx: AgentVerbContext;
+  readonly grant: AutoGrant;
+  readonly run: () => Promise<HostActionOutcome>;
+};
+
+const deleteOrReopen = async ({ ctx, grant, run }: DeleteParams): Promise<void> => {
+  const outcome = await run().catch(async (error: unknown) => {
+    await reopenGrant({ ctx, grant });
+    throw error;
+  });
+  if (outcome.kind !== 'done') {
+    await reopenGrant({ ctx, grant });
+    throw new Error(outcome.line);
+  }
 };
 
 export const answerBranchDelete = async ({
@@ -30,16 +69,22 @@ export const answerBranchDelete = async ({
   if (delegation === null || tree === null || typeof mountId !== 'string') {
     return 'settled';
   }
-  const action = { kind: 'deleteBranch', name: grant.subject } as const;
-  const outcome = await ctx.ports.performHostAction({
-    sessionId: tree.sessionId,
-    mountId,
-    action,
-    key: hostActionKeyOf({ treeId: tree.id, action }),
-    isConfirmed: true,
-  });
-  if (outcome.kind !== 'done') {
-    throw new Error(outcome.line);
+  const claimed = await answerGrant({ ctx, grantId: grant.id, answer });
+  if (claimed.result !== 'allowed') {
+    return 'settled';
   }
-  return (await answerGrant({ ctx, grantId: grant.id, answer })).result;
+  const action = { kind: 'deleteBranch', name: grant.subject } as const;
+  await deleteOrReopen({
+    ctx,
+    grant,
+    run: () =>
+      ctx.ports.performHostAction({
+        sessionId: tree.sessionId,
+        mountId,
+        action,
+        key: hostActionKeyOf({ treeId: tree.id, action }),
+        isConfirmed: true,
+      }),
+  });
+  return 'allowed';
 };
