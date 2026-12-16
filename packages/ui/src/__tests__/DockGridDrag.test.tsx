@@ -154,9 +154,9 @@ describe('dragging a panel by its head', () => {
 
     await dragTo({ x: 600, y: 300 });
 
-    const ghost = document.querySelector<HTMLElement>('[data-dock-ghost]');
-    expect(ghost?.style.left).toBe(`${(RECTS.browser?.x ?? 0) + 5}px`);
-    expect(ghost?.style.width).toBe(`${(RECTS.browser?.width ?? 0) - 10}px`);
+    const ghost = document.querySelector<HTMLElement>('[data-drop-mark="landing"]');
+    expect(ghost?.style.left).toBe(`${RECTS.browser?.x ?? 0}px`);
+    expect(ghost?.style.width).toBe(`${RECTS.browser?.width ?? 0}px`);
   });
 
   it('makes a tab from the upper half of another panel and a stack from its lower half', async () => {
@@ -288,7 +288,7 @@ describe('dragging a panel by its head', () => {
     await dragTo({ x: 100, y: 300 });
 
     expect(document.querySelector('[data-dock-zone]')).toBeNull();
-    expect(document.querySelector('[data-dock-chip]')?.textContent).toBe('Terminal');
+    expect(document.querySelector('[data-drop-chip]')?.textContent).toBe('Terminal');
   });
 
   it('cancels with Esc', async () => {

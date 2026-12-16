@@ -1,4 +1,4 @@
-import { dropSlotRectOf } from '../dropRoom/dropSlotRectOf';
+import { dropEdgeBandOf } from '../dropRoom/dropEdgeBandOf';
 import { paneHalfOf } from './paneHalfOf';
 import type { PaneRect, PaneSide } from './paneTree';
 
@@ -63,12 +63,12 @@ export const paneZoneAt = ({ cells, x, y }: Params): PaneZone | null => {
   }
   const { rect } = cell;
   const slotSide = PANE_SIDES.find((side) =>
-    isRectHit({ rect: dropSlotRectOf({ bounds: rect, side }), x, y }),
+    isRectHit({ rect: dropEdgeBandOf({ bounds: rect, side }), x, y }),
   );
   if (slotSide !== undefined) {
     return edgeOf({ cell, side: slotSide });
   }
-  if (isRectHit({ rect: dropSlotRectOf({ bounds: rect, side: null }), x, y })) {
+  if (isRectHit({ rect: dropEdgeBandOf({ bounds: rect, side: null }), x, y })) {
     return { kind: 'swap', targetId: cell.id, rect };
   }
   const bandX = bandOf({ size: rect.width });

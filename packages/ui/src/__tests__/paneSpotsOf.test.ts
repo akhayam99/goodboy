@@ -36,8 +36,9 @@ describe('paneSpotsOf', () => {
     expect(spots.map((spot) => spot.side)).toEqual(['left', 'right', 'bottom', null]);
   });
 
-  it('puts each spot at a small card inside its cell', () => {
-    const [left] = paneSpotsOf({ cells: CELLS, id: 'c', judge: () => ALLOWED });
-    expect(left?.rect).toEqual({ x: 16, y: 172, width: 120, height: 56 });
+  it('puts each edge spot at a thin bar inside its cell and the swap spot on the whole cell', () => {
+    const spots = paneSpotsOf({ cells: CELLS, id: 'c', judge: () => ALLOWED });
+    expect(spots[0]?.rect).toEqual({ x: 4, y: 80, width: 3, height: 240 });
+    expect(spots[4]?.rect).toEqual(CELLS[0]?.rect);
   });
 });
