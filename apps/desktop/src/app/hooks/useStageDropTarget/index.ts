@@ -2,6 +2,8 @@ import { useEffect, type RefObject } from 'react';
 import { paneDropRegistry } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
+import { stageFitHintsOf } from '../../../store/slices/shellStage/stageFitHintsOf';
+import { sessionTitle } from '../../../shared/utils/sessionTitle';
 import { selectStageTree } from '../../../shared/navigation/selectStageTree';
 import { dropOnStage } from '../../components/MainRegion/stage/dropOnStage';
 import { stageCellBoxesOf } from '../../components/MainRegion/stage/stageCellBoxesOf';
@@ -33,12 +35,16 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
           judge: ({ id, zone }) => {
             const state = useAppStore.getState();
             const box = rootRef.current?.getBoundingClientRect();
+            const zoneId = zone.kind === 'swap' ? zone.targetId : zone.anchorId;
+            const zoneSession = sessionById(state.sessions, zoneId);
             return stageJudgementOf({
               tree: selectStageTree({ state }),
               anchorId: state.currentSessionId,
               draggedId: id,
               isDraggedKnown: sessionById(state.sessions, id) !== undefined,
               zone,
+              zoneTitle: zoneSession === undefined ? '' : sessionTitle({ session: zoneSession }),
+              hints: stageFitHintsOf({ state, sessionId: state.currentSessionId }),
               width: box?.width ?? 0,
               height: box?.height ?? 0,
             });

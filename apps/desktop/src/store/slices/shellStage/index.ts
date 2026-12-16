@@ -12,6 +12,7 @@ import { readShellStage } from './readShellStage';
 import { shellStageInitialState } from './state';
 import { STAGE_KEPT_CHANGING, STAGE_TOOL_NOT_OPEN, STAGE_UNDO_CONFLICT } from './stageRefusals';
 import { stageChanges } from './stageChanges';
+import { stageFitHintsOf } from './stageFitHintsOf';
 import type { StageRefusal } from './stageRefusal';
 import { goneNoticeOf } from './goneNoticeOf';
 import { stageOutcomeOf } from './stageOutcomeOf';
@@ -132,7 +133,14 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       const result = await write({
         workspaceId,
         failureTitle: "Couldn't open the session beside",
-        change: stageChanges.beside({ anchorId, sessionId, side, room, refusal }),
+        change: stageChanges.beside({
+          anchorId,
+          sessionId,
+          side,
+          room,
+          hints: stageFitHintsOf({ state: get(), sessionId: anchorId }),
+          refusal,
+        }),
       });
       if (result.settled?.isChanged === true && title !== '') {
         offerUndo({
@@ -149,7 +157,14 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       return moveTool({
         workspaceId,
         sessionId,
-        change: stageChanges.toolBeside({ anchorId, key, side, room, refusal }),
+        change: stageChanges.toolBeside({
+          anchorId,
+          key,
+          side,
+          room,
+          hints: stageFitHintsOf({ state: get(), sessionId }),
+          refusal,
+        }),
         refusal,
         gridAfter: ({ grid }) => gridWithStageTool({ grid, key }),
         headline: 'Moved beside the sessions',

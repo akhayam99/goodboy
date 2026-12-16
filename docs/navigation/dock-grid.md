@@ -97,9 +97,11 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
 - With two panels or more the focused one draws a `focus-ring` border. A click or a
   focus inside a panel or the page names it (`focusShellPanel`, writing only on a
   change).
-- F6 and ⇧F6 (`panel.focusNext`, `panel.focusPrevious`) walk page, detail, then the
-  tools column by column, top to bottom, moving the keyboard in (`stepPanelFocus`,
-  `panelFocusRingOf`).
+- F6 and ⇧F6 (`panel.focusNext`, `panel.focusPrevious`) walk page, a tool staged
+  between the sessions, detail, then the tools column by column, top to bottom, moving
+  the keyboard in (`stepPanelFocus`, `panelFocusRingOf`). The walk starts from the
+  element that has the focus, so a staged tool, which the store does not focus, keeps
+  its place.
 - ⌘⇧W closes the focused panel (`focusedShellPanelOf`); with the page focused, the
   top of the slot.
 - ``⌃` `` focuses an open, unfocused Terminal and closes a focused one; the rail
@@ -186,8 +188,8 @@ none: its tabs are the head's.
      merge keeps the tabs the solver had folded into it (`keeps` on the `tab` target). Rail buttons
      and cards dragged to the dock use the same zones. The overlay redraws from a
      small store at most once a frame (`dockDragStore`), so panels render only at drag start and end.
-     The status line (`data-dock-status`) is the one live region and keeps the words for a screen
-     reader. Under forced colors the landing is a 2px Highlight border; under reduced transparency the
+     One live region (`DropLiveRegion`, `data-drop-live`, fed by `dropLiveStore`) keeps the words for a
+     screen reader, for the dock and for the stage alike. Under forced colors the landing is a 2px Highlight border; under reduced transparency the
      chip is opaque (`drop-chip`, `drop-landing` in `styles.css`, `drop-chip.test.ts`, `drop-marks.test.ts`).
   3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser view hides under
      its cover.
@@ -203,7 +205,7 @@ none: its tabs are the head's.
   shows two halves (before or after it), and a full region swaps with the cell under the pointer
   (`dockFootZonesOf`). The landing is the opened cell itself (`DockBottom` draws it, the drop ghost
   draws no second outline) and both take their height from `dockFootHeightOf`, so they match in
-  every frame. The pointer chip says "Under the whole page" (`DOCK_FOOT_STATUS`). The region opens
+  every frame. The pointer chip says "Under the whole page" (`dockStatusOf`). The region opens
   in 120 ms (`duration-quick`) and the cells slide to make room. With two or more cells on the
   stage the foot band is a 32 px strip at the bottom of the page, so it leaves the cells' own feet
   free; with one it stays at 30 percent of the page. With two or more cells the foot also draws a
@@ -246,9 +248,12 @@ none: its tabs are the head's.
   drag, the arrows walk the targets in screen order (`dockZoneStepOf`), Enter drops on the chosen
   target and chooses nothing before one is chosen, Esc cancels (`registerEscapeLayer`), and so
   does the focus leaving the grid. A polite live region says the lift, each target with its place
-  in the list and what folds, the drop and the cancel (`data-dock-status`, `data-dock-note`).
+  in the list, the drop and the cancel, all in the one `data-drop-live` region. A panel that closes
+  during a drag ends the drag with "{title} closed, move cancelled." in the same region.
   After a drop the focus goes to the head of the moved panel (`focusPanelHead`, through
-  `DockGridMove.isKeyboard`).
+  `DockGridMove.isKeyboard`). The head of a maximized panel is focusable too, and a lift says
+  "Restore to move this panel" and lifts nothing (`DOCK_RESTORE_SOURCE`, `isKeyboardOnly`).
+  A tool staged between the sessions lifts the same way and drops back on the dock or a foot.
 - **From the palette**, ⌘K lists `Move Terminal panel…` per tool when two or more
   are open (`dockPanelEntries`), with only the moves that never leave the page worse
   (`dockMovesOf`, asking the mounted grid's `canDrop` through `dockFitProbe`: no new

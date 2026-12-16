@@ -9,16 +9,18 @@ type PressParams = {
 
 type DockGrip = {
   readonly canDrag: boolean;
+  readonly canLift: boolean;
   readonly press: (params: PressParams) => void;
 };
 
 export const useDockGrip = (): DockGrip => {
   const source = useContext(DockDragContext);
   return {
-    canDrag: source !== null,
+    canDrag: source !== null && source.isKeyboardOnly !== true,
+    canLift: source !== null,
     press: ({ event }) => {
       const { target } = event;
-      if (source === null || !(target instanceof Element)) {
+      if (source === null || source.isKeyboardOnly === true || !(target instanceof Element)) {
         return;
       }
       if (!event.currentTarget.contains(target) || target.closest(CONTROL) !== null) {

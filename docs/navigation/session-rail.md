@@ -410,7 +410,13 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   the left edge of the next are never two bars for one result. The middle shows a
   row from the sidebar in place of the session in that cell, with Undo, and swaps
   a cell that is already on the stage. A zone that would break a limit, or leave
-  the layout as it is, is not drawn and says why in the chip when the pointer is on it.
+  the layout as it is, is not drawn. After the pointer rests 300 ms on such a place the chip
+  says why (`paneFitSentenceOf`), and it names the Terminal or the sidebar only when that one is
+  open (`stageFitHintsOf`). The chip always says the result of the armed target, in the
+  session's title: "Right of {title}", "Above {title}", "Replace {title}", "Swap with {title}"
+  (`stageSideNameOf`, `stageJudgementOf`). The stage and the dock share one live region
+  (`DropLiveRegion`, `data-drop-live`) that says the same sentence. A session that closes during
+  a drag ends the drag with "{title} closed, move cancelled." in that region.
 - Only near targets are drawn: the bars of the cell under the pointer and the gaps
   within 160 px, four at most, plus the landing. When three or fewer targets are
   valid in the whole window, all of them show from the lift, and a keyboard lift
@@ -420,6 +426,16 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   a second pointer or a release outside the window (`onDragCancel` in `usePaneDrag`). A
   resize, a closed cell or a changed stage freezes the targets again, and a dragged session
   that closed ends the drag.
+- Keyboard lift: Enter or Space on the grip of a cell (`StageCellGrip`) calls
+  `usePaneDrag.lift`. Every target shows as a quiet bar. Tab and ⇧Tab walk them in order, an
+  arrow goes to the nearest one in that direction (`paneMarkStepOf`), and the chip sentence is
+  read in the one `data-drop-live` region. Enter drops through the same `commit` as a release
+  and does nothing before a target is chosen. Esc, a click, a blur or a closed cell ends it
+  with no write and the focus returns to the grip. ⌘Z undoes every stage drop and says
+  "The panes changed since. Undo the latest change first." when the layout moved on. ⌘K lists
+  the same targets under `Move {session}…` (`stagePaneEntries`); a maximized cell asks to
+  restore first. `usePaneDragKeys.test.tsx`, `paneMarkStepOf.test.ts` and
+  `StageKeyMove.sqlite.test.tsx` cover it. ⌘D stays the pin of the shown tab.
 - Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell and move the keyboard
   with it; `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
   restores, while the page and not a tool has the focus (`isStageFocused`).

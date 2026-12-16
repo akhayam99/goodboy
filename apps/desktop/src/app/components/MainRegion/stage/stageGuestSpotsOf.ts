@@ -11,6 +11,7 @@ import {
   type PaneNode,
   type PaneRect,
 } from '@goodboy/ui';
+import type { StageFitHints } from '../../../../store/slices/shellStage/stageFitHintsOf';
 import { stageToolTreeOf } from '../../../../store/slices/shellStage/stageToolTreeOf';
 import { treesAreEqual } from '../../../../store/slices/shellStage/treesAreEqual';
 
@@ -23,6 +24,7 @@ type Params = {
   readonly key: string;
   readonly cells: ReadonlyArray<PaneCellBox>;
   readonly stage: PaneRect;
+  readonly hints: StageFitHints;
   readonly nameOf: (params: NameParams) => string;
 };
 
@@ -65,6 +67,7 @@ export const stageGuestSpotsOf = ({
   key,
   cells,
   stage,
+  hints,
   nameOf,
 }: Params): ReadonlyArray<DockStageSpot> => {
   if (tree === null || paneLeavesOf({ tree }).length < 2) {
@@ -73,7 +76,7 @@ export const stageGuestSpotsOf = ({
   const room = { width: stage.width, height: stage.height };
   const nextOf = ({ zone }: ZoneParams) =>
     zone.kind === 'edge'
-      ? stageToolTreeOf({ tree, key, anchorId: zone.anchorId, side: zone.side, room })
+      ? stageToolTreeOf({ tree, key, anchorId: zone.anchorId, side: zone.side, room, hints })
       : null;
   const judge = ({ zone }: RequestParams): PaneJudgement => {
     const next = nextOf({ zone });

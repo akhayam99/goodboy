@@ -6,7 +6,10 @@ type Params = {
 };
 
 export const panelFocusRingOf = ({ panels }: Params): ReadonlyArray<string> => [
-  DOCK_FOCUS_PAGE,
-  ...(panels.detail === null ? [] : [DOCK_FOCUS_DETAIL]),
-  ...panels.tools.flatMap((column) => column.map((panel) => panel.kind)),
+  ...new Set([
+    DOCK_FOCUS_PAGE,
+    ...panels.stage.map((panel) => panel.kind),
+    ...(panels.detail === null ? [] : [DOCK_FOCUS_DETAIL]),
+    ...panels.tools.flatMap((column) => column.map((panel) => panel.kind)),
+  ]),
 ];

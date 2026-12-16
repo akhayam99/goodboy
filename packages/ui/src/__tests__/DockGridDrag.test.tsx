@@ -136,7 +136,7 @@ const dragTo = async ({ x, y }: Pick<PointerParams, 'x' | 'y'>) => {
   await nextFrame();
 };
 
-const statusOf = (): string => document.querySelector('[data-dock-status]')?.textContent ?? '';
+const statusOf = (): string => document.querySelector('[data-drop-live]')?.textContent ?? '';
 
 const IDLE = 'Drop on a highlighted area, Esc to cancel.';
 
@@ -309,12 +309,12 @@ describe('dragging a panel by its head', () => {
     renderGrid();
 
     await dragTo({ x: 600, y: 300 });
-    expect(document.querySelector('[data-dock-status]')?.textContent).toContain('Merge into');
+    expect(document.querySelector('[data-drop-live]')?.textContent).toContain('Merge into');
 
     pointer({ type: 'pointermove', x: 200, y: 300 });
     await nextFrame();
 
-    expect(document.querySelector('[data-dock-status]')?.textContent).toBe(
+    expect(document.querySelector('[data-drop-live]')?.textContent).toBe(
       'Drop on a highlighted area, Esc to cancel.',
     );
   });

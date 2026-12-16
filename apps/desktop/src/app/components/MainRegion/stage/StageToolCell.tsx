@@ -14,10 +14,12 @@ export const StageToolCell = ({ toolKey, style }: Props) => {
   return (
     <div
       data-pane-guest={toolKey}
+      data-dock-focus={toolKey}
+      tabIndex={-1}
       role="group"
       aria-label={dockToolLabelOf({ key: toolKey })}
       style={style}
-      className="absolute flex min-h-0 min-w-0 flex-col overflow-clip rounded-frame border border-frame-edge bg-drawer"
+      className="absolute flex outline-none min-h-0 min-w-0 flex-col overflow-clip rounded-frame border border-frame-edge bg-drawer"
     >
       <DockCellContext.Provider value={toolKey}>
         <DockDragContext.Provider value={drag}>{host}</DockDragContext.Provider>

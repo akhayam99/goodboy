@@ -4,11 +4,16 @@ import { dragPointIsOutside } from '../../dragPointIsOutside';
 import { registerEscapeLayer } from '../../escape';
 import { onDragCancel } from '../../onDragCancel';
 import { SPLIT_DRAG_ATTRIBUTE } from '../../splitDragAttribute';
+import { dropLiveStore } from '../../dropRoom/dropLiveStore';
 import { paneDragStore } from '../paneDragStore';
 import { paneDragViewOf } from '../paneDragViewOf';
 import { paneDropRegistry, type PaneDropRequest } from '../paneDropTarget';
 import { paneMarksOf, type PaneMarkSet } from '../paneMarksOf';
+import { paneMarkStepOf, type PaneMarkDirection } from '../paneMarkStepOf';
 import { paneZoneAt, type PaneCellBox, type PaneZone } from '../paneZoneAt';
+import { paneZoneKeyOf } from '../paneZoneKeyOf';
+
+const CANCEL_NOTE_MS = 4000;
 
 export type PaneDragStartParams = {
   readonly event: PointerEvent<HTMLElement>;
@@ -17,8 +22,15 @@ export type PaneDragStartParams = {
   readonly isShowingAll?: boolean;
 };
 
+export type PaneDragLiftParams = {
+  readonly element: HTMLElement;
+  readonly id: string;
+  readonly title: string;
+};
+
 export type PaneDrag = {
   readonly start: (params: PaneDragStartParams) => void;
+  readonly lift: (params: PaneDragLiftParams) => void;
 };
 
 type PointParams = {
@@ -34,6 +46,7 @@ type Press = PointParams & {
   readonly cells: ReadonlyArray<PaneCellBox>;
   readonly set: PaneMarkSet;
   readonly isAll: boolean;
+  readonly isKeyboard: boolean;
 };
 
 type ShowParams = PointParams & {
@@ -45,6 +58,30 @@ const DRAG_AXIS = 'move';
 
 type SettleParams = {
   readonly isDone: boolean;
+};
+
+type CommitParams = {
+  readonly press: Press;
+  readonly zone: PaneZone | null;
+};
+
+type KeyParams = {
+  readonly key: string;
+  readonly isShift: boolean;
+};
+
+const ARROW_DIRECTIONS: Readonly<Record<string, PaneMarkDirection>> = {
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+};
+
+const directionOf = ({ key, isShift }: KeyParams): PaneMarkDirection | null => {
+  if (key === 'Tab') {
+    return isShift ? 'previous' : 'next';
+  }
+  return ARROW_DIRECTIONS[key] ?? null;
 };
 
 type RequestParams = {
@@ -61,6 +98,8 @@ export const usePaneDrag = (): PaneDrag => {
   const pressRef = useRef<Press | null>(null);
   const pointRef = useRef<PointParams>({ x: 0, y: 0 });
   const frameRef = useRef<number | null>(null);
+  const keyZoneRef = useRef<PaneZone | null>(null);
+  const restoreRef = useRef<HTMLElement | null>(null);
 
   const release = useCallback(() => {
     controllerRef.current?.abort();
@@ -78,11 +117,24 @@ export const usePaneDrag = (): PaneDrag => {
     }
   }, []);
 
+  const restoreFocus = useCallback(() => {
+    if (restoreRef.current?.isConnected === true) {
+      restoreRef.current.focus({ preventScroll: true });
+    }
+    restoreRef.current = null;
+  }, []);
+
   const finish = useCallback(() => {
+    const wasKeyboard = pressRef.current?.isKeyboard === true;
     release();
     pressRef.current = null;
+    keyZoneRef.current = null;
     paneDragStore.set({ view: null });
-  }, [release]);
+    if (wasKeyboard) {
+      dropLiveStore.say({ text: 'Move cancelled.', ms: CANCEL_NOTE_MS });
+    }
+    restoreFocus();
+  }, [release, restoreFocus]);
 
   useEffect(() => finish, [finish]);
 
@@ -99,6 +151,7 @@ export const usePaneDrag = (): PaneDrag => {
         isAll: press.isAll,
         target: paneDropRegistry.current(),
         isDropping: false,
+        ...(press.isKeyboard && { keyboard: { zone: keyZoneRef.current } }),
       }),
     });
   }, []);
@@ -111,6 +164,7 @@ export const usePaneDrag = (): PaneDrag => {
     const target = paneDropRegistry.current();
     if (target?.isKnown?.({ id: press.id }) === false) {
       finish();
+      dropLiveStore.say({ text: `${press.title} closed, move cancelled.`, ms: CANCEL_NOTE_MS });
       return;
     }
     const cells = target?.cells() ?? [];
@@ -128,6 +182,12 @@ export const usePaneDrag = (): PaneDrag => {
             }),
     };
     pressRef.current = next;
+    if (
+      press.isKeyboard &&
+      !next.set.marks.some((mark) => mark.id === paneZoneKeyOf({ zone: keyZoneRef.current }))
+    ) {
+      keyZoneRef.current = null;
+    }
     show({ press: next, ...pointRef.current });
   }, [finish, show]);
 
@@ -140,6 +200,40 @@ export const usePaneDrag = (): PaneDrag => {
       refreeze();
     });
   }, [refreeze]);
+
+  const commit = useCallback(
+    ({ press, zone }: CommitParams) => {
+      const target = paneDropRegistry.current();
+      const request = dropRequestOf({ id: press.id, zone });
+      const isAllowed = target !== null && request !== null && target.judge(request).isAllowed;
+      if (target === null || request === null || !isAllowed) {
+        finish();
+        return;
+      }
+      release();
+      pressRef.current = null;
+      keyZoneRef.current = null;
+      const held = paneDragStore.get();
+      const dropping = held === null ? null : { ...held, isDropping: true };
+      if (dropping !== null) {
+        paneDragStore.set({ view: dropping });
+      }
+      const settle = ({ isDone }: SettleParams) => {
+        if (paneDragStore.get() === dropping) {
+          paneDragStore.set({ view: null, isHandedOff: isDone });
+        }
+        restoreFocus();
+      };
+      void Promise.resolve(target.onDrop(request)).then(
+        (isDone) => settle({ isDone }),
+        (error: unknown) => {
+          settle({ isDone: false });
+          throw error;
+        },
+      );
+    },
+    [finish, release, restoreFocus],
+  );
 
   const start = useCallback(
     ({ event, id, title, isShowingAll = false }: PaneDragStartParams) => {
@@ -157,6 +251,7 @@ export const usePaneDrag = (): PaneDrag => {
         cells: [],
         set: { marks: [], seams: [] },
         isAll: isShowingAll,
+        isKeyboard: false,
       };
       const controller = new AbortController();
       controllerRef.current = controller;
@@ -236,32 +331,8 @@ export const usePaneDrag = (): PaneDrag => {
                   y: up.clientY,
                   previous: paneDragStore.get()?.zone ?? null,
                 });
-          const request = dropRequestOf({ id: press.id, zone });
-          const isAllowed = target !== null && request !== null && target.judge(request).isAllowed;
           dockSuppressNextClick();
-          if (target === null || request === null || !isAllowed) {
-            finish();
-            return;
-          }
-          release();
-          pressRef.current = null;
-          const held = paneDragStore.get();
-          const dropping = held === null ? null : { ...held, isDropping: true };
-          if (dropping !== null) {
-            paneDragStore.set({ view: dropping });
-          }
-          const settle = ({ isDone }: SettleParams) => {
-            if (paneDragStore.get() === dropping) {
-              paneDragStore.set({ view: null, isHandedOff: isDone });
-            }
-          };
-          void Promise.resolve(target.onDrop(request)).then(
-            (isDone) => settle({ isDone }),
-            (error: unknown) => {
-              settle({ isDone: false });
-              throw error;
-            },
-          );
+          commit({ press, zone });
         },
         options,
       );
@@ -272,8 +343,92 @@ export const usePaneDrag = (): PaneDrag => {
         onCancel: finish,
       });
     },
-    [finish, release, scheduleRefreeze, show],
+    [commit, finish, scheduleRefreeze, show],
   );
 
-  return { start };
+  const lift = useCallback(
+    ({ element, id, title }: PaneDragLiftParams) => {
+      const target = paneDropRegistry.current();
+      if (pressRef.current !== null || target === null) {
+        return;
+      }
+      const cells = target.cells();
+      const set = paneMarksOf({ cells, id, judge: target.judge, landing: target.landing });
+      if (set.marks.length === 0) {
+        dropLiveStore.say({ text: `There is no other place for ${title}.`, ms: CANCEL_NOTE_MS });
+        return;
+      }
+      const box = element.getBoundingClientRect();
+      const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      const press: Press = {
+        id,
+        title,
+        ...point,
+        pointerId: null,
+        isActive: true,
+        cells,
+        set,
+        isAll: true,
+        isKeyboard: true,
+      };
+      pressRef.current = press;
+      pointRef.current = point;
+      keyZoneRef.current = null;
+      restoreRef.current = element;
+      const controller = new AbortController();
+      controllerRef.current = controller;
+      document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
+      escapeRef.current = registerEscapeLayer(finish);
+      window.addEventListener('resize', scheduleRefreeze, { signal: controller.signal });
+      const unsubscribe = target.subscribe?.({ listener: scheduleRefreeze });
+      controller.signal.addEventListener('abort', () => unsubscribe?.(), { once: true });
+      element.addEventListener(
+        'keydown',
+        (event) => {
+          const active = pressRef.current;
+          if (active === null || event.metaKey || event.ctrlKey || event.altKey) {
+            return;
+          }
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            event.stopPropagation();
+            if (keyZoneRef.current !== null) {
+              commit({ press: active, zone: keyZoneRef.current });
+            }
+            return;
+          }
+          const direction = directionOf({ key: event.key, isShift: event.shiftKey });
+          if (direction === null) {
+            return;
+          }
+          event.preventDefault();
+          event.stopPropagation();
+          const nextId = paneMarkStepOf({
+            marks: active.set.marks,
+            fromId: paneZoneKeyOf({ zone: keyZoneRef.current }),
+            origin: pointRef.current,
+            direction,
+          });
+          const mark = active.set.marks.find((candidate) => candidate.id === nextId);
+          if (mark === undefined) {
+            return;
+          }
+          const rect = mark.bar ?? mark.zone.rect;
+          keyZoneRef.current = mark.zone;
+          pointRef.current = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+          show({ press: active, ...pointRef.current });
+        },
+        { signal: controller.signal, capture: true },
+      );
+      window.addEventListener('pointerdown', finish, { signal: controller.signal, capture: true });
+      window.addEventListener('blur', finish, { signal: controller.signal });
+      show({ press, ...point });
+      dropLiveStore.say({
+        text: `${title} lifted. Arrow keys choose a place, Enter drops it, Escape cancels.`,
+      });
+    },
+    [commit, finish, scheduleRefreeze, show],
+  );
+
+  return { start, lift };
 };

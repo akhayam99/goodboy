@@ -13,6 +13,7 @@ import {
   type StoryStore,
 } from '../../store/storyHarness';
 import { gridWithLayout } from '../../store/slices/drawer/dockTabs/gridWithLayout';
+import { gridWithStageTool } from '../../store/slices/drawer/dockStage/gridWithStageTool';
 import { panelFocusKeyOf } from '../../store/slices/drawer/panelFocusKeyOf';
 import { shellPanelsOf } from '../../store/slices/drawer/shellPanelsOf';
 import type { DrawerRequest } from '../../store/slices/drawer/state';
@@ -32,6 +33,7 @@ import { resetShellLayout } from '../../features/settings/resetShellLayout';
 import { focusStageSession } from '../navigation/focusStageSession';
 import { selectIsSessionShown } from '../navigation/selectIsSessionShown';
 import { toggleTerminalDock } from '../../features/terminal/toggleTerminalDock';
+import { focusPanelElement } from './focusPanelElement';
 import { focusShellPanel } from './focusShellPanel';
 import { moveKeyboardToCell } from './moveKeyboardToCell';
 import { splitShellColumn } from './splitShellColumn';
@@ -130,6 +132,26 @@ describe('the frame focus', () => {
     ]);
     expect(focusKey()).toBe('browser');
     expect(tools()).toEqual([['terminal'], ['browser']]);
+  });
+
+  it('walks a tool staged between the sessions right after the page', () => {
+    store.getState().openDrawer(BROWSER);
+    store.getState().openDrawer(TERMINAL);
+    const staged = gridWithStageTool({ grid: store.getState().drawerGrid, key: 'browser' });
+    expect(staged).not.toBeNull();
+    store.setState({ drawerGrid: staged ?? store.getState().drawerGrid });
+    mountTargets({ keys: ['page', 'browser', 'terminal'] });
+    focusShellPanel({ key: 'page' });
+    focusPanelElement({ key: 'page' });
+
+    const walk = [1, 1, 1].map(() => {
+      stepPanelFocus({ step: 1 });
+      return focusedTarget();
+    });
+    stepPanelFocus({ step: -1 });
+
+    expect(walk).toEqual(['browser', 'terminal', 'page']);
+    expect(focusedTarget()).toBe('terminal');
   });
 
   it('writes nothing when the panel named already has the focus', () => {

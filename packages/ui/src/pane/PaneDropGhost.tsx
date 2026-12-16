@@ -4,6 +4,8 @@ import { DropChip } from '../dropRoom/DropChip';
 import { DropMarks } from '../dropRoom/DropMarks';
 import type { DropMarkShape } from '../dropRoom/dropMarkShape';
 import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
+import { useDropRefusalDwell } from '../dropRoom/useDropRefusalDwell';
+import { useDropSay } from '../dropRoom/useDropSay';
 import { paneDragStore } from './paneDragStore';
 import { paneDropRegistry } from './paneDropTarget';
 import { paneRoomsOf } from './paneRoomsOf';
@@ -32,12 +34,23 @@ export const PaneDropGhost = () => {
     isInstantRelease: wasDroppingRef.current,
     isHandedOff: view === null && paneDragStore.isHandedOff(),
   });
+  const zone = view?.zone ?? null;
+  const isRefused = zone !== null && view?.label === null;
+  const refusalKey =
+    zone === null || !isRefused
+      ? null
+      : zone.kind === 'swap'
+        ? zone.targetId
+        : `${zone.anchorId}:${zone.side}`;
+  const hasDwelt = useDropRefusalDwell({ key: refusalKey });
+  const sentence =
+    view === null ? null : isRefused ? (hasDwelt ? view.sentence : null) : view.label;
+  useDropSay({
+    text: view === null || (view.isKeyboard && zone === null) ? null : (sentence ?? view.title),
+  });
   if (view === null) {
     return null;
   }
-  const { zone } = view;
-  const isRefused = zone !== null && view.label === null;
-  const sentence = view.label ?? view.sentence;
   const anchorId = zone === null ? null : zone.kind === 'swap' ? zone.targetId : zone.anchorId;
   const movedIds = new Set(rooms.map((room) => room.id));
   const landed = view.landing?.find((entry) => entry.id === view.id)?.rect ?? null;
@@ -72,9 +85,6 @@ export const PaneDropGhost = () => {
         title={view.title}
         sentence={zone === null ? null : sentence}
       />
-      <p data-pane-status="" role="status" aria-live="polite" className="sr-only">
-        {sentence ?? view.title}
-      </p>
     </div>,
     document.body,
   );

@@ -23,6 +23,7 @@ type RenderParams = {
   readonly isStill?: boolean;
   readonly isRefused?: boolean;
   readonly scope?: string;
+  readonly isMaximized?: boolean;
 };
 
 const renderGrid = ({
@@ -30,6 +31,7 @@ const renderGrid = ({
   isStill = false,
   isRefused = false,
   scope = 'session-a',
+  isMaximized = false,
 }: RenderParams = {}) => {
   const original = Element.prototype.getBoundingClientRect;
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function rectOf(
@@ -47,7 +49,7 @@ const renderGrid = ({
     focus: 'terminal',
     scope,
     onFocus: () => undefined,
-    onMove,
+    ...(isMaximized ? { maximized: 'terminal' } : { onMove }),
   };
   const boxes = [
     {
@@ -114,14 +116,28 @@ const keyOnFocus = (key: string): void => {
   });
 };
 
-const statusOf = (): string => document.querySelector('[data-dock-status]')?.textContent ?? '';
+const statusOf = (): string => document.querySelector('[data-drop-live]')?.textContent ?? '';
 
-const noteOf = (): string => document.querySelector('[data-dock-note]')?.textContent ?? '';
+const noteOf = (): string => document.querySelector('[data-drop-live]')?.textContent ?? '';
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   document.body.removeAttribute(SPLIT_DRAG_ATTRIBUTE);
+});
+
+describe('lifting a maximized panel', () => {
+  it('says to restore it first, and does not lift', () => {
+    renderGrid({ isMaximized: true });
+    const head = headOf('terminal');
+    act(() => head.focus());
+
+    keyOnFocus('Enter');
+
+    expect(statusOf()).toBe('Restore to move this panel');
+    expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
+    expect(head.hasAttribute('data-dock-drag-source')).toBe(false);
+  });
 });
 
 describe('moving a panel with the keyboard', () => {
@@ -144,7 +160,7 @@ describe('moving a panel with the keyboard', () => {
 
     expect(document.querySelector('[data-dock-drop]')).not.toBeNull();
     expect(noteOf()).toContain('lifted');
-    expect(statusOf()).toContain('Esc to cancel');
+    expect(document.querySelectorAll('[data-drop-live]')).toHaveLength(1);
 
     keyOnFocus('ArrowRight');
 

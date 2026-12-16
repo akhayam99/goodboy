@@ -3,7 +3,7 @@
 import { createRef, useRef } from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DockDragNote } from '../components/DockDragNote';
+import { DropLiveRegion } from '../dropRoom/DropLiveRegion';
 import { DockDropGhost } from '../components/DockDropGhost';
 import { DockGrid } from '../components/DockGrid';
 import { DrawerFrame } from '../components/DrawerFrame';
@@ -88,7 +88,7 @@ const Harness = ({ intake, onMove, isSwapped = false }: HarnessProps) => {
         moves={moves}
       />
       {moves.drag.liftedKey === null ? null : <DockDropGhost store={moves.drag.store} />}
-      <DockDragNote text={moves.drag.note} />
+      <DropLiveRegion />
     </div>
   );
 };
@@ -251,6 +251,20 @@ describe('lifting a card into the dock with the keyboard', () => {
 
     const scene = lift();
     fireEvent.keyDown(scene, { key: 'ArrowRight' });
+    fireEvent.keyDown(scene, { key: 'Enter' });
+    await nextFrame();
+
+    expect(intake.onDrop).toHaveBeenCalledTimes(1);
+  });
+
+  it('walks the targets with Tab and Shift+Tab like the arrow keys', async () => {
+    const intake = intakeOf();
+    mount({ intake });
+
+    const scene = lift();
+    fireEvent.keyDown(scene, { key: 'Tab' });
+    fireEvent.keyDown(scene, { key: 'Tab', shiftKey: true });
+    fireEvent.keyDown(scene, { key: 'Tab' });
     fireEvent.keyDown(scene, { key: 'Enter' });
     await nextFrame();
 
