@@ -9,7 +9,7 @@ import { agentPlace, branchPlace, sessionPlace, useAppStore } from '../../../../
 import { lensPlace } from '../../../../store/slices/navigation/canonicalLocation';
 import { selectWritableMounts } from '../../../../store/slices/project-mounts/selectors';
 import type { LensKind } from '../../../../store/slices/session-view/types';
-import type { TimelineStreamEntry } from '../../timeline/buildTimelineStream';
+import type { TimelineTopLevelEntry } from '../../timeline/buildTimelineGroups';
 import { jobMountPathOf } from '../../timeline/jobMountPathOf';
 import { NAMES } from '../../../../shared/utils/names';
 import { openArtifactAnywhere } from '../../../plans/openArtifactAnywhere';
@@ -72,7 +72,7 @@ export type TimelineOpenTarget = {
 };
 
 type TargetParams = {
-  readonly entry: TimelineStreamEntry;
+  readonly entry: TimelineTopLevelEntry;
 };
 
 const seenAgentIdsOf = ({ entry }: TargetParams): ReadonlyArray<AgentId> => {

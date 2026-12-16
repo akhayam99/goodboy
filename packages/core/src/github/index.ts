@@ -45,6 +45,15 @@ export { listInboxPullRequests } from './inboxPrs';
 export { listPrsForBranches } from './branchPullRequests';
 export { listOpenPrBranches, type OpenPrBranch } from './openPrBranches';
 
+export { readPullRequestBase, retargetPullRequest, type PullRequestBase } from './pullRequestBase';
+
+export {
+  deleteRemoteBranch,
+  listOpenPullRequestRefs,
+  readDefaultBranch,
+  type PullRequestRefs,
+} from './remoteBranch';
+
 export { REVIEW_REPLY_SAMPLE_SIZE, listMyReviewReplies, type ReviewReply } from './reviewReplies';
 
 export { learnReplyStyle, parseStyleNote, type ReplyStyleDeps } from './replyStyle';

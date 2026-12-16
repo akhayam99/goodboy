@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { IsoDateTime, OpenQuestion, SessionEvent, SessionEventId } from '@goodboy/types';
 import { DONE_ROW_STATE, type RowState } from '../../workTreeModel/rowState';
 import type { TimelineTopLevelEntry } from './buildTimelineGroups';
-import type { TimelineStreamItem } from './buildTimelineStream';
+import { rowStatesOf, type EntryRowState } from './rowStatesOf';
 import { needsYouOwners } from './needsYou';
 import type { ResolveActivityFacts } from './resolveActivity';
 
@@ -51,16 +51,13 @@ type RowParams = {
 
 const row = ({ id, familyId, rowState, entry, at = null, hasSubagentAttention }: RowParams) =>
   ({
-    kind: 'row',
     id,
     familyId,
     rowState,
     entry,
     at,
     ...(hasSubagentAttention === undefined ? {} : { hasSubagentAttention }),
-  }) as unknown as TimelineStreamItem;
-
-const NOW = { kind: 'now', id: 'now' } as unknown as TimelineStreamItem;
+  }) as unknown as EntryRowState;
 
 const event = ({
   id,
@@ -86,7 +83,6 @@ describe('needsYouOwners', () => {
     const quiet = agentEntry({ id: 'quiet' });
     const owners = needsYouOwners({
       items: [
-        NOW,
         row({ id: 'agent:quiet', familyId: 'agent:quiet', rowState: DONE_ROW_STATE, entry: quiet }),
         row({ id: 'agent:solo', familyId: 'agent:solo', rowState: ASKING, entry: solo }),
       ],
@@ -136,6 +132,25 @@ describe('needsYouOwners', () => {
     expect(owners.map((owner) => [owner.id, owner.kind, owner.text])).toEqual([
       ['question:cap', 'question', 'Which retry cap for cap?'],
     ]);
+  });
+
+  it('counts an open question once whether the rows show it or not', () => {
+    const open: TimelineTopLevelEntry = {
+      kind: 'question',
+      id: 'question:cap',
+      at: '2026-10-03T10:00:00.000Z',
+      questions: [question({ id: 'cap' })],
+      lane: null,
+    };
+    const ownersOf = (shouldShowQuestions: boolean) =>
+      needsYouOwners({
+        items: rowStatesOf({ entries: [open], shouldShowQuestions }),
+        entries: [open],
+        events: [],
+      });
+
+    expect(ownersOf(true)).toHaveLength(1);
+    expect(ownersOf(false)).toHaveLength(1);
   });
 
   it('keeps a stopped rebase without its repeat count and drops it once a later outcome settled it', () => {

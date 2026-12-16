@@ -134,6 +134,7 @@ const delegationOf = ({
   reviseOf: null,
   baseRevision: null,
   isAdopted,
+  spawnedByRunId: null,
   isStopping: false,
   questionCycles: 0,
   deadlineAt: 0,

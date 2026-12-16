@@ -292,6 +292,21 @@
       "verb": ["api"],
       "positional": ["repos/{slug}/commits/{sha}"],
       "flags": [{ "name": "-H", "values": ["Accept: application/vnd.github.diff"] }]
+    },
+    {
+      "id": "api-pull-base",
+      "verb": ["api"],
+      "positional": ["repos/{slug}/pulls/{number}"],
+      "flags": [
+        { "name": "-X", "values": ["PATCH"], "isRequired": true },
+        { "name": "-f", "slot": "basefield", "isRequired": true }
+      ]
+    },
+    {
+      "id": "api-branch-delete",
+      "verb": ["api"],
+      "positional": ["repos/{slug}/git/refs/heads/{branch}"],
+      "flags": [{ "name": "-X", "values": ["DELETE"], "isRequired": true }]
     }
   ]
 }

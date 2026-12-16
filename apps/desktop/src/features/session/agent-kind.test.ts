@@ -698,6 +698,7 @@ describe('kindForRole', () => {
     scribe: 'scribe',
     'ci-debugger': 'ci-debugger',
     'ci-fixer': 'ci-fixer',
+    git: 'git',
     auto: 'auto',
     custom: 'generic',
   } satisfies Record<AgentRole, AgentKind>;

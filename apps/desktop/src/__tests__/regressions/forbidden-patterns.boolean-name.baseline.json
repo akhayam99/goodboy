@@ -151,8 +151,6 @@
     "apps/desktop/src/features/session/mountQueryBridge/index.ts": 4,
     "apps/desktop/src/features/session/mountQueryBridge/series.ts": 1,
     "apps/desktop/src/features/session/projectMaterializeBridge.ts": 1,
-    "apps/desktop/src/features/session/timeline/buildTimelineStream/agentRows.ts": 2,
-    "apps/desktop/src/features/session/timeline/buildTimelineStream/index.ts": 2,
     "apps/desktop/src/features/settings/components/SettingsStudio/BranchTemplateField/index.tsx": 1,
     "apps/desktop/src/features/settings/components/SettingsStudio/settingsDirectory.ts": 1,
     "apps/desktop/src/features/settings/workspaceSettings/fields.ts": 1,

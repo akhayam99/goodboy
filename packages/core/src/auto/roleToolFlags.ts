@@ -30,6 +30,23 @@ const FILE_TOOLS: Readonly<Record<'readFiles' | 'search' | 'editFiles', Readonly
   editFiles: ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'],
 };
 
+const HISTORY_GRANTS: ReadonlyArray<string> = withBash({
+  commands: [
+    'add',
+    'commit',
+    'rebase',
+    'reset',
+    'cherry-pick',
+    'restore',
+    'switch',
+    'checkout',
+  ].map((verb) => `git ${verb}:*`),
+});
+
+const INTERACTIVE_DENIES: ReadonlyArray<string> = withBash({
+  commands: ['git rebase -i*', 'git rebase --interactive*', 'git rebase*--edit-todo*'],
+});
+
 const COMMIT_DENIES: ReadonlyArray<string> = withBash({
   commands: [
     ...[
@@ -102,13 +119,18 @@ export const roleToolFlagsOf = ({ role }: RoleParams): RoleToolFlags => {
         ...(hasShell ? ['Bash'] : []),
       ]
     : [];
-  const allowed = isGrantOnly && held.has('readCommands') ? READ_COMMAND_GRANTS : [];
+  const isHistoryRole = isGrantOnly && held.has('commit');
+  const allowed = [
+    ...(isGrantOnly && held.has('readCommands') ? READ_COMMAND_GRANTS : []),
+    ...(isHistoryRole ? HISTORY_GRANTS : []),
+  ];
   const denied = hasShell
     ? [
         ...RAW_PUSH_DENIES,
         ...HOST_SHELL_DENIES,
         ...(held.has('commit') ? [] : COMMIT_DENIES),
         ...(isGrantOnly ? READ_ONLY_DENIES : []),
+        ...(isHistoryRole ? INTERACTIVE_DENIES : []),
       ]
     : [];
   return { tools, allowed, denied, isGrantOnly };

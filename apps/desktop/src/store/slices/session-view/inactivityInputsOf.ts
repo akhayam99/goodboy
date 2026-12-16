@@ -52,6 +52,7 @@ const BACKGROUND_KINDS: ReadonlyArray<AgentKind> = [
   'scribe',
   'ci-debugger',
   'ci-fixer',
+  'git',
   'auto',
 ];
 

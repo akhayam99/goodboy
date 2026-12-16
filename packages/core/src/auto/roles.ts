@@ -11,6 +11,7 @@ export const AUTO_DELEGATION_ROLES = [
   'scribe',
   'ci-fixer',
   'rewriter',
+  'git',
 ] as const satisfies ReadonlyArray<AgentRole>;
 
 export type AutoDelegationRole = (typeof AUTO_DELEGATION_ROLES)[number];
@@ -22,6 +23,7 @@ export const AUTO_WRITER_ROLES = [
   'scribe',
   'ci-fixer',
   'rewriter',
+  'git',
 ] as const satisfies ReadonlyArray<AutoDelegationRole>;
 
 export type AutoWriterRole = (typeof AUTO_WRITER_ROLES)[number];
@@ -39,6 +41,7 @@ export const AUTO_ROLE_ARTIFACT = {
   scribe: null,
   'ci-fixer': null,
   rewriter: null,
+  git: null,
 } as const satisfies Readonly<Record<AutoDelegationRole, AutoArtifactKind | null>>;
 
 export const AUTO_REVIEW_FLOOR_LINES = 200;
@@ -55,6 +58,7 @@ export const AUTO_ROLE_WHEN = {
     'write pull request text, comments and replies, which the app publishes; `"merge":true` if goal or guidance asks to merge',
   'ci-fixer': 'fix a failing check and commit it, never push',
   rewriter: 'rewrite or tidy the commit history of the branch: squash, reword, reorder or split',
+  git: 'rebase, squash, reword, retarget a pull request, delete a remote branch, force push',
 } as const satisfies Readonly<Record<AutoDelegationRole, string>>;
 
 type ParseAutoDelegationRoleParams = {

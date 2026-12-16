@@ -58,7 +58,7 @@
     "session -> integrations": 3,
     "session -> providers": 2,
     "session -> resolve": 2,
-    "session -> workTreeModel": 3,
+    "session -> workTreeModel": 2,
     "settings -> backup": 1,
     "settings -> changelog": 1,
     "settings -> permissions": 1,

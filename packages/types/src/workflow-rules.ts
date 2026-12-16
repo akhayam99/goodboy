@@ -94,6 +94,7 @@ const GUIDANCE_ROLES: ReadonlyArray<AgentRole> = [
   'scribe',
   'ci-debugger',
   'ci-fixer',
+  'git',
   'docs',
   'report',
   'wireframe',

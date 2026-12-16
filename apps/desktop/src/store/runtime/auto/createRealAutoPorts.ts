@@ -372,10 +372,10 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
             getState: deps.getState,
             params: { ...params, sha: params.sha },
           }),
-    performHostAction: ({ sessionId, mountId, action, key }) =>
+    performHostAction: ({ sessionId, mountId, action, key, isConfirmed }) =>
       performHostAction({
         getState: deps.getState,
-        params: { sessionId, mountId, action, key },
+        params: { sessionId, mountId, action, key, isConfirmed },
       }),
     turnOnAutoMerge: turnOnRunAutoMerge({ getState: deps.getState }),
     pushBranch: (params) => pushAutoBranch({ getState: deps.getState, params }),

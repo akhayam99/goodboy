@@ -9,7 +9,7 @@ import type {
   TimelineQuestionEntry,
   TimelineTopLevelEntry,
 } from './buildTimelineGroups';
-import type { TimelineRowItem, TimelineStreamItem } from './buildTimelineStream';
+import type { EntryRowState } from './rowStatesOf';
 import type { ResolveActivityFacts } from './resolveActivity';
 import { historyStopDetailOf } from '../../history/historyStopDetailOf';
 import { historyStopTitleOf, segmentsToText, sessionEventLabel } from './sessionEventPresentation';
@@ -41,7 +41,7 @@ export type NeedsYouOwner = {
   readonly text: string;
   readonly where: string | null;
   readonly at: string | null;
-  readonly item: TimelineRowItem | null;
+  readonly item: EntryRowState | null;
   readonly question: OpenQuestion | null;
   readonly questionIds: ReadonlyArray<string>;
   readonly prNumber: number | null;
@@ -209,7 +209,7 @@ const askLine = ({
   question,
 }: {
   readonly title: string;
-  readonly item: TimelineRowItem;
+  readonly item: EntryRowState;
   readonly question: OpenQuestion | null;
 }): AskLine => {
   const ask = item.rowState.ask;
@@ -223,7 +223,7 @@ const askLine = ({
   return { text: title, where: null };
 };
 
-type AskingParams = { readonly item: TimelineRowItem };
+type AskingParams = { readonly item: EntryRowState };
 
 const isAskingRow = ({ item }: AskingParams): boolean => {
   const { entry } = item;
@@ -243,7 +243,7 @@ const ownerOfRow = ({
   settledStopIds,
   openMountIds,
 }: {
-  readonly item: TimelineRowItem;
+  readonly item: EntryRowState;
   readonly events: ReadonlyArray<SessionEvent>;
   readonly factsByAgentId: ReadonlyMap<string, ResolveActivityFacts>;
   readonly liveAgentIds: ReadonlySet<string> | undefined;
@@ -352,7 +352,7 @@ const ownerOfQuestion = ({ entry }: { readonly entry: TimelineQuestionEntry }): 
 const NO_FACTS: ReadonlyMap<string, ResolveActivityFacts> = new Map();
 
 type Params = {
-  readonly items: ReadonlyArray<TimelineStreamItem>;
+  readonly items: ReadonlyArray<EntryRowState>;
   readonly entries: ReadonlyArray<TimelineTopLevelEntry>;
   readonly events: ReadonlyArray<SessionEvent>;
   readonly resolveFactsByAgentId?: ReadonlyMap<string, ResolveActivityFacts>;
@@ -370,9 +370,8 @@ export const needsYouOwners = ({
   settledStopIds,
   openMountIds,
 }: Params): ReadonlyArray<NeedsYouOwner> => {
-  const rowItems = items.filter((item): item is TimelineRowItem => item.kind === 'row');
   const byId = new Map<string, NeedsYouOwner>();
-  for (const item of rowItems) {
+  for (const item of items) {
     const owner = ownerOfRow({
       item,
       events,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { useAppStore } from '../../../../store';
 import { buildTimelineGroups } from '../../../../features/session/timeline/buildTimelineGroups';
-import { buildTimelineStream } from '../../../../features/session/timeline/buildTimelineStream';
+import { rowStatesOf } from '../../../../features/session/timeline/rowStatesOf';
 import { entriesOfView } from '../../../../features/session/timeline/activityView';
 import { needsYouOwners } from '../../../../features/session/timeline/needsYou';
 import { resolveFactsByAgentId } from '../../../../features/session/timeline/resolveActivity';
@@ -100,24 +100,20 @@ describe('activity resolves scene', () => {
     const state = useAppStore.getState();
     const attempts = state.sessionResolveAttempts[ACTIVITY_RESOLVES_SESSION.id] ?? [];
     const factsByAgentId = resolveFactsByAgentId({ attempts, reviews: reviewsOfScene() });
-    const items = buildTimelineStream({
+    const items = rowStatesOf({
       entries,
-      unreadAgentIds: new Set(),
-      dayLabelFor: () => null,
-      showQuestions: false,
+      shouldShowQuestions: false,
       resolveFactsByAgentId: factsByAgentId,
-    }).items;
+    });
     return { items, entries, events, factsByAgentId };
   };
 
   it('names the run of PR 318 as one Fix run row with its tally', () => {
     const { items } = streamOfScene();
-    const rows = items.filter(
-      (item) => item.kind === 'row' && item.id.includes('mock-resolves-agent-0'),
-    );
+    const rows = items.filter((item) => item.id.includes('mock-resolves-agent-0'));
 
     expect(rows).toHaveLength(1);
-    const reason = rows[0]?.kind === 'row' ? rows[0].rowState.reason : null;
+    const reason = rows[0]?.rowState.reason ?? null;
     expect(reason?.kind === 'review' ? reason.runTitle : null).toBe('Fix run · #318 · 10 comments');
     expect(reason?.kind === 'review' ? reason.word : null).toBe('4 need you · 4 working');
   });

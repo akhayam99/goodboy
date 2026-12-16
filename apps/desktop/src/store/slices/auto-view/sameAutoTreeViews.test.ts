@@ -63,6 +63,30 @@ describe('sameAutoTreeViews', () => {
     expect(sameAutoTreeViews({ first: green, second: red })).toBe(false);
   });
 
+  it('calls a new spawning run a change, so the run graph redraws', () => {
+    const before = [
+      aView({
+        delegations: [
+          aDelegation({ key: 'impl', role: 'implementer', state: 'running', spawnedByRunId: null }),
+        ],
+      }),
+    ];
+    const after = [
+      aView({
+        delegations: [
+          aDelegation({
+            key: 'impl',
+            role: 'implementer',
+            state: 'running',
+            spawnedByRunId: 'run-2',
+          }),
+        ],
+      }),
+    ];
+
+    expect(sameAutoTreeViews({ first: before, second: after })).toBe(false);
+  });
+
   it('keeps the views the same when nothing the cards read changed', () => {
     const first = viewWith({ publishState: 'pushed', costUsd: 0.1 });
     const second = viewWith({ publishState: 'pushed', costUsd: 0.1 });

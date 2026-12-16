@@ -42,6 +42,80 @@ describe('commandNeedsOf', () => {
   });
 });
 
+describe('commandNeedsOf on branch and history work', () => {
+  it.each([
+    ['Retarget the pull request to main.', 'retargetPullRequest'],
+    ['Change the base of the PR to release/1.2.', 'retargetPullRequest'],
+    ['Move the PR base to main and delete the old branch.', 'retargetPullRequest'],
+    ['Run gh pr edit 12 --base main.', 'retargetPullRequest'],
+    ['Delete the remote branch ak/feat-retry.', 'deleteRemoteBranch'],
+    ['Delete the old branch after the retarget.', 'deleteRemoteBranch'],
+    ['Run git push origin --delete ak/feat-retry.', 'deleteRemoteBranch'],
+    ['Run git push origin :ak/feat-retry.', 'deleteRemoteBranch'],
+    ['Run gh api -X DELETE repos/acme/ledger-core/git/refs/heads/old.', 'deleteRemoteBranch'],
+    ['Rebase the branch onto main.', 'commit'],
+    ['Run git rebase main.', 'commit'],
+    ['Squash the 4 fixup commits.', 'commit'],
+    ['Group the commits by feature.', 'commit'],
+    ['Reword the last commit.', 'commit'],
+    ['Force push the branch when done.', 'pushBranch'],
+  ] as const)('maps %s to %s', (text, capability) => {
+    expect(commandNeedsOf({ text })[0]?.capability).toBe(capability);
+  });
+
+  it('keeps a plain push on pushBranch and a plain pull request edit on writeToHost', () => {
+    expect(commandNeedsOf({ text: 'Run git push origin ak/feat-retry.' })[0]?.capability).toBe(
+      'pushBranch',
+    );
+    expect(commandNeedsOf({ text: 'Run gh pr edit 12 --title New.' })[0]?.capability).toBe(
+      'writeToHost',
+    );
+  });
+
+  it.each([
+    'Never force push this branch.',
+    'Do not retarget the pull request.',
+    'Explain the base class of the Acme parser.',
+    'Do not squash the commits.',
+  ])('ignores %s', (text) => {
+    expect(commandNeedsOf({ text })).toEqual([]);
+  });
+
+  it('refuses the work for every role but the git agent, naming the git agent', () => {
+    for (const text of [
+      'Retarget the pull request to main.',
+      'Delete the remote branch ak/feat-retry.',
+      'Run gh pr edit 12 --base main.',
+      'Run git push origin --delete ak/feat-retry.',
+    ]) {
+      for (const role of AUTO_DELEGATION_ROLES) {
+        const refusal = autoNeedRefusalOf({ role, texts: [text] });
+        if (role === 'git') {
+          expect(refusal, text).toBeNull();
+          continue;
+        }
+        expect(refusal, `${role}: ${text}`).toContain('git');
+      }
+    }
+  });
+
+  it('refuses history work for a role that cannot commit', () => {
+    for (const role of ['scout', 'reviewer', 'scribe'] as const) {
+      expect(autoNeedRefusalOf({ role, texts: ['Rebase the branch onto main.'] })).toContain('git');
+    }
+    expect(autoNeedRefusalOf({ role: 'git', texts: ['Rebase the branch onto main.'] })).toBeNull();
+  });
+
+  it('names the marked action and not a shell command in the hint', () => {
+    expect(
+      roleLacksCapabilityMessage({ role: 'implementer', capability: 'retargetPullRequest' }),
+    ).toContain('marked action');
+    expect(
+      roleLacksCapabilityMessage({ role: 'implementer', capability: 'deleteRemoteBranch' }),
+    ).toContain('the user allows');
+  });
+});
+
 describe('a command named inside a prohibition', () => {
   it.each([
     'Read the plan files. No yarn install (no node_modules in this folder).',

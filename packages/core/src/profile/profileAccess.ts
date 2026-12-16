@@ -31,6 +31,7 @@ export const PROFILE_ACCESS: Readonly<Record<ProfileAudience, ReadonlyArray<Prof
   scribe: WRITING,
   'ci-debugger': SEARCHING,
   'ci-fixer': BUILDING,
+  git: BUILDING,
   report: WRITING,
   wireframe: WRITING,
   auto: PLANNING,

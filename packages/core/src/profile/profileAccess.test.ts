@@ -17,6 +17,7 @@ describe('PROFILE_ACCESS', () => {
       scribe: ['roles', 'aboutWork', 'explainMore'],
       'ci-debugger': ['roles', 'aboutWork', 'explainMore'],
       'ci-fixer': ['roles', 'workingRules'],
+      git: ['roles', 'workingRules'],
       report: ['roles', 'aboutWork', 'explainMore'],
       wireframe: ['roles', 'aboutWork', 'explainMore'],
       auto: ['roles', 'aboutWork', 'workingRules'],

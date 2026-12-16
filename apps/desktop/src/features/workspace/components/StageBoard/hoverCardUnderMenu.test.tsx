@@ -2,8 +2,9 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { REST_HOVER_REST_MS } from '@goodboy/ui';
 import { brandId, type SessionId } from '@goodboy/types';
+
+const REST_MS = 500;
 
 vi.mock('../../../actions/components/ObjectMenuProvider/ObjectContextMenu', () => ({
   ObjectContextMenu: ({ onClose }: { readonly onClose: () => void }) => (
@@ -54,7 +55,7 @@ const card = (): HTMLElement => screen.getByRole('button', { name: 'ledger-core 
 const restOnCard = (): void => {
   fireEvent.mouseEnter(card());
   act(() => {
-    vi.advanceTimersByTime(REST_HOVER_REST_MS);
+    vi.advanceTimersByTime(REST_MS);
   });
 };
 

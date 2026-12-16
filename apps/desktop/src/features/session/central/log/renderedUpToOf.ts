@@ -1,8 +1,9 @@
 import type { IsoDateTime } from '@goodboy/types';
-import type { TimelineAgentEntry, TimelineTopLevelEntry } from '../../timeline/buildTimelineGroups';
+import type { TimelineAgentEntry } from '../../timeline/buildTimelineGroups';
+import type { SpineItem } from '../../timeline/sessionSpineTypes';
 
 type Params = {
-  readonly entries: ReadonlyArray<TimelineTopLevelEntry>;
+  readonly items: ReadonlyArray<SpineItem>;
 };
 
 type AgentsParams = {
@@ -24,7 +25,5 @@ const newestOf = ({ agents }: AgentsParams): IsoDateTime | null => {
   return newest;
 };
 
-export const renderedUpToOf = ({ entries }: Params): IsoDateTime | null =>
-  newestOf({
-    agents: entries.filter((entry): entry is TimelineAgentEntry => entry.kind === 'agent'),
-  });
+export const renderedUpToOf = ({ items }: Params): IsoDateTime | null =>
+  newestOf({ agents: items.flatMap((item) => (item.kind === 'run' ? [item.entry] : [])) });

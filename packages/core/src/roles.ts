@@ -32,6 +32,7 @@ export type RolePresentationKey =
   | 'scribe'
   | 'ci-debugger'
   | 'ci-fixer'
+  | 'git'
   | 'docs'
   | 'report'
   | 'wireframe'
@@ -327,6 +328,32 @@ export const ROLE_REGISTRY = {
       autoReason: 'Medium effort. The analysis already says what to change.',
       splitNote: 'One fix is one run.',
       launchNote: 'Nothing. You push the commit.',
+    },
+    fanOut: {
+      mode: 'never',
+      partitionKey: null,
+      condition: null,
+    },
+  },
+  git: {
+    id: 'git',
+    summary:
+      'Moves branches and history: rebase, squash, reword, retarget a pull request, delete a remote branch.',
+    aliases: ['git agent'],
+    presentationKey: 'git',
+    defaultRoutingTaskType: 'implementation',
+    outputKind: 'none',
+    workflowEligible: false,
+    classifierEligible: false,
+    selectionEligible: false,
+    pickerEligible: false,
+    description:
+      'rebase, squash and reword commits, retarget a pull request, delete a remote branch',
+    explain: {
+      does: 'Rebases, squashes and rewords commits, changes the base of a pull request and deletes a remote branch. The app does the host changes.',
+      autoReason: 'Light model. The steps are named, and the app does the host changes.',
+      splitNote: 'One branch task is one run.',
+      launchNote: 'Deleting a remote branch asks you first.',
     },
     fanOut: {
       mode: 'never',
