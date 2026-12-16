@@ -15,6 +15,7 @@ type Deps = {
 
 type ShowHeardParams = {
   readonly heard: VoiceHeard;
+  readonly isFloating?: boolean;
 };
 
 type TextParams = {
@@ -39,10 +40,12 @@ const splitTail = ({ text }: TextParams): Split => {
 };
 
 export const createHeardActions = ({ set }: Deps) => ({
-  voiceShowHeard: ({ heard }: ShowHeardParams): void => {
-    set(
-      heard.source === 'typed' ? { voiceHeard: heard, voiceFloatId: null } : { voiceHeard: heard },
-    );
+  voiceShowHeard: ({ heard, isFloating = false }: ShowHeardParams): void => {
+    if (heard.source !== 'typed') {
+      set({ voiceHeard: heard });
+      return;
+    }
+    set({ voiceHeard: heard, voiceFloatId: isFloating ? crypto.randomUUID() : null });
   },
   voiceListen: ({ captureId, isFloating = false }: ListenParams): void => {
     set({

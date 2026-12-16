@@ -1,5 +1,6 @@
 import { parseQuery } from '../quick-actions/grammar';
 import { ACTION_GROUPS, type ActionGroup } from '../actions/types';
+import type { PhraseKind, PhraseStrength } from '../voice/phraseKindOf';
 import { recentKeys, type FrecencyState } from './frecency';
 import { isDanger, rankSessionVerbs, type PaletteTier } from './paletteTiers';
 import { rankCandidates } from './rank';
@@ -32,7 +33,21 @@ type Params = {
   readonly next?: ReadonlyArray<PaletteEntry>;
   readonly needsYou?: ReadonlyArray<PaletteEntry>;
   readonly extra?: ReadonlyArray<PaletteEntry>;
+  readonly voicePhraseOf?: VoicePhraseOf | null;
 };
+
+type VoicePhrase = {
+  readonly entry: PaletteEntry;
+  readonly strength: PhraseStrength;
+  readonly kind: PhraseKind;
+};
+
+type VoicePhraseParams = {
+  readonly hasSearchResults: boolean;
+  readonly isExactMatch: boolean;
+};
+
+export type VoicePhraseOf = (params: VoicePhraseParams) => VoicePhrase | null;
 
 type ActionsParams = {
   readonly query: string;
@@ -114,6 +129,7 @@ export const buildCommandList = ({
   next = [],
   needsYou = [],
   extra = [],
+  voicePhraseOf = null,
 }: Params): ReadonlyArray<CommandSection> => {
   const parsed = parseQuery(query);
   const pool = [...scopeVerbs, ...parentVerbs, ...extra, ...entries];
@@ -137,12 +153,22 @@ export const buildCommandList = ({
       now,
       limit: RESULT_LIMIT,
     });
-    if (asks.length === 0) {
-      return [{ title: null, rows }];
+    const phrase =
+      voicePhraseOf?.({
+        hasSearchResults: rows.length > 0,
+        isExactMatch:
+          rows[0]?.item.label.toLowerCase().startsWith(parsed.query.trim().toLowerCase()) === true,
+      }) ?? null;
+    const isStrong = phrase?.strength === 'strong';
+    const lead = isStrong && phrase.kind === 'do' ? [phrase.entry] : [];
+    const afterAsks = isStrong && phrase.kind === 'ask' ? [phrase.entry] : [];
+    const tail = phrase?.strength === 'weak' ? [plain(phrase.entry)] : [];
+    if (asks.length === 0 && lead.length === 0 && afterAsks.length === 0) {
+      return [{ title: null, rows: [...rows, ...tail] }];
     }
     return [
-      { title: null, rows: asks.map(plain) },
-      ...(rows.length === 0 ? [] : [{ title: JUMP_TO_TITLE, rows }]),
+      { title: null, rows: [...lead, ...asks, ...afterAsks].map(plain) },
+      ...(rows.length === 0 ? [] : [{ title: JUMP_TO_TITLE, rows: [...rows, ...tail] }]),
     ];
   }
   const tiered = ({
