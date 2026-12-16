@@ -4,7 +4,7 @@ import { useAppStore } from '../../../../store';
 import type { VoiceHistoryEntry } from '../../../../store/slices/voice/state';
 import { NAMES } from '../../../../shared/utils/names';
 import { historyActionOf } from '../../historyActionOf';
-import { languageNameOf } from '../../languageNameOf';
+import { VoiceTag } from '../VoiceTag';
 
 type Props = {
   readonly entry: VoiceHistoryEntry;
@@ -15,9 +15,6 @@ const TIME_FORMAT = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute
 
 export const EarlierRow = ({ entry, ports }: Props) => {
   const action = historyActionOf({ entry });
-  const tag = entry.source === 'typed' ? 'Typed' : (entry.language ?? '').toUpperCase();
-  const tagTitle =
-    entry.source === 'typed' ? 'Typed' : (languageNameOf({ code: entry.language }) ?? tag);
   const target = { entryId: entry.id, ports };
   return (
     <li
@@ -27,11 +24,7 @@ export const EarlierRow = ({ entry, ports }: Props) => {
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-center gap-tight">
           <span className="min-w-0 truncate text-ui text-foreground">“{entry.said}”</span>
-          {tag === '' ? null : (
-            <span title={tagTitle} className="shrink-0 text-meta text-faint-foreground">
-              {tag}
-            </span>
-          )}
+          <VoiceTag source={entry.source} language={entry.language} />
         </span>
         <span className="truncate text-meta text-muted-foreground">{entry.outcome}</span>
       </span>

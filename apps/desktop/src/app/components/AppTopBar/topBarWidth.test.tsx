@@ -2,7 +2,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { TOP_BAR_CONTROL } from '@goodboy/ui';
+import { TOP_BAR_CONTROL, TOP_BAR_PILL } from '@goodboy/ui';
 
 const SRC = join(__dirname, '..', '..', '..');
 const BAR_WIDTHS: ReadonlyArray<number> = [1024, 1280];
@@ -63,7 +63,8 @@ describe('the pen in the top bar', () => {
     (width) => {
       const search = sourceOf({ path: 'app/components/AppTopBar/CommandCenter.tsx' });
 
-      expect(search).toContain('@min-chrome-labels/topbar:w-50');
+      expect(search).toContain('TOP_BAR_PILL');
+      expect(TOP_BAR_PILL).toContain('@min-chrome-labels/topbar:w-50');
       expect(searchPxOf({ barPx: width })).toBeGreaterThanOrEqual(SEARCH_LABELS_PX);
     },
   );

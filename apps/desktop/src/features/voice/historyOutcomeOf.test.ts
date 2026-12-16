@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { VoiceHistoryStep } from '@goodboy/types';
+import { COMMAND_DONE_VERBS } from '../commands/commandDoneVerbs';
+import { COMMAND_MAP } from '../commands/map/commandMap';
 import { historyOutcomeOf } from './historyOutcomeOf';
 
 type StepParams = Partial<VoiceHistoryStep> & {
@@ -80,5 +82,30 @@ describe('historyOutcomeOf', () => {
       inverse: { commandId: 'session.restore', args: {} },
     });
     expect(historyOutcomeOf({ status: 'done', steps: [lasting, undoable] })).toBe('2 steps done');
+  });
+
+  it('says what happened in the past tense for one done step', () => {
+    const step = stepOf({
+      index: 0,
+      commandId: 'lead.allow',
+      text: 'Allow pnpm test in ledger-core',
+    });
+    expect(historyOutcomeOf({ status: 'done', steps: [step] })).toBe(
+      'Allowed pnpm test in ledger-core',
+    );
+  });
+
+  it('names the first step and counts the rest', () => {
+    const open = stepOf({ index: 0, commandId: 'place.open', text: 'Open Calendar' });
+    const theme = stepOf({ index: 1, commandId: 'theme.set', text: 'Switch to the dark theme' });
+    expect(historyOutcomeOf({ status: 'done', steps: [open, theme] })).toBe(
+      'Opened Calendar and 1 more',
+    );
+  });
+
+  it('keeps one past verb for every command of the map', () => {
+    expect(Object.keys(COMMAND_DONE_VERBS).sort()).toEqual(
+      COMMAND_MAP.map((command) => command.id).sort(),
+    );
   });
 });

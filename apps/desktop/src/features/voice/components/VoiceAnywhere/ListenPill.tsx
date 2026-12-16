@@ -1,5 +1,5 @@
 import { Microphone } from '@goodboy/ui/icons';
-import { cn, ICON_SIZE, Kbd, TOP_BAR_CONTROL } from '@goodboy/ui';
+import { cn, ICON_SIZE, Kbd, TOP_BAR_PILL } from '@goodboy/ui';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 
 type Props = {
@@ -13,14 +13,9 @@ export const ListenPill = ({ said, partial, isWorking }: Props) => {
   const label = isWorking ? 'Working' : `Listening, release ${glyph} to run`;
   return (
     <div
-      role="status"
       aria-label={label}
       data-voice-pill={isWorking ? 'working' : 'listening'}
-      className={cn(
-        TOP_BAR_CONTROL.height,
-        TOP_BAR_CONTROL.radius,
-        'material-raised flex min-w-0 items-center gap-1 border border-border-soft bg-subtle px-2 in-data-[material=glass]:border-transparent in-data-[material=glass]:bg-(--material-raised-fill) text-chip text-faint-foreground @min-chrome-labels/topbar:w-50 @min-chrome-wide/topbar:w-70',
-      )}
+      className={TOP_BAR_PILL}
     >
       <Microphone
         size={ICON_SIZE.row}
@@ -33,9 +28,15 @@ export const ListenPill = ({ said, partial, isWorking }: Props) => {
           <span className="text-muted-foreground">{partial}</span>
         </span>
       </span>
-      <Kbd look="inline" aria-hidden className="shrink-0">
-        {isWorking ? 'Working' : glyph}
-      </Kbd>
+      {isWorking ? (
+        <span aria-hidden className="shrink-0 text-chip text-muted-foreground">
+          Working
+        </span>
+      ) : (
+        <Kbd look="inline" aria-hidden className="shrink-0">
+          {glyph}
+        </Kbd>
+      )}
     </div>
   );
 };

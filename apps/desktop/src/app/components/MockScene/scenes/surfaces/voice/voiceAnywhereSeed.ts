@@ -1,6 +1,7 @@
 import type { Plan, PlanStep, StepStatus } from '../../../../../../features/commands/plan';
 import { useAppStore } from '../../../../../../store';
 import type { VoiceHeard, VoiceHistoryEntry } from '../../../../../../store/slices/voice/state';
+import { historyOutcomeOf } from '../../../../../../features/voice/historyOutcomeOf';
 
 export type VoiceAnywhereVariant = 'listening' | 'confirm' | 'result' | 'failed';
 
@@ -22,6 +23,21 @@ const FLOAT_ID = 'float-scene';
 const PLAN_ID = 'plan-anywhere';
 const SAID = 'allow Lead to run the tests';
 const STEP_TEXT = 'Allow Lead to run pnpm test in ledger-core';
+const DONE_SAID = 'switch to the dark theme';
+const DONE_TEXT = 'Switch to the dark theme';
+const DONE_INVERSE = { commandId: 'theme.set', args: { theme: 'light' } };
+
+type Shape = {
+  readonly said: string;
+  readonly commandId: string;
+  readonly text: string;
+  readonly inverse: typeof DONE_INVERSE | null;
+};
+
+const shapeOf = ({ status }: StepParams): Shape =>
+  status === 'done'
+    ? { said: DONE_SAID, commandId: 'theme.set', text: DONE_TEXT, inverse: DONE_INVERSE }
+    : { said: SAID, commandId: 'lead.allow', text: STEP_TEXT, inverse: null };
 const REFUSED = 'Lead stopped waiting for this permission.';
 
 const heardOf = ({ verdict, said, partial }: HeardParams): VoiceHeard => ({
@@ -37,10 +53,10 @@ const heardOf = ({ verdict, said, partial }: HeardParams): VoiceHeard => ({
 
 const stepOf = ({ status }: StepParams): PlanStep => ({
   index: 0,
-  commandId: 'lead.allow',
+  commandId: shapeOf({ status }).commandId,
   raw: {},
   status,
-  describe: STEP_TEXT,
+  describe: shapeOf({ status }).text,
   resolved: null,
   picked: {},
   pending:
@@ -55,12 +71,12 @@ const stepOf = ({ status }: StepParams): PlanStep => ({
   outcome: null,
   reason: status === 'failed' ? REFUSED : null,
   undoId: null,
-  inverse: null,
+  inverse: shapeOf({ status }).inverse,
 });
 
 const planOf = ({ status }: StepParams): Plan => ({
   id: PLAN_ID,
-  utterance: SAID,
+  utterance: shapeOf({ status }).said,
   language: 'en',
   source: 'voice',
   status: status === 'needs' ? 'needs' : status === 'failed' ? 'failed' : 'done',
@@ -68,27 +84,32 @@ const planOf = ({ status }: StepParams): Plan => ({
   steps: [stepOf({ status })],
 });
 
-const entryOf = ({ status }: StepParams): VoiceHistoryEntry => ({
-  id: PLAN_ID,
-  said: SAID,
-  language: 'en',
-  source: 'voice',
-  outcome: status === 'failed' ? `Stopped at step 1: ${REFUSED}` : '1 step done',
-  status: status === 'failed' ? 'failed' : 'done',
-  steps: [
+const entryOf = ({ status }: StepParams): VoiceHistoryEntry => {
+  const shape = shapeOf({ status });
+  const steps = [
     {
       index: 0,
-      commandId: 'lead.allow',
-      text: STEP_TEXT,
+      commandId: shape.commandId,
+      text: shape.text,
       status,
       reason: status === 'failed' ? REFUSED : null,
-      touched: [],
-      inverse: null,
+      touched: status === 'done' ? [{ kind: 'setting', id: 'theme' }] : [],
+      inverse: shape.inverse,
       undoId: null,
     },
-  ],
-  createdAt: new Date().toISOString(),
-});
+  ];
+  const entryStatus = status === 'failed' ? 'failed' : 'done';
+  return {
+    id: PLAN_ID,
+    said: shape.said,
+    language: 'en',
+    source: 'voice',
+    outcome: historyOutcomeOf({ status: entryStatus, steps }),
+    status: entryStatus,
+    steps,
+    createdAt: new Date().toISOString(),
+  };
+};
 
 export const installVoiceAnywhere = ({ variant }: VariantParams): void => {
   if (variant === 'listening') {
@@ -109,7 +130,7 @@ export const installVoiceAnywhere = ({ variant }: VariantParams): void => {
   useAppStore.setState({
     voiceFloatId: FLOAT_ID,
     voiceMic: 'ready',
-    voiceHeard: heardOf({ verdict: 'planned', said: SAID, partial: '' }),
+    voiceHeard: heardOf({ verdict: 'planned', said: shapeOf({ status }).said, partial: '' }),
     voicePlan: planOf({ status }),
     voiceHistory: variant === 'confirm' ? [] : [entryOf({ status })],
   });

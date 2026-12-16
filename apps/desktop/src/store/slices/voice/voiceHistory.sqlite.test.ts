@@ -87,7 +87,7 @@ describe('voice history in the database', () => {
       said: 'switch to light theme',
       source: 'typed',
       status: 'done',
-      outcome: '1 step done',
+      outcome: 'Switched to the light theme',
     });
     expect(row?.steps[0]?.inverse).toEqual({ commandId: 'theme.set', args: { theme: 'dark' } });
   });

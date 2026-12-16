@@ -1,11 +1,13 @@
-import { useEffect } from 'react';
-import { Button, useEscapeLayer } from '@goodboy/ui';
+import { useRef } from 'react';
+import { Button } from '@goodboy/ui';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
 import { openDestination } from '../../../../shared/navigation/openDestination';
 import { NAMES } from '../../../../shared/utils/names';
 import { FLOAT_DISMISS_MS } from '../../floatDismissMs';
 import type { FloatLineAction, FloatLineTone } from '../../floatViewOf';
+import { useAutoClose } from '../../hooks/useAutoClose';
+import { useCardEscape } from '../../hooks/useCardEscape';
 import { StepGlyph } from '../VoicePage/StepGlyph';
 import { LineAction } from './LineAction';
 
@@ -22,25 +24,29 @@ type Props = {
 };
 
 export const FloatLine = ({ floatId, tone, text, action, ports }: Props) => {
+  const lineRef = useRef<HTMLDivElement>(null);
+  const isHoveredRef = useRef(false);
   const sink = () => useAppStore.getState().voiceSinkFloat({ floatId });
-  useEscapeLayer(sink, true);
-
-  useEffect(() => {
-    if (tone === 'failed') {
-      return;
-    }
-    const timer = window.setTimeout(
-      () => useAppStore.getState().voiceSinkFloat({ floatId }),
-      FLOAT_DISMISS_MS,
-    );
-    return () => window.clearTimeout(timer);
-  }, [floatId, tone, text]);
+  useCardEscape({ onEscape: sink, isActive: true, isBase: true });
+  useAutoClose({
+    delayMs: FLOAT_DISMISS_MS[tone],
+    isHeld: () =>
+      isHoveredRef.current || lineRef.current?.contains(document.activeElement) === true,
+    onClose: sink,
+    resetKey: `${floatId}:${tone}:${text}`,
+  });
 
   return (
     <div
-      role={tone === 'failed' ? 'alert' : 'status'}
+      ref={lineRef}
       data-voice-card="line"
       data-voice-tone={tone}
+      onPointerEnter={() => {
+        isHoveredRef.current = true;
+      }}
+      onPointerLeave={() => {
+        isHoveredRef.current = false;
+      }}
       className="flex h-10 min-w-0 items-center gap-tight pl-3 pr-2"
     >
       <StepGlyph status={GLYPH_STATUS[tone]} />

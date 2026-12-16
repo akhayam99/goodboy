@@ -39,7 +39,7 @@ type SceneId = keyof typeof VOICE_ANYWHERE_SCENES;
 const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['voice-anywhere-listening', 'the tests'],
   ['voice-anywhere-confirm', 'This time only'],
-  ['voice-anywhere-result', 'Allow Lead to run pnpm test in ledger-core'],
+  ['voice-anywhere-result', 'Switched to the dark theme'],
   ['voice-anywhere-failed', 'Lead stopped waiting for this permission.'],
 ];
 
@@ -55,5 +55,12 @@ describe('the voice from any page scenes', () => {
     const matches = await screen.findAllByText(text, { exact: false }, WAIT);
     expect(matches.length).toBeGreaterThan(0);
     expect(screen.queryByRole('heading', { name: NAMES.voiceControl })).toBeNull();
+  });
+
+  it('shows Undo on the result line', async () => {
+    const Scene = VOICE_ANYWHERE_SCENES['voice-anywhere-result'];
+    render(<Scene />);
+
+    await screen.findByRole('button', { name: NAMES.undoVoiceCommand }, WAIT);
   });
 });
