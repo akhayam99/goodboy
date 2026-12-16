@@ -909,6 +909,10 @@ update-whats-new
 ux39-p10-board
 ux39-p10-session
 ux39-p11-browser-session
+voice-answer-checks
+voice-answer-list
+voice-answer-stale
+voice-answer-status
 voice-anywhere-confirm
 voice-anywhere-failed
 voice-anywhere-listening

@@ -41,6 +41,7 @@ type VoicePhrase = {
   readonly entry: PaletteEntry;
   readonly strength: PhraseStrength;
   readonly kind: PhraseKind;
+  readonly isAnswerable: boolean;
 };
 
 type VoicePhraseParams = {
@@ -181,8 +182,9 @@ export const buildCommandList = ({
         hasMatch: hasTopMatch({ rows, query: parsed.query }),
       }) ?? null;
     const isStrong = phrase?.strength === 'strong';
-    const lead = isStrong && phrase.kind === 'do' ? [phrase.entry] : [];
-    const afterAsks = isStrong && phrase.kind === 'ask' ? [phrase.entry] : [];
+    const isFirst = phrase?.kind === 'do' || phrase?.isAnswerable === true;
+    const lead = isStrong && isFirst ? [phrase.entry] : [];
+    const afterAsks = isStrong && !isFirst ? [phrase.entry] : [];
     const results =
       phrase?.strength === 'weak'
         ? [...rows.slice(0, TOP_MATCH_COUNT), plain(phrase.entry), ...rows.slice(TOP_MATCH_COUNT)]
