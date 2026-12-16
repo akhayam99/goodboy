@@ -65,6 +65,9 @@ const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['voice-downloading', 'The speech model is downloading. Typing works now.'],
   ['voice-language', 'Auto · Italian'],
   ['voice-typed', '1 step done'],
+  ['voice-topics', 'Talked about: '],
+  ['voice-topics-light', 'Talked about: '],
+  ['voice-confirm-light', 'Press Enter. Esc cancels.'],
 ];
 
 describe('the Voice control scenes', () => {
