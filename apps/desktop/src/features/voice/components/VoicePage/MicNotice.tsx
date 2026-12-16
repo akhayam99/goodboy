@@ -4,11 +4,14 @@ import { useAppStore } from '../../../../store';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import { invokeCommand } from '../../../../shared/lib/invokeCommand';
 import { NAMES } from '../../../../shared/utils/names';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { DownloadNotice } from './DownloadNotice';
 
 type Props = {
   readonly mic: VoiceMic;
 };
+
+const SETTINGS_KEY = 'voice-privacy-settings';
 
 const openMicrophoneSettings = async (): Promise<void> => {
   try {
@@ -18,22 +21,34 @@ const openMicrophoneSettings = async (): Promise<void> => {
       title: "Couldn't open System Settings",
       error,
       recovery: NOTHING_CHANGED,
-      coalesceKey: 'voice-privacy-settings',
+      coalesceKey: SETTINGS_KEY,
     });
   }
 };
 
 export const MicNotice = ({ mic }: Props) => {
+  const { pendingKeys, run } = usePendingAction();
   if (mic === 'blocked') {
     return (
       <Notice
         tone="warning"
         placement="inline"
         role="status"
-        title="Goodboy cannot hear you. Allow the microphone in System Settings, Privacy, Microphone."
+        title="The microphone is off. Allow it in System Settings, Privacy, Microphone."
         body="Typing works now."
         actions={
-          <Button variant="secondary" size="sm" onClick={() => void openMicrophoneSettings()}>
+          <Button
+            variant="secondary"
+            size="sm"
+            isBusy={pendingKeys.has(SETTINGS_KEY)}
+            onClick={() => {
+              void run({
+                key: SETTINGS_KEY,
+                failureTitle: "Couldn't open System Settings",
+                task: openMicrophoneSettings,
+              });
+            }}
+          >
             {NAMES.openSystemSettings}
           </Button>
         }

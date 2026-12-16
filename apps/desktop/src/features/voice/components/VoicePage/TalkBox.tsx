@@ -1,5 +1,5 @@
 import { useState, type RefObject } from 'react';
-import { Button, Kbd, Meter } from '@goodboy/ui';
+import { Button, Kbd, Meter, Tooltip } from '@goodboy/ui';
 import { Microphone, MicrophoneSlash, Send } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../store';
 import { shortcutKeysOf } from '../../../../shared/keyboard/shortcutKeysOf';
@@ -35,36 +35,38 @@ export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Prop
     isListening || (draft === '' && !isFocused && (said !== '' || partial !== ''));
 
   return (
-    <div className="material-raised flex min-w-0 items-center gap-default rounded-xl border border-border-soft bg-subtle p-default">
-      <Button
-        variant="primary"
-        className="size-11 shrink-0 rounded-full"
-        aria-label={NAMES.holdToTalk}
-        aria-keyshortcuts="Alt+Space"
-        aria-pressed={isListening}
-        disabled={!canListen}
-        onPointerDown={press}
-        onPointerUp={release}
-        onPointerLeave={release}
-        onKeyDown={(event) => {
-          if (!HOLD_KEYS.has(event.key)) {
-            return;
-          }
-          event.preventDefault();
-          if (!event.repeat) {
-            press();
-          }
-        }}
-        onKeyUp={(event) => {
-          if (!HOLD_KEYS.has(event.key)) {
-            return;
-          }
-          event.preventDefault();
-          release();
-        }}
-      >
-        {canListen ? <Microphone aria-hidden /> : <MicrophoneSlash aria-hidden />}
-      </Button>
+    <div className="material-raised flex min-w-0 items-center gap-default rounded-lg border border-border-soft bg-subtle p-default">
+      <Tooltip content={canListen ? NAMES.holdToTalk : NAMES.voicePhraseTypeOnly}>
+        <Button
+          variant="primary"
+          className="size-11 shrink-0 rounded-full"
+          aria-label={NAMES.holdToTalk}
+          aria-keyshortcuts="Alt+Space"
+          aria-pressed={isListening}
+          disabled={!canListen}
+          onPointerDown={press}
+          onPointerUp={release}
+          onPointerLeave={release}
+          onKeyDown={(event) => {
+            if (!HOLD_KEYS.has(event.key)) {
+              return;
+            }
+            event.preventDefault();
+            if (!event.repeat) {
+              press();
+            }
+          }}
+          onKeyUp={(event) => {
+            if (!HOLD_KEYS.has(event.key)) {
+              return;
+            }
+            event.preventDefault();
+            release();
+          }}
+        >
+          {canListen ? <Microphone aria-hidden /> : <MicrophoneSlash aria-hidden />}
+        </Button>
+      </Tooltip>
       <div className="flex min-w-0 flex-1 flex-col gap-tight">
         <div className="relative flex min-h-10 min-w-0 items-center">
           <input
@@ -130,9 +132,11 @@ export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Prop
         </span>
       ) : null}
       {draft.trim() === '' ? null : (
-        <Button variant="quiet" size="sm" aria-label={NAMES.sendPhrase} onClick={onSend}>
-          <Send aria-hidden />
-        </Button>
+        <Tooltip content={NAMES.sendPhrase} shortcut="Enter">
+          <Button variant="quiet" size="sm" aria-label={NAMES.sendPhrase} onClick={onSend}>
+            <Send aria-hidden />
+          </Button>
+        </Tooltip>
       )}
     </div>
   );

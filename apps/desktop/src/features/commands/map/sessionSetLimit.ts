@@ -37,7 +37,7 @@ export const SESSION_SET_LIMIT: AnyVoiceCommand = commandFromStoreWrite<LimitArg
       }
       return Number.isFinite(args.amount) && args.amount > 0
         ? null
-        : { reason: 'Say an amount above zero.' };
+        : { reason: 'Say an amount more than zero.' };
     },
     seen: ({ args, state }): ResolvedArgs => ({
       limit: sessionLimitTextOf({ state, sessionId: args.session }),

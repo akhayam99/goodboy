@@ -1,3 +1,4 @@
+import { Notice } from '@goodboy/ui';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
 import { NOT_UNDERSTOOD } from '../../historyOutcomeOf';
@@ -35,11 +36,7 @@ export const HeardLine = ({ ports }: Props) => {
     );
   }
   if (verdict === 'failed' && error !== null) {
-    return (
-      <p role="alert" className="text-ui text-danger">
-        {error}
-      </p>
-    );
+    return <Notice tone="danger" placement="inline" role="alert" title={error} />;
   }
   return null;
 };

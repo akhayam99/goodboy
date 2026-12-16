@@ -3,6 +3,8 @@ import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
 import type { VoiceHistoryEntry } from '../../../../store/slices/voice/state';
 import { NAMES } from '../../../../shared/utils/names';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
+import { formatClock } from '../../../../shared/utils/time/formatClock';
 import { historyActionOf } from '../../historyActionOf';
 import { VoiceTag } from '../VoiceTag';
 
@@ -11,10 +13,10 @@ type Props = {
   readonly ports: VoicePorts;
 };
 
-const TIME_FORMAT = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
-
 export const EarlierRow = ({ entry, ports }: Props) => {
+  const { pendingKeys, run } = usePendingAction();
   const action = historyActionOf({ entry });
+  const isBusy = pendingKeys.has(entry.id);
   const target = { entryId: entry.id, ports };
   return (
     <li
@@ -29,7 +31,7 @@ export const EarlierRow = ({ entry, ports }: Props) => {
         <span className="truncate text-meta text-muted-foreground">{entry.outcome}</span>
       </span>
       <span className="w-20 shrink-0 text-right text-meta tabular-nums text-faint-foreground">
-        {TIME_FORMAT.format(new Date(entry.createdAt))}
+        {formatClock({ at: entry.createdAt })}
       </span>
       <span className="flex w-20 shrink-0 justify-end">
         {action === 'undo' ? (
@@ -37,7 +39,14 @@ export const EarlierRow = ({ entry, ports }: Props) => {
             variant="quiet"
             size="sm"
             aria-label={NAMES.undoVoiceCommand}
-            onClick={() => void useAppStore.getState().undoHistoryEntry(target)}
+            isBusy={isBusy}
+            onClick={() => {
+              void run({
+                key: entry.id,
+                failureTitle: NAMES.undoVoiceCommand,
+                task: () => useAppStore.getState().undoHistoryEntry(target),
+              });
+            }}
           >
             Undo
           </Button>
@@ -47,7 +56,14 @@ export const EarlierRow = ({ entry, ports }: Props) => {
             variant="quiet"
             size="sm"
             aria-label={NAMES.retryVoiceCommand}
-            onClick={() => void useAppStore.getState().retryHistoryEntry(target)}
+            isBusy={isBusy}
+            onClick={() => {
+              void run({
+                key: entry.id,
+                failureTitle: NAMES.retryVoiceCommand,
+                task: () => useAppStore.getState().retryHistoryEntry(target),
+              });
+            }}
           >
             Retry
           </Button>

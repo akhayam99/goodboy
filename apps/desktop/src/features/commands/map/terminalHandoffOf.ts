@@ -20,7 +20,7 @@ export type TerminalHandoff =
 
 export const terminalHandoffOf = ({ state, sessionId }: Params): TerminalHandoff => {
   if (!isLiveSession({ session: sessionById(state.sessions, sessionId) })) {
-    return { isReady: false, reason: 'That session is not open.' };
+    return { isReady: false, reason: "That session isn't open." };
   }
   const tabs = state.terminalTabs[sessionId] ?? [];
   const activeId = state.activeTerminalTab[sessionId] ?? null;

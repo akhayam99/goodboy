@@ -584,8 +584,8 @@ describe('the Voice control page', () => {
     store.setState({ voiceLanguage: { choice: 'auto', detected: 'it' } });
     render(<VoicePage />);
 
-    fireEvent.click(screen.getByRole('button', { name: NAMES.speechLanguage }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: /German/ }));
+    fireEvent.click(screen.getByRole('combobox', { name: NAMES.speechLanguage }));
+    fireEvent.click(await screen.findByRole('option', { name: /German/ }));
 
     await waitFor(() => expect(store.getState().voiceLanguage.choice).toBe('de'));
     store.setState({ voiceLanguage: { choice: 'auto', detected: null }, settings: {} });

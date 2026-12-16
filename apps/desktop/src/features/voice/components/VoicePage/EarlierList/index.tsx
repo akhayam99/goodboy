@@ -1,13 +1,13 @@
-import type { VoicePorts } from '../../../commands/voicePorts';
-import { useAppStore } from '../../../../store';
-import type { VoiceHistoryEntry } from '../../../../store/slices/voice/state';
-import { useNow } from '../../../../shared/hooks/useNow';
-import { formatAge } from '../../../../shared/utils/time/formatAge';
-import { NAMES } from '../../../../shared/utils/names';
-import { topicGroupsOf } from '../../thread/topicGroupsOf';
-import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
-import { EarlierRow } from './EarlierRow';
-import { EarlierTopic } from './EarlierTopic';
+import type { VoicePorts } from '../../../../commands/voicePorts';
+import { useAppStore } from '../../../../../store';
+import type { VoiceHistoryEntry } from '../../../../../store/slices/voice/state';
+import { useNow } from '../../../../../shared/hooks/useNow';
+import { formatAge } from '../../../../../shared/utils/time/formatAge';
+import { NAMES } from '../../../../../shared/utils/names';
+import { topicGroupsOf } from '../../../thread/topicGroupsOf';
+import { voiceWorkspaceOf } from '../../../voiceWorkspaceOf';
+import { EarlierRow } from '../EarlierRow';
+import { EarlierTopic } from '../EarlierTopic';
 
 type Props = {
   readonly entries: ReadonlyArray<VoiceHistoryEntry>;

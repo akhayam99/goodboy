@@ -27,7 +27,7 @@ const blockedReasonOf = ({ verb }: VerbParams): string | null => {
     return 'This step is already running.';
   }
   if (verb.isDisabled) {
-    return verb.blockedReason ?? 'This step is not available right now.';
+    return verb.blockedReason ?? "This step isn't available right now.";
   }
   return null;
 };

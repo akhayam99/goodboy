@@ -262,7 +262,7 @@ export const REVIEW_COMMENT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   reviewCommentActionCommand({
     actionId: 'reviewComment.resolveNoReply',
-    verb: 'Resolve without a reply',
+    verb: 'Resolve',
     effect: 'write',
     undo: UNDO_DECISION,
     restoredText: 'Comment open again',

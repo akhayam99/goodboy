@@ -22,8 +22,7 @@ export const VoiceEmpty = ({ commands, onExample }: Props) => {
   return (
     <section className="flex min-w-0 flex-col gap-default">
       <p className="text-prose text-muted-foreground">
-        Say what you want done, in Italian or English, and Goodboy turns it into steps you can
-        check, confirm and undo.
+        Say what you want done, and it turns into steps you can check, confirm and undo.
       </p>
       <dl className="flex min-w-0 flex-col gap-tight">
         {examples.map((group) => (

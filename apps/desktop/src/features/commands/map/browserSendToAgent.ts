@@ -67,7 +67,7 @@ export const BROWSER_SEND_TO_AGENT: AnyVoiceCommand = commandFromStoreWrite<Brow
       const liveId = state.browserLiveTabs[args.session]?.[tabId];
       const agentId = pageSendAgentOf({ state, sessionId: args.session });
       if (tab === undefined || liveId === undefined) {
-        return { isOk: false, reason: 'That tab is not open anymore.' };
+        return { isOk: false, reason: "That tab isn't open anymore." };
       }
       if (agentId === null) {
         return { isOk: false, reason: NO_AGENT };

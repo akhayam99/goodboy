@@ -1,4 +1,4 @@
-import { OverflowMenu, type MenuEntry } from '@goodboy/ui';
+import { Listbox, type ListboxOption } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import type { VoiceLanguageChoice } from '../../../../store/slices/voice/state';
 import { NAMES } from '../../../../shared/utils/names';
@@ -13,22 +13,23 @@ export const LanguageMenu = () => {
   const choiceName = languageNameOf({ code: choice }) ?? 'Auto';
   const shown =
     choice === 'auto' && detectedName !== null ? `${choiceName} · ${detectedName}` : choiceName;
-  const entries: ReadonlyArray<MenuEntry> = CHOICES.map((code) => ({
-    kind: 'item',
-    key: code,
+  const options: ReadonlyArray<ListboxOption<VoiceLanguageChoice>> = CHOICES.map((code) => ({
+    value: code,
     label: languageNameOf({ code }) ?? code,
-    hint: code === 'auto' && detectedName !== null ? `last ${detectedName}` : null,
-    isActive: code === choice,
-    onSelect: () => {
-      void useAppStore.getState().setVoiceLanguage({ choice: code });
-    },
+    ...(code === 'auto' && detectedName !== null ? { meta: `Last heard ${detectedName}` } : {}),
   }));
   return (
-    <OverflowMenu
-      entries={entries}
-      label={NAMES.speechLanguage}
-      size="control"
-      trigger={<span className="text-ui">{shown}</span>}
+    <Listbox
+      size="sm"
+      trigger="quiet"
+      value={choice}
+      valueLabel={shown}
+      options={options}
+      ariaLabel={NAMES.speechLanguage}
+      align="end"
+      onChange={(code) => {
+        void useAppStore.getState().setVoiceLanguage({ choice: code });
+      }}
     />
   );
 };

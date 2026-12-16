@@ -15,7 +15,7 @@ export const NAV_UP: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
     undo: 'none',
     phrases: {
       it: ['sali di un livello', 'torna alla pagina sopra'],
-      en: ['go up a level', 'go to the page above'],
+      en: ['go up a level', 'go to the parent page'],
     },
     pre: () => null,
     describe: () => 'Go up a level',

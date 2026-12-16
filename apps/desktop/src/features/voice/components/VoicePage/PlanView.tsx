@@ -3,6 +3,7 @@ import type { Plan } from '../../../commands/plan';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { isSpokenControlOn } from '../../isSpokenControlOn';
 import { planProgressOf } from '../../planProgressOf';
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export const PlanView = ({ plan, ports, isUndone, isCompact }: Props) => {
+  const { pendingKeys, run } = usePendingAction();
   const isSpoken = isSpokenControlOn({ commands: ports.commands });
   const runningStep = plan.steps.find((step) => step.status === 'running');
   const isLongRun = useIsLongRun({
@@ -47,7 +49,14 @@ export const PlanView = ({ plan, ports, isUndone, isCompact }: Props) => {
             size="sm"
             intent={actionIntentOf({ verb: 'Stop' })}
             aria-label={NAMES.stopVoicePlan}
-            onClick={() => void useAppStore.getState().cancelPlan({ planId: plan.id })}
+            isBusy={pendingKeys.has(plan.id)}
+            onClick={() => {
+              void run({
+                key: plan.id,
+                failureTitle: NAMES.stopVoicePlan,
+                task: () => useAppStore.getState().cancelPlan({ planId: plan.id }),
+              });
+            }}
           >
             Stop
           </Button>

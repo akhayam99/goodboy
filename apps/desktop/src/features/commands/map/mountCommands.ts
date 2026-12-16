@@ -85,7 +85,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   mountActionCommand({
     actionId: 'mount.cleanUp',
-    verb: 'Clean up',
+    verb: 'Delete local branch',
     effect: 'delete',
     risk: 'confirm',
     phrases: {
@@ -102,7 +102,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     restoredText: 'Branch back in the session',
     phrases: {
       it: ['togli il branch dalla sessione', 'smonta fix/webhooks'],
-      en: ['unmount the branch', 'remove fix/webhooks from the session'],
+      en: ['unmount the branch', 'take fix/webhooks out of the session'],
     },
   }),
   mountActionCommand({

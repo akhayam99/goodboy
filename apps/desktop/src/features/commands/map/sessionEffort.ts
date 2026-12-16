@@ -43,7 +43,7 @@ export const SESSION_EFFORT: AnyVoiceCommand = commandFromStoreWrite<EffortArgs>
       if (sessionById(state.sessions, args.session) === undefined) {
         return { reason: GONE };
       }
-      return LEVELS.includes(args.level) ? null : { reason: 'That effort level is not offered.' };
+      return LEVELS.includes(args.level) ? null : { reason: "That effort level isn't offered." };
     },
     describe: ({ args, state }) => {
       const label = sessionLabelOf({ state, sessionId: args.session });
