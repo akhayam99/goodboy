@@ -36,6 +36,7 @@ type Spec = {
   readonly retryOf?: string;
   readonly agentKey?: string;
   readonly model?: string;
+  readonly provider?: 'codex';
 };
 
 type KeyParams = {
@@ -69,6 +70,7 @@ const modelKeyOf = ({ label }: ModelParams): string =>
 
 const OPUS = modelKeyOf({ label: 'Opus 5.5' });
 const SONNET = modelKeyOf({ label: 'Sonnet 5.5' });
+const CODEX = MODEL_CATALOGS.codex[0]?.key ?? 'codex';
 
 const msOf = ({ minute }: MinuteParams): number => FIXTURE_NOW + minute * MINUTE_MS;
 
@@ -130,6 +132,7 @@ const delegationOf = ({ spec }: SpecParams): AutoDelegation => {
     outcome: state === 'settled' ? (spec.outcome ?? 'completed') : null,
     model: spec.model ?? (spec.role === 'planner' ? OPUS : SONNET),
     effort: spec.role === 'planner' ? 'high' : 'medium',
+    ...(spec.provider === undefined ? {} : { routing: { provider: spec.provider } }),
     result: state === 'settled' ? resultOf({ spec }) : null,
     settledAt: state === 'settled' ? msOf({ minute: spec.minute }) + MINUTE_MS : null,
   });
@@ -174,7 +177,7 @@ const resultRowOf = ({ spec }: SpecParams): AutoDeliveredResult => ({
   delegationId: `delegation-rg-${spec.key}`,
   childAgentId: agentIdOf({ key: spec.key }),
   role: spec.role,
-  provider: 'anthropic',
+  provider: spec.provider ?? 'anthropic',
   model: spec.model ?? SONNET,
   outcome: 'completed',
   summary: null,
@@ -203,6 +206,8 @@ const TREE_SPECS: ReadonlyArray<Spec> = [
     parent: 'impl-two',
     outcome: 'completed',
     verdict: 'not_ok',
+    model: CODEX,
+    provider: 'codex',
   },
   {
     key: 'debug',
@@ -362,7 +367,7 @@ const spanOf = ({ spec, index }: SpanParams): MeasuredTurnSpan[] => {
       workflowRunId: null,
       isOrchestratedRunDone: false,
       stepRole: role,
-      provider: 'anthropic',
+      provider: spec.provider ?? 'anthropic',
       model: spec.model ?? SONNET,
       effort: 'medium',
       startedAtMs: start,
