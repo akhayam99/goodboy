@@ -13,6 +13,9 @@ type Params = {
 };
 
 export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | null => {
+  if (kind === 'terminalTab') {
+    return screen.terminalTabId ?? null;
+  }
   const sessionId = screen.sessionId;
   if (sessionId === null) {
     return null;

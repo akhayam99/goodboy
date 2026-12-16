@@ -8,6 +8,7 @@ import type { ResolvedValue } from '../../features/commands/resolvedArgs';
 import type { StoryStore } from './spies';
 import { resolveArgsDouble } from './resolveArgsDouble';
 import { voiceWorkspaceOf } from '../../features/voice/voiceWorkspaceOf';
+import { screenOf } from '../../features/commands/screenOf';
 
 type KitParams = {
   readonly store: StoryStore;
@@ -175,7 +176,7 @@ export const voiceTestKit = ({ store, names = {}, extra = [] }: KitParams) => {
     resolveArgs: resolveArgsDouble({ names }),
     understand: async () => null,
     env,
-    readScreen: () => ({ sessionId: store.getState().currentSessionId }),
+    readScreen: () => screenOf({ state: store.getState() }),
     readWorkspace: () => voiceWorkspaceOf({ state: store.getState() }),
     focusOf: () => [],
   };

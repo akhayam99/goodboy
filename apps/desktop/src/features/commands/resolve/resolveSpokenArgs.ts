@@ -40,8 +40,10 @@ export const resolveSpokenArgs: ResolveArgs = async ({
       given === undefined && objectKind !== null && CONTEXT_KINDS.has(objectKind)
         ? { spoken: '' }
         : given;
-    if (rawValue === undefined && spec.isScreenDefault === true && screen.sessionId !== null) {
-      resolved[argName] = screen.sessionId;
+    const screenValue =
+      spec.kind === 'terminalTab' ? (screen.terminalTabId ?? null) : screen.sessionId;
+    if (rawValue === undefined && spec.isScreenDefault === true && screenValue !== null) {
+      resolved[argName] = screenValue;
       continue;
     }
     if (rawValue === undefined && spec.isOptional === true) {
