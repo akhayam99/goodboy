@@ -1,3 +1,4 @@
+import { phrasesOf } from './fastLane/phrasesOf';
 import { ordinalOf } from './resolve/ordinalOf';
 import { wordsOf } from './resolve/wordsOf';
 import type { VoiceControl } from './voiceControl';
@@ -25,7 +26,7 @@ export const controlOf = ({ text, commands }: Params): VoiceControl | null => {
     if (kind === undefined || kind === 'pick') {
       continue;
     }
-    const phrases = [...command.phrases.it, ...command.phrases.en];
+    const phrases = phrasesOf({ phrases: command.phrases });
     if (phrases.some((phrase) => plainOf({ text: phrase }) === said)) {
       return { kind, index: null };
     }

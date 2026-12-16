@@ -17,8 +17,8 @@ export const LEAD_CONTINUE: AnyVoiceCommand = commandFromStoreWrite<LeadArgs>({
     risk: 'act',
     undo: 'none',
     phrases: {
-      it: ['riprendi il Lead', 'fai continuare il Lead'],
-      en: ['continue the lead', 'resume the lead'],
+      it: ['riprendi il Lead', 'fai continuare il Lead', "di' al Lead di andare avanti"],
+      en: ['continue the lead', 'resume the lead', 'tell the lead to carry on'],
     },
     pre: leadOfOtherSession,
     seen: ({ args, state }) => ({

@@ -35,8 +35,12 @@ A command that depends on the state it finds can also ask at run time
 (`confirmNow`): archive asks only when agents are running.
 
 Every command carries `phrases`, at least one Italian and one English way to
-say it. A test requires them and fails when two commands share one; the fast
-lane will match them, the resolver does not read them. An argument marked
+say it, and may add Spanish, French and German. A test requires them and fails
+when two commands share one. The fast lane (`features/commands/fastLane/`)
+matches the phrases of a command that needs no name, and the `{slot}` phrases
+in its `patterns/` folder for the rest; the resolver does not read them. A
+phrase that names an example object stays out of the fast lane, so "delete the
+parquet session" never deletes the session on the screen. An argument marked
 `isOptional` may be absent (the reason of a denial). A wrapped action that
 offers choices (a settings page, a model) takes the spoken choice and fails in
 plain words when the screen does not offer it.
@@ -45,7 +49,9 @@ A command that writes what the user saw declares `seen`: the card computes it
 when it is shown (the plan version, the question, the send count, the limit,
 the agent state) and the step keeps it until the yes. The run compares it with
 the store and refuses in plain words when it changed. A run with no seen value
-refuses instead of reading the store again. A command that needs data the
+refuses instead of reading the store again. An undo is a new decision: both
+undo paths (`registerUndo`, `undoHistoryEntry`) read the inverse's `seen` at
+the moment of the undo and run it under a key of its own (`runInverse`). A command that needs data the
 store loads lazily declares `prepare`, which runs before the arguments
 resolve.
 

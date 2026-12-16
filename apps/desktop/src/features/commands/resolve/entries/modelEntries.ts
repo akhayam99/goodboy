@@ -3,6 +3,7 @@ import { bindTarget } from '../../../actions/registry';
 import type { AppStore } from '../../../../store/store';
 import { agentSessionOf } from '../../map/agentSessionOf';
 import type { IndexEntry } from '../indexEntry';
+import { modelRankOf } from '../modelRankOf';
 
 type Params = {
   readonly state: AppStore;
@@ -30,5 +31,6 @@ export const modelEntries = ({ state, agentId }: Params): ReadonlyArray<IndexEnt
     projectId: null,
     activityAt: choice.isCurrent ? 0 : 1,
     isCurrent: choice.isCurrent,
+    rank: modelRankOf({ model: choice.id }),
   }));
 };

@@ -39,7 +39,7 @@ You stay where you are. Hold **⌥ Space** on any page and **Search or run** in 
 
 ### Longer phrases
 
-A short phrase Goodboy knows runs at once, with no model. A longer phrase, several actions at once or other words go to a model: the cheap model of your first provider, the **Voice commands** task. The head says Working while it thinks.
+A short phrase Goodboy knows, such as "open the calendar", runs at once with no model. A longer phrase, several actions at once or other words go to a model: the cheap model of your first provider, the **Voice commands** task. The head says Working while it thinks.
 
 - The model gets your words, their language, the command list, the page you are on and the names of the sessions and agents on screen. It never gets the sound, your code or what a chat says.
 - It names things the way you said them. Goodboy finds what they mean, and asks when a name fits more than one thing.
@@ -62,14 +62,14 @@ Goodboy remembers what you are talking about, so a follow-up can say "it" or "th
 **What I understood** lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
 
 - Each step shows what it acts on in small, such as the project of a session.
-- When a name fits more than one thing, Goodboy asks which one and numbers the choices. Press **1**, **2** or **3** while the focus is on the page, as long as you are not typing. Esc cancels the question.
-- A step that merges, sends, deletes or spends waits for you. The card has one button that says what it does, and **Cancel**. Enter confirms and Esc cancels, wherever the focus is on the page. Focus goes back where it was when the card closes.
+- When a name fits more than one thing, Goodboy asks which one and numbers the choices. Two Leads show what each was asked to do. Press **1**, **2** or **3** while the focus is on the page, as long as you are not typing. Esc cancels the question.
+- A step that merges, sends, deletes or spends waits for you. A plan card names the plan and its session. The card has one button that says what it does, and **Cancel**. Enter confirms and Esc cancels, wherever the focus is on the page. Focus goes back where it was when the card closes.
 - While steps run, **Stop** or Esc stops the steps that have not started yet.
 - A failed step says why in plain words. **Retry** runs the failed step again, then the steps after it. A step that needs you still waits for you.
 - **Undo** on a finished phrase undoes its steps in reverse order. ⌘Z undoes the same thing, and after either one the row says **Undone**. It still works after a restart, as long as what it changed is still there.
-- You can also say it: yes, cancel, the second one, try again or undo that.
+- You can also say it: yes, no, cancel, stop, the second one, try again or undo that. These work in English, Italian, Spanish, French and German.
 - When what the card showed changes before your yes, the step stops and says so.
-- Asking for a new session makes it and waits. What it is for goes into its box as a draft, and no agent starts until you press Start.
+- Asking for a new session makes it and waits. What it is for, when you say it, goes into its box as a draft, and no agent starts until you press Start. Only "start" or "kick off" starts the Lead, and that asks first.
 
 ## Under the hood
 
@@ -89,7 +89,8 @@ This part is for contributors and agents who change the feature.
 - Start words come from `COMMAND_STARTS`: the first word of every `phrases` entry in `COMMAND_MAP` (Italian and English), less a short list of words that are not verbs. Question words stay in `phraseKindOf`.
 - `voicePhraseEntry` runs `submitUtterance` with `source: 'typed'` and `isFloating`, which `voiceShowHeard` turns into a `voiceFloatId`. The Voice page leaves `isFloating` off. Tests: `phraseKindOf.test.ts`, `voicePhrase.sqlite.test.tsx`.
 - New session: `session.create` calls `createSession` with the title from `draftGoalText` and puts the goal in `sessionStartDrafts` through `setSessionStartDraft`. `EmptySessionStart` seeds `StartRun` from it and keeps an edited draft on leave. Nothing spawns until Start. Tests: `sessions.test.ts`, `EmptySessionStart.test.tsx`.
-- Lanes: `submitUtterance` asks `understandUtterance`, the one router. It tries the fast lane (`ports.understand`) and hands anything else to `coordinateUtterance`. That runs the `voice_coordinator` task through `runHelperTask` and `runAuxOneShot` (tools off, no saved session), keeps only the latest phrase (`createLatestOnly`, key `voice-coordinator`) and cancels the older CLI run. Test: `voiceCoordinator.test.ts`.
+- Lanes: `submitUtterance` tries `controlOf` first, then asks `understandUtterance`, the one router. It tries the fast lane in `features/commands/fastLane/`, then `ports.understand`, and hands anything else to `coordinateUtterance`. That runs the `voice_coordinator` task through `runHelperTask` and `runAuxOneShot` (tools off, no saved session), keeps only the latest phrase (`createLatestOnly`, key `voice-coordinator`) and cancels the older CLI run. Tests: `voiceCoordinator.test.ts`, `submitUtterance.fastLane.test.ts`.
+- Fast lane: `matchFastLane` folds accents and case and drops fillers at the edges (`trimFillers`). It sends any phrase with a joining word (`hasConjunction`) or a comma inside an object slot to the coordinator, and skips bulk words (`stepFromMatch`). Patterns are `{slot}` phrases in `fastLane/patterns/` plus the slotless phrases of commands whose args need nothing said (`isOwnedPhrase`), compiled once per command list (`fastIndexOf`) with no regex on input. The longest pattern wins. A tie between commands, or a name that resolves to nothing, goes to the coordinator after `settleGroups` asks the resolver. Control words live on the `voice.*` commands, six languages through `phrasesOf`. A new command adds its slot phrases to `fastLane/patterns/`. Test: `matchFastLane.test.ts`.
 - Coordinator prompt: `buildVoicePrompt` in `packages/core/src/voice/`, fed by `voiceCatalogOf` and `voiceScreenOf`. `parseVoiceAnswer` rejects an unknown command, an extra arg, a wrong kind or an id, `askVoiceCoordinator` retries once with the reason, then gives up as not understood. Tests: `parseVoiceAnswer.test.ts`, `askVoiceCoordinator.test.ts`, `buildVoicePrompt.test.ts`.
 - Live eval: `voiceCoordinatorEval.live.test.ts` runs an eval set through the real provider CLI on the cheap model only when `VOICE_EVAL_FILE` points to it, so CI skips it. It prints the pass rate, confirm intents planned without a confirm step and invented ids.
 - Conversation: the `voice_threads` table through `@goodboy/db/voice-thread`, held as `voiceThread` in the voice slice. `threadActions` has `loadVoiceThread`, `recordVoiceTurn` (answers use it too), `startVoiceTopic` and `foldVoiceThread`, run one after another, state set after the save. `notePlanTurn` adds a finished plan with refs from `ports.focusOf` (`focusRefsOfPlan`). `resolveObjectArg` reads `focusValueOf` after the plan's own outcomes and before the screen, and marks `fromEarlier`. `voiceContextOf` feeds `buildVoicePrompt`. `foldVoiceSummary` in core folds turns past six (latest only, a quiet warning on failure, retried on the next turn). `voice.newTopic` is a control. Tests: `voiceThread.sqlite.test.ts`, `TalkingAbout.sqlite.test.tsx`, `foldVoiceSummary.test.ts`.
