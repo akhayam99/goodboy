@@ -178,6 +178,7 @@ describe('dock.open, dock.close and dock.maximize', () => {
     const none = await runStep({ step: { commandId: 'dock.open', args: { tool: 'ask' } } });
 
     expect(step?.status).toBe('done');
+    expect(step?.describe).toContain(' panel on ');
     expect(openDrawer).toHaveBeenCalledWith({ kind: 'ask', sessionId: 'sess-seen', payload: null });
     expect(none?.reason).toBe('Say which session to ask about.');
   });

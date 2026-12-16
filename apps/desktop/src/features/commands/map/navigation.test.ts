@@ -10,7 +10,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brandId, type WorkspaceId } from '@goodboy/types';
+import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { aSession, aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -19,6 +19,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { paymentsApi, seedColumn, sessionOf } from '../../workspace/testing/sessionColumn';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 
@@ -273,5 +274,42 @@ describe('workspace.open', () => {
       onRunning: 'new-window',
     });
     expect(same?.reason).toBe('That workspace is already open.');
+  });
+});
+
+describe('session.nextNeedsYou', () => {
+  const quiet = sessionOf({ goal: 'Quiet one', lastOpenedAt: '2026-10-06T09:00:00.000Z' });
+  const waited = sessionOf({ goal: 'Waited long', updatedAt: '2026-10-01T09:00:00.000Z' });
+
+  it('ses-24 opens the session that waits on you, and says so when nothing does', async () => {
+    seedColumn({
+      store,
+      sessions: [quiet],
+      currentSessionId: brandId<SessionId>({ value: quiet.id }),
+    });
+    const nothing = await runStep({ step: { commandId: 'session.nextNeedsYou', args: {} } });
+
+    expect(nothing?.reason).toBe('Nothing needs you now.');
+
+    seedColumn({
+      store,
+      sessions: [quiet, waited],
+      currentSessionId: brandId<SessionId>({ value: quiet.id }),
+      questions: [waited],
+      mounts: [
+        [quiet, paymentsApi],
+        [waited, paymentsApi],
+      ],
+    });
+    const navigate = vi.fn();
+    store.setState({ navigate });
+
+    const step = await runStep({ step: { commandId: 'session.nextNeedsYou', args: {} } });
+
+    expect(step?.status).toBe('done');
+    expect(step?.outcome).toMatchObject({ touched: [{ kind: 'session', id: waited.id }] });
+    expect(navigate).toHaveBeenCalledWith({
+      to: expect.objectContaining({ sessionId: waited.id }),
+    });
   });
 });

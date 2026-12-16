@@ -5,6 +5,7 @@ import { PALETTE_OPEN } from './paletteOpen';
 import { PLACE_OPEN } from './placeOpen';
 import { SEARCH_RUN } from './searchRun';
 import { SESSION_LENS } from './sessionLens';
+import { SESSION_NEXT_NEEDS_YOU } from './sessionNextNeedsYou';
 import { SETTINGS_OPEN } from './settingsOpen';
 import { NAV_UP } from './navUp';
 import { WORKSPACE_OPEN } from './workspaceOpen';
@@ -19,4 +20,5 @@ export const NAVIGATION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   SEARCH_RUN,
   NAV_UP,
   WORKSPACE_OPEN,
+  SESSION_NEXT_NEEDS_YOU,
 ];
