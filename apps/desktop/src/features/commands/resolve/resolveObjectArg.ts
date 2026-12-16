@@ -1,3 +1,6 @@
+import { brandId, type SessionId } from '@goodboy/types';
+import { sessionProjectIdsOf } from '../../session/sessionProjectIdsOf';
+import type { AppStore } from '../../../store/store';
 import type { ObjectArgKind } from './objectArgKinds';
 import type { RawArg, StepRef } from '../rawArgs';
 import type { ResolveRequest } from '../resolveArgs';
@@ -25,6 +28,7 @@ type Params = {
 };
 
 type ScopeParams = {
+  readonly state: AppStore;
   readonly kind: ObjectArgKind;
   readonly entries: ReadonlyArray<IndexEntry>;
   readonly resolved: ResolvedArgs;
@@ -120,6 +124,7 @@ const NUMERIC_KINDS: ReadonlySet<ObjectArgKind> = new Set<ObjectArgKind>([
 ]);
 
 const scopedEntriesOf = ({
+  state,
   kind,
   entries,
   resolved,
@@ -133,9 +138,16 @@ const scopedEntriesOf = ({
     return entries;
   }
   const projectId = projectArgNames.map((name) => resolved[name]).find((value) => value != null);
-  return projectId === undefined
-    ? entries
-    : entries.filter((entry) => entry.projectId === projectId);
+  if (projectId !== undefined) {
+    return entries.filter((entry) => entry.projectId === projectId);
+  }
+  if (sessionId === null) {
+    return entries;
+  }
+  const mounted = new Set<string>(
+    sessionProjectIdsOf({ state, sessionId: brandId<SessionId>({ value: sessionId }) }),
+  );
+  return entries.filter((entry) => entry.projectId !== null && mounted.has(entry.projectId));
 };
 
 type SpokenParams = {
@@ -166,6 +178,7 @@ export const resolveObjectArg = ({
   }
   const spoken = spokenOf({ raw });
   const entries = scopedEntriesOf({
+    state,
     kind,
     entries: entriesOf({
       kind,

@@ -243,11 +243,31 @@ describe('agents and scripts', () => {
     });
   });
 
-  it('asks which project when the script exists in two and none is named', async () => {
+  it('asks which project when the script exists in several and no session is in scope, naming each project', async () => {
     const result = await ask({ kind: 'script', raw: { spoken: 'test' } });
 
     expect(result.kind).toBe('clarify');
-    expect(labelsOf(result)).toEqual(['test', 'test']);
+    expect(labelsOf(result)).toEqual(['test', 'test', 'test']);
+    expect(
+      result.kind === 'clarify' ? result.candidates.map((candidate) => candidate.detail) : [],
+    ).toEqual(expect.arrayContaining(['ledger-core', 'payments-api', 'notify-relay']));
+  });
+
+  it('term-07 resolves test within the projects of the target session, with no question', async () => {
+    const result = await resolveSpokenArgs({
+      schema: { session: { kind: 'session' }, script: { kind: 'script' } },
+      raw: { session: { spoken: 'current' }, script: { spoken: 'test' } },
+      picked: {},
+      outcomes: [],
+      screen: { sessionId: fx.s2.id },
+      risk: 'act',
+      state: store.getState(),
+    });
+
+    expect(result).toEqual({
+      kind: 'resolved',
+      args: { session: fx.s2.id, script: 'script-test-payments' },
+    });
   });
 });
 

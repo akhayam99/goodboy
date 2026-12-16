@@ -175,6 +175,7 @@ export const northwindFixture = () => {
         scriptOf({ id: 'script-test', project: ledger, name: 'test' }),
         scriptOf({ id: 'script-lint', project: ledger, name: 'lint' }),
         scriptOf({ id: 'script-test-notify', project: notify, name: 'test' }),
+        scriptOf({ id: 'script-test-payments', project: payments, name: 'test' }),
       ],
     },
   };
