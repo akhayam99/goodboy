@@ -2,9 +2,12 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { BRANCH_COMMANDS } from './branchCommands';
 import { DIFF_COMMANDS } from './diffCommands';
 import { ASK_COMMANDS } from './askCommands';
+import { INTEGRATION_COMMANDS } from './integrationCommands';
 import { LEAD_COMMANDS } from './leadCommands';
 import { LOOK_COMMANDS } from './lookCommands';
+import { MENU_COMMANDS } from './menuCommands';
 import { NAVIGATION_COMMANDS } from './navigationCommands';
+import { PROVIDER_COMMANDS } from './providerCommands';
 import { PULL_REQUEST_COMMANDS } from './pullRequestCommands';
 import { REPORT_ACTION_COMMANDS } from './reportActionCommands';
 import { REVIEW_COMMANDS } from './reviewCommands';
@@ -27,4 +30,7 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...BRANCH_COMMANDS,
   ...REPORT_ACTION_COMMANDS,
   ...ASK_COMMANDS,
+  ...PROVIDER_COMMANDS,
+  ...INTEGRATION_COMMANDS,
+  ...MENU_COMMANDS,
 ];

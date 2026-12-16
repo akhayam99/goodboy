@@ -74,6 +74,7 @@
   "shortcut:find.next": "moves keyboard focus, nothing to say aloud",
   "shortcut:find.previous": "moves keyboard focus, nothing to say aloud",
   "shortcut:find.view": "opens a form, covered by search.run",
+  "shortcut:home.newWorkspace": "covered by menu.newWorkspace",
   "shortcut:lens.context": "covered by session.lens",
   "shortcut:lens.explore": "covered by session.lens",
   "shortcut:lens.overview": "covered by session.lens",

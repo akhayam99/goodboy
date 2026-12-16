@@ -354,6 +354,52 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
   },
   { id: 'ask-11', said: 'cosa mi aspetta', commandId: 'ask.needsMe' },
   { id: 'ask-12', said: 'is the open PR green', commandId: 'ask.prChecks' },
+  {
+    id: 'con-01',
+    said: 'controlla di nuovo il provider codex',
+    commandId: 'provider.check',
+    slots: ['provider'],
+  },
+  {
+    id: 'con-02',
+    said: 'check the cursor provider again',
+    commandId: 'provider.check',
+    slots: ['provider'],
+  },
+  {
+    id: 'con-03',
+    said: 'disconnect the codex provider',
+    commandId: 'provider.disconnect',
+    slots: ['provider'],
+  },
+  {
+    id: 'con-04',
+    said: 'accedi di nuovo al provider claude',
+    commandId: 'provider.reauth',
+    slots: ['provider'],
+  },
+  {
+    id: 'con-05',
+    said: 'disconnect linear from this workspace',
+    commandId: 'integration.disconnect',
+    slots: ['tool'],
+  },
+  {
+    id: 'con-06',
+    said: 'apri i task di linear',
+    commandId: 'integration.openTasks',
+    slots: ['tool'],
+  },
+  {
+    id: 'con-07',
+    said: 'check the jira tool again',
+    commandId: 'integration.check',
+    slots: ['tool'],
+  },
+  { id: 'con-08', said: 'segnala un bug', commandId: 'menu.reportBug' },
+  { id: 'con-09', said: 'check for updates', commandId: 'menu.checkForUpdates' },
+  { id: 'con-10', said: 'crea un nuovo workspace', commandId: 'menu.newWorkspace' },
+  { id: 'con-11', said: 'reload the app', commandId: 'menu.reloadApp' },
 ];
 
 export const COORDINATOR_PHRASES: ReadonlyArray<string> = [
