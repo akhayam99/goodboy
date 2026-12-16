@@ -16,4 +16,6 @@ export const GUIDE_NAV = {
   sessions: 'Manage sessions',
   claudeSessions: 'Claude Code sessions',
   agenticIde: 'Agentic IDE vs ADE',
+  local: 'Run agents locally',
+  orchestrator: 'Agent orchestrator',
 } as const satisfies Record<keyof typeof SITE.guides, string>;

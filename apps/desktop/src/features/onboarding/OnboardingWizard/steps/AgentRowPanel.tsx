@@ -32,7 +32,7 @@ export const AgentRowPanel = ({ row, isLocked, onRun, update }: Props) => {
 
   if (row.state === 'missing' && row.installCommand !== null) {
     return (
-      <div className="flex flex-col gap-2 rounded-md bg-background px-3 py-2">
+      <div className="flex flex-col gap-2 rounded-md bg-nested px-3 py-2">
         <span className="text-meta text-muted-foreground">This runs in a terminal:</span>
         <div className="flex items-center justify-between gap-2">
           <code className="min-w-0 truncate rounded-sm bg-fill px-2 py-0.5 text-code text-foreground">
@@ -59,7 +59,7 @@ export const AgentRowPanel = ({ row, isLocked, onRun, update }: Props) => {
   if (row.state === 'manual') {
     const docsUrl = row.docsUrl;
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-background px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-nested px-3 py-2">
         <span className="min-w-0 text-meta text-muted-foreground">
           Install {row.product} and sign in there. This row turns ready when you come back to this
           window.

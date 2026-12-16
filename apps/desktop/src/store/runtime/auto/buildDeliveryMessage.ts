@@ -1,6 +1,7 @@
 import {
   AUTO_LEAD_EXCHANGES,
   AUTO_TURN_CEILING_USD,
+  attachmentsOutlineOf,
   buildArtifactBodiesBlock,
   buildArtifactLedgerBlock,
   buildDeliveryParts,
@@ -36,6 +37,7 @@ import {
 } from '@goodboy/db';
 import type { AgentId } from '@goodboy/types';
 import { autoChildLabelsOf } from '../../../features/auto/autoChildLabelsOf';
+import { readAttachmentLedger } from './attachments/readAttachmentLedger';
 import { leadPlanBlockOf } from './plan/leadPlanBlockOf';
 import { treeArtifacts } from './treeArtifacts';
 import { treeBudget } from './treeBudget';
@@ -331,6 +333,7 @@ export const buildDeliveryMessage = async ({
   const bodies = await artifactBodies({ db, tree, rows });
   const waiting = await waitingReturnsOf({ db, tree });
   const exchanges = await leadExchangesOf({ db, tree, rows });
+  const attachments = await readAttachmentLedger({ db, tree, extraRows: rows });
   return buildDeliveryParts({
     waiting,
     exchangesBlock: leadExchangesBlockOf({ exchanges }),
@@ -348,6 +351,7 @@ export const buildDeliveryMessage = async ({
     asksBlock: userAsksBlockOf({ asks: await earlierUserAsksOf({ db, tree, rows }) }),
     digestBlock: buildStateDigest({ delegations: digest, nowMs }),
     artifactsBlock: buildArtifactBodiesBlock({ artifacts: bodies }),
+    attachmentsBlock: attachmentsOutlineOf(attachments) ?? '',
     rows: rows.map((row) => ({
       id: row.id,
       payload: withCurrentChange({ payload: row.payload, entries }),

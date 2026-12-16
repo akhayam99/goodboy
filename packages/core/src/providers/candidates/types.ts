@@ -43,6 +43,7 @@ export type CandidateNeed = Readonly<{
   failedStarts?: ReadonlyArray<ProviderId> | null;
   weight?: WeightClass | null;
   effort?: EffortLevel | null;
+  pinKey?: string | null;
 }>;
 
 export type Candidate = Readonly<{

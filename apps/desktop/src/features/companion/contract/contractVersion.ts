@@ -1,1 +1,1 @@
-export const CONTRACT_VERSION = 12;
+export const CONTRACT_VERSION = 13;

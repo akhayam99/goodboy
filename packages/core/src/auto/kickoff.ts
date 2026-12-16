@@ -1,3 +1,4 @@
+import { ATTACHMENT_RESOLVER_ROLES } from './attachmentStates';
 import { DECISION_FIRST_RULE } from '../decisionFirstRule';
 import { ROLE_REGISTRY } from '../roles';
 import { guardedPatternsOf, type LaunchGuard } from './launchGuard';
@@ -224,11 +225,17 @@ const RETURN_NEEDS_RULE =
 const READING_REPORT_RULE =
   'You read only: write your report in this reply, as the expected output above, also when you return. Never write it to a plan file.';
 
+export const ATTACHMENT_REPORT_RULE =
+  'If you were given attachments, add `addressed="<file names>"` to your closing line for the ones you acted on and `not_relevant="<file names>"` for the ones you saw and left alone, comma separated. Say nothing for a file you are unsure of.';
+
 const returnContract = ({ role, childAgentId, isSubstep }: ReturnContractParams): string =>
   [
     `**Return** When the work is done, end your last message with \`<<step-done id="${childAgentId}">>\` on its own line. If you cannot finish, do what you can, write your report, then end with \`<<step-done id="${childAgentId}" status="returned" needs="shell">>\` and one line after it: what you need. Your work and your report are kept.`,
     RETURN_NEEDS_RULE,
     ...(isAutoWriterRole({ role }) ? [] : [READING_REPORT_RULE]),
+    ...(ATTACHMENT_RESOLVER_ROLES.some((candidate) => candidate === role)
+      ? [ATTACHMENT_REPORT_RULE]
+      : []),
     `When only the user or the Lead can decide something, ask it in one \`<<ctx-question blocking="true">>the question<</ctx-question>>\` block and stop. ${DECISION_FIRST_RULE}`,
     ...(isSubstep ? [] : [NEEDS_RULE]),
     'Do not hand the work to another agent, do not split it into several agents, and do not start subagents. If the result needs more work, say so and the Lead decides.',

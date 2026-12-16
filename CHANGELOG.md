@@ -12,6 +12,29 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.59.3
+
+This release makes status colors and text easier to read in every theme, and keeps the Lead lean when you ask for a review.
+
+### Improved
+
+#### Clearer colors in every theme
+<!-- gb area=app pr=2843 -->
+
+Status colors, secondary text and hints now read clearly in light, dark and glass. Each level of the page has one cue: a panel lifts off the sheet, and a row inside a card sits on a soft veil. Glass has two thicknesses, one for menus and one for sticky bars. Popovers open from the top.
+
+#### A Lead that sends a scout to read
+<!-- gb area=agents pr=2822 -->
+
+The Lead now searches and sends a scout to read code, instead of reading it in its own chat. Every later turn stays short and costs less.
+
+### Fixed
+
+- Fixed a review you asked for being refused as too small, with the Lead reviewing by itself instead. <!-- gb area=agents pr=2822 -->
+- Fixed a model you named for an agent being swapped for another one. <!-- gb area=agents pr=2822 -->
+- Fixed the Lead asking an agent to push a change when you never asked for a push. <!-- gb area=agents pr=2822 -->
+- Fixed the terminal folder picker missing open worktrees. <!-- gb area=app pr=2821 -->
+
 ## Goodboy v0.59.2
 
 This release lets you raise a low Lead budget from the chat, and makes Allow reach an agent that is still working.

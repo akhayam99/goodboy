@@ -827,3 +827,88 @@ describe('an Auto child while Claude is near its limit', () => {
     expect(await resolveNow()).toMatchObject({ kind: 'ready', provider: 'codex' });
   });
 });
+
+describe('a model the user named for a reviewer', () => {
+  const reviewer = ({ model }: { readonly model: string }): RoutingRequest => ({
+    ...request({ difficulty: 'standard', model }),
+    role: 'reviewer',
+    writerFamily: 'claude',
+    isModelNamed: true,
+  });
+
+  it('runs the reviewer on the non-default model, even for a change of the same family', async () => {
+    const outcome = ready({
+      outcome: await resolveWith({ request: reviewer({ model: 'Fable 5.2' }) }),
+    });
+
+    expect(outcome).toMatchObject({ provider: 'anthropic', model: 'fable-5.2', proposal: 'kept' });
+  });
+
+  it('refuses instead of swapping in another model when the named one is unknown', async () => {
+    const outcome = await resolveWith({ request: reviewer({ model: 'Fable 9.9' }) });
+
+    expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
+    expect(outcome.kind === 'blocked' ? outcome.message : '').toContain('Fable 9.9');
+    expect(outcome.kind === 'blocked' ? outcome.message : '').toContain(
+      'Never pick another model yourself',
+    );
+  });
+
+  it('refuses when the named model is hidden in Settings', async () => {
+    useAppStore.setState({
+      settings: { [SETTING_HIDDEN_MODELS]: JSON.stringify({ anthropic: ['fable-5.2'] }) },
+    });
+
+    const outcome = await resolveWith({ request: reviewer({ model: 'Fable 5.2' }) });
+
+    expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
+  });
+
+  it('refuses a retired model instead of pinning its replacement', async () => {
+    const outcome = await resolveWith({ request: reviewer({ model: 'GPT-5.4' }) });
+
+    expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
+    expect(outcome.kind === 'blocked' ? outcome.message : '').toContain('GPT-5.4');
+  });
+
+  it('finds the model on a connected provider other than the default', async () => {
+    const other = ready({
+      outcome: await resolveWith({
+        request: { ...request({ difficulty: 'standard' }), role: 'reviewer' },
+      }),
+    });
+    const codex = other.candidates?.find((row) => row.provider === 'codex' && row.cause === null);
+    if (codex === undefined) {
+      throw new Error('expected a Codex candidate for the reviewer');
+    }
+
+    const outcome = ready({
+      outcome: await resolveWith({ request: reviewer({ model: codex.model }) }),
+    });
+
+    expect(outcome).toMatchObject({ provider: 'codex', model: codex.model });
+  });
+
+  it('refuses a locked pick that is not the model the user named', async () => {
+    const outcome = await resolveWith({
+      request: {
+        ...reviewer({ model: 'Fable 5.2' }),
+        agentLock: {
+          provider: 'codex',
+          model: MODEL_CATALOGS.codex[0]?.key ?? '',
+          effort: null,
+        },
+      },
+    });
+
+    expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
+  });
+
+  it('still lets the app choose when the user named no model', async () => {
+    const outcome = await resolveWith({
+      request: { ...reviewer({ model: 'Fable 9.9' }), isModelNamed: false },
+    });
+
+    expect(outcome).toMatchObject({ kind: 'ready', proposal: 'replaced' });
+  });
+});

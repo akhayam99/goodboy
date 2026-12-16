@@ -122,7 +122,7 @@ const seedOldDatabase = async (): Promise<Database> => {
   return db;
 };
 
-describe('m261 delegation spawned by run', () => {
+describe('m262 delegation spawned by run', () => {
   it('takes the run of the request id, else the latest Lead span before the row', async () => {
     const db = await seedOldDatabase();
 
@@ -152,7 +152,7 @@ describe('m261 delegation spawned by run', () => {
     await migrate(db, migrations);
     const first = await spawnedOf({ db });
 
-    const sql = migrations.find((migration) => migration.version === 261)?.sql ?? '';
+    const sql = migrations.find((migration) => migration.version === 262)?.sql ?? '';
     const statements = sql
       .slice(sql.indexOf('UPDATE'))
       .split(';')

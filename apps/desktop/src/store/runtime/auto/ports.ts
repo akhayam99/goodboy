@@ -75,6 +75,9 @@ export type RoutingRequest = Readonly<{
   failedStarts?: ReadonlyArray<ProviderId>;
   notedNoAccess?: ReadonlyArray<RoutedModelRef>;
   ignoredEffort?: string;
+  isModelNamed?: boolean;
+  askedModel?: string;
+  namedPick?: Readonly<{ provider: ProviderId; key: string }>;
 }>;
 
 export type RoutingProposalFate = 'kept' | 'adjusted' | 'replaced' | 'none';
@@ -227,6 +230,11 @@ export type ReadHostChangesParams = Readonly<{
 export type HostChanges = Readonly<{
   paths: ReadonlyArray<string>;
   patch: string;
+}>;
+
+export type ReadReviewPatchParams = Readonly<{
+  sessionId: SessionId;
+  worktreePath: string;
 }>;
 
 export type ReadRemoteHeadParams = Readonly<{
@@ -498,6 +506,7 @@ export type AutoPorts = Readonly<{
   readCommittedFiles: (params: ReadCommittedFilesParams) => Promise<ReadonlyArray<string>>;
   readCommittedPatch: (params: ReadCommittedFilesParams) => Promise<string>;
   readHostChanges: (params: ReadHostChangesParams) => Promise<HostChanges>;
+  readReviewPatch: (params: ReadReviewPatchParams) => Promise<string | null>;
   readRemoteHead: (params: ReadRemoteHeadParams) => Promise<RemoteRead>;
   readBranchFacts: (params: ReadBranchFactsParams) => Promise<BranchFactsParts>;
   readKnownPullRequest: (params: ReadKnownPullRequestParams) => Promise<KnownPullRequest | null>;

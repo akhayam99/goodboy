@@ -11,6 +11,7 @@ export type PickerRow = {
   readonly projectName: string;
   readonly branch: string | null;
   readonly path: string;
+  readonly repoRoot: string | null;
   readonly folder: string | null;
 };
 
@@ -61,6 +62,7 @@ export const pickerClusters = ({
           projectName: folderName({ path: folder }) ?? WORKSPACE_FOLDER_TITLE,
           branch: null,
           path: folder,
+          repoRoot: null,
           folder: folderName({ path: folder }),
         },
       ],
@@ -94,6 +96,7 @@ export const pickerClusters = ({
           projectName: name,
           branch: mount.branch,
           path: mount.worktreePath,
+          repoRoot: mount.repoRoot === '' ? null : mount.repoRoot,
           folder: folderName({ path: mount.worktreePath }),
         };
       }),

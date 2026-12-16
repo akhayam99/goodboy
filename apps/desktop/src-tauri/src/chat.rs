@@ -491,6 +491,7 @@ fn build_chat_cli_args(
         is_auto_child: false,
         can_reach_pull_request: false,
         excludes_tmp: true,
+        is_attachment_read_needed: false,
         launch_guard: None,
         role_tools: None,
         claude_mcp_config: None,

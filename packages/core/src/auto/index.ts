@@ -188,10 +188,13 @@ export {
 } from './changeGate';
 export { pathsOfPatch, type PathsOfPatchParams } from './patchPaths';
 export { changedLinesOfPatch } from './patchLineCount';
+export { isModelNamedIn, isPullNamedIn, isReviewAskedIn } from './userAskOf';
 export {
+  isReviewDeferred,
   isReviewWarranted,
   reviewRefusalOf,
   reviewWorkOf,
+  reviewWorkOfPatch,
   type ReviewDelegation,
   type ReviewWork,
 } from './reviewGate';
@@ -301,6 +304,23 @@ export {
 } from './envelope';
 
 export { verdictWordOf, type VerdictWord } from './envelopeLines';
+
+export {
+  ATTACHMENTS_HEADER,
+  ATTACHMENT_RESOLVER_ROLES,
+  ATTACHMENT_STATES,
+  AUTO_ATTACH_MAX,
+  attachmentStateOf,
+  attachmentsCitedIn,
+  attachmentsForChildOf,
+  attachmentsNamedBy,
+  attachmentsOutlineOf,
+  attachmentsResolvedBy,
+  isAttachmentNamed,
+  type AttachmentReport,
+  type AttachmentSelection,
+  type AttachmentState,
+} from './attachmentStates';
 
 export {
   parseChildClosing,

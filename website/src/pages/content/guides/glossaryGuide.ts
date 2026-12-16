@@ -102,6 +102,22 @@ export const GLOSSARY_GUIDE = {
           links: [{ label: 'Context handoff between coding agents', href: SITE.guides.handoff }],
         },
         {
+          id: 'local-model',
+          title: 'Local model',
+          paragraphs: [
+            'A model that runs on your own machine, served by a tool like Ollama or LM Studio. The code and the prompts never leave the computer.',
+          ],
+          links: [{ label: 'Run coding agents locally', href: SITE.guides.local }],
+        },
+        {
+          id: 'orchestrator',
+          title: 'Orchestrator',
+          paragraphs: [
+            'A program or an agent that splits a goal into tasks, starts a coding agent on each and reads what comes back.',
+          ],
+          links: [{ label: 'Coding agent orchestrator', href: SITE.guides.orchestrator }],
+        },
+        {
           id: 'provider',
           title: 'Provider',
           paragraphs: [

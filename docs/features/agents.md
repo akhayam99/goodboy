@@ -320,7 +320,9 @@ Run a plan part by part. An implementer given a plan splits into one subagent pe
 
 ### Lead
 
-A Lead hands work to helpers, writes a plan only for work with parts, and asks you only when your [level of initiative](start.md#initiative) says so. It answers a question and reads the code itself. A small change goes to one helper with no review, and the Lead doesn't wake up after it. The Lead fixes a typo itself, in up to 3 files and 30 lines. Its chat shows one card with the files, and **Undo edit** takes the change back until you push.
+A Lead hands work to helpers, writes a plan only for work with parts, and asks you only when your [level of initiative](start.md#initiative) says so. It answers a question from a quick search and sends a scout to read the code, so its own context stays small.
+
+A review you ask for always starts, on the model you name. If that model can't run, the Lead tells you and asks which one to use. A small change goes to one helper with no review, and the Lead doesn't wake up after it. The Lead fixes a typo itself, in up to 3 files and 30 lines. Its chat shows one card with the files, and **Undo edit** takes the change back until you push.
 
 Work with parts gets a plan with a short approach and its steps, and each helper says which step it works on. The Lead can add, split or drop a step later, and each change is one line in the chat. A change that only drops steps keeps your approval, but an added or split step asks you again.
 
@@ -416,6 +418,8 @@ The plan waits in the dock joined to the message field with **Approve and start 
 #### Messages to a Lead
 
 A message to the Lead takes the same files as the session chat, a PDF included, and the Lead reads them with your words.
+
+An image follows its work. A new agent gets the images that are still open, never the whole chat. Once a plan names an image, only the steps that name it get it. An image is done when an agent that changes files finished its work and said it acted on it, or when you mark it done. A run that stopped or failed, or an agent that only read the image, leaves it open. The dock says how many images are still in play: open it to mark one **done** or **reopen** it.
 
 A message you send while the Lead works waits in one list above the message box, in the order you sent it, until the Lead has read it. Each row reads:
 
