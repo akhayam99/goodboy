@@ -152,4 +152,16 @@ describe('a plan the model guessed', () => {
 
     expect(route).toEqual({ kind: 'steps', steps, isGuessed: true });
   });
+
+  it('keeps one step when the model repeats the same step for one thing said', async () => {
+    const step = { commandId: 'test.navigate', args: { sessionId: B.id } };
+    const route = await understandUtterance({
+      text: 'vai indietro di una settimana',
+      language: 'it',
+      ports: { ...kit.ports, understand: async () => null },
+      coordinate: async () => ({ kind: 'steps', steps: [step, step, step] }),
+    });
+
+    expect(route).toEqual({ kind: 'steps', steps: [step], isGuessed: true });
+  });
 });

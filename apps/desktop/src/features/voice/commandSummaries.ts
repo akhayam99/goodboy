@@ -1,6 +1,7 @@
 export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'place.open': 'Open a named place in the app such as the calendar, tasks or home.',
-  'nav.back': 'Go back to the previous page in navigation history.',
+  'nav.back':
+    'Go back to the previous page in navigation history; not the previous comment or session.',
   'nav.forward': 'Go forward to the next page in navigation history after going back.',
   'session.lens': 'Open a tab of a session such as review, context, changes or pull request.',
   'settings.open': 'Open the settings page, optionally on a named section such as models.',
@@ -11,12 +12,13 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'session.nextNeedsYou':
     'Jump to the next session that waits on the user, when the words say waiting or needs me.',
   'session.next': 'Go to the next session in the list, whatever its state.',
-  'session.prev': 'Go to the previous session in the list.',
+  'session.prev': 'Go to the previous session in the list: the previous one.',
   'session.create':
     'Create an empty session on a project with an optional goal, without starting any agent.',
   'session.start':
     'Create a session on a project and launch the Lead on the goal, which spends money.',
-  'session.open': 'Open a session on its default tab.',
+  'session.open':
+    'Open a session by its name on its default tab; never an issue key such as NW-42.',
   'session.rename': 'Change the title of a session.',
   'session.archive':
     'Archive a session that is not archived yet, asking first when agents are running.',
@@ -63,7 +65,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'lead.deny':
     'Deny the pending permission request of the Lead, with an optional reason for the agent.',
   'lead.stop': 'Stop the Lead of a session; it can be resumed afterwards.',
-  'lead.continue': 'Resume a stopped Lead of a session.',
+  'lead.continue': 'Tell the Lead of a session to carry on, go ahead or resume after it stopped.',
   'lead.raiseBudget': 'Raise the spending limit of the Lead run to a higher dollar amount.',
   'plan.approve': 'Approve the plan the Lead is waiting on so it starts running.',
   'plan.requestChanges':
@@ -131,7 +133,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'writeReview.submit': 'Submit the review the user is writing on a pull request.',
   'writeReview.discard': 'Throw away the review draft and its summary after confirmation.',
   'review.next': 'Open the next review comment in a session: next comment.',
-  'review.previous': 'Open the previous review comment in a session.',
+  'review.previous': 'Open the previous review comment in a session: previous comment.',
   'reviewComment.openInDiff':
     'Open a review comment at its place in the changes; offered when it has a file path.',
   'reviewComment.transcript':
@@ -247,7 +249,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'record.launch': 'Start a new session to work on an issue or task by key or title.',
   'chat.send': 'Send a message in a chat, a new one unless a chat is named.',
   'browser.open':
-    'Open a web address, a URL or host and path, in the in-app browser; never a document or a port.',
+    'Open a web address such as localhost:3000/settings or a docs URL in the in-app browser.',
   'project.detach': 'Remove a project from a session without deleting the project.',
   'chat.new': 'Start a new chat.',
   'chat.rename': 'Change the title of a chat.',
@@ -262,7 +264,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'port.stopAll': 'Stop every process started by a session, after confirmation.',
   'port.editDescription': 'Change the label text of a pinned port.',
   'port.showCommand': 'Answer: show the command line of the process holding a port.',
-  'port.openInBrowser': 'Open localhost on a listening port, such as port 3000, in the browser.',
+  'port.openInBrowser':
+    'Open a listening port named by its number, such as port 3000, in the browser.',
   'port.reveal': 'Show the folder of a port process in the file manager.',
   'port.goToSession': 'Open the session that owns a port.',
   'port.pin': 'Pin a port so it stays on top of the list.',
