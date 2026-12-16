@@ -55,12 +55,16 @@ const NO_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
 type Props = {
   readonly variant: RunGraphSceneVariant;
   readonly theme?: 'dark' | 'light';
+  readonly shownAgentKey?: string;
 };
 
-export const RunGraphScene = ({ variant, theme = 'dark' }: Props) => (
+export const RunGraphScene = ({ variant, theme = 'dark', shownAgentKey }: Props) => (
   <RunPageScene
     state="working"
     theme={theme}
+    {...(shownAgentKey === undefined
+      ? {}
+      : { shownAgentId: brandId<AgentId>({ value: `mock-rg-${shownAgentKey}` }) })}
     extend={EXTENDS[variant]}
     turnSpans={SPANS[variant]}
     runView={variant === 'tree' || variant === 'retry' ? STORY_VIEW : CLOSED_VIEW}

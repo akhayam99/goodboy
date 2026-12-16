@@ -468,6 +468,10 @@ export const BASE_SCENES = {
   'run-graph-refused': () => createElement(RunGraphScene, { variant: 'refused' }),
   'run-graph-refused-light': () =>
     createElement(RunGraphScene, { variant: 'refused', theme: 'light' }),
+  'run-graph-agent': () =>
+    createElement(RunGraphScene, { variant: 'tree', shownAgentKey: 'review' }),
+  'run-graph-agent-light': () =>
+    createElement(RunGraphScene, { variant: 'tree', theme: 'light', shownAgentKey: 'review' }),
   'run-graph-retry': () => createElement(RunGraphScene, { variant: 'retry' }),
   'run-graph-retry-light': () => createElement(RunGraphScene, { variant: 'retry', theme: 'light' }),
   'run-spine': RunSpineScene,

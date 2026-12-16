@@ -4,6 +4,7 @@ import { brandId, type AgentId, type SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { agentPlace } from '../../../../store/slices/navigation/place';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
+import { openAgentStory } from '../../openAgentStory';
 import { useTimelineOpen } from '../../hooks/useTimelineOpen';
 import type { SpineEvent, SpineItem, SpineRun } from '../../timeline/sessionSpineTypes';
 import { ActivityEventRow } from './ActivityEventRow';
@@ -30,15 +31,22 @@ type AgentParams = {
 
 type EventParams = {
   readonly event: SpineEvent;
+  readonly run: SpineRun;
 };
 
 type RunParams = {
   readonly run: SpineRun;
 };
 
+type StoryParams = {
+  readonly run: SpineRun;
+  readonly storyAgentId: string | null;
+};
+
 const OPEN_RUN = 'Open run';
 const ANSWER = 'Answer';
 const OPEN_AGENT = 'Open agent';
+const OPEN_IN_GRAPH = 'Open in graph';
 
 export const ActivitySpine = ({ sessionId, items, forcedOpenIds, onFocusAgent }: Props) => {
   const targetOf = useTimelineOpen({ sessionId });
@@ -51,15 +59,43 @@ export const ActivitySpine = ({ sessionId, items, forcedOpenIds, onFocusAgent }:
     [sessionId],
   );
 
+  const openStory = useCallback(
+    ({ run, storyAgentId }: StoryParams) =>
+      openAgentStory({
+        sessionId,
+        leadAgentId: brandId<AgentId>({ value: run.agentId }),
+        storyAgentId: storyAgentId === null ? null : brandId<AgentId>({ value: storyAgentId }),
+      }),
+    [sessionId],
+  );
+
   const verbsOfEvent = useCallback(
-    ({ event }: EventParams): ReactNode => {
+    ({ event, run }: EventParams): ReactNode => {
       const { open } = event;
       if (open === null) {
-        return null;
+        if (
+          run.runKind !== 'lead' ||
+          event.subjectAgentId === null ||
+          event.subjectAgentId === run.agentId
+        ) {
+          return null;
+        }
+        const storyAgentId = event.subjectAgentId;
+        return (
+          <ActivityVerb label={OPEN_IN_GRAPH} onClick={() => openStory({ run, storyAgentId })} />
+        );
       }
       if (open.kind === 'entry') {
         const target = targetOf({ entry: open.entry });
         return target === null ? null : <ActivityVerb label={target.label} onClick={target.open} />;
+      }
+      if (open.kind === 'request') {
+        return (
+          <ActivityVerb
+            label={event.openLabel ?? OPEN_IN_GRAPH}
+            onClick={() => openStory({ run, storyAgentId: null })}
+          />
+        );
       }
       return (
         <ActivityVerb
@@ -68,18 +104,27 @@ export const ActivitySpine = ({ sessionId, items, forcedOpenIds, onFocusAgent }:
         />
       );
     },
-    [openAgent, targetOf],
+    [openAgent, openStory, targetOf],
   );
 
   const actionOfEvent = useCallback(
-    ({ event }: EventParams): ReactNode => {
+    ({ event, run }: EventParams): ReactNode => {
       const { subjectAgentId } = event;
       if (event.answer === null || subjectAgentId === null) {
         return null;
       }
-      return <ActivityVerb label={ANSWER} onClick={() => openAgent({ agentId: subjectAgentId })} />;
+      return (
+        <ActivityVerb
+          label={ANSWER}
+          onClick={() =>
+            run.runKind === 'lead'
+              ? openStory({ run, storyAgentId: subjectAgentId })
+              : openAgent({ agentId: subjectAgentId })
+          }
+        />
+      );
     },
-    [openAgent],
+    [openAgent, openStory],
   );
 
   const verbsOfRun = useCallback(
@@ -127,8 +172,8 @@ export const ActivitySpine = ({ sessionId, items, forcedOpenIds, onFocusAgent }:
             time: formatClock({ at: event.atMs }),
             tone: event.isAsk && event.answer !== null ? 'question' : event.tone,
             content: <ActivityEventRow event={event} onFocusAgent={onFocusAgent} />,
-            action: actionOfEvent({ event }),
-            verbs: verbsOfEvent({ event }),
+            action: actionOfEvent({ event, run: item }),
+            verbs: verbsOfEvent({ event, run: item }),
           })),
         };
       }),

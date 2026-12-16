@@ -4,14 +4,20 @@ import { BranchChip } from '../../../../shared/components/BranchChip';
 import { modelLabel } from '../../../chat/utils/chat-constants';
 
 type Props = {
+  readonly address?: ReactNode;
   readonly branch?: string | null;
   readonly model?: string | null;
   readonly origin?: ReactNode;
 };
 
-export const SessionHeadMeta = ({ branch, model, origin }: Props) => (
+export const SessionHeadMeta = ({ address, branch, model, origin }: Props) => (
   <MetaRow
     items={[
+      address == null ? null : (
+        <span key="address" data-head-meta-address="" className="flex min-w-0 items-center">
+          {address}
+        </span>
+      ),
       branch == null || branch === '' ? null : <BranchChip key="branch" branch={branch} />,
       model == null || model === '' ? null : (
         <Tooltip key="model" content={model}>

@@ -1,3 +1,4 @@
+import { addressLabelOf } from '../../../auto/graph/addressLabelOf';
 import type { AgentEvent } from '../../../auto/graph/agentEventTypes';
 import type { RunGraph } from '../../../auto/graph/runGraphTypes';
 import type { SpineEvent, SpineOpen, SpinePart } from '../sessionSpineTypes';
@@ -59,7 +60,7 @@ const graphPartsOf = ({ event, graph }: PartsParams): ReadonlyArray<SpinePart> =
     isSubjectTaken = true;
     return {
       kind: 'agent',
-      label: part.number === null ? part.noun : `${part.noun} ${part.number}`,
+      label: addressLabelOf({ noun: part.noun, number: part.number }),
       role: part.rowKey === null ? 'lead' : (graph.rowByKey.get(part.rowKey)?.role ?? null),
       agentId: part.agentId,
       isSubject,

@@ -599,6 +599,8 @@ review-modes
 rules-no-limits
 rules-teleport
 run-graph
+run-graph-agent
+run-graph-agent-light
 run-graph-light
 run-graph-long
 run-graph-long-light

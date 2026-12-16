@@ -47,7 +47,11 @@ rule per day (the first reads "Today, now"). Questions sit above it
   its run; the rest fold by batch with the stop and settle rules of the Branch
   page.
 - Clicking an agent name narrows the spine to "Everything Implementer 4 did in
-  <run title>", with an x to clear it.
+  <run title>", with an x to clear it. The choice lives in `Focus.activityAgent`,
+  so reload restores it.
+- An event with an agent opens the run's Agents view with that agent's story
+  open, and **Answer** opens the story of the agent that asks. A request fold
+  opens the view of its run.
 - Search reads the sentences you see. The project filter shows only with two or
   more projects: a run whose agents all work in other projects hides, and a
   mixed run keeps only the events of the chosen ones. **Mark as read** and the
