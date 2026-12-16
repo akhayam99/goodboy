@@ -140,16 +140,6 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     },
   }),
   sessionActionCommand({
-    actionId: 'session.review',
-    verb: 'Open the review of',
-    effect: 'navigate',
-    undo: 'none',
-    phrases: {
-      it: ['apri la review', 'vai alla review'],
-      en: ['open the review', 'go to the review'],
-    },
-  }),
-  sessionActionCommand({
     actionId: 'session.refresh',
     verb: 'Refresh',
     effect: 'write',

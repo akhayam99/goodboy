@@ -62,12 +62,14 @@ export const SESSION_LENS: AnyVoiceCommand = commandFromStoreWrite<LensArgs>({
     phrases: {
       it: [
         'apri la scheda review',
+        'vai alla review',
         'vai al contesto',
         'esplora i file',
         'mostrami cosa sta girando',
       ],
       en: [
         'open the review tab',
+        'go to the review',
         'go to the context tab',
         'explore the files',
         "show what's running",

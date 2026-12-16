@@ -24,6 +24,22 @@ const FIX_WITH_AGENT_ANYWAY = reviewCommentActionCommand({
   },
 });
 
+const REPLY_AND_RESOLVE = reviewCommentActionCommand({
+  actionId: 'reviewComment.replyAndResolve',
+  verb: 'Reply and resolve',
+  effect: 'host',
+  isSeenGuarded: true,
+  unchanged: 'The comment is still open.',
+  keptNoun: 'reply',
+  phrases: {
+    it: ['rispondi e risolvi il commento', 'risolvi il commento con la risposta'],
+    en: ['reply and resolve the comment', 'resolve the comment with the reply'],
+    es: ['responde y resuelve el comentario'],
+    fr: ['réponds et résous le commentaire'],
+    de: ['antworte und löse den kommentar'],
+  },
+});
+
 const RESOLVE_REPLIED = reviewCommentActionCommand({
   actionId: 'reviewComment.resolveOnly',
   verb: 'Resolve',
@@ -76,21 +92,6 @@ export const REVIEW_COMMENT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     phrases: {
       it: ['apri il commento sul sito', 'apri il commento su github'],
       en: ['open the comment on the host', 'open the comment on github'],
-    },
-  }),
-  reviewCommentActionCommand({
-    actionId: 'reviewComment.replyAndResolve',
-    verb: 'Reply and resolve',
-    effect: 'host',
-    isSeenGuarded: true,
-    unchanged: 'The comment is still open.',
-    keptNoun: 'reply',
-    phrases: {
-      it: ['rispondi e risolvi il commento', 'risolvi il commento con la risposta'],
-      en: ['reply and resolve the comment', 'resolve the comment with the reply'],
-      es: ['responde y resuelve el comentario'],
-      fr: ['réponds et résous le commentaire'],
-      de: ['antworte und löse den kommentar'],
     },
   }),
   reviewCommentActionCommand({
@@ -412,9 +413,19 @@ export const REVIEW_COMMENT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     id: 'reviewComment.resolve',
     verb: 'Resolve',
     phrases: {
-      it: ['risolvi il commento a cui ho risposto', 'chiudi il commento con la risposta'],
-      en: ['resolve the comment I replied to', 'close the comment with the reply'],
+      it: [
+        'risolvi il commento',
+        'rispondi e risolvi il commento',
+        'risolvi il commento a cui ho risposto',
+        'chiudi il commento con la risposta',
+      ],
+      en: [
+        'resolve the comment',
+        'reply and resolve the comment',
+        'resolve the comment I replied to',
+        'close the comment with the reply',
+      ],
     },
-    members: [RESOLVE_REPLIED, CLOSE_WITH_REPLY],
+    members: [REPLY_AND_RESOLVE, RESOLVE_REPLIED, CLOSE_WITH_REPLY],
   }),
 ];

@@ -8,8 +8,9 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'search.run': 'Search the app or the code for the spoken text.',
   'nav.up': 'Go up one level to the parent page of the current one.',
   'workspace.open': 'Switch to another workspace by name.',
-  'session.nextNeedsYou': 'Jump to the next session that is waiting on the user.',
-  'session.next': 'Go to the next session in the list.',
+  'session.nextNeedsYou':
+    'Jump to the next session that waits on the user, when the words say waiting or needs me.',
+  'session.next': 'Go to the next session in the list, whatever its state.',
   'session.prev': 'Go to the previous session in the list.',
   'session.create':
     'Create an empty session on a project with an optional goal, without starting any agent.',
@@ -34,7 +35,6 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Stop every running agent in a session; offered only while something is running.',
   'session.openBeside': 'Open a session next to the current one in a split view.',
   'session.diff': 'Open the changes tab of a session to see its diff.',
-  'session.review': 'Open the review tab of a session; not offered for sessions without a branch.',
   'session.refresh': 'Reload a session from disk and git to resync its state.',
   'session.pinnedUp': 'Move a pinned session one place up among the pins.',
   'session.pinnedDown': 'Move a pinned session one place down among the pins.',
@@ -72,17 +72,16 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Hand an agent over to the Lead so the Lead runs it; offered only when it can move.',
   'agent.open': 'Open the transcript of an agent; not offered when already viewing it.',
   'agent.stop': 'Stop an agent that is working on a turn right now.',
-  'agent.continue': 'Resume a stopped agent by name, such as the implementer or reviewer.',
+  'agent.continue': 'Resume an agent that stopped while working.',
   'agent.message':
     'Send a message to an agent, after confirmation; not for closed or adopted agents.',
   'agent.model': 'Switch the model of an agent, for example to a stronger or cheaper one.',
   'agent.rename': 'Change the display name of an agent.',
   'question.open': 'Open a pending Lead question in a session.',
-  'question.openAsker':
-    'Open the agent that asked a question; offered only when the asker is known.',
-  'agent.changes': 'Show the file changes made by an agent.',
+  'question.openAsker': 'Open the agent that asked a question: who asked it.',
+  'agent.changes': 'Open the list of files an agent changed.',
   'agent.close': 'Mark an agent as done and close it; offered only when it can be closed.',
-  'agent.reopen': 'Reopen an agent that was closed by the user.',
+  'agent.reopen': 'Reopen or reactivate an agent that was closed.',
   'agent.delete': 'Delete an agent and its transcript after confirmation.',
   'agent.detachFromAuto':
     'Take an agent back from the Lead so the user drives it; offered only when the Lead adopted it.',
@@ -121,25 +120,23 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'pullRequest.openOnGithub': 'Open the pull request on its host website such as GitHub.',
   'pullRequest.checkLog': 'Open the log of the checks, the failing ones when any fail.',
   'pullRequest.writeReview':
-    'Start writing a review of someone else pull request; not for your own.',
+    'Start writing your own review of someone else pull request: begin a review.',
   'pullRequest.editDetails':
     'Open the editor for the title and description of a live pull request.',
-  'pullRequest.requestReview': 'Open the picker to request a review on a live pull request.',
+  'pullRequest.requestReview': 'Ask a reviewer to review a live pull request: request a review.',
   'pullRequest.remindWhenGreen':
     'Notify when checks pass; offered only while the pull request checks are pending.',
   'review.push': 'Push the accepted review replies to the pull request comments on the host.',
   'review.postNotes': 'Move the diff notes of a session into a pull request review.',
   'writeReview.submit': 'Submit the review the user is writing on a pull request.',
   'writeReview.discard': 'Throw away the review draft and its summary after confirmation.',
-  'review.next': 'Open the next review comment in a session.',
+  'review.next': 'Open the next review comment in a session: next comment.',
   'review.previous': 'Open the previous review comment in a session.',
   'reviewComment.openInDiff':
     'Open a review comment at its place in the changes; offered when it has a file path.',
   'reviewComment.transcript':
-    'Open the transcript of the agent run that is fixing a review comment.',
+    'Open the transcript, the log of what the agent did, of the run fixing a comment.',
   'reviewComment.openOnGithub': 'Open a review comment on its host website such as GitHub.',
-  'reviewComment.replyAndResolve':
-    'Post the reply and resolve the thread on the host; offered when the fix is on origin.',
   'reviewComment.recheck':
     'Check again whether a comment is already fixed on the remote, when its fix is missing.',
   'reviewComment.fixAgain':
@@ -148,7 +145,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'reviewComment.fixAnyway':
     'Fix a comment anyway: drop the fix found elsewhere, or switch a reply-only comment to an agent fix.',
   'reviewComment.resolve':
-    'Resolve a comment on the host: the one you already replied to, or close it with the saved reply.',
+    'Resolve a comment on the host: reply and resolve, close with the saved reply, or resolve one you answered.',
   'reviewComment.openCommit': 'Open the commit found elsewhere that seems to fix the comment.',
   'reviewComment.answer':
     'Answer a comment where the agent needs your answer first; offered in the needs state.',
@@ -170,7 +167,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'reviewComment.undo': 'Undo an accepted, replied or skipped decision and bring the comment back.',
   'reviewComment.stop': 'Stop the agent that is drafting a fix for a comment.',
   'reviewComment.resolveNoReply': 'Resolve or close a comment without posting any reply.',
-  'reviewComment.openRun': 'Open the Lead run that handles a comment.',
+  'reviewComment.openRun': 'Open the Lead run that handles a comment, not its transcript.',
   'reviewComment.startRun': 'Open the form to start a Lead run for a comment that has no fix yet.',
   'reviewComment.retryFix':
     'Run the failed comment fix again with the same setup, which spends money.',
@@ -207,7 +204,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'worktree.stopKeeping': 'Let an unused, kept worktree be cleaned up again.',
   'worktree.remove':
     'Delete the worktree folder from disk after confirmation; offered when removal is possible.',
-  'worktree.learn': 'Explain what a worktree is.',
+  'worktree.learn': 'Explain what a worktree is and how worktrees work.',
   'branch.openSession': 'Open the session that owns a project branch.',
   'branch.delete': 'Delete a project branch after confirmation.',
   'reportAction.addTodo': 'Turn an action item from a meeting report into a todo.',
@@ -219,7 +216,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'ask.running': 'Answer: which agents and runs are running now.',
   'ask.today': 'Answer: what is on the schedule today.',
   'ask.budget': 'Answer: how much was spent and how much budget is left.',
-  'ask.lastChange': 'Answer: what changed most recently in a session.',
+  'ask.lastChange': 'Answer: what changed most recently, or what an agent changed last.',
   'captureLine.edit': 'Rewrite the text of a captured reminder or note line.',
   'captureLine.startSession':
     'Start a session from a captured reminder; not for notes, and only in the current workspace.',
@@ -231,9 +228,11 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'record.refresh': 'Reload the issue that is open on screen from its tool.',
   'record.adapted':
     'Run a named action such as close or assign on the issue that is open on screen.',
-  'record.open': 'Open an issue or task record by key or title.',
-  'record.openSession': 'Open the session linked to an issue; offered only when one exists.',
-  'record.openInProvider': 'Open the issue on its own website in the browser.',
+  'record.open':
+    'Open any issue of the connected tracker by key or title; not a task linked on screen.',
+  'record.openSession': 'Open the session that works on a tracker issue named by key.',
+  'record.openInProvider':
+    'Open any tracker issue on its own website; not a task linked on screen.',
   'planPart.open': 'Open one numbered part of a plan.',
   'planPart.agent': 'Open the agent that is working on one part of a plan.',
   'session.startRun': 'Start a new run in a session with a goal, optionally with a named workflow.',
@@ -247,7 +246,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'projectAsk.discard': 'Say no to the Lead asking to add a project, and start nothing.',
   'record.launch': 'Start a new session to work on an issue or task by key or title.',
   'chat.send': 'Send a message in a chat, a new one unless a chat is named.',
-  'browser.open': 'Open a web address in the in-app browser.',
+  'browser.open':
+    'Open a web address, a URL or host and path, in the in-app browser; never a document or a port.',
   'project.detach': 'Remove a project from a session without deleting the project.',
   'chat.new': 'Start a new chat.',
   'chat.rename': 'Change the title of a chat.',
@@ -255,14 +255,14 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'chat.unpin': 'Remove the pin from a chat.',
   'chat.markRead': 'Mark a chat as read.',
   'chat.markUnread': 'Mark a chat as unread.',
-  'chat.archive': 'Archive a chat.',
-  'chat.delete': 'Delete a chat for good after confirmation.',
+  'chat.archive': 'Archive a chat: hide it from the list, it can come back.',
+  'chat.delete': 'Delete a chat for good, trash it or throw it away, after confirmation.',
   'port.stop': 'Stop the process listening on a port gracefully, after confirmation.',
   'port.forceStop': 'Kill the process on a port by force when it ignores a normal stop.',
   'port.stopAll': 'Stop every process started by a session, after confirmation.',
   'port.editDescription': 'Change the label text of a pinned port.',
   'port.showCommand': 'Answer: show the command line of the process holding a port.',
-  'port.openInBrowser': 'Open localhost on a listening port in the browser.',
+  'port.openInBrowser': 'Open localhost on a listening port, such as port 3000, in the browser.',
   'port.reveal': 'Show the folder of a port process in the file manager.',
   'port.goToSession': 'Open the session that owns a port.',
   'port.pin': 'Pin a port so it stays on top of the list.',
@@ -297,7 +297,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'mount.mergeOrder':
     'Show the order in which overlapping branches should merge, after confirmation.',
   'mount.putTaskOnBranch': 'Link an issue or task to a mounted branch.',
-  'artifact.open': 'Open a saved document such as a report, plan or wireframe.',
+  'artifact.open':
+    'Open a saved document such as a report, plan, runbook or wireframe by its name.',
   'artifact.openAgent': 'Open the agent that wrote a document or plan.',
   'artifact.edit': 'Open a plan or report for editing.',
   'artifact.regenerate': 'Write a report again with the same setup; only for reports.',
@@ -359,8 +360,10 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'notification.delete': 'Delete one notification after confirmation.',
   'notifications.markAllRead': 'Mark every notification as read.',
   'notifications.deleteAll': 'Delete every notification after confirmation.',
-  'task.open': 'Open a task linked to a session.',
-  'task.openInTracker': 'Open a linked task on its tracker website.',
+  'task.open':
+    'Open a tracker task linked to the session on screen; its key is listed on screen as a linked task.',
+  'task.openInTracker':
+    'Open a task linked to the session on its tracker website; its key is listed on screen as a linked task.',
   'task.moveTo': 'Move a linked task to another branch of the session.',
   'task.takeOff': 'Take a task off its branch while keeping it linked to the session.',
   'task.unlink': 'Unlink a task from the session.',

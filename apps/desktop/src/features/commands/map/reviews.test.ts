@@ -102,7 +102,6 @@ describe('the review commands that reach the host, an agent or delete text are c
     'review.push',
     'writeReview.submit',
     'writeReview.discard',
-    'reviewComment.replyAndResolve',
     'reviewComment.resolve',
     'reviewComment.accept',
     'reviewComment.postReplyNow',

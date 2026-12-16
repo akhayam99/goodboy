@@ -2832,7 +2832,7 @@
       "said": "rispondi e risolvi il commento sul retry",
       "plan": [
         {
-          "cmd": "reviewComment.replyAndResolve",
+          "cmd": "reviewComment.resolve",
           "args": {
             "session": {
               "spoken": "current"
@@ -4227,11 +4227,12 @@
       "said": "portami alla review",
       "plan": [
         {
-          "cmd": "session.review",
+          "cmd": "session.lens",
           "args": {
             "session": {
               "spoken": "this"
-            }
+            },
+            "lens": "review"
           }
         }
       ]
@@ -4243,11 +4244,12 @@
       "said": "take me to the review",
       "plan": [
         {
-          "cmd": "session.review",
+          "cmd": "session.lens",
           "args": {
             "session": {
               "spoken": "this"
-            }
+            },
+            "lens": "review"
           }
         }
       ]
@@ -5517,7 +5519,7 @@
       "said": "answer the comment and resolve it",
       "plan": [
         {
-          "cmd": "reviewComment.replyAndResolve",
+          "cmd": "reviewComment.resolve",
           "args": {
             "session": {
               "spoken": "this"

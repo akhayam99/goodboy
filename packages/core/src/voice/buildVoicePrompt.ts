@@ -18,6 +18,7 @@ const SYSTEM_RULES = [
   'A number arg is a JSON number, or the words said for it.',
   'Leave out an optional arg nobody said.',
   'Several actions make several steps, in the order they were said.',
+  'Plan only the actions that were said: never add a step to open, show or prepare something first, the app does that itself.',
   'Small talk, thanks, or a sentence no command can do: {"steps":[],"notUnderstood":true}.',
   'When one action in the sentence has no command, answer notUnderstood for the whole sentence: never drop part of what was said.',
   'Never ask which session, agent, question, project or other object is meant: write the words said and the app asks when a name fits more than one.',
