@@ -18,6 +18,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../storyHarness';
+import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import { understandUtterance } from './understandUtterance';
 
 const A = aSession({ goal: 'Refund the duplicate payout' });
@@ -25,48 +26,71 @@ const B = aSession({ goal: 'Retry the webhook in payments-api' });
 
 let store: StoryStore;
 let kit: ReturnType<typeof voiceTestKit>;
+let commands: ReadonlyArray<AnyVoiceCommand>;
+let themeOf: () => string;
+let restoreTheme: () => void;
 
 beforeAll(async () => {
   store = await importStore();
+  commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP;
+  const theme = await import('../../../shared/lib/theme');
+  themeOf = () => theme.useThemeStore.getState().preference;
+  restoreTheme = () => theme.switchTheme({ to: 'dark' });
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
   await resetStoryStore();
+  restoreTheme();
   store.setState({ sessions: [A, B], currentSessionId: A.id });
   kit = voiceTestKit({ store });
+  kit = { ...kit, ports: { ...kit.ports, commands: [...commands, ...kit.ports.commands] } };
 });
 
 const planOf = () => store.getState().voicePlan;
 
 describe('a plan the model guessed', () => {
-  it('waits for a yes before a change and runs it only after confirmStep', async () => {
-    const planId = await store.getState().startPlan({
-      utterance: 'segna quella dei webhook',
+  it('runs an act step at once and puts it back on undo', async () => {
+    await store.getState().startPlan({
+      utterance: 'metti il tema chiaro',
       ports: kit.ports,
-      isGuessed: true,
-      steps: [{ commandId: 'test.mark', args: { sessionId: B.id } }],
+      steps: [{ commandId: 'theme.set', args: { theme: 'light' } }],
+    });
+
+    expect(themeOf()).toBe('light');
+    expect(planOf()?.status).toBe('done');
+
+    await store
+      .getState()
+      .undoHistoryEntry({ entryId: store.getState().voiceHistory[0]?.id ?? '', ports: kit.ports });
+
+    expect(themeOf()).toBe('dark');
+  });
+
+  it('still waits for its verb on a confirm step and runs it only after confirmStep', async () => {
+    const planId = await store.getState().startPlan({
+      utterance: 'manda quella dei webhook',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
     });
 
     expect(kit.log).toEqual([]);
     expect(planOf()?.steps[0]?.pending).toEqual({
       kind: 'confirm',
-      text: 'Run this?',
-      verb: 'Mark',
-      isGuess: true,
+      text: `Send to ${B.id}`,
+      verb: 'Send',
     });
 
     await store.getState().confirmStep({ planId, stepIndex: 0 });
 
-    expect(kit.log).toEqual([`mark:${B.id}`]);
+    expect(kit.log).toEqual([`send:${B.id}`]);
     expect(planOf()?.status).toBe('done');
   });
 
-  it('leaves everything as it was when the developer cancels', async () => {
+  it('leaves everything as it was when the developer cancels a confirm step', async () => {
     const planId = await store.getState().startPlan({
-      utterance: 'segna quella dei webhook',
+      utterance: 'manda quella dei webhook',
       ports: kit.ports,
-      isGuessed: true,
-      steps: [{ commandId: 'test.mark', args: { sessionId: B.id } }],
+      steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
     });
 
     await store.getState().cancelPlan({ planId });
@@ -79,39 +103,11 @@ describe('a plan the model guessed', () => {
     await store.getState().startPlan({
       utterance: 'portami su quella dei webhook',
       ports: kit.ports,
-      isGuessed: true,
       steps: [{ commandId: 'test.navigate', args: { sessionId: B.id } }],
     });
 
     expect(kit.log).toEqual([`navigate:${B.id}`]);
     expect(planOf()?.status).toBe('done');
-  });
-
-  it('asks again on a retry after the confirmed change failed', async () => {
-    kit.failNext({ times: 1 });
-    const planId = await store.getState().startPlan({
-      utterance: 'segna quella dei webhook',
-      ports: kit.ports,
-      isGuessed: true,
-      steps: [{ commandId: 'test.flaky', args: { sessionId: B.id } }],
-    });
-    await store.getState().confirmStep({ planId, stepIndex: 0 });
-
-    expect(planOf()?.steps[0]?.status).toBe('failed');
-
-    await store.getState().retryStep({ planId, stepIndex: 0 });
-
-    expect(planOf()?.steps[0]?.pending?.kind).toBe('confirm');
-  });
-
-  it('runs a change at once when the words matched a phrase without the model', async () => {
-    await store.getState().startPlan({
-      utterance: 'segna quella dei webhook',
-      ports: kit.ports,
-      steps: [{ commandId: 'test.mark', args: { sessionId: B.id } }],
-    });
-
-    expect(kit.log).toEqual([`mark:${B.id}`]);
   });
 
   it('marks only the plans that came from the model as guessed', async () => {

@@ -133,24 +133,13 @@ beforeEach(async () => {
   kit = voiceTestKit({ store, names: { 'the webhook one': B.id, 'the rounding one': A.id } });
 });
 
-const confirmGuess = async (): Promise<void> => {
-  const plan = store.getState().voicePlan;
-  const step = plan?.steps.find((candidate) => candidate.pending?.kind === 'confirm');
-  if (plan == null || step === undefined) {
-    return;
-  }
-  await store.getState().confirmStep({ planId: plan.id, stepIndex: step.index });
-};
-
 describe('the coordinator lane', () => {
   it('asks the model only when the fast lane has no plan, and runs its plan on the named session', async () => {
     replies.push({ text: planText({ command: 'test.mark', spoken: 'the webhook one' }) });
 
     await expect(say({ text: 'please mark the webhook one' })).resolves.toBe('planned');
 
-    expect(kit.log).toEqual([]);
-    expect(store.getState().voicePlan?.steps[0]?.pending).toMatchObject({ text: 'Run this?' });
-    await confirmGuess();
+    expect(store.getState().voicePlan?.steps[0]?.pending).toBeNull();
     expect(kit.log).toEqual([`mark:${B.id}`]);
     expect(auxCalls()).toHaveLength(1);
     expect(store.getState().voicePlan?.status).toBe('done');
@@ -179,7 +168,6 @@ describe('the coordinator lane', () => {
     expect(heard()?.verdict).toBe('working');
     gate.open();
     await pending;
-    await confirmGuess();
 
     expect(heard()?.verdict).toBe('planned');
     expect(kit.log).toEqual([`mark:${A.id}`]);
@@ -198,7 +186,6 @@ describe('the coordinator lane', () => {
     await say({ text: 'no, mark the webhook one somehow' });
     gate.open();
     await expect(older).resolves.toBe('empty');
-    await confirmGuess();
 
     expect(kit.log).toEqual([`mark:${B.id}`]);
     expect(heard()?.said).toBe('no, mark the webhook one somehow');
@@ -209,7 +196,6 @@ describe('the coordinator lane', () => {
     replies.push({ text: planText({ command: 'test.mark', spoken: 'the webhook one' }) });
 
     await say({ text: 'mark the webhook one again' });
-    await confirmGuess();
 
     expect(prompts).toHaveLength(2);
     expect(prompts[1]?.userMessage).toContain('session.nuke is not in the catalog');
@@ -256,7 +242,6 @@ describe('the coordinator lane', () => {
     store.setState({ providerCooldowns: {} });
     replies.push({ text: planText({ command: 'test.mark', spoken: 'the webhook one' }) });
     await say({ text: 'mark the webhook one please' });
-    await confirmGuess();
 
     expect(heard()?.verdict).toBe('planned');
     expect(kit.log).toEqual([`mark:${B.id}`]);

@@ -25,7 +25,6 @@ export const startPlan =
     ports,
     focus = [],
     workspaceId = null,
-    isGuessed = false,
   }: StartPlanParams): Promise<string> => {
     const planId = crypto.randomUUID();
     const claim = latest.claim({ key: PLAN_KEY });
@@ -37,7 +36,6 @@ export const startPlan =
       utterance,
       language,
       source,
-      isGuessed,
       steps,
       screen: ports.readScreen(),
     });

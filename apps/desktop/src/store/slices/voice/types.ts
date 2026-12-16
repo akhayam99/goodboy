@@ -16,7 +16,6 @@ export type StartPlanParams = {
   readonly ports: VoicePorts;
   readonly focus?: ReadonlyArray<VoiceFocusRef>;
   readonly workspaceId?: WorkspaceId | null;
-  readonly isGuessed?: boolean;
 };
 
 export type SubmitUtteranceParams = {
