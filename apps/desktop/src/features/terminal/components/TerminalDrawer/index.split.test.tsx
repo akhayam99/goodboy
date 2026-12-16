@@ -20,7 +20,7 @@ vi.mock('../../../../shared/components/GenericTerminalPanel/LazyGenericTerminalP
 }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { PaneNode } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import type { TerminalTab, TerminalTabId } from '../../../../shared/types/terminal';
@@ -111,9 +111,6 @@ const seed = async ({ isSplit }: SeedParams): Promise<void> => {
       : { [sessionA.id]: [mountA] },
     terminalTabs: { [sessionA.id]: [TAB_A] },
     shellStage: isSplit ? { [harborline.id]: SPLIT } : {},
-    setCurrentSession: async (id: SessionId | null) => {
-      store.setState({ currentSessionId: id });
-    },
   });
 };
 
@@ -200,5 +197,43 @@ describe('the folder picker of the terminal with one session', () => {
       expect.stringContaining('Main checkout'),
       expect.stringContaining('Workspace folder'),
     ]);
+  });
+});
+
+describe('the folder picker when the focus moves to a session with no branch', () => {
+  const MAIN_TAB: TerminalTab = {
+    id: brandedId<TerminalTabId>({ value: `${sessionA.id}::main` }),
+    owner: { kind: 'session', sessionId: sessionA.id },
+    title: 'payments-api',
+    cwd: mountA.repoRoot,
+    status: 'running',
+    createdAt: 0,
+  };
+
+  beforeEach(async () => {
+    await seed({ isSplit: true });
+    store.setState({
+      sessionBranches: { [sessionB.id]: '' },
+      sessionProjectMounts: { [sessionA.id]: [mountA], [sessionB.id]: [] },
+      terminalTabs: { [sessionA.id]: [TAB_A, MAIN_TAB] },
+    });
+  });
+
+  it('keeps naming the main checkout on screen and offers the session folder of the focused cell', async () => {
+    await focus(sessionB.id);
+    render(
+      <ToastProvider>
+        <TerminalDrawer sessionId={sessionA.id} terminalId={MAIN_TAB.id} onClose={vi.fn()} />
+      </ToastProvider>,
+    );
+
+    const scope = await screen.findByRole('combobox', { name: 'Terminal folder' });
+    expect(within(scope).queryAllByText('Session folder')).toHaveLength(0);
+
+    fireEvent.click(scope);
+    await screen.findAllByRole('option');
+    expect(optionNames().some((name) => name.includes('Session folder'))).toBe(true);
+    const shown = screen.getByRole('option', { name: 'Main checkout' });
+    expect(shown.getAttribute('aria-selected')).toBe('true');
   });
 });

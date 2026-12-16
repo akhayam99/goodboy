@@ -12,7 +12,8 @@ const ELSEWHERE_GROUP = 'Elsewhere';
 type Props = {
   readonly worktree: TerminalWorktree;
   readonly targets: ReadonlyArray<TerminalTarget>;
-  readonly isBranchless: boolean;
+  readonly isShellBranchless: boolean;
+  readonly canPickSessionFolder: boolean;
   readonly busyPaths: ReadonlySet<string>;
   readonly elsewhere: ReadonlyArray<ElsewhereShell>;
   readonly elsewhereNote: string | null;
@@ -26,7 +27,8 @@ const runningDot = <StatusDot tone="info" size="sm" ariaLabel="A shell here runs
 export const TerminalScopePicker = ({
   worktree,
   targets,
-  isBranchless,
+  isShellBranchless,
+  canPickSessionFolder,
   busyPaths,
   elsewhere,
   elsewhereNote,
@@ -34,7 +36,7 @@ export const TerminalScopePicker = ({
   onPickSessionFolder,
   onPickElsewhere,
 }: Props) => {
-  const label = scopeLabelOf({ worktree, isBranchless });
+  const label = scopeLabelOf({ worktree, isBranchless: isShellBranchless });
   const names = scopeNamesOf({ label });
   const options: ReadonlyArray<ListboxOption<string>> = [
     ...targets.map((target) => ({
@@ -43,14 +45,14 @@ export const TerminalScopePicker = ({
       ...(target.group !== undefined && { group: target.group, keywords: target.group }),
       ...(busyPaths.has(target.path) && { leading: runningDot }),
     })),
-    ...(isBranchless ? [{ value: SESSION_FOLDER_KEY, label: 'Session folder' }] : []),
+    ...(canPickSessionFolder ? [{ value: SESSION_FOLDER_KEY, label: 'Session folder' }] : []),
     ...elsewhere.map((shell) => ({
       value: shell.key,
       label: shell.label,
       group: ELSEWHERE_GROUP,
     })),
   ];
-  const isOnSessionFolder = isBranchless && worktree.kind === 'path';
+  const isOnSessionFolder = canPickSessionFolder && isShellBranchless && worktree.kind === 'path';
   const current = isOnSessionFolder
     ? SESSION_FOLDER_KEY
     : (targets.find((target) => target.path === worktree.path)?.key ?? null);
