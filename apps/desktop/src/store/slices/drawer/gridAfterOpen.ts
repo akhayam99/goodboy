@@ -105,8 +105,10 @@ type BottomKeptParams = {
   readonly grid: DrawerGrid;
 };
 
-const bottomKeptOf = ({ grid }: BottomKeptParams): Pick<DrawerGrid, 'bottom'> =>
-  grid.bottom === undefined ? {} : { bottom: grid.bottom };
+const bottomKeptOf = ({ grid }: BottomKeptParams): Pick<DrawerGrid, 'bottom' | 'terminals'> => ({
+  ...(grid.bottom === undefined ? {} : { bottom: grid.bottom }),
+  ...(grid.terminals === undefined ? {} : { terminals: grid.terminals }),
+});
 
 const joined = ({ grid, entry, lead }: JoinParams): DrawerGrid => {
   const known = grid.tabs ?? {};
