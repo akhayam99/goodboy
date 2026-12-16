@@ -31,7 +31,7 @@ import { recordUsageTelemetry } from './recordUsageTelemetry';
 import { codexMeasuredUsage } from './codexMeasuredUsage';
 import { copilotTurnUsage } from './copilotTurnUsage';
 import type { GetFn, SetFn } from './types';
-import { confinedRoleOf, READ_ONLY_ANSWER_ROLE } from './confinedRoleOf';
+import { AUTO_CONFINED_ROLE, confinedRoleOf, READ_ONLY_ANSWER_ROLE } from './confinedRoleOf';
 import { roleToolsOf } from './roleTools/roleToolsOf';
 import { isAutoChildTurn } from './isAutoChildTurn';
 import { canReachPullRequest } from './reach/canReachPullRequest';
@@ -154,6 +154,8 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
         canReachPullRequest: true,
       }),
       ...(rewriterCopy !== null && { excludesTmp: true }),
+      ...(confinedRole === AUTO_CONFINED_ROLE &&
+        ctx.attachmentRefs.length > 0 && { isAttachmentReadNeeded: true }),
       ...(launchGuard !== null && { launchGuard }),
       ...(apiKeyBinding ?? {}),
       ...(customRun !== null && { customRun }),

@@ -33,6 +33,21 @@ describe('parsing the spec of an agent delegate call', () => {
     expect(stepped).not.toEqual(plain);
   });
 
+  it('reads the attachments a child needs and includes them in the request identity', () => {
+    const child = { role: 'implementer', task: 'fix ledger-core', reason: 'a small change' };
+    const plain = parseDelegateSpec({ text: JSON.stringify([child]) });
+    const named = parseDelegateSpec({
+      text: JSON.stringify([{ ...child, attachments: ['a1', 'checkout-error.png'] }]),
+    });
+
+    expect(plain).toMatchObject({ kind: 'ok' });
+    expect(named).toMatchObject({
+      kind: 'ok',
+      children: [{ attachmentNames: ['a1', 'checkout-error.png'] }],
+    });
+    expect(named).not.toEqual(plain);
+  });
+
   it('refuses a confirmation flag that is not a boolean', () => {
     expect(
       parseDelegateSpec({

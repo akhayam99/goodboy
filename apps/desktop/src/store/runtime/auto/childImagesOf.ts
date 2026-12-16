@@ -1,7 +1,6 @@
-import { listAutoOutbox, type AutoDelegation, type AutoTree } from '@goodboy/db';
+import type { AutoDelegation, AutoTree } from '@goodboy/db';
 import type { MessageAttachment } from '@goodboy/types';
-import { childRowsOf } from './launchSnapshot/childRowsOf';
-import { userImagesOf } from './userImagesOf';
+import { childAttachmentsOf } from './attachments/childAttachmentsOf';
 import type { AgentVerbContext } from './verbContext';
 
 type Params = {
@@ -14,7 +13,5 @@ export const childImagesOf = async ({
   ctx,
   tree,
   delegation,
-}: Params): Promise<ReadonlyArray<MessageAttachment>> => {
-  const accepted = await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['accepted'] });
-  return userImagesOf({ rows: childRowsOf({ accepted, tree, delegation }) });
-};
+}: Params): Promise<ReadonlyArray<MessageAttachment>> =>
+  (await childAttachmentsOf({ db: ctx.db, tree, delegation })).attached;

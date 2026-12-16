@@ -1,4 +1,4 @@
-export const m261DelegationSpawnedByRun = `
+export const m262DelegationSpawnedByRun = `
 ALTER TABLE auto_delegations ADD COLUMN spawned_by_run_id TEXT;
 
 UPDATE auto_delegations

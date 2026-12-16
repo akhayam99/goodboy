@@ -130,6 +130,7 @@ type SpawnArgs = {
   readonly isAutoChild?: boolean;
   readonly canReachPullRequest?: boolean;
   readonly excludesTmp?: boolean;
+  readonly isAttachmentReadNeeded?: boolean;
   readonly launchGuard?: LaunchGuardRules;
   readonly roleTools?: RoleToolFlags;
   readonly hasAdmission?: boolean;

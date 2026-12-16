@@ -19,7 +19,7 @@ export const ActivityAgentLink = ({ part, onFocusAgent }: Props) => {
   const Icon = part.isSubject && palette !== null ? palette.icon : null;
   const { agentId } = part;
   if (agentId === null) {
-    return <span>{part.label}</span>;
+    return <span>{`${part.label} `}</span>;
   }
   return (
     <Button

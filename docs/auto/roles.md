@@ -81,7 +81,23 @@ refused `review_small` and nothing is written when the writers that settled afte
 the last Reviewer changed at most 200 lines, touched no protected file and none
 is a force push (`reviewWorkOf` and `reviewRefusalOf` in `reviewGate.ts`, read by
 `reviewGateRefusalOf` from `resolveDelegateChild`). A revise, a retry and a
-continue skip the check. The
+continue skip the check.
+
+The floor never stops a review the user asked for. It is skipped when the child
+carries `"userAsked":true` and the latest user message asks for a review
+(`isReviewAskedIn`), and when the child names a `model` the latest user message
+names (`isModelNamedIn`). A flag with no ask behind it, or a model the user never
+wrote, leaves the floor on.
+
+When the brief names a pull request (`#123`, `pull request 123`, a `/pull/123`
+link) or the branch of a mounted folder, the floor measures that diff instead of
+the recent writers: the committed diff of the mount against its base branch
+(`readReviewPatch`, `namedReviewMountOf`, `reviewWorkOfPatch`). An empty diff, or a mount with no base branch, admits the Reviewer, since the app cannot call it small. A failed read is an error, never a silent pass.
+
+The refusal says what to do next: send the same child again with `"userAsked":true`
+when the user asked, or tell the user that no review started and why. It never
+says to review it oneself, and the Lead has no way to read the diff: a Scout reads
+and reports. The
 size is unknown, and the Reviewer starts, while a writer is unsettled, when the
 same block starts a writer (a retry of one included), and when a writer left no line count.
 

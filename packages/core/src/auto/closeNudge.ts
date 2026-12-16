@@ -1,3 +1,4 @@
+import { EMPTY_ATTACHMENT_REPORT } from './attachmentStates';
 import { excerptStepOutput } from '../summarizer/step-output';
 import type { ChildClosing } from './closing';
 import { EMPTY_ENVELOPE, type ChildEnvelope } from './envelope';
@@ -99,6 +100,7 @@ export const missedClosingOf = ({ summary }: MissedClosingParams): ChildClosing 
   isLegacyBlock: false,
   summary,
   envelope: EMPTY_ENVELOPE,
+  attachments: EMPTY_ATTACHMENT_REPORT,
 });
 
 type AfterNudgeParams = {

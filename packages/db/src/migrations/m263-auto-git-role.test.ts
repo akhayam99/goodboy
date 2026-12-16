@@ -15,7 +15,7 @@ const CHILD_TABLES = [
   'auto_artifacts',
 ] as const;
 
-const BEFORE_M263 = 261;
+const BEFORE_M263 = 262;
 
 const insertDelegation = async ({
   db,

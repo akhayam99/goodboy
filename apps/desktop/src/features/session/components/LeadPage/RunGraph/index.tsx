@@ -20,6 +20,7 @@ type Props = {
   readonly model: RunGraphModel;
   readonly openKey: string | null;
   readonly storyAgentId?: AgentId | null;
+  readonly requestIndex?: number | null;
   readonly onOpenKeyChange: (params: OpenKeyParams) => void;
 };
 
@@ -34,6 +35,7 @@ export const RunGraph = ({
   model,
   openKey,
   storyAgentId = null,
+  requestIndex: requested = null,
   onOpenKeyChange,
 }: Props) => {
   const { graph, events } = model;
@@ -58,10 +60,15 @@ export const RunGraph = ({
       addressedKey === null ? undefined : graph.rowByKey.get(addressedKey)?.requestIndex;
     const isFolded =
       addressedKey !== null && graph.folds.some((fold) => fold.rowKeys.includes(addressedKey));
-    return requestIndex !== undefined && isFolded
-      ? new Set([...openFolds, requestIndex])
-      : openFolds;
-  }, [addressedKey, graph, openFolds]);
+    const addressed = requestIndex !== undefined && isFolded ? [requestIndex] : [];
+    const wanted =
+      requested !== null && graph.folds.some((fold) => fold.requestIndex === requested)
+        ? [requested]
+        : [];
+    return addressed.length === 0 && wanted.length === 0
+      ? openFolds
+      : new Set([...openFolds, ...addressed, ...wanted]);
+  }, [addressedKey, graph, openFolds, requested]);
   const rows = useMemo(
     () =>
       spineRowsOf({ sessionId: session.id, view, graph, events, openFolds: shownFolds, onShowRow }),

@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useSceneClicks } from '../audit/useSceneClicks';
-import { seedC07 } from '../u25/c07/c07AutoSeed';
+import { SESSION, seedActivityRunScene } from '../activityRunSeed';
+import { seedActivityAutoRun } from './seedActivityAutoRun';
 import type { AutoSceneState } from '../u24/autoSceneSeed';
 import { ActivityRunScene } from '../ActivityRunScene';
 
@@ -19,6 +20,9 @@ export const ActivitySpineSessionScene = ({ state, clicks = NO_CLICKS }: Props) 
     match: 'prefix',
     intervalMs: 400,
   });
-  const seedRuns = useCallback(() => seedC07({ state, place: 'session' }), [state]);
+  const seedRuns = useCallback(() => {
+    seedActivityRunScene();
+    seedActivityAutoRun({ sessionId: SESSION.id, variant: state === 'done' ? 'long' : 'tree' });
+  }, [state]);
   return <ActivityRunScene isLogShown seedRuns={seedRuns} />;
 };

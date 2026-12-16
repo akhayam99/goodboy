@@ -21,17 +21,18 @@ memory only, until you leave the session.
 ## Activity and Log
 
 The Activity page draws one **spine**, newest first, grouped by day with a
-rule per day (the first reads "Today, now"). Questions sit above it
+rule per day (the first reads "Today, now"). The page head holds the title, **Mark as read**,
+the project filter and the search. Questions sit above the spine
 (`QuestionsPane`). There is no second view and no kind filter.
 
 - A **run** is one head on the spine: a ring for its state, the title, one state
   word, the Lead, agent count, spend and start time, and the time of its
-  newest event. The head is a disclosure button; **Open run**, **Open rebase**,
-  **Answer** and **Open in Changes** sit outside it and show on focus. A run
+  newest event. A Lead run is titled by its first request, never "Lead". The head is a disclosure button; **Open run**, **Open rebase**,
+  **Answer** and **Open in Changes** sit outside it. A row has one verb at most. **Answer** is the only outlined one; the others are quiet buttons that stay visible. A run
   sits where its newest event is, so a quiet run slides down.
 - An open run lists the events of its lane, each signed by the agent that did it
   (changed files, a verdict, a refusal, a move, a plan or report written, a
-  question for you). An event with no known author stays unsigned. A long run
+  question for you, also when an agent under the Lead asks it). An event with no known author stays unsigned. A long run
   folds each finished request behind one line, "Request 2, add retries: 4
   agents, 1 failed, 3 reports"; a search hit inside it opens the run and the
   request.
@@ -51,7 +52,7 @@ rule per day (the first reads "Today, now"). Questions sit above it
   so reload restores it.
 - An event with an agent opens the run's Agents view with that agent's story
   open, and **Answer** opens the story of the agent that asks. A request fold
-  opens the view of its run.
+  opens the view of its run with that request unfolded.
 - Search reads the sentences you see. The project filter shows only with two or
   more projects: a run whose agents all work in other projects hides, and a
   mixed run keeps only the events of the chosen ones. **Mark as read** and the

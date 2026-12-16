@@ -1041,6 +1041,10 @@
   },
   {
     "version": 261,
+    "sql": "\nCREATE TABLE auto_attachment_resolved (\n  id TEXT PRIMARY KEY,\n  tree_id TEXT NOT NULL REFERENCES auto_trees(id) ON DELETE CASCADE,\n  attachment_id TEXT NOT NULL,\n  resolved_by TEXT NOT NULL,\n  delegation_id TEXT REFERENCES auto_delegations(id) ON DELETE SET NULL,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL,\n  UNIQUE (tree_id, attachment_id)\n);\n"
+  },
+  {
+    "version": 262,
     "sql": "\nALTER TABLE auto_delegations ADD COLUMN spawned_by_run_id TEXT;\n\nUPDATE auto_delegations\n   SET spawned_by_run_id = substr(request_id, 6)\n WHERE spawned_by_run_id IS NULL\n   AND adopted = 0\n   AND substr(request_id, 1, 5) = 'auto-'\n   AND (\n     EXISTS (\n       SELECT 1 FROM auto_trees t\n         JOIN agent_turn_spans s ON s.agent_id = t.root_agent_id\n        WHERE t.id = auto_delegations.tree_id\n          AND s.run_id = substr(auto_delegations.request_id, 6)\n     )\n     OR EXISTS (\n       SELECT 1 FROM auto_outbox o\n        WHERE o.tree_id = auto_delegations.tree_id\n          AND o.accepted_run_id = substr(auto_delegations.request_id, 6)\n     )\n   );\n\nUPDATE auto_delegations\n   SET spawned_by_run_id = (\n     SELECT s.run_id FROM auto_trees t\n       JOIN agent_turn_spans s ON s.agent_id = t.root_agent_id\n      WHERE t.id = auto_delegations.tree_id\n        AND s.started_at <= auto_delegations.created_at\n      ORDER BY s.started_at DESC, s.run_id DESC\n      LIMIT 1\n   )\n WHERE spawned_by_run_id IS NULL\n   AND adopted = 0\n   AND substr(request_id, 1, 9) <> 'continue-';\n"
   },
   {

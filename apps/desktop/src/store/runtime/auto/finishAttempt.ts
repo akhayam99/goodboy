@@ -17,6 +17,7 @@ import {
   type NewAutoOutbox,
 } from '@goodboy/db';
 import { brandId, type ArtifactId, type AutoOutboxId } from '@goodboy/types';
+import { resolveAddressedAttachments } from './attachments/resolveAddressedAttachments';
 import { attemptEnvelope, delegationRoleOf, isArtifactRole } from './attemptEnvelope';
 import { attemptClosingOf } from './closeNudge/attemptClosingOf';
 import { nudgeToClose } from './closeNudge/nudgeToClose';
@@ -223,6 +224,14 @@ const finishedRevise = async (params: ReviseParams): Promise<FinishAttemptOutcom
   const settled = await ctx.scheduler.settleAttempt({
     attemptId: attempt.id,
     generation: ended.generation,
+    extraStatements: resolveAddressedAttachments({
+      treeId: tree.id,
+      delegation,
+      attempt,
+      closing,
+      isSuccess: parsed.kind === 'ok' && closing.envelope.verdict === 'ok',
+      nowMs: ctx.now(),
+    }),
     ending: {
       kind: 'ended',
       outcome: parsed.kind === 'ok' ? 'completed' : 'failed',
@@ -336,6 +345,14 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
       }),
       ...(grants ?? []),
     ],
+    extraStatements: resolveAddressedAttachments({
+      treeId: tree.id,
+      delegation,
+      attempt,
+      closing,
+      isSuccess: outcome === 'completed' && closing.envelope.verdict === 'ok',
+      nowMs: ctx.now(),
+    }),
     ending: {
       kind: 'ended',
       outcome,

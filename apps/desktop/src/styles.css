@@ -52,7 +52,7 @@
   --color-background: oklch(0.193 0.005 264);
   --color-drawer: oklch(0.174 0.004 264);
   --color-foreground: oklch(0.955 0.004 264);
-  --color-subtle: oklch(0.218 0.006 264);
+  --color-subtle: oklch(0.228 0.006 264);
   --color-muted: oklch(0.243 0.007 264);
   --color-elevated: oklch(0.27 0.008 264);
   --color-floating: oklch(0.3 0.009 264);
@@ -73,17 +73,17 @@
   --color-scrollbar-thumb: oklch(1 0 0 / 0.2);
   --color-scrollbar-thumb-active: oklch(1 0 0 / 0.38);
 
-  --color-primary: oklch(0.785 0.109 259);
+  --color-primary: oklch(0.8 0.105 258);
   --color-unread: oklch(0.7 0.09 259);
   --color-on-tone: oklch(0.995 0 0);
   --color-brand: #0b0b0d;
 
-  --color-danger: oklch(0.78 0.128 25);
-  --color-warning: oklch(0.82 0.14 80);
-  --color-warning-mark: oklch(0.82 0.14 80);
-  --color-success: oklch(0.78 0.15 150);
-  --color-info: oklch(0.8 0.115 215);
-  --color-merged: oklch(0.79 0.124 300);
+  --color-danger: oklch(0.8 0.115 25);
+  --color-warning: oklch(0.84 0.14 82);
+  --color-warning-mark: oklch(0.84 0.14 82);
+  --color-success: oklch(0.82 0.15 150);
+  --color-info: oklch(0.82 0.125 200);
+  --color-merged: oklch(0.8 0.14 317);
   --color-draft: oklch(0.715 0.012 264);
   --color-find-match: oklch(0.39 0.093 58);
   --color-find-current: oklch(0.53 0.12 63);
@@ -95,40 +95,40 @@
   --color-selection: oklch(0.39 0.116 259);
 
   --color-primary-wash: oklch(0.212 0.04 259);
-  --color-primary-subtle: oklch(0.265 0.062 259);
+  --color-primary-subtle: oklch(0.29 0.065 259);
   --color-primary-edge: oklch(0.45 0.136 259);
-  --color-primary-solid: oklch(0.53 0.2 259);
-  --color-primary-solid-hover: oklch(0.565 0.2 259);
+  --color-primary-solid: oklch(0.52 0.2 259);
+  --color-primary-solid-hover: oklch(0.55 0.2 259);
   --color-on-primary: var(--color-on-tone);
   --color-info-wash: oklch(0.212 0.026 215);
-  --color-info-subtle: oklch(0.265 0.04 215);
+  --color-info-subtle: oklch(0.29 0.065 210);
   --color-info-edge: oklch(0.45 0.078 215);
-  --color-info-solid: oklch(0.51 0.089 215);
-  --color-info-solid-hover: oklch(0.545 0.096 215);
+  --color-info-solid: oklch(0.504 0.089 215);
+  --color-info-solid-hover: oklch(0.534 0.089 215);
   --color-on-info: var(--color-on-tone);
   --color-danger-wash: oklch(0.212 0.04 25);
-  --color-danger-subtle: oklch(0.265 0.062 25);
+  --color-danger-subtle: oklch(0.29 0.065 25);
   --color-danger-edge: oklch(0.45 0.136 25);
-  --color-danger-solid: oklch(0.548 0.205 25);
-  --color-danger-solid-hover: oklch(0.583 0.208 25);
+  --color-danger-solid: oklch(0.537 0.205 25);
+  --color-danger-solid-hover: oklch(0.567 0.205 25);
   --color-on-danger: var(--color-on-tone);
   --color-success-wash: oklch(0.212 0.032 150);
-  --color-success-subtle: oklch(0.265 0.05 150);
+  --color-success-subtle: oklch(0.29 0.065 150);
   --color-success-edge: oklch(0.45 0.109 150);
-  --color-success-solid: oklch(0.515 0.141 150);
-  --color-success-solid-hover: oklch(0.545 0.15 150);
+  --color-success-solid: oklch(0.496 0.141 150);
+  --color-success-solid-hover: oklch(0.526 0.141 150);
   --color-on-success: var(--color-on-tone);
   --color-warning-wash: oklch(0.212 0.034 58);
-  --color-warning-subtle: oklch(0.265 0.053 58);
+  --color-warning-subtle: oklch(0.29 0.065 80);
   --color-warning-edge: oklch(0.45 0.108 58);
   --color-warning-solid: oklch(0.8 0.16 78);
   --color-warning-solid-hover: oklch(0.84 0.155 82);
   --color-on-warning: oklch(0.2 0.04 62);
   --color-merged-wash: oklch(0.212 0.038 300);
-  --color-merged-subtle: oklch(0.265 0.059 300);
+  --color-merged-subtle: oklch(0.29 0.065 300);
   --color-merged-edge: oklch(0.45 0.129 300);
-  --color-merged-solid: oklch(0.535 0.195 300);
-  --color-merged-solid-hover: oklch(0.57 0.198 300);
+  --color-merged-solid: oklch(0.534 0.195 300);
+  --color-merged-solid-hover: oklch(0.564 0.195 300);
   --color-on-merged: var(--color-on-tone);
   --color-draft-wash: oklch(0.218 0.006 264);
   --color-draft-subtle: oklch(0.243 0.007 264);
@@ -315,7 +315,7 @@
 
   --animate-popover-in: popover-in var(--duration-quick) var(--ease-enter);
 
-  --animate-popover-out: popover-out var(--duration-quick) var(--ease-exit) forwards;
+  --animate-popover-out: popover-out var(--duration-quick) var(--ease-enter) forwards;
 
   --animate-drop-in: popover-in var(--duration-base) var(--ease-enter);
 
@@ -468,9 +468,15 @@
   --z-index-toast: 85;
   --z-index-lightbox: 90;
   --z-index-boot: 95;
+  --color-nested: oklch(1 0 0 / 0.04);
 }
 
 :root {
+  --avatar-fill-lightness: 0.36;
+  --avatar-fill-chroma: 0.07;
+  --avatar-ink-lightness: 0.9;
+  --avatar-ink-chroma: 0.06;
+  --material-blur-thin: blur(8px) saturate(1.2);
   --elevation-xs: 0 1px 2px 0 oklch(0 0 0 / 0.3);
   --elevation-sm: 0 1px 2px 0 oklch(0 0 0 / 0.32), inset 0 1px 0 0 oklch(1 0 0 / 0.035);
   --elevation-md:
@@ -823,6 +829,10 @@ html[data-theme-switching] *::after {
    Nothing is brighter than white, so above elevated the lift is shadow-lg.
    Nesting (what sits inside): background > subtle > muted > fill. */
 html[data-theme='light'] {
+  --avatar-fill-lightness: 0.92;
+  --avatar-fill-chroma: 0.04;
+  --avatar-ink-lightness: 0.38;
+  --avatar-ink-chroma: 0.09;
   --color-surround: oklch(0.912 0.005 264);
   --color-chrome: oklch(0.966 0.003 264);
   --color-background: oklch(0.984 0.002 264);
@@ -835,10 +845,10 @@ html[data-theme='light'] {
   --color-fill: oklch(0.215 0.012 264 / 0.06);
   --color-skeleton: oklch(0.215 0.012 264 / 0.1);
   --color-idle: oklch(0.61 0.012 264);
-  --color-muted-foreground: oklch(0.43 0.014 264);
-  --color-faint-foreground: oklch(0.495 0.013 264);
+  --color-muted-foreground: oklch(0.387 0.013 264);
+  --color-faint-foreground: oklch(0.466 0.013 264);
   --color-disabled-foreground: oklch(0.61 0.012 264);
-  --color-border-strong: oklch(0.495 0.013 264);
+  --color-border-strong: oklch(0.466 0.013 264);
   --color-border: oklch(0.215 0.012 264 / 0.2);
   --color-border-soft: oklch(0.215 0.012 264 / 0.135);
   --color-border-control: oklch(0.215 0.012 264 / 0.52);
@@ -852,49 +862,49 @@ html[data-theme='light'] {
   --color-scrollbar-thumb: oklch(0.215 0.012 264 / 0.29);
   --color-scrollbar-thumb-active: oklch(0.215 0.012 264 / 0.5);
   --color-selection: oklch(0.893 0.052 259);
-  --color-primary: oklch(0.5 0.19 259);
+  --color-primary: oklch(0.451 0.2 259);
   --color-brand-accent: oklch(0.48 0.082 210);
   --color-unread: oklch(0.56 0.13 259);
-  --color-danger: oklch(0.51 0.195 25);
-  --color-warning: oklch(0.5 0.115 62);
+  --color-danger: oklch(0.466 0.19 25);
+  --color-warning: oklch(0.448 0.115 72);
   --color-warning-mark: oklch(0.66 0.154 60);
-  --color-success: oklch(0.47 0.13 150);
-  --color-info: oklch(0.47 0.082 215);
-  --color-merged: oklch(0.5 0.19 300);
+  --color-success: oklch(0.427 0.13 150);
+  --color-info: oklch(0.435 0.085 220);
+  --color-merged: oklch(0.466 0.19 300);
   --color-draft: oklch(0.495 0.013 264);
   --color-find-match: oklch(0.893 0.07 88);
   --color-find-current: oklch(0.8 0.105 82);
   --color-primary-wash: oklch(0.978 0.01 259);
-  --color-primary-subtle: oklch(0.953 0.022 259);
+  --color-primary-subtle: oklch(0.94 0.042 259);
   --color-primary-edge: oklch(0.8 0.1 259);
-  --color-primary-solid: oklch(0.548 0.205 259);
-  --color-primary-solid-hover: oklch(0.5 0.194 259);
+  --color-primary-solid: oklch(0.52 0.205 259);
+  --color-primary-solid-hover: oklch(0.475 0.205 259);
   --color-info-wash: oklch(0.978 0.013 215);
-  --color-info-subtle: oklch(0.953 0.027 215);
+  --color-info-subtle: oklch(0.94 0.042 210);
   --color-info-edge: oklch(0.8 0.081 215);
-  --color-info-solid: oklch(0.535 0.094 215);
-  --color-info-solid-hover: oklch(0.49 0.085 215);
+  --color-info-solid: oklch(0.502 0.094 215);
+  --color-info-solid-hover: oklch(0.457 0.094 215);
   --color-danger-wash: oklch(0.978 0.01 25);
-  --color-danger-subtle: oklch(0.953 0.022 25);
+  --color-danger-subtle: oklch(0.94 0.042 25);
   --color-danger-edge: oklch(0.8 0.114 25);
-  --color-danger-solid: oklch(0.565 0.21 25);
-  --color-danger-solid-hover: oklch(0.52 0.2 25);
+  --color-danger-solid: oklch(0.538 0.21 25);
+  --color-danger-solid-hover: oklch(0.493 0.21 25);
   --color-success-wash: oklch(0.978 0.016 150);
-  --color-success-subtle: oklch(0.953 0.034 150);
+  --color-success-subtle: oklch(0.94 0.042 150);
   --color-success-edge: oklch(0.8 0.099 150);
-  --color-success-solid: oklch(0.535 0.146 150);
-  --color-success-solid-hover: oklch(0.49 0.134 150);
+  --color-success-solid: oklch(0.494 0.146 150);
+  --color-success-solid-hover: oklch(0.449 0.146 150);
   --color-warning-wash: oklch(0.978 0.017 92);
-  --color-warning-subtle: oklch(0.953 0.036 92);
+  --color-warning-subtle: oklch(0.94 0.05 80);
   --color-warning-edge: oklch(0.8 0.105 82);
   --color-warning-solid: oklch(0.66 0.154 60);
   --color-warning-solid-hover: oklch(0.715 0.161 64);
   --color-on-warning: oklch(0.15 0.03 62);
   --color-merged-wash: oklch(0.978 0.011 300);
-  --color-merged-subtle: oklch(0.953 0.026 300);
+  --color-merged-subtle: oklch(0.94 0.042 300);
   --color-merged-edge: oklch(0.8 0.118 300);
-  --color-merged-solid: oklch(0.55 0.2 300);
-  --color-merged-solid-hover: oklch(0.505 0.195 300);
+  --color-merged-solid: oklch(0.535 0.2 300);
+  --color-merged-solid-hover: oklch(0.49 0.2 300);
   --color-draft-wash: oklch(0.968 0.003 264);
   --color-draft-subtle: oklch(0.951 0.003 264);
   --color-draft-edge: oklch(0.85 0.008 264);
@@ -1052,6 +1062,7 @@ html[data-theme='light'] {
   --cyan-11: oklch(0.47 0.082 215);
   --cyan-12: oklch(0.3 0.054 215);
   color-scheme: light;
+  --color-nested: oklch(0.215 0.012 264 / 0.035);
 }
 
 html[data-contrast='more'] {
@@ -1083,13 +1094,10 @@ html[data-material='glass'] {
   --material-sheet: 0 16px 40px -12px oklch(0 0 0 / 0.7);
   --elevation-button-secondary: 0 1px 2px oklch(0 0 0 / 0.5), 0 6px 16px -6px oklch(0 0 0 / 0.6);
   --material-bloom: 1.04;
-  --material-blur: blur(28px) saturate(1.8) brightness(1.04);
+  --material-blur: blur(18px) saturate(1.4) brightness(1.04);
   --material-floating: color-mix(in oklab, var(--color-floating) 80%, transparent);
-  --material-pane-rim:
-    inset 0 0.5px 0 0 oklch(1 0 0 / 0.16), inset 0 0 0 0.5px oklch(1 0 0 / 0.04),
-    inset 0 48px 64px -48px oklch(1 0 0 / 0.07), 0 8px 24px -12px oklch(0 0 0 / 0.55);
-  --material-pane-depth:
-    inset 0 48px 64px -48px oklch(1 0 0 / 0.07), 0 8px 24px -12px oklch(0 0 0 / 0.55);
+  --material-pane-rim: inset 0 0 0 0.5px oklch(1 0 0 / 0.1), inset 0 0.5px 0 0 oklch(1 0 0 / 0.08);
+  --material-pane-depth: 0 0 #0000;
   --material-rim:
     inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.14), inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.05);
   --material-well: inset 0 0.5px 1.5px 0 oklch(0 0 0 / 0.35);
@@ -1129,6 +1137,7 @@ html[data-material='glass'] {
     0 0 0 1px oklch(0 0 0 / 0.3), 0 12px 24px -8px oklch(0 0 0 / 0.44),
     0 40px 80px -16px oklch(0 0 0 / 0.64), inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.16),
     inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.06);
+  --material-veil-mix: 100%;
 }
 
 html[data-theme='light'][data-material='glass'] {
@@ -1136,7 +1145,7 @@ html[data-theme='light'][data-material='glass'] {
   --material-canvas: color-mix(in oklab, var(--color-chrome) 62%, transparent);
   --color-background: oklch(0.976 0.004 255);
   --color-drawer: oklch(0.976 0.004 255);
-  --color-subtle: oklch(1 0 0);
+  --color-subtle: oklch(0.985 0.003 264);
   --color-muted: oklch(0.955 0.006 255);
   --material-raised-fill: oklch(0.215 0.012 264 / 0.09);
   --material-raised:
@@ -1147,13 +1156,10 @@ html[data-theme='light'][data-material='glass'] {
   --elevation-button-secondary:
     0 0 0 0.5px oklch(0.3 0.03 260 / 0.1), 0 0.5px 1px oklch(0.3 0.03 260 / 0.1),
     0 3px 10px -3px oklch(0.3 0.03 260 / 0.16);
-  --material-blur: blur(28px) saturate(1.8) brightness(1.03);
+  --material-blur: blur(18px) saturate(1.4) brightness(1.03);
   --material-floating: color-mix(in oklab, var(--color-floating) 80%, transparent);
-  --material-pane-rim:
-    0 0 0 0.5px oklch(0.3 0.03 260 / 0.08), 0 1px 2px oklch(0.3 0.03 260 / 0.05),
-    0 6px 16px -8px oklch(0.3 0.03 260 / 0.12), inset 0 1px 0 0 oklch(1 0 0 / 0.9);
-  --material-pane-depth:
-    0 1px 2px oklch(0.3 0.03 260 / 0.05), 0 6px 16px -8px oklch(0.3 0.03 260 / 0.12);
+  --material-pane-rim: 0 0 0 0.5px oklch(0.25 0.03 264 / 0.11), 0 1px 2px oklch(0.25 0.03 264 / 0.05);
+  --material-pane-depth: 0 1px 2px oklch(0.25 0.03 264 / 0.05);
   --color-segment-active: oklch(0.215 0.012 264 / 0.09);
   --material-rim:
     inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.7), inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.3);
@@ -1556,18 +1562,14 @@ html[data-vibrancy][data-material='glass'] #root {
     -webkit-backdrop-filter: var(--material-blur, none);
     backdrop-filter: var(--material-blur, none);
   }
-  :where(html[data-material='glass']) &::before {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    bottom: 100%;
-    height: 24px;
-    pointer-events: none;
-    background-color: inherit;
-    -webkit-backdrop-filter: inherit;
-    backdrop-filter: inherit;
-    mask-image: linear-gradient(to top, #000, transparent);
-    -webkit-mask-image: linear-gradient(to top, #000, transparent);
+  :where(html[data-material='glass']) & .material-lens {
+    background-image: none;
+    background-color: var(--color-fill);
+    box-shadow: inset 0 0 0 0.5px var(--color-border-soft);
+  }
+  :where(html[data-material='glass']) & .material-lens::before,
+  :where(html[data-material='glass']) & .material-lens::after {
+    display: none;
   }
 }
 
@@ -1615,7 +1617,7 @@ html[data-vibrancy][data-material='glass'] #root {
 
 @utility sticky-surface {
   background-color: color-mix(in oklab, var(--sheet-solid) 80%, transparent);
-  backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: var(--material-blur-thin);
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--sheet-solid);
     backdrop-filter: none;
@@ -1678,7 +1680,7 @@ html[data-vibrancy][data-material='glass'] #root {
 
 @utility sticky-surface-subtle {
   background-color: color-mix(in oklab, var(--color-subtle) 90%, transparent);
-  backdrop-filter: blur(3px) saturate(1.2);
+  backdrop-filter: var(--material-blur-thin);
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--color-subtle);
     backdrop-filter: none;
@@ -1687,7 +1689,7 @@ html[data-vibrancy][data-material='glass'] #root {
 
 @utility sticky-surface-panel {
   background-color: color-mix(in oklab, var(--panel-surface, var(--color-subtle)) 90%, transparent);
-  backdrop-filter: blur(3px) saturate(1.2);
+  backdrop-filter: var(--material-blur-thin);
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--panel-surface, var(--color-subtle));
     backdrop-filter: none;

@@ -107,6 +107,7 @@ window." on the tail.
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [starting.md](auto/starting.md)                       | **Start a run**, moving an agent to the Lead, rebase conflicts, what a start stores |
 | [messages.md](auto/messages.md)                       | A message to the Lead, the queue above the composer, Send to Lead, files            |
+| [attachments.md](auto/attachments.md)                 | Which images a child gets: open, planned, resolved, and who moves them              |
 | [limits.md](auto/limits.md)                           | The spend limit, No limit, the session cap, money on screen                         |
 | [chat.md](auto/chat.md)                               | The Lead's page, glance line, dock, cards and Overview row                          |
 | [children.md](auto/children.md)                       | A child's line, name, stuck state, result card, page and composer                   |
@@ -190,13 +191,18 @@ start deadline: a read that is still out then refuses the turn before anything
 is sent, and its late answer starts nothing. A read that began before a pick was
 saved is dropped (`sessionReads.picks`), so a cleared pick never comes back.
 
-The Lead reads and searches the code itself. On Claude its tools are `Read`,
-`Grep` and `Glob`, the same as every reading role (`READ_ONLY_CLAUDE_TOOLS` in
-`providers/cli_args.rs`). It has no shell and never edits a file itself: a typo
-or a short wording goes through the `edit` block, which the app applies and
-commits ([blocks.md](auto/blocks.md#edit)). A question, a read or
-a search of the code never starts a Scout. On the other providers the CLI keeps
-its read-only mode.
+The Lead orients and hands the reading on. On Claude its tools are `Grep` and
+`Glob` (`LEAD_SEARCH_CLAUDE_TOOLS` in `providers/cli_args.rs`), and the prompt
+caps it at three searches a turn. `Read` is added only on a turn whose message
+carries a file the user attached (`isAttachmentReadNeeded`, set in
+`readTurnStream`), so the Lead can open that file and nothing else. The Claude
+CLI has no per-turn cap on a tool, so the app drops the tool instead of counting
+calls: a Lead that wants to read code has no way to, and sends a Scout (or a
+Reviewer for a diff or pull request) that reads in its own context and returns a
+summary. It has no shell and never edits a file itself: a typo or a short wording
+goes through the `edit` block, which the app applies and commits
+([blocks.md](auto/blocks.md#edit)). On the other providers the CLI keeps its
+read-only mode, and the prompt carries the same rule.
 
 The size rule in its prompt (`packages/core/src/auto/prompt.ts`) says what goes
 to agents. Long work (many files, or more than about 10 minutes), parallel work
@@ -277,4 +283,4 @@ report, your request), each with its subject, the other agents it names, a tone
 and sentence parts as data. A folded request carries `reportCount` and its time
 span next to the counts, from the same rows as the graph.
 
-A delegation row keeps the Lead run that admitted it in `auto_delegations.spawned_by_run_id` (m261). `admitBatch` in `store/runtime/auto/admit.ts` writes the run id; `continueChild` and the adoption insert leave it NULL. The delegation read model and `AutoTreeView` carry it as `spawnedByRunId`, and `sameAutoTreeViews` compares it so a view redraws when it changes.
+A delegation row keeps the Lead run that admitted it in `auto_delegations.spawned_by_run_id` (m262). `admitBatch` in `store/runtime/auto/admit.ts` writes the run id; `continueChild` and the adoption insert leave it NULL. The delegation read model and `AutoTreeView` carry it as `spawnedByRunId`, and `sameAutoTreeViews` compares it so a view redraws when it changes.

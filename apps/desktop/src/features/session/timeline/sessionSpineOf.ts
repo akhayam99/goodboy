@@ -93,9 +93,13 @@ const runIdOfEntryId = ({ id, context, runIds }: RunIdOfEntryIdParams): string |
 
 const laneRunOf = ({ entry, context, runIds }: LaneRunParams): string | null => {
   if (entry.kind === 'question') {
-    return entry.lane === null
-      ? null
-      : runIdOfEntryId({ id: entry.lane.rootEntryId, context, runIds });
+    if (entry.lane !== null) {
+      return runIdOfEntryId({ id: entry.lane.rootEntryId, context, runIds });
+    }
+    const askerId = entry.questions.find(
+      (question) => question.createdByAgentId !== undefined,
+    )?.createdByAgentId;
+    return askerId === undefined ? null : (context.runIdByAgentId.get(askerId) ?? null);
   }
   if (entry.kind === 'plan' || entry.kind === 'artifact' || entry.kind === 'learning') {
     const id = entry.lane?.rootEntryId ?? entry.launchEntryId;

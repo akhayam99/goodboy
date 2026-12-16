@@ -89,11 +89,13 @@ const runViewOf = ({ value }: PlaceParams): RunViewFocus | null => {
     return null;
   }
   const story = value.storyAgentId;
+  const requestIndex = value.requestIndex;
   return {
     agentId: brandId<AgentId>({ value: value.agentId }),
     openKey,
     ...(typeof story === 'string' &&
       story !== '' && { storyAgentId: brandId<AgentId>({ value: story }) }),
+    ...(typeof requestIndex === 'number' && Number.isInteger(requestIndex) && { requestIndex }),
   };
 };
 
