@@ -25,7 +25,11 @@ const restartTextOf = ({ grant, answer }: TextParams): string => {
 };
 
 export const restartAfterGrant = async ({ runtime, grant, answer }: Params): Promise<void> => {
-  if (grant.delegationId === null || grant.kind === 'pull_request') {
+  if (
+    grant.delegationId === null ||
+    grant.kind === 'pull_request' ||
+    grant.kind === 'branch_delete'
+  ) {
     return;
   }
   const delegation = await getAutoDelegation({

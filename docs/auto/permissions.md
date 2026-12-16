@@ -217,11 +217,11 @@ tree; a stopped or finished Lead lists none. Counts are by id, and one need name
 twice by an attempt is one row (`insertAutoGrantStatement`). The plan and a
 project ask have their own flows.
 
-| Ask                                          | Id                           | Row                                  |
-| -------------------------------------------- | ---------------------------- | ------------------------------------ |
-| A start that waits for you                   | `start:<delegation>`         | Delegation in `awaiting_confirm`     |
-| A push that waits                            | `push:<delegation>:<commit>` | Publish record in `awaiting_confirm` |
-| A dependency, protected file or pull request | `grant:<id>`                 | One `auto_grants` row                |
+| Ask                                                                | Id                           | Row                                  |
+| ------------------------------------------------------------------ | ---------------------------- | ------------------------------------ |
+| A start that waits for you                                         | `start:<delegation>`         | Delegation in `awaiting_confirm`     |
+| A push that waits                                                  | `push:<delegation>:<commit>` | Publish record in `awaiting_confirm` |
+| A dependency, protected file, pull request or remote branch delete | `grant:<id>`                 | One `auto_grants` row                |
 
 ### Grant rows
 
@@ -251,16 +251,24 @@ answer per id at a time: the same answer shares the result, a different one is
 settled. Another window answers through the bridge
 (`features/auto/askAnswerPort.ts`).
 
+### A remote branch delete
+
+A Git agent that writes `<<branch-delete>>` raises a `branch_delete` grant (m263) bound to its attempt, with the branch as
+its subject. The delete is not done until the user allows it: `answerBranchDelete` performs it through
+`performHostAction` with `isConfirmed`, which reads the default branch and the open pull requests again first. A failure
+throws, so the ask stays and can be answered again; Keep it declines the grant and deletes nothing.
+
 ## Action bar asks
 
 `AutoDock` draws the first pull request, dependency or protected file ask
 (`chat/askBarOf.ts`) in `AutoDockAsk`, after the plan and the next step: one
 state, one primary, one quiet answer, and "+N more".
 
-| Ask              | Labels                                          |
-| ---------------- | ----------------------------------------------- |
-| Pull request     | Open the pull request / Not yet                 |
-| Dependency, file | Allow the named package or file / Do it without |
+| Ask                  | Labels                                          |
+| -------------------- | ----------------------------------------------- |
+| Pull request         | Open the pull request / Not yet                 |
+| Dependency, file     | Allow the named package or file / Do it without |
+| Remote branch delete | Delete the named branch / Keep it               |
 
 A push or force push is never drawn in the dock: it is answered on its row in
 the chat (`PublishPushAsk`, `data-push-ask`). When that row is out of the

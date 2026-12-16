@@ -1,22 +1,31 @@
 import { isReviewThreadId } from '../context/marker-parsing';
 import { sha256Hex } from '../slug/sha256';
+import { isHostBranchName } from './isHostBranchName';
 
 export const AUTO_HOST_ACTIONS_MAX = 20;
 
 export type HostAction =
   | Readonly<{ kind: 'comment'; body: string }>
   | Readonly<{ kind: 'reply'; threadId: string; body: string }>
-  | Readonly<{ kind: 'resolve'; threadId: string }>;
+  | Readonly<{ kind: 'resolve'; threadId: string }>
+  | Readonly<{ kind: 'retarget'; base: string }>
+  | Readonly<{ kind: 'deleteBranch'; name: string }>;
 
 export type HostActionOutcome = Readonly<{
-  kind: 'done' | 'already' | 'unsupported' | 'failed';
+  kind: 'done' | 'already' | 'unsupported' | 'failed' | 'asked';
   line: string;
+  previousBase?: string;
 }>;
 
-const TAGS = ['pr-comment', 'thread-reply', 'thread-resolve'] as const;
+const TAGS = [
+  'pr-comment',
+  'thread-reply',
+  'thread-resolve',
+  'pr-retarget',
+  'branch-delete',
+] as const;
 const OPEN = '<<';
 const OPEN_END = '>>';
-const ID_ATTR = ' id="';
 
 type TextParams = {
   readonly text: string;
@@ -41,14 +50,16 @@ const tagAt = ({ text, at }: TagParams): (typeof TAGS)[number] | null =>
 
 type AttrsParams = {
   readonly attrs: string;
+  readonly name: string;
 };
 
-const threadIdOf = ({ attrs }: AttrsParams): string => {
-  const start = attrs.indexOf(ID_ATTR);
+const attrOf = ({ attrs, name }: AttrsParams): string => {
+  const marker = ` ${name}="`;
+  const start = attrs.indexOf(marker);
   if (start < 0) {
     return '';
   }
-  const from = start + ID_ATTR.length;
+  const from = start + marker.length;
   const end = attrs.indexOf('"', from);
   return end < 0 ? '' : attrs.slice(from, end).trim();
 };
@@ -77,7 +88,10 @@ export const hostActionsOf = ({ text }: TextParams): ReadonlyArray<HostAction> =
     }
     cursor = close + closeMarker.length;
     const body = text.slice(openEnd + OPEN_END.length, close).trim();
-    const threadId = threadIdOf({ attrs: text.slice(open + OPEN.length + tag.length, openEnd) });
+    const attrs = text.slice(open + OPEN.length + tag.length, openEnd);
+    const threadId = attrOf({ attrs, name: 'id' });
+    const base = attrOf({ attrs, name: 'base' });
+    const branch = attrOf({ attrs, name: 'name' });
     if (tag === 'pr-comment' && body !== '') {
       actions.push({ kind: 'comment', body });
     }
@@ -87,18 +101,32 @@ export const hostActionsOf = ({ text }: TextParams): ReadonlyArray<HostAction> =
     if (tag === 'thread-resolve' && isReviewThreadId(threadId)) {
       actions.push({ kind: 'resolve', threadId });
     }
+    if (tag === 'pr-retarget' && isHostBranchName({ name: base })) {
+      actions.push({ kind: 'retarget', base });
+    }
+    if (tag === 'branch-delete' && isHostBranchName({ name: branch })) {
+      actions.push({ kind: 'deleteBranch', name: branch });
+    }
   }
   return actions;
 };
 
+const keyTargetOf = ({ action }: ActionParams): string => {
+  if (action.kind === 'retarget') {
+    return action.base;
+  }
+  if (action.kind === 'deleteBranch') {
+    return action.name;
+  }
+  return action.kind === 'comment' ? '' : action.threadId;
+};
+
+const keyBodyOf = ({ action }: ActionParams): string =>
+  action.kind === 'comment' || action.kind === 'reply' ? action.body : '';
+
 export const hostActionKeyOf = ({ treeId, action }: KeyParams): string =>
   sha256Hex(
-    JSON.stringify([
-      treeId,
-      action.kind,
-      action.kind === 'comment' ? '' : action.threadId,
-      action.kind === 'resolve' ? '' : action.body,
-    ]),
+    JSON.stringify([treeId, action.kind, keyTargetOf({ action }), keyBodyOf({ action })]),
   ).slice(0, 16);
 
 type KeyOnlyParams = {
@@ -108,9 +136,18 @@ type KeyOnlyParams = {
 export const hostActionMarkerOf = ({ key }: KeyOnlyParams): string =>
   `<!-- goodboy-action:${key} -->`;
 
-export const hostActionLabelOf = ({ action }: ActionParams): string =>
-  action.kind === 'comment'
-    ? 'comment on the pull request'
-    : action.kind === 'reply'
-      ? `reply to thread ${action.threadId}`
-      : `resolve thread ${action.threadId}`;
+export const hostActionLabelOf = ({ action }: ActionParams): string => {
+  if (action.kind === 'comment') {
+    return 'comment on the pull request';
+  }
+  if (action.kind === 'reply') {
+    return `reply to thread ${action.threadId}`;
+  }
+  if (action.kind === 'resolve') {
+    return `resolve thread ${action.threadId}`;
+  }
+  if (action.kind === 'retarget') {
+    return `change the base of the pull request to ${action.base}`;
+  }
+  return `delete the remote branch ${action.name}`;
+};

@@ -21,6 +21,11 @@ const grantNoteOf = ({ isAllowed, kind, subject }: GrantNoteParams): string => {
       ? `The user allowed opening the pull request for ${subject}.`
       : `The user declined opening the pull request for ${subject}. Its text is kept.`;
   }
+  if (kind === 'branch_delete') {
+    return isAllowed
+      ? `The user allowed it and the remote branch ${subject} was deleted.`
+      : `The user did not allow deleting the remote branch ${subject}. It is still there.`;
+  }
   const what = kind === 'dependency' ? subject : `a change to ${subject}`;
   return isAllowed ? `The user allowed ${what}.` : `The user did not allow ${what}.`;
 };

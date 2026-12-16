@@ -13,6 +13,7 @@ export const ROLE_SLOTS: Readonly<Record<AgentRole, ReadonlyArray<SlotKey>>> = {
   scribe: SLOT_KEYS,
   'ci-debugger': ['goal', 'decisions', 'files_touched', 'last_output_summary'],
   'ci-fixer': ['goal', 'decisions', 'files_touched', 'last_output_summary'],
+  git: ['goal', 'decisions', 'files_touched', 'last_output_summary'],
   docs: ['goal', 'last_output_summary'],
   report: SLOT_KEYS,
   wireframe: SLOT_KEYS,

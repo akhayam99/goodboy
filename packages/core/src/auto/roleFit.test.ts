@@ -13,7 +13,7 @@ const CASES: ReadonlyArray<FitCase> = [
   {
     title: 'Regroup the branch history',
     task: 'Regroup the 12 commits of ak/feat-retry in ledger-core into four clusters.',
-    role: 'implementer',
+    role: 'git',
   },
   {
     title: 'Fix the red lint check',
@@ -108,6 +108,19 @@ describe('roleFitOf', () => {
     ['Fix the parser, then update the docs.', null],
     ['Fix the parser of payments-api, add tests and update the docs.', null],
     ['In ledger-core, add tests for the retry cap.', 'tester'],
+    ['Move the PR base to main and delete the old branch.', 'git'],
+    ['Change the base of the pull request to release/1.2.', 'git'],
+    ['Retarget the pull request of ak/feat-retry onto main.', 'git'],
+    ['Rebase ak/feat-retry onto main and force push it.', 'git'],
+    ['Squash the commits of ak/feat-retry, then push.', 'git'],
+    ['Reword the last commit of Harborline.', 'git'],
+    ['Group the commits of payments-api by feature.', 'git'],
+    ['Delete the remote branch of the merged retry work.', 'git'],
+    ['Cherry-pick the fix from ak/fix-ledger onto ak/feat-retry.', 'git'],
+    ['Do not rebase; fix the parser of ledger-core.', null],
+    ['Fix the base class of the Acme parser.', null],
+    ['Never force push; add a retry cap to notify-relay.', null],
+    ['Fix the parser. Then rebase onto main.', null],
   ])('fits %s on %s', (task, role) => {
     expect(roleFitOf({ title: null, task })).toBe(role);
   });
@@ -164,6 +177,7 @@ describe('roleFitRuleOf', () => {
       'Add tests for the Harborline retry limit.',
       'Fix a typo in the Northwind README.',
       'Regroup the 12 commits of ak/feat-retry into four clusters.',
+      'Retarget the pull request of ak/feat-retry onto main.',
     ];
     for (const task of tasks) {
       const role = roleFitOf({ title: null, task });

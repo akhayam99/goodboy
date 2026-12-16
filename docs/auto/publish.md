@@ -13,6 +13,9 @@ publishes. No host carries its own gate.
 
 ## Push
 
+A Git agent's force push takes this same path: `"publish":{"mode":"force"}` on its child, the same backup and the same
+confirmation. It never gets a second route to the remote.
+
 `isPublishAskedOf` (`packages/core/src/auto/publish.ts`), read by `planPublish`,
 is true for a force push unless the **Force push** row reads its own branch
 (levels 4 and 5) and the push goes to the run's own branch (`readIsOwnBranch`);

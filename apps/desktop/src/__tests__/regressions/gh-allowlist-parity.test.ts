@@ -5,18 +5,24 @@ import {
   addReviewThreadReply,
   createGithubRepo,
   createIssueComment,
+  deleteRemoteBranch,
   detectRepoSlug,
   listAssignedIssues,
   listIssueComments,
   listOpenPrBranches,
+  listOpenPullRequestRefs,
   listPrsForBranch,
+  readDefaultBranch,
+  readPullRequestBase,
   resolvePrForBranch,
   resolveReviewThread,
+  retargetPullRequest,
   updateIssueBody,
   updateReviewComment,
   viewPullRequest,
   type GhRunner,
 } from '@goodboy/core/github';
+import { isHostBranchName } from '@goodboy/core/auto';
 import { describe, expect, it } from 'vitest';
 
 type Flag = {
@@ -60,6 +66,7 @@ const SLOT_PATTERN: Readonly<Record<string, string>> = {
   sha: '[0-9a-fA-F]{7,64}',
   slug: '[A-Za-z0-9._-]+/[A-Za-z0-9._-]+',
   word: '[A-Za-z0-9._-]+',
+  branch: '(?<branch>[A-Za-z0-9._/-]+)',
 };
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
@@ -78,7 +85,11 @@ const templateMatches = ({ template, value }: { template: string; value: string 
       return part.startsWith('{') && slot !== undefined ? slot : escapeRegExp(part);
     })
     .join('');
-  return new RegExp(`^${source}$`).test(value);
+  const match = new RegExp(`^${source}$`).exec(value);
+  return (
+    match !== null &&
+    (match.groups?.['branch'] === undefined || isHostBranchName({ name: match.groups['branch'] }))
+  );
 };
 
 const slotMatches = ({ slot, value }: { slot: string; value: string }): boolean => {
@@ -91,6 +102,8 @@ const slotMatches = ({ slot, value }: { slot: string; value: string }): boolean 
       return WORD.test(value);
     case 'sha':
       return /^[0-9a-fA-F]{7,64}$/.test(value);
+    case 'basefield':
+      return value.startsWith('base=') && isHostBranchName({ name: value.slice('base='.length) });
     case 'fields':
       return /^[A-Za-z]+(,[A-Za-z]+)*$/.test(value);
     case 'text':
@@ -238,6 +251,22 @@ describe('gh allowlist parity', () => {
       resolveReviewThread(runner, 'PRRT_1', opts),
       addReviewThreadReply(runner, 'PRRT_1', 'Done', opts),
       updateReviewComment(runner, 'PRRC_1', 'Edited', opts),
+      readPullRequestBase({ runner, repoSlug: 'acme/ledger-core', prNumber: 12, opts }),
+      retargetPullRequest({
+        runner,
+        repoSlug: 'acme/ledger-core',
+        prNumber: 12,
+        base: 'release/2.4',
+        opts,
+      }),
+      readDefaultBranch({ runner, repoSlug: 'acme/ledger-core', opts }),
+      listOpenPullRequestRefs({ runner, repoSlug: 'acme/ledger-core', opts }),
+      deleteRemoteBranch({
+        runner,
+        repoSlug: 'acme/ledger-core',
+        branch: 'feat/old-ledger',
+        opts,
+      }),
     ];
     await Promise.allSettled(attempts);
     expect(calls.length).toBeGreaterThanOrEqual(attempts.length);

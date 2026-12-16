@@ -12,6 +12,7 @@ const AGENT_KIND_OF_ROLE = {
   scribe: 'scribe',
   'ci-fixer': 'ci-fixer',
   rewriter: 'rewriter',
+  git: 'git',
 } as const satisfies Readonly<Record<AutoDelegationRole, AgentKind>>;
 
 export type ChildKindOfRoleParams = Readonly<{
