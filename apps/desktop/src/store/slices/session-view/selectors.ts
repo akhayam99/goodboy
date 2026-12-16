@@ -21,6 +21,7 @@ import { cachedStageInfoOf } from './cachedStageInfoOf';
 import { stageInfosOf } from './stageInfosOf';
 import { sessionOrderOf, type SessionOrder } from './sessionOrderOf';
 import { openSessionsOf } from './openSessionsOf';
+import { lastTurnBySessionOf } from './lastTurnBySessionOf';
 
 export const useSessionViewPrefs = (workspaceId: WorkspaceId | null): SessionViewPrefs => {
   const prefs = useAppStore((s) =>
@@ -132,21 +133,7 @@ const useGithubBySession = ({
   );
 
 const useLastTurnBySession = (sessions: ReadonlyArray<Session>): Readonly<Record<string, string>> =>
-  useAppStore(
-    useShallow((s) => {
-      const picked: Record<string, string> = {};
-      for (const { id: sessionId } of sessions) {
-        for (const run of s.sessionPhaseRuns[sessionId] ?? []) {
-          const finished = run.lastFinishedAt ?? null;
-          const known = picked[sessionId];
-          if (finished !== null && (known === undefined || finished > known)) {
-            picked[sessionId] = finished;
-          }
-        }
-      }
-      return picked;
-    }),
-  );
+  useAppStore(useShallow((s) => lastTurnBySessionOf({ state: s, sessions })));
 
 function groupedSessionsEqual(
   next: ReadonlyArray<GroupedSessions>,

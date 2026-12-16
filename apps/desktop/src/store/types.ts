@@ -97,6 +97,7 @@ import type { AgentQueueState } from './slices/agentQueue/state';
 import type { SlotsState } from './slices/slots/state';
 import type { SummariesState } from './slices/summaries/state';
 import type { PlansState } from './slices/plans/state';
+import type { InboxIndexState } from './slices/inbox-index/state';
 import type { OpenQuestionsState } from './slices/open-questions/state';
 import type { NudgesState } from './slices/nudges/state';
 import type { SlackDraftsState } from './slices/slack-drafts/state';
@@ -239,6 +240,7 @@ type AppSliceState = ArtifactsState &
   SlotsState &
   SummariesState &
   PlansState &
+  InboxIndexState &
   OpenQuestionsState &
   NudgesState &
   SlackDraftsState &

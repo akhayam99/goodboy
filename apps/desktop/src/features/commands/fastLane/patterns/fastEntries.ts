@@ -10,6 +10,7 @@ import { REVIEW_PATTERNS } from './reviewPatterns';
 import { SESSION_PATTERNS } from './sessionPatterns';
 import { TERMINAL_LOOK_PATTERNS } from './terminalLookPatterns';
 import { WORK_BOARD_PATTERNS } from './workBoardPatterns';
+import { WORK_OBJECT_PATTERNS } from './workObjectPatterns';
 
 export const FAST_ENTRIES: ReadonlyArray<FastEntry> = [
   ...NAV_PATTERNS,
@@ -23,4 +24,5 @@ export const FAST_ENTRIES: ReadonlyArray<FastEntry> = [
   ...CONNECTION_PATTERNS,
   ...BROWSER_PATTERNS,
   ...WORK_BOARD_PATTERNS,
+  ...WORK_OBJECT_PATTERNS,
 ];
