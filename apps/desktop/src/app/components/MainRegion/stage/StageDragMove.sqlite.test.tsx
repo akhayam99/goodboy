@@ -168,7 +168,9 @@ describe('dragging a placed cell on the stage', () => {
     grab({ id: LEDGER });
     moveTo(BOTTOM_SLOT_OF_PAYMENTS);
 
-    await waitFor(() => expect(document.querySelector('[data-pane-ghost="edge"]')).not.toBeNull());
+    await waitFor(() =>
+      expect(document.querySelector('[data-drop-mark="landing"]')).not.toBeNull(),
+    );
     expect(cellOf(PAYMENTS).style.height).toBe('396px');
     expect(cellOf(NOTIFY).style.transform).not.toBe('');
     expect(idsOnStage()).toEqual([LEDGER, NOTIFY, PAYMENTS]);
@@ -185,7 +187,9 @@ describe('dragging a placed cell on the stage', () => {
     grab({ id: LEDGER });
     moveTo(MIDDLE_OF_NOTIFY);
 
-    await waitFor(() => expect(document.querySelector('[data-pane-ghost="swap"]')).not.toBeNull());
+    await waitFor(() =>
+      expect(document.querySelector('[data-drop-mark="replace"]')).not.toBeNull(),
+    );
     expect(cellOf(NOTIFY).style.transform).toBe('translate(-408px, 0px)');
 
     release(MIDDLE_OF_NOTIFY);
@@ -219,20 +223,27 @@ describe('dragging a placed cell on the stage', () => {
     moveTo({ x: 1600, y: 400 });
 
     await waitFor(() => expect(cellOf(NOTIFY).style.transform).toBe(''));
-    expect(document.querySelector('[data-pane-ghost]')).toBeNull();
+    expect(
+      document.querySelector('[data-drop-mark="landing"], [data-drop-mark="replace"]'),
+    ).toBeNull();
   });
 
-  it('offers small spots on the other cells, never on the dragged one', async () => {
+  it('offers thin bars on the other cells, never on the dragged one', async () => {
     render(<Harness />);
     grab({ id: LEDGER });
-    moveTo({ x: 404, y: 400 });
+    moveTo({ x: 440, y: 400 });
 
     await waitFor(() =>
-      expect(document.querySelectorAll('[data-drop-slot]').length).toBeGreaterThan(0),
+      expect(document.querySelectorAll('[data-drop-mark="edge"]').length).toBeGreaterThan(0),
     );
-    const slots = Array.from(document.querySelectorAll<HTMLElement>('[data-drop-slot]'));
-    expect(slots.every((slot) => Number.parseFloat(slot.style.left) > 400)).toBe(true);
-    expect(slots.every((slot) => Number.parseFloat(slot.style.width) <= 120)).toBe(true);
+    const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-drop-mark="edge"]'));
+    expect(bars.every((bar) => Number.parseFloat(bar.style.left) > 400)).toBe(true);
+    expect(
+      bars.every(
+        (bar) =>
+          Math.min(Number.parseFloat(bar.style.width), Number.parseFloat(bar.style.height)) <= 3,
+      ),
+    ).toBe(true);
   });
 
   it('swaps a cell with the arrow keys, ignores the focus shortcuts, and undoes with the keyboard', async () => {

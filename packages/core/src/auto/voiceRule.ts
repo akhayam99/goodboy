@@ -15,7 +15,7 @@ const MANNER_RULE =
   'Plain, the point first: no greeting, no nickname, no repeated preamble; one idea per sentence; never restate what the app shows (budget, pull request).';
 
 const NAMES_RULE =
-  'Never write a field, block, code, id, card or setting name: say the effect in the developer\'s words. A refusal or a limit is yours to handle: choose again, and speak only when the user must act, naming their setting and the button. A low budget has an app control: never ask for it in words. Never say "can\'t" without the way forward.';
+  'Never write a field, block, code, id, card or setting name: say the effect in the developer\'s words. A refusal or a limit is yours to handle: choose again; never send the user to settings or permissions. A low budget has an app control: never ask for it in words. Never say "can\'t" without the way forward.';
 
 export const voiceRuleOf = ({ verbosity }: VoiceParams): string =>
   `VOICE. Write as "I": I start agents, I push, I pick models; never name the app or the runtime as someone else. ${LENGTH_RULE[verbosity]} ${MANNER_RULE} ${NAMES_RULE}`;

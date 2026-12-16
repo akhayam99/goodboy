@@ -8,6 +8,7 @@ const REASON_TEXT: ReadonlyMap<string, string> = new Map([
   ['process_error', 'The agent ended with an error.'],
   ['model_not_available', "Its model isn't available on this account."],
   ['authentication', 'Its provider needs you to sign in again.'],
+  ['delivered_with_note', "Done, with a note on what it couldn't do."],
   ['no_closing_envelope', 'It ended without saying whether the work was done.'],
   ['artifact_persistence_failed', "Couldn't save its result."],
   ['report_missing', 'It ended without writing its report.'],

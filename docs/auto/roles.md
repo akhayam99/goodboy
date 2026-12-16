@@ -24,11 +24,12 @@ Rewriter, `AUTO_CLOSED_ROLES`) has no row. The line above the rows says that
 a reviewer always joins a force push. The narrower-role rule comes next, written
 from the rows of `roleFitOf` (`roleFitRuleOf`, one `cue` per row), so the prompt
 and the admission check cannot drift: README, changelog, docs or release notes go
-to docs, a pull request title or body to a scribe, branch and history work to the git agent, writing tests to a tester,
+to docs, pull request text or review threads (a reply, a resolve) to a scribe, branch and history work to the git agent, writing tests to a tester,
 anything else to an implementer, or an implementer kept with a `roleReason`. One
 example with a mock name follows. Under the rows come the capability lines, written from the
 table below (`roleCapabilityLinesOf`). The prompt stays under 1,500 words at every level, which
-`leadVoice.test.ts` holds.
+`leadVoice.test.ts` holds. Next to the never-stop rule, the prompt says no agent does every job: asked for one,
+the Lead says so in one line and splits the work by role.
 
 The Lead reads the code itself and sends a small change to one light writer
 ([the Lead's tools](../auto.md#the-leads-model-and-tools)). When it says what
@@ -122,7 +123,10 @@ A Scribe writes `<<pr-title>>` and `<<pr-body>>`, and marked host actions: `<<pr
 It never writes to the host itself: Goodboy publishes each action through the mount's host with the workspace
 credential (`performHostAction`, GitHub first; GitLab and Bitbucket report the action as unsupported). Each action
 carries a key over the tree, the action, its target and its body, written as a marker in the comment, so a retry finds
-it and does nothing. The Lead reads one line per action. A Scribe that ends with host actions and no title or body
+it and does nothing. The Lead reads one line per action. At most `AUTO_HOST_ACTIONS_MAX` (20) run in one turn; the
+rest are not dropped in silence: `hostActionsLeftOutOf` counts them and the Lead reads how many were not published and
+hands them to another scribe. The brief tells the scribe to read thread ids and their state with
+`"$GOODBOY_BIN" query github pr-comments`, which reads every page, and never to stop on a list that looks partial. A Scribe that ends with host actions and no title or body
 succeeds; one that ends with neither fails. When it ends completed with text, `finishAttempt` calls the `publishScribePullRequest` port, through
 `resumeScribePullRequest` and `openScribePullRequest`, the Branch page's path
 (draft, the repository's base, never a second request on a branch that has one).
@@ -168,24 +172,23 @@ A branch name is checked (`isHostBranchName`) in the marker, in the host call an
 One table, `AUTO_ROLE_CAPABILITIES` in `packages/core/src/auto/roleCapabilities.ts`,
 says which capabilities each role holds. Every other rule reads it.
 
-| Capability            | What it is                                                                                                |
-| --------------------- | --------------------------------------------------------------------------------------------------------- |
-| `readFiles`           | Read files                                                                                                |
-| `search`              | Grep and Glob                                                                                             |
-| `readCommands`        | `git log`, `diff`, `show`, `status`, `branch`, `ls-remote`; `gh pr view`, `gh pr diff`, `gh api` (GET)    |
-| `editFiles`           | Edit, Write, MultiEdit, NotebookEdit                                                                      |
-| `runChecks`           | Tests, lint, typecheck and build scripts                                                                  |
-| `commit`              | Stage and commit                                                                                          |
-| `pushBranch`          | Push the branch, only through the publish path and its lease; a raw `git push` is always denied           |
-| `writeToHost`         | Write pull request text, comments and thread replies; Goodboy publishes them, the role has no shell write |
-| `retargetPullRequest` | Change the base of a pull request through the host; Goodboy performs it, the role has no shell write      |
-| `deleteRemoteBranch`  | Delete a remote branch through the host, only after the user allowed it; Goodboy performs it              |
-| `merge`               | No role holds it                                                                                          |
+| Capability            | What it is                                                                                                           |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `readFiles`           | Read files                                                                                                           |
+| `search`              | Grep and Glob                                                                                                        |
+| `readCommands`        | `git log`, `diff`, `show`, `status`, `merge-base`, `branch`, `ls-remote`; `gh pr view`, `gh pr diff`, `gh api` (GET) |
+| `editFiles`           | Edit, Write, MultiEdit, NotebookEdit                                                                                 |
+| `runChecks`           | Tests, lint, typecheck and build scripts                                                                             |
+| `commit`              | Stage and commit                                                                                                     |
+| `pushBranch`          | Push the branch, only through the publish path and its lease; a raw `git push` is always denied                      |
+| `writeToHost`         | Write pull request text, comments and thread replies; Goodboy publishes them, the role has no shell write            |
+| `retargetPullRequest` | Change the base of a pull request through the host; Goodboy performs it, the role has no shell write                 |
+| `deleteRemoteBranch`  | Delete a remote branch through the host, only after the user allowed it; Goodboy performs it                         |
+| `merge`               | No role holds it                                                                                                     |
 
 | Role                                          | Holds                                                                                                                       |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| scout, reviewer                               | `readFiles`, `search`, `readCommands`                                                                                       |
-| planner, investigator                         | `readFiles`, `search`                                                                                                       |
+| scout, planner, investigator, reviewer        | `readFiles`, `search`, `readCommands`                                                                                       |
 | implementer, tester, docs, CI fixer, rewriter | `readFiles`, `search`, `readCommands`, `editFiles`, `runChecks`, `commit`, `pushBranch`                                     |
 | git                                           | `readFiles`, `search`, `readCommands`, `commit`, `pushBranch`, `retargetPullRequest`, `deleteRemoteBranch` (no `editFiles`) |
 | scribe                                        | `readFiles`, `search`, `readCommands`, `writeToHost` (published by Goodboy, no shell write)                                 |
@@ -214,7 +217,11 @@ Enforcement reads the table in two places.
   `--raw-field`, `--input` or a method other than GET to `writeToHost`,
   `gh pr merge` to `merge`; only the clause of the command counts). The first one the role does not hold is refused
   `role_lacks_shell`, nothing is written, and the message names the roles that hold
-  it (`rolesWithCapabilityOf`) and quotes the phrase. A merge names no role: it is
+  it (`rolesWithCapabilityOf`) and quotes the phrase. A clause that starts with
+  "edit", "modify", "apply" or "implement" the files, fix or change, or "commit
+  the", maps to `editFiles` or `commit`, so a planner briefed to edit is refused
+  before it starts and told to take the brief to a writer or to brief it to read
+  and say what to change. "Plan which files to edit" is not a clause start. A merge names no role: it is
   `"merge":true` on the scribe. A revise is not checked.
 
 - A command inside a prohibition does not count: no, never, not, don't, without,
@@ -239,6 +246,22 @@ that says in English it had no shell tool reads `no_shell` too
 (`isMissingShellText`). `needs_shell` stays only on rows written before the split
 and is worded by `delegationReasonTextOf`. The reroute is Auto's own next hand
 over, checked by the same refusal.
+
+A role that owes an artifact and wrote it, then returned with `needs` of
+`shell`, `writer` or a role, delivered its result with a note: the outcome is
+`completed` with reason `delivered_with_note`, never failed or blocked
+(`resolveDelegationOutcome`). The Lead reads that the artifact is the result and
+that only the gap goes to a role that can. A `user` or `decision` need still
+blocks.
+
+The same role on the same brief (same task, case and spacing aside) and the same
+mount and branch runs at most twice when it came back short: failed, blocked,
+timed out or done with a note. Earlier proposals, continues and revises are left
+out of the count.
+A third start, fresh or with `replaces`, is refused `same_brief_relaunch`, with
+the count and the last reason, and asks the Lead to change the brief or the role
+and say so in one line (`sameBriefRelaunchRefusalOf`). A continue, a revise and a
+proposal the user decides are not checked either.
 
 ## Branch facts for a scout
 

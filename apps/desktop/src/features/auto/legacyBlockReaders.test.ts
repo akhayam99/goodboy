@@ -40,7 +40,13 @@ const CASES = [
   {
     name: 'returns',
     stored: LEGACY_GATE_TEXTS.returns,
-    shown: 'Agents came back to the Lead 6 times in 30 minutes.',
+    shown: AUTO_BLOCK_TEXT.limit_returns,
+    action: 'retry',
+  },
+  {
+    name: 'returns with no limit set',
+    stored: LEGACY_GATE_TEXTS.returnsNoLimit,
+    shown: AUTO_BLOCK_TEXT.limit_returns,
     action: 'retry',
   },
   {

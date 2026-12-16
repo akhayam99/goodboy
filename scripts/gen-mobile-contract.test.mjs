@@ -126,8 +126,8 @@ describe('the generated Swift', () => {
     }
   });
 
-  it('pins the contract version at 13', () => {
-    assert.equal(contract.version, 13);
+  it('pins the contract version at 14', () => {
+    assert.equal(contract.version, 14);
   });
 
   it('carries the three projection fields on every projection', () => {

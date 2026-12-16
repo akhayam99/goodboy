@@ -198,10 +198,25 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('Name a hand over by its role');
   });
 
+  it('handles a refusal itself and never sends the user to settings or permissions', () => {
+    const prompt = buildAutoSystemPrompt({});
+
+    expect(prompt).toContain('never send the user to settings or permissions');
+    expect(prompt).not.toContain('naming their setting');
+  });
+
+  it('says in one line that no agent does every job, then splits the work by role', () => {
+    for (const level of [1, 3, 5] as const) {
+      expect(buildAutoSystemPrompt({ level })).toContain(
+        'No agent does every job: say so in one line, then split by role.',
+      );
+    }
+  });
+
   it('asks the Lead to name the agents of its results instead of repeating their reports', () => {
     const prompt = buildAutoSystemPrompt({});
 
-    expect(prompt).toContain("as the agent's card above your reply");
+    expect(prompt).toContain('Each result shows as a card above your reply');
     expect(prompt).toContain('Never repeat what an agent said');
     expect(prompt).toContain('name it by its title');
   });

@@ -3,6 +3,7 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DockDropGhost } from '../components/DockDropGhost';
+import { DropLiveRegion } from '../dropRoom/DropLiveRegion';
 import { createDockDragStore, type DockDragStore, type DockDragView } from '../dockDragStore';
 import { dockDropZonesOf } from '../dockDropZonesOf';
 
@@ -35,6 +36,7 @@ const viewOf = (params: ViewParams = {}): DockDragView => ({
   names: { terminal: 'Terminal', browser: 'Browser', monitoring: 'Monitor', scripts: 'Scripts' },
   ghost: null,
   isSwap: false,
+  isKeyboard: false,
   position: null,
   status: 'Drop on a highlighted area, Esc to cancel.',
   ...params,
@@ -43,7 +45,12 @@ const viewOf = (params: ViewParams = {}): DockDragView => ({
 const shown = (view: DockDragView): DockDragStore => {
   const store = createDockDragStore();
   store.set({ view });
-  render(<DockDropGhost store={store} />);
+  render(
+    <>
+      <DockDropGhost store={store} />
+      <DropLiveRegion />
+    </>,
+  );
   return store;
 };
 
@@ -57,21 +64,30 @@ afterEach(() => {
 });
 
 describe('the drag overlay', () => {
-  it('hides the pointer chip while a landing is hovered', () => {
+  it('puts the chip at the pointer with the sentence under the title while a landing is hovered', () => {
     const zone = ZONES.find((candidate) => candidate.placement === 'merge');
-    shown(viewOf({ hoverId: zone?.id ?? null, x: 500, y: 300 }));
+    shown(
+      viewOf({
+        hoverId: zone?.id ?? null,
+        status: 'Merge into Terminal as a tab',
+        ghost: { rect: { x: 0, y: 0, width: 400, height: 600 } },
+      }),
+    );
 
-    expect(document.querySelector('[data-dock-chip]')).toBeNull();
+    const chip = document.querySelector('[data-drop-chip]');
+    expect(chip?.textContent).toContain('Browser');
+    expect(chip?.textContent).toContain('Merge into Terminal as a tab');
+    expect(document.querySelectorAll('[data-drop-chip]')).toHaveLength(1);
   });
 
-  it('puts the pointer chip 18px right and 34px below the pointer while no landing is hovered', () => {
+  it('puts the pointer chip 12px right and 16px below the pointer with no sentence off target', () => {
     widen({ width: 1400 });
     vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(900);
     shown(viewOf({ x: 500, y: 300 }));
 
-    const chip = document.querySelector<HTMLElement>('[data-dock-chip]');
-    expect(chip?.style.left).toBe('518px');
-    expect(chip?.style.top).toBe('334px');
+    const chip = document.querySelector<HTMLElement>('[data-drop-chip]');
+    expect(chip?.style.left).toBe('512px');
+    expect(chip?.style.top).toBe('316px');
     expect(chip?.textContent).toBe('Browser');
   });
 
@@ -79,7 +95,7 @@ describe('the drag overlay', () => {
     widen({ width: 1400 });
     shown(viewOf({ x: 1360, y: 300 }));
 
-    expect(document.querySelector('[data-dock-chip]')?.className).toContain('-translate-x-full');
+    expect(document.querySelector('[data-drop-chip]')?.className).toContain('-translate-x-full');
   });
 
   it('raises the pointer chip above the pointer near the bottom edge', () => {
@@ -87,8 +103,8 @@ describe('the drag overlay', () => {
     widen({ width: 1400 });
     shown(viewOf({ x: 500, y: 690 }));
 
-    const chip = document.querySelector<HTMLElement>('[data-dock-chip]');
-    expect(chip?.style.top).toBe('656px');
+    const chip = document.querySelector<HTMLElement>('[data-drop-chip]');
+    expect(chip?.style.top).toBe('674px');
     expect(chip?.className).toContain('-translate-y-full');
   });
 
@@ -98,19 +114,18 @@ describe('the drag overlay', () => {
     expect(document.querySelector('[data-dock-dim]')).toBeNull();
   });
 
-  it('draws the dock edges as quiet zones from the lift, labelled, with no blur', () => {
-    shown(viewOf());
+  it('draws the bars of the panel under the pointer as quiet bars, with no words and no blur', () => {
+    shown(viewOf({ x: 200, y: 300, panes: PANES }));
 
-    const quiet = Array.from(document.querySelectorAll<HTMLElement>('[data-drop-slot]'));
-    expect(quiet.length).toBeGreaterThan(0);
-    expect(quiet.map((node) => node.dataset.dropSlot)).toEqual(
-      expect.arrayContaining(['left', 'right']),
-    );
-    expect(quiet.every((node) => (node.textContent ?? '') !== '')).toBe(true);
+    const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-drop-mark="edge"]'));
+    expect(bars.length).toBeGreaterThan(0);
+    expect(bars.every((node) => (node.textContent ?? '') === '')).toBe(true);
+    expect(bars.every((node) => node.dataset.armed === undefined)).toBe(true);
     expect(document.querySelector('[class*="backdrop-blur"]')).toBeNull();
+    expect(document.querySelector('[data-drop-slot]')).toBeNull();
   });
 
-  it('lights the hovered edge as the landing and stops drawing it as a quiet zone', () => {
+  it('arms the hovered edge, then shows the landing at the exact rect in its place', () => {
     const edge = ZONES.find(
       (candidate) => candidate.scope === 'dock' && candidate.placement === 'right',
     );
@@ -118,84 +133,84 @@ describe('the drag overlay', () => {
       viewOf({
         hoverId: edge?.id ?? null,
         status: 'Place right of the dock',
-        ghost: { rect: { x: 900, y: 0, width: 300, height: 600 }, folds: [] },
+        ghost: { rect: { x: 900, y: 0, width: 300, height: 600 } },
       }),
     );
 
-    expect(document.querySelectorAll('[data-dock-ghost]')).toHaveLength(1);
-    expect(document.querySelector('[data-drop-slot="right"]')).toBeNull();
-    expect(document.querySelector('[data-drop-slot="left"]')).not.toBeNull();
+    const landing = document.querySelector<HTMLElement>('[data-drop-mark="landing"]');
+    expect(document.querySelectorAll('[data-drop-mark="landing"]')).toHaveLength(1);
+    expect(landing?.style.left).toBe('900px');
+    expect(landing?.style.width).toBe('300px');
+    expect(document.querySelectorAll('[data-drop-mark="edge"][data-armed]')).toHaveLength(0);
   });
 
-  it('turns the pointer chip into a thumbnail with the sentence inside the landing', () => {
-    const zone = ZONES.find((candidate) => candidate.placement === 'merge');
-    shown(
-      viewOf({
-        hoverId: zone?.id ?? null,
-        status: 'Merge into Terminal as a tab',
-        ghost: { rect: { x: 0, y: 0, width: 400, height: 600 }, folds: [] },
-      }),
+  it('keeps the armed bar while the landing is not known yet', () => {
+    const edge = ZONES.find(
+      (candidate) => candidate.scope === 'dock' && candidate.placement === 'right',
     );
+    shown(viewOf({ hoverId: edge?.id ?? null, status: 'Place right of the dock' }));
 
-    const thumb = document.querySelector('[data-dock-ghost] [data-dock-thumb]');
-    expect(thumb?.textContent).toContain('Browser');
-    expect(thumb?.textContent).toContain('Merge into Terminal as a tab');
-    expect(document.querySelector('[data-dock-chip]')).toBeNull();
+    expect(document.querySelectorAll('[data-drop-mark="edge"][data-armed]')).toHaveLength(1);
+    expect(document.querySelector('[data-drop-mark="landing"]')).toBeNull();
   });
 
-  it('shows no thumbnail while nothing is hovered', () => {
-    shown(viewOf());
-
-    expect(document.querySelector('[data-dock-thumb]')).toBeNull();
-    expect(document.querySelector('[data-dock-chip]')).not.toBeNull();
-  });
-
-  it('draws one outline inside the landing slot and no fold chip when nothing folds', () => {
+  it('marks a tab join with the insert line in the washed head of the target, not a landing', () => {
     shown(
       viewOf({
         hoverId: 'merge:terminal',
-        ghost: { rect: { x: 0, y: 0, width: 400, height: 600 }, folds: [] },
+        ghost: { rect: { x: 0, y: 0, width: 400, height: 600 } },
       }),
     );
 
-    const ghost = document.querySelector<HTMLElement>('[data-dock-ghost]');
-    expect(document.querySelectorAll('[data-dock-ghost]')).toHaveLength(1);
-    expect(ghost?.style.left).toBe('5px');
-    expect(ghost?.style.width).toBe('390px');
+    const wash = document.querySelector<HTMLElement>('[data-drop-mark="wash"]');
+    expect(document.querySelector('[data-drop-mark="landing"]')).toBeNull();
+    expect(document.querySelector('[data-drop-mark="insert"]')).not.toBeNull();
+    expect(wash?.style.width).toBe('400px');
+    expect(wash?.style.height).toBe('40px');
     expect(document.querySelector('[data-dock-fold]')).toBeNull();
   });
 
-  it('puts the fold chip inside the outline, bottom centre, only for the hovered target', () => {
+  it('marks an Option swap as a replace inside the target', () => {
+    shown(
+      viewOf({
+        hoverId: 'merge:terminal',
+        isSwap: true,
+        ghost: { rect: { x: 0, y: 0, width: 400, height: 600 } },
+      }),
+    );
+
+    const replace = document.querySelector<HTMLElement>('[data-drop-mark="replace"]');
+    expect(replace?.style.left).toBe('4px');
+    expect(replace?.style.width).toBe('392px');
+  });
+
+  it('carries the fold line inside the one chip sentence, only for the hovered target', () => {
     const view = viewOf({
       hoverId: 'merge:terminal',
+      status: 'Merge into Terminal as a tab. Folds Monitor, Scripts +1 more into Browser',
       ghost: {
         rect: { x: 0, y: 0, width: 400, height: 500 },
-        folds: [
-          { key: 'monitoring', into: 'browser' },
-          { key: 'scripts', into: 'browser' },
-          { key: 'ask', into: 'browser' },
-        ],
       },
     });
     const store = shown(view);
 
-    const fold = document.querySelector<HTMLElement>('[data-dock-fold]');
-    expect(fold?.textContent).toBe('Folds Monitor, Scripts +1 more into Browser');
-    expect(fold?.style.left).toBe('200px');
-    expect(fold?.style.top).toBe('483px');
+    expect(document.querySelector('[data-drop-chip]')?.textContent).toContain(
+      'Folds Monitor, Scripts +1 more into Browser',
+    );
+    expect(document.querySelector('[data-dock-fold]')).toBeNull();
 
     act(() => {
       store.set({ view: { ...view, hoverId: null, ghost: null } });
     });
 
-    expect(document.querySelector('[data-dock-fold]')).toBeNull();
+    expect(document.querySelector('[data-drop-chip]')?.textContent).toBe('Browser');
   });
 
   it('reads the live line off the store and clears it off target', () => {
     const store = shown(
       viewOf({ hoverId: 'merge:terminal', status: 'Merge into Terminal as a tab' }),
     );
-    expect(document.querySelector('[data-dock-status]')?.textContent).toBe(
+    expect(document.querySelector('[data-drop-live]')?.textContent).toBe(
       'Merge into Terminal as a tab',
     );
 
@@ -203,7 +218,7 @@ describe('the drag overlay', () => {
       store.set({ view: viewOf({ hoverId: null }) });
     });
 
-    expect(document.querySelector('[data-dock-status]')?.textContent).toBe(
+    expect(document.querySelector('[data-drop-live]')?.textContent).toBe(
       'Drop on a highlighted area, Esc to cancel.',
     );
   });
@@ -215,7 +230,7 @@ describe('the drag overlay', () => {
     expect(document.querySelector('[data-dock-zone-label]')).toBeNull();
   });
 
-  it('draws one Bottom card when the right edge lands where the last panel bottom lands', () => {
+  it('draws one bottom bar when the right edge lands where the last panel bottom lands', () => {
     const zones = dockDropZonesOf({
       dragKey: 'browser',
       unit: 'cell',
@@ -225,15 +240,35 @@ describe('the drag overlay', () => {
       dock: { x: 0, y: 0, width: 1212, height: 600 },
       canDrop: ({ columns }) => columns.at(-1)?.[0] === 'monitoring',
     });
-    shown(viewOf({ zones }));
+    shown(viewOf({ zones, x: 1000, y: 560, panes: PANES }));
 
-    const bottoms = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-drop-slot="bottom"]'),
-    ).filter((slot) => Number.parseFloat(slot.style.left) >= 824);
-    expect(zones.filter((zone) => zone.placement === 'below' && zone.rect.x >= 824)).toHaveLength(
-      2,
+    const below = zones.filter((zone) => zone.placement === 'below' && zone.rect.x >= 824);
+    expect(below).toHaveLength(2);
+    const bars = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-drop-mark="edge"]'),
+    ).filter(
+      (bar) => Number.parseFloat(bar.style.top) > 500 && Number.parseFloat(bar.style.left) >= 824,
     );
-    expect(bottoms).toHaveLength(1);
+    expect(bars).toHaveLength(1);
+  });
+
+  it('draws no bar far from the pointer when many are live', () => {
+    shown(viewOf({ x: 5000, y: 5000 }));
+
+    expect(document.querySelectorAll('[data-drop-mark="edge"]')).toHaveLength(0);
+  });
+
+  it('draws every bar from a keyboard lift, where the list is the map', () => {
+    shown(viewOf({ x: 5000, y: 5000, isKeyboard: true }));
+
+    expect(document.querySelectorAll('[data-drop-mark="edge"]').length).toBeGreaterThan(3);
+  });
+
+  it('draws all the bars from the lift when three or fewer are live', () => {
+    const zones = ZONES.filter((zone) => zone.scope === 'dock');
+    shown(viewOf({ zones, x: 5000, y: 5000 }));
+
+    expect(document.querySelectorAll('[data-drop-mark="edge"]')).toHaveLength(zones.length);
   });
 
   it('draws nothing when no drag is running', () => {
@@ -243,17 +278,14 @@ describe('the drag overlay', () => {
     expect(document.querySelector('[data-dock-drop]')).toBeNull();
   });
 
-  it('offers a Place above card under the head of each panel and no full-height panel', () => {
+  it('draws every bar as a thin line, never a card', () => {
     shown(viewOf());
 
-    const above = document.querySelectorAll<HTMLElement>('[data-drop-slot="top"]');
-    expect(above.length).toBeGreaterThan(0);
-    expect(Array.from(above).every((node) => Number.parseFloat(node.style.height) <= 56)).toBe(
-      true,
-    );
+    const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-drop-mark="edge"]'));
     expect(
-      Array.from(document.querySelectorAll<HTMLElement>('[data-drop-slot]')).every(
-        (node) => Number.parseFloat(node.style.height) <= 56,
+      bars.every(
+        (node) =>
+          Math.min(Number.parseFloat(node.style.width), Number.parseFloat(node.style.height)) <= 3,
       ),
     ).toBe(true);
   });
@@ -268,7 +300,7 @@ describe('the drag overlay', () => {
       viewOf({
         hoverId: 'dock-right',
         panes: PANES,
-        ghost: { rect: { x: 1012, y: 0, width: 200, height: 600 }, folds: [] },
+        ghost: { rect: { x: 1012, y: 0, width: 200, height: 600 } },
       }),
     );
 

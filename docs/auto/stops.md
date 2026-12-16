@@ -47,8 +47,8 @@ Both lineage caps count from the root of the chain down every branch
   of the task (`targetRefusalOf`, else `retry_unavailable`).
 - Children of one block may share a `replaces` to split a task and count as one
   hand over; two `retryOf` of one agent in a block are refused.
-- A propose block waits for you, so the lineage caps do not refuse it; its child
-  still names the return.
+- A propose block that waits for you is not refused by the lineage caps; its
+  child still names the return. At level 5 it starts at once, so the caps apply.
 - The Lead's messages to a working child have no cap.
 - With a spend cap, the cap stops a costly loop and any number of returns reach
   the Lead. Retry clears the window mark. A tree blocked on its limit whose limit

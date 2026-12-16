@@ -52,7 +52,7 @@ const snapshot = (patch: Partial<AdmissionSnapshot> = {}): AdmissionSnapshot => 
   remainingUsd: 5,
   artifacts: [],
   isPlanApprovalRequired: true,
-  permissions: LEAD_PERMISSION_PRESETS[3],
+  permissions: { ...LEAD_PERMISSION_PRESETS[3], level: 3 },
   ...patch,
 });
 
@@ -400,7 +400,7 @@ describe('diagnoseAdmission', () => {
       'applies the %s level to an unapproved plan without relaxing revision checks',
       (level) => {
         const current = snapshot({
-          permissions: LEAD_PERMISSION_PRESETS[level],
+          permissions: { ...LEAD_PERMISSION_PRESETS[level], level },
           artifacts: [planFacts()],
         });
         expect(codeOf(diagnoseAdmission({ snapshot: current, children: [implementer()] }))).toBe(
@@ -422,7 +422,7 @@ describe('diagnoseAdmission', () => {
       'reads Approve the plan %s with writers %s as the plan gate',
       (approvePlan, startWriters, code) => {
         const current = snapshot({
-          permissions: { ...LEAD_PERMISSION_PRESETS[3], approvePlan, startWriters },
+          permissions: { ...LEAD_PERMISSION_PRESETS[3], level: 3, approvePlan, startWriters },
           artifacts: [planFacts()],
         });
         expect(codeOf(diagnoseAdmission({ snapshot: current, children: [implementer()] }))).toBe(
@@ -501,7 +501,7 @@ describe('diagnoseAdmission', () => {
             diagnoseAdmission({
               snapshot: snapshot({
                 approvedPlans: approved,
-                permissions: LEAD_PERMISSION_PRESETS[4],
+                permissions: { ...LEAD_PERMISSION_PRESETS[4], level: 4 },
               }),
               children: [bare()],
             }),
@@ -638,7 +638,7 @@ describe('diagnoseAdmission', () => {
           diagnoseAdmission({
             snapshot: snapshot({
               leadPlan: leadPlan(false),
-              permissions: LEAD_PERMISSION_PRESETS[4],
+              permissions: { ...LEAD_PERMISSION_PRESETS[4], level: 4 },
             }),
             children: [writer],
           }),

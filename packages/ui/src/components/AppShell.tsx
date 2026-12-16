@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '../cn';
+import { DropLiveRegion } from '../dropRoom/DropLiveRegion';
 import { DrawerColumn } from './DrawerColumn';
 import type { DrawerPlacement, DrawerSizing } from '../drawerGeometry';
 import type { DockGridSpec } from '../dockGridSpec';
@@ -119,6 +120,7 @@ export const AppShell = ({
       data-app-backdrop=""
       className="flex h-screen max-h-full w-screen max-w-full flex-col overflow-clip bg-backdrop"
     >
+      <DropLiveRegion />
       {topBar != null ? <div className="shrink-0">{topBar}</div> : null}
       <div
         ref={sidebar.targetRef}

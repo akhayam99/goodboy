@@ -1,5 +1,5 @@
 import { useRef, type ComponentProps } from 'react';
-import { DockDragNote } from '../components/DockDragNote';
+import { DropLiveRegion } from '../dropRoom/DropLiveRegion';
 import { DockDropGhost } from '../components/DockDropGhost';
 import { DockGrid } from '../components/DockGrid';
 import { useDockMoves } from '../useDockMoves';
@@ -30,7 +30,7 @@ export const DockGridHarness = ({ canDrop, boxesOf, ...grid }: Props) => {
     >
       <DockGrid {...grid} moves={moves} />
       {moves.drag.liftedKey === null ? null : <DockDropGhost store={moves.drag.store} />}
-      <DockDragNote text={moves.drag.note} />
+      <DropLiveRegion />
     </div>
   );
 };

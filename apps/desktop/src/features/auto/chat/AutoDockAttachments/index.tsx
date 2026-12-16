@@ -22,10 +22,10 @@ export const AutoDockAttachments = ({ sessionId, view }: Props) => {
   const [isAllShown, setIsAllShown] = useState(false);
   const pending = usePendingAction({ sessionId });
   const attachments = view.attachments ?? [];
+  const inPlay = attachments.filter((attachment) => attachment.state !== 'resolved');
   if (attachments.length === 0) {
     return null;
   }
-  const inPlay = attachments.filter((attachment) => attachment.state !== 'resolved');
   const toggle = ({ attachment }: ToggleParams): void => {
     void pending.run({
       key: attachment.id,
@@ -49,7 +49,9 @@ export const AutoDockAttachments = ({ sessionId, view }: Props) => {
         onClick={() => setIsOpen((wasOpen) => !wasOpen)}
       >
         <Image size={ICON_SIZE.control} aria-hidden />
-        {`${inPlay.length} of ${attachments.length} images still in play`}
+        {inPlay.length === 0
+          ? 'Show images'
+          : `${inPlay.length} of ${attachments.length} images still in play`}
       </Button>
       <Reveal open={isOpen}>
         <ul aria-label="Images of this chat" className="flex min-w-0 flex-col gap-1">

@@ -49,7 +49,12 @@ export const dropOnStage = async ({ request }: Params): Promise<boolean> => {
     state.navigate({ to: sessionPlace({ sessionId }) });
     return true;
   }
-  const outcome = await state.showSessionOnStage({ workspaceId, targetId: target, sessionId });
+  const outcome = await state.showSessionOnStage({
+    workspaceId,
+    targetId: target,
+    sessionId,
+    title,
+  });
   if (outcome.isDone) {
     focusStageSession({ sessionId });
   }

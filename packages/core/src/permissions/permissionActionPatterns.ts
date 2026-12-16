@@ -25,6 +25,10 @@ const RUNNER_COMMANDS: ReadonlySet<string> = new Set([
   'python3',
 ]);
 
+const QUERY_BIN_TOKENS: ReadonlySet<string> = new Set(['"$GOODBOY_BIN"', '$GOODBOY_BIN']);
+
+const QUERY_PREFIX_TOKENS = 4;
+
 const CHAIN_OPERATORS: ReadonlyArray<string> = ['&&', '||', ';', '|'];
 
 type StringFieldParams = {
@@ -77,6 +81,15 @@ export const commandPrefix = ({ command }: FirstSegmentParams): string => {
   const [first, second] = tokens;
   if (first === undefined) {
     return segment;
+  }
+  const queryTokens = tokens.slice(0, QUERY_PREFIX_TOKENS);
+  if (
+    QUERY_BIN_TOKENS.has(first) &&
+    second === 'query' &&
+    queryTokens.length === QUERY_PREFIX_TOKENS &&
+    queryTokens.every((token) => !token.startsWith('-'))
+  ) {
+    return queryTokens.join(' ');
   }
   if (RUNNER_COMMANDS.has(first) && second !== undefined && !second.startsWith('-')) {
     return `${first} ${second}`;
@@ -199,10 +212,11 @@ export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => 
   if (toolClass === 'shell') {
     const command = commandOf({ input });
     const prefix = commandPrefix({ command });
+    const subject = `"${prefix.replaceAll('"', '')}"`;
     return {
       pattern: { tool: 'Bash', argsMatcher: `${prefix} *` },
-      subject: `"${prefix}"`,
-      label: `Always allow "${prefix}"`,
+      subject,
+      label: `Always allow ${subject}`,
       sessionPattern: { tool: 'Bash' },
       sessionLabel: 'Allow all commands in this session',
     };

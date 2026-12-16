@@ -6,6 +6,7 @@ import {
   type DockZoneCandidate,
   type DockZoneShared,
 } from './dockDropZonesOf';
+import { dockFootHeightOf } from './dockFootHeightOf';
 import { SHELL_GUTTER_PX } from './frameGeometry';
 
 export type DockFootCell = {
@@ -18,6 +19,7 @@ export type DockFoot = {
   readonly region: DockRect | null;
   readonly cells: ReadonlyArray<DockFootCell>;
   readonly height: number;
+  readonly stageCells: number;
 };
 
 type Params = {
@@ -39,17 +41,20 @@ const DOCK_NEW_SLOT_SHARE = 0.34;
 const BAND_SHARE = 0.3;
 const BAND_FLOOR_PX = 96;
 const BAND_CEILING_PX = 320;
+const STRIP_PX = 32;
 
 export const dockFootBandOf = ({ foot }: BandParams): DockRect => {
   const { page } = foot;
-  const height = Math.min(BAND_CEILING_PX, Math.max(BAND_FLOOR_PX, page.height * BAND_SHARE));
+  const height =
+    foot.stageCells > 1
+      ? STRIP_PX
+      : Math.min(BAND_CEILING_PX, Math.max(BAND_FLOOR_PX, page.height * BAND_SHARE));
   return { x: page.x, y: page.y + page.height - height, width: page.width, height };
 };
 
 export const dockFootLandingOf = ({ foot }: BandParams): DockRect => {
   const { page } = foot;
-  const room = Math.max(0, page.height - DOCK_BOTTOM_HEIGHT_PX.pageMin - SHELL_GUTTER_PX);
-  const height = Math.max(DOCK_BOTTOM_HEIGHT_PX.min, Math.min(foot.height, room));
+  const height = dockFootHeightOf({ value: foot.height, room: page.height });
   return { x: page.x, y: page.y + page.height - height, width: page.width, height };
 };
 

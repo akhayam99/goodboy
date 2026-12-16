@@ -8,6 +8,7 @@ import { readShellStage } from './readShellStage';
 import { shellStageInitialState } from './state';
 import { STAGE_KEPT_CHANGING, STAGE_UNDO_CONFLICT } from './stageRefusals';
 import { stageChanges } from './stageChanges';
+import { stageFitHintsOf } from './stageFitHintsOf';
 import type { StageRefusal } from './stageRefusal';
 import { goneNoticeOf } from './goneNoticeOf';
 import { stageOutcomeOf } from './stageOutcomeOf';
@@ -124,7 +125,14 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       const result = await write({
         workspaceId,
         failureTitle: "Couldn't open the session beside",
-        change: stageChanges.beside({ anchorId, sessionId, side, room, refusal }),
+        change: stageChanges.beside({
+          anchorId,
+          sessionId,
+          side,
+          room,
+          hints: stageFitHintsOf({ state: get() }),
+          refusal,
+        }),
       });
       if (result.settled?.isChanged === true && title !== '') {
         offerUndo({
@@ -136,13 +144,21 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       }
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
-    showSessionOnStage: async ({ workspaceId, targetId, sessionId }) => {
+    showSessionOnStage: async ({ workspaceId, targetId, sessionId, title = '' }) => {
       const refusal: StageRefusal = { sentence: null };
       const result = await write({
         workspaceId,
         failureTitle: "Couldn't show the session here",
         change: stageChanges.showHere({ targetId, sessionId, refusal }),
       });
+      if (title !== '') {
+        offerUndo({
+          workspaceId,
+          headline: 'Showed here',
+          message: title,
+          settled: result.settled,
+        });
+      }
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
     swapOnStage: async ({ workspaceId, first, second, title }) => {

@@ -72,6 +72,13 @@ export {
 } from './admission';
 
 export { isAdmissionPlanGateOn } from './isAdmissionPlanGateOn';
+export { startWaitOf, type StartWait } from './startWaitOf';
+export {
+  AUTO_SAME_BRIEF_RELAUNCHES,
+  sameBriefRelaunchRefusalOf,
+  type BriefTarget,
+  type EarlierBrief,
+} from './sameBriefRelaunchRefusalOf';
 
 export {
   admissionChildRefusals,
@@ -562,6 +569,7 @@ export {
   hostActionKeyOf,
   hostActionLabelOf,
   hostActionMarkerOf,
+  hostActionsLeftOutOf,
   hostActionsOf,
   type HostAction,
   type HostActionOutcome,

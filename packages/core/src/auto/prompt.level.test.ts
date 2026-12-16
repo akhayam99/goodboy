@@ -57,7 +57,7 @@ describe('Auto prompt levels', () => {
 
       expect(prompt).toContain('Never release, deploy or publish; stay inside the goal');
       expect(prompt).toContain('Never end a turn with a yes or no question in prose');
-      expect(prompt).toContain('a proposal the app renders as a card');
+      expect(prompt).toContain('a choice is a proposal card');
       expect(prompt).toContain('A reviewer always joins a force push');
       expect(prompt).toContain('NEVER STOP AT "I CANNOT"');
       expect(prompt).toContain('"action":"mount"');
