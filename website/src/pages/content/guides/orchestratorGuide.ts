@@ -77,13 +77,14 @@ export const ORCHESTRATOR_GUIDE = {
           text: 'Write one file per task in a tasks folder next to the repository, such as tasks/webhook-retry.md and tasks/refund-rounding.md.',
         },
         {
-          text: 'From the root of payments-api, start one agent per task. The -p flag runs Claude Code without a chat and prints the result. acceptEdits lets it edit files without asking, and nothing else.',
+          text: 'From the root of payments-api, start one agent per task. A task whose worktree already exists is skipped. The -p flag runs Claude Code without a chat and prints the result. acceptEdits lets it edit files without asking, and nothing else.',
           command:
-            'root=$(pwd)\nmkdir -p ../logs\nfor file in ../tasks/*.md; do\n  task=$(basename "$file" .md)\n  git worktree add -b "agent/$task" "../payments-api-$task" origin/main\n  (cd "../payments-api-$task" && claude -p "$(cat "$root/$file")" --permission-mode acceptEdits > "$root/../logs/$task.log") &\ndone\nwait',
+            'root=$(pwd)\nmkdir -p ../logs\nfor file in ../tasks/*.md; do\n  task=$(basename "$file" .md)\n  git worktree add -b "agent/$task" "../payments-api-$task" origin/main || continue\n  (cd "../payments-api-$task" && claude -p "$(cat "$root/$file")" --permission-mode acceptEdits > "$root/../logs/$task.log") &\ndone\nwait',
         },
         {
-          text: 'Read each log, then each diff, before anything goes further.',
-          command: 'git -C ../payments-api-webhook-retry diff origin/main',
+          text: 'Read each log, then each diff, before anything goes further. The status lists new files, which the diff leaves out.',
+          command:
+            'git -C ../payments-api-webhook-retry status --short\ngit -C ../payments-api-webhook-retry diff origin/main',
         },
       ],
     },

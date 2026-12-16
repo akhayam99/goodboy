@@ -37,12 +37,12 @@ export const RUN_LOCALLY_GUIDE = {
             'git fetch origin\ngit worktree add -b fix/refund-rounding ../payments-api-refund origin/main',
         },
         {
-          text: 'Start the agent inside it. It signs in with your plan or your key the first time.',
-          command: 'cd ../payments-api-refund\nclaude',
+          text: 'A worktree has no ignored files and no installed dependencies. Copy what the task needs and install before you start the agent.',
+          command: 'cd ../payments-api-refund\ncp ../payments-api/.env.local .\npnpm install',
         },
         {
-          text: 'A worktree has no ignored files and no installed dependencies. Copy what the task needs and install before you hand it work.',
-          command: 'cp ../payments-api/.env.local .\npnpm install',
+          text: 'Start the agent inside it. It signs in with your plan or your key the first time.',
+          command: 'claude',
         },
       ],
       links: [{ label: 'Git worktrees for coding agents', href: SITE.guides.worktrees }],
@@ -55,15 +55,15 @@ export const RUN_LOCALLY_GUIDE = {
       ],
       steps: [
         {
-          text: 'Install Ollama, then pull a coding model. gpt-oss:20b is the model Codex uses by default in local mode.',
-          command: 'ollama pull gpt-oss:20b',
-        },
-        {
-          text: "Start Ollama with a large context window. An agent's instructions and tool definitions fill a small window before your task even starts.",
+          text: "Install Ollama and quit its app if it is running. Then start the server yourself with a large context window: an agent's instructions and tool definitions fill a small window before your task even starts.",
           command: 'OLLAMA_CONTEXT_LENGTH=64000 ollama serve',
         },
         {
-          text: 'In another terminal, in your worktree, launch Claude Code on that model. Ollama sets up the connection, with no environment variables to write.',
+          text: 'In a second terminal, pull a coding model. gpt-oss:20b is the model Codex uses by default in local mode.',
+          command: 'ollama pull gpt-oss:20b',
+        },
+        {
+          text: 'In your worktree, launch Claude Code on that model. Ollama sets up the connection, with no environment variables to write.',
           command: 'ollama launch claude --model gpt-oss:20b',
         },
         {
@@ -109,7 +109,7 @@ export const RUN_LOCALLY_GUIDE = {
       id: 'in-goodboy',
       heading: 'How Goodboy runs agents locally',
       paragraphs: [
-        'Goodboy is a desktop app that runs the coding agents already on your computer. Each session gets its own worktree, and the app has no servers of ours: your code, your keys and your history stay on your machine.',
+        'Goodboy is a desktop app that runs the coding agents already on your computer. Each session gets its own worktree, and the app has no servers of ours: your keys and your history stay on your machine. With a hosted model, the code an agent reads goes to that provider. With a local model, it stays home.',
       ],
       items: [
         {
