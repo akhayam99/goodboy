@@ -30,6 +30,7 @@ export type VoiceHeard = {
   readonly language: string | null;
   readonly verdict: VoiceHeardVerdict;
   readonly error: string | null;
+  readonly question?: string;
 };
 
 export type VoiceState = {

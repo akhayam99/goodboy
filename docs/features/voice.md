@@ -35,6 +35,15 @@ You stay where you are. Hold **⌥ Space** on any page and **Search or run** in 
 - On the Voice page there is no card: the page shows the steps.
 - You can type it too. Press **⌘K** and type a phrase such as `switch to light theme`. A first row says **Do it** with your phrase, or **Ask** for a question. Press Enter and the card opens under the pill, the same as when you speak. A short phrase, or one that matches a search result, waits below the results, so a plain search still opens what you searched for. The phrase joins **Earlier** with the **Typed** tag. Esc closes the palette and runs nothing.
 
+### Longer phrases
+
+A short phrase Goodboy knows runs at once, with no model. A longer phrase, several actions at once or other words go to a model: the cheap model of your first provider, the **Voice commands** task. The head says Working while it thinks.
+
+- The model gets your words, their language, the command list, the page you are on and the names of the sessions and agents on screen. It never gets the sound, your code or what a chat says.
+- It names things the way you said them. Goodboy finds what they mean, and asks when a name fits more than one thing.
+- When it cannot tell which command you meant, a short question shows under your phrase. When nothing fits, the line says no command matches.
+- When the model does not answer, the line says why. Press Enter in the box to try again.
+
 ### Confirm and undo
 
 **What I understood** lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
@@ -61,6 +70,7 @@ This part is for contributors and agents who change the feature.
 - From any page: `VoiceAnywhere` wraps `CommandCenter` in the top bar. `voiceFloatId` in the voice slice marks a phrase said away from the Voice page; a typed phrase from the Voice box, an Esc while listening and `voiceSinkFloat` clear it. `floatViewOf` picks the pill, the card or the line from the heard phrase, the plan and the history. The card floats through `AnchoredLayer` and reuses `PlanView`; the line is `FloatLine` with `LineAction`, and closes after `FLOAT_DISMISS_MS`. Its keys are `voice.confirmStep` and `voice.pickFirst` to `voice.pickThird` in the `voiceCard` scope, read through `pageKeyOf`.
 - Typed from the palette: `CommandsBody` asks `phraseKindOf` (six languages, `strong` or `weak`) through `voicePhraseOf` in `buildCommandList`. `voicePhraseEntry` runs `submitUtterance` with `source: 'typed'` and `isFloating`, which `voiceShowHeard` turns into a `voiceFloatId`. The Voice page leaves `isFloating` off. Tests: `phraseKindOf.test.ts`, `voicePhrase.sqlite.test.tsx`.
 - New session: `session.create` calls `createSession` with the title from `draftGoalText` and puts the goal in `sessionStartDrafts` through `setSessionStartDraft`. `EmptySessionStart` seeds `StartRun` from it and keeps an edited draft on leave. Nothing spawns until Start. Tests: `sessions.test.ts`, `EmptySessionStart.test.tsx`.
+- Lanes: `submitUtterance` asks `understandUtterance`, the one router. It tries the fast lane (`ports.understand`) and hands anything else to `coordinateUtterance`. That runs the `voice_coordinator` task through `runHelperTask` and `runAuxOneShot` (tools off, no saved session), keeps only the latest phrase (`createLatestOnly`, key `voice-coordinator`) and cancels the older CLI run. The prompt comes from `buildVoicePrompt` in `packages/core/src/voice/`, fed by `voiceCatalogOf` and `voiceScreenOf`. `parseVoiceAnswer` rejects an unknown command, an extra arg, a wrong kind or an id, `askVoiceCoordinator` retries once with the reason, then gives up as not understood. Tests: `voiceCoordinator.test.ts`, `parseVoiceAnswer.test.ts`, `askVoiceCoordinator.test.ts`, `buildVoicePrompt.test.ts`.
 - Undo: `registerUndo` wraps the stack entry so ⌘Z and the row Undo both mark the step through `markStepsUndone`. A row whose undo id left the stack never falls back to its inverse in the same session.
 - History: the `voice_history` table, read and written only by `@goodboy/db/voice-history`, one row per phrase with its steps and their inverse calls. No audio is stored. See [voice commands](../architecture/voice-commands.md).
 - Tests: `VoicePage.sqlite.test.tsx`, `hearTranscript.sqlite.test.ts`, `voiceHistory.sqlite.test.ts`, `VoiceAnywhere.sqlite.test.tsx`, and the `voice-*` and `voice-anywhere-*` scenes in `MockScene/scenes/surfaces/voice/`.

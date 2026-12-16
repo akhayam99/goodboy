@@ -2,6 +2,7 @@ import type { SliceDeps } from '../../slice-types';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { cancelPlan } from './cancelPlan';
 import { confirmStep } from './confirmStep';
+import { coordinateUtterance } from './coordinateUtterance';
 import { createHeardActions } from './heardActions';
 import { createLanguageActions } from './languageActions';
 import { loadVoiceHistory } from './loadVoiceHistory';
@@ -19,7 +20,11 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
   const planPorts = createPlanPorts();
   return {
     startPlan: startPlan({ set, get, latest, planPorts }),
-    submitUtterance: submitUtterance({ set, get }),
+    submitUtterance: submitUtterance({
+      set,
+      get,
+      coordinate: coordinateUtterance({ set, get, latest }),
+    }),
     confirmStep: confirmStep({ set, get, planPorts }),
     cancelPlan: cancelPlan({ set, get, latest }),
     pickCandidate: pickCandidate({ set, get, planPorts }),

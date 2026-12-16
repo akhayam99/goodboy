@@ -114,7 +114,10 @@ export const floatViewOf = ({
     return {
       kind: 'line',
       tone: 'failed',
-      text: `“${heard.said}”: ${NOT_UNDERSTOOD}.`,
+      text:
+        heard.question === undefined
+          ? `“${heard.said}”: ${NOT_UNDERSTOOD}.`
+          : `“${heard.said}”: ${heard.question}`,
       action: hasEntry ? { kind: 'retryEntry', entryId: heard.id } : NO_ACTION,
     };
   }

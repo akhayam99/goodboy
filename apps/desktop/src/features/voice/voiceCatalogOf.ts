@@ -1,0 +1,48 @@
+import type { VoiceArgShape, VoiceCatalogEntry } from '@goodboy/core/voice';
+import type { ArgSpec } from '../commands/argSpec';
+import { objectKindOf } from '../commands/resolve/objectKindOf';
+import type { AnyVoiceCommand } from '../commands/voiceCommand';
+
+type Params = {
+  readonly commands: ReadonlyArray<AnyVoiceCommand>;
+};
+
+type SpecParams = {
+  readonly spec: ArgSpec;
+};
+
+type CommandParams = {
+  readonly command: AnyVoiceCommand;
+};
+
+const shapeOf = ({ spec }: SpecParams): VoiceArgShape => {
+  if ((spec.choices ?? []).length > 0) {
+    return 'choice';
+  }
+  if (objectKindOf({ kind: spec.kind }) !== null) {
+    return 'object';
+  }
+  return spec.kind === 'number' || spec.kind === 'money' ? 'number' : 'text';
+};
+
+const descriptionOf = ({ command }: CommandParams): string => {
+  const examples = [command.phrases.en[0], command.phrases.it[0]]
+    .filter((phrase) => phrase !== undefined && phrase !== '')
+    .map((phrase) => `"${phrase}"`);
+  return examples.length === 0 ? '' : `Said like: ${examples.join(', ')}.`;
+};
+
+export const voiceCatalogOf = ({ commands }: Params): ReadonlyArray<VoiceCatalogEntry> =>
+  commands
+    .filter((command) => command.control === undefined)
+    .map((command) => ({
+      id: command.id,
+      args: Object.entries(command.args).map(([name, spec]) => ({
+        name,
+        kind: spec.kind,
+        shape: shapeOf({ spec }),
+        isOptional: spec.isOptional === true || spec.isScreenDefault === true,
+        choices: spec.choices ?? [],
+      })),
+      description: descriptionOf({ command }),
+    }));

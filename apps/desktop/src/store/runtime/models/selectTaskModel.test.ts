@@ -149,4 +149,28 @@ describe('selectTaskModel', () => {
       }).providerId,
     ).toBe('anthropic');
   });
+
+  it('runs voice commands on the cheap model of the first provider', () => {
+    seed({ policy: BOTH_ON });
+    const state = useAppStore.getState();
+
+    expect(
+      selectTaskModel({ state, sessionId: SESSION.id, task: 'voice_coordinator' }),
+    ).toMatchObject(selectTaskModel({ state, sessionId: SESSION.id, task: 'agent_naming' }));
+    expect(
+      selectTaskModel({ state, sessionId: SESSION.id, task: 'voice_coordinator' }).providerId,
+    ).toBe('codex');
+  });
+
+  it('moves voice commands to the next provider while the first is out', () => {
+    seed({ policy: BOTH_ON, limits: CODEX_LIMIT });
+
+    expect(
+      selectTaskModel({
+        state: useAppStore.getState(),
+        sessionId: SESSION.id,
+        task: 'voice_coordinator',
+      }).providerId,
+    ).toBe('anthropic');
+  });
 });
