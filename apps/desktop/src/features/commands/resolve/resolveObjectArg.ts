@@ -6,6 +6,7 @@ import type { ArgResult } from './argResult';
 import { candidateOf } from './candidateOf';
 import { deixisOf } from './deixisOf';
 import { entriesOf } from './entriesOf';
+import { focusValueOf } from './focusValueOf';
 import type { IndexEntry } from './indexEntry';
 import { kindNounOf } from './kindNounOf';
 import { outcomeValueOf } from './outcomeValueOf';
@@ -189,11 +190,10 @@ export const resolveObjectArg = ({
     });
   }
   const deixis = deixisOf({ spoken });
-  if (deixis === 'screen') {
-    const value = screenValueOf({ kind, state, screen: request.screen });
-    if (value !== null) {
-      return { kind: 'value', value };
-    }
+  const screenValue =
+    deixis === null ? null : screenValueOf({ kind, state, screen: request.screen });
+  if (deixis === 'screen' && screenValue !== null) {
+    return { kind: 'value', value: screenValue };
   }
   if (deixis === 'outcome') {
     for (const outcome of [...request.outcomes].reverse()) {
@@ -202,6 +202,14 @@ export const resolveObjectArg = ({
         return { kind: 'value', value };
       }
     }
+  }
+  const earlier =
+    deixis === null ? null : focusValueOf({ kind, focus: request.focus ?? [], state, now });
+  if (earlier !== null) {
+    return { kind: 'value', value: earlier, isFromEarlier: true };
+  }
+  if (deixis === 'outcome' && screenValue !== null) {
+    return { kind: 'value', value: screenValue };
   }
   if (deixis !== null) {
     const options = [...entries].sort((a, b) => b.activityAt - a.activityAt).slice(0, MAX_OPTIONS);

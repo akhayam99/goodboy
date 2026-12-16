@@ -1,1 +1,1 @@
-export type ControlKind = 'confirm' | 'pick' | 'cancel' | 'retry' | 'undo';
+export type ControlKind = 'confirm' | 'pick' | 'cancel' | 'retry' | 'undo' | 'newTopic';

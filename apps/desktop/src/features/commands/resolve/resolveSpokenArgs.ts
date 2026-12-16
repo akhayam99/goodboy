@@ -18,10 +18,12 @@ export const resolveSpokenArgs: ResolveArgs = async ({
   screen,
   risk,
   state,
+  focus = [],
 }) => {
-  const request = { schema, raw, picked, outcomes, screen, risk, state };
+  const request = { schema, raw, picked, outcomes, screen, risk, state, focus };
   const now = Date.now();
   const resolved: { [name: string]: ResolvedValue } = {};
+  const fromEarlier: string[] = [];
   const entries = Object.entries(schema);
   const projectArgNames = entries
     .filter(([, spec]) => spec.kind === 'project')
@@ -61,6 +63,13 @@ export const resolveSpokenArgs: ResolveArgs = async ({
       return result;
     }
     resolved[argName] = result.value;
+    if (result.isFromEarlier === true) {
+      fromEarlier.push(argName);
+    }
   }
-  return { kind: 'resolved', args: resolved };
+  return {
+    kind: 'resolved',
+    args: resolved,
+    ...(fromEarlier.length > 0 ? { fromEarlier } : {}),
+  };
 };

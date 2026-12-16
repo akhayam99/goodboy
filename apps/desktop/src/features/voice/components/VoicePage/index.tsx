@@ -13,6 +13,7 @@ import { LanguageMenu } from './LanguageMenu';
 import { MicChip } from './MicChip';
 import { MicNotice } from './MicNotice';
 import { PlanView } from './PlanView';
+import { TalkingAbout } from '../TalkingAbout';
 import { TalkBox } from './TalkBox';
 import { VoiceEmpty } from './VoiceEmpty';
 
@@ -79,7 +80,8 @@ export const VoicePage = () => {
         page="voice"
         title={NAMES.voiceControl}
         actions={
-          <span className="flex items-center gap-default">
+          <span className="flex min-w-0 items-center gap-default">
+            <TalkingAbout />
             <MicChip />
             <LanguageMenu />
           </span>

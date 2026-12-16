@@ -6,6 +6,7 @@ import { useAppStore } from '../../../../store';
 import { useCardEscape } from '../../hooks/useCardEscape';
 import { useFloatKeys } from '../../hooks/useFloatKeys';
 import { PlanView } from '../VoicePage/PlanView';
+import { TalkingAbout } from '../TalkingAbout';
 import { VoiceTag } from '../VoiceTag';
 
 type Props = {
@@ -30,6 +31,7 @@ export const FloatPlan = ({ plan, ports }: Props) => {
         </span>
         <VoiceTag source={plan.source} language={plan.language} />
       </div>
+      <TalkingAbout />
       <PlanView plan={plan} ports={ports} isUndone={false} isCompact />
     </div>
   );

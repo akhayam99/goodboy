@@ -46,6 +46,17 @@ A short phrase Goodboy knows runs at once, with no model. A longer phrase, sever
 - When it cannot tell which command you meant, a short question shows under your phrase. When nothing fits, the line says no command matches.
 - When the model does not answer, the line says why. Press Enter in the box to try again.
 
+### Follow-up phrases
+
+Goodboy remembers what you are talking about, so a follow-up can say "it" or "that PR".
+
+- Each phrase that runs adds what it acted on to the conversation. Words like **it**, **that PR**, **quella card** or **la sua PR** mean the newest thing of that kind, then what is on screen.
+- A step whose target came from earlier says **(from earlier)**.
+- The head of the Voice page and the card show **Talking about** with the two newest things. **Clear** starts a new topic.
+- Say **new topic**, **forget that** or **nuovo argomento** to start over. After 30 minutes without a phrase, the next one starts a new topic too.
+- Spoken and typed phrases share one conversation per workspace. Goodboy keeps the last six phrases and a short summary of the ones before, written in the background by the **Voice commands** model.
+- The conversation stays on this Mac, with the 20 newest topics of each workspace. It goes only to the provider you chose for voice commands, with your next phrase.
+
 ### Confirm and undo
 
 **What I understood** lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
@@ -81,6 +92,7 @@ This part is for contributors and agents who change the feature.
 - Lanes: `submitUtterance` asks `understandUtterance`, the one router. It tries the fast lane (`ports.understand`) and hands anything else to `coordinateUtterance`. That runs the `voice_coordinator` task through `runHelperTask` and `runAuxOneShot` (tools off, no saved session), keeps only the latest phrase (`createLatestOnly`, key `voice-coordinator`) and cancels the older CLI run. Test: `voiceCoordinator.test.ts`.
 - Coordinator prompt: `buildVoicePrompt` in `packages/core/src/voice/`, fed by `voiceCatalogOf` and `voiceScreenOf`. `parseVoiceAnswer` rejects an unknown command, an extra arg, a wrong kind or an id, `askVoiceCoordinator` retries once with the reason, then gives up as not understood. Tests: `parseVoiceAnswer.test.ts`, `askVoiceCoordinator.test.ts`, `buildVoicePrompt.test.ts`.
 - Live eval: `voiceCoordinatorEval.live.test.ts` runs an eval set through the real provider CLI on the cheap model only when `VOICE_EVAL_FILE` points to it, so CI skips it. It prints the pass rate, confirm intents planned without a confirm step and invented ids.
+- Conversation: the `voice_threads` table through `@goodboy/db/voice-thread`, held as `voiceThread` in the voice slice. `threadActions` has `loadVoiceThread`, `recordVoiceTurn` (answers use it too), `startVoiceTopic` and `foldVoiceThread`, run one after another, state set after the save. `notePlanTurn` adds a finished plan with refs from `ports.focusOf` (`focusRefsOfPlan`). `resolveObjectArg` reads `focusValueOf` after the plan's own outcomes and before the screen, and marks `fromEarlier`. `voiceContextOf` feeds `buildVoicePrompt`. `foldVoiceSummary` in core folds turns past six (latest only, a quiet warning on failure, retried on the next turn). `voice.newTopic` is a control. Tests: `voiceThread.sqlite.test.ts`, `TalkingAbout.sqlite.test.tsx`, `foldVoiceSummary.test.ts`.
 - Undo: `registerUndo` wraps the stack entry so ⌘Z and the row Undo both mark the step through `markStepsUndone`. A row whose undo id left the stack never falls back to its inverse in the same session.
 - History: the `voice_history` table, read and written only by `@goodboy/db/voice-history`, one row per phrase with its steps and their inverse calls. No audio is stored. See [voice commands](../architecture/voice-commands.md).
 - Tests: `VoicePage.sqlite.test.tsx`, `hearTranscript.sqlite.test.ts`, `voiceHistory.sqlite.test.ts`, `VoiceAnywhere.sqlite.test.tsx`, and the `voice-*` and `voice-anywhere-*` scenes in `MockScene/scenes/surfaces/voice/`.

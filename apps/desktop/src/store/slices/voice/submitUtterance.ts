@@ -1,6 +1,8 @@
 import type { VoiceHistorySource } from '@goodboy/types';
 import { controlOf } from '../../../features/commands/controlOf';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
+import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
+import { voiceContextOf } from '../../../features/voice/thread/voiceContextOf';
 import { patchHeard } from './patchHeard';
 import type { CoordinateParams, GetFn, SetFn, SubmitUtteranceParams, SubmitVerdict } from './types';
 import { understandUtterance } from './understandUtterance';
@@ -63,6 +65,7 @@ export const submitUtterance =
       return 'empty';
     }
     const heardId = crypto.randomUUID();
+    const workspaceId = ports.readWorkspace();
     const captureId = source === 'voice' ? (get().voiceHeard?.captureId ?? null) : null;
     get().voiceShowHeard({
       isFloating,
@@ -82,7 +85,19 @@ export const submitUtterance =
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       return 'planned';
     }
-    const route = await understandUtterance({ text: said, language, ports, coordinate });
+    if (workspaceId !== null && get().voiceThread?.workspaceId !== workspaceId) {
+      await get().loadVoiceThread({ workspaceId });
+    }
+    const thread = get().voiceThread;
+    const live =
+      thread !== null && isThreadLive({ thread, workspaceId, now: Date.now() }) ? thread : null;
+    const route = await understandUtterance({
+      text: said,
+      language,
+      ports,
+      coordinate,
+      ...(live === null ? {} : { context: voiceContextOf({ thread: live }) }),
+    });
     if (route.kind === 'stale' || get().voiceHeard?.id !== heardId) {
       return 'empty';
     }
@@ -100,6 +115,12 @@ export const submitUtterance =
     if (route.kind === 'clarify') {
       await writeUnplanned({ ...unplanned, outcome: route.question });
       patchHeard({ set, heardId, patch: { verdict: 'notUnderstood', question: route.question } });
+      if (workspaceId !== null) {
+        await get().recordVoiceTurn({
+          workspaceId,
+          turn: { id: heardId, said, headline: route.question, outcome: 'Asked back', refs: [] },
+        });
+      }
       return 'notUnderstood';
     }
     if (route.kind === 'notUnderstood') {
@@ -108,6 +129,14 @@ export const submitUtterance =
       return 'notUnderstood';
     }
     patchHeard({ set, heardId, patch: { verdict: 'planned' } });
-    await get().startPlan({ utterance: said, language, source, steps: route.steps, ports });
+    await get().startPlan({
+      utterance: said,
+      language,
+      source,
+      steps: route.steps,
+      ports,
+      focus: live?.focus ?? [],
+      workspaceId,
+    });
     return 'planned';
   };

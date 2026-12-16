@@ -1,4 +1,9 @@
-import type { VoiceHistoryRecord, VoiceHistorySource, VoiceHistoryStep } from '@goodboy/types';
+import type {
+  VoiceHistoryRecord,
+  VoiceHistorySource,
+  VoiceHistoryStep,
+  VoiceThreadRecord,
+} from '@goodboy/types';
 import type { Plan } from '../../../features/commands/plan';
 
 export type VoiceMic = 'ready' | 'listening' | 'working' | 'blocked' | 'downloading';
@@ -41,6 +46,7 @@ export type VoiceState = {
   readonly voiceHeard: VoiceHeard | null;
   readonly voiceLevel: number;
   readonly voiceFloatId: string | null;
+  readonly voiceThread: VoiceThreadRecord | null;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -51,4 +57,5 @@ export const voiceInitialState: VoiceState = {
   voiceHeard: null,
   voiceLevel: 0,
   voiceFloatId: null,
+  voiceThread: null,
 };
