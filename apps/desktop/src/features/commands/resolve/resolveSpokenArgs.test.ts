@@ -505,4 +505,32 @@ describe('a spoken pick', () => {
 
     expect(result).toEqual({ kind: 'resolved', args: { target: fx.s1.id } });
   });
+
+  it('fills an unsaid screen session from the plan screen and skips it with none', async () => {
+    const schema = {
+      tool: { kind: 'choice' as const, choices: ['ask'] },
+      session: { kind: 'session' as const, isOptional: true, isScreenDefault: true },
+    };
+    const seen = await resolveSpokenArgs({
+      schema,
+      raw: { tool: 'ask' },
+      picked: {},
+      outcomes: [],
+      screen: { sessionId: fx.s2.id },
+      risk: 'reversible',
+      state: store.getState(),
+    });
+    const none = await resolveSpokenArgs({
+      schema,
+      raw: { tool: 'ask' },
+      picked: {},
+      outcomes: [],
+      screen: { sessionId: null },
+      risk: 'reversible',
+      state: store.getState(),
+    });
+
+    expect(seen).toEqual({ kind: 'resolved', args: { tool: 'ask', session: fx.s2.id } });
+    expect(none).toEqual({ kind: 'resolved', args: { tool: 'ask' } });
+  });
 });

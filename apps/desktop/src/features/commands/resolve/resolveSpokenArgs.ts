@@ -38,6 +38,10 @@ export const resolveSpokenArgs: ResolveArgs = async ({
       given === undefined && objectKind !== null && CONTEXT_KINDS.has(objectKind)
         ? { spoken: '' }
         : given;
+    if (rawValue === undefined && spec.isScreenDefault === true && screen.sessionId !== null) {
+      resolved[argName] = screen.sessionId;
+      continue;
+    }
     if (rawValue === undefined && spec.isOptional === true) {
       continue;
     }

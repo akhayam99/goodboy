@@ -11,7 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { innerColumnStore } from '@goodboy/ui';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brandId, type WorkspaceId } from '@goodboy/types';
+import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -166,6 +166,20 @@ describe('dock.open, dock.close and dock.maximize', () => {
     expect(open?.status).toBe('done');
     expect(store.getState().maximizedDock).toBe('monitoring');
     expect(unknown?.status).toBe('failed');
+  });
+
+  it('opens Ask on the session the plan saw, not the one on screen at run time', async () => {
+    const openDrawer = vi.spyOn(store.getState(), 'openDrawer');
+    store.setState({ currentSessionId: brandId<SessionId>({ value: 'sess-moved-to' }) });
+
+    const step = await runStep({
+      step: { commandId: 'dock.open', args: { tool: 'ask', session: 'sess-seen' } },
+    });
+    const none = await runStep({ step: { commandId: 'dock.open', args: { tool: 'ask' } } });
+
+    expect(step?.status).toBe('done');
+    expect(openDrawer).toHaveBeenCalledWith({ kind: 'ask', sessionId: 'sess-seen', payload: null });
+    expect(none?.reason).toBe('Say which session to ask about.');
   });
 
   it('refuses to open a tool with no workspace', async () => {

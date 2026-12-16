@@ -1,3 +1,4 @@
+import type { SessionId } from '@goodboy/types';
 import { toggleBrowserDock } from '../../browser/toggleBrowserDock';
 import { toggleTerminalDock } from '../../terminal/toggleTerminalDock';
 import { selectGridTool } from '../../../store/slices/drawer/selectGridTool';
@@ -8,6 +9,7 @@ import { dockToolLabelOf } from './dockToolLabelOf';
 
 type DockArgs = {
   readonly tool: string;
+  readonly session?: SessionId;
 };
 
 export const DOCK_OPEN: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
@@ -15,7 +17,10 @@ export const DOCK_OPEN: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
     id: 'dock.open',
     area: 'look',
     page: 'anywhere',
-    args: { tool: { kind: 'choice', choices: DOCK_TOOLS } },
+    args: {
+      tool: { kind: 'choice', choices: DOCK_TOOLS },
+      session: { kind: 'session', isOptional: true, isScreenDefault: true },
+    },
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'dock.close' },
@@ -23,8 +28,15 @@ export const DOCK_OPEN: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
       it: ['apri il pannello del browser', 'apri il pannello di monitoraggio'],
       en: ['open the browser panel', 'open the monitoring panel'],
     },
-    pre: ({ state }) =>
-      state.currentWorkspaceId === null ? { reason: 'Open a workspace first.' } : null,
+    pre: ({ args, state }) => {
+      if (state.currentWorkspaceId === null) {
+        return { reason: 'Open a workspace first.' };
+      }
+      if (args.tool === 'ask' && args.session === undefined) {
+        return { reason: 'Say which session to ask about.' };
+      }
+      return null;
+    },
     describe: ({ args }) => `Open the ${dockToolLabelOf({ tool: args.tool })} panel`,
     run: async ({ args, env }) => {
       const state = env.getState();
@@ -41,7 +53,7 @@ export const DOCK_OPEN: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
         state.openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
       }
       if (args.tool === 'ask') {
-        state.openDrawer({ kind: 'ask', sessionId: state.currentSessionId, payload: null });
+        state.openDrawer({ kind: 'ask', sessionId: args.session ?? null, payload: null });
       }
       return {
         isOk: true,
