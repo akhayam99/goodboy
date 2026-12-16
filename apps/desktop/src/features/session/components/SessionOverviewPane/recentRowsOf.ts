@@ -1,18 +1,16 @@
-type Params<Item> = {
-  readonly items: ReadonlyArray<Item>;
+import type { SpineItem, SpineTopItem } from '../../timeline/sessionSpineTypes';
+
+type Params = {
+  readonly items: ReadonlyArray<SpineItem>;
   readonly limit: number;
 };
 
-type RecentRow<Item> = Readonly<{
-  item: Item;
-  index: number;
-}>;
-
-export const recentRowsOf = <Item extends { readonly kind: string }>({
-  items,
-  limit,
-}: Params<Item>): ReadonlyArray<RecentRow<Item>> =>
+export const recentRowsOf = ({ items, limit }: Params): ReadonlyArray<SpineTopItem> =>
   items
-    .map((item, index) => ({ item, index }))
-    .filter(({ item }) => item.kind === 'row')
+    .flatMap((item): ReadonlyArray<SpineTopItem> => {
+      if (item.kind === 'day') {
+        return [];
+      }
+      return [item.kind === 'run' ? { ...item, events: [], isOpenByDefault: false } : item];
+    })
     .slice(0, limit);

@@ -66,7 +66,6 @@ export {
   PANE_RHYTHM,
   SPACE_PX,
 } from './paneRhythm';
-export { TERMINAL_DIM } from './terminalDim';
 export { formatError } from './formatError';
 export { splitErrorMessage } from './splitErrorMessage';
 export { formatTokens, formatUsd, formatUsdPrecise } from './format-cost';

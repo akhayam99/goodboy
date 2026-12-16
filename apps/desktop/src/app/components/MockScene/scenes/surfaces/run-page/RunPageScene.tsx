@@ -4,7 +4,7 @@ import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../../store';
 import { autoChildRoutingOf } from '../../../../../../features/auto/autoChildRoutingOf';
 import { agentPlace } from '../../../../../../store/slices/navigation/place';
-import type { AgentId } from '@goodboy/types';
+import type { AgentId, MeasuredTurnSpan, OpenQuestion } from '@goodboy/types';
 import { seedActivityRunScene } from '../../activityRunSeed';
 import { leadNextStepView } from './leadNextStepView';
 import { ShellFrame, seedShellChrome } from '../../shellChrome';
@@ -29,7 +29,14 @@ type Props = {
   readonly isLead?: boolean;
   readonly extend?: (params: ExtendParams) => AutoSceneData;
   readonly shownAgentId?: AgentId;
+  readonly runView?: { readonly openKey: string | null };
+  readonly openQuestions?: ReadonlyArray<OpenQuestion>;
+  readonly turnSpans?: ReadonlyArray<MeasuredTurnSpan>;
 };
+
+const NO_SPANS: ReadonlyArray<MeasuredTurnSpan> = [];
+
+const NO_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
 
 const keepScene = ({ scene }: ExtendParams): AutoSceneData => scene;
 
@@ -39,6 +46,9 @@ export const RunPageScene = ({
   isLead = false,
   extend = keepScene,
   shownAgentId = AUTO_ROOT_ID,
+  runView,
+  openQuestions = NO_QUESTIONS,
+  turnSpans = NO_SPANS,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
@@ -81,9 +91,10 @@ export const RunPageScene = ({
       loadAgentTranscript: async () => undefined,
       sessionPlans: { [AUTO_SESSION.id]: scene.hasPlanArtifact ? [AUTO_PLAN] : [] },
       sessionArtifacts: { [AUTO_SESSION.id]: scene.hasPlanArtifact ? [AUTO_PLAN_STORED] : [] },
-      sessionOpenQuestions: { [AUTO_SESSION.id]: [] },
+      sessionOpenQuestions: { [AUTO_SESSION.id]: openQuestions },
       sessionAnsweredQuestions: { [AUTO_SESSION.id]: [] },
       sessionEvents: { [AUTO_SESSION.id]: [] },
+      sessionTurnSpans: { [AUTO_SESSION.id]: turnSpans },
       drawer: null,
       navigate: useAppStore.getInitialState().navigate,
     });
@@ -91,8 +102,13 @@ export const RunPageScene = ({
       to: agentPlace({ sessionId: AUTO_SESSION.id, agentId: shownAgentId }),
       mode: 'replace',
     });
+    if (runView !== undefined) {
+      useAppStore.getState().amendFocus({
+        patch: { runView: { agentId: shownAgentId, openKey: runView.openKey } },
+      });
+    }
     setIsReady(true);
-  }, [state, theme, isLead, extend, shownAgentId]);
+  }, [state, theme, isLead, extend, shownAgentId, runView, openQuestions, turnSpans]);
 
   if (!isReady) {
     return null;

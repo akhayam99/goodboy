@@ -759,7 +759,7 @@ the dock's padding separate it.
 
 Inside content, separation comes from gap (`gap-tight`, `gap-default`, `gap-section`), from
 a band (`Band`, `bg-fill` inside its parent), or from a label
-that carries text (`Eyebrow`, `TimelineDayRule`). An unlabeled line inside
+that carries text (`Eyebrow`, `SpineDayRule`). An unlabeled line inside
 content is a bug, not a style choice. A toolbar group or a dialog block that
 sits inside content does not get its own `<Divider>` either: it gets a `gap`
 or a card.

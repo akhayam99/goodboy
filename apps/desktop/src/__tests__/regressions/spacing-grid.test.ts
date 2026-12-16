@@ -9,7 +9,6 @@ const UI_SRC = join(DESKTOP_SRC, '..', '..', '..', 'packages', 'ui', 'src');
 
 const PANE_RHYTHM = join(UI_SRC, 'paneRhythm.ts');
 const WORK_META_SPEC = join(UI_SRC, 'components', 'WorkTree', 'workMetaSpec.ts');
-const TIMELINE_RHYTHM = join(DESKTOP_SRC, 'features', 'workTreeModel', 'timelineRhythm.ts');
 
 const ROW_HEIGHTS: ReadonlyArray<number> = [24, 28, 32, 36, 40, 48];
 const SPACING_PX = 4;
@@ -34,18 +33,8 @@ describe('spacing grid', () => {
   it.each([
     ['paneRhythm.ts', PANE_RHYTHM],
     ['workMetaSpec.ts', WORK_META_SPEC],
-    ['timelineRhythm.ts', TIMELINE_RHYTHM],
   ])('keeps %s on whole 4px steps, with no half step', (_name, path) => {
     expect(halfSteps({ path })).toEqual([]);
-  });
-
-  it('sets every timeline row and band height on the row scale', () => {
-    const heights = [...source({ path: TIMELINE_RHYTHM }).matchAll(/\bheight: (\d+)/g)].map(
-      (match) => Number(match[1]),
-    );
-
-    expect(heights.length).toBeGreaterThan(0);
-    expect(heights.filter((height) => !ROW_HEIGHTS.includes(height))).toEqual([]);
   });
 
   it('names the property grid in the pane rhythm, on the scale', () => {

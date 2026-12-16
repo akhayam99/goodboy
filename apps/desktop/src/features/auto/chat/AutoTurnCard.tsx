@@ -13,6 +13,7 @@ import { agentsCardProgressOf } from './agentsCardProgressOf';
 import { AutoCardLead } from './AutoCardLead';
 import { AutoCardReply } from './AutoCardReply';
 import { autoCardHeadOf, type AutoCardHead } from './autoCardHeadOf';
+import { leadRunsOf } from './leadRunsOf';
 import { useAgentsTotal } from './hooks/useAgentsTotal';
 
 type Props = {
@@ -62,7 +63,11 @@ export const AutoTurnCard = ({
   );
   return (
     <AgentsCardLinkContext.Provider value={linkValue}>
-      <AgentsCardFrame label={head.name} role="group">
+      <AgentsCardFrame
+        label={head.name}
+        role="group"
+        dataAttributes={{ 'data-lead-runs': leadRunsOf({ delegations }) }}
+      >
         <AgentsCardHeader
           name={head.name}
           meta={head.meta}

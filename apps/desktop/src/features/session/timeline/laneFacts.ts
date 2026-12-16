@@ -47,17 +47,3 @@ export const laneRootOf = ({ entry }: EntryParams): string | null => {
   }
   return null;
 };
-
-export const contextPayloadOf = ({ entry }: EntryParams): SessionEventPayload | null => {
-  if (entry.kind === 'learning') {
-    return { added: 1 };
-  }
-  return entry.kind === 'event' && entry.event.kind === 'decisions_changed'
-    ? entry.event.payload
-    : null;
-};
-
-export const answeredCountOf = ({ entry }: EntryParams): number =>
-  entry.kind === 'question'
-    ? entry.questions.filter((question) => question.status === 'answered').length
-    : 0;

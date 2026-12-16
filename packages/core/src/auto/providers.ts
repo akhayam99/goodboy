@@ -5,6 +5,8 @@ export const AUTO_UNCONFINED_WRITER_PROVIDERS = [
   'cursor',
 ] as const satisfies ReadonlyArray<ProviderId>;
 
+const AUTO_GIT_CONFINED_PROVIDERS = ['anthropic'] as const satisfies ReadonlyArray<ProviderId>;
+
 export const AUTO_UNCONFINED_PROVIDERS = [
   'opencode',
   'openrouter',
@@ -28,10 +30,17 @@ type ChildRoleParams = {
 export const isAutoWriterUnconfined = ({ provider }: ProviderParams): boolean =>
   AUTO_UNCONFINED_WRITER_PROVIDERS.some((candidate) => candidate === provider);
 
-export const autoChildProviders = ({ role }: ChildRoleParams): ReadonlyArray<ProviderId> =>
-  isAutoWriterRole({ role })
+export const isAutoGitUnconfined = ({ provider }: ProviderParams): boolean =>
+  !AUTO_GIT_CONFINED_PROVIDERS.some((candidate) => candidate === provider);
+
+export const autoChildProviders = ({ role }: ChildRoleParams): ReadonlyArray<ProviderId> => {
+  if (role === 'git') {
+    return AUTO_OWN_PROVIDERS.filter((provider) => !isAutoGitUnconfined({ provider }));
+  }
+  return isAutoWriterRole({ role })
     ? AUTO_OWN_PROVIDERS.filter((provider) => !isAutoWriterUnconfined({ provider }))
     : AUTO_OWN_PROVIDERS;
+};
 
 type ChildProviderParams = ProviderParams & ChildRoleParams;
 

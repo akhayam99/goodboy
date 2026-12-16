@@ -66,6 +66,10 @@ describe('a permission answer continues the child that asked', () => {
 
     expect(outcome).toMatchObject({ kind: 'continued' });
     expect(world.state.ports.childTurns.at(-1)?.permissionOnceAllows).toEqual([GRANT]);
+    const rows = await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId });
+    const continued = rows.filter((row) => row.requestId.startsWith('continue-'));
+    expect(continued.length).toBeGreaterThan(0);
+    expect(continued.map((row) => row.spawnedByRunId)).toEqual(continued.map(() => null));
   });
 
   it('stops at the cap, and the Lead hears the same blocked return once', async () => {

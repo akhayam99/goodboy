@@ -115,7 +115,8 @@ type RowParams = {
 const rowText =
   ({ pattern }: RowParams) =>
   (_content: string, element: Element | null) =>
-    element?.hasAttribute('data-log-row') === true && pattern.test(element.textContent ?? '');
+    element?.matches('[data-spine-run], [data-spine-fact]') === true &&
+    pattern.test(element.textContent ?? '');
 
 const findRow = ({ pattern }: RowParams) => screen.findByText(rowText({ pattern }));
 
@@ -130,7 +131,8 @@ const renderActivity = () =>
     </ToastProvider>,
   );
 
-const runRowCount = (): number => document.querySelectorAll('[data-log-row]').length;
+const runRowCount = (): number =>
+  document.querySelectorAll('[data-spine-run], [data-spine-fact]').length;
 
 describe('the Activity page', () => {
   it('keeps the timeline rows of the log and adds the script runs read from work_events', async () => {
@@ -141,22 +143,12 @@ describe('the Activity page', () => {
     expect(runRowCount()).toBeGreaterThan(1);
   });
 
-  it('shows only script runs under Scripts and gives the rest back under All', async () => {
+  it('has no kind filter, the spine shows every kind together', async () => {
     renderActivity();
     await findRow({ pattern: SCRIPT_ROW });
-    const runs = runRowCount();
-    const kinds = screen.getByRole('combobox', { name: 'Show activity of one kind' });
 
-    fireEvent.click(kinds);
-    fireEvent.click(await screen.findByRole('option', { name: 'Scripts' }));
-
-    await waitFor(() => expect(runRowCount()).toBeLessThan(runs));
-    expect(queryRow({ pattern: SCRIPT_ROW })).not.toBeNull();
-
-    fireEvent.click(kinds);
-    fireEvent.click(await screen.findByRole('option', { name: 'All' }));
-
-    await waitFor(() => expect(runRowCount()).toBe(runs));
+    expect(screen.queryByRole('combobox', { name: 'Show activity of one kind' })).toBeNull();
+    expect(queryRow({ pattern: RELAY_ROW })).not.toBeNull();
   });
 
   it('filters by project through the mount id of each row', async () => {

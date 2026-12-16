@@ -22,10 +22,11 @@ const PR_WORDS: ReadonlySet<string> = new Set(['pr', 'pull', 'mr']);
 
 const ROLE_FIT_ROWS: ReadonlyArray<FitRow> = [
   {
-    role: 'rewriter',
+    role: 'git',
     scope: 'whole',
-    seen: 'regroups commits',
-    label: 'a rewriter',
+    seen: 'moves branches or rewrites history',
+    label: 'a git agent',
+    cue: 'Branch or history work',
     triggers: [
       {
         steps: [new Set(['regroup', 'regroups', 'regrouping', 'recluster', 'autosquash'])],
@@ -44,8 +45,35 @@ const ROLE_FIT_ROWS: ReadonlyArray<FitRow> = [
             'cleanup',
             'rewrite',
             'regroup',
+            'group',
           ]),
           new Set(['commit', 'commits', 'fixup', 'fixups']),
+        ],
+      },
+      { steps: [new Set(['force-push', 'force-pushes', 'force-pushing'])] },
+      { steps: [new Set(['force']), new Set(['push', 'pushes', 'pushing'])] },
+    ],
+  },
+  {
+    role: 'git',
+    scope: 'lead',
+    seen: 'moves branches or rewrites history',
+    label: 'a git agent',
+    triggers: [
+      { steps: [new Set(['rebase', 'rebases', 'rebasing', 'cherry-pick', 'cherry-picks'])] },
+      { steps: [new Set(['retarget', 'retargets', 'retargeting'])] },
+      {
+        steps: [
+          new Set(['change', 'move', 'switch', 'set', 'update', 'point']),
+          new Set(['base']),
+          new Set(['to', 'branch', 'of', 'from', 'for', 'onto']),
+        ],
+      },
+      {
+        steps: [
+          new Set(['delete', 'remove', 'drop', 'prune']),
+          new Set(['old', 'stale', 'merged', 'remote', 'origin']),
+          new Set(['branch', 'branches']),
         ],
       },
     ],

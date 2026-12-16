@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PaneDropRequest, PaneJudgement, PaneLanding } from '../pane/paneDropTarget';
+import { paneDragViewOf } from '../pane/paneDragViewOf';
 import { paneMarksOf } from '../pane/paneMarksOf';
 import { paneNearMarksOf } from '../pane/paneNearMarksOf';
 import { paneZoneAt } from '../pane/paneZoneAt';
@@ -71,6 +72,32 @@ describe('paneMarksOf', () => {
     const nearB = paneZoneAt({ cells: CELLS, seams: set.seams, x: 700, y: 200, previous: null });
     expect(inGap?.kind === 'edge' && `${inGap.anchorId}:${inGap.side}`).toBe('a:right');
     expect(nearB?.kind === 'edge' && `${nearB.anchorId}:${nearB.side}`).toBe('a:right');
+  });
+  it('hands the judge both cells of the gap, so the chip can name the two', () => {
+    const set = paneMarksOf({ cells: CELLS, id: 'c', judge: allowAll, landing: landingOf });
+    const view = paneDragViewOf({
+      id: 'c',
+      title: 'Acme',
+      x: 604,
+      y: 200,
+      cells: CELLS,
+      set,
+      previous: null,
+      isAll: false,
+      isDropping: false,
+      target: {
+        cells: () => CELLS,
+        stage: () => null,
+        judge: (request) => ({
+          isAllowed: true,
+          label: `${request.zone.kind}:${request.twinId ?? 'none'}`,
+        }),
+        landing: landingOf,
+        element: () => null,
+        onDrop: () => true,
+      },
+    });
+    expect(view.label).toBe('edge:b');
   });
 });
 

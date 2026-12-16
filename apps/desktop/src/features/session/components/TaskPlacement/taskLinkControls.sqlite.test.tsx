@@ -17,7 +17,7 @@ import { PutOnBranchPopover } from './PutOnBranchPopover';
 import { TASK_KIND } from '../../../actions/kinds/task';
 import type { ActionEnv } from '../../../actions/types';
 import { useTimelineOpen } from '../../hooks/useTimelineOpen';
-import type { TimelineStreamEntry } from '../../timeline/buildTimelineStream';
+import type { TimelineTopLevelEntry } from '../../timeline/buildTimelineGroups';
 import { listSessionEvents } from '@goodboy/db';
 import { storySqlite } from '../../../../store/storyHarness';
 import type { MountId, ProjectId } from '@goodboy/types';
@@ -128,7 +128,7 @@ const openRowMenu = () => {
   return screen.getByRole('menu', { name: 'Task actions' });
 };
 
-const unlinkEvent = async (): Promise<TimelineStreamEntry> => {
+const unlinkEvent = async (): Promise<TimelineTopLevelEntry> => {
   const event = (await listSessionEvents({ db: storySqlite(), sessionId: SESSION_ID })).find(
     (row) => row.kind === 'issue_unlinked',
   );
@@ -150,7 +150,7 @@ describe('task link controls', () => {
       </ToastProvider>,
     );
     const { result } = renderHook(() => useTimelineOpen({ sessionId: SESSION_ID }));
-    const entry: TimelineStreamEntry = {
+    const entry: TimelineTopLevelEntry = {
       kind: 'event',
       id: 'legacy-unlink',
       at: TASK.createdAt,

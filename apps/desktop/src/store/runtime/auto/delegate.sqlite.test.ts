@@ -343,7 +343,7 @@ describe('the delegate command', () => {
     });
   });
 
-  it('admits history work on an implementer while Auto cannot start a rewriter', async () => {
+  it('refuses history work on an implementer and names the git agent', async () => {
     const state = await setup();
     const outcome = await run(
       state,
@@ -359,9 +359,27 @@ describe('the delegate command', () => {
         ],
       }),
     );
+    expect(outcome).toMatchObject({ isOk: false });
+    expect(JSON.stringify(outcome)).toMatch(/git/i);
+  });
+
+  it('admits history work on the git agent', async () => {
+    const state = await setup();
+    const outcome = await run(
+      state,
+      delegateCommand({
+        children: [
+          {
+            role: 'git',
+            title: 'Regroup the branch history',
+            task: 'Regroup the commits of ledger-core into four clusters.',
+            reason: 'a history rewrite',
+            mount: 'mount-ledger-core',
+          },
+        ],
+      }),
+    );
     expect(outcome).toMatchObject({ isOk: true });
-    const rows = await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE });
-    expect(rows[0]?.request['roleFit']).toBeUndefined();
   });
 
   it('refuses an investigator asked for outputs only git gives', async () => {

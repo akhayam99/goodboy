@@ -96,8 +96,6 @@
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/FileVersionsPane/index.test.tsx": 1,
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/IntegrationPane/SlackTaskDetail.test.tsx": 1,
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/QuestionsPane.test.tsx": 1,
-  "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/TimelineStreamRow.test.tsx": 1,
-  "apps/desktop/src/features/session/hooks/useHoverMarkViewed/index.test.ts": 1,
   "apps/desktop/src/features/session/hooks/useRebaseAgent/index.test.ts": 1,
   "apps/desktop/src/features/session/hooks/useRebaseBranch/index.test.ts": 1,
   "apps/desktop/src/features/session/hooks/useSessionArchive/index.test.tsx": 1,

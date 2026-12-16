@@ -59,11 +59,11 @@ export const PaneDropGhost = () => {
     if (mark.bar === null || mark.zone.kind !== 'edge' || movedIds.has(mark.zone.anchorId)) {
       return [];
     }
+    if (mark.id === armedId && !isRefused) {
+      return [];
+    }
     const isSibling =
-      view.landing !== null &&
-      !mark.isSeam &&
-      mark.zone.anchorId === anchorId &&
-      mark.id !== armedId;
+      !isRefused && !mark.isSeam && mark.zone.anchorId === anchorId && mark.id !== armedId;
     return isSibling ? [] : [{ kind: 'edge', id: mark.id, side: mark.zone.side, rect: mark.bar }];
   });
   const marks: ReadonlyArray<DropMarkShape> = [

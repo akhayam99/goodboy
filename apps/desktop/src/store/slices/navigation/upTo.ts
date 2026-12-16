@@ -30,12 +30,13 @@ const isInsideSession = ({ from, to }: SessionParams): boolean =>
 
 const pushParentAsLeft = ({ get, to, parent }: ParentParams): void => {
   get().navigate({ to, drawer: parent.focus.drawer });
-  const { scroll, returnRows, runGroup } = parent.focus;
+  const { scroll, returnRows, runGroup, runView } = parent.focus;
   get().amendFocus({
     patch: {
       scroll,
       ...(returnRows !== undefined && { returnRows }),
       ...(runGroup !== undefined && { runGroup }),
+      ...(runView !== undefined && { runView }),
     },
   });
 };

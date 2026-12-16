@@ -9,9 +9,14 @@ export type DockGhostFold = {
   readonly into: string;
 };
 
+export type DockGhostPlace = {
+  readonly key: string;
+  readonly rect: DockRect;
+};
+
 export type DockGhost = {
   readonly rect: DockRect | null;
-  readonly folds: ReadonlyArray<DockGhostFold>;
+  readonly places?: ReadonlyArray<DockGhostPlace>;
 };
 
 type BoxesParams = {
@@ -22,7 +27,6 @@ type BoxesParams = {
 type Params = BoxesParams & {
   readonly dock: DockRect;
   readonly key: string;
-  readonly was: ReadonlyArray<DockGhostFold>;
 };
 
 export const dockFoldedOf = ({ boxes, groups }: BoxesParams): ReadonlyArray<DockGhostFold> =>
@@ -58,7 +62,7 @@ const ghostRowsOf = ({ boxes, height }: RowsParams): Rows | null => {
   return { top: first, bottom: Math.max(0, room - first) };
 };
 
-const rectOf = ({ boxes, dock, key, groups }: Omit<Params, 'was'>): DockRect | null => {
+const rectOf = ({ boxes, dock, key, groups }: Params): DockRect | null => {
   const rows = ghostRowsOf({ boxes, height: dock.height });
   let x = dock.x;
   for (const box of boxes) {
@@ -82,10 +86,12 @@ const rectOf = ({ boxes, dock, key, groups }: Omit<Params, 'was'>): DockRect | n
   return null;
 };
 
-export const dockGhostOf = ({ boxes, dock, key, groups, was }: Params): DockGhost => {
-  const known = new Set(was.map((fold) => `${fold.key}>${fold.into}`));
-  return {
-    rect: rectOf({ boxes, dock, key, groups }),
-    folds: dockFoldedOf({ boxes, groups }).filter((fold) => !known.has(`${fold.key}>${fold.into}`)),
-  };
-};
+export const dockGhostOf = ({ boxes, dock, key, groups }: Params): DockGhost => ({
+  rect: rectOf({ boxes, dock, key, groups }),
+  places: boxes.flatMap((box) =>
+    box.panes.flatMap((pane): ReadonlyArray<DockGhostPlace> => {
+      const rect = rectOf({ boxes, dock, key: pane.key, groups });
+      return rect === null ? [] : [{ key: pane.key, rect }];
+    }),
+  ),
+});

@@ -217,4 +217,12 @@ describe('pane zones', () => {
     expect(held).toBe(previous);
     expect(left?.kind).toBe('swap');
   });
+
+  it('leaves the middle for an edge band of the same cell', () => {
+    const previous = at({ x: 400, y: 300 });
+    const right = paneZoneAt({ cells, seams: [], x: 760, y: 300, previous });
+    const held = paneZoneAt({ cells, seams: [], x: 800 - 160 + 4, y: 300, previous });
+    expect(right?.kind === 'edge' && right.side).toBe('right');
+    expect(held).toBe(previous);
+  });
 });

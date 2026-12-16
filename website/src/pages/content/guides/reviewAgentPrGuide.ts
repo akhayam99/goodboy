@@ -6,15 +6,15 @@ import type { Guide } from '../Guide';
 export const REVIEW_AGENT_PR_GUIDE = {
   path: SITE.guides.reviewPrs,
   published: '2026-12-04',
-  updated: '2026-12-12',
-  title: 'How to review AI-generated pull requests: a checklist',
+  updated: '2026-12-16',
+  title: 'How to review AI-generated pull requests with agents',
   navLabel: GUIDE_NAV.reviewPrs,
   description:
-    'A checklist for reviewing a pull request written by a coding agent you supervised: scope, plan, failure modes, checks, and turning comments into commits.',
+    'Review a pull request written by a coding agent: a second agent does the first pass, then you check scope, plan, six failure modes and the checks.',
   summary:
-    'Check scope first, read the plan, hunt the usual failures and loop comments into commits.',
+    'Let a second agent do the first pass, then check scope, plan, the usual failures and the checks yourself.',
   definition:
-    'Reviewing an AI-generated pull request means checking the diff against the goal you gave the agent, not only reading the code. You know the plan, the decisions and the checks the agent ran, so you review the gap between what you asked for and what landed.',
+    'Reviewing an AI-generated pull request means checking the diff against the goal you gave the agent, not only reading the code. A second agent can do the first pass and find what a machine can prove, such as a call that does not exist. You review the gap between what you asked for and what landed.',
   sections: [
     {
       id: 'scope',
@@ -30,6 +30,33 @@ export const REVIEW_AGENT_PR_GUIDE = {
       heading: 'Read the plan and decisions before the diff',
       paragraphs: [
         'You supervised this agent, so you have more than the diff: the goal, the plan you approved and the decisions you made along the way. Read them first, then review the code as a check of that plan.',
+      ],
+    },
+    {
+      id: 'agent-first-pass',
+      heading: 'Let a second agent do the first pass',
+      paragraphs: [
+        "An agent is a good first reviewer of another agent's pull request on three conditions: it is a fresh session that never saw the code being written, it has the same brief the author had, and ideally it runs on a different model. A reviewer that shares the author's history shares its blind spots.",
+        'Ask for findings, not opinions. Each finding names a file and a line, says what breaks and says how to prove it: a failing test, a command or an input. Drop the findings that come without proof, and drop style notes your linter already covers.',
+        'The first pass is good at facts it can check: a call that does not exist, a test that cannot fail, an endpoint without the permission check the others have. It is weak at the question only you can answer, which is whether this is the change you wanted.',
+      ],
+      steps: [
+        {
+          text: 'Save the diff of the pull request to a file.',
+          command: 'gh pr diff 42 > pr-42.diff',
+        },
+        {
+          text: 'Open a new session, on a different model if you can, and give it the goal, the plan you approved and the diff. Leave out the transcript of the session that wrote the code.',
+        },
+        {
+          text: 'Ask for findings only: file, line, what breaks and how to prove it.',
+        },
+        {
+          text: 'Check each finding yourself by running the test or the command it gives. Keep the ones that hold and send them back to the author agent.',
+        },
+        {
+          text: 'Then work through the checklist below. The agent pass makes your review shorter. It does not replace it.',
+        },
       ],
     },
     {
@@ -143,7 +170,12 @@ export const REVIEW_AGENT_PR_GUIDE = {
       {
         question: "Should I let an agent review another agent's pull request?",
         answer:
-          "It's a useful first pass if the reviewer is a fresh session that hasn't seen how the code was written, ideally on a different model. It doesn't replace your read, because you hold the goal and the decisions.",
+          "Yes, as the first pass. Use a fresh session that hasn't seen how the code was written, give it the goal and the plan, and ask for findings it can prove. It doesn't replace your read, because you hold the goal and the decisions.",
+      },
+      {
+        question: 'What should I tell the reviewing agent?',
+        answer:
+          'The goal, the plan you approved and the diff, and nothing about how the author got there. Ask for a list of findings, each with a file, a line, what breaks and a way to prove it, and tell it to skip style.',
       },
       {
         question: 'How big should an agent pull request be?',

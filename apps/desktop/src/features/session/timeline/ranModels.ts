@@ -1,11 +1,4 @@
-import type {
-  AgentId,
-  AgentTurnSpanEndReason,
-  EffortLevel,
-  MeasuredTurnSpan,
-  ProviderId,
-} from '@goodboy/types';
-import { modelLineOf } from '../../providers/modelLine/modelLineOf';
+import type { AgentTurnSpanEndReason, EffortLevel, ProviderId } from '@goodboy/types';
 
 export type RanModel = {
   readonly key: string;
@@ -22,86 +15,6 @@ export type ModelsSummary = {
   readonly name: string;
   readonly detail: string | null;
   readonly providers: ReadonlyArray<ProviderId>;
-};
-
-export type AgentModels = {
-  readonly models: ReadonlyArray<RanModel>;
-  readonly isPlanned: boolean;
-};
-
-type RouteParams = {
-  readonly provider: string | null;
-  readonly model: string | null;
-  readonly effort: string | null;
-};
-
-type Route = Pick<RanModel, 'key' | 'provider' | 'name' | 'effort'> &
-  Required<Pick<RanModel, 'effortLevel' | 'effortLevels'>>;
-
-const routeOf = ({ provider, model, effort }: RouteParams): Route | null => {
-  const line = modelLineOf({ provider, model, effort });
-  if (line === null) {
-    return null;
-  }
-  return {
-    key: `${line.provider ?? provider ?? ''}:${line.isUnknown ? (line.rawId ?? '') : line.name}`,
-    provider: line.provider,
-    name: line.name,
-    effort: line.effort,
-    effortLevel: line.effortLevel,
-    effortLevels: line.effortLevels,
-  };
-};
-
-type AgentParams = {
-  readonly spans: ReadonlyArray<MeasuredTurnSpan>;
-  readonly agentId: AgentId;
-  readonly routing: RouteParams | null;
-  readonly isRoutingPlanned: boolean;
-  readonly isLive: boolean;
-};
-
-export const agentRanModels = ({
-  spans,
-  agentId,
-  routing,
-  isRoutingPlanned,
-  isLive,
-}: AgentParams): AgentModels => {
-  const own = spans
-    .filter((span) => span.agentId === agentId)
-    .sort((left, right) => left.startedAtMs - right.startedAtMs);
-  const ran: Array<RanModel> = [];
-  for (const span of own) {
-    const route = routeOf(span);
-    if (route === null) {
-      continue;
-    }
-    const next: RanModel = { ...route, endReason: span.endReason, endedAtMs: span.endedAtMs };
-    const last = ran[ran.length - 1];
-    if (last !== undefined && last.key === route.key) {
-      ran[ran.length - 1] = next;
-      continue;
-    }
-    ran.push(next);
-  }
-  const current = routing === null ? null : routeOf(routing);
-  if (current === null) {
-    return { models: ran, isPlanned: false };
-  }
-  const running: RanModel = { ...current, endReason: null, endedAtMs: null };
-  if (ran.length === 0) {
-    return { models: [running], isPlanned: isRoutingPlanned };
-  }
-  if (!isLive) {
-    return { models: ran, isPlanned: false };
-  }
-  const last = ran[ran.length - 1];
-  if (last !== undefined && last.key === current.key) {
-    ran[ran.length - 1] = running;
-    return { models: ran, isPlanned: false };
-  }
-  return { models: [...ran, running], isPlanned: false };
 };
 
 type SummaryModel = Pick<RanModel, 'key' | 'provider' | 'name'> & {

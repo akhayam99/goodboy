@@ -1,0 +1,108 @@
+import { useMemo } from 'react';
+import type { Session, SessionProjectMount, TelemetryRecord } from '@goodboy/types';
+import { useAppStore, useSessionOpenQuestions } from '../../../../../../store';
+import { useDayClock } from '../../../../../../shared/hooks/useDayClock';
+import { useSessionRunHistory } from '../../../../../../shared/hooks/useSessionRunHistory';
+import { agentSpendById } from '../../../../../../shared/utils/agentSpendById';
+import type { TimelineTopLevelEntry } from '../../../../timeline/buildTimelineGroups';
+import { childQuestionEntriesOf } from '../../../../timeline/childQuestionEntriesOf';
+import { entriesOfView } from '../../../../timeline/activityView';
+import { sessionSpineOf } from '../../../../timeline/sessionSpineOf';
+import type { SpineItem } from '../../../../timeline/sessionSpineTypes';
+import { spineViewOf, type SpineView } from '../../../../timeline/spineViewOf';
+import { useSessionWorkModel } from '../../../useSessionWorkModel';
+
+const NO_TELEMETRY: ReadonlyArray<TelemetryRecord> = [];
+
+type Params = {
+  readonly session: Session;
+  readonly mounts: ReadonlyArray<SessionProjectMount>;
+  readonly query: string;
+  readonly mountIds: ReadonlySet<string>;
+  readonly focusAgentId: string | null;
+  readonly extraEntries: ReadonlyArray<TimelineTopLevelEntry>;
+};
+
+export type ActivitySpineModel = {
+  readonly isLoaded: boolean;
+  readonly all: ReadonlyArray<SpineItem>;
+  readonly view: SpineView;
+};
+
+export const useActivitySpine = ({
+  session,
+  mounts,
+  query,
+  mountIds,
+  focusAgentId,
+  extraEntries,
+}: Params): ActivitySpineModel => {
+  const sessionId = session.id;
+  const work = useSessionWorkModel({ session });
+  const openQuestions = useSessionOpenQuestions(sessionId);
+  const telemetry = useAppStore((s) => s.sessionTelemetry[sessionId] ?? NO_TELEMETRY);
+  const agentRunHistory = useSessionRunHistory({ sessionId });
+  const now = useDayClock();
+  const { agents, events, liveAgentIds, settledStopIds } = work;
+  const spendByAgentId = useMemo(
+    () => agentSpendById({ records: telemetry, agents, agentRunHistory }),
+    [agentRunHistory, agents, telemetry],
+  );
+  const inView = useMemo(
+    () => [
+      ...entriesOfView({
+        entries: extraEntries.length === 0 ? work.entries : [...work.entries, ...extraEntries],
+        events,
+        view: 'all',
+        liveAgentIds,
+        settledStopIds,
+      }),
+      ...childQuestionEntriesOf({ views: work.autoTrees, questions: openQuestions }),
+    ],
+    [
+      events,
+      extraEntries,
+      liveAgentIds,
+      openQuestions,
+      settledStopIds,
+      work.autoTrees,
+      work.entries,
+    ],
+  );
+  const all = useMemo(
+    () =>
+      sessionSpineOf({
+        entries: inView,
+        autoViews: work.autoTrees,
+        agents,
+        turnByAgentId: work.turnByAgentId,
+        openQuestions,
+        spendByAgentId,
+        resolveFactsByAgentId: work.resolveFactsByAgentId,
+        jobFactsByAgentId: work.jobFactsByAgentId,
+        autoFactsByAgentId: work.autoFactsByAgentId,
+        unreadAgentIds: work.unreadAgentIds,
+        mounts,
+        now,
+      }),
+    [
+      agents,
+      inView,
+      mounts,
+      now,
+      openQuestions,
+      spendByAgentId,
+      work.autoFactsByAgentId,
+      work.autoTrees,
+      work.jobFactsByAgentId,
+      work.resolveFactsByAgentId,
+      work.turnByAgentId,
+      work.unreadAgentIds,
+    ],
+  );
+  const view = useMemo(
+    () => spineViewOf({ items: all, query, mountIds, focusAgentId, now }),
+    [all, focusAgentId, mountIds, now, query],
+  );
+  return { isLoaded: work.isLoaded, all, view };
+};

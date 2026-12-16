@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { hostActionKeyOf, hostActionsOf } from './hostActions';
+import {
+  hostActionKeyOf,
+  hostActionLabelOf,
+  hostActionMarkerOf,
+  hostActionsOf,
+} from './hostActions';
 
 const TEXT = [
   '<<pr-comment>>The ledger export is ready for review.<</pr-comment>>',
@@ -30,6 +35,62 @@ describe('hostActionsOf', () => {
   });
 });
 
+describe('hostActionsOf on the branch actions', () => {
+  it('reads a retarget and a remote branch delete with their names', () => {
+    expect(
+      hostActionsOf({
+        text: '<<pr-retarget base="main">><</pr-retarget>>\n<<branch-delete name="ak/old-ledger">><</branch-delete>>',
+      }),
+    ).toEqual([
+      { kind: 'retarget', base: 'main' },
+      { kind: 'deleteBranch', name: 'ak/old-ledger' },
+    ]);
+  });
+
+  it.each([
+    '<<pr-retarget>><</pr-retarget>>',
+    '<<pr-retarget base="">><</pr-retarget>>',
+    '<<pr-retarget base="../main">><</pr-retarget>>',
+    '<<pr-retarget base="-main">><</pr-retarget>>',
+    '<<branch-delete name="feat x">><</branch-delete>>',
+    '<<branch-delete name="x.lock">><</branch-delete>>',
+    '<<branch-delete name="a//b">><</branch-delete>>',
+    '<<branch-delete>><</branch-delete>>',
+    '<<branch-delete name="old">>',
+  ])('drops %s', (text) => {
+    expect(hostActionsOf({ text })).toEqual([]);
+  });
+
+  it('keys a retarget and a delete by tree, kind and branch', () => {
+    const retarget = { kind: 'retarget', base: 'main' } as const;
+    const key = hostActionKeyOf({ treeId: 'tree-1', action: retarget });
+    expect(key).toBe(hostActionKeyOf({ treeId: 'tree-1', action: { ...retarget } }));
+    expect(
+      hostActionKeyOf({ treeId: 'tree-1', action: { kind: 'retarget', base: 'dev' } }),
+    ).not.toBe(key);
+    expect(hostActionKeyOf({ treeId: 'tree-2', action: retarget })).not.toBe(key);
+    expect(
+      hostActionKeyOf({ treeId: 'tree-1', action: { kind: 'deleteBranch', name: 'main' } }),
+    ).not.toBe(key);
+    expect(hostActionMarkerOf({ key })).toBe(`<!-- goodboy-action:${key} -->`);
+  });
+
+  it('labels both in the words the Lead reads', () => {
+    expect(hostActionLabelOf({ action: { kind: 'retarget', base: 'main' } })).toBe(
+      'change the base of the pull request to main',
+    );
+    expect(hostActionLabelOf({ action: { kind: 'deleteBranch', name: 'ak/old' } })).toBe(
+      'delete the remote branch ak/old',
+    );
+  });
+
+  it('keeps the keys of the older actions as they were', () => {
+    expect(hostActionKeyOf({ treeId: 'tree-1', action: { kind: 'comment', body: 'Ready.' } })).toBe(
+      hostActionKeyOf({ treeId: 'tree-1', action: { kind: 'comment', body: 'Ready.' } }),
+    );
+  });
+});
+
 describe('hostActionsOf on hostile input', () => {
   const REPEATS = 50_000;
 
@@ -38,6 +99,8 @@ describe('hostActionsOf on hostile input', () => {
     ['unclosed replies', '<<thread-reply id="PRRT_a">>a'.repeat(REPEATS)],
     ['open markers with long attributes', `<<pr-comment ${'a="b" '.repeat(REPEATS)}`],
     ['bare openers', '<<'.repeat(REPEATS)],
+    ['unclosed retargets', '<<pr-retarget base="main">>'.repeat(REPEATS)],
+    ['unclosed deletes', '<<branch-delete name="old">>'.repeat(REPEATS)],
   ])('reads %s in linear time', (_name, text) => {
     expect(hostActionsOf({ text })).toEqual([]);
   });

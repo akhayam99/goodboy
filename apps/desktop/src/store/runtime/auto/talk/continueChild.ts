@@ -446,6 +446,7 @@ export const continueChild = async ({
           reviseOf: null,
           baseRevision: null,
           isAdopted: false,
+          spawnedByRunId: null,
           deadlineAt: input.deadlineAt,
           nowMs,
         },

@@ -8,15 +8,23 @@ type Props = {
   readonly title: ReactNode;
   readonly badge: ReactNode;
   readonly actions: ReactNode;
+  readonly address?: ReactNode;
   readonly origin?: ReactNode;
 };
 
-export const AgentPageHead = ({ agent, title, badge, actions, origin }: Props) => (
+export const AgentPageHead = ({ agent, title, badge, actions, address, origin }: Props) => (
   <PaneTitleRow
     rowTestId="agent-header-title-row"
     title={title}
     badge={badge}
-    meta={<SessionHeadMeta branch={agent.branch} model={agent.modelOverride} origin={origin} />}
+    meta={
+      <SessionHeadMeta
+        address={address}
+        branch={agent.branch}
+        model={agent.modelOverride}
+        origin={origin}
+      />
+    }
     actions={actions}
   />
 );

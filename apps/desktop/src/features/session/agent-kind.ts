@@ -4,6 +4,7 @@ import { presentationKeyForRole, ROLE_REGISTRY, SELECTABLE_AGENT_ROLES } from '@
 import { PLAN_KIT_GUIDE, REPORT_KIT_GUIDE, WIREFRAME_SCHEMA_BRIEF } from '@goodboy/core/artifacts';
 import { classifyFirstTurn, type AgentKindLabel } from '@goodboy/core/first-turn-classifier';
 import {
+  ArrowRightLeft,
   BookOpen,
   Bot,
   BugPlay,
@@ -23,6 +24,7 @@ import { CONCEPT_ICONS } from '../../shared/components/conceptIcons';
 import { NAMES } from '../../shared/utils/names';
 import { kindAutoContext } from './kindAutoContext';
 import { agentTintOf, type AgentTint } from './agentKindTone';
+import { inferAgentKindFromName } from './inferAgentKindFromName';
 import type {
   Agent,
   AgentEffort,
@@ -274,6 +276,15 @@ export const AGENT_KIND_META: Record<
     persona: 'patches',
     expectedOutput: 'one local commit with the fix',
   },
+  git: {
+    label: 'Git',
+    noun: 'Git',
+    firstMessagePrompt: null,
+    pluralLabel: 'git agents',
+    hint: 'Rewrites history and moves branches',
+    persona: 'patches',
+    expectedOutput: 'the new commit list, and the host changes the app made',
+  },
 };
 
 export type AgentKindPaletteEntry = AgentTint & {
@@ -356,6 +367,11 @@ export const AGENT_KIND_PALETTE: Record<AgentKind, AgentKindPaletteEntry> = {
     ...agentTintOf({ kind: 'ci-fixer' }),
     label: AGENT_KIND_META['ci-fixer'].noun,
     icon: Wrench,
+  },
+  git: {
+    ...agentTintOf({ kind: 'git' }),
+    label: AGENT_KIND_META.git.noun,
+    icon: ArrowRightLeft,
   },
   auto: {
     ...agentTintOf({ kind: 'auto' }),
@@ -463,6 +479,7 @@ export const KIND_TO_ROLE: Record<AgentKind, AgentRole> = {
   scribe: 'scribe',
   'ci-debugger': 'ci-debugger',
   'ci-fixer': 'ci-fixer',
+  git: 'git',
   auto: 'auto',
   generic: 'custom',
 };
@@ -613,6 +630,14 @@ const BASE_KIND_DEFAULTS: Record<Exclude<AgentKind, CiKind>, KindDefaults> = {
       'titles and subjects are imperative, sentence case, at most 72 characters, no trailing period. a body says what changed and why in a few short lines a reviewer reads in one pass, follows the project template when there is one, and never lists files one by one.',
     ].join('\n\n'),
   },
+  git: {
+    visible: false,
+    systemPrompt: [
+      'you are the git agent. you move branches and history in this repository: rebase onto the base, squash or group commits, reword, cherry-pick, and say what to change on the host. you never edit file contents: a conflict that needs real code goes back to the lead for an implementer.',
+      'ALLOWED: reading, `git log`, `git show`, `git diff`, `git status`, `git add`, `git commit` (also `--amend`), `git rebase` (never interactive), `git reset`, `git cherry-pick`, `git restore`, `git switch`. FORBIDDEN: editing or writing any file, `git push` in any form, `gh pr edit`, `gh api` writes, `--no-verify`, merging a pull request.',
+      'the app pushes your commits when the lead asked for it, with a backup and the user\'s confirmation for a force push. to change the base of the open pull request, write `<<pr-retarget base="main">><</pr-retarget>>` on its own line. to delete a remote branch, write `<<branch-delete name="old-branch">><</branch-delete>>` on its own line: the user is asked first, and it is refused while an open pull request uses the branch, so retarget first. the app performs both and never guesses a branch you did not name.',
+    ].join('\n\n'),
+  },
 };
 
 export const AGENT_KIND_DEFAULTS: Record<AgentKind, KindDefaults> = {
@@ -627,42 +652,6 @@ export const AGENT_KIND_DEFAULTS: Record<AgentKind, KindDefaults> = {
     systemPrompt:
       'you are the CI fixer. a check failed on a pull request, the CI debugger proposed a fix and the kickoff holds it. apply that fix on this branch and commit it. ALLOWED: reading and editing the files the fix names, running the failing command and the related tests, staging and committing on this branch. FORBIDDEN: pushing, creating or switching branches, refactoring beyond the fix, creating plans, writing documentation. when the fix does not work, say why and stop instead of widening it. nobody answers while you work, so never ask for permission to edit or to commit. the owner pushes the commit.',
   },
-};
-
-type InferAgentKindFromNameParams = {
-  readonly name: string;
-};
-
-const inferAgentKindFromName = ({ name }: InferAgentKindFromNameParams): AgentKind => {
-  const lower = name.toLowerCase();
-  if (/^resolve\b|: resolve|resolve(?:r|s|d)?\b/.test(lower)) {
-    return 'resolver';
-  }
-  if (/pr[- ]review/.test(lower)) {
-    return 'pr-reviewer';
-  }
-  if (/scout|explor|survey|map/.test(lower)) {
-    return 'scout';
-  }
-  if (/plan|design|spec/.test(lower)) {
-    return 'planner';
-  }
-  if (/impl|build|develop|code|feature|refactor/.test(lower)) {
-    return 'implementer';
-  }
-  if (/debug|diagno|fix|repro|investig/.test(lower)) {
-    return 'debugger';
-  }
-  if (/test|qa/.test(lower)) {
-    return 'tester';
-  }
-  if (/review|verify|check|audit/.test(lower)) {
-    return 'reviewer';
-  }
-  if (/doc|readme|changelog/.test(lower)) {
-    return 'docs';
-  }
-  return 'generic';
 };
 
 type ClassifyAgentParams = {

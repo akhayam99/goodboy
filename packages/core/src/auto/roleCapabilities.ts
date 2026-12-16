@@ -10,6 +10,8 @@ export const AUTO_CAPABILITIES = [
   'pushBranch',
   'writeToHost',
   'merge',
+  'retargetPullRequest',
+  'deleteRemoteBranch',
 ] as const;
 
 export type AutoCapability = (typeof AUTO_CAPABILITIES)[number];
@@ -35,6 +37,7 @@ export const AUTO_ROLE_CAPABILITIES = {
   scribe: [...READ_WITH_COMMANDS, 'writeToHost'],
   'ci-fixer': WRITER,
   rewriter: WRITER,
+  git: [...READ_WITH_COMMANDS, 'commit', 'pushBranch', 'retargetPullRequest', 'deleteRemoteBranch'],
 } as const satisfies Readonly<Record<AutoDelegationRole, ReadonlyArray<AutoCapability>>>;
 
 export const AUTO_CAPABILITY_SUMMARY = {
@@ -48,6 +51,9 @@ export const AUTO_CAPABILITY_SUMMARY = {
   pushBranch: 'push the branch, only through your push block, never git push',
   writeToHost: 'write pull request text, comments and thread replies, which the app publishes',
   merge: 'merge a pull request',
+  retargetPullRequest: 'change the base of the open pull request, through your marked action',
+  deleteRemoteBranch:
+    'delete a remote branch, through your marked action, after the user allows it',
 } as const satisfies Readonly<Record<AutoCapability, string>>;
 
 type RoleParams = {
@@ -79,10 +85,16 @@ export const AUTO_READ_GIT_VERBS: ReadonlyArray<string> = [
   'ls-remote',
 ];
 
-const PROMPT_SKIPPED: ReadonlyArray<AutoCapability> = ['readFiles', 'search', 'merge'];
+const PROMPT_SKIPPED: ReadonlyArray<AutoCapability> = [
+  'readFiles',
+  'search',
+  'merge',
+  'retargetPullRequest',
+  'deleteRemoteBranch',
+];
 
 const PROMPT_GLOSS: Readonly<Partial<Record<AutoCapability, string>>> = {
-  readCommands: ' (git reads, gh pr view/diff, gh api GET)',
+  readCommands: ' (git reads, gh pr view, gh api GET)',
 };
 
 export const roleCapabilityLinesOf = (): ReadonlyArray<string> => {

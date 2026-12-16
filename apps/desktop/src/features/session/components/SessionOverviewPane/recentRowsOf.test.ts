@@ -1,35 +1,41 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { gAgent, gDelegation, gRootAgent, gView, AT } from '../../../auto/testing/runGraphFixtures';
+import { agentEntryOf, eventEntryOf, spineOfFixture } from '../../testing/spineFixtures';
 import { recentRowsOf } from './recentRowsOf';
 
-type StreamItem = Readonly<{
-  id: string;
-  kind: string;
-}>;
+const view = gView({
+  delegations: [gDelegation({ key: 'a', at: AT + 1_000 })],
+  messageTimes: [AT],
+});
 
-const STREAM: ReadonlyArray<StreamItem> = [
-  { id: 'now', kind: 'now' },
-  { id: 'today', kind: 'day' },
-  { id: 'ledger-core', kind: 'row' },
-  { id: 'more', kind: 'more' },
-  { id: 'payments-api', kind: 'row' },
-  { id: 'yesterday', kind: 'day' },
-  { id: 'notify-relay', kind: 'row' },
-  { id: 'acme', kind: 'row' },
-];
+const items = spineOfFixture({
+  entries: [
+    agentEntryOf({ agent: gRootAgent(), kind: 'auto' }),
+    eventEntryOf({ id: 'ledger-core', kind: 'pr_created', atMs: AT + 5_000 }),
+    eventEntryOf({ id: 'payments-api', kind: 'pr_created', atMs: AT + 6_000 }),
+    eventEntryOf({ id: 'notify-relay', kind: 'pr_created', atMs: AT + 7_000 }),
+  ],
+  views: [view],
+  agents: [gRootAgent(), gAgent({ key: 'a' })],
+});
 
 describe('recentRowsOf', () => {
-  it('keeps the stream index of each row so its rail geometry lines up', () => {
-    expect(
-      recentRowsOf({ items: STREAM, limit: 3 }).map(({ item, index }) => [item.id, index]),
-    ).toEqual([
-      ['ledger-core', 2],
-      ['payments-api', 4],
-      ['notify-relay', 6],
-    ]);
+  it('keeps the newest top-level rows and shuts every lane', () => {
+    const rows = recentRowsOf({ items, limit: 3 });
+
+    expect(rows).toHaveLength(3);
+    expect(rows.every((row) => row.kind !== 'run' || row.events.length === 0)).toBe(true);
+    expect(rows.every((row) => row.kind !== 'run' || !row.isOpenByDefault)).toBe(true);
   });
 
-  it('returns nothing for a stream without rows', () => {
-    expect(recentRowsOf({ items: STREAM.slice(0, 2), limit: 3 })).toEqual([]);
+  it('draws the rows in the order of the spine', () => {
+    const top = items.filter((item) => item.kind !== 'day').map((item) => item.id);
+
+    expect(recentRowsOf({ items, limit: 3 }).map((row) => row.id)).toEqual(top.slice(0, 3));
+  });
+
+  it('returns nothing for a spine without rows', () => {
+    expect(recentRowsOf({ items: [], limit: 3 })).toEqual([]);
   });
 });

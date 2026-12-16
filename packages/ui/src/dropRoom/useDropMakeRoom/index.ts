@@ -30,13 +30,24 @@ type PutBackParams = {
   readonly isHandedOff: boolean;
 };
 
+type SamePxParams = {
+  readonly stored: string;
+  readonly applied: string;
+};
+
+const ROUNDING_PX = 0.5;
+
+const isSamePx = ({ stored, applied }: SamePxParams): boolean =>
+  stored === applied ||
+  Math.abs(Number.parseFloat(stored) - Number.parseFloat(applied)) < ROUNDING_PX;
+
 const putBack = ({ element, entry, isInstant, isHandedOff }: PutBackParams): void => {
   const applied = isHandedOff ? null : entry.applied;
   element.style.transform = entry.transform;
-  if (applied !== null && element.style.width === applied.width) {
+  if (applied !== null && isSamePx({ stored: element.style.width, applied: applied.width })) {
     element.style.width = entry.width;
   }
-  if (applied !== null && element.style.height === applied.height) {
+  if (applied !== null && isSamePx({ stored: element.style.height, applied: applied.height })) {
     element.style.height = entry.height;
   }
   if (isInstant || prefersReducedMotion()) {

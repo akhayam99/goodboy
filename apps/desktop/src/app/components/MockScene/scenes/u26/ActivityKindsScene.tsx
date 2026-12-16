@@ -5,6 +5,7 @@ import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../store';
 import { LogPane } from '../../../../../features/session/central/log/LogPane';
 import { ScenePlacesRail } from '../ScenePlacesRail';
+import { seedActivityAutoRun } from '../activity/seedActivityAutoRun';
 import { SESSION, SESSION_ID, seedActivityRunScene } from '../activityRunSeed';
 
 const AUTO_AGENT_ID: AgentId = JSON.parse(JSON.stringify('mock-u26-auto-agent'));
@@ -31,6 +32,7 @@ const autoAgentOf = ({ from }: AutoParams): Agent => {
 
 const seedKinds = () => {
   seedActivityRunScene();
+  seedActivityAutoRun({ sessionId: SESSION_ID, hasQuestion: false });
   useAppStore.setState((state) => {
     const agents = state.sessionPhaseRuns[SESSION_ID] ?? [];
     const first = agents[0];

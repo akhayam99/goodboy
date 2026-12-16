@@ -179,8 +179,8 @@ none: its tabs are the head's.
   2. While dragging, `DockDropGhost` draws one landing at the exact rect of the result (`dockGhostOf`), a
      thin edge bar for every other live place (one bar per landing: two targets with the same
      result share one bar), and makes room: the panes
-     the landing overlaps move and shrink aside through `useDockPaneRoom` (`dropRoomOf` over the pane
-     rects taken at the lift, applied by `useDropMakeRoom`), and are put back on Esc or when the pointer moves off. No menu, the page
+     the landing overlaps move and shrink aside through `useDockPaneRoom` (`dockRoomsOf` over the places of `dockGhostOf`, else `dropRoomOf`, over the pane
+     rects taken at the lift, applied by `useDropMakeRoom`; a tab join moves nothing), and are put back on Esc or when the pointer moves off. No menu, the page
      is not dimmed. The pointer decides the
      target (`dockZoneAt`, the highest layer wins). Every panel has the same five zones as a
      session on the stage: four edge bands that split on that side (a quarter of the side, 56 to 160 px,
@@ -195,8 +195,10 @@ none: its tabs are the head's.
      start, so the preview never feeds back into the hit areas, and a target takes 80 ms of hover
      before the room opens. Only the bars near the pointer are drawn: those of the panel under it and
      those within 160 px, at most four, and all of them when three or fewer are live or the lift is
-     from the keyboard (`dropQuietIdsOf`). The outline of a merge is the target panel itself, and the
-     merge keeps the tabs the solver had folded into it (`keeps` on the `tab` target). Rail buttons
+     from the keyboard (`dropQuietIdsOf`). A merge draws no landing over the panel: an insert line
+     after the last tab of its head and a washed head (`dockTabInsertOf`), or the target inset by 4 px
+     while Option swaps. The merge keeps the tabs the solver had folded into it (`keeps` on the `tab`
+     target). Rail buttons
      and cards dragged to the dock use the same zones. The overlay redraws from a
      small store at most once a frame (`dockDragStore`), so panels render only at drag start and end.
      One live region (`DropLiveRegion`, `data-drop-live`, fed by `dropLiveStore`) keeps the words for a

@@ -230,6 +230,7 @@ export {
   isAutoChildProvider,
   isAutoProviderResuming,
   isAutoOwnProvider,
+  isAutoGitUnconfined,
   isAutoWriterUnconfined,
 } from './providers';
 
@@ -565,6 +566,7 @@ export {
   type HostAction,
   type HostActionOutcome,
 } from './hostActions';
+export { isHostBranchName } from './isHostBranchName';
 export {
   autoNeedRefusalOf,
   canAutoRoleRunCommands,

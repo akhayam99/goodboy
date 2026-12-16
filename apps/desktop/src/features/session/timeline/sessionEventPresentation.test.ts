@@ -2,18 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionEvent, SessionEventKind, SessionEventPayload } from '@goodboy/types';
 import { SESSION_EVENT_KINDS } from '@goodboy/types';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
-import { PULL_REQUEST_PRESENTATION } from '../../../shared/utils/pullRequestPresentation';
 import {
   decisionDiff,
   isEmptyDecisionDiff,
   segmentsToText,
-  sessionEventEmphasis,
-  sessionEventGlyph,
   sessionEventLabel,
   sessionEventProjectRunLabel,
   sessionEventSecondary,
-  decisionCountsText,
 } from './sessionEventPresentation';
 
 type MakeParams = {
@@ -122,7 +117,6 @@ describe('sessionEventLabel as text', () => {
         segments: sessionEventLabel({ event: event({ kind: 'workflow_closed', payload }) }),
       }),
     ).toBe('Closed Add rate limiting by you');
-    expect(sessionEventEmphasis({ kind: 'workflow_closed' })).toBe('muted');
   });
 
   it('names a decision change as context and leaves the counts to the diff', () => {
@@ -332,62 +326,6 @@ describe('sessionEventLabel', () => {
   });
 });
 
-describe('sessionEventEmphasis', () => {
-  it('uses the shared pull request colors', () => {
-    expect(sessionEventEmphasis({ kind: 'pr_created' })).toBe('info');
-    expect(sessionEventEmphasis({ kind: 'pr_ready' })).toBe('info');
-    expect(sessionEventEmphasis({ kind: 'pr_approved' })).toBe('success');
-    expect(sessionEventEmphasis({ kind: 'pr_merged' })).toBe('merged');
-    expect(sessionEventEmphasis({ kind: 'pr_closed' })).toBe('neutral');
-  });
-
-  it('dims what was taken away', () => {
-    expect(sessionEventEmphasis({ kind: 'issue_unlinked' })).toBe('muted');
-    expect(sessionEventEmphasis({ kind: 'workflow_discarded' })).toBe('muted');
-    expect(sessionEventEmphasis({ kind: 'workflow_deleted' })).toBe('muted');
-    expect(sessionEventEmphasis({ kind: 'decisions_changed' })).toBe('muted');
-  });
-
-  it('brings a restored run back to full weight', () => {
-    expect(sessionEventEmphasis({ kind: 'workflow_restored' })).toBe('plain');
-    expect(sessionEventEmphasis({ kind: 'workflow_restored' })).toBe(
-      sessionEventEmphasis({ kind: 'workflow_started' }),
-    );
-  });
-});
-
-describe('sessionEventGlyph', () => {
-  it('gives every kind a glyph', () => {
-    for (const kind of SESSION_EVENT_KINDS) {
-      expect(sessionEventGlyph({ kind }).label.length).toBeGreaterThan(0);
-    }
-  });
-
-  it('marks a decision change with the decisions concept and names it Context', () => {
-    const glyph = sessionEventGlyph({ kind: 'decisions_changed' });
-    expect(glyph.icon).toBe(CONCEPT_ICONS.decisions);
-    expect(glyph.tone).toBe(CONCEPT_TONE.decisions);
-    expect(glyph.label).toBe('Context');
-  });
-
-  it('uses the shared pull request glyphs and tones', () => {
-    for (const [kind, state] of [
-      ['pr_created', 'open'],
-      ['pr_ready', 'open'],
-      ['pr_approved', 'approved'],
-      ['pr_merged', 'merged'],
-      ['pr_closed', 'closed'],
-    ] satisfies ReadonlyArray<
-      readonly [SessionEventKind, keyof typeof PULL_REQUEST_PRESENTATION]
-    >) {
-      const glyph = sessionEventGlyph({ kind });
-      const presentation = PULL_REQUEST_PRESENTATION[state];
-      expect(glyph.icon).toBe(presentation.icon);
-      expect(glyph.tone).toBe(presentation.tone);
-    }
-  });
-});
-
 describe('sessionEventProjectRunLabel', () => {
   it('reads a run of detachments as one sentence with a serial list', () => {
     expect(
@@ -531,19 +469,5 @@ describe('durable state change events', () => {
         }),
       }),
     ).toBe('Question brought back: Which base branch?');
-  });
-});
-
-describe('decisionCountsText', () => {
-  it('words the context counts instead of a code diff', () => {
-    expect(decisionCountsText({ payload: { added: 1, replaced: 2 } })).toBe('1 added, 2 replaced');
-    expect(decisionCountsText({ payload: { removed: 3, withdrawn: 1, merged: 2 } })).toBe(
-      '3 removed, 1 withdrawn, 2 merged',
-    );
-  });
-
-  it('says nothing when nothing changed', () => {
-    expect(decisionCountsText({ payload: { added: 0, removed: 0 } })).toBeNull();
-    expect(decisionCountsText({ payload: null })).toBeNull();
   });
 });

@@ -64,7 +64,7 @@ describe('drop marks keep 3:1', () => {
 
   it.each(THEME_NAMES)('%s: the stroke and the insert line on the opaque wash', (theme) => {
     const mark = rgbOf({ theme, name: 'primary' });
-    expect(failuresOf({ theme, mark, against: ['primary-wash'] })).toEqual([]);
+    expect(failuresOf({ theme, mark, against: ['landing-wash'] })).toEqual([]);
   });
 });
 
@@ -78,10 +78,16 @@ describe('drop marks stay readable over a wallpaper', () => {
 
   it('fills the landing opaque, never a translucent wash', () => {
     const body = utilityBody({ name: 'drop-landing' });
-    expect(body).toContain('background-color: var(--color-primary-wash);');
+    expect(body).toContain('background-color: var(--color-landing-wash);');
     expect(body).toContain('inset 0 0 0 2px var(--color-primary)');
     expect(body).not.toContain('transparent');
     expect(body).not.toContain('backdrop-filter');
+  });
+
+  it('washes a tab head with a translucent tint, so its tabs stay readable', () => {
+    expect(utilityBody({ name: 'drop-wash' })).toContain(
+      'color-mix(in oklab, var(--color-primary) 14%, transparent)',
+    );
   });
 
   it('draws the quiet bar at 56 percent of the text colour', () => {

@@ -4,6 +4,8 @@ import {
   type ResultPublish,
   type ResultPullRequest,
 } from '@goodboy/core/auto';
+import { brandId } from '@goodboy/types';
+import type { AutoGrantId, NewAutoGrant } from '@goodboy/db';
 import { delegationRoleOf } from '../attemptEnvelope';
 import { extractScribeText } from '@goodboy/core/context';
 import { scribeHostActionsOf } from '../asks/scribeHostActionsOf';
@@ -18,6 +20,7 @@ type PublishedOutcome = PlainOutcome & {
   readonly declared: DelegationResultV1['declared'];
   readonly pullRequest: ResultPullRequest | null;
   readonly raisedPush?: ResultPublish | null;
+  readonly grants?: ReadonlyArray<NewAutoGrant>;
 };
 
 type LeadLineParams = {
@@ -51,8 +54,9 @@ export const publishedOutcomeOf = async ({
 }: PublishedOutcomeParams): Promise<PublishedOutcome> => {
   const { ctx, ended, tree, delegation, attempt } = params;
   const mountId = delegation.target['mountId'];
+  const role = delegationRoleOf({ delegation });
   const isPublishable =
-    delegationRoleOf({ delegation }) === 'scribe' &&
+    (role === 'scribe' || role === 'git') &&
     plain.outcome === 'completed' &&
     ended.exit === 'ok' &&
     typeof mountId === 'string';
@@ -64,7 +68,36 @@ export const publishedOutcomeOf = async ({
     tree,
     mountId,
     assistantText: ended.assistantText,
+    role,
   });
+  if (role === 'git') {
+    if (actions.isFailed) {
+      return {
+        outcome: 'failed',
+        reason: actions.line ?? '',
+        declared: envelope.declared,
+        pullRequest: null,
+      };
+    }
+    return {
+      ...plain,
+      declared:
+        actions.line === null
+          ? envelope.declared
+          : withLeadLine({ declared: envelope.declared, line: actions.line }),
+      pullRequest: null,
+      grants: actions.askedBranches.map((name): NewAutoGrant => ({
+        id: brandId<AutoGrantId>({ value: ctx.ports.newId() }),
+        treeId: tree.id,
+        delegationId: delegation.id,
+        attemptId: attempt.id,
+        textVersion: null,
+        kind: 'branch_delete',
+        subject: name,
+        nowMs: ctx.now(),
+      })),
+    };
+  }
   const isHostOnly = actions.line !== null && !hasScribeText({ text: ended.assistantText });
   if (isHostOnly && actions.isFailed) {
     return {

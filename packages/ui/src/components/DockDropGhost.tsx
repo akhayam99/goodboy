@@ -2,6 +2,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { DockDragStore } from '../dockDragStore';
 import type { DockDropZone, DockRect } from '../dockDropZonesOf';
+import { dockTabInsertOf } from '../dockTabInsertOf';
 import { DropChip } from '../dropRoom/DropChip';
 import { DropMarks } from '../dropRoom/DropMarks';
 import { dropQuietIdsOf } from '../dropRoom/dropQuietIdsOf';
@@ -54,14 +55,14 @@ const dockBarRectOf = ({ zone }: SideParams): DockRect | null => {
 const dragShapeOf = ({ zone }: SideParams): string =>
   zone.scope === 'stage' || zone.bar != null ? zone.id : JSON.stringify(zone.layout);
 
+const isFootRow = ({ zone }: SideParams): boolean =>
+  zone.scope === 'foot' && zone.target.at === 'bottom';
+
 type FindParams = {
   readonly id: string;
 };
 
 const NO_ROOMS: ReadonlyArray<DropRoom> = [];
-
-const isFootRow = ({ zone }: SideParams): boolean =>
-  zone.scope === 'foot' && zone.target.at === 'bottom';
 
 export const DockDropGhost = ({ store }: Props) => {
   const view = useSyncExternalStore((listener) => store.subscribe({ listener }), store.get);
@@ -73,6 +74,8 @@ export const DockDropGhost = ({ store }: Props) => {
     panes: view?.panes ?? null,
     landing: isRoomless ? null : landing,
     side: hoveredSide,
+    places: hoveredZone?.placement === 'merge' ? undefined : view?.ghost?.places,
+    liftedKey: view?.key ?? null,
     isInstantRelease: view === null,
   });
   const findCell = useCallback(
@@ -128,11 +131,20 @@ export const DockDropGhost = ({ store }: Props) => {
       )?.key ?? null,
     hoverId: hovered?.id ?? null,
   });
-  const edges = bars.filter((bar) => bar.id === hovered?.id || quiet.has(bar.id));
-  const landingMarks: ReadonlyArray<DropMarkShape> =
-    hovered === null || ghost === null || isFootRow({ zone: hovered })
-      ? []
-      : [{ kind: 'landing', id: hovered.id, rect: ghost }];
+  const landingMarks = ((): ReadonlyArray<DropMarkShape> => {
+    if (hovered === null || ghost === null || isFootRow({ zone: hovered })) {
+      return [];
+    }
+    if (hovered.placement !== 'merge' || hovered.paneKey === null) {
+      return [{ kind: 'landing', id: hovered.id, rect: ghost }];
+    }
+    if (view.isSwap) {
+      return [{ kind: 'replace', id: hovered.id, rect: ghost }];
+    }
+    return [dockTabInsertOf({ id: hovered.id, paneKey: hovered.paneKey, rect: ghost })];
+  })();
+  const isLanded = landingMarks.length > 0 || (hovered !== null && isFootRow({ zone: hovered }));
+  const edges = bars.filter((bar) => (bar.id === hovered?.id ? !isLanded : quiet.has(bar.id)));
   return createPortal(
     <div data-dock-drop="" className="pointer-events-none fixed inset-0 z-drag">
       <DropMarks marks={[...edges, ...landingMarks]} armedId={hovered?.id ?? null} />

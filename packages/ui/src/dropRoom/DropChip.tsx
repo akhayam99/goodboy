@@ -30,7 +30,7 @@ export const DropChip = ({ x, y, title, sentence }: Props) => {
         isRaised && '-translate-y-full',
       )}
     >
-      <span className="max-w-full truncate text-ui text-foreground">{title}</span>
+      <span className="max-w-full truncate text-ui text-strong text-foreground">{title}</span>
       {sentence === null ? null : (
         <span className="max-w-full truncate text-meta text-muted-foreground">{sentence}</span>
       )}

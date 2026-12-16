@@ -772,7 +772,7 @@ Spacing sits on a 4px grid: `1`, `2`, `3`, `4`, `6`, `8` (4, 8, 12, 16, 24, 32px
 A half step (`py-1.5`, `gap-2.5`, `px-3.5`) is out, and `0.5` stays only for a
 hairline. `half-step-spacing` in `forbidden-patterns.test.ts` allows none, and
 no baseline lists it. `spacing-grid.test.ts`
-reads `paneRhythm.ts`, `timelineRhythm.ts` and `workMetaSpec.ts` and fails on a
+reads `paneRhythm.ts` and `workMetaSpec.ts` and fails on a
 half step, or on a row height outside 24, 28, 32, 36, 40 and 48. A one-line rail
 row is `navRail.row` (32px), a two-line one `navRail.rowTwo` (48px). A session
 row in the left column is 28px, and so are the pages nested under it. A
@@ -945,7 +945,7 @@ The label tooltip is `FLOATING_SURFACE` with the `md` radius and a soft border: 
 
 **Git and review cards.** A check row opens a card with its name, the result as the state and the time it took, and a footnote that says where the click leads (the log, the checks page or the Debugger); it never shows the address. A history mark that takes in, folds into or renames a commit opens a card with a row per taken commit, or the new name, and the plain reason in the footnote; a mark with no extra fact stays a one line label. The plan line's conflict mark opens a row per conflicting file when there are two or more, and no tooltip for one file because the line already names it. A diff file header shows the file name as the title with its status, folder and rename source as rows, and an artifact state badge shows its label, the detail as the state and the reason in the footnote. A footnote wraps onto a second line instead of cutting. Each builds its `FactCardSpec` in a pure function next to the component (`checkCardOf`, `historyMarkCardOf`, `conflictCardOf`, `fileCardOf`, `artifactStateCardOf`).
 
-**Rail, chat and session cards.** The routing label and the routing model block open a Routing card with Provider, Model, Effort and, when the run left the plan, the plan sentence in the footnote; `routingLabelModel` returns that `card` and no joined `tooltip` string. A pinned session in the icon rail opens the real session hover card after a 500 ms rest, in its facts-only form. A chat's session mark lists one row per linked session with its stage (`chatSessionCardOf`). The Ask answer footer opens a card with Cost and Read (`askReplyDetail` returns rows, and no card when it has none). The work time cell gets Running, Active, Usually or Most finish within, a Cost row and the basis in the footnote, with "Longer than usual" as the state; `WorkTime` carries `facts` and `footnote` beside the `detail` sentence other chips read. The timeline clock opens Started and Finished rows (`clockSpanCardOf`) and keeps the one line "At 09:00" label for rows that are neither an agent nor a run.
+**Rail, chat and session cards.** The routing label and the routing model block open a Routing card with Provider, Model, Effort and, when the run left the plan, the plan sentence in the footnote; `routingLabelModel` returns that `card` and no joined `tooltip` string. A pinned session in the icon rail opens the real session hover card after a 500 ms rest, in its facts-only form. A chat's session mark lists one row per linked session with its stage (`chatSessionCardOf`). The Ask answer footer opens a card with Cost and Read (`askReplyDetail` returns rows, and no card when it has none). The work time cell gets Running, Active, Usually or Most finish within, a Cost row and the basis in the footnote, with "Longer than usual" as the state; `WorkTime` carries `facts` and `footnote` beside the `detail` sentence other chips read.
 
 **Tooltip kinds guard.** `tooltip-kinds` counts, per file, a `Tooltip` or `OptionalTooltip` whose `content` is JSX (inline or a variable declared in the file), a `content` that joins facts (`·`, `joinFacts(`, `.join(`), a `content` that greys its text (`text-faint-foreground`, `text-muted-foreground`), and `variant="card"`. It is a plain ban with no baseline: any count fails the test, with the kind to use in the message. A `Tooltip` has no `variant`, so a hand built card has no primitive to hide in. Two facts on one label go on two lines (`\n`, the label keeps line breaks) or into a `FactCard`. `floating-surface-is-one-constant` covers the label `Tooltip` and `FactCard` too: both paint `FLOATING_SURFACE` and neither sets a `bg-floating` fill (the `FactCard` parts set no fill or shadow at all).
 
@@ -970,7 +970,7 @@ fails on any tsx file that writes `bg-floating` without importing it, bar a
 fixed list that only falls: the inline rename
 field, the `Dialog` surface table and the mock scenes.
 
-**Drop marks.** One component, `DropMarks` (`dropRoom/`), draws every drop in the stage and the dock with four marks and no words. The **edge bar** is a line on the edge a panel can go to: 2px at 56% of the text colour (`drop-edge`) while quiet, 3px primary (`drop-edge-armed`) when the pointer is in its hit area, a 1px halo of the background colour on both sides, 12px short of each end and 4px inside the cell (`dropEdgeBarOf`). The **landing** (`drop-landing`) is the exact rectangle the commit produces, from the same function the drop runs: a 2px primary stroke inside, an opaque `primary-wash` fill, the `--radius-frame` radius, a 1px background ring. The **insert line** (`drop-insert`) is 2 by 24px in a tab strip, with the head under it washed (`drop-wash`, primary at 16% over the head, so the tabs stay readable through it; none under forced colors). A **replace** is the landing inset 4px inside the target cell, with the radius reduced by 4px. Only a target the layout model can honour is drawn (`paneMarksOf` asks the judge), only the ones near the pointer (`paneNearMarksOf`), and the edges that face each other across a gap are one bar in the gap, and every mark is at least 3:1 on the background, the drawer and the shell in both themes (`drop-marks.test.ts`). Under forced colors the bars and the line are `Highlight` (the quiet bar `CanvasText`) and the landing is a 2px `Highlight` border on `Canvas`. Marks fade in by opacity in `--duration-quick`, quiet to armed is a colour change, and nothing animates `left`, `top`, `width` or `height`; under reduced motion they appear in place. Dashed borders stay for files dragged from the system (`drop-zone`).
+**Drop marks.** One component, `DropMarks` (`dropRoom/`), draws every drop in the stage and the dock with four marks and no words. The **edge bar** is a line on the edge a panel can go to: 2px at 56% of the text colour (`drop-edge`) while quiet, 3px primary (`drop-edge-armed`) when the pointer is in its hit area, a 1px halo of the background colour on both sides, 12px short of each end and 4px inside the cell (`dropEdgeBarOf`). The **landing** (`drop-landing`) is the exact rectangle the commit produces, from the same function the drop runs: a 2px primary stroke inside, an opaque `landing-wash` fill (14% primary over the background, so it reads in light as in dark), the `--radius-frame` radius, a 1px background ring. The **insert line** (`drop-insert`) is 2 by 24px in a tab strip, with the head under it washed (`drop-wash`, primary at 16% over the head, so the tabs stay readable through it; none under forced colors). A **replace** is the landing inset 4px inside the target cell, with the radius reduced by 4px. Only a target the layout model can honour is drawn (`paneMarksOf` asks the judge), only the ones near the pointer (`paneNearMarksOf`), and the edges that face each other across a gap are one bar in the gap, and every mark is at least 3:1 on the background, the drawer and the shell in both themes (`drop-marks.test.ts`). Under forced colors the bars and the line are `Highlight` (the quiet bar `CanvasText`) and the landing is a 2px `Highlight` border on `Canvas`. Marks fade in by opacity in `--duration-quick`, quiet to armed is a colour change, and nothing animates `left`, `top`, `width` or `height`; under reduced motion they appear in place. Dashed borders stay for files dragged from the system (`drop-zone`).
 
 **Make room.** The cell under the pointer is not marked by a card: after 80 ms of hover intent the cells it overlaps move aside to the size the drop will really give them (`dropRoomOf` cuts each cell on the side away from the landing, so both neighbours of a landing between them open; on the stage the exact landing rects of the tree, also for a dock guest) and the landing sits in the space they open. `useDropMakeRoom` is the one owner of that move for the stage and the dock (the dock and a torn Terminal shell call it through `useDockPaneRoom`, which cuts the dock panes the landing covers): a `transform` plus width and height in `--duration-base` and `--ease-enter`, put back when the pointer leaves, on Esc or when the cell goes, and applied with no transition under reduced motion. No feature writes its own copy of it.
 
@@ -1422,6 +1422,68 @@ the outline look, `ghost` and `quiet` the quiet look.
   light and lighter in dark), and the selected line with `primary-subtle` and a
   `primary-solid` rail. `brand-accent` has no consumer in
   the product today; the rail signature does not read it.
+
+### Run spine
+
+The pieces below draw the agents of a run once, for the Agents graph and the
+Activity run lanes (`packages/ui/src/components/RunSpine/`, subpath
+`@goodboy/ui/run-spine`). All of them take data only: no store, no app type,
+and the state word arrives as text.
+
+- **`RunSpine`** is the list. It takes `rows`, the open row id and an
+  `onOpenChange`, draws the spine and the lanes as one SVG behind the rows from
+  their measured positions, and owns the keys. A lane forks at its parent row
+  and merges back to the next top-level row only when every child `isSettled`.
+  The row order is the order given, so a parent may sit above or below its
+  children. A row may carry `laneTone` (`lead`, `build`, `check`, `explore` or
+  `write`): the lane tints with that role token, and the caller gives the same
+  tone to every child of one lane. Do not use it for a flat list with no parent
+  and child, or for a list that does not open a story: that is a `ListGrid`.
+- **`SpineRing`** is the one mark of an agent state, an icon only with no number
+  inside: done, failed, needs you, running, queued, refused, stopped, blocked,
+  needs approval, skipped, paused, timed out. The two states that ask you are a
+  bare glyph in warning, as the [status marks](#status-marks) say; the rest are a
+  ring. Only running moves, and only when motion is allowed (`motion-safe`). Do not use it for a session row (that is `StatusMark`) or for
+  progress (that is `Ring`).
+- **`SpineRow`** is the row grid: gutter, number, role glyph, title, model with
+  its provider mark, one state word cell, time, and a trailing action cell
+  outside the row button. The button carries `aria-expanded`, `aria-controls`
+  for the story and a name that ends in the state word. The current row takes
+  the neutral selected fill; a row that asks you adds a warning rail, never a
+  warm fill. Do not put a second control inside the button: the action goes in
+  the trailing cell.
+
+Keys, owned by `RunSpine` with one tab stop: Up and Down move between rows,
+Home and End jump to the first and last, Enter or Space opens the story, Escape
+closes it.
+
+Activity draws the same spine with a second list, `ActivitySpine`, built on the
+same rings, lanes and keys:
+
+- **`ActivitySpine`** takes `items` (a day rule, a fact or a run), the `openIds`
+  of the runs that show their lane, and `onToggle`. Several runs may be open.
+  Use it for the Activity page, never for the agents graph.
+- **Run head** is the row of a run: ring, the run's newest time, title, one
+  state word, a meta line and an unread dot. The head is a disclosure button
+  with `aria-expanded` and `aria-controls` for its lane. The `verbs` (Open run)
+  and the `action` (Answer) sit in a trailing cell outside the button, so the
+  head never holds a second control. Up, Down, Home and End move between heads;
+  Escape closes the run that holds focus and returns focus to its head.
+- **Event row** has a free `content` slot, a sentence that may hold inline agent
+  links, and the same trailing cell. A **fact row** is the same on the main
+  spine, with no author. Neither is a button: the controls are the links and the
+  trailing cell.
+- **`SpineDot`** is the one dot of the spine. A `fact` dot sits on the main
+  spine; `ok`, `bad`, `warn` and `neutral` sit on a lane; `question` is the
+  bare question ring on a lane. Do not draw a dot by hand in a feature.
+- **`SpineDayRule`** is the day label inside the spine, with a hairline. The
+  first day reads "Today, now": there is no separate Now head.
+- **Run lane.** An event lane forks at its run head and merges where the run
+  began (the last event), whether or not the run is over; a graph lane forks at
+  its parent and merges only when every child is settled. A lane takes the info
+  colour only while the run is Running, never for Needs you or Stopped.
+- **Verbs stay visible**, quiet beside the sentence: no action shows only on
+  hover (`no-hover-only-actions.test.ts`).
 
 ## Icon and tone vocabulary
 

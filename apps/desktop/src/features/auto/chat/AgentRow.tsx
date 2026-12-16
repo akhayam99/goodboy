@@ -8,6 +8,7 @@ import type { ArtifactLinkModel } from './artifactLinksOf';
 import { ObjectMenuArea } from '../../actions/ObjectMenuArea';
 import { agentKindPalette } from '../../session/agent-kind';
 import { WorkTimeContext } from '../../workTreeModel/workTimeSource';
+import { addressLabelOf } from '../graph/addressLabelOf';
 import { agentCardOf } from './agentCardOf';
 import { agentRingOf } from './agentRingOf';
 import { agentRowFactOf } from './agentRowFactOf';
@@ -28,6 +29,7 @@ type Props = {
   readonly delegation: AutoDelegation;
   readonly card: DelegationCardModel;
   readonly name: string;
+  readonly number?: string | null;
   readonly revision: string | null;
   readonly position: TraceRailPosition;
   readonly isNotOk: boolean;
@@ -46,6 +48,7 @@ export const AgentRow = ({
   delegation,
   card,
   name,
+  number = null,
   revision,
   position,
   isNotOk,
@@ -107,7 +110,7 @@ export const AgentRow = ({
             anchorKey={`auto-child:${delegation.id}`}
           >
             <InteractiveRow
-              label={`Open ${name}, ${lines.verdict?.word ?? card.status.word}`}
+              label={`Open ${number === null ? '' : `${addressLabelOf({ noun: card.roleLabel, number })}, `}${name}, ${lines.verdict?.word ?? card.status.word}`}
               isSelected={false}
               onOpen={() => onOpen(card.childAgentId)}
               radius="lg"
@@ -121,7 +124,9 @@ export const AgentRow = ({
     >
       <span className="flex min-w-0 flex-col gap-1">
         <span className="flex min-w-0 items-baseline gap-tight">
-          <span className="shrink-0 text-ui text-strong text-foreground">{card.roleLabel}</span>
+          <span className="shrink-0 text-ui text-strong text-foreground">
+            {addressLabelOf({ noun: card.roleLabel, number })}
+          </span>
           <AgentsCardModel
             agentId={card.childAgentId}
             card={card}

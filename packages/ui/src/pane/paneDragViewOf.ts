@@ -3,6 +3,7 @@ import type { PaneDropTarget } from './paneDropTarget';
 import type { PaneMarkSet } from './paneMarksOf';
 import { paneNearMarksOf } from './paneNearMarksOf';
 import { paneZoneAt, type PaneCellBox, type PaneZone } from './paneZoneAt';
+import { paneZoneKeyOf } from './paneZoneKeyOf';
 
 type Params = {
   readonly id: string;
@@ -33,7 +34,10 @@ export const paneDragViewOf = ({
 }: Params): PaneDragView => {
   const pointed = target === null ? null : paneZoneAt({ cells, seams: set.seams, x, y, previous });
   const zone = keyboard === undefined ? pointed : keyboard.zone;
-  const request = zone === null ? null : { id, zone };
+  const key = paneZoneKeyOf({ zone });
+  const twinId = set.seams.find((seam) => paneZoneKeyOf({ zone: seam.zone }) === key)?.twin
+    .anchorId;
+  const request = zone === null ? null : { id, zone, ...(twinId === undefined ? {} : { twinId }) };
   const judgement = target === null || request === null ? null : target.judge(request);
   return {
     id,

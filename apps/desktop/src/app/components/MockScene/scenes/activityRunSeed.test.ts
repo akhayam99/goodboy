@@ -1,12 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAppStore } from '../../../../store';
 import { buildTimelineGroups } from '../../../../features/session/timeline/buildTimelineGroups';
-import {
-  buildTimelineStream,
-  type TimelineStreamItem,
-} from '../../../../features/session/timeline/buildTimelineStream';
 import { entriesOfView } from '../../../../features/session/timeline/activityView';
-import { dayLabel } from '../../../../features/session/timeline/dayLabel';
+import { spineOfFixture } from '../../../../features/session/testing/spineFixtures';
 import { SESSION_ID, seedActivityRunScene } from './activityRunSeed';
 
 vi.hoisted(() => {
@@ -14,13 +10,14 @@ vi.hoisted(() => {
   vi.setSystemTime(new Date(2026, 9, 23, 12, 0, 0));
 });
 
-const streamOfScene = ({ expandAll }: { readonly expandAll: boolean }) => {
+const spineOfScene = () => {
   seedActivityRunScene();
   const state = useAppStore.getState();
+  const agents = state.sessionPhaseRuns[SESSION_ID] ?? [];
   const events = state.sessionEvents[SESSION_ID] ?? [];
   const model = buildTimelineGroups({
     sessionId: SESSION_ID,
-    agents: state.sessionPhaseRuns[SESSION_ID] ?? [],
+    agents,
     plans: state.sessionPlans[SESSION_ID] ?? [],
     artifacts: state.sessionArtifacts[SESSION_ID] ?? [],
     externalTasks: [],
@@ -34,30 +31,8 @@ const streamOfScene = ({ expandAll }: { readonly expandAll: boolean }) => {
     agentKindOverride: {},
   });
   const entries = entriesOfView({ entries: model.entries, events, view: 'activity' });
-  const folded = buildTimelineStream({
-    entries,
-    unreadAgentIds: new Set(),
-    dayLabelFor: ({ at }) => dayLabel({ at }),
-    showQuestions: false,
-    foldsFinished: true,
-  });
-  const expandedIds = new Set(
-    folded.items.flatMap((item) => (item.kind === 'count' ? [item.expandId] : [])),
-  );
-  return expandAll
-    ? buildTimelineStream({
-        entries,
-        unreadAgentIds: new Set(),
-        dayLabelFor: ({ at }) => dayLabel({ at }),
-        showQuestions: false,
-        foldsFinished: true,
-        expandedGroupIds: expandedIds,
-      })
-    : folded;
+  return spineOfFixture({ entries, agents, now: Date.now() });
 };
-
-const clocksOf = (items: ReadonlyArray<TimelineStreamItem>): ReadonlyArray<string> =>
-  items.flatMap((item) => (item.kind === 'row' && item.at != null ? [item.at] : []));
 
 describe('activity run scene', () => {
   beforeEach(() => {
@@ -69,17 +44,19 @@ describe('activity run scene', () => {
     vi.useRealTimers();
   });
 
-  it('reads up with every count row opened, clocks never rising and children above parents', () => {
-    const { items, groups } = streamOfScene({ expandAll: true });
-    const clocks = clocksOf(items);
+  it('reads up with the newest row first and clocks never rising', () => {
+    const times = spineOfScene().flatMap((item) => (item.kind === 'day' ? [] : [item.atMs]));
 
-    expect(items.filter((item) => item.kind === 'count').length).toBeGreaterThan(2);
-    expect(clocks).toEqual([...clocks].sort((first, second) => second.localeCompare(first)));
-    for (const group of groups) {
-      const originIndex = items.findIndex((item) => item.id === group.originRowId);
-      const members = items.flatMap((item, index) => (item.groupId === group.id ? [index] : []));
+    expect(times.length).toBeGreaterThan(2);
+    expect(times).toEqual([...times].sort((first, second) => second - first));
+  });
 
-      expect(members.every((index) => index < originIndex)).toBe(true);
-    }
+  it('draws every run head with a state word and no raw id', () => {
+    const runs = spineOfScene().flatMap((item) => (item.kind === 'run' ? [item] : []));
+
+    expect(runs.length).toBeGreaterThan(0);
+    expect(runs.every((run) => run.stateWord.length > 0 && !run.title.includes('agent:'))).toBe(
+      true,
+    );
   });
 });

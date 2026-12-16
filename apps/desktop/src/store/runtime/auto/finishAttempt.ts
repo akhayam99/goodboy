@@ -325,7 +325,7 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
   if (await nudgeToClose({ ...params, envelope, reason: plain.reason })) {
     return { kind: 'nudged' };
   }
-  const { outcome, reason, declared, pullRequest, raisedPush } = await publishedOutcomeOf({
+  const { outcome, reason, declared, pullRequest, raisedPush, grants } = await publishedOutcomeOf({
     params,
     envelope,
     plain,
@@ -334,14 +334,17 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
   const settled: SettleAttemptOutcome = await ctx.scheduler.settleAttempt({
     attemptId: attempt.id,
     generation: ended.generation,
-    grants: needGrantsOf({
-      newId: ctx.ports.newId,
-      nowMs: ctx.now(),
-      delegation,
-      attempt,
-      closing,
-      outcome,
-    }),
+    grants: [
+      ...needGrantsOf({
+        newId: ctx.ports.newId,
+        nowMs: ctx.now(),
+        delegation,
+        attempt,
+        closing,
+        outcome,
+      }),
+      ...(grants ?? []),
+    ],
     extraStatements: resolveAddressedAttachments({
       treeId: tree.id,
       delegation,
