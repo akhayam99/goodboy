@@ -8,7 +8,7 @@ export const VOICE_PHRASE_KEY = 'voice:phrase';
 
 const LABEL_PREFIX: Readonly<Record<PhraseKind, string>> = {
   do: 'Do it',
-  ask: 'Ask',
+  ask: 'Ask Goodboy',
 };
 
 type Params = {

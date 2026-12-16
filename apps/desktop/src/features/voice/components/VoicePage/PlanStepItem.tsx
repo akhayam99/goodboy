@@ -15,9 +15,10 @@ type Props = {
   readonly step: PlanStep;
   readonly ports: VoicePorts;
   readonly isSpoken: boolean;
+  readonly shouldTakeFocus: boolean;
 };
 
-export const PlanStepItem = ({ plan, step, ports, isSpoken }: Props) => {
+export const PlanStepItem = ({ plan, step, ports, isSpoken, shouldTakeFocus }: Props) => {
   const target = { planId: plan.id, stepIndex: step.index };
   const pending = step.status === 'needs' ? step.pending : null;
   const command = ports.commands.find((candidate) => candidate.id === step.commandId);
@@ -44,6 +45,7 @@ export const PlanStepItem = ({ plan, step, ports, isSpoken }: Props) => {
         <ClarifyBlock
           clarify={pending}
           isSpoken={isSpoken}
+          shouldTakeFocus={shouldTakeFocus}
           onPick={(candidateIndex) =>
             void useAppStore.getState().pickCandidate({ ...target, candidateIndex })
           }
@@ -53,6 +55,7 @@ export const PlanStepItem = ({ plan, step, ports, isSpoken }: Props) => {
         <ConfirmCard
           confirm={pending}
           isSpoken={isSpoken}
+          shouldTakeFocus={shouldTakeFocus}
           onConfirm={() => void useAppStore.getState().confirmStep(target)}
           onCancel={() => void useAppStore.getState().cancelPlan({ planId: plan.id })}
         />

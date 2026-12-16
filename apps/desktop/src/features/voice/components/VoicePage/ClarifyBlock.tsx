@@ -6,6 +6,7 @@ import { useFocusReturn } from '../../hooks/useFocusReturn';
 type Props = {
   readonly clarify: PendingClarify;
   readonly isSpoken: boolean;
+  readonly shouldTakeFocus: boolean;
   readonly onPick: (index: number) => void;
 };
 
@@ -19,10 +20,13 @@ const hintOf = ({ count, isSpoken }: HintParams): string => {
   return isSpoken ? `Say the number or ${keys}` : `${keys.charAt(0).toUpperCase()}${keys.slice(1)}`;
 };
 
-export const ClarifyBlock = ({ clarify, isSpoken, onPick }: Props) => {
+export const ClarifyBlock = ({ clarify, isSpoken, shouldTakeFocus, onPick }: Props) => {
   const listRef = useRef<HTMLDivElement>(null);
   useFocusReturn({
-    target: () => listRef.current?.querySelector<HTMLElement>('[role="option"]') ?? null,
+    target: () =>
+      shouldTakeFocus
+        ? (listRef.current?.querySelector<HTMLElement>('[role="option"]') ?? null)
+        : null,
   });
 
   return (

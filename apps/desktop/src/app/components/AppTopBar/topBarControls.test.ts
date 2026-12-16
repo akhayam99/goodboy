@@ -2,13 +2,12 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { TOP_BAR_CONTROL } from '@goodboy/ui';
+import { TOP_BAR_CONTROL, TOP_BAR_PILL } from '@goodboy/ui';
 
 const SRC = join(__dirname, '..', '..', '..');
 
 const CONTROL_SOURCES: ReadonlyArray<string> = [
   'app/components/AppTopBar/NavCluster/HistoryArrow.tsx',
-  'app/components/AppTopBar/CommandCenter.tsx',
   'app/components/AppTopBar/NowChip/NowPill.tsx',
   'app/components/AppTopBar/CompactNewSession.tsx',
   'features/notifications/components/NotificationCenter/BellButton.tsx',
@@ -25,6 +24,15 @@ describe('every control in the top bar is 28 high and round', () => {
     expect(TOP_BAR_CONTROL.height).toBe('h-7');
     expect(TOP_BAR_CONTROL.square).toBe('size-7');
     expect(TOP_BAR_CONTROL.radius).toBe('rounded-full');
+  });
+
+  it.each([
+    'app/components/AppTopBar/CommandCenter.tsx',
+    'features/voice/components/VoiceAnywhere/ListenPill.tsx',
+  ])('%s takes its geometry from the shared pill', (path) => {
+    expect(sourceOf({ path })).toContain('TOP_BAR_PILL');
+    expect(TOP_BAR_PILL).toContain(TOP_BAR_CONTROL.height);
+    expect(TOP_BAR_PILL).toContain(TOP_BAR_CONTROL.radius);
   });
 
   it.each(CONTROL_SOURCES)('%s takes its geometry from the token', (path) => {

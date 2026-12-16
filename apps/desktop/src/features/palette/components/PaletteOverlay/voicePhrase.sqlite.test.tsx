@@ -19,6 +19,7 @@ import {
   openStorySqlite,
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { CommandCenter } from '../../../../app/components/AppTopBar/CommandCenter';
@@ -27,6 +28,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { PaletteOverlay } from './index';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
+const B = aSession({ goal: 'Open the Northwind invoice export' });
 
 let store: StoryStore;
 let themeOf: () => string;
@@ -99,7 +101,7 @@ describe('typed phrases in Search or run', () => {
 
     type(input, 'what is running right now?');
 
-    expect(optionNames()).toContain('Ask: what is running right now?');
+    expect(optionNames()).toContain('Ask Goodboy: what is running right now?');
   });
 
   it('keeps a pure search term as search', () => {
@@ -116,15 +118,36 @@ describe('typed phrases in Search or run', () => {
     expect(optionNames().some((name) => name?.startsWith('Do it') === true)).toBe(false);
   });
 
-  it('keeps a short verb phrase below the search results', () => {
+  it('puts Do it first for a short command that no result matches', () => {
+    store.setState({ sessions: [A, B] });
     const { input } = renderPalette();
 
-    type(input, 'open settings');
+    type(input, 'open northwind');
+
+    expect(optionNames()).toContain(B.goal);
+    expect(optionNames()[0]).toBe('Do it: open northwind');
+  });
+
+  it('keeps search first for a long query that a session goal contains, and Enter opens it', async () => {
+    stubStoryInvoke({
+      budget_rule_list: [],
+      budget_alerts_list: [],
+      workflow_list: [],
+      step_def_list: [],
+    });
+    const { input, onClose } = renderPalette();
+
+    type(input, 'rounding drift in the settlement export');
 
     const names = optionNames();
-    expect(names[0]).not.toBe('Do it: open settings');
-    expect(names).toContain('Do it: open settings');
-    expect(selectedName()).not.toBe('Do it: open settings');
+    expect(names[0]).toBe(A.goal);
+    expect(names).toContain('Do it: rounding drift in the settlement export');
+    expect(selectedName()).toBe(A.goal);
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await act(async () => undefined);
+    expect(store.getState().voiceHeard).toBeNull();
   });
 
   it('closes on Esc and runs nothing', async () => {
