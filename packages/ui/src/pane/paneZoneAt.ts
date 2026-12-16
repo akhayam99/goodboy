@@ -84,7 +84,18 @@ const cellZoneAt = ({ cell, x, y }: CellPointParams): PaneZone => {
 
 const hitOf = ({ zone, cells, seams }: HitParams): PaneRect | null => {
   if (zone.kind === 'swap') {
-    return cells.find((cell) => cell.id === zone.targetId)?.rect ?? null;
+    const target = cells.find((cell) => cell.id === zone.targetId)?.rect;
+    if (target === undefined) {
+      return null;
+    }
+    const insetX = bandOf({ size: target.width });
+    const insetY = bandOf({ size: target.height });
+    return {
+      x: target.x + insetX,
+      y: target.y + insetY,
+      width: Math.max(0, target.width - insetX * 2),
+      height: Math.max(0, target.height - insetY * 2),
+    };
   }
   const key = paneZoneKeyOf({ zone });
   const seam = seams.find((entry) => paneZoneKeyOf({ zone: entry.zone }) === key);

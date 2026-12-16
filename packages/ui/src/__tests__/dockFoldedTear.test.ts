@@ -125,7 +125,6 @@ const ghostOf = ({ layout, key }: GhostParams) =>
     dock: DOCK,
     key,
     groups: layout.groups,
-    was: dockFoldedOf({ boxes: boxesOf(NOW), groups: NOW.groups }),
   });
 
 const keysOf = ({ groups }: { readonly groups: DockGroups }): ReadonlyArray<string> =>
@@ -174,19 +173,14 @@ describe('tearing a tab out of a cell the solver folded', () => {
     expect(ghost.rect?.width).toBe(boxes[0]?.width);
   });
 
-  it('leaves the other folded tab where it was and names a fold only when one is new', () => {
+  it('leaves the other folded tab where it was', () => {
     const zone = zonesOf({ key: 'scripts' }).find((candidate) => candidate.id === 'dock-left');
     if (zone === undefined) {
       throw new Error('Place left is offered');
     }
     const after = dockFoldedOf({ boxes: boxesOf(zone.layout), groups: zone.layout.groups });
-    const ghost = ghostOf({ layout: zone.layout, key: 'scripts' });
 
     expect(after.map((fold) => fold.key)).not.toContain('scripts');
-    const was = dockFoldedOf({ boxes: boxesOf(NOW), groups: NOW.groups });
-    expect(ghost.folds).toEqual(
-      after.filter((fold) => !was.some((old) => old.key === fold.key && old.into === fold.into)),
-    );
   });
 
   it('draws the ghost of a merge on the target cell and commits the tab there alone', () => {

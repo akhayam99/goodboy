@@ -32,11 +32,12 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
               ? []
               : stageCellBoxesOf({ root, soloId: state.currentSessionId ?? '' });
           },
-          judge: ({ id, zone }) => {
+          judge: ({ id, zone, twinId }) => {
             const state = useAppStore.getState();
             const box = rootRef.current?.getBoundingClientRect();
             const zoneId = zone.kind === 'swap' ? zone.targetId : zone.anchorId;
             const zoneSession = sessionById(state.sessions, zoneId);
+            const twin = twinId === undefined ? undefined : sessionById(state.sessions, twinId);
             return stageJudgementOf({
               tree: selectStageTree({ state }),
               anchorId: state.currentSessionId,
@@ -44,6 +45,7 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
               isDraggedKnown: sessionById(state.sessions, id) !== undefined,
               zone,
               zoneTitle: zoneSession === undefined ? '' : sessionTitle({ session: zoneSession }),
+              twinTitle: twin === undefined ? null : sessionTitle({ session: twin }),
               hints: stageFitHintsOf({ state, sessionId: state.currentSessionId }),
               width: box?.width ?? 0,
               height: box?.height ?? 0,

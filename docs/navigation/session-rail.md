@@ -381,15 +381,17 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   the layout as it is, is not drawn. After the pointer rests 300 ms on such a place the chip
   says why (`paneFitSentenceOf`), and it names the Terminal or the sidebar only when that one is
   open (`stageFitHintsOf`). The chip always says the result of the armed target, in the
-  session's title: "Right of {title}", "Above {title}", "Replace {title}", "Swap with {title}"
-  (`stageSideNameOf`, `stageJudgementOf`). The stage and the dock share one live region
+  session's title: "Right of {title}", "Over {title}", "Replace {title}", "Swap with {title}",
+  and "Between {A} and {B}" on the gap between two cells (`stageSideNameOf`, `stageJudgementOf`). The stage and the dock share one live region
   (`DropLiveRegion`, `data-drop-live`) that says the same sentence. A session that closes during
   a drag ends the drag with "{title} closed, move cancelled." in that region.
 - Only near targets are drawn: the bars of the cell under the pointer and the gaps
   within 160 px, four at most, plus the landing. When three or fewer targets are
   valid in the whole window, all of them show from the lift, and a keyboard lift
   shows all. Zones are measured at the lift and the zone under the pointer holds
-  for 8 px before it changes.
+  for 8 px before it changes; the middle holds only over the middle, so an edge
+  band of the same cell still arms. The armed bar gives way to the landing, and the
+  cells that made room go back to their exact size when the pointer leaves.
 - A drag ends with nothing written on Esc, a blur, a hidden window, a lost pointer capture,
   a second pointer or a release outside the window (`onDragCancel` in `usePaneDrag`). A
   resize, a closed cell or a changed stage freezes the targets again, and a dragged session

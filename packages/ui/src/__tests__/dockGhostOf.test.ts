@@ -3,6 +3,7 @@ import { dockDropZonesOf } from '../dockDropZonesOf';
 import type { DockGridColumnBox } from '../dockGridColumnBox';
 import { dockFoldedOf, dockGhostOf } from '../dockGhostOf';
 import type { DockLayout } from '../dockLayoutAfterMove';
+import { dockRoomsOf } from '../dockRoomsOf';
 import { DOCK_ROW_MIN_PX } from '../dockRowMin';
 import { DRAWER_GUTTER } from '../drawerGeometry';
 
@@ -50,7 +51,6 @@ describe('the ghost of the landing slot', () => {
         dock: DOCK,
         key: 'terminal',
         groups: zone.layout.groups,
-        was: [],
       });
       const column = zone.layout.columns.findIndex((keys) =>
         keys.some(
@@ -62,12 +62,40 @@ describe('the ghost of the landing slot', () => {
     });
   });
 
+  it('places every panel of the moved layout, so the others make room where they will land', () => {
+    const layout: DockLayout = { columns: [['browser', 'monitoring']], groups: {} };
+    const ghost = dockGhostOf({
+      boxes: boxesOf({ layout }),
+      dock: DOCK,
+      key: 'monitoring',
+      groups: {},
+    });
+    const browser = ghost.places?.find((place) => place.key === 'browser');
+    const rooms = dockRoomsOf({
+      panes: [
+        { key: 'monitoring', rect: { x: 100, y: 50, width: 400, height: 296 } },
+        { key: 'browser', rect: { x: 100, y: 354, width: 400, height: 296 } },
+      ],
+      places: ghost.places ?? [],
+      liftedKey: 'monitoring',
+    });
+
+    expect(browser?.rect.y).toBe(DOCK.y);
+    expect(rooms).toEqual([
+      {
+        id: 'browser',
+        from: { x: 100, y: 354, width: 400, height: 296 },
+        to: browser?.rect,
+      },
+    ]);
+  });
+
   it('takes the top row of a stack and the bottom one under it', () => {
     const layout: DockLayout = { columns: [['terminal', 'browser']], groups: {} };
     const boxes = boxesOf({ layout });
 
-    const top = dockGhostOf({ boxes, dock: DOCK, key: 'terminal', groups: {}, was: [] });
-    const bottom = dockGhostOf({ boxes, dock: DOCK, key: 'browser', groups: {}, was: [] });
+    const top = dockGhostOf({ boxes, dock: DOCK, key: 'terminal', groups: {} });
+    const bottom = dockGhostOf({ boxes, dock: DOCK, key: 'browser', groups: {} });
 
     expect(top.rect?.y).toBe(DOCK.y);
     expect(top.rect?.height).toBe((DOCK.height - DRAWER_GUTTER) / 2);
@@ -85,22 +113,9 @@ describe('the ghost of the landing slot', () => {
       dock: DOCK,
       key: 'terminal',
       groups: layout.groups,
-      was: [],
     });
 
     expect(ghost.rect?.x).toBe(DOCK.x + 400 + DRAWER_GUTTER);
-  });
-
-  it('names only the panels the move newly folds', () => {
-    const boxes = boxesOf({ layout: TODAY, folded: { browser: ['monitoring', 'scripts'] } });
-    const was = dockFoldedOf({
-      boxes: boxesOf({ layout: TODAY, folded: { browser: ['scripts'] } }),
-      groups: {},
-    });
-
-    const ghost = dockGhostOf({ boxes, dock: DOCK, key: 'terminal', groups: {}, was });
-
-    expect(ghost.folds).toEqual([{ key: 'monitoring', into: 'browser' }]);
   });
 
   it('does not count the tabs a cell holds by choice as folds', () => {
@@ -119,7 +134,6 @@ describe('the ghost of the landing slot', () => {
         dock: DOCK,
         key: 'files',
         groups: {},
-        was: [],
       }).rect,
     ).toBeNull();
   });
@@ -145,8 +159,8 @@ describe('the ghost of the landing slot', () => {
     ];
     const room = DOCK.height - DRAWER_GUTTER;
 
-    const top = dockGhostOf({ boxes, dock: DOCK, key: 'monitoring', groups: {}, was: [] });
-    const bottom = dockGhostOf({ boxes, dock: DOCK, key: 'scripts', groups: {}, was: [] });
+    const top = dockGhostOf({ boxes, dock: DOCK, key: 'monitoring', groups: {} });
+    const bottom = dockGhostOf({ boxes, dock: DOCK, key: 'scripts', groups: {} });
 
     expect(top.rect?.height).toBe((room * 2) / 3);
     expect(bottom.rect?.height).toBe(room / 3);
@@ -165,7 +179,7 @@ describe('the ghost of the landing slot', () => {
       },
     ];
 
-    const bottom = dockGhostOf({ boxes, dock: DOCK, key: 'browser', groups: {}, was: [] });
+    const bottom = dockGhostOf({ boxes, dock: DOCK, key: 'browser', groups: {} });
 
     expect(bottom.rect?.height).toBe(DOCK_ROW_MIN_PX);
   });
@@ -193,54 +207,8 @@ describe('the ghost of the landing slot', () => {
       dock: DOCK,
       key: 'terminal',
       groups: merge?.layout.groups ?? {},
-      was: [],
     });
     expect(ghost.rect?.x).toBe(panes[0]?.rect.x);
     expect(ghost.rect?.width).toBe(panes[0]?.rect.width);
-  });
-});
-
-describe('the fold chip of a tab torn out of a folded cell', () => {
-  it('names the fold when the tab lands folded in another cell than before', () => {
-    const boxes: ReadonlyArray<DockGridColumnBox> = [
-      {
-        width: 400,
-        dragMax: 600,
-        panes: [
-          { key: 'terminal', weight: 1, tabs: ['terminal'] },
-          { key: 'monitoring', weight: 1, tabs: ['monitoring', 'browser'] },
-        ],
-      },
-    ];
-
-    const ghost = dockGhostOf({
-      boxes,
-      dock: DOCK,
-      key: 'browser',
-      groups: {},
-      was: [{ key: 'browser', into: 'terminal' }],
-    });
-
-    expect(ghost.folds).toEqual([{ key: 'browser', into: 'monitoring' }]);
-  });
-
-  it('names nothing when the tab stays folded in the same cell', () => {
-    const boxes: ReadonlyArray<DockGridColumnBox> = [
-      {
-        width: 400,
-        dragMax: 600,
-        panes: [{ key: 'terminal', weight: 1, tabs: ['terminal', 'browser'] }],
-      },
-    ];
-
-    const ghost = dockGhostOf({
-      boxes,
-      dock: DOCK,
-      key: 'browser',
-      groups: {},
-      was: [{ key: 'browser', into: 'terminal' }],
-    });
-
-    expect(ghost.folds).toEqual([]);
   });
 });

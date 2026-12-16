@@ -164,14 +164,16 @@ describe('dragging a panel by its head', () => {
     expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
   });
 
-  it('draws the ghost of a merge over the panel it merges into', async () => {
+  it('marks a merge as a tab joining the head of the panel, never a landing over it', async () => {
     renderGrid({ isWide: true });
 
     await dragTo({ x: 600, y: 300 });
 
-    const ghost = document.querySelector<HTMLElement>('[data-drop-mark="landing"]');
-    expect(ghost?.style.left).toBe(`${RECTS.browser?.x ?? 0}px`);
-    expect(ghost?.style.width).toBe(`${RECTS.browser?.width ?? 0}px`);
+    const marks = Array.from(document.querySelectorAll<HTMLElement>('[data-drop-mark]')).map(
+      (mark) => mark.dataset.dropMark,
+    );
+    expect(marks).not.toContain('landing');
+    expect(marks).toContain('insert');
   });
 
   it('makes a tab from the head or the centre of another panel and a split from an edge band', async () => {

@@ -336,9 +336,9 @@ describe('moving the browser pane in the desk', () => {
 
     expect(document.querySelector('[data-dock-pane="browser"] [data-dock-grip]')).toBeNull();
     fireEvent.pointerDown(browserHeadOf(), { clientX: 700, clientY: 20, button: 0 });
-    pointer({ type: 'pointermove', x: 200, y: 600 });
+    pointer({ type: 'pointermove', x: 200, y: 760 });
     await nextFrame();
-    pointer({ type: 'pointerup', x: 200, y: 600 });
+    pointer({ type: 'pointerup', x: 200, y: 760 });
 
     expect(onMove).toHaveBeenCalledWith({
       key: 'browser',
