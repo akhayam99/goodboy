@@ -31,7 +31,7 @@ const pullRequestOf = ({ id }: IdParams): ResolvedValue | null => {
 };
 
 const touchedEntryOf = ({ kind, id, state, now }: TouchedParams) =>
-  entriesOf({ kind, state, now, choices: [] }).find(
+  entriesOf({ kind, state, now, choices: [], agentId: null }).find(
     (candidate) => valueKeyOf({ value: candidate.value }) === id,
   );
 

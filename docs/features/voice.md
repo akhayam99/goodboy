@@ -35,7 +35,7 @@ You stay where you are. Hold **⌥ Space** on any page and **Search or run** in 
 - With two windows open, the microphone belongs to the window in front. The other one shows nothing.
 - On the Voice page there is no card: the page shows the steps.
 - You can type it too. Press **⌘K** and type a phrase such as `switch to light theme`. A first row says **Do it** with your phrase, or **Ask Goodboy** for a question. Press Enter and the card opens under the pill, the same as when you speak. When a top result contains what you typed, the phrase waits below it, so a plain search still opens what you searched for. The phrase joins **Earlier** with the **Typed** tag. Esc closes the palette and runs nothing.
-- Typed phrases work in English, Italian, Spanish, French and German.
+- A short command is spotted in English and Italian, a question in English, Italian, Spanish, French and German. Longer phrases go to Goodboy in all five.
 
 ### Confirm and undo
 
@@ -47,6 +47,9 @@ You stay where you are. Hold **⌥ Space** on any page and **Search or run** in 
 - While steps run, **Stop** or Esc stops the steps that have not started yet.
 - A failed step says why in plain words. **Retry** runs the failed step again, then the steps after it. A step that needs you still waits for you.
 - **Undo** on a finished phrase undoes its steps in reverse order. ⌘Z undoes the same thing, and after either one the row says **Undone**. It still works after a restart, as long as what it changed is still there.
+- You can also say it: yes, cancel, the second one, try again or undo that.
+- When what the card showed changes before your yes, the step stops and says so.
+- Asking for a new session makes it and waits. What it is for goes into its box as a draft, and no agent starts until you press Start.
 
 ## Under the hood
 
@@ -61,10 +64,11 @@ This part is for contributors and agents who change the feature.
 - From any page: `VoiceAnywhere` wraps `CommandCenter` in the top bar. `voiceFloatId` in the voice slice marks a phrase said away from the Voice page; a typed phrase from the Voice box, an Esc while listening and `voiceSinkFloat` clear it. `floatViewOf` picks the pill, the card or the line from the heard phrase, the plan and the history.
 - Card: it floats centered through `AnchoredLayer` and reuses `PlanView` with `isCompact`, which takes no focus and shows Stop only after `useIsLongRun`. The line is `FloatLine` with `LineAction`. `useAutoClose` closes it after `FLOAT_DISMISS_MS` for its tone and re-arms while hovered or focused.
 - Card keys: `voice.confirmStep` and `voice.pickFirst` to `voice.pickThird` in the `voiceCard` scope, read through `pageKeyOf`. `useFloatKeys` confirms only from the page body or the card. `useCardEscape` suspends its layer through `isTypingOutsideCard`, and the line layer is a base layer.
-- `useCardFocusReturn` sends focus back to where it was before you entered the card. `floatAnnouncementOf` fills one live region that stays mounted. The line text comes from `historyOutcomeOf`, which turns the step into the past through `doneTextOf` and `COMMAND_DONE_VERBS`. Over a pending plan, an unheard hold shows that plan again.
-- Typed from the palette: `CommandsBody` asks `phraseKindOf` for `strong` or `weak` through `voicePhraseOf` in `buildCommandList`. It reads the five `COMMAND_LANGUAGES` of the transcribe helper. `hasMatch` is set when a top 3 row contains the folded query.
-- Start words come from `COMMAND_STARTS`, one list per command of `COMMAND_MAP`. Question words stay in `phraseKindOf`.
+- `useCardFocusReturn` sends focus back to where it was before you entered the card. `floatAnnouncementOf` fills one live region that stays mounted. The line text comes from `historyOutcomeOf`, which turns the step into the past through `doneTextOf` and `PAST_VERBS`. Over a pending plan, an unheard hold shows that plan again.
+- Typed from the palette: `CommandsBody` asks `phraseKindOf` for `strong` or `weak` through `voicePhraseOf` in `buildCommandList`. Question words cover the five `COMMAND_LANGUAGES` of the transcribe helper. `hasMatch` is set when a top 3 row contains the folded query.
+- Start words come from `COMMAND_STARTS`: the first word of every `phrases` entry in `COMMAND_MAP` (Italian and English), less a short list of words that are not verbs. Question words stay in `phraseKindOf`.
 - `voicePhraseEntry` runs `submitUtterance` with `source: 'typed'` and `isFloating`, which `voiceShowHeard` turns into a `voiceFloatId`. The Voice page leaves `isFloating` off. Tests: `phraseKindOf.test.ts`, `voicePhrase.sqlite.test.tsx`.
+- New session: `session.create` calls `createSession` with the title from `draftGoalText` and puts the goal in `sessionStartDrafts` through `setSessionStartDraft`. `EmptySessionStart` seeds `StartRun` from it and keeps an edited draft on leave. Nothing spawns until Start. Tests: `sessions.test.ts`, `EmptySessionStart.test.tsx`.
 - Undo: `registerUndo` wraps the stack entry so ⌘Z and the row Undo both mark the step through `markStepsUndone`. A row whose undo id left the stack never falls back to its inverse in the same session.
 - History: the `voice_history` table, read and written only by `@goodboy/db/voice-history`, one row per phrase with its steps and their inverse calls. No audio is stored. See [voice commands](../architecture/voice-commands.md).
 - Tests: `VoicePage.sqlite.test.tsx`, `hearTranscript.sqlite.test.ts`, `voiceHistory.sqlite.test.ts`, `VoiceAnywhere.sqlite.test.tsx`, and the `voice-*` and `voice-anywhere-*` scenes in `MockScene/scenes/surfaces/voice/`.

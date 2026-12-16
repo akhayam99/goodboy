@@ -1,15 +1,20 @@
 import type { AppStore } from '../../../store/store';
 import type { ObjectArgKind } from './objectArgKinds';
 import { agentEntries } from './entries/agentEntries';
+import { askEntries } from './entries/askEntries';
 import { branchEntries } from './entries/branchEntries';
 import { choiceEntries } from './entries/choiceEntries';
+import { leadEntries } from './entries/leadEntries';
 import { meetingEntries } from './entries/meetingEntries';
+import { modelEntries } from './entries/modelEntries';
 import { projectEntries } from './entries/projectEntries';
 import { pullRequestEntries } from './entries/pullRequestEntries';
+import { questionEntries } from './entries/questionEntries';
 import { reminderEntries } from './entries/reminderEntries';
 import { scriptEntries } from './entries/scriptEntries';
 import { sessionEntries } from './entries/sessionEntries';
 import { workflowEntries } from './entries/workflowEntries';
+import { workspaceEntries } from './entries/workspaceEntries';
 import type { IndexEntry } from './indexEntry';
 
 type Params = {
@@ -17,9 +22,16 @@ type Params = {
   readonly state: AppStore;
   readonly now: number;
   readonly choices: ReadonlyArray<string>;
+  readonly agentId: string | null;
 };
 
-export const entriesOf = ({ kind, state, now, choices }: Params): ReadonlyArray<IndexEntry> => {
+export const entriesOf = ({
+  kind,
+  state,
+  now,
+  choices,
+  agentId,
+}: Params): ReadonlyArray<IndexEntry> => {
   switch (kind) {
     case 'session':
       return sessionEntries({ state, now });
@@ -39,9 +51,18 @@ export const entriesOf = ({ kind, state, now, choices }: Params): ReadonlyArray<
       return reminderEntries({ state });
     case 'script':
       return scriptEntries({ state });
+    case 'model':
+      return choices.length > 0 ? choiceEntries({ choices }) : modelEntries({ state, agentId });
+    case 'ask':
+      return askEntries({ state });
+    case 'question':
+      return questionEntries({ state });
+    case 'lead':
+      return leadEntries({ state });
+    case 'workspace':
+      return workspaceEntries({ state });
     case 'place':
     case 'setting':
-    case 'model':
       return choiceEntries({ choices });
     default: {
       const unreachable: never = kind;

@@ -15,6 +15,7 @@ import { openDestination } from '../../../shared/navigation/openDestination';
 import { AppOverlayRouter } from '../../components/AppOverlayRouter';
 import { AppStudio } from '../../components/AppOverlayRouter/AppStudio';
 import type { OpenPaletteParams, PaletteRequest } from '../../../features/palette/paletteModeTypes';
+import { paletteDetailOf } from '../../../features/palette/paletteDetailOf';
 import { OPEN_COMMAND_PALETTE_EVENT } from '../../../features/onboarding/openCommandPaletteEvent';
 import { useOpenLinkEvent } from '../../../features/open/hooks/useOpenLinkEvent';
 import { useCommitDiff } from '../useCommitDiff';
@@ -59,13 +60,19 @@ export const useAppOverlays = ({
   const close = useCallback(() => closeStudio(), [closeStudio]);
 
   const openPalette = useCallback(({ mode = 'commands', query = '' }: OpenPaletteParams = {}) => {
-    setPalette((current) => (current === null ? { mode, query } : { ...current, mode }));
+    setPalette((current) =>
+      current === null || query !== '' ? { mode, query } : { ...current, mode },
+    );
   }, []);
 
   useEffect(() => {
-    const onOpenPalette = () => openPalette();
-    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, onOpenPalette);
-    return () => window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, onOpenPalette);
+    const controller = new AbortController();
+    window.addEventListener(
+      OPEN_COMMAND_PALETTE_EVENT,
+      (event) => openPalette(paletteDetailOf({ event })),
+      { signal: controller.signal },
+    );
+    return () => controller.abort();
   }, [openPalette]);
   useSessionSurfaceEvents({ close, currentWorkspace });
 

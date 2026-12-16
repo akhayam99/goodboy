@@ -30,6 +30,9 @@ const isKindMatch = ({ kind, value }: KindParams): boolean => {
 };
 
 const isValueMatch = ({ spec, value }: ValueParams): boolean => {
+  if (value === undefined && spec.isOptional === true) {
+    return true;
+  }
   if (value === undefined || !isKindMatch({ kind: spec.kind, value })) {
     return false;
   }

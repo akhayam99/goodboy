@@ -74,7 +74,7 @@ beforeEach(async () => {
 
 const planOf = () => store.getState().voicePlan;
 
-const archiveStep = { commandId: 'session.archive', args: { sessionId: { spoken: 'webhook' } } };
+const archiveStep = { commandId: 'session.archive', args: { session: { spoken: 'webhook' } } };
 
 describe('undo of a step through the history', () => {
   it('restores what an archive changed, from the entry, and marks entry and step undone', async () => {
@@ -191,6 +191,7 @@ describe('the toast undo of a step', () => {
     commandFromStoreWrite<{ readonly sessionId: string }>({
       command: {
         id: 'test.recordUndo',
+        phrases: { it: [], en: [] },
         area: 'test',
         page: 'anywhere',
         args: { sessionId: { kind: 'session' } },

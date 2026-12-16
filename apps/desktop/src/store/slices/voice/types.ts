@@ -1,5 +1,6 @@
 import type { VoiceHistorySource } from '@goodboy/types';
 import type { PlanInputStep } from '../../../features/commands/plan';
+import type { VoiceControl } from '../../../features/commands/voiceControl';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 
 export type { GetFn, SetFn } from '../../slice-types';
@@ -73,3 +74,8 @@ export type CancelPlanParams = {
 };
 
 export type UndoHistoryEntryParams = HistoryEntryActionParams;
+
+export type RunControlParams = {
+  readonly control: VoiceControl;
+  readonly ports: VoicePorts;
+};

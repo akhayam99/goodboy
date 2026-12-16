@@ -1,31 +1,54 @@
-export const COMMAND_STARTS: Readonly<Record<string, ReadonlyArray<string>>> = {
-  'place.open': [
-    'open',
-    'show',
-    'apri',
-    'mostra',
-    'vai',
-    'abre',
-    'muestra',
-    'ouvre',
-    'montre',
-    'öffne',
-    'zeige',
-    'gehe',
-  ],
-  'session.archive': ['archive', 'archivia', 'archiva', 'archiviere'],
-  'lead.allow': [
-    'allow',
-    'approve',
-    'consenti',
-    'approva',
-    'permetti',
-    'permite',
-    'aprueba',
-    'autorise',
-    'approuve',
-    'erlaube',
-    'genehmige',
-  ],
-  'theme.set': ['switch', 'passa', 'imposta', 'cambia', 'passe', 'mets', 'wechsle', 'stelle'],
+import { COMMAND_MAP } from './map/commandMap';
+
+const NOT_A_START: ReadonlySet<string> = new Set([
+  'a',
+  'actual',
+  'agente',
+  'aiuto',
+  'avanti',
+  'back',
+  'command',
+  'cosa',
+  'dai',
+  'dark',
+  'di',
+  'dimensione',
+  'domanda',
+  'forward',
+  'il',
+  'la',
+  'let',
+  'light',
+  'limit',
+  'limite',
+  'message',
+  'modalità',
+  'never',
+  'nessun',
+  'new',
+  'no',
+  'number',
+  'numero',
+  'nuova',
+  'ok',
+  'più',
+  'superfici',
+  'sì',
+  'tema',
+  'the',
+  'who',
+  'yes',
+]);
+
+type PhraseParams = {
+  readonly phrase: string;
 };
+
+const firstWordOf = ({ phrase }: PhraseParams): string =>
+  (phrase.trim().toLowerCase().split(/\s+/)[0] ?? '').replace(/[,.!?]/g, '');
+
+export const COMMAND_STARTS: ReadonlySet<string> = new Set(
+  COMMAND_MAP.flatMap((command) => [...command.phrases.it, ...command.phrases.en])
+    .map((phrase) => firstWordOf({ phrase }))
+    .filter((word) => word !== '' && !NOT_A_START.has(word)),
+);

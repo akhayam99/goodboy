@@ -1,15 +1,14 @@
-import { COMMAND_DONE_VERBS } from '../commands/commandDoneVerbs';
+import { PAST_VERBS } from './pastVerbs';
 
 type Params = {
-  readonly commandId: string;
   readonly text: string;
 };
 
-export const doneTextOf = ({ commandId, text }: Params): string | null => {
-  const verb = COMMAND_DONE_VERBS[commandId];
+export const doneTextOf = ({ text }: Params): string | null => {
   const space = text.indexOf(' ');
-  if (verb === undefined || space <= 0) {
+  if (space <= 0) {
     return null;
   }
-  return `${verb}${text.slice(space)}`;
+  const verb = PAST_VERBS[text.slice(0, space)];
+  return verb === undefined ? null : `${verb}${text.slice(space)}`;
 };

@@ -26,7 +26,7 @@ export const stepTargetOf = ({ step, command, state, now }: Params): string | nu
       continue;
     }
     const key = valueKeyOf({ value });
-    const entry = entriesOf({ kind, state, now, choices: [] }).find(
+    const entry = entriesOf({ kind, state, now, choices: [], agentId: null }).find(
       (candidate) => valueKeyOf({ value: candidate.value }) === key,
     );
     if (entry !== undefined && entry.detail !== null && entry.detail !== '') {

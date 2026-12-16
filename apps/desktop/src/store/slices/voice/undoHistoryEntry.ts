@@ -40,7 +40,10 @@ const undoStep = async ({ get, step, ports }: StepUndoParams): Promise<Undid> =>
   if (command === undefined || riskOf({ command }) === 'confirm') {
     return 'gone';
   }
-  if (command.pre({ args: inverse.args, state: get() }) !== null) {
+  if (
+    command.pre({ args: inverse.args, state: get() }) !== null ||
+    (command.confirmNow?.({ args: inverse.args, state: get() }) ?? null) !== null
+  ) {
     return 'gone';
   }
   const outcome = await command.run({ args: inverse.args, env: ports.env });

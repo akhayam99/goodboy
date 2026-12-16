@@ -11,6 +11,7 @@ import { kindNounOf } from './kindNounOf';
 import { outcomeValueOf } from './outcomeValueOf';
 import { resolveEntryArg } from './resolveEntryArg';
 import { screenValueOf } from './screenValueOf';
+import { wordsOf } from './wordsOf';
 
 type Params = {
   readonly argName: string;
@@ -28,6 +29,88 @@ type ScopeParams = {
   readonly entries: ReadonlyArray<IndexEntry>;
   readonly resolved: ResolvedArgs;
   readonly projectArgNames: ReadonlyArray<string>;
+  readonly sessionId: string | null;
+};
+
+type ScopeOfParams = {
+  readonly request: ResolveRequest;
+  readonly resolved: ResolvedArgs;
+  readonly kind: 'session' | 'agent';
+};
+
+type ContextParams = {
+  readonly argName: string;
+  readonly noun: string;
+  readonly entries: ReadonlyArray<IndexEntry>;
+};
+
+type TierParams = {
+  readonly spoken: string;
+};
+
+const SESSION_SCOPED: ReadonlySet<ObjectArgKind> = new Set<ObjectArgKind>([
+  'ask',
+  'question',
+  'lead',
+]);
+
+const TIER_WORDS: ReadonlySet<string> = new Set([
+  'strong',
+  'stronger',
+  'strongest',
+  'better',
+  'best',
+  'smart',
+  'smarter',
+  'cheap',
+  'cheaper',
+  'cheapest',
+  'fast',
+  'faster',
+  'forte',
+  'potente',
+  'migliore',
+  'economico',
+  'veloce',
+  'barato',
+  'fuerte',
+  'rapido',
+  'puissant',
+  'rapide',
+  'stark',
+  'starker',
+  'billig',
+  'schnell',
+]);
+
+const scopeValueOf = ({ request, resolved, kind }: ScopeOfParams): string | null => {
+  const name = Object.entries(request.schema).find(([, spec]) => spec.kind === kind)?.[0];
+  const value = name === undefined ? undefined : resolved[name];
+  return typeof value === 'string' ? value : null;
+};
+
+const isTierWord = ({ spoken }: TierParams): boolean =>
+  wordsOf({ text: spoken }).some((word) => TIER_WORDS.has(word));
+
+const fromContext = ({ argName, noun, entries }: ContextParams): ArgResult => {
+  const live = entries.filter((entry) => entry.isLive !== false);
+  const pool = live.length > 0 ? live : entries;
+  const only = pool.length === 1 ? pool[0] : undefined;
+  if (only !== undefined) {
+    return { kind: 'value', value: only.value };
+  }
+  if (pool.length === 0) {
+    return { kind: 'notFound', reason: `There is no ${noun} here.` };
+  }
+  return {
+    kind: 'clarify',
+    argName,
+    question: `Which ${noun}?`,
+    candidates: [...pool]
+      .sort((a, b) => b.activityAt - a.activityAt)
+      .slice(0, MAX_OPTIONS)
+      .map((entry) => candidateOf({ entry })),
+  };
 };
 
 const MAX_OPTIONS = 3;
@@ -41,7 +124,11 @@ const scopedEntriesOf = ({
   entries,
   resolved,
   projectArgNames,
+  sessionId,
 }: ScopeParams): ReadonlyArray<IndexEntry> => {
+  if (SESSION_SCOPED.has(kind)) {
+    return sessionId === null ? entries : entries.filter((entry) => entry.sessionId === sessionId);
+  }
   if (kind !== 'script') {
     return entries;
   }
@@ -80,10 +167,27 @@ export const resolveObjectArg = ({
   const spoken = spokenOf({ raw });
   const entries = scopedEntriesOf({
     kind,
-    entries: entriesOf({ kind, state, now, choices }),
+    entries: entriesOf({
+      kind,
+      state,
+      now,
+      choices,
+      agentId: scopeValueOf({ request, resolved, kind: 'agent' }),
+    }),
     resolved,
     projectArgNames,
+    sessionId: scopeValueOf({ request, resolved, kind: 'session' }),
   });
+  if (spoken.trim() === '') {
+    return fromContext({ argName, noun, entries });
+  }
+  if (kind === 'model' && isTierWord({ spoken })) {
+    return fromContext({
+      argName,
+      noun,
+      entries: entries.filter((entry) => entry.isCurrent !== true),
+    });
+  }
   const deixis = deixisOf({ spoken });
   if (deixis === 'screen') {
     const value = screenValueOf({ kind, state, screen: request.screen });

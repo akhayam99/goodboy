@@ -15,6 +15,7 @@ import { SHORTCUT_IDS } from '../../shared/keyboard/registry';
 import { STORE_IMPORT_TIMEOUT_MS } from '../../store/storyHarness';
 import exclusions from './commandMap.exclusions.json';
 import pending from '../../__tests__/regressions/command-map-pending.baseline.json';
+import owners from './commandMap.pendingOwners.json';
 import type { AnyVoiceCommand } from './voiceCommand';
 
 type ActionLike = {
@@ -34,7 +35,35 @@ const ALLOWED_REASONS: ReadonlyArray<string> = [
   'works on a multi-selection, nothing to say aloud',
   'is a drag, nothing to say aloud',
   'starts the voice itself, nothing to say aloud',
+  'moves keyboard focus, nothing to say aloud',
 ];
+
+const WAVES: ReadonlyArray<string> = ['U10', 'U11'];
+
+const WAVE_ONE_PREFIXES: ReadonlyArray<string> = [
+  'action:question.',
+  'action:agent.',
+  'action:workspace.',
+  'shortcut:workspace.',
+  'shortcut:nav.',
+  'shortcut:help.',
+  'shortcut:innerColumn.',
+  'shortcut:panel.',
+  'shortcut:stage.',
+  'shortcut:find.',
+  'shortcut:list.search',
+  'shortcut:lens.',
+  'menu:menu.resetPanels',
+  'action:session.ask',
+  'action:session.spend',
+  'action:session.writeFromWork',
+];
+
+const COVERED_PREFIXES: ReadonlyArray<string> = ['opens a form, covered by ', 'covered by '];
+
+type ReasonParams = {
+  readonly reason: string;
+};
 
 type Sources = {
   readonly keys: ReadonlySet<string>;
@@ -55,6 +84,7 @@ type Mapped = {
 
 let sources: Sources;
 let mapped: ReadonlySet<string>;
+let commandIds: ReadonlySet<string>;
 
 const kindModules = import.meta.glob<Record<string, unknown>>(
   ['../actions/kinds/*.ts', '!../actions/kinds/*.test.ts'],
@@ -132,6 +162,7 @@ beforeAll(async () => {
   const { COMMAND_MAP } = await import('./map/commandMap');
   const { OPENABLE_PLACE_IDS } = await import('./map/openablePlaceIds');
   mapped = mappedKeysOf({ commands: COMMAND_MAP, sources, openable: OPENABLE_PLACE_IDS });
+  commandIds = new Set(COMMAND_MAP.map((command) => command.id));
 }, STORE_IMPORT_TIMEOUT_MS);
 
 const excludedKeys = Object.keys(exclusions);
@@ -152,7 +183,8 @@ describe('the command map covers every source of an action', () => {
     expect(mapped.has('action:session.archive')).toBe(true);
     expect(mapped.has('destination:board')).toBe(true);
     expect(mapped.has('menu:menu.tasks')).toBe(true);
-    expect(mapped.has('action:session.rename')).toBe(false);
+    expect(mapped.has('action:session.rename')).toBe(true);
+    expect(mapped.has('action:pullRequest.merge')).toBe(false);
   });
 
   it('has every action, destination, menu id and shortcut in the map, the exclusions or PENDING', () => {
@@ -164,13 +196,33 @@ describe('the command map covers every source of an action', () => {
   });
 
   it('keeps a reason from the fixed list for each exclusion and no exclusion for a key that is gone or mapped', () => {
-    const reasons = Object.entries(exclusions).filter(
-      ([, reason]) => typeof reason !== 'string' || !ALLOWED_REASONS.includes(reason),
-    );
+    const coveredBy = ({ reason }: ReasonParams): string | null => {
+      const prefix = COVERED_PREFIXES.find((candidate) => reason.startsWith(candidate));
+      return prefix === undefined ? null : reason.slice(prefix.length);
+    };
+    const reasons = Object.entries(exclusions).filter(([, reason]) => {
+      if (typeof reason !== 'string') {
+        return true;
+      }
+      if (ALLOWED_REASONS.includes(reason)) {
+        return false;
+      }
+      const command = coveredBy({ reason });
+      return command === null || !commandIds.has(command);
+    });
 
     expect(reasons).toEqual([]);
     expect(excludedKeys.filter((key) => !sources.keys.has(key))).toEqual([]);
     expect(excludedKeys.filter((key) => mapped.has(key))).toEqual([]);
+  });
+
+  it('names the wave that owns every PENDING key and keeps none of an area this wave closed', () => {
+    const owned: Readonly<Record<string, string>> = owners;
+    expect(pendingKeys.filter((key) => !WAVES.includes(owned[key] ?? ''))).toEqual([]);
+    expect(Object.keys(owned).filter((key) => !pendingKeys.includes(key))).toEqual([]);
+    expect(
+      pendingKeys.filter((key) => WAVE_ONE_PREFIXES.some((prefix) => key.startsWith(prefix))),
+    ).toEqual([]);
   });
 
   it('lets PENDING only shrink: no stale key, no mapped key, no excluded key', () => {

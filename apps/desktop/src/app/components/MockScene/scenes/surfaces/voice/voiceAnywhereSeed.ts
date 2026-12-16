@@ -72,6 +72,7 @@ const stepOf = ({ status }: StepParams): PlanStep => ({
   reason: status === 'failed' ? REFUSED : null,
   undoId: null,
   inverse: shapeOf({ status }).inverse,
+  seen: null,
 });
 
 const planOf = ({ status }: StepParams): Plan => ({

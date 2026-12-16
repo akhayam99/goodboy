@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { VoiceHistoryStep } from '@goodboy/types';
-import { COMMAND_DONE_VERBS } from '../commands/commandDoneVerbs';
-import { COMMAND_MAP } from '../commands/map/commandMap';
 import { historyOutcomeOf } from './historyOutcomeOf';
 
 type StepParams = Partial<VoiceHistoryStep> & {
@@ -103,9 +101,8 @@ describe('historyOutcomeOf', () => {
     );
   });
 
-  it('keeps one past verb for every command of the map', () => {
-    expect(Object.keys(COMMAND_DONE_VERBS).sort()).toEqual(
-      COMMAND_MAP.map((command) => command.id).sort(),
-    );
+  it('counts the steps when the verb has no past form, and never shows a command id', () => {
+    const step = stepOf({ index: 0, commandId: 'script.run', text: 'Frobnicate ledger-core' });
+    expect(historyOutcomeOf({ status: 'done', steps: [step] })).toBe('1 step done');
   });
 });

@@ -36,6 +36,10 @@ type Ask = {
   readonly outcomes?: ReadonlyArray<StepOutcome | null>;
 };
 
+type SpokenParams = {
+  readonly spoken: string;
+};
+
 let store: StoryStore;
 let fx: ReturnType<typeof northwindFixture>;
 
@@ -178,6 +182,30 @@ describe('agents and scripts', () => {
 
   it('agt-02 resolves the reviewer', async () => {
     expect(await valueOf({ kind: 'agent', raw: { spoken: 'reviewer' } })).toBe(fx.a2.id);
+  });
+
+  it('agt-03 asks which model for a stronger one, and resolves an exact label', async () => {
+    const modelOf = async ({ spoken }: SpokenParams): Promise<ResolveResult> =>
+      resolveSpokenArgs({
+        schema: { agent: { kind: 'agent' }, model: { kind: 'model' } },
+        raw: { agent: { spoken: 'implementer' }, model: { spoken } },
+        picked: {},
+        outcomes: [],
+        screen: { sessionId: null },
+        risk: 'read',
+        state: store.getState(),
+      });
+
+    const stronger = await modelOf({ spoken: 'più forte' });
+
+    expect(stronger.kind).toBe('clarify');
+    const label = labelsOf(stronger)[0] ?? '';
+    expect(label).not.toBe('');
+
+    const exact = await modelOf({ spoken: label });
+
+    expect(exact.kind).toBe('resolved');
+    expect(exact.kind === 'resolved' ? exact.args['agent'] : null).toBe(fx.a1.id);
   });
 
   it('term-02 resolves lint inside the named project', async () => {
@@ -462,5 +490,47 @@ describe('a spoken pick', () => {
     });
 
     expect(result.kind).toBe('notFound');
+  });
+
+  it('lead-02 skips an optional value that was never said and keeps the rest', async () => {
+    const result = await resolveSpokenArgs({
+      schema: { target: { kind: 'session' }, reason: { kind: 'text', isOptional: true } },
+      raw: { target: { spoken: 'current' } },
+      picked: {},
+      outcomes: [],
+      screen: { sessionId: fx.s1.id },
+      risk: 'read',
+      state: store.getState(),
+    });
+
+    expect(result).toEqual({ kind: 'resolved', args: { target: fx.s1.id } });
+  });
+
+  it('fills an unsaid screen session from the plan screen and skips it with none', async () => {
+    const schema = {
+      tool: { kind: 'choice' as const, choices: ['ask'] },
+      session: { kind: 'session' as const, isOptional: true, isScreenDefault: true },
+    };
+    const seen = await resolveSpokenArgs({
+      schema,
+      raw: { tool: 'ask' },
+      picked: {},
+      outcomes: [],
+      screen: { sessionId: fx.s2.id },
+      risk: 'reversible',
+      state: store.getState(),
+    });
+    const none = await resolveSpokenArgs({
+      schema,
+      raw: { tool: 'ask' },
+      picked: {},
+      outcomes: [],
+      screen: { sessionId: null },
+      risk: 'reversible',
+      state: store.getState(),
+    });
+
+    expect(seen).toEqual({ kind: 'resolved', args: { tool: 'ask', session: fx.s2.id } });
+    expect(none).toEqual({ kind: 'resolved', args: { tool: 'ask' } });
   });
 });

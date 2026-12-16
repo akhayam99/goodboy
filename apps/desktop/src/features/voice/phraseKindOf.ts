@@ -69,7 +69,7 @@ const ASK_STARTS: ReadonlySet<string> = new Set([
   'wieviele',
 ]);
 
-const DO_STARTS: ReadonlySet<string> = new Set(Object.values(COMMAND_STARTS).flat());
+const DO_STARTS: ReadonlySet<string> = COMMAND_STARTS;
 
 type WordsParams = {
   readonly text: string;

@@ -60,8 +60,7 @@ type DoneParams = {
 
 const doneLineOf = ({ done }: DoneParams): string => {
   const first = done[0];
-  const past =
-    first === undefined ? null : doneTextOf({ commandId: first.commandId, text: first.text });
+  const past = first === undefined ? null : doneTextOf({ text: first.text });
   if (past === null) {
     return `${done.length} ${done.length === 1 ? 'step' : 'steps'} done`;
   }

@@ -1,3 +1,4 @@
+import type { ArgKind } from '../../features/commands/argKind';
 import type { Candidate } from '../../features/commands/plan';
 import type {
   ResolveArgs,
@@ -5,6 +6,8 @@ import type {
   ResolveResult,
 } from '../../features/commands/resolveArgs';
 import type { ResolvedArgs, ResolvedValue } from '../../features/commands/resolvedArgs';
+
+const CONTEXT_KINDS: ReadonlySet<ArgKind> = new Set<ArgKind>(['ask', 'question', 'lead']);
 
 type Ambiguity = {
   readonly question: string;
@@ -62,6 +65,41 @@ export const resolveArgsDouble =
   async (request) => {
     const args: { [name: string]: ResolvedValue } = {};
     for (const argName of Object.keys(request.schema)) {
+      if (
+        request.raw[argName] === undefined &&
+        request.picked[argName] === undefined &&
+        request.schema[argName]?.isOptional === true
+      ) {
+        continue;
+      }
+      const spec = request.schema[argName];
+      if (
+        spec !== undefined &&
+        CONTEXT_KINDS.has(spec.kind) &&
+        request.raw[argName] === undefined &&
+        request.picked[argName] === undefined
+      ) {
+        const { resolveSpokenArgs } =
+          await import('../../features/commands/resolve/resolveSpokenArgs');
+        const real = await resolveSpokenArgs({
+          ...request,
+          schema: Object.fromEntries(
+            Object.entries(request.schema).filter(
+              ([name]) => name === argName || args[name] !== undefined,
+            ),
+          ),
+          raw: {},
+          picked: { ...args },
+        });
+        if (real.kind !== 'resolved') {
+          return real;
+        }
+        const value = real.args[argName];
+        if (value !== undefined) {
+          args[argName] = value;
+        }
+        continue;
+      }
       const one = oneOf({ names, ambiguous, request, argName });
       if (typeof one === 'object' && 'kind' in one) {
         return one;

@@ -54,15 +54,18 @@ const CONFIRM_WORDS: ReadonlySet<string> = new Set([
   'answer',
   'allow',
   'raise',
-  'close',
 ]);
 
 const CONFIRM_SEGMENTS: ReadonlySet<string> = new Set(['createPullRequest']);
 
+const CONFIRM_IDS: ReadonlySet<string> = new Set(['pullRequest.close', 'mount.close']);
+
 const verbFloorOf = ({ command }: Params): CommandRisk => {
   const segment = command.id.split('.').at(-1) ?? '';
   const word = /^[a-z]+/.exec(segment)?.[0] ?? '';
-  return CONFIRM_WORDS.has(word) || CONFIRM_SEGMENTS.has(segment) ? 'confirm' : 'read';
+  return CONFIRM_WORDS.has(word) || CONFIRM_SEGMENTS.has(segment) || CONFIRM_IDS.has(command.id)
+    ? 'confirm'
+    : 'read';
 };
 
 const sourceFloorOf = ({ command }: Params): CommandRisk => {

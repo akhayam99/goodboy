@@ -8,7 +8,6 @@ import type {
   SessionProjectMount,
 } from '@goodboy/types';
 import { classifyScript, type ScriptCategory } from './classifyScript';
-import { extractPreviewLine } from './extractPreviewLine';
 import { scriptPinId } from './scriptPinId';
 import {
   discoveredScriptId,
@@ -18,6 +17,7 @@ import {
 } from './scripts';
 import { projectById } from '../../store/slices/projects/projectIndex';
 import { workOutcomeOf } from './workOutcomeOf';
+import { runnableOfSaved } from './runnableOfSaved';
 
 export type RunnableScriptSource = 'saved' | ScriptSource;
 
@@ -131,22 +131,7 @@ const savedScriptsOf = ({ saved, projectId }: SavedParams): ReadonlyArray<Runnab
   saved
     .filter((script) => script.projectId === projectId)
     .sort(compareSaved)
-    .map((script): RunnableScript => {
-      const preview = extractPreviewLine({ body: script.body });
-      return {
-        key: script.id,
-        kind: 'saved',
-        name: script.name,
-        body: preview,
-        invocation: preview,
-        manager: '',
-        source: 'saved',
-        packageName: '',
-        relDir: '',
-        category: classifyScript({ name: script.name, command: preview }),
-        savedId: script.id,
-      };
-    });
+    .map((script) => runnableOfSaved({ script }));
 
 type ManifestParams = {
   readonly groups: ReadonlyArray<ScriptGroup>;

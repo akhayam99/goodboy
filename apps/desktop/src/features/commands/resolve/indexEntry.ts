@@ -9,4 +9,6 @@ export type IndexEntry = {
   readonly sessionId: SessionId | null;
   readonly projectId: string | null;
   readonly activityAt: number;
+  readonly isLive?: boolean;
+  readonly isCurrent?: boolean;
 };

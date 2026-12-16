@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { COMMAND_MAP } from '../commands/map/commandMap';
 import { COMMAND_STARTS } from '../commands/commandStarts';
 import { phraseKindOf } from './phraseKindOf';
-import { SEED_PHRASES } from './seedPhrases';
 
 type Row = {
   readonly text: string;
@@ -104,9 +103,9 @@ const TABLE: ReadonlyArray<Row> = [
   {
     text: 'abre los ajustes',
     hasSearchResults: true,
-    expected: { kind: 'do', strength: 'strong' },
+    expected: { kind: 'do', strength: 'weak' },
   },
-  { text: 'muestra ajustes', hasSearchResults: true, expected: { kind: 'do', strength: 'strong' } },
+  { text: 'muestra ajustes', hasSearchResults: true, expected: null },
   {
     text: 'qué está corriendo',
     hasSearchResults: true,
@@ -116,9 +115,9 @@ const TABLE: ReadonlyArray<Row> = [
   {
     text: 'ouvre les réglages',
     hasSearchResults: true,
-    expected: { kind: 'do', strength: 'strong' },
+    expected: { kind: 'do', strength: 'weak' },
   },
-  { text: 'montre réglages', hasSearchResults: true, expected: { kind: 'do', strength: 'strong' } },
+  { text: 'montre réglages', hasSearchResults: true, expected: null },
   { text: 'quoi de neuf', hasSearchResults: true, expected: { kind: 'ask', strength: 'strong' } },
   {
     text: 'où est ledger-core',
@@ -128,12 +127,12 @@ const TABLE: ReadonlyArray<Row> = [
   {
     text: 'öffne die Einstellungen',
     hasSearchResults: true,
-    expected: { kind: 'do', strength: 'strong' },
+    expected: { kind: 'do', strength: 'weak' },
   },
   {
     text: 'zeige Einstellungen',
     hasSearchResults: true,
-    expected: { kind: 'do', strength: 'strong' },
+    expected: null,
   },
   {
     text: 'was läuft gerade?',
@@ -155,13 +154,20 @@ describe('phraseKindOf', () => {
     },
   );
 
-  it('takes every start word from the command map and every seed phrase opens with one', () => {
-    const ids = COMMAND_MAP.map((command) => command.id).sort();
-    expect(Object.keys(COMMAND_STARTS).sort()).toEqual(ids);
-    for (const seed of SEED_PHRASES) {
-      const first = seed.phrase.split(' ')[0] ?? '';
-      const commandId = seed.steps[0]?.commandId ?? '';
-      expect(COMMAND_STARTS[commandId]).toContain(first);
+  it('takes every start word from a phrase of the command map', () => {
+    const firstWords = new Set(
+      COMMAND_MAP.flatMap((command) => [...command.phrases.it, ...command.phrases.en]).map(
+        (phrase) => (phrase.trim().toLowerCase().split(/\s+/)[0] ?? '').replace(/[,.!?]/g, ''),
+      ),
+    );
+    for (const start of COMMAND_STARTS) {
+      expect(firstWords.has(start)).toBe(true);
+    }
+    for (const word of ['open', 'apri', 'archivia', 'allow', 'consenti', 'switch']) {
+      expect(COMMAND_STARTS.has(word)).toBe(true);
+    }
+    for (const word of ['the', 'il', 'yes', 'no', 'para', 'va', 'come', 'was']) {
+      expect(COMMAND_STARTS.has(word)).toBe(false);
     }
   });
 

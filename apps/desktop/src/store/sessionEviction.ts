@@ -45,6 +45,7 @@ export const SESSION_EVICTION = [
   { key: 'sessionActiveMount', keyedBy: 'session', evictOn: 'archive' },
   { key: 'mountCleanupProposals', keyedBy: 'session', evictOn: 'delete' },
   { key: 'commentRunStarts', keyedBy: 'session', evictOn: 'delete' },
+  { key: 'sessionStartDrafts', keyedBy: 'session', evictOn: 'delete' },
   { key: 'prSeries', keyedBy: 'session', evictOn: 'archive' },
   { key: 'groupBySession', keyedBy: 'session', evictOn: 'delete' },
   { key: 'sessionLanguageAnchor', keyedBy: 'session', evictOn: 'archive' },
