@@ -12,6 +12,10 @@
       "types": "./src/markdownReferences.ts",
       "default": "./src/markdownReferences.ts"
     },
+    "./drop-marks": {
+      "types": "./src/dropMarks.ts",
+      "default": "./src/dropMarks.ts"
+    },
     "./icons": {
       "types": "./src/icons/index.ts",
       "default": "./src/icons/index.ts"
