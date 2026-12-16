@@ -7,19 +7,19 @@ Say or type what you want done, check the steps, confirm and undo.
 Voice sits after Calendar in the left column, in the Go menu and in Search or run. The head shows the mic state in a word, with a dot: Ready, Listening, Working, Microphone blocked or Speech model downloading. Beside it, the speech language reads **Auto · Italian** once Goodboy has heard you. Its menu sets Auto, English, Italian, Spanish, French or German. Goodboy keeps your choice after a restart. It is separate from the meetings language.
 
 - With nothing said yet, the page shows example phrases by area. Click one to put it in the box.
-- **See every command** lists what the voice can run, with the count in its name, and a search above the list.
-- **Earlier** keeps one row per phrase, newest first, with what happened and one action: **Undo**, **Retry** or none. A finished phrase says what cannot be undone. An undone phrase says **Undone** and what came back, such as **Theme restored**.
+- **See every command** lists what the voice can run, with the count in its name, and a search above the list. It stays under the box once you have said something.
+- **Earlier** keeps one row per phrase, newest first, with what happened and one action: **Undo**, **Retry** or none. A finished phrase says what cannot be undone. An undone phrase says what came back, such as **Theme restored**, and what stays. Each command brings its own words for this.
 
 ### Hold to talk
 
 Hold **⌥ Space** anywhere in the app. Goodboy listens while you hold. Let go to send. On the Voice page you can also hold the round mic button, with the mouse or with Space or Enter when it has focus.
 
 - Your words show as you speak, with a level bar under them. The last two words stay grey until Goodboy is sure of them. Esc while you hold drops what you said, and nothing runs.
-- You can type instead. Enter sends the line, Esc clears it. A typed phrase carries a **Typed** tag.
+- You can type instead. Enter sends the line, Esc clears it. While steps run, the first Esc clears the line and the next one stops the steps. A typed phrase carries a **Typed** tag.
 - Your phrase stays in the box. When it did not work, click the box to fix it and press Enter again.
 - While a phrase runs, the head says Working.
 - When macOS blocks the microphone, the page says so and **Open System Settings** opens the Microphone pane. When you come back to Goodboy with the microphone allowed, the head says Ready again. Typing works all along.
-- While the speech model downloads, the mic waits and typing works.
+- While the speech model downloads, the mic waits, the page shows the percent done, and typing works.
 - The sound never leaves your Mac and is never saved.
 
 ### From any page
@@ -40,7 +40,7 @@ You stay where you are. Hold **⌥ Space** on any page and **Search or run** in 
 **What I understood** lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
 
 - Each step shows what it acts on in small, such as the project of a session.
-- When a name fits more than one thing, Goodboy asks which one and numbers the choices. Press **1**, **2** or **3** anywhere on the page. Esc cancels the question.
+- When a name fits more than one thing, Goodboy asks which one and numbers the choices. Press **1**, **2** or **3** while the focus is on the page, as long as you are not typing. Esc cancels the question.
 - A step that merges, sends, deletes or spends waits for you. The card has one button that says what it does, and **Cancel**. Enter confirms and Esc cancels, wherever the focus is on the page. Focus goes back where it was when the card closes.
 - While steps run, **Stop** or Esc stops the steps that have not started yet.
 - A failed step says why in plain words. **Retry** runs the failed step again, then the steps after it. A step that needs you still waits for you.
@@ -53,7 +53,7 @@ This part is for contributors and agents who change the feature.
 - Page: `VoiceStudio` and `VoicePage` in `apps/desktop/src/features/voice/components/`, a `column` page named `voice` in `packages/ui/src/frameGeometry.ts`. The place is `voice` in `DESTINATIONS`, the Go menu row is `menu.voice`, and `CHORD_PLACE_ORDER` leaves it without a ⌃ chord.
 - One controller: `VoiceControlBridge` in `ShellBridges` mounts `useVoiceControl` once. It loads the history and the `voice.language` setting (`loadVoiceLanguage`), and registers the `voice.talk` hold through `useVoiceTalkKey`. A press calls `voiceListen`, with `isFloating` set when the Voice page is not open. While listening, an escape layer aborts the hold. On window focus while blocked, `recheckMicPermission` asks `voice_mic_permission`. It listens to `voice-transcript`, `voice-mic-state` and `voice-level` (at most every 100 ms) on its own window (`listenVoiceEvents`) and hands each transcript to `hearTranscript`. Faults map through `voiceFaultOf`. The mic button shares the same hold through `voiceTalkPort`.
 - Words in: partials land in `voiceHearPartial` with the last two words apart. A final goes to `submitUtterance` with `source: 'voice'`; the box sends `source: 'typed'`. The vocabulary sent to the speech helper comes from `vocabularyOf`.
-- Steps: `PlanView`, `PlanStepItem`, `ClarifyBlock` (buttons with `role="option"`) and `ConfirmCard` (focus on the verb, `actionIntentOf` for its intent), both through `useFocusReturn`. Page keys come from `pageKeyOf`, Esc from one escape layer on the page. Mic words come from `micWordOf` and `micLookOf`, step words from `stepLookOf`, the target line from `stepTargetOf`. Area names come from `voiceAreaNameOf`, the count from `commandCountOf`, the list from `commandRowsOf`. The row action comes from `historyActionOf`, the row text from `historyOutcomeOf`. The spoken half of the hints shows only when `isSpokenControlOn` finds `voice.confirm` in the map.
+- Steps: `PlanView`, `PlanStepItem`, `ClarifyBlock` (buttons with `role="option"`) and `ConfirmCard` (focus on the verb, `actionIntentOf` for its intent), both through `useFocusReturn`. Page keys come from `pageKeyOf`, listened on the page wrapper. Esc comes from one escape layer on the page. The shortcut keys on screen come from `shortcutKeysOf`. Mic words come from `micWordOf` and `micLookOf`, step words from `stepLookOf`, the target line from `stepTargetOf`. Area names come from `voiceAreaNameOf`, the count from `commandCountOf`, the list from `commandRowsOf`. The row action comes from `historyActionOf`, the row text from `historyOutcomeOf`, which reads `restoredText` and `keptNoun` from the step. A command sets them in the map and the step carries them into the history row. The download percent comes from `useModelStatus` in `shared/hooks/`, with the speech model modules in `shared/speechModel/`. The spoken half of the hints shows only when `isSpokenControlOn` finds `voice.confirm` in the map.
 - From any page: `VoiceAnywhere` wraps `CommandCenter` in the top bar. `voiceFloatId` in the voice slice marks a phrase said away from the Voice page; a typed phrase from the Voice box, an Esc while listening and `voiceSinkFloat` clear it. `floatViewOf` picks the pill, the card or the line from the heard phrase, the plan and the history. The card floats through `AnchoredLayer` and reuses `PlanView`; the line is `FloatLine` with `LineAction`, and closes after `FLOAT_DISMISS_MS`. Its keys are `voice.confirmStep` and `voice.pickFirst` to `voice.pickThird` in the `voiceCard` scope, read through `pageKeyOf`.
 - Typed from the palette: `CommandsBody` asks `phraseKindOf` (six languages, `strong` or `weak`) through `voicePhraseOf` in `buildCommandList`. `voicePhraseEntry` runs `submitUtterance` with `source: 'typed'` and `isFloating`, which `voiceShowHeard` turns into a `voiceFloatId`. The Voice page leaves `isFloating` off. Tests: `phraseKindOf.test.ts`, `voicePhrase.sqlite.test.tsx`.
 - Undo: `registerUndo` wraps the stack entry so ⌘Z and the row Undo both mark the step through `markStepsUndone`. A row whose undo id left the stack never falls back to its inverse in the same session.

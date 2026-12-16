@@ -25,6 +25,8 @@ type Params<A> = {
   readonly describe: (params: CommandReadParams<A>) => string;
   readonly touched: (params: ArgsParams<A>) => ReadonlyArray<TouchedId>;
   readonly choice?: (params: ArgsParams<A>) => string | null;
+  readonly restoredText?: string;
+  readonly keptNoun?: string;
 };
 
 type ResolvedParams = {
@@ -52,6 +54,8 @@ export const commandFromAction = <A>({
   describe,
   touched,
   choice,
+  restoredText,
+  keptNoun,
 }: Params<A>): AnyVoiceCommand => {
   const action = actions.find((candidate) => candidate.id === actionId);
   if (action === undefined) {
@@ -66,6 +70,8 @@ export const commandFromAction = <A>({
       effect,
       risk: 'read',
       undo,
+      ...(restoredText === undefined ? {} : { restoredText }),
+      ...(keptNoun === undefined ? {} : { keptNoun }),
       source: {
         kind: 'action',
         actionId,

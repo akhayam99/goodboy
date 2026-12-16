@@ -1,16 +1,16 @@
 import { act, renderHook } from '@testing-library/react';
 import { listen, type EventCallback } from '@tauri-apps/api/event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../../store/storyHarness';
-import { modelStatusOf } from '../../testing/modelStatusOf';
-import type { ModelStatus } from '../../transcribeTypes';
+import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../store/storyHarness';
+import { modelStatusOf } from '../../speechModel/testing/modelStatusOf';
+import type { ModelStatus } from '../../speechModel/transcribeTypes';
 import { useModelStatus } from '.';
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
 const handlers: EventCallback<unknown>[] = [];

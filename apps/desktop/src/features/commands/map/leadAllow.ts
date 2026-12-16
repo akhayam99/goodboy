@@ -48,6 +48,7 @@ export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
     risk: 'confirm',
     undo: 'none',
     verb: 'Allow',
+    keptNoun: 'permission',
     pre: ({ args, state }) => {
       const owner = agentOf({ state, agentId: args.agentId });
       if (owner !== undefined && owner.sessionId !== args.sessionId) {

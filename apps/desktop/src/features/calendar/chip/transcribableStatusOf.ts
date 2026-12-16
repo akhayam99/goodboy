@@ -1,6 +1,6 @@
-import { parsedModelStatusOf } from '../../transcribe/parsedModelStatusOf';
-import { transcribeCommands } from '../../transcribe/transcribeCommands';
-import type { ModelStatus } from '../../transcribe/transcribeTypes';
+import { parsedModelStatusOf } from '../../../shared/speechModel/parsedModelStatusOf';
+import { transcribeCommands } from '../../../shared/speechModel/transcribeCommands';
+import type { ModelStatus } from '../../../shared/speechModel/transcribeTypes';
 import { reportChipError } from './reportChipError';
 
 const UNAVAILABLE_TITLE = "Transcription isn't available on this Mac";

@@ -17,6 +17,7 @@ export const THEME_SET: AnyVoiceCommand = commandFromStoreWrite<ThemeArgs>({
     effect: 'write',
     risk: 'reversible',
     undo: { inverse: 'theme.set' },
+    restoredText: 'Theme restored',
     pre: () => null,
     describe: ({ args }) => `Switch to the ${args.theme} theme`,
     run: async ({ args }) => {

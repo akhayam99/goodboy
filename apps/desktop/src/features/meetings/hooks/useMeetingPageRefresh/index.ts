@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import type { MeetingId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { transcribeEvents } from '../../../transcribe/transcribeEvents';
+import { transcribeEvents } from '../../../../shared/speechModel/transcribeEvents';
 
 type Params = {
   readonly meetingId: MeetingId;

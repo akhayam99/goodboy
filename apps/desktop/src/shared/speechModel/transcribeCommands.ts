@@ -1,4 +1,4 @@
-import { invokeCommand } from '../../shared/lib/invokeCommand';
+import { invokeCommand } from '../lib/invokeCommand';
 import type { ModelStatus } from './transcribeTypes';
 
 type LanguageParams = {

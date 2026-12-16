@@ -47,6 +47,11 @@ impl FakeMic {
         sink(CaptureEvent::Samples(Channel::Mic, samples));
     }
 
+    fn say_at(&self, amplitude: f32) {
+        let sink = self.sink.lock().unwrap().clone().unwrap();
+        sink(CaptureEvent::Samples(Channel::Mic, vec![amplitude; 160]));
+    }
+
     fn fail_with(&self, fault: CaptureFault) {
         *self.fault.lock().unwrap() = Some(fault);
     }
@@ -591,5 +596,23 @@ fn speaking_sends_the_level_to_the_listening_window_only() {
     rig.mic.say(0.1);
     let levels = rig.events.levels.lock().unwrap().clone();
     assert_eq!(levels, vec![("win-2".to_string(), 0.63)]);
+    rig.captures.cancel(&id);
+}
+
+#[test]
+fn the_level_sent_is_the_peak_since_the_last_one() {
+    let rig = rig();
+    let id = begin(&rig, "win-2").unwrap();
+    rig.mic.say_at(0.1);
+    rig.mic.say_at(1.0);
+    for _ in 0..200 {
+        if rig.events.levels.lock().unwrap().len() > 1 {
+            break;
+        }
+        rig.mic.say_at(0.001);
+    }
+    let levels = rig.events.levels.lock().unwrap().clone();
+    assert_eq!(levels.len(), 2);
+    assert_eq!(levels[1].1, 1.0);
     rig.captures.cancel(&id);
 }

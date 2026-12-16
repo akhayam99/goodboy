@@ -209,7 +209,15 @@ const recordDone = ({
     set,
     planId,
     index,
-    patch: { status: 'done', outcome, undoId, inverse, reason: null },
+    patch: {
+      status: 'done',
+      outcome,
+      undoId,
+      inverse,
+      reason: null,
+      ...(command.restoredText === undefined ? {} : { restoredText: command.restoredText }),
+      ...(command.keptNoun === undefined ? {} : { keptNoun: command.keptNoun }),
+    },
   });
 };
 

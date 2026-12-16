@@ -72,6 +72,10 @@ export const undoHistoryEntry =
     }
     const undone = indexesOf({ results, wanted: 'undone' });
     const gone = indexesOf({ results, wanted: 'gone' });
-    await markStepsUndone({ set, get, entryId, undone, gone });
+    const marked = entry.steps.filter((step) => step.undoId !== null).map((step) => step.index);
+    const unmarked = undone.filter((index) => !marked.includes(index));
+    if (unmarked.length > 0 || gone.length > 0) {
+      await markStepsUndone({ set, get, entryId, undone: unmarked, gone });
+    }
     return undone.length > 0 && indexesOf({ results, wanted: 'kept' }).length === 0;
   };
