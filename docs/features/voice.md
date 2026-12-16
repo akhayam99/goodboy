@@ -49,7 +49,7 @@ You stay where you are. Hold **⌥ Space** on any page and **Search or run** in 
 - **Undo** on a finished phrase undoes its steps in reverse order. ⌘Z undoes the same thing, and after either one the row says **Undone**. It still works after a restart, as long as what it changed is still there.
 - You can also say it: yes, cancel, the second one, try again or undo that.
 - When what the card showed changes before your yes, the step stops and says so.
-- Asking for a new session makes it and waits. What it is for goes into its box as a draft, and no agent starts until you press Start.
+- Asking for a new session makes it and waits. What it is for, when you say it, goes into its box as a draft, and no agent starts until you press Start. Only "start" or "kick off" starts the Lead, and that asks first.
 
 ## Under the hood
 

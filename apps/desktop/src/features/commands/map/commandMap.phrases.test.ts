@@ -37,6 +37,16 @@ describe('every command of the map', () => {
     ).toEqual([]);
   });
 
+  it('never gives session.start a phrase that only asks for a new session', () => {
+    const start = commandMap.find((command) => command.id === 'session.start');
+
+    expect(
+      [...(start?.phrases.it ?? []), ...(start?.phrases.en ?? [])].filter((phrase) =>
+        /^(nuova|new|crea|make|prepara)\b/i.test(phrase.trim()),
+      ),
+    ).toEqual([]);
+  });
+
   it('has at least one Italian and one English typical phrase', () => {
     expect(
       commandMap
