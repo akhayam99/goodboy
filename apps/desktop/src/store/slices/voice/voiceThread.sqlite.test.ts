@@ -420,4 +420,29 @@ describe('a follow-up about tracker work', () => {
     const answer = outcome !== null && outcome?.isOk === true ? outcome.answer : undefined;
     expect(answer?.headline).toBe('No: checks failing on Show the new appointments card');
   });
+
+  it('stores what the card answered on the turn, not what was asked', async () => {
+    seedTracker();
+    ports = {
+      ...ports,
+      understand: async ({ text }) =>
+        text === OWNER_PHRASE
+          ? [
+              {
+                commandId: 'ask.status',
+                args: { thing: { spoken: 'NW-42' } },
+              },
+            ]
+          : (PLANS[text] ?? null),
+    };
+
+    await say({ text: OWNER_PHRASE });
+    await say({ text: 'mark the webhooks one' });
+
+    const saved = (await savedThreads())[0];
+    expect(saved?.turns.map((turn) => turn.headline)).toEqual([
+      'New appointments card is in progress; its pull request is failing checks (pull request #57 · Open, checks failing)',
+      store.getState().voiceHistory[0]?.outcome,
+    ]);
+  });
 });

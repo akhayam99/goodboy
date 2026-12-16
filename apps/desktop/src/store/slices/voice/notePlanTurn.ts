@@ -1,3 +1,4 @@
+import { answerLineOf } from '../../../features/voice/thread/answerLineOf';
 import type { PlanRun } from './planPorts';
 import type { GetFn } from './types';
 
@@ -17,14 +18,18 @@ export const notePlanTurn = async ({ get, planId, run }: Params): Promise<void> 
   if (plan.status !== 'done' && plan.status !== 'failed') {
     return;
   }
-  const described = plan.steps.flatMap((step) => (step.describe === null ? [] : [step.describe]));
+  const outcome = state.voiceHistory.find((entry) => entry.id === planId)?.outcome ?? plan.status;
+  const answered = plan.steps.flatMap((step) => {
+    const answer = step.outcome !== null && step.outcome.isOk ? step.outcome.answer : undefined;
+    return answer === undefined ? [] : [answerLineOf({ answer })];
+  });
   await state.recordVoiceTurn({
     workspaceId,
     turn: {
       id: planId,
       said: plan.utterance,
-      headline: described.length === 0 ? plan.utterance : described.join('; '),
-      outcome: state.voiceHistory.find((entry) => entry.id === planId)?.outcome ?? plan.status,
+      headline: answered.length === 0 ? outcome : answered.join('; '),
+      outcome,
       refs: run.ports.focusOf({ plan, state }),
     },
   });
