@@ -2,7 +2,8 @@
 
 > **Read this when** you change where a terminal opens, its folder picker, its tabs, its signals, Run in terminal, or its panel head. **Not for** the rail button ([session-tools.md](session-tools.md)) or the dock grid ([dock-grid.md](dock-grid.md)).
 
-One Terminal panel serves every terminal, and it only lives in the dock. A terminal id is `<sessionId>::t<n>` for a session
+One Terminal panel serves every terminal, and it only lives in the dock. The dock can hold up to three Terminal panels, each a group of shells
+([dock-grid.md](dock-grid.md#terminal-panels)); a shell no panel lists shows in the first. A terminal id is `<sessionId>::t<n>` for a session
 and `ws:<workspaceId>::t<n>` for the workspace (`terminalOwner.ts`). A session has
 no Terminal page of its own. A saved location naming an old Terminal page or session
 terminal lens lands on the Overview (`withoutRemovedPages`).

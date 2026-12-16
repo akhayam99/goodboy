@@ -159,7 +159,7 @@ describe('dragging from the head of a cell with tabs', () => {
     pointer({ type: 'pointermove', x: 20, y: 300 });
     await nextFrame();
 
-    expect(document.querySelector('[data-dock-chip]')?.textContent).toBe('2 panels');
+    expect(document.querySelector('[data-drop-chip]')?.textContent).toBe('2 panels');
   });
 
   it('keeps every tab a handle when the last two cells merged into one unframed cell', async () => {

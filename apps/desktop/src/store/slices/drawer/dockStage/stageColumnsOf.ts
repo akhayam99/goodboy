@@ -1,9 +1,13 @@
 import type { DrawerGrid } from '../state';
-import { stagePanelsOf } from './stagePanelsOf';
 
 type Params = {
   readonly grid: Pick<DrawerGrid, 'columns' | 'stage'>;
 };
 
-export const stageColumnsOf = ({ grid }: Params): DrawerGrid['columns'] =>
-  stagePanelsOf({ grid }).map((panel) => [panel]);
+export const stageColumnsOf = ({ grid }: Params): DrawerGrid['columns'] => {
+  const open = grid.columns.flat();
+  return (grid.stage?.keys ?? []).flatMap((key) => {
+    const panel = open.find((candidate) => candidate.kind === key);
+    return panel === undefined ? [] : [[panel]];
+  });
+};

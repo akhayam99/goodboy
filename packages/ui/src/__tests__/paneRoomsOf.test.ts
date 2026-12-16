@@ -10,7 +10,6 @@ const viewOf = (landing: PaneDragView['landing']): PaneDragView => ({
   title: 'Harborline refunds',
   x: 0,
   y: 0,
-  stage: null,
   cells: [
     { id: 'a', rect: LEFT },
     { id: 'b', rect: RIGHT },

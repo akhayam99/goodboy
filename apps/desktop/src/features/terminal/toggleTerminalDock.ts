@@ -1,7 +1,10 @@
 import { useAppStore } from '../../store';
 import { panelFocusKeyOf } from '../../store/slices/drawer/panelFocusKeyOf';
+import { dockGridOwner } from '../../store/slices/drawer/dockGridWrites';
 import { selectGridTool } from '../../store/slices/drawer/selectGridTool';
 import { shellPanelsOf } from '../../store/slices/drawer/shellPanelsOf';
+import { EMPTY_DRAWER_GRID } from '../../store/slices/drawer/state';
+import { terminalPanelsOf } from '../../store/slices/drawer/terminalPanels/terminalPanelsOf';
 import { focusPanelElement } from '../../shared/shellFocus/focusPanelElement';
 import { focusShellPanel } from '../../shared/shellFocus/focusShellPanel';
 import { openWorkspaceTerminal } from './openWorkspaceTerminal';
@@ -29,6 +32,15 @@ export const toggleTerminalDock = ({ isToggle, shouldFocusFirst = false }: Param
       return;
     }
     if (isToggle) {
+      const newest = terminalPanelsOf({ grid: state.drawerGrid ?? EMPTY_DRAWER_GRID }).at(-1);
+      if (newest !== undefined && newest.key !== 'terminal') {
+        void state.closeTerminalPanel({
+          workspaceId,
+          sessionId: dockGridOwner.read(),
+          panelKey: newest.key,
+        });
+        return;
+      }
       state.closeDrawerEntry({ entry: shown });
     }
     return;

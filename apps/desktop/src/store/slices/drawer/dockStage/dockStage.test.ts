@@ -8,6 +8,7 @@ import { gridWithout } from '../gridWithout';
 import type { DrawerGrid, OpenDrawer } from '../state';
 import { gridWithStageTool } from './gridWithStageTool';
 import { gridWithoutStageTool } from './gridWithoutStageTool';
+import { stagePanelsOf } from './stagePanelsOf';
 
 const BROWSER: OpenDrawer = { kind: 'browser', sessionId: null, payload: null };
 const MONITORING: OpenDrawer = { kind: 'monitoring', sessionId: null, payload: null };
@@ -60,6 +61,19 @@ describe('a tool placed on the stage in the dock grid', () => {
       tabs: { browser: { keys: ['browser', 'monitoring'], active: 'browser' } },
     };
     expect(gridWithStageTool({ grid: tabbed, key: 'monitoring' })).toBeNull();
+  });
+
+  it('takes a second Terminal panel as a guest and refuses one that does not exist', () => {
+    const split: DrawerGrid = {
+      ...GRID,
+      terminals: { 'terminal:2': { shells: [], side: 'right' } },
+    };
+    const grid = staged({ grid: gridWithStageTool({ grid: split, key: 'terminal:2' }) });
+    expect(grid.stage?.keys).toEqual(['terminal:2']);
+    expect(stagePanelsOf({ grid }).map((panel) => panel.kind)).toEqual(['terminal']);
+    expect(gridWithStageTool({ grid: split, key: 'terminal:3' })).toBeNull();
+    const kept = staged({ grid: gridWithoutStageTool({ grid, key: 'terminal:2' }) });
+    expect(kept.stage).toBeUndefined();
   });
 
   it('goes back to the dock columns when it leaves the stage', () => {

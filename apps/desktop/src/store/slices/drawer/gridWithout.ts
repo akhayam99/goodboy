@@ -35,7 +35,9 @@ export const gridWithout = ({ grid, kinds }: Params): DrawerGrid => {
     height: grid.bottom?.height,
   });
   const stage = stageOf({
-    keys: (grid.stage?.keys ?? []).filter((key) => !kinds.some((kind) => kind === key)),
+    keys: (grid.stage?.keys ?? []).filter(
+      (key) => !kinds.some((kind) => key === kind || key.startsWith(`${kind}:`)),
+    ),
   });
   return {
     columns: grid.columns
@@ -46,6 +48,9 @@ export const gridWithout = ({ grid, kinds }: Params): DrawerGrid => {
     widths: grid.widths,
     splits: grid.splits,
     ...(Object.keys(tabs).length > 0 ? { tabs } : {}),
+    ...(grid.terminals === undefined || kinds.includes('terminal')
+      ? {}
+      : { terminals: grid.terminals }),
     ...bottom,
     ...stage,
   };

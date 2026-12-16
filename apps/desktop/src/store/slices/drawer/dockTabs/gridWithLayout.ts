@@ -53,6 +53,7 @@ export const gridWithLayout = ({ grid, layout, active }: Params): DrawerGrid => 
     widths: grid.widths,
     splits: grid.splits,
     ...(Object.keys(tabs).length > 0 ? { tabs } : {}),
+    ...(grid.terminals === undefined ? {} : { terminals: grid.terminals }),
     ...bottom,
     ...stageKeptOf({ grid }),
   };

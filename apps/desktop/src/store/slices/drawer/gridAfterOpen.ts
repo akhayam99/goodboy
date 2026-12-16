@@ -107,8 +107,11 @@ type BottomKeptParams = {
   readonly grid: DrawerGrid;
 };
 
-const bottomKeptOf = ({ grid }: BottomKeptParams): Pick<DrawerGrid, 'bottom' | 'stage'> => ({
+const bottomKeptOf = ({
+  grid,
+}: BottomKeptParams): Pick<DrawerGrid, 'bottom' | 'stage' | 'terminals'> => ({
   ...(grid.bottom === undefined ? {} : { bottom: grid.bottom }),
+  ...(grid.terminals === undefined ? {} : { terminals: grid.terminals }),
   ...stageKeptOf({ grid }),
 });
 

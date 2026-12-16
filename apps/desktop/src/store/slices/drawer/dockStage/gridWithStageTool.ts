@@ -1,6 +1,7 @@
 import { bottomOf } from '../dockBottom/bottomOf';
 import type { DrawerGrid } from '../state';
 import { stageOf } from './stageOf';
+import { stagePanelOf } from './stagePanelOf';
 
 type Params = {
   readonly grid: DrawerGrid;
@@ -10,7 +11,7 @@ type Params = {
 const STAGE_GUEST_CAP = 2;
 
 export const gridWithStageTool = ({ grid, key }: Params): DrawerGrid | null => {
-  const panel = grid.columns.flat().find((candidate) => candidate.kind === key);
+  const panel = stagePanelOf({ grid, key });
   const isGrouped = Object.values(grid.tabs ?? {}).some((tab) => tab.keys.includes(key));
   const staged = grid.stage?.keys ?? [];
   if (panel === undefined || isGrouped) {

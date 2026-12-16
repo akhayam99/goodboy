@@ -21,10 +21,7 @@ const MAX_NAMED = 2;
 
 export const dockNameOf = ({ names, key }: NameParams): string => names[key] ?? key;
 
-export const dockFoldLineOf = ({
-  names,
-  folds,
-}: Pick<Params, 'names' | 'folds'>): string | null => {
+const dockFoldLineOf = ({ names, folds }: Pick<Params, 'names' | 'folds'>): string | null => {
   const first = folds[0];
   if (first === undefined) {
     return null;

@@ -9,9 +9,10 @@ two (`DOCK_GRID_CAP` in `packages/ui`, the solver's cap), the order of use, and 
 focus (the page, the detail or one tool).
 
 - The tools are Terminal, Browser, Monitor, Scripts and Ask (`WORKSPACE_TOOL_KINDS`),
-  so all five fit; one panel per kind, so a second Terminal takes the first's place.
+  so all five fit; one panel per kind, except the Terminal, which has up to three panels, each
+  a group of shells (see Terminal panels below).
 - One place per tool: a dock column, the foot (`bottom`) or the stage (`stage`, at most two
-  keys, Terminal and Browser only). The grid stays the only owner of which tools are open; a
+  keys, Terminal panels and Browser only). The grid stays the only owner of which tools are open; a
   tool on the stage keeps its panel in `columns`, leaves the dock layout (`layoutOf`) and is
   drawn by `StageSurfaces` ([session-rail.md](session-rail.md#several-sessions-on-one-screen)).
   Closing the tool removes it from `stage` too, and an older build reads it as a dock column.
@@ -28,6 +29,29 @@ focus (the page, the detail or one tool).
 - Archiving or deleting a session removes its tools, and `clearDrawer` empties the
   grid with the slot. `panelsOf` hands the frame the dock, the detail, the columns and
   the focus.
+
+## Terminal panels
+
+The first Terminal panel is the grid's `terminal` entry, so every saved row and every toggle keeps
+working. Two more panels, keyed `terminal:2` and `terminal:3` (`TERMINAL_PANEL_KEYS`), hold the
+shells that were split off. `drawerGrid.terminals` maps each open panel key to its shells in
+order and the side it was split to (`right` or `down`); a width is saved under the panel's key in
+`drawerGrid.widths`.
+
+- A shell no panel lists belongs to the first panel (`terminalPanelKeyOf`), so a new shell shows
+  where it always did.
+- `splitTerminalShell` makes the next free panel with one shell, `joinTerminalShell` moves a shell
+  into a panel at an index and drops the panel it left empty, `closeTerminalPanel` moves the shells
+  of a closed panel to the first one and kills none. Each names its workspace and its session, writes
+  the row first and changes the grid only after the write succeeds. A split and a join are undone
+  with ⌘Z; a fourth panel, a split of the only shell of a panel and a join into a panel that is not
+  open change nothing.
+- The Terminal button closes the newest extra panel first, then the Terminal. Closing the first panel
+  closes the Terminal and forgets the map; the shells wait, as they always did.
+- The extra panels are stored beside `columns`, never in it: an older build reads the row as one
+  Terminal, ignores `terminals` and the extra widths, and keeps the first panel. The row stays at
+  version 3. Splitting is a one-way door in practice, because the older build saves the row
+  again without the extra panels.
 
 ## The frame draws the whole grid
 
@@ -129,26 +153,25 @@ none: its tabs are the head's.
      segment to the head and the merged tools cannot be switched); a press on a control
      in the head, or in a layer it portals out (a menu, the address suggestions),
      never starts one.
-  2. While dragging, `DockDropGhost` draws one soft outline of the landing slot (`dockGhostOf`), a
-     `DropSlot` card for every other live place (never a full-height panel, and one card per landing:
-     two targets with the same result share one card), and makes room: the panes
+  2. While dragging, `DockDropGhost` draws one landing at the exact rect of the result (`dockGhostOf`), a
+     thin edge bar for every other live place (one bar per landing: two targets with the same
+     result share one bar), and makes room: the panes
      the landing overlaps move and shrink aside through `useDropMakeRoom` (`dropRoomOf` over the pane
      rects taken at the lift), and are put back on Esc or when the pointer moves off. No menu, the page
      is not dimmed. The pointer decides the
      target (`dockZoneAt`, the highest layer wins): the dock's right edge makes a column of its own
      (a stack under the last cell when the window is too narrow for a column, and the outline
-     shows that stack), the upper half of a panel makes a tab in it (except the `above` card
+     shows that stack), the upper half of a panel makes a tab in it (except the `above` bar
      under its head, which stacks over it), its lower half a stack under it, the foot of the page and the cells of the bottom region.
      A target is live only when the committed layout is a real change and the solver with the real
      widths accepts it (`canDrop` from `useDockGrid`, `dockMoveFits`). The zones are frozen at drag
      start, so the preview never feeds back into the hit areas, and a target takes 80 ms of hover
-     before the outline moves. The outline of a merge is the target panel itself, and the merge keeps
-     the tabs the solver had folded into it (`keeps` on the `tab` target). The fold line sits inside
-     the outline of the hovered target, and only when something folds. The overlay redraws from a
+     before the room opens. The outline of a merge is the target panel itself, and the merge keeps
+     the tabs the solver had folded into it (`keeps` on the `tab` target). The fold line is part of the sentence in the chip at the pointer, and only when something folds. The overlay redraws from a
      small store at most once a frame (`dockDragStore`), so panels render only at drag start and end.
      The status line (`data-dock-status`) is the one live region and keeps the words for a screen
-     reader. Under forced colors the outline is a 2px Highlight border; under reduced transparency the
-     surface is opaque (`drop-chip`, `drop-ghost` in `styles.css`, `drop-chip.test.ts`).
+     reader. Under forced colors the landing is a 2px Highlight border; under reduced transparency the
+     chip is opaque (`drop-chip`, `drop-landing` in `styles.css`, `drop-chip.test.ts`, `drop-marks.test.ts`).
   3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser view hides under
      its cover.
   4. Esc cancels through the escape stack and puts everything back; pointer up drops through
