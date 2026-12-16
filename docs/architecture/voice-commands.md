@@ -21,9 +21,10 @@ runs commands, and only commands.
   declares, the floor of its effect (delete, host, send, permission and spend
   are always `confirm`), the floor of a wrapped registry action (a `confirm` or
   a `danger` group is `confirm` unless the action has Undo), and the floor of
-  its id: a push, force, merge, delete, remove, send, message, answer, allow,
-  raise or close verb, or `createPullRequest`, is `confirm` whatever the
-  command declares and whether or not it has Undo.
+  its id: a push, force, merge, delete, remove, send, message, answer, allow
+  or raise verb, `createPullRequest`, or the closing of a pull request or a
+  mount, is `confirm` whatever the command declares and whether or not it has
+  Undo. Closing a panel, a pane or an agent is not.
 - **Undo** is `toast` (the wrapped action already registered one on the undo
   stack), `{ inverse }` (the outcome carries the arguments of the inverse
   command) or `none`.
@@ -34,10 +35,19 @@ A command that depends on the state it finds can also ask at run time
 (`confirmNow`): archive asks only when agents are running.
 
 Every command carries `phrases`, at least one Italian and one English way to
-say it, which the resolver sees and a test requires. An argument marked
+say it. A test requires them and fails when two commands share one; the fast
+lane will match them, the resolver does not read them. An argument marked
 `isOptional` may be absent (the reason of a denial). A wrapped action that
 offers choices (a settings page, a model) takes the spoken choice and fails in
 plain words when the screen does not offer it.
+
+A command that writes what the user saw declares `seen`: the card computes it
+when it is shown (the plan version, the question, the send count, the limit,
+the agent state) and the step keeps it until the yes. The run compares it with
+the store and refuses in plain words when it changed. A run with no seen value
+refuses instead of reading the store again. A command that needs data the
+store loads lazily declares `prepare`, which runs before the arguments
+resolve.
 
 ## Four ways to wrap
 
@@ -49,8 +59,10 @@ plain words when the screen does not offer it.
   button too (not started).
 
 The Lead and agent commands reuse the handlers the phone companion already
-trusts (`decideShim`): they take the version they find in the store, so a
-spoken answer or Allow acts on what the screen shows at that moment.
+trusts (`decideShim`) and pass them the seen value of the step, never the
+version found at run time, with the plan and step as the action key. A Lead
+argument resolves to the Lead of the named session: the live one first, a
+clarify when two are live, never the first tree in the list.
 
 ## How a plan runs
 
@@ -76,6 +88,16 @@ and its inverse call. `undoHistoryEntry` undoes the steps of an entry in
 reverse, through the undo stack in the same run and through the saved inverse
 after a restart, when `pre` still passes. `loadVoiceHistory` runs once at boot
 and marks a row still running as stopped.
+
+## The control lane
+
+Yes, no, cancel, the second one, try again and undo that answer a card or the
+plan; they are never part of a plan. `submitUtterance` matches them with
+`controlOf` before the coordinator sees the words and runs them through
+`runControl`: confirm the waiting step, pick a candidate, cancel, retry the
+failed step, undo the latest entry. When nothing waits for them the words go to
+the coordinator as usual. `startPlan` refuses a plan that holds a control
+command. The palette keeps them in the map as commands that refuse to run.
 
 ## How a spoken name becomes an id
 
@@ -106,8 +128,11 @@ snapshot the step was given, scores it, and decides:
 `commandMap.coverage.test.ts` lists every plain registry action, every kind
 that builds actions from facts (`adapted:<noun>`), destination, menu id and
 shortcut. Each is mapped, listed in `commandMap.exclusions.json` with a reason
-from a fixed list, or listed in `command-map-pending.baseline.json`. A new one
-in none of the three fails. `pnpm check:baselines` keeps the pending file from
+from a fixed list or "covered by" an existing command, or listed in
+`command-map-pending.baseline.json`. A new one in none of the three fails.
+Every pending key names the build wave that owns it in
+`commandMap.pendingOwners.json`, and the test fails for a key with no owner or
+in an area this wave closed. `pnpm check:baselines` keeps the pending file from
 growing: a key that gets a command must leave it.
 
 ## Under the hood

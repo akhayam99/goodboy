@@ -28,6 +28,8 @@ Hold **⌥ Space** anywhere in the app. Goodboy opens the Voice page and listens
 - A step that merges, sends, deletes or spends waits for you. The card has one button that says what it does, and **Cancel**. Enter confirms and Esc cancels.
 - A failed step says why in plain words, and **Retry** runs only that step again. The steps after it are skipped.
 - **Undo** on a finished phrase undoes its steps in reverse order. It still works after a restart, as long as what it changed is still there.
+- You can also say it: yes, cancel, the second one, try again or undo that.
+- When what the card showed changes before your yes, the step stops and says so.
 
 ## Under the hood
 
