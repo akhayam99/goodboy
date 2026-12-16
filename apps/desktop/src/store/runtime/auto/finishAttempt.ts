@@ -224,6 +224,14 @@ const finishedRevise = async (params: ReviseParams): Promise<FinishAttemptOutcom
   const settled = await ctx.scheduler.settleAttempt({
     attemptId: attempt.id,
     generation: ended.generation,
+    extraStatements: resolveAddressedAttachments({
+      treeId: tree.id,
+      delegation,
+      attempt,
+      closing,
+      isSuccess: parsed.kind === 'ok' && closing.envelope.verdict === 'ok',
+      nowMs: ctx.now(),
+    }),
     ending: {
       kind: 'ended',
       outcome: parsed.kind === 'ok' ? 'completed' : 'failed',
@@ -334,6 +342,14 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
       closing,
       outcome,
     }),
+    extraStatements: resolveAddressedAttachments({
+      treeId: tree.id,
+      delegation,
+      attempt,
+      closing,
+      isSuccess: outcome === 'completed' && closing.envelope.verdict === 'ok',
+      nowMs: ctx.now(),
+    }),
     ending: {
       kind: 'ended',
       outcome,
@@ -357,14 +373,6 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
   if (settled.kind !== 'settled') {
     return { kind: 'dropped', reason: settled.reason };
   }
-  await resolveAddressedAttachments({
-    ctx,
-    tree,
-    delegation,
-    attempt,
-    closing,
-    isSuccess: outcome === 'completed' && closing.envelope.verdict === 'ok',
-  });
   if (publish?.state === 'pushing') {
     await pushSettledPublish({ ctx, attemptId: attempt.id });
   }

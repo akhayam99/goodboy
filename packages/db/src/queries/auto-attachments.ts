@@ -1,5 +1,5 @@
 import type { AutoDelegationId, AutoTreeId } from '@goodboy/types';
-import type { Database } from '../client';
+import type { Database, PlainStatement } from '../client';
 
 export const AUTO_ATTACHMENT_RESOLVERS = ['agent', 'user'] as const;
 
@@ -32,34 +32,34 @@ type ResolveParams = ListParams & {
   readonly nowMs: number;
 };
 
-export const resolveAutoAttachments = async ({
-  db,
+export const resolveAutoAttachmentStatements = ({
   treeId,
   attachmentIds,
   resolvedBy,
   delegationId,
   nowMs,
-}: ResolveParams): Promise<void> => {
-  if (attachmentIds.length === 0) {
+}: Omit<ResolveParams, 'db'>): ReadonlyArray<PlainStatement> =>
+  attachmentIds.map((attachmentId) => ({
+    sql: `INSERT INTO auto_attachment_resolved
+      (id, tree_id, attachment_id, resolved_by, delegation_id, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (tree_id, attachment_id) DO NOTHING`,
+    params: [
+      `${treeId}:${attachmentId}`,
+      treeId,
+      attachmentId,
+      resolvedBy,
+      delegationId,
+      nowMs,
+      nowMs,
+    ],
+  }));
+
+export const resolveAutoAttachments = async ({ db, ...rest }: ResolveParams): Promise<void> => {
+  if (rest.attachmentIds.length === 0) {
     return;
   }
-  await db.transaction({
-    statements: attachmentIds.map((attachmentId) => ({
-      sql: `INSERT INTO auto_attachment_resolved
-        (id, tree_id, attachment_id, resolved_by, delegation_id, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT (tree_id, attachment_id) DO NOTHING`,
-      params: [
-        `${treeId}:${attachmentId}`,
-        treeId,
-        attachmentId,
-        resolvedBy,
-        delegationId,
-        nowMs,
-        nowMs,
-      ],
-    })),
-  });
+  await db.transaction({ statements: resolveAutoAttachmentStatements(rest) });
 };
 
 type ReopenParams = ListParams & {

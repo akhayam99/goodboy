@@ -12,11 +12,11 @@ type NamesParams = {
   readonly request: Readonly<Record<string, unknown>>;
 };
 
-const attachmentNamesOf = ({ request }: NamesParams): ReadonlyArray<string> => {
+const attachmentNamesOf = ({ request }: NamesParams): ReadonlyArray<string> | null => {
   const names = request['attachments'];
   return Array.isArray(names)
     ? names.filter((name): name is string => typeof name === 'string')
-    : [];
+    : null;
 };
 
 export const childAttachmentsOf = async ({

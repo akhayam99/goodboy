@@ -62,6 +62,32 @@ type CitedParams = {
   readonly text: string;
 };
 
+type CitedAsParams = {
+  readonly haystack: string;
+  readonly token: string;
+};
+
+type NameCharParams = {
+  readonly char: string | undefined;
+};
+
+const isNameChar = ({ char }: NameCharParams): boolean =>
+  char !== undefined && /[a-z0-9_.-]/.test(char);
+
+const isCitedAs = ({ haystack, token }: CitedAsParams): boolean => {
+  let from = haystack.indexOf(token);
+  while (from !== -1) {
+    const before = from === 0 ? undefined : haystack[from - 1];
+    const end = from + token.length;
+    const after = haystack[end] === '.' ? haystack[end + 1] : haystack[end];
+    if (!isNameChar({ char: before }) && !isNameChar({ char: after })) {
+      return true;
+    }
+    from = haystack.indexOf(token, from + 1);
+  }
+  return false;
+};
+
 export const attachmentsCitedIn = ({
   candidates,
   text,
@@ -69,8 +95,9 @@ export const attachmentsCitedIn = ({
   const haystack = text.toLowerCase();
   return candidates.filter(
     (attachment) =>
-      haystack.includes(attachment.id.toLowerCase()) ||
-      (attachment.fileName !== '' && haystack.includes(attachment.fileName.toLowerCase())),
+      isCitedAs({ haystack, token: attachment.id.toLowerCase() }) ||
+      (attachment.fileName !== '' &&
+        isCitedAs({ haystack, token: attachment.fileName.toLowerCase() })),
   );
 };
 
@@ -95,7 +122,7 @@ type SelectParams = {
   readonly candidates: ReadonlyArray<MessageAttachment>;
   readonly resolvedIds: ReadonlySet<string>;
   readonly plannedIds: ReadonlySet<string>;
-  readonly names: ReadonlyArray<string>;
+  readonly names: ReadonlyArray<string> | null;
   readonly stepText: string | null;
 };
 
@@ -111,7 +138,7 @@ export const attachmentsForChildOf = ({
   names,
   stepText,
 }: SelectParams): AttachmentSelection => {
-  if (names.length > 0) {
+  if (names !== null) {
     return { attached: attachmentsNamedBy({ candidates, names }), heldBack: [] };
   }
   const states = candidates.map((attachment) => ({

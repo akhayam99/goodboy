@@ -58,7 +58,7 @@ describe('the images of a Lead chat in the dock', () => {
     expect(screen.getAllByRole('button', { name: 'Reopen image' })).toHaveLength(1);
   });
 
-  it('shows the newest few and counts the older ones', () => {
+  it('shows the newest few and lets the older ones be shown', () => {
     shown({
       attachments: Array.from({ length: 9 }, (_, index) => [`northwind-${index}.png`, 'open']),
     });
@@ -67,6 +67,9 @@ describe('the images of a Lead chat in the dock', () => {
     const list = screen.getByRole('list', { name: 'Images of this chat' });
     expect(list.textContent).toContain('northwind-8.png');
     expect(list.textContent).not.toContain('northwind-2.png');
-    expect(list.textContent).toContain('+3 older');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show 3 older images' }));
+    expect(list.textContent).toContain('northwind-2.png');
+    expect(screen.getAllByRole('button', { name: 'Mark image done' })).toHaveLength(9);
   });
 });

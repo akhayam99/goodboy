@@ -357,8 +357,7 @@ type AttachmentNamesParams = {
 const attachmentNamesOf = ({
   value,
 }: AttachmentNamesParams): { readonly attachmentNames?: ReadonlyArray<string> } => {
-  const names = listOf({ value });
-  return names.length === 0 ? {} : { attachmentNames: names };
+  return Array.isArray(value) ? { attachmentNames: listOf({ value }) } : {};
 };
 
 type JsonParams = {

@@ -135,6 +135,23 @@ const retryRouteOf = async ({ ctx, original, child }: RetryRouteParams): Promise
   return asked.provider === failed ? NO_ROUTE : asked;
 };
 
+type RetryAttachmentsParams = {
+  readonly child: DelegateChildSpec;
+  readonly original: AutoDelegation;
+};
+
+const retryAttachmentsOf = ({
+  child,
+  original,
+}: RetryAttachmentsParams): { readonly attachmentNames?: ReadonlyArray<string> } => {
+  if (child.attachmentNames !== undefined) {
+    return { attachmentNames: child.attachmentNames };
+  }
+  return Array.isArray(original.request['attachments'])
+    ? { attachmentNames: listOf({ source: original.request, key: 'attachments' }) }
+    : {};
+};
+
 export const prepareRetry = async ({
   ctx,
   tree,
@@ -267,6 +284,7 @@ export const prepareRetry = async ({
     artifactIds: listOf({ source: original.request, key: 'artifactIds' }),
     mount: textFieldOf({ source: original.target, key: 'mountId' }),
     revises,
+    ...retryAttachmentsOf({ child, original }),
     changeFrom: listOf({ source: original.request, key: 'changeFrom' }),
     publish: publishOfRequest({ request: original.request }),
     facts: listOf({ source: original.request, key: 'facts' }),

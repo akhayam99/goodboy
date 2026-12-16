@@ -19,6 +19,7 @@ type ToggleParams = {
 
 export const AutoDockAttachments = ({ sessionId, view }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isAllShown, setIsAllShown] = useState(false);
   const pending = usePendingAction({ sessionId });
   const attachments = view.attachments ?? [];
   if (attachments.length === 0) {
@@ -52,7 +53,7 @@ export const AutoDockAttachments = ({ sessionId, view }: Props) => {
       </Button>
       <Reveal open={isOpen}>
         <ul aria-label="Images of this chat" className="flex min-w-0 flex-col gap-1">
-          {attachments.slice(-SHOWN_MAX).map((attachment) => (
+          {(isAllShown ? attachments : attachments.slice(-SHOWN_MAX)).map((attachment) => (
             <li key={attachment.id} className="flex min-w-0 items-center gap-tight">
               <span className="min-w-0 truncate text-foreground">{attachment.fileName}</span>
               <span className="shrink-0 text-muted-foreground">{attachment.state}</span>
@@ -67,8 +68,18 @@ export const AutoDockAttachments = ({ sessionId, view }: Props) => {
             </li>
           ))}
           {attachments.length > SHOWN_MAX && (
-            <li key="more" className="text-muted-foreground">
-              {`+${attachments.length - SHOWN_MAX} older`}
+            <li key="more">
+              <Button
+                variant="quiet"
+                size="xs"
+                className="px-0"
+                aria-expanded={isAllShown}
+                onClick={() => setIsAllShown((wasShown) => !wasShown)}
+              >
+                {isAllShown
+                  ? 'Show fewer images'
+                  : `Show ${attachments.length - SHOWN_MAX} older images`}
+              </Button>
             </li>
           )}
         </ul>

@@ -4,6 +4,7 @@ import {
   AUTO_ATTACH_MAX,
   EMPTY_ATTACHMENT_REPORT,
   attachmentStateOf,
+  attachmentsCitedIn,
   attachmentsForChildOf,
   attachmentsOutlineOf,
   attachmentsResolvedBy,
@@ -38,7 +39,7 @@ const select = (params: SelectParams) =>
     candidates: params.candidates,
     resolvedIds: params.resolved === undefined ? NONE : new Set(params.resolved),
     plannedIds: params.planned === undefined ? NONE : new Set(params.planned),
-    names: params.names ?? [],
+    names: params.names ?? null,
     stepText: params.stepText ?? null,
   }).attached.map((attachment) => attachment.id);
 
@@ -80,7 +81,7 @@ describe('which attachments a child gets', () => {
       candidates: many,
       resolvedIds: NONE,
       plannedIds: NONE,
-      names: [],
+      names: null,
       stepText: null,
     });
     expect(picked.attached).toHaveLength(AUTO_ATTACH_MAX);
@@ -187,5 +188,32 @@ describe('what the Lead sees', () => {
     expect(
       attachmentsOutlineOf({ candidates: [A], resolvedIds: new Set(['a1']), plannedIds: NONE }),
     ).toBeNull();
+  });
+});
+
+describe('citing an image in a plan', () => {
+  it('does not take a longer file name for the shorter one', () => {
+    const candidates = [
+      shot({ id: 'a1', fileName: 'banner.png' }),
+      shot({ id: 'a2', fileName: 'old-banner.png' }),
+    ];
+
+    const cited = attachmentsCitedIn({ candidates, text: 'restyle old-banner.png on Harborline' });
+
+    expect(cited.map((attachment) => attachment.id)).toEqual(['a2']);
+  });
+
+  it('gives no image when the Lead names an empty list', () => {
+    const candidates = [shot({ id: 'a1', fileName: 'banner.png' })];
+
+    const selection = attachmentsForChildOf({
+      candidates,
+      resolvedIds: new Set(),
+      plannedIds: new Set(),
+      names: [],
+      stepText: null,
+    });
+
+    expect(selection.attached).toEqual([]);
   });
 });

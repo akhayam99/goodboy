@@ -4,43 +4,42 @@ import {
   type ChildClosing,
 } from '@goodboy/core/auto';
 import {
-  resolveAutoAttachments,
+  resolveAutoAttachmentStatements,
   type AutoAttempt,
   type AutoDelegation,
-  type AutoTree,
+  type PlainStatement,
 } from '@goodboy/db';
+import type { AutoTreeId } from '@goodboy/types';
 import { launchImagesOf } from '../launchSnapshot/launchImagesOf';
-import type { AgentVerbContext } from '../verbContext';
 
 type Params = {
-  readonly ctx: AgentVerbContext;
-  readonly tree: AutoTree;
+  readonly treeId: AutoTreeId;
   readonly delegation: AutoDelegation;
   readonly attempt: AutoAttempt;
   readonly closing: ChildClosing;
   readonly isSuccess: boolean;
+  readonly nowMs: number;
 };
 
-export const resolveAddressedAttachments = async ({
-  ctx,
-  tree,
+export const resolveAddressedAttachments = ({
+  treeId,
   delegation,
   attempt,
   closing,
   isSuccess,
-}: Params): Promise<void> => {
+  nowMs,
+}: Params): ReadonlyArray<PlainStatement> => {
   const role = parseAutoDelegationRole({ role: delegation.role });
   const given = launchImagesOf({ snapshot: attempt.launchSnapshot });
   if (role === null || given === null) {
-    return;
+    return [];
   }
   const resolved = attachmentsResolvedBy({ role, isSuccess, given, report: closing.attachments });
-  await resolveAutoAttachments({
-    db: ctx.db,
-    treeId: tree.id,
+  return resolveAutoAttachmentStatements({
+    treeId,
     attachmentIds: resolved.map((attachment) => attachment.id),
     resolvedBy: 'agent',
     delegationId: delegation.id,
-    nowMs: ctx.now(),
+    nowMs,
   });
 };
