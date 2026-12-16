@@ -1,4 +1,3 @@
-import type { KeyboardEvent } from 'react';
 import { isTypingTarget } from '../../shared/keyboard/isTypingTarget';
 import type { Plan } from '../commands/plan';
 
@@ -14,7 +13,7 @@ type PageKey =
 const ACTIVE_SELECTOR = 'button, a, [role="option"], [role="menuitem"]';
 
 export const pageKeyOf = ({ event, plan }: Params): PageKey | null => {
-  if (plan === null || plan.status !== 'needs' || event.nativeEvent.isComposing) {
+  if (plan === null || plan.status !== 'needs' || event.isComposing) {
     return null;
   }
   if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {

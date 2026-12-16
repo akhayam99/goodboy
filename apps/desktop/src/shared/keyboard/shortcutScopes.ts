@@ -19,4 +19,5 @@ export type ShortcutScope =
   | 'workspace'
   | 'codeSession'
   | 'browser'
-  | 'overlay';
+  | 'overlay'
+  | 'voiceCard';

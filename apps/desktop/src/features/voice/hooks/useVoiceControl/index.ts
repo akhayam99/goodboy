@@ -3,7 +3,6 @@ import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { useEscapeLayer } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
-import { openDestination } from '../../../../shared/navigation/openDestination';
 import { hearTranscript } from '../../hearTranscript';
 import { listenVoiceEvents } from '../../listenVoiceEvents';
 import { recheckMicPermission } from '../../recheckMicPermission';
@@ -38,8 +37,8 @@ export const useVoiceControl = (): void => {
   const getVocabulary = useCallback(() => vocabularyOf({ state: useAppStore.getState() }), []);
 
   const onPress = useCallback(() => {
-    openDestination({ id: 'voice' });
-    useAppStore.getState().voiceListen({ captureId: null });
+    const state = useAppStore.getState();
+    state.voiceListen({ captureId: null, isFloating: state.appStudio?.kind !== 'voice' });
   }, []);
 
   const onFault = useCallback(({ error }: FaultParams) => {
