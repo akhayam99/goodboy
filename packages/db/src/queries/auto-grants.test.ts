@@ -77,6 +77,7 @@ const world = async (): Promise<Database> => {
           reviseOf: null,
           baseRevision: null,
           isAdopted: false,
+          spawnedByRunId: null,
           deadlineAt: AUTO_SEED_NOW + 1_800_000,
           nowMs: AUTO_SEED_NOW,
         },

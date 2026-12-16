@@ -116,6 +116,7 @@ import { m257PullRequestThreshold } from './m257-pull-request-threshold';
 import { m258BrowserWorkspaceTabs } from './m258-browser-workspace-tabs';
 import { m259ModelWeights } from './m259-model-weights';
 import { m260ReportAskSections } from './m260-report-ask-sections';
+import { m261DelegationSpawnedByRun } from './m261-delegation-spawned-by-run';
 import { m263AutoGitRole } from './m263-auto-git-role';
 import { m001Initial } from './m001-initial';
 import { m002TelemetryKind } from './m002-telemetry-kind';
@@ -526,5 +527,6 @@ export const migrations: ReadonlyArray<Migration> = [
   { version: 258, sql: m258BrowserWorkspaceTabs },
   { version: 259, sql: m259ModelWeights },
   { version: 260, sql: m260ReportAskSections },
+  { version: 261, sql: m261DelegationSpawnedByRun },
   { version: 263, sql: m263AutoGitRole },
 ];

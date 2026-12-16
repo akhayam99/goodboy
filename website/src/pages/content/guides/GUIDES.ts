@@ -2,6 +2,7 @@ import type { Guide } from '../Guide';
 import { AGENT_COSTS_GUIDE } from './agentCostsGuide';
 import { AGENTS_MD_GUIDE } from './agentsMdGuide';
 import { AGENTS_TOGETHER_GUIDE } from './agentsTogetherGuide';
+import { AGENTIC_IDE_GUIDE } from './agenticIdeGuide';
 import { CLAUDE_SESSIONS_GUIDE } from './claudeSessionsGuide';
 import { CONTEXT_HANDOFF_GUIDE } from './contextHandoffGuide';
 import { FORGET_GUIDE } from './forgetGuide';
@@ -28,5 +29,6 @@ export const GUIDES: readonly Guide[] = [
   MULTI_AGENT_WORKFLOW_GUIDE,
   REVIEW_AGENT_PR_GUIDE,
   MANAGE_SESSIONS_GUIDE,
+  AGENTIC_IDE_GUIDE,
   GLOSSARY_GUIDE,
 ];

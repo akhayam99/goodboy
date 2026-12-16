@@ -137,6 +137,9 @@ import { FormsAuditScene } from '../scenes/audit/FormsAuditScene';
 import { ImpactScopesScene } from '../scenes/audit/ImpactScopesScene';
 import { ActionIntentsScene } from '../scenes/ActionIntentsScene';
 import { DesignScaleScene } from '../scenes/DesignScaleScene';
+import { ActivitySpineScene } from '../scenes/ActivitySpineScene';
+import { RunSpineScene } from '../scenes/RunSpineScene';
+import { RunGraphScene } from '../scenes/surfaces/run-graph/RunGraphScene';
 import { ListboxScene } from '../scenes/ListboxScene';
 import { FeaturesImpactOverviewScene } from '../scenes/features/ImpactOverviewScene';
 import { FeaturesNewerDataScene } from '../scenes/features/NewerDataScene';
@@ -456,6 +459,21 @@ export const BASE_SCENES = {
   'impact-scopes': ImpactScopesScene,
   'impact-deleted': ImpactDeletedScene,
   'design-scale': DesignScaleScene,
+  'run-graph': () => createElement(RunGraphScene, { variant: 'tree' }),
+  'run-graph-light': () => createElement(RunGraphScene, { variant: 'tree', theme: 'light' }),
+  'run-graph-long': () => createElement(RunGraphScene, { variant: 'long' }),
+  'run-graph-long-light': () => createElement(RunGraphScene, { variant: 'long', theme: 'light' }),
+  'run-graph-refused': () => createElement(RunGraphScene, { variant: 'refused' }),
+  'run-graph-refused-light': () =>
+    createElement(RunGraphScene, { variant: 'refused', theme: 'light' }),
+  'run-graph-retry': () => createElement(RunGraphScene, { variant: 'retry' }),
+  'run-graph-retry-light': () => createElement(RunGraphScene, { variant: 'retry', theme: 'light' }),
+  'run-spine': RunSpineScene,
+  'run-spine-light': () =>
+    createElement(ThemedScene, { theme: 'light', children: createElement(RunSpineScene) }),
+  'run-spine-activity': ActivitySpineScene,
+  'run-spine-activity-light': () =>
+    createElement(ThemedScene, { theme: 'light', children: createElement(ActivitySpineScene) }),
   'action-intents': ActionIntentsScene,
   listbox: ListboxScene,
   'features-impact-overview': FeaturesImpactOverviewScene,

@@ -97,6 +97,7 @@ const delegationOf = ({
   reviseOf: null,
   baseRevision: null,
   isAdopted: false,
+  spawnedByRunId: null,
   isStopping: false,
   questionCycles: 0,
   deadlineAt: ms({ time: '10:50:00' }),

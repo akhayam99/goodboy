@@ -251,6 +251,7 @@ describe('approving an Auto plan, on the real store and database', () => {
             reviseOf: PLAN_ID,
             baseRevision: 1,
             isAdopted: false,
+            spawnedByRunId: null,
             deadlineAt: Date.now() + 1_800_000,
             nowMs: Date.now(),
           },

@@ -21,6 +21,8 @@ import { useAutoMembership } from '../../../auto/useAutoMembership';
 import { useIsHeadFramed } from '../../hooks/useIsHeadFramed';
 import { PageHeadFill } from '../PageHeadFill';
 import { LeadHeadTail } from '../LeadHead/LeadHeadTail';
+import { RunGraph } from '../LeadPage/RunGraph';
+import { useRunView } from '../../hooks/useRunView';
 import { AgentPageHead } from './AgentPageHead';
 import { AgentStateBadge } from './AgentStateBadge';
 import { LeadStateBadge } from './LeadStateBadge';
@@ -88,13 +90,16 @@ export const AgentDetailPane = ({
     />
   );
   const isLeadPage = isAutoRoot;
+  const runView = useRunView({ agentId: agent.id });
+  const rootView = autoChat.tree?.kind === 'root' ? autoChat.tree.view : null;
   const headStop = isInHead ? autoChat.stop : null;
   const leadTail = isLeadPage ? (
     <LeadHeadTail
       session={session}
       agent={agent}
-      view={autoChat.tree?.kind === 'root' ? autoChat.tree.view : null}
+      view={rootView}
       stop={headStop}
+      runView={runView}
       onDeleted={onBack}
     />
   ) : null;
@@ -189,7 +194,17 @@ export const AgentDetailPane = ({
           header: <AgentHeader title={title} badge={badge} actions={actions} />,
         })}
       >
-        {chat}
+        {isLeadPage && runView.isAgents && rootView !== null ? (
+          <RunGraph
+            session={session}
+            agent={agent}
+            view={rootView}
+            openKey={runView.openKey}
+            onOpenKeyChange={runView.setOpenKey}
+          />
+        ) : (
+          chat
+        )}
       </PaneShell>
     </>
   );

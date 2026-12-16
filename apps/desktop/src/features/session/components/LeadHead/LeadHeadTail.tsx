@@ -7,25 +7,33 @@ import { leadSpendRowsOf } from '../../glance/leadSpendRowsOf';
 import { useAgentSpend } from '../../hooks/useAgentSpend';
 import { agentHeaderOmitOf } from '../AgentDetailPane/agentHeaderOmitOf';
 import { AgentHeaderActions } from '../AgentHeaderActions';
-import { LeadAgentsChip } from '../LeadPage/LeadAgents/LeadAgentsChip';
 import { LeadReplyLength } from './LeadReplyLength';
 import { LeadSpendChip } from './LeadSpendChip';
+import { RunViewSwitch } from './RunViewSwitch';
+import type { RunView } from '../../hooks/useRunView';
 
 type Props = {
   readonly session: Session;
   readonly agent: Agent;
   readonly view: AutoTreeView | null;
   readonly stop: ConversationStop | null;
+  readonly runView: RunView;
   readonly onDeleted: () => void;
 };
 
-export const LeadHeadTail = ({ session, agent, view, stop, onDeleted }: Props) => {
+export const LeadHeadTail = ({ session, agent, view, stop, runView, onDeleted }: Props) => {
   const spend = useAgentSpend({ sessionId: session.id, agentId: agent.id, isLead: true });
   const figures = leadSpendRowsOf({ spend });
   return (
     <>
       {stop === null ? null : <DockStopButton stop={stop} />}
-      <LeadAgentsChip sessionId={session.id} rootAgentId={agent.id} />
+      {view === null ? null : (
+        <RunViewSwitch
+          isAgents={runView.isAgents}
+          onChat={runView.showChat}
+          onAgents={runView.showAgents}
+        />
+      )}
       {view === null || view.budget === null ? (
         <SessionLimitSetting sessionId={session.id} chipText={figures.chip} />
       ) : (

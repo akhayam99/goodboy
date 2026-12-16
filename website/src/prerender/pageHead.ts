@@ -1,3 +1,4 @@
+import { AUTHOR } from '../lib/AUTHOR';
 import { captureSources } from '../lib/captureSources';
 import { HOME_HERO } from '../lib/HOME_HERO';
 import { SITE } from '../lib/site';
@@ -11,7 +12,6 @@ const OG_IMAGE = `${SITE.origin}/og-image.png?v=5`;
 const OG_IMAGE_ALT =
   'The Goodboy card, a free desktop ADE built in public, says Stop re-explaining yourself above the coding agents and tools it works with';
 const HERO_SOURCES = captureSources({ capture: HOME_HERO });
-const AUTHOR = 'Amin Khayam';
 const X_HANDLE = '@GoodboyWorks';
 
 type Params = {
@@ -38,7 +38,7 @@ export const pageHead = ({ page }: Params) => {
       : null,
     `<title>${escapeHtml(page.title)}</title>`,
     named({ key: 'description', value: page.description }),
-    named({ key: 'author', value: AUTHOR }),
+    named({ key: 'author', value: AUTHOR.name }),
     page.isIndexed
       ? `<link rel="canonical" href="${escapeHtml(url)}" />`
       : named({ key: 'robots', value: 'noindex' }),

@@ -32,6 +32,7 @@ CREATE TABLE auto_delegations_new (
   result_json TEXT CHECK (result_json IS NULL OR json_valid(result_json)),
   created_at INTEGER NOT NULL,
   settled_at INTEGER,
+  spawned_by_run_id TEXT,
   UNIQUE (tree_id, request_id, slot),
   CHECK ((state = 'settled') = (outcome IS NOT NULL)),
   CHECK (state <> 'settled' OR settled_at IS NOT NULL),
@@ -43,12 +44,12 @@ INSERT INTO auto_delegations_new
   (id, tree_id, generation, request_id, request_hash, batch_id, slot, child_agent_id,
    first_attempt_id, role, request_json, target_json, routing_json, state, outcome, reason,
    retry_of, revise_of, base_revision, adopted, is_stopping, question_cycles, deadline_at,
-   result_json, created_at, settled_at)
+   result_json, created_at, settled_at, spawned_by_run_id)
   SELECT id, tree_id, generation, request_id, request_hash, batch_id, slot, child_agent_id,
    first_attempt_id, role, request_json, target_json, routing_json, state, outcome, reason,
    CASE WHEN retry_of IN (SELECT id FROM auto_delegations) THEN retry_of END,
    revise_of, base_revision, adopted, is_stopping, question_cycles, deadline_at,
-   result_json, created_at, settled_at
+   result_json, created_at, settled_at, spawned_by_run_id
   FROM auto_delegations;
 
 DROP TABLE auto_delegations;

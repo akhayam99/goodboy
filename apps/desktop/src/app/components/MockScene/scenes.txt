@@ -594,6 +594,14 @@ resolve-transcript-drawer-multi-done
 review-modes
 rules-no-limits
 rules-teleport
+run-graph
+run-graph-light
+run-graph-long
+run-graph-long-light
+run-graph-refused
+run-graph-refused-light
+run-graph-retry
+run-graph-retry-light
 run-head-menu
 run-head-menu-light
 run-page-agent
@@ -611,6 +619,10 @@ run-page-subagent
 run-page-trace
 run-page-trace-light
 run-page-working
+run-spine
+run-spine-activity
+run-spine-activity-light
+run-spine-light
 scribe-proposal-creating
 scribe-proposal-failed
 scribe-proposal-transcript

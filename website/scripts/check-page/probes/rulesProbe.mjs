@@ -79,7 +79,11 @@ export const buildRulesProbe = ({ clusterIds }) => `(() => {
       if (heading === undefined || getComputedStyle(heading).textAlign === 'center') {
         return [];
       }
-      const edge = shell.getBoundingClientRect().left + parseFloat(getComputedStyle(shell).paddingLeft);
+      const column = section.matches('[data-layout="imageStart"]') ? section.querySelector('.sectionHead') : null;
+      const edge =
+        column === null
+          ? shell.getBoundingClientRect().left + parseFloat(getComputedStyle(shell).paddingLeft)
+          : column.getBoundingClientRect().left;
       const left = heading.getBoundingClientRect().left;
       return Math.abs(left - edge) > ${EDGE_TOLERANCE_PX}
         ? [describe(section) + ' heading starts at ' + left.toFixed(1) + ', the shell edge is ' + edge.toFixed(1)]

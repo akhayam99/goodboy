@@ -32,7 +32,14 @@ agent's root (`resolveRootAgent`) is of kind `auto`, keyed by the root, and
 other.
 
 There is no Agents rail: the left slot of the frame stays empty on a Lead page, and
-the chat takes the page at the reading width (`PAGE_MEASURE.agent`). Each agent is a
+the chat takes the page at the reading width (`PAGE_MEASURE.agent`). The run head
+holds a **Chat | Agents** switch (`RunViewSwitch`, state in `useRunView`, kept in
+`Focus.runView` so reload, Back and Forward restore it). **Agents** swaps the chat
+for `RunGraph`: every agent of the run as a numbered row on the `RunSpine`, newest
+on top, built by `runGraphOf` and `agentEventsOf`. A click opens the `AgentStory`
+under the row, in place; the row that waits on you carries **Answer**, which goes
+through `openQuestion`. Older requests fold into one row each. The head meta shows
+requests, agents, spend (`spentOfLimitTextOf`) and the **Starts in** chip. Each agent is a
 line in the chat; a click or Enter on it opens that agent's page, and the selection
 is the address, so reload, Back and Forward restore it. A queued note shows in the
 composer tray, with its own Edit and Remove.
