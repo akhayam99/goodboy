@@ -85,7 +85,9 @@ export const SpineRow = ({
             />
           ) : null}
           <span className="text-right text-meta tabular-nums text-faint-foreground">{number}</span>
-          <span className="flex items-center justify-center">{glyph}</span>
+          <span className="flex size-6 items-center justify-center rounded-full bg-muted">
+            {glyph}
+          </span>
           <span
             className={cn(
               'truncate text-ui text-foreground',

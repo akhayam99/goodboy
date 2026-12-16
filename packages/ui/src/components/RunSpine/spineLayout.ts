@@ -5,3 +5,4 @@ export const SPINE_MERGE_REACH_PX = 26;
 export const SPINE_FORK_BEND_PX = 6;
 export const SPINE_MERGE_BEND_PX = 12;
 export const SPINE_STROKE_PX = 1.6;
+export const SPINE_FORK_REACH_PX = 40;
