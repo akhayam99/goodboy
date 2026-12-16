@@ -136,11 +136,19 @@ describe('the tool flags of a role', () => {
     }
   });
 
-  it('keeps a planner without a shell', () => {
-    const flags = roleToolFlagsOf({ role: 'planner' });
-    expect(flags.tools).toEqual(['Read', 'Grep', 'Glob']);
-    expect(flags.allowed).toEqual([]);
-    expect(flags.denied).toEqual([]);
+  it('lets a planner and an investigator read git history and never write it', () => {
+    for (const role of ['planner', 'investigator'] as const) {
+      const flags = roleToolFlagsOf({ role });
+      expect(flags.tools).toEqual(['Read', 'Grep', 'Glob', 'Bash']);
+      for (const verb of ['diff', 'log', 'show', 'status', 'merge-base']) {
+        expect(flags.allowed, `${role} git ${verb}`).toContain(`Bash(git ${verb}:*)`);
+      }
+      expect(
+        flags.allowed.some((grant) => /git (commit|push|add|reset|checkout)/.test(grant)),
+      ).toBe(false);
+      expect(flags.denied).toContain('Bash(git push:*)');
+      expect(flags.denied).toContain('Bash(git*--output*)');
+    }
   });
 
   it('leaves a writer its tools and denies it the merge and the host', () => {
@@ -293,8 +301,8 @@ describe("the app's own query tool through the flags", () => {
     }
   });
 
-  it('leaves a writer and a planner without a grant of the query tool', () => {
-    for (const role of ['implementer', 'planner'] as const) {
+  it('leaves a writer without a grant of the query tool', () => {
+    for (const role of ['implementer', 'tester'] as const) {
       expect(roleToolFlagsOf({ role }).allowed.some((grant) => grant.includes('query'))).toBe(
         false,
       );
@@ -335,7 +343,9 @@ describe('the Auto prompt', () => {
     expect(prompt).toContain('- editFiles, runChecks: implementer, tester, docs, ci-fixer');
     expect(prompt).toContain('- commit, pushBranch: implementer, tester, docs, ci-fixer, git');
     expect(prompt).toContain('writeToHost: scribe');
-    expect(prompt).toMatch(/readCommands \([^)]*gh pr view[^)]*\): scout, reviewer, implementer/);
+    expect(prompt).toMatch(
+      /readCommands \([^)]*gh pr view[^)]*\): scout, planner, investigator, reviewer, implementer/,
+    );
     expect(prompt).not.toContain('rewriter');
   });
 });

@@ -14,7 +14,7 @@ const withBash = ({ commands }: CommandsParams): ReadonlyArray<string> =>
 
 const READ_COMMAND_GRANTS: ReadonlyArray<string> = withBash({
   commands: [
-    ...['log', 'diff', 'show', 'status', 'ls-remote'].map((verb) => `git ${verb}:*`),
+    ...['log', 'diff', 'show', 'status', 'merge-base', 'ls-remote'].map((verb) => `git ${verb}:*`),
     ...['git branch', 'git branch -a', 'git branch -r', 'git branch -v', 'git branch -vv'],
     'git branch --show-current',
     ...['--list', '--contains', '--merged'].map((flag) => `git branch ${flag}:*`),

@@ -259,7 +259,7 @@ describe('the delegate command', () => {
     expect(rows[0]?.target).toMatchObject({ mountId: 'mount-ledger-core', mountSource: 'primary' });
   });
 
-  it('refuses a planner asked to judge each commit of a range, which only git can list', async () => {
+  it('admits a planner asked to judge each commit of a range, which it reads with git', async () => {
     const state = await setup();
     const refused = await run(
       state,
@@ -273,13 +273,13 @@ describe('the delegate command', () => {
         ],
       }),
     );
-    expect(refused).toMatchObject({ isOk: false, code: 'role_lacks_shell' });
-    expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(0);
+    expect(refused).toMatchObject({ isOk: true });
+    expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(1);
   });
 
   it('refuses a read only role for a task that runs commands, then admits the reroute to a writer', async () => {
     const state = await setup();
-    const task = 'Run git log and git ls-remote on ledger-core and compare the heads.';
+    const task = 'Run the tests of ledger-core and list the ones that fail.';
     const refused = await run(
       state,
       delegateCommand({
@@ -382,7 +382,7 @@ describe('the delegate command', () => {
     expect(outcome).toMatchObject({ isOk: true });
   });
 
-  it('refuses an investigator asked for outputs only git gives', async () => {
+  it('admits an investigator asked for outputs git gives, since it reads git', async () => {
     const state = await setup();
     const refused = await run(
       state,
@@ -396,8 +396,7 @@ describe('the delegate command', () => {
         ],
       }),
     );
-    expect(refused).toMatchObject({ isOk: false, code: 'role_lacks_shell' });
-    expect(refused.error).not.toContain('rewriter');
+    expect(refused).toMatchObject({ isOk: true });
   });
 
   it('admits a planner whose task forbids the commands it names', async () => {

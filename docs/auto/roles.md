@@ -171,24 +171,23 @@ A branch name is checked (`isHostBranchName`) in the marker, in the host call an
 One table, `AUTO_ROLE_CAPABILITIES` in `packages/core/src/auto/roleCapabilities.ts`,
 says which capabilities each role holds. Every other rule reads it.
 
-| Capability            | What it is                                                                                                |
-| --------------------- | --------------------------------------------------------------------------------------------------------- |
-| `readFiles`           | Read files                                                                                                |
-| `search`              | Grep and Glob                                                                                             |
-| `readCommands`        | `git log`, `diff`, `show`, `status`, `branch`, `ls-remote`; `gh pr view`, `gh pr diff`, `gh api` (GET)    |
-| `editFiles`           | Edit, Write, MultiEdit, NotebookEdit                                                                      |
-| `runChecks`           | Tests, lint, typecheck and build scripts                                                                  |
-| `commit`              | Stage and commit                                                                                          |
-| `pushBranch`          | Push the branch, only through the publish path and its lease; a raw `git push` is always denied           |
-| `writeToHost`         | Write pull request text, comments and thread replies; Goodboy publishes them, the role has no shell write |
-| `retargetPullRequest` | Change the base of a pull request through the host; Goodboy performs it, the role has no shell write      |
-| `deleteRemoteBranch`  | Delete a remote branch through the host, only after the user allowed it; Goodboy performs it              |
-| `merge`               | No role holds it                                                                                          |
+| Capability            | What it is                                                                                                           |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `readFiles`           | Read files                                                                                                           |
+| `search`              | Grep and Glob                                                                                                        |
+| `readCommands`        | `git log`, `diff`, `show`, `status`, `merge-base`, `branch`, `ls-remote`; `gh pr view`, `gh pr diff`, `gh api` (GET) |
+| `editFiles`           | Edit, Write, MultiEdit, NotebookEdit                                                                                 |
+| `runChecks`           | Tests, lint, typecheck and build scripts                                                                             |
+| `commit`              | Stage and commit                                                                                                     |
+| `pushBranch`          | Push the branch, only through the publish path and its lease; a raw `git push` is always denied                      |
+| `writeToHost`         | Write pull request text, comments and thread replies; Goodboy publishes them, the role has no shell write            |
+| `retargetPullRequest` | Change the base of a pull request through the host; Goodboy performs it, the role has no shell write                 |
+| `deleteRemoteBranch`  | Delete a remote branch through the host, only after the user allowed it; Goodboy performs it                         |
+| `merge`               | No role holds it                                                                                                     |
 
 | Role                                          | Holds                                                                                                                       |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| scout, reviewer                               | `readFiles`, `search`, `readCommands`                                                                                       |
-| planner, investigator                         | `readFiles`, `search`                                                                                                       |
+| scout, planner, investigator, reviewer        | `readFiles`, `search`, `readCommands`                                                                                       |
 | implementer, tester, docs, CI fixer, rewriter | `readFiles`, `search`, `readCommands`, `editFiles`, `runChecks`, `commit`, `pushBranch`                                     |
 | git                                           | `readFiles`, `search`, `readCommands`, `commit`, `pushBranch`, `retargetPullRequest`, `deleteRemoteBranch` (no `editFiles`) |
 | scribe                                        | `readFiles`, `search`, `readCommands`, `writeToHost` (published by Goodboy, no shell write)                                 |
@@ -217,7 +216,11 @@ Enforcement reads the table in two places.
   `--raw-field`, `--input` or a method other than GET to `writeToHost`,
   `gh pr merge` to `merge`; only the clause of the command counts). The first one the role does not hold is refused
   `role_lacks_shell`, nothing is written, and the message names the roles that hold
-  it (`rolesWithCapabilityOf`) and quotes the phrase. A merge names no role: it is
+  it (`rolesWithCapabilityOf`) and quotes the phrase. A clause that starts with
+  "edit", "modify", "apply" or "implement" the files, fix or change, or "commit
+  the", maps to `editFiles` or `commit`, so a planner briefed to edit is refused
+  before it starts and told to take the brief to a writer or to brief it to read
+  and say what to change. "Plan which files to edit" is not a clause start. A merge names no role: it is
   `"merge":true` on the scribe. A revise is not checked.
 
 - A command inside a prohibition does not count: no, never, not, don't, without,
