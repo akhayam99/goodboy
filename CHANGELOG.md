@@ -12,6 +12,21 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.59.4
+
+This release shows how many pull requests of a session are merged, so a session is Done only when all of them are.
+
+### Improved
+
+#### Sessions with some pull requests merged
+<!-- gb area=sessions pr=2864 -->
+
+A session with more than one pull request now shows a violet ring that fills as they merge, and its card reads "1 of 2 pull requests merged". The session stays in review until every open pull request is merged.
+
+### Fixed
+
+- Fixed a session showing as Done after only one of its pull requests was merged. <!-- gb area=sessions pr=2864 -->
+
 ## Goodboy v0.59.3
 
 This release makes status colors and text easier to read in every theme, and keeps the Lead lean when you ask for a review.
