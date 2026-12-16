@@ -44,6 +44,7 @@ type ReturnToolParams = WorkspaceParams & {
 type ShowHereParams = WorkspaceParams & {
   readonly targetId: SessionId;
   readonly sessionId: SessionId;
+  readonly title?: string;
 };
 
 type SwapParams = WorkspaceParams & {

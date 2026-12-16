@@ -84,4 +84,14 @@ describe('what a drop on the stage means', () => {
 
     expect(judged.isAllowed).toBe(true);
   });
+
+  it('refuses a move that would leave the layout as it is', () => {
+    const judged = stageJudgementOf({
+      ...base,
+      draggedId: 'ledger-core',
+      zone: { kind: 'edge', anchorId: 'notify-relay', side: 'left', rect: RECT },
+    });
+
+    expect(judged.isAllowed).toBe(false);
+  });
 });

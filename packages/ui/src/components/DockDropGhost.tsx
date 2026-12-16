@@ -4,6 +4,7 @@ import type { DockDragStore } from '../dockDragStore';
 import type { DockDropZone, DockRect } from '../dockDropZonesOf';
 import { DropChip } from '../dropRoom/DropChip';
 import { DropMarks } from '../dropRoom/DropMarks';
+import { dropQuietIdsOf } from '../dropRoom/dropQuietIdsOf';
 import { dropRoomOf, type DropRoom } from '../dropRoom/dropRoomOf';
 import { dropEdgeBarOf } from '../dropRoom/dropEdgeBarOf';
 import type { DropMarkShape } from '../dropRoom/dropMarkShape';
@@ -41,6 +42,9 @@ const dockBarRectOf = ({ zone }: SideParams): DockRect | null => {
   return dropEdgeBarOf({ bounds: zone.rect, side });
 };
 
+const isFootRow = ({ zone }: SideParams): boolean =>
+  zone.scope === 'foot' && zone.target.at === 'bottom';
+
 type FindParams = {
   readonly id: string;
 };
@@ -71,7 +75,7 @@ export const DockDropGhost = ({ store }: Props) => {
   const hovered = hoveredZone;
   const ghost = hovered === null ? null : (view.ghost?.rect ?? null);
   const drawn = new Set<string>(hovered === null ? [] : [JSON.stringify(hovered.layout)]);
-  const edges = view.zones.flatMap((zone): ReadonlyArray<DropMarkShape> => {
+  const bars = view.zones.flatMap((zone): ReadonlyArray<DropMarkShape> => {
     const rect = dockBarRectOf({ zone });
     const side = sideOf({ zone });
     if (rect === null || side === null || rect.width <= 0 || rect.height <= 0) {
@@ -84,8 +88,29 @@ export const DockDropGhost = ({ store }: Props) => {
     drawn.add(shape);
     return [{ kind: 'edge', id: zone.id, side, rect }];
   });
+  const quiet = dropQuietIdsOf({
+    items: bars.flatMap((bar) => {
+      const zone = view.zones.find((candidate) => candidate.id === bar.id);
+      return zone === undefined || bar.kind !== 'edge'
+        ? []
+        : [{ id: bar.id, ownerId: zone.paneKey, rect: bar.rect }];
+    }),
+    pointer: view.isKeyboard ? null : { x: view.x, y: view.y },
+    ownerId:
+      view.panes.find(
+        ({ rect }) =>
+          view.x >= rect.x &&
+          view.x <= rect.x + rect.width &&
+          view.y >= rect.y &&
+          view.y <= rect.y + rect.height,
+      )?.key ?? null,
+    hoverId: hovered?.id ?? null,
+  });
+  const edges = bars.filter((bar) => bar.id === hovered?.id || quiet.has(bar.id));
   const landingMarks: ReadonlyArray<DropMarkShape> =
-    hovered === null || ghost === null ? [] : [{ kind: 'landing', id: hovered.id, rect: ghost }];
+    hovered === null || ghost === null || isFootRow({ zone: hovered })
+      ? []
+      : [{ kind: 'landing', id: hovered.id, rect: ghost }];
   return createPortal(
     <div data-dock-drop="" className="pointer-events-none fixed inset-0 z-drag">
       <DropMarks marks={[...edges, ...landingMarks]} armedId={hovered?.id ?? null} />

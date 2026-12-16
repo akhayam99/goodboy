@@ -35,6 +35,7 @@ const viewOf = (params: ViewParams = {}): DockDragView => ({
   names: { terminal: 'Terminal', browser: 'Browser', monitoring: 'Monitor', scripts: 'Scripts' },
   ghost: null,
   isSwap: false,
+  isKeyboard: false,
   position: null,
   status: 'Drop on a highlighted area, Esc to cancel.',
   ...params,
@@ -107,8 +108,8 @@ describe('the drag overlay', () => {
     expect(document.querySelector('[data-dock-dim]')).toBeNull();
   });
 
-  it('draws the dock edges as quiet bars from the lift, with no words and no blur', () => {
-    shown(viewOf());
+  it('draws the bars of the panel under the pointer as quiet bars, with no words and no blur', () => {
+    shown(viewOf({ x: 200, y: 300, panes: PANES }));
 
     const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-drop-mark="edge"]'));
     expect(bars.length).toBeGreaterThan(0);
@@ -212,7 +213,7 @@ describe('the drag overlay', () => {
       dock: { x: 0, y: 0, width: 1212, height: 600 },
       canDrop: ({ columns }) => columns.at(-1)?.[0] === 'monitoring',
     });
-    shown(viewOf({ zones }));
+    shown(viewOf({ zones, x: 1000, y: 560, panes: PANES }));
 
     const below = zones.filter((zone) => zone.placement === 'below' && zone.rect.x >= 824);
     expect(below).toHaveLength(2);
@@ -222,6 +223,25 @@ describe('the drag overlay', () => {
       (bar) => Number.parseFloat(bar.style.top) > 500 && Number.parseFloat(bar.style.left) >= 824,
     );
     expect(bars).toHaveLength(1);
+  });
+
+  it('draws no bar far from the pointer when many are live', () => {
+    shown(viewOf({ x: 5000, y: 5000 }));
+
+    expect(document.querySelectorAll('[data-drop-mark="edge"]')).toHaveLength(0);
+  });
+
+  it('draws every bar from a keyboard lift, where the list is the map', () => {
+    shown(viewOf({ x: 5000, y: 5000, isKeyboard: true }));
+
+    expect(document.querySelectorAll('[data-drop-mark="edge"]').length).toBeGreaterThan(3);
+  });
+
+  it('draws all the bars from the lift when three or fewer are live', () => {
+    const zones = ZONES.filter((zone) => zone.scope === 'dock');
+    shown(viewOf({ zones, x: 5000, y: 5000 }));
+
+    expect(document.querySelectorAll('[data-drop-mark="edge"]')).toHaveLength(zones.length);
   });
 
   it('draws nothing when no drag is running', () => {

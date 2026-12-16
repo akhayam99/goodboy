@@ -170,13 +170,21 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         notOpenSentence: STAGE_TOOL_NOT_OPEN,
       });
     },
-    showSessionOnStage: async ({ workspaceId, targetId, sessionId }) => {
+    showSessionOnStage: async ({ workspaceId, targetId, sessionId, title = '' }) => {
       const refusal: StageRefusal = { sentence: null };
       const result = await write({
         workspaceId,
         failureTitle: "Couldn't show the session here",
         change: stageChanges.showHere({ targetId, sessionId, refusal }),
       });
+      if (title !== '') {
+        offerUndo({
+          workspaceId,
+          headline: 'Showed here',
+          message: title,
+          settled: result.settled,
+        });
+      }
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
     swapOnStage: async ({ workspaceId, first, second, title }) => {

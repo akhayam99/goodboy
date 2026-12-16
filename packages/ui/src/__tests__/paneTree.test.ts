@@ -170,39 +170,51 @@ describe('pane fit', () => {
 describe('pane zones', () => {
   const rect = { x: 0, y: 0, width: 800, height: 600 };
   const cells = [{ id: 'a', rect }];
+  const at = ({ x, y }: { readonly x: number; readonly y: number }) =>
+    paneZoneAt({ cells, seams: [], x, y, previous: null });
 
   it('finds the right edge', () => {
-    const zone = paneZoneAt({ cells, x: 790, y: 300 });
+    const zone = at({ x: 790, y: 300 });
     expect(zone?.kind === 'edge' && zone.side).toBe('right');
     expect(zone?.rect.width).toBe(400);
   });
 
   it('finds the bottom edge', () => {
-    const zone = paneZoneAt({ cells, x: 400, y: 590 });
+    const zone = at({ x: 400, y: 590 });
     expect(zone?.kind === 'edge' && zone.side).toBe('bottom');
   });
 
   it('finds the top and the left edge, the head included', () => {
-    const top = paneZoneAt({ cells, x: 400, y: 20 });
-    const left = paneZoneAt({ cells, x: 10, y: 300 });
+    const top = at({ x: 400, y: 20 });
+    const left = at({ x: 10, y: 300 });
     expect(top?.kind === 'edge' && top.side).toBe('top');
     expect(top?.rect.height).toBe(300);
     expect(left?.kind === 'edge' && left.side).toBe('left');
   });
 
-  it('swaps in the middle of the cell', () => {
-    const zone = paneZoneAt({ cells, x: 400, y: 300 });
+  it('replaces in the middle of the cell', () => {
+    const zone = at({ x: 400, y: 300 });
     expect(zone?.kind === 'swap' && zone.targetId).toBe('a');
     expect(zone?.rect).toEqual(rect);
   });
 
-  it('picks the side whose slot is under the pointer, even deeper than the band', () => {
+  it('keeps the same five zones on a small cell', () => {
     const narrow = [{ id: 'a', rect: { x: 0, y: 0, width: 400, height: 320 } }];
-    const zone = paneZoneAt({ cells: narrow, x: 125, y: 160 });
-    expect(zone?.kind === 'edge' && zone.side).toBe('left');
+    const edge = paneZoneAt({ cells: narrow, seams: [], x: 90, y: 160, previous: null });
+    const middle = paneZoneAt({ cells: narrow, seams: [], x: 125, y: 160, previous: null });
+    expect(edge?.kind === 'edge' && edge.side).toBe('left');
+    expect(middle?.kind).toBe('swap');
   });
 
   it('has no zone outside the content', () => {
-    expect(paneZoneAt({ cells, x: 900, y: 300 })).toBeNull();
+    expect(at({ x: 900, y: 300 })).toBeNull();
+  });
+
+  it('holds the previous zone for 8 px past its band', () => {
+    const previous = at({ x: 790, y: 300 });
+    const held = paneZoneAt({ cells, seams: [], x: 800 - 160 - 6, y: 300, previous });
+    const left = paneZoneAt({ cells, seams: [], x: 800 - 160 - 12, y: 300, previous });
+    expect(held).toBe(previous);
+    expect(left?.kind).toBe('swap');
   });
 });

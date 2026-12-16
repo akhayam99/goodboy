@@ -6,6 +6,7 @@ import {
   type DockRect,
 } from './dockDropZonesOf';
 import { dockFoldedByPaneOf } from './dockFoldedByPaneOf';
+import { dockFoldsAddedOf } from './dockFoldsAddedOf';
 import { dockFoldedOf } from './dockGhostOf';
 import type { DockGridColumnBox } from './dockGridColumnBox';
 import { dockFootOf } from './dockFootOf';
@@ -47,6 +48,7 @@ export const dockPressZonesOf = ({
   canDrop,
   boxesOf,
 }: Params): PressZones => {
+  const was = dockFoldedOf({ boxes, groups });
   const isOpenIntake = press.intake?.isOpen === true;
   const shared = {
     dragKey: press.key,
@@ -68,10 +70,14 @@ export const dockPressZonesOf = ({
             rect: dockRectOf({ element }),
           })),
           dock: dockRectOf({ element: grid }),
-          folded: dockFoldedByPaneOf({ folded: dockFoldedOf({ boxes, groups }) }),
+          folded: dockFoldedByPaneOf({ folded: was }),
         }).filter((zone) => {
           const after = boxesOf(zone.layout);
-          return after === null || dockBoxShapeOf({ boxes: after }) !== dockBoxShapeOf({ boxes });
+          return (
+            after === null ||
+            (dockBoxShapeOf({ boxes: after }) !== dockBoxShapeOf({ boxes }) &&
+              dockFoldsAddedOf({ was, boxes: after, groups: zone.layout.groups }).length === 0)
+          );
         });
   const foot = dockFootOf({ root, height: bottomHeight });
   const atFoot =

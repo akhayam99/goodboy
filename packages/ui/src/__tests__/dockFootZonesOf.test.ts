@@ -14,7 +14,7 @@ const shared = (overrides: Partial<DockZoneShared> = {}): DockZoneShared => ({
   ...overrides,
 });
 
-const EMPTY: DockFoot = { page: PAGE, region: null, cells: [], height: 280 };
+const EMPTY: DockFoot = { page: PAGE, region: null, cells: [], height: 280, stageCells: 1 };
 
 const REGION = { x: 0, y: 420, width: 800, height: 280 };
 
@@ -23,6 +23,7 @@ const ONE: DockFoot = {
   region: REGION,
   cells: [{ key: 'browser', rect: REGION }],
   height: 280,
+  stageCells: 1,
 };
 
 const TWO: DockFoot = {
@@ -33,6 +34,7 @@ const TWO: DockFoot = {
     { key: 'ask', rect: { ...REGION, x: 400, width: 400 } },
   ],
   height: 280,
+  stageCells: 1,
 };
 
 const targetsOf = (zones: ReturnType<typeof dockFootZonesOf>) => zones.map((zone) => zone.target);

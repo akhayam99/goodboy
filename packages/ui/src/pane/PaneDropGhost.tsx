@@ -42,15 +42,16 @@ export const PaneDropGhost = () => {
   const movedIds = new Set(rooms.map((room) => room.id));
   const landed = view.landing?.find((entry) => entry.id === view.id)?.rect ?? null;
   const armedId = zone === null || zone.kind === 'swap' ? null : `${zone.anchorId}:${zone.side}`;
-  const edges = view.spots.flatMap((spot): ReadonlyArray<DropMarkShape> => {
-    const id = `${spot.anchorId}:${spot.side}`;
-    const isHidden =
-      spot.side === null ||
-      movedIds.has(spot.anchorId) ||
-      (view.landing !== null && spot.anchorId === anchorId && id !== armedId);
-    return isHidden || spot.side === null
-      ? []
-      : [{ kind: 'edge', id, side: spot.side, rect: spot.rect }];
+  const edges = view.marks.flatMap((mark): ReadonlyArray<DropMarkShape> => {
+    if (mark.bar === null || mark.zone.kind !== 'edge' || movedIds.has(mark.zone.anchorId)) {
+      return [];
+    }
+    const isSibling =
+      view.landing !== null &&
+      !mark.isSeam &&
+      mark.zone.anchorId === anchorId &&
+      mark.id !== armedId;
+    return isSibling ? [] : [{ kind: 'edge', id: mark.id, side: mark.zone.side, rect: mark.bar }];
   });
   const marks: ReadonlyArray<DropMarkShape> = [
     ...edges,
