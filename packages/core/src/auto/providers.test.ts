@@ -42,13 +42,20 @@ describe('auto providers', () => {
   });
 
   it('runs a writing child on every provider Auto runs on except one that cannot be confined', () => {
-    for (const role of AUTO_WRITER_ROLES) {
+    for (const role of AUTO_WRITER_ROLES.filter((writer) => writer !== 'git')) {
       expect(autoChildProviders({ role })).toEqual(['anthropic', 'codex', 'gemini', 'copilot']);
       for (const provider of ['anthropic', 'codex', 'gemini', 'copilot'] as const) {
         expect(isAutoChildProvider({ provider, role })).toBe(true);
       }
       expect(isAutoChildProvider({ provider: 'cursor', role })).toBe(false);
       expect(isAutoChildProvider({ provider: 'opencode', role })).toBe(false);
+    }
+  });
+
+  it('runs the git agent only where its shell can be limited to git commands', () => {
+    expect(autoChildProviders({ role: 'git' })).toEqual(['anthropic']);
+    for (const provider of ['codex', 'gemini', 'copilot', 'cursor'] as const) {
+      expect(isAutoChildProvider({ provider, role: 'git' })).toBe(false);
     }
   });
 

@@ -54,11 +54,25 @@ export type RunGroupFocus = {
   readonly mountPath: string | null;
 };
 
+export type RunViewFocus = {
+  readonly agentId: AgentId;
+  readonly openKey: string | null;
+  readonly storyAgentId?: AgentId;
+  readonly requestIndex?: number;
+};
+
+export type ActivityAgentFocus = {
+  readonly agentId: AgentId;
+  readonly label: string;
+};
+
 export type Focus = {
   readonly drawer: OpenDrawer | null;
   readonly scroll: Readonly<Record<string, number>>;
   readonly returnRows?: Readonly<Record<string, string>>;
   readonly runGroup?: RunGroupFocus;
+  readonly runView?: RunViewFocus;
+  readonly activityAgent?: ActivityAgentFocus;
 };
 
 export type Location = {

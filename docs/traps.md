@@ -184,9 +184,8 @@ Before you change something that looks wrong:
 The overview is one set of cards with one reader per fact, and it must open fast on a large session. Its traps are in [store.md](traps/store.md#session-overview-cards):
 
 - [There is one overview](traps/store.md#there-is-one-overview)
-- [buildTimelineStream is a folder](traps/store.md#buildtimelinestream-is-a-folder-of-pieces)
 - [A large session must open fast](traps/store.md#a-large-session-must-open-fast)
-- [Three shared pieces keep their defaults](traps/store.md#three-shared-pieces-keep-their-old-defaults)
+- [Two shared pieces keep their defaults](traps/store.md#two-shared-pieces-keep-their-old-defaults)
 - [batchId is whitelisted](traps/store.md#batchid-is-whitelisted)
 - [The branch story has one reader](traps/store.md#the-branch-story-has-one-reader)
 - [A null check is not "not needed"](traps/store.md#a-null-check-is-not-not-needed)

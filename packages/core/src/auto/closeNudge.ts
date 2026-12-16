@@ -35,7 +35,7 @@ type RoleParams = {
 };
 
 const owedOutputOf = ({ role }: RoleParams): ReadonlyArray<string> =>
-  AUTO_ROLE_ARTIFACT[role] === null && role !== 'scribe'
+  AUTO_ROLE_ARTIFACT[role] === null && role !== 'scribe' && role !== 'git'
     ? []
     : [`**Expected output** Only this reply is read. ${AUTO_DEFAULT_EXPECTED[role]}`];
 

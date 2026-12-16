@@ -28,6 +28,7 @@ const EVERY_KIND = [
   'scribe',
   'ci-debugger',
   'ci-fixer',
+  'git',
   'auto',
   'generic',
 ] as const satisfies ReadonlyArray<AgentKind>;

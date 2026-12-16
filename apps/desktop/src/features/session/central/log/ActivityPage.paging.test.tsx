@@ -26,7 +26,8 @@ import { ActivityPage } from './ActivityPage';
 import { LOG_PAGE_ROWS } from './logPageOf';
 
 const SETTLE_MS = 2_000;
-const OLDER = `Show ${LOG_PAGE_ROWS} older rows`;
+const OLDER = `Show ${LOG_PAGE_ROWS} older runs`;
+const SPINE_ROW = '[data-spine-run], [data-spine-fact]';
 
 let useAppStore: Awaited<ReturnType<typeof importStore>>;
 
@@ -54,7 +55,7 @@ afterEach(() => {
   clearSceneInvoke();
 });
 
-const logRowCount = (): number => document.querySelectorAll('[data-log-row]').length;
+const logRowCount = (): number => document.querySelectorAll(SPINE_ROW).length;
 
 const mountLog = async (): Promise<HTMLElement> => {
   seedBigSession();

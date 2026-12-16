@@ -22,6 +22,8 @@ import { turnAgentsOf } from '../turnAgentsOf';
 import { composerPlaceholderOf } from '../composerPlaceholderOf';
 import { useAutoLiveRow } from '../hooks/useAutoLiveRow';
 import { useAutoTreeActions } from '../useAutoTreeActions';
+import type { RunGraphModel } from '../../graph/runGraphTypes';
+import { useRunGraph } from '../hooks/useRunGraph';
 import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
 import { scrollToTrace } from '../trace/scrollToTrace';
 import { SentWorkLine } from '../SentWorkLine';
@@ -47,6 +49,7 @@ export type AutoChat = Readonly<{
   stop: ConversationStop | null;
   isFailureOwned: boolean;
   isTreeAtRest: boolean;
+  runGraph: RunGraphModel | null;
 }>;
 
 export const useAutoChat = ({ session, agent }: Params): AutoChat => {
@@ -149,6 +152,12 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
     return [...lines, ...mountedLine, ...budget, tail];
   }, [view, segments, agents, openChild, openArtifact, session, commentQuote, raises, onRaised]);
 
+  const runGraph = useRunGraph({
+    sessionId: session.id,
+    rootAgentId: tree === null ? agent.id : tree.view.tree.rootAgentId,
+    view: tree === null ? null : tree.view,
+  });
+
   const liveRow = useAutoLiveRow({ agent, view });
   const shownInsertions = useMemo(
     () => (insertions === undefined || liveRow === null ? insertions : [...insertions, liveRow]),
@@ -218,5 +227,6 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
     stop,
     isFailureOwned: view?.tree.phase === 'blocked',
     isTreeAtRest: view !== null && isAutoTreeAtRestOf({ view }),
+    runGraph,
   };
 };

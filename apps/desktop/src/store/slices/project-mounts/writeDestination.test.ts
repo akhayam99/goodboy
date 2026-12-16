@@ -8,7 +8,7 @@ import type {
   SessionProjectMount,
   WorkspaceId,
 } from '@goodboy/types';
-import { mountDisplayName, resolveWriteDestination } from './writeDestination';
+import { resolveWriteDestination } from './writeDestination';
 
 const PROJECT_ID = 'project-web' as ProjectId;
 const FOLDER_PROJECT_ID = 'project-notes' as ProjectId;
@@ -100,20 +100,6 @@ describe('resolveWriteDestination', () => {
       scratchPath: '/goodboy/scratch/session-1',
     });
     expect(destination).toEqual({ kind: 'scratch', path: '/goodboy/scratch/session-1' });
-  });
-});
-
-describe('mountDisplayName', () => {
-  it('drops the mount name when it repeats the project name', () => {
-    expect(mountDisplayName({ projectName: 'notify-relay', mountName: 'notify-relay' })).toBe(
-      'notify-relay',
-    );
-  });
-
-  it('keeps a mount name that differs from the project', () => {
-    expect(mountDisplayName({ projectName: 'notify-relay', mountName: 'hotfix' })).toBe(
-      'notify-relay / hotfix',
-    );
   });
 });
 

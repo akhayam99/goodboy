@@ -1,6 +1,5 @@
 import type { Tone, WorkNodeState } from '@goodboy/ui';
 import { NAMES } from '../../shared/utils/names';
-import { formatSpan } from '../../shared/utils/time/formatSpan';
 import { REVIEW_COMMENT_NODE, REVIEW_COMMENT_TONE } from '../resolve/reviewCommentState';
 import { stoppedPhraseOf } from '../live-state/stoppedPhraseOf';
 import type { RowPhase, RowState, RowStateReason } from './rowState';
@@ -28,15 +27,6 @@ export const NOT_FINISHED = NAMES.notFinished;
 type ReasonParams = {
   readonly reason: RowStateReason;
 };
-
-type QuietParams = {
-  readonly quietMs: number;
-};
-
-const QUIET_MINUTE_MS = 60_000;
-
-export const quietSentence = ({ quietMs }: QuietParams): string =>
-  `Quiet for ${formatSpan({ from: 0, to: Math.max(QUIET_MINUTE_MS, quietMs) })}`;
 
 const reasonSentence = ({ reason }: ReasonParams): string | null => {
   switch (reason.kind) {

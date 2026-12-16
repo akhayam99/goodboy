@@ -324,6 +324,8 @@ Choose where an issue belongs with **Move to** in its chip menu: the session or 
 
 Overview opening is bounded by `CentralColumn.bigSession.test.tsx`; the responsiveness rule lives in [traps](../traps.md#session-overview-cards).
 
+The state word of an agent row comes from one function, `rowStatesOf` in `features/session/timeline/`. The Overview's Now and Needs you and the Activity run heads read it; nothing else computes a row state.
+
 - Branch Runs tab: `branchWorkTabRegistration` (`features/session`) gives the Branch page its Runs tab, `useBranchWork` reads the branch group of runs once, and `branchWorkCountsOf` turns it into the badge. `components/BranchWork/index.test.tsx` checks that the tab lists one row per run with no other section; `u37-branch-work` is its scene. `placedAgentsOf` puts an agent that recorded no branch on its Lead's tree mount; an older run with no branch stays under **No branch**. Runs and the Overview board both read it. `placedAgentsOf.test.ts` covers two mounts and older rows.
 - Agent page menu: `agentHeaderOmitOf` omits Change model because the composer holds the model picker. `AgentHeaderActions` also omits redundant reply-copy and changes rows when needed. `AgentHeaderActions.test.tsx` caps the menu at five rows in every state and keeps Rename.
 

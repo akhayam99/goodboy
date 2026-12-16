@@ -171,9 +171,9 @@ null) and the caller throws `AuxTimedOutError`.
 Turns have no cap. `turn_quiet` answers, per live run, the smaller of the
 output silence (`LiveChild.activity`) and the CPU stillness of its tree, from
 one table read (`proc::reap::trees_cpu`); a run whose CPU cannot be read gets
-no answer. The window asks every 30 seconds (`WorkTimeProvider`), and the row
-says "Quiet for 12 min" after `QUIET_TURN_AFTER_MS` (5 minutes,
-`workTime.ts`). Nothing is stopped.
+no answer. The window asks while a turn runs (`useTurnSignals`), and a run
+quiet for 5 minutes gets an **Ask the agent what blocks it** suggestion
+(`QUIET_WINDOW_MS`). Nothing is stopped.
 
 ## Launch and quit
 

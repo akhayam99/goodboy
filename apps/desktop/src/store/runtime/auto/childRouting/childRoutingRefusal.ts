@@ -1,5 +1,6 @@
 import {
   isAutoChildProvider,
+  isAutoGitUnconfined,
   isAutoOwnProvider,
   isAutoWriterUnconfined,
   type AutoDelegationRole,
@@ -100,6 +101,9 @@ const providerBlockOf = ({
   weight,
 }: ProviderBlockParams): string => {
   if (!isAutoChildProvider({ provider, role })) {
+    if (role === 'git' && isAutoGitUnconfined({ provider })) {
+      return 'cannot limit its shell to git commands, so it never runs the git agent';
+    }
     return isAutoWriterUnconfined({ provider })
       ? 'cannot be confined to a worktree, so it never writes code for Auto'
       : 'cannot be confined for Auto';

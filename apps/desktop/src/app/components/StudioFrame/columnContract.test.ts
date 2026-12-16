@@ -81,7 +81,7 @@ const LENS_ROOTS: Readonly<Record<string, Root>> = {
   },
   ActivityPage: {
     kind: 'shell',
-    files: ['features/session/central/log/ActivityPage.tsx'],
+    files: ['features/session/central/log/LogPane.tsx'],
   },
   RunsLanding: {
     kind: 'shell',
