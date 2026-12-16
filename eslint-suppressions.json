@@ -5094,11 +5094,6 @@
       "count": 4
     }
   },
-  "apps/desktop/src/features/session/timeline/buildTimelineStream/jobState.test.ts": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 7
-    }
-  },
   "apps/desktop/src/features/session/timeline/buildTimelineStream/ordering.ts": {
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 4
@@ -5107,14 +5102,6 @@
   "apps/desktop/src/features/session/timeline/buildTimelineStream/perf.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 4
-    }
-  },
-  "apps/desktop/src/features/session/timeline/buildTimelineStream/resolveState.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 6
     }
   },
   "apps/desktop/src/features/session/timeline/clockSpan.test.ts": {
@@ -5129,7 +5116,7 @@
   },
   "apps/desktop/src/features/session/timeline/needsYou.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
+      "count": 7
     }
   },
   "apps/desktop/src/features/session/timeline/ranModels.test.ts": {
@@ -5140,6 +5127,19 @@
   "apps/desktop/src/features/session/timeline/resolveActivity.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
+    }
+  },
+  "apps/desktop/src/features/session/timeline/rowStatesOf.jobState.test.ts": {
+    "@typescript-eslint/strict-boolean-expressions": {
+      "count": 7
+    }
+  },
+  "apps/desktop/src/features/session/timeline/rowStatesOf.resolveState.test.ts": {
+    "@typescript-eslint/consistent-type-assertions": {
+      "count": 8
+    },
+    "@typescript-eslint/strict-boolean-expressions": {
+      "count": 6
     }
   },
   "apps/desktop/src/features/session/timeline/sessionEventPresentation.test.ts": {

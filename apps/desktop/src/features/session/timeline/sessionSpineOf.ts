@@ -4,7 +4,7 @@ import { runGraphOf } from '../../auto/graph/runGraphOf';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import type { JobActivityFacts } from '../../../store/slices/history/jobFactsByAgentId';
 import type { RowState } from '../../workTreeModel/rowState';
-import { agentRowStateOf, rowStateOfAgentRow } from './buildTimelineStream/agentRows';
+import { agentRowStateOf, rowStateOfAgentRow } from './rowStatesOf';
 import type {
   TimelineAgentEntry,
   TimelineArtifactEntry,

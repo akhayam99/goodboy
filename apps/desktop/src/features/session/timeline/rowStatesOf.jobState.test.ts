@@ -7,25 +7,18 @@ import type {
   SessionEventId,
   SessionId,
 } from '@goodboy/types';
-import {
-  A_REBASE_AGENT_ID,
-  A_REBASE_MOUNT_ID,
-  aRebaseRun,
-} from '../../../history/testing/aRebaseRun';
-import { jobFactsByAgentId } from '../../../../store/slices/history/jobFactsByAgentId';
-import type { HistoryRun } from '../../../../store/slices/history/types';
-import type { ScribeWork } from '../../../../store/slices/scribe/types';
-import { rowStateNode, rowStateSentence, rowStateTone } from '../../../workTreeModel/rowStateCopy';
-import type { AgentKind } from '../../agent-kind';
-import { buildTimelineGroups } from '../buildTimelineGroups';
-import { buildTimelineStream, type TimelineRowItem } from '.';
-import { dayLabel } from '../dayLabel';
-import { needsYouOwners } from '../needsYou';
-import { brandedId } from '../../../history/testing/brandedId';
+import { A_REBASE_AGENT_ID, A_REBASE_MOUNT_ID, aRebaseRun } from '../../history/testing/aRebaseRun';
+import { jobFactsByAgentId } from '../../../store/slices/history/jobFactsByAgentId';
+import type { HistoryRun } from '../../../store/slices/history/types';
+import type { ScribeWork } from '../../../store/slices/scribe/types';
+import { rowStateNode, rowStateSentence, rowStateTone } from '../../workTreeModel/rowStateCopy';
+import type { AgentKind } from '../agent-kind';
+import { buildTimelineGroups } from './buildTimelineGroups';
+import { rowStatesOf, type EntryRowState } from './rowStatesOf';
+import { needsYouOwners } from './needsYou';
+import { brandedId } from '../../history/testing/brandedId';
 
 const SESSION_ID = brandedId<SessionId>({ value: 'session-payments' });
-const NOW = new Date(2026, 9, 10, 12, 0);
-
 const finishedAgent = ({ id, name }: { readonly id: string; readonly name: string }): Agent => ({
   id: brandedId<AgentId>({ value: id }),
   sessionId: SESSION_ID,
@@ -63,7 +56,7 @@ const rowsFor = ({
   readonly work?: ReadonlyArray<ScribeWork>;
   readonly events?: ReadonlyArray<SessionEvent>;
 }) => {
-  const { items } = buildTimelineStream({
+  const items = rowStatesOf({
     entries: buildTimelineGroups({
       sessionId: SESSION_ID,
       agents,
@@ -75,8 +68,6 @@ const rowsFor = ({
       events,
       agentKindOverride: kinds,
     }).entries,
-    unreadAgentIds: new Set(),
-    dayLabelFor: ({ at }) => dayLabel({ at, now: NOW }),
     jobFactsByAgentId: jobFactsByAgentId({
       sessionId: SESSION_ID,
       historyRuns: run === undefined ? {} : { [A_REBASE_MOUNT_ID]: run },
@@ -85,7 +76,7 @@ const rowsFor = ({
       contextOf: () => ({ projectName: 'payments-api', baseBranch: 'main' }),
     }),
   });
-  const rows = items.filter((item): item is TimelineRowItem => item.kind === 'row');
+  const rows = items;
   return { items, byId: new Map(rows.map((row) => [row.id, row])) };
 };
 
