@@ -36,7 +36,7 @@ const hostOf = ({ base, state = 'OPEN', isReadFailing = false, landedBase }: Hos
   return { runner, calls };
 };
 
-type Entry = { readonly message: string; readonly undo: () => Promise<boolean> };
+type Entry = { readonly message: string; readonly undo: () => Promise<number | boolean | void> };
 
 const undoOf = ({ runner }: { readonly runner: GhRunner }): Entry => {
   const entries: Array<Entry> = [];
