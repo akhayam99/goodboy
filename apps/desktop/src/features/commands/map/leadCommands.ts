@@ -11,12 +11,14 @@ import { LEAD_CONTINUE } from './leadContinue';
 import { LEAD_DENY } from './leadDeny';
 import { LEAD_RAISE_BUDGET } from './leadRaiseBudget';
 import { LEAD_SEND } from './leadSend';
+import { PROJECT_ASK_DISCARD } from './projectAskDiscard';
 import { LEAD_STOP } from './leadStop';
 import { PLAN_APPROVE } from './planApprove';
 import { PLAN_REQUEST_CHANGES } from './planRequestChanges';
 
 export const LEAD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   LEAD_SEND,
+  PROJECT_ASK_DISCARD,
   LEAD_ANSWER,
   LEAD_ALLOW,
   LEAD_DENY,

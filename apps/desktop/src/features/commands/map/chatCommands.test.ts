@@ -234,3 +234,76 @@ describe('chat.rename', () => {
     expect(chatNow()?.title).toBe('Webhook retries');
   });
 });
+
+describe('chat.send', () => {
+  it('shows the chat and the text, sends nothing before the yes, then sends to that chat', async () => {
+    const submitChatMessage = vi.fn(async () => true);
+    store.setState({ submitChatMessage });
+
+    const { step } = await runStep({
+      step: { commandId: 'chat.send', args: { chat: CHAT, text: ' how is the webhook set up ' } },
+    });
+
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Send to Webhook retries: how is the webhook set up',
+    );
+    expect(submitChatMessage).not.toHaveBeenCalled();
+
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+
+    expect(submitChatMessage).toHaveBeenCalledWith({
+      chatId: CHAT,
+      content: 'how is the webhook set up',
+      attachments: [],
+    });
+    expect(stepNow()?.status).toBe('done');
+  });
+
+  it('with no chat named, makes one in the named workspace and asks there', async () => {
+    const NEW_CHAT = brandId<ChatId>({ value: 'chat-new' });
+    const createChat = vi.fn(async () => NEW_CHAT);
+    const submitChatMessage = vi.fn(async () => true);
+    store.setState({ createChat, submitChatMessage });
+
+    await runStep({
+      step: { commandId: 'chat.send', args: { workspace: NORTHWIND, text: 'webhook setup?' } },
+    });
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+
+    expect(createChat).toHaveBeenCalledWith(expect.objectContaining({ workspaceId: NORTHWIND }));
+    expect(submitChatMessage).toHaveBeenCalledWith({
+      chatId: NEW_CHAT,
+      content: 'webhook setup?',
+      attachments: [],
+    });
+  });
+
+  it('a cancel sends nothing', async () => {
+    const submitChatMessage = vi.fn(async () => true);
+    store.setState({ submitChatMessage });
+    await runStep({ step: { commandId: 'chat.send', args: { chat: CHAT, text: 'hi' } } });
+
+    await store.getState().cancelPlan({ planId: planId() });
+
+    expect(submitChatMessage).not.toHaveBeenCalled();
+  });
+
+  it('says it was not sent when the send fails, and a retry asks again and sends', async () => {
+    const submitChatMessage = vi
+      .fn<() => Promise<boolean>>()
+      .mockResolvedValueOnce(false)
+      .mockResolvedValue(true);
+    store.setState({ submitChatMessage });
+    await runStep({ step: { commandId: 'chat.send', args: { chat: CHAT, text: 'hi' } } });
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+
+    expect(stepNow()?.reason).toBe('The message was not sent.');
+
+    await store.getState().retryStep({ planId: planId(), stepIndex: 0 });
+    expect(stepNow()?.pending?.kind).toBe('confirm');
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+
+    expect(submitChatMessage).toHaveBeenCalledTimes(2);
+    expect(stepNow()?.status).toBe('done');
+  });
+});

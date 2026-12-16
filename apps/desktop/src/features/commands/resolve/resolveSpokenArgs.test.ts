@@ -640,4 +640,26 @@ describe('a spoken pick', () => {
     expect(seen).toEqual({ kind: 'resolved', args: { tool: 'ask', session: fx.s2.id } });
     expect(none).toEqual({ kind: 'resolved', args: { tool: 'ask' } });
   });
+
+  it('fills an unsaid workspace from the workspace open when the plan starts', async () => {
+    const workspaceId = store.getState().currentWorkspaceId;
+    const result = await resolveSpokenArgs({
+      schema: {
+        text: { kind: 'text' },
+        workspace: { kind: 'workspace', isOptional: true, isScreenDefault: true },
+      },
+      raw: { text: 'call Robin Hale' },
+      picked: {},
+      outcomes: [],
+      screen: { sessionId: null },
+      risk: 'reversible',
+      state: store.getState(),
+    });
+
+    expect(workspaceId).not.toBeNull();
+    expect(result).toEqual({
+      kind: 'resolved',
+      args: { text: 'call Robin Hale', workspace: workspaceId },
+    });
+  });
 });

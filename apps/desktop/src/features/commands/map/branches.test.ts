@@ -122,6 +122,30 @@ describe('the branch commands', () => {
     expect(step?.status).toBe('done');
     expect(navigate).toHaveBeenCalledTimes(1);
   });
+
+  it('never checks out a branch with no session: it says so and offers a new session', async () => {
+    const navigate = vi.fn();
+    store.setState({
+      navigate,
+      branchScans: {
+        [project.id]: {
+          status: 'ready',
+          scan: { userEmail: null, branches: [BRANCH] },
+          goodboy: [],
+        },
+      },
+    });
+
+    const { step } = await runStep({
+      step: { commandId: 'branch.openSession', args: { branch: KEY } },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe(
+      'No session works on hl/feat-rates. Say "new session on ledger-core" to start one.',
+    );
+    expect(navigate).not.toHaveBeenCalled();
+  });
 });
 
 describe('branch.delete', () => {

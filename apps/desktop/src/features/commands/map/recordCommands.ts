@@ -1,6 +1,7 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { RECORD_ADAPTED } from './recordAdapted';
 import { recordActionCommand } from './recordActionCommand';
+import { RECORD_LAUNCH } from './recordLaunch';
 import { RECORD_REFRESH } from './recordRefresh';
 import { RECORD_STAR } from './recordStar';
 
@@ -8,6 +9,7 @@ export const RECORD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   RECORD_STAR,
   RECORD_REFRESH,
   RECORD_ADAPTED,
+  RECORD_LAUNCH,
   recordActionCommand({
     actionId: 'record.open',
     verb: 'Open',

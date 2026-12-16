@@ -90,6 +90,12 @@ Ask Goodboy about your work and it answers in one short card.
 - You can also say it: yes, no, cancel, stop, the second one, try again or undo that. These work in English, Italian, Spanish, French and German.
 - When what the card showed changes before your yes, the step stops and says so.
 - Asking for a new session makes it and waits. What it is for, when you say it, goes into its box as a draft, and no agent starts until you press Start. Only "start" or "kick off" starts the Lead, and that asks first.
+- Starting work always asks first: work on a tracker issue, a run in a session you name, the card of **Next step**, or a message to the workspace chat.
+- "Think more in this session" sets the effort, and Undo puts the old one back. "Mark all sessions as read" runs at once.
+- Goodboy never commits. "Commit these changes" asks the Lead of the session, after your yes.
+- Voice never makes or switches a branch. "Switch to branch fix-retry" opens the session that works on it, or tells you to start a new session on the project.
+- Some changes cost too much when misheard, so voice never makes them: the permission mode of a session and a force push. A history rewrite goes to the agent as a message.
+- **Continue** on a session runs without asking, the same as the button: it resumes what you already started.
 
 ## Under the hood
 

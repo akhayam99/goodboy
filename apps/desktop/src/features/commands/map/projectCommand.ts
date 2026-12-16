@@ -23,7 +23,7 @@ type ProjectEvent = {
 };
 
 type Params = {
-  readonly id: 'project.newBranch' | 'project.detach';
+  readonly id: 'project.detach';
   readonly verb: string;
   readonly phrases: CommandPhrases;
   readonly eventOf: (params: EventParams) => ProjectEvent;

@@ -147,18 +147,23 @@ snapshot the step was given, scores it, and decides:
 
 `commandMap.coverage.test.ts` lists every plain registry action, every kind
 that builds actions from facts (`adapted:<noun>`), destination, menu id and
-shortcut. Each is mapped, listed in `commandMap.exclusions.json` with a reason
-from a fixed list or "covered by" an existing command, or listed in
-`command-map-pending.baseline.json`. A new one in none of the three fails.
+shortcut, plus every store-only write in `commandMap.storeOperations.json`
+(`store:<op>`), the ones no button, menu or shortcut reaches. Each is mapped,
+or listed in `commandMap.exclusions.json` with a reason from a fixed list or
+"covered by" an existing command. A new one in neither fails. A covered pair
+whose labels share no word needs a one-line why in
+`commandMap.coveredWhy.json`, and a why with no pair fails. The reason "not by
+voice: a misheard change costs too much" is kept for the permission mode and
+force push keys only.
 An action that works on a selection only an open view holds (a diff hunk, a
 file row of the tree, a draft line comment, a commit row of the history plan, a
 next step card of a session, a row of a menu, a link, a decision or a check in
 a list) is excluded with the reason that
-says so: the voice opens the view, the keys there do the rest.
-Every pending key names the build wave that owns it in
-`commandMap.pendingOwners.json`, and the test fails for a key with no owner or
-in an area this wave closed. `pnpm check:baselines` keeps the pending file from
-growing: a key that gets a command must leave it.
+says so: the voice opens the view, the keys there do the rest. The one
+exception is the Next step card: `useVoiceMoves` registers the cards on
+screen (`registerShownMoves`), and `suggestion.run`, `suggestion.notNow` and
+`suggestion.talkWithAuto` act on them. `commandMap.confirmGate.test.ts` drives
+every confirm command and checks nothing runs before yes.
 
 ## Under the hood
 

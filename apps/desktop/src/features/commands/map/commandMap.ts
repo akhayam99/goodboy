@@ -16,6 +16,7 @@ import { REPORT_ACTION_COMMANDS } from './reportActionCommands';
 import { REVIEW_COMMANDS } from './reviewCommands';
 import { SESSION_COMMANDS } from './sessionCommands';
 import { SESSION_WORK_COMMANDS } from './sessionWorkCommands';
+import { SUGGESTION_COMMANDS } from './suggestionCommands';
 import { TERMINAL_COMMANDS } from './terminalCommands';
 import { VOICE_COMMANDS } from './voiceCommands';
 import { WORK_SURFACE_COMMANDS } from './workSurfaceCommands';
@@ -35,6 +36,7 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...NAVIGATION_COMMANDS,
   ...SESSION_COMMANDS,
   ...SESSION_WORK_COMMANDS,
+  ...SUGGESTION_COMMANDS,
   ...LEAD_COMMANDS,
   ...TERMINAL_COMMANDS,
   ...LOOK_COMMANDS,

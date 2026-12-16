@@ -3,7 +3,10 @@ import { SESSION_ARCHIVE } from './sessionArchive';
 import { SESSION_ASK_ABOUT } from './sessionAskAbout';
 import { SESSION_CLEAR_LIMIT } from './sessionClearLimit';
 import { SESSION_CREATE } from './sessionCreate';
+import { SESSION_EFFORT } from './sessionEffort';
+import { SESSIONS_MARK_READ } from './sessionsMarkRead';
 import { SESSION_START } from './sessionStart';
+import { SESSION_START_RUN } from './sessionStartRun';
 import { SESSION_OPEN } from './sessionOpen';
 import { SESSION_RENAME } from './sessionRename';
 import { SESSION_SET_LIMIT } from './sessionSetLimit';
@@ -12,12 +15,15 @@ import { sessionActionCommand } from './sessionActionCommand';
 export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   SESSION_CREATE,
   SESSION_START,
+  SESSION_START_RUN,
   SESSION_OPEN,
   SESSION_RENAME,
   SESSION_ARCHIVE,
   SESSION_SET_LIMIT,
   SESSION_CLEAR_LIMIT,
   SESSION_ASK_ABOUT,
+  SESSION_EFFORT,
+  SESSIONS_MARK_READ,
   sessionActionCommand({
     actionId: 'session.writeFromWork',
     verb: 'Draft the title and goal from the linked work of',
