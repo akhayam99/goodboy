@@ -58,6 +58,16 @@ each clears 4.5:1 on the terminal background, except dark black and light
 bright white (3:1), pinned by `terminal-ansi-contrast.test.ts`. Its search
 highlights use the amber steps and its selection the `selection` token.
 
+Text sits above AA with margin. `foreground` and `muted-foreground` clear 7:1
+and `faint-foreground` 5:1 on every surface step, and the six status tones
+(`primary`, `info`, `success`, `warning`, `danger`, `merged`) clear 5.5:1, in
+both themes. A status keeps 5:1 inside its own chip (`<tone>-subtle`), whose
+fill has real chroma so the chip reads as the colour and not as a grey. A
+filled status button keeps its label at 5.5:1 at rest and 4.5:1 on hover.
+Blue, cyan and violet sit apart: in dark `info` leans cyan (hue 200) and
+`merged` violet (hue 317), so a list of states never blurs into one blue
+(`token-contrast-floor.test.ts`).
+
 ## Surface ladder
 
 Six opaque roles, from the back of the window to the eye. Components step
@@ -68,6 +78,7 @@ between them instead of mixing one surface through opacity.
 | 0    | chrome   | `bg-chrome`     | the app frame: top bar, footer, left column and rail  |
 | 1    | sheet    | `bg-background` | the content sheet, a studio's detail, viewer dialogs  |
 | 2    | panel    | `bg-subtle`     | grouped content on the sheet                          |
+| 2b   | nested   | `bg-nested`     | a row inside a panel or a card                        |
 | 3    | inset    | `bg-muted`      | opaque rails, highlighted code rows                   |
 | 4    | raised   | `bg-elevated`   | cards: board cards                                    |
 | 5    | floating | `bg-floating`   | popovers, menus, centred dialogs, toasts, the palette |
@@ -85,6 +96,12 @@ the chrome a step under it, so the left column reads as a frame and not as a
 grey slab; panel and inset step down from the sheet at 1.04:1 or more
 (`token-contrast-floor.test.ts`). Light `shadow-sm` is a soft contact shadow,
 enough to seat a raised card or a picked segment on the page.
+
+Each level has one cue and never two. A row inside a panel or a card paints
+`bg-nested`, a veil over whatever holds it: white at 4% in dark, so the row
+lifts above the panel instead of sinking to the sheet, and ink at 3.5% in
+light. A text field inside a panel keeps `bg-background`: it is a well, not a
+row.
 
 Every shadow step (`shadow-xs` to `shadow-xl`) reads a per-theme
 `--elevation-*` variable. Tailwind writes a theme shadow into its utility, so a
@@ -128,8 +145,10 @@ dark, so the white controls on it have something to stand off; it stays opaque
 and every text token keeps 4.5:1 on it. In light, glass redraws the surface
 ladder the way a grouped list does: the sheet (`background`, and the drawer)
 turns a cool near white, panels (`subtle`, the `Band` card and the
-`StudioWidget` frame) turn white with a soft drop shadow in `--material-pane-rim`,
-and a row inside a panel keeps the sheet tone, so it reads sunk into the card.
+`StudioWidget` frame) take a veil a breath under white (`oklch(0.985 0.003 264)`)
+with a half-pixel ring and a 1px contact shadow in `--material-pane-rim`, so a
+white card inside a panel (a board card in its lane) still stands off it, and
+a row inside a panel takes `bg-nested`.
 Every surface glass redraws stays opaque and keeps text at 4.5:1. The content sheet floats on it with a
 soft shadow under its one edge line (`material-sheet`, `--material-sheet`; no
 inner highlight, so the edge never reads double) and its radius grows to 14px.
@@ -148,10 +167,16 @@ with the same icon-only X as a session page, never a worded Close.
   and a hairline edge (`--material-raised`).
 
 - `material-floating` is the fill of `FLOATING_SURFACE` (menus, tooltips,
-  toasts) and of the floating `Dialog`: floating at 80% over a 28px blur with
-  1.8 saturation, so it frosts the content it covers.
+  toasts) and of the floating `Dialog`: floating at 80% over an 18px blur with
+  1.4 saturation, so it frosts the content it covers without lighting up a
+  vivid wallpaper. Glass has two thicknesses and no third: this one, and
+  `--material-blur-thin` (8px, 1.2) for the sticky bars over content
+  (`sticky-surface`, `sticky-surface-subtle`, `sticky-surface-panel`). A popover
+  grows from `--popover-origin` (its top by default, since most open under
+  their trigger) and closes on the same ease-out curve it opened with, faster.
 - `material-lens` makes a filled or outlined button, an outlined icon button
-  and the active segment read as a lens: a light line on top, a faint caustic
+  and the active segment from 28px up read as a lens (a 24px segment lies
+  flat on `segment-active` and its border): a light line on top, a faint caustic
   at the bottom, a soft inner glow and a gloss that fades by the middle, with
   the 1px border turned into light where `--material-light-angle` hits. A
   press deepens the glow and blooms the control by 4%, never more than 6px
@@ -170,16 +195,21 @@ with the same icon-only X as a session page, never a worded Close.
   so it reads as tinted glass; hover and disabled keep their usual fills.
 - `material-rim` gives chips and stat cards a half-pixel inner
   highlight, and `material-well` sinks the segmented track and the switch
-  track. `material-pane` gives a content container its lit top edge
-  (`--material-pane-rim`) with no change to its fill: the `Band` card, the
+  track. A content container carries one edge, never an effect: in dark
+  `--material-pane-rim` is a half-pixel ring with half a pixel of light on top,
+  no inner glow and no drop shadow; in light it is the ring and a 1px contact
+  shadow. Glass lives on the frame, the sheet, menus and buttons, not on
+  content. `material-pane` gives a content container that edge with no change
+  to its fill: the `Band` card, the
   `StudioWidget` frame and the inline and banner `Notice` carry it. A raw
   rounded lane, card or panel (`subtle`, `muted`, `elevated`) gets the same edge.
   A panel that already draws a border (or a 1px ring) keeps only the depth of
   the rim (`--material-pane-depth`): its border is its one edge line, so a card
   never shows a border and a rim side by side.
-- `material-veil` turns a bar pinned over scrolling content into glass: the
-  page fill at 72% over the same blur, with a 24px fade above it so a passing
-  row dissolves into the bar instead of being cut. The session overview ask
+- `material-veil` is the bar pinned over scrolling content: in glass it paints
+  the full page fill with no fade above it, since the scroller already fades
+  its own edge, and a lens button inside it lies flat (the `fill` and a
+  half-pixel ring), so the ask field reads as a field. The session overview ask
   bar carries it; without glass the bar stays opaque.
 
 Glass also brightens `frame-edge` and `floating-edge` and gives the elevation
@@ -1445,7 +1475,10 @@ returned data uri. Without a loader, on a refusal or on a late answer for an
 address no longer on screen, it shows a monogram: the first letter on a hue
 from `personHueOf`, which hashes the login onto eight hues from 120 to 330
 degrees so a person never reads as danger or warning. One login keeps one hue
-in every surface. The app wires `loadAvatarImage`, which keeps one request per
+in every surface. The monogram takes its lightness and chroma from the theme
+(`--avatar-fill-*` and `--avatar-ink-*`): a deep fill with light initials in
+dark, a pale fill with dark initials in light, the initials at 4.5:1 on every
+hue (`avatar-tone-contrast.test.ts`). The app wires `loadAvatarImage`, which keeps one request per
 address per run.
 
 `Person` (in the app's `shared/components/Person`) is the one chip for a person:

@@ -12,6 +12,8 @@ import {
 } from '../../test/styleTokens';
 
 const BODY_FLOOR = 4.5;
+const BLUR_CEILING_PX = 20;
+const BLUR_RADIUS = /blur\((\d+(?:\.\d+)?)px\)/g;
 const TEXTS = ['foreground', 'muted-foreground', 'faint-foreground'] as const;
 const BACKDROPS = ['background', 'subtle', 'elevated', 'floating', 'primary-solid'] as const;
 
@@ -97,6 +99,14 @@ describe('the glass material keeps text readable', () => {
       expect(failures).toEqual([]);
     },
   );
+
+  it.each(THEME_NAMES)('keeps every %s glass blur under the ceiling', (theme) => {
+    const radii = [...glassBlockOf({ theme }).matchAll(BLUR_RADIUS)].map((match) =>
+      Number(match[1]),
+    );
+    expect(radii.length).toBeGreaterThan(0);
+    expect(radii.filter((radius) => radius > BLUR_CEILING_PX)).toEqual([]);
+  });
 
   it('turns opaque when the system asks for less transparency or less motion', () => {
     const fallback = CSS.slice(

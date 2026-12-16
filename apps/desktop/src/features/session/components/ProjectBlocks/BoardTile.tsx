@@ -119,7 +119,7 @@ const BoardTileView = ({ rowId }: Props) => {
       }}
       aria-keyshortcuts={drag === null ? undefined : DETAIL_LIFT_SHORTCUT}
       className={cn(
-        'group/row relative flex min-h-14 min-w-0 items-center gap-tight rounded-md bg-background px-3 py-2',
+        'group/row relative flex min-h-14 min-w-0 items-center gap-tight rounded-md bg-nested px-3 py-2',
         ROW_HOVER,
       )}
     >

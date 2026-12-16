@@ -55,8 +55,8 @@ describe('the mobile contract lock', () => {
         writeFileSync(
           path,
           readFileSync(path, 'utf8').replace(
-            '--color-primary: oklch(0.785',
-            '--color-primary: oklch(0.7',
+            '--color-primary: oklch(0.8 ',
+            '--color-primary: oklch(0.7 ',
           ),
         );
       },
@@ -126,8 +126,8 @@ describe('the generated Swift', () => {
     }
   });
 
-  it('pins the contract version at 12', () => {
-    assert.equal(contract.version, 12);
+  it('pins the contract version at 13', () => {
+    assert.equal(contract.version, 13);
   });
 
   it('carries the three projection fields on every projection', () => {
