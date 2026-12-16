@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
 import { dockSuppressNextClick } from '../../dockSuppressNextClick';
+import { dragPointIsOutside } from '../../dragPointIsOutside';
 import { registerEscapeLayer } from '../../escape';
+import { onDragCancel } from '../../onDragCancel';
 import { SPLIT_DRAG_ATTRIBUTE } from '../../splitDragAttribute';
 import { paneDragStore } from '../paneDragStore';
 import { paneDragViewOf } from '../paneDragViewOf';
@@ -57,12 +59,18 @@ export const usePaneDrag = (): PaneDrag => {
   const controllerRef = useRef<AbortController | null>(null);
   const escapeRef = useRef<(() => void) | null>(null);
   const pressRef = useRef<Press | null>(null);
+  const pointRef = useRef<PointParams>({ x: 0, y: 0 });
+  const frameRef = useRef<number | null>(null);
 
   const release = useCallback(() => {
     controllerRef.current?.abort();
     controllerRef.current = null;
     escapeRef.current?.();
     escapeRef.current = null;
+    if (frameRef.current !== null) {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    }
     if (pressRef.current?.isActive === true) {
       document.body.removeAttribute(SPLIT_DRAG_ATTRIBUTE);
       document.body.style.cursor = '';
@@ -95,6 +103,44 @@ export const usePaneDrag = (): PaneDrag => {
     });
   }, []);
 
+  const refreeze = useCallback(() => {
+    const press = pressRef.current;
+    if (press === null || !press.isActive) {
+      return;
+    }
+    const target = paneDropRegistry.current();
+    if (target?.isKnown?.({ id: press.id }) === false) {
+      finish();
+      return;
+    }
+    const cells = target?.cells() ?? [];
+    const next: Press = {
+      ...press,
+      cells,
+      set:
+        target === null
+          ? { marks: [], seams: [] }
+          : paneMarksOf({
+              cells,
+              id: press.id,
+              judge: target.judge,
+              landing: target.landing,
+            }),
+    };
+    pressRef.current = next;
+    show({ press: next, ...pointRef.current });
+  }, [finish, show]);
+
+  const scheduleRefreeze = useCallback(() => {
+    if (frameRef.current !== null) {
+      cancelAnimationFrame(frameRef.current);
+    }
+    frameRef.current = requestAnimationFrame(() => {
+      frameRef.current = null;
+      refreeze();
+    });
+  }, [refreeze]);
+
   const start = useCallback(
     ({ event, id, title, isShowingAll = false }: PaneDragStartParams) => {
       if (event.button !== 0 || pressRef.current !== null) {
@@ -126,6 +172,7 @@ export const usePaneDrag = (): PaneDrag => {
             finish();
             return;
           }
+          pointRef.current = { x: move.clientX, y: move.clientY };
           if (!press.isActive) {
             if (Math.hypot(move.clientX - press.x, move.clientY - press.y) < DRAG_THRESHOLD_PX) {
               return;
@@ -156,6 +203,9 @@ export const usePaneDrag = (): PaneDrag => {
             document.body.style.cursor = 'grabbing';
             document.body.style.userSelect = 'none';
             escapeRef.current = registerEscapeLayer(finish);
+            window.addEventListener('resize', scheduleRefreeze, { signal: controller.signal });
+            const unsubscribe = target?.subscribe?.({ listener: scheduleRefreeze });
+            controller.signal.addEventListener('abort', () => unsubscribe?.(), { once: true });
             show({ press: active, x: move.clientX, y: move.clientY });
             return;
           }
@@ -168,6 +218,10 @@ export const usePaneDrag = (): PaneDrag => {
         (up) => {
           const press = pressRef.current;
           if (press === null || !press.isActive) {
+            finish();
+            return;
+          }
+          if (dragPointIsOutside({ x: up.clientX, y: up.clientY })) {
             finish();
             return;
           }
@@ -211,10 +265,14 @@ export const usePaneDrag = (): PaneDrag => {
         },
         options,
       );
-      window.addEventListener('pointercancel', finish, options);
-      window.addEventListener('blur', finish, { signal: controller.signal });
+      onDragCancel({
+        signal: controller.signal,
+        holder,
+        pointerId: pressRef.current?.pointerId ?? null,
+        onCancel: finish,
+      });
     },
-    [finish, release, show],
+    [finish, release, scheduleRefreeze, show],
   );
 
   return { start };

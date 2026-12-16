@@ -18,6 +18,7 @@ export type DockDragView = {
   readonly names: Readonly<Record<string, string>>;
   readonly ghost: DockGhost | null;
   readonly isSwap: boolean;
+  readonly isKeyboard: boolean;
   readonly position: DockDragPosition | null;
   readonly status: string;
 };

@@ -155,6 +155,7 @@ describe('a merged cell with two tabs', () => {
       unit: 'cell',
     });
     stubGeometry();
+    vi.stubGlobal('innerWidth', 1600);
   });
 
   afterEach(() => {

@@ -384,6 +384,10 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   valid in the whole window, all of them show from the lift, and a keyboard lift
   shows all. Zones are measured at the lift and the zone under the pointer holds
   for 8 px before it changes.
+- A drag ends with nothing written on Esc, a blur, a hidden window, a lost pointer capture,
+  a second pointer or a release outside the window (`onDragCancel` in `usePaneDrag`). A
+  resize, a closed cell or a changed stage freezes the targets again, and a dragged session
+  that closed ends the drag.
 - Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell and move the keyboard
   with it; `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
   restores, while the page and not a tool has the focus (`isStageFocused`).

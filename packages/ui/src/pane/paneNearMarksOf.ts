@@ -1,5 +1,5 @@
+import { DROP_FEW_TARGETS, dropQuietIdsOf, type DropQuietItem } from '../dropRoom/dropQuietIdsOf';
 import type { PaneMark } from './paneMarksOf';
-import type { PaneRect } from './paneTree';
 import type { PaneCellBox, PaneZone } from './paneZoneAt';
 import { paneZoneKeyOf } from './paneZoneKeyOf';
 
@@ -12,22 +12,6 @@ type Params = {
   readonly isAll: boolean;
 };
 
-type DistanceParams = {
-  readonly rect: PaneRect;
-  readonly x: number;
-  readonly y: number;
-};
-
-const NEAR_PX = 160;
-const MAX_NEAR = 4;
-const FEW_TARGETS = 3;
-
-const distanceOf = ({ rect, x, y }: DistanceParams): number =>
-  Math.hypot(
-    Math.max(rect.x - x, 0, x - (rect.x + rect.width)),
-    Math.max(rect.y - y, 0, y - (rect.y + rect.height)),
-  );
-
 export const paneNearMarksOf = ({
   marks,
   cells,
@@ -37,7 +21,7 @@ export const paneNearMarksOf = ({
   isAll,
 }: Params): ReadonlyArray<PaneMark> => {
   const drawn = marks.filter((mark) => mark.bar !== null);
-  if (isAll || drawn.length <= FEW_TARGETS) {
+  if (isAll || drawn.length <= DROP_FEW_TARGETS) {
     return drawn;
   }
   const under = cells.find(
@@ -48,24 +32,23 @@ export const paneNearMarksOf = ({
       y <= cell.rect.y + cell.rect.height,
   );
   const armedKey = paneZoneKeyOf({ zone });
-  const scored = drawn.flatMap((mark) => {
+  const items = drawn.flatMap((mark): ReadonlyArray<DropQuietItem> => {
     if (mark.bar === null) {
       return [];
     }
-    const distance = distanceOf({ rect: mark.bar, x, y });
-    const isOwn =
-      !mark.isSeam &&
-      under !== undefined &&
-      mark.zone.kind === 'edge' &&
-      mark.zone.anchorId === under.id;
-    return mark.id === armedKey || isOwn || (mark.isSeam && distance <= NEAR_PX)
-      ? [{ mark, distance, isArmed: mark.id === armedKey }]
-      : [];
+    if (mark.isSeam) {
+      return [{ id: mark.id, ownerId: null, rect: mark.bar }];
+    }
+    if (mark.zone.kind === 'edge' && mark.zone.anchorId === under?.id) {
+      return [{ id: mark.id, ownerId: mark.zone.anchorId, rect: mark.bar }];
+    }
+    return [];
   });
-  const armed = scored.filter((entry) => entry.isArmed);
-  const others = scored
-    .filter((entry) => !entry.isArmed)
-    .sort((first, second) => first.distance - second.distance)
-    .slice(0, Math.max(0, MAX_NEAR - armed.length));
-  return [...armed, ...others].map((entry) => entry.mark);
+  const quiet = dropQuietIdsOf({
+    items,
+    pointer: { x, y },
+    ownerId: under?.id ?? null,
+    hoverId: armedKey,
+  });
+  return drawn.filter((mark) => mark.id === armedKey || quiet.has(mark.id));
 };
