@@ -16,6 +16,8 @@ export type ArgKind =
   | 'lead'
   | 'workspace'
   | 'thing'
+  | 'notification'
+  | 'task'
   | 'text'
   | 'number'
   | 'money'

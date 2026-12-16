@@ -39,7 +39,7 @@ type Params<A> = {
   readonly describe: (params: CommandReadParams<A>) => string;
   readonly touched: (params: ArgsParams<A>) => ReadonlyArray<TouchedId>;
   readonly inverseArgs?: (params: InverseParams<A>) => ResolvedArgs | null;
-  readonly choice?: (params: ArgsParams<A>) => string | null;
+  readonly choice?: (params: TargetParams<A>) => string | null;
   readonly unchanged?: string;
   readonly restoredText?: string;
   readonly keptNoun?: string;
@@ -117,7 +117,7 @@ export const commandFromAction = <A>({
         if (
           choice !== undefined &&
           resolved.choices !== null &&
-          !resolved.choices.some((candidate) => candidate.id === choice({ args: given }))
+          !resolved.choices.some((candidate) => candidate.id === choice({ args: given, state }))
         ) {
           return { reason: NO_OPTION };
         }
@@ -147,7 +147,7 @@ export const commandFromAction = <A>({
         const outcome = await bound.run({
           actionId,
           env,
-          choice: choice?.({ args: given }) ?? null,
+          choice: choice?.({ args: given, state }) ?? null,
         });
         return outcome === 'done'
           ? {

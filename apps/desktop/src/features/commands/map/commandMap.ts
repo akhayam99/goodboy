@@ -6,6 +6,7 @@ import { NAVIGATION_COMMANDS } from './navigationCommands';
 import { SESSION_COMMANDS } from './sessionCommands';
 import { TERMINAL_COMMANDS } from './terminalCommands';
 import { VOICE_COMMANDS } from './voiceCommands';
+import { WORK_BOARD_COMMANDS } from './workBoardCommands';
 
 export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...NAVIGATION_COMMANDS,
@@ -15,4 +16,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...LOOK_COMMANDS,
   ...VOICE_COMMANDS,
   ...ASK_COMMANDS,
+  ...WORK_BOARD_COMMANDS,
 ];

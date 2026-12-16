@@ -132,7 +132,6 @@
     "apps/desktop/src/app/hooks/useAppOverlays/eventDetail.ts": 3,
     "apps/desktop/src/app/hooks/useAppOverlays/index.ts": 1,
     "apps/desktop/src/app/hooks/useAppOverlays/overlayState.ts": 1,
-    "apps/desktop/src/app/hooks/useAppShortcuts/index.ts": 1,
     "apps/desktop/src/app/hooks/useMenuCommands/runMenuCommand.ts": 2,
     "apps/desktop/src/app/hooks/useMouseHistoryButtons/index.ts": 1,
     "apps/desktop/src/app/hooks/useNativeMenuPolicy/index.ts": 5,

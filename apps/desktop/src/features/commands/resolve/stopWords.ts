@@ -93,4 +93,7 @@ export const STOP_WORDS: ReadonlySet<string> = new Set([
   'riunione',
   'reminder',
   'promemoria',
+  'notification',
+  'notifica',
+  'task',
 ]);
