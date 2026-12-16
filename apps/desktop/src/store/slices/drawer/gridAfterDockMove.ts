@@ -15,7 +15,7 @@ type GridParams = {
   readonly unit: DockMoveUnit;
 };
 
-const toolOf = ({ kind }: Pick<GridParams, 'kind'>): WorkspaceToolKind =>
+const focusedToolOf = ({ kind }: Pick<GridParams, 'kind'>): WorkspaceToolKind =>
   kind === 'terminal:2' || kind === 'terminal:3' ? 'terminal' : kind;
 
 export const gridAfterDockMove = ({
@@ -57,7 +57,7 @@ export const gridAfterDockMove = ({
     return null;
   }
   const split = terminalPanelsAfterLayout({ layout: moved.columns, panels });
-  const focused = toolOf({ kind });
+  const focused = focusedToolOf({ kind });
   return {
     ...gridWithTerminalPanels({
       grid: gridWithLayout({

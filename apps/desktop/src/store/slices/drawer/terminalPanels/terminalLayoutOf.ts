@@ -63,7 +63,7 @@ const placedOf = ({ columns, extras }: FallbackParams): ReadonlyArray<Placed> =>
   ];
 };
 
-const insertedOf = ({ column, here }: InsertParams): ReadonlyArray<string> =>
+const columnWithPanelsOf = ({ column, here }: InsertParams): ReadonlyArray<string> =>
   sortedOf({ placed: here }).reduce<ReadonlyArray<string>>((keys, placed) => {
     const at = Math.min(placed.at.row, keys.length);
     return [...keys.slice(0, at), placed.key, ...keys.slice(at)];
@@ -83,7 +83,10 @@ export const terminalLayoutOf = ({ columns, panels, hidden = [] }: Params): Colu
       const groups = [...new Set(rest.map((placed) => placed.at.column))];
       groups.forEach((group) => {
         out.push(
-          insertedOf({ column: [], here: rest.filter((placed) => placed.at.column === group) }),
+          columnWithPanelsOf({
+            column: [],
+            here: rest.filter((placed) => placed.at.column === group),
+          }),
         );
       });
       return out;
@@ -91,10 +94,10 @@ export const terminalLayoutOf = ({ columns, panels, hidden = [] }: Params): Colu
     const here = rest.filter((placed) => placed.at.column === index);
     rest = rest.filter((placed) => placed.at.column !== index);
     if (here.some((placed) => placed.at.isAlone)) {
-      out.push(insertedOf({ column: [], here }));
+      out.push(columnWithPanelsOf({ column: [], here }));
       continue;
     }
-    out.push(insertedOf({ column: base, here }));
+    out.push(columnWithPanelsOf({ column: base, here }));
     next += 1;
   }
   return out;
