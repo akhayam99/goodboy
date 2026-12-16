@@ -231,7 +231,7 @@ describe('dragging a placed cell on the stage', () => {
   it('offers thin bars on the other cells, never on the dragged one', async () => {
     render(<Harness />);
     grab({ id: LEDGER });
-    moveTo({ x: 404, y: 400 });
+    moveTo({ x: 440, y: 400 });
 
     await waitFor(() =>
       expect(document.querySelectorAll('[data-drop-mark="edge"]').length).toBeGreaterThan(0),

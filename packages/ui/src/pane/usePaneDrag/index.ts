@@ -5,13 +5,14 @@ import { SPLIT_DRAG_ATTRIBUTE } from '../../splitDragAttribute';
 import { paneDragStore } from '../paneDragStore';
 import { paneDragViewOf } from '../paneDragViewOf';
 import { paneDropRegistry, type PaneDropRequest } from '../paneDropTarget';
-import { paneSpotsOf, type PaneSpot } from '../paneSpotsOf';
+import { paneMarksOf, type PaneMarkSet } from '../paneMarksOf';
 import { paneZoneAt, type PaneCellBox, type PaneZone } from '../paneZoneAt';
 
 export type PaneDragStartParams = {
   readonly event: PointerEvent<HTMLElement>;
   readonly id: string;
   readonly title: string;
+  readonly isShowingAll?: boolean;
 };
 
 export type PaneDrag = {
@@ -29,7 +30,8 @@ type Press = PointParams & {
   readonly pointerId: number | null;
   readonly isActive: boolean;
   readonly cells: ReadonlyArray<PaneCellBox>;
-  readonly spots: ReadonlyArray<PaneSpot>;
+  readonly set: PaneMarkSet;
+  readonly isAll: boolean;
 };
 
 type ShowParams = PointParams & {
@@ -84,7 +86,9 @@ export const usePaneDrag = (): PaneDrag => {
         x,
         y,
         cells: press.cells,
-        spots: press.spots,
+        set: press.set,
+        previous: paneDragStore.get()?.zone ?? null,
+        isAll: press.isAll,
         target: paneDropRegistry.current(),
         isDropping: false,
       }),
@@ -92,7 +96,7 @@ export const usePaneDrag = (): PaneDrag => {
   }, []);
 
   const start = useCallback(
-    ({ event, id, title }: PaneDragStartParams) => {
+    ({ event, id, title, isShowingAll = false }: PaneDragStartParams) => {
       if (event.button !== 0 || pressRef.current !== null) {
         return;
       }
@@ -105,7 +109,8 @@ export const usePaneDrag = (): PaneDrag => {
         pointerId: typeof event.pointerId === 'number' ? event.pointerId : null,
         isActive: false,
         cells: [],
-        spots: [],
+        set: { marks: [], seams: [] },
+        isAll: isShowingAll,
       };
       const controller = new AbortController();
       controllerRef.current = controller;
@@ -136,8 +141,15 @@ export const usePaneDrag = (): PaneDrag => {
               ...press,
               isActive: true,
               cells,
-              spots:
-                target === null ? [] : paneSpotsOf({ cells, id: press.id, judge: target.judge }),
+              set:
+                target === null
+                  ? { marks: [], seams: [] }
+                  : paneMarksOf({
+                      cells,
+                      id: press.id,
+                      judge: target.judge,
+                      landing: target.landing,
+                    }),
             };
             pressRef.current = active;
             document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
@@ -163,7 +175,13 @@ export const usePaneDrag = (): PaneDrag => {
           const zone =
             target === null
               ? null
-              : paneZoneAt({ cells: press.cells, x: up.clientX, y: up.clientY });
+              : paneZoneAt({
+                  cells: press.cells,
+                  seams: press.set.seams,
+                  x: up.clientX,
+                  y: up.clientY,
+                  previous: paneDragStore.get()?.zone ?? null,
+                });
           const request = dropRequestOf({ id: press.id, zone });
           const isAllowed = target !== null && request !== null && target.judge(request).isAllowed;
           dockSuppressNextClick();

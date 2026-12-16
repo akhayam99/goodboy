@@ -1,7 +1,8 @@
 import type { PaneDragView } from './paneDragStore';
 import type { PaneDropTarget } from './paneDropTarget';
-import { paneSpotsOf, type PaneSpot } from './paneSpotsOf';
-import { paneZoneAt, type PaneCellBox } from './paneZoneAt';
+import type { PaneMarkSet } from './paneMarksOf';
+import { paneNearMarksOf } from './paneNearMarksOf';
+import { paneZoneAt, type PaneCellBox, type PaneZone } from './paneZoneAt';
 
 type Params = {
   readonly id: string;
@@ -9,7 +10,9 @@ type Params = {
   readonly x: number;
   readonly y: number;
   readonly cells: ReadonlyArray<PaneCellBox>;
-  readonly spots: ReadonlyArray<PaneSpot> | null;
+  readonly set: PaneMarkSet;
+  readonly previous: PaneZone | null;
+  readonly isAll: boolean;
   readonly target: PaneDropTarget | null;
   readonly isDropping: boolean;
 };
@@ -20,11 +23,13 @@ export const paneDragViewOf = ({
   x,
   y,
   cells,
-  spots,
+  set,
+  previous,
+  isAll,
   target,
   isDropping,
 }: Params): PaneDragView => {
-  const zone = target === null ? null : paneZoneAt({ cells, x, y });
+  const zone = target === null ? null : paneZoneAt({ cells, seams: set.seams, x, y, previous });
   const request = zone === null ? null : { id, zone };
   const judgement = target === null || request === null ? null : target.judge(request);
   return {
@@ -33,7 +38,7 @@ export const paneDragViewOf = ({
     x,
     y,
     cells,
-    spots: spots ?? (target === null ? [] : paneSpotsOf({ cells, id, judge: target.judge })),
+    marks: paneNearMarksOf({ marks: set.marks, cells, x, y, zone, isAll }),
     zone,
     landing:
       target !== null && request !== null && judgement?.isAllowed === true

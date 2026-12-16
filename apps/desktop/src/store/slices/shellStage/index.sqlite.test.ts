@@ -255,6 +255,20 @@ describe('the stage of a workspace', () => {
     expect(idsOnStage()).toEqual([PAYMENTS, LEDGER]);
   });
 
+  it('undoes a session shown in a cell when it came with a title', async () => {
+    await openNotifyBeside();
+    await useAppStore.getState().showSessionOnStage({
+      workspaceId: HARBORLINE,
+      targetId: NOTIFY,
+      sessionId: PAYMENTS,
+      title: 'Payments',
+    });
+    expect(idsOnStage()).toEqual([LEDGER, PAYMENTS]);
+
+    expect(await useAppStore.getState().undoLastOperation({})).toBe(true);
+    expect(idsOnStage()).toEqual([LEDGER, NOTIFY]);
+  });
+
   it('keeps one stage per workspace', async () => {
     await openNotifyBeside();
     await useAppStore.getState().loadShellStage({ workspaceId: NORTHWIND });

@@ -58,10 +58,10 @@ helpers (`paneInsertBeside`, `paneRemove`, `paneSwap`, `paneReplace`, `paneWithW
 `paneNeighbourOf`) never mutate the tree. A drag from any row, or from the head of a placed cell
 (`StageCellGrip`, a button that also moves it with the arrow keys through `moveStageCell`), starts
 through `usePaneDrag`, the stage registers its cells with `paneDropRegistry`, and `PaneDropGhost`
-draws one edge bar per side the model can honour (`paneSpotsOf` asks the judge, so a side that
-would not fit is not drawn), the landing or the replace mark, and the chip, all through
-`DropMarks`. A side splits (top, bottom, left or right), the middle of a cell swaps, and the
-refusals say why (`paneFitSentenceOf`). The zones are measured once at the lift (`PaneDragView.cells`),
+draws the near edge bars (`paneMarksOf` asks the judge, so a side that would not fit is not drawn,
+and the two edges that face each other across a gap become one bar in the gap), the landing or the
+replace mark, and the chip, all through `DropMarks`. A side splits (top, bottom, left or right),
+the middle of a cell swaps or replaces, and the refusals say why (`paneFitSentenceOf`). The zones are measured once at the lift (`PaneDragView.cells`),
 so the cells that make room never move the hit areas. The drag uses the dock's chip surface,
 escape layer and `SPLIT_DRAG_ATTRIBUTE`, never a second engine, and no feature draws its own drop
 zone or its own make-room move.

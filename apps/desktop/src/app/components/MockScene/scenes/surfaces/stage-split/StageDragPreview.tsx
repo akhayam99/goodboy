@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { paneDragStore, paneDragViewOf, paneDropRegistry } from '@goodboy/ui';
+import { paneDragStore, paneDragViewOf, paneDropRegistry, paneMarksOf } from '@goodboy/ui';
 
 export type StageDragAt = 'edge' | 'middle' | 'slot';
 
@@ -19,25 +19,28 @@ export const StageDragPreview = ({ at, draggedId }: Props) => {
       if (target === null || last === undefined) {
         return false;
       }
-      const spot = paneDragViewOf({
-        id: draggedId,
-        title: TITLE,
-        x: 0,
-        y: 0,
+      const set = paneMarksOf({
         cells,
-        spots: null,
-        target,
-        isDropping: false,
-      }).spots.find((candidate) => candidate.anchorId === last.id && candidate.side === 'left');
+        id: draggedId,
+        judge: target.judge,
+        landing: target.landing,
+      });
+      const spot =
+        set.marks.find(
+          (candidate) =>
+            candidate.zone.kind === 'edge' &&
+            candidate.zone.anchorId === last.id &&
+            candidate.zone.side === 'left',
+        )?.bar ?? undefined;
       const x =
         at === 'middle'
           ? last.rect.x + last.rect.width / 2
           : at === 'slot' && spot !== undefined
-            ? spot.rect.x + spot.rect.width / 2
+            ? spot.x + spot.width / 2
             : last.rect.x + last.rect.width - 24;
       const y =
         at === 'slot' && spot !== undefined
-          ? spot.rect.y + spot.rect.height / 2
+          ? spot.y + spot.height / 2
           : last.rect.y + last.rect.height / 2;
       paneDragStore.set({
         view: paneDragViewOf({
@@ -46,7 +49,9 @@ export const StageDragPreview = ({ at, draggedId }: Props) => {
           x,
           y,
           cells,
-          spots: null,
+          set,
+          previous: null,
+          isAll: false,
           target,
           isDropping: false,
         }),

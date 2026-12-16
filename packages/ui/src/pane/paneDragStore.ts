@@ -1,5 +1,5 @@
 import type { PaneLanding } from './paneDropTarget';
-import type { PaneSpot } from './paneSpotsOf';
+import type { PaneMark } from './paneMarksOf';
 import type { PaneCellBox, PaneZone } from './paneZoneAt';
 
 export type PaneDragView = {
@@ -8,7 +8,7 @@ export type PaneDragView = {
   readonly x: number;
   readonly y: number;
   readonly cells: ReadonlyArray<PaneCellBox>;
-  readonly spots: ReadonlyArray<PaneSpot>;
+  readonly marks: ReadonlyArray<PaneMark>;
   readonly zone: PaneZone | null;
   readonly landing: ReadonlyArray<PaneLanding> | null;
   readonly isDropping: boolean;
