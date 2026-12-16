@@ -117,7 +117,9 @@ const confirmText = (step: Awaited<ReturnType<typeof runStep>>): string =>
 describe('provider.check', () => {
   it('checks fresh and tests the account of exactly the named provider', async () => {
     const checkProviderAvailability = vi.fn(async () => undefined);
-    const testProviderConnection = vi.fn(async () => undefined);
+    const testProviderConnection = vi.fn(
+      async (_params: { readonly providerId: ProviderId }) => undefined,
+    );
     store.setState({ checkProviderAvailability, testProviderConnection });
 
     const step = await runStep({

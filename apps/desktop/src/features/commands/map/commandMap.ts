@@ -1,5 +1,6 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { BRANCH_COMMANDS } from './branchCommands';
+import { BROWSER_COMMANDS } from './browserCommands';
 import { DIFF_COMMANDS } from './diffCommands';
 import { ASK_COMMANDS } from './askCommands';
 import { INTEGRATION_COMMANDS } from './integrationCommands';
@@ -33,4 +34,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...PROVIDER_COMMANDS,
   ...INTEGRATION_COMMANDS,
   ...MENU_COMMANDS,
+  ...BROWSER_COMMANDS,
 ];

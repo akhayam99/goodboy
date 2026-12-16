@@ -13,7 +13,7 @@ const GONE = "That tool isn't available.";
 export const INTEGRATION_DISCONNECT: AnyVoiceCommand = commandFromStoreWrite<IntegrationArg>({
   command: {
     id: 'integration.disconnect',
-    area: 'integrations',
+    area: 'navigation',
     page: 'anywhere',
     args: { tool: { kind: 'choice', choices: INTEGRATION_CHOICES } },
     effect: 'delete',

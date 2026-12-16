@@ -11,7 +11,7 @@ const GONE = "That tool isn't available.";
 export const INTEGRATION_CHECK: AnyVoiceCommand = commandFromStoreWrite<IntegrationArg>({
   command: {
     id: 'integration.check',
-    area: 'integrations',
+    area: 'navigation',
     page: 'anywhere',
     args: { tool: { kind: 'choice', choices: INTEGRATION_CHOICES } },
     effect: 'write',

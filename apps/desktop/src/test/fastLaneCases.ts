@@ -400,6 +400,23 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
   { id: 'con-09', said: 'check for updates', commandId: 'menu.checkForUpdates' },
   { id: 'con-10', said: 'crea un nuovo workspace', commandId: 'menu.newWorkspace' },
   { id: 'con-11', said: 'reload the app', commandId: 'menu.reloadApp' },
+  { id: 'brw-01', said: 'go to the next browser tab', commandId: 'browser.nextTab' },
+  { id: 'brw-02', said: 'scheda precedente', commandId: 'browser.prevTab' },
+  { id: 'brw-03', said: 'close the browser tab', commandId: 'browser.closeTab' },
+  { id: 'brw-04', said: 'riapri la scheda chiusa del browser', commandId: 'browser.reopenTab' },
+  {
+    id: 'brw-05',
+    said: 'pin the browser tab',
+    commandId: 'browser.pin',
+    fixed: { mode: 'pin' },
+  },
+  {
+    id: 'brw-06',
+    said: 'unpin the browser tab',
+    commandId: 'browser.pin',
+    fixed: { mode: 'unpin' },
+  },
+  { id: 'brw-07', said: 'add the page to the message', commandId: 'browserTab.sendToAgent' },
 ];
 
 export const COORDINATOR_PHRASES: ReadonlyArray<string> = [

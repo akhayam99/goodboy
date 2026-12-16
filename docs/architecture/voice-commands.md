@@ -161,7 +161,8 @@ growing: a key that gets a command must leave it.
   `features/commands/map/`, one file per command and one array per area
   (`navigationCommands`, `sessionCommands`, `leadCommands`, `terminalCommands`,
   `lookCommands`, `voiceCommands`, `pullRequestCommands`, `reviewCommands`,
-  `diffCommands`, `worktreeCommands`, `branchCommands`, `reportActionCommands`).
+  `diffCommands`, `worktreeCommands`, `branchCommands`, `reportActionCommands`,
+  `providerCommands`, `integrationCommands`, `menuCommands`, `browserCommands`).
 - A row whose facts a component builds gets a store-side builder for the
   voice that reads the same store data and binds the same registry actions:
   `diffTargetOf`, `worktreeTargetOf`, `branchTargetOf`, `openReportActions`.

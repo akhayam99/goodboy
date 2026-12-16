@@ -9,7 +9,7 @@ const GONE = "That provider isn't available.";
 export const PROVIDER_REAUTH: AnyVoiceCommand = commandFromStoreWrite<ProviderArg>({
   command: {
     id: 'provider.reauth',
-    area: 'providers',
+    area: 'navigation',
     page: 'anywhere',
     args: { provider: { kind: 'choice', choices: PROVIDER_CHOICES } },
     effect: 'write',

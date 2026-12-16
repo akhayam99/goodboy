@@ -1,6 +1,7 @@
 import type { FastEntry } from '../fastTypes';
 import { AGENT_LEAD_PATTERNS } from './agentLeadPatterns';
 import { ASK_PATTERNS } from './askPatterns';
+import { BROWSER_PATTERNS } from './browserPatterns';
 import { CONNECTION_PATTERNS } from './connectionPatterns';
 import { CURRENT_PATTERNS } from './currentPatterns';
 import { NAV_PATTERNS } from './navPatterns';
@@ -19,4 +20,5 @@ export const FAST_ENTRIES: ReadonlyArray<FastEntry> = [
   ...REVIEW_PATTERNS,
   ...ASK_PATTERNS,
   ...CONNECTION_PATTERNS,
+  ...BROWSER_PATTERNS,
 ];
