@@ -35,9 +35,11 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 
 const terminal = vi.hoisted(() => ({
   openSessionTerminalHere: vi.fn(async () => undefined),
+  openWorkspaceTerminal: vi.fn(async () => undefined),
 }));
 
 vi.mock('../../terminal/openSessionTerminalHere', () => terminal);
+vi.mock('../../terminal/openWorkspaceTerminal', () => terminal);
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const session = aSession({ goal: 'Fix the rounding drift', workspaceId: WORKSPACE });
@@ -71,6 +73,20 @@ const runStep = async ({ step }: { readonly step: PlanInputStep }) => {
 };
 
 describe('terminal.open and terminal.newTab', () => {
+  it('term-08 opens the workspace terminal when no session is on screen', async () => {
+    store.setState({ currentSessionId: null });
+
+    const step = await runStep({ step: { commandId: 'terminal.open', args: {} } });
+
+    expect(step?.status).toBe('done');
+    expect(step?.describe).toBe('Open a workspace terminal');
+    expect(terminal.openWorkspaceTerminal).toHaveBeenCalledExactlyOnceWith({
+      workspaceId: WORKSPACE,
+      isFresh: false,
+    });
+    expect(terminal.openSessionTerminalHere).not.toHaveBeenCalled();
+  });
+
   it('open a terminal for the named session, fresh only for a new tab', async () => {
     await runStep({ step: { commandId: 'terminal.open', args: { session: session.id } } });
     await runStep({ step: { commandId: 'terminal.newTab', args: { session: session.id } } });

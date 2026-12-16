@@ -1,6 +1,7 @@
 import { riskOf } from '../../../features/commands/riskOf';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 import { markStepsUndone } from './markStepsUndone';
+import { runInverse } from './runInverse';
 import type { VoiceHistoryEntry, VoiceHistoryStepEntry } from './state';
 import type { GetFn, SetFn, UndoHistoryEntryParams } from './types';
 
@@ -11,6 +12,7 @@ type Deps = {
 
 type StepUndoParams = {
   readonly get: GetFn;
+  readonly entryId: string;
   readonly step: VoiceHistoryStepEntry;
   readonly ports: VoicePorts;
 };
@@ -22,7 +24,7 @@ type ResultsParams = {
   readonly wanted: Undid;
 };
 
-const undoStep = async ({ get, step, ports }: StepUndoParams): Promise<Undid> => {
+const undoStep = async ({ get, entryId, step, ports }: StepUndoParams): Promise<Undid> => {
   const { undoId, inverse } = step;
   if (undoId !== null) {
     if (!get().undoStack.some((operation) => operation.id === undoId)) {
@@ -40,13 +42,16 @@ const undoStep = async ({ get, step, ports }: StepUndoParams): Promise<Undid> =>
   if (command === undefined || riskOf({ command }) === 'confirm') {
     return 'gone';
   }
-  if (
-    command.pre({ args: inverse.args, state: get() }) !== null ||
-    (command.confirmNow?.({ args: inverse.args, state: get() }) ?? null) !== null
-  ) {
+  const outcome = await runInverse({
+    get,
+    inverse: command,
+    args: inverse.args,
+    ports,
+    key: `voice:undo:${entryId}:${step.index}`,
+  });
+  if (outcome === null) {
     return 'gone';
   }
-  const outcome = await command.run({ args: inverse.args, env: ports.env });
   return outcome.isOk ? 'undone' : 'kept';
 };
 
@@ -71,7 +76,7 @@ export const undoHistoryEntry =
     }
     const results = new Map<number, Undid>();
     for (const step of [...undoableStepsOf({ entry })].reverse()) {
-      results.set(step.index, await undoStep({ get, step, ports }));
+      results.set(step.index, await undoStep({ get, entryId, step, ports }));
     }
     const undone = indexesOf({ results, wanted: 'undone' });
     const gone = indexesOf({ results, wanted: 'gone' });

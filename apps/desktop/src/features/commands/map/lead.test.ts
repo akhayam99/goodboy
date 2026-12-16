@@ -14,6 +14,7 @@ import * as goodboyDb from '@goodboy/db';
 import {
   brandId,
   type AgentId,
+  type ArtifactId,
   type AutoTreeId,
   type IsoDateTime,
   type OpenQuestion,
@@ -37,6 +38,7 @@ import {
 } from '../../auto/testing/autoViewFixtures';
 import { bumpSendSequence } from '../../companion/actions/sendSequence';
 import type { PlanInputStep } from '../plan';
+import { modelEntries } from '../resolve/entries/modelEntries';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { SEEN_CHANGED } from './seenChanged';
@@ -200,6 +202,27 @@ describe('lead.send', () => {
     expect(sendTurn).not.toHaveBeenCalled();
   });
 
+  it('names each live Lead by its own ask and its state in the question', async () => {
+    const live = twoTrees()[1];
+    const backfill =
+      live === undefined ? [] : [aView({ rootAsk: 'Drop the old webhook table' }), live];
+    const withAsk = backfill.map((view, index) =>
+      index === 1 ? { ...view, rootAsk: 'Add the retry guard\nthen run the suite' } : view,
+    );
+    store.setState({ autoTreeViews: { [session.id]: withAsk } });
+
+    const asked = await runStep({
+      step: { commandId: 'lead.stop', args: { session: session.id } },
+    });
+
+    expect(
+      asked?.pending?.kind === 'clarify' ? asked.pending.candidates.map((c) => c.label) : [],
+    ).toEqual(expect.arrayContaining(['Drop the old webhook table', 'Add the retry guard']));
+    expect(asked?.pending?.kind === 'clarify' ? asked.pending.candidates[0]?.detail : null).toMatch(
+      /^working/,
+    );
+  });
+
   it('sends to the live Lead when the other one is finished, whatever the order', async () => {
     const sendTurn = okTurn();
     store.setState({ sendTurn, autoTreeViews: { [session.id]: twoTrees() } });
@@ -235,6 +258,47 @@ describe('lead.stop', () => {
       lead: LIVE_ROOT,
     });
     expect(riskOf({ command: byId({ id: 'lead.stop' }) })).toBe('act');
+  });
+
+  it('lead.stop then undo continues the live Lead of that session only', async () => {
+    const continueStoppedAgent = vi.fn(async () => undefined);
+    const cancelTurnConfirmed = vi.fn(async () => {
+      store.setState({
+        agentTurnState: {},
+        sessionPhaseRuns: {
+          [session.id]: [
+            anAgent({ id: AGENT, sessionId: session.id }),
+            anAgent({ id: LIVE_ROOT, sessionId: session.id, status: 'stopped' }),
+          ],
+        },
+      });
+      return { outcome: 'exited' as const, exitedAt: AT };
+    });
+    store.setState({
+      autoTreeViews: { [session.id]: twoTrees() },
+      cancelTurnConfirmed,
+      continueStoppedAgent,
+      agentTurnState: { [LIVE_ROOT]: { kind: 'running', runId: RUN, startedAt: AT } },
+    });
+    const kit = voiceTestKit({ store, extra: commandMap });
+    await store.getState().startPlan({
+      utterance: 'ferma il Lead',
+      ports: kit.ports,
+      steps: [{ commandId: 'lead.stop', args: { session: session.id } }],
+    });
+    expect(cancelTurnConfirmed).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: session.id, agentId: LIVE_ROOT }),
+    );
+    const entryId = store.getState().voiceHistory[0]?.id ?? '';
+
+    const isUndone = await store.getState().undoHistoryEntry({ entryId, ports: kit.ports });
+
+    expect(isUndone).toBe(true);
+    expect(continueStoppedAgent).toHaveBeenCalledTimes(1);
+    expect(continueStoppedAgent).toHaveBeenCalledWith({
+      sessionId: session.id,
+      agentId: LIVE_ROOT,
+    });
   });
 });
 
@@ -392,14 +456,14 @@ describe('plan.approve and plan.requestChanges', () => {
     store.setState({ autoTreeViews: { [session.id]: [aView({ artifacts: [aPlanRow()] })] } });
   });
 
-  it('lead-15 shows a card that names the session and keeps the plan version it showed', async () => {
+  it('lead-15 shows a card that names the plan and its session and keeps the version it showed', async () => {
     const step = await runStep({
       step: { commandId: 'plan.approve', args: { session: session.id } },
     });
 
     expect(step?.pending).toEqual({
       kind: 'confirm',
-      text: 'Approve the plan of Retry webhooks without double credit',
+      text: 'Approve "Retry-safe credit retries" for the Lead of Retry webhooks without double credit',
       verb: 'Approve',
     });
     expect(step?.seen).toEqual({ planId: 'artifact-plan', revision: 1 });
@@ -446,11 +510,84 @@ describe('plan.approve and plan.requestChanges', () => {
     expect(sendTurn).not.toHaveBeenCalled();
   });
 
+  it('a cancel approves nothing', async () => {
+    const approve = vi.mocked(goodboyDb.approveAutoArtifact);
+    approve.mockClear();
+    await runStep({ step: { commandId: 'plan.approve', args: { session: session.id } } });
+
+    await cancel();
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('skipped');
+    expect(approve).not.toHaveBeenCalled();
+  });
+
+  it('lead-17 asks which Lead when two live Leads each wait on a plan, then approves only that one', async () => {
+    const approve = vi
+      .mocked(goodboyDb.approveAutoArtifact)
+      .mockResolvedValueOnce({ kind: 'approved', revision: 3, stoppedRevise: null });
+    store.setState({ sendTurn: okTurn() });
+    const first = aView({
+      rootAsk: 'Drop the old webhook table',
+      artifacts: [aPlanRow({ title: 'Drop the table in two steps' })],
+    });
+    const otherRow = aPlanRow({ title: 'Round half to even, then backfill', revision: 3 });
+    const second = aView({
+      rootAsk: 'Backfill the ledger',
+      artifacts: [
+        {
+          ...otherRow,
+          artifact: {
+            ...otherRow.artifact,
+            artifactId: brandId<ArtifactId>({ value: 'artifact-backfill' }),
+          },
+        },
+      ],
+    });
+    store.setState({
+      autoTreeViews: {
+        [session.id]: [
+          first,
+          {
+            ...second,
+            tree: {
+              ...second.tree,
+              id: brandId<AutoTreeId>({ value: 'tree-live' }),
+              rootAgentId: LIVE_ROOT,
+            },
+          },
+        ],
+      },
+    });
+
+    const asked = await runStep({
+      step: { commandId: 'plan.approve', args: { session: session.id } },
+    });
+
+    expect(asked?.pending?.kind).toBe('clarify');
+    expect(approve).not.toHaveBeenCalled();
+
+    const card = await runStep({
+      step: { commandId: 'plan.approve', args: { session: session.id, lead: LIVE_ROOT } },
+    });
+
+    expect(card?.pending).toEqual({
+      kind: 'confirm',
+      text: 'Approve "Round half to even, then backfill" for the Lead of Retry webhooks without double credit',
+      verb: 'Approve',
+    });
+
+    await confirm();
+
+    expect(approve).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ artifactId: 'artifact-backfill', expectedRevision: 3 }),
+    );
+  });
+
   it('a run with no seen version refuses instead of reading the store again', async () => {
     const kit = voiceTestKit({ store, extra: commandMap });
 
     const outcome = await byId({ id: 'plan.approve' }).run({
-      args: { session: session.id },
+      args: { session: session.id, lead: FIXTURE_ROOT },
       env: kit.ports.env,
     });
 
@@ -508,6 +645,63 @@ describe('lead.raiseBudget', () => {
   });
 });
 
+describe('a cancel on a confirm card writes nothing', () => {
+  it('lead.raiseBudget', async () => {
+    const setCap = vi.mocked(goodboyDb.setAutoTreeCapIfUnchanged);
+    setCap.mockClear();
+    await runStep({
+      step: { commandId: 'lead.raiseBudget', args: { session: session.id, amount: 25 } },
+    });
+
+    await cancel();
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('skipped');
+    expect(setCap).not.toHaveBeenCalled();
+  });
+
+  it('lead.answer', async () => {
+    const answerOpenQuestions = vi.fn(async () => undefined);
+    store.setState({
+      answerOpenQuestions,
+      sessionOpenQuestions: {
+        [session.id]: [
+          {
+            id: QUESTION,
+            sessionId: session.id,
+            text: 'Keep the old webhook table or drop it?',
+            suggestedAnswers: [],
+            isBlocking: true,
+            userAnswer: null,
+            status: 'open',
+            createdAt: AT,
+          } satisfies OpenQuestion,
+        ],
+      },
+    });
+    await runStep({
+      step: { commandId: 'lead.answer', args: { session: session.id, text: 'keep it' } },
+    });
+
+    await cancel();
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('skipped');
+    expect(answerOpenQuestions).not.toHaveBeenCalled();
+  });
+
+  it('agent.message', async () => {
+    const sendTurn = okTurn();
+    store.setState({ sendTurn });
+    await runStep({
+      step: { commandId: 'agent.message', args: { agent: AGENT, text: 'check the guard' } },
+    });
+
+    await cancel();
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('skipped');
+    expect(sendTurn).not.toHaveBeenCalled();
+  });
+});
+
 describe('agent commands', () => {
   it('agent.message asks first, then sends to that agent of that session', async () => {
     const sendTurn = okTurn();
@@ -547,6 +741,126 @@ describe('agent commands', () => {
       touched: [{ kind: 'agent', id: AGENT }],
       inverse: { args: { agent: AGENT } },
     });
+  });
+
+  it('agent.model then undo puts back the model that agent had before', async () => {
+    const setAgentConfig = vi.fn(async () => undefined);
+    const [first, second] = modelEntries({ state: store.getState(), agentId: AGENT });
+    const before = first?.value;
+    const target = second?.value;
+    store.setState({ agentModelOverride: { [AGENT]: String(before) } });
+    store.setState({ setAgentConfig });
+    const kit = voiceTestKit({ store, extra: commandMap });
+    await store.getState().startPlan({
+      utterance: 'cambia il modello del reviewer',
+      ports: kit.ports,
+      steps: [{ commandId: 'agent.model', args: { agent: AGENT, model: String(target) } }],
+    });
+    store.setState({ agentModelOverride: { [AGENT]: String(target) } });
+
+    const isUndone = await store.getState().undoHistoryEntry({
+      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      ports: kit.ports,
+    });
+
+    expect(before).toBeDefined();
+    expect(isUndone).toBe(true);
+    expect(setAgentConfig).toHaveBeenNthCalledWith(1, session.id, AGENT, {
+      modelOverride: target,
+    });
+    expect(setAgentConfig).toHaveBeenNthCalledWith(2, session.id, AGENT, {
+      modelOverride: before,
+    });
+  });
+
+  it('agent.stop then undo from the history continues that agent only', async () => {
+    const continueStoppedAgent = vi.fn(async () => undefined);
+    const cancelCurrentTurn = vi.fn(async () => {
+      store.setState({
+        agentTurnState: {},
+        sessionPhaseRuns: {
+          [session.id]: [anAgent({ id: AGENT, sessionId: session.id, status: 'stopped' })],
+        },
+      });
+    });
+    store.setState({
+      cancelCurrentTurn,
+      continueStoppedAgent,
+      agentTurnState: { [AGENT]: { kind: 'running', runId: RUN, startedAt: AT } },
+    });
+    const kit = voiceTestKit({ store, extra: commandMap });
+    await store.getState().startPlan({
+      utterance: 'ferma il reviewer',
+      ports: kit.ports,
+      steps: [{ commandId: 'agent.stop', args: { agent: AGENT } }],
+    });
+    const entryId = store.getState().voiceHistory[0]?.id ?? '';
+
+    const isUndone = await store.getState().undoHistoryEntry({ entryId, ports: kit.ports });
+
+    expect(isUndone).toBe(true);
+    expect(continueStoppedAgent).toHaveBeenCalledTimes(1);
+    expect(continueStoppedAgent).toHaveBeenCalledWith({ sessionId: session.id, agentId: AGENT });
+    expect(store.getState().voiceHistory[0]?.status).toBe('undone');
+  });
+
+  it('agent.stop then the shortcut undo continues that agent', async () => {
+    const continueStoppedAgent = vi.fn(async () => undefined);
+    store.setState({
+      continueStoppedAgent,
+      cancelCurrentTurn: vi.fn(async () => {
+        store.setState({
+          agentTurnState: {},
+          sessionPhaseRuns: {
+            [session.id]: [anAgent({ id: AGENT, sessionId: session.id, status: 'stopped' })],
+          },
+        });
+      }),
+      agentTurnState: { [AGENT]: { kind: 'running', runId: RUN, startedAt: AT } },
+    });
+    await runStep({ step: { commandId: 'agent.stop', args: { agent: AGENT } } });
+
+    const isUndone = await store.getState().undoLastOperation();
+
+    expect(isUndone).not.toBe(false);
+    expect(continueStoppedAgent).toHaveBeenCalledWith({ sessionId: session.id, agentId: AGENT });
+  });
+
+  it('agent.stop then undo after a reload runs the stored inverse on that agent', async () => {
+    const continueStoppedAgent = vi.fn(async () => undefined);
+    store.setState({
+      continueStoppedAgent,
+      cancelCurrentTurn: vi.fn(async () => {
+        store.setState({
+          agentTurnState: {},
+          sessionPhaseRuns: {
+            [session.id]: [anAgent({ id: AGENT, sessionId: session.id, status: 'stopped' })],
+          },
+        });
+      }),
+      agentTurnState: { [AGENT]: { kind: 'running', runId: RUN, startedAt: AT } },
+    });
+    const kit = voiceTestKit({ store, extra: commandMap });
+    await store.getState().startPlan({
+      utterance: 'ferma il reviewer',
+      ports: kit.ports,
+      steps: [{ commandId: 'agent.stop', args: { agent: AGENT } }],
+    });
+    const [entry] = store.getState().voiceHistory;
+    store.setState({
+      undoStack: [],
+      voiceHistory: store.getState().voiceHistory.map((row) => ({
+        ...row,
+        steps: row.steps.map((step) => ({ ...step, undoId: null })),
+      })),
+    });
+
+    const isUndone = await store
+      .getState()
+      .undoHistoryEntry({ entryId: entry?.id ?? '', ports: kit.ports });
+
+    expect(isUndone).toBe(true);
+    expect(continueStoppedAgent).toHaveBeenCalledWith({ sessionId: session.id, agentId: AGENT });
   });
 
   it('agent.delete shows a card, deletes nothing before the yes and nothing on a cancel', async () => {

@@ -318,7 +318,7 @@ describe('session.start', () => {
     return store.getState().voicePlan?.steps[0];
   };
 
-  it('ses-06 shows the project, the goal and the limit, and starts nothing before the yes', async () => {
+  it('ses-16 shows the project, the goal and the limit, and starts nothing before the yes', async () => {
     const createSession = vi.fn(async () => ({ session: other }));
     store.setState({ createSession });
     const ports = startPorts();
@@ -434,18 +434,43 @@ describe('session.create', () => {
     });
   });
 
-  it('fails and creates nothing for a goal with no words or a project that is gone', async () => {
+  it('makes an empty session with no draft when no goal is said, and undo archives it', async () => {
+    const createSession = created();
+    const bulkArchiveTask = vi.fn(async () => ({ succeeded: [other.id], failed: [] }));
+    store.setState({ createSession, bulkArchiveTask });
+    storySpies.turnSpawn.mockClear();
+
+    const step = await runStep({
+      step: { commandId: 'session.create', args: { project: project.id } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(step?.describe).toBe('Make an empty session on ledger-core');
+    expect(createSession).toHaveBeenCalledTimes(1);
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({ projectId: project.id, goal: '' }),
+    );
+    expect(createSession).toHaveBeenCalledWith(expect.not.objectContaining({ title: '' }));
+    expect(store.getState().sessionStartDrafts).toEqual({});
+    expect(storySpies.turnSpawn).not.toHaveBeenCalled();
+
+    const isUndone = await store.getState().undoHistoryEntry({
+      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      ports: voiceTestKit({ store, extra: commandMap }).ports,
+    });
+
+    expect(isUndone).toBe(true);
+    expect(bulkArchiveTask).toHaveBeenCalledWith([other.id]);
+  });
+
+  it('fails and creates nothing for a project that is gone', async () => {
     const createSession = created();
     store.setState({ createSession });
 
-    const empty = await runStep({
-      step: { commandId: 'session.create', args: { project: project.id, goal: '  ' } },
-    });
     const gone = await runStep({
       step: { commandId: 'session.create', args: { project: 'project-missing', goal: 'x' } },
     });
 
-    expect(empty?.status).toBe('failed');
     expect(gone?.reason).toBe("That project isn't available.");
     expect(createSession).not.toHaveBeenCalled();
     expect(store.getState().sessionStartDrafts).toEqual({});

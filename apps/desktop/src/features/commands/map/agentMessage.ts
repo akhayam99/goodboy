@@ -25,8 +25,16 @@ export const AGENT_MESSAGE: AnyVoiceCommand = commandFromStoreWrite<MessageArgs>
     undo: 'none',
     verb: 'Send',
     phrases: {
-      it: ["scrivi all'implementer", 'manda un messaggio al reviewer'],
-      en: ['tell the implementer', 'message the reviewer'],
+      it: [
+        "scrivi all'implementer",
+        'manda un messaggio al reviewer',
+        "di' al reviewer di ricontrollare la guardia",
+      ],
+      en: [
+        'tell the implementer',
+        'message the reviewer',
+        'tell the reviewer to check the guard again',
+      ],
     },
     pre: ({ args, state }) => {
       if (agentSessionOf({ state, agentId: args.agent }) === null) {

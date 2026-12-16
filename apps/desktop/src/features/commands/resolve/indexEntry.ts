@@ -11,4 +11,5 @@ export type IndexEntry = {
   readonly activityAt: number;
   readonly isLive?: boolean;
   readonly isCurrent?: boolean;
+  readonly rank?: number;
 };

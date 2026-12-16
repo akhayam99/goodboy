@@ -51,14 +51,14 @@ A short phrase Goodboy knows, such as "open the calendar", runs at once with no 
 **What I understood** lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
 
 - Each step shows what it acts on in small, such as the project of a session.
-- When a name fits more than one thing, Goodboy asks which one and numbers the choices. Press **1**, **2** or **3** while the focus is on the page, as long as you are not typing. Esc cancels the question.
-- A step that merges, sends, deletes or spends waits for you. The card has one button that says what it does, and **Cancel**. Enter confirms and Esc cancels, wherever the focus is on the page. Focus goes back where it was when the card closes.
+- When a name fits more than one thing, Goodboy asks which one and numbers the choices. Two Leads show what each was asked to do. Press **1**, **2** or **3** while the focus is on the page, as long as you are not typing. Esc cancels the question.
+- A step that merges, sends, deletes or spends waits for you. A plan card names the plan and its session. The card has one button that says what it does, and **Cancel**. Enter confirms and Esc cancels, wherever the focus is on the page. Focus goes back where it was when the card closes.
 - While steps run, **Stop** or Esc stops the steps that have not started yet.
 - A failed step says why in plain words. **Retry** runs the failed step again, then the steps after it. A step that needs you still waits for you.
 - **Undo** on a finished phrase undoes its steps in reverse order. ⌘Z undoes the same thing, and after either one the row says **Undone**. It still works after a restart, as long as what it changed is still there.
 - You can also say it: yes, no, cancel, stop, the second one, try again or undo that. These work in English, Italian, Spanish, French and German.
 - When what the card showed changes before your yes, the step stops and says so.
-- Asking for a new session makes it and waits. What it is for goes into its box as a draft, and no agent starts until you press Start.
+- Asking for a new session makes it and waits. What it is for, when you say it, goes into its box as a draft, and no agent starts until you press Start. Only "start" or "kick off" starts the Lead, and that asks first.
 
 ## Under the hood
 

@@ -49,7 +49,9 @@ A command that writes what the user saw declares `seen`: the card computes it
 when it is shown (the plan version, the question, the send count, the limit,
 the agent state) and the step keeps it until the yes. The run compares it with
 the store and refuses in plain words when it changed. A run with no seen value
-refuses instead of reading the store again. A command that needs data the
+refuses instead of reading the store again. An undo is a new decision: both
+undo paths (`registerUndo`, `undoHistoryEntry`) read the inverse's `seen` at
+the moment of the undo and run it under a key of its own (`runInverse`). A command that needs data the
 store loads lazily declares `prepare`, which runs before the arguments
 resolve.
 

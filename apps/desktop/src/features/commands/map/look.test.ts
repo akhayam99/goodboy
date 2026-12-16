@@ -178,6 +178,7 @@ describe('dock.open, dock.close and dock.maximize', () => {
     const none = await runStep({ step: { commandId: 'dock.open', args: { tool: 'ask' } } });
 
     expect(step?.status).toBe('done');
+    expect(step?.describe).toContain(' panel on ');
     expect(openDrawer).toHaveBeenCalledWith({ kind: 'ask', sessionId: 'sess-seen', payload: null });
     expect(none?.reason).toBe('Say which session to ask about.');
   });
@@ -222,15 +223,71 @@ describe('zoom', () => {
 });
 
 describe('innerColumn.toggle', () => {
-  it('toggles the inner column and the undo toggles it back', async () => {
-    const toggle = vi.spyOn(innerColumnStore, 'toggleCurrent').mockImplementation(() => true);
+  const registerColumn = () => {
+    const shown = { isShown: true };
+    const column = {
+      id: 'rail',
+      label: 'Hide sessions',
+      toggle: () => {
+        shown.isShown = !shown.isShown;
+        innerColumnStore.rename({ key, label: shown.isShown ? 'Hide sessions' : 'Show sessions' });
+      },
+    };
+    const key = innerColumnStore.add({ column });
+    return { shown, key };
+  };
 
-    const step = await runStep({ step: { commandId: 'innerColumn.toggle', args: {} } });
+  it('look-18 hides a shown column, keeps a hidden one hidden, and the undo shows it back', async () => {
+    const { shown, key } = registerColumn();
+
+    const hidden = await runStep({
+      step: { commandId: 'innerColumn.toggle', args: { mode: 'hide' } },
+    });
+
+    expect(hidden?.describe).toBe('Hide the inner column');
+    expect(shown.isShown).toBe(false);
+
+    const again = await runStep({
+      step: { commandId: 'innerColumn.toggle', args: { mode: 'hide' } },
+    });
+
+    expect(again?.status).toBe('done');
+    expect(shown.isShown).toBe(false);
+
+    await runStep({ step: { commandId: 'innerColumn.toggle', args: { mode: 'show' } } });
+    await runStep({ step: { commandId: 'innerColumn.toggle', args: { mode: 'hide' } } });
+    expect(await undoLast()).toBe(true);
+    expect(shown.isShown).toBe(true);
+    innerColumnStore.remove({ key });
+  });
+});
+
+describe('menu.resetPanels', () => {
+  it('look-16 resets the layout from the board with no session', async () => {
+    const saveSetting = vi.fn(async () => undefined);
+    const resetDockGrid = vi.fn(async () => true);
+    store.setState({ currentSessionId: null, saveSetting, resetDockGrid });
+
+    const step = await runStep({ step: { commandId: 'menu.resetPanels', args: {} } });
 
     expect(step?.status).toBe('done');
-    expect(toggle).toHaveBeenCalledTimes(1);
-    expect(await undoLast()).toBe(true);
-    expect(toggle).toHaveBeenCalledTimes(2);
-    toggle.mockRestore();
+    expect(step?.describe).toBe('Reset the panels');
+    expect(resetDockGrid).toHaveBeenCalledWith({ sessionId: null });
+  });
+});
+
+describe('help.toggle', () => {
+  it('look-17 opens the help only when it is closed and closes it only when open', async () => {
+    store.setState({ isHelpOpen: false });
+
+    const opened = await runStep({ step: { commandId: 'help.toggle', args: { mode: 'show' } } });
+    await runStep({ step: { commandId: 'help.toggle', args: { mode: 'show' } } });
+
+    expect(opened?.describe).toBe('Open the help');
+    expect(store.getState().isHelpOpen).toBe(true);
+
+    await runStep({ step: { commandId: 'help.toggle', args: { mode: 'hide' } } });
+
+    expect(store.getState().isHelpOpen).toBe(false);
   });
 });

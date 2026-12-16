@@ -23,8 +23,8 @@ export const SESSION_ASK_ABOUT: AnyVoiceCommand = commandFromStoreWrite<AskArgs>
     undo: 'none',
     verb: 'Ask',
     phrases: {
-      it: ['chiedi della sessione perché i test falliscono', 'domanda sulla sessione'],
-      en: ['ask about this session why the tests fail', 'ask a question about the session'],
+      it: ['chiedi alla sessione perché falliscono i test', 'domanda sulla sessione'],
+      en: ['ask the session why the tests fail', 'ask a question about the session'],
     },
     pre: ({ args, state }) => {
       if (sessionById(state.sessions, args.session) === undefined) {

@@ -16,6 +16,10 @@ type ArgsParams<A> = {
   readonly args: A;
 };
 
+type InverseParams<A> = ArgsParams<A> & {
+  readonly before: AppStore;
+};
+
 type TargetParams<A> = {
   readonly args: A;
   readonly state: AppStore;
@@ -34,7 +38,7 @@ type Params<A> = {
   readonly target: (params: TargetParams<A>) => ObjectTarget | null;
   readonly describe: (params: CommandReadParams<A>) => string;
   readonly touched: (params: ArgsParams<A>) => ReadonlyArray<TouchedId>;
-  readonly inverseArgs?: (params: ArgsParams<A>) => ResolvedArgs;
+  readonly inverseArgs?: (params: InverseParams<A>) => ResolvedArgs | null;
   readonly choice?: (params: ArgsParams<A>) => string | null;
   readonly unchanged?: string;
   readonly restoredText?: string;
@@ -139,6 +143,7 @@ export const commandFromAction = <A>({
         if (bound === null) {
           return { isOk: false, reason: GONE };
         }
+        const inverse = inverseArgs?.({ args: given, before: state }) ?? null;
         const outcome = await bound.run({
           actionId,
           env,
@@ -148,9 +153,7 @@ export const commandFromAction = <A>({
           ? {
               isOk: true,
               touched: touched({ args: given }),
-              ...(inverseArgs === undefined
-                ? {}
-                : { inverse: { args: inverseArgs({ args: given }) } }),
+              ...(inverse === null ? {} : { inverse: { args: inverse } }),
             }
           : { isOk: false, reason: unchanged ?? 'Nothing changed.' };
       },
