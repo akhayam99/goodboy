@@ -140,17 +140,15 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'reviewComment.openOnGithub': 'Open a review comment on its host website such as GitHub.',
   'reviewComment.replyAndResolve':
     'Post the reply and resolve the thread on the host; offered when the fix is on origin.',
-  'reviewComment.closeWithReply':
-    'Post the saved reply and close the thread when the verdict says the comment is obsolete.',
   'reviewComment.recheck':
     'Check again whether a comment is already fixed on the remote, when its fix is missing.',
   'reviewComment.fixAgain':
     'Set up a new agent fix for a comment whose fix went missing from the remote.',
   'reviewComment.addHint': 'Add a hint to a new fix when the previous one should be redone.',
-  'reviewComment.resolveOnly':
-    'Resolve the thread you already replied to, with no new reply; offered after you replied.',
   'reviewComment.fixAnyway':
-    'Dismiss the fix found elsewhere so the comment gets its own fix; offered when it looks fixed.',
+    'Fix a comment anyway: drop the fix found elsewhere, or switch a reply-only comment to an agent fix.',
+  'reviewComment.resolve':
+    'Resolve a comment on the host: the one you already replied to, or close it with the saved reply.',
   'reviewComment.openCommit': 'Open the commit found elsewhere that seems to fix the comment.',
   'reviewComment.answer':
     'Answer a comment where the agent needs your answer first; offered in the needs state.',
@@ -163,8 +161,6 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'reviewComment.editReply': 'Edit the reply text of a comment before it is posted.',
   'reviewComment.rewriteReply':
     'Ask for a new reply to a reply-only comment, offered when the draft is ready.',
-  'reviewComment.fixItAnyway':
-    'Switch a reply-only comment to an agent code fix; the opposite of reviewComment.replyOnly.',
   'reviewComment.replyOnly':
     'Drop the proposed code change so the comment gets a reply only; offered when it had a fix.',
   'reviewComment.postReplyNow':

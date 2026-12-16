@@ -50,6 +50,7 @@ import type { ResolvedArgs } from '../commands/resolvedArgs';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
 import type { VoicePorts } from '../commands/voicePorts';
 import { controlOf } from '../commands/controlOf';
+import { isConfirmVerbMiss } from '../commands/isConfirmVerbMiss';
 import { coordinatorInputOf } from './coordinatorInputOf';
 import { focusRefsOfPlan } from './thread/focusRefsOfPlan';
 import { seedUnderstand } from './seedUnderstand';
@@ -218,11 +219,11 @@ const askModel = async ({ input, raws, times }: ModelParams): Promise<UtteranceR
   if (answer.kind !== 'plan') {
     return answer;
   }
-  return {
-    kind: 'steps',
-    steps: answer.steps.map((step) => ({ commandId: step.command, args: step.args })),
-    isGuessed: true,
-  };
+  const steps = answer.steps.map((step) => ({ commandId: step.command, args: step.args }));
+  if (isConfirmVerbMiss({ text: input.utterance, steps, commands })) {
+    return { kind: 'notUnderstood' };
+  }
+  return { kind: 'steps', steps, isGuessed: true };
 };
 
 const quantile = (values: ReadonlyArray<number>, at: number): number => {

@@ -3017,7 +3017,7 @@
       "said": "resolve the comment about the moon landing",
       "plan": [
         {
-          "cmd": "reviewComment.resolveOnly",
+          "cmd": "reviewComment.resolve",
           "args": {
             "session": {
               "spoken": "current"
@@ -5537,7 +5537,7 @@
       "said": "chiudi il commento rispondendo",
       "plan": [
         {
-          "cmd": "reviewComment.closeWithReply",
+          "cmd": "reviewComment.resolve",
           "args": {
             "session": {
               "spoken": "this"
@@ -5557,7 +5557,7 @@
       "said": "close the comment by replying",
       "plan": [
         {
-          "cmd": "reviewComment.closeWithReply",
+          "cmd": "reviewComment.resolve",
           "args": {
             "session": {
               "spoken": "this"
@@ -5691,7 +5691,7 @@
       "said": "chiudi come risolto il commento a cui ho già risposto",
       "plan": [
         {
-          "cmd": "reviewComment.resolveOnly",
+          "cmd": "reviewComment.resolve",
           "args": {
             "session": {
               "spoken": "this"
@@ -6057,7 +6057,7 @@
       "said": "fai sistemare il commento a un agente comunque",
       "plan": [
         {
-          "cmd": "reviewComment.fixItAnyway",
+          "cmd": "reviewComment.fixAnyway",
           "args": {
             "session": {
               "spoken": "this"
@@ -6076,7 +6076,7 @@
       "said": "have an agent fix the comment anyway",
       "plan": [
         {
-          "cmd": "reviewComment.fixItAnyway",
+          "cmd": "reviewComment.fixAnyway",
           "args": {
             "session": {
               "spoken": "this"

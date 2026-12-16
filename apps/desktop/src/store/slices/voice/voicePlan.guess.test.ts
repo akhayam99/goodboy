@@ -125,4 +125,31 @@ describe('a plan the model guessed', () => {
 
     expect(route).toEqual({ kind: 'steps', steps, isGuessed: true });
   });
+
+  it('drops a guessed plan that answers a send with a command that asks nothing', async () => {
+    const route = await understandUtterance({
+      text: 'manda il riepilogo a Robin Hale',
+      language: 'it',
+      ports: { ...kit.ports, understand: async () => null },
+      coordinate: async () => ({
+        kind: 'steps',
+        steps: [{ commandId: 'test.mark', args: { sessionId: B.id } }],
+      }),
+    });
+
+    expect(route).toEqual({ kind: 'notUnderstood' });
+    expect(kit.log).toEqual([]);
+  });
+
+  it('keeps a guessed send when its command asks before it runs', async () => {
+    const steps = [{ commandId: 'test.send', args: { sessionId: B.id } }];
+    const route = await understandUtterance({
+      text: 'manda il riepilogo a Robin Hale',
+      language: 'it',
+      ports: { ...kit.ports, understand: async () => null },
+      coordinate: async () => ({ kind: 'steps', steps }),
+    });
+
+    expect(route).toEqual({ kind: 'steps', steps, isGuessed: true });
+  });
 });

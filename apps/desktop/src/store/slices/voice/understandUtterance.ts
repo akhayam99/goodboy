@@ -1,5 +1,6 @@
 import { matchFastLane } from '../../../features/commands/fastLane/matchFastLane';
 import { settleGroups } from '../../../features/commands/fastLane/settleGroups';
+import { isConfirmVerbMiss } from '../../../features/commands/isConfirmVerbMiss';
 import type { VoiceFocusRef } from '@goodboy/types';
 import type { CoordinateParams } from './types';
 import type { UtteranceRoute } from './utteranceRoute';
@@ -34,5 +35,11 @@ export const understandUtterance = async ({
     ports,
     ...(context === undefined ? {} : { context }),
   });
-  return route.kind === 'steps' ? { ...route, isGuessed: true } : route;
+  if (route.kind !== 'steps') {
+    return route;
+  }
+  if (isConfirmVerbMiss({ text, steps: route.steps, commands: ports.commands })) {
+    return { kind: 'notUnderstood' };
+  }
+  return { ...route, isGuessed: true };
 };
