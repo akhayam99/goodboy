@@ -206,6 +206,22 @@ describe('lead.allow', () => {
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
   });
 
+  it('a cancel allows nothing and keeps the request waiting', async () => {
+    seedAsk();
+    const kit = voiceTestKit({ store, extra: commandMap });
+    const planId = await store.getState().startPlan({
+      utterance: 'allow it',
+      ports: kit.ports,
+      steps: [allowStep],
+    });
+
+    await store.getState().cancelPlan({ planId });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('skipped');
+    expect(storySpies.turnSpawn).not.toHaveBeenCalled();
+    expect(store.getState().agentTurnState[AGENT_ID]?.kind).toBe('blocked');
+  });
+
   it('shows the agent name on the card when the agent is known', async () => {
     seedAsk();
     store.setState({

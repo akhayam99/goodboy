@@ -57,6 +57,10 @@ export const runControl =
       await get().retryStep({ planId: plan.id, stepIndex: failed.index });
       return true;
     }
+    if (control.kind === 'newTopic') {
+      const workspaceId = ports.readWorkspace();
+      return workspaceId === null ? false : get().startVoiceTopic({ workspaceId });
+    }
     const entry = get().voiceHistory.find(
       (candidate) =>
         (candidate.status === 'done' || candidate.status === 'failed') &&

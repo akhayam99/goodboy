@@ -26,8 +26,8 @@ export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
     verb: 'Allow',
     keptNoun: 'permission',
     phrases: {
-      it: ["dai l'ok al Lead", 'consenti', 'permetti', 'sì, fallo pure'],
-      en: ['allow it', 'let the lead run that', 'approve the request', 'go ahead and run it'],
+      it: ["dai l'ok al Lead", 'consenti', 'permetti'],
+      en: ['allow it', 'let the lead run that', 'approve the request'],
     },
     prepare: loadBlockedTranscripts,
     pre: ({ args, state }) =>

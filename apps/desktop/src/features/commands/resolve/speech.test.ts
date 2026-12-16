@@ -92,6 +92,11 @@ describe('deixis', () => {
     ['that', 'outcome'],
     ['it', 'outcome'],
     ['quella', 'outcome'],
+    ['that PR', 'outcome'],
+    ['quella card', 'outcome'],
+    ['la sua PR', 'outcome'],
+    ['its pull request', 'outcome'],
+    ['this session', 'screen'],
   ])('reads %s as %s', (spoken, expected) => {
     expect(deixisOf({ spoken })).toBe(expected);
   });
@@ -99,6 +104,7 @@ describe('deixis', () => {
   it('leaves real names alone', () => {
     expect(deixisOf({ spoken: 'rounding drift' })).toBeNull();
     expect(deixisOf({ spoken: 'webhook di payments' })).toBeNull();
+    expect(deixisOf({ spoken: 'the reviewer agent' })).toBeNull();
   });
 });
 

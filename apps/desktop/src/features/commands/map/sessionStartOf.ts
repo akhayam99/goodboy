@@ -45,12 +45,14 @@ export const sessionStartOf = ({ ports }: SessionStartParams): AnyVoiceCommand =
       verb: 'Start',
       phrases: {
         it: [
-          'nuova sessione su ledger-core per aggiungere un export CSV',
           'avvia una sessione su payments-api per sistemare i retry',
+          'avvia il Lead su payments-api per sistemare i retry',
+          'fai partire una sessione su ledger-core per aggiungere un export CSV',
         ],
         en: [
-          'new session on ledger-core to add a CSV export',
           'start a session on payments-api to fix the retries',
+          'start the lead on payments-api to fix the retries',
+          'kick off a session on ledger-core to add a CSV export',
         ],
       },
       pre: ({ args, state }) => {

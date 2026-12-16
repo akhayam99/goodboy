@@ -29,8 +29,8 @@ export const LEAD_DENY: AnyVoiceCommand = commandFromStoreWrite<DenyArgs>({
     risk: 'act',
     undo: 'none',
     phrases: {
-      it: ['nega', 'rifiuta la richiesta', 'dì di no al Lead'],
-      en: ['deny that', 'say no to the lead', 'reject the request'],
+      it: ['nega', 'rifiuta la richiesta', 'dì di no al Lead', 'no, non farlo'],
+      en: ['deny that', 'say no to the lead', 'reject the request', "don't let it run that"],
     },
     prepare: loadBlockedTranscripts,
     pre: ({ args, state }) =>

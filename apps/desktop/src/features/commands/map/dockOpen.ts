@@ -6,6 +6,7 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { DOCK_TOOLS } from './dockTools';
 import { dockToolLabelOf } from './dockToolLabelOf';
+import { sessionLabelOf } from './sessionLabelOf';
 
 type DockArgs = {
   readonly tool: string;
@@ -38,7 +39,10 @@ export const DOCK_OPEN: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
       }
       return null;
     },
-    describe: ({ args }) => `Open the ${dockToolLabelOf({ tool: args.tool })} panel`,
+    describe: ({ args, state }) =>
+      args.tool === 'ask' && args.session !== undefined
+        ? `Open the ${dockToolLabelOf({ tool: args.tool })} panel on ${sessionLabelOf({ state, sessionId: args.session })}`
+        : `Open the ${dockToolLabelOf({ tool: args.tool })} panel`,
     run: async ({ args, env }) => {
       const state = env.getState();
       if (selectGridTool({ state, kind: args.tool }) !== null) {

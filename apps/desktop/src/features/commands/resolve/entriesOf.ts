@@ -59,7 +59,7 @@ export const entriesOf = ({
     case 'question':
       return questionEntries({ state });
     case 'lead':
-      return leadEntries({ state });
+      return leadEntries({ state, now });
     case 'workspace':
       return workspaceEntries({ state });
     case 'thing':

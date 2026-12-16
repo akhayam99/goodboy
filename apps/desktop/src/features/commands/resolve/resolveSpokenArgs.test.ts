@@ -10,7 +10,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SessionId } from '@goodboy/types';
+import { brandId, type AgentId, type AutoTreeId, type SessionId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   githubOf,
@@ -20,11 +20,13 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { aView } from '../../auto/testing/autoViewFixtures';
 import type { ArgKind } from '../argKind';
 import type { CommandRisk } from '../commandRisk';
 import type { RawArg } from '../rawArgs';
 import type { ResolveResult } from '../resolveArgs';
 import type { StepOutcome } from '../stepOutcome';
+import { modelEntries } from './entries/modelEntries';
 import { resolveSpokenArgs } from './resolveSpokenArgs';
 
 type Ask = {
@@ -208,6 +210,50 @@ describe('agents and scripts', () => {
     expect(exact.kind === 'resolved' ? exact.args['agent'] : null).toBe(fx.a1.id);
   });
 
+  it('agt-14 picks only models in the direction said, and refuses in plain words when none is', async () => {
+    const modelOf = async ({ spoken }: SpokenParams): Promise<ResolveResult> =>
+      resolveSpokenArgs({
+        schema: { agent: { kind: 'agent' }, model: { kind: 'model' } },
+        raw: { agent: { spoken: 'implementer' }, model: { spoken } },
+        picked: {},
+        outcomes: [],
+        screen: { sessionId: null },
+        risk: 'read',
+        state: store.getState(),
+      });
+    const ranked = [...modelEntries({ state: store.getState(), agentId: fx.a1.id })].sort(
+      (a, b) => (a.rank ?? 0) - (b.rank ?? 0),
+    );
+    const middle = ranked[Math.floor(ranked.length / 2)];
+    const rankOf = (value: unknown): number =>
+      ranked.find((entry) => entry.value === value)?.rank ?? Number.NaN;
+    const valuesOf = (result: ResolveResult): ReadonlyArray<unknown> => {
+      if (result.kind === 'resolved') {
+        return [result.args['model']];
+      }
+      return result.kind === 'clarify' ? result.candidates.map((candidate) => candidate.value) : [];
+    };
+    expect(ranked.length).toBeGreaterThan(2);
+    store.setState({ agentModelOverride: { [fx.a1.id]: String(middle?.value) } });
+    const middleRank = rankOf(middle?.value);
+
+    const cheaper = await modelOf({ spoken: 'più economico' });
+    const stronger = await modelOf({ spoken: 'a stronger one' });
+
+    expect(valuesOf(cheaper).length).toBeGreaterThan(0);
+    expect(valuesOf(cheaper).every((value) => rankOf(value) < middleRank)).toBe(true);
+    expect(valuesOf(stronger).length).toBeGreaterThan(0);
+    expect(valuesOf(stronger).every((value) => rankOf(value) > middleRank)).toBe(true);
+
+    store.setState({ agentModelOverride: { [fx.a1.id]: String(ranked[0]?.value) } });
+    const none = await modelOf({ spoken: 'a cheaper model' });
+
+    expect(none).toEqual({
+      kind: 'notFound',
+      reason: 'There is no cheaper model than the one in use.',
+    });
+  });
+
   it('term-02 resolves lint inside the named project', async () => {
     const result = await resolveSpokenArgs({
       schema: { project: { kind: 'project' }, script: { kind: 'script' } },
@@ -242,11 +288,31 @@ describe('agents and scripts', () => {
     });
   });
 
-  it('asks which project when the script exists in two and none is named', async () => {
+  it('asks which project when the script exists in several and no session is in scope, naming each project', async () => {
     const result = await ask({ kind: 'script', raw: { spoken: 'test' } });
 
     expect(result.kind).toBe('clarify');
-    expect(labelsOf(result)).toEqual(['test', 'test']);
+    expect(labelsOf(result)).toEqual(['test', 'test', 'test']);
+    expect(
+      result.kind === 'clarify' ? result.candidates.map((candidate) => candidate.detail) : [],
+    ).toEqual(expect.arrayContaining(['ledger-core', 'payments-api', 'notify-relay']));
+  });
+
+  it('term-07 resolves test within the projects of the target session, with no question', async () => {
+    const result = await resolveSpokenArgs({
+      schema: { session: { kind: 'session' }, script: { kind: 'script' } },
+      raw: { session: { spoken: 'current' }, script: { spoken: 'test' } },
+      picked: {},
+      outcomes: [],
+      screen: { sessionId: fx.s2.id },
+      risk: 'act',
+      state: store.getState(),
+    });
+
+    expect(result).toEqual({
+      kind: 'resolved',
+      args: { session: fx.s2.id, script: 'script-test-payments' },
+    });
   });
 });
 
@@ -490,6 +556,47 @@ describe('a spoken pick', () => {
     });
 
     expect(result.kind).toBe('notFound');
+  });
+
+  it('picks one of two live Leads of a session by words of its own ask', async () => {
+    const backfill = aView({ rootAsk: 'Drop the old webhook table' });
+    const guard = aView({ rootAsk: 'Add the retry guard' });
+    const guardRoot = brandId<AgentId>({ value: 'agent-auto-guard' });
+    store.setState({
+      autoTreeViews: {
+        [fx.s2.id]: [
+          { ...backfill, tree: { ...backfill.tree, sessionId: fx.s2.id } },
+          {
+            ...guard,
+            tree: {
+              ...guard.tree,
+              id: brandId<AutoTreeId>({ value: 'tree-guard' }),
+              sessionId: fx.s2.id,
+              rootAgentId: guardRoot,
+            },
+          },
+        ],
+      },
+    });
+    const CURRENT = { spoken: 'current' };
+    const leadOf = async ({ spoken }: SpokenParams): Promise<ResolveResult> =>
+      resolveSpokenArgs({
+        schema: { session: { kind: 'session' }, lead: { kind: 'lead' } },
+        raw: spoken === '' ? { session: CURRENT } : { session: CURRENT, lead: { spoken } },
+        picked: {},
+        outcomes: [],
+        screen: { sessionId: fx.s2.id },
+        risk: 'act',
+        state: store.getState(),
+      });
+
+    const unsaid = await leadOf({ spoken: '' });
+    const said = await leadOf({ spoken: 'the retry guard' });
+
+    expect(labelsOf(unsaid)).toEqual(
+      expect.arrayContaining(['Drop the old webhook table', 'Add the retry guard']),
+    );
+    expect(said).toEqual({ kind: 'resolved', args: { session: fx.s2.id, lead: guardRoot } });
   });
 
   it('lead-02 skips an optional value that was never said and keeps the rest', async () => {

@@ -32,6 +32,7 @@ import { resolveSpokenArgs } from '../../../features/commands/resolve/resolveSpo
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 import { asOfTextOf } from '../../../features/voice/asOfTextOf';
+import { focusRefsOfPlan } from '../../../features/voice/thread/focusRefsOfPlan';
 import { historyActionOf } from '../../../features/voice/historyActionOf';
 import { githubOf } from '../../../test/storyHarness/northwindFixture';
 
@@ -173,6 +174,17 @@ describe('the status of a named thing', () => {
     expect(factOf({ answer, label: 'Session' })).toBe(fx.s1.goal);
     expect(answer?.target).toEqual({ kind: 'session', sessionId: fx.s1.id });
     expect(answer?.headline.length).toBeGreaterThan(0);
+  });
+
+  it('puts the session it answered about on the conversation focus', async () => {
+    await say({ text: 'a che punto è la sessione del rounding drift' });
+
+    const plan = store.getState().voicePlan;
+    const refs =
+      plan === null
+        ? []
+        : focusRefsOfPlan({ plan, commands: commandMap, state: store.getState(), now: Date.now() });
+    expect(refs[0]).toEqual({ kind: 'session', id: fx.s1.id, label: fx.s1.goal });
   });
 
   it('matches Italian words through the English gloss from the coordinator', async () => {

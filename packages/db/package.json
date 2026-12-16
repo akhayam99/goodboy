@@ -52,6 +52,10 @@
       "types": "./src/queries/voice-history.ts",
       "default": "./src/queries/voice-history.ts"
     },
+    "./voice-thread": {
+      "types": "./src/queries/voice-thread.ts",
+      "default": "./src/queries/voice-thread.ts"
+    },
     "./migrations": {
       "types": "./src/migrations/boot.ts",
       "default": "./src/migrations/boot.ts"

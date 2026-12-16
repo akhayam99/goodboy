@@ -23,10 +23,12 @@ export const startPlan =
     source = 'typed',
     steps,
     ports,
+    focus = [],
+    workspaceId = null,
   }: StartPlanParams): Promise<string> => {
     const planId = crypto.randomUUID();
     const claim = latest.claim({ key: PLAN_KEY });
-    const run = { ports, isCurrent: claim.isCurrent };
+    const run = { ports, isCurrent: claim.isCurrent, focus, workspaceId };
     planPorts.save({ planId, run });
     seedPlan({ set, planId, utterance, language, source, steps, screen: ports.readScreen() });
     const isControlInPlan = steps.some(

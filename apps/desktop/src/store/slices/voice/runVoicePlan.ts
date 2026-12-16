@@ -11,6 +11,7 @@ import { SKIPPED_BY_FAILURE } from './skippedByFailure';
 import { stepOf } from './stepOf';
 import type { GetFn, SetFn } from './types';
 import { syncPlanHistory } from './syncPlanHistory';
+import { notePlanTurn } from './notePlanTurn';
 
 type Params = {
   readonly set: SetFn;
@@ -98,6 +99,7 @@ const resolveStep = async ({
     screen: plan?.screen ?? { sessionId: null },
     risk: riskOf({ command }),
     state: get(),
+    focus: run.focus,
   });
   if (!run.isCurrent()) {
     return 'stop';
@@ -129,7 +131,15 @@ const resolveStep = async ({
       reason: result.reason,
     });
   }
-  patchStep({ set, planId, index, patch: { resolved: result.args } });
+  patchStep({
+    set,
+    planId,
+    index,
+    patch: {
+      resolved: result.args,
+      ...(result.fromEarlier === undefined ? {} : { fromEarlier: result.fromEarlier }),
+    },
+  });
   return result.args;
 };
 
@@ -357,10 +367,14 @@ export const runVoicePlan = async ({ set, get, planId, fromIndex, run }: Params)
         };
       });
       await syncPlanHistory({ set, get, planId });
+      await notePlanTurn({ get, planId, run });
       return;
     }
     if (result !== 'next') {
       return;
     }
+  }
+  if (run.isCurrent()) {
+    await notePlanTurn({ get, planId, run });
   }
 };

@@ -1,4 +1,5 @@
 import { untrustedBlock } from '../untrustedBlock';
+import { contextBlockOf } from './contextBlockOf';
 import type {
   VoiceCatalogArg,
   VoiceCatalogEntry,
@@ -25,6 +26,7 @@ const SYSTEM_RULES = [
   'Never plan an action on everything at once: name the objects or answer notUnderstood.',
   "A question that asks to know something (what, which, how, is, are, quali, cosa, com'è, a che punto, è verde) is one ask.* command: never answer it yourself and never turn it into an action.",
   'For ask.status, thing is {"spoken":"<the words said for it>"} and gloss is the same words in English.',
+  'The conversation so far, when given, says what the developer was talking about. When the sentence points back to it (it, that one, its pull request, quella, la sua), write {"spoken":"it"} for that object: the app knows which one was meant.',
 ].join('\n');
 
 type ArgParams = {
@@ -62,6 +64,7 @@ export const buildVoicePrompt = ({
   screen,
   utterance,
   language,
+  context,
 }: VoicePromptInput): VoicePrompt => {
   const titles =
     screen.titles.length === 0
@@ -74,6 +77,7 @@ export const buildVoicePrompt = ({
     `Place on screen: ${screen.place}`,
     titles,
     '',
+    ...contextBlockOf({ context }),
     `Language: ${language ?? 'unknown'}`,
     `Sentence: ${JSON.stringify(utterance)}`,
   ].join('\n');

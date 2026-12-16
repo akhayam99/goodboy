@@ -60,8 +60,18 @@ export const SESSION_LENS: AnyVoiceCommand = commandFromStoreWrite<LensArgs>({
     risk: 'read',
     undo: 'none',
     phrases: {
-      it: ['apri la scheda review', 'vai al contesto', 'esplora i file'],
-      en: ['open the review tab', 'go to the context tab', 'explore the files'],
+      it: [
+        'apri la scheda review',
+        'vai al contesto',
+        'esplora i file',
+        'mostrami cosa sta girando',
+      ],
+      en: [
+        'open the review tab',
+        'go to the context tab',
+        'explore the files',
+        "show what's running",
+      ],
     },
     pre: ({ args, state }) => {
       const reason = refusalOf({ state, args });
@@ -80,8 +90,8 @@ export const SESSION_LENS: AnyVoiceCommand = commandFromStoreWrite<LensArgs>({
         openLens({ sessionId: args.session, lens: found.lens });
         return { isOk: true, touched: [{ kind: 'session', id: args.session }] };
       }
-      if (found.isExplore) {
-        openToolPane({ sessionId: args.session, pane: 'explore' });
+      if (found.pane !== null) {
+        openToolPane({ sessionId: args.session, pane: found.pane });
         return { isOk: true, touched: [{ kind: 'session', id: args.session }] };
       }
       return goToLens({ state, sessionId: args.session, kind: found.lens })

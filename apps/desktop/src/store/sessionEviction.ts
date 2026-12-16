@@ -475,6 +475,7 @@ export const NON_SESSION_STATE_KEYS = [
   'voiceLevel',
   'voiceFloatId',
   'voiceAnswerRefresh',
+  'voiceThread',
 ] as const satisfies ReadonlyArray<keyof AppState>;
 
 type RegisteredKey =

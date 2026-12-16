@@ -14,11 +14,13 @@ import { retryStep } from './retryStep';
 import { runControl } from './runControl';
 import { startPlan } from './startPlan';
 import { submitUtterance } from './submitUtterance';
+import { createThreadActions } from './threadActions';
 import { undoHistoryEntry } from './undoHistoryEntry';
 
 export const createVoiceSlice = ({ set, get }: SliceDeps) => {
   const latest = createLatestOnly();
   const planPorts = createPlanPorts();
+  const thread = createThreadActions({ set, get, latest });
   return {
     startPlan: startPlan({ set, get, latest, planPorts }),
     submitUtterance: submitUtterance({
@@ -37,6 +39,10 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     loadVoiceHistory: loadVoiceHistory({ set, get }),
     ...createHeardActions({ set }),
     ...createLanguageActions({ set, get }),
+    loadVoiceThread: thread.loadVoiceThread,
+    recordVoiceTurn: thread.recordVoiceTurn,
+    startVoiceTopic: thread.startVoiceTopic,
+    foldVoiceThread: thread.foldVoiceThread,
   };
 };
 export { voiceInitialState } from './state';
