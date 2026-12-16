@@ -1,4 +1,4 @@
-import { dropSlotRectOf } from './dropRoom/dropSlotRectOf';
+import { dropEdgeBandOf } from './dropRoom/dropEdgeBandOf';
 import { dockGroupLeadOf } from './dockGroupLeadOf';
 import { dockLayoutAfterMove, type DockLayout } from './dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from './dockMoveTarget';
@@ -243,7 +243,7 @@ const paneZonesOf = ({
           rect: { x: rect.x, y: rect.y, width: rect.width, height: half },
         },
       });
-  const slot = dropSlotRectOf({
+  const slot = dropEdgeBandOf({
     bounds: { ...rect, y: rect.y + DOCK_HEAD_PX, height: rect.height - DOCK_HEAD_PX },
     side: 'top',
   });

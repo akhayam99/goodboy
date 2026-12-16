@@ -124,26 +124,25 @@ none: its tabs are the head's.
      segment to the head and the merged tools cannot be switched); a press on a control
      in the head, or in a layer it portals out (a menu, the address suggestions),
      never starts one.
-  2. While dragging, `DockDropGhost` draws one soft outline of the landing slot (`dockGhostOf`), a
-     `DropSlot` card for every other live place (never a full-height panel, and one card per landing:
-     two targets with the same result share one card), and makes room: the panes
+  2. While dragging, `DockDropGhost` draws one landing at the exact rect of the result (`dockGhostOf`), a
+     thin edge bar for every other live place (one bar per landing: two targets with the same
+     result share one bar), and makes room: the panes
      the landing overlaps move and shrink aside through `useDropMakeRoom` (`dropRoomOf` over the pane
      rects taken at the lift), and are put back on Esc or when the pointer moves off. No menu, the page
      is not dimmed. The pointer decides the
      target (`dockZoneAt`, the highest layer wins): the dock's right edge makes a column of its own
      (a stack under the last cell when the window is too narrow for a column, and the outline
-     shows that stack), the upper half of a panel makes a tab in it (except the `above` card
+     shows that stack), the upper half of a panel makes a tab in it (except the `above` bar
      under its head, which stacks over it), its lower half a stack under it, the foot of the page and the cells of the bottom region.
      A target is live only when the committed layout is a real change and the solver with the real
      widths accepts it (`canDrop` from `useDockGrid`, `dockMoveFits`). The zones are frozen at drag
      start, so the preview never feeds back into the hit areas, and a target takes 80 ms of hover
-     before the outline moves. The outline of a merge is the target panel itself, and the merge keeps
-     the tabs the solver had folded into it (`keeps` on the `tab` target). The fold line sits inside
-     the outline of the hovered target, and only when something folds. The overlay redraws from a
+     before the room opens. The outline of a merge is the target panel itself, and the merge keeps
+     the tabs the solver had folded into it (`keeps` on the `tab` target). The fold line is part of the sentence in the chip at the pointer, and only when something folds. The overlay redraws from a
      small store at most once a frame (`dockDragStore`), so panels render only at drag start and end.
      The status line (`data-dock-status`) is the one live region and keeps the words for a screen
-     reader. Under forced colors the outline is a 2px Highlight border; under reduced transparency the
-     surface is opaque (`drop-chip`, `drop-ghost` in `styles.css`, `drop-chip.test.ts`).
+     reader. Under forced colors the landing is a 2px Highlight border; under reduced transparency the
+     chip is opaque (`drop-chip`, `drop-landing` in `styles.css`, `drop-chip.test.ts`, `drop-marks.test.ts`).
   3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser view hides under
      its cover.
   4. Esc cancels through the escape stack and puts everything back; pointer up drops through

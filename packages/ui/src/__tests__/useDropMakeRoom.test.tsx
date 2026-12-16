@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { DropSlot } from '../dropRoom/DropSlot';
+import { DropMarks } from '../dropRoom/DropMarks';
 import type { DropRoom } from '../dropRoom/dropRoomOf';
 import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
 
@@ -90,18 +90,68 @@ describe('useDropMakeRoom', () => {
   });
 });
 
-describe('DropSlot', () => {
-  it('shows an arrow and the short label at its rect', () => {
-    const view = render(<DropSlot rect={{ x: 10, y: 20, width: 120, height: 56 }} side="right" />);
-    const slot = view.container.querySelector<HTMLElement>('[data-drop-slot="right"]');
-    expect(slot?.textContent).toBe('Right');
-    expect(slot?.style.left).toBe('10px');
-    expect(slot?.style.width).toBe('120px');
-    expect(slot?.querySelector('svg')).not.toBeNull();
+describe('DropMarks', () => {
+  const RECT = { x: 10, y: 20, width: 3, height: 100 };
+
+  it('draws a quiet edge bar 2 px thick, centred in its box, with no words', () => {
+    const view = render(
+      <DropMarks marks={[{ kind: 'edge', id: 'a', side: 'right', rect: RECT }]} armedId={null} />,
+    );
+    const bar = view.container.querySelector<HTMLElement>('[data-drop-mark="edge"]');
+    expect(bar?.className).toContain('drop-edge');
+    expect(bar?.className).not.toContain('drop-edge-armed');
+    expect(bar?.style.width).toBe('2px');
+    expect(bar?.style.left).toBe('10.5px');
+    expect(bar?.textContent).toBe('');
   });
 
-  it('says Swap with no side', () => {
-    const view = render(<DropSlot rect={{ x: 0, y: 0, width: 120, height: 56 }} side={null} />);
-    expect(view.container.querySelector('[data-drop-slot="swap"]')?.textContent).toBe('Swap');
+  it('arms the bar to 3 px in primary without moving it', () => {
+    const view = render(
+      <DropMarks marks={[{ kind: 'edge', id: 'a', side: 'right', rect: RECT }]} armedId="a" />,
+    );
+    const bar = view.container.querySelector<HTMLElement>('[data-drop-mark="edge"]');
+    expect(bar?.className).toContain('drop-edge-armed');
+    expect(bar?.style.width).toBe('3px');
+    expect(bar?.style.left).toBe('10px');
+  });
+
+  it('draws the landing at the exact rect and the replace landing 4 px inside', () => {
+    const rect = { x: 0, y: 0, width: 200, height: 100 };
+    const view = render(
+      <DropMarks
+        marks={[
+          { kind: 'landing', id: 'l', rect },
+          { kind: 'replace', id: 'r', rect },
+        ]}
+        armedId={null}
+      />,
+    );
+    const landing = view.container.querySelector<HTMLElement>('[data-drop-mark="landing"]');
+    const replace = view.container.querySelector<HTMLElement>('[data-drop-mark="replace"]');
+    expect(landing?.className).toContain('drop-landing');
+    expect(landing?.style.width).toBe('200px');
+    expect(replace?.style.left).toBe('4px');
+    expect(replace?.style.width).toBe('192px');
+  });
+
+  it('draws the insert line 2 by 24 and washes the head', () => {
+    const view = render(
+      <DropMarks
+        marks={[
+          {
+            kind: 'insert',
+            id: 'i',
+            rect: { x: 50, y: 0, width: 2, height: 40 },
+            wash: { x: 0, y: 0, width: 300, height: 40 },
+          },
+        ]}
+        armedId="i"
+      />,
+    );
+    const line = view.container.querySelector<HTMLElement>('[data-drop-mark="insert"]');
+    expect(line?.className).toContain('drop-insert');
+    expect(line?.style.height).toBe('24px');
+    expect(line?.style.top).toBe('8px');
+    expect(view.container.querySelector('[data-drop-mark="wash"]')).not.toBeNull();
   });
 });

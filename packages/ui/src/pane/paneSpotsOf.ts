@@ -1,4 +1,4 @@
-import { dropSlotRectOf } from '../dropRoom/dropSlotRectOf';
+import { dropEdgeBarOf } from '../dropRoom/dropEdgeBarOf';
 import type { PaneDropRequest, PaneJudgement } from './paneDropTarget';
 import { paneHalfOf } from './paneHalfOf';
 import type { PaneRect, PaneSide } from './paneTree';
@@ -28,11 +28,11 @@ export const paneSpotsOf = ({ cells, id, judge }: Params): ReadonlyArray<PaneSpo
           rect: paneHalfOf({ rect: cell.rect, side }),
         },
       }).isAllowed
-        ? [{ anchorId: cell.id, side, rect: dropSlotRectOf({ bounds: cell.rect, side }) }]
+        ? [{ anchorId: cell.id, side, rect: dropEdgeBarOf({ bounds: cell.rect, side }) }]
         : [],
     );
     const swap = judge({ id, zone: { kind: 'swap', targetId: cell.id, rect: cell.rect } }).isAllowed
-      ? [{ anchorId: cell.id, side: null, rect: dropSlotRectOf({ bounds: cell.rect, side: null }) }]
+      ? [{ anchorId: cell.id, side: null, rect: cell.rect }]
       : [];
     return [...edges, ...swap];
   });

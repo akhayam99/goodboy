@@ -47,23 +47,3 @@ describe('drop-zone', () => {
     expect(body).toMatch(/prefers-reduced-motion: no-preference\) \{\s*transition:/);
   });
 });
-
-describe('drop-ghost', () => {
-  const body = utilityBody('drop-ghost');
-
-  it('is a 2px ring in primary at 62% with a 5% wash and a page-coloured hairline', () => {
-    expect(body).toContain('var(--color-primary) 62%');
-    expect(body).toContain('var(--color-primary) 5%');
-    expect(body).toContain('0 0 0 1px var(--color-background)');
-  });
-
-  it('is a 2px Highlight outline with no fill under forced colors', () => {
-    expect(body).toMatch(
-      /forced-colors: active\) \{\s*background-color: transparent;\s*box-shadow: none;\s*border: 2px solid Highlight;/,
-    );
-  });
-
-  it('moves only when motion is allowed', () => {
-    expect(body).toMatch(/prefers-reduced-motion: no-preference\) \{\s*transition:/);
-  });
-});
