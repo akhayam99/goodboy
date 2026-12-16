@@ -30,6 +30,7 @@
   "action:pullRequest.copyLink": "copies text to the clipboard, nothing to say aloud",
   "action:record.copyKey": "copies text to the clipboard, nothing to say aloud",
   "action:record.copyLink": "copies text to the clipboard, nothing to say aloud",
+  "action:record.launch": "opens a form, covered by record.open",
   "action:reviewComment.copyLink": "copies text to the clipboard, nothing to say aloud",
   "action:session.copyBranch": "copies text to the clipboard, nothing to say aloud",
   "action:session.copyPr": "copies text to the clipboard, nothing to say aloud",

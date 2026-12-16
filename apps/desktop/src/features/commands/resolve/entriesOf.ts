@@ -1,6 +1,12 @@
 import type { AppStore } from '../../../store/store';
 import type { ObjectArgKind } from './objectArgKinds';
 import { agentEntries } from './entries/agentEntries';
+import { artifactEntries } from './entries/artifactEntries';
+import { chatEntries } from './entries/chatEntries';
+import { mountEntries } from './entries/mountEntries';
+import { portEntries } from './entries/portEntries';
+import { recordEntries } from './entries/recordEntries';
+import { terminalTabEntries } from './entries/terminalTabEntries';
 import { askEntries } from './entries/askEntries';
 import { branchEntries } from './entries/branchEntries';
 import { choiceEntries } from './entries/choiceEntries';
@@ -64,6 +70,18 @@ export const entriesOf = ({
       return workspaceEntries({ state });
     case 'thing':
       return thingEntries({ state, now });
+    case 'artifact':
+      return artifactEntries({ state });
+    case 'chat':
+      return chatEntries({ state });
+    case 'port':
+      return portEntries({ state });
+    case 'mount':
+      return mountEntries({ state });
+    case 'terminalTab':
+      return terminalTabEntries({ state });
+    case 'record':
+      return recordEntries({ state });
     case 'place':
     case 'setting':
       return choiceEntries({ choices });

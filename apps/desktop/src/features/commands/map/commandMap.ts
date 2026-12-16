@@ -1,12 +1,15 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { ASK_COMMANDS } from './askCommands';
+import { CAPTURE_COMMANDS } from './captureCommands';
 import { LEAD_COMMANDS } from './leadCommands';
 import { LOOK_COMMANDS } from './lookCommands';
 import { NAVIGATION_COMMANDS } from './navigationCommands';
+import { RECORD_COMMANDS } from './recordCommands';
 import { SESSION_COMMANDS } from './sessionCommands';
 import { SESSION_WORK_COMMANDS } from './sessionWorkCommands';
 import { TERMINAL_COMMANDS } from './terminalCommands';
 import { VOICE_COMMANDS } from './voiceCommands';
+import { WORK_SURFACE_COMMANDS } from './workSurfaceCommands';
 
 export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...NAVIGATION_COMMANDS,
@@ -17,4 +20,7 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...LOOK_COMMANDS,
   ...VOICE_COMMANDS,
   ...ASK_COMMANDS,
+  ...CAPTURE_COMMANDS,
+  ...RECORD_COMMANDS,
+  ...WORK_SURFACE_COMMANDS,
 ];

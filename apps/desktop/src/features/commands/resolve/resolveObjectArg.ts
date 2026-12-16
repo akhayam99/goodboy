@@ -131,6 +131,7 @@ const MAX_OPTIONS = 3;
 const NUMERIC_KINDS: ReadonlySet<ObjectArgKind> = new Set<ObjectArgKind>([
   'pullRequest',
   'session',
+  'port',
 ]);
 
 const scopedEntriesOf = ({

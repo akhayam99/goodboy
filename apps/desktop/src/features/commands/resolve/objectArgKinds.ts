@@ -18,6 +18,12 @@ export const OBJECT_ARG_KINDS = [
   'lead',
   'workspace',
   'thing',
+  'artifact',
+  'chat',
+  'port',
+  'mount',
+  'terminalTab',
+  'record',
 ] as const satisfies ReadonlyArray<ArgKind>;
 
 export type ObjectArgKind = (typeof OBJECT_ARG_KINDS)[number];

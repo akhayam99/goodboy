@@ -27,6 +27,7 @@ import {
   artifactCommentsInitialState,
 } from './slices/artifact-comments';
 import { createPlansSlice } from './slices/plans';
+import { createInboxIndexSlice } from './slices/inbox-index';
 import { createOpenQuestionsSlice } from './slices/open-questions';
 import { createSlackDraftsSlice } from './slices/slack-drafts';
 import { createBudgetSlice, type ProviderSpendEntry } from './slices/budget';
@@ -213,6 +214,7 @@ import { agentQueueInitialState } from './slices/agentQueue/state';
 import { slotsInitialState } from './slices/slots/state';
 import { summariesInitialState } from './slices/summaries/state';
 import { plansInitialState } from './slices/plans/state';
+import { inboxIndexInitialState } from './slices/inbox-index/state';
 import { openQuestionsInitialState } from './slices/open-questions/state';
 import { nudgesInitialState } from './slices/nudges/state';
 import { slackDraftsInitialState } from './slices/slack-drafts/state';
@@ -335,6 +337,7 @@ export type AppStore = AppState &
   ReturnType<typeof createCredentialsSlice> &
   ReturnType<typeof createProvidersSlice> &
   ReturnType<typeof createPlansSlice> &
+  ReturnType<typeof createInboxIndexSlice> &
   ReturnType<typeof createOpenQuestionsSlice> &
   ReturnType<typeof createArtifactDraftsSlice> &
   ReturnType<typeof createBudgetSlice> &
@@ -466,6 +469,7 @@ const initialState: AppState = {
   ...notificationsInitialState,
   ...taskArrivalsInitialState,
   ...plansInitialState,
+  ...inboxIndexInitialState,
   ...nudgesInitialState,
   ...openQuestionsInitialState,
   ...slackDraftsInitialState,
@@ -484,6 +488,7 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createArtifactsSlice({ set, get }),
   ...createArtifactCommentsSlice({ set, get }),
   ...createPlansSlice({ set, get }),
+  ...createInboxIndexSlice({ set, get }),
   ...createOpenQuestionsSlice({ set, get }),
   ...createSlackDraftsSlice({ set, get }),
   ...createBudgetSlice({ set, get }),
