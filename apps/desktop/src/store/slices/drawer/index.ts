@@ -15,7 +15,9 @@ import { resizeDockColumn } from './resizeDockColumn';
 import { resizeDockRow } from './resizeDockRow';
 import { restoreDock } from './dockMaximize/restoreDock';
 import { closeTerminalPanel } from './terminalPanels/closeTerminalPanel';
+import { focusTerminalPanel } from './terminalPanels/focusTerminalPanel';
 import { joinTerminalShell } from './terminalPanels/joinTerminalShell';
+import { selectTerminalPanelShell } from './terminalPanels/selectTerminalPanelShell';
 import { splitTerminalShell } from './terminalPanels/splitTerminalShell';
 import { toggleDrawer } from './toggleDrawer';
 import type { SliceDeps } from '../../slice-types';
@@ -39,6 +41,8 @@ export const createDrawerSlice = ({ set, get }: SliceDeps) => {
     splitTerminalShell: splitTerminalShell({ set, get }),
     joinTerminalShell: joinTerminalShell({ set, get }),
     closeTerminalPanel: closeTerminalPanel({ set, get }),
+    focusTerminalPanel: focusTerminalPanel({ set }),
+    selectTerminalPanelShell: selectTerminalPanelShell({ set }),
     resetDockGrid: resetDockGrid({ set, get }),
     recallDockGrid: recallDockGrid({ set, get }),
     rememberDockGrid: rememberDockGrid({ get }),

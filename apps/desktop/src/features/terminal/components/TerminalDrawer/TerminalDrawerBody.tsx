@@ -1,6 +1,8 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
-import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
-import { DrawerFrame, cn } from '@goodboy/ui';
+import { useContext, useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
+import { DockCellContext, DrawerFrame, cn } from '@goodboy/ui';
+import type { TerminalTabId } from '../../../../shared/types/terminal';
+import { terminalPanelKeyFrom } from '../../../../store/slices/drawer/terminalPanels/terminalPanelEntryOf';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
@@ -39,6 +41,7 @@ type Props = {
   readonly sessionId: SessionId | null;
   readonly focusSessionId: SessionId | null;
   readonly worktreeKey: string;
+  readonly shellId: TerminalTabId;
   readonly onClose: () => void;
 };
 
@@ -47,11 +50,15 @@ export const TerminalDrawerBody = ({
   sessionId,
   focusSessionId,
   worktreeKey,
+  shellId,
   onClose,
 }: Props) => {
+  const cellKey = useContext(DockCellContext);
+  const isExtraPanel =
+    cellKey !== null && cellKey !== 'terminal' && terminalPanelKeyFrom({ key: cellKey }) !== null;
   const model = useTerminalStudioModel({
     workspaceId,
-    selectedId: null,
+    selectedId: isExtraPanel ? shellId : null,
     selectedWorktreeKey: worktreeKey,
     focusSessionId,
     onSelect: showSelectedTerminal,

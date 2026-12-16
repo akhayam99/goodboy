@@ -1,4 +1,4 @@
-import { EMPTY_DRAWER_GRID, type DrawerContent } from './state';
+import { EMPTY_DRAWER_GRID, type DrawerContent, type TerminalPanelKey } from './state';
 import type { SetFn } from './types';
 
 type Params = {
@@ -6,7 +6,7 @@ type Params = {
 };
 
 type ResizeParams = {
-  readonly kind: DrawerContent['kind'];
+  readonly kind: DrawerContent['kind'] | TerminalPanelKey;
   readonly width: number;
 };
 

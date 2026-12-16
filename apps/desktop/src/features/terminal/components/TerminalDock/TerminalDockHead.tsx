@@ -1,4 +1,5 @@
-import { ScrollFade, SegmentedTabs } from '@goodboy/ui';
+import { useContext } from 'react';
+import { DockCellContext, ScrollFade, SegmentedTabs } from '@goodboy/ui';
 import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { TerminalHeadWidthContext } from './terminalHeadWidthContext';
 import { TerminalNewTab } from './TerminalNewTab';
@@ -10,6 +11,8 @@ const keepShown = (): void => undefined;
 
 export const TerminalDockHead = () => {
   const head = useElementWidth();
+  const cellKey = useContext(DockCellContext);
+  const isFirstPanel = cellKey === null || cellKey === 'terminal';
   return (
     <div ref={head.ref} data-terminal-strip="" className="flex min-w-0 flex-1 items-center gap-1">
       <TerminalHeadWidthContext.Provider value={head.width}>
@@ -27,7 +30,7 @@ export const TerminalDockHead = () => {
           />
         </ScrollFade>
       </TerminalHeadWidthContext.Provider>
-      <TerminalNewTab />
+      {isFirstPanel ? <TerminalNewTab /> : null}
     </div>
   );
 };

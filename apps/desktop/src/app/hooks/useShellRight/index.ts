@@ -10,7 +10,11 @@ import {
 import { DRAWER_KINDS } from '../../../store/slices/drawer/drawerKinds';
 import { panelFocusKeyOf } from '../../../store/slices/drawer/panelFocusKeyOf';
 import { shellPanelsOf } from '../../../store/slices/drawer/shellPanelsOf';
-import { EMPTY_DRAWER_GRID, type OpenDrawer } from '../../../store/slices/drawer/state';
+import {
+  EMPTY_DRAWER_GRID,
+  type OpenDrawer,
+  type TerminalPanelKey,
+} from '../../../store/slices/drawer/state';
 import { focusShellPanel } from '../../../shared/shellFocus/focusShellPanel';
 import { resizeShellColumn } from '../../../shared/shellFocus/resizeShellColumn';
 import { splitShellColumn } from '../../../shared/shellFocus/splitShellColumn';
@@ -30,6 +34,8 @@ import { dockToolIconOf } from './dockToolIconOf';
 import { dockToolLabelOf } from './dockToolLabelOf';
 import { incomingCellsOf } from './incomingCellsOf';
 import { openKeysOf } from './openKeysOf';
+import { terminalPanelColumnsOf } from './terminalPanelColumnsOf';
+import { terminalPanelsOf } from '../../../store/slices/drawer/terminalPanels/terminalPanelsOf';
 import { pullRequestTabOf } from './pullRequestTabOf';
 import { pullRequestTabsOf } from './pullRequestTabsOf';
 import { selectDrawerPlacement } from '../../../store/slices/drawer/selectDrawerPlacement';
@@ -47,6 +53,10 @@ import { STUDIO_META } from '../../components/StudioFrame/studioMeta';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 
 type Params = Record<never, never>;
+
+type ExtraCellParams = {
+  readonly key: TerminalPanelKey;
+};
 
 type CellParams = {
   readonly panel: OpenDrawer;
@@ -96,6 +106,7 @@ export const useShellRight = ({}: Params): ShellRight => {
   const drawer = useAppStore((state) => state.drawer);
   const drawerBack = useAppStore((state) => state.drawerBack);
   const drawerGrid = useAppStore((state) => state.drawerGrid);
+  const focusedTerminalPanel = useAppStore((state) => state.terminalPanelView?.focused ?? null);
   const isPageYielded = useAppStore((state) => selectIsPageYielded({ state }));
   const maximizedDock = useAppStore((state) => state.maximizedDock ?? null);
   const currentSessionId = useAppStore((state) => state.currentSessionId);
@@ -151,38 +162,65 @@ export const useShellRight = ({}: Params): ShellRight => {
       };
     };
     const allPanels = panels.tools.flat();
+    const terminalEntry = allPanels.find((panel) => panel.kind === 'terminal');
+    const terminalPanels =
+      terminalEntry === undefined
+        ? []
+        : terminalPanelsOf({ grid: drawerGrid ?? EMPTY_DRAWER_GRID });
+    const extraKeys: ReadonlyArray<TerminalPanelKey> = terminalPanels.flatMap((panel) =>
+      panel.key === 'terminal' ? [] : panel.key,
+    );
+    const extraCellOf = ({ key }: ExtraCellParams): DockGridCell =>
+      terminalEntry === undefined
+        ? { key, sizing: DRAWER_KINDS.terminal.sizing }
+        : {
+            ...cellOf({ panel: terminalEntry }),
+            key,
+            savedWidth: drawerGrid.widths[key],
+            tabAdd: undefined,
+          };
+    const focusKey = panelFocusKeyOf({ panels });
     return {
       bottom: {
         cells: panels.bottom.map((panel) => cellOf({ panel })),
         height: (drawerGrid ?? EMPTY_DRAWER_GRID).bottom?.height ?? null,
         onResize: resizeShellBottom,
       },
-      columns: panels.layout.map((column) =>
-        column.map((panel) => {
-          const chosen = (drawerGrid ?? EMPTY_DRAWER_GRID).tabs?.[panel.kind];
-          if (chosen === undefined) {
-            return cellOf({ panel });
-          }
-          const members = chosen.keys
-            .filter((key) => key !== panel.kind)
-            .flatMap((key) => allPanels.find((candidate) => candidate.kind === key) ?? [])
-            .map((member) => cellOf({ panel: member }));
-          return {
-            ...cellOf({ panel }),
-            tabs: { keys: chosen.keys, active: chosen.active, members },
-          };
-        }),
-      ),
+      columns: terminalPanelColumnsOf({
+        panels: terminalPanels,
+        cellOf: extraCellOf,
+        columns: panels.layout.map((column) =>
+          column.map((panel) => {
+            const chosen = (drawerGrid ?? EMPTY_DRAWER_GRID).tabs?.[panel.kind];
+            if (chosen === undefined) {
+              return cellOf({ panel });
+            }
+            const members = chosen.keys
+              .filter((key) => key !== panel.kind)
+              .flatMap((key) => allPanels.find((candidate) => candidate.kind === key) ?? [])
+              .map((member) => cellOf({ panel: member }));
+            return {
+              ...cellOf({ panel }),
+              tabs: { keys: chosen.keys, active: chosen.active, members },
+            };
+          }),
+        ),
+      }),
       incoming: incomingCellsOf({
         open: [...allPanels, ...panels.bottom].map((panel) => panel.kind),
         widths: (drawerGrid ?? EMPTY_DRAWER_GRID).widths,
       }),
-      focus: panelFocusKeyOf({ panels }),
+      focus:
+        focusKey === 'terminal' &&
+        focusedTerminalPanel !== null &&
+        extraKeys.includes(focusedTerminalPanel)
+          ? focusedTerminalPanel
+          : focusKey,
       scope: currentSessionId ?? '',
       maximized: maximizedDock,
       isPageYielded,
       foldOrder: dockFoldOrderOf({
-        keys: panels.layout.flat().map((panel) => panel.kind),
+        keys: [...panels.layout.flat().map((panel) => panel.kind), ...extraKeys],
         used: (drawerGrid ?? EMPTY_DRAWER_GRID).used,
         busy,
       }),
@@ -201,6 +239,7 @@ export const useShellRight = ({}: Params): ShellRight => {
     drawer,
     drawerBack,
     drawerGrid,
+    focusedTerminalPanel,
     currentSessionId,
     appStudio,
     hasTerminalActivity,

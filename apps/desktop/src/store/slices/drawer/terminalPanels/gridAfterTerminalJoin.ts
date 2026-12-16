@@ -9,6 +9,7 @@ type Params = {
   readonly shellId: TerminalTabId;
   readonly panelKey: TerminalPanelKey;
   readonly index: number;
+  readonly known?: ReadonlyArray<TerminalTabId>;
 };
 
 export const gridAfterTerminalJoin = ({
@@ -16,10 +17,12 @@ export const gridAfterTerminalJoin = ({
   shellId,
   panelKey,
   index,
+  known,
 }: Params): DrawerGrid | null => {
-  const panels = terminalPanelsOf({ grid });
+  const scope = known === undefined ? {} : { known };
+  const panels = terminalPanelsOf({ grid, ...scope });
   const target = panels.find((panel) => panel.key === panelKey);
-  const from = terminalPanelKeyOf({ grid, shellId });
+  const from = terminalPanelKeyOf({ grid, shellId, ...scope });
   if (target === undefined || from === null) {
     return null;
   }

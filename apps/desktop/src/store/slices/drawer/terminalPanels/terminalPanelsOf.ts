@@ -8,6 +8,11 @@ import {
 
 type Params = {
   readonly grid: DrawerGrid;
+  readonly known?: ReadonlyArray<TerminalTabId>;
+};
+
+type LiveParams = {
+  readonly shells: ReadonlyArray<TerminalTabId>;
 };
 
 export type TerminalPanel = {
@@ -16,7 +21,7 @@ export type TerminalPanel = {
   readonly side: TerminalPanelSide | null;
 };
 
-export const terminalPanelsOf = ({ grid }: Params): ReadonlyArray<TerminalPanel> => {
+export const terminalPanelsOf = ({ grid, known = [] }: Params): ReadonlyArray<TerminalPanel> => {
   const isFirstOpen = grid.columns.some((column) =>
     column.some((panel) => panel.kind === 'terminal'),
   );
@@ -24,11 +29,20 @@ export const terminalPanelsOf = ({ grid }: Params): ReadonlyArray<TerminalPanel>
     return [];
   }
   const stored = grid.terminals ?? {};
-  return TERMINAL_PANEL_KEYS.flatMap((key) => {
+  const isKnownOnly = known.length > 0;
+  const live = ({ shells }: LiveParams): ReadonlyArray<TerminalTabId> =>
+    isKnownOnly ? shells.filter((id) => known.includes(id)) : shells;
+  const listed = new Set(TERMINAL_PANEL_KEYS.flatMap((key) => stored[key]?.shells ?? []));
+  const unlisted = known.filter((id) => !listed.has(id));
+  return TERMINAL_PANEL_KEYS.flatMap((key): ReadonlyArray<TerminalPanel> => {
     const panel = stored[key];
-    if (panel !== undefined) {
-      return [{ key, shells: panel.shells, side: key === 'terminal' ? null : panel.side }];
+    if (key === 'terminal') {
+      return [{ key, shells: [...live({ shells: panel?.shells ?? [] }), ...unlisted], side: null }];
     }
-    return key === 'terminal' ? [{ key, shells: [], side: null }] : [];
+    if (panel === undefined) {
+      return [];
+    }
+    const shells = live({ shells: panel.shells });
+    return isKnownOnly && shells.length === 0 ? [] : [{ key, shells, side: panel.side }];
   });
 };

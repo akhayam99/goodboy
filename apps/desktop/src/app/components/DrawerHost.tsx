@@ -3,6 +3,8 @@ import { DockCellContext, DrawerFrame, SkeletonRows } from '@goodboy/ui';
 import { useAppStore } from '../../store';
 import { selectSlotDrawer, type DrawerSlot } from '../../store/slices/drawer/selectSlotDrawer';
 import { selectGridTool } from '../../store/slices/drawer/selectGridTool';
+import { terminalPanelKeyFrom } from '../../store/slices/drawer/terminalPanels/terminalPanelEntryOf';
+import { closeShellPanel } from '../../shared/shellFocus/closeShellPanel';
 import { LazyExploreFileDrawer } from '../../features/explore/components/LazyExploreFileDrawer';
 import { LazyArtifactDocumentDrawer } from '../../features/artifacts/components/ArtifactDocumentDrawer/LazyArtifactDocumentDrawer';
 import { LazyScriptRunDrawer } from '../../features/scripts/components/LazyScriptRunDrawer';
@@ -175,6 +177,10 @@ export const DrawerHost = ({ slot = 'top' }: Props) => {
   const closeEntry = useAppStore((s) => s.closeDrawerEntry);
   const openDrawer = useAppStore((s) => s.openDrawer);
   const closeDrawer = () => {
+    if (tool !== null && tool !== 'terminal' && terminalPanelKeyFrom({ key: tool }) !== null) {
+      closeShellPanel({ key: tool });
+      return;
+    }
     if (drawer !== null) {
       closeEntry({ entry: drawer });
     }
