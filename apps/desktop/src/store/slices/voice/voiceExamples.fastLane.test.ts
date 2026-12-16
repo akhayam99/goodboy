@@ -21,8 +21,8 @@ import {
 import { resolveSpokenArgs } from '../../../features/commands/resolve/resolveSpokenArgs';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
-import { firstProjectNameOf } from '../../../features/voice/firstProjectNameOf';
-import { latestSessionGoalOf } from '../../../features/voice/latestSessionGoalOf';
+import { latestProjectNameOf } from '../../../features/voice/latestProjectNameOf';
+import { latestSessionOf } from '../../../features/voice/latestSessionOf';
 import { voiceExamplesOf } from '../../../features/voice/voiceExamplesOf';
 
 let store: StoryStore;
@@ -42,8 +42,8 @@ beforeEach(async () => {
 const examplesNow = () => {
   const state = store.getState();
   return voiceExamplesOf({
-    goal: latestSessionGoalOf({ state }),
-    project: firstProjectNameOf({ state }),
+    goal: latestSessionOf({ state })?.goal ?? null,
+    project: latestProjectNameOf({ state }),
   });
 };
 
@@ -58,10 +58,10 @@ describe('the first examples on the empty Voice page', () => {
 
     expect(groups[0]?.area).toBe('questions');
     expect(phrases.length).toBeLessThanOrEqual(6);
-    expect(phrases.some((phrase) => phrase.includes(latestSessionGoalOf({ state }) ?? '?'))).toBe(
+    expect(phrases.some((phrase) => phrase.includes(latestSessionOf({ state })?.goal ?? '?'))).toBe(
       true,
     );
-    expect(phrases.some((phrase) => phrase.includes(firstProjectNameOf({ state }) ?? '?'))).toBe(
+    expect(phrases.some((phrase) => phrase.includes(latestProjectNameOf({ state }) ?? '?'))).toBe(
       true,
     );
     expect(phrases.some((phrase) => /\ball\b|archive the finished/.test(phrase))).toBe(false);

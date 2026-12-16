@@ -1,3 +1,4 @@
+import type { Session } from '@goodboy/types';
 import type { AppStore } from '../../store/store';
 import { voiceWorkspaceOf } from './voiceWorkspaceOf';
 
@@ -5,9 +6,9 @@ type Params = {
   readonly state: AppStore;
 };
 
-export const latestSessionGoalOf = ({ state }: Params): string | null => {
+export const latestSessionOf = ({ state }: Params): Session | null => {
   const workspaceId = voiceWorkspaceOf({ state });
-  let goal: string | null = null;
+  let latest: Session | null = null;
   let latestAt = '';
   for (const session of state.sessions) {
     const at = session.lastOpenedAt ?? session.updatedAt;
@@ -17,9 +18,9 @@ export const latestSessionGoalOf = ({ state }: Params): string | null => {
       session.goal.trim() !== '' &&
       at > latestAt;
     if (isCandidate) {
-      goal = session.goal;
+      latest = session;
       latestAt = at;
     }
   }
-  return goal;
+  return latest;
 };

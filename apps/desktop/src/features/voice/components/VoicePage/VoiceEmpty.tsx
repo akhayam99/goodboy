@@ -3,8 +3,8 @@ import { Button, SelectableRow } from '@goodboy/ui';
 import type { AnyVoiceCommand } from '../../../commands/voiceCommand';
 import { openSettings } from '../../../settings/openSettings';
 import { useAppStore } from '../../../../store';
-import { firstProjectNameOf } from '../../firstProjectNameOf';
-import { latestSessionGoalOf } from '../../latestSessionGoalOf';
+import { latestProjectNameOf } from '../../latestProjectNameOf';
+import { latestSessionOf } from '../../latestSessionOf';
 import { voiceAreaNameOf } from '../../voiceAreaNameOf';
 import { voiceExamplesOf } from '../../voiceExamplesOf';
 import { EveryCommand } from './EveryCommand';
@@ -15,8 +15,8 @@ type Props = {
 };
 
 export const VoiceEmpty = ({ commands, onExample }: Props) => {
-  const goal = useAppStore((state) => latestSessionGoalOf({ state }));
-  const project = useAppStore((state) => firstProjectNameOf({ state }));
+  const goal = useAppStore((state) => latestSessionOf({ state })?.goal ?? null);
+  const project = useAppStore((state) => latestProjectNameOf({ state }));
   const examples = useMemo(() => voiceExamplesOf({ goal, project }), [goal, project]);
 
   return (

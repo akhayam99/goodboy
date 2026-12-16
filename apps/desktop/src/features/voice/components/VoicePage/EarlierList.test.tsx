@@ -121,8 +121,8 @@ describe('earlier commands by topic', () => {
       '1h agoTalked about: Rounding drift',
     ]);
     expect(within(earlier()).queryByText('Marked the rounding session.')).toBeNull();
-    expect(within(earlier()).getByText('“is its PR green”')).toBeTruthy();
-    expect(within(earlier()).getByText('“mark the rounding one”')).toBeTruthy();
+    within(earlier()).getByText('“is its PR green”');
+    within(earlier()).getByText('“mark the rounding one”');
   });
 
   it('has no button on a divider, so nothing filters or hides the rows', () => {
