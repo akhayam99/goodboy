@@ -268,6 +268,7 @@ export const useDockDrag = ({
         names: press.names,
         ghost,
         isSwap,
+        isKeyboard: press.isKeyboard,
         position,
         status: isSame
           ? before.status

@@ -174,16 +174,34 @@ describe('dragging a panel by its head', () => {
     expect(ghost?.style.width).toBe(`${RECTS.browser?.width ?? 0}px`);
   });
 
-  it('makes a tab from the upper half of another panel and a stack from its lower half', async () => {
+  it('makes a tab from the head or the centre of another panel and a split from an edge band', async () => {
     const { onMove } = renderGrid();
 
-    await dragTo({ x: 600, y: 50 });
-    pointer({ type: 'pointerup', x: 600, y: 50, isHeld: false });
+    await dragTo({ x: 600, y: 20 });
+    pointer({ type: 'pointerup', x: 600, y: 20, isHeld: false });
 
     expect(onMove).toHaveBeenLastCalledWith({
       key: 'terminal',
       unit: 'cell',
       target: { at: 'tab', key: 'browser' },
+    });
+
+    await dragTo({ x: 600, y: 300 });
+    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+
+    expect(onMove).toHaveBeenLastCalledWith({
+      key: 'terminal',
+      unit: 'cell',
+      target: { at: 'tab', key: 'browser' },
+    });
+
+    await dragTo({ x: 600, y: 100 });
+    pointer({ type: 'pointerup', x: 600, y: 100, isHeld: false });
+
+    expect(onMove).toHaveBeenLastCalledWith({
+      key: 'terminal',
+      unit: 'cell',
+      target: { at: 'above', key: 'browser' },
     });
 
     await dragTo({ x: 600, y: 550 });
@@ -194,6 +212,43 @@ describe('dragging a panel by its head', () => {
       unit: 'cell',
       target: { at: 'below', key: 'browser' },
     });
+  });
+
+  it('commits a move on every edge bar it draws', async () => {
+    const { onMove } = renderGrid();
+    await dragTo({ x: 600, y: 300 });
+    const centres = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-drop-mark="edge"]'),
+    ).map((bar) => ({
+      x: Number.parseFloat(bar.style.left) + Number.parseFloat(bar.style.width) / 2,
+      y: Number.parseFloat(bar.style.top) + Number.parseFloat(bar.style.height) / 2,
+    }));
+    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+    onMove.mockClear();
+
+    expect(centres.length).toBeGreaterThan(0);
+    for (const centre of centres) {
+      await dragTo(centre);
+      pointer({ type: 'pointerup', x: centre.x, y: centre.y, isHeld: false });
+    }
+
+    expect(onMove).toHaveBeenCalledTimes(centres.length);
+  });
+
+  it('draws no bar for a split that would fold a panel into tabs', async () => {
+    renderGrid({ isWide: true });
+
+    await dragTo({ x: 600, y: 300 });
+
+    expect(document.querySelectorAll('[data-drop-mark="edge"]')).toHaveLength(0);
+  });
+
+  it('draws no bar when the layout cannot hold any move', async () => {
+    renderGrid({ isRoomy: false });
+
+    await dragTo({ x: 600, y: 300 });
+
+    expect(document.querySelectorAll('[data-drop-mark="edge"]')).toHaveLength(0);
   });
 
   it('places the panel at the right edge of the dock', async () => {

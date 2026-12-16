@@ -8,7 +8,16 @@ type Params = {
   readonly direction: DockStepDirection;
 };
 
-export const dockZoneStepOf = ({ zones, hoverId, direction }: Params): string | null => {
+export const dockZoneStepOf = ({ zones: all, hoverId, direction }: Params): string | null => {
+  const seen = new Set<string>();
+  const zones = all.filter((zone) => {
+    const shape = JSON.stringify(zone.layout);
+    if (zone.id !== hoverId && seen.has(shape)) {
+      return false;
+    }
+    seen.add(shape);
+    return true;
+  });
   if (zones.length === 0) {
     return null;
   }

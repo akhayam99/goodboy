@@ -130,15 +130,22 @@ none: its tabs are the head's.
      the landing overlaps move and shrink aside through `useDropMakeRoom` (`dropRoomOf` over the pane
      rects taken at the lift), and are put back on Esc or when the pointer moves off. No menu, the page
      is not dimmed. The pointer decides the
-     target (`dockZoneAt`, the highest layer wins): the dock's right edge makes a column of its own
-     (a stack under the last cell when the window is too narrow for a column, and the outline
-     shows that stack), the upper half of a panel makes a tab in it (except the `above` bar
-     under its head, which stacks over it), its lower half a stack under it, the foot of the page and the cells of the bottom region.
+     target (`dockZoneAt`, the highest layer wins). Every panel has the same five zones as a
+     session on the stage: four edge bands that split on that side (a quarter of the side, 56 to 160 px,
+     under the head), the head, which joins the panel as a tab, and the centre, which also joins it
+     (Option swaps the two). The dock's outer edges make a column of their own (a stack under the
+     last cell when the window is too narrow for a column, and the outline shows that stack), and
+     the foot of the page and the cells of the bottom region keep their own targets.
      A target is live only when the committed layout is a real change and the solver with the real
-     widths accepts it (`canDrop` from `useDockGrid`, `dockMoveFits`). The zones are frozen at drag
+     widths accepts it (`canDrop` from `useDockGrid`, `dockMoveFits`). A split that would fold
+     another panel into tabs for lack of room is never offered (`dockFoldsAddedOf`): tabs come only
+     from the head or the centre. The zones are frozen at drag
      start, so the preview never feeds back into the hit areas, and a target takes 80 ms of hover
-     before the room opens. The outline of a merge is the target panel itself, and the merge keeps
-     the tabs the solver had folded into it (`keeps` on the `tab` target). The fold line is part of the sentence in the chip at the pointer, and only when something folds. The overlay redraws from a
+     before the room opens. Only the bars near the pointer are drawn: those of the panel under it and
+     those within 160 px, at most four, and all of them when three or fewer are live or the lift is
+     from the keyboard (`dropQuietIdsOf`). The outline of a merge is the target panel itself, and the
+     merge keeps the tabs the solver had folded into it (`keeps` on the `tab` target). Rail buttons
+     and cards dragged to the dock use the same zones. The overlay redraws from a
      small store at most once a frame (`dockDragStore`), so panels render only at drag start and end.
      The status line (`data-dock-status`) is the one live region and keeps the words for a screen
      reader. Under forced colors the landing is a 2px Highlight border; under reduced transparency the
