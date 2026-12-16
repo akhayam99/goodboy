@@ -14,8 +14,6 @@
   "action:artifact.saveSource": 1,
   "action:artifact.showInFinder": 1,
   "action:artifact.stop": 1,
-  "action:branch.delete": 1,
-  "action:branch.openSession": 1,
   "action:browserTab.sendToAgent": 1,
   "action:captureLine.delete": 1,
   "action:captureLine.edit": 1,

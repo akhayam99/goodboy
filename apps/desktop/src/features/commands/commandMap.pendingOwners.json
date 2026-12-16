@@ -14,8 +14,6 @@
   "action:artifact.saveSource": "U10",
   "action:artifact.showInFinder": "U10",
   "action:artifact.stop": "U10",
-  "action:branch.delete": "U10",
-  "action:branch.openSession": "U10",
   "action:browserTab.sendToAgent": "U11",
   "action:captureLine.delete": "U10",
   "action:captureLine.edit": "U10",

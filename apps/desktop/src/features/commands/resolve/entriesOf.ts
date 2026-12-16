@@ -7,6 +7,7 @@ import { choiceEntries } from './entries/choiceEntries';
 import { leadEntries } from './entries/leadEntries';
 import { meetingEntries } from './entries/meetingEntries';
 import { modelEntries } from './entries/modelEntries';
+import { projectBranchEntries } from './entries/projectBranchEntries';
 import { projectEntries } from './entries/projectEntries';
 import { pullRequestEntries } from './entries/pullRequestEntries';
 import { questionEntries } from './entries/questionEntries';
@@ -67,6 +68,8 @@ export const entriesOf = ({
       return reviewThreadEntries({ state });
     case 'worktree':
       return worktreeEntries({ state });
+    case 'projectBranch':
+      return projectBranchEntries({ state });
     case 'place':
     case 'setting':
       return choiceEntries({ choices });

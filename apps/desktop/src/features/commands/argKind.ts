@@ -17,6 +17,7 @@ export type ArgKind =
   | 'workspace'
   | 'reviewThread'
   | 'worktree'
+  | 'projectBranch'
   | 'text'
   | 'number'
   | 'money'

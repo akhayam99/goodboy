@@ -19,6 +19,7 @@ export const OBJECT_ARG_KINDS = [
   'workspace',
   'reviewThread',
   'worktree',
+  'projectBranch',
 ] as const satisfies ReadonlyArray<ArgKind>;
 
 export type ObjectArgKind = (typeof OBJECT_ARG_KINDS)[number];
