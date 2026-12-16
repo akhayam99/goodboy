@@ -221,7 +221,9 @@ const expectSameRects = ({ actual, wanted, label }: ExpectParams): void => {
   });
 };
 
-const centreOf = ({ rect }: { readonly rect: Size & PointParams }): PointParams => ({
+type CentreParams = { readonly rect: Size & PointParams };
+
+const centreOf = ({ rect }: CentreParams): PointParams => ({
   x: rect.x + rect.width / 2,
   y: rect.y + rect.height / 2,
 });

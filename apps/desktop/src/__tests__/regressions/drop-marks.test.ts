@@ -31,7 +31,9 @@ type TokenParams = { readonly theme: Theme; readonly name: string };
 
 const rgbOf = ({ theme, name }: TokenParams): Rgb => tokenOf({ theme, name }).rgb;
 
-const quietBarOf = ({ theme }: { readonly theme: Theme }): Rgb =>
+type ThemeParams = { readonly theme: Theme };
+
+const quietBarOf = ({ theme }: ThemeParams): Rgb =>
   over({
     top: rgbOf({ theme, name: 'foreground' }),
     base: rgbOf({ theme, name: 'background' }),

@@ -20,7 +20,7 @@ export const STAGE_GUEST_SOURCE: DockStageSource = {
       key,
       cells: stageGuestCellsOf({ root: surfaces }),
       stage: { x: box.x, y: box.y, width: box.width, height: box.height },
-      hints: stageFitHintsOf({ state, sessionId: state.currentSessionId }),
+      hints: stageFitHintsOf({ state }),
       nameOf: ({ id }) => stageGuestNameOf({ id, session: sessionById(state.sessions, id) }),
     });
   },

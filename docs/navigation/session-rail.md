@@ -412,7 +412,7 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   a cell that is already on the stage. A zone that would break a limit, or leave
   the layout as it is, is not drawn. After the pointer rests 300 ms on such a place the chip
   says why (`paneFitSentenceOf`), and it names the Terminal or the sidebar only when that one is
-  open (`stageFitHintsOf`). The chip always says the result of the armed target, in the
+  open in any dock column, a workspace terminal included (`stageFitHintsOf`, read from `selectGridTool`). The chip always says the result of the armed target, in the
   session's title: "Right of {title}", "Over {title}", "Replace {title}", "Swap with {title}",
   and "Between {A} and {B}" on the gap between two cells (`stageSideNameOf`, `stageJudgementOf`). The stage and the dock share one live region
   (`DropLiveRegion`, `data-drop-live`) that says the same sentence. A session that closes during

@@ -16,6 +16,7 @@ type Params = {
   readonly pointer: DropQuietPointer | null;
   readonly ownerId: string | null;
   readonly hoverId: string | null;
+  readonly total?: number;
 };
 
 type DistanceParams = {
@@ -38,8 +39,9 @@ export const dropQuietIdsOf = ({
   pointer,
   ownerId,
   hoverId,
+  total = items.length,
 }: Params): ReadonlySet<string> => {
-  if (pointer === null || items.length <= DROP_FEW_TARGETS) {
+  if (pointer === null || total <= DROP_FEW_TARGETS) {
     return new Set(items.map((item) => item.id));
   }
   const near = items

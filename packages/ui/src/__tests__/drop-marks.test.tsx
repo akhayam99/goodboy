@@ -9,7 +9,11 @@ const MARKS = [
   { kind: 'landing' as const, id: 'l', rect: { x: 0, y: 0, width: 100, height: 100 } },
 ];
 
-const matchMediaOf = ({ isReduced }: { readonly isReduced: boolean }) =>
+type MediaParams = {
+  readonly isReduced: boolean;
+};
+
+const matchMediaOf = ({ isReduced }: MediaParams) =>
   vi.fn().mockImplementation((query: string) => ({
     matches: isReduced && query.includes('prefers-reduced-motion'),
     media: query,

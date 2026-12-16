@@ -29,17 +29,34 @@ const shared: DockZoneShared = {
   canDrop: () => true,
 };
 
-const pageOf = (room: number) => ({ x: 0, y: 0, width: 1000, height: room });
+type PageParams = {
+  readonly room: number;
+};
 
-const footOf = (room: number, height: number, stageCells: number): DockFoot => ({
-  page: pageOf(room),
+type FootParams = PageParams & {
+  readonly height: number;
+  readonly stageCells: number;
+};
+
+type ViewParams = {
+  readonly zones: ReadonlyArray<DockDropZone>;
+};
+
+type MountParams = PageParams & {
+  readonly height: number;
+};
+
+const pageOf = ({ room }: PageParams) => ({ x: 0, y: 0, width: 1000, height: room });
+
+const footOf = ({ room, height, stageCells }: FootParams): DockFoot => ({
+  page: pageOf({ room }),
   region: null,
   cells: [],
   height,
   stageCells,
 });
 
-const viewOf = (zones: ReadonlyArray<DockDropZone>): DockDragView => ({
+const viewOf = ({ zones }: ViewParams): DockDragView => ({
   key: 'terminal',
   title: 'Terminal',
   x: 10,
@@ -114,7 +131,7 @@ describe('the foot preview cell', () => {
     observers.length = 0;
   });
 
-  const mountAt = ({ room, height }: { room: number; height: number }) => {
+  const mountAt = ({ room, height }: MountParams) => {
     const root = document.createElement('div');
     root.getBoundingClientRect = () => new DOMRect(0, 0, 1000, room);
     document.body.append(root);
@@ -131,11 +148,11 @@ describe('the foot preview cell', () => {
   it('opens a cell whose height equals the landing of the foot zone in every frame', () => {
     FRAMES.forEach(({ room, height }) => {
       const { store, result } = mountAt({ room, height });
-      const foot = footOf(room, height, 1);
+      const foot = footOf({ room, height, stageCells: 1 });
       const zones = dockFootZonesOf({ shared, foot, hasDock: true });
       const zone = zones.find((candidate) => candidate.scope === 'foot');
       expect(zone).toBeDefined();
-      act(() => store.set({ view: viewOf(zone === undefined ? [] : [zone]) }));
+      act(() => store.set({ view: viewOf({ zones: zone === undefined ? [] : [zone] }) }));
       const wrap = result.container.querySelector<HTMLElement>('[data-dock-foot]');
       const landing = dockFootLandingOf({ foot });
       expect(parseFloat(wrap?.style.height ?? '0') - SHELL_GUTTER_PX).toBe(landing.height);
@@ -146,16 +163,20 @@ describe('the foot preview cell', () => {
 
   it('draws the landing as the cell itself and no dashed ghost', () => {
     const { store, result } = mountAt({ room: 800, height: 280 });
-    const zone = dockFootZonesOf({ shared, foot: footOf(800, 280, 1), hasDock: true })[0];
-    act(() => store.set({ view: viewOf(zone === undefined ? [] : [zone]) }));
+    const zone = dockFootZonesOf({
+      shared,
+      foot: footOf({ room: 800, height: 280, stageCells: 1 }),
+      hasDock: true,
+    })[0];
+    act(() => store.set({ view: viewOf({ zones: zone === undefined ? [] : [zone] }) }));
     const cell = result.container.querySelector('[data-dock-foot-ghost]');
     expect(cell?.className).toContain('drop-landing');
     expect(cell?.className).not.toContain('border-dashed');
   });
 
   it('keeps the band at 30 percent of the page with one stage cell and a 32 px strip with two', () => {
-    const one = dockFootBandOf({ foot: footOf(900, 280, 1) });
-    const two = dockFootBandOf({ foot: footOf(900, 280, 2) });
+    const one = dockFootBandOf({ foot: footOf({ room: 900, height: 280, stageCells: 1 }) });
+    const two = dockFootBandOf({ foot: footOf({ room: 900, height: 280, stageCells: 2 }) });
     expect(one.height).toBe(270);
     expect(two.height).toBe(32);
     expect(two.y + two.height).toBe(900);

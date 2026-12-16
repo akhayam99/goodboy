@@ -57,7 +57,12 @@ const setup = ({ onDrop = vi.fn(() => true), ...rest }: SetupParams = {}) => {
 const isEnded = (): boolean =>
   paneDragStore.get() === null && !document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE);
 
-const dropAt = async ({ x, y }: { readonly x: number; readonly y: number }) => {
+type PointParams = {
+  readonly x: number;
+  readonly y: number;
+};
+
+const dropAt = async ({ x, y }: PointParams) => {
   await act(async () => {
     fireEvent.pointerUp(window, { clientX: x, clientY: y, pointerId: 1 });
   });

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { DURATION_BASE_MS } from '../../motionTimings';
 import { prefersReducedMotion } from '../../prefersReducedMotion';
 import type { DropRoom } from '../dropRoomOf';
+import { dropRoomRest } from '../dropRoomRest';
 import { dropRoomStyleOf, type DropRoomStyle } from '../dropRoomStyleOf';
 
 type FindParams = {
@@ -82,6 +83,7 @@ export const useDropMakeRoom = ({ rooms, find, isInstantRelease, isHandedOff }: 
           isHandedOff: latest.current.isHandedOff,
         });
         kept.delete(element);
+        dropRoomRest.release({ element });
       }
     });
     wanted.forEach((room, element) => {
@@ -105,6 +107,10 @@ export const useDropMakeRoom = ({ rooms, find, isInstantRelease, isHandedOff }: 
       element.style.height = style.height;
       entry.applied = style;
       kept.set(element, entry);
+      dropRoomRest.hold({
+        element,
+        rest: { transform: entry.transform, width: entry.width, height: entry.height },
+      });
     });
   }, [rooms, find]);
 
@@ -118,6 +124,7 @@ export const useDropMakeRoom = ({ rooms, find, isInstantRelease, isHandedOff }: 
           isInstant: latest.current.isInstantRelease,
           isHandedOff: latest.current.isHandedOff,
         });
+        dropRoomRest.release({ element });
       });
       kept.clear();
     };

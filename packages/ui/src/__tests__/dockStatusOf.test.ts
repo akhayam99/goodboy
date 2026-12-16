@@ -6,7 +6,9 @@ const NAMES = { terminal: 'Terminal', browser: 'Browser' } as const;
 
 const RECT = { x: 0, y: 0, width: 10, height: 10 } as const;
 
-const zoneOf = (params: Partial<DockDropZone>): DockDropZone => ({
+type ZoneParams = Partial<DockDropZone>;
+
+const zoneOf = ({ ...patch }: ZoneParams): DockDropZone => ({
   id: 'zone',
   target: { at: 'bottom', index: 0 },
   paneKey: null,
@@ -18,7 +20,7 @@ const zoneOf = (params: Partial<DockDropZone>): DockDropZone => ({
   label: 'Place below',
   layout: { columns: [], groups: {}, bottom: undefined },
   swap: null,
-  ...params,
+  ...patch,
 });
 
 describe('the sentence of a dock target', () => {

@@ -133,6 +133,20 @@ describe('paneNearMarksOf', () => {
     expect(near).toHaveLength(3);
   });
 
+  it('keeps a far seam quiet when more than three targets exist in all', () => {
+    const set = paneMarksOf({ cells: CELLS, id: 'c', judge: allowAll, landing: landingOf });
+    const near = paneNearMarksOf({
+      marks: set.marks,
+      cells: CELLS,
+      x: 2000,
+      y: 200,
+      zone: null,
+      isAll: false,
+    });
+    expect(set.marks.filter((mark) => mark.bar !== null).length).toBeGreaterThan(3);
+    expect(near).toHaveLength(0);
+  });
+
   it('shows every valid target when the keyboard lifted', () => {
     const set = paneMarksOf({ cells: four, id: 'd', judge: allowAll, landing: landingOf });
     const near = paneNearMarksOf({

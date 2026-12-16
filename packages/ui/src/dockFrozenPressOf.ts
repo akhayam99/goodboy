@@ -1,3 +1,5 @@
+import { dropMeasuredAtRest } from './dropRoom/dropRoomRest';
+import { dockDistinctZonesOf } from './dockDistinctZonesOf';
 import type { CanDropParams } from './dockDropZonesOf';
 import type { DockGridColumnBox } from './dockGridColumnBox';
 import type { DockGroups } from './dockLayoutAfterMove';
@@ -20,7 +22,7 @@ type Params = {
   readonly stage?: DockStageSource | null;
 };
 
-export const dockFrozenPressOf = ({ grid, ...rest }: Params): DockPress => {
+const frozenPressOf = ({ grid, ...rest }: Params): DockPress => {
   const { zones, dock } = dockPressZonesOf({ grid, ...rest });
   const panes =
     grid === null
@@ -29,5 +31,14 @@ export const dockFrozenPressOf = ({ grid, ...rest }: Params): DockPress => {
           key: element.dataset.dockPane ?? '',
           rect: dockRectOf({ element }),
         }));
-  return { ...rest.press, isActive: true, zones, dock, panes };
+  return {
+    ...rest.press,
+    isActive: true,
+    zones: rest.press.isKeyboard ? dockDistinctZonesOf({ zones, keepId: null }) : zones,
+    dock,
+    panes,
+  };
 };
+
+export const dockFrozenPressOf = ({ grid, ...rest }: Params): DockPress =>
+  dropMeasuredAtRest({ measure: () => frozenPressOf({ grid, ...rest }) });

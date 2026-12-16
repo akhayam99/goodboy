@@ -180,7 +180,7 @@ none: its tabs are the head's.
      thin edge bar for every other live place (one bar per landing: two targets with the same
      result share one bar), and makes room: the panes
      the landing overlaps move and shrink aside through `useDockPaneRoom` (`dockRoomsOf` over the places of `dockGhostOf`, else `dropRoomOf`, over the pane
-     rects taken at the lift, applied by `useDropMakeRoom`; a tab join moves nothing), and are put back on Esc or when the pointer moves off. No menu, the page
+     rects taken at the lift and again after a resize, always measured with the preview styles lifted (`dropMeasuredAtRest`), applied by `useDropMakeRoom`; a tab join moves nothing), and are put back on Esc or when the pointer moves off. No menu, the page
      is not dimmed. The pointer decides the
      target (`dockZoneAt`, the highest layer wins). Every panel has the same five zones as a
      session on the stage: four edge bands that split on that side (a quarter of the side, 56 to 160 px,
@@ -201,8 +201,8 @@ none: its tabs are the head's.
      target). Rail buttons
      and cards dragged to the dock use the same zones. The overlay redraws from a
      small store at most once a frame (`dockDragStore`), so panels render only at drag start and end.
-     One live region (`DropLiveRegion`, `data-drop-live`, fed by `dropLiveStore`) keeps the words for a
-     screen reader, for the dock and for the stage alike. Under forced colors the landing is a 2px Highlight border; under reduced transparency the
+     One live region (`DropLiveRegion`, `data-drop-live`, fed by `dropLiveStore`) is mounted once, in `AppShell`, and keeps the words for a
+     screen reader, for the dock and for the stage alike. A drag clears its own line when it ends (`useDropSay`), so the next drag with the same result is read again; a timed done or cancel line stays. Under forced colors the landing is a 2px Highlight border; under reduced transparency the
      chip is opaque (`drop-chip`, `drop-landing` in `styles.css`, `drop-chip.test.ts`, `drop-marks.test.ts`).
   3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser view hides under
      its cover.
@@ -211,7 +211,7 @@ none: its tabs are the head's.
      pointer capture, a blur, a hidden window, a right click, a second pointer and a release
      outside the window (`onDragCancel`, `dragPointIsOutside`), and nothing is written. A resize
      or a layout change freezes the zones again; a panel that closed mid-drag ends the drag with
-     a sentence. The chosen landing holds for 8 px past its edge (`dragHoldsTarget`).
+     a sentence. The chosen landing holds for 8 px past its edge (`dragHoldsTarget`), and a release there commits it: the preview and the drop share one resolver (`targetAt` in `useDockDrag`).
 - **Under the page.** Any tool can sit in a bottom region under whatever page is open (`DockBottom`),
   up to two cells side by side (`DOCK_BOTTOM_CAP`). Dragging a tab to the page's foot shows the final
   layout under the pointer: the empty foot shows the region's landing slot, a region with one cell
@@ -258,7 +258,7 @@ none: its tabs are the head's.
 - **Lifting with the keyboard.** Tab reaches a head (`Move {title}`, a focusable group). Enter or
   Space lifts the cell, or the shown tab of a folded cell; Shift Enter on a tab segment lifts
   that tool alone (`DockDragSource.onLift`, `useDockDrag.lift`). The preview shows as in a pointer
-  drag, the arrows walk the targets in screen order (`dockZoneStepOf`), Enter drops on the chosen
+  drag, the arrows walk the targets in screen order (`dockZoneStepOf`), one per distinct result (`dockDistinctZonesOf`), and the position read aloud counts that same list, Enter drops on the chosen
   target and chooses nothing before one is chosen, Esc cancels (`registerEscapeLayer`), and so
   does the focus leaving the grid. A polite live region says the lift, each target with its place
   in the list, the drop and the cancel, all in the one `data-drop-live` region. A panel that closes

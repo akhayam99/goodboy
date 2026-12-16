@@ -1,20 +1,38 @@
 import { describe, expect, it } from 'vitest';
 import { dropQuietIdsOf, type DropQuietItem } from '../dropRoom/dropQuietIdsOf';
 
-const itemAt = (id: string, x: number, ownerId: string | null = null): DropQuietItem => ({
+type ItemParams = {
+  readonly id: string;
+  readonly x: number;
+  readonly ownerId?: string | null;
+};
+
+const itemAt = ({ id, x, ownerId = null }: ItemParams): DropQuietItem => ({
   id,
   ownerId,
   rect: { x, y: 0, width: 3, height: 100 },
 });
 
 const MANY = [
-  itemAt('a', 0, 'one'),
-  itemAt('b', 100, 'one'),
-  itemAt('c', 600, 'two'),
-  itemAt('d', 1200, 'three'),
+  itemAt({ id: 'a', x: 0, ownerId: 'one' }),
+  itemAt({ id: 'b', x: 100, ownerId: 'one' }),
+  itemAt({ id: 'c', x: 600, ownerId: 'two' }),
+  itemAt({ id: 'd', x: 1200, ownerId: 'three' }),
 ];
 
 describe('the quiet bars of a drag', () => {
+  it('counts the whole set of targets, not only the bars it may show', () => {
+    const ids = dropQuietIdsOf({
+      items: [itemAt({ id: 'a', x: 0 })],
+      pointer: { x: 5000, y: 50 },
+      ownerId: null,
+      hoverId: null,
+      total: 7,
+    });
+
+    expect(ids.size).toBe(0);
+  });
+
   it('shows all of them from the lift when there are three or fewer', () => {
     const ids = dropQuietIdsOf({
       items: MANY.slice(0, 3),
@@ -49,7 +67,9 @@ describe('the quiet bars of a drag', () => {
   });
 
   it('shows at most four, the nearest first', () => {
-    const items = Array.from({ length: 8 }, (_, index) => itemAt(`n${index}`, index * 10, 'one'));
+    const items = Array.from({ length: 8 }, (_, index) =>
+      itemAt({ id: `n${index}`, x: index * 10, ownerId: 'one' }),
+    );
     const ids = dropQuietIdsOf({
       items,
       pointer: { x: 0, y: 50 },

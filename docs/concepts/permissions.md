@@ -35,7 +35,9 @@ workspace, project or session, and the most specific rule that fits wins.
 
 - **Allow and continue** grants that exact call once and resumes the turn by
   itself. The "Always allow" actions (this workspace, everywhere, this session)
-  write a rule and resume the same way: a command prefix for Bash, the whole tool
+  write a rule and resume the same way: a command prefix for Bash (the provider
+  and the verb too for the app's own query tool, so one verb is allowed at a
+  time, and the label drops the shell quotes), the whole tool
   for an edit, a scoped read of the folder for Read, Grep and Glob
   (`Read(//dir/**)`, the only form a read-only role keeps).
 - On an agent that Auto started, the grant travels with the continue into the

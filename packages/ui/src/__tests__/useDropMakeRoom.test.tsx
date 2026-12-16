@@ -3,6 +3,7 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DropMarks } from '../dropRoom/DropMarks';
 import type { DropRoom } from '../dropRoom/dropRoomOf';
+import { dropMeasuredAtRest } from '../dropRoom/dropRoomRest';
 import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
 
 type HarnessProps = {
@@ -41,6 +42,32 @@ describe('useDropMakeRoom', () => {
     view.rerender(<Harness rooms={[]} isInstantRelease />);
     expect(cell?.style.transform).toBe('');
     expect(cell?.style.width).toBe('400px');
+  });
+
+  it('measures the cell at its resting size, then puts the preview back', () => {
+    render(<Harness rooms={[ROOM]} isInstantRelease />);
+    const cell = document.querySelector<HTMLElement>('[data-cell="a"]');
+
+    const measured = dropMeasuredAtRest({
+      measure: () => ({ width: cell?.style.width, transform: cell?.style.transform }),
+    });
+
+    expect(measured).toEqual({ width: '400px', transform: '' });
+    expect(cell?.style.width).toBe('200px');
+    expect(cell?.style.transform).toBe('translate(200px, 0px)');
+  });
+
+  it('leaves a released cell alone when it measures', () => {
+    const view = render(<Harness rooms={[ROOM]} isInstantRelease />);
+    view.rerender(<Harness rooms={[]} isInstantRelease />);
+    const cell = document.querySelector<HTMLElement>('[data-cell="a"]');
+    if (cell !== null) {
+      cell.style.width = '320px';
+    }
+
+    const measured = dropMeasuredAtRest({ measure: () => cell?.style.width });
+
+    expect(measured).toBe('320px');
   });
 
   it('puts a fractional width back, as the browser rounds what it stores', () => {

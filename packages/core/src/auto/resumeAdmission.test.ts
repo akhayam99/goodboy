@@ -47,7 +47,7 @@ const snapshot = (patch: Partial<AdmissionSnapshot> = {}): AdmissionSnapshot => 
   remainingUsd: 5,
   artifacts: [],
   isPlanApprovalRequired: true,
-  permissions: LEAD_PERMISSION_PRESETS[3],
+  permissions: { ...LEAD_PERMISSION_PRESETS[3], level: 3 },
   ...patch,
 });
 

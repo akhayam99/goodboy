@@ -13,6 +13,12 @@ afterEach(() => {
 });
 
 describe('AppShell', () => {
+  it('mounts the drag announcement region once for the whole window', () => {
+    const { container } = render(<AppShell main={<div>main</div>} />);
+
+    expect(container.querySelectorAll('[data-drop-live]')).toHaveLength(1);
+  });
+
   it('paints the backdrop once on the window, so the places rail shows it and the main pane stays flat', () => {
     const { container } = render(
       <AppShell leftRail={<nav aria-label="Places">places</nav>} main={<div>main</div>} />,

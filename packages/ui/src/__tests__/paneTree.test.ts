@@ -167,11 +167,15 @@ describe('pane fit', () => {
   });
 });
 
+type PointParams = {
+  readonly x: number;
+  readonly y: number;
+};
+
 describe('pane zones', () => {
   const rect = { x: 0, y: 0, width: 800, height: 600 };
   const cells = [{ id: 'a', rect }];
-  const at = ({ x, y }: { readonly x: number; readonly y: number }) =>
-    paneZoneAt({ cells, seams: [], x, y, previous: null });
+  const at = ({ x, y }: PointParams) => paneZoneAt({ cells, seams: [], x, y, previous: null });
 
   it('finds the right edge', () => {
     const zone = at({ x: 790, y: 300 });

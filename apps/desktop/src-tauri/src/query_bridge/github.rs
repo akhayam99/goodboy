@@ -23,10 +23,11 @@ const PR_CHECK_FIELDS: &str = "name,state,bucket,link";
 const ISSUE_LIST_FIELDS: &str = "number,title,state,url,updatedAt";
 const ISSUE_VIEW_FIELDS: &str = "number,title,state,body,author,url,assignees,labels";
 
-const REVIEW_THREADS_QUERY: &str = "query($owner:String!,$name:String!,$pr:Int!){
+const REVIEW_THREADS_QUERY: &str = "query($owner:String!,$name:String!,$pr:Int!,$after:String){
   repository(owner:$owner,name:$name){
     pullRequest(number:$pr){
-      reviewThreads(first:50){
+      reviewThreads(first:100,after:$after){
+        pageInfo{ hasNextPage endCursor }
         nodes{
           id
           isResolved
@@ -138,8 +139,21 @@ fn thread_reply_args(thread_id: &str, body: &str) -> Vec<String> {
     ]
 }
 
-fn review_threads_args(owner: &str, name: &str, number: i64) -> Vec<String> {
-    vec![
+const REVIEW_THREAD_PAGES: usize = 20;
+
+fn next_threads_cursor(payload: &Value) -> Option<String> {
+    let page = payload.pointer("/data/repository/pullRequest/reviewThreads/pageInfo")?;
+    if page.get("hasNextPage").and_then(Value::as_bool) != Some(true) {
+        return None;
+    }
+    page.get("endCursor")
+        .and_then(Value::as_str)
+        .filter(|cursor| !cursor.is_empty())
+        .map(str::to_string)
+}
+
+fn review_threads_args(owner: &str, name: &str, number: i64, after: Option<&str>) -> Vec<String> {
+    let mut args = vec![
         "api".to_string(),
         "graphql".to_string(),
         "-f".to_string(),
@@ -150,7 +164,12 @@ fn review_threads_args(owner: &str, name: &str, number: i64) -> Vec<String> {
         format!("name={}", name),
         "-F".to_string(),
         format!("pr={}", number),
-    ]
+    ];
+    if let Some(cursor) = after {
+        args.push("-f".to_string());
+        args.push(format!("after={}", cursor));
+    }
+    args
 }
 
 fn split_slug(slug: &str) -> Result<(String, String), String> {
@@ -434,9 +453,25 @@ pub(super) async fn pr_comments(
     };
     let slug = ctx.repo_slug().await?;
     let (owner, name) = split_slug(&slug)?;
-    let res = ctx.gh(review_threads_args(&owner, &name, number)).await?;
-    let payload = graphql_out(res)?;
-    Ok(shape_threads(&payload))
+    let mut threads: Vec<Value> = Vec::new();
+    let mut after: Option<String> = None;
+    for _ in 0..REVIEW_THREAD_PAGES {
+        let res = ctx
+            .gh(review_threads_args(&owner, &name, number, after.as_deref()))
+            .await?;
+        let payload = graphql_out(res)?;
+        if let Value::Array(page) = shape_threads(&payload) {
+            threads.extend(page);
+        }
+        after = next_threads_cursor(&payload);
+        if after.is_none() {
+            return Ok(Value::Array(threads));
+        }
+    }
+    Err(format!(
+        "this pull request has more than {} review threads",
+        REVIEW_THREAD_PAGES * 100
+    ))
 }
 
 pub(super) async fn issues_assigned(app: &AppHandle, scope: &Scope<'_>) -> Result<Value, String> {
@@ -732,7 +767,7 @@ mod tests {
         let mut all = vec![
             thread_resolve_args("PRRT_abc"),
             thread_reply_args("PRRT_abc", "done in abc123"),
-            review_threads_args("acme", "ledger-core", 42),
+            review_threads_args("acme", "ledger-core", 42, None),
             strs(&["pr", "view", "--json", "number"]),
             strs(&["repo", "view", "--json", "nameWithOwner"]),
             strs(&["pr", "list", "--state", "open", "--json", PR_LIST_FIELDS]),
@@ -789,13 +824,39 @@ mod tests {
 
     #[test]
     fn the_review_threads_argv_addresses_the_repository_and_the_number() {
-        let args = review_threads_args("acme", "app", 42);
+        let args = review_threads_args("acme", "app", 42, None);
 
-        assert!(args[3].contains("reviewThreads(first:50)"));
+        assert!(args[3].contains("reviewThreads(first:100,after:$after)"));
         assert!(args[3].contains("isResolved"));
         assert_eq!(args[5], "owner=acme");
         assert_eq!(args[7], "name=app");
         assert_eq!(args[9], "pr=42");
+        assert_eq!(args.len(), 10);
+        assert_eq!(crate::gh_allowlist::check_args(&args), Ok(()));
+    }
+
+    #[test]
+    fn a_later_review_threads_page_passes_the_cursor_and_stays_allowed() {
+        let args = review_threads_args("acme", "app", 42, Some("Y3Vyc29yOjUw"));
+
+        assert_eq!(args[10], "-f");
+        assert_eq!(args[11], "after=Y3Vyc29yOjUw");
+        assert_eq!(crate::gh_allowlist::check_args(&args), Ok(()));
+    }
+
+    #[test]
+    fn the_threads_cursor_is_read_only_while_a_next_page_exists() {
+        let more = json!({"data":{"repository":{"pullRequest":{"reviewThreads":{
+            "pageInfo":{"hasNextPage":true,"endCursor":"Y3Vyc29yOjEwMA"},"nodes":[]}}}}});
+        let last = json!({"data":{"repository":{"pullRequest":{"reviewThreads":{
+            "pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOjEwNQ"},"nodes":[]}}}}});
+
+        assert_eq!(
+            next_threads_cursor(&more),
+            Some("Y3Vyc29yOjEwMA".to_string())
+        );
+        assert_eq!(next_threads_cursor(&last), None);
+        assert_eq!(next_threads_cursor(&json!({})), None);
     }
 
     #[test]

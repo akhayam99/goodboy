@@ -49,6 +49,7 @@ export const paneNearMarksOf = ({
     pointer: { x, y },
     ownerId: under?.id ?? null,
     hoverId: armedKey,
+    total: drawn.length,
   });
   return drawn.filter((mark) => mark.id === armedKey || quiet.has(mark.id));
 };

@@ -93,6 +93,10 @@ type FreezeParams = {
   readonly press: DockPress;
 };
 
+type TargetParams = PointParams & {
+  readonly press: DockPress;
+};
+
 type NoteParams = {
   readonly text: string;
 };
@@ -237,6 +241,7 @@ export const useDockDrag = ({
       const before = store.get();
       const isSame =
         before !== null &&
+        before.zones === press.zones &&
         before.hoverId === (zone?.id ?? null) &&
         before.isSwap === isSwap &&
         before.position?.index === position?.index;
@@ -311,6 +316,13 @@ export const useDockDrag = ({
     },
     [announce, finish, gridRef],
   );
+
+  const targetAt = useCallback(({ press, x, y }: TargetParams): DockDropZone | null => {
+    const held = press.zones.find((zone) => zone.id === hoverRef.current) ?? null;
+    const under = dockZoneAt({ zones: press.zones, x, y });
+    const isHeld = under === null && held !== null && dragHoldsTarget({ rect: held.rect, x, y });
+    return isHeld ? held : under;
+  }, []);
 
   const choose = useCallback(
     ({ id }: IdParams): void => {
@@ -498,11 +510,7 @@ export const useDockDrag = ({
         }
         pointRef.current = { x, y };
         const current = hoverRef.current;
-        const held = press.zones.find((zone) => zone.id === current) ?? null;
-        const under = dockZoneAt({ zones: press.zones, x, y });
-        const isHeld =
-          under === null && held !== null && dragHoldsTarget({ rect: held.rect, x, y });
-        const hover = isHeld ? held : under;
+        const hover = targetAt({ press, x, y });
         const id = hover?.id ?? null;
         if (id === current || id === null || current === null) {
           clearPending();
@@ -574,7 +582,7 @@ export const useDockDrag = ({
           const zone =
             press === null || !press.isActive
               ? null
-              : dockZoneAt({ zones: press.zones, x: up.clientX, y: up.clientY });
+              : targetAt({ press, x: up.clientX, y: up.clientY });
           if (press !== null && press.isActive) {
             dropOn({ zone, isSwap: press.intake === null && up.altKey });
             return;
@@ -585,7 +593,7 @@ export const useDockDrag = ({
       );
       onDragCancel({ signal: controller.signal, holder, pointerId, onCancel: finish });
     },
-    [activate, clearPending, dropOn, finish, render, rootRef],
+    [activate, clearPending, dropOn, finish, render, rootRef, targetAt],
   );
 
   const startIntake = useCallback(

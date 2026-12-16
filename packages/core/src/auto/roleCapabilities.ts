@@ -28,8 +28,8 @@ const WRITER: ReadonlyArray<AutoCapability> = [
 
 export const AUTO_ROLE_CAPABILITIES = {
   scout: READ_WITH_COMMANDS,
-  planner: READ,
-  investigator: READ,
+  planner: READ_WITH_COMMANDS,
+  investigator: READ_WITH_COMMANDS,
   reviewer: READ_WITH_COMMANDS,
   implementer: WRITER,
   tester: WRITER,
@@ -44,7 +44,7 @@ export const AUTO_CAPABILITY_SUMMARY = {
   readFiles: 'read files',
   search: 'search the code',
   readCommands:
-    'read git and gh (log, diff, show, status, branch, ls-remote, pr view, pr diff, api GET)',
+    'read git and gh (log, diff, show, status, merge-base, branch, ls-remote, pr view, pr diff, api GET)',
   editFiles: 'edit files',
   runChecks: 'run tests, lint, typecheck and build',
   commit: 'stage and commit',
@@ -81,6 +81,7 @@ export const AUTO_READ_GIT_VERBS: ReadonlyArray<string> = [
   'diff',
   'show',
   'status',
+  'merge-base',
   'branch',
   'ls-remote',
 ];

@@ -40,6 +40,16 @@ describe('the images of a Lead chat in the dock', () => {
     expect(container.textContent).toBe('');
   });
 
+  it('keeps a quiet way to reopen an image once every image is done', () => {
+    const { container } = shown({ attachments: [['acme-receipt.png', 'resolved']] });
+
+    expect(container.textContent).not.toContain('in play');
+    fireEvent.click(screen.getByRole('button', { name: 'Show images' }));
+    const list = screen.getByRole('list', { name: 'Images of this chat' });
+    expect(list.textContent).toContain('acme-receipt.png');
+    expect(list.textContent).toContain('Reopen image');
+  });
+
   it('counts the images still in play and shows each one with its state when opened', () => {
     shown({
       attachments: [

@@ -46,7 +46,7 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
               zone,
               zoneTitle: zoneSession === undefined ? '' : sessionTitle({ session: zoneSession }),
               twinTitle: twin === undefined ? null : sessionTitle({ session: twin }),
-              hints: stageFitHintsOf({ state, sessionId: state.currentSessionId }),
+              hints: stageFitHintsOf({ state }),
               width: box?.width ?? 0,
               height: box?.height ?? 0,
             });

@@ -423,6 +423,10 @@ describe('dragging a panel by its head', () => {
   });
 });
 
+type EndedParams = {
+  readonly onMove: ReturnType<typeof vi.fn>;
+};
+
 describe('a dock drag that goes wrong', () => {
   const dragged = async () => {
     const view = renderGrid();
@@ -431,7 +435,7 @@ describe('a dock drag that goes wrong', () => {
     return view;
   };
 
-  const expectEnded = ({ onMove }: { readonly onMove: ReturnType<typeof vi.fn> }) => {
+  const expectEnded = ({ onMove }: EndedParams) => {
     pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
     expect(onMove).not.toHaveBeenCalled();
     expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
@@ -502,6 +506,38 @@ describe('a dock drag that goes wrong', () => {
     expect(document.querySelector('[data-dock-chip]')).toBeNull();
     pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
     expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('draws the landing at the new size after a resize over the same target', async () => {
+    renderGrid({ isWide: true });
+    await dragTo({ x: 600, y: 300 });
+    const washWidth = (): number =>
+      Number.parseFloat(
+        document.querySelector<HTMLElement>('[data-drop-mark="wash"]')?.style.width ?? '0',
+      );
+    expect(washWidth()).toBe(400);
+
+    RECTS.browser = new DOMRect(500, 0, 300, 600);
+    window.dispatchEvent(new Event('resize'));
+    await nextFrame();
+    await nextFrame();
+
+    expect(statusOf()).toContain('Merge into');
+    expect(washWidth()).toBe(300);
+  });
+
+  it('commits the landing it keeps 6 px past its edge', async () => {
+    const { onMove } = await dragged();
+
+    pointer({ type: 'pointermove', x: 412 - 6, y: 300 });
+    await nextFrame();
+    pointer({ type: 'pointerup', x: 412 - 6, y: 300, isHeld: false });
+
+    expect(onMove).toHaveBeenCalledWith({
+      key: 'terminal',
+      unit: 'cell',
+      target: { at: 'tab', key: 'browser' },
+    });
   });
 
   it('keeps the chosen landing for 8 px past its edge', async () => {

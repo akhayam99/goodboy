@@ -16,6 +16,7 @@ describe('isAutoGateBlock', () => {
       LEGACY_GATE_TEXTS.noProgress,
       LEGACY_GATE_TEXTS.budget,
       LEGACY_GATE_TEXTS.returns,
+      LEGACY_GATE_TEXTS.returnsNoLimit,
       LEGACY_GATE_TEXTS.timeLimit,
       `${LEGACY_GATE_TEXTS.refusedPrefix} and was refused: the plan isn't approved yet. Retry to let it choose again, or tell it what to change.`,
     ];
@@ -47,6 +48,12 @@ describe('isAutoBudgetBlock', () => {
 });
 
 describe('Lead block texts', () => {
+  it('say why the Lead paused on returns and what Retry does, with no limit jargon', () => {
+    expect(AUTO_BLOCK_TEXT.limit_returns).toContain('so it paused to stop a loop');
+    expect(AUTO_BLOCK_TEXT.limit_returns).toContain('Retry gives it their results to decide again');
+    expect(AUTO_BLOCK_TEXT.limit_returns).not.toContain('no limit set');
+  });
+
   it('name the Lead and never the retired Auto', () => {
     expect(AUTO_BLOCK_TEXT.budget).toBe('The run reached its limit.');
     const texts = [

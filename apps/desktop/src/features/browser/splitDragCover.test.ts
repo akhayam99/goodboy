@@ -203,9 +203,11 @@ const startRowDrag = () => {
   return { row, unregister };
 };
 
+type EndParams = { readonly row: HTMLElement };
+
 type Ending = {
   readonly name: string;
-  readonly end: (params: { readonly row: HTMLElement }) => void;
+  readonly end: (params: EndParams) => void;
 };
 
 const ENDINGS: ReadonlyArray<Ending> = [

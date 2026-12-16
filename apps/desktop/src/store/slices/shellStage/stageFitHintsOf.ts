@@ -1,13 +1,9 @@
-import type { SessionId } from '@goodboy/types';
-import { openPaneOf } from '../../../features/session/panes/openPaneOf';
 import { SETTING_SIDEBAR_HIDDEN } from '../../../features/settings/settings';
 import type { AppState } from '../../types';
-
-type OpenPaneState = Parameters<typeof openPaneOf>[0]['state'];
+import { selectGridTool } from '../drawer/selectGridTool';
 
 type Params = {
-  readonly state: OpenPaneState & Pick<AppState, 'settings'>;
-  readonly sessionId: SessionId | null;
+  readonly state: Parameters<typeof selectGridTool>[0]['state'] & Pick<AppState, 'settings'>;
 };
 
 export type StageFitHints = {
@@ -15,7 +11,7 @@ export type StageFitHints = {
   readonly isSidebarShown: boolean;
 };
 
-export const stageFitHintsOf = ({ state, sessionId }: Params): StageFitHints => ({
-  isTerminalOpen: sessionId !== null && openPaneOf({ state, sessionId }) === 'terminal',
+export const stageFitHintsOf = ({ state }: Params): StageFitHints => ({
+  isTerminalOpen: selectGridTool({ state, kind: 'terminal' }) !== null,
   isSidebarShown: state.settings[SETTING_SIDEBAR_HIDDEN] !== '1',
 });

@@ -3,7 +3,9 @@ import {
   hostActionKeyOf,
   hostActionLabelOf,
   hostActionMarkerOf,
+  hostActionsLeftOutOf,
   hostActionsOf,
+  AUTO_HOST_ACTIONS_MAX,
 } from './hostActions';
 
 const TEXT = [
@@ -28,6 +30,16 @@ describe('hostActionsOf', () => {
         text: '<<pr-comment>>  <</pr-comment>><<thread-reply id="x">>hi<</thread-reply>><<thread-resolve>><</thread-resolve>>',
       }),
     ).toEqual([]);
+  });
+
+  it('counts the marked actions past the cap of one turn, so none is dropped in silence', () => {
+    const replies = Array.from(
+      { length: AUTO_HOST_ACTIONS_MAX + 7 },
+      (_, index) => `<<thread-resolve id="PRRT_kwDOledger${index}">><</thread-resolve>>`,
+    ).join('\n');
+    expect(hostActionsOf({ text: replies })).toHaveLength(AUTO_HOST_ACTIONS_MAX);
+    expect(hostActionsLeftOutOf({ text: replies })).toBe(7);
+    expect(hostActionsLeftOutOf({ text: TEXT })).toBe(0);
   });
 
   it('reads nothing from a plain text', () => {

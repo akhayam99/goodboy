@@ -6,6 +6,7 @@ import {
   autoNeedRefusalOf,
   commandNeedsOf,
   isMissingShellText,
+  commandDeniedHintOf,
   rerouteHintOf,
   roleLacksCapabilityMessage,
 } from './roleTools';
@@ -258,6 +259,28 @@ describe('autoNeedRefusalOf', () => {
     ).toContain('a role that can (writeToHost): scribe');
   });
 
+  it('refuses a reading role asked to edit or commit before it starts, and offers to rebrief it', () => {
+    const planner = autoNeedRefusalOf({
+      role: 'planner',
+      texts: ['Plan the two stacked pull requests, then edit the files to split them.'],
+    });
+    expect(planner).toContain('planner cannot edit files');
+    expect(planner).toContain('a role that can (editFiles): implementer');
+    expect(planner).toContain('brief it to read and say what to change');
+    expect(
+      autoNeedRefusalOf({ role: 'investigator', texts: ['Find the cause. Commit the fix.'] }),
+    ).toContain('investigator cannot');
+    expect(
+      autoNeedRefusalOf({ role: 'planner', texts: ['Plan which files to edit and the change.'] }),
+    ).toBeNull();
+    expect(
+      autoNeedRefusalOf({ role: 'planner', texts: ['Plan the split. Never edit the files.'] }),
+    ).toBeNull();
+    expect(
+      autoNeedRefusalOf({ role: 'implementer', texts: ['Edit the files and commit the change.'] }),
+    ).toBeNull();
+  });
+
   it('refuses a merge for every role and points at the scribe flag', () => {
     for (const role of AUTO_DELEGATION_ROLES) {
       expect(autoNeedRefusalOf({ role, texts: ['Finish with gh pr merge 421.'] })).toContain(
@@ -304,8 +327,24 @@ describe('roleLacksCapabilityMessage', () => {
     expect(roleLacksCapabilityMessage({ role: 'scout', capability: 'runChecks' })).not.toContain(
       'scribe',
     );
-    expect(rerouteHintOf({ role: 'scout' })).not.toContain('scribe');
+    expect(rerouteHintOf({ role: 'scout' })).toMatch(/run commands \([^)]*\)/);
+    expect(/run commands \(([^)]*)\)/.exec(rerouteHintOf({ role: 'scout' }))?.[1]).not.toContain(
+      'scribe',
+    );
     expect(rerouteHintOf({ role: 'scout', need: 'writer' })).not.toContain('scribe');
+  });
+
+  it('sends review thread work to the scribe and never sends the user to settings', () => {
+    expect(rerouteHintOf({ role: 'scout' })).toContain(
+      'Review thread ids, replies and resolves go to a scribe',
+    );
+    const denied = commandDeniedHintOf();
+    expect(denied).toContain('a thread reply or a resolve through a scribe');
+    expect(denied).toContain("reads the review threads with the app's query tool");
+    expect(denied).toContain('Never ask the user to change a permission or a setting');
+    expect(roleLacksCapabilityMessage({ role: 'scout', capability: 'writeToHost' })).toContain(
+      'the scribe reads the thread ids itself',
+    );
   });
 
   it('is unchanged when no phrase matched', () => {

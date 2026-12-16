@@ -556,7 +556,7 @@ Contract version 11 changes only the agent colors in the tokens; a phone on
 version 10 keeps its own colors and asks for nothing new. Version 12 does the
 same: the agent colors shrink to five tones. Version 13 changes only the
 status, text and chip tones and adds `nested`; a phone on version 12 keeps its
-own colors and asks for nothing new.
+own colors and asks for nothing new. Version 14 only adds the `landing-wash` color of the drop landing; a phone on version 13 ignores it.
 
 ### Needs you across workspaces
 

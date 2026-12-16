@@ -36,6 +36,21 @@ const CASES: ReadonlyArray<FitCase> = [
     role: 'scribe',
   },
   {
+    title: 'Answer the review threads',
+    task: 'Reply to the open review threads of the payments-api pull request and resolve the fixed ones.',
+    role: 'scribe',
+  },
+  {
+    title: null,
+    task: 'Resolve the 40 review threads already fixed on ak/feat-retry in ledger-core.',
+    role: 'scribe',
+  },
+  {
+    title: 'Fix the review comments',
+    task: 'Fix the null check the reviewer flagged in the payments-api checkout.',
+    role: null,
+  },
+  {
     title: 'Add tests for the retry cap',
     task: 'Add tests for the retry cap in payments-api: zero, one and the cap itself.',
     role: 'tester',
@@ -73,8 +88,8 @@ const CASES: ReadonlyArray<FitCase> = [
 ];
 
 describe('roleFitOf', () => {
-  it('lands twelve mock tasks on their role', () => {
-    expect(CASES).toHaveLength(12);
+  it('lands fifteen mock tasks on their role', () => {
+    expect(CASES).toHaveLength(15);
     for (const entry of CASES) {
       expect({
         task: entry.task,
@@ -157,7 +172,7 @@ describe('roleFitRuleOf', () => {
   it('names the docs, scribe and tester triggers roleFitOf enforces', () => {
     const rule = roleFitRuleOf();
     expect(rule).toContain('README, changelog, docs or release notes: docs.');
-    expect(rule).toContain('Pull request title or body: scribe.');
+    expect(rule).toContain('Pull request text or review threads: scribe.');
     expect(rule).toContain('Writing tests: tester.');
     expect(rule).toContain('"roleReason"');
     expect(roleFitOf({ title: null, task: 'Fix a typo in the Northwind README.' })).toBe('docs');

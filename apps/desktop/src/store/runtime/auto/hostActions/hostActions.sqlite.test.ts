@@ -123,4 +123,24 @@ describe('a scribe that finishes with host actions only', () => {
     expect(delegation?.outcome).toBe('failed');
     expect(JSON.stringify(delegation)).toContain('gitlab has no publisher');
   });
+
+  it('tells the Lead how many actions past the cap of a turn were not published', async () => {
+    const world = await worldOf();
+    const many = (childAgentId: string): string =>
+      [
+        ...Array.from(
+          { length: 25 },
+          (_, index) => `<<thread-resolve id="PRRT_kwDOledger${index}">><</thread-resolve>>`,
+        ),
+        `Done.\n<<step-done id="${childAgentId}">>`,
+      ].join('\n');
+    await runScribe({ world, text: many });
+
+    expect(world.state.ports.hostActions).toHaveLength(20);
+    const [delegation] = await delegationsOf(world);
+    expect(delegation?.outcome).toBe('completed');
+    expect(JSON.stringify(delegation?.result)).toContain(
+      '5 more marked actions were not published: at most 20 run in one turn. Hand the rest to a scribe',
+    );
+  });
 });

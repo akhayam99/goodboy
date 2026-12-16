@@ -41,6 +41,7 @@ export const AUTO_REFUSAL_USER_REASON = {
   review_small: 'the change is too small to review',
   return_limit: 'that agent came back too many times to continue it',
   task_rebrief_limit: 'that task was handed over too many times',
+  same_brief_relaunch: 'it sent the same brief to the same role again without changing it',
   not_returned: "it released an agent that wasn't waiting for it",
   message_limit: 'it sent that agent too many messages',
   not_running: "it wrote to an agent that wasn't working",

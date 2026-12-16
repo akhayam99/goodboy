@@ -39,6 +39,7 @@ export const AUTO_REFUSAL_CODES = [
   'review_small',
   'return_limit',
   'task_rebrief_limit',
+  'same_brief_relaunch',
   'not_returned',
   'message_limit',
   'not_running',

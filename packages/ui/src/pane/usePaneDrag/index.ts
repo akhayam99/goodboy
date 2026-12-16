@@ -5,6 +5,7 @@ import { registerEscapeLayer } from '../../escape';
 import { onDragCancel } from '../../onDragCancel';
 import { SPLIT_DRAG_ATTRIBUTE } from '../../splitDragAttribute';
 import { dropLiveStore } from '../../dropRoom/dropLiveStore';
+import { dropMeasuredAtRest } from '../../dropRoom/dropRoomRest';
 import { paneDragStore } from '../paneDragStore';
 import { paneDragViewOf } from '../paneDragViewOf';
 import { paneDropRegistry, type PaneDropRequest } from '../paneDropTarget';
@@ -167,7 +168,7 @@ export const usePaneDrag = (): PaneDrag => {
       dropLiveStore.say({ text: `${press.title} closed, move cancelled.`, ms: CANCEL_NOTE_MS });
       return;
     }
-    const cells = target?.cells() ?? [];
+    const cells = dropMeasuredAtRest({ measure: () => target?.cells() ?? [] });
     const next: Press = {
       ...press,
       cells,
