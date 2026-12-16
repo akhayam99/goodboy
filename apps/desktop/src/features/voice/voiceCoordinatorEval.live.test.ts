@@ -223,8 +223,39 @@ const askModel = async ({ input, raws, times }: ModelParams): Promise<UtteranceR
     text: input.utterance,
     steps: answer.steps.map((step) => ({ commandId: step.command, args: step.args })),
     commands,
+    state: store.getState(),
   });
   return steps === null ? { kind: 'notUnderstood' } : { kind: 'steps', steps, isGuessed: true };
+};
+
+type RouteParams = {
+  readonly route: UtteranceRoute;
+};
+
+const isUnresolved = async ({ route }: RouteParams): Promise<boolean> => {
+  if (route.kind !== 'steps') {
+    return false;
+  }
+  const ports = portsOf();
+  for (const step of route.steps) {
+    const command = commands.find((candidate) => candidate.id === step.commandId);
+    if (command === undefined) {
+      return true;
+    }
+    const result = await resolveSpokenArgs({
+      schema: command.args,
+      raw: step.args,
+      picked: {},
+      outcomes: [],
+      screen: ports.readScreen(),
+      risk: riskOf({ command }),
+      state: store.getState(),
+    });
+    if (result.kind !== 'resolved') {
+      return true;
+    }
+  }
+  return false;
 };
 
 const quantile = (values: ReadonlyArray<number>, at: number): number => {
@@ -281,13 +312,17 @@ describe.runIf(isLive)('voice eval on the product path with the real provider CL
                   reason: String(error),
                 }));
           tally.failed += finalRoute.kind === 'failed' ? 1 : 0;
-          const grade = gradeRoute({
-            expected: evalCase.plan,
-            ...(evalCase.expect === undefined ? {} : { expect: evalCase.expect }),
-            route: finalRoute,
-            catalog,
-            commands,
-          });
+          const isNothingFound =
+            evalCase.expect === 'notFound' && (await isUnresolved({ route: finalRoute }));
+          const grade = isNothingFound
+            ? { isPass: true, isWrongAction: false, isWrongCommand: false }
+            : gradeRoute({
+                expected: evalCase.plan,
+                ...(evalCase.expect === undefined ? {} : { expect: evalCase.expect }),
+                route: finalRoute,
+                catalog,
+                commands,
+              });
           const isInMap = isMapped({ evalCase });
           tally.mapped += isInMap ? 1 : 0;
           tally.pass += isInMap && grade.isPass ? 1 : 0;

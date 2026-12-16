@@ -299,7 +299,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Open the editor to rewrite the commits of a mounted branch; not once merged.',
   'mount.mergeOrder':
     'Show the order in which overlapping branches should merge, after confirmation.',
-  'mount.putTaskOnBranch': 'Link an issue or task to a mounted branch.',
+  'mount.putTaskOnBranch': 'Open the picker to link new work to a branch; it names no task.',
   'artifact.open':
     'Open a saved document such as a report, plan, runbook or wireframe by its name.',
   'artifact.openAgent': 'Open the agent that wrote a document or plan.',
@@ -333,7 +333,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'integration.check': 'Check the connection of a work tool again for this workspace.',
   'integration.disconnect':
     'Remove the connection of a work tool from this workspace, after confirmation.',
-  'integration.openTasks': 'Open the task list of a connected work tool.',
+  'integration.openTasks':
+    'Open the task list of a connected work tool named by its name: what is in it.',
   'menu.newWorkspace': 'Open the form to create a workspace.',
   'menu.reportBug': 'Open the bug report form.',
   'menu.checkForUpdates': 'Check whether a new app version is available.',
@@ -367,7 +368,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Open a tracker task linked to the session on screen; its key is listed on screen as a linked task.',
   'task.openInTracker':
     'Open a task linked to the session on its tracker website; its key is listed on screen as a linked task.',
-  'task.moveTo': 'Move a linked task to another branch of the session.',
+  'task.moveTo': 'Move a linked task named by key to another branch: put NW-42 on branch X.',
   'task.takeOff': 'Take a task off its branch while keeping it linked to the session.',
   'task.unlink': 'Unlink a task from the session.',
   'taskList.refresh': 'Reload the task list from the connected tools.',

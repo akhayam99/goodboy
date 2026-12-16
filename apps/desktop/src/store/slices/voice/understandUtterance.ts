@@ -38,7 +38,12 @@ export const understandUtterance = async ({
   if (route.kind !== 'steps') {
     return route;
   }
-  const settled = settleGuessedSteps({ text, steps: route.steps, commands: ports.commands });
+  const settled = settleGuessedSteps({
+    text,
+    steps: route.steps,
+    commands: ports.commands,
+    state: ports.env.getState(),
+  });
   return settled === null
     ? { kind: 'notUnderstood' }
     : { kind: 'steps', steps: settled, isGuessed: true };

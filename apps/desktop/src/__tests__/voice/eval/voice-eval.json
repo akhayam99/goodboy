@@ -8658,15 +8658,16 @@
       "said": "take me to this task in the tracker",
       "plan": [
         {
-          "cmd": "record.openInProvider",
+          "cmd": "task.openInTracker",
           "args": {
-            "record": {
+            "task": {
               "spoken": "this task"
             }
           }
         }
       ],
-      "risk": "read"
+      "risk": "read",
+      "why": "on a session page, this task is the task linked to the session"
     },
     {
       "id": "para-planPart.open-it",
@@ -11577,6 +11578,23 @@
         }
       ],
       "risk": "confirm"
+    },
+    {
+      "id": "para-record.openInProvider-en2",
+      "lang": "en",
+      "on": "board",
+      "said": "open NW-43 on the tracker website",
+      "plan": [
+        {
+          "cmd": "record.openInProvider",
+          "args": {
+            "record": {
+              "spoken": "NW-43"
+            }
+          }
+        }
+      ],
+      "risk": "read"
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore simulates the 30 minute rollover. Question turns (expect answer) need U13.",
