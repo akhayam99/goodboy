@@ -7,7 +7,7 @@ import {
 } from '@goodboy/types';
 import { AUTO_SESSION } from '../../u24/autoSceneSeed';
 import { RunPageScene } from '../run-page/RunPageScene';
-import { runGraphSceneOf, type RunGraphSceneVariant } from './runGraphSceneOf';
+import { runGraphSceneOf, runGraphSpansOf, type RunGraphSceneVariant } from './runGraphSceneOf';
 
 type ExtendParams = Parameters<NonNullable<Parameters<typeof RunPageScene>[0]['extend']>>[0];
 
@@ -27,7 +27,15 @@ const EXTENDS = {
   retry: extendOf({ variant: 'retry' }),
 } as const;
 
-const RUN_VIEW = { openKey: null };
+const SPANS = {
+  tree: runGraphSpansOf({ variant: 'tree' }),
+  long: runGraphSpansOf({ variant: 'long' }),
+  refused: runGraphSpansOf({ variant: 'refused' }),
+  retry: runGraphSpansOf({ variant: 'retry' }),
+} as const;
+
+const CLOSED_VIEW = { openKey: null };
+const STORY_VIEW = { openKey: 'delegation:delegation-rg-impl' };
 
 const WAITING_QUESTION: OpenQuestion = {
   id: brandId<OpenQuestionId>({ value: 'mock-rg-question' }),
@@ -47,14 +55,19 @@ const NO_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
 type Props = {
   readonly variant: RunGraphSceneVariant;
   readonly theme?: 'dark' | 'light';
+  readonly shownAgentKey?: string;
 };
 
-export const RunGraphScene = ({ variant, theme = 'dark' }: Props) => (
+export const RunGraphScene = ({ variant, theme = 'dark', shownAgentKey }: Props) => (
   <RunPageScene
     state="working"
     theme={theme}
+    {...(shownAgentKey === undefined
+      ? {}
+      : { shownAgentId: brandId<AgentId>({ value: `mock-rg-${shownAgentKey}` }) })}
     extend={EXTENDS[variant]}
-    runView={RUN_VIEW}
+    turnSpans={SPANS[variant]}
+    runView={variant === 'tree' || variant === 'retry' ? STORY_VIEW : CLOSED_VIEW}
     openQuestions={variant === 'tree' ? TREE_QUESTIONS : NO_QUESTIONS}
   />
 );

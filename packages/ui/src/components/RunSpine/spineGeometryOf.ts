@@ -1,5 +1,6 @@
 import {
   SPINE_FORK_BEND_PX,
+  SPINE_FORK_REACH_PX,
   SPINE_LANE_X_PX,
   SPINE_MERGE_BEND_PX,
   SPINE_MERGE_REACH_PX,
@@ -69,9 +70,14 @@ const lanePathsOf = ({ nodes, parent, parentIndex }: LaneParams): ReadonlyArray<
   const first = nearest.node;
   const last = farthest.node;
   const lastIndex = farthest.index;
-  const middle = (parent.y + first.y) / 2;
+  const reach = Math.min(Math.abs(first.y - parent.y), SPINE_FORK_REACH_PX);
+  const forkEnd = parent.y + direction * reach;
+  const middle = (parent.y + forkEnd) / 2;
   const bend = middle - direction * SPINE_FORK_BEND_PX;
-  let d = `M${X_TRUNK} ${parent.y} C${X_TRUNK} ${middle} ${X_LANE} ${bend} ${X_LANE} ${first.y}`;
+  let d = `M${X_TRUNK} ${parent.y} C${X_TRUNK} ${middle} ${X_LANE} ${bend} ${X_LANE} ${forkEnd}`;
+  if (forkEnd !== first.y) {
+    d += ` L${X_LANE} ${first.y}`;
+  }
   d += ` L${X_LANE} ${last.y}`;
   const beyond =
     direction === 1

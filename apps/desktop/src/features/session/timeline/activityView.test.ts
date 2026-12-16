@@ -22,7 +22,6 @@ import type {
 import type { SessionWorktree } from '@goodboy/db';
 import { buildTimelineGroups } from './buildTimelineGroups';
 import { entriesOfView, type ActivityView } from './activityView';
-import { logEntriesMatching } from './logSearch';
 
 const SESSION_ID = 'session-1' as SessionId;
 const AT = '2026-10-03T10:00:00.000Z' as IsoDateTime;
@@ -393,51 +392,5 @@ describe('recovery and Needs you for the history of a branch', () => {
     expect(
       homesOf({ world: { events: [stopped], liveAgentIds: new Set() } }).get('event:stopped'),
     ).toBe('log');
-  });
-});
-
-describe('logEntriesMatching', () => {
-  const { entries } = buildTimelineGroups({
-    sessionId: SESSION_ID,
-    agents: [],
-    plans: [plan({ id: 'webhooks', agentId: 'gone' })],
-    artifacts: [],
-    externalTasks: [
-      {
-        sessionId: SESSION_ID,
-        provider: 'linear',
-        externalId: 'har-212',
-        identifier: 'HAR-212',
-        url: 'https://linear.app/harborline/issue/HAR-212',
-        title: 'Duplicate credit',
-        createdAt: AT,
-      },
-    ],
-    questions: [],
-    worktrees: [
-      {
-        id: 'worktree-1',
-        sessionId: SESSION_ID,
-        worktreePath: '/worktrees/payments-api',
-        branch: 'hl/fix-duplicate-credit',
-        parallelIndex: 0,
-        createdAt: Date.parse(AT),
-      },
-    ],
-    events: [],
-    agentKindOverride: {},
-  });
-
-  it('keeps everything for an empty search and matches words of any row, ignoring case', () => {
-    expect(logEntriesMatching({ entries, query: '  ' })).toHaveLength(3);
-    expect(
-      logEntriesMatching({ entries, query: 'DUPLICATE' })
-        .map((item) => item.kind)
-        .sort(),
-    ).toEqual(['branch', 'issue']);
-    expect(logEntriesMatching({ entries, query: 'webhooks' }).map((item) => item.kind)).toEqual([
-      'plan',
-    ]);
-    expect(logEntriesMatching({ entries, query: 'zzz' })).toEqual([]);
   });
 });

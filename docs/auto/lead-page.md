@@ -39,7 +39,15 @@ for `RunGraph`: every agent of the run as a numbered row on the `RunSpine`, newe
 on top, built by `runGraphOf` and `agentEventsOf`. A click opens the `AgentStory`
 under the row, in place; the row that waits on you carries **Answer**, which goes
 through `openQuestion`. Older requests fold into one row each. The head meta shows
-requests, agents, spend (`spentOfLimitTextOf`) and the **Starts in** chip. Each agent is a
+requests, agents, spend (`spentOfLimitTextOf`) and the **Starts in** chip.
+
+An agent has one address everywhere: its role and its graph number, "Reviewer
+4.1" (`agentAddressOf`). The chat card, Activity and the agent page head read it
+from the same graph. A link to a story is `Focus.runView.storyAgentId`
+(`openAgentStory`): it opens the run's Agents view, unfolds the request that
+holds the row and opens the story, and Back and reload restore it. An agent the
+graph no longer holds opens the view with no story. The Lead prompt keeps its
+own role ordinal (`autoChildLabelsOf`), so the text Auto reads does not change. Each agent is a
 line in the chat; a click or Enter on it opens that agent's page, and the selection
 is the address, so reload, Back and Forward restore it. A queued note shows in the
 composer tray, with its own Edit and Remove.

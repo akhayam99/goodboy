@@ -185,7 +185,7 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   centre shows (the Files of a pull request) is a rail on
   the left of the content, with its own first row, scroll and remembered width.
   It folds to a toggle on a narrow window.
-- **The Agents of a run are a view, not a rail.** A Chat | Agents switch in the run head swaps the chat for the run graph at full width; the view is in the address.
+- **The Agents of a run are a view, not a rail.** A Chat | Agents switch in the run head swaps the chat for the run graph in the page column; a lane takes the tint of the role that opened it; the view is in the address.
 - **Panels keep one order.** Page content, then the Ask pane of the session (it
   sits beside every tab and lies over the right of the page under 1100px), then
   the detail panel (an artifact, a check analysis), then the tool dock (Terminal,

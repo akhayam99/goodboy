@@ -6,7 +6,7 @@
 > owns history recovery ([../features/branch-history.md](../features/branch-history.md)).
 
 A session keeps a list of everything that happened to it, in order, and the
-**Activity** timeline shows it grouped by day, so you can read the work back
+**Activity** spine shows it grouped by day, so you can read the work back
 without scrolling through chats. Every event has a reason: an action that
 cannot say why it happened is refused instead of saved blank.
 
@@ -20,20 +20,47 @@ memory only, until you leave the session.
 
 ## Activity and Log
 
-The feed has two views, **Activity | Log**, and every kind of row has exactly
-one home. No Activity row has a `⋯`.
+The Activity page draws one **spine**, newest first, grouped by day with a
+rule per day (the first reads "Today, now"). Questions sit above it
+(`QuestionsPane`). There is no second view and no kind filter.
 
-- **Activity** holds what you launched (an agent, a workflow run, a fix run), one
-  row each with its role, state or action, model, time and cost, newest first
-  with the lanes of a run drawn beside it. What happens inside a finished launch
-  (steps, subagents, answered questions, and the plans, reports, wireframes and
-  learnings behind "N outputs") folds into a count row on its lane. The count row
-  stands where its newest folded row would read, so folding never moves it
-  (`foldedSlotIndexOf` in `buildTimelineStream/ordering.ts`).
-- **Log** holds the facts: outputs made without a launch, Context, branch and
-  worktree events, link events (an unlink carries **Re-link**), pull request
-  events and archive and restore. It is flat, newest first, one muted row per
-  fact, with a search box and no categories.
+- A **run** is one head on the spine: a ring for its state, the title, one state
+  word, the Lead, agent count, spend and start time, and the time of its
+  newest event. The head is a disclosure button; **Open run**, **Open rebase**,
+  **Answer** and **Open in Changes** sit outside it and show on focus. A run
+  sits where its newest event is, so a quiet run slides down.
+- An open run lists the events of its lane, each signed by the agent that did it
+  (changed files, a verdict, a refusal, a move, a plan or report written, a
+  question for you). An event with no known author stays unsigned. A long run
+  folds each finished request behind one line, "Request 2, add retries: 4
+  agents, 1 failed, 3 reports"; a search hit inside it opens the run and the
+  request.
+- A **fact** is a muted row on the spine itself: a pull request, a branch, a
+  link or unlink, a workflow or script run, an answered question, a learning.
+  A fact with a verb carries it outside the text.
+- Decisions follow one rule. A change with an author is one line in that run,
+  "Implementer 4 changed 3 decisions". A consolidation after a run finished
+  lands in that run. Other consolidations fold into one line per day
+  ("Context consolidated 61 times") with the reasons behind a toggle. A change
+  with an empty diff is not shown.
+- History follows one rule. The rewriter's first 15 signed events are lines in
+  its run; the rest fold by batch with the stop and settle rules of the Branch
+  page.
+- Clicking an agent name narrows the spine to "Everything Implementer 4 did in
+  <run title>", with an x to clear it. The choice lives in `Focus.activityAgent`,
+  so reload restores it.
+- An event with an agent opens the run's Agents view with that agent's story
+  open, and **Answer** opens the story of the agent that asks. A request fold
+  opens the view of its run.
+- Search reads the sentences you see. The project filter shows only with two or
+  more projects: a run whose agents all work in other projects hides, and a
+  mixed run keeps only the events of the chosen ones. **Mark as read** and the
+  dot on a run head read the same runs you see.
+
+Every number on the spine comes from one function: counts from `runGraphOf`,
+spend from the limits formula, time from the delegation clock. `sessionSpineOf`
+and `spineViewOf` build and narrow it. `rowStatesOf` gives each agent row its
+one state word, and Activity run heads, Now and Needs you all read it.
 
 ## Needs you block
 
@@ -94,7 +121,7 @@ The row opens the branch's Commits tab by the stop's `mountId`
 rebase**, and a row whose branch left the session has no verb.
 
 The agent rows of those jobs read the job, not the turn (`jobFactsByAgentId`,
-beside the resolver's seam in `buildTimelineStream`):
+read through `rowStatesOf` beside the resolver facts):
 
 - History rewriter reads "Rebase on main" with the job's word (Replaying,
   Merging, Checking, Moving, Pushing, Done, or "Stopped: needs you" with the

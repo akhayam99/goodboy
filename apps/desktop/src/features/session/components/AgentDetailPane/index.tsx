@@ -23,6 +23,7 @@ import { PageHeadFill } from '../PageHeadFill';
 import { LeadHeadTail } from '../LeadHead/LeadHeadTail';
 import { RunGraph } from '../LeadPage/RunGraph';
 import { useRunView } from '../../hooks/useRunView';
+import { AgentAddressLine } from './AgentAddressLine';
 import { AgentPageHead } from './AgentPageHead';
 import { AgentStateBadge } from './AgentStateBadge';
 import { LeadStateBadge } from './LeadStateBadge';
@@ -183,6 +184,16 @@ export const AgentDetailPane = ({
           title={title}
           badge={badge}
           actions={actions}
+          address={
+            autoChat.tree?.kind === 'child' && autoChat.runGraph !== null ? (
+              <AgentAddressLine
+                session={session}
+                agent={agent}
+                view={autoChat.tree.view}
+                graph={autoChat.runGraph.graph}
+              />
+            ) : null
+          }
           origin={headOrigin}
         />
       </PageHeadFill>
@@ -194,12 +205,14 @@ export const AgentDetailPane = ({
           header: <AgentHeader title={title} badge={badge} actions={actions} />,
         })}
       >
-        {isLeadPage && runView.isAgents && rootView !== null ? (
+        {isLeadPage && runView.isAgents && rootView !== null && autoChat.runGraph !== null ? (
           <RunGraph
             session={session}
             agent={agent}
             view={rootView}
+            model={autoChat.runGraph}
             openKey={runView.openKey}
+            storyAgentId={runView.storyAgentId}
             onOpenKeyChange={runView.setOpenKey}
           />
         ) : (

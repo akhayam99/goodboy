@@ -6,6 +6,7 @@ import { tauriDatabase } from '../../shared/lib/db';
 import { storedStudioOf } from '../../store/slices/navigation/storedStudioOf';
 import {
   EMPTY_FOCUS,
+  type ActivityAgentFocus,
   type Focus,
   type Location,
   type RunGroupFocus,
@@ -87,7 +88,25 @@ const runViewOf = ({ value }: PlaceParams): RunViewFocus | null => {
   if (openKey !== null && typeof openKey !== 'string') {
     return null;
   }
-  return { agentId: brandId<AgentId>({ value: value.agentId }), openKey };
+  const story = value.storyAgentId;
+  return {
+    agentId: brandId<AgentId>({ value: value.agentId }),
+    openKey,
+    ...(typeof story === 'string' &&
+      story !== '' && { storyAgentId: brandId<AgentId>({ value: story }) }),
+  };
+};
+
+const activityAgentOf = ({ value }: PlaceParams): ActivityAgentFocus | null => {
+  if (
+    !isRecord(value) ||
+    typeof value.agentId !== 'string' ||
+    value.agentId === '' ||
+    typeof value.label !== 'string'
+  ) {
+    return null;
+  }
+  return { agentId: brandId<AgentId>({ value: value.agentId }), label: value.label };
 };
 
 const focusOf = ({ value }: { readonly value: unknown }): Focus => {
@@ -111,12 +130,14 @@ const focusOf = ({ value }: { readonly value: unknown }): Focus => {
     : {};
   const runGroup = runGroupOf({ value: value.runGroup });
   const runView = runViewOf({ value: value.runView });
+  const activityAgent = activityAgentOf({ value: value.activityAgent });
   return {
     drawer: isDrawer(value.drawer) ? value.drawer : null,
     scroll,
     ...(Object.keys(returnRows).length > 0 ? { returnRows } : {}),
     ...(runGroup === null ? {} : { runGroup }),
     ...(runView === null ? {} : { runView }),
+    ...(activityAgent === null ? {} : { activityAgent }),
   };
 };
 

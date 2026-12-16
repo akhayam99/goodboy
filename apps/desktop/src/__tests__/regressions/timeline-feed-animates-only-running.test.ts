@@ -14,6 +14,10 @@ const FEED = join(
   'parts',
   'TimelinePane',
 );
+const SPINE_DIRS: ReadonlyArray<string> = [
+  join(__dirname, '..', '..', 'features', 'session', 'central', 'activity'),
+  join(__dirname, '..', '..', '..', '..', '..', 'packages', 'ui', 'src', 'components', 'RunSpine'),
+];
 const NODE_CENTER = join(
   __dirname,
   '..',
@@ -90,5 +94,24 @@ describe('activity feed motion', () => {
 
     expect(pulses).toHaveLength(1);
     expect(pulses.every((line) => line.includes('motion-safe:animate-soft-pulse'))).toBe(true);
+  });
+
+  it('leaves every animation on the activity spine to the running ring', () => {
+    const offenders: string[] = [];
+    for (const dir of SPINE_DIRS) {
+      for (const file of listSourceFiles(dir)) {
+        if (/\.test\.tsx?$/.test(file) || file.endsWith('SpineRing.tsx')) {
+          continue;
+        }
+        readFileSync(file, 'utf8')
+          .split('\n')
+          .forEach((line, idx) => {
+            if (ANIMATION.test(line)) {
+              offenders.push(`${relative(dir, file)}:${idx + 1} ${line.trim()}`);
+            }
+          });
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });

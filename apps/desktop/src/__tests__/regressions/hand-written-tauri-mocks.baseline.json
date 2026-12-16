@@ -203,8 +203,6 @@
   "apps/desktop/src/features/session/components/SessionOverviewPane/UnassignedNotes.test.tsx": 1,
   "apps/desktop/src/features/session/components/SessionTools/index.test.tsx": 1,
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/QuestionsPane.test.tsx": 1,
-  "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/RowModelsCard.test.tsx": 1,
-  "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/TimelineRunStreamRow.test.tsx": 1,
   "apps/desktop/src/features/session/mountQueryBridge/index.test.ts": 1,
   "apps/desktop/src/features/session/projectMaterializeBridge.test.ts": 1,
   "apps/desktop/src/features/settings/components/GuideStudio/index.test.tsx": 1,

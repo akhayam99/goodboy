@@ -57,6 +57,12 @@ export type RunGroupFocus = {
 export type RunViewFocus = {
   readonly agentId: AgentId;
   readonly openKey: string | null;
+  readonly storyAgentId?: AgentId;
+};
+
+export type ActivityAgentFocus = {
+  readonly agentId: AgentId;
+  readonly label: string;
 };
 
 export type Focus = {
@@ -65,6 +71,7 @@ export type Focus = {
   readonly returnRows?: Readonly<Record<string, string>>;
   readonly runGroup?: RunGroupFocus;
   readonly runView?: RunViewFocus;
+  readonly activityAgent?: ActivityAgentFocus;
 };
 
 export type Location = {

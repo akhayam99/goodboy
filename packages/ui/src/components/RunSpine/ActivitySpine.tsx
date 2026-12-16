@@ -56,6 +56,7 @@ const nodesOf = ({ items, openIds }: NodesParams): ReadonlyArray<SpineNode> =>
         state: 'done',
         isSettled: true,
         isRunLane: true,
+        ...(item.laneTone === undefined ? {} : { laneTone: item.laneTone }),
       })),
     ];
   });

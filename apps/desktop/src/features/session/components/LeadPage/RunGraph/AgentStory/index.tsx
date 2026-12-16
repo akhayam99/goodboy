@@ -58,8 +58,18 @@ export const AgentStory = ({ sessionId, row, graph, events, artifacts, onShowRow
   const did = events.filter((event) => event.subjectKey === row.key);
   const reportId = reportIdOf({ row, artifacts });
   const agentId = row.agentId;
+  const { made } = story;
+  const isMadeEmpty =
+    made.changedFileCount === 0 &&
+    !made.isPushed &&
+    made.pullRequest === null &&
+    made.reportCount === 0 &&
+    made.questionCount === 0;
   return (
-    <div data-agent-story={row.key} className="flex max-w-2xl flex-col gap-default py-tight">
+    <div
+      data-agent-story={row.key}
+      className="flex flex-col gap-default border-l-2 border-border-soft py-tight pl-default"
+    >
       {verdict === null && sentence === null ? null : (
         <p className="text-ui text-foreground">
           {verdict === null ? null : (
@@ -73,7 +83,7 @@ export const AgentStory = ({ sessionId, row, graph, events, artifacts, onShowRow
           {`It was refused before it started: ${note.reason}`}
         </p>
       ))}
-      {row.kind === 'agent' ? (
+      {row.kind === 'agent' && !isMadeEmpty ? (
         <StoryLine label="Made">
           <StoryMade sessionId={sessionId} made={story.made} />
         </StoryLine>
