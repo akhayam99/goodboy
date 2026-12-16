@@ -5,6 +5,7 @@ import { LEAD_COMMANDS } from './leadCommands';
 import { LOOK_COMMANDS } from './lookCommands';
 import { NAVIGATION_COMMANDS } from './navigationCommands';
 import { PULL_REQUEST_COMMANDS } from './pullRequestCommands';
+import { REPORT_ACTION_COMMANDS } from './reportActionCommands';
 import { REVIEW_COMMANDS } from './reviewCommands';
 import { SESSION_COMMANDS } from './sessionCommands';
 import { TERMINAL_COMMANDS } from './terminalCommands';
@@ -23,4 +24,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...DIFF_COMMANDS,
   ...WORKTREE_COMMANDS,
   ...BRANCH_COMMANDS,
+  ...REPORT_ACTION_COMMANDS,
 ];

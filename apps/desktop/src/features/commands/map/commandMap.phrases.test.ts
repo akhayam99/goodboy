@@ -169,6 +169,7 @@ describe('every command of the map', () => {
         'reviews',
         'changes',
         'storage',
+        'meetings',
       ]),
     );
   });

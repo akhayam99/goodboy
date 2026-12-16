@@ -175,4 +175,14 @@ export const PULL_REQUEST_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
       en: ['request a review on the pull request'],
     },
   }),
+  pullRequestActionCommand<PullRequestArg>({
+    actionId: 'pullRequest.remindWhenGreen',
+    verb: 'Remind me when the checks pass on',
+    effect: 'write',
+    args: PR_ONLY,
+    phrases: {
+      it: ['avvisami quando la CI è verde', 'ricordami quando i check passano'],
+      en: ['remind me when CI is green', 'tell me when the checks pass'],
+    },
+  }),
 ];

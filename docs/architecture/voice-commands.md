@@ -147,7 +147,8 @@ shortcut. Each is mapped, listed in `commandMap.exclusions.json` with a reason
 from a fixed list or "covered by" an existing command, or listed in
 `command-map-pending.baseline.json`. A new one in none of the three fails.
 An action that works on a selection only an open view holds (a diff hunk, a
-file row of the tree, a draft line comment) is excluded with the reason that
+file row of the tree, a draft line comment, a commit row of the history plan, a
+next step card of a session) is excluded with the reason that
 says so: the voice opens the view, the keys there do the rest.
 Every pending key names the build wave that owns it in
 `commandMap.pendingOwners.json`, and the test fails for a key with no owner or
@@ -159,7 +160,11 @@ growing: a key that gets a command must leave it.
 - Types and wraps: `apps/desktop/src/features/commands/`; the map is in
   `features/commands/map/`, one file per command and one array per area
   (`navigationCommands`, `sessionCommands`, `leadCommands`, `terminalCommands`,
-  `lookCommands`, `voiceCommands`, `pullRequestCommands`, `reviewCommands`).
+  `lookCommands`, `voiceCommands`, `pullRequestCommands`, `reviewCommands`,
+  `diffCommands`, `worktreeCommands`, `branchCommands`, `reportActionCommands`).
+- A row whose facts a component builds gets a store-side builder for the
+  voice that reads the same store data and binds the same registry actions:
+  `diffTargetOf`, `worktreeTargetOf`, `branchTargetOf`, `openReportActions`.
 - Slice and executor: `apps/desktop/src/store/slices/voice/` (`runVoicePlan`).
 - Resolver: `features/commands/resolve/` (`resolveSpokenArgs`, one index per
   kind in `entries/`, scoring in `entryScoreOf` and `wordScoreOf`, the decision

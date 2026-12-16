@@ -13,6 +13,7 @@ import { pullRequestEntries } from './entries/pullRequestEntries';
 import { questionEntries } from './entries/questionEntries';
 import { reviewThreadEntries } from './entries/reviewThreadEntries';
 import { reminderEntries } from './entries/reminderEntries';
+import { reportActionEntries } from './entries/reportActionEntries';
 import { scriptEntries } from './entries/scriptEntries';
 import { sessionEntries } from './entries/sessionEntries';
 import { workflowEntries } from './entries/workflowEntries';
@@ -70,6 +71,8 @@ export const entriesOf = ({
       return worktreeEntries({ state });
     case 'projectBranch':
       return projectBranchEntries({ state });
+    case 'reportAction':
+      return reportActionEntries({ state });
     case 'place':
     case 'setting':
       return choiceEntries({ choices });

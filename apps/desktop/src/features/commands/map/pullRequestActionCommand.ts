@@ -1,4 +1,4 @@
-import { PULL_REQUEST_KIND } from '../../actions/kinds/pullRequest';
+import { PULL_REQUEST_WITH_REMINDER_KIND } from '../../actions/kinds/pullRequestWithReminder';
 import type { ArgSchema } from '../argSchema';
 import type { CommandEffect } from '../commandEffect';
 import type { CommandPhrases } from '../commandPhrases';
@@ -43,7 +43,7 @@ export const pullRequestActionCommand = <A extends PullRequestArg>({
   keptNoun,
 }: Params<A>): AnyVoiceCommand => {
   const base = commandFromAction<A>({
-    actions: PULL_REQUEST_KIND.actions,
+    actions: PULL_REQUEST_WITH_REMINDER_KIND.actions,
     actionId,
     area: 'pullRequests',
     page: 'anywhere',

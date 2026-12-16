@@ -9,6 +9,7 @@ const AREA_NAMES: Readonly<Record<string, string>> = {
   reviews: 'Reviews',
   changes: 'Changes',
   storage: 'Storage',
+  meetings: 'Meetings',
   terminal: 'Terminal',
   look: 'Look',
   navigation: 'Navigation',

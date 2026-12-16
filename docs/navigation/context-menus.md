@@ -245,8 +245,8 @@ Every object row answers right click with its object menu, never the webview's.
 - A row whose object has verbs elsewhere takes that kind: a changed tree file
   `diffFile` like the diff file header, a review or fix comment row
   `reviewComment`, a Context question card `question`, a check run `checkRun`, a
-  decision change `decision`, a switcher workspace `workspace`, an issue to start
-  from `issueCandidate`, and a central branch row the rail branch's `mount` from
+  decision change `decision`, a switcher workspace `workspace`, and a central
+  branch row the rail branch's `mount` from
   `useMountRowMenu` (one source, so status and host verbs match).
 - A row with no verbs reuses the nearest object's kind (a GitHub issue row `link`, a
   worktree page row its branch's `mount`); a row with no object (a Done row, a

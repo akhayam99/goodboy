@@ -10,7 +10,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brandId, type IsoDateTime, type PullRequestState } from '@goodboy/types';
+import { brandId, type IsoDateTime, type PullRequestState, type ReminderId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -31,16 +31,18 @@ const REF = { repo: 'repo', number: 318 };
 const prOf = ({
   headSha,
   isDraft,
+  checks,
 }: {
   readonly headSha: string;
   readonly isDraft: boolean;
+  readonly checks: PullRequestState['checks'];
 }): PullRequestState => ({
   number: 318,
   title: 'Retry webhooks',
   url: 'https://github.com/harborline/payments-api/pull/318',
   state: 'open',
   mergeable: true,
-  checks: 'success',
+  checks,
   baseBranch: 'main',
   headBranch: 'hl/retry-webhooks',
   isDraft,
@@ -62,14 +64,15 @@ beforeAll(async () => {
 type SeedParams = {
   readonly headSha: string;
   readonly isDraft?: boolean;
+  readonly checks?: PullRequestState['checks'];
 };
 
-const seedPr = ({ headSha, isDraft = false }: SeedParams): void => {
+const seedPr = ({ headSha, isDraft = false, checks = 'success' }: SeedParams): void => {
   store.setState({
     githubStatus: { mode: 'gh-cli', available: true, user: 'mara-l' },
     sessionGithub: {
       [session.id]: {
-        pr: prOf({ headSha, isDraft }),
+        pr: prOf({ headSha, isDraft, checks }),
         linkedIssues: [],
         fetchedAt: brandId<IsoDateTime>({ value: FIXTURE_NOW }),
         failedAt: null,
@@ -294,5 +297,67 @@ describe('pullRequest.markReady, close and reopen', () => {
     await confirm();
 
     expect(writes.closePr).toHaveBeenCalledWith(session.id, 318, expect.anything());
+  });
+});
+
+describe('pullRequest.remindWhenGreen', () => {
+  it('adds a reminder for the named pull request at once, with no host write', async () => {
+    seedPr({ headSha: 'sha-1', checks: 'pending' });
+    const writes = spyWrites();
+    const addCaptureEntry = vi.fn(async () => ({ isOk: false as const, error: 'disk full' }));
+    store.setState({ addCaptureEntry });
+
+    const failed = await runStep({
+      step: {
+        commandId: 'pullRequest.remindWhenGreen',
+        args: { pullRequest: { spoken: 'pr 318' } },
+      },
+    });
+
+    expect(failed?.status).toBe('failed');
+    expect(addCaptureEntry).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'reminder', trigger: 'ci_green' }),
+    );
+    expect(writes.mergePr).not.toHaveBeenCalled();
+
+    const saved = vi.fn(async () => ({
+      isOk: true as const,
+      value: {
+        id: brandId<ReminderId>({ value: 'reminder-318' }),
+        workspaceId: session.workspaceId,
+        kind: 'reminder' as const,
+        text: 'CI is green on #318',
+        body: '',
+        trigger: 'ci_green' as const,
+        dueAt: null,
+        offsetMs: null,
+        target: null,
+        meetingId: null,
+        repoPath: null,
+        snoozedUntil: null,
+        doneAt: null,
+        createdAt: 0,
+      },
+    }));
+    store.setState({ addCaptureEntry: saved });
+    await store.getState().retryStep({ planId: livePlanId(), stepIndex: 0 });
+
+    expect(saved).toHaveBeenCalledTimes(1);
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+
+  it('says the checks are not pending instead of setting a reminder that never fires', async () => {
+    const addCaptureEntry = vi.fn(async () => ({ isOk: false as const, error: 'disk full' }));
+    store.setState({ addCaptureEntry });
+
+    const step = await runStep({
+      step: {
+        commandId: 'pullRequest.remindWhenGreen',
+        args: { pullRequest: { spoken: 'pr 318' } },
+      },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(addCaptureEntry).not.toHaveBeenCalled();
   });
 });
