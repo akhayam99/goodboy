@@ -58,15 +58,9 @@ const setup = ({ onDrop = vi.fn(() => true), isAllowed = true }: SetupParams = {
   return { onDrop, head };
 };
 
-const press = ({
-  key,
-  shiftKey = false,
-}: {
-  readonly key: string;
-  readonly shiftKey?: boolean;
-}) => {
+const press = ({ key, isShift = false }: { readonly key: string; readonly isShift?: boolean }) => {
   act(() => {
-    fireEvent.keyDown(window, { key, shiftKey });
+    fireEvent.keyDown(window, { key, shiftKey: isShift });
   });
 };
 
@@ -124,7 +118,7 @@ describe('a pane lifted with the keyboard', () => {
     const first = paneDragStore.get()?.zone;
     press({ key: 'Tab' });
     const second = paneDragStore.get()?.zone;
-    press({ key: 'Tab', shiftKey: true });
+    press({ key: 'Tab', isShift: true });
 
     expect(second).not.toEqual(first);
     expect(paneDragStore.get()?.zone).toEqual(first);

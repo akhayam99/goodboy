@@ -73,8 +73,26 @@ const fittingMovesOf = ({ kind }: ToolParams) =>
     (move) => move.isFitting,
   );
 
+const restoreStepOf = ({ kind }: ToolParams): PaletteStep => ({
+  title: `Move ${PANEL_NAMES[kind]} panel`,
+  placeholder: 'Pick a place',
+  entries: [
+    {
+      key: 'dock-move:restore',
+      label: 'Restore to move this panel',
+      kind: 'action',
+      group: 'action',
+      icon: LayoutGrid,
+      run: () => useAppStore.getState().restoreDock(),
+    },
+  ],
+});
+
 const moveStepOf = ({ kind, sessionId }: StepParams): PaletteStep | null => {
   const name = PANEL_NAMES[kind];
+  if ((useAppStore.getState().maximizedDock ?? null) !== null) {
+    return restoreStepOf({ kind });
+  }
   const moves = fittingMovesOf({ kind });
   if (moves.length === 0) {
     return null;

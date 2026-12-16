@@ -97,9 +97,11 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
 - With two panels or more the focused one draws a `focus-ring` border. A click or a
   focus inside a panel or the page names it (`focusShellPanel`, writing only on a
   change).
-- F6 and ⇧F6 (`panel.focusNext`, `panel.focusPrevious`) walk page, detail, then the
-  tools column by column, top to bottom, moving the keyboard in (`stepPanelFocus`,
-  `panelFocusRingOf`).
+- F6 and ⇧F6 (`panel.focusNext`, `panel.focusPrevious`) walk page, a tool staged
+  between the sessions, detail, then the tools column by column, top to bottom, moving
+  the keyboard in (`stepPanelFocus`, `panelFocusRingOf`). The walk starts from the
+  element that has the focus, so a staged tool, which the store does not focus, keeps
+  its place.
 - ⌘⇧W closes the focused panel (`focusedShellPanelOf`); with the page focused, the
   top of the slot.
 - ``⌃` `` focuses an open, unfocused Terminal and closes a focused one; the rail
@@ -249,7 +251,9 @@ none: its tabs are the head's.
   in the list, the drop and the cancel, all in the one `data-drop-live` region. A panel that closes
   during a drag ends the drag with "{title} closed, move cancelled." in the same region.
   After a drop the focus goes to the head of the moved panel (`focusPanelHead`, through
-  `DockGridMove.isKeyboard`).
+  `DockGridMove.isKeyboard`). The head of a maximized panel is focusable too, and a lift says
+  "Restore to move this panel" and lifts nothing (`DOCK_RESTORE_SOURCE`, `isKeyboardOnly`).
+  A tool staged between the sessions lifts the same way and drops back on the dock or a foot.
 - **From the palette**, ⌘K lists `Move Terminal panel…` per tool when two or more
   are open (`dockPanelEntries`), with only the moves that never leave the page worse
   (`dockMovesOf`, asking the mounted grid's `canDrop` through `dockFitProbe`: no new

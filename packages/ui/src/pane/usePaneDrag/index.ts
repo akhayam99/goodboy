@@ -343,7 +343,7 @@ export const usePaneDrag = (): PaneDrag => {
         onCancel: finish,
       });
     },
-    [commit, finish, release, scheduleRefreeze, show],
+    [commit, finish, scheduleRefreeze, show],
   );
 
   const lift = useCallback(

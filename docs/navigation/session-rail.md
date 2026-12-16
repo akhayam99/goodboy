@@ -426,6 +426,16 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   a second pointer or a release outside the window (`onDragCancel` in `usePaneDrag`). A
   resize, a closed cell or a changed stage freezes the targets again, and a dragged session
   that closed ends the drag.
+- Keyboard lift: Enter or Space on the grip of a cell (`StageCellGrip`) calls
+  `usePaneDrag.lift`. Every target shows as a quiet bar. Tab and ⇧Tab walk them in order, an
+  arrow goes to the nearest one in that direction (`paneMarkStepOf`), and the chip sentence is
+  read in the one `data-drop-live` region. Enter drops through the same `commit` as a release
+  and does nothing before a target is chosen. Esc, a click, a blur or a closed cell ends it
+  with no write and the focus returns to the grip. ⌘Z undoes every stage drop and says
+  "The panes changed since. Undo the latest change first." when the layout moved on. ⌘K lists
+  the same targets under `Move {session}…` (`stagePaneEntries`); a maximized cell asks to
+  restore first. `usePaneDragKeys.test.tsx`, `paneMarkStepOf.test.ts` and
+  `StageKeyMove.sqlite.test.tsx` cover it. ⌘D stays the pin of the shown tab.
 - Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell and move the keyboard
   with it; `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
   restores, while the page and not a tool has the focus (`isStageFocused`).
