@@ -70,6 +70,7 @@ export const voiceModelComplete = ({
       workspaceId,
       first,
       budgetMs: VOICE_MODEL_BUDGET_MS,
+      isPinned: true,
       shouldStop,
       run: ({ ...model }) => {
         const runId = crypto.randomUUID();

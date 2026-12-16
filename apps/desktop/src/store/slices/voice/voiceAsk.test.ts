@@ -12,9 +12,12 @@ vi.mock('../../../shared/lib/db', async () =>
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
+  type CalendarSource,
+  type CalendarSourceId,
   type IsoDateTime,
   type PrCheckConclusion,
   type ProviderRunId,
+  type PullRequestChecks,
   type SessionId,
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
@@ -23,6 +26,7 @@ import {
   importStore,
   northwindFixture,
   resetStoryStore,
+  stubStoryInvoke,
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
@@ -128,7 +132,9 @@ describe('questions about pull requests', () => {
     await say({ text: 'is the PR green' });
 
     const answer = answerNow();
-    expect(answer?.headline).toBe('2 of 3 checks passed, 1 still running');
+    expect(answer?.headline).toBe(
+      'Not yet: 2 of 3 checks passed on Retry webhooks without double credit, 1 still running',
+    );
     expect(factOf({ answer, label: 'Review' })).toBe('No review yet');
     expect(answer?.target).toEqual({ kind: 'pullRequest', sessionId: fx.s2.id });
   });
@@ -138,7 +144,9 @@ describe('questions about pull requests', () => {
 
     await say({ text: 'la PR aperta è verde?' });
 
-    expect(answerNow()?.headline).toBe('All 3 checks passed');
+    expect(answerNow()?.headline).toBe(
+      'Yes: all 3 checks passed on Retry webhooks without double credit',
+    );
   });
 
   it('names the failing checks', async () => {
@@ -147,7 +155,9 @@ describe('questions about pull requests', () => {
     await say({ text: 'is the open PR green' });
 
     const answer = answerNow();
-    expect(answer?.headline).toBe('1 of 3 checks failing');
+    expect(answer?.headline).toBe(
+      'No: 1 of 3 checks failing on Retry webhooks without double credit',
+    );
     expect(factOf({ answer, label: 'Failing' })).toBe('lint');
   });
 
@@ -161,19 +171,22 @@ describe('questions about pull requests', () => {
     expect(step?.pending).toBeNull();
     expect(step?.undoId).toBeNull();
     const entry = store.getState().voiceHistory[0];
-    expect(entry?.outcome).toBe('The one check passed');
+    expect(entry?.outcome).toBe(
+      'Yes: the one check passed on Retry webhooks without double credit',
+    );
     expect(entry === undefined ? null : historyActionOf({ entry })).not.toBe('undo');
   });
 });
 
 describe('the status of a named thing', () => {
-  it('answers the stage of a session named in the fast lane, with its title as a fact', async () => {
+  it('answers the stage of a session named in the fast lane in one sentence that names it', async () => {
     await say({ text: 'a che punto è la sessione del rounding drift' });
 
     const answer = answerNow();
-    expect(factOf({ answer, label: 'Session' })).toBe(fx.s1.goal);
+    expect(answer?.headline.startsWith(`${fx.s1.goal} is `)).toBe(true);
+    expect(factOf({ answer, label: 'Session' })).toBeNull();
+    expect(factOf({ answer, label: 'Last activity' })).not.toBeNull();
     expect(answer?.target).toEqual({ kind: 'session', sessionId: fx.s1.id });
-    expect(answer?.headline.length).toBeGreaterThan(0);
   });
 
   it('puts the session it answered about on the conversation focus', async () => {
@@ -288,7 +301,7 @@ describe('a stale answer', () => {
 
     const answer = answerNow();
     expect(answer === null ? null : asOfTextOf({ answer, now: Date.now() })).toMatch(/^As of /);
-    expect(answer?.refresh).toEqual({ kind: 'pullRequest', sessionId: fx.s2.id });
+    expect(answer?.refresh).toEqual({ workspaceId: null, sessionIds: [fx.s2.id] });
   });
 
   it('replaces the answer after a refresh that succeeded', async () => {
@@ -301,7 +314,9 @@ describe('a stale answer', () => {
     await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
 
     expect(store.getState().refreshSessionPr).toHaveBeenCalledWith(fx.s2.id);
-    expect(answerNow()?.headline).toBe('All 2 checks passed');
+    expect(answerNow()?.headline).toBe(
+      'Yes: all 2 checks passed on Retry webhooks without double credit',
+    );
     expect(store.getState().voiceAnswerRefresh).toBeNull();
   });
 
@@ -321,7 +336,9 @@ describe('a stale answer', () => {
     store.setState({ refreshSessionPr: vi.fn(refreshTo({ conclusions: ['success'] })) });
     await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
 
-    expect(answerNow()?.headline).toBe('The one check passed');
+    expect(answerNow()?.headline).toBe(
+      'Yes: the one check passed on Retry webhooks without double credit',
+    );
     expect(store.getState().voiceAnswerRefresh).toBeNull();
   });
 
@@ -352,9 +369,175 @@ describe('a stale answer', () => {
     releaseFirst();
     await late;
 
-    expect(newest?.headline).toBe('All 3 checks passed');
+    expect(newest?.headline).toBe(
+      'Yes: all 3 checks passed on Retry webhooks without double credit',
+    );
     expect(answerNow()).toBe(newest);
   });
 });
 
 const planIdNow = (): string => store.getState().voicePlan?.id ?? '';
+
+type TwoPrsParams = {
+  readonly s1Checks: PullRequestChecks;
+  readonly s2Checks: PullRequestChecks;
+  readonly fetchedAt: number;
+};
+
+const seedTwoPrs = ({ s1Checks, s2Checks, fetchedAt }: TwoPrsParams): void => {
+  const at = brandId<IsoDateTime>({ value: new Date(fetchedAt).toISOString() });
+  const one = githubOf({ title: 'Fix the settlement rounding', headBranch: 'nw/rounding' });
+  const two = githubOf({
+    title: 'Retry webhooks without double credit',
+    headBranch: 'nw/webhook-retry',
+  });
+  store.setState({
+    sessionGithub: {
+      [fx.s1.id]: {
+        ...one,
+        pr: one.pr === null ? null : { ...one.pr, number: 317, checks: s1Checks },
+        fetchedAt: at,
+        detailFetchedAt: at,
+        detail: { prNumber: 317, comments: [], reviews: [], reviewRequests: [], checks: [] },
+      },
+      [fx.s2.id]: {
+        ...two,
+        pr: two.pr === null ? null : { ...two.pr, checks: s2Checks },
+        fetchedAt: at,
+        detailFetchedAt: at,
+        detail: { prNumber: 318, comments: [], reviews: [], reviewRequests: [], checks: [] },
+      },
+    },
+  });
+};
+
+describe('every open pull request at once', () => {
+  it('never says all green over a PR whose rollup fails with no check runs listed', async () => {
+    seedTwoPrs({ s1Checks: 'success', s2Checks: 'failure', fetchedAt: Date.now() });
+
+    await say({ text: 'la PR aperta è verde?' });
+
+    const answer = answerNow();
+    expect(answer?.headline).toBe('2 open pull requests, 1 not green yet');
+    expect(answer?.items.map((item) => item.detail)).toContain('Checks failing');
+  });
+
+  it('says no checks reported instead of green when a PR has no checks at all', async () => {
+    seedTwoPrs({ s1Checks: 'success', s2Checks: null, fetchedAt: Date.now() });
+
+    await say({ text: 'la PR aperta è verde?' });
+
+    expect(answerNow()?.headline).toBe('2 open pull requests, 1 with no checks reported');
+  });
+
+  it('refreshes every session PR in the list and moves the as of time', async () => {
+    seedTwoPrs({ s1Checks: 'pending', s2Checks: 'pending', fetchedAt: Date.now() - 10 * MINUTE });
+    const ports = portsOf();
+    await say({ text: 'la PR aperta è verde?', ports });
+    const before = answerNow();
+    expect(before?.refresh?.workspaceId).toBeNull();
+    expect([...(before?.refresh?.sessionIds ?? [])].sort()).toEqual([fx.s1.id, fx.s2.id].sort());
+    const refreshSessionPr = vi.fn(async () => {
+      seedTwoPrs({ s1Checks: 'success', s2Checks: 'success', fetchedAt: Date.now() });
+    });
+    store.setState({ refreshSessionPr, refreshSessionPrDetail: vi.fn(async () => undefined) });
+
+    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
+
+    expect(refreshSessionPr).toHaveBeenCalledWith(fx.s1.id);
+    expect(refreshSessionPr).toHaveBeenCalledWith(fx.s2.id);
+    const after = answerNow();
+    expect(after?.headline).toBe('2 open pull requests, all green');
+    expect(after?.asOf ?? 0).toBeGreaterThan(before?.asOf ?? 0);
+  });
+
+  it('keeps the old list and shows the error when one PR refresh fails, then a retry works', async () => {
+    seedTwoPrs({ s1Checks: 'pending', s2Checks: 'pending', fetchedAt: Date.now() - 10 * MINUTE });
+    const ports = portsOf();
+    await say({ text: 'la PR aperta è verde?', ports });
+    const before = answerNow();
+    store.setState({
+      refreshSessionPr: vi.fn(async (sessionId: SessionId) => {
+        if (sessionId === fx.s1.id) {
+          throw new Error('offline');
+        }
+      }),
+      refreshSessionPrDetail: vi.fn(async () => undefined),
+    });
+
+    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
+
+    expect(answerNow()).toBe(before);
+    expect(store.getState().voiceAnswerRefresh?.error).toBe("Couldn't refresh: offline");
+
+    store.setState({
+      refreshSessionPr: vi.fn(async () => {
+        seedTwoPrs({ s1Checks: 'success', s2Checks: 'success', fetchedAt: Date.now() });
+      }),
+    });
+    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
+
+    expect(answerNow()?.headline).toBe('2 open pull requests, all green');
+    expect(store.getState().voiceAnswerRefresh).toBeNull();
+  });
+});
+
+const MAC: CalendarSource = {
+  id: brandId<CalendarSourceId>({ value: 'src-this-mac' }),
+  kind: 'eventkit',
+  label: 'This Mac',
+  host: null,
+  createdAt: 10,
+};
+
+describe('what is on today', () => {
+  it('offers Refresh at once when today is not read yet, and the refresh reads the calendar', async () => {
+    const listEvents = vi.fn(() => ({ items: [], failedSources: [] }));
+    stubStoryInvoke({ calendar_list_events: listEvents });
+    store.setState({ calendarSources: [MAC], calendarDay: null });
+    const ports = portsOf();
+
+    await say({ text: 'what do I have today', ports });
+
+    expect(answerNow()?.headline).toBe("Today's events aren't loaded yet");
+    expect(factOf({ answer: answerNow(), label: 'Calendar' })).toBe('Not read yet');
+    expect(answerNow()?.refresh?.isOfferedNow).toBe(true);
+
+    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
+
+    expect(listEvents).toHaveBeenCalledTimes(1);
+    expect(answerNow()?.headline).toBe('0 events today');
+    expect(answerNow()?.refresh?.isOfferedNow).toBeUndefined();
+  });
+
+  it('keeps the old answer with the reason when the calendar does not answer, then a retry works', async () => {
+    stubStoryInvoke({
+      calendar_list_events: () => {
+        throw new Error('calendar offline');
+      },
+    });
+    store.setState({ calendarSources: [MAC], calendarDay: null });
+    const ports = portsOf();
+    await say({ text: 'what do I have today', ports });
+    const before = answerNow();
+
+    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
+
+    expect(answerNow()).toBe(before);
+    expect(store.getState().voiceAnswerRefresh?.error).toBe("Couldn't refresh: calendar offline");
+
+    stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
+    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
+
+    expect(answerNow()?.headline).toBe('0 events today');
+    expect(store.getState().voiceAnswerRefresh).toBeNull();
+  });
+
+  it('offers no Refresh without a calendar to read', async () => {
+    store.setState({ calendarSources: [], calendarDay: null });
+
+    await say({ text: 'what do I have today' });
+
+    expect(answerNow()?.refresh).toBeNull();
+  });
+});

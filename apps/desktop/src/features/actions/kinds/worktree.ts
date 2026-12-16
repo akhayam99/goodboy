@@ -25,7 +25,7 @@ export type WorktreeFacts = {
   readonly onEditor: () => void;
   readonly onKeep: (params: WorktreeKeepParams) => void;
   readonly onStopKeeping: () => void;
-  readonly onRemove: (params: WorktreeRemoveParams) => void;
+  readonly onRemove: (params: WorktreeRemoveParams) => void | Promise<void>;
   readonly onLearn: () => void;
 };
 
@@ -103,10 +103,11 @@ export const WORKTREE_KIND: ObjectKindDefinition<WorktreeActionTarget, WorktreeF
           ? 'This folder is removed without a check for changes'
           : null,
       when: ({ facts }) => facts.removeIntent !== null,
-      run: ({ facts }) => {
-        if (facts.removeIntent !== null) {
-          facts.onRemove({ intent: facts.removeIntent });
+      run: async ({ facts }) => {
+        if (facts.removeIntent === null) {
+          return;
         }
+        await facts.onRemove({ intent: facts.removeIntent });
       },
     },
     {

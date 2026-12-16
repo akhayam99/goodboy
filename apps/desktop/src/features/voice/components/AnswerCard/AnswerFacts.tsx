@@ -12,7 +12,7 @@ export const AnswerFacts = ({ facts }: Props) => (
     {facts.map((fact) => (
       <div key={fact.label} className="contents">
         <dt className="text-meta text-muted-foreground">{fact.label}</dt>
-        <dd className="min-w-0 truncate text-ui text-foreground">{fact.value}</dd>
+        <dd className="line-clamp-2 min-w-0 text-ui text-foreground">{fact.value}</dd>
       </div>
     ))}
   </dl>

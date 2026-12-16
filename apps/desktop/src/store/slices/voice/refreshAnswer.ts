@@ -1,7 +1,9 @@
+import type { CalendarRange, SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { branchGithubOf } from '../github/branchGithubOf';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import type { AnswerRefresh } from '../../../features/commands/answer';
+import { listCalendarEvents } from '../../../features/calendar/listCalendarEvents';
 import { answerRefreshKeyOf } from './answerRefreshKeyOf';
 import { patchStep } from './patchStep';
 import { stepOf } from './stepOf';
@@ -18,19 +20,45 @@ type FetchParams = {
   readonly refresh: AnswerRefresh;
 };
 
-const fetchAgain = async ({ get, refresh }: FetchParams): Promise<void> => {
-  const { sessionId } = refresh;
-  if (refresh.kind === 'tracker') {
-    await get().refreshTrackerItems({ workspaceId: refresh.workspaceId });
-  }
-  if (sessionId === null) {
-    return;
-  }
+type SessionParams = {
+  readonly get: GetFn;
+  readonly sessionId: SessionId;
+};
+
+const refreshSessionPrOf = async ({ get, sessionId }: SessionParams): Promise<void> => {
   await get().refreshSessionPr(sessionId);
   await get().refreshSessionPrDetail(sessionId, { force: true });
   const error = branchGithubOf({ state: get(), sessionId })?.error ?? null;
   if (error !== null) {
     throw new Error(error);
+  }
+};
+
+type CalendarParams = {
+  readonly get: GetFn;
+  readonly range: CalendarRange;
+};
+
+const loadCalendarOf = async ({ get, range }: CalendarParams): Promise<void> => {
+  await get().loadCalendarEvents({ range, listEvents: listCalendarEvents });
+  const error = get().calendarEventsError;
+  if (error !== null) {
+    throw new Error(error);
+  }
+};
+
+const fetchAgain = async ({ get, refresh }: FetchParams): Promise<void> => {
+  const { workspaceId, sessionIds, calendar } = refresh;
+  const results = await Promise.allSettled([
+    ...(calendar === undefined ? [] : [loadCalendarOf({ get, range: calendar })]),
+    ...(workspaceId === null ? [] : [get().refreshTrackerItems({ workspaceId })]),
+    ...sessionIds.map((sessionId) => refreshSessionPrOf({ get, sessionId })),
+  ]);
+  const reasons: ReadonlyArray<unknown> = results.flatMap((result) =>
+    result.status === 'rejected' ? [result.reason] : [],
+  );
+  if (reasons.length > 0) {
+    throw reasons[0];
   }
 };
 

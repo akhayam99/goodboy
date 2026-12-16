@@ -1,4 +1,5 @@
 import type { Answer, AnswerFact, AnswerItem, AnswerRefresh, AnswerTarget } from '../answer';
+import type { TouchedId } from '../stepOutcome';
 
 type Params = {
   readonly headline: string;
@@ -8,6 +9,7 @@ type Params = {
   readonly items?: ReadonlyArray<AnswerItem>;
   readonly asOf?: number | null;
   readonly refresh?: AnswerRefresh | null;
+  readonly about?: ReadonlyArray<TouchedId>;
 };
 
 export const MAX_ANSWER_FACTS = 4;
@@ -22,6 +24,7 @@ export const answerOf = ({
   items = [],
   asOf = null,
   refresh = null,
+  about = [],
 }: Params): Answer => ({
   headline,
   facts: facts.filter((fact) => fact.value !== '').slice(0, MAX_ANSWER_FACTS),
@@ -29,4 +32,5 @@ export const answerOf = ({
   items: items.slice(0, MAX_ANSWER_ITEMS),
   asOf: asOf ?? now,
   refresh,
+  ...(about.length === 0 ? {} : { about }),
 });

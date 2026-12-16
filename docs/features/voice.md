@@ -8,7 +8,7 @@ Voice sits after Calendar in the left column, in the Go menu and in Search or ru
 
 - With nothing said yet, the page shows example phrases by area. Click one to put it in the box.
 - **See every command** lists what the voice can run, with the count in its name, and a search above the list. It stays under the box once you have said something.
-- **Earlier** keeps one row per phrase, newest first, with what happened and one action: **Undo**, **Retry** or none. A finished phrase says what cannot be undone. An undone phrase says what came back, such as **Theme restored**, and what stays. Each command brings its own words for this.
+- **Earlier** groups phrases by topic, newest first. Each topic opens under a line with its name: the summary Goodboy wrote, or the first phrase. The newest topic is open. Inside, one row per phrase, with what happened and one action: **Undo**, **Retry** or none. A finished phrase says what cannot be undone. An undone phrase says what came back, such as **Theme restored**, and what stays. Each command brings its own words for this.
 
 ### Hold to talk
 
@@ -44,7 +44,7 @@ A short phrase Goodboy knows, such as "open the calendar", runs at once with no 
 - The model gets your words, their language, the command list, the page you are on and the names of the sessions and agents on screen. It never gets the sound, your code or what a chat says.
 - It names things the way you said them. Goodboy finds what they mean, and asks when a name fits more than one thing.
 - When it cannot tell which command you meant, a short question shows under your phrase. When nothing fits, the line says no command matches.
-- When the model does not answer, the line says why. Press Enter in the box to try again.
+- When the model does not answer, the line says why. Press Enter in the box to try again. Goodboy never sends your words to another provider instead.
 
 ### Follow-up phrases
 
@@ -52,7 +52,7 @@ Goodboy remembers what you are talking about, so a follow-up can say "it" or "th
 
 - Each phrase that runs adds what it acted on to the conversation. Words like **it**, **that PR**, **quella card** or **la sua PR** mean the newest thing of that kind, then what is on screen.
 - A step whose target came from earlier says **(from earlier)**.
-- The head of the Voice page and the card show **Talking about** with the two newest things. **Clear** starts a new topic.
+- The head of the Voice page, the card and the answer card show **Talking about** with the two newest things. **New topic** starts over.
 - Say **new topic**, **forget that** or **nuovo argomento** to start over. After 30 minutes without a phrase, the next one starts a new topic too.
 - Spoken and typed phrases share one conversation per workspace. Goodboy keeps the last six phrases and a short summary of the ones before, written in the background by the **Voice commands** model.
 - The conversation stays on this Mac, with the 20 newest topics of each workspace. It goes only to the provider you chose for voice commands, with your next phrase.
@@ -63,17 +63,19 @@ Ask Goodboy about your work and it answers in one short card.
 
 - Ask "what are my open tasks", "what needs me", "is the open PR green" or "a che punto è la card degli appuntamenti".
 - Ask "what is running", "what do I have today", "how much did I spend" or "what changed".
-- The card starts with the answer in one sentence, such as "2 of 3 checks passed, 1 still running". Up to four facts sit under it, such as the review state or whether it can merge.
+- The card starts with the answer in one sentence, such as "New appointments card is in progress; its pull request is failing checks". Up to four facts sit under it, such as the review state or whether it can merge.
+- A green question gets yes or no. Yes needs at least one finished check and none failing or running. With no checks the card says **No checks reported**.
 - A list answer shows up to five rows. Click a row to open it. **Open** opens what the answer is about.
 - A question never asks you to confirm and has nothing to undo. It reads only what Goodboy already has on screen or fetched before.
-- When the data is a few minutes old, the card says **As of** with its age, and **Refresh** reads it again. When the refresh fails, the old answer stays with the reason.
+- When the data is a few minutes old, the card says **As of** with its age. **Refresh** reads it again from GitHub, your trackers or your calendar, on any page. When today is not read yet, Refresh shows at once. When nothing can be read again, there is no Refresh. When the refresh fails, the old answer stays with the tool that did not answer.
 - A name can be said in any language. Goodboy matches it against session, workflow and meeting titles, tracker tasks and pull requests, and asks which one when two fit. When nothing fits, it says so.
 - A task, its session and its pull request answer as one card: the stage, the pull request with its checks, and the next step.
-- The answer joins **Earlier** and the conversation, so "open it" opens what you just asked about.
+- The answer joins **Earlier** and the conversation with its sentence, and the task, session and pull request it names join **Talking about**. So "is its PR green" or "e la sua PR è verde?" answers for the task you just asked about.
 - **My open tasks** counts the sessions on the board and the tracker tasks assigned to you, one line per tool, newest first.
 - **What needs me** also lists the pull requests waiting on your review.
 - **Is the open PR green** also reads your own open pull request from Tasks.
-- Tracker data is what Tasks last fetched. A tool that was not read yet does not show.
+- Tracker data is what Tasks last fetched. A connected tool that was not read yet shows **Not read yet**, and Refresh reads it.
+- A typed status question, such as "a che punto è la card degli appuntamenti", puts **Ask Goodboy** first in the palette. A question about code, such as "where do we validate IBANs?", keeps **Ask in chat** first.
 
 ### Confirm and undo
 
@@ -112,8 +114,13 @@ This part is for contributors and agents who change the feature.
 - Coordinator prompt: `buildVoicePrompt` in `packages/core/src/voice/`, fed by `voiceCatalogOf` and `voiceScreenOf`. `parseVoiceAnswer` rejects an unknown command, an extra arg, a wrong kind or an id, `askVoiceCoordinator` retries once with the reason, then gives up as not understood. Tests: `parseVoiceAnswer.test.ts`, `askVoiceCoordinator.test.ts`, `buildVoicePrompt.test.ts`.
 - Eval: `__tests__/voice/eval/voice-eval.json` is the case set. `voiceEval.layerOne.test.ts`, `voiceEval.followup.test.ts` and `voiceEval.phrases.test.ts` run it on every pull request with no model. `voiceCoordinatorEval.live.test.ts` runs it through the real provider CLI on the cheap model with `pnpm voice:eval`, so CI skips it. It prints the pass rate, confirm intents planned without a confirm step and invented ids, and fails under 95 percent, with an unconfirmed confirm or with an invented id.
 - Conversation: the `voice_threads` table through `@goodboy/db/voice-thread`, held as `voiceThread` in the voice slice. `threadActions` has `loadVoiceThread`, `recordVoiceTurn` (answers use it too), `startVoiceTopic` and `foldVoiceThread`, run one after another, state set after the save. `notePlanTurn` adds a finished plan with refs from `ports.focusOf` (`focusRefsOfPlan`). `resolveObjectArg` reads `focusValueOf` after the plan's own outcomes and before the screen, and marks `fromEarlier`. `voiceContextOf` feeds `buildVoicePrompt`. `foldVoiceSummary` in core folds turns past six (latest only, a quiet warning on failure, retried on the next turn). `voice.newTopic` is a control. Tests: `voiceThread.sqlite.test.ts`, `TalkingAbout.sqlite.test.tsx`, `foldVoiceSummary.test.ts`.
-- Answers: `ask.*` commands in `features/commands/map/ask*.ts` (`askCommand`: risk read, undo none) return an `Answer` on the step outcome, built in `features/commands/answers/` from store data only (`pullRequestReadOf` over `checksRollup`, `boardByStageOf`, `needsYouOf`, `sumSessionCost`). The `thing` arg resolves through `resolveThingArg`, scoring the spoken words and the `gloss` arg. `AnswerCard` renders it in `PlanStepItem` and in `FloatAnswer` (the `answer` kind of `floatViewOf`). `refreshAnswer` refetches the PR with a latest-only claim and keeps the old answer on failure (`voiceAnswerRefresh`). `answerTargetsOf` gives the targets; the primary one is the step's `touched`, so it joins the focus. The palette puts **Ask Goodboy** first when `isAnswerablePhrase` finds an `ask.*` pattern. Tests: `voiceAsk.test.ts`, `matchFastLane.test.ts`, `voicePhrase.sqlite.test.tsx`, the `voice-answer-*` scenes.
-- Tracker answers: they read `trackerSources` in the taskArrivals slice. `useNoteTrackerFetches` in `useInboxRecords` writes a source when its read finishes. `workLinksOf` joins a task, its session and its pull request. `linkedWorkAnswerOf` and `nextStepOf` build the card. A `tracker` refresh runs `refreshTrackerItems`: `retryTaskFeed`, then it waits for every source. Tests: `voiceAskTracker.test.ts`, `trackerSources.test.ts`.
+- Topics: a topic that ends folds all its turns into its summary (`closeVoiceThread`), kept in `voiceTopics`. `topicGroupsOf` groups Earlier rows under `EarlierTopic`. Test: `EarlierList.test.tsx`.
+- One provider: voice model calls pass `isPinned` to `runHelperTask`, so they never route to another provider. Test: `voiceCoordinator.test.ts`.
+- Answers: `ask.*` commands in `features/commands/map/ask*.ts` (`askCommand`: risk read, undo none) return an `Answer` on the step outcome, built in `features/commands/answers/` from store data only (`pullRequestReadOf` over `checksRollup`, `boardByStageOf`, `needsYouOf`, `sumSessionCost`). The `thing` arg resolves through `resolveThingArg`, scoring the spoken words and the `gloss` arg. `AnswerCard` renders it in `PlanStepItem` and in `FloatAnswer` (the `answer` kind of `floatViewOf`). `answerTargetsOf` gives the targets; the primary one is the step's `touched`, so it joins the focus. The palette puts **Ask Goodboy** first when `isAnswerablePhrase` finds an `ask.*` pattern. Tests: `voiceAsk.test.ts`, `matchFastLane.test.ts`, `voicePhrase.sqlite.test.tsx`, the `voice-answer-*` scenes.
+- Answer words: headlines come from `statusHeadlineOf` and `prVerdictOf`. `linkedAboutOf` puts the task, PR and session on the step's `touched`, so they join the focus. `answerLineOf` stores the headline on the turn.
+- Answer refresh: `refreshAnswer` refetches each session PR (`refreshSessionPrOf`), the trackers and the calendar range of `todayAnswerOf` (`loadCalendarEvents`, which keeps the range Calendar holds) under one latest-only claim. It keeps the old answer on failure (`voiceAnswerRefresh`).
+- Tracker answers: they read `trackerSources` in the taskArrivals slice. `useNoteTrackerFetches` in `useInboxRecords` writes a source when its read finishes. `workLinksOf` joins a task, its session and its pull request. `linkedWorkAnswerOf` and `nextStepOf` build the card. Tests: `voiceAskTracker.test.ts`, `trackerSources.test.ts`.
+- Tracker refresh: `TrackerFeed` in `ShellBridges` keeps the feed fetching on every page. `trackerRefreshOf` offers a refresh only with a source or a connected binding (`connectedTrackersOf`). `refreshTrackerItems` runs `retryTaskFeed`, waits for every source and names the tool that failed. `unreadTrackerFactsOf` writes **Not read yet**.
 - Undo: `registerUndo` wraps the stack entry so ⌘Z and the row Undo both mark the step through `markStepsUndone`. A row whose undo id left the stack never falls back to its inverse in the same session.
 - History: the `voice_history` table, read and written only by `@goodboy/db/voice-history`, one row per phrase with its steps and their inverse calls. No audio is stored. See [voice commands](../architecture/voice-commands.md).
 - Tests: `VoicePage.sqlite.test.tsx`, `hearTranscript.sqlite.test.ts`, `voiceHistory.sqlite.test.ts`, `VoiceAnywhere.sqlite.test.tsx`, and the `voice-*` and `voice-anywhere-*` scenes in `MockScene/scenes/surfaces/voice/`.

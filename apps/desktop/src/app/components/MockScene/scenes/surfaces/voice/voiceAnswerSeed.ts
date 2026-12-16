@@ -69,9 +69,8 @@ const shapeOf = ({ variant }: VariantParams): Shape => {
       commandId: 'ask.status',
       describe: 'Status of New appointments card',
       answer: {
-        headline: 'In review: Waiting for review',
+        headline: 'New appointments card is in review; 1 check is still running',
         facts: [
-          { label: 'Session', value: 'New appointments card' },
           { label: 'Agents', value: 'None running' },
           { label: 'Pull request', value: '#318 · Open, 2 of 3 checks passed, 1 still running' },
           { label: 'Last activity', value: '8m ago' },
@@ -89,7 +88,9 @@ const shapeOf = ({ variant }: VariantParams): Shape => {
     commandId: 'ask.prChecks',
     describe: 'Checks of the open pull requests',
     answer: {
-      headline: isStale ? '2 of 3 checks passed, 1 still running' : '1 of 3 checks failing',
+      headline: isStale
+        ? 'Not yet: 2 of 3 checks passed on New appointments card, 1 still running'
+        : 'No: 1 of 3 checks failing on New appointments card',
       facts: [
         { label: 'Pull request', value: '#318 · Open' },
         ...(isStale ? [] : [{ label: 'Failing', value: 'lint' }]),
@@ -99,7 +100,7 @@ const shapeOf = ({ variant }: VariantParams): Shape => {
       target: prTarget,
       items: [],
       asOf: isStale ? now - 12 * MINUTE : now,
-      refresh: sessionId === null ? null : { kind: 'pullRequest', sessionId },
+      refresh: sessionId === null ? null : { workspaceId: null, sessionIds: [sessionId] },
     },
   };
 };

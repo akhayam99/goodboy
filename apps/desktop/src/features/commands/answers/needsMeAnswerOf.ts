@@ -12,6 +12,7 @@ import { trackerAsOfOf } from './trackerAsOfOf';
 import { trackerItemsOf } from './trackerItemsOf';
 import { trackerItemTargetOf } from './trackerItemTargetOf';
 import { trackerRefreshOf } from './trackerRefreshOf';
+import { unreadTrackerFactsOf } from './unreadTrackerFactsOf';
 
 type Params = {
   readonly state: AppStore;
@@ -45,9 +46,10 @@ export const needsMeAnswerOf = ({ state, now }: Params): Answer => {
     .sort((a, b) => Date.parse(b.record.updatedAt) - Date.parse(a.record.updatedAt));
   const asOf = trackerAsOfOf({ state });
   const refresh = trackerRefreshOf({ state });
+  const unread = unreadTrackerFactsOf({ state });
   const total = needs.moveCount + reviews.length;
   if (total === 0) {
-    return answerOf({ headline: 'Nothing needs you right now', now, asOf, refresh });
+    return answerOf({ headline: 'Nothing needs you right now', now, facts: unread, asOf, refresh });
   }
   const many = countNoun({ count: total, one: 'thing' });
   return answerOf({
@@ -61,7 +63,8 @@ export const needsMeAnswerOf = ({ state, now }: Params): Answer => {
       { label: 'Reviews for you', count: reviews.length },
     ]
       .filter((kind) => kind.count > 0)
-      .map((kind) => ({ label: kind.label, value: String(kind.count) })),
+      .map((kind) => ({ label: kind.label, value: String(kind.count) }))
+      .concat(unread),
     target: { kind: 'place', place: needs.moveCount === 0 ? 'inbox' : 'board' },
     items: [
       ...needs.moves.map((move) => ({

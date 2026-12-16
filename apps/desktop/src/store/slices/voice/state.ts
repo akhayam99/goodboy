@@ -54,6 +54,7 @@ export type VoiceState = {
   readonly voiceFloatId: string | null;
   readonly voiceAnswerRefresh: VoiceAnswerRefresh | null;
   readonly voiceThread: VoiceThreadRecord | null;
+  readonly voiceTopics: ReadonlyArray<VoiceThreadRecord>;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -66,4 +67,5 @@ export const voiceInitialState: VoiceState = {
   voiceFloatId: null,
   voiceAnswerRefresh: null,
   voiceThread: null,
+  voiceTopics: [],
 };

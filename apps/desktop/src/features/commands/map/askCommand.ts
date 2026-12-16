@@ -43,7 +43,10 @@ export const askCommand = <A>({
         const found = answer({ args: given, state: env.getState(), now: Date.now() });
         return {
           isOk: true,
-          touched: answerTargetsOf({ answer: found, isPrimaryOnly: true }),
+          touched: [
+            ...(found.about ?? []),
+            ...answerTargetsOf({ answer: found, isPrimaryOnly: true }),
+          ],
           answer: found,
         };
       },

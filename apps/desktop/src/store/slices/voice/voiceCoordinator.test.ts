@@ -9,10 +9,13 @@ vi.mock('../../../shared/lib/db', async () =>
   (await import('../../storyHarness')).dbLibModuleMock(),
 );
 
+import { getCapabilities } from '@goodboy/core/providers';
+import type { ProviderId } from '@goodboy/types';
 import { aSession, anAgent } from '@goodboy/types/testing';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
+import type { ProviderDisplayInfo } from '../../../features/providers/providers';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -48,6 +51,10 @@ type Reply = {
 type Gate = {
   readonly promise: Promise<void>;
   readonly open: () => void;
+};
+
+type ProviderParams = {
+  readonly id: ProviderId;
 };
 
 type PlanParams = {
@@ -88,6 +95,18 @@ const summarize = async ({ args }: AuxCall) => {
     exitCode: reply.exitCode ?? 0,
   };
 };
+
+const providerOf = ({ id }: ProviderParams): ProviderDisplayInfo => ({
+  id,
+  binary: id,
+  capabilities: getCapabilities({ id }),
+  connection: 'connected',
+  version: null,
+  identity: null,
+  label: id,
+  error: null,
+  docsUrl: '',
+});
 
 const planText = ({ command, spoken }: PlanParams): string =>
   JSON.stringify({ steps: [{ command, args: { sessionId: { spoken } } }] });
@@ -225,6 +244,18 @@ describe('the coordinator lane', () => {
 
     expect(heard()?.verdict).toBe('planned');
     expect(kit.log).toEqual([`mark:${B.id}`]);
+  });
+
+  it('keeps the words on the chosen provider when it fails, never trying another one', async () => {
+    store.setState({ providers: [providerOf({ id: 'anthropic' }), providerOf({ id: 'codex' })] });
+    replies.push({ exitCode: 1, stderr: 'You have hit your usage limit' });
+    replies.push({ text: planText({ command: 'test.mark', spoken: 'the webhook one' }) });
+
+    await say({ text: 'mark the webhook one please' });
+
+    expect(heard()?.verdict).toBe('failed');
+    expect(prompts.map((prompt) => prompt.providerId)).toEqual(['anthropic']);
+    expect(kit.log).toEqual([]);
   });
 
   it('asks before a confirm step from the model, and the spoken yes runs it without the model', async () => {

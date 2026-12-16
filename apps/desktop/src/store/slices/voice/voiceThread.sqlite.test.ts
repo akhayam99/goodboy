@@ -17,6 +17,8 @@ import type { PlanInputStep } from '../../../features/commands/plan';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 import { resolveSpokenArgs } from '../../../features/commands/resolve/resolveSpokenArgs';
 import { focusRefsOfPlan } from '../../../features/voice/thread/focusRefsOfPlan';
+import { githubPrRecordOf } from '../../../test/storyHarness/githubPrRecordOf';
+import { linearTaskOf } from '../../../test/storyHarness/linearTaskOf';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -250,6 +252,43 @@ describe('a new thread', () => {
     expect(thread()?.id).not.toBe(old?.id);
   });
 
+  it('folds the old topic into its summary in the background when a new topic starts', async () => {
+    await say({ text: 'mark the webhooks one' });
+    const old = thread();
+    replies.push({ text: 'Marked the webhooks session.' });
+
+    await say({ text: 'new topic' });
+
+    await vi.waitFor(async () => {
+      const closed = (await savedThreads()).find((row) => row.id === old?.id);
+      expect(closed?.summary).toBe('Marked the webhooks session.');
+    });
+    const closed = (await savedThreads()).find((row) => row.id === old?.id);
+    expect(closed?.turns).toEqual([]);
+    const topics = store.getState().voiceTopics;
+    expect(topics.map((topic) => topic.id).sort()).toEqual([thread()?.id, old?.id].sort());
+    expect(topics.find((topic) => topic.id === old?.id)?.summary).toBe(
+      'Marked the webhooks session.',
+    );
+  });
+
+  it('keeps the old topic turns when its fold fails and warns once', async () => {
+    await say({ text: 'mark the webhooks one' });
+    const old = thread();
+    replies.push({ text: '' });
+
+    await say({ text: 'new topic' });
+
+    await vi.waitFor(() =>
+      expect(store.getState().notifications.at(-1)?.title).toBe(
+        "Couldn't shorten the voice conversation",
+      ),
+    );
+    const kept = (await savedThreads()).find((row) => row.id === old?.id);
+    expect(kept?.turns).toHaveLength(1);
+    expect(kept?.summary).toBe('');
+  });
+
   it('picks up the saved thread after a restart', async () => {
     await say({ text: 'mark the webhooks one' });
     store.setState({ voiceThread: null });
@@ -307,6 +346,31 @@ describe('the summary', () => {
     expect(thread()?.turns).toHaveLength(6);
   });
 
+  it('warns once per topic while the provider is down, not on every turn', async () => {
+    await sayTurns({ count: 6 });
+    replies.push({ text: '' });
+    await sayTurns({ count: 1 });
+    await vi.waitFor(() => expect(foldCalls()).toHaveLength(1));
+    await vi.waitFor(() =>
+      expect(
+        store
+          .getState()
+          .notifications.filter((note) => note.title === "Couldn't shorten the voice conversation"),
+      ).toHaveLength(1),
+    );
+    replies.push({ text: '' });
+
+    await sayTurns({ count: 1 });
+
+    await vi.waitFor(() => expect(foldCalls()).toHaveLength(2));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(
+      store
+        .getState()
+        .notifications.filter((note) => note.title === "Couldn't shorten the voice conversation"),
+    ).toHaveLength(1);
+  });
+
   it('drops a late summary for a thread that was replaced meanwhile', async () => {
     await sayTurns({ count: 6 });
     replies.push({ text: '' });
@@ -349,5 +413,98 @@ describe('a failed save', () => {
         "Couldn't save the voice conversation",
       ),
     );
+  });
+});
+
+describe('a follow-up about tracker work', () => {
+  const OWNER_PHRASE = 'ma la card nuova degli appuntamenti a che stato è?';
+
+  const seedTracker = () => {
+    const at = Date.now();
+    store.getState().noteTrackerFetch({
+      workspaceId: NORTHWIND,
+      provider: 'linear',
+      records: [
+        linearTaskOf({
+          id: 'lin-42',
+          identifier: 'NW-42',
+          title: 'New appointments card',
+          updatedAt: '2026-12-15T12:00:00.000Z',
+        }),
+      ],
+      fetchedAt: at,
+    });
+    store.getState().noteTrackerFetch({
+      workspaceId: NORTHWIND,
+      provider: 'github',
+      records: [
+        githubPrRecordOf({
+          number: 57,
+          title: 'Show the new appointments card',
+          headBranch: 'nw/NW-42-appointments-card',
+          updatedAt: '2026-12-15T12:30:00.000Z',
+          checks: 'failure',
+        }),
+      ],
+      fetchedAt: at,
+    });
+  };
+
+  it('puts the task and its pull request on the focus, then answers its PR from earlier', async () => {
+    seedTracker();
+    ports = {
+      ...ports,
+      understand: async ({ text }) =>
+        text === OWNER_PHRASE
+          ? [
+              {
+                commandId: 'ask.status',
+                args: {
+                  thing: { spoken: 'la card nuova degli appuntamenti' },
+                  gloss: 'the new appointments card',
+                },
+              },
+            ]
+          : null,
+    };
+
+    await say({ text: OWNER_PHRASE });
+
+    expect(thread()?.focus.map((ref) => ref.kind)).toEqual(['task', 'pullRequest']);
+    expect(thread()?.focus[0]?.label).toBe('New appointments card');
+
+    await say({ text: 'e la sua PR è verde?' });
+
+    const step = store.getState().voicePlan?.steps[0];
+    expect(step?.commandId).toBe('ask.prChecks');
+    expect(step?.fromEarlier).toEqual(['pullRequest']);
+    const outcome = step?.outcome;
+    const answer = outcome !== null && outcome?.isOk === true ? outcome.answer : undefined;
+    expect(answer?.headline).toBe('No: checks failing on Show the new appointments card');
+  });
+
+  it('stores what the card answered on the turn, not what was asked', async () => {
+    seedTracker();
+    ports = {
+      ...ports,
+      understand: async ({ text }) =>
+        text === OWNER_PHRASE
+          ? [
+              {
+                commandId: 'ask.status',
+                args: { thing: { spoken: 'NW-42' } },
+              },
+            ]
+          : (PLANS[text] ?? null),
+    };
+
+    await say({ text: OWNER_PHRASE });
+    await say({ text: 'mark the webhooks one' });
+
+    const saved = (await savedThreads())[0];
+    expect(saved?.turns.map((turn) => turn.headline)).toEqual([
+      'New appointments card is in progress; its pull request is failing checks (pull request #57 · Open, checks failing)',
+      store.getState().voiceHistory[0]?.outcome,
+    ]);
   });
 });

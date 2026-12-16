@@ -13,6 +13,7 @@ import { answerOf } from './answerOf';
 import { openSessionsOf } from './openSessionsOf';
 import { trackerRefreshOf } from './trackerRefreshOf';
 import { trackerTasksOf, type DatedItem } from './trackerTasksOf';
+import { unreadTrackerFactsOf } from './unreadTrackerFactsOf';
 
 type Params = {
   readonly state: AppStore;
@@ -73,6 +74,7 @@ export const myTasksAnswerOf = ({ state, now }: Params): Answer => {
     },
     activityAt: Date.parse(session.updatedAt),
   }));
+  const unread = unreadTrackerFactsOf({ state });
   if (tracker.asOf === null) {
     return answerOf({
       headline:
@@ -81,11 +83,13 @@ export const myTasksAnswerOf = ({ state, now }: Params): Answer => {
           : `${countNoun({ count: open.length, one: 'open session' })} on the board`,
       now,
       facts: [
+        ...unread,
         ...counts,
         ...(newTasks === 0 ? [] : [{ label: 'New in Tasks', value: String(newTasks) }]),
       ],
       target: { kind: 'place', place: 'board' },
       items: boardItems.map(({ item }) => item),
+      refresh: trackerRefreshOf({ state }),
     });
   }
   const total = open.length + tracker.count;
@@ -93,7 +97,7 @@ export const myTasksAnswerOf = ({ state, now }: Params): Answer => {
     headline:
       total === 0 ? 'Nothing open for you' : `${countNoun({ count: total, one: 'open task' })}`,
     now,
-    facts: [{ label: 'Board', value: String(open.length) }, ...tracker.facts],
+    facts: [{ label: 'Board', value: String(open.length) }, ...tracker.facts, ...unread],
     target: { kind: 'place', place: tracker.count > 0 ? 'inbox' : 'board' },
     items: [...boardItems, ...tracker.items]
       .sort((a, b) => b.activityAt - a.activityAt)
