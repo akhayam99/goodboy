@@ -6,11 +6,11 @@ import type { Guide } from '../Guide';
 export const GLOSSARY_GUIDE = {
   path: SITE.guides.glossary,
   published: '2026-11-25',
-  updated: '2026-12-12',
-  title: 'Agentic coding glossary: terms and definitions',
+  updated: '2026-12-16',
+  title: 'Agentic coding definition and glossary of terms',
   navLabel: GUIDE_NAV.glossary,
   description:
-    'Plain definitions of agentic coding terms: session, worktree, branch, Lead, workflow, decision, limit and more, each linked to its guide and docs.',
+    'What agentic coding and coding agents mean, in plain words, plus short definitions of session, worktree, branch, Lead, workflow, decision and more.',
   summary: 'Short definitions of session, worktree, Lead, workflow, decision and more.',
   definition:
     'Agentic coding is building software by directing coding agents that read, edit and test code, while you set the goal, decide and review. The first list holds the general terms, and the second the words Goodboy uses on screen.',
@@ -324,6 +324,26 @@ export const GLOSSARY_GUIDE = {
       ],
     },
   ],
+  faq: {
+    heading: 'Common questions',
+    items: [
+      {
+        question: 'What is agentic coding?',
+        answer:
+          'Agentic coding is building software by directing coding agents that read, edit and test code on their own, while you set the goal, make the decisions and review the result before it merges.',
+      },
+      {
+        question: 'What is a coding agent?',
+        answer:
+          'A coding agent is an AI tool, such as Claude Code or Codex, that works in your repository: it reads files, edits code, runs commands and tests, and reports back. Unlike autocomplete, it carries a task through several steps.',
+      },
+      {
+        question: 'How is agentic coding different from vibe coding?',
+        answer:
+          'In vibe coding you accept what the model writes without reading it closely. In agentic coding you stay in charge: you give the goal, approve the plan and review the diff.',
+      },
+    ],
+  },
   cta: {
     heading: 'See the terms at work',
     lead: 'Install Goodboy and start a session. The board, the Lead and the worktrees are all there from the first goal.',
