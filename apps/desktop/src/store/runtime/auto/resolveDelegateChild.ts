@@ -9,6 +9,7 @@ import {
   roleFitOf,
   roleHasCapability,
   roleNarrowerMessage,
+  sameBriefRelaunchRefusalOf,
   isAutoSubstepRole,
   substepLinkOf,
   type AutoDelegationRole,
@@ -18,6 +19,7 @@ import {
 } from '@goodboy/core/auto';
 import {
   getPausedAutoDelegationOfQuestion,
+  listAutoDelegations,
   listSessionDecisions,
   type AutoDelegation,
   type AutoTree,
@@ -215,6 +217,22 @@ export const resolveDelegateChild = async ({
       code: 'role_narrower',
       message: roleNarrowerMessage({ fit, chosen: role }),
     });
+  }
+  if (revise === null && retry === null && continueWith === null && !isProposal) {
+    const earlier = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
+    const relaunch = sameBriefRelaunchRefusalOf({
+      role,
+      task: child.task,
+      earlier: earlier.map((row) => ({
+        role: row.role,
+        task: row.request['task'],
+        outcome: row.outcome,
+        reason: row.reason,
+      })),
+    });
+    if (relaunch !== null) {
+      return refuse({ slot, code: 'same_brief_relaunch', message: relaunch });
+    }
   }
   const userText =
     child.isUserAsked || child.model !== null ? await latestUserTextOf({ ctx, tree }) : null;

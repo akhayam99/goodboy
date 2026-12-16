@@ -246,6 +246,20 @@ that says in English it had no shell tool reads `no_shell` too
 and is worded by `delegationReasonTextOf`. The reroute is Auto's own next hand
 over, checked by the same refusal.
 
+A role that owes an artifact and wrote it, then returned with `needs` of
+`shell`, `writer` or a role, delivered its result with a note: the outcome is
+`completed` with reason `delivered_with_note`, never failed or blocked
+(`resolveDelegationOutcome`). The Lead reads that the artifact is the result and
+that only the gap goes to a role that can. A `user` or `decision` need still
+blocks.
+
+The same role on the same brief (same task, case and spacing aside) runs at most
+twice when it came back short: failed, blocked, timed out or done with a note.
+A third start, fresh or with `replaces`, is refused `same_brief_relaunch`, with
+the count and the last reason, and asks the Lead to change the brief or the role
+and say so in one line (`sameBriefRelaunchRefusalOf`). A continue, a revise and a
+proposal the user decides are not counted.
+
 ## Branch facts for a scout
 
 A scout may run `git log` or `gh pr view` itself, but facts read for it before it

@@ -448,6 +448,8 @@ A Lead goes on while your settings allow it, and stops when one of these happens
 - Three replies that leave the work where it was: "The Lead replied 3 times with no next step." with **Retry**.
 - With no spend limit set, six returns in 30 minutes: "Agents came back to the Lead 6 times in 30 minutes, so it paused to stop a loop. Retry gives it their results to decide again." with **Retry**.
 - An agent that keeps coming back, or a task handed over again and again, ends in **Needs you** with its reason.
+- An agent that wrote its plan or report and adds what it could not do reads done, with that note, never failed.
+- The Lead runs one kind of agent on one brief twice at most. A third try waits for a new brief or role, and the Lead says why in one line.
 - When the Lead can't decide its next step, it reads **Failed** with the reason and a **Retry**. A message you send retries too.
 
 An agent of a Lead has no time limit. One that shows no output for 30 minutes, with no tool still running, reads **Needs you**: "No output for 30 minutes." with **Retry**. An agent waiting on a question waits as long as you need.

@@ -1,7 +1,8 @@
 import type { AutoOutcome } from '@goodboy/db';
 import { isRecord } from '@goodboy/types/helpers';
 import { oneLine } from './oneLine';
-import type { ChildClosing, ChildCompletion, ChildReturn } from './closing';
+import type { ChildClosing, ChildCompletion, ChildNeeds, ChildReturn } from './closing';
+import { rolesWithCapabilityOf } from './roleCapabilities';
 import { storedEnvelopeOf } from './envelope';
 import { reportLinesOf } from './envelopeLines';
 import { checksTextOf } from './checks';
@@ -18,6 +19,9 @@ import type { AutoDelegationRole } from './roles';
 export const DELEGATION_RESULT_SCHEMA_VERSION = 1;
 export const DELEGATION_SUMMARY_CHARS = STEP_OUTPUT_EXCERPT_CHARS;
 export const NO_CLOSING_REASON = 'no_closing_envelope';
+export const DELIVERED_WITH_NOTE_REASON = 'delivered_with_note';
+
+const NOTE_NEEDS: ReadonlySet<string> = new Set(['shell', 'writer', 'role']);
 
 export type DelegationOutcome = AutoOutcome;
 
@@ -178,6 +182,11 @@ export const resolveDelegationOutcome = ({
       reason: completion === 'none' ? NO_CLOSING_REASON : 'report_missing',
     };
   }
+  const needs = closing?.returned?.needs ?? null;
+  const isDelivered = isArtifactExpected && artifactCount > 0 && artifactPersistence === 'ok';
+  if (completion === 'blocked' && isDelivered && needs !== null && NOTE_NEEDS.has(needs.kind)) {
+    return { outcome: 'completed', reason: DELIVERED_WITH_NOTE_REASON };
+  }
   if (completion === 'blocked') {
     return { outcome: 'blocked', reason: returnReasonOf({ closing, role }) };
   }
@@ -266,7 +275,7 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
       summarySource: summary === '' ? 'none' : params.summarySource,
       ...(envelope !== null && { envelope }),
     },
-    ...(resolved.outcome === 'blocked' &&
+    ...((resolved.outcome === 'blocked' || resolved.reason === DELIVERED_WITH_NOTE_REASON) &&
       params.closing?.returned != null && { returned: params.closing.returned }),
     verified: {
       changedFiles: params.changedFiles,
@@ -407,6 +416,27 @@ const remoteLineOf = ({ remote }: RemoteLineParams): string | null => {
   return null;
 };
 
+type NoteParams = {
+  readonly needs: ChildNeeds | null;
+};
+
+const noteRolesOf = ({ needs }: NoteParams): ReadonlyArray<string> => {
+  if (needs === null) {
+    return [];
+  }
+  if (needs.kind === 'role') {
+    return [needs.role];
+  }
+  const capability = needs.kind === 'writer' ? 'editFiles' : 'runChecks';
+  return rolesWithCapabilityOf({ capability });
+};
+
+const deliveredNoteLineOf = ({ needs }: NoteParams): string => {
+  const roles = noteRolesOf({ needs });
+  const to = roles.length === 0 ? 'the role that can' : `a role that can (${roles.join(', ')})`;
+  return `  it delivered its artifact with a note on what it could not do: the artifact is the result, not a failure. Use it, and send only the gap to ${to}, never this role again with the same task`;
+};
+
 export const renderDelegationResult = ({ result, label }: RenderResultParams): string => {
   const who =
     label === undefined
@@ -433,6 +463,9 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
   const request = result.returned?.request ?? null;
   if (request !== null && envelope === null) {
     lines.push(`  it asks: ${oneLine({ text: request })}`);
+  }
+  if (result.reason === DELIVERED_WITH_NOTE_REASON) {
+    lines.push(deliveredNoteLineOf({ needs }));
   }
   const need = result.reason === null ? undefined : REROUTE_NEED.get(result.reason);
   if (need !== undefined) {

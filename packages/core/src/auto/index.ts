@@ -73,6 +73,11 @@ export {
 
 export { isAdmissionPlanGateOn } from './isAdmissionPlanGateOn';
 export { startWaitOf, type StartWait } from './startWaitOf';
+export {
+  AUTO_SAME_BRIEF_RELAUNCHES,
+  sameBriefRelaunchRefusalOf,
+  type EarlierBrief,
+} from './sameBriefRelaunchRefusalOf';
 
 export {
   admissionChildRefusals,
