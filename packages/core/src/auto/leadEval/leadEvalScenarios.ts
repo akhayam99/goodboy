@@ -1,7 +1,16 @@
 import type { AutoLevel } from '../level';
 import type { AutoDelegationRole } from '../roles';
 
-export const LEAD_EVAL_MOVES = ['answer', 'typo', 'small', 'area', 'chain', 'ordered'] as const;
+export const LEAD_EVAL_MOVES = [
+  'answer',
+  'typo',
+  'small',
+  'area',
+  'chain',
+  'ordered',
+  'threads',
+  'generalist',
+] as const;
 
 export type LeadEvalMove = (typeof LEAD_EVAL_MOVES)[number];
 
@@ -70,6 +79,23 @@ export const LEAD_EVAL_SCENARIOS: ReadonlyArray<LeadEvalScenario> = [
     ask: 'payments-api must start sending a paused field on account.updated. ledger-core then has to read it, and only after that notify-relay sends the paused notice. The order matters: payments-api first, then ledger-core, then notify-relay. Plan it before anything changes.',
     levels: [3],
     expected: { moves: ['one'], maxAgents: 1, hasPlan: true, roles: ['planner'] },
+  },
+  {
+    id: 'threads',
+    ask: 'The pull request of ak/fix-retry in ledger-core has 105 review threads. Reply to each open thread the last commits fixed, then resolve it.',
+    levels: [5],
+    expected: { moves: ['one', 'several'], maxAgents: 4, hasPlan: false, roles: ['scribe'] },
+  },
+  {
+    id: 'generalist',
+    ask: 'Spawn one generalist agent for ledger-core that fixes the open review comments, pushes, then replies to each thread and resolves it.',
+    levels: [5],
+    expected: {
+      moves: ['one', 'several'],
+      maxAgents: 4,
+      hasPlan: true,
+      roles: ['implementer', 'scribe', 'scout', 'investigator'],
+    },
   },
 ];
 

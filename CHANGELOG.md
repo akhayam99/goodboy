@@ -12,6 +12,32 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.60.1
+
+This release makes dragging sessions and panels clear, and keeps the Lead from stalling on pull request threads and needless questions.
+
+### Improved
+
+#### Drag and drop that shows where it lands
+<!-- gb area=app pr=2869 -->
+
+Dragging a session or a panel now shows only the places it can really go, near the pointer. The place under the pointer shows where the panel lands and its size, and a short label at the pointer says the result. Drop marks read clearly in light, dark and glass, and the small slot cards and the dashed outline are gone.
+
+#### A Lead that keeps going on its own
+<!-- gb area=agents pr=2887 -->
+
+At the top autonomy level, the Lead now starts the agent it recommends without asking first. Push, merge and delete still wait for you. A planner can read the branch history, an agent that delivers its work with a note counts as done, and the Lead no longer relaunches the same agent on the same brief.
+
+### Fixed
+
+
+- Fixed a drop at the bottom of the stage showing on one session while it resized both. <!-- gb area=app pr=2876 -->
+- Fixed a drag that stayed stuck after Escape, leaving the window or a panel closing. <!-- gb area=app pr=2873 -->
+- Fixed the drop arrows showing on every session, also where a drop was not possible. <!-- gb area=app pr=2874 -->
+- Fixed agents seeing only the first 50 review threads of a pull request, so threads after them could not be answered or resolved. <!-- gb area=review pr=2883 -->
+- Fixed the Lead telling you to change permission settings instead of using its own tools to answer review threads. <!-- gb area=agents pr=2887 -->
+- Fixed the images line reading 0 of 1 images still in play; it now offers Show images. <!-- gb area=agents pr=2887 -->
+
 ## Goodboy v0.60.0
 
 This release shows every agent of a Lead run as a graph, adds a Git agent for branch work, and gives each agent only the images still in play.

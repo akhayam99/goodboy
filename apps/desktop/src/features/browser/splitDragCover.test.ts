@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SPLIT_DRAG_ATTRIBUTE } from '@goodboy/ui';
+import { createElement } from 'react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { paneDropRegistry, SPLIT_DRAG_ATTRIBUTE, usePaneDrag } from '@goodboy/ui';
 import { nextSessionId } from '@goodboy/types/testing';
 import {
   importStore,
@@ -33,6 +35,7 @@ const TAB: BrowserTab = {
   createdAt: 1,
   updatedAt: 1,
 };
+const SIDEBAR_RECT = { x: 0, y: 0, width: 800, height: 600 };
 const FRAMES = 30;
 const STEP_PX = 10;
 const START = { x: 720, y: 96, width: 720, height: 720 };
@@ -159,4 +162,85 @@ describe('a split drag over a native page', () => {
       });
     },
   );
+});
+
+const SidebarRow = () => {
+  const drag = usePaneDrag();
+  return createElement('button', {
+    type: 'button',
+    'data-testid': 'row',
+    onPointerDown: (event: Parameters<typeof drag.start>[0]['event']) =>
+      drag.start({ event, id: 'notify-relay', title: 'notify-relay' }),
+  });
+};
+
+const coveredByRowDrag = (): boolean => {
+  const view = placedView();
+  Object.defineProperty(view, 'getBoundingClientRect', {
+    configurable: true,
+    value: () => new DOMRect(START.x, START.y, START.width, START.height),
+  });
+  const overlays = createOverlayWatch();
+  const bounds = viewBoundsOf({ view, overlays, zoom: 1 });
+  overlays.stop();
+  return bounds === null;
+};
+
+const startRowDrag = () => {
+  const unregister = paneDropRegistry.register({
+    target: {
+      cells: () => [{ id: 'ledger-core', rect: SIDEBAR_RECT }],
+      stage: () => SIDEBAR_RECT,
+      judge: () => ({ isAllowed: true, label: 'Swap' }),
+      landing: () => null,
+      element: () => null,
+      onDrop: () => true,
+    },
+  });
+  const row = render(createElement(SidebarRow)).getByTestId('row');
+  fireEvent.pointerDown(row, { button: 0, clientX: 10, clientY: 10, pointerId: 1 });
+  fireEvent.pointerMove(window, { buttons: 1, clientX: 100, clientY: 100, pointerId: 1 });
+  return { row, unregister };
+};
+
+type EndParams = { readonly row: HTMLElement };
+
+type Ending = {
+  readonly name: string;
+  readonly end: (params: EndParams) => void;
+};
+
+const ENDINGS: ReadonlyArray<Ending> = [
+  {
+    name: 'Escape',
+    end: () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
+  },
+  { name: 'a blur', end: () => window.dispatchEvent(new Event('blur')) },
+  { name: 'a lost capture', end: ({ row }) => row.dispatchEvent(new Event('lostpointercapture')) },
+  { name: 'a cancel', end: () => fireEvent.pointerCancel(window, { pointerId: 1 }) },
+  { name: 'a release', end: () => fireEvent.pointerUp(window, { clientX: 100, pointerId: 1 }) },
+];
+
+describe('a pane drag from a sidebar row, a card or the stage over a native page', () => {
+  it('hides the page while it drags', () => {
+    const { unregister } = startRowDrag();
+
+    expect(document.body.getAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe('move');
+    expect(coveredByRowDrag()).toBe(true);
+    unregister();
+    cleanup();
+  });
+
+  it.each(ENDINGS)('shows the page again after $name', async ({ end }) => {
+    const { row, unregister } = startRowDrag();
+
+    await act(async () => {
+      end({ row });
+    });
+
+    expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
+    expect(coveredByRowDrag()).toBe(false);
+    unregister();
+    cleanup();
+  });
 });

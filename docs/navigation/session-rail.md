@@ -364,14 +364,38 @@ drops the outer sheet's fill, frame and shadow while it is inside. A single
 session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx`).
 
 - Limits: 400 px wide and 320 px high at least per cell, three in a row, two in a
-  column, four in all. A drop that breaks a limit is refused with a sentence.
+  column, four in all. A drop that breaks a limit is not offered.
 - Focus is `currentSessionId`: the focused cell is the leaf with that id. Tools
   (Terminal, Browser, Scripts, Ports, Ask) stay global edges and follow it.
-- Ways to open a session beside: drag a sidebar row, a Board card or a list row to
-  an edge of a cell (the middle is refused, the head of a cell swaps); **Open
-  beside** in the palette (`⌥↵`) and in every session menu; Option-click on a
-  sidebar row. **Move left, right, to the top, to the bottom**, **Maximize** and
+- Ways to open a session beside: drag a sidebar row, a Board card or a list row onto
+  a cell; **Open beside** in the palette (`⌥↵`) and in every session menu; Option-click
+  on a sidebar row. **Move left, right, to the top, to the bottom**, **Maximize** and
   **Close pane** are session actions too.
+- A drag shows only targets that commit. Each cell has five zones: four edge
+  bands (a quarter of the cell, 56 to 160 px) that split it, and the middle. The
+  gap between two cells is one target for both of them, a magnet of the gap plus
+  20 px each side that wins over the cell zones, so the right edge of one cell and
+  the left edge of the next are never two bars for one result. The middle shows a
+  row from the sidebar in place of the session in that cell, with Undo, and swaps
+  a cell that is already on the stage. A zone that would break a limit, or leave
+  the layout as it is, is not drawn. After the pointer rests 300 ms on such a place the chip
+  says why (`paneFitSentenceOf`), and it names the Terminal or the sidebar only when that one is
+  open in any dock column, a workspace terminal included (`stageFitHintsOf`, read from `selectGridTool`). The chip always says the result of the armed target, in the
+  session's title: "Right of {title}", "Over {title}", "Replace {title}", "Swap with {title}",
+  and "Between {A} and {B}" on the gap between two cells (`stageSideNameOf`, `stageJudgementOf`). The stage and the dock share one live region
+  (`DropLiveRegion`, `data-drop-live`) that says the same sentence. A session that closes during
+  a drag ends the drag with "{title} closed, move cancelled." in that region.
+- Only near targets are drawn: the bars of the cell under the pointer and the gaps
+  within 160 px, four at most, plus the landing. When three or fewer targets are
+  valid in the whole window, all of them show from the lift, and a keyboard lift
+  shows all. Zones are measured at the lift and the zone under the pointer holds
+  for 8 px before it changes; the middle holds only over the middle, so an edge
+  band of the same cell still arms. The armed bar gives way to the landing, and the
+  cells that made room go back to their exact size when the pointer leaves.
+- A drag ends with nothing written on Esc, a blur, a hidden window, a lost pointer capture,
+  a second pointer or a release outside the window (`onDragCancel` in `usePaneDrag`). A
+  resize, a closed cell or a changed stage freezes the targets again, and a dragged session
+  that closed ends the drag.
 - Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell and move the keyboard
   with it; `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
   restores, while the page and not a tool has the focus (`isStageFocused`).

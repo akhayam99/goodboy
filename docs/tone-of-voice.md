@@ -42,9 +42,8 @@ Six rules, held by the Lead prompt and by `leadVoice.test.ts`:
 4. Never write a field, block, code, id, card or setting name. Say the effect
    in the developer's words.
 5. A refusal or a limit is the Lead's to handle: it chooses again without
-   telling the user, and speaks only when the user must act, naming their
-   setting and the button ("Your setting asks before each push. Confirm it
-   above."). A low budget is not one of those: the app shows the control
+   telling the user, and never sends the user to settings or permissions. A
+   confirm the app asks for shows as its own card. A low budget is not one of those: the app shows the control
    ([limits.md](auto/limits.md#a-low-budget)), so the Lead never asks for a
    raise in words.
 6. Never say "can't" about yourself without the way forward in the same

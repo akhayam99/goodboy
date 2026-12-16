@@ -1,5 +1,7 @@
 import {
+  AUTO_HOST_ACTIONS_MAX,
   hostActionKeyOf,
+  hostActionsLeftOutOf,
   hostActionsOf,
   type HostAction,
   type HostActionOutcome,
@@ -56,9 +58,18 @@ export const scribeHostActionsOf = async ({
       askedBranches.push(action.name);
     }
   }
+  const leftOut = hostActionsLeftOutOf({ text: assistantText });
+  const lines = [
+    ...outcomes.map((outcome) => outcome.line),
+    ...(leftOut === 0
+      ? []
+      : [
+          `${leftOut} more marked actions were not published: at most ${AUTO_HOST_ACTIONS_MAX} run in one turn. Hand the rest to a ${role === 'git' ? 'git agent' : 'scribe'}`,
+        ]),
+  ];
   return {
     outcomes,
-    line: outcomes.length === 0 ? null : outcomes.map((outcome) => outcome.line).join('. '),
+    line: lines.length === 0 ? null : lines.join('. '),
     isFailed: outcomes.some(
       (outcome) => outcome.kind === 'failed' || outcome.kind === 'unsupported',
     ),

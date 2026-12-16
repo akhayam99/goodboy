@@ -1,3 +1,4 @@
+import { dockDistinctZonesOf } from './dockDistinctZonesOf';
 import type { DockDropZone } from './dockDropZonesOf';
 
 export type DockStepDirection = 'next' | 'previous';
@@ -8,7 +9,8 @@ type Params = {
   readonly direction: DockStepDirection;
 };
 
-export const dockZoneStepOf = ({ zones, hoverId, direction }: Params): string | null => {
+export const dockZoneStepOf = ({ zones: all, hoverId, direction }: Params): string | null => {
+  const zones = dockDistinctZonesOf({ zones: all, keepId: hoverId });
   if (zones.length === 0) {
     return null;
   }

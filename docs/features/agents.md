@@ -326,7 +326,7 @@ A review you ask for always starts, on the model you name. If that model can't r
 
 Work with parts gets a plan with a short approach and its steps, and each helper says which step it works on. The Lead can add, split or drop a step later, and each change is one line in the chat. A change that only drops steps keeps your approval, but an added or split step asks you again.
 
-The Lead writes in the first person, in at most three plain sentences. It handles a refusal or a limit itself, and it speaks up only when you must act, naming your setting and the button.
+The Lead writes in the first person, in at most three plain sentences. It handles a refusal or a limit itself and never sends you to settings or permissions. Asked for one agent that does everything, it says in one line that none does and splits the work by role.
 When a Lead message names an agent by its role, such as the implementer or the reviewer, the name is a chip with the role icon. A click opens that agent beside the chat. A role with two agents running, or two finished ones and none running, stays plain text.
 
 When there is something to make, the Lead hands the work to the narrowest role that fits:
@@ -420,7 +420,7 @@ The plan waits in the dock joined to the message field with **Approve and start 
 
 A message to the Lead takes the same files as the session chat, a PDF included, and the Lead reads them with your words.
 
-An image follows its work. A new agent gets the images that are still open, never the whole chat. Once a plan names an image, only the steps that name it get it. An image is done when an agent that changes files finished its work and said it acted on it, or when you mark it done. A run that stopped or failed, or an agent that only read the image, leaves it open. The dock says how many images are still in play: open it to mark one **done** or **reopen** it.
+An image follows its work. A new agent gets the images that are still open, never the whole chat. Once a plan names an image, only the steps that name it get it. An image is done when an agent that changes files finished its work and said it acted on it, or when you mark it done. A run that stopped or failed, or an agent that only read the image, leaves it open. The dock says how many images are still in play, and reads **Show images** once all are done: open it to mark one **done** or **reopen** it.
 
 A message you send while the Lead works waits in one list above the message box, in the order you sent it, until the Lead has read it. Each row reads:
 
@@ -446,8 +446,10 @@ A Lead goes on while your settings allow it, and stops when one of these happens
 - Its limit: "The run reached its limit." with **Raise limit**.
 - Its limit running low is not a stop: when a tenth or less is left, the chat ends with a card, **The budget is running low**, with the spent and left amounts, three steps such as **Raise budget by $25.00** and a box for another amount. The Lead no longer asks you for it in words.
 - Three replies that leave the work where it was: "The Lead replied 3 times with no next step." with **Retry**.
-- With no limit set, six returns in 30 minutes: "Agents came back to the Lead 6 times in 30 minutes with no limit set."
+- With no spend limit set, six returns in 30 minutes: "Agents came back to the Lead 6 times in 30 minutes, so it paused to stop a loop. Retry gives it their results to decide again." with **Retry**.
 - An agent that keeps coming back, or a task handed over again and again, ends in **Needs you** with its reason.
+- An agent that wrote its plan or report and adds what it could not do reads done, with that note, never failed.
+- The Lead runs one kind of agent on one brief twice at most. A third try waits for a new brief or role, and the Lead says why in one line.
 - When the Lead can't decide its next step, it reads **Failed** with the reason and a **Retry**. A message you send retries too.
 
 An agent of a Lead has no time limit. One that shows no output for 30 minutes, with no tool still running, reads **Needs you**: "No output for 30 minutes." with **Retry**. An agent waiting on a question waits as long as you need.

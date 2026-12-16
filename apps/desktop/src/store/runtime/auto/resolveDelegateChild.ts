@@ -9,6 +9,7 @@ import {
   roleFitOf,
   roleHasCapability,
   roleNarrowerMessage,
+  sameBriefRelaunchRefusalOf,
   isAutoSubstepRole,
   substepLinkOf,
   type AutoDelegationRole,
@@ -18,6 +19,7 @@ import {
 } from '@goodboy/core/auto';
 import {
   getPausedAutoDelegationOfQuestion,
+  listAutoDelegations,
   listSessionDecisions,
   type AutoDelegation,
   type AutoTree,
@@ -61,6 +63,8 @@ export type ResolveDelegateChildParams = Readonly<{
   continueWith?: AutoContinue | null;
   chainStep?: string | null;
   isBatchWithWriter?: boolean;
+  isProposal?: boolean;
+  isConfirmAsked?: boolean;
 }>;
 
 type RetryNoteParams = {
@@ -135,6 +139,8 @@ export const resolveDelegateChild = async ({
   continueWith = null,
   chainStep = null,
   isBatchWithWriter = false,
+  isProposal = false,
+  isConfirmAsked = false,
 }: ResolveDelegateChildParams): Promise<ResolvedDelegateChild> => {
   const revise =
     given.revises === null ? null : await reviseTargetOf({ ctx, tree, child: given, slot });
@@ -356,6 +362,25 @@ export const resolveDelegateChild = async ({
     return refuse({ slot, code: routing.code, message: routing.message });
   }
   const mount = picked.mount;
+  if (revise === null && retry === null && continueWith === null && !isProposal) {
+    const earlier = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
+    const relaunch = sameBriefRelaunchRefusalOf({
+      role,
+      task: child.task,
+      target: { mountId: mount.id, branch: mount.branch },
+      earlier: earlier.map((row) => ({
+        role: row.role,
+        task: row.request['task'],
+        target: { mountId: row.target['mountId'], branch: row.target['branch'] },
+        isFresh: row.retryOf === null && row.reviseOf === null && !('alternatives' in row.request),
+        outcome: row.outcome,
+        reason: row.reason,
+      })),
+    });
+    if (relaunch !== null) {
+      return refuse({ slot, code: 'same_brief_relaunch', message: relaunch });
+    }
+  }
   const childAgentId =
     revise === null
       ? (retry?.childAgentId ?? brandId<AgentId>({ value: ctx.ports.newId() }))
@@ -448,7 +473,8 @@ export const resolveDelegateChild = async ({
           ? null
           : { artifactId: revise.artifactId, expectedRevision: revise.expectedRevision },
       inputArtifacts: inputs.refs,
-      isConfirmForced: child.shouldConfirm || words?.isAmbiguous === true,
+      isConfirmForced:
+        (isProposal ? isConfirmAsked : child.shouldConfirm) || words?.isAmbiguous === true,
       retryOf: retry?.id ?? null,
       substep,
       deadlineAt: nowMs + AUTO_DELEGATION_DEADLINE_MINUTES * 60_000,

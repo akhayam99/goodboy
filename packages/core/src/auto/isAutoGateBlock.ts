@@ -19,6 +19,7 @@ const GATE_TEXTS: ReadonlyArray<string> = [
   LEGACY_GATE_TEXTS.noProgress,
   LEGACY_GATE_TEXTS.budget,
   LEGACY_GATE_TEXTS.returns,
+  LEGACY_GATE_TEXTS.returnsNoLimit,
   LEGACY_GATE_TEXTS.timeLimit,
 ];
 

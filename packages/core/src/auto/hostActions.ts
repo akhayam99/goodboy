@@ -64,11 +64,15 @@ const attrOf = ({ attrs, name }: AttrsParams): string => {
   return end < 0 ? '' : attrs.slice(from, end).trim();
 };
 
-export const hostActionsOf = ({ text }: TextParams): ReadonlyArray<HostAction> => {
+type ReadParams = TextParams & {
+  readonly max: number;
+};
+
+const readHostActions = ({ text, max }: ReadParams): ReadonlyArray<HostAction> => {
   const actions: HostAction[] = [];
   const unclosed = new Set<string>();
   let cursor = 0;
-  while (actions.length < AUTO_HOST_ACTIONS_MAX) {
+  while (actions.length < max) {
     const open = text.indexOf(OPEN, cursor);
     if (open < 0) {
       break;
@@ -110,6 +114,15 @@ export const hostActionsOf = ({ text }: TextParams): ReadonlyArray<HostAction> =
   }
   return actions;
 };
+
+export const hostActionsOf = ({ text }: TextParams): ReadonlyArray<HostAction> =>
+  readHostActions({ text, max: AUTO_HOST_ACTIONS_MAX });
+
+export const hostActionsLeftOutOf = ({ text }: TextParams): number =>
+  Math.max(
+    0,
+    readHostActions({ text, max: Number.POSITIVE_INFINITY }).length - AUTO_HOST_ACTIONS_MAX,
+  );
 
 const keyTargetOf = ({ action }: ActionParams): string => {
   if (action.kind === 'retarget') {

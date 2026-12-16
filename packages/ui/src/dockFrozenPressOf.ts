@@ -1,0 +1,42 @@
+import { dropMeasuredAtRest } from './dropRoom/dropRoomRest';
+import { dockDistinctZonesOf } from './dockDistinctZonesOf';
+import type { CanDropParams } from './dockDropZonesOf';
+import type { DockGridColumnBox } from './dockGridColumnBox';
+import type { DockGroups } from './dockLayoutAfterMove';
+import { dockPaneElementsOf, type DockPress } from './dockPressOf';
+import { dockPressZonesOf } from './dockPressZonesOf';
+import { dockRectOf } from './dockRectOf';
+
+type Params = {
+  readonly root: HTMLElement;
+  readonly grid: HTMLDivElement | null;
+  readonly press: DockPress;
+  readonly columns: ReadonlyArray<ReadonlyArray<string>>;
+  readonly groups: DockGroups;
+  readonly bottom: ReadonlyArray<string>;
+  readonly bottomHeight: number | null;
+  readonly boxes: ReadonlyArray<DockGridColumnBox>;
+  readonly canDrop: (params: CanDropParams) => boolean;
+  readonly boxesOf: (params: CanDropParams) => ReadonlyArray<DockGridColumnBox> | null;
+};
+
+const frozenPressOf = ({ grid, ...rest }: Params): DockPress => {
+  const { zones, dock } = dockPressZonesOf({ grid, ...rest });
+  const panes =
+    grid === null
+      ? []
+      : dockPaneElementsOf({ grid }).map((element) => ({
+          key: element.dataset.dockPane ?? '',
+          rect: dockRectOf({ element }),
+        }));
+  return {
+    ...rest.press,
+    isActive: true,
+    zones: rest.press.isKeyboard ? dockDistinctZonesOf({ zones, keepId: null }) : zones,
+    dock,
+    panes,
+  };
+};
+
+export const dockFrozenPressOf = ({ grid, ...rest }: Params): DockPress =>
+  dropMeasuredAtRest({ measure: () => frozenPressOf({ grid, ...rest }) });

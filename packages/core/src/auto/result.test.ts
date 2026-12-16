@@ -219,6 +219,43 @@ describe('the outcome of a delegation', () => {
     });
   });
 
+  it('reads a plan delivered with a note on what the role could not do as done, not failed', () => {
+    const plan = {
+      id: 'artifact-plan-1',
+      kind: 'plan',
+      title: 'Two stacked pull requests for ledger-core',
+      contentHash: 'abcdef0123456789',
+      revision: 1,
+      baseRevision: null,
+    } as const;
+    const caveat = (needs: string) =>
+      base({
+        role: 'planner',
+        changedFiles: [],
+        isArtifactExpected: true,
+        artifactPersistence: 'ok',
+        artifacts: [plan],
+        closing: closingOf(
+          `The plan is written. I could not read the commit list.\n<<step-done id="${ID}" status="returned" needs="${needs}">>`,
+        ),
+      });
+    for (const needs of ['shell', 'writer', 'role:implementer']) {
+      const result = buildDelegationResult(caveat(needs));
+      expect(result, needs).toMatchObject({ outcome: 'completed', reason: 'delivered_with_note' });
+      const rendered = renderDelegationResult({ result });
+      expect(rendered).toContain('the artifact is the result, not a failure');
+      expect(rendered).not.toContain('so the work did not run');
+    }
+    expect(buildDelegationResult(caveat('user'))).toMatchObject({ outcome: 'blocked' });
+    expect(
+      buildDelegationResult({
+        ...caveat('shell'),
+        artifacts: [],
+        artifactPersistence: 'not_written',
+      }),
+    ).toMatchObject({ outcome: 'failed' });
+  });
+
   it('forces a failure when an artifact the role owes could not be saved', () => {
     expect(
       buildDelegationResult(base({ isArtifactExpected: true, artifactPersistence: 'failed' })),

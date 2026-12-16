@@ -244,7 +244,7 @@ describe('closing the work of one child', () => {
     expect((await delegationOf(world)).reason).toBe('artifact_persistence_failed');
   });
 
-  it('keeps the report and the request of a scout that returned', async () => {
+  it('reads a scout that returned with its report as done with a note, and keeps its request', async () => {
     const world = await startWith(SCOUT);
     const turn = world.state.ports.childTurns[0];
     if (turn === undefined) {
@@ -259,8 +259,8 @@ describe('closing the work of one child', () => {
     });
 
     const delegation = await delegationOf(world);
-    expect(delegation.outcome).toBe('blocked');
-    expect(delegation.reason).toBe('no_shell');
+    expect(delegation.outcome).toBe('completed');
+    expect(delegation.reason).toBe('delivered_with_note');
     expect(delegation.result).toMatchObject({
       returned: {
         needs: { kind: 'shell' },
@@ -271,7 +271,8 @@ describe('closing the work of one child', () => {
     const told = world.state.ports.autoTurns[1]?.text ?? '';
     expect(told).toContain('artifact report-1 (report)');
     expect(told).toContain('it asks: Needs a shell to list the commits of payments-api.');
-    expect(told).toContain('a role that can run commands');
+    expect(told).toContain('the artifact is the result, not a failure');
+    expect(told).toContain('send only the gap to a role that can (implementer');
   });
 
   it('fails a scout that returned without a report as a lost report', async () => {

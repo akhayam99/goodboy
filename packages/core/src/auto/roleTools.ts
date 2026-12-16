@@ -34,6 +34,16 @@ const HISTORY_COMMITS_RE =
 const REBASE_WORDS_RE =
   /\brebas(?:e|ing)[ \t]+(?:the[ \t]+|this[ \t]+|your[ \t]+|my[ \t]+|it[ \t]+|them[ \t]+)?(?:branch|pr|pull request|commits?|onto|on top of|against|on)\b/i;
 
+const CLAUSE_START = String.raw`(?<=^|[.;:!?\n][ \t]{0,3}|\b(?:then|and)[ \t])`;
+const EDIT_FILES_RE = new RegExp(
+  `${CLAUSE_START}(?:edit|modify|patch|apply|implement)[ \t]+(?:(?:the|these|those|each|every|its|your|all)[ \t]+)?(?:[a-z-]+[ \t]+)?(?:files?|fix|fixes|change|changes|patch|code)\\b`,
+  'i',
+);
+const COMMIT_WORDS_RE = new RegExp(
+  `${CLAUSE_START}commit[ \t]+(?:the|your|it|them|these|those|all)\\b`,
+  'i',
+);
+
 const MISSING_SHELL_RE =
   /\bno (?:shell|bash|terminal)\b|\b(?:shell|bash|terminal) tool\b|\bcannot run (?:commands?|shell)\b|\b(?:did not|didn't|does not|doesn't|do not|don't) have (?:a )?(?:shell|bash)\b/i;
 
@@ -182,6 +192,8 @@ const COMMAND_MENTION_PATTERNS: ReadonlyArray<MentionPattern> = [
   { re: FORCE_PUSH_WORDS_RE, capability: 'pushBranch' },
   { re: HISTORY_COMMITS_RE, capability: 'commit' },
   { re: REBASE_WORDS_RE, capability: 'commit' },
+  { re: EDIT_FILES_RE, capability: 'editFiles' },
+  { re: COMMIT_WORDS_RE, capability: 'commit' },
   { re: LS_REMOTE_RE, capability: 'readCommands' },
   { re: COMMIT_RANGE_RE, capability: 'readCommands' },
   { re: GIT_OUTPUT_RE, capability: 'readCommands' },
@@ -267,12 +279,13 @@ const matchSentenceOf = ({ match }: MatchParams): string =>
 
 const CAPABILITY_HINT: Readonly<Partial<Record<AutoCapability, string>>> = {
   writeToHost:
-    ' A comment, a thread reply or a resolve is written by the scribe as a marked action, never by a shell command.',
+    ' A comment, a thread reply or a resolve is written by the scribe as a marked action, never by a shell command; the scribe reads the thread ids itself with the query tool.',
   retargetPullRequest:
     ' The git agent changes a pull request base with a marked action, never with gh.',
   deleteRemoteBranch:
     ' The git agent deletes a remote branch with a marked action the user allows, never with git push.',
   runChecks: ' Say in the task that the check is read only.',
+  editFiles: ' Or keep this role and brief it to read and say what to change.',
   readCommands:
     ' Commits, pull request, head commit, review thread and check facts of a branch need no command: a scout with "facts" naming the mounts has them read for it.',
 };
@@ -318,8 +331,8 @@ export const rerouteHintOf = ({ role, need = 'shell' }: RerouteParams): string =
   const runners = rolesWithCapabilityOf({ capability: 'runChecks' }).filter(
     (candidate) => candidate !== role,
   );
-  return `  it had no shell tool, so the work did not run. This is not the answer for the user: hand the same task once to a role that can run commands (${runners.join(', ')}), and say the check is read only. Pull request, head commit, check and branch facts go to a scout whose "facts" names the mounts, not to a writer.`;
+  return `  it had no shell tool, so the work did not run. This is not the answer for the user: hand the same task once to a role that can run commands (${runners.join(', ')}), and say the check is read only. Pull request, head commit, check and branch facts go to a scout whose "facts" names the mounts, not to a writer. Review thread ids, replies and resolves go to a scribe.`;
 };
 
 export const commandDeniedHintOf = (): string =>
-  '  the permissions of this run denied a command the task needed, and the same task on another agent is denied too. This is not the answer for the user: a push goes through "publish":"push" on the agent that made the change, a pull request through a scribe. Say so in the next brief and do not hand the same command to another writer.';
+  '  the permissions of this run denied a command the task needed, and the same task on another agent is denied too. This is not the answer for the user: a push goes through "publish":"push" on the agent that made the change, a pull request, a thread reply or a resolve through a scribe, which reads the review threads with the app\'s query tool. Say so in the next brief and do not hand the same command to another writer. Never ask the user to change a permission or a setting for it.';

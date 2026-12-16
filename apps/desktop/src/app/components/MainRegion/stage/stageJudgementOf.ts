@@ -6,7 +6,9 @@ import {
   type PaneNode,
   type PaneZone,
 } from '@goodboy/ui';
+import { treesAreEqual } from '../../../../store/slices/shellStage/treesAreEqual';
 import { stageEdgeTreeOf } from './stageEdgeTreeOf';
+import type { StageFitHints } from '../../../../store/slices/shellStage/stageFitHintsOf';
 import { stageSideNameOf } from './stageSideNameOf';
 
 type Params = {
@@ -15,6 +17,9 @@ type Params = {
   readonly draggedId: string;
   readonly isDraggedKnown: boolean;
   readonly zone: PaneZone;
+  readonly zoneTitle: string;
+  readonly twinTitle?: string | null;
+  readonly hints: StageFitHints;
   readonly width: number;
   readonly height: number;
 };
@@ -25,6 +30,9 @@ export const stageJudgementOf = ({
   draggedId,
   isDraggedKnown,
   zone,
+  zoneTitle,
+  twinTitle = null,
+  hints,
   width,
   height,
 }: Params): PaneJudgement => {
@@ -39,7 +47,10 @@ export const stageJudgementOf = ({
     if (zone.targetId === draggedId) {
       return { isAllowed: false, sentence: 'That session is already open here.' };
     }
-    return { isAllowed: true, label: isOnStage ? 'Swap places' : 'Show here' };
+    return {
+      isAllowed: true,
+      label: isOnStage ? `Swap with ${zoneTitle}` : `Replace ${zoneTitle}`,
+    };
   }
   if (zone.anchorId === draggedId) {
     return { isAllowed: false, sentence: 'That session is already open here.' };
@@ -53,9 +64,15 @@ export const stageJudgementOf = ({
   if (next === null) {
     return { isAllowed: false, sentence: 'That session is already open here.' };
   }
+  if (tree !== null && treesAreEqual({ first: tree, second: next })) {
+    return { isAllowed: false, sentence: 'That session is already open here.' };
+  }
   const fit = paneFitOf({ tree: next, width, height });
   if (fit !== 'fits') {
-    return { isAllowed: false, sentence: paneFitSentenceOf({ fit }) };
+    return { isAllowed: false, sentence: paneFitSentenceOf({ fit, ...hints }) };
   }
-  return { isAllowed: true, label: stageSideNameOf({ side: zone.side }) };
+  if (twinTitle !== null) {
+    return { isAllowed: true, label: `Between ${zoneTitle} and ${twinTitle}` };
+  }
+  return { isAllowed: true, label: stageSideNameOf({ side: zone.side, title: zoneTitle }) };
 };

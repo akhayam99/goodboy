@@ -1,37 +1,14 @@
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { cn } from '../cn';
-import { DropSlot } from '../dropRoom/DropSlot';
+import { DropChip } from '../dropRoom/DropChip';
+import { DropMarks } from '../dropRoom/DropMarks';
+import type { DropMarkShape } from '../dropRoom/dropMarkShape';
 import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
-import { DROP_CHIP_SURFACE } from '../dropChipSurface';
+import { useDropRefusalDwell } from '../dropRoom/useDropRefusalDwell';
+import { useDropSay } from '../dropRoom/useDropSay';
 import { paneDragStore } from './paneDragStore';
 import { paneDropRegistry } from './paneDropTarget';
 import { paneRoomsOf } from './paneRoomsOf';
-import type { PaneRect } from './paneTree';
-
-const INSET_PX = 5;
-
-type InsetParams = {
-  readonly rect: PaneRect;
-};
-
-const insetOf = ({ rect }: InsetParams): PaneRect => ({
-  x: rect.x + INSET_PX,
-  y: rect.y + INSET_PX,
-  width: Math.max(0, rect.width - INSET_PX * 2),
-  height: Math.max(0, rect.height - INSET_PX * 2),
-});
-
-type StyleParams = {
-  readonly rect: PaneRect;
-};
-
-const styleOf = ({ rect }: StyleParams) => ({
-  left: rect.x,
-  top: rect.y,
-  width: rect.width,
-  height: rect.height,
-});
 
 type FindParams = {
   readonly id: string;
@@ -57,81 +34,55 @@ export const PaneDropGhost = () => {
     isInstantRelease: wasDroppingRef.current,
     isHandedOff: view === null && paneDragStore.isHandedOff(),
   });
+  const zone = view?.zone ?? null;
+  const isRefused = zone !== null && view?.label === null;
+  const refusalKey =
+    zone === null || !isRefused
+      ? null
+      : zone.kind === 'swap'
+        ? zone.targetId
+        : `${zone.anchorId}:${zone.side}`;
+  const hasDwelt = useDropRefusalDwell({ key: refusalKey });
+  const sentence =
+    view === null ? null : isRefused ? (hasDwelt ? view.sentence : null) : view.label;
+  useDropSay({ text: view === null ? null : (sentence ?? view.title) });
   if (view === null) {
     return null;
   }
-  const { zone } = view;
-  const isRefused = zone !== null && view.label === null;
-  const message = view.label ?? view.sentence;
   const anchorId = zone === null ? null : zone.kind === 'swap' ? zone.targetId : zone.anchorId;
   const movedIds = new Set(rooms.map((room) => room.id));
   const landed = view.landing?.find((entry) => entry.id === view.id)?.rect ?? null;
-  const ghostRect = landed ?? zone?.rect ?? null;
-  const spots = view.spots.filter(
-    (spot) =>
-      !movedIds.has(spot.anchorId) &&
-      !(view.landing !== null && spot.anchorId === anchorId) &&
-      !(
-        zone !== null &&
-        spot.anchorId === anchorId &&
-        spot.side === (zone.kind === 'edge' ? zone.side : null)
-      ),
-  );
+  const armedId = zone === null || zone.kind === 'swap' ? null : `${zone.anchorId}:${zone.side}`;
+  const edges = view.marks.flatMap((mark): ReadonlyArray<DropMarkShape> => {
+    if (mark.bar === null || mark.zone.kind !== 'edge' || movedIds.has(mark.zone.anchorId)) {
+      return [];
+    }
+    if (mark.id === armedId && !isRefused) {
+      return [];
+    }
+    const isSibling =
+      !isRefused && !mark.isSeam && mark.zone.anchorId === anchorId && mark.id !== armedId;
+    return isSibling ? [] : [{ kind: 'edge', id: mark.id, side: mark.zone.side, rect: mark.bar }];
+  });
+  const marks: ReadonlyArray<DropMarkShape> = [
+    ...edges,
+    ...(zone === null || isRefused
+      ? []
+      : [
+          zone.kind === 'swap'
+            ? { kind: 'replace' as const, id: zone.targetId, rect: zone.rect }
+            : { kind: 'landing' as const, id: armedId ?? '', rect: landed ?? zone.rect },
+        ]),
+  ];
   return createPortal(
     <div data-pane-drop="" className="pointer-events-none fixed inset-0 z-drag">
-      {view.stage === null ? null : (
-        <div
-          data-pane-veil=""
-          style={styleOf({ rect: view.stage })}
-          className="absolute bg-hover"
-        />
-      )}
-      {spots.map((spot) => (
-        <DropSlot
-          key={`${spot.anchorId}:${spot.side ?? 'swap'}`}
-          rect={spot.rect}
-          side={spot.side}
-        />
-      ))}
-      {zone === null || ghostRect === null ? null : (
-        <div
-          data-pane-ghost={zone.kind}
-          data-pane-refused={isRefused ? '' : undefined}
-          style={styleOf({ rect: insetOf({ rect: ghostRect }) })}
-          className={cn(
-            'absolute flex items-center justify-center',
-            isRefused ? 'drop-zone' : 'drop-ghost',
-          )}
-        >
-          {message === null ? null : (
-            <div
-              data-pane-chip=""
-              className={cn(
-                DROP_CHIP_SURFACE,
-                'flex max-w-[80%] flex-col items-center gap-1 rounded-lg px-3 py-2 text-center',
-              )}
-            >
-              <span className="max-w-full truncate text-ui text-foreground">{view.title}</span>
-              <span className="text-meta text-muted-foreground">{message}</span>
-            </div>
-          )}
-        </div>
-      )}
-      {zone === null ? (
-        <div
-          data-pane-follow=""
-          style={{ left: view.x + 18, top: view.y + 34 }}
-          className={cn(
-            DROP_CHIP_SURFACE,
-            'absolute max-w-60 truncate rounded-lg px-3 py-1 text-meta text-foreground',
-          )}
-        >
-          {view.title}
-        </div>
-      ) : null}
-      <p data-pane-status="" role="status" aria-live="polite" className="sr-only">
-        {message ?? view.title}
-      </p>
+      <DropMarks marks={marks} armedId={armedId} />
+      <DropChip
+        x={view.x}
+        y={view.y}
+        title={view.title}
+        sentence={zone === null ? null : sentence}
+      />
     </div>,
     document.body,
   );

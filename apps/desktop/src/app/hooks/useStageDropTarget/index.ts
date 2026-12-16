@@ -2,6 +2,8 @@ import { useEffect, type RefObject } from 'react';
 import { paneDropRegistry } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
+import { stageFitHintsOf } from '../../../store/slices/shellStage/stageFitHintsOf';
+import { sessionTitle } from '../../../shared/utils/sessionTitle';
 import { selectStageTree } from '../../../shared/navigation/selectStageTree';
 import { dropOnStage } from '../../components/MainRegion/stage/dropOnStage';
 import { stageCellBoxesOf } from '../../components/MainRegion/stage/stageCellBoxesOf';
@@ -30,15 +32,21 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
               ? []
               : stageCellBoxesOf({ root, soloId: state.currentSessionId ?? '' });
           },
-          judge: ({ id, zone }) => {
+          judge: ({ id, zone, twinId }) => {
             const state = useAppStore.getState();
             const box = rootRef.current?.getBoundingClientRect();
+            const zoneId = zone.kind === 'swap' ? zone.targetId : zone.anchorId;
+            const zoneSession = sessionById(state.sessions, zoneId);
+            const twin = twinId === undefined ? undefined : sessionById(state.sessions, twinId);
             return stageJudgementOf({
               tree: selectStageTree({ state }),
               anchorId: state.currentSessionId,
               draggedId: id,
               isDraggedKnown: sessionById(state.sessions, id) !== undefined,
               zone,
+              zoneTitle: zoneSession === undefined ? '' : sessionTitle({ session: zoneSession }),
+              twinTitle: twin === undefined ? null : sessionTitle({ session: twin }),
+              hints: stageFitHintsOf({ state }),
               width: box?.width ?? 0,
               height: box?.height ?? 0,
             });
@@ -69,6 +77,17 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
                 candidate.getAttribute('data-pane-cell') === id ||
                 candidate.getAttribute('data-pane-solo') === id,
             ) ?? null,
+          isKnown: ({ id }) => sessionById(useAppStore.getState().sessions, id) !== undefined,
+          subscribe: ({ listener }) =>
+            useAppStore.subscribe((state, before) => {
+              if (
+                state.sessions !== before.sessions ||
+                state.shellStage !== before.shellStage ||
+                state.currentSessionId !== before.currentSessionId
+              ) {
+                listener();
+              }
+            }),
           onDrop: ({ id, zone }) => dropOnStage({ request: { id, zone } }),
         },
       }),

@@ -105,7 +105,7 @@ const ROLE_FIT_ROWS: ReadonlyArray<FitRow> = [
     scope: 'whole',
     seen: 'writes or opens the pull request',
     label: 'a scribe',
-    cue: 'Pull request title or body',
+    cue: 'Pull request text or review threads',
     triggers: [
       { steps: [PR_WORDS, new Set(['title', 'body', 'description', 'text'])] },
       { steps: [new Set(['title', 'body', 'description']), PR_WORDS] },
@@ -119,6 +119,21 @@ const ROLE_FIT_ROWS: ReadonlyArray<FitRow> = [
           new Set(['open', 'create', 'draft', 'raise']),
           new Set(['merge']),
           new Set(['request']),
+        ],
+      },
+    ],
+  },
+  {
+    role: 'scribe',
+    scope: 'lead',
+    seen: 'answers or resolves review threads',
+    label: 'a scribe',
+    triggers: [
+      {
+        isVerbLed: true,
+        steps: [
+          new Set(['reply', 'answer', 'respond', 'resolve', 'close']),
+          new Set(['thread', 'threads', 'comment', 'comments', 'review']),
         ],
       },
     ],

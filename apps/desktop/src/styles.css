@@ -95,6 +95,7 @@
   --color-selection: oklch(0.39 0.116 259);
 
   --color-primary-wash: oklch(0.212 0.04 259);
+  --color-landing-wash: oklch(0.278 0.019 259);
   --color-primary-subtle: oklch(0.29 0.065 259);
   --color-primary-edge: oklch(0.45 0.136 259);
   --color-primary-solid: oklch(0.52 0.2 259);
@@ -875,6 +876,7 @@ html[data-theme='light'] {
   --color-find-match: oklch(0.893 0.07 88);
   --color-find-current: oklch(0.8 0.105 82);
   --color-primary-wash: oklch(0.978 0.01 259);
+  --color-landing-wash: oklch(0.909 0.03 259);
   --color-primary-subtle: oklch(0.94 0.042 259);
   --color-primary-edge: oklch(0.8 0.1 259);
   --color-primary-solid: oklch(0.52 0.205 259);
@@ -1158,7 +1160,8 @@ html[data-theme='light'][data-material='glass'] {
     0 3px 10px -3px oklch(0.3 0.03 260 / 0.16);
   --material-blur: blur(18px) saturate(1.4) brightness(1.03);
   --material-floating: color-mix(in oklab, var(--color-floating) 80%, transparent);
-  --material-pane-rim: 0 0 0 0.5px oklch(0.25 0.03 264 / 0.11), 0 1px 2px oklch(0.25 0.03 264 / 0.05);
+  --material-pane-rim:
+    0 0 0 0.5px oklch(0.25 0.03 264 / 0.11), 0 1px 2px oklch(0.25 0.03 264 / 0.05);
   --material-pane-depth: 0 1px 2px oklch(0.25 0.03 264 / 0.05);
   --color-segment-active: oklch(0.215 0.012 264 / 0.09);
   --material-rim:
@@ -1645,24 +1648,54 @@ html[data-vibrancy][data-material='glass'] #root {
   }
 }
 
-@utility drop-ghost {
-  border-radius: calc(var(--radius-frame) + 4px);
-  background-color: color-mix(in oklab, var(--color-primary) 5%, transparent);
-  box-shadow:
-    inset 0 0 0 2px color-mix(in oklab, var(--color-primary) 62%, transparent),
-    0 0 0 1px var(--color-background);
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      opacity var(--duration-slide) var(--ease-enter),
-      left var(--duration-slide) var(--ease-enter),
-      top var(--duration-slide) var(--ease-enter),
-      width var(--duration-slide) var(--ease-enter),
-      height var(--duration-slide) var(--ease-enter);
-  }
+@utility drop-edge {
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--color-foreground) 56%, var(--color-background));
+  box-shadow: 0 0 0 1px var(--color-background);
   @media screen and (forced-colors: active) {
-    background-color: transparent;
+    background-color: CanvasText;
+    box-shadow: none;
+  }
+}
+
+@utility drop-edge-armed {
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-background);
+  @media screen and (forced-colors: active) {
+    background-color: Highlight;
+    box-shadow: none;
+  }
+}
+
+@utility drop-landing {
+  border-radius: var(--radius-frame);
+  background-color: var(--color-landing-wash);
+  box-shadow:
+    inset 0 0 0 2px var(--color-primary),
+    0 0 0 1px var(--color-background);
+  @media screen and (forced-colors: active) {
+    background-color: Canvas;
     box-shadow: none;
     border: 2px solid Highlight;
+  }
+}
+
+@utility drop-insert {
+  width: 2px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+  @media screen and (forced-colors: active) {
+    background-color: Highlight;
+  }
+}
+
+@utility drop-wash {
+  border-radius: var(--radius-frame) var(--radius-frame) 0 0;
+  background-color: color-mix(in oklab, var(--color-primary) 14%, transparent);
+  @media screen and (forced-colors: active) {
+    background-color: Canvas;
   }
 }
 

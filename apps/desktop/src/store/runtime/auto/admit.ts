@@ -51,6 +51,7 @@ export type AdmitChildInput = Readonly<{
   reviseOf: Readonly<{ artifactId: ArtifactId; expectedRevision: number }> | null;
   inputArtifacts: ReadonlyArray<Readonly<{ artifactId: ArtifactId; revision: number }>>;
   isConfirmForced: boolean;
+  isProposal?: boolean;
   deadlineAt: number;
   retryOf?: AutoDelegationId | null;
   substep?: AdmissionSubstep | null;
@@ -255,6 +256,7 @@ const buildStatements = ({ params, snapshot }: BuildStatementsParams): ReadonlyA
             permissions: snapshot.permissions,
             role: child.role,
             isConfirmForced: child.isConfirmForced,
+            isProposal: child.isProposal === true,
           }),
           retryOf: child.retryOf ?? null,
           reviseOf: revise === null ? null : revise.artifactId,
@@ -380,6 +382,7 @@ export const admitBatch = async (params: AdmitBatchParams): Promise<AdmitOutcome
           permissions: snapshot.permissions,
           role: child.role,
           isConfirmForced: child.isConfirmForced,
+          isProposal: child.isProposal === true,
         }),
       }));
       return {

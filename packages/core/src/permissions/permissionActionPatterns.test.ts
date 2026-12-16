@@ -23,6 +23,16 @@ describe('commandPrefix', () => {
     expect(commandPrefix({ command: 'git status; git push' })).toBe('git status');
   });
 
+  it("keeps the provider and the verb of the app's own query tool, so one verb is allowed at a time", () => {
+    expect(
+      commandPrefix({ command: '"$GOODBOY_BIN" query github pr-comments --number 7 --json' }),
+    ).toBe('"$GOODBOY_BIN" query github pr-comments');
+    expect(commandPrefix({ command: '$GOODBOY_BIN query github pr-thread-reply --body x' })).toBe(
+      '$GOODBOY_BIN query github pr-thread-reply',
+    );
+    expect(commandPrefix({ command: '"$GOODBOY_BIN" query --help' })).toBe('"$GOODBOY_BIN"');
+  });
+
   it('does not treat a flag as the subcommand', () => {
     expect(commandPrefix({ command: 'git -C repo status' })).toBe('git');
   });
@@ -119,6 +129,19 @@ describe('prefixRuleFor', () => {
     expect(rule.pattern).toEqual({ tool: 'Bash', argsMatcher: 'pnpm test *' });
     expect(rule.label).toBe('Always allow "pnpm test"');
     expect(rule.subject).toBe('"pnpm test"');
+  });
+
+  it('never doubles the quotes of a quoted command in the label', () => {
+    const rule = prefixRuleFor({
+      toolName: 'Bash',
+      input: { command: '"$GOODBOY_BIN" query github pr-comments --number 7' },
+    });
+    expect(rule.pattern).toEqual({
+      tool: 'Bash',
+      argsMatcher: '"$GOODBOY_BIN" query github pr-comments *',
+    });
+    expect(rule.label).toBe('Always allow "$GOODBOY_BIN query github pr-comments"');
+    expect(rule.label).not.toContain('""');
   });
 
   it('builds a bare-tool pattern for a file edit', () => {

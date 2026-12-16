@@ -73,14 +73,16 @@ const renderDock = () => {
     },
   };
   render(
-    <DrawerColumn
-      main={<p>Board</p>}
-      drawer={<Cell />}
-      dockGrid={spec}
-      frame="sheet"
-      ariaLabel="Side panel"
-      resizeLabel="Resize side panel"
-    />,
+    <>
+      <DrawerColumn
+        main={<p>Board</p>}
+        drawer={<Cell />}
+        dockGrid={spec}
+        frame="sheet"
+        ariaLabel="Side panel"
+        resizeLabel="Resize side panel"
+      />
+    </>,
   );
 };
 
@@ -131,7 +133,9 @@ describe('dragging a tool to the foot of the page', () => {
     await nextFrame();
     await nextFrame();
 
-    expect(document.querySelector('[data-dock-status]')?.textContent).toContain('Bottom');
+    expect(document.querySelector('[data-drop-live]')?.textContent).toContain(
+      'Under the whole page',
+    );
     expect(store.getState().drawerGrid.bottom).toBeUndefined();
 
     point({ type: 'pointerup', x: 450, y: 660 });
