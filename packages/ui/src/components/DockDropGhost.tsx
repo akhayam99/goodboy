@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { DockDragStore } from '../dockDragStore';
 import type { DockDropZone, DockRect } from '../dockDropZonesOf';
@@ -7,7 +7,10 @@ import { DropMarks } from '../dropRoom/DropMarks';
 import { dropQuietIdsOf } from '../dropRoom/dropQuietIdsOf';
 import { dropEdgeBarOf } from '../dropRoom/dropEdgeBarOf';
 import type { DropMarkShape } from '../dropRoom/dropMarkShape';
+import type { DropRoom } from '../dropRoom/dropRoomOf';
 import { useDockPaneRoom } from '../dropRoom/useDockPaneRoom';
+import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
+import { paneDropRegistry } from '../pane/paneDropTarget';
 import { useDropSay } from '../dropRoom/useDropSay';
 import type { PaneSide } from '../pane/paneTree';
 
@@ -51,6 +54,12 @@ const dockBarRectOf = ({ zone }: SideParams): DockRect | null => {
 const dragShapeOf = ({ zone }: SideParams): string =>
   zone.scope === 'stage' || zone.bar != null ? zone.id : JSON.stringify(zone.layout);
 
+type FindParams = {
+  readonly id: string;
+};
+
+const NO_ROOMS: ReadonlyArray<DropRoom> = [];
+
 const isFootRow = ({ zone }: SideParams): boolean =>
   zone.scope === 'foot' && zone.target.at === 'bottom';
 
@@ -65,6 +74,19 @@ export const DockDropGhost = ({ store }: Props) => {
     landing: isRoomless ? null : landing,
     side: hoveredSide,
     isInstantRelease: view === null,
+  });
+  const findCell = useCallback(
+    ({ id }: FindParams) => paneDropRegistry.current()?.element({ id }) ?? null,
+    [],
+  );
+  useDropMakeRoom({
+    rooms:
+      hoveredZone?.scope === 'stage' && landing !== null
+        ? (hoveredZone.rooms ?? NO_ROOMS)
+        : NO_ROOMS,
+    find: findCell,
+    isInstantRelease: view === null,
+    isHandedOff: false,
   });
   useDropSay({
     text: view === null || (view.isKeyboard && hoveredZone === null) ? null : view.status,

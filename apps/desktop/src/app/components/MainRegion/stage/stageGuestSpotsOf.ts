@@ -14,6 +14,7 @@ import {
 import type { StageFitHints } from '../../../../store/slices/shellStage/stageFitHintsOf';
 import { stageToolTreeOf } from '../../../../store/slices/shellStage/stageToolTreeOf';
 import { treesAreEqual } from '../../../../store/slices/shellStage/treesAreEqual';
+import { stageGuestRoomsOf } from './stageGuestRoomsOf';
 
 type NameParams = {
   readonly id: string;
@@ -106,11 +107,18 @@ export const stageGuestSpotsOf = ({
     if (zone.kind !== 'edge' || mark.bar === null) {
       return [];
     }
-    const placed = landing({ id: key, zone })?.find((entry) => entry.id === key)?.rect;
+    const landed = landing({ id: key, zone }) ?? [];
+    const placed = landed.find((entry) => entry.id === key)?.rect;
     if (placed === undefined) {
       return [];
     }
-    const base = { id: mark.id, anchorId: zone.anchorId, side: zone.side, landing: placed };
+    const base = {
+      id: mark.id,
+      anchorId: zone.anchorId,
+      side: zone.side,
+      landing: placed,
+      rooms: stageGuestRoomsOf({ cells: others, landed }),
+    };
     const seam = mark.isSeam ? seams.find((candidate) => candidate.zone === zone) : undefined;
     if (seam !== undefined) {
       const twin = nameOf({ id: seam.twin.anchorId });

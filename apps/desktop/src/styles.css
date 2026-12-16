@@ -1690,9 +1690,9 @@ html[data-vibrancy][data-material='glass'] #root {
 }
 
 @utility drop-wash {
-  background-color: var(--color-primary-wash);
+  background-color: color-mix(in oklab, var(--color-primary-solid) 16%, transparent);
   @media screen and (forced-colors: active) {
-    background-color: Canvas;
+    background-color: transparent;
   }
 }
 

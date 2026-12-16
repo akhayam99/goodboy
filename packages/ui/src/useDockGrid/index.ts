@@ -1,4 +1,4 @@
-import { dockGhostOf } from '../dockGhostOf';
+import { dockFoldedOf, dockGhostOf } from '../dockGhostOf';
 import { dockKeepsLoners } from '../dockKeepsLoners';
 import { dockLandingProbe, type DockLanding, type DockLandingInput } from '../dockLandingProbe';
 import { dockRectOf } from '../dockRectOf';
@@ -214,11 +214,16 @@ export const useDockGrid = ({
     if (element === null || moved === null) {
       return { isFitting: true, rect: null };
     }
-    const dock = dockRectOf({ element });
-    return {
-      isFitting: true,
-      rect: dockGhostOf({ boxes: moved, dock, key, groups, was: [] }).rect,
-    };
+    const ghost = dockGhostOf({
+      boxes: moved,
+      dock: dockRectOf({ element }),
+      key,
+      groups,
+      was: dockFoldedOf({ boxes: frame.columns, groups }),
+    });
+    return ghost.folds.length > 0
+      ? { isFitting: false, rect: null }
+      : { isFitting: true, rect: ghost.rect };
   };
   const landingRef = useRef(landingOf);
   landingRef.current = landingOf;
