@@ -48,6 +48,16 @@ order and the side it was split to (`right` or `down`); a width is saved under t
   version 3. Splitting is a one-way door in practice, because the older build saves the row
   again without the extra panels.
 
+- The extra panels draw as dock cells with their own strip. `terminalPanelView` (not saved) holds the
+  shell shown and the panel focused per key, so a tab click writes no row. `terminalPanelsOf` takes
+  the visible shell order (`known`), so an index in a join matches the strip.
+- A shell tab drags: along its strip it reorders with an insert line; out of the head by more than 12 px
+  it tears, and the right and bottom edges of the first Terminal cell split a new panel; over another
+  strip it joins. At three panels, or for the only shell of a panel, no edge is offered. The chip at
+  the pointer says the result (`@goodboy/ui/drop-marks`). Shift+Enter lifts a tab, the arrows choose a
+  target, Enter drops, Esc cancels. The shell menu and the palette split too (`Split shell right`,
+  `Split shell down`). The New button lives on the first panel only.
+
 ## The frame draws the whole grid
 
 `useShellRight` reads `shellPanelsOf` (the grid without the tool whose page is open,

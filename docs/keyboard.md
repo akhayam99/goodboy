@@ -57,6 +57,11 @@ registry binds a chord once per place, and a contextual handler that declines
 the way to go anywhere: every global new and go-to is an entry in Search or run, and the
 Shortcuts page says so once.
 
+## Moving a shell
+
+On a shell tab, Shift+Enter lifts it, the arrows choose a place in a strip or a panel edge, Enter
+drops and Esc cancels. The drop is one undoable operation, so ⌘Z puts the shell back.
+
 ## Undo
 
 **Not now** on a Next suggestion adds no chord of its own: it is an `undoable` operation, so the global `app.undo` (⌘Z) restores it in stack order, and it yields to text fields like every undo.
