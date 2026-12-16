@@ -1,9 +1,12 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { SESSION_ARCHIVE } from './sessionArchive';
+import { SESSION_ASK_ABOUT } from './sessionAskAbout';
+import { SESSION_CLEAR_LIMIT } from './sessionClearLimit';
 import { SESSION_CREATE } from './sessionCreate';
 import { SESSION_START } from './sessionStart';
 import { SESSION_OPEN } from './sessionOpen';
 import { SESSION_RENAME } from './sessionRename';
+import { SESSION_SET_LIMIT } from './sessionSetLimit';
 import { sessionActionCommand } from './sessionActionCommand';
 
 export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
@@ -12,6 +15,20 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   SESSION_OPEN,
   SESSION_RENAME,
   SESSION_ARCHIVE,
+  SESSION_SET_LIMIT,
+  SESSION_CLEAR_LIMIT,
+  SESSION_ASK_ABOUT,
+  sessionActionCommand({
+    actionId: 'session.writeFromWork',
+    verb: 'Draft the title and goal from the linked work of',
+    effect: 'write',
+    risk: 'act',
+    undo: 'none',
+    phrases: {
+      it: ['scrivi titolo e obiettivo dal lavoro collegato', 'prendi il goal dalla issue'],
+      en: ['write the title and goal from the linked work', 'take the goal from the issue'],
+    },
+  }),
   sessionActionCommand({
     actionId: 'session.pin',
     verb: 'Pin',

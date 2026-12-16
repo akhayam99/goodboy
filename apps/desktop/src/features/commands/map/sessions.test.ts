@@ -436,3 +436,126 @@ describe('session.create', () => {
     expect(startSessionFromDraft).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('session.setLimit and session.clearLimit', () => {
+  const budget = {
+    sessionId: other.id,
+    softCapUsd: 10,
+    onExceed: 'warn' as const,
+    warnRatio: 0.8,
+  };
+
+  it('shows the session and the amount, writes nothing before the yes, then sets exactly that session', async () => {
+    const setSessionBudget = vi.fn(async () => undefined);
+    store.setState({ setSessionBudget, sessionBudgets: { [other.id]: budget } });
+
+    const step = await runStep({
+      step: { commandId: 'session.setLimit', args: { session: other.id, amount: 20 } },
+    });
+
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Set the limit of Check webhook signatures to $20.00',
+    );
+    expect(setSessionBudget).not.toHaveBeenCalled();
+
+    await store
+      .getState()
+      .confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+
+    expect(setSessionBudget).toHaveBeenCalledExactlyOnceWith(other.id, 20, 'warn');
+  });
+
+  it('a cancel sets nothing, and a limit changed since the card fails', async () => {
+    const setSessionBudget = vi.fn(async () => undefined);
+    store.setState({ setSessionBudget, sessionBudgets: { [other.id]: budget } });
+    await runStep({
+      step: { commandId: 'session.setLimit', args: { session: other.id, amount: 20 } },
+    });
+    await store.getState().cancelPlan({ planId: store.getState().voicePlan?.id ?? '' });
+
+    await runStep({
+      step: { commandId: 'session.setLimit', args: { session: other.id, amount: 20 } },
+    });
+    store.setState({ sessionBudgets: { [other.id]: { ...budget, softCapUsd: 15 } } });
+    await store
+      .getState()
+      .confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+    expect(setSessionBudget).not.toHaveBeenCalled();
+  });
+
+  it('removes the limit of that session after the yes and refuses a session with no limit', async () => {
+    const clearSessionBudget = vi.fn(async () => undefined);
+    store.setState({ clearSessionBudget, sessionBudgets: { [other.id]: budget } });
+
+    const step = await runStep({
+      step: { commandId: 'session.clearLimit', args: { session: other.id } },
+    });
+
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Remove the $10.00 limit of Check webhook signatures',
+    );
+    expect(clearSessionBudget).not.toHaveBeenCalled();
+    await store
+      .getState()
+      .confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+    expect(clearSessionBudget).toHaveBeenCalledExactlyOnceWith(other.id);
+
+    const none = await runStep({
+      step: { commandId: 'session.clearLimit', args: { session: session.id } },
+    });
+    expect(none?.reason).toBe('This session has no limit.');
+  });
+
+  it('are confirm commands, as are session.ask and session.start', async () => {
+    const { riskOf } = await import('../riskOf');
+    const ids = ['session.setLimit', 'session.clearLimit', 'session.ask', 'session.start'];
+
+    expect(
+      ids.map((id) => {
+        const command = commandMap.find((candidate) => candidate.id === id);
+        return command === undefined ? null : riskOf({ command });
+      }),
+    ).toEqual(['confirm', 'confirm', 'confirm', 'confirm']);
+  });
+});
+
+describe('session.ask', () => {
+  it('shows the question, sends nothing before the yes, then asks about exactly that session', async () => {
+    const sendAskQuestion = vi.fn(async () => true);
+    store.setState({ sendAskQuestion });
+
+    const step = await runStep({
+      step: {
+        commandId: 'session.ask',
+        args: { session: other.id, question: ' why do the tests fail? ' },
+      },
+    });
+
+    expect(step?.pending?.kind === 'confirm' ? step.pending.text : '').toBe(
+      'Ask about Check webhook signatures: why do the tests fail?',
+    );
+    expect(sendAskQuestion).not.toHaveBeenCalled();
+
+    await store
+      .getState()
+      .confirmStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
+
+    expect(sendAskQuestion).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: other.id, question: 'why do the tests fail?' }),
+    );
+  });
+
+  it('a cancel sends nothing', async () => {
+    const sendAskQuestion = vi.fn(async () => true);
+    store.setState({ sendAskQuestion });
+    await runStep({
+      step: { commandId: 'session.ask', args: { session: other.id, question: 'why?' } },
+    });
+
+    await store.getState().cancelPlan({ planId: store.getState().voicePlan?.id ?? '' });
+
+    expect(sendAskQuestion).not.toHaveBeenCalled();
+  });
+});
