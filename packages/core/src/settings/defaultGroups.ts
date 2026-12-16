@@ -49,5 +49,6 @@ export const DEFAULT_GROUPS: DefaultGroups = {
     },
     { id: 'git', label: 'Git', members: ['rebase'] },
     { id: 'review-checks', label: 'Review', members: ['recheck'] },
+    { id: 'voice', label: 'Voice', members: ['voice_coordinator'] },
   ],
 };

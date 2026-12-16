@@ -3,7 +3,7 @@ import { useActionEnv } from '../../../actions/useActionEnv';
 import { COMMAND_MAP } from '../../../commands/map/commandMap';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
-import { literalResolveArgs } from '../../literalResolveArgs';
+import { resolveSpokenArgs } from '../../../commands/resolve/resolveSpokenArgs';
 import { seedUnderstand } from '../../seedUnderstand';
 
 export const useVoicePorts = (): VoicePorts => {
@@ -11,7 +11,7 @@ export const useVoicePorts = (): VoicePorts => {
   return useMemo(
     () => ({
       commands: COMMAND_MAP,
-      resolveArgs: literalResolveArgs,
+      resolveArgs: resolveSpokenArgs,
       understand: seedUnderstand,
       env,
       readScreen: () => ({ sessionId: useAppStore.getState().currentSessionId }),
