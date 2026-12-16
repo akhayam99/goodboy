@@ -67,7 +67,7 @@ Reach any screen without the mouse. **⌘K** opens a window where a few letters 
 
 ### Search or run
 
-Press **⌘K**, or click **Search or run** in the top bar, to act on what you're looking at. Inside a session it opens on **Next**, the step Goodboy would take now, then the actions that fit the session, ranked by how often you use them. Any text you type can also go to **Ask in chat** as a new question. Delete stays out of the default list, but typing its name finds it.
+Press **⌘K**, or click **Search or run** in the top bar, to act on what you're looking at. Inside a session it opens on **Next**, the step Goodboy would take now, then the actions that fit the session, ranked by how often you use them. Any text you type can also go to **Ask in chat** as a new question. When the text reads like a phrase, such as `open the settings`, a **Do it** row sends it to [Voice control](voice.md#from-any-page), and a question gets an **Ask** row. Delete stays out of the default list, but typing its name finds it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-command-palette-dark.webp">

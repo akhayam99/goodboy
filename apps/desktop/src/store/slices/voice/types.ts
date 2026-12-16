@@ -17,6 +17,7 @@ export type SubmitUtteranceParams = {
   readonly text: string;
   readonly language: string | null;
   readonly source: VoiceHistorySource;
+  readonly isFloating?: boolean;
   readonly ports: VoicePorts;
 };
 
