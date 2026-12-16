@@ -2,13 +2,7 @@
 
 import { useContext } from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import {
-  DockCellContext,
-  DrawerColumn,
-  DropLiveRegion,
-  DrawerFrame,
-  type DockGridSpec,
-} from '@goodboy/ui';
+import { DockCellContext, DrawerColumn, DrawerFrame, type DockGridSpec } from '@goodboy/ui';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { importStore, resetStoryStore, type StoryStore } from '../../../storyHarness';
 
@@ -88,7 +82,6 @@ const renderDock = () => {
         ariaLabel="Side panel"
         resizeLabel="Resize side panel"
       />
-      <DropLiveRegion />
     </>,
   );
 };

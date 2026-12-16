@@ -404,7 +404,6 @@ export { usePaneSize } from './pane/usePaneSize';
 export { paneGuttersOf, type PaneGutter } from './pane/paneGuttersOf';
 export { paneWeightsAfterDrag } from './pane/paneWeightsAfterDrag';
 export { PaneDropGhost } from './pane/PaneDropGhost';
-export { DropLiveRegion } from './dropRoom/DropLiveRegion';
 export { usePaneDrag } from './pane/usePaneDrag';
 export type { PaneDrag, PaneDragStartParams } from './pane/usePaneDrag';
 export { paneDropRegistry } from './pane/paneDropTarget';

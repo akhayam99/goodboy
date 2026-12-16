@@ -19,7 +19,7 @@ let current = '';
 let timer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<Listener>();
 
-const publish = ({ text }: Pick<SayParams, 'text'>): void => {
+const setLive = ({ text }: Pick<SayParams, 'text'>): void => {
   current = text;
   listeners.forEach((listener) => listener());
 };
@@ -31,11 +31,11 @@ export const dropLiveStore: DropLiveStore = {
       clearTimeout(timer);
       timer = null;
     }
-    publish({ text });
+    setLive({ text });
     if (ms !== undefined) {
       timer = setTimeout(() => {
         timer = null;
-        publish({ text: '' });
+        setLive({ text: '' });
       }, ms);
     }
   },

@@ -44,7 +44,7 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
               isDraggedKnown: sessionById(state.sessions, id) !== undefined,
               zone,
               zoneTitle: zoneSession === undefined ? '' : sessionTitle({ session: zoneSession }),
-              hints: stageFitHintsOf({ state }),
+              hints: stageFitHintsOf({ state, sessionId: state.currentSessionId }),
               width: box?.width ?? 0,
               height: box?.height ?? 0,
             });

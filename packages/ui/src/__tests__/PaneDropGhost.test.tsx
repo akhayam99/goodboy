@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PaneJudgement } from '../pane/paneDropTarget';
 import { DropLiveRegion } from '../dropRoom/DropLiveRegion';
 import { PaneDropGhost } from '../pane/PaneDropGhost';
@@ -66,6 +66,7 @@ const dropOnCell = async ({ onDrop }: DropParams) => {
 };
 
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   paneDragStore.set({ view: null });
 });
@@ -110,7 +111,8 @@ describe('PaneDropGhost', () => {
     unregister();
   });
 
-  it('says a refusal in the chip only after the pointer rests 300 ms', async () => {
+  it('says a refusal in the chip only after the pointer rests 300 ms', () => {
+    vi.useFakeTimers();
     const refusal: PaneJudgement = { isAllowed: false, sentence: 'Three sessions fit in a row.' };
     const unregister = paneDropRegistry.register({
       target: { ...targetOf({ onDrop: async () => true }), judge: () => refusal },
@@ -127,8 +129,8 @@ describe('PaneDropGhost', () => {
 
     expect(document.querySelector('[data-drop-chip]')?.textContent).not.toContain('Three sessions');
 
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 350));
+    act(() => {
+      vi.advanceTimersByTime(350);
     });
 
     expect(document.querySelector('[data-drop-chip]')?.textContent).toContain('Three sessions');

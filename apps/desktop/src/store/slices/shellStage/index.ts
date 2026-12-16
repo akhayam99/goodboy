@@ -130,7 +130,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
           sessionId,
           side,
           room,
-          hints: stageFitHintsOf({ state: get() }),
+          hints: stageFitHintsOf({ state: get(), sessionId: anchorId }),
           refusal,
         }),
       });

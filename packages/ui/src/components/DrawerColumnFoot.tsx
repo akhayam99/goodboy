@@ -3,6 +3,7 @@ import type { DockBottomSpec, DockGridSpec } from '../dockGridSpec';
 import type { DockMoves } from '../useDockMoves';
 import { DockBottom } from './DockBottom';
 import { DockDropGhost } from './DockDropGhost';
+import { DropLiveRegion } from '../dropRoom/DropLiveRegion';
 
 type Props = {
   readonly dockGrid: DockGridSpec | null;
@@ -37,6 +38,7 @@ export const DrawerColumnFoot = ({
         />
       )}
       {moves.drag.liftedKey === null ? null : <DockDropGhost store={moves.drag.store} />}
+      <DropLiveRegion />
     </>
   );
 };
