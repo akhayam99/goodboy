@@ -7,6 +7,7 @@ import { useOpenSession } from '../../../../shared/hooks/useOpenSession';
 import { TerminalTabMenu } from '../../../actions/TerminalTabMenu';
 import { ObjectMenuOrVerb } from '../../../actions/ObjectMenuOrVerb';
 import type { TerminalTabFacts } from '../../../actions/kinds/terminalTab';
+import type { TerminalSplit } from '../../terminalSplitOf';
 import type { TerminalWorktree } from '../../terminalWorktrees';
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
   readonly handoffSessionId: SessionId | null;
   readonly canOpenSession?: boolean;
   readonly isMenuOnly?: boolean;
+  readonly split?: TerminalSplit | null;
 };
 
 export const TerminalStripActions = ({
@@ -23,6 +25,7 @@ export const TerminalStripActions = ({
   handoffSessionId,
   canOpenSession = true,
   isMenuOnly = false,
+  split = null,
 }: Props) => {
   const openSession = useOpenSession();
   const handoff = useTerminalOutputHandoff({
@@ -33,7 +36,7 @@ export const TerminalStripActions = ({
   });
   const { path } = worktree;
   const sessionId = canOpenSession ? worktree.sessionId : null;
-  if (path === null && sessionId === null && !handoff.canHandOff) {
+  if (path === null && sessionId === null && !handoff.canHandOff && split === null) {
     return null;
   }
   const facts: TerminalTabFacts = {
@@ -45,6 +48,12 @@ export const TerminalStripActions = ({
         openSession({ sessionId });
       }
     },
+    ...(split !== null && {
+      split: {
+        onSplitRight: () => split.onSplit({ side: 'right' }),
+        onSplitDown: () => split.onSplit({ side: 'down' }),
+      },
+    }),
     ...(handoff.canHandOff && {
       sendOutput: {
         label: 'Send last output to the agent',

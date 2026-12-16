@@ -11,6 +11,7 @@ import {
 } from '../../../store/slices/drawer/state';
 import { NAMES } from '../../../shared/utils/names';
 import type { PaletteEntry, PaletteStep } from '../types';
+import { terminalPanelEntries } from './terminalPanelEntries';
 
 type Params = {
   readonly grid: DrawerGrid;
@@ -130,5 +131,5 @@ export const dockPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray<Pal
       },
     ];
   });
-  return [...places, ...moves];
+  return [...places, ...moves, ...terminalPanelEntries({ grid, sessionId })];
 };

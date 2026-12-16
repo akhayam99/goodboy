@@ -1,6 +1,7 @@
 import type { PaneRect } from '@goodboy/ui';
 import type { TerminalTabId } from '../../../shared/types/terminal';
-import { TERMINAL_PANEL_KEYS, type TerminalPanelKey } from '../../../store/slices/drawer/state';
+import type { TerminalPanelKey } from '../../../store/slices/drawer/state';
+import { canSplitTerminalPanel } from '../canSplitTerminalPanel';
 import type { TerminalShellDropTarget } from './terminalShellDropTarget';
 
 const HIT_HALF_WIDTH_PX = 30;
@@ -95,7 +96,8 @@ export const terminalShellTargetsOf = ({
   }
   const canLeave = home.tabs.length > 1 || home.panelKey !== 'terminal';
   const canTear =
-    home.tabs.length > 1 && strips.length < TERMINAL_PANEL_KEYS.length && cell !== null;
+    canSplitTerminalPanel({ panelCount: strips.length, shellCount: home.tabs.length }) &&
+    cell !== null;
   const joins = strips.flatMap((strip) =>
     stripTargetsOf({ strip, source: home.panelKey, shellId, canLeave }),
   );

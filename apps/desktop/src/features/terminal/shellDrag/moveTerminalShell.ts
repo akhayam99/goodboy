@@ -9,36 +9,31 @@ import {
 } from '../../../store/slices/drawer/state';
 import { terminalPanelsOf } from '../../../store/slices/drawer/terminalPanels/terminalPanelsOf';
 import { showTerminalTab } from '../showTerminalTab';
-import type { TerminalShellDropTarget } from './terminalShellDropTarget';
+import type { TerminalShellMove } from './terminalShellMove';
 
 type Params = {
   readonly tab: TerminalTab;
   readonly from: TerminalPanelKey;
-  readonly target: TerminalShellDropTarget;
+  readonly move: TerminalShellMove;
   readonly known: ReadonlyArray<TerminalTabId>;
 };
 
-type DropSentenceParams = {
+type SentenceParams = {
   readonly title: string;
   readonly from: TerminalPanelKey;
-  readonly target: TerminalShellDropTarget;
+  readonly move: TerminalShellMove;
 };
 
-const dropSentenceOf = ({ title, from, target }: DropSentenceParams): string => {
-  if (target.kind === 'edge') {
-    return `${title} moved to a new Terminal panel ${target.side === 'right' ? 'on the right' : 'below'}. Command Z to undo.`;
+const dropSentenceOf = ({ title, from, move }: SentenceParams): string => {
+  if (move.kind === 'split') {
+    return `${title} moved to a new Terminal panel ${move.side === 'right' ? 'on the right' : 'below'}. Command Z to undo.`;
   }
-  return target.panelKey === from
-    ? `${title} moved to position ${target.index + 1}.`
+  return move.panelKey === from
+    ? `${title} moved to position ${move.index + 1}.`
     : `${title} moved to another Terminal panel. Command Z to undo.`;
 };
 
-export const commitTerminalShellDrop = async ({
-  tab,
-  from,
-  target,
-  known,
-}: Params): Promise<boolean> => {
+export const moveTerminalShell = async ({ tab, from, move, known }: Params): Promise<boolean> => {
   const state = useAppStore.getState();
   const { currentSessionId: sessionId } = state;
   const workspaceId =
@@ -51,22 +46,22 @@ export const commitTerminalShellDrop = async ({
   const free = TERMINAL_PANEL_KEYS.find(
     (key) => !terminalPanelsOf({ grid, known }).some((panel) => panel.key === key),
   );
-  const destination = target.kind === 'strip' ? target.panelKey : free;
+  const destination = move.kind === 'join' ? move.panelKey : free;
   const isCommitted =
-    target.kind === 'strip'
+    move.kind === 'join'
       ? await state.joinTerminalShell({
           workspaceId,
           sessionId,
           shellId: tab.id,
-          panelKey: target.panelKey,
-          index: target.index,
+          panelKey: move.panelKey,
+          index: move.index,
           known,
         })
       : await state.splitTerminalShell({
           workspaceId,
           sessionId,
           shellId: tab.id,
-          side: target.side,
+          side: move.side,
           known,
         });
   if (!isCommitted || destination === undefined) {
@@ -74,11 +69,11 @@ export const commitTerminalShellDrop = async ({
   }
   if (destination === 'terminal') {
     showTerminalTab({ tab });
-    announce({ message: dropSentenceOf({ title: tab.title, from, target }) });
+    announce({ message: dropSentenceOf({ title: tab.title, from, move }) });
     return true;
   }
   useAppStore.getState().selectTerminalPanelShell({ panelKey: destination, shellId: tab.id });
   useAppStore.getState().focusTerminalPanel({ panelKey: destination });
-  announce({ message: dropSentenceOf({ title: tab.title, from, target }) });
+  announce({ message: dropSentenceOf({ title: tab.title, from, move }) });
   return true;
 };

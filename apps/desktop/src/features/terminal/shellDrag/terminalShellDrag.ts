@@ -3,7 +3,7 @@ import { registerEscapeLayer, type PaneRect } from '@goodboy/ui';
 import { announce } from '../../../shared/lib/announcer';
 import type { TerminalTab, TerminalTabId } from '../../../shared/types/terminal';
 import type { TerminalPanelKey } from '../../../store/slices/drawer/state';
-import { commitTerminalShellDrop } from './commitTerminalShellDrop';
+import { moveTerminalShell } from './moveTerminalShell';
 import { terminalShellDragStore, type TerminalShellDragView } from './terminalShellDragStore';
 import type { TerminalShellDropTarget } from './terminalShellDropTarget';
 import { terminalShellGeometryOf } from './terminalShellGeometryOf';
@@ -144,10 +144,14 @@ const dropShell = (): void => {
     return;
   }
   endDrag();
-  void commitTerminalShellDrop({
+  const { hover } = view;
+  void moveTerminalShell({
     tab: view.tab,
     from: view.panelKey,
-    target: view.hover,
+    move:
+      hover.kind === 'edge'
+        ? { kind: 'split', side: hover.side }
+        : { kind: 'join', panelKey: hover.panelKey, index: hover.index },
     known: source.known,
   }).then((isCommitted) => {
     if (isCommitted && view.isKeyboard) {

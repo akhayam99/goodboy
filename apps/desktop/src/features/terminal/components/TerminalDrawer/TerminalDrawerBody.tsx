@@ -17,6 +17,7 @@ import {
 import { dockTerminalsOf } from '../../dockTerminalsOf';
 import { useTerminalDockShortcuts } from '../../hooks/useTerminalDockShortcuts';
 import { showSelectedTerminal } from '../../showSelectedTerminal';
+import { useTerminalSplit } from '../../hooks/useTerminalSplit';
 import { useTerminalRunWatch } from '../../hooks/useTerminalRunWatch';
 import { useTerminalStudioModel } from '../../hooks/useTerminalStudioModel';
 import { openSessionFolderTerminal } from '../../openSessionFolderTerminal';
@@ -98,6 +99,7 @@ export const TerminalDrawerBody = ({
 
   const closeArm = useTerminalCloseArm();
   const dockTerminals = useMemo(() => dockTerminalsOf({ groups }), [groups]);
+  const split = useTerminalSplit({ tab: selected, terminals: dockTerminals });
   useTerminalDockShortcuts({
     terminals: dockTerminals,
     selectedId: selected?.id ?? null,
@@ -201,6 +203,7 @@ export const TerminalDrawerBody = ({
             handoffSessionId={shellSessionId}
             canOpenSession={false}
             isMenuOnly
+            split={split}
           />
         }
         onClose={onClose}
