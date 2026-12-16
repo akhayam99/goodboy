@@ -132,7 +132,7 @@ export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Prop
         </span>
       ) : null}
       {draft.trim() === '' ? null : (
-        <Tooltip content={NAMES.sendPhrase} shortcut="Enter">
+        <Tooltip content={NAMES.sendPhrase}>
           <Button variant="quiet" size="sm" aria-label={NAMES.sendPhrase} onClick={onSend}>
             <Send aria-hidden />
           </Button>

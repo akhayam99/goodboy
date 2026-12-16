@@ -12,7 +12,7 @@ import type { WorktreeTrack, WorktreeVerdict } from '../../../track/tracksOfWork
 import { folderWhyLine } from '../../storageCopy';
 import { worktreeStateLabel } from '../../worktreeStateLabel';
 import { FolderNode } from '../StoragePage/FolderNode';
-import type { RemoveIntent } from '../StoragePage/folderRemoveCopyOf';
+import type { RemoveIntent } from '../../folderRemoveCopyOf';
 import { RowRemoveConfirm } from './RowRemoveConfirm';
 
 type Props = {

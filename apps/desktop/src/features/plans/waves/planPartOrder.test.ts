@@ -9,7 +9,7 @@ import {
   type PlanWithCount,
   type SessionId,
 } from '@goodboy/types';
-import { planPartRows } from '../components/PlanParts/planPartRows';
+import { planPartRows } from '../planPartRows';
 import { planPartOrder } from './planPartOrder';
 import { planPartsLine } from './planPartsLine';
 import { waveLabel } from './waveLabel';

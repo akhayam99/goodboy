@@ -1,6 +1,6 @@
-import { useAppStore } from '../../../store';
-import { captureLocation } from '../../../store/slices/navigation/captureLocation';
-import { studioUpSlot } from '../../../shared/components/StudioShell/studioUpSlot';
+import { useAppStore } from '../../store';
+import { captureLocation } from '../../store/slices/navigation/captureLocation';
+import { studioUpSlot } from '../components/StudioShell/studioUpSlot';
 
 type Params = Record<never, never>;
 

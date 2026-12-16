@@ -5,7 +5,7 @@ import { useAppStore } from '../../../../../../../store/store';
 
 import type { ProviderDisplayInfo } from '../../../../../providers';
 import type { ConnectionTestResult } from '../../../../../../../store/slices/providers/types';
-import { canTestConnection } from './canTestConnection';
+import { canTestConnection } from '../../../../../canTestConnection';
 
 type SentenceParams = {
   readonly label: string;

@@ -5,7 +5,7 @@ import { AnchoredConfirm } from '../../../../shared/components/AnchoredConfirm';
 import { useAppStore } from '../../../../store';
 import type { StorageFolder } from '../../../../store/slices/storage/types';
 import { ICON_SIZE } from '@goodboy/ui';
-import { folderRemoveCopyOf, type RemoveIntent } from './folderRemoveCopyOf';
+import { folderRemoveCopyOf, type RemoveIntent } from '../../folderRemoveCopyOf';
 
 type Props = {
   readonly folder: StorageFolder;

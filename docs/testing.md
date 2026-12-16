@@ -182,7 +182,7 @@ To re-record, run `node scripts/lead-eval-dump.mjs <dir>`: it writes `<case>.sys
 
 ## The voice eval has two layers
 
-`apps/desktop/src/__tests__/voice/eval/voice-eval.json` is the one source of the voice cases: the phrase, the language, the screen, the plan the voice must make and the risk. Every case uses mock names. A new command of the voice map brings one Italian and one English phrase to it, and `voiceEval.phrases.test.ts` fails without them.
+`apps/desktop/src/__tests__/voice/eval/fixtures/voice-eval.json` is the one source of the voice cases: the phrase, the language, the screen, the plan the voice must make and the risk. Every case uses mock names. A new command of the voice map brings one Italian and one English phrase to it, and `voiceEval.phrases.test.ts` fails without them.
 
 Layer one runs on every pull request and calls no model. `voiceEval.layerOne.test.ts` checks that each planned command is in the map with args of its schema, that no case states a risk the map holds lower, that the control words, the fast lane and the resolver agree with the case on the Northwind fixture, and that no confirm step runs before a yes. `voiceEval.followup.test.ts` plays each conversation turn by turn through the thread, with the coordinator mocked to return the expected plan. A command that the eval names and the map does not hold yet is listed in `PENDING_IN_MAP`, and the list only shrinks.
 

@@ -1,8 +1,8 @@
 import type { WorktreeRemovalMode } from '@goodboy/types';
-import type { StorageFolder } from '../../../../store/slices/storage/types';
-import { storageFolderLastChange } from '../../../../store/slices/storage/classifyStorageFolder';
-import { formatBytes } from '../../../../shared/utils/formatBytes';
-import { formatAge } from '../../../../shared/utils/time/formatAge';
+import type { StorageFolder } from '../../store/slices/storage/types';
+import { storageFolderLastChange } from '../../store/slices/storage/classifyStorageFolder';
+import { formatBytes } from '../../shared/utils/formatBytes';
+import { formatAge } from '../../shared/utils/time/formatAge';
 
 export type RemoveIntent = 'safe' | 'force' | 'untracked';
 

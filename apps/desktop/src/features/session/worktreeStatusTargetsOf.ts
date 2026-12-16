@@ -1,5 +1,5 @@
 import type { Project, ProjectId } from '@goodboy/types';
-import { resolveMountBaseBranch } from '../../../../store/slices/project-mounts/selectors';
+import { resolveMountBaseBranch } from '../../store/slices/project-mounts/selectors';
 
 type TargetMount = {
   readonly projectId: ProjectId;

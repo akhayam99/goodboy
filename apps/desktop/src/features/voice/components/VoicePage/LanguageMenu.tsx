@@ -26,7 +26,6 @@ export const LanguageMenu = () => {
       valueLabel={shown}
       options={options}
       ariaLabel={NAMES.speechLanguage}
-      align="end"
       onChange={(code) => {
         void useAppStore.getState().setVoiceLanguage({ choice: code });
       }}

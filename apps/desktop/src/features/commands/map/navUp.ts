@@ -1,4 +1,4 @@
-import { goUp } from '../../../app/hooks/useAppShortcuts/goUp';
+import { goUp } from '../../../shared/keyboard/goUp';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Project, ProjectId } from '@goodboy/types';
-import { worktreeStatusTargetsOf } from './targets';
+import { worktreeStatusTargetsOf } from './worktreeStatusTargetsOf';
 
 const PROJECTS = [
   { id: 'project-ledger', baseBranch: 'develop' },

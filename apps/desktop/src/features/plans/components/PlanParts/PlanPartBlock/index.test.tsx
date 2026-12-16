@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { PlanPartBlock } from '.';
-import type { PlanPartRow } from '../planPartRows';
+import type { PlanPartRow } from '../../../planPartRows';
 
 afterEach(cleanup);
 

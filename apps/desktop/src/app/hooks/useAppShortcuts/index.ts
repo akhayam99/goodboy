@@ -20,11 +20,11 @@ import { useMenuCommands } from '../useMenuCommands';
 import { useStageShortcuts } from '../useStageShortcuts';
 import { usePlaceShortcuts } from '../usePlaceShortcuts';
 import { usePageKeys } from '../../../features/browser/hooks/usePageKeys';
-import { closeCurrentLevel } from './closeCurrentLevel';
+import { closeCurrentLevel } from '../../../shared/keyboard/closeCurrentLevel';
 import { toggleMaximizeShellPanel } from '../../../shared/shellFocus/toggleMaximizeShellPanel';
 import { closeSlot } from './closeSlot';
 import { stepPanelFocus } from '../../../shared/shellFocus/stepPanelFocus';
-import { goUp } from './goUp';
+import { goUp } from '../../../shared/keyboard/goUp';
 import { useSessionNavigation } from '../useSessionNavigation';
 import { dispatchWindowEvent } from '../../../shared/lib/dispatchWindowEvent';
 

@@ -1,4 +1,4 @@
-import { closeCurrentLevel } from '../../../app/hooks/useAppShortcuts/closeCurrentLevel';
+import { closeCurrentLevel } from '../../../shared/keyboard/closeCurrentLevel';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 

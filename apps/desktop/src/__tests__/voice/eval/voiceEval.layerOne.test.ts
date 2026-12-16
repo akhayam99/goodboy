@@ -28,9 +28,9 @@ import { riskOf } from '../../../features/commands/riskOf';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 import { isAnswerablePhrase } from '../../../features/voice/isAnswerablePhrase';
-import { evalFixture } from './evalWorld';
+import { evalFixture } from './testing/evalWorld';
 import { isStepConfirmGated } from './isStepConfirmGated';
-import { fixtureIdsOf, idOfRef, inputStepOf, rawArgsOf, sessionOfOn } from './evalWorld';
+import { fixtureIdsOf, idOfRef, inputStepOf, rawArgsOf, sessionOfOn } from './testing/evalWorld';
 import { readVoiceEval } from './readVoiceEval';
 import type { EvalCase, EvalStep } from './voiceEvalTypes';
 

@@ -1,5 +1,5 @@
 import { WORKTREE_KIND } from '../../actions/kinds/worktree';
-import { folderRemoveCopyOf } from '../../storage/components/StoragePage/folderRemoveCopyOf';
+import { folderRemoveCopyOf } from '../../storage/folderRemoveCopyOf';
 import { worktreeTargetOf } from '../../storage/worktreeTargetOf';
 import type { CommandEffect } from '../commandEffect';
 import type { CommandPhrases } from '../commandPhrases';

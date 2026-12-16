@@ -1,10 +1,10 @@
 import { brandId, type IsoDateTime, type ProviderRunId, type SessionId } from '@goodboy/types';
-import type { PlanInputStep } from '../../../features/commands/plan';
-import type { RawArg, RawArgs } from '../../../features/commands/rawArgs';
+import type { PlanInputStep } from '../../../../features/commands/plan';
+import type { RawArg, RawArgs } from '../../../../features/commands/rawArgs';
 import { aSession } from '@goodboy/types/testing';
-import type { AppStore } from '../../../store/store';
-import { northwindFixture } from '../../../store/storyHarness';
-import type { EvalStep } from './voiceEvalTypes';
+import type { AppStore } from '../../../../store/store';
+import { northwindFixture } from '../../../../store/storyHarness';
+import type { EvalStep } from '../voiceEvalTypes';
 
 export const evalFixture = () => {
   const base = northwindFixture();

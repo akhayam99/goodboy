@@ -1,5 +1,5 @@
-import { goToNextNeedsYou } from '../../workspace/components/SessionSwitcher/goToNextNeedsYou';
-import { nextNeedsYou } from '../../workspace/components/SessionSwitcher/nextNeedsYou';
+import { goToNextNeedsYou } from '../../workspace/goToNextNeedsYou';
+import { nextNeedsYou } from '../../workspace/nextNeedsYou';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 

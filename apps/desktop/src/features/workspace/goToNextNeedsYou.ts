@@ -1,8 +1,8 @@
-import type { AppStore } from '../../../../store/store';
-import { attentionPlace } from '../../../session/attentionPlace';
-import { sessionTitle } from '../../../../shared/utils/sessionTitle';
-import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
-import { announceNeedsYou } from './announceNeedsYou';
+import type { AppStore } from '../../store/store';
+import { attentionPlace } from '../session/attentionPlace';
+import { sessionTitle } from '../../shared/utils/sessionTitle';
+import { sessionById } from '../../store/slices/sessions/sessionIndex';
+import { announceNeedsYou } from './components/SessionSwitcher/announceNeedsYou';
 import { nextNeedsYou } from './nextNeedsYou';
 
 type Params = {

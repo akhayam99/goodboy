@@ -1,3 +1,4 @@
+import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { lastChangeAnswerOf } from '../answers/lastChangeAnswerOf';
 import { answerOf } from '../answers/answerOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
@@ -15,7 +16,7 @@ export const ASK_LAST_CHANGE: AnyVoiceCommand = askCommand<SessionArg>({
   describe: ({ args, state }) =>
     `Last change in ${sessionLabelOf({ state, sessionId: args.session })}`,
   answer: ({ args, state, now }) => {
-    const session = state.sessions.find((candidate) => candidate.id === args.session);
+    const session = sessionById(state.sessions, args.session);
     return session === undefined
       ? answerOf({ headline: 'That session is no longer here', now })
       : lastChangeAnswerOf({ state, session, now });

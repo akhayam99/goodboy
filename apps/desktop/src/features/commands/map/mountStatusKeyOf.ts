@@ -1,7 +1,7 @@
 import type { SessionMountView } from '@goodboy/types';
 import { worktreeStatusKey } from '../../../store/runtime/worktreeStatuses/cache';
 import type { AppStore } from '../../../store/store';
-import { worktreeStatusTargetsOf } from '../../session/hooks/useWorktreeStatuses/targets';
+import { worktreeStatusTargetsOf } from '../../session/worktreeStatusTargetsOf';
 
 type Params = {
   readonly state: AppStore;

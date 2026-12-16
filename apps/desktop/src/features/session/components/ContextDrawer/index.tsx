@@ -21,7 +21,7 @@ import { decisionChangesSince } from '../../../../store/slices/contextDrawer/dec
 import { selectContextBaseline } from '../../../../store/slices/contextDrawer/selectContextBaseline';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { NAMES } from '../../../../shared/utils/names';
-import { CONTEXT_SECTION_SLOT } from './contextSectionSlots';
+import { CONTEXT_SECTION_SLOT } from '../../contextSectionSlots';
 import { GoalTab } from './GoalTab';
 import { DecisionsSection } from './DecisionsSection';
 import { SummarySection } from './SummarySection';
@@ -36,7 +36,7 @@ import { ContextPageFrame } from './ContextPageFrame';
 import { ContextLoadFailure } from './ContextLoadFailure';
 import { MarkContextRead } from './MarkContextRead';
 import { ContextSection } from './ContextSection';
-import { slotVisibility, youOnlyVisibility } from './roleVisibility';
+import { slotVisibility, youOnlyVisibility } from '../../roleVisibility';
 import { ExplanationsSection } from './ExplanationsSection';
 import { SendsSection } from './SendsSection';
 import { useContextLoads } from './useContextLoads';

@@ -16,7 +16,7 @@ import { ASK_KEYS, askEntries } from '../../sources/askEntries';
 import { voicePhraseEntry } from '../../sources/voicePhraseEntry';
 import { isAnswerablePhrase } from '../../../voice/isAnswerablePhrase';
 import { phraseKindOf } from '../../../voice/phraseKindOf';
-import { useVoicePorts } from '../../../voice/hooks/useVoicePorts';
+import { voicePortsOf } from '../../../voice/voicePortsOf';
 import { useAppStore } from '../../../../store';
 import { readFrecency, recordPaletteUse } from '../../frecencyStorage';
 import { useBrowserEntries } from '../../hooks/useBrowserEntries';
@@ -70,7 +70,7 @@ export const CommandsBody = ({
   palette,
 }: Props) => {
   const env = useActionEnv({ origin: 'palette' });
-  const voicePorts = useVoicePorts();
+  const voicePorts = useMemo(() => voicePortsOf({ env }), [env]);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const listboxId = useId();
