@@ -1,5 +1,6 @@
 import type { VoiceHistorySource } from '@goodboy/types';
 import { controlOf } from '../../../features/commands/controlOf';
+import { verbConfirmOf } from '../../../features/commands/verbConfirmOf';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
 import { voiceContextOf } from '../../../features/voice/thread/voiceContextOf';
@@ -80,10 +81,13 @@ export const submitUtterance =
         error: null,
       },
     });
-    const control = controlOf({ text: said, commands: ports.commands });
-    if (control !== null && (await get().runControl({ control, ports }))) {
+    const control =
+      controlOf({ text: said, commands: ports.commands }) ??
+      verbConfirmOf({ text: said, plan: get().voicePlan });
+    const verdict = control === null ? 'none' : await get().runControl({ control, said, ports });
+    if (verdict !== 'none') {
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
-      return 'planned';
+      return verdict === 'ran' ? 'planned' : 'notUnderstood';
     }
     if (workspaceId !== null && get().voiceThread?.workspaceId !== workspaceId) {
       await get().loadVoiceThread({ workspaceId });

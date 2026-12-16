@@ -44,6 +44,13 @@ export type VoiceAnswerRefresh = {
   readonly error: string | null;
 };
 
+export type VoiceConfirmWait = {
+  readonly planId: string;
+  readonly stepIndex: number;
+  readonly askedAt: number;
+  readonly refusedWord: string | null;
+};
+
 export type VoiceState = {
   readonly voiceMic: VoiceMic;
   readonly voiceLanguage: VoiceLanguage;
@@ -55,6 +62,7 @@ export type VoiceState = {
   readonly voiceAnswerRefresh: VoiceAnswerRefresh | null;
   readonly voiceThread: VoiceThreadRecord | null;
   readonly voiceTopics: ReadonlyArray<VoiceThreadRecord>;
+  readonly voiceConfirmWait: VoiceConfirmWait | null;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -68,4 +76,5 @@ export const voiceInitialState: VoiceState = {
   voiceAnswerRefresh: null,
   voiceThread: null,
   voiceTopics: [],
+  voiceConfirmWait: null,
 };

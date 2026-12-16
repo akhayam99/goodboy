@@ -181,6 +181,7 @@ const gateStep = ({
       pending: { kind: 'confirm', text: prompt.text, verb: prompt.verb },
     },
   });
+  set({ voiceConfirmWait: { planId, stepIndex: index, askedAt: Date.now(), refusedWord: null } });
   return 'paused';
 };
 

@@ -1,3 +1,4 @@
+import { CONFIRM_EXPIRED } from './confirmExpired';
 import type { Answer } from '../commands/answer';
 import type { Plan } from '../commands/plan';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
@@ -126,7 +127,9 @@ export const floatViewOf = ({
     return { kind: 'plan', plan };
   }
   if (plan.status === 'cancelled') {
-    return NONE;
+    return plan.steps.some((step) => step.reason === CONFIRM_EXPIRED)
+      ? { kind: 'line', tone: 'failed', text: CONFIRM_EXPIRED, action: NO_ACTION }
+      : NONE;
   }
   const found = plan.status === 'done' ? answerOfPlan({ plan }) : null;
   if (found !== null) {
