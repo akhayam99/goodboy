@@ -422,7 +422,7 @@ export { paneReplace } from './pane/paneReplace';
 export { paneSwap } from './pane/paneSwap';
 export { paneWithWeights } from './pane/paneWithWeights';
 export { paneNormalized } from './pane/paneNormalized';
-export { paneRectsOf } from './pane/paneRectsOf';
+export { paneRectsOf, type PaneLeafRect } from './pane/paneRectsOf';
 export { paneFitOf } from './pane/paneFitOf';
 export { paneFitSentenceOf } from './pane/paneFitSentenceOf';
 export { paneNeighbourOf } from './pane/paneNeighbourOf';

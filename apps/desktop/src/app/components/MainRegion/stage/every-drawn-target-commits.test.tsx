@@ -188,16 +188,18 @@ const mockBoxes = ({ tree, size }: MockParams): void => {
 
 type PointParams = { readonly x: number; readonly y: number };
 
+type RectEntry = Omit<PaneLeafRect, 'isTool'>;
+
 type RectsParams = {
-  readonly rects: ReadonlyArray<PaneLeafRect>;
+  readonly rects: ReadonlyArray<RectEntry>;
 };
 
-const sorted = ({ rects }: RectsParams): ReadonlyArray<PaneLeafRect> =>
+const sorted = ({ rects }: RectsParams): ReadonlyArray<RectEntry> =>
   [...rects].sort((first, second) => first.id.localeCompare(second.id));
 
 type ExpectParams = {
-  readonly actual: ReadonlyArray<PaneLeafRect>;
-  readonly wanted: ReadonlyArray<PaneLeafRect>;
+  readonly actual: ReadonlyArray<RectEntry>;
+  readonly wanted: ReadonlyArray<RectEntry>;
   readonly label: string;
 };
 

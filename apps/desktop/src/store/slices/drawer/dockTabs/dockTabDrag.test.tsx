@@ -193,7 +193,9 @@ describe('a merged cell with two tabs', () => {
     await nextFrame();
     point({ type: 'pointermove', x: 1480, y: 300 });
     await nextFrame();
-    await nextFrame();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    });
 
     expect(document.querySelector('[data-dock-status]')?.textContent).toContain('right');
     expect(layoutOf().tabs).toEqual(['monitoring', 'browser']);

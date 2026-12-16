@@ -519,7 +519,8 @@ export const useDockDrag = ({
         const current = hoverRef.current;
         const held = press.zones.find((zone) => zone.id === current) ?? null;
         const isHeld = held !== null && dragHoldsTarget({ rect: held.rect, x, y });
-        const hover = isHeld ? held : dockZoneAt({ zones: press.zones, x, y });
+        const under = dockZoneAt({ zones: press.zones, x, y });
+        const hover = under ?? (isHeld ? held : null);
         const id = hover?.id ?? null;
         if (id === current || id === null || current === null) {
           clearPending();

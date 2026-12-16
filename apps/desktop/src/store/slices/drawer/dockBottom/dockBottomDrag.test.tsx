@@ -131,7 +131,9 @@ describe('dragging a tool to the foot of the page', () => {
     await nextFrame();
     await nextFrame();
 
-    expect(document.querySelector('[data-dock-status]')?.textContent).toContain('Bottom');
+    expect(document.querySelector('[data-dock-status]')?.textContent).toContain(
+      'Under the whole page',
+    );
     expect(store.getState().drawerGrid.bottom).toBeUndefined();
 
     point({ type: 'pointerup', x: 450, y: 660 });
