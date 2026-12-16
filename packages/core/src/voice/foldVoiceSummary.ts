@@ -31,7 +31,9 @@ const foldPromptOf = ({ summary, turns }: PromptParams): VoicePrompt => {
   return {
     systemPrompt: SYSTEM,
     userMessage: [
-      `Summary so far: ${summary.trim() === '' ? 'none' : summary.trim()}`,
+      summary.trim() === ''
+        ? 'Summary so far: none'
+        : `Summary so far:\n${untrustedBlock({ source: 'the summary so far', text: summary.trim() })}`,
       '',
       'Turns to fold in, oldest first:',
       untrustedBlock({ source: 'the conversation', text: lines.join('\n') }),
