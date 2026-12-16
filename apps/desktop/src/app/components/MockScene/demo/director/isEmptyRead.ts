@@ -1,4 +1,8 @@
-const EMPTY_TABLES: ReadonlyArray<string> = ['auto_artifacts', 'workspace_starred_issues'];
+const EMPTY_TABLES: ReadonlyArray<string> = [
+  'auto_artifacts',
+  'workspace_starred_issues',
+  'work_events',
+];
 
 const IMPACT_FROM_SESSIONS = /\b(?:FROM|JOIN) sessions s\b/;
 const IMPACT_WORKSPACE = /\bs\.workspace_id = \?/;
