@@ -12,6 +12,10 @@
       "types": "./src/markdownReferences.ts",
       "default": "./src/markdownReferences.ts"
     },
+    "./drop-marks": {
+      "types": "./src/dropMarks.ts",
+      "default": "./src/dropMarks.ts"
+    },
     "./run-spine": {
       "types": "./src/runSpine.ts",
       "default": "./src/runSpine.ts"

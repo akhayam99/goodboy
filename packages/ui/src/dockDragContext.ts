@@ -17,6 +17,7 @@ export type DockDragSource = {
   readonly onStart: (params: DockDragStart) => void;
   readonly onStartPanel?: (params: DockPanelDragStart) => void;
   readonly onLift?: (params: DockLiftParams) => void;
+  readonly isKeyboardOnly?: boolean;
 };
 
 export const DockDragContext = createContext<DockDragSource | null>(null);

@@ -1,5 +1,7 @@
 import type { DockLayout } from '@goodboy/ui';
 import { bottomOf } from '../dockBottom/bottomOf';
+import { stageColumnsOf } from '../dockStage/stageColumnsOf';
+import { stageKeptOf } from '../dockStage/stageKeptOf';
 import type { DrawerGrid, DrawerGridTabs, OpenDrawer } from '../state';
 
 type Params = {
@@ -44,12 +46,15 @@ export const gridWithLayout = ({ grid, layout, active }: Params): DrawerGrid => 
         const panel = byKind.get(key);
         return panel === undefined ? [] : [[panel]];
       }),
+      ...stageColumnsOf({ grid }),
     ],
     used: grid.used,
     focus: grid.focus,
     widths: grid.widths,
     splits: grid.splits,
     ...(Object.keys(tabs).length > 0 ? { tabs } : {}),
+    ...(grid.terminals === undefined ? {} : { terminals: grid.terminals }),
     ...bottom,
+    ...stageKeptOf({ grid }),
   };
 };

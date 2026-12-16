@@ -37,6 +37,8 @@ const CELLS: Readonly<Record<string, number>> = {
   'stage-split-center': 2,
   'stage-split-no-room': 2,
   'stage-split-narrow': 2,
+  'stage-split-terminal-between': 2,
+  'stage-split-cell-foot': 2,
   'stage-split-close': 0,
   'stage-drag-make-room-dark': 2,
 };

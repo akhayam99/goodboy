@@ -11,6 +11,7 @@ import {
 } from '../../../store/slices/drawer/state';
 import { NAMES } from '../../../shared/utils/names';
 import type { PaletteEntry, PaletteStep } from '../types';
+import { terminalPanelEntries } from './terminalPanelEntries';
 
 type Params = {
   readonly grid: DrawerGrid;
@@ -72,8 +73,26 @@ const fittingMovesOf = ({ kind }: ToolParams) =>
     (move) => move.isFitting,
   );
 
+const restoreStepOf = ({ kind }: ToolParams): PaletteStep => ({
+  title: `Move ${PANEL_NAMES[kind]} panel`,
+  placeholder: 'Pick a place',
+  entries: [
+    {
+      key: 'dock-move:restore',
+      label: 'Restore to move this panel',
+      kind: 'action',
+      group: 'action',
+      icon: LayoutGrid,
+      run: () => useAppStore.getState().restoreDock(),
+    },
+  ],
+});
+
 const moveStepOf = ({ kind, sessionId }: StepParams): PaletteStep | null => {
   const name = PANEL_NAMES[kind];
+  if ((useAppStore.getState().maximizedDock ?? null) !== null) {
+    return restoreStepOf({ kind });
+  }
   const moves = fittingMovesOf({ kind });
   if (moves.length === 0) {
     return null;
@@ -130,5 +149,5 @@ export const dockPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray<Pal
       },
     ];
   });
-  return [...places, ...moves];
+  return [...places, ...moves, ...terminalPanelEntries({ grid, sessionId })];
 };

@@ -3,6 +3,13 @@ export type PaneLeaf = {
   readonly id: string;
 };
 
+export type PaneToolLeaf = {
+  readonly kind: 'tool';
+  readonly key: string;
+};
+
+export type PaneAnyLeaf = PaneLeaf | PaneToolLeaf;
+
 export type PaneAxis = 'row' | 'column';
 
 export type PaneSplit = {
@@ -12,7 +19,7 @@ export type PaneSplit = {
   readonly children: ReadonlyArray<PaneNode>;
 };
 
-export type PaneNode = PaneLeaf | PaneSplit;
+export type PaneNode = PaneLeaf | PaneToolLeaf | PaneSplit;
 
 export type PaneSide = 'left' | 'right' | 'top' | 'bottom';
 

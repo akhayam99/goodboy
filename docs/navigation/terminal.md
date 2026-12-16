@@ -2,7 +2,8 @@
 
 > **Read this when** you change where a terminal opens, its folder picker, its tabs, its signals, Run in terminal, or its panel head. **Not for** the rail button ([session-tools.md](session-tools.md)) or the dock grid ([dock-grid.md](dock-grid.md)).
 
-One Terminal panel serves every terminal, and it only lives in the dock. A terminal id is `<sessionId>::t<n>` for a session
+One Terminal panel serves every terminal, and it only lives in the dock. The dock can hold up to three Terminal panels, each a group of shells
+([dock-grid.md](dock-grid.md#terminal-panels)); a shell no panel lists shows in the first. A terminal id is `<sessionId>::t<n>` for a session
 and `ws:<workspaceId>::t<n>` for the workspace (`terminalOwner.ts`). A session has
 no Terminal page of its own. A saved location naming an old Terminal page or session
 terminal lens lands on the Overview (`withoutRemovedPages`).
@@ -52,10 +53,12 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   body keeps a `section` of padding under the shell so the button never covers a prompt.
 - **The strip shrinks like a browser.** The head measures its free width
   (`TerminalDockHead`, `useElementWidth`) and every tab takes one even width from
-  `terminalTabWidthOf`: 160px down to a 64px floor that holds only the dot and the
-  terminal icon; the name stays the tab's label and in its hover card. Past the floor
-  the strip scrolls in its own `ScrollFade`, so it never runs under the chip, Run or the
-  menu, and the selected tab scrolls into view. A merged cell keeps natural widths in
+  `terminalTabWidthOf`: 160px down to a 96px floor that keeps a few characters of the
+  name with an ellipsis. Past the floor the strip scrolls in its own `ScrollFade`, so it
+  never runs under the chip, Run or the menu, and the selected tab scrolls into view. The
+  head keeps `terminalHeadMinWidthOf` for one tab and the plus; in a narrow panel the
+  folder picker shrinks first (`DockPanelHead` lets its actions shrink when the cell
+  has a `titleContent`). A merged cell keeps natural widths in
   its own scroller.
 - **A tab** is a state dot, the terminal icon, the name (double click renames) and an x,
   on every tab at any width (no action shows only on hover). Below 96px an exited tab

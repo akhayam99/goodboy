@@ -10,6 +10,7 @@ type NarrowParams = Pick<Params, 'isTerminalOpen' | 'isSidebarShown'>;
 
 const SENTENCES = {
   full: 'Four sessions fit on a screen. Close one to make room.',
+  guestsFull: 'Two tools fit beside the sessions. Close one to make room.',
   rowFull: 'Three sessions fit in a row. Drop above or below instead.',
   columnFull: 'Two sessions fit in a column. Drop on a side instead.',
   short: 'This column is too short for another session. Drop on a side instead.',

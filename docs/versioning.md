@@ -53,6 +53,10 @@ A change that moves, renames or reshapes such state:
 - counts as a one-way door when an older build cannot read the new shape (add
   the `One-way-door:` line below).
 
+The stage tree (`shell.stage`) saves as `v: 2` while it holds a tool beside the sessions; a build
+that reads only `v: 1` sees no stage then and keeps every session open. It counts as a one-way
+door of the ux93 minor.
+
 ## Retired state
 
 A state shape that Goodboy still reads, or that it stopped reading, has a row

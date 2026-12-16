@@ -8,13 +8,12 @@ import {
 } from '../dockDragStore';
 import type { CanDropParams, DockDropZone } from '../dockDropZonesOf';
 import type { DockGridColumnBox } from '../dockGridColumnBox';
-import { dockGhostOf, type DockGhost } from '../dockGhostOf';
+import type { DockGhost } from '../dockGhostOf';
+import { dockZoneGhostOf } from '../dockZoneGhostOf';
 import type { DockGridMove } from '../dockGridSpec';
 import type { DockGroups } from '../dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from '../dockMoveTarget';
 import type { DockIntake, DockIntakeLift, DockIntakeStart } from '../dockIntake';
-import { dockPaneRectOf } from '../dockPaneRectOf';
-import { dockIsMerge } from '../dockIsMerge';
 import { dockDropIntake } from '../dockDropIntake';
 import { dockLayoutKeyOf } from '../dockLayoutKeyOf';
 import { dockRectOf } from '../dockRectOf';
@@ -29,6 +28,7 @@ import { onDragCancel } from '../onDragCancel';
 import { registerEscapeLayer } from '../escape';
 import { SPLIT_DRAG_ATTRIBUTE } from '../splitDragAttribute';
 import { useDockDragKeys, type DockDragKeys } from '../useDockDragKeys';
+import type { DockStageSource } from '../dockStageSpot';
 
 type Params = {
   readonly rootRef: RefObject<HTMLElement | null>;
@@ -42,6 +42,7 @@ type Params = {
   readonly boxesOf: (params: CanDropParams) => ReadonlyArray<DockGridColumnBox> | null;
   readonly onMove: ((params: DockGridMove) => void | Promise<boolean>) | null;
   readonly scope?: string;
+  readonly stage?: DockStageSource | null;
 };
 
 type StartParams = DockDragStart & {
@@ -137,6 +138,7 @@ export const useDockDrag = ({
   boxesOf,
   onMove,
   scope,
+  stage = null,
 }: Params): DockDrag => {
   const [store] = useState(createDockDragStore);
   const [lifted, setLifted] = useState<{ key: string; unit: DockMoveUnit } | null>(null);
@@ -146,8 +148,28 @@ export const useDockDrag = ({
   const hoverRef = useRef<string | null>(null);
   const pendingRef = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   const pointRef = useRef<PointParams>({ x: 0, y: 0 });
-  const latest = useRef({ columns, groups, bottom, bottomHeight, boxes, canDrop, boxesOf, onMove });
-  latest.current = { columns, groups, bottom, bottomHeight, boxes, canDrop, boxesOf, onMove };
+  const latest = useRef({
+    columns,
+    groups,
+    bottom,
+    bottomHeight,
+    boxes,
+    canDrop,
+    boxesOf,
+    onMove,
+    stage,
+  });
+  latest.current = {
+    columns,
+    groups,
+    bottom,
+    bottomHeight,
+    boxes,
+    canDrop,
+    boxesOf,
+    onMove,
+    stage,
+  };
   const listeners = useRef<AbortController | null>(null);
   const escapeRef = useRef<(() => void) | null>(null);
   const resizeRef = useRef<AbortController | null>(null);
@@ -198,33 +220,14 @@ export const useDockDrag = ({
   }, [scope, finish]);
 
   const ghostOf = useCallback(
-    ({ zone, isSwap }: DropParams): DockGhost | null => {
-      const press = pressRef.current;
-      if (zone === null || press === null) {
-        return null;
-      }
-      if (zone.slot !== null) {
-        return { rect: zone.slot };
-      }
-      if (press.dock === null) {
-        return null;
-      }
-      const layout = isSwap && zone.swap !== null ? zone.swap : zone.layout;
-      const moved = latest.current.boxesOf(layout);
-      if (moved === null) {
-        return null;
-      }
-      const ghost = dockGhostOf({
-        boxes: moved,
-        dock: press.dock,
-        key: press.key,
-        groups: layout.groups,
-      });
-      const target = dockIsMerge({ zone, isSwap })
-        ? dockPaneRectOf({ grid: gridRef.current, key: zone.paneKey })
-        : null;
-      return target === null ? ghost : { ...ghost, rect: target };
-    },
+    ({ zone, isSwap }: DropParams): DockGhost | null =>
+      dockZoneGhostOf({
+        press: pressRef.current,
+        zone,
+        isSwap,
+        boxesOf: latest.current.boxesOf,
+        grid: gridRef.current,
+      }),
     [gridRef],
   );
 

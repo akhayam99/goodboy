@@ -1,15 +1,18 @@
 import type { SessionId } from '@goodboy/types';
-import { dockLayoutAfterMove, type DockMoveTarget, type DockMoveUnit } from '@goodboy/ui';
+import type { DockMoveTarget, DockMoveUnit } from '@goodboy/ui';
 import type { SliceDeps } from '../../slice-types';
 import { committedDockGrid } from './dockGridMemory/committedDockGrid';
-import { gridWithLayout } from './dockTabs/gridWithLayout';
-import { layoutOf } from './dockTabs/layoutOf';
-import { EMPTY_DRAWER_GRID, type WorkspaceToolKind } from './state';
-import { tabGroupsOf } from './dockTabs/tabGroupsOf';
+import { gridAfterDockMove } from './gridAfterDockMove';
+import {
+  EMPTY_DRAWER_GRID,
+  EMPTY_TERMINAL_PANEL_VIEW,
+  type TerminalPanelKey,
+  type WorkspaceToolKind,
+} from './state';
 
 type MoveParams = {
   readonly sessionId: SessionId | null;
-  readonly kind: WorkspaceToolKind;
+  readonly kind: WorkspaceToolKind | TerminalPanelKey;
   readonly target: DockMoveTarget;
   readonly unit?: DockMoveUnit;
 };
@@ -17,23 +20,10 @@ type MoveParams = {
 export const moveDockPanel = ({ set, get }: SliceDeps) => {
   return async ({ sessionId, kind, target, unit = 'panel' }: MoveParams): Promise<boolean> => {
     const before = get().drawerGrid ?? EMPTY_DRAWER_GRID;
-    const bottom = before.bottom?.keys ?? [];
-    const layout = layoutOf({ columns: before.columns, tabs: before.tabs, bottom });
-    const moved = dockLayoutAfterMove({
-      columns: layout.columns.map((column) => column.map((panel) => panel.kind)),
-      groups: tabGroupsOf({ tabs: before.tabs }),
-      bottom,
-      key: kind,
-      unit,
-      target,
-    });
-    if (moved === null) {
+    const next = gridAfterDockMove({ before, kind, target, unit });
+    if (next === null) {
       return false;
     }
-    const next = {
-      ...gridWithLayout({ grid: before, layout: moved, active: kind }),
-      focus: { at: 'tool', kind } as const,
-    };
     const isMoved = await committedDockGrid({
       set,
       get,
@@ -44,6 +34,15 @@ export const moveDockPanel = ({ set, get }: SliceDeps) => {
     });
     if (!isMoved) {
       return false;
+    }
+    if (kind === 'terminal:2' || kind === 'terminal:3') {
+      const panelKey = kind;
+      set((state) => ({
+        terminalPanelView: {
+          ...(state.terminalPanelView ?? EMPTY_TERMINAL_PANEL_VIEW),
+          focused: panelKey,
+        },
+      }));
     }
     get().undoable({
       message: 'Panel moved',

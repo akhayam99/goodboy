@@ -12,6 +12,33 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.62.0
+
+This release lets the Terminal open up to three panels and lets tools sit between sessions, with one way to move panels by keyboard.
+
+### New
+
+#### Terminal panels
+<!-- gb area=app pr=2877 -->
+
+Drag a shell tab out of the Terminal to open it in a panel of its own, next to another shell or under the page. You can have up to three Terminal panels, and dragging a shell back onto a panel's tabs joins them again.
+
+#### Tools between sessions
+<!-- gb area=app pr=2880 -->
+
+Drop the Terminal or the Browser between two sessions, at the left edge of the stage, or under a single session. The tool takes a place on the stage like a session, and the sessions make room for it.
+
+### Improved
+
+#### Moving panels with the keyboard
+<!-- gb area=app pr=2881 -->
+
+Sessions on the stage and panels in the dock now move the same way. Lift one with Enter or Space, walk the places with the arrows, and drop with Enter. Command Z undoes every drop, by mouse or keyboard.
+
+### Fixed
+
+- Fixed a shell tab losing its name in a narrow Terminal panel. <!-- gb area=app pr=2886 -->
+
 ## Goodboy v0.61.0
 
 This release adds voice control: say or type what you want done in Goodboy, check the steps, and undo them.

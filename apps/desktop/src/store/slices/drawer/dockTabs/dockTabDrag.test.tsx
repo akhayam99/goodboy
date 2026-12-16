@@ -203,7 +203,6 @@ describe('a merged cell with two tabs', () => {
     await nextFrame();
     point({ type: 'pointermove', x: 1480, y: 300 });
     await nextFrame();
-    await nextFrame();
 
     await vi.waitFor(() =>
       expect(document.querySelector('[data-drop-live]')?.textContent).toContain('right'),

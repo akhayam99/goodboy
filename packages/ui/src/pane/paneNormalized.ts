@@ -5,7 +5,7 @@ type Params = {
 };
 
 export const paneNormalized = ({ node }: Params): PaneNode => {
-  if (node.kind === 'leaf') {
+  if (node.kind !== 'split') {
     return node;
   }
   const entries = node.children.map((child, index) => ({

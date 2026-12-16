@@ -32,6 +32,9 @@ const placeLineOf = ({
     }
     return `Swap with ${name}`;
   }
+  if (zone.scope === 'stage') {
+    return zone.label;
+  }
   if (zone.scope === 'dock') {
     if (zone.placement === 'below') {
       return 'Place below the last panel';

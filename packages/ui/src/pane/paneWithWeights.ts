@@ -7,7 +7,7 @@ type Params = {
 };
 
 export const paneWithWeights = ({ tree, path, weights }: Params): PaneNode => {
-  if (tree.kind === 'leaf') {
+  if (tree.kind !== 'split') {
     return tree;
   }
   const [head, ...rest] = path;

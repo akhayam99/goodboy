@@ -17,6 +17,12 @@ export const STAGE_SPLIT_SCENES = {
   'stage-split-no-room-light': () => <StageSplitScene layout="noRoom" theme="light" />,
   'stage-split-narrow': () => <StageSplitScene layout="narrow" theme="dark" />,
   'stage-split-narrow-light': () => <StageSplitScene layout="narrow" theme="light" />,
+  'stage-split-terminal-between': () => <StageSplitScene layout="guestBetween" theme="dark" />,
+  'stage-split-terminal-between-light': () => (
+    <StageSplitScene layout="guestBetween" theme="light" />
+  ),
+  'stage-split-cell-foot': () => <StageSplitScene layout="guestFoot" theme="dark" />,
+  'stage-split-cell-foot-light': () => <StageSplitScene layout="guestFoot" theme="light" />,
   'stage-split-close': () => <StageSplitScene layout="close" theme="dark" />,
   'stage-split-close-light': () => <StageSplitScene layout="close" theme="light" />,
 } satisfies Readonly<Record<string, ComponentType>>;

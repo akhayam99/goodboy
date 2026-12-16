@@ -1,15 +1,21 @@
+import { useContext } from 'react';
 import { Plus } from '@goodboy/ui/icons';
-import { IconButton } from '@goodboy/ui';
-import { openTerminalHere } from '../../openTerminalHere';
+import { DockCellContext, IconButton } from '@goodboy/ui';
+import { terminalPanelKeyFrom } from '../../../../store/slices/drawer/terminalPanels/terminalPanelEntryOf';
+import { openShellInPanel } from '../../openShellInPanel';
 
-export const TerminalNewTab = () => (
-  <IconButton
-    icon={Plus}
-    label="New terminal"
-    shortcut="terminal.newTab"
-    size="sm"
-    variant="ghost"
-    tooltipSide="top"
-    onClick={openTerminalHere}
-  />
-);
+export const TerminalNewTab = () => {
+  const cellKey = useContext(DockCellContext);
+  const panelKey = (cellKey === null ? null : terminalPanelKeyFrom({ key: cellKey })) ?? 'terminal';
+  return (
+    <IconButton
+      icon={Plus}
+      label="New terminal"
+      shortcut={panelKey === 'terminal' ? 'terminal.newTab' : undefined}
+      size="sm"
+      variant="ghost"
+      tooltipSide="top"
+      onClick={() => openShellInPanel({ panelKey })}
+    />
+  );
+};

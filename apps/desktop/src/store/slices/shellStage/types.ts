@@ -1,5 +1,5 @@
 import type { SessionId, WorkspaceId } from '@goodboy/types';
-import type { PanePath, PaneSide } from '@goodboy/ui';
+import type { DockMoveTarget, PanePath, PaneSide } from '@goodboy/ui';
 import type { ShellStageState } from './state';
 
 export type { SetFn } from '../../slice-types';
@@ -24,6 +24,22 @@ type OpenBesideParams = WorkspaceParams & {
   readonly side: PaneSide;
   readonly title: string;
   readonly room?: StageRoom;
+};
+
+type PlaceToolParams = WorkspaceParams & {
+  readonly sessionId: SessionId | null;
+  readonly key: string;
+  readonly anchorId: string;
+  readonly side: PaneSide;
+  readonly title: string;
+  readonly room?: StageRoom;
+};
+
+type ReturnToolParams = WorkspaceParams & {
+  readonly sessionId: SessionId | null;
+  readonly key: string;
+  readonly title: string;
+  readonly target?: DockMoveTarget;
 };
 
 type ShowHereParams = WorkspaceParams & {
@@ -57,6 +73,14 @@ type MaximizeParams = WorkspaceParams & {
   readonly sessionId: SessionId | null;
 };
 
+type RetireToolsParams = WorkspaceParams & {
+  readonly keys: ReadonlyArray<string>;
+};
+
+export type StageRetirement = {
+  readonly restore: () => Promise<boolean>;
+};
+
 type ReconcileParams = WorkspaceParams & {
   readonly liveIds: ReadonlyArray<SessionId>;
 };
@@ -64,11 +88,14 @@ type ReconcileParams = WorkspaceParams & {
 export type ShellStageSlice = ShellStageState & {
   loadShellStage(params: WorkspaceParams): Promise<void>;
   openBesideOnStage(params: OpenBesideParams): Promise<StageOutcome>;
+  placeToolOnStage(params: PlaceToolParams): Promise<StageOutcome>;
+  returnToolFromStage(params: ReturnToolParams): Promise<StageOutcome>;
   showSessionOnStage(params: ShowHereParams): Promise<StageOutcome>;
   swapOnStage(params: SwapParams): Promise<StageOutcome>;
   closeStageCell(params: CloseCellParams): Promise<StageOutcome>;
   resizeStage(params: ResizeParams): Promise<StageOutcome>;
   moveStageCell(params: MoveCellParams): Promise<StageOutcome>;
+  retireStageTools(params: RetireToolsParams): Promise<StageRetirement | null>;
   reconcileShellStage(params: ReconcileParams): Promise<void>;
   clearShellStageNotice(params: WorkspaceParams): void;
   setStageMaximized(params: MaximizeParams): void;

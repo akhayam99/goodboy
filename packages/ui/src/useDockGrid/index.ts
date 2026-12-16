@@ -1,3 +1,7 @@
+import { dockFoldedOf, dockGhostOf } from '../dockGhostOf';
+import { dockKeepsLoners } from '../dockKeepsLoners';
+import { dockLandingProbe, type DockLanding, type DockLandingInput } from '../dockLandingProbe';
+import { dockRectOf } from '../dockRectOf';
 import { useCallback, useEffect, useRef, type MutableRefObject, type RefObject } from 'react';
 import { dockFitProbe } from '../dockFitProbe';
 import { dockGridFrameOf, type DockGridFrame, type SolvedDockFrame } from '../dockGridFrameOf';
@@ -182,7 +186,15 @@ export const useDockGrid = ({
         ];
       }),
     );
-  const canDrop = ({ columns: keys, groups }: CanDropParams): boolean => {
+  const loners = new Set(
+    [...stored.flat(), ...extraCells].flatMap((cell) =>
+      cell.canGroup === false ? [cell.key] : [],
+    ),
+  );
+  const canDrop = ({ columns: keys, groups, bottom }: CanDropParams): boolean => {
+    if (!dockKeepsLoners({ layout: { groups, bottom }, loners })) {
+      return false;
+    }
     const next = solveColumns({ columns: layoutCellsOf({ columns: keys, groups }) });
     return solved === null || next === null || dockMoveFits({ now: solved, next });
   };
@@ -193,6 +205,41 @@ export const useDockGrid = ({
     const next = solveColumns({ columns: layoutCellsOf({ columns: keys, groups }) });
     return next === null ? null : dockGridFrameOf({ solved: next, detailFallback }).columns;
   };
+  const landingOf = ({ columns: keys, groups, key }: DockLandingInput): DockLanding => {
+    if (!canDrop({ columns: keys, groups })) {
+      return { isFitting: false, rect: null };
+    }
+    const element = gridRef.current;
+    const moved = boxesOf({ columns: keys, groups });
+    if (element === null || moved === null) {
+      return { isFitting: true, rect: null };
+    }
+    const ghost = dockGhostOf({
+      boxes: moved,
+      dock: dockRectOf({ element }),
+      key,
+      groups,
+    });
+    const known = new Set(
+      dockFoldedOf({ boxes: frame.columns, groups }).map((fold) => `${fold.key}>${fold.into}`),
+    );
+    const folds = dockFoldedOf({ boxes: moved, groups }).filter(
+      (fold) => !known.has(`${fold.key}>${fold.into}`),
+    );
+    return folds.length > 0
+      ? { isFitting: false, rect: null }
+      : { isFitting: true, rect: ghost.rect };
+  };
+  const landingRef = useRef(landingOf);
+  landingRef.current = landingOf;
+  useEffect(
+    () =>
+      dockLandingProbe.publish({
+        probe: ({ columns: keys, groups, key }) =>
+          landingRef.current({ columns: keys, groups, key }),
+      }),
+    [],
+  );
   const dropRef = useRef(canDrop);
   dropRef.current = canDrop;
   useEffect(() => {

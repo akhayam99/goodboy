@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { terminalTabWidthOf } from './terminalTabWidthOf';
 
-const FLOOR_PX = 64;
+const FLOOR_PX = 96;
 const NATURAL_PX = 160;
 const HEADS = [240, 480, 900] as const;
 const COUNTS = [1, 4, 8, 20] as const;

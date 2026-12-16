@@ -1,3 +1,5 @@
+import { paneLeafIdOf } from './paneLeafIdOf';
+import { paneNodeOf } from './paneNodeOf';
 import type { PaneNode } from './paneTree';
 
 type Params = {
@@ -6,15 +8,32 @@ type Params = {
   readonly second: string;
 };
 
-export const paneSwap = ({ tree, first, second }: Params): PaneNode => {
-  if (tree.kind === 'leaf') {
-    if (tree.id === first) {
-      return { kind: 'leaf', id: second };
+type MapParams = Params & {
+  readonly firstNode: PaneNode;
+  readonly secondNode: PaneNode;
+};
+
+const swapIn = ({ tree, first, second, firstNode, secondNode }: MapParams): PaneNode => {
+  if (tree.kind !== 'split') {
+    const id = paneLeafIdOf({ node: tree });
+    if (id === first) {
+      return secondNode;
     }
-    return tree.id === second ? { kind: 'leaf', id: first } : tree;
+    return id === second ? firstNode : tree;
   }
   return {
     ...tree,
-    children: tree.children.map((child) => paneSwap({ tree: child, first, second })),
+    children: tree.children.map((child) =>
+      swapIn({ tree: child, first, second, firstNode, secondNode }),
+    ),
   };
+};
+
+export const paneSwap = ({ tree, first, second }: Params): PaneNode => {
+  const firstNode = paneNodeOf({ tree, id: first });
+  const secondNode = paneNodeOf({ tree, id: second });
+  if (firstNode === null || secondNode === null) {
+    return tree;
+  }
+  return swapIn({ tree, first, second, firstNode, secondNode });
 };

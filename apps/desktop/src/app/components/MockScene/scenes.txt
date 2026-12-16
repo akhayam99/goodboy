@@ -359,6 +359,10 @@ dock-chrome-shells
 dock-merged-tabs
 dock-pair
 dock-stack
+dock-terminal-split
+dock-terminal-split-light
+dock-terminal-tear
+dock-terminal-tear-light
 dock-three
 dock-under-page
 drawer-overlay-narrow
@@ -672,6 +676,8 @@ slack-permissions
 space-diff-comment
 space-diff-split
 stage-drag-make-room-dark
+stage-split-cell-foot
+stage-split-cell-foot-light
 stage-split-center
 stage-split-center-light
 stage-split-close
@@ -686,6 +692,8 @@ stage-split-side
 stage-split-side-light
 stage-split-stacked
 stage-split-stacked-light
+stage-split-terminal-between
+stage-split-terminal-between-light
 stage-split-three
 stage-split-three-light
 steprows-models

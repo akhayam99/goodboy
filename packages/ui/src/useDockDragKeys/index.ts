@@ -12,7 +12,7 @@ type Params = {
   readonly onDrop: (params: IdParams) => void;
 };
 
-export type DockKeyEvent = {
+export type DockKeyEvent = Partial<Pick<KeyboardEvent, 'shiftKey'>> & {
   readonly key: string;
   readonly preventDefault: () => void;
   readonly stopPropagation: () => void;
@@ -24,6 +24,7 @@ type KeyEventParams = {
 
 type KeyParams = {
   readonly key: string;
+  readonly isShift: boolean;
 };
 
 export type DockDragKeys = {
@@ -37,7 +38,12 @@ const DIRECTIONS: Readonly<Record<string, DockStepDirection>> = {
   ArrowUp: 'previous',
 };
 
-const directionOf = ({ key }: KeyParams): DockStepDirection | null => DIRECTIONS[key] ?? null;
+const directionOf = ({ key, isShift }: KeyParams): DockStepDirection | null => {
+  if (key === 'Tab') {
+    return isShift ? 'previous' : 'next';
+  }
+  return DIRECTIONS[key] ?? null;
+};
 
 export const useDockDragKeys = ({ store, onStep, onDrop }: Params): DockDragKeys => {
   const latest = useRef({ store, onStep, onDrop });
@@ -56,7 +62,7 @@ export const useDockDragKeys = ({ store, onStep, onDrop }: Params): DockDragKeys
         }
         return;
       }
-      const direction = directionOf({ key: event.key });
+      const direction = directionOf({ key: event.key, isShift: event.shiftKey === true });
       if (direction === null) {
         return;
       }

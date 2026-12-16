@@ -373,6 +373,7 @@ export const NON_SESSION_STATE_KEYS = [
   'drawerBack',
   'drawerGrid',
   'maximizedDock',
+  'terminalPanelView',
   'isShellLayoutUnread',
   'dockScope',
   'dockPlacedAt',

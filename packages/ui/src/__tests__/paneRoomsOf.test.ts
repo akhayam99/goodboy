@@ -18,6 +18,7 @@ const viewOf = (landing: PaneDragView['landing']): PaneDragView => ({
   zone: null,
   landing,
   isDropping: false,
+  isKeyboard: false,
   label: null,
   sentence: null,
 });
