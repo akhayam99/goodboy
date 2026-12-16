@@ -25,7 +25,7 @@ type KeyParams = {
   readonly value: string;
 };
 
-const keyOf = ({ value }: KeyParams): string => value.trim().toLowerCase();
+const attachmentKeyOf = ({ value }: KeyParams): string => value.trim().toLowerCase();
 
 type NameParams = {
   readonly attachment: Pick<MessageAttachment, 'id' | 'fileName' | 'relPath'>;
@@ -33,14 +33,14 @@ type NameParams = {
 };
 
 export const isAttachmentNamed = ({ attachment, name }: NameParams): boolean => {
-  const wanted = keyOf({ value: name });
+  const wanted = attachmentKeyOf({ value: name });
   if (wanted === '') {
     return false;
   }
-  const relPath = keyOf({ value: attachment.relPath });
+  const relPath = attachmentKeyOf({ value: attachment.relPath });
   return (
-    keyOf({ value: attachment.id }) === wanted ||
-    keyOf({ value: attachment.fileName }) === wanted ||
+    attachmentKeyOf({ value: attachment.id }) === wanted ||
+    attachmentKeyOf({ value: attachment.fileName }) === wanted ||
     relPath === wanted ||
     relPath.endsWith(`/${wanted}`)
   );
@@ -71,7 +71,7 @@ type NameCharParams = {
   readonly char: string | undefined;
 };
 
-const isNameChar = ({ char }: NameCharParams): boolean =>
+const isCitationNameChar = ({ char }: NameCharParams): boolean =>
   char !== undefined && /[a-z0-9_.-]/.test(char);
 
 const isCitedAs = ({ haystack, token }: CitedAsParams): boolean => {
@@ -80,7 +80,7 @@ const isCitedAs = ({ haystack, token }: CitedAsParams): boolean => {
     const before = from === 0 ? undefined : haystack[from - 1];
     const end = from + token.length;
     const after = haystack[end] === '.' ? haystack[end + 1] : haystack[end];
-    if (!isNameChar({ char: before }) && !isNameChar({ char: after })) {
+    if (!isCitationNameChar({ char: before }) && !isCitationNameChar({ char: after })) {
       return true;
     }
     from = haystack.indexOf(token, from + 1);
