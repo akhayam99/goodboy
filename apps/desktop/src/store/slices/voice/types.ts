@@ -84,6 +84,10 @@ export type StepTargetParams = {
   readonly stepIndex: number;
 };
 
+export type RefreshAnswerParams = StepTargetParams & {
+  readonly ports: VoicePorts;
+};
+
 export type PickCandidateParams = StepTargetParams & {
   readonly candidateIndex: number;
 };

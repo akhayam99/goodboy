@@ -294,6 +294,33 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
     commandId: 'dock.close',
     slots: ['tool'],
   },
+  { id: 'ask-01', said: 'quali sono i miei task aperti', commandId: 'ask.myTasks' },
+  { id: 'ask-02', said: 'what needs me now', commandId: 'ask.needsMe' },
+  { id: 'ask-03', said: 'la PR aperta è verde?', commandId: 'ask.prChecks' },
+  {
+    id: 'ask-04',
+    said: 'a che punto è la sessione del rounding drift',
+    commandId: 'ask.status',
+    slots: ['thing'],
+  },
+  { id: 'ask-05', said: 'which agents are running', commandId: 'ask.running' },
+  { id: 'ask-06', said: 'cosa ho oggi', commandId: 'ask.today' },
+  { id: 'ask-07', said: 'how much did I spend', commandId: 'ask.budget' },
+  { id: 'ask-08', said: 'what changed', commandId: 'ask.lastChange' },
+  {
+    id: 'ask-09',
+    said: 'is the webhook retry PR green',
+    commandId: 'ask.prChecks',
+    slots: ['session'],
+  },
+  {
+    id: 'ask-10',
+    said: "what's the status of the settlement export",
+    commandId: 'ask.status',
+    slots: ['thing'],
+  },
+  { id: 'ask-11', said: 'cosa mi aspetta', commandId: 'ask.needsMe' },
+  { id: 'ask-12', said: 'is the open PR green', commandId: 'ask.prChecks' },
 ];
 
 export const COORDINATOR_PHRASES: ReadonlyArray<string> = [

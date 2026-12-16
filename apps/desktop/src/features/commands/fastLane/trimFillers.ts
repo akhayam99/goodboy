@@ -26,6 +26,7 @@ const FILLERS: ReadonlyArray<ReadonlyArray<string>> = [
   ['hmm'],
   ['allora'],
   ['dunque'],
+  ['ma'],
 ];
 
 const fillerAt = ({ tokens, isEnd }: SideParams): number => {

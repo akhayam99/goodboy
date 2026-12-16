@@ -15,6 +15,7 @@ export type ArgKind =
   | 'question'
   | 'lead'
   | 'workspace'
+  | 'thing'
   | 'text'
   | 'number'
   | 'money'

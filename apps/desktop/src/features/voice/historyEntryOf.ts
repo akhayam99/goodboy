@@ -1,6 +1,7 @@
 import type { VoiceHistoryStatus } from '@goodboy/types';
 import type { Plan } from '../commands/plan';
 import type { VoiceHistoryEntry, VoiceHistoryStepEntry } from '../../store/slices/voice/state';
+import { answerOfPlan } from './answerOfPlan';
 import { historyOutcomeOf } from './historyOutcomeOf';
 
 type Params = {
@@ -39,12 +40,13 @@ export const historyEntryOf = ({ plan, createdAt }: Params): VoiceHistoryEntry =
     ...(step.keptNoun === undefined ? {} : { keptNoun: step.keptNoun }),
   }));
   const status = statusOf({ plan });
+  const headline = status === 'done' ? answerOfPlan({ plan })?.answer.headline : undefined;
   return {
     id: plan.id,
     said: plan.utterance,
     language: plan.language,
     source: plan.source,
-    outcome: historyOutcomeOf({ status, steps }),
+    outcome: headline ?? historyOutcomeOf({ status, steps }),
     status,
     steps,
     createdAt,
