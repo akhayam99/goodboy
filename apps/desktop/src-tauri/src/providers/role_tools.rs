@@ -23,7 +23,16 @@ const QUERY_BIN_QUOTED: &str = "\"$GOODBOY_BIN\"";
 const QUERY_BIN_BARE: &str = "$GOODBOY_BIN";
 
 fn listable_bin(exe: Option<&str>) -> Option<&str> {
-    exe.filter(|path| !path.is_empty() && !path.contains([',', '(', ')', '"']))
+    exe.filter(|path| !path.is_empty() && !path.contains([',', '(', ')', '\n']))
+}
+
+fn shell_quoted(bin: &str) -> String {
+    format!("'{}'", bin.replace('\'', "'\\''"))
+}
+
+fn is_plain_word(bin: &str) -> bool {
+    bin.chars()
+        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '/' | '.' | '_' | '-'))
 }
 
 pub(crate) fn with_query_bin(patterns: &[String], exe: Option<&str>) -> Vec<String> {
@@ -41,10 +50,10 @@ pub(crate) fn with_query_bin(patterns: &[String], exe: Option<&str>) -> Vec<Stri
         if !pattern.contains(QUERY_BIN_BARE) {
             continue;
         }
-        let quoted = format!("\"{bin}\"");
+        let quoted = shell_quoted(bin);
         let bare_marked = pattern.replace(QUERY_BIN_QUOTED, QUERY_BIN_BARE);
         push(bare_marked.replace(QUERY_BIN_BARE, &quoted));
-        if !bin.contains(char::is_whitespace) {
+        if is_plain_word(bin) {
             push(bare_marked.replace(QUERY_BIN_BARE, bin));
         }
     }
@@ -53,7 +62,7 @@ pub(crate) fn with_query_bin(patterns: &[String], exe: Option<&str>) -> Vec<Stri
 
 pub(crate) fn prompt_with_query_bin(prompt: &str, exe: Option<&str>) -> String {
     match listable_bin(exe) {
-        Some(bin) => prompt.replace(QUERY_BIN_QUOTED, &format!("\"{bin}\"")),
+        Some(bin) => prompt.replace(QUERY_BIN_QUOTED, &shell_quoted(bin)),
         None => prompt.to_string(),
     }
 }
@@ -94,13 +103,13 @@ mod tests {
             out,
             vec![
                 "Bash(\"$GOODBOY_BIN\" query github pr-comments:*)".to_string(),
-                "Bash(\"/Apps/Good boy.app/goodboy\" query github pr-comments:*)".to_string(),
+                "Bash('/Apps/Good boy.app/goodboy' query github pr-comments:*)".to_string(),
                 "Bash($GOODBOY_BIN query github pr-comments:*)".to_string(),
                 "Bash(git log:*)".to_string(),
             ]
         );
         let plain = with_query_bin(&patterns[..1], Some("/opt/goodboy"));
-        assert!(plain.contains(&"Bash(\"/opt/goodboy\" query github pr-comments:*)".to_string()));
+        assert!(plain.contains(&"Bash('/opt/goodboy' query github pr-comments:*)".to_string()));
         assert!(plain.contains(&"Bash(/opt/goodboy query github pr-comments:*)".to_string()));
     }
 
@@ -122,7 +131,36 @@ mod tests {
                 "Run `\"$GOODBOY_BIN\" query github pr-comments`.",
                 Some("/opt/goodboy")
             ),
-            "Run `\"/opt/goodboy\" query github pr-comments`."
+            "Run `'/opt/goodboy' query github pr-comments`."
+        );
+    }
+
+    #[test]
+    fn a_path_with_a_dollar_and_a_quote_stays_one_literal_word() {
+        let exe = Some("/opt/Acme$QUERY_SUFFIX/it's/goodboy");
+        let spelled = "'/opt/Acme$QUERY_SUFFIX/it'\\''s/goodboy'";
+        let patterns = vec!["Bash(\"$GOODBOY_BIN\" query github pr:*)".to_string()];
+        let out = with_query_bin(&patterns, exe);
+        assert_eq!(
+            out,
+            vec![
+                patterns[0].clone(),
+                format!("Bash({spelled} query github pr:*)"),
+            ]
+        );
+        assert_eq!(
+            prompt_with_query_bin("Run `\"$GOODBOY_BIN\" query github pr`.", exe),
+            format!("Run `{spelled} query github pr`.")
+        );
+        let words = std::process::Command::new("sh")
+            .arg("-c")
+            .arg(format!("printf %s {spelled}"))
+            .env("QUERY_SUFFIX", "elsewhere")
+            .output()
+            .expect("sh runs");
+        assert_eq!(
+            String::from_utf8_lossy(&words.stdout),
+            "/opt/Acme$QUERY_SUFFIX/it's/goodboy"
         );
     }
 }

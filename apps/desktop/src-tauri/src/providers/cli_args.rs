@@ -1404,13 +1404,13 @@ mod tests {
         args.prompt = "Read threads with `\"$GOODBOY_BIN\" query github pr-comments`.";
         let argv = turn_args("claude", &args);
         let granted = value_after(&argv, "--allowedTools").expect("allow list");
-        assert!(granted.contains(&format!("Bash(\"{exe}\" query github pr-comments:*)")));
+        assert!(granted.contains(&format!("Bash('{exe}' query github pr-comments:*)")));
         let denied = value_after(&argv, "--disallowedTools").expect("deny list");
-        assert!(denied.contains(&format!("Bash(\"{exe}\" query github pr-thread-reply:*)")));
+        assert!(denied.contains(&format!("Bash('{exe}' query github pr-thread-reply:*)")));
         assert_eq!(
             turn_stdin("claude", &args),
             Some(format!(
-                "Read threads with `\"{exe}\" query github pr-comments`."
+                "Read threads with `'{exe}' query github pr-comments`."
             ))
         );
         let mut writer = spawn_args("acceptEdits", Some("implementer"), &[], &[], &[]);
