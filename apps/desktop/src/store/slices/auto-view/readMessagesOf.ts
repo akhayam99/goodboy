@@ -1,5 +1,5 @@
 import type { AutoDelegation, AutoOutboxRow, AutoTree } from '@goodboy/db';
-import { requestMessagesOf } from './requestMessagesOf';
+import { acceptedNotesOf } from './acceptedNotesOf';
 import type { AutoReadMessage } from './state';
 
 type Params = {
@@ -25,7 +25,7 @@ export const readMessagesOf = ({
   delegations,
 }: Params): ReadonlyArray<AutoReadMessage> => {
   const current = delegations.filter((delegation) => delegation.generation === tree.generation);
-  return requestMessagesOf({ tree, accepted }).filter((message) =>
+  return acceptedNotesOf({ tree, accepted }).filter((message) =>
     isSentWhileAgentsWork({ delegations: current, atMs: message.createdAt }),
   );
 };
