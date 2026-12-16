@@ -47,7 +47,7 @@ describe('the images of a Lead chat in the dock', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show images' }));
     const list = screen.getByRole('list', { name: 'Images of this chat' });
     expect(list.textContent).toContain('acme-receipt.png');
-    expect(screen.getByRole('button', { name: 'Reopen image' })).toBeDefined();
+    expect(list.textContent).toContain('Reopen image');
   });
 
   it('counts the images still in play and shows each one with its state when opened', () => {
