@@ -26,6 +26,7 @@ import type { CommandRisk } from '../commandRisk';
 import type { RawArg } from '../rawArgs';
 import type { ResolveResult } from '../resolveArgs';
 import type { StepOutcome } from '../stepOutcome';
+import { modelEntries } from './entries/modelEntries';
 import { resolveSpokenArgs } from './resolveSpokenArgs';
 
 type Ask = {
@@ -207,6 +208,50 @@ describe('agents and scripts', () => {
 
     expect(exact.kind).toBe('resolved');
     expect(exact.kind === 'resolved' ? exact.args['agent'] : null).toBe(fx.a1.id);
+  });
+
+  it('agt-14 picks only models in the direction said, and refuses in plain words when none is', async () => {
+    const modelOf = async ({ spoken }: SpokenParams): Promise<ResolveResult> =>
+      resolveSpokenArgs({
+        schema: { agent: { kind: 'agent' }, model: { kind: 'model' } },
+        raw: { agent: { spoken: 'implementer' }, model: { spoken } },
+        picked: {},
+        outcomes: [],
+        screen: { sessionId: null },
+        risk: 'read',
+        state: store.getState(),
+      });
+    const ranked = [...modelEntries({ state: store.getState(), agentId: fx.a1.id })].sort(
+      (a, b) => (a.rank ?? 0) - (b.rank ?? 0),
+    );
+    const middle = ranked[Math.floor(ranked.length / 2)];
+    const rankOf = (value: unknown): number =>
+      ranked.find((entry) => entry.value === value)?.rank ?? Number.NaN;
+    const valuesOf = (result: ResolveResult): ReadonlyArray<unknown> => {
+      if (result.kind === 'resolved') {
+        return [result.args['model']];
+      }
+      return result.kind === 'clarify' ? result.candidates.map((candidate) => candidate.value) : [];
+    };
+    expect(ranked.length).toBeGreaterThan(2);
+    store.setState({ agentModelOverride: { [fx.a1.id]: String(middle?.value) } });
+    const middleRank = rankOf(middle?.value);
+
+    const cheaper = await modelOf({ spoken: 'più economico' });
+    const stronger = await modelOf({ spoken: 'a stronger one' });
+
+    expect(valuesOf(cheaper).length).toBeGreaterThan(0);
+    expect(valuesOf(cheaper).every((value) => rankOf(value) < middleRank)).toBe(true);
+    expect(valuesOf(stronger).length).toBeGreaterThan(0);
+    expect(valuesOf(stronger).every((value) => rankOf(value) > middleRank)).toBe(true);
+
+    store.setState({ agentModelOverride: { [fx.a1.id]: String(ranked[0]?.value) } });
+    const none = await modelOf({ spoken: 'a cheaper model' });
+
+    expect(none).toEqual({
+      kind: 'notFound',
+      reason: 'There is no cheaper model than the one in use.',
+    });
   });
 
   it('term-02 resolves lint inside the named project', async () => {

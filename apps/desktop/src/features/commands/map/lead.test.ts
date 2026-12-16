@@ -38,6 +38,7 @@ import {
 } from '../../auto/testing/autoViewFixtures';
 import { bumpSendSequence } from '../../companion/actions/sendSequence';
 import type { PlanInputStep } from '../plan';
+import { modelEntries } from '../resolve/entries/modelEntries';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { SEEN_CHANGED } from './seenChanged';
@@ -682,6 +683,36 @@ describe('agent commands', () => {
       isOk: true,
       touched: [{ kind: 'agent', id: AGENT }],
       inverse: { args: { agent: AGENT } },
+    });
+  });
+
+  it('agent.model then undo puts back the model that agent had before', async () => {
+    const setAgentConfig = vi.fn(async () => undefined);
+    const [first, second] = modelEntries({ state: store.getState(), agentId: AGENT });
+    const before = first?.value;
+    const target = second?.value;
+    store.setState({ agentModelOverride: { [AGENT]: String(before) } });
+    store.setState({ setAgentConfig });
+    const kit = voiceTestKit({ store, extra: commandMap });
+    await store.getState().startPlan({
+      utterance: 'cambia il modello del reviewer',
+      ports: kit.ports,
+      steps: [{ commandId: 'agent.model', args: { agent: AGENT, model: String(target) } }],
+    });
+    store.setState({ agentModelOverride: { [AGENT]: String(target) } });
+
+    const isUndone = await store.getState().undoHistoryEntry({
+      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      ports: kit.ports,
+    });
+
+    expect(before).toBeDefined();
+    expect(isUndone).toBe(true);
+    expect(setAgentConfig).toHaveBeenNthCalledWith(1, session.id, AGENT, {
+      modelOverride: target,
+    });
+    expect(setAgentConfig).toHaveBeenNthCalledWith(2, session.id, AGENT, {
+      modelOverride: before,
     });
   });
 

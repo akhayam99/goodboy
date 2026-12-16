@@ -14,7 +14,7 @@ import { kindNounOf } from './kindNounOf';
 import { outcomeValueOf } from './outcomeValueOf';
 import { resolveEntryArg } from './resolveEntryArg';
 import { screenValueOf } from './screenValueOf';
-import { wordsOf } from './wordsOf';
+import { tierDirectionOf, type TierDirection } from './tierDirectionOf';
 
 type Params = {
   readonly argName: string;
@@ -48,8 +48,8 @@ type ContextParams = {
   readonly entries: ReadonlyArray<IndexEntry>;
 };
 
-type TierParams = {
-  readonly spoken: string;
+type TierParams = ContextParams & {
+  readonly direction: TierDirection;
 };
 
 const SESSION_SCOPED: ReadonlySet<ObjectArgKind> = new Set<ObjectArgKind>([
@@ -58,43 +58,51 @@ const SESSION_SCOPED: ReadonlySet<ObjectArgKind> = new Set<ObjectArgKind>([
   'lead',
 ]);
 
-const TIER_WORDS: ReadonlySet<string> = new Set([
-  'strong',
-  'stronger',
-  'strongest',
-  'better',
-  'best',
-  'smart',
-  'smarter',
-  'cheap',
-  'cheaper',
-  'cheapest',
-  'fast',
-  'faster',
-  'forte',
-  'potente',
-  'migliore',
-  'economico',
-  'veloce',
-  'barato',
-  'fuerte',
-  'rapido',
-  'puissant',
-  'rapide',
-  'stark',
-  'starker',
-  'billig',
-  'schnell',
-]);
-
 const scopeValueOf = ({ request, resolved, kind }: ScopeOfParams): string | null => {
   const name = Object.entries(request.schema).find(([, spec]) => spec.kind === kind)?.[0];
   const value = name === undefined ? undefined : resolved[name];
   return typeof value === 'string' ? value : null;
 };
 
-const isTierWord = ({ spoken }: TierParams): boolean =>
-  wordsOf({ text: spoken }).some((word) => TIER_WORDS.has(word));
+const fromTier = ({ argName, noun, entries, direction }: TierParams): ArgResult => {
+  const current = entries.find((entry) => entry.isCurrent === true);
+  const currentRank = current?.rank;
+  if (currentRank === undefined) {
+    return fromContext({
+      argName,
+      noun,
+      entries: entries.filter((entry) => entry.isCurrent !== true),
+    });
+  }
+  const ahead = entries
+    .filter((entry) =>
+      direction === 'up'
+        ? (entry.rank ?? currentRank) > currentRank
+        : (entry.rank ?? currentRank) < currentRank,
+    )
+    .sort((a, b) =>
+      direction === 'up' ? (b.rank ?? 0) - (a.rank ?? 0) : (a.rank ?? 0) - (b.rank ?? 0),
+    );
+  const only = ahead.length === 1 ? ahead[0] : undefined;
+  if (only !== undefined) {
+    return { kind: 'value', value: only.value };
+  }
+  if (ahead.length === 0) {
+    return {
+      kind: 'notFound',
+      reason:
+        direction === 'up'
+          ? 'There is no stronger model than the one in use.'
+          : 'There is no cheaper model than the one in use.',
+    };
+  }
+  return {
+    kind: 'clarify',
+    argName,
+    question: `Which ${noun}?`,
+    candidates: ahead.slice(0, MAX_OPTIONS).map((entry) => candidateOf({ entry })),
+  };
+};
 
 const fromContext = ({ argName, noun, entries }: ContextParams): ArgResult => {
   const live = entries.filter((entry) => entry.isLive !== false);
@@ -194,12 +202,9 @@ export const resolveObjectArg = ({
   if (spoken.trim() === '') {
     return fromContext({ argName, noun, entries });
   }
-  if (kind === 'model' && isTierWord({ spoken })) {
-    return fromContext({
-      argName,
-      noun,
-      entries: entries.filter((entry) => entry.isCurrent !== true),
-    });
+  const direction = kind === 'model' ? tierDirectionOf({ spoken }) : null;
+  if (direction !== null) {
+    return fromTier({ argName, noun, entries, direction });
   }
   const deixis = deixisOf({ spoken });
   if (deixis === 'screen') {
