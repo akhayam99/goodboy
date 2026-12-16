@@ -1,22 +1,14 @@
 import { clampEffortForModel } from '@goodboy/core/providers';
 import {
   estimateDuration,
-  estimateProgress,
   type DurationHistory,
   type DurationUnit,
   type EstimateKey,
 } from '@goodboy/core/estimates';
 import type { AgentId, AgentRole, EffortLevel, StepSize } from '@goodboy/types';
 import { providerIdOf } from '../../shared/utils/providerIdOf';
-import { estimateBasis, unknownEstimateBasis } from './estimateBasis';
-import type { RowPhase } from './rowState';
-import {
-  formatActiveTime,
-  workEstimateOf,
-  workTime,
-  type WorkEstimate,
-  type WorkTime,
-} from './workTime';
+import { estimateBasis } from './estimateBasis';
+import { formatActiveTime, workEstimateOf, type WorkEstimate } from './workTime';
 import { agentActiveTime, type WorkTimeSource } from './workTimeSource';
 
 type KeyParams = {
@@ -67,62 +59,6 @@ export const workEstimateFor = ({ key, unit, source }: EstimateParams): WorkEsti
   source.history === null
     ? null
     : historyWorkEstimate({ key, unit, history: source.history, nowMs: source.nowMs });
-
-type Params = {
-  readonly agentId: AgentId;
-  readonly key: EstimateKey;
-  readonly unit: DurationUnit;
-  readonly phase: RowPhase;
-  readonly source: WorkTimeSource;
-};
-
-type TurnParams = Params & {
-  readonly estimate: WorkEstimate | null;
-  readonly unknownBasis: string | null;
-};
-
-const turnWorkTime = ({
-  agentId,
-  phase,
-  source,
-  estimate,
-  unknownBasis,
-}: TurnParams): WorkTime | null => {
-  const active = agentActiveTime({ agentId, unit: 'turn', isRunning: phase === 'running', source });
-  const isLiveTurn = phase === 'running' && source.liveStartMs.has(agentId);
-  return workTime({
-    phase,
-    activeMs: active.activeMs,
-    hasStarted: active.hasStarted,
-    estimate: isLiveTurn || !active.hasStarted ? estimate : null,
-    unknownBasis: isLiveTurn ? unknownBasis : null,
-    quietMs: isLiveTurn ? (source.quietMs?.get(agentId) ?? null) : null,
-  });
-};
-
-export const agentWorkTime = (params: Params): WorkTime | null => {
-  const { agentId, key, unit, phase, source } = params;
-  const estimate = workEstimateFor({ key, unit, source });
-  const unknownBasis =
-    source.history === null || estimate !== null
-      ? null
-      : unknownEstimateBasis({
-          key,
-          unit,
-          progress: estimateProgress({ history: source.history, unit, key, nowMs: source.nowMs }),
-        });
-  if (unit === 'turn') {
-    return turnWorkTime({ ...params, estimate, unknownBasis });
-  }
-  const active = agentActiveTime({ agentId, unit, isRunning: phase === 'running', source });
-  return workTime({
-    phase,
-    activeMs: active.activeMs,
-    hasStarted: active.hasStarted,
-    estimate,
-    unknownBasis,
-  });
-};
 
 type ClockParams = {
   readonly agentId: AgentId;

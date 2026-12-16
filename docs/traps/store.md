@@ -130,7 +130,7 @@ A null `checks` or `reviewDecision` can mean unread or unreadable. `branchStoryO
 
 ### A row title is one sentence
 
-`firstSentenceOf` keeps the first sentence, the first step before an arrow. Other structured text yields null and the kind fallback, never raw JSON; the full summary goes in `detail.fullText`. A run step's model comes from `agentRanModels`, never `modelOverride` or `effort`.
+`firstSentenceOf` keeps the first sentence, the first step before an arrow. Other structured text yields null and the kind fallback, never raw JSON; the full summary goes in `detail.fullText`.
 
 ### Board row counts come from the rows drawn
 

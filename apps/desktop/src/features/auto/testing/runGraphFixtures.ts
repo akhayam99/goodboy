@@ -13,9 +13,9 @@ import type {
   AutoRefusal,
   AutoTreeView,
 } from '../../../store/slices/auto-view/state';
-import { FIXTURE_ROOT, FIXTURE_NOW, aDelegation, aView } from '../testing/autoViewFixtures';
-import { runGraphOf } from './runGraphOf';
-import type { RunGraph } from './runGraphTypes';
+import { FIXTURE_ROOT, FIXTURE_NOW, aDelegation, aView } from './autoViewFixtures';
+import { runGraphOf } from '../graph/runGraphOf';
+import type { RunGraph } from '../graph/runGraphTypes';
 
 type AgentParams = {
   readonly key: string;

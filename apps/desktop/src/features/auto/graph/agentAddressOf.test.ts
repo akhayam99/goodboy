@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { brandId, type AgentId } from '@goodboy/types';
-import { AT, gAgent, gDelegation, gResult, gView, graphOf } from './runGraphFixtures';
+import { AT, gAgent, gDelegation, gResult, gView, graphOf } from '../testing/runGraphFixtures';
 import { agentAddressOf } from './agentAddressOf';
 
 const graph = graphOf({

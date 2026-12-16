@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gDelegation } from './runGraphFixtures';
+import { gDelegation } from '../testing/runGraphFixtures';
 import { spawnedByRunIdOf } from './spawnedByRunIdOf';
 
 describe('spawnedByRunIdOf', () => {

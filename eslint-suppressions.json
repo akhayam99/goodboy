@@ -5030,11 +5030,6 @@
       "count": 7
     }
   },
-  "apps/desktop/src/features/session/timeline/ranModels.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
-    }
-  },
   "apps/desktop/src/features/session/timeline/resolveActivity.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -5481,7 +5476,7 @@
   },
   "apps/desktop/src/features/workTreeModel/workTime.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
+      "count": 4
     }
   },
   "apps/desktop/src/features/workflows/builtinWorkflowState.test.ts": {

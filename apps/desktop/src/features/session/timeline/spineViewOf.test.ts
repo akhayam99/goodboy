@@ -1,11 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { brandId, type Agent, type MountId } from '@goodboy/types';
-import { gAgent, gDelegation, gRootAgent, gView, AT } from '../../auto/graph/runGraphFixtures';
+import { gAgent, gDelegation, gRootAgent, gView, AT } from '../../auto/testing/runGraphFixtures';
 import { sessionSpineOf } from './sessionSpineOf';
 import type { SpineItem, SpineRun } from './sessionSpineTypes';
 import { spineViewOf } from './spineViewOf';
-import { SPINE_NOW, agentEntryOf, eventEntryOf, runsOf, spineOfFixture } from './spineFixtures';
+import {
+  SPINE_NOW,
+  agentEntryOf,
+  eventEntryOf,
+  runsOf,
+  spineOfFixture,
+} from '../testing/spineFixtures';
 
 const MOUNT_A = brandId<MountId>({ value: 'mount-payments-api' });
 const MOUNT_B = brandId<MountId>({ value: 'mount-notify-relay' });

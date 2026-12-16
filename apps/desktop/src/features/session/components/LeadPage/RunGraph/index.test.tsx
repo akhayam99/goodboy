@@ -42,7 +42,7 @@ import {
   gRootAgent,
   gView,
   graphOf,
-} from '../../../../auto/graph/runGraphFixtures';
+} from '../../../../auto/testing/runGraphFixtures';
 import { useRunGraph } from '../../../../auto/chat/hooks/useRunGraph';
 import { RunGraph } from '.';
 

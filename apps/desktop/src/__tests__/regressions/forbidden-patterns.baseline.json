@@ -792,7 +792,6 @@
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/QuestionsGrid/QuestionsGridRow.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/QuestionsPane.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/SlotHistoryPanel.tsx": 2,
-    "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/DecisionChangesDetail.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/TimelineGhostRun/index.tsx": 3,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/TimelineModelCell.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/TimelinePane/TimelineRowMeta.tsx": 1,

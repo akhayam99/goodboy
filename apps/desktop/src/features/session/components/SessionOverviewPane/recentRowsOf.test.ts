@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { gAgent, gDelegation, gRootAgent, gView, AT } from '../../../auto/graph/runGraphFixtures';
-import { agentEntryOf, eventEntryOf, spineOfFixture } from '../../timeline/spineFixtures';
+import { gAgent, gDelegation, gRootAgent, gView, AT } from '../../../auto/testing/runGraphFixtures';
+import { agentEntryOf, eventEntryOf, spineOfFixture } from '../../testing/spineFixtures';
 import { recentRowsOf } from './recentRowsOf';
 
 const view = gView({

@@ -62,11 +62,3 @@ export const resolveWriteDestination = ({
   }
   return { kind: 'scratch', path: scratchPath };
 };
-
-type DisplayNameParams = {
-  readonly projectName: string;
-  readonly mountName: string;
-};
-
-export const mountDisplayName = ({ projectName, mountName }: DisplayNameParams): string =>
-  mountName === projectName ? projectName : `${projectName} / ${mountName}`;

@@ -4,7 +4,15 @@ import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { aPlanRow, anArtifactRow } from '../testing/autoViewFixtures';
 import { agentEventsOf } from './agentEventsOf';
 import type { AgentEvent, AgentEventKind, AgentEventPart } from './agentEventTypes';
-import { AT, gAgent, gDelegation, gRefusal, gResult, gView, graphOf } from './runGraphFixtures';
+import {
+  AT,
+  gAgent,
+  gDelegation,
+  gRefusal,
+  gResult,
+  gView,
+  graphOf,
+} from '../testing/runGraphFixtures';
 
 type Params = {
   readonly view: AutoTreeView;

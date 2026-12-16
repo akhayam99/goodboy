@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { bigSpineEntriesOf, spineOfFixture } from './spineFixtures';
+import { bigSpineEntriesOf, spineOfFixture } from '../testing/spineFixtures';
 
 const FRAME_BUDGET_MS = 16;
 

@@ -7,7 +7,7 @@ import {
   gRootAgent,
   gView,
   graphOf,
-} from '../../../../auto/graph/runGraphFixtures';
+} from '../../../../auto/testing/runGraphFixtures';
 import { agentToneOf } from '../../../agentKindTone';
 import { laneTonesOf } from './laneTonesOf';
 

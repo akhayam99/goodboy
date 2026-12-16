@@ -9,7 +9,7 @@ import {
   gRootAgent,
   gView,
   graphOf,
-} from './runGraphFixtures';
+} from '../testing/runGraphFixtures';
 import { runGraphOf } from './runGraphOf';
 
 const rowOf = (graph: ReturnType<typeof graphOf>, key: string) => {

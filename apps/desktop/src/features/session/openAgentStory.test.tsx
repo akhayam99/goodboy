@@ -31,7 +31,7 @@ import {
   gResult,
   gRootAgent,
   gView,
-} from '../auto/graph/runGraphFixtures';
+} from '../auto/testing/runGraphFixtures';
 import { useRunGraph } from '../auto/chat/hooks/useRunGraph';
 import { RunGraph } from './components/LeadPage/RunGraph';
 import { useRunView } from './hooks/useRunView';

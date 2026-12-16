@@ -9,7 +9,7 @@ import type {
   SessionEventPayload,
 } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
-import { AT, gRootAgent } from '../../auto/graph/runGraphFixtures';
+import { AT, gRootAgent } from '../../auto/testing/runGraphFixtures';
 import { FIXTURE_NOW, FIXTURE_SESSION } from '../../auto/testing/autoViewFixtures';
 import { questionFixture } from '../../../__tests__/helpers/actionFixtures';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
@@ -18,10 +18,10 @@ import type {
   TimelineEventEntry,
   TimelineQuestionEntry,
   TimelineTopLevelEntry,
-} from './buildTimelineGroups';
-import { runIdentity } from './runIdentity';
-import { sessionSpineOf } from './sessionSpineOf';
-import type { SpineItem, SpineRun } from './sessionSpineTypes';
+} from '../timeline/buildTimelineGroups';
+import { runIdentity } from '../timeline/runIdentity';
+import { sessionSpineOf } from '../timeline/sessionSpineOf';
+import type { SpineItem, SpineRun } from '../timeline/sessionSpineTypes';
 
 export const SPINE_NOW = FIXTURE_NOW + 3_600_000;
 

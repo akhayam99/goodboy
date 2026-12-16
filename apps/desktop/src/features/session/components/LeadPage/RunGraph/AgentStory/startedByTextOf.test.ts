@@ -6,7 +6,7 @@ import {
   gResult,
   gView,
   graphOf,
-} from '../../../../../auto/graph/runGraphFixtures';
+} from '../../../../../auto/testing/runGraphFixtures';
 import { startedByTextOf } from './startedByTextOf';
 
 const graph = graphOf({

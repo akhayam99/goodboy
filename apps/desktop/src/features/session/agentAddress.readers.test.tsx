@@ -33,7 +33,7 @@ import {
   gRootAgent,
   gView,
   graphOf,
-} from '../auto/graph/runGraphFixtures';
+} from '../auto/testing/runGraphFixtures';
 import { AgentAddressLine } from './components/AgentDetailPane/AgentAddressLine';
 import { graphEventsOf } from './timeline/spine/graphEventsOf';
 

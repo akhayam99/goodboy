@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAppStore } from '../../../../store';
 import { buildTimelineGroups } from '../../../../features/session/timeline/buildTimelineGroups';
 import { entriesOfView } from '../../../../features/session/timeline/activityView';
-import { spineOfFixture } from '../../../../features/session/timeline/spineFixtures';
+import { spineOfFixture } from '../../../../features/session/testing/spineFixtures';
 import { SESSION_ID, seedActivityRunScene } from './activityRunSeed';
 
 vi.hoisted(() => {

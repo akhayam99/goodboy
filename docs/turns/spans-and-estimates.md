@@ -81,8 +81,8 @@ An agent's active time is the union of its own spans, its subagents' spans and
 the turn running now. Parallel subagents count once, and a run's active time
 is the union over its agents. `familyActiveTime`
 (`features/workTreeModel/workTimeSource.ts`) computes it, and `agentActiveTime`
-picks it for one agent (only the turn running now for a running turn row). The row (`agentWorkTime`) and the run tail clock
-(`agentActiveClock`) both read `agentActiveTime`.
+picks it for one agent (only the turn running now for a running turn row). The run tail clock
+(`agentActiveClock`) reads `agentActiveTime`.
 
 ### The estimate
 
@@ -113,22 +113,9 @@ picks the first tier with enough samples:
   (`have` of `need`) and the tooltip says "No estimate yet: 3 of 5 finished
   ...". A row never shows a number it cannot back.
 
-### Labels
-
-`workTime` (`features/workTreeModel/workTime.ts`) picks the label per phase:
-
-- Queued: the band with `~`.
-- Running: the time left (`timeLeftLabel`), or elapsed time with `Longer than
-usual` past the band, and `isMuchLonger` at twice its top.
-- Waiting: elapsed time, frozen.
-- Done: active time, with the same note when it ran past the band. A step row
-  shows the note only while it runs.
-- `headline` joins elapsed time and time left for the agent header and the
-  Brief's Now.
-
 `WorkTimeProvider` gives each panel one source and one 5 second clock
-(`useNow`) that ticks only while something runs. Rows read it through
-`agentWorkTime` over `WorkTimeContext`; outside a provider a row shows no time column.
+(`useNow`) that ticks only while something runs. Clocks read it over
+`WorkTimeContext`; outside a provider a row shows no time column.
 
 ### Plans
 

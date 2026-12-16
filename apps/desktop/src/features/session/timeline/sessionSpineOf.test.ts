@@ -8,7 +8,7 @@ import {
   type SessionContextItemId,
   type WorkspaceId,
 } from '@goodboy/types';
-import { gAgent, gDelegation, gRootAgent, gView, AT } from '../../auto/graph/runGraphFixtures';
+import { gAgent, gDelegation, gRootAgent, gView, AT } from '../../auto/testing/runGraphFixtures';
 import { FIXTURE_ROOT, FIXTURE_SESSION } from '../../auto/testing/autoViewFixtures';
 import type { JobActivityFacts } from '../../../store/slices/history/jobFactsByAgentId';
 import { sessionSpineOf } from './sessionSpineOf';
@@ -22,7 +22,7 @@ import {
   questionEntryOf,
   runsOf,
   spineOfFixture,
-} from './spineFixtures';
+} from '../testing/spineFixtures';
 
 const LEAD_ENTRY = agentEntryOf({ agent: gRootAgent(), kind: 'auto' });
 

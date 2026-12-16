@@ -19,7 +19,7 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { FIXTURE_SESSION } from '../../../../auto/testing/autoViewFixtures';
-import { gRootAgent, gView } from '../../../../auto/graph/runGraphFixtures';
+import { gRootAgent, gView } from '../../../../auto/testing/runGraphFixtures';
 import type { RunView } from '../../../hooks/useRunView';
 import { LeadHeadTail } from '.';
 

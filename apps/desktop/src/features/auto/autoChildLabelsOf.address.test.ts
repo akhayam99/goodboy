@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { brandId, type AgentId } from '@goodboy/types';
 import { agentAddressOf } from './graph/agentAddressOf';
-import { AT, gAgent, gDelegation, gResult, gView, graphOf } from './graph/runGraphFixtures';
+import { AT, gAgent, gDelegation, gResult, gView, graphOf } from './testing/runGraphFixtures';
 import { autoChildLabelsOf } from './autoChildLabelsOf';
 
 const view = gView({

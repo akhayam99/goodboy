@@ -1,134 +1,9 @@
-import type { IconGlyph } from '@goodboy/ui/icons';
 import type { SessionEvent, SessionEventKind, SessionEventPayload } from '@goodboy/types';
-import type { Tone } from '@goodboy/ui';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
 import { historyStopCause } from '../../history/historyStopCause';
-import {
-  PULL_REQUEST_PRESENTATION,
-  type PullRequestPresentationState,
-} from '../../../shared/utils/pullRequestPresentation';
-
-export type SessionEventEmphasis = 'plain' | 'muted' | 'success' | 'info' | 'merged' | 'neutral';
 
 export const SESSION_ARCHIVED_TITLE = 'Session archived';
 
 export const SESSION_RESTORED_TITLE = 'Session restored';
-
-type PullRequestEventKind = Extract<SessionEventKind, `pr_${string}`>;
-
-const PR_EVENT_STATE = {
-  pr_created: 'open',
-  pr_discovered: 'open',
-  pr_ready: 'open',
-  pr_approved: 'approved',
-  pr_merged: 'merged',
-  pr_closed: 'closed',
-} satisfies Record<PullRequestEventKind, PullRequestPresentationState>;
-
-const EMPHASIS: Record<SessionEventKind, SessionEventEmphasis> = {
-  worktree_created: 'plain',
-  branch_created: 'plain',
-  branch_switched: 'plain',
-  branch_deleted: 'muted',
-  branch_restored: 'plain',
-  issue_linked: 'plain',
-  issue_unlinked: 'muted',
-  pr_created: PULL_REQUEST_PRESENTATION[PR_EVENT_STATE.pr_created].tone,
-  pr_discovered: PULL_REQUEST_PRESENTATION[PR_EVENT_STATE.pr_discovered].tone,
-  pr_ready: PULL_REQUEST_PRESENTATION[PR_EVENT_STATE.pr_ready].tone,
-  pr_approved: PULL_REQUEST_PRESENTATION[PR_EVENT_STATE.pr_approved].tone,
-  pr_merged: PULL_REQUEST_PRESENTATION[PR_EVENT_STATE.pr_merged].tone,
-  pr_closed: PULL_REQUEST_PRESENTATION[PR_EVENT_STATE.pr_closed].tone,
-  workflow_started: 'plain',
-  workflow_discarded: 'muted',
-  workflow_restored: 'plain',
-  workflow_closed: 'muted',
-  workflow_deleted: 'muted',
-  decisions_changed: 'muted',
-  project_materialized: 'plain',
-  project_materialization_refused: 'muted',
-  project_materialization_proposed: 'plain',
-  project_materialization_dismissed: 'muted',
-  project_detached: 'muted',
-  external_task_created: 'plain',
-  rebase_requested: 'muted',
-  session_archived: 'muted',
-  session_restored: 'plain',
-  write_destination_changed: 'plain',
-  question_dismissed: 'muted',
-  question_restored: 'plain',
-  history_rewritten: 'plain',
-  history_pushed: 'success',
-  history_stopped: 'plain',
-  history_restored: 'muted',
-};
-
-export type SessionEventGlyph = {
-  readonly icon: IconGlyph;
-  readonly tone: Tone;
-  readonly label: string;
-};
-
-const GLYPH: Record<SessionEventKind, SessionEventGlyph> = {
-  worktree_created: {
-    icon: CONCEPT_ICONS.worktree,
-    tone: CONCEPT_TONE.worktree,
-    label: 'Session folder',
-  },
-  branch_created: { icon: CONCEPT_ICONS.branch, tone: 'info', label: 'Branch' },
-  branch_switched: { icon: CONCEPT_ICONS.branch, tone: 'info', label: 'Branch' },
-  branch_deleted: { icon: CONCEPT_ICONS.delete, tone: 'neutral', label: 'Branch' },
-  branch_restored: { icon: CONCEPT_ICONS.restore, tone: 'info', label: 'Branch' },
-  issue_linked: { icon: CONCEPT_ICONS.issueLink, tone: 'neutral', label: 'Issue' },
-  issue_unlinked: { icon: CONCEPT_ICONS.issueUnlink, tone: 'neutral', label: 'Issue' },
-  pr_created: { ...PULL_REQUEST_PRESENTATION[PR_EVENT_STATE.pr_created], label: 'Pull request' },
-  pr_discovered: {
-    ...PULL_REQUEST_PRESENTATION[PR_EVENT_STATE.pr_discovered],
-    label: 'Pull request',
-  },
-  pr_ready: { ...PULL_REQUEST_PRESENTATION[PR_EVENT_STATE.pr_ready], label: 'Pull request' },
-  pr_approved: { ...PULL_REQUEST_PRESENTATION[PR_EVENT_STATE.pr_approved], label: 'Pull request' },
-  pr_merged: { ...PULL_REQUEST_PRESENTATION[PR_EVENT_STATE.pr_merged], label: 'Pull request' },
-  pr_closed: { ...PULL_REQUEST_PRESENTATION[PR_EVENT_STATE.pr_closed], label: 'Pull request' },
-  workflow_started: { icon: CONCEPT_ICONS.workflows, tone: 'primary', label: 'Run' },
-  workflow_discarded: { icon: CONCEPT_ICONS.workflows, tone: 'neutral', label: 'Run' },
-  workflow_restored: { icon: CONCEPT_ICONS.workflows, tone: 'primary', label: 'Run' },
-  workflow_closed: { icon: CONCEPT_ICONS.workflows, tone: 'neutral', label: 'Run' },
-  workflow_deleted: { icon: CONCEPT_ICONS.delete, tone: 'neutral', label: 'Run' },
-  decisions_changed: {
-    icon: CONCEPT_ICONS.decisions,
-    tone: CONCEPT_TONE.decisions,
-    label: 'Context',
-  },
-  project_materialized: { icon: CONCEPT_ICONS.mount, tone: CONCEPT_TONE.mount, label: 'Project' },
-  project_materialization_refused: { icon: CONCEPT_ICONS.mount, tone: 'warning', label: 'Project' },
-  project_materialization_proposed: {
-    icon: CONCEPT_ICONS.mount,
-    tone: CONCEPT_TONE.mount,
-    label: 'Project',
-  },
-  project_materialization_dismissed: {
-    icon: CONCEPT_ICONS.projectDetach,
-    tone: 'neutral',
-    label: 'Project',
-  },
-  project_detached: { icon: CONCEPT_ICONS.projectDetach, tone: 'neutral', label: 'Project' },
-  external_task_created: { icon: CONCEPT_ICONS.issueLink, tone: 'neutral', label: 'Issue' },
-  rebase_requested: { icon: CONCEPT_ICONS.branch, tone: 'info', label: 'Branch' },
-  session_archived: { icon: CONCEPT_ICONS.archive, tone: 'neutral', label: 'Session' },
-  session_restored: { icon: CONCEPT_ICONS.restore, tone: 'primary', label: 'Session' },
-  write_destination_changed: {
-    icon: CONCEPT_ICONS.worktree,
-    tone: CONCEPT_TONE.worktree,
-    label: 'Write destination',
-  },
-  question_dismissed: { icon: CONCEPT_ICONS.questions, tone: 'neutral', label: 'Question' },
-  question_restored: { icon: CONCEPT_ICONS.questions, tone: 'neutral', label: 'Question' },
-  history_rewritten: { icon: CONCEPT_ICONS.history, tone: CONCEPT_TONE.history, label: 'History' },
-  history_pushed: { icon: CONCEPT_ICONS.history, tone: 'success', label: 'History' },
-  history_stopped: { icon: CONCEPT_ICONS.history, tone: 'warning', label: 'History' },
-  history_restored: { icon: CONCEPT_ICONS.history, tone: 'neutral', label: 'History' },
-};
 
 type TimelineValueVariant = 'project' | 'branch' | 'path' | 'pull-request' | 'issue' | 'workflow';
 
@@ -177,23 +52,6 @@ export const decisionDiff = ({ payload }: PayloadParams): DecisionDiff => {
     deletions:
       (payload?.removed ?? 0) + replaced + (payload?.withdrawn ?? 0) + (payload?.merged ?? 0),
   };
-};
-
-const DECISION_COUNT_WORDS = [
-  ['added', 'added'],
-  ['replaced', 'replaced'],
-  ['removed', 'removed'],
-  ['restored', 'restored'],
-  ['withdrawn', 'withdrawn'],
-  ['merged', 'merged'],
-] as const satisfies ReadonlyArray<readonly [keyof SessionEventPayload, string]>;
-
-export const decisionCountsText = ({ payload }: PayloadParams): string | null => {
-  const parts = DECISION_COUNT_WORDS.flatMap(([key, word]) => {
-    const count = payload?.[key] ?? 0;
-    return count > 0 ? [`${count} ${word}`] : [];
-  });
-  return parts.length === 0 ? null : parts.join(', ');
 };
 
 export const isEmptyDecisionDiff = ({ payload }: PayloadParams): boolean => {
@@ -589,11 +447,3 @@ export const sessionEventSecondary = ({ event }: TitleParams): string | null => 
   }
   return null;
 };
-
-type KindParams = {
-  readonly kind: SessionEventKind;
-};
-
-export const sessionEventEmphasis = ({ kind }: KindParams): SessionEventEmphasis => EMPHASIS[kind];
-
-export const sessionEventGlyph = ({ kind }: KindParams): SessionEventGlyph => GLYPH[kind];

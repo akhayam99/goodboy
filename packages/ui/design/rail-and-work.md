@@ -285,7 +285,7 @@ kind, `steps`: the run row keeps its own node (the state of the run, never a
 count), and its count row sits above it with its summary
 (`8 steps · 1 question answered · Context · 2 added, 2 replaced`), never
 truncated: the Context part is the same string as the Context row inside the run
-(`CONTEXT_LABEL` and `decisionCountsText`), summed over the rows of the run's
+(`CONTEXT_LABEL`), summed over the rows of the run's
 agents, and shows only when a row changed something. Those Context rows are
 members of the run, graded `fact`, and a folded run hides them; a Context event
 with no agent is a fact of the Activity page. An answered or dismissed question inside a
@@ -625,7 +625,7 @@ Open plan. A label never passes nine characters and the row title
 names the object. A row has no menu slot.
 
 The role glyph before the title and the model cell are the only two hover
-targets that open a card (`RoleCard`).
+targets that open a card.
 Each one wraps its trigger in a `FactCard` and sends data only (header, facts,
 a footnote, six rows at most: a model list or a run with many steps keeps five
 and a footnote says how many more), so the cards sit on the floating surface
