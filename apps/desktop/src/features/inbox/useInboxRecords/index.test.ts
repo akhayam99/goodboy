@@ -52,6 +52,7 @@ const loadProjectSentryLinks = vi.fn(async () => undefined);
 const noteTaskRecords = vi.fn();
 const noteToolUseCounts = vi.fn();
 const noteTrackerFetch = vi.fn();
+const publishInboxRecords = vi.fn();
 
 vi.mock('../../../store', () => ({
   EMPTY_ARRAY: Object.freeze([]),
@@ -64,6 +65,7 @@ vi.mock('../../../store', () => ({
       noteTaskRecords: typeof noteTaskRecords;
       noteToolUseCounts: typeof noteToolUseCounts;
       noteTrackerFetch: typeof noteTrackerFetch;
+      publishInboxRecords: typeof publishInboxRecords;
     }) => T,
   ) =>
     selector({
@@ -74,6 +76,7 @@ vi.mock('../../../store', () => ({
       noteTaskRecords,
       noteToolUseCounts,
       noteTrackerFetch,
+      publishInboxRecords,
     }),
 }));
 
@@ -232,6 +235,17 @@ describe('useInboxRecords', () => {
     const { result } = renderHook(() => useInboxRecords({ workspaceId, rootPath: '/repo' }));
 
     expect(result.current.records.map((record) => record.provider)).toEqual(['jira', 'github']);
+  });
+
+  it('publishes the records it shows for the workspace it was asked about', () => {
+    h.jira = { groups: jiraGroups('2026-08-03T10:00:00Z'), isLoading: false, error: null };
+
+    const { result } = renderHook(() => useInboxRecords({ workspaceId, rootPath: '/repo' }));
+
+    expect(publishInboxRecords).toHaveBeenLastCalledWith({
+      workspaceId,
+      records: result.current.records,
+    });
   });
 
   it('notes every loaded record for the arrivals ledger, with who it is for', () => {
