@@ -3,6 +3,7 @@ import { selectGridTool } from '../../../store/slices/drawer/selectGridTool';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { DOCK_TOOLS } from './dockTools';
+import { dockToolLabelOf } from './dockToolLabelOf';
 
 type DockArgs = {
   readonly tool: string;
@@ -23,9 +24,9 @@ export const DOCK_MAXIMIZE: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
     },
     pre: ({ args, state }) =>
       selectGridTool({ state, kind: args.tool }) === null
-        ? { reason: `The ${args.tool} panel isn't open.` }
+        ? { reason: `The ${dockToolLabelOf({ tool: args.tool })} panel isn't open.` }
         : null,
-    describe: ({ args }) => `Maximize the ${args.tool} panel`,
+    describe: ({ args }) => `Maximize the ${dockToolLabelOf({ tool: args.tool })} panel`,
     run: async ({ args }) => {
       maximizeShellPanel({ key: args.tool });
       return { isOk: true, touched: [{ kind: 'setting', id: args.tool }] };

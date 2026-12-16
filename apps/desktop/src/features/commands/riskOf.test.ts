@@ -125,7 +125,7 @@ describe('riskOf', () => {
     },
   );
 
-  it.each(['dock.close', 'terminal.close', 'agent.close', 'session.closePane'])(
+  it.each(['dock.close', 'agent.close', 'session.closePane'])(
     'keeps %s below confirm: closing a panel or a pane loses nothing',
     (id) => {
       expect(riskOf({ command: commandOf({ id, effect: 'write' }) })).toBe('act');

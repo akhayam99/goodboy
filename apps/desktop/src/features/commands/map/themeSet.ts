@@ -18,8 +18,8 @@ export const THEME_SET: AnyVoiceCommand = commandFromStoreWrite<ThemeArgs>({
     risk: 'reversible',
     undo: { inverse: 'theme.set' },
     phrases: {
-      it: ['passa al tema chiaro', 'tema scuro'],
-      en: ['switch to the dark theme', 'light theme please'],
+      it: ['modalità scura', 'passa al tema chiaro', 'tema scuro'],
+      en: ['dark mode', 'switch to the dark theme', 'light theme please'],
     },
     pre: () => null,
     describe: ({ args }) => `Switch to the ${args.theme} theme`,

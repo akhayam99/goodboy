@@ -21,6 +21,22 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 describe('every command of the map', () => {
+  it('owns each of its phrases alone, so the fast lane never has to pick', () => {
+    const owners = new Map<string, ReadonlyArray<string>>();
+    for (const command of commandMap) {
+      for (const phrase of [...command.phrases.it, ...command.phrases.en]) {
+        const key = phrase.trim().toLowerCase();
+        owners.set(key, [...(owners.get(key) ?? []), command.id]);
+      }
+    }
+
+    expect(
+      [...owners.entries()]
+        .filter(([, ids]) => new Set(ids).size > 1)
+        .map(([phrase, ids]) => `${phrase}: ${[...new Set(ids)].join(', ')}`),
+    ).toEqual([]);
+  });
+
   it('has at least one Italian and one English typical phrase', () => {
     expect(
       commandMap

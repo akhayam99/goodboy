@@ -102,18 +102,20 @@ describe('terminal.open and terminal.newTab', () => {
   });
 });
 
-describe('terminal.close', () => {
+describe('dock.close of the terminal', () => {
   it("says the terminal isn't open, then closes it when it is", async () => {
-    const notOpen = await runStep({ step: { commandId: 'terminal.close', args: {} } });
+    const notOpen = await runStep({
+      step: { commandId: 'dock.close', args: { tool: 'terminal' } },
+    });
 
-    expect(notOpen?.reason).toBe("The terminal isn't open.");
+    expect(notOpen?.reason).toBe("The terminal panel isn't open.");
 
     store.getState().openDrawer({
       kind: 'terminal',
       sessionId: null,
       payload: { terminalId: brandId<TerminalTabId>({ value: 'ws:ws-harborline::t1' }) },
     });
-    const closed = await runStep({ step: { commandId: 'terminal.close', args: {} } });
+    const closed = await runStep({ step: { commandId: 'dock.close', args: { tool: 'terminal' } } });
 
     expect(closed?.status).toBe('done');
     expect(selectGridTool({ state: store.getState(), kind: 'terminal' })).toBeNull();

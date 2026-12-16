@@ -14,8 +14,8 @@ export const PALETTE_OPEN: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
     risk: 'read',
     undo: 'none',
     phrases: {
-      it: ['apri la palette', 'apri i comandi'],
-      en: ['open search or run', 'open commands'],
+      it: ['apri la ricerca comandi', 'apri la palette', 'apri i comandi'],
+      en: ['command palette', 'open search or run', 'open commands'],
     },
     pre: () => null,
     describe: () => 'Open search or run',

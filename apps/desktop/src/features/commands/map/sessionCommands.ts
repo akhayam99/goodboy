@@ -68,7 +68,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     effect: 'delete',
     undo: 'none',
     phrases: {
-      it: ['elimina la sessione parquet', 'cancella la sessione'],
+      it: ['butta via la sessione', 'elimina la sessione parquet', 'cancella la sessione'],
       en: ['delete the parquet session', 'delete this session'],
     },
   }),

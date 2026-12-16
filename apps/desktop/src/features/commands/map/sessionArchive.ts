@@ -7,7 +7,7 @@ export const SESSION_ARCHIVE: AnyVoiceCommand = sessionActionCommand({
   effect: 'write',
   undo: 'toast',
   phrases: {
-    it: ['archivia questa sessione', 'archivia la sessione'],
+    it: ['metti via questa sessione', 'archivia questa sessione', 'archivia la sessione'],
     en: ['archive this session', 'archive the session'],
   },
 });

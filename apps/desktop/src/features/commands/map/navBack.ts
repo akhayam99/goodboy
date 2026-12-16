@@ -14,7 +14,7 @@ export const NAV_BACK: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
     risk: 'read',
     undo: 'none',
     phrases: {
-      it: ['torna indietro', 'indietro'],
+      it: ["torna dov'ero", 'torna indietro', 'indietro'],
       en: ['go back', 'back'],
     },
     pre: ({ state }) =>

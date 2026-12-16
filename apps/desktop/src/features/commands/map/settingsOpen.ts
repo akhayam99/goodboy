@@ -36,7 +36,8 @@ export const SETTINGS_OPEN: AnyVoiceCommand = commandFromStoreWrite<SettingsArgs
         ? { reason: 'Open a workspace first.' }
         : null;
     },
-    describe: ({ args }) => `Open ${args.section} settings`,
+    describe: ({ args }) =>
+      `Open the ${SETTINGS_SECTIONS.find(({ choice }) => choice === args.section)?.label ?? 'app'} settings`,
     run: async ({ args }) => {
       const found = settingsSectionOf({ choice: args.section });
       if (found === undefined) {

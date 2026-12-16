@@ -14,7 +14,7 @@ export const ZOOM_IN: AnyVoiceCommand = commandFromStoreWrite<NoArgs>({
     risk: 'reversible',
     undo: { inverse: 'zoom.out' },
     phrases: {
-      it: ['ingrandisci il testo', 'zoom avanti'],
+      it: ['più grande', 'ingrandisci il testo', 'zoom avanti'],
       en: ['zoom in', 'make the text bigger'],
     },
     pre: () => null,

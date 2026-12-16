@@ -4,6 +4,7 @@ import { selectGridTool } from '../../../store/slices/drawer/selectGridTool';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { DOCK_TOOLS } from './dockTools';
+import { dockToolLabelOf } from './dockToolLabelOf';
 
 type DockArgs = {
   readonly tool: string;
@@ -19,12 +20,12 @@ export const DOCK_OPEN: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
     risk: 'reversible',
     undo: { inverse: 'dock.close' },
     phrases: {
-      it: ['apri il pannello del browser', 'apri il terminale a destra'],
+      it: ['apri il pannello del browser', 'apri il pannello di monitoraggio'],
       en: ['open the browser panel', 'open the monitoring panel'],
     },
     pre: ({ state }) =>
       state.currentWorkspaceId === null ? { reason: 'Open a workspace first.' } : null,
-    describe: ({ args }) => `Open the ${args.tool} panel`,
+    describe: ({ args }) => `Open the ${dockToolLabelOf({ tool: args.tool })} panel`,
     run: async ({ args, env }) => {
       const state = env.getState();
       if (selectGridTool({ state, kind: args.tool }) !== null) {
