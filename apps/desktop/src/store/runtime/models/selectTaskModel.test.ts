@@ -150,13 +150,13 @@ describe('selectTaskModel', () => {
     ).toBe('anthropic');
   });
 
-  it('runs voice commands on the cheap model of the first provider', () => {
+  it('runs voice commands on the standard model of the first provider', () => {
     seed({ policy: BOTH_ON });
     const state = useAppStore.getState();
 
     expect(
       selectTaskModel({ state, sessionId: SESSION.id, task: 'voice_coordinator' }),
-    ).toMatchObject(selectTaskModel({ state, sessionId: SESSION.id, task: 'agent_naming' }));
+    ).toMatchObject(selectTaskModel({ state, sessionId: SESSION.id, task: 'plan_generation' }));
     expect(
       selectTaskModel({ state, sessionId: SESSION.id, task: 'voice_coordinator' }).providerId,
     ).toBe('codex');

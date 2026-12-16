@@ -245,7 +245,7 @@ describe('the capture line commands', () => {
 
   it('snoozes the named line at once and undoes it from the history', async () => {
     const { kit } = await runStep({
-      step: { commandId: 'captureLine.snoozeHour', args: { line: 'line-robin' } },
+      step: { commandId: 'reminder.snoozeHour', args: { reminder: 'line-robin' } },
     });
 
     expect(stepNow()?.status).toBe('done');

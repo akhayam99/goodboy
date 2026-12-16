@@ -27,7 +27,12 @@ const titlesOf = ({ state, sessionId }: Params): ReadonlyArray<string> => {
   const session = sessionId === null ? undefined : sessionById(state.sessions, sessionId);
   if (sessionId !== null && session !== undefined) {
     const agents = state.sessionPhaseRuns[sessionId] ?? [];
-    return [sessionTitle({ session }), ...agents.map((agent) => agent.name)];
+    const tasks = state.sessionExternalTasks[sessionId] ?? [];
+    return [
+      sessionTitle({ session }),
+      ...tasks.map((task) => `Linked task ${task.identifier}: ${task.title}`),
+      ...agents.map((agent) => agent.name),
+    ];
   }
   return state.sessions
     .filter(

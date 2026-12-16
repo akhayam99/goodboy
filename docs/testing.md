@@ -186,7 +186,7 @@ To re-record, run `node scripts/lead-eval-dump.mjs <dir>`: it writes `<case>.sys
 
 Layer one runs on every pull request and calls no model. `voiceEval.layerOne.test.ts` checks that each planned command is in the map with args of its schema, that no case states a risk the map holds lower, that the control words, the fast lane and the resolver agree with the case on the Northwind fixture, and that no confirm step runs before a yes. `voiceEval.followup.test.ts` plays each conversation turn by turn through the thread, with the coordinator mocked to return the expected plan. A command that the eval names and the map does not hold yet is listed in `PENDING_IN_MAP`, and the list only shrinks.
 
-Layer two calls the real provider CLI on the cheap model. Run `pnpm voice:eval` before a release that touches the voice map or the coordinator prompt. It prints the pass rate on cases whose commands are mapped, the confirm steps planned without a confirm, and the invented ids. It fails under 95 percent, with one unconfirmed confirm or with one invented id. No CI job runs it.
+Layer two runs the product path with the real provider CLI: control words, the fast lane, then the model and effort that Auto picks for the Voice commands task. Run `pnpm voice:eval` before a release that touches the voice map, the coordinator prompt or its model. It fails under 95 percent of the mapped cases, over 1 percent wrong actions (a plan that runs a different command with no card to stop it), under 98 percent of the cases marked `isCore`, with one invented id, or under 95 percent of the follow-up turns. A miss that runs nothing is not a wrong action. No CI job runs it.
 
 ## Fake CLI binaries for the Rust spawn tests
 

@@ -2,6 +2,7 @@ import type { ArgSchema } from '../argSchema';
 import type { RawArgs } from '../rawArgs';
 import type { ResolvedArgs } from '../resolvedArgs';
 import type { ArgKind } from '../argKind';
+import { objectKindOf } from '../resolve/objectKindOf';
 import { foldOf } from './foldOf';
 import type { CompiledPattern, PatternPart } from './fastTypes';
 
@@ -11,9 +12,17 @@ type Params = {
   readonly fixed: RawArgs;
   readonly aliases: { readonly [slot: string]: string };
   readonly schema: ArgSchema<ResolvedArgs>;
+  readonly maxSlotWords: number;
 };
 
 const WORD = /[^\s'’]+/gu;
+
+const CONTEXT_KINDS: ReadonlySet<ArgKind> = new Set<ArgKind>([
+  'ask',
+  'question',
+  'lead',
+  'reviewThread',
+]);
 
 type WordParams = {
   readonly word: string;
@@ -28,6 +37,7 @@ export const compilePattern = ({
   fixed,
   aliases,
   schema,
+  maxSlotWords,
 }: Params): CompiledPattern | null => {
   const parts: PatternPart[] = [];
   const slotKinds: { [name: string]: ArgKind } = {};
@@ -63,7 +73,23 @@ export const compilePattern = ({
     const isGiven = slotKinds[name] !== undefined || fixed[name] !== undefined;
     if (!isGiven && spec.kind === 'session' && spec.isOptional !== true) {
       defaults[name] = { spoken: 'this' };
+      continue;
+    }
+    const isRequiredObject =
+      spec.isOptional !== true &&
+      spec.isScreenDefault !== true &&
+      objectKindOf({ kind: spec.kind }) !== null &&
+      !CONTEXT_KINDS.has(spec.kind);
+    if (!isGiven && isRequiredObject) {
+      defaults[name] = { spoken: 'this' };
     }
   }
-  return { commandId, parts, wordCount, fixed: { ...defaults, ...fixed }, slotKinds };
+  return {
+    commandId,
+    parts,
+    wordCount,
+    fixed: { ...defaults, ...fixed },
+    slotKinds,
+    maxSlotWords,
+  };
 };

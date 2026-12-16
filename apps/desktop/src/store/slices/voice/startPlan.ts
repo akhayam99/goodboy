@@ -25,12 +25,22 @@ export const startPlan =
     ports,
     focus = [],
     workspaceId = null,
+    isGuessed = false,
   }: StartPlanParams): Promise<string> => {
     const planId = crypto.randomUUID();
     const claim = latest.claim({ key: PLAN_KEY });
     const run = { ports, isCurrent: claim.isCurrent, focus, workspaceId };
     planPorts.save({ planId, run });
-    seedPlan({ set, planId, utterance, language, source, steps, screen: ports.readScreen() });
+    seedPlan({
+      set,
+      planId,
+      utterance,
+      language,
+      source,
+      isGuessed,
+      steps,
+      screen: ports.readScreen(),
+    });
     const isControlInPlan = steps.some(
       (step) =>
         ports.commands.find((command) => command.id === step.commandId)?.control !== undefined,

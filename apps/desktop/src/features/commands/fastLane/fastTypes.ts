@@ -8,6 +8,7 @@ export type FastEntry = {
   readonly phrases: CommandPhrases;
   readonly fixed?: RawArgs;
   readonly aliases?: { readonly [slot: string]: string };
+  readonly isDerived?: boolean;
 };
 
 export type Token = {
@@ -28,6 +29,7 @@ export type CompiledPattern = {
   readonly wordCount: number;
   readonly fixed: RawArgs;
   readonly slotKinds: { readonly [name: string]: ArgKind };
+  readonly maxSlotWords: number;
 };
 
 export type SlotRange = {

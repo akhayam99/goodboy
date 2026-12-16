@@ -36,37 +36,6 @@ export const DIFF_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
       en: ['open the terminal to finish the rebase'],
     },
   }),
-  diffActionCommand({
-    actionId: 'diff.openTerminal',
-    verb: 'Open a terminal on',
-    effect: 'navigate',
-    phrases: {
-      it: ['apri il terminale del branch'],
-      en: ['open the terminal of the branch'],
-    },
-  }),
-  diffActionCommand({
-    actionId: 'diff.openInEditor',
-    verb: 'Open the editor on',
-    effect: 'navigate',
-    phrases: {
-      it: ["apri il branch nell'editor"],
-      en: ['open the branch in the editor'],
-    },
-  }),
-  diffActionCommand({
-    actionId: 'diff.rebase',
-    verb: 'Rebase',
-    effect: 'write',
-    unchanged: 'The branch was not rebased.',
-    phrases: {
-      it: ['fai il rebase del branch', 'ribasa il branch sul base'],
-      en: ['rebase the branch', 'rebase on the base branch'],
-      es: ['haz rebase de la rama'],
-      fr: ['fais un rebase de la branche'],
-      de: ['rebase den branch'],
-    },
-  }),
   withSeenGuard({
     command: diffActionCommand({
       actionId: 'diff.push',
@@ -84,40 +53,6 @@ export const DIFF_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     }),
     seenOf: pushSeenOf,
     changed: BRANCH_CHANGED,
-  }),
-  diffActionCommand({
-    actionId: 'diff.createPullRequest',
-    verb: 'Create the pull request for',
-    effect: 'host',
-    unchanged: 'No pull request was created.',
-    keptNoun: 'create',
-    phrases: {
-      it: ['crea la pull request del branch', 'apri la pull request sul sito per il branch'],
-      en: ['create the pull request for the branch', 'open a pull request for the branch'],
-      es: ['crea la pull request de la rama'],
-      fr: ['crée la pull request de la branche'],
-      de: ['erstelle den pull request für den branch'],
-    },
-  }),
-  diffActionCommand({
-    actionId: 'diff.abortRebase',
-    verb: 'Abort the rebase of',
-    effect: 'write',
-    unchanged: 'The rebase is still going.',
-    keptNoun: 'abort',
-    phrases: {
-      it: ['annulla il rebase', 'interrompi il rebase'],
-      en: ['abort the rebase', 'stop the rebase'],
-    },
-  }),
-  diffActionCommand({
-    actionId: 'diff.rewriteHistory',
-    verb: 'Edit the commits of',
-    effect: 'navigate',
-    phrases: {
-      it: ['modifica i commit del branch', 'riscrivi la storia del branch'],
-      en: ['edit the commits of the branch', 'rewrite the branch history'],
-    },
   }),
   diffActionCommand({
     actionId: 'diff.changeBase',

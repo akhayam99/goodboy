@@ -17,6 +17,19 @@ export const evalFixture = () => {
     ...base.state,
     sessions: [...(base.state.sessions ?? []), s5],
     sessionBranches: { ...base.state.sessionBranches, [s5.id]: '' },
+    sessionExternalTasks: {
+      [base.s2.id]: [
+        {
+          sessionId: base.s2.id,
+          provider: 'linear',
+          externalId: 'har-42',
+          identifier: 'HAR-42',
+          url: 'https://linear.app/harborline/issue/HAR-42',
+          title: 'Retry webhooks without double credit',
+          createdAt: brandId<IsoDateTime>({ value: '2026-12-15T09:00:00.000Z' }),
+        },
+      ],
+    },
     agentTurnState: {
       [base.a2.id]: {
         kind: 'running',
