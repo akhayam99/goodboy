@@ -4,7 +4,7 @@ import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../../store';
 import { autoChildRoutingOf } from '../../../../../../features/auto/autoChildRoutingOf';
 import { agentPlace } from '../../../../../../store/slices/navigation/place';
-import type { AgentId, OpenQuestion } from '@goodboy/types';
+import type { AgentId, MeasuredTurnSpan, OpenQuestion } from '@goodboy/types';
 import { seedActivityRunScene } from '../../activityRunSeed';
 import { leadNextStepView } from './leadNextStepView';
 import { ShellFrame, seedShellChrome } from '../../shellChrome';
@@ -31,7 +31,10 @@ type Props = {
   readonly shownAgentId?: AgentId;
   readonly runView?: { readonly openKey: string | null };
   readonly openQuestions?: ReadonlyArray<OpenQuestion>;
+  readonly turnSpans?: ReadonlyArray<MeasuredTurnSpan>;
 };
+
+const NO_SPANS: ReadonlyArray<MeasuredTurnSpan> = [];
 
 const NO_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
 
@@ -45,6 +48,7 @@ export const RunPageScene = ({
   shownAgentId = AUTO_ROOT_ID,
   runView,
   openQuestions = NO_QUESTIONS,
+  turnSpans = NO_SPANS,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
@@ -90,6 +94,7 @@ export const RunPageScene = ({
       sessionOpenQuestions: { [AUTO_SESSION.id]: openQuestions },
       sessionAnsweredQuestions: { [AUTO_SESSION.id]: [] },
       sessionEvents: { [AUTO_SESSION.id]: [] },
+      sessionTurnSpans: { [AUTO_SESSION.id]: turnSpans },
       drawer: null,
       navigate: useAppStore.getInitialState().navigate,
     });
@@ -103,7 +108,7 @@ export const RunPageScene = ({
       });
     }
     setIsReady(true);
-  }, [state, theme, isLead, extend, shownAgentId, runView, openQuestions]);
+  }, [state, theme, isLead, extend, shownAgentId, runView, openQuestions, turnSpans]);
 
   if (!isReady) {
     return null;

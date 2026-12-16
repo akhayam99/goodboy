@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { EmptyLine, ScrollFade } from '@goodboy/ui';
+import { EmptyLine, PageColumn, ScrollFade } from '@goodboy/ui';
 import { RunSpine } from '@goodboy/ui/run-spine';
 import type { Agent, Session } from '@goodboy/types';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
+import { AutoWorkTime } from '../../../../auto/chat/AutoWorkTime';
 import { RunGraphMeta } from './RunGraphMeta';
 import { foldIndexOf } from './foldIndexOf';
 import { spineRowsOf } from './spineRowsOf';
@@ -59,30 +60,30 @@ export const RunGraph = ({ session, agent, view, openKey, onOpenKeyChange }: Pro
   const openId = openKey !== null && rows.some((row) => row.id === openKey) ? openKey : null;
   return (
     <ScrollFade className="min-h-0 flex-1" fadeFrom="background">
-      <div
-        ref={listRef}
-        data-run-graph={agent.id}
-        className="flex flex-col gap-default px-page-x pb-section"
-      >
-        <RunGraphMeta sessionId={session.id} view={view} graph={graph} />
-        {graph.rows.length === 0 ? (
-          <EmptyLine>No agents for now.</EmptyLine>
-        ) : (
-          <RunSpine
-            label="Agents"
-            rows={rows}
-            openId={openId}
-            onOpenChange={({ id }) => {
-              const fold = id === null ? null : foldIndexOf({ id });
-              if (fold !== null) {
-                setOpenFolds((current) => new Set([...current, fold]));
-                return;
-              }
-              onOpenKeyChange({ key: id });
-            }}
-          />
-        )}
-      </div>
+      <AutoWorkTime session={session}>
+        <PageColumn width="column" className="flex flex-col gap-default pb-section">
+          <div ref={listRef} data-run-graph={agent.id} className="flex flex-col gap-default">
+            <RunGraphMeta sessionId={session.id} view={view} graph={graph} />
+            {graph.rows.length === 0 ? (
+              <EmptyLine>No agents for now.</EmptyLine>
+            ) : (
+              <RunSpine
+                label="Agents"
+                rows={rows}
+                openId={openId}
+                onOpenChange={({ id }) => {
+                  const fold = id === null ? null : foldIndexOf({ id });
+                  if (fold !== null) {
+                    setOpenFolds((current) => new Set([...current, fold]));
+                    return;
+                  }
+                  onOpenKeyChange({ key: id });
+                }}
+              />
+            )}
+          </div>
+        </PageColumn>
+      </AutoWorkTime>
     </ScrollFade>
   );
 };

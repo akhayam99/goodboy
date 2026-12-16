@@ -8,12 +8,17 @@ type Params = {
 };
 
 export const laneTonesOf = ({ rows }: Params): ReadonlyMap<string, SpineLaneTone> => {
+  const byKey = new Map(rows.map((row) => [row.key, row]));
   const tones = new Map<string, SpineLaneTone>();
   for (const row of rows) {
     if (row.depth === 0 || row.parentKey === null || tones.has(row.parentKey)) {
       continue;
     }
-    tones.set(row.parentKey, agentToneOf({ kind: rowKindOf({ role: row.role }) }));
+    const parent = byKey.get(row.parentKey);
+    if (parent === undefined) {
+      continue;
+    }
+    tones.set(row.parentKey, agentToneOf({ kind: rowKindOf({ role: parent.role }) }));
   }
   return tones;
 };
