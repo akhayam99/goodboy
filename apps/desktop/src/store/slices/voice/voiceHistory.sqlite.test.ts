@@ -196,14 +196,14 @@ describe('a said or typed command', () => {
     const understand = vi.fn(async () => [lightTheme]);
 
     const verdict = await store.getState().submitUtterance({
-      text: 'tema chiaro',
+      text: 'schermo chiaro adesso',
       language: 'it',
       source: 'voice',
       ports: { ...kit.ports, understand },
     });
 
     expect(verdict).toBe('planned');
-    expect(understand).toHaveBeenCalledWith({ text: 'tema chiaro', language: 'it' });
+    expect(understand).toHaveBeenCalledWith({ text: 'schermo chiaro adesso', language: 'it' });
     expect(themeOf()).toBe('light');
     expect(store.getState().voiceHistory[0]).toMatchObject({ source: 'voice', language: 'it' });
   });

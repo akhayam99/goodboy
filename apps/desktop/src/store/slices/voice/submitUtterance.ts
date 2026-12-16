@@ -1,4 +1,5 @@
 import { controlOf } from '../../../features/commands/controlOf';
+import { routeUtterance } from '../../../features/commands/fastLane/routeUtterance';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import { patchHeard } from './patchHeard';
 import type { GetFn, SetFn, SubmitUtteranceParams, SubmitVerdict } from './types';
@@ -42,7 +43,7 @@ export const submitUtterance =
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       return 'planned';
     }
-    const steps = await ports.understand({ text: said, language });
+    const steps = await routeUtterance({ text: said, language, ports });
     if (get().voiceHeard?.id !== heardId) {
       return 'empty';
     }

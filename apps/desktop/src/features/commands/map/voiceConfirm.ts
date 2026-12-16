@@ -10,6 +10,9 @@ export const VOICE_CONFIRM: AnyVoiceCommand = controlCommand<NoArgs>({
   phrases: {
     it: ['sì', 'sì, conferma', 'conferma', 'ok vai', 'fallo'],
     en: ['yes', 'yes, confirm', 'confirm', 'go ahead', 'do it'],
+    es: ['sí', 'confirma', 'hazlo', 'adelante'],
+    fr: ['oui', 'confirme', 'vas-y'],
+    de: ['ja', 'bestätigen', 'mach es'],
   },
   describe: () => 'Confirm the step that waits',
 });
