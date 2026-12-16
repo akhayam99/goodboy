@@ -1,12 +1,16 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { BRANCH_COMMANDS } from './branchCommands';
+import { BROWSER_COMMANDS } from './browserCommands';
 import { DIFF_COMMANDS } from './diffCommands';
 import { ASK_COMMANDS } from './askCommands';
 import { CAPTURE_COMMANDS } from './captureCommands';
+import { INTEGRATION_COMMANDS } from './integrationCommands';
 import { LEAD_COMMANDS } from './leadCommands';
 import { LOOK_COMMANDS } from './lookCommands';
+import { MENU_COMMANDS } from './menuCommands';
 import { NAVIGATION_COMMANDS } from './navigationCommands';
 import { RECORD_COMMANDS } from './recordCommands';
+import { PROVIDER_COMMANDS } from './providerCommands';
 import { PULL_REQUEST_COMMANDS } from './pullRequestCommands';
 import { REPORT_ACTION_COMMANDS } from './reportActionCommands';
 import { REVIEW_COMMANDS } from './reviewCommands';
@@ -44,5 +48,9 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...PORT_COMMANDS,
   ...MOUNT_COMMANDS,
   ...ARTIFACT_COMMANDS,
+  ...PROVIDER_COMMANDS,
+  ...INTEGRATION_COMMANDS,
+  ...MENU_COMMANDS,
+  ...BROWSER_COMMANDS,
   ...WORK_BOARD_COMMANDS,
 ];

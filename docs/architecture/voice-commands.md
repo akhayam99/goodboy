@@ -164,7 +164,8 @@ growing: a key that gets a command must leave it.
   `lookCommands`, `voiceCommands`, `pullRequestCommands`, `reviewCommands`,
   `diffCommands`, `worktreeCommands`, `branchCommands`, `reportActionCommands`,
   `workBoardCommands` for calendar, reminders, meetings, notifications, linked
-  tasks and the app shortcuts).
+  tasks and the app shortcuts, and `providerCommands`, `integrationCommands`,
+  `menuCommands` and `browserCommands`).
 - A row whose facts a component builds gets a store-side builder for the
   voice that reads the same store data and binds the same registry actions:
   `diffTargetOf`, `worktreeTargetOf`, `branchTargetOf`, `openReportActions`,
