@@ -172,8 +172,8 @@ export const CommandsBody = ({
     () =>
       query.trim() === '' || parseQuery(query).prefix !== null
         ? null
-        : ({ hasSearchResults, isExactMatch }) => {
-            const read = phraseKindOf({ text: query, hasSearchResults, isExactMatch });
+        : ({ hasSearchResults, hasMatch }) => {
+            const read = phraseKindOf({ text: query, hasSearchResults, hasMatch });
             return read === null
               ? null
               : {

@@ -3,7 +3,8 @@ import { ACTION_GROUPS, type ActionGroup } from '../actions/types';
 import type { PhraseKind, PhraseStrength } from '../voice/phraseKindOf';
 import { recentKeys, type FrecencyState } from './frecency';
 import { isDanger, rankSessionVerbs, type PaletteTier } from './paletteTiers';
-import { rankCandidates } from './rank';
+import { rankCandidates, type Ranked } from './rank';
+import { foldText } from '../search/findInView/foldText';
 import type { PaletteEntry, PaletteKind } from './types';
 
 export type CommandRow = {
@@ -44,7 +45,7 @@ type VoicePhrase = {
 
 type VoicePhraseParams = {
   readonly hasSearchResults: boolean;
-  readonly isExactMatch: boolean;
+  readonly hasMatch: boolean;
 };
 
 export type VoicePhraseOf = (params: VoicePhraseParams) => VoicePhrase | null;
@@ -59,6 +60,27 @@ type ActionsParams = {
 const RECENT_LIMIT = 5;
 
 const JUMP_TO_TITLE = 'Go to';
+
+const TOP_MATCH_COUNT = 3;
+
+type TopMatchParams = {
+  readonly rows: ReadonlyArray<Ranked<PaletteEntry>>;
+  readonly query: string;
+};
+
+const hasTopMatch = ({ rows, query }: TopMatchParams): boolean => {
+  const needle = foldText({ text: query.trim() }).folded;
+  if (needle === '') {
+    return false;
+  }
+  return rows
+    .slice(0, TOP_MATCH_COUNT)
+    .some((row) =>
+      [row.item.label, ...(row.item.secondary ?? [])].some((field) =>
+        foldText({ text: field }).folded.includes(needle),
+      ),
+    );
+};
 
 const QUESTION_WORDS = 4;
 
@@ -156,19 +178,21 @@ export const buildCommandList = ({
     const phrase =
       voicePhraseOf?.({
         hasSearchResults: rows.length > 0,
-        isExactMatch:
-          rows[0]?.item.label.toLowerCase().startsWith(parsed.query.trim().toLowerCase()) === true,
+        hasMatch: hasTopMatch({ rows, query: parsed.query }),
       }) ?? null;
     const isStrong = phrase?.strength === 'strong';
     const lead = isStrong && phrase.kind === 'do' ? [phrase.entry] : [];
     const afterAsks = isStrong && phrase.kind === 'ask' ? [phrase.entry] : [];
-    const tail = phrase?.strength === 'weak' ? [plain(phrase.entry)] : [];
+    const results =
+      phrase?.strength === 'weak'
+        ? [...rows.slice(0, TOP_MATCH_COUNT), plain(phrase.entry), ...rows.slice(TOP_MATCH_COUNT)]
+        : rows;
     if (asks.length === 0 && lead.length === 0 && afterAsks.length === 0) {
-      return [{ title: null, rows: [...rows, ...tail] }];
+      return [{ title: null, rows: results }];
     }
     return [
       { title: null, rows: [...lead, ...asks, ...afterAsks].map(plain) },
-      ...(rows.length === 0 ? [] : [{ title: JUMP_TO_TITLE, rows: [...rows, ...tail] }]),
+      ...(rows.length === 0 ? [] : [{ title: JUMP_TO_TITLE, rows: results }]),
     ];
   }
   const tiered = ({
