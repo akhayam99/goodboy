@@ -4,6 +4,7 @@ import type {
   PendingStep,
   StepStatus,
 } from '../../../../../../features/commands/plan';
+import { historyEntryOf } from '../../../../../../features/voice/historyEntryOf';
 import { useAppStore } from '../../../../../../store';
 import type {
   VoiceHeard,
@@ -220,27 +221,41 @@ const EARLIER: ReadonlyArray<VoiceHistoryEntry> = [
   },
 ];
 
-const doneEntry = ({ status }: EntryParams): VoiceHistoryEntry => ({
-  id: 'plan-rounding',
-  said: ROUNDING,
-  language: 'it',
-  source: 'voice',
-  outcome: status === 'done' ? '2 steps done' : 'Session restored',
-  status,
-  steps: [
-    {
-      index: 0,
-      commandId: 'session.open',
-      text: 'Open the session Fix the rounding drift',
-      status: status === 'done' ? 'done' : 'undone',
-      reason: null,
-      touched: [],
-      inverse: status === 'done' ? { commandId: 'place.open', args: { place: 'board' } } : null,
-      undoId: null,
-    },
-  ],
-  createdAt: minutesAgo({ minutes: 1 }),
-});
+const mergeArchivePlan = ({ status }: EntryParams): Plan => {
+  const isUndone = status === 'undone';
+  return planOf({
+    id: 'plan-merge-archive',
+    utterance: 'merge payments-api#318 and archive the webhook session',
+    language: 'en',
+    status: 'done',
+    steps: [
+      {
+        ...stepOf({
+          index: 0,
+          commandId: 'pullRequest.merge',
+          describe: 'Merge payments-api#318',
+          status: 'done',
+        }),
+        outcome: { isOk: true, touched: [{ kind: 'pullRequest', id: 'payments-api#318' }] },
+        keptNoun: 'merge',
+      },
+      {
+        ...stepOf({
+          index: 1,
+          commandId: 'session.archive',
+          describe: 'Archive Retry the webhook',
+          status: isUndone ? 'undone' : 'done',
+        }),
+        outcome: { isOk: true, touched: [{ kind: 'session', id: 'session-a' }] },
+        inverse: isUndone ? null : { commandId: 'session.restore', args: {} },
+        restoredText: 'Session restored',
+      },
+    ],
+  });
+};
+
+const doneEntry = ({ status }: EntryParams): VoiceHistoryEntry =>
+  historyEntryOf({ plan: mergeArchivePlan({ status }), createdAt: minutesAgo({ minutes: 1 }) });
 
 const CLARIFY: PendingStep = {
   kind: 'clarify',
@@ -343,14 +358,14 @@ const seedOf = ({ variant }: VariantParams): Seed => {
   if (variant === 'done') {
     return {
       ...IDLE,
-      voicePlan: roundingPlan({ open: 'done', test: 'done', status: 'done' }),
+      voicePlan: mergeArchivePlan({ status: 'done' }),
       voiceHistory: [doneEntry({ status: 'done' }), ...EARLIER],
     };
   }
   if (variant === 'undone') {
     return {
       ...IDLE,
-      voicePlan: roundingPlan({ open: 'undone', test: 'done', status: 'done' }),
+      voicePlan: mergeArchivePlan({ status: 'undone' }),
       voiceHistory: [doneEntry({ status: 'undone' }), ...EARLIER],
     };
   }

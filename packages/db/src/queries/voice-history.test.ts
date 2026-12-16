@@ -80,6 +80,21 @@ describe('voice history', () => {
     expect(await listVoiceHistory({ db })).toEqual([typed, merge]);
   });
 
+  it('keeps the outcome words of a step across a restart', async () => {
+    const db = await makeMigratedTestDatabase();
+    const [first, second] = merge.steps;
+    const worded: VoiceHistoryRecord = {
+      ...merge,
+      steps: [
+        { ...first!, keptNoun: 'merge' },
+        { ...second!, restoredText: 'Session restored' },
+      ],
+    };
+    await saveVoiceHistory({ db, record: worded });
+
+    expect(await listVoiceHistory({ db })).toEqual([worded]);
+  });
+
   it('updates the outcome and the steps of the same command in place', async () => {
     const db = await makeMigratedTestDatabase();
     await saveVoiceHistory({ db, record: { ...merge, status: 'running', outcome: 'Step 1 of 2' } });

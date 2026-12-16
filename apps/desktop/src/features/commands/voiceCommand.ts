@@ -32,6 +32,8 @@ export type VoiceCommand<A> = {
   readonly undo: CommandUndo;
   readonly source: CommandSource;
   readonly verb?: string;
+  readonly restoredText?: string;
+  readonly keptNoun?: string;
   readonly pre: (params: CommandReadParams<A>) => Blocked | null;
   readonly confirmNow?: (params: CommandReadParams<A>) => ConfirmPrompt | null;
   readonly describe: (params: CommandReadParams<A>) => string;

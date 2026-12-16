@@ -35,6 +35,8 @@ export const historyEntryOf = ({ plan, createdAt }: Params): VoiceHistoryEntry =
     touched: step.outcome?.isOk === true ? step.outcome.touched : [],
     inverse: step.inverse,
     undoId: step.undoId,
+    ...(step.restoredText === undefined ? {} : { restoredText: step.restoredText }),
+    ...(step.keptNoun === undefined ? {} : { keptNoun: step.keptNoun }),
   }));
   const status = statusOf({ plan });
   return {

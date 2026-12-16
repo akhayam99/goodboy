@@ -18,8 +18,13 @@ const stepOf = ({ index, commandId, ...rest }: StepParams): VoiceHistoryStep => 
   ...rest,
 });
 
-const ARCHIVE_UNDONE = stepOf({ index: 1, commandId: 'session.archive', status: 'undone' });
-const MERGE_DONE = stepOf({ index: 0, commandId: 'pullRequest.merge' });
+const ARCHIVE_UNDONE = stepOf({
+  index: 1,
+  commandId: 'session.archive',
+  status: 'undone',
+  restoredText: 'Session restored',
+});
+const MERGE_DONE = stepOf({ index: 0, commandId: 'pullRequest.merge', keptNoun: 'merge' });
 
 describe('historyOutcomeOf', () => {
   it('says what cannot be undone once a plan is done', () => {
@@ -48,7 +53,32 @@ describe('historyOutcomeOf', () => {
       commandId: 'place.open',
       touched: [{ kind: 'place', id: 'calendar' }],
     });
-    const theme = stepOf({ index: 1, commandId: 'theme.set', status: 'undone' });
+    const theme = stepOf({
+      index: 1,
+      commandId: 'theme.set',
+      status: 'undone',
+      restoredText: 'Theme restored',
+    });
     expect(historyOutcomeOf({ status: 'undone', steps: [opened, theme] })).toBe('Theme restored');
+  });
+
+  it('reads the permission noun of an allow, never the id', () => {
+    const allow = stepOf({ index: 1, commandId: 'lead.allow', keptNoun: 'permission' });
+    expect(historyOutcomeOf({ status: 'undone', steps: [allow, ARCHIVE_UNDONE] })).toBe(
+      'Session restored · The permission stays',
+    );
+  });
+
+  it('drops the clause when a command carries no words', () => {
+    const bare = stepOf({ index: 0, commandId: 'session.open', status: 'undone' });
+    const kept = stepOf({ index: 1, commandId: 'terminal.run' });
+    expect(historyOutcomeOf({ status: 'undone', steps: [bare, kept] })).toBe('Undone');
+    const lasting = stepOf({ index: 0, commandId: 'terminal.run' });
+    const undoable = stepOf({
+      index: 1,
+      commandId: 'session.archive',
+      inverse: { commandId: 'session.restore', args: {} },
+    });
+    expect(historyOutcomeOf({ status: 'done', steps: [lasting, undoable] })).toBe('2 steps done');
   });
 });

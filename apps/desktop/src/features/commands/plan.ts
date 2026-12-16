@@ -57,6 +57,8 @@ export type PlanStep = {
   readonly reason: string | null;
   readonly undoId: string | null;
   readonly inverse: StepInverse | null;
+  readonly restoredText?: string;
+  readonly keptNoun?: string;
 };
 
 export type Plan = {
