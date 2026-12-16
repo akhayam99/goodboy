@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { PaneJudgement } from '../pane/paneDropTarget';
+import { DropLiveRegion } from '../dropRoom/DropLiveRegion';
 import { PaneDropGhost } from '../pane/PaneDropGhost';
 import { paneDragStore } from '../pane/paneDragStore';
 import { paneDropRegistry, type PaneDropTarget } from '../pane/paneDropTarget';
@@ -23,6 +25,7 @@ const Harness = () => {
         drag
       </button>
       <PaneDropGhost />
+      <DropLiveRegion />
     </div>
   );
 };
@@ -81,6 +84,90 @@ describe('PaneDropGhost', () => {
 
     expect(narrowed).toBe('200px');
     expect(cell?.style.width).toBe('200px');
+    unregister();
+  });
+
+  it('keeps one live region during a drag and says the armed result in it', () => {
+    const unregister = paneDropRegistry.register({
+      target: {
+        ...targetOf({ onDrop: async () => true }),
+        judge: () => ({ isAllowed: true, label: 'Right of Northwind' }),
+      },
+    });
+    const view = render(<Harness />);
+    fireEvent.pointerDown(view.getByTestId('handle'), {
+      button: 0,
+      clientX: 10,
+      clientY: 10,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(window, { buttons: 1, clientX: 100, clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(window, { buttons: 1, clientX: 120, clientY: 150, pointerId: 1 });
+
+    expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+    expect(document.querySelector('[data-drop-live]')?.textContent).toBe('Right of Northwind');
+    expect(document.querySelector('[data-drop-chip]')?.textContent).toContain('Right of Northwind');
+    unregister();
+  });
+
+  it('says a refusal in the chip only after the pointer rests 300 ms', async () => {
+    const refusal: PaneJudgement = { isAllowed: false, sentence: 'Three sessions fit in a row.' };
+    const unregister = paneDropRegistry.register({
+      target: { ...targetOf({ onDrop: async () => true }), judge: () => refusal },
+    });
+    const view = render(<Harness />);
+    fireEvent.pointerDown(view.getByTestId('handle'), {
+      button: 0,
+      clientX: 10,
+      clientY: 10,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(window, { buttons: 1, clientX: 100, clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(window, { buttons: 1, clientX: 120, clientY: 150, pointerId: 1 });
+
+    expect(document.querySelector('[data-drop-chip]')?.textContent).not.toContain('Three sessions');
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    });
+
+    expect(document.querySelector('[data-drop-chip]')?.textContent).toContain('Three sessions');
+    expect(document.querySelector('[data-drop-live]')?.textContent).toBe(
+      'Three sessions fit in a row.',
+    );
+    unregister();
+  });
+
+  it('says so when the dragged pane closes during the drag', async () => {
+    let isKnown = true;
+    const unregister = paneDropRegistry.register({
+      target: {
+        ...targetOf({ onDrop: async () => true }),
+        isKnown: () => isKnown,
+        subscribe: ({ listener }) => {
+          window.addEventListener('known-changed', listener);
+          return () => window.removeEventListener('known-changed', listener);
+        },
+      },
+    });
+    const view = render(<Harness />);
+    fireEvent.pointerDown(view.getByTestId('handle'), {
+      button: 0,
+      clientX: 10,
+      clientY: 10,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(window, { buttons: 1, clientX: 100, clientY: 100, pointerId: 1 });
+    isKnown = false;
+    await act(async () => {
+      window.dispatchEvent(new Event('known-changed'));
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    });
+
+    expect(paneDragStore.get()).toBeNull();
+    expect(document.querySelector('[data-drop-live]')?.textContent).toBe(
+      'Harborline closed, move cancelled.',
+    );
     unregister();
   });
 });

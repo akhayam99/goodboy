@@ -3,6 +3,7 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DockDropGhost } from '../components/DockDropGhost';
+import { DropLiveRegion } from '../dropRoom/DropLiveRegion';
 import { createDockDragStore, type DockDragStore, type DockDragView } from '../dockDragStore';
 import { dockDropZonesOf } from '../dockDropZonesOf';
 
@@ -44,7 +45,12 @@ const viewOf = (params: ViewParams = {}): DockDragView => ({
 const shown = (view: DockDragView): DockDragStore => {
   const store = createDockDragStore();
   store.set({ view });
-  render(<DockDropGhost store={store} />);
+  render(
+    <>
+      <DockDropGhost store={store} />
+      <DropLiveRegion />
+    </>,
+  );
   return store;
 };
 
@@ -183,7 +189,7 @@ describe('the drag overlay', () => {
     const store = shown(
       viewOf({ hoverId: 'merge:terminal', status: 'Merge into Terminal as a tab' }),
     );
-    expect(document.querySelector('[data-dock-status]')?.textContent).toBe(
+    expect(document.querySelector('[data-drop-live]')?.textContent).toBe(
       'Merge into Terminal as a tab',
     );
 
@@ -191,7 +197,7 @@ describe('the drag overlay', () => {
       store.set({ view: viewOf({ hoverId: null }) });
     });
 
-    expect(document.querySelector('[data-dock-status]')?.textContent).toBe(
+    expect(document.querySelector('[data-drop-live]')?.textContent).toBe(
       'Drop on a highlighted area, Esc to cancel.',
     );
   });

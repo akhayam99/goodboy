@@ -2,7 +2,6 @@ import type { ReactNode, RefObject } from 'react';
 import type { DockBottomSpec, DockGridSpec } from '../dockGridSpec';
 import type { DockMoves } from '../useDockMoves';
 import { DockBottom } from './DockBottom';
-import { DockDragNote } from './DockDragNote';
 import { DockDropGhost } from './DockDropGhost';
 
 type Props = {
@@ -38,7 +37,6 @@ export const DrawerColumnFoot = ({
         />
       )}
       {moves.drag.liftedKey === null ? null : <DockDropGhost store={moves.drag.store} />}
-      <DockDragNote text={moves.drag.note} />
     </>
   );
 };

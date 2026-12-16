@@ -2,7 +2,7 @@ import { UndoToastBridge } from './app/components/UndoToastBridge';
 import { AnnouncementRegion } from './app/components/AnnouncementRegion';
 import { NeedsYouAnnouncementBridge } from './app/components/NeedsYouAnnouncementBridge';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
-import { AppShell } from '@goodboy/ui';
+import { AppShell, DropLiveRegion } from '@goodboy/ui';
 import { AppBootSplash } from './app/components/BootSplash/AppBootSplash';
 import { BootSplashExit } from './app/components/BootSplash/BootSplashExit';
 import { MainRegion } from './app/components/MainRegion';
@@ -193,6 +193,7 @@ export const App = () => {
     <ToastProvider>
       <UndoToastBridge />
       <AnnouncementRegion />
+      <DropLiveRegion />
       <NeedsYouAnnouncementBridge />
       <ObjectMenuProvider>
         <MarkdownReferenceProvider>

@@ -114,9 +114,9 @@ const keyOnFocus = (key: string): void => {
   });
 };
 
-const statusOf = (): string => document.querySelector('[data-dock-status]')?.textContent ?? '';
+const statusOf = (): string => document.querySelector('[data-drop-live]')?.textContent ?? '';
 
-const noteOf = (): string => document.querySelector('[data-dock-note]')?.textContent ?? '';
+const noteOf = (): string => document.querySelector('[data-drop-live]')?.textContent ?? '';
 
 afterEach(() => {
   cleanup();
@@ -144,7 +144,7 @@ describe('moving a panel with the keyboard', () => {
 
     expect(document.querySelector('[data-dock-drop]')).not.toBeNull();
     expect(noteOf()).toContain('lifted');
-    expect(statusOf()).toContain('Esc to cancel');
+    expect(document.querySelectorAll('[data-drop-live]')).toHaveLength(1);
 
     keyOnFocus('ArrowRight');
 

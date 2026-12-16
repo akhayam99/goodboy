@@ -2,13 +2,15 @@ import type { PaneSide } from '@goodboy/ui';
 
 type Params = {
   readonly side: PaneSide;
+  readonly title: string;
 };
 
-const NAMES = {
-  left: 'Open left',
-  right: 'Open right',
-  top: 'Open on top',
-  bottom: 'Open at the bottom',
-} as const satisfies Record<PaneSide, string>;
-
-export const stageSideNameOf = ({ side }: Params): string => NAMES[side];
+export const stageSideNameOf = ({ side, title }: Params): string => {
+  if (side === 'left') {
+    return `Left of ${title}`;
+  }
+  if (side === 'right') {
+    return `Right of ${title}`;
+  }
+  return side === 'top' ? `Above ${title}` : `Under ${title}`;
+};
