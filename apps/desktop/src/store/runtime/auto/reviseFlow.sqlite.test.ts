@@ -667,6 +667,7 @@ describe('retrying a revise', () => {
         replaces: null,
         shouldConfirm: false,
         isMergeAsked: false,
+        isUserAsked: false,
         step: null,
       },
       slot: 0,

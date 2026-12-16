@@ -9,10 +9,12 @@ import {
 import {
   bestCandidate,
   buildCandidates,
+  catalogModelForId,
   checkPick,
   providersAtLimit,
   readHeadroom,
   resolveWeight,
+  weightClassOf,
   weightOfDifficulty,
   type Candidate,
   type CandidateList,
@@ -24,6 +26,7 @@ import {
   DEFAULT_WORKFLOW_RULES,
   isEffortLevel,
   PROVIDER_IDS,
+  type CatalogModel,
   type EffortLevel,
   type ProviderId,
   type Session,
@@ -49,6 +52,8 @@ import type { RoutingOutcome, RoutingProposalFate, RoutingRequest } from '../por
 import { agentLockWait } from './agentLockWait';
 import { childRoutingReason } from './childRoutingReason';
 import { childRoutingRefusal } from './childRoutingRefusal';
+import { namedModelFieldsOf } from './namedModelFieldsOf';
+import { namedModelRefusalOf } from './namedModelRefusalOf';
 
 export type ResolveChildRoutingParams = Readonly<{
   state: AppStore;
@@ -411,6 +416,21 @@ const askedEffortOf = ({ value }: AskedEffortParams): AskedEffort => {
 
 const DEFAULT_WEIGHT: WeightClass = 'standard';
 
+type NamedModelParams = {
+  readonly request: RoutingRequest;
+  readonly parsed: WorkflowRoutingProposalParseOutcome;
+};
+
+const namedCatalogModelOf = ({ request, parsed }: NamedModelParams): CatalogModel | null => {
+  if (request.isModelNamed !== true || parsed.kind !== 'valid') {
+    return null;
+  }
+  return catalogModelForId({
+    provider: parsed.proposal.pick.provider,
+    modelId: parsed.proposal.pick.model,
+  });
+};
+
 type WeightedParams = {
   readonly state: AppStore;
   readonly request: RoutingRequest;
@@ -431,13 +451,17 @@ const resolveWeighted = ({
     fields: isNamed ? request.fields : { ...request.fields, effort: undefined },
     emittingProvider: scope.defaultProvider,
   });
-  const weight = weightOfDifficulty({ difficulty: difficultyOf({ parsed }) }) ?? DEFAULT_WEIGHT;
   const inputs = selectCandidateInputs({
     state,
     sessionId: request.sessionId,
     nowMs,
     turns,
   });
+  const named = namedCatalogModelOf({ request, parsed });
+  const weight =
+    named === null
+      ? (weightOfDifficulty({ difficulty: difficultyOf({ parsed }) }) ?? DEFAULT_WEIGHT)
+      : weightClassOf({ model: named, overrides: inputs.modelWeights ?? null });
   const need = {
     role: request.role,
     scope: 'helper',
@@ -475,6 +499,7 @@ const resolveWeighted = ({
       size: null,
       weight,
       effort: parsed.kind === 'valid' ? parsed.proposal.pick.effort : null,
+      ...(named !== null && { pinKey: named.key }),
     },
   });
   return resolvePicked({ request, list, parsed, scope, weight });
@@ -482,10 +507,22 @@ const resolveWeighted = ({
 
 export const resolveChildRouting = async ({
   state,
-  request,
+  request: given,
   nowMs,
   turns,
 }: ResolveChildRoutingParams): Promise<RoutingOutcome> => {
+  const request = namedModelFieldsOf({
+    request: given,
+    providers: autoRoutableProviders({ providers: state.providers ?? [] }),
+  });
+  if (request.isModelNamed === true && request.namedPick === undefined) {
+    return (
+      namedModelRefusalOf({
+        request,
+        outcome: { kind: 'blocked', code: 'no_provider', message: '' },
+      }) ?? BLOCKED_NO_SESSION
+    );
+  }
   const session = sessionById(state.sessions, request.sessionId);
   if (session === undefined) {
     return BLOCKED_NO_SESSION;
@@ -493,18 +530,38 @@ export const resolveChildRouting = async ({
   const finished = turns ?? (await readProviderAgentTurns({ nowMs }));
   const scope = scopeOf({ state, request, session, nowMs, turns: finished });
   if (request.stepLock != null || request.agentLock != null) {
-    return resolveLocked({ state, request, session, nowMs, scope });
+    const locked = resolveLocked({ state, request, session, nowMs, scope });
+    if (request.isModelNamed !== true) {
+      return locked;
+    }
+    const isNamedPick =
+      locked.kind === 'ready' &&
+      locked.provider === request.namedPick?.provider &&
+      catalogModelForId({
+        provider: request.namedPick.provider,
+        modelId: locked.model,
+      })?.key === request.namedPick.key;
+    return isNamedPick
+      ? locked
+      : (namedModelRefusalOf({
+          request,
+          outcome:
+            locked.kind === 'blocked'
+              ? locked
+              : { kind: 'blocked', code: 'no_provider', message: '' },
+        }) ?? locked);
   }
   if (scope.availability.isSessionBudgetBlocked === true) {
     return scope.refusal({});
   }
-  const outcome = resolveWeighted({
+  const weighted = resolveWeighted({
     state,
     request,
     scope,
     nowMs,
     turns: finished,
   });
+  const outcome = namedModelRefusalOf({ request, outcome: weighted }) ?? weighted;
   if (
     outcome.kind === 'ready' &&
     !isAutoChildProvider({ provider: outcome.provider, role: request.role })

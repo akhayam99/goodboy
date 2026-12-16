@@ -223,6 +223,7 @@ const childSpecOf = ({ delegation, text, from }: ChildSpecParams): DelegateChild
   replaces: null,
   shouldConfirm: false,
   isMergeAsked: delegation.request['merge'] === true,
+  isUserAsked: false,
   step: null,
 });
 
