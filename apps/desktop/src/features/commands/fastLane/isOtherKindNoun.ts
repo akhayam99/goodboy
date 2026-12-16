@@ -1,36 +1,9 @@
 import type { ArgKind } from '../argKind';
+import { NOUN_KINDS } from '../resolve/nounKinds';
 
 type Params = {
   readonly kind: ArgKind;
   readonly keys: ReadonlyArray<string>;
-};
-
-const NOUN_KINDS: Readonly<Record<string, ReadonlyArray<ArgKind>>> = {
-  pr: ['pullRequest'],
-  pull: ['pullRequest'],
-  branch: ['branch', 'mount', 'projectBranch', 'pullRequest'],
-  ramo: ['branch', 'mount', 'projectBranch'],
-  session: ['session'],
-  sessione: ['session'],
-  sessioni: ['session'],
-  agent: ['agent'],
-  agente: ['agent'],
-  review: ['reviewThread', 'pullRequest'],
-  chat: ['chat'],
-  terminal: ['terminalTab', 'script'],
-  terminale: ['terminalTab', 'script'],
-  port: ['port'],
-  porta: ['port'],
-  notification: ['notification'],
-  notifica: ['notification'],
-  reminder: ['reminder'],
-  promemoria: ['reminder'],
-  worktree: ['worktree', 'mount'],
-  meeting: ['meeting', 'reportAction'],
-  riunione: ['meeting', 'reportAction'],
-  workspace: ['workspace'],
-  issue: ['record', 'task'],
-  task: ['task', 'record'],
 };
 
 const ENTITY_KINDS: ReadonlySet<ArgKind> = new Set(Object.values(NOUN_KINDS).flat());

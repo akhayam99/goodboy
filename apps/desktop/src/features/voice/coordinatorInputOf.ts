@@ -4,6 +4,7 @@ import type { AppStore } from '../../store/store';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
 import { voiceCatalogOf } from './voiceCatalogOf';
 import { voiceScreenOf } from './voiceScreenOf';
+import { voiceShortlistOf } from './voiceShortlistOf';
 
 type Params = {
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
@@ -21,10 +22,19 @@ export const coordinatorInputOf = ({
   text,
   language,
   context,
-}: Params): VoicePromptInput => ({
-  catalog: voiceCatalogOf({ commands }),
-  screen: voiceScreenOf({ state, sessionId }),
-  utterance: text,
-  language,
-  ...(context === undefined ? {} : { context }),
-});
+}: Params): VoicePromptInput => {
+  const screen = voiceScreenOf({ state, sessionId });
+  const near = voiceShortlistOf({ commands, text, area: screen.place });
+  const nearIds = new Set(near.map((command) => command.id));
+  const ordered = [...near, ...commands.filter((command) => !nearIds.has(command.id))];
+  return {
+    catalog: voiceCatalogOf({ commands: ordered }).map((entry) => ({
+      ...entry,
+      isNear: nearIds.has(entry.id),
+    })),
+    screen,
+    utterance: text,
+    language,
+    ...(context === undefined ? {} : { context }),
+  };
+};

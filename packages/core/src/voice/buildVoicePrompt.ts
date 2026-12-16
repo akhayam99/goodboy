@@ -23,7 +23,8 @@ const SYSTEM_RULES = [
   'Never ask which session, agent, question, project or other object is meant: write the words said and the app asks when a name fits more than one.',
   'Only when the words fit two different commands and you cannot tell which: {"steps":[],"clarify":"<one short question in the language of the sentence>"}.',
   'Never plan words like yes, confirm, cancel, stop or undo: the app handles them itself.',
-  'Never plan an action on everything at once: name the objects or answer notUnderstood.',
+  'Plan an action on everything only through a catalog command made for that set. Otherwise refuse with notUnderstood.',
+  'When the catalog has nearest commands, pick one of them when it fits. Use a command from More commands only when no nearest command does what was said.',
   "A question that asks to know something (what, which, how, is, are, quali, cosa, com'è, a che punto, è verde) is one ask.* command: never answer it yourself and never turn it into an action.",
   'For ask.status, thing is {"spoken":"<the words said for it>"} and gloss is the same words in English.',
   'The conversation so far, when given, says what the developer was talking about. When the sentence points back to it (it, that one, its pull request, quella, la sua), write {"spoken":"it"} for that object: the app knows which one was meant.',
@@ -56,7 +57,26 @@ type EntryParams = {
 
 const entryLineOf = ({ entry }: EntryParams): string => {
   const args = entry.args.map((arg) => argLineOf({ arg })).join(', ');
-  return `- ${entry.id}(${args}) ${entry.description}`;
+  return `- ${entry.id}(${args}) ${entry.description}`.trimEnd();
+};
+
+type CatalogParams = {
+  readonly catalog: ReadonlyArray<VoiceCatalogEntry>;
+};
+
+const catalogLinesOf = ({ catalog }: CatalogParams): ReadonlyArray<string> => {
+  const near = catalog.filter((entry) => entry.isNear === true);
+  if (near.length === 0) {
+    return ['Catalog:', ...catalog.map((entry) => entryLineOf({ entry }))];
+  }
+  const more = catalog.filter((entry) => entry.isNear !== true);
+  return [
+    'Catalog, nearest commands:',
+    ...near.map((entry) => entryLineOf({ entry })),
+    '',
+    'More commands:',
+    ...more.map((entry) => entryLineOf({ entry: { ...entry, description: '' } })),
+  ];
 };
 
 export const buildVoicePrompt = ({
@@ -71,8 +91,7 @@ export const buildVoicePrompt = ({
       ? 'Nothing named on screen.'
       : untrustedBlock({ source: 'titles on screen', text: screen.titles.join('\n') });
   const userMessage = [
-    'Catalog:',
-    ...catalog.map((entry) => entryLineOf({ entry })),
+    ...catalogLinesOf({ catalog }),
     '',
     `Place on screen: ${screen.place}`,
     titles,
