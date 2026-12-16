@@ -7,6 +7,7 @@ import { createHeardActions } from './heardActions';
 import { createLanguageActions } from './languageActions';
 import { loadVoiceHistory } from './loadVoiceHistory';
 import { pickCandidate } from './pickCandidate';
+import { refreshAnswer } from './refreshAnswer';
 import { createPlanPorts } from './planPorts';
 import { retryHistoryEntry } from './retryHistoryEntry';
 import { retryStep } from './retryStep';
@@ -29,6 +30,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     cancelPlan: cancelPlan({ set, get, latest }),
     pickCandidate: pickCandidate({ set, get, planPorts }),
     retryStep: retryStep({ set, get, planPorts }),
+    refreshAnswer: refreshAnswer({ set, get, latest }),
     undoHistoryEntry: undoHistoryEntry({ set, get }),
     runControl: runControl({ get }),
     retryHistoryEntry: retryHistoryEntry({ get }),

@@ -14,6 +14,9 @@ export const floatAnnouncementOf = ({ view }: Params): string => {
   if (view.kind === 'line') {
     return view.text;
   }
+  if (view.kind === 'answer') {
+    return view.answer.headline;
+  }
   if (view.kind !== 'plan') {
     return '';
   }

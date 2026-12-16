@@ -23,6 +23,8 @@ const SYSTEM_RULES = [
   'Only when the words fit two different commands and you cannot tell which: {"steps":[],"clarify":"<one short question in the language of the sentence>"}.',
   'Never plan words like yes, confirm, cancel, stop or undo: the app handles them itself.',
   'Never plan an action on everything at once: name the objects or answer notUnderstood.',
+  "A question that asks to know something (what, which, how, is, are, quali, cosa, com'è, a che punto, è verde) is one ask.* command: never answer it yourself and never turn it into an action.",
+  'For ask.status, thing is {"spoken":"<the words said for it>"} and gloss is the same words in English.',
 ].join('\n');
 
 type ArgParams = {

@@ -80,7 +80,16 @@ describe('every command of the map', () => {
 
   it('uses the first word of the area as a stable group', () => {
     expect(new Set(commandMap.map((command) => command.area))).toEqual(
-      new Set(['navigation', 'sessions', 'lead', 'agents', 'terminal', 'look', 'voice']),
+      new Set([
+        'navigation',
+        'sessions',
+        'lead',
+        'agents',
+        'terminal',
+        'look',
+        'voice',
+        'questions',
+      ]),
     );
   });
 });

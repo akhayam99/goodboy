@@ -6,6 +6,7 @@ import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
 import { commandLabelOf } from '../../commandLabelOf';
 import { stepTargetOf } from '../../stepTargetOf';
+import { AnswerCard } from '../AnswerCard';
 import { ClarifyBlock } from './ClarifyBlock';
 import { ConfirmCard } from './ConfirmCard';
 import { StepRow } from './StepRow';
@@ -16,9 +17,17 @@ type Props = {
   readonly ports: VoicePorts;
   readonly isSpoken: boolean;
   readonly shouldTakeFocus: boolean;
+  readonly isAnswerLive: boolean;
 };
 
-export const PlanStepItem = ({ plan, step, ports, isSpoken, shouldTakeFocus }: Props) => {
+export const PlanStepItem = ({
+  plan,
+  step,
+  ports,
+  isSpoken,
+  shouldTakeFocus,
+  isAnswerLive,
+}: Props) => {
   const target = { planId: plan.id, stepIndex: step.index };
   const pending = step.status === 'needs' ? step.pending : null;
   const command = ports.commands.find((candidate) => candidate.id === step.commandId);
@@ -27,6 +36,8 @@ export const PlanStepItem = ({ plan, step, ports, isSpoken, shouldTakeFocus }: P
     () => stepTargetOf({ step, command, state: useAppStore.getState(), now: Date.now() }),
     [step, command],
   );
+  const outcome = step.status === 'done' ? step.outcome : null;
+  const answer = outcome !== null && outcome.isOk ? (outcome.answer ?? null) : null;
   const meta = step.status === 'failed' && step.reason !== null ? step.reason : detail;
   const retry =
     step.status === 'failed' ? (
@@ -41,6 +52,15 @@ export const PlanStepItem = ({ plan, step, ports, isSpoken, shouldTakeFocus }: P
     ) : null;
   return (
     <StepRow step={step} text={text} meta={meta} action={retry}>
+      {answer === null ? null : (
+        <AnswerCard
+          answer={answer}
+          planId={plan.id}
+          stepIndex={step.index}
+          ports={ports}
+          isLive={isAnswerLive}
+        />
+      )}
       {pending?.kind === 'clarify' ? (
         <ClarifyBlock
           clarify={pending}

@@ -33,6 +33,12 @@ export type VoiceHeard = {
   readonly question?: string;
 };
 
+export type VoiceAnswerRefresh = {
+  readonly key: string;
+  readonly isRunning: boolean;
+  readonly error: string | null;
+};
+
 export type VoiceState = {
   readonly voiceMic: VoiceMic;
   readonly voiceLanguage: VoiceLanguage;
@@ -41,6 +47,7 @@ export type VoiceState = {
   readonly voiceHeard: VoiceHeard | null;
   readonly voiceLevel: number;
   readonly voiceFloatId: string | null;
+  readonly voiceAnswerRefresh: VoiceAnswerRefresh | null;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -51,4 +58,5 @@ export const voiceInitialState: VoiceState = {
   voiceHeard: null,
   voiceLevel: 0,
   voiceFloatId: null,
+  voiceAnswerRefresh: null,
 };

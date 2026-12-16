@@ -62,6 +62,7 @@ export const PlanView = ({ plan, ports, isUndone, isCompact }: Props) => {
             ports={ports}
             isSpoken={isSpoken}
             shouldTakeFocus={!isCompact}
+            isAnswerLive={!isCompact}
           />
         ))}
       </ol>

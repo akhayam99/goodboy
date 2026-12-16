@@ -6,6 +6,7 @@ import { floatAnnouncementOf } from '../../floatAnnouncementOf';
 import { useCardFocusReturn } from '../../hooks/useCardFocusReturn';
 import { useFloatView } from '../../hooks/useFloatView';
 import { useVoicePorts } from '../../hooks/useVoicePorts';
+import { FloatAnswer } from './FloatAnswer';
 import { FloatLine } from './FloatLine';
 import { FloatPlan } from './FloatPlan';
 import { ListenPill } from './ListenPill';
@@ -19,7 +20,8 @@ export const VoiceAnywhere = ({ children }: Props) => {
   const floatId = useAppStore((state) => state.voiceFloatId);
   const ports = useVoicePorts();
   const focus = useCardFocusReturn();
-  const isCardShown = floatId !== null && (view.kind === 'plan' || view.kind === 'line');
+  const isCardShown =
+    floatId !== null && (view.kind === 'plan' || view.kind === 'line' || view.kind === 'answer');
   return (
     <div data-voice-anywhere="" className="flex min-w-0">
       {view.kind === 'listening' ? (
@@ -34,7 +36,7 @@ export const VoiceAnywhere = ({ children }: Props) => {
         <AnchoredLayer
           side="bottom"
           alignment="center"
-          className={cn(FLOATING_SURFACE, view.kind === 'plan' && POPOVER_WIDTH_CLASS.studio)}
+          className={cn(FLOATING_SURFACE, view.kind !== 'line' && POPOVER_WIDTH_CLASS.studio)}
         >
           <section
             aria-label={NAMES.voice}
@@ -42,6 +44,16 @@ export const VoiceAnywhere = ({ children }: Props) => {
             onBlurCapture={focus.onBlurCapture}
           >
             {view.kind === 'plan' ? <FloatPlan plan={view.plan} ports={ports} /> : null}
+            {view.kind === 'answer' && floatId !== null ? (
+              <FloatAnswer
+                key={floatId}
+                floatId={floatId}
+                plan={view.plan}
+                answer={view.answer}
+                stepIndex={view.stepIndex}
+                ports={ports}
+              />
+            ) : null}
             {view.kind === 'line' && floatId !== null ? (
               <FloatLine
                 key={floatId}
