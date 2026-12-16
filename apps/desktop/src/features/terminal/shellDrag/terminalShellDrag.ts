@@ -7,6 +7,7 @@ import { moveTerminalShell } from './moveTerminalShell';
 import { terminalShellDragStore, type TerminalShellDragView } from './terminalShellDragStore';
 import type { TerminalShellDropTarget } from './terminalShellDropTarget';
 import { terminalShellGeometryOf } from './terminalShellGeometryOf';
+import { terminalShellLandingOf } from './terminalShellLandingOf';
 import { terminalShellTargetAt } from './terminalShellTargetAt';
 import { terminalShellTargetsOf } from './terminalShellTargetsOf';
 
@@ -202,7 +203,11 @@ const begin = ({ tab, panelKey, known, x, y, isKeyboard }: BeginParams): void =>
     return;
   }
   const geometry = terminalShellGeometryOf();
-  const targets = terminalShellTargetsOf({ shellId: tab.id, ...geometry });
+  const targets = terminalShellTargetsOf({
+    shellId: tab.id,
+    ...geometry,
+    landingOf: ({ from, side }) => terminalShellLandingOf({ from, side, known }),
+  });
   const head = geometry.strips.find((strip) => strip.panelKey === panelKey)?.head ?? null;
   const listeners = new AbortController();
   const releaseEscape = registerEscapeLayer(() => cancel());
@@ -227,6 +232,7 @@ const begin = ({ tab, panelKey, known, x, y, isKeyboard }: BeginParams): void =>
       isKeyboard,
       isPreview: false,
       targets,
+      panes: geometry.panes,
       hover: null,
     },
   });

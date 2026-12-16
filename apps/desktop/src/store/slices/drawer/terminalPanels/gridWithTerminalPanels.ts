@@ -15,7 +15,14 @@ export const gridWithTerminalPanels = ({ grid, panels }: Params): DrawerGrid => 
   return {
     ...rest,
     terminals: Object.fromEntries(
-      panels.map((panel) => [panel.key, { shells: panel.shells, side: panel.side }]),
+      panels.map((panel) => [
+        panel.key,
+        {
+          shells: panel.shells,
+          side: panel.side,
+          ...(panel.at === undefined ? {} : { at: panel.at }),
+        },
+      ]),
     ),
   };
 };

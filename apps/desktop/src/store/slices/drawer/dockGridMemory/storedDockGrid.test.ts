@@ -254,6 +254,33 @@ describe('the dock grid as the session stores it', () => {
     expect(parseStoredDockGrid({ raw: storedDockGridOf({ grid }) })).toEqual(grid);
   });
 
+  it('reads back the place of an extra panel and drops a place it cannot read', () => {
+    const placed: DrawerGrid = {
+      ...GRID,
+      terminals: {
+        terminal: { shells: [], side: null },
+        'terminal:2': {
+          shells: [brandId<TerminalTabId>({ value: 'tab-harborline-test' })],
+          side: 'right',
+          at: { column: 0, row: 1, isAlone: false },
+        },
+      },
+    };
+    const raw = JSON.parse(storedDockGridOf({ grid: placed }));
+    const broken = {
+      ...raw,
+      terminals: {
+        ...raw.terminals,
+        'terminal:2': { ...raw.terminals['terminal:2'], at: { column: -1, row: 0, isAlone: true } },
+      },
+    };
+
+    expect(parseStoredDockGrid({ raw: JSON.stringify(raw) })).toEqual(placed);
+    expect(
+      parseStoredDockGrid({ raw: JSON.stringify(broken) })?.terminals?.['terminal:2']?.at,
+    ).toBeUndefined();
+  });
+
   it('writes the extra panels beside the columns, so an older build keeps the first Terminal', () => {
     const stored: unknown = JSON.parse(
       storedDockGridOf({

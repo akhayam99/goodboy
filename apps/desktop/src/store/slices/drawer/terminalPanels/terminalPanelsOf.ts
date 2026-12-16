@@ -2,6 +2,7 @@ import type { TerminalTabId } from '../../../../shared/types/terminal';
 import {
   TERMINAL_PANEL_KEYS,
   type DrawerGrid,
+  type TerminalPanelAt,
   type TerminalPanelKey,
   type TerminalPanelSide,
 } from '../state';
@@ -19,6 +20,7 @@ export type TerminalPanel = {
   readonly key: TerminalPanelKey;
   readonly shells: ReadonlyArray<TerminalTabId>;
   readonly side: TerminalPanelSide | null;
+  readonly at?: TerminalPanelAt;
 };
 
 export const terminalPanelsOf = ({ grid, known = [] }: Params): ReadonlyArray<TerminalPanel> => {
@@ -43,6 +45,9 @@ export const terminalPanelsOf = ({ grid, known = [] }: Params): ReadonlyArray<Te
       return [];
     }
     const shells = live({ shells: panel.shells });
-    return isKnownOnly && shells.length === 0 ? [] : [{ key, shells, side: panel.side }];
+    if (isKnownOnly && shells.length === 0) {
+      return [];
+    }
+    return [{ key, shells, side: panel.side, ...(panel.at === undefined ? {} : { at: panel.at }) }];
   });
 };

@@ -1,6 +1,7 @@
 import type { TerminalTab } from '../../../shared/types/terminal';
 import type { TerminalPanelKey } from '../../../store/slices/drawer/state';
 import type { TerminalShellDropTarget } from './terminalShellDropTarget';
+import type { TerminalShellPane } from './terminalShellGeometryOf';
 
 export type TerminalShellDragView = {
   readonly tab: TerminalTab;
@@ -11,6 +12,7 @@ export type TerminalShellDragView = {
   readonly isKeyboard: boolean;
   readonly isPreview: boolean;
   readonly targets: ReadonlyArray<TerminalShellDropTarget>;
+  readonly panes: ReadonlyArray<TerminalShellPane>;
   readonly hover: TerminalShellDropTarget | null;
 };
 

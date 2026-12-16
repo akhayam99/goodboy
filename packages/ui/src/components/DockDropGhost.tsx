@@ -1,14 +1,13 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { DockDragStore } from '../dockDragStore';
 import type { DockDropZone, DockRect } from '../dockDropZonesOf';
 import { DropChip } from '../dropRoom/DropChip';
 import { DropMarks } from '../dropRoom/DropMarks';
 import { dropQuietIdsOf } from '../dropRoom/dropQuietIdsOf';
-import { dropRoomOf, type DropRoom } from '../dropRoom/dropRoomOf';
 import { dropEdgeBarOf } from '../dropRoom/dropEdgeBarOf';
 import type { DropMarkShape } from '../dropRoom/dropMarkShape';
-import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
+import { useDockPaneRoom } from '../dropRoom/useDockPaneRoom';
 import { useDropSay } from '../dropRoom/useDropSay';
 import type { PaneSide } from '../pane/paneTree';
 
@@ -55,34 +54,18 @@ const dragShapeOf = ({ zone }: SideParams): string =>
 const isFootRow = ({ zone }: SideParams): boolean =>
   zone.scope === 'foot' && zone.target.at === 'bottom';
 
-type FindParams = {
-  readonly id: string;
-};
-
-const findPane = ({ id }: FindParams): HTMLElement | null =>
-  Array.from(document.querySelectorAll<HTMLElement>('[data-dock-pane]')).find(
-    (element) => element.dataset.dockPane === id,
-  ) ?? null;
-
 export const DockDropGhost = ({ store }: Props) => {
   const view = useSyncExternalStore((listener) => store.subscribe({ listener }), store.get);
   const hoveredZone = view?.zones.find((zone) => zone.id === view.hoverId) ?? null;
   const hoveredSide = hoveredZone === null ? null : sideOf({ zone: hoveredZone });
   const landing = view?.ghost?.rect ?? null;
-  const rooms: ReadonlyArray<DropRoom> =
-    view === null ||
-    hoveredSide === null ||
-    landing === null ||
-    hoveredZone?.scope === 'foot' ||
-    hoveredZone?.scope === 'stage'
-      ? []
-      : dropRoomOf({
-          cells: view.panes.map((pane) => ({ id: pane.key, rect: pane.rect })),
-          landing,
-          side: hoveredSide,
-        });
-  const find = useCallback(findPane, []);
-  useDropMakeRoom({ rooms, find, isInstantRelease: view === null, isHandedOff: false });
+  const isRoomless = hoveredZone?.scope === 'foot' || hoveredZone?.scope === 'stage';
+  useDockPaneRoom({
+    panes: view?.panes ?? null,
+    landing: isRoomless ? null : landing,
+    side: hoveredSide,
+    isInstantRelease: view === null,
+  });
   useDropSay({
     text: view === null || (view.isKeyboard && hoveredZone === null) ? null : view.status,
   });

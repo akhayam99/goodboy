@@ -35,8 +35,8 @@ focus (the page, the detail or one tool).
 The first Terminal panel is the grid's `terminal` entry, so every saved row and every toggle keeps
 working. Two more panels, keyed `terminal:2` and `terminal:3` (`TERMINAL_PANEL_KEYS`), hold the
 shells that were split off. `drawerGrid.terminals` maps each open panel key to its shells in
-order and the side it was split to (`right` or `down`); a width is saved under the panel's key in
-`drawerGrid.widths`.
+order, the side it was split to (`right` or `down`) and its place in the dock (`at`: column, row and
+whether the column is its own); a width is saved under the panel's key in `drawerGrid.widths`.
 
 - A shell no panel lists belongs to the first panel (`terminalPanelKeyOf`), so a new shell shows
   where it always did.
@@ -53,15 +53,26 @@ order and the side it was split to (`right` or `down`); a width is saved under t
   version 3. Splitting is a one-way door in practice, because the older build saves the row
   again without the extra panels.
 
-- The extra panels draw as dock cells with their own strip. `terminalPanelView` (not saved) holds the
-  shell shown and the panel focused per key, so a tab click writes no row. `terminalPanelsOf` takes
-  the visible shell order (`known`), so an index in a join matches the strip.
+- The extra panels are dock cells with their own strip. `terminalLayoutOf` puts each one in the dock
+  layout by its `at` (a panel saved with only a side lands right of or under the first Terminal), and
+  `terminalPanelsAfterLayout` reads the places back from a layout, so a move writes every `at` at
+  once. They drag, lift by keyboard and move like any cell (`gridAfterDockMove`, undone with ⌘Z),
+  sit in the F6 ring right after the first Terminal, and can be a guest of the stage under their own
+  key, which takes them out of the dock. They never join a tab group or the bottom strip: the cell is
+  marked `canGroup: false` and the dock draws no merge or bottom target for it. A panel stays a cell
+  when the first Terminal is a tab or at the bottom.
+- `terminalPanelView` (not saved) holds the shell shown and the panel focused per key, so a tab click
+  writes no row. `terminalPanelsOf` takes the visible shell order (`known`), so an index in a join
+  matches the strip.
 - A shell tab drags: along its strip it reorders with an insert line; out of the head by more than 12 px
-  it tears, and the right and bottom edges of the first Terminal cell split a new panel; over another
-  strip it joins. At three panels, or for the only shell of a panel, no edge is offered. The chip at
-  the pointer says the result (`@goodboy/ui/drop-marks`). Shift+Enter lifts a tab, the arrows choose a
-  target, Enter drops, Esc cancels. The shell menu and the palette split too (`Split shell right`,
-  `Split shell down`). The New button lives on the first panel only.
+  it tears, and the right and bottom edges of the cell it leaves split a new panel beside or under that
+  cell; over another strip it joins. The landing is the rect the dock solves for the new panel
+  (`terminalSplitLayoutOf`, the same layout the split writes, measured by `dockLandingProbe`), and
+  after 80 ms the panels it covers make room (`useDockPaneRoom`). An edge whose panel would not fit,
+  a fourth panel, or the only shell of a panel is not offered. The chip at the pointer says the result
+  (`@goodboy/ui/drop-marks`). Shift+Enter lifts a tab, the arrows choose a target, Enter drops, Esc
+  cancels. The shell menu and the palette split too (`Split shell right`, `Split shell down`). Every
+  panel has a New button; on an extra panel the new shell joins that panel (`openShellInPanel`).
 
 ## The frame draws the whole grid
 
@@ -168,8 +179,8 @@ none: its tabs are the head's.
   2. While dragging, `DockDropGhost` draws one landing at the exact rect of the result (`dockGhostOf`), a
      thin edge bar for every other live place (one bar per landing: two targets with the same
      result share one bar), and makes room: the panes
-     the landing overlaps move and shrink aside through `useDropMakeRoom` (`dropRoomOf` over the pane
-     rects taken at the lift), and are put back on Esc or when the pointer moves off. No menu, the page
+     the landing overlaps move and shrink aside through `useDockPaneRoom` (`dropRoomOf` over the pane
+     rects taken at the lift, applied by `useDropMakeRoom`), and are put back on Esc or when the pointer moves off. No menu, the page
      is not dimmed. The pointer decides the
      target (`dockZoneAt`, the highest layer wins). Every panel has the same five zones as a
      session on the stage: four edge bands that split on that side (a quarter of the side, 56 to 160 px,

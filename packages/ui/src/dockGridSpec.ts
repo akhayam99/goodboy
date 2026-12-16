@@ -24,6 +24,7 @@ export type DockGridCell = {
   readonly tabNode?: (params: SegmentNodeParams) => ReactNode;
   readonly tabAdd?: ReactNode;
   readonly tabs?: DockCellTabList;
+  readonly canGroup?: boolean;
 };
 
 export type DockCellTabList = {

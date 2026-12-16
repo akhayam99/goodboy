@@ -183,9 +183,16 @@ export const TERMINAL_PANEL_KEYS: ReadonlyArray<TerminalPanelKey> = [
 
 export type TerminalPanelSide = 'right' | 'down';
 
+export type TerminalPanelAt = {
+  readonly column: number;
+  readonly row: number;
+  readonly isAlone: boolean;
+};
+
 export type DrawerGridTerminal = {
   readonly shells: ReadonlyArray<TerminalTabId>;
   readonly side: TerminalPanelSide | null;
+  readonly at?: TerminalPanelAt;
 };
 
 export type TerminalPanelView = {

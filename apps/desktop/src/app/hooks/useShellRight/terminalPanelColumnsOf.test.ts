@@ -22,6 +22,7 @@ describe('terminal panels as dock cells', () => {
       columns: COLUMNS,
       panels: [panel('terminal', null)],
       cellOf,
+      hidden: [],
     });
 
     expect(columns).toBe(COLUMNS);
@@ -32,6 +33,7 @@ describe('terminal panels as dock cells', () => {
       columns: COLUMNS,
       panels: [panel('terminal', null), panel('terminal:2', 'right')],
       cellOf,
+      hidden: [],
     });
 
     expect(keysOf(columns)).toEqual([['browser'], ['terminal'], ['terminal:2']]);
@@ -42,6 +44,7 @@ describe('terminal panels as dock cells', () => {
       columns: COLUMNS,
       panels: [panel('terminal', null), panel('terminal:2', 'down')],
       cellOf,
+      hidden: [],
     });
 
     expect(keysOf(columns)).toEqual([['browser'], ['terminal', 'terminal:2']]);
@@ -52,18 +55,31 @@ describe('terminal panels as dock cells', () => {
       columns: COLUMNS,
       panels: [panel('terminal', null), panel('terminal:2', 'right'), panel('terminal:3', 'down')],
       cellOf,
+      hidden: [],
     });
 
     expect(keysOf(columns)).toEqual([['browser'], ['terminal', 'terminal:3'], ['terminal:2']]);
   });
 
-  it('adds nothing when the Terminal is not a cell of its own', () => {
+  it('keeps an extra panel as a cell at the end when the first Terminal is not a cell', () => {
     const columns = terminalPanelColumnsOf({
       columns: [[cellOf({ key: 'browser' })]],
       panels: [panel('terminal', null), panel('terminal:2', 'right')],
       cellOf,
+      hidden: [],
     });
 
-    expect(keysOf(columns)).toEqual([['browser']]);
+    expect(keysOf(columns)).toEqual([['browser'], ['terminal:2']]);
+  });
+
+  it('leaves out an extra panel that is a guest of the stage', () => {
+    const columns = terminalPanelColumnsOf({
+      columns: COLUMNS,
+      panels: [panel('terminal', null), panel('terminal:2', 'right')],
+      cellOf,
+      hidden: ['terminal:2'],
+    });
+
+    expect(columns).toBe(COLUMNS);
   });
 });
