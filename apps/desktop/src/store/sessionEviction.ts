@@ -447,6 +447,7 @@ export const NON_SESSION_STATE_KEYS = [
   'taskFeedLoading',
   'taskFeedFailed',
   'taskFeedRetries',
+  'trackerSources',
   'endedWork',
   'planStarts',
   'browserLoads',

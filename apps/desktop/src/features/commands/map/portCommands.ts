@@ -22,8 +22,8 @@ const PORT_STOP = withSeenGuard({
       de: ['stoppe Port 3000'],
     },
   }),
-  keyOf: ({ args, state }) => portHolderKeyOf({ state, port: args['port'] }),
-  failed: 'The process kept running.',
+  seenOf: ({ args, state }) => portHolderKeyOf({ state, port: args['port'] }),
+  changed: 'Another process holds that port now. Ask again.',
 });
 
 export const PORT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [

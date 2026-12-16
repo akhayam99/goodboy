@@ -20,6 +20,12 @@ type FetchParams = {
 
 const fetchAgain = async ({ get, refresh }: FetchParams): Promise<void> => {
   const { sessionId } = refresh;
+  if (refresh.kind === 'tracker') {
+    await get().refreshTrackerItems({ workspaceId: refresh.workspaceId });
+  }
+  if (sessionId === null) {
+    return;
+  }
   await get().refreshSessionPr(sessionId);
   await get().refreshSessionPrDetail(sessionId, { force: true });
   const error = branchGithubOf({ state: get(), sessionId })?.error ?? null;

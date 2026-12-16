@@ -2,10 +2,15 @@ import type { SessionId } from '@goodboy/types';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { AppStore } from '../../../store/store';
 import { countNoun } from '../../../shared/utils/countNoun';
-import type { Answer } from '../answer';
+import type { Answer, AnswerRefresh, AnswerTarget } from '../answer';
 import { answerOf } from './answerOf';
 import { openSessionsOf } from './openSessionsOf';
-import { pullRequestReadOf, type PullRequestRead } from './pullRequestReadOf';
+import { prReadOf, type PullRequestRead } from './prReadOf';
+import { pullRequestReadOf } from './pullRequestReadOf';
+import { trackerAsOfOf } from './trackerAsOfOf';
+import { trackerItemTargetOf } from './trackerItemTargetOf';
+import { trackerRefreshOf } from './trackerRefreshOf';
+import { workLinksOf } from './workLinksOf';
 
 type Params = {
   readonly state: AppStore;
@@ -13,29 +18,57 @@ type Params = {
   readonly now: number;
 };
 
-type OneParams = {
-  readonly sessionId: SessionId;
+type Open = {
+  readonly key: string;
+  readonly label: string;
   readonly read: PullRequestRead;
-  readonly now: number;
+  readonly target: AnswerTarget;
+  readonly refresh: AnswerRefresh | null;
 };
 
-type Open = {
-  readonly sessionId: SessionId;
-  readonly goal: string;
-  readonly read: PullRequestRead;
+type OneParams = {
+  readonly open: Open;
+  readonly now: number;
 };
 
 const OPEN_STATES: ReadonlySet<string> = new Set(['draft', 'open', 'approved', 'queued']);
 
-const oneAnswerOf = ({ sessionId, read, now }: OneParams): Answer =>
+const oneAnswerOf = ({ open, now }: OneParams): Answer =>
   answerOf({
-    headline: read.checksLine,
+    headline: open.read.checksLine,
     now,
-    facts: read.facts,
-    target: { kind: 'pullRequest', sessionId },
-    asOf: read.fetchedAt,
-    refresh: { kind: 'pullRequest', sessionId },
+    facts: open.read.facts,
+    target: open.target,
+    asOf: open.read.fetchedAt,
+    refresh: open.refresh,
   });
+
+const myTrackerPullRequestsOf = ({ state }: Pick<Params, 'state'>): ReadonlyArray<Open> => {
+  const fetchedAt = trackerAsOfOf({ state });
+  return workLinksOf({ state }).flatMap(({ session, pullRequest }) => {
+    const payload = pullRequest?.record.payload;
+    if (
+      session !== null ||
+      pullRequest === null ||
+      payload === undefined ||
+      payload.provider !== 'github' ||
+      payload.kind !== 'pr' ||
+      payload.role !== 'author' ||
+      !OPEN_STATES.has(payload.pr.state)
+    ) {
+      return [];
+    }
+    return [
+      {
+        key: pullRequest.record.key,
+        label: pullRequest.record.title,
+        read: prReadOf({ pr: payload.pr, runs: null, fetchedAt: pullRequest.fetchedAt }),
+        target: trackerItemTargetOf({ record: pullRequest.record }),
+        refresh: fetchedAt === null ? null : trackerRefreshOf({ state }),
+      },
+    ];
+  });
+};
 
 export const prChecksAnswerOf = ({ state, sessionId, now }: Params): Answer => {
   if (sessionId !== null) {
@@ -47,19 +80,46 @@ export const prChecksAnswerOf = ({ state, sessionId, now }: Params): Answer => {
           now,
           target: { kind: 'session', sessionId },
         })
-      : oneAnswerOf({ sessionId, read, now });
+      : oneAnswerOf({
+          open: {
+            key: sessionId,
+            label: goal,
+            read,
+            target: { kind: 'pullRequest', sessionId },
+            refresh: { kind: 'pullRequest', sessionId },
+          },
+          now,
+        });
   }
-  const open: ReadonlyArray<Open> = openSessionsOf({ state }).flatMap((session) => {
-    const read = pullRequestReadOf({ state, sessionId: session.id });
-    const isOpen = read !== null && OPEN_STATES.has(read.state);
-    return isOpen ? [{ sessionId: session.id, goal: session.goal, read }] : [];
-  });
+  const open: ReadonlyArray<Open> = [
+    ...openSessionsOf({ state }).flatMap((session): ReadonlyArray<Open> => {
+      const read = pullRequestReadOf({ state, sessionId: session.id });
+      const isOpen = read !== null && OPEN_STATES.has(read.state);
+      return isOpen
+        ? [
+            {
+              key: session.id,
+              label: session.goal,
+              read,
+              target: { kind: 'pullRequest', sessionId: session.id },
+              refresh: { kind: 'pullRequest', sessionId: session.id },
+            },
+          ]
+        : [];
+    }),
+    ...myTrackerPullRequestsOf({ state }),
+  ];
   const only = open.length === 1 ? open[0] : undefined;
   if (only !== undefined) {
-    return oneAnswerOf({ sessionId: only.sessionId, read: only.read, now });
+    return oneAnswerOf({ open: only, now });
   }
   if (open.length === 0) {
-    return answerOf({ headline: 'No open pull requests', now });
+    return answerOf({
+      headline: 'No open pull requests',
+      now,
+      asOf: trackerAsOfOf({ state }),
+      refresh: trackerRefreshOf({ state }),
+    });
   }
   const red = open.filter((item) => !item.read.isGreen).length;
   const count = countNoun({ count: open.length, one: 'open pull request' });
@@ -67,11 +127,12 @@ export const prChecksAnswerOf = ({ state, sessionId, now }: Params): Answer => {
     headline: red === 0 ? `${count}, all green` : `${count}, ${red} not green yet`,
     now,
     items: open.map((item) => ({
-      key: item.sessionId,
-      label: item.goal,
+      key: item.key,
+      label: item.label,
       detail: item.read.checksLine,
-      target: { kind: 'pullRequest', sessionId: item.sessionId },
+      target: item.target,
     })),
     asOf: Math.min(...open.map((item) => item.read.fetchedAt ?? now)),
+    refresh: trackerRefreshOf({ state }),
   });
 };

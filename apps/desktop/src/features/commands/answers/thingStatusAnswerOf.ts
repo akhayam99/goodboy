@@ -1,11 +1,14 @@
+import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { AppStore } from '../../../store/store';
 import { countNoun } from '../../../shared/utils/countNoun';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import type { Answer } from '../answer';
 import { answerOf } from './answerOf';
+import { linkedWorkAnswerOf } from './linkedWorkAnswerOf';
 import { openSessionsOf } from './openSessionsOf';
 import { sessionStatusAnswerOf } from './sessionStatusAnswerOf';
 import type { ThingRef } from './thingRef';
+import { workLinksOf } from './workLinksOf';
 
 type Params = {
   readonly state: AppStore;
@@ -57,6 +60,16 @@ const meetingAnswerOf = ({ state, ref, now }: Params): Answer => {
   });
 };
 
+const workAnswerOf = ({ state, ref, now }: Params): Answer => {
+  const link = workLinksOf({ state }).find((candidate) => {
+    const main = candidate.task ?? candidate.pullRequest;
+    return candidate.session === null && main !== null && main.record.key === ref.id;
+  });
+  return link === undefined
+    ? answerOf({ headline: GONE, now })
+    : linkedWorkAnswerOf({ state, link, now });
+};
+
 export const thingStatusAnswerOf = ({ state, ref, now }: Params): Answer => {
   if (ref.kind === 'workflow') {
     return workflowAnswerOf({ state, ref, now });
@@ -64,8 +77,15 @@ export const thingStatusAnswerOf = ({ state, ref, now }: Params): Answer => {
   if (ref.kind === 'meeting') {
     return meetingAnswerOf({ state, ref, now });
   }
-  const session = state.sessions.find((candidate) => candidate.id === ref.id);
-  return session === undefined
-    ? answerOf({ headline: GONE, now })
-    : sessionStatusAnswerOf({ state, session, now });
+  if (ref.kind === 'task' || ref.kind === 'pullRequest') {
+    return workAnswerOf({ state, ref, now });
+  }
+  const session = sessionById(state.sessions, ref.id);
+  if (session === undefined) {
+    return answerOf({ headline: GONE, now });
+  }
+  const link = workLinksOf({ state }).find((candidate) => candidate.session === session);
+  return link === undefined
+    ? sessionStatusAnswerOf({ state, session, now })
+    : linkedWorkAnswerOf({ state, link, now });
 };

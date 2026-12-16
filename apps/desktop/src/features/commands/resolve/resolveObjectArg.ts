@@ -58,6 +58,7 @@ const SESSION_SCOPED: ReadonlySet<ObjectArgKind> = new Set<ObjectArgKind>([
   'ask',
   'question',
   'lead',
+  'reviewThread',
 ]);
 
 const scopeValueOf = ({ request, resolved, kind }: ScopeOfParams): string | null => {

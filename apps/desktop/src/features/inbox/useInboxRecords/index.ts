@@ -26,6 +26,7 @@ import { orderInboxRecords } from '../orderInboxRecords';
 import { toolUseCountsOf } from '../toolUseCountsOf';
 import { INBOX_PROVIDERS, type InboxProvider, type InboxRecord } from '../types';
 import { useInboxSentryIssues } from '../useInboxSentryIssues';
+import { useNoteTrackerFetches } from '../hooks/useNoteTrackerFetches';
 
 type Params = { readonly workspaceId: WorkspaceId; readonly rootPath: string };
 type ProviderParams = { readonly provider: InboxProvider };
@@ -128,6 +129,7 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
     bitbucket: bitbucket.loading,
   } satisfies Loading;
   const isLoading = INBOX_PROVIDERS.some((provider) => loading[provider]);
+  useNoteTrackerFetches({ workspaceId, records, loading, errors });
   const isTracked = ({ provider }: ProviderParams): boolean =>
     provider === 'github' ? github.hasRemote === true : has(provider);
   const failedKey = INBOX_PROVIDERS.filter(

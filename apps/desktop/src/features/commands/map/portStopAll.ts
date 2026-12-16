@@ -34,7 +34,7 @@ const base: AnyVoiceCommand = commandFromAction<SessionArg>({
 
 export const PORT_STOP_ALL: AnyVoiceCommand = withSeenGuard({
   command: base,
-  keyOf: ({ args, state }) => {
+  seenOf: ({ args, state }) => {
     const session = args['session'];
     if (typeof session !== 'string') {
       return null;
@@ -47,5 +47,5 @@ export const PORT_STOP_ALL: AnyVoiceCommand = withSeenGuard({
       .sort((left, right) => left - right)
       .join(',');
   },
-  failed: 'The processes kept running.',
+  changed: 'The processes of that session changed. Ask again.',
 });

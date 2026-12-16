@@ -1,10 +1,15 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { BRANCH_COMMANDS } from './branchCommands';
+import { DIFF_COMMANDS } from './diffCommands';
 import { ASK_COMMANDS } from './askCommands';
 import { CAPTURE_COMMANDS } from './captureCommands';
 import { LEAD_COMMANDS } from './leadCommands';
 import { LOOK_COMMANDS } from './lookCommands';
 import { NAVIGATION_COMMANDS } from './navigationCommands';
 import { RECORD_COMMANDS } from './recordCommands';
+import { PULL_REQUEST_COMMANDS } from './pullRequestCommands';
+import { REPORT_ACTION_COMMANDS } from './reportActionCommands';
+import { REVIEW_COMMANDS } from './reviewCommands';
 import { SESSION_COMMANDS } from './sessionCommands';
 import { SESSION_WORK_COMMANDS } from './sessionWorkCommands';
 import { TERMINAL_COMMANDS } from './terminalCommands';
@@ -12,6 +17,7 @@ import { VOICE_COMMANDS } from './voiceCommands';
 import { WORK_SURFACE_COMMANDS } from './workSurfaceCommands';
 import { CHAT_COMMANDS } from './chatCommands';
 import { PORT_COMMANDS } from './portCommands';
+import { WORKTREE_COMMANDS } from './worktreeCommands';
 
 export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...NAVIGATION_COMMANDS,
@@ -21,6 +27,12 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...TERMINAL_COMMANDS,
   ...LOOK_COMMANDS,
   ...VOICE_COMMANDS,
+  ...PULL_REQUEST_COMMANDS,
+  ...REVIEW_COMMANDS,
+  ...DIFF_COMMANDS,
+  ...WORKTREE_COMMANDS,
+  ...BRANCH_COMMANDS,
+  ...REPORT_ACTION_COMMANDS,
   ...ASK_COMMANDS,
   ...CAPTURE_COMMANDS,
   ...RECORD_COMMANDS,

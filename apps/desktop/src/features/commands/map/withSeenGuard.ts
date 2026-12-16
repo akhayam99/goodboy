@@ -4,41 +4,38 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { SEEN_CHANGED } from './seenChanged';
 import { seenTextOf } from './seenTextOf';
 
-type KeyParams = {
+type SeenParams = {
   readonly args: ResolvedArgs;
   readonly state: AppStore;
 };
 
 type Params = {
   readonly command: AnyVoiceCommand;
-  readonly keyOf: (params: KeyParams) => string | null;
-  readonly failed: string;
+  readonly seenOf: (params: SeenParams) => string | null;
+  readonly changed: string;
 };
 
-const SEEN_NAME = 'target';
+const SEEN_KEY = 'seenState';
 
-const NO_SEEN: ResolvedArgs = {};
-
-export const withSeenGuard = ({ command, keyOf, failed }: Params): AnyVoiceCommand => ({
+export const withSeenGuard = ({ command, seenOf, changed }: Params): AnyVoiceCommand => ({
   ...command,
-  seen: ({ args, state }) => {
-    const key = keyOf({ args, state });
-    return key === null ? NO_SEEN : { [SEEN_NAME]: key };
+  seen: ({ args, state }): ResolvedArgs => {
+    const seen = seenOf({ args, state });
+    return seen === null ? {} : { [SEEN_KEY]: seen };
   },
   run: async ({ args, env, seen, key }) => {
-    const before = seenTextOf({ seen, name: SEEN_NAME });
-    if (before === null || before !== keyOf({ args, state: env.getState() })) {
+    const seenState = seenTextOf({ seen, name: SEEN_KEY });
+    if (seenState === null) {
       return { isOk: false, reason: SEEN_CHANGED };
     }
-    try {
-      return await command.run({
-        args,
-        env,
-        ...(seen === undefined ? {} : { seen }),
-        ...(key === undefined ? {} : { key }),
-      });
-    } catch (error) {
-      return { isOk: false, reason: error instanceof Error ? error.message : failed };
+    if (seenOf({ args, state: env.getState() }) !== seenState) {
+      return { isOk: false, reason: changed };
     }
+    return command.run({
+      args,
+      env,
+      ...(seen === undefined ? {} : { seen }),
+      ...(key === undefined ? {} : { key }),
+    });
   },
 });

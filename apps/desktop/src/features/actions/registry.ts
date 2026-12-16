@@ -13,7 +13,6 @@ import { CHECK_RUN_KIND } from './kinds/checkRun';
 import { FIX_RUN_KIND } from './kinds/fixRun';
 import { DECISION_KIND } from './kinds/decision';
 import { WORKSPACE_KIND } from './kinds/workspace';
-import { ISSUE_CANDIDATE_KIND } from './kinds/issueCandidate';
 import { ITEM_KIND } from './kinds/item';
 import { PLAN_PART_KIND } from './kinds/planPart';
 import { QUESTION_KIND } from './kinds/question';
@@ -204,8 +203,6 @@ export const bindTarget = ({ state, target }: TargetParams): BoundObject | null 
       return bind({ definition: DECISION_KIND, state, target });
     case 'workspace':
       return bind({ definition: WORKSPACE_KIND, state, target });
-    case 'issueCandidate':
-      return bind({ definition: ISSUE_CANDIDATE_KIND, state, target });
     case 'item':
       return bind({ definition: ITEM_KIND, state, target });
     case 'review':

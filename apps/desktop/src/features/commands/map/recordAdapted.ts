@@ -57,10 +57,10 @@ const BASE: AnyVoiceCommand = commandFromStoreWrite<VerbArg>({
 
 export const RECORD_ADAPTED: AnyVoiceCommand = withSeenGuard({
   command: BASE,
-  keyOf: ({ args }) => {
+  seenOf: ({ args }) => {
     const verb = args['verb'];
     const found = typeof verb === 'string' ? openRecordVerbOf({ spoken: verb }) : null;
     return found === null ? null : `${found.target.facts.identifier}:${found.actionId}`;
   },
-  failed: 'The action did not finish.',
+  changed: 'That issue changed since you asked. Ask again.',
 });

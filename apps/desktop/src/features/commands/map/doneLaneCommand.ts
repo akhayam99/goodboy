@@ -65,7 +65,7 @@ export const doneLaneCommand = ({ actionId, what, phrases }: Params): AnyVoiceCo
   });
   return withSeenGuard({
     command: base,
-    keyOf: ({ args, state }) => {
+    seenOf: ({ args, state }) => {
       const workspace = args['workspace'];
       if (typeof workspace !== 'string') {
         return null;
@@ -76,6 +76,6 @@ export const doneLaneCommand = ({ actionId, what, phrases }: Params): AnyVoiceCo
         .sort()
         .join(',');
     },
-    failed: 'The archive did not finish.',
+    changed: 'The done lane changed since you asked. Ask again.',
   });
 };
