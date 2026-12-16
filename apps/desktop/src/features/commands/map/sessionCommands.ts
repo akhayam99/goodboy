@@ -98,7 +98,7 @@ export const SESSION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
     actionId: 'session.stopAll',
     verb: 'Stop everything in',
     effect: 'write',
-    risk: 'confirm',
+    risk: 'act',
     undo: 'toast',
     phrases: {
       it: ['ferma tutto nella sessione', 'stoppa tutti gli agenti'],

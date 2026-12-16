@@ -10,6 +10,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as goodboyDb from '@goodboy/db';
 import {
   brandId,
   type AgentId,
@@ -404,6 +405,21 @@ describe('plan.approve and plan.requestChanges', () => {
     expect(step?.seen).toEqual({ planId: 'artifact-plan', revision: 1 });
   });
 
+  it('the yes approves exactly the plan version the card showed', async () => {
+    const approve = vi
+      .mocked(goodboyDb.approveAutoArtifact)
+      .mockResolvedValueOnce({ kind: 'approved', revision: 1, stoppedRevise: null });
+    store.setState({ sendTurn: okTurn() });
+    await runStep({ step: { commandId: 'plan.approve', args: { session: session.id } } });
+
+    await confirm();
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+    expect(approve).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ artifactId: 'artifact-plan', expectedRevision: 1 }),
+    );
+  });
+
   it('approves nothing when the plan was revised between the card and the yes', async () => {
     await runStep({ step: { commandId: 'plan.approve', args: { session: session.id } } });
 
@@ -462,6 +478,22 @@ describe('lead.raiseBudget', () => {
 
     expect(below?.status).toBe('failed');
     expect(below?.reason).toBe('The new limit must be more than $10.00.');
+  });
+
+  it('the yes writes that amount on the tree of that Lead only', async () => {
+    const setCap = vi
+      .mocked(goodboyDb.setAutoTreeCapIfUnchanged)
+      .mockResolvedValueOnce({ kind: 'applied' });
+    await runStep({
+      step: { commandId: 'lead.raiseBudget', args: { session: session.id, amount: 25 } },
+    });
+
+    await confirm();
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+    expect(setCap).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ treeId: 'tree-harborline', expectedCapUsd: 10, capUsd: 25 }),
+    );
   });
 
   it('refuses the yes when the limit changed after the card', async () => {
@@ -529,6 +561,18 @@ describe('agent commands', () => {
     await cancel();
 
     expect(deleteAgent).not.toHaveBeenCalled();
+  });
+
+  it('agent.delete names the agent on the card and the yes deletes exactly that agent', async () => {
+    const deleteAgent = vi.fn(async () => undefined);
+    store.setState({ deleteAgent });
+
+    const step = await runStep({ step: { commandId: 'agent.delete', args: { agent: AGENT } } });
+    const card = step?.pending?.kind === 'confirm' ? step.pending.text : '';
+    await confirm();
+
+    expect(card).toContain(store.getState().sessionPhaseRuns[session.id]?.[0]?.name ?? '');
+    expect(deleteAgent).toHaveBeenCalledExactlyOnceWith(session.id, AGENT);
   });
 
   it('agent.message names a gone agent in plain words', async () => {

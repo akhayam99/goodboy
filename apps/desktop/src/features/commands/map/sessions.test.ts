@@ -213,17 +213,30 @@ describe('session.delete and session.stopAll', () => {
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('skipped');
   });
 
-  it('stops nothing before the confirm when agents are running', async () => {
+  it('lead-05 stops at once only the agents of the named session, with Resume as the undo', async () => {
+    const here = anAgent({ sessionId: session.id, status: 'running' });
+    const elsewhere = anAgent({ sessionId: other.id, status: 'running' });
+    const cancelTurnConfirmed = vi.fn(async () => ({ outcome: 'exited' as const, exitedAt: null }));
     store.setState({
-      sessionPhaseRuns: { [session.id]: [anAgent({ sessionId: session.id, status: 'running' })] },
+      cancelTurnConfirmed,
+      sessionPhaseRuns: { [session.id]: [here], [other.id]: [elsewhere] },
     });
+    const { riskOf } = await import('../riskOf');
+    const command = commandMap.find((candidate) => candidate.id === 'session.stopAll');
 
     const step = await runStep({
       step: { commandId: 'session.stopAll', args: { session: session.id } },
     });
 
-    expect(step?.status).toBe('needs');
-    expect(step?.pending?.kind).toBe('confirm');
+    expect(command === undefined ? null : riskOf({ command })).toBe('act');
+    expect(command?.undo).toBe('toast');
+    expect(step?.status).toBe('done');
+    expect(cancelTurnConfirmed).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: session.id, agentId: here.id }),
+    );
+    expect(cancelTurnConfirmed).not.toHaveBeenCalledWith(
+      expect.objectContaining({ agentId: elsewhere.id }),
+    );
   });
 });
 
