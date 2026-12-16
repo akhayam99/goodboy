@@ -65,5 +65,6 @@ export const resolveThingArg = ({ argName, spoken, gloss, entries, risk }: Param
     argName,
     question: 'Which one?',
     candidates: decision.options.map(({ entry }) => candidateOf({ entry })),
+    ...(decision.more > 0 ? { more: decision.more } : {}),
   };
 };

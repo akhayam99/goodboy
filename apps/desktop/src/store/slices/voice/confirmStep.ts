@@ -1,3 +1,5 @@
+import { CONFIRM_EXPIRED } from '../../../features/voice/confirmExpired';
+import { isConfirmExpired } from '../../../features/voice/isConfirmExpired';
 import type { PlanPorts } from './planPorts';
 import { patchStep } from './patchStep';
 import { runVoicePlan } from './runVoicePlan';
@@ -17,6 +19,15 @@ export const confirmStep =
     const run = planPorts.of({ planId });
     if (step === null || run === null || step.pending?.kind !== 'confirm') {
       return;
+    }
+    const wait = get().voiceConfirmWait;
+    const isOwnWait = wait !== null && wait.planId === planId && wait.stepIndex === stepIndex;
+    if (isOwnWait && isConfirmExpired({ askedAt: wait.askedAt, now: Date.now() })) {
+      await get().cancelPlan({ planId, reason: CONFIRM_EXPIRED });
+      return;
+    }
+    if (isOwnWait) {
+      set({ voiceConfirmWait: null });
     }
     patchStep({
       set,

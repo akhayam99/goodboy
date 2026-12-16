@@ -1,4 +1,6 @@
+import { CONFIRM_EXPIRED } from './confirmExpired';
 import type { Answer } from '../commands/answer';
+import type { NearCommand } from '../commands/nearCommand';
 import type { Plan } from '../commands/plan';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
 import type { VoiceHeard, VoiceHistoryEntry, VoiceMic } from '../../store/slices/voice/state';
@@ -14,6 +16,12 @@ export type FloatLineAction =
   | { readonly kind: 'retryStep'; readonly planId: string; readonly stepIndex: number };
 
 export type FloatLineTone = 'done' | 'failed' | 'undone';
+
+export type FloatMiss = {
+  readonly heardId: string;
+  readonly said: string;
+  readonly nearest: ReadonlyArray<NearCommand>;
+};
 
 export type FloatView =
   | { readonly kind: 'none' }
@@ -31,6 +39,7 @@ export type FloatView =
       readonly tone: FloatLineTone;
       readonly text: string;
       readonly action: FloatLineAction;
+      readonly miss?: FloatMiss;
     };
 
 type Params = {
@@ -114,6 +123,9 @@ export const floatViewOf = ({
           ? `“${heard.said}”: ${NOT_UNDERSTOOD}.`
           : `“${heard.said}”: ${heard.question}`,
       action: hasEntry ? { kind: 'retryEntry', entryId: heard.id } : NO_ACTION,
+      ...(heard.question === undefined && heard.nearest !== undefined
+        ? { miss: { heardId: heard.id, said: heard.said, nearest: heard.nearest } }
+        : {}),
     };
   }
   if (heard.verdict !== 'planned') {
@@ -126,7 +138,9 @@ export const floatViewOf = ({
     return { kind: 'plan', plan };
   }
   if (plan.status === 'cancelled') {
-    return NONE;
+    return plan.steps.some((step) => step.reason === CONFIRM_EXPIRED)
+      ? { kind: 'line', tone: 'failed', text: CONFIRM_EXPIRED, action: NO_ACTION }
+      : NONE;
   }
   const found = plan.status === 'done' ? answerOfPlan({ plan }) : null;
   if (found !== null) {

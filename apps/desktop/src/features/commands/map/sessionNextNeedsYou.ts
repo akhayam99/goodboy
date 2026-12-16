@@ -17,12 +17,8 @@ export const SESSION_NEXT_NEEDS_YOU: AnyVoiceCommand = commandFromStoreWrite<NoA
     risk: 'read',
     undo: 'none',
     phrases: {
-      it: [
-        'cosa mi aspetta adesso',
-        'portami alla prossima sessione che ha bisogno di me',
-        'cosa ha bisogno di me',
-      ],
-      en: ['what needs me next', 'take me to the next session that needs me'],
+      it: ['portami alla prossima', 'portami alla prossima sessione che ha bisogno di me'],
+      en: ['take me to the next one', 'take me to the next session that needs me'],
     },
     pre: ({ state }) => (nextNeedsYou({ state }) === null ? { reason: NOTHING } : null),
     describe: () => 'Open the next session that needs you',

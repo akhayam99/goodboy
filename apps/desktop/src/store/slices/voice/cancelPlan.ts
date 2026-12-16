@@ -12,7 +12,7 @@ type Deps = {
 
 export const cancelPlan =
   ({ set, get, latest }: Deps) =>
-  async ({ planId }: CancelPlanParams): Promise<void> => {
+  async ({ planId, reason = 'Cancelled.' }: CancelPlanParams): Promise<void> => {
     const plan = get().voicePlan;
     if (plan === null || plan.id !== planId || plan.status === 'cancelled') {
       return;
@@ -20,7 +20,7 @@ export const cancelPlan =
     latest.cancel({ key: PLAN_KEY });
     const steps = plan.steps.map((step) =>
       step.status === 'waiting' || step.status === 'needs'
-        ? { ...step, status: 'skipped' as const, pending: null, reason: 'Cancelled.' }
+        ? { ...step, status: 'skipped' as const, pending: null, reason }
         : step,
     );
     const cancelled = { ...plan, steps, status: 'cancelled' as const };
@@ -33,5 +33,8 @@ export const cancelPlan =
         createdAt: previous?.createdAt ?? new Date().toISOString(),
       }),
     });
-    set((state) => (state.voicePlan?.id === planId ? { voicePlan: cancelled } : {}));
+    set((state) => ({
+      ...(state.voicePlan?.id === planId ? { voicePlan: cancelled } : {}),
+      ...(state.voiceConfirmWait?.planId === planId ? { voiceConfirmWait: null } : {}),
+    }));
   };

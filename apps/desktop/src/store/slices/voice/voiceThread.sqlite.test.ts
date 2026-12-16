@@ -87,6 +87,7 @@ const PLANS: { readonly [said: string]: ReadonlyArray<PlanInputStep> } = {
   'mark the rounding one': mark({ spoken: 'rounding drift' }),
   'mark it': mark({ spoken: 'it' }),
   'mark that session': mark({ spoken: 'that session' }),
+  'send it': [{ commandId: 'test.send', args: { sessionId: { spoken: 'it' } } }],
 };
 
 const gateOf = (): Gate => {
@@ -188,6 +189,38 @@ describe('the conversation focus', () => {
     await say({ text: 'mark that session' });
 
     expect(kit.log).toEqual([`mark:${WEBHOOKS.id}`]);
+  });
+
+  it('asks which one before a confirm step when "it" and the screen disagree', async () => {
+    await say({ text: 'mark the webhooks one' });
+    kit.log.length = 0;
+
+    await say({ text: 'send it' });
+
+    const pending = store.getState().voicePlan?.steps[0]?.pending;
+    expect(kit.log).toEqual([]);
+    expect(pending?.kind === 'clarify' ? pending.question : null).toBe(
+      'Which session? The screen shows another one.',
+    );
+    expect(
+      pending?.kind === 'clarify'
+        ? pending.candidates.map((candidate) => [candidate.label, candidate.detail])
+        : [],
+    ).toEqual([
+      [WEBHOOKS.goal, 'Talked about'],
+      [ROUNDING.goal, 'On screen'],
+    ]);
+  });
+
+  it('runs the confirm step on the one talked about when the screen shows the same', async () => {
+    store.setState({ currentSessionId: WEBHOOKS.id });
+    await say({ text: 'mark the webhooks one' });
+    kit.log.length = 0;
+
+    await say({ text: 'send it' });
+
+    expect(store.getState().voicePlan?.steps[0]?.pending?.kind).toBe('confirm');
+    expect(store.getState().voicePlan?.steps[0]?.fromEarlier).toEqual(['sessionId']);
   });
 
   it('falls back to the screen when nothing was talked about', async () => {

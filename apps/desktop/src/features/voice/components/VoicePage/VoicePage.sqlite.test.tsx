@@ -172,8 +172,11 @@ describe('the Voice control page', () => {
     });
     expect(document.querySelectorAll('[data-voice-commands] li')).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole('button', { name: /switch to light theme/ }));
-    expect(screen.getByDisplayValue('switch to light theme')).toBe(box());
+    const examples = [...document.querySelectorAll('dd button')].map((row) => row.textContent);
+    expect(examples[0]).toContain('cosa mi aspetta');
+    expect(examples.join(' ')).not.toContain('archive the finished');
+    fireEvent.click(screen.getByRole('button', { name: /switch to the light theme/ }));
+    expect(screen.getByDisplayValue('switch to the light theme')).toBe(box());
     expect(document.activeElement).toBe(box());
   });
 
@@ -230,6 +233,28 @@ describe('the Voice control page', () => {
       .undoHistoryEntry({ entryId, ports: voiceTestKit({ store }).ports });
     expect(isUndone).toBe(false);
     expect(themeOf()).toBe('light');
+  });
+
+  it('offers the nearest commands with their phrase on a miss, and runs the one you pick', async () => {
+    render(<VoicePage />);
+    type({ text: 'make the theme light now please' });
+
+    const near = await screen.findByRole('listbox', { name: 'Nearest commands' });
+    const rows = within(near).getAllByRole('option');
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => /“.+”/.test(row.textContent ?? ''))).toBe(true);
+    screen.getByRole('button', { name: 'Ask in chat' });
+
+    const theme = rows.find((row) => /theme/i.test(row.textContent ?? ''));
+    if (theme === undefined) {
+      throw new Error('no theme command near the words');
+    }
+    fireEvent.click(theme);
+
+    await waitFor(() =>
+      expect(store.getState().voicePlan?.utterance).toBe('make the theme light now please'),
+    );
+    expect(screen.queryByRole('listbox', { name: 'Nearest commands' })).toBeNull();
   });
 
   it('keeps a failed phrase so you can fix it and send it again', async () => {
@@ -509,6 +534,19 @@ describe('the Voice control page', () => {
 
     type({ text: 'switch to light theme' });
     await waitFor(() => expect(themeOf()).toBe('light'));
+  });
+
+  it('opens the keyboard shortcuts to change the talk key', async () => {
+    render(<VoicePage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Change the talk key' }));
+
+    await waitFor(() =>
+      expect(store.getState().appStudio).toMatchObject({
+        kind: 'settings',
+        focus: { scope: 'app', section: 'shortcuts' },
+      }),
+    );
   });
 
   it('tells you the speech model is downloading and lets you type', () => {

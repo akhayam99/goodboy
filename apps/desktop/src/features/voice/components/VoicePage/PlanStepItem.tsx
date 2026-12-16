@@ -4,6 +4,8 @@ import type { Plan, PlanStep } from '../../../commands/plan';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
+import { riskOf } from '../../../commands/riskOf';
+import { CONFIRM_EXPIRED } from '../../confirmExpired';
 import { commandLabelOf } from '../../commandLabelOf';
 import { stepTargetOf } from '../../stepTargetOf';
 import { AnswerCard } from '../AnswerCard';
@@ -39,7 +41,10 @@ export const PlanStepItem = ({
   );
   const outcome = step.status === 'done' ? step.outcome : null;
   const answer = outcome !== null && outcome.isOk ? (outcome.answer ?? null) : null;
-  const meta = step.status === 'failed' && step.reason !== null ? step.reason : detail;
+  const meta =
+    (step.status === 'failed' || step.reason === CONFIRM_EXPIRED) && step.reason !== null
+      ? step.reason
+      : detail;
   const retry =
     step.status === 'failed' ? (
       <Button
@@ -74,7 +79,10 @@ export const PlanStepItem = ({
       ) : null}
       {pending?.kind === 'confirm' ? (
         <ConfirmCard
+          planId={plan.id}
+          stepIndex={step.index}
           confirm={pending}
+          isStrict={command !== undefined && riskOf({ command }) === 'confirm'}
           isSpoken={isSpoken}
           shouldTakeFocus={shouldTakeFocus}
           onConfirm={() => void useAppStore.getState().confirmStep(target)}

@@ -1,0 +1,187 @@
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../storyHarness')).dbModuleMock());
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../storyHarness')).dbLibModuleMock(),
+);
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SessionId } from '@goodboy/types';
+import { aSession } from '@goodboy/types/testing';
+import { VOICE_CONFIRM } from '../../../features/commands/map/voiceConfirm';
+import { commandFromStoreWrite } from '../../../features/commands/wrap/commandFromStoreWrite';
+import { CONFIRM_EXPIRED } from '../../../features/voice/confirmExpired';
+import { CONFIRM_IDLE_MS } from '../../../features/voice/confirmIdleMs';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  voiceTestKit,
+  type StoryStore,
+} from '../../storyHarness';
+
+const A = aSession({ goal: 'Refund the duplicate payout' });
+const B = aSession({ goal: 'Retry the webhook in payments-api' });
+
+type SessionArgs = {
+  readonly sessionId: SessionId;
+};
+
+type SayParams = {
+  readonly text: string;
+};
+
+let store: StoryStore;
+let kit: ReturnType<typeof voiceTestKit>;
+
+const softAsk = commandFromStoreWrite<SessionArgs>({
+  command: {
+    id: 'test.softAsk',
+    phrases: { it: ['prova'], en: ['test'] },
+    area: 'test',
+    page: 'anywhere',
+    args: { sessionId: { kind: 'session' } },
+    effect: 'write',
+    risk: 'act',
+    undo: 'none',
+    pre: () => null,
+    confirmNow: () => ({ text: 'Agents are running. Stop them first?', verb: 'Stop and run' }),
+    describe: ({ args }) => `Run ${args.sessionId}`,
+    run: async ({ args }) => {
+      kit.log.push(`soft:${args.sessionId}`);
+      return { isOk: true, touched: [] };
+    },
+  },
+});
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  store.setState({ sessions: [A, B], currentSessionId: A.id });
+  kit = voiceTestKit({ store, extra: [VOICE_CONFIRM, softAsk] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+const planOf = () => store.getState().voicePlan;
+
+const say = async ({ text }: SayParams) =>
+  store.getState().submitUtterance({ text, language: null, source: 'typed', ports: kit.ports });
+
+const startSend = async () =>
+  store.getState().startPlan({
+    utterance: 'send',
+    ports: kit.ports,
+    steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
+  });
+
+describe('an irreversible step takes only a clear yes or the verb on its button', () => {
+  it.each(['vai', 'ok vai', 'fallo', 'do it', 'sure', 'go ahead'])(
+    '"%s" leaves the send waiting and says which words confirm it',
+    async (word) => {
+      await startSend();
+
+      const verdict = await say({ text: word });
+
+      expect(verdict).toBe('notUnderstood');
+      expect(kit.log).toEqual([]);
+      expect(planOf()?.steps[0]?.status).toBe('needs');
+      expect(store.getState().voiceConfirmWait?.refusedWord).toBe(word);
+    },
+  );
+
+  it.each(['sì', 'yes', 'conferma', 'confirm', 'sì, conferma', 'send', 'invia', 'mandalo'])(
+    '"%s" confirms the send',
+    async (word) => {
+      await startSend();
+
+      await say({ text: word });
+
+      expect(kit.log).toEqual([`send:${B.id}`]);
+      expect(planOf()?.status).toBe('done');
+      expect(store.getState().voiceConfirmWait).toBeNull();
+    },
+  );
+
+  it('a loose word still confirms a step that is not irreversible', async () => {
+    await store.getState().startPlan({
+      utterance: 'run',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.softAsk', args: { sessionId: B.id } }],
+    });
+
+    await say({ text: 'vai' });
+
+    expect(kit.log).toEqual([`soft:${B.id}`]);
+  });
+
+  it('a strict yes after a loose word runs the send once', async () => {
+    await startSend();
+    await say({ text: 'vai' });
+
+    await say({ text: 'sì' });
+
+    expect(kit.log).toEqual([`send:${B.id}`]);
+  });
+});
+
+describe('a confirm card expires after two idle minutes', () => {
+  it('a yes after two minutes does not send and the plan says it expired', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    await startSend();
+    vi.setSystemTime(Date.now() + CONFIRM_IDLE_MS + 1);
+
+    const verdict = await say({ text: 'sì' });
+
+    expect(verdict).toBe('notUnderstood');
+    expect(kit.log).toEqual([]);
+    expect(planOf()?.status).toBe('cancelled');
+    expect(planOf()?.steps[0]?.reason).toBe(CONFIRM_EXPIRED);
+    expect(store.getState().voiceHistory[0]?.outcome).toContain(CONFIRM_EXPIRED.slice(1, 20));
+  });
+
+  it('a click on the button after two minutes does not send', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const planId = await startSend();
+    vi.setSystemTime(Date.now() + CONFIRM_IDLE_MS);
+
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+
+    expect(kit.log).toEqual([]);
+    expect(planOf()?.steps[0]?.reason).toBe(CONFIRM_EXPIRED);
+  });
+
+  it('the card timer expires only its own step, and not before its time', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const planId = await startSend();
+
+    expect(await store.getState().expireConfirm({ planId, stepIndex: 0 })).toBe(false);
+    vi.setSystemTime(Date.now() + CONFIRM_IDLE_MS);
+    expect(await store.getState().expireConfirm({ planId: 'other', stepIndex: 0 })).toBe(false);
+    expect(planOf()?.status).toBe('needs');
+
+    expect(await store.getState().expireConfirm({ planId, stepIndex: 0 })).toBe(true);
+    expect(planOf()?.status).toBe('cancelled');
+  });
+
+  it('a retry after an expiry asks again with a fresh two minutes', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const planId = await startSend();
+    vi.setSystemTime(Date.now() + CONFIRM_IDLE_MS);
+    await store.getState().expireConfirm({ planId, stepIndex: 0 });
+
+    const again = await startSend();
+    await store.getState().confirmStep({ planId: again, stepIndex: 0 });
+
+    expect(kit.log).toEqual([`send:${B.id}`]);
+  });
+});

@@ -4,6 +4,7 @@ import type {
   VoiceHistoryStep,
   VoiceThreadRecord,
 } from '@goodboy/types';
+import type { NearCommand } from '../../../features/commands/nearCommand';
 import type { Plan } from '../../../features/commands/plan';
 
 export type VoiceMic = 'ready' | 'listening' | 'working' | 'blocked' | 'downloading';
@@ -36,12 +37,20 @@ export type VoiceHeard = {
   readonly verdict: VoiceHeardVerdict;
   readonly error: string | null;
   readonly question?: string;
+  readonly nearest?: ReadonlyArray<NearCommand>;
 };
 
 export type VoiceAnswerRefresh = {
   readonly key: string;
   readonly isRunning: boolean;
   readonly error: string | null;
+};
+
+export type VoiceConfirmWait = {
+  readonly planId: string;
+  readonly stepIndex: number;
+  readonly askedAt: number;
+  readonly refusedWord: string | null;
 };
 
 export type VoiceState = {
@@ -55,6 +64,7 @@ export type VoiceState = {
   readonly voiceAnswerRefresh: VoiceAnswerRefresh | null;
   readonly voiceThread: VoiceThreadRecord | null;
   readonly voiceTopics: ReadonlyArray<VoiceThreadRecord>;
+  readonly voiceConfirmWait: VoiceConfirmWait | null;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -68,4 +78,5 @@ export const voiceInitialState: VoiceState = {
   voiceAnswerRefresh: null,
   voiceThread: null,
   voiceTopics: [],
+  voiceConfirmWait: null,
 };

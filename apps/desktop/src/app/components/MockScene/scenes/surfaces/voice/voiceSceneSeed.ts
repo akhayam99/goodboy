@@ -6,6 +6,7 @@ import type {
 } from '../../../../../../features/commands/plan';
 import { historyEntryOf } from '../../../../../../features/voice/historyEntryOf';
 import { useAppStore } from '../../../../../../store';
+import { topicsSeedOf } from './voiceTopicsSeed';
 import type {
   VoiceHeard,
   VoiceHistoryEntry,
@@ -26,7 +27,8 @@ export type VoiceSceneVariant =
   | 'blocked'
   | 'downloading'
   | 'language'
-  | 'typed';
+  | 'typed'
+  | 'topics';
 
 type StepParams = {
   readonly index: number;
@@ -433,6 +435,7 @@ const seedOf = ({ variant }: VariantParams): Seed => {
 export const installVoiceScene = ({ variant }: VariantParams): void => {
   useAppStore.setState({
     ...seedOf({ variant }),
+    ...(variant === 'topics' ? topicsSeedOf() : {}),
     voiceLanguage: { choice: 'auto', detected: variant === 'idle' ? null : 'it' },
   });
 };

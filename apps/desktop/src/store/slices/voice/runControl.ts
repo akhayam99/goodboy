@@ -1,7 +1,12 @@
 import type { Plan } from '../../../features/commands/plan';
-import type { GetFn, RunControlParams } from './types';
+import { isStrictConfirm } from '../../../features/commands/isStrictConfirm';
+import { riskOf } from '../../../features/commands/riskOf';
+import { CONFIRM_EXPIRED } from '../../../features/voice/confirmExpired';
+import { isConfirmExpired } from '../../../features/voice/isConfirmExpired';
+import type { ControlVerdict, GetFn, RunControlParams, SetFn } from './types';
 
 type Deps = {
+  readonly set: SetFn;
   readonly get: GetFn;
 };
 
@@ -15,17 +20,38 @@ const pendingIndexOf = ({ plan, kind }: PlanParams): number | null => {
   return step === undefined ? null : step.index;
 };
 
+type VerdictParams = {
+  readonly isRan: boolean;
+};
+
+const verdictOf = ({ isRan }: VerdictParams): ControlVerdict => (isRan ? 'ran' : 'none');
+
 export const runControl =
-  ({ get }: Deps) =>
-  async ({ control, ports }: RunControlParams): Promise<boolean> => {
+  ({ set, get }: Deps) =>
+  async ({ control, said, ports }: RunControlParams): Promise<ControlVerdict> => {
     const plan = get().voicePlan;
     if (control.kind === 'confirm') {
       const stepIndex = pendingIndexOf({ plan, kind: 'confirm' });
-      if (plan === null || stepIndex === null) {
-        return false;
+      const step = plan?.steps[stepIndex ?? -1];
+      if (plan === null || stepIndex === null || step?.pending?.kind !== 'confirm') {
+        return 'none';
+      }
+      const wait = get().voiceConfirmWait;
+      const isOwnWait = wait?.planId === plan.id && wait.stepIndex === stepIndex;
+      if (isOwnWait && isConfirmExpired({ askedAt: wait.askedAt, now: Date.now() })) {
+        await get().cancelPlan({ planId: plan.id, reason: CONFIRM_EXPIRED });
+        return 'expired';
+      }
+      const command = ports.commands.find((candidate) => candidate.id === step.commandId);
+      const isStrict = command !== undefined && riskOf({ command }) === 'confirm';
+      if (isStrict && !isStrictConfirm({ text: said, verb: step.pending.verb })) {
+        if (isOwnWait) {
+          set({ voiceConfirmWait: { ...wait, refusedWord: said } });
+        }
+        return 'loose';
       }
       await get().confirmStep({ planId: plan.id, stepIndex });
-      return true;
+      return 'ran';
     }
     if (control.kind === 'pick') {
       const stepIndex = pendingIndexOf({ plan, kind: 'clarify' });
@@ -37,29 +63,31 @@ export const runControl =
         pending?.kind !== 'clarify' ||
         pending.candidates[candidateIndex] === undefined
       ) {
-        return false;
+        return 'none';
       }
       await get().pickCandidate({ planId: plan.id, stepIndex, candidateIndex });
-      return true;
+      return 'ran';
     }
     if (control.kind === 'cancel') {
       if (plan === null || (plan.status !== 'running' && plan.status !== 'needs')) {
-        return false;
+        return 'none';
       }
       await get().cancelPlan({ planId: plan.id });
-      return true;
+      return 'ran';
     }
     if (control.kind === 'retry') {
       const failed = plan?.steps.find((step) => step.status === 'failed');
       if (plan === null || plan.status !== 'failed' || failed === undefined) {
-        return false;
+        return 'none';
       }
       await get().retryStep({ planId: plan.id, stepIndex: failed.index });
-      return true;
+      return 'ran';
     }
     if (control.kind === 'newTopic') {
       const workspaceId = ports.readWorkspace();
-      return workspaceId === null ? false : get().startVoiceTopic({ workspaceId });
+      return workspaceId === null
+        ? 'none'
+        : verdictOf({ isRan: await get().startVoiceTopic({ workspaceId }) });
     }
     const entry = get().voiceHistory.find(
       (candidate) =>
@@ -69,8 +97,8 @@ export const runControl =
         ),
     );
     if (entry === undefined) {
-      return false;
+      return 'none';
     }
     await get().undoHistoryEntry({ entryId: entry.id, ports });
-    return true;
+    return 'ran';
   };

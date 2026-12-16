@@ -4,15 +4,16 @@ Say or type what you want done, check the steps, confirm and undo.
 
 ### The Voice page
 
-Voice sits after Calendar in the left column, in the Go menu and in Search or run. The head shows the mic state in a word, with a dot: Ready, Listening, Working, Microphone blocked or Speech model downloading. Beside it, the speech language reads **Auto · Italian** once Goodboy has heard you. Its menu sets Auto, English, Italian, Spanish, French or German. Goodboy keeps your choice after a restart. It is separate from the meetings language.
+Voice sits after Calendar in the left column, in the Go menu and in Search or run. Voice works in Italian and English. The head shows the mic state in a word, with a dot: Ready, Listening, Working, Microphone blocked or Speech model downloading. Beside it, the speech language reads **Auto · Italian** once Goodboy has heard you. Its menu sets the speech language. Goodboy keeps your choice after a restart. It is separate from the meetings language.
 
-- With nothing said yet, the page shows example phrases by area. Click one to put it in the box.
+- With nothing said yet, the page shows questions first, then phrases with the names of your latest session and first project. Click one to put it in the box. Each one runs at once, with no model.
+- A line under them says another app may hold the talk key. **Change the talk key** opens Keyboard shortcuts.
 - **See every command** lists what the voice can run, with the count in its name, and a search above the list. It stays under the box once you have said something.
-- **Earlier** groups phrases by topic, newest first. Each topic opens under a line with its name: the summary Goodboy wrote, or the first phrase. The newest topic is open. Inside, one row per phrase, with what happened and one action: **Undo**, **Retry** or none. A finished phrase says what cannot be undone. An undone phrase says what came back, such as **Theme restored**, and what stays. Each command brings its own words for this.
+- **Earlier** lists phrases newest first. A line marks where each topic starts, with its time and what it was about, or its first phrase. One row per phrase, with what happened and one action: **Undo**, **Retry** or none. A finished phrase says what cannot be undone. An undone phrase says what came back, such as **Theme restored**, and what stays. Each command brings its own words for this.
 
 ### Hold to talk
 
-Hold **⌥ Space** anywhere in the app. Goodboy listens while you hold. Let go to send. On the Voice page you can also hold the round mic button, with the mouse or with Space or Enter when it has focus.
+Hold **⌥ Space** anywhere in the app. Goodboy listens while you hold. Let go to send. You can change the key in Keyboard shortcuts. On the Voice page you can also hold the round mic button, with the mouse or with Space or Enter when it has focus.
 
 - Your words show as you speak, with a level bar under them. The last two words stay grey until Goodboy is sure of them. Esc while you hold drops what you said, and nothing runs.
 - You can type instead. Enter sends the line, Esc clears it. While steps run, the first Esc clears the line and the next one stops the steps. A typed phrase carries a **Typed** tag.
@@ -35,7 +36,6 @@ You stay where you are. Hold **⌥ Space** on any page and **Search or run** in 
 - With two windows open, the microphone belongs to the window in front. The other one shows nothing.
 - On the Voice page there is no card: the page shows the steps.
 - You can type it too. Press **⌘K** and type a phrase such as `switch to light theme`. A first row says **Do it** with your phrase, or **Ask Goodboy** for a question Goodboy can answer. Other questions keep **Ask in chat** first and **Ask Goodboy** below it. Press Enter and the card opens under the pill, the same as when you speak. When a top result contains what you typed, the phrase waits below it, so a plain search still opens what you searched for. The phrase joins **Earlier** with the **Typed** tag. Esc closes the palette and runs nothing.
-- A short command is spotted in English and Italian, a question in English, Italian, Spanish, French and German. Longer phrases go to Goodboy in all five.
 
 ### Longer phrases
 
@@ -43,7 +43,7 @@ A short phrase Goodboy knows, such as "open the calendar", runs at once with no 
 
 - The model gets your words, their language, the command list, the page you are on and the names of the sessions and agents on screen. It never gets the sound, your code or what a chat says.
 - It names things the way you said them. Goodboy finds what they mean, and asks when a name fits more than one thing.
-- When it cannot tell which command you meant, a short question shows under your phrase. When nothing fits, the line says no command matches.
+- When it cannot tell which command you meant, a short question shows under your phrase. When nothing fits, the line says no command matches and shows the two nearest commands, each with a phrase that works, and **Ask in chat**. Pick one to run it.
 - When the model does not answer, the line says why. Press Enter in the box to try again. Goodboy never sends your words to another provider instead.
 
 ### Follow-up phrases
@@ -63,6 +63,7 @@ Ask Goodboy about your work and it answers in one short card.
 
 - Ask "what are my open tasks", "what needs me", "is the open PR green" or "a che punto è la card degli appuntamenti".
 - Ask "what is running", "what do I have today", "how much did I spend" or "what changed".
+- "Cosa mi aspetta adesso" answers like "cosa mi aspetta". "Portami alla prossima" opens the next session that needs you.
 - The card starts with the answer in one sentence, such as "New appointments card is in progress; its pull request is failing checks". Up to four facts sit under it, such as the review state or whether it can merge.
 - A green question gets yes or no. Yes needs at least one finished check and none failing or running. With no checks the card says **No checks reported**.
 - A list answer shows up to five rows. Click a row to open it. **Open** opens what the answer is about.
@@ -82,12 +83,13 @@ Ask Goodboy about your work and it answers in one short card.
 **What I understood** lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
 
 - Each step shows what it acts on in small, such as the project of a session.
-- When a name fits more than one thing, Goodboy asks which one and numbers the choices. Two Leads show what each was asked to do. Press **1**, **2** or **3** while the focus is on the page, as long as you are not typing. Esc cancels the question.
-- A step that merges, sends, deletes or spends waits for you. A plan card names the plan and its session. The card has one button that says what it does, and **Cancel**. Enter confirms and Esc cancels, wherever the focus is on the page. Focus goes back where it was when the card closes.
+- When a name fits more than one thing, Goodboy asks which one and numbers the choices. Equal matches show the newest activity first. When there are more than three, a line says how many more are in Search or run. Two Leads show what each was asked to do. Press **1**, **2** or **3** while the focus is on the page, as long as you are not typing. Esc cancels the question.
+- A step that merges, pushes, sends, deletes, allows or spends waits for you. Only yes, sì, confirm, conferma or the word on its button, such as merge or mergia, confirm it. Words like vai or do it leave it waiting, and the card says which words work. The card expires after two minutes without an answer and says so.
+- When such a step acts on "it" and the screen shows another thing of the same kind, Goodboy asks which one first. A plan card names the plan and its session. The card has one button that says what it does, and **Cancel**. Enter confirms and Esc cancels, wherever the focus is on the page. Focus goes back where it was when the card closes.
 - While steps run, **Stop** or Esc stops the steps that have not started yet.
 - A failed step says why in plain words. **Retry** runs the failed step again, then the steps after it. A step that needs you still waits for you.
 - **Undo** on a finished phrase undoes its steps in reverse order. ⌘Z undoes the same thing, and after either one the row says **Undone**. It still works after a restart, as long as what it changed is still there.
-- You can also say it: yes, no, cancel, stop, the second one, try again or undo that. These work in English, Italian, Spanish, French and German.
+- You can also say it: yes, no, cancel, stop, the second one, try again or undo that.
 - When what the card showed changes before your yes, the step stops and says so.
 - Asking for a new session makes it and waits. What it is for, when you say it, goes into its box as a draft, and no agent starts until you press Start. Only "start" or "kick off" starts the Lead, and that asks first.
 - Starting work always asks first: work on a tracker issue, a run in a session you name, the card of **Next step**, or a message to the workspace chat.
@@ -120,7 +122,11 @@ This part is for contributors and agents who change the feature.
 - Coordinator prompt: `buildVoicePrompt` in `packages/core/src/voice/`, fed by `voiceCatalogOf` and `voiceScreenOf`. `parseVoiceAnswer` rejects an unknown command, an extra arg, a wrong kind or an id, `askVoiceCoordinator` retries once with the reason, then gives up as not understood. Tests: `parseVoiceAnswer.test.ts`, `askVoiceCoordinator.test.ts`, `buildVoicePrompt.test.ts`.
 - Eval: `__tests__/voice/eval/voice-eval.json` is the case set. `voiceEval.layerOne.test.ts`, `voiceEval.followup.test.ts` and `voiceEval.phrases.test.ts` run it on every pull request with no model. `voiceCoordinatorEval.live.test.ts` runs it through the real provider CLI on the cheap model with `pnpm voice:eval`, so CI skips it. It prints the pass rate, confirm intents planned without a confirm step and invented ids, and fails under 95 percent, with an unconfirmed confirm or with an invented id.
 - Conversation: the `voice_threads` table through `@goodboy/db/voice-thread`, held as `voiceThread` in the voice slice. `threadActions` has `loadVoiceThread`, `recordVoiceTurn` (answers use it too), `startVoiceTopic` and `foldVoiceThread`, run one after another, state set after the save. `notePlanTurn` adds a finished plan with refs from `ports.focusOf` (`focusRefsOfPlan`). `resolveObjectArg` reads `focusValueOf` after the plan's own outcomes and before the screen, and marks `fromEarlier`. `voiceContextOf` feeds `buildVoicePrompt`. `foldVoiceSummary` in core folds turns past six (latest only, a quiet warning on failure, retried on the next turn). `voice.newTopic` is a control. Tests: `voiceThread.sqlite.test.ts`, `TalkingAbout.sqlite.test.tsx`, `foldVoiceSummary.test.ts`.
-- Topics: a topic that ends folds all its turns into its summary (`closeVoiceThread`), kept in `voiceTopics`. `topicGroupsOf` groups Earlier rows under `EarlierTopic`. Test: `EarlierList.test.tsx`.
+- Topics: a topic that ends folds all its turns into its summary (`closeVoiceThread`), kept in `voiceTopics`. `topicGroupsOf` marks where each topic starts with an `EarlierTopic` line: the time and the focus labels, never the summary, and no click. Test: `EarlierList.test.tsx`.
+- Strict confirm: a step with `riskOf` `confirm` takes only `isStrictConfirm` words or `confirmVerbsOf` its verb (`verbConfirmOf` reads the verb before the lanes). `voiceConfirmWait` holds when the step asked; `confirmStep`, `runControl` and `expireConfirm` (timer in `useConfirmExpiry`) cancel it with `CONFIRM_EXPIRED` after `CONFIRM_IDLE_MS`. Test: `voiceConfirm.strict.test.ts`.
+- It against the screen: `askEarlierOrScreen` in `resolveObjectArg` asks for a confirm step when the focus and the screen disagree. `decideMatches` orders tied matches by activity and returns `more`, which `ClarifyBlock` shows. Tests: `voiceThread.sqlite.test.ts`, `resolveSpokenArgs.test.ts`.
+- Misses: `nearestCommandsOf` scores the phrases of the map against the words and puts two on `voiceHeard.nearest`. `MissChoices` shows them in `HeardLine` and `FloatLine`; `runNearest` runs a pick for the same heard phrase only. Tests: `voiceMiss.test.ts`, `VoicePage.sqlite.test.tsx`.
+- Examples: `voiceExamplesOf` from `latestSessionOf` and `latestProjectNameOf`. Test: `voiceExamples.fastLane.test.ts`. The talk key is rebindable through `isRebindable`; test in `overrides.test.ts`.
 - One provider: voice model calls pass `isPinned` to `runHelperTask`, so they never route to another provider. Test: `voiceCoordinator.test.ts`.
 - Answers: `ask.*` commands in `features/commands/map/ask*.ts` (`askCommand`: risk read, undo none) return an `Answer` on the step outcome, built in `features/commands/answers/` from store data only (`pullRequestReadOf` over `checksRollup`, `boardByStageOf`, `needsYouOf`, `sumSessionCost`). The `thing` arg resolves through `resolveThingArg`, scoring the spoken words and the `gloss` arg. `AnswerCard` renders it in `PlanStepItem` and in `FloatAnswer` (the `answer` kind of `floatViewOf`). `answerTargetsOf` gives the targets; the primary one is the step's `touched`, so it joins the focus. The palette puts **Ask Goodboy** first when `isAnswerablePhrase` finds an `ask.*` pattern. Tests: `voiceAsk.test.ts`, `matchFastLane.test.ts`, `voicePhrase.sqlite.test.tsx`, the `voice-answer-*` scenes.
 - Answer words: headlines come from `statusHeadlineOf` and `prVerdictOf`. `linkedAboutOf` puts the task, PR and session on the step's `touched`, so they join the focus. `answerLineOf` stores the headline on the turn.

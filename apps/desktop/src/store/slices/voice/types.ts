@@ -94,11 +94,21 @@ export type PickCandidateParams = StepTargetParams & {
 
 export type CancelPlanParams = {
   readonly planId: string;
+  readonly reason?: string;
 };
 
 export type UndoHistoryEntryParams = HistoryEntryActionParams;
 
 export type RunControlParams = {
   readonly control: VoiceControl;
+  readonly said: string;
   readonly ports: VoicePorts;
 };
+
+export type RunNearestParams = {
+  readonly heardId: string;
+  readonly commandId: string;
+  readonly ports: VoicePorts;
+};
+
+export type ControlVerdict = 'ran' | 'none' | 'loose' | 'expired';

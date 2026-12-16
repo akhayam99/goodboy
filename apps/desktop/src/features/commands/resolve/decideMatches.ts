@@ -8,7 +8,7 @@ type Params = {
 
 export type Decision =
   | { readonly kind: 'one'; readonly ranked: Ranked }
-  | { readonly kind: 'many'; readonly options: ReadonlyArray<Ranked> }
+  | { readonly kind: 'many'; readonly options: ReadonlyArray<Ranked>; readonly more: number }
   | { readonly kind: 'none' };
 
 const MARGIN = 0.15;
@@ -29,8 +29,15 @@ export const decideMatches = ({ ranked, risk }: Params): Decision => {
   if (!isRiskyAndShared && top.score - second.score >= MARGIN - EPSILON) {
     return { kind: 'one', ranked: top };
   }
-  const options = ranked
-    .filter((candidate) => isRiskyAndShared || candidate.score >= top.score - BAND)
-    .slice(0, MAX_OPTIONS);
-  return { kind: 'many', options };
+  const tied = ranked
+    .filter((candidate) => candidate.score > top.score - MARGIN + EPSILON)
+    .sort((a, b) => b.entry.activityAt - a.entry.activityAt);
+  const rest = ranked.filter(
+    (candidate) =>
+      candidate.score <= top.score - MARGIN + EPSILON &&
+      (isRiskyAndShared || candidate.score >= top.score - BAND),
+  );
+  const pool = [...tied, ...rest];
+  const options = pool.slice(0, MAX_OPTIONS);
+  return { kind: 'many', options, more: pool.length - options.length };
 };

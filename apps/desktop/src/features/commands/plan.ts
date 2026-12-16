@@ -26,6 +26,7 @@ export type PendingClarify = {
   readonly question: string;
   readonly argName: string;
   readonly candidates: ReadonlyArray<Candidate>;
+  readonly more?: number;
 };
 
 export type PendingStep = PendingConfirm | PendingClarify;
