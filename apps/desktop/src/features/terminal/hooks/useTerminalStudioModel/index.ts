@@ -10,7 +10,6 @@ import type {
 } from '../../../../shared/types/terminal';
 import { homeFolder } from '../../../../shared/lib/homeFolder';
 import { useAppStore } from '../../../../store';
-import { selectActiveMount } from '../../../../store/slices/project-mounts/selectors';
 import { selectTerminalWorkspaceFolder } from '../../../../store/slices/terminal/selectors';
 import {
   isDefaultTerminalTitle,
@@ -35,7 +34,7 @@ import { restartPrefillOf } from '../../restartPrefillOf';
 import { invokeTerminalWrite } from '../../terminal';
 import { stringToBase64 } from '../../terminalDriver';
 import { sessionTitle } from '../../../../shared/utils/sessionTitle';
-import { pickerClusters, type PickerCluster } from '../../terminalPickerClusters';
+import { pickerClusters } from '../../terminalPickerClusters';
 import { terminalTargets, type TerminalTarget } from '../../terminalTargets';
 import { useTerminalLedger } from '../useTerminalLedger';
 
@@ -45,7 +44,6 @@ type Params = {
   readonly selectedWorktreeKey?: string | null;
   readonly focusSessionId: SessionId | null;
   readonly sessionCwd?: string | null;
-  readonly scope?: 'page' | 'session';
   readonly onSelect: (params: TerminalSelectParams) => void;
 };
 
@@ -72,7 +70,6 @@ export type TerminalStudioModel = {
   readonly tabs: ReadonlyArray<TerminalTab>;
   readonly selected: TerminalTab | null;
   readonly targets: ReadonlyArray<TerminalTarget>;
-  readonly pickerClusters: ReadonlyArray<PickerCluster>;
   readonly folder: string | null;
   readonly home: string | null;
   readonly busyIds: ReadonlySet<string>;
@@ -97,15 +94,12 @@ const NO_TABS: ReadonlyArray<TerminalTab> = [];
 
 const NO_SESSIONS: ReadonlyArray<Session> = [];
 
-const NO_CLUSTERS: ReadonlyArray<PickerCluster> = [];
-
 export const useTerminalStudioModel = ({
   workspaceId,
   selectedId,
   selectedWorktreeKey = null,
   focusSessionId,
   sessionCwd = null,
-  scope = 'page',
   onSelect,
 }: Params): TerminalStudioModel => {
   const terminalTabs = useAppStore((s) => s.terminalTabs);
@@ -207,39 +201,21 @@ export const useTerminalStudioModel = ({
     focusSessionId ??
     worktree?.sessionId ??
     (selected?.owner.kind === 'session' ? selected.owner.sessionId : null);
-  const contextMounts = useAppStore((s) =>
-    contextSessionId === null ? NO_MOUNTS : (s.sessionProjectMounts[contextSessionId] ?? NO_MOUNTS),
-  );
-  const selectedMountPath = useAppStore((s) =>
-    contextSessionId === null
-      ? null
-      : (selectActiveMount({ state: s, sessionId: contextSessionId })?.worktreePath ?? null),
-  );
-  const targets = useMemo(
-    () =>
-      terminalTargets({
-        folder,
-        sessionId: contextSessionId,
-        mounts: contextMounts,
-        projects,
-        selectedMountPath,
-      }),
-    [folder, contextSessionId, contextMounts, projects, selectedMountPath],
-  );
-
   const clusters = useMemo(
     () =>
-      scope === 'session'
-        ? NO_CLUSTERS
-        : pickerClusters({
-            folder,
-            sessions: sessions
-              .filter((session) => session.workspaceId === workspaceId)
-              .map((session) => ({ id: session.id, title: sessionTitle({ session }) })),
-            mountsBySession: sessionMounts,
-            projects,
-          }),
-    [scope, folder, sessions, workspaceId, sessionMounts, projects],
+      pickerClusters({
+        folder,
+        sessions: sessions
+          .filter((session) => session.workspaceId === workspaceId)
+          .map((session) => ({ id: session.id, title: sessionTitle({ session }) })),
+        mountsBySession: sessionMounts,
+        projects,
+      }),
+    [folder, sessions, workspaceId, sessionMounts, projects],
+  );
+  const targets = useMemo(
+    () => terminalTargets({ folder, sessionId: contextSessionId, clusters }),
+    [folder, contextSessionId, clusters],
   );
 
   const selectTab = useCallback(
@@ -465,7 +441,6 @@ export const useTerminalStudioModel = ({
     tabs: worktree?.tabs ?? NO_TABS,
     selected,
     targets,
-    pickerClusters: clusters,
     folder,
     home,
     busyIds,

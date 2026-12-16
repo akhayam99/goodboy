@@ -8,18 +8,19 @@ import { SHORTCUTS } from '../../../../shared/keyboard/registry';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { isBranchlessSession } from '../../../../shared/utils/isBranchlessSession';
 import { useAppStore } from '../../../../store';
-import { workspaceTerminalOwner } from '../../../../store/slices/terminal/terminalOwner';
-import { mountIdOfWorktreeKey } from '../../../../store/slices/terminal/terminalWorktree';
+import {
+  mountIdOfWorktreeKey,
+  sessionIdOfWorktreeKey,
+} from '../../../../store/slices/terminal/terminalWorktree';
 import { dockTerminalsOf } from '../../dockTerminalsOf';
 import { useTerminalDockShortcuts } from '../../hooks/useTerminalDockShortcuts';
 import { showSelectedTerminal } from '../../showSelectedTerminal';
 import { useTerminalRunWatch } from '../../hooks/useTerminalRunWatch';
 import { useTerminalStudioModel } from '../../hooks/useTerminalStudioModel';
 import { openSessionFolderTerminal } from '../../openSessionFolderTerminal';
-import { openSessionTerminal } from '../../openSessionTerminal';
+import { openTerminalTarget } from '../../openTerminalTarget';
 import { openTerminalHere } from '../../openTerminalHere';
 import { elsewhereNoteOf, elsewhereShellsOf } from '../../elsewhereShellsOf';
-import { openWorkspaceTerminalAt } from '../../openWorkspaceTerminalAt';
 import { pickElsewhereShell } from '../../pickElsewhereShell';
 import type { TerminalTarget } from '../../terminalTargets';
 import { allWorktrees } from '../../terminalWorktrees';
@@ -36,27 +37,40 @@ import { useWorktreeTabs } from './useWorktreeTabs';
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly sessionId: SessionId | null;
+  readonly focusSessionId: SessionId | null;
   readonly worktreeKey: string;
   readonly onClose: () => void;
 };
 
-export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClose }: Props) => {
+export const TerminalDrawerBody = ({
+  workspaceId,
+  sessionId,
+  focusSessionId,
+  worktreeKey,
+  onClose,
+}: Props) => {
   const model = useTerminalStudioModel({
     workspaceId,
     selectedId: null,
     selectedWorktreeKey: worktreeKey,
-    focusSessionId: sessionId,
-    scope: 'session',
+    focusSessionId,
     onSelect: showSelectedTerminal,
   });
-  const isBranchless = useAppStore(
+  const canPickSessionFolder = useAppStore(
     (state) =>
-      sessionId !== null && isBranchlessSession({ branch: state.sessionBranches[sessionId] }),
+      focusSessionId !== null &&
+      isBranchlessSession({ branch: state.sessionBranches[focusSessionId] }),
   );
   const reportError = useAppStore((state) => state.reportError);
   useTerminalRunWatch();
-  const tracks = useWorktreeTabs({ sessionId, isBranchless });
   const { worktree, selected, groups, busyIds, targets } = model;
+  const shellSessionId = worktree?.sessionId ?? sessionId;
+  const isShellBranchless = useAppStore(
+    (state) =>
+      shellSessionId !== null &&
+      isBranchlessSession({ branch: state.sessionBranches[shellSessionId] }),
+  );
+  const tracks = useWorktreeTabs({ sessionId: shellSessionId, isBranchless: isShellBranchless });
   const busyPaths = useMemo(
     () =>
       new Set(
@@ -68,7 +82,10 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
       ),
     [groups, busyIds],
   );
-  const elsewhere = useMemo(() => elsewhereShellsOf({ groups, sessionId }), [groups, sessionId]);
+  const elsewhere = useMemo(
+    () => elsewhereShellsOf({ groups, sessionId: focusSessionId }),
+    [groups, focusSessionId],
+  );
   const elsewhereNote = elsewhereNoteOf({ shells: elsewhere });
   const isGone = worktree === null || worktree.key !== worktreeKey || selected === null;
 
@@ -93,12 +110,11 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
 
   const isMountRemoved = useAppStore((state) => {
     const mountId = mountIdOfWorktreeKey({ key: worktreeKey });
-    if (mountId === null || sessionId === null) {
+    const ownerId = sessionIdOfWorktreeKey({ key: worktreeKey }) ?? sessionId;
+    if (mountId === null || ownerId === null) {
       return false;
     }
-    return !(state.sessionProjectMounts[sessionId] ?? []).some(
-      (mount) => mount.mountId === mountId,
-    );
+    return !(state.sessionProjectMounts[ownerId] ?? []).some((mount) => mount.mountId === mountId);
   });
   const wasLive = useRef(false);
   const isRemoved = isGone && wasLive.current && isMountRemoved;
@@ -131,30 +147,23 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
     return null;
   }
 
-  const pickTarget = (target: TerminalTarget) => {
-    const state = useAppStore.getState();
-    const owner = sessionId ?? (target.kind === 'session' ? target.sessionId : null);
-    if (owner === null) {
-      openWorkspaceTerminalAt({ state, workspaceId, cwd: target.path, isFresh: false });
-      return;
-    }
-    openSessionTerminal({
-      state,
-      sessionId: owner,
-      cwd: target.path,
-      ...(target.kind === 'workspace' && { owner: workspaceTerminalOwner({ workspaceId }) }),
-    });
-  };
+  const pickTarget = (target: TerminalTarget) =>
+    openTerminalTarget({ workspaceId, focusSessionId, target });
 
   const shownMountId = mountIdOfWorktreeKey({ key: worktree.key });
   const selectedMountId = tracks.tabs.find((tab) => tab.mountId === shownMountId)?.mountId ?? null;
 
   const pickSessionFolder = () => {
-    if (sessionId === null) {
+    if (focusSessionId === null) {
       return;
     }
-    void openSessionFolderTerminal({ sessionId }).catch((error: unknown) =>
-      reportError({ recovery: CHECK_STATE, title: "Couldn't open the terminal", error, sessionId }),
+    void openSessionFolderTerminal({ sessionId: focusSessionId }).catch((error: unknown) =>
+      reportError({
+        recovery: CHECK_STATE,
+        title: "Couldn't open the terminal",
+        error,
+        sessionId: focusSessionId,
+      }),
     );
   };
 
@@ -168,7 +177,8 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
           <TerminalScopePicker
             worktree={worktree}
             targets={targets}
-            isBranchless={isBranchless}
+            isShellBranchless={isShellBranchless}
+            canPickSessionFolder={canPickSessionFolder}
             busyPaths={busyPaths}
             elsewhere={elsewhere}
             elsewhereNote={elsewhereNote}
@@ -181,7 +191,7 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
           <TerminalStripActions
             worktree={worktree}
             tab={selected}
-            handoffSessionId={sessionId}
+            handoffSessionId={shellSessionId}
             canOpenSession={false}
             isMenuOnly
           />
@@ -201,7 +211,7 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
               key={selected.id}
               tab={selected}
               isActive
-              sessionId={sessionId}
+              sessionId={shellSessionId}
               projectName={worktree.projectName}
               branch={worktree.branch}
               lead={
@@ -221,7 +231,7 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
                 className="absolute bottom-tight right-default z-20 flex items-center"
               >
                 <TerminalRunMenu
-                  sessionId={sessionId}
+                  sessionId={shellSessionId}
                   workspaceId={workspaceId}
                   worktreePath={worktree.path}
                   projectName={worktree.projectName}
