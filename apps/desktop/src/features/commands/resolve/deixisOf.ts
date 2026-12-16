@@ -45,6 +45,54 @@ const OUTCOME_WORDS: ReadonlySet<string> = new Set([
   'cela',
   'ca',
   'es',
+  'its',
+  'his',
+  'her',
+  'their',
+  'sua',
+  'suo',
+  'sue',
+  'suoi',
+  'loro',
+  'sus',
+  'son',
+  'sa',
+  'ses',
+  'leur',
+  'leurs',
+  'sein',
+  'seine',
+  'seinen',
+  'ihr',
+  'ihre',
+  'ihren',
+]);
+
+const KIND_NOUNS: ReadonlySet<string> = new Set([
+  'one',
+  'pr',
+  'pull',
+  'request',
+  'card',
+  'task',
+  'session',
+  'sessione',
+  'sesion',
+  'sitzung',
+  'agent',
+  'agente',
+  'workflow',
+  'project',
+  'progetto',
+  'proyecto',
+  'projet',
+  'projekt',
+  'meeting',
+  'riunione',
+  'reunion',
+  'besprechung',
+  'branch',
+  'ramo',
 ]);
 
 export const deixisOf = ({ spoken }: Params): Deixis | null => {
@@ -52,10 +100,14 @@ export const deixisOf = ({ spoken }: Params): Deixis | null => {
   if (words.length === 0) {
     return 'screen';
   }
-  if (words.every((word) => SCREEN_WORDS.has(word))) {
+  const pointers = words.filter((word) => !KIND_NOUNS.has(word));
+  if (pointers.length === 0) {
+    return null;
+  }
+  if (pointers.every((word) => SCREEN_WORDS.has(word))) {
     return 'screen';
   }
-  if (words.every((word) => OUTCOME_WORDS.has(word))) {
+  if (pointers.every((word) => OUTCOME_WORDS.has(word))) {
     return 'outcome';
   }
   return null;

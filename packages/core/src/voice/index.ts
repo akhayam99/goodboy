@@ -1,5 +1,7 @@
 export { askVoiceCoordinator } from './askVoiceCoordinator';
 export { buildVoicePrompt } from './buildVoicePrompt';
+export { foldVoiceSummary } from './foldVoiceSummary';
+export { VOICE_SUMMARY_MAX } from './voiceSummaryMax';
 export { parseVoiceAnswer } from './parseVoiceAnswer';
 export type {
   VoiceAnswer,
@@ -8,6 +10,9 @@ export type {
   VoiceCatalogEntry,
   VoiceComplete,
   VoiceCompleteParams,
+  VoiceContext,
+  VoiceContextFocus,
+  VoiceContextTurn,
   VoicePlanArg,
   VoicePlanStep,
   VoicePrompt,

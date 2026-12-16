@@ -60,6 +60,7 @@ export type PlanStep = {
   readonly seen: ResolvedArgs | null;
   readonly restoredText?: string;
   readonly keptNoun?: string;
+  readonly fromEarlier?: ReadonlyArray<string>;
 };
 
 export type Plan = {

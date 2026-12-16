@@ -279,6 +279,7 @@ export type { ProviderCredential } from './provider-credential';
 export type * from './custom-provider';
 export type * from './acp-agent';
 export type * from './voice-history';
+export type * from './voice-thread';
 export type {
   ProviderLifecycleAction,
   ProviderLifecycleCommands,

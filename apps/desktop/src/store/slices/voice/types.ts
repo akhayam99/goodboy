@@ -1,7 +1,9 @@
-import type { VoiceHistorySource } from '@goodboy/types';
+import type { VoiceContext } from '@goodboy/core/voice';
+import type { VoiceFocusRef, VoiceHistorySource, WorkspaceId } from '@goodboy/types';
 import type { PlanInputStep } from '../../../features/commands/plan';
 import type { VoiceControl } from '../../../features/commands/voiceControl';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
+import type { VoiceTurnInput } from '../../../features/voice/thread/voiceTurnInput';
 
 export type { GetFn, SetFn } from '../../slice-types';
 import type { VoiceLanguageChoice, VoiceMic } from './state';
@@ -12,6 +14,8 @@ export type StartPlanParams = {
   readonly source?: VoiceHistorySource;
   readonly steps: ReadonlyArray<PlanInputStep>;
   readonly ports: VoicePorts;
+  readonly focus?: ReadonlyArray<VoiceFocusRef>;
+  readonly workspaceId?: WorkspaceId | null;
 };
 
 export type SubmitUtteranceParams = {
@@ -26,6 +30,15 @@ export type CoordinateParams = {
   readonly text: string;
   readonly language: string | null;
   readonly ports: VoicePorts;
+  readonly context?: VoiceContext;
+};
+
+export type VoiceThreadTargetParams = {
+  readonly workspaceId: WorkspaceId;
+};
+
+export type RecordVoiceTurnParams = VoiceThreadTargetParams & {
+  readonly turn: VoiceTurnInput;
 };
 
 export type SubmitVerdict = 'planned' | 'notUnderstood' | 'empty';

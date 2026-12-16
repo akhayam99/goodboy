@@ -1668,6 +1668,16 @@ CREATE TABLE voice_history (
   updated_at INTEGER NOT NULL
 );
 
+CREATE TABLE voice_threads (
+  id TEXT PRIMARY KEY,
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  summary TEXT NOT NULL DEFAULT '',
+  focus TEXT NOT NULL DEFAULT '[]',
+  turns TEXT NOT NULL DEFAULT '[]'
+);
+
 CREATE INDEX idx_permission_audit_retry_created ON permission_audit_retry(created_at);
 
 CREATE INDEX idx_turn_events_agent_created ON turn_events(agent_id, created_at);
@@ -2114,6 +2124,8 @@ CREATE INDEX idx_browser_tabs_project ON browser_tabs(project_id, position);
 CREATE INDEX idx_browser_tabs_workspace ON browser_tabs(workspace_id, position);
 
 CREATE INDEX idx_voice_history_created ON voice_history (created_at DESC, id);
+
+CREATE INDEX idx_voice_threads_workspace_updated ON voice_threads (workspace_id, updated_at DESC, id);
 
 CREATE VIEW live_agents AS SELECT * FROM agents WHERE deleted_at IS NULL;
 

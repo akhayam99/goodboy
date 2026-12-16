@@ -1,4 +1,5 @@
 import { untrustedBlock } from '../untrustedBlock';
+import { contextBlockOf } from './contextBlockOf';
 import type {
   VoiceCatalogArg,
   VoiceCatalogEntry,
@@ -23,6 +24,7 @@ const SYSTEM_RULES = [
   'Only when the words fit two different commands and you cannot tell which: {"steps":[],"clarify":"<one short question in the language of the sentence>"}.',
   'Never plan words like yes, confirm, cancel, stop or undo: the app handles them itself.',
   'Never plan an action on everything at once: name the objects or answer notUnderstood.',
+  'The conversation so far, when given, says what the developer was talking about. When the sentence points back to it (it, that one, its pull request, quella, la sua), write {"spoken":"it"} for that object: the app knows which one was meant.',
 ].join('\n');
 
 type ArgParams = {
@@ -60,6 +62,7 @@ export const buildVoicePrompt = ({
   screen,
   utterance,
   language,
+  context,
 }: VoicePromptInput): VoicePrompt => {
   const titles =
     screen.titles.length === 0
@@ -72,6 +75,7 @@ export const buildVoicePrompt = ({
     `Place on screen: ${screen.place}`,
     titles,
     '',
+    ...contextBlockOf({ context }),
     `Language: ${language ?? 'unknown'}`,
     `Sentence: ${JSON.stringify(utterance)}`,
   ].join('\n');
