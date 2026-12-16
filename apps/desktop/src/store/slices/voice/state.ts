@@ -4,6 +4,7 @@ import type {
   VoiceHistoryStep,
   VoiceThreadRecord,
 } from '@goodboy/types';
+import type { NearCommand } from '../../../features/commands/nearCommand';
 import type { Plan } from '../../../features/commands/plan';
 
 export type VoiceMic = 'ready' | 'listening' | 'working' | 'blocked' | 'downloading';
@@ -36,6 +37,7 @@ export type VoiceHeard = {
   readonly verdict: VoiceHeardVerdict;
   readonly error: string | null;
   readonly question?: string;
+  readonly nearest?: ReadonlyArray<NearCommand>;
 };
 
 export type VoiceAnswerRefresh = {

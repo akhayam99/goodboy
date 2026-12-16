@@ -13,6 +13,7 @@ import { createPlanPorts } from './planPorts';
 import { retryHistoryEntry } from './retryHistoryEntry';
 import { retryStep } from './retryStep';
 import { runControl } from './runControl';
+import { runNearest } from './runNearest';
 import { startPlan } from './startPlan';
 import { submitUtterance } from './submitUtterance';
 import { createThreadActions } from './threadActions';
@@ -37,6 +38,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     undoHistoryEntry: undoHistoryEntry({ set, get }),
     runControl: runControl({ set, get }),
     expireConfirm: expireConfirm({ get }),
+    runNearest: runNearest({ set, get }),
     retryHistoryEntry: retryHistoryEntry({ get }),
     loadVoiceHistory: loadVoiceHistory({ set, get }),
     ...createHeardActions({ set }),

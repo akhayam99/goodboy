@@ -1,5 +1,6 @@
 import type { VoiceHistorySource } from '@goodboy/types';
 import { controlOf } from '../../../features/commands/controlOf';
+import { nearestCommandsOf } from '../../../features/commands/nearestCommandsOf';
 import { verbConfirmOf } from '../../../features/commands/verbConfirmOf';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
@@ -129,7 +130,8 @@ export const submitUtterance =
     }
     if (route.kind === 'notUnderstood') {
       await writeUnplanned({ ...unplanned, outcome: NOT_UNDERSTOOD });
-      patchHeard({ set, heardId, patch: { verdict: 'notUnderstood' } });
+      const nearest = nearestCommandsOf({ text: said, commands: ports.commands });
+      patchHeard({ set, heardId, patch: { verdict: 'notUnderstood', nearest } });
       return 'notUnderstood';
     }
     patchHeard({ set, heardId, patch: { verdict: 'planned' } });

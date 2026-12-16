@@ -61,6 +61,7 @@ export const VoiceAnywhere = ({ children }: Props) => {
                 tone={view.tone}
                 text={view.text}
                 action={view.action}
+                miss={view.miss ?? null}
                 ports={ports}
               />
             ) : null}

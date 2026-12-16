@@ -105,4 +105,10 @@ export type RunControlParams = {
   readonly ports: VoicePorts;
 };
 
+export type RunNearestParams = {
+  readonly heardId: string;
+  readonly commandId: string;
+  readonly ports: VoicePorts;
+};
+
 export type ControlVerdict = 'ran' | 'none' | 'loose' | 'expired';

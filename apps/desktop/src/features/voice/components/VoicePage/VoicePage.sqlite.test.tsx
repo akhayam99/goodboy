@@ -235,6 +235,28 @@ describe('the Voice control page', () => {
     expect(themeOf()).toBe('light');
   });
 
+  it('offers the nearest commands with their phrase on a miss, and runs the one you pick', async () => {
+    render(<VoicePage />);
+    type({ text: 'make the theme light now please' });
+
+    const near = await screen.findByRole('listbox', { name: 'Nearest commands' });
+    const rows = within(near).getAllByRole('option');
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => /“.+”/.test(row.textContent ?? ''))).toBe(true);
+    screen.getByRole('button', { name: 'Ask in chat' });
+
+    const theme = rows.find((row) => /theme/i.test(row.textContent ?? ''));
+    if (theme === undefined) {
+      throw new Error('no theme command near the words');
+    }
+    fireEvent.click(theme);
+
+    await waitFor(() =>
+      expect(store.getState().voicePlan?.utterance).toBe('make the theme light now please'),
+    );
+    expect(screen.queryByRole('listbox', { name: 'Nearest commands' })).toBeNull();
+  });
+
   it('keeps a failed phrase so you can fix it and send it again', async () => {
     render(<VoicePage />);
     type({ text: 'paint the build green' });
