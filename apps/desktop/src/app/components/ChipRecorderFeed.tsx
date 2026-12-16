@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useCallChipRecorderStore } from '../../features/calendar/chip/callChipRecorderStore';
 import { useMeetingRecorder } from '../../features/meeting-recorder/hooks/useMeetingRecorder';
 import { useApplyTranscribeLanguage } from '../../features/transcribe/hooks/useApplyTranscribeLanguage';
-import { useModelStatus } from '../../features/transcribe/hooks/useModelStatus';
+import { useModelStatus } from '../../shared/hooks/useModelStatus';
 
 export const ChipRecorderFeed = () => {
   const { snapshot, receivedAt } = useMeetingRecorder();

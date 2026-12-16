@@ -26,6 +26,7 @@ const renderList = ({ isLoaded, noMatch = null, sections = [] }: RenderParams) =
     isLoaded,
     gateKey: 'session:harborline',
     noMatch,
+    notice: null,
     optionId: ({ id }) => id,
     onSelect: noop,
     onRun: noop,

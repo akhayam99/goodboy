@@ -1,6 +1,6 @@
 import { Button, FieldRow } from '@goodboy/ui';
 import { isTauriRuntime } from '../../shared/lib/isTauriRuntime';
-import { useModelStatus } from './hooks/useModelStatus';
+import { useModelStatus } from '../../shared/hooks/useModelStatus';
 import { modelSettingsRowOf } from './modelSettingsRowOf';
 
 export const ModelSettingsRow = () => {

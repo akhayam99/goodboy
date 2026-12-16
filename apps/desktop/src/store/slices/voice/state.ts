@@ -1,0 +1,89 @@
+import type {
+  VoiceHistoryRecord,
+  VoiceHistorySource,
+  VoiceHistoryStep,
+  VoiceThreadRecord,
+} from '@goodboy/types';
+import type { NearCommand } from '../../../features/commands/nearCommand';
+import type { Plan } from '../../../features/commands/plan';
+
+export type VoiceMic = 'ready' | 'listening' | 'working' | 'blocked' | 'downloading';
+
+export type VoiceLanguageChoice = 'auto' | 'it' | 'en' | 'es' | 'fr' | 'de';
+
+export type VoiceLanguage = {
+  readonly choice: VoiceLanguageChoice;
+  readonly detected: string | null;
+};
+
+export type VoiceHistoryStepEntry = VoiceHistoryStep & {
+  readonly undoId: string | null;
+};
+
+export type VoiceHistoryEntry = Omit<VoiceHistoryRecord, 'steps'> & {
+  readonly steps: ReadonlyArray<VoiceHistoryStepEntry>;
+};
+
+export type VoiceHeardVerdict =
+  | 'idle'
+  | 'listening'
+  | 'working'
+  | 'planned'
+  | 'notUnderstood'
+  | 'unheard'
+  | 'failed'
+  | 'unloaded';
+
+export type VoiceHeard = {
+  readonly id: string;
+  readonly captureId: string | null;
+  readonly said: string;
+  readonly partial: string;
+  readonly source: VoiceHistorySource;
+  readonly language: string | null;
+  readonly verdict: VoiceHeardVerdict;
+  readonly error: string | null;
+  readonly question?: string;
+  readonly nearest?: ReadonlyArray<NearCommand>;
+};
+
+export type VoiceAnswerRefresh = {
+  readonly key: string;
+  readonly isRunning: boolean;
+  readonly error: string | null;
+};
+
+export type VoiceConfirmWait = {
+  readonly planId: string;
+  readonly stepIndex: number;
+  readonly askedAt: number;
+  readonly refusedWord: string | null;
+};
+
+export type VoiceState = {
+  readonly voiceMic: VoiceMic;
+  readonly voiceLanguage: VoiceLanguage;
+  readonly voicePlan: Plan | null;
+  readonly voiceHistory: ReadonlyArray<VoiceHistoryEntry>;
+  readonly voiceHeard: VoiceHeard | null;
+  readonly voiceLevel: number;
+  readonly voiceFloatId: string | null;
+  readonly voiceAnswerRefresh: VoiceAnswerRefresh | null;
+  readonly voiceThread: VoiceThreadRecord | null;
+  readonly voiceTopics: ReadonlyArray<VoiceThreadRecord>;
+  readonly voiceConfirmWait: VoiceConfirmWait | null;
+};
+
+export const voiceInitialState: VoiceState = {
+  voiceMic: 'ready',
+  voiceLanguage: { choice: 'auto', detected: null },
+  voicePlan: null,
+  voiceHistory: [],
+  voiceHeard: null,
+  voiceLevel: 0,
+  voiceFloatId: null,
+  voiceAnswerRefresh: null,
+  voiceThread: null,
+  voiceTopics: [],
+  voiceConfirmWait: null,
+};

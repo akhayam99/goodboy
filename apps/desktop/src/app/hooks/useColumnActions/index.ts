@@ -3,11 +3,13 @@ import type { ColumnActions } from '../../components/ShellLeft/columnDoors';
 import { openDestination } from '../../../shared/navigation/openDestination';
 import { openHome } from '../../../shared/navigation/openHome';
 
-type Params = Omit<ColumnActions, 'openConnections' | 'openCalendar' | 'openHome'>;
+type Params = Omit<ColumnActions, 'openConnections' | 'openCalendar' | 'openVoice' | 'openHome'>;
 
 const openConnections = (): void => openDestination({ id: 'connections' });
 
 const openCalendar = (): void => openDestination({ id: 'calendar' });
+
+const openVoice = (): void => openDestination({ id: 'voice' });
 
 export const useColumnActions = ({
   openBoard,
@@ -28,6 +30,7 @@ export const useColumnActions = ({
       openWorkflows,
       openNewChat,
       openCalendar,
+      openVoice,
       openConnections,
       openImpact,
       openSettings,

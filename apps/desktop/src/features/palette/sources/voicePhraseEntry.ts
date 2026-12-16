@@ -1,0 +1,39 @@
+import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
+import { useAppStore } from '../../../store';
+import type { VoicePorts } from '../../commands/voicePorts';
+import type { PhraseKind } from '../../voice/phraseKindOf';
+import type { PaletteEntry } from '../types';
+
+export const VOICE_PHRASE_KEY = 'voice:phrase';
+
+const LABEL_PREFIX: Readonly<Record<PhraseKind, string>> = {
+  do: 'Do it',
+  ask: 'Ask Goodboy',
+};
+
+type Params = {
+  readonly phrase: string;
+  readonly kind: PhraseKind;
+  readonly ports: VoicePorts;
+};
+
+export const voicePhraseEntry = ({ phrase, kind, ports }: Params): PaletteEntry => {
+  const text = phrase.trim();
+  return {
+    key: VOICE_PHRASE_KEY,
+    label: `${LABEL_PREFIX[kind]}: ${text}`,
+    kind: 'action',
+    group: null,
+    icon: CONCEPT_ICONS.voice,
+    run: () => {
+      const state = useAppStore.getState();
+      void state.submitUtterance({
+        text,
+        language: null,
+        source: 'typed',
+        isFloating: state.appStudio?.kind !== 'voice',
+        ports,
+      });
+    },
+  };
+};

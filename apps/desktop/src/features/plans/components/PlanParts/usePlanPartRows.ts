@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { Agent, PlanWithCount, SessionId } from '@goodboy/types';
 import { useSessionOpenQuestions } from '../../../../store';
 import { askingAgentIdsOf } from '../../askingAgentIdsOf';
-import { planPartRows, type PlanPartRow } from './planPartRows';
+import { planPartRows, type PlanPartRow } from '../../planPartRows';
 
 type Params = {
   readonly sessionId: SessionId;

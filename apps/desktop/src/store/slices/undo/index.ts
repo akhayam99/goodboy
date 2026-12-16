@@ -141,3 +141,4 @@ export const createUndoSlice = ({ set, get }: SliceDeps) => {
     },
   };
 };
+export { undoInitialState } from './state';

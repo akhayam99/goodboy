@@ -315,7 +315,7 @@ describe('the palette Go to rows', () => {
 
     const places = result.current
       .filter((entry) => entry.kind === 'goto' && entry.key.startsWith('goto:'))
-      .slice(0, 6)
+      .slice(0, 7)
       .map((entry) => [entry.label, entry.shortcut]);
 
     expect(places).toEqual([
@@ -324,8 +324,22 @@ describe('the palette Go to rows', () => {
       ['Tasks', 'place.3'],
       ['Chat', 'place.4'],
       ['Calendar', 'place.5'],
+      ['Voice control', undefined],
       ['Workflows', 'place.6'],
     ]);
+  });
+});
+
+describe('the palette rows that name the voice', () => {
+  it('give the Voice page and the reply voice setting different labels', () => {
+    const { result } = renderHook(() => useCommandEntries(), { wrapper });
+
+    const labels = result.current
+      .map((entry) => entry.label)
+      .filter((label) => label.toLowerCase().includes('voice'));
+
+    expect(labels).toEqual(expect.arrayContaining(['Voice control', 'Reply voice']));
+    expect(new Set(labels).size).toBe(labels.length);
   });
 });
 

@@ -9,7 +9,7 @@ import { summaryItems } from './summaryItems';
 import { GoalAttachmentsStrip } from '../../../context/components/ContextPanel/strips/GoalAttachmentsStrip';
 import { WriteFromWorkButton } from './WriteFromWorkButton';
 import { isSubmitChord } from '../../../../shared/keyboard/isSubmitChord';
-import type { Visibility } from './roleVisibility';
+import type { Visibility } from '../../roleVisibility';
 
 type Props = {
   readonly sessionId: SessionId;

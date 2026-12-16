@@ -23,6 +23,7 @@ describe('the destination list', () => {
       'Workflows',
       'Chat',
       'Calendar',
+      'Voice',
       'Your list',
       'Accounts',
       'Impact',
@@ -137,7 +138,7 @@ describe('the destination list', () => {
     );
     const places = PLACE_ORDER.flatMap((id) => (id === 'help' ? [] : [destinationOf({ id })]));
 
-    expect(places).toHaveLength(9);
+    expect(places).toHaveLength(10);
     places.forEach((destination) => {
       const hasDoor =
         COLUMN_DOORS.some((door) => door.id === destination.id) ||
@@ -148,20 +149,22 @@ describe('the destination list', () => {
         true,
       );
       expect(
-        destination.shortcutId !== undefined ||
+        destination.id === 'voice' ||
+          destination.shortcutId !== undefined ||
           placeShortcutOf({ id: destination.id }) !== undefined,
         `${destination.id} has no shortcut`,
       ).toBe(true);
     });
   });
 
-  it('numbers the place chords in rail order and leaves Help without one', () => {
+  it('numbers the place chords in rail order and leaves Voice and Help without one', () => {
     expect(PLACE_ORDER.map((id) => placeShortcutOf({ id }))).toEqual([
       'place.1',
       'place.2',
       'place.3',
       'place.4',
       'place.5',
+      undefined,
       'place.6',
       'place.7',
       'place.8',
@@ -228,13 +231,14 @@ describe('the destination list', () => {
     expect(destinationOf({ id: 'terminal' }).meaning).toBe('A shell on this branch or workspace.');
   });
 
-  it('orders the rail Home, Board, Tasks, Chat, Calendar, Workflows, Impact, Accounts, Settings, Help', () => {
+  it('orders the rail Home, Board, Tasks, Chat, Calendar, Voice, Workflows, Impact, Accounts, Settings, Help', () => {
     expect(PLACE_ORDER).toEqual([
       'home',
       'board',
       'inbox',
       'chat',
       'calendar',
+      'voice',
       'workflows',
       'impact',
       'connections',
@@ -249,6 +253,7 @@ describe('the destination list', () => {
     const groups = PLACE_ORDER.map(groupOf);
 
     expect(groups).toEqual([
+      'daily',
       'daily',
       'daily',
       'daily',

@@ -7,7 +7,7 @@ import { usePlanRevising } from '../../../plans/useRevisingPlans';
 import { usePlanRun } from '../../../plans/usePlanRun';
 import { artifactStateOf } from '../../artifactStateOf';
 import { NO_PLAN_STATE_INPUTS, planStateInputsOf } from '../../../plans/planStateInputs';
-import { planPartsProgress } from '../../../plans/components/PlanParts/planPartRows';
+import { planPartsProgress } from '../../../plans/planPartRows';
 import { usePlanPartRows } from '../../../plans/components/PlanParts/usePlanPartRows';
 import { useArtifactExport } from '../../hooks/useArtifactExport';
 import { useArtifactSavedCopy } from '../../hooks/useArtifactSavedCopy';

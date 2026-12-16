@@ -5,7 +5,8 @@
 > ([features/keyboard.md](features/keyboard.md)).
 
 Every chord is an entry of the shortcut registry (`shared/keyboard/registry.ts`,
-with the window keys in `windowShortcuts.ts`) and runs through the shared
+with the window keys in `windowShortcuts.ts` and the workspace keys in
+`workspaceShortcuts.ts`) and runs through the shared
 dispatcher.
 
 ## Contextual handlers
@@ -53,7 +54,9 @@ adds a tab in place with no picker), on the session Overview
 (`overview.newHere`, the New menu of runs, agents and write-ups), inside the
 Ask pane (`ask.reset`, New question) and on Workspaces (`home.newWorkspace`, New workspace). Each contextual entry carries a `scope`, so the
 registry binds a chord once per place, and a contextual handler that declines
-(focus outside the Ask pane) hands the chord back to the global one. ⌘K is
+(focus outside the Ask pane) hands the chord back to the global one. A
+waiting voice card (`voiceCard` scope) asks before every other scoped entry,
+so Enter confirms the voice step and never runs the row under it. ⌘K is
 the way to go anywhere: every global new and go-to is an entry in Search or run, and the
 Shortcuts page says so once.
 

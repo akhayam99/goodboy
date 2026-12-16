@@ -1,0 +1,120 @@
+import { useCallback, useEffect, useRef } from 'react';
+import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
+import { formatError, useEscapeLayer } from '@goodboy/ui';
+import { useAppStore } from '../../../../store';
+import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
+import { useCopyText } from '../../../../shared/hooks/useCopyText';
+import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
+import type { ActionEnv } from '../../../actions/types';
+import { hearTranscript } from '../../hearTranscript';
+import { listenVoiceEvents } from '../../listenVoiceEvents';
+import { loadVoiceEngine } from '../../loadVoiceEngine';
+import { recheckMicPermission } from '../../recheckMicPermission';
+import type { FaultParams } from '../../talkHoldOf';
+import { vocabularyOf } from '../../vocabularyOf';
+import { voiceFaultOf } from '../../voiceFaultOf';
+import { voiceTalkPort } from '../../voiceTalkPort';
+import { useVoiceTalkKey } from '../useVoiceTalkKey';
+
+const FALLBACK_WINDOW = 'main';
+
+const windowLabelOf = (): string =>
+  isTauriRuntime() ? getCurrentWebviewWindow().label : FALLBACK_WINDOW;
+
+const abortListening = (): void => {
+  voiceTalkPort.hold?.abort();
+  useAppStore.getState().voiceForgetHeard();
+};
+
+const recheckOnFocus = (): void => {
+  void recheckMicPermission({ getState: useAppStore.getState });
+};
+
+export const useVoiceControl = (): void => {
+  const language = useAppStore((state) => state.voiceLanguage.choice);
+  const isListening = useAppStore((state) => state.voiceMic === 'listening');
+  const showToast = useShowToast();
+  const copyText = useCopyText();
+  const env: ActionEnv = {
+    getState: useAppStore.getState,
+    showToast,
+    copyText,
+    origin: 'palette',
+    anchorKey: null,
+    viewing: null,
+    isOutcomeShown: false,
+  };
+  const envRef = useRef(env);
+  envRef.current = env;
+
+  const getVocabulary = useCallback(() => vocabularyOf({ state: useAppStore.getState() }), []);
+
+  const onPress = useCallback(() => {
+    void loadVoiceEngine().catch((error: unknown) =>
+      console.warn(`voice engine early load failed, the phrase shows it: ${formatError(error)}`),
+    );
+    const state = useAppStore.getState();
+    state.voiceListen({ captureId: null, isFloating: state.appStudio?.kind !== 'voice' });
+  }, []);
+
+  const onFault = useCallback(({ error }: FaultParams) => {
+    const fault = voiceFaultOf({ kind: error.kind, message: error.message });
+    const state = useAppStore.getState();
+    if (fault.kind === 'quiet') {
+      return;
+    }
+    if (fault.kind === 'mic') {
+      state.voiceForgetHeard();
+      state.setVoiceMic({ mic: fault.mic });
+      return;
+    }
+    state.voiceHearFailed({ error: fault.error });
+  }, []);
+
+  useVoiceTalkKey({
+    windowLabel: windowLabelOf(),
+    language,
+    getVocabulary,
+    isEnabled: true,
+    onPress,
+    onFault,
+  });
+
+  useEscapeLayer(abortListening, isListening);
+
+  useEffect(() => {
+    void useAppStore.getState().loadVoiceHistory();
+    void useAppStore.getState().loadVoiceLanguage();
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('focus', recheckOnFocus);
+    return () => window.removeEventListener('focus', recheckOnFocus);
+  }, []);
+
+  useEffect(() => {
+    let stop: (() => void) | null = null;
+    let isGone = false;
+    void listenVoiceEvents({
+      onTranscript: ({ transcript }) =>
+        void hearTranscript({
+          transcript,
+          getState: useAppStore.getState,
+          loadPorts: () =>
+            loadVoiceEngine().then((engine) => engine.portsOf({ env: envRef.current })),
+        }),
+      onMic: ({ state }) => useAppStore.getState().setVoiceMic({ mic: state }),
+      onLevel: ({ level }) => useAppStore.getState().setVoiceLevel({ level }),
+    }).then((teardown) => {
+      if (isGone) {
+        teardown();
+        return;
+      }
+      stop = teardown;
+    });
+    return () => {
+      isGone = true;
+      stop?.();
+    };
+  }, []);
+};

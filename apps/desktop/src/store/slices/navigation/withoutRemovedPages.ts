@@ -65,6 +65,7 @@ const KNOWN_STUDIOS = {
   connections: true,
   chat: true,
   calendar: true,
+  voice: true,
   yourList: true,
   calendarMeeting: true,
 } satisfies Record<StudioKind, true>;

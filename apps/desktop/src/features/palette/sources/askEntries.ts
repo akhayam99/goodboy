@@ -1,5 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
+import { useAppStore } from '../../../store';
 import { askAboutSession } from '../../session/ask/askAboutSession';
 import { askInChat } from '../../workspace-chat/askInChat';
 import type { PaletteEntry } from '../types';
@@ -52,7 +53,7 @@ export const askEntries = ({
       group: null,
       icon: CONCEPT_ICONS.ask,
       detail: `"${question}"`,
-      run: () => askAboutSession({ sessionId, question }),
+      run: () => askAboutSession({ state: useAppStore.getState(), sessionId, question }),
     },
     chat,
   ];

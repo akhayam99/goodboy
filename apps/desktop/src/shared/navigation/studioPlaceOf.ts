@@ -13,6 +13,8 @@ export const studioPlaceOf = ({ studio }: StudioParams): ColumnPlace => {
       return 'chat';
     case 'calendar':
       return 'calendar';
+    case 'voice':
+      return 'voice';
     case 'yourList':
       return 'yourList';
     case 'calendarMeeting':

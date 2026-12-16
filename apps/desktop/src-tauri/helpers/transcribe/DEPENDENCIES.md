@@ -75,6 +75,15 @@ recording.
 cargo run --release --features speaker --example measure_speakers -- --model <voxceleb_resnet34.onnx> --pieces pieces
 ```
 
+## Speech accuracy
+
+Render the mock lines once, then run the real model over them. It prints PASS or FAIL per case and exits with a failure when any case fails: Italian, English, a short English reply before Italian, Italian over a fan, silence and a steady fan.
+
+```
+tests/speech/render.sh /tmp/goodboy-speech
+cargo run --release --features metal --example measure_speech -- <ggml-large-v3-turbo-q5_0.bin> /tmp/goodboy-speech
+```
+
 ## Features
 
 - `whisper`: links whisper.cpp and turns on `speaker`. Off by default so a plain `cargo test` does not need CMake or a C++ toolchain.

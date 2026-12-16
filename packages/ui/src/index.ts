@@ -550,6 +550,7 @@ export {
 export { KeyHint, type KeyHintProps } from './components/KeyHint';
 export { KeyFooter, type KeyFooterHint, type KeyFooterProps } from './components/KeyFooter';
 export { TOP_BAR_CONTROL } from './topBarControl';
+export { TOP_BAR_PILL } from './topBarPill';
 export { lastFocusedElement } from './useLastFocused';
 export { FLOATING_SURFACE } from './floatingSurface';
 export { MENU_MAX_WIDTH } from './menuMaxWidth';

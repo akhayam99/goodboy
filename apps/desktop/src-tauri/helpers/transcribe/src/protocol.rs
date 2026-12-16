@@ -27,6 +27,15 @@ pub enum Request {
         language: String,
         sample_count: u32,
     },
+    Command {
+        id: u64,
+        language: String,
+        sample_count: u32,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        vocabulary: Vec<String>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        is_partial: bool,
+    },
     LoadSpeaker {
         id: u64,
         model_path: String,
@@ -89,6 +98,12 @@ pub enum Response {
         id: u64,
         language: Option<String>,
         utterances: Vec<Utterance>,
+    },
+    CommandText {
+        id: u64,
+        text: String,
+        language: Option<String>,
+        language_probability: f32,
     },
     Pong {
         id: u64,
@@ -157,7 +172,9 @@ pub fn read_request(reader: &mut impl Read) -> io::Result<Option<(Request, Vec<f
     let request: Request =
         serde_json::from_slice(&header).map_err(|error| invalid(&error.to_string()))?;
     let samples = match &request {
-        Request::Transcribe { sample_count, .. } => read_samples(reader, *sample_count as usize)?,
+        Request::Transcribe { sample_count, .. } | Request::Command { sample_count, .. } => {
+            read_samples(reader, *sample_count as usize)?
+        }
         _ => Vec::new(),
     };
     Ok(Some((request, samples)))
@@ -215,6 +232,60 @@ mod tests {
             .expect("a frame");
         assert_eq!(read, request);
         assert_eq!(samples, vec![0.25, -0.5, 1.0]);
+    }
+
+    #[test]
+    fn a_command_request_carries_vocabulary_and_samples() {
+        let request = Request::Command {
+            id: 11,
+            language: "auto".to_string(),
+            sample_count: 2,
+            vocabulary: vec!["ledger-core".to_string(), "notify-relay".to_string()],
+            is_partial: true,
+        };
+        let mut bytes = Vec::new();
+        write_request(&mut bytes, &request, &[0.5, -0.5]).expect("write");
+        let (read, samples) = read_request(&mut bytes.as_slice())
+            .expect("read")
+            .expect("a frame");
+        assert_eq!(read, request);
+        assert_eq!(samples, vec![0.5, -0.5]);
+    }
+
+    #[test]
+    fn a_command_request_without_vocabulary_or_partial_flag_parses() {
+        let header = br#"{"kind":"command","id":1,"language":"it","sample_count":0}"#;
+        let mut bytes = (header.len() as u32).to_le_bytes().to_vec();
+        bytes.extend_from_slice(header);
+        let (request, _) = read_request(&mut bytes.as_slice())
+            .expect("read")
+            .expect("a frame");
+        assert_eq!(
+            request,
+            Request::Command {
+                id: 1,
+                language: "it".to_string(),
+                sample_count: 0,
+                vocabulary: Vec::new(),
+                is_partial: false
+            }
+        );
+    }
+
+    #[test]
+    fn a_command_text_response_round_trips() {
+        let response = Response::CommandText {
+            id: 4,
+            text: "apri il calendario".to_string(),
+            language: Some("it".to_string()),
+            language_probability: 0.93,
+        };
+        let mut bytes = Vec::new();
+        write_response(&mut bytes, &response).expect("write");
+        assert_eq!(
+            read_response(&mut bytes.as_slice()).expect("read"),
+            Some(response)
+        );
     }
 
     #[test]

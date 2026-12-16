@@ -132,7 +132,7 @@ export const WorkspaceReviewRepliesSection = ({ workspaceId }: Props) => {
       <Band inset="content" label="How replies read" ariaLabel="How replies read" headingLevel={2}>
         <WorkspaceFieldRow workspaceId={workspaceId} field="replyVoice">
           <SegmentedTabs
-            ariaLabel="Reply voice"
+            ariaLabel={NAMES.replyVoice}
             size="sm"
             value={voiceSave.value}
             options={REPLY_VOICES.map((voice) => ({

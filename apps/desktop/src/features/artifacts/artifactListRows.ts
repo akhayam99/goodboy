@@ -25,7 +25,7 @@ import {
   type BranchGroupHead,
 } from '../session/branchGroupsOf';
 import type { WorkBranch } from '../session/workBranchesOf';
-import { planPartRows } from '../plans/components/PlanParts/planPartRows';
+import { planPartRows } from '../plans/planPartRows';
 import { planHandoffOf } from '../plans/planHandoffOf';
 import { NO_PLAN_STATE_INPUTS, planStateInputsOf } from '../plans/planStateInputs';
 import { NOT_REVISING, type PlanRevising } from '../plans/planRevising';

@@ -1,32 +1,12 @@
 import { useEffect, useState } from 'react';
-import { classifyRemoteHost, type RemoteHostKind } from '../../shared/utils/remoteHost';
-import { worktreeRemoteUrl } from './worktree';
-
-const cache = new Map<string, RemoteHostKind>();
+import type { RemoteHostKind } from '../../shared/utils/remoteHost';
+import { REMOTE_HOST_KINDS } from './remoteHostKinds';
+import { resolveRemoteHostKind } from './resolveRemoteHostKind';
 
 type Params = {
   readonly rootPath: string | null;
   readonly gitlabHosts: ReadonlyArray<string>;
   readonly isEnabled: boolean;
-};
-
-type ResolveParams = {
-  readonly rootPath: string;
-  readonly gitlabHosts: ReadonlyArray<string>;
-};
-
-const resolveRemoteHostKind = async ({
-  rootPath,
-  gitlabHosts,
-}: ResolveParams): Promise<RemoteHostKind> => {
-  const cached = cache.get(rootPath);
-  if (cached != null) {
-    return cached;
-  }
-  const url = await worktreeRemoteUrl(rootPath);
-  const kind = classifyRemoteHost(url, gitlabHosts);
-  cache.set(rootPath, kind);
-  return kind;
 };
 
 export const useRootRemoteHostKind = ({
@@ -35,7 +15,7 @@ export const useRootRemoteHostKind = ({
   isEnabled,
 }: Params): RemoteHostKind | null => {
   const [kind, setKind] = useState<RemoteHostKind | null>(() =>
-    rootPath != null && isEnabled ? (cache.get(rootPath) ?? null) : null,
+    rootPath != null && isEnabled ? (REMOTE_HOST_KINDS.get(rootPath) ?? null) : null,
   );
   const hostsKey = gitlabHosts.join('|');
 

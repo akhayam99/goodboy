@@ -21,6 +21,8 @@ export const destinationStudioOf = ({ id, state }: Params): StudioPlace => {
       return { kind: 'chat', chatId: selectChatDoor({ state }) };
     case 'calendar':
       return { kind: 'calendar' };
+    case 'voice':
+      return { kind: 'voice' };
     case 'yourList':
       return { kind: 'yourList' };
     case 'connections':

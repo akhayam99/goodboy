@@ -162,6 +162,7 @@ const STUDIO_ROOTS: Readonly<Record<StudioKind, ReadonlyArray<string>>> = {
   chat: ['features/workspace-chat/components/ChatRoom/index.tsx'],
   connections: ['features/connections/components/ConnectionsIndex/index.tsx'],
   calendar: ['features/calendar/components/CalendarPage/index.tsx'],
+  voice: ['features/voice/components/VoicePage/index.tsx'],
   yourList: ['features/capture/components/YourListPage/index.tsx'],
   calendarMeeting: [
     'features/meetings/components/MeetingsPage.tsx',

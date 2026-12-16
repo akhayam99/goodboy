@@ -17,7 +17,7 @@ const STOCK_PHRASES: [&str; 9] = [
 ];
 const STOCK_PREFIXES: [&str; 2] = ["subtitles by", "sottotitoli"];
 
-fn is_stock_phrase(words: &str) -> bool {
+pub fn is_stock_phrase(words: &str) -> bool {
     STOCK_PHRASES.contains(&words)
         || STOCK_PREFIXES
             .iter()

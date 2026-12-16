@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../cn';
 import { SHELL_GUTTER_PX } from '../frameGeometry';
+import type { FloatingAlign } from '../placeFloating';
 import { usePopoverPortalTarget } from '../PopoverPortalContext';
 import { useFloatingPlace } from '../useFloatingPlace';
 
@@ -12,6 +13,7 @@ type Props = {
   readonly side: 'top' | 'bottom' | 'right';
   readonly children: ReactNode;
   readonly isAnchorWidth?: boolean;
+  readonly alignment?: FloatingAlign;
   readonly maxWidth?: number;
   readonly className?: string;
 };
@@ -20,6 +22,7 @@ export const AnchoredLayer = ({
   side,
   children,
   isAnchorWidth = false,
+  alignment = 'start',
   maxWidth,
   className,
 }: Props) => {
@@ -60,7 +63,7 @@ export const AnchoredLayer = ({
     side,
     gap: LAYER_GAP_PX,
     edge: SHELL_GUTTER_PX,
-    alignment: 'start',
+    alignment,
     crossInset: 0,
     contentKey: sizeKey,
   });

@@ -192,7 +192,8 @@
         "Capture and Your list",
         "Meetings",
         "Meeting report",
-        "Transcription"
+        "Transcription",
+        "Voice control"
       ],
       "mocks": ["board"],
       "guides": [
@@ -231,6 +232,10 @@
         {
           "area": "transcription",
           "label": "Transcription"
+        },
+        {
+          "area": "voice",
+          "label": "Voice control"
         }
       ],
       "items": [
@@ -538,6 +543,48 @@
           "text": "Transcription works on a Mac with Apple silicon.",
           "group": "Transcription",
           "also": "where it works"
+        },
+        {
+          "title": "The Voice page",
+          "text": "Voice sits after Calendar in the left column, in Italian and English, with the phrases you said and what each one did.",
+          "group": "Voice control",
+          "also": "the voice page"
+        },
+        {
+          "title": "Hold to talk",
+          "text": "Hold ⌥ Space anywhere in the app, let go to send, or type the phrase instead. The sound never leaves your Mac.",
+          "group": "Voice control",
+          "also": "hold to talk"
+        },
+        {
+          "title": "From any page",
+          "text": "Search or run becomes a listening pill and a card shows the steps, while the page you are on keeps working.",
+          "group": "Voice control",
+          "also": "from any page"
+        },
+        {
+          "title": "Longer phrases",
+          "text": "A short phrase runs at once with no model. A longer one goes to the model you chose for voice commands, and never to another provider.",
+          "group": "Voice control",
+          "also": "longer phrases"
+        },
+        {
+          "title": "Follow-up phrases",
+          "text": "Goodboy remembers what you are talking about, so a follow-up can say it or that PR.",
+          "group": "Voice control",
+          "also": "follow-up phrases"
+        },
+        {
+          "title": "Ask a question",
+          "text": "Ask what your open tasks are or whether the open PR is green, and get the answer in one short card.",
+          "group": "Voice control",
+          "also": "ask a question"
+        },
+        {
+          "title": "Confirm and undo",
+          "text": "A step that merges, pushes, sends or deletes waits for your yes, and Undo puts a finished phrase back.",
+          "group": "Voice control",
+          "also": "confirm and undo"
         }
       ]
     },

@@ -20,3 +20,4 @@ export const createReviewDraftsSlice = ({ set, get }: SliceDeps) => {
     discardReview: discardReview(set, get),
   };
 };
+export { reviewDraftsInitialState } from './state';

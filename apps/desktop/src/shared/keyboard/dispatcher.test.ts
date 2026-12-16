@@ -379,6 +379,18 @@ describe('shortcut dispatcher with a bare key', () => {
     expect(onJump).not.toHaveBeenCalled();
   });
 
+  it('gives Enter to the voice card before the page row registered under it', () => {
+    const onRow = vi.fn();
+    const onConfirm = vi.fn();
+    bind('list.open', onRow);
+    bind('voice.confirmStep', onConfirm);
+
+    press({ key: 'Enter', code: 'Enter' });
+
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(onRow).not.toHaveBeenCalled();
+  });
+
   it('leaves a bare key that a handler below already claimed', () => {
     const onJump = vi.fn();
     bind('diff.fileDown', onJump);

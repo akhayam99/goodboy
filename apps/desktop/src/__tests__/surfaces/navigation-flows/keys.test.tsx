@@ -62,6 +62,7 @@ import { CALENDAR_KEY_ROWS } from './keys.calendar';
 import { HISTORY_KEY_ROWS } from './keys.history';
 import { PANEL_KEY_ROWS } from './keys.panels';
 import { BROWSER_KEY_ROWS } from './keys.browser';
+import { VOICE_KEY_ROWS } from './keys.voice';
 import {
   KEY_ROWS,
   MORE_KEY_ROWS,
@@ -93,6 +94,7 @@ const ALL_ROWS = [
   ...HISTORY_KEY_ROWS,
   ...PANEL_KEY_ROWS,
   ...BROWSER_KEY_ROWS,
+  ...VOICE_KEY_ROWS,
 ];
 
 runNavigationRows({ rows: ALL_ROWS });

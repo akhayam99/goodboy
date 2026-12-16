@@ -27,7 +27,6 @@ const FAMILIES: Readonly<Record<VerbKey, ReadonlyArray<string>>> = {
   copyLink: [
     'checkRun.copyLink',
     'link.copy',
-    'issueCandidate.copyLink',
     'record.copyLink',
     'reviewComment.copyLink',
     'pullRequest.copyLink',

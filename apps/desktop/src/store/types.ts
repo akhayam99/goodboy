@@ -46,6 +46,7 @@ import type { CaptureState } from './slices/capture/state';
 import type { MonitoringSliceState } from './slices/monitoring/state';
 import type { BugReportDraftState } from './slices/bugReportDraft/state';
 import type { HelpState } from './slices/help/state';
+import type { VoiceState } from './slices/voice/state';
 import type { SessionDraftState } from './slices/sessionDraft/state';
 import type { HomeState } from './slices/home/state';
 import type { ContextDrawerSliceState } from './slices/contextDrawer/state';
@@ -96,6 +97,7 @@ import type { AgentQueueState } from './slices/agentQueue/state';
 import type { SlotsState } from './slices/slots/state';
 import type { SummariesState } from './slices/summaries/state';
 import type { PlansState } from './slices/plans/state';
+import type { InboxIndexState } from './slices/inbox-index/state';
 import type { OpenQuestionsState } from './slices/open-questions/state';
 import type { NudgesState } from './slices/nudges/state';
 import type { SlackDraftsState } from './slices/slack-drafts/state';
@@ -185,6 +187,7 @@ type AppSliceState = ArtifactsState &
   SlackThreadsSliceState &
   BugReportDraftState &
   HelpState &
+  VoiceState &
   SessionDraftState &
   HomeState &
   ContextDrawerSliceState &
@@ -237,6 +240,7 @@ type AppSliceState = ArtifactsState &
   SlotsState &
   SummariesState &
   PlansState &
+  InboxIndexState &
   OpenQuestionsState &
   NudgesState &
   SlackDraftsState &

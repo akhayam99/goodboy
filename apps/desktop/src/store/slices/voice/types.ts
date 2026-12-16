@@ -1,0 +1,124 @@
+import type { VoiceContext } from '@goodboy/core/voice';
+import type { VoiceFocusRef, VoiceHistorySource, WorkspaceId } from '@goodboy/types';
+import type { PlanInputStep } from '../../../features/commands/plan';
+import type { VoiceControl } from '../../../features/commands/voiceControl';
+import type { VoicePorts } from '../../../features/commands/voicePorts';
+import type { VoiceTurnInput } from '../../../features/voice/thread/voiceTurnInput';
+
+export type { GetFn, SetFn } from '../../slice-types';
+import type { VoiceLanguageChoice, VoiceMic } from './state';
+
+export type StartPlanParams = {
+  readonly utterance: string;
+  readonly language?: string | null;
+  readonly source?: VoiceHistorySource;
+  readonly steps: ReadonlyArray<PlanInputStep>;
+  readonly ports: VoicePorts;
+  readonly focus?: ReadonlyArray<VoiceFocusRef>;
+  readonly workspaceId?: WorkspaceId | null;
+};
+
+export type SubmitUtteranceParams = {
+  readonly text: string;
+  readonly language: string | null;
+  readonly source: VoiceHistorySource;
+  readonly isFloating?: boolean;
+  readonly ports: VoicePorts;
+};
+
+export type CoordinateParams = {
+  readonly text: string;
+  readonly language: string | null;
+  readonly ports: VoicePorts;
+  readonly context?: VoiceContext;
+};
+
+export type VoiceThreadTargetParams = {
+  readonly workspaceId: WorkspaceId;
+};
+
+export type RecordVoiceTurnParams = VoiceThreadTargetParams & {
+  readonly turn: VoiceTurnInput;
+};
+
+export type SubmitVerdict = 'planned' | 'notUnderstood' | 'empty' | 'unloaded';
+
+export type HistoryEntryActionParams = {
+  readonly entryId: string;
+  readonly ports: VoicePorts;
+};
+
+export type SetVoiceMicParams = {
+  readonly mic: VoiceMic;
+};
+
+export type SetVoiceLevelParams = {
+  readonly level: number;
+};
+
+export type SetVoiceLanguageParams = {
+  readonly choice: VoiceLanguageChoice;
+};
+
+export type HearPartialParams = {
+  readonly captureId: string;
+  readonly text: string;
+  readonly language: string;
+};
+
+export type ListenParams = {
+  readonly captureId: string | null;
+  readonly isFloating?: boolean;
+};
+
+export type SinkFloatParams = {
+  readonly floatId: string;
+};
+
+export type MarkUnloadedParams = {
+  readonly heardId: string;
+  readonly said: string;
+  readonly language: string | null;
+};
+
+export type HeardTargetParams = {
+  readonly heardId: string;
+};
+
+export type HearFailedParams = {
+  readonly error: string | null;
+};
+
+export type StepTargetParams = {
+  readonly planId: string;
+  readonly stepIndex: number;
+};
+
+export type RefreshAnswerParams = StepTargetParams & {
+  readonly ports: VoicePorts;
+};
+
+export type PickCandidateParams = StepTargetParams & {
+  readonly candidateIndex: number;
+};
+
+export type CancelPlanParams = {
+  readonly planId: string;
+  readonly reason?: string;
+};
+
+export type UndoHistoryEntryParams = HistoryEntryActionParams;
+
+export type RunControlParams = {
+  readonly control: VoiceControl;
+  readonly said: string;
+  readonly ports: VoicePorts;
+};
+
+export type RunNearestParams = {
+  readonly heardId: string;
+  readonly commandId: string;
+  readonly ports: VoicePorts;
+};
+
+export type ControlVerdict = 'ran' | 'none' | 'loose' | 'expired';

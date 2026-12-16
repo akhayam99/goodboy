@@ -1,6 +1,6 @@
 import { meetingRecorderCommands } from '../../meeting-recorder/meetingRecorderCommands';
-import { transcribeCommands } from '../../transcribe/transcribeCommands';
-import type { ModelStatus } from '../../transcribe/transcribeTypes';
+import { transcribeCommands } from '../../../shared/speechModel/transcribeCommands';
+import type { ModelStatus } from '../../../shared/speechModel/transcribeTypes';
 import { useCallChipTranscribeStore } from './callChipTranscribeStore';
 
 type Params = {

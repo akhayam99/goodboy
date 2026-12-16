@@ -2,7 +2,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type OpenQuestionId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
-import { closeCurrentLevel } from '../../app/hooks/useAppShortcuts/closeCurrentLevel';
+import { closeCurrentLevel } from '../../shared/keyboard/closeCurrentLevel';
 import { openReviewComment } from '../resolve/openReviewComment';
 import {
   STORE_IMPORT_TIMEOUT_MS,

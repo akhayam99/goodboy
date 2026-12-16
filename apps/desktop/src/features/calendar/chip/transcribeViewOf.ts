@@ -1,7 +1,7 @@
 import type { MeetingRecorderSnapshot, MeetingSettingsPane } from '@goodboy/types';
 import { callNoticeOf } from '../../meetings/copy/callNoticeOf';
 import { modelStatusLineOf } from '../../transcribe/modelStatusLineOf';
-import type { ModelStatus } from '../../transcribe/transcribeTypes';
+import type { ModelStatus } from '../../../shared/speechModel/transcribeTypes';
 import type { CallEnd } from './callEndOf';
 import type { TranscribeNote, TranscribePhase, TranscribeView } from './callChipTranscribeTypes';
 import type { TranscribeIntent } from './callChipTranscribeStore';

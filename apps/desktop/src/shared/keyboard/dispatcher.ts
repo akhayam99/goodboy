@@ -4,6 +4,7 @@ import { isTerminalFocused } from './isTerminalFocused';
 import { isTextEntryTarget, isTypingTarget } from './isTypingTarget';
 import { typedKeyOf } from './typedKeyOf';
 import { SHORTCUTS, platformCombo, type ShortcutEntry, type ShortcutId } from './registry';
+import type { ShortcutScope } from './shortcutScopes';
 
 type Parsed = {
   readonly code: string;
@@ -68,7 +69,46 @@ type Registration = {
 };
 
 const registrations = new Map<ShortcutId, Registration>();
+
+type HoldParams = {
+  readonly id: ShortcutId;
+  readonly onPress: () => void;
+  readonly onRelease: () => void;
+};
+
+type Hold = HoldParams & {
+  isDown: boolean;
+};
+
+type EventParams = {
+  readonly event: KeyboardEvent;
+};
+
+type HoldRef = {
+  readonly hold: Hold;
+};
+
+type KeyUpParams = {
+  readonly code: string;
+  readonly key: string;
+};
+
+const holds = new Map<ShortcutId, Hold>();
 let listening = false;
+
+const LAYER_SCOPES: ReadonlySet<ShortcutScope> = new Set<ShortcutScope>(['voiceCard']);
+
+type RankParams = {
+  readonly id: ShortcutId;
+};
+
+const precedenceOf = ({ id }: RankParams): number => {
+  const entry: ShortcutEntry = SHORTCUTS[id];
+  if (entry.scope === undefined) {
+    return 0;
+  }
+  return LAYER_SCOPES.has(entry.scope) ? 2 : 1;
+};
 
 const isPlainKey = (entry: ShortcutEntry): boolean => {
   const parsed = parseCombo(platformCombo({ entry }));
@@ -93,13 +133,58 @@ const typingWins = (event: KeyboardEvent): boolean => {
   return event.altKey && isTextEntryTarget(event.target);
 };
 
+const pressHold = ({ event }: EventParams): boolean => {
+  for (const hold of holds.values()) {
+    if (!eventMatches({ event, entry: SHORTCUTS[hold.id] })) {
+      continue;
+    }
+    event.preventDefault();
+    if (!hold.isDown) {
+      hold.isDown = true;
+      hold.onPress();
+    }
+    return true;
+  }
+  return false;
+};
+
+const releaseHold = ({ hold }: HoldRef): void => {
+  if (!hold.isDown) {
+    return;
+  }
+  hold.isDown = false;
+  hold.onRelease();
+};
+
+const onKeyUp = ({ code, key }: KeyUpParams): void => {
+  for (const hold of holds.values()) {
+    const parsed = parseCombo(platformCombo({ entry: SHORTCUTS[hold.id] }));
+    const isModifierKey =
+      (parsed.alt && key === 'Alt') ||
+      (parsed.shift && key === 'Shift') ||
+      (parsed.ctrl && key === 'Control') ||
+      (parsed.meta && key === 'Meta');
+    if (code === parsed.code || isModifierKey) {
+      releaseHold({ hold });
+    }
+  }
+};
+
+const onWindowBlur = (): void => {
+  for (const hold of holds.values()) {
+    releaseHold({ hold });
+  }
+};
+
 const onKeyDown = (event: KeyboardEvent): void => {
   if (typingWins(event)) {
     return;
   }
+  if (pressHold({ event })) {
+    return;
+  }
   const ordered = [...registrations.values()].sort(
-    (first, second) =>
-      Number('scope' in SHORTCUTS[second.id]) - Number('scope' in SHORTCUTS[first.id]),
+    (first, second) => precedenceOf({ id: second.id }) - precedenceOf({ id: first.id }),
   );
   for (const registration of ordered) {
     const entry: ShortcutEntry = SHORTCUTS[registration.id];
@@ -129,14 +214,18 @@ const startListening = (): void => {
     return;
   }
   window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onWindowBlur);
   listening = true;
 };
 
 const stopListening = (): void => {
-  if (!listening || registrations.size > 0 || typeof window === 'undefined') {
+  if (!listening || registrations.size > 0 || holds.size > 0 || typeof window === 'undefined') {
     return;
   }
   window.removeEventListener('keydown', onKeyDown);
+  window.removeEventListener('keyup', onKeyUp);
+  window.removeEventListener('blur', onWindowBlur);
   listening = false;
 };
 
@@ -153,6 +242,19 @@ export const registerShortcut = (
   return () => {
     if (registrations.get(id)?.handler === handler) {
       registrations.delete(id);
+    }
+    stopListening();
+  };
+};
+
+export const registerHoldShortcut = ({ id, onPress, onRelease }: HoldParams): (() => void) => {
+  const hold: Hold = { id, onPress, onRelease, isDown: false };
+  holds.set(id, hold);
+  startListening();
+  return () => {
+    releaseHold({ hold });
+    if (holds.get(id) === hold) {
+      holds.delete(id);
     }
     stopListening();
   };

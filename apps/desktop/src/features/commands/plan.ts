@@ -1,0 +1,77 @@
+import type { SessionId, VoiceHistorySource } from '@goodboy/types';
+import type { TerminalTabId } from '../../shared/types/terminal';
+import type { CommandId } from './commandId';
+import type { RawArgs } from './rawArgs';
+import type { ResolvedArgs, ResolvedValue } from './resolvedArgs';
+import type { StepOutcome } from './stepOutcome';
+
+export type StepStatus = 'waiting' | 'needs' | 'running' | 'done' | 'failed' | 'skipped' | 'undone';
+
+export type PlanStatus = 'running' | 'needs' | 'done' | 'failed' | 'cancelled';
+
+export type Candidate = {
+  readonly label: string;
+  readonly detail: string | null;
+  readonly value: ResolvedValue;
+};
+
+export type PendingConfirm = {
+  readonly kind: 'confirm';
+  readonly text: string;
+  readonly verb: string;
+};
+
+export type PendingClarify = {
+  readonly kind: 'clarify';
+  readonly question: string;
+  readonly argName: string;
+  readonly candidates: ReadonlyArray<Candidate>;
+  readonly more?: number;
+};
+
+export type PendingStep = PendingConfirm | PendingClarify;
+
+export type ScreenContext = {
+  readonly sessionId: SessionId | null;
+  readonly terminalTabId?: TerminalTabId | null;
+};
+
+export type PlanInputStep = {
+  readonly commandId: CommandId;
+  readonly args: RawArgs;
+};
+
+export type StepInverse = {
+  readonly commandId: CommandId;
+  readonly args: ResolvedArgs;
+};
+
+export type PlanStep = {
+  readonly index: number;
+  readonly commandId: CommandId;
+  readonly raw: RawArgs;
+  readonly status: StepStatus;
+  readonly describe: string | null;
+  readonly resolved: ResolvedArgs | null;
+  readonly picked: ResolvedArgs;
+  readonly pending: PendingStep | null;
+  readonly isConfirmed: boolean;
+  readonly outcome: StepOutcome | null;
+  readonly reason: string | null;
+  readonly undoId: string | null;
+  readonly inverse: StepInverse | null;
+  readonly seen: ResolvedArgs | null;
+  readonly restoredText?: string;
+  readonly keptNoun?: string;
+  readonly fromEarlier?: ReadonlyArray<string>;
+};
+
+export type Plan = {
+  readonly id: string;
+  readonly utterance: string;
+  readonly language: string | null;
+  readonly source: VoiceHistorySource;
+  readonly status: PlanStatus;
+  readonly screen: ScreenContext;
+  readonly steps: ReadonlyArray<PlanStep>;
+};

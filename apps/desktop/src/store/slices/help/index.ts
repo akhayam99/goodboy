@@ -6,3 +6,4 @@ export const createHelpSlice = ({ set }: SliceDeps) => ({
   toggleHelp: toggleHelp({ set }),
   closeHelp: closeHelp({ set }),
 });
+export { helpInitialState } from './state';
