@@ -77,7 +77,7 @@ describe('the overview of a session with 171 agents', () => {
             onRender={() => {
               commits += 1;
               if (commits === 1) {
-                firstFrameRows = document.querySelectorAll('[data-log-row]').length;
+                firstFrameRows = document.querySelectorAll('[data-spine-node]').length;
               }
             }}
           >
@@ -87,7 +87,7 @@ describe('the overview of a session with 171 agents', () => {
       );
     });
     await settle();
-    const rows = document.querySelectorAll('[data-log-row]').length;
+    const rows = document.querySelectorAll('[data-spine-node]').length;
     expect(firstFrameRows).toBe(0);
     expect(commits).toBeLessThanOrEqual(OPEN_COMMIT_BUDGET);
     expect(rows).toBe(RECENT_ROWS);

@@ -4,11 +4,11 @@ import {
   sessionEventProjectRunLabel,
   type TimelineLabelSegment,
 } from './sessionEventPresentation';
-import type { TimelineStreamEntry } from './buildTimelineStream';
+import type { TimelineTopLevelEntry } from './buildTimelineGroups';
 import { workEventLabel } from './workEventLabel';
 
 type Params = {
-  readonly entry: TimelineStreamEntry;
+  readonly entry: TimelineTopLevelEntry;
 };
 
 export const timelineEntrySegmentsOf = ({ entry }: Params): ReadonlyArray<TimelineLabelSegment> => {
