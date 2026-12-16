@@ -25,5 +25,8 @@ export const sessionMarkOf = ({ node }: Params): StatusMarkSpec => {
   if (node.kind === 'done') {
     return { kind: 'state', state: node.isClosed ? 'closed' : 'merged' };
   }
+  if (node.share !== undefined) {
+    return { kind: 'share', part: node.share.merged, whole: node.share.total };
+  }
   return EMPTY;
 };

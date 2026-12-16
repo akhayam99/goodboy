@@ -11,6 +11,7 @@ import { sessionRefOf } from './sessionRefOf';
 import { trainOfferOf } from './trainOfferOf';
 import { waitingTextOf } from './waitingTextOf';
 import type { WorkspaceScope } from './workspaceScope';
+import { companionMarkOf } from './companionMarkOf';
 
 export const LANE_ROW_LIMIT = 30;
 
@@ -47,7 +48,7 @@ const sessionRowOf = ({ scope, session, now }: RowParams): SessionRow | null => 
     ref: sessionRefOf({ tasks: scope.tasks[session.id] }),
     goal: session.goal,
     stage: info.stage,
-    mark: sessionMarkOf({ node }),
+    mark: companionMarkOf({ mark: sessionMarkOf({ node }) }),
     words: node.kind === 'needs' || node.kind === 'queue' ? node.label : null,
     tone: reason === null ? null : ATTENTION_REASON_META[reason].tone,
     reason,

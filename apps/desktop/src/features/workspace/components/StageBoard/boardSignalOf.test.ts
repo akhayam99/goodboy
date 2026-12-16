@@ -50,7 +50,7 @@ describe('the one signal of a session card', () => {
         runningCount: 3,
         isArchived: false,
       }),
-    ).toEqual({ kind: 'request', request: PR });
+    ).toEqual({ kind: 'request', requests: [PR] });
     expect(
       boardSignalOf({
         info: infoOf({ isRunning: true }),
@@ -114,7 +114,44 @@ describe('the one signal of a session card', () => {
         runningCount: 1,
         isArchived: true,
       }),
-    ).toEqual({ kind: 'request', request: PR });
+    ).toEqual({ kind: 'request', requests: [PR] });
+  });
+});
+
+describe('the pull requests of a session with several branches', () => {
+  it('shows the open request next to the merged one', () => {
+    expect(
+      boardSignalOf({
+        info: infoOf({
+          requests: [
+            { number: 63, state: 'draft' },
+            { number: 92, state: 'merged' },
+          ],
+        }),
+        request: PR,
+        prFetchState: 'known',
+        runningCount: 0,
+        isArchived: false,
+      }),
+    ).toEqual({
+      kind: 'request',
+      requests: [
+        { state: 'draft', number: 63 },
+        { state: 'merged', number: 92 },
+      ],
+    });
+  });
+
+  it('keeps the one request of a session with one branch', () => {
+    expect(
+      boardSignalOf({
+        info: infoOf({ requests: [{ number: 92, state: 'merged' }] }),
+        request: PR,
+        prFetchState: 'known',
+        runningCount: 0,
+        isArchived: false,
+      }),
+    ).toEqual({ kind: 'request', requests: [PR] });
   });
 });
 

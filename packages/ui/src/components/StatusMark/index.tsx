@@ -1,6 +1,7 @@
 import { cn } from '../../cn';
 import { ICON_SIZE, ICON_WEIGHT } from '../../iconSize';
 import { tintClasses } from '../../tint';
+import { ShareDisc } from './ShareDisc';
 import { STATUS_MARK_DRAWING, type StatusMarkSpec } from './statusMarkSpec';
 
 type Props = {
@@ -30,6 +31,8 @@ const drawingOf = ({ mark }: DrawingParams) => {
           {mark.text}
         </span>
       );
+    case 'share':
+      return <ShareDisc part={mark.part} whole={mark.whole} />;
     case 'state': {
       const drawing = STATUS_MARK_DRAWING[mark.state];
       if (drawing.kind === 'ring') {

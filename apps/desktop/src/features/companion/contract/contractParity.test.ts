@@ -19,7 +19,7 @@ describe('the contract vocabulary', () => {
     expectTypeOf<ContractStage>().toEqualTypeOf<SessionStage>();
     expectTypeOf<ContractTone>().toEqualTypeOf<Tone>();
     expectTypeOf<ContractMarkState>().toEqualTypeOf<StatusMarkState>();
-    expectTypeOf<StatusMark>().toEqualTypeOf<StatusMarkSpec>();
+    expectTypeOf<StatusMark>().toEqualTypeOf<Exclude<StatusMarkSpec, { kind: 'share' }>>();
     expectTypeOf<MergeMethod>().toEqualTypeOf<PrMergeMethod>();
     expectTypeOf<SessionArtifactKind>().toEqualTypeOf<ArtifactKind>();
     expectTypeOf<TaskProvider>().toExtend<WorkspaceIntegrationProvider>();

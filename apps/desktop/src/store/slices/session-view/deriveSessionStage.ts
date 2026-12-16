@@ -19,6 +19,7 @@ import {
   type AttentionFactsParams,
 } from './attentionFactsOf';
 import type { SettledOutcome } from './settledOutcomeOf';
+import { mergedShareWordsOf } from '../../../features/session/mergedShareWordsOf';
 
 type Params = AttentionFactsParams & {
   readonly settledOutcome?: SettledOutcome | null;
@@ -29,6 +30,8 @@ type Params = AttentionFactsParams & {
   readonly requestHost?: PullRequestHost;
   readonly remainingWork?: number;
   readonly remainingReason?: string | null;
+  readonly branchesWithoutRequest?: number;
+  readonly requests?: NonNullable<SessionStageInfo['requests']>;
   readonly hasRun?: boolean;
   readonly stoppedRunWord?: string | null;
 };
@@ -80,6 +83,47 @@ const SETTLED_TEXT: Record<SettledOutcome, string> = {
   'plan-ready': 'plan ready',
 };
 
+const NO_REQUESTS: NonNullable<SessionStageInfo['requests']> = [];
+
+type ShareParams = {
+  readonly requests: NonNullable<SessionStageInfo['requests']>;
+};
+
+type MergedShare = Readonly<{
+  merged: number;
+  total: number;
+}>;
+
+const mergedShareOf = ({ requests }: ShareParams): MergedShare => {
+  const merged = requests.filter((request) => request.state === 'merged').length;
+  const live = requests.filter(
+    (request) => request.state !== 'merged' && request.state !== 'closed',
+  ).length;
+  return { merged, total: merged + live };
+};
+
+type ShareWordsParams = {
+  readonly share: MergedShare;
+  readonly host: PullRequestHost;
+};
+
+const shareWordsOf = ({ share, host }: ShareWordsParams): string | null =>
+  share.merged > 0 && share.merged < share.total
+    ? mergedShareWordsOf({ merged: share.merged, total: share.total, host })
+    : null;
+
+const settledWordsOf = ({ requests }: ShareParams): string | null => {
+  if (requests.length < 2) {
+    return null;
+  }
+  const merged = requests.filter((request) => request.state === 'merged').length;
+  const closed = requests.length - merged;
+  if (closed === 0) {
+    return `${merged} merged`;
+  }
+  return merged === 0 ? `${closed} closed` : `${merged} merged, ${closed} closed`;
+};
+
 const deriveStage = (params: Params): StageWithoutRequest => {
   const {
     pr,
@@ -96,12 +140,16 @@ const deriveStage = (params: Params): StageWithoutRequest => {
     requestHost = 'github',
     remainingWork = 0,
     remainingReason = null,
+    branchesWithoutRequest = 0,
+    requests = NO_REQUESTS,
     hasRun = true,
     stoppedRunWord = null,
     isBranchless = false,
     settledOutcome = null,
   } = params;
   const label = requestLabel ?? (pr === null ? '' : `PR #${pr.number}`);
+  const share = mergedShareOf({ requests });
+  const tally = shareWordsOf({ share, host: requestHost });
   const facts = attentionFactsOf(params);
   const [winner] = facts;
   const isLive = hasRunningAgent;
@@ -126,6 +174,9 @@ const deriveStage = (params: Params): StageWithoutRequest => {
       attention: blocker,
       isRunning: !isErrorReason({ reason: blocker }) && isLive,
     };
+  }
+  if (hasRunningAgent && tally !== null) {
+    return { stage: 'running', reason: tally, attention: null, isRunning: true };
   }
   if (hasRunningAgent) {
     return {
@@ -183,15 +234,30 @@ const deriveStage = (params: Params): StageWithoutRequest => {
       : { stage: 'building', reason: 'not started', attention: null };
   }
   if (pr.state === 'merged' || pr.state === 'closed') {
-    const settled = pr.state === 'merged' ? 'merged' : 'closed';
-    if (remainingWork > 0) {
+    const settled = settledWordsOf({ requests }) ?? `${label} ${pr.state}`;
+    if (branchesWithoutRequest > 0) {
+      const noun = PULL_REQUEST_NOUNS[requestHost].short;
+      const missing =
+        branchesWithoutRequest === 1
+          ? `1 branch has no ${noun}`
+          : `${branchesWithoutRequest} branches have no ${noun}`;
       return {
-        stage: 'review',
-        reason: `${label} ${settled}, ${remainingReason ?? `${remainingWork} still open`}`,
+        stage: 'building',
+        reason: `${settled}, ${missing}`,
         attention: null,
       };
     }
-    return { stage: 'done', reason: `${label} ${settled}`, attention: null };
+    if (remainingWork > 0) {
+      return {
+        stage: 'review',
+        reason: `${settled}, ${remainingReason ?? `${remainingWork} still open`}`,
+        attention: null,
+      };
+    }
+    return { stage: 'done', reason: settled, attention: null };
+  }
+  if (tally !== null) {
+    return { stage: 'review', reason: tally, attention: null };
   }
   if (pr.isDraft) {
     return { stage: 'review', reason: `draft ${label}`, attention: null };
@@ -209,6 +275,7 @@ const deriveStage = (params: Params): StageWithoutRequest => {
 
 export const deriveSessionStage = (params: Params): SessionStageInfo => {
   const { isStageDefault = false, isRunning = false, ...stage } = deriveStage(params);
+  const share = mergedShareOf({ requests: params.requests ?? NO_REQUESTS });
   return {
     ...stage,
     addsFact: !isStageDefault,
@@ -223,5 +290,9 @@ export const deriveSessionStage = (params: Params): SessionStageInfo => {
     pushFailedCount: params.pushFailedCount ?? 0,
     noteNeedsYouCount: params.noteNeedsYouCount ?? 0,
     noteCouldntFixCount: params.noteCouldntFixCount ?? 0,
+    requests: params.requests ?? NO_REQUESTS,
+    mergedRequests: share.merged,
+    countedRequests: share.total,
+    shareWords: shareWordsOf({ share, host: params.requestHost ?? 'github' }),
   };
 };

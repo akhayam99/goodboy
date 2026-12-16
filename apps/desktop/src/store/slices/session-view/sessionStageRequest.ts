@@ -1,9 +1,11 @@
-import type { SessionId } from '@goodboy/types';
+import type { SessionId, SessionStageInfo } from '@goodboy/types';
 import {
   mountRequestOf,
+  sessionMountViews,
   type MountRequestState,
   type MountRequestView,
 } from '../project-mounts/mountRowModel';
+import { requestIdentityKeyOf } from '../project-mounts/requestIdentityKeyOf';
 import { storedRequestOf } from '../project-mounts/workRecord/storedRequestOf';
 import type { AppState } from '../../types';
 import { isPullRequestApproved } from './pullRequestGroup';
@@ -12,10 +14,11 @@ import type { StagePullRequest } from './attentionFactsOf';
 export type StageRequest = Readonly<{
   pr: StagePullRequest;
   requestLabel: string;
+  requests: NonNullable<SessionStageInfo['requests']>;
 }>;
 
 type SessionStageRequestState = MountRequestState &
-  Pick<AppState, 'sessionMounts'> &
+  Pick<AppState, 'sessionMounts' | 'sessionProjectMounts'> &
   Partial<Pick<AppState, 'mountPrLinks'>>;
 
 type Params = {
@@ -28,66 +31,60 @@ type RankParams = {
 };
 
 const rankOf = ({ request }: RankParams): number => {
-  if (request.state === 'merged' || request.state === 'closed') {
+  if (request.state === 'closed') {
     return 0;
   }
-  if (request.checks === 'failure') {
-    return 5;
-  }
-  if (request.reviewDecision === 'changes_requested') {
-    return 4;
-  }
-  if (isPullRequestApproved({ pr: request })) {
-    return 3;
-  }
-  if (request.state === 'queued') {
+  if (request.state === 'merged') {
     return 1;
   }
-  return 2;
-};
-
-const worstMountRequestOf = ({
-  requests,
-}: {
-  readonly requests: ReadonlyArray<MountRequestView>;
-}): MountRequestView | null => {
-  let worst: MountRequestView | null = null;
-  for (const request of requests) {
-    if (worst === null || rankOf({ request }) > rankOf({ request: worst })) {
-      worst = request;
-    }
+  if (request.checks === 'failure') {
+    return 6;
   }
-  return worst;
+  if (request.reviewDecision === 'changes_requested') {
+    return 5;
+  }
+  if (isPullRequestApproved({ pr: request })) {
+    return 4;
+  }
+  if (request.state === 'queued') {
+    return 2;
+  }
+  return 3;
 };
 
-const isSettledRequest = ({ request }: RankParams): boolean =>
-  request.state === 'merged' || request.state === 'closed';
-
-const historyRequestsOf = ({ state, sessionId }: Params): ReadonlyArray<MountRequestView> => {
-  const history = (state.sessionMounts?.[sessionId] ?? [])
-    .filter((view) => !view.isAttached)
-    .flatMap((view) => {
-      const request = mountRequestOf({ state, mountId: view.id });
-      if (request !== null) {
-        return [request];
-      }
-      const link = state.mountPrLinks?.[view.id];
-      return link === undefined ? [] : [storedRequestOf({ link })];
-    });
-  const live = history.filter((request) => !isSettledRequest({ request }));
-  const merged = history.find((request) => request.state === 'merged');
-  return merged === undefined ? live : [...live, merged];
+const branchRequestsOf = ({ state, sessionId }: Params): ReadonlyArray<MountRequestView> => {
+  const seen = new Set<string>();
+  return sessionMountViews({ state, sessionId }).flatMap((view) => {
+    const link = state.mountPrLinks?.[view.id];
+    const request =
+      mountRequestOf({ state, mountId: view.id }) ??
+      (link === undefined ? null : storedRequestOf({ link }));
+    if (request === null || (!view.isAttached && request.state !== 'merged')) {
+      return [];
+    }
+    const key = requestIdentityKeyOf({ request });
+    if (seen.has(key)) {
+      return [];
+    }
+    seen.add(key);
+    return [request];
+  });
 };
 
 export const sessionStageRequestOf = ({ state, sessionId }: Params): StageRequest | null => {
-  const attached = (state.sessionMounts?.[sessionId] ?? [])
-    .filter((view) => view.isAttached)
-    .flatMap((view) => mountRequestOf({ state, mountId: view.id }) ?? []);
-  const requests = [...attached, ...historyRequestsOf({ state, sessionId })];
-  const worst = worstMountRequestOf({ requests });
-  if (worst === null) {
+  const ranked = branchRequestsOf({ state, sessionId })
+    .map((request, index) => ({ request, index, rank: rankOf({ request }) }))
+    .sort((first, second) =>
+      second.rank === first.rank ? first.index - second.index : second.rank - first.rank,
+    );
+  const [worst] = ranked;
+  if (worst === undefined) {
     return null;
   }
-  const pr: StagePullRequest = worst;
-  return { pr, requestLabel: worst.label };
+  const pr: StagePullRequest = worst.request;
+  return {
+    pr,
+    requestLabel: worst.request.label,
+    requests: ranked.map(({ request }) => ({ number: request.number, state: request.state })),
+  };
 };

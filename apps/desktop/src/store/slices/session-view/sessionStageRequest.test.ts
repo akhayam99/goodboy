@@ -96,6 +96,7 @@ const stateOf = (seeds: ReadonlyArray<Seed>) => ({
     seeds.map((seed) => [mountIdOf(seed.slug), githubOf(seed)] as const),
   ),
   mountRequests: {},
+  sessionProjectMounts: {},
 });
 
 const QUEUED: Seed = {
@@ -216,16 +217,16 @@ describe('sessionStageRequestOf', () => {
       expect(request?.requestLabel).toBe('PR #330');
     });
 
-    it('lets a removed branch whose request is still open keep the session open', () => {
+    it('leaves the open request of a removed branch out, as it never reaches main', () => {
       const request = sessionStageRequestOf({
         state: historyOf({ provider: 'github', state: 'open' }),
         sessionId: SESSION,
       });
 
-      expect(request?.pr.state).toBe('open');
+      expect(request).toBeNull();
     });
 
-    it('brings nothing from history once the branch is attached again', () => {
+    it('reads the stored request of a branch attached again', () => {
       const state = historyOf({ provider: 'github', state: 'merged' });
       const removed = removedViewOf();
 
@@ -245,8 +246,8 @@ describe('sessionStageRequestOf', () => {
             },
           },
           sessionId: SESSION,
-        }),
-      ).toBeNull();
+        })?.pr.state,
+      ).toBe('merged');
     });
   });
 });

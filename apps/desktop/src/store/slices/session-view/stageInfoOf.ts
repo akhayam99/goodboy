@@ -82,8 +82,9 @@ export const stageInfoOf = (state: StageInfoState, session: Session): SessionSta
   const isBranchless = isBranchlessSession({
     branch: state.sessionBranches[sessionId],
   });
+  const staged = sessionStageRequestOf({ state, sessionId });
   const request =
-    sessionStageRequestOf({ state, sessionId }) ??
+    staged ??
     resolveSessionRequest({
       pr: state.sessionGithub[sessionId]?.pr ?? null,
       mr: gitlabSessionOf({ state, sessionId })?.mr ?? null,
@@ -117,6 +118,9 @@ export const stageInfoOf = (state: StageInfoState, session: Session): SessionSta
     requestLabel: request.requestLabel,
     remainingWork: work.remaining,
     remainingReason: work.reason,
+    branchesWithoutRequest:
+      staged === null ? Math.max(work.mountsWithoutRequest - 1, 0) : work.mountsWithoutRequest,
+    ...(staged === null ? {} : { requests: staged.requests }),
     prFetchState: requestFetch.state,
     requestHost: requestFetch.host,
     hasUnread: sessionHasUnread({ state, sessionId }),

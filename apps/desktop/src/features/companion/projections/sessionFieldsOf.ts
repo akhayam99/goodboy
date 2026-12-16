@@ -20,6 +20,7 @@ import { safeTextOf } from './safeTextOf';
 import { sessionRefOf } from './sessionRefOf';
 import { shortNameOf } from './shortNameOf';
 import type { WorkspaceScope } from './workspaceScope';
+import { companionMarkOf } from './companionMarkOf';
 
 export const ACTIVITY_LIMIT = 20;
 export const DECISION_LIMIT = 12;
@@ -116,7 +117,7 @@ export const sessionFieldsOf = ({ scope, session, now }: Params): SessionFields 
     goal: session.goal,
     shortName: shortNameOf({ goal: session.goal }),
     stage: info.stage,
-    mark: sessionMarkOf({ node }),
+    mark: companionMarkOf({ mark: sessionMarkOf({ node }) }),
     facts,
     notices: otherAttentionLinesOf({ info }).map((line) => ({
       id: `${session.id}:${line.reason}`,

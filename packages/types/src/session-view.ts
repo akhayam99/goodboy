@@ -37,6 +37,11 @@ export type SessionAttentionReason =
 
 export type SessionPrFetchState = 'unknown' | 'unreachable' | 'known';
 
+export type SessionRequestMark = Readonly<{
+  number: number;
+  state: PullRequestStateKind;
+}>;
+
 export type SessionStageInfo = Readonly<{
   stage: SessionStage;
   reason: string;
@@ -52,6 +57,10 @@ export type SessionStageInfo = Readonly<{
   pushFailedCount?: number;
   noteNeedsYouCount?: number;
   noteCouldntFixCount?: number;
+  requests?: ReadonlyArray<SessionRequestMark>;
+  mergedRequests?: number;
+  countedRequests?: number;
+  shareWords?: string | null;
 }>;
 
 export type SessionPrGroup =

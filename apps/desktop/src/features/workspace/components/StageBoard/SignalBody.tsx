@@ -13,6 +13,8 @@ type Props = {
   readonly onGlyphLeave?: (event: MouseEvent<HTMLElement>) => void;
 };
 
+const MAX_CHIPS = 3;
+
 type CountParams = {
   readonly count: number;
 };
@@ -41,20 +43,29 @@ export const SignalBody = ({ signal, onGlyphEnter, onGlyphLeave }: Props) => {
         />
       );
     case 'request': {
-      const { request } = signal;
-      if (request.state === 'none') {
-        return null;
-      }
+      const shown = signal.requests.slice(0, MAX_CHIPS);
+      const hidden = signal.requests.length - shown.length;
       return (
-        <span data-board-signal="" className="inline-flex">
-          <PullRequestChip
-            state={request.state}
-            variant="compact"
-            number={request.number}
-            iconSize={ICON_SIZE.row}
-            title={request.title}
-            className={cn('tabular-nums', request.state === 'closed' && 'text-muted-foreground')}
-          />
+        <span data-board-signal="" className="inline-flex items-center gap-tight">
+          {shown.map((request) =>
+            request.state === 'none' ? null : (
+              <PullRequestChip
+                key={`${request.state}-${request.number ?? ''}`}
+                state={request.state}
+                variant="compact"
+                number={request.number}
+                iconSize={ICON_SIZE.row}
+                title={request.title}
+                className={cn(
+                  'tabular-nums',
+                  request.state === 'closed' && 'text-muted-foreground',
+                )}
+              />
+            ),
+          )}
+          {hidden > 0 ? (
+            <span className="text-chip tabular-nums text-muted-foreground">+{hidden}</span>
+          ) : null}
         </span>
       );
     }
