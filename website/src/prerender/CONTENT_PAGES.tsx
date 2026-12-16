@@ -5,6 +5,7 @@ import { ChangelogIndex } from '../pages/content/ChangelogIndex';
 import { DocArticle } from '../pages/content/DocArticle';
 import { DocsIndex } from '../pages/content/DocsIndex';
 import { GuidePage } from '../pages/content/GuidePage';
+import { GuidesIndex } from '../pages/content/GuidesIndex';
 import { GUIDES } from '../pages/content/guides/GUIDES';
 import { COOKIE_SECTIONS } from '../pages/content/legal/COOKIE_SECTIONS';
 import { LegalPage } from '../pages/content/legal/LegalPage';
@@ -40,6 +41,7 @@ export type ContentPageEntry = {
 const HOME: Crumb = { name: 'Home', path: '/' };
 const CHANGELOG: Crumb = { name: 'Changelog', path: SITE.changelog };
 const DOCS: Crumb = { name: 'Docs', path: SITE.docs };
+const GUIDES_CRUMB: Crumb = { name: 'Guides', path: SITE.guidesIndex };
 
 const CLUSTER_OF_AREA = new Map(
   featuresData.clusters.flatMap((cluster) =>
@@ -117,6 +119,9 @@ const docsIndex = (): ContentPageEntry => {
       ogType: 'website',
       kind: 'docs-index',
       crumbs,
+      lastmod: FEATURE_DOCS.flatMap((doc) => (doc.updated === undefined ? [] : [doc.updated]))
+        .sort()
+        .at(-1),
       isIndexed: true,
     },
     nav: 'docs',
@@ -137,6 +142,7 @@ const docPages = (): readonly ContentPageEntry[] =>
         ogType: 'article',
         kind: 'doc',
         crumbs,
+        lastmod: doc.updated,
         isIndexed: true,
       },
       nav: 'docs',
@@ -156,7 +162,7 @@ const docPages = (): readonly ContentPageEntry[] =>
 const adeGuide = (): ContentPageEntry => ({
   file: 'agentic-development-environment.html',
   meta: STATIC_PAGES.ade,
-  nav: 'none',
+  nav: 'guides',
   element: <AdePage crumbs={STATIC_PAGES.ade.crumbs} />,
 });
 
@@ -190,9 +196,30 @@ const cookiePolicy = (): ContentPageEntry => ({
   ),
 });
 
+const guidesIndex = (): ContentPageEntry => {
+  const crumbs = [HOME, GUIDES_CRUMB];
+  const dates = [STATIC_PAGES.ade.lastmod, ...GUIDES.map((guide) => guide.updated)];
+  return {
+    file: 'guides.html',
+    meta: {
+      path: SITE.guidesIndex,
+      title: 'Coding agent guides: parallel agents, worktrees and review',
+      description:
+        'Practical guides to running Claude Code, Codex, Cursor and Gemini agents: parallel sessions, git worktrees, handoff, review, costs and local models.',
+      ogType: 'website',
+      kind: 'guides-index',
+      crumbs,
+      lastmod: [...dates].sort().at(-1),
+      isIndexed: true,
+    },
+    nav: 'guides',
+    element: <GuidesIndex crumbs={crumbs} guides={GUIDES} />,
+  };
+};
+
 const guidePages = (): readonly ContentPageEntry[] =>
   GUIDES.map((guide) => {
-    const crumbs = [HOME, { name: guide.navLabel, path: guide.path }];
+    const crumbs = [HOME, GUIDES_CRUMB, { name: guide.navLabel, path: guide.path }];
     return {
       file: `${guide.path.slice(1)}.html`,
       meta: {
@@ -206,7 +233,7 @@ const guidePages = (): readonly ContentPageEntry[] =>
         lastmod: guide.updated,
         isIndexed: true,
       },
-      nav: 'none',
+      nav: 'guides',
       element: <GuidePage guide={guide} crumbs={crumbs} />,
     };
   });
@@ -220,6 +247,7 @@ const notFound = (): ContentPageEntry => ({
 
 export const CONTENT_PAGES: readonly ContentPageEntry[] = [
   adeGuide(),
+  guidesIndex(),
   ...guidePages(),
   changelogIndex(),
   ...releasePages(),

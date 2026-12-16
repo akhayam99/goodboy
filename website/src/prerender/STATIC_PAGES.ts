@@ -36,7 +36,11 @@ export const STATIC_PAGES = {
       'What an agentic development environment (ADE) is, why some call it an agent development environment, how it differs from an IDE and what it has to do.',
     ogType: 'article',
     kind: 'guide',
-    crumbs: [HOME, { name: 'Agentic development environment', path: SITE.ade }],
+    crumbs: [
+      HOME,
+      { name: 'Guides', path: SITE.guidesIndex },
+      { name: 'Agentic development environment', path: SITE.ade },
+    ],
     published: ADE_GUIDE.published,
     lastmod: ADE_GUIDE.updated,
     isIndexed: true,

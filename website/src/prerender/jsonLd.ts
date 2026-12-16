@@ -23,6 +23,7 @@ const SCHEMA_TYPE = {
   home: 'WebPage',
   features: 'WebPage',
   guide: 'TechArticle',
+  'guides-index': 'CollectionPage',
   'docs-index': 'CollectionPage',
   doc: 'TechArticle',
   'changelog-index': 'CollectionPage',
