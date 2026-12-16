@@ -5,40 +5,26 @@ import { useFindShortcut } from '../../../shared/hooks/useFindShortcut';
 import { useShortcutOverrides } from '../../../shared/keyboard/overrides/useShortcutOverrides';
 import { WORKSPACE_DIGIT_IDS } from '../../../shared/keyboard/registry';
 import { workspacesByDigit } from '../../../features/workspace/recent';
-import {
-  branchPlace,
-  useAppStore,
-  useCurrentWorkspace,
-  useWorkspaces,
-  type LensKind,
-} from '../../../store';
-import { selectOpenDrawer } from '../../../store/slices/drawer/selectOpenDrawer';
-import { doorMountPath } from '../../../store/slices/navigation/doorMountPath';
-import { foldedLensOf } from '../../../store/slices/navigation/foldedLensOf';
-import { branchTabOf } from '../../../store/slices/session-view/branchTabOf';
+import { useAppStore, useCurrentWorkspace, useWorkspaces, type LensKind } from '../../../store';
+import { goToLens } from '../../../features/session/goToLens';
 import { requestNewSession } from '../../../features/session/requestNewSession';
 import { requestRunMenu } from '../../../features/terminal/runMenuRequest';
 import { toggleTerminalDock } from '../../../features/terminal/toggleTerminalDock';
-import { openLens } from '../../../features/session/openLens';
-import { isLensReachable } from '../../../features/session/isLensReachable';
-import { isBranchTabAvailable } from '../../../features/branch/branchTabs';
 import type { OpenPaletteParams } from '../../../features/palette/paletteModeTypes';
 import {
   openToolPane,
   type ToolPaneDestination,
 } from '../../../features/session/panes/openToolPane';
-import type { BranchTab } from '../../../store/slices/navigation/types';
-import { providerOfListLens } from '../../../store/slices/navigation/providerOfListLens';
 import { useMouseHistoryButtons } from '../useMouseHistoryButtons';
 import { useMenuCommands } from '../useMenuCommands';
 import { useStageShortcuts } from '../useStageShortcuts';
 import { usePlaceShortcuts } from '../usePlaceShortcuts';
 import { usePageKeys } from '../../../features/browser/hooks/usePageKeys';
-import { closeCurrentLevel } from './closeCurrentLevel';
+import { closeCurrentLevel } from '../../../shared/keyboard/closeCurrentLevel';
 import { toggleMaximizeShellPanel } from '../../../shared/shellFocus/toggleMaximizeShellPanel';
 import { closeSlot } from './closeSlot';
 import { stepPanelFocus } from '../../../shared/shellFocus/stepPanelFocus';
-import { goUp } from './goUp';
+import { goUp } from '../../../shared/keyboard/goUp';
 import { useSessionNavigation } from '../useSessionNavigation';
 import { dispatchWindowEvent } from '../../../shared/lib/dispatchWindowEvent';
 
@@ -60,19 +46,6 @@ type LensParams = {
 
 type PlaceParams = {
   readonly pane: ToolPaneDestination;
-};
-
-const OBJECT_PAGE_LENSES: ReadonlySet<LensKind> = new Set<LensKind>([
-  'workflows',
-  'plans',
-  'context',
-]);
-
-const doorTabOf = ({ kind }: { readonly kind: LensKind | null }): BranchTab => {
-  if (kind === 'files') {
-    return 'files';
-  }
-  return kind === 'pr' && isBranchTabAvailable('pr') ? 'pr' : 'comments';
 };
 
 export const useAppShortcuts = ({
@@ -115,60 +88,13 @@ export const useAppShortcuts = ({
     openToolPane({ sessionId, pane });
   }, []);
 
-  const goToLens = useCallback(({ kind }: LensParams) => {
+  const goToCurrentLens = useCallback(({ kind }: LensParams) => {
     const state = useAppStore.getState();
     const sessionId = state.currentSessionId;
-    if (sessionId == null || !isLensReachable({ state, sessionId, lens: kind })) {
+    if (sessionId == null) {
       return;
     }
-    const active = foldedLensOf({ lens: state.activeLens[sessionId] ?? null });
-    const isBranchDoor =
-      active === 'branch' &&
-      (kind === 'review' || kind === 'pr' || kind === 'files') &&
-      branchTabOf({ state, sessionId }) === doorTabOf({ kind });
-    if (kind !== null && OBJECT_PAGE_LENSES.has(kind) && active === kind) {
-      const openDrawerKind = selectOpenDrawer(state)?.kind ?? null;
-      const isBelowPage =
-        state.appStudio !== null ||
-        openDrawerKind !== null ||
-        (state.selectedAgentId[sessionId] ?? null) !== null ||
-        (kind === 'workflows' && (state.focusedWorkflowRunId[sessionId] ?? null) !== null) ||
-        (kind === 'plans' &&
-          ((state.focusedArtifactId[sessionId] ?? null) !== null ||
-            (state.focusedRunAgentId[sessionId] ?? null) !== null));
-      if (isBelowPage) {
-        if (kind === 'plans') {
-          state.setFocusedRunAgent({ sessionId, agentId: null });
-        }
-        openLens({ sessionId, lens: kind });
-      }
-      return;
-    }
-    if (kind === 'files' && active === 'branch' && !isBranchDoor) {
-      state.navigate({
-        to: branchPlace({
-          sessionId,
-          mountPath: state.diffMountPath[sessionId] ?? doorMountPath({ state, sessionId }),
-          tab: 'files',
-        }),
-      });
-      return;
-    }
-    const isLeaving =
-      kind != null &&
-      providerOfListLens({ lens: kind }) === null &&
-      (active === kind || isBranchDoor);
-    if (kind === 'review' && !isLeaving) {
-      state.navigate({
-        to: branchPlace({
-          sessionId,
-          mountPath: doorMountPath({ state, sessionId }),
-          tab: 'comments',
-        }),
-      });
-      return;
-    }
-    openLens({ sessionId, lens: isLeaving ? null : kind });
+    goToLens({ state, sessionId, kind });
   }, []);
 
   const openNewSession = useCallback(() => {
@@ -239,13 +165,13 @@ export const useAppShortcuts = ({
   useMenuCommands();
   usePageKeys();
 
-  useShortcut('lens.overview', () => goToLens({ kind: null }));
-  useShortcut('lens.context', () => goToLens({ kind: 'context' }));
-  useShortcut('lens.workflows', () => goToLens({ kind: 'workflows' }));
-  useShortcut('lens.review', () => goToLens({ kind: 'review' }));
-  useShortcut('lens.files', () => goToLens({ kind: 'files' }));
+  useShortcut('lens.overview', () => goToCurrentLens({ kind: null }));
+  useShortcut('lens.context', () => goToCurrentLens({ kind: 'context' }));
+  useShortcut('lens.workflows', () => goToCurrentLens({ kind: 'workflows' }));
+  useShortcut('lens.review', () => goToCurrentLens({ kind: 'review' }));
+  useShortcut('lens.files', () => goToCurrentLens({ kind: 'files' }));
   useShortcut('lens.explore', () => openCurrentPlace({ pane: 'explore' }));
-  useShortcut('lens.plans', () => goToLens({ kind: 'plans' }));
+  useShortcut('lens.plans', () => goToCurrentLens({ kind: 'plans' }));
   useShortcut('session.spawned', () => openCurrentPlace({ pane: 'spawned' }));
-  useShortcut('lens.pr', () => goToLens({ kind: 'pr' }));
+  useShortcut('lens.pr', () => goToCurrentLens({ kind: 'pr' }));
 };

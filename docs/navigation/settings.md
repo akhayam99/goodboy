@@ -108,7 +108,7 @@ and commits sit under the workspace name (`workspacePages.ts`,
   `permissions`, `danger`) pick a page (`workspacePageOf`); `general` hands off to
   Every run; `track-with-git` (and `dev-project`) lands on Projects with the first
   commit review of the first plain code folder open.
-- **Replies and commits** is one column: `How replies read` (the voice, its
+- **Replies and commits** is one column: `How replies read` (`Reply voice`, its
   preview, `Sign replies`, then `Reply wording`, a closed disclosure with the two
   templates and an `Insert` popover each that puts a placeholder at the caret,
   `ReplyTemplatesBand`), `After a reply` (`Resolve the thread`, `Update the reply

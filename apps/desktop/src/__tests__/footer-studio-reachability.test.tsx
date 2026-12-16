@@ -174,6 +174,9 @@ vi.mock('../features/worktree/worktree', () => ({
   worktreeStatus: vi.fn(),
 }));
 vi.mock('../features/onboarding/OnboardingWizard', () => ({ OnboardingWizard: () => null }));
+vi.mock('../features/voice/components/VoiceControlBridge', () => ({
+  VoiceControlBridge: () => null,
+}));
 vi.mock('../features/companion/commandExecutor', () => ({
   listenBridgeCommands: vi.fn(async () => () => undefined),
 }));
@@ -213,6 +216,7 @@ vi.mock('../store', async () => {
     { getState: () => state, subscribe: () => () => undefined },
   );
   return {
+    EMPTY_ARRAY: [],
     useAppStore,
     useActionRun: () => null,
     useCurrentSession: () => null,

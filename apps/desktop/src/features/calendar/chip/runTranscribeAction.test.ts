@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MeetingRecorderSnapshot } from '@goodboy/types';
-import type { ModelStatus } from '../../transcribe/transcribeTypes';
+import type { ModelStatus } from '../../../shared/speechModel/transcribeTypes';
 import type { ChipCall, ChipState } from './callChipTypes';
 
 const mocks = vi.hoisted(() => ({
@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../meeting-recorder/meetingRecorderCommands', () => ({
   meetingRecorderCommands: { start: mocks.start, openSettings: mocks.openSettings },
 }));
-vi.mock('../../transcribe/transcribeCommands', () => ({
+vi.mock('../../../shared/speechModel/transcribeCommands', () => ({
   transcribeCommands: { status: mocks.status, retry: mocks.retry, cancel: mocks.cancel },
 }));
 vi.mock('./ensureMeetingOfCall', () => ({ ensureMeetingOfCall: mocks.ensure }));

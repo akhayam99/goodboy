@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { CONTEXT_ORDER, shareableContext } from './shareableContext';
-import { CONTEXT_SECTION_LABEL } from '../components/ContextDrawer/contextSections';
+import { CONTEXT_SECTION_LABEL } from '../contextSections';
 
 describe('shareableContext', () => {
   it('writes Goal, Decisions, Summary and Open questions in that order', () => {

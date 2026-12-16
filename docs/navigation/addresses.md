@@ -202,7 +202,7 @@ return to them. One door opens one: `navigate({ studio })` pushes an entry, and
 `mode: 'replace'` swaps the studio already open, which is what a column door does.
 A drawer opened over a studio adds no entry, so Back never lands on a drawer. A previous release does not know these three kinds
 (`opensInPreviousRelease` says so), which makes storing them a one-way door for
-0.51.0.
+0.51.0. The Voice page is the same kind of door for 0.60.0.
 
 The previous release must open every place this build saves: it folds a stored
 Context tab to its Context panel, opens a stored Changes tab as that branch's diff

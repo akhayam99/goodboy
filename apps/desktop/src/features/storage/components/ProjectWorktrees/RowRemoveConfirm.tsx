@@ -4,7 +4,7 @@ import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecover
 import { useAppStore } from '../../../../store';
 import type { StorageFolder } from '../../../../store/slices/storage/types';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
-import { folderRemoveCopyOf, type RemoveIntent } from '../StoragePage/folderRemoveCopyOf';
+import { folderRemoveCopyOf, type RemoveIntent } from '../../folderRemoveCopyOf';
 
 type Props = {
   readonly folder: StorageFolder;

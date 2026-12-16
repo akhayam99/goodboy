@@ -1,6 +1,6 @@
 import type { MeetingRecorderSnapshot } from '@goodboy/types';
 import { meetingRecorderCommands } from '../../meeting-recorder/meetingRecorderCommands';
-import { transcribeCommands } from '../../transcribe/transcribeCommands';
+import { transcribeCommands } from '../../../shared/speechModel/transcribeCommands';
 import { abandonTranscribeStart } from './abandonTranscribeStart';
 import { applyChipInput } from './applyChipInput';
 import type { TranscribeAction } from './callChipTranscribeTypes';

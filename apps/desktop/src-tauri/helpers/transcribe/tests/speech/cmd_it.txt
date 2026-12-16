@@ -1,0 +1,3 @@
+apri il calendario
+apri la sessione di ledger-core e mostrami le modifiche di oggi
+vai al progetto notify-relay, apri il ramo dei pagamenti e poi avvia i test della sessione di payments-api

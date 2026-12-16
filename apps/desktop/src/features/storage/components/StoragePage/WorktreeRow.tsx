@@ -14,7 +14,7 @@ import { formatAge } from '../../../../shared/utils/time/formatAge';
 import { folderStatusLabel, folderWhyLine, localCommitsNote } from '../../storageCopy';
 import { FolderNode } from './FolderNode';
 import { FolderRemoveConfirm } from './FolderRemoveConfirm';
-import type { RemoveIntent } from './folderRemoveCopyOf';
+import type { RemoveIntent } from '../../folderRemoveCopyOf';
 import { STORAGE_COLUMN } from './storageColumns';
 import { WorktreeRowActions } from './WorktreeRowActions';
 import type { ToggleFolder } from './types';

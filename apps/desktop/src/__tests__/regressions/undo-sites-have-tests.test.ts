@@ -9,7 +9,6 @@ const UNDO_CALL = /\bundoable\(/;
 const UNDO_OWNER = 'shared/utils/undoable.ts';
 
 const EXEMPT: ReadonlyArray<string> = [
-  'features/storage/components/BranchesSection/index.tsx',
   'features/suggestions/useSuggestionRunner/index.ts',
   'features/workflows/components/WorkflowsPanel/useWorkflowEditor/index.ts',
   'store/slices/starred-issues/index.ts',

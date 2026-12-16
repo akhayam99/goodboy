@@ -1,0 +1,195 @@
+# The command layer
+
+> **Read this when** you add a command a plan can call, change how a plan runs,
+> or add an action, a place or a shortcut that the command map must cover.
+> **Not for** how a store action is written
+> ([typescript/state-writes.md](../typescript/state-writes.md)). The other pages
+> are listed in [architecture.md](../architecture.md).
+
+A command is a typed, named thing the app can do without a click. It sits above
+the action registry and never replaces it. The voice never clicks the DOM: it
+runs commands, and only commands.
+
+## One command, four fields that matter
+
+- **Arguments** are typed by kind (`session`, `project`, `pullRequest`, `agent`,
+  `place`, `text`, `number`, `money`, `choice` and the rest). An object argument
+  arrives as `{ spoken }` or `{ from: "stepN" }` (steps count from one) and
+  reaches `run` as ids, through the `ResolveArgs` port. A command never reads a
+  name.
+- **Risk** is derived by `riskOf`, the strictest of four: what the command
+  declares, the floor of its effect (delete, host, send, permission and spend
+  are always `confirm`), the floor of a wrapped registry action (a `confirm` or
+  a `danger` group is `confirm` unless the action has Undo), and the floor of
+  its id: a push, force, merge, delete, remove, send, message, answer, allow
+  or raise verb, `createPullRequest`, or the closing of a pull request or a
+  mount, is `confirm` whatever the command declares and whether or not it has
+  Undo. Closing a panel, a pane or an agent is not.
+- **Undo** is `toast` (the wrapped action already registered one on the undo
+  stack), `{ inverse }` (the outcome carries the arguments of the inverse
+  command) or `none`.
+- **Outcome** says what was touched or created, so a later step can say "that
+  one", or says why it failed in plain words.
+
+A command that depends on the state it finds can also ask at run time
+(`confirmNow`): archive asks only when agents are running.
+
+Every command carries `phrases`, at least one Italian and one English way to
+say it, and may add Spanish, French and German. A test requires them and fails
+when two commands share one. The fast lane (`features/commands/fastLane/`)
+matches the phrases of a command that needs no name, and the `{slot}` phrases
+in its `patterns/` folder for the rest; the resolver does not read them. A
+phrase that names an example object stays out of the fast lane, so "delete the
+parquet session" never deletes the session on the screen. An argument marked
+`isOptional` may be absent (the reason of a denial). A wrapped action that
+offers choices (a settings page, a model) takes the spoken choice and fails in
+plain words when the screen does not offer it.
+
+A command that writes what the user saw declares `seen`: the card computes it
+when it is shown (the plan version, the question, the send count, the limit,
+the agent state) and the step keeps it until the yes. The run compares it with
+the store and refuses in plain words when it changed. A run with no seen value
+refuses instead of reading the store again. An undo is a new decision: both
+undo paths (`registerUndo`, `undoHistoryEntry`) read the inverse's `seen` at
+the moment of the undo and run it under a key of its own (`runInverse`). A command that needs data the
+store loads lazily declares `prepare`, which runs before the arguments
+resolve.
+
+## Four ways to wrap
+
+- an action of the registry with a target made of ids only
+  (`commandFromAction`);
+- a destination (`commandFromDestination`);
+- an existing executor or store write (`commandFromStoreWrite`);
+- a new action with no functions in its target, written once and used by the
+  button too (not started).
+
+The Lead and agent commands reuse the handlers the phone companion already
+trusts (`decideShim`) and pass them the seen value of the step, never the
+version found at run time, with the plan and step as the action key. A Lead
+argument resolves to the Lead of the named session: the live one first, a
+clarify when two are live, never the first tree in the list.
+
+## How a plan runs
+
+`startPlan` makes the plan id, stores the plan, reads the screen once, and `runVoicePlan` walks the
+steps one by one. For each step it resolves the arguments once and keeps the
+ids on the step, checks `pre`, pauses on `needs` for a clarify or a confirm,
+then runs through `commitAfterConfirm`. A confirm command cannot run without an
+explicit `confirmStep`: the executor throws if it is asked to. The first failure
+stops the plan and the later steps are skipped. `retryStep` reruns the failed
+step on its stored ids, then puts back the steps the failure skipped and
+continues with them. A retry of a confirm step asks again, and a confirm step in
+the tail asks too. Steps that `cancelPlan` skipped stay skipped. A new plan
+or `cancelPlan` invalidates the claim of the old one: steps that have not
+started are skipped, a step that is running finishes and reports into the
+history. Every action names its plan id and step index, and an answer for an
+old plan id is dropped. A step shows `running` only while its command runs: a
+cancel during the resolve skips it.
+
+The history is one `voice_history` row per phrase, written after each outcome
+through `writeHistory`, the one function that owns its storage: it saves the
+row first and changes the store only after the save. Each step keeps its ids
+and its inverse call. `undoHistoryEntry` undoes the steps of an entry in
+reverse, through the undo stack in the same run and through the saved inverse
+after a restart, when `pre` still passes. `registerUndo` wraps the stack entry
+so the global undo marks the same step through `markStepsUndone`; once its undo
+id has left the stack, a row never falls back to the inverse in the same run.
+`loadVoiceHistory` runs once at boot
+and marks a row still running as stopped.
+
+## The control lane
+
+Yes, no, cancel, the second one, try again and undo that answer a card or the
+plan; they are never part of a plan. `submitUtterance` matches them with
+`controlOf` before the coordinator sees the words and runs them through
+`runControl`: confirm the waiting step, pick a candidate, cancel, retry the
+failed step, undo the latest entry. When nothing waits for them the words go to
+the coordinator as usual. `startPlan` refuses a plan that holds a control
+command. The palette keeps them in the map as commands that refuse to run.
+
+## How a spoken name becomes an id
+
+`resolveSpokenArgs` in `features/commands/resolve/` is the real `ResolveArgs`.
+The model only sends the words. The app reads one index per kind from the store
+snapshot the step was given, scores it, and decides:
+
+- **One match** with a clear margin over the second resolves. Two or three
+  close ones stop the step with a clarify (up to three candidates, each with its
+  project and last activity). None fails the step in plain words ("No session
+  matches "webhooks"."). The resolver never guesses between two.
+- **Risk** is part of the request. A `confirm` command clarifies whenever more
+  than one name matches, even when the first is far ahead.
+- **Matching** folds case and accents, joins and splits words ("legger core",
+  "ledgercore"), compares a phonetic key, reads number words in Italian,
+  English, Spanish, French and German, and knows place and lens aliases in the
+  same languages. A number is tried on pull requests first.
+- **A pull request** is keyed by owner and name and number
+  (`northwind/ledger-core#42`). The bare name is only its label and spoken
+  alias, so "ledger-core 42" clarifies when two owners have one. The resolved
+  pull request keeps the mount that holds it, and its confirm card, head check,
+  write and retry read that mount, never the active one.
+- **"This"** (and "questa", "qui", "current") is the session on screen, read
+  once when the plan starts and stored on the plan. **"That"** and "it" (also
+  "that PR", "quella card", "la sua PR") are what the latest step touched, then
+  the newest thing of that kind in the conversation focus (`focusValueOf`, the
+  step marks `fromEarlier`), then the screen. "This" falls back to the focus
+  when the screen has nothing. `{ from: "stepN" }` is the outcome of step N.
+  When there is nothing to point at, the step asks instead of guessing.
+- **The screen default.** An argument marked `isScreenDefault` takes the
+  object on screen when the phrase names none: the session, the pull request
+  that session shows, the review comment open in the drawer, the branch the
+  session shows, the terminal tab in front and the file open in the file
+  drawer. A review comment with none open is the only open one of the session,
+  or a clarify.
+- **A branch action that pushes, closes or deletes** reads the git status again
+  when you say yes and refuses when it changed since the card.
+- **Settings keys, models and lenses** come from the `choices` the command
+  declares for the argument, so a command that takes one must declare them.
+- A spoken ordinal ("la prima", "the second one", "2") is read by `ordinalOf`.
+
+## The map is covered by a test
+
+`commandMap.coverage.test.ts` lists every plain registry action, every kind
+that builds actions from facts (`adapted:<noun>`), destination, menu id and
+shortcut, plus every store-only write in `commandMap.storeOperations.json`
+(`store:<op>`), the ones no button, menu or shortcut reaches. Each is mapped,
+or listed in `commandMap.exclusions.json` with a reason from a fixed list or
+"covered by" an existing command. A new one in neither fails. A covered pair
+whose labels share no word needs a one-line why in
+`commandMap.coveredWhy.json`, and a why with no pair fails. The reason "not by
+voice: a misheard change costs too much" is kept for the permission mode and
+force push keys only.
+An action that works on a selection only an open view holds (a diff hunk, a
+file row of the tree, a draft line comment, a commit row of the history plan, a
+next step card of a session, a row of a menu, a link, a decision or a check in
+a list) is excluded with the reason that
+says so: the voice opens the view, the keys there do the rest. The one
+exception is the Next step card: `useVoiceMoves` registers the cards on
+screen (`registerShownMoves`), and `suggestion.run`, `suggestion.notNow` and
+`suggestion.talkWithAuto` act on them. `commandMap.confirmGate.test.ts` drives
+every confirm command and checks nothing runs before yes.
+
+## Under the hood
+
+- Types and wraps: `apps/desktop/src/features/commands/`; the map is in
+  `features/commands/map/`, one file per command and one array per area
+  (`navigationCommands`, `sessionCommands`, `leadCommands`, `terminalCommands`,
+  `lookCommands`, `voiceCommands`, `pullRequestCommands`, `reviewCommands`,
+  `diffCommands`, `worktreeCommands`, `branchCommands`, `reportActionCommands`,
+  `workBoardCommands` for calendar, reminders, meetings, notifications, linked
+  tasks and the app shortcuts, and `providerCommands`, `integrationCommands`,
+  `menuCommands` and `browserCommands`).
+- A row whose facts a component builds gets a store-side builder for the
+  voice that reads the same store data and binds the same registry actions:
+  `diffTargetOf`, `worktreeTargetOf`, `branchTargetOf`, `openReportActions`,
+  `notificationFactsOf`, `taskTargetsOf`, `terminalHandoffOf`. A registry
+  action whose choice depends on the store (`task.moveTo`) reads it through
+  the `choice` callback of `commandFromAction`, which gets the state.
+- Slice and executor: `apps/desktop/src/store/slices/voice/` (`runVoicePlan`).
+- Resolver: `features/commands/resolve/` (`resolveSpokenArgs`, one index per
+  kind in `entries/`, scoring in `entryScoreOf` and `wordScoreOf`, the decision
+  in `decideMatches`).
+- Test double for the resolver and the test commands: `resolveArgsDouble` and
+  `voiceTestKit` in `src/test/storyHarness/`; the Northwind fixture for the real
+  resolver is `northwindFixture` there.

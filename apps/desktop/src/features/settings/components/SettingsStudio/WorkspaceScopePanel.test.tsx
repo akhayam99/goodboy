@@ -519,7 +519,7 @@ describe('copy from another workspace', () => {
     fireEvent.click(within(flow).getByRole('button', { name: 'Preview changes' }));
 
     expect(flow.textContent).toContain('Will change 3 settings on 1 page.');
-    within(flow).getByText('Voice: Friendly → Formal, Resolve the thread: On → Off, 1 more');
+    within(flow).getByText('Reply voice: Friendly → Formal, Resolve the thread: On → Off, 1 more');
     expect(flow.textContent).toContain('Stays: folders, accounts, permission history.');
     fireEvent.click(within(flow).getByRole('button', { name: 'Copy 3 settings' }));
 

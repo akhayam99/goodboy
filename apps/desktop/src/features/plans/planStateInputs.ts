@@ -1,9 +1,5 @@
 import type { OpenQuestion, PlanWithCount } from '@goodboy/types';
-import {
-  planPartsProgress,
-  type PlanPartRow,
-  type PlanPartsProgress,
-} from './components/PlanParts/planPartRows';
+import { planPartsProgress, type PlanPartRow, type PlanPartsProgress } from './planPartRows';
 import type { PlanHandoff } from './planHandoffOf';
 import { NOT_REVISING, type PlanRevising } from './planRevising';
 import { plannerQuestionsOf } from './plannerQuestions';

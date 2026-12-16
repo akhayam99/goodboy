@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
 import { useAppStore } from '../../../../store';
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
-import { transcribeCommands } from '../../transcribeCommands';
+import { transcribeCommands } from '../../../../shared/speechModel/transcribeCommands';
 import { useTranscribeLanguage } from '../../../../shared/hooks/useTranscribeLanguage';
 
 export const useApplyTranscribeLanguage = (): void => {

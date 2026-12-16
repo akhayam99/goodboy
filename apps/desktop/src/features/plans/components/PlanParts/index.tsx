@@ -3,7 +3,7 @@ import { Eyebrow, Tooltip } from '@goodboy/ui';
 import type { ArtifactId, SessionId } from '@goodboy/types';
 import { planPartOrder } from '../../waves/planPartOrder';
 import { planPartsLine } from '../../waves/planPartsLine';
-import type { PlanPartRow as Row } from './planPartRows';
+import type { PlanPartRow as Row } from '../../planPartRows';
 import { PlanPartRow } from './PlanPartRow';
 import { PlanPartWaves } from './PlanPartWaves';
 

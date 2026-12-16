@@ -20,3 +20,4 @@ export const createReviewBulkSlice = ({ set, get }: SliceDeps): ReviewBulkSlice 
     return isUndone;
   },
 });
+export { reviewBulkInitialState } from './state';

@@ -19,7 +19,7 @@ import { RecordActions } from '../RecordActions';
 import { recordHeaderOnlyOf } from './recordHeaderOnlyOf';
 import { NO_RECORD_VERBS, type RecordFrame, type RecordVerbs } from '../RecordActions/types';
 import { ObjectOverflowMenu } from '../../../../features/actions/components/ObjectOverflowMenu';
-import { useObjectMenuTrigger } from '../../../../features/actions/useObjectMenuTrigger';
+import { useOpenRecordMenu } from '../../../../features/actions/hooks/useOpenRecordMenu';
 import type { RecordActionTarget } from '../../../../features/actions/types';
 
 const NO_FACTS: ReadonlyArray<ResolvedFact> = [];
@@ -81,7 +81,7 @@ export const RecordHeader = ({
       destructive: verbs.destructive,
     },
   };
-  const menu = useObjectMenuTrigger({ target, anchorKey: `record-header:${identifier}` });
+  const menu = useOpenRecordMenu({ target, anchorKey: `record-header:${identifier}` });
 
   useEffect(() => {
     setArmedKey(null);

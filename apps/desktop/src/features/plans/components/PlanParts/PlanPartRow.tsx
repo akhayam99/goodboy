@@ -7,7 +7,7 @@ import {
   type WorkNodeMark,
   TruncatedText,
 } from '@goodboy/ui';
-import type { PlanPartRow as Row } from './planPartRows';
+import type { PlanPartRow as Row } from '../../planPartRows';
 import { RoutingModelBlock } from '../../../../shared/components/RoutingModelBlock';
 import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
 import type { PlanPartActionTarget } from '../../../actions/types';

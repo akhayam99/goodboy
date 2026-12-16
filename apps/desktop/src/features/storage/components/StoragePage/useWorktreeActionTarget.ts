@@ -6,8 +6,8 @@ import { openFolder } from '../../../open/openFolder';
 import { revealInFileManager } from '../../../../shared/lib/reveal';
 import { openGuideChapter } from '../../../../shared/navigation/openGuideChapter';
 import type { WorktreeActionTarget } from '../../../actions/types';
-import type { WorktreeRemoveIntent } from '../../../actions/kinds/worktree';
-import type { RemoveIntent } from './folderRemoveCopyOf';
+import { worktreeRemoveIntentOf } from '../../worktreeRemoveIntentOf';
+import type { RemoveIntent } from '../../folderRemoveCopyOf';
 
 type Params = {
   readonly folder: StorageFolder;
@@ -18,22 +18,6 @@ type Params = {
 type AttemptParams = {
   readonly title: string;
   readonly action: () => Promise<void>;
-};
-
-const removeIntentOf = ({
-  folder,
-  status,
-}: {
-  readonly folder: StorageFolder;
-  readonly status: StorageFolderStatus;
-}): WorktreeRemoveIntent | null => {
-  if (status === 'safe' && folder.origin !== 'in-use') {
-    return 'safe';
-  }
-  if (status === 'dirty' || status === 'unavailable') {
-    return 'force';
-  }
-  return status === 'not-tracked' ? 'untracked' : null;
 };
 
 export const useWorktreeActionTarget = ({ folder, status, onRemove }: Params) => {
@@ -51,14 +35,14 @@ export const useWorktreeActionTarget = ({ folder, status, onRemove }: Params) =>
       path: folder.path,
       isInUse: folder.origin === 'in-use',
       isKept: storageFolderBucket({ folder, now: Date.now() }) === 'kept',
-      removeIntent: removeIntentOf({ folder, status }),
+      removeIntent: worktreeRemoveIntentOf({ folder, status }),
       onReveal: () =>
         attempt({
           title: "Couldn't show this folder",
           action: () => revealInFileManager({ path: folder.path }),
         }),
       onEditor,
-      onKeep: (days) =>
+      onKeep: ({ days }) =>
         attempt({
           title: "Couldn't keep this folder",
           action: () => keepStorageFolder({ path: folder.path, days }),
@@ -68,7 +52,7 @@ export const useWorktreeActionTarget = ({ folder, status, onRemove }: Params) =>
           title: "Couldn't update this folder",
           action: () => keepStorageFolder({ path: folder.path, days: null, isStopping: true }),
         }),
-      onRemove,
+      onRemove: ({ intent }) => onRemove(intent),
       onLearn: () => openGuideChapter({ id: 'words' }),
     },
   };

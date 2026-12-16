@@ -22,7 +22,7 @@ import {
   storySpies,
   stubStoryInvoke,
 } from '../../../store/storyHarness';
-import { modelStatusOf } from '../../../features/transcribe/testing/modelStatusOf';
+import { modelStatusOf } from '../../../shared/speechModel/testing/modelStatusOf';
 import { ToastProvider } from '../../../shared/components/Toast';
 import { AwayChipBridges } from '.';
 

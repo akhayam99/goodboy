@@ -11,7 +11,7 @@ import {
   type SessionId,
 } from '@goodboy/types';
 import { planPartOrder } from '../../../waves/planPartOrder';
-import { planPartRows } from '../planPartRows';
+import { planPartRows } from '../../../planPartRows';
 import { PlanPartWaves } from './index';
 
 const NOW = brandId<IsoDateTime>({ value: '2026-10-28T09:00:00.000Z' });

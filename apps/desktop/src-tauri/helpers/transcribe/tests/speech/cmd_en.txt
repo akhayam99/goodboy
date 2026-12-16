@@ -1,0 +1,3 @@
+open the calendar
+open the ledger-core session and show me the changes from today
+go to the notify-relay project, open the payments branch and then start the tests for the payments-api session

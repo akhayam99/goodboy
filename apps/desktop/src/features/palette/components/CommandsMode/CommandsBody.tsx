@@ -12,6 +12,7 @@ import {
 } from '../../commandList';
 import { levelListOf } from '../../levelListOf';
 import { ASK_KEYS, askEntries } from '../../sources/askEntries';
+import { useVoicePhraseOf } from '../../hooks/useVoicePhraseOf';
 import { useAppStore } from '../../../../store';
 import { readFrecency, recordPaletteUse } from '../../frecencyStorage';
 import { useBrowserEntries } from '../../hooks/useBrowserEntries';
@@ -32,6 +33,7 @@ import { CommandsList } from './CommandsList';
 import { EntryPreview } from './EntryPreview';
 import { PreviewHints } from './PreviewHints';
 import { sessionIdOfScope } from './sessionIdOfScope';
+import { askSessionIdOf } from './askSessionIdOf';
 import { useIsScopeLoaded } from './useIsScopeLoaded';
 import { useCommandVerbs } from './useCommandVerbs';
 import { useScopeInfo } from './useScopeInfo';
@@ -75,8 +77,7 @@ export const CommandsBody = ({
   const [confirming, setConfirming] = useState<PaletteEntry | null>(null);
 
   const scopeInfo = useScopeInfo(scope);
-  const scopeTarget: ObjectTarget | null =
-    scope === null || scope.kind === 'workspace' ? null : scope;
+  const scopeTarget = scope === null || scope.kind === 'workspace' ? null : scope;
   const scopeSessionId = sessionIdOfScope({ scope });
   const parentTarget = useMemo<ObjectTarget | null>(
     () =>
@@ -87,12 +88,7 @@ export const CommandsBody = ({
   );
   const entries = useCommandEntries();
   const needsYou = useNeedsYouEntries({ isScoped: scopeTarget !== null });
-  const askSessionId =
-    scopeTarget?.kind === 'session'
-      ? scopeTarget.sessionId
-      : parentTarget?.kind === 'session'
-        ? parentTarget.sessionId
-        : null;
+  const askSessionId = askSessionIdOf({ scopeTarget, parentTarget });
   const browser = useBrowserEntries({ query, scopeSessionId: askSessionId });
   const hasWorkspace = useAppStore((state) => state.currentWorkspaceId !== null);
   const isScopeLoaded = useIsScopeLoaded({ scopeSessionId });
@@ -163,10 +159,13 @@ export const CommandsBody = ({
     [askSessionId, browser.opens, hasWorkspace, query],
   );
 
+  const { voicePhraseOf, notice } = useVoicePhraseOf({ query, env, isTopLevel: level === null });
+
   const builtSections = useMemo(
     () =>
       level === null
         ? buildCommandList({
+            voicePhraseOf,
             query,
             entries: pool,
             scopeVerbs: sessionList,
@@ -203,6 +202,7 @@ export const CommandsBody = ({
       frecency,
       now,
       asks,
+      voicePhraseOf,
       activePalette,
       scope?.kind,
       allActions,
@@ -504,6 +504,7 @@ export const CommandsBody = ({
               selectedKey={selected?.item.key ?? null}
               isLoaded={isScopeLoaded}
               gateKey={scopeInfo?.key ?? 'workspace'}
+              notice={notice}
               noMatch={
                 isNoMatch
                   ? {

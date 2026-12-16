@@ -29,6 +29,7 @@ type Props = {
   readonly selectedKey: string | null;
   readonly isLoaded: boolean;
   readonly gateKey: string;
+  readonly notice: string | null;
   readonly noMatch: NoMatch | null;
   readonly optionId: (params: RowParams) => string;
   readonly onSelect: (params: RowParams) => void;
@@ -43,6 +44,7 @@ export const CommandsList = ({
   selectedKey,
   isLoaded,
   gateKey,
+  notice,
   noMatch,
   optionId,
   onSelect,
@@ -62,6 +64,15 @@ export const CommandsList = ({
         className="flex flex-col"
         style={{ paddingTop: PALETTE_LIST_TOP_PX, paddingBottom: PALETTE_LIST_BOTTOM_PX }}
       >
+        {notice === null ? null : (
+          <li
+            role="presentation"
+            data-palette-voice-unloaded=""
+            className="flex h-8 shrink-0 items-center px-default"
+          >
+            <p className="min-w-0 truncate text-meta text-faint-foreground">{notice}</p>
+          </li>
+        )}
         {noMatch === null ? null : (
           <li role="presentation" className="flex h-8 shrink-0 items-center px-default">
             <EmptyLine>Nothing matches “{noMatch.query}”.</EmptyLine>

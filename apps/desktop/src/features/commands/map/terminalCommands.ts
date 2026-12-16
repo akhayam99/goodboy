@@ -1,0 +1,18 @@
+import type { AnyVoiceCommand } from '../voiceCommand';
+import { SCRIPT_RUN } from './scriptRun';
+import { SCRIPT_STOP } from './scriptStop';
+import { TERMINAL_NEW_TAB } from './terminalNewTab';
+import { TERMINAL_OPEN } from './terminalOpen';
+import { TERMINAL_CLOSE_TAB } from './terminalCloseTab';
+import { TERMINAL_RENAME_TAB } from './terminalRenameTab';
+import { TERMINAL_SHOW_TAB } from './terminalShowTab';
+
+export const TERMINAL_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
+  TERMINAL_OPEN,
+  TERMINAL_NEW_TAB,
+  SCRIPT_RUN,
+  SCRIPT_STOP,
+  TERMINAL_SHOW_TAB,
+  TERMINAL_CLOSE_TAB,
+  TERMINAL_RENAME_TAB,
+];

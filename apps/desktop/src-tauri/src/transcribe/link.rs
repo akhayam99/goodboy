@@ -13,6 +13,7 @@ use crate::proc::engine_helper::{start_helper, HelperCommand, HelperProcess};
 
 pub(crate) const DECODE_TIMEOUT: Duration = Duration::from_secs(300);
 pub(crate) const LOAD_TIMEOUT: Duration = Duration::from_secs(120);
+pub(crate) const COMMAND_TIMEOUT: Duration = Duration::from_secs(20);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum LinkError {
@@ -29,6 +30,28 @@ pub(crate) struct Reply {
     pub utterances: Vec<WireUtterance>,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct CommandRequest {
+    pub samples: Vec<f32>,
+    pub language: String,
+    pub vocabulary: Vec<String>,
+    pub is_partial: bool,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct CommandReply {
+    pub text: String,
+    pub language: Option<String>,
+    pub language_probability: f32,
+}
+
+fn no_command() -> LinkError {
+    LinkError::Refused {
+        reason: FailureReason::Unsupported,
+        message: "this speech engine has no command mode".to_string(),
+    }
+}
+
 fn no_speakers() -> LinkError {
     LinkError::Refused {
         reason: FailureReason::Unsupported,
@@ -40,6 +63,10 @@ pub(crate) trait HelperLink: Send {
     fn load(&mut self, model_path: &Path) -> Result<(), LinkError>;
 
     fn transcribe(&mut self, window: &AudioWindow, language: &str) -> Result<Reply, LinkError>;
+
+    fn command(&mut self, _request: &CommandRequest) -> Result<CommandReply, LinkError> {
+        Err(no_command())
+    }
 
     fn load_speaker(&mut self, _model_path: &Path, _can_hear_room: bool) -> Result<(), LinkError> {
         Err(no_speakers())
@@ -229,6 +256,38 @@ impl HelperLink for ProcessLink {
             } => Ok(Reply {
                 language,
                 utterances,
+            }),
+            Response::Failed {
+                reason, message, ..
+            } => Err(LinkError::Refused { reason, message }),
+            _ => Err(LinkError::Gone(
+                "the speech engine answered out of turn".to_string(),
+            )),
+        }
+    }
+
+    fn command(&mut self, request: &CommandRequest) -> Result<CommandReply, LinkError> {
+        let wire = Request::Command {
+            id: self.take_id(),
+            language: request.language.clone(),
+            sample_count: request.samples.len() as u32,
+            vocabulary: request.vocabulary.clone(),
+            is_partial: request.is_partial,
+        };
+        match self.call(
+            &wire,
+            &request.samples,
+            self.decode_timeout.min(COMMAND_TIMEOUT),
+        )? {
+            Response::CommandText {
+                text,
+                language,
+                language_probability,
+                ..
+            } => Ok(CommandReply {
+                text,
+                language,
+                language_probability,
             }),
             Response::Failed {
                 reason, message, ..

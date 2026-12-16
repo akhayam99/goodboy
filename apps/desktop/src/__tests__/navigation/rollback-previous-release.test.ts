@@ -162,7 +162,7 @@ const CONNECTIONS_PAGES: ReadonlyArray<Extract<StudioPlace, { readonly kind: 'co
   { kind: 'connections' },
 ];
 
-const ONE_WAY_STUDIOS = ['calendar', 'yourList', 'calendarMeeting'] as const;
+const ONE_WAY_STUDIOS = ['calendar', 'yourList', 'calendarMeeting', 'voice'] as const;
 
 const STUDIOS_SAVED: ReadonlyArray<Row> = [
   ...PREVIOUS_BUILD_BLOBS.studios

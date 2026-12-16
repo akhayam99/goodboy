@@ -1,6 +1,6 @@
 import type { MeetingRecorderSnapshot } from '@goodboy/types';
 import { create } from 'zustand';
-import type { ModelStatus } from '../../transcribe/transcribeTypes';
+import type { ModelStatus } from '../../../shared/speechModel/transcribeTypes';
 
 type CallChipRecorderState = {
   readonly snapshot: MeetingRecorderSnapshot | null;

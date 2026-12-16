@@ -300,7 +300,7 @@ Turn a call into text on your own Mac, with a speech model that downloads once.
 
 - **The speech model**: Goodboy downloads the speech model once, in the background, the first time it starts after the install.
 - **The speech engine**: The engine runs on this Mac, in a separate process, so a crash in it never ends a recording.
-- **What it writes**: Your microphone and the call are decoded apart, in windows of 30 seconds.
+- **What it writes**: Your microphone and the call are decoded apart, in windows of up to 30 seconds.
 - **Who said what**: When a meeting ends, Goodboy can tell the voices on the call apart and label them Speaker A, Speaker B and so on.
 - **Where it works**: Transcription works on a Mac with Apple silicon.
 
@@ -317,6 +317,19 @@ Jot a todo, a note or a reminder from the top bar, and find it again on one page
 - **Reminders**: A reminder comes due once, at its time, in any workspace, even when you are looking at another one.
 
 [More on capture](docs/features/capture.md)
+
+<a id="the-voice-page"></a><a id="hold-to-talk"></a><a id="from-any-page"></a><a id="longer-phrases"></a><a id="follow-up-phrases"></a><a id="ask-a-question"></a><a id="confirm-and-undo"></a>
+
+## Voice control
+
+Say or type what you want done, check the steps, confirm and undo.
+
+- **The Voice page**: Voice sits after Calendar in the left column and in the Go menu.
+- **Hold to talk**: Hold ⌥ Space anywhere in the app.
+- **Ask a question**: Ask Goodboy about your work and it answers in one short card.
+- **Confirm and undo**: What I understood lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
+
+[More on voice control](docs/features/voice.md)
 
 <a id="report-a-bug"></a>
 

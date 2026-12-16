@@ -3,7 +3,7 @@ import type {
   ContextDrawerSection,
   ContextDrawerView,
 } from '../../../../store/slices/drawer/state';
-import { CONTEXT_SECTION_LABEL } from './contextSections';
+import { CONTEXT_SECTION_LABEL } from '../../contextSections';
 
 type Params = {
   readonly view: ContextDrawerView;

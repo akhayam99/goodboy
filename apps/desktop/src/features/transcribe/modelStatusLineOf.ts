@@ -1,5 +1,5 @@
 import { formatBytes } from '../../shared/utils/formatBytes';
-import type { ModelFailureKind, ModelStatus } from './transcribeTypes';
+import type { ModelFailureKind, ModelStatus } from '../../shared/speechModel/transcribeTypes';
 
 export type ModelLineVariant = 'settings' | 'meeting';
 

@@ -1,0 +1,76 @@
+import { sessionMountViews } from '../../../store/slices/project-mounts/mountRowModel';
+import { sessionById } from '../../../store/slices/sessions/sessionIndex';
+import { selectDisplayedMount } from '../../../store/slices/project-mounts/selectors';
+import type { AppStore } from '../../../store/store';
+import type { ObjectArgKind } from './objectArgKinds';
+import type { ScreenContext } from '../plan';
+import type { ResolvedValue } from '../resolvedArgs';
+import { sessionPullRequestsOf } from './sessionPullRequestsOf';
+import { thingValueOf } from '../answers/thingValueOf';
+import { exploreFilesOf } from '../map/exploreFilesOf';
+
+type Params = {
+  readonly kind: ObjectArgKind;
+  readonly state: AppStore;
+  readonly screen: ScreenContext;
+};
+
+export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | null => {
+  if (kind === 'terminalTab') {
+    return screen.terminalTabId ?? null;
+  }
+  if (kind === 'workspace') {
+    return state.currentWorkspaceId;
+  }
+  if (kind === 'file') {
+    return exploreFilesOf({ state }).find((found) => !found.entry.isDir)?.path ?? null;
+  }
+  const sessionId = screen.sessionId;
+  if (sessionId === null) {
+    return null;
+  }
+  if (kind === 'session') {
+    return sessionId;
+  }
+  if (kind === 'worktree') {
+    const path = selectDisplayedMount({ state, sessionId })?.worktreePath ?? null;
+    return path !== null && state.storageFolders.some((folder) => folder.path === path)
+      ? path
+      : null;
+  }
+  if (kind === 'reviewThread') {
+    const open = state.drawer;
+    return open?.kind === 'conversation' && open.sessionId === sessionId
+      ? open.payload.threadId
+      : null;
+  }
+  if (kind === 'thing') {
+    return thingValueOf({ kind: 'session', id: sessionId });
+  }
+  const session = sessionById(state.sessions, sessionId);
+  if (session === undefined) {
+    return null;
+  }
+  if (kind === 'mount') {
+    const views = sessionMountViews({ state, sessionId });
+    const activeId = state.sessionActiveMount[sessionId] ?? null;
+    const active = views.find((candidate) => candidate.id === activeId);
+    return active?.id ?? (views.length === 1 ? (views[0]?.id ?? null) : null);
+  }
+  if (kind === 'project') {
+    return session.activeProjectId ?? state.sessionActiveProject[sessionId] ?? null;
+  }
+  if (kind === 'branch') {
+    const mounts = state.sessionMounts[sessionId] ?? [];
+    const activeId = state.sessionActiveMount[sessionId] ?? null;
+    const mount = mounts.find((candidate) => candidate.id === activeId) ?? mounts[0];
+    return mount?.branch ?? state.sessionBranches[sessionId] ?? null;
+  }
+  if (kind === 'pullRequest') {
+    const prs = sessionPullRequestsOf({ state, sessionId });
+    const selected = state.sessionSelectedPrNumber[sessionId] ?? null;
+    const pr = prs.length === 1 ? prs[0] : prs.find((candidate) => candidate.number === selected);
+    return pr === undefined ? null : { repo: pr.repo, number: pr.number };
+  }
+  return null;
+};

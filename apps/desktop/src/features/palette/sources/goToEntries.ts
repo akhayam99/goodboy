@@ -41,7 +41,7 @@ const goToRowOf = ({ id, kind }: RowParams): PaletteEntry => {
   const shortcut = placeShortcutOf({ id }) ?? destination.shortcutId;
   return {
     key: destinationPaletteKeyOf({ id }),
-    label: destination.label,
+    label: destination.paletteLabel ?? destination.label,
     ...(destination.aliases.length > 0 && { secondary: destination.aliases }),
     kind,
     group: null,

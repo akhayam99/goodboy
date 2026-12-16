@@ -170,7 +170,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Places rail',
-        desc: 'The workspace mark, New session, then three groups: Home, Board, Tasks, Chat and Calendar; Workflows and Impact; Accounts, Settings and Help. An amber number on Board says sessions need you; a dot on the tools at the right edge says when a pinned port is down.',
+        desc: 'The workspace mark, New session, then three groups: Home, Board, Tasks, Chat, Calendar and Voice; Workflows and Impact; Accounts, Settings and Help. An amber number on Board says sessions need you; a dot on the tools at the right edge says when a pinned port is down.',
       },
       {
         term: 'Sessions',

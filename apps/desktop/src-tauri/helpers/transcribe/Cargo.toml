@@ -18,6 +18,14 @@ name = "spike"
 required-features = ["whisper"]
 
 [[example]]
+name = "measure_speech"
+required-features = ["whisper"]
+
+[[example]]
+name = "measure_command"
+required-features = ["whisper"]
+
+[[example]]
 name = "measure_speakers"
 required-features = ["speaker"]
 

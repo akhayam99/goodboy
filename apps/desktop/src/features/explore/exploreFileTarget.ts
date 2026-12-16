@@ -1,22 +1,8 @@
 import type { SessionId } from '@goodboy/types';
 import type { ExploreFileActionTarget } from '../actions/types';
 import type { ExploreEntry } from './explore';
+import { joinExplorePath } from './joinExplorePath';
 import type { ExploreOpenAction } from './openAction';
-
-type JoinParams = {
-  readonly root: string;
-  readonly relPath: string;
-};
-
-const joinExplorePath = ({ root, relPath }: JoinParams): string => {
-  if (relPath === '') {
-    return root;
-  }
-  if (root.endsWith('/') || root.endsWith('\\')) {
-    return `${root}${relPath}`;
-  }
-  return `${root}/${relPath}`;
-};
 
 type Params = {
   readonly sessionId: SessionId;

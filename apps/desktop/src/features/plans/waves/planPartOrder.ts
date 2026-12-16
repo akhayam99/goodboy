@@ -1,6 +1,6 @@
 import { hasWaveGroups, planClusterWaves, type ClusterOrderIssue } from '@goodboy/core/clusters';
 import type { ImplementationCluster } from '@goodboy/types';
-import type { PlanPartRow } from '../components/PlanParts/planPartRows';
+import type { PlanPartRow } from '../planPartRows';
 import { partNumbers } from './partNumbers';
 import { waveLabel } from './waveLabel';
 

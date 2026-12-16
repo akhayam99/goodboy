@@ -15,10 +15,9 @@ import {
   REVIEW_SOURCE_CAPABILITIES,
   REVIEW_SOURCE_LABEL,
 } from '@goodboy/core/review-source';
-import type { PrMergeMethod, PullRequestState, SessionId } from '@goodboy/types';
+import type { PrMergeMethod, SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { openWebAction } from '../openWebAction';
-import { selectActiveProjectPrs } from '../../../store/slices/github/activeProjectPrs';
 import { pullRequestViewOf } from '../../../store/slices/pull-request-view/pullRequestViewOf';
 import { branchGithubOf } from '../../../store/slices/github/branchGithubOf';
 import { lensPlace } from '../../../store/slices/navigation/canonicalLocation';
@@ -63,6 +62,7 @@ import {
   pullRequestViewerOf,
   type PullRequestFacts,
 } from './pullRequestFacts';
+import { numberedPullRequestOf } from './numberedPullRequestOf';
 import { writeAutoMerge } from './writeAutoMerge';
 import { writePullRequest } from './writePullRequest';
 import { VERBS } from '../../../shared/utils/verbs';
@@ -523,14 +523,6 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
   },
 ];
 
-const findPr = ({
-  prs,
-  number,
-}: {
-  readonly prs: ReadonlyArray<PullRequestState>;
-  readonly number: number;
-}): PullRequestState | null => prs.find((candidate) => candidate.number === number) ?? null;
-
 export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, PullRequestFacts> = {
   noun: 'pull request',
   facts: ({ state, target }) => {
@@ -545,12 +537,21 @@ export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, Pu
     const canonical = sessionPullRequestOf(requestParams);
     const host =
       canonical === null ? (target.host ?? 'github') : sessionPullRequestHostOf(requestParams);
-    const candidates = selectActiveProjectPrs({ state, sessionId: target.sessionId });
+    const repo = resolveSessionRepo({
+      state,
+      sessionId: target.sessionId,
+      ...(mountId === null ? {} : { mountId }),
+    });
     const pr =
       target.prNumber === null
         ? canonical
-        : (findPr({ prs: candidates, number: target.prNumber }) ??
-          (canonical?.number === target.prNumber ? canonical : null));
+        : (numberedPullRequestOf({
+            state,
+            sessionId: target.sessionId,
+            mountId,
+            repo,
+            number: target.prNumber,
+          }) ?? (canonical?.number === target.prNumber ? canonical : null));
     const detail =
       pr === null
         ? null
@@ -560,11 +561,6 @@ export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, Pu
               (view) => state.mountGithub[view.id]?.detail ?? null,
             ),
           ].find((candidate) => candidate !== null && candidate.prNumber === pr.number) ?? null);
-    const repo = resolveSessionRepo({
-      state,
-      sessionId: target.sessionId,
-      ...(mountId === null ? {} : { mountId }),
-    });
     const claim =
       pr === null || repo === null
         ? null

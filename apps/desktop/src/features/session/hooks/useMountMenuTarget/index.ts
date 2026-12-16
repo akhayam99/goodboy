@@ -5,7 +5,7 @@ import { findMountById } from '../../../../store/slices/project-mounts/findMount
 import type { MountActionTarget } from '../../../actions/types';
 import { useMountRemoteHostKind } from '../../../worktree/useMountRemoteHostKind';
 import { useWorktreeStatuses } from '../useWorktreeStatuses';
-import { worktreeStatusTargetsOf } from '../useWorktreeStatuses/targets';
+import { worktreeStatusTargetsOf } from '../../worktreeStatusTargetsOf';
 
 type Params = {
   readonly sessionId: SessionId;

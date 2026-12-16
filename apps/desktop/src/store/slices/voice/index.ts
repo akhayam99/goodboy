@@ -1,0 +1,52 @@
+import type { SliceDeps } from '../../slice-types';
+import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
+import { cancelPlan } from './cancelPlan';
+import { confirmStep } from './confirmStep';
+import { coordinateUtterance } from './coordinateUtterance';
+import { expireConfirm } from './expireConfirm';
+import { createHeardActions } from './heardActions';
+import { createLanguageActions } from './languageActions';
+import { loadVoiceHistory } from './loadVoiceHistory';
+import { pickCandidate } from './pickCandidate';
+import { refreshAnswer } from './refreshAnswer';
+import { createPlanPorts } from './planPorts';
+import { retryHistoryEntry } from './retryHistoryEntry';
+import { retryStep } from './retryStep';
+import { runControl } from './runControl';
+import { runNearest } from './runNearest';
+import { startPlan } from './startPlan';
+import { submitUtterance } from './submitUtterance';
+import { createThreadActions } from './threadActions';
+import { undoHistoryEntry } from './undoHistoryEntry';
+
+export const createVoiceSlice = ({ set, get }: SliceDeps) => {
+  const latest = createLatestOnly();
+  const planPorts = createPlanPorts();
+  const thread = createThreadActions({ set, get, latest });
+  return {
+    startPlan: startPlan({ set, get, latest, planPorts }),
+    submitUtterance: submitUtterance({
+      set,
+      get,
+      coordinate: coordinateUtterance({ set, get, latest }),
+    }),
+    confirmStep: confirmStep({ set, get, planPorts }),
+    cancelPlan: cancelPlan({ set, get, latest }),
+    pickCandidate: pickCandidate({ set, get, planPorts }),
+    retryStep: retryStep({ set, get, planPorts }),
+    refreshAnswer: refreshAnswer({ set, get, latest }),
+    undoHistoryEntry: undoHistoryEntry({ set, get }),
+    runControl: runControl({ set, get }),
+    expireConfirm: expireConfirm({ get }),
+    runNearest: runNearest({ set, get }),
+    retryHistoryEntry: retryHistoryEntry({ get }),
+    loadVoiceHistory: loadVoiceHistory({ set, get }),
+    ...createHeardActions({ set }),
+    ...createLanguageActions({ set, get }),
+    loadVoiceThread: thread.loadVoiceThread,
+    recordVoiceTurn: thread.recordVoiceTurn,
+    startVoiceTopic: thread.startVoiceTopic,
+    foldVoiceThread: thread.foldVoiceThread,
+  };
+};
+export { voiceInitialState } from './state';

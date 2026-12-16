@@ -30,7 +30,7 @@ import {
   sessionOf,
 } from '../../testing/sessionColumn';
 import { NEEDS_YOU_FEEDBACK_EVENT } from './needsYouFeedbackEvent';
-import { nextNeedsYou } from './nextNeedsYou';
+import { nextNeedsYou } from '../../nextNeedsYou';
 import { SessionSwitcher } from '.';
 
 let useAppStore: StoryStore;
