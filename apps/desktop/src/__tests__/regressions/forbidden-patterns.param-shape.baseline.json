@@ -747,7 +747,6 @@
     "apps/desktop/src/features/storage/components/StoragePage/ArtifactSection.tsx": 1,
     "apps/desktop/src/features/storage/components/StoragePage/OtherToolsSection.tsx": 1,
     "apps/desktop/src/features/storage/components/StoragePage/StorageScopePicker.tsx": 3,
-    "apps/desktop/src/features/storage/components/StoragePage/useWorktreeActionTarget.ts": 2,
     "apps/desktop/src/features/storage/components/StoragePage/WorktreeSection.tsx": 1,
     "apps/desktop/src/features/storage/groupStorageFolders.ts": 2,
     "apps/desktop/src/features/suggestions/eligibleThreads.ts": 2,

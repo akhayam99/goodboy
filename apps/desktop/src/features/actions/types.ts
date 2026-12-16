@@ -40,7 +40,6 @@ import type { CheckRunFacts } from './kinds/checkRun';
 import type { FixRunFacts } from './kinds/fixRun';
 import type { DecisionFacts } from './kinds/decision';
 import type { WorkspaceFacts } from './kinds/workspace';
-import type { IssueCandidateFacts } from './kinds/issueCandidate';
 import type { ItemFacts } from './kinds/item';
 import type { AppStore } from '../../store/store';
 import type { ShowToast } from '../../shared/components/Toast';
@@ -492,11 +491,6 @@ export type WorkspaceActionTarget = {
   readonly facts: WorkspaceFacts;
 };
 
-export type IssueCandidateActionTarget = {
-  readonly kind: 'issueCandidate';
-  readonly facts: IssueCandidateFacts;
-};
-
 export type ItemActionTarget = {
   readonly kind: 'item';
   readonly facts: ItemFacts;
@@ -634,7 +628,6 @@ export type ObjectTarget =
   | FixRunActionTarget
   | DecisionActionTarget
   | WorkspaceActionTarget
-  | IssueCandidateActionTarget
   | ItemActionTarget
   | ReviewActionTarget
   | ReviewCommentActionTarget
