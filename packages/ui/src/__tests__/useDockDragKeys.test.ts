@@ -17,7 +17,7 @@ const zoneOf = (id: string): DockDropZone => ({
   rect: { x: 0, y: 0, width: 1, height: 1 },
   slot: null,
   label: 'Place left',
-  layout: { columns: [], groups: {} },
+  layout: { columns: [[id]], groups: {} },
   swap: null,
 });
 
@@ -34,6 +34,7 @@ const viewOf = (hoverId: string | null): DockDragView => ({
   names: {},
   ghost: null,
   isSwap: false,
+  isKeyboard: false,
   position: null,
   status: '',
 });

@@ -9,6 +9,7 @@ import {
 import { cn } from '../cn';
 import { DockCellContext } from '../dockCellContext';
 import { DockDragContext } from '../dockDragContext';
+import { dockFootHeightOf } from '../dockFootHeightOf';
 import { DOCK_BOTTOM_HEIGHT_PX } from '../dockGridCap';
 import type { DockBottomSpec } from '../dockGridSpec';
 import { SHELL_GUTTER_PX } from '../frameGeometry';
@@ -28,19 +29,6 @@ type Props = {
 
 type FocusParams = {
   readonly key: string;
-};
-
-type ClampParams = {
-  readonly value: number;
-  readonly room: number | null;
-};
-
-const heightClampOf = ({ value, room }: ClampParams): number => {
-  const max =
-    room === null
-      ? Number.POSITIVE_INFINITY
-      : Math.max(DOCK_BOTTOM_HEIGHT_PX.min, room - DOCK_BOTTOM_HEIGHT_PX.pageMin - SHELL_GUTTER_PX);
-  return Math.round(Math.max(DOCK_BOTTOM_HEIGHT_PX.min, Math.min(max, value)));
 };
 
 export const DockBottom = ({
@@ -80,7 +68,7 @@ export const DockBottom = ({
   const previewIndex = isPreview && hovered.target.at === 'bottom' ? hovered.target.index : null;
   const count = spec.cells.length;
   const isShown = count > 0 || previewIndex !== null;
-  const height = heightClampOf({ value: spec.height ?? DOCK_BOTTOM_HEIGHT_PX.fallback, room });
+  const height = dockFootHeightOf({ value: spec.height ?? DOCK_BOTTOM_HEIGHT_PX.fallback, room });
   const slots: ReadonlyArray<string | null> =
     previewIndex === null
       ? spec.cells.map((candidate) => candidate.key)
@@ -111,7 +99,7 @@ export const DockBottom = ({
             side="bottom"
             value={height}
             min={DOCK_BOTTOM_HEIGHT_PX.min}
-            max={heightClampOf({
+            max={dockFootHeightOf({
               value: Number.POSITIVE_INFINITY,
               room: room ?? window.innerHeight,
             })}
@@ -121,7 +109,7 @@ export const DockBottom = ({
               wrapRef.current?.style.setProperty('height', `${size + SHELL_GUTTER_PX}px`);
             }}
             onCommit={(size) => {
-              spec.onResize?.({ height: heightClampOf({ value: size, room }) });
+              spec.onResize?.({ height: dockFootHeightOf({ value: size, room }) });
             }}
             onReset={() => spec.onResize?.({ height: DOCK_BOTTOM_HEIGHT_PX.fallback })}
           />
@@ -134,7 +122,7 @@ export const DockBottom = ({
               <div
                 key="preview"
                 data-dock-foot-ghost=""
-                className="min-w-0 flex-1 rounded-frame border border-dashed border-primary-edge bg-primary-wash motion-safe:transition-[flex-grow] motion-safe:duration-quick"
+                className="drop-landing min-w-0 flex-1 motion-safe:transition-[flex-grow] motion-safe:duration-quick"
               />
             );
           }

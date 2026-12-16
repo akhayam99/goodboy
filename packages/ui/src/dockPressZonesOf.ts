@@ -6,6 +6,7 @@ import {
   type DockRect,
 } from './dockDropZonesOf';
 import { dockFoldedByPaneOf } from './dockFoldedByPaneOf';
+import { dockFoldsAddedOf } from './dockFoldsAddedOf';
 import { dockFoldedOf } from './dockGhostOf';
 import type { DockGridColumnBox } from './dockGridColumnBox';
 import { dockFootOf } from './dockFootOf';
@@ -14,6 +15,8 @@ import { dockIsPresentIn } from './dockIsPresentIn';
 import type { DockGroups } from './dockLayoutAfterMove';
 import { dockOpenZoneOf } from './dockOpenZoneOf';
 import { dockPaneRectOf } from './dockPaneRectOf';
+import type { DockStageSource } from './dockStageSpot';
+import { dockStageZonesOf } from './dockStageZonesOf';
 import { dockPaneElementsOf, type DockPress } from './dockPressOf';
 import { dockRectOf } from './dockRectOf';
 
@@ -28,6 +31,7 @@ type Params = {
   readonly boxes: ReadonlyArray<DockGridColumnBox>;
   readonly canDrop: (params: CanDropParams) => boolean;
   readonly boxesOf: (params: CanDropParams) => ReadonlyArray<DockGridColumnBox> | null;
+  readonly stage?: DockStageSource | null;
 };
 
 type PressZones = {
@@ -46,7 +50,9 @@ export const dockPressZonesOf = ({
   boxes,
   canDrop,
   boxesOf,
+  stage = null,
 }: Params): PressZones => {
+  const was = dockFoldedOf({ boxes, groups });
   const isOpenIntake = press.intake?.isOpen === true;
   const shared = {
     dragKey: press.key,
@@ -68,16 +74,27 @@ export const dockPressZonesOf = ({
             rect: dockRectOf({ element }),
           })),
           dock: dockRectOf({ element: grid }),
-          folded: dockFoldedByPaneOf({ folded: dockFoldedOf({ boxes, groups }) }),
+          folded: dockFoldedByPaneOf({ folded: was }),
         }).filter((zone) => {
           const after = boxesOf(zone.layout);
-          return after === null || dockBoxShapeOf({ boxes: after }) !== dockBoxShapeOf({ boxes });
+          return (
+            after === null ||
+            (dockBoxShapeOf({ boxes: after }) !== dockBoxShapeOf({ boxes }) &&
+              dockFoldsAddedOf({ was, boxes: after, groups: zone.layout.groups }).length === 0)
+          );
         });
   const foot = dockFootOf({ root, height: bottomHeight });
   const atFoot =
     foot === null || isOpenIntake
       ? []
       : dockFootZonesOf({ shared, foot, hasDock: grid !== null && boxes.length > 0 });
+  const atStage =
+    stage === null || isOpenIntake
+      ? []
+      : dockStageZonesOf({
+          spots: stage.spotsOf({ key: press.key }),
+          layout: { columns, groups, bottom },
+        });
   const dock = grid === null ? null : dockRectOf({ element: grid });
   return {
     zones:
@@ -90,7 +107,7 @@ export const dockPressZonesOf = ({
               layout: shared,
             }),
           ]
-        : [...inDock, ...atFoot],
+        : [...inDock, ...atFoot, ...atStage],
     dock,
   };
 };

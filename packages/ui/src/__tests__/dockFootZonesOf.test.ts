@@ -14,7 +14,7 @@ const shared = (overrides: Partial<DockZoneShared> = {}): DockZoneShared => ({
   ...overrides,
 });
 
-const EMPTY: DockFoot = { page: PAGE, region: null, cells: [], height: 280 };
+const EMPTY: DockFoot = { page: PAGE, region: null, cells: [], height: 280, stageCells: 1 };
 
 const REGION = { x: 0, y: 420, width: 800, height: 280 };
 
@@ -23,6 +23,7 @@ const ONE: DockFoot = {
   region: REGION,
   cells: [{ key: 'browser', rect: REGION }],
   height: 280,
+  stageCells: 1,
 };
 
 const TWO: DockFoot = {
@@ -33,6 +34,7 @@ const TWO: DockFoot = {
     { key: 'ask', rect: { ...REGION, x: 400, width: 400 } },
   ],
   height: 280,
+  stageCells: 1,
 };
 
 const targetsOf = (zones: ReturnType<typeof dockFootZonesOf>) => zones.map((zone) => zone.target);
@@ -43,6 +45,19 @@ describe('the page foot as a drop target', () => {
 
     expect(targetsOf(zones)).toEqual([{ at: 'bottom', index: 0 }]);
     expect(zones[0]?.slot?.y).toBeGreaterThan(PAGE.height / 2);
+  });
+
+  it('draws a bar as long as the stage when two sessions are on it, and none with one', () => {
+    const several = dockFootZonesOf({
+      shared: shared(),
+      foot: { ...EMPTY, stageCells: 2 },
+      hasDock: true,
+    });
+    const single = dockFootZonesOf({ shared: shared(), foot: EMPTY, hasDock: true });
+
+    expect(several[0]?.bar?.width).toBe(PAGE.width - 24);
+    expect(several[0]?.bar?.height).toBe(3);
+    expect(single[0]?.bar ?? null).toBeNull();
   });
 
   it('offers none when the page is too short to share', () => {

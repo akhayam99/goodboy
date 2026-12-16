@@ -78,16 +78,19 @@ describe('the landings offered while a panel is dragged', () => {
     expect(zones.some((zone) => zone.id === 'merge:browser')).toBe(false);
   });
 
-  it('offers no sideways card on a tab torn out of a cell that is already at the edge', () => {
-    const zones = zonesOf({
-      columns: [['terminal'], ['browser']],
-      groups: { browser: ['browser', 'scripts'] },
+  it('offers no sideways band on a tab torn out of a cell that fills the dock edge', () => {
+    const zones = dockDropZonesOf({
       dragKey: 'scripts',
       unit: 'panel',
+      columns: [['terminal'], ['browser']],
+      groups: { browser: ['browser', 'scripts'] },
+      panes: PANES.slice(0, 2),
+      dock: { x: 0, y: 0, width: 812, height: 600 },
+      canDrop: () => true,
     });
 
     expect(idsOf(zones)).toContain('dock-right');
-    expect(idsOf(zones)).not.toContain('after:browser');
+    expect(idsOf(zones)).not.toContain('right:browser');
   });
 
   it('offers a sideways card on the own cell of a tab when it sits in a middle column', () => {
@@ -98,7 +101,7 @@ describe('the landings offered while a panel is dragged', () => {
       unit: 'panel',
     });
 
-    expect(idsOf(zones)).toEqual(expect.arrayContaining(['before:browser', 'after:browser']));
+    expect(idsOf(zones)).toEqual(expect.arrayContaining(['left:browser', 'right:browser']));
   });
 
   it('merges a panel into a cell and swaps it with the Option key', () => {
@@ -142,6 +145,26 @@ describe('the landings offered while a panel is dragged', () => {
   });
 });
 
+describe('the zones for a rail button or a card that is not open yet', () => {
+  it('uses the same five zones on a panel', () => {
+    const zones = dockDropZonesOf({
+      dragKey: 'scripts',
+      unit: 'cell',
+      columns: [['terminal'], ['browser']],
+      groups: {},
+      panes: PANES.slice(0, 2),
+      dock: { x: 0, y: 0, width: 812, height: 600 },
+      canDrop: () => true,
+      isIncoming: true,
+    });
+    const onBrowser = zones.filter((zone) => zone.paneKey === 'browser').map((zone) => zone.id);
+
+    expect(onBrowser).toEqual(
+      expect.arrayContaining(['left:browser', 'merge:browser', 'above:browser', 'below:browser']),
+    );
+  });
+});
+
 describe('the hit areas of a panel', () => {
   const pointsOf = (): ReadonlyArray<readonly [number, number]> =>
     Array.from({ length: 60 }, (_, row) => row * 10 + 5).flatMap((y) =>
@@ -156,24 +179,31 @@ describe('the hit areas of a panel', () => {
     expect(gaps).toEqual([]);
   });
 
-  it('make the upper half a tab and the lower half a stack', () => {
+  it('makes the head and the centre a tab, and each edge band a split', () => {
     const zones = zonesOf({ columns: THREE, dragKey: 'monitoring' });
 
     expect(dockZoneAt({ zones, x: 200, y: 20 })?.id).toBe('merge:terminal');
-    expect(dockZoneAt({ zones, x: 200, y: 290 })?.id).toBe('merge:terminal');
-    expect(dockZoneAt({ zones, x: 200, y: 310 })?.id).toBe('below:terminal');
+    expect(dockZoneAt({ zones, x: 200, y: 300 })?.id).toBe('merge:terminal');
+    expect(dockZoneAt({ zones, x: 200, y: 90 })?.id).toBe('above:terminal');
     expect(dockZoneAt({ zones, x: 200, y: 590 })?.id).toBe('below:terminal');
+    expect(dockZoneAt({ zones, x: 380, y: 300 })?.id).toBe('right:terminal');
   });
 
-  it('stacks above a panel from a card under its head, so the head still merges', () => {
+  it('keeps the head a tab even over the corner of a side band', () => {
+    const zones = zonesOf({ columns: THREE, dragKey: 'monitoring' });
+
+    expect(dockZoneAt({ zones, x: 380, y: 20 })?.id).toBe('merge:terminal');
+  });
+
+  it('sizes each edge band at a quarter of the side, between 56 and 160 px', () => {
     const zones = zonesOf({ columns: THREE, dragKey: 'monitoring' });
     const above = zones.find((zone) => zone.id === 'above:terminal');
+    const right = zones.find((zone) => zone.id === 'right:terminal');
 
     expect(above?.layout.columns).toEqual([['monitoring', 'terminal'], ['browser']]);
     expect(above?.label).toBe('Place above');
-    expect(above?.rect).toEqual({ x: 140, y: 64, width: 120, height: 56 });
-    expect(dockZoneAt({ zones, x: 200, y: 90 })?.id).toBe('above:terminal');
-    expect(dockZoneAt({ zones, x: 200, y: 20 })?.id).toBe('merge:terminal');
+    expect(above?.rect).toEqual({ x: 100, y: 40, width: 200, height: 140 });
+    expect(right?.rect).toEqual({ x: 300, y: 40, width: 100, height: 560 });
   });
 
   it('offers no card above where the layout cannot hold the stack', () => {

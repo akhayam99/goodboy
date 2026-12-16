@@ -1,0 +1,25 @@
+import type { DockStageSource } from '@goodboy/ui';
+import { useAppStore } from '../../../../store';
+import { selectStageTree } from '../../../../shared/navigation/selectStageTree';
+import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
+import { stageGuestCellsOf } from './stageGuestCellsOf';
+import { stageGuestNameOf } from './stageGuestNameOf';
+import { stageGuestSpotsOf } from './stageGuestSpotsOf';
+
+export const STAGE_GUEST_SOURCE: DockStageSource = {
+  spotsOf: ({ key }) => {
+    const surfaces = document.querySelector('[data-stage-surfaces]');
+    if (surfaces === null) {
+      return [];
+    }
+    const state = useAppStore.getState();
+    const box = surfaces.getBoundingClientRect();
+    return stageGuestSpotsOf({
+      tree: selectStageTree({ state }),
+      key,
+      cells: stageGuestCellsOf({ root: surfaces }),
+      stage: { x: box.x, y: box.y, width: box.width, height: box.height },
+      nameOf: ({ id }) => stageGuestNameOf({ id, session: sessionById(state.sessions, id) }),
+    });
+  },
+};

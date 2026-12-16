@@ -2,7 +2,6 @@ import {
   paneFitOf,
   paneFitSentenceOf,
   paneInsertBeside,
-  paneInsertToolBeside,
   paneLeavesOf,
   paneNeighbourOf,
   paneRemove,
@@ -17,13 +16,8 @@ import {
 } from '@goodboy/ui';
 import type { StageChange } from './changeShellStage';
 import type { StageRefusal } from './stageRefusal';
-import { stageGuestKeyOf } from './stageGuestKeyOf';
-import {
-  STAGE_ALREADY_HERE,
-  STAGE_NOT_GUEST,
-  STAGE_NOT_HERE,
-  STAGE_TOOL_NOT_HERE,
-} from './stageRefusals';
+import { stageToolTreeOf } from './stageToolTreeOf';
+import { STAGE_ALREADY_HERE, STAGE_NOT_HERE, STAGE_TOOL_NOT_HERE } from './stageRefusals';
 import type { StageRoom } from './types';
 
 const BIG_PX = 100000;
@@ -43,9 +37,6 @@ type LeafParams = {
 
 const hasLeaf = ({ tree, id }: LeafParams): boolean =>
   paneLeavesOf({ tree }).some((leaf) => leaf.id === id);
-
-const hasAnchor = ({ tree, id }: LeafParams): boolean =>
-  hasLeaf({ tree, id }) || paneToolsOf({ tree }).some((tool) => tool.key === id);
 
 const besideChange =
   ({ anchorId, sessionId, side, room, refusal }: BesideParams): StageChange =>
@@ -175,30 +166,12 @@ type ToolBesideParams = {
 const toolBesideChange =
   ({ anchorId, key, side, room, refusal }: ToolBesideParams): StageChange =>
   ({ tree: current }) => {
-    if (!stageGuestKeyOf({ key })) {
-      refusal.sentence = STAGE_NOT_GUEST;
+    const result = stageToolTreeOf({ tree: current, key, anchorId, side, room });
+    if (result.tree === null) {
+      refusal.sentence = result.sentence;
       return undefined;
     }
-    if (current === null || anchorId === key) {
-      refusal.sentence = STAGE_NOT_HERE;
-      return undefined;
-    }
-    const without = paneRemoveTool({ tree: current, key });
-    if (without === null || !hasAnchor({ tree: without, id: anchorId })) {
-      refusal.sentence = STAGE_NOT_HERE;
-      return undefined;
-    }
-    const next = paneInsertToolBeside({ tree: without, anchorId, key, side });
-    const fit = paneFitOf({
-      tree: next,
-      width: room?.width ?? BIG_PX,
-      height: room?.height ?? BIG_PX,
-    });
-    if (fit !== 'fits') {
-      refusal.sentence = paneFitSentenceOf({ fit });
-      return undefined;
-    }
-    return next;
+    return result.tree;
   };
 
 type ToolOutParams = {

@@ -47,10 +47,14 @@ beforeEach(async () => {
     db,
     workspace: buildStoryWorkspace({ id: HARBORLINE, name: 'Harborline', slug: 'harborline' }),
   });
-  for (const id of [LEDGER, NOTIFY]) {
-    await insertSession(db, buildStorySession({ id, workspaceId: HARBORLINE, goal: id }));
+  const sessions = [LEDGER, NOTIFY].map((id) =>
+    buildStorySession({ id, workspaceId: HARBORLINE, goal: id }),
+  );
+  for (const session of sessions) {
+    await insertSession(db, session);
   }
   useAppStore.setState({
+    sessions,
     shellStage: {},
     shellStageNotice: {},
     undoStack: [],
@@ -312,5 +316,41 @@ describe('the saved stage across builds', () => {
       },
     });
     expect(parseShellStage({ raw: twice })).toBeNull();
+  });
+});
+
+describe('a tool left on the stage after its sessions are gone', () => {
+  it('goes back to the dock when the stage closes', async () => {
+    await placeBrowser();
+    expect(stagedKeys()).toEqual(['browser']);
+
+    const outcome = await useAppStore.getState().closeStageCell({
+      workspaceId: HARBORLINE,
+      sessionId: NOTIFY,
+      title: 'Notify relay',
+    });
+
+    expect(outcome.isDone).toBe(true);
+    expect(toolKeysOnStage()).toEqual([]);
+    expect(stagedKeys()).toEqual([]);
+    expect(
+      useAppStore
+        .getState()
+        .drawerGrid.columns.flat()
+        .map((panel) => panel.kind),
+    ).toContain('browser');
+  });
+
+  it('keeps the tool in the dock record while the stage still holds it', async () => {
+    await placeBrowser();
+
+    await useAppStore.getState().resizeStage({
+      workspaceId: HARBORLINE,
+      path: [],
+      weights: [0.4, 0.2, 0.4],
+    });
+
+    expect(stagedKeys()).toEqual(['browser']);
+    expect(toolKeysOnStage()).toEqual(['browser']);
   });
 });

@@ -108,7 +108,12 @@ const tearOutOf = ({ columns, groups, key, target, lead }: TearParams): DockLayo
   const group = groups[lead] ?? [];
   const remaining = group.filter((candidate) => candidate !== key);
   const nextLead = key === lead ? remaining[0] : lead;
-  if (nextLead === undefined || target.at === 'swap' || target.at === 'bottom') {
+  if (
+    nextLead === undefined ||
+    target.at === 'swap' ||
+    target.at === 'bottom' ||
+    target.at === 'stage'
+  ) {
     return null;
   }
   const relead = ({ at }: AtParams): string => (key === lead && at === lead ? nextLead : at);

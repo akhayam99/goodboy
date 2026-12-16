@@ -19,7 +19,8 @@ import { focusShellPanel } from '../../../shared/shellFocus/focusShellPanel';
 import { resizeShellColumn } from '../../../shared/shellFocus/resizeShellColumn';
 import { splitShellColumn } from '../../../shared/shellFocus/splitShellColumn';
 import { closeShellPanel } from '../../../shared/shellFocus/closeShellPanel';
-import { moveShellPanel } from '../../../shared/shellFocus/moveShellPanel';
+import { STAGE_GUEST_SOURCE } from '../../components/MainRegion/stage/stageGuestSource';
+import { moveDockOrStage } from './moveDockOrStage';
 import { maximizeShellPanel } from '../../../shared/shellFocus/maximizeShellPanel';
 import { restoreShellPanel } from '../../../shared/shellFocus/restoreShellPanel';
 import { selectIsPageYielded } from '../../../shared/navigation/selectIsPageYielded';
@@ -229,7 +230,8 @@ export const useShellRight = ({}: Params): ShellRight => {
       onClose: closeShellPanel,
       onResize: resizeShellColumn,
       onSplit: splitShellColumn,
-      onMove: moveShellPanel,
+      onMove: moveDockOrStage,
+      stage: STAGE_GUEST_SOURCE,
       onMaximize: maximizeShellPanel,
       onRestore: restoreShellPanel,
       onFold: ({ opened, folds }) =>

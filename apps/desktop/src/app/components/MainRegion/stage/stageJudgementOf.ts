@@ -6,6 +6,7 @@ import {
   type PaneNode,
   type PaneZone,
 } from '@goodboy/ui';
+import { treesAreEqual } from '../../../../store/slices/shellStage/treesAreEqual';
 import { stageEdgeTreeOf } from './stageEdgeTreeOf';
 import { stageSideNameOf } from './stageSideNameOf';
 
@@ -51,6 +52,9 @@ export const stageJudgementOf = ({
     side: zone.side,
   });
   if (next === null) {
+    return { isAllowed: false, sentence: 'That session is already open here.' };
+  }
+  if (tree !== null && treesAreEqual({ first: tree, second: next })) {
     return { isAllowed: false, sentence: 'That session is already open here.' };
   }
   const fit = paneFitOf({ tree: next, width, height });

@@ -361,7 +361,23 @@ tool. Moving a tool to or from the stage writes the tree first, then the grid, a
 tree back as it was when the grid write fails; one Undo reverts both (`placeToolOnStage`,
 `returnToolFromStage`, `createStageToolMove`). `StageSurfaces` draws a guest as a sibling in the
 same flat list (`StageToolCell`, the dock cell inside `DockCellContext`, like the foot), so it
-stays mounted while it moves and resizes. Dragging onto the stage as a guest comes later.
+stays mounted while it moves and resizes. When the stage closes or loses the guest, the key
+leaves `stage` and the tool goes back to the dock (`createGuestRelease`).
+
+A Terminal or Browser dragged from the dock gets three kinds of target on a stage of two sessions or
+more: the gap between two cells (the magnet wins), the left edge of the stage, and the foot of one
+cell, a bar as long as that cell. The foot of the whole page stays the dock's foot, with a bar as
+long as the stage when two sessions show, so the two feet read apart by length. The right edge of the
+stage stays the dock column. The stage builds the targets with the same marks as a session drag
+(`paneMarksOf` fed by `stageToolTreeOf`, the function the drop runs), so a bar is drawn only if the
+drop commits that landing (`stageGuestSpotsOf`, `every-guest-target-commits.test.tsx`). The chip says
+the result: "Between Ledger core and Notify relay", "Left of Ledger core", "Under Ledger core". A
+target that would put the tool in a nested split instead of at the edge it names is not drawn.
+A guest on the stage has a drag grip like a dock panel (`useStageGuestDrag`, an intake of the dock,
+so every dock zone and every stage target shows with the same marks). Dropping it on a stage target
+moves it on the stage; dropping it on a dock target first returns it (`returnToolFromStage`), then
+moves it (`dropStageGuest`). If the second step fails the tool stays in the dock, where it was
+returned, and the failure shows.
 
 Every session surface is a sibling in one flat list keyed by session id
 (`StageSurfaces`), placed by the rectangle `paneRectsOf` gives it, with the
@@ -378,16 +394,32 @@ drops the outer sheet's fill, frame and shadow while it is inside. A single
 session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx`).
 
 - Limits: 400 px wide and 320 px high at least per cell, three in a row, two in a
-  column, four sessions in all, and two guests on top. A drop that breaks a limit is refused
-  with a sentence.
+  column, four sessions in all, and two guests on top. A drop that breaks a limit is not offered.
 - Focus is `currentSessionId`: the focused cell is the leaf with that id. Tools
   (Terminal, Browser, Scripts, Ports, Ask) stay global edges and follow it, except a
   Terminal or Browser placed among the sessions as a guest.
-- Ways to open a session beside: drag a sidebar row, a Board card or a list row to
-  an edge of a cell (the middle is refused, the head of a cell swaps); **Open
+- Ways to open a session beside: drag a sidebar row, a Board card or a list row onto
+  a cell; **Open
   beside** in the palette (`⌥↵`) and in every session menu; Option-click on a
   sidebar row. **Move left, right, to the top, to the bottom**, **Maximize** and
   **Close pane** are session actions too.
+- A drag shows only targets that commit. Each cell has five zones: four edge
+  bands (a quarter of the cell, 56 to 160 px) that split it, and the middle. The
+  gap between two cells is one target for both of them, a magnet of the gap plus
+  20 px each side that wins over the cell zones, so the right edge of one cell and
+  the left edge of the next are never two bars for one result. The middle shows a
+  row from the sidebar in place of the session in that cell, with Undo, and swaps
+  a cell that is already on the stage. A zone that would break a limit, or leave
+  the layout as it is, is not drawn and says why in the chip when the pointer is on it.
+- Only near targets are drawn: the bars of the cell under the pointer and the gaps
+  within 160 px, four at most, plus the landing. When three or fewer targets are
+  valid in the whole window, all of them show from the lift, and a keyboard lift
+  shows all. Zones are measured at the lift and the zone under the pointer holds
+  for 8 px before it changes.
+- A drag ends with nothing written on Esc, a blur, a hidden window, a lost pointer capture,
+  a second pointer or a release outside the window (`onDragCancel` in `usePaneDrag`). A
+  resize, a closed cell or a changed stage freezes the targets again, and a dragged session
+  that closed ends the drag.
 - Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell and move the keyboard
   with it; `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
   restores, while the page and not a tool has the focus (`isStageFocused`).
