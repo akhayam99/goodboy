@@ -1,3 +1,4 @@
+import { sessionMountViews } from '../../../store/slices/project-mounts/mountRowModel';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { selectDisplayedMount } from '../../../store/slices/project-mounts/selectors';
 import type { AppStore } from '../../../store/store';
@@ -42,6 +43,12 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
   const session = sessionById(state.sessions, sessionId);
   if (session === undefined) {
     return null;
+  }
+  if (kind === 'mount') {
+    const views = sessionMountViews({ state, sessionId });
+    const activeId = state.sessionActiveMount[sessionId] ?? null;
+    const active = views.find((candidate) => candidate.id === activeId);
+    return active?.id ?? (views.length === 1 ? (views[0]?.id ?? null) : null);
   }
   if (kind === 'project') {
     return session.activeProjectId ?? state.sessionActiveProject[sessionId] ?? null;
