@@ -167,6 +167,7 @@ describe('every command of the map', () => {
         'voice',
         'pullRequests',
         'reviews',
+        'changes',
       ]),
     );
   });

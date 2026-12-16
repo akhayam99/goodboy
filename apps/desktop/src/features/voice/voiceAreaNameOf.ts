@@ -7,6 +7,7 @@ const AREA_NAMES: Readonly<Record<string, string>> = {
   lead: 'Lead',
   pullRequests: 'Branches and PRs',
   reviews: 'Reviews',
+  changes: 'Changes',
   terminal: 'Terminal',
   look: 'Look',
   navigation: 'Navigation',

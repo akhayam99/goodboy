@@ -1,4 +1,5 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { DIFF_COMMANDS } from './diffCommands';
 import { LEAD_COMMANDS } from './leadCommands';
 import { LOOK_COMMANDS } from './lookCommands';
 import { NAVIGATION_COMMANDS } from './navigationCommands';
@@ -17,4 +18,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...VOICE_COMMANDS,
   ...PULL_REQUEST_COMMANDS,
   ...REVIEW_COMMANDS,
+  ...DIFF_COMMANDS,
 ];

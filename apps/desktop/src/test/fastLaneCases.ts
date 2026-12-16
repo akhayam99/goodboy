@@ -324,6 +324,9 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
   },
   { id: 'rev-04', said: 'invia la review', commandId: 'writeReview.submit' },
   { id: 'rev-05', said: 'rispondi al commento', commandId: 'reviewComment.reply' },
+  { id: 'chg-01', said: 'pusha il branch', commandId: 'diff.push' },
+  { id: 'chg-02', said: 'rebase the branch', commandId: 'diff.rebase' },
+  { id: 'chg-03', said: 'annulla il rebase', commandId: 'diff.abortRebase' },
 ];
 
 export const COORDINATOR_PHRASES: ReadonlyArray<string> = [
@@ -337,6 +340,6 @@ export const COORDINATOR_PHRASES: ReadonlyArray<string> = [
   'merge it',
   'say that again',
   'mark everything as read',
-  'pusha il branch',
+  'pusha il branch e apri la PR',
   'archivia tutto quello che è in done',
 ];
