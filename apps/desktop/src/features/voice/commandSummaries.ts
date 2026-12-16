@@ -5,7 +5,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'nav.forward': 'Go forward to the next page in navigation history after going back.',
   'session.lens': 'Open a tab of a session such as review, context, changes or pull request.',
   'settings.open': 'Open the settings page, optionally on a named section such as models.',
-  'palette.open': 'Open the command palette to search or run anything.',
+  'palette.open': 'Open Search or run to find or run anything.',
   'search.run': 'Search the app or the code for the spoken text.',
   'nav.up': 'Go up one level to the parent page of the current one.',
   'workspace.open': 'Switch to another workspace by name.',
@@ -21,13 +21,13 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Open a session by its name on its default tab; never an issue key such as NW-42.',
   'session.rename': 'Change the title of a session.',
   'session.archive':
-    'Archive a session that is not archived yet, asking first when agents are running.',
+    "Archive a session that isn't archived yet, asking first when agents are running.",
   'session.setLimit': 'Set the spending limit of a session in dollars.',
   'session.clearLimit': 'Remove the spending limit of a session.',
   'session.ask': 'Ask a question about a session and get an answer from Ask, sent to a model.',
   'session.writeFromWork':
     'Write the session title and goal from its linked issues; offered only with linked work.',
-  'session.pin': 'Pin a session to the top of the sidebar when it is not pinned.',
+  'session.pin': "Pin a session to the top of the sidebar when it isn't pinned.",
   'session.unpin': 'Remove the pin from a pinned session.',
   'session.restore': 'Bring an archived session back from the archive.',
   'session.delete': 'Delete a session for good after confirmation.',
@@ -88,7 +88,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'agent.detachFromAuto':
     'Take an agent back from the Lead so the user drives it; offered only when the Lead adopted it.',
   'agent.markAutoFinished':
-    'Mark a Lead run as finished by hand; offered only while it is not already finished.',
+    "Mark a Lead run as finished by hand; offered only while it isn't finished yet.",
   'terminal.open': 'Open the built-in terminal of a session.',
   'terminal.newTab': 'Open a new tab in the built-in terminal of a session.',
   'script.run': 'Run a saved project script such as tests or build in the terminal of a session.',

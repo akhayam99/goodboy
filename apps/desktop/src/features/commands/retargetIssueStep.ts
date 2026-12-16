@@ -1,5 +1,4 @@
 import type { AppStore } from '../../store/store';
-import { taskTargetsOf } from './map/taskTargetsOf';
 import type { PlanInputStep } from './plan';
 import type { RawArg } from './rawArgs';
 
@@ -68,7 +67,8 @@ const keyOf = ({ spoken }: TextParams): string | null =>
 
 const isLinked = ({ spoken, state }: MatchParams): boolean => {
   const key = keyOf({ spoken });
-  return taskTargetsOf({ state }).some(({ row }) =>
+  const rows = Object.values(state.sessionExternalTasks).flatMap((list) => list ?? []);
+  return rows.some((row) =>
     key === null
       ? row.title.toLowerCase().includes(spoken) && spoken.length > 3
       : row.identifier.toLowerCase() === key,
