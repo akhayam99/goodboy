@@ -37,10 +37,10 @@ afterEach(() => {
 type SceneId = keyof typeof VOICE_ANSWER_SCENES;
 
 const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
-  ['voice-answer-status', 'In review: Waiting for review'],
+  ['voice-answer-status', 'New appointments card is in review'],
   ['voice-answer-list', '4 open sessions on the board'],
-  ['voice-answer-checks', '1 of 3 checks failing'],
-  ['voice-answer-stale', '2 of 3 checks passed, 1 still running'],
+  ['voice-answer-checks', 'No: 1 of 3 checks failing on New appointments card'],
+  ['voice-answer-stale', 'Not yet: 2 of 3 checks passed on New appointments card'],
 ];
 
 describe('the voice answer scenes', () => {
