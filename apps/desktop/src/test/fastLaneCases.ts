@@ -294,6 +294,26 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
     commandId: 'dock.close',
     slots: ['tool'],
   },
+  { id: 'pr-01', said: 'merge pr 318', commandId: 'pullRequest.merge', slots: ['pullRequest'] },
+  {
+    id: 'pr-02',
+    said: 'chiudi la pr 318',
+    commandId: 'pullRequest.close',
+    slots: ['pullRequest'],
+  },
+  { id: 'pr-03', said: 'merge the pull request', commandId: 'pullRequest.merge' },
+  {
+    id: 'pr-04',
+    said: 'riapri la pull request 318',
+    commandId: 'pullRequest.reopen',
+    slots: ['pullRequest'],
+  },
+  {
+    id: 'pr-05',
+    said: 'merge pr 318 when green',
+    commandId: 'pullRequest.mergeWhenGreen',
+    slots: ['pullRequest'],
+  },
 ];
 
 export const COORDINATOR_PHRASES: ReadonlyArray<string> = [

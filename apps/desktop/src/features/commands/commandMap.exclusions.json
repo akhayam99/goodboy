@@ -68,6 +68,7 @@
   "shortcut:place.7": "covered by place.open",
   "shortcut:place.8": "covered by place.open",
   "shortcut:place.9": "covered by place.open",
+  "shortcut:pullRequest.edit": "covered by pullRequest.editDetails",
   "shortcut:search.open": "opens a form, covered by search.run",
   "shortcut:session.model": "opens a form, covered by agent.model",
   "shortcut:session.new": "opens a form, covered by session.create",
