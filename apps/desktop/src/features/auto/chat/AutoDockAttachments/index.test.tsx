@@ -40,6 +40,12 @@ describe('the images of a Lead chat in the dock', () => {
     expect(container.textContent).toBe('');
   });
 
+  it('says nothing when every image of the chat is done', () => {
+    const { container } = shown({ attachments: [['acme-receipt.png', 'resolved']] });
+
+    expect(container.textContent).toBe('');
+  });
+
   it('counts the images still in play and shows each one with its state when opened', () => {
     shown({
       attachments: [

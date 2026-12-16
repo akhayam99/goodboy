@@ -22,10 +22,10 @@ export const AutoDockAttachments = ({ sessionId, view }: Props) => {
   const [isAllShown, setIsAllShown] = useState(false);
   const pending = usePendingAction({ sessionId });
   const attachments = view.attachments ?? [];
-  if (attachments.length === 0) {
+  const inPlay = attachments.filter((attachment) => attachment.state !== 'resolved');
+  if (inPlay.length === 0) {
     return null;
   }
-  const inPlay = attachments.filter((attachment) => attachment.state !== 'resolved');
   const toggle = ({ attachment }: ToggleParams): void => {
     void pending.run({
       key: attachment.id,
