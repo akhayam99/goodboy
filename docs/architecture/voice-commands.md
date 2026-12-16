@@ -133,8 +133,12 @@ snapshot the step was given, scores it, and decides:
   When there is nothing to point at, the step asks instead of guessing.
 - **The screen default.** An argument marked `isScreenDefault` takes the
   object on screen when the phrase names none: the session, the pull request
-  that session shows, the review comment open in the drawer. A review comment
-  with none open is the only open one of the session, or a clarify.
+  that session shows, the review comment open in the drawer, the branch the
+  session shows, the terminal tab in front and the file open in the file
+  drawer. A review comment with none open is the only open one of the session,
+  or a clarify.
+- **A branch action that pushes, closes or deletes** reads the git status again
+  when you say yes and refuses when it changed since the card.
 - **Settings keys, models and lenses** come from the `choices` the command
   declares for the argument, so a command that takes one must declare them.
 - A spoken ordinal ("la prima", "the second one", "2") is read by `ordinalOf`.
