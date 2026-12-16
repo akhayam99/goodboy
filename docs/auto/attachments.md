@@ -51,7 +51,7 @@ saw an image and did nothing leave it as it was.
   delivers it, and a resolved image is never listed.
 - The user: the dock line "N of M images still in play" opens a list with
   **Mark image done** and **Reopen image** (`AutoDockAttachments`,
-  `setAttachmentResolved`). With no image in play the line is hidden. The Lead
+  `setAttachmentResolved`). With no image in play the line reads Show images and still opens the list, so a done image can be reopened; with no image at all it is hidden. The Lead
   cannot mark an image done.
 
 ## Tests
