@@ -140,7 +140,10 @@ const headOf = (id: string): HTMLElement => {
   return element;
 };
 
+let liftedId: string = LEDGER;
+
 const lift = ({ id }: { readonly id: string }): void => {
+  liftedId = id;
   const head = headOf(id);
   head.focus();
   fireEvent.keyDown(head, { key: 'Enter' });
@@ -148,7 +151,7 @@ const lift = ({ id }: { readonly id: string }): void => {
 
 const press = ({ key }: { readonly key: string }): void => {
   act(() => {
-    fireEvent.keyDown(window, { key });
+    fireEvent.keyDown(headOf(liftedId), { key });
   });
 };
 
@@ -164,7 +167,7 @@ const tabUntil = ({ mark }: { readonly mark: 'landing' | 'replace' }): void => {
 
 const drop = async (): Promise<void> => {
   await act(async () => {
-    fireEvent.keyDown(window, { key: 'Enter' });
+    fireEvent.keyDown(headOf(liftedId), { key: 'Enter' });
   });
 };
 

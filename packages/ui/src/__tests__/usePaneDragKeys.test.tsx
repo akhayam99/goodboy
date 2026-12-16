@@ -60,7 +60,10 @@ const setup = ({ onDrop = vi.fn(() => true), isAllowed = true }: SetupParams = {
 
 const press = ({ key, isShift = false }: { readonly key: string; readonly isShift?: boolean }) => {
   act(() => {
-    fireEvent.keyDown(window, { key, shiftKey: isShift });
+    fireEvent.keyDown(document.querySelector('[data-testid="head"]') ?? window, {
+      key,
+      shiftKey: isShift,
+    });
   });
 };
 
@@ -99,7 +102,7 @@ describe('a pane lifted with the keyboard', () => {
     });
 
     await act(async () => {
-      fireEvent.keyDown(window, { key: 'Enter' });
+      fireEvent.keyDown(document.querySelector('[data-testid="head"]') ?? window, { key: 'Enter' });
     });
 
     expect(onDrop).toHaveBeenCalledTimes(1);
@@ -128,7 +131,7 @@ describe('a pane lifted with the keyboard', () => {
     const { onDrop } = setup();
 
     await act(async () => {
-      fireEvent.keyDown(window, { key: 'Enter' });
+      fireEvent.keyDown(document.querySelector('[data-testid="head"]') ?? window, { key: 'Enter' });
     });
 
     expect(onDrop).not.toHaveBeenCalled();

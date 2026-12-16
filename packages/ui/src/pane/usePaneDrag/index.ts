@@ -382,7 +382,7 @@ export const usePaneDrag = (): PaneDrag => {
       window.addEventListener('resize', scheduleRefreeze, { signal: controller.signal });
       const unsubscribe = target.subscribe?.({ listener: scheduleRefreeze });
       controller.signal.addEventListener('abort', () => unsubscribe?.(), { once: true });
-      window.addEventListener(
+      element.addEventListener(
         'keydown',
         (event) => {
           const active = pressRef.current;
