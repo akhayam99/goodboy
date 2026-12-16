@@ -3,12 +3,14 @@ import { LEAD_COMMANDS } from './leadCommands';
 import { LOOK_COMMANDS } from './lookCommands';
 import { NAVIGATION_COMMANDS } from './navigationCommands';
 import { SESSION_COMMANDS } from './sessionCommands';
+import { SESSION_WORK_COMMANDS } from './sessionWorkCommands';
 import { TERMINAL_COMMANDS } from './terminalCommands';
 import { VOICE_COMMANDS } from './voiceCommands';
 
 export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...NAVIGATION_COMMANDS,
   ...SESSION_COMMANDS,
+  ...SESSION_WORK_COMMANDS,
   ...LEAD_COMMANDS,
   ...TERMINAL_COMMANDS,
   ...LOOK_COMMANDS,
