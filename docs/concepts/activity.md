@@ -55,8 +55,8 @@ rule per day (the first reads "Today, now"). Questions sit above it
 
 Every number on the spine comes from one function: counts from `runGraphOf`,
 spend from the limits formula, time from the delegation clock. `sessionSpineOf`
-and `spineViewOf` build and narrow it; `buildTimelineStream` stays for Now,
-Needs you and the Overview rows until the stream is retired.
+and `spineViewOf` build and narrow it. `rowStatesOf` gives each agent row its
+one state word, and Activity run heads, Now and Needs you all read it.
 
 ## Needs you block
 
@@ -117,7 +117,7 @@ The row opens the branch's Commits tab by the stop's `mountId`
 rebase**, and a row whose branch left the session has no verb.
 
 The agent rows of those jobs read the job, not the turn (`jobFactsByAgentId`,
-beside the resolver's seam in `buildTimelineStream`):
+read through `rowStatesOf` beside the resolver facts):
 
 - History rewriter reads "Rebase on main" with the job's word (Replaying,
   Merging, Checking, Moving, Pushing, Done, or "Stopped: needs you" with the

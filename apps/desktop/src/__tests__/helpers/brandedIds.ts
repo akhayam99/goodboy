@@ -63,15 +63,7 @@ export const isoDateTimeOf = ({ value }: Params): IsoDateTime => {
   return value;
 };
 
-const isSessionEventId = (value: string): value is SessionEventId => value.length > 0;
 const isWorkflowId = (value: string): value is WorkflowId => value.length > 0;
-
-export const sessionEventIdOf = ({ value }: Params): SessionEventId => {
-  if (!isSessionEventId(value)) {
-    throw new Error('empty session event id');
-  }
-  return value;
-};
 
 export const workflowIdOf = ({ value }: Params): WorkflowId => {
   if (!isWorkflowId(value)) {
