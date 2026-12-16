@@ -34,6 +34,7 @@ export const SLOT_RUNGS: Readonly<Record<AutoSlotId, SlotRung>> = {
   docs: LIGHT_READER,
   scribe: LIGHT_READER,
   rewriter: WRITER,
+  git: LIGHT_READER,
   report: WRITER,
   wireframe: WRITER,
   auto: fixed({ rung: 'standard' }),

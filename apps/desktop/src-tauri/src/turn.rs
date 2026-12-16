@@ -165,6 +165,8 @@ pub struct SpawnArgs {
     #[serde(default)]
     pub excludes_tmp: bool,
     #[serde(default)]
+    pub is_attachment_read_needed: bool,
+    #[serde(default)]
     pub launch_guard: Option<crate::providers::launch_guard::LaunchGuardArgs>,
     #[serde(default)]
     pub role_tools: Option<crate::providers::role_tools::RoleToolsArgs>,
@@ -253,6 +255,7 @@ pub(crate) struct SpawnOneArgs<'a> {
     pub is_auto_child: bool,
     pub can_reach_pull_request: bool,
     pub excludes_tmp: bool,
+    pub is_attachment_read_needed: bool,
     pub launch_guard: Option<&'a crate::providers::launch_guard::LaunchGuardArgs>,
     pub role_tools: Option<&'a crate::providers::role_tools::RoleToolsArgs>,
     pub claude_mcp_config: Option<&'a str>,
@@ -821,6 +824,7 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
             is_auto_child: args.is_auto_child,
             can_reach_pull_request: args.can_reach_pull_request,
             excludes_tmp: args.excludes_tmp,
+            is_attachment_read_needed: args.is_attachment_read_needed,
             launch_guard: args.launch_guard.as_ref(),
             role_tools: args.role_tools.as_ref(),
             claude_mcp_config: claude_mcp_config.as_deref().and_then(|path| path.to_str()),
@@ -1445,6 +1449,7 @@ mod tests {
             is_auto_child: false,
             can_reach_pull_request: false,
             excludes_tmp: false,
+            is_attachment_read_needed: false,
             launch_guard: None,
             role_tools: None,
             claude_mcp_config: None,
@@ -1491,6 +1496,7 @@ mod tests {
             is_auto_child: false,
             can_reach_pull_request: false,
             excludes_tmp: false,
+            is_attachment_read_needed: false,
             launch_guard: None,
             role_tools: None,
             claude_mcp_config: None,

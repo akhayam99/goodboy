@@ -1,9 +1,9 @@
 {
   "name": "goodboy",
-  "version": "0.59.2",
+  "version": "0.60.0",
   "private": true,
   "description": "Agentic development environment for your coding agents, built in public",
-  "license": "FSL-1.1-MIT",
+  "license": "MIT",
   "author": "Amin Khayam <amin@khayam.dev>",
   "repository": {
     "type": "git",

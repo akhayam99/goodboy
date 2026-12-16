@@ -99,21 +99,16 @@ A write refused because another run owns the session (`writeOwnedSessionState`) 
 
 It is the cards of `CentralColumn`, in `overviewCardsOf` order. An old `overview.layout` row is never read, so a stored Classic shows the cards; bring back no reader or switch. The timeline is the Activity page (the `activity` lens, `ActivityPage` around `LogPane`, view `all`); the Overview keeps its last three rows and `session.openLog` opens the page. There is no Log drawer: a stored `session-log` panel opens the Overview (`withoutRemovedPages`).
 
-### `buildTimelineStream` is a folder of pieces
-
-It lives in `features/session/timeline/buildTimelineStream/`, and callers import `from '.../buildTimelineStream'`. `index.ts` holds only the entry points (`buildTimelineStream`) and re-exports; each kind of row, the folds, the order (newest first, then a run's execution order) and the decorations have a file of their own, with tests beside them. A rule about one kind of row goes in its piece, never into `index.ts`.
-
 ### A large session must open fast
 
 A session of 171 agents and 15,937 turn events froze the Overview. Opening reads summaries, never every turn event: `listAgentRunIdsForSession` returns one row per agent run, and its test bounds the rows. The Log mounts after the frame (`useDeferredValue` in `LogPane`) and draws `LOG_PAGE_ROWS` at a time.
 
-`CentralColumn.bigSession.test.tsx` guards the 100 ms long-task target with work bounds, since wall clocks vary with load: no log rows in the first frame, one page after settling, at most six React commits and 30 IPC calls on open. `timelineFullGutterOf` takes one stream built with `shouldExpandEveryGroup`; never rebuild per found group. Measure in the test and the `u47-big-session-*` scenes before adding first-render work.
+`CentralColumn.bigSession.test.tsx` guards the 100 ms long-task target with work bounds, since wall clocks vary with load: no log rows in the first frame, one page after settling, at most six React commits and 30 IPC calls on open. `sessionSpineOf` builds the spine once per change; never rebuild it per run. Measure in the test and the `u47-big-session-*` scenes before adding first-render work.
 
-### Three shared pieces keep their old defaults
+### Two shared pieces keep their old defaults
 
 Do not flip them to fix one surface:
 
-- `buildTimelineStream` folds rebase batches only with `shouldFoldHistoryBatches` (the Overview log, view `all`).
 - `deriveNextSteps` drops a check fix follow-up and a run's next step only with `isActivityShown` (the default, for the palette's Next group). The cards pass `false` through `useNextCards`, so the Fix card offers **Push** and **Start fix** like the branch header's `checkChainActionOf`; no log row does.
 - `useSessionSuggestionsFrom` takes the runs the column already holds.
 
@@ -135,7 +130,7 @@ A null `checks` or `reviewDecision` can mean unread or unreadable. `branchStoryO
 
 ### A row title is one sentence
 
-`firstSentenceOf` keeps the first sentence, the first step before an arrow. Other structured text yields null and the kind fallback, never raw JSON; the full summary goes in `detail.fullText`. A run step's model comes from `agentRanModels`, never `modelOverride` or `effort`.
+`firstSentenceOf` keeps the first sentence, the first step before an arrow. Other structured text yields null and the kind fallback, never raw JSON; the full summary goes in `detail.fullText`.
 
 ### Board row counts come from the rows drawn
 

@@ -14,6 +14,7 @@ const KINDS = [
   'resolver',
   'rewriter',
   'ci-fixer',
+  'git',
   'reviewer',
   'pr-reviewer',
   'tester',

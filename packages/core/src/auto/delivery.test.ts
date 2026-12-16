@@ -72,6 +72,44 @@ const input = {
   isRestart: false,
 };
 
+describe('the attachments the delivery names to the Lead', () => {
+  const withImage = [
+    {
+      id: 'outbox-9',
+      payload: {
+        kind: 'user' as const,
+        text: 'the nav looks wrong',
+        facts: EMPTY_USER_FACTS,
+        images: [
+          {
+            id: 'img-1',
+            kind: 'image' as const,
+            fileName: 'harborline-nav.png',
+            mimeType: 'image/png',
+            relPath: 'harborline-nav.png',
+          },
+        ],
+      },
+    },
+  ];
+
+  it('names each image of a user message by id and file name, without its bytes', () => {
+    const text = buildDeliveryText({ ...input, rows: withImage });
+
+    expect(text).toContain('attachments: img-1 (harborline-nav.png)');
+  });
+
+  it('adds the block of the attachments still in play after the artifacts', () => {
+    const text = buildDeliveryText({
+      ...input,
+      rows: withImage,
+      attachmentsBlock: 'ATTACHMENTS STILL IN PLAY\n  img-1: harborline-nav.png (open)',
+    });
+
+    expect(text).toContain('img-1: harborline-nav.png (open)');
+  });
+});
+
 describe('the message that delivers stored rows to Auto', () => {
   it('puts the ledger first, then results, questions and the user messages in order', () => {
     const text = buildDeliveryText(input);

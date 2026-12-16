@@ -1,1 +1,1 @@
-export type NavSection = 'home' | 'features' | 'docs' | 'changelog' | 'none';
+export type NavSection = 'home' | 'features' | 'guides' | 'docs' | 'changelog' | 'none';

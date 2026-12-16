@@ -1,3 +1,4 @@
+import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { AGENT_NAMES } from '../../../lib/agentNames';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
@@ -156,6 +157,7 @@ export const AGENTIC_IDE_GUIDE = {
       paragraphs: [
         'Goodboy is a free ADE for macOS and Linux. It runs the coding agents you already use and leaves your editor where it is.',
       ],
+      figure: GUIDE_CAPTURES.desk,
       items: [
         {
           id: 'your-agents',

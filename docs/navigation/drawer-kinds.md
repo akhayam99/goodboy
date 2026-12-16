@@ -224,11 +224,7 @@ group if needed).
 
 - Each decision is a three-column grid (sign, id, text): the text wraps beside the
   hanging id, the reason on its own line, never truncated.
-- The expanded row adds the diff's height before `layoutTimelineRail`.
-  `DecisionChangesDetail` measures itself (a layout effect and a `ResizeObserver`)
-  and reports `{ rowId, height }` to `useTimelineRows`, which uses it over
-  `decisionChangeDetail`'s first-frame estimate. `Reveal`'s grid element is
-  `min-w-0`, so no body widens its column.
+- `Reveal`'s grid element is `min-w-0`, so no body widens its column.
 
 ## A studio's own panel
 

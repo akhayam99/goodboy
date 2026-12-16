@@ -1,14 +1,16 @@
 import { isNullableString } from '../../shared/utils/isNullableString';
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import { brandId, type AgentId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
 import { deleteSetting, listSettingsWithPrefix, setSetting } from '@goodboy/db';
 import { tauriDatabase } from '../../shared/lib/db';
 import { storedStudioOf } from '../../store/slices/navigation/storedStudioOf';
 import {
   EMPTY_FOCUS,
+  type ActivityAgentFocus,
   type Focus,
   type Location,
   type RunGroupFocus,
+  type RunViewFocus,
   type SessionView,
 } from '../../store/slices/navigation/types';
 
@@ -78,6 +80,37 @@ const runGroupOf = ({ value }: PlaceParams): RunGroupFocus | null => {
   return { groupKey: value.groupKey, mountPath };
 };
 
+const runViewOf = ({ value }: PlaceParams): RunViewFocus | null => {
+  if (!isRecord(value) || typeof value.agentId !== 'string' || value.agentId === '') {
+    return null;
+  }
+  const openKey = value.openKey;
+  if (openKey !== null && typeof openKey !== 'string') {
+    return null;
+  }
+  const story = value.storyAgentId;
+  const requestIndex = value.requestIndex;
+  return {
+    agentId: brandId<AgentId>({ value: value.agentId }),
+    openKey,
+    ...(typeof story === 'string' &&
+      story !== '' && { storyAgentId: brandId<AgentId>({ value: story }) }),
+    ...(typeof requestIndex === 'number' && Number.isInteger(requestIndex) && { requestIndex }),
+  };
+};
+
+const activityAgentOf = ({ value }: PlaceParams): ActivityAgentFocus | null => {
+  if (
+    !isRecord(value) ||
+    typeof value.agentId !== 'string' ||
+    value.agentId === '' ||
+    typeof value.label !== 'string'
+  ) {
+    return null;
+  }
+  return { agentId: brandId<AgentId>({ value: value.agentId }), label: value.label };
+};
+
 const focusOf = ({ value }: { readonly value: unknown }): Focus => {
   if (!isRecord(value)) {
     return EMPTY_FOCUS;
@@ -98,11 +131,15 @@ const focusOf = ({ value }: { readonly value: unknown }): Focus => {
       )
     : {};
   const runGroup = runGroupOf({ value: value.runGroup });
+  const runView = runViewOf({ value: value.runView });
+  const activityAgent = activityAgentOf({ value: value.activityAgent });
   return {
     drawer: isDrawer(value.drawer) ? value.drawer : null,
     scroll,
     ...(Object.keys(returnRows).length > 0 ? { returnRows } : {}),
     ...(runGroup === null ? {} : { runGroup }),
+    ...(runView === null ? {} : { runView }),
+    ...(activityAgent === null ? {} : { activityAgent }),
   };
 };
 

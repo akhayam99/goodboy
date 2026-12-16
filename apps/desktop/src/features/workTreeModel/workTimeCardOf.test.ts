@@ -1,59 +1,51 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { plainWorkTime, workTime, workEstimateOf } from './workTime';
+import type { WorkTime } from './workTime';
 import { workTimeCardOf } from './workTimeCardOf';
 
-const ESTIMATE = workEstimateOf({
-  estimate: {
-    tier: 'role',
-    size: null,
-    sampleCount: 12,
-    lowMs: 300_000,
-    midMs: 420_000,
-    highMs: 600_000,
-    cost: null,
-  },
-  basis: 'Based on 12 similar steps.',
-});
+const RUNNING: WorkTime = {
+  label: '3-8m left',
+  detail: 'Running 2m. Usually 5-10m.',
+  facts: [
+    { label: 'Running', value: '2m' },
+    { label: 'Usually', value: '5-10m' },
+  ],
+  footnote: 'Based on 12 similar steps.',
+  progress: 0.2,
+  headline: '2m · 3-8m left',
+  note: null,
+  isMuchLonger: false,
+};
+
+const PLAIN: WorkTime = {
+  label: '4m',
+  detail: 'Four minutes.',
+  facts: [],
+  footnote: 'Estimated',
+  progress: null,
+  headline: '4m',
+  note: null,
+  isMuchLonger: false,
+};
 
 describe('workTimeCardOf', () => {
   it('shows a running step as rows, the basis as the footnote and no joined text', () => {
-    const time = workTime({
-      phase: 'running',
-      activeMs: 120_000,
-      hasStarted: true,
-      estimate: ESTIMATE,
-      unknownBasis: null,
-    });
-
-    const card = workTimeCardOf({ time: time!, cost: null, note: null });
+    const card = workTimeCardOf({ time: RUNNING, cost: null, note: null });
 
     expect(card.facts.map((fact) => fact.label)).toEqual(['Running', 'Usually']);
-    expect(card.footnote).toBe("Based on 12 similar steps. Waiting on you isn't counted.");
+    expect(card.footnote).toBe('Based on 12 similar steps.');
     expect(JSON.stringify(card)).not.toContain(' · ');
   });
 
-  it('adds the cost row and the longer than usual state', () => {
-    const time = workTime({
-      phase: 'running',
-      activeMs: 900_000,
-      hasStarted: true,
-      estimate: ESTIMATE,
-      unknownBasis: null,
-    });
-
-    const card = workTimeCardOf({ time: time!, cost: '$0.42', note: time!.note });
+  it('adds the cost row and the state the note names', () => {
+    const card = workTimeCardOf({ time: RUNNING, cost: '$0.42', note: 'Longer than usual' });
 
     expect(card.state).toEqual({ tone: 'warning', words: 'Longer than usual' });
-    expect(card.facts.map((fact) => fact.label)).toEqual(['Running', 'Most finish within', 'Cost']);
+    expect(card.facts.map((fact) => fact.label)).toEqual(['Running', 'Usually', 'Cost']);
   });
 
   it('carries only the footnote for a plain time with no rows', () => {
-    const card = workTimeCardOf({
-      time: plainWorkTime({ label: '4m', detail: 'Four minutes.', footnote: 'Estimated' }),
-      cost: null,
-      note: null,
-    });
+    const card = workTimeCardOf({ time: PLAIN, cost: null, note: null });
 
     expect(card.facts).toEqual([]);
     expect(card.footnote).toBe('Estimated');

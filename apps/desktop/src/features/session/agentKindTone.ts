@@ -19,6 +19,7 @@ const TONE_OF_KIND: Readonly<Record<AgentKindLabel, AgentTone>> = {
   resolver: 'build',
   rewriter: 'build',
   'ci-fixer': 'build',
+  git: 'build',
   reviewer: 'check',
   'pr-reviewer': 'check',
   tester: 'check',

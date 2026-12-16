@@ -1,3 +1,4 @@
+import { EMPTY_ATTACHMENT_REPORT } from './attachmentStates';
 import { excerptStepOutput } from '../summarizer/step-output';
 import type { ChildClosing } from './closing';
 import { EMPTY_ENVELOPE, type ChildEnvelope } from './envelope';
@@ -34,7 +35,7 @@ type RoleParams = {
 };
 
 const owedOutputOf = ({ role }: RoleParams): ReadonlyArray<string> =>
-  AUTO_ROLE_ARTIFACT[role] === null && role !== 'scribe'
+  AUTO_ROLE_ARTIFACT[role] === null && role !== 'scribe' && role !== 'git'
     ? []
     : [`**Expected output** Only this reply is read. ${AUTO_DEFAULT_EXPECTED[role]}`];
 
@@ -99,6 +100,7 @@ export const missedClosingOf = ({ summary }: MissedClosingParams): ChildClosing 
   isLegacyBlock: false,
   summary,
   envelope: EMPTY_ENVELOPE,
+  attachments: EMPTY_ATTACHMENT_REPORT,
 });
 
 type AfterNudgeParams = {

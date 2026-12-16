@@ -6,7 +6,12 @@ import {
 } from '@goodboy/types';
 import type { Database, GuardedStatement, PlainStatement } from '../client';
 
-export const AUTO_GRANT_KINDS = ['dependency', 'protected_file', 'pull_request'] as const;
+export const AUTO_GRANT_KINDS = [
+  'dependency',
+  'protected_file',
+  'pull_request',
+  'branch_delete',
+] as const;
 
 export type AutoGrantKind = (typeof AUTO_GRANT_KINDS)[number];
 
@@ -238,3 +243,5 @@ export const markAutoGrantUsedStatement = ({
   abortWhen: 'noChanges',
   abortCode,
 });
+
+export * from './auto-attachments';

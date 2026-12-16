@@ -38,9 +38,13 @@ export const launchGuardStart = async ({
       ? []
       : await listAutoGrantAllowances({ db, delegationId: delegation.retryOf });
   const allowances = grants.flatMap((grant): ReadonlyArray<LaunchAllowance> =>
-    grant.kind === 'pull_request' ? [] : [{ kind: grant.kind, subject: grant.subject }],
+    grant.kind === 'dependency' || grant.kind === 'protected_file'
+      ? [{ kind: grant.kind, subject: grant.subject }]
+      : [],
   );
-  const used = grants.filter((grant) => grant.kind !== 'pull_request');
+  const used = grants.filter(
+    (grant) => grant.kind === 'dependency' || grant.kind === 'protected_file',
+  );
   const guard = launchGuardOf({ rows, allowances });
   return {
     writeSet: guard === null ? writeSet : { ...writeSet, guard },

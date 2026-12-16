@@ -1,3 +1,4 @@
+import { ATTACHMENT_RESOLVER_ROLES } from './attachmentStates';
 import { DECISION_FIRST_RULE } from '../decisionFirstRule';
 import { ROLE_REGISTRY } from '../roles';
 import { guardedPatternsOf, type LaunchGuard } from './launchGuard';
@@ -24,6 +25,7 @@ export const AUTO_DEFAULT_DONE_WHEN = {
     'The failing check passes locally, or its failure is explained, and the fix is committed. Nothing is pushed.',
   rewriter:
     'The commits of the branch are rewritten as asked, the final tree is unchanged unless the task says otherwise, and nothing is pushed.',
+  git: 'The branch history or the host branch is changed as asked, the final tree is unchanged unless the task says otherwise, and the marked host actions asked for are written. Nothing is pushed by command.',
 } as const satisfies Readonly<Record<AutoDelegationRole, string>>;
 
 const artifactBlock = (kind: 'plan' | 'report'): string =>
@@ -44,6 +46,7 @@ export const AUTO_DEFAULT_EXPECTED = {
     'The pull request text in one `<<pr-title>>...<</pr-title>>` block and one `<<pr-body>>...<</pr-body>>` block. The pull request is opened for you. To comment, answer a review thread or resolve one, write a marked action and the app publishes it: `<<pr-comment>>text<</pr-comment>>`, `<<thread-reply id="PRRT_...">>text<</thread-reply>>`, `<<thread-resolve id="PRRT_...">><</thread-resolve>>`. Never run gh to write, edit files, commit, git push or merge.',
   'ci-fixer': `A short text summary, the commit you made and the checks you ran.${LONG_REPORT_NOTE}`,
   rewriter: 'The new commit list (sha and subject) and the checks you ran.',
+  git: 'The new commit list (sha and subject) and what is left to do. To change the base of the open pull request, write `<<pr-retarget base="main">><</pr-retarget>>`. To delete a remote branch, write `<<branch-delete name="old-branch">><</branch-delete>>`: the user is asked first, and it is refused while an open pull request uses the branch. The app performs both. Never run git push, gh pr edit or gh api to write: the app pushes your commits when the Lead asked for it, with a backup and the user\'s confirmation for a force push.',
 } as const satisfies Readonly<Record<AutoDelegationRole, string>>;
 
 export const OUTCOME_EXPECTED_NOTE = `Start your last message with one \`<<outcome>>...<</outcome>>\` line of at most ${OUTCOME_MAX_CHARS} characters: the state and the result, from facts you checked, for example ${OUTCOME_MARKER_EXAMPLE} Right after it write at most ${AUTO_ENVELOPE_NOTES_MAX} short lines the Lead must know (a risk, a check result, a file it will not see); the Lead reads only that line and those lines, never the rest of your message. If your work is not ok (a check is red or the task is only partly done), add \`verdict="not_ok"\` to your closing line and, right after your notes, one line \`needs: ...\` saying what you need (at most ${AUTO_ENVELOPE_NEEDS_CHARS} characters).`;
@@ -159,7 +162,7 @@ type RoleSectionParams = {
 
 const roleSection = ({ role }: RoleSectionParams): string => {
   const access = isAutoWriterRole({ role })
-    ? `You change files, only in the mount named below. ${AUTO_DEPENDENCIES_RULE}`
+    ? `You change ${role === 'git' ? 'commits and branches, never file contents,' : 'files,'} only in the mount named below. ${AUTO_DEPENDENCIES_RULE}`
     : 'You read only. You never change a file.';
   return [`**Role** ${role}. ${ROLE_REGISTRY[role].explain.does}`, access].join(' ');
 };
@@ -224,11 +227,17 @@ const RETURN_NEEDS_RULE =
 const READING_REPORT_RULE =
   'You read only: write your report in this reply, as the expected output above, also when you return. Never write it to a plan file.';
 
+export const ATTACHMENT_REPORT_RULE =
+  'If you were given attachments, add `addressed="<file names>"` to your closing line for the ones you acted on and `not_relevant="<file names>"` for the ones you saw and left alone, comma separated. Say nothing for a file you are unsure of.';
+
 const returnContract = ({ role, childAgentId, isSubstep }: ReturnContractParams): string =>
   [
     `**Return** When the work is done, end your last message with \`<<step-done id="${childAgentId}">>\` on its own line. If you cannot finish, do what you can, write your report, then end with \`<<step-done id="${childAgentId}" status="returned" needs="shell">>\` and one line after it: what you need. Your work and your report are kept.`,
     RETURN_NEEDS_RULE,
     ...(isAutoWriterRole({ role }) ? [] : [READING_REPORT_RULE]),
+    ...(ATTACHMENT_RESOLVER_ROLES.some((candidate) => candidate === role)
+      ? [ATTACHMENT_REPORT_RULE]
+      : []),
     `When only the user or the Lead can decide something, ask it in one \`<<ctx-question blocking="true">>the question<</ctx-question>>\` block and stop. ${DECISION_FIRST_RULE}`,
     ...(isSubstep ? [] : [NEEDS_RULE]),
     'Do not hand the work to another agent, do not split it into several agents, and do not start subagents. If the result needs more work, say so and the Lead decides.',

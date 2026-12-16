@@ -1,31 +1,13 @@
 import {
   brandId,
-  type Agent,
   type IsoDateTime,
   type SessionEvent,
   type SessionEventId,
   type SessionEventPayload,
   type SessionId,
-  type Workflow,
-  type WorkflowRun,
 } from '@goodboy/types';
-import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
-import {
-  buildTimelineGroups,
-  type TimelineTopLevelEntry,
-} from '../../../timeline/buildTimelineGroups';
-
-type DoneModel = {
-  readonly entries: ReadonlyArray<TimelineTopLevelEntry>;
-  readonly events: ReadonlyArray<SessionEvent>;
-  readonly autoTrees: ReadonlyArray<AutoTreeView>;
-  readonly agents: ReadonlyArray<Agent>;
-  readonly checkNameByAgentId: ReadonlyMap<string, string>;
-  readonly now: number;
-};
 
 export const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
-export const NOW = new Date(2026, 9, 18, 12, 0);
 
 type AtParams = {
   readonly day?: number;
@@ -55,39 +37,3 @@ export const eventOf = ({
   payload,
   createdAt,
 });
-
-type WorldParams = {
-  readonly agents?: ReadonlyArray<Agent>;
-  readonly runs?: ReadonlyArray<{ readonly run: WorkflowRun; readonly workflow: Workflow }>;
-  readonly events?: ReadonlyArray<SessionEvent>;
-  readonly autoTrees?: ReadonlyArray<AutoTreeView>;
-  readonly checkNameByAgentId?: ReadonlyMap<string, string>;
-};
-
-export const modelOf = ({
-  agents = [],
-  runs = [],
-  events = [],
-  autoTrees = [],
-  checkNameByAgentId = new Map(),
-}: WorldParams): DoneModel => {
-  const { entries } = buildTimelineGroups({
-    sessionId: SESSION_ID,
-    agents,
-    plans: [],
-    artifacts: [],
-    externalTasks: [],
-    questions: [],
-    worktrees: [],
-    events,
-    agentKindOverride: {},
-  });
-  return {
-    entries,
-    events,
-    autoTrees,
-    agents,
-    checkNameByAgentId,
-    now: NOW.getTime(),
-  };
-};

@@ -3,7 +3,7 @@ import { autoGroupOf, type AutoGroup } from '../../../auto/autoGroupOf';
 import type { AgentKind } from '../../agent-kind';
 import { agentStateOf } from '../../../workTreeModel/agentStateOf';
 import type { RowPhase, RowState } from '../../../workTreeModel/rowState';
-import { buildTimelineStream } from '../../timeline/buildTimelineStream';
+import { rowStatesOf } from '../../timeline/rowStatesOf';
 import type { TimelineAgentEntry, TimelineTopLevelEntry } from '../../timeline/buildTimelineGroups';
 import type { SessionWorkModel } from '../useSessionWorkModel';
 
@@ -230,21 +230,18 @@ type RowStatesParams = {
   readonly model: SessionWorkModel;
 };
 
-const rowStatesOf = ({ model }: RowStatesParams): ReadonlyMap<string, RowState> => {
+const rowStateByIdOf = ({ model }: RowStatesParams): ReadonlyMap<string, RowState> => {
   const states = new Map<string, RowState>();
-  const stream = buildTimelineStream({
+  for (const row of rowStatesOf({
     entries: model.entries,
-    unreadAgentIds: model.unreadAgentIds,
-    dayLabelFor: () => null,
-    showQuestions: false,
+    shouldShowQuestions: false,
     resolveFactsByAgentId: model.resolveFactsByAgentId,
     jobFactsByAgentId: model.jobFactsByAgentId,
     autoFactsByAgentId: model.autoFactsByAgentId,
     turnByAgentId: model.turnByAgentId,
-  });
-  for (const item of stream.items) {
-    if (item.kind === 'row' && !states.has(item.entry.id)) {
-      states.set(item.entry.id, item.rowState);
+  })) {
+    if (!states.has(row.id)) {
+      states.set(row.id, row.rowState);
     }
   }
   return states;
@@ -278,7 +275,7 @@ const compareGroups = (first: LiveGroupModel, second: LiveGroupModel): number =>
 };
 
 export const liveGroupsOf = ({ model, agents, now }: Params): ReadonlyArray<LiveGroupModel> => {
-  const rowStates = rowStatesOf({ model });
+  const rowStates = rowStateByIdOf({ model });
   const autoRootIds = new Set<string>(model.autoTrees.map((view) => view.tree.rootAgentId));
   const fromEntries = model.entries.flatMap((entry) => {
     const rowState = rowStates.get(entry.id);

@@ -96,7 +96,7 @@ describe('summarizeMountWork', () => {
     expect(summary.reason).toBe('1 other request still open');
   });
 
-  it('counts a sibling mount without a request as work left', () => {
+  it('counts a sibling mount without a request apart from the requests', () => {
     const summary = summarizeMountWork({
       sessionId: SESSION_ID,
       state: makeState({
@@ -109,7 +109,7 @@ describe('summarizeMountWork', () => {
     });
 
     expect(summary.mountsWithoutRequest).toBe(1);
-    expect(summary.reason).toBe('1 branch mount without a request');
+    expect(summary.remaining).toBe(0);
   });
 
   it('counts one request once when two mounts share its complete identity', () => {

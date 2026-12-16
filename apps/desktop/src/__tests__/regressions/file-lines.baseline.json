@@ -28,7 +28,7 @@
   "apps/desktop/src/features/resolve/components/ReviewFlow/index.tsx": 589,
   "apps/desktop/src/features/resolve/components/ReviewFlow/ReviewComment.tsx": 406,
   "apps/desktop/src/features/search/components/SearchMode/index.tsx": 300,
-  "apps/desktop/src/features/session/agent-kind.ts": 682,
+  "apps/desktop/src/features/session/agent-kind.ts": 673,
   "apps/desktop/src/features/session/components/ContextDrawer/DecisionsSection.tsx": 377,
   "apps/desktop/src/features/session/components/SessionOverviewPane/LinkWorkPicker.tsx": 302,
   "apps/desktop/src/features/wireframes/buildWireframeContext.ts": 611,

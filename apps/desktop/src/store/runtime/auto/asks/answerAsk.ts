@@ -4,6 +4,7 @@ import type { AutoDelegationId } from '@goodboy/types';
 import type { AskAnswer, AskAnswerResult } from '../../../../features/auto/askAnswerPort';
 import type { AutoRuntime } from '../createAutoRuntime';
 import { restartAfterGrant } from '../launchGuard/restartAfterGrant';
+import { answerBranchDelete } from './answerBranchDelete';
 import { answerGrant } from './answerGrant';
 import { answerPullRequest } from './answerPullRequest';
 import type { LeadAskRef } from './leadAskIdOf';
@@ -76,6 +77,9 @@ const settleAsk = async ({ runtime, ref, answer }: SettleParams): Promise<AskAns
   const grant = await getAutoGrant({ db: runtime.ctx.db, grantId: ref.grantId });
   if (grant?.kind === 'pull_request') {
     return answerPullRequest({ ctx: runtime.ctx, grant, answer });
+  }
+  if (grant?.kind === 'branch_delete') {
+    return answerBranchDelete({ ctx: runtime.ctx, grant, answer });
   }
   const outcome = await answerGrant({ ctx: runtime.ctx, grantId: ref.grantId, answer });
   if (outcome.treeId !== null) {

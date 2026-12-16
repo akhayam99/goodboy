@@ -223,6 +223,7 @@ const childSpecOf = ({ delegation, text, from }: ChildSpecParams): DelegateChild
   replaces: null,
   shouldConfirm: false,
   isMergeAsked: delegation.request['merge'] === true,
+  isUserAsked: false,
   step: null,
 });
 
@@ -445,6 +446,7 @@ export const continueChild = async ({
           reviseOf: null,
           baseRevision: null,
           isAdopted: false,
+          spawnedByRunId: null,
           deadlineAt: input.deadlineAt,
           nowMs,
         },

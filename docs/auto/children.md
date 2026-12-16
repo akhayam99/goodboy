@@ -29,7 +29,16 @@ Working now and the Agents row, so a resumed child keeps its earlier work.
 ## Names
 
 `autoChildLabelsOf` is the one name function: the chat line, the delegation
-line, the result card and the delivery text Auto reads all use it.
+line, the result card and the delivery text Auto reads all use it. The number a
+person reads beside a role is a second thing, the graph address
+(`agentAddressOf`, see [lead-page.md](./lead-page.md)). It never goes into the
+delivery text: Auto keeps reading "Implementer 2" as the second implementer.
+The delegation line adds the number to its role word, and the agent page head
+adds a line with the number, **Started by** (`headStartedByOf`: "after Reviewer
+4.1 said not ok", "from your message at 21:12", "replaces Implementer 3"),
+**Show in graph** and **Open in chat** (`openLeadTurn`, which scrolls the chat to
+the Lead turn that started the agent through `data-lead-runs`). A child the graph
+no longer holds shows no line.
 
 1. Auto may give a child a `title` of at most eight words
    (`DelegateChildSpec.title`, cut to `DELEGATE_TITLE_WORDS`, stored as
@@ -180,7 +189,8 @@ was given.
   transaction that inserts the attempt. A snapshot that cannot be written fails
   the start, so no half-started attempt exists.
 - `launchSnapshotFor` (`store/runtime/auto/launchSnapshot/`) builds it from the
-  user notes up to the delegation and their images, the brief's artifacts and
+  user notes up to the delegation and the images the child gets
+  ([attachments.md](attachments.md)), the brief's artifacts and
   versions (`inputArtifacts`, the revise target), its run guidance
   (`kickoffGuidanceOf`) and the routing.
 - Nothing rewrites it. A retry is a new delegation with its own snapshot; a
@@ -189,6 +199,7 @@ was given.
   delegation's snapshot (`launchSnapshots` in the view, `launchSnapshotOf`). An
   empty one draws no Given line. A null one is a state, not an error: no Given
   line, nothing recomputed, and the brief's images show as chips instead.
+- The Given list shows its first five lines and the brief chips their first four images, then `+N`.
 
 ## Talking to a child
 

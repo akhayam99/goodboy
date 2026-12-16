@@ -107,4 +107,30 @@ describe('sessionMarkOf', () => {
     expect(markOf({ info: { stage: 'review' } })).toEqual({ kind: 'empty' });
     expect(markOf({ info: { stage: 'done' }, isArchived: true })).toEqual({ kind: 'empty' });
   });
+
+  it('fills a violet disc to the merged share of a session in review', () => {
+    const info: Partial<Info> = {
+      stage: 'review',
+      mergedRequests: 1,
+      countedRequests: 2,
+      shareWords: '1 of 2 pull requests merged',
+    };
+    expect(markOf({ info })).toEqual({ kind: 'share', part: 1, whole: 2 });
+    expect(sessionNodeOf({ info: { ...BASE, ...info }, isArchived: false }).label).toBe(
+      '1 of 2 pull requests merged',
+    );
+  });
+
+  it('keeps the spinning ring when an agent runs on a half merged session', () => {
+    expect(
+      markOf({
+        info: {
+          stage: 'running',
+          mergedRequests: 1,
+          countedRequests: 2,
+          shareWords: '1 of 2 pull requests merged',
+        },
+      }),
+    ).toEqual({ kind: 'state', state: 'running' });
+  });
 });

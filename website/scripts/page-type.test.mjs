@@ -15,6 +15,7 @@ const EXPECTED = {
   home: 'home',
   features: 'features',
   guide: 'guide',
+  'guides-index': 'guides_index',
   'docs-index': 'docs_index',
   doc: 'doc',
   'changelog-index': 'changelog_index',

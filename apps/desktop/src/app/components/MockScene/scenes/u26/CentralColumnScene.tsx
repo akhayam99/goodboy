@@ -8,6 +8,7 @@ import { selectDrawerPlacement } from '../../../../../store/slices/drawer/select
 import { selectDrawerSizing } from '../../../../../store/slices/drawer/testing/selectDrawerSizing';
 import { DrawerHost } from '../../../DrawerHost';
 import { ScenePlacesRail } from '../ScenePlacesRail';
+import { seedActivityAutoRun } from '../activity/seedActivityAutoRun';
 import { CentralColumnPane } from './CentralColumnPane';
 import { COLUMN_SESSION_ID, seedCentralColumn, type ColumnKind } from './centralColumnSeed';
 
@@ -40,6 +41,9 @@ export const CentralColumnScene = ({
       applyDocumentTheme({ theme });
     }
     seedCentralColumn({ kind });
+    if (isLogOpen) {
+      seedActivityAutoRun({ sessionId: COLUMN_SESSION_ID, hasQuestion: false });
+    }
     useAppStore.setState((state) => ({
       sessions: state.sessions.map((session) =>
         session.id === COLUMN_SESSION_ID && isArchived
@@ -48,7 +52,7 @@ export const CentralColumnScene = ({
       ),
     }));
     setIsReady(true);
-  }, [theme, kind, isArchived]);
+  }, [theme, kind, isArchived, isLogOpen]);
   useEffect(() => {
     if (!isReady || search === undefined) {
       return;

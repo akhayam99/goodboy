@@ -260,6 +260,7 @@ const buildStatements = ({ params, snapshot }: BuildStatementsParams): ReadonlyA
           reviseOf: revise === null ? null : revise.artifactId,
           baseRevision: revise === null ? null : revise.expectedRevision,
           isAdopted: false,
+          spawnedByRunId: params.runId,
           deadlineAt: child.deadlineAt,
           nowMs: params.nowMs,
         },

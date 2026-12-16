@@ -2,7 +2,7 @@
 name = "goodboy-transcribe"
 version = "0.1.0"
 description = "Goodboy speech engine helper: whisper.cpp in its own process"
-license = "FSL-1.1-MIT"
+license = "MIT"
 edition = "2021"
 rust-version = "1.95"
 publish = false

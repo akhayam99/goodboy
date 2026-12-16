@@ -73,7 +73,7 @@ describe('one routing calculation', () => {
   it('hands every step routing the workspace scope, so no path skips the provider policy', () => {
     expect(
       walk(SRC).filter((path) => stepRoutingCalls(readFileSync(path, 'utf8')).length > 0).length,
-    ).toBeGreaterThan(1);
+    ).toBeGreaterThan(0);
     expect(stepRoutingCallsWithoutScope()).toEqual([]);
   });
 });

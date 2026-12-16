@@ -14,6 +14,7 @@ import {
   seedActivityRunScene,
   seedSiblingStages,
 } from './activityRunSeed';
+import { seedActivityAutoRun } from './activity/seedActivityAutoRun';
 import { ShellFrame, seedShellChrome } from './shellChrome';
 
 const HOUR = 3_600_000;
@@ -112,7 +113,7 @@ export const ActivityRunScene = ({
   onSeeded,
   isPageFollowed = false,
   isContextRead = false,
-  seedRuns = seedActivityRunScene,
+  seedRuns,
   isLogShown = false,
   goal,
   renderMain,
@@ -120,7 +121,16 @@ export const ActivityRunScene = ({
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    seedRuns();
+    if (seedRuns !== undefined) {
+      seedRuns();
+    }
+    if (seedRuns === undefined) {
+      seedActivityRunScene();
+    }
+    if (seedRuns === undefined && isLogShown) {
+      seedActivityAutoRun({ sessionId: SESSION.id });
+    }
+    useAppStore.setState({ loadWorkEvents: async () => undefined });
     seedShellChrome({
       session: SESSION,
       siblings: SIBLINGS,
@@ -167,7 +177,7 @@ export const ActivityRunScene = ({
     }
     onSeeded?.();
     setIsReady(true);
-  }, [contextSection, goal, isContextRead, isFinished, onSeeded, seedRuns]);
+  }, [contextSection, goal, isContextRead, isFinished, isLogShown, onSeeded, seedRuns]);
 
   if (!isReady) {
     return null;

@@ -64,6 +64,30 @@ is gone. No migration moves a row between the two engines; m256 deletes the
 rows of a session that holds the done marker, and every launch drops them again
 after the export (`dropExportedOlderRuns`), so a copy from 0.50 loses them too.
 
+## Agent numbers
+
+Every agent of a run has one number, and the same number is used wherever the
+agent shows. A number is the address of the work, not the order of the roles.
+
+- The first agents are 1, 2, 3, and the count goes on across your messages.
+- Numbers have two levels at most. An agent the Lead starts after it read a result
+  takes the number of the tree that result belongs to: after 4 the next is 4.1,
+  and after 4.1 the next is 4.2. The story says exactly which result it read, for
+  example "after Reviewer 4.1 said not ok". If the Lead read several results, it is
+  the newest one.
+- A Lead that wakes only on your message starts at the top level again.
+- A Lead that wakes only on a refusal starts the work the refused request would have started.
+- A helper takes the number of the tree of the agent it works for. A question scout takes the
+  top level and says it started from your answer.
+- A try on the same agent, or a move to another model, stays one row with its
+  tries. A replacement is another agent: it has its own number and says which one it
+  replaces.
+- A refusal is a row only when the Lead tried to start an agent. A first request
+  that was not valid and was then sent again is a note on the row that followed.
+- A run that is not led by a Lead numbers an agent in the tree of the agent that started it.
+- Your finished requests fold into one row with the counts. The one still working,
+  and anything that needs you or that the Lead has not read, stays open.
+
 ## Status
 
 The feature is always on: there is no gate, no setting and no context to read.
@@ -83,6 +107,7 @@ window." on the tail.
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [starting.md](auto/starting.md)                       | **Start a run**, moving an agent to the Lead, rebase conflicts, what a start stores |
 | [messages.md](auto/messages.md)                       | A message to the Lead, the queue above the composer, Send to Lead, files            |
+| [attachments.md](auto/attachments.md)                 | Which images a child gets: open, planned, resolved, and who moves them              |
 | [limits.md](auto/limits.md)                           | The spend limit, No limit, the session cap, money on screen                         |
 | [chat.md](auto/chat.md)                               | The Lead's page, glance line, dock, cards and Overview row                          |
 | [children.md](auto/children.md)                       | A child's line, name, stuck state, result card, page and composer                   |
@@ -115,7 +140,7 @@ composer (**Talking to a child**). See
 
 ## The Lead page
 
-`LeadPage` frames a run: the shown agent's page, with no side rail. See [auto/lead-page.md](auto/lead-page.md#the-lead-page).
+`LeadPage` frames a run: the shown agent's page, with no side rail, and a Chat | Agents switch in the head that swaps the chat for the run graph. See [auto/lead-page.md](auto/lead-page.md#the-lead-page).
 
 ## Following a workflow
 
@@ -166,13 +191,18 @@ start deadline: a read that is still out then refuses the turn before anything
 is sent, and its late answer starts nothing. A read that began before a pick was
 saved is dropped (`sessionReads.picks`), so a cleared pick never comes back.
 
-The Lead reads and searches the code itself. On Claude its tools are `Read`,
-`Grep` and `Glob`, the same as every reading role (`READ_ONLY_CLAUDE_TOOLS` in
-`providers/cli_args.rs`). It has no shell and never edits a file itself: a typo
-or a short wording goes through the `edit` block, which the app applies and
-commits ([blocks.md](auto/blocks.md#edit)). A question, a read or
-a search of the code never starts a Scout. On the other providers the CLI keeps
-its read-only mode.
+The Lead orients and hands the reading on. On Claude its tools are `Grep` and
+`Glob` (`LEAD_SEARCH_CLAUDE_TOOLS` in `providers/cli_args.rs`), and the prompt
+caps it at three searches a turn. `Read` is added only on a turn whose message
+carries a file the user attached (`isAttachmentReadNeeded`, set in
+`readTurnStream`), so the Lead can open that file and nothing else. The Claude
+CLI has no per-turn cap on a tool, so the app drops the tool instead of counting
+calls: a Lead that wants to read code has no way to, and sends a Scout (or a
+Reviewer for a diff or pull request) that reads in its own context and returns a
+summary. It has no shell and never edits a file itself: a typo or a short wording
+goes through the `edit` block, which the app applies and commits
+([blocks.md](auto/blocks.md#edit)). On the other providers the CLI keeps its
+read-only mode, and the prompt carries the same rule.
 
 The size rule in its prompt (`packages/core/src/auto/prompt.ts`) says what goes
 to agents. Long work (many files, or more than about 10 minutes), parallel work
@@ -235,3 +265,25 @@ Each child that works a step carries `"step":"<id>"` (a chain with no plan is nu
 plan with the agent of every step under **Your plan**, and the Lead changes it
 with a patch that adds, splits or drops a step. The block and its refusals are in
 [auto/blocks.md](auto/blocks.md#plan).
+
+## Under the hood
+
+`runGraphOf` (`features/auto/graph/`) turns one `AutoTreeView` and the agents of
+its session into the rows, folds and counts of a run, memoized on the view.
+`numbersOf` gives the numbers, `runParentsOf` finds the result a run read,
+`refusalFoldsOf` folds a `spec_invalid` refusal into the request after it, and
+`foldsOf` folds a finished request. The refusals come from `refusalsOf` in the
+auto-view slice (`AutoTreeView.refusals`), over pending, claimed and accepted rows, so
+a refusal a Lead turn has claimed stays drawn. The requests come from
+`requestMessagesOf` (`AutoTreeView.requests`): every accepted note after the one that
+opened the generation, so a follow-up sent while no agent works opens a request too. The state of a row is `agentStateOf`,
+the spend is `agentSpendById`. `spawnedByRunIdOf` reads the field of a delegation
+that records the run that started it, and returns null for a row older than it,
+which then numbers at the top level. `agentEventsOf` lists the events of a run
+newest first (changed files, a verdict, a refusal, a move to another model, sent
+back or continued by the Lead, a question for you, a plan written or approved, a
+report, your request), each with its subject, the other agents it names, a tone
+and sentence parts as data. A folded request carries `reportCount` and its time
+span next to the counts, from the same rows as the graph.
+
+A delegation row keeps the Lead run that admitted it in `auto_delegations.spawned_by_run_id` (m262). `admitBatch` in `store/runtime/auto/admit.ts` writes the run id; `continueChild` and the adoption insert leave it NULL. The delegation read model and `AutoTreeView` carry it as `spawnedByRunId`, and `sameAutoTreeViews` compares it so a view redraws when it changes.

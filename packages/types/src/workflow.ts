@@ -33,6 +33,7 @@ export type AgentRole =
   | 'scribe'
   | 'ci-debugger'
   | 'ci-fixer'
+  | 'git'
   | 'docs'
   | 'report'
   | 'wireframe'

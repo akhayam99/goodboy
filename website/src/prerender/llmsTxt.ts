@@ -46,7 +46,7 @@ export const llmsTxt = ({ pages }: Params) => {
     '',
     ...section({
       title: 'Product',
-      pages: ofKinds({ pages, kinds: ['home', 'features', 'guide'] }),
+      pages: ofKinds({ pages, kinds: ['home', 'features', 'guides-index', 'guide'] }),
     }),
     ...section({ title: 'Docs', pages: ofKinds({ pages, kinds: ['docs-index', 'doc'] }) }),
     ...section({

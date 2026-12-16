@@ -27,8 +27,7 @@ import {
   buildTimelineGroups,
   type TimelineTopLevelEntry,
 } from '../../timeline/buildTimelineGroups';
-import { buildTimelineStream } from '../../timeline/buildTimelineStream';
-import { dayLabel } from '../../timeline/dayLabel';
+import { rowStatesOf } from '../../timeline/rowStatesOf';
 import { needsYouOwners, type NeedsYouOwner } from '../../timeline/needsYou';
 import type { ResolveActivityFacts } from '../../timeline/resolveActivity';
 
@@ -153,16 +152,14 @@ export const useSessionWorkModel = ({ session }: Params): SessionWorkModel => {
   const owners = useMemo(
     () =>
       needsYouOwners({
-        items: buildTimelineStream({
+        items: rowStatesOf({
           entries: model.entries,
-          unreadAgentIds,
-          dayLabelFor: dayLabel,
-          showQuestions: false,
+          shouldShowQuestions: false,
           resolveFactsByAgentId: resolveActivity.factsByAgentId,
           jobFactsByAgentId: jobActivity.factsByAgentId,
           autoFactsByAgentId,
           turnByAgentId,
-        }).items,
+        }),
         entries: model.entries,
         events,
         resolveFactsByAgentId: resolveActivity.factsByAgentId,
@@ -180,7 +177,6 @@ export const useSessionWorkModel = ({ session }: Params): SessionWorkModel => {
       resolveActivity,
       settledStopIds,
       turnByAgentId,
-      unreadAgentIds,
     ],
   );
 

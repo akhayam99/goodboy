@@ -89,7 +89,7 @@ export const TrackWithGitFlow = ({ project, onCancel, onTracked, heading }: Prop
           <IntroLine plan={plan} />
           <ul
             aria-label="What goes in the first commit"
-            className="flex flex-col rounded-md bg-background py-1 ring-1 ring-inset ring-border-soft"
+            className="flex flex-col rounded-md bg-nested py-1 ring-1 ring-inset ring-border-soft"
           >
             {plan.entries.map((entry) => (
               <PlanEntryRow

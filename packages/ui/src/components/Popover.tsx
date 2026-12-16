@@ -30,6 +30,7 @@ export type PopoverProps = {
 };
 
 const PIN_SLOT = 'flex shrink-0 flex-col empty:hidden';
+const POPOVER_ORIGIN = 'var(--popover-origin, top center)';
 
 export const Popover = ({
   children,
@@ -56,7 +57,7 @@ export const Popover = ({
       tabIndex={tabIndex}
       onKeyDown={onKeyDown}
       onMouseDown={onMouseDown}
-      style={style}
+      style={{ transformOrigin: POPOVER_ORIGIN, ...style }}
       data-state={isLeaving ? 'closing' : 'open'}
       inert={isLeaving}
       className={cn(

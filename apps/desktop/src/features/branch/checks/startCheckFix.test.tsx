@@ -47,9 +47,8 @@ import { hintOfMessage } from '../../chat/utils/hintOfMessage';
 import { START_HINT_SCOPES } from '../../../store/slices/startHints/startHintScopes';
 import { startCheckFix } from './startCheckFix';
 import { buildTimelineGroups } from '../../session/timeline/buildTimelineGroups';
-import { buildTimelineStream } from '../../session/timeline/buildTimelineStream';
+import { rowStatesOf } from '../../session/timeline/rowStatesOf';
 import { needsYouOwners } from '../../session/timeline/needsYou';
-import { dayLabel } from '../../session/timeline/dayLabel';
 import { resetWorktreeStatusCache } from '../../../store/runtime/worktreeStatuses/cache';
 
 const FIX_RUN: ProviderRunId = JSON.parse(JSON.stringify('run-fix'));
@@ -434,12 +433,9 @@ describe('Apply fix with the real store and SQLite', () => {
       events: [],
       agentKindOverride: {},
     });
-    const { items } = buildTimelineStream({
-      entries,
-      unreadAgentIds: new Set(),
-      dayLabelFor: ({ at }) => dayLabel({ at, now: new Date(at) }),
-    });
-    expect(needsYouOwners({ items, entries: [], events: [] })).toEqual([]);
+    expect(needsYouOwners({ items: rowStatesOf({ entries }), entries: [], events: [] })).toEqual(
+      [],
+    );
   });
   it('starts once from two doors and the second sees the child', async () => {
     const spawn = vi.spyOn(store.getState(), 'spawnAgent');

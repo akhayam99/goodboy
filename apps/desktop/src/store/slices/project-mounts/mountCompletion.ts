@@ -1,8 +1,12 @@
 import type { PrSeriesView, SessionId } from '@goodboy/types';
 import type { AppState } from '../../types';
-import { mountRequestOf, type MountRequestState, type MountRequestView } from './mountRowModel';
+import { sessionMountViews, type MountRequestState } from './mountRowModel';
+import { requestIdentityKeyOf } from './workRecord/requestIdentityKeyOf';
+import { branchRequestOf } from './workRecord/branchRequestOf';
 
-export type MountWorkState = MountRequestState & Pick<AppState, 'sessionMounts' | 'prSeries'>;
+export type MountWorkState = MountRequestState &
+  Pick<AppState, 'sessionMounts' | 'sessionProjectMounts' | 'prSeries'> &
+  Partial<Pick<AppState, 'mountPrLinks'>>;
 
 export type MountWorkSummary = Readonly<{
   mergedRequests: number;
@@ -31,14 +35,6 @@ const EMPTY_SUMMARY: MountWorkSummary = {
   reason: null,
 };
 
-const identityKey = ({ request }: { readonly request: MountRequestView }): string => {
-  const identity = request.identity;
-  if (identity === null) {
-    return `${request.provider}|${request.url}|${request.number}`;
-  }
-  return `${identity.provider}|${identity.host}|${identity.repoSlug}|${identity.prNumber}`;
-};
-
 const countIncompleteSeries = ({ series }: SeriesParams): number =>
   series.filter((view) => {
     const declared = view.members.filter((member) => member.status !== 'omitted');
@@ -52,24 +48,14 @@ const countIncompleteSeries = ({ series }: SeriesParams): number =>
 
 type ReasonParams = {
   readonly openRequests: number;
-  readonly mountsWithoutRequest: number;
   readonly incompleteSeries: number;
 };
 
-const summaryReason = ({
-  openRequests,
-  mountsWithoutRequest,
-  incompleteSeries,
-}: ReasonParams): string | null => {
+const summaryReason = ({ openRequests, incompleteSeries }: ReasonParams): string | null => {
   if (openRequests > 0) {
     return openRequests === 1
       ? '1 other request still open'
       : `${openRequests} other requests still open`;
-  }
-  if (mountsWithoutRequest > 0) {
-    return mountsWithoutRequest === 1
-      ? '1 branch mount without a request'
-      : `${mountsWithoutRequest} branch mounts without a request`;
   }
   if (incompleteSeries > 0) {
     return incompleteSeries === 1
@@ -80,8 +66,8 @@ const summaryReason = ({
 };
 
 export const summarizeMountWork = ({ state, sessionId }: SummaryParams): MountWorkSummary => {
-  const views = state.sessionMounts?.[sessionId];
-  if (views === undefined) {
+  const views = sessionMountViews({ state, sessionId });
+  if (views.length === 0) {
     return EMPTY_SUMMARY;
   }
   const merged = new Set<string>();
@@ -91,12 +77,12 @@ export const summarizeMountWork = ({ state, sessionId }: SummaryParams): MountWo
     if (!view.isAttached || view.worktreePath === null || view.branch === '') {
       continue;
     }
-    const request = mountRequestOf({ state, mountId: view.id });
+    const request = branchRequestOf({ state, view });
     if (request === null) {
       mountsWithoutRequest += 1;
       continue;
     }
-    const key = identityKey({ request });
+    const key = requestIdentityKeyOf({ request });
     if (request.state === 'merged' || request.state === 'closed') {
       merged.add(key);
       continue;
@@ -110,7 +96,7 @@ export const summarizeMountWork = ({ state, sessionId }: SummaryParams): MountWo
     openRequests,
     mountsWithoutRequest,
     incompleteSeries,
-    remaining: openRequests + mountsWithoutRequest + incompleteSeries,
-    reason: summaryReason({ openRequests, mountsWithoutRequest, incompleteSeries }),
+    remaining: openRequests + incompleteSeries,
+    reason: summaryReason({ openRequests, incompleteSeries }),
   };
 };

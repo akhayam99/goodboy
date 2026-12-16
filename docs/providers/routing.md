@@ -16,6 +16,18 @@ background jobs Auto picks the model chosen for that job on the default provider
 then the next model in that list when your CLI is too old for the first, then the
 next provider in the fallback order when the default is not connected.
 
+### A model the user names
+
+A Lead child with a `model` the user wrote in their latest message is routed
+with `isModelNamed` (`namedModelFieldsOf`, `namedModelRefusalOf` in
+`store/runtime/auto/childRouting/`). The words are read as a catalog key ("Fable
+5.2" is `fable-5.2`) on the provider that lists it. The pick skips the weight of
+the request and takes the weight of that model, a thinker-only model included
+(`pinKey` in the candidate need), and the writer family rule does not move it. If
+the model is unknown, hidden in Settings, refused for the account or cannot run
+now, the delegate is refused with the model named and the app never swaps in
+another one. A model the user did not name still follows the usual weight rules.
+
 ### Rungs
 
 A job names a rung, never a model. `effortLadder.ts` gives each curated provider

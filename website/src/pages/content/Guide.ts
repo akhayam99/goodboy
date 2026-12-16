@@ -1,3 +1,4 @@
+import type { CaptureImage } from '../../lib/CaptureImage';
 export type GuideLink = {
   readonly label: string;
   readonly href: string;
@@ -19,6 +20,7 @@ export type GuideSection = {
   readonly id: string;
   readonly heading: string;
   readonly paragraphs: readonly string[];
+  readonly figure?: CaptureImage;
   readonly steps?: readonly GuideStep[];
   readonly items?: readonly GuideItem[];
   readonly links?: readonly GuideLink[];

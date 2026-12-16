@@ -150,6 +150,7 @@ const delegationOf = ({
   reviseOf: reviseBase === undefined ? null : AUTO_PLAN_ID,
   baseRevision: reviseBase ?? null,
   isAdopted: false,
+  spawnedByRunId: null,
   isStopping: false,
   questionCycles: 0,
   deadlineAt: ms({ time: '12:40:00' }),

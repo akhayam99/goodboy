@@ -1,4 +1,6 @@
 import { PROTECTED_FILE_PATTERNS, isPathInPattern } from './launchGuard';
+import { changedLinesOfPatch } from './patchLineCount';
+import { pathsOfPatch } from './patchPaths';
 import { publishOfRequest } from './publish';
 import { storedResultOf } from './result';
 import { AUTO_REVIEW_FLOOR_LINES, isAutoWriterRole, parseAutoDelegationRole } from './roles';
@@ -81,8 +83,31 @@ export const reviewWorkOf = ({ delegations, isBatchWithWriter }: WorkParams): Re
   };
 };
 
+type PatchWorkParams = {
+  readonly patch: string;
+  readonly isForcePush: boolean;
+};
+
+export const reviewWorkOfPatch = ({ patch, isForcePush }: PatchWorkParams): ReviewWork => ({
+  lines: changedLinesOfPatch({ patch }),
+  paths: [...pathsOfPatch({ patch })].sort(),
+  isForcePush,
+});
+
+export const isReviewDeferred = ({ delegations, isBatchWithWriter }: WorkParams): boolean =>
+  isBatchWithWriter ||
+  delegations.some(
+    (delegation) => isWriterDelegation({ delegation }) && delegation.outcome === null,
+  );
+
+export type ReviewScope = 'recent' | 'named';
+
 type RefusalParams = {
   readonly work: ReviewWork | null;
+};
+
+type TextRefusalParams = RefusalParams & {
+  readonly scope?: ReviewScope;
 };
 
 type PathParams = {
@@ -98,10 +123,17 @@ export const isReviewWarranted = ({ work }: RefusalParams): boolean =>
   work.lines > AUTO_REVIEW_FLOOR_LINES ||
   work.paths.some((path) => isProtectedPath({ path }));
 
-export const reviewRefusalOf = ({ work }: RefusalParams): string | null => {
+export const REVIEW_SMALL_WAY_FORWARD =
+  'If the user asked for this review in their last message, send the same child again with "userAsked":true. If not, tell them no review started and why. Never read the diff yourself: a scout reads and reports.';
+
+export const reviewRefusalOf = ({ work, scope = 'recent' }: TextRefusalParams): string | null => {
   if (work === null || isReviewWarranted({ work })) {
     return null;
   }
   const noun = work.lines === 1 ? 'line' : 'lines';
-  return `The work so far is ${work.lines} changed ${noun} and no protected file. A review starts past ${AUTO_REVIEW_FLOOR_LINES} changed lines, on a protected file or on a force push. Finish without one and say in your reply what you checked. Nothing was started`;
+  const subject =
+    scope === 'named'
+      ? `The pull request or branch you named is ${work.lines} changed ${noun} and no protected file.`
+      : `The work so far is ${work.lines} changed ${noun} and no protected file.`;
+  return `${subject} A review starts past ${AUTO_REVIEW_FLOOR_LINES} changed lines, on a protected file, on a force push, or when the user asked for it. ${REVIEW_SMALL_WAY_FORWARD} Nothing was started`;
 };

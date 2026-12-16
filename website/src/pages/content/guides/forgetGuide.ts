@@ -1,3 +1,4 @@
+import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -5,11 +6,11 @@ import type { Guide } from '../Guide';
 export const FORGET_GUIDE = {
   path: SITE.guides.forget,
   published: '2026-12-04',
-  updated: '2026-12-12',
-  title: 'Why AI coding agents forget context (and how to fix it)',
+  updated: '2026-12-16',
+  title: 'Why your coding agent keeps forgetting, and how to fix it',
   navLabel: GUIDE_NAV.forget,
   description:
-    'A new coding agent session lacks the earlier chat, and a long one fills its window. What to write down, when to start fresh, and what Goodboy keeps.',
+    'Your coding agent forgets between sessions and drops rules mid task. Why it happens, the note that survives a context reset and when to start fresh.',
   summary:
     'Why a new session lacks the earlier chat, what compaction loses and what to write down.',
   definition:
@@ -92,7 +93,7 @@ export const FORGET_GUIDE = {
           id: 'state',
           title: 'Where the work stands',
           paragraphs: [
-            "What's done, what's half done and what's next. Name the failing check and the file.",
+            "What's done, what's half done and what's next. Mark each finished step as done in plain words, so the next agent doesn't redo it, and name the failing check and the file.",
           ],
           links: [],
         },
@@ -122,6 +123,7 @@ export const FORGET_GUIDE = {
         'Goodboy keeps the goal, the decisions and a running summary with the session, so a new agent starts informed instead of from a blank chat. Each decision is recorded once with its reason, and the summary lists what comes next and what the work learned.',
         "A step on a model that doesn't keep the conversation gets the earlier turns as at most 8,000 estimated tokens, with your original request. The Context tab shows how full each running agent's context is.",
       ],
+      figure: GUIDE_CAPTURES.context,
       links: [
         { label: 'Shared context', href: SITE.doc('context') },
         { label: 'Context handoff between coding agents', href: SITE.guides.handoff },
@@ -135,6 +137,11 @@ export const FORGET_GUIDE = {
         question: 'Why does Claude Code forget what we did yesterday?',
         answer:
           'A new session starts with a fresh context window and no history of earlier sessions. It still loads CLAUDE.md and, when auto memory is on, the notes the tool saved. The goal and decisions of the earlier task are in neither unless you write them down.',
+      },
+      {
+        question: 'How do I write instructions that survive a context reset?',
+        answer:
+          "Keep them out of the chat. Put lasting rules in the brief file, and write the task note with its goal, decisions with reasons, what is done and what is next. A new session that reads the note knows what it already did and doesn't start over.",
       },
       {
         question: 'What is context rot?',

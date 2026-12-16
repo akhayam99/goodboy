@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useRunGraph } from './hooks/useRunGraph';
+import { agentAddressOf } from '../graph/agentAddressOf';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, AgentId, SessionId } from '@goodboy/types';
 import { Button } from '@goodboy/ui';
@@ -37,6 +39,11 @@ export const AutoDelegationLines = ({
   const spend = useAgentSpendById({ sessionId });
   const [isExpanded, setIsExpanded] = useState(false);
   const rows = agentRowsOf({ view, delegations, agents });
+  const model = useRunGraph({
+    sessionId,
+    rootAgentId: view.tree.rootAgentId,
+    view,
+  });
   const arrivals = useRowArrivals({
     rows: rows.map((row) => ({ id: row.delegation.id, isSettled: row.state === 'done' })),
   });
@@ -67,6 +74,12 @@ export const AutoDelegationLines = ({
           delegation={row.delegation}
           card={row.card}
           name={row.name}
+          number={
+            model === null
+              ? null
+              : (agentAddressOf({ graph: model.graph, agentId: row.card.childAgentId })?.number ??
+                null)
+          }
           revision={row.revision}
           position={rails[index] ?? 'only'}
           isNotOk={false}

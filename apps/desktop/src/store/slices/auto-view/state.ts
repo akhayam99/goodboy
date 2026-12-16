@@ -1,4 +1,4 @@
-import type { AutoLevel } from '@goodboy/core/auto';
+import type { AttachmentState, AutoLevel } from '@goodboy/core/auto';
 import type {
   AutoArtifactLedgerRow,
   AutoDelegation,
@@ -17,6 +17,12 @@ import type {
 } from '@goodboy/core/auto';
 import type { AgentId, MessageAttachment, ProviderRunId, SessionId } from '@goodboy/types';
 
+export type AutoAttachmentView = Readonly<{
+  id: string;
+  fileName: string;
+  state: AttachmentState;
+}>;
+
 export type AutoTreeView = Readonly<{
   tree: AutoTree;
   delegations: ReadonlyArray<AutoDelegation>;
@@ -25,11 +31,13 @@ export type AutoTreeView = Readonly<{
   artifacts: ReadonlyArray<AutoArtifactLedgerRow>;
   budget: AutoBudgetFacts | null;
   pendingRefusal: AutoPendingRefusal | null;
+  refusals?: ReadonlyArray<AutoRefusal>;
   hold?: AutoHold | null;
   guide?: AutoGuideView | null;
   pendingMessages: ReadonlyArray<AutoPendingMessage>;
   claimedMessages?: ReadonlyArray<AutoPendingMessage>;
   readMessages?: ReadonlyArray<AutoReadMessage>;
+  requests?: ReadonlyArray<AutoReadMessage>;
   askTimes?: ReadonlyArray<number>;
   sentChange?: AutoSentChange | null;
   droppedMessageIds: ReadonlyArray<string>;
@@ -38,6 +46,7 @@ export type AutoTreeView = Readonly<{
   level?: AutoLevel;
   grantAsks?: ReadonlyArray<AutoGrant>;
   launchSnapshots?: Readonly<Record<string, unknown>>;
+  attachments?: ReadonlyArray<AutoAttachmentView>;
 }>;
 
 export type AutoDeliveredArtifact = Readonly<{
@@ -79,6 +88,16 @@ export type AutoPendingRefusal = Readonly<{
   code: string;
   roles: ReadonlyArray<string>;
   mount?: MountNote;
+}>;
+
+export type AutoRefusal = Readonly<{
+  rowId: string;
+  createdAt: number;
+  runId: string;
+  readByRunId: string | null;
+  action: string;
+  code: string;
+  roles: ReadonlyArray<string>;
 }>;
 
 export type AutoPendingMessage = Readonly<{

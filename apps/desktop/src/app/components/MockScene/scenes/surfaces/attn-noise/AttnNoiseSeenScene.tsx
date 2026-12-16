@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { LogPane } from '../../../../../../features/session/central/log/LogPane';
+import { seedActivityAutoRun } from '../../activity/seedActivityAutoRun';
 import { ShellFrame } from '../../shellChrome';
 import { ATTN_NOISE_SESSION, seedAttnNoiseScene } from './attnNoiseSeed';
 
@@ -8,6 +9,7 @@ export const AttnNoiseSeenScene = () => {
 
   useEffect(() => {
     seedAttnNoiseScene();
+    seedActivityAutoRun({ sessionId: ATTN_NOISE_SESSION.id, hasQuestion: false });
     setIsReady(true);
   }, []);
 

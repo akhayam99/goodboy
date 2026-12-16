@@ -9,6 +9,7 @@ export const SITE = {
   latestApi: 'https://api.github.com/repos/akhayam99/goodboy/releases/latest',
   features: '/features',
   ade: '/agentic-development-environment',
+  guidesIndex: '/guides',
   guides: {
     worktrees: '/git-worktrees-for-ai-coding-agents',
     parallel: '/run-multiple-coding-agents-in-parallel',
@@ -25,6 +26,8 @@ export const SITE = {
     sessions: '/manage-multiple-coding-agent-sessions',
     claudeSessions: '/run-multiple-claude-code-sessions-at-once',
     agenticIde: '/agentic-ide',
+    local: '/run-coding-agents-locally',
+    orchestrator: '/coding-agent-orchestrator',
   },
   demo: 'https://demo.goodboy-ai.dev',
   howItWorks: '/#tour',

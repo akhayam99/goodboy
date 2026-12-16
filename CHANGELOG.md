@@ -12,6 +12,72 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.60.0
+
+This release shows every agent of a Lead run as a graph, adds a Git agent for branch work, and gives each agent only the images still in play.
+
+### New
+
+#### Agents as a graph
+<!-- gb area=agents pr=2838 -->
+
+A Lead run now has Chat and Agents. Agents draws every agent of the run on one spine, numbered by who started whom, with its role, model and provider. Click an agent to read its story in place: what it made, who started it, the model, the cost, the tries and what it did. A row that waits for you carries its answer.
+
+#### Activity as one spine
+<!-- gb area=sessions pr=2838 -->
+
+The Activity page now draws a session's work as one spine: each request you sent, the run it started and the agents that worked on it, in order. Search sits in the page head, and each run is named by what you asked. Every agent has one address, the same in the chat, in Activity and in the head, and the address opens its story.
+
+#### A Git agent for branch work
+<!-- gb area=agents pr=2840 -->
+
+The Lead now sends branch and history work to a Git agent: rebase, squash, group commits, retarget a pull request, delete a remote branch. Deleting a branch always asks you first, and it is refused on the default branch or while an open pull request uses it.
+
+### Improved
+
+#### Only the images still in play
+<!-- gb area=agents pr=2813 -->
+
+An agent now gets only the images that still matter, not every screenshot of the chat. An image an agent has addressed stops going to new agents. The dock shows how many images are still in play, and you can mark one done or reopen it.
+
+## Goodboy v0.59.4
+
+This release shows how many pull requests of a session are merged, so a session is Done only when all of them are.
+
+### Improved
+
+#### Sessions with some pull requests merged
+<!-- gb area=sessions pr=2864 -->
+
+A session with more than one pull request now shows a violet ring that fills as they merge, and its card reads "1 of 2 pull requests merged". The session stays in review until every open pull request is merged.
+
+### Fixed
+
+- Fixed a session showing as Done after only one of its pull requests was merged. <!-- gb area=sessions pr=2864 -->
+
+## Goodboy v0.59.3
+
+This release makes status colors and text easier to read in every theme, and keeps the Lead lean when you ask for a review.
+
+### Improved
+
+#### Clearer colors in every theme
+<!-- gb area=app pr=2843 -->
+
+Status colors, secondary text and hints now read clearly in light, dark and glass. Each level of the page has one cue: a panel lifts off the sheet, and a row inside a card sits on a soft veil. Glass has two thicknesses, one for menus and one for sticky bars. Popovers open from the top.
+
+#### A Lead that sends a scout to read
+<!-- gb area=agents pr=2822 -->
+
+The Lead now searches and sends a scout to read code, instead of reading it in its own chat. Every later turn stays short and costs less.
+
+### Fixed
+
+- Fixed a review you asked for being refused as too small, with the Lead reviewing by itself instead. <!-- gb area=agents pr=2822 -->
+- Fixed a model you named for an agent being swapped for another one. <!-- gb area=agents pr=2822 -->
+- Fixed the Lead asking an agent to push a change when you never asked for a push. <!-- gb area=agents pr=2822 -->
+- Fixed the terminal folder picker missing open worktrees. <!-- gb area=app pr=2821 -->
+
 ## Goodboy v0.59.2
 
 This release lets you raise a low Lead budget from the chat, and makes Allow reach an agent that is still working.
@@ -7646,7 +7712,7 @@ This release moves Goodboy to the FSL-1.1-MIT license.
 
 ### FSL-1.1-MIT license
 
-Goodboy now ships under [FSL-1.1-MIT](https://github.com/akhayam99/goodboy/blob/main/LICENSE.md). Nothing changes in how the app works, and every feature is still included.
+Goodboy now ships under [FSL-1.1-MIT](https://github.com/akhayam99/goodboy/blob/v0.4.0/LICENSE.md). Nothing changes in how the app works, and every feature is still included.
 
 ## Goodboy v0.3.15
 

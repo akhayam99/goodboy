@@ -7,6 +7,7 @@ import {
   findTerminalTab,
   terminalWorktreeKeyIn,
 } from '../../../../store/slices/terminal/terminalWorktree';
+import { terminalFocusSessionOf } from '../../terminalFocusSessionOf';
 import { TerminalDrawerBody } from './TerminalDrawerBody';
 
 type Props = {
@@ -27,6 +28,10 @@ export const TerminalDrawer = ({ sessionId, terminalId, onClose }: Props) => {
       : (sessionById(s.sessions, sessionId)?.workspaceId ?? s.currentWorkspaceId),
   );
 
+  const focusSessionId = useAppStore((s) =>
+    workspaceId === null ? sessionId : terminalFocusSessionOf({ state: s, sessionId, workspaceId }),
+  );
+
   useEffect(() => {
     if (worktreeKey === null || workspaceId === null) {
       onClose();
@@ -40,6 +45,7 @@ export const TerminalDrawer = ({ sessionId, terminalId, onClose }: Props) => {
     <TerminalDrawerBody
       workspaceId={workspaceId}
       sessionId={sessionId}
+      focusSessionId={focusSessionId}
       worktreeKey={worktreeKey}
       onClose={onClose}
     />

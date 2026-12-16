@@ -55,6 +55,7 @@ import { pushAutoBranch } from './pushAutoBranch';
 import { restoreAutoBackup } from './restoreAutoBackup';
 import { baseBranchReaderOf, type DefaultBranchReader } from './launchGuard/baseBranchReaderOf';
 import { readHostChanges, type HostChangeReaders } from './launchGuard/readHostChanges';
+import { readReviewPatch } from './launchGuard/readReviewPatch';
 import { readRemoteHead, type BranchOfParams, type RemoteHeadReaders } from './readRemoteHead';
 import { makeStartAutoTurn } from './startAutoTurn';
 import { startDeliveredTurn, type ReadRunCostParams, type SleepParams } from './startDeliveredTurn';
@@ -314,6 +315,9 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         diffFromMergeBase: deps.worktreeDiffFromMergeBase,
       },
     }),
+    readReviewPatch: readReviewPatch({
+      readers: { baseBranchOf, diffFromMergeBase: deps.worktreeDiffFromMergeBase },
+    }),
     readRemoteHead: (params) =>
       readRemoteHead({
         readers: {
@@ -368,10 +372,10 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
             getState: deps.getState,
             params: { ...params, sha: params.sha },
           }),
-    performHostAction: ({ sessionId, mountId, action, key }) =>
+    performHostAction: ({ sessionId, mountId, action, key, isConfirmed }) =>
       performHostAction({
         getState: deps.getState,
-        params: { sessionId, mountId, action, key },
+        params: { sessionId, mountId, action, key, isConfirmed },
       }),
     turnOnAutoMerge: turnOnRunAutoMerge({ getState: deps.getState }),
     pushBranch: (params) => pushAutoBranch({ getState: deps.getState, params }),

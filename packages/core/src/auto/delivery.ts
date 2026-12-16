@@ -45,6 +45,7 @@ export type BuildDeliveryParams = Readonly<{
   exchangesBlock?: string;
   planBlock?: string;
   artifactsBlock: string;
+  attachmentsBlock?: string;
   rows: ReadonlyArray<DeliveryRow>;
   childLabels: ReadonlyMap<string, string>;
   isRestart: boolean;
@@ -264,6 +265,17 @@ const factsLines = ({ facts, rowId }: FactsLinesParams): ReadonlyArray<string> =
   return lines;
 };
 
+type AttachmentLinesParams = {
+  readonly payload: UserPayload;
+};
+
+const attachmentLinesOf = ({ payload }: AttachmentLinesParams): ReadonlyArray<string> =>
+  payload.images === undefined || payload.images.length === 0
+    ? []
+    : [
+        `  attachments: ${payload.images.map((image) => `${image.id} (${image.fileName})`).join(', ')}`,
+      ];
+
 type UserRow = Readonly<{
   id: string;
   payload: UserPayload;
@@ -283,6 +295,7 @@ const userBlock = ({ users }: UserBlockParams): string | null => {
     `${index + 1}. The user wrote:`,
     payload.text,
     `  message id: ${id}`,
+    ...attachmentLinesOf({ payload }),
     ...factsLines({ facts: payload.facts, rowId: id }),
   ]);
   return [USER_MESSAGES_HEADER, ...lines].join('\n');
@@ -308,6 +321,7 @@ export const buildDeliveryParts = ({
   exchangesBlock = '',
   planBlock = '',
   artifactsBlock,
+  attachmentsBlock = '',
   rows,
   childLabels,
   isRestart,
@@ -351,6 +365,7 @@ export const buildDeliveryParts = ({
     newsPart({ name: 'refusals', text: refusalsBlock({ payloads: refusals }) }),
     newsPart({ name: 'results', text: resultsBlock({ payloads: results, childLabels }) }),
     newsPart({ name: 'artifacts', text: artifactsBlock }),
+    newsPart({ name: 'attachments', text: attachmentsBlock }),
     newsPart({ name: 'questions', text: questionsBlock({ payloads: questions }) }),
     newsPart({ name: 'user', text: userBlock({ users }) }),
   ];

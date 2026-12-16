@@ -58,6 +58,16 @@ each clears 4.5:1 on the terminal background, except dark black and light
 bright white (3:1), pinned by `terminal-ansi-contrast.test.ts`. Its search
 highlights use the amber steps and its selection the `selection` token.
 
+Text sits above AA with margin. `foreground` and `muted-foreground` clear 7:1
+and `faint-foreground` 5:1 on every surface step, and the six status tones
+(`primary`, `info`, `success`, `warning`, `danger`, `merged`) clear 5.5:1, in
+both themes. A status keeps 5:1 inside its own chip (`<tone>-subtle`), whose
+fill has real chroma so the chip reads as the colour and not as a grey. A
+filled status button keeps its label at 5.5:1 at rest and 4.5:1 on hover.
+Blue, cyan and violet sit apart: in dark `info` leans cyan (hue 200) and
+`merged` violet (hue 317), so a list of states never blurs into one blue
+(`token-contrast-floor.test.ts`).
+
 ## Surface ladder
 
 Six opaque roles, from the back of the window to the eye. Components step
@@ -68,6 +78,7 @@ between them instead of mixing one surface through opacity.
 | 0    | chrome   | `bg-chrome`     | the app frame: top bar, footer, left column and rail  |
 | 1    | sheet    | `bg-background` | the content sheet, a studio's detail, viewer dialogs  |
 | 2    | panel    | `bg-subtle`     | grouped content on the sheet                          |
+| 2b   | nested   | `bg-nested`     | a row inside a panel or a card                        |
 | 3    | inset    | `bg-muted`      | opaque rails, highlighted code rows                   |
 | 4    | raised   | `bg-elevated`   | cards: board cards                                    |
 | 5    | floating | `bg-floating`   | popovers, menus, centred dialogs, toasts, the palette |
@@ -85,6 +96,12 @@ the chrome a step under it, so the left column reads as a frame and not as a
 grey slab; panel and inset step down from the sheet at 1.04:1 or more
 (`token-contrast-floor.test.ts`). Light `shadow-sm` is a soft contact shadow,
 enough to seat a raised card or a picked segment on the page.
+
+Each level has one cue and never two. A row inside a panel or a card paints
+`bg-nested`, a veil over whatever holds it: white at 4% in dark, so the row
+lifts above the panel instead of sinking to the sheet, and ink at 3.5% in
+light. A text field inside a panel keeps `bg-background`: it is a well, not a
+row.
 
 Every shadow step (`shadow-xs` to `shadow-xl`) reads a per-theme
 `--elevation-*` variable. Tailwind writes a theme shadow into its utility, so a
@@ -128,8 +145,10 @@ dark, so the white controls on it have something to stand off; it stays opaque
 and every text token keeps 4.5:1 on it. In light, glass redraws the surface
 ladder the way a grouped list does: the sheet (`background`, and the drawer)
 turns a cool near white, panels (`subtle`, the `Band` card and the
-`StudioWidget` frame) turn white with a soft drop shadow in `--material-pane-rim`,
-and a row inside a panel keeps the sheet tone, so it reads sunk into the card.
+`StudioWidget` frame) take a veil a breath under white (`oklch(0.985 0.003 264)`)
+with a half-pixel ring and a 1px contact shadow in `--material-pane-rim`, so a
+white card inside a panel (a board card in its lane) still stands off it, and
+a row inside a panel takes `bg-nested`.
 Every surface glass redraws stays opaque and keeps text at 4.5:1. The content sheet floats on it with a
 soft shadow under its one edge line (`material-sheet`, `--material-sheet`; no
 inner highlight, so the edge never reads double) and its radius grows to 14px.
@@ -148,10 +167,16 @@ with the same icon-only X as a session page, never a worded Close.
   and a hairline edge (`--material-raised`).
 
 - `material-floating` is the fill of `FLOATING_SURFACE` (menus, tooltips,
-  toasts) and of the floating `Dialog`: floating at 80% over a 28px blur with
-  1.8 saturation, so it frosts the content it covers.
+  toasts) and of the floating `Dialog`: floating at 80% over an 18px blur with
+  1.4 saturation, so it frosts the content it covers without lighting up a
+  vivid wallpaper. Glass has two thicknesses and no third: this one, and
+  `--material-blur-thin` (8px, 1.2) for the sticky bars over content
+  (`sticky-surface`, `sticky-surface-subtle`, `sticky-surface-panel`). A popover
+  grows from `--popover-origin` (its top by default, since most open under
+  their trigger) and closes on the same ease-out curve it opened with, faster.
 - `material-lens` makes a filled or outlined button, an outlined icon button
-  and the active segment read as a lens: a light line on top, a faint caustic
+  and the active segment from 28px up read as a lens (a 24px segment lies
+  flat on `segment-active` and its border): a light line on top, a faint caustic
   at the bottom, a soft inner glow and a gloss that fades by the middle, with
   the 1px border turned into light where `--material-light-angle` hits. A
   press deepens the glow and blooms the control by 4%, never more than 6px
@@ -170,16 +195,21 @@ with the same icon-only X as a session page, never a worded Close.
   so it reads as tinted glass; hover and disabled keep their usual fills.
 - `material-rim` gives chips and stat cards a half-pixel inner
   highlight, and `material-well` sinks the segmented track and the switch
-  track. `material-pane` gives a content container its lit top edge
-  (`--material-pane-rim`) with no change to its fill: the `Band` card, the
+  track. A content container carries one edge, never an effect: in dark
+  `--material-pane-rim` is a half-pixel ring with half a pixel of light on top,
+  no inner glow and no drop shadow; in light it is the ring and a 1px contact
+  shadow. Glass lives on the frame, the sheet, menus and buttons, not on
+  content. `material-pane` gives a content container that edge with no change
+  to its fill: the `Band` card, the
   `StudioWidget` frame and the inline and banner `Notice` carry it. A raw
   rounded lane, card or panel (`subtle`, `muted`, `elevated`) gets the same edge.
   A panel that already draws a border (or a 1px ring) keeps only the depth of
   the rim (`--material-pane-depth`): its border is its one edge line, so a card
   never shows a border and a rim side by side.
-- `material-veil` turns a bar pinned over scrolling content into glass: the
-  page fill at 72% over the same blur, with a 24px fade above it so a passing
-  row dissolves into the bar instead of being cut. The session overview ask
+- `material-veil` is the bar pinned over scrolling content: in glass it paints
+  the full page fill with no fade above it, since the scroller already fades
+  its own edge, and a lens button inside it lies flat (the `fill` and a
+  half-pixel ring), so the ask field reads as a field. The session overview ask
   bar carries it; without glass the bar stays opaque.
 
 Glass also brightens `frame-edge` and `floating-edge` and gives the elevation
@@ -742,7 +772,7 @@ Spacing sits on a 4px grid: `1`, `2`, `3`, `4`, `6`, `8` (4, 8, 12, 16, 24, 32px
 A half step (`py-1.5`, `gap-2.5`, `px-3.5`) is out, and `0.5` stays only for a
 hairline. `half-step-spacing` in `forbidden-patterns.test.ts` allows none, and
 no baseline lists it. `spacing-grid.test.ts`
-reads `paneRhythm.ts`, `timelineRhythm.ts` and `workMetaSpec.ts` and fails on a
+reads `paneRhythm.ts` and `workMetaSpec.ts` and fails on a
 half step, or on a row height outside 24, 28, 32, 36, 40 and 48. A one-line rail
 row is `navRail.row` (32px), a two-line one `navRail.rowTwo` (48px). A session
 row in the left column is 28px, and so are the pages nested under it. A
@@ -915,7 +945,7 @@ The label tooltip is `FLOATING_SURFACE` with the `md` radius and a soft border: 
 
 **Git and review cards.** A check row opens a card with its name, the result as the state and the time it took, and a footnote that says where the click leads (the log, the checks page or the Debugger); it never shows the address. A history mark that takes in, folds into or renames a commit opens a card with a row per taken commit, or the new name, and the plain reason in the footnote; a mark with no extra fact stays a one line label. The plan line's conflict mark opens a row per conflicting file when there are two or more, and no tooltip for one file because the line already names it. A diff file header shows the file name as the title with its status, folder and rename source as rows, and an artifact state badge shows its label, the detail as the state and the reason in the footnote. A footnote wraps onto a second line instead of cutting. Each builds its `FactCardSpec` in a pure function next to the component (`checkCardOf`, `historyMarkCardOf`, `conflictCardOf`, `fileCardOf`, `artifactStateCardOf`).
 
-**Rail, chat and session cards.** The routing label and the routing model block open a Routing card with Provider, Model, Effort and, when the run left the plan, the plan sentence in the footnote; `routingLabelModel` returns that `card` and no joined `tooltip` string. A pinned session in the icon rail opens the real session hover card after a 500 ms rest, in its facts-only form. A chat's session mark lists one row per linked session with its stage (`chatSessionCardOf`). The Ask answer footer opens a card with Cost and Read (`askReplyDetail` returns rows, and no card when it has none). The work time cell gets Running, Active, Usually or Most finish within, a Cost row and the basis in the footnote, with "Longer than usual" as the state; `WorkTime` carries `facts` and `footnote` beside the `detail` sentence other chips read. The timeline clock opens Started and Finished rows (`clockSpanCardOf`) and keeps the one line "At 09:00" label for rows that are neither an agent nor a run.
+**Rail, chat and session cards.** The routing label and the routing model block open a Routing card with Provider, Model, Effort and, when the run left the plan, the plan sentence in the footnote; `routingLabelModel` returns that `card` and no joined `tooltip` string. A pinned session in the icon rail opens the real session hover card after a 500 ms rest, in its facts-only form. A chat's session mark lists one row per linked session with its stage (`chatSessionCardOf`). The Ask answer footer opens a card with Cost and Read (`askReplyDetail` returns rows, and no card when it has none). The work time cell gets Running, Active, Usually or Most finish within, a Cost row and the basis in the footnote, with "Longer than usual" as the state; `WorkTime` carries `facts` and `footnote` beside the `detail` sentence other chips read.
 
 **Tooltip kinds guard.** `tooltip-kinds` counts, per file, a `Tooltip` or `OptionalTooltip` whose `content` is JSX (inline or a variable declared in the file), a `content` that joins facts (`·`, `joinFacts(`, `.join(`), a `content` that greys its text (`text-faint-foreground`, `text-muted-foreground`), and `variant="card"`. It is a plain ban with no baseline: any count fails the test, with the kind to use in the message. A `Tooltip` has no `variant`, so a hand built card has no primitive to hide in. Two facts on one label go on two lines (`\n`, the label keeps line breaks) or into a `FactCard`. `floating-surface-is-one-constant` covers the label `Tooltip` and `FactCard` too: both paint `FLOATING_SURFACE` and neither sets a `bg-floating` fill (the `FactCard` parts set no fill or shadow at all).
 
@@ -1391,6 +1421,68 @@ the outline look, `ghost` and `quiet` the quiet look.
   `primary-solid` rail. `brand-accent` has no consumer in
   the product today; the rail signature does not read it.
 
+### Run spine
+
+The pieces below draw the agents of a run once, for the Agents graph and the
+Activity run lanes (`packages/ui/src/components/RunSpine/`, subpath
+`@goodboy/ui/run-spine`). All of them take data only: no store, no app type,
+and the state word arrives as text.
+
+- **`RunSpine`** is the list. It takes `rows`, the open row id and an
+  `onOpenChange`, draws the spine and the lanes as one SVG behind the rows from
+  their measured positions, and owns the keys. A lane forks at its parent row
+  and merges back to the next top-level row only when every child `isSettled`.
+  The row order is the order given, so a parent may sit above or below its
+  children. A row may carry `laneTone` (`lead`, `build`, `check`, `explore` or
+  `write`): the lane tints with that role token, and the caller gives the same
+  tone to every child of one lane. Do not use it for a flat list with no parent
+  and child, or for a list that does not open a story: that is a `ListGrid`.
+- **`SpineRing`** is the one mark of an agent state, an icon only with no number
+  inside: done, failed, needs you, running, queued, refused, stopped, blocked,
+  needs approval, skipped, paused, timed out. The two states that ask you are a
+  bare glyph in warning, as the [status marks](#status-marks) say; the rest are a
+  ring. Only running moves, and only when motion is allowed (`motion-safe`). Do not use it for a session row (that is `StatusMark`) or for
+  progress (that is `Ring`).
+- **`SpineRow`** is the row grid: gutter, number, role glyph, title, model with
+  its provider mark, one state word cell, time, and a trailing action cell
+  outside the row button. The button carries `aria-expanded`, `aria-controls`
+  for the story and a name that ends in the state word. The current row takes
+  the neutral selected fill; a row that asks you adds a warning rail, never a
+  warm fill. Do not put a second control inside the button: the action goes in
+  the trailing cell.
+
+Keys, owned by `RunSpine` with one tab stop: Up and Down move between rows,
+Home and End jump to the first and last, Enter or Space opens the story, Escape
+closes it.
+
+Activity draws the same spine with a second list, `ActivitySpine`, built on the
+same rings, lanes and keys:
+
+- **`ActivitySpine`** takes `items` (a day rule, a fact or a run), the `openIds`
+  of the runs that show their lane, and `onToggle`. Several runs may be open.
+  Use it for the Activity page, never for the agents graph.
+- **Run head** is the row of a run: ring, the run's newest time, title, one
+  state word, a meta line and an unread dot. The head is a disclosure button
+  with `aria-expanded` and `aria-controls` for its lane. The `verbs` (Open run)
+  and the `action` (Answer) sit in a trailing cell outside the button, so the
+  head never holds a second control. Up, Down, Home and End move between heads;
+  Escape closes the run that holds focus and returns focus to its head.
+- **Event row** has a free `content` slot, a sentence that may hold inline agent
+  links, and the same trailing cell. A **fact row** is the same on the main
+  spine, with no author. Neither is a button: the controls are the links and the
+  trailing cell.
+- **`SpineDot`** is the one dot of the spine. A `fact` dot sits on the main
+  spine; `ok`, `bad`, `warn` and `neutral` sit on a lane; `question` is the
+  bare question ring on a lane. Do not draw a dot by hand in a feature.
+- **`SpineDayRule`** is the day label inside the spine, with a hairline. The
+  first day reads "Today, now": there is no separate Now head.
+- **Run lane.** An event lane forks at its run head and merges where the run
+  began (the last event), whether or not the run is over; a graph lane forks at
+  its parent and merges only when every child is settled. A lane takes the info
+  colour only while the run is Running, never for Needs you or Stopped.
+- **Verbs stay visible**, quiet beside the sentence: no action shows only on
+  hover (`no-hover-only-actions.test.ts`).
+
 ## Icon and tone vocabulary
 
 One module holds two maps with the same keys. One maps a concept to its icon,
@@ -1445,7 +1537,10 @@ returned data uri. Without a loader, on a refusal or on a late answer for an
 address no longer on screen, it shows a monogram: the first letter on a hue
 from `personHueOf`, which hashes the login onto eight hues from 120 to 330
 degrees so a person never reads as danger or warning. One login keeps one hue
-in every surface. The app wires `loadAvatarImage`, which keeps one request per
+in every surface. The monogram takes its lightness and chroma from the theme
+(`--avatar-fill-*` and `--avatar-ink-*`): a deep fill with light initials in
+dark, a pale fill with dark initials in light, the initials at 4.5:1 on every
+hue (`avatar-tone-contrast.test.ts`). The app wires `loadAvatarImage`, which keeps one request per
 address per run.
 
 `Person` (in the app's `shared/components/Person`) is the one chip for a person:

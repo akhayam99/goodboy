@@ -8,6 +8,7 @@ import { useScriptPins } from '../../hooks/useScriptPins';
 import { parseScriptPins } from '../../parseScriptPins';
 import { scriptPinId } from '../../scriptPinId';
 import { ProjectScriptRow } from './ProjectScriptRow';
+import { NAMES } from '../../../../shared/utils/names';
 
 type Props = {
   readonly project: Project;
@@ -18,7 +19,7 @@ type LabelParams = {
 };
 
 const labelOf = ({ pinned }: LabelParams): string =>
-  pinned > 0 ? `Scripts · ${pinned} pinned` : 'Scripts';
+  pinned > 0 ? `${NAMES.scripts} · ${pinned} pinned` : NAMES.scripts;
 
 export const ProjectScriptsField = ({ project }: Props) => {
   const scan = useAppStore((state) => state.projectRootScripts[project.rootPath]);

@@ -20,6 +20,7 @@ type Props = {
 
 const THE_LEAD = `the ${NAMES.lead}`;
 const FOLD_AFTER_CHARS = 160;
+const IMAGES_SHOWN = 4;
 
 export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -103,11 +104,20 @@ export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
       )}
       {shownImages.length === 0 ? null : (
         <ul aria-label={`Images ${THE_LEAD} passed on`} className="flex min-w-0 flex-wrap gap-1">
-          {shownImages.map((image) => (
+          {shownImages.slice(0, IMAGES_SHOWN).map((image) => (
             <li key={image.id}>
               <Chip tone="neutral" kind="reference" label={image.fileName} />
             </li>
           ))}
+          {shownImages.length > IMAGES_SHOWN && (
+            <li key="more">
+              <Chip
+                tone="neutral"
+                kind="reference"
+                label={`+${shownImages.length - IMAGES_SHOWN}`}
+              />
+            </li>
+          )}
         </ul>
       )}
       {shownWhy === null ? null : <RoutingWhy why={shownWhy} />}

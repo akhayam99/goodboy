@@ -17,6 +17,7 @@ import {
   type NewAutoOutbox,
 } from '@goodboy/db';
 import { brandId, type ArtifactId, type AutoOutboxId } from '@goodboy/types';
+import { resolveAddressedAttachments } from './attachments/resolveAddressedAttachments';
 import { attemptEnvelope, delegationRoleOf, isArtifactRole } from './attemptEnvelope';
 import { attemptClosingOf } from './closeNudge/attemptClosingOf';
 import { nudgeToClose } from './closeNudge/nudgeToClose';
@@ -223,6 +224,14 @@ const finishedRevise = async (params: ReviseParams): Promise<FinishAttemptOutcom
   const settled = await ctx.scheduler.settleAttempt({
     attemptId: attempt.id,
     generation: ended.generation,
+    extraStatements: resolveAddressedAttachments({
+      treeId: tree.id,
+      delegation,
+      attempt,
+      closing,
+      isSuccess: parsed.kind === 'ok' && closing.envelope.verdict === 'ok',
+      nowMs: ctx.now(),
+    }),
     ending: {
       kind: 'ended',
       outcome: parsed.kind === 'ok' ? 'completed' : 'failed',
@@ -316,7 +325,7 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
   if (await nudgeToClose({ ...params, envelope, reason: plain.reason })) {
     return { kind: 'nudged' };
   }
-  const { outcome, reason, declared, pullRequest, raisedPush } = await publishedOutcomeOf({
+  const { outcome, reason, declared, pullRequest, raisedPush, grants } = await publishedOutcomeOf({
     params,
     envelope,
     plain,
@@ -325,13 +334,24 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
   const settled: SettleAttemptOutcome = await ctx.scheduler.settleAttempt({
     attemptId: attempt.id,
     generation: ended.generation,
-    grants: needGrantsOf({
-      newId: ctx.ports.newId,
-      nowMs: ctx.now(),
+    grants: [
+      ...needGrantsOf({
+        newId: ctx.ports.newId,
+        nowMs: ctx.now(),
+        delegation,
+        attempt,
+        closing,
+        outcome,
+      }),
+      ...(grants ?? []),
+    ],
+    extraStatements: resolveAddressedAttachments({
+      treeId: tree.id,
       delegation,
       attempt,
       closing,
-      outcome,
+      isSuccess: outcome === 'completed' && closing.envelope.verdict === 'ok',
+      nowMs: ctx.now(),
     }),
     ending: {
       kind: 'ended',

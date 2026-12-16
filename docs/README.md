@@ -26,7 +26,8 @@ private `goodboy-atlas` repository. Ask the owner if you need access.
 - [auto.md](./auto.md): how the Lead (the Auto agent in code) starts, hands
   work to other roles and shows it, and its release gate
   - [auto/starting.md](./auto/starting.md), [auto/messages.md](./auto/messages.md),
-    [auto/limits.md](./auto/limits.md): starting a Lead, messages to it, its spend limit
+    [auto/attachments.md](./auto/attachments.md),
+    [auto/limits.md](./auto/limits.md): starting a Lead, messages to it, the images a child gets, its spend limit
   - [auto/chat.md](./auto/chat.md), [auto/children.md](./auto/children.md),
     [auto/lead-page.md](./auto/lead-page.md): the Lead chat, its children on screen,
     the Lead page and its tree

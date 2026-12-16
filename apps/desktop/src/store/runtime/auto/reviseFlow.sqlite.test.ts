@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { EMPTY_USER_FACTS } from '@goodboy/core/auto';
 import {
   getArtifact,
+  listResolvedAutoAttachments,
   getAutoArtifact,
   getAutoDelegation,
   getAutoTree,
@@ -12,6 +14,7 @@ import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type ArtifactId } from '@goodboy/types';
 import { finishAttempt } from './finishAttempt';
 import { prepareRetry } from './prepareRetry';
+import { addOutboxRow } from './testing/deliveryWorld';
 import { batchInput, childInput, registerPlan, WORLD_NOW } from './testing/autoWorld';
 import {
   autoCommand,
@@ -45,7 +48,24 @@ const REVISE = {
   ],
 };
 
-const revisingWorld = async (): Promise<RuntimeWorld> => {
+const BANNER = {
+  id: 'attachment-banner',
+  kind: 'image',
+  fileName: 'banner.png',
+  mimeType: 'image/png',
+  relPath: 'attachments/banner.png',
+  dir: '/scratch/session-harborline',
+} as const;
+
+type RevisingParams = {
+  readonly role?: string;
+  readonly isWithImage?: boolean;
+};
+
+const revisingWorld = async ({
+  role = 'planner',
+  isWithImage = false,
+}: RevisingParams = {}): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld({
     agentIds: ['agent-planner'],
     planIds: [{ id: 'plan-1', agentId: 'agent-planner' }],
@@ -70,8 +90,31 @@ const revisingWorld = async (): Promise<RuntimeWorld> => {
   await db.execute(
     `UPDATE auto_trees SET phase = 'answering', is_yield_requested = 0, turn_delegate_calls = 0`,
   );
-  await userSays({ world, id: 'outbox-user-1', text: 'make step two shorter' });
-  await autoDelegates({ world, spec: REVISE });
+  await db.execute(`UPDATE auto_delegations SET role = ? WHERE id = 'delegation-plan'`, [role]);
+  await db.execute(`UPDATE auto_artifacts SET owner_role = ? WHERE artifact_id = 'plan-1'`, [role]);
+  if (isWithImage) {
+    await addOutboxRow({
+      world: world.state.world,
+      id: 'outbox-user-1',
+      kind: 'user',
+      payload: {
+        kind: 'user',
+        text: 'make step two shorter',
+        facts: EMPTY_USER_FACTS,
+        images: [BANNER],
+      },
+    });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+  } else {
+    await userSays({ world, id: 'outbox-user-1', text: 'make step two shorter' });
+  }
+  await autoDelegates({
+    world,
+    spec: isWithImage
+      ? { children: [{ ...REVISE.children[0], mount: 'mount-ledger-core' }] }
+      : REVISE,
+  });
   await autoTurnEnds({ world });
   return world;
 };
@@ -667,6 +710,7 @@ describe('retrying a revise', () => {
         replaces: null,
         shouldConfirm: false,
         isMergeAsked: false,
+        isUserAsked: false,
         step: null,
       },
       slot: 0,
@@ -689,5 +733,32 @@ describe('retrying a revise', () => {
     expect(
       await listAutoArtifactVersions({ db: world.state.world.db, artifactId: PLAN_ID }),
     ).toHaveLength(1);
+  });
+});
+
+describe('images of a revise turn', () => {
+  const revisedWith = async (role: string, attrs: string) => {
+    const world = await revisingWorld({ role, isWithImage: true });
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: newPlan('# Plan v2\n\n- step one\n- step two, shorter\n').replace(
+        '<<step-done id="agent-planner">>',
+        `<<outcome>>Shortened step two.<</outcome>>\n<<step-done id="agent-planner" ${attrs}>>`,
+      ),
+    });
+    return listResolvedAutoAttachments({ db: world.state.world.db, treeId: world.treeId });
+  };
+
+  it('resolves what a file-changing producer addressed once its revision landed', async () => {
+    expect([...(await revisedWith('docs', 'addressed="banner.png"'))]).toEqual([BANNER.id]);
+  });
+
+  it('leaves the image open when the producer only reads', async () => {
+    expect([...(await revisedWith('planner', 'addressed="banner.png"'))]).toEqual([]);
+  });
+
+  it('leaves the image open when the producer says it was not relevant', async () => {
+    expect([...(await revisedWith('docs', 'not_relevant="banner.png"'))]).toEqual([]);
   });
 });

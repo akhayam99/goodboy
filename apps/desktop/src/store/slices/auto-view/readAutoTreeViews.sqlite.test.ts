@@ -150,10 +150,48 @@ describe('readAutoTreeViews', () => {
       roles: ['implementer'],
     });
 
+    expect((views[0]?.refusals ?? []).map((row) => row.code)).toEqual([
+      'budget',
+      'mount_ambiguous',
+      'tree_busy',
+    ]);
+    expect(views[0]?.refusals?.[0]).toMatchObject({
+      runId: 'run-budget',
+      readByRunId: null,
+      action: 'delegate',
+      roles: ['implementer'],
+    });
+
     await world.db.execute("UPDATE auto_outbox SET state = 'accepted' WHERE kind = 'refusal'", []);
     const later = await readAutoTreeViews({ db: world.db, sessionId: AUTO_SEED_SESSION });
     expect(later[0]?.pendingRefusal).toBeNull();
+    expect(later[0]?.refusals).toHaveLength(3);
     expect(sameAutoTreeViews({ first: views, second: later })).toBe(false);
+  });
+
+  it('keeps a refusal the Lead turn has claimed but not yet read', async () => {
+    const world = await makeAutoWorld();
+    await addOutboxRow({
+      world,
+      id: 'refusal-claimed',
+      kind: 'refusal',
+      payload: {
+        kind: 'refusal',
+        runId: 'run-budget',
+        action: 'delegate',
+        code: 'budget',
+        text: 'refused',
+        roles: ['implementer'],
+      },
+    });
+    const before = await readAutoTreeViews({ db: world.db, sessionId: AUTO_SEED_SESSION });
+
+    await world.db.execute("UPDATE auto_outbox SET state = 'claimed' WHERE kind = 'refusal'", []);
+    const claimed = await readAutoTreeViews({ db: world.db, sessionId: AUTO_SEED_SESSION });
+
+    expect(claimed[0]?.pendingRefusal).toBeNull();
+    expect((claimed[0]?.refusals ?? []).map((row) => row.rowId)).toEqual(['refusal-claimed']);
+    expect(claimed[0]?.refusals).toEqual(before[0]?.refusals);
   });
 
   it('sees a push result saved into the result of a settled delegation as a change', async () => {

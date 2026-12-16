@@ -76,12 +76,19 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   shows the worktree folder hash. A small info dot on it counts the running shells of other sessions
   (`elsewhereNoteOf`, the dot's label, for example `1 shell running in other
 sessions`).
-- Its menu names each place `project · branch`: this session's worktrees (an info dot
-  when a shell there runs a process), the main checkout, the workspace folder and,
-  without a branch, the session folder. A pick opens or reuses a shell there
-  (`openSessionTerminal`, a workspace-owned tab for the workspace folder); each scope
-  keeps its own tabs, and nothing is killed. A session with several worktrees has no
-  strip of worktree tabs: the menu is the switch.
+- Its menu follows the session in front of the page (`terminalFocusSessionOf`), so with two
+  sessions side by side it follows the focused cell, and a moved focus reorders the list and
+  the default of a new tab. The shell on screen never moves. It names each place
+  `project · branch` in one searchable list (`terminalTargets`, from `pickerClusters`, the
+  builder the Terminal studio uses): first the worktrees of that session, then the attached
+  worktrees of the other open sessions of the workspace, each group under its session title,
+  then the main checkout of each project and the workspace folder, and, without a branch, the
+  session folder. A search also matches the session title. An info dot marks a place where a
+  shell runs a process. A pick opens or reuses a shell there (`openSessionTerminal`): the tab
+  belongs to the session that owns the worktree, so a pick from another cell opens a tab of
+  that session while the dock stays on the focused one; the workspace folder opens a
+  workspace-owned tab. Each scope keeps its own tabs, and nothing is killed. A session with
+  several worktrees has no strip of worktree tabs: the menu is the switch.
 - The menu's `Elsewhere` group names the running shells of other sessions by session,
   project and branch; a pick remembers that folder for the session and opens it
   (`pickElsewhereShell`), so the shell shown is the one picked. The Run menu

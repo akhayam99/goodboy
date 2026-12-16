@@ -138,6 +138,7 @@ describe('moving a standalone agent to Auto', () => {
     expect(delegations[0]).toMatchObject({
       childAgentId: SOURCE,
       isAdopted: true,
+      spawnedByRunId: null,
       state: 'settled',
       outcome: 'completed',
       role: 'implementer',

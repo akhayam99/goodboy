@@ -11,6 +11,7 @@ use crate::util::lock_or_recover;
 
 const PROBE_TIMEOUT: Duration = Duration::from_secs(8);
 const AUTO_ROLE: &str = "auto";
+const GIT_ROLE: &str = "git";
 
 type Verdict = Result<(), String>;
 
@@ -171,6 +172,11 @@ pub(crate) fn ensure_auto_child(binary: &str, role: Option<&str>) -> Verdict {
         .ok_or_else(|| {
             "This agent works for Auto but the turn carried no role from Auto, so it did not start. Ask Auto to continue it.".to_string()
         })?;
+    if role == GIT_ROLE && Cli::of_binary(binary) != Some(Cli::Claude) {
+        return Err(format!(
+            "The git agent starts only where its shell is limited to git commands, and {binary} has no such limit, so this git turn did not start. Ask Auto to continue it."
+        ));
+    }
     let is_reading = role_access(role) == Some(RoleAccess::ReadOnly);
     match Cli::of_binary(binary) {
         Some(Cli::Claude) | Some(Cli::Codex) | Some(Cli::Agy) | Some(Cli::Copilot) => Ok(()),
@@ -361,6 +367,15 @@ mod tests {
         for role in [None, Some("auto")] {
             let refusal = ensure_auto_child("claude", role).expect_err("refused");
             assert!(refusal.contains("carried no role from Auto"), "{refusal}");
+        }
+    }
+
+    #[test]
+    fn the_git_agent_starts_only_where_its_shell_is_limited_to_git() {
+        assert_eq!(ensure_auto_child("claude", Some("git")), Ok(()));
+        for binary in ["/usr/local/bin/codex", "agy", "copilot", "cursor-agent"] {
+            let refusal = ensure_auto_child(binary, Some("git")).expect_err("refused");
+            assert!(refusal.contains("limited to git commands"), "{refusal}");
         }
     }
 

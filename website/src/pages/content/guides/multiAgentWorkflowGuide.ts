@@ -1,3 +1,4 @@
+import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -112,6 +113,7 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
       paragraphs: [
         'A Goodboy workflow puts the steps in one session and carries the brief between them for you.',
       ],
+      figure: GUIDE_CAPTURES.workflows,
       items: [
         {
           id: 'roles-and-workflows',
@@ -181,5 +183,10 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
     heading: 'Give each step its own agent',
     lead: 'Install Goodboy, pick a workflow and run plan, build and review with a short brief between them.',
   },
-  related: [SITE.guides.together, SITE.guides.handoff, SITE.guides.parallel],
+  related: [
+    SITE.guides.together,
+    SITE.guides.handoff,
+    SITE.guides.parallel,
+    SITE.guides.orchestrator,
+  ],
 } as const satisfies Guide;

@@ -58,7 +58,6 @@ export {
   PANE_RHYTHM,
   SPACE_PX,
 } from './paneRhythm';
-export { TERMINAL_DIM } from './terminalDim';
 export { formatError } from './formatError';
 export { splitErrorMessage } from './splitErrorMessage';
 export { formatTokens, formatUsd, formatUsdPrecise } from './format-cost';
@@ -140,8 +139,6 @@ export { RefreshIconButton } from './components/RefreshIconButton';
 export { Sparkline } from './components/Sparkline';
 export { StateBadge } from './components/StateBadge';
 export type { StateTone } from './components/StateBadge';
-export { ValueToken } from './components/ValueToken';
-export type { ValueTokenProps } from './components/ValueToken';
 export {
   STUDIO_RAIL_MAX,
   STUDIO_RAIL_MIN,
@@ -487,7 +484,7 @@ export { StarToggle } from './components/StarToggle';
 export { OptionalTooltip } from './components/OptionalTooltip';
 export { Tooltip } from './components/Tooltip';
 export { tooltipFocusMute } from './tooltipFocusMute';
-export { REST_HOVER_REST_MS, holdRestHovers, useRestHover } from './useRestHover';
+export { holdRestHovers, useRestHover } from './useRestHover';
 export type { RestHover } from './useRestHover';
 export { FactCard } from './components/FactCard';
 export { FactCardHeader } from './components/FactCard/FactCardHeader';

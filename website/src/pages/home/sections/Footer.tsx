@@ -31,15 +31,13 @@ const COLUMNS: readonly Column[] = [
   {
     title: 'Guides',
     links: [
+      { label: 'All guides', href: SITE.guidesIndex },
       { label: GUIDE_NAV.parallel, href: SITE.guides.parallel },
       { label: GUIDE_NAV.worktrees, href: SITE.guides.worktrees },
-      { label: GUIDE_NAV.handoff, href: SITE.guides.handoff },
-      { label: GUIDE_NAV.workflow, href: SITE.guides.workflow },
-      { label: 'Manage agent sessions', href: SITE.guides.sessions },
-      { label: GUIDE_NAV.claudeSessions, href: SITE.guides.claudeSessions },
+      { label: GUIDE_NAV.orchestrator, href: SITE.guides.orchestrator },
+      { label: GUIDE_NAV.local, href: SITE.guides.local },
       { label: GUIDE_NAV.review, href: SITE.guides.review },
       { label: GUIDE_NAV.costs, href: SITE.guides.costs },
-      { label: GUIDE_NAV.glossary, href: SITE.guides.glossary },
     ],
   },
   {
@@ -115,7 +113,7 @@ export const Footer = () => (
         <div className="footerLegal">
           <div className="footerCopy">
             <span>
-              © {new Date().getFullYear()} Goodboy · <a href={SITE.license}>Source available</a>
+              © {new Date().getFullYear()} Goodboy · <a href={SITE.license}>Open source</a>
             </span>
           </div>
           <nav className="footerLegalLinks" aria-label="Legal">

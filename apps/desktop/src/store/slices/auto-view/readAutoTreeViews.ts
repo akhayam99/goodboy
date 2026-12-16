@@ -1,5 +1,6 @@
 import {
   AUTO_WITHDRAWN_REASON,
+  attachmentStateOf,
   autoBudgetOf,
   isRefusalPayload,
   isUserPayload,
@@ -24,6 +25,7 @@ import type { SessionId } from '@goodboy/types';
 import { delegationClosedOf } from '../../../features/auto/delegationClosedOf';
 import { readAutoLevel } from '../../runtime/auto/level/readAutoLevel';
 import { readRunGuide } from '../../runtime/runGuide/readRunGuide';
+import { readAttachmentLedger } from '../../runtime/auto/attachments/readAttachmentLedger';
 import { userImagesOf } from '../../runtime/auto/userImagesOf';
 import { deliveredResultsOf } from './deliveredResultsOf';
 import { hiddenChildIdsOf } from './hiddenChildIdsOf';
@@ -32,6 +34,8 @@ import { echoTextOf } from './echoTextOf';
 import { noteTextOf } from './noteTextOf';
 import { askTimesOf } from './askTimesOf';
 import { readMessagesOf } from './readMessagesOf';
+import { requestMessagesOf } from './requestMessagesOf';
+import { refusalsOf } from './refusalsOf';
 import { sentChangeOf } from './sentChangeOf';
 import type { AutoPendingMessage, AutoPendingRefusal, AutoTreeView } from './state';
 
@@ -143,6 +147,7 @@ export const readAutoTreeViews = async ({
         snapshots,
         runSlots,
         guide,
+        ledger,
       ] = await Promise.all([
         listAutoDelegations({ db, treeId: tree.id }),
         listGoneAutoChildIds({ db, treeId: tree.id, sessionId }),
@@ -156,6 +161,7 @@ export const readAutoTreeViews = async ({
         listAutoLaunchSnapshotsOfTree({ db, treeId: tree.id }),
         readAutoRunSlots({ db, treeId: tree.id }),
         readRunGuide({ db, treeId: tree.id }),
+        readAttachmentLedger({ db, tree }),
       ]);
       const discardedChildIds = delegations
         .filter((delegation) => delegationClosedOf({ delegation })?.as === 'discarded')
@@ -172,6 +178,7 @@ export const readAutoTreeViews = async ({
         artifacts,
         budget: spend === null ? null : autoBudgetOf({ spend }),
         pendingRefusal: pendingRefusalOf({ tree, pending }),
+        refusals: refusalsOf({ rows: [...pending, ...claimed, ...accepted] }),
         hold:
           guide?.check === 'held'
             ? {
@@ -193,6 +200,7 @@ export const readAutoTreeViews = async ({
         pendingMessages: pendingMessagesOf({ tree, pending }),
         claimedMessages: claimedMessagesOf({ tree, claimed }),
         readMessages: readMessagesOf({ tree, accepted, delegations }),
+        requests: requestMessagesOf({ tree, accepted }),
         askTimes: askTimesOf({ tree, rows: [...pending, ...accepted] }),
         sentChange: sentChangeOf({ tree, rows: [...pending, ...accepted] }),
         droppedMessageIds: droppedMessageIdsOf({ tree, pending }),
@@ -200,6 +208,15 @@ export const readAutoTreeViews = async ({
         rootAsk,
         level,
         grantAsks,
+        attachments: ledger.candidates.map((attachment) => ({
+          id: attachment.id,
+          fileName: attachment.fileName,
+          state: attachmentStateOf({
+            attachment,
+            resolvedIds: ledger.resolvedIds,
+            plannedIds: ledger.plannedIds,
+          }),
+        })),
         launchSnapshots: Object.fromEntries(
           snapshots.map((row) => [String(row.delegationId), row.launchSnapshot]),
         ),
