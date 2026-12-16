@@ -47,7 +47,7 @@ const MOUNT: SessionProjectMount = {
 
 type OpenCall = {
   readonly relPath: string;
-  readonly reveal: boolean;
+  readonly isReveal: boolean;
 };
 
 let store: StoryStore;
@@ -75,7 +75,9 @@ const openCallOf = ({ value }: GuardParams): OpenCall | null => {
   }
   const relPath: unknown = Reflect.get(value, 'relPath');
   const reveal: unknown = Reflect.get(value, 'reveal');
-  return typeof relPath === 'string' && typeof reveal === 'boolean' ? { relPath, reveal } : null;
+  return typeof relPath === 'string' && typeof reveal === 'boolean'
+    ? { relPath, isReveal: reveal }
+    : null;
 };
 
 const pathCallOf = ({ value }: GuardParams): PathCall | null => {
@@ -158,13 +160,13 @@ describe('the file commands', () => {
 
     expect(step?.describe).toBe('Open retry.ts');
     expect(step?.status).toBe('done');
-    expect(opened).toEqual([{ relPath: 'src/retry.ts', reveal: false }]);
+    expect(opened).toEqual([{ relPath: 'src/retry.ts', isReveal: false }]);
   });
 
   it('shows the file in its folder', async () => {
     await runStep({ step: { commandId: 'exploreFile.reveal', args: { file: FILE } } });
 
-    expect(opened).toEqual([{ relPath: 'src/retry.ts', reveal: true }]);
+    expect(opened).toEqual([{ relPath: 'src/retry.ts', isReveal: true }]);
   });
 
   it('reports a failed open and keeps the step retryable', async () => {
@@ -183,7 +185,7 @@ describe('the file commands', () => {
       stepIndex: 0,
     });
 
-    expect(opened).toEqual([{ relPath: 'src/retry.ts', reveal: false }]);
+    expect(opened).toEqual([{ relPath: 'src/retry.ts', isReveal: false }]);
   });
 
   it('opens a session folder in the terminal app by name', async () => {

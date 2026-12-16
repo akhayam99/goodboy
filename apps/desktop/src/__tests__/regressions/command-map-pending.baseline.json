@@ -1,7 +1,4 @@
 {
-  "action:contextSlot.edit": 1,
-  "action:contextSlot.versions": 1,
-  "action:contextSlot.visibility": 1,
   "action:message.openAgent": 1,
   "action:message.quote": 1,
   "action:newForm.report": 1,

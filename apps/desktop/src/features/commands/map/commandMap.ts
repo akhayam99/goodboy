@@ -24,6 +24,7 @@ import { PORT_COMMANDS } from './portCommands';
 import { MOUNT_COMMANDS } from './mountCommands';
 import { ARTIFACT_COMMANDS } from './artifactCommands';
 import { EXPLORE_FILE_COMMANDS } from './exploreFileCommands';
+import { CONTEXT_SLOT_COMMANDS } from './contextSlotCommands';
 import { WORK_BOARD_COMMANDS } from './workBoardCommands';
 import { WORKTREE_COMMANDS } from './worktreeCommands';
 
@@ -50,6 +51,7 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...MOUNT_COMMANDS,
   ...ARTIFACT_COMMANDS,
   ...EXPLORE_FILE_COMMANDS,
+  ...CONTEXT_SLOT_COMMANDS,
   ...PROVIDER_COMMANDS,
   ...INTEGRATION_COMMANDS,
   ...MENU_COMMANDS,

@@ -180,6 +180,7 @@ describe('every command of the map', () => {
         'branches',
         'documents',
         'files',
+        'context',
         'calendar',
         'notifications',
       ]),

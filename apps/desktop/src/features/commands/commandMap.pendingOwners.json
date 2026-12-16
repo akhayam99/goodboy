@@ -1,7 +1,4 @@
 {
-  "action:contextSlot.edit": "U10",
-  "action:contextSlot.versions": "U10",
-  "action:contextSlot.visibility": "U10",
   "action:message.openAgent": "U10",
   "action:message.quote": "U10",
   "action:newForm.report": "U10",
