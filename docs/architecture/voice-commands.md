@@ -35,8 +35,12 @@ A command that depends on the state it finds can also ask at run time
 (`confirmNow`): archive asks only when agents are running.
 
 Every command carries `phrases`, at least one Italian and one English way to
-say it. A test requires them and fails when two commands share one; the fast
-lane will match them, the resolver does not read them. An argument marked
+say it, and may add Spanish, French and German. A test requires them and fails
+when two commands share one. The fast lane (`features/commands/fastLane/`)
+matches the phrases of a command that needs no name, and the `{slot}` phrases
+in its `patterns/` folder for the rest; the resolver does not read them. A
+phrase that names an example object stays out of the fast lane, so "delete the
+parquet session" never deletes the session on the screen. An argument marked
 `isOptional` may be absent (the reason of a denial). A wrapped action that
 offers choices (a settings page, a model) takes the spoken choice and fails in
 plain words when the screen does not offer it.
