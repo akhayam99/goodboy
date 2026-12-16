@@ -19,6 +19,45 @@ impl RoleToolsArgs {
     }
 }
 
+const QUERY_BIN_QUOTED: &str = "\"$GOODBOY_BIN\"";
+const QUERY_BIN_BARE: &str = "$GOODBOY_BIN";
+
+fn listable_bin(exe: Option<&str>) -> Option<&str> {
+    exe.filter(|path| !path.is_empty() && !path.contains([',', '(', ')', '"']))
+}
+
+pub(crate) fn with_query_bin(patterns: &[String], exe: Option<&str>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::with_capacity(patterns.len());
+    let mut push = |pattern: String| {
+        if !out.contains(&pattern) {
+            out.push(pattern);
+        }
+    };
+    for pattern in patterns {
+        push(pattern.clone());
+        let Some(bin) = listable_bin(exe) else {
+            continue;
+        };
+        if !pattern.contains(QUERY_BIN_BARE) {
+            continue;
+        }
+        let quoted = format!("\"{bin}\"");
+        let bare_marked = pattern.replace(QUERY_BIN_QUOTED, QUERY_BIN_BARE);
+        push(bare_marked.replace(QUERY_BIN_BARE, &quoted));
+        if !bin.contains(char::is_whitespace) {
+            push(bare_marked.replace(QUERY_BIN_BARE, bin));
+        }
+    }
+    out
+}
+
+pub(crate) fn prompt_with_query_bin(prompt: &str, exe: Option<&str>) -> String {
+    match listable_bin(exe) {
+        Some(bin) => prompt.replace(QUERY_BIN_QUOTED, &format!("\"{bin}\"")),
+        None => prompt.to_string(),
+    }
+}
+
 pub(crate) fn grant_only(role_tools: Option<&RoleToolsArgs>) -> Option<&RoleToolsArgs> {
     role_tools.filter(|tools| tools.is_grant_only && !tools.tools.is_empty())
 }
@@ -41,5 +80,49 @@ mod tests {
         };
         assert!(grant_only(Some(&listed)).is_some_and(RoleToolsArgs::has_shell));
         assert!(grant_only(None).is_none());
+    }
+
+    #[test]
+    fn a_query_pattern_also_names_the_binary_path_so_the_cli_can_match_it() {
+        let patterns = vec![
+            "Bash(\"$GOODBOY_BIN\" query github pr-comments:*)".to_string(),
+            "Bash($GOODBOY_BIN query github pr-comments:*)".to_string(),
+            "Bash(git log:*)".to_string(),
+        ];
+        let out = with_query_bin(&patterns, Some("/Apps/Good boy.app/goodboy"));
+        assert_eq!(
+            out,
+            vec![
+                "Bash(\"$GOODBOY_BIN\" query github pr-comments:*)".to_string(),
+                "Bash(\"/Apps/Good boy.app/goodboy\" query github pr-comments:*)".to_string(),
+                "Bash($GOODBOY_BIN query github pr-comments:*)".to_string(),
+                "Bash(git log:*)".to_string(),
+            ]
+        );
+        let plain = with_query_bin(&patterns[..1], Some("/opt/goodboy"));
+        assert!(plain.contains(&"Bash(\"/opt/goodboy\" query github pr-comments:*)".to_string()));
+        assert!(plain.contains(&"Bash(/opt/goodboy query github pr-comments:*)".to_string()));
+    }
+
+    #[test]
+    fn a_path_the_flag_list_cannot_hold_is_never_listed() {
+        let patterns = vec!["Bash(\"$GOODBOY_BIN\" query github pr:*)".to_string()];
+        assert_eq!(with_query_bin(&patterns, Some("/a,b/goodboy")), patterns);
+        assert_eq!(with_query_bin(&patterns, None), patterns);
+        assert_eq!(
+            prompt_with_query_bin("run \"$GOODBOY_BIN\" query", Some("/a(b)/goodboy")),
+            "run \"$GOODBOY_BIN\" query"
+        );
+    }
+
+    #[test]
+    fn the_prompt_names_the_binary_path_in_place_of_the_variable() {
+        assert_eq!(
+            prompt_with_query_bin(
+                "Run `\"$GOODBOY_BIN\" query github pr-comments`.",
+                Some("/opt/goodboy")
+            ),
+            "Run `\"/opt/goodboy\" query github pr-comments`."
+        );
     }
 }

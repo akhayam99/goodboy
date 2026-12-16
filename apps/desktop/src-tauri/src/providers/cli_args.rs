@@ -1,4 +1,4 @@
-use super::role_tools::{grant_only, RoleToolsArgs};
+use super::role_tools::{grant_only, prompt_with_query_bin, with_query_bin, RoleToolsArgs};
 use super::spec::{cli_of_binary_name, spec_of};
 use crate::aux_spawn::CLAUDE_SETTING_SOURCES;
 use crate::turn::SpawnOneArgs;
@@ -423,10 +423,23 @@ pub(crate) fn side_job_stdin(side: &SideJob<'_>) -> Option<String> {
     }
 }
 
+fn query_bin() -> Option<&'static str> {
+    crate::query_bridge::exe_path().and_then(std::path::Path::to_str)
+}
+
+fn is_shell_grant_only(binary: &str, args: &SpawnOneArgs<'_>) -> bool {
+    Cli::of_binary(binary) == Some(Cli::Claude)
+        && grant_only_tools_of(args).is_some_and(RoleToolsArgs::has_shell)
+}
+
 pub(crate) fn turn_stdin(binary: &str, args: &SpawnOneArgs<'_>) -> Option<String> {
-    Cli::of_binary(binary)
-        .is_some_and(prompt_on_stdin)
-        .then(|| args.prompt.to_string())
+    if !Cli::of_binary(binary).is_some_and(prompt_on_stdin) {
+        return None;
+    }
+    if is_shell_grant_only(binary, args) {
+        return Some(prompt_with_query_bin(args.prompt, query_bin()));
+    }
+    Some(args.prompt.to_string())
 }
 
 pub(crate) fn feed_stdin(child: &mut std::process::Child, text: String) {
@@ -511,7 +524,7 @@ fn claude_allowed_tools(args: &SpawnOneArgs<'_>, access: Option<RoleAccess>) -> 
             .cloned()
             .collect();
         if let Some(role_tools) = grant_only_tools_of(args) {
-            grants.extend(role_tools.allowed.iter().cloned());
+            grants.extend(with_query_bin(&role_tools.allowed, query_bin()));
         }
         return grants;
     }
@@ -847,7 +860,7 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                 );
             }
             if let Some(role_tools) = role_tools_of(args) {
-                disallowed_tools.extend(role_tools.denied.iter().cloned());
+                disallowed_tools.extend(with_query_bin(&role_tools.denied, query_bin()));
             }
             if args.is_auto_child {
                 disallowed_tools
@@ -1375,6 +1388,34 @@ mod tests {
             assert!(entries.contains(&"Edit"), "{role}");
             assert!(!entries.contains(&"Bash"), "{role}");
         }
+    }
+
+    #[test]
+    fn a_reading_role_may_run_the_query_tool_by_its_path_and_is_told_the_path() {
+        let exe = query_bin().expect("test binary path").to_string();
+        let table = RoleToolsArgs {
+            tools: strings(&["Read", "Grep", "Glob", "Bash"]),
+            allowed: strings(&["Bash(\"$GOODBOY_BIN\" query github pr-comments:*)"]),
+            denied: strings(&["Bash(\"$GOODBOY_BIN\" query github pr-thread-reply:*)"]),
+            is_grant_only: true,
+        };
+        let mut args = spawn_args("bypassPermissions", Some("scribe"), &[], &[], &[]);
+        args.role_tools = Some(&table);
+        args.prompt = "Read threads with `\"$GOODBOY_BIN\" query github pr-comments`.";
+        let argv = turn_args("claude", &args);
+        let granted = value_after(&argv, "--allowedTools").expect("allow list");
+        assert!(granted.contains(&format!("Bash(\"{exe}\" query github pr-comments:*)")));
+        let denied = value_after(&argv, "--disallowedTools").expect("deny list");
+        assert!(denied.contains(&format!("Bash(\"{exe}\" query github pr-thread-reply:*)")));
+        assert_eq!(
+            turn_stdin("claude", &args),
+            Some(format!(
+                "Read threads with `\"{exe}\" query github pr-comments`."
+            ))
+        );
+        let mut writer = spawn_args("acceptEdits", Some("implementer"), &[], &[], &[]);
+        writer.prompt = args.prompt;
+        assert_eq!(turn_stdin("claude", &writer), Some(args.prompt.to_string()));
     }
 
     #[test]

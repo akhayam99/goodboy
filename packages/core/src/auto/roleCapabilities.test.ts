@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildAutoSystemPrompt } from './prompt';
 import {
@@ -226,6 +227,78 @@ describe('gh api through the flags', () => {
     expect(verdictOf({ role: 'scribe', command: 'gh api -X PUT repos/x/y/pulls/1/merge' })).toBe(
       'deny',
     );
+  });
+});
+
+const PROTOCOL_RS = new URL(
+  '../../../../apps/desktop/src-tauri/src/query_bridge/protocol.rs',
+  import.meta.url,
+);
+
+type BridgeVerb = Readonly<{
+  provider: string;
+  verb: string;
+  isRead: boolean;
+}>;
+
+const bridgeVerbs = (): ReadonlyArray<BridgeVerb> => {
+  const source = readFileSync(PROTOCOL_RS, 'utf8');
+  const catalog = source.slice(0, source.indexOf('#[cfg(test)]'));
+  return [
+    ...catalog.matchAll(
+      /provider: "([a-z]+)",\s+verb: "([a-z-]+)",[^}]*?access: Access::(Read|Write|Publish)/g,
+    ),
+  ].map((match) => ({
+    provider: match[1] ?? '',
+    verb: match[2] ?? '',
+    isRead: match[3] === 'Read',
+  }));
+};
+
+const READ_ROLES = ['scout', 'reviewer', 'scribe', 'git'] as const;
+
+describe("the app's own query tool through the flags", () => {
+  it('reads every verb of the bridge catalog', () => {
+    expect(bridgeVerbs().length).toBeGreaterThan(40);
+  });
+
+  it.each(READ_ROLES)('lets a %s run every read verb, quoted or not, with no ask', (role) => {
+    const flags = roleToolFlagsOf({ role });
+    for (const { provider, verb } of bridgeVerbs().filter((entry) => entry.isRead)) {
+      for (const bin of ['"$GOODBOY_BIN"', '$GOODBOY_BIN']) {
+        const command = `${bin} query ${provider} ${verb} --json`;
+        expect(
+          flags.denied.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(false);
+        expect(
+          flags.allowed.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(true);
+      }
+    }
+    expect(flags.allowed).toContain('Bash("$GOODBOY_BIN" query github --help)');
+  });
+
+  it.each(READ_ROLES)('denies a %s every verb that writes or publishes', (role) => {
+    const flags = roleToolFlagsOf({ role });
+    for (const { provider, verb } of bridgeVerbs().filter((entry) => !entry.isRead)) {
+      for (const bin of ['"$GOODBOY_BIN"', '$GOODBOY_BIN']) {
+        const command = `${bin} query ${provider} ${verb} --body x`;
+        expect(
+          flags.denied.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('leaves a writer and a planner without a grant of the query tool', () => {
+    for (const role of ['implementer', 'planner'] as const) {
+      expect(roleToolFlagsOf({ role }).allowed.some((grant) => grant.includes('query'))).toBe(
+        false,
+      );
+    }
   });
 });
 
