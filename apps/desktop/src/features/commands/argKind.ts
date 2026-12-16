@@ -20,6 +20,8 @@ export type ArgKind =
   | 'projectBranch'
   | 'reportAction'
   | 'thing'
+  | 'notification'
+  | 'task'
   | 'text'
   | 'number'
   | 'money'

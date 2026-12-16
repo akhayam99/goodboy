@@ -171,6 +171,9 @@ describe('every command of the map', () => {
         'storage',
         'meetings',
         'questions',
+        'calendar',
+        'notifications',
+        'tasks',
       ]),
     );
   });
