@@ -489,19 +489,21 @@ describe('voice card stays out of your way', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     renderBar();
     await speak({ text: 'switch to light theme', ports: realPorts() });
-    const line = card().querySelector('[data-voice-card="line"]');
-    expect(line).not.toBeNull();
+    const line = card().querySelector<HTMLElement>('[data-voice-card="line"]');
+    if (line === null) {
+      throw new Error('the result line is missing');
+    }
 
     act(() => {
       vi.advanceTimersByTime(11_000);
     });
-    fireEvent.pointerEnter(line as Element);
+    fireEvent.pointerEnter(line);
     act(() => {
       vi.advanceTimersByTime(20_000);
     });
     card();
 
-    fireEvent.pointerLeave(line as Element);
+    fireEvent.pointerLeave(line);
     act(() => {
       vi.advanceTimersByTime(FLOAT_DISMISS_MS.done);
     });
