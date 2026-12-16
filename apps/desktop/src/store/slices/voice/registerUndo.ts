@@ -3,6 +3,7 @@ import type { StepOutcome } from '../../../features/commands/stepOutcome';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 import { markStepsUndone } from './markStepsUndone';
+import { runInverse } from './runInverse';
 import type { GetFn, SetFn } from './types';
 
 type Params = {
@@ -17,7 +18,9 @@ type Params = {
   readonly ports: VoicePorts;
 };
 
-type UndoIdParams = Omit<Params, 'set' | 'planId' | 'index'>;
+type UndoIdParams = Omit<Params, 'set' | 'planId' | 'index'> & {
+  readonly key: string;
+};
 
 type BindParams = Pick<Params, 'set' | 'get' | 'planId' | 'index'> & {
   readonly undoId: string | null;
@@ -30,6 +33,7 @@ const undoIdOf = ({
   text,
   stackIdsBefore,
   ports,
+  key,
 }: UndoIdParams): string | null => {
   if (!outcome.isOk || command.undo === 'none') {
     return null;
@@ -49,15 +53,8 @@ const undoIdOf = ({
     isSilent: true,
     conflictMessage: 'This can no longer be undone.',
     undo: async () => {
-      const state = get();
-      if (
-        inverse.pre({ args, state }) !== null ||
-        (inverse.confirmNow?.({ args, state }) ?? null) !== null
-      ) {
-        return false;
-      }
-      const undone = await inverse.run({ args, env: ports.env });
-      return undone.isOk;
+      const undone = await runInverse({ get, inverse, args, ports, key });
+      return undone?.isOk === true;
     },
   });
 };
@@ -86,4 +83,10 @@ const bindToHistory = ({ set, get, planId, index, undoId }: BindParams): string 
 };
 
 export const registerUndo = ({ set, get, planId, index, ...rest }: Params): string | null =>
-  bindToHistory({ set, get, planId, index, undoId: undoIdOf({ get, ...rest }) });
+  bindToHistory({
+    set,
+    get,
+    planId,
+    index,
+    undoId: undoIdOf({ get, ...rest, key: `voice:undo:${planId}:${index}` }),
+  });

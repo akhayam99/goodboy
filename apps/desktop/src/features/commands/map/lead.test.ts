@@ -236,6 +236,47 @@ describe('lead.stop', () => {
     });
     expect(riskOf({ command: byId({ id: 'lead.stop' }) })).toBe('act');
   });
+
+  it('lead.stop then undo continues the live Lead of that session only', async () => {
+    const continueStoppedAgent = vi.fn(async () => undefined);
+    const cancelTurnConfirmed = vi.fn(async () => {
+      store.setState({
+        agentTurnState: {},
+        sessionPhaseRuns: {
+          [session.id]: [
+            anAgent({ id: AGENT, sessionId: session.id }),
+            anAgent({ id: LIVE_ROOT, sessionId: session.id, status: 'stopped' }),
+          ],
+        },
+      });
+      return { outcome: 'exited' as const, exitedAt: AT };
+    });
+    store.setState({
+      autoTreeViews: { [session.id]: twoTrees() },
+      cancelTurnConfirmed,
+      continueStoppedAgent,
+      agentTurnState: { [LIVE_ROOT]: { kind: 'running', runId: RUN, startedAt: AT } },
+    });
+    const kit = voiceTestKit({ store, extra: commandMap });
+    await store.getState().startPlan({
+      utterance: 'ferma il Lead',
+      ports: kit.ports,
+      steps: [{ commandId: 'lead.stop', args: { session: session.id } }],
+    });
+    expect(cancelTurnConfirmed).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: session.id, agentId: LIVE_ROOT }),
+    );
+    const entryId = store.getState().voiceHistory[0]?.id ?? '';
+
+    const isUndone = await store.getState().undoHistoryEntry({ entryId, ports: kit.ports });
+
+    expect(isUndone).toBe(true);
+    expect(continueStoppedAgent).toHaveBeenCalledTimes(1);
+    expect(continueStoppedAgent).toHaveBeenCalledWith({
+      sessionId: session.id,
+      agentId: LIVE_ROOT,
+    });
+  });
 });
 
 describe('lead.deny', () => {
@@ -547,6 +588,96 @@ describe('agent commands', () => {
       touched: [{ kind: 'agent', id: AGENT }],
       inverse: { args: { agent: AGENT } },
     });
+  });
+
+  it('agent.stop then undo from the history continues that agent only', async () => {
+    const continueStoppedAgent = vi.fn(async () => undefined);
+    const cancelCurrentTurn = vi.fn(async () => {
+      store.setState({
+        agentTurnState: {},
+        sessionPhaseRuns: {
+          [session.id]: [anAgent({ id: AGENT, sessionId: session.id, status: 'stopped' })],
+        },
+      });
+    });
+    store.setState({
+      cancelCurrentTurn,
+      continueStoppedAgent,
+      agentTurnState: { [AGENT]: { kind: 'running', runId: RUN, startedAt: AT } },
+    });
+    const kit = voiceTestKit({ store, extra: commandMap });
+    await store.getState().startPlan({
+      utterance: 'ferma il reviewer',
+      ports: kit.ports,
+      steps: [{ commandId: 'agent.stop', args: { agent: AGENT } }],
+    });
+    const entryId = store.getState().voiceHistory[0]?.id ?? '';
+
+    const isUndone = await store.getState().undoHistoryEntry({ entryId, ports: kit.ports });
+
+    expect(isUndone).toBe(true);
+    expect(continueStoppedAgent).toHaveBeenCalledTimes(1);
+    expect(continueStoppedAgent).toHaveBeenCalledWith({ sessionId: session.id, agentId: AGENT });
+    expect(store.getState().voiceHistory[0]?.status).toBe('undone');
+  });
+
+  it('agent.stop then the shortcut undo continues that agent', async () => {
+    const continueStoppedAgent = vi.fn(async () => undefined);
+    store.setState({
+      continueStoppedAgent,
+      cancelCurrentTurn: vi.fn(async () => {
+        store.setState({
+          agentTurnState: {},
+          sessionPhaseRuns: {
+            [session.id]: [anAgent({ id: AGENT, sessionId: session.id, status: 'stopped' })],
+          },
+        });
+      }),
+      agentTurnState: { [AGENT]: { kind: 'running', runId: RUN, startedAt: AT } },
+    });
+    await runStep({ step: { commandId: 'agent.stop', args: { agent: AGENT } } });
+
+    const isUndone = await store.getState().undoLastOperation();
+
+    expect(isUndone).not.toBe(false);
+    expect(continueStoppedAgent).toHaveBeenCalledWith({ sessionId: session.id, agentId: AGENT });
+  });
+
+  it('agent.stop then undo after a reload runs the stored inverse on that agent', async () => {
+    const continueStoppedAgent = vi.fn(async () => undefined);
+    store.setState({
+      continueStoppedAgent,
+      cancelCurrentTurn: vi.fn(async () => {
+        store.setState({
+          agentTurnState: {},
+          sessionPhaseRuns: {
+            [session.id]: [anAgent({ id: AGENT, sessionId: session.id, status: 'stopped' })],
+          },
+        });
+      }),
+      agentTurnState: { [AGENT]: { kind: 'running', runId: RUN, startedAt: AT } },
+    });
+    const kit = voiceTestKit({ store, extra: commandMap });
+    await store.getState().startPlan({
+      utterance: 'ferma il reviewer',
+      ports: kit.ports,
+      steps: [{ commandId: 'agent.stop', args: { agent: AGENT } }],
+    });
+    const [entry] = store.getState().voiceHistory;
+    store.setState({
+      undoStack: [],
+      voiceHistory: store.getState().voiceHistory.map((row) => ({
+        ...row,
+        steps: row.steps.map((step) => ({ ...step, undoId: null })),
+      })),
+    });
+
+    const isUndone = await store
+      .getState()
+      .undoHistoryEntry({ entryId: entry?.id ?? '', ports: kit.ports });
+
+    expect(isUndone).toBe(true);
+    expect(continueStoppedAgent).toHaveBeenCalledWith({ sessionId: session.id, agentId: AGENT });
   });
 
   it('agent.delete shows a card, deletes nothing before the yes and nothing on a cancel', async () => {
