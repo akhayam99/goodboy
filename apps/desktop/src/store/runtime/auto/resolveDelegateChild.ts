@@ -64,6 +64,7 @@ export type ResolveDelegateChildParams = Readonly<{
   chainStep?: string | null;
   isBatchWithWriter?: boolean;
   isProposal?: boolean;
+  isConfirmAsked?: boolean;
 }>;
 
 type RetryNoteParams = {
@@ -139,6 +140,7 @@ export const resolveDelegateChild = async ({
   chainStep = null,
   isBatchWithWriter = false,
   isProposal = false,
+  isConfirmAsked = false,
 }: ResolveDelegateChildParams): Promise<ResolvedDelegateChild> => {
   const revise =
     given.revises === null ? null : await reviseTargetOf({ ctx, tree, child: given, slot });
@@ -468,7 +470,8 @@ export const resolveDelegateChild = async ({
           ? null
           : { artifactId: revise.artifactId, expectedRevision: revise.expectedRevision },
       inputArtifacts: inputs.refs,
-      isConfirmForced: (child.shouldConfirm && !isProposal) || words?.isAmbiguous === true,
+      isConfirmForced:
+        (isProposal ? isConfirmAsked : child.shouldConfirm) || words?.isAmbiguous === true,
       retryOf: retry?.id ?? null,
       substep,
       deadlineAt: nowMs + AUTO_DELEGATION_DEADLINE_MINUTES * 60_000,

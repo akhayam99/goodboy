@@ -436,4 +436,23 @@ describe('Auto proposal admission and confirmation', () => {
       await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId }),
     ).toMatchObject([{ state: 'awaiting_confirm' }]);
   });
+
+  it('keeps a proposal whose primary asks to confirm pending at the top level', async () => {
+    const world = await makeRuntimeWorld();
+    await writeAutoLevel({
+      db: world.state.world.db,
+      target: { sessionId: AUTO_SEED_SESSION },
+      level: 5,
+    });
+    await userSays({ world, id: 'outbox-harborline', text: 'Read ledger-core.' });
+    await autoTurnEndsWithBlock({
+      world,
+      block: { ...proposal, primary: { ...proposal.primary, confirm: true } },
+    });
+    await world.runtime.drive(world.treeId);
+    expect(
+      await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId }),
+    ).toMatchObject([{ state: 'awaiting_confirm' }]);
+    expect(world.state.ports.childTurns).toHaveLength(0);
+  });
 });

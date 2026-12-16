@@ -13,6 +13,7 @@ export type ProposeSpecOutcome =
       kind: 'ok';
       children: Extract<DelegateSpecOutcome, { kind: 'ok' }>['children'];
       alternatives: ReadonlyArray<ProposeAlternative>;
+      isConfirmAsked: boolean;
       hash: string;
     }>
   | Extract<DelegateSpecOutcome, { kind: 'refused' }>;
@@ -68,6 +69,7 @@ export const parseProposeSpec = ({ text }: Params): ProposeSpecOutcome => {
   return {
     ...outcome,
     alternatives,
+    isConfirmAsked: primary['confirm'] === true,
     hash: sha256Hex(JSON.stringify(['propose', outcome.hash, alternatives])),
   };
 };

@@ -176,9 +176,15 @@ export const delegate = async ({
     return refuseOutcome({ code: 'not_owner' });
   }
   const { level } = await readAdmissionPermissions({ db: ctx.db, treeId: tree.id });
+  const isConfirmAsked = 'isConfirmAsked' in parsed && parsed.isConfirmAsked;
   const isProposalAsked = ({ role }: ProposalRoleParams): boolean =>
     isProposal &&
-    startWaitOf({ level, role: role ?? 'implementer', isProposal, isQuestion: false }) === 'ask';
+    startWaitOf({
+      level,
+      role: role ?? 'implementer',
+      isProposal,
+      isQuestion: isConfirmAsked,
+    }) === 'ask';
   const mounts = await ctx.ports.loadMounts({ sessionId: grant.sessionId });
   const inputs: AdmitChildInput[] = [];
   const refusals = [];
@@ -249,6 +255,7 @@ export const delegate = async ({
       chainStep: chainSteps[slot] ?? null,
       isBatchWithWriter,
       isProposal,
+      isConfirmAsked,
     });
     if (resolved.kind === 'ok') {
       inputs.push({
