@@ -5,10 +5,11 @@ import { terminalPanelsOf } from './terminalPanelsOf';
 type Params = {
   readonly grid: DrawerGrid;
   readonly shellId: TerminalTabId;
+  readonly known?: ReadonlyArray<TerminalTabId>;
 };
 
-export const terminalPanelKeyOf = ({ grid, shellId }: Params): TerminalPanelKey | null => {
-  const panels = terminalPanelsOf({ grid });
+export const terminalPanelKeyOf = ({ grid, shellId, known }: Params): TerminalPanelKey | null => {
+  const panels = terminalPanelsOf({ grid, ...(known === undefined ? {} : { known }) });
   if (panels.length === 0) {
     return null;
   }

@@ -11,16 +11,24 @@ type JoinParams = {
   readonly shellId: TerminalTabId;
   readonly panelKey: TerminalPanelKey;
   readonly index: number;
+  readonly known?: ReadonlyArray<TerminalTabId>;
 };
 
 export const joinTerminalShell = ({ set, get }: SliceDeps) => {
-  return ({ workspaceId, sessionId, shellId, panelKey, index }: JoinParams): Promise<boolean> =>
+  return ({
+    workspaceId,
+    sessionId,
+    shellId,
+    panelKey,
+    index,
+    known,
+  }: JoinParams): Promise<boolean> =>
     committedTerminalPanels({
       set,
       get,
       workspaceId,
       sessionId,
-      gridAfter: ({ grid }) => gridAfterTerminalJoin({ grid, shellId, panelKey, index }),
+      gridAfter: ({ grid }) => gridAfterTerminalJoin({ grid, shellId, panelKey, index, known }),
       message: 'Shell moved',
       failureTitle: "Couldn't move the shell",
       undoFailureTitle: "Couldn't bring the shell back",

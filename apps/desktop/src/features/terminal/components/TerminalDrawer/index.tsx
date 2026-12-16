@@ -47,6 +47,7 @@ export const TerminalDrawer = ({ sessionId, terminalId, onClose }: Props) => {
       sessionId={sessionId}
       focusSessionId={focusSessionId}
       worktreeKey={worktreeKey}
+      shellId={terminalId}
       onClose={onClose}
     />
   );

@@ -10,16 +10,17 @@ type SplitParams = {
   readonly sessionId: SessionId | null;
   readonly shellId: TerminalTabId;
   readonly side: TerminalPanelSide;
+  readonly known?: ReadonlyArray<TerminalTabId>;
 };
 
 export const splitTerminalShell = ({ set, get }: SliceDeps) => {
-  return ({ workspaceId, sessionId, shellId, side }: SplitParams): Promise<boolean> =>
+  return ({ workspaceId, sessionId, shellId, side, known }: SplitParams): Promise<boolean> =>
     committedTerminalPanels({
       set,
       get,
       workspaceId,
       sessionId,
-      gridAfter: ({ grid }) => gridAfterTerminalSplit({ grid, shellId, side }),
+      gridAfter: ({ grid }) => gridAfterTerminalSplit({ grid, shellId, side, known }),
       message: 'Shell moved to a new panel',
       failureTitle: "Couldn't split the terminal",
       undoFailureTitle: "Couldn't bring the shell back",

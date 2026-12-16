@@ -1,6 +1,8 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
-import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
-import { DrawerFrame, cn } from '@goodboy/ui';
+import { useContext, useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
+import { DockCellContext, DrawerFrame, cn } from '@goodboy/ui';
+import type { TerminalTabId } from '../../../../shared/types/terminal';
+import { terminalPanelKeyFrom } from '../../../../store/slices/drawer/terminalPanels/terminalPanelEntryOf';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
@@ -15,6 +17,7 @@ import {
 import { dockTerminalsOf } from '../../dockTerminalsOf';
 import { useTerminalDockShortcuts } from '../../hooks/useTerminalDockShortcuts';
 import { showSelectedTerminal } from '../../showSelectedTerminal';
+import { useTerminalSplit } from '../../hooks/useTerminalSplit';
 import { useTerminalRunWatch } from '../../hooks/useTerminalRunWatch';
 import { useTerminalStudioModel } from '../../hooks/useTerminalStudioModel';
 import { openSessionFolderTerminal } from '../../openSessionFolderTerminal';
@@ -39,6 +42,7 @@ type Props = {
   readonly sessionId: SessionId | null;
   readonly focusSessionId: SessionId | null;
   readonly worktreeKey: string;
+  readonly shellId: TerminalTabId;
   readonly onClose: () => void;
 };
 
@@ -47,11 +51,18 @@ export const TerminalDrawerBody = ({
   sessionId,
   focusSessionId,
   worktreeKey,
+  shellId,
   onClose,
 }: Props) => {
+  const cellKey = useContext(DockCellContext);
+  const isExtraPanel =
+    cellKey !== null && cellKey !== 'terminal' && terminalPanelKeyFrom({ key: cellKey }) !== null;
+  const isFocusedPanel = useAppStore(
+    (state) => (state.terminalPanelView?.focused ?? 'terminal') === (cellKey ?? 'terminal'),
+  );
   const model = useTerminalStudioModel({
     workspaceId,
-    selectedId: null,
+    selectedId: isExtraPanel ? shellId : null,
     selectedWorktreeKey: worktreeKey,
     focusSessionId,
     onSelect: showSelectedTerminal,
@@ -91,14 +102,16 @@ export const TerminalDrawerBody = ({
 
   const closeArm = useTerminalCloseArm();
   const dockTerminals = useMemo(() => dockTerminalsOf({ groups }), [groups]);
+  const split = useTerminalSplit({ tab: selected, terminals: dockTerminals });
   useTerminalDockShortcuts({
     terminals: dockTerminals,
     selectedId: selected?.id ?? null,
     busyIds,
     onSelect: model.selectTab,
     onArm: closeArm.arm,
+    isEnabled: isFocusedPanel,
   });
-  useShortcut('terminal.newHere', openTerminalHere, !isGone);
+  useShortcut('terminal.newHere', openTerminalHere, !isGone && isFocusedPanel);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (!eventMatches({ event: event.nativeEvent, entry: SHORTCUTS['terminal.newTab'] })) {
@@ -194,6 +207,7 @@ export const TerminalDrawerBody = ({
             handoffSessionId={shellSessionId}
             canOpenSession={false}
             isMenuOnly
+            split={split}
           />
         }
         onClose={onClose}

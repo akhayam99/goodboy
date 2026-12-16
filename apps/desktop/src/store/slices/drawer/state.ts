@@ -188,6 +188,13 @@ export type DrawerGridTerminal = {
   readonly side: TerminalPanelSide | null;
 };
 
+export type TerminalPanelView = {
+  readonly active: Readonly<Partial<Record<TerminalPanelKey, TerminalTabId>>>;
+  readonly focused: TerminalPanelKey | null;
+};
+
+export const EMPTY_TERMINAL_PANEL_VIEW: TerminalPanelView = { active: {}, focused: null };
+
 export type DrawerGridTerminals = Readonly<Partial<Record<TerminalPanelKey, DrawerGridTerminal>>>;
 
 type SessionlessToolKind = Exclude<WorkspaceToolKind, 'pull-request'>;
@@ -260,6 +267,7 @@ export type DrawerSliceState = {
   readonly drawerBack: OpenDrawer | null;
   readonly drawerGrid: DrawerGrid;
   readonly maximizedDock?: WorkspaceToolKind | null;
+  readonly terminalPanelView?: TerminalPanelView;
 };
 
 export const drawerInitialState: DrawerSliceState = {

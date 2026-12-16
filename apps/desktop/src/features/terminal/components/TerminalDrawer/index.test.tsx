@@ -51,12 +51,16 @@ import {
   terminalOwnerKey,
   workspaceTerminalOwner,
 } from '../../../../store/slices/terminal/terminalOwner';
+import { dockGridOwner } from '../../../../store/slices/drawer/dockGridWrites';
 import { toggleTerminalDock } from '../../toggleTerminalDock';
+import { terminalPanelsOf } from '../../../../store/slices/drawer/terminalPanels/terminalPanelsOf';
 import { TerminalDrawer } from '.';
 
 const session = sessionOf({ goal: 'Retry the webhook' });
 
 const payments = mountOf({ session, project: paymentsApi });
+
+const SECOND_ID = brandedId<TerminalTabId>({ value: `${session.id}::t2` });
 
 const relay = mountOf({ session, project: notifyRelay });
 
@@ -232,6 +236,38 @@ describe('the head of a docked terminal', () => {
       target: { at: 'bottom', index: 0 },
       isKeyboard: true,
     });
+  });
+
+  it('splits the shell into a new panel from More, only when the panel holds two shells', async () => {
+    renderDocked({ host: hostOf() });
+    const head = await headOf();
+    fireEvent.click(within(head).getByRole('button', { name: 'More on payments-api' }));
+    expect(
+      within(screen.getByRole('menu')).queryByRole('menuitem', { name: /Split shell/ }),
+    ).toBeNull();
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+
+    act(() => {
+      store.setState({
+        terminalTabs: { [session.id]: [TAB, { ...TAB, id: SECOND_ID, title: 'logs' }] },
+      });
+      store.getState().openDrawer({
+        kind: 'terminal',
+        sessionId: session.id,
+        payload: { terminalId: TAB.id },
+      });
+      dockGridOwner.take({ sessionId: session.id });
+    });
+    fireEvent.click(await within(head).findByRole('button', { name: 'More on payments-api' }));
+    fireEvent.click(
+      within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Split shell right' }),
+    );
+
+    await waitFor(() =>
+      expect(
+        terminalPanelsOf({ grid: store.getState().drawerGrid }).map((panel) => panel.key),
+      ).toEqual(['terminal', 'terminal:2']),
+    );
   });
 
   it('offers Move to the right and Restore when the panel sits at the bottom and is maximized', async () => {

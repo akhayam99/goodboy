@@ -355,6 +355,10 @@ dock-chrome-shells
 dock-merged-tabs
 dock-pair
 dock-stack
+dock-terminal-split
+dock-terminal-split-light
+dock-terminal-tear
+dock-terminal-tear-light
 dock-three
 dock-under-page
 drawer-overlay-narrow

@@ -8,11 +8,18 @@ type Params = {
   readonly grid: DrawerGrid;
   readonly shellId: TerminalTabId;
   readonly side: TerminalPanelSide;
+  readonly known?: ReadonlyArray<TerminalTabId>;
 };
 
-export const gridAfterTerminalSplit = ({ grid, shellId, side }: Params): DrawerGrid | null => {
-  const panels = terminalPanelsOf({ grid });
-  const from = terminalPanelKeyOf({ grid, shellId });
+export const gridAfterTerminalSplit = ({
+  grid,
+  shellId,
+  side,
+  known,
+}: Params): DrawerGrid | null => {
+  const scope = known === undefined ? {} : { known };
+  const panels = terminalPanelsOf({ grid, ...scope });
+  const from = terminalPanelKeyOf({ grid, shellId, ...scope });
   const next = TERMINAL_PANEL_KEYS.find((key) => !panels.some((panel) => panel.key === key));
   if (from === null || next === undefined) {
     return null;

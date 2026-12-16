@@ -13,6 +13,7 @@ type Params = {
   readonly busyIds: ReadonlySet<string>;
   readonly onSelect: (tab: TerminalTab) => void;
   readonly onArm: (params: ArmParams) => void;
+  readonly isEnabled: boolean;
 };
 
 type ArmParams = {
@@ -27,6 +28,7 @@ export const useTerminalDockShortcuts = ({
   busyIds,
   onSelect,
   onArm,
+  isEnabled,
 }: Params): void => {
   const tabs = terminals.map((terminal) => terminal.tab);
 
@@ -50,7 +52,7 @@ export const useTerminalDockShortcuts = ({
       }
       closeDockTerminal({ tab, terminals, selectedId });
     },
-    true,
+    isEnabled,
     { canDecline: true },
   );
 
@@ -58,7 +60,7 @@ export const useTerminalDockShortcuts = ({
     tabs,
     selectedId,
     onSelect,
-    isEnabled: true,
+    isEnabled,
     isInside: () => isTerminalFocused() || isOnTab(),
   });
 };

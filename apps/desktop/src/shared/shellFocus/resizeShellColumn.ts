@@ -1,4 +1,5 @@
 import { useAppStore } from '../../store';
+import { terminalPanelKeyFrom } from '../../store/slices/drawer/terminalPanels/terminalPanelEntryOf';
 import { selectGridTool } from '../../store/slices/drawer/selectGridTool';
 
 type Params = {
@@ -12,5 +13,5 @@ export const resizeShellColumn = ({ key, width }: Params): void => {
   if (entry === null) {
     return;
   }
-  state.resizeDockColumn({ kind: entry.kind, width });
+  state.resizeDockColumn({ kind: terminalPanelKeyFrom({ key }) ?? entry.kind, width });
 };
