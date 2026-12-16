@@ -84,6 +84,7 @@ export const StageSurface = ({
           title={title}
           isShown={isHeadOver}
           onDragStart={(event) => drag.start({ event, id: sessionId, title })}
+          onLift={({ element }) => drag.lift({ element, id: sessionId, title })}
         />
       ) : null}
       <CellShortcutContext.Provider value={isFocused}>

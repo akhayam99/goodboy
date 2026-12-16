@@ -51,6 +51,8 @@ import { artifactEntries } from '../../sources/artifactEntries';
 import { sessionEntries } from '../../sources/sessionEntries';
 import { markAllReadEntries } from '../../sources/markAllReadEntries';
 import { dockPanelEntries } from '../../sources/dockPanelEntries';
+import { stagePaneEntries } from '../../sources/stagePaneEntries';
+import { selectStageTree } from '../../../../shared/navigation/selectStageTree';
 import { resetLayoutEntry } from '../../sources/resetLayoutEntry';
 import { calendarEntries } from '../../sources/calendarEntries';
 import { CALENDAR_SPAN_KEY } from '../../../calendar/calendarSpanKey';
@@ -163,6 +165,10 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
   const markSessionsRead = useAppStore((s) => s.markSessionsRead);
   const dockGrid = useAppStore((s) => s.drawerGrid);
   const dockSessionId = useAppStore((s) => s.currentSessionId);
+  const stageTree = useAppStore((s) => selectStageTree({ state: s }));
+  const stageMaximizedId = useAppStore((s) =>
+    s.currentWorkspaceId === null ? null : (s.shellStageMaximized[s.currentWorkspaceId] ?? null),
+  );
   const unreadSessionIds = useUnreadSessionIds({ sessions });
   const { showToast } = useToast();
   const innerColumn = useCurrentInnerColumn();
@@ -212,6 +218,13 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
 
     out.push(...markAllReadEntries({ sessionIds: unreadSessionIds, markRead: markSessionsRead }));
     out.push(...dockPanelEntries({ grid: dockGrid, sessionId: dockSessionId }));
+    out.push(
+      ...stagePaneEntries({
+        tree: stageTree,
+        workspaceId: currentWorkspace?.id ?? null,
+        maximizedId: stageMaximizedId,
+      }),
+    );
     out.push(resetLayoutEntry({ sessionId: dockSessionId }));
     if (currentWorkspace !== null) {
       const calendarWorkspaceId = currentWorkspace.id;
@@ -466,6 +479,8 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     markSessionsRead,
     dockGrid,
     dockSessionId,
+    stageTree,
+    stageMaximizedId,
     unreadSessionIds,
     showToast,
     settingsGroups,

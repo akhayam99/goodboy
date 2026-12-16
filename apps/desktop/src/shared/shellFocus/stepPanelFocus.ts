@@ -9,10 +9,20 @@ type Params = {
   readonly step: 1 | -1;
 };
 
+type RingParams = {
+  readonly ring: ReadonlyArray<string>;
+  readonly fallback: string;
+};
+
+const focusedKeyOf = ({ ring, fallback }: RingParams): string => {
+  const key = document.activeElement?.closest<HTMLElement>('[data-dock-focus]')?.dataset.dockFocus;
+  return key !== undefined && ring.includes(key) ? key : fallback;
+};
+
 export const stepPanelFocus = ({ step }: Params): void => {
   const panels = shellPanelsOf({ state: useAppStore.getState() });
   const ring = panelFocusRingOf({ panels });
-  const from = ring.indexOf(panelFocusKeyOf({ panels }));
+  const from = ring.indexOf(focusedKeyOf({ ring, fallback: panelFocusKeyOf({ panels }) }));
   const next = ring[(Math.max(0, from) + step + ring.length) % ring.length];
   if (next === undefined) {
     return;

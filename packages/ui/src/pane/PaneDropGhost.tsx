@@ -45,7 +45,9 @@ export const PaneDropGhost = () => {
   const hasDwelt = useDropRefusalDwell({ key: refusalKey });
   const sentence =
     view === null ? null : isRefused ? (hasDwelt ? view.sentence : null) : view.label;
-  useDropSay({ text: view === null ? null : (sentence ?? view.title) });
+  useDropSay({
+    text: view === null || (view.isKeyboard && zone === null) ? null : (sentence ?? view.title),
+  });
   if (view === null) {
     return null;
   }

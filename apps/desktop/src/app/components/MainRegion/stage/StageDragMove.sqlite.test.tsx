@@ -254,6 +254,7 @@ describe('dragging a placed cell on the stage', () => {
         title="ledger-core"
         isShown
         onDragStart={() => undefined}
+        onLift={() => undefined}
       />,
     );
     const grip = view.getByRole('button', { name: 'Move ledger-core' });
