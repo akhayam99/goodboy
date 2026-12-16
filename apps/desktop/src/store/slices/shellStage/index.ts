@@ -157,7 +157,14 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       return moveTool({
         workspaceId,
         sessionId,
-        change: stageChanges.toolBeside({ anchorId, key, side, room, refusal }),
+        change: stageChanges.toolBeside({
+          anchorId,
+          key,
+          side,
+          room,
+          hints: stageFitHintsOf({ state: get(), sessionId }),
+          refusal,
+        }),
         refusal,
         gridAfter: ({ grid }) => gridWithStageTool({ grid, key }),
         headline: 'Moved beside the sessions',

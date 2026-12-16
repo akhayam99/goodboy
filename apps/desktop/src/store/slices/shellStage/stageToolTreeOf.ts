@@ -10,6 +10,7 @@ import {
 } from '@goodboy/ui';
 import { stageGuestKeyOf } from './stageGuestKeyOf';
 import { STAGE_NOT_GUEST, STAGE_NOT_HERE } from './stageRefusals';
+import type { StageFitHints } from './stageFitHintsOf';
 import type { StageRoom } from './types';
 
 const BIG_PX = 100000;
@@ -20,6 +21,7 @@ type Params = {
   readonly anchorId: string;
   readonly side: PaneSide;
   readonly room: StageRoom | undefined;
+  readonly hints: StageFitHints;
 };
 
 export type StageToolTree =
@@ -35,7 +37,14 @@ const hasAnchor = ({ tree, id }: HasParams): boolean =>
   paneLeavesOf({ tree }).some((leaf) => leaf.id === id) ||
   paneToolsOf({ tree }).some((tool) => tool.key === id);
 
-export const stageToolTreeOf = ({ tree, key, anchorId, side, room }: Params): StageToolTree => {
+export const stageToolTreeOf = ({
+  tree,
+  key,
+  anchorId,
+  side,
+  room,
+  hints,
+}: Params): StageToolTree => {
   if (!stageGuestKeyOf({ key })) {
     return { tree: null, sentence: STAGE_NOT_GUEST };
   }
@@ -53,7 +62,7 @@ export const stageToolTreeOf = ({ tree, key, anchorId, side, room }: Params): St
     height: room?.height ?? BIG_PX,
   });
   if (fit !== 'fits') {
-    return { tree: null, sentence: paneFitSentenceOf({ fit }) };
+    return { tree: null, sentence: paneFitSentenceOf({ fit, ...hints }) };
   }
   return { tree: next, sentence: null };
 };

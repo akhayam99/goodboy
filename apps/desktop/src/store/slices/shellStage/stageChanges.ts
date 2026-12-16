@@ -162,13 +162,14 @@ type ToolBesideParams = {
   readonly key: string;
   readonly side: PaneSide;
   readonly room: StageRoom | undefined;
+  readonly hints: StageFitHints;
   readonly refusal: StageRefusal;
 };
 
 const toolBesideChange =
-  ({ anchorId, key, side, room, refusal }: ToolBesideParams): StageChange =>
+  ({ anchorId, key, side, room, hints, refusal }: ToolBesideParams): StageChange =>
   ({ tree: current }) => {
-    const result = stageToolTreeOf({ tree: current, key, anchorId, side, room });
+    const result = stageToolTreeOf({ tree: current, key, anchorId, side, room, hints });
     if (result.tree === null) {
       refusal.sentence = result.sentence;
       return undefined;
