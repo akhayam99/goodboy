@@ -8,6 +8,7 @@ type Params = {
 };
 
 export type LinkedRequest = {
+  readonly key?: string;
   readonly state: PullRequestStateKind | 'none';
   readonly number?: number;
   readonly title?: string;

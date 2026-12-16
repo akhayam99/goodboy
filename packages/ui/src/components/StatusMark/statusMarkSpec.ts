@@ -35,6 +35,7 @@ export type StatusMarkSpec =
   | { readonly kind: 'state'; readonly state: StatusMarkState }
   | { readonly kind: 'dot'; readonly tone: Tone }
   | { readonly kind: 'count'; readonly tone: Tone; readonly text: string }
+  | { readonly kind: 'share'; readonly part: number; readonly whole: number }
   | { readonly kind: 'empty' };
 
 type StatusMarkDrawing =

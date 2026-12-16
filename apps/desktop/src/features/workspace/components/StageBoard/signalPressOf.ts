@@ -24,9 +24,13 @@ export const signalPressOf = ({
   if (signal.kind === 'attention' && onOpenAttention !== undefined) {
     return { label: signal.label, run: onOpenAttention };
   }
-  if (signal.kind === 'request' && signal.request.state !== 'none' && onOpenRequest !== undefined) {
+  if (signal.kind === 'request' && signal.requests.length > 0 && onOpenRequest !== undefined) {
+    const numbers = signal.requests.flatMap((request) =>
+      request.number === undefined ? [] : [String(request.number)],
+    );
+    const noun = signal.requests.length > 1 ? 'pull requests' : 'pull request';
     return {
-      label: `Open pull request ${signal.request.number ?? ''}`.trim(),
+      label: `Open ${noun} ${numbers.join(', ')}`.trim(),
       run: ({ event }) => onOpenRequest(event),
     };
   }

@@ -14,7 +14,7 @@ export type BoardSignal =
       readonly label: string;
       readonly word: string | null;
     }
-  | { readonly kind: 'request'; readonly request: LinkedRequest }
+  | { readonly kind: 'request'; readonly requests: ReadonlyArray<LinkedRequest> }
   | {
       readonly kind: 'request-pending';
       readonly fetchState: 'unknown' | 'unreachable';
@@ -83,8 +83,19 @@ export const boardSignalOf = ({
   if (!isArchived && hasReason({ info, reason: 'ci-failed' })) {
     return compactSignalOf({ info, reason: 'ci-failed' });
   }
+  const marks = info.requests ?? [];
+  if (marks.length > 0) {
+    return {
+      kind: 'request',
+      requests: marks.map((mark) =>
+        marks.length === 1 && request.number === mark.number && request.state === mark.state
+          ? { ...request, key: mark.key }
+          : { key: mark.key, state: mark.state, number: mark.number },
+      ),
+    };
+  }
   if (request.state !== 'none') {
-    return { kind: 'request', request };
+    return { kind: 'request', requests: [request] };
   }
   const running = Math.max(runningCount, info.isRunning === true ? 1 : 0);
   if (!isArchived && running > 0) {

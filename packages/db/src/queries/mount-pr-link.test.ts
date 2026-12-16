@@ -115,7 +115,7 @@ describe('mount pull request merged head', () => {
     expect(await listWorkspacePullRequestLinks({ db, workspaceId })).toEqual([]);
   });
 
-  it('lists the links of detached mounts only, whatever the host and disk state', async () => {
+  it('lists the links of every branch of the sessions, whatever the host and disk state', async () => {
     const db = await seed();
     await upsertMountPullRequestLink({
       db,
@@ -123,7 +123,8 @@ describe('mount pull request merged head', () => {
       link: link({ provider: 'gitlab', host: 'gitlab.example.test', state: 'merged' }),
     });
 
-    expect(await listMountPullRequestLinks({ db, sessionIds: [sessionId] })).toEqual([]);
+    const attached = await listMountPullRequestLinks({ db, sessionIds: [sessionId] });
+    expect(attached.map((entry) => [entry.provider, entry.state])).toEqual([['gitlab', 'merged']]);
 
     await db.execute(
       "UPDATE session_worktrees SET worktree_path = NULL, is_attached = 0, disk_state = 'missing' WHERE id = 'mount'",
