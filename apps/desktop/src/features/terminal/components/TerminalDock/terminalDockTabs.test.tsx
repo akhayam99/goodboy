@@ -360,7 +360,7 @@ describe('the terminal strip shrinks its tabs like a browser', () => {
     if (last === undefined) {
       throw new Error('the strip shows twenty tabs');
     }
-    expect(last.style.width).toBe('64px');
+    expect(last.style.width).toBe('96px');
     expect(within(last).getByRole('tab').textContent).toBe('shell 20');
     fireEvent.click(within(last).getByRole('button', { name: 'Close shell 20' }));
     expect((store.getState().terminalTabs[other.id] ?? []).map((tab) => tab.title)).not.toContain(
