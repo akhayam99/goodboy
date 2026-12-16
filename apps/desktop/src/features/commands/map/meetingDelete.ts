@@ -39,13 +39,6 @@ export const MEETING_DELETE: AnyVoiceCommand = commandFromStoreWrite<MeetingArgs
         ? { reason: 'That meeting has no transcript to delete.' }
         : null;
     },
-    confirmNow: ({ args, state }) => {
-      const title = meetingStateIn({ state, meetingId: args.meeting })?.meeting.titleSnapshot;
-      return {
-        text: `Delete the transcript of ${title ?? 'this meeting'}`,
-        verb: 'Delete transcript',
-      };
-    },
     describe: ({ args, state }) => {
       const title = meetingStateIn({ state, meetingId: args.meeting })?.meeting.titleSnapshot;
       return `Delete the transcript of ${title ?? 'the meeting'}`;

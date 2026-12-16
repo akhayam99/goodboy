@@ -41,18 +41,13 @@ export const TERMINAL_SEND_LAST_OUTPUT: AnyVoiceCommand = commandFromStoreWrite<
       const handoff = terminalHandoffOf({ state, sessionId: args.session });
       return handoff.isReady ? { tab: handoff.tab.id, agent: handoff.agentId } : {};
     },
-    confirmNow: ({ args, state }) => {
+    describe: ({ args, state }) => {
       const handoff = terminalHandoffOf({ state, sessionId: args.session });
-      if (!handoff.isReady) {
-        return null;
-      }
-      return {
-        text: `Add the last output of terminal ${handoff.tab.title} to the next message for ${handoff.agentName} in ${sessionLabelOf({ state, sessionId: args.session })}`,
-        verb: 'Add output',
-      };
+      const label = sessionLabelOf({ state, sessionId: args.session });
+      return handoff.isReady
+        ? `Add the last output of terminal ${handoff.tab.title} to the next message for ${handoff.agentName} in ${label}`
+        : `Send the last terminal output to the agent of ${label}`;
     },
-    describe: ({ args, state }) =>
-      `Send the last terminal output to the agent of ${sessionLabelOf({ state, sessionId: args.session })}`,
     run: async ({ args, env, seen }) => {
       const state = env.getState();
       const handoff = terminalHandoffOf({ state, sessionId: args.session });

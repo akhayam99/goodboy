@@ -54,7 +54,6 @@ export const MEETING_MERGE: AnyVoiceCommand = commandFromStoreWrite<MergeArgs>({
       pairOf({ args, state }) === null
         ? { reason: 'Those two calls cannot be merged right now.' }
         : null,
-    confirmNow: ({ args, state }) => ({ text: textOf({ args, state }), verb: 'Merge' }),
     describe: textOf,
     run: async ({ args, env }) => {
       const pair = pairOf({ args, state: env.getState() });

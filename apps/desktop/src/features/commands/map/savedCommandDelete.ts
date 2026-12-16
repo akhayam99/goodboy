@@ -53,13 +53,6 @@ export const SAVED_COMMAND_DELETE: AnyVoiceCommand = commandFromStoreWrite<Scrip
     },
     pre: ({ args, state }) =>
       savedOf({ state, scriptId: args.script }) === null ? { reason: GONE } : null,
-    confirmNow: ({ args, state }) => {
-      const name = savedOf({ state, scriptId: args.script })?.script.name ?? 'the command';
-      return {
-        text: `Delete ${name}? The command leaves the saved commands of this project.`,
-        verb: 'Delete command',
-      };
-    },
     describe: ({ args, state }) =>
       `Delete the saved command ${savedOf({ state, scriptId: args.script })?.script.name ?? ''}`.trim(),
     run: async ({ args, env }) => {

@@ -29,16 +29,9 @@ export const NOTIFICATIONS_DELETE_ALL: AnyVoiceCommand = commandFromStoreWrite<N
         ? null
         : { reason: 'There are no notifications to delete.' },
     seen: ({ state }) => notificationScopeSeenOf({ state }),
-    confirmNow: ({ state }) => {
-      const facts = notificationScopeFactsOf({ state });
-      return {
-        text: `Delete ${countNoun({ count: facts.total, one: 'notification' })} ${facts.placeText}, read and unread. This can't be undone.`,
-        verb: `Delete ${facts.total}`,
-      };
-    },
     describe: ({ state }) => {
       const facts = notificationScopeFactsOf({ state });
-      return `Delete ${countNoun({ count: facts.total, one: 'notification' })} ${facts.placeText}`;
+      return `Delete ${countNoun({ count: facts.total, one: 'notification' })} ${facts.placeText}, read and unread`;
     },
     run: async ({ env, seen }) => {
       const state = env.getState();
