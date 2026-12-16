@@ -893,7 +893,11 @@ describe('a model the user named for a reviewer', () => {
     const outcome = await resolveWith({
       request: {
         ...reviewer({ model: 'Fable 5.2' }),
-        agentLock: { provider: 'codex', model: MODEL_CATALOGS.codex[0]?.key ?? '' },
+        agentLock: {
+          provider: 'codex',
+          model: MODEL_CATALOGS.codex[0]?.key ?? '',
+          effort: null,
+        },
       },
     });
 
