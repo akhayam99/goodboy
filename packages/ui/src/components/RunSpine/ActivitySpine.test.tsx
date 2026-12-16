@@ -246,4 +246,23 @@ describe('ActivitySpine', () => {
     expect(lanes[0]?.getAttribute('data-spine-live')).toBe('false');
     expect(container.querySelectorAll('[data-spine-path="trunk"]').length).toBeGreaterThan(0);
   });
+
+  it('tints the lane of an open run from its lane tone', () => {
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function rect(this: HTMLElement) {
+        const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-spine-node]'));
+        const index = nodes.indexOf(this);
+        return index < 0 ? new DOMRect(0, 0, 0, 0) : new DOMRect(0, index * 40, 0, 40);
+      });
+    const tinted = ITEMS.map((item) =>
+      item.kind === 'run' && item.id === 'run-1' ? { ...item, laneTone: 'lead' as const } : item,
+    );
+    const { container } = render(
+      <ActivitySpine label="Activity" items={tinted} openIds={['run-1']} onToggle={() => {}} />,
+    );
+    spy.mockRestore();
+    const lane = container.querySelector('[data-spine-path="lane"]');
+    expect(lane?.getAttribute('data-spine-tone')).toBe('lead');
+  });
 });

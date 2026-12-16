@@ -42,6 +42,7 @@ const ITEMS: ReadonlyArray<ActivitySpineItem> = [
     meta: 'Lead, 9 agents, 1 refused, $2.74, started 21:12',
     time: '22:10',
     isUnread: true,
+    laneTone: 'lead',
     verbs: verbOf({ verb: 'open', label: 'Open run' }),
     events: [
       {
@@ -95,6 +96,7 @@ const ITEMS: ReadonlyArray<ActivitySpineItem> = [
     stateWord: 'Running',
     title: 'Fix run on #311',
     meta: '2 agents, $0.41, started 20:02',
+    laneTone: 'build',
     time: '20:31',
     verbs: verbOf({ verb: 'open', label: 'Open run' }),
     events: [
@@ -139,6 +141,7 @@ const ITEMS: ReadonlyArray<ActivitySpineItem> = [
     stateWord: 'Done',
     title: 'Where does applyCredit return the first result',
     meta: 'Scout, $0.03',
+    laneTone: 'explore',
     time: '18:42',
     events: [
       {

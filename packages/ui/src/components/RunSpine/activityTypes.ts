@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { SpineDotTone } from './SpineDot';
 import type { SpineState } from './spineState';
+import type { SpineLaneTone } from './spineTypes';
 
 export type SpineEventTone = Exclude<SpineDotTone, 'fact'>;
 
@@ -38,6 +39,7 @@ export type SpineRunData = SpineTrailData & {
   readonly meta: ReactNode;
   readonly time: string;
   readonly isUnread?: boolean;
+  readonly laneTone?: SpineLaneTone;
   readonly events: ReadonlyArray<SpineEventData>;
 };
 

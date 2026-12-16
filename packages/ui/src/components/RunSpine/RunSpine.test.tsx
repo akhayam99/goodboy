@@ -187,6 +187,20 @@ describe('spineGeometryOf', () => {
     expect(paths.find((path) => path.kind === 'lane')?.d).toBe('M20 20 C20 40 48 34 48 60 L48 100');
   });
 
+  it('ends the fork curve one row from the parent however far the first child is', () => {
+    const paths = spineGeometryOf({
+      nodes: [
+        nodeOf({ id: 'b', y: 20 }),
+        nodeOf({ id: 'b.1', y: 300, lane: 1, parentId: 'b', isSettled: false }),
+        nodeOf({ id: 'b.2', y: 340, lane: 1, parentId: 'b', isSettled: false }),
+        nodeOf({ id: 'a', y: 380 }),
+      ],
+    });
+    expect(paths.find((path) => path.kind === 'lane')?.d).toBe(
+      'M20 20 C20 40 48 34 48 60 L48 300 L48 340',
+    );
+  });
+
   it('dashes the trunk next to a queued row', () => {
     const paths = spineGeometryOf({
       nodes: [nodeOf({ id: 'b', y: 20, state: 'queued' }), nodeOf({ id: 'a', y: 60 })],
