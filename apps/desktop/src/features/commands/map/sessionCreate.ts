@@ -22,8 +22,8 @@ export const SESSION_CREATE: AnyVoiceCommand = commandFromStoreWrite<CreateArgs>
     undo: { inverse: 'session.archive' },
     restoredText: 'New session archived',
     phrases: {
-      it: ['crea una sessione vuota su ledger-core', 'crea una sessione vuota'],
-      en: ['make an empty session on ledger-core', 'make an empty session'],
+      it: ['crea una sessione su ledger-core', 'prepara una sessione senza partire'],
+      en: ['make a session on ledger-core', 'set up a session without starting it'],
     },
     pre: ({ args, state }) => {
       if (projectById(state.projects, args.project) === undefined) {
@@ -32,7 +32,7 @@ export const SESSION_CREATE: AnyVoiceCommand = commandFromStoreWrite<CreateArgs>
       return args.goal.trim() === '' ? { reason: 'Say what the session is for.' } : null;
     },
     describe: ({ args, state }) =>
-      `Make an empty session on ${projectById(state.projects, args.project)?.name ?? 'the project'}: ${args.goal.trim()}`,
+      `Make a session on ${projectById(state.projects, args.project)?.name ?? 'the project'} with a draft: ${args.goal.trim()}`,
     run: async ({ args, env }) => {
       const state = env.getState();
       const project = projectById(state.projects, args.project);
@@ -40,16 +40,15 @@ export const SESSION_CREATE: AnyVoiceCommand = commandFromStoreWrite<CreateArgs>
         return { isOk: false, reason: NO_PROJECT };
       }
       const goal = args.goal.trim();
-      const session = await state.startSessionFromDraft({
+      const { session } = await state.createSession({
         workspaceId: project.workspaceId,
-        start: {
-          kind: 'task',
-          candidates: [],
-          title: draftGoalText({ text: goal }),
-          goal,
-          mount: { projectId: project.id, reason: 'Picked by voice' },
-        },
+        goal: '',
+        omitGoalSlot: true,
+        title: draftGoalText({ text: goal }),
+        projectId: project.id,
+        projectReason: 'Picked by voice',
       });
+      env.getState().setSessionStartDraft({ sessionId: session.id, text: goal });
       return {
         isOk: true,
         touched: [{ kind: 'session', id: session.id }],

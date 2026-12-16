@@ -16,6 +16,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  storySpies,
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
@@ -395,9 +396,14 @@ describe('session.start', () => {
 });
 
 describe('session.create', () => {
-  it('starts the session on the named project and offers to archive it', async () => {
+  const created = () => vi.fn(async () => ({ session: other }));
+
+  it('makes the session on the named project, drafts the goal and starts no work', async () => {
+    const createSession = created();
     const startSessionFromDraft = vi.fn(async () => other);
-    store.setState({ startSessionFromDraft });
+    store.setState({ createSession, startSessionFromDraft });
+    storySpies.turnSpawn.mockClear();
+    storySpies.runTurn.mockClear();
 
     const step = await runStep({
       step: {
@@ -406,15 +412,21 @@ describe('session.create', () => {
       },
     });
 
-    expect(startSessionFromDraft).toHaveBeenCalledTimes(1);
-    expect(startSessionFromDraft).toHaveBeenCalledWith({
-      workspaceId: WORKSPACE,
-      start: expect.objectContaining({
-        kind: 'task',
-        goal: 'add a CSV export',
-        mount: { projectId: project.id, reason: 'Picked by voice' },
+    expect(step?.describe).toBe('Make a session on ledger-core with a draft: add a CSV export');
+    expect(createSession).toHaveBeenCalledTimes(1);
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: WORKSPACE,
+        projectId: project.id,
+        title: 'add a CSV export',
+        goal: '',
       }),
-    });
+    );
+    expect(startSessionFromDraft).not.toHaveBeenCalled();
+    expect(storySpies.turnSpawn).not.toHaveBeenCalled();
+    expect(storySpies.runTurn).not.toHaveBeenCalled();
+    expect(store.getState().sessionStartDrafts[other.id]).toBe('add a CSV export');
+    expect(store.getState().sessionStartDrafts[session.id]).toBeUndefined();
     expect(step?.outcome).toEqual({
       isOk: true,
       touched: [{ kind: 'session', id: other.id }],
@@ -423,8 +435,8 @@ describe('session.create', () => {
   });
 
   it('fails and creates nothing for a goal with no words or a project that is gone', async () => {
-    const startSessionFromDraft = vi.fn(async () => other);
-    store.setState({ startSessionFromDraft });
+    const createSession = created();
+    store.setState({ createSession });
 
     const empty = await runStep({
       step: { commandId: 'session.create', args: { project: project.id, goal: '  ' } },
@@ -435,12 +447,13 @@ describe('session.create', () => {
 
     expect(empty?.status).toBe('failed');
     expect(gone?.reason).toBe("That project isn't available.");
-    expect(startSessionFromDraft).not.toHaveBeenCalled();
+    expect(createSession).not.toHaveBeenCalled();
+    expect(store.getState().sessionStartDrafts).toEqual({});
   });
 
-  it('fails when the start throws and retries to success', async () => {
+  it('leaves no draft when the create throws, and retries to success', async () => {
     store.setState({
-      startSessionFromDraft: vi.fn(async () => {
+      createSession: vi.fn(async () => {
         throw new Error('no folder');
       }),
     });
@@ -452,15 +465,37 @@ describe('session.create', () => {
     });
 
     expect(failed?.status).toBe('failed');
+    expect(store.getState().sessionStartDrafts).toEqual({});
 
-    const startSessionFromDraft = vi.fn(async () => other);
-    store.setState({ startSessionFromDraft });
+    const createSession = created();
+    store.setState({ createSession });
     await store
       .getState()
       .retryStep({ planId: store.getState().voicePlan?.id ?? '', stepIndex: 0 });
 
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
-    expect(startSessionFromDraft).toHaveBeenCalledTimes(1);
+    expect(createSession).toHaveBeenCalledTimes(1);
+    expect(store.getState().sessionStartDrafts[other.id]).toBe('add a CSV export');
+  });
+
+  it('undoes by archiving exactly the session it made', async () => {
+    const bulkArchiveTask = vi.fn(async () => ({ succeeded: [other.id], failed: [] }));
+    store.setState({ createSession: created(), bulkArchiveTask });
+    await runStep({
+      step: {
+        commandId: 'session.create',
+        args: { project: project.id, goal: 'add a CSV export' },
+      },
+    });
+    const entry = store.getState().voiceHistory[0];
+
+    const isUndone = await store.getState().undoHistoryEntry({
+      entryId: entry?.id ?? '',
+      ports: voiceTestKit({ store, extra: commandMap }).ports,
+    });
+
+    expect(isUndone).toBe(true);
+    expect(bulkArchiveTask).toHaveBeenCalledWith([other.id]);
   });
 });
 

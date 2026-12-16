@@ -61,10 +61,12 @@ export type SessionDraftState = {
   readonly sessionDrafts: Readonly<Record<WorkspaceId, SessionDraft>>;
   readonly openSessionDraftWorkspaceId: WorkspaceId | null;
   readonly goodboyNamedSessionId: SessionId | null;
+  readonly sessionStartDrafts: Readonly<Record<SessionId, string>>;
 };
 
 export const sessionDraftInitialState: SessionDraftState = {
   sessionDrafts: {},
   openSessionDraftWorkspaceId: null,
   goodboyNamedSessionId: null,
+  sessionStartDrafts: {},
 };
