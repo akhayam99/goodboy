@@ -1,7 +1,6 @@
 import { useAppStore } from '../../../../store';
 import { NOT_UNDERSTOOD } from '../../historyOutcomeOf';
-
-const UNHEARD = 'I did not catch that. Hold the key and try again.';
+import { UNHEARD_LINE } from '../../unheardLine';
 
 export const HeardLine = () => {
   const verdict = useAppStore((state) => state.voiceHeard?.verdict ?? 'idle');
@@ -17,7 +16,7 @@ export const HeardLine = () => {
   if (verdict === 'unheard') {
     return (
       <p role="status" className="text-ui text-muted-foreground">
-        {UNHEARD}
+        {UNHEARD_LINE}
       </p>
     );
   }

@@ -47,6 +47,11 @@ export type HearPartialParams = {
 
 export type ListenParams = {
   readonly captureId: string | null;
+  readonly isFloating?: boolean;
+};
+
+export type SinkFloatParams = {
+  readonly floatId: string;
 };
 
 export type HearFailedParams = {
