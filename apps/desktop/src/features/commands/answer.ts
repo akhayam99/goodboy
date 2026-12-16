@@ -1,4 +1,4 @@
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import type { CalendarRange, SessionId, WorkspaceId } from '@goodboy/types';
 import type { PageDestinationId } from '../../shared/navigation/destinations';
 import type { TouchedId } from './stepOutcome';
 
@@ -22,6 +22,8 @@ export type AnswerItem = {
 export type AnswerRefresh = {
   readonly workspaceId: WorkspaceId | null;
   readonly sessionIds: ReadonlyArray<SessionId>;
+  readonly calendar?: CalendarRange;
+  readonly isOfferedNow?: boolean;
 };
 
 export type Answer = {

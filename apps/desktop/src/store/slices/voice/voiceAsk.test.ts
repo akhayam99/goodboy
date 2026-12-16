@@ -12,6 +12,8 @@ vi.mock('../../../shared/lib/db', async () =>
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
+  type CalendarSource,
+  type CalendarSourceId,
   type IsoDateTime,
   type PrCheckConclusion,
   type ProviderRunId,
@@ -24,6 +26,7 @@ import {
   importStore,
   northwindFixture,
   resetStoryStore,
+  stubStoryInvoke,
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
@@ -476,5 +479,65 @@ describe('every open pull request at once', () => {
 
     expect(answerNow()?.headline).toBe('2 open pull requests, all green');
     expect(store.getState().voiceAnswerRefresh).toBeNull();
+  });
+});
+
+const MAC: CalendarSource = {
+  id: brandId<CalendarSourceId>({ value: 'src-this-mac' }),
+  kind: 'eventkit',
+  label: 'This Mac',
+  host: null,
+  createdAt: 10,
+};
+
+describe('what is on today', () => {
+  it('offers Refresh at once when today is not read yet, and the refresh reads the calendar', async () => {
+    const listEvents = vi.fn(() => ({ items: [], failedSources: [] }));
+    stubStoryInvoke({ calendar_list_events: listEvents });
+    store.setState({ calendarSources: [MAC], calendarDay: null });
+    const ports = portsOf();
+
+    await say({ text: 'what do I have today', ports });
+
+    expect(answerNow()?.headline).toBe("Today's events aren't loaded yet");
+    expect(factOf({ answer: answerNow(), label: 'Calendar' })).toBe('Not read yet');
+    expect(answerNow()?.refresh?.isOfferedNow).toBe(true);
+
+    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
+
+    expect(listEvents).toHaveBeenCalledTimes(1);
+    expect(answerNow()?.headline).toBe('0 events today');
+    expect(answerNow()?.refresh?.isOfferedNow).toBeUndefined();
+  });
+
+  it('keeps the old answer with the reason when the calendar does not answer, then a retry works', async () => {
+    stubStoryInvoke({
+      calendar_list_events: () => {
+        throw new Error('calendar offline');
+      },
+    });
+    store.setState({ calendarSources: [MAC], calendarDay: null });
+    const ports = portsOf();
+    await say({ text: 'what do I have today', ports });
+    const before = answerNow();
+
+    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
+
+    expect(answerNow()).toBe(before);
+    expect(store.getState().voiceAnswerRefresh?.error).toBe("Couldn't refresh: calendar offline");
+
+    stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
+    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
+
+    expect(answerNow()?.headline).toBe('0 events today');
+    expect(store.getState().voiceAnswerRefresh).toBeNull();
+  });
+
+  it('offers no Refresh without a calendar to read', async () => {
+    store.setState({ calendarSources: [], calendarDay: null });
+
+    await say({ text: 'what do I have today' });
+
+    expect(answerNow()?.refresh).toBeNull();
   });
 });

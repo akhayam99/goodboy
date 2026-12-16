@@ -26,7 +26,9 @@ export const AnswerCard = ({ answer, planId, stepIndex, ports, isLive }: Props) 
   const now = useNow(60_000);
   const asOf = asOfTextOf({ answer, now });
   const target = answer.target;
-  const canRefresh = answer.refresh !== null && (asOf !== null || refreshing?.error != null);
+  const canRefresh =
+    answer.refresh !== null &&
+    (asOf !== null || refreshing?.error != null || answer.refresh.isOfferedNow === true);
   return (
     <div data-voice-answer="" className="flex min-w-0 flex-col gap-tight">
       <p

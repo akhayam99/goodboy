@@ -1,8 +1,9 @@
-import type { SessionId } from '@goodboy/types';
+import type { CalendarRange, SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { branchGithubOf } from '../github/branchGithubOf';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import type { AnswerRefresh } from '../../../features/commands/answer';
+import { listCalendarEvents } from '../../../features/calendar/listCalendarEvents';
 import { answerRefreshKeyOf } from './answerRefreshKeyOf';
 import { patchStep } from './patchStep';
 import { stepOf } from './stepOf';
@@ -33,9 +34,23 @@ const refreshSessionPrOf = async ({ get, sessionId }: SessionParams): Promise<vo
   }
 };
 
+type CalendarParams = {
+  readonly get: GetFn;
+  readonly range: CalendarRange;
+};
+
+const loadCalendarOf = async ({ get, range }: CalendarParams): Promise<void> => {
+  await get().loadCalendarEvents({ range, listEvents: listCalendarEvents });
+  const error = get().calendarEventsError;
+  if (error !== null) {
+    throw new Error(error);
+  }
+};
+
 const fetchAgain = async ({ get, refresh }: FetchParams): Promise<void> => {
-  const { workspaceId, sessionIds } = refresh;
+  const { workspaceId, sessionIds, calendar } = refresh;
   const results = await Promise.allSettled([
+    ...(calendar === undefined ? [] : [loadCalendarOf({ get, range: calendar })]),
     ...(workspaceId === null ? [] : [get().refreshTrackerItems({ workspaceId })]),
     ...sessionIds.map((sessionId) => refreshSessionPrOf({ get, sessionId })),
   ]);
