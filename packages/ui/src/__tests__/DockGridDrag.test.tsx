@@ -9,7 +9,7 @@ import { DockCellContext } from '../dockCellContext';
 import type { DockGridSpec } from '../dockGridSpec';
 import { SPLIT_DRAG_ATTRIBUTE } from '../splitDragAttribute';
 
-const RECTS: Readonly<Record<string, DOMRect>> = {
+const RECTS: Record<string, DOMRect> = {
   terminal: new DOMRect(0, 0, 400, 600),
   browser: new DOMRect(412, 0, 400, 600),
 };
@@ -23,6 +23,10 @@ const GridCell = () => {
       <p>{key}</p>
     </DrawerFrame>
   );
+};
+
+type GridParams = {
+  readonly isTerminalShown: boolean;
 };
 
 type RenderParams = {
@@ -42,40 +46,50 @@ const renderGrid = ({ isRoomy = true, isWide = false }: RenderParams = {}) => {
     return key === null ? original.call(this) : (RECTS[key] ?? original.call(this));
   });
   const onMove = vi.fn();
-  const spec: DockGridSpec = {
-    columns: [[{ key: 'terminal', sizing: 'side' }], [{ key: 'browser', sizing: 'tool' }]],
-    focus: 'page',
-    onFocus: () => undefined,
-    onMove,
+  const gridRef = createRef<HTMLDivElement>();
+  const gridOf = ({ isTerminalShown }: GridParams) => {
+    const spec: DockGridSpec = {
+      columns: [
+        ...(isTerminalShown ? [[{ key: 'terminal', sizing: 'side' as const }]] : []),
+        [{ key: 'browser', sizing: 'tool' }],
+      ],
+      focus: 'page',
+      onFocus: () => undefined,
+      onMove,
+    };
+    return (
+      <DockGridHarness
+        gridRef={gridRef}
+        spec={spec}
+        cell={<GridCell />}
+        columns={[
+          ...(isTerminalShown
+            ? [{ width: 400, dragMax: 600, panes: [{ key: 'terminal', weight: 1 }] }]
+            : []),
+          { width: 400, dragMax: 600, panes: [{ key: 'browser', weight: 1 }] },
+        ]}
+        handles={[]}
+        isFramed
+        isFocusShown={false}
+        isFloating={false}
+        canDrop={() => isRoomy}
+        boxesOf={() =>
+          isWide
+            ? [
+                {
+                  width: 900,
+                  dragMax: 900,
+                  panes: [{ key: 'browser', weight: 1, tabs: ['browser', 'terminal'] }],
+                },
+              ]
+            : null
+        }
+      />
+    );
   };
-  render(
-    <DockGridHarness
-      gridRef={createRef<HTMLDivElement>()}
-      spec={spec}
-      cell={<GridCell />}
-      columns={[
-        { width: 400, dragMax: 600, panes: [{ key: 'terminal', weight: 1 }] },
-        { width: 400, dragMax: 600, panes: [{ key: 'browser', weight: 1 }] },
-      ]}
-      handles={[]}
-      isFramed
-      isFocusShown={false}
-      isFloating={false}
-      canDrop={() => isRoomy}
-      boxesOf={() =>
-        isWide
-          ? [
-              {
-                width: 900,
-                dragMax: 900,
-                panes: [{ key: 'browser', weight: 1, tabs: ['browser', 'terminal'] }],
-              },
-            ]
-          : null
-      }
-    />,
-  );
-  return { onMove };
+  const view = render(gridOf({ isTerminalShown: true }));
+  const closeTerminal = () => view.rerender(gridOf({ isTerminalShown: false }));
+  return { onMove, closeTerminal };
 };
 
 type PointerParams = {
@@ -127,6 +141,7 @@ const statusOf = (): string => document.querySelector('[data-dock-status]')?.tex
 const IDLE = 'Drop on a highlighted area, Esc to cancel.';
 
 afterEach(() => {
+  RECTS.browser = new DOMRect(412, 0, 400, 600);
   cleanup();
   vi.restoreAllMocks();
   document.body.removeAttribute(SPLIT_DRAG_ATTRIBUTE);
@@ -348,5 +363,96 @@ describe('dragging a panel by its head', () => {
 
     expect(onMove).not.toHaveBeenCalled();
     expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
+  });
+});
+
+describe('a dock drag that goes wrong', () => {
+  const dragged = async () => {
+    const view = renderGrid();
+    await dragTo({ x: 600, y: 300 });
+    expect(statusOf()).toContain('Merge into');
+    return view;
+  };
+
+  const expectEnded = ({ onMove }: { readonly onMove: ReturnType<typeof vi.fn> }) => {
+    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+    expect(onMove).not.toHaveBeenCalled();
+    expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
+    expect(document.querySelector('[data-dock-chip]')).toBeNull();
+  };
+
+  it('ends with no write when the pointer capture is lost', async () => {
+    const view = await dragged();
+
+    act(() => {
+      document
+        .querySelector('[data-dock-pane="terminal"] [data-dock-drag-source]')
+        ?.dispatchEvent(new Event('lostpointercapture'));
+    });
+
+    expectEnded(view);
+  });
+
+  it('ends with no write when the page is hidden', async () => {
+    const view = await dragged();
+
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    expectEnded(view);
+  });
+
+  it('ends with no write on a right click', async () => {
+    const view = await dragged();
+
+    act(() => {
+      window.dispatchEvent(new Event('contextmenu'));
+    });
+
+    expectEnded(view);
+  });
+
+  it('ends with no write when the pointer is released outside the window', async () => {
+    const { onMove } = await dragged();
+
+    pointer({ type: 'pointerup', x: window.innerWidth + 40, y: 300, isHeld: false });
+
+    expect(onMove).not.toHaveBeenCalled();
+    expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
+  });
+
+  it('freezes the zones again after a window resize', async () => {
+    await dragged();
+
+    RECTS.browser = new DOMRect(700, 0, 112, 600);
+    window.dispatchEvent(new Event('resize'));
+    await nextFrame();
+    await nextFrame();
+
+    expect(statusOf()).toBe(IDLE);
+  });
+
+  it('ends with no write when the dragged panel closed, and says so', async () => {
+    const { onMove, closeTerminal } = await dragged();
+
+    act(() => {
+      closeTerminal();
+    });
+
+    expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
+    expect(document.querySelector('[data-dock-chip]')).toBeNull();
+    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('keeps the chosen landing for 8 px past its edge', async () => {
+    await dragged();
+
+    pointer({ type: 'pointermove', x: 412 - 6, y: 300 });
+    await nextFrame();
+
+    expect(statusOf()).toContain('Merge into');
   });
 });
