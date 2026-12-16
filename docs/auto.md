@@ -273,7 +273,8 @@ its session into the rows, folds and counts of a run, memoized on the view.
 `numbersOf` gives the numbers, `runParentsOf` finds the result a run read,
 `refusalFoldsOf` folds a `spec_invalid` refusal into the request after it, and
 `foldsOf` folds a finished request. The refusals come from `refusalsOf` in the
-auto-view slice (`AutoTreeView.refusals`). The requests come from
+auto-view slice (`AutoTreeView.refusals`), over pending, claimed and accepted rows, so
+a refusal a Lead turn has claimed stays drawn. The requests come from
 `requestMessagesOf` (`AutoTreeView.requests`): every accepted note after the one that
 opened the generation, so a follow-up sent while no agent works opens a request too. The state of a row is `agentStateOf`,
 the spend is `agentSpendById`. `spawnedByRunIdOf` reads the field of a delegation

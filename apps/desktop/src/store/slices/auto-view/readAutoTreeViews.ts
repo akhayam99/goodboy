@@ -178,7 +178,7 @@ export const readAutoTreeViews = async ({
         artifacts,
         budget: spend === null ? null : autoBudgetOf({ spend }),
         pendingRefusal: pendingRefusalOf({ tree, pending }),
-        refusals: refusalsOf({ rows: [...pending, ...accepted] }),
+        refusals: refusalsOf({ rows: [...pending, ...claimed, ...accepted] }),
         hold:
           guide?.check === 'held'
             ? {
