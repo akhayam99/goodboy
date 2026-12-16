@@ -4,6 +4,7 @@ import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { TerminalHeadWidthContext } from './terminalHeadWidthContext';
 import { TerminalShellDropGhost } from '../../shellDrag/TerminalShellDropGhost';
 import { terminalPanelKeyFrom } from '../../../../store/slices/drawer/terminalPanels/terminalPanelEntryOf';
+import { terminalHeadMinWidthOf } from '../../terminalHeadMinWidthOf';
 import { TerminalNewTab } from './TerminalNewTab';
 import { terminalTabNode } from './terminalTabNode';
 
@@ -21,7 +22,8 @@ export const TerminalDockHead = () => {
       ref={head.ref}
       data-terminal-strip=""
       data-terminal-panel={panelKey}
-      className="flex min-w-0 flex-1 items-center gap-1"
+      style={{ minWidth: terminalHeadMinWidthOf({ hasNewTab: isFirstPanel }) }}
+      className="flex flex-1 items-center gap-1"
     >
       <TerminalHeadWidthContext.Provider value={head.width}>
         <ScrollFade
