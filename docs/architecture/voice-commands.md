@@ -131,6 +131,10 @@ snapshot the step was given, scores it, and decides:
   step marks `fromEarlier`), then the screen. "This" falls back to the focus
   when the screen has nothing. `{ from: "stepN" }` is the outcome of step N.
   When there is nothing to point at, the step asks instead of guessing.
+- **The screen default.** An argument marked `isScreenDefault` takes the
+  object on screen when the phrase names none: the session, the pull request
+  that session shows, the review comment open in the drawer. A review comment
+  with none open is the only open one of the session, or a clarify.
 - **Settings keys, models and lenses** come from the `choices` the command
   declares for the argument, so a command that takes one must declare them.
 - A spoken ordinal ("la prima", "the second one", "2") is read by `ordinalOf`.
@@ -142,6 +146,9 @@ that builds actions from facts (`adapted:<noun>`), destination, menu id and
 shortcut. Each is mapped, listed in `commandMap.exclusions.json` with a reason
 from a fixed list or "covered by" an existing command, or listed in
 `command-map-pending.baseline.json`. A new one in none of the three fails.
+An action that works on a selection only an open view holds (a diff hunk, a
+file row of the tree, a draft line comment) is excluded with the reason that
+says so: the voice opens the view, the keys there do the rest.
 Every pending key names the build wave that owns it in
 `commandMap.pendingOwners.json`, and the test fails for a key with no owner or
 in an area this wave closed. `pnpm check:baselines` keeps the pending file from
@@ -152,7 +159,7 @@ growing: a key that gets a command must leave it.
 - Types and wraps: `apps/desktop/src/features/commands/`; the map is in
   `features/commands/map/`, one file per command and one array per area
   (`navigationCommands`, `sessionCommands`, `leadCommands`, `terminalCommands`,
-  `lookCommands`, `voiceCommands`).
+  `lookCommands`, `voiceCommands`, `pullRequestCommands`, `reviewCommands`).
 - Slice and executor: `apps/desktop/src/store/slices/voice/` (`runVoicePlan`).
 - Resolver: `features/commands/resolve/` (`resolveSpokenArgs`, one index per
   kind in `entries/`, scoring in `entryScoreOf` and `wordScoreOf`, the decision

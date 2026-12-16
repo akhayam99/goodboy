@@ -3,6 +3,7 @@ import { AGENT_LEAD_PATTERNS } from './agentLeadPatterns';
 import { CURRENT_PATTERNS } from './currentPatterns';
 import { NAV_PATTERNS } from './navPatterns';
 import { PULL_REQUEST_PATTERNS } from './pullRequestPatterns';
+import { REVIEW_PATTERNS } from './reviewPatterns';
 import { SESSION_PATTERNS } from './sessionPatterns';
 import { TERMINAL_LOOK_PATTERNS } from './terminalLookPatterns';
 
@@ -13,4 +14,5 @@ export const FAST_ENTRIES: ReadonlyArray<FastEntry> = [
   ...AGENT_LEAD_PATTERNS,
   ...TERMINAL_LOOK_PATTERNS,
   ...PULL_REQUEST_PATTERNS,
+  ...REVIEW_PATTERNS,
 ];

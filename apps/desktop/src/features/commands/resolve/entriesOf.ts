@@ -10,6 +10,7 @@ import { modelEntries } from './entries/modelEntries';
 import { projectEntries } from './entries/projectEntries';
 import { pullRequestEntries } from './entries/pullRequestEntries';
 import { questionEntries } from './entries/questionEntries';
+import { reviewThreadEntries } from './entries/reviewThreadEntries';
 import { reminderEntries } from './entries/reminderEntries';
 import { scriptEntries } from './entries/scriptEntries';
 import { sessionEntries } from './entries/sessionEntries';
@@ -61,6 +62,8 @@ export const entriesOf = ({
       return leadEntries({ state, now });
     case 'workspace':
       return workspaceEntries({ state });
+    case 'reviewThread':
+      return reviewThreadEntries({ state });
     case 'place':
     case 'setting':
       return choiceEntries({ choices });

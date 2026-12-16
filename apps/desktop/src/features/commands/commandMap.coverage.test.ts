@@ -38,6 +38,7 @@ const ALLOWED_REASONS: ReadonlyArray<string> = [
   'is a drag, nothing to say aloud',
   'starts the voice itself, nothing to say aloud',
   'moves keyboard focus, nothing to say aloud',
+  'acts on a selection inside an open view; say the command that opens it and use the keys there',
 ];
 
 const WAVES: ReadonlyArray<string> = ['U10', 'U11'];

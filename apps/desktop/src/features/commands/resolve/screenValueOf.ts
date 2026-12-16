@@ -19,6 +19,12 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
   if (kind === 'session') {
     return sessionId;
   }
+  if (kind === 'reviewThread') {
+    const open = state.drawer;
+    return open?.kind === 'conversation' && open.sessionId === sessionId
+      ? open.payload.threadId
+      : null;
+  }
   const session = sessionById(state.sessions, sessionId);
   if (session === undefined) {
     return null;

@@ -314,6 +314,16 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
     commandId: 'pullRequest.mergeWhenGreen',
     slots: ['pullRequest'],
   },
+  { id: 'rev-01', said: 'salta il commento', commandId: 'reviewComment.skip' },
+  { id: 'rev-02', said: 'next comment', commandId: 'review.next' },
+  {
+    id: 'rev-03',
+    said: 'skip the comment on retryPolicy',
+    commandId: 'reviewComment.skip',
+    slots: ['thread'],
+  },
+  { id: 'rev-04', said: 'invia la review', commandId: 'writeReview.submit' },
+  { id: 'rev-05', said: 'rispondi al commento', commandId: 'reviewComment.reply' },
 ];
 
 export const COORDINATOR_PHRASES: ReadonlyArray<string> = [

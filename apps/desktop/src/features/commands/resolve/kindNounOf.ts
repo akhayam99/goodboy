@@ -21,6 +21,7 @@ const NOUNS: Readonly<Record<ObjectArgKind, string>> = {
   question: 'question',
   lead: 'Lead',
   workspace: 'workspace',
+  reviewThread: 'review comment',
 };
 
 export const kindNounOf = ({ kind }: Params): string => NOUNS[kind];
