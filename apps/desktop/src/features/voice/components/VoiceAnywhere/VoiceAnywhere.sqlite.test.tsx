@@ -121,7 +121,7 @@ const speak = async ({ text, ports }: SpeakParams): Promise<void> => {
   });
 };
 
-const card = () => screen.getByRole('dialog', { name: NAMES.voice });
+const card = () => screen.getByRole('region', { name: NAMES.voice });
 
 const renderBar = () =>
   render(
@@ -168,7 +168,7 @@ describe('voice from any page', () => {
     await speak({ text: 'send it to the webhook one', ports });
 
     const surface = card();
-    expect(surface.getAttribute('aria-modal')).toBe('false');
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(surface.textContent).toContain('“send it to the webhook one”');
     expect(surface.textContent).toContain(NAMES.whatIUnderstood);
     screen.getByRole('button', { name: 'Send' });
@@ -203,7 +203,7 @@ describe('voice from any page', () => {
 
     await waitFor(() => expect(store.getState().voicePlan?.status).toBe('cancelled'));
     expect(kit.log).toEqual([]);
-    expect(screen.queryByRole('dialog', { name: NAMES.voice })).toBeNull();
+    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
   });
 
   it('cancels from the Cancel button and gives focus back to where you were', async () => {
@@ -220,7 +220,7 @@ describe('voice from any page', () => {
 
     fireEvent.click(screen.getByRole('button', { name: NAMES.cancelVoiceSteps }));
 
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: NAMES.voice })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull());
     expect(document.activeElement).toBe(outside);
     expect(kit.log).toEqual([]);
   });
@@ -298,7 +298,7 @@ describe('voice from any page', () => {
       vi.advanceTimersByTime(FLOAT_DISMISS_MS);
     });
     expect(store.getState().voiceFloatId).toBeNull();
-    expect(screen.queryByRole('dialog', { name: NAMES.voice })).toBeNull();
+    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
   });
 
   it('dismisses the result with Esc and opens the Voice page from it', async () => {
@@ -309,7 +309,7 @@ describe('voice from any page', () => {
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
     });
-    expect(screen.queryByRole('dialog', { name: NAMES.voice })).toBeNull();
+    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
 
     await speak({ text: 'switch to dark theme', ports: realPorts() });
     fireEvent.click(screen.getByRole('button', { name: OPEN_IN_VOICE }));
@@ -356,6 +356,6 @@ describe('voice from any page', () => {
         ports: realPorts(),
       });
     });
-    expect(screen.queryByRole('dialog', { name: NAMES.voice })).toBeNull();
+    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
   });
 });

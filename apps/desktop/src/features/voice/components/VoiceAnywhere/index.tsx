@@ -29,7 +29,7 @@ export const VoiceAnywhere = ({ children }: Props) => {
           side="bottom"
           className={cn(FLOATING_SURFACE, view.kind === 'plan' && POPOVER_WIDTH_CLASS.studio)}
         >
-          <section role="dialog" aria-modal="false" aria-label={NAMES.voice}>
+          <section aria-label={NAMES.voice}>
             {view.kind === 'plan' ? <FloatPlan plan={view.plan} ports={ports} /> : null}
             {view.kind === 'line' && floatId !== null ? (
               <FloatLine
