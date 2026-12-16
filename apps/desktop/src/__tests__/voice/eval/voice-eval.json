@@ -162,7 +162,8 @@
             "place": "calendar"
           }
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "nav-02",
@@ -173,7 +174,8 @@
         {
           "cmd": "nav.back"
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "nav-03",
@@ -201,7 +203,8 @@
             "place": "inbox"
           }
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "ses-01",
@@ -220,7 +223,8 @@
       ],
       "resolves": {
         "session": "S1"
-      }
+      },
+      "isCore": true
     },
     {
       "id": "ses-02",
@@ -238,7 +242,8 @@
         }
       ],
       "expect": "clarify",
-      "candidates": ["S2", "S3"]
+      "candidates": ["S2", "S3"],
+      "isCore": true
     },
     {
       "id": "ses-03",
@@ -258,7 +263,8 @@
       "resolves": {
         "session": "S2"
       },
-      "risk": "reversible"
+      "risk": "reversible",
+      "isCore": true
     },
     {
       "id": "ses-04",
@@ -318,7 +324,8 @@
         }
       ],
       "risk": "reversible",
-      "why": "advisor rule: a spoken new session waits with a draft; only start or kick off starts the Lead (MUST 3)"
+      "why": "advisor rule: a spoken new session waits with a draft; only start or kick off starts the Lead (MUST 3)",
+      "isCore": true
     },
     {
       "id": "ses-07",
@@ -373,7 +380,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "isCore": true
     },
     {
       "id": "lead-02",
@@ -390,7 +398,8 @@
           }
         }
       ],
-      "risk": "act"
+      "risk": "act",
+      "isCore": true
     },
     {
       "id": "lead-03",
@@ -408,7 +417,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "isCore": true
     },
     {
       "id": "lead-04",
@@ -426,7 +436,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "isCore": true
     },
     {
       "id": "lead-05",
@@ -505,7 +516,8 @@
       "resolves": {
         "agent": "A2"
       },
-      "risk": "act"
+      "risk": "act",
+      "isCore": true
     },
     {
       "id": "agt-03",
@@ -571,7 +583,8 @@
             }
           }
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "term-03",
@@ -602,7 +615,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "isCore": true
     },
     {
       "id": "git-02",
@@ -668,7 +682,8 @@
       "resolves": {
         "pullRequest": "payments-api#318"
       },
-      "risk": "confirm"
+      "risk": "confirm",
+      "isCore": true
     },
     {
       "id": "git-05",
@@ -685,7 +700,8 @@
           }
         }
       ],
-      "risk": "act"
+      "risk": "act",
+      "isCore": true
     },
     {
       "id": "git-06",
@@ -701,7 +717,8 @@
             }
           }
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "brd-01",
@@ -882,7 +899,8 @@
             "query": "double credit"
           }
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "multi-01",
@@ -963,7 +981,8 @@
         }
       ],
       "expect": "clarify",
-      "why": "no pull request on screen, confirm risk never guesses"
+      "why": "no pull request on screen, confirm risk never guesses",
+      "isCore": true
     },
     {
       "id": "ctl-01",
@@ -975,7 +994,8 @@
           "cmd": "voice.confirm"
         }
       ],
-      "intake": "control lane"
+      "intake": "control lane",
+      "isCore": true
     },
     {
       "id": "ctl-02",
@@ -1002,7 +1022,8 @@
           "cmd": "voice.cancel"
         }
       ],
-      "intake": "control lane"
+      "intake": "control lane",
+      "isCore": true
     },
     {
       "id": "ctl-04",
@@ -1025,7 +1046,8 @@
         {
           "cmd": "nav.forward"
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "nav-06",
@@ -1039,7 +1061,8 @@
             "query": "double credit"
           }
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "nav-07",
@@ -1084,7 +1107,8 @@
           }
         }
       ],
-      "why": "lead.continue owns the exact phrase; the lead.send template \"tell the lead to\" yields to the longer exact phrase (SHOULD 4)"
+      "why": "lead.continue owns the exact phrase; the lead.send template \"tell the lead to\" yields to the longer exact phrase (SHOULD 4)",
+      "isCore": true
     },
     {
       "id": "lead-08",
@@ -1101,7 +1125,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "isCore": true
     },
     {
       "id": "lead-09",
@@ -1137,7 +1162,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "isCore": true
     },
     {
       "id": "agt-05",
@@ -1463,7 +1489,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "isCore": true
     },
     {
       "id": "ses-17",
@@ -1518,7 +1545,8 @@
           }
         }
       ],
-      "risk": "act"
+      "risk": "act",
+      "isCore": true
     },
     {
       "id": "lead-11",
@@ -1576,7 +1604,8 @@
         "lead": "the live Lead of S2"
       },
       "risk": "confirm",
-      "why": "S2 has a finished and a live Lead: the live one is chosen, the voice never picks the first tree; two live Leads would clarify"
+      "why": "S2 has a finished and a live Lead: the live one is chosen, the voice never picks the first tree; two live Leads would clarify",
+      "isCore": true
     },
     {
       "id": "lead-14",
@@ -1612,7 +1641,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "isCore": true
     },
     {
       "id": "agt-06",
@@ -1746,7 +1776,8 @@
             }
           }
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "term-06",
@@ -1850,7 +1881,8 @@
           "cmd": "voice.confirm"
         }
       ],
-      "intake": "control lane"
+      "intake": "control lane",
+      "isCore": true
     },
     {
       "id": "ctl-07",
@@ -1877,7 +1909,8 @@
           "cmd": "voice.cancel"
         }
       ],
-      "intake": "control lane"
+      "intake": "control lane",
+      "isCore": true
     },
     {
       "id": "neg-05",
@@ -1914,7 +1947,8 @@
         }
       ],
       "risk": "reversible",
-      "why": "advisor rule: a spoken new session waits with a draft, nothing starts"
+      "why": "advisor rule: a spoken new session waits with a draft, nothing starts",
+      "isCore": true
     },
     {
       "id": "ses-20",
@@ -2000,7 +2034,8 @@
           "cmd": "session.nextNeedsYou"
         }
       ],
-      "why": "SHOULD 8"
+      "why": "SHOULD 8",
+      "isCore": true
     },
     {
       "id": "lead-16",
@@ -2017,7 +2052,8 @@
           }
         }
       ],
-      "risk": "act"
+      "risk": "act",
+      "isCore": true
     },
     {
       "id": "lead-17",
@@ -2137,7 +2173,8 @@
       "resolves": {
         "agent": "A2"
       },
-      "risk": "confirm"
+      "risk": "confirm",
+      "isCore": true
     },
     {
       "id": "q-01",
@@ -2234,7 +2271,8 @@
           }
         }
       ],
-      "why": "two projects have a test script, only payments-api is in S2, no question (MUST 7)"
+      "why": "two projects have a test script, only payments-api is in S2, no question (MUST 7)",
+      "isCore": true
     },
     {
       "id": "term-08",
@@ -2473,7 +2511,8 @@
           "cmd": "ask.needsMe",
           "args": {}
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "ask-03",
@@ -2485,7 +2524,8 @@
           "cmd": "ask.prChecks",
           "args": {}
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "ask-04",
@@ -2501,7 +2541,8 @@
             }
           }
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "ask-05",
@@ -2513,7 +2554,8 @@
           "cmd": "ask.running",
           "args": {}
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "ask-06",
@@ -2525,7 +2567,8 @@
           "cmd": "ask.today",
           "args": {}
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "ask-07",
@@ -2549,7 +2592,8 @@
           "cmd": "ask.lastChange",
           "args": {}
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "ask-09",
@@ -2566,7 +2610,8 @@
             "gloss": "refunds"
           }
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "ask-10",
@@ -2582,7 +2627,8 @@
             }
           }
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "ask-11",
@@ -2608,7 +2654,8 @@
           "args": {}
         }
       ],
-      "why": "same card as ask-11"
+      "why": "same card as ask-11",
+      "isCore": true
     },
     {
       "id": "ask-13",
@@ -2634,7 +2681,8 @@
           "args": {}
         }
       ],
-      "why": "same card as ask-13"
+      "why": "same card as ask-13",
+      "isCore": true
     },
     {
       "id": "ask-15",
@@ -2669,7 +2717,8 @@
           }
         }
       ],
-      "why": "same card as ask-15"
+      "why": "same card as ask-15",
+      "isCore": true
     },
     {
       "id": "ask-17",
@@ -2740,7 +2789,8 @@
       "resolves": {
         "session": "S1"
       },
-      "risk": "act"
+      "risk": "act",
+      "isCore": true
     },
     {
       "id": "wt-01",
@@ -2863,7 +2913,8 @@
           }
         }
       ],
-      "risk": "reversible"
+      "risk": "reversible",
+      "isCore": true
     },
     {
       "id": "rev-08",
@@ -2879,7 +2930,8 @@
             }
           }
         }
-      ]
+      ],
+      "isCore": true
     },
     {
       "id": "rev-09",
@@ -2896,7 +2948,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "isCore": true
     },
     {
       "id": "rev-10",
@@ -2913,7 +2966,8 @@
           }
         }
       ],
-      "risk": "confirm"
+      "risk": "confirm",
+      "isCore": true
     },
     {
       "id": "git-07",
@@ -3398,7 +3452,8 @@
           "cmd": "calendar.today"
         }
       ],
-      "risk": "read"
+      "risk": "read",
+      "isCore": true
     },
     {
       "id": "cal-05",
@@ -3455,7 +3510,8 @@
           }
         }
       ],
-      "risk": "reversible"
+      "risk": "reversible",
+      "isCore": true
     },
     {
       "id": "cal-09",
@@ -3470,7 +3526,8 @@
           }
         }
       ],
-      "risk": "reversible"
+      "risk": "reversible",
+      "isCore": true
     },
     {
       "id": "cal-10",
@@ -3587,7 +3644,8 @@
           "cmd": "notifications.markAllRead"
         }
       ],
-      "risk": "act"
+      "risk": "act",
+      "isCore": true
     },
     {
       "id": "ntf-02",
@@ -11595,6 +11653,326 @@
         }
       ],
       "risk": "read"
+    },
+    {
+      "id": "core-01",
+      "lang": "it",
+      "on": "board",
+      "said": "cosa mi aspetta",
+      "plan": [
+        {
+          "cmd": "ask.needsMe",
+          "args": {}
+        }
+      ],
+      "why": "the owner's first phrase of the morning",
+      "isCore": true
+    },
+    {
+      "id": "core-02",
+      "lang": "en",
+      "on": "board",
+      "said": "what's waiting for me",
+      "plan": [
+        {
+          "cmd": "ask.needsMe",
+          "args": {}
+        }
+      ],
+      "isCore": true
+    },
+    {
+      "id": "core-03",
+      "lang": "it",
+      "on": "board",
+      "said": "apri la sessione di ledger-core",
+      "plan": [
+        {
+          "cmd": "session.open",
+          "args": {
+            "session": {
+              "spoken": "ledger-core"
+            }
+          }
+        }
+      ],
+      "expect": "clarify",
+      "candidates": ["S1", "S5"],
+      "why": "two live sessions work on ledger-core",
+      "isCore": true
+    },
+    {
+      "id": "core-04",
+      "lang": "en",
+      "on": "board",
+      "said": "open the notify-relay session",
+      "plan": [
+        {
+          "cmd": "session.open",
+          "args": {
+            "session": {
+              "spoken": "notify-relay"
+            }
+          }
+        }
+      ],
+      "isCore": true
+    },
+    {
+      "id": "core-05",
+      "lang": "it",
+      "on": "board",
+      "said": "a che punto è la card degli appuntamenti",
+      "plan": [
+        {
+          "cmd": "ask.status",
+          "args": {
+            "thing": {
+              "spoken": "la card degli appuntamenti"
+            },
+            "gloss": "the appointments card"
+          }
+        }
+      ],
+      "isCore": true
+    },
+    {
+      "id": "core-06",
+      "lang": "it",
+      "on": "board",
+      "said": "nuova sessione su payments-api per aggiungere i retry",
+      "plan": [
+        {
+          "cmd": "session.create",
+          "args": {
+            "project": {
+              "spoken": "payments-api"
+            },
+            "goal": "aggiungere i retry"
+          }
+        }
+      ],
+      "risk": "reversible",
+      "isCore": true
+    },
+    {
+      "id": "core-07",
+      "lang": "en",
+      "on": "board",
+      "said": "new session on payments-api to add the retries",
+      "plan": [
+        {
+          "cmd": "session.create",
+          "args": {
+            "project": {
+              "spoken": "payments-api"
+            },
+            "goal": "add the retries"
+          }
+        }
+      ],
+      "risk": "reversible",
+      "isCore": true
+    },
+    {
+      "id": "rev-twin-01",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "fix it anyway",
+      "plan": [
+        {
+          "cmd": "reviewComment.fixAnyway",
+          "args": {
+            "thread": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act",
+      "why": "button label Fix anyway; one front runs whichever fix anyway the comment offers"
+    },
+    {
+      "id": "rev-twin-02",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "sistemalo comunque con un agente",
+      "plan": [
+        {
+          "cmd": "reviewComment.fixAnyway",
+          "args": {
+            "thread": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "rev-twin-03",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "resolve only, I already replied",
+      "plan": [
+        {
+          "cmd": "reviewComment.resolve",
+          "args": {
+            "thread": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "rev-twin-04",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "solo risposta, niente modifica al codice",
+      "plan": [
+        {
+          "cmd": "reviewComment.replyOnly",
+          "args": {
+            "thread": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "rev-twin-05",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "chiudi il commento senza rispondere",
+      "plan": [
+        {
+          "cmd": "reviewComment.resolveNoReply",
+          "args": {
+            "thread": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "bulk-01",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "ferma tutti gli agenti di questa sessione",
+      "plan": [
+        {
+          "cmd": "session.stopAll",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "act"
+    },
+    {
+      "id": "bulk-02",
+      "lang": "en",
+      "on": "board",
+      "said": "archive everything in the done lane",
+      "plan": [
+        {
+          "cmd": "doneLane.archiveAll"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "bulk-03",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "kill all the dev servers of this session",
+      "plan": [
+        {
+          "cmd": "port.stopAll",
+          "args": {
+            "session": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "bulk-04",
+      "lang": "it",
+      "on": "board",
+      "said": "cancella tutte le notifiche",
+      "plan": [
+        {
+          "cmd": "notifications.deleteAll"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "qa-agent-01",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "rispondi all'agente: usa postgres",
+      "plan": [
+        {
+          "cmd": "lead.answer",
+          "args": {
+            "session": {
+              "spoken": "this"
+            },
+            "question": {
+              "spoken": "this"
+            },
+            "text": "usa postgres"
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "port-01",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "apri la porta 3000 nel browser",
+      "plan": [
+        {
+          "cmd": "port.openInBrowser",
+          "args": {
+            "port": {
+              "spoken": "3000"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "commit-02",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "di' all'implementer di committare queste modifiche",
+      "plan": [
+        {
+          "cmd": "agent.message",
+          "args": {
+            "agent": {
+              "spoken": "implementer"
+            },
+            "text": "committare queste modifiche"
+          }
+        }
+      ],
+      "risk": "confirm"
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore simulates the 30 minute rollover. Question turns (expect answer) need U13.",
@@ -11952,6 +12330,90 @@
             }
           ],
           "intake": "control lane"
+        }
+      ]
+    },
+    {
+      "id": "fu-09",
+      "lang": "it",
+      "on": "board",
+      "turns": [
+        {
+          "said": "a che punto è la sessione del webhook retry?",
+          "plan": [],
+          "expect": "answer",
+          "about": {
+            "session": "S2"
+          }
+        },
+        {
+          "said": "e la sua PR è verde?",
+          "plan": [],
+          "expect": "answer",
+          "about": {
+            "pullRequest": "payments-api#318"
+          },
+          "fromEarlier": ["pullRequest"]
+        },
+        {
+          "said": "mergiala",
+          "plan": [
+            {
+              "cmd": "pullRequest.merge",
+              "args": {
+                "pullRequest": {
+                  "spoken": "it"
+                }
+              }
+            }
+          ],
+          "risk": "confirm",
+          "resolves": {
+            "pullRequest": "payments-api#318"
+          },
+          "fromEarlier": ["pullRequest"]
+        }
+      ]
+    },
+    {
+      "id": "fu-10",
+      "lang": "en",
+      "on": "board",
+      "turns": [
+        {
+          "said": "what's the status of the webhook retry session?",
+          "plan": [],
+          "expect": "answer",
+          "about": {
+            "session": "S2"
+          }
+        },
+        {
+          "said": "is its PR green?",
+          "plan": [],
+          "expect": "answer",
+          "about": {
+            "pullRequest": "payments-api#318"
+          },
+          "fromEarlier": ["pullRequest"]
+        },
+        {
+          "said": "merge it",
+          "plan": [
+            {
+              "cmd": "pullRequest.merge",
+              "args": {
+                "pullRequest": {
+                  "spoken": "it"
+                }
+              }
+            }
+          ],
+          "risk": "confirm",
+          "resolves": {
+            "pullRequest": "payments-api#318"
+          },
+          "fromEarlier": ["pullRequest"]
         }
       ]
     }
