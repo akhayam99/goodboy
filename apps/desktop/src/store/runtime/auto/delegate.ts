@@ -176,7 +176,7 @@ export const delegate = async ({
     return refuseOutcome({ code: 'not_owner' });
   }
   const { level } = await readAdmissionPermissions({ db: ctx.db, treeId: tree.id });
-  const isConfirmAsked = 'isConfirmAsked' in parsed && parsed.isConfirmAsked;
+  const isConfirmAsked = 'isConfirmAsked' in parsed && parsed.isConfirmAsked === true;
   const isProposalAsked = ({ role }: ProposalRoleParams): boolean =>
     isProposal &&
     startWaitOf({
