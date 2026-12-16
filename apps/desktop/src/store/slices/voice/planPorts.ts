@@ -1,8 +1,11 @@
+import type { VoiceFocusRef, WorkspaceId } from '@goodboy/types';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 
 export type PlanRun = {
   readonly ports: VoicePorts;
   readonly isCurrent: () => boolean;
+  readonly focus: ReadonlyArray<VoiceFocusRef>;
+  readonly workspaceId: WorkspaceId | null;
 };
 
 type PlanParams = {

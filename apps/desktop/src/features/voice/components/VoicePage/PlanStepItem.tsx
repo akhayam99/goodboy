@@ -22,7 +22,8 @@ export const PlanStepItem = ({ plan, step, ports, isSpoken, shouldTakeFocus }: P
   const target = { planId: plan.id, stepIndex: step.index };
   const pending = step.status === 'needs' ? step.pending : null;
   const command = ports.commands.find((candidate) => candidate.id === step.commandId);
-  const text = step.describe ?? (command === undefined ? '' : commandLabelOf({ command }));
+  const said = step.describe ?? (command === undefined ? '' : commandLabelOf({ command }));
+  const text = (step.fromEarlier?.length ?? 0) > 0 ? `${said} (from earlier)` : said;
   const detail = useMemo(
     () => stepTargetOf({ step, command, state: useAppStore.getState(), now: Date.now() }),
     [step, command],

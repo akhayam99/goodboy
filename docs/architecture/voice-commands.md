@@ -125,9 +125,12 @@ snapshot the step was given, scores it, and decides:
   English, Spanish, French and German, and knows place and lens aliases in the
   same languages. A number is tried on pull requests first.
 - **"This"** (and "questa", "qui", "current") is the session on screen, read
-  once when the plan starts and stored on the plan. **"That"** and "it" are what
-  the latest step touched. `{ from: "stepN" }` is the outcome of step N. When
-  there is nothing to point at, the step asks instead of guessing.
+  once when the plan starts and stored on the plan. **"That"** and "it" (also
+  "that PR", "quella card", "la sua PR") are what the latest step touched, then
+  the newest thing of that kind in the conversation focus (`focusValueOf`, the
+  step marks `fromEarlier`), then the screen. "This" falls back to the focus
+  when the screen has nothing. `{ from: "stepN" }` is the outcome of step N.
+  When there is nothing to point at, the step asks instead of guessing.
 - **Settings keys, models and lenses** come from the `choices` the command
   declares for the argument, so a command that takes one must declare them.
 - A spoken ordinal ("la prima", "the second one", "2") is read by `ordinalOf`.
