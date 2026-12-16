@@ -57,6 +57,9 @@ export const TerminalDrawerBody = ({
   const cellKey = useContext(DockCellContext);
   const isExtraPanel =
     cellKey !== null && cellKey !== 'terminal' && terminalPanelKeyFrom({ key: cellKey }) !== null;
+  const isFocusedPanel = useAppStore(
+    (state) => (state.terminalPanelView?.focused ?? 'terminal') === (cellKey ?? 'terminal'),
+  );
   const model = useTerminalStudioModel({
     workspaceId,
     selectedId: isExtraPanel ? shellId : null,
@@ -106,8 +109,9 @@ export const TerminalDrawerBody = ({
     busyIds,
     onSelect: model.selectTab,
     onArm: closeArm.arm,
+    isEnabled: isFocusedPanel,
   });
-  useShortcut('terminal.newHere', openTerminalHere, !isGone);
+  useShortcut('terminal.newHere', openTerminalHere, !isGone && isFocusedPanel);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (!eventMatches({ event: event.nativeEvent, entry: SHORTCUTS['terminal.newTab'] })) {
