@@ -20,11 +20,29 @@ export type VoiceScreen = {
   readonly titles: ReadonlyArray<string>;
 };
 
+export type VoiceContextFocus = {
+  readonly kind: string;
+  readonly label: string;
+};
+
+export type VoiceContextTurn = {
+  readonly said: string;
+  readonly headline: string;
+  readonly outcome: string;
+};
+
+export type VoiceContext = {
+  readonly summary: string;
+  readonly focus: ReadonlyArray<VoiceContextFocus>;
+  readonly turns: ReadonlyArray<VoiceContextTurn>;
+};
+
 export type VoicePromptInput = {
   readonly catalog: ReadonlyArray<VoiceCatalogEntry>;
   readonly screen: VoiceScreen;
   readonly utterance: string;
   readonly language: string | null;
+  readonly context?: VoiceContext;
 };
 
 export type VoiceStepRef = `step${number}`;

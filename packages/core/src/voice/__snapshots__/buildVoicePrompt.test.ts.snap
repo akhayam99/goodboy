@@ -17,7 +17,8 @@ When one action in the sentence has no command, answer notUnderstood for the who
 Never ask which session, agent, question, project or other object is meant: write the words said and the app asks when a name fits more than one.
 Only when the words fit two different commands and you cannot tell which: {"steps":[],"clarify":"<one short question in the language of the sentence>"}.
 Never plan words like yes, confirm, cancel, stop or undo: the app handles them itself.
-Never plan an action on everything at once: name the objects or answer notUnderstood.",
+Never plan an action on everything at once: name the objects or answer notUnderstood.
+The conversation so far, when given, says what the developer was talking about. When the sentence points back to it (it, that one, its pull request, quella, la sua), write {"spoken":"it"} for that object: the app knows which one was meant.",
   "userMessage": "Catalog:
 - place.open(place: one of board | calendar | inbox (Tasks)) Said like: "open the calendar", "apri il calendario".
 - session.open(session: session object) Said like: "open the webhooks session".
