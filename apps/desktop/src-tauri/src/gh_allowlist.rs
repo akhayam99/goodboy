@@ -726,11 +726,7 @@ mod tests {
         ] {
             assert!(check_args(&delete(path)).is_err(), "{path}");
         }
-        assert!(check_args(&argv(&[
-            "api",
-            "repos/acme/ledger-core/git/refs/heads/old"
-        ]))
-        .is_err());
+        assert!(check_args(&argv(&["api", "repos/acme/ledger-core/git/refs/heads/old"])).is_err());
     }
 
     #[test]
