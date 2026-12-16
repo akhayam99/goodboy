@@ -221,8 +221,6 @@ export const useDockDrag = ({
         press: pressRef.current,
         zone,
         isSwap,
-        boxes: latest.current.boxes,
-        groups: latest.current.groups,
         boxesOf: latest.current.boxesOf,
         grid: gridRef.current,
       }),

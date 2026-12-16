@@ -162,7 +162,6 @@ export { StatCardsSkeleton } from './components/StatCardsSkeleton';
 export { RefreshIconButton } from './components/RefreshIconButton';
 export { Sparkline } from './components/Sparkline';
 export { StateBadge, type StateTone } from './components/StateBadge';
-export { ValueToken, type ValueTokenProps } from './components/ValueToken';
 export {
   STUDIO_RAIL_MAX,
   STUDIO_RAIL_MIN,
@@ -488,7 +487,7 @@ export { StarToggle } from './components/StarToggle';
 export { OptionalTooltip } from './components/OptionalTooltip';
 export { Tooltip, type TooltipProps, type TooltipSide } from './components/Tooltip';
 export { tooltipFocusMute } from './tooltipFocusMute';
-export { REST_HOVER_REST_MS, holdRestHovers, useRestHover, type RestHover } from './useRestHover';
+export { holdRestHovers, useRestHover, type RestHover } from './useRestHover';
 export { FactCard } from './components/FactCard';
 export { FactCardHeader } from './components/FactCard/FactCardHeader';
 export { FactCardState } from './components/FactCard/FactCardState';

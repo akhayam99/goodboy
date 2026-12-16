@@ -37,7 +37,7 @@ export const StageGuestDragPreview = ({ at }: Props) => {
           panes: [],
           hoverId: hovered.id,
           names: {},
-          ghost: hovered.slot === null ? null : { rect: hovered.slot, folds: [] },
+          ghost: hovered.slot === null ? null : { rect: hovered.slot },
           isSwap: false,
           isKeyboard: false,
           position: null,

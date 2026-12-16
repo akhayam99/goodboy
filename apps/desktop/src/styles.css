@@ -1693,7 +1693,7 @@ html[data-vibrancy][data-material='glass'] #root {
 
 @utility drop-wash {
   border-radius: var(--radius-frame) var(--radius-frame) 0 0;
-  background-color: color-mix(in oklab, var(--color-primary-solid) 16%, transparent);
+  background-color: color-mix(in oklab, var(--color-primary) 14%, transparent);
   @media screen and (forced-colors: active) {
     background-color: transparent;
   }

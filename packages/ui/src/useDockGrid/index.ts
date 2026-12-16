@@ -219,9 +219,14 @@ export const useDockGrid = ({
       dock: dockRectOf({ element }),
       key,
       groups,
-      was: dockFoldedOf({ boxes: frame.columns, groups }),
     });
-    return ghost.folds.length > 0
+    const known = new Set(
+      dockFoldedOf({ boxes: frame.columns, groups }).map((fold) => `${fold.key}>${fold.into}`),
+    );
+    const folds = dockFoldedOf({ boxes: moved, groups }).filter(
+      (fold) => !known.has(`${fold.key}>${fold.into}`),
+    );
+    return folds.length > 0
       ? { isFitting: false, rect: null }
       : { isFitting: true, rect: ghost.rect };
   };
