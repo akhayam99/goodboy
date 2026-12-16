@@ -33,7 +33,7 @@ import type { PlanInputStep } from '../../../commands/plan';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { registerEscapeLayer } from '@goodboy/ui';
 import { FLOAT_DISMISS_MS } from '../../floatDismissMs';
-import { literalResolveArgs } from '../../literalResolveArgs';
+import { resolveSpokenArgs } from '../../../commands/resolve/resolveSpokenArgs';
 import { seedUnderstand } from '../../seedUnderstand';
 import { VoiceControlBridge } from '../VoiceControlBridge';
 
@@ -109,7 +109,7 @@ const realPorts = (): VoicePorts => ({
   ...voiceTestKit({ store }).ports,
   commands: COMMAND_MAP,
   understand: seedUnderstand,
-  resolveArgs: literalResolveArgs,
+  resolveArgs: resolveSpokenArgs,
 });
 
 const speak = async ({ text, ports }: SpeakParams): Promise<void> => {
