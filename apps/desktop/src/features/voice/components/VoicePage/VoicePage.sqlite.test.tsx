@@ -27,6 +27,8 @@ import {
 } from '../../../../store/storyHarness';
 import { resolveArgsDouble } from '../../../../test/storyHarness/resolveArgsDouble';
 import { NAMES } from '../../../../shared/utils/names';
+import { shortcutKeysOf } from '../../../../shared/keyboard/shortcutKeysOf';
+import { modelStatusOf } from '../../../../shared/speechModel/testing/modelStatusOf';
 import { COMMAND_MAP } from '../../../commands/map/commandMap';
 import type { Candidate } from '../../../commands/plan';
 import { commandCountOf } from '../../commandCountOf';
@@ -367,6 +369,51 @@ describe('the Voice control page', () => {
     expect(kit.log).not.toContain(`mark:${B.id}`);
   });
 
+  it('clears a typed draft on the first Esc and stops the plan on the second', async () => {
+    const kit = startHold();
+    render(<VoicePage />);
+    await waitFor(() => expect(kit.log).toEqual([`hold:start:${B.id}`]));
+    act(() => box().focus());
+    fireEvent.change(box(), { target: { value: 'open the board' } });
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    await waitFor(() =>
+      expect(document.querySelector<HTMLInputElement>('[data-voice-input]')?.value).toBe(''),
+    );
+    expect(store.getState().voicePlan?.status).toBe('running');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => expect(store.getState().voicePlan?.status).toBe('cancelled'));
+    kit.release();
+    await waitFor(() => expect(kit.log).toHaveLength(2));
+  });
+
+  it('names the shortcut as separate keys, with the word Space, in the box and its hint', () => {
+    render(<VoicePage />);
+    const keys = shortcutKeysOf({ id: 'voice.talk' });
+
+    expect(keys.at(-1)).toBe('Space');
+    expect(box().getAttribute('placeholder')).toBe(
+      `Hold ${keys.join(' ')} and speak, or type what you want done`,
+    );
+    expect(document.querySelectorAll('kbd')).toHaveLength(keys.length);
+    expect(document.body.textContent).not.toContain('␣');
+  });
+
+  it('keeps the list of every command one click away once Earlier has a row', async () => {
+    render(<VoicePage />);
+    type({ text: 'switch to light theme' });
+    await waitFor(() => expect(themeOf()).toBe('light'));
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: `${NAMES.seeEveryCommand} (${commandCountOf({ commands: COMMAND_MAP })})`,
+      }),
+    );
+
+    expect(document.querySelectorAll('[data-voice-commands] li').length).toBeGreaterThan(0);
+  });
+
   it('picks a candidate with the number key and moves focus to the first option', async () => {
     const kit = await askWhich({ candidates: TWO });
     render(<VoicePage />);
@@ -472,6 +519,28 @@ describe('the Voice control page', () => {
     screen.getByText('The speech model is downloading. Typing works now.');
     expect(box().getAttribute('placeholder')).toBe(NAMES.voicePhraseTypeOnly);
     expect(screen.queryByText('Hold')).toBeNull();
+  });
+
+  it('shows the real percent of the speech model download', async () => {
+    Object.defineProperty(window, '__TAURI_INTERNALS__', { configurable: true, value: {} });
+    stubStoryInvoke({
+      open_privacy_settings: () => null,
+      transcribe_model_status: () =>
+        modelStatusOf({
+          revision: 3,
+          state: 'downloading',
+          sizeBytes: 1000,
+          doneBytes: 640,
+        }),
+    });
+    store.setState({ voiceMic: 'downloading' });
+    try {
+      render(<VoicePage />);
+
+      await screen.findByText('The speech model is downloading, 64 percent. Typing works now.');
+    } finally {
+      Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
+    }
   });
 
   it('switches the speech language from the head and keeps it after a restart', async () => {

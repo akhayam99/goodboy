@@ -2,7 +2,7 @@ import { useState, type RefObject } from 'react';
 import { Button, Kbd, Meter } from '@goodboy/ui';
 import { Microphone, MicrophoneSlash, Send } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../store';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { shortcutKeysOf } from '../../../../shared/keyboard/shortcutKeysOf';
 import { NAMES } from '../../../../shared/utils/names';
 import { voiceTalkPort } from '../../voiceTalkPort';
 
@@ -87,7 +87,7 @@ export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Prop
             aria-label={NAMES.voiceCommandBox}
             placeholder={
               canListen
-                ? `Hold ${shortcutGlyphs('voice.talk')} and speak, or type what you want done`
+                ? `Hold ${shortcutKeysOf({ id: 'voice.talk' }).join(' ')} and speak, or type what you want done`
                 : NAMES.voicePhraseTypeOnly
             }
             className={`w-full min-w-0 bg-transparent text-prose text-foreground placeholder:text-faint-foreground focus:outline-none ${isPhraseShown ? 'opacity-0' : ''}`}
@@ -124,7 +124,9 @@ export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Prop
           className="flex shrink-0 items-center gap-tight text-meta text-faint-foreground"
         >
           <span>{isListening ? 'Release' : 'Hold'}</span>
-          <Kbd>{shortcutGlyphs('voice.talk')}</Kbd>
+          {shortcutKeysOf({ id: 'voice.talk' }).map((key) => (
+            <Kbd key={key}>{key}</Kbd>
+          ))}
         </span>
       ) : null}
       {draft.trim() === '' ? null : (

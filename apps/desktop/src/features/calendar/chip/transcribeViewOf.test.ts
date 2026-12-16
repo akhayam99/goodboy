@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MeetingRecorderSnapshot } from '@goodboy/types';
 import { callNoticeOf } from '../../meetings/copy/callNoticeOf';
-import type { ModelStatus } from '../../transcribe/transcribeTypes';
+import type { ModelStatus } from '../../../shared/speechModel/transcribeTypes';
 import type { TranscribeIntent } from './callChipTranscribeStore';
 import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
 import { transcribePhaseOf } from './transcribePhaseOf';

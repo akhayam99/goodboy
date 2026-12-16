@@ -7,6 +7,7 @@ import { PageGuideButton } from '../../../help/PageGuideButton';
 import { useVoicePorts } from '../../hooks/useVoicePorts';
 import { pageKeyOf } from '../../pageKeyOf';
 import { EarlierList } from './EarlierList';
+import { EveryCommand } from './EveryCommand';
 import { HeardLine } from './HeardLine';
 import { LanguageMenu } from './LanguageMenu';
 import { MicChip } from './MicChip';
@@ -59,7 +60,9 @@ export const VoicePage = () => {
   const isPlanOpen = plan !== null && (plan.status === 'needs' || plan.status === 'running');
   const isEscapeLive = mic !== 'listening' && (isPlanOpen || draft !== '');
   useEscapeLayer(() => {
-    if (plan !== null && isPlanOpen) {
+    const isDraftFirst =
+      draft !== '' && plan?.status !== 'needs' && document.activeElement === inputRef.current;
+    if (plan !== null && isPlanOpen && !isDraftFirst) {
       void useAppStore.getState().cancelPlan({ planId: plan.id });
       return;
     }
@@ -111,6 +114,9 @@ export const VoicePage = () => {
               onSend={send}
               onFocusInput={reuseFailedPhrase}
             />
+            {plan === null && history.length === 0 ? null : (
+              <EveryCommand commands={ports.commands} />
+            )}
             <HeardLine />
             {plan === null ? null : <PlanView plan={plan} ports={ports} isUndone={isUndone} />}
             {plan === null && history.length === 0 ? (

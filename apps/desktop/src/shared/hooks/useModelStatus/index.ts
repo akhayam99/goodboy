@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
-import { toCommandError, type CommandError } from '../../../../shared/lib/invokeCommand';
-import { newerModelStatusOf } from '../../newerModelStatusOf';
-import { parsedModelStatusOf } from '../../parsedModelStatusOf';
-import { transcribeCommands } from '../../transcribeCommands';
-import { transcribeEvents } from '../../transcribeEvents';
-import type { ModelStatus } from '../../transcribeTypes';
+import { isTauriRuntime } from '../../lib/isTauriRuntime';
+import { toCommandError, type CommandError } from '../../lib/invokeCommand';
+import { newerModelStatusOf } from '../../speechModel/newerModelStatusOf';
+import { parsedModelStatusOf } from '../../speechModel/parsedModelStatusOf';
+import { transcribeCommands } from '../../speechModel/transcribeCommands';
+import { transcribeEvents } from '../../speechModel/transcribeEvents';
+import type { ModelStatus } from '../../speechModel/transcribeTypes';
 
 type RunParams = {
   readonly call: () => Promise<ModelStatus>;
