@@ -1,4 +1,5 @@
 import { SegmentedTabs } from '@goodboy/ui';
+import { NAMES } from '../../../../shared/utils/names';
 
 type RunViewValue = 'chat' | 'agents';
 
@@ -9,8 +10,8 @@ type Props = {
 };
 
 const OPTIONS = [
-  { value: 'chat', label: 'Chat' },
-  { value: 'agents', label: 'Agents' },
+  { value: 'chat', label: NAMES.chat },
+  { value: 'agents', label: NAMES.agents },
 ] as const satisfies ReadonlyArray<{ readonly value: RunViewValue; readonly label: string }>;
 
 export const RunViewSwitch = ({ isAgents, onChat, onAgents }: Props) => (
