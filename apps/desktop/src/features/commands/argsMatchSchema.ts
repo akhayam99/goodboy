@@ -17,7 +17,7 @@ type KindParams = {
   readonly value: ResolvedValue;
 };
 
-const NUMBER_KINDS: ReadonlySet<ArgKind> = new Set<ArgKind>(['number', 'money']);
+const NUMBER_KINDS: ReadonlySet<ArgKind> = new Set<ArgKind>(['number', 'money', 'port']);
 
 const isKindMatch = ({ kind, value }: KindParams): boolean => {
   if (kind === 'pullRequest') {
