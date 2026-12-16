@@ -11,14 +11,14 @@ import {
 } from '@goodboy/types';
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
+vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../../store/storyHarness')).dbLibModuleMock(),
 );
 
 const feed = vi.hoisted(() => ({ run: vi.fn() }));
@@ -35,8 +35,8 @@ import {
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import { HomeTasksFeed } from '.';
+} from '../../../store/storyHarness';
+import { TrackerFeed } from '.';
 
 const WS = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 
@@ -53,14 +53,15 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('HomeTasksFeed', () => {
+describe('TrackerFeed', () => {
   it('runs nothing while no tracker is connected', () => {
-    render(<HomeTasksFeed workspaceId={WS} />);
+    store.setState({ currentWorkspaceId: WS });
+    render(<TrackerFeed />);
 
     expect(feed.run).not.toHaveBeenCalled();
   });
 
-  it('runs the feed for a workspace with a connected tracker', async () => {
+  it('runs the feed for the current workspace with a connected tracker, whatever page shows', async () => {
     const binding: IntegrationBinding = {
       id: brandId<IntegrationBindingId>({ value: 'binding-github' }),
       workspaceId: WS,
@@ -71,8 +72,8 @@ describe('HomeTasksFeed', () => {
       provider: 'github',
       config: {},
     };
-    store.setState({ workspaceIntegrations: { [WS]: [binding] } });
-    render(<HomeTasksFeed workspaceId={WS} />);
+    store.setState({ currentWorkspaceId: WS, workspaceIntegrations: { [WS]: [binding] } });
+    render(<TrackerFeed />);
 
     await waitFor(() => expect(feed.run).toHaveBeenCalledWith(WS));
   });

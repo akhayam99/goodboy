@@ -41,10 +41,11 @@ export const trackerTasksOf = ({ state, boardSessionIds, now }: Params): Tracker
     const first = items[0];
     return first === undefined ? [] : [{ provider, items, fetchedAt: first.fetchedAt }];
   });
+  const isMixedAge = new Set(bySource.map(({ fetchedAt }) => fetchedAt)).size > 1;
   return {
     count: open.length,
     facts: bySource.map(({ provider, items, fetchedAt }) => {
-      const age = asOfWordOf({ at: fetchedAt, now });
+      const age = isMixedAge ? asOfWordOf({ at: fetchedAt, now }) : null;
       return {
         label: INBOX_SOURCE_NAME[provider],
         value: age === null ? String(items.length) : `${items.length}, ${age.toLowerCase()}`,

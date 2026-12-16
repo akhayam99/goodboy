@@ -9,7 +9,6 @@ import { PlaceSkeleton } from '../../../shared/components/PlaceSkeleton';
 import { selectIsBoardShown } from '../../../shared/navigation/selectIsBoardShown';
 import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown';
 import { WorkspaceBoard } from '../../../features/workspace/components/StageBoard/WorkspaceBoard';
-import { HomeTasksFeed } from './HomeTasksFeed';
 import { selectStageSessionIds } from '../../../shared/navigation/selectStageSessionIds';
 import { selectStageTree } from '../../../shared/navigation/selectStageTree';
 import { StageSurfaces } from './stage/StageSurfaces';
@@ -127,14 +126,9 @@ export const MainRegion = ({
           {
             key: 'home',
             content: (
-              <>
-                <HomeTasksFeed workspaceId={workspaceId} />
-                <Suspense
-                  fallback={<PlaceSkeleton shape="cards" page="home" label="Loading Home" />}
-                >
-                  <HomePage workspaceId={workspaceId} />
-                </Suspense>
-              </>
+              <Suspense fallback={<PlaceSkeleton shape="cards" page="home" label="Loading Home" />}>
+                <HomePage workspaceId={workspaceId} />
+              </Suspense>
             ),
           },
         ]

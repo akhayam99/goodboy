@@ -1,3 +1,4 @@
+import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { branchGithubOf } from '../github/branchGithubOf';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
@@ -18,19 +19,31 @@ type FetchParams = {
   readonly refresh: AnswerRefresh;
 };
 
-const fetchAgain = async ({ get, refresh }: FetchParams): Promise<void> => {
-  const { sessionId } = refresh;
-  if (refresh.kind === 'tracker') {
-    await get().refreshTrackerItems({ workspaceId: refresh.workspaceId });
-  }
-  if (sessionId === null) {
-    return;
-  }
+type SessionParams = {
+  readonly get: GetFn;
+  readonly sessionId: SessionId;
+};
+
+const refreshSessionPrOf = async ({ get, sessionId }: SessionParams): Promise<void> => {
   await get().refreshSessionPr(sessionId);
   await get().refreshSessionPrDetail(sessionId, { force: true });
   const error = branchGithubOf({ state: get(), sessionId })?.error ?? null;
   if (error !== null) {
     throw new Error(error);
+  }
+};
+
+const fetchAgain = async ({ get, refresh }: FetchParams): Promise<void> => {
+  const { workspaceId, sessionIds } = refresh;
+  const results = await Promise.allSettled([
+    ...(workspaceId === null ? [] : [get().refreshTrackerItems({ workspaceId })]),
+    ...sessionIds.map((sessionId) => refreshSessionPrOf({ get, sessionId })),
+  ]);
+  const reasons: ReadonlyArray<unknown> = results.flatMap((result) =>
+    result.status === 'rejected' ? [result.reason] : [],
+  );
+  if (reasons.length > 0) {
+    throw reasons[0];
   }
 };
 

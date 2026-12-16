@@ -99,7 +99,7 @@ const shapeOf = ({ variant }: VariantParams): Shape => {
       target: prTarget,
       items: [],
       asOf: isStale ? now - 12 * MINUTE : now,
-      refresh: sessionId === null ? null : { kind: 'pullRequest', sessionId },
+      refresh: sessionId === null ? null : { workspaceId: null, sessionIds: [sessionId] },
     },
   };
 };

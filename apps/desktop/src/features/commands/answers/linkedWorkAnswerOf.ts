@@ -1,16 +1,15 @@
-import { describeSessionStage } from '../../session/session-stage';
 import { INBOX_SOURCE_NAME } from '../../inbox/inboxSourceName';
 import { recordSessionId } from '../../inbox/recordSessionId';
 import type { InboxRecord } from '../../inbox/types';
 import { cachedStageInfoOf } from '../../../store/slices/session-view/cachedStageInfoOf';
 import type { AppStore } from '../../../store/store';
-import { sentenceCase } from '../../../shared/utils/sentenceCase';
 import { formatAge } from '../../../shared/utils/time/formatAge';
 import type { Answer, AnswerFact, AnswerTarget } from '../answer';
 import { answerOf } from './answerOf';
 import { nextStepOf } from './nextStepOf';
 import { prReadOf, type PullRequestRead } from './prReadOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
+import { statusHeadlineOf } from './statusHeadlineOf';
 import { trackerRefreshOf } from './trackerRefreshOf';
 import type { WorkLink } from './workLinksOf';
 
@@ -49,12 +48,7 @@ export const linkedWorkAnswerOf = ({ state, link, now }: Params): Answer => {
   const sessionRead = session === null ? null : pullRequestReadOf({ state, sessionId: session.id });
   const read =
     sessionRead ?? (pullRequest === null ? null : trackerPrReadOf({ record: pullRequest.record }));
-  const stage =
-    session === null ? null : describeSessionStage(cachedStageInfoOf({ state, session }));
-  const stageLine =
-    stage === null
-      ? null
-      : `${sentenceCase({ text: stage.label })}${stage.reason === '' ? '' : `: ${stage.reason}`}`;
+  const stage = session === null ? null : cachedStageInfoOf({ state, session }).stage;
   const title = task?.record.title ?? pullRequest?.record.title ?? session?.goal ?? '';
   const isTaskOpen = task === null ? null : task.record.state !== 'done';
   const prValue =
@@ -72,7 +66,6 @@ export const linkedWorkAnswerOf = ({ state, link, now }: Params): Answer => {
         ]),
     ...(prValue === null ? [] : [{ label: 'Pull request', value: prValue }]),
     { label: 'Next', value: nextStepOf({ read, isTaskOpen, hasSession: session !== null }) },
-    ...(session === null ? [] : [{ label: 'Session', value: session.goal }]),
     {
       label: 'Last activity',
       value: formatAge({
@@ -80,20 +73,21 @@ export const linkedWorkAnswerOf = ({ state, link, now }: Params): Answer => {
         now,
       }),
     },
+    ...(session === null || session.goal === title
+      ? []
+      : [{ label: 'Session', value: session.goal }]),
   ];
   const fetched = [task?.fetchedAt, pullRequest?.fetchedAt, sessionRead?.fetchedAt ?? undefined];
   const times = fetched.flatMap((at) => (at === undefined ? [] : [at]));
   return answerOf({
-    headline:
-      stageLine ??
-      `${title}: ${read === null ? (task?.record.stateLabel ?? '') : (read.facts[0]?.value ?? '')}`,
+    headline: statusHeadlineOf({ title, stage, read, task: task?.record ?? null }),
     now,
     facts,
     target: linkTargetOf({ link }),
     asOf: times.length === 0 ? null : Math.min(...times),
     refresh: trackerRefreshOf({
       state,
-      sessionId: sessionRead === null || session === null ? null : session.id,
+      sessionIds: sessionRead === null || session === null ? [] : [session.id],
     }),
   });
 };

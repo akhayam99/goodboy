@@ -18,13 +18,10 @@ export type AnswerItem = {
   readonly target: AnswerTarget;
 };
 
-export type AnswerRefresh =
-  | { readonly kind: 'pullRequest'; readonly sessionId: SessionId }
-  | {
-      readonly kind: 'tracker';
-      readonly workspaceId: WorkspaceId;
-      readonly sessionId: SessionId | null;
-    };
+export type AnswerRefresh = {
+  readonly workspaceId: WorkspaceId | null;
+  readonly sessionIds: ReadonlyArray<SessionId>;
+};
 
 export type Answer = {
   readonly headline: string;

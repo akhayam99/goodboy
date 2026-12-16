@@ -19,11 +19,16 @@ type PrParams = {
 };
 
 export type PullRequestRead = {
+  readonly number: number;
+  readonly title: string;
   readonly state: PullRequestStateKind;
+  readonly failingCount: number | null;
+  readonly runningCount: number | null;
+  readonly passedCount: number | null;
+  readonly total: number;
   readonly checksLine: string;
   readonly facts: ReadonlyArray<AnswerFact>;
   readonly fetchedAt: number | null;
-  readonly isGreen: boolean;
   readonly checksState: ChecksState;
   readonly reviewDecision: PullRequestState['reviewDecision'];
 };
@@ -117,13 +122,20 @@ export const prReadOf = ({ pr, runs, fetchedAt }: Params): PullRequestRead => {
     { label: 'Review', value: reviewWordOf({ pr }) },
     { label: 'Can merge', value: mergeWordOf({ pr }) },
   ];
+  const checksState = checksStateOf({ pr, counts, total });
+  const isCounted = counts !== null && total > 0;
   return {
+    number: pr.number,
+    title: pr.title,
     state: pr.state,
+    failingCount: isCounted ? counts.failing : null,
+    runningCount: isCounted ? counts.running : null,
+    passedCount: isCounted ? counts.passed : null,
+    total,
     checksLine: checksLineOf({ pr, counts, total }),
     facts,
     fetchedAt,
-    isGreen: counts === null ? pr.checks === 'success' : counts.failing + counts.running === 0,
-    checksState: checksStateOf({ pr, counts, total }),
+    checksState,
     reviewDecision: pr.reviewDecision,
   };
 };

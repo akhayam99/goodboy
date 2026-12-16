@@ -1,13 +1,12 @@
 import type { Session } from '@goodboy/types';
-import { describeSessionStage } from '../../session/session-stage';
 import { cachedStageInfoOf } from '../../../store/slices/session-view/cachedStageInfoOf';
 import type { AppStore } from '../../../store/store';
-import { sentenceCase } from '../../../shared/utils/sentenceCase';
 import { formatAge } from '../../../shared/utils/time/formatAge';
 import type { Answer } from '../answer';
 import { agentsWordOf } from './agentsWordOf';
 import { answerOf } from './answerOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
+import { statusHeadlineOf } from './statusHeadlineOf';
 
 type Params = {
   readonly state: AppStore;
@@ -16,16 +15,14 @@ type Params = {
 };
 
 export const sessionStatusAnswerOf = ({ state, session, now }: Params): Answer => {
-  const stage = describeSessionStage(cachedStageInfoOf({ state, session }));
+  const { stage } = cachedStageInfoOf({ state, session });
   const pr = pullRequestReadOf({ state, sessionId: session.id });
-  const label = sentenceCase({ text: stage.label });
-  const headline = stage.reason === '' ? label : `${label}: ${stage.reason}`;
+  const headline = statusHeadlineOf({ title: session.goal, stage, read: pr, task: null });
   const prFact = pr?.facts[0];
   return answerOf({
     headline,
     now,
     facts: [
-      { label: 'Session', value: session.goal },
       { label: 'Agents', value: agentsWordOf({ state, sessionId: session.id }) },
       ...(pr === null || prFact === undefined
         ? []
@@ -37,6 +34,6 @@ export const sessionStatusAnswerOf = ({ state, session, now }: Params): Answer =
     ],
     target: { kind: 'session', sessionId: session.id },
     asOf: pr?.fetchedAt ?? null,
-    refresh: pr === null ? null : { kind: 'pullRequest', sessionId: session.id },
+    refresh: pr === null ? null : { workspaceId: null, sessionIds: [session.id] },
   });
 };

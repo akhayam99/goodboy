@@ -6,6 +6,7 @@ import type { Answer, AnswerRefresh, AnswerTarget } from '../answer';
 import { answerOf } from './answerOf';
 import { openSessionsOf } from './openSessionsOf';
 import { prReadOf, type PullRequestRead } from './prReadOf';
+import { prVerdictOf } from './prVerdictOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
 import { trackerAsOfOf } from './trackerAsOfOf';
 import { trackerItemTargetOf } from './trackerItemTargetOf';
@@ -23,6 +24,7 @@ type Open = {
   readonly label: string;
   readonly read: PullRequestRead;
   readonly target: AnswerTarget;
+  readonly sessionId: SessionId | null;
   readonly refresh: AnswerRefresh | null;
 };
 
@@ -35,7 +37,7 @@ const OPEN_STATES: ReadonlySet<string> = new Set(['draft', 'open', 'approved', '
 
 const oneAnswerOf = ({ open, now }: OneParams): Answer =>
   answerOf({
-    headline: open.read.checksLine,
+    headline: prVerdictOf({ read: open.read, label: open.read.title }),
     now,
     facts: open.read.facts,
     target: open.target,
@@ -44,7 +46,6 @@ const oneAnswerOf = ({ open, now }: OneParams): Answer =>
   });
 
 const myTrackerPullRequestsOf = ({ state }: Pick<Params, 'state'>): ReadonlyArray<Open> => {
-  const fetchedAt = trackerAsOfOf({ state });
   return workLinksOf({ state }).flatMap(({ session, pullRequest }) => {
     const payload = pullRequest?.record.payload;
     if (
@@ -64,10 +65,27 @@ const myTrackerPullRequestsOf = ({ state }: Pick<Params, 'state'>): ReadonlyArra
         label: pullRequest.record.title,
         read: prReadOf({ pr: payload.pr, runs: null, fetchedAt: pullRequest.fetchedAt }),
         target: trackerItemTargetOf({ record: pullRequest.record }),
-        refresh: fetchedAt === null ? null : trackerRefreshOf({ state }),
+        sessionId: null,
+        refresh: trackerRefreshOf({ state }),
       },
     ];
   });
+};
+
+type ListParams = {
+  readonly open: ReadonlyArray<Open>;
+  readonly count: string;
+};
+
+const listHeadlineOf = ({ open, count }: ListParams): string => {
+  const red = open.filter(
+    (item) => item.read.checksState === 'failing' || item.read.checksState === 'running',
+  ).length;
+  if (red > 0) {
+    return `${count}, ${red} not green yet`;
+  }
+  const silent = open.filter((item) => item.read.checksState === 'none').length;
+  return silent === 0 ? `${count}, all green` : `${count}, ${silent} with no checks reported`;
 };
 
 export const prChecksAnswerOf = ({ state, sessionId, now }: Params): Answer => {
@@ -86,7 +104,8 @@ export const prChecksAnswerOf = ({ state, sessionId, now }: Params): Answer => {
             label: goal,
             read,
             target: { kind: 'pullRequest', sessionId },
-            refresh: { kind: 'pullRequest', sessionId },
+            sessionId,
+            refresh: { workspaceId: null, sessionIds: [sessionId] },
           },
           now,
         });
@@ -102,7 +121,8 @@ export const prChecksAnswerOf = ({ state, sessionId, now }: Params): Answer => {
               label: session.goal,
               read,
               target: { kind: 'pullRequest', sessionId: session.id },
-              refresh: { kind: 'pullRequest', sessionId: session.id },
+              sessionId: session.id,
+              refresh: { workspaceId: null, sessionIds: [session.id] },
             },
           ]
         : [];
@@ -121,10 +141,9 @@ export const prChecksAnswerOf = ({ state, sessionId, now }: Params): Answer => {
       refresh: trackerRefreshOf({ state }),
     });
   }
-  const red = open.filter((item) => !item.read.isGreen).length;
   const count = countNoun({ count: open.length, one: 'open pull request' });
   return answerOf({
-    headline: red === 0 ? `${count}, all green` : `${count}, ${red} not green yet`,
+    headline: listHeadlineOf({ open, count }),
     now,
     items: open.map((item) => ({
       key: item.key,
@@ -133,6 +152,9 @@ export const prChecksAnswerOf = ({ state, sessionId, now }: Params): Answer => {
       target: item.target,
     })),
     asOf: Math.min(...open.map((item) => item.read.fetchedAt ?? now)),
-    refresh: trackerRefreshOf({ state }),
+    refresh: trackerRefreshOf({
+      state,
+      sessionIds: open.flatMap((item) => (item.sessionId === null ? [] : [item.sessionId])),
+    }),
   });
 };
