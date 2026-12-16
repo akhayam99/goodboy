@@ -59,7 +59,7 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
   {
     id: 'ses-06',
     said: 'new session on ledger-core to add a CSV export',
-    commandId: 'session.start',
+    commandId: 'session.create',
     slots: ['project', 'goal'],
   },
   {

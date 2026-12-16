@@ -142,8 +142,15 @@ export const SESSION_PATTERNS: ReadonlyArray<FastEntry> = [
   {
     commandId: 'session.start',
     phrases: {
-      it: ['avvia una sessione su {project} per {goal}', 'nuova sessione su {project} per {goal}'],
-      en: ['new session on {project} to {goal}', 'start a session on {project} to {goal}'],
+      it: ['avvia una sessione su {project} per {goal}'],
+      en: ['start a session on {project} to {goal}'],
+    },
+  },
+  {
+    commandId: 'session.create',
+    phrases: {
+      it: ['nuova sessione su {project} per {goal}'],
+      en: ['new session on {project} to {goal}'],
     },
   },
   {
