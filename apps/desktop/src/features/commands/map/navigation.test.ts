@@ -187,6 +187,24 @@ describe('session.lens and session.open', () => {
     });
   });
 
+  it('nav-16 opens what is running in that session through the runs pane', async () => {
+    const navigate = vi.fn();
+    store.setState({ navigate });
+
+    const step = await runStep({
+      step: { commandId: 'session.lens', args: { session: session.id, lens: 'running' } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(step?.describe).toBe('Open the running work of Retry webhooks without double credit');
+    expect(navigate).toHaveBeenCalledWith({
+      to: expect.objectContaining({
+        sessionId: session.id,
+        view: expect.objectContaining({ lens: 'workflows' }),
+      }),
+    });
+  });
+
   it("refuse a tab that doesn't exist", async () => {
     const navigate = vi.fn();
     store.setState({ navigate });

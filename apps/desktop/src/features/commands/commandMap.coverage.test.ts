@@ -13,6 +13,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { DESTINATIONS } from '../../shared/navigation/destinations';
 import { SHORTCUT_IDS } from '../../shared/keyboard/registry';
 import { STORE_IMPORT_TIMEOUT_MS } from '../../store/storyHarness';
+import { lensDestinations } from '../session/lens-destinations';
+import { LENS_CHOICES } from './map/sessionLensChoices';
 import exclusions from './commandMap.exclusions.json';
 import pending from '../../__tests__/regressions/command-map-pending.baseline.json';
 import owners from './commandMap.pendingOwners.json';
@@ -214,6 +216,33 @@ describe('the command map covers every source of an action', () => {
     expect(reasons).toEqual([]);
     expect(excludedKeys.filter((key) => !sources.keys.has(key))).toEqual([]);
     expect(excludedKeys.filter((key) => mapped.has(key))).toEqual([]);
+  });
+
+  it('backs every "covered by session.lens" shortcut with a lens choice that opens the same place', () => {
+    const destinations = lensDestinations({
+      isBranchless: false,
+      connectedTools: { linear: true, gitlab: true, jira: true, slack: true },
+    });
+    const unbacked = Object.entries(exclusions)
+      .filter(
+        ([key, reason]) => reason === 'covered by session.lens' && key.startsWith('shortcut:'),
+      )
+      .map(([key]) => key)
+      .filter((key) => {
+        const destination = destinations.find(
+          (candidate) => `shortcut:${candidate.shortcut ?? ''}` === key,
+        );
+        if (destination === undefined) {
+          return true;
+        }
+        return !LENS_CHOICES.some((choice) =>
+          destination.pane === undefined
+            ? choice.pane === null && choice.lens === destination.lens
+            : choice.pane === destination.pane,
+        );
+      });
+
+    expect(unbacked).toEqual([]);
   });
 
   it('names the wave that owns every PENDING key and keeps none of an area this wave closed', () => {
