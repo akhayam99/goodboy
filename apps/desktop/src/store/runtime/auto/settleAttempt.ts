@@ -51,6 +51,7 @@ export type SettleAttemptParams = Readonly<{
   outbox?: ReadonlyArray<NewAutoOutbox>;
   revise?: ReviseFailure;
   grants?: ReadonlyArray<NewAutoGrant>;
+  extraStatements?: ReadonlyArray<Statement>;
 }>;
 
 type SettleDropReason = 'unknown_attempt' | 'generation' | 'attempt_state' | 'not_owner';
@@ -247,6 +248,7 @@ const buildStatements = ({ params, attempt, ending }: BuildParams): ReadonlyArra
   for (const grant of params.grants ?? []) {
     statements.push(insertAutoGrantStatement({ grant }));
   }
+  statements.push(...(params.extraStatements ?? []));
   return statements;
 };
 

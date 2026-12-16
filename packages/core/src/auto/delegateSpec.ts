@@ -39,6 +39,7 @@ export type DelegateChildSpec = Readonly<{
   doneWhen: string | null;
   expected: string | null;
   artifactIds: ReadonlyArray<string>;
+  attachmentNames?: ReadonlyArray<string>;
   mount: string | null;
   revises: DelegateRevise | null;
   changeFrom: ReadonlyArray<string>;
@@ -238,6 +239,7 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
       doneWhen: null,
       expected: null,
       artifactIds: [],
+      ...attachmentNamesOf({ value: raw['attachments'] }),
       mount: null,
       revises: null,
       changeFrom: [],
@@ -333,6 +335,7 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       doneWhen: clippedTextOf({ value: raw['doneWhen'], max: DELEGATE_FIELD_CHARS }),
       expected: clippedTextOf({ value: raw['expected'], max: DELEGATE_FIELD_CHARS }),
       artifactIds: listOf({ value: raw['artifacts'] }),
+      ...attachmentNamesOf({ value: raw['attachments'] }),
       mount: clippedTextOf({ value: raw['mount'], max: DELEGATE_FIELD_CHARS }),
       revises,
       changeFrom: listOf({ value: raw['changeFrom'] }),
@@ -348,6 +351,16 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       step: clippedTextOf({ value: raw['step'], max: DELEGATE_FIELD_CHARS }),
     },
   };
+};
+
+type AttachmentNamesParams = {
+  readonly value: unknown;
+};
+
+const attachmentNamesOf = ({
+  value,
+}: AttachmentNamesParams): { readonly attachmentNames?: ReadonlyArray<string> } => {
+  return Array.isArray(value) ? { attachmentNames: listOf({ value }) } : {};
 };
 
 type JsonParams = {
@@ -391,6 +404,7 @@ export const hashDelegateChildren = ({ children }: HashParams): string =>
         child.doneWhen,
         child.expected,
         child.artifactIds,
+        ...(child.attachmentNames === undefined ? [] : [['attachments', child.attachmentNames]]),
         child.mount,
         child.revises === null ? null : [child.revises.artifactId, child.revises.expectedRevision],
         child.changeFrom,

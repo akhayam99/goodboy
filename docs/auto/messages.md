@@ -181,11 +181,11 @@ A message may carry what the session chat takes: images, a PDF, other files.
    (`operator_text` `attachments`).
 3. The delivery hands them to Auto's turn by full path (`storedAttachments` on
    `sendTurn`), never written again.
-4. Every child started after the message gets them in its brief
-   (`childImagesOf`: the images of the accepted user rows of the tree's
-   generation up to the delegation), named as chips on its page. The launch reads them once into
-   the attempt's snapshot ([children.md](children.md#why-an-agent-exists)), so a
-   relaunch hands over the same images.
+4. A child gets the images that are still open, or exactly the ones its delegate
+   spec names, never the whole history ([attachments.md](attachments.md)). The
+   launch reads them once into the attempt's snapshot
+   ([children.md](children.md#why-an-agent-exists)), so a relaunch hands over the
+   same images.
    When the turn runs in a worktree, `prepareTurn` copies each stored file into it
    (`readableAttachmentRefs`, under `.goodboy/attachments`) and the prompt names the copy by its
    relative path, so a confined agent can Read it. A failed copy starts no turn.

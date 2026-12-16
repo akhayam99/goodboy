@@ -10,6 +10,8 @@ const ICONS: Readonly<Record<GivenSnapshotKind, IconGlyph>> = {
   image: Image,
 };
 
+const ITEMS_SHOWN = 5;
+
 type Props = {
   readonly items: ReadonlyArray<GivenSnapshotItem>;
 };
@@ -38,7 +40,7 @@ export const AutoChildGiven = ({ items }: Props) => {
             aria-label="Given to the agent"
             className="flex w-full min-w-0 flex-wrap gap-x-3 gap-y-1"
           >
-            {items.map((item) => {
+            {items.slice(0, ITEMS_SHOWN).map((item) => {
               const Icon = ICONS[item.kind];
               return (
                 <li key={`${item.kind}:${item.ref}`} className="flex min-w-0 items-center gap-1">
@@ -51,6 +53,11 @@ export const AutoChildGiven = ({ items }: Props) => {
                 </li>
               );
             })}
+            {items.length > ITEMS_SHOWN && (
+              <li key="more" className="text-muted-foreground">
+                {`+${items.length - ITEMS_SHOWN}`}
+              </li>
+            )}
           </ul>
         </Reveal>
       </div>
