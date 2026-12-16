@@ -12,6 +12,7 @@ import { leadProposalOf } from './leadProposalOf';
 import { sessionRefOf } from './sessionRefOf';
 import { waitingTextOf } from './waitingTextOf';
 import type { WorkspaceScope } from './workspaceScope';
+import { companionMarkOf } from './companionMarkOf';
 
 export const NEEDS_YOU_ROW_LIMIT = 60;
 
@@ -59,7 +60,7 @@ const needsYouRowOf = ({ scope, move, now }: MoveParams): NeedsYouRow => {
     goal: session?.goal ?? '',
     reason: move.reason,
     tone: ATTENTION_REASON_META[move.reason].tone,
-    mark: attentionMarkOf({ reason: move.reason }),
+    mark: companionMarkOf({ mark: attentionMarkOf({ reason: move.reason }) }),
     words: move.title,
     waitingText: waitingTextOf({ since: move.since, now }),
     since: isoOrNull({ at: move.since }),

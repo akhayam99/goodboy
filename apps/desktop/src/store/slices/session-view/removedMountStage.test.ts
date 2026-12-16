@@ -205,11 +205,11 @@ describe('a session whose branch was deleted after its merge', () => {
     },
   );
 
-  it('goes back to review when a new branch starts with no request yet', () => {
+  it('goes back to open when a new branch starts with no request yet', () => {
     const info = infoOf(seed({ provider: 'github', state: 'merged', isNewBranchAdded: true }));
 
-    expect(info.stage).toBe('review');
-    expect(info.reason).toContain('without a request');
+    expect(info.stage).toBe('building');
+    expect(info.reason).toBe('PR #41 merged, 1 branch has no PR');
   });
 
   it('goes back to running when a new run starts', () => {
@@ -229,7 +229,7 @@ describe('a session whose branch was deleted after its merge', () => {
     const info = infoOf(seed({ provider: 'github', state: 'merged', isLiveMountAdded: true }));
 
     expect(info.stage).toBe('review');
-    expect(info.reason).toContain('PR #52');
+    expect(info.reason).toBe('1 of 2 pull requests merged');
   });
 
   it('drops a failure that predates the merge and lets the session be done', () => {

@@ -102,7 +102,7 @@ is too long.
   A doc page and a guide page (the ADE guide included) are a TechArticle with a
   `headline`, the author and publisher; a guide also has its `datePublished` and
   `dateModified`, from the `published` and `updated` dates in its data. A release
-  page is a WebPage with the `datePublished` of its snapshot, the two index pages
+  page is a WebPage with the `datePublished` of its snapshot, the three index pages
   are CollectionPages, and every other page a WebPage. Mark up only what the page shows: no rating, no `license` and no FAQ
   that isn't on the page. The ADE guide page and each topic guide with a FAQ add a FAQPage built from the
   same questions the page prints (`guideFaqOf`). Google stopped showing FAQ rich results in May 2026; the markup stays for other engines and agents, and earns no ranking. The check fails on a type outside that list.
@@ -110,8 +110,8 @@ is too long.
   features, every content page and the 404, each with its `PageMeta`. The build writes `dist/sitemap.xml` and `dist/llms.txt` from it, so they cannot
   disagree, and `/changelog.xml` from the release snapshots; a new release or doc shows up in all three on its own. A patch release (`x.y.z` with `z` not 0, decided by `isPatchRelease`) is `noindex`: its page still renders and the changelog index and the feed still link it, but the sitemap and `llms.txt` leave it out. A page has a `lastmod`
   only when its date is true: a release page has its snapshot date, the changelog index, the home page and features the newest release date, a guide
-  its `updated` date (shown on the page as Last updated), and docs have none. `llms.txt` is a plain index for agents that
-  reach the site: the home description, then Product (home, features, the ADE guide and the topic guides), Docs, the newest ten releases and Download, one line per
+  its `updated` date (shown on the page as Last updated), `/guides` the newest of those, a docs page the date of the last commit to its `docs/features/<area>.md` (read from git at build time by `website/vite/docDates.ts`; a checkout without history leaves it out) and `/docs` the newest of those. `llms.txt` is a plain index for agents that
+  reach the site: the home description, then Product (home, features, `/guides`, the ADE guide and the topic guides), Docs, the newest ten releases and Download, one line per
   page. No sitemap or `llms.txt` lives in `website/public/`, so there is none to edit by hand, and the SEO check fails
   when the sitemap, `llms.txt`, the feed and the built pages list different URLs
   (the feed lists every built release page, the sitemap and `llms.txt` only the indexed ones).
@@ -207,9 +207,12 @@ is too long.
   `PageMeta` of each from its data, with its `published` and `updated` dates, so a guide is in the sitemap and `llms.txt` with no
   other list, and its path is added to `seo-published-paths.json`. A claim in a guide
   links to the `/docs/<area>` heading that holds it, and each guide links to the ADE
-  guide and to at least two sibling guides. The footer has a Guides column of five of
+  guide and to at least two sibling guides. `/guides` lists every topic guide
+  (`website/src/pages/content/GuidesIndex.tsx`, a CollectionPage), the header links it as Guides, and every guide and
+  the ADE page sit under it in the breadcrumb (Home, Guides, the guide), so the URLs stay
+  at the root and need no redirect. The footer's Guides column links All guides and six of
   them, short labels from `GUIDE_NAV`, because a longer column pushes the home page past
-  its height budget; the ADE page lists all seventeen.
+  its height budget; `/guides` and the ADE page list all seventeen.
 - A guide follows Google's people-first rules
   (developers.google.com/search/docs/fundamentals/creating-helpful-content and
   the spam policies). It answers one question a reader already has, and that

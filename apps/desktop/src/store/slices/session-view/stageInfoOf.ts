@@ -1,10 +1,7 @@
 import type { Agent, Session, SessionId, SessionStageInfo } from '@goodboy/types';
-import { gitlabSessionOf } from '../mount-request/requestOf';
 import { isBranchlessSession } from '../../../shared/utils/isBranchlessSession';
 import type { AppState } from '../../types';
-import { sessionRequestFetchOf } from '../review-source/sessionRequestFetchOf';
 import { liveWorkOfSession } from '../../runtime/live-work/selectLiveWork';
-import { summarizeMountWork } from '../project-mounts/mountCompletion';
 import { resolveAttentionOf } from '../resolve/resolveAttention';
 import type { AutoViewState } from '../auto-view/state';
 import { failureStandingOf } from '@goodboy/core/attention';
@@ -14,11 +11,10 @@ import { deferredReasonsOf } from './deferredReasonsOf';
 import { replacedDelegationsOf } from './settle/replacedDelegationsOf';
 import { sessionSettleOf, type SessionSettle } from './settle/sessionSettleOf';
 import { settleFactsOf } from './settle/settleFactsOf';
+import { branchFactsOf, type BranchFacts } from './branchFactsOf';
 import { deriveSessionStage } from './deriveSessionStage';
 import { isPrReviewSession } from './isPrReviewSession';
 import { sessionHasUnread } from './sessionHasUnread';
-import { resolveSessionRequest } from './resolveSessionRequest';
-import { sessionStageRequestOf } from './sessionStageRequest';
 import { settledOutcomeOf } from './settledOutcomeOf';
 
 export type StageInfoState = Pick<
@@ -77,19 +73,17 @@ function sessionHasRunIn(state: StageInfoState, sessionId: SessionId): boolean {
   return runs === undefined || runs.length > 0;
 }
 
-export const stageInfoOf = (state: StageInfoState, session: Session): SessionStageInfo => {
+export const stageInfoOf = (
+  state: StageInfoState,
+  session: Session,
+  branch?: BranchFacts,
+): SessionStageInfo => {
   const sessionId = session.id as SessionId;
   const isBranchless = isBranchlessSession({
     branch: state.sessionBranches[sessionId],
   });
-  const request =
-    sessionStageRequestOf({ state, sessionId }) ??
-    resolveSessionRequest({
-      pr: state.sessionGithub[sessionId]?.pr ?? null,
-      mr: gitlabSessionOf({ state, sessionId })?.mr ?? null,
-    });
+  const { staged, request, work, requestFetch } = branch ?? branchFactsOf({ state, sessionId });
   const live = liveWorkOfSession({ state, session });
-  const work = summarizeMountWork({ state, sessionId });
   const attention = resolveAttentionOf({
     threads: state.sessionResolveThreads?.[sessionId] ?? [],
     attempts: state.sessionResolveAttempts?.[sessionId] ?? [],
@@ -110,13 +104,15 @@ export const stageInfoOf = (state: StageInfoState, session: Session): SessionSta
     session,
     settledAt: () => settleOf().settledAt,
   });
-  const requestFetch = sessionRequestFetchOf({ state, sessionId });
   const info = deriveSessionStage({
     session,
     pr: request.pr,
     requestLabel: request.requestLabel,
     remainingWork: work.remaining,
     remainingReason: work.reason,
+    branchesWithoutRequest:
+      staged === null ? Math.max(work.mountsWithoutRequest - 1, 0) : work.mountsWithoutRequest,
+    ...(staged === null ? {} : { requests: staged.requests }),
     prFetchState: requestFetch.state,
     requestHost: requestFetch.host,
     hasUnread: sessionHasUnread({ state, sessionId }),

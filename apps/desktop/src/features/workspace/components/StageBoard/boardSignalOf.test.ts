@@ -50,7 +50,7 @@ describe('the one signal of a session card', () => {
         runningCount: 3,
         isArchived: false,
       }),
-    ).toEqual({ kind: 'request', request: PR });
+    ).toEqual({ kind: 'request', requests: [PR] });
     expect(
       boardSignalOf({
         info: infoOf({ isRunning: true }),
@@ -114,7 +114,59 @@ describe('the one signal of a session card', () => {
         runningCount: 1,
         isArchived: true,
       }),
-    ).toEqual({ kind: 'request', request: PR });
+    ).toEqual({ kind: 'request', requests: [PR] });
+  });
+});
+
+describe('the pull requests of a session with several branches', () => {
+  it('shows the open request next to the merged one', () => {
+    expect(
+      boardSignalOf({
+        info: infoOf({
+          requests: [
+            { key: 'acme/ledger-core#63', number: 63, state: 'draft' },
+            { key: 'acme/ledger-core#92', number: 92, state: 'merged' },
+          ],
+        }),
+        request: PR,
+        prFetchState: 'known',
+        runningCount: 0,
+        isArchived: false,
+      }),
+    ).toEqual({
+      kind: 'request',
+      requests: [
+        { key: 'acme/ledger-core#63', state: 'draft', number: 63 },
+        { key: 'acme/ledger-core#92', state: 'merged', number: 92 },
+      ],
+    });
+  });
+
+  it('keeps the live chip of the one request when it matches', () => {
+    expect(
+      boardSignalOf({
+        info: infoOf({ requests: [{ key: 'acme/ledger-core#418', number: 418, state: 'open' }] }),
+        request: PR,
+        prFetchState: 'known',
+        runningCount: 0,
+        isArchived: false,
+      }),
+    ).toEqual({ kind: 'request', requests: [{ ...PR, key: 'acme/ledger-core#418' }] });
+  });
+
+  it('shows the stored request of a cold session over a stale live one', () => {
+    const mark = { key: 'acme/ledger-core#92', number: 92, state: 'merged' } as const;
+    for (const request of [PR, NONE]) {
+      expect(
+        boardSignalOf({
+          info: infoOf({ requests: [mark] }),
+          request,
+          prFetchState: 'known',
+          runningCount: 0,
+          isArchived: false,
+        }),
+      ).toEqual({ kind: 'request', requests: [mark] });
+    }
   });
 });
 

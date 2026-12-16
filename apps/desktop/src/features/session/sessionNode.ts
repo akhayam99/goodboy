@@ -12,6 +12,7 @@ export type SessionNode = {
   readonly label: string;
   readonly isClosed: boolean;
   readonly hasUnread: boolean;
+  readonly share?: Readonly<{ merged: number; total: number }>;
 };
 
 type SessionNodeInfo = Pick<
@@ -26,7 +27,7 @@ type SessionNodeInfo = Pick<
   | 'noteNeedsYouCount'
   | 'noteCouldntFixCount'
 > &
-  Partial<Pick<SessionStageInfo, 'prState'>>;
+  Partial<Pick<SessionStageInfo, 'prState' | 'mergedRequests' | 'countedRequests' | 'shareWords'>>;
 
 type Params = {
   readonly info: SessionNodeInfo;
@@ -100,6 +101,20 @@ export const sessionNodeOf = ({ info, isArchived }: Params): SessionNode => {
       label: NAMES.done,
       isClosed,
       hasUnread,
+    };
+  }
+  const merged = info.mergedRequests ?? 0;
+  const total = info.countedRequests ?? 0;
+  const shareWords = info.shareWords ?? null;
+  if (stage === 'review' && shareWords !== null) {
+    return {
+      kind: 'idle',
+      reason: null,
+      tone: 'merged',
+      label: shareWords,
+      isClosed: false,
+      hasUnread,
+      share: { merged, total },
     };
   }
   return {

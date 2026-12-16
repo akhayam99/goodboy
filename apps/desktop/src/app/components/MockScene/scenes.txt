@@ -410,6 +410,8 @@ guide
 guide-legend
 guide-shell
 guide-words
+half-merged-dark
+half-merged-light
 header-agent
 header-artifact-details
 header-branch-push-confirm

@@ -5,6 +5,25 @@ type ValueParams = {
   readonly second: unknown;
 };
 
+const isSameItem = ({ first, second }: ValueParams): boolean => {
+  if (Object.is(first, second)) {
+    return true;
+  }
+  if (
+    typeof first !== 'object' ||
+    typeof second !== 'object' ||
+    first === null ||
+    second === null
+  ) {
+    return false;
+  }
+  const keys = Object.keys(first);
+  return (
+    keys.length === Object.keys(second).length &&
+    keys.every((key) => Object.is(Reflect.get(first, key), Reflect.get(second, key)))
+  );
+};
+
 const isSameValue = ({ first, second }: ValueParams): boolean => {
   if (Object.is(first, second)) {
     return true;
@@ -14,7 +33,7 @@ const isSameValue = ({ first, second }: ValueParams): boolean => {
   }
   return (
     first.length === second.length &&
-    first.every((item: unknown, index) => Object.is(item, second[index]))
+    first.every((item: unknown, index) => isSameItem({ first: item, second: second[index] }))
   );
 };
 

@@ -4,6 +4,7 @@ export type PageKind =
   | 'home'
   | 'features'
   | 'guide'
+  | 'guides-index'
   | 'docs-index'
   | 'doc'
   | 'changelog-index'

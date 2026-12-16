@@ -40,6 +40,21 @@ The Lead now sends branch and history work to a Git agent: rebase, squash, group
 
 An agent now gets only the images that still matter, not every screenshot of the chat. An image an agent has addressed stops going to new agents. The dock shows how many images are still in play, and you can mark one done or reopen it.
 
+## Goodboy v0.59.4
+
+This release shows how many pull requests of a session are merged, so a session is Done only when all of them are.
+
+### Improved
+
+#### Sessions with some pull requests merged
+<!-- gb area=sessions pr=2864 -->
+
+A session with more than one pull request now shows a violet ring that fills as they merge, and its card reads "1 of 2 pull requests merged". The session stays in review until every open pull request is merged.
+
+### Fixed
+
+- Fixed a session showing as Done after only one of its pull requests was merged. <!-- gb area=sessions pr=2864 -->
+
 ## Goodboy v0.59.3
 
 This release makes status colors and text easier to read in every theme, and keeps the Lead lean when you ask for a review.
