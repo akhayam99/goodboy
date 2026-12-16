@@ -645,6 +645,63 @@ describe('lead.raiseBudget', () => {
   });
 });
 
+describe('a cancel on a confirm card writes nothing', () => {
+  it('lead.raiseBudget', async () => {
+    const setCap = vi.mocked(goodboyDb.setAutoTreeCapIfUnchanged);
+    setCap.mockClear();
+    await runStep({
+      step: { commandId: 'lead.raiseBudget', args: { session: session.id, amount: 25 } },
+    });
+
+    await cancel();
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('skipped');
+    expect(setCap).not.toHaveBeenCalled();
+  });
+
+  it('lead.answer', async () => {
+    const answerOpenQuestions = vi.fn(async () => undefined);
+    store.setState({
+      answerOpenQuestions,
+      sessionOpenQuestions: {
+        [session.id]: [
+          {
+            id: QUESTION,
+            sessionId: session.id,
+            text: 'Keep the old webhook table or drop it?',
+            suggestedAnswers: [],
+            isBlocking: true,
+            userAnswer: null,
+            status: 'open',
+            createdAt: AT,
+          } satisfies OpenQuestion,
+        ],
+      },
+    });
+    await runStep({
+      step: { commandId: 'lead.answer', args: { session: session.id, text: 'keep it' } },
+    });
+
+    await cancel();
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('skipped');
+    expect(answerOpenQuestions).not.toHaveBeenCalled();
+  });
+
+  it('agent.message', async () => {
+    const sendTurn = okTurn();
+    store.setState({ sendTurn });
+    await runStep({
+      step: { commandId: 'agent.message', args: { agent: AGENT, text: 'check the guard' } },
+    });
+
+    await cancel();
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('skipped');
+    expect(sendTurn).not.toHaveBeenCalled();
+  });
+});
+
 describe('agent commands', () => {
   it('agent.message asks first, then sends to that agent of that session', async () => {
     const sendTurn = okTurn();
