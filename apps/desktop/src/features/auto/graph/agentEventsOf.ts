@@ -13,7 +13,7 @@ type Params = {
 };
 
 export const agentEventsOf = ({ view, graph }: Params): ReadonlyArray<AgentEvent> => {
-  const boundaries = requestBoundariesOf({ messages: view.readMessages });
+  const boundaries = requestBoundariesOf({ messages: view.requests });
   const rowByDelegationId = new Map<string, RunGraphRow>();
   for (const row of graph.rows) {
     for (const attempt of row.story.tries) {
@@ -29,7 +29,7 @@ export const agentEventsOf = ({ view, graph }: Params): ReadonlyArray<AgentEvent
       leadAgentId: view.tree.rootAgentId,
     }),
     ...artifactEventsOf({ artifacts: view.artifacts, rowByDelegationId, boundaries }),
-    ...requestEventsOf({ messages: view.readMessages ?? [], boundaries }),
+    ...requestEventsOf({ messages: view.requests ?? [], boundaries }),
   ].sort((first, second) =>
     second.atMs === first.atMs ? first.key.localeCompare(second.key) : second.atMs - first.atMs,
   );

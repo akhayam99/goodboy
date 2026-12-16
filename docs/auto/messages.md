@@ -74,7 +74,7 @@ the row is `operator`. `routeAutoUserTurn` passes both to the Auto door, over th
 bridge too, and writes the bubble only for an `operator` row. `payload.text`
 stays what the Lead reads, held answer lines included.
 
-`readMessagesOf` and the pending rows go through `noteTextOf`: a note is the
+`readMessagesOf`, `requestMessagesOf` and the pending rows go through `noteTextOf`: a note is the
 trimmed `userText` of an `operator` row, or of a `permission` row that carries a
 denial reason. Every other origin, an unknown one and an empty text are no note.
 The chat and the queued rows show the note text, never `payload.text`.

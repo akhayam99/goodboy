@@ -9,7 +9,7 @@ type Params = {
 };
 
 export const youMarkerOf = ({ view, requestIndex }: Params): SpineRowData => {
-  const sent = [...(view.readMessages ?? [])].sort(
+  const sent = [...(view.requests ?? [])].sort(
     (first, second) => first.createdAt - second.createdAt,
   );
   const message = requestIndex === 0 ? null : (sent[requestIndex - 1] ?? null);

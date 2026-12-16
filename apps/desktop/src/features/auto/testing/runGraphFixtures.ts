@@ -173,7 +173,7 @@ export const gView = ({
 }: ViewParams): AutoTreeView => ({
   ...aView({ delegations, deliveredResults: results }),
   refusals,
-  readMessages: messageTimes.map((createdAt, index): AutoReadMessage => ({
+  requests: messageTimes.map((createdAt, index): AutoReadMessage => ({
     rowId: `message-${index}`,
     createdAt,
     text: 'Please look at the duplicate credit in Harborline',

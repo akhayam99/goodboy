@@ -34,6 +34,7 @@ import { echoTextOf } from './echoTextOf';
 import { noteTextOf } from './noteTextOf';
 import { askTimesOf } from './askTimesOf';
 import { readMessagesOf } from './readMessagesOf';
+import { requestMessagesOf } from './requestMessagesOf';
 import { refusalsOf } from './refusalsOf';
 import { sentChangeOf } from './sentChangeOf';
 import type { AutoPendingMessage, AutoPendingRefusal, AutoTreeView } from './state';
@@ -199,6 +200,7 @@ export const readAutoTreeViews = async ({
         pendingMessages: pendingMessagesOf({ tree, pending }),
         claimedMessages: claimedMessagesOf({ tree, claimed }),
         readMessages: readMessagesOf({ tree, accepted, delegations }),
+        requests: requestMessagesOf({ tree, accepted }),
         askTimes: askTimesOf({ tree, rows: [...pending, ...accepted] }),
         sentChange: sentChangeOf({ tree, rows: [...pending, ...accepted] }),
         droppedMessageIds: droppedMessageIdsOf({ tree, pending }),

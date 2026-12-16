@@ -100,6 +100,10 @@ const viewShifted = ({ view, sessionId, rootAsk, offsetMs }: ViewParams): AutoTr
     ...message,
     createdAt: message.createdAt + offsetMs,
   })),
+  requests: (view.requests ?? []).map((message) => ({
+    ...message,
+    createdAt: message.createdAt + offsetMs,
+  })),
 });
 
 const agentShifted = ({ agent, sessionId, offsetMs }: AgentParams): Agent => {

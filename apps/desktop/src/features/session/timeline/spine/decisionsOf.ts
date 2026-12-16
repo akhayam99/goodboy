@@ -109,7 +109,7 @@ const requestIndexOfEntry = ({ runId, entry, context }: RequestIndexParams) => {
     return null;
   }
   return requestIndexOf({
-    boundaries: requestBoundariesOf({ messages: lead.view.readMessages }),
+    boundaries: requestBoundariesOf({ messages: lead.view.requests }),
     at: Date.parse(entry.at),
   });
 };

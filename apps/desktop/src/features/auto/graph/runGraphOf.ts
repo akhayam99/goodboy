@@ -84,7 +84,7 @@ const buildOf = ({
     replacedByKeyOf,
     notesByDelegationId,
     deliveredDelegationIds: new Set(view.deliveredResults.map((result) => result.delegationId)),
-    boundaries: requestBoundariesOf({ messages: view.readMessages }),
+    boundaries: requestBoundariesOf({ messages: view.requests }),
     turnByAgentId,
     openQuestionsByAgentId,
     spendByAgentId,

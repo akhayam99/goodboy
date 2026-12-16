@@ -337,6 +337,7 @@ export const runGraphSceneOf = ({ variant, scene }: SceneParams): AutoSceneData 
     tree: scene.view.tree,
     refusals: refusalsOf({ variant }),
     readMessages: messagesOf({ variant }),
+    requests: messagesOf({ variant }),
   };
   return {
     ...scene,
