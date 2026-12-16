@@ -1,3 +1,4 @@
+import { parseAutoDelegationRole } from '@goodboy/core/auto';
 import { MODEL_CATALOGS } from '@goodboy/core/providers';
 import type { AutoDelegation } from '@goodboy/db';
 import {
@@ -6,6 +7,7 @@ import {
   type AgentId,
   type AutoDelegationId,
   type IsoDateTime,
+  type MeasuredTurnSpan,
   type ProviderRunId,
 } from '@goodboy/types';
 import {
@@ -32,6 +34,7 @@ type Spec = {
   readonly status?: Agent['status'];
   readonly verdict?: 'ok' | 'not_ok';
   readonly retryOf?: string;
+  readonly agentKey?: string;
   readonly model?: string;
 };
 
@@ -49,6 +52,10 @@ type MinuteParams = {
 
 type SpecParams = {
   readonly spec: Spec;
+};
+
+type SpanParams = SpecParams & {
+  readonly index: number;
 };
 
 type ModelParams = {
@@ -69,6 +76,19 @@ const isoOf = ({ minute }: MinuteParams): IsoDateTime =>
   brandId<IsoDateTime>({ value: new Date(msOf({ minute })).toISOString() });
 
 const agentIdOf = ({ key }: KeyParams): AgentId => brandId<AgentId>({ value: `mock-rg-${key}` });
+
+const TASK_BY_KEY: Readonly<Record<string, string>> = {
+  scout: 'Trace where a retried webhook posts',
+  'scout-a': 'Read the posting path in ledger-core',
+  'scout-b': 'Read the webhook handler in payments-api',
+  planner: 'Agree where the dedupe belongs',
+  impl: 'Dedupe on the event id in payments-api',
+  'impl-two': 'Record the attempts on each delivery in notify-relay',
+  review: 'Check the attempt counter against the spec',
+  debug: 'Pick the retry limit',
+  test: 'Replay one event three times',
+  'impl-again': 'Dedupe on the event id again in payments-api',
+};
 
 const SUMMARY_BY_ROLE: Readonly<Record<string, string>> = {
   scout: 'Mapped where the credit is posted in ledger-core.',
@@ -115,8 +135,11 @@ const delegationOf = ({ spec }: SpecParams): AutoDelegation => {
   });
   return {
     ...base,
-    childAgentId: agentIdOf({ key: spec.key }),
-    request: { ...base.request, task: `${spec.role} work on the Harborline credit retry` },
+    childAgentId: agentIdOf({ key: spec.agentKey ?? spec.key }),
+    request: {
+      ...base.request,
+      task: TASK_BY_KEY[spec.key] ?? `${spec.role} work on the Harborline credit retry`,
+    },
     createdAt: msOf({ minute: spec.minute }),
     retryOf:
       spec.retryOf === undefined
@@ -194,12 +217,13 @@ const TREE_SPECS: ReadonlyArray<Spec> = [
 
 const RETRY_SPECS: ReadonlyArray<Spec> = [
   { key: 'planner', role: 'planner', minute: 1 },
-  { key: 'impl', role: 'implementer', minute: 4, outcome: 'failed', status: 'failed' },
+  { key: 'impl', role: 'implementer', minute: 4, outcome: 'failed', status: 'running' },
   {
     key: 'impl-again',
     role: 'implementer',
     minute: 8,
     retryOf: 'impl',
+    agentKey: 'impl',
     state: 'running',
     status: 'running',
   },
@@ -208,6 +232,7 @@ const RETRY_SPECS: ReadonlyArray<Spec> = [
 const REFUSED_SPECS: ReadonlyArray<Spec> = [
   { key: 'planner', role: 'planner', minute: 1 },
   { key: 'impl', role: 'implementer', minute: 4, parent: 'planner' },
+  { key: 'test', role: 'tester', minute: 7, state: 'accepted', status: 'pending' },
 ];
 
 const LONG_REQUESTS = 4;
@@ -304,12 +329,50 @@ export const runGraphSceneOf = ({ variant, scene }: SceneParams): AutoSceneData 
         .filter((spec) => parentKeys.has(spec.key))
         .map((spec) => resultRowOf({ spec })),
     }),
+    tree: scene.view.tree,
     refusals: refusalsOf({ variant }),
     readMessages: messagesOf({ variant }),
   };
   return {
     ...scene,
     view,
-    agents: [...(root === undefined ? [] : [root]), ...specs.map((spec) => agentOf({ spec }))],
+    agents: [
+      ...(root === undefined ? [] : [root]),
+      ...specs.filter((spec) => spec.agentKey === undefined).map((spec) => agentOf({ spec })),
+    ],
   };
 };
+
+const MIN_WORK_MINUTES = 1;
+const WORK_MINUTE_SPREAD = 9;
+
+const spanOf = ({ spec, index }: SpanParams): MeasuredTurnSpan[] => {
+  const role = parseAutoDelegationRole({ role: spec.role });
+  const isRunning = spec.state === 'running' || spec.state === 'accepted';
+  if (role === null || isRunning) {
+    return [];
+  }
+  const start = msOf({ minute: spec.minute });
+  const minutes = MIN_WORK_MINUTES + ((index * 5) % WORK_MINUTE_SPREAD);
+  return [
+    {
+      agentId: agentIdOf({ key: spec.key }),
+      parentAgentId: AUTO_ROOT_ID,
+      agentStatus: spec.status ?? 'completed',
+      workflowRunId: null,
+      isOrchestratedRunDone: false,
+      stepRole: role,
+      provider: 'anthropic',
+      model: spec.model ?? SONNET,
+      effort: 'medium',
+      startedAtMs: start,
+      endedAtMs: start + minutes * MINUTE_MS,
+      endReason: spec.outcome === 'failed' ? 'failed' : 'succeeded',
+      costUsd: null,
+      touchedMountIds: null,
+    },
+  ];
+};
+
+export const runGraphSpansOf = ({ variant }: VariantParams): ReadonlyArray<MeasuredTurnSpan> =>
+  SPECS_BY_VARIANT[variant]().flatMap((spec, index) => spanOf({ spec, index }));

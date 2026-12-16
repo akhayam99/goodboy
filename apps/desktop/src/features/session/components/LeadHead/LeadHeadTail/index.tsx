@@ -1,16 +1,16 @@
 import type { Agent, Session } from '@goodboy/types';
-import { DockStopButton } from '../../../../shared/components/DockStopButton';
-import { SessionLimitSetting } from './SessionLimitSetting';
-import type { ConversationStop } from '../../../../shared/types/conversationStop';
-import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
-import { leadSpendRowsOf } from '../../glance/leadSpendRowsOf';
-import { useAgentSpend } from '../../hooks/useAgentSpend';
-import { agentHeaderOmitOf } from '../AgentDetailPane/agentHeaderOmitOf';
-import { AgentHeaderActions } from '../AgentHeaderActions';
-import { LeadReplyLength } from './LeadReplyLength';
-import { LeadSpendChip } from './LeadSpendChip';
-import { RunViewSwitch } from './RunViewSwitch';
-import type { RunView } from '../../hooks/useRunView';
+import { DockStopButton } from '../../../../../shared/components/DockStopButton';
+import { SessionLimitSetting } from '../SessionLimitSetting';
+import type { ConversationStop } from '../../../../../shared/types/conversationStop';
+import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
+import { leadSpendRowsOf } from '../../../glance/leadSpendRowsOf';
+import { useAgentSpend } from '../../../hooks/useAgentSpend';
+import { agentHeaderOmitOf } from '../../AgentDetailPane/agentHeaderOmitOf';
+import { AgentHeaderActions } from '../../AgentHeaderActions';
+import { LeadReplyLength } from '../LeadReplyLength';
+import { LeadSpendChip } from '../LeadSpendChip';
+import { RunViewSwitch } from '../RunViewSwitch';
+import type { RunView } from '../../../hooks/useRunView';
 
 type Props = {
   readonly session: Session;
