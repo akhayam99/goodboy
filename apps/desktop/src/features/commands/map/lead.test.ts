@@ -964,3 +964,61 @@ describe('question.open', () => {
     expect(gone?.status).toBe('failed');
   });
 });
+
+describe('projectAsk.discard', () => {
+  it('declines the project ask with a confirm, then tells the Lead of that session to start nothing', async () => {
+    const sendTurn = okTurn();
+    store.setState({ sendTurn });
+
+    await runStep({ step: { commandId: 'projectAsk.discard', args: { session: session.id } } });
+
+    expect(riskOf({ command: byId({ id: 'projectAsk.discard' }) })).toBe('confirm');
+    expect(sendTurn).not.toHaveBeenCalled();
+    const pending = store.getState().voicePlan?.steps[0]?.pending;
+    expect(pending?.kind === 'confirm' ? pending.text : '').toBe(
+      'Tell the Lead of Retry webhooks without double credit: Discard that request. Start nothing.',
+    );
+
+    await confirm();
+
+    expect(sendTurn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sessionId: session.id,
+        agentId: FIXTURE_ROOT,
+        content: 'Discard that request. Start nothing.',
+      }),
+    );
+  });
+
+  it('a cancel sends nothing', async () => {
+    const sendTurn = okTurn();
+    store.setState({ sendTurn });
+    await runStep({ step: { commandId: 'projectAsk.discard', args: { session: session.id } } });
+
+    await cancel();
+
+    expect(sendTurn).not.toHaveBeenCalled();
+  });
+});
+
+describe('a commit asked by voice', () => {
+  it('goes to the Lead of the session as a message behind a confirm, never as a git write', async () => {
+    const sendTurn = okTurn();
+    store.setState({ sendTurn });
+
+    await runStep({
+      step: {
+        commandId: 'lead.send',
+        args: { session: session.id, text: 'Commit the changes in this session' },
+      },
+    });
+
+    expect(sendTurn).not.toHaveBeenCalled();
+    await confirm();
+
+    expect(sendTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ content: 'Commit the changes in this session' }),
+    );
+    expect(byId({ id: 'lead.send' }).phrases.it).toContain('committa queste modifiche');
+  });
+});
