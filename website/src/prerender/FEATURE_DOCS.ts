@@ -1,3 +1,4 @@
+import { DOC_DATES } from 'virtual:doc-dates';
 import featureIndex from '../../../FEATURES.md?raw';
 
 export type FeatureDoc = {
@@ -6,6 +7,7 @@ export type FeatureDoc = {
   readonly intro: string;
   readonly headings: readonly string[];
   readonly body: string;
+  readonly updated?: string;
 };
 
 const SOURCES = import.meta.glob<string>('../../../docs/features/*.md', {
@@ -46,6 +48,7 @@ const toDoc = (area: string): FeatureDoc => {
     intro: isProse ? plainText(firstBlock) : '',
     headings: [...body.matchAll(/^### (.+)$/gm)].map((match) => plainText(match[1])),
     body: isProse ? body.slice(firstBlock.length).trim() : body,
+    updated: DOC_DATES[area],
   };
 };
 
