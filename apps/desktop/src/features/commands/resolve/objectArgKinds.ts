@@ -22,6 +22,8 @@ export const OBJECT_ARG_KINDS = [
   'projectBranch',
   'reportAction',
   'thing',
+  'notification',
+  'task',
 ] as const satisfies ReadonlyArray<ArgKind>;
 
 export type ObjectArgKind = (typeof OBJECT_ARG_KINDS)[number];

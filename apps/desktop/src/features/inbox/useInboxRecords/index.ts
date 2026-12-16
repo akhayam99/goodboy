@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Project, WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../store';
@@ -19,6 +19,7 @@ import { adaptLinearIssues } from '../adapters/linear';
 import { adaptSentryIssues } from '../adapters/sentry';
 import { adaptSlackThreads } from '../adapters/slack';
 import { attachInboxProjects } from '../attachInboxProjects';
+import { registerInboxRefetch } from '../registerInboxRefetch';
 import { isNewTaskCandidate } from '../isNewTaskCandidate';
 import { newTaskRowOf } from '../newTaskRow';
 import { orderInboxRecords } from '../orderInboxRecords';
@@ -167,6 +168,12 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
     slack.refetch();
     bitbucket.refetch();
   };
+  const refetchRef = useRef(refetch);
+  refetchRef.current = refetch;
+  useEffect(
+    () => registerInboxRefetch({ workspaceId, refetch: () => refetchRef.current() }),
+    [workspaceId],
+  );
   return {
     records,
     errors,

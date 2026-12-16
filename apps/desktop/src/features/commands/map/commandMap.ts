@@ -15,6 +15,7 @@ import { REVIEW_COMMANDS } from './reviewCommands';
 import { SESSION_COMMANDS } from './sessionCommands';
 import { TERMINAL_COMMANDS } from './terminalCommands';
 import { VOICE_COMMANDS } from './voiceCommands';
+import { WORK_BOARD_COMMANDS } from './workBoardCommands';
 import { WORKTREE_COMMANDS } from './worktreeCommands';
 
 export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
@@ -35,4 +36,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...INTEGRATION_COMMANDS,
   ...MENU_COMMANDS,
   ...BROWSER_COMMANDS,
+  ...WORK_BOARD_COMMANDS,
 ];
