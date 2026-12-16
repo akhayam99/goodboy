@@ -6,6 +6,7 @@ export type VoiceCatalogArg = {
   readonly shape: VoiceArgShape;
   readonly isOptional: boolean;
   readonly choices: ReadonlyArray<string>;
+  readonly choiceLabels?: ReadonlyArray<string>;
 };
 
 export type VoiceCatalogEntry = {

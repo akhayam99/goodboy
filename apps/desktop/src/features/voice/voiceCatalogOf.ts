@@ -1,5 +1,6 @@
 import type { VoiceArgShape, VoiceCatalogEntry } from '@goodboy/core/voice';
 import type { ArgSpec } from '../commands/argSpec';
+import { choiceEntries } from '../commands/resolve/entries/choiceEntries';
 import { objectKindOf } from '../commands/resolve/objectKindOf';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
 
@@ -43,6 +44,7 @@ export const voiceCatalogOf = ({ commands }: Params): ReadonlyArray<VoiceCatalog
         shape: shapeOf({ spec }),
         isOptional: spec.isOptional === true || spec.isScreenDefault === true,
         choices: spec.choices ?? [],
+        choiceLabels: choiceEntries({ choices: spec.choices ?? [] }).map((entry) => entry.label),
       })),
       description: descriptionOf({ command }),
     }));

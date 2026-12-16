@@ -108,9 +108,9 @@ describe('parseVoiceAnswer', () => {
       'earlier step',
     ],
     [
-      'a text where a number belongs',
-      { steps: [{ command: 'session.setLimit', args: { amount: 'five' } }] },
-      'JSON number',
+      'a yes or no where a number belongs',
+      { steps: [{ command: 'session.setLimit', args: { amount: true } }] },
+      'must be a number',
     ],
     [
       'a number where a text belongs',
@@ -122,7 +122,7 @@ describe('parseVoiceAnswer', () => {
     [
       'a step reference for a choice',
       { steps: [{ command: 'place.open', args: { place: { from: 'step1' } } }] },
-      'must be one of',
+      'must be one value from its list',
     ],
     [
       'too many steps',
@@ -138,6 +138,15 @@ describe('parseVoiceAnswer', () => {
     const parsed = parse(answer);
     expect(parsed.kind).toBe('invalid');
     expect(parsed.kind === 'invalid' ? parsed.error : '').toContain(error);
+  });
+
+  it('keeps the words said for a number for the resolver to read', () => {
+    expect(
+      parse({ steps: [{ command: 'session.setLimit', args: { amount: 'cinque dollari' } }] }),
+    ).toEqual({
+      kind: 'plan',
+      steps: [{ command: 'session.setLimit', args: { amount: 'cinque dollari' } }],
+    });
   });
 
   it('leaves out an optional arg nobody said', () => {

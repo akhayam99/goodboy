@@ -12,13 +12,15 @@ const SYSTEM_RULES = [
   'Shape: {"steps":[{"command":"<command id>","args":{"<arg name>":<value>}}],"clarify":"<question>","notUnderstood":true}. Leave out clarify and notUnderstood when you have steps.',
   'Use only command ids from the catalog, with exactly the arg names the catalog lists for them.',
   'An object arg is what the developer said for it: {"spoken":"<their words>"}. Use {"spoken":"this"} for the object on screen. Use {"from":"stepN"} for the object an earlier step N acted on. Never write an id, a path or a number you did not hear.',
-  'A choice arg is one value from its list, as written there.',
+  'A choice arg is one value from its list, written as the value before any name in brackets.',
   'A text arg is the words to use, kept in the language they were said in.',
-  'A number arg is a JSON number.',
+  'A number arg is a JSON number, or the words said for it.',
   'Leave out an optional arg nobody said.',
   'Several actions make several steps, in the order they were said.',
   'Small talk, thanks, or a sentence no command can do: {"steps":[],"notUnderstood":true}.',
-  'Only when two or more commands fit and you cannot tell which: {"steps":[],"clarify":"<one short question in the language of the sentence>"}.',
+  'When one action in the sentence has no command, answer notUnderstood for the whole sentence: never drop part of what was said.',
+  'Never ask which session, agent, question, project or other object is meant: write the words said and the app asks when a name fits more than one.',
+  'Only when the words fit two different commands and you cannot tell which: {"steps":[],"clarify":"<one short question in the language of the sentence>"}.',
   'Never plan words like yes, confirm, cancel, stop or undo: the app handles them itself.',
   'Never plan an action on everything at once: name the objects or answer notUnderstood.',
 ].join('\n');
@@ -30,7 +32,13 @@ type ArgParams = {
 const argLineOf = ({ arg }: ArgParams): string => {
   const optional = arg.isOptional ? '?' : '';
   if (arg.shape === 'choice') {
-    return `${arg.name}${optional}: one of ${arg.choices.join(' | ')}`;
+    const named = arg.choices.map((choice, index) => {
+      const label = arg.choiceLabels?.[index] ?? '';
+      return label === '' || label.toLowerCase() === choice.toLowerCase()
+        ? choice
+        : `${choice} (${label})`;
+    });
+    return `${arg.name}${optional}: one of ${named.join(' | ')}`;
   }
   if (arg.shape === 'object') {
     return `${arg.name}${optional}: ${arg.kind} object`;

@@ -1,6 +1,6 @@
 import { asRecord } from '../asRecord';
 import { looksLikeId } from './looksLikeId';
-import type { VoiceArgCheck as ArgCheck, VoiceCatalogArg } from './voiceTypes';
+import type { VoiceArgCheck as ArgCheck, VoiceArgShape, VoiceCatalogArg } from './voiceTypes';
 
 type Params = {
   readonly arg: VoiceCatalogArg;
@@ -28,6 +28,15 @@ const isEarlierStep = ({ from, stepNumber }: RefParams): boolean => {
   return index >= 1 && index < stepNumber;
 };
 
+const EXPECTED: Readonly<Record<VoiceArgShape, string>> = {
+  object: 'must be {"spoken": "<words>"} or {"from": "stepN"}.',
+  choice: 'must be one value from its list.',
+  text: 'must be a text.',
+  number: 'must be a number or the words said for it.',
+};
+
+const ID_CHECKED: ReadonlySet<VoiceArgShape> = new Set<VoiceArgShape>(['object', 'choice']);
+
 type SpokenParams = {
   readonly arg: VoiceCatalogArg;
   readonly spoken: string;
@@ -38,25 +47,20 @@ const checkSpoken = ({ arg, spoken, where }: SpokenParams): ArgCheck => {
   if (spoken.trim() === '') {
     return { kind: 'invalid', error: `${where} is empty.` };
   }
-  if (looksLikeId({ value: spoken })) {
+  if (ID_CHECKED.has(arg.shape) && looksLikeId({ value: spoken })) {
     return { kind: 'invalid', error: `${where} looks like an id. Use the words that were said.` };
   }
-  return { kind: 'ok', value: arg.shape === 'choice' ? spoken : { spoken } };
+  return { kind: 'ok', value: arg.shape === 'object' ? { spoken } : spoken };
 };
 
 export const validateArg = ({ arg, value, stepNumber }: Params): ArgCheck => {
   const where = `Arg ${arg.name} of step ${stepNumber}`;
-  if (arg.shape === 'number') {
-    return typeof value === 'number' && Number.isFinite(value)
+  if (arg.shape === 'number' && typeof value === 'number') {
+    return Number.isFinite(value)
       ? { kind: 'ok', value }
-      : { kind: 'invalid', error: `${where} must be a JSON number.` };
+      : { kind: 'invalid', error: `${where} must be a number.` };
   }
-  if (arg.shape === 'text') {
-    return typeof value === 'string' && value.trim() !== ''
-      ? { kind: 'ok', value }
-      : { kind: 'invalid', error: `${where} must be a text.` };
-  }
-  if (arg.shape === 'choice' && typeof value === 'string') {
+  if (arg.shape !== 'object' && typeof value === 'string') {
     return checkSpoken({ arg, spoken: value, where });
   }
   const record = asRecord({ value });
@@ -71,7 +75,5 @@ export const validateArg = ({ arg, value, stepNumber }: Params): ArgCheck => {
       ? { kind: 'ok', value: { from: `${STEP_PREFIX}${Number(from.slice(STEP_PREFIX.length))}` } }
       : { kind: 'invalid', error: `${where} must point to an earlier step.` };
   }
-  return arg.shape === 'choice'
-    ? { kind: 'invalid', error: `${where} must be one of ${arg.choices.join(', ')}.` }
-    : { kind: 'invalid', error: `${where} must be {"spoken": "<words>"} or {"from": "stepN"}.` };
+  return { kind: 'invalid', error: `${where} ${EXPECTED[arg.shape]}` };
 };
