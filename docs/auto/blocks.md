@@ -85,8 +85,11 @@ that starts its first steps. `hold` is the last block of its turn.
 
 ### propose
 
-`parseProposeSpec` validates the primary with the delegate rules and forces
-confirmation. Alternatives live in the primary's request data, inside the replay
+`parseProposeSpec` validates the primary with the delegate rules and marks it
+for confirmation. Whether it waits is the level's call, in one function
+(`startWaitOf`): at level 5 the recommended primary starts at once and shows as
+running, below 5 it waits for you. A `"confirm":true` child, or a question with
+no recommended answer, waits at every level. Alternatives live in the primary's request data, inside the replay
 hash. Admission keeps the delegate's plan, mount, owner and generation guards. A
 malformed proposal starts nothing and comes back as a refusal
 (`proposals/propose.sqlite.test.ts`). The card is in

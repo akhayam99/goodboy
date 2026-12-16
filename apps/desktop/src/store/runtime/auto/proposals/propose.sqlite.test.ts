@@ -396,4 +396,44 @@ describe('Auto proposal admission and confirmation', () => {
     ).toMatchObject([{ state: 'awaiting_confirm' }]);
     expect(world.state.ports.childTurns).toHaveLength(0);
   });
+
+  it.each([1, 5] as const)(
+    'at level %s starts a proposal at once only at the top level',
+    async (level) => {
+      const world = await makeRuntimeWorld();
+      await writeAutoLevel({
+        db: world.state.world.db,
+        target: { sessionId: AUTO_SEED_SESSION },
+        level,
+      });
+      await userSays({ world, id: 'outbox-harborline', text: 'Read ledger-core.' });
+      await autoTurnEndsWithBlock({ world, block: proposal });
+      await world.runtime.drive(world.treeId);
+      const rows = await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId });
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.state === 'awaiting_confirm').toBe(level === 1);
+      expect(world.state.ports.childTurns).toHaveLength(level === 1 ? 0 : 1);
+    },
+  );
+
+  it('keeps a delegate that asks to confirm pending at the top level', async () => {
+    const world = await makeRuntimeWorld();
+    await writeAutoLevel({
+      db: world.state.world.db,
+      target: { sessionId: AUTO_SEED_SESSION },
+      level: 5,
+    });
+    await userSays({ world, id: 'outbox-harborline', text: 'Read ledger-core.' });
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'delegate',
+        requestId: 'harborline-ask',
+        children: [{ role: 'scout', task: 'Read ledger-core.', reason: 'r', confirm: true }],
+      },
+    });
+    expect(
+      await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId }),
+    ).toMatchObject([{ state: 'awaiting_confirm' }]);
+  });
 });

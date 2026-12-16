@@ -3,13 +3,15 @@ import { admissionChildRefusals } from './admissionChildRefusals';
 import { guideGateOf, type GuideRecord } from './guideSpec';
 import type { AutoRefusalCode } from './refusals';
 import type { AutoDelegationRole } from './roles';
+import type { AutoLevel } from './level';
 import type { LeadPermissionRows } from './permissions';
 import type { AdmissionParentFacts, AdmissionSubstep } from './substepAdmission';
 
 export type AdmissionPermissions = Pick<
   LeadPermissionRows,
   'approvePlan' | 'startReaders' | 'startWriters' | 'addProject'
->;
+> &
+  Readonly<{ level: AutoLevel }>;
 
 export type AdmissionArtifactRef = Readonly<{
   artifactId: string;

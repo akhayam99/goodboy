@@ -181,10 +181,17 @@ state, receipt and plan use.
 
 | Row                     | At admission                                                                                                                            |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Start agents that read  | Whether a reader waits for your confirmation (`admissionStateOf`)                                                                       |
+| Start agents that read  | Whether a reader waits for your confirmation (`admissionStateOf`, which asks `startWaitOf` with the level)                              |
 | Start agents that write | The same for a writer; After the plan and Free start it; `confirm: true` still asks                                                     |
 | Approve the plan        | The plan gate for a writer that takes a plan (`isAdmissionPlanGateOn`, also inside the transaction through `inputArtifactStatementsOf`) |
 | Add a project           | The mount mode of `applyMountBlock`                                                                                                     |
+
+`startWaitOf` (`packages/core/src/auto/startWaitOf.ts`) is the one place that
+says whether a start waits: the start row of the level, a question
+(`"confirm":true` or an ambiguous brief) at every level, and a proposal below
+level 5. At level 5 the recommended next step starts at once. Push, force push,
+pull request, merge, dependency and delete asks keep their own rows, and the
+spend limit still stops the run.
 
 At levels 4 and 5 a writer may use an unapproved plan; revision and artifact
 checks still apply ([blocks.md](blocks.md#a-plan-feeds-one-writer-per-role)).

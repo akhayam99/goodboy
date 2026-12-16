@@ -72,6 +72,7 @@ export {
 } from './admission';
 
 export { isAdmissionPlanGateOn } from './isAdmissionPlanGateOn';
+export { startWaitOf, type StartWait } from './startWaitOf';
 
 export {
   admissionChildRefusals,

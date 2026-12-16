@@ -1,22 +1,22 @@
 import {
-  isAutoWriterRole,
+  startWaitOf,
   type AdmissionPermissions,
   type AutoDelegationRole,
 } from '@goodboy/core/auto';
 
 export type AdmissionStateParams = Readonly<{
-  permissions: Pick<AdmissionPermissions, 'startReaders' | 'startWriters'>;
+  permissions: Pick<AdmissionPermissions, 'level'>;
   role: AutoDelegationRole;
   isConfirmForced: boolean;
+  isProposal?: boolean;
 }>;
 
 export const admissionStateOf = ({
   permissions,
   role,
   isConfirmForced,
-}: AdmissionStateParams): 'accepted' | 'awaiting_confirm' => {
-  const isAsked = isAutoWriterRole({ role })
-    ? permissions.startWriters === 'ask'
-    : permissions.startReaders === 'ask';
-  return isAsked || isConfirmForced ? 'awaiting_confirm' : 'accepted';
-};
+  isProposal = false,
+}: AdmissionStateParams): 'accepted' | 'awaiting_confirm' =>
+  startWaitOf({ level: permissions.level, role, isProposal, isQuestion: isConfirmForced }) === 'ask'
+    ? 'awaiting_confirm'
+    : 'accepted';

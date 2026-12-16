@@ -4,6 +4,8 @@ import {
   floorRefusalsOf,
   parseDelegateSpec,
   parseProposeSpec,
+  startWaitOf,
+  type AutoDelegationRole,
 } from '@goodboy/core/auto';
 import { getAutoTree } from '@goodboy/db';
 import {
@@ -21,6 +23,7 @@ import { prepareReplace } from './returns/prepareReplace';
 import type { RebriefLink } from './returns/rebriefCountOf';
 import { isBatchWithWriterOf } from './isBatchWithWriterOf';
 import { prepareRetry, type RecoveredRevise } from './prepareRetry';
+import { readAdmissionPermissions } from './admission/readAdmissionPermissions';
 import { refuseOutcome } from './refuseOutcome';
 import { resolveDelegateChild } from './resolveDelegateChild';
 import type { AgentVerbContext } from './verbContext';
@@ -102,6 +105,10 @@ const recoveredOutcome = ({ recoveries, hasOthers }: RecoveredOutcomeParams): Br
   };
 };
 
+type ProposalRoleParams = {
+  readonly role: AutoDelegationRole | null;
+};
+
 export const delegate = async ({
   ctx,
   command,
@@ -168,6 +175,10 @@ export const delegate = async ({
   if (tree === null) {
     return refuseOutcome({ code: 'not_owner' });
   }
+  const { level } = await readAdmissionPermissions({ db: ctx.db, treeId: tree.id });
+  const isProposalAsked = ({ role }: ProposalRoleParams): boolean =>
+    isProposal &&
+    startWaitOf({ level, role: role ?? 'implementer', isProposal, isQuestion: false }) === 'ask';
   const mounts = await ctx.ports.loadMounts({ sessionId: grant.sessionId });
   const inputs: AdmitChildInput[] = [];
   const refusals = [];
@@ -183,7 +194,7 @@ export const delegate = async ({
       child,
       slot,
       batchRebriefs,
-      isConfirmGated: isProposal,
+      isConfirmGated: isProposalAsked({ role: child.role }),
     });
     if (replaceRefusal !== null) {
       refusals.push(replaceRefusal);
@@ -206,7 +217,7 @@ export const delegate = async ({
             slot,
             batchRetries,
             batchRebriefs,
-            isConfirmGated: isProposal,
+            isConfirmGated: isProposalAsked({ role: child.role }),
           });
     if (prepared !== null && prepared.kind === 'refused') {
       refusals.push(prepared.refusal);
@@ -237,10 +248,12 @@ export const delegate = async ({
       continueWith: prepared === null ? null : prepared.continueWith,
       chainStep: chainSteps[slot] ?? null,
       isBatchWithWriter,
+      isProposal,
     });
     if (resolved.kind === 'ok') {
       inputs.push({
         ...resolved.input,
+        isProposal,
         request: {
           ...resolved.input.request,
           ...('alternatives' in parsed && { alternatives: parsed.alternatives }),
