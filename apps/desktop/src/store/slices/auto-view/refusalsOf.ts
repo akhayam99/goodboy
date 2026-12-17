@@ -1,4 +1,4 @@
-import { isRefusalPayload } from '@goodboy/core/auto';
+import { AUTO_NOTED_CODE, isRefusalPayload } from '@goodboy/core/auto';
 import type { AutoOutboxRow } from '@goodboy/db';
 import type { AutoRefusal } from './state';
 
@@ -9,7 +9,11 @@ type Params = {
 export const refusalsOf = ({ rows }: Params): ReadonlyArray<AutoRefusal> =>
   rows
     .flatMap((row): ReadonlyArray<AutoRefusal> => {
-      if (row.kind !== 'refusal' || !isRefusalPayload(row.payload)) {
+      if (
+        row.kind !== 'refusal' ||
+        !isRefusalPayload(row.payload) ||
+        row.payload.code === AUTO_NOTED_CODE
+      ) {
         return [];
       }
       return [

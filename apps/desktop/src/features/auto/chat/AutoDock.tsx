@@ -7,6 +7,7 @@ import { autoTreeWordOf } from '../autoTreeWordOf';
 import { dockPlanOf } from '../dockPlanOf';
 import { planDiscardAskOf } from '../planDiscardAskOf';
 import { askBarsOf } from './askBarOf';
+import { AutoDockBreaker } from './AutoDockBreaker';
 import { AutoDockAttachments } from './AutoDockAttachments';
 import { AutoDockAsk } from './AutoDockAsk';
 import { AutoDockHold } from './AutoDockHold';
@@ -68,6 +69,7 @@ export const AutoDock = ({
       : asks.first;
   return (
     <div data-auto-dock="" data-dock-row="" className="flex min-w-0 flex-col gap-2 empty:hidden">
+      <AutoDockBreaker view={view} actions={actions} />
       {!isHoldShown ? null : (
         <AutoDockHold sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />
       )}

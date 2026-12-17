@@ -1,3 +1,3 @@
-I'm sending a scout to read the ledger-core retry policy and report what MAX_RETRIES controls and where it is read.
+I'm sending a scout to read the ledger-core retry policy and trace where that limit is used.
 
-<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"scout","mount":"m1","title":"Explain MAX_RETRIES and its readers","task":"In ledger-core, find the retry policy and explain what MAX_RETRIES does (its value, how it limits retries, any default or override). List every place it is read, with file and line. Report concisely; change nothing.","reason":"Answering needs reading code.","weight":"light"}]}<</auto>>
+<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"scout","mount":"m1","title":"Trace MAX_RETRIES in retry policy","task":"In ledger-core, find where MAX_RETRIES is defined and explain what it controls in the retry policy. List every place it is read, with file and line, and say what each reader does with it. Report only; change nothing.","reason":"Reading code to answer a question.","weight":"light"}]}<</auto>>

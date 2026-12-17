@@ -12,5 +12,5 @@ export type ChildRefusal = Readonly<{
 }>;
 
 export type ResolvedDelegateChild =
-  | Readonly<{ kind: 'ok'; input: AdmitChildInput }>
+  | Readonly<{ kind: 'ok'; input: AdmitChildInput; notes: ReadonlyArray<string> }>
   | Readonly<{ kind: 'refused'; refusal: ChildRefusal }>;

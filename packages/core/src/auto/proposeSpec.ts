@@ -12,6 +12,8 @@ export type ProposeSpecOutcome =
   | Readonly<{
       kind: 'ok';
       children: Extract<DelegateSpecOutcome, { kind: 'ok' }>['children'];
+      slots: Extract<DelegateSpecOutcome, { kind: 'ok' }>['slots'];
+      refused: Extract<DelegateSpecOutcome, { kind: 'ok' }>['refused'];
       alternatives: ReadonlyArray<ProposeAlternative>;
       isConfirmAsked: boolean;
       hash: string;

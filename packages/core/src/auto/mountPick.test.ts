@@ -75,9 +75,20 @@ describe('choosing the mount of a delegation', () => {
     ).toMatchObject({ kind: 'picked', mount: { id: 'mount-notify' }, source: 'primary' });
   });
 
-  it('refuses a reader when the tree has no usable primary mount', () => {
+  it('picks the one usable mount for a reader with no primary and says so', () => {
     expect(
       pickAutoMount({ role: 'scout', requested: null, mounts: [ledger], primaryMountId: null }),
+    ).toMatchObject({ kind: 'picked', note: expect.any(String) });
+  });
+
+  it('refuses a reader when the tree has no usable primary mount', () => {
+    expect(
+      pickAutoMount({
+        role: 'scout',
+        requested: null,
+        mounts: [ledger, mount({ id: 'mount-notify' })],
+        primaryMountId: null,
+      }),
     ).toMatchObject({ kind: 'refused', code: 'mount_missing' });
     expect(
       pickAutoMount({

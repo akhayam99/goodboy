@@ -106,6 +106,31 @@ describe('the tool flags of a role', () => {
     }
   });
 
+  it('grants every read command the matcher classifies as a read, and no mutating verb', () => {
+    for (const role of ['reviewer', 'scout', 'investigator'] as const) {
+      const { allowed } = roleToolFlagsOf({ role });
+      for (const grant of [
+        'git fetch',
+        'git rev-parse',
+        'git ls-files',
+        'git blame',
+        'gh pr checks',
+        'gh pr list',
+        'gh issue list',
+        'gh issue view',
+        'gh run view',
+        'gh repo view',
+      ]) {
+        expect(allowed, `${role} ${grant}`).toContain(`Bash(${grant}:*)`);
+      }
+      for (const verb of ['checkout', 'switch', 'stash', 'pull', 'clone']) {
+        expect(allowed).not.toContain(`Bash(git ${verb}:*)`);
+      }
+      expect(allowed).not.toContain('Bash(git config:*)');
+      expect(allowed).not.toContain('Bash(git tag:*)');
+    }
+  });
+
   it('gives the reviewer git diff and gh pr view and no write to the host', () => {
     const flags = roleToolFlagsOf({ role: 'reviewer' });
     expect(flags.tools).toEqual(['Read', 'Grep', 'Glob', 'Bash']);

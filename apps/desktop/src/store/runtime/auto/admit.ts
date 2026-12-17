@@ -70,6 +70,7 @@ export type AdmitBatchParams = Readonly<{
   batchId: AutoBatchId;
   children: ReadonlyArray<AdmitChildInput>;
   isPlanApprovalRequired: boolean;
+  extraStatements?: ReadonlyArray<Statement>;
 }>;
 
 type AdmitReceiptEntry = Readonly<{
@@ -277,6 +278,7 @@ const buildStatements = ({ params, snapshot }: BuildStatementsParams): ReadonlyA
       }),
     );
   }
+  statements.push(...(params.extraStatements ?? []));
   return statements;
 };
 

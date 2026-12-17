@@ -2,6 +2,7 @@ import {
   AUTO_WITHDRAWN_REASON,
   attachmentStateOf,
   autoBudgetOf,
+  AUTO_NOTED_CODE,
   isRefusalPayload,
   isUserPayload,
   mountNoteOf,
@@ -35,6 +36,7 @@ import { noteTextOf } from './noteTextOf';
 import { askTimesOf } from './askTimesOf';
 import { readMessagesOf } from './readMessagesOf';
 import { requestMessagesOf } from './requestMessagesOf';
+import { breakerOf } from './breakerOf';
 import { refusalsOf } from './refusalsOf';
 import { sentChangeOf } from './sentChangeOf';
 import type { AutoPendingMessage, AutoPendingRefusal, AutoTreeView } from './state';
@@ -53,7 +55,11 @@ const pendingRefusalOf = ({ tree, pending }: PendingRefusalParams): AutoPendingR
   const latest = pending
     .filter(
       (row) =>
-        row.state === 'pending' && row.kind === 'refusal' && row.generation === tree.generation,
+        row.state === 'pending' &&
+        row.kind === 'refusal' &&
+        row.generation === tree.generation &&
+        isRefusalPayload(row.payload) &&
+        row.payload.code !== AUTO_NOTED_CODE,
     )
     .sort((a, b) => b.createdAt - a.createdAt)[0];
   if (latest === undefined || !isRefusalPayload(latest.payload)) {
@@ -178,6 +184,10 @@ export const readAutoTreeViews = async ({
         artifacts,
         budget: spend === null ? null : autoBudgetOf({ spend }),
         pendingRefusal: pendingRefusalOf({ tree, pending }),
+        breaker:
+          tree.phase === 'blocked'
+            ? breakerOf({ tree, rows: await listAutoOutbox({ db, treeId: tree.id }) })
+            : null,
         refusals: refusalsOf({ rows: [...pending, ...claimed, ...accepted] }),
         hold:
           guide?.check === 'held'

@@ -21,7 +21,12 @@ export type PickMountParams = Readonly<{
 export type MountPickRefusalCode = 'mount_missing' | 'mount_ambiguous';
 
 export type MountPickOutcome =
-  | Readonly<{ kind: 'picked'; mount: PickableMount; source: 'named' | 'primary' | 'only' }>
+  | Readonly<{
+      kind: 'picked';
+      mount: PickableMount;
+      source: 'named' | 'primary' | 'only';
+      note?: string;
+    }>
   | Readonly<{
       kind: 'refused';
       code: MountPickRefusalCode;
@@ -108,6 +113,16 @@ export const pickAutoMount = ({
         mounts,
       });
     }
+    const usableMatches = matches.filter((mount) => isUsableMount({ mount }));
+    const [onlyUsable] = usableMatches;
+    if (matches.length > 1 && usableMatches.length === 1 && onlyUsable !== undefined) {
+      return {
+        kind: 'picked',
+        mount: onlyUsable,
+        source: 'named',
+        note: `more than one mount is called ${requested}; the one with a folder on disk, ${onlyUsable.id}, was used`,
+      };
+    }
     if (matches.length > 1) {
       return refuse({
         code: 'mount_ambiguous',
@@ -144,6 +159,20 @@ export const pickAutoMount = ({
     });
   }
   const primary = mounts.find((mount) => mount.id === primaryMountId);
+  const usableForRead = mounts.filter((mount) => isUsableMount({ mount }));
+  const [onlyForRead] = usableForRead;
+  if (
+    (primary === undefined || !isUsableMount({ mount: primary })) &&
+    usableForRead.length === 1 &&
+    onlyForRead !== undefined
+  ) {
+    return {
+      kind: 'picked',
+      mount: onlyForRead,
+      source: 'only',
+      note: `no main folder was set for this read; the only usable mount, ${onlyForRead.id}, was used`,
+    };
+  }
   if (primary === undefined || !isUsableMount({ mount: primary })) {
     return refuse({
       code: 'mount_missing',

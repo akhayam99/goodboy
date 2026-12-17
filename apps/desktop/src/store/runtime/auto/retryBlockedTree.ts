@@ -83,6 +83,11 @@ export const retryBlockedTree = async ({
       abortCode: ABORT_PHASE,
     }),
     {
+      sql: `UPDATE auto_outbox SET payload_json = json_set(payload_json, '$.isAcknowledged', json('true'))
+        WHERE tree_id = ? AND state = 'pending' AND kind = 'refusal'`,
+      params: [treeId],
+    },
+    {
       sql: `UPDATE auto_outbox SET payload_json = json_remove(payload_json, '$.isOverWindow')
         WHERE tree_id = ? AND state = 'pending'
           AND json_extract(payload_json, '$.isOverWindow') IS NOT NULL`,

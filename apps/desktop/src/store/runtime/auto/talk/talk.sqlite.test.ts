@@ -141,7 +141,7 @@ describe('Auto continues a child with new instructions', () => {
     expect(refused).toMatchObject({ isOk: false, code: 'task_rebrief_limit' });
   });
 
-  it('counts the continues of one delegate block together toward the re-brief cap', async () => {
+  it('sends two continues of one task in one block to the latest agent and reports the second', async () => {
     const world = await settledScout();
     const chain = [await onlyDelegation(world)];
     for (let round = 0; round < AUTO_TREE_LIMITS.rebriefsPerTask - 1; round += 1) {
@@ -183,8 +183,11 @@ describe('Auto continues a child with new instructions', () => {
       },
     });
 
-    expect(refused).toMatchObject({ isOk: false, code: 'task_rebrief_limit' });
-    expect(await delegationsOf(world)).toHaveLength(chain.length);
+    expect(refused).toMatchObject({
+      isOk: true,
+      data: { notStarted: [{ slot: 1, code: 'retry_unavailable' }] },
+    });
+    expect(await delegationsOf(world)).toHaveLength(chain.length + 1);
   });
 
   it('drops a role on a continue and keeps the role of the agent', async () => {

@@ -5,6 +5,7 @@ import {
   AUTO_ROLE_WHEN,
   AUTO_WRITER_ROLES,
   isAutoWriterRole,
+  nearestAutoDelegationRole,
   parseAutoDelegationRole,
 } from './roles';
 
@@ -95,5 +96,17 @@ describe('parseAutoDelegationRole', () => {
     expect(parseAutoDelegationRole({ role: 'emperor' })).toBeNull();
 
     warn.mockRestore();
+  });
+});
+
+describe('nearestAutoDelegationRole', () => {
+  it('maps a known alias', () => {
+    expect(nearestAutoDelegationRole({ role: 'Developer' })).toBe('implementer');
+  });
+
+  it('answers null for a word that only exists on Object.prototype', () => {
+    for (const role of ['constructor', 'hasOwnProperty', 'valueOf', '__proto__']) {
+      expect(nearestAutoDelegationRole({ role })).toBeNull();
+    }
   });
 });

@@ -1,4 +1,11 @@
-import { isRefusalPayload, isResultsPayload, storedUserOriginOf } from '@goodboy/core/auto';
+import {
+  autoRefusalUserReason,
+  autoRefusedBlockText,
+  isRefusalPayload,
+  isResultsPayload,
+  refusalStreakOf,
+  storedUserOriginOf,
+} from '@goodboy/core/auto';
 import {
   getAutoTree,
   listAutoDelegations,
@@ -192,23 +199,42 @@ const settleOnce = async ({
     open.length > 0
       ? await deliveredRefusalsOf({ ctx, treeId: tree.id, generation: tree.generation })
       : [];
+  const streak =
+    isRefused && open.length === 0 && !pending.some((row) => row.kind === 'user')
+      ? refusalStreakOf({
+          rows: await listAutoOutbox({ db: ctx.db, treeId: tree.id }),
+          generation: tree.generation,
+        })
+      : null;
+  const breakerReason =
+    streak?.isBroken === true
+      ? autoRefusedBlockText({
+          reason: [
+            ...new Set(
+              streak.refusals.map((payload) => autoRefusalUserReason({ code: payload.code })),
+            ),
+          ].join('; '),
+        })
+      : null;
   const phase = isYield
     ? ('delegating' as const)
-    : closedPhaseOf({
-        phase: nextPhaseOf({
-          pendingCount: pending.length,
-          wakingCount: pending.filter(
-            (row) =>
-              row.kind !== 'refusal' ||
-              (isStartRefused &&
-                isRefusalOfRun({ row, runId: ended.runId }) &&
-                !isRepeatedRefusal({ row, delivered: deliveredRefusals })),
-          ).length,
-          openCount: open.length,
-          hasDelegations: all.length > 0,
-        }),
-        isClosing,
-      });
+    : breakerReason !== null
+      ? ('blocked' as const)
+      : closedPhaseOf({
+          phase: nextPhaseOf({
+            pendingCount: pending.length,
+            wakingCount: pending.filter(
+              (row) =>
+                row.kind !== 'refusal' ||
+                (isStartRefused &&
+                  isRefusalOfRun({ row, runId: ended.runId }) &&
+                  !isRepeatedRefusal({ row, delivered: deliveredRefusals })),
+            ).length,
+            openCount: open.length,
+            hasDelegations: all.length > 0,
+          }),
+          isClosing,
+        });
   const isPermissionWake =
     accepted.length > 0 &&
     accepted.every((row) => {
@@ -233,6 +259,7 @@ const settleOnce = async ({
       activeRunId: null,
       activeDeliveryId: null,
       noProgressStreak: hasProgress ? 0 : tree.noProgressStreak + 1,
+      ...(breakerReason === null ? {} : { blockedReason: breakerReason }),
     },
   });
   if (applied.kind === 'applied') {

@@ -6,7 +6,7 @@ import {
   autoRefusedBlockText,
   autoRemainingForGates,
   isAutoBudgetBlock,
-  isAutoMountedCode,
+  isAutoNoteCode,
   isRefusalPayload,
   isResultsPayload,
   isUserPayload,
@@ -37,6 +37,7 @@ import { formatError } from '@goodboy/ui';
 import { deliveryPartsOf } from './branchFacts/deliveryPartsOf';
 import type { OwnTurns } from './createOwnTurns';
 import { chooseDeliveryRows } from './deliveryRows';
+import { refusalGateOf } from './refusals/refusalGateOf';
 import type { AutoTurnEnded, TurnStartOutcome } from './ports';
 import { userOnceAllowsOf } from '../../slices/permissions/userOnceAllowsOf';
 import { userImagesOf } from './userImagesOf';
@@ -97,7 +98,7 @@ const blockReasonOf = ({ gate, primary }: BlockReasonParams): string => {
   if (
     gate !== 'limit_no_progress' ||
     !isRefusalPayload(primary.payload) ||
-    isAutoMountedCode({ code: primary.payload.code })
+    isAutoNoteCode({ code: primary.payload.code })
   ) {
     return AUTO_BLOCK_TEXT[gate];
   }
@@ -327,6 +328,10 @@ export const deliverNext = async ({
     !isAnswerRow({ row: primary })
   ) {
     console.warn(`[auto] tree ${treeId} waited with no running agent, delivering a user message`);
+  }
+  const refusalBlock = await refusalGateOf({ ctx, tree, rows });
+  if (refusalBlock !== null) {
+    return blockTree({ ctx, tree, reason: refusalBlock });
   }
   const spend = await readAutoTreeSpend({ db: ctx.db, treeId });
   const gate = turnGate({

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isRecord } from '@goodboy/types/helpers';
 import {
   getAutoArtifact,
   insertAutoOutbox,
@@ -150,6 +151,11 @@ const writerOf = async ({
   });
 };
 
+const adviceOf = ({ data }: { readonly data?: unknown }): string => {
+  const lines = isRecord(data) ? data['changedByTheApp'] : null;
+  return Array.isArray(lines) ? lines.join('\n') : '';
+};
+
 const rolesOf = async ({ state }: { readonly state: State }) =>
   (await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).map((row) => row.role);
 
@@ -168,16 +174,17 @@ const reviewedAfterBigWriter = async ({ state }: { readonly state: State }) => {
 };
 
 describe('a reviewer the Lead asks for', () => {
-  it('is refused on a small diff, tells the Lead the floor and starts nothing', async () => {
+  it('is started on a small diff and tells the Lead the floor', async () => {
     const state = await setup();
     await writerOf({ state, requestId: 'request-small', lines: 40 });
 
     const outcome = await askReview({ state, requestId: 'request-review' });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'review_small' });
-    expect(outcome.error).toContain('40 changed lines');
-    expect(outcome.error).toContain('200 changed lines');
-    expect(await rolesOf({ state })).toEqual(['implementer']);
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(adviceOf(outcome)).toContain('A review starts past');
+    expect(adviceOf(outcome)).toContain('40 changed lines');
+    expect(adviceOf(outcome)).toContain('200 changed lines');
+    expect(await rolesOf({ state })).toEqual(['implementer', 'reviewer']);
   });
 
   it('is admitted past 200 changed lines', async () => {
@@ -220,8 +227,9 @@ describe('a reviewer the Lead asks for', () => {
 
     const outcome = await askReview({ state, requestId: 'request-review-2' });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'review_small' });
-    expect(outcome.error).toContain('10 changed lines');
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(adviceOf(outcome)).toContain('A review starts past');
+    expect(adviceOf(outcome)).toContain('10 changed lines');
   });
 
   it('is admitted while another writer still works, never on a partial count', async () => {
@@ -287,14 +295,10 @@ describe('a reviewer the Lead asks for', () => {
 });
 
 describe('a reviewer the Lead already started', () => {
-  it('is retried without the check, while a fresh one is refused', async () => {
+  it('is retried without the check', async () => {
     const state = await setup();
     const reviewerId = await reviewedAfterBigWriter({ state });
 
-    expect(await askReview({ state, requestId: 'request-fresh' })).toMatchObject({
-      isOk: false,
-      code: 'review_small',
-    });
     const retried = await delegate({
       state,
       spec: { children: [{ retryOf: reviewerId, reason: 'the report was cut' }] },
@@ -302,6 +306,17 @@ describe('a reviewer the Lead already started', () => {
     });
 
     expect(retried).toMatchObject({ isOk: true });
+    expect(adviceOf(retried)).toBe('');
+  });
+
+  it('starts a fresh one on a small change with the advice', async () => {
+    const state = await setup();
+    await reviewedAfterBigWriter({ state });
+
+    const fresh = await askReview({ state, requestId: 'request-fresh' });
+
+    expect(fresh).toMatchObject({ isOk: true });
+    expect(adviceOf(fresh)).toContain('A review starts past');
   });
 
   it('is continued with new words without the check', async () => {
@@ -432,7 +447,8 @@ describe('a reviewer the user asked for', () => {
       requestId: 'request-review',
     });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'review_small' });
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(adviceOf(outcome)).toContain('A review starts past');
   });
 
   it('keeps the floor when the user asked but the Lead did not say so', async () => {
@@ -442,7 +458,8 @@ describe('a reviewer the user asked for', () => {
 
     const outcome = await askReview({ state, requestId: 'request-review' });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'review_small' });
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(adviceOf(outcome)).toContain('A review starts past');
   });
 
   it('passes a small diff when the user named the model, and asks for exactly that model', async () => {
@@ -477,7 +494,8 @@ describe('a reviewer the user asked for', () => {
       requestId: 'request-review',
     });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'review_small' });
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(adviceOf(outcome)).toContain('A review starts past');
   });
 });
 
@@ -509,8 +527,9 @@ describe('a reviewer whose brief names a pull request or a branch', () => {
       requestId: 'request-review',
     });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'review_small' });
-    expect(outcome.error).toContain('pull request or branch you named is 30 changed lines');
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(adviceOf(outcome)).toContain('A review starts past');
+    expect(adviceOf(outcome)).toContain('pull request or branch you named is 30 changed lines');
   });
 
   it('measures the branch the brief names', async () => {
@@ -551,11 +570,11 @@ describe('the refusal of a small review', () => {
 
     const outcome = await askReview({ state, requestId: 'request-review' });
 
-    expect(outcome.error).toContain('"userAsked":true');
-    expect(outcome.error).toContain('tell them no review started');
-    expect(outcome.error).toContain('a scout reads and reports');
-    expect(outcome.error).not.toContain('Finish without one');
-    expect(outcome.error).not.toMatch(SELF_SERVICE);
+    expect(adviceOf(outcome)).toContain('"userAsked":true');
+    expect(adviceOf(outcome)).toContain('was started anyway');
+    expect(adviceOf(outcome)).toContain('a scout reads and reports');
+    expect(adviceOf(outcome)).not.toContain('Finish without one');
+    expect(adviceOf(outcome)).not.toMatch(SELF_SERVICE);
   });
 
   it('keeps the generic refusal text clear of do-it-yourself advice', () => {
@@ -629,6 +648,7 @@ describe('the floor on a named pull request while work is still going', () => {
       requestId: 'request-r',
     });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'review_small' });
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(adviceOf(outcome)).toContain('A review starts past');
   });
 });

@@ -1,5 +1,10 @@
 import { MODEL_CATALOGS } from '@goodboy/core/providers';
-import { AUTO_STALE_DECIDE_TEXT, autoBudgetOf, autoTreeSpendOf } from '@goodboy/core/auto';
+import {
+  AUTO_STALE_DECIDE_TEXT,
+  autoBudgetOf,
+  autoRefusedBlockText,
+  autoTreeSpendOf,
+} from '@goodboy/core/auto';
 import type { AutoArtifactLedgerRow, AutoDelegation, AutoPhase } from '@goodboy/db';
 import {
   brandId,
@@ -73,6 +78,7 @@ export type AutoSceneState =
   | 'doneRestarted'
   | 'nocap'
   | 'blocked'
+  | 'breaker'
   | 'queued'
   | 'bothQueues'
   | 'notDelivered'
@@ -896,6 +902,29 @@ export const autoSceneOf = ({ state }: SceneParams): AutoSceneData => {
           tree: { ...asked.view.tree, phase: 'blocked', blockedReason: AUTO_STALE_DECIDE_TEXT },
         },
         events: asked.events.slice(0, 1),
+      };
+    }
+    case 'breaker': {
+      const refused = autoSceneOf({ state: 'refused' });
+      return {
+        ...refused,
+        view: {
+          ...refused.view,
+          pendingRefusal: null,
+          tree: {
+            ...refused.view.tree,
+            phase: 'blocked',
+            blockedReason: autoRefusedBlockText({
+              reason: 'it named a role that does not exist',
+            }),
+          },
+          breaker: {
+            reasons: [
+              'it named a role that does not exist',
+              "it didn't say which folder, or that folder isn't usable",
+            ],
+          },
+        },
       };
     }
     case 'nocap': {

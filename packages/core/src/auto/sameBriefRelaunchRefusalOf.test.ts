@@ -33,7 +33,7 @@ describe('a relaunch of the same role on the same brief', () => {
     });
     expect(refused).toContain('the planner role already ran this same brief 2 times');
     expect(refused).toContain('Change the brief to what this role can do');
-    expect(refused).toContain('Nothing was started');
+    expect(refused).toContain('It was started anyway');
   });
 
   it('lets a changed brief, another role or a finished run through', () => {

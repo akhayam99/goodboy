@@ -15,7 +15,7 @@ import {
   type UserFacts,
   type UserPayload,
 } from './outboxPayload';
-import { isAutoMountedCode } from './refusals';
+import { AUTO_NOTED_CODE, isAutoMountedCode, isAutoNoteCode } from './refusals';
 import {
   renderDelegationResult,
   renderPartialResult,
@@ -185,14 +185,39 @@ const refusalsBlock = ({ payloads }: RefusalsBlockParams): string | null => {
     return null;
   }
   const done = payloads.filter((payload) => isAutoMountedCode({ code: payload.code }));
-  const refused = payloads.filter((payload) => !isAutoMountedCode({ code: payload.code }));
+  const noted = payloads.filter((payload) => payload.code === AUTO_NOTED_CODE);
+  const partial = payloads.filter(
+    (payload) => !isAutoNoteCode({ code: payload.code }) && payload.isPartial === true,
+  );
+  const refused = payloads.filter(
+    (payload) => !isAutoNoteCode({ code: payload.code }) && payload.isPartial !== true,
+  );
   const doneLines = done.flatMap((payload) => payload.text.split('\n').map((line) => `- ${line}`));
+  const noteLines = noted.flatMap((payload) => payload.text.split('\n').map((line) => `- ${line}`));
+  const partialLines = partial.flatMap((payload) => [
+    `- your ${payload.action} block started, except these children (${payload.code}):`,
+    ...payload.text.split('\n').map((line) => `  ${line}`),
+  ]);
   const lines = refused.flatMap((payload) => [
     `- your ${payload.action} block was not started (${payload.code}):`,
     ...payload.text.split('\n').map((line) => `  ${line}`),
   ]);
   return [
     ...(doneLines.length === 0 ? [] : ['DONE', ...doneLines]),
+    ...(noteLines.length === 0
+      ? []
+      : [
+          'CHANGED BY THE APP, STARTED ANYWAY',
+          ...noteLines,
+          'These were started as written above. Do not send them again. Where a line is advice, follow it in your next block.',
+        ]),
+    ...(partialLines.length === 0
+      ? []
+      : [
+          'PARTLY STARTED',
+          ...partialLines,
+          'Every other child of these blocks was started. Do not send those again. Choose again only for the children listed here.',
+        ]),
     ...(lines.length === 0
       ? []
       : [

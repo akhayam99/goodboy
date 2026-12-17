@@ -220,9 +220,10 @@ started, so a second small change in the same conversation ends the run too.
 Results of another agent that still wait for the Lead stop it as well: the
 Lead hears them first. A Lead that writes `solo`
 changes nothing. A block that puts a Planner or a Reviewer beside a light writer,
-or a second Planner beside the first in the same block, is refused
-`crew_too_big` (`floorRefusalsOf`); the floor reads one block, never a later
-one, a replay or a propose block.
+or a second Planner beside the first in the same block, starts anyway and the
+Lead is told it was more agents than the work needs (`crew_too_big`,
+`floorRefusalsOf`, [advice](auto/blocks.md#what-the-app-changes)); the floor reads one
+block, never a later one, a replay or a propose block.
 No level forces a Planner: the Lead writes its own plan for work with ordered
 parts, two repos or two writers, and a Planner is only for a deep plan the user
 asks for. When that agent completes,
@@ -240,7 +241,8 @@ never waits for a plan.
 
 A Reviewer is read only, and a review costs about three times the change it
 reviews, so the app starts one only when it pays. `resolveDelegateChild`
-refuses a new Reviewer `review_small` when `reviewWorkOf`
+tells the Lead a new Reviewer is optional (`review_small`, advice: the Reviewer
+still starts) when `reviewWorkOf`
 (`packages/core/src/auto/reviewGate.ts`) finds, in the writers that settled after
 the last Reviewer of the conversation, at most `AUTO_REVIEW_FLOOR_LINES` (200)
 changed lines, no protected file (`PROTECTED_FILE_PATTERNS`) and no force push.
@@ -249,8 +251,8 @@ unknown, and the Reviewer starts, when a writer is still unsettled, when the
 same delegate block starts a writer, when a settled writer has no line count or
 no writer settled since the last Reviewer. A Reviewer that failed, was stopped, was blocked or timed out
 does not count as a review. A revise, a retry
-and a continue of a Reviewer are never refused. The refusal tells the Lead to
-finish without a review and to say what it checked. A force push counts only once
+and a continue of a Reviewer never get the advice. The advice tells the Lead a
+review of this size is optional and to say what it checked. A force push counts only once
 its writer exists, so a Reviewer asked before it is judged on the lines alone.
 
 ### The Lead's own plan

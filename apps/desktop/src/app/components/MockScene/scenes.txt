@@ -930,6 +930,8 @@ u50-activity-dark
 u50-branch-rows-light
 u53-agent-lead-pick
 u53-agent-moved-pick
+u5b-lead-breaker
+u5b-lead-breaker-light
 u86-topbar-providers
 update-card
 update-confirm

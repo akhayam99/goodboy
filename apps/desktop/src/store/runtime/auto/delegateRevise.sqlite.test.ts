@@ -135,14 +135,14 @@ describe('delegating a revise of an artifact the tree already has', () => {
     });
   });
 
-  it('tells Auto the latest version when the one it names is stale', async () => {
+  it('applies a revise to the latest version when the one Auto names is stale, and says so', async () => {
     const state = await setup();
     const outcome = await run(
       state,
       reviseCommand({ revises: { artifactId: 'plan-1', expectedRevision: 4 } }),
     );
-    expect(outcome).toMatchObject({ isOk: false, code: 'stale_revision' });
-    expect(outcome.error).toContain('latest version 1');
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(JSON.stringify(outcome)).toContain('was at version 1, not 4');
   });
 
   it('refuses a revise sent to another role than the producer', async () => {

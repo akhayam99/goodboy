@@ -147,7 +147,32 @@ const isNegatedMention = ({ text, at }: NegatedParams): boolean => {
 const GIT_FOLDER = String.raw`git[ \t]+(?:-c[ \t]+\S+[ \t]+)?`;
 const READ_GIT_RE = new RegExp(`^${GIT_FOLDER}(?:${AUTO_READ_GIT_VERBS.join('|')})\\b`);
 const PUSH_GIT_RE = new RegExp(`^${GIT_FOLDER}push\\b`);
-const OTHER_GIT_RE = new RegExp(`^${GIT_FOLDER}[a-z]`);
+const NEED_READ_GIT_VERBS: ReadonlyArray<string> = [
+  'fetch',
+  'rev-parse',
+  'rev-list',
+  'ls-files',
+  'ls-tree',
+  'blame',
+  'grep',
+  'describe',
+  'cat-file',
+  'shortlog',
+  'reflog',
+  'remote',
+  'config',
+  'tag',
+  'worktree',
+  'checkout',
+  'switch',
+  'pull',
+  'stash',
+  'clone',
+];
+const NEED_READ_GIT_RE = new RegExp(`^${GIT_FOLDER}(?:${NEED_READ_GIT_VERBS.join('|')})\\b`);
+const OTHER_GIT_RE = new RegExp(
+  `^${GIT_FOLDER}(?:commit|add|rm|mv|reset|rebase|cherry-pick|revert|am|apply|restore)\\b`,
+);
 const MERGE_HOST_RE = /^gh[ \t]+(?:pr[ \t]+merge\b|api\b[^\n]*\/merge\b)/;
 const API_WRITE_RE =
   /^gh[ \t]+api\b[^\n]*(?:[ \t](?:-f|--field|--raw-field|--input)|[ \t](?:-x|--method)[ \t=]*(?!get\b)[a-z]|[ \t]graphql\b)/;
@@ -157,8 +182,9 @@ const DELETE_REMOTE_RE =
   /^git[ \t]+(?:-c[ \t]+\S+[ \t]+)?push\b[^\n]*(?:[ \t](?:--delete|-d)\b|[ \t]:[\w./-]+)|^gh[ \t]+api\b[^\n]*(?:-x|--method)[ \t=]*delete\b/;
 const CLOSE_HOST_RE = /^gh[ \t]+pr[ \t]+close\b/;
 const WRITE_HOST_RE =
-  /^gh[ \t]+(?:pr[ \t]+(?:create|edit|comment|review|close|reopen|ready)\b|issue[ \t]+[a-z]+\b)/;
-const READ_HOST_RE = /^gh[ \t]+(?:pr[ \t]+(?:view|diff)\b|api\b)/;
+  /^gh[ \t]+(?:pr[ \t]+(?:create|edit|comment|review)\b|issue[ \t]+(?:create|edit|comment|close|reopen|delete|transfer|lock|unlock|pin|unpin)\b)/;
+const READ_HOST_RE =
+  /^gh[ \t]+(?:pr[ \t]+(?:view|diff|list|status|checks)\b|issue[ \t]+(?:view|list|status)\b|run[ \t]+(?:view|list|watch)\b|repo[ \t]+view\b|api\b)/;
 
 type CapabilityRule = {
   readonly re: RegExp;
@@ -174,6 +200,7 @@ const HOST_AND_GIT_RULES: ReadonlyArray<CapabilityRule> = [
   { re: API_WRITE_RE, capability: 'writeToHost' },
   { re: PUSH_GIT_RE, capability: 'pushBranch' },
   { re: READ_GIT_RE, capability: 'readCommands' },
+  { re: NEED_READ_GIT_RE, capability: 'readCommands' },
   { re: READ_HOST_RE, capability: 'readCommands' },
   { re: OTHER_GIT_RE, capability: 'commit' },
 ];
