@@ -1,4 +1,5 @@
 import type { AutoOutcome } from '@goodboy/db';
+import { canonicalizeMarkers } from '../context/canonicalizeMarkers';
 import type { ResultCheck, ResultChecksRun } from './result';
 
 export const OUTCOME_MAX_CHARS = 100;
@@ -119,7 +120,8 @@ const scanOutcome = ({ text }: TextParams): OutcomeScan => {
   return { blocks, strays, openTailAt: open === null ? null : open.start };
 };
 
-export const parseOutcomeLine = ({ text }: TextParams): string | null => {
+export const parseOutcomeLine = ({ text: rawText }: TextParams): string | null => {
+  const text = canonicalizeMarkers({ text: rawText });
   let found: string | null = null;
   for (const block of scanOutcome({ text }).blocks) {
     const body = capOutcomeText({ text: block.body });
@@ -130,7 +132,8 @@ export const parseOutcomeLine = ({ text }: TextParams): string | null => {
   return found;
 };
 
-export const textAfterOutcomeLine = ({ text }: TextParams): string | null => {
+export const textAfterOutcomeLine = ({ text: rawText }: TextParams): string | null => {
+  const text = canonicalizeMarkers({ text: rawText });
   let end: number | null = null;
   for (const block of scanOutcome({ text }).blocks) {
     if (capOutcomeText({ text: block.body }) !== '') {
@@ -140,7 +143,8 @@ export const textAfterOutcomeLine = ({ text }: TextParams): string | null => {
   return end === null ? null : text.slice(end);
 };
 
-export const stripOutcomeLine = ({ text }: TextParams): string => {
+export const stripOutcomeLine = ({ text: rawText }: TextParams): string => {
+  const text = canonicalizeMarkers({ text: rawText });
   const { blocks, strays, openTailAt } = scanOutcome({ text });
   const cuts = [...blocks, ...strays].sort((a, b) => a.start - b.start);
   const parts: string[] = [];

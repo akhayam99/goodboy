@@ -1,3 +1,4 @@
+import { canonicalizeMarkers } from '../context/canonicalizeMarkers';
 import { scanArtifactBlocks, type ArtifactBlock, type ArtifactBlockSpan } from './grammar';
 
 const FENCE_LINE_RE = /^(?:`{3,}|~{3,})[ \t]*([A-Za-z0-9_-]*)[ \t]*$/;
@@ -88,7 +89,8 @@ const toBlock = (text: string, span: ArtifactBlockSpan): ArtifactBlock => {
 const blocksOf = (text: string): ReadonlyArray<ArtifactBlock> =>
   scanArtifactBlocks({ text }).spans.map((span) => toBlock(text, span));
 
-export const locateArtifactBlocks = (text: string): ReadonlyArray<ArtifactBlock> => {
+export const locateArtifactBlocks = (rawText: string): ReadonlyArray<ArtifactBlock> => {
+  const text = canonicalizeMarkers({ text: rawText });
   const blocks = blocksOf(text);
   if (blocks.length > 0) {
     return blocks;

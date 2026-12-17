@@ -1,3 +1,4 @@
+import { canonicalizeMarkers } from '../context/canonicalizeMarkers';
 import { isReviewThreadId } from '../context/marker-parsing';
 import { sha256Hex } from '../slug/sha256';
 import { isHostBranchName } from './isHostBranchName';
@@ -68,7 +69,8 @@ type ReadParams = TextParams & {
   readonly max: number;
 };
 
-const readHostActions = ({ text, max }: ReadParams): ReadonlyArray<HostAction> => {
+const readHostActions = ({ text: rawText, max }: ReadParams): ReadonlyArray<HostAction> => {
+  const text = canonicalizeMarkers({ text: rawText });
   const actions: HostAction[] = [];
   const unclosed = new Set<string>();
   let cursor = 0;
