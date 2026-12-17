@@ -36,7 +36,6 @@ const ACTIONS: ColumnActions = {
   openNewChat: noop,
   openConnections: noop,
   openCalendar: noop,
-  openVoice: noop,
   openImpact: noop,
   openSettings: noop,
   openChangelog: noop,

@@ -98,7 +98,7 @@ it keeps only its foot ([shell.md](shell.md#the-sidebar-foot)).
 1. **The workspace head** (`WorkspaceIdentityRow`): the tile with the name beside
    it. ⌘O or a click opens a dialog right of the sidebar (`SHELL_RAIL_POPOVER`)
    with Home, Workflows and Impact, then the switcher; ⌘1 to ⌘9 switch without it.
-2. **The places** (Places section): Board (⌘⇧H), Tasks, Chat, Calendar and Voice,
+2. **The places** (Places section): Board (⌘⇧H), Tasks, Chat, Calendar and Accounts,
    one row each, the same gap, never a line. Each place declares its `group` and its
    `meaning` in `destinations.ts`; `RAIL_ORDER` there fixes the order and
    `ShellLeft/columnDoors.ts` reads it. There is no New row: New session is in the

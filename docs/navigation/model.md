@@ -78,8 +78,8 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
   numbers the shortcuts: `place.1` to `place.9` (⌃1 to ⌃9) empty the main cell for Home, open the Board, Tasks,
   Chat, Calendar, Workflows, Impact, Accounts and Settings, through
   `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Voice and Help
-  have no number: `CHORD_PLACE_ORDER` skips Voice, which you reach by holding ⌥ Space
-  (`voice.talk`) anywhere in the app. In the Terminal panel the same keys pick a terminal tab first, and fall
+  have no number: `CHORD_PLACE_ORDER` skips Voice, which has no column door and opens from ⌘K or the Go menu;
+  hold ⌥ Space (`voice.talk`) to talk anywhere in the app. In the Terminal panel the same keys pick a terminal tab first, and fall
   through to the place when no tab has that number. `destinations.test.ts` checks
   every place has all three, Voice excepted for the chord.
 - Board answers to Sessions in the palette, its page titled Board. Each session page
@@ -128,7 +128,7 @@ B gets no second copy.
   session or Board they were opened in
   ([surfaces.md](surfaces.md#the-dock-keeps-its-panels)).
 - **A door replaces, a link stacks.** A door names a studio: a column door (Tasks,
-  Chat, Calendar, Voice, Accounts, Workflows, Impact, Ports, Settings), the Goodboy line, the
+  Chat, Calendar, Accounts, Workflows, Impact, Ports, Settings), the Goodboy line, the
   foot of the bell list, a ⌘K Go to row, the spend chip. A door over an open studio
   replaces it in the same entry (`navigate({ studio, mode: 'replace' })`), so five doors leave one entry. A
   link inside a studio's content (a notification opening Settings, a card opening
