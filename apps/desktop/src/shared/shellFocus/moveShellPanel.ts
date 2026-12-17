@@ -1,6 +1,7 @@
 import type { DockGridMove } from '@goodboy/ui';
 import { useAppStore } from '../../store';
 import { focusPanelHead } from './focusPanelHead';
+import { terminalPanelKeyFrom } from '../../store/slices/drawer/terminalPanels/terminalPanelEntryOf';
 import { toolKindOf } from './toolKindOf';
 
 type Params = DockGridMove;
@@ -11,8 +12,8 @@ export const moveShellPanel = ({
   target,
   isKeyboard = false,
 }: Params): Promise<boolean> => {
-  const kind = toolKindOf({ key });
-  if (kind === undefined) {
+  const kind = toolKindOf({ key }) ?? terminalPanelKeyFrom({ key });
+  if (kind == null) {
     return Promise.resolve(false);
   }
   const state = useAppStore.getState();

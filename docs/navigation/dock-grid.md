@@ -9,7 +9,13 @@ two (`DOCK_GRID_CAP` in `packages/ui`, the solver's cap), the order of use, and 
 focus (the page, the detail or one tool).
 
 - The tools are Terminal, Browser, Monitor, Scripts and Ask (`WORKSPACE_TOOL_KINDS`),
-  so all five fit; one panel per kind, so a second Terminal takes the first's place.
+  so all five fit; one panel per kind, except the Terminal, which has up to three panels, each
+  a group of shells (see Terminal panels below).
+- One place per tool: a dock column, the foot (`bottom`) or the stage (`stage`, at most two
+  keys, Terminal panels and Browser only). The grid stays the only owner of which tools are open; a
+  tool on the stage keeps its panel in `columns`, leaves the dock layout (`layoutOf`) and is
+  drawn by `StageSurfaces` ([session-rail.md](session-rail.md#several-sessions-on-one-screen)).
+  Closing the tool removes it from `stage` too, and an older build reads it as a dock column.
 - A column-kind tool (Terminal, Browser) opens in a new column next to the rail; a
   row-kind tool (Monitor, Scripts, Ask) stacks in one shared column, taking a new
   column when it is full. With every column full a tool opens under the column with
@@ -23,6 +29,57 @@ focus (the page, the detail or one tool).
 - Archiving or deleting a session removes its tools, and `clearDrawer` empties the
   grid with the slot. `panelsOf` hands the frame the dock, the detail, the columns and
   the focus.
+
+## Terminal panels
+
+The first Terminal panel is the grid's `terminal` entry, so every saved row and every toggle keeps
+working. Two more panels, keyed `terminal:2` and `terminal:3` (`TERMINAL_PANEL_KEYS`), hold the
+shells that were split off. `drawerGrid.terminals` maps each open panel key to its shells in
+order, the side it was split to (`right` or `down`) and its place in the dock (`at`: column, row and
+whether the column is its own); a width is saved under the panel's key in `drawerGrid.widths`.
+
+- A shell no panel lists belongs to the first panel (`terminalPanelKeyOf`), so a new shell shows
+  where it always did.
+- `splitTerminalShell` makes the next free panel with one shell, `joinTerminalShell` moves a shell
+  into a panel at an index and drops the panel it left empty, `closeTerminalPanel` moves the shells
+  of a closed panel to the first one and kills none. Each names its workspace and its session, writes
+  the row first and changes the grid only after the write succeeds. A split and a join are undone
+  with ⌘Z; a fourth panel, a split of the only shell of a panel and a join into a panel that is not
+  open change nothing.
+- Each panel names itself `Terminal`, `Terminal 2` or `Terminal 3` (`terminalPanelNameOf`), so no two
+  landmarks repeat, and each has its own New terminal button. A panel shows its own shell: with two
+  panels the first no longer follows the shell the second made active (`useTerminalPanel`). A lone
+  panel keeps the order saved in `terminals`.
+- An extra panel can be a guest of the stage and the saved `stage` keeps its key after a reload.
+  Closing it, or joining its last shell elsewhere, drops the key and its stage leaf in the same
+  operation (`retireStageTools`); ⌘Z brings both back.
+- The Terminal button closes the newest extra panel first, then the Terminal. Closing the first panel
+  closes the Terminal and forgets the map; the shells wait, as they always did.
+- The extra panels are stored beside `columns`, never in it: an older build reads the row as one
+  Terminal, ignores `terminals` and the extra widths, and keeps the first panel. The row stays at
+  version 3. Splitting is a one-way door in practice, because the older build saves the row
+  again without the extra panels.
+
+- The extra panels are dock cells with their own strip. `terminalLayoutOf` puts each one in the dock
+  layout by its `at` (a panel saved with only a side lands right of or under the first Terminal), and
+  `terminalPanelsAfterLayout` reads the places back from a layout, so a move writes every `at` at
+  once. They drag, lift by keyboard and move like any cell (`gridAfterDockMove`, undone with ⌘Z),
+  sit in the F6 ring right after the first Terminal, and can be a guest of the stage under their own
+  key, which takes them out of the dock. They never join a tab group or the bottom strip: the cell is
+  marked `canGroup: false` and the dock draws no merge or bottom target for it. A panel stays a cell
+  when the first Terminal is a tab or at the bottom.
+- `terminalPanelView` (not saved) holds the shell shown and the panel focused per key, so a tab click
+  writes no row. `terminalPanelsOf` takes the visible shell order (`known`), so an index in a join
+  matches the strip.
+- A shell tab drags: along its strip it reorders with an insert line; out of the head by more than 12 px
+  it tears, and the right and bottom edges of the cell it leaves split a new panel beside or under that
+  cell; over another strip it joins. The landing is the rect the dock solves for the new panel
+  (`terminalSplitLayoutOf`, the same layout the split writes, measured by `dockLandingProbe`), and
+  after 80 ms the panels it covers make room (`useDockPaneRoom`). An edge whose panel would not fit,
+  a fourth panel, or the only shell of a panel is not offered. The chip at the pointer says the result
+  (`@goodboy/ui/drop-marks`). Shift+Enter lifts a tab, the arrows choose a target, Enter drops, Esc
+  cancels. The shell menu and the palette split too (`Split shell right`, `Split shell down`). Every
+  panel has a New button; on an extra panel the new shell joins that panel (`openShellInPanel`).
 
 ## The frame draws the whole grid
 
@@ -58,9 +115,11 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
 - With two panels or more the focused one draws a `focus-ring` border. A click or a
   focus inside a panel or the page names it (`focusShellPanel`, writing only on a
   change).
-- F6 and ⇧F6 (`panel.focusNext`, `panel.focusPrevious`) walk page, detail, then the
-  tools column by column, top to bottom, moving the keyboard in (`stepPanelFocus`,
-  `panelFocusRingOf`).
+- F6 and ⇧F6 (`panel.focusNext`, `panel.focusPrevious`) walk page, a tool staged
+  between the sessions, detail, then the tools column by column, top to bottom, moving
+  the keyboard in (`stepPanelFocus`, `panelFocusRingOf`). The walk starts from the
+  element that has the focus, so a staged tool, which the store does not focus, keeps
+  its place.
 - ⌘⇧W closes the focused panel (`focusedShellPanelOf`); with the page focused, the
   top of the slot.
 - ``⌃` `` focuses an open, unfocused Terminal and closes a focused one; the rail
@@ -124,12 +183,11 @@ none: its tabs are the head's.
      segment to the head and the merged tools cannot be switched); a press on a control
      in the head, or in a layer it portals out (a menu, the address suggestions),
      never starts one.
-  2. While dragging, `DockDropGhost` draws one landing at the exact rect of the result (`dockGhostOf`)
-     in place of the armed bar, a thin edge bar for every other live place (one bar per landing: two
-     targets with the same result share one bar), and makes room: every other pane
-     moves to the place the committed layout gives it, through `useDropMakeRoom` (`dockRoomsOf` over
-     the places of `dockGhostOf`, from the pane rects taken at the lift and again after a resize, always measured with the preview styles lifted (`dropMeasuredAtRest`); a tab join moves nothing),
-     and is put back on Esc or when the pointer moves off. No menu, the page
+  2. While dragging, `DockDropGhost` draws one landing at the exact rect of the result (`dockGhostOf`), a
+     thin edge bar for every other live place (one bar per landing: two targets with the same
+     result share one bar), and makes room: the panes
+     the landing overlaps move and shrink aside through `useDockPaneRoom` (`dockRoomsOf` over the places of `dockGhostOf`, else `dropRoomOf`, over the pane
+     rects taken at the lift and again after a resize, always measured with the preview styles lifted (`dropMeasuredAtRest`), applied by `useDropMakeRoom`; a tab join moves nothing), and are put back on Esc or when the pointer moves off. No menu, the page
      is not dimmed. The pointer decides the
      target (`dockZoneAt`, the highest layer wins). Every panel has the same five zones as a
      session on the stage: four edge bands that split on that side (a quarter of the side, 56 to 160 px,
@@ -167,11 +225,13 @@ none: its tabs are the head's.
   shows two halves (before or after it), and a full region swaps with the cell under the pointer
   (`dockFootZonesOf`). The landing is the opened cell itself (`DockBottom` draws it, the drop ghost
   draws no second outline) and both take their height from `dockFootHeightOf`, so they match in
-  every frame. Near the empty foot a quiet bar runs the width of the page, longer than any
-  cell bar (`dockFootBarOf`). The pointer chip says "Under the whole page" (`dockStatusOf`). The region opens
+  every frame. The pointer chip says "Under the whole page" (`dockStatusOf`). The region opens
   in 120 ms (`duration-quick`) and the cells slide to make room. With two or more cells on the
   stage the foot band is a 32 px strip at the bottom of the page, so it leaves the cells' own feet
-  free; with one it stays at 30 percent of the page. The region height
+  free; with one it stays at 30 percent of the page. With two or more cells the foot also draws a
+  quiet bar as long as the stage (`dockFootBarOf`), and the cells' own foot bars are shorter: the
+  length tells the whole page from one cell (stage targets for a Terminal or Browser,
+  `dockStageZonesOf`, are in [session-rail.md](./session-rail.md)). The region height
   is saved on the grid (`bottom.height`, kept per window, a drag of its handle writes it through
   `resizeDockBottom`, a double click resets it to 280px, the floor is 120px and the page keeps at
   least 240px). A tool in the region renders even when no column is open: the shell mounts the dock
@@ -211,7 +271,9 @@ none: its tabs are the head's.
   in the list, the drop and the cancel, all in the one `data-drop-live` region. A panel that closes
   during a drag ends the drag with "{title} closed, move cancelled." in the same region.
   After a drop the focus goes to the head of the moved panel (`focusPanelHead`, through
-  `DockGridMove.isKeyboard`).
+  `DockGridMove.isKeyboard`). The head of a maximized panel is focusable too, and a lift says
+  "Restore to move this panel" and lifts nothing (`DOCK_RESTORE_SOURCE`, `isKeyboardOnly`).
+  A tool staged between the sessions lifts the same way and drops back on the dock or a foot.
 - **From the palette**, ⌘K lists `Move Terminal panel…` per tool when two or more
   are open (`dockPanelEntries`), with only the moves that never leave the page worse
   (`dockMovesOf`, asking the mounted grid's `canDrop` through `dockFitProbe`: no new

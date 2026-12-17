@@ -53,6 +53,21 @@ const firstMove = () => {
 };
 
 describe('the move steps of the palette', () => {
+  it('asks to restore a maximized panel before moving it', () => {
+    const restoreDock = vi.fn();
+    useAppStore.setState({ drawerGrid: GRID, maximizedDock: 'terminal', restoreDock });
+    const root = dockPanelEntries({ grid: GRID, sessionId: SESSION }).find(
+      (entry) => entry.key === 'dock-move:terminal',
+    );
+
+    const entries = root?.step?.()?.entries ?? [];
+    entries[0]?.run();
+
+    expect(entries.map((entry) => entry.label)).toEqual(['Restore to move this panel']);
+    expect(restoreDock).toHaveBeenCalledTimes(1);
+    expect(moveDockPanel).not.toHaveBeenCalled();
+  });
+
   it('runs a move that still fits', () => {
     firstMove().run();
 

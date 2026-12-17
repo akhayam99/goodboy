@@ -9,6 +9,7 @@ import { SESSION } from '../../activityRunSeed';
 import { cloneSessionSeed } from './cloneSessionSeed';
 import { SceneMainRegion } from './SceneMainRegion';
 import { StageDragPreview } from './StageDragPreview';
+import { StageGuestDragPreview } from './StageGuestDragPreview';
 import { STAGE_SIBLING_IDS, treeOfLayout, type StageSplitLayout } from './stageSplitTrees';
 
 type Props = {
@@ -79,6 +80,9 @@ export const StageSplitScene = ({ layout, theme }: Props) => {
           at={layout === 'center' ? 'middle' : 'edge'}
           draggedId={PLACED_DRAGGED_ID}
         />
+      ) : null}
+      {layout === 'guestBetween' || layout === 'guestFoot' ? (
+        <StageGuestDragPreview at={layout === 'guestFoot' ? 'foot' : 'between'} />
       ) : null}
       {layout === 'makeRoom' ? <StageDragPreview at="slot" draggedId={SIDEBAR_DRAGGED_ID} /> : null}
     </>

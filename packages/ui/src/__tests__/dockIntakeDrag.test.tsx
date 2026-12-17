@@ -257,6 +257,20 @@ describe('lifting a card into the dock with the keyboard', () => {
     expect(intake.onDrop).toHaveBeenCalledTimes(1);
   });
 
+  it('walks the targets with Tab and Shift+Tab like the arrow keys', async () => {
+    const intake = intakeOf();
+    mount({ intake });
+
+    const scene = lift();
+    fireEvent.keyDown(scene, { key: 'Tab' });
+    fireEvent.keyDown(scene, { key: 'Tab', shiftKey: true });
+    fireEvent.keyDown(scene, { key: 'Tab' });
+    fireEvent.keyDown(scene, { key: 'Enter' });
+    await nextFrame();
+
+    expect(intake.onDrop).toHaveBeenCalledTimes(1);
+  });
+
   it('drops nothing and says so when Escape cancels the lift', () => {
     const intake = intakeOf();
     mount({ intake });

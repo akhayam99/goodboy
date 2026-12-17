@@ -1,6 +1,8 @@
 import { DOCK_GRID_CAP } from '@goodboy/ui';
 import { DRAWER_KINDS } from './drawerKinds';
 import { bottomColumnsOf } from './dockBottom/bottomColumnsOf';
+import { stageColumnsOf } from './dockStage/stageColumnsOf';
+import { stageKeptOf } from './dockStage/stageKeptOf';
 import { layoutOf } from './dockTabs/layoutOf';
 import type { DrawerGrid, OpenDrawer } from './state';
 import { toolsByUseOf } from './toolsByUseOf';
@@ -105,8 +107,13 @@ type BottomKeptParams = {
   readonly grid: DrawerGrid;
 };
 
-const bottomKeptOf = ({ grid }: BottomKeptParams): Pick<DrawerGrid, 'bottom'> =>
-  grid.bottom === undefined ? {} : { bottom: grid.bottom };
+const bottomKeptOf = ({
+  grid,
+}: BottomKeptParams): Pick<DrawerGrid, 'bottom' | 'stage' | 'terminals'> => ({
+  ...(grid.bottom === undefined ? {} : { bottom: grid.bottom }),
+  ...(grid.terminals === undefined ? {} : { terminals: grid.terminals }),
+  ...stageKeptOf({ grid }),
+});
 
 const joined = ({ grid, entry, lead }: JoinParams): DrawerGrid => {
   const known = grid.tabs ?? {};
@@ -141,12 +148,18 @@ export const gridAfterOpen = ({ grid, entry }: Params): DrawerGrid => {
       ...kept,
     };
   }
-  const layout = layoutOf({ columns: grid.columns, tabs: grid.tabs, bottom: grid.bottom?.keys });
+  const layout = layoutOf({
+    columns: grid.columns,
+    tabs: grid.tabs,
+    bottom: grid.bottom?.keys,
+    stage: grid.stage?.keys,
+  });
   if (layout.columns.flat().length < GRID_CAP) {
     return {
       columns: [
         ...attached({ columns: placed({ columns: layout.columns, entry }), grid }),
         ...bottomColumnsOf({ grid }),
+        ...stageColumnsOf({ grid }),
       ],
       used: [...grid.used, entry.kind],
       focus,

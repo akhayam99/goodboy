@@ -83,6 +83,8 @@ export const TerminalHeadTabsList = ({ workspaceId, isShown, handleKey, onShow }
         <TerminalHeadTab
           key={terminal.tab.id}
           terminal={terminal}
+          panelKey={dock.panelKey}
+          known={dock.knownIds}
           domId={domIdOf({ tab: terminal.tab })}
           width={width}
           handleKey={handleKey}

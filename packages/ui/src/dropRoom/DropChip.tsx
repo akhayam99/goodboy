@@ -25,7 +25,7 @@ export const DropChip = ({ x, y, title, sentence }: Props) => {
       }}
       className={cn(
         DROP_CHIP_SURFACE,
-        'absolute flex max-w-72 flex-col rounded-lg px-3 py-1',
+        'absolute flex w-max max-w-72 flex-col rounded-lg px-3 py-1',
         isFlipped && '-translate-x-full',
         isRaised && '-translate-y-full',
       )}

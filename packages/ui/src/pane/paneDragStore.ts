@@ -12,6 +12,7 @@ export type PaneDragView = {
   readonly zone: PaneZone | null;
   readonly landing: ReadonlyArray<PaneLanding> | null;
   readonly isDropping: boolean;
+  readonly isKeyboard: boolean;
   readonly label: string | null;
   readonly sentence: string | null;
 };

@@ -1,3 +1,4 @@
+import { paneLeafIdOf } from './paneLeafIdOf';
 import type { PaneNode } from './paneTree';
 
 type Params = {
@@ -7,8 +8,8 @@ type Params = {
 };
 
 export const paneReplace = ({ tree, from, to }: Params): PaneNode => {
-  if (tree.kind === 'leaf') {
-    return tree.id === from ? { kind: 'leaf', id: to } : tree;
+  if (tree.kind !== 'split') {
+    return paneLeafIdOf({ node: tree }) === from ? { kind: 'leaf', id: to } : tree;
   }
   return {
     ...tree,

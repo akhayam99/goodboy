@@ -7,6 +7,7 @@ import type { DockGridSpec } from '../dockGridSpec';
 import type { ParkedCell } from '../yieldedGridOf';
 import { DockDragContext } from '../dockDragContext';
 import { dockFoldedSourceOf } from '../dockFoldedSourceOf';
+import { DOCK_RESTORE_SOURCE } from '../dockRestoreSource';
 import { cellTabsOf } from '../dockCellTabsOf';
 import { DockTabsContext, type DockTabs } from '../dockTabsContext';
 import { useDockCellMemory } from '../useDockCellMemory';
@@ -73,6 +74,7 @@ export const DockGrid = ({
     columns,
   });
   const focus = spec.focus;
+  const isRestoreFirst = !canMove && spec.maximized != null;
   const parkedPaneOf = ({ cell: parkedCell }: ParkedCell) => (
     <div
       key={parkedCell.key}
@@ -133,7 +135,9 @@ export const DockGrid = ({
             const foldedSource = canMove
               ? dockFoldedSourceOf({ shown, start: startDrag, lift: liftDrag })
               : null;
-            const source = cellTabs.isDerived ? foldedSource : (sources.get(pane.key) ?? null);
+            const source = cellTabs.isDerived
+              ? foldedSource
+              : (sources.get(pane.key) ?? (isRestoreFirst ? DOCK_RESTORE_SOURCE : null));
             const tabsOfCell: DockTabs | null = isTabbed
               ? {
                   paneKey: pane.key,

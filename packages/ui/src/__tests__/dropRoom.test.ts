@@ -86,6 +86,18 @@ describe('dropRoomOf', () => {
     expect(bottom[0]?.to).toEqual({ x: 408, y: 0, width: 400, height: 150 });
   });
 
+  it('moves both neighbours apart for a landing between them', () => {
+    const rooms = dropRoomOf({
+      cells,
+      landing: { x: 300, y: 0, width: 200, height: 300 },
+      side: 'right',
+    });
+    expect(rooms).toEqual([
+      { id: 'a', from: cells[0]?.rect, to: { x: 0, y: 0, width: 300, height: 300 } },
+      { id: 'b', from: cells[1]?.rect, to: { x: 500, y: 0, width: 308, height: 300 } },
+    ]);
+  });
+
   it('leaves a cell alone when the landing is not over it or would cover it whole', () => {
     expect(
       dropRoomOf({ cells, landing: { x: 900, y: 0, width: 100, height: 300 }, side: 'right' }),

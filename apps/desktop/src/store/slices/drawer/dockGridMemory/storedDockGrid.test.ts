@@ -237,4 +237,143 @@ describe('the dock grid as the session stores it', () => {
       keys: ['monitoring'],
     });
   });
+
+  it('writes the panels of a split Terminal and reads them back with a width per key', () => {
+    const grid: DrawerGrid = {
+      ...GRID,
+      widths: { ...GRID.widths, terminal: 520, 'terminal:2': 480 },
+      terminals: {
+        terminal: { shells: [brandId<TerminalTabId>({ value: 'tab-harborline-dev' })], side: null },
+        'terminal:2': {
+          shells: [brandId<TerminalTabId>({ value: 'tab-harborline-test' })],
+          side: 'right',
+        },
+      },
+    };
+
+    expect(parseStoredDockGrid({ raw: storedDockGridOf({ grid }) })).toEqual(grid);
+  });
+
+  it('reads back the place of an extra panel and drops a place it cannot read', () => {
+    const placed: DrawerGrid = {
+      ...GRID,
+      terminals: {
+        terminal: { shells: [], side: null },
+        'terminal:2': {
+          shells: [brandId<TerminalTabId>({ value: 'tab-harborline-test' })],
+          side: 'right',
+          at: { column: 0, row: 1, isAlone: false },
+        },
+      },
+    };
+    const raw = JSON.parse(storedDockGridOf({ grid: placed }));
+    const broken = {
+      ...raw,
+      terminals: {
+        ...raw.terminals,
+        'terminal:2': { ...raw.terminals['terminal:2'], at: { column: -1, row: 0, isAlone: true } },
+      },
+    };
+
+    expect(parseStoredDockGrid({ raw: JSON.stringify(raw) })).toEqual(placed);
+    expect(
+      parseStoredDockGrid({ raw: JSON.stringify(broken) })?.terminals?.['terminal:2']?.at,
+    ).toBeUndefined();
+  });
+
+  it('writes the extra panels beside the columns, so an older build keeps the first Terminal', () => {
+    const stored: unknown = JSON.parse(
+      storedDockGridOf({
+        grid: {
+          ...GRID,
+          widths: { ...GRID.widths, 'terminal:2': 480 },
+          terminals: {
+            terminal: { shells: [], side: null },
+            'terminal:2': {
+              shells: [brandId<TerminalTabId>({ value: 'tab-harborline-test' })],
+              side: 'down',
+            },
+          },
+        },
+      }),
+    );
+    const record = Object(stored);
+    const kinds: ReadonlyArray<string> = record.columns
+      .flat()
+      .map((panel: { kind: string }) => panel.kind);
+
+    expect(record.version).toBe(3);
+    expect(kinds).toEqual(['browser', 'terminal', 'monitoring']);
+    expect(new Set(kinds).size).toBe(kinds.length);
+    expect(Object.keys(record.widths)).toContain('terminal:2');
+  });
+
+  it('reads a row an older build saved as one Terminal panel', () => {
+    const parsed = parseStoredDockGrid({ raw: storedDockGridOf({ grid: GRID }) });
+
+    expect(parsed?.terminals).toBeUndefined();
+  });
+
+  it('drops a panel it cannot read and a shell two panels claim', () => {
+    const base: unknown = JSON.parse(storedDockGridOf({ grid: GRID }));
+    const parsed = parseStoredDockGrid({
+      raw: raw({
+        value: {
+          ...Object(base),
+          terminals: {
+            terminal: { shells: ['tab-a', 'tab-b'], side: null },
+            'terminal:2': { shells: ['tab-b', 'tab-c'], side: 'right' },
+            'terminal:3': { shells: ['tab-d'], side: 'sideways' },
+          },
+        },
+      }),
+    });
+
+    expect(Object.keys(parsed?.terminals ?? {})).toEqual(['terminal', 'terminal:2']);
+    expect(parsed?.terminals?.['terminal:2']?.shells).toEqual(['tab-c']);
+  });
+
+  it('drops the panels when the row has no first Terminal', () => {
+    const base: unknown = JSON.parse(
+      storedDockGridOf({
+        grid: { ...GRID, columns: [[{ kind: 'monitoring', sessionId: null, payload: null }]] },
+      }),
+    );
+    const parsed = parseStoredDockGrid({
+      raw: raw({
+        value: {
+          ...Object(base),
+          terminals: { 'terminal:2': { shells: ['tab-a'], side: 'right' } },
+        },
+      }),
+    });
+
+    expect(parsed).not.toBeNull();
+    expect(parsed?.terminals).toBeUndefined();
+  });
+
+  it('keeps an extra Terminal panel on the stage across a reload', () => {
+    const grid: DrawerGrid = {
+      ...GRID,
+      terminals: {
+        terminal: { shells: [brandId<TerminalTabId>({ value: 'tab-harborline-dev' })], side: null },
+        'terminal:2': {
+          shells: [brandId<TerminalTabId>({ value: 'tab-harborline-logs' })],
+          side: 'right',
+        },
+      },
+      stage: { keys: ['terminal:2'] },
+    };
+
+    const parsed = parseStoredDockGrid({ raw: storedDockGridOf({ grid }) });
+
+    expect(parsed?.stage?.keys).toEqual(['terminal:2']);
+    expect(parsed?.terminals).toEqual(grid.terminals);
+  });
+
+  it('drops a staged extra panel the terminals no longer hold', () => {
+    const grid: DrawerGrid = { ...GRID, stage: { keys: ['terminal:3'] } };
+
+    expect(parseStoredDockGrid({ raw: storedDockGridOf({ grid }) })?.stage).toBeUndefined();
+  });
 });

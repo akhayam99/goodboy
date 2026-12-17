@@ -34,7 +34,10 @@ const pairOf = ({ top, back }: PairParams): Pair => {
 export const panelsOf = ({ top, back, grid }: Params): DrawerPanels => {
   const pair = pairOf({ top, back });
   const tools = gridWithDock({ grid, dock: pair.dock });
-  const isBottom = pair.dock !== null && grid.bottom?.keys.includes(pair.dock.kind) === true;
+  const isBottom =
+    pair.dock !== null &&
+    (grid.bottom?.keys.includes(pair.dock.kind) === true ||
+      grid.stage?.keys.includes(pair.dock.kind) === true);
   return {
     ...pair,
     dock: isBottom ? null : pair.dock,

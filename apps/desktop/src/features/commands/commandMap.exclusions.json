@@ -84,6 +84,8 @@
   "action:taskList.manageTools": "opens a form, covered by place.open",
   "action:terminalTab.copyPath": "copies text to the clipboard, nothing to say aloud",
   "action:terminalTab.openSession": "covered by session.open",
+  "action:terminalTab.splitDown": "is a drag, nothing to say aloud",
+  "action:terminalTab.splitRight": "is a drag, nothing to say aloud",
   "action:workflowList.import": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "action:workflowList.restore": "acts on a selection inside an open view; say the command that opens it and use the keys there",
   "action:workspace.copyName": "copies text to the clipboard, nothing to say aloud",

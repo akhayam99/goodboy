@@ -1,6 +1,7 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import { DrawerFrame, cn } from '@goodboy/ui';
+import type { TerminalTabId } from '../../../../shared/types/terminal';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
@@ -8,13 +9,13 @@ import { SHORTCUTS } from '../../../../shared/keyboard/registry';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { isBranchlessSession } from '../../../../shared/utils/isBranchlessSession';
 import { useAppStore } from '../../../../store';
-import {
-  mountIdOfWorktreeKey,
-  sessionIdOfWorktreeKey,
-} from '../../../../store/slices/terminal/terminalWorktree';
+import { mountIdOfWorktreeKey } from '../../../../store/slices/terminal/terminalWorktree';
 import { dockTerminalsOf } from '../../dockTerminalsOf';
 import { useTerminalDockShortcuts } from '../../hooks/useTerminalDockShortcuts';
 import { showSelectedTerminal } from '../../showSelectedTerminal';
+import { useIsMountRemoved } from '../../hooks/useIsMountRemoved';
+import { useTerminalPanel } from '../../hooks/useTerminalPanel';
+import { useTerminalSplit } from '../../hooks/useTerminalSplit';
 import { useTerminalRunWatch } from '../../hooks/useTerminalRunWatch';
 import { useTerminalStudioModel } from '../../hooks/useTerminalStudioModel';
 import { openSessionFolderTerminal } from '../../openSessionFolderTerminal';
@@ -39,6 +40,7 @@ type Props = {
   readonly sessionId: SessionId | null;
   readonly focusSessionId: SessionId | null;
   readonly worktreeKey: string;
+  readonly shellId: TerminalTabId;
   readonly onClose: () => void;
 };
 
@@ -47,11 +49,13 @@ export const TerminalDrawerBody = ({
   sessionId,
   focusSessionId,
   worktreeKey,
+  shellId,
   onClose,
 }: Props) => {
+  const panel = useTerminalPanel();
   const model = useTerminalStudioModel({
     workspaceId,
-    selectedId: null,
+    selectedId: panel.hasOwnShell ? shellId : null,
     selectedWorktreeKey: worktreeKey,
     focusSessionId,
     onSelect: showSelectedTerminal,
@@ -91,14 +95,16 @@ export const TerminalDrawerBody = ({
 
   const closeArm = useTerminalCloseArm();
   const dockTerminals = useMemo(() => dockTerminalsOf({ groups }), [groups]);
+  const split = useTerminalSplit({ tab: selected, terminals: dockTerminals });
   useTerminalDockShortcuts({
     terminals: dockTerminals,
     selectedId: selected?.id ?? null,
     busyIds,
     onSelect: model.selectTab,
     onArm: closeArm.arm,
+    isEnabled: panel.isFocused,
   });
-  useShortcut('terminal.newHere', openTerminalHere, !isGone);
+  useShortcut('terminal.newHere', openTerminalHere, !isGone && panel.isFocused);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (!eventMatches({ event: event.nativeEvent, entry: SHORTCUTS['terminal.newTab'] })) {
@@ -108,14 +114,7 @@ export const TerminalDrawerBody = ({
     openTerminalHere();
   };
 
-  const isMountRemoved = useAppStore((state) => {
-    const mountId = mountIdOfWorktreeKey({ key: worktreeKey });
-    const ownerId = sessionIdOfWorktreeKey({ key: worktreeKey }) ?? sessionId;
-    if (mountId === null || ownerId === null) {
-      return false;
-    }
-    return !(state.sessionProjectMounts[ownerId] ?? []).some((mount) => mount.mountId === mountId);
-  });
+  const isMountRemoved = useIsMountRemoved({ worktreeKey, sessionId });
   const wasLive = useRef(false);
   const isRemoved = isGone && wasLive.current && isMountRemoved;
   if (!isGone) {
@@ -132,7 +131,7 @@ export const TerminalDrawerBody = ({
     return (
       <DrawerFrame
         isDock
-        title="Terminal"
+        title={panel.name}
         icon={CONCEPT_ICONS.terminal}
         onClose={onClose}
         scroll="self"
@@ -171,7 +170,7 @@ export const TerminalDrawerBody = ({
     <TerminalCloseArmContext.Provider value={closeArm}>
       <DrawerFrame
         isDock
-        title="Terminal"
+        title={panel.name}
         titleContent={<TerminalDockHead />}
         action={
           <TerminalScopePicker
@@ -194,6 +193,7 @@ export const TerminalDrawerBody = ({
             handoffSessionId={shellSessionId}
             canOpenSession={false}
             isMenuOnly
+            split={split}
           />
         }
         onClose={onClose}

@@ -153,22 +153,24 @@ export const DockPanelHead = ({
       data-drawer-header-row=""
       data-head-folded={row.isNarrow ? '' : undefined}
       data-dock-drag-source={grip.canDrag ? '' : undefined}
-      role={grip.canDrag ? 'group' : undefined}
-      aria-label={grip.canDrag ? `Move ${title}` : undefined}
-      tabIndex={grip.canDrag ? 0 : undefined}
+      role={grip.canLift ? 'group' : undefined}
+      aria-label={grip.canLift ? `Move ${title}` : undefined}
+      tabIndex={grip.canLift ? 0 : undefined}
       onPointerDown={grip.canDrag ? (event) => press({ event }) : undefined}
-      onKeyDown={grip.canDrag ? (event) => liftOnKey({ event }) : undefined}
+      onKeyDown={grip.canLift ? (event) => liftOnKey({ event }) : undefined}
       className={cn(
         '@container flex h-10 min-w-0 shrink-0 items-center gap-2 px-2 pt-2',
-        grip.canDrag &&
-          cn(
-            'cursor-grab touch-none select-none rounded-frame focus-visible:ring-inset',
-            FOCUS_RING,
-          ),
+        grip.canLift && cn('rounded-frame focus-visible:ring-inset', FOCUS_RING),
+        grip.canDrag && 'cursor-grab touch-none select-none',
       )}
     >
       {tabs === null ? (
-        <div className="flex min-w-0 flex-1 items-center gap-2 pl-2">
+        <div
+          className={cn(
+            'flex flex-1 items-center gap-2 pl-2',
+            titleContent != null ? 'min-w-min' : 'min-w-0',
+          )}
+        >
           {Icon == null ? null : (
             <Icon
               size={ICON_SIZE.control}
@@ -177,7 +179,7 @@ export const DockPanelHead = ({
             />
           )}
           {titleContent != null ? (
-            <div className="flex min-w-0 flex-1 items-center text-heading text-foreground">
+            <div className="flex min-w-min flex-1 items-center text-heading text-foreground">
               {titleContent}
             </div>
           ) : (
@@ -224,7 +226,12 @@ export const DockPanelHead = ({
           {tabs.add}
         </div>
       )}
-      <div className="flex shrink-0 items-center gap-1">
+      <div
+        className={cn(
+          'flex items-center gap-1',
+          titleContent != null ? 'min-w-0 shrink' : 'shrink-0',
+        )}
+      >
         {actions}
         <DockPanelMenuContext.Provider value={panelMenu}>{menu}</DockPanelMenuContext.Provider>
         {claimCount === 0 && entries.length > 0 ? <DockPanelMore entries={entries} /> : null}

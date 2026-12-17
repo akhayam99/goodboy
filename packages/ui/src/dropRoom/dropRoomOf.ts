@@ -46,12 +46,28 @@ const cutOf = ({ rect, landing, side }: CutParams): PaneRect => {
   return { ...rect, height: Math.min(rect.height, landing.y - rect.y) };
 };
 
+type FacingParams = {
+  readonly rect: PaneRect;
+  readonly landing: PaneRect;
+  readonly side: PaneSide;
+};
+
+const facingOf = ({ rect, landing, side }: FacingParams): PaneSide => {
+  const isAcross = side === 'left' || side === 'right';
+  const cellMid = isAcross ? rect.x + rect.width / 2 : rect.y + rect.height / 2;
+  const landingMid = isAcross ? landing.x + landing.width / 2 : landing.y + landing.height / 2;
+  if (isAcross) {
+    return cellMid > landingMid ? 'left' : 'right';
+  }
+  return cellMid > landingMid ? 'top' : 'bottom';
+};
+
 export const dropRoomOf = ({ cells, landing, side }: Params): ReadonlyArray<DropRoom> =>
   cells.flatMap(({ id, rect }) => {
     if (!isOverlap({ rect, landing })) {
       return [];
     }
-    const to = cutOf({ rect, landing, side });
+    const to = cutOf({ rect, landing, side: facingOf({ rect, landing, side }) });
     if (to.width <= 0 || to.height <= 0) {
       return [];
     }

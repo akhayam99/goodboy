@@ -4,20 +4,26 @@ import { STORED_DOCK_GRID_VERSION } from './STORED_DOCK_GRID_VERSION';
 import { DOCK_BOTTOM_CAP, DOCK_BOTTOM_HEIGHT_PX, DOCK_GRID_CAP } from '@goodboy/ui';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
 import { bottomOf } from '../dockBottom/bottomOf';
+import { stageOf } from '../dockStage/stageOf';
 import { layoutOf } from '../dockTabs/layoutOf';
 import {
+  TERMINAL_PANEL_KEYS,
   WORKSPACE_TOOL_KINDS,
   type DrawerContent,
   type DrawerFocus,
   type DrawerGrid,
   type DrawerGridSplits,
   type DrawerGridTabs,
+  type DrawerGridTerminals,
+  type TerminalPanelAt,
   type DrawerGridWidths,
   type OpenDrawer,
   type WorkspaceToolKind,
 } from '../state';
 
 const TOOL_KINDS = WORKSPACE_TOOL_KINDS;
+
+const STAGE_GUEST_CAP = 2;
 
 type GridParams = {
   readonly grid: DrawerGrid;
@@ -168,6 +174,37 @@ const bottomKeysOf = ({ value, columns, tabs }: BottomParams): ReadonlyArray<str
   return keys;
 };
 
+type StageParams = TabsParams & {
+  readonly tabs: DrawerGridTabs;
+  readonly bottom: ReadonlyArray<string>;
+  readonly extras: ReadonlyArray<string>;
+};
+
+const stageKeysOf = ({
+  value,
+  columns,
+  tabs,
+  bottom,
+  extras,
+}: StageParams): ReadonlyArray<string> => {
+  if (!isRecord(value) || !Array.isArray(value.keys)) {
+    return [];
+  }
+  const listed: ReadonlyArray<unknown> = value.keys;
+  const grouped = new Set(Object.values(tabs).flatMap((tab) => tab.keys));
+  const kinds = columns.flat().map((panel) => panel.kind);
+  return listed
+    .filter(
+      (key, at): key is string =>
+        typeof key === 'string' &&
+        listed.indexOf(key) === at &&
+        (kinds.some((kind) => kind === key) || extras.includes(key)) &&
+        !grouped.has(key) &&
+        !bottom.includes(key),
+    )
+    .slice(0, STAGE_GUEST_CAP);
+};
+
 const bottomHeightOf = ({ value }: ValueParams): number | undefined => {
   if (!isRecord(value)) {
     return undefined;
@@ -207,13 +244,71 @@ const widthsOf = ({ value }: ValueParams): DrawerGridWidths => {
     return {};
   }
   return Object.fromEntries(
-    TOOL_KINDS.flatMap((kind) => {
+    [...TOOL_KINDS, ...TERMINAL_PANEL_KEYS.filter((key) => key !== 'terminal')].flatMap((kind) => {
       const width = value[kind];
       return typeof width === 'number' && Number.isFinite(width) && width > 0
         ? [[kind, Math.round(width)] as const]
         : [];
     }),
   );
+};
+
+type TerminalsParams = ValueParams & {
+  readonly columns: DrawerGrid['columns'];
+};
+
+const MAX_TERMINAL_INDEX = 16;
+
+const indexOf = ({ value }: ValueParams): number | null =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < MAX_TERMINAL_INDEX
+    ? value
+    : null;
+
+const terminalAtOf = ({ value }: ValueParams): TerminalPanelAt | null => {
+  if (!isRecord(value) || typeof value.isAlone !== 'boolean') {
+    return null;
+  }
+  const column = indexOf({ value: value.column });
+  const row = indexOf({ value: value.row });
+  return column === null || row === null ? null : { column, row, isAlone: value.isAlone };
+};
+
+const terminalsOf = ({ value, columns }: TerminalsParams): DrawerGridTerminals | undefined => {
+  if (!isRecord(value) || !columns.some((column) => column.some((p) => p.kind === 'terminal'))) {
+    return undefined;
+  }
+  const claimed = new Set<string>();
+  const entries = TERMINAL_PANEL_KEYS.flatMap((key) => {
+    const panel = value[key];
+    if (!isRecord(panel) || !Array.isArray(panel.shells)) {
+      return [];
+    }
+    const listed: ReadonlyArray<unknown> = panel.shells;
+    const shells = listed.filter(
+      (id): id is string =>
+        typeof id === 'string' &&
+        id !== '' &&
+        listed.indexOf(id) === listed.lastIndexOf(id) &&
+        !claimed.has(id),
+    );
+    const side = panel.side === 'right' || panel.side === 'down' ? panel.side : null;
+    if (key !== 'terminal' && (side === null || shells.length === 0)) {
+      return [];
+    }
+    shells.forEach((id) => claimed.add(id));
+    const at = key === 'terminal' ? null : terminalAtOf({ value: panel.at });
+    return [
+      [
+        key,
+        {
+          shells: shells.map((id) => brandId<TerminalTabId>({ value: id })),
+          side: key === 'terminal' ? null : side,
+          ...(at === null ? {} : { at }),
+        },
+      ] as const,
+    ];
+  });
+  return entries.length === 0 ? undefined : Object.fromEntries(entries);
 };
 
 const isSplitKey = ({ value }: ValueParams): boolean => {
@@ -250,7 +345,9 @@ export const storedDockGridOf = ({ grid }: GridParams): string =>
     widths: grid.widths,
     ...(grid.tabs === undefined || Object.keys(grid.tabs).length === 0 ? {} : { tabs: grid.tabs }),
     ...(Object.keys(grid.splits).length === 0 ? {} : { splits: grid.splits }),
+    ...(grid.terminals === undefined ? {} : { terminals: grid.terminals }),
     ...(grid.bottom === undefined ? {} : { bottom: grid.bottom }),
+    ...(grid.stage === undefined ? {} : { stage: grid.stage }),
   });
 
 export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
@@ -269,9 +366,21 @@ export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
   }
   const tabs = tabsOf({ value: value.tabs, columns });
   const bottomKeys = bottomKeysOf({ value: value.bottom, columns, tabs });
+  if (bottomKeys === null) {
+    return null;
+  }
+  const terminals = terminalsOf({ value: value.terminals, columns });
+  const stageKeys = stageKeysOf({
+    value: value.stage,
+    columns,
+    tabs,
+    bottom: bottomKeys,
+    extras: Object.keys(terminals ?? {}).filter((key) => key !== 'terminal'),
+  });
   if (
-    bottomKeys === null ||
-    !isWithinCap({ columns: layoutOf({ columns, tabs, bottom: bottomKeys }).columns })
+    !isWithinCap({
+      columns: layoutOf({ columns, tabs, bottom: bottomKeys, stage: stageKeys }).columns,
+    })
   ) {
     return null;
   }
@@ -283,6 +392,8 @@ export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
     focus: storedFocusOf({ value: value.focus, kinds }),
     widths: widthsOf({ value: value.widths }),
     splits: splitsOf({ value: value.splits }),
+    ...(terminals === undefined ? {} : { terminals }),
     ...bottomOf({ keys: bottomKeys, height: bottomHeightOf({ value: value.bottom }) }),
+    ...stageOf({ keys: stageKeys }),
   };
 };

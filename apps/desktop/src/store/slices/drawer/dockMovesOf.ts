@@ -14,7 +14,10 @@ type Params = {
   readonly fits: (params: FitParams) => boolean;
 };
 
-export type DockMoveTargetBesideDock = Exclude<DockMoveTarget, { readonly at: 'bottom' }>;
+export type DockMoveTargetBesideDock = Exclude<
+  DockMoveTarget,
+  { readonly at: 'bottom' } | { readonly at: 'stage' }
+>;
 
 export type DockMove = {
   readonly target: DockMoveTargetBesideDock;
@@ -41,6 +44,7 @@ export const dockMovesOf = ({ grid, kind, fits }: Params): ReadonlyArray<DockMov
     columns: grid.columns,
     tabs: grid.tabs,
     bottom: grid.bottom?.keys,
+    stage: grid.stage?.keys,
   }).columns.map((column) => column.map((panel) => panel.kind));
   const groups = tabGroupsOf({ tabs: grid.tabs });
   const seen = new Set<string>();

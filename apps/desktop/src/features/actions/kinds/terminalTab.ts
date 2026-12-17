@@ -1,4 +1,5 @@
 import type { SessionId } from '@goodboy/types';
+import { PanelBottom, PanelRight } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import type { ObjectKindDefinition, TerminalTabActionTarget } from '../types';
 import { VERBS } from '../../../shared/utils/verbs';
@@ -9,12 +10,18 @@ type TerminalSendOutputFacts = {
   readonly onSend: () => void;
 };
 
+type TerminalSplitFacts = {
+  readonly onSplitRight: () => void;
+  readonly onSplitDown: () => void;
+};
+
 export type TerminalTabFacts = {
   readonly path: string | null;
   readonly isWorkspace: boolean;
   readonly sessionId: SessionId | null;
   readonly onOpenSession: () => void;
   readonly sendOutput?: TerminalSendOutputFacts;
+  readonly split?: TerminalSplitFacts;
 };
 
 export const TERMINAL_TAB_KIND: ObjectKindDefinition<TerminalTabActionTarget, TerminalTabFacts> = {
@@ -37,6 +44,22 @@ export const TERMINAL_TAB_KIND: ObjectKindDefinition<TerminalTabActionTarget, Te
       when: ({ facts }) => facts.sendOutput !== undefined,
       blockedReason: ({ facts }) => facts.sendOutput?.blockedReason ?? null,
       run: ({ facts }) => facts.sendOutput?.onSend(),
+    },
+    {
+      id: 'terminalTab.splitRight',
+      label: 'Split shell right',
+      icon: PanelRight,
+      group: 'act',
+      when: ({ facts }) => facts.split !== undefined,
+      run: ({ facts }) => facts.split?.onSplitRight(),
+    },
+    {
+      id: 'terminalTab.splitDown',
+      label: 'Split shell down',
+      icon: PanelBottom,
+      group: 'act',
+      when: ({ facts }) => facts.split !== undefined,
+      run: ({ facts }) => facts.split?.onSplitDown(),
     },
     {
       id: 'terminalTab.copyPath',

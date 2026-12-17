@@ -3,6 +3,7 @@ import { dockDistinctZonesOf } from './dockDistinctZonesOf';
 import type { CanDropParams } from './dockDropZonesOf';
 import type { DockGridColumnBox } from './dockGridColumnBox';
 import type { DockGroups } from './dockLayoutAfterMove';
+import type { DockStageSource } from './dockStageSpot';
 import { dockPaneElementsOf, type DockPress } from './dockPressOf';
 import { dockPressZonesOf } from './dockPressZonesOf';
 import { dockRectOf } from './dockRectOf';
@@ -18,6 +19,7 @@ type Params = {
   readonly boxes: ReadonlyArray<DockGridColumnBox>;
   readonly canDrop: (params: CanDropParams) => boolean;
   readonly boxesOf: (params: CanDropParams) => ReadonlyArray<DockGridColumnBox> | null;
+  readonly stage?: DockStageSource | null;
 };
 
 const frozenPressOf = ({ grid, ...rest }: Params): DockPress => {

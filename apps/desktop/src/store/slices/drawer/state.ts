@@ -169,6 +169,37 @@ export const WORKSPACE_TOOL_KINDS: ReadonlyArray<WorkspaceToolKind> = [
   'pull-request',
 ];
 
+export type TerminalPanelKey = 'terminal' | 'terminal:2' | 'terminal:3';
+
+export const TERMINAL_PANEL_KEYS: ReadonlyArray<TerminalPanelKey> = [
+  'terminal',
+  'terminal:2',
+  'terminal:3',
+];
+
+export type TerminalPanelSide = 'right' | 'down';
+
+export type TerminalPanelAt = {
+  readonly column: number;
+  readonly row: number;
+  readonly isAlone: boolean;
+};
+
+export type DrawerGridTerminal = {
+  readonly shells: ReadonlyArray<TerminalTabId>;
+  readonly side: TerminalPanelSide | null;
+  readonly at?: TerminalPanelAt;
+};
+
+export type TerminalPanelView = {
+  readonly active: Readonly<Partial<Record<TerminalPanelKey, TerminalTabId>>>;
+  readonly focused: TerminalPanelKey | null;
+};
+
+export const EMPTY_TERMINAL_PANEL_VIEW: TerminalPanelView = { active: {}, focused: null };
+
+export type DrawerGridTerminals = Readonly<Partial<Record<TerminalPanelKey, DrawerGridTerminal>>>;
+
 type SessionlessToolKind = Exclude<WorkspaceToolKind, 'pull-request'>;
 
 export type CalendarDrawerKind =
@@ -189,7 +220,9 @@ export type DrawerFocus =
   | { readonly at: 'detail' }
   | { readonly at: 'tool'; readonly kind: DrawerContent['kind'] };
 
-export type DrawerGridWidths = Readonly<Partial<Record<DrawerContent['kind'], number>>>;
+export type DrawerGridWidths = Readonly<
+  Partial<Record<DrawerContent['kind'] | TerminalPanelKey, number>>
+>;
 
 export type DrawerGridSplits = Readonly<Record<string, number>>;
 
@@ -205,10 +238,16 @@ export type DrawerGridBottom = {
   readonly height?: number;
 };
 
+export type DrawerGridStage = {
+  readonly keys: ReadonlyArray<string>;
+};
+
 export type DrawerGrid = {
   readonly columns: ReadonlyArray<ReadonlyArray<OpenDrawer>>;
   readonly tabs?: DrawerGridTabs;
   readonly bottom?: DrawerGridBottom;
+  readonly stage?: DrawerGridStage;
+  readonly terminals?: DrawerGridTerminals;
   readonly used: ReadonlyArray<DrawerContent['kind']>;
   readonly focus: DrawerFocus;
   readonly widths: DrawerGridWidths;
@@ -231,6 +270,7 @@ export type DrawerSliceState = {
   readonly drawerBack: OpenDrawer | null;
   readonly drawerGrid: DrawerGrid;
   readonly maximizedDock?: WorkspaceToolKind | null;
+  readonly terminalPanelView?: TerminalPanelView;
 };
 
 export const drawerInitialState: DrawerSliceState = {

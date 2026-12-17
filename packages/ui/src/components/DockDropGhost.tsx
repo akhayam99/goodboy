@@ -2,16 +2,16 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { DockDragStore } from '../dockDragStore';
 import type { DockDropZone, DockRect } from '../dockDropZonesOf';
-import { dockFootBarOf } from '../dockFootBarOf';
-import { dockRoomsOf } from '../dockRoomsOf';
 import { dockTabInsertOf } from '../dockTabInsertOf';
 import { DropChip } from '../dropRoom/DropChip';
 import { DropMarks } from '../dropRoom/DropMarks';
 import { dropQuietIdsOf } from '../dropRoom/dropQuietIdsOf';
-import { dropRoomOf, type DropRoom } from '../dropRoom/dropRoomOf';
 import { dropEdgeBarOf } from '../dropRoom/dropEdgeBarOf';
 import type { DropMarkShape } from '../dropRoom/dropMarkShape';
+import type { DropRoom } from '../dropRoom/dropRoomOf';
+import { useDockPaneRoom } from '../dropRoom/useDockPaneRoom';
 import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
+import { paneDropRegistry } from '../pane/paneDropTarget';
 import { useDropSay } from '../dropRoom/useDropSay';
 import type { PaneSide } from '../pane/paneTree';
 
@@ -31,6 +31,9 @@ const SIDES = {
 } as const satisfies Partial<Record<DockDropZone['placement'], PaneSide>>;
 
 const sideOf = ({ zone }: SideParams): PaneSide | null =>
+  zone.scope === 'foot' ? (zone.bar == null ? null : 'bottom') : zoneSideOf({ zone });
+
+const zoneSideOf = ({ zone }: SideParams): PaneSide | null =>
   zone.placement === 'left' ||
   zone.placement === 'right' ||
   zone.placement === 'above' ||
@@ -38,57 +41,56 @@ const sideOf = ({ zone }: SideParams): PaneSide | null =>
     ? SIDES[zone.placement]
     : null;
 
+const dockBarRectOf = ({ zone }: SideParams): DockRect | null => {
+  const side = sideOf({ zone });
+  if (side === null) {
+    return null;
+  }
+  if (zone.bar != null) {
+    return zone.bar;
+  }
+  return zone.scope === 'foot' ? null : dropEdgeBarOf({ bounds: zone.rect, side });
+};
+
+const dragShapeOf = ({ zone }: SideParams): string =>
+  zone.scope === 'stage' || zone.bar != null ? zone.id : JSON.stringify(zone.layout);
+
 const isFootRow = ({ zone }: SideParams): boolean =>
   zone.scope === 'foot' && zone.target.at === 'bottom';
-
-type BarParams = SideParams & {
-  readonly zones: ReadonlyArray<DockDropZone>;
-};
-
-type BarSpec = {
-  readonly side: PaneSide;
-  readonly rect: DockRect;
-};
-
-const dockBarOf = ({ zone, zones }: BarParams): BarSpec | null => {
-  if (zone.scope === 'foot') {
-    const isStageFoot =
-      isFootRow({ zone }) && zone.id === 'foot:0' && !zones.some(({ id }) => id === 'foot:1');
-    return isStageFoot ? { side: 'bottom', rect: dockFootBarOf({ band: zone.rect }) } : null;
-  }
-  const side = sideOf({ zone });
-  return side === null ? null : { side, rect: dropEdgeBarOf({ bounds: zone.rect, side }) };
-};
 
 type FindParams = {
   readonly id: string;
 };
 
-const findPane = ({ id }: FindParams): HTMLElement | null =>
-  Array.from(document.querySelectorAll<HTMLElement>('[data-dock-pane]')).find(
-    (element) => element.dataset.dockPane === id,
-  ) ?? null;
+const NO_ROOMS: ReadonlyArray<DropRoom> = [];
 
 export const DockDropGhost = ({ store }: Props) => {
   const view = useSyncExternalStore((listener) => store.subscribe({ listener }), store.get);
   const hoveredZone = view?.zones.find((zone) => zone.id === view.hoverId) ?? null;
   const hoveredSide = hoveredZone === null ? null : sideOf({ zone: hoveredZone });
   const landing = view?.ghost?.rect ?? null;
-  const places = view?.ghost?.places;
-  const rooms: ReadonlyArray<DropRoom> =
-    view === null || landing === null || hoveredZone === null || hoveredZone.scope === 'foot'
-      ? []
-      : places !== undefined && hoveredZone.placement !== 'merge'
-        ? dockRoomsOf({ panes: view.panes, places, liftedKey: view.key })
-        : hoveredSide === null
-          ? []
-          : dropRoomOf({
-              cells: view.panes.map((pane) => ({ id: pane.key, rect: pane.rect })),
-              landing,
-              side: hoveredSide,
-            });
-  const find = useCallback(findPane, []);
-  useDropMakeRoom({ rooms, find, isInstantRelease: view === null, isHandedOff: false });
+  const isRoomless = hoveredZone?.scope === 'foot' || hoveredZone?.scope === 'stage';
+  useDockPaneRoom({
+    panes: view?.panes ?? null,
+    landing: isRoomless ? null : landing,
+    side: hoveredSide,
+    places: hoveredZone?.placement === 'merge' ? undefined : view?.ghost?.places,
+    liftedKey: view?.key ?? null,
+    isInstantRelease: view === null,
+  });
+  const findCell = useCallback(
+    ({ id }: FindParams) => paneDropRegistry.current()?.element({ id }) ?? null,
+    [],
+  );
+  useDropMakeRoom({
+    rooms:
+      hoveredZone?.scope === 'stage' && landing !== null
+        ? (hoveredZone.rooms ?? NO_ROOMS)
+        : NO_ROOMS,
+    find: findCell,
+    isInstantRelease: view === null,
+    isHandedOff: false,
+  });
   useDropSay({
     text: view === null || (view.isKeyboard && hoveredZone === null) ? null : view.status,
   });
@@ -97,18 +99,19 @@ export const DockDropGhost = ({ store }: Props) => {
   }
   const hovered = hoveredZone;
   const ghost = hovered === null ? null : (view.ghost?.rect ?? null);
-  const drawn = new Set<string>(hovered === null ? [] : [JSON.stringify(hovered.layout)]);
+  const drawn = new Set<string>(hovered === null ? [] : [dragShapeOf({ zone: hovered })]);
   const bars = view.zones.flatMap((zone): ReadonlyArray<DropMarkShape> => {
-    const bar = dockBarOf({ zone, zones: view.zones });
-    if (bar === null || bar.rect.width <= 0 || bar.rect.height <= 0) {
+    const rect = dockBarRectOf({ zone });
+    const side = sideOf({ zone });
+    if (rect === null || side === null || rect.width <= 0 || rect.height <= 0) {
       return [];
     }
-    const shape = JSON.stringify(zone.layout);
+    const shape = dragShapeOf({ zone });
     if (zone.id !== hovered?.id && drawn.has(shape)) {
       return [];
     }
     drawn.add(shape);
-    return [{ kind: 'edge', id: zone.id, side: bar.side, rect: bar.rect }];
+    return [{ kind: 'edge', id: zone.id, side, rect }];
   });
   const quiet = dropQuietIdsOf({
     items: bars.flatMap((bar) => {

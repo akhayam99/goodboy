@@ -344,10 +344,42 @@ board card's menu, `⌘K`, every session menu).
 
 The main area can hold up to four sessions, laid out as a tree of cells
 (`packages/ui/src/pane/`: `paneTree.ts`, `paneRectsOf`, `paneGuttersOf`, `paneLimits.ts`). The tree
-lives per workspace in `workspace_values` (key `shell.stage`, JSON `{ v: 1, tree }`),
+lives per workspace in `workspace_values` (key `shell.stage`, JSON `{ v, tree }`),
 written by compare and swap with one retry and applied only after the write
 succeeded (`store/slices/shellStage`). A single cell is the classic screen and
 stores nothing.
+
+A leaf is a session (`{ kind: 'leaf', id }`) or a tool (`{ kind: 'tool', key }`), a guest.
+Terminal and Browser can be guests, at most two, and a guest counts in the row of three and the
+column of two but not in the four sessions; it needs 320 px by 200 px at least. The tree saves as
+`v: 2` only while it holds a guest (`serializeShellStage`), else `v: 1` as before, so a build that
+reads only `v: 1` sees no stage while a guest is there and keeps every session open. The dock grid
+owns which tools are open and where each one sits: the dock columns, the foot (`bottom`) or the
+stage (`stage` on `drawerGrid`); the tree only owns where a guest sits. A guest whose tool is not
+placed on the stage by the grid in view is not drawn (`selectStageViewTree`) and never opens the
+tool. Moving a tool to or from the stage writes the tree first, then the grid, and writes the
+tree back as it was when the grid write fails; one Undo reverts both (`placeToolOnStage`,
+`returnToolFromStage`, `createStageToolMove`). `StageSurfaces` draws a guest as a sibling in the
+same flat list (`StageToolCell`, the dock cell inside `DockCellContext`, like the foot), so it
+stays mounted while it moves and resizes. When the stage closes or loses the guest, the key
+leaves `stage` and the tool goes back to the dock (`createGuestRelease`). Undo of the close that
+released it puts the tool back on the stage with the tree, and a guest dropped on a dock target
+returns and takes its place in one grid write, so one Undo restores both (`returnToolFromStage`).
+
+A Terminal or Browser dragged from the dock gets three kinds of target on a stage of two sessions or
+more: the gap between two cells (the magnet wins), the left edge of the stage, and the foot of one
+cell, a bar as long as that cell. The foot of the whole page stays the dock's foot, with a bar as
+long as the stage when two sessions show, so the two feet read apart by length. The right edge of the
+stage stays the dock column. The stage builds the targets with the same marks as a session drag
+(`paneMarksOf` fed by `stageToolTreeOf`, the function the drop runs), so a bar is drawn only if the
+drop commits that landing (`stageGuestSpotsOf`, `every-guest-target-commits.test.tsx`). The chip says
+the result: "Between Ledger core and Notify relay", "Left of Ledger core", "Under Ledger core". A
+target that would put the tool in a nested split instead of at the edge it names is not drawn.
+A guest on the stage has a drag grip like a dock panel (`useStageGuestDrag`, an intake of the dock,
+so every dock zone and every stage target shows with the same marks). Dropping it on a stage target
+moves it on the stage; dropping it on a dock target first returns it (`returnToolFromStage`), then
+moves it (`dropStageGuest`). If the second step fails the tool stays in the dock, where it was
+returned, and the failure shows.
 
 Every session surface is a sibling in one flat list keyed by session id
 (`StageSurfaces`), placed by the rectangle `paneRectsOf` gives it, with the
@@ -364,12 +396,14 @@ drops the outer sheet's fill, frame and shadow while it is inside. A single
 session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx`).
 
 - Limits: 400 px wide and 320 px high at least per cell, three in a row, two in a
-  column, four in all. A drop that breaks a limit is not offered.
+  column, four sessions in all, and two guests on top. A drop that breaks a limit is not offered.
 - Focus is `currentSessionId`: the focused cell is the leaf with that id. Tools
-  (Terminal, Browser, Scripts, Ports, Ask) stay global edges and follow it.
+  (Terminal, Browser, Scripts, Ports, Ask) stay global edges and follow it, except a
+  Terminal or Browser placed among the sessions as a guest.
 - Ways to open a session beside: drag a sidebar row, a Board card or a list row onto
-  a cell; **Open beside** in the palette (`⌥↵`) and in every session menu; Option-click
-  on a sidebar row. **Move left, right, to the top, to the bottom**, **Maximize** and
+  a cell; **Open
+  beside** in the palette (`⌥↵`) and in every session menu; Option-click on a
+  sidebar row. **Move left, right, to the top, to the bottom**, **Maximize** and
   **Close pane** are session actions too.
 - A drag shows only targets that commit. Each cell has five zones: four edge
   bands (a quarter of the cell, 56 to 160 px) that split it, and the middle. The
@@ -396,6 +430,16 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   a second pointer or a release outside the window (`onDragCancel` in `usePaneDrag`). A
   resize, a closed cell or a changed stage freezes the targets again, and a dragged session
   that closed ends the drag.
+- Keyboard lift: Enter or Space on the grip of a cell (`StageCellGrip`) calls
+  `usePaneDrag.lift`. Every target shows as a quiet bar. Tab and ⇧Tab walk them in order, an
+  arrow goes to the nearest one in that direction (`paneMarkStepOf`), and the chip sentence is
+  read in the one `data-drop-live` region. Enter drops through the same `commit` as a release
+  and does nothing before a target is chosen. Esc, a click, a blur or a closed cell ends it
+  with no write and the focus returns to the grip. ⌘Z undoes every stage drop and says
+  "The panes changed since. Undo the latest change first." when the layout moved on. ⌘K lists
+  the same targets under `Move {session}…` (`stagePaneEntries`); a maximized cell asks to
+  restore first. `usePaneDragKeys.test.tsx`, `paneMarkStepOf.test.ts` and
+  `StageKeyMove.sqlite.test.tsx` cover it. ⌘D stays the pin of the shown tab.
 - Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell and move the keyboard
   with it; `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
   restores, while the page and not a tool has the focus (`isStageFocused`).

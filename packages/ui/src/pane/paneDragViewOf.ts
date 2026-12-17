@@ -16,6 +16,7 @@ type Params = {
   readonly isAll: boolean;
   readonly target: PaneDropTarget | null;
   readonly isDropping: boolean;
+  readonly keyboard?: { readonly zone: PaneZone | null };
 };
 
 export const paneDragViewOf = ({
@@ -29,8 +30,10 @@ export const paneDragViewOf = ({
   isAll,
   target,
   isDropping,
+  keyboard,
 }: Params): PaneDragView => {
-  const zone = target === null ? null : paneZoneAt({ cells, seams: set.seams, x, y, previous });
+  const pointed = target === null ? null : paneZoneAt({ cells, seams: set.seams, x, y, previous });
+  const zone = keyboard === undefined ? pointed : keyboard.zone;
   const key = paneZoneKeyOf({ zone });
   const twinId = set.seams.find((seam) => paneZoneKeyOf({ zone: seam.zone }) === key)?.twin
     .anchorId;
@@ -42,13 +45,21 @@ export const paneDragViewOf = ({
     x,
     y,
     cells,
-    marks: paneNearMarksOf({ marks: set.marks, cells, x, y, zone, isAll }),
+    marks: paneNearMarksOf({
+      marks: set.marks,
+      cells,
+      x,
+      y,
+      zone,
+      isAll: isAll || keyboard !== undefined,
+    }),
     zone,
     landing:
       target !== null && request !== null && judgement?.isAllowed === true
         ? target.landing(request)
         : null,
     isDropping,
+    isKeyboard: keyboard !== undefined,
     label: judgement?.isAllowed === true ? judgement.label : null,
     sentence: judgement?.isAllowed === false ? judgement.sentence : null,
   };

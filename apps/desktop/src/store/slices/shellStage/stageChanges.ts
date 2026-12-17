@@ -5,8 +5,10 @@ import {
   paneLeavesOf,
   paneNeighbourOf,
   paneRemove,
+  paneRemoveTool,
   paneReplace,
   paneSwap,
+  paneToolsOf,
   paneWithWeights,
   type PaneNode,
   type PanePath,
@@ -14,7 +16,8 @@ import {
 } from '@goodboy/ui';
 import type { StageChange } from './changeShellStage';
 import type { StageRefusal } from './stageRefusal';
-import { STAGE_ALREADY_HERE, STAGE_NOT_HERE } from './stageRefusals';
+import { stageToolTreeOf } from './stageToolTreeOf';
+import { STAGE_ALREADY_HERE, STAGE_NOT_HERE, STAGE_TOOL_NOT_HERE } from './stageRefusals';
 import type { StageFitHints } from './stageFitHintsOf';
 import type { StageRoom } from './types';
 
@@ -147,11 +150,67 @@ const moveChange =
   ({ sessionId, side, refusal }: MoveParams): StageChange =>
   ({ tree: current }) => {
     const neighbour = paneNeighbourOf({ tree: current, fromId: sessionId, side });
-    if (current === null || neighbour === null) {
+    if (current === null || neighbour === null || !hasLeaf({ tree: current, id: neighbour })) {
       refusal.sentence = STAGE_NOT_HERE;
       return undefined;
     }
     return paneSwap({ tree: current, first: sessionId, second: neighbour });
+  };
+
+type ToolBesideParams = {
+  readonly anchorId: string;
+  readonly key: string;
+  readonly side: PaneSide;
+  readonly room: StageRoom | undefined;
+  readonly hints: StageFitHints;
+  readonly refusal: StageRefusal;
+};
+
+const toolBesideChange =
+  ({ anchorId, key, side, room, hints, refusal }: ToolBesideParams): StageChange =>
+  ({ tree: current }) => {
+    const result = stageToolTreeOf({ tree: current, key, anchorId, side, room, hints });
+    if (result.tree === null) {
+      refusal.sentence = result.sentence;
+      return undefined;
+    }
+    return result.tree;
+  };
+
+type ToolOutParams = {
+  readonly key: string;
+  readonly refusal: StageRefusal;
+};
+
+const toolOutChange =
+  ({ key, refusal }: ToolOutParams): StageChange =>
+  ({ tree: current }) => {
+    if (current === null || !paneToolsOf({ tree: current }).some((tool) => tool.key === key)) {
+      refusal.sentence = STAGE_TOOL_NOT_HERE;
+      return undefined;
+    }
+    return paneRemoveTool({ tree: current, key });
+  };
+
+type RetireParams = {
+  readonly keys: ReadonlyArray<string>;
+};
+
+const retireChange =
+  ({ keys }: RetireParams): StageChange =>
+  ({ tree: current }) => {
+    if (current === null) {
+      return undefined;
+    }
+    const held = paneToolsOf({ tree: current }).map((tool) => tool.key);
+    const retired = keys.filter((key) => held.includes(key));
+    if (retired.length === 0) {
+      return undefined;
+    }
+    return retired.reduce<PaneNode | null>(
+      (tree, key) => (tree === null ? null : paneRemoveTool({ tree, key })),
+      current,
+    );
   };
 
 type GoneParams = {
@@ -183,5 +242,8 @@ export const stageChanges = {
   close: closeChange,
   resize: resizeChange,
   move: moveChange,
+  toolBeside: toolBesideChange,
+  toolOut: toolOutChange,
+  retire: retireChange,
   gone: goneChange,
 };

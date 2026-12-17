@@ -2,6 +2,10 @@ import { useEffect } from 'react';
 import { RotateCcw } from '@goodboy/ui/icons';
 import { IconButton, StateDot, cn, segmentTabClassName } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
+import type { TerminalTabId } from '../../../../shared/types/terminal';
+import type { TerminalPanelKey } from '../../../../store/slices/drawer/state';
+import { terminalShellDrag } from '../../shellDrag/terminalShellDrag';
+import { useIsShellLifted } from '../../hooks/useIsShellLifted';
 import type { DockTerminal } from '../../dockTerminalsOf';
 import { useAppStore } from '../../../../store';
 import { useHoverCardAnchor } from '../../../../shared/hooks/useHoverCardAnchor';
@@ -15,6 +19,8 @@ const RESTART_ROOM_PX = 96;
 
 type Props = {
   readonly terminal: DockTerminal;
+  readonly panelKey: TerminalPanelKey;
+  readonly known: ReadonlyArray<TerminalTabId>;
   readonly domId: string;
   readonly width: number | null;
   readonly handleKey: string | undefined;
@@ -35,6 +41,8 @@ type Props = {
 
 export const TerminalHeadTab = ({
   terminal,
+  panelKey,
+  known,
   domId,
   width,
   handleKey,
@@ -57,6 +65,7 @@ export const TerminalHeadTab = ({
   const run = useAppStore((store) => store.terminalRuns[tab.id]);
   const state = terminalTabStateOf({ tab, isBusy, exit, run });
   const isBusyNow = state === 'running';
+  const isLifted = useIsShellLifted({ id: tab.id });
   useEffect(() => {
     if (!isSelected) {
       return;
@@ -73,7 +82,26 @@ export const TerminalHeadTab = ({
         {...hover.anchorProps}
         data-dock-tab={handleKey}
         data-terminal-tab={tab.id}
+        data-terminal-name={tab.title}
+        data-lifted={isLifted ? '' : undefined}
         data-selected={isSelected ? '' : undefined}
+        onPointerDown={(event) => {
+          if (event.target instanceof Element && event.target.closest('button, input') !== null) {
+            return;
+          }
+          terminalShellDrag.press({ event, tab, panelKey, known });
+        }}
+        onKeyDown={(event) => {
+          if (terminalShellDrag.key({ event })) {
+            return;
+          }
+          if (event.key !== 'Enter' || !event.shiftKey || event.repeat) {
+            return;
+          }
+          event.preventDefault();
+          event.stopPropagation();
+          terminalShellDrag.lift({ tab, panelKey, known });
+        }}
         onClick={(event) => {
           if (event.target instanceof Element && event.target.closest('button, input') !== null) {
             return;
@@ -82,7 +110,7 @@ export const TerminalHeadTab = ({
         }}
         style={width === null ? undefined : { width }}
         className={cn(
-          'max-w-40 shrink-0 cursor-pointer gap-1 pr-0.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
+          'max-w-40 shrink-0 cursor-pointer select-none gap-1 data-[lifted]:opacity-50 pr-0.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
           segmentTabClassName({ isActive: isSelected, step: 'xs' }),
           width !== null && 'justify-start',
         )}
