@@ -24,6 +24,8 @@ export {
   type WorkflowRoutingUnavailableCause,
 } from './workflowRoutingAvailability';
 export { orchestratorModelPool } from './orchestratorModelPool';
+export { modelMenuName } from './modelMenuName';
+export { parseModelMenuName, type ParsedModelMenuName } from './parseModelMenuName';
 export { roleModelSetMenu } from './roleModelSetMenu';
 export { keepProposalInRoleSet } from './keepProposalInRoleSet';
 export { stepSizeForDifficulty } from './stepSizeForDifficulty';

@@ -374,6 +374,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'taskList.refresh': 'Reload the task list from the connected tools.',
   'savedCommand.delete': 'Delete a saved terminal command after confirmation.',
   'terminalTab.sendLastOutput': 'Send the last terminal output to the agent, after confirmation.',
+  'terminalTab.splitDown': 'Split the focused shell into a new panel under it.',
+  'terminalTab.splitRight': 'Split the focused shell into a new panel on the right.',
   'app.close': 'Close the front panel or level, like pressing escape.',
   'app.undo': 'Undo the last change in the app; offered only when something can be undone.',
   'ask.reset': 'Clear the Ask conversation of a session and start a new one.',

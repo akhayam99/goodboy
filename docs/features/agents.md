@@ -333,7 +333,7 @@ When there is something to make, the Lead hands the work to the narrowest role t
 
 - a CI fixer for a red check
 - a Scribe for pull request text
-- the Git agent for a rebase, squash, reword, a new base or a remote branch delete
+- the Git agent for a rebase, squash, reword, a new base, closing a pull request or a remote branch delete
 - a Tester for tests
 - Docs for the README or changelog
 - the Implementer for code changes, as the fallback
@@ -506,7 +506,7 @@ This part is for contributors and agents who change the feature.
 
 - Lead page: `LeadPage` draws only the shown agent's `AgentDetailPane`, with no rail. The Activity page draws each agent run as a spine head (`ActivityRunHead`). Details in `docs/auto.md`.
 - Agent card: `agentCardOf` turns `declared.envelope` into the verdict and facts. A result with no envelope keeps the old state word. A child agent draws as `AgentRow`, in the card and in `AutoTrace`, and Open in Changes lives in the agent menu.
-- Git agent: role `git` in `AUTO_ROLE_CAPABILITIES`, routed by `roleFitOf` and `commandNeedsOf`. Its two host actions are `performHostAction` kinds `retarget` and `deleteBranch`; `offerRetargetUndo` is the undo and `answerBranchDelete` answers the `branch_delete` ask. Tests: `gitRole.sqlite.test.ts`, `publishHostAction.test.ts`, `offerRetargetUndo.test.ts`, `m263-auto-git-role.test.ts`. Details in `docs/auto/roles.md`.
+- Git agent: role `git` in `AUTO_ROLE_CAPABILITIES`, routed by `roleFitOf` and `commandNeedsOf`. Its three host actions are `performHostAction` kinds `retarget`, `close` and `deleteBranch`; `closeHostAction` closes through `closePr`; `offerRetargetUndo` is the undo and `answerBranchDelete` answers the `branch_delete` ask. Tests: `gitRole.sqlite.test.ts`, `publishHostAction.test.ts`, `offerRetargetUndo.test.ts`, `m263-auto-git-role.test.ts`. Details in `docs/auto/roles.md`.
 - Lead role chips: `AssistantText` runs a Lead message through `useLeadAgentMentions`, which calls `linkAgentMentions` over the session's agents and rewrites the first mention of a role word (`mentionWords`) into the stable reference `[[agent:<id>|Implementer]]`. `mentionTargetOf` picks the one running agent of the role, or the only one of it when none runs, and never guesses. Code, links and existing references stay untouched. `Markdown` then draws the chip through `MarkdownReferenceProvider`, the same chip as Ask (`docs/turns/session-ask.md`).
 - Lead notes: a `user` outbox row carries `origin` and `userText`, and `noteTextOf` keeps a note only for an `operator` row or a denial reason with words. See `docs/auto/messages.md`.
 - Chat queue: `submitChatMessage` queues (`enqueueChatMessage`) when `chatStreams` holds the chat and sends otherwise. The queue is `chatQueues` in `store/slices/chatQueue`, keyed by chat, so a switch of chats keeps each list and a late answer only drains its own chat. `deleteChats` drops the queue.

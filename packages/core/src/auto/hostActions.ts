@@ -1,3 +1,4 @@
+import { canonicalizeMarkers } from '../context/canonicalizeMarkers';
 import { isReviewThreadId } from '../context/marker-parsing';
 import { sha256Hex } from '../slug/sha256';
 import { isHostBranchName } from './isHostBranchName';
@@ -9,6 +10,7 @@ export type HostAction =
   | Readonly<{ kind: 'reply'; threadId: string; body: string }>
   | Readonly<{ kind: 'resolve'; threadId: string }>
   | Readonly<{ kind: 'retarget'; base: string }>
+  | Readonly<{ kind: 'close' }>
   | Readonly<{ kind: 'deleteBranch'; name: string }>;
 
 export type HostActionOutcome = Readonly<{
@@ -22,6 +24,7 @@ const TAGS = [
   'thread-reply',
   'thread-resolve',
   'pr-retarget',
+  'pr-close',
   'branch-delete',
 ] as const;
 const OPEN = '<<';
@@ -68,7 +71,8 @@ type ReadParams = TextParams & {
   readonly max: number;
 };
 
-const readHostActions = ({ text, max }: ReadParams): ReadonlyArray<HostAction> => {
+const readHostActions = ({ text: rawText, max }: ReadParams): ReadonlyArray<HostAction> => {
+  const text = canonicalizeMarkers({ text: rawText });
   const actions: HostAction[] = [];
   const unclosed = new Set<string>();
   let cursor = 0;
@@ -108,6 +112,9 @@ const readHostActions = ({ text, max }: ReadParams): ReadonlyArray<HostAction> =
     if (tag === 'pr-retarget' && isHostBranchName({ name: base })) {
       actions.push({ kind: 'retarget', base });
     }
+    if (tag === 'pr-close') {
+      actions.push({ kind: 'close' });
+    }
     if (tag === 'branch-delete' && isHostBranchName({ name: branch })) {
       actions.push({ kind: 'deleteBranch', name: branch });
     }
@@ -130,6 +137,9 @@ const keyTargetOf = ({ action }: ActionParams): string => {
   }
   if (action.kind === 'deleteBranch') {
     return action.name;
+  }
+  if (action.kind === 'close') {
+    return '';
   }
   return action.kind === 'comment' ? '' : action.threadId;
 };
@@ -161,6 +171,9 @@ export const hostActionLabelOf = ({ action }: ActionParams): string => {
   }
   if (action.kind === 'retarget') {
     return `change the base of the pull request to ${action.base}`;
+  }
+  if (action.kind === 'close') {
+    return 'close the pull request and keep its branch';
   }
   return `delete the remote branch ${action.name}`;
 };

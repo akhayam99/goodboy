@@ -420,14 +420,17 @@ export const buildCandidates = ({ inputs, need }: Params): CandidateList => {
   const standingPins =
     preference === null ? [] : pinnedRows({ preference, universe, causes: standing, inputs });
   const rung = rungForStep({ slot: need.role, size: need.size });
-  const causes = withBackupIdle({
-    universe,
-    inputs,
-    causes: standing,
-    isRunnable: ({ provider }) =>
-      standingPins.some((row) => row.provider === provider && row.cause === null) ||
-      canPickAt({ provider, need, rung, context: inputs }),
-  });
+  const causes =
+    need.pinKey == null
+      ? withBackupIdle({
+          universe,
+          inputs,
+          causes: standing,
+          isRunnable: ({ provider }) =>
+            standingPins.some((row) => row.provider === provider && row.cause === null) ||
+            canPickAt({ provider, need, rung, context: inputs }),
+        })
+      : standing;
   const pinned = preference === null ? [] : pinnedRows({ preference, universe, causes, inputs });
   const pinnedFamily = withFamilyGuard({ rows: pinned, writerFamily: need.writerFamily });
   if (pinnedFamily.rows.some((row) => row.cause === null)) {

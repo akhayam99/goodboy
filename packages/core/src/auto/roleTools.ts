@@ -28,6 +28,8 @@ const RETARGET_WORDS_RE =
   /\bretarget\w*|\b(?:change|move|switch|set|update|point)[ \t]+(?:the[ \t]+|a[ \t]+|its[ \t]+|this[ \t]+)?(?:(?:pr|pull request|mr)(?:'s)?[ \t]+)?base\b(?![ \t]+(?:class|classes|image|url|path|layer|case|type|dir|directory|name))/i;
 const DELETE_BRANCH_WORDS_RE =
   /\b(?:delete|remove|drop|prune)[ \t]+(?:the[ \t]+|an?[ \t]+|that[ \t]+|this[ \t]+|its[ \t]+|their[ \t]+)?(?:(?:old|stale|merged|remote|origin|feature|source)[ \t]+)+branch(?:es)?\b|\b(?:delete|remove|drop)[ \t]+(?:the[ \t]+|an?[ \t]+)?branch(?:es)?[ \t]+on[ \t]+(?:origin|the[ \t]+remote|github)\b/i;
+const CLOSE_WORDS_RE =
+  /\bclos(?:e|ing)[ \t]+(?:the[ \t]+|this[ \t]+|that[ \t]+|an?[ \t]+|its[ \t]+)?(?:(?:superseded|open|old|stale|obsolete|duplicate)[ \t]+)?(?:pr|pull request|mr)\b/i;
 const FORCE_PUSH_WORDS_RE = /\bforce[- ]push\w*/i;
 const HISTORY_COMMITS_RE =
   /\b(?:squash|reword|regroup|group|reorder|cherry-pick)(?:ing|s|ed)?[ \t]+(?:the[ \t]+|these[ \t]+|those[ \t]+|all[ \t]+|its[ \t]+|\d+[ \t]+)?(?:\w+[ \t]+){0,2}commits?\b/i;
@@ -153,6 +155,7 @@ const RETARGET_HOST_RE =
   /^gh[ \t]+(?:pr[ \t]+edit\b[^\n]*[ \t](?:--base|-b)\b|api\b[^\n]*\/pulls\/\d+[ \t][^\n]*\bbase=)/;
 const DELETE_REMOTE_RE =
   /^git[ \t]+(?:-c[ \t]+\S+[ \t]+)?push\b[^\n]*(?:[ \t](?:--delete|-d)\b|[ \t]:[\w./-]+)|^gh[ \t]+api\b[^\n]*(?:-x|--method)[ \t=]*delete\b/;
+const CLOSE_HOST_RE = /^gh[ \t]+pr[ \t]+close\b/;
 const WRITE_HOST_RE =
   /^gh[ \t]+(?:pr[ \t]+(?:create|edit|comment|review|close|reopen|ready)\b|issue[ \t]+[a-z]+\b)/;
 const READ_HOST_RE = /^gh[ \t]+(?:pr[ \t]+(?:view|diff)\b|api\b)/;
@@ -166,6 +169,7 @@ const HOST_AND_GIT_RULES: ReadonlyArray<CapabilityRule> = [
   { re: MERGE_HOST_RE, capability: 'merge' },
   { re: RETARGET_HOST_RE, capability: 'retargetPullRequest' },
   { re: DELETE_REMOTE_RE, capability: 'deleteRemoteBranch' },
+  { re: CLOSE_HOST_RE, capability: 'closePullRequest' },
   { re: WRITE_HOST_RE, capability: 'writeToHost' },
   { re: API_WRITE_RE, capability: 'writeToHost' },
   { re: PUSH_GIT_RE, capability: 'pushBranch' },
@@ -188,6 +192,7 @@ const COMMAND_MENTION_PATTERNS: ReadonlyArray<MentionPattern> = [
   { re: RUN_COMMAND_RE, capability: 'runChecks' },
   { re: VERIFY_RUN_RE, capability: 'runChecks' },
   { re: RETARGET_WORDS_RE, capability: 'retargetPullRequest' },
+  { re: CLOSE_WORDS_RE, capability: 'closePullRequest' },
   { re: DELETE_BRANCH_WORDS_RE, capability: 'deleteRemoteBranch' },
   { re: FORCE_PUSH_WORDS_RE, capability: 'pushBranch' },
   { re: HISTORY_COMMITS_RE, capability: 'commit' },
@@ -282,6 +287,8 @@ const CAPABILITY_HINT: Readonly<Partial<Record<AutoCapability, string>>> = {
     ' A comment, a thread reply or a resolve is written by the scribe as a marked action, never by a shell command; the scribe reads the thread ids itself with the query tool.',
   retargetPullRequest:
     ' The git agent changes a pull request base with a marked action, never with gh.',
+  closePullRequest:
+    ' The git agent closes a pull request and keeps its branch with the marked action `<<pr-close>><</pr-close>>`, never with gh pr close. Delegate to the git role and say so; do not resend this task to another role.',
   deleteRemoteBranch:
     ' The git agent deletes a remote branch with a marked action the user allows, never with git push.',
   runChecks: ' Say in the task that the check is read only.',

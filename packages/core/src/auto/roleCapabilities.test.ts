@@ -36,7 +36,11 @@ describe('the role capability table', () => {
         AUTO_DELEGATION_ROLES.filter((role) => roleHasCapability({ role, capability })),
       ).toEqual(AUTO_DELEGATION_ROLES.filter((role) => committers.includes(role)));
     }
-    for (const capability of ['retargetPullRequest', 'deleteRemoteBranch'] as const) {
+    for (const capability of [
+      'retargetPullRequest',
+      'closePullRequest',
+      'deleteRemoteBranch',
+    ] as const) {
       expect(rolesWithCapabilityOf({ capability })).toEqual(['git']);
     }
   });
@@ -49,6 +53,7 @@ describe('the role capability table', () => {
       'commit',
       'pushBranch',
       'retargetPullRequest',
+      'closePullRequest',
       'deleteRemoteBranch',
     ]);
     expect(roleHasCapability({ role: 'git', capability: 'editFiles' })).toBe(false);

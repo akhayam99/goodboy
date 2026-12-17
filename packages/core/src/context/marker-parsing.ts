@@ -7,6 +7,9 @@ import { GITLAB_THREAD_PREFIX } from '../review-source/gitlabReviewSource';
 import { NOTE_THREAD_PREFIX } from '../review-source/noteThreadPrefix';
 import { readClusterChecks, type ClusterOrder } from './clusterChecks';
 import { canonicalizeMarkers } from './canonicalizeMarkers';
+import { findMarkerClose } from './findMarkerClose';
+import { stripUnmaskedMarkers } from './stripUnmaskedMarkers';
+import { withCodeMasked } from './withCodeMasked';
 import { PLAN_CLOSE, PLAN_OPEN, planFromMarker, type ExtractedPlan } from './plan-marker';
 
 export type { ExtractedPlan };
@@ -62,36 +65,8 @@ const REVIEW_COMMENT_OPEN = '<<review-comment';
 const MATERIALIZE_OPEN = '<<materialize:';
 const SCOUT_DOMAIN_RE = /^[a-z0-9][a-z0-9_-]*$/;
 
-const closeOfRun = ({ text, pair }: { readonly text: string; readonly pair: number }): number => {
-  let runEnd = pair + 2;
-  while (text[runEnd] === '>') {
-    runEnd += 1;
-  }
-  return runEnd - 2;
-};
-
-const findMarkerClose = ({
-  text,
-  from,
-}: {
-  readonly text: string;
-  readonly from: number;
-}): number => {
-  let quoted = false;
-  for (let i = from; i < text.length - 1; i += 1) {
-    if (text[i] === '"') {
-      quoted = !quoted;
-      continue;
-    }
-    if (!quoted && text[i] === '>' && text[i + 1] === '>') {
-      return closeOfRun({ text, pair: i });
-    }
-  }
-  const pair = text.indexOf('>>', from);
-  return pair === -1 ? -1 : closeOfRun({ text, pair });
-};
-
-const extractSelfClosingInner = (text: string, open: string): ReadonlyArray<string> => {
+const extractSelfClosingInner = (rawText: string, open: string): ReadonlyArray<string> => {
+  const text = canonicalizeMarkers({ text: rawText });
   const out: string[] = [];
   let i = 0;
   while (true) {
@@ -114,7 +89,12 @@ const extractSelfClosingInner = (text: string, open: string): ReadonlyArray<stri
   return out;
 };
 
-const extractBlockContents = (text: string, open: string, close: string): ReadonlyArray<string> => {
+const extractBlockContents = (
+  rawText: string,
+  open: string,
+  close: string,
+): ReadonlyArray<string> => {
+  const text = canonicalizeMarkers({ text: rawText });
   const out: string[] = [];
   let i = 0;
   while (true) {
@@ -136,7 +116,8 @@ const extractBlockContents = (text: string, open: string, close: string): Readon
   return out;
 };
 
-const stripBlocks = (text: string, open: string, close: string): string => {
+const stripBlocks = (rawText: string, open: string, close: string): string => {
+  const text = canonicalizeMarkers({ text: rawText });
   let out = '';
   let i = 0;
   while (true) {
@@ -680,9 +661,8 @@ export type ExtractedCommentReply = {
   readonly body: string;
 };
 
-export const extractAllCommentReplies = (
-  assistantText: string,
-): ReadonlyArray<ExtractedCommentReply> => {
+export const extractAllCommentReplies = (rawText: string): ReadonlyArray<ExtractedCommentReply> => {
+  const assistantText = canonicalizeMarkers({ text: rawText });
   const byThreadId = new Map<string, string>();
   COMMENT_REPLY_OPEN_RE.lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -767,8 +747,9 @@ const recommendedOf = ({
 };
 
 export const extractAllCommentNeedsInput = (
-  assistantText: string,
+  rawText: string,
 ): ReadonlyArray<ExtractedCommentNeedsInput> => {
+  const assistantText = canonicalizeMarkers({ text: rawText });
   const byThreadId = new Map<string, ExtractedCommentNeedsInput>();
   NEEDS_INPUT_OPEN_RE.lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -1239,52 +1220,8 @@ export const assessPlanReadiness = (input: PlanReadinessInput): PlanReadinessRes
   return { ready: true, reason: null };
 };
 
-const BLOCK_MARKER_ALT =
-  'auto|plan|clusters|fan-out|scout-split|workflow|goal|ctx-decision|ctx-resolved|ctx-question|comment-reply|needs-input|oq-answer|pr-title|pr-body|commit-message|changelog-entry|outcome';
-const SELF_MARKER_ALT =
-  'handoff|comment-analysis|comment-resolved|comment-wontfix|comment-needs-run|comment-verdict|review-comment|cluster-done|cluster-stuck|step-done|step-stuck|scout-domains|history-step|history-done|history-stuck|materialize:';
-
-const MARKER_ATTRS = '(?:\\s(?:"[^"]{0,2000}"|[^<>"]|<(?!<)){0,4000})?';
-const MARKER_OPEN = `<<(?:(?:${BLOCK_MARKER_ALT})${MARKER_ATTRS}>>|ctx-question${MARKER_ATTRS}>>?)`;
-const CONTROL_BLOCK_STRIP_RE = new RegExp(
-  `${MARKER_OPEN}[\\s\\S]*?<<\\/(?:${BLOCK_MARKER_ALT})>>`,
-  'g',
-);
-const CONTROL_STRAY_TAG_RE = new RegExp(
-  `<<\\/?(?:(?:ctx-decision|ctx-resolved)${MARKER_ATTRS}>>|ctx-question${MARKER_ATTRS}>>?)`,
-  'g',
-);
-const CONTROL_SELF_OPEN_RE = new RegExp(`<<(?:${SELF_MARKER_ALT})\\s`, 'g');
-const CONTROL_OPEN_TAIL_RE = new RegExp(`${MARKER_OPEN}[\\s\\S]*$`);
-const CONTROL_PARTIAL_TAIL_RE = /<<?\/?[a-z-]*:?(?:\s[^>]*)?$/;
-const UNSUMMARIZED_STEP_OUTPUT_RE = /\[unsummarized step output(?:, [a-z ]+)?\][ \t]*\n?/g;
-
-const stripSelfMarkers = (text: string): string => {
-  CONTROL_SELF_OPEN_RE.lastIndex = 0;
-  let out = '';
-  let cursor = 0;
-  let match: RegExpExecArray | null;
-  while ((match = CONTROL_SELF_OPEN_RE.exec(text)) !== null) {
-    const closeStart = findMarkerClose({ text, from: match.index + match[0].length });
-    if (closeStart === -1) {
-      break;
-    }
-    out += text.slice(cursor, match.index);
-    cursor = closeStart + 2;
-    CONTROL_SELF_OPEN_RE.lastIndex = cursor;
-  }
-  return out + text.slice(cursor);
-};
-
-export const stripControlMarkers = (rawText: string): string => {
-  const text = canonicalizeMarkers({ text: rawText });
-  CONTROL_BLOCK_STRIP_RE.lastIndex = 0;
-  CONTROL_STRAY_TAG_RE.lastIndex = 0;
-  const stripped = stripSelfMarkers(text.replace(CONTROL_BLOCK_STRIP_RE, ''))
-    .replace(UNSUMMARIZED_STEP_OUTPUT_RE, '')
-    .replace(CONTROL_OPEN_TAIL_RE, '')
-    .replace(CONTROL_STRAY_TAG_RE, '');
-  const cut = stripped.lastIndexOf('>') + 1;
-  const kept = stripped.slice(0, cut) + stripped.slice(cut).replace(CONTROL_PARTIAL_TAIL_RE, '');
-  return withoutBareBlockOf({ raw: text, shown: kept.replace(/\n{3,}/g, '\n\n').trim() });
-};
+export const stripControlMarkers = (rawText: string): string =>
+  withoutBareBlockOf({
+    raw: canonicalizeMarkers({ text: rawText }),
+    shown: withCodeMasked({ text: rawText, apply: stripUnmaskedMarkers }),
+  });

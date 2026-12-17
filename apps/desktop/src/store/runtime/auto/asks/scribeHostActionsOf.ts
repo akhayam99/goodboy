@@ -24,7 +24,7 @@ export type ScribeHostActions = Readonly<{
   askedBranches: ReadonlyArray<string>;
 }>;
 
-const GIT_KINDS: ReadonlyArray<HostAction['kind']> = ['retarget', 'deleteBranch'];
+const GIT_KINDS: ReadonlyArray<HostAction['kind']> = ['retarget', 'close', 'deleteBranch'];
 
 type AllowedParams = {
   readonly action: HostAction;

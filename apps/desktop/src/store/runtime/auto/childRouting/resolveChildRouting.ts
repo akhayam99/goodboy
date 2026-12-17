@@ -511,9 +511,16 @@ export const resolveChildRouting = async ({
   nowMs,
   turns,
 }: ResolveChildRoutingParams): Promise<RoutingOutcome> => {
+  const openSession = sessionById(state.sessions, given.sessionId);
   const request = namedModelFieldsOf({
     request: given,
     providers: autoRoutableProviders({ providers: state.providers ?? [] }),
+    defaultProvider:
+      openSession === undefined
+        ? null
+        : childProviderOf({
+            value: openSession.providerOverride ?? openSession.providerPreference.defaultProvider,
+          }),
   });
   if (request.isModelNamed === true && request.namedPick === undefined) {
     return (

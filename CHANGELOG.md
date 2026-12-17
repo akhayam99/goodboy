@@ -12,6 +12,17 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.62.1
+
+This release lets the Lead run the model you name and close a pull request it replaced, and keeps broken markers out of the chat.
+
+### Fixed
+
+- Fixed a model you name for an agent being refused when its provider is set as a backup. <!-- gb area=agents pr=2889 -->
+- Fixed the Lead not recognizing a model written the way its own model list shows it. <!-- gb area=agents pr=2889 -->
+- Fixed the Lead having no way to close a pull request it replaced: a git agent now closes it and keeps the branch. <!-- gb area=agents pr=2889 -->
+- Fixed bits of agent markers showing in the chat text. <!-- gb area=agents pr=2889 -->
+
 ## Goodboy v0.62.0
 
 This release lets the Terminal open up to three panels and lets tools sit between sessions, with one way to move panels by keyboard.

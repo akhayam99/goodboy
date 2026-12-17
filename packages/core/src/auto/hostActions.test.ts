@@ -59,6 +59,11 @@ describe('hostActionsOf on the branch actions', () => {
     ]);
   });
 
+  it('reads a pull request close with no attribute', () => {
+    expect(hostActionsOf({ text: '<<pr-close>><</pr-close>>' })).toEqual([{ kind: 'close' }]);
+    expect(hostActionsOf({ text: '<<pr-close>>' })).toEqual([]);
+  });
+
   it.each([
     '<<pr-retarget>><</pr-retarget>>',
     '<<pr-retarget base="">><</pr-retarget>>',

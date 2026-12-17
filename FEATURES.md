@@ -324,7 +324,7 @@ Jot a todo, a note or a reminder from the top bar, and find it again on one page
 
 Say or type what you want done, check the steps, confirm and undo.
 
-- **The Voice page**: Voice sits after Calendar in the left column and in the Go menu.
+- **The Voice page**: Open Voice from Search or run (⌘K), where it reads Voice control like the page title, or from the Go menu.
 - **Hold to talk**: Hold ⌥ Space anywhere in the app.
 - **Ask a question**: Ask Goodboy about your work and it answers in one short card.
 - **Confirm and undo**: What I understood lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.

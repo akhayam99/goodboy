@@ -41,7 +41,7 @@ export type HostPublisher = Readonly<{
 
 type Params = Readonly<{
   publisher: HostPublisher;
-  action: HostAction;
+  action: Exclude<HostAction, Readonly<{ kind: 'close' }>>;
   key: string;
   isConfirmed?: boolean;
 }>;

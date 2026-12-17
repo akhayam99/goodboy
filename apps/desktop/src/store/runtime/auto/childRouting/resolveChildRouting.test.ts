@@ -912,3 +912,77 @@ describe('a model the user named for a reviewer', () => {
     expect(outcome).toMatchObject({ kind: 'ready', proposal: 'replaced' });
   });
 });
+
+describe('a model the user named while its provider is a backup', () => {
+  const CODEX_SESSION = aSession({
+    workspaceId: WORKSPACE.id,
+    providerPreference: {
+      defaultProvider: 'codex',
+      allowTurnOverride: true,
+      enabledProviders: ['anthropic', 'codex', 'cursor'],
+    },
+  });
+
+  const policyOf = ({ claude }: { readonly claude: 'backup' | 'off' }) => ({
+    [WORKSPACE.id]: {
+      ...EMPTY_OVERRIDES,
+      defaultProviderId: 'codex' as const,
+      workflowRules: BY_ORDER,
+      providerPool: [
+        { id: 'codex' as const, state: 'on' as const },
+        { id: 'anthropic' as const, state: claude },
+        { id: 'cursor' as const, state: 'off' as const },
+      ],
+    },
+  });
+
+  beforeEach(() => {
+    useAppStore.setState({
+      sessions: [CODEX_SESSION],
+      workspaceOverrides: policyOf({ claude: 'backup' }),
+    });
+  });
+
+  const named = ({ model }: { readonly model: string }): RoutingRequest => ({
+    ...request({ difficulty: 'standard', model }),
+    sessionId: CODEX_SESSION.id,
+    role: 'reviewer',
+    isModelNamed: true,
+  });
+
+  it.each([
+    ['anthropic/opus-5.5', 'opus-5.5'],
+    ['opus-5.5', 'opus-5.5'],
+    ['Opus 5.5', 'opus-5.5'],
+    ['claude opus 5.5', 'opus-5.5'],
+    ['anthropic/sonnet-5.5', 'sonnet-5.5'],
+    ['sonnet-5.5', 'sonnet-5.5'],
+    ['Sonnet 5.5', 'sonnet-5.5'],
+    ['claude sonnet 5.5', 'sonnet-5.5'],
+  ])('starts %s on Claude although Claude is a backup', async (asked, key) => {
+    const outcome = ready({ outcome: await resolveWith({ request: named({ model: asked }) }) });
+
+    expect(outcome).toMatchObject({ provider: 'anthropic', model: key, proposal: 'kept' });
+  });
+
+  it('still skips the backup provider when no model is named', async () => {
+    const outcome = ready({
+      outcome: await resolveWith({
+        request: { ...named({ model: 'opus-5.5' }), isModelNamed: false, fields: {} },
+      }),
+    });
+
+    expect(outcome.provider).toBe('codex');
+  });
+
+  it('says the provider is turned off in Settings when the named model really cannot run', async () => {
+    useAppStore.setState({ workspaceOverrides: policyOf({ claude: 'off' }) });
+
+    const outcome = await resolveWith({ request: named({ model: 'anthropic/opus-5.5' }) });
+    const message = outcome.kind === 'blocked' ? outcome.message : '';
+
+    expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
+    expect(message).toContain('turned off in Settings');
+    expect(message).not.toContain('backup');
+  });
+});

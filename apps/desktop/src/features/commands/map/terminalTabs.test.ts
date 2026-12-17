@@ -21,6 +21,9 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { terminalOwnerKey } from '../../../store/slices/terminal/terminalOwner';
+import { dockGridOwner } from '../../../store/slices/drawer/dockGridWrites';
+import { EMPTY_DRAWER_GRID } from '../../../store/slices/drawer/state';
+import { terminalPanelsOf } from '../../../store/slices/drawer/terminalPanels/terminalPanelsOf';
 import type { PlanInputStep } from '../plan';
 import { resolveSpokenArgs } from '../resolve/resolveSpokenArgs';
 import type { AnyVoiceCommand } from '../voiceCommand';
@@ -173,5 +176,54 @@ describe('terminal.showTab', () => {
 
     expect(stepNow()?.status).toBe('done');
     expect(store.getState().activeTerminalTab[terminalOwnerKey({ owner })]).toBe(SERVER.id);
+  });
+});
+
+describe.each([
+  { id: 'terminalTab.splitRight', side: 'right' },
+  { id: 'terminalTab.splitDown', side: 'down' },
+] as const)('$id', ({ id, side }) => {
+  const known = [TESTS.id, SERVER.id];
+
+  const panelsNow = () =>
+    terminalPanelsOf({ grid: store.getState().drawerGrid ?? EMPTY_DRAWER_GRID, known });
+
+  beforeEach(() => {
+    dockGridOwner.take({ sessionId: session.id });
+    store.getState().openDrawer({
+      kind: 'terminal',
+      sessionId: session.id,
+      payload: { terminalId: TESTS.id },
+    });
+  });
+
+  it('splits the focused shell into a new panel on its side', async () => {
+    expect(panelsNow()).toHaveLength(1);
+
+    await runStep({ step: { commandId: id, args: {} }, isSpoken: true });
+
+    expect(stepNow()?.status).toBe('done');
+    const panels = panelsNow();
+    expect(panels).toHaveLength(2);
+    expect(panels[1]?.side).toBe(side);
+    expect(panels[1]?.shells).toEqual([TESTS.id]);
+  });
+
+  it('splits nothing when no shell is focused', async () => {
+    store.setState({ terminalSelection: null });
+
+    await runStep({ step: { commandId: id, args: {} }, isSpoken: true });
+
+    expect(stepNow()?.status).not.toBe('done');
+    expect(panelsNow()).toHaveLength(1);
+  });
+
+  it('says the shell is alone and splits nothing when its panel holds one shell', async () => {
+    store.setState({ terminalTabs: { [terminalOwnerKey({ owner })]: [TESTS] } });
+
+    await runStep({ step: { commandId: id, args: { tab: TESTS.id } } });
+
+    expect(stepNow()?.status).toBe('failed');
+    expect(JSON.stringify(stepNow())).toContain('alone in its panel');
   });
 });
