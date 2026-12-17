@@ -21,12 +21,18 @@ next provider in the fallback order when the default is not connected.
 A Lead child with a `model` the user wrote in their latest message is routed
 with `isModelNamed` (`namedModelFieldsOf`, `namedModelRefusalOf` in
 `store/runtime/auto/childRouting/`). The words are read as a catalog key ("Fable
-5.2" is `fable-5.2`) on the provider that lists it. The pick skips the weight of
-the request and takes the weight of that model, a thinker-only model included
-(`pinKey` in the candidate need), and the writer family rule does not move it. If
-the model is unknown, hidden in Settings, refused for the account or cannot run
-now, the delegate is refused with the model named and the app never swaps in
-another one. A model the user did not name still follows the usual weight rules.
+5.2" is `fable-5.2`), a display name ("Opus 5.5", "claude opus 5.5") or the form
+the Lead's model menu prints (`anthropic/sonnet-5.5`, `modelMenuName` and its
+inverse `parseModelMenuName`). A bare name takes the session's default provider
+when several list it, else the only connected one that does. The pick skips the
+weight of the request and takes the weight of that model, a thinker-only model
+included (`pinKey` in the candidate need), and the writer family rule does not
+move it. Naming a model is choosing its provider, so a provider set to Backup
+runs it even while another provider is On. If the model is unknown, hidden in
+Settings, refused for the account, or its provider is Off, not signed in or at its
+limit, the delegate is refused with that cause in plain words and the app never
+swaps in another model. A model the user did not name still follows the usual
+weight rules, and a Backup provider stays idle for it while another one can work.
 
 ### Rungs
 
