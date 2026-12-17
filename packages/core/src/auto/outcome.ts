@@ -1,5 +1,6 @@
 import type { AutoOutcome } from '@goodboy/db';
 import { canonicalizeMarkers } from '../context/canonicalizeMarkers';
+import { maskCode } from '../context/maskCode';
 import type { ResultCheck, ResultChecksRun } from './result';
 
 export const OUTCOME_MAX_CHARS = 100;
@@ -121,7 +122,8 @@ const scanOutcome = ({ text }: TextParams): OutcomeScan => {
 };
 
 export const parseOutcomeLine = ({ text: rawText }: TextParams): string | null => {
-  const text = canonicalizeMarkers({ text: rawText });
+  const masked = maskCode({ text: rawText });
+  const text = canonicalizeMarkers({ text: masked.text });
   let found: string | null = null;
   for (const block of scanOutcome({ text }).blocks) {
     const body = capOutcomeText({ text: block.body });
@@ -129,22 +131,24 @@ export const parseOutcomeLine = ({ text: rawText }: TextParams): string | null =
       found = body;
     }
   }
-  return found;
+  return found === null ? null : masked.restore({ text: found });
 };
 
 export const textAfterOutcomeLine = ({ text: rawText }: TextParams): string | null => {
-  const text = canonicalizeMarkers({ text: rawText });
+  const masked = maskCode({ text: rawText });
+  const text = canonicalizeMarkers({ text: masked.text });
   let end: number | null = null;
   for (const block of scanOutcome({ text }).blocks) {
     if (capOutcomeText({ text: block.body }) !== '') {
       end = block.end;
     }
   }
-  return end === null ? null : text.slice(end);
+  return end === null ? null : masked.restore({ text: text.slice(end) });
 };
 
 export const stripOutcomeLine = ({ text: rawText }: TextParams): string => {
-  const text = canonicalizeMarkers({ text: rawText });
+  const masked = maskCode({ text: rawText });
+  const text = canonicalizeMarkers({ text: masked.text });
   const { blocks, strays, openTailAt } = scanOutcome({ text });
   const cuts = [...blocks, ...strays].sort((a, b) => a.start - b.start);
   const parts: string[] = [];
@@ -154,7 +158,7 @@ export const stripOutcomeLine = ({ text: rawText }: TextParams): string => {
     from = cut.end;
   }
   parts.push(text.slice(from, openTailAt === null ? text.length : Math.max(from, openTailAt)));
-  return parts.join('').replace(BLANK_LINES_RE, '\n\n').trim();
+  return masked.restore({ text: parts.join('').replace(BLANK_LINES_RE, '\n\n').trim() });
 };
 
 export type OutcomeLineParams = Readonly<{

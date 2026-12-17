@@ -29,7 +29,7 @@ const RETARGET_WORDS_RE =
 const DELETE_BRANCH_WORDS_RE =
   /\b(?:delete|remove|drop|prune)[ \t]+(?:the[ \t]+|an?[ \t]+|that[ \t]+|this[ \t]+|its[ \t]+|their[ \t]+)?(?:(?:old|stale|merged|remote|origin|feature|source)[ \t]+)+branch(?:es)?\b|\b(?:delete|remove|drop)[ \t]+(?:the[ \t]+|an?[ \t]+)?branch(?:es)?[ \t]+on[ \t]+(?:origin|the[ \t]+remote|github)\b/i;
 const CLOSE_WORDS_RE =
-  /\bclos(?:e|ing)[ \t]+(?:the[ \t]+|this[ \t]+|that[ \t]+|an?[ \t]+|its[ \t]+)?(?:(?:superseded|open|old|stale|obsolete|duplicate)[ \t]+)?(?:pr|pull request|mr)\b/i;
+  /\bclos(?:e|ing)[ \t]+(?:the[ \t]+|this[ \t]+|that[ \t]+|an?[ \t]+|its[ \t]+)?(?:(?:superseded|open|old|stale|obsolete|duplicate)[ \t]+)?(?:pr|pull request|mr)\b(?![ \t]+(?:review|comment|thread|discussion|conversation)s?\b)/i;
 const FORCE_PUSH_WORDS_RE = /\bforce[- ]push\w*/i;
 const HISTORY_COMMITS_RE =
   /\b(?:squash|reword|regroup|group|reorder|cherry-pick)(?:ing|s|ed)?[ \t]+(?:the[ \t]+|these[ \t]+|those[ \t]+|all[ \t]+|its[ \t]+|\d+[ \t]+)?(?:\w+[ \t]+){0,2}commits?\b/i;

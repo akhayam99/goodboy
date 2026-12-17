@@ -1,6 +1,6 @@
 export { ARTIFACT_SCHEMA_VERSION, scanArtifactBlocks } from './grammar';
 export { locateArtifactSpans } from './locateArtifactBlocks';
-export type { ArtifactScanState } from './grammar';
+export type { ArtifactBlockSpan, ArtifactScanState } from './grammar';
 export { parseArtifactEnvelope } from './parseArtifactEnvelope';
 export { captureArtifactFromTurnText, parseLegacyPlanMarkers } from './legacyAdapter';
 export type {

@@ -147,7 +147,7 @@ They are the status snapshot diff plus the tree diff from start head to end head
 
 ### A control marker name lives in one list
 
-Every marker the app parses is named once in `MARKER_NAMES` (`packages/core/src/context/markerNames.ts`). `canonicalizeMarkers` repairs a closer with a wrong bracket count (`</name>>`, `<</name>`, `</<name>>`, `<</name >>`), an opener closed with one `>` that is followed at once by its closer, an opener wrapped over lines, unquoted attribute values and a closer cut at the end of a message. `stripControlMarkers` hides every `block` and `self` name, a dangling closer and a trailing fragment, and leaves backtick spans and code fences as typed.
+Every marker the app parses is named once in `MARKER_NAMES` (`packages/core/src/context/markerNames.ts`). `canonicalizeMarkers` repairs a closer with a wrong bracket count (`</name>>`, `<</name>`, `</<name>>`, `<</name >>`), an opener closed with one `>` that is followed at once by its closer, an opener wrapped over lines (a wrapped identifier is joined, a wrapped prose attribute such as `reason` keeps its word break), unquoted attribute values and a closer cut at the end of a message. `stripControlMarkers` hides every `block` and `self` name, a dangling closer and a trailing fragment, and leaves code as typed: backtick spans of any run length and fences of backticks or tildes (`maskCode`). The outcome line helpers mask code before they canonicalize or strip.
 
 - A new marker is added to `MARKER_NAMES` first; `packages/core/src/context/markerNames.test.ts` fails on a name written in `context`, `auto`, `workflows` or `github` that the list does not hold.
 - A parser reads text through `canonicalizeMarkers`, never the raw reply. A display reads it through `stripControlMarkers`.

@@ -1712,7 +1712,7 @@
     "apps/desktop/src/test/unexpectedCalls.ts": 2,
     "packages/core/src/artifacts/envelopeBody.ts": 14,
     "packages/core/src/artifacts/grammar.ts": 9,
-    "packages/core/src/artifacts/locateArtifactBlocks.ts": 9,
+    "packages/core/src/artifacts/locateArtifactBlocks.ts": 7,
     "packages/core/src/artifacts/parseArtifactEnvelope.ts": 11,
     "packages/core/src/artifacts/wireframe/buildWireframeJsonSchema.ts": 1,
     "packages/core/src/artifacts/wireframe/diffWireframeDocuments.ts": 10,

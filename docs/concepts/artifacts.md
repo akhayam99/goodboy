@@ -177,9 +177,14 @@ Wireframe agent that owns it, and its version reads `Imported JSON`.
   newlines, stray and smart quotes, and a block in a plain or `json` code fence
   (`packages/core/src/artifacts/envelopeBody.ts`,
   `packages/core/src/artifacts/locateArtifactBlocks.ts`).
+- The envelope tags are repaired before any scan, in capture and in the
+  transcript alike: a closer with a wrong bracket count and an escaped or
+  wrapped opener are read, and the body is never rewritten
+  (`packages/core/src/artifacts/repairArtifactEnvelope.ts`).
 - The transcript hides that block, fence lines included: `splitArtifactText`
-  falls back to `locateArtifactSpans` when the strict scan finds none, only for a
-  block that reached its close line, so a quoted open marker stays text.
+  falls back to `locateArtifactSpans` when the strict scan finds none or a block
+  still open, and a fallback block counts only once it reached its close line,
+  so a quoted open marker stays text.
 
 Kinds, statuses and metadata are typed in `packages/types/src/artifact.ts`
 (`ArtifactKind`: `plan`, `report`, `wireframe`).
