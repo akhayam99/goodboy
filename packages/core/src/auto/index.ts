@@ -87,12 +87,16 @@ export {
 
 export {
   AUTO_MOUNTED_CODE,
+  AUTO_NOTED_CODE,
   AUTO_REFUSAL_CODES,
   isAutoMountedCode,
+  isAutoNoteCode,
   type AutoRefusalCode,
 } from './refusals';
 
 export { AUTO_REFUSAL_USER_REASON, autoRefusalUserReason } from './refusalUserReason';
+
+export { refusalStreakOf, type RefusalStreak, type StreakRow } from './refusalStreakOf';
 
 export {
   AUTO_LEVELS,
@@ -215,7 +219,7 @@ export {
   type TurnGateParams,
 } from './turnGate';
 
-export { autoRefusedBlockText, isAutoGateBlock } from './isAutoGateBlock';
+export { autoRefusedBlockText, isAutoGateBlock, isAutoRefusedBlock } from './isAutoGateBlock';
 
 export { isAutoBudgetBlock } from './isAutoBudgetBlock';
 
@@ -558,6 +562,7 @@ export {
   AUTO_WRITER_ROLES,
   isAutoRoleStartable,
   isAutoWriterRole,
+  nearestAutoDelegationRole,
   parseAutoDelegationRole,
   type AutoArtifactKind as AutoRoleArtifactKind,
   type AutoDelegationRole,

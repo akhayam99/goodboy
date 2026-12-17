@@ -12,6 +12,17 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.62.2
+
+This release stops the Lead from getting stuck on refusals: Goodboy fixes small mistakes itself and asks you when something really can't start.
+
+### Improved
+
+#### A Lead that keeps its agents moving
+<!-- gb area=agents pr=2890 -->
+
+When the Lead asks for an agent in a slightly wrong way, Goodboy now corrects the request and starts the agent. A better fitting role is a hint, not a stop, and one wrong agent in a group no longer holds back the others. If two tries in a row still can't start, the Lead stops and shows you why, with a button to try again.
+
 ## Goodboy v0.62.1
 
 This release lets the Lead run the model you name and close a pull request it replaced, and keeps broken markers out of the chat.

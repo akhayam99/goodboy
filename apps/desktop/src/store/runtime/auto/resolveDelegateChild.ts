@@ -7,10 +7,8 @@ import {
   composeDelegationKickoff,
   delegationDepthOf,
   roleFitOf,
-  roleHasCapability,
   roleNarrowerMessage,
   sameBriefRelaunchRefusalOf,
-  isAutoSubstepRole,
   substepLinkOf,
   type AutoDelegationRole,
   type AdmissionSubstep,
@@ -46,6 +44,7 @@ import type { AgentVerbContext } from './verbContext';
 import type { ResolvedDelegateChild } from './resolveChild/resolvedDelegateChild';
 import { inputsOf } from './resolveChild/inputsOf';
 import { refuse } from './resolveChild/refuse';
+import { repairedChildOf } from './resolveChild/repairedChildOf';
 import { reviseTargetOf, type ReviseTarget } from './resolveChild/reviseTargetOf';
 import { userWordsOf } from './resolveChild/userWordsOf';
 import { latestUserTextOf } from './resolveChild/latestUserTextOf';
@@ -148,7 +147,7 @@ export const resolveDelegateChild = async ({
     return revise;
   }
   const role = revise === null ? given.role : revise.role;
-  const child = role === 'scout' || given.facts.length === 0 ? given : { ...given, facts: [] };
+  const notes: string[] = revise === null || revise.note === null ? [] : [revise.note];
   if (role === null) {
     return refuse({
       slot,
@@ -164,6 +163,19 @@ export const resolveDelegateChild = async ({
         'a History rewriter only runs from the History flow of the branch, in a copy that flow prepares, so you cannot start one. Nothing was started. Use an implementer with "publish":{"mode":"force"} for the rewrite: it rewrites the commits on the branch, the tree is checked, a backup is kept and the user is asked to confirm the force push. Each rewritten commit is not checked.',
     });
   }
+  const withoutFacts =
+    role === 'scout' || given.facts.length === 0 ? given : { ...given, facts: [] };
+  const repaired = await repairedChildOf({
+    ctx,
+    tree,
+    child: withoutFacts,
+    role,
+    slot,
+    isRevise: revise !== null,
+    isRetry: retry !== null,
+  });
+  const child = repaired.child;
+  notes.push(...repaired.notes);
   const parent =
     child.forQuestion === null
       ? null
@@ -172,21 +184,6 @@ export const resolveDelegateChild = async ({
           treeId: tree.id,
           questionId: child.forQuestion,
         });
-  if (child.forQuestion !== null && !isAutoSubstepRole({ role })) {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message: `"forQuestion" is for a scout or an investigator, and this child is ${role}. Change "role" or drop "forQuestion". Nothing was started`,
-    });
-  }
-  if (child.forQuestion !== null && revise !== null) {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message:
-        'a substep is a new piece of work, so "forQuestion" and "revises" cannot go together. Drop one of them. Nothing was started',
-    });
-  }
   if (child.forQuestion !== null && parent === null) {
     return refuse({
       slot,
@@ -198,27 +195,9 @@ export const resolveDelegateChild = async ({
     child.forQuestion === null || parent === null
       ? null
       : { parentDelegationId: parent.id, questionId: child.forQuestion };
-  if (child.publish !== null && !roleHasCapability({ role, capability: 'pushBranch' })) {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message: `"publish" is for an implementer or a CI fixer: they commit work that can be pushed. Drop "publish" from this ${role} child, or send it to an implementer. Nothing was started`,
-    });
-  }
-  if (child.isMergeAsked && role !== 'scribe') {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message: `"merge" is for the scribe that opens the pull request. Drop "merge" from this ${role} child. Nothing was started`,
-    });
-  }
   const fit = narrowerFitOf({ role, child, revise, retry, continueWith });
-  if (fit !== null && child.roleReason === null) {
-    return refuse({
-      slot,
-      code: 'role_narrower',
-      message: roleNarrowerMessage({ fit, chosen: role }),
-    });
+  if (fit !== null && child.roleReason === null && !child.isUserAsked) {
+    notes.push(`child ${slot + 1}: ${roleNarrowerMessage({ fit, chosen: role })}`);
   }
   const userText =
     child.isUserAsked || child.model !== null ? await latestUserTextOf({ ctx, tree }) : null;
@@ -247,7 +226,7 @@ export const resolveDelegateChild = async ({
       mounts,
     });
     if (review !== null) {
-      return refuse({ slot, code: 'review_small', message: review });
+      notes.push(`child ${slot + 1}: ${review}`);
     }
   }
   const needRefusal =
@@ -258,7 +237,9 @@ export const resolveDelegateChild = async ({
         })
       : null;
   if (needRefusal !== null) {
-    return refuse({ slot, code: 'role_lacks_shell', message: needRefusal });
+    notes.push(
+      `child ${slot + 1}: ${needRefusal} It was started with the tools of the ${role} role; if it cannot do the part that needs them it will say so.`,
+    );
   }
   const step = await stepOfChild({
     ctx,
@@ -297,6 +278,9 @@ export const resolveDelegateChild = async ({
           })
         : null;
     return refuse({ slot, code: picked.code, message: picked.message, mount });
+  }
+  if (picked.note !== undefined) {
+    notes.push(`child ${slot + 1}: ${picked.note}`);
   }
   const moved = movedMountRefusalOf({ slot, retry, mount: picked.mount });
   if (moved !== null) {
@@ -378,7 +362,7 @@ export const resolveDelegateChild = async ({
       })),
     });
     if (relaunch !== null) {
-      return refuse({ slot, code: 'same_brief_relaunch', message: relaunch });
+      notes.push(`child ${slot + 1}: ${relaunch}`);
     }
   }
   const childAgentId =
@@ -407,6 +391,7 @@ export const resolveDelegateChild = async ({
   const nowMs = ctx.now();
   return {
     kind: 'ok',
+    notes,
     input: {
       delegationId: brandId<AutoDelegationId>({ value: ctx.ports.newId() }),
       childAgentId,

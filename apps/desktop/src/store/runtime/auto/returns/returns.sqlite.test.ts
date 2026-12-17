@@ -8,6 +8,7 @@ import {
   type AutoDelegation,
 } from '@goodboy/db';
 import { brandId, type AutoOutboxId } from '@goodboy/types';
+import { READY_ROUTING } from '../testing/fakePorts';
 import { isAutoDelegationReplaced } from '../../../../features/auto/isAutoDelegationReplaced';
 import { applyAutoBlock } from '../applyAutoBlock';
 import { deliverNext } from '../deliver';
@@ -733,7 +734,79 @@ describe('the caps on returns', () => {
     ).toBe(1);
   });
 
-  it('refuses two children of one block that continue the same return', async () => {
+  it('refuses a retryOf that names the common ancestor of a split and lists the descendants', async () => {
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
+    const returned = await childReturns({ world, index: 0 });
+    await autoCommand({
+      world,
+      verb: 'delegate',
+      args: {
+        'request-id': 'replace-split-again',
+        spec: JSON.stringify({
+          children: [
+            { ...LEDGER, replaces: returned, reason: 'the export' },
+            { ...LEDGER, role: 'planner', replaces: returned, reason: 'the archive choice' },
+          ],
+        }),
+      },
+    });
+    const halves = (await delegationsOf({ world })).filter(
+      (row) => row.request['replaces'] === returned,
+    );
+
+    const refused = await autoCommand({
+      world,
+      verb: 'delegate',
+      args: {
+        'request-id': 'continue-the-split',
+        spec: JSON.stringify({ children: [{ retryOf: returned, reason: 'go on' }] }),
+      },
+    });
+
+    expect(refused).toMatchObject({ isOk: false, code: 'retry_unavailable' });
+    for (const half of halves) {
+      expect(JSON.stringify(refused)).toContain(half.id);
+    }
+    expect((await delegationsOf({ world })).filter((row) => row.retryOf === returned)).toHaveLength(
+      0,
+    );
+  });
+
+  it('does not count a retry that failed to resolve against a later retry of the same agent in the block', async () => {
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
+    const returned = await childReturns({ world, index: 0 });
+    world.state.ports.setRouting((request) =>
+      request.fields.model === 'no-such-model'
+        ? { kind: 'blocked', code: 'no_provider', message: 'that model cannot run' }
+        : READY_ROUTING,
+    );
+
+    const outcome = await autoCommand({
+      world,
+      verb: 'delegate',
+      args: {
+        'request-id': 'continue-after-a-bad-model',
+        spec: JSON.stringify({
+          children: [
+            {
+              retryOf: returned,
+              reason: 'try a model',
+              provider: 'anthropic',
+              model: 'no-such-model',
+            },
+            { retryOf: returned, reason: 'go on' },
+          ],
+        }),
+      },
+    });
+
+    expect(JSON.stringify(outcome)).not.toContain('already being retried');
+    expect((await delegationsOf({ world })).filter((row) => row.retryOf === returned)).toHaveLength(
+      1,
+    );
+  });
+
+  it('continues the return once and reports the second child of one block that continues the same return', async () => {
     const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = await childReturns({ world, index: 0 });
     const before = (await delegationsOf({ world })).length;
@@ -752,11 +825,14 @@ describe('the caps on returns', () => {
       },
     });
 
-    expect(twice).toMatchObject({ isOk: false, code: 'retry_unavailable' });
-    expect(await delegationsOf({ world })).toHaveLength(before);
+    expect(twice).toMatchObject({
+      isOk: true,
+      data: { notStarted: [{ slot: 1, code: 'retry_unavailable' }] },
+    });
+    expect(await delegationsOf({ world })).toHaveLength(before + 1);
   });
 
-  it('refuses a retryOf that names a return already continued, and continues the latest one', async () => {
+  it('continues the latest agent of the task when a retryOf names a return already continued', async () => {
     const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const original = await childReturns({ world, index: 0 });
     await autoTurnEndsWithBlock({
@@ -777,18 +853,13 @@ describe('the caps on returns', () => {
         spec: JSON.stringify({ children: [{ retryOf: original, reason: 'once more' }] }),
       },
     });
-    const onLatest = await autoCommand({
-      world,
-      verb: 'delegate',
-      args: {
-        'request-id': 'continue-latest',
-        spec: JSON.stringify({ children: [{ retryOf: latest, reason: 'once more' }] }),
-      },
-    });
 
-    expect(again).toMatchObject({ isOk: false, code: 'retry_unavailable' });
-    expect(onLatest).toMatchObject({ isOk: true });
+    expect(again).toMatchObject({ isOk: true });
+    expect(JSON.stringify(again)).toContain(`its latest agent ${latest} was continued`);
     expect((await delegationsOf({ world })).filter((row) => row.retryOf === original)).toHaveLength(
+      1,
+    );
+    expect((await delegationsOf({ world })).filter((row) => row.retryOf === latest)).toHaveLength(
       1,
     );
   });
@@ -880,7 +951,7 @@ describe('the caps on returns', () => {
     expect(fresh).toMatchObject({ isOk: true });
   });
 
-  it('refuses a second blind relaunch of the same role on the same brief, and says why', async () => {
+  it('starts a second blind relaunch of the same role on the same brief and says why it will end the same way', async () => {
     const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     let returned = await childReturns({ world, index: 0 });
     await autoTurnEndsWithBlock({
@@ -901,8 +972,24 @@ describe('the caps on returns', () => {
         spec: JSON.stringify({ children: [{ ...LEDGER, replaces: returned, reason: 'again' }] }),
       },
     });
-    expect(refused).toMatchObject({ isOk: false, code: 'same_brief_relaunch' });
-    expect(refused.error).toContain('the implementer role already ran this same brief 2 times');
+    expect(refused).toMatchObject({ isOk: true });
+    expect(JSON.stringify(refused)).toContain(
+      'the implementer role already ran this same brief 2 times',
+    );
+  });
+
+  it('says nothing when the relaunch changes the brief', async () => {
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
+    let returned = await childReturns({ world, index: 0 });
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'delegate',
+        requestId: 'relaunch-1',
+        children: [{ ...LEDGER, replaces: returned, reason: 'again' }],
+      },
+    });
+    returned = await childReturns({ world });
 
     const changed = await autoCommand({
       world,
@@ -922,6 +1009,7 @@ describe('the caps on returns', () => {
       },
     });
     expect(changed).toMatchObject({ isOk: true });
+    expect(JSON.stringify(changed)).not.toContain('same brief');
   });
 
   it('lets a propose block that names a capped return ask the user, and decides the return', async () => {

@@ -169,6 +169,41 @@ describe('readAutoTreeViews', () => {
     expect(sameAutoTreeViews({ first: views, second: later })).toBe(false);
   });
 
+  it('keeps a real pending refusal in the dock when a newer repair note arrives', async () => {
+    const world = await makeAutoWorld();
+    await addOutboxRow({
+      world,
+      id: 'refusal-real',
+      kind: 'refusal',
+      payload: {
+        kind: 'refusal',
+        runId: 'run-real',
+        action: 'delegate',
+        code: 'budget',
+        text: 'refused',
+        roles: [],
+      },
+    });
+    await addOutboxRow({
+      world,
+      id: 'refusal-note',
+      kind: 'refusal',
+      payload: {
+        kind: 'refusal',
+        runId: 'run-real',
+        action: 'delegate',
+        code: 'noted',
+        text: 'child 1: changed',
+        roles: [],
+      },
+      atMs: world.clock.now() + 5,
+    });
+
+    const views = await readAutoTreeViews({ db: world.db, sessionId: AUTO_SEED_SESSION });
+
+    expect(views[0]?.pendingRefusal).toMatchObject({ code: 'budget' });
+  });
+
   it('keeps a refusal the Lead turn has claimed but not yet read', async () => {
     const world = await makeAutoWorld();
     await addOutboxRow({

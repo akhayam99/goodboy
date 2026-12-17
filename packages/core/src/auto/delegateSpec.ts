@@ -3,7 +3,11 @@ import { sha256Hex } from '../slug/sha256';
 import { AUTO_FACTS_MOUNTS_MAX } from './limits';
 import { parseDelegatePublish, type DelegatePublish } from './publish';
 import type { AutoRefusalCode } from './refusals';
-import { parseAutoDelegationRole, type AutoDelegationRole } from './roles';
+import {
+  nearestAutoDelegationRole,
+  parseAutoDelegationRole,
+  type AutoDelegationRole,
+} from './roles';
 import { isEffortLevel } from '@goodboy/types';
 import { clippedTextOf, isRecord } from '@goodboy/types/helpers';
 
@@ -17,6 +21,8 @@ export const DELEGATE_REVISES_SHAPE =
   '"revises":{"artifactId":"<artifact id>","expectedRevision":<version number>}';
 
 export const DELEGATE_REVISE_REASON = 'The user asked for changes to this artifact.';
+export const DELEGATE_DEFAULT_REASON = 'The Lead handed this work over.';
+export const DELEGATE_CONTINUE_REASON = 'The Lead continued this agent.';
 
 export type DelegateRevise = Readonly<{
   artifactId: string;
@@ -53,6 +59,7 @@ export type DelegateChildSpec = Readonly<{
   isMergeAsked: boolean;
   isUserAsked: boolean;
   step: string | null;
+  notes?: ReadonlyArray<string>;
 }>;
 
 export type DelegateChildRefusal = Readonly<{
@@ -62,7 +69,13 @@ export type DelegateChildRefusal = Readonly<{
 }>;
 
 export type DelegateSpecOutcome =
-  | Readonly<{ kind: 'ok'; children: ReadonlyArray<DelegateChildSpec>; hash: string }>
+  | Readonly<{
+      kind: 'ok';
+      children: ReadonlyArray<DelegateChildSpec>;
+      slots: ReadonlyArray<number>;
+      refused: ReadonlyArray<DelegateChildRefusal>;
+      hash: string;
+    }>
   | Readonly<{
       kind: 'refused';
       code: AutoRefusalCode;
@@ -195,6 +208,27 @@ const RETRY_EXCLUSIVE_KEYS = [
   'replaces',
 ] as const;
 
+type ConfirmParams = {
+  readonly value: unknown;
+  readonly slot: number;
+};
+
+type ConfirmOutcome = Readonly<{ shouldConfirm: boolean; notes: ReadonlyArray<string> }>;
+
+const TRUE_WORDS: ReadonlySet<string> = new Set(['true', 'yes', 'y', '1']);
+const FALSE_WORDS: ReadonlySet<string> = new Set(['false', 'no', 'n', '0']);
+
+const confirmFlagOf = ({ value, slot }: ConfirmParams): ConfirmOutcome => {
+  if (value === undefined || value === null || typeof value === 'boolean') {
+    return { shouldConfirm: value === true, notes: [] };
+  }
+  const word = String(value).trim().toLowerCase();
+  const shouldConfirm = TRUE_WORDS.has(word);
+  const isKnown = shouldConfirm || FALSE_WORDS.has(word);
+  const read = `child ${slot + 1}: "confirm" was not a boolean, so it was read as ${shouldConfirm ? 'true' : 'false'}`;
+  return { shouldConfirm, notes: [isKnown ? read : `${read}; write true or false`] };
+};
+
 type RetryChildParams = {
   readonly raw: RecordValue;
   readonly slot: number;
@@ -202,33 +236,31 @@ type RetryChildParams = {
 };
 
 const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
-  const clash = RETRY_EXCLUSIVE_KEYS.find((key) => {
+  const ignored = RETRY_EXCLUSIVE_KEYS.filter((key) => {
     const value = raw[key];
     return value !== undefined && value !== null && value !== '';
   });
-  if (clash !== undefined) {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message: `child ${slot + 1}: a continue keeps the agent's role, folder and push setting, so "${clash}" cannot be set. Put the new instructions in "task" and leave "${clash}" out`,
-    });
-  }
   const task = clippedTextOf({ value: raw['task'], max: DELEGATE_TASK_CHARS });
-  const reason = clippedTextOf({ value: raw['reason'], max: DELEGATE_REASON_CHARS });
-  if (reason === null) {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message: `child ${slot + 1} needs a reason for the retry`,
-    });
-  }
+  const given = clippedTextOf({ value: raw['reason'], max: DELEGATE_REASON_CHARS });
+  const confirm = confirmFlagOf({ value: raw['confirm'], slot });
+  const notes = [
+    ...(ignored.length === 0
+      ? []
+      : [
+          `child ${slot + 1}: a continue keeps the agent's role, folder and push setting, so ${ignored.map((key) => `"${key}"`).join(', ')} ${ignored.length === 1 ? 'was' : 'were'} ignored; the agent was continued with your "task"`,
+        ]),
+    ...(given === null
+      ? [`child ${slot + 1}: no reason was given, so the continue has a default one`]
+      : []),
+    ...confirm.notes,
+  ];
   return {
     kind: 'ok',
     child: {
       role: null,
       title: null,
       task: task ?? '',
-      reason,
+      reason: given ?? DELEGATE_CONTINUE_REASON,
       roleReason: null,
       provider: clippedTextOf({ value: raw['provider'], max: DELEGATE_FIELD_CHARS }),
       model: clippedTextOf({ value: raw['model'], max: DELEGATE_FIELD_CHARS }),
@@ -249,10 +281,11 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
       forQuestion: null,
       retryOf,
       replaces: null,
-      shouldConfirm: raw['confirm'] === true,
+      shouldConfirm: confirm.shouldConfirm,
       isMergeAsked: false,
       isUserAsked: raw['userAsked'] === true,
       step: null,
+      ...(notes.length > 0 && { notes }),
     },
   };
 };
@@ -260,13 +293,6 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
 const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
   if (!isRecord(raw)) {
     return refuse({ slot, code: 'spec_invalid', message: `child ${slot + 1} is not an object` });
-  }
-  if (raw['confirm'] !== undefined && typeof raw['confirm'] !== 'boolean') {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message: `child ${slot + 1}: confirm must be a boolean`,
-    });
   }
   const revises = reviseOf({ value: raw['revises'] });
   if (revises === 'invalid') {
@@ -289,8 +315,11 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
     });
   }
   const rawRole = raw['role'];
-  const role = parseAutoDelegationRole({ role: rawRole });
+  const exactRole = parseAutoDelegationRole({ role: rawRole });
   const hasRole = rawRole !== undefined && rawRole !== null && rawRole !== '';
+  const nearestRole =
+    hasRole && exactRole === null ? nearestAutoDelegationRole({ role: rawRole }) : null;
+  const role = exactRole ?? nearestRole;
   if (hasRole && role === null) {
     return refuse({
       slot,
@@ -305,16 +334,21 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
   if (revises === null && task === null) {
     return refuse({ slot, code: 'spec_invalid', message: `child ${slot + 1} needs a task` });
   }
+  const givenReason = clippedTextOf({ value: raw['reason'], max: DELEGATE_REASON_CHARS });
   const reason =
-    clippedTextOf({ value: raw['reason'], max: DELEGATE_REASON_CHARS }) ??
-    (revises === null ? null : DELEGATE_REVISE_REASON);
-  if (reason === null) {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message: `child ${slot + 1} needs a reason for its role`,
-    });
-  }
+    givenReason ?? (revises === null ? DELEGATE_DEFAULT_REASON : DELEGATE_REVISE_REASON);
+  const confirm = confirmFlagOf({ value: raw['confirm'], slot });
+  const notes = [
+    ...(nearestRole === null
+      ? []
+      : [
+          `child ${slot + 1}: "${String(rawRole)}" is not a role, so it was started as ${nearestRole}`,
+        ]),
+    ...(givenReason === null && revises === null
+      ? [`child ${slot + 1}: no reason was given, so it has a default one`]
+      : []),
+    ...confirm.notes,
+  ];
   return {
     kind: 'ok',
     child: {
@@ -345,10 +379,11 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       forQuestion: clippedTextOf({ value: raw['forQuestion'], max: DELEGATE_FIELD_CHARS }),
       retryOf: null,
       replaces: clippedTextOf({ value: raw['replaces'], max: DELEGATE_FIELD_CHARS }),
-      shouldConfirm: raw['confirm'] === true,
+      shouldConfirm: confirm.shouldConfirm,
       isMergeAsked: raw['merge'] === true,
       isUserAsked: raw['userAsked'] === true,
       step: clippedTextOf({ value: raw['step'], max: DELEGATE_FIELD_CHARS }),
+      ...(notes.length > 0 && { notes }),
     },
   };
 };
@@ -439,18 +474,26 @@ export const parseDelegateSpec = ({ text }: JsonParams): DelegateSpecOutcome => 
     };
   }
   const children: DelegateChildSpec[] = [];
+  const slots: number[] = [];
   const perChild: DelegateChildRefusal[] = [];
   for (const [slot, raw] of entries.entries()) {
     const outcome = parseChild({ raw, slot });
     if (outcome.kind === 'ok') {
       children.push(outcome.child);
+      slots.push(slot);
       continue;
     }
     perChild.push(outcome.refusal);
   }
   const first = perChild[0];
-  if (first !== undefined) {
+  if (first !== undefined && children.length === 0) {
     return { kind: 'refused', code: first.code, message: first.message, perChild };
   }
-  return { kind: 'ok', children, hash: hashDelegateChildren({ children }) };
+  return {
+    kind: 'ok',
+    children,
+    slots,
+    refused: perChild,
+    hash: hashDelegateChildren({ children }),
+  };
 };

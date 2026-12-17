@@ -59,3 +59,12 @@ type MountedCodeParams = {
 
 export const isAutoMountedCode = ({ code }: MountedCodeParams): boolean =>
   code === AUTO_MOUNTED_CODE;
+
+export const AUTO_NOTED_CODE = 'noted';
+
+type NoteCodeParams = {
+  readonly code: string;
+};
+
+export const isAutoNoteCode = ({ code }: NoteCodeParams): boolean =>
+  code === AUTO_MOUNTED_CODE || code === AUTO_NOTED_CODE;

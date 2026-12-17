@@ -28,6 +28,8 @@ const REFUSED_PREFIXES: ReadonlyArray<string> = [
   LEGACY_GATE_TEXTS.refusedPrefix,
 ];
 
+export const isAutoRefusedBlock = ({ reason }: Params): boolean =>
+  reason !== null && REFUSED_PREFIXES.some((prefix) => reason.startsWith(prefix));
+
 export const isAutoGateBlock = ({ reason }: Params): boolean =>
-  reason !== null &&
-  (GATE_TEXTS.includes(reason) || REFUSED_PREFIXES.some((prefix) => reason.startsWith(prefix)));
+  reason !== null && (GATE_TEXTS.includes(reason) || isAutoRefusedBlock({ reason }));

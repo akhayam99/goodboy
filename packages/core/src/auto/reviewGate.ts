@@ -126,6 +126,9 @@ export const isReviewWarranted = ({ work }: RefusalParams): boolean =>
 export const REVIEW_SMALL_WAY_FORWARD =
   'If the user asked for this review in their last message, send the same child again with "userAsked":true. If not, tell them no review started and why. Never read the diff yourself: a scout reads and reports.';
 
+const REVIEW_SMALL_ADVICE =
+  'The reviewer was started anyway. Next time send "userAsked":true when the user asked for the review in their last message; a review of a change this small is optional otherwise. Never read the diff yourself: a scout reads and reports.';
+
 export const reviewRefusalOf = ({ work, scope = 'recent' }: TextRefusalParams): string | null => {
   if (work === null || isReviewWarranted({ work })) {
     return null;
@@ -135,5 +138,5 @@ export const reviewRefusalOf = ({ work, scope = 'recent' }: TextRefusalParams): 
     scope === 'named'
       ? `The pull request or branch you named is ${work.lines} changed ${noun} and no protected file.`
       : `The work so far is ${work.lines} changed ${noun} and no protected file.`;
-  return `${subject} A review starts past ${AUTO_REVIEW_FLOOR_LINES} changed lines, on a protected file, on a force push, or when the user asked for it. ${REVIEW_SMALL_WAY_FORWARD} Nothing was started`;
+  return `${subject} A review starts past ${AUTO_REVIEW_FLOOR_LINES} changed lines, on a protected file, on a force push, or when the user asked for it. ${REVIEW_SMALL_ADVICE}`;
 };

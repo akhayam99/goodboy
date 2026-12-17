@@ -293,7 +293,7 @@ describe('retrying a helper whose provider refused its model', () => {
 });
 
 describe('refusing a retry that cannot repeat the work', () => {
-  it('refuses a delegation of another conversation and a retry without a reason', async () => {
+  it('refuses a delegation of another conversation and defaults the reason of a retry without one', async () => {
     const world = await failedChild();
 
     expect(
@@ -315,8 +315,8 @@ describe('refusing a retry that cannot repeat the work', () => {
           spec: JSON.stringify([{ retryOf: (await firstDelegation(world)).id }]),
         },
       }),
-    ).toMatchObject({ isOk: false, code: 'spec_invalid' });
-    expect(await delegationsOf(world)).toHaveLength(1);
+    ).toMatchObject({ isOk: true });
+    expect(await delegationsOf(world)).toHaveLength(2);
   });
 
   it('refuses a retry of an agent that has not finished', async () => {
@@ -342,12 +342,14 @@ describe('refusing a retry that cannot repeat the work', () => {
     expect(outcome).toMatchObject({ kind: 'refused', refusal: { code: 'retry_unavailable' } });
   });
 
-  it('refuses a retry that also names a mount of its own', async () => {
+  it('ignores a mount a retry names and keeps the mount of the earlier attempt', async () => {
     const world = await failedChild();
 
     const outcome = await retry(world, { mount: 'mount-other', task: 'something else' });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'spec_invalid' });
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(JSON.stringify(outcome)).toContain('was ignored');
+    expect(await retryDelegation(world)).toMatchObject({ target: { mountId: LEDGER_MOUNT.id } });
   });
 
   it('keeps the role of the earlier attempt when a retry names another one', async () => {

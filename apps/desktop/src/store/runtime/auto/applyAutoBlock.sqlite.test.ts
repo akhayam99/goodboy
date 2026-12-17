@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isAutoGateBlock, storedDeliveryOf } from '@goodboy/core/auto';
 
 const AUTO_REPEATED_REFUSAL_TEXT = 'End this turn with a question to the user';
+const BROKEN_BLOCK_TEXT = 'Handing over.\n<<auto>>{"action": "delegate", <</auto>>';
 import {
   getAutoTree,
   listAutoAttemptsOfTree,
@@ -329,58 +330,70 @@ describe('a block that cannot be applied', () => {
     expect(storedDeliveryOf({ value: accepted?.payload })?.rowIds).toContain(String(accepted?.id));
   });
 
-  it('ends a run of refused hand overs with a reason and a Retry, not a silent stop', async () => {
-    const world = await started();
-    const planner = [
-      { role: 'planner', task: 'Run pnpm test and plan the fix.', reason: 'a plan from failures' },
-    ];
+  const WIZARD = [{ role: 'wizard', task: 'Plan the fix.', reason: 'a plan from failures' }];
 
-    for (let index = 0; index < 3; index += 1) {
+  it('ends two refused hand overs with a reason and a Retry, and never wakes the Lead a third time', async () => {
+    const world = await started();
+
+    for (let index = 0; index < 2; index += 1) {
       await autoTurnEndsWithBlock({
         world,
-        block: delegateBlock(planner, `r${index + 1}`),
+        block: delegateBlock(WIZARD, `r${index + 1}`),
       });
     }
 
     expect(await delegationsOf(world)).toHaveLength(0);
-    expect(world.state.ports.autoTurns).toHaveLength(3);
+    expect(world.state.ports.autoTurns).toHaveLength(2);
     const tree = await treeOf(world);
-    expect(tree).toMatchObject({ phase: 'blocked', noProgressStreak: 3 });
+    expect(tree).toMatchObject({ phase: 'blocked' });
     expect(tree?.blockedReason).toBe(
-      'The Lead kept trying to start agents and was refused: the role it chose cannot do what the task asks. Retry to let it choose again, or tell it what to change.',
+      'The Lead kept trying to start agents and was refused: it named a role that does not exist. Retry to let it choose again, or tell it what to change.',
     );
     expect(isAutoGateBlock({ reason: tree?.blockedReason ?? null })).toBe(true);
-    const refusals = await refusalsOf(world);
-    expect(refusals.at(-1)?.payload).toMatchObject({ code: 'role_lacks_shell' });
-    expect(JSON.stringify(refusals.at(-1)?.payload)).toContain(
-      'The task matched: `Run pnpm test`.',
-    );
+    expect(await refusalsOf(world)).toHaveLength(2);
   });
 
-  it('turns the same refusal twice in a row into a question for the user, and not a different refusal', async () => {
+  it('counts a refusal of another kind toward the two, not only the same one twice', async () => {
     const world = await started();
-    const reviewer = [
-      { role: 'planner', task: 'Run pnpm test and plan the fix.', reason: 'a plan from failures' },
-    ];
 
-    await autoTurnEndsWithBlock({ world, block: delegateBlock(reviewer, 'r1') });
-    await autoTurnEndsWithBlock({ world, block: delegateBlock(reviewer, 'r2') });
+    await autoTurnEndsWithBlock({ world, block: delegateBlock(WIZARD, 'r1') });
+    await autoTurnEnds({ world, text: BROKEN_BLOCK_TEXT });
 
-    expect(world.state.ports.autoTurns[1]?.text).not.toContain(AUTO_REPEATED_REFUSAL_TEXT);
-    expect(world.state.ports.autoTurns[2]?.text).toContain('REFUSED, NOT DONE');
-    expect(world.state.ports.autoTurns[2]?.text).toContain(AUTO_REPEATED_REFUSAL_TEXT);
-    const refusals = await refusalsOf(world);
-    expect(JSON.stringify(refusals[0]?.payload)).not.toContain(AUTO_REPEATED_REFUSAL_TEXT);
-    expect(JSON.stringify(refusals[1]?.payload)).toContain(AUTO_REPEATED_REFUSAL_TEXT);
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(await treeOf(world)).toMatchObject({ phase: 'blocked' });
+    expect(await refusalsOf(world)).toHaveLength(2);
+  });
+
+  it('wakes the Lead with every reason when the user presses Retry, and tells it to ask the user', async () => {
+    const world = await started();
+    await autoTurnEndsWithBlock({ world, block: delegateBlock(WIZARD, 'r1') });
+    await autoTurnEndsWithBlock({ world, block: delegateBlock(WIZARD, 'r2') });
+
+    await world.runtime.retry(world.treeId);
+    await world.runtime.settled();
+
+    const told = world.state.ports.autoTurns[2]?.text ?? '';
+    expect(world.state.ports.autoTurns).toHaveLength(3);
+    expect(told).toContain('REFUSED, NOT DONE');
+    expect(told).toContain(AUTO_REPEATED_REFUSAL_TEXT);
+  });
+
+  it('starts the count again at a message from the user', async () => {
+    const world = await started();
+    await autoTurnEndsWithBlock({ world, block: delegateBlock(WIZARD, 'r1') });
+    world.state.world.clock.advance({ ms: 1_000 });
+    await userSays({ world, id: 'outbox-user-2', text: 'use an implementer please' });
+
+    await autoTurnEndsWithBlock({ world, block: delegateBlock(WIZARD, 'r2') });
+
+    expect(await treeOf(world)).not.toMatchObject({ phase: 'blocked' });
   });
 
   it('does not mark a refusal of another kind as a repeat', async () => {
     const world = await started();
-    const planner = [
-      { role: 'planner', task: 'Run pnpm test and plan the fix.', reason: 'a plan from failures' },
-    ];
+    const wizard = [{ role: 'wizard', task: 'Cast the fix.', reason: 'a plan from failures' }];
 
-    await autoTurnEndsWithBlock({ world, block: delegateBlock(planner, 'r1') });
+    await autoTurnEndsWithBlock({ world, block: delegateBlock(wizard, 'r1') });
     await autoTurnEnds({ world, text: 'Handing over.\n<<auto>>{"action": "delegate", <</auto>>' });
 
     const refusals = await refusalsOf(world);
@@ -506,18 +519,17 @@ describe('settling more than once, late, or after a crash', () => {
     expect(await refusalsOf(world)).toHaveLength(1);
   });
 
-  it('blocks a stubborn Auto on the no progress streak, never on a count of refusals', async () => {
+  it('blocks a stubborn Auto at its second refusal since the user wrote', async () => {
     const world = await started();
     const blockText = autoBlockText(
       delegateBlock([{ role: 'implementer', task: 'change it', reason: 'a code change' }]),
     );
 
     await autoTurnEnds({ world, text: blockText });
-    await autoTurnEnds({ world, text: blockText });
-    expect(await treeOf(world)).toMatchObject({ noProgressStreak: 2 });
+    expect(await treeOf(world)).toMatchObject({ noProgressStreak: 1 });
     await autoTurnEnds({ world, text: blockText });
 
-    expect(await treeOf(world)).toMatchObject({ phase: 'blocked', noProgressStreak: 3 });
+    expect(await treeOf(world)).toMatchObject({ phase: 'blocked' });
   });
 
   it('drops a settle that arrives after the stop and admits nothing', async () => {

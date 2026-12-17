@@ -17,7 +17,8 @@ export const targetRefusalOf = ({
     return {
       slot,
       code: 'retry_unavailable',
-      message: 'you already decided about that agent: name the latest agent of that task',
+      message:
+        'that task was released or closed, so it cannot be continued: start a new agent for the work, or ask the user',
     };
   }
   return null;

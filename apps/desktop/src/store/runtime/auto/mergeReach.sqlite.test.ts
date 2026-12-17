@@ -188,15 +188,14 @@ describe('a pull request a run opens, by the workspace merging choice', () => {
     });
   });
 
-  it('refuses a merge ask on any child but the scribe', async () => {
+  it('drops a merge ask on any child but the scribe and says so', async () => {
     const world = await worldOf({ reach: null });
     const outcome = await autoDelegates({
       world,
       spec: { children: [scribe({ isMergeAsked: true, role: 'implementer' })] },
     });
 
-    expect(outcome.isOk).toBe(false);
-    expect(outcome.error).toContain(`"merge" is for the scribe`);
-    expect(world.state.ports.childTurns).toEqual([]);
+    expect(outcome.isOk).toBe(true);
+    expect(JSON.stringify(outcome)).toContain('was ignored because only the scribe');
   });
 });

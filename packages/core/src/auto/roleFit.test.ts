@@ -153,7 +153,7 @@ describe('roleFitOf', () => {
 describe('roleNarrowerMessage', () => {
   it('names the narrower role and the roleReason way out', () => {
     expect(roleNarrowerMessage({ fit: 'tester', chosen: 'implementer' })).toBe(
-      'This task asks for tests: a tester fits. Send it to a tester ("role":"tester"), or keep the implementer with "roleReason": one line on why the implementer fits better. Nothing was started',
+      'This task asks for tests: a tester fits. It was started as the implementer you chose. Next time send this kind of task to a tester ("role":"tester"), or keep the implementer with "roleReason": one line on why the implementer fits better.',
     );
   });
 

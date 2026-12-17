@@ -257,6 +257,30 @@ describe('refusals and the state digest in a delivery', () => {
     );
   });
 
+  it('tells the lead which children of a partly started block were not started, and that the rest was', () => {
+    const text = buildDeliveryText({
+      ...input,
+      rows: [
+        {
+          id: 'partial-row',
+          payload: {
+            ...refusal,
+            code: 'mount_unknown',
+            text: 'child 2: that mount does not exist',
+            isPartial: true,
+          },
+        },
+      ],
+    });
+
+    expect(text).toContain('PARTLY STARTED');
+    expect(text).toContain('your delegate block started, except these children (mount_unknown):');
+    expect(text).toContain('  child 2: that mount does not exist');
+    expect(text).toContain('Every other child of these blocks was started');
+    expect(text).not.toContain('REFUSED, NOT DONE');
+    expect(text).not.toContain('Nothing in these blocks was started');
+  });
+
   it('reports a mounted row as done and never as a refused block', () => {
     const text = buildDeliveryText({
       ...input,

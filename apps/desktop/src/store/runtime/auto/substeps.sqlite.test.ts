@@ -143,7 +143,7 @@ describe('substeps', () => {
     expect(world.errors).toEqual([]);
   });
 
-  it('refuses a substep that does not name a paused question', async () => {
+  it('refuses a substep that does not name a paused question and starts a writer without the substep link', async () => {
     const { world, parents } = await pausedParents({ count: 1 });
     const unknown = await autoDelegates({
       world,
@@ -166,8 +166,11 @@ describe('substeps', () => {
         ],
       },
     });
-    expect(writer).toMatchObject({ isOk: false, code: 'spec_invalid' });
-    expect(await allOf(world)).toHaveLength(1);
+    expect(writer).toMatchObject({ isOk: true });
+    expect(JSON.stringify(writer)).toContain(
+      'was ignored because it is for a scout or an investigator',
+    );
+    expect(await allOf(world)).toHaveLength(2);
   });
 
   it('refuses a substep of a substep as a depth cap', async () => {

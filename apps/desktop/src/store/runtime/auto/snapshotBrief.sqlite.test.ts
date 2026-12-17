@@ -165,7 +165,7 @@ describe('the snapshot brief of an Auto child', () => {
     expect(made.state.ports.childTurns.at(-1)?.briefVersion).toBeUndefined();
   });
 
-  it('refuses decisions on a retry and starts nothing', async () => {
+  it('ignores decisions on a retry and continues the agent', async () => {
     const made = await world();
     await autoDelegates({ world: made, spec: { children: [IMPLEMENTER] } });
     await failFirstChild(made);
@@ -180,7 +180,8 @@ describe('the snapshot brief of an Auto child', () => {
         }),
       },
     });
-    expect(outcome).toMatchObject({ isOk: false, code: 'spec_invalid' });
-    expect(await delegationsOf(made)).toHaveLength(1);
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(JSON.stringify(outcome)).toMatch(/decisions.{1,3} was ignored/);
+    expect(await delegationsOf(made)).toHaveLength(2);
   });
 });

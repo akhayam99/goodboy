@@ -30,7 +30,7 @@ describe('a task that needs a shell on a role without one', () => {
     ['task', { task: 'Run pnpm test on ledger-core.' }],
     ['done when', { task: 'Review the export.', doneWhen: 'Confirm the tests pass.' }],
     ['expected output', { task: 'Review the export.', expected: 'The output of git commit.' }],
-  ])('is refused before any helper starts when the %s asks for a command', async (_, fields) => {
+  ])('starts the helper anyway when the %s asks for a command', async (_, fields) => {
     const world = await startLead();
 
     await autoTurnEndsWithBlock({
@@ -38,13 +38,12 @@ describe('a task that needs a shell on a role without one', () => {
       block: delegateBlock([{ role: 'reviewer', reason: 'a review', ...fields }]),
     });
 
-    expect(await delegationsOf(world)).toEqual([]);
-    expect(world.state.ports.ensuredChildren).toEqual([]);
-    expect(world.state.ports.childTurns).toEqual([]);
+    expect(await delegationsOf(world)).toHaveLength(1);
+    expect(world.state.ports.childTurns).toHaveLength(1);
     expect(world.errors).toEqual([]);
   });
 
-  it('answers the Lead with its next message, naming the reason and the roles that can', async () => {
+  it('gives the Lead the advice with its next message, naming the reason and the roles that can', async () => {
     const world = await startLead();
 
     await autoTurnEndsWithBlock({
@@ -53,25 +52,42 @@ describe('a task that needs a shell on a role without one', () => {
         { role: 'scout', task: 'Run pnpm test on ledger-core.', reason: 'a search' },
       ]),
     });
+    const turn = world.state.ports.childTurns[0];
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: `Done.\n<<step-done id="${turn?.childAgentId}" status="returned" needs="user">>\nWhich suite?`,
+    });
 
     const told = world.state.ports.autoTurns[1]?.text ?? '';
-    expect(world.state.ports.autoTurns).toHaveLength(2);
-    expect(told).toContain('REFUSED, NOT DONE');
+    expect(told).toContain('CHANGED BY THE APP, STARTED ANYWAY');
+    expect(told).not.toContain('REFUSED, NOT DONE');
     expect(told).toContain('scout cannot run tests');
     expect(told).toContain(
       `a role that can (runChecks): ${rolesWithCapabilityOf({ capability: 'runChecks' }).join(', ')}`,
     );
-    expect(world.state.ports.childTurns).toEqual([]);
+    expect(world.state.ports.childTurns).toHaveLength(1);
   });
 
-  it('names the scribe when a role without the host is asked to comment on the pull request', async () => {
+  it('names the scribe in the advice when a role without the host is asked to comment on the pull request', async () => {
     const world = await startLead();
 
     await autoTurnEndsWithBlock({
       world,
       block: delegateBlock([
-        { role: 'implementer', task: 'Post gh pr comment 421 with the result.', reason: 'a fix' },
+        {
+          role: 'implementer',
+          task: 'Post gh pr comment 421 with the result.',
+          reason: 'a fix',
+          mount: 'mount-ledger-core',
+        },
       ]),
+    });
+    const turn = world.state.ports.childTurns[0];
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: `Done.\n<<step-done id="${turn?.childAgentId}" status="returned" needs="user">>\nWhich thread?`,
     });
 
     const told = world.state.ports.autoTurns[1]?.text ?? '';
@@ -79,7 +95,6 @@ describe('a task that needs a shell on a role without one', () => {
       'implementer cannot write pull request text, comments and thread replies, which the app publishes',
     );
     expect(told).toContain('a role that can (writeToHost): scribe');
-    expect(world.state.ports.childTurns).toEqual([]);
   });
 
   it.each([

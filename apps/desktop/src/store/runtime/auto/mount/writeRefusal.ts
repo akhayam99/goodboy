@@ -1,21 +1,28 @@
-import { isAutoMountedCode, type MountNote, type RefusalPayload } from '@goodboy/core/auto';
-import { insertAutoOutbox, listAutoOutbox, type AutoTree } from '@goodboy/db';
+import {
+  isAutoNoteCode,
+  type MountNote,
+  type RefusalChild,
+  type RefusalPayload,
+} from '@goodboy/core/auto';
+import { insertAutoOutbox, listAutoOutbox, type AutoTree, type NewAutoOutbox } from '@goodboy/db';
 import { brandId, type AutoOutboxId } from '@goodboy/types';
 import type { AgentVerbContext } from '../verbContext';
 
-type Params = {
-  readonly ctx: AgentVerbContext;
-  readonly tree: AutoTree;
-  readonly runId: string;
-  readonly action: string;
-  readonly code: string;
-  readonly text: string;
-  readonly roles: ReadonlyArray<string>;
-  readonly mount?: MountNote;
-  readonly joinKey?: string;
-};
+export type RefusalOutboxParams = Readonly<{
+  ctx: AgentVerbContext;
+  tree: AutoTree;
+  runId: string;
+  action: string;
+  code: string;
+  text: string;
+  roles: ReadonlyArray<string>;
+  mount?: MountNote;
+  joinKey?: string;
+  isPartial?: boolean;
+  children?: ReadonlyArray<RefusalChild>;
+}>;
 
-export const writeRefusal = async ({
+export const refusalOutboxOf = async ({
   ctx,
   tree,
   runId,
@@ -25,9 +32,11 @@ export const writeRefusal = async ({
   roles,
   mount,
   joinKey = `refusal:${runId}`,
-}: Params): Promise<void> => {
+  isPartial = false,
+  children,
+}: RefusalOutboxParams): Promise<NewAutoOutbox> => {
   const earlier = await listAutoOutbox({ db: ctx.db, treeId: tree.id, kinds: ['refusal'] });
-  const noted = isAutoMountedCode({ code })
+  const noted = isAutoNoteCode({ code })
     ? text
     : (await import('./noteRepeatedRefusal')).noteRepeatedRefusal({
         payloads: earlier
@@ -45,17 +54,28 @@ export const writeRefusal = async ({
     text: noted,
     roles,
     ...(mount === undefined ? {} : { mount }),
+    ...(isPartial && { isPartial }),
+    ...(children === undefined
+      ? {}
+      : {
+          children: children.map((entry) => ({
+            slot: entry.slot,
+            code: entry.code,
+            ...(entry.message === undefined ? {} : { message: entry.message }),
+          })),
+        }),
   };
-  await insertAutoOutbox({
-    db: ctx.db,
-    outbox: {
-      id: brandId<AutoOutboxId>({ value: ctx.ports.newId() }),
-      treeId: tree.id,
-      generation: tree.generation,
-      kind: 'refusal',
-      joinKey,
-      payload,
-      nowMs: ctx.now(),
-    },
-  });
+  return {
+    id: brandId<AutoOutboxId>({ value: ctx.ports.newId() }),
+    treeId: tree.id,
+    generation: tree.generation,
+    kind: 'refusal',
+    joinKey,
+    payload,
+    nowMs: ctx.now(),
+  };
+};
+
+export const writeRefusal = async ({ ...params }: RefusalOutboxParams): Promise<void> => {
+  await insertAutoOutbox({ db: params.ctx.db, outbox: await refusalOutboxOf(params) });
 };

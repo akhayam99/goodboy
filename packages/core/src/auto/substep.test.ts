@@ -70,12 +70,12 @@ describe('the spec of a substep', () => {
     expect(linked.kind === 'ok' && plain.kind === 'ok' && linked.hash !== plain.hash).toBe(true);
   });
 
-  it('refuses a retry that also names a question', () => {
+  it('ignores a question named on a retry', () => {
     expect(
       spec({ retryOf: 'delegation-1', reason: 'again', forQuestion: 'question-1' }),
     ).toMatchObject({
-      kind: 'refused',
-      code: 'spec_invalid',
+      kind: 'ok',
+      children: [{ forQuestion: null }],
     });
   });
 });

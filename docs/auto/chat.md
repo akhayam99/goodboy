@@ -344,7 +344,8 @@ of the chat. The state covers what runs,
 refused hand over in the user voice, the limit line with **Raise to $10**,
 **Change limit** and **Stop run** ([limits.md](limits.md#at-the-limit)) plus a
 line on the agents still running when there are any, and a block reason with
-**Retry**. The steps of the failed turn open from the **N steps** line of the
+**Retry**. A block caused by two refused hand overs is the **Nothing started** card
+instead (`AutoDockBreaker`), with one line per reason and **Retry the request**. The steps of the failed turn open from the **N steps** line of the
 chat, in the Tool calls drawer.
 
 - The reason wraps to two lines and opens whole in a tooltip on hover and focus

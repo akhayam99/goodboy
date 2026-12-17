@@ -186,7 +186,7 @@ export type FakePorts = AutoPorts &
     runOutcomes: Map<string, RunOutcome>;
     deliveries: Map<string, DeliveryRun>;
     setMounts: (mounts: ReadonlyArray<PickableMount>) => void;
-    setRouting: (routing: RoutingOutcome) => void;
+    setRouting: (routing: RoutingOutcome | ((request: RoutingRequest) => RoutingOutcome)) => void;
     routingRequests: Array<RoutingRequest>;
     providerFailures: Array<ReportProviderFailureParams>;
     signInAsks: Array<AskToSignInParams>;
@@ -252,7 +252,7 @@ export const makeFakePorts = ({
 }: FakePortsParams = {}): FakePorts => {
   let counter = 0;
   let mounts: ReadonlyArray<PickableMount> = [LEDGER_MOUNT, NOTIFY_MOUNT];
-  let routing: RoutingOutcome = READY_ROUTING;
+  let routing: RoutingOutcome | ((request: RoutingRequest) => RoutingOutcome) = READY_ROUTING;
   const routingRequests: Array<RoutingRequest> = [];
   const providerFailures: Array<ReportProviderFailureParams> = [];
   const signInAsks: Array<AskToSignInParams> = [];
@@ -488,7 +488,7 @@ export const makeFakePorts = ({
     },
     resolveRouting: async (request) => {
       routingRequests.push(request);
-      return routing;
+      return typeof routing === 'function' ? routing(request) : routing;
     },
     isPlanApprovalRequired: () => isApprovalRequired,
     startAutoTurn: async (params) => {

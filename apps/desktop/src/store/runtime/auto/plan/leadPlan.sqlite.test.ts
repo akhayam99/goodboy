@@ -124,11 +124,10 @@ describe('the Lead plan block', () => {
       block: { action: 'delegate', requestId: 'r1', children: [WRITER, READER] },
     });
 
-    expect(
-      await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId }),
-    ).toHaveLength(0);
+    const kept = await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId });
+    expect(kept.map((row) => row.role)).toEqual([READER.role]);
     const refusal = (await refusalsOf(world)).at(-1);
-    expect(refusal?.payload).toMatchObject({ code: 'artifact_unapproved' });
+    expect(refusal?.payload).toMatchObject({ code: 'artifact_unapproved', isPartial: true });
   });
 
   it('starts a writer of an approved plan with its step id on the child', async () => {

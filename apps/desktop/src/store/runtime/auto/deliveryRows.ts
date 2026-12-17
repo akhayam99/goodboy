@@ -1,4 +1,4 @@
-import { storedDeliveryOf } from '@goodboy/core/auto';
+import { AUTO_NOTED_CODE, isRefusalPayload, storedDeliveryOf } from '@goodboy/core/auto';
 import type { AutoOutboxKind, AutoOutboxRow, AutoPhase } from '@goodboy/db';
 
 const KIND_RANK: Readonly<Record<AutoOutboxKind, number>> = {
@@ -7,6 +7,15 @@ const KIND_RANK: Readonly<Record<AutoOutboxKind, number>> = {
   refusal: 2,
   user: 3,
 };
+
+type RiderParams = {
+  readonly row: AutoOutboxRow;
+};
+
+const isRiderOnly = ({ row }: RiderParams): boolean =>
+  row.kind === 'refusal' &&
+  isRefusalPayload(row.payload) &&
+  (row.payload.code === AUTO_NOTED_CODE || row.payload.isPartial === true);
 
 type KindAllowedParams = {
   readonly phase: AutoPhase;
@@ -67,22 +76,25 @@ export const chooseDeliveryRows = ({
   const eligible = pending
     .filter(
       (row) =>
-        row.generation === generation && isKindAllowed({ phase, kind: row.kind, isIdle, isAtOnce }),
+        row.generation === generation &&
+        !isRiderOnly({ row }) &&
+        isKindAllowed({ phase, kind: row.kind, isIdle, isAtOnce }),
     )
     .sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind] || a.createdAt - b.createdAt);
   const primary = eligible[0];
   if (primary === undefined) {
     return [];
   }
-  const riders =
-    phase === 'waiting'
-      ? pending
-          .filter(
-            (row) =>
-              row.kind === 'refusal' && row.generation === generation && !eligible.includes(row),
-          )
-          .sort((a, b) => a.createdAt - b.createdAt)
-      : [];
+  const riders = pending
+    .filter(
+      (row) =>
+        row.kind === 'refusal' &&
+        row.generation === generation &&
+        !eligible.includes(row) &&
+        (phase === 'waiting' ||
+          (isRiderOnly({ row }) && isKindAllowed({ phase, kind: 'refusal', isIdle, isAtOnce }))),
+    )
+    .sort((a, b) => a.createdAt - b.createdAt);
   const fresh =
     phase === 'waiting' && !(isAtOnce && primary.kind === 'user')
       ? [primary, ...riders]

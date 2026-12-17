@@ -55,8 +55,14 @@ that starts its first steps. `hold` is the last block of its turn.
 
 - `retryOf` continues an agent that ended. With a `task` it is the same agent,
   role and worktree, the task briefed as **New instructions** (`prepareRetry`,
-  `resolveDelegateChild`). A title or mount on a retry is `spec_invalid`; a
-  role, a `publish` and `facts` on a retry are dropped, not refused.
+  `resolveDelegateChild`). A continue keeps the agent's role, folder and push
+  setting, so every field it cannot change (`RETRY_EXCLUSIVE_KEYS`, plus a role,
+  a `publish` and `facts`) is dropped and named in one line to the Lead, never
+  refused. A `retryOf` that names an older agent of a task continues the latest
+  agent of that chain (`latestOfChainOf`); it is refused when that agent is
+  still working, when the task was released or closed, or when the task was
+  split into several agents by `replaces`: the refusal lists them and the Lead
+  names the one to continue.
 - `revises` asks the role that made an artifact for its next version (leave
   `role` out). `parseDelegateSpec` reads `{"artifactId","expectedRevision"}`, a
   bare id, the `revision` or `version` keys and a version as text ("v1"); none
@@ -65,8 +71,8 @@ that starts its first steps. `hold` is the last block of its turn.
   (`DELEGATE_REVISES_SHAPE`) and, when stale, the latest version.
 - A small change is one light writer (`"weight":"light"`): no review, no
   Lead turn after it. The app decides it from the stored facts, `parseDelegateSpec`
-  reads no `solo` flag, and `crew_too_big` refuses a Planner or Reviewer beside
-  it ([auto.md](../auto.md#the-leads-model-and-tools)).
+  reads no `solo` flag, and `crew_too_big` is advice for a Planner or Reviewer
+  beside it ([auto.md](../auto.md#the-leads-model-and-tools)).
 - `userAsked` (`true`) marks a Reviewer the user asked for in their latest message.
   The app checks the flag against that message (`isReviewAskedIn`, read from the
   `user` outbox rows by `latestUserTextOf`), so a Lead cannot lift the floor by
@@ -249,7 +255,8 @@ A refusal that repeats the last one of the same generation, same action and
 same code, carries one more line (`noteRepeatedRefusal`, called by
 `writeRefusal`): do not send it again, end the turn with a question to the user
 in the chat. A refusal of another action or code, and a mount note, never
-repeat.
+repeat. That line only reaches the Lead after a **Retry**, because the second
+refused turn of any kind ends at the user (see Refusals).
 
 An applied edit wakes nobody: no agent starts and the tree rests as after a
 plain answer. The app adds a `lead_edit` turn event to the Lead's chat, drawn as
@@ -359,36 +366,87 @@ that does not parse.
   refusal opens the turn. The one exception is a refused `delegate` or `propose`
   block (`isStartRefused` in `settleAutoTurn`): its refusal wakes the Lead at
   once, so a start that did not happen is corrected in the next turn.
-- Such a turn is no progress, so `noProgressStreak` bounds retries. When the
-  streak is at its limit and the next row is a refusal, the tree blocks with
-  that refusal's reason (`autoRefusedBlockText`), not the generic line, with
-  **Retry** on the tail.
-- Every child refusal names the field or phrase to change (the matched
-  command), so the Lead fixes it in one try. A refusal text addresses the Lead
-  as "you" and names the user's setting, never a code or the product; the
-  delivery frames it as `your <action> block was not started (<code>)` and tells
-  the Lead to say so when its last reply told the user an agent started. A combination that changes
-  nothing that runs is fixed by the app instead: `facts` on any role but a
-  scout, and a role, `publish` or `facts` on a retry, are dropped.
+- Such a turn is no progress, so `noProgressStreak` bounds retries. The second
+  refused turn of any code in a row ends at the user, not at the Lead
+  (`refusalStreakOf`). `settleAutoTurn` counts it when the refused turn ends and
+  blocks the tree there, with the reasons in plain words (`autoRefusedBlockText`,
+  `AUTO_REFUSAL_USER_REASON`), so the Lead is not woken a third time
+  (`refusalGateOf` in `deliverNext` is the same count as a second guard). A
+  repair note (`noted`, `mounted`) never counts, a block that started some children
+  and refused others never counts (`isPartial`), a repeated results row after a
+  refused turn is no progress and does not reset it, and two refused blocks of one
+  turn count once. The count starts again at a message from you, at a result from an
+  agent, and at a **Retry**, which marks the pending refusals `isAcknowledged`.
+  `AUTO_TREE_LIMITS.refusalsPerUserMessage` is the limit.
+- The chat shows a blocked tree of this kind as a card, **Nothing started**, under
+  the Lead's last reply: one plain line per reason (`AutoTreeView.breaker`,
+  `breakerOf`, `AutoDockBreaker`) and **Retry the request**. A message typed in
+  the chat does the same (`say` runs `retryBlockedTree`) and wakes the Lead with
+  every reason.
+- Every child refusal names the field or phrase to change, so the Lead fixes it
+  in one try. A refusal text addresses the Lead as "you" and names the user's
+  setting, never a code or the product; the delivery frames it as `your <action>
+block was not started (<code>)` and tells the Lead to say so when its last
+  reply told the user an agent started.
+- The app repairs what it can before it refuses, and tells the Lead in one line
+  per change (see What the app changes). Only what is unsafe or impossible is
+  refused: permission and confinement, budget, a named model that cannot run,
+  a target that does not exist.
+- One refused child no longer refuses the batch: `parseDelegateSpec` returns the
+  valid children with their slots and the refused ones, `delegate` starts the
+  valid ones and writes the refused as one `refusal` row (`isPartial`) that waits
+  with the next results under PARTLY STARTED. A child the admission refuses alone
+  (`artifact_unknown`, `artifact_busy`) is left out the same way and the others
+  start; a refusal of the whole tree refuses the block. A batch with no valid
+  child is refused whole. Notes and refusals are only about the children that
+  started or were left out: a child that failed to resolve adds no advice and
+  takes no retry slot.
 - A row keeps the action, the code and the refused roles. While pending for the
   current generation it is `pendingRefusal`, said in the user voice on the tail
   (`refusalNoticeOf`, `AUTO_REFUSAL_USER_REASON`).
 - `mount_ambiguous` and `mount_missing` are asked instead
   ([projects.md](projects.md#the-project-ask)).
 
+### What the app changes
+
+A repair or an advice is a `refusal` outbox row with the code `noted`
+(`AUTO_NOTED_CODE`, `batchNoteOutboxesOf`). It is inserted in the same
+transaction as the admission, so a crash keeps both or neither, and a replay of
+the same request returns the same `changedByTheApp` and `notStarted`
+(`recordedBatchNotesOf`). It never wakes the Lead, not even when the tree is
+idle behind a plan that waits for you (`chooseDeliveryRows`): it rides with
+the next results or question under CHANGED BY THE APP, STARTED ANYWAY, the
+receipt of the delegate call carries the same lines as `changedByTheApp` and
+the refused children as `notStarted`, and the chat and the timeline do not show
+it as a refusal (`isAutoNoteCode`). What changes, each with one line:
+
+- a continue drops the fields it cannot change; a continue of an older agent of
+  a task goes to the latest one;
+- a missing `reason` takes a default, a `confirm` that is not a boolean is read
+  as one, a role name that is near a role starts that role
+  (`nearestAutoDelegationRole`), a `publish` or `merge` on a role that cannot
+  push or merge and a `forQuestion` that does not fit are dropped
+  (`repairedChildOf`);
+- a writer that leaves out the one approved plan gets it in `artifacts`;
+- a revise on a stale version is applied to the latest one (`reviseTargetOf`);
+- a mount name shared by several mounts takes the only one with a folder on disk,
+  and a read with no main folder takes the only usable mount (`pickAutoMount`).
+
 ### A task a role does not hold
 
-`resolveDelegateChild` checks each child's brief with `autoNeedRefusalOf`
-before any agent exists. A role whose task, done-when or expected output asks
-for a command its capability row does not grant (a reviewer asked to run tests, a
-planner asked for `git log`, an implementer asked for `gh pr comment`) is refused
-`role_lacks_shell`: the batch writes no delegation and starts no helper. The
-refusal row settles with the Lead's own turn and goes out as the next message, a
-waiting tree included (`chooseDeliveryRows`), so the Lead picks again without
-waiting for a result. It names the role, the capability, the matched phrase and
-the roles that hold it (`rolesWithCapabilityOf`). The capability lines of the
-prompt print the same table
-([roles.md](roles.md#what-each-role-may-do)).
+`resolveDelegateChild` checks each child's brief with `autoNeedRefusalOf`.
+A role whose task, done-when or expected output asks for a command its capability
+row does not grant (a reviewer asked to run tests, a planner asked for `git
+log`, an implementer asked for `gh pr comment`) is advice, not a refusal: the
+child starts, its tool allow and deny list confines it
+(`roleToolFlags.ts`) and it can answer that it needs another role. The advice
+names the role, the capability, the matched phrase and the roles that hold it
+(`rolesWithCapabilityOf`). Only a command that writes counts: `git commit`,
+`add` and `push`, `gh pr create|edit|comment|review`, `gh api` with a write
+flag. A read never needs a write capability (`git fetch`, `gh pr view`, a mention
+of "the PR #12"). `role_narrower`, `review_small`, `same_brief_relaunch` and
+`crew_too_big` are advice the same way. The capability lines of the prompt print
+the same table ([roles.md](roles.md#what-each-role-may-do)).
 
 ## The delivery text
 

@@ -224,6 +224,11 @@ describe('what a command needs', () => {
     ['Run gh api repos/x/y/pulls/1 --input patch.json.', 'writeToHost'],
     ['Run gh api repos/x/y/pulls/1 --method GET.', 'readCommands'],
     ['Run gh api repos/x/y/contents/a.txt.', 'readCommands'],
+    ['Run git fetch origin main first.', 'readCommands'],
+    ['Run git rev-parse HEAD.', 'readCommands'],
+    ['Read it with gh pr checks 421.', 'readCommands'],
+    ['List them with gh issue list.', 'readCommands'],
+    ['Then git add the files.', 'commit'],
   ])('reads %s as %s', (text, capability) => {
     expect(commandNeedsOf({ text })[0]?.capability).toBe(capability);
   });
@@ -244,6 +249,29 @@ describe('what a command needs', () => {
 });
 
 describe('autoNeedRefusalOf', () => {
+  it('lets a reviewer fetch the branch, because a fetch is a read', () => {
+    expect(
+      autoNeedRefusalOf({ role: 'reviewer', texts: ['Run git fetch origin, then read git diff.'] }),
+    ).toBeNull();
+  });
+
+  it('lets an implementer read a pull request with gh and name one, because that is not writing', () => {
+    for (const text of [
+      'Read the pull request with gh pr view 421.',
+      'Check gh pr checks 421 and gh pr diff 421.',
+      'Implement what the PR #421 asks for, using gh pr as the source.',
+      'Read gh pr status first.',
+    ]) {
+      expect(autoNeedRefusalOf({ role: 'implementer', texts: [text] })).toBeNull();
+    }
+  });
+
+  it('still names a write to the host an implementer cannot do', () => {
+    for (const text of ['Post gh pr comment 421.', 'Run gh pr review 421.', 'Run gh pr create.']) {
+      expect(autoNeedRefusalOf({ role: 'implementer', texts: [text] })).toContain('writeToHost');
+    }
+  });
+
   it('lets a role with the capability take the command', () => {
     expect(autoNeedRefusalOf({ role: 'tester', texts: ['Run pnpm test.'] })).toBeNull();
     expect(autoNeedRefusalOf({ role: 'reviewer', texts: ['Read git diff.'] })).toBeNull();

@@ -31,6 +31,7 @@ export type AutoTreeView = Readonly<{
   artifacts: ReadonlyArray<AutoArtifactLedgerRow>;
   budget: AutoBudgetFacts | null;
   pendingRefusal: AutoPendingRefusal | null;
+  breaker?: AutoBreaker | null;
   refusals?: ReadonlyArray<AutoRefusal>;
   hold?: AutoHold | null;
   guide?: AutoGuideView | null;
@@ -88,6 +89,10 @@ export type AutoPendingRefusal = Readonly<{
   code: string;
   roles: ReadonlyArray<string>;
   mount?: MountNote;
+}>;
+
+export type AutoBreaker = Readonly<{
+  reasons: ReadonlyArray<string>;
 }>;
 
 export type AutoRefusal = Readonly<{

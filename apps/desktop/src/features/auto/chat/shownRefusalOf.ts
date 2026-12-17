@@ -1,4 +1,4 @@
-import { isAutoMountedCode } from '@goodboy/core/auto';
+import { isAutoNoteCode } from '@goodboy/core/auto';
 import type { AutoPendingRefusal, AutoTreeView } from '../../../store/slices/auto-view/state';
 
 type Params = {
@@ -7,7 +7,7 @@ type Params = {
 
 export const shownRefusalOf = ({ view }: Params): AutoPendingRefusal | null => {
   const refusal = view.pendingRefusal;
-  if (refusal === null || isAutoMountedCode({ code: refusal.code })) {
+  if (refusal === null || isAutoNoteCode({ code: refusal.code })) {
     return null;
   }
   return refusal;

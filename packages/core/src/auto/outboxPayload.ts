@@ -1,5 +1,6 @@
 import type { MessageAttachment } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
+import type { AutoRefusalCode } from './refusals';
 import type { AutoDelegationRole } from './roles';
 import type { AutoSubstepRole } from './substep';
 
@@ -59,6 +60,12 @@ export type MountNote = Readonly<{
   state: 'ask' | 'done';
 }>;
 
+export type RefusalChildRecord = Readonly<{
+  slot: number;
+  code: AutoRefusalCode;
+  message?: string;
+}>;
+
 export type RefusalPayload = Readonly<{
   kind: 'refusal';
   runId: string;
@@ -67,6 +74,9 @@ export type RefusalPayload = Readonly<{
   text: string;
   roles?: ReadonlyArray<string>;
   mount?: MountNote;
+  isAcknowledged?: boolean;
+  isPartial?: boolean;
+  children?: ReadonlyArray<RefusalChildRecord>;
 }>;
 
 type MountNoteParams = {

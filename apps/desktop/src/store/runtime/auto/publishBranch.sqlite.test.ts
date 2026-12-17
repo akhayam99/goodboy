@@ -172,7 +172,7 @@ describe('pushing the branch of a writer after its work', () => {
     expect(JSON.stringify(attempts.at(-1)?.resultSnapshot)).toContain('"state":"pushed"');
   });
 
-  it('refuses a publish on a role that never commits work', async () => {
+  it('drops a publish on a role that never commits work and says so', async () => {
     const world = await makeRuntimeWorld();
     await userSays({ world, id: 'outbox-user-1', text: 'look' });
 
@@ -183,22 +183,31 @@ describe('pushing the branch of a writer after its work', () => {
       },
     });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'spec_invalid' });
-    expect(world.state.ports.childTurns).toEqual([]);
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(JSON.stringify(outcome)).toContain('was ignored because the scout role cannot push');
   });
 
-  it('refuses a publish on a scribe, which Goodboy already opens as a pull request', async () => {
+  it('drops a publish on a scribe, which Goodboy already opens as a pull request', async () => {
     const world = await makeRuntimeWorld();
     await userSays({ world, id: 'outbox-user-1', text: 'open the pull request' });
 
     const outcome = await autoDelegates({
       world,
       spec: {
-        children: [{ role: 'scribe', task: 'write the pr', reason: 'text', publish: 'push' }],
+        children: [
+          {
+            role: 'scribe',
+            task: 'write the pr',
+            reason: 'text',
+            publish: 'push',
+            mount: 'mount-ledger-core',
+          },
+        ],
       },
     });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'spec_invalid' });
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(JSON.stringify(outcome)).toContain('was ignored because the scribe role cannot push');
   });
 });
 
