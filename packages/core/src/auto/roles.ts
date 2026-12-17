@@ -58,7 +58,7 @@ export const AUTO_ROLE_WHEN = {
     'write pull request text, comments and replies, which the app publishes; `"merge":true` if goal or guidance asks to merge',
   'ci-fixer': 'fix a failing check and commit it, never push',
   rewriter: 'rewrite or tidy the commit history of the branch: squash, reword, reorder or split',
-  git: 'rebase, squash, reword, retarget a pull request, delete a remote branch, force push',
+  git: 'rebase, squash, reword, retarget, close a pull request, delete remote branches, force push',
 } as const satisfies Readonly<Record<AutoDelegationRole, string>>;
 
 type ParseAutoDelegationRoleParams = {

@@ -11,6 +11,7 @@ export const AUTO_CAPABILITIES = [
   'writeToHost',
   'merge',
   'retargetPullRequest',
+  'closePullRequest',
   'deleteRemoteBranch',
 ] as const;
 
@@ -37,7 +38,14 @@ export const AUTO_ROLE_CAPABILITIES = {
   scribe: [...READ_WITH_COMMANDS, 'writeToHost'],
   'ci-fixer': WRITER,
   rewriter: WRITER,
-  git: [...READ_WITH_COMMANDS, 'commit', 'pushBranch', 'retargetPullRequest', 'deleteRemoteBranch'],
+  git: [
+    ...READ_WITH_COMMANDS,
+    'commit',
+    'pushBranch',
+    'retargetPullRequest',
+    'closePullRequest',
+    'deleteRemoteBranch',
+  ],
 } as const satisfies Readonly<Record<AutoDelegationRole, ReadonlyArray<AutoCapability>>>;
 
 export const AUTO_CAPABILITY_SUMMARY = {
@@ -52,6 +60,7 @@ export const AUTO_CAPABILITY_SUMMARY = {
   writeToHost: 'write pull request text, comments and thread replies, which the app publishes',
   merge: 'merge a pull request',
   retargetPullRequest: 'change the base of the open pull request, through your marked action',
+  closePullRequest: 'close the open pull request and keep its branch, through your marked action',
   deleteRemoteBranch:
     'delete a remote branch, through your marked action, after the user allows it',
 } as const satisfies Readonly<Record<AutoCapability, string>>;
@@ -91,6 +100,7 @@ const PROMPT_SKIPPED: ReadonlyArray<AutoCapability> = [
   'search',
   'merge',
   'retargetPullRequest',
+  'closePullRequest',
   'deleteRemoteBranch',
 ];
 

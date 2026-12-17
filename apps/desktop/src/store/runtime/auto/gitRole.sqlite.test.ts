@@ -19,6 +19,7 @@ import {
 } from './testing/runtimeWorld';
 
 const RETARGET = '<<pr-retarget base="main">><</pr-retarget>>';
+const CLOSE = '<<pr-close>><</pr-close>>';
 const DELETE = '<<branch-delete name="release-2.4">><</branch-delete>>';
 
 const gitChild = {
@@ -140,6 +141,90 @@ describe('the git agent and the marked host actions', () => {
     await runChild({ world, lines: ['<<pr-comment>>Ready.<</pr-comment>>', RETARGET] });
 
     expect(world.state.ports.hostActions.map((call) => call.action.kind)).toEqual(['retarget']);
+  });
+});
+
+describe('closing a pull request from the git agent', () => {
+  const closeChild = {
+    role: 'git',
+    task: 'Close the superseded pull request with gh pr close and keep the branch.',
+    reason: 'closing a pull request is the work of the git agent',
+    mount: LEDGER_MOUNT.id,
+  };
+
+  it('starts a git child whose task says gh pr close', async () => {
+    const world = await worldOf();
+    const outcome = await autoDelegates({ world, spec: { children: [closeChild] } });
+
+    expect(outcome.isOk).toBe(true);
+  });
+
+  it('closes through the host port, naming the mount, and completes', async () => {
+    const world = await worldOf();
+    await runChild({ world, child: closeChild, lines: [CLOSE] });
+
+    const { hostActions } = world.state.ports;
+    expect(hostActions).toHaveLength(1);
+    expect(hostActions[0]).toMatchObject({ mountId: LEDGER_MOUNT.id, action: { kind: 'close' } });
+    expect((await delegationsOf(world))[0]?.outcome).toBe('completed');
+  });
+
+  it('fails the delegation with the error when the close fails', async () => {
+    const world = await worldOf();
+    world.state.ports.setHostActionOutcome((): HostActionOutcome => ({
+      kind: 'failed',
+      line: 'Could not close the pull request and keep its branch: Pull request is not open',
+    }));
+    await runChild({ world, child: closeChild, lines: [CLOSE] });
+
+    const [delegation] = await delegationsOf(world);
+    expect(delegation?.outcome).toBe('failed');
+    expect(JSON.stringify(delegation)).toContain('Pull request is not open');
+  });
+
+  it('ignores a close marker written by a scribe', async () => {
+    const world = await worldOf();
+    await runChild({
+      world,
+      child: {
+        role: 'scribe',
+        task: 'answer the review thread of the ledger export',
+        reason: 'comments are the work of a scribe',
+        mount: LEDGER_MOUNT.id,
+      },
+      lines: [CLOSE, '<<pr-comment>>Ready.<</pr-comment>>'],
+    });
+
+    expect(world.state.ports.hostActions.map((call) => call.action.kind)).toEqual(['comment']);
+  });
+
+  it('still refuses a git child asked to comment and names the scribe', async () => {
+    const world = await worldOf();
+    const outcome = await autoDelegates({
+      world,
+      spec: {
+        children: [
+          {
+            ...closeChild,
+            task: 'Comment on the pull request with gh pr comment saying it is superseded.',
+          },
+        ],
+      },
+    });
+
+    expect(outcome.isOk).toBe(false);
+    expect(outcome.error ?? '').toMatch(/scribe/i);
+  });
+
+  it('tells the Lead the marker when it asks any other role to close', async () => {
+    const world = await worldOf();
+    const outcome = await autoDelegates({
+      world,
+      spec: { children: [{ ...closeChild, role: 'scribe' }] },
+    });
+
+    expect(outcome.isOk).toBe(false);
+    expect(outcome.error ?? '').toContain('<<pr-close>>');
   });
 });
 

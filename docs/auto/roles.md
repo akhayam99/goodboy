@@ -19,7 +19,7 @@ roles the Lead can start (`autoCapabilityTable`, `packages/core/src/auto/capabil
 generated from `AUTO_ROLE_WHEN`, one line per role, so no role joins without one:
 diagnosing a failure to an Investigator, tests to a Tester, text about code to
 Docs, code changes to an Implementer when no narrower role fits, the pull request
-to a Scribe, a failing check to a CI fixer, and a rebase, squash, reword, retarget, remote branch delete or force push to the Git agent. A role the Lead cannot start yet (the
+to a Scribe, a failing check to a CI fixer, and a rebase, squash, reword, retarget, pull request close, remote branch delete or force push to the Git agent. A role the Lead cannot start yet (the
 Rewriter, `AUTO_CLOSED_ROLES`) has no row. The line above the rows says that
 a reviewer always joins a force push. The narrower-role rule comes next, written
 from the rows of `roleFitOf` (`roleFitRuleOf`, one `cue` per row), so the prompt
@@ -69,8 +69,8 @@ with a one line `roleReason`.
 - A retry, a continue and a revise keep their role and are never scanned; a retry
   and a continue copy `roleFit` and `roleReason`.
 - While Auto cannot start a Rewriter (`AUTO_CLOSED_ROLES` in `roles.ts`), history
-  work fits the Git agent. A task that asks for a rebase, squash, reword, a new base
-  or a remote branch delete is refused `role_narrower` for any other writer, and
+  work fits the Git agent. A task that asks for a rebase, squash, reword, a new base,
+  a pull request close or a remote branch delete is refused `role_narrower` for any other writer, and
   `role_lacks_shell` for a role that holds no shell, and the message names the Git agent.
 
 ## Reviewer floor
@@ -157,6 +157,10 @@ shell to git commands", and the spawn refuses it there too.
 - `<<pr-retarget base="main">><</pr-retarget>>` changes the base of the pull request on the mount. A base that
   already is the target reports `already`, so a retry does nothing. The old base is kept and the change shows an
   **Undo** that puts it back only while the new base is still in place.
+- `<<pr-close>><</pr-close>>` closes the open pull request of the mount and keeps its branch. It runs at once, with no
+  ask, because a closed pull request can be reopened. It goes through the same path as the Close button and records
+  `pr_closed`. A failure leaves the pull request open and the error goes back to the Git agent and the Lead.
+  `gh pr close` stays denied for every role; the marker is the only way, and a refusal names it.
 - `<<branch-delete name="old-branch">><</branch-delete>>` never deletes at once. The host refuses it for the default
   branch and while an open pull request uses the branch as its head or base, and the message tells the Lead to
   retarget first. Otherwise it raises a `branch_delete` ask (Delete / Keep it) that says it can't be undone.
@@ -183,16 +187,17 @@ says which capabilities each role holds. Every other rule reads it.
 | `pushBranch`          | Push the branch, only through the publish path and its lease; a raw `git push` is always denied                      |
 | `writeToHost`         | Write pull request text, comments and thread replies; Goodboy publishes them, the role has no shell write            |
 | `retargetPullRequest` | Change the base of a pull request through the host; Goodboy performs it, the role has no shell write                 |
+| `closePullRequest`    | Close the open pull request and keep its branch through the host; Goodboy performs it, the role has no shell write   |
 | `deleteRemoteBranch`  | Delete a remote branch through the host, only after the user allowed it; Goodboy performs it                         |
 | `merge`               | No role holds it                                                                                                     |
 
-| Role                                          | Holds                                                                                                                       |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| scout, planner, investigator, reviewer        | `readFiles`, `search`, `readCommands`                                                                                       |
-| implementer, tester, docs, CI fixer, rewriter | `readFiles`, `search`, `readCommands`, `editFiles`, `runChecks`, `commit`, `pushBranch`                                     |
-| git                                           | `readFiles`, `search`, `readCommands`, `commit`, `pushBranch`, `retargetPullRequest`, `deleteRemoteBranch` (no `editFiles`) |
-| scribe                                        | `readFiles`, `search`, `readCommands`, `writeToHost` (published by Goodboy, no shell write)                                 |
-| the Lead                                      | Not in the table: it keeps `Read`, `Grep`, `Glob` and no shell                                                              |
+| Role                                          | Holds                                                                                                                                           |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| scout, planner, investigator, reviewer        | `readFiles`, `search`, `readCommands`                                                                                                           |
+| implementer, tester, docs, CI fixer, rewriter | `readFiles`, `search`, `readCommands`, `editFiles`, `runChecks`, `commit`, `pushBranch`                                                         |
+| git                                           | `readFiles`, `search`, `readCommands`, `commit`, `pushBranch`, `retargetPullRequest`, `closePullRequest`, `deleteRemoteBranch` (no `editFiles`) |
+| scribe                                        | `readFiles`, `search`, `readCommands`, `writeToHost` (published by Goodboy, no shell write)                                                     |
+| the Lead                                      | Not in the table: it keeps `Read`, `Grep`, `Glob` and no shell                                                                                  |
 
 Enforcement reads the table in two places.
 
