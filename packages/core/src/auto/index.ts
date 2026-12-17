@@ -96,6 +96,8 @@ export {
 
 export { AUTO_REFUSAL_USER_REASON, autoRefusalUserReason } from './refusalUserReason';
 
+export { refusalStreakOf, type RefusalStreak, type StreakRow } from './refusalStreakOf';
+
 export {
   AUTO_LEVELS,
   DEFAULT_AUTO_LEVEL,
@@ -217,7 +219,7 @@ export {
   type TurnGateParams,
 } from './turnGate';
 
-export { autoRefusedBlockText, isAutoGateBlock } from './isAutoGateBlock';
+export { autoRefusedBlockText, isAutoGateBlock, isAutoRefusedBlock } from './isAutoGateBlock';
 
 export { isAutoBudgetBlock } from './isAutoBudgetBlock';
 

@@ -36,6 +36,7 @@ import { noteTextOf } from './noteTextOf';
 import { askTimesOf } from './askTimesOf';
 import { readMessagesOf } from './readMessagesOf';
 import { requestMessagesOf } from './requestMessagesOf';
+import { breakerOf } from './breakerOf';
 import { refusalsOf } from './refusalsOf';
 import { sentChangeOf } from './sentChangeOf';
 import type { AutoPendingMessage, AutoPendingRefusal, AutoTreeView } from './state';
@@ -183,6 +184,10 @@ export const readAutoTreeViews = async ({
         artifacts,
         budget: spend === null ? null : autoBudgetOf({ spend }),
         pendingRefusal: pendingRefusalOf({ tree, pending }),
+        breaker:
+          tree.phase === 'blocked'
+            ? breakerOf({ tree, rows: await listAutoOutbox({ db, treeId: tree.id }) })
+            : null,
         refusals: refusalsOf({ rows: [...pending, ...claimed, ...accepted] }),
         hold:
           guide?.check === 'held'

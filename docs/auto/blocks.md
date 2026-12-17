@@ -254,7 +254,7 @@ same code, carries one more line (`noteRepeatedRefusal`, called by
 `writeRefusal`): do not send it again, end the turn with a question to the user
 in the chat. A refusal of another action or code, and a mount note, never
 repeat. That line only reaches the Lead after a **Retry**, because the second
-refusal of any kind ends at the user (see Refusals).
+refused turn of any kind ends at the user (see Refusals).
 
 An applied edit wakes nobody: no agent starts and the tree rests as after a
 plain answer. The app adds a `lead_edit` turn event to the Lead's chat, drawn as
@@ -365,14 +365,20 @@ that does not parse.
   block (`isStartRefused` in `settleAutoTurn`): its refusal wakes the Lead at
   once, so a start that did not happen is corrected in the next turn.
 - Such a turn is no progress, so `noProgressStreak` bounds retries. The second
-  refusal of any code since the user's last message ends at the user, not at
-  the Lead (`refusalGateOf`, called by `deliverNext`): the tree blocks with the
-  reasons in plain words (`autoRefusedBlockText`, `AUTO_REFUSAL_USER_REASON`)
-  and the Lead is not woken. The tail shows that reason with **Retry**, and a
-  message typed in the chat does the same (`say` runs `retryBlockedTree`).
-  **Retry** marks the pending refusals `isAcknowledged`, so the count starts
-  again, and wakes the Lead with every reason. A message from the user starts
-  the count again too. `AUTO_TREE_LIMITS.refusalsPerUserMessage` is the limit.
+  refused turn of any code in a row ends at the user, not at the Lead
+  (`refusalStreakOf`). `settleAutoTurn` counts it when the refused turn ends and
+  blocks the tree there, with the reasons in plain words (`autoRefusedBlockText`,
+  `AUTO_REFUSAL_USER_REASON`), so the Lead is not woken a third time
+  (`refusalGateOf` in `deliverNext` is the same count as a second guard). A
+  repair note (`noted`, `mounted`) never counts, and two refused blocks of one turn
+  count once. The count starts again at a message from you, at a result from an
+  agent, and at a **Retry**, which marks the pending refusals `isAcknowledged`.
+  `AUTO_TREE_LIMITS.refusalsPerUserMessage` is the limit.
+- The chat shows a blocked tree of this kind as a card, **Nothing started**, under
+  the Lead's last reply: one plain line per reason (`AutoTreeView.breaker`,
+  `breakerOf`, `AutoDockBreaker`) and **Retry the request**. A message typed in
+  the chat does the same (`say` runs `retryBlockedTree`) and wakes the Lead with
+  every reason.
 - Every child refusal names the field or phrase to change, so the Lead fixes it
   in one try. A refusal text addresses the Lead as "you" and names the user's
   setting, never a code or the product; the delivery frames it as `your <action>

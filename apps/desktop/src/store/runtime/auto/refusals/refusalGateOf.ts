@@ -1,10 +1,9 @@
 import {
-  AUTO_TREE_LIMITS,
   autoRefusalUserReason,
   autoRefusedBlockText,
   isAutoNoteCode,
   isRefusalPayload,
-  storedUserOriginOf,
+  refusalStreakOf,
 } from '@goodboy/core/auto';
 import { listAutoOutbox, type AutoOutboxRow, type AutoTree } from '@goodboy/db';
 import type { AgentVerbContext } from '../verbContext';
@@ -33,21 +32,14 @@ export const refusalGateOf = async ({
   if (!rows.some((row) => isRefusalToCount({ row }))) {
     return null;
   }
-  const all = (await listAutoOutbox({ db: ctx.db, treeId: tree.id })).filter(
-    (row) => row.generation === tree.generation,
-  );
-  const latestUserAt = all
-    .filter((row) => {
-      const origin = storedUserOriginOf({ value: row.payload });
-      return row.kind === 'user' && (origin === 'operator' || origin === null);
-    })
-    .reduce((latest, row) => Math.max(latest, row.createdAt), 0);
-  const counted = all.filter((row) => row.createdAt >= latestUserAt && isRefusalToCount({ row }));
-  if (counted.length < AUTO_TREE_LIMITS.refusalsPerUserMessage) {
+  const streak = refusalStreakOf({
+    rows: await listAutoOutbox({ db: ctx.db, treeId: tree.id }),
+    generation: tree.generation,
+  });
+  if (!streak.isBroken) {
     return null;
   }
-  const reasons = counted.flatMap((row) =>
-    isRefusalPayload(row.payload) ? [autoRefusalUserReason({ code: row.payload.code })] : [],
-  );
+  const counted = streak.refusals;
+  const reasons = counted.map((payload) => autoRefusalUserReason({ code: payload.code }));
   return autoRefusedBlockText({ reason: [...new Set(reasons)].join('; ') });
 };

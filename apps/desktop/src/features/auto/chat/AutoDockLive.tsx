@@ -21,7 +21,8 @@ export const AutoDockLive = ({ sessionId, view, rootAgent, actions }: Props) => 
   const facts = isRootLive
     ? null
     : autoTreeLive({ view, rootTurn, rootAgent, lastTool: null, project: null });
-  const isAttention = facts?.state === 'paused' || facts?.state === 'failed';
+  const isAttention =
+    view.breaker == null && (facts?.state === 'paused' || facts?.state === 'failed');
   const isStoppedUnannounced = facts?.state === 'stopped' && rootAgent.status !== 'stopped';
   if (!isAttention && !isStoppedUnannounced && actions.failure === null) {
     return null;
