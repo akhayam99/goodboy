@@ -60,9 +60,11 @@ linear word scan with no backtracking pattern.
 - A word after no, not, never or don't in the same clause (six words back, cut at
   but, then or instead) does not count, except "no regression test".
 
-When a narrower role fits, the batch is refused `role_narrower` and nothing is
-written; the message tells Auto to send it to that role or keep the implementer
-with a one line `roleReason`.
+When a narrower role fits, the child starts as the role the Lead picked and the
+Lead gets one line of advice (`role_narrower`): send this kind of task to that
+role next time, or keep the implementer with a one line `roleReason`. A child
+marked `"userAsked":true` (the user named the role in their message) is never
+second-guessed.
 
 - A resend with `roleReason` passes. Admission stores `roleFit` and `roleReason`
   in `request_json`. The child page does not show them.
@@ -70,15 +72,15 @@ with a one line `roleReason`.
   and a continue copy `roleFit` and `roleReason`.
 - While Auto cannot start a Rewriter (`AUTO_CLOSED_ROLES` in `roles.ts`), history
   work fits the Git agent. A task that asks for a rebase, squash, reword, a new base,
-  a pull request close or a remote branch delete is refused `role_narrower` for any other writer, and
-  `role_lacks_shell` for a role that holds no shell, and the message names the Git agent.
+  a pull request close or a remote branch delete gets the advice `role_narrower` for any other writer, and
+  `role_lacks_shell` for a role that holds no shell; the advice names the Git agent and the child starts.
 
 ## Reviewer floor
 
 `AUTO_ROLE_WHEN` says a Reviewer judges diffs past `AUTO_REVIEW_FLOOR_LINES`
 (200) lines or protected files. The prompt carries that row, and
-`leadVoice.test.ts` holds its word budget. The app enforces it: a new Reviewer is
-refused `review_small` and nothing is written when the writers that settled after
+`leadVoice.test.ts` holds its word budget. The app tells the Lead when it is not met: a new Reviewer still starts, with the
+advice `review_small`, when the writers that settled after
 the last Reviewer changed at most 200 lines, touched no protected file and none
 is a force push (`reviewWorkOf` and `reviewRefusalOf` in `reviewGate.ts`, read by
 `reviewGateRefusalOf` from `resolveDelegateChild`). A revise, a retry and a
@@ -95,10 +97,10 @@ link) or the branch of a mounted folder, the floor measures that diff instead of
 the recent writers: the committed diff of the mount against its base branch
 (`readReviewPatch`, `namedReviewMountOf`, `reviewWorkOfPatch`). An empty diff, or a mount with no base branch, admits the Reviewer, since the app cannot call it small. A failed read is an error, never a silent pass.
 
-The refusal says what to do next: send the same child again with `"userAsked":true`
-when the user asked, or tell the user that no review started and why. It never
-says to review it oneself, and the Lead has no way to read the diff: a Scout reads
-and reports. The
+The advice says what to do next time: send `"userAsked":true` when the user
+asked, since a review of a small change is optional otherwise. It never says to
+review it oneself, and the Lead has no way to read the diff: a Scout reads and
+reports. The
 size is unknown, and the Reviewer starts, while a writer is unsettled, when the
 same block starts a writer (a retry of one included), and when a writer left no line count.
 
@@ -263,9 +265,9 @@ The same role on the same brief (same task, case and spacing aside) and the same
 mount and branch runs at most twice when it came back short: failed, blocked,
 timed out or done with a note. Earlier proposals, continues and revises are left
 out of the count.
-A third start, fresh or with `replaces`, is refused `same_brief_relaunch`, with
-the count and the last reason, and asks the Lead to change the brief or the role
-and say so in one line (`sameBriefRelaunchRefusalOf`). A continue, a revise and a
+A third start, fresh or with `replaces`, still starts and the Lead gets the advice
+`same_brief_relaunch`, with the count and the last reason, to change the brief or the
+role and say so in one line (`sameBriefRelaunchRefusalOf`). A continue, a revise and a
 proposal the user decides are not checked either.
 
 ## Branch facts for a scout

@@ -1,11 +1,11 @@
 import {
   AUTO_MAX_RUNNING_CHILDREN,
-  AUTO_REFUSAL_TEXT,
   floorRefusalsOf,
   parseDelegateSpec,
   parseProposeSpec,
   startWaitOf,
   type AutoDelegationRole,
+  type RefusalChild,
 } from '@goodboy/core/auto';
 import { getAutoTree } from '@goodboy/db';
 import {
@@ -26,6 +26,8 @@ import { prepareRetry, type RecoveredRevise } from './prepareRetry';
 import { readAdmissionPermissions } from './admission/readAdmissionPermissions';
 import { refuseOutcome } from './refuseOutcome';
 import { resolveDelegateChild } from './resolveDelegateChild';
+import type { ChildRefusal } from './resolveChild/resolvedDelegateChild';
+import { writeBatchNotes } from './refusals/writeBatchNotes';
 import type { AgentVerbContext } from './verbContext';
 
 export type DelegateParams = Readonly<{
@@ -39,6 +41,8 @@ type ReceiptOutcomeParams = {
   readonly command: AgentCommand;
   readonly requestId: AutoRequestId;
   readonly isReplay: boolean;
+  readonly notes?: ReadonlyArray<string>;
+  readonly refusals?: ReadonlyArray<RefusalChild>;
 };
 
 const receiptOutcome = async ({
@@ -46,6 +50,8 @@ const receiptOutcome = async ({
   command,
   requestId,
   isReplay,
+  notes = [],
+  refusals = [],
 }: ReceiptOutcomeParams): Promise<BridgeOutcome> => {
   await ctx.ports.refreshSessionArtifacts({ sessionId: command.grant.sessionId });
   const receipt = await delegationReceipt({
@@ -59,6 +65,14 @@ const receiptOutcome = async ({
       accepted: true,
       replayed: isReplay,
       ...receipt,
+      ...(notes.length > 0 && { changedByTheApp: notes }),
+      ...(refusals.length > 0 && {
+        notStarted: refusals.map((entry) => ({
+          slot: entry.slot,
+          code: entry.code,
+          message: entry.message,
+        })),
+      }),
       next: `End your turn now. Up to ${AUTO_MAX_RUNNING_CHILDREN} agents start when it is over and the rest start as those end; their results come back to you as a message.`,
     },
   };
@@ -160,17 +174,10 @@ export const delegate = async ({
           isRetry: child.retryOf !== null || child.revises !== null,
         })),
       });
-  if (floor.length > 0) {
-    return refuseOutcome({
-      code: 'crew_too_big',
-      message: AUTO_REFUSAL_TEXT.crew_too_big,
-      perChild: floor.map((entry) => ({
-        slot: entry.slot,
-        code: 'crew_too_big',
-        message: entry.message,
-      })),
-    });
-  }
+  const notes: string[] = [
+    ...parsed.children.flatMap((child) => child.notes ?? []),
+    ...floor.map((entry) => `child ${entry.slot + 1}: ${entry.message}`),
+  ];
   const tree = await getAutoTree({ db: ctx.db, treeId: grant.treeId });
   if (tree === null) {
     return refuseOutcome({ code: 'not_owner' });
@@ -187,13 +194,14 @@ export const delegate = async ({
     }) === 'ask';
   const mounts = await ctx.ports.loadMounts({ sessionId: grant.sessionId });
   const inputs: AdmitChildInput[] = [];
-  const refusals = [];
+  const refusals: ChildRefusal[] = [...parsed.refused];
   const chainSteps = await chainStepsOf({ ctx, tree, children: parsed.children });
   const recoveries: RecoveredRevise[] = [];
   const batchRebriefs: RebriefLink[] = [];
   const batchRetries = new Set<string>();
   const isBatchWithWriter = await isBatchWithWriterOf({ ctx, children: parsed.children });
-  for (const [slot, child] of parsed.children.entries()) {
+  for (const [index, child] of parsed.children.entries()) {
+    const slot = parsed.slots[index] ?? index;
     const replaceRefusal = await prepareReplace({
       ctx,
       tree,
@@ -230,7 +238,10 @@ export const delegate = async ({
       continue;
     }
     if (child.retryOf !== null) {
-      batchRetries.add(child.retryOf);
+      batchRetries.add(prepared?.kind === 'resolve' ? prepared.original.id : child.retryOf);
+    }
+    if (prepared?.kind === 'resolve' && prepared.note !== null) {
+      notes.push(prepared.note);
     }
     if (prepared?.kind === 'resolve' && prepared.continueWith !== null) {
       batchRebriefs.push({
@@ -252,12 +263,13 @@ export const delegate = async ({
       mounts,
       retry: prepared === null ? null : prepared.original,
       continueWith: prepared === null ? null : prepared.continueWith,
-      chainStep: chainSteps[slot] ?? null,
+      chainStep: chainSteps[index] ?? null,
       isBatchWithWriter,
       isProposal,
       isConfirmAsked,
     });
     if (resolved.kind === 'ok') {
+      notes.push(...resolved.notes);
       inputs.push({
         ...resolved.input,
         isProposal,
@@ -272,7 +284,8 @@ export const delegate = async ({
     refusals.push(resolved.refusal);
   }
   const firstRefusal = refusals[0];
-  if (firstRefusal !== undefined) {
+  const isPartial = firstRefusal !== undefined && inputs.length > 0 && recoveries.length === 0;
+  if (firstRefusal !== undefined && !isPartial) {
     const mount = refusals.find((refusal) => refusal.mount !== undefined)?.mount;
     return refuseOutcome({
       code: firstRefusal.code,
@@ -298,5 +311,22 @@ export const delegate = async ({
   if (outcome.kind === 'refused') {
     return refusedAdmit({ outcome });
   }
-  return receiptOutcome({ ctx, command, requestId, isReplay: outcome.kind === 'replayed' });
+  if (outcome.kind !== 'replayed') {
+    await writeBatchNotes({
+      ctx,
+      tree,
+      runId: grant.runId,
+      action: isProposal ? 'propose' : 'delegate',
+      notes,
+      refusals,
+    });
+  }
+  return receiptOutcome({
+    ctx,
+    command,
+    requestId,
+    isReplay: outcome.kind === 'replayed',
+    notes,
+    refusals,
+  });
 };

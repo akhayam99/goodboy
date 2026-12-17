@@ -146,7 +146,7 @@ describe('a small change handed to one solo implementer', () => {
     expect(await phaseOf(world)).toBe('deciding');
   });
 
-  it('refuses a planner beside a light writer and starts nothing', async () => {
+  it('starts a planner beside a light writer and tells the Lead it was too many', async () => {
     const world = await makeRuntimeWorld();
     await userSays({ world, id: 'outbox-user-1', text: 'rename the retry limit' });
 
@@ -160,10 +160,11 @@ describe('a small change handed to one solo implementer', () => {
       },
     });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'crew_too_big' });
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(JSON.stringify(outcome)).toContain('fewer agents');
     expect(
       await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId }),
-    ).toHaveLength(0);
+    ).toHaveLength(2);
   });
 });
 

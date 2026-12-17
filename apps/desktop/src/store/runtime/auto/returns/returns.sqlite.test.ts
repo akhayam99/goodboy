@@ -733,7 +733,7 @@ describe('the caps on returns', () => {
     ).toBe(1);
   });
 
-  it('refuses two children of one block that continue the same return', async () => {
+  it('continues the return once and reports the second child of one block that continues the same return', async () => {
     const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = await childReturns({ world, index: 0 });
     const before = (await delegationsOf({ world })).length;
@@ -752,11 +752,14 @@ describe('the caps on returns', () => {
       },
     });
 
-    expect(twice).toMatchObject({ isOk: false, code: 'retry_unavailable' });
-    expect(await delegationsOf({ world })).toHaveLength(before);
+    expect(twice).toMatchObject({
+      isOk: true,
+      data: { notStarted: [{ slot: 1, code: 'retry_unavailable' }] },
+    });
+    expect(await delegationsOf({ world })).toHaveLength(before + 1);
   });
 
-  it('refuses a retryOf that names a return already continued, and continues the latest one', async () => {
+  it('continues the latest agent of the task when a retryOf names a return already continued', async () => {
     const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const original = await childReturns({ world, index: 0 });
     await autoTurnEndsWithBlock({
@@ -777,18 +780,13 @@ describe('the caps on returns', () => {
         spec: JSON.stringify({ children: [{ retryOf: original, reason: 'once more' }] }),
       },
     });
-    const onLatest = await autoCommand({
-      world,
-      verb: 'delegate',
-      args: {
-        'request-id': 'continue-latest',
-        spec: JSON.stringify({ children: [{ retryOf: latest, reason: 'once more' }] }),
-      },
-    });
 
-    expect(again).toMatchObject({ isOk: false, code: 'retry_unavailable' });
-    expect(onLatest).toMatchObject({ isOk: true });
+    expect(again).toMatchObject({ isOk: true });
+    expect(JSON.stringify(again)).toContain(`its latest agent ${latest} was continued`);
     expect((await delegationsOf({ world })).filter((row) => row.retryOf === original)).toHaveLength(
+      1,
+    );
+    expect((await delegationsOf({ world })).filter((row) => row.retryOf === latest)).toHaveLength(
       1,
     );
   });
@@ -880,7 +878,7 @@ describe('the caps on returns', () => {
     expect(fresh).toMatchObject({ isOk: true });
   });
 
-  it('refuses a second blind relaunch of the same role on the same brief, and says why', async () => {
+  it('starts a second blind relaunch of the same role on the same brief and says why it will end the same way', async () => {
     const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     let returned = await childReturns({ world, index: 0 });
     await autoTurnEndsWithBlock({
@@ -901,8 +899,24 @@ describe('the caps on returns', () => {
         spec: JSON.stringify({ children: [{ ...LEDGER, replaces: returned, reason: 'again' }] }),
       },
     });
-    expect(refused).toMatchObject({ isOk: false, code: 'same_brief_relaunch' });
-    expect(refused.error).toContain('the implementer role already ran this same brief 2 times');
+    expect(refused).toMatchObject({ isOk: true });
+    expect(JSON.stringify(refused)).toContain(
+      'the implementer role already ran this same brief 2 times',
+    );
+  });
+
+  it('says nothing when the relaunch changes the brief', async () => {
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
+    let returned = await childReturns({ world, index: 0 });
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'delegate',
+        requestId: 'relaunch-1',
+        children: [{ ...LEDGER, replaces: returned, reason: 'again' }],
+      },
+    });
+    returned = await childReturns({ world });
 
     const changed = await autoCommand({
       world,
@@ -922,6 +936,7 @@ describe('the caps on returns', () => {
       },
     });
     expect(changed).toMatchObject({ isOk: true });
+    expect(JSON.stringify(changed)).not.toContain('same brief');
   });
 
   it('lets a propose block that names a capped return ask the user, and decides the return', async () => {

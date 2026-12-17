@@ -3,6 +3,7 @@ import {
   getAutoDelegation,
   getAutoTree,
   listAutoDelegations,
+  listAutoOutbox,
   listAutoReservations,
 } from '@goodboy/db';
 import { AUTO_SEED_ROOT } from '@goodboy/db/test-helpers/auto-seeds';
@@ -277,40 +278,30 @@ describe('the delegate command', () => {
     expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(1);
   });
 
-  it('refuses a read only role for a task that runs commands, then admits the reroute to a writer', async () => {
+  it('starts a read only role for a task that runs commands and tells the Lead which roles can', async () => {
     const state = await setup();
     const task = 'Run the tests of ledger-core and list the ones that fail.';
-    const refused = await run(
+    const started = await run(
       state,
       delegateCommand({
         children: [{ role: 'investigator', task, reason: 'a check of the branch' }],
       }),
     );
-    expect(refused).toMatchObject({ isOk: false, code: 'role_lacks_shell' });
-    expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(0);
-    const rerouted = await run(
-      state,
-      delegateCommand(
-        {
-          children: [
-            {
-              role: 'implementer',
-              task: `${task} Read only: change nothing.`,
-              reason: 'the check runs git, which needs a shell',
-              mount: 'mount-ledger-core',
-            },
-          ],
-        },
-        'request-2',
-      ),
-    );
-    expect(rerouted).toMatchObject({ isOk: true });
+    expect(started).toMatchObject({ isOk: true });
+    expect(JSON.stringify(started)).toContain('investigator cannot');
     const rows = await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE });
-    expect(rows.map((row) => row.role)).toEqual(['implementer']);
+    expect(rows.map((row) => row.role)).toEqual(['investigator']);
+    const noted = await listAutoOutbox({
+      db: state.world.db,
+      treeId: WORLD_TREE,
+      kinds: ['refusal'],
+    });
+    expect(noted.map((row) => row.payload)).toMatchObject([
+      { code: 'noted', text: expect.stringContaining('investigator cannot') },
+    ]);
   });
 
-  it('refuses an implementer once when a tester fits, then admits it with a roleReason', async () => {
-    const state = await setup();
+  it('starts an implementer when a tester fits, with the advice, and says nothing when a roleReason is given', async () => {
     const child = {
       role: 'implementer',
       title: 'Add tests for the retry cap',
@@ -318,32 +309,30 @@ describe('the delegate command', () => {
       reason: 'tests in the branch',
       mount: 'mount-ledger-core',
     };
-    const refused = await run(state, delegateCommand({ children: [child] }));
-    expect(refused).toMatchObject({ isOk: false, code: 'role_narrower' });
-    expect(refused.error).toContain('This task asks for tests: a tester fits.');
-    expect(refused.error).toContain('"roleReason"');
-    expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(0);
+    const state = await setup();
+    const advised = await run(state, delegateCommand({ children: [child] }));
+    expect(advised).toMatchObject({ isOk: true });
+    expect(JSON.stringify(advised)).toContain('This task asks for tests: a tester fits.');
+    expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(1);
+    const other = await setup();
     const kept = await run(
-      state,
-      delegateCommand(
-        {
-          children: [
-            { ...child, roleReason: 'The cap needs a code change before it can be tested.' },
-          ],
-        },
-        'request-2',
-      ),
+      other,
+      delegateCommand({
+        children: [
+          { ...child, roleReason: 'The cap needs a code change before it can be tested.' },
+        ],
+      }),
     );
     expect(kept).toMatchObject({ isOk: true });
-    const rows = await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE });
-    expect(rows.map((row) => row.role)).toEqual(['implementer']);
+    expect(JSON.stringify(kept)).not.toContain('a tester fits');
+    const rows = await listAutoDelegations({ db: other.world.db, treeId: WORLD_TREE });
     expect(rows[0]?.request).toMatchObject({
       roleFit: 'tester',
       roleReason: 'The cap needs a code change before it can be tested.',
     });
   });
 
-  it('refuses history work on an implementer and names the git agent', async () => {
+  it('starts history work on an implementer and names the git agent in the advice', async () => {
     const state = await setup();
     const outcome = await run(
       state,
@@ -359,7 +348,7 @@ describe('the delegate command', () => {
         ],
       }),
     );
-    expect(outcome).toMatchObject({ isOk: false });
+    expect(outcome).toMatchObject({ isOk: true });
     expect(JSON.stringify(outcome)).toMatch(/git/i);
   });
 
@@ -417,7 +406,7 @@ describe('the delegate command', () => {
     expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(1);
   });
 
-  it('still refuses a planner asked to run the tests, and quotes the phrase that matched', async () => {
+  it('starts a planner asked to run the tests, and quotes the phrase that matched in the advice', async () => {
     const state = await setup();
     const refused = await run(
       state,
@@ -431,9 +420,10 @@ describe('the delegate command', () => {
         ],
       }),
     );
-    expect(refused).toMatchObject({ isOk: false, code: 'role_lacks_shell' });
-    expect(refused.error).toContain('The task matched: `Run pnpm test`.');
-    expect(refused.error).not.toContain('yarn install`');
+    expect(refused).toMatchObject({ isOk: true });
+    const advice = JSON.stringify(refused);
+    expect(advice).toContain('The task matched: `Run pnpm test`.');
+    expect(advice).not.toContain('yarn install`');
   });
 
   it('starts a child that names facts without being a scout, and drops them', async () => {
@@ -454,7 +444,7 @@ describe('the delegate command', () => {
     expect(facts).toMatchObject({ isOk: true });
   });
 
-  it('names the field to drop when publish or forQuestion go to a role that cannot take them', async () => {
+  it('drops publish or forQuestion that go to a role that cannot take them and says so', async () => {
     const state = await setup();
     const publish = await run(
       state,
@@ -472,11 +462,12 @@ describe('the delegate command', () => {
         'request-2',
       ),
     );
-    expect(publish.error).toContain(
-      'Drop "publish" from this investigator child, or send it to an implementer. Nothing was started',
+    expect(publish).toMatchObject({ isOk: true });
+    expect(JSON.stringify(publish)).toContain(
+      'was ignored because the investigator role cannot push',
     );
     const question = await run(
-      state,
+      await setup(),
       delegateCommand(
         {
           children: [
@@ -491,8 +482,9 @@ describe('the delegate command', () => {
         'request-3',
       ),
     );
-    expect(question.error).toContain(
-      '"forQuestion" is for a scout or an investigator, and this child is reviewer. Change "role" or drop "forQuestion". Nothing was started',
+    expect(question).toMatchObject({ isOk: true });
+    expect(JSON.stringify(question)).toContain(
+      'was ignored because it is for a scout or an investigator, and this child is reviewer',
     );
   });
 

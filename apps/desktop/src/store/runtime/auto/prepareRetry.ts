@@ -20,6 +20,7 @@ import type { AutoContinue, AutoContinueSource } from '../../../features/auto/de
 import { isStartFailure } from './childRouting/isStartFailure';
 import type { ChildRefusal } from './resolveChild/resolvedDelegateChild';
 import { rebriefCountOf, type RebriefLink } from './returns/rebriefCountOf';
+import { latestOfChainOf } from './returns/latestOfChainOf';
 import { lineageOf } from './returns/lineageOf';
 import { returnCountOf } from './returns/returnCountOf';
 import { targetRefusalOf } from './returns/targetRefusalOf';
@@ -40,6 +41,7 @@ export type PreparedRetry =
       child: DelegateChildSpec;
       original: AutoDelegation;
       continueWith: AutoContinue | null;
+      note: string | null;
     }>
   | Readonly<{ kind: 'recovered'; recovery: RecoveredRevise }>
   | Readonly<{ kind: 'refused'; refusal: ChildRefusal }>;
@@ -166,25 +168,34 @@ export const prepareRetry = async ({
   if (child.retryOf === null) {
     return refuse({ slot, code: 'spec_invalid', message: 'a retry names no earlier agent' });
   }
-  const original = await getAutoDelegation({
+  const named = await getAutoDelegation({
     db: ctx.db,
     delegationId: brandId<AutoDelegationId>({ value: child.retryOf }),
   });
-  if (original === null || original.treeId !== tree.id) {
+  if (named === null || named.treeId !== tree.id) {
     return refuse({
       slot,
       code: 'delegation_unknown',
       message: 'that agent does not belong to this conversation',
     });
   }
+  const siblings = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
+  const original =
+    from === 'user' ? named : latestOfChainOf({ delegation: named, delegations: siblings });
+  const note =
+    original.id === named.id
+      ? null
+      : `child ${slot + 1}: ${named.id} was an earlier agent of that task, so its latest agent ${original.id} was continued`;
   if (original.state !== 'settled') {
     return refuse({
       slot,
       code: 'retry_unavailable',
-      message: 'that agent has not finished, so there is nothing to retry yet',
+      message:
+        original.id === named.id
+          ? 'that agent has not finished, so there is nothing to retry yet'
+          : `the latest agent of that task, ${original.id}, is still working: wait for its result, then continue it`,
     });
   }
-  const siblings = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
   if (
     batchRetries.has(original.id) ||
     siblings.some((other) => other.retryOf === original.id && other.state !== 'settled')
@@ -297,5 +308,5 @@ export const prepareRetry = async ({
     isUserAsked: false,
     step: textFieldOf({ source: original.request, key: 'step' }),
   };
-  return { kind: 'resolve', child: synthetic, original, continueWith };
+  return { kind: 'resolve', child: synthetic, original, continueWith, note };
 };

@@ -198,7 +198,7 @@ describe('closing a pull request from the git agent', () => {
     expect(world.state.ports.hostActions.map((call) => call.action.kind)).toEqual(['comment']);
   });
 
-  it('still refuses a git child asked to comment and names the scribe', async () => {
+  it('starts a git child asked to comment and names the scribe in the advice', async () => {
     const world = await worldOf();
     const outcome = await autoDelegates({
       world,
@@ -212,19 +212,19 @@ describe('closing a pull request from the git agent', () => {
       },
     });
 
-    expect(outcome.isOk).toBe(false);
-    expect(outcome.error ?? '').toMatch(/scribe/i);
+    expect(outcome.isOk).toBe(true);
+    expect(JSON.stringify(outcome)).toMatch(/scribe/i);
   });
 
-  it('tells the Lead the marker when it asks any other role to close', async () => {
+  it('tells the Lead the marker in the advice when it asks any other role to close', async () => {
     const world = await worldOf();
     const outcome = await autoDelegates({
       world,
       spec: { children: [{ ...closeChild, role: 'scribe' }] },
     });
 
-    expect(outcome.isOk).toBe(false);
-    expect(outcome.error ?? '').toContain('<<pr-close>>');
+    expect(outcome.isOk).toBe(true);
+    expect(JSON.stringify(outcome)).toContain('<<pr-close>>');
   });
 });
 
@@ -373,7 +373,7 @@ describe('routing branch and history work to the git agent', () => {
     ['scribe', 'squash the commits of the ledger export'],
     ['implementer', 'delete the remote branch release-2.4'],
     ['implementer', 'rebase the ledger export onto main and force push it'],
-  ])('refuses a %s child asked to %s and names the git agent', async (role, task) => {
+  ])('starts a %s child asked to %s and names the git agent in the advice', async (role, task) => {
     const world = await worldOf();
     const outcome = await autoDelegates({
       world,
@@ -382,8 +382,8 @@ describe('routing branch and history work to the git agent', () => {
       },
     });
 
-    expect(outcome.isOk).toBe(false);
-    expect(outcome.error ?? '').toMatch(/git/i);
+    expect(outcome.isOk).toBe(true);
+    expect(JSON.stringify(outcome)).toMatch(/git/i);
   });
 
   it('accepts the same task for the git agent', async () => {

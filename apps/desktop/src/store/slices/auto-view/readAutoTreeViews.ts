@@ -2,6 +2,7 @@ import {
   AUTO_WITHDRAWN_REASON,
   attachmentStateOf,
   autoBudgetOf,
+  AUTO_NOTED_CODE,
   isRefusalPayload,
   isUserPayload,
   mountNoteOf,
@@ -56,7 +57,11 @@ const pendingRefusalOf = ({ tree, pending }: PendingRefusalParams): AutoPendingR
         row.state === 'pending' && row.kind === 'refusal' && row.generation === tree.generation,
     )
     .sort((a, b) => b.createdAt - a.createdAt)[0];
-  if (latest === undefined || !isRefusalPayload(latest.payload)) {
+  if (
+    latest === undefined ||
+    !isRefusalPayload(latest.payload) ||
+    latest.payload.code === AUTO_NOTED_CODE
+  ) {
     return null;
   }
   const roles = latest.payload.roles ?? [];

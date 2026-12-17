@@ -1,5 +1,4 @@
 import {
-  DELEGATE_REVISES_SHAPE,
   isLeadPlanOwner,
   parseAutoDelegationRole,
   type AutoDelegationRole,
@@ -35,6 +34,7 @@ export type ReviseTarget = Readonly<{
   producerMountId: string | null;
   producerRouting: Readonly<Record<string, unknown>>;
   revise: KickoffRevise;
+  note: string | null;
 }>;
 
 export const reviseTargetOf = async ({
@@ -87,15 +87,11 @@ export const reviseTargetOf = async ({
       latestRevision: live.revision,
     });
   }
-  const expectedRevision = revises.expectedRevision ?? live.revision;
-  if (live.revision !== expectedRevision) {
-    return refuse({
-      slot,
-      code: 'stale_revision',
-      message: `the artifact in "revises" is now at version ${live.revision}. Send ${DELEGATE_REVISES_SHAPE} with ${live.revision} as the version.`,
-      latestRevision: live.revision,
-    });
-  }
+  const expectedRevision = live.revision;
+  const staleNote =
+    revises.expectedRevision === null || revises.expectedRevision === live.revision
+      ? null
+      : `child ${slot + 1}: the artifact ${revises.artifactId} was at version ${live.revision}, not ${revises.expectedRevision}, so the revise was applied to version ${live.revision}`;
   const producer = await getAutoDelegation({
     db: ctx.db,
     delegationId: registered.ownerDelegationId,
@@ -120,6 +116,7 @@ export const reviseTargetOf = async ({
     producerMountId:
       producer === null ? null : textFieldOf({ source: producer.target, key: 'mountId' }),
     producerRouting: producer?.routing ?? {},
+    note: staleNote,
     revise: {
       artifactId: revises.artifactId,
       kind: registered.kind,

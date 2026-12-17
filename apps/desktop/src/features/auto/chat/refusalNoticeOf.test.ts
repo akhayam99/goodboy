@@ -29,7 +29,9 @@ describe('the notice of a refused hand over', () => {
     );
     expect(
       refusalNoticeOf({ refusal: { action: 'block', code: 'spec_invalid', roles: [] } }),
-    ).toContain("The Lead tried to start an agent. Not started: the request wasn't valid.");
+    ).toContain(
+      'The Lead tried to start an agent. Not started: the request had no role or no task, or named something that is not there.',
+    );
   });
 
   it('words a refused answer and a refused finish as what they are', () => {

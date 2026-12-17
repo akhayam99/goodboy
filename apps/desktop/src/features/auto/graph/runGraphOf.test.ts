@@ -315,7 +315,9 @@ describe('runGraphOf rows', () => {
     });
     expect(graph.rows).toHaveLength(1);
     expect(graph.rows[0]?.notes).toHaveLength(1);
-    expect(graph.rows[0]?.notes[0]?.reason).toBe("the request wasn't valid");
+    expect(graph.rows[0]?.notes[0]?.reason).toBe(
+      'the request had no role or no task, or named something that is not there',
+    );
   });
 
   it('keeps a spec_invalid refusal as a row when nothing followed it', () => {
