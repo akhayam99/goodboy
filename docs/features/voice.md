@@ -4,7 +4,7 @@ Say or type what you want done, check the steps, confirm and undo.
 
 ### The Voice page
 
-Voice has no row in the left column. Open it from Search or run (⌘K), where it reads Voice control like the page title, or from the Go menu. Voice works in Italian and English. The head shows the mic state in a word, with a dot: Ready, Listening, Working, Microphone blocked or Speech model downloading. Beside it, the speech language reads **Auto · Italian** once Goodboy has heard you. Its menu sets the speech language. Goodboy keeps your choice after a restart. It is separate from the meetings language.
+Open Voice from Search or run (⌘K), where it reads Voice control like the page title, or from the Go menu. It has no row in the left column. Voice works in Italian and English. The head shows the mic state in a word, with a dot: Ready, Listening, Working, Microphone blocked or Speech model downloading. Beside it, the speech language reads **Auto · Italian** once Goodboy has heard you. Its menu sets the speech language. Goodboy keeps your choice after a restart. It is separate from the meetings language.
 
 - With nothing said yet, the page shows questions first, then phrases with the names of your latest session and first project. Click one to put it in the box. Each one runs at once, with no model.
 - A line under them says another app may hold the talk key. **Change the talk key** opens Keyboard shortcuts.
