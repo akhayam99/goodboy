@@ -87,8 +87,10 @@ export {
 
 export {
   AUTO_MOUNTED_CODE,
+  AUTO_NOTED_CODE,
   AUTO_REFUSAL_CODES,
   isAutoMountedCode,
+  isAutoNoteCode,
   type AutoRefusalCode,
 } from './refusals';
 
@@ -558,6 +560,7 @@ export {
   AUTO_WRITER_ROLES,
   isAutoRoleStartable,
   isAutoWriterRole,
+  nearestAutoDelegationRole,
   parseAutoDelegationRole,
   type AutoArtifactKind as AutoRoleArtifactKind,
   type AutoDelegationRole,

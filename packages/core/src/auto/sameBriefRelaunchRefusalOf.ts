@@ -71,5 +71,5 @@ export const sameBriefRelaunchRefusalOf = ({
     return null;
   }
   const why = last.reason === null ? '' : ` (${last.reason})`;
-  return `the ${role} role already ran this same brief ${same.length} times and came back ${last.outcome ?? 'short'}${why}, so it would end the same way. Change the brief to what this role can do, or hand it to the role that can, and tell the user in one line. Nothing was started`;
+  return `the ${role} role already ran this same brief ${same.length} times and came back ${last.outcome ?? 'short'}${why}, so it would end the same way. Change the brief to what this role can do, or hand it to the role that can, and tell the user in one line. It was started anyway.`;
 };

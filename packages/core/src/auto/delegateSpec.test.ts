@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { parseDelegateSpec } from './delegateSpec';
+import {
+  DELEGATE_CONTINUE_REASON,
+  DELEGATE_DEFAULT_REASON,
+  parseDelegateSpec,
+} from './delegateSpec';
 
 const spec = (value: unknown): string => JSON.stringify(value);
 
@@ -48,14 +52,24 @@ describe('parsing the spec of an agent delegate call', () => {
     expect(named).not.toEqual(plain);
   });
 
-  it('refuses a confirmation flag that is not a boolean', () => {
+  it('reads a confirmation flag that is not a boolean and says how it read it', () => {
     expect(
       parseDelegateSpec({
         text: JSON.stringify([
           { role: 'scout', task: 'read ledger-core', reason: 'read', confirm: 'true' },
         ]),
       }),
-    ).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
+    ).toMatchObject({
+      kind: 'ok',
+      children: [{ shouldConfirm: true, notes: [expect.stringContaining('read as true')] }],
+    });
+    expect(
+      parseDelegateSpec({
+        text: JSON.stringify([
+          { role: 'scout', task: 'read ledger-core', reason: 'read', confirm: 'maybe' },
+        ]),
+      }),
+    ).toMatchObject({ kind: 'ok', children: [{ shouldConfirm: false }] });
   });
 
   it('keeps the confirmation flag on a retry request', () => {
@@ -88,9 +102,26 @@ describe('parsing the spec of an agent delegate call', () => {
     expect(bare).toEqual(wrapped);
   });
 
-  it('refuses a role outside the closed set before anything is normalized', () => {
+  it('starts the nearest role for a name that is close to one, and says so', () => {
+    for (const [given, role] of [
+      ['debugger', 'investigator'],
+      ['implmenter', 'implementer'],
+      ['Developer', 'implementer'],
+      ['ci fixer', 'ci-fixer'],
+    ] as const) {
+      const outcome = parseDelegateSpec({
+        text: spec({ children: [{ role: given, task: 'x', reason: 'y' }] }),
+      });
+      expect(outcome).toMatchObject({
+        kind: 'ok',
+        children: [{ role, notes: [expect.stringContaining(`started as ${role}`)] }],
+      });
+    }
+  });
+
+  it('refuses a role that is near none of the closed set', () => {
     const outcome = parseDelegateSpec({
-      text: spec({ children: [{ role: 'debugger', task: 'x', reason: 'y' }] }),
+      text: spec({ children: [{ role: 'wizard', task: 'x', reason: 'y' }] }),
     });
     expect(outcome).toMatchObject({ kind: 'refused', code: 'role_unknown' });
   });
@@ -104,13 +135,18 @@ describe('parsing the spec of an agent delegate call', () => {
     }
   });
 
-  it('needs a role, a task and a reason on a new piece of work', () => {
+  it('needs a role and a task on a new piece of work, and defaults the reason', () => {
     const noRole = parseDelegateSpec({ text: spec([{ task: 'x', reason: 'y' }]) });
     const noTask = parseDelegateSpec({ text: spec([{ role: 'scout', reason: 'y' }]) });
     const noReason = parseDelegateSpec({ text: spec([{ role: 'scout', task: 'x' }]) });
     expect(noRole).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
     expect(noTask).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
-    expect(noReason).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
+    expect(noReason).toMatchObject({
+      kind: 'ok',
+      children: [
+        { reason: DELEGATE_DEFAULT_REASON, notes: [expect.stringContaining('no reason')] },
+      ],
+    });
   });
 
   it('lets a revise leave out the role and the task', () => {
@@ -209,11 +245,23 @@ describe('parsing the spec of an agent delegate call', () => {
       ]),
     });
     expect(outcome).toMatchObject({
-      kind: 'refused',
-      perChild: [
+      kind: 'ok',
+      slots: [0],
+      children: [{ role: 'scout' }],
+      refused: [
         { slot: 1, code: 'role_unknown' },
         { slot: 2, code: 'spec_invalid' },
       ],
+    });
+  });
+
+  it('refuses the whole spec when no child is valid', () => {
+    const outcome = parseDelegateSpec({
+      text: spec([{ role: 'wizard', task: 'x', reason: 'y' }, 'text']),
+    });
+    expect(outcome).toMatchObject({
+      kind: 'refused',
+      perChild: [{ slot: 0 }, { slot: 1 }],
     });
   });
 
@@ -275,13 +323,44 @@ describe('parsing the spec of an agent delegate call', () => {
     );
   });
 
-  it('refuses a retry that also sets what the earlier work already fixed', () => {
-    for (const extra of [{ mount: 'mount-harborline' }, { replaces: 'delegation-acme-1' }]) {
+  it('ignores what a continue cannot change and says which fields it dropped', () => {
+    for (const extra of [
+      { mount: 'mount-harborline' },
+      { replaces: 'delegation-acme-1' },
+      { artifacts: ['artifact-plan-1'] },
+      { weight: 'heavy' },
+    ]) {
+      const [key] = Object.keys(extra);
       const outcome = parseDelegateSpec({
-        text: spec([{ retryOf: 'delegation-scout-1', reason: 'again', ...extra }]),
+        text: spec([{ retryOf: 'delegation-scout-1', reason: 'again', task: 'go on', ...extra }]),
       });
-      expect(outcome).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
+      expect(outcome).toMatchObject({
+        kind: 'ok',
+        children: [
+          {
+            retryOf: 'delegation-scout-1',
+            task: 'go on',
+            mount: null,
+            replaces: null,
+            artifactIds: [],
+            difficulty: null,
+            notes: [expect.stringContaining(`"${String(key)}" was ignored`)],
+          },
+        ],
+      });
     }
+  });
+
+  it('names every ignored field of a continue in one line', () => {
+    const outcome = parseDelegateSpec({
+      text: spec([
+        { retryOf: 'delegation-scout-1', reason: 'again', artifacts: ['a'], weight: 'light' },
+      ]),
+    });
+    expect(outcome).toMatchObject({
+      kind: 'ok',
+      children: [{ notes: [expect.stringContaining('"artifacts", "weight" were ignored')] }],
+    });
   });
 
   it('reads new instructions on a retry as its task and hashes them apart', () => {
@@ -298,10 +377,6 @@ describe('parsing the spec of an agent delegate call', () => {
       children: [{ retryOf: 'delegation-scout-1', role: null, task: 'Also read notify-relay.' }],
     });
     expect(plain.kind === 'ok' && told.kind === 'ok' && plain.hash !== told.hash).toBe(true);
-    const withMount = parseDelegateSpec({
-      text: spec([{ retryOf: 'delegation-scout-1', reason: 'go on', task: 'x', mount: 'm1' }]),
-    });
-    expect(withMount).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
   });
 
   it('drops a role, a publish and facts on a retry instead of refusing it', () => {
@@ -327,9 +402,12 @@ describe('parsing the spec of an agent delegate call', () => {
     expect(plain.kind === 'ok' && extras.kind === 'ok' && plain.hash === extras.hash).toBe(true);
   });
 
-  it('needs a reason on a retry and hashes it apart from the work it repeats', () => {
+  it('defaults the reason of a retry and hashes it apart from the work it repeats', () => {
     const noReason = parseDelegateSpec({ text: spec([{ retryOf: 'delegation-scout-1' }]) });
-    expect(noReason).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
+    expect(noReason).toMatchObject({
+      kind: 'ok',
+      children: [{ reason: DELEGATE_CONTINUE_REASON }],
+    });
     const one = parseDelegateSpec({ text: spec([{ retryOf: 'delegation-a', reason: 'r' }]) });
     const two = parseDelegateSpec({ text: spec([{ retryOf: 'delegation-b', reason: 'r' }]) });
     expect(one.kind === 'ok' && two.kind === 'ok' && one.hash !== two.hash).toBe(true);
@@ -386,11 +464,11 @@ describe('parsing the spec of an agent delegate call', () => {
     expect(plain.kind === 'ok' && withIds.kind === 'ok' && plain.hash !== withIds.hash).toBe(true);
   });
 
-  it('refuses a retry that sets decisions', () => {
+  it('ignores decisions on a retry', () => {
     const retry = parseDelegateSpec({
       text: spec([{ retryOf: 'delegation-a', reason: 'again', decisions: ['D27'] }]),
     });
-    expect(retry).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
+    expect(retry).toMatchObject({ kind: 'ok', children: [{ decisions: [] }] });
   });
 
   it('reads an optional title of eight words at most and keeps old specs hashing the same', () => {
@@ -469,11 +547,11 @@ describe('parsing the spec of an agent delegate call', () => {
     });
   });
 
-  it('refuses a retry that sets a title', () => {
+  it('ignores a title on a retry', () => {
     const retry = parseDelegateSpec({
       text: spec([{ retryOf: 'delegation-a', reason: 'again', title: 'Fix it again' }]),
     });
-    expect(retry).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
+    expect(retry).toMatchObject({ kind: 'ok', children: [{ title: null }] });
   });
 
   describe('the weight and the effort a Lead asks for', () => {
@@ -524,12 +602,12 @@ describe('parsing the spec of an agent delegate call', () => {
       expect(none.kind === 'ok' ? none.hash : '').not.toBe(asked.kind === 'ok' ? asked.hash : '');
     });
 
-    it('refuses a retry that sets a weight', () => {
+    it('ignores a weight on a retry', () => {
       const retry = parseDelegateSpec({
         text: spec([{ retryOf: 'delegation-a', reason: 'again', weight: 'heavy' }]),
       });
 
-      expect(retry).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
+      expect(retry).toMatchObject({ kind: 'ok', children: [{ difficulty: null }] });
     });
   });
 });

@@ -113,10 +113,10 @@ type FloorRefusalsParams = {
 };
 
 const LIGHT_BESIDE_MESSAGE =
-  'This work needs fewer agents: a light writer does a small change alone. Drop this agent and give the writer the files and the check in its task. Nothing was started.';
+  'This work needs fewer agents: a light writer does a small change alone. Drop this agent and give the writer the files and the check in its task. It was started anyway.';
 
 const ONE_PLAN_MESSAGE =
-  'One plan covers the whole work. Keep one planner and name each part in its task. Nothing was started.';
+  'One plan covers the whole work. Keep one planner and name each part in its task. It was started anyway.';
 
 export const floorRefusalsOf = ({ children }: FloorRefusalsParams): ReadonlyArray<FloorRefusal> => {
   const hasLightWriter = children.some((child) => !child.isRetry && isLightWriter(child));

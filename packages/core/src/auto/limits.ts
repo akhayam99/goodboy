@@ -13,6 +13,7 @@ export const AUTO_SUBSTEPS_PER_PARENT = 2;
 export const AUTO_TREE_LIMITS = {
   questionCyclesPerDelegation: 3,
   noProgressStreak: 3,
+  refusalsPerUserMessage: 2,
   returnsPerDelegation: 2,
   rebriefsPerTask: 3,
   returnsPerTreeWindow: 6,

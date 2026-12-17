@@ -408,7 +408,7 @@ export const roleNarrowerMessage = ({ fit, chosen }: NarrowerParams): string => 
   const row = ROLE_FIT_ROWS.find((candidate) => candidate.role === fit);
   const seen = row?.seen ?? 'fits a narrower role';
   const label = row?.label ?? `a ${fit}`;
-  return `This task ${seen}: ${label} fits. Send it to ${label} ("role":"${fit}"), or keep the ${chosen} with "roleReason": one line on why the ${chosen} fits better. Nothing was started`;
+  return `This task ${seen}: ${label} fits. It was started as the ${chosen} you chose. Next time send this kind of task to ${label} ("role":"${fit}"), or keep the ${chosen} with "roleReason": one line on why the ${chosen} fits better.`;
 };
 
 export const roleFitRuleOf = (): string => {

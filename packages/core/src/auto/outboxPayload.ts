@@ -67,6 +67,7 @@ export type RefusalPayload = Readonly<{
   text: string;
   roles?: ReadonlyArray<string>;
   mount?: MountNote;
+  isAcknowledged?: boolean;
 }>;
 
 type MountNoteParams = {
