@@ -1,4 +1,5 @@
 import type { WorkflowTaskDifficulty, WorkflowTaskType } from '@goodboy/types';
+import { modelMenuName } from './modelMenuName';
 import type { OrchestratorModelOption } from './types';
 
 export const WORKFLOW_MODEL_MENU_BUDGET = 8000;
@@ -73,7 +74,7 @@ const priceSegment = ({ option }: { readonly option: OrchestratorModelOption }):
 };
 
 const menuRow = ({ option, detail }: RowParams): string => {
-  const identity = `${option.provider}/${option.model} efforts ${effortList({ option })}`;
+  const identity = `${modelMenuName({ provider: option.provider, model: option.model })} efforts ${effortList({ option })}`;
   if (detail === 'identity') {
     return identity;
   }

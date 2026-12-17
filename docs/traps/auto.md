@@ -144,3 +144,11 @@ They are the status snapshot diff plus the tree diff from start head to end head
 - A force push leases the online sha recorded at attempt start, never one read after the agent worked. A lost lease is retried only by reading origin again, keeping a new backup and asking a new confirm.
 - `executePublish` reads the online sha back before any push, so a result pushed but not saved is never force pushed twice.
 - The backup ref keeps the replaced online sha, made at the settle, not at the confirm.
+
+### A control marker name lives in one list
+
+Every marker the app parses is named once in `MARKER_NAMES` (`packages/core/src/context/markerNames.ts`). `canonicalizeMarkers` repairs a closer with a wrong bracket count (`</name>>`, `<</name>`, `</<name>>`, `<</name >>`), an opener closed with one `>` that is followed at once by its closer, an opener wrapped over lines (a wrapped identifier is joined, a wrapped prose attribute such as `reason` keeps its word break), unquoted attribute values and a closer cut at the end of a message. `stripControlMarkers` hides every `block` and `self` name, a dangling closer and a trailing fragment, and leaves code as typed: backtick spans of any run length and fences of backticks or tildes (`maskCode`). The outcome line helpers mask code before they canonicalize or strip.
+
+- A new marker is added to `MARKER_NAMES` first; `packages/core/src/context/markerNames.test.ts` fails on a name written in `context`, `auto`, `workflows` or `github` that the list does not hold.
+- A parser reads text through `canonicalizeMarkers`, never the raw reply. A display reads it through `stripControlMarkers`.
+- A block marker with a body is repaired from a single `>` opener only when its closer follows at once, so a prose quote of a marker stays prose.

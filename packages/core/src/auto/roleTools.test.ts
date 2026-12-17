@@ -49,6 +49,8 @@ describe('commandNeedsOf on branch and history work', () => {
     ['Change the base of the PR to release/1.2.', 'retargetPullRequest'],
     ['Move the PR base to main and delete the old branch.', 'retargetPullRequest'],
     ['Run gh pr edit 12 --base main.', 'retargetPullRequest'],
+    ['Close the pull request with gh pr close, keep the branch.', 'closePullRequest'],
+    ['Close the superseded PR.', 'closePullRequest'],
     ['Delete the remote branch ak/feat-retry.', 'deleteRemoteBranch'],
     ['Delete the old branch after the retarget.', 'deleteRemoteBranch'],
     ['Run git push origin --delete ak/feat-retry.', 'deleteRemoteBranch'],
@@ -105,6 +107,26 @@ describe('commandNeedsOf on branch and history work', () => {
       expect(autoNeedRefusalOf({ role, texts: ['Rebase the branch onto main.'] })).toContain('git');
     }
     expect(autoNeedRefusalOf({ role: 'git', texts: ['Rebase the branch onto main.'] })).toBeNull();
+  });
+
+  it('sends a pull request close to the git agent with its marker, never the scribe', () => {
+    const task = 'Close the pull request with gh pr close, keep the branch.';
+    expect(autoNeedRefusalOf({ role: 'git', texts: [task] })).toBeNull();
+    for (const role of ['scribe', 'implementer'] as const) {
+      const refusal = autoNeedRefusalOf({ role, texts: [task] });
+      expect(refusal).toContain('git');
+      expect(refusal).toContain('<<pr-close>>');
+      expect(refusal).not.toContain('scribe writes');
+    }
+  });
+
+  it('still refuses git for a pull request comment and points at the scribe', () => {
+    const refusal = autoNeedRefusalOf({
+      role: 'git',
+      texts: ['Comment on the pull request with gh pr comment 12.'],
+    });
+    expect(refusal).toContain('scribe');
+    expect(refusal).toContain('writeToHost');
   });
 
   it('names the marked action and not a shell command in the hint', () => {

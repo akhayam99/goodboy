@@ -156,6 +156,7 @@ Before you change something that looks wrong:
 - [Green needs a clean, unmoved tree](traps/auto.md#a-check-verdict-is-green-only-on-a-clean-unmoved-tree)
 - [A new result field joins the signature](traps/auto.md#a-card-that-reads-a-new-result-field-adds-it-to-the-signature)
 - [A publish is written in two places](traps/auto.md#a-publish-is-written-in-two-places-that-agree)
+- [A control marker name lives in one list](traps/auto.md#a-control-marker-name-lives-in-one-list)
 
 ## Store and session state
 

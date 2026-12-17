@@ -1,12 +1,15 @@
 import {
   locateArtifactSpans,
   scanArtifactBlocks,
+  type ArtifactBlockSpan,
   type ArtifactScanState,
 } from '@goodboy/core/artifacts';
 import type { ArtifactKind } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
 
 const KNOWN_KINDS: ReadonlySet<string> = new Set<ArtifactKind>(['plan', 'report', 'wireframe']);
+
+const ARTIFACT_WORD_RE = /artifact/i;
 
 const GENERIC_KIND = 'artifact';
 
@@ -62,15 +65,29 @@ const titleOf = ({ body }: BodyParams): string | null => {
   return title.length > 0 ? title : null;
 };
 
+type SpansParams = {
+  readonly text: string;
+  readonly scanned: ReadonlyArray<ArtifactBlockSpan>;
+};
+
+const visibleSpansOf = ({ text, scanned }: SpansParams): ReadonlyArray<ArtifactBlockSpan> => {
+  const isSettled = scanned.length > 0 && scanned.every((span) => span.complete);
+  if (isSettled || !ARTIFACT_WORD_RE.test(text)) {
+    return scanned;
+  }
+  const located = locateArtifactSpans(text);
+  if (located.length === 0) {
+    return scanned;
+  }
+  return scanned.length === 0 ? located.filter((span) => span.complete) : located;
+};
+
 export const splitArtifactText = ({ text, scan = null }: SplitParams): SplitArtifactTextResult => {
   const scanned = scanArtifactBlocks({ text, from: scan });
   const segments: ArtifactTextSegment[] = [];
   let cursor = 0;
 
-  const spans =
-    scanned.spans.length === 0 && text.includes('<<artifact')
-      ? locateArtifactSpans(text).filter((span) => span.complete)
-      : scanned.spans;
+  const spans = visibleSpansOf({ text, scanned: scanned.spans });
 
   for (const span of spans) {
     if (span.start > cursor) {

@@ -28,6 +28,20 @@ describe('splitArtifactText', () => {
     expect(segments[1]).toMatchObject({ text: 'Done.' });
   });
 
+  it('completes a card whose closer lost a bracket', () => {
+    const text = `Check incomplete.\n<<artifact v=1 kind=report>>\n${BODY}\n</artifact>>\n`;
+    const { segments } = splitArtifactText({ text });
+    expect(segments.map((segment) => segment.kind)).toEqual(['prose', 'artifact']);
+    expect(segments[1]).toMatchObject({ complete: true, title: 'Check of ledger-core' });
+  });
+
+  it('hides the payload behind an escaped opener', () => {
+    const text = `Check incomplete.\n\\<\\<artifact v=1 kind=report\\>\\>\n${BODY}\n<</artifact>>\n`;
+    const { segments } = splitArtifactText({ text });
+    expect(segments.map((segment) => segment.kind)).toEqual(['prose', 'artifact']);
+    expect(JSON.stringify(segments)).not.toContain('No shell');
+  });
+
   it('leaves plain prose alone', () => {
     const { segments } = splitArtifactText({ text: 'No artifact here.' });
     expect(segments).toEqual([{ kind: 'prose', text: 'No artifact here.' }]);

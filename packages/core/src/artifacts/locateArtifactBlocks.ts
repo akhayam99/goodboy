@@ -1,3 +1,4 @@
+import { repairArtifactEnvelope, type RepairedEnvelope } from './repairArtifactEnvelope';
 import { scanArtifactBlocks, type ArtifactBlock, type ArtifactBlockSpan } from './grammar';
 
 const FENCE_LINE_RE = /^(?:`{3,}|~{3,})[ \t]*([A-Za-z0-9_-]*)[ \t]*$/;
@@ -70,34 +71,11 @@ const closingFenceEnd = (text: string, from: number): number => {
   return end === -1 ? text.length : end + 1;
 };
 
-const toBlock = (text: string, span: ArtifactBlockSpan): ArtifactBlock => {
-  if (span.complete) {
-    return { attrs: span.attrs, body: text.slice(span.bodyStart, span.bodyEnd), complete: true };
-  }
-  const close = lastCloseLineStart(text, span.bodyStart);
-  if (close === null) {
-    return { attrs: span.attrs, body: text.slice(span.bodyStart), complete: false };
-  }
-  return {
-    attrs: span.attrs,
-    body: text.slice(span.bodyStart, Math.max(span.bodyStart, close - 1)),
-    complete: true,
-  };
+type TextParams = {
+  readonly text: string;
 };
 
-const blocksOf = (text: string): ReadonlyArray<ArtifactBlock> =>
-  scanArtifactBlocks({ text }).spans.map((span) => toBlock(text, span));
-
-export const locateArtifactBlocks = (text: string): ReadonlyArray<ArtifactBlock> => {
-  const blocks = blocksOf(text);
-  if (blocks.length > 0) {
-    return blocks;
-  }
-  const envelope = fencedEnvelope(text);
-  return envelope === null ? [] : blocksOf(text.slice(envelope.start));
-};
-
-export const locateArtifactSpans = (text: string): ReadonlyArray<ArtifactBlockSpan> => {
+const repairedSpansOf = ({ text }: TextParams): ReadonlyArray<ArtifactBlockSpan> => {
   const spans = scanArtifactBlocks({ text }).spans;
   if (spans.length > 0) {
     return spans;
@@ -116,4 +94,50 @@ export const locateArtifactSpans = (text: string): ReadonlyArray<ArtifactBlockSp
       : span.end + envelope.start,
     complete: span.complete,
   }));
+};
+
+type SpanParams = TextParams & {
+  readonly span: ArtifactBlockSpan;
+};
+
+const promoted = ({ text, span }: SpanParams): ArtifactBlockSpan => {
+  if (span.complete) {
+    return span;
+  }
+  const close = lastCloseLineStart(text, span.bodyStart);
+  if (close === null) {
+    return { ...span, bodyEnd: text.length };
+  }
+  return { ...span, bodyEnd: Math.max(span.bodyStart, close - 1), complete: true };
+};
+
+type MapParams = {
+  readonly span: ArtifactBlockSpan;
+  readonly repaired: RepairedEnvelope;
+};
+
+const mapped = ({ span, repaired }: MapParams): ArtifactBlockSpan => ({
+  attrs: span.attrs,
+  start: repaired.toOriginal({ offset: span.start }),
+  bodyStart: repaired.toOriginal({ offset: span.bodyStart }),
+  bodyEnd: repaired.toOriginal({ offset: span.bodyEnd }),
+  end: repaired.toOriginal({ offset: span.end }),
+  complete: span.complete,
+});
+
+export const locateArtifactBlocks = (text: string): ReadonlyArray<ArtifactBlock> => {
+  const repaired = repairArtifactEnvelope({ text });
+  return repairedSpansOf({ text: repaired.text }).map((span) => {
+    const located = mapped({ span: promoted({ text: repaired.text, span }), repaired });
+    return {
+      attrs: located.attrs,
+      body: text.slice(located.bodyStart, located.bodyEnd),
+      complete: located.complete,
+    };
+  });
+};
+
+export const locateArtifactSpans = (text: string): ReadonlyArray<ArtifactBlockSpan> => {
+  const repaired = repairArtifactEnvelope({ text });
+  return repairedSpansOf({ text: repaired.text }).map((span) => mapped({ span, repaired }));
 };

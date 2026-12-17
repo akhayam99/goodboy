@@ -45,7 +45,7 @@
   "apps/desktop/src/store/slices/turn/turnHelpers.ts": 1054,
   "apps/desktop/src/store/slices/workflows/scoutTree.ts": 659,
   "packages/core/src/artifacts/wireframe/validateWireframeDocument.ts": 1928,
-  "packages/core/src/context/marker-parsing.ts": 1185,
+  "packages/core/src/context/marker-parsing.ts": 1127,
   "packages/core/src/providers/cursor/catalog.ts": 809,
   "packages/core/src/providers/openrouter/catalog.ts": 776,
   "packages/db/src/index.ts": 779,

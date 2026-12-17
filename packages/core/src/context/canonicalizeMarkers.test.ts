@@ -43,7 +43,7 @@ describe('canonicalizeMarkers', () => {
   });
 
   it('keeps a curly apostrophe inside an attribute value', () => {
-    const text = '<<handoff kind=planner reason="l’agente ha finito">>';
+    const text = '<<handoff kind="planner" reason="l’agente ha finito">>';
     expect(canon(text)).toBe(text);
   });
 
@@ -58,9 +58,9 @@ describe('canonicalizeMarkers', () => {
     expect(canon(text)).toBe(text);
   });
 
-  it('leaves a marker that spans lines alone', () => {
+  it('joins an opener that wraps inside its attribute list', () => {
     const text = '\\<\\<handoff kind=planner\nreason="x"\\>\\>';
-    expect(canon(text)).toBe(text);
+    expect(canon(text)).toBe('<<handoff kind="planner" reason="x">>');
   });
 });
 

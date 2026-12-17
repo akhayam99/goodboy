@@ -6,6 +6,8 @@ import { TERMINAL_OPEN } from './terminalOpen';
 import { TERMINAL_CLOSE_TAB } from './terminalCloseTab';
 import { TERMINAL_RENAME_TAB } from './terminalRenameTab';
 import { TERMINAL_SHOW_TAB } from './terminalShowTab';
+import { TERMINAL_SPLIT_DOWN } from './terminalSplitDown';
+import { TERMINAL_SPLIT_RIGHT } from './terminalSplitRight';
 
 export const TERMINAL_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   TERMINAL_OPEN,
@@ -15,4 +17,6 @@ export const TERMINAL_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   TERMINAL_SHOW_TAB,
   TERMINAL_CLOSE_TAB,
   TERMINAL_RENAME_TAB,
+  TERMINAL_SPLIT_RIGHT,
+  TERMINAL_SPLIT_DOWN,
 ];

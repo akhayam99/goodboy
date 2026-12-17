@@ -126,8 +126,8 @@ describe('the destination list', () => {
   it('takes Monitoring off the places rail and the Go menu and keeps it in the palette', () => {
     const palette = DESTINATIONS.filter((destination) => destination.home === 'palette');
 
-    expect(palette.map((destination) => destination.id)).toEqual(['monitoring']);
-    expect(palette.map((destination) => destination.menuId)).toEqual([undefined]);
+    expect(palette.map((destination) => destination.id)).toEqual(['voice', 'monitoring']);
+    expect(palette.map((destination) => destination.menuId)).toEqual(['menu.voice', undefined]);
   });
 
   it('gives every place of the rail a door, a menu bar entry and a shortcut', () => {
@@ -143,7 +143,8 @@ describe('the destination list', () => {
       const hasDoor =
         COLUMN_DOORS.some((door) => door.id === destination.id) ||
         (destination.home === 'foot' && destination.id === 'settings') ||
-        destination.home === 'workspace';
+        destination.home === 'workspace' ||
+        (destination.home === 'palette' && destination.id === 'voice');
       expect(hasDoor, `${destination.id} has no door`).toBe(true);
       expect(menuIds.has(destination.menuId ?? ''), `${destination.id} has no menu entry`).toBe(
         true,

@@ -447,7 +447,6 @@ describe('the sidebar a 0.39 build saved', () => {
             openNewChat: noop,
             openConnections: noop,
             openCalendar: noop,
-            openVoice: noop,
             openImpact: noop,
             openSettings: noop,
             openChangelog: noop,

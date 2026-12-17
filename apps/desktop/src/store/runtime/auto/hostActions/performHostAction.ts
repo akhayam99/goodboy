@@ -19,6 +19,7 @@ import type { AppStore } from '../../../store';
 import type { PerformHostActionParams } from '../ports';
 import { formatError } from '@goodboy/ui';
 import { liveHostOf } from '../livePullRequest/liveHostOf';
+import { closeHostAction } from './closeHostAction';
 import { offerRetargetUndo } from './offerRetargetUndo';
 import { publishHostAction } from './publishHostAction';
 
@@ -73,6 +74,15 @@ export const performHostAction = async ({
     return { kind: 'failed', line: `Could not ${label}: ${NO_PULL_REQUEST}` };
   }
   const pullRequestNumber = prNumber ?? 0;
+  if (action.kind === 'close') {
+    return closeHostAction({
+      closePr: getState().closePr,
+      sessionId,
+      mountId,
+      prNumber: pullRequestNumber,
+      label,
+    });
+  }
   const repo = getSessionRepo({ get: getState, sessionId, mountId });
   const options = {
     cwd: repo?.repoRoot,

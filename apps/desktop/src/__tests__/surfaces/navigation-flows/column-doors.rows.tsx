@@ -256,18 +256,9 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'column: voice',
-    covers: ['studio:voice'],
-    door: 'visible',
-    open: () => click(doorIn('voice')),
-    lands: both(
-      () => studio('Voice control'),
-      async () => expect(doorIn('voice').getAttribute('aria-current')).toBe('page'),
-    ),
-  },
-  {
     name: 'palette: Go to Voice',
-    covers: ['palette:Voice control'],
+    covers: ['studio:voice', 'palette:Voice control'],
+    door: 'palette',
     open: () => openPalette(/^Voice control$/, 'voice'),
     lands: () => studio('Voice control'),
   },

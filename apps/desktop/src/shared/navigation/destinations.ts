@@ -83,7 +83,6 @@ export const RAIL_ORDER = [
   'inbox',
   'chat',
   'calendar',
-  'voice',
   'connections',
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
@@ -167,7 +166,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     paletteLabel: NAMES.voiceControl,
     icon: CONCEPT_ICONS.voice,
     menuId: 'menu.voice',
-    home: 'column',
+    home: 'palette',
     scope: 'workspace',
     aliases: ['voce'],
     group: 'daily',

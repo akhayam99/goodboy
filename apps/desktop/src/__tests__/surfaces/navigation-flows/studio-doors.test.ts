@@ -30,14 +30,22 @@ describe('every studio has a door you can see', () => {
     expect(undeclared).toEqual([]);
   });
 
-  it('has a visible door row for every studio kind, not only the palette', () => {
+  it('has a visible door row for every studio kind but Voice, not only the palette', () => {
     const rows = ALL_ROWS;
     const withoutVisibleDoor = STUDIO_KINDS.filter(
       (kind) =>
         !rows.some((row) => row.door === 'visible' && row.covers.includes(`studio:${kind}`)),
     );
 
-    expect(withoutVisibleDoor).toEqual([]);
+    expect(withoutVisibleDoor).toEqual(['voice']);
+  });
+
+  it('opens Voice from the palette alone', () => {
+    const doors = ALL_ROWS.filter((row) => row.covers.includes('studio:voice')).map(
+      (row) => row.door,
+    );
+
+    expect(doors).toEqual(['palette']);
   });
 
   it('opens What is new from the Help menu and the palette', () => {
