@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button, StatusDot } from '@goodboy/ui';
 import { actionIntentOf } from '../../actions/actionIntentOf';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
@@ -13,10 +14,19 @@ type Props = {
 const TONE = AUTO_STATE_TONE.waitingOnYou;
 
 export const AutoDockBreaker = ({ view, actions }: Props) => {
+  const [isRetrying, setIsRetrying] = useState(false);
   const card = breakerCardOf({ view });
   if (card === null) {
     return null;
   }
+  const retry = async (): Promise<void> => {
+    setIsRetrying(true);
+    try {
+      await actions.retry({ view });
+    } finally {
+      setIsRetrying(false);
+    }
+  };
   return (
     <section
       aria-label={card.title}
@@ -40,7 +50,9 @@ export const AutoDockBreaker = ({ view, actions }: Props) => {
           variant="primary"
           size="sm"
           intent={actionIntentOf({ verb: card.retryLabel })}
-          onClick={() => void actions.retry({ view })}
+          isBusy={isRetrying}
+          busyLabel="Retrying"
+          onClick={() => void retry()}
         >
           {card.retryLabel}
         </Button>

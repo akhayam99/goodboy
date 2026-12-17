@@ -16,7 +16,7 @@ type LineParams = {
   readonly reason: string;
 };
 
-const lineOf = ({ reason }: LineParams): string =>
+const breakerLineOf = ({ reason }: LineParams): string =>
   `${reason.charAt(0).toUpperCase()}${reason.slice(1)}.`;
 
 const TITLE = 'Nothing started';
@@ -35,7 +35,7 @@ export const breakerCardOf = ({ view }: Params): BreakerCard | null => {
   return {
     title: TITLE,
     lead: LEAD,
-    lines: breaker.reasons.map((reason) => lineOf({ reason })),
+    lines: breaker.reasons.map((reason) => breakerLineOf({ reason })),
     hint: HINT,
     retryLabel: RETRY_LABEL,
   };
