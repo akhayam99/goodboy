@@ -13,7 +13,7 @@ import { AutoDockAsk } from './AutoDockAsk';
 import { AutoDockHold } from './AutoDockHold';
 import { AutoDockLive } from './AutoDockLive';
 import { AutoDockNotes } from './AutoDockNotes';
-import { isPlanApprovalSkippedAt } from '@goodboy/core/auto';
+import { levelGateOf } from '@goodboy/core/auto';
 import { AutoDockPlan } from './AutoDockPlan';
 import { AutoNextAction } from './AutoNextAction';
 import { AutoProjectAsk } from './AutoProjectAsk';
@@ -82,7 +82,11 @@ export const AutoDock = ({
           isSettledHidden={
             AT_REST.has(view.tree.phase) ||
             isInStrip ||
-            (view.level !== undefined && isPlanApprovalSkippedAt({ level: view.level }))
+            (view.level !== undefined &&
+              levelGateOf({
+                level: view.level,
+                decision: { kind: 'permission', action: 'approvePlan' },
+              }) === 'free')
           }
           discardAsk={planDiscardAskOf({ view, row: plan.row })}
         />

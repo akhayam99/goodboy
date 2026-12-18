@@ -106,12 +106,7 @@ export {
   type AutoLevel,
 } from './level';
 
-export {
-  levelGateOf,
-  type LevelDecision,
-  type LevelGate,
-  type LevelPermissionAction,
-} from './levelGate';
+export { levelGateOf, type LevelPermissionAction } from './levelGate';
 export { waitingPlanOf } from './waitingPlanOf';
 export { approvalRefusalTextOf } from './approvalRefusalText';
 export {

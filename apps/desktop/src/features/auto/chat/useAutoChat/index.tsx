@@ -7,7 +7,7 @@ import { autoTreeOfAgent, type AutoTreeOfAgent } from '../../autoTreeOfAgent';
 import { useAutoTrees } from '../../useAutoTrees';
 import { useAutoChildChat } from '../../hooks/useAutoChildChat';
 import type { ConversationStop } from '../../../../shared/types/conversationStop';
-import { isPlanApprovalSkippedAt } from '@goodboy/core/auto';
+import { levelGateOf } from '@goodboy/core/auto';
 import { approvedPlanLabelOf } from '../../plan/approvedPlanReply';
 import { AutoDelegationLines } from '../AutoDelegationLines';
 import { autoDockStopOf } from '../autoDockStopOf';
@@ -167,7 +167,10 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
   const dismissedGoal = useAppStore((state) => state.dismissedNewGoals[session.id] ?? null);
   const hasNotes = leadNotesNoticeOf({ round: summarizerRound, dismissedGoal }).isUpdated;
   const plan = view === null ? null : dockPlanOf({ view });
-  const isConsumed = view?.level !== undefined && isPlanApprovalSkippedAt({ level: view.level });
+  const isConsumed =
+    view?.level !== undefined &&
+    levelGateOf({ level: view.level, decision: { kind: 'permission', action: 'approvePlan' } }) ===
+      'free';
   const extras: ReadonlyArray<ConversationShow> = [
     ...(plan?.kind === 'settled' && !isConsumed
       ? [
