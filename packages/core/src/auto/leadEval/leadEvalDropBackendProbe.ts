@@ -26,7 +26,7 @@ type MountParams = {
   readonly isAttached: boolean;
 };
 
-const mountOf = ({ id, name, isAttached }: MountParams): PickableMount => ({
+const pickableMountOf = ({ id, name, isAttached }: MountParams): PickableMount => ({
   id,
   mountName: name,
   branch: `hl/${name}`,
@@ -42,8 +42,8 @@ export const leadEvalDropBackendProbe = (): LeadEvalProbeResult => {
   const actions = hostActionsOf({ text: GIT_REPLY });
   const afterDrop = buildMountsLine({
     mounts: [
-      mountOf({ id: 'm1', name: 'web-app', isAttached: true }),
-      mountOf({ id: 'm2', name: 'payments-api', isAttached: false }),
+      pickableMountOf({ id: 'm1', name: 'web-app', isAttached: true }),
+      pickableMountOf({ id: 'm2', name: 'payments-api', isAttached: false }),
     ],
   });
   const failures: string[] = [];
