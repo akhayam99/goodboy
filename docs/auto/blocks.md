@@ -455,7 +455,7 @@ it as a refusal (`isAutoNoteCode`). What changes, each with one line:
 
 No code scans a brief for a command its job lacks. A child starts as written, its
 tool allow and deny list confines it (`roleToolFlags.ts`), and it answers that it
-needs another job by crossing to it ([roles.md](roles.md#crossings)), which never fails it. `review_small`,
+needs another job with `needs="role:<job>"`, which never fails it. `review_small`,
 `same_brief_relaunch` and `crew_too_big` are advice. The capability lines of the
 prompt print the jobs table ([roles.md](roles.md#what-each-job-may-do)).
 

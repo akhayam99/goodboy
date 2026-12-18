@@ -183,10 +183,10 @@ describe('the kickoff of a delegated child', () => {
     expect(jobDoneWhenOf({ role: 'implementer' }).endsWith('Nothing is pushed.')).toBe(true);
   });
 
-  it('forbids fan-out and points work that is not yours to its job', () => {
+  it('forbids handing work on, fan-out and subagents', () => {
     const text = composeDelegationKickoff(base());
-    expect(text).toContain('Do not split your own task into several agents');
-    expect(text).toContain('Work that is not yours crosses to its job');
+    expect(text).toContain('Do not hand the work to another agent');
+    expect(text).toContain('do not start subagents');
   });
 
   it('passes earlier artifacts in full, with id and version', () => {

@@ -1,2 +1,0 @@
-export const AUTO_CROSSING_REPORT_CHARS = 2000;
-export const AUTO_CROSSING_BRIEF_CHARS = 600;

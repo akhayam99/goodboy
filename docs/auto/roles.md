@@ -76,9 +76,10 @@ six rules of the Lead voice ([tone-of-voice.md](../tone-of-voice.md#lead-voice))
 A child reads one block generated from its row (`jobBriefOf`): a line with the
 job and the area, what is its own, what is not, and what its set lets it do. The
 last line says that work needing what is not its own is not done and does not
-fail: the child does its own part, then crosses to the right job (see
-[Crossings](#crossings)) and names the jobs the row sends it to. Nothing about a
-crossing can fail a child.
+fail: the child does its own part, closes with `needs="role:<job>"` and one line
+saying what is needed and where, and names the jobs the row sends it to. The
+child returns, its work and report are kept, and the Lead decides the next job.
+Nothing about a crossing can fail a child.
 
 A `write` job brief carries `AUTO_DEPENDENCIES_RULE`: the app already installed
 the mount from its lockfile ([mounts.md](../mounts.md#a-new-worktree-starts-usable)),
@@ -90,31 +91,6 @@ passes `--no-verify` to a commit. When the dependencies row asks, the
 launch guard adds its section after it
 ([launch-guard.md](launch-guard.md#the-brief-and-the-ask)). The expected output
 names the marked actions the job may write and no other (`jobExpectedOf`).
-
-## Crossings
-
-A child that meets work outside its job asks for the right job with one
-command: `"$GOODBOY_BIN" agent run --job <job> --area <area> "<1 to 3 lines>"`.
-Without the command it ends its message with
-`<<agent job="<job>" area="<area>">>the brief<</agent>>`. The app picks one of
-three paths and the child never sees an error:
-
-- **Sub-agent.** The job sits at or below the caller's permission set (read,
-  text, write and history rank 0, 1, 2 and 2) and works in the caller's own area,
-  or it is a reader in any area. It starts now under the caller's OK, with no
-  Lead turn. The command waits and prints the report (2000 characters). The
-  files it changes leave the caller's diff.
-- **Handover.** The job ranks above the caller (a scribe asking for code), or the
-  change is in another area, or the ask came as a marker after the turn ended.
-  The command prints who has it: "The Lead has it as h3: go on without it." The
-  ask is filed as a line, `h3 from d14 scribe: implementer in payments-api:
-<brief>`, and waits in the Lead's ledger. The Lead starts it as written with
-  `{"action":"delegate","handover":"h3"}`. Any other field overrides the line.
-- **Noted.** A sub that asks is answered "noted for your parent: go on".
-
-The code is `packages/core/src/auto/crossing.ts`: `crossingPathOf` picks the path,
-`parseCrossingMarkers` reads the marker, `handoverLineOf` writes the ledger line
-and `expandHandoverText` fills the Lead's `handover` field.
 
 ## A job is not guessed from words
 

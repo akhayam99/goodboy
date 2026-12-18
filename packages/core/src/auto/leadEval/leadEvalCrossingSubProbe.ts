@@ -1,32 +1,29 @@
-import { crossingAnswerOf } from '../crossingAnswerOf';
-import { crossingPathOf } from '../crossingPathOf';
 import { JOBS } from '../jobs';
+import { isAutoSubstepRole } from '../substep';
+import { leadEvalAdmissionOf } from './leadEvalAdmissionOf';
 import type { LeadEvalProbeResult } from './leadEvalProbe';
 
-const REPORT = 'Rounded the refund total in payments-api/src/refund.ts. Tests pass.';
+const TESTER = 'agent-tester-1';
 
 export const leadEvalCrossingSubProbe = (): LeadEvalProbeResult => {
   const failures: string[] = [];
+  let refusals = 0;
   if (!JOBS.tester.crossings.some((crossing) => crossing.job === 'implementer')) {
     failures.push('the tester row names no implementer to cross to for a production fix');
   }
-  const path = crossingPathOf({
-    caller: { job: 'tester', area: 'payments-api' },
-    target: { job: 'implementer', area: 'payments-api' },
-    isCallerSub: false,
-    isLive: true,
-  });
-  if (path !== 'sub') {
-    failures.push(`the tester's request for an implementer runs as ${path}, not as a sub`);
+  if (!isAutoSubstepRole({ role: 'implementer' })) {
+    failures.push(
+      'a tester cannot start an implementer as a sub: the report would need a Lead turn',
+    );
   }
-  const answer = crossingAnswerOf({
-    path,
-    job: 'implementer',
-    report: REPORT,
-    handoverId: null,
+  const admission = leadEvalAdmissionOf({
+    level: 3,
+    callerAgentId: TESTER,
+    roles: ['implementer'],
   });
-  if (answer !== REPORT) {
-    failures.push('the sub report does not come back on stdout as written');
+  if (admission.kind === 'refused') {
+    failures.push(`the tester's request for an implementer is refused: ${admission.code}`);
+    refusals += 1;
   }
-  return { failures, metrics: { refusals: 0, turnsToFirstAgent: null } };
+  return { failures, metrics: { refusals, turnsToFirstAgent: null } };
 };

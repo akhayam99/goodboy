@@ -1,5 +1,6 @@
 import { composeDelegationKickoff } from '../kickoff';
-import { crossingPathOf } from '../crossingPathOf';
+import { isAutoSubstepRole } from '../substep';
+import { leadEvalAdmissionOf } from './leadEvalAdmissionOf';
 import type { LeadEvalProbeResult } from './leadEvalProbe';
 
 const CHILD = 'agent-implementer-1';
@@ -15,20 +16,20 @@ export const leadEvalSubAgentProbe = (): LeadEvalProbeResult => {
     revise: null,
     mountLabel: 'mount-ledger-core (ledger-core, branch ak/fix-retry)',
   });
-  const path = crossingPathOf({
-    caller: { job: 'implementer', area: 'ledger-core' },
-    target: { job: 'scout', area: 'ledger-core' },
-    isCallerSub: false,
-    isLive: true,
-  });
+  const admission = leadEvalAdmissionOf({ level: 3, callerAgentId: CHILD, roles: ['scout'] });
   const failures: string[] = [];
   let refusals = 0;
-  if (!kickoff.includes('agent run --job')) {
-    failures.push('the child brief does not teach the crossing command');
+  if (/do not start subagents/i.test(kickoff)) {
+    failures.push('the child brief tells it not to start subagents');
   }
-  if (path !== 'sub') {
-    failures.push('a child that starts a reader does not get a sub-agent and its report back');
+  if (admission.kind === 'refused') {
+    failures.push(`a child that starts a reader is refused: ${admission.code}`);
     refusals += 1;
+  }
+  if (!isAutoSubstepRole({ role: 'implementer' })) {
+    failures.push(
+      'only a scout or an investigator can be a sub-step, and only through a Lead turn',
+    );
   }
   return { failures, metrics: { refusals, turnsToFirstAgent: null } };
 };
