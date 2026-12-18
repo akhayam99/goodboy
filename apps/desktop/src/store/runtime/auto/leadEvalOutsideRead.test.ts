@@ -11,7 +11,6 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { leadEvalStatusOf } from '@goodboy/core/auto/lead-eval';
 import { insertAgent } from '@goodboy/db';
 import {
   brandId,
@@ -64,61 +63,112 @@ beforeEach(async () => {
   });
 });
 
-describe('a read outside the mounts, asked by a scout that then settles', () => {
-  it('is granted or answered by one card, never denied with nobody asked', async () => {
-    const ports = createRealAutoPorts({
-      db: storySqlite(),
-      getState: () => useAppStore.getState(),
-      sendTurn: vi.fn(),
-      cancelTurnConfirmed: vi.fn(),
-      loadSessionMounts: vi.fn(),
-      refreshAgents: vi.fn(),
-      refreshSessionArtifacts: vi.fn(),
-      lookupDeliveryRun: vi.fn(),
-      worktreeSnapshot: vi.fn(),
-      worktreeDiffRange: vi.fn(),
-      worktreeDiffFromMergeBase: vi.fn(),
-      worktreeCommitRange: vi.fn(),
-      repoDefaultBaseBranch: vi.fn(),
-      worktreeStatus: vi.fn(),
-      worktreeRemoteHead: vi.fn(),
-      listLiveRunIds: vi.fn(),
-      isPlanApprovalRequired: () => true,
-      sleep: vi.fn(),
-      nowMs: () => 0,
-      newId: () => 'id-1',
-    });
-    useAppStore.getState().appendTurnEvent(SCOUT, SESSION, {
-      kind: 'permission_request',
-      runId: RUN,
+const portsOf = () =>
+  createRealAutoPorts({
+    db: storySqlite(),
+    getState: () => useAppStore.getState(),
+    sendTurn: vi.fn(),
+    cancelTurnConfirmed: vi.fn(),
+    loadSessionMounts: vi.fn(),
+    refreshAgents: vi.fn(),
+    refreshSessionArtifacts: vi.fn(),
+    lookupDeliveryRun: vi.fn(),
+    worktreeSnapshot: vi.fn(),
+    worktreeDiffRange: vi.fn(),
+    worktreeDiffFromMergeBase: vi.fn(),
+    worktreeCommitRange: vi.fn(),
+    repoDefaultBaseBranch: vi.fn(),
+    worktreeStatus: vi.fn(),
+    worktreeRemoteHead: vi.fn(),
+    listLiveRunIds: vi.fn(),
+    isPlanApprovalRequired: () => true,
+    sleep: vi.fn(),
+    nowMs: () => 0,
+    newId: () => 'id-1',
+  });
+
+type AskParams = {
+  readonly toolUseId: string;
+  readonly toolName: string;
+  readonly input: Record<string, unknown>;
+};
+
+const askOf = ({ toolUseId, toolName, input }: AskParams): void => {
+  useAppStore.getState().appendTurnEvent(SCOUT, SESSION, {
+    kind: 'permission_request',
+    runId: RUN,
+    toolUseId,
+    toolName,
+    input,
+    at: AT,
+  });
+};
+
+type DecisionParams = {
+  readonly toolUseId: string;
+};
+
+const decisionOf = ({ toolUseId }: DecisionParams) => {
+  const found = (useAppStore.getState().transcripts[SCOUT] ?? [])
+    .filter((event) => event.kind === 'permission_decision' && event.toolUseId === toolUseId)
+    .at(-1);
+  return found?.kind === 'permission_decision' ? found : null;
+};
+
+describe('a child ask that nobody answers when the run moves on', () => {
+  it('grants a read outside the mounts with a fact line', () => {
+    askOf({
       toolUseId: 'toolu-outside-read',
       toolName: 'Read',
       input: { file_path: '/work/payments-api/src/refunds/total.ts' },
-      at: AT,
     });
     expect(
       askBatchOf({ events: useAppStore.getState().transcripts[SCOUT] ?? [] }).open,
     ).toHaveLength(1);
 
-    ports.retireAsks({ sessionId: SESSION, agentId: SCOUT });
+    const denied = portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'scout' });
 
-    const events = useAppStore.getState().transcripts[SCOUT] ?? [];
-    const decision = events
-      .filter(
-        (event) => event.kind === 'permission_decision' && event.toolUseId === 'toolu-outside-read',
-      )
-      .at(-1);
-    const failures: string[] = [];
-    if (
-      decision === undefined ||
-      (decision.kind === 'permission_decision' &&
-        decision.decision === 'deny' &&
-        decision.decidedBy === 'engine')
-    ) {
-      failures.push('the read outside the mounts is denied at settle with no grant and no card');
-    }
-    const status = leadEvalStatusOf({ tag: 'v4-n1', failures });
+    const decision = decisionOf({ toolUseId: 'toolu-outside-read' });
+    expect(denied).toEqual([]);
+    expect(decision?.decision).toBe('allow');
+    expect(decision?.reason).toContain('outside the mounts');
+  });
 
-    expect(status === 'expected-fail', 'outside-read passes now: remove its v4-n1 tag').toBe(true);
+  it('grants the git job its own branch delete and git -C by its row', () => {
+    askOf({
+      toolUseId: 'toolu-branch-d',
+      toolName: 'Bash',
+      input: { command: 'git branch -D ak/old-spike' },
+    });
+    askOf({
+      toolUseId: 'toolu-git-c',
+      toolName: 'Bash',
+      input: { command: 'git -C /work/notify-relay-wt status' },
+    });
+
+    const denied = portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'git' });
+
+    expect(denied).toEqual([]);
+    expect(decisionOf({ toolUseId: 'toolu-branch-d' })?.decision).toBe('allow');
+    expect(decisionOf({ toolUseId: 'toolu-git-c' })?.decision).toBe('allow');
+  });
+
+  it('denies a force push of an implementer with the exact command, never silently', () => {
+    askOf({
+      toolUseId: 'toolu-force-push',
+      toolName: 'Bash',
+      input: { command: 'git push --force origin ak/refund-total' },
+    });
+
+    const denied = portsOf().retireAsks({
+      sessionId: SESSION,
+      agentId: SCOUT,
+      job: 'implementer',
+    });
+
+    expect(denied.map((ask) => ask.call)).toEqual(['git push --force origin ak/refund-total']);
+    expect(decisionOf({ toolUseId: 'toolu-force-push' })?.reason).toContain(
+      'git push --force origin ak/refund-total',
+    );
   });
 });

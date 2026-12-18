@@ -45,6 +45,7 @@ import type {
   ReadRemoteHeadParams,
   NoteApprovalParams,
   RetireAsksParams,
+  DeniedAsk,
   RefreshSessionArtifactsParams,
   RestoreBackupOutcome,
   RestoreBackupParams,
@@ -172,6 +173,7 @@ export type FakePorts = AutoPorts &
     approvalNotes: Array<NoteApprovalParams>;
     retiredAsks: Array<RetireAsksParams>;
     deniedCallsByRun: Record<string, ReadonlyArray<string>>;
+    deniedAsks: Array<DeniedAsk>;
     leadEditCalls: Array<ApplyLeadEditParams>;
     leadEditNotes: Array<NoteLeadEditParams>;
     setLeadEditOutcome: (outcome: ApplyLeadEditOutcome) => void;
@@ -302,6 +304,7 @@ export const makeFakePorts = ({
   const approvalNotes: Array<NoteApprovalParams> = [];
   const retiredAsks: Array<RetireAsksParams> = [];
   const deniedCallsByRun: Record<string, ReadonlyArray<string>> = {};
+  const deniedAsks: Array<DeniedAsk> = [];
   const leadEditCalls: Array<ApplyLeadEditParams> = [];
   const leadEditNotes: Array<NoteLeadEditParams> = [];
   let leadEditOutcome: ApplyLeadEditOutcome = {
@@ -338,6 +341,7 @@ export const makeFakePorts = ({
     approvalNotes,
     retiredAsks,
     deniedCallsByRun,
+    deniedAsks,
     leadEditCalls,
     leadEditNotes,
     mountProjectCalls,
@@ -457,6 +461,7 @@ export const makeFakePorts = ({
     },
     retireAsks: (params) => {
       retiredAsks.push(params);
+      return deniedAsks.splice(0);
     },
     readDeniedCalls: ({ runId }) => deniedCallsByRun[runId] ?? [],
     applyLeadEdit: async (params) => {

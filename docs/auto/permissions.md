@@ -258,6 +258,26 @@ answer per id at a time: the same answer shares the result, a different one is
 settled. Another window answers through the bridge
 (`features/auto/askAnswerPort.ts`).
 
+### A tool ask of a child
+
+A child that meets a tool it may not run asks, and its ask waits as one card in
+**Needs you** with the child's other asks. When the run moves on without an
+answer (`retireAsks`, called when the Lead's turn settles), no ask dies unseen.
+`childAskVerdictOf` (`packages/core/src/auto/childAskVerdictOf.ts`) sorts each
+open ask by the job that asked:
+
+1. The job's own row covers it: the git job runs its history commands, among
+   them branch delete and move, `git -C <path>` on a sibling worktree and
+   `git worktree`. A push or a command chained with another is never covered.
+2. A read outside the mounts (read, grep, glob of an absolute path the mounts do
+   not hold) is granted, read only, for any path except a key or `.env` file.
+3. Anything else is denied with the exact command in the reason, and the Lead
+   gets one app fact line with it (a `noted` row, `joinKey` `ask-denied:<id>`),
+   so a force push is carded or handed over, never lost.
+
+A grant is a `permission_decision` made by `engine` whose reason is the fact
+line. The level does not change this check.
+
 ### A remote branch delete
 
 A Git agent that writes `<<branch-delete>>` raises a `branch_delete` grant (m263) bound to its attempt, with the branch as

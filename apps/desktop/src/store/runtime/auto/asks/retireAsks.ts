@@ -1,5 +1,7 @@
-import { listAutoDelegations, type AutoDelegation, type AutoTree } from '@goodboy/db';
+import { autoJobOfName, AUTO_NOTED_CODE } from '@goodboy/core/auto';
+import { getAutoTree, listAutoDelegations, type AutoDelegation, type AutoTree } from '@goodboy/db';
 import { delegationReplacesOf } from '../../../../features/auto/delegationReplacesOf';
+import { writeRefusal } from '../mount/writeRefusal';
 import type { AgentVerbContext } from '../verbContext';
 
 export type RetireAsksParams = Readonly<{
@@ -37,7 +39,29 @@ export const retireAsks = async ({ ctx, tree }: RetireAsksParams): Promise<void>
       (isSettled &&
         (delegation.outcome !== 'blocked' || isReplacedByOther({ delegation, delegations })))
     ) {
-      ctx.ports.retireAsks({ sessionId: tree.sessionId, agentId: delegation.childAgentId });
+      const job = autoJobOfName({ name: delegation.role });
+      const denied = ctx.ports.retireAsks({
+        sessionId: tree.sessionId,
+        agentId: delegation.childAgentId,
+        job,
+      });
+      const full =
+        isOver || denied.length === 0 ? null : await getAutoTree({ db: ctx.db, treeId: tree.id });
+      if (full === null) {
+        continue;
+      }
+      for (const ask of denied) {
+        await writeRefusal({
+          ctx,
+          tree: full,
+          runId: ask.runId,
+          action: 'ask',
+          code: AUTO_NOTED_CODE,
+          text: `App fact: the ${delegation.role} asked to run \`${ask.call}\` and nobody answered, so it was denied and not run. Ask the user, or give it to the job whose row covers it.`,
+          roles: [],
+          joinKey: `ask-denied:${ask.toolUseId}`,
+        });
+      }
     }
   }
 };

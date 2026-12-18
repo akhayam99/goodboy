@@ -175,7 +175,7 @@ describe('a role the user named', () => {
 });
 
 describe('small mistakes in a block', () => {
-  it('defaults a missing reason, reads confirm as a boolean and starts the nearest role', async () => {
+  it('reads confirm as a boolean and starts the nearest role', async () => {
     const world = await startLead();
 
     const outcome = await autoDelegates({
@@ -195,7 +195,6 @@ describe('small mistakes in a block', () => {
     expect(outcome).toMatchObject({ isOk: true });
     const advice = adviceOf(outcome);
     expect(advice).toContain('started as implementer');
-    expect(advice).toContain('no reason was given');
     expect(advice).toContain('read as true');
     const [started] = await delegationsOf(world);
     expect(started).toMatchObject({ role: 'implementer', state: 'awaiting_confirm' });
@@ -227,6 +226,56 @@ describe('small mistakes in a block', () => {
   });
 });
 
+describe('the short delegate block', () => {
+  it('starts an implementer from job, area, brief and done-when alone', async () => {
+    const world = await startLead();
+
+    const outcome = await autoDelegates({
+      world,
+      spec: {
+        children: [
+          {
+            job: 'implementer',
+            area: 'mount-ledger-core',
+            brief: 'add the export',
+            'done-when': 'the export is added and the tests pass',
+          },
+        ],
+      },
+    });
+
+    expect(outcome).toMatchObject({ isOk: true });
+    const [started] = await delegationsOf(world);
+    expect(started).toMatchObject({ role: 'implementer' });
+    expect(started?.request).toMatchObject({
+      task: 'add the export',
+      doneWhen: 'the export is added and the tests pass',
+    });
+  });
+
+  it('starts a scout for a job it does not know, and says so', async () => {
+    const world = await startLead();
+
+    const outcome = await autoDelegates({
+      world,
+      spec: { children: [{ job: 'wizard', area: 'mount-ledger-core', brief: 'read the exports' }] },
+    });
+
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(adviceOf(outcome)).toContain('started as scout');
+    expect((await delegationsOf(world)).map((row) => row.role)).toEqual(['scout']);
+  });
+
+  it('is a no-op when the children list is empty', async () => {
+    const world = await startLead();
+
+    const outcome = await autoDelegates({ world, spec: { children: [] } });
+
+    expect(outcome).toMatchObject({ isOk: true, data: { accepted: false } });
+    expect(await delegationsOf(world)).toHaveLength(0);
+  });
+});
+
 describe('a block with one child that cannot start', () => {
   it('starts the valid child and reports the other', async () => {
     const world = await startLead();
@@ -236,7 +285,7 @@ describe('a block with one child that cannot start', () => {
       spec: {
         children: [
           IMPLEMENTER,
-          { role: 'wizard', task: 'cast it', reason: 'magic' },
+          { role: 'scout', reason: 'magic' },
           { role: 'scout', task: 'read it', reason: 'orientation', mount: 'no-such-mount' },
         ],
       },
@@ -244,7 +293,7 @@ describe('a block with one child that cannot start', () => {
 
     expect(outcome).toMatchObject({
       isOk: true,
-      data: { notStarted: [{ slot: 1, code: 'role_unknown' }, { slot: 2 }] },
+      data: { notStarted: [{ slot: 1, code: 'spec_invalid' }, { slot: 2 }] },
     });
     expect((await delegationsOf(world)).map((row) => row.role)).toEqual(['implementer']);
   });
@@ -254,10 +303,10 @@ describe('a block with one child that cannot start', () => {
 
     const outcome = await autoDelegates({
       world,
-      spec: { children: [{ role: 'wizard', task: 'cast it', reason: 'magic' }] },
+      spec: { children: [{ role: 'scout', reason: 'magic' }] },
     });
 
-    expect(outcome).toMatchObject({ isOk: false, code: 'role_unknown' });
+    expect(outcome).toMatchObject({ isOk: false, code: 'spec_invalid' });
     expect(await delegationsOf(world)).toHaveLength(0);
   });
 });

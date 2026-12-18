@@ -1,6 +1,12 @@
 import { deniedCallsOf } from './asks/deniedCallsOf';
 import { askBatchOf } from '../../../features/permissions/askBatchOf';
-import { isUsableMount, pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
+import {
+  childAskCallOf,
+  childAskVerdictOf,
+  isUsableMount,
+  pathsOfPatch,
+  type PickableMount,
+} from '@goodboy/core/auto';
 import { readRunCostUsd, readRunLedgerOutcome, type Database } from '@goodboy/db';
 import {
   brandId,
@@ -29,6 +35,7 @@ import type {
   AutoPorts,
   CancelRunParams,
   ChildStartOutcome,
+  DeniedAsk,
   LookupDeliveryRunParams,
   ReadMountSnapshotParams,
   StartChildTurnParams,
@@ -206,21 +213,36 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
       });
     },
     refreshSessionArtifacts: deps.refreshSessionArtifacts,
-    retireAsks: ({ sessionId, agentId }) => {
+    retireAsks: ({ sessionId, agentId, job = null }) => {
       const state = deps.getState();
+      const mountRoots = (state.sessionMounts[sessionId] ?? []).flatMap((view) =>
+        view.worktreePath === null ? [] : [view.worktreePath],
+      );
+      const denied: DeniedAsk[] = [];
       for (const ask of askBatchOf({ events: state.transcripts[agentId] ?? [] }).open) {
+        const verdict = childAskVerdictOf({
+          job,
+          toolName: ask.toolName,
+          input: ask.input,
+          mountRoots,
+        });
+        const call = childAskCallOf({ toolName: ask.toolName, input: ask.input });
         state.appendTurnEvent(agentId, sessionId, {
           kind: 'permission_decision',
           runId: ask.runId,
           toolUseId: ask.toolUseId,
-          decision: 'deny',
+          decision: verdict.kind === 'card' ? 'deny' : 'allow',
           scope: 'once',
           ruleId: null,
           decidedBy: 'engine',
-          reason: 'The run moved on without this answer.',
+          reason: verdict.kind === 'card' ? `Not run, nobody answered: ${call}` : verdict.fact,
           at: brandId<IsoDateTime>({ value: new Date(deps.nowMs()).toISOString() }),
         });
+        if (verdict.kind === 'card') {
+          denied.push({ runId: ask.runId, toolUseId: ask.toolUseId, call });
+        }
       }
+      return denied;
     },
     noteApproval: ({ sessionId, agentId, runId, message }) => {
       deps.getState().appendTurnEvent(agentId, sessionId, {

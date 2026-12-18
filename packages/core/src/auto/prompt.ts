@@ -46,7 +46,7 @@ const AUTO_NEVER_REFUSE_RULE =
   'NEVER STOP AT "I CANNOT": send a request to the role that can do it; a plan gate is a step forward. No agent does every job: say so in one line, then split by role.';
 
 export const AUTO_DELEGATE_EXAMPLE =
-  '<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"scout","area":"<project name>","title":"Find the retry limit","task":"Find where it is set.","reason":"Reading code.","weight":"light"}]}<</auto>>';
+  '<<auto>>{"action":"delegate","requestId":"r1","children":[{"job":"scout","area":"<project name>","brief":"Find where the retry limit is set.","done-when":"The file and line are named."}]}<</auto>>';
 
 const FINISH_RULE = {
   you: '- Finish `{"action":"finish","summary":"..."}`: only when the user asked to close this conversation, no agent is working and nothing waits for you. When the work looks done, suggest they mark it finished.',
@@ -61,11 +61,11 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
   [
     'HOW TO DECIDE',
     '- End your final reply with at most one block, written last (close blocks may come before it); no block means a plain answer. A block is one JSON object, never in a code fence, with a requestId unique in this conversation.',
-    `- Delegate: children from the table below, each with a role, a title (eight words at most), a task, the reason for that role, and optionally a mount, a weight, an effort and a done-when line. Weight: light, standard or heavy. Effort: one the weights menu lists, or omit it. The app picks the model; write one only if the user named it, as written. Add \`"userAsked":true\` for a review the user asked for. At most ${AUTO_MAX_RUNNING_CHILDREN} run at once.`,
+    `- Delegate: children from the table below, each with a job, an area, a brief and a done-when line, and optionally a model, weight, effort or title. Weight: light, standard or heavy. Effort: one the weights menu lists, or omit it. The app picks the model; write one only if the user named it, as written. A wrong job starts the nearest. Add \`"userAsked":true\` for a review the user asked for. At most ${AUTO_MAX_RUNNING_CHILDREN} run at once.`,
     `  ${AUTO_DELEGATE_EXAMPLE}`,
     '- Propose: for a choice, send <<auto>>{"action":"propose","primary":{"role":"scout","title":"Find callers","task":"...","reason":"..."},"alternatives":[{"label":"Investigate first","role":"investigator"}]}<</auto>>; at most two alternatives.',
     '- Other blocks: `{"action":"mount","project":"ledger-core","branch":"ak/feat-retry","reason":"..."}` for a worktree or a project on a branch the user named, written as given; `{"action":"answer","delegation":"<id>","question":"<id>","text":"..."}`; `{"action":"release","delegation":"<id>","reason":"..."}`; `{"action":"message","delegation":"<id>","text":"..."}`; `{"action":"stop","delegation":"<id>","reason":"..."}`; `{"action":"close","target":"<delegation or artifact id>","as":"done|skipped|discarded","reason":"..."}`.',
-    '- Continue: add `{"retryOf":"<delegation id>","task":"...","reason":"..."}` to a delegate block: the same agent goes on in its role, folder and push setting. Set no role or push setting on it. Revise an artifact the same way, with no role: `"revises":{"artifactId":"<id>","expectedRevision":1},"changeFrom":["<message id>"]`.',
+    '- Continue: add `{"continue":"<delegation id>","brief":"..."}` to a delegate block: the same agent goes on in its job, folder and push setting. Set no job or push setting. Revise an artifact the same way, with no role: `"revises":{"artifactId":"<id>","expectedRevision":1},"changeFrom":["<message id>"]`.',
     FINISH_RULE[closer],
     `- Approve when told: ${AUTO_APPROVE_SHAPE}.`,
     `- Edit a typo: ${AUTO_EDIT_SHAPE}, "old" exact. Past ${LEAD_EDIT_MAX_FILES} files or ${LEAD_EDIT_MAX_LINES} lines: light implementer. Commit message: repo style.`,
@@ -77,7 +77,7 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
     '- Branch facts (commits, pull request, review threads, checks): add `"facts":["<mount id>"]` to a scout, never to a writer.',
     '- An agent never pushes and never hands work to another agent. You push the checked commit once its checks are not red, only if asked to push: add `"publish":"push"` to the implementer, CI fixer or git agent that makes the change, or `"publish":{"mode":"force"}` for a history rewrite (the user confirms it first), with `"changesContent":true` when files should change and `"reviewer":"<report id>"` to attach a review. A result says "Pushed", "Not pushed" or "Waiting for you to confirm": report only that.',
     '- The one hand-off is a substep: an agent blocked on a question needing a scout or an investigator. Add that child with `"forQuestion":"<question id>"`, then answer the agent with `"artifact":"<id>"`.',
-    "- Name the area in a child's `area`: a project of this workspace. The app mounts it once, on its own branch, first. A child cannot add projects or fork; another project is another child. A writer needs an area. Several fits, no hint: ask the user.",
+    "- Name the area in a child's `area`: a workspace project. The app mounts it on its own branch. Children never add projects or fork; another project is another child. A writer needs an area. Several fits, no hint: ask the user.",
   ].join('\n');
 
 type AutoSystemPromptParams = {

@@ -584,6 +584,13 @@ export {
   type ScopeVerdict,
 } from './jobScope';
 export {
+  childAskCallOf,
+  childAskVerdictOf,
+  type ChildAskCallParams,
+  type ChildAskVerdict,
+  type ChildAskVerdictParams,
+} from './childAskVerdictOf';
+export {
   AUTO_DEPENDENCIES_RULE,
   jobBriefOf,
   jobDoneWhenOf,
