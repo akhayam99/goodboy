@@ -45,7 +45,7 @@ type RoleParams = {
 
 const crossingLineOf = ({ job }: JobParams): string => {
   const routes = JOBS[job].crossings.map((crossing) => `${crossing.need} to ${crossing.job}`);
-  return `If the work needs what is not yours, do not do it and do not fail. Do your own part, then close with \`needs="role:<job>"\` and one line after it: what is needed, where. Jobs for it: ${routes.join(', ')}.`;
+  return `If the work needs what is not yours, do not do it and do not fail. Do your own part, then run \`"$GOODBOY_BIN" agent run --job <job> --area <area> "<1 to 3 lines: what is needed, where>"\`: it prints a report or who has it, and you go on. Without that command, end with \`<<agent job="<job>" area="<area>">>what is needed, where<</agent>>\`. Jobs for it: ${routes.join(', ')}.`;
 };
 
 const NO_DESKTOP_APP_LINE =

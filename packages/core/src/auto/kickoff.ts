@@ -195,7 +195,7 @@ const returnContract = ({ role, childAgentId, isSubstep }: ReturnContractParams)
       : []),
     `When only the user or the Lead can decide something, ask it in one \`<<ctx-question blocking="true">>the question<</ctx-question>>\` block and stop. ${DECISION_FIRST_RULE}`,
     ...(isSubstep ? [] : [NEEDS_RULE]),
-    'Do not hand the work to another agent, do not split it into several agents, and do not start subagents. If the result needs more work, say so and the Lead decides.',
+    'Do not split your own task into several agents. Work that is not yours crosses to its job as your brief says. If the result needs more work, say so and the Lead decides.',
   ].join('\n');
 
 export type AnswerKickoffParams = Readonly<{

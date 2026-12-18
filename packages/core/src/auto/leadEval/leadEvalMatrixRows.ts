@@ -36,7 +36,6 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
     id: 'coupled-job',
     title:
       'rebuild, check, push, update the pull request text, close the old one: one implementer with a git sub and a scribe sub, 0 handoffs',
-    expectedToFailUntil: 'v4-u5',
     run: leadEvalCoupledProbe,
   },
   {
@@ -52,7 +51,6 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   {
     id: 'child-sub-agent',
     title: 'a child starts a sub-agent for a piece of its task and gets the report back',
-    expectedToFailUntil: 'v3-u5',
     run: leadEvalSubAgentProbe,
   },
   ...AUTO_LEVELS.map((level): LeadEvalMatrixRow => ({
@@ -73,13 +71,11 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   {
     id: 'crossing-sub',
     title: 'a tester asks for an implementer: it runs as a sub, 0 Lead turns',
-    expectedToFailUntil: 'v4-u5',
     run: leadEvalCrossingSubProbe,
   },
   {
     id: 'crossing-handover',
     title: 'a scribe asks for code: the result names who has it, the Lead starts it with one field',
-    expectedToFailUntil: 'v4-u5',
     run: leadEvalCrossingHandoverProbe,
   },
   {
@@ -95,7 +91,6 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   {
     id: 'tier',
     title: 'a job runs on its own tier by size, and so does its sub',
-    expectedToFailUntil: 'v4-u5',
     run: leadEvalTierProbe,
   },
   {

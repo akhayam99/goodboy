@@ -1,6 +1,6 @@
 import { AUTO_JOBS, JOBS, type AutoJobName } from '../jobs';
 import { roleHasCapability, type AutoCapability } from '../roleCapabilities';
-import { isAutoSubstepRole } from '../substep';
+import { crossingPathOf } from '../crossingPathOf';
 import { leadEvalDelegateReplyOf } from './leadEvalDelegateReplyOf';
 import { leadEvalOutcomeOf } from './leadEvalOutcomeOf';
 import type { LeadEvalProbeResult } from './leadEvalProbe';
@@ -32,7 +32,14 @@ export const leadEvalCoupledProbe = (): LeadEvalProbeResult => {
     (capability) => !crew.some((role) => roleHasCapability({ role, capability })),
   );
   const notSubs = subs.filter(
-    (job) => AUTO_JOBS.includes(job) && !isAutoSubstepRole({ role: job }),
+    (job) =>
+      AUTO_JOBS.includes(job) &&
+      crossingPathOf({
+        caller: { job: 'implementer', area: 'ledger-core' },
+        target: { job, area: 'ledger-core' },
+        isCallerSub: false,
+        isLive: true,
+      }) !== 'sub',
   );
   const failures: string[] = [];
   if (top.agentCount !== 1) {

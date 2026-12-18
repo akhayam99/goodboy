@@ -16,6 +16,10 @@
       "types": "./src/auto/index.ts",
       "default": "./src/auto/index.ts"
     },
+    "./auto/crossing": {
+      "types": "./src/auto/crossing.ts",
+      "default": "./src/auto/crossing.ts"
+    },
     "./auto/lead-eval": {
       "types": "./src/auto/leadEval/leadEvalExpectedFailure.ts",
       "default": "./src/auto/leadEval/leadEvalExpectedFailure.ts"

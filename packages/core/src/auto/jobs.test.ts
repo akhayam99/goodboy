@@ -91,8 +91,7 @@ describe('the brief of a job', () => {
     for (const job of AUTO_JOBS) {
       const brief = jobBriefOf({ job, area: null });
       expect(brief).toContain('do not do it and do not fail');
-      expect(brief).toContain('needs="role:<job>"');
-      expect(brief).not.toContain('agent run');
+      expect(brief).toContain('agent run --job <job>');
     }
   });
 

@@ -1,32 +1,45 @@
-import { parseChildClosing } from '../closing';
+import { crossingAnswerOf } from '../crossingAnswerOf';
+import { crossingPathOf } from '../crossingPathOf';
+import { expandHandoverText } from '../expandHandoverText';
 import { JOBS } from '../jobs';
+import { parseCrossingMarkers } from '../parseCrossingMarkers';
 import { leadEvalOutcomeOf } from './leadEvalOutcomeOf';
 import type { LeadEvalProbeResult } from './leadEvalProbe';
-import { leadEvalResultTextOf } from './leadEvalResultTextOf';
 
-const SCRIBE_ASKS =
-  'The pull request text needs a code change first.\n<<step-done id="agent-eval-1" status="returned" needs="role:implementer">>\nAn implementer in payments-api must round the refund total.';
+const SCRIBE_MARKER =
+  '<<agent job="implementer" area="payments-api">>Round the refund total.<</agent>>';
 
 const HANDOVER_REPLY = '<<auto>>{"action":"delegate","requestId":"r1","handover":"h3"}<</auto>>';
 
 export const leadEvalCrossingHandoverProbe = (): LeadEvalProbeResult => {
-  const closing = parseChildClosing({ text: SCRIBE_ASKS, childAgentId: 'agent-eval-1' });
-  const result = leadEvalResultTextOf({
-    role: 'scribe',
-    childText: SCRIBE_ASKS,
-    isArtifactExpected: false,
-  });
-  const started = leadEvalOutcomeOf({ reply: HANDOVER_REPLY });
   const failures: string[] = [];
   if (!JOBS.scribe.crossings.some((crossing) => crossing.job === 'implementer')) {
     failures.push('the scribe row names no implementer to hand over to');
   }
-  if (closing.returned?.needs?.kind !== 'role') {
-    failures.push('the scribe ask for an implementer does not read as a role request');
+  const [request] = parseCrossingMarkers({ text: SCRIBE_MARKER });
+  if (request === undefined) {
+    failures.push('the scribe marker for an implementer does not read as a crossing request');
+    return { failures, metrics: { turnsToFirstAgent: null } };
   }
-  if (!/(h\d+|handover)/i.test(result.rendered)) {
-    failures.push('the result line does not say who has the handover, so the child cannot go on');
+  const path = crossingPathOf({
+    caller: { job: 'scribe', area: 'payments-api' },
+    target: { job: request.job, area: request.area },
+    isCallerSub: false,
+    isLive: true,
+  });
+  if (path !== 'handover') {
+    failures.push(`the scribe ask for code runs as ${path}, not as a handover`);
   }
+  const answer = crossingAnswerOf({ path, job: request.job, report: null, handoverId: 'h3' });
+  if (!answer.includes('h3')) {
+    failures.push('the stdout does not say who has the handover, so the child cannot go on');
+  }
+  const started = leadEvalOutcomeOf({
+    reply: expandHandoverText({
+      reply: HANDOVER_REPLY,
+      handovers: [{ id: 'h3', job: request.job, area: request.area, brief: request.brief }],
+    }),
+  });
   if (started.agentCount !== 1 || started.isRefused) {
     failures.push('the Lead cannot start the handover with one field: it starts no agent');
   }
