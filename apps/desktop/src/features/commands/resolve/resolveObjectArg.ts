@@ -165,7 +165,7 @@ const scopedEntriesOf = ({
 };
 
 type SpokenParams = {
-  readonly raw: Exclude<RawArg, { readonly from: StepRef }>;
+  readonly raw: Exclude<RawArg, { readonly from: StepRef } | { readonly handle: string }>;
 };
 
 const spokenOf = ({ raw }: SpokenParams): string =>
@@ -183,6 +183,12 @@ export const resolveObjectArg = ({
 }: Params): ArgResult => {
   const state = request.state;
   const noun = kindNounOf({ kind });
+  if (typeof raw === 'object' && 'handle' in raw) {
+    const entry = request.handles?.entryOf({ handle: raw.handle }) ?? null;
+    return entry === null || entry.kind !== kind
+      ? { kind: 'notFound', reason: `No ${noun} is named ${raw.handle}.` }
+      : { kind: 'value', value: entry.value };
+  }
   if (typeof raw === 'object' && 'from' in raw) {
     const step = Number(raw.from.slice('step'.length));
     const value = outcomeValueOf({ kind, outcome: request.outcomes[step - 1] ?? null, state, now });
