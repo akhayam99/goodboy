@@ -569,3 +569,29 @@ describe('the outcome of a delegation', () => {
     ).toBe(true);
   });
 });
+
+describe('a close that claims commits with nothing attributed', () => {
+  const claim = closingOf(
+    `<<outcome>>Committed the retry cap on fix/pay-1<</outcome>>\n<<step-done id="${ID}">>`,
+  );
+
+  it('tells the Lead that the app attributes no changed file to it', () => {
+    const rendered = renderDelegationResult({
+      result: buildDelegationResult(base({ closing: claim, changedFiles: [] })),
+    });
+
+    expect(rendered).toContain('it says it committed, but the app sees no changed file');
+  });
+
+  it('stays silent when files are attributed or the role does not write', () => {
+    const withFiles = renderDelegationResult({
+      result: buildDelegationResult(base({ closing: claim })),
+    });
+    const scout = renderDelegationResult({
+      result: buildDelegationResult(base({ closing: claim, changedFiles: [], role: 'scout' })),
+    });
+
+    expect(withFiles).not.toContain('sees no changed file');
+    expect(scout).not.toContain('sees no changed file');
+  });
+});

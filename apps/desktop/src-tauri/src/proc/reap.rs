@@ -346,11 +346,23 @@ pub(crate) mod unix {
                 }
             }
         }
+        let has_gui_in_group = group.is_some_and(|leader| {
+            table
+                .iter()
+                .any(|row| row.pgid == leader && is_gui_app(row))
+        });
         let targets: Vec<Selected> = chosen
             .into_values()
-            .filter(|selected| is_signalable(&selected.row, me))
+            .filter(|selected| is_signalable(&selected.row, me) && !is_gui_app(&selected.row))
             .collect();
-        Selection { targets, group }
+        Selection {
+            targets,
+            group: group.filter(|_| !has_gui_in_group),
+        }
+    }
+
+    fn is_gui_app(row: &ProcRow) -> bool {
+        row.path.contains(".app/Contents/")
     }
 
     pub(crate) fn orphans(
@@ -1036,6 +1048,26 @@ mod tests {
 
         assert_eq!(pids_of(&selection.targets), vec![200, 201, 202, 203]);
         assert_eq!(selection.group, Some(200));
+    }
+
+    #[test]
+    fn a_gui_app_bundle_is_never_selected_and_blocks_the_group_signal() {
+        let mut docker = row(203, 1, 200, 501, "com.docker.backend");
+        docker.path = "/Applications/Docker.app/Contents/MacOS/com.docker.backend".to_string();
+        let mut helper = row(204, 200, 204, 501, "Docker Desktop Helper");
+        helper.path = "/Applications/Docker.app/Contents/Frameworks/Helper".to_string();
+        let table = vec![
+            row(200, 100, 200, 501, "claude"),
+            row(201, 200, 200, 501, "sh"),
+            docker,
+            helper,
+        ];
+        let tagged = vec![(203, tag("mine", "turn", 100))];
+
+        let selection = select_targets(&table, &tagged, &params(Some(200), Some("mine")), &me());
+
+        assert_eq!(pids_of(&selection.targets), vec![200, 201]);
+        assert_eq!(selection.group, None);
     }
 
     #[test]

@@ -430,7 +430,10 @@ it as a refusal (`isAutoNoteCode`). What changes, each with one line:
 - a writer that leaves out the one approved plan gets it in `artifacts`;
 - a revise on a stale version is applied to the latest one (`reviseTargetOf`);
 - a mount name shared by several mounts takes the only one with a folder on disk,
-  and a read with no main folder takes the only usable mount (`pickAutoMount`).
+  and a read with no main folder takes its one usable mount (`pickAutoMount`);
+- a delegate block names an `area` (`mount` stays an alias): a project of the
+  workspace. An area that is not mounted yet is mounted once for the session on its
+  own branch before the child starts (`pickChildMount`), unless Add a project is Ask.
 
 ### A task a job does not hold
 

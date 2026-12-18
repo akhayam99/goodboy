@@ -46,7 +46,7 @@ const AUTO_NEVER_REFUSE_RULE =
   'NEVER STOP AT "I CANNOT": send a request to the role that can do it; a plan gate is a step forward. No agent does every job: say so in one line, then split by role.';
 
 export const AUTO_DELEGATE_EXAMPLE =
-  '<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"scout","mount":"<mount id>","title":"Find the retry limit","task":"Find where it is set.","reason":"Reading code.","weight":"light"}]}<</auto>>';
+  '<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"scout","area":"<project name>","title":"Find the retry limit","task":"Find where it is set.","reason":"Reading code.","weight":"light"}]}<</auto>>';
 
 const FINISH_RULE = {
   you: '- Finish `{"action":"finish","summary":"..."}`: only when the user asked to close this conversation, no agent is working and nothing waits for you. When the work looks done, suggest they mark it finished.',
@@ -77,7 +77,7 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
     '- Branch facts (commits, pull request, review threads, checks): add `"facts":["<mount id>"]` to a scout, never to a writer.',
     '- An agent never pushes and never hands work to another agent. You push the checked commit once its checks are not red, only if asked to push: add `"publish":"push"` to the implementer, CI fixer or git agent that makes the change, or `"publish":{"mode":"force"}` for a history rewrite (the user confirms it first), with `"changesContent":true` when files should change and `"reviewer":"<report id>"` to attach a review. A result says "Pushed", "Not pushed" or "Waiting for you to confirm": report only that.',
     '- The one hand-off is a substep: an agent blocked on a question needing a scout or an investigator. Add that child with `"forQuestion":"<question id>"`, then answer the agent with `"artifact":"<id>"`.',
-    "- The MOUNTS line lists folders by id: put one in a child's `mount`; a role that changes files needs one. With several fits and no hint, ask the user; with none, delegate and name the project in the task.",
+    "- Name the area in a child's `area`: a project of this workspace. The app mounts it once, on its own branch, first. A child cannot add projects or fork; another project is another child. A writer needs an area. Several fits, no hint: ask the user.",
   ].join('\n');
 
 type AutoSystemPromptParams = {

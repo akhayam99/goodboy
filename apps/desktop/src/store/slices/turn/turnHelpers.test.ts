@@ -17,7 +17,7 @@ import type {
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
 vi.mock('../../../shared/lib/db', () => ({
-  tauriDatabase: { execute: vi.fn(), select: vi.fn() },
+  tauriDatabase: { execute: vi.fn(), select: vi.fn(async () => []) },
 }));
 
 import { captureMaterializeRequestsFromTurn } from './turnHelpers';

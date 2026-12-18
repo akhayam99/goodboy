@@ -90,6 +90,12 @@ describe('the brief of a job', () => {
     }
   });
 
+  it('forbids every job from starting a desktop app', () => {
+    for (const job of AUTO_JOBS) {
+      expect(jobBriefOf({ job, area: null })).toContain('Never start a desktop app: no `open -a`');
+    }
+  });
+
   it('tells the git job to run history and branch commands in its own shell', () => {
     const brief = jobBriefOf({ job: 'git', area: null });
     expect(brief).toContain('You run every history and branch command yourself in your shell');

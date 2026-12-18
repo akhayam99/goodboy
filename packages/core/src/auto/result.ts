@@ -8,7 +8,7 @@ import { reportLinesOf } from './envelopeLines';
 import { checksTextOf } from './checks';
 import { publishTextOf, type ResultPublish } from './publish';
 import { STEP_OUTPUT_EXCERPT_CHARS } from '../summarizer/step-output';
-import type { AutoDelegationRole } from './roles';
+import { isAutoWriterRole, type AutoDelegationRole } from './roles';
 
 export const DELEGATION_RESULT_SCHEMA_VERSION = 1;
 export const DELEGATION_SUMMARY_CHARS = STEP_OUTPUT_EXCERPT_CHARS;
@@ -448,6 +448,11 @@ const deliveredNoteLineOf = ({ needs }: NoteParams): string => {
   return `  it delivered its artifact with a note on what it could not do: the artifact is the result, not a failure. Use it, and send only the gap to ${to}, never this role again with the same task`;
 };
 
+const COMMIT_CLAIM = /\bcommit(?:ted|s)?\b/i;
+
+const NO_FILES_FOR_COMMIT_LINE =
+  '  it says it committed, but the app sees no changed file for this attempt: check which folder and branch it worked in before you call this done';
+
 export const renderDelegationResult = ({ result, label }: RenderResultParams): string => {
   const who =
     label === undefined
@@ -504,6 +509,18 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
         )
         .join(', ')}`,
     );
+  }
+  const claimText = [
+    result.declared.summary,
+    envelope?.said ?? '',
+    ...(envelope?.notes ?? []),
+  ].join(' ');
+  if (
+    COMMIT_CLAIM.test(claimText) &&
+    result.verified.changedFiles.length === 0 &&
+    isAutoWriterRole({ role: result.role })
+  ) {
+    lines.push(NO_FILES_FOR_COMMIT_LINE);
   }
   const remote = result.verified.remote;
   const remoteLine = remote === undefined ? null : remoteLineOf({ remote });

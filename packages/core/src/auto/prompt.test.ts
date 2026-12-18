@@ -221,12 +221,13 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('name it by its title');
   });
 
-  it('teaches the MOUNTS line and the mount field, with the field in the example', () => {
+  it('teaches the area field, with the field in the example', () => {
     const prompt = buildAutoSystemPrompt({});
 
-    expect(prompt).toContain('The MOUNTS line lists folders by id');
-    expect(prompt).toContain("a child's `mount`");
-    expect(AUTO_DELEGATE_EXAMPLE).toContain('"mount":');
+    expect(prompt).toContain("Name the area in a child's `area`");
+    expect(prompt).toContain('A child cannot add projects or fork');
+    expect(prompt).not.toContain('the only usable mount');
+    expect(AUTO_DELEGATE_EXAMPLE).toContain('"area":');
   });
 
   it('hands a report or the approved plan over by reference, never retyped', () => {

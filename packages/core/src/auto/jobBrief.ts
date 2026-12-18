@@ -48,6 +48,9 @@ const crossingLineOf = ({ job }: JobParams): string => {
   return `If the work needs what is not yours, do not do it and do not fail. Do your own part, then close with \`needs="role:<job>"\` and one line after it: what is needed, where. Jobs for it: ${routes.join(', ')}.`;
 };
 
+const NO_DESKTOP_APP_LINE =
+  'Never start a desktop app: no `open -a`, no `.app` bundle. Run checks from the shell, and say in your close when a check needs an app that is not running.';
+
 type BriefParams = {
   readonly job: AutoJobName;
   readonly area: string | null;
@@ -59,6 +62,7 @@ export const jobBriefOf = ({ job, area }: BriefParams): string => {
     `Job: ${job}${area === null ? '' : ` in ${area}`}. Yours: ${record.yours}.`,
     `Not yours: ${record.notYours}.`,
     SET_LINES[record.set],
+    NO_DESKTOP_APP_LINE,
     crossingLineOf({ job }),
   ].join('\n');
 };
