@@ -1,30 +1,18 @@
-import type { SessionId } from '@goodboy/types';
 import { checkGroupOf, checksRunsOf } from '../../../integrations/github/checksRollup';
 import { pullRequestReadOf } from '../../../commands/answers/pullRequestReadOf';
-import { sessionPullRequestsOf } from '../../../commands/resolve/sessionPullRequestsOf';
 import type { PullRequestRef } from '../../../commands/resolvedArgs';
 import { branchGithubOf } from '../../../../store/slices/github/branchGithubOf';
 import { sessionPullRequestOf } from '../../../../store/slices/review-source/sessionPullRequestOf';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import type { LookParams } from './lookParams';
+import { pullRequestOwnerOf } from './pullRequestOwnerOf';
 
 type Params = LookParams & {
   readonly pullRequest: PullRequestRef;
 };
 
-type OwnerParams = Pick<Params, 'state' | 'pullRequest'>;
-
-const ownerOf = ({ state, pullRequest }: OwnerParams): SessionId | null =>
-  state.sessions.find(
-    (session) =>
-      session.deletedAt == null &&
-      sessionPullRequestsOf({ state, sessionId: session.id }).some(
-        (pr) => pr.repo === pullRequest.repo && pr.number === pullRequest.number,
-      ),
-  )?.id ?? null;
-
 export const lookPullRequest = ({ state, handles, now, pullRequest }: Params) => {
-  const sessionId = ownerOf({ state, pullRequest });
+  const sessionId = pullRequestOwnerOf({ state, pullRequest });
   const pr = sessionId === null ? null : sessionPullRequestOf({ state, sessionId });
   const read = sessionId === null ? null : pullRequestReadOf({ state, sessionId });
   if (sessionId === null || pr === null || read === null || pr.number !== pullRequest.number) {

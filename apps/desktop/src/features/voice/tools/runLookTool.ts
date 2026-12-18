@@ -14,6 +14,11 @@ import { lookSession } from './look/lookSession';
 import { lookSessions, type SessionsFilter } from './look/lookSessions';
 import { lookSettings } from './look/lookSettings';
 import { lookTasks } from './look/lookTasks';
+import { lookCheckLog } from './look/untrusted/lookCheckLog';
+import { lookDiff } from './look/untrusted/lookDiff';
+import { lookPage } from './look/untrusted/lookPage';
+import { lookTerminal } from './look/untrusted/lookTerminal';
+import { lookTranscript } from './look/untrusted/lookTranscript';
 
 type Params = {
   readonly tool: string;
@@ -130,6 +135,55 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
         theme: useThemeStore.getState().preference,
         state,
         workspaceId,
+      }),
+    };
+  }
+  if (tool === 'look.checkLog') {
+    const value = handleValueOf({ args, name: 'pullRequest', handles, kind: 'pullRequest' });
+    const pullRequest = pullRequestOf({ value });
+    if (pullRequest === null) {
+      return { isOk: false, reason: "That handle isn't a pull request." };
+    }
+    const check = textOf({ args, name: 'check' });
+    return {
+      isOk: true,
+      data: lookCheckLog({ state, pullRequest, ...(check === undefined ? {} : { check }) }),
+    };
+  }
+  if (tool === 'look.terminal') {
+    const value = handleValueOf({ args, name: 'terminalTab', handles, kind: 'terminalTab' });
+    if (args.terminalTab !== undefined && typeof value !== 'string') {
+      return { isOk: false, reason: "That handle isn't a terminal tab." };
+    }
+    return {
+      isOk: true,
+      data: lookTerminal({ state, terminalId: typeof value === 'string' ? value : null }),
+    };
+  }
+  if (tool === 'look.transcript') {
+    const value = handleValueOf({ args, name: 'agent', handles, kind: 'agent' });
+    return {
+      isOk: true,
+      data: lookTranscript({ state, agentId: typeof value === 'string' ? value : null }),
+    };
+  }
+  if (tool === 'look.page') {
+    return { isOk: true, data: lookPage({ state, sessionId: state.currentSessionId, now }) };
+  }
+  if (tool === 'look.diff') {
+    const value = handleValueOf({ args, name: 'session', handles, kind: 'session' });
+    if (args.session !== undefined && typeof value !== 'string') {
+      return { isOk: false, reason: 'That handle is not a session.' };
+    }
+    const file = textOf({ args, name: 'file' });
+    return {
+      isOk: true,
+      data: lookDiff({
+        state,
+        now,
+        sessionId:
+          typeof value === 'string' ? brandId<SessionId>({ value }) : state.currentSessionId,
+        ...(file === undefined ? {} : { file }),
       }),
     };
   }
