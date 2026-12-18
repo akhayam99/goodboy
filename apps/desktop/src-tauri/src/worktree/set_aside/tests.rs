@@ -53,7 +53,10 @@ fn a_committed_edit_goes_back_by_a_restore_commit_and_the_patch_is_kept() {
 
     assert!(aside.is_committed);
     assert!(aside.patch.contains("+two"));
-    assert_eq!(std::fs::read_to_string(root.join("src/a.ts")).unwrap(), "one\n");
+    assert_eq!(
+        std::fs::read_to_string(root.join("src/a.ts")).unwrap(),
+        "one\n"
+    );
     assert_eq!(
         std::fs::read_to_string(root.join("docs/a.md")).unwrap(),
         "guide, longer\n"
@@ -70,13 +73,15 @@ fn an_uncommitted_edit_and_a_new_file_are_restored_without_a_commit() {
     std::fs::write(root.join("src/a.ts"), "two\n").unwrap();
     std::fs::write(root.join("src/b.ts"), "fresh\n").unwrap();
 
-    let aside =
-        set_aside_paths_blocking(args_of(&root, &base, &["src/a.ts", "src/b.ts"])).unwrap();
+    let aside = set_aside_paths_blocking(args_of(&root, &base, &["src/a.ts", "src/b.ts"])).unwrap();
 
     assert!(!aside.is_committed);
     assert!(aside.patch.contains("+two"));
     assert!(aside.patch.contains("+fresh"));
-    assert_eq!(std::fs::read_to_string(root.join("src/a.ts")).unwrap(), "one\n");
+    assert_eq!(
+        std::fs::read_to_string(root.join("src/a.ts")).unwrap(),
+        "one\n"
+    );
     assert!(!root.join("src/b.ts").exists());
     assert_eq!(git_ok(&root, &["status", "--porcelain"]), "");
     assert_eq!(aside.head, base);

@@ -63,10 +63,7 @@ fn patch_of(root: &Path, base: &str, paths: &[String]) -> Result<String, Worktre
 
 fn restore_path(root: &Path, base: &str, path: &str) -> Result<(), WorktreeError> {
     if exists_in(root, base, path) {
-        git(
-            root,
-            &["--literal-pathspecs", "checkout", base, "--", path],
-        )?;
+        git(root, &["--literal-pathspecs", "checkout", base, "--", path])?;
         return Ok(());
     }
     git(
