@@ -15,7 +15,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type AutoOutboxId, type MessageAttachment } from '@goodboy/types';
 import { liftRunHoldStatement } from '../runGuide/liftRunHoldStatement';
-import { isArtifactReferenced } from './isArtifactReferenced';
+import { isArtifactReferenced } from './ambiguity/isArtifactReferenced';
 import { readAutoLevel } from './level/readAutoLevel';
 import { treeArtifacts } from './treeArtifacts';
 import type { AgentVerbContext } from './verbContext';
