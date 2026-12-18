@@ -3,7 +3,13 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useContext } from 'react';
-import { AppShell, DockCellContext, DrawerFrame, type DockGridSpec } from '@goodboy/ui';
+import {
+  AppShell,
+  DockCellContext,
+  DrawerFrame,
+  type DockGridCell,
+  type DockGridSpec,
+} from '@goodboy/ui';
 import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import {
   buildStorySession,
@@ -43,6 +49,11 @@ type ObserverCallback = (
 
 type WidthParams = {
   readonly rowWidth: number;
+  readonly headWidth?: number;
+};
+
+type DeskParams = {
+  readonly isMerged?: boolean;
 };
 
 type PointerParams = {
@@ -53,7 +64,7 @@ type PointerParams = {
 
 let store: StoryStore;
 
-const stubWidths = ({ rowWidth }: WidthParams) => {
+const stubWidths = ({ rowWidth, headWidth = WIDE_PX }: WidthParams) => {
   class StubObserver {
     private readonly callback: ObserverCallback;
 
@@ -62,7 +73,11 @@ const stubWidths = ({ rowWidth }: WidthParams) => {
     }
 
     observe(target: Element) {
-      const width = target.hasAttribute('data-grid-row') ? rowWidth : WIDE_PX;
+      const width = target.hasAttribute('data-grid-row')
+        ? rowWidth
+        : target.hasAttribute('data-dock-panel-head')
+          ? headWidth
+          : WIDE_PX;
       this.callback([{ target, contentRect: { width } }]);
     }
 
@@ -118,10 +133,24 @@ const DeskCell = () => {
   );
 };
 
-const renderDesk = () => {
+const MERGED_BROWSER = {
+  key: 'browser',
+  sizing: 'tool',
+  label: 'Browser',
+  tabs: {
+    keys: ['browser', 'scripts'],
+    active: 'browser',
+    members: [{ key: 'scripts', sizing: 'side', label: 'Scripts' }],
+  },
+} as const satisfies DockGridCell;
+
+const renderDesk = ({ isMerged = false }: DeskParams = {}) => {
   const onMove = vi.fn();
   const dockGrid: DockGridSpec = {
-    columns: [[{ key: 'terminal', sizing: 'side' }], [{ key: 'browser', sizing: 'tool' }]],
+    columns: [
+      [{ key: 'terminal', sizing: 'side' }],
+      [isMerged ? MERGED_BROWSER : { key: 'browser', sizing: 'tool' }],
+    ],
     focus: 'browser',
     onFocus: () => undefined,
     onMove,
@@ -245,8 +274,16 @@ const browserRow = (): HTMLElement => {
   return row;
 };
 
+const headOfPane = (): HTMLElement => {
+  const head = document.querySelector<HTMLElement>('[data-dock-panel-head]');
+  if (head === null) {
+    throw new Error('The pane draws no head.');
+  }
+  return head;
+};
+
 describe('the browser address row at a narrow pane width', () => {
-  it('keeps six fixed controls at rest', async () => {
+  it('keeps five fixed controls in the row and the tabs with New tab in the head', async () => {
     stubWidths({ rowWidth: 760 });
     seedTabs();
     renderBrowserPane();
@@ -254,13 +291,16 @@ describe('the browser address row at a narrow pane width', () => {
 
     expect(document.querySelector('[data-row-narrow]')).toBeNull();
     const row = within(browserRow());
-    ['Back', 'Forward', 'Reload', 'New tab', 'Select an element', 'Console'].forEach((name) =>
+    ['Back', 'Forward', 'Reload', 'Select an element', 'Console'].forEach((name) =>
       row.getByRole('button', { name }),
     );
+    expect(row.queryByRole('button', { name: 'New tab' })).toBeNull();
     expect(row.queryByRole('button', { name: /^(Pin to|Unpin from) / })).toBeNull();
     expect(row.queryByRole('button', { name: /^Show \d+ errors?$/ })).toBeNull();
     expect(row.queryByRole('button', { name: 'More' })).toBeNull();
-    row.getByRole('button', { name: /^Tax rates/ });
+    const head = within(headOfPane());
+    head.getByRole('button', { name: 'New tab' });
+    head.getByRole('button', { name: /^Tax rates/ });
   });
 
   it('opens the page menu from the keyboard and hides it while the address is edited', async () => {
@@ -285,7 +325,7 @@ describe('the browser address row at a narrow pane width', () => {
     expect(screen.queryByRole('button', { name: 'Page menu' })).toBeNull();
   });
 
-  it('keeps every tab in the row under 560px and lists none of them in the page menu', async () => {
+  it('keeps every tab in the head under 560px and lists none of them in the page menu', async () => {
     stubWidths({ rowWidth: 540 });
     seedTabs();
     renderBrowserPane();
@@ -293,38 +333,39 @@ describe('the browser address row at a narrow pane width', () => {
 
     expect(document.querySelector('[data-row-narrow]')).not.toBeNull();
     const row = within(browserRow());
-    row.getByRole('button', { name: 'New tab' });
+    const head = within(headOfPane());
     row.getByRole('button', { name: 'Console' });
-    row.getByRole('button', { name: /^Tax rates/ });
-    row.getByRole('button', { name: /^Ledger entries/ });
+    head.getByRole('button', { name: 'New tab' });
+    head.getByRole('button', { name: /^Tax rates/ });
+    head.getByRole('button', { name: /^Ledger entries/ });
     screen.getByRole('button', { name: 'Close' });
+    expect(document.querySelector('[data-browser-path]')).toBeNull();
     fireEvent.click(row.getByRole('button', { name: 'Page menu' }));
 
     const menu = screen.getByRole('menu', { name: 'Page menu' });
     expect(within(menu).queryByRole('group', { name: 'Tabs' })).toBeNull();
     expect(within(menu).queryByRole('menuitem', { name: 'Tax rates' })).toBeNull();
     fireEvent.keyDown(menu, { key: 'Escape' });
-    fireEvent.click(row.getByRole('button', { name: /^Tax rates/ }));
+    fireEvent.click(head.getByRole('button', { name: /^Tax rates/ }));
 
     expect(store.getState().browserActiveTab[SESSION_ID]).toBe('row-1');
   });
 
-  it('keeps every tab chip in the narrow row, with or without an address in the field', async () => {
+  it('keeps every tab chip in the head, with or without an address in the field', async () => {
     stubWidths({ rowWidth: 540 });
     seedTabs();
     renderBrowserPane();
     await screen.findByRole('button', { name: /^Edit address, Checkout/ });
-    const row = within(browserRow());
+    const head = within(headOfPane());
 
-    fireEvent.click(row.getByRole('button', { name: 'New tab' }));
+    fireEvent.click(head.getByRole('button', { name: 'New tab' }));
 
-    row.getByRole('combobox', { name: 'Address or search' });
-    TAB_TITLES.forEach((title) => row.getByRole('button', { name: new RegExp(`^${title}`) }));
-    fireEvent.click(row.getByRole('button', { name: /^Tax rates/ }));
+    within(browserRow()).getByRole('combobox', { name: 'Address or search' });
+    TAB_TITLES.forEach((title) => head.getByRole('button', { name: new RegExp(`^${title}`) }));
+    fireEvent.click(head.getByRole('button', { name: /^Tax rates/ }));
 
     await screen.findByRole('button', { name: /^Edit address, Tax rates/ });
-    expect(row.queryByRole('button', { name: /^Tax rates/ })).toBeNull();
-    row.getByRole('button', { name: /^Checkout/ });
+    head.getByRole('button', { name: /^Checkout/ });
   });
 });
 
@@ -359,5 +400,65 @@ describe('moving the browser pane in the desk', () => {
     pointer({ type: 'pointerup', x: 200, y: 50 });
 
     expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('starts no drag from a tab or its close button, and drags from the globe', async () => {
+    stubWidths({ rowWidth: 600 });
+    stubPaneRects();
+    seedTabs();
+    const { onMove } = renderDesk();
+    const head = within(browserHeadOf());
+    const tab = await head.findByRole('button', { name: /^Tax rates/ });
+
+    fireEvent.pointerDown(tab, { clientX: 700, clientY: 20, button: 0 });
+    pointer({ type: 'pointermove', x: 200, y: 760 });
+    await nextFrame();
+    pointer({ type: 'pointerup', x: 200, y: 760 });
+    const close = head.getByRole('button', { name: 'Close Tax rates' });
+    fireEvent.pointerDown(close, { clientX: 700, clientY: 20, button: 0 });
+    pointer({ type: 'pointermove', x: 200, y: 760 });
+    await nextFrame();
+    pointer({ type: 'pointerup', x: 200, y: 760 });
+
+    expect(onMove).not.toHaveBeenCalled();
+    const globe = browserHeadOf().querySelector('svg');
+    if (globe === null) {
+      throw new Error('The head has no globe.');
+    }
+    fireEvent.pointerDown(globe, { clientX: 700, clientY: 20, button: 0 });
+    pointer({ type: 'pointermove', x: 200, y: 760 });
+    await nextFrame();
+    pointer({ type: 'pointerup', x: 200, y: 760 });
+
+    expect(onMove).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the browser tabs when the head cannot hold them', () => {
+  it('puts the same tabs back in the address row in a merged cell', async () => {
+    stubWidths({ rowWidth: 760 });
+    seedTabs();
+    renderDesk({ isMerged: true });
+
+    const tabs = await screen.findByRole('navigation', { name: 'Browser tabs' });
+
+    expect(browserRow().contains(tabs)).toBe(true);
+    expect(tabs.closest('[data-browser-strip]')?.getAttribute('data-browser-strip')).toBe('row');
+    within(tabs).getByRole('button', { name: /^Tax rates/ });
+    within(tabs).getByRole('button', { name: 'Close Tax rates' });
+    within(browserRow()).getByRole('button', { name: 'New tab' });
+  });
+
+  it('puts the same tabs back in the address row when the head folds under 360px', async () => {
+    stubWidths({ rowWidth: 340, headWidth: 340 });
+    seedTabs();
+    renderDesk();
+
+    const tabs = await screen.findByRole('navigation', { name: 'Browser tabs' });
+
+    expect(browserRow().contains(tabs)).toBe(true);
+    expect(document.querySelector('[data-head-folded]')).not.toBeNull();
+    within(tabs).getByRole('button', { name: /^Ledger entries/ });
+    within(tabs).getByRole('button', { name: 'Close Ledger entries' });
   });
 });

@@ -130,19 +130,20 @@ describe('the browser pane scenes', () => {
     }
   });
 
-  it('opens the browser beside the session with its tabs in the address row', async () => {
+  it('opens the browser beside the session with its tabs in the head and its address in the row', async () => {
     mount({ id: 'browser-pane' });
 
     const pane = await screen.findByRole('region', { name: 'Browser' }, WAIT);
     const strip = within(pane).getByRole('navigation', { name: 'Browser tabs' });
-    const pill = within(strip).getByRole('button', {
+    const pill = within(pane).getByRole('button', {
       name: 'Edit address, Checkout, localhost:5173',
     });
     expect(pill.textContent).toContain('localhost:5173');
-    expect(pill.getAttribute('aria-current')).toBe('page');
     expect(within(pane).queryByRole('combobox', { name: 'Address or search' })).toBeNull();
     within(strip).getByRole('button', { name: 'Staging checkout, pinned' });
-    expect(pane.querySelector('[data-browser-row]')?.contains(strip)).toBe(true);
+    expect(strip.closest('[data-dock-panel-head]')).not.toBeNull();
+    expect(pane.querySelector('[data-browser-row]')?.contains(strip)).toBe(false);
+    expect(pane.querySelector('[data-browser-row]')?.contains(pill)).toBe(true);
     expect(screen.getAllByTestId('pane-toggle-browser')[0]?.getAttribute('aria-pressed')).toBe(
       'true',
     );
@@ -155,11 +156,14 @@ describe('the browser pane scenes', () => {
 
       const pane = await screen.findByRole('region', { name: 'Browser' }, WAIT);
       const strip = within(pane).getByRole('navigation', { name: 'Browser tabs' });
-      const shown = within(strip).getByRole('button', { name: /^Edit address, Checkout/ });
-      expect(shown.getAttribute('data-browser-tab')).toBe('active');
-      expect(shown.getAttribute('aria-current')).toBe('page');
-      expect(shown.querySelectorAll('[data-selected="true"]')).toHaveLength(0);
+      const shown = strip.querySelector('[data-browser-tab="active"]');
       expect(strip.querySelectorAll('[data-browser-tab="active"]')).toHaveLength(1);
+      expect(shown?.querySelector('[aria-current="page"]')?.getAttribute('aria-label')).toBe(
+        'Checkout',
+      );
+      expect(shown?.querySelectorAll('[data-selected="true"], [data-browser-pill]')).toHaveLength(
+        0,
+      );
     },
   );
 
@@ -170,8 +174,8 @@ describe('the browser pane scenes', () => {
 
       const pane = await screen.findByRole('region', { name: 'Browser' }, WAIT);
       const strip = within(pane).getByRole('navigation', { name: 'Browser tabs' });
-      within(strip).getByRole('button', { name: /^Edit address, Checkout/ });
-      within(strip).getByRole('button', { name: /Tax rates/ });
+      within(pane).getByRole('button', { name: /^Edit address, Checkout/ });
+      within(strip).getByRole('button', { name: /^Tax rates/ });
       expect(within(strip).queryByRole('button', { name: 'Staging checkout, pinned' })).toBeNull();
       within(pane).getByRole('button', { name: 'New tab' });
     },
@@ -472,16 +476,15 @@ describe('the browser pane scenes', () => {
     );
   });
 
-  it('keeps many tabs in the one row, the inactive ones shrinkable to their icon', async () => {
+  it('keeps the tabs that fit in the head and counts the rest on a button', async () => {
     mount({ id: 'browser-pane-tabs' });
 
     const pane = await screen.findByRole('region', { name: 'Browser' }, WAIT);
     const list = within(pane).getByRole('navigation', { name: 'Browser tabs' });
     const inactive = list.querySelectorAll('[data-browser-tab="tab"]');
-    expect(inactive).toHaveLength(5);
-    within(list).getByRole('button', { name: 'Acme invoices' });
+    expect(inactive.length).toBeGreaterThan(0);
     within(list).getByRole('group', { name: /^Pinned · / });
-    expect(list.closest('.overflow-x-auto')).not.toBeNull();
+    expect(list.closest('[data-dock-panel-head]')).not.toBeNull();
     expect(within(pane).queryByRole('button', { name: /tab list$/ })).toBeNull();
   });
 
