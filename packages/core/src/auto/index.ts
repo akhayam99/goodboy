@@ -556,11 +556,11 @@ export {
 
 export {
   AUTO_DELEGATION_ROLES,
-  AUTO_ROLE_ARTIFACT,
   AUTO_REVIEW_FLOOR_LINES,
-  AUTO_ROLE_WHEN,
   AUTO_WRITER_ROLES,
-  isAutoRoleStartable,
+  autoJobOf,
+  autoRoleArtifactOf,
+  autoRoleWhenOf,
   isAutoWriterRole,
   nearestAutoDelegationRole,
   parseAutoDelegationRole,
@@ -568,6 +568,27 @@ export {
   type AutoDelegationRole,
   type AutoWriterRole,
 } from './roles';
+export {
+  AUTO_JOBS,
+  AUTO_MARKER_LINES,
+  AUTO_PERMISSION_SETS,
+  AUTO_SET_MARKERS,
+  JOBS,
+  autoJobOfName,
+  canJobEmitMarker,
+  markersOfJob,
+  type AutoJobName,
+  type AutoJobTier,
+  type AutoMarkerKind,
+  type AutoPermissionSet,
+} from './jobs';
+export {
+  AUTO_DEPENDENCIES_RULE,
+  jobBriefOf,
+  jobDoneWhenOf,
+  jobExpectedOf,
+  jobsMenuOf,
+} from './jobBrief';
 
 export {
   AUTO_HOST_ACTIONS_MAX,
@@ -581,15 +602,9 @@ export {
 } from './hostActions';
 export { isHostBranchName } from './isHostBranchName';
 export {
-  autoNeedRefusalOf,
-  canAutoRoleRunCommands,
-  commandDeniedHintOf,
-  isMissingShellText,
-  rerouteHintOf,
-} from './roleTools';
-export {
   AUTO_CAPABILITIES,
-  AUTO_ROLE_CAPABILITIES,
+  AUTO_SET_CAPABILITIES,
+  jobCapabilitiesOf,
   roleHasCapability,
   rolesWithCapabilityOf,
   type AutoCapability,
@@ -609,7 +624,6 @@ export {
   PROVIDER_FAILOVER_CLASSES,
   type FailoverVerdict,
 } from './failover';
-export { roleFitOf, roleNarrowerMessage } from './roleFit';
 export { AUTO_WITHDRAWN_REASON } from './AUTO_WITHDRAWN_REASON';
 
 export {

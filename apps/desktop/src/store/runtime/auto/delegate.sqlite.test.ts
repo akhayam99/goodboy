@@ -182,32 +182,7 @@ describe('the delegate command', () => {
     expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(0);
   });
 
-  it('refuses a Rewriter before any agent exists, naming what to do instead', async () => {
-    const state = await setup();
-    const outcome = await run(
-      state,
-      delegateCommand({
-        children: [
-          {
-            role: 'rewriter',
-            task: 'squash the fixup commits of ledger-core',
-            reason: 'tidy the history',
-            mount: 'mount-ledger-core',
-          },
-        ],
-      }),
-    );
-    expect(outcome).toMatchObject({ isOk: false, code: 'spec_invalid' });
-    expect(JSON.stringify(outcome)).toContain('History flow');
-    expect(JSON.stringify(outcome)).toContain('implementer with');
-    expect(JSON.stringify(outcome)).toContain('force');
-    expect(JSON.stringify(outcome)).toContain('backup');
-    expect(JSON.stringify(outcome)).not.toContain('Tell the user to rewrite');
-    expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(0);
-    expect(state.ports.ensuredChildren).toHaveLength(0);
-  });
-
-  it('refuses a Rewriter that also needs a shell with the History refusal first', async () => {
+  it('starts a Rewriter as the git job and says so', async () => {
     const state = await setup();
     const outcome = await run(
       state,
@@ -222,9 +197,11 @@ describe('the delegate command', () => {
         ],
       }),
     );
-    expect(outcome).toMatchObject({ isOk: false, code: 'spec_invalid' });
-    expect(JSON.stringify(outcome)).toContain('History flow');
-    expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(0);
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(JSON.stringify(outcome)).toContain('so it was started as git');
+    const rows = await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE });
+    expect(rows.map((row) => row.role)).toEqual(['git']);
+    expect(String(rows[0]?.request['kickoff'])).toContain('Job: git');
   });
 
   it('admits a Scribe and a CI fixer as writers on the mount they name', async () => {
@@ -245,9 +222,10 @@ describe('the delegate command', () => {
     expect(rows.map((row) => row.role)).toEqual(['scribe', 'ci-fixer']);
     for (const row of rows) {
       expect(row.target).toMatchObject({ mountId: 'mount-ledger-core', mountSource: 'named' });
-      expect(String(row.request['kickoff'])).toContain('You change files, only in the mount');
+      expect(String(row.request['kickoff'])).toContain(`Job: ${row.role}`);
     }
     expect(String(rows[0]?.request['kickoff'])).toContain('<<pr-title>>');
+    expect(String(rows[1]?.request['kickoff'])).toContain('You change files only in the mount');
   });
 
   it('starts a reader without a mount on the captured primary mount', async () => {
@@ -278,7 +256,7 @@ describe('the delegate command', () => {
     expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(1);
   });
 
-  it('starts a read only role for a task that runs commands and tells the Lead which roles can', async () => {
+  it('starts a read job for a task that runs checks, with no refusal and no advice', async () => {
     const state = await setup();
     const task = 'Run the tests of ledger-core and list the ones that fail.';
     const started = await run(
@@ -288,7 +266,7 @@ describe('the delegate command', () => {
       }),
     );
     expect(started).toMatchObject({ isOk: true });
-    expect(JSON.stringify(started)).toContain('investigator cannot');
+    expect(JSON.stringify(started)).not.toContain('cannot');
     const rows = await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE });
     expect(rows.map((row) => row.role)).toEqual(['investigator']);
     const noted = await listAutoOutbox({
@@ -296,43 +274,33 @@ describe('the delegate command', () => {
       treeId: WORLD_TREE,
       kinds: ['refusal'],
     });
-    expect(noted.map((row) => row.payload)).toMatchObject([
-      { code: 'noted', text: expect.stringContaining('investigator cannot') },
-    ]);
+    expect(noted).toEqual([]);
   });
 
-  it('starts an implementer when a tester fits, with the advice, and says nothing when a roleReason is given', async () => {
-    const child = {
-      role: 'implementer',
-      title: 'Add tests for the retry cap',
-      task: 'Add tests for the retry cap of ledger-core: zero, one and the cap.',
-      reason: 'tests in the branch',
-      mount: 'mount-ledger-core',
-    };
+  it('starts an implementer asked for tests as it is, with no advice and no fit kept', async () => {
     const state = await setup();
-    const advised = await run(state, delegateCommand({ children: [child] }));
-    expect(advised).toMatchObject({ isOk: true });
-    expect(JSON.stringify(advised)).toContain('This task asks for tests: a tester fits.');
-    expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(1);
-    const other = await setup();
-    const kept = await run(
-      other,
+    const started = await run(
+      state,
       delegateCommand({
         children: [
-          { ...child, roleReason: 'The cap needs a code change before it can be tested.' },
+          {
+            role: 'implementer',
+            title: 'Add tests for the retry cap',
+            task: 'Add tests for the retry cap of ledger-core: zero, one and the cap.',
+            reason: 'tests in the branch',
+            mount: 'mount-ledger-core',
+          },
         ],
       }),
     );
-    expect(kept).toMatchObject({ isOk: true });
-    expect(JSON.stringify(kept)).not.toContain('a tester fits');
-    const rows = await listAutoDelegations({ db: other.world.db, treeId: WORLD_TREE });
-    expect(rows[0]?.request).toMatchObject({
-      roleFit: 'tester',
-      roleReason: 'The cap needs a code change before it can be tested.',
-    });
+    expect(started).toMatchObject({ isOk: true });
+    expect(JSON.stringify(started)).not.toContain('a tester fits');
+    const rows = await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.request['roleFit']).toBeUndefined();
   });
 
-  it('starts history work on an implementer and names the git agent in the advice', async () => {
+  it('starts history work on an implementer as it is and gives no advice', async () => {
     const state = await setup();
     const outcome = await run(
       state,
@@ -349,7 +317,7 @@ describe('the delegate command', () => {
       }),
     );
     expect(outcome).toMatchObject({ isOk: true });
-    expect(JSON.stringify(outcome)).toMatch(/git/i);
+    expect(JSON.stringify(outcome)).not.toContain('git agent');
   });
 
   it('admits history work on the git agent', async () => {
@@ -406,9 +374,9 @@ describe('the delegate command', () => {
     expect(await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).toHaveLength(1);
   });
 
-  it('starts a planner asked to run the tests, and quotes the phrase that matched in the advice', async () => {
+  it('starts a planner asked to run the tests with no advice', async () => {
     const state = await setup();
-    const refused = await run(
+    const started = await run(
       state,
       delegateCommand({
         children: [
@@ -420,10 +388,8 @@ describe('the delegate command', () => {
         ],
       }),
     );
-    expect(refused).toMatchObject({ isOk: true });
-    const advice = JSON.stringify(refused);
-    expect(advice).toContain('The task matched: `Run pnpm test`.');
-    expect(advice).not.toContain('yarn install`');
+    expect(started).toMatchObject({ isOk: true });
+    expect(JSON.stringify(started)).not.toContain('The task matched');
   });
 
   it('starts a child that names facts without being a scout, and drops them', async () => {

@@ -32,8 +32,6 @@ export const AUTO_REFUSAL_CODES = [
   'not_paused',
   'no_run',
   'retry_unavailable',
-  'role_lacks_shell',
-  'role_narrower',
   'crew_too_big',
   'second_not_ok',
   'review_small',

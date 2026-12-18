@@ -2,8 +2,6 @@ import type { AutoRefusalCode } from '../refusals';
 
 const LEAD_EVAL_DYING_CODES = [
   'provider_unproven',
-  'role_lacks_shell',
-  'role_narrower',
   'review_small',
   'crew_too_big',
   'same_brief_relaunch',

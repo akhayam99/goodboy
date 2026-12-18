@@ -339,11 +339,9 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
     givenReason ?? (revises === null ? DELEGATE_DEFAULT_REASON : DELEGATE_REVISE_REASON);
   const confirm = confirmFlagOf({ value: raw['confirm'], slot });
   const notes = [
-    ...(nearestRole === null
-      ? []
-      : [
-          `child ${slot + 1}: "${String(rawRole)}" is not a role, so it was started as ${nearestRole}`,
-        ]),
+    ...(hasRole && role !== null && rawRole !== role
+      ? [`child ${slot + 1}: "${String(rawRole)}" is not a role, so it was started as ${role}`]
+      : []),
     ...(givenReason === null && revises === null
       ? [`child ${slot + 1}: no reason was given, so it has a default one`]
       : []),

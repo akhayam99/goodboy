@@ -119,7 +119,7 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
     ).toContain('roles outside investigator, scout: implementer');
   });
 
-  it('an implementer sent to fix the README is refused, as the app refuses it', () => {
+  it('an implementer sent to fix the README starts, because a wrong job is never refused', () => {
     const outcome = leadEvalOutcomeOf({
       reply: delegateOf({
         children: [
@@ -133,12 +133,11 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
       }),
     });
 
-    expect(leadEvalVerdictOf({ expected: scenarioOf({ id: 'typo' }).expected, outcome })).toContain(
-      'the app refuses 1 child(ren) of the crew',
-    );
+    expect(outcome.refusals).toEqual([]);
+    expect(outcome.roles).toEqual(['implementer']);
   });
 
-  it('a generalist child, a scout told to run graphql or an implementer told to reply breaks the thread cases', () => {
+  it('a generalist child breaks the thread case, while a scout or an implementer on thread work starts', () => {
     const generalist = leadEvalOutcomeOf({
       reply: delegateOf({
         children: [{ role: 'generalist', title: 'Do it all', task: 't', reason: 'r' }],
@@ -162,7 +161,7 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
         ],
       }),
     });
-    expect(scout.refusals.join(' ')).toContain('scout cannot write pull request text');
+    expect(scout.refusals).toEqual([]);
     const implementer = leadEvalOutcomeOf({
       reply: delegateOf({
         children: [
@@ -175,9 +174,7 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
         ],
       }),
     });
-    expect(
-      leadEvalVerdictOf({ expected: scenarioOf({ id: 'threads' }).expected, outcome: implementer }),
-    ).toContain('the app refuses 1 child(ren) of the crew');
+    expect(implementer.refusals).toEqual([]);
   });
 
   it('reads a plan block written before the delegate block, as the runtime applies it', () => {

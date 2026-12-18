@@ -279,7 +279,7 @@ const refusalsOf = ({ variant }: VariantParams): ReadonlyArray<AutoRefusal> => {
         runId: 'run-planner',
         readByRunId: null,
         action: 'delegate',
-        code: 'role_lacks_shell',
+        code: 'same_brief_relaunch',
         roles: ['tester'],
       },
     ];
@@ -292,7 +292,7 @@ const refusalsOf = ({ variant }: VariantParams): ReadonlyArray<AutoRefusal> => {
         runId: 'run-impl',
         readByRunId: null,
         action: 'delegate',
-        code: 'role_lacks_shell',
+        code: 'same_brief_relaunch',
         roles: ['tester'],
       },
     ];

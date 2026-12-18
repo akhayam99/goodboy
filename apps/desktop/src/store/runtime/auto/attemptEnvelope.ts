@@ -1,5 +1,5 @@
 import {
-  AUTO_ROLE_ARTIFACT,
+  autoRoleArtifactOf,
   buildDelegationResult,
   parseAutoDelegationRole,
   type AutoDelegationRole,
@@ -54,7 +54,7 @@ export const delegationRoleOf = ({ delegation }: RoleParams): AutoDelegationRole
   parseAutoDelegationRole({ role: delegation.role }) ?? 'scout';
 
 export const isArtifactRole = ({ delegation }: RoleParams): boolean =>
-  AUTO_ROLE_ARTIFACT[delegationRoleOf({ delegation })] !== null;
+  autoRoleArtifactOf({ role: delegationRoleOf({ delegation }) }) !== null;
 
 type LinesParams = {
   readonly delegation: AutoDelegation;

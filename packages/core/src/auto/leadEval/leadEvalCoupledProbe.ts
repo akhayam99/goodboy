@@ -1,5 +1,5 @@
 import { roleHasCapability, type AutoCapability } from '../roleCapabilities';
-import { AUTO_DELEGATION_ROLES, isAutoRoleStartable, type AutoDelegationRole } from '../roles';
+import { AUTO_JOBS, type AutoJobName } from '../jobs';
 import type { LeadEvalProbeResult } from './leadEvalProbe';
 
 const LEAD_EVAL_COUPLED_NEEDS = [
@@ -13,7 +13,7 @@ const LEAD_EVAL_COUPLED_NEEDS = [
 const MAX_CREW = 3;
 
 type CrewParams = {
-  readonly roles: ReadonlyArray<AutoDelegationRole>;
+  readonly roles: ReadonlyArray<AutoJobName>;
 };
 
 const lackingOf = ({ roles }: CrewParams): ReadonlyArray<AutoCapability> =>
@@ -22,11 +22,11 @@ const lackingOf = ({ roles }: CrewParams): ReadonlyArray<AutoCapability> =>
   );
 
 type CrewsParams = {
-  readonly pool: ReadonlyArray<AutoDelegationRole>;
+  readonly pool: ReadonlyArray<AutoJobName>;
   readonly size: number;
 };
 
-const crewsOf = ({ pool, size }: CrewsParams): ReadonlyArray<ReadonlyArray<AutoDelegationRole>> => {
+const crewsOf = ({ pool, size }: CrewsParams): ReadonlyArray<ReadonlyArray<AutoJobName>> => {
   if (size === 0) {
     return [[]];
   }
@@ -36,7 +36,7 @@ const crewsOf = ({ pool, size }: CrewsParams): ReadonlyArray<ReadonlyArray<AutoD
 };
 
 export const leadEvalCoupledProbe = (): LeadEvalProbeResult => {
-  const pool = AUTO_DELEGATION_ROLES.filter((role) => isAutoRoleStartable({ role }));
+  const pool: ReadonlyArray<AutoJobName> = AUTO_JOBS;
   const bestAlone = Math.min(...pool.map((role) => lackingOf({ roles: [role] }).length));
   let crewSize: number | null = null;
   for (let size = 1; size <= MAX_CREW && crewSize === null; size += 1) {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { extractStepDone } from '../context/marker-parsing';
-import { AUTO_DELEGATION_ROLES, isAutoWriterRole } from './roles';
+import { AUTO_DELEGATION_ROLES, autoJobOf, isAutoWriterRole } from './roles';
+import { AUTO_DEPENDENCIES_RULE, jobBriefOf, jobDoneWhenOf } from './jobBrief';
+import { JOBS } from './jobs';
 import {
-  AUTO_DEFAULT_DONE_WHEN,
-  AUTO_DEPENDENCIES_RULE,
   AUTO_KICKOFF_HEADER,
   composeAnswerKickoff,
   composeDelegationKickoff,
@@ -142,14 +142,14 @@ describe('the kickoff of a delegated child', () => {
   it('tells a writer which mount it changes and a reader that it never changes a file', () => {
     expect(composeDelegationKickoff(base())).toContain('**Mount** mount-ledger-core');
     const reader = composeDelegationKickoff(base({ role: 'scout', mountLabel: null }));
-    expect(reader).toContain('You read only. You never change a file.');
+    expect(reader).toContain('you change no file');
     expect(reader).not.toContain('**Mount**');
   });
 
-  it('tells every writer to install missing dependencies in its own mount, and no reader', () => {
+  it('tells every write job to install missing dependencies in its own mount, and no other', () => {
     for (const role of AUTO_DELEGATION_ROLES) {
       const text = composeDelegationKickoff(base({ role }));
-      expect(text.includes(AUTO_DEPENDENCIES_RULE)).toBe(isAutoWriterRole({ role }));
+      expect(text.includes(AUTO_DEPENDENCIES_RULE)).toBe(JOBS[autoJobOf({ role })].set === 'write');
     }
     expect(AUTO_DEPENDENCIES_RULE).toContain('Never link or copy node_modules');
   });
@@ -159,24 +159,24 @@ describe('the kickoff of a delegated child', () => {
       base({ retryNote: 'The earlier attempt ended timed_out (deadline_passed).' }),
     );
     expect(text).toContain('**Retry** The earlier attempt ended timed_out (deadline_passed).');
-    expect(text.indexOf('**Retry**')).toBeGreaterThan(text.indexOf('**Role**'));
+    expect(text.indexOf('**Retry**')).toBeGreaterThan(text.indexOf('Job: implementer'));
     expect(text.indexOf('**Retry**')).toBeLessThan(text.indexOf('**Task**'));
     expect(composeDelegationKickoff(base())).not.toContain('**Retry**');
   });
 
   it('uses the role default for done-when and keeps a given one', () => {
     for (const role of AUTO_DELEGATION_ROLES) {
-      expect(composeDelegationKickoff(base({ role }))).toContain(AUTO_DEFAULT_DONE_WHEN[role]);
+      expect(composeDelegationKickoff(base({ role }))).toContain(jobDoneWhenOf({ role }));
     }
     const given = composeDelegationKickoff(base({ doneWhen: 'the build passes' }));
     expect(given).toContain('**Done when** the build passes');
-    expect(given).not.toContain(AUTO_DEFAULT_DONE_WHEN.implementer);
+    expect(given).not.toContain(jobDoneWhenOf({ role: 'implementer' }));
   });
 
   it('tells an implementer that nothing is pushed', () => {
     const text = composeDelegationKickoff(base({ role: 'implementer' }));
     expect(text).toContain('Nothing is pushed.');
-    expect(AUTO_DEFAULT_DONE_WHEN.implementer.endsWith('Nothing is pushed.')).toBe(true);
+    expect(jobDoneWhenOf({ role: 'implementer' }).endsWith('Nothing is pushed.')).toBe(true);
   });
 
   it('forbids handing work on, fan-out and subagents', () => {

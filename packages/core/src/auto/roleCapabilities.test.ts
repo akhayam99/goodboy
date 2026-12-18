@@ -1,41 +1,52 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildAutoSystemPrompt } from './prompt';
+import { AUTO_JOBS, JOBS } from './jobs';
 import {
-  AUTO_CAPABILITIES,
-  AUTO_CAPABILITY_SUMMARY,
-  AUTO_ROLE_CAPABILITIES,
+  AUTO_SET_CAPABILITIES,
+  jobCapabilitiesOf,
   roleHasCapability,
   rolesWithCapabilityOf,
 } from './roleCapabilities';
 import { roleToolFlagsOf } from './roleToolFlags';
-import { AUTO_DELEGATION_ROLES, isAutoRoleStartable } from './roles';
+import { AUTO_DELEGATION_ROLES } from './roles';
 
-describe('the role capability table', () => {
-  it('gives every role the reading it needs and no role a merge', () => {
+describe('the capabilities of a permission set', () => {
+  it('gives every job the reading and the checks and no job a merge', () => {
     for (const role of AUTO_DELEGATION_ROLES) {
-      expect(roleHasCapability({ role, capability: 'readFiles' })).toBe(true);
-      expect(roleHasCapability({ role, capability: 'search' })).toBe(true);
+      for (const capability of ['readFiles', 'search', 'readCommands', 'runChecks'] as const) {
+        expect(roleHasCapability({ role, capability }), `${role} ${capability}`).toBe(true);
+      }
       expect(roleHasCapability({ role, capability: 'merge' })).toBe(false);
     }
   });
 
-  it('lets only the roles that change code edit and run checks', () => {
-    const writers = ['implementer', 'tester', 'docs', 'ci-fixer', 'rewriter'];
-    for (const capability of ['editFiles', 'runChecks'] as const) {
-      expect(
-        AUTO_DELEGATION_ROLES.filter((role) => roleHasCapability({ role, capability })),
-      ).toEqual(AUTO_DELEGATION_ROLES.filter((role) => writers.includes(role)));
+  it('derives the capabilities of a job from its set and nothing else', () => {
+    for (const job of AUTO_JOBS) {
+      expect(jobCapabilitiesOf({ job })).toBe(AUTO_SET_CAPABILITIES[JOBS[job].set]);
     }
   });
 
-  it('lets the writers and the git agent commit and push, and only the git agent move a branch', () => {
-    const committers = ['implementer', 'tester', 'docs', 'ci-fixer', 'rewriter', 'git'];
-    for (const capability of ['commit', 'pushBranch'] as const) {
-      expect(
-        AUTO_DELEGATION_ROLES.filter((role) => roleHasCapability({ role, capability })),
-      ).toEqual(AUTO_DELEGATION_ROLES.filter((role) => committers.includes(role)));
-    }
+  it('lets only the write jobs edit files', () => {
+    expect(rolesWithCapabilityOf({ capability: 'editFiles' })).toEqual([
+      'implementer',
+      'tester',
+      'docs',
+      'ci-fixer',
+    ]);
+  });
+
+  it('lets the write jobs and the git job commit and push, and only the git job move a branch', () => {
+    expect(rolesWithCapabilityOf({ capability: 'commit' })).toEqual([
+      'implementer',
+      'tester',
+      'docs',
+      'ci-fixer',
+      'git',
+    ]);
+    expect(rolesWithCapabilityOf({ capability: 'pushBranch' })).toEqual(
+      rolesWithCapabilityOf({ capability: 'commit' }),
+    );
     for (const capability of [
       'retargetPullRequest',
       'closePullRequest',
@@ -45,11 +56,12 @@ describe('the role capability table', () => {
     }
   });
 
-  it('gives the git agent history and a push through the app and no file edit', () => {
-    expect(AUTO_ROLE_CAPABILITIES.git).toEqual([
+  it('gives the git job history, checks and the app actions, and no file edit', () => {
+    expect(jobCapabilitiesOf({ job: 'git' })).toEqual([
       'readFiles',
       'search',
       'readCommands',
+      'runChecks',
       'commit',
       'pushBranch',
       'retargetPullRequest',
@@ -57,35 +69,17 @@ describe('the role capability table', () => {
       'deleteRemoteBranch',
     ]);
     expect(roleHasCapability({ role: 'git', capability: 'editFiles' })).toBe(false);
-    expect(roleHasCapability({ role: 'git', capability: 'runChecks' })).toBe(false);
     expect(roleHasCapability({ role: 'git', capability: 'writeToHost' })).toBe(false);
   });
 
-  it('gives the scribe the host and the reading and nothing that writes code', () => {
-    expect(AUTO_ROLE_CAPABILITIES.scribe).toEqual([
-      'readFiles',
-      'search',
-      'readCommands',
-      'writeToHost',
-    ]);
+  it('gives the scribe the host text and no commit', () => {
     expect(rolesWithCapabilityOf({ capability: 'writeToHost' })).toEqual(['scribe']);
+    expect(roleHasCapability({ role: 'scribe', capability: 'commit' })).toBe(false);
   });
 
-  it('lets the reviewer and the scout read commands and nothing else', () => {
-    for (const role of ['reviewer', 'scout'] as const) {
-      expect(AUTO_ROLE_CAPABILITIES[role]).toEqual(['readFiles', 'search', 'readCommands']);
-    }
-  });
-
-  it('names every capability once in the summary', () => {
-    expect(Object.keys(AUTO_CAPABILITY_SUMMARY)).toEqual([...AUTO_CAPABILITIES]);
-  });
-
-  it('never lists a role Auto cannot start', () => {
-    for (const capability of AUTO_CAPABILITIES) {
-      for (const role of rolesWithCapabilityOf({ capability })) {
-        expect(isAutoRoleStartable({ role })).toBe(true);
-      }
+  it('reads the old rewriter name as the git job', () => {
+    for (const capability of AUTO_SET_CAPABILITIES.history) {
+      expect(roleHasCapability({ role: 'rewriter', capability })).toBe(true);
     }
   });
 });
@@ -211,7 +205,7 @@ const globOf = ({ pattern }: { readonly pattern: string }): RegExp => {
 };
 
 type RunParams = {
-  readonly role: 'reviewer' | 'scribe';
+  readonly role: 'reviewer' | 'scribe' | 'git';
   readonly command: string;
 };
 
@@ -367,15 +361,36 @@ describe('git writes through the flags', () => {
 });
 
 describe('the Auto prompt', () => {
-  it('prints the capability table grouped by capability with the roles that hold it', () => {
+  it('prints one row per job with its set, and the sets', () => {
     const prompt = buildAutoSystemPrompt({});
-    expect(prompt).toContain('ROLE CAPABILITIES');
-    expect(prompt).toContain('- editFiles, runChecks: implementer, tester, docs, ci-fixer');
-    expect(prompt).toContain('- commit, pushBranch: implementer, tester, docs, ci-fixer, git');
-    expect(prompt).toContain('writeToHost: scribe');
-    expect(prompt).toMatch(
-      /readCommands \([^)]*gh pr view[^)]*\): scout, planner, investigator, reviewer, implementer/,
-    );
+    for (const job of AUTO_JOBS) {
+      expect(prompt).toContain(`- ${job} (${JOBS[job].set}): `);
+    }
+    expect(prompt).toContain('SETS. read: read, search, run checks');
     expect(prompt).not.toContain('rewriter');
+  });
+});
+
+describe('the git job through the flags', () => {
+  it.each([
+    'git branch -D old-branch',
+    'git branch -m old new',
+    'git rebase origin/main',
+    'git reset --hard HEAD~2',
+    'git revert abc123',
+    'git stash',
+  ])('lets it run: %s', (command) => {
+    expect(verdictOf({ role: 'git', command })).toBe('allow');
+  });
+
+  it.each([
+    'git push origin --delete old-branch',
+    'git push --force-with-lease origin ak/x',
+    'git rebase -i HEAD~3',
+    'git commit --no-verify -m x',
+    'gh pr close 12',
+    'gh pr edit 12 --base main',
+  ])('denies it: %s', (command) => {
+    expect(verdictOf({ role: 'git', command })).toBe('deny');
   });
 });

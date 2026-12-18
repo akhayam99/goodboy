@@ -300,7 +300,7 @@ describe('the outcome of a delegation', () => {
     });
     expect(buildDelegationResult({ ...returned, artifactPersistence: 'ok' })).toMatchObject({
       outcome: 'blocked',
-      reason: 'no_shell',
+      reason: 'command_denied',
     });
   });
 
@@ -334,12 +334,12 @@ describe('the outcome of a delegation', () => {
         ),
       }),
     );
-    expect(result).toMatchObject({ outcome: 'blocked', reason: 'no_shell' });
-    expect(renderDelegationResult({ result })).toContain('a role that can run commands');
+    expect(result).toMatchObject({ outcome: 'blocked', reason: 'command_denied' });
+    expect(renderDelegationResult({ result })).not.toContain('a role that can run commands');
     expect(renderDelegationResult({ result })).toContain('it asks: Serve una shell.');
   });
 
-  it('reads an old block with no needs as needs_user, and the shell text only without the attribute', () => {
+  it('reads an old block with no needs as needs_user, whatever its text says about a shell', () => {
     expect(
       buildDelegationResult(
         base({
@@ -353,7 +353,7 @@ describe('the outcome of a delegation', () => {
           closing: closingOf(`I have no shell here.\n<<step-done id="${ID}" status="blocked">>`),
         }),
       ),
-    ).toMatchObject({ reason: 'no_shell' });
+    ).toMatchObject({ reason: 'needs_user' });
     expect(
       buildDelegationResult(
         base({
@@ -365,7 +365,7 @@ describe('the outcome of a delegation', () => {
     ).toMatchObject({ reason: 'needs_decision' });
   });
 
-  it('says a command was denied, and not that there was no shell, when the role has a shell', () => {
+  it('says a command was denied, and never that there was no shell', () => {
     const result = buildDelegationResult(
       base({
         role: 'implementer',
@@ -376,26 +376,27 @@ describe('the outcome of a delegation', () => {
     );
     expect(result).toMatchObject({ outcome: 'blocked', reason: 'command_denied' });
     const text = renderDelegationResult({ result });
-    expect(text).toContain('denied a command');
+    expect(text).toContain('outside the permission set of its job');
     expect(text).toContain('"publish":"push"');
     expect(text).not.toContain('a role that can run commands');
+    expect(text).not.toContain('no shell');
   });
 
-  it('adds the writer reroute line to a return that needs files changed', () => {
+  it('adds the writer line to a return that needs files changed', () => {
     const result = buildDelegationResult(
       base({
         role: 'scout',
         closing: closingOf(`Found it.\n<<step-done id="${ID}" status="returned" needs="writer">>`),
       }),
     );
-    expect(renderDelegationResult({ result })).toContain('a role that changes files');
+    expect(renderDelegationResult({ result })).toContain('start an implementer in the same area');
   });
 
   it('keeps no return on a done result', () => {
     expect(buildDelegationResult(base()).returned).toBeUndefined();
   });
 
-  it('settles an old blocked closing with no report as blocked with the shell reroute', () => {
+  it('settles an old blocked closing with no report as blocked, with no reroute to another role', () => {
     const result = buildDelegationResult(
       base({
         role: 'scout',
@@ -404,8 +405,8 @@ describe('the outcome of a delegation', () => {
         closing: closingOf(`I have no shell here.\n<<step-done id="${ID}" status="blocked">>`),
       }),
     );
-    expect(result).toMatchObject({ outcome: 'blocked', reason: 'no_shell' });
-    expect(renderDelegationResult({ result })).toContain('a role that can run commands');
+    expect(result).toMatchObject({ outcome: 'blocked', reason: 'needs_user' });
+    expect(renderDelegationResult({ result })).not.toContain('a role that can run commands');
   });
 
   it('fails a return with no needs and no report as a lost report', () => {
