@@ -344,6 +344,15 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'browser.closeTab': 'Close the current browser panel tab.',
   'browser.reopenTab': 'Reopen the browser tab closed last.',
   'browser.pin': 'Pin or unpin the current browser tab.',
+  'browser.reload': 'Reload the page in the browser panel of the session.',
+  'browser.back': 'Go back one page in the browser panel; not app navigation.',
+  'browser.forward': 'Go forward one page in the browser panel; not app navigation.',
+  'board.filter': 'Show only the cards of a named project on the board.',
+  'board.clearFilter': 'Remove the board filter and show every card again.',
+  'reminder.create':
+    'Create a reminder at a spoken time, such as remind me at three to call Robin.',
+  'setting.set':
+    'Change a setting that has fixed choices or an on and off switch, such as the theme or a default model.',
   'browserTab.sendToAgent':
     'Add the current browser page to the agent message, after confirmation.',
   'calendar.today': 'Jump the calendar to today.',
