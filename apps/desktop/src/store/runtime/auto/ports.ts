@@ -1,5 +1,6 @@
 import type {
   AutoDelegationRole,
+  AutoJobName,
   BranchFacts,
   CheckReport,
   HostAction,
@@ -429,6 +430,13 @@ export type QueueChildMessageParams = Readonly<{
 export type RetireAsksParams = Readonly<{
   sessionId: SessionId;
   agentId: AgentId;
+  job?: AutoJobName | null;
+}>;
+
+export type DeniedAsk = Readonly<{
+  runId: string;
+  toolUseId: string;
+  call: string;
 }>;
 
 export type NoteApprovalParams = Readonly<{
@@ -494,7 +502,7 @@ export type AutoPorts = Readonly<{
   askToSignIn: (params: AskToSignInParams) => void;
   refreshSessionArtifacts: (params: RefreshSessionArtifactsParams) => Promise<void>;
   noteApproval: (params: NoteApprovalParams) => void;
-  retireAsks: (params: RetireAsksParams) => void;
+  retireAsks: (params: RetireAsksParams) => ReadonlyArray<DeniedAsk>;
   applyLeadEdit: (params: ApplyLeadEditParams) => Promise<ApplyLeadEditOutcome>;
   noteLeadEdit: (params: NoteLeadEditParams) => void;
   loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;
