@@ -2,6 +2,7 @@ import type { SliceDeps } from '../../slice-types';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { cancelPlan } from './cancelPlan';
 import { cancelVoiceLoop } from './cancelVoiceLoop';
+import { clearVoiceTurns } from './clearVoiceTurns';
 import { coordinateLoop } from './coordinateLoop';
 import { createLoopRuns } from './loopRuns';
 import { confirmStep } from './confirmStep';
@@ -48,6 +49,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     runNearest: runNearest({ set, get }),
     retryHistoryEntry: retryHistoryEntry({ get }),
     loadVoiceTurns: loadVoiceTurns({ set, get }),
+    clearVoiceTurns: clearVoiceTurns({ set, get }),
     ...createHeardActions({ set }),
     ...createDictationActions({ set }),
     ...createLanguageActions({ set, get }),

@@ -48,6 +48,10 @@ export type RecordVoiceTurnParams = VoiceThreadTargetParams & {
   readonly turn: VoiceTurnInput;
 };
 
+export type ClearVoiceTurnsParams = {
+  readonly workspaceId: WorkspaceId;
+};
+
 export type SubmitVerdict = 'planned' | 'notUnderstood' | 'empty' | 'unloaded';
 
 export type HistoryEntryActionParams = {

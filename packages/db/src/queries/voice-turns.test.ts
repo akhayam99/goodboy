@@ -1,7 +1,12 @@
 import type { VoiceTurnRecord } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
-import { listVoiceTurns, saveVoiceTurn, stopRunningVoiceTurns } from './voice-turns';
+import {
+  deleteVoiceTurnsOfWorkspace,
+  listVoiceTurns,
+  saveVoiceTurn,
+  stopRunningVoiceTurns,
+} from './voice-turns';
 
 const WORKSPACE = 'workspace-harborline';
 
@@ -211,5 +216,17 @@ describe('voice turns', () => {
     const rows = await listVoiceTurns({ db, workspaceId: WORKSPACE });
     expect(rows).toHaveLength(1000);
     expect(rows.at(-1)?.id).toBe('turn-0003');
+  });
+
+  it('clears the turns of one workspace and keeps the rest', async () => {
+    const db = await seedWorkspace();
+    await saveVoiceTurn({ db, record: merge });
+    await saveVoiceTurn({ db, record: { ...merge, id: 'turn-old', workspaceId: null } });
+    await saveVoiceTurn({ db, record: { ...merge, id: 'turn-live', status: 'running' } });
+
+    await deleteVoiceTurnsOfWorkspace({ db, workspaceId: WORKSPACE });
+
+    const rows = await listVoiceTurns({ db, workspaceId: null });
+    expect(rows.map((record) => record.id).sort()).toEqual(['turn-live', 'turn-old']);
   });
 });
