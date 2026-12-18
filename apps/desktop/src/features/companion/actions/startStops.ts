@@ -1,4 +1,4 @@
-import { stopsOfLevel, type AutoLevel } from '@goodboy/core/auto';
+import { levelGateOf, type AutoLevel } from '@goodboy/core/auto';
 import { LEVEL_COPY } from '../../auto/level/levelCopy';
 import type { StartStopsChoice } from '../contract/projections';
 import type { StartKind, StartStops } from '../contract/vocabulary';
@@ -19,7 +19,18 @@ type LevelParams = {
   readonly level: AutoLevel;
 };
 
-export const stopsOfAutoLevel = ({ level }: LevelParams): StartStops => stopsOfLevel({ level });
+export const stopsOfAutoLevel = ({ level }: LevelParams): StartStops => {
+  if (
+    levelGateOf({ level, decision: { kind: 'permission', action: 'startJob', job: 'scout' } }) ===
+    'ask'
+  ) {
+    return 'everyStep';
+  }
+  if (levelGateOf({ level, decision: { kind: 'permission', action: 'approvePlan' } }) === 'ask') {
+    return 'afterPlan';
+  }
+  return 'never';
+};
 
 const STOPS_ORDER: ReadonlyArray<StartStops> = ['everyStep', 'afterPlan', 'never'];
 

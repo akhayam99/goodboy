@@ -57,7 +57,6 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   ...AUTO_LEVELS.map((level): LeadEvalMatrixRow => ({
     id: `level-${level}`,
     title: `level ${level}: push, pull request, pull request text, force push, close do or ask as the v3 table says`,
-    expectedToFailUntil: 'v3-u4',
     run: () => leadEvalLevelProbe({ level }),
   })),
   {

@@ -150,7 +150,10 @@ export const readAdmissionSnapshot = async ({
   const parents = await parentFactsOf({ db, treeId, children });
   const permissions =
     tree === null
-      ? { ...LEAD_PERMISSION_PRESETS[DEFAULT_AUTO_LEVEL], level: DEFAULT_AUTO_LEVEL }
+      ? {
+          addProject: LEAD_PERMISSION_PRESETS[DEFAULT_AUTO_LEVEL].addProject,
+          level: DEFAULT_AUTO_LEVEL,
+        }
       : await readAdmissionPermissions({ db, treeId });
   const guide = tree === null ? null : await ensureRunGuide({ db, treeId });
   return {

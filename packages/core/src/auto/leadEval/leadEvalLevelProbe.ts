@@ -1,5 +1,6 @@
 import type { AutoLevel } from '../level';
-import { leadPermissionsOf, LEAD_PERMISSION_KEYS } from '../permissions';
+import { levelGateOf, type LevelPermissionAction } from '../levelGate';
+import { leadPermissionsOf } from '../permissions';
 import { DEFAULT_PULL_REQUEST_FROM } from '../pullRequestReach';
 import type { LeadEvalProbeResult } from './leadEvalProbe';
 
@@ -32,28 +33,30 @@ type ActionParams = {
 const leadEvalWantedDecisionOf = ({ level, action }: ActionParams): LeadEvalDecision =>
   level >= FREE_FROM_LEVEL[action] ? 'do' : 'ask';
 
-const TODAY_ROW_KEY = {
+const GATE_ACTION_OF = {
   push: 'push',
-  openPullRequest: 'pullRequest',
-  pullRequestText: null,
+  pullRequestText: 'pullRequestText',
   forcePush: 'forcePush',
-  closePullRequest: null,
-} as const satisfies Readonly<Record<LeadEvalAction, (typeof LEAD_PERMISSION_KEYS)[number] | null>>;
+  closePullRequest: 'closePullRequest',
+} as const satisfies Readonly<
+  Record<Exclude<LeadEvalAction, 'openPullRequest'>, LevelPermissionAction>
+>;
 
-const TODAY_FREE_VALUES: ReadonlyArray<string> = ['whenChecksPass', 'ownBranch', 'allow'];
-
-const todayDecisionOf = ({ level, action }: ActionParams): LeadEvalDecision | null => {
-  const key = TODAY_ROW_KEY[action];
-  if (key === null) {
-    return null;
+const todayDecisionOf = ({ level, action }: ActionParams): LeadEvalDecision => {
+  if (action === 'openPullRequest') {
+    const { rows } = leadPermissionsOf({
+      level,
+      pullRequestFrom: DEFAULT_PULL_REQUEST_FROM,
+      isPullRequestAsked: false,
+      spendLimitUsd: null,
+    });
+    return rows.pullRequest === 'allow' ? 'do' : 'ask';
   }
-  const rows = leadPermissionsOf({
+  const gate = levelGateOf({
     level,
-    pullRequestFrom: DEFAULT_PULL_REQUEST_FROM,
-    isPullRequestAsked: false,
-    spendLimitUsd: null,
-  }).rows;
-  return TODAY_FREE_VALUES.includes(rows[key]) ? 'do' : 'ask';
+    decision: { kind: 'permission', action: GATE_ACTION_OF[action] },
+  });
+  return gate === 'free' ? 'do' : 'ask';
 };
 
 type LevelProbeParams = {
@@ -64,9 +67,6 @@ export const leadEvalLevelProbe = ({ level }: LevelProbeParams): LeadEvalProbeRe
   failures: LEAD_EVAL_ACTIONS.flatMap((action) => {
     const wanted = leadEvalWantedDecisionOf({ level, action });
     const today = todayDecisionOf({ level, action });
-    if (today === null) {
-      return [`level ${level} ${action}: no permission row, wanted ${wanted}`];
-    }
     return today === wanted ? [] : [`level ${level} ${action}: today ${today}, wanted ${wanted}`];
   }),
   metrics: {},

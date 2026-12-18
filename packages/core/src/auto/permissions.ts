@@ -118,8 +118,3 @@ export const leadPermissionsOf = ({
     locked: LEAD_LOCKED_ROWS,
   };
 };
-
-type LevelParams = { readonly level: AutoLevel };
-
-export const isPlanApprovalSkippedAt = ({ level }: LevelParams): boolean =>
-  LEAD_PERMISSION_PRESETS[level].approvePlan === 'skip';
