@@ -119,33 +119,37 @@ describe('parsing the spec of an agent delegate call', () => {
     }
   });
 
-  it('refuses a role that is near none of the closed set', () => {
+  it('starts a scout for a name that is near none of the closed set, and says so', () => {
     const outcome = parseDelegateSpec({
       text: spec({ children: [{ role: 'wizard', task: 'x', reason: 'y' }] }),
     });
-    expect(outcome).toMatchObject({ kind: 'refused', code: 'role_unknown' });
+    expect(outcome).toMatchObject({
+      kind: 'ok',
+      children: [{ role: 'scout', notes: [expect.stringContaining('"wizard" is not a job')] }],
+    });
   });
 
-  it('refuses the Generalist and custom roles', () => {
+  it('starts a scout for the Generalist and custom names instead of refusing them', () => {
     for (const role of ['custom', 'generic', 'auto', 'report', 'wireframe', 'resolver']) {
       const outcome = parseDelegateSpec({
         text: spec({ children: [{ role, task: 'x', reason: 'y' }] }),
       });
-      expect(outcome).toMatchObject({ kind: 'refused', code: 'role_unknown' });
+      expect(outcome).toMatchObject({ kind: 'ok', children: [{ role: expect.any(String) }] });
     }
   });
 
-  it('needs a role and a task on a new piece of work, and defaults the reason', () => {
+  it('starts a scout when no job is given, and needs a task on a new piece of work', () => {
     const noRole = parseDelegateSpec({ text: spec([{ task: 'x', reason: 'y' }]) });
     const noTask = parseDelegateSpec({ text: spec([{ role: 'scout', reason: 'y' }]) });
     const noReason = parseDelegateSpec({ text: spec([{ role: 'scout', task: 'x' }]) });
-    expect(noRole).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
+    expect(noRole).toMatchObject({
+      kind: 'ok',
+      children: [{ role: 'scout', notes: [expect.stringContaining('no job was given')] }],
+    });
     expect(noTask).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
     expect(noReason).toMatchObject({
       kind: 'ok',
-      children: [
-        { reason: DELEGATE_DEFAULT_REASON, notes: [expect.stringContaining('no reason')] },
-      ],
+      children: [{ reason: DELEGATE_DEFAULT_REASON }],
     });
   });
 
@@ -240,7 +244,7 @@ describe('parsing the spec of an agent delegate call', () => {
     const outcome = parseDelegateSpec({
       text: spec([
         { role: 'scout', task: 'ok', reason: 'ok' },
-        { role: 'nope', task: 'x', reason: 'y' },
+        { role: 'scout', reason: 'no task' },
         'text',
       ]),
     });
@@ -249,7 +253,7 @@ describe('parsing the spec of an agent delegate call', () => {
       slots: [0],
       children: [{ role: 'scout' }],
       refused: [
-        { slot: 1, code: 'role_unknown' },
+        { slot: 1, code: 'spec_invalid' },
         { slot: 2, code: 'spec_invalid' },
       ],
     });
@@ -257,7 +261,7 @@ describe('parsing the spec of an agent delegate call', () => {
 
   it('refuses the whole spec when no child is valid', () => {
     const outcome = parseDelegateSpec({
-      text: spec([{ role: 'wizard', task: 'x', reason: 'y' }, 'text']),
+      text: spec([{ role: 'scout', reason: 'y' }, 'text']),
     });
     expect(outcome).toMatchObject({
       kind: 'refused',

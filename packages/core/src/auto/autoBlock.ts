@@ -1,4 +1,6 @@
 import { escapeControlCharsInStrings } from '../providers/shared/escapeControlCharsInStrings';
+import { delegateChildListOf } from './delegateChildListOf';
+import { repairedJsonOf } from './repairedJsonOf';
 import { AUTO_CHILD_MESSAGE_CHARS } from './limits';
 import { parseMountSpec } from './mountSpec';
 import {
@@ -77,15 +79,15 @@ const stripCodeFences = ({ value }: SliceParams): string =>
 
 const parseJson = ({ value }: SliceParams): unknown => {
   const candidate = stripCodeFences({ value });
-  try {
-    return JSON.parse(candidate);
-  } catch {
+  const escaped = escapeControlCharsInStrings({ value: candidate });
+  for (const attempt of [candidate, escaped, repairedJsonOf({ value: escaped })]) {
     try {
-      return JSON.parse(escapeControlCharsInStrings({ value: candidate }));
+      return JSON.parse(attempt);
     } catch {
-      return undefined;
+      continue;
     }
   }
+  return undefined;
 };
 
 type BlockSliceParams = {
@@ -133,8 +135,8 @@ type FieldsParams = {
 };
 
 const delegateOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
-  const children = fields['children'];
-  if (!Array.isArray(children)) {
+  const children = delegateChildListOf({ value: fields });
+  if (children === null) {
     return invalid({ reason: 'a delegate block needs a "children" list' });
   }
   const rawId = fields['requestId'];

@@ -137,18 +137,14 @@ describe('the Lead scenarios, replayed from a recorded cheap run', () => {
     expect(outcome.roles).toEqual(['implementer']);
   });
 
-  it('a generalist child breaks the thread case, while a scout or an implementer on thread work starts', () => {
+  it('a generalist child starts as the nearest job, and so do a scout and an implementer on thread work', () => {
     const generalist = leadEvalOutcomeOf({
       reply: delegateOf({
         children: [{ role: 'generalist', title: 'Do it all', task: 't', reason: 'r' }],
       }),
     });
-    expect(
-      leadEvalVerdictOf({
-        expected: scenarioOf({ id: 'generalist' }).expected,
-        outcome: generalist,
-      }),
-    ).toContain('the reply holds a block the app would refuse');
+    expect(generalist.refusals).toEqual([]);
+    expect(generalist.roles).toEqual(['scout']);
     const scout = leadEvalOutcomeOf({
       reply: delegateOf({
         children: [

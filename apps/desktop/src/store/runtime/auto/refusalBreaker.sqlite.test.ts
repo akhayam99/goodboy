@@ -14,7 +14,7 @@ import {
 
 const UNKNOWN_ROLE = {
   action: 'delegate',
-  children: [{ role: 'wizard', task: 'cast it', reason: 'magic' }],
+  children: [{ role: 'scout', reason: 'magic' }],
 };
 
 const UNKNOWN_MOUNT = {
