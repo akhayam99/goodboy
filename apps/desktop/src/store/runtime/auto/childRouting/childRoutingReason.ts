@@ -124,10 +124,7 @@ type AskedCauseParams = {
 };
 
 export const askedCauseTextOf = ({ asked, cause }: AskedCauseParams): string =>
-  candidateCauseTextOf({
-    cause,
-    providerName: isProviderId(asked.provider) ? PROVIDER_LABEL[asked.provider] : null,
-  });
+  candidateCauseTextOf({ cause });
 
 type NoAccessParams = {
   readonly asked: AskedParams;

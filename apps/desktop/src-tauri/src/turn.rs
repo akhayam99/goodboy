@@ -765,7 +765,7 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
             .map_err(TurnError::ConfinementUnproven)?;
     }
     if let Some(guard) = args.launch_guard.as_ref() {
-        crate::providers::launch_guard::ensure_launch_guard(binary, guard)
+        crate::providers::launch_guard::ensure_launch_guard(guard)
             .map_err(TurnError::ConfinementUnproven)?;
     }
     let permission_mode = args

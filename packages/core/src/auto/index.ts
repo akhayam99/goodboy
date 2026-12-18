@@ -101,15 +101,12 @@ export { refusalStreakOf, type RefusalStreak, type StreakRow } from './refusalSt
 export {
   AUTO_LEVELS,
   DEFAULT_AUTO_LEVEL,
-  doubtsOfLevel,
   parseAutoLevel,
-  stopsOfLevel,
   toolModeOfLevel,
   type AutoLevel,
-  type LevelDoubts,
-  type LevelStops,
 } from './level';
 
+export { levelGateOf, type LevelPermissionAction } from './levelGate';
 export { waitingPlanOf } from './waitingPlanOf';
 export { approvalRefusalTextOf } from './approvalRefusalText';
 export {
@@ -125,7 +122,6 @@ export {
   LEAD_PERMISSION_KEYS,
   LEAD_PERMISSION_PRESETS,
   LEAD_PERMISSION_VALUES,
-  isPlanApprovalSkippedAt,
   leadPermissionsOf,
   type LeadLockedRow,
   type LeadPermissionKey,
@@ -233,17 +229,7 @@ export { LEGACY_GATE_TEXTS } from './legacyGateTexts';
 
 export { AUTO_REFUSAL_TEXT, describeAutoRefusal, type RefusalChild } from './refusalText';
 
-export {
-  AUTO_OWN_PROVIDERS,
-  AUTO_UNCONFINED_PROVIDERS,
-  AUTO_UNCONFINED_WRITER_PROVIDERS,
-  autoChildProviders,
-  isAutoChildProvider,
-  isAutoProviderResuming,
-  isAutoOwnProvider,
-  isAutoGitUnconfined,
-  isAutoWriterUnconfined,
-} from './providers';
+export { isAutoGitConfined, isAutoProviderResuming } from './providers';
 
 export {
   DELEGATE_FIELD_CHARS,
@@ -364,6 +350,7 @@ export {
   type ChecksNotRunReason,
   type ResultCheck,
   type ResultChecksRun,
+  type ResultSetAside,
   type ResultQuestion,
   type ResultRemote,
 } from './result';
@@ -474,6 +461,14 @@ export {
 } from './leadEditSpec';
 
 export {
+  RUN_LEDGER_HEADER,
+  runLedgerOf,
+  type RunLedgerDone,
+  type RunLedgerRefusal,
+  type RunLedgerStep,
+} from './runLedger';
+
+export {
   LEAD_PLAN_ID_PATTERN,
   LEAD_PLAN_STEPS_MAX,
   applyLeadPlanPatch,
@@ -484,6 +479,7 @@ export {
   leadPlanIdsOf,
   type LeadPlan,
   type LeadPlanChange,
+  type LeadPlanDropped,
   type LeadPlanOp,
   type LeadPlanPatchOutcome,
   type LeadPlanStep,
@@ -497,7 +493,7 @@ export {
   LEAD_PLAN_PATCH_SHAPE,
   leadPlanApproachOf,
   leadPlanChangeLineOf,
-  leadPlanCreatedLineOf,
+  leadPlanDroppedOf,
   leadPlanMarkdownOf,
   leadPlanSectionOf,
   type LeadPlanAgent,
@@ -556,11 +552,11 @@ export {
 
 export {
   AUTO_DELEGATION_ROLES,
-  AUTO_ROLE_ARTIFACT,
   AUTO_REVIEW_FLOOR_LINES,
-  AUTO_ROLE_WHEN,
   AUTO_WRITER_ROLES,
-  isAutoRoleStartable,
+  autoJobOf,
+  autoRoleArtifactOf,
+  autoRoleWhenOf,
   isAutoWriterRole,
   nearestAutoDelegationRole,
   parseAutoDelegationRole,
@@ -568,6 +564,44 @@ export {
   type AutoDelegationRole,
   type AutoWriterRole,
 } from './roles';
+export {
+  AUTO_JOBS,
+  AUTO_MARKER_LINES,
+  AUTO_PERMISSION_SETS,
+  AUTO_SET_MARKERS,
+  JOBS,
+  autoJobOfName,
+  canJobEmitMarker,
+  markersOfJob,
+  type AutoJobName,
+  type AutoJobTier,
+  type AutoMarkerKind,
+  type AutoPermissionSet,
+} from './jobs';
+export { FILE_KINDS, kindOf, type FileKind } from './fileKind';
+export {
+  JOB_KINDS,
+  OWNER_JOBS,
+  scopeActionOf,
+  scopeVerdictOf,
+  type OutsidePath,
+  type ScopeAction,
+  type ScopeVerdict,
+} from './jobScope';
+export {
+  childAskCallOf,
+  childAskVerdictOf,
+  type ChildAskCallParams,
+  type ChildAskVerdict,
+  type ChildAskVerdictParams,
+} from './childAskVerdictOf';
+export {
+  AUTO_DEPENDENCIES_RULE,
+  jobBriefOf,
+  jobDoneWhenOf,
+  jobExpectedOf,
+  jobsMenuOf,
+} from './jobBrief';
 
 export {
   AUTO_HOST_ACTIONS_MAX,
@@ -581,15 +615,9 @@ export {
 } from './hostActions';
 export { isHostBranchName } from './isHostBranchName';
 export {
-  autoNeedRefusalOf,
-  canAutoRoleRunCommands,
-  commandDeniedHintOf,
-  isMissingShellText,
-  rerouteHintOf,
-} from './roleTools';
-export {
   AUTO_CAPABILITIES,
-  AUTO_ROLE_CAPABILITIES,
+  AUTO_SET_CAPABILITIES,
+  jobCapabilitiesOf,
   roleHasCapability,
   rolesWithCapabilityOf,
   type AutoCapability,
@@ -609,7 +637,6 @@ export {
   PROVIDER_FAILOVER_CLASSES,
   type FailoverVerdict,
 } from './failover';
-export { roleFitOf, roleNarrowerMessage } from './roleFit';
 export { AUTO_WITHDRAWN_REASON } from './AUTO_WITHDRAWN_REASON';
 
 export {

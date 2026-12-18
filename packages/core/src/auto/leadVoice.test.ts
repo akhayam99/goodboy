@@ -9,8 +9,8 @@ import { publishTextOf, type ResultPublish } from './publish';
 import { READING_ORDER_RULE } from './readingOrderRule';
 import { AUTO_REFUSAL_TEXT } from './refusalText';
 import { AUTO_REFUSAL_USER_REASON } from './refusalUserReason';
+import { AUTO_JOBS } from './jobs';
 import { AUTO_DELEGATION_ROLES } from './roles';
-import { rerouteHintOf, roleLacksCapabilityMessage } from './roleTools';
 
 const THIRD_PARTY_RE = /\bGoodboy\b|\bGOODBOY\b|\bAuto\b/;
 const LEVELS = [1, 2, 3, 4, 5] as const;
@@ -104,10 +104,10 @@ describe('the Lead voice', () => {
     expect(prompt).not.toContain('WHICH ROLE FOR WHICH WORK');
     expect(prompt).not.toContain('ROLES YOU CAN HAND WORK TO');
     expect(prompt).not.toContain('WHEN TO ADD A ROLE');
-    for (const role of AUTO_DELEGATION_ROLES.filter((candidate) => candidate !== 'rewriter')) {
-      expect(table).toContain(`- ${role}: `);
+    for (const job of AUTO_JOBS) {
+      expect(table).toContain(`- ${job} (`);
     }
-    expect(table).not.toContain('- rewriter: ');
+    expect(table).not.toContain('- rewriter');
   });
 
   it('names neither Goodboy nor Auto in the texts the Lead reads', () => {
@@ -119,9 +119,6 @@ describe('the Lead voice', () => {
       READING_ORDER_RULE,
       AUTO_RESTART_NOTICE,
       autoCapabilityTable(),
-      roleLacksCapabilityMessage({ role: 'scout', capability: 'runChecks', match: 'git log' }),
-      rerouteHintOf({ role: 'scout' }),
-      rerouteHintOf({ role: 'scout', need: 'writer' }),
     ];
 
     for (const text of texts) {

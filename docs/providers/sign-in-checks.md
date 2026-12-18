@@ -239,7 +239,9 @@ next check (`nextCheckAt`) and the last failure of a run. Core
 derives it in `providerAvailabilityOf` (`packages/core/src/providers/availability/`)
 from the standing, the breaker, the usage rings, the rate-limit strike and that
 failure mark. First match wins: signed out or breaker open, out of quota, a run
-failure in the last 2 minutes, a rate-limit strike in the last minute, `cannot_check`
+failure in the last 2 minutes (a sign-in failure never lapses by time: it stays
+until the provider signs in again, a check sees it connected
+(`settleProviderAvailability`) or a run is accepted, `clearProviderFailure`), a rate-limit strike in the last minute, `cannot_check`
 (`down`), `connected` (`available`), else `unknown`.
 
 - The check spends no model tokens. `checkProviderAvailability` runs

@@ -39,6 +39,7 @@ import type { AgentId } from '@goodboy/types';
 import { autoChildLabelsOf } from '../../../features/auto/autoChildLabelsOf';
 import { readAttachmentLedger } from './attachments/readAttachmentLedger';
 import { leadPlanBlockOf } from './plan/leadPlanBlockOf';
+import { runLedgerBlockOf } from './runLedger/runLedgerBlockOf';
 import { treeArtifacts } from './treeArtifacts';
 import { treeBudget } from './treeBudget';
 import { waitingReturnsOf } from './returns/waitingReturnsOf';
@@ -262,7 +263,7 @@ const earlierUserAsksOf = async ({
     states: ['accepted'],
     kinds: ['user'],
   });
-  return earlier.flatMap((row): ReadonlyArray<string> => {
+  const asks = earlier.flatMap((row): ReadonlyArray<string> => {
     if (current.has(String(row.id)) || !isUserPayload(row.payload)) {
       return [];
     }
@@ -272,6 +273,7 @@ const earlierUserAsksOf = async ({
     }
     return [row.payload.userText ?? row.payload.text];
   });
+  return asks.slice(1);
 };
 
 type CurrentChangeParams = {
@@ -350,6 +352,7 @@ export const buildDeliveryMessage = async ({
     pullRequestLine: openPullRequestLineOf({ facts: pullRequests }),
     asksBlock: userAsksBlockOf({ asks: await earlierUserAsksOf({ db, tree, rows }) }),
     digestBlock: buildStateDigest({ delegations: digest, nowMs }),
+    openDigestBlock: buildStateDigest({ delegations: digest, nowMs, isOpenOnly: true }),
     artifactsBlock: buildArtifactBodiesBlock({ artifacts: bodies }),
     attachmentsBlock: attachmentsOutlineOf(attachments) ?? '',
     rows: rows.map((row) => ({
@@ -357,6 +360,12 @@ export const buildDeliveryMessage = async ({
       payload: withCurrentChange({ payload: row.payload, entries }),
     })),
     childLabels: autoChildLabelsOf({ delegations }),
+    runLedgerBlock: await runLedgerBlockOf({
+      db,
+      tree,
+      delegations,
+      currentRowIds: rows.map((row) => String(row.id)),
+    }),
     isRestart: rows.some((row) => isRestartPayload({ payload: row.payload })),
   });
 };

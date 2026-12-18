@@ -25,6 +25,8 @@ export const MARKER_NAMES = {
     'pr-retarget',
     'pr-close',
     'branch-delete',
+    'branch-rename',
+    'area-drop',
   ],
   self: [
     'handoff',

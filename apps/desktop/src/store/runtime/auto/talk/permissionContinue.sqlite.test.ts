@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AUTO_TREE_LIMITS } from '@goodboy/core/auto';
-import { getAutoTree, listAutoDelegations } from '@goodboy/db';
+import { AUTO_TREE_LIMITS, isRefusalPayload } from '@goodboy/core/auto';
+import { getAutoTree, listAutoDelegations, listAutoOutbox } from '@goodboy/db';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -143,6 +143,36 @@ describe('a permission answer continues the child that asked', () => {
     await autoTurnEnds({ world, text: 'The hook is in.' });
 
     expect(world.state.ports.retiredAsks.map((retired) => retired.agentId)).toContain(id);
+  });
+
+  it('tells the Lead the exact command of an ask that was denied, with the job that asked', async () => {
+    const world = await makeRuntimeWorld();
+    await userSays({ world, id: 'outbox-user-1', text: 'add the hook' });
+    await autoDelegates({ world, spec: { children: [NOTIFY] } });
+    await autoTurnEnds({ world });
+    const id = world.state.ports.childTurns[0]?.childAgentId ?? '';
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: `Added the notify hook.\n<<step-done id="${id}">>`,
+    });
+    world.state.ports.deniedAsks.push({
+      runId: 'run-notify-1',
+      toolUseId: 'toolu-force-push',
+      call: 'git push --force origin ak/notify-hook',
+    });
+    await autoTurnEnds({ world, text: 'The hook is in.' });
+
+    expect(world.state.ports.retiredAsks.find((retired) => retired.agentId === id)?.job).toBe(
+      'implementer',
+    );
+    const facts = (
+      await listAutoOutbox({ db: world.state.world.db, treeId: world.treeId, kinds: ['refusal'] })
+    ).flatMap((row) => (isRefusalPayload(row.payload) ? [row.payload] : []));
+    expect(facts.map((fact) => fact.code)).toContain('noted');
+    expect(facts.map((fact) => fact.text).join('\n')).toContain(
+      'git push --force origin ak/notify-hook',
+    );
   });
 
   it('wakes the Lead for an undecided return once more, and no further', async () => {

@@ -49,9 +49,10 @@ export const AutoTurnCard = ({
   leadLines = [],
   children,
 }: Props) => {
-  const head = autoCardHeadOf({ delegations });
   const rows = agentRowsOf({ view, delegations, agents });
-  const progress = agentsCardProgressOf({ states: rows.map((row) => row.state) });
+  const states = rows.map((row) => row.state);
+  const head = autoCardHeadOf({ delegations, states });
+  const progress = agentsCardProgressOf({ states });
   const total = useAgentsTotal({
     sessionId,
     agentIds: rows.map((row) => row.card.childAgentId),

@@ -126,7 +126,13 @@ export const AgentDetailPane = ({
     </>
   );
   const title = (
-    <AgentPaneTitle session={session} agent={agent} brief={brief} isInline={isInHead} />
+    <AgentPaneTitle
+      session={session}
+      agent={agent}
+      brief={brief}
+      isInline={isInHead}
+      isWrapping={isLeadPage}
+    />
   );
   const chat = (
     <TranscriptViewingContext.Provider value={viewing}>
@@ -184,6 +190,7 @@ export const AgentDetailPane = ({
           title={title}
           badge={badge}
           actions={actions}
+          isWrapping={isLeadPage}
           address={
             autoChat.tree?.kind === 'child' && autoChat.runGraph !== null ? (
               <AgentAddressLine

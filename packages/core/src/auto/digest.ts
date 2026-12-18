@@ -34,6 +34,7 @@ export const substepNeedsLine = ({ needs }: SubstepNeedsParams): string =>
 export type StateDigestParams = Readonly<{
   delegations: ReadonlyArray<DigestDelegation>;
   nowMs: number;
+  isOpenOnly?: boolean;
 }>;
 
 type AgeParams = {
@@ -112,12 +113,18 @@ const groupedLineOf = ({ delegations }: GroupParams): string => {
   return `Earlier agents, grouped: ${groups.join('; ')}.`;
 };
 
-export const buildStateDigest = ({ delegations, nowMs }: StateDigestParams): string => {
+export const buildStateDigest = ({
+  delegations,
+  nowMs,
+  isOpenOnly = false,
+}: StateDigestParams): string => {
   if (delegations.length === 0) {
     return 'STATE OF THIS CONVERSATION\nNo agent has been started yet.';
   }
   const open = delegations.filter((delegation) => delegation.state !== 'settled');
-  const settled = delegations.filter((delegation) => delegation.state === 'settled');
+  const settled = isOpenOnly
+    ? []
+    : delegations.filter((delegation) => delegation.state === 'settled');
   const shown = settled.slice(-AUTO_DIGEST_SETTLED_MAX);
   const grouped = settled.slice(0, settled.length - shown.length);
   const lines = ['STATE OF THIS CONVERSATION'];

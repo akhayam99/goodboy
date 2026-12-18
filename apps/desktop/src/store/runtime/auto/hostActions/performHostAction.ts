@@ -20,6 +20,7 @@ import type { PerformHostActionParams } from '../ports';
 import { formatError } from '@goodboy/ui';
 import { liveHostOf } from '../livePullRequest/liveHostOf';
 import { closeHostAction } from './closeHostAction';
+import { performAreaAction } from './performAreaAction';
 import { offerRetargetUndo } from './offerRetargetUndo';
 import { publishHostAction } from './publishHostAction';
 
@@ -35,6 +36,9 @@ export const performHostAction = async ({
   params,
 }: Params): Promise<HostActionOutcome> => {
   const { action, key, sessionId } = params;
+  if (action.kind === 'renameBranch' || action.kind === 'dropArea') {
+    return performAreaAction({ getState, sessionId, action });
+  }
   const label = hostActionLabelOf({ action });
   const mountId = brandId<MountId>({ value: params.mountId });
   const session = sessionById(getState().sessions, sessionId);

@@ -108,6 +108,42 @@ describe('hostActionsOf on the branch actions', () => {
   });
 });
 
+describe('hostActionsOf on the local area actions', () => {
+  it('reads a branch rename and an area drop with their targets', () => {
+    expect(
+      hostActionsOf({
+        text: '<<branch-rename from="hl/old-ledger" to="fix/ledger-rounding">><</branch-rename>>\n<<area-drop mount="m2">><</area-drop>>',
+      }),
+    ).toEqual([
+      { kind: 'renameBranch', from: 'hl/old-ledger', to: 'fix/ledger-rounding' },
+      { kind: 'dropArea', mount: 'm2' },
+    ]);
+  });
+
+  it.each([
+    '<<branch-rename from="a" to="a">><</branch-rename>>',
+    '<<branch-rename from="a">><</branch-rename>>',
+    '<<branch-rename from="a b" to="c">><</branch-rename>>',
+    '<<branch-rename from="a" to="-c">><</branch-rename>>',
+    '<<area-drop>><</area-drop>>',
+    '<<area-drop mount="../m2">><</area-drop>>',
+    '<<area-drop mount="m2">>',
+  ])('drops %s', (text) => {
+    expect(hostActionsOf({ text })).toEqual([]);
+  });
+
+  it('keys and labels them by target', () => {
+    const rename = { kind: 'renameBranch', from: 'a', to: 'b' } as const;
+    expect(hostActionKeyOf({ treeId: 'tree-1', action: rename })).not.toBe(
+      hostActionKeyOf({ treeId: 'tree-1', action: { kind: 'renameBranch', from: 'a', to: 'c' } }),
+    );
+    expect(hostActionLabelOf({ action: rename })).toBe('rename the branch a to b');
+    expect(hostActionLabelOf({ action: { kind: 'dropArea', mount: 'm2' } })).toBe(
+      'drop the area m2',
+    );
+  });
+});
+
 describe('hostActionsOf on hostile input', () => {
   const REPEATS = 50_000;
 
@@ -118,6 +154,8 @@ describe('hostActionsOf on hostile input', () => {
     ['bare openers', '<<'.repeat(REPEATS)],
     ['unclosed retargets', '<<pr-retarget base="main">>'.repeat(REPEATS)],
     ['unclosed deletes', '<<branch-delete name="old">>'.repeat(REPEATS)],
+    ['unclosed renames', '<<branch-rename from="a" to="b">>'.repeat(REPEATS)],
+    ['unclosed drops', '<<area-drop mount="m1">>'.repeat(REPEATS)],
   ])('reads %s in linear time', (_name, text) => {
     expect(hostActionsOf({ text })).toEqual([]);
   });

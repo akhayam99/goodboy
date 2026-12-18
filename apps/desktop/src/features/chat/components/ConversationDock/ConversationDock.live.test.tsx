@@ -44,24 +44,10 @@ describe('DockLiveLine', () => {
     expect(stop.stop).toHaveBeenCalledOnce();
   });
 
-  it('offers Show in chat beside Stop when the stop carries it', () => {
-    const run = vi.fn();
-    const stop = stopOf({
-      sentence: '2 agents working, 1 of 10 done',
-      show: { label: 'Show in chat', run },
-    });
-    renderLine({ stop });
-
-    screen.getByText('2 agents working, 1 of 10 done');
-    fireEvent.click(screen.getByRole('button', { name: 'Show in chat' }));
-    expect(run).toHaveBeenCalledOnce();
-  });
-
-  it('puts See notes and Open plan in the same strip, before Show in chat', () => {
+  it('puts See notes and Open plan in the strip beside Stop', () => {
     const seeNotes = vi.fn();
     const stop = stopOf({
       sentence: 'Tester is working, 1 of 3 done',
-      show: { label: 'Show in chat', run: vi.fn() },
       extras: [
         { label: 'Open plan', run: vi.fn() },
         { label: 'See notes', run: seeNotes },
@@ -70,8 +56,8 @@ describe('DockLiveLine', () => {
     renderLine({ stop });
 
     const labels = screen.getAllByRole('button').map((button) => button.textContent);
-    expect(labels.indexOf('See notes')).toBeLessThan(labels.indexOf('Show in chat'));
-    expect(labels.indexOf('Open plan')).toBeLessThan(labels.indexOf('Show in chat'));
+    expect(labels.indexOf('Open plan')).toBeLessThan(labels.indexOf('See notes'));
+    expect(labels).not.toContain('Show in chat');
     fireEvent.click(screen.getByRole('button', { name: 'See notes' }));
     expect(seeNotes).toHaveBeenCalledOnce();
   });
@@ -79,7 +65,6 @@ describe('DockLiveLine', () => {
   it('shows every action once, with Stop run outside their group', () => {
     const stop = stopOf({
       sentence: 'Tester is working',
-      show: { label: 'Show in chat', run: vi.fn() },
       extras: [
         { label: 'Open plan', run: vi.fn() },
         { label: 'See notes', run: vi.fn() },
@@ -89,18 +74,18 @@ describe('DockLiveLine', () => {
 
     const actions = container.querySelector('[data-dock-actions]');
     const stopButton = screen.getByRole('button', { name: stop.label });
-    expect(actions?.querySelectorAll('button')).toHaveLength(3);
+    expect(actions?.querySelectorAll('button')).toHaveLength(2);
     expect(actions?.contains(stopButton)).toBe(false);
   });
 
   it('keeps only the actions when the chat owns the status', () => {
-    const stop = stopOf({ sentence: '', show: { label: 'Show in chat', run: vi.fn() } });
+    const stop = stopOf({ sentence: '', extras: [{ label: 'See notes', run: vi.fn() }] });
     const startedAt = brandId<IsoDateTime>({ value: '2026-10-13T12:00:00.000Z' });
     const { container } = renderLine({ live: { ...LIVE, startedAt }, stop });
 
     expect(container.querySelector('[role="status"]')).toBeNull();
     expect(container.querySelector('[data-dock-live]')?.textContent).not.toMatch(/\d+[hms]/);
-    screen.getByRole('button', { name: 'Show in chat' });
+    screen.getByRole('button', { name: 'See notes' });
     screen.getByRole('button', { name: 'Stop' });
   });
 

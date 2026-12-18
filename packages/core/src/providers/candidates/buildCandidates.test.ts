@@ -137,36 +137,14 @@ describe('buildCandidates', () => {
     expect(new Set(causesOf({ list, provider: 'cursor' }))).toEqual(new Set(['outside-run']));
   });
 
-  it('strikes a provider the Lead never starts agents on, and keeps it for a workflow step', () => {
-    const inputs = candidateInputsOf({ on: ['anthropic', 'opencode'] });
-    const helper = build({ inputs });
-    const step = build({ inputs, need: { ...SCOUT, scope: 'step' } });
-    expect(new Set(causesOf({ list: helper, provider: 'opencode' }))).toEqual(
-      new Set(['not-for-helpers']),
-    );
-    expect(new Set(causesOf({ list: step, provider: 'opencode' }))).toEqual(new Set([null]));
-  });
-
-  it('strikes Cursor for an agent that writes code, and not for a reader', () => {
-    const writer = build({ inputs: candidateInputsOf({}), need: IMPLEMENTER });
-    const reader = build({ inputs: candidateInputsOf({}) });
-    expect(new Set(causesOf({ list: writer, provider: 'cursor' }))).toEqual(new Set(['writer']));
-    expect(new Set(causesOf({ list: reader, provider: 'cursor' }))).toEqual(new Set([null]));
-  });
-
-  it('keeps every other provider the Lead uses for an agent that writes code', () => {
-    const writer = build({
-      inputs: candidateInputsOf({ on: ['anthropic', 'codex', 'gemini', 'copilot'] }),
-      need: IMPLEMENTER,
-    });
-    for (const provider of ['anthropic', 'codex', 'gemini', 'copilot'] as const) {
-      expect(new Set(causesOf({ list: writer, provider }))).toEqual(new Set([null]));
+  it('keeps every provider for an agent that writes code and for a reader', () => {
+    const inputs = candidateInputsOf({ on: ['anthropic', 'opencode', 'cursor'] });
+    for (const need of [IMPLEMENTER, SCOUT, { ...IMPLEMENTER, scope: 'step' as const }]) {
+      const list = build({ inputs, need });
+      for (const provider of ['anthropic', 'opencode', 'cursor'] as const) {
+        expect(new Set(causesOf({ list, provider }))).toEqual(new Set([null]));
+      }
     }
-  });
-
-  it('applies the writer rule to Lead helpers only', () => {
-    const list = build({ inputs: candidateInputsOf({}), need: { ...IMPLEMENTER, scope: 'step' } });
-    expect(new Set(causesOf({ list, provider: 'cursor' }))).toEqual(new Set([null]));
   });
 
   it('says a provider is left out when every fitting model there is hidden', () => {

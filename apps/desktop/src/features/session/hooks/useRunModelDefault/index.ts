@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { PROVIDER_CAPABILITIES } from '@goodboy/core/providers';
-import { isAutoOwnProvider } from '@goodboy/core/auto';
 import type { EffortLevel, ProviderId, SessionId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { selectKindRouting } from '../../../../store/slices/agents/selectKindRouting';
@@ -48,9 +47,8 @@ export const useRunModelDefault = ({ workspaceId, sessionId, slot }: Params): Ru
       providers
         .filter((provider) => provider.connection === 'connected')
         .map((provider) => provider.id)
-        .filter((id) => PROVIDER_CAPABILITIES[id].models.length > 0)
-        .filter((id) => agentKind !== 'auto' || isAutoOwnProvider({ provider: id })),
-    [agentKind, providers],
+        .filter((id) => PROVIDER_CAPABILITIES[id].models.length > 0),
+    [providers],
   );
   return { suggestion, connectedProviders };
 };

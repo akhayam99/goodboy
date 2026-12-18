@@ -16,6 +16,10 @@
       "types": "./src/auto/index.ts",
       "default": "./src/auto/index.ts"
     },
+    "./auto/lead-eval": {
+      "types": "./src/auto/leadEval/leadEvalExpectedFailure.ts",
+      "default": "./src/auto/leadEval/leadEvalExpectedFailure.ts"
+    },
     "./auto/role-tool-flags": {
       "types": "./src/auto/roleToolFlags.ts",
       "default": "./src/auto/roleToolFlags.ts"

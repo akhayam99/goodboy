@@ -45,6 +45,8 @@ import type { LeasedTurn } from './leaseTurnWriter';
 import type { StartedTurn } from './startTurnRun';
 import { selectBlockedModels } from '../providers/selectBlockedModels';
 import { activePlanOf } from './activePlanOf';
+import { isLeadResumeOf } from './leadResume/isLeadResumeOf';
+import { leadResumePromptOf } from './leadResume/leadResumePromptOf';
 
 type Params = Readonly<{
   get: GetFn;
@@ -103,6 +105,19 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   const agentRowEarly =
     (get().sessionPhaseRuns[sessionId] ?? []).find((s) => s.id === activeAgentId) ?? null;
   const earlyAgentKind = turnAgentKind;
+  const isLeadResume = isLeadResumeOf({
+    input: ctx.input,
+    agent: agentRowEarly,
+    provider,
+    kind: earlyAgentKind,
+  });
+  if (isLeadResume && ctx.input.leadResumeContent !== undefined) {
+    resolvedPrompt = leadResumePromptOf({
+      prompt: resolvedPrompt,
+      content: ctx.input.content,
+      resumeContent: ctx.input.leadResumeContent,
+    });
+  }
   const turnRole = phaseDefinition?.role ?? KIND_TO_ROLE[earlyAgentKind];
   const audience = await resolveTurnAudience({ sessionId, role: turnRole });
   const confinedRole = confinedRoleOf({
@@ -308,6 +323,7 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     verbosityHint,
     handoffBodyLayers,
     resolvedPrompt,
+    isLeadResume,
   };
 };
 

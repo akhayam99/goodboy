@@ -25,7 +25,6 @@ export type AttributeChangesParams = Readonly<{
 
 export type AttributedChanges = Readonly<{
   changedFiles: ReadonlyArray<ResultChangedFile>;
-  hasReadOnlyViolation: boolean;
   isComplete: boolean;
   changedPaths: ReadonlyArray<string>;
 }>;
@@ -45,7 +44,7 @@ export const attributeChanges = ({
   patch = null,
 }: AttributeChangesParams): AttributedChanges => {
   if (baseline === null || result === null) {
-    return { changedFiles: [], hasReadOnlyViolation: false, isComplete: false, changedPaths: [] };
+    return { changedFiles: [], isComplete: false, changedPaths: [] };
   }
   const before = hashMapOf({ snapshot: baseline });
   const after = hashMapOf({ snapshot: result });
@@ -76,7 +75,6 @@ export const attributeChanges = ({
       ...changed.slice(0, ATTRIBUTION_LIST_CAP),
       ...preexisting.slice(0, ATTRIBUTION_LIST_CAP),
     ],
-    hasReadOnlyViolation: !isWriter && changed.length > 0,
     changedPaths: changed.map((file) => file.path),
     isComplete:
       !baseline.isPartial &&

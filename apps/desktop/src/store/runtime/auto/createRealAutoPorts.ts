@@ -1,5 +1,12 @@
+import { deniedCallsOf } from './asks/deniedCallsOf';
 import { askBatchOf } from '../../../features/permissions/askBatchOf';
-import { isUsableMount, pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
+import {
+  childAskCallOf,
+  childAskVerdictOf,
+  isUsableMount,
+  pathsOfPatch,
+  type PickableMount,
+} from '@goodboy/core/auto';
 import { readRunCostUsd, readRunLedgerOutcome, type Database } from '@goodboy/db';
 import {
   brandId,
@@ -28,11 +35,13 @@ import type {
   AutoPorts,
   CancelRunParams,
   ChildStartOutcome,
+  DeniedAsk,
   LookupDeliveryRunParams,
   ReadMountSnapshotParams,
   StartChildTurnParams,
 } from './ports';
 import { listAutoChecks } from './listAutoChecks';
+import { setAsidePathsOf } from './finish/setAsidePathsOf';
 import { applyLeadEditPortOf } from './edit/applyLeadEditPortOf';
 import { attachAutoMount } from './mount/attachAutoMount';
 import { mountAutoProject } from './mount/mountAutoProject';
@@ -53,6 +62,7 @@ import { readKnownPullRequest } from './branchFacts/readKnownPullRequest';
 import { turnOnRunAutoMerge } from '../reach/turnOnRunAutoMerge';
 import { pushAutoBranch } from './pushAutoBranch';
 import { restoreAutoBackup } from './restoreAutoBackup';
+import { diskBranchOf } from './mount/diskBranchOf';
 import { baseBranchReaderOf, type DefaultBranchReader } from './launchGuard/baseBranchReaderOf';
 import { readHostChanges, type HostChangeReaders } from './launchGuard/readHostChanges';
 import { readReviewPatch } from './launchGuard/readReviewPatch';
@@ -96,12 +106,15 @@ export type RealAutoPortsDeps = Readonly<{
 
 type PickableOfParams = {
   readonly view: SessionMountView;
+  readonly diskBranch: string | null;
+  readonly setupFact: string | null;
 };
 
-const pickableOf = ({ view }: PickableOfParams): PickableMount => ({
+const pickableOf = ({ view, diskBranch, setupFact }: PickableOfParams): PickableMount => ({
+  setupFact,
   id: view.id,
   mountName: view.mountName,
-  branch: view.branch,
+  branch: diskBranch ?? view.branch,
   projectId: view.projectId,
   worktreePath: view.worktreePath,
   revision: view.revision,
@@ -204,9 +217,20 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
       });
     },
     refreshSessionArtifacts: deps.refreshSessionArtifacts,
-    retireAsks: ({ sessionId, agentId }) => {
+    retireAsks: ({ sessionId, agentId, job = null }) => {
       const state = deps.getState();
+      const mountRoots = (state.sessionMounts[sessionId] ?? []).flatMap((view) =>
+        view.worktreePath === null ? [] : [view.worktreePath],
+      );
+      const denied: DeniedAsk[] = [];
       for (const ask of askBatchOf({ events: state.transcripts[agentId] ?? [] }).open) {
+        const verdict = childAskVerdictOf({
+          job,
+          toolName: ask.toolName,
+          input: ask.input,
+          mountRoots,
+        });
+        const call = childAskCallOf({ toolName: ask.toolName, input: ask.input });
         state.appendTurnEvent(agentId, sessionId, {
           kind: 'permission_decision',
           runId: ask.runId,
@@ -215,10 +239,17 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
           scope: 'once',
           ruleId: null,
           decidedBy: 'engine',
-          reason: 'The run moved on without this answer.',
+          reason: verdict.kind === 'card' ? `Not run, nobody answered: ${call}` : verdict.fact,
           at: brandId<IsoDateTime>({ value: new Date(deps.nowMs()).toISOString() }),
         });
+        denied.push({
+          runId: ask.runId,
+          toolUseId: ask.toolUseId,
+          call,
+          ...(verdict.kind === 'card' ? {} : { fact: verdict.fact }),
+        });
       }
+      return denied;
     },
     noteApproval: ({ sessionId, agentId, runId, message }) => {
       deps.getState().appendTurnEvent(agentId, sessionId, {
@@ -271,7 +302,17 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
       });
     },
     loadMounts: async ({ sessionId }) =>
-      (await deps.loadSessionMounts({ sessionId })).map((view) => pickableOf({ view })),
+      Promise.all(
+        (await deps.loadSessionMounts({ sessionId })).map(async (view) =>
+          pickableOf({
+            view,
+            diskBranch: await diskBranchOf({ view, readStatus: deps.worktreeStatus }),
+            setupFact: deps.getState().mountSetupFacts[view.id] ?? null,
+          }),
+        ),
+      ),
+    readDeniedCalls: ({ agentId, runId }) =>
+      deniedCallsOf({ events: deps.getState().transcripts[agentId] ?? [], runId }),
     readDivergedLine: async ({ mounts }) =>
       (await import('./mount/divergedLineOf')).divergedLineOf({
         mounts: mounts.filter((mount) => isUsableMount({ mount })),
@@ -307,6 +348,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     readCommittedFiles: async (params) =>
       pathsOfPatch({ patch: await deps.worktreeDiffRange(params) }),
     readCommittedPatch: deps.worktreeDiffRange,
+    setAsidePaths: setAsidePathsOf,
     readHostChanges: readHostChanges({
       readers: {
         baseBranchOf,

@@ -14,6 +14,7 @@ import { readCommittedFilesOf } from '../readCommittedFiles';
 import { readSnapshot } from '../readSnapshot';
 import type { AgentVerbContext } from '../verbContext';
 import type { Attribution } from './reviseParams';
+import { scopeOutcomeOf } from './scopeOutcomeOf';
 
 type AttributionParams = {
   readonly ctx: AgentVerbContext;
@@ -53,7 +54,7 @@ export const attributionOf = async ({
     return {
       changedFiles: [],
       changedLines: null,
-      hasReadOnlyViolation: false,
+      setAside: null,
       remote: null,
       endHead: null,
       refusal: null,
@@ -70,19 +71,29 @@ export const attributionOf = async ({
     readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result });
   const patch = isWriter ? await readPatch() : null;
   const attributed = attributeChanges({ baseline, result, isWriter, committedPaths, patch });
+  const scope = await scopeOutcomeOf({
+    ctx,
+    worktreePath,
+    role: delegationRoleOf({ delegation }),
+    baseline,
+    changedPaths: attributed.isComplete ? attributed.changedPaths : null,
+  });
   const refusal = await landingRefusalOf({
     db: ctx.db,
     delegation,
     attempt,
-    changedPaths: attributed.isComplete ? attributed.changedPaths : null,
+    changedPaths: scope.staysPaths,
     readPatch: isWriter ? async () => patch : readPatch,
   });
   return {
-    changedFiles: attributed.changedFiles,
-    changedLines: patch === null ? null : changedLinesOfPatch({ patch }),
-    hasReadOnlyViolation: attributed.hasReadOnlyViolation,
+    changedFiles: attributed.changedFiles.filter(
+      (file) => !scope.setAsidePaths.includes(file.path),
+    ),
+    changedLines:
+      patch === null || scope.setAsidePaths.length > 0 ? null : changedLinesOfPatch({ patch }),
+    setAside: scope.setAside,
     remote,
-    endHead: result?.head ?? null,
+    endHead: scope.endHead ?? result?.head ?? null,
     refusal,
   };
 };

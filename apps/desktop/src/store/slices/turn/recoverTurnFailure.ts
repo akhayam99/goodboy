@@ -6,7 +6,7 @@ import {
 } from '@goodboy/core/providers';
 import { formatError } from '@goodboy/ui';
 import { updateProviderRunStatus } from '@goodboy/db';
-import type { TurnState } from '@goodboy/types';
+import type { ProviderId, TurnState } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { CommandError } from '../../../shared/lib/invokeCommand';
 import { ALREADY_SENT_MESSAGE } from './handDelivery';
@@ -46,6 +46,8 @@ import { withProviderStrike } from '../providerLimits/providerStrikes';
 
 const formatResetTime = ({ resetAtMs }: { readonly resetAtMs: number }): string =>
   formatClock({ at: resetAtMs });
+
+type RetryTarget = Readonly<{ provider: ProviderId; model: string }>;
 
 type Params = Readonly<{
   set: SetFn;
@@ -227,6 +229,42 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
           fallbackModel:
             fallbackPlan != null && fallbackPlan.provider === provider ? fallbackPlan.model : null,
         });
+  const retryTurn = async ({ provider: retryProvider, model: retryModel }: RetryTarget) => {
+    const retryState: TurnState = { kind: 'idle', lastActivityAt: now() };
+    const retryDerived = applyAgentTurnState(set, sessionId, activeAgentId, retryState, now());
+    await writeOwnedSessionState({
+      sessionId,
+      agentId: resolvedAgentId ?? activeAgentId,
+      runId,
+      state: retryDerived,
+      updatedAt: now(),
+    });
+    return await runOnce({
+      input: {
+        sessionId,
+        agentId: activeAgentId,
+        content,
+        ...answersOfAsks,
+        ...confinement,
+        ...(attachments !== undefined && { attachments }),
+        ...(override !== undefined && { override }),
+        ...(isForced === true ? { force: true } : {}),
+        ...(origin !== undefined && { origin }),
+        ...(turnTarget !== null && { mountTarget: turnTarget }),
+        ...(copyPath !== null && { resolveCopyPath: copyPath }),
+        ...(onStarted !== undefined && !progress.hasSpawned && { onStarted }),
+        ...(onWritingUserText !== undefined && !progress.hasSpawned && { onWritingUserText }),
+        ...(onSettled !== undefined && { onSettled }),
+        retry: {
+          attempt: (retry?.attempt ?? 0) + 1,
+          provider: retryProvider,
+          model: retryModel,
+          attachmentRefs,
+        },
+      },
+      lease,
+    });
+  };
   if (fallbackPlan != null) {
     await updateProviderRunStatus(tauriDatabase, runId, {
       kind: 'failed',
@@ -263,40 +301,21 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
         at: now(),
       });
     }
-    const retryState: TurnState = { kind: 'idle', lastActivityAt: now() };
-    const retryDerived = applyAgentTurnState(set, sessionId, activeAgentId, retryState, now());
-    await writeOwnedSessionState({
-      sessionId,
-      agentId: resolvedAgentId ?? activeAgentId,
-      runId,
-      state: retryDerived,
-      updatedAt: now(),
+    return await retryTurn({ provider: fallbackPlan.provider, model: fallbackPlan.model });
+  }
+  const isResumeFailure =
+    ctx.isLeadResume &&
+    retry === undefined &&
+    assistantText === '' &&
+    !cancelledBeforeFailure &&
+    !isAlreadySent;
+  if (isResumeFailure) {
+    await updateProviderRunStatus(tauriDatabase, runId, {
+      kind: 'failed',
+      finishedAt: now(),
+      error: rawMessage,
     });
-    return await runOnce({
-      input: {
-        sessionId,
-        agentId: activeAgentId,
-        content,
-        ...answersOfAsks,
-        ...confinement,
-        ...(attachments !== undefined && { attachments }),
-        ...(override !== undefined && { override }),
-        ...(isForced === true ? { force: true } : {}),
-        ...(origin !== undefined && { origin }),
-        ...(turnTarget !== null && { mountTarget: turnTarget }),
-        ...(copyPath !== null && { resolveCopyPath: copyPath }),
-        ...(onStarted !== undefined && !progress.hasSpawned && { onStarted }),
-        ...(onWritingUserText !== undefined && !progress.hasSpawned && { onWritingUserText }),
-        ...(onSettled !== undefined && { onSettled }),
-        retry: {
-          attempt: (retry?.attempt ?? 0) + 1,
-          provider: fallbackPlan.provider,
-          model: fallbackPlan.model,
-          attachmentRefs,
-        },
-      },
-      lease,
-    });
+    return await retryTurn({ provider, model: spawnModel });
   }
   if (failure.kind === 'usage_limit' && !cancelledBeforeFailure) {
     const resetLabel =

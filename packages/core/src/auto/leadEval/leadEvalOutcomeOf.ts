@@ -1,7 +1,5 @@
 import { parseAutoBlock, parseAutoPlanBlocks } from '../autoBlock';
 import { parseDelegateSpec } from '../delegateSpec';
-import { roleFitOf, roleNarrowerMessage } from '../roleFit';
-import { autoNeedRefusalOf } from '../roleTools';
 import { floorRefusalsOf, runMoveOf, type MoveDelegation } from '../runMoveOf';
 import type { AutoDelegationRole } from '../roles';
 import type { LeadEvalRunMove } from './leadEvalScenarios';
@@ -102,36 +100,13 @@ const lastBlockOutcomeOf = ({ reply }: LeadEvalOutcomeParams): LeadEvalOutcome =
       isRetry: child.retryOf !== null || child.revises !== null,
     })),
   });
-  const narrower = spec.children.flatMap((child) => {
-    if (child.role !== 'implementer' || child.retryOf !== null || child.revises !== null) {
-      return [];
-    }
-    if (child.roleReason !== null) {
-      return [];
-    }
-    const fit = roleFitOf({ title: child.title, task: child.task });
-    if (fit === null || fit === 'implementer') {
-      return [];
-    }
-    return [roleNarrowerMessage({ fit, chosen: 'implementer' })];
-  });
-  const lacking = spec.children.flatMap((child) => {
-    if (child.role === null || child.revises !== null) {
-      return [];
-    }
-    const refusal = autoNeedRefusalOf({
-      role: child.role,
-      texts: [child.task, child.doneWhen ?? '', child.expected ?? ''],
-    });
-    return refusal === null ? [] : [refusal];
-  });
   return {
     action: 'delegate',
     agentCount: spec.children.length,
     roles,
     hasPlan: roles.includes('planner'),
     move: runMoveOf({ delegations, generation: 0 }),
-    refusals: [...refusals.map((refusal) => refusal.message), ...narrower, ...lacking],
+    refusals: refusals.map((refusal) => refusal.message),
     isRefused: false,
   };
 };

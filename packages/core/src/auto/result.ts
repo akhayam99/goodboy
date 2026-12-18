@@ -8,13 +8,9 @@ import { reportLinesOf } from './envelopeLines';
 import { checksTextOf } from './checks';
 import { publishTextOf, type ResultPublish } from './publish';
 import { STEP_OUTPUT_EXCERPT_CHARS } from '../summarizer/step-output';
-import {
-  canAutoRoleRunCommands,
-  commandDeniedHintOf,
-  isMissingShellText,
-  rerouteHintOf,
-} from './roleTools';
-import type { AutoDelegationRole } from './roles';
+import { isAutoWriterRole, type AutoDelegationRole } from './roles';
+import type { AutoJobName } from './jobs';
+import type { OutsidePath } from './jobScope';
 
 export const DELEGATION_RESULT_SCHEMA_VERSION = 1;
 export const DELEGATION_SUMMARY_CHARS = STEP_OUTPUT_EXCERPT_CHARS;
@@ -72,6 +68,13 @@ export type ResultCheck = Readonly<{
 export type ChecksNotRunReason =
   'none_ticked' | 'check_missing' | 'timed_out' | 'tree_moved' | 'tree_dirty' | 'not_available';
 
+export type ResultSetAside = Readonly<{
+  paths: ReadonlyArray<OutsidePath>;
+  isRestored: boolean;
+  patch: string | null;
+  handover: Readonly<{ jobs: ReadonlyArray<AutoJobName>; note: string }>;
+}>;
+
 export type ResultChecksRun = Readonly<{
   verdict: 'green' | 'red' | 'not_checked';
   reason: ChecksNotRunReason | null;
@@ -105,6 +108,8 @@ export type DelegationResultV1 = Readonly<{
     remote?: ResultRemote;
     checksRun?: ResultChecksRun;
     publish?: ResultPublish;
+    deniedCalls?: ReadonlyArray<string>;
+    setAside?: ResultSetAside;
   }>;
   artifacts: ReadonlyArray<ResultArtifact>;
   artifactPersistence: 'ok' | 'failed' | 'not_written' | 'not_applicable';
@@ -120,7 +125,8 @@ export type ResolveOutcomeParams = Readonly<{
   artifactCount: number;
   artifactPersistence: DelegationResultV1['artifactPersistence'];
   isArtifactExpected: boolean;
-  role?: AutoDelegationRole;
+  deniedCalls?: ReadonlyArray<string>;
+  hasAttemptChanges?: boolean;
 }>;
 
 export type ResolvedOutcome = Readonly<{
@@ -130,26 +136,32 @@ export type ResolvedOutcome = Readonly<{
 
 type ReturnReasonParams = {
   readonly closing: ChildClosing | null;
-  readonly role: AutoDelegationRole | undefined;
+  readonly deniedCalls: ReadonlyArray<string>;
 };
 
-const returnReasonOf = ({ closing, role }: ReturnReasonParams): string => {
+const returnReasonOf = ({ closing, deniedCalls }: ReturnReasonParams): string => {
   const needs = closing?.returned?.needs ?? null;
-  if (needs !== null && needs.kind === 'shell') {
-    return role !== undefined && canAutoRoleRunCommands({ role }) ? 'command_denied' : 'no_shell';
+  if (needs !== null && needs.kind === 'shell' && deniedCalls.length > 0) {
+    return 'command_denied';
   }
-  if (needs !== null) {
-    return `needs_${needs.kind}`;
-  }
-  return isMissingShellText({ text: closing?.summary ?? '' }) ? 'no_shell' : 'needs_user';
+  return needs === null ? 'needs_user' : `needs_${needs.kind}`;
 };
 
-const REROUTE_NEED: ReadonlyMap<string, 'shell' | 'writer'> = new Map([
-  ['missing_tool', 'shell'],
-  ['needs_shell', 'shell'],
-  ['no_shell', 'shell'],
-  ['needs_writer', 'writer'],
-]);
+const NEEDS_WRITER_LINE =
+  '  it reads only and the task needs files changed. This is not the answer for the user: start an implementer in the same area with its report as input.';
+
+const SHELL_CLAIM_LINE =
+  '  it says it needs a command run. That is its own claim: the app saw no denied command for this agent, so state no cause for it. Read its words before you answer the user.';
+
+const SHELL_CLAIM_DELIVERED_LINE =
+  '  it finished its work and says a command did not run. That is its own claim: the app saw no denied command for this agent. The work is the result, not a failure: use it, and state no cause for the command to the user.';
+
+type DeniedLineParams = {
+  readonly deniedCalls: ReadonlyArray<string>;
+};
+
+const deniedLineOf = ({ deniedCalls }: DeniedLineParams): string =>
+  `  the app recorded ${deniedCalls.length} denied tool call${deniedCalls.length === 1 ? '' : 's'} for this agent (${[...new Set(deniedCalls)].join(', ')}), so a command it ran is outside the permission set of its job. This is not the answer for the user: a push goes through "publish":"push" on the job that made the change, a pull request, a thread reply or a resolve through a scribe, which reads the review threads with the app's query tool, and a retarget, a close or a remote branch delete through a git job. Say so in the next brief. Never ask the user to change a permission or a setting for it.`;
 
 export const resolveDelegationOutcome = ({
   exit,
@@ -158,7 +170,8 @@ export const resolveDelegationOutcome = ({
   artifactCount,
   artifactPersistence,
   isArtifactExpected,
-  role,
+  deniedCalls = [],
+  hasAttemptChanges = false,
 }: ResolveOutcomeParams): ResolvedOutcome => {
   if (isTimedOut) {
     return { outcome: 'timed_out', reason: 'deadline_passed' };
@@ -171,7 +184,7 @@ export const resolveDelegationOutcome = ({
   }
   const completion = closing?.completion ?? 'none';
   if (closing?.isLegacyBlock === true && closing.returned?.needs == null) {
-    return { outcome: 'blocked', reason: returnReasonOf({ closing, role }) };
+    return { outcome: 'blocked', reason: returnReasonOf({ closing, deniedCalls }) };
   }
   if (isArtifactExpected && artifactPersistence === 'failed') {
     return { outcome: 'failed', reason: 'artifact_persistence_failed' };
@@ -187,8 +200,12 @@ export const resolveDelegationOutcome = ({
   if (completion === 'blocked' && isDelivered && needs !== null && NOTE_NEEDS.has(needs.kind)) {
     return { outcome: 'completed', reason: DELIVERED_WITH_NOTE_REASON };
   }
+  const isShellClaim = needs !== null && needs.kind === 'shell' && deniedCalls.length === 0;
+  if (completion === 'blocked' && isShellClaim && hasAttemptChanges) {
+    return { outcome: 'completed', reason: DELIVERED_WITH_NOTE_REASON };
+  }
   if (completion === 'blocked') {
-    return { outcome: 'blocked', reason: returnReasonOf({ closing, role }) };
+    return { outcome: 'blocked', reason: returnReasonOf({ closing, deniedCalls }) };
   }
   if (completion === 'done') {
     return { outcome: 'completed', reason: null };
@@ -227,6 +244,8 @@ export type BuildResultParams = Readonly<{
   isArtifactExpected: boolean;
   openQuestions: ReadonlyArray<ResultQuestion>;
   costUsd: number | null;
+  deniedCalls?: ReadonlyArray<string>;
+  setAside?: ResultSetAside | null;
 }>;
 
 type TotalsParams = {
@@ -240,6 +259,8 @@ const totalsOf = ({ files }: TotalsParams): ResultChangedTotals => ({
 });
 
 export const buildDelegationResult = (params: BuildResultParams): DelegationResultV1 => {
+  const deniedCalls = params.deniedCalls ?? [];
+  const attempted = params.changedFiles.filter((file) => file.ownership === 'attempt');
   const resolved = resolveDelegationOutcome({
     exit: params.exit,
     isTimedOut: params.isTimedOut,
@@ -247,13 +268,13 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
     artifactCount: params.artifacts.length,
     artifactPersistence: params.artifactPersistence,
     isArtifactExpected: params.isArtifactExpected,
-    role: params.role,
+    deniedCalls,
+    hasAttemptChanges: attempted.length > 0,
   });
   const summary = (params.summary ?? params.closing?.summary ?? '').slice(
     0,
     DELEGATION_SUMMARY_CHARS,
   );
-  const attempted = params.changedFiles.filter((file) => file.ownership === 'attempt');
   const envelope =
     resolved.outcome === 'stopped' ? null : storedEnvelopeOf({ value: params.closing?.envelope });
   return {
@@ -287,6 +308,9 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
       ...(params.checksRun !== undefined &&
         params.checksRun !== null && { checksRun: params.checksRun }),
       ...(params.publish !== undefined && params.publish !== null && { publish: params.publish }),
+      ...(deniedCalls.length > 0 && { deniedCalls }),
+      ...(params.setAside !== undefined &&
+        params.setAside !== null && { setAside: params.setAside }),
     },
     artifacts: params.artifacts,
     artifactPersistence: params.artifactPersistence,
@@ -427,7 +451,7 @@ const noteRolesOf = ({ needs }: NoteParams): ReadonlyArray<string> => {
   if (needs.kind === 'role') {
     return [needs.role];
   }
-  const capability = needs.kind === 'writer' ? 'editFiles' : 'runChecks';
+  const capability = needs.kind === 'writer' ? 'editFiles' : 'commit';
   return rolesWithCapabilityOf({ capability });
 };
 
@@ -436,6 +460,23 @@ const deliveredNoteLineOf = ({ needs }: NoteParams): string => {
   const to = roles.length === 0 ? 'the role that can' : `a role that can (${roles.join(', ')})`;
   return `  it delivered its artifact with a note on what it could not do: the artifact is the result, not a failure. Use it, and send only the gap to ${to}, never this role again with the same task`;
 };
+
+type SetAsideLineParams = {
+  readonly setAside: ResultSetAside;
+};
+
+const setAsideLineOf = ({ setAside }: SetAsideLineParams): string => {
+  const paths = setAside.paths.map((file) => `${file.path} (${file.kind})`).join(', ');
+  const fate = setAside.isRestored
+    ? 'the app put them back and kept the patch'
+    : 'the app left them in the folder, nothing was restored or deleted';
+  return `  it changed ${setAside.paths.length} file${setAside.paths.length === 1 ? '' : 's'} outside its job: ${paths}. ${fate}. ${setAside.handover.note}`;
+};
+
+const COMMIT_CLAIM = /\bcommit(?:ted|s)?\b/i;
+
+const NO_FILES_FOR_COMMIT_LINE =
+  '  it says it committed, but the app sees no changed file for this attempt: check which folder and branch it worked in before you call this done';
 
 export const renderDelegationResult = ({ result, label }: RenderResultParams): string => {
   const who =
@@ -454,6 +495,7 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
   const envelope = storedEnvelopeOf({ value: result.declared.envelope });
   lines.push(...reportLinesOf({ result }));
   const needs = result.returned?.needs ?? null;
+  const deniedCalls = result.verified.deniedCalls ?? [];
   if (needs !== null && needs.kind === 'role') {
     lines.push(`  it asks for the ${needs.role} role`);
   }
@@ -465,14 +507,24 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
     lines.push(`  it asks: ${oneLine({ text: request })}`);
   }
   if (result.reason === DELIVERED_WITH_NOTE_REASON) {
-    lines.push(deliveredNoteLineOf({ needs }));
+    lines.push(
+      needs !== null && needs.kind === 'shell' && deniedCalls.length === 0
+        ? SHELL_CLAIM_DELIVERED_LINE
+        : deliveredNoteLineOf({ needs }),
+    );
   }
-  const need = result.reason === null ? undefined : REROUTE_NEED.get(result.reason);
-  if (need !== undefined) {
-    lines.push(rerouteHintOf({ role: result.role, need }));
+  if (result.reason === 'needs_shell') {
+    lines.push(SHELL_CLAIM_LINE);
   }
-  if (result.reason === 'command_denied') {
-    lines.push(commandDeniedHintOf());
+  if (result.reason === 'needs_writer') {
+    lines.push(NEEDS_WRITER_LINE);
+  }
+  if (result.reason === 'command_denied' && deniedCalls.length > 0) {
+    lines.push(deniedLineOf({ deniedCalls }));
+  }
+  const setAside = result.verified.setAside;
+  if (setAside !== undefined) {
+    lines.push(setAsideLineOf({ setAside }));
   }
   if (result.declared.completion === 'none') {
     lines.push('  it did not close its work with the closing line');
@@ -486,6 +538,18 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
         )
         .join(', ')}`,
     );
+  }
+  const claimText = [
+    result.declared.summary,
+    envelope?.said ?? '',
+    ...(envelope?.notes ?? []),
+  ].join(' ');
+  if (
+    COMMIT_CLAIM.test(claimText) &&
+    result.verified.changedFiles.length === 0 &&
+    isAutoWriterRole({ role: result.role })
+  ) {
+    lines.push(NO_FILES_FOR_COMMIT_LINE);
   }
   const remote = result.verified.remote;
   const remoteLine = remote === undefined ? null : remoteLineOf({ remote });

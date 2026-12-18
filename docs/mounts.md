@@ -45,11 +45,18 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
   gets `<prefix>/<slug>`. The task id only enters when the session starts from a
   task: a task linked later never renames the branch. The prefix may hold `/`
   (`team/ak`); the worktree folder stays flat because `/` becomes `-`.
-- The `{slug}` keeps 2 to 5 meaningful words of the goal (`goalBranchSlug`,
+- The branch starts with a change type, `<prefix>/<type>-...`: `fix`, `feat`,
+  `chore`, `refactor`, `docs` or `test`, read from the words of the goal
+  (`branchTypeOf`, a bug word such as "crash", "errore" or "perde" gives `fix`,
+  no match gives `feat`). With a task and the default template the key follows
+  the type (`ak/fix-acme-142-questionnaire-lost`); `sessionBranchNaming` joins
+  both into one slug. A custom template keeps its own `{task-id}` placement and
+  gets `<type>-<words>` as `{slug}`. Existing branches are never renamed.
+- The words keep 2 to 5 meaningful words of the goal (`goalBranchSlug`,
   read by `sessionBranchNaming`): English and Italian filler is dropped
-  ("devo fare la", "I need to", "please"), accents fold, a ticket id such as
-  `HBL-412` comes first, and the slug stops at 40 characters on a word
-  boundary. A goal with no meaningful word falls back to the plain slug. The
+  ("devo fare la", "I need to", "please"), accents fold, and the whole slug,
+  type and key included, stops at 40 characters on a word boundary. A goal
+  with no meaningful word falls back to the plain slug. The
   title written later never renames the branch: it lands during the first turn,
   and a switch then would bump the mount revision under running agents.
 - The default branch name is always English, whatever language the goal is in.
@@ -156,6 +163,8 @@ A new worktree is a clean checkout, so it lacks what git ignores: the `.env`, th
 When a session cuts a worktree for a project (`createProjectMount`, `forkMount`; reattaching a removed one carries nothing), `prepareNewWorktree` runs `worktree_carry_into` with exactly the ticked paths and never for a reused worktree. The command only works on a registered worktree of that repository that is not the main checkout, and each path obeys these rules (`worktree/carry.rs`): git must ignore it; a file or folder already there is never overwritten or merged into; a link is never followed; a path that is absolute, climbs with `..` or enters `.git` or `.goodboy` is refused; a file over 5 MiB, a dependency folder, and a folder holding a dependency folder, more than 500 files or more than 10 MiB are never byte copied and are left to the setup step; inside a ticked folder, files with a secret name stay behind unless their own path is ticked. Each path comes back `copied` or `skipped` with its reason, and a failure never fails the mount.
 
 The result is saved as `worktree.setup-offer.<mount-id>` and shows at the top of the Branch page, beside the stale dependencies notice (`WorktreeSetupOffer` in `features/worktree`, placed by `BranchSetupOffer`): **Worktree payments-api/retry-webhook is ready.** with what was copied and **Setup proposed: pnpm install.**, then **Run** and **Not now**. Nothing runs until **Run**; it starts the command as the script `setup:<mount-id>` in the worktree (`runDiscoveredScript`), reads **Running pnpm install...** while it works, says nothing once it exits 0 (the offer is saved as done and a finished line shows nowhere), and offers **Retry** with the last line of the error when it does not. An offer that is still waiting closes for good once an agent has worked in that folder (`hasAgentWorked` in `WorktreeSetupOffer`, read from the session's agents by mount id): the folder is in use, so the proposal is moot. The component saves the offer as done on that first sight, so deleting the agent never brings it back. Other places that draw the same offer each close the same way; there is still one copy per surface, not one shared row.
+
+A mount an agent asked for is ready before that agent starts. `mountAutoProject` (the Lead's delegation) and the agent's own mount request (`projectMaterializeBridge`) call `ensureProjectMounted` with `isReadyForAgent`, and `ensureProjectMounted` then waits for `prepareNewWorktree` to finish, after the repository lock and the session lock are released, so a slow install never holds another mount operation of the repository: it carries the ticked paths, runs the setup command (the saved one, else the lockfile proposal, so `pnpm install` and its kin read the lockfile and run the repository's `prepare` script, which turns the git hooks on) as the script `setup:<mount-id>`, and saves the offer as done when it exits 0. Nothing is copied from the main checkout beyond the ticked paths, and a `.env` never travels on an agent's word. A repository with no lockfile and no saved setup runs nothing. A mount opened by hand keeps the offer and waits for **Run**. When the setup fails or takes longer than ten minutes (the app then stops the script), the offer stays open, the mount still opens, and one line (`setupFailureLineOf`) is kept in `mountSetupFacts` under the mount id. Every kickoff for an agent in that mount carries it as a fact (`PickableMount.setupFact`), so the agent knows to install itself, and the job brief's dependencies rule lets it do so even when its task says not to (`AUTO_DEPENDENCIES_RULE`).
 
 ## The first lap and the bootstrap move
 
@@ -532,7 +541,8 @@ turn already carries `GOODBOY_WORKSPACE_ID`, `GOODBOY_SESSION_ID`,
   (`attachable_source`).
   The answer asks for a new turn: the current one stops, and Goodboy queues
   one continuation turn bound to the new mount, told that uncommitted source
-  files are absent so it cherry-picks what it needs.
+  files are absent so it cherry-picks what it needs. A Lead child with no open
+  attempt gets none, and the fork is refused while a Lead tree of the session is live.
 - **Switch moves one line of work.** The mount keeps its id and path, and
   request links on the previous branch stay as history. `mount activate`
   changes only the mount the next turn uses; a running or queued git or

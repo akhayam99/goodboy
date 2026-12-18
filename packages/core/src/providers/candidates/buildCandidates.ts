@@ -1,6 +1,4 @@
 import { PROVIDER_IDS, type ProviderId, type RoleModelPreference } from '@goodboy/types';
-import { autoChildProviders, isAutoOwnProvider } from '../../auto/providers';
-import { parseAutoDelegationRole } from '../../auto/roles';
 import { normalizeAgentRole } from '../../roles';
 import type { AutoContext, AutoSlot } from '../autoRouting/autoTypes';
 import { RUNGS, type Rung } from '../autoRouting/effortLadder';
@@ -43,13 +41,6 @@ type IsInParams = {
 
 const isIn = ({ list, provider }: IsInParams): boolean => list != null && list.includes(provider);
 
-const roleProviders = ({
-  need,
-}: Pick<ProviderParams, 'need'>): ReadonlyArray<ProviderId> | null => {
-  const role = parseAutoDelegationRole({ role: need.role });
-  return need.scope === 'helper' && role !== null ? autoChildProviders({ role }) : null;
-};
-
 const standingCause = ({ provider, inputs, need }: ProviderParams): CandidateCause | null => {
   const standing = providerStanding({ provider, context: inputs });
   if (standing === 'not-connected' || standing === 'off' || standing === 'at-limit') {
@@ -70,11 +61,7 @@ const standingCause = ({ provider, inputs, need }: ProviderParams): CandidateCau
   if (isIn({ list: need.failedStarts, provider })) {
     return 'failed-start';
   }
-  if (need.scope === 'helper' && !isAutoOwnProvider({ provider })) {
-    return 'not-for-helpers';
-  }
-  const allowed = roleProviders({ need });
-  return allowed !== null && !allowed.includes(provider) ? 'writer' : null;
+  return null;
 };
 
 type CausesParams = {

@@ -1,16 +1,12 @@
 import {
   AUTO_BRIEF_VERSION,
   AUTO_DELEGATION_DEADLINE_MINUTES,
-  autoNeedRefusalOf,
   composeBranchFacts,
   composeBriefDecisions,
   composeDelegationKickoff,
   delegationDepthOf,
-  roleFitOf,
-  roleNarrowerMessage,
   sameBriefRelaunchRefusalOf,
   substepLinkOf,
-  type AutoDelegationRole,
   type AdmissionSubstep,
   type DelegateChildSpec,
   type PickableMount,
@@ -82,14 +78,6 @@ const retryNoteOf = ({ retry, hasInstructions }: RetryNoteParams): string => {
   return `${ended} Its work is still in this worktree: the commits and the changed files stay. Look at what is already done, keep it, and continue from where it stopped until the task below is done. Do not start over.`;
 };
 
-type AutoWordsParams = {
-  readonly child: DelegateChildSpec;
-  readonly continueWith: AutoContinue | null;
-};
-
-const autoWordsOf = ({ child, continueWith }: AutoWordsParams): string =>
-  continueWith === null || continueWith.from === 'user' ? child.task : continueWith.text;
-
 type BriefVersionParams = {
   readonly retry: AutoDelegation | null;
 };
@@ -104,28 +92,6 @@ const briefVersionOf = ({ retry }: BriefVersionParams): number | null => {
 
 const isResolved = (value: ReviseTarget | ResolvedDelegateChild): value is ResolvedDelegateChild =>
   'kind' in value;
-
-type NarrowerFitParams = {
-  readonly role: AutoDelegationRole;
-  readonly child: DelegateChildSpec;
-  readonly revise: ReviseTarget | null;
-  readonly retry: AutoDelegation | null;
-  readonly continueWith: AutoContinue | null;
-};
-
-const narrowerFitOf = ({
-  role,
-  child,
-  revise,
-  retry,
-  continueWith,
-}: NarrowerFitParams): AutoDelegationRole | null => {
-  if (role !== 'implementer' || revise !== null || retry !== null || continueWith !== null) {
-    return null;
-  }
-  const fit = roleFitOf({ title: child.title, task: child.task });
-  return fit === role ? null : fit;
-};
 
 export const resolveDelegateChild = async ({
   ctx,
@@ -153,14 +119,6 @@ export const resolveDelegateChild = async ({
       slot,
       code: 'spec_invalid',
       message: '"role" is missing. Set "role" to a role you can hand work to.',
-    });
-  }
-  if (role === 'rewriter') {
-    return refuse({
-      slot,
-      code: 'spec_invalid',
-      message:
-        'a History rewriter only runs from the History flow of the branch, in a copy that flow prepares, so you cannot start one. Nothing was started. Use an implementer with "publish":{"mode":"force"} for the rewrite: it rewrites the commits on the branch, the tree is checked, a backup is kept and the user is asked to confirm the force push. Each rewritten commit is not checked.',
     });
   }
   const withoutFacts =
@@ -195,10 +153,6 @@ export const resolveDelegateChild = async ({
     child.forQuestion === null || parent === null
       ? null
       : { parentDelegationId: parent.id, questionId: child.forQuestion };
-  const fit = narrowerFitOf({ role, child, revise, retry, continueWith });
-  if (fit !== null && child.roleReason === null && !child.isUserAsked) {
-    notes.push(`child ${slot + 1}: ${roleNarrowerMessage({ fit, chosen: role })}`);
-  }
   const userText =
     child.isUserAsked || child.model !== null ? await latestUserTextOf({ ctx, tree }) : null;
   const isModelNamed = isModelNamedByUser({ child, userText });
@@ -228,18 +182,6 @@ export const resolveDelegateChild = async ({
     if (review !== null) {
       notes.push(`child ${slot + 1}: ${review}`);
     }
-  }
-  const needRefusal =
-    revise === null
-      ? autoNeedRefusalOf({
-          role,
-          texts: [autoWordsOf({ child, continueWith }), child.doneWhen ?? '', child.expected ?? ''],
-        })
-      : null;
-  if (needRefusal !== null) {
-    notes.push(
-      `child ${slot + 1}: ${needRefusal} It was started with the tools of the ${role} role; if it cannot do the part that needs them it will say so.`,
-    );
   }
   const step = await stepOfChild({
     ctx,
@@ -369,6 +311,12 @@ export const resolveDelegateChild = async ({
     revise === null
       ? (retry?.childAgentId ?? brandId<AgentId>({ value: ctx.ports.newId() }))
       : revise.agentId;
+  const factsText = [
+    gathered === null ? null : composeBranchFacts({ facts: gathered.facts }),
+    mount.setupFact ?? null,
+  ]
+    .filter((line): line is string => line !== null)
+    .join('\n\n');
   const kickoff = composeDelegationKickoff({
     role,
     childAgentId,
@@ -378,7 +326,7 @@ export const resolveDelegateChild = async ({
     inputs: inputs.bodies,
     revise: revise === null ? null : revise.revise,
     mountLabel: mountLabelOf({ mount }),
-    facts: gathered === null ? null : composeBranchFacts({ facts: gathered.facts }),
+    facts: factsText === '' ? null : factsText,
     decisions,
     retryNote:
       retry === null ? null : retryNoteOf({ retry, hasInstructions: continueWith !== null }),
@@ -403,14 +351,6 @@ export const resolveDelegateChild = async ({
         reason: child.reason,
         ...(child.taskType !== null && { taskType: child.taskType }),
         ...(child.difficulty !== null && { difficulty: child.difficulty }),
-        ...(fit !== null &&
-          child.roleReason !== null && { roleFit: fit, roleReason: child.roleReason }),
-        ...(retry !== null &&
-          retry.request['roleFit'] !== undefined &&
-          retry.request['roleReason'] !== undefined && {
-            roleFit: retry.request['roleFit'],
-            roleReason: retry.request['roleReason'],
-          }),
         ...(child.shouldConfirm && { confirm: true }),
         ...(namedModel !== null && { namedModel }),
         ...(stepNumber !== null && { step: stepNumber }),

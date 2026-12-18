@@ -149,7 +149,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     },
   });
   const resumeSessionId =
-    earlyAgentKind !== 'auto' &&
+    (earlyAgentKind !== 'auto' || ctx.isLeadResume) &&
     origin !== 'mount-continuation' &&
     agentRowEarly?.providerSessionProviderId === provider
       ? agentRowEarly.providerSessionId

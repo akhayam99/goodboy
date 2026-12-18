@@ -146,7 +146,7 @@ export const gRefusal = ({
   runId,
   readBy = null,
   action = 'delegate',
-  code = 'role_lacks_shell',
+  code = 'same_brief_relaunch',
   roles = ['tester'],
 }: RefusalParams): AutoRefusal => ({
   rowId: id,
