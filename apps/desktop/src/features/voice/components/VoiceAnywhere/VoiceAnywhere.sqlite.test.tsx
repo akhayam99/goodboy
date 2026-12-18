@@ -61,6 +61,7 @@ beforeEach(async () => {
   resetTheme();
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
+    voice_engine_warm: () => undefined,
     voice_capture_stop: () => null,
     voice_capture_cancel: () => null,
   });
@@ -156,6 +157,11 @@ const keyOn = ({ target, key }: KeyParams): void => {
 const searchName = () => `${NAMES.searchOrRun} (${shortcutGlyphs('palette.open')})`;
 
 describe('voice from any page', () => {
+  it('asks the speech engine to warm up once when the bridge mounts', async () => {
+    renderBar();
+    await waitFor(() => expect(callsTo({ command: 'voice_engine_warm' })).toHaveLength(1));
+  });
+
   it('turns Search or run into the listening pill while held, stays on the page, and reads Working on release', async () => {
     renderBar();
     press();

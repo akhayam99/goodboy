@@ -151,6 +151,7 @@ beforeEach(async () => {
     voice_capture_start: () => ({ captureId: CAPTURE }),
     voice_capture_stop: () => null,
     voice_capture_cancel: () => null,
+    voice_engine_warm: () => undefined,
   });
 });
 

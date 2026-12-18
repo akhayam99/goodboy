@@ -1,12 +1,14 @@
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
 
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
 const CHUNK_BYTES: usize = 64 * 1024;
 const PART_SUFFIX: &str = ".part";
+const STAMP_SUFFIX: &str = ".verified";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ModelSpec {
@@ -108,14 +110,38 @@ fn length_of(path: &Path) -> u64 {
     fs::metadata(path).map_or(0, |metadata| metadata.len())
 }
 
+fn stamp_path(dir: &Path, spec: &ModelSpec) -> PathBuf {
+    dir.join(format!("{}{STAMP_SUFFIX}", spec.file_name))
+}
+
+fn stamp_of(path: &Path, spec: &ModelSpec) -> Option<String> {
+    let metadata = fs::metadata(path).ok()?;
+    let modified = metadata.modified().ok()?.duration_since(UNIX_EPOCH).ok()?;
+    Some(format!(
+        "{} {} {}",
+        spec.sha256.to_ascii_lowercase(),
+        metadata.len(),
+        modified.as_nanos()
+    ))
+}
+
 pub(crate) fn verify(dir: &Path, spec: &ModelSpec) -> Result<(), DownloadError> {
     checked_name(spec)?;
     let path = final_path(dir, spec);
     if length_of(&path) != spec.size_bytes {
         return Err(DownloadError::SizeMismatch);
     }
+    let stamp = stamp_of(&path, spec);
+    let recorded = fs::read_to_string(stamp_path(dir, spec)).ok();
+    if stamp.is_some() && recorded.as_deref().map(str::trim) == stamp.as_deref() {
+        return Ok(());
+    }
     if !digest_of(&path)?.eq_ignore_ascii_case(&spec.sha256) {
+        discard(&stamp_path(dir, spec));
         return Err(DownloadError::ChecksumMismatch);
+    }
+    if let Some(stamp) = stamp {
+        let _ = fs::write(stamp_path(dir, spec), stamp);
     }
     Ok(())
 }

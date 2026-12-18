@@ -532,7 +532,7 @@ fn a_partial_skips_the_engine_until_new_audio_arrives() {
 }
 
 #[test]
-fn an_auto_partial_uses_the_language_the_last_phrase_was_heard_in() {
+fn an_auto_partial_stays_auto_so_the_engine_prior_picks_the_language() {
     let rig = rig();
     let first = begin_auto(&rig, Vec::new());
     rig.mic.say(1.0);
@@ -542,14 +542,11 @@ fn an_auto_partial_uses_the_language_the_last_phrase_was_heard_in() {
     rig.mic.say(1.0);
     assert!(rig.captures.partial(&second));
     let requests = rig.speech.requests.lock().unwrap();
-    let partial_languages: Vec<&str> = requests
-        .iter()
-        .filter(|request| request.is_partial)
-        .map(|request| request.language.as_str())
-        .collect();
-    assert_eq!(partial_languages, vec!["en", "it"]);
-    let final_request = requests.iter().find(|request| !request.is_partial).unwrap();
-    assert_eq!(final_request.language, "auto");
+    assert!(requests.iter().all(|request| request.language == "auto"));
+    assert_eq!(
+        requests.iter().filter(|request| request.is_partial).count(),
+        2
+    );
 }
 
 #[test]

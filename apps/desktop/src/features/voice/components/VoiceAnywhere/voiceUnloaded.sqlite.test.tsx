@@ -99,6 +99,7 @@ beforeEach(async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
+    voice_engine_warm: () => undefined,
     voice_capture_stop: () => null,
     voice_capture_cancel: () => null,
   });

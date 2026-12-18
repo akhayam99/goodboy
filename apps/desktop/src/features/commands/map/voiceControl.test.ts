@@ -94,6 +94,43 @@ describe('the control lane', () => {
     expect(deleteTask).toHaveBeenCalledWith(second.id);
   });
 
+  it('ctl-01b a yes heard as C runs the step that waits', async () => {
+    const deleteTask = vi.fn(async () => undefined);
+    store.setState({ deleteTask });
+    const ports = portsOf({
+      plans: { 'delete it': [{ commandId: 'session.delete', args: { session: second.id } }] },
+    });
+    await say({ text: 'delete it', ports });
+
+    await say({ text: 'C,', ports });
+
+    expect(deleteTask).toHaveBeenCalledWith(second.id);
+  });
+
+  it('ctl-08b a cancel heard as Annul cancels the plan that waits', async () => {
+    const deleteTask = vi.fn(async () => undefined);
+    store.setState({ deleteTask });
+    const ports = portsOf({
+      plans: { 'delete it': [{ commandId: 'session.delete', args: { session: second.id } }] },
+    });
+    await say({ text: 'delete it', ports });
+
+    await say({ text: 'Annul', ports });
+
+    expect(store.getState().voicePlan?.status).toBe('cancelled');
+    expect(deleteTask).not.toHaveBeenCalled();
+  });
+
+  it('ctl-01c a lone C with nothing waiting is not a yes', async () => {
+    const deleteTask = vi.fn(async () => undefined);
+    store.setState({ deleteTask });
+    const ports = portsOf({});
+    await say({ text: 'C,', ports });
+
+    expect(deleteTask).not.toHaveBeenCalled();
+    expect(store.getState().voicePlan?.status).not.toBe('done');
+  });
+
   it('ctl-08 never mind cancels the plan that waits and nothing runs', async () => {
     const deleteTask = vi.fn(async () => undefined);
     store.setState({ deleteTask });

@@ -454,6 +454,7 @@ pub fn run() {
             transcribe::commands::transcribe_set_language,
             voice::commands::voice_capture_start,
             voice::commands::voice_capture_stop,
+            voice::commands::voice_engine_warm,
             voice::commands::voice_capture_cancel,
             voice::commands::voice_mic_permission,
             editor::detect_editors,

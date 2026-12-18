@@ -4,6 +4,7 @@ use crate::command::{answer_command, CommandAnswer, CommandJob};
 use crate::echo::EchoGate;
 use crate::guard::{Guard, NO_SPEECH_LIMIT};
 use crate::language_lock::{LanguageLock, Observation};
+use crate::prior::Prior;
 use crate::protocol::{Channel, Utterance};
 use crate::vad::{frame_levels, speech_spans, Span, SAMPLE_RATE};
 
@@ -91,7 +92,7 @@ pub struct Pipeline<D: Decoder> {
     guard: Guard,
     listeners: HashMap<Channel, Listener>,
     last_start: HashMap<Channel, u64>,
-    command_hint: Option<String>,
+    command_prior: Prior,
 }
 
 impl<D: Decoder> Pipeline<D> {
@@ -102,12 +103,12 @@ impl<D: Decoder> Pipeline<D> {
             guard: Guard::default(),
             listeners: HashMap::new(),
             last_start: HashMap::new(),
-            command_hint: None,
+            command_prior: Prior::default(),
         }
     }
 
     pub fn run_command(&mut self, job: &CommandJob) -> Result<CommandAnswer, String> {
-        answer_command(&mut self.decoder, &mut self.command_hint, job)
+        answer_command(&mut self.decoder, &mut self.command_prior, job)
     }
 
     fn begin_if_new_meeting(&mut self, channel: Channel, start_ms: u64) {

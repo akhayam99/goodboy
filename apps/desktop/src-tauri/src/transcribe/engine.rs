@@ -154,6 +154,13 @@ impl WhisperEngine {
         }
     }
 
+    pub(crate) fn warm(&self) {
+        if !self.is_ready() {
+            return;
+        }
+        let _ = self.on_helper(|_| Ok::<(), LinkError>(()));
+    }
+
     pub(crate) fn set_language(&self, language: &str) {
         *lock(&self.language) = language.to_string();
     }
