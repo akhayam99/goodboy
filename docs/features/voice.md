@@ -23,6 +23,18 @@ Hold **⌥ Space** anywhere in the app. Goodboy listens while you hold. Let go t
 - While the speech model downloads, the mic waits, the page shows the percent done, and typing works.
 - The sound never leaves your Mac and is never saved.
 
+### Dictate into a field
+
+Put the cursor in a text field and hold **⌥ Space**. Goodboy writes what you say into that field, at the cursor. It does not run a command and it sends nothing. Only your own Enter sends, as when you type.
+
+- Dictation works in the message and answer boxes of agents and the Lead. It also works in the Ask boxes, the workspace chat, the Voice box and Search or run.
+- The pill reads **Dictating** and the field name. The last two words wait in the pill until Goodboy is sure of them. The card never opens.
+- Let go and the final text stays in the field. The cursor sits after it and the focus never leaves the field.
+- Esc while you hold takes out what this hold wrote and nothing else.
+- Say the punctuation. "punto", "virgola", "a capo" and "punto interrogativo" write `.`, `,`, a new line and `?`. In English say "period", "comma", "new line" and "question mark". A word turns into a mark only at the end of the text or before a joining word such as "poi" or "then". In "il punto di accesso" it stays a word.
+- Goodboy drops a leading "ehm", "cioè", "uhm" or "so". In the middle of a sentence they stay.
+- Dictation never joins **Earlier**. If you hold with the cursor anywhere else, Goodboy runs a command as before.
+
 ### From any page
 
 You stay where you are. Hold **⌥ Space** on any page and **Search or run** in the top bar becomes the listening pill, with your words as you speak. Let go and it reads Working.
@@ -121,6 +133,10 @@ This part is for contributors and agents who change the feature.
 
 - Page: `VoiceStudio` and `VoicePage` in `apps/desktop/src/features/voice/components/`, a `column` page named `voice` in `packages/ui/src/frameGeometry.ts`. The place is `voice` in `DESTINATIONS`, its `home` is `palette`, so `RAIL_ORDER` leaves it out and no column door draws it. The Go menu row is `menu.voice`, and `CHORD_PLACE_ORDER` leaves it without a ⌃ chord.
 - One controller: `VoiceControlBridge` in `ShellBridges` mounts `useVoiceControl` once. It loads the history and the `voice.language` setting (`loadVoiceLanguage`), and registers the `voice.talk` hold through `useVoiceTalkKey`. A press calls `voiceListen`, with `isFloating` set when the Voice page is not open. While listening, an escape layer aborts the hold. On window focus while blocked, `recheckMicPermission` asks `voice_mic_permission`. It listens to `voice-transcript`, `voice-mic-state` and `voice-level` (at most every 100 ms) on its own window (`listenVoiceEvents`) and hands each transcript to `hearTranscript`. Faults map through `voiceFaultOf`. The mic button shares the same hold through `voiceTalkPort`.
+- Dictation fields: a field opts in with `useDictationField`. It registers the value and the setter in `dictationFields` and puts `data-dictation-target` and `data-dictation-id` on the element. `PromptField` and `AgentComposer` take a `dictationTarget` prop. The names live in `DICTATION_TARGETS`.
+- Dictation hold: `useVoiceTalkKey` asks `dictationTargetOf` for the active element. A hit calls `beginDictation`, which keeps the text around the caret in `dictationHoldPort` and calls `voiceDictateStart`. A miss calls `voiceListen`. `pillViewOf` shows the `dictating` kind.
+- Dictation words: `hearTranscript` sends every transcript to `hearDictation` while `voiceDictation` is set. `dictationTextOf` cleans the text and `dictationSplitOf` keeps the last two words apart. `applyDictation` writes through the field's own setter and puts the caret back.
+- Dictation end: `cancelDictation` runs on Esc and on a fault. It calls `restoreDictation`, which undoes the text only while the field still holds what this hold wrote. Dictation never calls `submitUtterance` and never writes the history. Tests: `voiceDictation.sqlite.test.tsx`, the `voice-dictate` scene.
 - Words in: partials land in `voiceHearPartial` with the last two words apart. A final goes to `submitUtterance` with `source: 'voice'`; the box sends `source: 'typed'`. The vocabulary sent to the speech helper comes from `vocabularyOf`.
 - Tools: the registry of look, do, ask and say tools is in `packages/core/src/voice/tools/`. The do tools come from the command map through `commandToolsOf`, the state readers are in `features/voice/tools/look/`, and the handle table is `handleTableOf`. Nothing calls them yet, so the app behaves as before. [docs/architecture/voice-commands.md](../architecture/voice-commands.md) → Tools.
 - Steps: `PlanView`, `PlanStepItem`, `ClarifyBlock` (buttons with `role="option"`) and `ConfirmCard` (focus on the verb, `actionIntentOf` for its intent), both through `useFocusReturn` when `shouldTakeFocus` is set, which only the Voice page does. Page keys come from `pageKeyOf`, listened on the page wrapper. Esc comes from one escape layer on the page. The shortcut keys on screen come from `shortcutKeysOf`.

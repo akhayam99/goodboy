@@ -557,6 +557,12 @@
           "also": "hold to talk"
         },
         {
+          "title": "Dictate into a field",
+          "text": "Put the cursor in a text field and hold ⌥ Space to write what you say at the cursor. Nothing is sent until you press Enter.",
+          "group": "Voice control",
+          "also": "dictate into a field"
+        },
+        {
           "title": "From any page",
           "text": "Search or run becomes a listening pill and a card shows the steps, while the page you are on keeps working.",
           "group": "Voice control",

@@ -4,6 +4,7 @@ import { Button, ICON_SIZE } from '@goodboy/ui';
 import type { AutoTreeId, Session } from '@goodboy/types';
 import type { StoredAttachment } from '../../attachments/pendingAttachment';
 import { useAppStore } from '../../../store';
+import { DICTATION_TARGETS } from '../../../shared/dictation/dictationTargets';
 import { AgentComposer } from '../../../shared/components/AgentComposer';
 import { useAgentFiles } from '../../../shared/hooks/useAgentFiles';
 import { NAMES } from '../../../shared/utils/names';
@@ -110,6 +111,7 @@ export const PickToLeadField = ({ session, pick }: Props) => {
 
   return (
     <AgentComposer
+      dictationTarget={DICTATION_TARGETS.leadMessage}
       kind="message"
       label={PICK_LEAD_COPY.label}
       placeholder={PICK_LEAD_COPY.placeholder}

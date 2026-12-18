@@ -5,6 +5,7 @@ import { cancelVoiceLoop } from './cancelVoiceLoop';
 import { createLoopRuns } from './loopRuns';
 import { runVoiceLoop } from './runVoiceLoop';
 import { confirmStep } from './confirmStep';
+import { createDictationActions } from './dictationActions';
 import { expireConfirm } from './expireConfirm';
 import { createHeardActions } from './heardActions';
 import { createLanguageActions } from './languageActions';
@@ -46,6 +47,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     retryHistoryEntry: retryHistoryEntry({ get }),
     loadVoiceHistory: loadVoiceHistory({ set, get }),
     ...createHeardActions({ set }),
+    ...createDictationActions({ set }),
     ...createLanguageActions({ set, get }),
     loadVoiceThread: thread.loadVoiceThread,
     recordVoiceTurn: thread.recordVoiceTurn,

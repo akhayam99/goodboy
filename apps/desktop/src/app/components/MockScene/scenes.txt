@@ -954,6 +954,7 @@ voice-blocked
 voice-clarify
 voice-confirm
 voice-confirm-light
+voice-dictate
 voice-done
 voice-downloading
 voice-failed

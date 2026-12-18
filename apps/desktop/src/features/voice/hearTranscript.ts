@@ -1,6 +1,7 @@
 import { formatError } from '@goodboy/ui';
 import type { VoicePorts } from '../commands/voicePorts';
 import type { AppStore } from '../../store/store';
+import { hearDictation } from './hearDictation';
 import type { VoiceTranscript } from './voiceTypes';
 
 type Params = {
@@ -21,6 +22,10 @@ export const hearTranscript = async ({
   loadPorts,
 }: Params): Promise<void> => {
   const state = getState();
+  if (state.voiceDictation !== null) {
+    hearDictation({ transcript, getState });
+    return;
+  }
   const heard = state.voiceHeard;
   if (heard === null || heard.verdict !== 'listening') {
     return;

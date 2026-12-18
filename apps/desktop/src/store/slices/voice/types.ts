@@ -73,6 +73,17 @@ export type HearPartialParams = {
   readonly language: string;
 };
 
+export type DictateStartParams = {
+  readonly fieldId: string;
+  readonly name: string;
+};
+
+export type DictatePartialParams = {
+  readonly captureId: string;
+  readonly said: string;
+  readonly partial: string;
+};
+
 export type ListenParams = {
   readonly captureId: string | null;
   readonly isFloating?: boolean;

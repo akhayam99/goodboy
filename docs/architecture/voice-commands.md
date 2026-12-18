@@ -87,6 +87,14 @@ history. Every action names its plan id and step index, and an answer for an
 old plan id is dropped. A step shows `running` only while its command runs: a
 cancel during the resolve skips it.
 
+Dictation is not a command. A hold that starts with the focus in a field that
+registered through `useDictationField` sets `voiceDictation` and never makes a
+plan, a heard phrase or a history row. `hearTranscript` routes each transcript
+to `hearDictation`, which keeps the capture of its own hold (a late answer from
+another capture is dropped), writes the text through the field's setter only
+and ends the hold on a final, an Esc or a fault. A failed final puts the old
+text back and shows the error as a failed line.
+
 The history is one `voice_history` row per phrase, written after each outcome
 through `writeHistory`, the one function that owns its storage: it saves the
 row first and changes the store only after the save. Each step keeps its ids

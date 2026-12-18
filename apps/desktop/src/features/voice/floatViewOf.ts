@@ -3,7 +3,12 @@ import type { Answer } from '../commands/answer';
 import type { NearCommand } from '../commands/nearCommand';
 import type { Plan } from '../commands/plan';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
-import type { VoiceHeard, VoiceHistoryEntry, VoiceMic } from '../../store/slices/voice/state';
+import type {
+  VoiceDictation,
+  VoiceHeard,
+  VoiceHistoryEntry,
+  VoiceMic,
+} from '../../store/slices/voice/state';
 import { answerOfPlan } from './answerOfPlan';
 import { historyActionOf } from './historyActionOf';
 import { NOT_UNDERSTOOD } from './historyOutcomeOf';
@@ -28,6 +33,7 @@ export type FloatView =
   | { readonly kind: 'none' }
   | { readonly kind: 'listening'; readonly said: string; readonly partial: string }
   | { readonly kind: 'working'; readonly said: string }
+  | { readonly kind: 'dictating'; readonly name: string; readonly partial: string }
   | { readonly kind: 'unloaded'; readonly heardId: string; readonly said: string }
   | { readonly kind: 'plan'; readonly plan: Plan }
   | {
@@ -49,6 +55,7 @@ type Params = {
   readonly isVoicePage: boolean;
   readonly mic: VoiceMic;
   readonly heard: VoiceHeard | null;
+  readonly dictation: VoiceDictation | null;
   readonly plan: Plan | null;
   readonly history: ReadonlyArray<VoiceHistoryEntry>;
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
@@ -90,11 +97,12 @@ export const floatViewOf = ({
   isVoicePage,
   mic,
   heard,
+  dictation,
   plan,
   history,
   commands,
 }: Params): FloatView => {
-  const pill = pillViewOf({ floatId, isVoicePage, mic, heard });
+  const pill = pillViewOf({ floatId, isVoicePage, mic, heard, dictation });
   if (pill !== null || heard === null) {
     return pill ?? NONE;
   }
