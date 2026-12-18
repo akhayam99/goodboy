@@ -49,7 +49,7 @@ type StateParams = {
   readonly attempt: AutoDelegation | undefined;
 };
 
-const stateOf = ({ attempt }: StateParams): StepState => {
+const planStepStateOf = ({ attempt }: StateParams): StepState => {
   if (attempt === undefined) {
     return 'queued';
   }
@@ -68,7 +68,7 @@ export const planLinesOf = ({ view }: Params): ReadonlyArray<StepLine> | null =>
     key: `plan-${step.label}`,
     ordinal: step.label,
     name: title,
-    state: stateOf({
+    state: planStepStateOf({
       attempt: latestAttemptOf({ label: step.label, delegations: view.delegations }),
     }),
     note: null,

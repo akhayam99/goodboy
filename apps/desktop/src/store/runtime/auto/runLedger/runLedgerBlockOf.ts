@@ -1,5 +1,4 @@
 import {
-  AUTO_RUN_LEDGER_REFUSED_MAX,
   isAutoNoteCode,
   isRefusalPayload,
   isUserPayload,
@@ -53,7 +52,7 @@ type DoneParams = {
   readonly delegation: AutoDelegation;
 };
 
-const titleOf = ({ delegation }: Pick<DoneParams, 'delegation'>): string => {
+const doneTitleOf = ({ delegation }: Pick<DoneParams, 'delegation'>): string => {
   const title = delegation.request['title'];
   const task = delegation.request['task'];
   if (typeof title === 'string' && title !== '') {
@@ -73,7 +72,7 @@ const doneEntryOf = async ({ db, delegation }: DoneParams): Promise<RunLedgerDon
   return {
     delegationId: delegation.id,
     role: delegation.role,
-    title: titleOf({ delegation }),
+    title: doneTitleOf({ delegation }),
     outcome: said === '' ? outcome : `${outcome}: ${said}`,
     artifactIds: result?.artifacts.map((artifact) => artifact.id) ?? [],
   };
@@ -155,6 +154,6 @@ export const runLedgerBlockOf = async ({
     done,
     decided,
     open,
-    refused: refused.slice(-AUTO_RUN_LEDGER_REFUSED_MAX),
+    refused: refused,
   });
 };

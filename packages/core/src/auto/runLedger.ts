@@ -49,14 +49,14 @@ type SectionParams = {
   readonly lines: ReadonlyArray<string>;
 };
 
-const sectionOf = ({ name, lines }: SectionParams): ReadonlyArray<string> =>
+const ledgerSectionOf = ({ name, lines }: SectionParams): ReadonlyArray<string> =>
   lines.length === 0 ? [] : [name, ...lines];
 
 type StepLineParams = {
   readonly step: RunLedgerStep;
 };
 
-const stepLineOf = ({ step }: StepLineParams): string =>
+const ledgerStepLineOf = ({ step }: StepLineParams): string =>
   `- ${step.id} ${oneLine({ text: step.title, max: STEP_TITLE_CHARS })}: ${step.state}`;
 
 type DoneLineParams = {
@@ -110,20 +110,20 @@ export const runLedgerOf = ({
   const head = [
     RUN_LEDGER_HEADER,
     ...(goal.trim() === '' ? [] : [`GOAL: ${oneLine({ text: goal, max: GOAL_CHARS })}`]),
-    ...sectionOf({ name: 'PLAN', lines: steps.map((step) => stepLineOf({ step })) }),
+    ...ledgerSectionOf({ name: 'PLAN', lines: steps.map((step) => ledgerStepLineOf({ step })) }),
   ];
   const tail = [
-    ...sectionOf({
+    ...ledgerSectionOf({
       name: 'DECIDED',
       lines: decided
         .slice(-DECIDED_MAX)
         .map((line) => `- ${oneLine({ text: line, max: DECIDED_CHARS })}`),
     }),
-    ...sectionOf({
+    ...ledgerSectionOf({
       name: 'OPEN',
       lines: open.map((line) => `- ${oneLine({ text: line, max: OPEN_CHARS })}`),
     }),
-    ...sectionOf({
+    ...ledgerSectionOf({
       name: 'REFUSED',
       lines: refused
         .slice(-AUTO_RUN_LEDGER_REFUSED_MAX)
@@ -135,6 +135,6 @@ export const runLedgerOf = ({
   ];
   const fixed = [...head, ...tail].join('\n').length;
   const room = Math.max(0, AUTO_RUN_LEDGER_CHARS - fixed - 'DONE'.length - 2);
-  const doneLines = sectionOf({ name: 'DONE', lines: doneLinesOf({ done, room }) });
+  const doneLines = ledgerSectionOf({ name: 'DONE', lines: doneLinesOf({ done, room }) });
   return [...head, ...doneLines, ...tail].join('\n');
 };
