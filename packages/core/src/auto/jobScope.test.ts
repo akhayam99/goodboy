@@ -39,8 +39,9 @@ describe('scopeVerdictOf', () => {
     expect(Object.keys(JOB_KINDS).sort()).toEqual([...AUTO_JOBS].sort());
   });
 
-  it('restores only what a write job owns and leaves history to its own rule', () => {
-    expect(scopeActionOf({ job: 'docs' })).toBe('restore');
+  it('only writes a handover note until a View or Apply card exists, and leaves history to its own rule', () => {
+    expect(scopeActionOf({ job: 'docs' })).toBe('note');
+    expect(scopeActionOf({ job: 'tester' })).toBe('note');
     expect(scopeActionOf({ job: 'scout' })).toBe('note');
     expect(scopeActionOf({ job: 'scribe' })).toBe('note');
     expect(scopeActionOf({ job: 'git' })).toBe('none');

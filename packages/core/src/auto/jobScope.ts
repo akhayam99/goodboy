@@ -68,5 +68,5 @@ export const scopeActionOf = ({ job }: JobParams): ScopeAction => {
   if (set === 'history') {
     return 'none';
   }
-  return set === 'write' ? 'restore' : 'note';
+  return 'note';
 };

@@ -469,7 +469,7 @@ const setAsideLineOf = ({ setAside }: SetAsideLineParams): string => {
   const paths = setAside.paths.map((file) => `${file.path} (${file.kind})`).join(', ');
   const fate = setAside.isRestored
     ? 'the app put them back and kept the patch'
-    : 'the app left them in the tree and kept the patch';
+    : 'the app left them in the folder, nothing was restored or deleted';
   return `  it changed ${setAside.paths.length} file${setAside.paths.length === 1 ? '' : 's'} outside its job: ${paths}. ${fate}. ${setAside.handover.note}`;
 };
 

@@ -38,16 +38,14 @@ tests, docs, config, history) and compares them with the kinds the job may touch
 (`JOB_KINDS`, `scopeVerdictOf`). It reads paths only, never the task text. Paths
 outside the job are not a failure:
 
-- For a job of the `write` set, `worktree_set_aside_paths` saves their change as
-  a patch, puts them back to the launch head (a restore commit when they were
-  committed) and the checks run on what stays. The outcome is unchanged.
-- For a read job or a scribe, the files stay where they are, because the folder
-  may be shared with a writer: the result notes them.
+- For every job but git, the files stay where they are and the result notes
+  them: the app restores and deletes nothing, because no View or Apply card
+  exists yet to hand the change back, and the folder may be shared with a
+  writer. The outcome is unchanged and the checks run on the folder as it is.
 - A `git` job is not checked here.
-- `verified.setAside` keeps the paths with their kind and owner job, the patch
-  and a handover naming the jobs that own the paths. The Lead reads it as one
-  line ("it changed 1 file outside its job"). If the restore fails, the files stay
-  and the note says why.
+- `verified.setAside` keeps the paths with their kind and owner job and a
+  handover naming the jobs that own the paths; `isRestored` is false and `patch`
+  is empty. The Lead reads it as one line ("it changed 1 file outside its job").
 
 ## Checks
 
