@@ -28,11 +28,16 @@ type OpenOutcome = 'opened' | 'failed' | 'stale';
 
 const host = vi.hoisted(() => ({
   close: vi.fn(async (_params: { readonly tabId: string }) => undefined),
+  reload: vi.fn(async (_params: { readonly tabId: string }) => null),
+  back: vi.fn(async (_params: { readonly tabId: string }) => null),
+  forward: vi.fn(async (_params: { readonly tabId: string }) => null),
   openPage: vi.fn<() => Promise<OpenOutcome>>(async () => 'opened'),
   sendPageToAgent: vi.fn(),
 }));
 
-vi.mock('../../browser/browserHost', () => ({ browserHost: { close: host.close } }));
+vi.mock('../../browser/browserHost', () => ({
+  browserHost: { close: host.close, reload: host.reload, back: host.back, forward: host.forward },
+}));
 vi.mock('../../browser/openPage', () => ({ openPage: host.openPage }));
 vi.mock('../../browser/sendPageToAgent', () => ({ sendPageToAgent: host.sendPageToAgent }));
 
@@ -195,6 +200,55 @@ describe('browser.closeTab', () => {
     expect(step?.status).toBe('failed');
     expect(closeBrowserTab).not.toHaveBeenCalled();
     expect(host.close).not.toHaveBeenCalled();
+  });
+});
+
+describe('browser.reload, browser.back and browser.forward', () => {
+  it.each([
+    ['browser.reload', host.reload],
+    ['browser.back', host.back],
+    ['browser.forward', host.forward],
+  ])('%s acts on the live tab of the named session only', async (commandId, call) => {
+    const step = await runStep({ step: { commandId, args: { session: session.id } } });
+
+    expect(step?.status).toBe('done');
+    expect(call).toHaveBeenCalledExactlyOnceWith({ tabId: 'live-docs' });
+  });
+
+  it('fails in plain words when the host refuses, and works on the retry', async () => {
+    host.reload.mockRejectedValueOnce(new Error('page gone'));
+
+    const failed = await runStep({
+      step: { commandId: 'browser.reload', args: { session: session.id } },
+    });
+    await store.getState().retryStep({ planId: planId(), stepIndex: 0 });
+
+    expect(failed?.status).toBe('failed');
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+    expect(host.reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('refuses when no page is loaded for the tab', async () => {
+    store.setState({ browserLiveTabs: { [session.id]: {} } });
+
+    const step = await runStep({
+      step: { commandId: 'browser.back', args: { session: session.id } },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(host.back).not.toHaveBeenCalled();
+  });
+
+  it('refuses when the session has no browser tab', async () => {
+    store.setState({ browserSessionTabs: {}, browserActiveTab: {} });
+
+    const step = await runStep({
+      step: { commandId: 'browser.forward', args: { session: session.id } },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe('No browser tab is open.');
+    expect(host.forward).not.toHaveBeenCalled();
   });
 });
 

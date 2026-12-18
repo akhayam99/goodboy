@@ -3860,6 +3860,114 @@
       "risk": "confirm"
     },
     {
+      "id": "u8a-01",
+      "lang": "en",
+      "on": "session",
+      "said": "reload the page",
+      "plan": [{ "cmd": "browser.reload", "args": {} }]
+    },
+    {
+      "id": "u8a-02",
+      "lang": "it",
+      "on": "session",
+      "said": "ricarica la pagina",
+      "plan": [{ "cmd": "browser.reload", "args": {} }]
+    },
+    {
+      "id": "u8a-03",
+      "lang": "en",
+      "on": "session",
+      "said": "go back in the browser",
+      "plan": [{ "cmd": "browser.back", "args": {} }]
+    },
+    {
+      "id": "u8a-04",
+      "lang": "it",
+      "on": "session",
+      "said": "torna indietro nel browser",
+      "plan": [{ "cmd": "browser.back", "args": {} }]
+    },
+    {
+      "id": "u8a-05",
+      "lang": "en",
+      "on": "session",
+      "said": "browser forward",
+      "plan": [{ "cmd": "browser.forward", "args": {} }]
+    },
+    {
+      "id": "u8a-06",
+      "lang": "it",
+      "on": "session",
+      "said": "vai avanti nel browser",
+      "plan": [{ "cmd": "browser.forward", "args": {} }]
+    },
+    {
+      "id": "u8a-07",
+      "lang": "en",
+      "on": "calendar",
+      "said": "set a reminder tomorrow at 9 to check the payments-api deploy",
+      "plan": [
+        {
+          "cmd": "reminder.create",
+          "args": { "text": "tomorrow at 9 to check the payments-api deploy" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-08",
+      "lang": "it",
+      "on": "calendar",
+      "said": "ricordami alle tre di chiamare Robin",
+      "plan": [{ "cmd": "reminder.create", "args": { "text": "tre di chiamare Robin" } }],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-09",
+      "lang": "it",
+      "on": "board",
+      "said": "metti un promemoria domani alle nove per il deploy di payments-api",
+      "plan": [
+        {
+          "cmd": "reminder.create",
+          "args": { "text": "domani alle nove per il deploy di payments-api" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-10",
+      "lang": "en",
+      "on": "board",
+      "said": "filter the board by payments-api",
+      "plan": [{ "cmd": "board.filter", "args": { "project": { "spoken": "payments-api" } } }],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-11",
+      "lang": "it",
+      "on": "board",
+      "said": "filtra la board per ledger-core",
+      "plan": [{ "cmd": "board.filter", "args": { "project": { "spoken": "ledger-core" } } }],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-12",
+      "lang": "en",
+      "on": "board",
+      "said": "clear the board filter",
+      "plan": [{ "cmd": "board.clearFilter", "args": {} }],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-13",
+      "lang": "it",
+      "on": "board",
+      "said": "togli il filtro dalla board",
+      "plan": [{ "cmd": "board.clearFilter", "args": {} }],
+      "risk": "reversible"
+    },
+    {
       "id": "brw-01",
       "lang": "en",
       "on": "session",

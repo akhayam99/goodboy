@@ -34,6 +34,20 @@ export const WORK_BOARD_PATTERNS: ReadonlyArray<FastEntry> = [
     },
   },
   {
+    commandId: 'board.filter',
+    phrases: {
+      it: ['filtra la board per {project}', 'mostra solo {project}'],
+      en: ['filter the board by {project}', 'show only {project}'],
+    },
+  },
+  {
+    commandId: 'reminder.create',
+    phrases: {
+      it: ['crea un promemoria {text}', 'metti un promemoria {text}', 'ricordami alle {text}'],
+      en: ['set a reminder {text}', 'create a reminder {text}', 'remind me at {text}'],
+    },
+  },
+  {
     commandId: 'reminder.markDone',
     phrases: {
       it: ['segna come fatto il promemoria {reminder}'],
