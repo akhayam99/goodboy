@@ -5,7 +5,7 @@ import { useAppStore } from '../../../../../store';
 import { askDraftKeyOf } from '../../../../../store/slices/ask/askDraftKeyOf';
 import { askRoutingOf } from '../../../../../store/slices/ask/askRoutingOf';
 
-import { DICTATION_TARGETS } from '../../../../voice/dictationTargets';
+import { DICTATION_TARGETS } from '../../../../../shared/dictation/dictationTargets';
 import {
   AgentComposer,
   type RestoreTextParams,

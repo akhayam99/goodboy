@@ -1,5 +1,5 @@
 import { useAppStore } from '../../../../../../store';
-import { DICTATION_TARGETS } from '../../../../../../features/voice/dictationTargets';
+import { DICTATION_TARGETS } from '../../../../../../shared/dictation/dictationTargets';
 
 export const installVoiceDictate = (): void => {
   useAppStore.setState({

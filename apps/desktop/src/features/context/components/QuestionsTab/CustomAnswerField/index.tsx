@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import { Pencil } from '@goodboy/ui/icons';
-import { DICTATION_TARGETS } from '../../../../voice/dictationTargets';
+import { DICTATION_TARGETS } from '../../../../../shared/dictation/dictationTargets';
 import { AgentComposer } from '../../../../../shared/components/AgentComposer';
 import type { AgentFiles } from '../../../../../shared/hooks/useAgentFiles';
 import type { OpenQuestionSelectMode } from '@goodboy/types';

@@ -1,5 +1,5 @@
-import { dictationFields } from './dictationFields';
-import type { DictationHold } from './dictationTypes';
+import { dictationFields } from '../../shared/dictation/dictationFields';
+import type { DictationHold } from '../../shared/dictation/dictationTypes';
 
 type Params = {
   readonly hold: DictationHold;
@@ -8,7 +8,7 @@ type Params = {
 
 type InsertedParams = Params;
 
-const insertedOf = ({ hold, text }: InsertedParams): string => {
+const dictatedChunkOf = ({ hold, text }: InsertedParams): string => {
   if (text === '') {
     return '';
   }
@@ -22,7 +22,7 @@ export const applyDictation = ({ hold, text }: Params): void => {
   if (field === undefined) {
     return;
   }
-  const inserted = insertedOf({ hold, text });
+  const inserted = dictatedChunkOf({ hold, text });
   const value = `${hold.before}${inserted}${hold.after}`;
   if (hold.applied === value) {
     return;

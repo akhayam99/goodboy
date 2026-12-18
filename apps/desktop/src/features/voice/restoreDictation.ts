@@ -1,5 +1,5 @@
-import { dictationFields } from './dictationFields';
-import type { DictationHold } from './dictationTypes';
+import { dictationFields } from '../../shared/dictation/dictationFields';
+import type { DictationHold } from '../../shared/dictation/dictationTypes';
 
 type Params = {
   readonly hold: DictationHold;

@@ -1,8 +1,8 @@
 import type { KeyboardEvent, ReactNode, RefObject } from 'react';
 import { Search } from '@goodboy/ui/icons';
 import { ICON_SIZE } from '@goodboy/ui';
-import { DICTATION_TARGETS } from '../../../voice/dictationTargets';
-import { useDictationField } from '../../../voice/hooks/useDictationField';
+import { DICTATION_TARGETS } from '../../../../shared/dictation/dictationTargets';
+import { useDictationField } from '../../../../shared/hooks/useDictationField';
 
 type Props = {
   readonly inputRef: RefObject<HTMLInputElement | null>;

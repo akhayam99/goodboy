@@ -1,7 +1,7 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 
 import { cn } from '@goodboy/ui';
-import type { DictationTargetName } from '../../../features/voice/dictationTargets';
+import type { DictationTargetName } from '../../dictation/dictationTargets';
 import { PromptField, type PromptFieldFiles, type PromptSubmitMode } from '../PromptField';
 import type { PromptFieldKind } from '../PromptField/promptKeyAction';
 import type { PromptKeyLabels } from '../PromptField/keyHintsOf';

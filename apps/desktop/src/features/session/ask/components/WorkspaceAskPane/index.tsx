@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, DrawerFrame } from '@goodboy/ui';
 import type { ChatId, WorkspaceId } from '@goodboy/types';
-import { DICTATION_TARGETS } from '../../../../voice/dictationTargets';
+import { DICTATION_TARGETS } from '../../../../../shared/dictation/dictationTargets';
 import { AgentComposer, type AgentMessage } from '../../../../../shared/components/AgentComposer';
 import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
 import { PageGuideButton } from '../../../../../features/help/PageGuideButton';

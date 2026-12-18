@@ -1,7 +1,7 @@
 import type { AppStore } from '../../store/store';
-import { dictationFields } from './dictationFields';
+import { dictationFields } from '../../shared/dictation/dictationFields';
 import { dictationHoldPort } from './dictationHoldPort';
-import type { DictationTarget } from './dictationTypes';
+import type { DictationTarget } from '../../shared/dictation/dictationTypes';
 
 type Params = {
   readonly target: DictationTarget;

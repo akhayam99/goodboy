@@ -876,7 +876,6 @@
     "apps/desktop/src/shared/components/ProjectLinkList/ProjectGroups.tsx": 5,
     "apps/desktop/src/shared/components/ProjectLinkList/ProjectLinkCompactRow.tsx": 1,
     "apps/desktop/src/shared/components/ProjectLinkList/ProjectRowEditor.tsx": 1,
-    "apps/desktop/src/shared/components/PromptField/index.tsx": 1,
     "apps/desktop/src/shared/components/RailSearch.tsx": 1,
     "apps/desktop/src/shared/components/RoutingLabel/routingLabelModel.ts": 5,
     "apps/desktop/src/shared/components/RoutingPicker/recommendationSummary.ts": 1,

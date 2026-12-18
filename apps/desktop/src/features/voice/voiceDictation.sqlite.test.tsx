@@ -31,7 +31,7 @@ import {
 import { NAMES } from '../../shared/utils/names';
 import { VoiceControlBridge } from './components/VoiceControlBridge';
 import { TalkBox } from './components/VoicePage/TalkBox';
-import { DICTATION_TARGETS } from './dictationTargets';
+import { DICTATION_TARGETS } from '../../shared/dictation/dictationTargets';
 import { hearTranscript } from './hearTranscript';
 import { loadVoiceEngine } from './loadVoiceEngine';
 import type { VoiceTranscript } from './voiceTypes';

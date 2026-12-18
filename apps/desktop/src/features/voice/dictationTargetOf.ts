@@ -1,5 +1,5 @@
-import { dictationFields } from './dictationFields';
-import type { DictationTarget } from './dictationTypes';
+import { dictationFields } from '../../shared/dictation/dictationFields';
+import type { DictationTarget } from '../../shared/dictation/dictationTypes';
 
 type Params = {
   readonly element: Element | null;

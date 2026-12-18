@@ -4,8 +4,8 @@ import { Microphone, MicrophoneSlash, Send } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../store';
 import { shortcutKeysOf } from '../../../../shared/keyboard/shortcutKeysOf';
 import { NAMES } from '../../../../shared/utils/names';
-import { DICTATION_TARGETS } from '../../dictationTargets';
-import { useDictationField } from '../../hooks/useDictationField';
+import { DICTATION_TARGETS } from '../../../../shared/dictation/dictationTargets';
+import { useDictationField } from '../../../../shared/hooks/useDictationField';
 import { voiceTalkPort } from '../../voiceTalkPort';
 
 type Props = {

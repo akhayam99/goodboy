@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { registerHoldShortcut } from '../../../../shared/keyboard/dispatcher';
 import { dictationTargetOf } from '../../dictationTargetOf';
-import type { DictationTarget } from '../../dictationTypes';
+import type { DictationTarget } from '../../../../shared/dictation/dictationTypes';
 import { talkHoldOf, type FaultParams, type TalkHold } from '../../talkHoldOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
 import type { VoiceLanguage } from '../../voiceTypes';

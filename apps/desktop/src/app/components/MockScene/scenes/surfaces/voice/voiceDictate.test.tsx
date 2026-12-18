@@ -6,7 +6,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { DICTATION_TARGETS } from '../../../../../../features/voice/dictationTargets';
+import { DICTATION_TARGETS } from '../../../../../../shared/dictation/dictationTargets';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,

@@ -25,14 +25,14 @@ const RULES: ReadonlyArray<Rule> = [
 
 const FILLERS: ReadonlySet<string> = new Set(['ehm', 'cioè', 'uhm', 'so']);
 
-const keyOf = ({ text }: Params): string => text.toLowerCase().replace(/[.,?!]+$/u, '');
+const spokenKeyOf = ({ text }: Params): string => text.toLowerCase().replace(/[.,?!]+$/u, '');
 
 const ruleAt = ({ keys, at }: MatchParams): Rule | null =>
   RULES.find((rule) => rule.words.every((word, offset) => keys[at + offset] === word)) ?? null;
 
 export const dictationTextOf = ({ text }: Params): string => {
   const tokens = text.split(/\s+/u).filter((token) => token !== '');
-  const keys = tokens.map((token) => keyOf({ text: token }));
+  const keys = tokens.map((token) => spokenKeyOf({ text: token }));
   let start = 0;
   while (start < keys.length && FILLERS.has(keys[start] ?? '')) {
     start += 1;

@@ -1,4 +1,4 @@
-import type { DictationHold } from './dictationTypes';
+import type { DictationHold } from '../../shared/dictation/dictationTypes';
 
 type DictationHoldPort = {
   current: DictationHold | null;

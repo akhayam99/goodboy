@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 
-import { DICTATION_TARGETS } from '../../../voice/dictationTargets';
+import { DICTATION_TARGETS } from '../../../../shared/dictation/dictationTargets';
 import { AgentComposer, type AgentMessage } from '../../../../shared/components/AgentComposer';
 import { ComposerTray } from '../../../../shared/components/ComposerTray';
 import { QueuedMessages } from '../../../chat/queuedMessages';

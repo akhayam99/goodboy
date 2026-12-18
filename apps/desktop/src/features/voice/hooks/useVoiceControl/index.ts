@@ -8,7 +8,7 @@ import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
 import type { ActionEnv } from '../../../actions/types';
 import { beginDictation } from '../../beginDictation';
 import { cancelDictation } from '../../cancelDictation';
-import type { DictationTarget } from '../../dictationTypes';
+import type { DictationTarget } from '../../../../shared/dictation/dictationTypes';
 import { hearTranscript } from '../../hearTranscript';
 import { listenVoiceEvents } from '../../listenVoiceEvents';
 import { loadVoiceEngine } from '../../loadVoiceEngine';

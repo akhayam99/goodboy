@@ -1,4 +1,4 @@
-import { DICTATION_TARGETS } from '../../../../voice/dictationTargets';
+import { DICTATION_TARGETS } from '../../../../../shared/dictation/dictationTargets';
 import { AgentComposer } from '../../../../../shared/components/AgentComposer';
 import type { OpenQuestionId, OpenQuestionSelectMode } from '@goodboy/types';
 import { useAnswerFiles } from '../../../hooks/useAnswerFiles';

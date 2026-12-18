@@ -27,7 +27,7 @@ import { ComposerGates } from './parts/ComposerGates';
 import { ComposerDispatchError } from './parts/ComposerDispatchError';
 import { ComposerSurface } from '../../../../shared/components/ComposerSurface';
 import { PromptField } from '../../../../shared/components/PromptField';
-import { DICTATION_TARGETS } from '../../../voice/dictationTargets';
+import { DICTATION_TARGETS } from '../../../../shared/dictation/dictationTargets';
 import { ComposerAttachmentsRow } from './parts/ComposerAttachmentsRow';
 import { ComposerToolbar } from './parts/ComposerToolbar';
 import { ComposerRoutingHint } from './parts/ComposerRoutingHint';
@@ -168,9 +168,7 @@ export const ChatInput = ({
   });
 
   const placeholder = isBlocked ? defaultPlaceholder : (placeholderOverride ?? defaultPlaceholder);
-  const sendDraft = () => {
-    void onSend();
-  };
+  const sendDraft = () => void onSend();
 
   useFirstMessageFocus({ wrapperRef, selectedAgentId, shouldFocusFirstMessage });
 

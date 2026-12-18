@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowUp } from '@goodboy/ui/icons';
 import { IconButton, Textarea, Kbd, useEscapeLayer } from '@goodboy/ui';
-import { DICTATION_TARGETS } from '../../../features/voice/dictationTargets';
-import { useDictationField } from '../../../features/voice/hooks/useDictationField';
+import { DICTATION_TARGETS } from '../../dictation/dictationTargets';
+import { useDictationField } from '../../hooks/useDictationField';
 import { composerPlaceholder } from './composerPlaceholder';
 import { ReplyBar } from './ReplyBar';
 import type { ConversationSource } from './types';

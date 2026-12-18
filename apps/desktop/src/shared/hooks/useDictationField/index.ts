@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
-import { dictationFields } from '../../dictationFields';
-import type { DictationTargetName } from '../../dictationTargets';
+import { dictationFields } from '../../dictation/dictationFields';
+import type { DictationTargetName } from '../../dictation/dictationTargets';
 
 type Params = {
   readonly name: DictationTargetName | undefined;
