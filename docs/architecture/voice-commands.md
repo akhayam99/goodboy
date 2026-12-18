@@ -277,6 +277,13 @@ final do calls. One invalid answer gets one retry with the reason.
   conclusion, `isUntrusted`), `action` (the step index), `choice`, `answer`
   (markdown, refs, `asOf`) and `end`. Reads have no number and no undo. The
   history and the thread record one turn when the phrase ends.
+- **The dock pane reads the turns.** `AssistantPane` draws the stored items of
+  each `voiceTurns` row and the live plan of the same id. A pick on an open
+  `choice` goes through `pickTurnChoice`: it writes `picked` on that turn, and
+  only after the write succeeds it submits the option as a typed phrase. A
+  second pick on the same turn does nothing. Row Undo calls `undoHistoryEntry`
+  with a `stepIndex`, so it undoes that step and no other. Keys while a plan
+  waits are Enter, Esc and 1 to 3, behind the typing guard.
 
 A failed step does not end the phrase: the next round sees `Failed: <reason>`.
 A retry of a step runs through the same plan and never runs a done step again.
