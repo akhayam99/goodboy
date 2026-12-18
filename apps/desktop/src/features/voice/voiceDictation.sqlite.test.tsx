@@ -30,14 +30,13 @@ import {
 } from '../../store/storyHarness';
 import { NAMES } from '../../shared/utils/names';
 import { VoiceControlBridge } from './components/VoiceControlBridge';
-import { TalkBox } from './components/VoicePage/TalkBox';
 import { DICTATION_TARGETS } from '../../shared/dictation/dictationTargets';
 import { hearTranscript } from './hearTranscript';
 import { loadVoiceEngine } from './loadVoiceEngine';
 import type { VoiceTranscript } from './voiceTypes';
 import { voiceTurnListOf } from '../../test/voiceTurnListOf';
 
-type TargetKind = 'message' | 'ask' | 'palette' | 'voiceBox';
+type TargetKind = 'message' | 'ask' | 'palette';
 
 type Phrase = {
   readonly said: string;
@@ -64,7 +63,7 @@ const PHRASES: ReadonlyArray<Phrase> = [
   {
     said: 'mergia la PR di payments-api punto',
     written: 'mergia la PR di payments-api.',
-    kind: 'voiceBox',
+    kind: 'message',
   },
   {
     said: 'uhm so run the tests for Harborline comma then push',
@@ -84,7 +83,7 @@ const PHRASES: ReadonlyArray<Phrase> = [
   {
     said: 'fai il rollback del deploy di Cascadia virgola poi dimmi se il build è green',
     written: 'fai il rollback del deploy di Cascadia, poi dimmi se il build è green',
-    kind: 'voiceBox',
+    kind: 'message',
   },
   {
     said: 'apri la session di Acme e fai il check dei log punto a capo grazie',
@@ -104,7 +103,7 @@ const PHRASES: ReadonlyArray<Phrase> = [
   {
     said: 'ehm rilancia il job di Harborline comma e dimmi quando finisce period',
     written: 'rilancia il job di Harborline, e dimmi quando finisce.',
-    kind: 'voiceBox',
+    kind: 'message',
   },
 ];
 
@@ -208,29 +207,18 @@ const fieldOf = ({ kind }: FieldParams) => {
       />
     );
   }
-  if (kind === 'palette') {
-    return (
-      <PaletteInputRow
-        inputRef={createRef<HTMLInputElement>()}
-        value={draft}
-        placeholder="Search"
-        ariaLabel={NAMES.searchOrRun}
-        listboxId="palette-list"
-        activeDescendant={undefined}
-        chip={null}
-        modeSwitch={null}
-        onChange={onChange}
-        onKeyDown={onSubmit}
-      />
-    );
-  }
   return (
-    <TalkBox
-      draft={draft}
+    <PaletteInputRow
       inputRef={createRef<HTMLInputElement>()}
-      onDraft={onChange}
-      onSend={onSubmit}
-      onFocusInput={() => undefined}
+      value={draft}
+      placeholder="Search"
+      ariaLabel={NAMES.searchOrRun}
+      listboxId="palette-list"
+      activeDescendant={undefined}
+      chip={null}
+      modeSwitch={null}
+      onChange={onChange}
+      onKeyDown={onSubmit}
     />
   );
 };
@@ -239,14 +227,12 @@ const NAME_OF: Readonly<Record<TargetKind, string>> = {
   message: 'Message to the agent',
   ask: 'Ask about this session',
   palette: NAMES.searchOrRun,
-  voiceBox: NAMES.voiceCommandBox,
 };
 
 const PILL_NAME_OF: Readonly<Record<TargetKind, string>> = {
   message: DICTATION_TARGETS.agentMessage,
   ask: DICTATION_TARGETS.askSession,
   palette: DICTATION_TARGETS.paletteSearch,
-  voiceBox: DICTATION_TARGETS.voiceBox,
 };
 
 const mountField = ({ kind }: FieldParams): HTMLInputElement | HTMLTextAreaElement => {
@@ -492,7 +478,7 @@ describe('dictating into a focused field', () => {
   });
 
   it('leaves the field alone when nothing was heard', async () => {
-    const element = mountField({ kind: 'voiceBox' });
+    const element = mountField({ kind: 'message' });
     placeCaret({ element, value: 'ledger-core', at: 11 });
     await startHold();
     release();

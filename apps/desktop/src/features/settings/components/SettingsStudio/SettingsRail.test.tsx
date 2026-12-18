@@ -100,6 +100,7 @@ describe('SettingsRail', () => {
       'Keyboard shortcuts',
       'Storage and search',
       'Backup and reset',
+      'Voice',
     ]);
     expect(labelsOf('Harborline settings')).toEqual([
       'Projects',

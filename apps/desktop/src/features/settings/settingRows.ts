@@ -10,6 +10,7 @@ import {
   TRANSCRIPTION_LANGUAGE_HELP,
   TRANSCRIPTION_LANGUAGE_LABEL,
 } from './transcriptionLanguageHelp';
+import { SPEECH_LANGUAGE_HELP } from './speechLanguageHelp';
 import { fieldDef } from './workspaceSettings/fields';
 
 export type SettingRowPage = {
@@ -65,6 +66,7 @@ const GENERAL: SettingRowPage = { scope: 'app', section: 'general' };
 const DEVTOOLS: SettingRowPage = { scope: 'app', section: 'devtools' };
 const STORAGE: SettingRowPage = { scope: 'app', section: 'storage' };
 const BACKUP: SettingRowPage = { scope: 'app', section: 'backup' };
+const VOICE: SettingRowPage = { scope: 'app', section: 'voice' };
 const IPHONE: SettingRowPage = { scope: 'app', section: 'iphone' };
 const PROJECTS: SettingRowPage = { scope: 'workspace', section: 'projects' };
 const EVERY_RUN: SettingRowPage = { scope: 'workspace', section: RUN_DEFAULTS_SECTION };
@@ -227,6 +229,14 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     help: 'Every workspace, session, transcript and rule. Saved keys stay.',
     page: BACKUP,
     band: null,
+  }),
+  row({
+    key: 'speech-language',
+    label: NAMES.speechLanguage,
+    help: SPEECH_LANGUAGE_HELP,
+    page: VOICE,
+    band: 'Speech',
+    formerNames: ['Voice language', 'Language of the voice'],
   }),
   row({
     key: 'pair-iphone',
