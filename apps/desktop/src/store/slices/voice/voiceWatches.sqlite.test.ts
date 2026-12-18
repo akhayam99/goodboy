@@ -31,6 +31,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../storyHarness';
+import { checkVoiceWatches } from '../../../features/voice/watch/checkVoiceWatches';
 import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const FIXTURE_NOW = '2026-12-15T10:00:00.000Z';
@@ -119,7 +120,7 @@ const watchCi = {
 const rows = () => listVoiceWatches({ db: storySqlite(), workspaceId });
 
 const check = (now = NOW) =>
-  store.getState().checkVoiceWatches({
+  checkVoiceWatches({ get: store.getState })({
     workspaceId: brandId<WorkspaceId>({ value: workspaceId }),
     ports: kitOf().ports,
     now,
@@ -325,7 +326,7 @@ describe('watch.stop', () => {
   it('says there is nothing to stop', async () => {
     const step = await run({ commandId: 'watch.stop', args: {} });
 
-    expect(step?.reason).toBe("I'm not watching that.");
+    expect(step?.reason).toBe('No watch matches that.');
   });
 });
 

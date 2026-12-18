@@ -1,4 +1,5 @@
 import type { WorkspaceId } from '@goodboy/types';
+import { EmptyLine } from '@goodboy/ui';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../../store';
 import { openWatchIdsOf } from '../../watch/openWatchIdsOf';
@@ -10,8 +11,12 @@ type Props = {
 
 export const WatchList = ({ workspaceId }: Props) => {
   const ids = useAppStore(useShallow((state) => openWatchIdsOf({ state, workspaceId })));
+  const hasLoaded = useAppStore((state) => state.hasVoiceWatchesLoaded);
+  if (!hasLoaded) {
+    return null;
+  }
   if (ids.length === 0) {
-    return <p className="text-meta text-faint-foreground">Nothing is being watched.</p>;
+    return <EmptyLine>Nothing is being watched.</EmptyLine>;
   }
   return (
     <ul aria-label="Watching" className="flex min-w-0 flex-col gap-tight">

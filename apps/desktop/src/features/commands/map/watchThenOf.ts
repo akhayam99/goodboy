@@ -39,5 +39,5 @@ export const watchThenOf = ({ kind, args }: Params): ThenResult => {
       thenStep: { commandId: 'session.open', args: { session: args.session } },
     };
   }
-  return { isOk: false, reason: 'I can only merge or open after a watch.' };
+  return { isOk: false, reason: 'A watch can only merge or open.' };
 };

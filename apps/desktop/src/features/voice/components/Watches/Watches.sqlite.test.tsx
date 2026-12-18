@@ -70,7 +70,7 @@ beforeEach(async () => {
      VALUES ('turn-earlier', ?, 'user', 'typed', 'earlier', '[]', '{"label":"","refs":[]}', 'done', 'done', 0, '[]', '[]', 1, 1)`,
     [HARBORLINE],
   );
-  store.setState({ voiceWatches: {} });
+  store.setState({ voiceWatches: {}, hasVoiceWatchesLoaded: true });
 });
 
 afterEach(() => {
@@ -116,7 +116,7 @@ describe('the watch list', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Stop watching #318' }));
 
     await waitFor(() => expect(screen.queryByText(/checks of #318/)).toBeNull());
-    expect(screen.getByText('Waiting for #57 to be merged')).toBeTruthy();
+    screen.getByText('Waiting for #57 to be merged');
     const rows = await listVoiceWatches({ db: storySqlite(), workspaceId: HARBORLINE });
     expect(rows.map((row) => `${row.id}:${row.state}`).sort()).toEqual([
       'w-1:stopped',
@@ -131,16 +131,14 @@ describe('the watch list', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Stop watching #318' }));
 
-    await waitFor(() =>
-      expect(screen.getByText('Waiting for the checks of #318 to pass')).toBeTruthy(),
-    );
+    await waitFor(() => screen.getByText('Waiting for the checks of #318 to pass'));
     expect(store.getState().voiceWatches['w-1']?.state).toBe('waiting');
   });
 
   it('says nothing is watched when the list is empty', () => {
     render(<WatchList workspaceId={HARBORLINE} />);
 
-    expect(screen.getByText('Nothing is being watched.')).toBeTruthy();
+    screen.getByText('Nothing is being watched.');
   });
 });
 
@@ -162,8 +160,8 @@ describe('the watch turn', () => {
     store.setState(turnsStateOf({ entries: [turn('watch')] }));
     render(<WatchTurn id="turn-watch" />);
 
-    expect(screen.getByText('Checks of #318 passed.')).toBeTruthy();
-    expect(screen.getByText(/you are on Tasks/)).toBeTruthy();
+    screen.getByText('Checks of #318 passed.');
+    screen.getByText(/you are on Tasks/);
   });
 
   it('draws nothing for a turn the developer started', () => {

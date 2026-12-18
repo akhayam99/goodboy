@@ -46,7 +46,7 @@ const turnIdOf = ({ key }: TurnKeyParams): string => {
   return (parts[1] === 'undo' ? parts[2] : parts[1]) ?? NO_TURN;
 };
 
-const readyOf = ({ args, state }: ReadyParams): Ready => {
+const watchReadyOf = ({ args, state }: ReadyParams): Ready => {
   const kind = watchKindOf({ value: args.condition });
   if (kind === null) {
     return { isOk: false, reason: NOT_KNOWN };
@@ -68,7 +68,7 @@ const blockedOf = ({ args, state }: ReadyParams): Blocked | null => {
   if (args.workspace === undefined) {
     return { reason: NO_WORKSPACE };
   }
-  const ready = readyOf({ args, state });
+  const ready = watchReadyOf({ args, state });
   if (!ready.isOk) {
     return { reason: ready.reason };
   }
@@ -136,7 +136,7 @@ export const WATCH_CREATE: AnyVoiceCommand = commandFromStoreWrite<WatchArgs>({
     run: async ({ args, env, key }) => {
       const state = env.getState();
       const blocked = blockedOf({ args, state });
-      const ready = readyOf({ args, state });
+      const ready = watchReadyOf({ args, state });
       if (blocked !== null || !ready.isOk || args.workspace === undefined) {
         return { isOk: false, reason: blocked?.reason ?? NO_WORKSPACE };
       }

@@ -46,11 +46,9 @@ describe('the watch scenes', () => {
     render(<Scene />);
 
     await screen.findByText('Checks of #318 passed. You asked me to merge it then.', {}, WAIT);
-    expect(screen.getByText(/you are on Tasks/)).toBeTruthy();
-    expect(
-      screen.getByRole('group', { name: 'Merge payments-api #318 with a squash into main' }),
-    ).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Merge #318' })).toBeTruthy();
+    screen.getByText(/you are on Tasks/);
+    screen.getByRole('group', { name: 'Merge payments-api #318 with a squash into main' });
+    screen.getByRole('button', { name: 'Merge #318' });
   });
 
   it('lists what each watch waits for, what happens then and when it ends', async () => {
@@ -58,10 +56,10 @@ describe('the watch scenes', () => {
     render(<Scene />);
 
     await screen.findByText('Waiting for the checks of #318 to pass', {}, WAIT);
-    expect(screen.getByText(/Then: ask you to merge it · ends in 2\dh/)).toBeTruthy();
-    expect(screen.getByText('Waiting for the planner to finish')).toBeTruthy();
-    expect(screen.getByText(/Then: tell you · ends in 2\dh/)).toBeTruthy();
+    screen.getByText(/Then: ask you to merge it · ends in 2\dh/);
+    screen.getByText('Waiting for the planner to finish');
+    screen.getByText(/Then: tell you · ends in 2\dh/);
     expect(screen.getAllByRole('button', { name: /^Stop watching/ })).toHaveLength(2);
-    expect(screen.getByRole('button', { name: '2 watching' })).toBeTruthy();
+    screen.getByRole('button', { name: '2 watching' });
   });
 });

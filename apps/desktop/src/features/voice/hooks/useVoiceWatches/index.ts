@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useAppStore } from '../../../../store';
 import { startPoll } from '../../../../shared/lib/usePoll/startPoll';
 import { isMainWindow } from '../../../workspace/window';
+import { checkVoiceWatches } from '../../watch/checkVoiceWatches';
 import { showWatchBanner } from '../../watch/showWatchBanner';
 import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
 import { useVoicePorts } from '../useVoicePorts';
@@ -20,9 +21,11 @@ export const useVoiceWatches = (): void => {
     let isGone = false;
     let settle: ReturnType<typeof setTimeout> | null = null;
     const check = async (): Promise<void> => {
-      const lines = await useAppStore
-        .getState()
-        .checkVoiceWatches({ workspaceId, ports, now: Date.now() });
+      const lines = await checkVoiceWatches({ get: useAppStore.getState })({
+        workspaceId,
+        ports,
+        now: Date.now(),
+      });
       if (isGone || document.hasFocus()) {
         return;
       }

@@ -1,5 +1,6 @@
 import { Button, ICON_SIZE } from '@goodboy/ui';
 import { Eye } from '@goodboy/ui/icons';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { useAppStore } from '../../../../store';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { useNow } from '../../../../shared/hooks/useNow';
@@ -12,6 +13,7 @@ type Props = {
 };
 
 const CLOCK_MS = 60_000;
+const STOP_WATCHING = 'Stop watching';
 
 export const WatchRow = ({ id }: Props) => {
   const watch = useAppStore((state) => state.voiceWatches[id]);
@@ -38,18 +40,19 @@ export const WatchRow = ({ id }: Props) => {
       <Button
         variant="quiet"
         size="sm"
-        aria-label={`Stop watching ${label}`}
+        intent={actionIntentOf({ verb: STOP_WATCHING })}
+        aria-label={`${STOP_WATCHING} ${label}`}
         isBusy={pendingKeys.has(id)}
         onClick={() => {
           void run({
             key: id,
-            failureTitle: `Stop watching ${label}`,
+            failureTitle: `${STOP_WATCHING} ${label}`,
             task: () =>
               useAppStore.getState().moveVoiceWatchState({ id, from: 'waiting', to: 'stopped' }),
           });
         }}
       >
-        Stop watching
+        {STOP_WATCHING}
       </Button>
     </li>
   );

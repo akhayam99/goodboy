@@ -22,7 +22,6 @@ import { startPlan } from './startPlan';
 import { submitUtterance } from './submitUtterance';
 import { createThreadActions } from './threadActions';
 import { undoHistoryEntry } from './undoHistoryEntry';
-import { checkVoiceWatches } from './checkVoiceWatches';
 import { createWatchActions } from './watchActions';
 
 export const createVoiceSlice = ({ set, get }: SliceDeps) => {
@@ -35,7 +34,6 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
   return {
     startPlan: start,
     ...watches,
-    checkVoiceWatches: checkVoiceWatches({ get, start, move: watches.moveVoiceWatchState }),
     submitUtterance: submitUtterance({
       set,
       get,

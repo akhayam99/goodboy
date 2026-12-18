@@ -14,7 +14,7 @@ type OneParams = {
 };
 
 const NO_WORKSPACE = 'Open a workspace first.';
-const NOTHING = "I'm not watching that.";
+const NOTHING = 'No watch matches that.';
 
 const recreateArgsOf = ({ watch }: OneParams): ResolvedArgs | null => {
   const then = thenChoiceOf({ thenStep: watch.thenStep });
@@ -83,7 +83,7 @@ export const WATCH_STOP: AnyVoiceCommand = commandFromStoreWrite<WatchStopArgs>(
       }
       const [only] = stopped;
       if (only === undefined) {
-        return { isOk: false, reason: 'The watch changed before I could stop it.' };
+        return { isOk: false, reason: 'The watch changed before it was stopped.' };
       }
       const inverse = stopped.length === 1 ? recreateArgsOf({ watch: only }) : null;
       return {

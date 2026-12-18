@@ -42,7 +42,7 @@ export const createWatchActions = ({ set, get }: Deps) => ({
         for (const watch of [...kept, ...records]) {
           next[watch.id] = watch;
         }
-        return { voiceWatches: next };
+        return { voiceWatches: next, hasVoiceWatchesLoaded: true };
       });
       return true;
     } catch (error: unknown) {

@@ -105,7 +105,7 @@ export const installWatchScene = ({ variant }: VariantParams): void => {
   ];
   const record = Object.fromEntries(watches.map((watch) => [watch.id, watch]));
   if (variant === 'list') {
-    useAppStore.setState({ voiceWatches: record, voicePlan: null });
+    useAppStore.setState({ voiceWatches: record, hasVoiceWatchesLoaded: true, voicePlan: null });
     return;
   }
   const turn = turnEntryOf({
@@ -122,6 +122,7 @@ export const installWatchScene = ({ variant }: VariantParams): void => {
   useAppStore.setState({
     ...turnsStateOf({ entries: [turn] }),
     voiceWatches: record,
+    hasVoiceWatchesLoaded: true,
     voicePlan: planOf(),
   });
 };
