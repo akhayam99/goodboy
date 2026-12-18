@@ -73,5 +73,5 @@ export const lookConclusionOf = ({ tool, data }: Params): string => {
   if (tool === 'look.settings') {
     return plural({ count: countOf({ value: data, key: 'settings' }), word: 'setting' });
   }
-  return 'Read done';
+  return textOf({ value: data, key: 'concluded' }) ?? 'Read done';
 };

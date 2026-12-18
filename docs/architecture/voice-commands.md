@@ -214,10 +214,9 @@ keeps them stable.
   **`say`** gives the final sentence and may point at an object. Both are
   declared here. Their handlers belong to the loop.
 - **`isUntrusted`** marks a read of text that came from outside: a check log,
-  a terminal, a transcript, a page, a diff. The five are declared
-  (`look.checkLog`, `look.terminal`, `look.transcript`, `look.page`,
-  `look.diff`) and not built yet. After one of them, the loop asks for a yes
-  before every write.
+  a terminal, a transcript, a page, a diff (`look.checkLog`, `look.terminal`,
+  `look.transcript`, `look.page`, `look.diff`). After one of them, the loop asks
+  for a yes before every write.
 
 The look tools are pure readers of the store snapshot they are given, one file
 each in `features/voice/tools/look/`: `lookScreen`, `lookSessions`,
@@ -230,6 +229,38 @@ field kind from its caller, and the settings reader gets the theme from its
 caller, because neither lives in the store. The settings reader also lists
 every entry of `VOICE_SETTINGS`, the registry `setting.set` writes, so the model
 sees the current value of each setting it can change from one source.
+
+The five untrusted readers live in `features/voice/tools/look/untrusted/`. Each
+returns `{ text, source, isTruncated, concluded }`. `text` is cleaned of ANSI
+codes and control characters, cut to its cap and goes to the model only inside
+`untrustedBlock`, because the loop fences every result of an untrusted tool.
+`concluded` is one line the app writes itself, with counts and file names and
+never a quoted line, and it is what the thread shows. A source that is missing
+reads as `text` holding the reason and `concluded` starting with `Not available`,
+never as a throw. The caps are in `UNTRUSTED_CAPS`.
+
+- `look.checkLog` takes a pull request handle and a check name. It reads the
+  lines the PR page already keeps in `checkLogs`, at most 60. When the log was
+  never loaded it calls `readCheckLog`, the loader the PR page uses, and says to
+  look again.
+- `look.terminal` takes an optional terminal tab handle, else the tab in front.
+  It reads the scrollback the terminal registers in `terminalText`, last 60
+  lines.
+- `look.transcript` takes an agent handle and reads the last 40 lines of its
+  messages.
+- `look.page` reads the text of the page in the browser panel of the session in
+  front, at most 4,000 characters, through `browserHost.pageText`, the call that
+  also sends a page to an agent.
+- `look.diff` takes an optional session handle and an optional file. It gives
+  the changed files with counts, or the hunks of one file, at most 6,000
+  characters, through `worktreeChangedFiles` and `worktreeDiffFile`.
+
+`runLookTool` answers at once, so a source that needs a Tauri call is read in
+two looks. The first starts the read and answers `Not available`, with the
+reason that it is loading. The result lands in `untrustedCache`, keyed by
+target, valid 15 seconds, and a late answer for an old request is dropped
+(`begin` and `finish` with a token). The second look reads it. The model has
+rounds enough to look again. Tests: `look/untrusted/untrusted.test.ts`.
 
 A look result holds named fields, words and handles. It never holds an id. An
 object is named by a **handle** (`s1` for a session, `pr1` for a pull request,

@@ -164,7 +164,7 @@ describe('the tool loop', () => {
 
     expect(loop()?.items[0]).toMatchObject({
       kind: 'read',
-      concluded: 'That read is not available yet.',
+      concluded: "That handle isn't a pull request.",
     });
     expect(model.prompts[1]?.userMessage).toContain('Could not read');
     expect(loop()?.status).toBe('done');
