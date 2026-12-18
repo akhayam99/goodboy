@@ -47,6 +47,9 @@ type ArtifactBlockParams = {
 const artifactBlock = ({ kind }: ArtifactBlockParams): string =>
   `A ${kind} artifact, written as one \`<<artifact v=1 kind=${kind}>>\` block that holds a JSON object with \`title\`, \`format\` ("markdown") and \`content\`, closed by \`<</artifact>>\`.`;
 
+const REVIEW_QUESTIONS_NOTE =
+  'When the task lists numbered questions, answer every question in its own line, in the order asked: `N. yes`, `N. no` or `N. not checked`, then the search, test or `file:line` behind it. A verdict names the command you ran and what it returned, never a general impression. A question you did not test is `not checked`: never guess a verdict. A search that found nothing says the pattern and where you looked.';
+
 const LONG_REPORT_NOTE =
   ' If the report runs past a page, put it in a `<<artifact v=1 kind=report>>` block like a scout does and keep the summary short.';
 
@@ -115,7 +118,7 @@ export const JOBS = {
     artifact: 'report',
     doneWhen:
       'A verdict (approve or changes needed) with findings ordered by severity, on the named snapshot.',
-    expected: artifactBlock({ kind: 'report' }),
+    expected: `${artifactBlock({ kind: 'report' })} ${REVIEW_QUESTIONS_NOTE}`,
     crossings: [{ need: 'fixes', job: 'implementer' }],
   },
   implementer: {

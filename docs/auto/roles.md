@@ -96,6 +96,16 @@ what is not its own to the right job. A scout told to run the tests starts and
 runs them, since every set holds checks. A child marked `"userAsked":true` is
 started as written.
 
+## Reviewer verdicts per question
+
+A review the user asked with questions goes to the Reviewer with those questions
+copied verbatim as a numbered list in the task. The Reviewer answers each number
+in its own line: `yes`, `no` or `not checked`, then the search, test or
+`file:line` behind it. A question it did not test is `not checked`, and a verdict
+with no evidence counts as `not checked`. The Lead's next reply answers each
+number from those verdicts (`REVIEW_QUESTIONS_NOTE` in `jobs.ts`, the review rule
+in `delegationRules` in `prompt.ts`, the `review-asks` row of the Lead eval).
+
 ## Reviewer floor
 
 The `reviewer` row says it judges diffs past `AUTO_REVIEW_FLOOR_LINES` (200)
