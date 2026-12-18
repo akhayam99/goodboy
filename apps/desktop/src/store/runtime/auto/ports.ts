@@ -449,6 +449,7 @@ export type DeniedAsk = Readonly<{
   runId: string;
   toolUseId: string;
   call: string;
+  fact?: string;
 }>;
 
 export type NoteApprovalParams = Readonly<{

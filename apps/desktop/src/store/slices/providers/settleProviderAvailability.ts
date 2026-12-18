@@ -25,8 +25,22 @@ export const settleProviderAvailability = ({
   const state = get();
   const next: Partial<Record<ProviderId, ProviderAvailability>> = {};
   for (const providerId of providerIds) {
-    const previous = state.providerAvailability[providerId];
-    const availability = availabilityOfProvider({ state, providerId, nowMs });
+    const held = state.providerAvailability[providerId];
+    const isSignedInAgain =
+      isCheck &&
+      state.providerHealth[providerId].standing === 'connected' &&
+      held?.failure?.failure === 'authentication';
+    const previous = isSignedInAgain ? { ...held, failure: null } : held;
+    const availability = availabilityOfProvider({
+      state: isSignedInAgain
+        ? {
+            ...state,
+            providerAvailability: { ...state.providerAvailability, [providerId]: previous },
+          }
+        : state,
+      providerId,
+      nowMs,
+    });
     const resetsAt = limitsChipOf({
       providerId,
       limits: state.providerLimits?.[providerId],

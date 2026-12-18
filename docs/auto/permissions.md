@@ -277,13 +277,16 @@ open ask by the job that asked:
    them branch delete and move, `git -C <path>` on a sibling worktree and
    `git worktree`. A push or a command chained with another is never covered.
 2. A read outside the mounts (read, grep, glob of an absolute path the mounts do
-   not hold) is granted, read only, for any path except a key or `.env` file.
-3. Anything else is denied with the exact command in the reason, and the Lead
-   gets one app fact line with it (a `noted` row, `joinKey` `ask-denied:<id>`),
-   so a force push is carded or handed over, never lost.
+   not hold), for any path except a key or `.env` file.
+3. Anything else.
 
-A grant is a `permission_decision` made by `engine` whose reason is the fact
-line. The level does not change this check.
+Nothing here runs the command: the ask ends as a `deny` made by `engine`, and no
+ask is ever marked allowed or granted. For 1 and 2 the Lead gets one app fact
+line that says the command was not run, why, and to continue the agent. For 3 the
+fact line carries the exact command and says it was denied (a `noted` row,
+`joinKey` `ask-denied:<id>`), so a force push is carded or handed over, never
+lost. A real grant of a covered command or an outside read comes later. The level
+does not change this check.
 
 ### A remote branch delete
 

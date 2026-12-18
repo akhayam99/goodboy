@@ -609,61 +609,31 @@ describe('closing the work of one child', () => {
       return world;
     };
 
-    it('completes, puts the code back, keeps the patch and files a handover', async () => {
+    it('completes, leaves the code in the folder, restores nothing and files a handover', async () => {
       const world = await endDocs({ committed: ['docs/export.md', 'src/a.ts'] });
 
-      expect(world.state.ports.setAsides).toEqual([
-        {
-          worktreePath: '/work/harborline/ledger-core',
-          base: 'abc123',
-          paths: ['src/a.ts'],
-          message: 'chore: set aside changes outside the job',
-        },
-      ]);
+      expect(world.state.ports.setAsides).toEqual([]);
       const delegation = await delegationOf(world);
       expect(delegation.outcome).toBe('completed');
       expect(delegation.result).toMatchObject({
         verified: {
-          changedFiles: [{ path: 'docs/export.md', ownership: 'attempt' }],
+          changedFiles: [
+            { path: 'docs/export.md', ownership: 'attempt' },
+            { path: 'src/a.ts', ownership: 'attempt' },
+          ],
           setAside: {
-            isRestored: true,
+            isRestored: false,
             paths: [{ path: 'src/a.ts', kind: 'code', owner: 'implementer' }],
-            patch: expect.stringContaining('+two'),
+            patch: null,
             handover: { jobs: ['implementer'] },
           },
         },
       });
       const text = world.state.ports.autoTurns[1]?.text ?? '';
       expect(text).toContain('outside its job: src/a.ts (code)');
-      expect(text).toContain('put them back and kept the patch');
-    });
-
-    it('leaves the tree alone and says so when the restore fails', async () => {
-      const world = await makeRuntimeWorld();
-      await userSays({ world, id: 'outbox-user-1', text: 'document the export' });
-      world.state.ports.setSnapshots('/work/harborline/ledger-core', [
-        { head: 'abc123', entries: [], isPartial: false },
-        { head: 'def456', entries: [], isPartial: false },
-      ]);
-      world.state.ports.setCommittedFiles('/work/harborline/ledger-core', ['src/a.ts']);
-      world.state.ports.setSetAsideOutcome({ kind: 'failed', message: 'index is locked' });
-      await autoDelegates({ world, spec: { children: [DOCS] } });
-      await autoTurnEnds({ world });
-      const turn = world.state.ports.childTurns[0];
-      if (turn === undefined) {
-        throw new Error('a child was expected');
-      }
-      await childTurnEnds({ world, index: 0, text: closing(turn.childAgentId) });
-
-      const delegation = await delegationOf(world);
-      expect(delegation.outcome).toBe('completed');
-      expect(delegation.result).toMatchObject({
-        verified: {
-          changedFiles: [{ path: 'src/a.ts', ownership: 'attempt' }],
-          setAside: { isRestored: false, patch: null },
-        },
-      });
-      expect(world.state.ports.autoTurns[1]?.text ?? '').toContain('index is locked');
+      expect(text).toContain('left them in the folder');
+      expect(text).not.toContain('put them back');
+      expect(text).not.toContain('kept the patch');
     });
 
     it('does nothing when a docs job changes only documentation', async () => {

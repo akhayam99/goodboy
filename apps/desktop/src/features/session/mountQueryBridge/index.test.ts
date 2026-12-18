@@ -158,8 +158,8 @@ describe('executeMountRequest', () => {
     });
   });
 
-  it('refuses a fork in a session a Lead runs and forks nothing', async () => {
-    trees.push({ id: 'tree-1' });
+  it('refuses a fork while a Lead tree of the session is live and forks nothing', async () => {
+    trees.push({ id: 'tree-1', phase: 'running' });
 
     const result = await executeMountRequest(
       request({ verb: 'fork', args: { branch: 'goodboy/two' } }),
@@ -168,6 +168,17 @@ describe('executeMountRequest', () => {
     expect(result.ok).toBe(false);
     expect(result.error).toContain("doesn't fork");
     expect(state.forkMount).not.toHaveBeenCalled();
+  });
+
+  it('forks for a plain agent once the Lead trees of the session are finished or stopped', async () => {
+    trees.push({ id: 'tree-1', phase: 'finished' }, { id: 'tree-2', phase: 'stopped' });
+
+    const result = await executeMountRequest(
+      request({ verb: 'fork', args: { branch: 'goodboy/two' } }),
+    );
+
+    expect(result.ok).toBe(true);
+    expect(state.forkMount).toHaveBeenCalled();
   });
 
   it('queues exactly one continuation for a fork, however often it is retried', async () => {

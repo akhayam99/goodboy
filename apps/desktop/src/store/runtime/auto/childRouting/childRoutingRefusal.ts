@@ -1,4 +1,4 @@
-import type { AutoDelegationRole } from '@goodboy/core/auto';
+import { isAutoGitConfined, type AutoDelegationRole } from '@goodboy/core/auto';
 import type {
   OrchestratorModelOption,
   WorkflowRoutingAvailabilitySnapshot,
@@ -94,6 +94,9 @@ const providerBlockOf = ({
   nowMs,
   weight,
 }: ProviderBlockParams): string => {
+  if (role === 'git' && !isAutoGitConfined({ provider })) {
+    return 'cannot limit its shell to git commands, so it never runs the git agent';
+  }
   if (!pool.includes(provider)) {
     return 'turned off for this workspace';
   }

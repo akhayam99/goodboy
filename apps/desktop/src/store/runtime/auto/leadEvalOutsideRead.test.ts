@@ -116,7 +116,7 @@ const decisionOf = ({ toolUseId }: DecisionParams) => {
 };
 
 describe('a child ask that nobody answers when the run moves on', () => {
-  it('grants a read outside the mounts with a fact line', () => {
+  it('never marks a read outside the mounts as granted, and hands the Lead a fact line', () => {
     askOf({
       toolUseId: 'toolu-outside-read',
       toolName: 'Read',
@@ -129,12 +129,13 @@ describe('a child ask that nobody answers when the run moves on', () => {
     const denied = portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'scout' });
 
     const decision = decisionOf({ toolUseId: 'toolu-outside-read' });
-    expect(denied).toEqual([]);
-    expect(decision?.decision).toBe('allow');
-    expect(decision?.reason).toContain('outside the mounts');
+    expect(decision?.decision).toBe('deny');
+    expect(decision?.reason).toContain('not run');
+    expect(decision?.reason).not.toContain('granted outside');
+    expect(denied.map((ask) => ask.fact)).toEqual([expect.stringContaining('Continue the agent')]);
   });
 
-  it('grants the git job its own branch delete and git -C by its row', () => {
+  it('never marks a command its row covers as allowed, and says it was not run', () => {
     askOf({
       toolUseId: 'toolu-branch-d',
       toolName: 'Bash',
@@ -148,9 +149,13 @@ describe('a child ask that nobody answers when the run moves on', () => {
 
     const denied = portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'git' });
 
-    expect(denied).toEqual([]);
-    expect(decisionOf({ toolUseId: 'toolu-branch-d' })?.decision).toBe('allow');
-    expect(decisionOf({ toolUseId: 'toolu-git-c' })?.decision).toBe('allow');
+    expect(denied.map((ask) => ask.call)).toEqual([
+      'git branch -D ak/old-spike',
+      'git -C /work/notify-relay-wt status',
+    ]);
+    expect(decisionOf({ toolUseId: 'toolu-branch-d' })?.decision).toBe('deny');
+    expect(decisionOf({ toolUseId: 'toolu-branch-d' })?.reason).toContain('row covers it');
+    expect(decisionOf({ toolUseId: 'toolu-git-c' })?.decision).toBe('deny');
   });
 
   it('denies a force push of an implementer with the exact command, never silently', () => {

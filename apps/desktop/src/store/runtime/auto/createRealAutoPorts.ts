@@ -235,16 +235,19 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
           kind: 'permission_decision',
           runId: ask.runId,
           toolUseId: ask.toolUseId,
-          decision: verdict.kind === 'card' ? 'deny' : 'allow',
+          decision: 'deny',
           scope: 'once',
           ruleId: null,
           decidedBy: 'engine',
           reason: verdict.kind === 'card' ? `Not run, nobody answered: ${call}` : verdict.fact,
           at: brandId<IsoDateTime>({ value: new Date(deps.nowMs()).toISOString() }),
         });
-        if (verdict.kind === 'card') {
-          denied.push({ runId: ask.runId, toolUseId: ask.toolUseId, call });
-        }
+        denied.push({
+          runId: ask.runId,
+          toolUseId: ask.toolUseId,
+          call,
+          ...(verdict.kind === 'card' ? {} : { fact: verdict.fact }),
+        });
       }
       return denied;
     },

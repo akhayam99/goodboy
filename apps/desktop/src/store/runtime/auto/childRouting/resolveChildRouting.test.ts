@@ -216,6 +216,15 @@ describe('the model an Auto child runs on', () => {
     expect(outcome).toMatchObject({ kind: 'ready', provider: 'cursor' });
   });
 
+  it('refuses a git job when only Cursor is connected, and says its shell cannot be limited', async () => {
+    useAppStore.setState({ providers: [providerInfo({ id: 'cursor' })] });
+
+    const outcome = await resolveFor({ role: 'git', difficulty: 'standard' });
+
+    expect(outcome).toMatchObject({ kind: 'blocked' });
+    expect(JSON.stringify(outcome)).toContain('cannot limit its shell to git commands');
+  });
+
   it('blocks when the conversation is not open', async () => {
     const outcome = await resolveWith({ request: { ...request({}), sessionId: aSession().id } });
 

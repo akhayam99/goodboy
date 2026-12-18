@@ -43,8 +43,17 @@ describe('childRoutingRefusal', () => {
     expect(message).toContain('Codex: every model is hidden in Settings.');
   });
 
+  it('says a provider cannot limit its shell to git commands, for the git job only', () => {
+    const message = childRoutingRefusal({ ...BASE, role: 'git', connected: ['cursor', 'codex'] });
+
+    expect(message).toContain(
+      'Cursor: cannot limit its shell to git commands, so it never runs the git agent.',
+    );
+    expect(message).toContain('Codex: cannot limit its shell to git commands');
+  });
+
   it('names Cursor and Codex with their own reason for every role, confinement never among them', () => {
-    for (const role of ['implementer', 'scout', 'git'] as const) {
+    for (const role of ['implementer', 'scout'] as const) {
       const message = childRoutingRefusal({ ...BASE, role, connected: ['cursor', 'codex'] });
 
       expect(message).toContain('Cursor:');

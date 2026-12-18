@@ -91,6 +91,11 @@ type Params = {
 const FOLDER_IN_PLACE_REFUSAL =
   'A plain folder works in place: no session folder is made inside it.';
 
+export type CreatedProjectMount = Readonly<{
+  mount: SessionProjectMount;
+  ready: Promise<void>;
+}>;
+
 export const createProjectMount = async ({
   set,
   get,
@@ -105,7 +110,7 @@ export const createProjectMount = async ({
   dirName: plannedDirName,
   restore,
   isReadyForAgent = false,
-}: Params): Promise<SessionProjectMount> =>
+}: Params): Promise<CreatedProjectMount> =>
   withRepositoryAndMountLock({
     repoRoot: project.rootPath,
     mountKey: `${session.id}:${requestId}`,
@@ -254,6 +259,7 @@ export const createProjectMount = async ({
         }),
         ...mountViewPatch({ state, sessionId, mount }),
       }));
+      let ready: Promise<void> = Promise.resolve();
       if (existingWorktreePath === undefined) {
         const preparing = prepareNewWorktree({
           saveSetting: get().saveSetting,
@@ -265,12 +271,13 @@ export const createProjectMount = async ({
           ...(isReadyForAgent ? { runSetup: runMountSetup({ get, sessionId, mountId }) } : {}),
         });
         if (isReadyForAgent) {
-          const fact = await preparing;
-          if (fact !== null) {
-            set((state) => ({
-              mountSetupFacts: { ...state.mountSetupFacts, [mountId]: fact },
-            }));
-          }
+          ready = preparing.then((fact) => {
+            if (fact !== null) {
+              set((state) => ({
+                mountSetupFacts: { ...state.mountSetupFacts, [mountId]: fact },
+              }));
+            }
+          });
         }
       }
       void stampRepoSlug({
@@ -280,6 +287,6 @@ export const createProjectMount = async ({
         worktreePath: created.worktreePath,
         projectId,
       });
-      return mount;
+      return { mount, ready };
     },
   });

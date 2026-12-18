@@ -9,7 +9,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 vi.mock('../../../../shared/lib/db', async () =>
   (await import('../../../storyHarness')).sqliteDbLibModuleMock(),
 );
-const disk: { branches: Record<string, string>; remote: string } = vi.hoisted(() => ({
+const disk: { branches: Record<string, string>; remote: string | Error } = vi.hoisted(() => ({
   branches: {},
   remote: '',
 }));
@@ -18,7 +18,12 @@ vi.mock('../../../../features/worktree/worktree', async () => ({
   worktreeStatus: async ({ worktreePath }: { worktreePath: string }) => ({
     branch: disk.branches[worktreePath] ?? null,
   }),
-  worktreeRemoteHead: async () => disk.remote,
+  worktreeRemoteHead: async () => {
+    if (disk.remote instanceof Error) {
+      throw disk.remote;
+    }
+    return disk.remote;
+  },
   worktreeBranchHolder: async () => null,
 }));
 
@@ -320,6 +325,20 @@ describe('dropping an area', () => {
 
     expect(outcome.kind).toBe('done');
     expect(outcome.line).toContain('kept branch hl/refunds-total that is pushed');
+    expect(commandsCalled()).not.toContain('branch_delete_checked');
+  });
+
+  it('keeps the branch when the remote check fails, so an unpushed branch is never lost', async () => {
+    disk.remote = new Error('could not reach the remote');
+
+    const outcome = await performAreaAction({
+      getState,
+      sessionId: SESSION_ID,
+      action: { kind: 'dropArea', mount: API_MOUNT },
+    });
+
+    expect(outcome.kind).toBe('done');
+    expect(outcome.line).toContain('could not be checked');
     expect(commandsCalled()).not.toContain('branch_delete_checked');
   });
 

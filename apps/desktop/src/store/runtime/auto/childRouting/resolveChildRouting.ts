@@ -1,3 +1,4 @@
+import { isAutoGitConfined } from '@goodboy/core/auto';
 import {
   orchestratorModelPool,
   parseWorkflowRoutingProposal,
@@ -130,6 +131,7 @@ const scopeOf = ({ state, request, session, nowMs, turns }: ScopeParams): Scope 
     sessions: state.sessions,
     sessionId: request.sessionId,
     policy: workspacePolicy.policy,
+    role: request.role,
   });
   const headroom = leadHeadroom({ state, workspaceId: session.workspaceId, nowMs });
   const availability = workflowAvailabilitySnapshot({
@@ -566,5 +568,13 @@ export const resolveChildRouting = async ({
     nowMs,
     turns: finished,
   });
-  return namedModelRefusalOf({ request, outcome: weighted }) ?? weighted;
+  const outcome = namedModelRefusalOf({ request, outcome: weighted }) ?? weighted;
+  if (
+    outcome.kind === 'ready' &&
+    request.role === 'git' &&
+    !isAutoGitConfined({ provider: outcome.provider })
+  ) {
+    return scope.refusal({});
+  }
+  return outcome;
 };
