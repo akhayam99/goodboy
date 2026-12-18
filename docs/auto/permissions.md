@@ -26,8 +26,15 @@ level. The default is 3 (`DEFAULT_AUTO_LEVEL`).
 | 5     | Free to act             | The Lead also closes the work                                                       |
 
 Each level adds to the one below it, so a higher level never asks for more
-(`LEAD_PERMISSION_PRESETS`). `isPlanApprovalSkippedAt` is the one test for
-"the plan needs no approval" (levels 4 and 5).
+(`LEAD_PERMISSION_PRESETS`). The level decides one thing: how much the Lead and
+its children do without asking you, on a permission or on a product choice.
+`levelGateOf` (`packages/core/src/auto/levelGate.ts`) is the one function that
+answers it, from the level, the kind of decision and, for a start, the job:
+readers read the reader row, every other job the builder row. It also holds two
+rows the presets do not: pull request text, comments and replies are free from
+level 3, and closing or retargeting a pull request is free from level 4. Model, provider,
+tier and writing never read the level
+(`apps/desktop/src/__tests__/regressions/level-gate-is-one-function.test.ts`).
 
 Each turn reads the session's level (`autoSystemPromptOf` through
 `readAutoLevel`), and a read that fails fails the turn instead of guessing. The
@@ -41,7 +48,7 @@ to `FAIL_CLOSED_PERMISSION_MODE`.
 
 ### Doubts
 
-A level also says where a doubt goes first (`doubtsOfLevel`): at 1 and 2 to
+A level also says where a doubt goes first (`levelGateOf` on a product choice): at 1 and 2 to
 you, at 3 and 4 to a reading agent that knows the product and then to you, at 5
 to that agent only. The Lead prompt says the same per level: a question is the
 Lead's own search first, then a light scout from level 3, and level 5 never asks
@@ -179,12 +186,12 @@ after resolving the child.
 `readAdmissionSnapshot` reads them and `admit.ts` applies them to the child
 state, receipt and plan use.
 
-| Row                     | At admission                                                                                                                            |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Start agents that read  | Whether a reader waits for your confirmation (`admissionStateOf`, which asks `startWaitOf` with the level)                              |
-| Start agents that write | The same for a writer; After the plan and Free start it; `confirm: true` still asks                                                     |
-| Approve the plan        | The plan gate for a writer that takes a plan (`isAdmissionPlanGateOn`, also inside the transaction through `inputArtifactStatementsOf`) |
-| Add a project           | The mount mode of `applyMountBlock`                                                                                                     |
+| Row                     | At admission                                                                                                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start agents that read  | Whether a reader waits for your confirmation (`admissionStateOf`, which asks `startWaitOf` with the level)                                                        |
+| Start agents that write | The same for a writer; After the plan and Free start it; `confirm: true` still asks                                                                               |
+| Approve the plan        | The plan gate for a writer that takes a plan (`isAdmissionPlanGateOn`, which asks `levelGateOf`, also inside the transaction through `inputArtifactStatementsOf`) |
+| Add a project           | The mount mode of `applyMountBlock`                                                                                                                               |
 
 `startWaitOf` (`packages/core/src/auto/startWaitOf.ts`) is the one place that
 says whether a start waits: the start row of the level, a question

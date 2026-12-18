@@ -101,15 +101,17 @@ export { refusalStreakOf, type RefusalStreak, type StreakRow } from './refusalSt
 export {
   AUTO_LEVELS,
   DEFAULT_AUTO_LEVEL,
-  doubtsOfLevel,
   parseAutoLevel,
-  stopsOfLevel,
   toolModeOfLevel,
   type AutoLevel,
-  type LevelDoubts,
-  type LevelStops,
 } from './level';
 
+export {
+  levelGateOf,
+  type LevelDecision,
+  type LevelGate,
+  type LevelPermissionAction,
+} from './levelGate';
 export { waitingPlanOf } from './waitingPlanOf';
 export { approvalRefusalTextOf } from './approvalRefusalText';
 export {
@@ -125,7 +127,6 @@ export {
   LEAD_PERMISSION_KEYS,
   LEAD_PERMISSION_PRESETS,
   LEAD_PERMISSION_VALUES,
-  isPlanApprovalSkippedAt,
   leadPermissionsOf,
   type LeadLockedRow,
   type LeadPermissionKey,

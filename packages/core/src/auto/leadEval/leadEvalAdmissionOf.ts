@@ -63,7 +63,7 @@ export const leadEvalAdmissionOf = ({
     remainingUsd: 5,
     artifacts: [],
     isPlanApprovalRequired: true,
-    permissions: { ...LEAD_PERMISSION_PRESETS[level], level },
+    permissions: { addProject: LEAD_PERMISSION_PRESETS[level].addProject, level },
   };
   const children: ReadonlyArray<AdmissionChild> = roles.map((role, index) => ({
     childAgentId: `agent-${role}-${index + 1}`,

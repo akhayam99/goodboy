@@ -1,4 +1,4 @@
-import { AUTO_CLOSE_AS, isLeadPlanOwner, type AutoCloseAs } from '@goodboy/core/auto';
+import { AUTO_CLOSE_AS, isLeadPlanOwner, levelGateOf, type AutoCloseAs } from '@goodboy/core/auto';
 import {
   AUTO_OWNER_GUARD_SQL,
   autoOwnerGuardParams,
@@ -137,7 +137,12 @@ const closeArtifact = async ({
     registered.approvalState === 'needs_approval' &&
     registered.openReviseDelegationId === null;
   const isOwnPlan = isLeadPlanOwner({ ownerDelegationId: registered.ownerDelegationId });
-  if (isWaitingForUser && !isOwnPlan && permissions.rows.approvePlan === 'ask') {
+  const isApprovalAsked =
+    levelGateOf({
+      level: permissions.level,
+      decision: { kind: 'permission', action: 'approvePlan' },
+    }) === 'ask';
+  if (isWaitingForUser && !isOwnPlan && isApprovalAsked) {
     const nowMs = ctx.now();
     await ctx.db.execute(
       `UPDATE auto_delegations SET request_json = json_set(request_json, '$.planDiscardAsk', json(?))
