@@ -1,6 +1,7 @@
 import type { ProjectId, WorkspaceId } from '@goodboy/types';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
+import { projectById } from '../../../store/slices/projects/projectIndex';
 import { boardFilterApply } from './boardFilterOf';
 import { workspaceLabelOf } from './workspaceLabelOf';
 
@@ -39,11 +40,11 @@ export const BOARD_FILTER: AnyVoiceCommand = commandFromStoreWrite<FilterArgs>({
       if (args.project === undefined) {
         return null;
       }
-      const project = state.projects.find((candidate) => candidate.id === args.project);
+      const project = projectById(state.projects, args.project);
       return project?.workspaceId === args.workspace ? null : { reason: NOT_HERE };
     },
     describe: ({ args, state }) => {
-      const project = state.projects.find((candidate) => candidate.id === args.project);
+      const project = projectById(state.projects, args.project);
       const where =
         args.workspace === undefined
           ? 'the board'
@@ -60,7 +61,7 @@ export const BOARD_FILTER: AnyVoiceCommand = commandFromStoreWrite<FilterArgs>({
       if (args.project === undefined) {
         return boardFilterApply({ state, workspaceId: args.workspace, next: [] });
       }
-      const project = state.projects.find((candidate) => candidate.id === args.project);
+      const project = projectById(state.projects, args.project);
       if (project?.workspaceId !== args.workspace) {
         return { isOk: false, reason: NOT_HERE };
       }

@@ -22,7 +22,7 @@ import {
 import type { PlanInputStep } from '../plan';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const FIXTURE_NOW = '2026-12-15T10:00:00.000Z';
 const session = aSession({ goal: 'Retry webhooks without double credit' });

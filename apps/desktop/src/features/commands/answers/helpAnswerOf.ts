@@ -44,7 +44,7 @@ const AREA_LABELS: Readonly<Record<string, string>> = {
   look: 'Look',
 };
 
-const labelOf = ({ area }: AreaParams): string => {
+const areaLabelOf = ({ area }: AreaParams): string => {
   const known = AREA_LABELS[area];
   if (known !== undefined) {
     return known;
@@ -53,7 +53,7 @@ const labelOf = ({ area }: AreaParams): string => {
   return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
 };
 
-const factsOf = ({ commands }: GroupParams): ReadonlyArray<AnswerFact> => {
+const groupFactsOf = ({ commands }: GroupParams): ReadonlyArray<AnswerFact> => {
   const byArea = new Map<string, string[]>();
   for (const command of commands) {
     const phrase = command.phrases.en[0];
@@ -67,7 +67,7 @@ const factsOf = ({ commands }: GroupParams): ReadonlyArray<AnswerFact> => {
     byArea.set(command.area, kept);
   }
   return [...byArea.entries()].map(([area, phrases]) => ({
-    label: labelOf({ area }),
+    label: areaLabelOf({ area }),
     value: phrases.join(' · '),
   }));
 };
@@ -85,8 +85,8 @@ export const helpAnswerOf = ({ commands, place, hasSession, now }: Params): Answ
   const nearby = speakable.filter(
     (command) => command.page === 'anywhere' && areas.includes(command.area),
   );
-  const facts = factsOf({ commands: [...here, ...nearby] });
-  const hereLabels = new Set(here.map((command) => labelOf({ area: command.area })));
+  const facts = groupFactsOf({ commands: [...here, ...nearby] });
+  const hereLabels = new Set(here.map((command) => areaLabelOf({ area: command.area })));
   const ordered = [...facts].sort(
     (left, right) => Number(hereLabels.has(right.label)) - Number(hereLabels.has(left.label)),
   );

@@ -23,7 +23,7 @@ import { CONTROL_ONLY } from '../controlOnly';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import type { VoicePorts } from '../voicePorts';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const first = aSession({ goal: 'Retry webhooks without double credit' });
 const second = aSession({ goal: 'Check webhook signatures' });

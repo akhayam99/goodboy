@@ -169,7 +169,7 @@ describe('the tool loop', () => {
 
     expect(loop()?.items[0]).toMatchObject({
       kind: 'read',
-      concluded: 'That read is not available yet.',
+      concluded: "That read isn't available yet.",
     });
     expect(model.prompts[1]?.userMessage).toContain('Could not read');
     expect(loop()?.status).toBe('done');

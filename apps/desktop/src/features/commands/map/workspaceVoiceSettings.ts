@@ -31,7 +31,7 @@ const VOICE_FIELDS: ReadonlyArray<WorkspaceSettingField> = [
 
 const flagWord = ({ isOn }: FlagParams): string => (isOn ? 'on' : 'off');
 
-const wordOf = ({ value }: ValueParams): string =>
+const settingWordOf = ({ value }: ValueParams): string =>
   typeof value === 'boolean' ? flagWord({ isOn: value }) : String(value);
 
 const settingOf = ({ field }: FieldParams): VoiceSetting => {
@@ -44,7 +44,7 @@ const settingOf = ({ field }: FieldParams): VoiceSetting => {
     read: ({ state, workspaceId }) =>
       workspaceId === null
         ? ''
-        : wordOf({
+        : settingWordOf({
             value: effectiveValue({
               def,
               snapshot: workspaceSettingsSnapshot({ state, workspaceId }),

@@ -51,7 +51,7 @@ import type { AnyVoiceCommand } from '../commands/voiceCommand';
 import type { VoicePorts } from '../commands/voicePorts';
 import { controlOf } from '../commands/controlOf';
 import { settleGuessedSteps } from '../commands/settleGuessedSteps';
-import { coordinatorInputOf } from './coordinatorInputOf';
+import { coordinatorInputOf } from '../../__tests__/voice/eval/testing/coordinatorInputOf';
 import { focusRefsOfPlan } from './thread/focusRefsOfPlan';
 import { seedUnderstand } from './seedUnderstand';
 import { voiceCatalogOf } from './voiceCatalogOf';

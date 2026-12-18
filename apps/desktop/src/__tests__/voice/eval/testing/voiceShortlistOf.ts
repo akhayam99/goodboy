@@ -1,9 +1,9 @@
-import { phrasesOf } from '../commands/fastLane/phrasesOf';
-import { foldOf } from '../commands/fastLane/foldOf';
-import { NOUN_KINDS } from '../commands/resolve/nounKinds';
-import { STOP_WORDS } from '../commands/resolve/stopWords';
-import type { AnyVoiceCommand } from '../commands/voiceCommand';
-import { COMMAND_SUMMARIES } from './commandSummaries';
+import { phrasesOf } from '../../../../features/commands/fastLane/phrasesOf';
+import { foldOf } from '../../../../features/commands/fastLane/foldOf';
+import { NOUN_KINDS } from '../../../../features/commands/resolve/nounKinds';
+import { STOP_WORDS } from '../../../../features/commands/resolve/stopWords';
+import type { AnyVoiceCommand } from '../../../../features/commands/voiceCommand';
+import { COMMAND_SUMMARIES } from '../../../../features/voice/commandSummaries';
 
 type Params = {
   readonly commands: ReadonlyArray<AnyVoiceCommand>;

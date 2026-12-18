@@ -27,7 +27,7 @@ import { terminalPanelsOf } from '../../../store/slices/drawer/terminalPanels/te
 import type { PlanInputStep } from '../plan';
 import { resolveSpokenArgs } from '../resolve/resolveSpokenArgs';
 import type { AnyVoiceCommand } from '../voiceCommand';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const session = aSession({ goal: 'Retry webhooks', workspaceId: WORKSPACE });

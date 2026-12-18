@@ -41,7 +41,7 @@ export const TERMINAL_RUN: AnyVoiceCommand = commandFromStoreWrite<Args>({
       }
       const line =
         target.saved === null ? target.line : runnableOfSaved({ script: target.saved }).invocation;
-      return `Run \`${line}\` in ${target.projectName} (${target.folder}). It cannot be undone.`;
+      return `Run \`${line}\` in ${target.projectName} (${target.folder}). It can't be undone.`;
     },
     run: async ({ args, env }) => {
       const state = env.getState();

@@ -67,7 +67,7 @@ import { hearTranscript } from '../../hearTranscript';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { seedUnderstand } from '../../seedUnderstand';
 import { VoiceControlBridge } from '../VoiceControlBridge';
-import { voiceTurnListOf } from '../../voiceTurnListOf';
+import { voiceTurnListOf } from '../../../../test/voiceTurnListOf';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 const PHRASE = 'switch to light theme';

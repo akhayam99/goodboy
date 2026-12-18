@@ -15,17 +15,19 @@ type Params = LookParams & {
 
 type OwnerParams = Pick<Params, 'state' | 'pullRequest'>;
 
-const ownerOf = ({ state, pullRequest }: OwnerParams): SessionId | null =>
-  state.sessions.find(
-    (session) =>
-      session.deletedAt == null &&
-      sessionPullRequestsOf({ state, sessionId: session.id }).some(
-        (pr) => pr.repo === pullRequest.repo && pr.number === pullRequest.number,
-      ),
-  )?.id ?? null;
+const pullRequestOwnerOf = ({ state, pullRequest }: OwnerParams): SessionId | null =>
+  state.sessions
+    .filter(
+      (session) =>
+        session.deletedAt == null &&
+        sessionPullRequestsOf({ state, sessionId: session.id }).some(
+          (pr) => pr.repo === pullRequest.repo && pr.number === pullRequest.number,
+        ),
+    )
+    .at(0)?.id ?? null;
 
 export const lookPullRequest = ({ state, handles, now, pullRequest }: Params) => {
-  const sessionId = ownerOf({ state, pullRequest });
+  const sessionId = pullRequestOwnerOf({ state, pullRequest });
   const pr = sessionId === null ? null : sessionPullRequestOf({ state, sessionId });
   const read = sessionId === null ? null : pullRequestReadOf({ state, sessionId });
   if (sessionId === null || pr === null || read === null || pr.number !== pullRequest.number) {

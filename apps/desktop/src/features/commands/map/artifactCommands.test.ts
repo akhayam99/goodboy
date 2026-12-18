@@ -29,7 +29,7 @@ import { PLAN_FIXTURE_PLANNER, PLAN_FIXTURE_SESSION } from '../../../test/planFi
 import type { PlanInputStep } from '../plan';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const AT = brandId<IsoDateTime>({ value: '2026-12-16T09:00:00.000Z' });
 const REPORT_ID = brandId<ArtifactId>({ value: 'report-webhook-retries' });

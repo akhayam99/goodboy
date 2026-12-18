@@ -1,9 +1,9 @@
 import type { VoiceContext, VoicePromptInput } from '@goodboy/core/voice';
 import type { SessionId } from '@goodboy/types';
-import type { AppStore } from '../../store/store';
-import type { AnyVoiceCommand } from '../commands/voiceCommand';
-import { voiceCatalogOf } from './voiceCatalogOf';
-import { voiceScreenOf } from './voiceScreenOf';
+import type { AppStore } from '../../../../store/store';
+import type { AnyVoiceCommand } from '../../../../features/commands/voiceCommand';
+import { voiceCatalogOf } from '../../../../features/voice/voiceCatalogOf';
+import { voiceScreenOf } from '../../../../features/voice/voiceScreenOf';
 import { voiceShortlistOf } from './voiceShortlistOf';
 
 type Params = {

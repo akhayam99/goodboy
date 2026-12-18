@@ -23,7 +23,7 @@ import { selectGridTool } from '../../../store/slices/drawer/selectGridTool';
 import { getAppliedMaterial, switchMaterial } from '../../../shared/lib/material';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const zoom = vi.hoisted(() => ({
   zoomIn: vi.fn(async () => undefined),

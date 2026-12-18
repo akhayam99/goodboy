@@ -20,10 +20,10 @@ const foldOf = ({ text }: TextParams): string =>
     .replace(/\s+/g, '')
     .replace(/^\.[/]/, '');
 
-const baseOf = ({ path }: PathParams): string => path.split('/').at(-1) ?? path;
+const fileBaseOf = ({ path }: PathParams): string => path.split('/').at(-1) ?? path;
 
 const stemOf = ({ path }: PathParams): string => {
-  const name = baseOf({ path });
+  const name = fileBaseOf({ path });
   const dot = name.lastIndexOf('.');
   return dot > 0 ? name.slice(0, dot) : name;
 };
@@ -35,10 +35,10 @@ export const diffFileMatchOf = ({ paths, spoken }: Params): ReadonlyArray<string
   }
   const tiers: ReadonlyArray<(path: string) => boolean> = [
     (path) => path.toLowerCase() === wanted,
-    (path) => baseOf({ path }).toLowerCase() === wanted,
+    (path) => fileBaseOf({ path }).toLowerCase() === wanted,
     (path) => path.toLowerCase().endsWith(`/${wanted}`),
     (path) => stemOf({ path }).toLowerCase() === wanted,
-    (path) => baseOf({ path }).toLowerCase().includes(wanted),
+    (path) => fileBaseOf({ path }).toLowerCase().includes(wanted),
   ];
   for (const accepts of tiers) {
     const found = paths.filter(accepts);

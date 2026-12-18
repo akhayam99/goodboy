@@ -400,7 +400,7 @@ type SettleParams = {
   readonly run: PlanRun;
 };
 
-const settle = async ({ get, planId, run }: SettleParams): Promise<void> => {
+const settlePlan = async ({ get, planId, run }: SettleParams): Promise<void> => {
   if (!run.isCurrent()) {
     return;
   }
@@ -427,12 +427,12 @@ export const runVoicePlan = async ({ set, get, planId, fromIndex, run }: Params)
       if (get().voicePlan?.steps.some((step) => step.status === 'waiting') === true) {
         continue;
       }
-      await settle({ get, planId, run });
+      await settlePlan({ get, planId, run });
       return;
     }
     if (result !== 'next') {
       return;
     }
   }
-  await settle({ get, planId, run });
+  await settlePlan({ get, planId, run });
 };

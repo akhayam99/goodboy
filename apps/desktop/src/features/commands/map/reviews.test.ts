@@ -28,7 +28,7 @@ import type { PlanInputStep } from '../plan';
 import { resolveSpokenArgs } from '../resolve/resolveSpokenArgs';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;

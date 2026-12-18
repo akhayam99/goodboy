@@ -27,7 +27,7 @@ import { ToastProvider } from '../../../../shared/components/Toast';
 import { NAMES } from '../../../../shared/utils/names';
 import { PaletteOverlay } from './index';
 import { loadVoiceEngine } from '../../../voice/loadVoiceEngine';
-import { voiceTurnListOf } from '../../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../../test/voiceTurnListOf';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 const B = aSession({ goal: 'Open the Northwind invoice export' });

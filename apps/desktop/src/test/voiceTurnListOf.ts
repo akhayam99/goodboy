@@ -1,4 +1,4 @@
-import type { VoiceState, VoiceTurnEntry } from '../../store/slices/voice/state';
+import type { VoiceState, VoiceTurnEntry } from '../store/slices/voice/state';
 
 type Params = {
   readonly state: Pick<VoiceState, 'voiceTurns' | 'voiceTurnIds'>;

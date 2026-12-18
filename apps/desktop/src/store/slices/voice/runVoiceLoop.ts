@@ -64,7 +64,7 @@ type RouteParams = {
   readonly value: StepsResult;
 };
 
-const routeOf = ({ value }: RouteParams): UtteranceRoute | null =>
+const loopRouteOf = ({ value }: RouteParams): UtteranceRoute | null =>
   typeof value === 'object' ? value : null;
 
 type ItemsParams = {
@@ -530,7 +530,7 @@ export const runVoiceLoop =
           return { kind: 'stale' };
         }
         const next = await answerStep({ answer });
-        const route = routeOf({ value: next });
+        const route = loopRouteOf({ value: next });
         if (route !== null) {
           return route;
         }

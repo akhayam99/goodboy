@@ -40,7 +40,7 @@ type TextParams = {
   readonly name: string;
 };
 
-const NOT_YET = 'That read is not available yet.';
+const NOT_YET = "That read isn't available yet.";
 
 const handleValueOf = ({ args, name, handles, kind }: KindParams): ResolvedValue | null => {
   const raw = args[name];
@@ -51,7 +51,7 @@ const handleValueOf = ({ args, name, handles, kind }: KindParams): ResolvedValue
   return entry !== null && entry.kind === kind ? entry.value : null;
 };
 
-const textOf = ({ args, name }: TextParams): string | undefined => {
+const argTextOf = ({ args, name }: TextParams): string | undefined => {
   const raw = args[name];
   return typeof raw === 'string' ? raw : undefined;
 };
@@ -60,7 +60,7 @@ type ValueParams = {
   readonly value: ResolvedValue | null;
 };
 
-const pullRequestOf = ({ value }: ValueParams): PullRequestRef | null =>
+const pullRequestArgOf = ({ value }: ValueParams): PullRequestRef | null =>
   typeof value === 'object' && value !== null ? value : null;
 
 const STAGES: ReadonlyArray<SessionsFilter> = ['needsYou', 'running', 'review', 'building', 'done'];
@@ -72,8 +72,8 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
     return { isOk: true, data: lookScreen({ ...base, focusedField: focusedFieldOf() }) };
   }
   if (tool === 'look.sessions') {
-    const stage = STAGES.find((candidate) => candidate === textOf({ args, name: 'stage' }));
-    const project = textOf({ args, name: 'project' });
+    const stage = STAGES.find((candidate) => candidate === argTextOf({ args, name: 'stage' }));
+    const project = argTextOf({ args, name: 'project' });
     return {
       isOk: true,
       data: lookSessions({
@@ -88,7 +88,7 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
     const raw = args.session;
     const value = handleValueOf({ args, name: 'session', handles, kind: 'session' });
     if (raw !== undefined && typeof value !== 'string') {
-      return { isOk: false, reason: 'That handle is not a session.' };
+      return { isOk: false, reason: "That handle isn't a session." };
     }
     return {
       isOk: true,
@@ -101,9 +101,9 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
   }
   if (tool === 'look.pullRequest') {
     const value = handleValueOf({ args, name: 'pullRequest', handles, kind: 'pullRequest' });
-    const pullRequest = pullRequestOf({ value });
+    const pullRequest = pullRequestArgOf({ value });
     return pullRequest === null
-      ? { isOk: false, reason: 'That handle is not a pull request.' }
+      ? { isOk: false, reason: "That handle isn't a pull request." }
       : { isOk: true, data: lookPullRequest({ ...base, now, pullRequest }) };
   }
   if (tool === 'look.board') {
@@ -113,7 +113,7 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
     return { isOk: true, data: lookTasks({ ...base, now }) };
   }
   if (tool === 'look.calendar') {
-    const range = RANGES.find((candidate) => candidate === textOf({ args, name: 'range' }));
+    const range = RANGES.find((candidate) => candidate === argTextOf({ args, name: 'range' }));
     return {
       isOk: true,
       data: lookCalendar({

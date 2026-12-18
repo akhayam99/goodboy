@@ -39,7 +39,7 @@ import { asOfTextOf } from '../../../features/voice/asOfTextOf';
 import { focusRefsOfPlan } from '../../../features/voice/thread/focusRefsOfPlan';
 import { historyActionOf } from '../../../features/voice/historyActionOf';
 import { githubOf } from '../../../test/storyHarness/northwindFixture';
-import { voiceTurnListOf } from '../../../features/voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;

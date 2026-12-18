@@ -34,7 +34,7 @@ import type { Candidate } from '../../../commands/plan';
 import { commandCountOf } from '../../commandCountOf';
 import { VoiceControlBridge } from '../VoiceControlBridge';
 import { VoicePage } from './index';
-import { voiceTurnListOf } from '../../voiceTurnListOf';
+import { voiceTurnListOf } from '../../../../test/voiceTurnListOf';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 const B = aSession({ goal: 'Retry the webhook in payments-api' });

@@ -20,7 +20,7 @@ import {
 } from '../../storyHarness';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import { understandUtterance } from './understandUtterance';
-import { voiceTurnListOf } from '../../../features/voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const A = aSession({ goal: 'Refund the duplicate payout' });
 const B = aSession({ goal: 'Retry the webhook in payments-api' });

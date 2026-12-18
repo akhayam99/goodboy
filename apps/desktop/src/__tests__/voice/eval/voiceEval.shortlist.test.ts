@@ -12,7 +12,7 @@ vi.mock('../../../shared/lib/db', async () =>
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { STORE_IMPORT_TIMEOUT_MS } from '../../../store/storyHarness';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
-import { voiceShortlistOf } from '../../../features/voice/voiceShortlistOf';
+import { voiceShortlistOf } from './testing/voiceShortlistOf';
 import { readVoiceEval } from './readVoiceEval';
 
 const EVAL = readVoiceEval();

@@ -261,7 +261,9 @@ final do calls. One invalid answer gets one retry with the reason.
 
 - **Looks** of a round all read one snapshot of the store. A look that fails
   becomes a result line, never the end of the phrase. A read of untrusted text
-  sets `isTainted` on the loop.
+  sets `isTainted` on the loop, and `gateStep` then asks before every do step of the
+  phrase through `PlanRun.isTainted`. Free text fields of a look result (titles)
+  come back inside `untrustedBlock`.
 - **Dos** become steps of one plan, appended round after round, and run by
   `runVoicePlan` with every gate. `onlyIf` on a step names an earlier step and
   `ok` or `failed`. A step that waits on an outcome stays waiting after a
@@ -271,8 +273,10 @@ final do calls. One invalid answer gets one retry with the reason.
   yes through `confirmStep` resumes the loop from the paused round. `cancelPlan`
   ends it with a `Cancelled.` line. `cancelVoiceLoop` does the same for Esc.
 - **One answer is kept.** A new phrase takes `LOOP_KEY` and `PLAN_KEY` and
-  cancels the model run of the older loop. A model answer that lands after the
-  heard phrase changed is dropped.
+  cancels the model run of the older loop. A model answer that lands after a newer
+  phrase took the loop is dropped. A new heard line alone does not end the loop.
+  A plan waiting for a yes keeps its own claim, so a yes still runs it after a
+  newer phrase answered.
 - **Turn items** sit on `voiceLoop` for the UI: `read` (tool, label, one-line
   conclusion, `isUntrusted`), `action` (the step index), `choice`, `answer`
   (markdown, refs, `asOf`) and `end`. Reads have no number and no undo. The

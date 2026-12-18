@@ -13,8 +13,13 @@ export const useGlyphFrame = ({ isActive }: Params): number => {
     if (!isActive || prefersReducedMotion()) {
       return;
     }
-    const timer = setInterval(() => setFrame((current) => current + 1), DECODE_FRAME_MS);
-    return () => clearInterval(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tick = (): void => {
+      setFrame((current) => current + 1);
+      timer = setTimeout(tick, DECODE_FRAME_MS);
+    };
+    timer = setTimeout(tick, DECODE_FRAME_MS);
+    return () => clearTimeout(timer);
   }, [isActive]);
 
   return frame;
