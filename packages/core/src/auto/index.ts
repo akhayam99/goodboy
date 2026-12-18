@@ -583,6 +583,13 @@ export {
   type AutoPermissionSet,
 } from './jobs';
 export {
+  childAskCallOf,
+  childAskVerdictOf,
+  type ChildAskCallParams,
+  type ChildAskVerdict,
+  type ChildAskVerdictParams,
+} from './childAskVerdictOf';
+export {
   AUTO_DEPENDENCIES_RULE,
   jobBriefOf,
   jobDoneWhenOf,
