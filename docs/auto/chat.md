@@ -280,6 +280,8 @@ read it too.
 | Used     | "Plan v1 used"                                                                                                                                                    |
 | Level 4+ | "Plan v1 · no approval needed" (`planAwaitsYou`)                                                                                                                  |
 
+A plan page at that level shows the badge "No approval needed" and no **Approve** or **Ask for changes** button (`AutoPlanToolbar`); the Lead starts the Build on its own.
+
 - The label is `planApproveLabelOf`, shared with the run plan button. The button
   uses `useAutoPlanApproval`, like the plan view, and tells the Auto root.
 - Approval saved but Auto not told: the plan view and the dock offer **Resend

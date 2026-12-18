@@ -1,8 +1,8 @@
 import { Check, MessageSquare } from '@goodboy/ui/icons';
 import { Button, Chip, ICON_SIZE } from '@goodboy/ui';
-import { PLAN_REVISING_REASON } from '../../plans/planRevising';
-import { AUTO_PLAN_APPROVE_LABEL } from './autoPlanApproveLabel';
-import type { AutoPlanApprovalModel } from './useAutoPlanApproval';
+import { PLAN_REVISING_REASON } from '../../../plans/planRevising';
+import { AUTO_PLAN_APPROVE_LABEL } from '../autoPlanApproveLabel';
+import type { AutoPlanApprovalModel } from '../useAutoPlanApproval';
 
 type Props = {
   readonly model: AutoPlanApprovalModel;
@@ -38,6 +38,7 @@ export const AutoPlanToolbar = ({ model }: Props) => {
         </>
       ) : null}
       {model.approval.state === 'approved' ||
+      model.approval.state === 'not_needed' ||
       model.approval.state === 'used' ||
       model.approval.state === 'superseded' ? null : (
         <>

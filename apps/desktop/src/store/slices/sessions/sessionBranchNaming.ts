@@ -1,9 +1,11 @@
 import {
+  DEFAULT_BRANCH_TEMPLATE,
   NO_TASK_BRANCH_TEMPLATE,
   slugify,
   trimSlugAtWord,
   type BranchValues,
 } from '@goodboy/core/slug';
+import { branchTypeOf, type BranchType } from './branchTypeOf';
 import { UNTITLED_BASE } from '../../../shared/utils/sessionTitle';
 import { englishSlugCache } from './englishSlug/englishSlugCache';
 import { firstTaskIdentifier } from './firstTaskIdentifier';
@@ -12,6 +14,8 @@ import { goalWithoutTask } from './goalWithoutTask';
 
 const SLUG_MAX_LENGTH = 40;
 const UNTITLED_SLUG = 'session';
+const IDENTIFIER_MAX_LENGTH = 16;
+const MIN_WORDS_LENGTH = 8;
 
 export type BranchNaming = {
   readonly template: string;
@@ -30,22 +34,49 @@ type Params = {
 type GoalSlugParams = {
   readonly text: string;
   readonly fallback: string;
+  readonly maxLength: number;
 };
 
-const goalSlug = ({ text, fallback }: GoalSlugParams): string => {
+const goalSlug = ({ text, fallback, maxLength }: GoalSlugParams): string => {
   const english = englishSlugCache.read({ text })?.slug;
   if (english != null) {
-    return english;
+    return trimSlugAtWord({ value: english, maxLength });
   }
-  const meaningful = goalBranchSlug({ text, maxLength: SLUG_MAX_LENGTH });
+  const meaningful = goalBranchSlug({ text, maxLength });
   if (meaningful !== '') {
     return meaningful;
   }
   return trimSlugAtWord({
     value: slugify({ input: text, maxLength: text.length, fallback }),
-    maxLength: SLUG_MAX_LENGTH,
+    maxLength,
   });
 };
+
+type TypedParams = {
+  readonly type: BranchType;
+  readonly words: string;
+  readonly identifier?: string;
+};
+
+const typedSlug = ({ type, words, identifier }: TypedParams): string => {
+  const rest =
+    words === type ? '' : words.startsWith(`${type}-`) ? words.slice(type.length + 1) : words;
+  return [type, identifier ?? '', rest].filter((part) => part !== '').join('-');
+};
+
+type TextSlugParams = {
+  readonly text: string;
+  readonly type: BranchType;
+  readonly reserved: number;
+  readonly fallback: string;
+};
+
+const slugWordsOf = ({ text, type, reserved, fallback }: TextSlugParams): string =>
+  goalSlug({
+    text,
+    fallback,
+    maxLength: Math.max(SLUG_MAX_LENGTH - type.length - 1 - reserved, MIN_WORDS_LENGTH),
+  });
 
 export const sessionBranchNaming = ({
   template,
@@ -61,21 +92,27 @@ export const sessionBranchNaming = ({
   const base: BranchValues = user === null ? { prefix } : { prefix, user };
   const identifier = firstTaskIdentifier({ taskIdentifiers });
   if (identifier !== undefined) {
+    const text = goalWithoutTask({ goal, identifier });
+    const type = branchTypeOf({ text });
+    if (template === DEFAULT_BRANCH_TEMPLATE) {
+      const key = slugify({ input: identifier, maxLength: IDENTIFIER_MAX_LENGTH, fallback: '' });
+      const words = slugWordsOf({ text, type, reserved: key.length + 1, fallback: '' });
+      return {
+        template: NO_TASK_BRANCH_TEMPLATE,
+        values: { ...base, slug: typedSlug({ type, words, identifier: key }) },
+      };
+    }
+    const words = slugWordsOf({ text, type, reserved: 0, fallback: '' });
     return {
       template,
-      values: {
-        ...base,
-        'task-id': identifier,
-        slug: goalSlug({ text: goalWithoutTask({ goal, identifier }), fallback: '' }),
-      },
+      values: { ...base, 'task-id': identifier, slug: typedSlug({ type, words }) },
     };
   }
   const trimmedGoal = goal.trim();
   if (trimmedGoal === '' || trimmedGoal === UNTITLED_BASE) {
     return { template, values: { ...base, slug: UNTITLED_SLUG } };
   }
-  return {
-    template,
-    values: { ...base, slug: goalSlug({ text: trimmedGoal, fallback: UNTITLED_SLUG }) },
-  };
+  const type = branchTypeOf({ text: trimmedGoal });
+  const words = slugWordsOf({ text: trimmedGoal, type, reserved: 0, fallback: UNTITLED_SLUG });
+  return { template, values: { ...base, slug: typedSlug({ type, words }) } };
 };
