@@ -156,6 +156,17 @@ snapshot the step was given, scores it, and decides:
   declares for the argument, so a command that takes one must declare them.
 - A spoken ordinal ("la prima", "the second one", "2") is read by `ordinalOf`.
 
+## A spoken shell command
+
+`terminal.run` is `confirm` through its declared risk, whatever the phrase
+says, and has no undo. Its card shows the exact line and the folder. The line is
+one line of text: an empty one or one with a control character fails the step.
+The folder is the mount of the named project, or the mount in front, or a
+failure that asks for a project when the session holds several and none is in
+front. A saved script of that project whose name equals the spoken line wins and
+runs through `startScriptRun` like `script.run`. Any other line is typed into a
+fresh tab of the terminal the app opens, never into a shell the voice picked.
+
 ## The map is covered by a test
 
 `commandMap.coverage.test.ts` lists every plain registry action, every kind

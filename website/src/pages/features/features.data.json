@@ -593,6 +593,12 @@
           "also": "settings, the board filter, reminders and the browser"
         },
         {
+          "title": "The terminal, changed files and help",
+          "text": "Run a spoken command in a new terminal tab after a yes, open the diff of a changed file by name or ask what you can say on the page in front.",
+          "group": "Voice control",
+          "also": "the terminal, changed files and help"
+        },
+        {
           "title": "Confirm and undo",
           "text": "A step that merges, pushes, sends or deletes waits for your yes, and Undo puts a finished phrase back.",
           "group": "Voice control",

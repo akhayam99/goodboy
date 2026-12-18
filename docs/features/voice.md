@@ -105,6 +105,14 @@ Say it and it is done. Each one can be undone.
 
 A session card moves between lanes by what happens in it, never by hand, so there is nothing to say to move one. "Archive" and "restore" already work.
 
+### The terminal, changed files and help
+
+Three more things to say.
+
+- **Run a command.** "Run cargo test in ledger-core" or "lancia pnpm test con filtro retry in payments-api" opens a new terminal tab in the folder of that project and types the command there. It always asks first and shows the exact command and the folder. Nothing runs before you say yes, and it cannot be undone. When a saved script has the name you said, that script runs instead.
+- **Open a changed file.** "Open the diff of webhook.ts" or "apri il diff di retryPolicy.ts" shows the diff of that file in the session you are in. When several changed files match, the line lists them and you say more of the path. "Next file" and "previous file" step through the changed files while a file diff is open.
+- **Ask for help.** "What can I say here?" or "cosa posso dire qui" lists what you can say on the page in front, grouped by area, with a few phrases each. It makes no model call.
+
 ### Confirm and undo
 
 **What I understood** lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
@@ -171,5 +179,6 @@ This part is for contributors and agents who change the feature.
 - Undo: `registerUndo` wraps the stack entry so ⌘Z and the row Undo both mark the step through `markStepsUndone`. A row whose undo id left the stack never falls back to its inverse in the same session.
 - History: the `voice_history` table, read and written only by `@goodboy/db/voice-history`, one row per phrase with its steps and their inverse calls. No audio is stored. See [voice commands](../architecture/voice-commands.md).
 - Settings, filter, reminders, browser: `setting.set` reads its keys and options from `VOICE_SETTINGS`. Its workspace part is `WORKSPACE_VOICE_SETTINGS`, built over `fieldDef` and `applyWorkspaceSettings`. Its app part is `APP_VOICE_SETTINGS`, over the stores the settings rows use. The inverse carries the old value.
+- Terminal, diff and help: `terminal.run` reads its folder and saved script through `terminalRunTargetOf`, is `confirm` whatever the phrase says, and types the line into a fresh tab with `openSessionTerminal` (a saved script goes through `startScriptRun`). `diff.openFile` reads the changed files of the displayed mount (`diffFilePathsOf`), matches the spoken name with `diffFileMatchOf` and opens the `file-diff` drawer. `diff.nextFile` and `diff.prevFile` (`diffStepFileCommand`) step the file of that drawer, because the active file of the changes tab is view state. `help.ask` builds its answer in `helpAnswerOf` from the command map. Tests: `terminalRun.test.ts`, `diffFiles.test.ts`, `helpAsk.test.ts`.
 - `board.filter` and `board.clearFilter` write `setSelectedProjectIds` through `boardFilterApply`. `reminder.create` and `capture.add` share `captureAddCommand`, and the first forces the reminder kind. `browser.reload`, `browser.back` and `browser.forward` share `browserHistoryCommand`. They act on the live tab of the named session. Tests: `settingSet.test.ts`, `boardFilter.test.ts`, `reminderCreate.test.ts` and `browser.test.ts`.
 - Tests: `VoicePage.sqlite.test.tsx`, `hearTranscript.sqlite.test.ts`, `voiceHistory.sqlite.test.ts`, `VoiceAnywhere.sqlite.test.tsx`, and the `voice-*` and `voice-anywhere-*` scenes in `MockScene/scenes/surfaces/voice/`.
