@@ -881,7 +881,7 @@
             "setting": {
               "spoken": "banner when away"
             },
-            "value": false
+            "value": "off"
           }
         }
       ],
@@ -3858,6 +3858,110 @@
         }
       ],
       "risk": "confirm"
+    },
+    {
+      "id": "u8a-14",
+      "lang": "en",
+      "on": "board",
+      "said": "turn off the away banner",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "away banner" }, "value": "off" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-15",
+      "lang": "it",
+      "on": "board",
+      "said": "imposta la lunghezza delle risposte a breve",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "lunghezza delle risposte" }, "value": "brief" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-16",
+      "lang": "en",
+      "on": "board",
+      "said": "set the reply length to verbose",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "reply length" }, "value": "verbose" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-17",
+      "lang": "it",
+      "on": "board",
+      "said": "spegni il badge del dock",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "badge del dock" }, "value": "off" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-18",
+      "lang": "en",
+      "on": "board",
+      "said": "turn on more contrast",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "more contrast" }, "value": "on" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-19",
+      "lang": "it",
+      "on": "board",
+      "said": "disattiva il download in background",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "download in background" }, "value": "off" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-20",
+      "lang": "en",
+      "on": "board",
+      "said": "set the reply voice to formal",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "reply voice" }, "value": "formal" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-21",
+      "lang": "it",
+      "on": "board",
+      "said": "metti il reply voice su formal",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "reply voice" }, "value": "formal" }
+        }
+      ],
+      "risk": "reversible"
     },
     {
       "id": "u8a-01",

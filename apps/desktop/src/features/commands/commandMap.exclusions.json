@@ -223,7 +223,6 @@
   "store:mergeTrain.stop": "covered by mount.mergeOrder",
   "store:models.setRole": "opens a form, covered by settings.open",
   "store:session.permissionMode": "not by voice: a misheard change costs too much",
-  "store:setting.set": "opens a form, covered by settings.open",
   "store:storage.cleanUp": "opens a form, covered by settings.open",
   "store:update.install": "covered by menu.checkForUpdates",
   "store:voice.repeat": "covered by place.open"

@@ -32,6 +32,7 @@ export type WorkspaceFieldDef = {
   readonly page: PlanPage;
   readonly label: string;
   readonly fallback: FieldValue;
+  readonly options: ReadonlyArray<string> | null;
   readonly stored: (snapshot: WorkspaceSettingsSnapshot) => FieldValue | null;
   readonly display: (value: FieldValue) => string;
   readonly write: (value: FieldValue | null) => Partial<WorkspaceSettingsWrite>;
@@ -41,6 +42,7 @@ type TypedDef<Value extends FieldValue> = {
   readonly id: WorkspaceSettingField;
   readonly label: string;
   readonly fallback: Value;
+  readonly options?: ReadonlyArray<string>;
   readonly parse: (value: FieldValue) => Value | null;
   readonly stored: (snapshot: WorkspaceSettingsSnapshot) => Value | null;
   readonly display: (value: Value) => string;
@@ -85,6 +87,7 @@ const erase = <Value extends FieldValue>(def: TypedDef<Value>): WorkspaceFieldDe
   page: FIELD_PAGE[def.id],
   label: def.label,
   fallback: def.fallback,
+  options: def.options ?? null,
   stored: def.stored,
   display: (value) => {
     const parsed = def.parse(value);
@@ -146,6 +149,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
     id: 'verbosity',
     label: NAMES.replyLength,
     fallback: 'normal',
+    options: VERBOSITY_LEVELS,
     parse: oneOf(VERBOSITY_LEVELS),
     stored: ({ overrides }) => overrides?.defaultVerbosity ?? null,
     display: (value) => VERBOSITY_LABEL[value],
@@ -155,6 +159,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
     id: 'afterMerge',
     label: 'Folder and branch',
     fallback: DEFAULT_AFTER_MERGE_RULE,
+    options: AFTER_MERGE_RULES,
     parse: oneOf(AFTER_MERGE_RULES),
     stored: ({ overrides }) => overrides?.afterMerge ?? null,
     display: (value) => AFTER_MERGE_SHORT_LABEL[value],
@@ -164,6 +169,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
     id: 'replyVoice',
     label: NAMES.replyVoice,
     fallback: REPLY_SETTINGS_DEFAULT.voice,
+    options: REPLY_VOICES,
     parse: oneOf(REPLY_VOICES),
     stored: ({ overrides }) => overrides?.replyVoice ?? null,
     display: (value) => VOICE_LABEL[value],
@@ -220,6 +226,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
     id: 'resolveCommitStyle',
     label: 'A fix for a comment lands as',
     fallback: REPLY_SETTINGS_DEFAULT.commitStyle,
+    options: RESOLVE_COMMIT_STYLES,
     parse: oneOf(RESOLVE_COMMIT_STYLES),
     stored: ({ overrides }) => overrides?.resolveCommitStyle ?? null,
     display: (value) => COMMIT_STYLE_LABEL[value],

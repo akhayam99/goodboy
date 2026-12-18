@@ -82,6 +82,17 @@ Ask Goodboy about your work and it answers in one short card.
 - Tracker data is what Tasks last fetched. A connected tool that was not read yet shows **Not read yet**, and Refresh reads it.
 - A typed status question, such as "a che punto è la card degli appuntamenti", puts **Ask Goodboy** first in the palette. A question about code, such as "where do we validate IBANs?", keeps **Ask in chat** first.
 
+### Settings, the board filter, reminders and the browser
+
+Say it and it is done. Each one can be undone.
+
+- **Settings with a fixed choice or a switch.** "Turn off the away banner", "set the reply length to brief", "metti il reply voice su formal", "turn on more contrast". Workspace settings change in the workspace you are in. If the setting already has that value, the line says so. The default for new sessions is a permission setting and stays on its page.
+- **Board filter.** "Filter the board by payments-api" shows only that project's sessions. "Clear the board filter" shows them all again. Undo brings the old filter back, when it was one project or none.
+- **Reminders.** "Set a reminder tomorrow at 9 to check the payments-api deploy" or "ricordami alle tre di chiamare Robin" saves a reminder with a time. Undo removes it.
+- **Browser.** "Reload the page", "go back in the browser" and "go forward in the browser" press the buttons of the browser panel of the session you are in.
+
+A session card moves between lanes by what happens in it, never by hand, so there is nothing to say to move one. "Archive" and "restore" already work.
+
 ### Confirm and undo
 
 **What I understood** lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
@@ -142,4 +153,5 @@ This part is for contributors and agents who change the feature.
 - Tracker refresh: `TrackerFeed` in `ShellBridges` keeps the feed fetching on every page. `trackerRefreshOf` offers a refresh only with a source or a connected binding (`connectedTrackersOf`). `refreshTrackerItems` runs `retryTaskFeed`, waits for every source and names the tool that failed. `unreadTrackerFactsOf` writes **Not read yet**.
 - Undo: `registerUndo` wraps the stack entry so ⌘Z and the row Undo both mark the step through `markStepsUndone`. A row whose undo id left the stack never falls back to its inverse in the same session.
 - History: the `voice_history` table, read and written only by `@goodboy/db/voice-history`, one row per phrase with its steps and their inverse calls. No audio is stored. See [voice commands](../architecture/voice-commands.md).
+- Settings, filter, reminders, browser: `setting.set` reads its keys and options from `VOICE_SETTINGS` (`workspaceVoiceSettings` over `fieldDef` and `applyWorkspaceSettings`, `appVoiceSettings` over the stores the settings rows use) and its inverse carries the old value. `board.filter` and `board.clearFilter` write `setSelectedProjectIds` through `boardFilterApply`. `reminder.create` and `capture.add` share `captureAddCommand`, the first forcing the reminder kind. `browser.reload`, `browser.back` and `browser.forward` share `browserHistoryCommand` and act on the live tab of the named session. Tests: `settingSet.test.ts`, `boardFilter.test.ts`, `reminderCreate.test.ts`, `browser.test.ts`.
 - Tests: `VoicePage.sqlite.test.tsx`, `hearTranscript.sqlite.test.ts`, `voiceHistory.sqlite.test.ts`, `VoiceAnywhere.sqlite.test.tsx`, and the `voice-*` and `voice-anywhere-*` scenes in `MockScene/scenes/surfaces/voice/`.

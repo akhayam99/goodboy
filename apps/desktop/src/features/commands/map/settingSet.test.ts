@@ -1,0 +1,238 @@
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../../store/storyHarness')).dbLibModuleMock(),
+);
+
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { brandId, type WorkspaceId } from '@goodboy/types';
+import { EMPTY_OVERRIDES, aWorkspace } from '@goodboy/types/testing';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  voiceTestKit,
+  type StoryStore,
+} from '../../../store/storyHarness';
+import { useAwayAlertsStore } from '../../notifications/away/awayAlertsStore';
+import type { PlanInputStep } from '../plan';
+import type { AnyVoiceCommand } from '../voiceCommand';
+import { riskOf } from '../riskOf';
+
+const HARBORLINE = brandId<WorkspaceId>({ value: 'ws-harborline' });
+const NORTHWIND = brandId<WorkspaceId>({ value: 'ws-northwind' });
+
+type PatchParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly patch: Record<string, unknown>;
+};
+
+let store: StoryStore;
+let commandMap: ReadonlyArray<AnyVoiceCommand>;
+
+beforeAll(async () => {
+  store = await importStore();
+  commandMap = (await import('./commandMap')).COMMAND_MAP;
+}, STORE_IMPORT_TIMEOUT_MS);
+
+const applyingPatch = () =>
+  vi.fn(async ({ workspaceId, patch }: PatchParams) => {
+    const previous = store.getState().workspaceOverrides[workspaceId] ?? EMPTY_OVERRIDES;
+    store.setState({
+      workspaceOverrides: {
+        ...store.getState().workspaceOverrides,
+        [workspaceId]: { ...previous, ...patch },
+      },
+    });
+  });
+
+beforeEach(async () => {
+  await resetStoryStore();
+  localStorage.clear();
+  useAwayAlertsStore.getState().setBannerChoice({ choice: 'on' });
+  store.setState({
+    currentWorkspaceId: HARBORLINE,
+    workspaces: [
+      aWorkspace({ id: HARBORLINE, name: 'Harborline' }),
+      aWorkspace({ id: NORTHWIND, name: 'Northwind' }),
+    ],
+    workspaceOverrides: {},
+    patchWorkspaceOverrides: applyingPatch(),
+  });
+});
+
+type RunParams = {
+  readonly step: PlanInputStep;
+};
+
+const runStep = async ({ step }: RunParams) => {
+  const kit = voiceTestKit({ store, extra: commandMap });
+  await store.getState().startPlan({ utterance: 'test', ports: kit.ports, steps: [step] });
+  return store.getState().voicePlan?.steps[0];
+};
+
+const planId = (): string => store.getState().voicePlan?.id ?? '';
+
+const undoLatest = async (): Promise<boolean> => {
+  const entry = store.getState().voiceHistory[0];
+  return store.getState().undoHistoryEntry({
+    entryId: entry?.id ?? '',
+    ports: voiceTestKit({ store, extra: commandMap }).ports,
+  });
+};
+
+describe('setting.set on a workspace setting', () => {
+  it('writes a choice to the named workspace only', async () => {
+    const step = await runStep({
+      step: {
+        commandId: 'setting.set',
+        args: { setting: 'verbosity', value: 'brief', workspace: NORTHWIND },
+      },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(store.getState().patchWorkspaceOverrides).toHaveBeenCalledExactlyOnceWith({
+      workspaceId: NORTHWIND,
+      patch: { defaultVerbosity: 'brief' },
+    });
+    expect(store.getState().workspaceOverrides[HARBORLINE]).toBeUndefined();
+  });
+
+  it('writes a switch as a boolean', async () => {
+    await runStep({
+      step: {
+        commandId: 'setting.set',
+        args: { setting: 'attribution', value: 'off', workspace: HARBORLINE },
+      },
+    });
+
+    expect(store.getState().workspaceOverrides[HARBORLINE]?.attributionFooter).toBe(false);
+  });
+
+  it('refuses a value the setting does not offer and writes nothing', async () => {
+    const step = await runStep({
+      step: {
+        commandId: 'setting.set',
+        args: { setting: 'verbosity', value: 'friendly', workspace: HARBORLINE },
+      },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toContain('takes brief, normal, verbose');
+    expect(store.getState().patchWorkspaceOverrides).not.toHaveBeenCalled();
+  });
+
+  it('says so when the setting already has that value', async () => {
+    const step = await runStep({
+      step: {
+        commandId: 'setting.set',
+        args: { setting: 'verbosity', value: 'normal', workspace: HARBORLINE },
+      },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(store.getState().patchWorkspaceOverrides).not.toHaveBeenCalled();
+  });
+
+  it('keeps the old value when the save fails and saves on the retry', async () => {
+    store.setState({
+      patchWorkspaceOverrides: vi.fn(async () => {
+        throw new Error('disk full');
+      }),
+    });
+
+    const failed = await runStep({
+      step: {
+        commandId: 'setting.set',
+        args: { setting: 'afterMerge', value: 'ask', workspace: HARBORLINE },
+      },
+    });
+
+    expect(failed?.status).toBe('failed');
+    expect(failed?.reason).toBe("Couldn't save the setting. It stays as it was.");
+    expect(store.getState().workspaceOverrides[HARBORLINE]).toBeUndefined();
+
+    store.setState({ patchWorkspaceOverrides: applyingPatch() });
+    await store.getState().retryStep({ planId: planId(), stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+    expect(store.getState().workspaceOverrides[HARBORLINE]?.afterMerge).toBe('ask');
+  });
+
+  it('undoes back to the value it replaced', async () => {
+    store.setState({
+      workspaceOverrides: { [HARBORLINE]: { ...EMPTY_OVERRIDES, defaultVerbosity: 'verbose' } },
+    });
+
+    await runStep({
+      step: {
+        commandId: 'setting.set',
+        args: { setting: 'verbosity', value: 'brief', workspace: HARBORLINE },
+      },
+    });
+    const isUndone = await undoLatest();
+
+    expect(isUndone).toBe(true);
+    expect(store.getState().workspaceOverrides[HARBORLINE]?.defaultVerbosity).toBe('verbose');
+  });
+});
+
+describe('setting.set on an app setting', () => {
+  it('turns the away banner off and undoes it', async () => {
+    const step = await runStep({
+      step: { commandId: 'setting.set', args: { setting: 'awayBanner', value: 'off' } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(useAwayAlertsStore.getState().bannerChoice).toBe('off');
+
+    const isUndone = await undoLatest();
+
+    expect(isUndone).toBe(true);
+    expect(useAwayAlertsStore.getState().bannerChoice).toBe('on');
+  });
+
+  it('keeps the old value when the Mac does not keep the change', async () => {
+    const setBadge = vi.spyOn(useAwayAlertsStore.getState(), 'setBadge').mockReturnValue(false);
+
+    const step = await runStep({
+      step: { commandId: 'setting.set', args: { setting: 'dockBadge', value: 'off' } },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(useAwayAlertsStore.getState().isBadgeOn).toBe(true);
+    setBadge.mockRestore();
+  });
+
+  it('saves a stored switch through the settings store and undoes it', async () => {
+    const saveSetting = vi.fn(async (key: string, value: string) => {
+      store.setState({ settings: { ...store.getState().settings, [key]: value } });
+    });
+    store.setState({ saveSetting });
+
+    await runStep({
+      step: { commandId: 'setting.set', args: { setting: 'commandStatus', value: 'off' } },
+    });
+
+    expect(saveSetting).toHaveBeenCalledWith('terminal.exitStatus', 'false');
+
+    const isUndone = await undoLatest();
+
+    expect(isUndone).toBe(true);
+    expect(saveSetting).toHaveBeenLastCalledWith('terminal.exitStatus', 'true');
+  });
+});
+
+describe('setting.set gates', () => {
+  it('is a reversible write and never reaches the permission mode', () => {
+    const command = commandMap.find((candidate) => candidate.id === 'setting.set');
+
+    expect(command === undefined ? null : riskOf({ command })).toBe('reversible');
+    expect(command?.args['setting']?.choices).not.toContain('permissionMode');
+  });
+});

@@ -581,6 +581,12 @@
           "also": "ask a question"
         },
         {
+          "title": "Settings, the board filter, reminders and the browser",
+          "text": "Say it and it is done: flip a setting, filter the board by project, set a reminder with a time or reload the browser page.",
+          "group": "Voice control",
+          "also": "settings, the board filter, reminders and the browser"
+        },
+        {
           "title": "Confirm and undo",
           "text": "A step that merges, pushes, sends or deletes waits for your yes, and Undo puts a finished phrase back.",
           "group": "Voice control",
