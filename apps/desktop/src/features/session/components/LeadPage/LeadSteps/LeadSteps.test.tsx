@@ -15,7 +15,14 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import type { AutoGuideView, AutoTreeView } from '../../../../../store/slices/auto-view/state';
-import { FIXTURE_ROOT, FIXTURE_SESSION, aView } from '../../../../auto/testing/autoViewFixtures';
+import { brandId, type AutoDelegationId } from '@goodboy/types';
+import {
+  FIXTURE_ROOT,
+  FIXTURE_SESSION,
+  aDelegation,
+  aView,
+  anArtifactRow,
+} from '../../../../auto/testing/autoViewFixtures';
 import { LeadSteps } from './index';
 
 let useAppStore: StoryStore;
@@ -64,6 +71,52 @@ describe('LeadSteps', () => {
     ]);
     screen.getByText('Skipped: findings carried over');
     screen.getByRole('button', { name: 'Why the Lead added this step' });
+  });
+
+  it('pins the Lead plan with a dropped step marked Dropped', () => {
+    const plan = anArtifactRow({
+      id: 'artifact-plan',
+      kind: 'plan',
+      title: 'Keep survey answers',
+      sourceText: [
+        '## Steps',
+        '',
+        '- 1 Find why answers are lost: read the resume call',
+        '- 2 Fix the api: patch payments-api',
+        '',
+        '## Dropped',
+        '',
+        '- 3 Fix the client: not needed after the api fix',
+      ].join('\n'),
+    });
+    const owned = {
+      ...plan,
+      artifact: {
+        ...plan.artifact,
+        ownerDelegationId: brandId<AutoDelegationId>({ value: 'lead-plan-artifact-plan' }),
+      },
+    };
+    const first = aDelegation({
+      key: 'one',
+      role: 'scout',
+      state: 'settled',
+      outcome: 'completed',
+    });
+    show({
+      ...aView({
+        artifacts: [owned],
+        delegations: [{ ...first, request: { ...first.request, step: '1' } }],
+      }),
+    });
+
+    screen.getByRole('region', { name: 'Plan' });
+    const items = [...document.querySelectorAll('li[data-step-state]')];
+    expect(items.map((item) => item.getAttribute('data-step-state'))).toEqual([
+      'done',
+      'queued',
+      'dropped',
+    ]);
+    screen.getByText('not needed after the api fix');
   });
 
   it('draws nothing for a run with no workflow', () => {

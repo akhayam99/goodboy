@@ -71,7 +71,7 @@ const say = async (world: RuntimeWorld, id: string): Promise<void> =>
   userSays({ world, id, text: 'go on' });
 
 describe('the Lead plan block', () => {
-  it('writes the plan as an artifact of the Lead and says it in one line', async () => {
+  it('writes the plan as an artifact of the Lead and writes no decision row', async () => {
     const world = await started();
 
     await autoTurnEndsWithBlock({ world, block: PLAN });
@@ -80,9 +80,7 @@ describe('the Lead plan block', () => {
     expect(plan).toMatchObject({ title: 'Credit retry', revision: 1, approval: 'needs_approval' });
     expect(plan?.plan.steps.map((entry) => entry.id)).toEqual(['1', '2', '3']);
     expect(plan?.plan.steps[1]?.after).toEqual(['1']);
-    expect(world.state.ports.approvalNotes.map((note) => note.message)).toEqual([
-      'Plan v1: 3 steps',
-    ]);
+    expect(world.state.ports.approvalNotes).toEqual([]);
     expect(world.state.ports.refreshes.length).toBeGreaterThan(0);
     expect(await refusalsOf(world)).toHaveLength(0);
   });
@@ -412,7 +410,7 @@ describe('a change of the plan', () => {
     return plan;
   };
 
-  it('adds, splits and drops steps in one revision and says it in one line', async () => {
+  it('adds, splits and drops steps in one revision and writes no decision row', async () => {
     const world = await started();
     const plan = await planAt(world);
     await say(world, 'outbox-user-2');
@@ -434,9 +432,7 @@ describe('a change of the plan', () => {
     const next = await planOf(world);
     expect(next?.revision).toBe(2);
     expect(next?.plan.steps.map((entry) => entry.id)).toEqual(['1', '2a', '2b', '4']);
-    expect(world.state.ports.approvalNotes.at(-1)?.message).toBe(
-      'Plan v2: split 2 into 2a and 2b, dropped 3 (the relay needs no change), added 4',
-    );
+    expect(world.state.ports.approvalNotes).toEqual([]);
     const revisions = await getArtifact({ db: world.state.world.db, artifactId: plan.artifactId });
     expect(revisions?.revision).toBe(2);
   });

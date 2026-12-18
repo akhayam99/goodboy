@@ -2,7 +2,6 @@ import {
   applyLeadPlanPatch,
   describeAutoRefusal,
   leadPlanChangeLineOf,
-  leadPlanCreatedLineOf,
   type AutoBlock,
   type AutoRefusalCode,
 } from '@goodboy/core/auto';
@@ -29,10 +28,6 @@ export type ApplyPlanBlockParams = Readonly<{
 
 type RefuseParams = {
   readonly code: AutoRefusalCode;
-  readonly message: string;
-};
-
-type NoteParams = {
   readonly message: string;
 };
 
@@ -92,13 +87,6 @@ export const applyPlanBlock = async ({
     });
     return { kind: 'refused', code };
   };
-  const note = ({ message }: NoteParams): void =>
-    ctx.ports.noteApproval({
-      sessionId: tree.sessionId,
-      agentId: ended.agentId,
-      runId: ended.runId,
-      message,
-    });
   const current = await readLeadPlan({ db: ctx.db, tree });
   const request = block.plan;
   if (request.kind === 'create') {
@@ -125,7 +113,6 @@ export const applyPlanBlock = async ({
       });
     }
     await ctx.ports.refreshSessionArtifacts({ sessionId: tree.sessionId });
-    note({ message: leadPlanCreatedLineOf({ plan: request.plan }) });
     return { kind: 'applied' };
   }
   if (current === null || current.artifactId !== request.artifact) {
@@ -173,6 +160,5 @@ export const applyPlanBlock = async ({
     });
   }
   await ctx.ports.refreshSessionArtifacts({ sessionId: tree.sessionId });
-  note({ message: line });
   return { kind: 'applied' };
 };

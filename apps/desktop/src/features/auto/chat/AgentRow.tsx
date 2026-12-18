@@ -11,6 +11,7 @@ import { WorkTimeContext } from '../../workTreeModel/workTimeSource';
 import { addressLabelOf } from '../graph/addressLabelOf';
 import { agentCardOf } from './agentCardOf';
 import { agentRingOf } from './agentRingOf';
+import { agentRowFactLinesOf } from './agentRowFactLinesOf';
 import { agentRowFactOf } from './agentRowFactOf';
 import { agentRowStateOf } from './agentRowStateOf';
 import { agentRunFractionOf } from './agentRunFractionOf';
@@ -70,6 +71,7 @@ export const AgentRow = ({
       ? waitText
       : (revision ?? (state !== rowState ? 'Not ok' : card.status.word));
   const fact = agentRowFactOf({ card, lines, state });
+  const appFacts = agentRowFactLinesOf({ delegation, state });
   const title = shortPathsOf({ text: name });
   const isMoving = !prefersReducedMotion();
   const source = useContext(WorkTimeContext);
@@ -166,6 +168,19 @@ export const AgentRow = ({
         >
           {title}
         </TruncatedText>
+        {appFacts.length === 0 ? null : (
+          <span className="flex min-w-0 flex-col">
+            {appFacts.map((line) => (
+              <span
+                key={line}
+                data-agent-app-fact=""
+                className="min-w-0 break-words text-meta text-faint-foreground"
+              >
+                {line}
+              </span>
+            ))}
+          </span>
+        )}
         {fact === null ? null : (
           <span
             data-agent-fact=""

@@ -77,6 +77,14 @@ Each button is busy while it runs; a second click does nothing.
   A lost run or missing port shows the error with Retry.
 - **Stop the run** is the tree stop; a refusal shows its notice.
 
+### The pinned checklist
+
+When the Lead has a plan, `LeadSteps` pins its steps under the Lead page header
+under the word **Plan** (`planLinesOf`): each step is done, running, waiting or
+needs you by the latest attempt that cites it, and a step dropped with a reason
+reads **Dropped** with that reason. A plan note is no longer written to the chat
+as a decision row; the checklist is the one place the steps live.
+
 ### Usual steps
 
 `AutoTreeView.guide` carries the name, steps and deviations, and **Usual steps**

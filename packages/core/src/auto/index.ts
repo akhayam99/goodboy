@@ -510,7 +510,6 @@ export {
   LEAD_PLAN_PATCH_SHAPE,
   leadPlanApproachOf,
   leadPlanChangeLineOf,
-  leadPlanCreatedLineOf,
   leadPlanDroppedOf,
   leadPlanMarkdownOf,
   leadPlanSectionOf,

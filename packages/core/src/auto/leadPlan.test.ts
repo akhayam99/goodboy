@@ -10,7 +10,6 @@ import {
 import {
   leadPlanApproachOf,
   leadPlanChangeLineOf,
-  leadPlanCreatedLineOf,
   leadPlanMarkdownOf,
   leadPlanSectionOf,
   LEAD_PLAN_NONE_TEXT,
@@ -218,7 +217,6 @@ describe('the plan text', () => {
 
     expect(line).toBe('Plan v3: added 4, split 2 into 2a and 2b, dropped 3 (not needed)');
     expect(line).not.toContain('\n');
-    expect(leadPlanCreatedLineOf({ plan: PLAN })).toBe('Plan v1: 3 steps');
   });
 
   it('says no approval is needed when the user is never asked', () => {

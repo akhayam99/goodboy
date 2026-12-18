@@ -1,7 +1,8 @@
 import type { AutoDelegation } from '@goodboy/db';
 import type { AutoGuideView } from '../../../../../store/slices/auto-view/state';
 
-export type StepState = 'done' | 'running' | 'attention' | 'skipped' | 'queued' | 'added';
+export type StepState =
+  'done' | 'running' | 'attention' | 'skipped' | 'dropped' | 'queued' | 'added';
 
 export type StepLine = Readonly<{
   key: string;

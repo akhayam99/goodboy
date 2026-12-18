@@ -103,13 +103,6 @@ export const leadPlanChangeLineOf = ({ revision, changes }: ChangeLineParams): s
     max: 200,
   });
 
-type CreatedLineParams = {
-  readonly plan: LeadPlan;
-};
-
-export const leadPlanCreatedLineOf = ({ plan }: CreatedLineParams): string =>
-  `Plan v1: ${plan.steps.length} steps`;
-
 export type LeadPlanAgent = Readonly<{
   stepId: string;
   delegationId: string;
