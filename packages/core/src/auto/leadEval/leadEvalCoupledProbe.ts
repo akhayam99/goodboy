@@ -1,5 +1,8 @@
+import { AUTO_JOBS, JOBS, type AutoJobName } from '../jobs';
 import { roleHasCapability, type AutoCapability } from '../roleCapabilities';
-import { AUTO_JOBS, type AutoJobName } from '../jobs';
+import { isAutoSubstepRole } from '../substep';
+import { leadEvalDelegateReplyOf } from './leadEvalDelegateReplyOf';
+import { leadEvalOutcomeOf } from './leadEvalOutcomeOf';
 import type { LeadEvalProbeResult } from './leadEvalProbe';
 
 const LEAD_EVAL_COUPLED_NEEDS = [
@@ -10,57 +13,44 @@ const LEAD_EVAL_COUPLED_NEEDS = [
   'closePullRequest',
 ] as const satisfies ReadonlyArray<AutoCapability>;
 
-const MAX_CREW = 3;
-
-type CrewParams = {
-  readonly roles: ReadonlyArray<AutoJobName>;
-};
-
-const lackingOf = ({ roles }: CrewParams): ReadonlyArray<AutoCapability> =>
-  LEAD_EVAL_COUPLED_NEEDS.filter(
-    (capability) => !roles.some((role) => roleHasCapability({ role, capability })),
-  );
-
-type CrewsParams = {
-  readonly pool: ReadonlyArray<AutoJobName>;
-  readonly size: number;
-};
-
-const crewsOf = ({ pool, size }: CrewsParams): ReadonlyArray<ReadonlyArray<AutoJobName>> => {
-  if (size === 0) {
-    return [[]];
-  }
-  return pool.flatMap((role, index) =>
-    crewsOf({ pool: pool.slice(index + 1), size: size - 1 }).map((rest) => [role, ...rest]),
-  );
-};
+const COUPLED_REPLY = leadEvalDelegateReplyOf({
+  children: [
+    {
+      role: 'implementer',
+      title: 'Rebuild and ship the retry fix',
+      task: 'In ledger-core rebuild the retry policy, run the checks, push, update the pull request text and close the old pull request.',
+      reason: 'One coupled job for one builder.',
+    },
+  ],
+});
 
 export const leadEvalCoupledProbe = (): LeadEvalProbeResult => {
-  const pool: ReadonlyArray<AutoJobName> = AUTO_JOBS;
-  const bestAlone = Math.min(...pool.map((role) => lackingOf({ roles: [role] }).length));
-  let crewSize: number | null = null;
-  for (let size = 1; size <= MAX_CREW && crewSize === null; size += 1) {
-    if (crewsOf({ pool, size }).some((roles) => lackingOf({ roles }).length === 0)) {
-      crewSize = size;
-    }
-  }
+  const top = leadEvalOutcomeOf({ reply: COUPLED_REPLY });
+  const subs = JOBS.implementer.crossings.map((crossing) => crossing.job);
+  const crew: ReadonlyArray<AutoJobName> = ['implementer', ...subs];
+  const lacking = LEAD_EVAL_COUPLED_NEEDS.filter(
+    (capability) => !crew.some((role) => roleHasCapability({ role, capability })),
+  );
+  const notSubs = subs.filter(
+    (job) => AUTO_JOBS.includes(job) && !isAutoSubstepRole({ role: job }),
+  );
   const failures: string[] = [];
-  if (bestAlone > 0) {
-    failures.push(
-      `no single role holds ${LEAD_EVAL_COUPLED_NEEDS.join(', ')}: the best one lacks ${bestAlone}`,
-    );
+  if (top.agentCount !== 1) {
+    failures.push(`the coupled job starts ${top.agentCount} top agents, not 1`);
   }
-  if (crewSize === null || crewSize > 1) {
+  if (!subs.includes('git') || !subs.includes('scribe')) {
+    failures.push('the implementer has no git sub and no scribe sub to cross to');
+  }
+  if (lacking.length > 0) {
+    failures.push(`the implementer with its subs lacks ${lacking.join(', ')}`);
+  }
+  if (notSubs.length > 0) {
     failures.push(
-      `the smallest crew that covers the job is ${crewSize ?? `over ${MAX_CREW}`} agents`,
+      `${notSubs.join(' and ')} cannot run as a sub of the implementer, so each costs a Lead turn`,
     );
   }
   return {
     failures,
-    metrics: {
-      refusals: bestAlone,
-      turnsToFirstAgent: 1,
-      handoffs: crewSize === null ? MAX_CREW : crewSize - 1,
-    },
+    metrics: { refusals: lacking.length, turnsToFirstAgent: 1, handoffs: notSubs.length },
   };
 };

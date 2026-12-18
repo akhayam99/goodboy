@@ -6,9 +6,14 @@ import { LEAD_EVAL_MOUNTS } from './leadEvalScenarios';
 type LeadEvalDeliveryParams = {
   readonly rows: BuildDeliveryParams['rows'];
   readonly isRestart: boolean;
+  readonly digestBlock?: string;
 };
 
-export const leadEvalDeliveryOf = ({ rows, isRestart }: LeadEvalDeliveryParams): string =>
+export const leadEvalDeliveryOf = ({
+  rows,
+  isRestart,
+  digestBlock = '',
+}: LeadEvalDeliveryParams): string =>
   buildDeliveryText({
     ledgerBlock: '',
     budgetLine: 'BUDGET: 5.00 USD cap, 0.00 USD spent.',
@@ -24,7 +29,7 @@ export const leadEvalDeliveryOf = ({ rows, isRestart }: LeadEvalDeliveryParams):
         diskState: 'present',
       })),
     }),
-    digestBlock: '',
+    digestBlock,
     planBlock: LEAD_PLAN_NONE_TEXT,
     artifactsBlock: '',
     rows,

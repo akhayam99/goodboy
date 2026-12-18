@@ -1,4 +1,4 @@
-export type LeadEvalTag = `v3-u${number}`;
+export type LeadEvalTag = `v3-u${number}` | `v4-${string}`;
 
 export type LeadEvalStatus = 'pass' | 'expected-fail' | 'unexpected-pass' | 'fail';
 
