@@ -603,6 +603,12 @@
           "text": "A step that merges, pushes, sends or deletes waits for your yes, and Undo puts a finished phrase back.",
           "group": "Voice control",
           "also": "confirm and undo"
+        },
+        {
+          "title": "Goodboy in the dock",
+          "text": "Goodboy is a chat in the dock rail, where you type or talk and each phrase shows what it did.",
+          "group": "Voice control",
+          "also": "goodboy in the dock"
         }
       ]
     },

@@ -14,6 +14,7 @@ import { planPartDrawerRegistration } from '../../features/plans/planPartDrawerR
 import { terminalDrawerRegistration } from '../../features/terminal/terminalDrawerRegistration';
 import { pullRequestDrawerRegistration } from './PullRequestDock/pullRequestDrawerRegistration';
 import { askDrawerRegistration } from '../../features/session/ask/askDrawerRegistration';
+import { assistantDrawerRegistration } from '../../features/voice/assistantDrawerRegistration';
 
 const IdentifierPeekSource = lazyNamed({
   load: () => import('./IdentifierPeekSource'),
@@ -30,6 +31,7 @@ type RegisteredDrawer = Extract<
   {
     readonly kind:
       | 'ask'
+      | 'assistant'
       | 'browser'
       | 'check-analysis'
       | 'file-diff'
@@ -57,6 +59,8 @@ export const renderRegisteredDrawer = ({
   switch (drawer.kind) {
     case 'ask':
       return askDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
+    case 'assistant':
+      return assistantDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
     case 'browser':
       return browserDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
     case 'check-analysis':

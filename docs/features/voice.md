@@ -139,6 +139,18 @@ Three more things to say.
 - Some changes cost too much when misheard, so voice never makes them: the permission mode of a session and a force push. A history rewrite goes to the agent as a message.
 - **Continue** on a session runs without asking, the same as the button: it resumes what you already started.
 
+### Goodboy in the dock
+
+**Goodboy** is a tool in the dock rail, next to Ask. It is a chat: you type or talk, and each phrase shows what Goodboy did.
+
+- An empty pane lists the areas with a few phrases each. A click puts a phrase in the box.
+- The box has a mic button, the model that answers and **Enter** to send. Esc clears the text, and a second Esc stops the work. Holding your talk key never writes into this box.
+- Things Goodboy looked at fold into one line, such as "Looked at 2 things". Open it to read each one. Text from outside says so, and every change after it asks first.
+- Each change is a row with its state. A failed row says why and has **Retry**. A done row has **Undo**.
+- A step that waits for you sits above the box. **Enter** confirms, **Esc** cancels, and **1** to **3** pick, as long as you are not typing.
+- A question with options shows the options. Pick one and the phrase goes on.
+- An answer shows its text and the things it came from. A line at the end says how the phrase ended, with **Undo all** when it changed more than one thing.
+
 ## Under the hood
 
 This part is for contributors and agents who change the feature.
@@ -188,4 +200,11 @@ This part is for contributors and agents who change the feature.
 - Settings, filter, reminders, browser: `setting.set` reads its keys and options from `VOICE_SETTINGS`. Its workspace part is `WORKSPACE_VOICE_SETTINGS`, built over `fieldDef` and `applyWorkspaceSettings`. Its app part is `APP_VOICE_SETTINGS`, over the stores the settings rows use. The inverse carries the old value.
 - Terminal, diff and help: `terminal.run` reads its folder and saved script through `terminalRunTargetOf`. It is `confirm` whatever the phrase says. It types the line into a fresh tab with `openSessionTerminal`, and a saved script goes through `startScriptRun`. `diff.openFile` reads the changed files of the displayed mount (`diffFilePathsOf`), matches the spoken name with `diffFileMatchOf` and opens the `file-diff` drawer. `diff.nextFile` and `diff.prevFile` (`diffStepFileCommand`) step the file of that drawer. The active file of the changes tab is view state. `help.ask` builds its answer in `helpAnswerOf` from the command map. Tests: `terminalRun.test.ts`, `diffFiles.test.ts`, `helpAsk.test.ts`.
 - `board.filter` and `board.clearFilter` write `setSelectedProjectIds` through `boardFilterApply`. `reminder.create` and `capture.add` share `captureAddCommand`, and the first forces the reminder kind. `browser.reload`, `browser.back` and `browser.forward` share `browserHistoryCommand`. They act on the live tab of the named session. Tests: `settingSet.test.ts`, `boardFilter.test.ts`, `reminderCreate.test.ts` and `browser.test.ts`.
+- Dock pane: drawer kind `assistant`, a tool kind like `ask`, registered by `assistantDrawerRegistration`. `ASSISTANT_NAME` is the one label of the rail door, the palette and `dockToolLabelOf`.
+- `AssistantPane` in `features/voice/components/AssistantPane/` draws `AssistantThread`, then the pinned block (`PinnedBlock`) and `AssistantComposer`. The thread runs oldest first and follows with `useAskFollow` from `shared/hooks/`. The composer is not a dictation target and sits in `composer-ratchet`.
+- Dock rows: `AssistantTurn` subscribes by id through `useVoiceTurnIds` and `useVoiceTurn`. `turnItemsOf` falls back to the steps for a turn stored without items. `turnItemGroupsOf` folds reads into one `WorkGroup`.
+- Dock actions: `ActionRow` shows the stored step and the live plan step through `actionViewOf`. Undo calls `undoHistoryEntry` with a `stepIndex`. Retry calls `retryHistoryEntry`.
+- Dock choices: `ChoiceItem` is read only. `pickTurnChoice` saves the pick on the turn first. It submits the option as a typed phrase only after the save worked.
+- Dock keys: `useAssistantKeys` mounts `useFloatKeys` and `useCardEscape` for a waiting plan. It maps `voice.pickFirst` to `voice.pickThird` for an open choice, all behind `isTypingTarget`. Plan keys stay off while `voiceFloatId` shows the same plan in the float.
+- Dock tests: `AssistantPane.sqlite.test.tsx`, `voiceTurnChoice.sqlite.test.ts` and the `assistant-*` scenes.
 - Tests: `VoicePage.sqlite.test.tsx`, `hearTranscript.sqlite.test.ts`, `voiceTurns.sqlite.test.ts`, `VoiceAnywhere.sqlite.test.tsx`, `DecodingText.test.tsx`, `voice/commit.rs`, and the `voice-*` (`voice-listening-glyphs` included) and `voice-anywhere-*` scenes in `MockScene/scenes/surfaces/voice/`.

@@ -5,7 +5,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageGuideButton } from '../../../../../features/help/PageGuideButton';
 import { NAMES } from '../../../../../shared/utils/names';
-import { useAskFollow } from '../../hooks/useAskFollow';
+import { useAskFollow } from '../../../../../shared/hooks/useAskFollow';
 import { RotateCcw } from '@goodboy/ui/icons';
 import { DrawerFrame, IconButton } from '@goodboy/ui';
 import type { ChatId, ChatMessage, ChatMessageId, Session } from '@goodboy/types';

@@ -1,0 +1,47 @@
+import { CircleCheck } from '@goodboy/ui/icons';
+import { Button, ICON_SIZE } from '@goodboy/ui';
+import type { VoicePorts } from '../../../commands/voicePorts';
+import { useAppStore } from '../../../../store';
+import { NAMES } from '../../../../shared/utils/names';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
+import { historyActionOf } from '../../historyActionOf';
+
+type Props = {
+  readonly turnId: string;
+  readonly text: string;
+  readonly ports: VoicePorts;
+};
+
+export const EndLine = ({ turnId, text, ports }: Props) => {
+  const { pendingKeys, run } = usePendingAction();
+  const canUndoAll = useAppStore((state) => {
+    const turn = state.voiceTurns[turnId];
+    return turn !== undefined && historyActionOf({ entry: turn }) === 'undo';
+  });
+  return (
+    <div
+      data-assistant-end=""
+      className="flex min-w-0 items-center gap-tight text-meta text-muted-foreground"
+    >
+      <CircleCheck size={ICON_SIZE.notice} aria-hidden className="shrink-0 text-success" />
+      <span className="min-w-0 flex-1">{text}</span>
+      {canUndoAll ? (
+        <Button
+          variant="quiet"
+          size="sm"
+          aria-label={NAMES.undoVoiceCommand}
+          isBusy={pendingKeys.has(turnId)}
+          onClick={() => {
+            void run({
+              key: turnId,
+              failureTitle: NAMES.undoVoiceCommand,
+              task: () => useAppStore.getState().undoHistoryEntry({ entryId: turnId, ports }),
+            });
+          }}
+        >
+          Undo all
+        </Button>
+      ) : null}
+    </div>
+  );
+};

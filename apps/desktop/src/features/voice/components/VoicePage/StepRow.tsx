@@ -4,7 +4,7 @@ import { stepLookOf } from '../../stepLookOf';
 import { StepGlyph } from './StepGlyph';
 
 type Props = {
-  readonly step: PlanStep;
+  readonly step: Pick<PlanStep, 'index' | 'status'>;
   readonly text: string;
   readonly meta: string | null;
   readonly action: ReactNode;

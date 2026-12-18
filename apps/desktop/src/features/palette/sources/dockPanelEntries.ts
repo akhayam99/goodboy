@@ -10,6 +10,7 @@ import {
   type WorkspaceToolKind,
 } from '../../../store/slices/drawer/state';
 import { NAMES } from '../../../shared/utils/names';
+import { ASSISTANT_NAME } from '../../voice/ASSISTANT_NAME';
 import type { PaletteEntry, PaletteStep } from '../types';
 import { terminalPanelEntries } from './terminalPanelEntries';
 
@@ -40,6 +41,7 @@ const PANEL_NAMES: Readonly<Record<WorkspaceToolKind, string>> = {
   browser: NAMES.browser,
   monitoring: NAMES.monitoring,
   ask: 'Ask',
+  assistant: ASSISTANT_NAME,
   'pull-request': 'Pull request',
 };
 

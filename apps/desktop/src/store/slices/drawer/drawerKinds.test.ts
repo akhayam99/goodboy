@@ -28,7 +28,11 @@ describe('the drawer kind table', () => {
   it('gives every tool a pane and no other surface one, the Ask and the pull request opening from elsewhere', () => {
     for (const [kind, row] of Object.entries(DRAWER_KINDS)) {
       const isPaneTool =
-        row.surface === 'tool' && kind !== 'scriptRun' && kind !== 'ask' && kind !== 'pull-request';
+        row.surface === 'tool' &&
+        kind !== 'scriptRun' &&
+        kind !== 'ask' &&
+        kind !== 'assistant' &&
+        kind !== 'pull-request';
       expect(row.pane !== null, kind).toBe(isPaneTool);
     }
   });
@@ -66,7 +70,8 @@ describe('the drawer kind table', () => {
 
   it('lays every tool in the one tool tier and every reading panel in a reading tier', () => {
     for (const [kind, row] of Object.entries(DRAWER_KINDS)) {
-      const isTool = row.pane !== null || kind === 'ask' || kind === 'pull-request';
+      const isTool =
+        row.pane !== null || kind === 'ask' || kind === 'assistant' || kind === 'pull-request';
       expect(row.sizing === 'tool', kind).toBe(isTool);
     }
   });

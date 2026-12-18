@@ -126,7 +126,9 @@ export type CancelPlanParams = {
   readonly reason?: string;
 };
 
-export type UndoHistoryEntryParams = HistoryEntryActionParams;
+export type UndoHistoryEntryParams = HistoryEntryActionParams & {
+  readonly stepIndex?: number;
+};
 
 export type RunControlParams = {
   readonly control: VoiceControl;
@@ -137,6 +139,12 @@ export type RunControlParams = {
 export type RunNearestParams = {
   readonly heardId: string;
   readonly commandId: string;
+  readonly ports: VoicePorts;
+};
+
+export type PickTurnChoiceParams = {
+  readonly turnId: string;
+  readonly optionIndex: number;
   readonly ports: VoicePorts;
 };
 
