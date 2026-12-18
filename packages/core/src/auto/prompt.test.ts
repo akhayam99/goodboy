@@ -264,7 +264,7 @@ describe('buildAutoSystemPrompt', () => {
     const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('the same agent goes on in its job, folder and push setting');
-    expect(prompt).toContain('Set no job or push setting on it');
+    expect(prompt).toContain('Set no job or push setting.');
   });
 
   it('ships the delegation prompt now the release gate is on', () => {
