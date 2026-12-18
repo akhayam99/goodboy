@@ -4,6 +4,9 @@ import { diffTargetOf } from '../../diff/diffTargetOf';
 import type { AppStore } from '../../../store/store';
 import type { ResolvedArgs } from '../resolvedArgs';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { DIFF_NEXT_FILE } from './diffNextFile';
+import { DIFF_OPEN_FILE } from './diffOpenFile';
+import { DIFF_PREV_FILE } from './diffPrevFile';
 import { diffActionCommand } from './diffActionCommand';
 import { withSeenGuard } from './withSeenGuard';
 
@@ -27,6 +30,9 @@ const pushSeenOf = ({ args, state }: SeenParams): string | null => {
 const BRANCH_CHANGED = 'The branch changed since you saw it. Say it again.';
 
 export const DIFF_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
+  DIFF_OPEN_FILE,
+  DIFF_NEXT_FILE,
+  DIFF_PREV_FILE,
   diffActionCommand({
     actionId: 'diff.continueRebase',
     verb: 'Open a terminal to finish the rebase of',

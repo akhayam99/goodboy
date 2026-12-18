@@ -12514,6 +12514,141 @@
       ],
       "risk": "reversible",
       "why": "Looks at the current value of the setting first and changes it only when it is on."
+    },
+    {
+      "id": "u8b-01",
+      "lang": "it",
+      "on": "session",
+      "said": "lancia pnpm test con filtro retry in payments-api",
+      "plan": [
+        {
+          "cmd": "terminal.run",
+          "args": { "command": "pnpm test --filter retry", "project": { "spoken": "payments-api" } }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-02",
+      "lang": "en",
+      "on": "session",
+      "said": "run cargo test in ledger-core",
+      "plan": [
+        {
+          "cmd": "terminal.run",
+          "args": { "command": "cargo test", "project": { "spoken": "ledger-core" } }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-03",
+      "lang": "it",
+      "on": "session",
+      "said": "lancia pnpm lint --fix in notify-relay",
+      "plan": [
+        {
+          "cmd": "terminal.run",
+          "args": { "command": "pnpm lint --fix", "project": { "spoken": "notify-relay" } }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-04",
+      "lang": "en",
+      "on": "session",
+      "said": "run npm run build here",
+      "plan": [{ "cmd": "terminal.run", "args": { "command": "npm run build" } }],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-05",
+      "lang": "it",
+      "on": "session",
+      "said": "esegui git status nel terminale",
+      "plan": [{ "cmd": "terminal.run", "args": { "command": "git status" } }],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-06",
+      "lang": "it",
+      "on": "session",
+      "said": "apri il diff di webhook.ts",
+      "plan": [{ "cmd": "diff.openFile", "args": { "file": "webhook.ts" } }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-07",
+      "lang": "en",
+      "on": "session",
+      "said": "open the diff of retryPolicy.ts",
+      "plan": [{ "cmd": "diff.openFile", "args": { "file": "retryPolicy.ts" } }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-08",
+      "lang": "it",
+      "on": "session",
+      "said": "mostrami il diff del file ledger.ts",
+      "plan": [{ "cmd": "diff.openFile", "args": { "file": "ledger.ts" } }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-09",
+      "lang": "en",
+      "on": "session",
+      "said": "show me the diff for exportTotals.ts",
+      "plan": [{ "cmd": "diff.openFile", "args": { "file": "exportTotals.ts" } }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-10",
+      "lang": "it",
+      "on": "session",
+      "said": "prossimo file",
+      "plan": [{ "cmd": "diff.nextFile", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-11",
+      "lang": "en",
+      "on": "session",
+      "said": "go to the next file in the diff",
+      "plan": [{ "cmd": "diff.nextFile", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-12",
+      "lang": "it",
+      "on": "session",
+      "said": "file precedente",
+      "plan": [{ "cmd": "diff.prevFile", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-13",
+      "lang": "en",
+      "on": "session",
+      "said": "previous changed file",
+      "plan": [{ "cmd": "diff.prevFile", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-14",
+      "lang": "it",
+      "on": "session",
+      "said": "cosa posso dire qui",
+      "plan": [{ "cmd": "help.ask", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-15",
+      "lang": "en",
+      "on": "session",
+      "said": "what can I say on this page",
+      "plan": [{ "cmd": "help.ask", "args": {} }],
+      "risk": "read"
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore simulates the 30 minute rollover. Question turns (expect answer) need U13.",
