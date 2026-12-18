@@ -7,7 +7,7 @@ type Params = {
   readonly set: SetFn;
   readonly get: GetFn;
   readonly planId: string;
-  readonly meta?: Pick<VoiceTurnEntry, 'threadId' | 'workspaceId' | 'place'>;
+  readonly meta?: Pick<VoiceTurnEntry, 'threadId' | 'workspaceId' | 'place' | 'origin'>;
 };
 
 export const syncPlanHistory = async ({ set, get, planId, meta }: Params): Promise<boolean> => {

@@ -29,6 +29,7 @@ export const startPlan =
     ports,
     focus = [],
     workspaceId = null,
+    origin = 'user',
   }: StartPlanParams): Promise<string> => {
     runs.abort();
     latest.cancel({ key: LOOP_KEY });
@@ -41,6 +42,7 @@ export const startPlan =
           ? thread.id
           : null,
       workspaceId,
+      origin,
       place: { label: '', refs: focus },
     };
     const claim = latest.claim({ key: PLAN_KEY });

@@ -12,7 +12,7 @@ type Params = {
   readonly meta?: TurnMeta;
 };
 
-type TurnMeta = Pick<VoiceTurnEntry, 'threadId' | 'workspaceId' | 'place'>;
+type TurnMeta = Pick<VoiceTurnEntry, 'threadId' | 'workspaceId' | 'place' | 'origin'>;
 
 type PlanParams = {
   readonly plan: Plan;
