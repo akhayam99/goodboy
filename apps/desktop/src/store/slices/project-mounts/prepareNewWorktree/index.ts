@@ -2,6 +2,7 @@ import type { ReportErrorParams } from '../../notifications/reportError';
 import { CHECK_STATE } from '../../notifications/errorRecovery';
 import { getProjectValue } from '@goodboy/db';
 import type { MountId, Project, SessionId } from '@goodboy/types';
+import { setupFailureLineOf } from './setupFailureLineOf';
 import { tauriDatabase } from '../../../../shared/lib/db';
 import {
   carryIntoWorktree,
@@ -15,7 +16,18 @@ import {
   setupOfferValueOf,
 } from '../../../../features/worktree/newWorktreeSettings';
 
+export type RunSetupParams = {
+  readonly command: string;
+  readonly cwd: string;
+};
+
+export type RunSetupResult = {
+  readonly exitCode: number;
+  readonly output: string;
+};
+
 type Params = {
+  readonly runSetup?: (params: RunSetupParams) => Promise<RunSetupResult>;
   readonly saveSetting: (key: string, value: string) => Promise<void>;
   readonly reportError: (params: ReportErrorParams) => Promise<void>;
   readonly sessionId: SessionId;
@@ -25,15 +37,16 @@ type Params = {
 };
 
 export const prepareNewWorktree = async ({
+  runSetup,
   saveSetting,
   reportError,
   sessionId,
   mountId,
   project,
   created,
-}: Params): Promise<void> => {
+}: Params): Promise<string | null> => {
   if (created.reused) {
-    return;
+    return null;
   }
   try {
     const paths = carryPathsOf({
@@ -65,12 +78,23 @@ export const prepareNewWorktree = async ({
     const carried = outcomes.filter((outcome) => outcome.status === 'copied').length;
     const skipped = outcomes.length - carried;
     if (command === null && outcomes.length === 0) {
-      return;
+      return null;
     }
+    const setup =
+      runSetup === undefined || command === null
+        ? null
+        : await runSetup({ command, cwd: created.worktreePath });
+    const isSetupDone = setup !== null && setup.exitCode === 0;
     await saveSetting(
       setupOfferKey({ mountId }),
-      setupOfferValueOf({ offer: { command, carried, skipped, state: 'offered' } }),
+      setupOfferValueOf({
+        offer: { command, carried, skipped, state: isSetupDone ? 'done' : 'offered' },
+      }),
     );
+    if (setup === null || command === null || isSetupDone) {
+      return null;
+    }
+    return setupFailureLineOf({ command, exitCode: setup.exitCode, output: setup.output });
   } catch (error) {
     await reportError({
       recovery: CHECK_STATE,
@@ -78,5 +102,6 @@ export const prepareNewWorktree = async ({
       error,
       sessionId,
     });
+    return null;
   }
 };

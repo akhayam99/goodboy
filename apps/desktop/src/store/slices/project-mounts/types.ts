@@ -19,6 +19,7 @@ export type EnsureProjectMountedInput = {
   readonly branch?: string;
   readonly dirName?: string;
   readonly restore?: MountRestoreTarget;
+  readonly isReadyForAgent?: boolean;
 };
 
 export type MountRestoreTarget = {

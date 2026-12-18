@@ -22,7 +22,7 @@ vi.mock('../../../../features/worktree/worktree', () => ({
 }));
 
 import { storySpies } from '../../../storyHarness';
-import { prepareNewWorktree } from '.';
+import { prepareNewWorktree, type RunSetupParams, type RunSetupResult } from '.';
 
 const PROJECT = aProject({ name: 'payments-api', rootPath: '/repos/payments-api' });
 const SESSION = aSession({ workspaceId: aWorkspace({}).id }).id;
@@ -37,8 +37,11 @@ const saveSetting = vi.fn(async (key: string, value: string) => {
 });
 const reportError = vi.fn(async () => undefined);
 
-const prepare = (isReused = false) =>
+type RunSetup = (params: RunSetupParams) => Promise<RunSetupResult>;
+
+const prepare = (isReused = false, runSetup?: RunSetup) =>
   prepareNewWorktree({
+    ...(runSetup === undefined ? {} : { runSetup }),
     saveSetting,
     reportError,
     sessionId: SESSION,
@@ -139,11 +142,47 @@ describe('prepareNewWorktree', () => {
     saved.set(CARRY_KEY, JSON.stringify(['.env.local']));
     carryIntoWorktree.mockRejectedValue(new Error('git failed: check-ignore'));
 
-    await expect(prepare()).resolves.toBeUndefined();
+    await expect(prepare()).resolves.toBeNull();
 
     expect(reportError).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Couldn't prepare the worktree", sessionId: SESSION }),
     );
     expect(saveSetting).not.toHaveBeenCalled();
+  });
+
+  it('runs the setup before it returns for an agent mount and marks the offer done', async () => {
+    worktreeSetupProposal.mockResolvedValue({ command: 'pnpm install', source: 'pnpm-lock.yaml' });
+    const runSetup = vi.fn(async () => ({ exitCode: 0, output: '' }));
+
+    await expect(prepare(false, runSetup)).resolves.toBeNull();
+
+    expect(runSetup).toHaveBeenCalledWith({
+      command: 'pnpm install',
+      cwd: '/repos/payments-api/.goodboy/worktrees/retry-webhook',
+    });
+    expect(offerOf()).toMatchObject({ command: 'pnpm install', state: 'done' });
+  });
+
+  it('returns one fact line and keeps the offer open when the setup fails', async () => {
+    worktreeSetupProposal.mockResolvedValue({ command: 'pnpm install', source: 'pnpm-lock.yaml' });
+    const runSetup = vi.fn(async () => ({
+      exitCode: 1,
+      output: 'ERR_PNPM_OUTDATED_LOCKFILE\nCannot install with frozen-lockfile\n',
+    }));
+
+    const fact = await prepare(false, runSetup);
+
+    expect(fact).toContain('`pnpm install`');
+    expect(fact).toContain('exit 1: Cannot install with frozen-lockfile');
+    expect(fact?.includes('\n')).toBe(false);
+    expect(offerOf()).toMatchObject({ state: 'offered' });
+  });
+
+  it('runs no setup when the repo declares none', async () => {
+    const runSetup = vi.fn(async () => ({ exitCode: 0, output: '' }));
+
+    await expect(prepare(false, runSetup)).resolves.toBeNull();
+
+    expect(runSetup).not.toHaveBeenCalled();
   });
 });

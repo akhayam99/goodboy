@@ -152,6 +152,10 @@ describe('the kickoff of a delegated child', () => {
       expect(text.includes(AUTO_DEPENDENCIES_RULE)).toBe(JOBS[autoJobOf({ role })].set === 'write');
     }
     expect(AUTO_DEPENDENCIES_RULE).toContain('Never link or copy node_modules');
+    expect(AUTO_DEPENDENCIES_RULE).toContain(
+      'even if the task or the guidance says not to install',
+    );
+    expect(AUTO_DEPENDENCIES_RULE).toContain('never pass --no-verify');
   });
 
   it('says on a retry that the earlier attempt did not finish, right after the role', () => {

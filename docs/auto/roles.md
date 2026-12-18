@@ -81,9 +81,13 @@ saying what is needed and where, and names the jobs the row sends it to. The
 child returns, its work and report are kept, and the Lead decides the next job.
 Nothing about a crossing can fail a child.
 
-A `write` job brief carries `AUTO_DEPENDENCIES_RULE`: install missing
-dependencies with the project's package manager in its own mount, never link or
-copy `node_modules` from another checkout. When the dependencies row asks, the
+A `write` job brief carries `AUTO_DEPENDENCIES_RULE`: the app already installed
+the mount from its lockfile ([mounts.md](../mounts.md#a-new-worktree-starts-usable)),
+and when a check still reports missing dependencies the job installs from the
+lockfile with the project's package manager in its own mount, even if its task
+or guidance says not to install, and writes one note line saying so. It never
+links or copies `node_modules` or a `.env` from another checkout, and never
+passes `--no-verify` to a commit. When the dependencies row asks, the
 launch guard adds its section after it
 ([launch-guard.md](launch-guard.md#the-brief-and-the-ask)). The expected output
 names the marked actions the job may write and no other (`jobExpectedOf`).

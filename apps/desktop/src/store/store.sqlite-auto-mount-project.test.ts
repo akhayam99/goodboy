@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertProject, insertWorkspace } from '@goodboy/db';
+import { insertProject, insertWorkspace, setProjectValue } from '@goodboy/db';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
 import { mountAutoProject } from './runtime/auto/mount/mountAutoProject';
@@ -14,6 +14,7 @@ import {
   rowsOf,
   STORE_IMPORT_TIMEOUT_MS,
   storySpies,
+  storySqlite,
   stubStoryInvoke,
   type StoryStore,
 } from './storyHarness';
@@ -156,6 +157,7 @@ describe('mountAutoProject on the real store', () => {
       sessionId,
       projectId: relay.id,
       reason: REASON,
+      isReadyForAgent: true,
       branch: BRANCH,
     });
     expect(outcome).toEqual({ kind: 'mounted', name: 'notify-relay', branch: BRANCH });
@@ -311,6 +313,66 @@ describe('mountAutoProject on the real store', () => {
       kind: 'mounted',
       name: 'ledger-core',
       branch: BRANCH,
+    });
+  });
+
+  describe('a new mount is ready before its first agent', () => {
+    const SETUP = 'pnpm install --frozen-lockfile';
+
+    const stubSetup = async (exitCode: number, stderr: string) => {
+      await setProjectValue({
+        db: storySqlite(),
+        projectId: ledger.id,
+        key: 'worktree.setup',
+        value: SETUP,
+      });
+      const run = vi.fn(async () => ({ exitCode, stdout: '', stderr }));
+      useAppStore.setState({ runDiscoveredScript: run });
+      return run;
+    };
+
+    it('installs from the lockfile in the new folder before the call returns', async () => {
+      const sessionId = await bootSession();
+      const run = await stubSetup(0, '');
+
+      const outcome = await call({ sessionId, name: 'ledger-core', mode: 'mount' });
+
+      expect(outcome.kind).toBe('mounted');
+      expect(run).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sessionId,
+          command: SETUP,
+          cwd: '/work/harborline/ledger-core/.goodboy/worktrees/ak-feat-new-explore',
+        }),
+      );
+      expect(useAppStore.getState().mountSetupFacts).toEqual({});
+    });
+
+    it('keeps one fact line for the agent when the install fails', async () => {
+      const sessionId = await bootSession();
+      await stubSetup(1, 'ERR_PNPM_OUTDATED_LOCKFILE');
+
+      const outcome = await call({ sessionId, name: 'ledger-core', mode: 'mount' });
+
+      expect(outcome.kind).toBe('mounted');
+      const facts = Object.values(useAppStore.getState().mountSetupFacts);
+      expect(facts).toHaveLength(1);
+      expect(facts[0]).toContain(SETUP);
+      expect(facts[0]).toContain('ERR_PNPM_OUTDATED_LOCKFILE');
+    });
+
+    it('runs nothing for a mount the person opens by hand', async () => {
+      const sessionId = await bootSession();
+      const run = await stubSetup(0, '');
+
+      await useAppStore.getState().ensureProjectMounted({
+        sessionId,
+        projectId: ledger.id,
+        reason: REASON,
+        branch: BRANCH,
+      });
+
+      expect(run).not.toHaveBeenCalled();
     });
   });
 });
