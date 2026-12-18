@@ -301,6 +301,30 @@ reloads at its address when you open it" (`model.isClosed` tells them apart). `u
 `browser://tab-state`, corrects it on every event and list answer, and keys it
 by engine tab id, so the pane marks every session's tabs.
 
+### A tab of another session
+
+A pane shows a tab of another session of the same workspace as a visit. Picking
+it in the command field, in ⌘K or from a voice command shows it in the pane you
+are in. The drawer, the sidebar and the session page stay where they are.
+
+- The tab sits last in the strip and the pill carries "from <session title>".
+  A line under the address row says "From <session title>. Send to agent and
+  Select an element work in that session." and offers **Open <session
+  title>**, which opens that session with the tab.
+- Send to agent, Select an element and the console handoffs are hidden while
+  visiting. The host still refuses a tab of another session.
+- Close closes the tab for its owner. The tab is one tab, saved under its
+  owner session.
+- The visit ends when you pick one of your own tabs or a pin, open a tab or
+  the owner closes it. When the owner is archived, the pane returns to its own
+  tab with "<session title> was archived, its tab closed."
+- With no Browser open, a pick opens the owner session's pane as before.
+- A tab live in another window cannot be shown here. The first try ends the
+  visit without an error, and the row says "Open in another window" and does
+  nothing when picked.
+- A door or a port chip never reuses a visited tab. They match the session's
+  own tabs only.
+
 ### Live tabs
 
 A row and a live webview are not the same thing.
@@ -360,12 +384,20 @@ Writes name the session and the tab, and wait for the host.
   builds the find script.
 - `components/BrowserPane/browserStripGroupsOf.ts` builds the strip groups for
   the pane and the page.
+- Visits: state key `browserVisitedTab` (host session to owner session, tab
+  id and `isEnded`), set by `visitBrowserTab`, cleared by `endBrowserVisit`,
+  by `activateBrowserTab`, `showBrowserPin` and `openBrowserTab`, and ended by
+  `closeBrowserTab` and `closeBrowserSessionTabs` (`visitsAfterClose`).
+  `showBrowserTab` routes a pick, `useBrowserPane` resolves the shown tab and
+  exposes `visit` and `liveSessionId`, `BrowserVisitLine` draws the line. The
+  other-window row words come from `browserElsewhereTabs`,
+  `markBrowserTabElsewhere` and `isOtherWindow`.
 - Tests: `components/BrowserPane/index.test.tsx` (page menu rows, pin and
   unpin), `rowLayout.test.tsx` (five fixed controls, the chevron from the
   keyboard, the narrow row, the head drag, the fallbacks to the row),
   `tabFitOf.test.ts` in `packages/ui`, `tabForm.test.tsx` (titles, the count
   and its menu by width; no tab in the page menu), `tabClose.test.tsx` (close,
-  middle click, arrows), `parked.test.tsx` (coming
+  middle click, arrows), `visit.test.tsx` (visits, Open, archive, close, other window), `parked.test.tsx` (coming
   back), `siteData.test.tsx` (clear rows, the line under the address, Dismiss),
   `tabWords.test.tsx` (asleep and closed in the tooltip), `hostFacts.test.tsx` (load line, history, icons), `keys.test.tsx`
   (find), `addressOf.test.ts` and `browser/find.rs`.

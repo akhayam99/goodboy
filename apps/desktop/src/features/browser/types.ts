@@ -249,8 +249,16 @@ type ClearDataParams = {
   readonly scope: BrowserDataScope;
 };
 
+export type BrowserVisitFacts = {
+  readonly ownerSessionId: SessionId;
+  readonly ownerTitle: string;
+  readonly goTo: () => void;
+};
+
 export type BrowserPaneModel = {
   readonly sessionId: SessionId;
+  readonly liveSessionId: SessionId;
+  readonly visit: BrowserVisitFacts | null;
   readonly tabs: ReadonlyArray<BrowserTab>;
   readonly pins: ReadonlyArray<BrowserTab>;
   readonly projectName: string | null;
@@ -344,6 +352,7 @@ export type CommandTabRow = {
   readonly place: string | null;
   readonly isPin: boolean;
   readonly isHere: boolean;
+  readonly isElsewhere: boolean;
 };
 
 type CommandAddressRow<Kind extends 'open' | 'outside'> = {

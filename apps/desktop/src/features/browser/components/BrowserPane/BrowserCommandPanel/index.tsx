@@ -19,10 +19,17 @@ type IndexParams = {
   readonly index: number;
 };
 
+type TabIdParams = {
+  readonly tabId: string;
+};
+
 type RunParams = {
   readonly row: CommandRow;
   readonly isAlternate: boolean;
 };
+
+const isElsewhere = ({ tabId }: TabIdParams): boolean =>
+  useAppStore.getState().browserElsewhereTabs[tabId] === true;
 
 const NO_VISITS: ReadonlyArray<BrowserVisit> = [];
 const NO_MATCH = 'No tab or address matches';
@@ -33,7 +40,15 @@ export const BrowserCommandPanel = ({ model, field }: Props) => {
   const visits = useAppStore((state) => state.browserVisits[sessionId] ?? NO_VISITS);
   const { titleOf } = model;
   const { groups, hasNoMatch } = useMemo(
-    () => commandRowsOf({ text: field.query, groups: page.groups, visits, sessionId, titleOf }),
+    () =>
+      commandRowsOf({
+        text: field.query,
+        groups: page.groups,
+        visits,
+        sessionId,
+        isElsewhere,
+        titleOf,
+      }),
     [field.query, page.groups, visits, sessionId, titleOf],
   );
   const rows = useMemo(

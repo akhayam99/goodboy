@@ -105,6 +105,7 @@ export const BrowserTabStrip = ({ model, scope, placement }: Props) => {
         isAsleep={item.isAsleep}
         isClosed={item.isClosed}
         isShown={item.isShown}
+        fromLabel={item.fromLabel}
         onSelect={item.onSelect}
         onClose={item.onClose}
       />

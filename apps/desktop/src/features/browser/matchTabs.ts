@@ -14,13 +14,20 @@ type Params = {
   readonly groups: ReadonlyArray<BrowserPageGroup>;
   readonly sessionId: SessionId;
   readonly titleOf: (params: TabParams) => string;
+  readonly isElsewhere: (params: IdParams) => boolean;
   readonly limit: number;
+};
+
+type IdParams = {
+  readonly tabId: string;
 };
 
 type GroupParams = {
   readonly group: BrowserPageGroup;
   readonly sessionId: SessionId;
 };
+
+const OTHER_WINDOW_WORDS = 'Open in another window';
 
 const savedTitleOf = ({ tab }: TabParams): string =>
   tab.title === '' ? hostOf({ url: tab.url }) : tab.title;
@@ -37,6 +44,7 @@ export const matchTabs = ({
   groups,
   sessionId,
   titleOf,
+  isElsewhere: isTabElsewhere,
   limit,
 }: Params): ReadonlyArray<CommandTabRow> => {
   if (words.length === 0) {
@@ -60,6 +68,7 @@ export const matchTabs = ({
         continue;
       }
       seen.add(tab.id);
+      const isElsewhere = !isHere && !group.isPins && isTabElsewhere({ tabId: tab.id });
       rows.push({
         kind: 'tab',
         key: `tab:${tab.id}`,
@@ -67,9 +76,10 @@ export const matchTabs = ({
         sessionId: group.sessionId,
         title,
         address,
-        place: group.isPins || isHere ? null : group.label,
+        place: isElsewhere ? OTHER_WINDOW_WORDS : group.isPins || isHere ? null : group.label,
         isPin: group.isPins,
         isHere,
+        isElsewhere,
       });
     }
   }

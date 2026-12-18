@@ -69,6 +69,14 @@ export const BrowserAddressPill = ({ model, field, isNarrow = false }: Props) =>
             )}
           </Button>
         </Tooltip>
+        {model.visit === null ? null : (
+          <span
+            data-browser-owner=""
+            className="max-w-[45%] shrink-[2] truncate rounded-full bg-fill px-2 text-meta text-muted-foreground"
+          >
+            {`from ${model.visit.ownerTitle}`}
+          </span>
+        )}
         {model.shown === null ? null : <BrowserMoreMenu model={model} />}
       </div>
     );

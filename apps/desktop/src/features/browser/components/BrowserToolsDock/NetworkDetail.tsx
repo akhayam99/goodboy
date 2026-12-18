@@ -35,7 +35,7 @@ type Props = {
   readonly canSend: boolean;
   readonly onBack: () => void;
   readonly onStep: (params: StepParams) => void;
-  readonly onSend: () => void;
+  readonly onSend?: () => void;
 };
 
 const PANES: ReadonlyArray<SegmentedTabOption<Pane>> = [
@@ -104,17 +104,19 @@ export const NetworkDetail = ({
           disabled={!canStepOn}
           onClick={() => onStep({ direction: 1 })}
         />
-        <OptionalTooltip content={`Send to ${agentName}`}>
-          <Button
-            variant="secondary"
-            size="xs"
-            aria-label={`Send request to ${agentName}`}
-            disabled={!canSend}
-            onClick={onSend}
-          >
-            Send request
-          </Button>
-        </OptionalTooltip>
+        {onSend === undefined ? null : (
+          <OptionalTooltip content={`Send to ${agentName}`}>
+            <Button
+              variant="secondary"
+              size="xs"
+              aria-label={`Send request to ${agentName}`}
+              disabled={!canSend}
+              onClick={onSend}
+            >
+              Send request
+            </Button>
+          </OptionalTooltip>
+        )}
       </div>
       <div className="flex shrink-0 px-2">
         <SegmentedTabs

@@ -66,15 +66,19 @@ export const BrowserMoreMenu = ({ model }: Props) => {
   });
   const projectName = model.projectName;
   const entries: ReadonlyArray<MenuEntry> = [
-    {
-      kind: 'item',
-      key: 'sendToAgent',
-      label: model.pageSend.isBusy ? 'Reading the page' : model.pageSend.label,
-      icon: Bot,
-      hint: shortcutGlyphs('browser.sendToAgent'),
-      isDisabled: model.pageSend.isBusy || !model.pageSend.canSend,
-      onSelect: model.pageSend.sendShown,
-    },
+    ...(model.visit === null
+      ? [
+          {
+            kind: 'item' as const,
+            key: 'sendToAgent',
+            label: model.pageSend.isBusy ? 'Reading the page' : model.pageSend.label,
+            icon: Bot,
+            hint: shortcutGlyphs('browser.sendToAgent'),
+            isDisabled: model.pageSend.isBusy || !model.pageSend.canSend,
+            onSelect: model.pageSend.sendShown,
+          },
+        ]
+      : []),
     ...(model.figmaLink.isShown
       ? [
           {
@@ -88,7 +92,7 @@ export const BrowserMoreMenu = ({ model }: Props) => {
           },
         ]
       : []),
-    ...(shown === null || projectName === null
+    ...(shown === null || projectName === null || model.visit !== null
       ? []
       : [
           {
