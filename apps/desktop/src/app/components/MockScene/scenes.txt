@@ -93,6 +93,8 @@ ask-pane-runs-light
 ask-pane-streaming
 ask-pane-streaming-light
 ask-reset
+assistant-watch
+assistant-watch-list
 attn-noise
 attn-noise-seen
 auto-asks-you
@@ -962,6 +964,7 @@ voice-history
 voice-idle
 voice-language
 voice-listening
+voice-listening-glyphs
 voice-running
 voice-topics
 voice-topics-light

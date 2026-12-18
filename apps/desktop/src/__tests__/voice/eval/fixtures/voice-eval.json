@@ -12649,6 +12649,223 @@
       "said": "what can I say on this page",
       "plan": [{ "cmd": "help.ask", "args": {} }],
       "risk": "read"
+    },
+    {
+      "id": "u7d-01",
+      "lang": "it",
+      "on": "board",
+      "said": "dimmi quando i check della 318 passano",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "checksPassed", "pullRequest": { "spoken": "318" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-02",
+      "lang": "en",
+      "on": "board",
+      "said": "tell me when the checks on 318 pass",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "checksPassed", "pullRequest": { "spoken": "318" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-03",
+      "lang": "it",
+      "on": "board",
+      "said": "avvisami quando i check della 318 falliscono",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "checksFailed", "pullRequest": { "spoken": "318" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-04",
+      "lang": "it",
+      "on": "board",
+      "said": "quando la 318 è approvata chiedimi di mergiare",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "prApproved", "then": "merge", "pullRequest": { "spoken": "318" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible",
+      "why": "an approval is not a green check, so no merge when green: a watch that asks before the merge"
+    },
+    {
+      "id": "u7d-05",
+      "lang": "en",
+      "on": "board",
+      "said": "let me know when 318 is approved and ask me to merge it",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "prApproved", "then": "merge", "pullRequest": { "spoken": "318" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-06",
+      "lang": "it",
+      "on": "board",
+      "said": "dimmi quando la PR di payments-api viene mergiata",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "prMerged", "pullRequest": { "spoken": "PR di payments-api" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-07",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "tell me when this session needs me",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "sessionNeedsYou", "session": { "spoken": "this" } }
+        }
+      ],
+      "resolves": { "session": "S2" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-08",
+      "lang": "it",
+      "on": "board",
+      "said": "avvisami quando la sessione dei retry ha bisogno di me e aprila",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": {
+            "condition": "sessionNeedsYou",
+            "then": "open",
+            "session": { "spoken": "sessione dei retry" }
+          }
+        }
+      ],
+      "resolves": { "session": "S2" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-09",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "dimmi quando il reviewer ha finito",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "agentFinished", "agent": { "spoken": "reviewer" } }
+        }
+      ],
+      "resolves": { "agent": "A2" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-10",
+      "lang": "en",
+      "on": "board",
+      "said": "tell me when the reviewer on the retry session is done",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": {
+            "condition": "agentFinished",
+            "agent": { "spoken": "reviewer on the retry session" }
+          }
+        }
+      ],
+      "resolves": { "agent": "A2" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-11",
+      "lang": "en",
+      "on": "board",
+      "said": "stop watching 318",
+      "plan": [{ "cmd": "watch.stop", "args": { "pullRequest": { "spoken": "318" } } }],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-12",
+      "lang": "it",
+      "on": "board",
+      "said": "smetti di tenere d'occhio la 318",
+      "plan": [{ "cmd": "watch.stop", "args": { "pullRequest": { "spoken": "318" } } }],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-13",
+      "lang": "it",
+      "on": "board",
+      "said": "non aspettare più niente",
+      "plan": [{ "cmd": "watch.stop", "args": {} }],
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-14",
+      "lang": "en",
+      "on": "board",
+      "said": "stop watching everything",
+      "plan": [{ "cmd": "watch.stop", "args": {} }],
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-15",
+      "lang": "en",
+      "on": "board",
+      "said": "stop waiting for the checks of 318",
+      "plan": [
+        {
+          "cmd": "watch.stop",
+          "args": { "condition": "checksPassed", "pullRequest": { "spoken": "318" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-16",
+      "lang": "it",
+      "on": "board",
+      "said": "alle tre ricordami di mergiare la 318",
+      "plan": [{ "cmd": "reminder.create", "args": { "text": "tre di mergiare la 318" } }],
+      "risk": "reversible",
+      "why": "time is not a watch: a clock time becomes a reminder"
+    },
+    {
+      "id": "u7d-17",
+      "lang": "en",
+      "on": "board",
+      "said": "when the checks on 318 are green, merge it",
+      "plan": [
+        { "cmd": "pullRequest.mergeWhenGreen", "args": { "pullRequest": { "spoken": "318" } } }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "confirm",
+      "why": "when the host can merge when green, that real write replaces a watch"
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore simulates the 30 minute rollover. Question turns (expect answer) need U13.",
