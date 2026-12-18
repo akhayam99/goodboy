@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowUp } from '@goodboy/ui/icons';
 import { IconButton, Textarea, Kbd, useEscapeLayer } from '@goodboy/ui';
+import { DICTATION_TARGETS } from '../../../features/voice/dictationTargets';
+import { useDictationField } from '../../../features/voice/hooks/useDictationField';
 import { composerPlaceholder } from './composerPlaceholder';
 import { ReplyBar } from './ReplyBar';
 import type { ConversationSource } from './types';
@@ -15,6 +17,11 @@ type Props = {
 
 export const ConversationComposer = ({ source, model }: Props) => {
   const [draft, setDraft] = useState('');
+  const dictation = useDictationField({
+    name: DICTATION_TARGETS.conversationReply,
+    value: draft,
+    onChange: setDraft,
+  });
   const boxRef = useRef<HTMLDivElement>(null);
   const placeholder = composerPlaceholder({
     capabilities: source.capabilities,
@@ -67,6 +74,7 @@ export const ConversationComposer = ({ source, model }: Props) => {
           placeholder={placeholder}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
+          {...dictation}
           className="border-0 bg-transparent text-prose shadow-none focus-visible:shadow-none focus-visible:ring-0"
         />
         <div className="flex min-w-0 items-center justify-between gap-2 px-3 pb-2">

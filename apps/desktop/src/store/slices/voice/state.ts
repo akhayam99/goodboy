@@ -47,6 +47,14 @@ export type VoiceHeard = {
   readonly nearest?: ReadonlyArray<NearCommand>;
 };
 
+export type VoiceDictation = {
+  readonly fieldId: string;
+  readonly name: string;
+  readonly captureId: string | null;
+  readonly said: string;
+  readonly partial: string;
+};
+
 export type VoiceAnswerRefresh = {
   readonly key: string;
   readonly isRunning: boolean;
@@ -66,6 +74,7 @@ export type VoiceState = {
   readonly voicePlan: Plan | null;
   readonly voiceHistory: ReadonlyArray<VoiceHistoryEntry>;
   readonly voiceHeard: VoiceHeard | null;
+  readonly voiceDictation: VoiceDictation | null;
   readonly voiceLevel: number;
   readonly voiceFloatId: string | null;
   readonly voiceAnswerRefresh: VoiceAnswerRefresh | null;
@@ -80,6 +89,7 @@ export const voiceInitialState: VoiceState = {
   voicePlan: null,
   voiceHistory: [],
   voiceHeard: null,
+  voiceDictation: null,
   voiceLevel: 0,
   voiceFloatId: null,
   voiceAnswerRefresh: null,

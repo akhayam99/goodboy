@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, DrawerFrame } from '@goodboy/ui';
 import type { ChatId, WorkspaceId } from '@goodboy/types';
+import { DICTATION_TARGETS } from '../../../../voice/dictationTargets';
 import { AgentComposer, type AgentMessage } from '../../../../../shared/components/AgentComposer';
 import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
 import { PageGuideButton } from '../../../../../features/help/PageGuideButton';
@@ -53,6 +54,7 @@ export const WorkspaceAskPane = ({ workspaceId, onClose }: Props) => {
     >
       <div className="flex flex-col gap-default px-2">
         <AgentComposer
+          dictationTarget={DICTATION_TARGETS.askWorkspace}
           label="Ask about the workspace"
           placeholder="Ask about the workspace."
           text={question}

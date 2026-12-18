@@ -16,6 +16,8 @@ import {
   type PendingAttachment,
 } from '../../../features/attachments/pendingAttachment';
 import { ATTACHMENT_ACCEPT } from '../../../features/chat/attachment-kinds';
+import type { DictationTargetName } from '../../../features/voice/dictationTargets';
+import { useDictationField } from '../../../features/voice/hooks/useDictationField';
 import { ComposerSurface } from '../ComposerSurface';
 import { ComposerAttachmentCount } from '../ComposerSurface/ComposerAttachmentCount';
 import { ComposerAttachments } from '../ComposerSurface/ComposerAttachments';
@@ -84,6 +86,7 @@ type Props = {
   readonly isKickoffField?: boolean;
   readonly className?: string;
   readonly textClassName?: string;
+  readonly dictationTarget?: DictationTargetName;
 };
 
 export const PromptField = ({
@@ -122,7 +125,9 @@ export const PromptField = ({
   isKickoffField = false,
   className,
   textClassName,
+  dictationTarget,
 }: Props) => {
+  const dictation = useDictationField({ name: dictationTarget, value, onChange });
   const hintsId = useId();
   const [isFocused, setIsFocused] = useState(false);
   const { tab, previewText, previewHeight, bodyRef, switchTab } = usePromptTabs({
@@ -185,6 +190,7 @@ export const PromptField = ({
       data-testid={testId}
       data-prompt-kind={kind}
       data-prompt-keys={kind}
+      {...dictation}
       {...(isKickoffField ? { 'data-kickoff-field': true } : {})}
       autoGrow
       rows={minRows}

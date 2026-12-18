@@ -1,0 +1,38 @@
+import { dictationFields } from './dictationFields';
+import type { DictationHold } from './dictationTypes';
+
+type Params = {
+  readonly hold: DictationHold;
+  readonly text: string;
+};
+
+type InsertedParams = Params;
+
+const insertedOf = ({ hold, text }: InsertedParams): string => {
+  if (text === '') {
+    return '';
+  }
+  const lead = hold.before !== '' && !/\s$/u.test(hold.before) ? ' ' : '';
+  const isAfterSpaced = hold.after === '' || /^\s/u.test(hold.after) || /\s$/u.test(text);
+  return `${lead}${text}${isAfterSpaced ? '' : ' '}`;
+};
+
+export const applyDictation = ({ hold, text }: Params): void => {
+  const field = dictationFields.get(hold.fieldId);
+  if (field === undefined) {
+    return;
+  }
+  const inserted = insertedOf({ hold, text });
+  const value = `${hold.before}${inserted}${hold.after}`;
+  if (hold.applied === value) {
+    return;
+  }
+  hold.applied = value;
+  field.setValue({ value });
+  const caret = hold.before.length + inserted.length;
+  requestAnimationFrame(() => {
+    if (hold.element.isConnected && document.activeElement === hold.element) {
+      hold.element.setSelectionRange(caret, caret);
+    }
+  });
+};

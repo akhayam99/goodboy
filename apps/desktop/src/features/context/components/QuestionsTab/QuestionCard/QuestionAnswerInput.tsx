@@ -1,3 +1,4 @@
+import { DICTATION_TARGETS } from '../../../../voice/dictationTargets';
 import { AgentComposer } from '../../../../../shared/components/AgentComposer';
 import type { OpenQuestionId, OpenQuestionSelectMode } from '@goodboy/types';
 import { useAnswerFiles } from '../../../hooks/useAnswerFiles';
@@ -57,6 +58,7 @@ export const QuestionAnswerInput = ({
     }
     return (
       <AgentComposer
+        dictationTarget={DICTATION_TARGETS.agentAnswer}
         kind="message"
         label="Your answer"
         text={customAnswer}

@@ -27,6 +27,7 @@ import { ComposerGates } from './parts/ComposerGates';
 import { ComposerDispatchError } from './parts/ComposerDispatchError';
 import { ComposerSurface } from '../../../../shared/components/ComposerSurface';
 import { PromptField } from '../../../../shared/components/PromptField';
+import { DICTATION_TARGETS } from '../../../voice/dictationTargets';
 import { ComposerAttachmentsRow } from './parts/ComposerAttachmentsRow';
 import { ComposerToolbar } from './parts/ComposerToolbar';
 import { ComposerRoutingHint } from './parts/ComposerRoutingHint';
@@ -231,6 +232,7 @@ export const ChatInput = ({
               variant="bare"
               kind="message"
               label="Message to the agent"
+              dictationTarget={DICTATION_TARGETS.agentMessage}
               value={value}
               onChange={prefix.onValueChange}
               onSubmit={(mode) => (mode === 'now' && isRunning ? void onSendNow() : sendDraft())}

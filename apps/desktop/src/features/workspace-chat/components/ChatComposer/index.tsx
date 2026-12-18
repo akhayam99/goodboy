@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 
+import { DICTATION_TARGETS } from '../../../voice/dictationTargets';
 import { AgentComposer, type AgentMessage } from '../../../../shared/components/AgentComposer';
 import { ComposerTray } from '../../../../shared/components/ComposerTray';
 import { QueuedMessages } from '../../../chat/queuedMessages';
@@ -53,6 +54,7 @@ export const ChatComposer = ({
 
   return (
     <AgentComposer
+      dictationTarget={DICTATION_TARGETS.workspaceChat}
       label="Message"
       placeholder={placeholder}
       text={text}
