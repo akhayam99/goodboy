@@ -38,4 +38,27 @@ describe('the Lead eval matrix, a baseline that fails until the v3 units land', 
     expect(ids.filter((id) => id.startsWith('level-'))).toHaveLength(5);
     expect(ids).toEqual(expect.arrayContaining(['two-refusals']));
   });
+
+  it('holds the v4 unit 1 rows and the 0.63.0 release gate rows in core', () => {
+    const ids = LEAD_EVAL_MATRIX_ROWS.map((row) => row.id);
+
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        'crossing-sub',
+        'crossing-handover',
+        'boundary-park',
+        'nearest-job',
+        'tier',
+        'git-cleanup',
+        'deps-missing',
+        'docker-off',
+        'second-area',
+        'drop-backend',
+        'no-duplicate-work',
+        'language',
+        'review-asks',
+        'rename',
+      ]),
+    );
+  });
 });
