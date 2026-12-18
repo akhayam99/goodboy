@@ -5,6 +5,7 @@ import type { SessionId } from '@goodboy/types';
 import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import {
   buildStorySession,
+  buildStoryWorkspace,
   importStore,
   openStorySqlite,
   resetStoryStore,
@@ -224,18 +225,20 @@ const waitForPoll = async () => {
 
 const reloadButton = () => screen.getByRole('button', { name: 'Reload' });
 
-const openConfirm = async () => {
+const SITE_ROW = /^Clear data of /;
+const EVERY_ROW = 'Clear every site in Harborline';
+
+const rowNameOf = ({ scope }: ScopeParams) => (scope === 'site' ? SITE_ROW : EVERY_ROW);
+
+const openConfirm = async ({ scope }: ScopeParams = { scope: 'site' }) => {
   const menu = openMore();
-  fireEvent.click(within(menu).getByRole('menuitem', { name: /Clear browser data/ }));
-  await screen.findByRole('group', { name: 'Clear browser data' });
+  fireEvent.click(within(menu).getByRole('menuitem', { name: rowNameOf({ scope }) }));
+  await screen.findByRole('group', { name: rowNameOf({ scope }) });
 };
 
 const confirmClear = async ({ scope }: ScopeParams = { scope: 'site' }) => {
-  await openConfirm();
-  if (scope === 'everything') {
-    fireEvent.click(screen.getByRole('tab', { name: 'Everything' }));
-  }
-  fireEvent.click(screen.getByRole('button', { name: 'Clear browser data' }));
+  await openConfirm({ scope });
+  fireEvent.click(screen.getByRole('button', { name: rowNameOf({ scope }) }));
 };
 
 const clearCalls = () => callsOf({ command: 'browser_data_clear' });
@@ -251,6 +254,7 @@ beforeEach(async () => {
   await resetStoryStore();
   store.setState({
     currentWorkspaceId: WORKSPACE_ID,
+    workspaces: [buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline', slug: 'harborline' })],
     currentSessionId: SESSION_ID,
     sessions: [buildStorySession({ id: SESSION_ID, workspaceId: WORKSPACE_ID })],
   });
@@ -277,7 +281,7 @@ describe('clear browser data', () => {
 
     expect(reloadButton().hasAttribute('disabled')).toBe(false);
     openMore();
-    const clear = screen.getByRole('menuitem', { name: /Clear browser data/ });
+    const clear = screen.getByRole('menuitem', { name: 'Clear data of localhost' });
     expect(clear.getAttribute('aria-disabled')).toBeNull();
   });
 
@@ -286,11 +290,10 @@ describe('clear browser data', () => {
     await openPage();
 
     await openConfirm();
-    screen.getByRole('tab', { name: 'This site, localhost' });
     screen.getByText(/Open tabs close and reopen, so unsaved form text is lost\./);
     expect(clearCalls()).toEqual([]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear browser data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear data of localhost' }));
 
     await waitFor(() =>
       expect(clearCalls()).toEqual([
@@ -301,20 +304,22 @@ describe('clear browser data', () => {
       ]),
     );
     expect((await screen.findByRole('status')).textContent).toBe(
-      'Removed the data of localhost. 1 tab closed and reopened.',
+      'Cleared the data of localhost, every port, in Harborline.',
     );
     expect(callsOf({ command: 'browser_tab_reload_from_origin' })).toEqual([]);
     expect(callsOf({ command: 'browser_tab_reload' })).toEqual([]);
   });
 
-  it('clears everything from the same confirm and counts the sites', async () => {
+  it('clears every site from its own last row and counts the sites and the reloaded tabs', async () => {
     renderPane();
     await openPage();
 
-    await openConfirm();
-    fireEvent.click(screen.getByRole('tab', { name: 'Everything' }));
-    screen.getByText(/of every site in this workspace go\. Signs you out of all of them\./);
-    fireEvent.click(screen.getByRole('button', { name: 'Clear browser data' }));
+    const rows = within(openMore()).getAllByRole('menuitem');
+    expect(rows[rows.length - 1]?.textContent).toBe(EVERY_ROW);
+    fireEvent.click(screen.getByRole('menuitem', { name: EVERY_ROW }));
+    await screen.findByRole('group', { name: EVERY_ROW });
+    screen.getByText(/of every site in Harborline go\. Signs you out of all of them\./);
+    fireEvent.click(screen.getByRole('button', { name: EVERY_ROW }));
 
     await waitFor(() =>
       expect(clearCalls()).toEqual([
@@ -325,7 +330,29 @@ describe('clear browser data', () => {
       ]),
     );
     expect((await screen.findByRole('status')).textContent).toBe(
-      'Removed the data of 12 sites. 1 tab closed and reopened.',
+      'Cleared the data of every site in Harborline (12). The open tab reloaded signed out.',
+    );
+  });
+
+  it('says how many open tabs reloaded and drops the sentence at none', async () => {
+    stubHost({
+      clear: () => cleared({ scope: 'everything', names: [], removed: 12, reopened: 2 }),
+    });
+    renderPane();
+    await openPage();
+    await confirmClear({ scope: 'everything' });
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'Cleared the data of every site in Harborline (12). The 2 open tabs reloaded signed out.',
+    );
+
+    stubHost({
+      clear: () => cleared({ scope: 'everything', names: [], removed: 12, reopened: 0 }),
+    });
+    await confirmClear({ scope: 'everything' });
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toBe(
+        'Cleared the data of every site in Harborline (12).',
+      ),
     );
   });
 
@@ -345,13 +372,13 @@ describe('clear browser data', () => {
 
     await confirmClear({ scope: 'everything' });
     expect((await screen.findByRole('status')).textContent).toBe(
-      'Removed the data of 12 sites. 1 tab closed and reopened.',
+      'Cleared the data of every site in Harborline (12). The open tab reloaded signed out.',
     );
     await confirmClear({ scope: 'everything' });
 
     await waitFor(() => expect(clearCalls()).toHaveLength(2));
     await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toBe('Nothing left to clear.'),
+      expect(screen.getByRole('status').textContent).toBe('Nothing left to clear in Harborline.'),
     );
   });
 
@@ -363,7 +390,7 @@ describe('clear browser data', () => {
     await confirmClear();
 
     expect((await screen.findByRole('status')).textContent).toBe(
-      'Nothing left to clear for localhost.',
+      'Nothing left to clear for localhost, every port, in Harborline.',
     );
   });
 
@@ -375,7 +402,7 @@ describe('clear browser data', () => {
     await confirmClear();
 
     expect((await screen.findByRole('status')).textContent).toBe(
-      "Removed the data of localhost. 1 tab closed and reopened. Dev build: this clears the dev build's own store, not the installed app's.",
+      "Cleared the data of localhost, every port, in Harborline. Dev build: this cleared the dev build's own store, not the installed app's.",
     );
   });
 
@@ -385,9 +412,10 @@ describe('clear browser data', () => {
     renderPane();
     await openPage();
 
-    await openConfirm();
-    expect(screen.queryByRole('tab')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear browser data' }));
+    const menu = openMore();
+    expect(within(menu).queryByRole('menuitem', { name: SITE_ROW })).toBeNull();
+    fireEvent.click(within(menu).getByRole('menuitem', { name: EVERY_ROW }));
+    fireEvent.click(await screen.findByRole('button', { name: EVERY_ROW }));
 
     await waitFor(() =>
       expect(clearCalls()).toEqual([
@@ -398,7 +426,7 @@ describe('clear browser data', () => {
       ]),
     );
     expect((await screen.findByRole('status')).textContent).toBe(
-      'Cleared browser data for this workspace. 1 tab closed and reopened.',
+      'Cleared the data of every site in Harborline.',
     );
   });
 
@@ -412,7 +440,7 @@ describe('clear browser data', () => {
     screen.getByText('localhost, this site');
     screen.getByText('login.cascadia-id.com, a sign-in this tab went through');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear browser data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear data of localhost' }));
 
     await waitFor(() =>
       expect(clearCalls()).toEqual([
@@ -430,7 +458,7 @@ describe('clear browser data', () => {
       ]),
     );
     expect((await screen.findByRole('status')).textContent).toBe(
-      'Removed the data of localhost and login.cascadia-id.com. 1 tab closed and reopened.',
+      'Cleared the data of localhost, every port, and login.cascadia-id.com in Harborline.',
     );
   });
 
@@ -478,7 +506,7 @@ describe('clear browser data', () => {
     });
     await openConfirm();
 
-    screen.getByRole('tab', { name: 'This site, 127.0.0.1' });
+    screen.getByRole('button', { name: 'Clear data of 127.0.0.1' });
     expect(screen.queryByText(/cascadia/)).toBeNull();
   });
 
@@ -518,7 +546,7 @@ describe('clear browser data', () => {
       },
     ]);
     expect((await screen.findByRole('status')).textContent).toMatch(
-      /^Removed the data of localhost and login\.cascadia-id\.com\./,
+      /^Cleared the data of localhost, every port, and login\.cascadia-id\.com/,
     );
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -537,7 +565,7 @@ describe('clear browser data', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(
       "Couldn't clear the browser data. The page stays as it was.",
     );
-    expect(screen.queryByText(/Removed the data/)).toBeNull();
+    expect(screen.queryByText(/Cleared the data/)).toBeNull();
   });
 
   it('clears the site of a page the open menu has hidden', async () => {
@@ -547,10 +575,10 @@ describe('clear browser data', () => {
     await coverPage({ menu });
     await waitForPoll();
 
-    const row = within(menu).getByRole('menuitem', { name: /Clear browser data/ });
+    const row = within(menu).getByRole('menuitem', { name: SITE_ROW });
     expect(row.getAttribute('aria-disabled')).toBeNull();
     fireEvent.click(row);
-    fireEvent.click(await screen.findByRole('button', { name: 'Clear browser data' }));
+    fireEvent.click(await screen.findByRole('button', { name: SITE_ROW }));
 
     await waitFor(() => expect(clearCalls()).toHaveLength(1));
   });
@@ -562,7 +590,7 @@ describe('clear browser data', () => {
     hiddenState = 'closed';
     await coverPage({ menu });
 
-    const row = within(menu).getByRole('menuitem', { name: /Clear browser data/ });
+    const row = within(menu).getByRole('menuitem', { name: SITE_ROW });
     await waitFor(() => expect(row.getAttribute('aria-disabled')).toBe('true'), POLLED);
   });
 
@@ -605,7 +633,40 @@ describe('clear browser data', () => {
       finish(cleared());
     });
 
-    expect(screen.queryByText(/Removed the data/)).toBeNull();
+    expect(screen.queryByText(/Cleared the data/)).toBeNull();
+  });
+
+  it('names a plain site without the port line', async () => {
+    renderPane();
+    await openPage({ address: 'https://app.harborline.dev/login', shows: 1 });
+
+    await confirmClear();
+
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'Cleared the data of app.harborline.dev in Harborline.',
+    );
+  });
+
+  it('clears the line on Dismiss', async () => {
+    renderPane();
+    await openPage();
+    await confirmClear();
+    await screen.findByRole('status');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('clears the line when another tab is shown', async () => {
+    renderPane();
+    await openPage();
+    await confirmClear();
+    await screen.findByRole('status');
+
+    fireEvent.click(screen.getByRole('button', { name: 'New tab' }));
+
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   });
 });
 
@@ -696,7 +757,7 @@ describe('show site data', () => {
     within(rowOf({ panel, name: 'harborline.dev' })).getByText('This tab');
     within(rowOf({ panel, name: 'cascadia-id.com' })).getByText('Sign-in for this tab');
     expect(rowOf({ panel, name: 'notify-relay.dev' }).textContent).not.toMatch(/tab/);
-    within(panel).getByText('To clear every site, use Clear browser data in the page menu.');
+    within(panel).getByText('To clear every site, use Clear every site in the page menu.');
     expect(within(panel).queryByRole('button', { name: /Clear all/ })).toBeNull();
   });
 
@@ -730,7 +791,9 @@ describe('show site data', () => {
       expect(panel.querySelector('[data-site-record="cascadia-id.com"]')).toBeNull(),
     );
     rowOf({ panel, name: 'harborline.dev' });
-    screen.getByText('Cleared data for cascadia-id.com. This tab reloaded without cache.');
+    screen.getByText(
+      'Cleared the data of cascadia-id.com in Harborline. This tab reloaded without cache.',
+    );
     expect(clearCalls()).toEqual([]);
   });
 
@@ -745,7 +808,7 @@ describe('show site data', () => {
     fireEvent.click(within(ask).getByRole('button', { name: 'Clear' }));
 
     await screen.findByText(
-      'Cleared data for notify-relay.dev. Tabs on it keep their page until you reload them.',
+      'Cleared the data of notify-relay.dev in Harborline. Tabs on it keep their page until you reload them.',
     );
     expect(callsOf({ command: 'browser_tab_reload_from_origin' })).toEqual([]);
     expect(callsOf({ command: 'browser_tab_reload' })).toEqual([]);
@@ -796,12 +859,14 @@ describe('show site data', () => {
     );
     within(rowOf({ panel, name: 'harborline.dev' })).getByText('This tab');
     within(panel).getByText('3 sites keep data in this workspace.');
-    expect(screen.queryByText(/Cleared data/)).toBeNull();
+    expect(screen.queryByText(/Cleared the data/)).toBeNull();
 
     const again = await askToClear({ panel, name: 'harborline.dev' });
     fireEvent.click(within(again).getByRole('button', { name: 'Clear' }));
 
-    await screen.findByText('Cleared data for harborline.dev. This tab reloaded without cache.');
+    await screen.findByText(
+      'Cleared the data of harborline.dev in Harborline. This tab reloaded without cache.',
+    );
     expect(panel.querySelector('[data-site-record="harborline.dev"]')).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(callsOf({ command: 'browser_site_data_clear_records' })).toHaveLength(2);

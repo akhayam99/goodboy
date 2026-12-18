@@ -103,8 +103,8 @@ together with the pane's shared profile warning.
 
 ### Clearing browser data
 
-`browser_data_clear` is the one door, the **Clear browser data** row of the
-page menu. It takes `{ tabId, scope, host, extraHosts }`, with `scope` `site`
+`browser_data_clear` is the one door, the **Clear data of** and **Clear every
+site in** rows of the page menu. It takes `{ tabId, scope, host, extraHosts }`, with `scope` `site`
 or `everything`. The settings row only opens the browser.
 
 - It holds a lease on the tab's profile until the tabs are closed. A second
@@ -134,6 +134,17 @@ or `everything`. The settings row only opens the browser.
 - `isDevBuild` is `cfg!(debug_assertions)`. A dev build and the installed app
   keep separate stores for the same workspace, so the line under the address
   names the dev build and says it cleared its own store.
+- The line under the address (`dataClearedText`) says what went, in the
+  workspace's name. `everything` with a count: "Cleared the data of every site
+  in Harborline (12). The 2 open tabs reloaded signed out." (the second
+  sentence is dropped at 0 and reads "The open tab" at 1). `everything` with
+  `removed` null: "Cleared the data of every site in Harborline." One site:
+  "Cleared the data of app.harborline.dev in Harborline."; `localhost` reads
+  "localhost, every port," since ports share one record. A site clear that
+  finds nothing says "Nothing left to clear for <site> in <workspace>." and an
+  everything clear "Nothing left to clear in <workspace>." A dev build adds its
+  own-store line. The line says "signed out" because a site clear removes all
+  the site's data, not only sign-ins.
 - A removal that does not answer within 10 s fails with
   `site-data-unavailable`, and no tab is closed.
 
