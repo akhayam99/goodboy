@@ -101,7 +101,7 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
             {model.error}
           </p>
         )}
-        <BrowserNotice notice={model.notice} />
+        <BrowserNotice notice={model.notice} onDismiss={model.dismissNotice} />
         <BrowserSendLine pageSend={model.pageSend} />
         <BrowserPasskeyNotice model={model} />
         <BrowserSignInNotice model={model} entries={consoleLog.entries} />

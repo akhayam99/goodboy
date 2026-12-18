@@ -16,6 +16,7 @@ import { isFileAddress } from '../../isFileAddress';
 import { isTabGone } from '../../isTabGone';
 import { openPage } from '../../openPage';
 import { pinProjectOf } from '../../pinProjectOf';
+import { workspaceNameOf } from '../../workspaceNameOf';
 import { shownTabOf } from '../../shownTabOf';
 import { dataClearedText } from '../../dataClearedText';
 import { siteHostOf } from '../../siteHostOf';
@@ -100,6 +101,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
   const pins = useAppStore((state) =>
     projectId === null ? NO_TABS : (state.browserProjectPins[projectId] ?? NO_TABS),
   );
+  const workspaceName = useAppStore((state) => workspaceNameOf({ state, sessionId }));
   const live = useAppStore((state) => state.browserLiveTabs[sessionId]);
   const draftEnds = useAppStore((state) => state.browserDraftEnds[sessionId] ?? 0);
   const [error, setError] = useState<string | null>(null);
@@ -168,7 +170,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     onCleared: ({ tabId, cleared }) => {
       refresh();
       if (shownLiveIdRef.current === tabId) {
-        setNotice(recordsClearedText({ cleared }));
+        setNotice(recordsClearedText({ cleared, workspace: workspaceName }));
       }
     },
     onFailed: ({ tabId, error: failure }) => {
@@ -215,6 +217,11 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
   useEffect(() => {
     setIsDrafting(false);
   }, [activeId, pinId, draftEnds]);
+
+  const shownTabId = shown?.tab.id;
+  useEffect(() => {
+    setNotice(null);
+  }, [shownTabId]);
 
   useBrowserWorkspaceTabs({ isReload: true });
 
@@ -276,14 +283,17 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     tabs,
     pins,
     projectName,
+    workspaceName,
     shown,
     address,
     canOpenOutside,
     titleOf: titleOfTab,
     isAsleep: ({ tab }) => isLiveAsleep({ liveId: live?.[tab.id] }),
+    isClosed: ({ tab }) => states.get(live?.[tab.id] ?? '') === 'closed',
     isLiveAsleep,
     error,
     notice,
+    dismissNotice: () => setNotice(null),
     isDrafting,
     isLoading,
     canGoBack: history.canGoBack,
@@ -334,7 +344,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
           (cleared) => {
             refresh();
             if (shownLiveIdRef.current === tabId) {
-              setNotice(dataClearedText({ cleared }));
+              setNotice(dataClearedText({ cleared, workspace: workspaceName }));
             }
           },
           (failure: unknown) => {

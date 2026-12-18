@@ -8,7 +8,7 @@ type Props = {
   readonly readKey: string | null;
 };
 
-const SETTINGS_LINE = 'To clear every site, use Clear browser data in the page menu.';
+const SETTINGS_LINE = 'To clear every site, use Clear every site in the page menu.';
 
 export const SiteDataPanel = ({ siteRecords, readKey }: Props) => {
   const read = useRef(siteRecords.read);

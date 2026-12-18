@@ -254,14 +254,17 @@ export type BrowserPaneModel = {
   readonly tabs: ReadonlyArray<BrowserTab>;
   readonly pins: ReadonlyArray<BrowserTab>;
   readonly projectName: string | null;
+  readonly workspaceName: string;
   readonly shown: ShownTab | null;
   readonly address: string;
   readonly canOpenOutside: boolean;
   readonly titleOf: (params: TabParams) => string;
   readonly isAsleep: (params: TabParams) => boolean;
+  readonly isClosed: (params: TabParams) => boolean;
   readonly isLiveAsleep: (params: LiveIdParams) => boolean;
   readonly error: string | null;
   readonly notice: string | null;
+  readonly dismissNotice: () => void;
   readonly isDrafting: boolean;
   readonly isLoading: boolean;
   readonly canGoBack: boolean;

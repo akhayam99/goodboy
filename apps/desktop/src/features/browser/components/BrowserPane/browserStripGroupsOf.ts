@@ -6,6 +6,7 @@ export type StripTab = {
   readonly label: string;
   readonly isPin: boolean;
   readonly isAsleep: boolean;
+  readonly isClosed: boolean;
   readonly isShown: boolean;
   readonly onSelect: () => void;
   readonly onClose?: () => void;
@@ -29,6 +30,7 @@ export const browserStripGroupsOf = ({ model }: Params): ReadonlyArray<StripGrou
     label: model.titleOf({ tab: pin }),
     isPin: true,
     isAsleep: model.isAsleep({ tab: pin }),
+    isClosed: model.isClosed({ tab: pin }),
     isShown: pin.id === shownId,
     onSelect: () => model.select({ tab: pin }),
   }));
@@ -37,6 +39,7 @@ export const browserStripGroupsOf = ({ model }: Params): ReadonlyArray<StripGrou
     label: model.titleOf({ tab }),
     isPin: false,
     isAsleep: model.isAsleep({ tab }),
+    isClosed: model.isClosed({ tab }),
     isShown: tab.id === shownId,
     onSelect: () => model.select({ tab }),
     onClose: () => model.close({ tab }),

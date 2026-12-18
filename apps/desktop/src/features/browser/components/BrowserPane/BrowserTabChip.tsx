@@ -7,28 +7,45 @@ type Props = {
   readonly url: string;
   readonly isPin: boolean;
   readonly isAsleep: boolean;
+  readonly isClosed: boolean;
   readonly onSelect: () => void;
 };
 
-const ASLEEP_NOTE = 'Asleep, opens at its address and may reload';
+const ASLEEP_NOTE = 'Asleep, opens where you left it';
+const CLOSED_NOTE = 'Closed, reloads at its address when you open it';
 
 type NameParams = {
   readonly label: string;
   readonly isPin: boolean;
   readonly isAsleep: boolean;
+  readonly isClosed: boolean;
 };
 
-const nameOf = ({ label, isPin, isAsleep }: NameParams): string => {
+const nameOf = ({ label, isPin, isAsleep, isClosed }: NameParams): string => {
   const named = isPin ? `${label}, pinned` : label;
+  if (isClosed) {
+    return `${named}, closed`;
+  }
   return isAsleep ? `${named}, asleep` : named;
 };
 
-const hoverOf = ({ label, isPin, isAsleep }: NameParams): string => {
+const hoverOf = ({ label, isPin, isAsleep, isClosed }: NameParams): string => {
   const named = isPin ? `${label}, pinned to the project` : label;
+  if (isClosed) {
+    return `${named}. ${CLOSED_NOTE}`;
+  }
   return isAsleep ? `${named}. ${ASLEEP_NOTE}` : named;
 };
 
-export const BrowserTabChip = ({ label, form, url, isPin, isAsleep, onSelect }: Props) => {
+export const BrowserTabChip = ({
+  label,
+  form,
+  url,
+  isPin,
+  isAsleep,
+  isClosed,
+  onSelect,
+}: Props) => {
   const isIcon = isPin || form !== 'titles';
   return (
     <div
@@ -44,8 +61,8 @@ export const BrowserTabChip = ({ label, form, url, isPin, isAsleep, onSelect }: 
     >
       <SelectableRow
         selected={false}
-        ariaLabel={nameOf({ label, isPin, isAsleep })}
-        title={hoverOf({ label, isPin, isAsleep })}
+        ariaLabel={nameOf({ label, isPin, isAsleep, isClosed })}
+        title={hoverOf({ label, isPin, isAsleep, isClosed })}
         tooltipSide="top"
         onClick={onSelect}
         className={cn(

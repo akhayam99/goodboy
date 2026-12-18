@@ -86,6 +86,7 @@ export const BrowserTabStrip = ({ model, field, isNarrow }: Props) => {
             url={item.tab.url}
             isPin={item.isPin}
             isAsleep={item.isAsleep}
+            isClosed={item.isClosed}
             onSelect={item.onSelect}
           />
         )}

@@ -172,16 +172,17 @@ field stops at 200.
 The page menu (`BrowserMoreMenu`, label "Page menu", off rules in
 `browserMoreRows.ts`) opens from the chevron beside the address, a 24px
 `MenuTriggerButton` with `aria-haspopup` and `aria-expanded`. It exists only
-while a tab is shown and the address is not being edited. It holds five rows:
-Send to agent
+while a tab is shown and the address is not being edited. It holds Send to
+agent
 ([doors.md](doors.md#send-to-agent)), Pin to the session's project or Unpin
-(⌘D, absent without a project), Clear browser data (`clearDataRowOf`, an inline
-confirm that picks This site or Everything, off without a web page view; a
-view the open menu hides still counts; the site pick lists the sign-in sites of
-the tab's trail, `model.siteTrail`, and names the site alone until the trail is
-read; the confirm says open tabs close and reopen; the line under the address
-counts what went, says **Nothing left to clear** at 0 and names a dev build;
-[lifecycle.md](lifecycle.md#clearing-browser-data)), This tab and Develop.
+(⌘D, absent without a project), Clear data of the site (`clearDataRowOf`, an
+inline confirm, off without a web page view; a view the open menu hides still
+counts; the confirm lists the sign-in sites of the tab's trail,
+`model.siteTrail`, and names the site alone until the trail is read; absent
+off macOS, where the store is cleared whole), This tab and Develop, and in a
+last group of its own Clear every site in the workspace (the same confirm and
+off rule). Both confirms say open tabs close and reopen
+([lifecycle.md](lifecycle.md#clearing-browser-data)).
 This tab (`browserTabRowsOf`) holds Copy address, Duplicate
 (`model.duplicate`, the shown address in a new tab), Open in your browser and
 Close tab (off for a pin). Develop (`browserDevelopRowsOf`) holds the width
@@ -189,6 +190,10 @@ presets, on macOS Inspect in Safari, and Show site data where the workspace
 has its own store; its hint names the current preset.
 The menu holds no reload row. While it is open the
 native view hides under its cover ([placement.md](placement.md#overlays)).
+
+The line under the address (`BrowserNotice`, `role="status"`) holds the result
+of a clear and a few other notes. It has a **Dismiss** button and goes away when
+another tab is shown. A clear that answers after the tab changed does not set it.
 
 ### Show site data
 
@@ -201,15 +206,15 @@ draws it from `model.siteRecords` (`hooks/useSiteRecords`); the commands are in
 [lifecycle.md](lifecycle.md#listing-the-sites-that-keep-data).
 
 - The row exists only on macOS with a store per workspace. Elsewhere it is
-  absent; Clear browser data in the page menu does not depend on it.
+  absent; Clear every site in the page menu does not depend on it.
 - Clear on a row asks on that row ("Signs you out of every app that uses it").
   Cancel keeps the row. A clear that works removes the row and the line under
   the address names the site; the tab reloads without cache only when the site
   is its own or in its trail.
 - A clear that fails keeps the list as it was and shows the error under the
   address. A second window clearing the same workspace gets "already clearing".
-- The panel has no Clear all. Its last line points to Clear browser data in the page
-  menu, which clears every site.
+- The panel has no Clear all. Its last line points to Clear every site in the page
+  menu.
 - The list is read when the panel opens and again for another shown tab. An
   answer for a tab that is no longer shown is dropped.
 
@@ -282,8 +287,9 @@ The tabs sit in the address row (`BrowserTabStrip`, one horizontal
 - With no tab shown, the command field ends the row, New tab leaves it, and
   the pane shows an empty state.
 
-An asleep or closed tab shows its favicon faint and says "Asleep, opens at its
-address and may reload" in its name and tooltip. `useTabStates` reads
+An asleep or closed tab shows its favicon faint. Its name says "asleep" or
+"closed", and its tooltip says "Asleep, opens where you left it" or "Closed,
+reloads at its address when you open it" (`model.isClosed` tells them apart). `useTabStates` reads
 `browser://tab-state`, corrects it on every event and list answer, and keys it
 by engine tab id, so the pane marks every session's tabs.
 
@@ -317,9 +323,10 @@ Leaving the session parks the Browser and its tab sleeps.
   answer; an answer for a page no longer shown is dropped. A page this window
   just opened shows without asking.
 - A tab the engine closed meanwhile (ten minutes hidden or the cap) is not
-  reopened on its own: the pane shows `localhost:4010 · closed`, "The page
-  closed while you were away. It reloads at its address." and **Open again**, which
-  rebuilds the webview at its address.
+  reopened on its own: the pane shows `localhost:4010 · closed`, "This page was
+  closed. It reloads at its address when you open it." and **Open again**, which
+  rebuilds the webview at its address. It never says why: the tab facts carry
+  no close reason.
 - A tab only asleep returns as it was, with no card; a failed ask shows the tab
   as before.
 
@@ -350,7 +357,8 @@ Writes name the session and the tab, and wait for the host.
   keyboard, the narrow row with every tab), `tabFormOf.test.ts` in `packages/ui` and
   `tabForm.test.tsx` (titles, icons, scroll by width; no tab in a menu; the
   field pushing tabs to icons), `parked.test.tsx` (coming
-  back), `hostFacts.test.tsx` (load line, history, icons), `keys.test.tsx`
+  back), `siteData.test.tsx` (clear rows, the line under the address, Dismiss),
+  `tabWords.test.tsx` (asleep and closed in the tooltip), `hostFacts.test.tsx` (load line, history, icons), `keys.test.tsx`
   (find), `addressOf.test.ts` and `browser/find.rs`.
 - Workspace tabs: `features/browser/workspaceBrowser.test.tsx`,
   `browser/tab_rows/tests.rs`, scene `browser-workspace`.
