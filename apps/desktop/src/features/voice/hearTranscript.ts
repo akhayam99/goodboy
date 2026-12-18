@@ -1,6 +1,9 @@
 import { formatError } from '@goodboy/ui';
 import type { VoicePorts } from '../commands/voicePorts';
 import type { AppStore } from '../../store/store';
+import { hearDictation } from './hearDictation';
+import { snapNamesOf } from './snapNamesOf';
+import { snapTargetsOf } from './snapTargetsOf';
 import type { VoiceTranscript } from './voiceTypes';
 
 type Params = {
@@ -21,6 +24,10 @@ export const hearTranscript = async ({
   loadPorts,
 }: Params): Promise<void> => {
   const state = getState();
+  if (state.voiceDictation !== null) {
+    hearDictation({ transcript, getState });
+    return;
+  }
   const heard = state.voiceHeard;
   if (heard === null || heard.verdict !== 'listening') {
     return;
@@ -46,22 +53,14 @@ export const hearTranscript = async ({
     return;
   }
   const language = transcript.language === '' ? null : transcript.language;
+  const text = snapNamesOf({ text: transcript.committed, names: snapTargetsOf({ state }) });
   const ports = await portsOrNull({ loadPorts });
   if (getState().voiceHeard?.id !== heard.id) {
     return;
   }
   if (ports === null) {
-    getState().voiceMarkUnloaded({
-      heardId: heard.id,
-      said: transcript.committed.trim(),
-      language,
-    });
+    getState().voiceMarkUnloaded({ heardId: heard.id, said: text.trim(), language });
     return;
   }
-  await getState().submitUtterance({
-    text: transcript.committed,
-    language,
-    source: 'voice',
-    ports,
-  });
+  await getState().submitUtterance({ text, language, source: 'voice', ports });
 };

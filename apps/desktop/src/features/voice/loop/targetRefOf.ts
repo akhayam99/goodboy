@@ -1,0 +1,37 @@
+import type { HandleTable } from '@goodboy/core/voice';
+import type { VoiceFocusRef } from '@goodboy/types';
+import type { AppStore } from '../../../store/store';
+import { OBJECT_ARG_KINDS } from '../../commands/resolve/objectArgKinds';
+import { valueKeyOf } from '../../commands/resolve/valueKeyOf';
+import type { ResolvedValue } from '../../commands/resolvedArgs';
+import { focusRefOf } from '../thread/focusRefOf';
+
+type Params = {
+  readonly handle: string | null;
+  readonly handles: HandleTable<ResolvedValue>;
+  readonly state: AppStore;
+  readonly now: number;
+};
+
+export const targetRefOf = ({
+  handle,
+  handles,
+  state,
+  now,
+}: Params): ReadonlyArray<VoiceFocusRef> => {
+  const entry = handle === null ? null : handles.entryOf({ handle });
+  if (entry === null) {
+    return [];
+  }
+  const named = entry.kind === 'record' ? 'task' : entry.kind;
+  const kind = OBJECT_ARG_KINDS.find((candidate) => candidate === named);
+  if (kind === undefined) {
+    return [];
+  }
+  const ref = focusRefOf({
+    touched: { kind, id: valueKeyOf({ value: entry.value }) },
+    state,
+    now,
+  });
+  return ref === null ? [] : [ref];
+};

@@ -36,9 +36,15 @@ export type ScreenContext = {
   readonly terminalTabId?: TerminalTabId | null;
 };
 
+export type StepCondition = {
+  readonly index: number;
+  readonly outcome: 'ok' | 'failed';
+};
+
 export type PlanInputStep = {
   readonly commandId: CommandId;
   readonly args: RawArgs;
+  readonly onlyIf?: StepCondition;
 };
 
 export type StepInverse = {
@@ -61,6 +67,7 @@ export type PlanStep = {
   readonly undoId: string | null;
   readonly inverse: StepInverse | null;
   readonly seen: ResolvedArgs | null;
+  readonly onlyIf?: StepCondition;
   readonly restoredText?: string;
   readonly keptNoun?: string;
   readonly fromEarlier?: ReadonlyArray<string>;

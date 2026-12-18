@@ -1,0 +1,547 @@
+// @vitest-environment happy-dom
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../shared/lib/db', async () =>
+  (await import('../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+vi.mock('../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
+
+import { createRef } from 'react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { CommandCenter } from '../../app/components/AppTopBar/CommandCenter';
+import { PaletteInputRow } from '../palette/components/PaletteOverlay/PaletteInputRow';
+import { AgentComposer } from '../../shared/components/AgentComposer';
+import { PromptField } from '../../shared/components/PromptField';
+import {
+  importStore,
+  openStorySqlite,
+  resetStoryStore,
+  storySpies,
+  stubStoryInvoke,
+  voiceTestKit,
+  STORE_IMPORT_TIMEOUT_MS,
+  type StoryStore,
+} from '../../store/storyHarness';
+import { NAMES } from '../../shared/utils/names';
+import { VoiceControlBridge } from './components/VoiceControlBridge';
+import { TalkBox } from './components/VoicePage/TalkBox';
+import { DICTATION_TARGETS } from '../../shared/dictation/dictationTargets';
+import { hearTranscript } from './hearTranscript';
+import { loadVoiceEngine } from './loadVoiceEngine';
+import type { VoiceTranscript } from './voiceTypes';
+
+type TargetKind = 'message' | 'ask' | 'palette' | 'voiceBox';
+
+type Phrase = {
+  readonly said: string;
+  readonly written: string;
+  readonly kind: TargetKind;
+};
+
+const PHRASES: ReadonlyArray<Phrase> = [
+  {
+    said: 'aggiungi un test per payments-api a capo poi fai il deploy',
+    written: 'aggiungi un test per payments-api\npoi fai il deploy',
+    kind: 'message',
+  },
+  {
+    said: 'ehm cioè controlla il ledger-core virgola poi apri la PR',
+    written: 'controlla il ledger-core, poi apri la PR',
+    kind: 'ask',
+  },
+  {
+    said: 'quale test fallisce in notify-relay punto interrogativo',
+    written: 'quale test fallisce in notify-relay?',
+    kind: 'palette',
+  },
+  {
+    said: 'mergia la PR di payments-api punto',
+    written: 'mergia la PR di payments-api.',
+    kind: 'voiceBox',
+  },
+  {
+    said: 'uhm so run the tests for Harborline comma then push',
+    written: 'run the tests for Harborline, then push',
+    kind: 'message',
+  },
+  {
+    said: 'add a retry to the webhook new line then log it period',
+    written: 'add a retry to the webhook\nthen log it.',
+    kind: 'ask',
+  },
+  {
+    said: 'why did Northwind fail question mark',
+    written: 'why did Northwind fail?',
+    kind: 'palette',
+  },
+  {
+    said: 'fai il rollback del deploy di Cascadia virgola poi dimmi se il build è green',
+    written: 'fai il rollback del deploy di Cascadia, poi dimmi se il build è green',
+    kind: 'voiceBox',
+  },
+  {
+    said: 'apri la session di Acme e fai il check dei log punto a capo grazie',
+    written: 'apri la session di Acme e fai il check dei log.\ngrazie',
+    kind: 'message',
+  },
+  {
+    said: 'so what did Robin Hale change in ledger-core',
+    written: 'what did Robin Hale change in ledger-core',
+    kind: 'ask',
+  },
+  {
+    said: 'cioè perché notify-relay manda due email punto interrogativo',
+    written: 'perché notify-relay manda due email?',
+    kind: 'palette',
+  },
+  {
+    said: 'ehm rilancia il job di Harborline comma e dimmi quando finisce period',
+    written: 'rilancia il job di Harborline, e dimmi quando finisce.',
+    kind: 'voiceBox',
+  },
+];
+
+const KEPT_AS_WORDS: ReadonlyArray<Pick<Phrase, 'said' | 'written'>> = [
+  { said: 'il punto di accesso di payments-api', written: 'il punto di accesso di payments-api' },
+  { said: 'usa la virgola mobile per Harborline', written: 'usa la virgola mobile per Harborline' },
+  { said: 'metti a capo del team Acme il job', written: 'metti a capo del team Acme il job' },
+  {
+    said: 'il punto interrogativo nel messaggio di ledger-core è sbagliato',
+    written: 'il punto interrogativo nel messaggio di ledger-core è sbagliato',
+  },
+  {
+    said: 'wait for a period of time on Northwind',
+    written: 'wait for a period of time on Northwind',
+  },
+  {
+    said: 'the comma separated list in notify-relay',
+    written: 'the comma separated list in notify-relay',
+  },
+  { said: 'I think so', written: 'I think so' },
+  { said: 'wait so that the retry runs', written: 'wait so that the retry runs' },
+  { said: 'controlla cioè il log di Cascadia', written: 'controlla cioè il log di Cascadia' },
+];
+
+const CAPTURE = 'voice-capture-1';
+const INTRO = 'Intro. ';
+const OUTRO = 'Outro.';
+
+let store: StoryStore;
+let draft = '';
+let sent: string[] = [];
+let rerender: () => void = () => undefined;
+
+beforeAll(async () => {
+  store = await importStore();
+  await loadVoiceEngine();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  await openStorySqlite();
+  draft = '';
+  sent = [];
+  stubStoryInvoke({
+    voice_capture_start: () => ({ captureId: CAPTURE }),
+    voice_capture_stop: () => null,
+    voice_capture_cancel: () => null,
+    voice_engine_warm: () => undefined,
+  });
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+type CallParams = {
+  readonly command: string;
+};
+
+const callsTo = ({ command }: CallParams) =>
+  storySpies.tauriInvoke.mock.calls.filter((call) => call[0] === command);
+
+const onChange = (next: string): void => {
+  draft = next;
+  act(() => rerender());
+};
+
+const onSubmit = (): void => {
+  sent.push(draft);
+};
+
+type FieldParams = {
+  readonly kind: TargetKind;
+};
+
+const fieldOf = ({ kind }: FieldParams) => {
+  if (kind === 'message') {
+    return (
+      <PromptField
+        kind="message"
+        label="Message to the agent"
+        value={draft}
+        onChange={onChange}
+        onSubmit={onSubmit}
+        dictationTarget={DICTATION_TARGETS.agentMessage}
+      />
+    );
+  }
+  if (kind === 'ask') {
+    return (
+      <AgentComposer
+        label="Ask about this session"
+        placeholder="Ask"
+        text={draft}
+        onTextChange={onChange}
+        onSubmit={onSubmit}
+        attach="none"
+        minRows={1}
+        maxRows={6}
+        dictationTarget={DICTATION_TARGETS.askSession}
+      />
+    );
+  }
+  if (kind === 'palette') {
+    return (
+      <PaletteInputRow
+        inputRef={createRef<HTMLInputElement>()}
+        value={draft}
+        placeholder="Search"
+        ariaLabel={NAMES.searchOrRun}
+        listboxId="palette-list"
+        activeDescendant={undefined}
+        chip={null}
+        modeSwitch={null}
+        onChange={onChange}
+        onKeyDown={onSubmit}
+      />
+    );
+  }
+  return (
+    <TalkBox
+      draft={draft}
+      inputRef={createRef<HTMLInputElement>()}
+      onDraft={onChange}
+      onSend={onSubmit}
+      onFocusInput={() => undefined}
+    />
+  );
+};
+
+const NAME_OF: Readonly<Record<TargetKind, string>> = {
+  message: 'Message to the agent',
+  ask: 'Ask about this session',
+  palette: NAMES.searchOrRun,
+  voiceBox: NAMES.voiceCommandBox,
+};
+
+const PILL_NAME_OF: Readonly<Record<TargetKind, string>> = {
+  message: DICTATION_TARGETS.agentMessage,
+  ask: DICTATION_TARGETS.askSession,
+  palette: DICTATION_TARGETS.paletteSearch,
+  voiceBox: DICTATION_TARGETS.voiceBox,
+};
+
+const mountField = ({ kind }: FieldParams): HTMLInputElement | HTMLTextAreaElement => {
+  const view = (
+    <>
+      <VoiceControlBridge />
+      <CommandCenter />
+      <button type="button">Outside</button>
+      {fieldOf({ kind })}
+    </>
+  );
+  const { rerender: renderAgain } = render(view);
+  rerender = () =>
+    renderAgain(
+      <>
+        <VoiceControlBridge />
+        <CommandCenter />
+        <button type="button">Outside</button>
+        {fieldOf({ kind })}
+      </>,
+    );
+  const element = screen.getByRole(kind === 'palette' ? 'combobox' : 'textbox', {
+    name: NAME_OF[kind],
+  });
+  if (!(element instanceof HTMLInputElement) && !(element instanceof HTMLTextAreaElement)) {
+    throw new Error('the field is not a text field');
+  }
+  return element;
+};
+
+type CaretParams = {
+  readonly element: HTMLInputElement | HTMLTextAreaElement;
+  readonly value: string;
+  readonly at: number;
+};
+
+const placeCaret = ({ element, value, at }: CaretParams): void => {
+  onChange(value);
+  act(() => {
+    element.focus();
+    element.setSelectionRange(at, at);
+  });
+};
+
+const press = (): void => {
+  act(() => {
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true }),
+    );
+  });
+};
+
+const release = (): void => {
+  act(() => {
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
+  });
+};
+
+const escape = (): void => {
+  act(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+  });
+};
+
+type HearParams = {
+  readonly text: string;
+  readonly isFinal: boolean;
+  readonly error?: string;
+  readonly pending?: number;
+};
+
+const committedOf = ({
+  text,
+  isFinal,
+  pending,
+}: Required<Pick<HearParams, 'text' | 'isFinal' | 'pending'>>): string => {
+  if (isFinal) {
+    return text;
+  }
+  const words = text.split(' ');
+  return words.slice(0, Math.max(0, words.length - pending)).join(' ');
+};
+
+const transcriptOf = ({ text, isFinal, error, pending = 1 }: HearParams): VoiceTranscript => ({
+  captureId: CAPTURE,
+  committed: committedOf({ text, isFinal, pending }),
+  pendingWords: isFinal ? 0 : pending,
+  language: 'it',
+  isFinal,
+  ...(error === undefined ? {} : { error }),
+});
+
+const hear = async (params: HearParams): Promise<void> => {
+  const kit = voiceTestKit({ store });
+  await act(async () => {
+    await hearTranscript({
+      transcript: transcriptOf(params),
+      getState: store.getState,
+      loadPorts: () => Promise.resolve(kit.ports),
+    });
+  });
+};
+
+const settleFrame = async (): Promise<void> => {
+  await act(async () => {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  });
+};
+
+const startHold = async (): Promise<void> => {
+  const before = callsTo({ command: 'voice_capture_start' }).length;
+  press();
+  await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(before + 1));
+  act(() => store.getState().setVoiceMic({ mic: 'listening' }));
+};
+
+describe('dictating into a focused field', () => {
+  it.each(PHRASES.map((phrase) => [phrase.said, phrase] as const))(
+    'writes "%s" at the caret, sends nothing and keeps the focus',
+    async (_said, phrase) => {
+      const element = mountField({ kind: phrase.kind });
+      placeCaret({ element, value: `${INTRO}${OUTRO}`, at: INTRO.length });
+
+      await startHold();
+      expect(store.getState().voiceDictation?.name).toBe(PILL_NAME_OF[phrase.kind]);
+      expect(store.getState().voiceHeard).toBeNull();
+      expect(store.getState().voicePlan).toBeNull();
+
+      const words = phrase.said.split(' ');
+      await hear({ text: words.slice(0, 5).join(' '), isFinal: false });
+      expect(draft.startsWith(INTRO)).toBe(true);
+      expect(draft.endsWith(OUTRO)).toBe(true);
+      expect(store.getState().voiceDictation?.pendingWords).toBe(1);
+
+      release();
+      await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
+      await hear({ text: phrase.said, isFinal: true });
+      await settleFrame();
+
+      expect(draft).toBe(`${INTRO}${phrase.written} ${OUTRO}`);
+      expect(element.selectionStart).toBe(`${INTRO}${phrase.written} `.length);
+      expect(document.activeElement).toBe(element);
+      expect(sent).toEqual([]);
+      expect(store.getState().voiceDictation).toBeNull();
+      expect(store.getState().voiceHistory).toEqual([]);
+      expect(store.getState().voicePlan).toBeNull();
+    },
+  );
+
+  it.each(KEPT_AS_WORDS.map((phrase) => [phrase.said, phrase] as const))(
+    'keeps the words of "%s" as written',
+    async (_said, phrase) => {
+      const element = mountField({ kind: 'message' });
+      placeCaret({ element, value: '', at: 0 });
+      await startHold();
+      release();
+      await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
+      await hear({ text: phrase.said, isFinal: true });
+      await settleFrame();
+      expect(draft).toBe(phrase.written);
+      expect(sent).toEqual([]);
+    },
+  );
+
+  it('starts the second hold after the text of the first even before the caret moved', async () => {
+    const element = mountField({ kind: 'message' });
+    placeCaret({ element, value: INTRO, at: INTRO.length });
+    await startHold();
+    release();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
+    const frames = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0);
+    await hear({ text: 'prima frase punto', isFinal: true });
+    element.setSelectionRange(0, 0);
+    await startHold();
+    frames.mockRestore();
+    await hear({ text: 'seconda frase', isFinal: true });
+    await settleFrame();
+    expect(draft).toBe(`${INTRO}prima frase. seconda frase`);
+  });
+
+  it('shows the pill with the target name and keeps the card closed while holding', async () => {
+    const element = mountField({ kind: 'ask' });
+    placeCaret({ element, value: '', at: 0 });
+    await startHold();
+    await hear({ text: 'controlla il ledger-core adesso', isFinal: false });
+
+    const pill = screen.getByLabelText(
+      /^Dictating into Ask about this session, release .* to stop$/u,
+    );
+    expect(pill.textContent).toContain(`Dictating · ${DICTATION_TARGETS.askSession}`);
+    expect(pill.textContent).toContain('controlla il ledger-core');
+    expect(pill.textContent).not.toContain('adesso');
+    expect(draft).not.toContain('adesso');
+    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
+    expect(store.getState().voiceFloatId).toBeNull();
+  });
+
+  it('removes only the text of this hold on Esc and drops the late answer', async () => {
+    const element = mountField({ kind: 'message' });
+    placeCaret({ element, value: `${INTRO}${OUTRO}`, at: INTRO.length });
+    await startHold();
+    await hear({ text: 'aggiungi un test per payments-api poi fai il deploy', isFinal: false });
+    expect(draft).not.toBe(`${INTRO}${OUTRO}`);
+
+    escape();
+    await settleFrame();
+
+    expect(draft).toBe(`${INTRO}${OUTRO}`);
+    expect(store.getState().voiceDictation).toBeNull();
+    expect(callsTo({ command: 'voice_capture_cancel' })).toHaveLength(1);
+    expect(document.activeElement).toBe(element);
+
+    await hear({ text: 'aggiungi un test per payments-api poi fai il deploy', isFinal: true });
+    expect(draft).toBe(`${INTRO}${OUTRO}`);
+    expect(sent).toEqual([]);
+  });
+
+  it('keeps what the user typed meanwhile when Esc restores', async () => {
+    const element = mountField({ kind: 'message' });
+    placeCaret({ element, value: `${INTRO}${OUTRO}`, at: INTRO.length });
+    await startHold();
+    await hear({ text: 'aggiungi un test per payments-api poi fai il deploy', isFinal: false });
+    onChange(`${draft}!`);
+
+    escape();
+    await settleFrame();
+
+    expect(draft.endsWith('!')).toBe(true);
+    expect(draft).toContain(OUTRO);
+  });
+
+  it('puts the old text back and shows the error when the final transcript fails', async () => {
+    const element = mountField({ kind: 'ask' });
+    placeCaret({ element, value: `${INTRO}${OUTRO}`, at: INTRO.length });
+    await startHold();
+    await hear({ text: 'controlla il ledger-core adesso', isFinal: false });
+
+    await hear({ text: '', isFinal: true, error: 'The mic stopped' });
+
+    expect(draft).toBe(`${INTRO}${OUTRO}`);
+    expect(store.getState().voiceDictation).toBeNull();
+    expect(store.getState().voiceHeard?.error).toBe('The mic stopped');
+  });
+
+  it('leaves the field alone when nothing was heard', async () => {
+    const element = mountField({ kind: 'voiceBox' });
+    placeCaret({ element, value: 'ledger-core', at: 11 });
+    await startHold();
+    release();
+    await hear({ text: '   ', isFinal: true });
+
+    expect(draft).toBe('ledger-core');
+    expect(store.getState().voiceDictation).toBeNull();
+    expect(store.getState().voiceHeard).toBeNull();
+  });
+
+  it('runs a command when the hold starts outside any field', async () => {
+    mountField({ kind: 'message' });
+    act(() => screen.getByRole('button', { name: 'Outside' }).focus());
+
+    await startHold();
+
+    expect(store.getState().voiceDictation).toBeNull();
+    expect(store.getState().voiceHeard?.verdict).toBe('listening');
+    expect(
+      screen.getByLabelText(/^Listening, release .* to run$/u).getAttribute('data-voice-pill'),
+    ).toBe('listening');
+  });
+
+  it('runs a command from a field that is not a dictation target', async () => {
+    mountField({ kind: 'message' });
+    const plain = document.createElement('input');
+    document.body.append(plain);
+    act(() => plain.focus());
+
+    await startHold();
+
+    expect(store.getState().voiceDictation).toBeNull();
+    expect(store.getState().voiceHeard?.verdict).toBe('listening');
+    plain.remove();
+  });
+});
+
+describe('the dictation targets', () => {
+  it('has one distinct name per target and each one is used by a field', () => {
+    const names = Object.values(DICTATION_TARGETS);
+    expect(new Set(names).size).toBe(names.length);
+    const sources = Object.values(
+      import.meta.glob<string>(['../../**/*.tsx', '!../../**/*.test.tsx'], {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      }),
+    );
+    for (const key of Object.keys(DICTATION_TARGETS)) {
+      expect(sources.some((source) => source.includes(`DICTATION_TARGETS.${key}`))).toBe(true);
+    }
+  });
+});

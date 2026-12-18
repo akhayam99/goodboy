@@ -4,6 +4,8 @@ import { Microphone, MicrophoneSlash, Send } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../store';
 import { shortcutKeysOf } from '../../../../shared/keyboard/shortcutKeysOf';
 import { NAMES } from '../../../../shared/utils/names';
+import { DICTATION_TARGETS } from '../../../../shared/dictation/dictationTargets';
+import { useDictationField } from '../../../../shared/hooks/useDictationField';
 import { voiceTalkPort } from '../../voiceTalkPort';
 import { useIsVoiced } from '../../hooks/useIsVoiced';
 
@@ -30,11 +32,18 @@ export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Prop
   const isTyped = useAppStore(
     (state) => (state.voiceHeard?.source ?? state.voicePlan?.source ?? null) === 'typed',
   );
+  const isDictating = useAppStore((state) => state.voiceDictation !== null);
+  const dictation = useDictationField({
+    name: DICTATION_TARGETS.voiceBox,
+    value: draft,
+    onChange: onDraft,
+  });
   const [isFocused, setIsFocused] = useState(false);
   const isListening = mic === 'listening';
   const canListen = mic !== 'blocked' && mic !== 'downloading';
   const isPhraseShown =
-    isListening || (draft === '' && !isFocused && (said !== '' || pendingWords > 0));
+    !isDictating &&
+    (isListening || (draft === '' && !isFocused && (said !== '' || pendingWords > 0)));
 
   return (
     <div className="material-raised flex min-w-0 items-center gap-default rounded-lg border border-border-soft bg-subtle p-default">
@@ -75,6 +84,7 @@ export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Prop
             ref={inputRef}
             type="text"
             data-voice-input=""
+            {...dictation}
             value={draft}
             onChange={(event) => onDraft(event.target.value)}
             onFocus={() => {

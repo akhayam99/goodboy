@@ -92,6 +92,12 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'terminal.open': 'Open the built-in terminal of a session.',
   'terminal.newTab': 'Open a new tab in the built-in terminal of a session.',
   'script.run': 'Run a saved project script such as tests or build in the terminal of a session.',
+  'terminal.run':
+    'Run a spoken shell command in a new terminal tab; asks first. Saved script names use script.run.',
+  'diff.openFile': 'Open the diff of one changed file of a session by its spoken name.',
+  'diff.nextFile': 'Open the next changed file after the file diff on screen.',
+  'diff.prevFile': 'Open the previous changed file before the file diff on screen.',
+  'help.ask': 'Answer with what the user can say on the page in front, from the command map.',
   'script.stop': 'Stop a running project script in the terminal of a session.',
   'terminal.showTab': 'Switch to a named terminal tab.',
   'terminal.closeTab': 'Close a terminal tab.',
@@ -344,6 +350,15 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'browser.closeTab': 'Close the current browser panel tab.',
   'browser.reopenTab': 'Reopen the browser tab closed last.',
   'browser.pin': 'Pin or unpin the current browser tab.',
+  'browser.reload': 'Reload the page in the browser panel of the session.',
+  'browser.back': 'Go back one page in the browser panel; not app navigation.',
+  'browser.forward': 'Go forward one page in the browser panel; not app navigation.',
+  'board.filter': 'Show only the cards of a named project on the board.',
+  'board.clearFilter': 'Remove the board filter and show every card again.',
+  'reminder.create':
+    'Create a reminder at a spoken time, such as remind me at three to call Robin.',
+  'setting.set':
+    'Change a setting that has fixed choices or an on and off switch, such as the theme or a default model.',
   'browserTab.sendToAgent':
     'Add the current browser page to the agent message, after confirmation.',
   'calendar.today': 'Jump the calendar to today.',

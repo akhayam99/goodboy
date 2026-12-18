@@ -1,11 +1,7 @@
 import { untrustedBlock } from '../untrustedBlock';
 import { contextBlockOf } from './contextBlockOf';
-import type {
-  VoiceCatalogArg,
-  VoiceCatalogEntry,
-  VoicePrompt,
-  VoicePromptInput,
-} from './voiceTypes';
+import { voiceArgLineOf } from './voiceArgLineOf';
+import type { VoiceCatalogEntry, VoicePrompt, VoicePromptInput } from './voiceTypes';
 
 const SYSTEM_RULES = [
   'You turn one sentence a developer said to a desktop coding app into a plan of app commands.',
@@ -35,33 +31,12 @@ const SYSTEM_RULES = [
   'The conversation so far, when given, says what the developer was talking about. When the sentence points back to it (it, that one, its pull request, quella, la sua), write {"spoken":"it"} for that object: the app knows which one was meant.',
 ].join('\n');
 
-type ArgParams = {
-  readonly arg: VoiceCatalogArg;
-};
-
-const argLineOf = ({ arg }: ArgParams): string => {
-  const optional = arg.isOptional ? '?' : '';
-  if (arg.shape === 'choice') {
-    const named = arg.choices.map((choice, index) => {
-      const label = arg.choiceLabels?.[index] ?? '';
-      return label === '' || label.toLowerCase() === choice.toLowerCase()
-        ? choice
-        : `${choice} (${label})`;
-    });
-    return `${arg.name}${optional}: one of ${named.join(' | ')}`;
-  }
-  if (arg.shape === 'object') {
-    return `${arg.name}${optional}: ${arg.kind} object`;
-  }
-  return `${arg.name}${optional}: ${arg.shape}`;
-};
-
 type EntryParams = {
   readonly entry: VoiceCatalogEntry;
 };
 
 const entryLineOf = ({ entry }: EntryParams): string => {
-  const args = entry.args.map((arg) => argLineOf({ arg })).join(', ');
+  const args = entry.args.map((arg) => voiceArgLineOf({ arg })).join(', ');
   return `- ${entry.id}(${args}) ${entry.description}`.trimEnd();
 };
 

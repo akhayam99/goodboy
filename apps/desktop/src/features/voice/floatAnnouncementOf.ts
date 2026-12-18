@@ -9,6 +9,9 @@ export const floatAnnouncementOf = ({ view }: Params): string => {
   if (view.kind === 'listening') {
     return 'Listening';
   }
+  if (view.kind === 'dictating') {
+    return `Dictating into ${view.name}`;
+  }
   if (view.kind === 'working') {
     return 'Working';
   }

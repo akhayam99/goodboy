@@ -6,6 +6,7 @@ import type {
 } from '@goodboy/types';
 import type { NearCommand } from '../../../features/commands/nearCommand';
 import type { Plan } from '../../../features/commands/plan';
+import type { VoiceLoop } from '../../../features/voice/loop/voiceLoopTypes';
 
 export type VoiceMic = 'ready' | 'listening' | 'working' | 'blocked' | 'downloading';
 
@@ -47,6 +48,14 @@ export type VoiceHeard = {
   readonly nearest?: ReadonlyArray<NearCommand>;
 };
 
+export type VoiceDictation = {
+  readonly fieldId: string;
+  readonly name: string;
+  readonly captureId: string | null;
+  readonly said: string;
+  readonly pendingWords: number;
+};
+
 export type VoiceAnswerRefresh = {
   readonly key: string;
   readonly isRunning: boolean;
@@ -66,12 +75,14 @@ export type VoiceState = {
   readonly voicePlan: Plan | null;
   readonly voiceHistory: ReadonlyArray<VoiceHistoryEntry>;
   readonly voiceHeard: VoiceHeard | null;
+  readonly voiceDictation: VoiceDictation | null;
   readonly voiceLevel: number;
   readonly voiceFloatId: string | null;
   readonly voiceAnswerRefresh: VoiceAnswerRefresh | null;
   readonly voiceThread: VoiceThreadRecord | null;
   readonly voiceTopics: ReadonlyArray<VoiceThreadRecord>;
   readonly voiceConfirmWait: VoiceConfirmWait | null;
+  readonly voiceLoop: VoiceLoop | null;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -80,10 +91,12 @@ export const voiceInitialState: VoiceState = {
   voicePlan: null,
   voiceHistory: [],
   voiceHeard: null,
+  voiceDictation: null,
   voiceLevel: 0,
   voiceFloatId: null,
   voiceAnswerRefresh: null,
   voiceThread: null,
   voiceTopics: [],
   voiceConfirmWait: null,
+  voiceLoop: null,
 };

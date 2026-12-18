@@ -18,6 +18,14 @@ export const PillBar = ({ view, children }: Props) => (
         isWorking={view.kind === 'working'}
       />
     ) : null}
+    {view.kind === 'dictating' ? (
+      <ListenPill
+        said={view.said}
+        pendingWords={view.pendingWords}
+        isWorking={false}
+        dictationName={view.name}
+      />
+    ) : null}
     {view.kind === 'unloaded' ? <UnloadedPill heardId={view.heardId} said={view.said} /> : null}
     {view.kind === 'none' ? children : null}
     <p role="status" aria-live="polite" data-voice-announce="" className="sr-only">

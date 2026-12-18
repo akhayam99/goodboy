@@ -49,7 +49,11 @@ export type VoicePromptInput = {
 export type VoiceStepRef = `step${number}`;
 
 export type VoicePlanArg =
-  string | number | { readonly spoken: string } | { readonly from: VoiceStepRef };
+  | string
+  | number
+  | { readonly spoken: string }
+  | { readonly from: VoiceStepRef }
+  | { readonly handle: string };
 
 export type VoiceArgCheck =
   | { readonly kind: 'ok'; readonly value: VoicePlanArg }

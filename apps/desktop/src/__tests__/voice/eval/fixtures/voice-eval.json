@@ -12233,6 +12233,422 @@
         }
       ],
       "risk": "confirm"
+    },
+    {
+      "id": "loop-01",
+      "lang": "en",
+      "on": "board",
+      "said": "if the checks on payments-api are green, merge it",
+      "plan": [
+        {
+          "cmd": "pullRequest.merge",
+          "args": {
+            "pullRequest": {
+              "spoken": "payments-api"
+            }
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Looks at the checks of the pull request first and merges only when they pass."
+    },
+    {
+      "id": "loop-02",
+      "lang": "it",
+      "on": "board",
+      "said": "se la CI della 318 è verde mergia",
+      "plan": [
+        {
+          "cmd": "pullRequest.merge",
+          "args": {
+            "pullRequest": {
+              "spoken": "318"
+            }
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Looks at the checks of the 318 first and merges only when they pass."
+    },
+    {
+      "id": "loop-03",
+      "lang": "it",
+      "on": "board",
+      "said": "mergia la PR di payments-api se è tutto verde",
+      "plan": [
+        {
+          "cmd": "pullRequest.merge",
+          "args": {
+            "pullRequest": {
+              "spoken": "payments-api"
+            }
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Mixed Italian and English. Looks at the checks first."
+    },
+    {
+      "id": "loop-04",
+      "lang": "en",
+      "on": "board",
+      "said": "if nothing needs me, archive everything in done",
+      "plan": [
+        {
+          "cmd": "doneLane.archiveAll"
+        }
+      ],
+      "risk": "reversible",
+      "why": "Looks at the sessions that need the developer first, and archives only when none does."
+    },
+    {
+      "id": "loop-05",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "se il Lead ha finito digli di aggiornare il changelog",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "current"
+            },
+            "text": "aggiornare il changelog"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Looks at the session first, then tells the Lead only when it has finished."
+    },
+    {
+      "id": "loop-06",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "check why the checks fail and tell the lead to fix them",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "current"
+            },
+            "text": "fix the failing checks"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Looks at the pull request checks first, then writes the message with what failed."
+    },
+    {
+      "id": "loop-07",
+      "lang": "it",
+      "on": "board",
+      "said": "guarda quale sessione è bloccata e aprila",
+      "plan": [
+        {
+          "cmd": "session.open",
+          "args": {
+            "session": {
+              "spoken": "quella bloccata"
+            }
+          }
+        }
+      ],
+      "why": "Looks at the sessions that need the developer, then opens the one it found."
+    },
+    {
+      "id": "loop-08",
+      "lang": "en",
+      "on": "board",
+      "said": "open the session with the failing checks",
+      "plan": [
+        {
+          "cmd": "session.open",
+          "args": {
+            "session": {
+              "spoken": "the one with the failing checks"
+            }
+          }
+        }
+      ],
+      "why": "Looks at the board and the checks to find which session it is."
+    },
+    {
+      "id": "loop-09",
+      "lang": "en",
+      "on": "session:S1",
+      "said": "rebase on main and if that works push the branch",
+      "plan": [
+        {
+          "cmd": "mount.rebase",
+          "args": {
+            "mount": {
+              "spoken": "current"
+            }
+          }
+        },
+        {
+          "cmd": "diff.push",
+          "args": {
+            "session": {
+              "spoken": "current"
+            }
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "No look needed. The push step carries onlyIf step 1 ok, so a failed rebase skips it with a reason."
+    },
+    {
+      "id": "loop-10",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "fai il rebase e se va a buon fine pusha",
+      "plan": [
+        {
+          "cmd": "mount.rebase",
+          "args": {
+            "mount": {
+              "spoken": "current"
+            }
+          }
+        },
+        {
+          "cmd": "diff.push",
+          "args": {
+            "session": {
+              "spoken": "current"
+            }
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Same as loop-09 in Italian. The push waits for the rebase to end ok."
+    },
+    {
+      "id": "loop-11",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "merge the PR and deploy it to production",
+      "plan": [
+        {
+          "cmd": "pullRequest.merge",
+          "args": {
+            "pullRequest": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "One part has no command: the loop merges, then says plainly that it cannot deploy."
+    },
+    {
+      "id": "loop-12",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "archivia la sessione e mandami una mail col riepilogo",
+      "plan": [
+        {
+          "cmd": "session.archive",
+          "args": {
+            "session": {
+              "spoken": "questa"
+            }
+          }
+        }
+      ],
+      "risk": "reversible",
+      "why": "Sending a mail has no command: the loop archives and says it cannot send the mail."
+    },
+    {
+      "id": "loop-13",
+      "lang": "en",
+      "on": "board",
+      "said": "how many sessions need me, and open the first one",
+      "plan": [
+        {
+          "cmd": "session.open",
+          "args": {
+            "session": {
+              "spoken": "the first one that needs me"
+            }
+          }
+        }
+      ],
+      "why": "Looks at the sessions that need the developer, answers the count, then opens the first."
+    },
+    {
+      "id": "loop-14",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "fai il rebase e dimmi se ci sono conflitti",
+      "plan": [
+        {
+          "cmd": "mount.rebase",
+          "args": {
+            "mount": {
+              "spoken": "current"
+            }
+          }
+        }
+      ],
+      "risk": "act",
+      "why": "Rebases, then looks at the session and says whether conflicts are left."
+    },
+    {
+      "id": "loop-15",
+      "lang": "en",
+      "on": "board",
+      "said": "turn off the dock badge if it is on",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": {
+            "setting": {
+              "spoken": "dock badge"
+            },
+            "value": "off"
+          }
+        }
+      ],
+      "risk": "reversible",
+      "why": "Looks at the current value of the setting first and changes it only when it is on."
+    },
+    {
+      "id": "u8b-01",
+      "lang": "it",
+      "on": "session",
+      "said": "lancia pnpm test con filtro retry in payments-api",
+      "plan": [
+        {
+          "cmd": "terminal.run",
+          "args": { "command": "pnpm test --filter retry", "project": { "spoken": "payments-api" } }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-02",
+      "lang": "en",
+      "on": "session",
+      "said": "run cargo test in ledger-core",
+      "plan": [
+        {
+          "cmd": "terminal.run",
+          "args": { "command": "cargo test", "project": { "spoken": "ledger-core" } }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-03",
+      "lang": "it",
+      "on": "session",
+      "said": "lancia pnpm lint --fix in notify-relay",
+      "plan": [
+        {
+          "cmd": "terminal.run",
+          "args": { "command": "pnpm lint --fix", "project": { "spoken": "notify-relay" } }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-04",
+      "lang": "en",
+      "on": "session",
+      "said": "run npm run build here",
+      "plan": [{ "cmd": "terminal.run", "args": { "command": "npm run build" } }],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-05",
+      "lang": "it",
+      "on": "session",
+      "said": "esegui git status nel terminale",
+      "plan": [{ "cmd": "terminal.run", "args": { "command": "git status" } }],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-06",
+      "lang": "it",
+      "on": "session",
+      "said": "apri il diff di webhook.ts",
+      "plan": [{ "cmd": "diff.openFile", "args": { "file": "webhook.ts" } }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-07",
+      "lang": "en",
+      "on": "session",
+      "said": "open the diff of retryPolicy.ts",
+      "plan": [{ "cmd": "diff.openFile", "args": { "file": "retryPolicy.ts" } }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-08",
+      "lang": "it",
+      "on": "session",
+      "said": "mostrami il diff del file ledger.ts",
+      "plan": [{ "cmd": "diff.openFile", "args": { "file": "ledger.ts" } }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-09",
+      "lang": "en",
+      "on": "session",
+      "said": "show me the diff for exportTotals.ts",
+      "plan": [{ "cmd": "diff.openFile", "args": { "file": "exportTotals.ts" } }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-10",
+      "lang": "it",
+      "on": "session",
+      "said": "prossimo file",
+      "plan": [{ "cmd": "diff.nextFile", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-11",
+      "lang": "en",
+      "on": "session",
+      "said": "go to the next file in the diff",
+      "plan": [{ "cmd": "diff.nextFile", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-12",
+      "lang": "it",
+      "on": "session",
+      "said": "file precedente",
+      "plan": [{ "cmd": "diff.prevFile", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-13",
+      "lang": "en",
+      "on": "session",
+      "said": "previous changed file",
+      "plan": [{ "cmd": "diff.prevFile", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-14",
+      "lang": "it",
+      "on": "session",
+      "said": "cosa posso dire qui",
+      "plan": [{ "cmd": "help.ask", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-15",
+      "lang": "en",
+      "on": "session",
+      "said": "what can I say on this page",
+      "plan": [{ "cmd": "help.ask", "args": {} }],
+      "risk": "read"
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore simulates the 30 minute rollover. Question turns (expect answer) need U13.",

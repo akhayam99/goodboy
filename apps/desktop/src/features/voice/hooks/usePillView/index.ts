@@ -7,8 +7,9 @@ export const usePillView = (): PillView | null => {
   const isVoicePage = useAppStore((state) => state.appStudio?.kind === 'voice');
   const mic = useAppStore((state) => state.voiceMic);
   const heard = useAppStore((state) => state.voiceHeard);
+  const dictation = useAppStore((state) => state.voiceDictation);
   return useMemo(
-    () => pillViewOf({ floatId, isVoicePage, mic, heard }),
-    [floatId, isVoicePage, mic, heard],
+    () => pillViewOf({ floatId, isVoicePage, mic, heard, dictation }),
+    [floatId, isVoicePage, mic, heard, dictation],
   );
 };

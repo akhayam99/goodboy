@@ -8,10 +8,21 @@ export const useFloatView = (): FloatView => {
   const isVoicePage = useAppStore((state) => state.appStudio?.kind === 'voice');
   const mic = useAppStore((state) => state.voiceMic);
   const heard = useAppStore((state) => state.voiceHeard);
+  const dictation = useAppStore((state) => state.voiceDictation);
   const plan = useAppStore((state) => state.voicePlan);
   const history = useAppStore((state) => state.voiceHistory);
   return useMemo(
-    () => floatViewOf({ floatId, isVoicePage, mic, heard, plan, history, commands: COMMAND_MAP }),
-    [floatId, isVoicePage, mic, heard, plan, history],
+    () =>
+      floatViewOf({
+        floatId,
+        isVoicePage,
+        mic,
+        heard,
+        dictation,
+        plan,
+        history,
+        commands: COMMAND_MAP,
+      }),
+    [floatId, isVoicePage, mic, heard, dictation, plan, history],
   );
 };

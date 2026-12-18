@@ -1,8 +1,11 @@
 import type { SliceDeps } from '../../slice-types';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { cancelPlan } from './cancelPlan';
+import { cancelVoiceLoop } from './cancelVoiceLoop';
+import { createLoopRuns } from './loopRuns';
+import { runVoiceLoop } from './runVoiceLoop';
 import { confirmStep } from './confirmStep';
-import { coordinateUtterance } from './coordinateUtterance';
+import { createDictationActions } from './dictationActions';
 import { expireConfirm } from './expireConfirm';
 import { createHeardActions } from './heardActions';
 import { createLanguageActions } from './languageActions';
@@ -22,16 +25,18 @@ import { undoHistoryEntry } from './undoHistoryEntry';
 export const createVoiceSlice = ({ set, get }: SliceDeps) => {
   const latest = createLatestOnly();
   const planPorts = createPlanPorts();
+  const runs = createLoopRuns();
   const thread = createThreadActions({ set, get, latest });
   return {
-    startPlan: startPlan({ set, get, latest, planPorts }),
+    startPlan: startPlan({ set, get, latest, planPorts, runs }),
     submitUtterance: submitUtterance({
       set,
       get,
-      coordinate: coordinateUtterance({ set, get, latest }),
+      coordinate: runVoiceLoop({ set, get, latest, planPorts, runs }),
     }),
     confirmStep: confirmStep({ set, get, planPorts }),
     cancelPlan: cancelPlan({ set, get, latest }),
+    cancelVoiceLoop: cancelVoiceLoop({ set, get, latest, runs }),
     pickCandidate: pickCandidate({ set, get, planPorts }),
     retryStep: retryStep({ set, get, planPorts }),
     refreshAnswer: refreshAnswer({ set, get, latest }),
@@ -42,6 +47,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     retryHistoryEntry: retryHistoryEntry({ get }),
     loadVoiceHistory: loadVoiceHistory({ set, get }),
     ...createHeardActions({ set }),
+    ...createDictationActions({ set }),
     ...createLanguageActions({ set, get }),
     loadVoiceThread: thread.loadVoiceThread,
     recordVoiceTurn: thread.recordVoiceTurn,

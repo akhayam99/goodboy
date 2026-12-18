@@ -32,8 +32,19 @@ export const VoiceFloat = ({ children }: Props) => {
           isWorking={view.kind === 'working'}
         />
       ) : null}
+      {view.kind === 'dictating' ? (
+        <ListenPill
+          said={view.said}
+          pendingWords={view.pendingWords}
+          isWorking={false}
+          dictationName={view.name}
+        />
+      ) : null}
       {view.kind === 'unloaded' ? <UnloadedPill heardId={view.heardId} said={view.said} /> : null}
-      {view.kind === 'listening' || view.kind === 'working' || view.kind === 'unloaded'
+      {view.kind === 'listening' ||
+      view.kind === 'working' ||
+      view.kind === 'unloaded' ||
+      view.kind === 'dictating'
         ? null
         : children}
       <p role="status" aria-live="polite" data-voice-announce="" className="sr-only">

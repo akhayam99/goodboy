@@ -1,6 +1,7 @@
 import type { VoiceHistorySource } from '@goodboy/types';
 import type { PlanInputStep, ScreenContext } from '../../../features/commands/plan';
 import type { SetFn } from './types';
+import { waitingStepOf } from './waitingStepOf';
 
 type Params = {
   readonly set: SetFn;
@@ -29,22 +30,7 @@ export const seedPlan = ({
       source,
       status: steps.length === 0 ? 'done' : 'running',
       screen,
-      steps: steps.map((step, index) => ({
-        index,
-        commandId: step.commandId,
-        raw: step.args,
-        status: 'waiting',
-        describe: null,
-        resolved: null,
-        picked: {},
-        pending: null,
-        isConfirmed: false,
-        outcome: null,
-        reason: null,
-        undoId: null,
-        inverse: null,
-        seen: null,
-      })),
+      steps: steps.map((step, index) => waitingStepOf({ index, step })),
     },
   });
 };

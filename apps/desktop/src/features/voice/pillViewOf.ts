@@ -1,9 +1,9 @@
-import type { VoiceHeard, VoiceMic } from '../../store/slices/voice/state';
+import type { VoiceDictation, VoiceHeard, VoiceMic } from '../../store/slices/voice/state';
 import type { FloatView } from './floatViewOf';
 
 export type PillView = Extract<
   FloatView,
-  { readonly kind: 'none' | 'listening' | 'working' | 'unloaded' }
+  { readonly kind: 'none' | 'listening' | 'working' | 'unloaded' | 'dictating' }
 >;
 
 type Params = {
@@ -11,11 +11,26 @@ type Params = {
   readonly isVoicePage: boolean;
   readonly mic: VoiceMic;
   readonly heard: VoiceHeard | null;
+  readonly dictation: VoiceDictation | null;
 };
 
 const NONE: PillView = { kind: 'none' };
 
-export const pillViewOf = ({ floatId, isVoicePage, mic, heard }: Params): PillView | null => {
+export const pillViewOf = ({
+  floatId,
+  isVoicePage,
+  mic,
+  heard,
+  dictation,
+}: Params): PillView | null => {
+  if (dictation !== null) {
+    return {
+      kind: 'dictating',
+      name: dictation.name,
+      said: dictation.said,
+      pendingWords: dictation.pendingWords,
+    };
+  }
   if (floatId === null || isVoicePage || heard === null) {
     return NONE;
   }

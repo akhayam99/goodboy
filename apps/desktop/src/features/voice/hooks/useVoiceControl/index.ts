@@ -6,6 +6,9 @@ import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 import { useCopyText } from '../../../../shared/hooks/useCopyText';
 import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
 import type { ActionEnv } from '../../../actions/types';
+import { beginDictation } from '../../beginDictation';
+import { cancelDictation } from '../../cancelDictation';
+import type { DictationTarget } from '../../../../shared/dictation/dictationTypes';
 import { hearTranscript } from '../../hearTranscript';
 import { listenVoiceEvents } from '../../listenVoiceEvents';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
@@ -24,8 +27,16 @@ const windowLabelOf = (): string =>
 
 const abortListening = (): void => {
   voiceTalkPort.hold?.abort();
+  cancelDictation({ getState: useAppStore.getState });
   useAppStore.getState().voiceForgetHeard();
 };
+
+type DictateParams = {
+  readonly target: DictationTarget;
+};
+
+const startDictation = ({ target }: DictateParams): void =>
+  beginDictation({ target, getState: useAppStore.getState });
 
 const recheckOnFocus = (): void => {
   void recheckMicPermission({ getState: useAppStore.getState });
@@ -60,6 +71,7 @@ export const useVoiceControl = (): void => {
 
   const onFault = useCallback(({ error }: FaultParams) => {
     const fault = voiceFaultOf({ kind: error.kind, message: error.message });
+    cancelDictation({ getState: useAppStore.getState });
     const state = useAppStore.getState();
     if (fault.kind === 'quiet') {
       return;
@@ -78,6 +90,7 @@ export const useVoiceControl = (): void => {
     getVocabulary,
     isEnabled: true,
     onPress,
+    onDictate: startDictation,
     onFault,
   });
 

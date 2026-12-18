@@ -87,6 +87,14 @@ history. Every action names its plan id and step index, and an answer for an
 old plan id is dropped. A step shows `running` only while its command runs: a
 cancel during the resolve skips it.
 
+Dictation is not a command. A hold that starts with the focus in a field that
+registered through `useDictationField` sets `voiceDictation` and never makes a
+plan, a heard phrase or a history row. `hearTranscript` routes each transcript
+to `hearDictation`, which keeps the capture of its own hold (a late answer from
+another capture is dropped), writes the text through the field's setter only
+and ends the hold on a final, an Esc or a fault. A failed final puts the old
+text back and shows the error as a failed line.
+
 The history is one `voice_history` row per phrase, written after each outcome
 through `writeHistory`, the one function that owns its storage: it saves the
 row first and changes the store only after the save. Each step keeps its ids
@@ -148,6 +156,17 @@ snapshot the step was given, scores it, and decides:
   declares for the argument, so a command that takes one must declare them.
 - A spoken ordinal ("la prima", "the second one", "2") is read by `ordinalOf`.
 
+## A spoken shell command
+
+`terminal.run` is `confirm` through its declared risk, whatever the phrase
+says, and has no undo. Its card shows the exact line and the folder. The line is
+one line of text: an empty one or one with a control character fails the step.
+The folder is the mount of the named project, or the mount in front, or a
+failure that asks for a project when the session holds several and none is in
+front. A saved script of that project whose name equals the spoken line wins and
+runs through `startScriptRun` like `script.run`. Any other line is typed into a
+fresh tab of the terminal the app opens, never into a shell the voice picked.
+
 ## The map is covered by a test
 
 `commandMap.coverage.test.ts` lists every plain registry action, every kind
@@ -169,6 +188,92 @@ exception is the Next step card: `useVoiceMoves` registers the cards on
 screen (`registerShownMoves`), and `suggestion.run`, `suggestion.notNow` and
 `suggestion.talkWithAuto` act on them. `commandMap.confirmGate.test.ts` drives
 every confirm command and checks nothing runs before yes.
+
+## Tools
+
+The voice model will run a short loop of tool calls. The registry in
+`packages/core/src/voice/tools/` lists what it may call. One entry has a dot
+case `name`, a one-line `description`, an `args` schema in the shape of
+`VoiceCatalogArg`, an `access` and `isUntrusted`. `toolLinesOf` turns the
+registry into the prompt lines, one section per access, and a snapshot test
+keeps them stable.
+
+- **`look`** reads. It never changes anything.
+- **`do`** changes something. Every command of the map that is not a control
+  becomes one do tool, named by its command id, through `commandToolsOf` in
+  `features/voice/tools/`. Its args come from `voiceCatalogOf`, so the model sees
+  the same arg names as in the catalog. A do tool runs through `runVoicePlan`
+  and its gates, never around them.
+- **`ask`** puts one question with two or three choices to the developer.
+  **`say`** gives the final sentence and may point at an object. Both are
+  declared here. Their handlers belong to the loop.
+- **`isUntrusted`** marks a read of text that came from outside: a check log,
+  a terminal, a transcript, a page, a diff. The five are declared
+  (`look.checkLog`, `look.terminal`, `look.transcript`, `look.page`,
+  `look.diff`) and not built yet. After one of them, the loop asks for a yes
+  before every write.
+
+The look tools are pure readers of the store snapshot they are given, one file
+each in `features/voice/tools/look/`: `lookScreen`, `lookSessions`,
+`lookSession`, `lookPullRequest`, `lookBoard`, `lookTasks`, `lookCalendar` and
+`lookSettings`. They reuse the answer builders (`pullRequestReadOf`,
+`boardLanesOf`, `needsYouOf`, `spendOf`, `workLinksOf`, `trackerTasksOf`) so a
+number is computed once. A list holds at most 12 rows. A store with nothing in
+it reads as an empty list, never as an error. The screen reader gets the focused
+field kind from its caller, and the settings reader gets the theme from its
+caller, because neither lives in the store. The settings reader also lists
+every entry of `VOICE_SETTINGS`, the registry `setting.set` writes, so the model
+sees the current value of each setting it can change from one source.
+
+A look result holds named fields, words and handles. It never holds an id. An
+object is named by a **handle** (`s1` for a session, `pr1` for a pull request,
+`a1` for an agent, `t1` for a tracker record), kept in a handle table made once
+per phrase (`createHandleTable`, `handleTableOf`). The same object gets the same
+handle for the whole phrase. A do tool takes `{ "handle": "s1" }` for an object
+arg, next to `{ "spoken": ... }` and `{ "from": ... }`. The resolver maps it
+through `ResolveRequest.handles` to the id or pull request ref the table holds,
+and fails the step on a handle that is unknown, of another kind than the arg,
+or given to a text arg. `parseVoiceAnswer` still rejects anything that looks
+like an id (`looksLikeId`), and a handle must match the short handle shape.
+
+## Loop
+
+A phrase the fast lane cannot place runs a loop of rounds in
+`store/slices/voice/runVoiceLoop.ts`. One phrase gets at most 4 rounds and 8
+tool calls (`VOICE_LOOP_LIMITS`). A round is one model call through the
+`voice_coordinator` task, `runHelperTask` with `isPinned` and `runAuxOneShot`,
+so one provider answers the whole phrase.
+
+`buildVoiceTurn` writes the round prompt. Its size does not grow with the
+thread: the topic summary, the last 6 turns, the focus refs, the screen, the
+open watches, the open confirm and the results of this phrase only.
+`parseVoiceTurn` reads the answer, `{ "calls": [...], "final": true }`. A round
+holds look calls and do calls, or one `ask`, or one `say`. It refuses an id, an
+unknown tool, a look call that names an object in words and a ninth call. A
+look tool takes handles only. The old `{ "steps": [...] }` shape still parses as
+final do calls. One invalid answer gets one retry with the reason.
+
+- **Looks** of a round all read one snapshot of the store. A look that fails
+  becomes a result line, never the end of the phrase. A read of untrusted text
+  sets `isTainted` on the loop.
+- **Dos** become steps of one plan, appended round after round, and run by
+  `runVoicePlan` with every gate. `onlyIf` on a step names an earlier step and
+  `ok` or `failed`. A step that waits on an outcome stays waiting after a
+  failure, and a condition that is not met writes Skipped with its reason.
+- **A confirm or a choice pauses the loop.** `runVoicePlan` calls
+  `PlanRun.onSettled` only when the plan has no step left to wait for, so a
+  yes through `confirmStep` resumes the loop from the paused round. `cancelPlan`
+  ends it with a `Cancelled.` line. `cancelVoiceLoop` does the same for Esc.
+- **One answer is kept.** A new phrase takes `LOOP_KEY` and `PLAN_KEY` and
+  cancels the model run of the older loop. A model answer that lands after the
+  heard phrase changed is dropped.
+- **Turn items** sit on `voiceLoop` for the UI: `read` (tool, label, one-line
+  conclusion, `isUntrusted`), `action` (the step index), `choice`, `answer`
+  (markdown, refs, `asOf`) and `end`. Reads have no number and no undo. The
+  history and the thread record one turn when the phrase ends.
+
+A failed step does not end the phrase: the next round sees `Failed: <reason>`.
+A retry of a step runs through the same plan and never runs a done step again.
 
 ## Under the hood
 

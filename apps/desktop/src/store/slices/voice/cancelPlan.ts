@@ -1,6 +1,7 @@
 import { historyEntryOf } from '../../../features/voice/historyEntryOf';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { PLAN_KEY } from './planKey';
+import { stopLoop } from './stopLoop';
 import type { CancelPlanParams, GetFn, SetFn } from './types';
 import { writeHistory } from './writeHistory';
 
@@ -33,6 +34,7 @@ export const cancelPlan =
         createdAt: previous?.createdAt ?? new Date().toISOString(),
       }),
     });
+    stopLoop({ set, get, text: reason, planId });
     set((state) => ({
       ...(state.voicePlan?.id === planId ? { voicePlan: cancelled } : {}),
       ...(state.voiceConfirmWait?.planId === planId ? { voiceConfirmWait: null } : {}),

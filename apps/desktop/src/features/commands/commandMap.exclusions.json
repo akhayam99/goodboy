@@ -177,7 +177,6 @@
   "shortcut:terminal.newHere": "covered by terminal.open",
   "shortcut:terminal.nextTab": "covered by terminal.showTab",
   "shortcut:terminal.prevTab": "covered by terminal.showTab",
-  "shortcut:terminal.run": "covered by script.run",
   "shortcut:terminal.studio": "covered by dock.open",
   "shortcut:terminal.tab1": "covered by terminal.showTab",
   "shortcut:terminal.tab2": "covered by terminal.showTab",

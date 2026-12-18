@@ -8,6 +8,8 @@ export type ThemePreference = Theme | 'system';
 
 export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'dark';
 
+export const THEME_CHOICES: ReadonlyArray<ThemePreference> = ['light', 'dark', 'system'];
+
 const STORAGE_KEY = STORAGE_KEYS.theme;
 const LIGHT_QUERY = '(prefers-color-scheme: light)';
 const SWITCHING_ATTRIBUTE = 'data-theme-switching';

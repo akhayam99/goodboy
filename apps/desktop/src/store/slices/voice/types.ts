@@ -33,6 +33,13 @@ export type CoordinateParams = {
   readonly context?: VoiceContext;
 };
 
+export type LoopParams = CoordinateParams & {
+  readonly heardId: string;
+  readonly source: VoiceHistorySource;
+  readonly focus: ReadonlyArray<VoiceFocusRef>;
+  readonly workspaceId: WorkspaceId | null;
+};
+
 export type VoiceThreadTargetParams = {
   readonly workspaceId: WorkspaceId;
 };
@@ -65,6 +72,17 @@ export type HearPartialParams = {
   readonly committed: string;
   readonly pendingWords: number;
   readonly language: string;
+};
+
+export type DictateStartParams = {
+  readonly fieldId: string;
+  readonly name: string;
+};
+
+export type DictatePartialParams = {
+  readonly captureId: string;
+  readonly said: string;
+  readonly pendingWords: number;
 };
 
 export type ListenParams = {

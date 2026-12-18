@@ -557,6 +557,12 @@
           "also": "hold to talk"
         },
         {
+          "title": "Dictate into a field",
+          "text": "Put the cursor in a text field and hold ⌥ Space to write what you say at the cursor. Nothing is sent until you press Enter.",
+          "group": "Voice control",
+          "also": "dictate into a field"
+        },
+        {
           "title": "From any page",
           "text": "Search or run becomes a listening pill and a card shows the steps, while the page you are on keeps working.",
           "group": "Voice control",
@@ -585,6 +591,12 @@
           "text": "Say it and it is done: flip a setting, filter the board by project, set a reminder with a time or reload the browser page.",
           "group": "Voice control",
           "also": "settings, the board filter, reminders and the browser"
+        },
+        {
+          "title": "The terminal, changed files and help",
+          "text": "Run a spoken command in a new terminal tab after a yes, open the diff of a changed file by name or ask what you can say on the page in front.",
+          "group": "Voice control",
+          "also": "the terminal, changed files and help"
         },
         {
           "title": "Confirm and undo",

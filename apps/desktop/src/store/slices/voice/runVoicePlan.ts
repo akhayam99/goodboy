@@ -4,6 +4,7 @@ import { riskOf } from '../../../features/commands/riskOf';
 import type { StepOutcome } from '../../../features/commands/stepOutcome';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import { commitAfterConfirm } from '../../runtime/state-writes/commitAfterConfirm';
+import { conditionReasonOf } from './conditionReasonOf';
 import { patchStep } from './patchStep';
 import type { PlanRun } from './planPorts';
 import { registerUndo } from './registerUndo';
@@ -119,6 +120,7 @@ const resolveStep = async ({
     risk: riskOf({ command }),
     state: get(),
     focus: run.focus,
+    ...(run.handles === undefined ? {} : { handles: run.handles }),
   });
   if (!run.isCurrent()) {
     return 'stop';
@@ -351,6 +353,11 @@ const runStep = async ({ set, get, planId, index, run }: StepParams): Promise<St
       reason: "I don't know that command.",
     });
   }
+  const unmet = conditionReasonOf({ step, steps: get().voicePlan?.steps ?? [] });
+  if (unmet !== null) {
+    patchStep({ set, planId, index, patch: { status: 'skipped', reason: unmet, pending: null } });
+    return 'next';
+  }
   const base = { set, get, planId, index, run, step, command };
   const resolved = await resolveStep(base);
   if (typeof resolved === 'string') {
@@ -363,44 +370,67 @@ const runStep = async ({ set, get, planId, index, run }: StepParams): Promise<St
   return executeStep({ ...base, args: resolved });
 };
 
+type FailureParams = {
+  readonly set: SetFn;
+  readonly planId: string;
+};
+
+const skipAfterFailure = ({ set, planId }: FailureParams): void => {
+  set((state) => {
+    const plan = state.voicePlan;
+    if (plan === null || plan.id !== planId) {
+      return {};
+    }
+    const steps = plan.steps.map((step) =>
+      step.status === 'waiting' && step.onlyIf === undefined
+        ? { ...step, status: 'skipped' as const, reason: SKIPPED_BY_FAILURE }
+        : step,
+    );
+    const hasMore = steps.some((step) => step.status === 'waiting');
+    const status = plan.status === 'cancelled' ? 'cancelled' : hasMore ? 'running' : 'failed';
+    return { voicePlan: { ...plan, steps, status } };
+  });
+};
+
+type SettleParams = {
+  readonly get: GetFn;
+  readonly planId: string;
+  readonly run: PlanRun;
+};
+
+const settle = async ({ get, planId, run }: SettleParams): Promise<void> => {
+  if (!run.isCurrent()) {
+    return;
+  }
+  await notePlanTurn({ get, planId, run });
+  await run.onSettled?.({ planId });
+};
+
 export const runVoicePlan = async ({ set, get, planId, fromIndex, run }: Params): Promise<void> => {
   const count = get().voicePlan?.steps.length ?? 0;
   for (let index = fromIndex; index < count; index += 1) {
     if (!run.isCurrent()) {
       return;
     }
+    if (stepOf({ get, planId, index })?.status === 'skipped') {
+      continue;
+    }
     const result = await runStep({ set, get, planId, index, run });
     if (result !== 'failed') {
       await syncPlanHistory({ set, get, planId });
     }
     if (result === 'failed') {
-      set((state) => {
-        const plan = state.voicePlan;
-        if (plan === null || plan.id !== planId) {
-          return {};
-        }
-        const steps = plan.steps.map((step) =>
-          step.status === 'waiting'
-            ? { ...step, status: 'skipped' as const, reason: SKIPPED_BY_FAILURE }
-            : step,
-        );
-        return {
-          voicePlan: {
-            ...plan,
-            steps,
-            status: plan.status === 'cancelled' ? 'cancelled' : 'failed',
-          },
-        };
-      });
+      skipAfterFailure({ set, planId });
       await syncPlanHistory({ set, get, planId });
-      await notePlanTurn({ get, planId, run });
+      if (get().voicePlan?.steps.some((step) => step.status === 'waiting') === true) {
+        continue;
+      }
+      await settle({ get, planId, run });
       return;
     }
     if (result !== 'next') {
       return;
     }
   }
-  if (run.isCurrent()) {
-    await notePlanTurn({ get, planId, run });
-  }
+  await settle({ get, planId, run });
 };

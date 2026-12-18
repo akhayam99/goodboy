@@ -1,0 +1,47 @@
+import type { VoiceContext, VoiceTool, VoiceToolResult, VoiceTurnInput } from '@goodboy/core/voice';
+import type { SessionId } from '@goodboy/types';
+import type { AppStore } from '../../../store/store';
+import { voiceScreenOf } from '../voiceScreenOf';
+
+type Params = {
+  readonly state: AppStore;
+  readonly sessionId: SessionId | null;
+  readonly tools: ReadonlyArray<VoiceTool>;
+  readonly said: string;
+  readonly language: string | null;
+  readonly context: VoiceContext | undefined;
+  readonly round: number;
+  readonly callsLeft: number;
+  readonly results: ReadonlyArray<VoiceToolResult>;
+  readonly isTainted: boolean;
+};
+
+const openConfirmOf = ({ state }: Pick<Params, 'state'>): string | null => {
+  const pending = state.voicePlan?.steps.find((step) => step.pending?.kind === 'confirm')?.pending;
+  return pending?.kind === 'confirm' ? pending.text : null;
+};
+
+export const voiceTurnInputOf = ({
+  state,
+  sessionId,
+  tools,
+  said,
+  language,
+  context,
+  round,
+  callsLeft,
+  results,
+  isTainted,
+}: Params): VoiceTurnInput => ({
+  tools,
+  screen: voiceScreenOf({ state, sessionId }),
+  utterance: said,
+  language,
+  ...(context === undefined ? {} : { context }),
+  watches: [],
+  openConfirm: openConfirmOf({ state }),
+  round,
+  callsLeft,
+  results,
+  isTainted,
+});
