@@ -14,7 +14,6 @@ type Params = {
   readonly sessionId: SessionId;
   readonly workflowRunId?: WorkflowRunId | null;
   readonly policy: ProviderPolicy | null;
-  readonly role?: string | null;
 };
 
 export const autoChildPool = ({
@@ -22,7 +21,6 @@ export const autoChildPool = ({
   sessionId,
   workflowRunId = null,
   policy,
-  role = null,
 }: Params): ReadonlyArray<ProviderId> => {
   const pool = runProviderPool({
     sessions,
@@ -30,7 +28,5 @@ export const autoChildPool = ({
     workflowRunId,
     workspacePool: workspaceProviderPool({ policy }),
   });
-  const inPool =
-    pool === null ? PROVIDER_IDS : PROVIDER_IDS.filter((provider) => pool.includes(provider));
-  return role === 'git' ? inPool.filter((provider) => provider === 'anthropic') : inPool;
+  return pool === null ? PROVIDER_IDS : PROVIDER_IDS.filter((provider) => pool.includes(provider));
 };

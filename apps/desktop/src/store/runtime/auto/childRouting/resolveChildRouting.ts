@@ -130,7 +130,6 @@ const scopeOf = ({ state, request, session, nowMs, turns }: ScopeParams): Scope 
     sessions: state.sessions,
     sessionId: request.sessionId,
     policy: workspacePolicy.policy,
-    role: request.role,
   });
   const headroom = leadHeadroom({ state, workspaceId: session.workspaceId, nowMs });
   const availability = workflowAvailabilitySnapshot({
