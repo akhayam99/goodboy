@@ -4,9 +4,9 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use super::error::VoiceError;
 use super::ports::{VoiceEvents, VoiceSpeech};
 use super::types::{
-    is_voice_language, level_of, partial_language, vocabulary_of, MicState, MutedInterval,
-    Readiness, Spoken, TranscriptPayload, Unheard, AUTO_LANGUAGE, LEVEL_EVERY_MS,
-    MAX_CAPTURE_SAMPLES, MAX_MUTED_INTERVALS, MIN_SPEECH_SAMPLES,
+    is_voice_language, level_of, vocabulary_of, MicState, MutedInterval, Readiness,
+    TranscriptPayload, Unheard, LEVEL_EVERY_MS, MAX_CAPTURE_SAMPLES, MAX_MUTED_INTERVALS,
+    MIN_SPEECH_SAMPLES,
 };
 use crate::meeting_recorder::capture::{
     Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel,
@@ -45,7 +45,6 @@ struct Inner {
     latest: Option<String>,
     next: u64,
     muted: VecDeque<MutedInterval>,
-    heard_language: Option<String>,
 }
 
 pub(crate) struct CapturesParams {
@@ -293,16 +292,6 @@ impl Captures {
             .is_some_and(|slot| slot.id == id)
     }
 
-    fn remember_language(&self, chosen: &str, spoken: &Spoken) {
-        if chosen != AUTO_LANGUAGE {
-            return;
-        }
-        let Some(language) = spoken.language.as_ref() else {
-            return;
-        };
-        lock(&self.inner).heard_language = Some(language.clone());
-    }
-
     pub(crate) fn claim_ticker(&self, id: &str) -> bool {
         let mut inner = lock(&self.inner);
         let Some(slot) = inner.slot.as_mut().filter(|slot| slot.id == id) else {
@@ -318,7 +307,6 @@ impl Captures {
     pub(crate) fn partial(&self, id: &str) -> bool {
         let (window_label, request) = {
             let mut inner = lock(&self.inner);
-            let heard_language = inner.heard_language.clone();
             let Some(slot) = inner.slot.as_mut().filter(|slot| slot.id == id) else {
                 return false;
             };
@@ -329,7 +317,7 @@ impl Captures {
             slot.partial_samples = samples.len();
             let request = CommandRequest {
                 samples,
-                language: partial_language(&slot.language, heard_language.as_deref()),
+                language: slot.language.clone(),
                 vocabulary: slot.vocabulary.clone(),
                 is_partial: true,
             };
@@ -384,9 +372,6 @@ impl Pending {
         };
         if !captures.is_latest(&id) {
             return;
-        }
-        if let Ok(Some(spoken)) = outcome.as_ref() {
-            captures.remember_language(&language, spoken);
         }
         let payload = match outcome {
             Ok(Some(spoken)) => TranscriptPayload {

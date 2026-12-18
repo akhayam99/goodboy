@@ -8,7 +8,6 @@ pub(crate) const MIN_SPEECH_SAMPLES: usize = SAMPLE_RATE as usize * 3 / 10;
 pub(crate) const MAX_MUTED_INTERVALS: usize = 256;
 pub(crate) const AUTO_LANGUAGE: &str = "auto";
 pub(crate) const LANGUAGES: [&str; 6] = [AUTO_LANGUAGE, "it", "en", "es", "fr", "de"];
-pub(crate) const FALLBACK_PARTIAL_LANGUAGE: &str = "en";
 pub(crate) const MAX_VOCABULARY_WORDS: usize = 96;
 pub(crate) const MAX_VOCABULARY_CHARS: usize = 64;
 pub(crate) const PARTIAL_EVERY_MS: u64 = 700;
@@ -109,16 +108,6 @@ pub(crate) fn vocabulary_of(words: Vec<String>) -> Vec<String> {
         .filter(|word| !word.is_empty())
         .take(MAX_VOCABULARY_WORDS)
         .collect()
-}
-
-pub(crate) fn partial_language(chosen: &str, heard: Option<&str>) -> String {
-    if chosen != AUTO_LANGUAGE {
-        return chosen.to_string();
-    }
-    heard
-        .filter(|language| is_voice_language(language) && *language != AUTO_LANGUAGE)
-        .unwrap_or(FALLBACK_PARTIAL_LANGUAGE)
-        .to_string()
 }
 
 pub(crate) fn is_voice_language(value: &str) -> bool {
