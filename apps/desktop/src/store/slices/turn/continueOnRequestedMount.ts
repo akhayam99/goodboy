@@ -1,4 +1,5 @@
 import { selectMountById } from '../project-mounts/selectors';
+import { isSettledLeadChild } from './isSettledLeadChild';
 import { mountContinuationPrompt, takeMountContinuation } from './mountContinuations';
 import type { GetFn, SendTurnResult, SendTurnInput } from './types';
 
@@ -11,6 +12,10 @@ type Params = Readonly<{
 export const continueOnRequestedMount = async ({ get, run, input }: Params) => {
   const continuation = takeMountContinuation({ sessionId: input.sessionId });
   if (continuation === null) {
+    return;
+  }
+  const isSettled = await isSettledLeadChild({ agentId: input.agentId }).catch(() => false);
+  if (isSettled) {
     return;
   }
   const target = selectMountById({
