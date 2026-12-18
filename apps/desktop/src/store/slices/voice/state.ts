@@ -1,8 +1,9 @@
 import type {
-  VoiceHistoryRecord,
   VoiceHistorySource,
   VoiceHistoryStep,
   VoiceThreadRecord,
+  VoiceTurnRecord,
+  VoiceWatchRecord,
 } from '@goodboy/types';
 import type { NearCommand } from '../../../features/commands/nearCommand';
 import type { Plan } from '../../../features/commands/plan';
@@ -21,7 +22,7 @@ export type VoiceHistoryStepEntry = VoiceHistoryStep & {
   readonly undoId: string | null;
 };
 
-export type VoiceHistoryEntry = Omit<VoiceHistoryRecord, 'steps'> & {
+export type VoiceTurnEntry = Omit<VoiceTurnRecord, 'steps'> & {
   readonly steps: ReadonlyArray<VoiceHistoryStepEntry>;
 };
 
@@ -73,7 +74,9 @@ export type VoiceState = {
   readonly voiceMic: VoiceMic;
   readonly voiceLanguage: VoiceLanguage;
   readonly voicePlan: Plan | null;
-  readonly voiceHistory: ReadonlyArray<VoiceHistoryEntry>;
+  readonly voiceTurns: Readonly<Record<string, VoiceTurnEntry>>;
+  readonly voiceTurnIds: ReadonlyArray<string>;
+  readonly voiceWatches: Readonly<Record<string, VoiceWatchRecord>>;
   readonly voiceHeard: VoiceHeard | null;
   readonly voiceDictation: VoiceDictation | null;
   readonly voiceLevel: number;
@@ -89,7 +92,9 @@ export const voiceInitialState: VoiceState = {
   voiceMic: 'ready',
   voiceLanguage: { choice: 'auto', detected: null },
   voicePlan: null,
-  voiceHistory: [],
+  voiceTurns: {},
+  voiceTurnIds: [],
+  voiceWatches: {},
   voiceHeard: null,
   voiceDictation: null,
   voiceLevel: 0,

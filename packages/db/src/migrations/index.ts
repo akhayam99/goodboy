@@ -120,6 +120,7 @@ import { m261AutoAttachmentResolved } from './m261-auto-attachment-resolved';
 import { m262DelegationSpawnedByRun } from './m262-delegation-spawned-by-run';
 import { m263AutoGitRole } from './m263-auto-git-role';
 import { m264VoiceHistory } from './m264-voice-history';
+import { m265VoiceTurns } from './m265-voice-turns';
 import { m001Initial } from './m001-initial';
 import { m002TelemetryKind } from './m002-telemetry-kind';
 import { m003SessionProvider } from './m003-session-provider';
@@ -533,4 +534,5 @@ export const migrations: ReadonlyArray<Migration> = [
   { version: 262, sql: m262DelegationSpawnedByRun },
   { version: 263, sql: m263AutoGitRole },
   { version: 264, sql: m264VoiceHistory },
+  { version: 265, sql: m265VoiceTurns },
 ];

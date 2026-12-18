@@ -1,7 +1,7 @@
-import type { VoiceHistoryEntry } from '../../store/slices/voice/state';
+import type { VoiceTurnEntry } from '../../store/slices/voice/state';
 
 type Params = {
-  readonly entry: VoiceHistoryEntry;
+  readonly entry: VoiceTurnEntry;
 };
 
 export type HistoryAction = 'undo' | 'retry' | 'undone' | 'none';

@@ -21,6 +21,7 @@ import {
 } from '../../../store/storyHarness';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'ws-harborline' });
 const NORTHWIND = brandId<WorkspaceId>({ value: 'ws-northwind' });
@@ -62,7 +63,7 @@ const runStep = async ({ step }: RunParams) => {
 const planId = (): string => store.getState().voicePlan?.id ?? '';
 
 const undoLatest = async (): Promise<boolean> => {
-  const entry = store.getState().voiceHistory[0];
+  const entry = voiceTurnListOf({ state: store.getState() })[0];
   return store.getState().undoHistoryEntry({
     entryId: entry?.id ?? '',
     ports: voiceTestKit({ store, extra: commandMap }).ports,

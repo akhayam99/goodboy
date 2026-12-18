@@ -7,7 +7,7 @@ type Deps = {
 export const retryHistoryEntry =
   ({ get }: Deps) =>
   async ({ entryId, ports }: HistoryEntryActionParams): Promise<void> => {
-    const entry = get().voiceHistory.find((candidate) => candidate.id === entryId);
+    const entry = get().voiceTurns[entryId];
     if (entry === undefined || entry.status === 'done' || entry.status === 'undone') {
       return;
     }
@@ -20,7 +20,7 @@ export const retryHistoryEntry =
     }
     await get().submitUtterance({
       text: entry.said,
-      language: entry.language,
+      language: entry.languages[0] ?? null,
       source: entry.source,
       ports,
     });

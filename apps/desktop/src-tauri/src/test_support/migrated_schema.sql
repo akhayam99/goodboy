@@ -1690,6 +1690,36 @@ CREATE TABLE voice_threads (
   turns TEXT NOT NULL DEFAULT '[]'
 );
 
+CREATE TABLE voice_turns (
+  id TEXT PRIMARY KEY,
+  thread_id TEXT,
+  workspace_id TEXT REFERENCES workspaces(id) ON DELETE CASCADE,
+  origin TEXT NOT NULL DEFAULT 'user',
+  source TEXT NOT NULL,
+  said TEXT NOT NULL,
+  languages TEXT NOT NULL DEFAULT '[]',
+  place TEXT NOT NULL DEFAULT '{"label":"","refs":[]}',
+  status TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  is_tainted INTEGER NOT NULL DEFAULT 0,
+  steps TEXT NOT NULL DEFAULT '[]',
+  items TEXT NOT NULL DEFAULT '[]',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE voice_watches (
+  id TEXT PRIMARY KEY,
+  turn_id TEXT NOT NULL REFERENCES voice_turns(id) ON DELETE CASCADE,
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  condition TEXT NOT NULL,
+  then_step TEXT,
+  state TEXT NOT NULL DEFAULT 'waiting',
+  expires_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
 CREATE INDEX idx_permission_audit_retry_created ON permission_audit_retry(created_at);
 
 CREATE INDEX idx_turn_events_agent_created ON turn_events(agent_id, created_at);
@@ -2138,6 +2168,10 @@ CREATE UNIQUE INDEX idx_auto_grants_text
 CREATE INDEX idx_voice_history_created ON voice_history (created_at DESC, id);
 
 CREATE INDEX idx_voice_threads_workspace_updated ON voice_threads (workspace_id, updated_at DESC, id);
+
+CREATE INDEX idx_voice_turns_workspace_created ON voice_turns (workspace_id, created_at DESC, id);
+
+CREATE INDEX idx_voice_watches_workspace_state ON voice_watches (workspace_id, state, expires_at);
 
 CREATE VIEW live_agents AS SELECT * FROM agents WHERE deleted_at IS NULL;
 

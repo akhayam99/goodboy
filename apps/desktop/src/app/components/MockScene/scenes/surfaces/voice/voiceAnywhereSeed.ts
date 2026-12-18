@@ -1,6 +1,8 @@
 import type { Plan, PlanStep, StepStatus } from '../../../../../../features/commands/plan';
+import { turnEntryOf } from '../../../../../../features/voice/turnEntryOf';
+import { turnsStateOf } from '../../../../../../features/voice/turnsStateOf';
 import { useAppStore } from '../../../../../../store';
-import type { VoiceHeard, VoiceHistoryEntry } from '../../../../../../store/slices/voice/state';
+import type { VoiceHeard, VoiceTurnEntry } from '../../../../../../store/slices/voice/state';
 import { historyOutcomeOf } from '../../../../../../features/voice/historyOutcomeOf';
 
 export type VoiceAnywhereVariant = 'listening' | 'confirm' | 'result' | 'failed';
@@ -85,7 +87,7 @@ const planOf = ({ status }: StepParams): Plan => ({
   steps: [stepOf({ status })],
 });
 
-const entryOf = ({ status }: StepParams): VoiceHistoryEntry => {
+const entryOf = ({ status }: StepParams): VoiceTurnEntry => {
   const shape = shapeOf({ status });
   const steps = [
     {
@@ -100,16 +102,16 @@ const entryOf = ({ status }: StepParams): VoiceHistoryEntry => {
     },
   ];
   const entryStatus = status === 'failed' ? 'failed' : 'done';
-  return {
+  return turnEntryOf({
     id: PLAN_ID,
     said: shape.said,
-    language: 'en',
+    languages: ['en'],
     source: 'voice',
     outcome: historyOutcomeOf({ status: entryStatus, steps }),
     status: entryStatus,
     steps,
     createdAt: new Date().toISOString(),
-  };
+  });
 };
 
 export const installVoiceAnywhere = ({ variant }: VariantParams): void => {
@@ -133,6 +135,6 @@ export const installVoiceAnywhere = ({ variant }: VariantParams): void => {
     voiceMic: 'ready',
     voiceHeard: heardOf({ verdict: 'planned', said: shapeOf({ status }).said, partial: '' }),
     voicePlan: planOf({ status }),
-    voiceHistory: variant === 'confirm' ? [] : [entryOf({ status })],
+    ...turnsStateOf({ entries: variant === 'confirm' ? [] : [entryOf({ status })] }),
   });
 };

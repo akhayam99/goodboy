@@ -23,6 +23,7 @@ import {
 import { portTargetFromStore } from '../../monitoring/portTargetFromStore';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const session = aSession({ goal: 'Retry webhooks', workspaceId: WORKSPACE });
@@ -237,7 +238,7 @@ describe('port pin, unpin, hide and description', () => {
     expect(store.getState().monitorPinned.map((pin) => pin.port)).toEqual([3000]);
 
     await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports,
     });
 
@@ -252,7 +253,7 @@ describe('port pin, unpin, hide and description', () => {
     expect(store.getState().monitorPinned).toEqual([]);
 
     await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports,
     });
 
@@ -265,7 +266,7 @@ describe('port pin, unpin, hide and description', () => {
     expect(store.getState().monitorHidden.map((hidden) => hidden.port)).toEqual([3000]);
 
     await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports,
     });
 
@@ -282,7 +283,7 @@ describe('port pin, unpin, hide and description', () => {
     expect(store.getState().monitorPinned[0]?.description).toBe('webhook relay');
 
     await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports,
     });
 

@@ -12,7 +12,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { listVoiceHistory } from '@goodboy/db/voice-history';
+import { listVoiceTurns } from '@goodboy/db/voice-turns';
 import { aSession } from '@goodboy/types/testing';
 import {
   importStore,
@@ -34,6 +34,7 @@ import type { Candidate } from '../../../commands/plan';
 import { commandCountOf } from '../../commandCountOf';
 import { VoiceControlBridge } from '../VoiceControlBridge';
 import { VoicePage } from './index';
+import { voiceTurnListOf } from '../../voiceTurnListOf';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 const B = aSession({ goal: 'Retry the webhook in payments-api' });
@@ -57,6 +58,10 @@ beforeEach(async () => {
   resetTheme();
   stubStoryInvoke({ open_privacy_settings: () => null });
   store.setState({ sessions: [A, B], currentSessionId: A.id });
+  await storySqlite().execute(
+    'INSERT OR IGNORE INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+    [A.workspaceId, 'Harborline', 'harborline', 1, 1],
+  );
 });
 
 afterEach(() => {
@@ -189,7 +194,7 @@ describe('the Voice control page', () => {
     expect(document.querySelector('[data-voice-transcript]')?.textContent).toBe(
       'switch to light themeTyped',
     );
-    const rows = await listVoiceHistory({ db: storySqlite() });
+    const rows = await listVoiceTurns({ db: storySqlite(), workspaceId: null });
     expect(rows.map((row) => [row.said, row.source, row.status])).toEqual([
       ['switch to light theme', 'typed', 'done'],
     ]);
@@ -202,7 +207,9 @@ describe('the Voice control page', () => {
     );
 
     await waitFor(() => expect(themeOf()).toBe('dark'));
-    await waitFor(() => expect(store.getState().voiceHistory[0]?.status).toBe('undone'));
+    await waitFor(() =>
+      expect(voiceTurnListOf({ state: store.getState() })[0]?.status).toBe('undone'),
+    );
     expect(document.querySelector('[data-voice-note]')?.textContent).toBe('Undone');
     const row = historyRow({ said: 'switch to light theme' });
     within(row).getByText('Theme restored');
@@ -213,18 +220,22 @@ describe('the Voice control page', () => {
     render(<VoicePage />);
     type({ text: 'switch to light theme' });
     await waitFor(() => expect(themeOf()).toBe('light'));
-    const entryId = store.getState().voiceHistory[0]?.id ?? '';
-    expect(store.getState().voiceHistory[0]?.steps[0]?.undoId ?? null).not.toBeNull();
+    const entryId = voiceTurnListOf({ state: store.getState() })[0]?.id ?? '';
+    expect(
+      voiceTurnListOf({ state: store.getState() })[0]?.steps[0]?.undoId ?? null,
+    ).not.toBeNull();
 
     await act(async () => {
       await store.getState().undoLastOperation();
     });
 
-    await waitFor(() => expect(store.getState().voiceHistory[0]?.status).toBe('undone'));
+    await waitFor(() =>
+      expect(voiceTurnListOf({ state: store.getState() })[0]?.status).toBe('undone'),
+    );
     expect(themeOf()).toBe('dark');
     within(historyRow({ said: 'switch to light theme' })).getByText('Undone');
     expect(screen.queryByRole('button', { name: NAMES.undoVoiceCommand })).toBeNull();
-    const rows = await listVoiceHistory({ db: storySqlite() });
+    const rows = await listVoiceTurns({ db: storySqlite(), workspaceId: null });
     expect(rows[0]?.status).toBe('undone');
 
     switchToLight();
@@ -260,7 +271,7 @@ describe('the Voice control page', () => {
   it('keeps a failed phrase so you can fix it and send it again', async () => {
     render(<VoicePage />);
     type({ text: 'paint the build green' });
-    await waitFor(() => expect(store.getState().voiceHistory).toHaveLength(1));
+    await waitFor(() => expect(voiceTurnListOf({ state: store.getState() })).toHaveLength(1));
     expect(document.querySelector('[data-voice-transcript]')?.textContent).toBe(
       'paint the build greenTyped',
     );
@@ -273,7 +284,7 @@ describe('the Voice control page', () => {
     type({ text: 'switch to light theme' });
 
     await waitFor(() => expect(themeOf()).toBe('light'));
-    expect(store.getState().voiceHistory.map((entry) => entry.said)).toEqual([
+    expect(voiceTurnListOf({ state: store.getState() }).map((entry) => entry.said)).toEqual([
       'switch to light theme',
       'paint the build green',
     ]);
@@ -285,7 +296,7 @@ describe('the Voice control page', () => {
     await waitFor(() => expect(themeOf()).toBe('light'));
     cleanup();
 
-    store.setState({ voiceHistory: [], voicePlan: null, undoStack: [] });
+    store.setState({ voiceTurns: {}, voiceTurnIds: [], voicePlan: null, undoStack: [] });
     renderWithBridge();
 
     const earlier = await screen.findByRole('region', { name: NAMES.earlierVoiceCommands });

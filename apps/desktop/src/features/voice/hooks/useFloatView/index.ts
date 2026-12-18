@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { COMMAND_MAP } from '../../../commands/map/commandMap';
 import { useAppStore } from '../../../../store';
 import { floatViewOf, type FloatView } from '../../floatViewOf';
+import { useVoiceTurnList } from '../useVoiceTurnList';
 
 export const useFloatView = (): FloatView => {
   const floatId = useAppStore((state) => state.voiceFloatId);
@@ -10,7 +11,7 @@ export const useFloatView = (): FloatView => {
   const heard = useAppStore((state) => state.voiceHeard);
   const dictation = useAppStore((state) => state.voiceDictation);
   const plan = useAppStore((state) => state.voicePlan);
-  const history = useAppStore((state) => state.voiceHistory);
+  const history = useVoiceTurnList();
   return useMemo(
     () =>
       floatViewOf({

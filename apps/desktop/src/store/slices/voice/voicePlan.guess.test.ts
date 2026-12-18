@@ -20,6 +20,7 @@ import {
 } from '../../storyHarness';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import { understandUtterance } from './understandUtterance';
+import { voiceTurnListOf } from '../../../features/voice/voiceTurnListOf';
 
 const A = aSession({ goal: 'Refund the duplicate payout' });
 const B = aSession({ goal: 'Retry the webhook in payments-api' });
@@ -59,9 +60,10 @@ describe('a plan the model guessed', () => {
     expect(themeOf()).toBe('light');
     expect(planOf()?.status).toBe('done');
 
-    await store
-      .getState()
-      .undoHistoryEntry({ entryId: store.getState().voiceHistory[0]?.id ?? '', ports: kit.ports });
+    await store.getState().undoHistoryEntry({
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
+      ports: kit.ports,
+    });
 
     expect(themeOf()).toBe('dark');
   });

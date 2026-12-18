@@ -6,12 +6,12 @@ import {
   type VoiceToolResult,
   type VoiceTurnAnswer,
 } from '@goodboy/core/voice';
-import type { VoiceFocusRef } from '@goodboy/types';
+import type { VoiceFocusRef, VoiceHistoryStatus, VoiceTurnItem } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import type { PlanInputStep } from '../../../features/commands/plan';
 import { settleGuessedSteps } from '../../../features/commands/settleGuessedSteps';
-import type { VoiceTurnItem } from '../../../features/voice/loop/voiceLoopTypes';
 import { endTextOf } from '../../../features/voice/loop/endTextOf';
+import { loopTurnOf } from '../../../features/voice/loop/loopTurnOf';
 import { lookConclusionOf } from '../../../features/voice/loop/lookConclusionOf';
 import { lookLabelOf } from '../../../features/voice/loop/lookLabelOf';
 import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
@@ -36,7 +36,7 @@ import type { LoopParams, GetFn, SetFn } from './types';
 import type { UtteranceRoute } from './utteranceRoute';
 import { voiceModelComplete } from './voiceModelComplete';
 import { waitingStepOf } from './waitingStepOf';
-import { writeHistory } from './writeHistory';
+import { writeTurn } from './writeTurn';
 
 type Deps = {
   readonly set: SetFn;
@@ -91,6 +91,11 @@ type SettledParams = {
   readonly settledPlanId: string;
 };
 
+type SaveParams = {
+  readonly status: VoiceHistoryStatus;
+  readonly outcome: string | null;
+};
+
 type AskedParams = {
   readonly question: string;
 };
@@ -140,6 +145,42 @@ export const runVoiceLoop =
       addLoopItems({ set, loopId: heardId, items });
     };
 
+    const threadOf = get().voiceThread;
+    const meta = {
+      threadId:
+        threadOf !== null && workspaceId !== null && threadOf.workspaceId === workspaceId
+          ? threadOf.id
+          : null,
+      workspaceId,
+      place: { label: '', refs: focus },
+    };
+
+    const save = async ({ status, outcome }: SaveParams): Promise<void> => {
+      const plan = planId === null ? null : get().voicePlan;
+      if (plan !== null && plan.id === planId) {
+        await syncPlanHistory({ set, get, planId: plan.id });
+        return;
+      }
+      const previous = get().voiceTurns[heardId];
+      const loop = get().voiceLoop;
+      await writeTurn({
+        set,
+        get,
+        entry: loopTurnOf({
+          id: heardId,
+          said,
+          source,
+          language,
+          outcome: outcome ?? previous?.outcome ?? '',
+          status,
+          createdAt: previous?.createdAt ?? new Date().toISOString(),
+          meta,
+          isTainted,
+          items: loop !== null && loop.id === heardId ? loop.items : (previous?.items ?? []),
+        }),
+      });
+    };
+
     const end = async ({ status, text, outcome, headline, refs }: EndParams): Promise<void> => {
       phase = 'over';
       if (text !== null) {
@@ -147,22 +188,7 @@ export const runVoiceLoop =
       }
       patchLoop({ set, loopId: heardId, patch: { status } });
       const plan = planId === null ? null : get().voicePlan;
-      if (plan === null || plan.id !== planId) {
-        await writeHistory({
-          set,
-          get,
-          entry: {
-            id: heardId,
-            said,
-            language,
-            source,
-            outcome,
-            status: status === 'failed' ? 'failed' : 'done',
-            steps: [],
-            createdAt: new Date().toISOString(),
-          },
-        });
-      }
+      await save({ status: status === 'failed' ? 'failed' : 'done', outcome });
       if (workspaceId === null || status === 'waiting') {
         return;
       }
@@ -171,7 +197,8 @@ export const runVoiceLoop =
         turn: {
           id: planId ?? heardId,
           said,
-          headline: isTainted ? outcome : headline,
+          headline,
+          isTainted,
           outcome,
           refs: plan === null ? (refs ?? []) : ports.focusOf({ plan, state: get() }),
         },
@@ -275,6 +302,7 @@ export const runVoiceLoop =
         });
         return;
       }
+      await save({ status: 'running', outcome: null });
       const route = await think();
       if (route !== null && route.kind === 'failed') {
         await end({
@@ -316,7 +344,7 @@ export const runVoiceLoop =
           await get().cancelPlan({ planId: open.id });
         }
         const planClaim = latest.claim({ key: PLAN_KEY });
-        const newPlanId = crypto.randomUUID();
+        const newPlanId = heardId;
         planId = newPlanId;
         const run: PlanRun = {
           ports,
@@ -505,6 +533,7 @@ export const runVoiceLoop =
         if (next !== 'next') {
           return null;
         }
+        await save({ status: 'running', outcome: null });
       }
       return { kind: 'stale' };
     };

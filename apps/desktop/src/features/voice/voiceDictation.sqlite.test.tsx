@@ -35,6 +35,7 @@ import { DICTATION_TARGETS } from '../../shared/dictation/dictationTargets';
 import { hearTranscript } from './hearTranscript';
 import { loadVoiceEngine } from './loadVoiceEngine';
 import type { VoiceTranscript } from './voiceTypes';
+import { voiceTurnListOf } from './voiceTurnListOf';
 
 type TargetKind = 'message' | 'ask' | 'palette' | 'voiceBox';
 
@@ -375,7 +376,7 @@ describe('dictating into a focused field', () => {
       expect(document.activeElement).toBe(element);
       expect(sent).toEqual([]);
       expect(store.getState().voiceDictation).toBeNull();
-      expect(store.getState().voiceHistory).toEqual([]);
+      expect(voiceTurnListOf({ state: store.getState() })).toEqual([]);
       expect(store.getState().voicePlan).toBeNull();
     },
   );

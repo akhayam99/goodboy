@@ -43,6 +43,8 @@ const FATES: Readonly<Record<string, Fate>> = {
   security_findings: 'lost-with-the-source',
   skills: 'lost-with-the-source',
   voice_threads: 'lost-with-the-source',
+  voice_turns: 'lost-with-the-source',
+  voice_watches: 'lost-with-the-source',
   step_library: 'lost-with-the-source',
   workflows: 'lost-with-the-source',
   workspace_values: 'lost-with-the-source',

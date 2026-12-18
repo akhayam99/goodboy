@@ -23,6 +23,7 @@ import type { ResolveArgs } from '../../../features/commands/resolveArgs';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 import { controlOf } from '../../../features/commands/controlOf';
+import { voiceTurnListOf } from '../../../features/voice/voiceTurnListOf';
 
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;
@@ -209,7 +210,7 @@ describe('control words after a fast plan', () => {
     await say({ text: "annulla l'ultimo", ports });
 
     expect(renameTask).toHaveBeenLastCalledWith(fx.s2.id, fx.s2.goal);
-    expect(store.getState().voiceHistory[0]?.status).toBe('undone');
+    expect(voiceTurnListOf({ state: store.getState() })[0]?.status).toBe('undone');
   });
 
   it('"ripeti" runs the step that failed again', async () => {

@@ -1,8 +1,9 @@
-import { listVoiceHistory, stopRunningVoiceHistory } from '@goodboy/db/voice-history';
+import { listVoiceTurns, stopRunningVoiceTurns } from '@goodboy/db/voice-turns';
 import { historyOutcomeOf } from '../../../features/voice/historyOutcomeOf';
+import { turnsStateOf } from '../../../features/voice/turnsStateOf';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { READ_FAILED } from '../notifications/errorRecovery';
-import type { VoiceHistoryEntry } from './state';
+import type { VoiceTurnEntry } from './state';
 import type { GetFn, SetFn } from './types';
 
 type Deps = {
@@ -10,26 +11,25 @@ type Deps = {
   readonly get: GetFn;
 };
 
-export const loadVoiceHistory =
+export const loadVoiceTurns =
   ({ set, get }: Deps) =>
   async (): Promise<boolean> => {
     try {
       const livePlanId = get().voicePlan?.id ?? null;
       if (livePlanId === null) {
-        await stopRunningVoiceHistory({ db: tauriDatabase });
+        await stopRunningVoiceTurns({ db: tauriDatabase });
       }
-      const records = await listVoiceHistory({ db: tauriDatabase });
+      const records = await listVoiceTurns({ db: tauriDatabase, workspaceId: null });
       set((state) => {
-        const live = new Map(state.voiceHistory.map((entry) => [entry.id, entry]));
-        const voiceHistory: ReadonlyArray<VoiceHistoryEntry> = records.map(
+        const entries: ReadonlyArray<VoiceTurnEntry> = records.map(
           (record) =>
-            live.get(record.id) ?? {
+            state.voiceTurns[record.id] ?? {
               ...record,
               outcome: historyOutcomeOf({ status: record.status, steps: record.steps }),
               steps: record.steps.map((step) => ({ ...step, undoId: null })),
             },
         );
-        return { voiceHistory };
+        return turnsStateOf({ entries });
       });
       return true;
     } catch (error: unknown) {

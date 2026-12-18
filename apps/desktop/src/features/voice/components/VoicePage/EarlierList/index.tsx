@@ -1,6 +1,6 @@
 import type { VoicePorts } from '../../../../commands/voicePorts';
 import { useAppStore } from '../../../../../store';
-import type { VoiceHistoryEntry } from '../../../../../store/slices/voice/state';
+import type { VoiceTurnEntry } from '../../../../../store/slices/voice/state';
 import { useNow } from '../../../../../shared/hooks/useNow';
 import { formatAge } from '../../../../../shared/utils/time/formatAge';
 import { NAMES } from '../../../../../shared/utils/names';
@@ -10,7 +10,7 @@ import { EarlierRow } from '../EarlierRow';
 import { EarlierTopic } from '../EarlierTopic';
 
 type Props = {
-  readonly entries: ReadonlyArray<VoiceHistoryEntry>;
+  readonly entries: ReadonlyArray<VoiceTurnEntry>;
   readonly ports: VoicePorts;
 };
 

@@ -89,13 +89,16 @@ export const runControl =
         ? 'none'
         : controlVerdictOf({ isRan: await get().startVoiceTopic({ workspaceId }) });
     }
-    const entry = get().voiceHistory.find(
-      (candidate) =>
-        (candidate.status === 'done' || candidate.status === 'failed') &&
-        candidate.steps.some(
-          (step) => step.status === 'done' && (step.undoId !== null || step.inverse !== null),
-        ),
-    );
+    const { voiceTurns, voiceTurnIds } = get();
+    const entry = voiceTurnIds
+      .flatMap((id) => voiceTurns[id] ?? [])
+      .find(
+        (candidate) =>
+          (candidate.status === 'done' || candidate.status === 'failed') &&
+          candidate.steps.some(
+            (step) => step.status === 'done' && (step.undoId !== null || step.inverse !== null),
+          ),
+      );
     if (entry === undefined) {
       return 'none';
     }

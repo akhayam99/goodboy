@@ -67,6 +67,7 @@ import { hearTranscript } from '../../hearTranscript';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { seedUnderstand } from '../../seedUnderstand';
 import { VoiceControlBridge } from '../VoiceControlBridge';
+import { voiceTurnListOf } from '../../voiceTurnListOf';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 const PHRASE = 'switch to light theme';
@@ -158,7 +159,7 @@ const pillText = () =>
   document.querySelector('[data-voice-pill="unloaded"] span')?.textContent ?? null;
 const retryButton = () => screen.getByRole('button', { name: NAMES.retryVoiceCommand });
 const runsOf = ({ text }: SayParams) =>
-  store.getState().voiceHistory.filter((entry) => entry.said === text).length;
+  voiceTurnListOf({ state: store.getState() }).filter((entry) => entry.said === text).length;
 
 describe('a voice engine that cannot load', () => {
   it("shows Voice couldn't load on the pill and keeps the phrase", async () => {

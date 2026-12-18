@@ -23,6 +23,7 @@ import { CONTROL_ONLY } from '../controlOnly';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import type { VoicePorts } from '../voicePorts';
+import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
 
 const first = aSession({ goal: 'Retry webhooks without double credit' });
 const second = aSession({ goal: 'Check webhook signatures' });
@@ -89,7 +90,7 @@ describe('the control lane', () => {
     await say({ text: 'sì', ports });
 
     expect(store.getState().voicePlan?.id).toBe(waiting?.id);
-    expect(store.getState().voiceHistory).toHaveLength(1);
+    expect(voiceTurnListOf({ state: store.getState() })).toHaveLength(1);
     expect(deleteTask).toHaveBeenCalledTimes(1);
     expect(deleteTask).toHaveBeenCalledWith(second.id);
   });
@@ -162,7 +163,7 @@ describe('the control lane', () => {
     await say({ text: 'undo that', ports });
 
     expect(renameTask).toHaveBeenLastCalledWith(second.id, 'Check webhook signatures');
-    expect(store.getState().voiceHistory[0]?.status).toBe('undone');
+    expect(voiceTurnListOf({ state: store.getState() })[0]?.status).toBe('undone');
   });
 
   it('ctl-05 try again reruns the step that failed', async () => {

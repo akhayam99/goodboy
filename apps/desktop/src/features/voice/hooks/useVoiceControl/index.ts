@@ -96,7 +96,7 @@ export const useVoiceControl = (): void => {
   useEscapeLayer(abortListening, isListening);
 
   useEffect(() => {
-    void useAppStore.getState().loadVoiceHistory();
+    void useAppStore.getState().loadVoiceTurns();
     void useAppStore.getState().loadVoiceLanguage();
   }, []);
 

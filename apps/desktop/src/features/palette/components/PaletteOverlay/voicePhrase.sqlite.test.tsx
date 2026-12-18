@@ -27,6 +27,7 @@ import { ToastProvider } from '../../../../shared/components/Toast';
 import { NAMES } from '../../../../shared/utils/names';
 import { PaletteOverlay } from './index';
 import { loadVoiceEngine } from '../../../voice/loadVoiceEngine';
+import { voiceTurnListOf } from '../../../voice/voiceTurnListOf';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 const B = aSession({ goal: 'Open the Northwind invoice export' });
@@ -94,7 +95,9 @@ describe('typed phrases in Search or run', () => {
       expect(screen.getByRole('region', { name: NAMES.voice }).textContent).toContain('light'),
     );
     expect(store.getState().voiceFloatId).not.toBeNull();
-    const entry = store.getState().voiceHistory.find((row) => row.said === 'switch to light theme');
+    const entry = voiceTurnListOf({ state: store.getState() }).find(
+      (row) => row.said === 'switch to light theme',
+    );
     expect(entry?.source).toBe('typed');
   });
 
