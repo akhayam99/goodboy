@@ -5,6 +5,7 @@ import { useAppStore } from '../../../../../store';
 import { askDraftKeyOf } from '../../../../../store/slices/ask/askDraftKeyOf';
 import { askRoutingOf } from '../../../../../store/slices/ask/askRoutingOf';
 
+import { DICTATION_TARGETS } from '../../../../../shared/dictation/dictationTargets';
 import {
   AgentComposer,
   type RestoreTextParams,
@@ -66,6 +67,7 @@ export const AskComposer = ({
 
   return (
     <AgentComposer
+      dictationTarget={DICTATION_TARGETS.askSession}
       label="Ask about this session"
       placeholder={
         placeholder ??

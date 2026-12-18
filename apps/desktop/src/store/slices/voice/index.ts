@@ -3,6 +3,7 @@ import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { cancelPlan } from './cancelPlan';
 import { confirmStep } from './confirmStep';
 import { coordinateUtterance } from './coordinateUtterance';
+import { createDictationActions } from './dictationActions';
 import { expireConfirm } from './expireConfirm';
 import { createHeardActions } from './heardActions';
 import { createLanguageActions } from './languageActions';
@@ -42,6 +43,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     retryHistoryEntry: retryHistoryEntry({ get }),
     loadVoiceHistory: loadVoiceHistory({ set, get }),
     ...createHeardActions({ set }),
+    ...createDictationActions({ set }),
     ...createLanguageActions({ set, get }),
     loadVoiceThread: thread.loadVoiceThread,
     recordVoiceTurn: thread.recordVoiceTurn,
