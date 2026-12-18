@@ -1,4 +1,4 @@
-import { deniedCallsOf } from './deniedCallsOf';
+import { deniedCallsOf } from './asks/deniedCallsOf';
 import { askBatchOf } from '../../../features/permissions/askBatchOf';
 import { isUsableMount, pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
 import { readRunCostUsd, readRunLedgerOutcome, type Database } from '@goodboy/db';

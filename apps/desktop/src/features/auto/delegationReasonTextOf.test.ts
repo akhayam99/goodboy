@@ -31,7 +31,7 @@ describe('delegationReasonTextOf', () => {
 
   it('words a claim as a claim, a denied command as a denial, and keeps the old code readable', () => {
     expect(delegationReasonTextOf({ reason: 'no_shell' })).toBe(
-      'It reported it could not run the commands of the task.',
+      "It reported it couldn't run the commands of the task.",
     );
     expect(delegationReasonTextOf({ reason: 'command_denied' })).toBe(
       "A command it ran was denied by this run's permissions.",
