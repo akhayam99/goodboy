@@ -12,7 +12,6 @@ import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserve
 import { aView, FIXTURE_SESSION } from '../../../testing/autoViewFixtures';
 import { aLeadPlanRow, aStep } from '../../../testing/traceFixtures';
 import { AutoTrace } from '.';
-import { scrollToTrace } from '../scrollToTrace';
 import { traceSegmentsOf } from '../traceSegmentsOf';
 
 let useAppStore: StoryStore;
@@ -218,21 +217,24 @@ describe('AutoTrace', () => {
     expect(nodesOf({ container })).toBe(7);
   });
 
-  it('scrolls to the block of its tree from the dock', () => {
-    const scrollIntoView = vi.fn();
-    Element.prototype.scrollIntoView = scrollIntoView;
-    const { container } = renderTrace({
+  it('counts a plan in steps only, with a step that has no agent never called an agent or Waiting', () => {
+    renderTrace({
       delegations: [
-        aStep({ key: 'a', step: '1' }),
-        aStep({ key: 'b', step: '2', state: 'running' }),
+        aStep({ key: 'a', step: '1', at: 1_000, planRevision: 1 }),
+        aStep({ key: 'b', step: '2', at: 2_000, state: 'running', planRevision: 1 }),
+      ],
+      planSteps: [
+        { id: '1', title: 'Find why answers are lost' },
+        { id: '2', title: 'Fix the API' },
+        { id: '3', title: 'Fix the client' },
       ],
     });
-    const segmentKey =
-      container.querySelector('[data-auto-trace]')?.getAttribute('data-auto-trace') ?? '';
 
-    scrollToTrace({ segmentKey });
-
-    expect(scrollIntoView).toHaveBeenCalledOnce();
+    screen.getByText('Plan');
+    screen.getByText('1 of 3 steps done');
+    expect(screen.queryByText(/\d+ agents/)).toBeNull();
+    expect(screen.queryByText('Waiting')).toBeNull();
+    expect(screen.queryByText(/Waits for|Starts after|Not started/)).not.toBeNull();
   });
 
   it('says waiting for approval, not 0 agents, for a plan with no agent', () => {

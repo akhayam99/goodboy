@@ -24,5 +24,8 @@ export const traceWaitsForOf = ({ node, all }: Params): string | null => {
         .flatMap((other) => (other.card === null ? [] : [other.card.roleLabel])),
     ),
   ];
-  return names.length === 0 ? null : `Waits for ${names.join(' and ')}`;
+  if (names.length > 0) {
+    return `Waits for ${names.join(' and ')}`;
+  }
+  return earlier.length === 0 ? null : `Starts after step ${last}`;
 };

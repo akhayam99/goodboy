@@ -104,7 +104,7 @@ describe('approving an Auto plan starts Build', () => {
       treeId: world.treeId,
     });
     expect(delegations.map((delegation) => delegation.role)).toEqual(['implementer']);
-    expect(autoCardHeadOf({ delegations }).name).toBe('Build');
+    expect(autoCardHeadOf({ delegations, states: ['running'] }).name).toBe('Build');
   });
 
   it('records nothing and tells Auto nothing on a second approve of the same version', async () => {
