@@ -1,3 +1,5 @@
+use std::collections::{HashMap, HashSet};
+
 use crate::guard::{is_stock_phrase, normalized, NO_SPEECH_LIMIT};
 use crate::pipeline::{CommandDecode, Decoded, Decoder, Guess, AUTO_LANGUAGE};
 use crate::prior::{vocabulary_hits, Prior};
@@ -183,20 +185,60 @@ fn padded(samples: &[f32]) -> Vec<f32> {
 struct Pass<'a> {
     audio: &'a [f32],
     prompt: &'a str,
+    vocabulary: &'a [String],
     audio_ctx: i32,
     max_tokens: i32,
     is_quiet: bool,
 }
 
-fn decode_in(decoder: &mut impl Decoder, pass: &Pass, language: &str) -> Result<String, String> {
+fn decode_with(
+    decoder: &mut impl Decoder,
+    pass: &Pass,
+    prompt: &str,
+    language: &str,
+) -> Result<String, String> {
     let decoded = decoder.decode_command(&CommandDecode {
         samples: pass.audio,
         language,
-        prompt: pass.prompt,
+        prompt,
         audio_ctx: pass.audio_ctx,
         max_tokens: pass.max_tokens,
     })?;
     Ok(text_of(&decoded, pass.is_quiet))
+}
+
+pub fn is_repeating(text: &str, max_tokens: i32) -> bool {
+    let normalized_text = normalized(text);
+    let words: Vec<&str> = normalized_text
+        .split(' ')
+        .filter(|word| !word.is_empty())
+        .collect();
+    if words.len() > max_tokens.max(0) as usize {
+        return true;
+    }
+    let mut trigrams: HashSet<&[&str]> = HashSet::new();
+    let mut bigrams: HashMap<&[&str], usize> = HashMap::new();
+    let has_repeated_trigram = words.windows(3).any(|gram| !trigrams.insert(gram));
+    let has_repeated_bigram = words.windows(2).any(|gram| {
+        let count = bigrams.entry(gram).or_insert(0);
+        *count += 1;
+        *count >= 3
+    });
+    has_repeated_trigram || has_repeated_bigram
+}
+
+fn decode_in(decoder: &mut impl Decoder, pass: &Pass, language: &str) -> Result<String, String> {
+    let text = decode_with(decoder, pass, pass.prompt, language)?;
+    if pass.prompt.is_empty() || !is_repeating(&text, pass.max_tokens) {
+        return Ok(text);
+    }
+    let plain = decode_with(decoder, pass, "", language)?;
+    let hits = |candidate: &str| vocabulary_hits(candidate, pass.vocabulary);
+    let is_plain_clean = !is_repeating(&plain, pass.max_tokens);
+    Ok(match is_plain_clean || hits(&plain) > hits(&text) {
+        true => plain,
+        false => text,
+    })
 }
 
 struct Candidate {
@@ -250,6 +292,7 @@ pub fn answer_command(
     let pass = Pass {
         audio: &audio,
         prompt: &prompt,
+        vocabulary: &job.vocabulary,
         audio_ctx: audio_ctx_for(audio.len(), job.is_partial),
         max_tokens: max_tokens_for(audio.len()),
         is_quiet: root_mean_square(&job.samples) < QUIET_RMS,
@@ -340,6 +383,7 @@ mod tests {
         says: Vec<(&'static str, &'static str)>,
         guesses: Option<Vec<Guess>>,
         no_speech: f32,
+        loop_with_prompt: Option<&'static str>,
     }
 
     impl Fake {
@@ -349,6 +393,7 @@ mod tests {
                 says,
                 guesses,
                 no_speech: 0.0,
+                loop_with_prompt: None,
             }
         }
     }
@@ -365,11 +410,15 @@ mod tests {
                 prompt: job.prompt.to_string(),
                 samples: job.samples.len(),
             });
-            let text = self
+            let said = self
                 .says
                 .iter()
                 .find(|(language, _)| *language == job.language)
                 .map_or("", |(_, text)| *text);
+            let text = match (self.loop_with_prompt, job.prompt.is_empty()) {
+                (Some(looped), false) => looped,
+                _ => said,
+            };
             Ok(Decoded {
                 segments: vec![DecodedSegment {
                     start_ms: 0,
@@ -659,6 +708,44 @@ mod tests {
             without_loops("open ledger-core then open notify-relay"),
             "open ledger-core then open notify-relay"
         );
+    }
+
+    #[test]
+    fn a_repeated_phrase_is_detected_and_a_plain_command_is_not() {
+        assert!(is_repeating(
+            "archivia questa sessione archivi a questa sessione archivi a questa sessione arch",
+            18
+        ));
+        assert!(is_repeating("no no no no", 18));
+        assert!(is_repeating("one two three four five six", 5));
+        assert!(!is_repeating("archivia questa sessione", 12));
+        assert!(!is_repeating("deploy notify-relay to staging", 12));
+        assert!(!is_repeating("open ledger-core then open notify-relay", 18));
+    }
+
+    #[test]
+    fn a_looping_decode_is_redone_without_the_vocabulary_prompt() {
+        let mut decoder = Fake::new(vec![("it", "archivia questa sessione")], None);
+        decoder.loop_with_prompt =
+            Some("archivia questa sessione archivi a questa sessione archivi a questa sessione");
+        let mut request = job("it", voice(1.5));
+        request.vocabulary = vec!["archivia".to_string(), "ledger-core".to_string()];
+        let answer = answer_command(&mut decoder, &mut Prior::default(), &request).unwrap();
+
+        assert_eq!(answer.text, "archivia questa sessione");
+        assert_eq!(decoder.calls.len(), 2);
+        assert!(!decoder.calls[0].prompt.is_empty());
+        assert_eq!(decoder.calls[1].prompt, "");
+    }
+
+    #[test]
+    fn a_clean_decode_is_never_redone() {
+        let mut decoder = Fake::new(vec![("it", "archivia questa sessione")], None);
+        let mut request = job("it", voice(1.5));
+        request.vocabulary = vec!["archivia".to_string()];
+        answer_command(&mut decoder, &mut Prior::default(), &request).unwrap();
+
+        assert_eq!(decoder.calls.len(), 1);
     }
 
     #[test]
