@@ -19,7 +19,7 @@ for their results, reads them and goes on. It is always on, with no switch to
 turn it off.
 An Auto conversation is a row of the session's one **Runs** entry ("Lead", or
 "Lead · plan X" when it follows a preset). Auto starts agents of the role it
-picks (`AUTO_ROLE_WHEN`), and agents started by hand keep working.
+picks (the `JOBS` table), and agents started by hand keep working.
 
 Each Lead is an Auto tree: the root agent (role `auto`) and the children it
 delegated, created at the start. Its phase, generation, spend cap and permission

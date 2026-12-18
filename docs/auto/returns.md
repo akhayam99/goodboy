@@ -52,7 +52,7 @@ request (the first line after the closing, else the last line before it).
   `needs_user` for none. `result_json.returned` keeps the needs and request.
 - An old `status="blocked"` closing is a return with no needs
   (`ChildClosing.isLegacyBlock`): it settles blocked before the report check, and
-  shell text may refine it to `no_shell`. A `status="returned"` with no needs
+  shell text no longer changes its reason. A `status="returned"` with no needs
   fails as a lost report.
 - A revise child that returns lands nothing, whole new version or not: the
   artifact keeps its version (`returnedRevise` in `finishAttempt.ts`).
