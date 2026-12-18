@@ -432,7 +432,7 @@
     "apps/desktop/src/features/auto/level/LevelUpgradeNotice.tsx": 2,
     "apps/desktop/src/features/auto/notes/LeadNoteRowView.tsx": 1,
     "apps/desktop/src/features/auto/notes/LeadNotesDrawer.tsx": 1,
-    "apps/desktop/src/features/auto/plan/AutoPlanToolbar.tsx": 1,
+    "apps/desktop/src/features/auto/plan/AutoPlanToolbar/index.tsx": 1,
     "apps/desktop/src/features/backup/components/BackupPage/ExportGroupsSection.tsx": 1,
     "apps/desktop/src/features/backup/components/BackupPage/ImportAllowRules.tsx": 2,
     "apps/desktop/src/features/backup/components/BackupPage/ImportPreviewSection.tsx": 5,
