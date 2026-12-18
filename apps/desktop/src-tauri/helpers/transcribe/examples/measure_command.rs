@@ -240,7 +240,11 @@ fn main() -> ExitCode {
     );
     let mut outcomes: Vec<(Phrase, Outcome)> = Vec::new();
     let mut false_texts = 0;
-    for (index, phrase) in phrases(&dir).into_iter().enumerate() {
+    let mut ordered: Vec<(usize, Phrase)> = phrases(&dir).into_iter().enumerate().collect();
+    if flag("order", "file") == "language" {
+        ordered.sort_by(|(_, left), (_, right)| left.language.cmp(&right.language));
+    }
+    for (index, phrase) in ordered {
         let is_negative = phrase.kind == "none";
         let samples = match is_negative {
             true => synthetic(&phrase.text),
