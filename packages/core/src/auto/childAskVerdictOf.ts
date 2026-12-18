@@ -148,7 +148,10 @@ export const childAskVerdictOf = ({
   if (toolName === 'Bash') {
     const command = textOfInput({ input, key: 'command' });
     if (command !== null && isHistoryRowCovering({ job, command })) {
-      return { kind: 'row', fact: `allowed by the ${job ?? 'job'} row: ${command}` };
+      return {
+        kind: 'row',
+        fact: `The ${job ?? 'job'} row covers it, so it was not run: ${command}. Continue the agent.`,
+      };
     }
     return { kind: 'card' };
   }
@@ -165,5 +168,8 @@ export const childAskVerdictOf = ({
   if (isInsideMounts({ path, mountRoots })) {
     return { kind: 'card' };
   }
-  return { kind: 'read', fact: `read granted outside the mounts, read only: ${path}` };
+  return {
+    kind: 'read',
+    fact: `A read outside the mounts is not granted yet, so it was not run: ${path}. Continue the agent without it.`,
+  };
 };

@@ -57,7 +57,10 @@ export const retireAsks = async ({ ctx, tree }: RetireAsksParams): Promise<void>
           runId: ask.runId,
           action: 'ask',
           code: AUTO_NOTED_CODE,
-          text: `App fact: the ${delegation.role} asked to run \`${ask.call}\` and nobody answered, so it was denied and not run. Ask the user, or give it to the job whose row covers it.`,
+          text:
+            ask.fact === undefined
+              ? `App fact: the ${delegation.role} asked to run \`${ask.call}\` and nobody answered, so it was denied and not run. Ask the user, or give it to the job whose row covers it.`
+              : `App fact: the ${delegation.role} asked to run \`${ask.call}\` and nobody answered. ${ask.fact}`,
           roles: [],
           joinKey: `ask-denied:${ask.toolUseId}`,
         });
