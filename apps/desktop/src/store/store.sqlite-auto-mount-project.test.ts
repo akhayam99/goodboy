@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertProject, insertWorkspace, setProjectValue } from '@goodboy/db';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
+import { withMountLock } from './slices/project-mounts/mountLocks';
 import { mountAutoProject } from './runtime/auto/mount/mountAutoProject';
 import type { MountProjectParams } from './runtime/auto/ports';
 import {
@@ -359,6 +360,35 @@ describe('mountAutoProject on the real store', () => {
       expect(facts).toHaveLength(1);
       expect(facts[0]).toContain(SETUP);
       expect(facts[0]).toContain('ERR_PNPM_OUTDATED_LOCKFILE');
+    });
+
+    it('keeps the repository lock free while the install runs', async () => {
+      const sessionId = await bootSession();
+      await setProjectValue({
+        db: storySqlite(),
+        projectId: ledger.id,
+        key: 'worktree.setup',
+        value: SETUP,
+      });
+      let finish: (() => void) | null = null;
+      const run = vi.fn(
+        () =>
+          new Promise<{ exitCode: number; stdout: string; stderr: string }>((resolve) => {
+            finish = () => resolve({ exitCode: 0, stdout: '', stderr: '' });
+          }),
+      );
+      useAppStore.setState({ runDiscoveredScript: run });
+
+      const pending = call({ sessionId, name: 'ledger-core', mode: 'mount' });
+      await vi.waitFor(() => expect(run).toHaveBeenCalled());
+      const other = await withMountLock({
+        key: `repo:${ledger.rootPath}`,
+        run: async () => 'free',
+      });
+      finish?.();
+
+      expect(other).toBe('free');
+      expect((await pending).kind).toBe('mounted');
     });
 
     it('runs nothing for a mount the person opens by hand', async () => {
