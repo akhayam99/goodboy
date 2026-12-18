@@ -16,6 +16,7 @@ import type {
 export type VoiceSceneVariant =
   | 'idle'
   | 'listening'
+  | 'glyphs'
   | 'understood'
   | 'clarify'
   | 'confirm'
@@ -51,7 +52,7 @@ type PlanParams = {
 type HeardParams = {
   readonly verdict: VoiceHeard['verdict'];
   readonly said: string;
-  readonly partial?: string;
+  readonly pendingWords?: number;
 };
 
 type MinutesParams = {
@@ -63,6 +64,7 @@ type Seed = {
   readonly voicePlan: Plan | null;
   readonly voiceHistory: ReadonlyArray<VoiceHistoryEntry>;
   readonly voiceHeard: VoiceHeard | null;
+  readonly voiceLevel?: number;
 };
 
 type VariantParams = {
@@ -110,11 +112,11 @@ const planOf = ({
   steps,
 });
 
-const heardOf = ({ verdict, said, partial = '' }: HeardParams): VoiceHeard => ({
+const heardOf = ({ verdict, said, pendingWords = 0 }: HeardParams): VoiceHeard => ({
   id: 'heard-scene',
   captureId: 'capture-scene',
   said,
-  partial,
+  pendingWords,
   source: 'voice',
   language: 'it',
   verdict,
@@ -291,10 +293,23 @@ const seedOf = ({ variant }: VariantParams): Seed => {
     return {
       ...IDLE,
       voiceMic: 'listening',
+      voiceLevel: 0.6,
       voiceHeard: heardOf({
         verdict: 'listening',
-        said: 'apri la sessione del ',
-        partial: 'rounding drift',
+        said: 'apri la sessione del',
+        pendingWords: 2,
+      }),
+    };
+  }
+  if (variant === 'glyphs') {
+    return {
+      ...IDLE,
+      voiceMic: 'listening',
+      voiceLevel: 0.7,
+      voiceHeard: heardOf({
+        verdict: 'listening',
+        said: 'apri la sessione di payments-api',
+        pendingWords: 4,
       }),
     };
   }

@@ -62,7 +62,8 @@ export type SetVoiceLanguageParams = {
 
 export type HearPartialParams = {
   readonly captureId: string;
-  readonly text: string;
+  readonly committed: string;
+  readonly pendingWords: number;
   readonly language: string;
 };
 

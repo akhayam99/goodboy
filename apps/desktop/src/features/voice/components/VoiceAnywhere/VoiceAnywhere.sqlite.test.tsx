@@ -174,12 +174,13 @@ describe('voice from any page', () => {
     act(() =>
       store.getState().voiceHearPartial({
         captureId: 'voice-capture-1',
-        text: 'allow Lead to run the tests',
+        committed: 'allow Lead to run',
+        pendingWords: 2,
         language: 'en',
       }),
     );
-    expect(pill.textContent).toContain('allow Lead to run the tests');
-    screen.getByText('the tests');
+    await waitFor(() => expect(pill.textContent).toContain('allow Lead to run'));
+    expect(pill.textContent).not.toContain('the tests');
 
     release();
     await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));

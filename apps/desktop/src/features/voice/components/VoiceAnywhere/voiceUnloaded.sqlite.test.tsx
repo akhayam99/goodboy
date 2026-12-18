@@ -136,7 +136,13 @@ const holdAndSay = async ({ text }: SayParams): Promise<void> => {
   act(() => store.getState().setVoiceMic({ mic: 'ready' }));
   await act(async () => {
     await hearTranscript({
-      transcript: { captureId: 'voice-capture-1', text, language: 'en', isFinal: true },
+      transcript: {
+        captureId: 'voice-capture-1',
+        committed: text,
+        pendingWords: 0,
+        language: 'en',
+        isFinal: true,
+      },
       getState: store.getState,
       loadPorts: () =>
         loadVoiceEngine().then((engine) =>

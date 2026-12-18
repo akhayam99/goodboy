@@ -38,7 +38,7 @@ export type VoiceHeard = {
   readonly id: string;
   readonly captureId: string | null;
   readonly said: string;
-  readonly partial: string;
+  readonly pendingWords: number;
   readonly source: VoiceHistorySource;
   readonly language: string | null;
   readonly verdict: VoiceHeardVerdict;

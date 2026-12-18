@@ -381,6 +381,8 @@ export { treeIndentPx } from './treeIndent';
 export { UsageGauge, type UsageGaugeProps, type UsageGaugeTone } from './components/UsageGauge';
 export { Ring, type RingProps, type RingTone } from './components/Ring';
 export { Meter, type MeterProps, type MeterSize } from './components/Meter';
+export { DecodingText } from './components/DecodingText';
+export { DECODE_GLYPHS } from './decodeGlyphs';
 export { METER_TRACK } from './meterTrack';
 export { SelectableRow, type SelectableRowProps } from './components/SelectableRow';
 export { Skeleton } from './components/Skeleton';

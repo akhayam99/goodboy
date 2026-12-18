@@ -52,7 +52,8 @@ const mount = ({ id }: MountParams): void => {
 
 const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['voice-idle', 'Sessions'],
-  ['voice-listening', 'rounding drift'],
+  ['voice-listening', 'apri la sessione del'],
+  ['voice-listening-glyphs', 'apri la sessione di payments-api'],
   ['voice-understood', 'Run pnpm test in ledger-core'],
   ['voice-clarify', 'Which webhook session?'],
   ['voice-confirm', 'Press Enter. Esc cancels.'],

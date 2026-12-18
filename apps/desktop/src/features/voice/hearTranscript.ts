@@ -31,7 +31,8 @@ export const hearTranscript = async ({
   if (!transcript.isFinal) {
     state.voiceHearPartial({
       captureId: transcript.captureId,
-      text: transcript.text,
+      committed: transcript.committed,
+      pendingWords: transcript.pendingWords,
       language: transcript.language,
     });
     return;
@@ -40,7 +41,7 @@ export const hearTranscript = async ({
     state.voiceHearFailed({ error: transcript.error });
     return;
   }
-  if (transcript.text.trim() === '') {
+  if (transcript.committed.trim() === '') {
     state.voiceHearFailed({ error: null });
     return;
   }
@@ -50,8 +51,17 @@ export const hearTranscript = async ({
     return;
   }
   if (ports === null) {
-    getState().voiceMarkUnloaded({ heardId: heard.id, said: transcript.text.trim(), language });
+    getState().voiceMarkUnloaded({
+      heardId: heard.id,
+      said: transcript.committed.trim(),
+      language,
+    });
     return;
   }
-  await getState().submitUtterance({ text: transcript.text, language, source: 'voice', ports });
+  await getState().submitUtterance({
+    text: transcript.committed,
+    language,
+    source: 'voice',
+    ports,
+  });
 };

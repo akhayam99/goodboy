@@ -20,10 +20,10 @@ export const pillViewOf = ({ floatId, isVoicePage, mic, heard }: Params): PillVi
     return NONE;
   }
   if (heard.verdict === 'listening' && mic === 'listening') {
-    return { kind: 'listening', said: heard.said, partial: heard.partial };
+    return { kind: 'listening', said: heard.said, pendingWords: heard.pendingWords };
   }
   if (heard.verdict === 'listening') {
-    return { kind: 'working', said: `${heard.said}${heard.partial}` };
+    return { kind: 'working', said: heard.said };
   }
   if (heard.verdict === 'unloaded') {
     return { kind: 'unloaded', heardId: heard.id, said: heard.said };

@@ -25,10 +25,13 @@ export const VoiceFloat = ({ children }: Props) => {
     floatId !== null && (view.kind === 'plan' || view.kind === 'line' || view.kind === 'answer');
   return (
     <div data-voice-anywhere="" className="flex min-w-0">
-      {view.kind === 'listening' ? (
-        <ListenPill said={view.said} partial={view.partial} isWorking={false} />
+      {view.kind === 'listening' || view.kind === 'working' ? (
+        <ListenPill
+          said={view.said}
+          pendingWords={view.kind === 'listening' ? view.pendingWords : 0}
+          isWorking={view.kind === 'working'}
+        />
       ) : null}
-      {view.kind === 'working' ? <ListenPill said={view.said} partial="" isWorking /> : null}
       {view.kind === 'unloaded' ? <UnloadedPill heardId={view.heardId} said={view.said} /> : null}
       {view.kind === 'listening' || view.kind === 'working' || view.kind === 'unloaded'
         ? null

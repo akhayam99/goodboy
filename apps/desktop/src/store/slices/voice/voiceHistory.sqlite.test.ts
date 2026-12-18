@@ -263,22 +263,24 @@ describe('a said or typed command', () => {
 });
 
 describe('what the mic heard', () => {
-  it('shows the live words with the last two still muted, for its own capture only', () => {
+  it('shows the committed words and a pending count, for its own capture only', () => {
     store.getState().voiceListen({ captureId: 'voice-capture-1' });
     store.getState().voiceHearPartial({
       captureId: 'voice-capture-9',
-      text: 'archive everything',
+      committed: 'archive everything',
+      pendingWords: 0,
       language: 'en',
     });
     store.getState().voiceHearPartial({
       captureId: 'voice-capture-1',
-      text: 'apri la sessione del rounding drift',
+      committed: 'apri la sessione del',
+      pendingWords: 2,
       language: 'it',
     });
 
     expect(store.getState().voiceHeard).toMatchObject({
-      said: 'apri la sessione del ',
-      partial: 'rounding drift',
+      said: 'apri la sessione del',
+      pendingWords: 2,
       verdict: 'listening',
     });
     expect(store.getState().voiceMic).toBe('listening');

@@ -5,6 +5,7 @@ import { VoiceScene } from './VoiceScene';
 export const VOICE_SCENES = {
   'voice-idle': () => <VoiceScene variant="idle" />,
   'voice-listening': () => <VoiceScene variant="listening" />,
+  'voice-listening-glyphs': () => <VoiceScene variant="glyphs" />,
   'voice-understood': () => <VoiceScene variant="understood" />,
   'voice-clarify': () => <VoiceScene variant="clarify" />,
   'voice-confirm': () => <VoiceScene variant="confirm" />,

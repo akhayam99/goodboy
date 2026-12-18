@@ -1,10 +1,11 @@
 import { useState, type RefObject } from 'react';
-import { Button, Kbd, Meter, Tooltip } from '@goodboy/ui';
+import { Button, DecodingText, Kbd, Meter, Tooltip } from '@goodboy/ui';
 import { Microphone, MicrophoneSlash, Send } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../store';
 import { shortcutKeysOf } from '../../../../shared/keyboard/shortcutKeysOf';
 import { NAMES } from '../../../../shared/utils/names';
 import { voiceTalkPort } from '../../voiceTalkPort';
+import { useIsVoiced } from '../../hooks/useIsVoiced';
 
 type Props = {
   readonly draft: string;
@@ -24,7 +25,8 @@ export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Prop
   const mic = useAppStore((state) => state.voiceMic);
   const level = useAppStore((state) => state.voiceLevel);
   const said = useAppStore((state) => state.voiceHeard?.said ?? state.voicePlan?.utterance ?? '');
-  const partial = useAppStore((state) => state.voiceHeard?.partial ?? '');
+  const pendingWords = useAppStore((state) => state.voiceHeard?.pendingWords ?? 0);
+  const isVoiced = useIsVoiced();
   const isTyped = useAppStore(
     (state) => (state.voiceHeard?.source ?? state.voicePlan?.source ?? null) === 'typed',
   );
@@ -32,7 +34,7 @@ export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Prop
   const isListening = mic === 'listening';
   const canListen = mic !== 'blocked' && mic !== 'downloading';
   const isPhraseShown =
-    isListening || (draft === '' && !isFocused && (said !== '' || partial !== ''));
+    isListening || (draft === '' && !isFocused && (said !== '' || pendingWords > 0));
 
   return (
     <div className="material-raised flex min-w-0 items-center gap-default rounded-lg border border-border-soft bg-subtle p-default">
@@ -100,8 +102,12 @@ export const TalkBox = ({ draft, inputRef, onDraft, onSend, onFocusInput }: Prop
               className="pointer-events-none absolute inset-0 flex min-w-0 items-center gap-tight"
             >
               <span className="min-w-0 truncate text-prose">
-                <span className="text-foreground">{said}</span>
-                <span className="text-muted-foreground">{partial}</span>
+                <DecodingText
+                  committed={said}
+                  pendingCount={pendingWords}
+                  isFinal={!isListening}
+                  isVoiced={isVoiced}
+                />
               </span>
               {isTyped && !isListening ? (
                 <span className="shrink-0 text-meta text-faint-foreground">Typed</span>

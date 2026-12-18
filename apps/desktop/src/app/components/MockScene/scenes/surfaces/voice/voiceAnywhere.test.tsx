@@ -37,7 +37,7 @@ afterEach(() => {
 type SceneId = keyof typeof VOICE_ANYWHERE_SCENES;
 
 const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
-  ['voice-anywhere-listening', 'the tests'],
+  ['voice-anywhere-listening', 'allow Lead to run'],
   ['voice-anywhere-confirm', 'This time only'],
   ['voice-anywhere-result', 'Switched to the dark theme'],
   ['voice-anywhere-failed', 'Lead stopped waiting for this permission.'],

@@ -16,7 +16,7 @@ type StepParams = {
 type HeardParams = {
   readonly verdict: VoiceHeard['verdict'];
   readonly said: string;
-  readonly partial: string;
+  readonly pendingWords: number;
 };
 
 const FLOAT_ID = 'float-scene';
@@ -40,11 +40,11 @@ const shapeOf = ({ status }: StepParams): Shape =>
     : { said: SAID, commandId: 'lead.allow', text: STEP_TEXT, inverse: null };
 const REFUSED = 'Lead stopped waiting for this permission.';
 
-const heardOf = ({ verdict, said, partial }: HeardParams): VoiceHeard => ({
+const heardOf = ({ verdict, said, pendingWords }: HeardParams): VoiceHeard => ({
   id: 'heard-anywhere',
   captureId: 'capture-anywhere',
   said,
-  partial,
+  pendingWords,
   source: 'voice',
   language: 'en',
   verdict,
@@ -117,10 +117,11 @@ export const installVoiceAnywhere = ({ variant }: VariantParams): void => {
     useAppStore.setState({
       voiceFloatId: FLOAT_ID,
       voiceMic: 'listening',
+      voiceLevel: 0.6,
       voiceHeard: heardOf({
         verdict: 'listening',
-        said: 'allow Lead to run ',
-        partial: 'the tests',
+        said: 'allow Lead to run',
+        pendingWords: 2,
       }),
       voicePlan: null,
     });
@@ -131,7 +132,7 @@ export const installVoiceAnywhere = ({ variant }: VariantParams): void => {
   useAppStore.setState({
     voiceFloatId: FLOAT_ID,
     voiceMic: 'ready',
-    voiceHeard: heardOf({ verdict: 'planned', said: shapeOf({ status }).said, partial: '' }),
+    voiceHeard: heardOf({ verdict: 'planned', said: shapeOf({ status }).said, pendingWords: 0 }),
     voicePlan: planOf({ status }),
     voiceHistory: variant === 'confirm' ? [] : [entryOf({ status })],
   });

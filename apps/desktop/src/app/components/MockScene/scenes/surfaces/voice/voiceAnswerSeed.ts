@@ -161,7 +161,7 @@ export const installVoiceAnswer = ({ variant }: VariantParams): void => {
       id: 'heard-answer',
       captureId: 'capture-answer',
       said: shape.said,
-      partial: '',
+      pendingWords: 0,
       source: 'voice',
       language: 'it',
       verdict: 'planned',

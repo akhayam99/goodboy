@@ -10,7 +10,8 @@ export type StartedCapture = {
 
 export type VoiceTranscript = {
   readonly captureId: string;
-  readonly text: string;
+  readonly committed: string;
+  readonly pendingWords: number;
   readonly language: string;
   readonly isFinal: boolean;
   readonly error?: string;

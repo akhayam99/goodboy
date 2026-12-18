@@ -26,7 +26,7 @@ export type FloatMiss = {
 
 export type FloatView =
   | { readonly kind: 'none' }
-  | { readonly kind: 'listening'; readonly said: string; readonly partial: string }
+  | { readonly kind: 'listening'; readonly said: string; readonly pendingWords: number }
   | { readonly kind: 'working'; readonly said: string }
   | { readonly kind: 'unloaded'; readonly heardId: string; readonly said: string }
   | { readonly kind: 'plan'; readonly plan: Plan }

@@ -83,7 +83,7 @@ export const submitUtterance =
         id: heardId,
         captureId,
         said,
-        partial: '',
+        pendingWords: 0,
         source,
         language,
         verdict: 'working',
