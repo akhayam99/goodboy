@@ -9,7 +9,7 @@ import { createDictationActions } from './dictationActions';
 import { expireConfirm } from './expireConfirm';
 import { createHeardActions } from './heardActions';
 import { createLanguageActions } from './languageActions';
-import { loadVoiceHistory } from './loadVoiceHistory';
+import { loadVoiceTurns } from './loadVoiceTurns';
 import { pickCandidate } from './pickCandidate';
 import { refreshAnswer } from './refreshAnswer';
 import { createPlanPorts } from './planPorts';
@@ -45,7 +45,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     expireConfirm: expireConfirm({ get }),
     runNearest: runNearest({ set, get }),
     retryHistoryEntry: retryHistoryEntry({ get }),
-    loadVoiceHistory: loadVoiceHistory({ set, get }),
+    loadVoiceTurns: loadVoiceTurns({ set, get }),
     ...createHeardActions({ set }),
     ...createDictationActions({ set }),
     ...createLanguageActions({ set, get }),

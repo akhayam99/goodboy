@@ -27,6 +27,7 @@ import { terminalPanelsOf } from '../../../store/slices/drawer/terminalPanels/te
 import type { PlanInputStep } from '../plan';
 import { resolveSpokenArgs } from '../resolve/resolveSpokenArgs';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const session = aSession({ goal: 'Retry webhooks', workspaceId: WORKSPACE });
@@ -147,7 +148,7 @@ describe('terminal.renameTab', () => {
     expect(renamed).toEqual([`${SERVER.id}:api server`]);
 
     await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports,
     });
 

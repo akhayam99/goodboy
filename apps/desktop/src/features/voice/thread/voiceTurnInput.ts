@@ -6,4 +6,5 @@ export type VoiceTurnInput = {
   readonly headline: string;
   readonly outcome: string;
   readonly refs: ReadonlyArray<VoiceFocusRef>;
+  readonly isTainted?: boolean;
 };

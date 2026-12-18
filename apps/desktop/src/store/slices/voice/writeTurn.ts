@@ -1,21 +1,25 @@
-import { saveVoiceHistory } from '@goodboy/db/voice-history';
+import { saveVoiceTurn } from '@goodboy/db/voice-turns';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { NOTHING_CHANGED } from '../notifications/errorRecovery';
-import type { VoiceHistoryEntry } from './state';
+import type { VoiceTurnEntry } from './state';
 import type { GetFn, SetFn } from './types';
 
 type Params = {
   readonly set: SetFn;
   readonly get: GetFn;
-  readonly entry: VoiceHistoryEntry;
+  readonly entry: VoiceTurnEntry;
 };
 
-const KEPT = 200;
+const KEPT = 1000;
 
-export const writeHistory = async ({ set, get, entry }: Params): Promise<boolean> => {
+const writeCounts = new Map<string, number>();
+
+export const writeTurn = async ({ set, get, entry }: Params): Promise<boolean> => {
   const { steps, ...rest } = entry;
+  const write = (writeCounts.get(entry.id) ?? 0) + 1;
+  writeCounts.set(entry.id, write);
   try {
-    await saveVoiceHistory({
+    await saveVoiceTurn({
       db: tauriDatabase,
       record: {
         ...rest,
@@ -41,12 +45,19 @@ export const writeHistory = async ({ set, get, entry }: Params): Promise<boolean
     });
     return false;
   }
+  if (writeCounts.get(entry.id) !== write) {
+    return true;
+  }
+  writeCounts.delete(entry.id);
   set((state) => {
-    const isKnown = state.voiceHistory.some((candidate) => candidate.id === entry.id);
-    const voiceHistory = isKnown
-      ? state.voiceHistory.map((candidate) => (candidate.id === entry.id ? entry : candidate))
-      : [entry, ...state.voiceHistory].slice(0, KEPT);
-    return { voiceHistory };
+    const isKnown = state.voiceTurns[entry.id] !== undefined;
+    const ids = isKnown ? state.voiceTurnIds : [entry.id, ...state.voiceTurnIds];
+    const kept = ids.slice(0, KEPT);
+    const voiceTurns = { ...state.voiceTurns, [entry.id]: entry };
+    for (const id of ids.slice(KEPT)) {
+      delete voiceTurns[id];
+    }
+    return { voiceTurns, voiceTurnIds: kept };
   });
   return true;
 };

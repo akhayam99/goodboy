@@ -20,6 +20,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../storyHarness';
+import { voiceTurnListOf } from '../../../features/voice/voiceTurnListOf';
 
 const A = aSession({ goal: 'Refund the duplicate payout' });
 const B = aSession({ goal: 'Retry the webhook in payments-api' });
@@ -247,7 +248,7 @@ describe('cancel keeps only the latest plan', () => {
 
     expect(planOf()?.steps.map((step) => step.status)).toEqual(['done', 'skipped']);
     expect(kit.log).toEqual([`hold:start:${B.id}`, `hold:end:${B.id}`]);
-    expect(store.getState().voiceHistory).toHaveLength(1);
+    expect(voiceTurnListOf({ state: store.getState() })).toHaveLength(1);
   });
 
   it('drops the late answer of an old plan from the screen and keeps it in the history', async () => {
@@ -274,9 +275,8 @@ describe('cancel keeps only the latest plan', () => {
     expect(planOf()?.steps.map((step) => step.status)).toEqual(['done']);
     expect(kit.log).toEqual([`hold:start:${B.id}`, `mark:${A.id}`, `hold:end:${B.id}`]);
     expect(
-      store
-        .getState()
-        .voiceHistory.map((entry) => entry.id)
+      voiceTurnListOf({ state: store.getState() })
+        .map((entry) => entry.id)
         .sort(),
     ).toEqual([firstId, secondId].sort());
   });

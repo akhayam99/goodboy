@@ -34,6 +34,15 @@ export const startPlan =
     latest.cancel({ key: LOOP_KEY });
     stopLoop({ set, get, text: 'Replaced by a newer phrase.' });
     const planId = crypto.randomUUID();
+    const thread = get().voiceThread;
+    const meta = {
+      threadId:
+        thread !== null && workspaceId !== null && thread.workspaceId === workspaceId
+          ? thread.id
+          : null,
+      workspaceId,
+      place: { label: '', refs: focus },
+    };
     const claim = latest.claim({ key: PLAN_KEY });
     const run = { ports, isCurrent: claim.isCurrent, focus, workspaceId };
     planPorts.save({ planId, run });
@@ -52,10 +61,10 @@ export const startPlan =
     );
     if (isControlInPlan) {
       refusePlan({ set, planId, reason: CONTROL_ONLY });
-      await syncPlanHistory({ set, get, planId });
+      await syncPlanHistory({ set, get, planId, meta });
       return planId;
     }
-    await syncPlanHistory({ set, get, planId });
+    await syncPlanHistory({ set, get, planId, meta });
     await runVoicePlan({ set, get, planId, fromIndex: 0, run });
     return planId;
   };

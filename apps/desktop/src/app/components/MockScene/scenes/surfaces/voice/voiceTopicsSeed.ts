@@ -1,13 +1,16 @@
 import type { VoiceThreadRecord } from '@goodboy/types';
 import { myTasksAnswerOf } from '../../../../../../features/commands/answers/myTasksAnswerOf';
 import { needsMeAnswerOf } from '../../../../../../features/commands/answers/needsMeAnswerOf';
+import { turnEntryOf } from '../../../../../../features/voice/turnEntryOf';
+import { turnsStateOf } from '../../../../../../features/voice/turnsStateOf';
 import { useAppStore } from '../../../../../../store';
-import type { VoiceHistoryEntry } from '../../../../../../store/slices/voice/state';
+import type { VoiceTurnEntry } from '../../../../../../store/slices/voice/state';
 
 type TopicsSeed = {
   readonly voiceThread: VoiceThreadRecord;
   readonly voiceTopics: ReadonlyArray<VoiceThreadRecord>;
-  readonly voiceHistory: ReadonlyArray<VoiceHistoryEntry>;
+  readonly voiceTurns: Readonly<Record<string, VoiceTurnEntry>>;
+  readonly voiceTurnIds: ReadonlyArray<string>;
 };
 
 type EntryParams = {
@@ -20,27 +23,28 @@ type EntryParams = {
 
 const MINUTE = 60_000;
 
-const entryOf = ({ id, said, commandId, outcome, minutes }: EntryParams): VoiceHistoryEntry => ({
-  id,
-  said,
-  language: 'it',
-  source: 'voice',
-  outcome,
-  status: 'done',
-  steps: [
-    {
-      index: 0,
-      commandId,
-      text: outcome,
-      status: 'done',
-      reason: null,
-      touched: [],
-      inverse: null,
-      undoId: null,
-    },
-  ],
-  createdAt: new Date(Date.now() - minutes * MINUTE).toISOString(),
-});
+const entryOf = ({ id, said, commandId, outcome, minutes }: EntryParams): VoiceTurnEntry =>
+  turnEntryOf({
+    id,
+    said,
+    languages: ['it'],
+    source: 'voice',
+    outcome,
+    status: 'done',
+    steps: [
+      {
+        index: 0,
+        commandId,
+        text: outcome,
+        status: 'done',
+        reason: null,
+        touched: [],
+        inverse: null,
+        undoId: null,
+      },
+    ],
+    createdAt: new Date(Date.now() - minutes * MINUTE).toISOString(),
+  });
 
 export const topicsSeedOf = (): TopicsSeed => {
   const state = useAppStore.getState();
@@ -79,5 +83,9 @@ export const topicsSeedOf = (): TopicsSeed => {
     focus: second === undefined ? [] : [{ kind: 'session', id: second.id, label: second.goal }],
     turns: [],
   };
-  return { voiceThread: live, voiceTopics: [live, old], voiceHistory: [needsMe, myTasks] };
+  return {
+    voiceThread: live,
+    voiceTopics: [live, old],
+    ...turnsStateOf({ entries: [needsMe, myTasks] }),
+  };
 };

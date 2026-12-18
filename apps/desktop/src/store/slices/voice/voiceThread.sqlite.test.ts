@@ -30,6 +30,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../storyHarness';
+import { voiceTurnListOf } from '../../../features/voice/voiceTurnListOf';
 
 const NORTHWIND = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const ROUNDING = aSession({
@@ -539,7 +540,7 @@ describe('a follow-up about tracker work', () => {
     const saved = (await savedThreads())[0];
     expect(saved?.turns.map((turn) => turn.headline)).toEqual([
       'New appointments card is in progress; its pull request is failing checks (pull request #57 · Open, checks failing)',
-      store.getState().voiceHistory[0]?.outcome,
+      voiceTurnListOf({ state: store.getState() })[0]?.outcome,
     ]);
   });
 });

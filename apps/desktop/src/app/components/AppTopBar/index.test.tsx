@@ -99,7 +99,9 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
       voiceMic: 'ready',
       voiceHeard: null,
       voicePlan: null,
-      voiceHistory: [],
+      voiceDictation: null,
+      voiceTurns: {},
+      voiceTurnIds: [],
     },
   };
 });

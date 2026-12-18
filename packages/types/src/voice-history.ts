@@ -35,14 +35,3 @@ export type VoiceHistoryStep = {
   readonly restoredText?: string;
   readonly keptNoun?: string;
 };
-
-export type VoiceHistoryRecord = {
-  readonly id: string;
-  readonly said: string;
-  readonly language: string | null;
-  readonly source: VoiceHistorySource;
-  readonly outcome: string;
-  readonly status: VoiceHistoryStatus;
-  readonly steps: ReadonlyArray<VoiceHistoryStep>;
-  readonly createdAt: string;
-};

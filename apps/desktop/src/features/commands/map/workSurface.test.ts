@@ -42,6 +42,7 @@ import {
 } from '../../../store/slices/session-view/testing/attentionReplay.fixtures';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
 
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;
@@ -154,7 +155,7 @@ describe('doneLane.archiveAll', () => {
     await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
 
     const isUndone = await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports: kit.ports,
     });
 
@@ -234,7 +235,7 @@ describe('the capture line commands', () => {
     await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
 
     await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports: kit.ports,
     });
 
@@ -252,7 +253,7 @@ describe('the capture line commands', () => {
     expect(dbSpies.snoozeReminder).toHaveBeenCalledTimes(1);
 
     await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports: kit.ports,
     });
 
@@ -270,7 +271,7 @@ describe('the capture line commands', () => {
     expect(store.getState().captureEntries[0]?.text).toBe('Call Robin Hale at three');
 
     await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports: kit.ports,
     });
 

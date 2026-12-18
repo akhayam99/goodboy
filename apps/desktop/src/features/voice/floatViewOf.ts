@@ -6,7 +6,7 @@ import type { AnyVoiceCommand } from '../commands/voiceCommand';
 import type {
   VoiceDictation,
   VoiceHeard,
-  VoiceHistoryEntry,
+  VoiceTurnEntry,
   VoiceMic,
 } from '../../store/slices/voice/state';
 import { answerOfPlan } from './answerOfPlan';
@@ -62,13 +62,13 @@ type Params = {
   readonly heard: VoiceHeard | null;
   readonly dictation: VoiceDictation | null;
   readonly plan: Plan | null;
-  readonly history: ReadonlyArray<VoiceHistoryEntry>;
+  readonly history: ReadonlyArray<VoiceTurnEntry>;
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
 };
 
 type PlanLineParams = {
   readonly plan: Plan;
-  readonly entry: VoiceHistoryEntry | undefined;
+  readonly entry: VoiceTurnEntry | undefined;
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
 };
 

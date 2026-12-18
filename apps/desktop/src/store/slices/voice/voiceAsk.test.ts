@@ -39,6 +39,7 @@ import { asOfTextOf } from '../../../features/voice/asOfTextOf';
 import { focusRefsOfPlan } from '../../../features/voice/thread/focusRefsOfPlan';
 import { historyActionOf } from '../../../features/voice/historyActionOf';
 import { githubOf } from '../../../test/storyHarness/northwindFixture';
+import { voiceTurnListOf } from '../../../features/voice/voiceTurnListOf';
 
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;
@@ -170,7 +171,7 @@ describe('questions about pull requests', () => {
     expect(step?.status).toBe('done');
     expect(step?.pending).toBeNull();
     expect(step?.undoId).toBeNull();
-    const entry = store.getState().voiceHistory[0];
+    const entry = voiceTurnListOf({ state: store.getState() })[0];
     expect(entry?.outcome).toBe(
       'Yes: the one check passed on Retry webhooks without double credit',
     );

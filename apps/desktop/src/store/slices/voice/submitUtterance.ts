@@ -5,6 +5,8 @@ import { nearestCommandsOf } from '../../../features/commands/nearestCommandsOf'
 import { verbConfirmOf } from '../../../features/commands/verbConfirmOf';
 import { waitingWordOf } from '../../../features/commands/waitingWordOf';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
+import { turnEntryOf } from '../../../features/voice/turnEntryOf';
+import type { WorkspaceId } from '@goodboy/types';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
 import { voiceContextOf } from '../../../features/voice/thread/voiceContextOf';
 import { patchHeard } from './patchHeard';
@@ -17,7 +19,7 @@ import type {
   SubmitVerdict,
 } from './types';
 import type { UtteranceRoute } from './utteranceRoute';
-import { writeHistory } from './writeHistory';
+import { writeTurn } from './writeTurn';
 
 type Deps = {
   readonly set: SetFn;
@@ -32,6 +34,7 @@ type UnplannedParams = {
   readonly said: string;
   readonly language: string | null;
   readonly source: VoiceHistorySource;
+  readonly workspaceId: WorkspaceId | null;
   readonly outcome: string;
 };
 
@@ -50,21 +53,25 @@ const writeUnplanned = async ({
   said,
   language,
   source,
+  workspaceId,
   outcome,
 }: UnplannedParams): Promise<void> => {
-  await writeHistory({
+  const thread = get().voiceThread;
+  await writeTurn({
     set,
     get,
-    entry: {
+    entry: turnEntryOf({
       id: heardId,
       said,
-      language,
+      languages: language === null ? [] : [language],
       source,
       outcome,
       status: 'failed',
       steps: [],
       createdAt: new Date().toISOString(),
-    },
+      workspaceId,
+      threadId: thread !== null && thread.workspaceId === workspaceId ? thread.id : null,
+    }),
   });
   set({ voicePlan: null });
 };
@@ -155,7 +162,7 @@ export const submitUtterance =
       get().voiceMarkUnloaded({ heardId, said, language });
       return 'unloaded';
     }
-    const unplanned = { set, get, heardId, said, language, source };
+    const unplanned = { set, get, heardId, said, language, source, workspaceId };
     if (route.kind === 'failed') {
       const error = `Couldn't plan these words: ${route.reason}`;
       await writeUnplanned({ ...unplanned, outcome: error });

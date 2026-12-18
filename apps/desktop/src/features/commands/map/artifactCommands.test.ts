@@ -29,6 +29,7 @@ import { PLAN_FIXTURE_PLANNER, PLAN_FIXTURE_SESSION } from '../../../test/planFi
 import type { PlanInputStep } from '../plan';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
 
 const AT = brandId<IsoDateTime>({ value: '2026-12-16T09:00:00.000Z' });
 const REPORT_ID = brandId<ArtifactId>({ value: 'report-webhook-retries' });
@@ -169,7 +170,7 @@ describe('artifact.delete', () => {
     await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
 
     await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports,
     });
 

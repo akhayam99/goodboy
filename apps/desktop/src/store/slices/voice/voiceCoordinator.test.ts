@@ -26,6 +26,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../storyHarness';
+import { voiceTurnListOf } from '../../../features/voice/voiceTurnListOf';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 const B = aSession({ goal: 'Retry webhooks without double credit' });
@@ -213,7 +214,7 @@ describe('the coordinator lane', () => {
     expect(prompts).toHaveLength(2);
     expect(kit.log).toEqual([]);
     expect(heard()?.verdict).toBe('notUnderstood');
-    expect(store.getState().voiceHistory[0]).toMatchObject({
+    expect(voiceTurnListOf({ state: store.getState() })[0]).toMatchObject({
       said: 'mark that session by its id',
       outcome: NOT_UNDERSTOOD,
       status: 'failed',

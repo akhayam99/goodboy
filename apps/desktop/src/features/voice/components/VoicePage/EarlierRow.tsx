@@ -1,7 +1,7 @@
 import { Button } from '@goodboy/ui';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
-import type { VoiceHistoryEntry } from '../../../../store/slices/voice/state';
+import type { VoiceTurnEntry } from '../../../../store/slices/voice/state';
 import { NAMES } from '../../../../shared/utils/names';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
@@ -9,7 +9,7 @@ import { historyActionOf } from '../../historyActionOf';
 import { VoiceTag } from '../VoiceTag';
 
 type Props = {
-  readonly entry: VoiceHistoryEntry;
+  readonly entry: VoiceTurnEntry;
   readonly ports: VoicePorts;
 };
 
@@ -26,7 +26,7 @@ export const EarlierRow = ({ entry, ports }: Props) => {
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-center gap-tight">
           <span className="min-w-0 truncate text-ui text-foreground">“{entry.said}”</span>
-          <VoiceTag source={entry.source} language={entry.language} />
+          <VoiceTag source={entry.source} language={entry.languages[0] ?? null} />
         </span>
         <span className="truncate text-meta text-muted-foreground">{entry.outcome}</span>
       </span>

@@ -31,6 +31,7 @@ import {
 } from '../../../store/storyHarness';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'ws-harborline' });
 const NORTHWIND = brandId<WorkspaceId>({ value: 'ws-northwind' });
@@ -130,7 +131,7 @@ describe('reminder.create', () => {
     });
     const created = store.getState().captureEntries[0];
 
-    const entry = store.getState().voiceHistory[0];
+    const entry = voiceTurnListOf({ state: store.getState() })[0];
     const isUndone = await store.getState().undoHistoryEntry({
       entryId: entry?.id ?? '',
       ports: voiceTestKit({ store, extra: commandMap }).ports,

@@ -1,11 +1,11 @@
 import type { VoiceThreadRecord } from '@goodboy/types';
-import type { VoiceHistoryEntry } from '../../../store/slices/voice/state';
+import type { VoiceTurnEntry } from '../../../store/slices/voice/state';
 import { isThreadLive } from './isThreadLive';
 import { talkingAboutOf } from './talkingAboutOf';
 import { VOICE_THREAD_LIMITS } from './voiceThreadLimits';
 
 type Params = {
-  readonly entries: ReadonlyArray<VoiceHistoryEntry>;
+  readonly entries: ReadonlyArray<VoiceTurnEntry>;
   readonly topics: ReadonlyArray<VoiceThreadRecord>;
   readonly live: VoiceThreadRecord | null;
   readonly workspaceId: string | null;
@@ -17,18 +17,18 @@ export type TopicGroup = {
   readonly label: string | null;
   readonly lastAt: string | null;
   readonly isLive: boolean;
-  readonly entries: ReadonlyArray<VoiceHistoryEntry>;
+  readonly entries: ReadonlyArray<VoiceTurnEntry>;
 };
 
 type TopicOfParams = {
-  readonly entry: VoiceHistoryEntry;
+  readonly entry: VoiceTurnEntry;
   readonly ordered: ReadonlyArray<VoiceThreadRecord>;
   readonly liveId: string | null;
 };
 
 type LabelParams = {
   readonly topic: VoiceThreadRecord;
-  readonly entries: ReadonlyArray<VoiceHistoryEntry>;
+  readonly entries: ReadonlyArray<VoiceTurnEntry>;
 };
 
 const OUTSIDE = 'outside';
@@ -75,7 +75,7 @@ export const topicGroupsOf = ({
   const all = live === null ? topics : [live, ...topics.filter((topic) => topic.id !== live.id)];
   const ordered = [...all].sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt));
   const liveId = live !== null && isThreadLive({ thread: live, workspaceId, now }) ? live.id : null;
-  const byTopic = new Map<string, Array<VoiceHistoryEntry>>();
+  const byTopic = new Map<string, Array<VoiceTurnEntry>>();
   for (const entry of entries) {
     const key = topicOf({ entry, ordered, liveId }) ?? OUTSIDE;
     byTopic.set(key, [...(byTopic.get(key) ?? []), entry]);

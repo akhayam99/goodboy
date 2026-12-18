@@ -95,15 +95,21 @@ another capture is dropped), writes the text through the field's setter only
 and ends the hold on a final, an Esc or a fault. A failed final puts the old
 text back and shows the error as a failed line.
 
-The history is one `voice_history` row per phrase, written after each outcome
-through `writeHistory`, the one function that owns its storage: it saves the
-row first and changes the store only after the save. Each step keeps its ids
+The history is one `voice_turns` row per phrase, written at the start of the
+tool loop, after each round and after each outcome through `writeTurn`, the one
+function that owns its storage: it saves the row first, changes the store only
+after the save and drops the answer of an older write of the same turn. The
+store keeps `voiceTurns` by id and `voiceTurnIds` newest first, so a row
+subscribes to one entry. The loop and its plan share one id, so one phrase is
+one row. A turn that read untrusted text keeps `isTainted` once set, and the
+summary fold gets only the outcome line the app wrote for it. A row copied from
+the old `voice_history` has no workspace or thread. Each step keeps its ids
 and its inverse call. `undoHistoryEntry` undoes the steps of an entry in
 reverse, through the undo stack in the same run and through the saved inverse
 after a restart, when `pre` still passes. `registerUndo` wraps the stack entry
 so the global undo marks the same step through `markStepsUndone`; once its undo
 id has left the stack, a row never falls back to the inverse in the same run.
-`loadVoiceHistory` runs once at boot
+`loadVoiceTurns` runs once at boot
 and marks a row still running as stopped.
 
 ## The control lane

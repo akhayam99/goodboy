@@ -23,8 +23,9 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../../../../store/storyHarness';
-import type { VoiceHistoryEntry } from '../../../../../store/slices/voice/state';
+import type { VoiceTurnEntry } from '../../../../../store/slices/voice/state';
 import { NAMES } from '../../../../../shared/utils/names';
+import { turnEntryOf } from '../../../turnEntryOf';
 import { EarlierList } from '.';
 
 const NORTHWIND = brandId<WorkspaceId>({ value: 'ws-northwind' });
@@ -49,16 +50,17 @@ type EntryParams = {
   readonly ago: number;
 };
 
-const entryOf = ({ id, said, ago }: EntryParams): VoiceHistoryEntry => ({
-  id,
-  said,
-  language: 'en',
-  source: 'typed',
-  outcome: 'Done',
-  status: 'done',
-  steps: [],
-  createdAt: new Date(Date.now() - ago * MINUTE).toISOString(),
-});
+const entryOf = ({ id, said, ago }: EntryParams): VoiceTurnEntry =>
+  turnEntryOf({
+    id,
+    said,
+    languages: ['en'],
+    source: 'typed',
+    outcome: 'Done',
+    status: 'done',
+    steps: [],
+    createdAt: new Date(Date.now() - ago * MINUTE).toISOString(),
+  });
 
 type TopicParams = {
   readonly id: string;
@@ -79,7 +81,7 @@ const topicOf = ({ id, from, to, summary, focusLabel }: TopicParams): VoiceThrea
 });
 
 type ListParams = {
-  readonly entries: ReadonlyArray<VoiceHistoryEntry>;
+  readonly entries: ReadonlyArray<VoiceTurnEntry>;
 };
 
 const renderList = ({ entries }: ListParams) =>

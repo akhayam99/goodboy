@@ -2,7 +2,7 @@ import { riskOf } from '../../../features/commands/riskOf';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 import { markStepsUndone } from './markStepsUndone';
 import { runInverse } from './runInverse';
-import type { VoiceHistoryEntry, VoiceHistoryStepEntry } from './state';
+import type { VoiceTurnEntry, VoiceHistoryStepEntry } from './state';
 import type { GetFn, SetFn, UndoHistoryEntryParams } from './types';
 
 type Deps = {
@@ -56,7 +56,7 @@ const undoStep = async ({ get, entryId, step, ports }: StepUndoParams): Promise<
 };
 
 type EntryParams = {
-  readonly entry: VoiceHistoryEntry;
+  readonly entry: VoiceTurnEntry;
 };
 
 const undoableStepsOf = ({ entry }: EntryParams): ReadonlyArray<VoiceHistoryStepEntry> =>
@@ -70,7 +70,7 @@ const indexesOf = ({ results, wanted }: ResultsParams): ReadonlyArray<number> =>
 export const undoHistoryEntry =
   ({ set, get }: Deps) =>
   async ({ entryId, ports }: UndoHistoryEntryParams): Promise<boolean> => {
-    const entry = get().voiceHistory.find((candidate) => candidate.id === entryId);
+    const entry = get().voiceTurns[entryId];
     if (entry === undefined || (entry.status !== 'done' && entry.status !== 'failed')) {
       return false;
     }

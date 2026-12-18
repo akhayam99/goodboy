@@ -5,6 +5,7 @@ import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDe
 import { NAMES } from '../../../../shared/utils/names';
 import { PageGuideButton } from '../../../help/PageGuideButton';
 import { useVoicePorts } from '../../hooks/useVoicePorts';
+import { useVoiceTurnList } from '../../hooks/useVoiceTurnList';
 import { pageKeyOf } from '../../pageKeyOf';
 import { EarlierList } from './EarlierList';
 import { EveryCommand } from './EveryCommand';
@@ -23,7 +24,7 @@ export const VoicePage = () => {
   const ports = useVoicePorts();
   const mic = useAppStore((state) => state.voiceMic);
   const plan = useAppStore((state) => state.voicePlan);
-  const history = useAppStore((state) => state.voiceHistory);
+  const history = useVoiceTurnList();
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 

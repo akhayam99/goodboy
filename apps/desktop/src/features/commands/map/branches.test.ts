@@ -24,6 +24,7 @@ import {
 import type { PlanInputStep } from '../plan';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
 
 const session = aSession({ goal: 'Round rates half to even' });
 const project = aProject({ name: 'ledger-core', baseBranch: 'main' });
@@ -213,7 +214,7 @@ describe('branch.delete', () => {
     });
     const { kit } = await runStep({ step: deleteStep });
     await store.getState().confirmStep({ planId: livePlanId(), stepIndex: 0 });
-    const entryId = store.getState().voiceHistory[0]?.id ?? '';
+    const entryId = voiceTurnListOf({ state: store.getState() })[0]?.id ?? '';
 
     const isUndone = await store.getState().undoHistoryEntry({ entryId, ports: kit.ports });
 

@@ -19,6 +19,7 @@ import {
 } from '../../store/storyHarness';
 import { hearTranscript } from './hearTranscript';
 import type { VoiceTranscript } from './voiceTypes';
+import { voiceTurnListOf } from './voiceTurnListOf';
 
 let store: StoryStore;
 let kit: ReturnType<typeof voiceTestKit>;
@@ -115,10 +116,10 @@ describe('a transcript from the mic', () => {
     await hear({ transcript: { ...partial, isFinal: true, committed: 'archivia la sessione' } });
 
     expect(heardTexts).toEqual(['archivia la sessione']);
-    expect(store.getState().voiceHistory[0]).toMatchObject({
+    expect(voiceTurnListOf({ state: store.getState() })[0]).toMatchObject({
       said: 'archivia la sessione',
       source: 'voice',
-      language: 'it',
+      languages: ['it'],
       status: 'failed',
     });
   });

@@ -48,9 +48,13 @@
       "types": "./src/queries/acp-agent.ts",
       "default": "./src/queries/acp-agent.ts"
     },
-    "./voice-history": {
-      "types": "./src/queries/voice-history.ts",
-      "default": "./src/queries/voice-history.ts"
+    "./voice-turns": {
+      "types": "./src/queries/voice-turns.ts",
+      "default": "./src/queries/voice-turns.ts"
+    },
+    "./voice-watches": {
+      "types": "./src/queries/voice-watches.ts",
+      "default": "./src/queries/voice-watches.ts"
     },
     "./voice-thread": {
       "types": "./src/queries/voice-thread.ts",

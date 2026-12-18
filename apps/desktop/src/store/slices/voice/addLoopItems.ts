@@ -1,4 +1,4 @@
-import type { VoiceTurnItem } from '../../../features/voice/loop/voiceLoopTypes';
+import type { VoiceTurnItem } from '@goodboy/types';
 import type { SetFn } from './types';
 
 type Params = {
