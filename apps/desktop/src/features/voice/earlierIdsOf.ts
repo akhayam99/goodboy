@@ -14,7 +14,7 @@ type TurnParams = {
   readonly language: string | null;
 };
 
-const isMatch = ({ turn, needle, language }: TurnParams): boolean => {
+const isEarlierMatch = ({ turn, needle, language }: TurnParams): boolean => {
   if (turn.origin !== 'user') {
     return false;
   }
@@ -39,7 +39,7 @@ export const earlierIdsOf = ({
   const before: Array<string> = [];
   for (const id of ids) {
     const turn = turns[id];
-    if (turn === undefined || !isMatch({ turn, needle, language })) {
+    if (turn === undefined || !isEarlierMatch({ turn, needle, language })) {
       continue;
     }
     if (turn.workspaceId === null) {

@@ -30,7 +30,7 @@ export const ClearConversation = ({ workspaceId }: Props) => {
       className="flex min-w-0 items-center gap-tight"
     >
       <span className="min-w-0 truncate text-meta text-muted-foreground">
-        Deletes every phrase of this workspace. It cannot be undone.
+        Deletes every phrase of this workspace. It can't be undone.
       </span>
       <Button
         variant="secondary"
