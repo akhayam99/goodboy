@@ -318,7 +318,7 @@ Jot a todo, a note or a reminder from the top bar, and find it again on one page
 
 [More on capture](docs/features/capture.md)
 
-<a id="the-voice-page"></a><a id="hold-to-talk"></a><a id="dictate-into-a-field"></a><a id="from-any-page"></a><a id="longer-phrases"></a><a id="follow-up-phrases"></a><a id="ask-a-question"></a><a id="confirm-and-undo"></a><a id="settings-the-board-filter-reminders-and-the-browser"></a><a id="the-terminal-changed-files-and-help"></a>
+<a id="the-voice-page"></a><a id="hold-to-talk"></a><a id="dictate-into-a-field"></a><a id="from-any-page"></a><a id="longer-phrases"></a><a id="follow-up-phrases"></a><a id="ask-a-question"></a><a id="when-something-happens-do-this"></a><a id="confirm-and-undo"></a><a id="settings-the-board-filter-reminders-and-the-browser"></a><a id="the-terminal-changed-files-and-help"></a>
 
 ## Voice control
 

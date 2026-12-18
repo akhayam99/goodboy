@@ -25,7 +25,9 @@ import {
   importStore,
   openStorySqlite,
   resetStoryStore,
+  scriptedVoiceModel,
   storySqlite,
+  stubStoryInvoke,
   voiceTestKit,
   type StoryStore,
 } from '../../storyHarness';
@@ -467,5 +469,53 @@ describe('each condition', () => {
     });
 
     expect(await check()).toEqual(['Planner finished.']);
+  });
+});
+
+describe('from a spoken phrase through the loop', () => {
+  const askForWatch = JSON.stringify({
+    calls: [
+      {
+        tool: 'watch.create',
+        args: { condition: 'checksPassed', pullRequest: { spoken: 'pr 318' } },
+      },
+    ],
+    final: true,
+  });
+
+  it('saves the watch against the turn that asked, and tells the next phrase it is open', async () => {
+    const model = scriptedVoiceModel();
+    stubStoryInvoke({ summarize_session: model.summarize, summarize_cancel: null });
+    const base = kitOf().ports;
+    const ports = {
+      ...base,
+      resolveArgs: async (request: Parameters<typeof base.resolveArgs>[0]) => {
+        const result = await base.resolveArgs(request);
+        return result.kind === 'resolved'
+          ? { ...result, args: { workspace: workspaceId, ...result.args } }
+          : result;
+      },
+    };
+    model.say({ text: askForWatch });
+    model.say({ text: JSON.stringify({ calls: [{ tool: 'say', args: { text: 'Yes.' } }] }) });
+
+    await store.getState().submitUtterance({
+      text: 'tell me when the checks on 318 pass',
+      language: 'en',
+      source: 'voice',
+      ports,
+    });
+    const [saved] = await rows();
+    await store.getState().submitUtterance({
+      text: 'what are you waiting for',
+      language: 'en',
+      source: 'voice',
+      ports,
+    });
+
+    expect(saved).toMatchObject({ state: 'waiting', condition: { kind: 'checksPassed' } });
+    expect(Object.keys(store.getState().voiceTurns)).toContain(saved?.turnId);
+    expect(model.prompts[1]?.userMessage).toContain('Open watches:');
+    expect(model.prompts[1]?.userMessage).toContain('The checks of #318 to pass');
   });
 });

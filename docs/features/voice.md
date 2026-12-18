@@ -118,6 +118,18 @@ Three more things to say.
 - **Open a changed file.** "Open the diff of webhook.ts" or "apri il diff di retryPolicy.ts" shows the diff of that file in the session you are in. When several changed files match, the line lists them and you say more of the path. "Next file" and "previous file" step through the changed files while a file diff is open.
 - **Ask for help.** "What can I say here?" or "cosa posso dire qui" lists what you can say on this page. It groups the list by area, with a few phrases each. It makes no model call.
 
+### When something happens, do this
+
+Say what to wait for, and Goodboy tells you when it happens. "Tell me when the checks on 318 pass" or "dimmi quando il reviewer ha finito" starts a watch. Undo stops it.
+
+- **What it can wait for.** Checks that passed or failed, a pull request that got approved or merged, a session that needs you, and an agent that finished. A time is not a watch: "alle tre ricordami di mergiare la 318" sets a reminder.
+- **What happens then.** It tells you, and it can do one more thing: ask you to merge, or open the session. "When 318 is approved, ask me to merge it" waits for the approval, then shows the merge and asks. A step that needs your yes still needs it.
+- **Merge when green.** When GitHub can merge a pull request once its checks pass, "merge 318 when it is green" turns that on. You say yes once and no watch is needed.
+- **When it fires.** Goodboy writes the line itself, such as "Checks of #318 passed. You asked me to merge it then." It waits until you are not speaking or answering something. When the window is not in front, you get a system notification.
+- **New commits.** A watch remembers the commit it saw. If the pull request got new commits since you asked, the line says so and the merge asks you again.
+- **Limits.** Ten watches can be open at once. A watch ends after 24 hours and says so. Goodboy checks while it is open, and once when it starts.
+- **See and stop.** "What are you waiting for?" lists them. **N watching** in the head of the assistant, hidden at zero, opens the list: what each one waits for, what happens then and when it ends. **Stop watching** ends one. "Stop watching 318" or "stop watching everything" works by voice.
+
 ### Confirm and undo
 
 **What I understood** lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
@@ -188,4 +200,8 @@ This part is for contributors and agents who change the feature.
 - Settings, filter, reminders, browser: `setting.set` reads its keys and options from `VOICE_SETTINGS`. Its workspace part is `WORKSPACE_VOICE_SETTINGS`, built over `fieldDef` and `applyWorkspaceSettings`. Its app part is `APP_VOICE_SETTINGS`, over the stores the settings rows use. The inverse carries the old value.
 - Terminal, diff and help: `terminal.run` reads its folder and saved script through `terminalRunTargetOf`. It is `confirm` whatever the phrase says. It types the line into a fresh tab with `openSessionTerminal`, and a saved script goes through `startScriptRun`. `diff.openFile` reads the changed files of the displayed mount (`diffFilePathsOf`), matches the spoken name with `diffFileMatchOf` and opens the `file-diff` drawer. `diff.nextFile` and `diff.prevFile` (`diffStepFileCommand`) step the file of that drawer. The active file of the changes tab is view state. `help.ask` builds its answer in `helpAnswerOf` from the command map. Tests: `terminalRun.test.ts`, `diffFiles.test.ts`, `helpAsk.test.ts`.
 - `board.filter` and `board.clearFilter` write `setSelectedProjectIds` through `boardFilterApply`. `reminder.create` and `capture.add` share `captureAddCommand`, and the first forces the reminder kind. `browser.reload`, `browser.back` and `browser.forward` share `browserHistoryCommand`. They act on the live tab of the named session. Tests: `settingSet.test.ts`, `boardFilter.test.ts`, `reminderCreate.test.ts` and `browser.test.ts`.
+- Watches: `watch.create` and `watch.stop` are commands of the map (`watchCreate`, `watchStop`). `look.watches` is a look tool (`lookWatches`). The `then` is `merge` or `open`, and `watchThenOf` builds the step, so the model never names a command.
+- Conditions: the closed list `WATCH_KINDS`. Each has one pure reader in `features/voice/watch/readers/`, and `watchStateOf` picks it. `watch.create` refuses a thing that already happened, a second watch of it and an eleventh open one. For checks then merge it refuses when `canMergeWhenGreenOf` says the host can merge when green.
+- Firing: `useVoiceWatches` runs `checkVoiceWatches` on launch, on `startPoll` and after the store settles. `moveVoiceWatchState` writes only while the row is still `waiting`, and the caller acts only when a row changed. `isWatchQuiet` holds a watch back while a phrase is in progress. The plan starts with `origin: 'watch'` and a step resolved in advance (`PlanInputStep.resolved`). The head commit is `expectedSha`. `showWatchBanner` notifies when the window has no focus.
+- Watch UI: `WatchTurn`, `WatchList`, `WatchRow` and `WatchCount` in `features/voice/components/Watches/`. Tests: `voiceWatches.sqlite.test.ts`, `Watches.sqlite.test.tsx`, the `assistant-watch` and `assistant-watch-list` scenes.
 - Tests: `VoicePage.sqlite.test.tsx`, `hearTranscript.sqlite.test.ts`, `voiceTurns.sqlite.test.ts`, `VoiceAnywhere.sqlite.test.tsx`, `DecodingText.test.tsx`, `voice/commit.rs`, and the `voice-*` (`voice-listening-glyphs` included) and `voice-anywhere-*` scenes in `MockScene/scenes/surfaces/voice/`.
