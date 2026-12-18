@@ -3,6 +3,7 @@ import { substepNeedsLine } from './digest';
 import { joinDeliveryParts, type LeadDeliveryPart } from './leadDeliveryPart';
 import { AUTO_TREE_LIMITS } from './limits';
 import { reportTextOf } from './envelopeLines';
+import { LEAD_PLAN_NONE_TEXT } from './leadPlanText';
 import { oneLine } from './oneLine';
 import {
   isQuestionPayload,
@@ -46,9 +47,11 @@ export type BuildDeliveryParams = Readonly<{
   planBlock?: string;
   artifactsBlock: string;
   attachmentsBlock?: string;
+  runLedgerBlock?: string;
   rows: ReadonlyArray<DeliveryRow>;
   childLabels: ReadonlyMap<string, string>;
   isRestart: boolean;
+  isResumed?: boolean;
   waiting?: ReadonlyArray<WaitingReturn>;
 }>;
 
@@ -336,6 +339,16 @@ const newsPart = ({ name, text }: NewsPartParams): LeadDeliveryPart => ({
   text: text ?? '',
 });
 
+type ResumedPartParams = {
+  readonly part: LeadDeliveryPart;
+  readonly planBlock: string;
+};
+
+const RESUMED_DROPS: ReadonlySet<string> = new Set(['ledger', 'asks', 'exchanges']);
+
+const isResumedPart = ({ part, planBlock }: ResumedPartParams): boolean =>
+  !RESUMED_DROPS.has(part.name) && !(part.name === 'plan' && planBlock === LEAD_PLAN_NONE_TEXT);
+
 export const buildDeliveryParts = ({
   ledgerBlock,
   budgetLine,
@@ -347,9 +360,11 @@ export const buildDeliveryParts = ({
   planBlock = '',
   artifactsBlock,
   attachmentsBlock = '',
+  runLedgerBlock = '',
   rows,
   childLabels,
   isRestart,
+  isResumed = false,
   waiting = [],
 }: BuildDeliveryParams): ReadonlyArray<LeadDeliveryPart> => {
   const results: ResultsPayload[] = [];
@@ -376,7 +391,7 @@ export const buildDeliveryParts = ({
       users.push({ id: row.id, payload: value });
     }
   }
-  return [
+  const parts: ReadonlyArray<LeadDeliveryPart> = [
     newsPart({ name: 'restart', text: isRestart ? AUTO_RESTART_NOTICE : null }),
     newsPart({ name: 'waiting', text: waitingBlock({ waiting, childLabels }) }),
     { name: 'ledger', text: ledgerBlock },
@@ -393,7 +408,9 @@ export const buildDeliveryParts = ({
     newsPart({ name: 'attachments', text: attachmentsBlock }),
     newsPart({ name: 'questions', text: questionsBlock({ payloads: questions }) }),
     newsPart({ name: 'user', text: userBlock({ users }) }),
+    { name: 'runLedger', text: runLedgerBlock },
   ];
+  return isResumed ? parts.filter((part) => isResumedPart({ part, planBlock })) : parts;
 };
 
 export const buildDeliveryText = ({ ...params }: BuildDeliveryParams): string =>

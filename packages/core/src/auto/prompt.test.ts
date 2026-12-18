@@ -59,11 +59,12 @@ describe('the delegate rules and the model', () => {
     expect(prompt).toContain('is one line of at most 120 characters');
   });
 
-  it('says every message is whole and keeps no earlier turn', () => {
+  it('says a turn carries the news and the run ledger is the memory', () => {
     const prompt = buildAutoSystemPrompt({});
 
-    expect(prompt).toContain('the last three exchanges with the user');
-    expect(prompt).toContain('you keep no earlier turn');
+    expect(prompt).toContain('A turn carries only the news');
+    expect(prompt).toContain('the RUN LEDGER at its end is your memory');
+    expect(prompt).toContain("Reply in the language of the user's last message");
   });
 });
 

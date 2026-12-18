@@ -7,12 +7,16 @@ type LeadEvalDeliveryParams = {
   readonly rows: BuildDeliveryParams['rows'];
   readonly isRestart: boolean;
   readonly digestBlock?: string;
+  readonly runLedgerBlock?: string;
+  readonly isResumed?: boolean;
 };
 
 export const leadEvalDeliveryOf = ({
   rows,
   isRestart,
   digestBlock = '',
+  runLedgerBlock = '',
+  isResumed = false,
 }: LeadEvalDeliveryParams): string =>
   buildDeliveryText({
     ledgerBlock: '',
@@ -35,4 +39,6 @@ export const leadEvalDeliveryOf = ({
     rows,
     childLabels: new Map(),
     isRestart,
+    isResumed,
+    runLedgerBlock,
   });

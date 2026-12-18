@@ -1,8 +1,9 @@
 import { oneLine } from './oneLine';
-import type { LeadPlan, LeadPlanChange, LeadPlanStep } from './leadPlan';
+import type { LeadPlan, LeadPlanChange, LeadPlanDropped, LeadPlanStep } from './leadPlan';
 
 const APPROACH_HEADING = '## Approach';
 const STEPS_HEADING = '## Steps';
+const DROPPED_HEADING = '## Dropped';
 
 type StepLineParams = {
   readonly step: LeadPlanStep;
@@ -17,6 +18,13 @@ type MarkdownParams = {
   readonly plan: LeadPlan;
 };
 
+type DroppedLineParams = {
+  readonly entry: LeadPlanDropped;
+};
+
+const droppedLineOf = ({ entry }: DroppedLineParams): string =>
+  `- ${entry.id} ${oneLine({ text: entry.title })}: ${oneLine({ text: entry.reason })}`;
+
 export const leadPlanMarkdownOf = ({ plan }: MarkdownParams): string =>
   [
     APPROACH_HEADING,
@@ -26,7 +34,32 @@ export const leadPlanMarkdownOf = ({ plan }: MarkdownParams): string =>
     STEPS_HEADING,
     '',
     ...plan.steps.map((step) => newPlanStepLineOf({ step })),
+    ...(plan.dropped === undefined || plan.dropped.length === 0
+      ? []
+      : ['', DROPPED_HEADING, '', ...plan.dropped.map((entry) => droppedLineOf({ entry }))]),
   ].join('\n');
+
+const DROPPED_LINE_RE = /^- (\d{1,3}[a-z]?) (.*?): (.*)$/;
+
+type DroppedParams = {
+  readonly sourceText: string;
+};
+
+export const leadPlanDroppedOf = ({
+  sourceText,
+}: DroppedParams): ReadonlyArray<LeadPlanDropped> => {
+  const lines = sourceText.split('\n');
+  const start = lines.indexOf(DROPPED_HEADING);
+  if (start < 0) {
+    return [];
+  }
+  return lines.slice(start + 1).flatMap((line): ReadonlyArray<LeadPlanDropped> => {
+    const match = DROPPED_LINE_RE.exec(line);
+    return match === null
+      ? []
+      : [{ id: match[1] ?? '', title: match[2] ?? '', reason: match[3] ?? '' }];
+  });
+};
 
 type ApproachParams = {
   readonly sourceText: string;
@@ -152,6 +185,11 @@ export const leadPlanSectionOf = ({
     `${artifactId} v${revision}, ${state}.`,
     `Approach: ${oneLine({ text: plan.approach, max: 300 })}`,
     ...plan.steps.map((step) => planStepLineOf({ step, agents })),
-    `Put "step":"<id>" on each child that works a step. To change the plan send ${LEAD_PLAN_PATCH_SHAPE} citing version ${revision}; a version that is not the latest is refused. A step that has an agent cannot be split or dropped. A patch cannot change the task of a step or the approach: drop the step and add a new one.`,
+    ...(plan.dropped === undefined || plan.dropped.length === 0
+      ? []
+      : [
+          `Dropped: ${plan.dropped.map((entry) => `${entry.id} ${oneLine({ text: entry.title, max: 60 })}`).join(', ')}`,
+        ]),
+    `Put "step":"<id>" on each child that works a step. To change the plan send ${LEAD_PLAN_PATCH_SHAPE} citing version ${revision}; a version that is not the latest is refused. A step that has an agent cannot be split. A step whose agents all settled is dropped with a reason; one still working is not. A patch cannot change the task of a step or the approach: drop the step and add a new one.`,
   ].join('\n');
 };

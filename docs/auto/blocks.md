@@ -310,7 +310,10 @@ was, and says why in the Lead's next turn.
 - A patch of a plan the user approved keeps that approval when it only drops
   steps. An `add` and a `split` ask again.
   A patch changes the steps only, never the title, the approach or a task.
-- A step that already has an agent cannot be split or dropped.
+- A step that already has an agent cannot be split. A step whose agents all
+  settled can be dropped, and the drop must give a reason; a step with an agent
+  still working cannot. The plan keeps the dropped step under `## Dropped`, with
+  its reason, so the run view shows it as Dropped.
 - A close of the Lead's own plan discards it at once; no ask goes to the user.
 - A child that cites the plan in `artifacts`, or revises it, is refused: the
   plan is cited by `"step"` only, and never starts a Planner on the Lead.
@@ -507,6 +510,16 @@ the delivery into named parts and `joinDeliveryParts` joins them.
   whole in the agent's own page.
 - A turn that failed changes nothing for the next one: there is no taken
   delivery to keep.
+- The RUN LEDGER is the last part of every delivery (`runLedgerOf`, the
+  `runLedger` part, built from the tables by `runLedgerBlockOf`): GOAL (the first
+  message of the user, left out while it is in this delivery), PLAN (each step
+  done, running, blocked, dropped or not started), DONE (one line per settled
+  agent with id, job, title, its outcome line and artifact ids), DECIDED (the
+  active decisions of the conversation), OPEN (a paused agent's question) and
+  REFUSED (the last `AUTO_RUN_LEDGER_REFUSED_MAX` refusals that are not
+  acknowledged). It is at most `AUTO_RUN_LEDGER_CHARS` characters: older DONE
+  lines keep a short outcome, then drop; OPEN and REFUSED are never cut. Only
+  the app writes it.
 
 Undecided returns are listed under **WAITING FOR YOUR DECISION**
 ([returns.md](returns.md#auto-must-decide)). Each result carries its artifact

@@ -11,6 +11,7 @@ import { brandId, type ArtifactId } from '@goodboy/types';
 import {
   autoTurnEnds,
   autoTurnEndsWithBlock,
+  childTurnEnds,
   makeRuntimeWorld,
   userSays,
   type RuntimeWorld,
@@ -585,5 +586,62 @@ describe('a change of the plan', () => {
 
     expect((await planOf(world))?.revision).toBe(1);
     expect(JSON.stringify((await refusalsOf(world)).at(-1)?.payload)).toContain('has an agent');
+  });
+
+  it('drops a step after its agent settled, keeps the step as dropped and needs a reason', async () => {
+    const world = await started();
+    const plan = await planAt(world);
+    await approveAutoArtifact({
+      db: world.state.world.db,
+      artifactId: plan.artifactId,
+      expectedRevision: 1,
+    });
+    await say(world, 'outbox-user-2');
+    await autoTurnEndsWithBlock({
+      world,
+      block: { action: 'delegate', requestId: 'r1', children: [WRITER] },
+    });
+    const turn = world.state.ports.childTurns[0];
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: `Added the retry limit.\n<<step-done id="${turn?.childAgentId}">>`,
+    });
+    await say(world, 'outbox-user-3');
+
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'plan',
+        artifact: plan.artifactId,
+        revision: 1,
+        patch: [{ op: 'drop', step: '1', reason: ' ' }],
+      },
+    });
+
+    expect((await planOf(world))?.revision).toBe(1);
+    expect(JSON.stringify((await refusalsOf(world)).at(-1)?.payload)).toContain('needs a reason');
+
+    await say(world, 'outbox-user-4');
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        action: 'plan',
+        artifact: plan.artifactId,
+        revision: 1,
+        patch: [{ op: 'drop', step: '1', reason: 'The user dropped the ledger change.' }],
+      },
+    });
+
+    const after = await planOf(world);
+    expect(after?.revision).toBe(2);
+    expect(after?.plan.steps.map((entry) => entry.id)).toEqual(['2', '3']);
+    expect(after?.plan.dropped).toEqual([
+      {
+        id: '1',
+        title: 'Step 1 of the credit retry',
+        reason: 'The user dropped the ledger change.',
+      },
+    ]);
   });
 });

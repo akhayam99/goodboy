@@ -41,13 +41,29 @@ type LockedParams = {
   readonly tree: AutoTree;
 };
 
-const lockedStepIdsOf = async ({ ctx, tree }: LockedParams): Promise<ReadonlyArray<string>> =>
-  (await listAutoDelegations({ db: ctx.db, treeId: tree.id })).flatMap((delegation) => {
+type StepLocks = Readonly<{
+  lockedIds: ReadonlyArray<string>;
+  liveIds: ReadonlyArray<string>;
+}>;
+
+const stepLocksOf = async ({ ctx, tree }: LockedParams): Promise<StepLocks> => {
+  const delegations = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
+  const planned = delegations.flatMap((delegation) => {
     const step = delegation.request['step'];
-    const isLive = delegation.state !== 'settled' || delegation.outcome === 'completed';
     const isOfPlan = typeof delegation.request['planRevision'] === 'number';
-    return typeof step === 'string' && isOfPlan && isLive ? [step] : [];
+    return typeof step === 'string' && isOfPlan ? [{ step, delegation }] : [];
   });
+  return {
+    lockedIds: planned
+      .filter(
+        ({ delegation }) => delegation.state !== 'settled' || delegation.outcome === 'completed',
+      )
+      .map(({ step }) => step),
+    liveIds: planned
+      .filter(({ delegation }) => delegation.state !== 'settled')
+      .map(({ step }) => step),
+  };
+};
 
 type CurrentParams = {
   readonly current: LeadPlanRecord;
@@ -130,7 +146,7 @@ export const applyPlanBlock = async ({
   const patched = applyLeadPlanPatch({
     plan: current.plan,
     ops: request.ops,
-    lockedIds: await lockedStepIdsOf({ ctx, tree }),
+    ...(await stepLocksOf({ ctx, tree })),
   });
   if (patched.kind === 'refused') {
     return refuse({

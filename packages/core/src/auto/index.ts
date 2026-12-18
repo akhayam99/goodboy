@@ -13,6 +13,8 @@ export {
   AUTO_FACTS_THREAD_CHARS,
   AUTO_FACTS_THREADS_MAX,
   AUTO_LEAD_EXCHANGES,
+  AUTO_RUN_LEDGER_CHARS,
+  AUTO_RUN_LEDGER_REFUSED_MAX,
   AUTO_LEDGER_MAX_ARTIFACTS,
   AUTO_LEDGER_OUTLINE_CHARS,
   AUTO_MAX_RUNNING_CHILDREN,
@@ -474,6 +476,16 @@ export {
 } from './leadEditSpec';
 
 export {
+  RUN_LEDGER_HEADER,
+  runLedgerOf,
+  type RunLedgerDone,
+  type RunLedgerParams,
+  type RunLedgerRefusal,
+  type RunLedgerStep,
+  type RunLedgerStepState,
+} from './runLedger';
+
+export {
   LEAD_PLAN_ID_PATTERN,
   LEAD_PLAN_STEPS_MAX,
   applyLeadPlanPatch,
@@ -484,6 +496,7 @@ export {
   leadPlanIdsOf,
   type LeadPlan,
   type LeadPlanChange,
+  type LeadPlanDropped,
   type LeadPlanOp,
   type LeadPlanPatchOutcome,
   type LeadPlanStep,
@@ -498,6 +511,7 @@ export {
   leadPlanApproachOf,
   leadPlanChangeLineOf,
   leadPlanCreatedLineOf,
+  leadPlanDroppedOf,
   leadPlanMarkdownOf,
   leadPlanSectionOf,
   type LeadPlanAgent,

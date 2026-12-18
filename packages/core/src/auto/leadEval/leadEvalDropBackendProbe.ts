@@ -30,6 +30,7 @@ export const leadEvalDropBackendProbe = (): LeadEvalProbeResult => {
     plan: PLAN,
     ops: [{ op: 'drop', step: '1', reason: 'The user dropped the backend.' }],
     lockedIds: ['1'],
+    liveIds: [],
   });
   const failures: string[] = [];
   if (outcome.agentCount > 1) {

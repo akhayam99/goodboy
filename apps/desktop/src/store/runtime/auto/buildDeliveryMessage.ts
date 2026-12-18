@@ -39,6 +39,7 @@ import type { AgentId } from '@goodboy/types';
 import { autoChildLabelsOf } from '../../../features/auto/autoChildLabelsOf';
 import { readAttachmentLedger } from './attachments/readAttachmentLedger';
 import { leadPlanBlockOf } from './plan/leadPlanBlockOf';
+import { runLedgerBlockOf } from './runLedger/runLedgerBlockOf';
 import { treeArtifacts } from './treeArtifacts';
 import { treeBudget } from './treeBudget';
 import { waitingReturnsOf } from './returns/waitingReturnsOf';
@@ -50,6 +51,7 @@ export type BuildDeliveryMessageParams = Readonly<{
   mounts: ReadonlyArray<PickableMount>;
   divergedLine?: string;
   pullRequests?: ReadonlyArray<MountPullRequestFact>;
+  isResumed?: boolean;
   nowMs: number;
 }>;
 
@@ -262,7 +264,7 @@ const earlierUserAsksOf = async ({
     states: ['accepted'],
     kinds: ['user'],
   });
-  return earlier.flatMap((row): ReadonlyArray<string> => {
+  const asks = earlier.flatMap((row): ReadonlyArray<string> => {
     if (current.has(String(row.id)) || !isUserPayload(row.payload)) {
       return [];
     }
@@ -272,6 +274,7 @@ const earlierUserAsksOf = async ({
     }
     return [row.payload.userText ?? row.payload.text];
   });
+  return asks.slice(1);
 };
 
 type CurrentChangeParams = {
@@ -320,6 +323,7 @@ export const buildDeliveryMessage = async ({
   mounts,
   divergedLine = '',
   pullRequests = [],
+  isResumed = false,
   nowMs,
 }: BuildDeliveryMessageParams): Promise<ReadonlyArray<LeadDeliveryPart>> => {
   const entries = await treeArtifacts({ db, treeId: tree.id });
@@ -329,7 +333,13 @@ export const buildDeliveryMessage = async ({
     turnReservedUsd: AUTO_TURN_CEILING_USD,
   });
   const delegations = await listAutoDelegations({ db, treeId: tree.id });
-  const digest = await digestDelegations({ db, delegations, nowMs });
+  const digest = await digestDelegations({
+    db,
+    delegations: isResumed
+      ? delegations.filter((delegation) => delegation.state !== 'settled')
+      : delegations,
+    nowMs,
+  });
   const bodies = await artifactBodies({ db, tree, rows });
   const waiting = await waitingReturnsOf({ db, tree });
   const exchanges = await leadExchangesOf({ db, tree, rows });
@@ -357,6 +367,13 @@ export const buildDeliveryMessage = async ({
       payload: withCurrentChange({ payload: row.payload, entries }),
     })),
     childLabels: autoChildLabelsOf({ delegations }),
+    runLedgerBlock: await runLedgerBlockOf({
+      db,
+      tree,
+      delegations,
+      currentRowIds: rows.map((row) => String(row.id)),
+    }),
+    isResumed,
     isRestart: rows.some((row) => isRestartPayload({ payload: row.payload })),
   });
 };
