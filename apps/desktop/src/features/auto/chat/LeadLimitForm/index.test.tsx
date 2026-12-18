@@ -36,7 +36,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { AUTO_LIMIT_COPY } from '../autoLimitCopy';
-import { LeadLimitSetting } from '.';
+import { LeadLimitForm } from '.';
 
 const TREE_ID = brandId<AutoTreeId>({ value: 'tree-1' });
 
@@ -73,9 +73,10 @@ const show = ({ sessionCapUsd, onExceed = 'pause' }: ShowParams) => {
       },
     });
   }
-  render(<LeadLimitSetting session={SESSION} treeId={TREE_ID} facts={FACTS} />);
-  fireEvent.click(screen.getByRole('button', { name: /^Limit: \$5\.00/ }));
-  return screen.getByRole('dialog', { name: 'Spend and limit' });
+  const { container } = render(
+    <LeadLimitForm session={SESSION} treeId={TREE_ID} facts={FACTS} isOpen />,
+  );
+  return container;
 };
 
 type EnterParams = {
@@ -88,7 +89,7 @@ const enter = async ({ popover, amount }: EnterParams) => {
     target: { value: amount },
   });
   await act(async () => {
-    fireEvent.submit(within(popover).getByRole('form', { name: 'Limit for this Lead' }));
+    fireEvent.submit(within(popover).getByRole('form', { name: 'Change limit' }));
   });
 };
 
@@ -108,12 +109,12 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('the limit setting of the Lead footer', () => {
-  it('holds spend rows and the limit form in one popover', () => {
+describe('the limit form in the spend popover of the Lead head', () => {
+  it('holds the Change limit form and the chain of limits', () => {
     const popover = show({ sessionCapUsd: null });
 
-    within(popover).getByText('Spent so far');
-    within(popover).getByRole('form', { name: 'Limit for this Lead' });
+    within(popover).getByRole('form', { name: 'Change limit' });
+    within(popover).getByText(/^This Lead \$5\.00, then session/);
   });
 
   it('writes the new limit of this Lead on Enter and Undo puts the old one back', async () => {
@@ -170,7 +171,6 @@ describe('the limit setting of the Lead footer', () => {
     expect(within(popover).getByRole('alert').textContent).toBe(AUTO_LIMIT_COPY.stale);
     expect(await capNow()).toBe(9);
     expect(useAppStore.getState().undoStack).toHaveLength(0);
-    screen.getByRole('button', { name: /^Limit: \$5\.00/ });
   });
 
   it('lets a raise through when the session budget only warns', async () => {
