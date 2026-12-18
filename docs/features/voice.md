@@ -31,8 +31,8 @@ Put the cursor in a text field and hold **⌥ Space**. Goodboy writes what you s
 - The pill reads **Dictating** and the field name. The last two words wait in the pill until Goodboy is sure of them. The card never opens.
 - Let go and the final text stays in the field. The cursor sits after it and the focus never leaves the field.
 - Esc while you hold takes out what this hold wrote and nothing else.
-- Say the punctuation. "punto", "virgola", "a capo" and "punto interrogativo" write `.`, `,`, a new line and `?`. In English say "period", "comma", "new line" and "question mark".
-- Goodboy drops a leading "ehm", "cioè", "uhm" or "so".
+- Say the punctuation. "punto", "virgola", "a capo" and "punto interrogativo" write `.`, `,`, a new line and `?`. In English say "period", "comma", "new line" and "question mark". A word turns into a mark only at the end of the text or before a joining word such as "poi" or "then". In "il punto di accesso" it stays a word.
+- Goodboy drops a leading "ehm", "cioè", "uhm" or "so". In the middle of a sentence they stay.
 - Dictation never joins **Earlier**. If you hold with the cursor anywhere else, Goodboy runs a command as before.
 
 ### From any page

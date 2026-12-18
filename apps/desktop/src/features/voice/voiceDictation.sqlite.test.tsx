@@ -107,6 +107,27 @@ const PHRASES: ReadonlyArray<Phrase> = [
   },
 ];
 
+const KEPT_AS_WORDS: ReadonlyArray<Pick<Phrase, 'said' | 'written'>> = [
+  { said: 'il punto di accesso di payments-api', written: 'il punto di accesso di payments-api' },
+  { said: 'usa la virgola mobile per Harborline', written: 'usa la virgola mobile per Harborline' },
+  { said: 'metti a capo del team Acme il job', written: 'metti a capo del team Acme il job' },
+  {
+    said: 'il punto interrogativo nel messaggio di ledger-core è sbagliato',
+    written: 'il punto interrogativo nel messaggio di ledger-core è sbagliato',
+  },
+  {
+    said: 'wait for a period of time on Northwind',
+    written: 'wait for a period of time on Northwind',
+  },
+  {
+    said: 'the comma separated list in notify-relay',
+    written: 'the comma separated list in notify-relay',
+  },
+  { said: 'I think so', written: 'I think so' },
+  { said: 'wait so that the retry runs', written: 'wait so that the retry runs' },
+  { said: 'controlla cioè il log di Cascadia', written: 'controlla cioè il log di Cascadia' },
+];
+
 const CAPTURE = 'voice-capture-1';
 const INTRO = 'Intro. ';
 const OUTRO = 'Outro.';
@@ -358,6 +379,37 @@ describe('dictating into a focused field', () => {
       expect(store.getState().voicePlan).toBeNull();
     },
   );
+
+  it.each(KEPT_AS_WORDS.map((phrase) => [phrase.said, phrase] as const))(
+    'keeps the words of "%s" as written',
+    async (_said, phrase) => {
+      const element = mountField({ kind: 'message' });
+      placeCaret({ element, value: '', at: 0 });
+      await startHold();
+      release();
+      await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
+      await hear({ text: phrase.said, isFinal: true });
+      await settleFrame();
+      expect(draft).toBe(phrase.written);
+      expect(sent).toEqual([]);
+    },
+  );
+
+  it('starts the second hold after the text of the first even before the caret moved', async () => {
+    const element = mountField({ kind: 'message' });
+    placeCaret({ element, value: INTRO, at: INTRO.length });
+    await startHold();
+    release();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
+    const frames = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0);
+    await hear({ text: 'prima frase punto', isFinal: true });
+    element.setSelectionRange(0, 0);
+    await startHold();
+    frames.mockRestore();
+    await hear({ text: 'seconda frase', isFinal: true });
+    await settleFrame();
+    expect(draft).toBe(`${INTRO}prima frase. seconda frase`);
+  });
 
   it('shows the pill with the target name and keeps the card closed while holding', async () => {
     const element = mountField({ kind: 'ask' });

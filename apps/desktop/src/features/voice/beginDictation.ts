@@ -1,4 +1,5 @@
 import type { AppStore } from '../../store/store';
+import { dictationCaretPort } from './dictationCaretPort';
 import { dictationFields } from '../../shared/dictation/dictationFields';
 import { dictationHoldPort } from './dictationHoldPort';
 import type { DictationTarget } from '../../shared/dictation/dictationTypes';
@@ -14,8 +15,11 @@ export const beginDictation = ({ target, getState }: Params): void => {
     return;
   }
   const value = field.getValue();
-  const start = target.element.selectionStart ?? value.length;
-  const end = target.element.selectionEnd ?? start;
+  const pending = dictationCaretPort.pending;
+  const isCaretPending =
+    pending !== null && pending.element === target.element && pending.value === value;
+  const start = isCaretPending ? pending.caret : (target.element.selectionStart ?? value.length);
+  const end = isCaretPending ? pending.caret : (target.element.selectionEnd ?? start);
   dictationHoldPort.current = {
     fieldId: target.fieldId,
     element: target.element,

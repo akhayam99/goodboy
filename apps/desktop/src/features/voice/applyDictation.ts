@@ -1,3 +1,4 @@
+import { dictationCaretPort } from './dictationCaretPort';
 import { dictationFields } from '../../shared/dictation/dictationFields';
 import type { DictationHold } from '../../shared/dictation/dictationTypes';
 
@@ -30,7 +31,11 @@ export const applyDictation = ({ hold, text }: Params): void => {
   hold.applied = value;
   field.setValue({ value });
   const caret = hold.before.length + inserted.length;
+  dictationCaretPort.pending = { element: hold.element, value, caret };
   requestAnimationFrame(() => {
+    if (dictationCaretPort.pending?.value === value) {
+      dictationCaretPort.pending = null;
+    }
     if (hold.element.isConnected && document.activeElement === hold.element) {
       hold.element.setSelectionRange(caret, caret);
     }
