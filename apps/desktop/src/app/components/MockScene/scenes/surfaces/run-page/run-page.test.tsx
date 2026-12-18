@@ -91,7 +91,7 @@ describe('the run page scenes', () => {
     expect(page.contains(titles[0] ?? page)).toBe(true);
     expect(within(head).queryByRole('button', { name: /^Limit: / })).toBeNull();
     within(head).getByRole('button', { name: /^Spent / });
-    expect(screen.getAllByRole('button', { name: /^Limit: / })).toHaveLength(1);
+    expect(screen.queryAllByRole('button', { name: /^Limit: / })).toHaveLength(0);
     expect(head.querySelectorAll('[data-session-crumbs]')).toHaveLength(1);
     expect(head.querySelector('[data-session-head-meta]')).toBeNull();
     expect(container.querySelectorAll('[data-glance]')).toHaveLength(0);

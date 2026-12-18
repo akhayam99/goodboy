@@ -13,7 +13,7 @@ type Props = {
 const waitTint = tintClasses(CONCEPT_TONE.writerWait);
 
 const READ_ONLY_ANSWER_UNAVAILABLE =
-  'Answer without editing works only on Claude or Codex, so this agent waits for the folder.';
+  'Answer without editing needs a provider that enforces read only, so this agent waits for the folder.';
 
 export const WriterWaitBand = ({ sessionId, agentId }: Props) => {
   const view = useWriterWait({ sessionId, agentId });

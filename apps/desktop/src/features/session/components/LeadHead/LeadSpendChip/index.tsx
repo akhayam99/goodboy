@@ -6,6 +6,7 @@ import { useAppStore } from '../../../../../store';
 import { autoLimitOpenEvent } from '../../../../auto/chat/autoLimitOpenEvent';
 import { leadBudgetStepsOf } from '../../../../auto/chat/leadBudgetStepsOf';
 import { LeadBudgetRaiseForm } from '../../../../auto/chat/LeadBudgetRaiseForm';
+import { LeadLimitForm } from '../../../../auto/chat/LeadLimitForm';
 import { leadLimitFiguresOf } from '../../../../auto/chat/leadLimitFiguresOf';
 import { spentOfLimitTextOf } from '../../../../auto/chat/spentOfLimitTextOf';
 import type { LeadSpendFigures } from '../../../glance/leadSpendRowsOf';
@@ -19,18 +20,18 @@ type Props = {
 
 export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
   const sessionId = session.id;
-  const dropdown = useDropdown({ expectedHeight: 240, expectedWidth: 320, width: 'w-80' });
+  const dropdown = useDropdown({
+    expectedHeight: 320,
+    expectedWidth: 320,
+    width: 'w-80',
+    openEvent: autoLimitOpenEvent({ treeId }),
+  });
   const turns = useAppStore(
     (state) =>
       (state.autoTreeViews[sessionId] ?? []).find((view) => view.tree.id === treeId)?.tree
         .turnsUsed ?? 0,
   );
   const chipText = spentOfLimitTextOf({ facts });
-
-  const openLimit = () => {
-    dropdown.close();
-    window.dispatchEvent(new Event(autoLimitOpenEvent({ treeId })));
-  };
 
   return (
     <AnchoredPopover
@@ -81,11 +82,7 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
           ))}
         </ul>
       )}
-      {facts.capUsd === null ? (
-        <Button variant="quiet" size="xs" className="self-start" onClick={openLimit}>
-          Change the limit
-        </Button>
-      ) : (
+      {facts.capUsd === null ? null : (
         <LeadBudgetRaiseForm
           treeId={treeId}
           capUsd={facts.capUsd}
@@ -94,6 +91,7 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
           onRaised={dropdown.close}
         />
       )}
+      <LeadLimitForm session={session} treeId={treeId} facts={facts} isOpen={dropdown.open} />
     </AnchoredPopover>
   );
 };

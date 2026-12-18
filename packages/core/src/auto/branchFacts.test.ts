@@ -8,7 +8,6 @@ import {
   AUTO_FACTS_MOUNTS_MAX,
   AUTO_FACTS_THREADS_MAX,
 } from './limits';
-import { roleLacksCapabilityMessage, rerouteHintOf } from './roleTools';
 
 const FULL: BranchFacts = {
   mountLabel: 'mount-ledger-core (ledger-core, branch ak/ledger-export)',
@@ -220,14 +219,5 @@ describe('the facts section of a kickoff', () => {
 
   it('is absent without facts', () => {
     expect(composeDelegationKickoff(base)).not.toContain('**Facts**');
-  });
-});
-
-describe('the reroute hint', () => {
-  it('sends branch facts to a scout', () => {
-    expect(rerouteHintOf({ role: 'scout' })).toContain('facts');
-    expect(roleLacksCapabilityMessage({ role: 'planner', capability: 'readCommands' })).toContain(
-      '"facts"',
-    );
   });
 });

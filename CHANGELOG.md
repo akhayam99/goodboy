@@ -12,6 +12,47 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.63.0
+
+This release makes the Lead reliable on long runs: it names the area of each agent, Goodboy prepares it, and every ask gets an answer.
+
+### Improved
+
+#### Areas for the Lead
+<!-- gb area=agents pr=2893 -->
+
+The Lead now names the project each agent works in. Goodboy mounts it on its own branch and installs its dependencies before the first agent starts, so agents no longer add projects, fork, or work in a folder that isn't ready. The Lead can also rename an area's branch or drop an area it no longer needs.
+
+#### One level, one rule
+<!-- gb area=agents pr=2893 -->
+
+The level you pick now decides one thing: whether Goodboy asks you first. At level 4 and 5 plans start without your approval, and every job keeps its own limits at every level.
+
+#### Answers for every agent
+<!-- gb area=agents pr=2893 -->
+
+When an agent asks for something, it gets an answer: its job allows it, or one card asks you. A reviewer answers each of your questions with what it checked, or says it didn't check it.
+
+#### A Lead that remembers
+<!-- gb area=agents pr=2893 -->
+
+A Lead you come back to picks up where it left off: it sees the work already done, doesn't start it twice, can drop a step you no longer want, and answers in your language.
+
+#### Facts, not guesses
+<!-- gb area=agents pr=2893 -->
+
+The Lead's lines say only what Goodboy saw happen. Worktree ids, home folders and internal ids stay out of the chat.
+
+### Fixed
+
+- Fixed the branch page header jumping down when a rebase stops or fails: the banner now sits under the tabs. <!-- gb area=app pr=2893 -->
+- Fixed a rebase failing when the base branch exists only on origin. <!-- gb area=app pr=2893 -->
+- Fixed the browser pane's bottom corners not being rounded. <!-- gb area=app pr=2893 -->
+- Fixed Stop not stopping an agent that runs from inside an app bundle. <!-- gb area=agents pr=2893 -->
+- Fixed a signed-out provider being retried on every delegation. <!-- gb area=agents pr=2893 -->
+- Fixed the Lead asking which artifact you meant when your words named none. <!-- gb area=agents pr=2893 -->
+- Fixed a new area's setup holding every other mount of the same repository. <!-- gb area=agents pr=2893 -->
+
 ## Goodboy v0.62.2
 
 This release stops the Lead from getting stuck on refusals: Goodboy fixes small mistakes itself and asks you when something really can't start.

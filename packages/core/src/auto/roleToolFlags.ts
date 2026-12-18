@@ -1,5 +1,5 @@
-import { AUTO_ROLE_CAPABILITIES, type AutoCapability } from './roleCapabilities';
-import type { AutoDelegationRole } from './roles';
+import { JOBS } from './jobs';
+import { autoJobOf, type AutoDelegationRole } from './roles';
 
 type RoleParams = {
   readonly role: AutoDelegationRole;
@@ -154,11 +154,28 @@ const QUERY_WRITE_DENIES: ReadonlyArray<string> = withBash({
   commands: queryCommandsOf({ verbs: QUERY_WRITE_VERBS }),
 });
 
-const FILE_TOOLS: Readonly<Record<'readFiles' | 'search' | 'editFiles', ReadonlyArray<string>>> = {
-  readFiles: ['Read'],
-  search: ['Grep', 'Glob'],
-  editFiles: ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'],
-};
+const GRANT_ONLY_TOOLS: ReadonlyArray<string> = ['Read', 'Grep', 'Glob', 'Bash'];
+
+const CHECK_GRANTS: ReadonlyArray<string> = withBash({
+  commands: [
+    ...['test', 'lint', 'typecheck', 'build', 'check'].flatMap((script) => [
+      `pnpm ${script}:*`,
+      `pnpm run ${script}:*`,
+      `npm run ${script}:*`,
+      `yarn ${script}:*`,
+    ]),
+    'npm test:*',
+    'pnpm vitest:*',
+    'pnpm exec vitest:*',
+    'pnpm exec eslint:*',
+    'pnpm exec tsc:*',
+    ...['test', 'check', 'clippy', 'build', 'fmt --check'].map((verb) => `cargo ${verb}:*`),
+    'go test:*',
+    'go vet:*',
+    'pytest:*',
+    'make test:*',
+  ],
+});
 
 const HISTORY_GRANTS: ReadonlyArray<string> = withBash({
   commands: [
@@ -170,6 +187,11 @@ const HISTORY_GRANTS: ReadonlyArray<string> = withBash({
     'restore',
     'switch',
     'checkout',
+    'branch',
+    'revert',
+    'stash',
+    'merge',
+    'tag',
   ].map((verb) => `git ${verb}:*`),
 });
 
@@ -239,31 +261,26 @@ export type RoleToolFlags = {
 };
 
 export const roleToolFlagsOf = ({ role }: RoleParams): RoleToolFlags => {
-  const held = new Set<AutoCapability>(AUTO_ROLE_CAPABILITIES[role]);
-  const hasShell = held.has('readCommands') || held.has('runChecks') || held.has('commit');
-  const isGrantOnly = !held.has('editFiles');
-  const tools = isGrantOnly
-    ? [
-        ...(held.has('readFiles') ? FILE_TOOLS.readFiles : []),
-        ...(held.has('search') ? FILE_TOOLS.search : []),
-        ...(hasShell ? ['Bash'] : []),
-      ]
-    : [];
-  const isHistoryRole = isGrantOnly && held.has('commit');
-  const allowed = [
-    ...(isGrantOnly && held.has('readCommands')
-      ? [...READ_COMMAND_GRANTS, ...QUERY_READ_GRANTS]
-      : []),
-    ...(isHistoryRole ? HISTORY_GRANTS : []),
-  ];
-  const denied = hasShell
-    ? [
-        ...RAW_PUSH_DENIES,
-        ...HOST_SHELL_DENIES,
-        ...(held.has('commit') ? [] : COMMIT_DENIES),
-        ...(isGrantOnly ? [...READ_ONLY_DENIES, ...QUERY_WRITE_DENIES] : []),
-        ...(isHistoryRole ? INTERACTIVE_DENIES : []),
-      ]
-    : [];
-  return { tools, allowed, denied, isGrantOnly };
+  const set = JOBS[autoJobOf({ role })].set;
+  const isGrantOnly = set !== 'write';
+  const isHistory = set === 'history';
+  return {
+    tools: isGrantOnly ? GRANT_ONLY_TOOLS : [],
+    allowed: isGrantOnly
+      ? [
+          ...READ_COMMAND_GRANTS,
+          ...QUERY_READ_GRANTS,
+          ...CHECK_GRANTS,
+          ...(isHistory ? HISTORY_GRANTS : []),
+        ]
+      : [],
+    denied: [
+      ...RAW_PUSH_DENIES,
+      ...HOST_SHELL_DENIES,
+      ...(isGrantOnly && !isHistory ? COMMIT_DENIES : []),
+      ...(isGrantOnly ? [...READ_ONLY_DENIES, ...QUERY_WRITE_DENIES] : []),
+      ...(isHistory ? INTERACTIVE_DENIES : []),
+    ],
+    isGrantOnly,
+  };
 };

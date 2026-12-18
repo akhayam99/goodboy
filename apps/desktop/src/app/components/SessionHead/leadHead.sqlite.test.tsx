@@ -224,18 +224,17 @@ describe('the Lead page head', () => {
     );
   });
 
-  it('holds the limit once, in the composer after the level, with its form in the popover', async () => {
+  it('shows the limit once, on the head chip, with its form in the popover and none in the composer', async () => {
     await mountLead();
 
-    const chip = await screen.findByRole('button', { name: /^Limit: / });
-    const level = await screen.findByRole('button', { name: /^Initiative level \d/ });
-    expect(chip.closest('[data-composer-toolbar]')).not.toBeNull();
-    expect(screen.getAllByRole('button', { name: /^Limit: / })).toHaveLength(1);
-    expect(level.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const chip = await screen.findByRole('button', { name: /^Spent .* of \$/ });
+    await screen.findByRole('button', { name: /^Initiative level \d/ });
+    expect(chip.closest('[data-composer-toolbar]')).toBeNull();
+    expect(screen.queryAllByRole('button', { name: /^Limit: / })).toHaveLength(0);
     fireEvent.click(chip);
 
-    const popover = await screen.findByRole('dialog', { name: 'Spend and limit' });
-    within(popover).getByRole('form', { name: 'Limit for this Lead' });
+    const popover = await screen.findByRole('dialog', { name: 'Spend' });
+    within(popover).getByRole('form', { name: 'Change limit' });
   });
 
   it('switches runs from the run title and only when there are two', async () => {

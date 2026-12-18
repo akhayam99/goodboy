@@ -55,6 +55,52 @@ describe('the parts of a delivery', () => {
   });
 });
 
+describe('the parts of a resumed delivery', () => {
+  const resumedInput = {
+    ...input,
+    exchangesBlock: leadExchangesBlockOf({
+      exchanges: [{ user: 'add the export to ledger-core', reply: 'Scout reads ledger-core.' }],
+    }),
+    asksBlock: 'WHAT THE USER ASKED IN THIS RUN, OLDEST FIRST.\n1. add the export',
+    openDigestBlock: 'STATE OF THIS CONVERSATION\nNo agent is open.',
+    runLedgerBlock: 'RUN LEDGER\nGOAL: add the export',
+  };
+
+  it('keep the news, the budget, the mounts and the ledger last, and drop what the session holds', () => {
+    const text = buildDeliveryText({ ...resumedInput, isResumed: true });
+
+    expect(text).toContain('MESSAGES FROM THE USER');
+    expect(text).toContain('Spent 0.40 USD.');
+    expect(text).toContain('MOUNTS:');
+    expect(text).not.toContain('Artifacts in this tree');
+    expect(text).not.toContain('EARLIER IN THIS CONVERSATION');
+    expect(text).not.toContain('WHAT THE USER ASKED');
+    expect(text.endsWith('RUN LEDGER\nGOAL: add the export')).toBe(true);
+  });
+
+  it('swap the digest for the one that lists the open agents only', () => {
+    const resumed = buildDeliveryText({
+      ...resumedInput,
+      openDigestBlock: 'STATE OF THIS CONVERSATION\nOpen agents:\nd4 scout running',
+      isResumed: true,
+    });
+    const whole = buildDeliveryText(resumedInput);
+
+    expect(resumed).toContain('d4 scout running');
+    expect(resumed).not.toContain('No agent is open.');
+    expect(whole).toContain('STATE OF THIS CONVERSATION\nNo agent is open.');
+  });
+
+  it('carry the whole state when the turn is not resumed', () => {
+    const text = buildDeliveryText(resumedInput);
+
+    expect(text).toContain('Artifacts in this tree');
+    expect(text).toContain('EARLIER IN THIS CONVERSATION');
+    expect(text).toContain('WHAT THE USER ASKED');
+    expect(text.endsWith('RUN LEDGER\nGOAL: add the export')).toBe(true);
+  });
+});
+
 describe('the last exchanges of the Lead', () => {
   it('keep the last three, oldest first, with the answer of the Lead', () => {
     const block = leadExchangesBlockOf({

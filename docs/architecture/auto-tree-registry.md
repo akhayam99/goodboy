@@ -125,8 +125,8 @@ A refused start gives back the rows, the reservation and the turn count and
 blocks the tree with the reason; a claim that dies in between is found again by
 the delivery id. The text (`buildDeliveryMessage.ts`) starts with a digest of
 the tree (open agents with role, state and age, questions waiting, the budget)
-and carries each result's artifact text, cut when long, because a provider may
-not resume the session. When the turn ends, `settleAutoTurn.ts` picks the next
+and carries each result's artifact text, cut when long, because the whole text is
+what a Lead turn falls back to when its provider session cannot resume. When the turn ends, `settleAutoTurn.ts` picks the next
 phase (delegating, waiting, merging, done or answering), puts the batch back on
 failure, and counts a turn with no answer and no work, or whose block
 was refused.

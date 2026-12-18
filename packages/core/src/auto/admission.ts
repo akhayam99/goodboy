@@ -7,10 +7,7 @@ import type { AutoLevel } from './level';
 import type { LeadPermissionRows } from './permissions';
 import type { AdmissionParentFacts, AdmissionSubstep } from './substepAdmission';
 
-export type AdmissionPermissions = Pick<
-  LeadPermissionRows,
-  'approvePlan' | 'startReaders' | 'startWriters' | 'addProject'
-> &
+export type AdmissionPermissions = Pick<LeadPermissionRows, 'addProject'> &
   Readonly<{ level: AutoLevel }>;
 
 export type AdmissionArtifactRef = Readonly<{

@@ -11,6 +11,7 @@ import { moveMountToRemoteCommits } from './moveMountToRemoteCommits';
 import { openMountRequest } from './openMountRequest';
 import { removeGoneMount } from './removeGoneMount';
 import { removeMountWorktree } from './removeMountWorktree';
+import { renameMountBranch } from './renameMountBranch';
 import { resolveMountBranchMismatch } from './resolveMountBranchMismatch';
 import { restoreGoneBranch } from './restoreGoneBranch';
 import { restoreMountRow } from './unmount/restoreMountRow';
@@ -29,6 +30,7 @@ export const createProjectMountsSlice = ({ set, get }: SliceDeps) => {
     forkMount: forkMount(set, get),
     forgetMount: forgetMount(set, get),
     switchMount: switchMount(set, get),
+    renameMountBranch: renameMountBranch({ set, get }),
     moveMountToRemoteCommits: moveMountToRemoteCommits(set, get),
     attachMount: attachMount(set, get),
     checkMountBranchGone: checkMountBranchGone({ set, get }),

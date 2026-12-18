@@ -1,4 +1,5 @@
 import type { ProviderId } from '@goodboy/types';
+import { clearProviderFailure } from './clearProviderFailure';
 import { logProviderStanding } from './logProviderStanding';
 import { overlayProviderHealth } from './overlayProviderHealth';
 import {
@@ -33,5 +34,10 @@ export const applyProviderHealthAction = ({ set, get, providerId, action }: Para
   });
   for (const event of result.events) {
     logProviderStanding({ providerId, event });
+  }
+  const isWorking =
+    action.type === 'signed_in' || (action.type === 'run' && action.outcome === 'accepted');
+  if (isWorking) {
+    clearProviderFailure({ set, get, providerId, nowMs: action.at });
   }
 };

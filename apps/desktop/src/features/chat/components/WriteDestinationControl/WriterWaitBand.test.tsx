@@ -108,7 +108,7 @@ describe('WriterWaitBand', () => {
     expect(cancelWriterWait).toHaveBeenCalledWith({ agentId: waiter.id });
   });
 
-  it('names Claude and Codex instead of offering an answer without editing it cannot give', () => {
+  it('names the reason instead of offering an answer without editing it cannot give', () => {
     act(() => {
       useAppStore.setState({
         agentWriterWait: {
@@ -126,7 +126,7 @@ describe('WriterWaitBand', () => {
 
     expect(screen.queryByRole('button', { name: 'Answer without editing' })).toBeNull();
     expect(screen.getByRole('status').textContent).toContain(
-      'Answer without editing works only on Claude or Codex, so this agent waits for the folder.',
+      'Answer without editing needs a provider that enforces read only, so this agent waits for the folder.',
     );
     screen.getByRole('button', { name: 'Cancel' });
   });

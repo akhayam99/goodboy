@@ -413,24 +413,6 @@ describe('diagnoseAdmission', () => {
       },
     );
 
-    it.each([
-      ['ask', 'free', 'artifact_unapproved'],
-      ['ask', 'ask', 'artifact_unapproved'],
-      ['skip', 'ask', 'ok'],
-      ['skip', 'free', 'ok'],
-    ] as const)(
-      'reads Approve the plan %s with writers %s as the plan gate',
-      (approvePlan, startWriters, code) => {
-        const current = snapshot({
-          permissions: { ...LEAD_PERMISSION_PRESETS[3], level: 3, approvePlan, startWriters },
-          artifacts: [planFacts()],
-        });
-        expect(codeOf(diagnoseAdmission({ snapshot: current, children: [implementer()] }))).toBe(
-          code,
-        );
-      },
-    );
-
     describe('a writer without the approved plan', () => {
       const bare = (patch: Partial<AdmissionChild> = {}): AdmissionChild => ({
         childAgentId: 'agent-impl',

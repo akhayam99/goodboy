@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { brandId, type AcpAgent, type AcpAgentId, type IsoDateTime } from '@goodboy/types';
 import { providerIdOf } from '@goodboy/types/helpers';
-import { isAutoOwnProvider } from '../../auto/providers';
 import { MODEL_CATALOGS } from '../catalogs';
 import { costCoverage } from '../cost-coverage';
 import { getProviderModelPrice } from '../model-price';
@@ -71,10 +70,6 @@ describe('what a generic agent reports', () => {
 
     expect(getProviderModelPrice({ provider: 'acp', model: 'agent-northwind/agent' })).toBeNull();
     expect(costCoverage({ provider: 'acp', model: 'agent-northwind/agent' })).toBe('unpriced');
-  });
-
-  it('is never picked by Auto', () => {
-    expect(isAutoOwnProvider({ provider: 'acp' })).toBe(false);
   });
 
   it('reads any stored provider id as itself when known and as an agent when not', () => {

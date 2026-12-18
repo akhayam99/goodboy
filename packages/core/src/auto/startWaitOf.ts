@@ -1,6 +1,6 @@
-import { doubtsOfLevel, type AutoLevel } from './level';
-import { LEAD_PERMISSION_PRESETS } from './permissions';
-import { isAutoWriterRole, type AutoDelegationRole } from './roles';
+import type { AutoLevel } from './level';
+import { levelGateOf } from './levelGate';
+import type { AutoDelegationRole } from './roles';
 
 export type StartWait = 'start' | 'ask';
 
@@ -12,12 +12,14 @@ type Params = Readonly<{
 }>;
 
 export const startWaitOf = ({ level, role, isProposal, isQuestion }: Params): StartWait => {
-  const preset = LEAD_PERMISSION_PRESETS[level];
-  const row = isAutoWriterRole({ role }) ? preset.startWriters : preset.startReaders;
-  if (row === 'ask' || isQuestion) {
+  const job = levelGateOf({
+    level,
+    decision: { kind: 'permission', action: 'startJob', job: role },
+  });
+  if (job === 'ask' || isQuestion) {
     return 'ask';
   }
-  if (isProposal && doubtsOfLevel({ level }) !== 'agentOnly') {
+  if (isProposal && levelGateOf({ level, decision: { kind: 'product' } }) !== 'agentOnly') {
     return 'ask';
   }
   return 'start';

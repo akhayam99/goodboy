@@ -176,10 +176,10 @@ describe('the landing backstop at the end of an attempt', () => {
 
 const DEPENDENCY_NEED = 'nock 14.0.1: stubs the host in the retry tests';
 
-const TESTER = {
-  role: 'tester',
+const RETRY_WRITER = {
+  role: 'implementer',
   task: 'cover the payments-api retries',
-  reason: 'tests are the work of a tester',
+  reason: 'the retries need a stub package',
   mount: LEDGER_MOUNT.id,
 };
 
@@ -272,7 +272,7 @@ const retriedOf = async ({ world }: WorldParams) => {
 
 describe('the landing backstop after an allowance', () => {
   it('lands the lockfile of the package the user allowed', async () => {
-    const world = await allowedWorld({ child: TESTER });
+    const world = await allowedWorld({ child: RETRY_WRITER });
     await allowAndRestart({ world });
 
     expect(await retriedOf({ world })).toMatchObject({ outcome: 'completed', reason: null });

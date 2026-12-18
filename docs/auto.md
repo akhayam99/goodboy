@@ -19,7 +19,7 @@ for their results, reads them and goes on. It is always on, with no switch to
 turn it off.
 An Auto conversation is a row of the session's one **Runs** entry ("Lead", or
 "Lead · plan X" when it follows a preset). Auto starts agents of the role it
-picks (`AUTO_ROLE_WHEN`), and agents started by hand keep working.
+picks (the `JOBS` table), and agents started by hand keep working.
 
 Each Lead is an Auto tree: the root agent (role `auto`) and the children it
 delegated, created at the start. Its phase, generation, spend cap and permission
@@ -175,9 +175,7 @@ when a writer starts, with a backstop when its work lands. See
 
 ## Providers
 
-Auto runs on every provider that can confine a read-only agent
-(`AUTO_OWN_PROVIDERS`), never on the opencode family, and a writing child only on
-Claude and Codex. See [auto/providers.md](auto/providers.md).
+Auto and its children run on every connected provider, for every job. See [auto/providers.md](auto/providers.md).
 
 ## The Lead's model and tools
 

@@ -1,5 +1,5 @@
 import {
-  AUTO_ROLE_ARTIFACT,
+  autoRoleArtifactOf,
   buildDelegationResult,
   parseAutoDelegationRole,
   type AutoDelegationRole,
@@ -12,6 +12,7 @@ import {
   type ResultChangedFile,
   type ResultQuestion,
   type ResultRemote,
+  type ResultSetAside,
 } from '@goodboy/core/auto';
 import type { AutoAttempt, AutoDelegation } from '@goodboy/db';
 
@@ -34,6 +35,8 @@ export type AttemptEnvelopeParams = Readonly<{
   turns?: number;
   durationMs?: number;
   summary?: string | null;
+  deniedCalls?: ReadonlyArray<string>;
+  setAside?: ResultSetAside | null;
 }>;
 
 type RoutingTextParams = {
@@ -54,7 +57,7 @@ export const delegationRoleOf = ({ delegation }: RoleParams): AutoDelegationRole
   parseAutoDelegationRole({ role: delegation.role }) ?? 'scout';
 
 export const isArtifactRole = ({ delegation }: RoleParams): boolean =>
-  AUTO_ROLE_ARTIFACT[delegationRoleOf({ delegation })] !== null;
+  autoRoleArtifactOf({ role: delegationRoleOf({ delegation }) }) !== null;
 
 type LinesParams = {
   readonly delegation: AutoDelegation;
@@ -86,6 +89,8 @@ export const attemptEnvelope = ({
   turns = 1,
   durationMs = 0,
   summary = null,
+  deniedCalls = [],
+  setAside = null,
 }: AttemptEnvelopeParams): DelegationResultV1 => {
   const role = delegationRoleOf({ delegation });
   const isExpected = isArtifactRole({ delegation });
@@ -121,5 +126,7 @@ export const attemptEnvelope = ({
     isArtifactExpected: isExpected,
     openQuestions,
     costUsd,
+    deniedCalls,
+    setAside,
   });
 };

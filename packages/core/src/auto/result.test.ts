@@ -88,7 +88,7 @@ describe('the summary a delegation carries', () => {
       `<<outcome>>Partial.<</outcome>>\n<<step-done id="${ID}" status="returned" needs="shell">>\n${'Run the build. '.repeat(30)}`,
     );
     const lines = renderDelegationResult({
-      result: buildDelegationResult(base({ closing: blocked })),
+      result: buildDelegationResult(base({ changedFiles: [], closing: blocked })),
     });
     expect(lines).toContain('  verdict blocked: Partial.');
     expect(
@@ -243,7 +243,9 @@ describe('the outcome of a delegation', () => {
       const result = buildDelegationResult(caveat(needs));
       expect(result, needs).toMatchObject({ outcome: 'completed', reason: 'delivered_with_note' });
       const rendered = renderDelegationResult({ result });
-      expect(rendered).toContain('the artifact is the result, not a failure');
+      expect(rendered).toContain(
+        needs === 'shell' ? 'its own claim' : 'the artifact is the result, not a failure',
+      );
       expect(rendered).not.toContain('so the work did not run');
     }
     expect(buildDelegationResult(caveat('user'))).toMatchObject({ outcome: 'blocked' });
@@ -286,6 +288,7 @@ describe('the outcome of a delegation', () => {
   it('fails a return as a lost report when the role owes a report it did not write', () => {
     const returned = base({
       role: 'scout',
+      changedFiles: [],
       isArtifactExpected: true,
       closing: closingOf(
         `Cannot read the pull request.\n<<step-done id="${ID}" status="returned" needs="shell">>\nA shell.`,
@@ -300,13 +303,13 @@ describe('the outcome of a delegation', () => {
     });
     expect(buildDelegationResult({ ...returned, artifactPersistence: 'ok' })).toMatchObject({
       outcome: 'blocked',
-      reason: 'no_shell',
+      reason: 'needs_shell',
     });
   });
 
   it('reads the reason of a return from its needs attribute', () => {
     const cases = [
-      ['shell', 'command_denied'],
+      ['shell', 'needs_shell'],
       ['writer', 'needs_writer'],
       ['role:investigator', 'needs_role'],
       ['decision', 'needs_decision'],
@@ -315,6 +318,7 @@ describe('the outcome of a delegation', () => {
     for (const [needs, reason] of cases) {
       const result = buildDelegationResult(
         base({
+          changedFiles: [],
           closing: closingOf(
             `Half done.\n<<step-done id="${ID}" status="returned" needs="${needs}">>\nOne request.`,
           ),
@@ -329,17 +333,18 @@ describe('the outcome of a delegation', () => {
     const result = buildDelegationResult(
       base({
         role: 'scout',
+        changedFiles: [],
         closing: closingOf(
           `Non posso leggere i commit di payments-api.\n<<step-done id="${ID}" status="blocked" needs="shell">>\nServe una shell.`,
         ),
       }),
     );
-    expect(result).toMatchObject({ outcome: 'blocked', reason: 'no_shell' });
-    expect(renderDelegationResult({ result })).toContain('a role that can run commands');
+    expect(result).toMatchObject({ outcome: 'blocked', reason: 'needs_shell' });
+    expect(renderDelegationResult({ result })).not.toContain('a role that can run commands');
     expect(renderDelegationResult({ result })).toContain('it asks: Serve una shell.');
   });
 
-  it('reads an old block with no needs as needs_user, and the shell text only without the attribute', () => {
+  it('reads an old block with no needs as needs_user, whatever its text says about a shell', () => {
     expect(
       buildDelegationResult(
         base({
@@ -353,7 +358,7 @@ describe('the outcome of a delegation', () => {
           closing: closingOf(`I have no shell here.\n<<step-done id="${ID}" status="blocked">>`),
         }),
       ),
-    ).toMatchObject({ reason: 'no_shell' });
+    ).toMatchObject({ reason: 'needs_user' });
     expect(
       buildDelegationResult(
         base({
@@ -365,10 +370,11 @@ describe('the outcome of a delegation', () => {
     ).toMatchObject({ reason: 'needs_decision' });
   });
 
-  it('says a command was denied, and not that there was no shell, when the role has a shell', () => {
+  it('says a command was denied only when the app recorded a denied call', () => {
     const result = buildDelegationResult(
       base({
         role: 'implementer',
+        deniedCalls: ['Bash', 'Bash'],
         closing: closingOf(
           `The push was denied by the permissions.\n<<step-done id="${ID}" status="returned" needs="shell">>\nOpen the pull request.`,
         ),
@@ -376,26 +382,74 @@ describe('the outcome of a delegation', () => {
     );
     expect(result).toMatchObject({ outcome: 'blocked', reason: 'command_denied' });
     const text = renderDelegationResult({ result });
-    expect(text).toContain('denied a command');
+    expect(text).toContain('the app recorded 2 denied tool calls for this agent (Bash)');
+    expect(text).toContain('outside the permission set of its job');
     expect(text).toContain('"publish":"push"');
     expect(text).not.toContain('a role that can run commands');
+    expect(text).not.toContain('no shell');
   });
 
-  it('adds the writer reroute line to a return that needs files changed', () => {
+  it('writes no app reason for a shell need with no recorded denial', () => {
+    const result = buildDelegationResult(
+      base({
+        changedFiles: [],
+        closing: closingOf(
+          `Docker is off.\n<<step-done id="${ID}" status="returned" needs="shell">>\nStart the database container.`,
+        ),
+      }),
+    );
+    expect(result).toMatchObject({ outcome: 'blocked', reason: 'needs_shell' });
+    const text = renderDelegationResult({ result });
+    expect(text).toContain('its own claim: the app saw no denied command');
+    expect(text).toContain('it asks: Start the database container.');
+    expect(text).not.toContain('permission set');
+    expect(text).not.toContain('"publish":"push"');
+    expect(text).not.toContain('a role that can');
+  });
+
+  it('settles a docker-off return that changed files as completed with a note and no reroute', () => {
+    const result = buildDelegationResult(
+      base({
+        closing: closingOf(
+          `Code written, the container is off.\n<<step-done id="${ID}" status="returned" needs="shell">>\nRun the integration suite.`,
+        ),
+      }),
+    );
+    expect(result).toMatchObject({ outcome: 'completed', reason: 'delivered_with_note' });
+    const text = renderDelegationResult({ result });
+    expect(text).toContain('its own claim: the app saw no denied command');
+    expect(text).not.toContain('a role that can');
+    expect(text).not.toContain('permission set');
+  });
+
+  it('keeps a denied shell need blocked even when files changed', () => {
+    const result = buildDelegationResult(
+      base({
+        deniedCalls: ['Bash'],
+        closing: closingOf(
+          `Push refused.\n<<step-done id="${ID}" status="returned" needs="shell">>\nPush the branch.`,
+        ),
+      }),
+    );
+    expect(result).toMatchObject({ outcome: 'blocked', reason: 'command_denied' });
+    expect(result.verified.deniedCalls).toEqual(['Bash']);
+  });
+
+  it('adds the writer line to a return that needs files changed', () => {
     const result = buildDelegationResult(
       base({
         role: 'scout',
         closing: closingOf(`Found it.\n<<step-done id="${ID}" status="returned" needs="writer">>`),
       }),
     );
-    expect(renderDelegationResult({ result })).toContain('a role that changes files');
+    expect(renderDelegationResult({ result })).toContain('start an implementer in the same area');
   });
 
   it('keeps no return on a done result', () => {
     expect(buildDelegationResult(base()).returned).toBeUndefined();
   });
 
-  it('settles an old blocked closing with no report as blocked with the shell reroute', () => {
+  it('settles an old blocked closing with no report as blocked, with no reroute to another role', () => {
     const result = buildDelegationResult(
       base({
         role: 'scout',
@@ -404,8 +458,8 @@ describe('the outcome of a delegation', () => {
         closing: closingOf(`I have no shell here.\n<<step-done id="${ID}" status="blocked">>`),
       }),
     );
-    expect(result).toMatchObject({ outcome: 'blocked', reason: 'no_shell' });
-    expect(renderDelegationResult({ result })).toContain('a role that can run commands');
+    expect(result).toMatchObject({ outcome: 'blocked', reason: 'needs_user' });
+    expect(renderDelegationResult({ result })).not.toContain('a role that can run commands');
   });
 
   it('fails a return with no needs and no report as a lost report', () => {
@@ -513,5 +567,31 @@ describe('the outcome of a delegation', () => {
     expect(
       text.startsWith('- Implementer 2 (implementer agent-implementer-1, delegation-1): completed'),
     ).toBe(true);
+  });
+});
+
+describe('a close that claims commits with nothing attributed', () => {
+  const claim = closingOf(
+    `<<outcome>>Committed the retry cap on fix/pay-1<</outcome>>\n<<step-done id="${ID}">>`,
+  );
+
+  it('tells the Lead that the app attributes no changed file to it', () => {
+    const rendered = renderDelegationResult({
+      result: buildDelegationResult(base({ closing: claim, changedFiles: [] })),
+    });
+
+    expect(rendered).toContain('it says it committed, but the app sees no changed file');
+  });
+
+  it('stays silent when files are attributed or the role does not write', () => {
+    const withFiles = renderDelegationResult({
+      result: buildDelegationResult(base({ closing: claim })),
+    });
+    const scout = renderDelegationResult({
+      result: buildDelegationResult(base({ closing: claim, changedFiles: [], role: 'scout' })),
+    });
+
+    expect(withFiles).not.toContain('sees no changed file');
+    expect(scout).not.toContain('sees no changed file');
   });
 });

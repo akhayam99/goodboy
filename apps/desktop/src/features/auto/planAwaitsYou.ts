@@ -1,5 +1,5 @@
 import type { AutoArtifactLedgerRow } from '@goodboy/db';
-import { isPlanApprovalSkippedAt, type AutoLevel } from '@goodboy/core/auto';
+import { levelGateOf, type AutoLevel } from '@goodboy/core/auto';
 
 type Params = {
   readonly row: AutoArtifactLedgerRow;
@@ -11,4 +11,5 @@ export const planAwaitsYou = ({ row, level }: Params): boolean =>
   row.artifact.approvalState === 'needs_approval' &&
   row.artifact.openReviseDelegationId === null &&
   row.status === 'active' &&
-  (level === undefined || !isPlanApprovalSkippedAt({ level }));
+  (level === undefined ||
+    levelGateOf({ level, decision: { kind: 'permission', action: 'approvePlan' } }) === 'ask');

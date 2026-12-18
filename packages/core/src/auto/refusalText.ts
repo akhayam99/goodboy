@@ -34,7 +34,6 @@ export const AUTO_REFUSAL_TEXT = {
   spec_invalid: 'The spec is not valid.',
   role_unknown: 'That is not a role you can hand work to.',
   no_provider: 'No model is available for that role right now.',
-  provider_unproven: 'The model chosen for that role cannot be confined to the role yet.',
   mount_missing: 'That mount cannot be used.',
   mount_ambiguous: 'More than one mount matches.',
   mount_elsewhere: 'That project is already added on another branch.',
@@ -43,10 +42,6 @@ export const AUTO_REFUSAL_TEXT = {
   not_paused: 'That agent is not waiting for an answer.',
   no_run: 'There is no turn to attach this to.',
   retry_unavailable: 'That agent cannot be retried right now.',
-  role_lacks_shell:
-    'That role does not have the capability the task needs, so nothing was started.',
-  role_narrower:
-    'A narrower role fits this task. Send it to that role, or keep yours with "roleReason".',
   crew_too_big:
     'This work needs fewer agents: one light agent for a small change, one planner for a plan.',
   second_not_ok:

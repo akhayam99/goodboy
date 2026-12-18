@@ -41,7 +41,7 @@ export type HostPublisher = Readonly<{
 
 type Params = Readonly<{
   publisher: HostPublisher;
-  action: Exclude<HostAction, Readonly<{ kind: 'close' }>>;
+  action: Exclude<HostAction, Readonly<{ kind: 'close' | 'renameBranch' | 'dropArea' }>>;
   key: string;
   isConfirmed?: boolean;
 }>;

@@ -271,8 +271,51 @@ describe('closing the work of one child', () => {
     const told = world.state.ports.autoTurns[1]?.text ?? '';
     expect(told).toContain('artifact report-1 (report)');
     expect(told).toContain('it asks: Needs a shell to list the commits of payments-api.');
-    expect(told).toContain('the artifact is the result, not a failure');
-    expect(told).toContain('send only the gap to a role that can (implementer');
+    expect(told).toContain('its own claim: the app saw no denied command');
+    expect(told).not.toContain('send only the gap to a role that can');
+    expect(told).not.toContain('permission set');
+  });
+
+  it('names a denied command only when the turn recorded one', async () => {
+    const world = await startWith(IMPLEMENTER);
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('a child was expected');
+    }
+    world.state.ports.deniedCallsByRun[turn.runId] = ['Bash'];
+
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: `${closing(turn.childAgentId, ' status="returned" needs="shell"')}\nPush the branch of payments-api.`,
+    });
+
+    const delegation = await delegationOf(world);
+    expect(delegation.outcome).toBe('blocked');
+    expect(delegation.reason).toBe('command_denied');
+    const told = world.state.ports.autoTurns[1]?.text ?? '';
+    expect(told).toContain('the app recorded 1 denied tool call for this agent (Bash)');
+  });
+
+  it('writes no app reason when a shell need came with no denied call', async () => {
+    const world = await startWith(IMPLEMENTER);
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('a child was expected');
+    }
+
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: `${closing(turn.childAgentId, ' status="returned" needs="shell"')}\nStart the database container of payments-api.`,
+    });
+
+    const delegation = await delegationOf(world);
+    expect(delegation.reason).toBe('needs_shell');
+    const told = world.state.ports.autoTurns[1]?.text ?? '';
+    expect(told).toContain('its own claim: the app saw no denied command');
+    expect(told).not.toContain('permission set');
+    expect(told).not.toContain('denied tool call');
   });
 
   it('fails a scout that returned without a report as a lost report', async () => {
@@ -511,7 +554,7 @@ describe('closing the work of one child', () => {
     expect(world.state.ports.committedReads).toEqual([]);
   });
 
-  it('reports a change made by a read-only role as a violation and fails the delegation', async () => {
+  it('notes a change made by a read-only role, keeps its outcome and files a handover', async () => {
     const world = await startWith(SCOUT);
     const turn = world.state.ports.childTurns[0];
     if (turn === undefined) {
@@ -526,8 +569,79 @@ describe('closing the work of one child', () => {
 
     const text = world.state.ports.autoTurns[1]?.text ?? '';
     expect(text).toContain('src/sneaky.ts (unattributed)');
-    expect(text).toContain('role_read_only_violation');
-    expect((await delegationOf(world)).outcome).toBe('failed');
+    expect(text).toContain('outside its job: src/sneaky.ts (code)');
+    expect(text).not.toContain('role_read_only_violation');
+    expect(world.state.ports.setAsides).toEqual([]);
+    const delegation = await delegationOf(world);
+    expect(delegation.outcome).toBe('completed');
+    expect(delegation.result).toMatchObject({
+      verified: { setAside: { isRestored: false, handover: { jobs: ['implementer'] } } },
+    });
+  });
+
+  describe('a docs job that edits code', () => {
+    const DOCS = {
+      role: 'docs',
+      task: 'document the export',
+      reason: 'documentation only',
+      mount: 'mount-ledger-core',
+    };
+
+    const endDocs = async ({ committed }: { readonly committed: ReadonlyArray<string> }) => {
+      const world = await makeRuntimeWorld();
+      await userSays({ world, id: 'outbox-user-1', text: 'document the export' });
+      world.state.ports.setSnapshots('/work/harborline/ledger-core', [
+        { head: 'abc123', entries: [], isPartial: false },
+        { head: 'def456', entries: [], isPartial: false },
+      ]);
+      world.state.ports.setCommittedFiles('/work/harborline/ledger-core', committed);
+      world.state.ports.setPatch(
+        '/work/harborline/ledger-core',
+        'diff --git a/src/a.ts b/src/a.ts\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -1 +1 @@\n-one\n+two',
+      );
+      await autoDelegates({ world, spec: { children: [DOCS] } });
+      await autoTurnEnds({ world });
+      const turn = world.state.ports.childTurns[0];
+      if (turn === undefined) {
+        throw new Error('a child was expected');
+      }
+      await childTurnEnds({ world, index: 0, text: closing(turn.childAgentId) });
+      return world;
+    };
+
+    it('completes, leaves the code in the folder, restores nothing and files a handover', async () => {
+      const world = await endDocs({ committed: ['docs/export.md', 'src/a.ts'] });
+
+      expect(world.state.ports.setAsides).toEqual([]);
+      const delegation = await delegationOf(world);
+      expect(delegation.outcome).toBe('completed');
+      expect(delegation.result).toMatchObject({
+        verified: {
+          changedFiles: [
+            { path: 'docs/export.md', ownership: 'attempt' },
+            { path: 'src/a.ts', ownership: 'attempt' },
+          ],
+          setAside: {
+            isRestored: false,
+            paths: [{ path: 'src/a.ts', kind: 'code', owner: 'implementer' }],
+            patch: null,
+            handover: { jobs: ['implementer'] },
+          },
+        },
+      });
+      const text = world.state.ports.autoTurns[1]?.text ?? '';
+      expect(text).toContain('outside its job: src/a.ts (code)');
+      expect(text).toContain('left them in the folder');
+      expect(text).not.toContain('put them back');
+      expect(text).not.toContain('kept the patch');
+    });
+
+    it('does nothing when a docs job changes only documentation', async () => {
+      const world = await endDocs({ committed: ['docs/export.md'] });
+
+      expect(world.state.ports.setAsides).toEqual([]);
+      expect((await delegationOf(world)).result).not.toHaveProperty('verified.setAside');
+    });
   });
 
   it('pauses a child that asks a question and queues the question for Auto at once', async () => {

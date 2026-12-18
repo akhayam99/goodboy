@@ -69,7 +69,11 @@ export const pickChildMount = async ({
     const fresh = await ports.loadMounts({ sessionId });
     return pickAutoMount({ role, requested, mounts: fresh, primaryMountId });
   }
-  if (first.kind === 'picked' || first.code !== 'mount_missing' || !isAutoWriterRole({ role })) {
+  if (
+    first.kind === 'picked' ||
+    first.code !== 'mount_missing' ||
+    (requested === null && !isAutoWriterRole({ role }))
+  ) {
     return first;
   }
   if (addProject === 'ask') {
@@ -80,7 +84,12 @@ export const pickChildMount = async ({
     const fresh = await ports.loadMounts({ sessionId });
     return pickAutoMount({ role, requested, mounts: fresh, primaryMountId });
   }
+  const unknownArea =
+    requested !== null && added.asked.length === 0 && added.failed.length === 0
+      ? [`There is no area ${requested} in this workspace, so no folder was added.`]
+      : [];
   const notes = [
+    ...unknownArea,
     ...(added.asked.length === 0
       ? []
       : [
