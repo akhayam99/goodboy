@@ -1,14 +1,35 @@
-// @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../storyHarness')).sqliteDbLibModuleMock(),
+);
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type MountId, type SessionId } from '@goodboy/types';
-import type { GetFn } from '../types';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  type StoryStore,
+} from '../../../storyHarness';
 import { SETUP_TIMEOUT_MS, runMountSetup } from './runMountSetup';
 
 const SESSION = brandId<SessionId>({ value: 'session-harborline' });
 const MOUNT = brandId<MountId>({ value: 'mount-ledger-core' });
 
-beforeEach(() => {
-  vi.useFakeTimers();
+let useAppStore: StoryStore;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 });
 
 afterEach(() => {
@@ -18,13 +39,16 @@ afterEach(() => {
 describe('runMountSetup', () => {
   it('stops the install when it outlasts the limit and reports the timeout', async () => {
     const cancelScript = vi.fn(async () => undefined);
-    const get = (() => ({
+    useAppStore.setState({
       runDiscoveredScript: () => new Promise(() => undefined),
       cancelScript,
-      reportError: vi.fn(),
-    })) as unknown as GetFn;
+    });
 
-    const pending = runMountSetup({ get, sessionId: SESSION, mountId: MOUNT })({
+    const pending = runMountSetup({
+      get: useAppStore.getState,
+      sessionId: SESSION,
+      mountId: MOUNT,
+    })({
       command: 'pnpm install --frozen-lockfile',
       cwd: '/work/harborline/ledger-core',
     });

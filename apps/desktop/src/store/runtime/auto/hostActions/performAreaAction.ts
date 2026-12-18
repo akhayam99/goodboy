@@ -6,6 +6,7 @@ import { branchHeadSha, deleteBranchChecked } from '../../../../features/worktre
 import { worktreeRemoteHead, worktreeStatus } from '../../../../features/worktree/worktree';
 import { diskBranchOf as readDiskBranch } from '../mount/diskBranchOf';
 import type { AppStore } from '../../../store';
+import { CHECK_STATE } from '../../../slices/notifications/errorRecovery';
 
 type RenameAction = Extract<HostAction, Readonly<{ kind: 'renameBranch' }>>;
 type DropAction = Extract<HostAction, Readonly<{ kind: 'dropArea' }>>;
@@ -105,10 +106,19 @@ const dropOutcomeOf = async ({
   const branch = (await diskBranchOf({ view })) ?? view.branch;
   const isRunBranch = view.branchOrigin === 'created';
   const worktreePath = view.worktreePath;
-  const pushedHead =
-    worktreePath === null
-      ? null
-      : await worktreeRemoteHead({ worktreePath, branch }).catch(() => null);
+  let pushedHead: string | null = null;
+  if (worktreePath !== null) {
+    try {
+      pushedHead = await worktreeRemoteHead({ worktreePath, branch });
+    } catch (error) {
+      void getState().reportError({
+        recovery: CHECK_STATE,
+        title: "Couldn't check the remote branch",
+        error,
+        sessionId,
+      });
+    }
+  }
   const sha = isRunBranch ? await branchHeadSha({ repoRoot: view.repoRoot, branch }) : null;
   const unmounted = await getState().unmountMount({
     sessionId,
