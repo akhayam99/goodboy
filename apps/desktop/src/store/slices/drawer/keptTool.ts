@@ -2,7 +2,7 @@ import type { Place } from '../navigation/types';
 import { DRAWER_KINDS } from './drawerKinds';
 import { dockScopeOf } from './dockScopeOf';
 import type { DockScope } from './dockScopeState';
-import { isAppTool } from './isAppTool';
+import { isAppTool } from './dockCarry/isAppTool';
 import { isWorkspaceTool } from './isWorkspaceTool';
 import type { OpenDrawer } from './state';
 

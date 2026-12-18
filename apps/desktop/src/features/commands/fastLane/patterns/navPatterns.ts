@@ -1,4 +1,7 @@
 import type { FastEntry } from '../fastTypes';
+import { ASSISTANT_NAME } from '../../../voice/ASSISTANT_NAME';
+
+const SPOKEN_NAME = ASSISTANT_NAME.toLowerCase();
 
 export const NAV_PATTERNS: ReadonlyArray<FastEntry> = [
   {
@@ -51,6 +54,13 @@ export const NAV_PATTERNS: ReadonlyArray<FastEntry> = [
     phrases: {
       it: ['apri cerca o esegui', 'apri la ricerca'],
       en: ['open search or run', 'open the palette'],
+    },
+  },
+  {
+    commandId: 'assistant.open',
+    phrases: {
+      it: [`apri ${SPOKEN_NAME}`, `apri la chat di ${SPOKEN_NAME}`],
+      en: [`open ${SPOKEN_NAME}`, `open the ${SPOKEN_NAME} chat`],
     },
   },
   {

@@ -90,8 +90,12 @@ export type ListenParams = {
   readonly isFloating?: boolean;
 };
 
-export type SinkFloatParams = {
-  readonly floatId: string;
+export type SinkPeekParams = {
+  readonly peekId: string;
+};
+
+export type SetVoiceDraftParams = {
+  readonly text: string;
 };
 
 export type MarkUnloadedParams = {

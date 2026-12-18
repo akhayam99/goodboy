@@ -9,7 +9,7 @@ const seedFailed = (): void => installVoiceAnywhere({ variant: 'failed' });
 
 export const VOICE_ANYWHERE_SCENES = {
   'voice-anywhere-listening': () => <BoardShellScene afterSeed={seedListening} />,
-  'voice-anywhere-confirm': () => <BoardShellScene afterSeed={seedConfirm} />,
-  'voice-anywhere-result': () => <BoardShellScene afterSeed={seedResult} />,
-  'voice-anywhere-failed': () => <BoardShellScene afterSeed={seedFailed} />,
+  'assistant-peek-confirm': () => <BoardShellScene afterSeed={seedConfirm} />,
+  'assistant-peek-done': () => <BoardShellScene afterSeed={seedResult} />,
+  'assistant-peek-failed': () => <BoardShellScene afterSeed={seedFailed} />,
 } satisfies Readonly<Record<string, ComponentType>>;

@@ -441,7 +441,7 @@ describe('dictating into a focused field', () => {
     expect(pill.textContent).not.toContain('adesso');
     expect(draft).not.toContain('adesso');
     expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
-    expect(store.getState().voiceFloatId).toBeNull();
+    expect(store.getState().voicePeekId).toBeNull();
   });
 
   it('removes only the text of this hold on Esc and drops the late answer', async () => {

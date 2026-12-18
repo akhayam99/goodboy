@@ -23,7 +23,7 @@ describe('the destination list', () => {
       'Workflows',
       'Chat',
       'Calendar',
-      'Voice',
+      'Goodboy',
       'Your list',
       'Accounts',
       'Impact',

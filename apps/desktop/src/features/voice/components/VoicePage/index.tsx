@@ -121,9 +121,7 @@ export const VoicePage = () => {
               <EveryCommand commands={ports.commands} />
             )}
             <HeardLine ports={ports} />
-            {plan === null ? null : (
-              <PlanView plan={plan} ports={ports} isUndone={isUndone} isCompact={false} />
-            )}
+            {plan === null ? null : <PlanView plan={plan} ports={ports} isUndone={isUndone} />}
             {plan === null && history.length === 0 ? (
               <VoiceEmpty commands={ports.commands} onExample={pickExample} />
             ) : null}

@@ -11,6 +11,7 @@ const seedTracker = (): void => installVoiceAnswer({ variant: 'tracker' });
 
 export const VOICE_ANSWER_SCENES = {
   'voice-answer-status': () => <BoardShellScene afterSeed={seedStatus} />,
+  'assistant-peek-answer': () => <BoardShellScene afterSeed={seedStatus} />,
   'voice-answer-list': () => <BoardShellScene afterSeed={seedList} />,
   'voice-answer-checks': () => <BoardShellScene afterSeed={seedChecks} />,
   'voice-answer-stale': () => <BoardShellScene afterSeed={seedStale} />,

@@ -59,7 +59,7 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
   );
   const hasAttention = useAppStore((state) => monitoringAttentionOf({ state }).length > 0);
   const drag = useRailToolDrag({ sessionId });
-  const tools = RAIL_TOOLS;
+  const tools = sessionId === null ? RAIL_TOOLS.filter((tool) => tool.pane !== 'ask') : RAIL_TOOLS;
   const count = tools.length;
   const [focusIndex, setFocusIndex] = useState(() =>
     Math.max(

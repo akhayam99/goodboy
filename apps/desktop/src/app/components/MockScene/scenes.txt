@@ -98,6 +98,10 @@ assistant-choice
 assistant-confirm
 assistant-empty
 assistant-failed
+assistant-peek-answer
+assistant-peek-confirm
+assistant-peek-done
+assistant-peek-failed
 assistant-working
 attn-noise
 attn-noise-seen
@@ -952,10 +956,7 @@ voice-answer-status
 voice-answer-status-light
 voice-answer-tracker
 voice-answer-tracker-light
-voice-anywhere-confirm
-voice-anywhere-failed
 voice-anywhere-listening
-voice-anywhere-result
 voice-blocked
 voice-clarify
 voice-confirm

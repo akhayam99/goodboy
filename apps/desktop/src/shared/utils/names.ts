@@ -248,7 +248,7 @@ export const NAMES = {
   chat: 'Chat',
   calendar: 'Calendar',
   voice: 'Voice',
-  voiceControl: 'Voice control',
+  voiceControl: 'Goodboy',
   replyVoice: 'Reply voice',
   holdToTalk: 'Hold to talk',
   speechLanguage: 'Speech language',

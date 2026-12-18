@@ -71,7 +71,7 @@ const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['voice-confirm-light', 'Press Enter. Esc cancels.'],
 ];
 
-describe('the Voice control scenes', () => {
+describe('the Goodboy scenes', () => {
   it('registers one scene per state of the page', () => {
     expect(Object.keys(VOICE_SCENES).sort()).toEqual(EXPECTED.map(([id]) => id).sort());
   });

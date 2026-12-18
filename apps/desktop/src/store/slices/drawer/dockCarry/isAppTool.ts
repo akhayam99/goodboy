@@ -1,4 +1,4 @@
-import type { DrawerContent } from './state';
+import type { DrawerContent } from '../state';
 
 type Params = {
   readonly content: DrawerContent;

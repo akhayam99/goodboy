@@ -1,0 +1,52 @@
+import type { VoiceFocusRef } from '@goodboy/types';
+import { useAppStore } from '../../store';
+import { branchPlace, sessionPlace } from '../../store/slices/navigation/place';
+import { openDestination } from '../../shared/navigation/openDestination';
+import { entriesOf } from '../commands/resolve/entriesOf';
+import { OBJECT_ARG_KINDS } from '../commands/resolve/objectArgKinds';
+import { valueKeyOf } from '../commands/resolve/valueKeyOf';
+import { PLACE_DESTINATIONS } from './placeDestinations';
+
+type Params = {
+  readonly ref: VoiceFocusRef;
+};
+
+export const openFocusRef = ({ ref }: Params): void => {
+  if (ref.kind === 'place') {
+    const destination = PLACE_DESTINATIONS.find((candidate) => candidate === ref.id);
+    if (destination !== undefined) {
+      openDestination({ id: destination });
+    }
+    return;
+  }
+  const kind = OBJECT_ARG_KINDS.find((candidate) => candidate === ref.kind);
+  const state = useAppStore.getState();
+  if (kind === undefined) {
+    return;
+  }
+  const entry = entriesOf({ kind, state, now: Date.now(), choices: [], agentId: null }).find(
+    (candidate) => valueKeyOf({ value: candidate.value }) === ref.id,
+  );
+  const sessionId = entry?.sessionId ?? null;
+  if (kind === 'pullRequest' && sessionId !== null) {
+    state.navigate({ to: branchPlace({ sessionId, tab: 'checks' }) });
+    return;
+  }
+  if (sessionId !== null) {
+    state.navigate({ to: sessionPlace({ sessionId }) });
+    return;
+  }
+  if (kind === 'task') {
+    openDestination({ id: 'inbox' });
+    return;
+  }
+  if (kind === 'meeting' || kind === 'reminder') {
+    openDestination({ id: 'calendar' });
+    return;
+  }
+  if (kind === 'workflow') {
+    openDestination({ id: 'workflows' });
+    return;
+  }
+  openDestination({ id: 'board' });
+};

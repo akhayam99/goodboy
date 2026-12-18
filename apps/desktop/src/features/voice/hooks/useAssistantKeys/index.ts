@@ -22,16 +22,15 @@ const PICKS = [
 ] as const;
 
 export const useAssistantKeys = ({ plan, openChoiceTurnId, ports }: Params): void => {
-  const isFloatOpen = useAppStore((state) => state.voiceFloatId !== null);
   const isPlanWaiting = plan !== null && plan.status === 'needs';
-  useFloatKeys({ plan: isFloatOpen ? null : plan });
+  useFloatKeys({ plan });
   useCardEscape({
     onEscape: () => {
       if (plan !== null) {
         void useAppStore.getState().cancelPlan({ planId: plan.id });
       }
     },
-    isActive: !isFloatOpen && isPlanWaiting,
+    isActive: isPlanWaiting,
     isBase: false,
   });
   const pick = useCallback(

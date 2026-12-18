@@ -13,7 +13,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { aSession } from '@goodboy/types/testing';
-import type { VoiceTurnItem } from '@goodboy/types';
+import type { VoiceTurnItem, VoiceTurnPlace } from '@goodboy/types';
 import {
   importStore,
   openStorySqlite,
@@ -48,7 +48,11 @@ beforeEach(async () => {
   await openStorySqlite();
   resetTheme();
   stubStoryInvoke({ open_privacy_settings: () => null, voice_engine_warm: () => undefined });
-  store.setState({ sessions: [A, B], currentSessionId: A.id });
+  store.setState({
+    sessions: [A, B],
+    currentSessionId: A.id,
+    currentWorkspaceId: A.workspaceId,
+  });
   await storySqlite().execute(
     'INSERT OR IGNORE INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
     [A.workspaceId, 'Harborline', 'harborline', 1, 1],
@@ -64,9 +68,18 @@ type SeedParams = {
   readonly said: string;
   readonly items: ReadonlyArray<VoiceTurnItem>;
   readonly status?: 'running' | 'done' | 'failed';
+  readonly place?: VoiceTurnPlace;
+  readonly workspaceId?: string | null;
 };
 
-const seedTurn = ({ id, said, items, status = 'done' }: SeedParams): void => {
+const seedTurn = ({
+  id,
+  said,
+  items,
+  status = 'done',
+  place = { label: '', refs: [] },
+  workspaceId = null,
+}: SeedParams): void => {
   const entry = turnEntryOf({
     id,
     said,
@@ -77,6 +90,8 @@ const seedTurn = ({ id, said, items, status = 'done' }: SeedParams): void => {
     createdAt: new Date().toISOString(),
     languages: ['en'],
     items,
+    place,
+    workspaceId,
   });
   store.setState((state) => ({
     voiceTurns: { ...state.voiceTurns, [id]: entry },
@@ -316,5 +331,137 @@ describe('the Goodboy pane in the dock', () => {
     screen.getByRole('textbox', { name: `Talk to ${ASSISTANT_NAME}` });
     screen.getByRole('button', { name: NAMES.holdToTalk });
     screen.getByRole('button', { name: /^Model for Goodboy:/ });
+  });
+});
+
+describe('Goodboy follows you', () => {
+  it('keeps the composer text when the pane closes and opens again', () => {
+    const first = render(<AssistantPane onClose={() => undefined} />);
+    fireEvent.change(field(), { target: { value: 'what needs me' } });
+    first.unmount();
+
+    render(<AssistantPane onClose={() => undefined} />);
+
+    expect(field().value).toBe('what needs me');
+  });
+
+  it('names the place in the head from the screen you are on', async () => {
+    render(<AssistantPane onClose={() => undefined} />);
+
+    await screen.findByText(A.goal);
+  });
+
+  it('shows the place of a turn only when it differs from the turn before, and a click goes there', () => {
+    const board = {
+      label: 'Board · Harborline',
+      refs: [{ kind: 'place', id: 'board', label: 'Board · Harborline' }],
+    };
+    const session = { label: B.goal, refs: [{ kind: 'session', id: B.id, label: B.goal }] };
+    seedTurn({ id: 'turn-one', said: 'what needs me', items: [], place: board });
+    seedTurn({ id: 'turn-two', said: 'what is running', items: [], place: board });
+    seedTurn({ id: 'turn-three', said: 'is it green', items: [], place: session });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const places = [...document.querySelectorAll('[data-assistant-place]')];
+    expect(places.map((node) => node.textContent)).toEqual(['Board · Harborline', B.goal]);
+
+    fireEvent.click(places[1] as Element);
+
+    expect(store.getState().currentSessionId).toBe(B.id);
+  });
+
+  it('lists the turns of this workspace and the old rows with no workspace', () => {
+    store.setState({ currentWorkspaceId: A.workspaceId });
+    seedTurn({ id: 'turn-here', said: 'say here', items: [], workspaceId: A.workspaceId });
+    seedTurn({ id: 'turn-old', said: 'say old', items: [], workspaceId: null });
+    seedTurn({ id: 'turn-other', said: 'say elsewhere', items: [], workspaceId: 'ws-northwind' });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    screen.getByText('say here');
+    screen.getByText('say old');
+    expect(screen.queryByText('say elsewhere')).toBeNull();
+  });
+
+  it('offers Ask about this session after a code question answered in a session', () => {
+    seedTurn({
+      id: 'turn-code',
+      said: 'why does the retry loop sleep twice',
+      items: [{ kind: 'answer', markdown: 'It sleeps in both layers.', refs: [], asOf: null }],
+      place: { label: B.goal, refs: [{ kind: 'session', id: B.id, label: B.goal }] },
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ask about this session' }));
+
+    expect(store.getState().drawer).toMatchObject({ kind: 'ask', sessionId: B.id });
+    expect(store.getState().askDrafts[`${B.id}:new`]).toBe('why does the retry loop sleep twice');
+  });
+
+  it('offers no handoff for an answer that came from reading the app', () => {
+    seedTurn({
+      id: 'turn-app',
+      said: 'what needs me',
+      items: [
+        {
+          kind: 'read',
+          tool: 'look.needsYou',
+          label: 'Needs you',
+          concluded: 'Two items',
+          isUntrusted: false,
+        },
+        { kind: 'answer', markdown: 'Two items.', refs: [], asOf: null },
+      ],
+      place: { label: B.goal, refs: [{ kind: 'session', id: B.id, label: B.goal }] },
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    expect(screen.queryByRole('button', { name: 'Ask about this session' })).toBeNull();
+  });
+
+  it('opens a handle that is not a session from the answer chips', () => {
+    seedTurn({
+      id: 'turn-chips',
+      said: 'what is on today',
+      items: [
+        {
+          kind: 'answer',
+          markdown: 'One meeting.',
+          refs: [{ kind: 'meeting', id: 'meeting-standup', label: 'Standup' }],
+          asOf: null,
+        },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Standup' }));
+
+    expect(store.getState().appStudio?.kind).toBe('calendar');
+  });
+
+  it('runs the chosen step of a choice without a new phrase', async () => {
+    seedTurn({
+      id: 'turn-step',
+      said: 'cambia tema',
+      items: [
+        {
+          kind: 'choice',
+          question: 'Which theme?',
+          options: ['Dark', 'Light'],
+          picked: null,
+          steps: [
+            { commandId: 'theme.set', args: { theme: 'dark' } },
+            { commandId: 'theme.set', args: { theme: 'light' } },
+          ],
+        },
+      ],
+    });
+    const submit = vi.fn(async () => 'planned' as const);
+    store.setState({ submitUtterance: submit });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    fireEvent.click(screen.getByRole('option', { name: /Light/ }));
+
+    await waitFor(() => expect(themeOf()).toBe('light'));
+    expect(submit).not.toHaveBeenCalled();
   });
 });

@@ -24,6 +24,9 @@ export const floatAnnouncementOf = ({ view }: Params): string => {
   if (view.kind === 'answer') {
     return view.answer.headline;
   }
+  if (view.kind === 'choice') {
+    return 'Needs you: pick one of the options.';
+  }
   if (view.kind !== 'plan') {
     return '';
   }

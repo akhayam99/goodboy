@@ -5,6 +5,7 @@ import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { actionViewOf } from '../../actionViewOf';
+import { CONFIRM_EXPIRED } from '../../confirmExpired';
 import { stepTargetOf } from '../../stepTargetOf';
 import { StepRow } from '../VoicePage/StepRow';
 
@@ -53,8 +54,9 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
       Undo
     </Button>
   ) : null;
+  const isExpired = (live?.reason ?? stored?.reason) === CONFIRM_EXPIRED;
   const retry =
-    view.status === 'failed' ? (
+    view.status === 'failed' || isExpired ? (
       <Button
         variant="quiet"
         size="sm"
@@ -68,7 +70,7 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
           });
         }}
       >
-        Retry
+        {isExpired ? 'Ask again' : 'Retry'}
       </Button>
     ) : null;
   return <StepRow step={view} text={view.text} meta={view.meta} action={retry ?? undo} />;

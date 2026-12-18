@@ -117,7 +117,7 @@ const entryOf = ({ status }: StepParams): VoiceTurnEntry => {
 export const installVoiceAnywhere = ({ variant }: VariantParams): void => {
   if (variant === 'listening') {
     useAppStore.setState({
-      voiceFloatId: FLOAT_ID,
+      voicePeekId: FLOAT_ID,
       voiceMic: 'listening',
       voiceLevel: 0.6,
       voiceHeard: heardOf({
@@ -132,7 +132,7 @@ export const installVoiceAnywhere = ({ variant }: VariantParams): void => {
   const status: StepStatus =
     variant === 'confirm' ? 'needs' : variant === 'failed' ? 'failed' : 'done';
   useAppStore.setState({
-    voiceFloatId: FLOAT_ID,
+    voicePeekId: FLOAT_ID,
     voiceMic: 'ready',
     voiceHeard: heardOf({ verdict: 'planned', said: shapeOf({ status }).said, pendingWords: 0 }),
     voicePlan: planOf({ status }),

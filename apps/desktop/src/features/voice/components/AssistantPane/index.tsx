@@ -1,13 +1,14 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import { DrawerFrame } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
-import { useToolScope } from '../../../../shared/hooks/useToolScope';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { PageGuideButton } from '../../../help/PageGuideButton';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import { useAssistantKeys } from '../../hooks/useAssistantKeys';
 import { useVoicePorts } from '../../hooks/useVoicePorts';
+import { useVoiceTurnIds } from '../../hooks/useVoiceTurnIds';
 import { openChoiceOf } from '../../openChoiceOf';
+import { placeLabelOf } from '../../placeLabelOf';
 import { AssistantComposer } from './AssistantComposer';
 import { AssistantEmpty } from './AssistantEmpty';
 import { AssistantThread } from './AssistantThread';
@@ -19,11 +20,12 @@ type Props = {
 
 export const AssistantPane = ({ onClose }: Props) => {
   const ports = useVoicePorts();
-  const [draft, setDraft] = useState('');
+  const draft = useAppStore((state) => state.voiceDraft);
+  const setDraft = useAppStore((state) => state.setVoiceDraft);
   const composerRef = useRef<HTMLDivElement | null>(null);
-  const scope = useToolScope({ sessionId: null });
+  const scope = useAppStore((state) => placeLabelOf({ state }));
   const plan = useAppStore((state) => state.voicePlan);
-  const hasTurns = useAppStore((state) => state.voiceTurnIds.length > 0);
+  const hasTurns = useVoiceTurnIds().length > 0;
   const isLive = useAppStore((state) => state.voiceMic === 'listening');
   const isRunning = useAppStore(
     (state) =>
@@ -61,10 +63,13 @@ export const AssistantPane = ({ onClose }: Props) => {
     }
   }, []);
 
-  const fillComposer = useCallback((phrase: string): void => {
-    setDraft(phrase);
-    composerRef.current?.querySelector('textarea')?.focus();
-  }, []);
+  const fillComposer = useCallback(
+    (phrase: string): void => {
+      setDraft({ text: phrase });
+      composerRef.current?.querySelector('textarea')?.focus();
+    },
+    [setDraft],
+  );
 
   const composer = (
     <div className="flex min-w-0 flex-col gap-default">
@@ -73,7 +78,7 @@ export const AssistantPane = ({ onClose }: Props) => {
         <AssistantComposer
           text={draft}
           isRunning={isRunning}
-          onTextChange={setDraft}
+          onTextChange={(text) => setDraft({ text })}
           onSend={send}
           onStop={stop}
         />

@@ -1,5 +1,6 @@
 import { UserText } from '../../../chat/UserText';
 import type { VoiceTurnEntry } from '../../../../store/slices/voice/state';
+import { PlaceLine } from './PlaceLine';
 import { VoiceTag } from '../VoiceTag';
 
 type Props = {
@@ -15,7 +16,7 @@ export const UserTurn = ({ turn, placeLabel }: Props) => (
       {turn.languages.map((language) => (
         <VoiceTag key={language} source={turn.source} language={language} />
       ))}
-      {placeLabel === null ? null : <span className="truncate">{placeLabel}</span>}
+      {placeLabel === null ? null : <PlaceLine place={turn.place} label={placeLabel} />}
     </div>
   </div>
 );

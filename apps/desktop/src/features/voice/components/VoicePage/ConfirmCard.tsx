@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Button } from '@goodboy/ui';
 import type { PendingConfirm } from '../../../commands/plan';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
@@ -42,6 +42,9 @@ export const ConfirmCard = ({
     return wait?.planId === planId && wait.stepIndex === stepIndex ? wait.refusedWord : null;
   });
   useConfirmExpiry({ planId, stepIndex, askedAt });
+  useEffect(() => {
+    useAppStore.getState().renewConfirmWait({ planId, stepIndex });
+  }, [planId, stepIndex]);
 
   return (
     <div

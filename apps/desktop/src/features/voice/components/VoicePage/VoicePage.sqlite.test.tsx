@@ -156,7 +156,7 @@ const renderWithBridge = () =>
     </>,
   );
 
-describe('the Voice control page', () => {
+describe('the Goodboy page', () => {
   it('shows examples by area, the searchable list of every command, and fills the box from an example', () => {
     render(<VoicePage />);
 

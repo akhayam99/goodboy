@@ -46,11 +46,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-type ToolName = 'terminal' | 'browser' | 'ask' | 'monitoring';
+type ToolName = 'terminal' | 'browser' | 'ask' | 'monitoring' | 'assistant';
 
 const toggle = (name: ToolName) => screen.getByTestId(`pane-toggle-${name}`);
 
-const RAIL_TEXT = 'TerminalBrowserMonitoringAsk';
+const RAIL_TEXT = 'TerminalBrowserMonitoringAskGoodboy';
+const RAIL_TEXT_NO_SESSION = 'TerminalBrowserMonitoringGoodboy';
 
 const drawerKind = () => useAppStore.getState().drawer?.kind ?? null;
 
@@ -93,7 +94,7 @@ const worktreeOf = (): string =>
   useAppStore.getState().sessionProjectMounts[SESSION_ID]?.[0]?.worktreePath ?? '';
 
 describe('SessionTools', () => {
-  it('holds the four tools as labelled buttons in a horizontal toolbar with no heading', () => {
+  it('holds the five tools as labelled buttons in a horizontal toolbar with no heading', () => {
     render(<SessionTools sessionId={SESSION_ID} />);
     const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
     expect(toolbar.getAttribute('aria-orientation')).toBe('horizontal');
@@ -103,6 +104,7 @@ describe('SessionTools', () => {
       'Browser',
       'Monitoring',
       'Ask',
+      'Goodboy',
     ]);
     expect(buttons.every((button) => button.querySelector('svg') !== null)).toBe(true);
     expect(within(toolbar).queryByRole('separator')).toBeNull();
@@ -110,7 +112,7 @@ describe('SessionTools', () => {
     expect(toolbar.textContent).toBe(RAIL_TEXT);
   });
 
-  it('is the same rail outside a session, every tool ready', () => {
+  it('swaps Ask for Goodboy outside a session, every tool ready', () => {
     render(<SessionTools sessionId={null} />);
     const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
     expect(
@@ -121,12 +123,12 @@ describe('SessionTools', () => {
       'pane-toggle-terminal',
       'pane-toggle-browser',
       'pane-toggle-monitoring',
-      'pane-toggle-ask',
+      'pane-toggle-assistant',
     ]);
-    expect(toggle('ask').getAttribute('aria-disabled')).toBeNull();
+    expect(screen.queryByTestId('pane-toggle-ask')).toBeNull();
     expect(toggle('monitoring').getAttribute('aria-disabled')).toBeNull();
-    fireEvent.click(toggle('ask'));
-    expect(useAppStore.getState().drawer).toMatchObject({ kind: 'ask', sessionId: null });
+    fireEvent.click(toggle('assistant'));
+    expect(useAppStore.getState().drawer).toMatchObject({ kind: 'assistant', sessionId: null });
   });
 
   it('opens Monitoring with no session and closes it on a second press', () => {
@@ -299,6 +301,7 @@ describe('SessionTools', () => {
       ['browser', 'browser.address'],
       ['monitoring', undefined],
       ['ask', 'ask.open'],
+      ['assistant', 'assistant.open'],
     ]);
   });
 
@@ -344,19 +347,19 @@ describe('SessionTools', () => {
     render(<SessionTools sessionId={SESSION_ID} />);
     const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
     const buttons = within(toolbar).getAllByRole('button');
-    expect(buttons.map((button) => button.tabIndex)).toEqual([0, -1, -1, -1]);
+    expect(buttons.map((button) => button.tabIndex)).toEqual([0, -1, -1, -1, -1]);
     act(() => {
       buttons[0]?.focus();
     });
     fireEvent.keyDown(toolbar, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(buttons[1]);
     fireEvent.keyDown(toolbar, { key: 'End' });
-    expect(document.activeElement).toBe(buttons[3]);
+    expect(document.activeElement).toBe(buttons[4]);
     fireEvent.keyDown(toolbar, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(buttons[0]);
     fireEvent.keyDown(toolbar, { key: 'ArrowLeft' });
-    expect(document.activeElement).toBe(buttons[3]);
-    expect(buttons.map((button) => button.tabIndex)).toEqual([-1, -1, -1, 0]);
+    expect(document.activeElement).toBe(buttons[4]);
+    expect(buttons.map((button) => button.tabIndex)).toEqual([-1, -1, -1, -1, 0]);
   });
 
   it('presses the tool in the slot and closes it when pressed again', () => {
@@ -491,7 +494,7 @@ describe('SessionTools', () => {
 
       expect(toggle('browser').getAttribute('aria-label')).toBe('Browser');
       expect(screen.queryByRole('status')).toBeNull();
-      expect(screen.getByRole('toolbar', { name: 'Tools' }).textContent).toBe(RAIL_TEXT);
+      expect(screen.getByRole('toolbar', { name: 'Tools' }).textContent).toBe(RAIL_TEXT_NO_SESSION);
     },
   );
 });

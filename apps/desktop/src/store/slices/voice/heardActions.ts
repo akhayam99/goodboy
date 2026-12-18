@@ -7,9 +7,10 @@ import type {
   ListenParams,
   MarkUnloadedParams,
   SetFn,
+  SetVoiceDraftParams,
   SetVoiceLevelParams,
   SetVoiceMicParams,
-  SinkFloatParams,
+  SinkPeekParams,
 } from './types';
 
 type Deps = {
@@ -27,13 +28,13 @@ export const createHeardActions = ({ set }: Deps) => ({
       set({ voiceHeard: heard });
       return;
     }
-    set({ voiceHeard: heard, voiceFloatId: isFloating ? crypto.randomUUID() : null });
+    set({ voiceHeard: heard, voicePeekId: isFloating ? crypto.randomUUID() : null });
   },
   voiceListen: ({ captureId, isFloating = false }: ListenParams): void => {
     set({
       voiceMic: 'listening',
       voiceLevel: 0,
-      voiceFloatId: isFloating ? crypto.randomUUID() : null,
+      voicePeekId: isFloating ? crypto.randomUUID() : null,
       voiceHeard: {
         id: crypto.randomUUID(),
         captureId,
@@ -107,12 +108,15 @@ export const createHeardActions = ({ set }: Deps) => ({
   voiceForgetHeard: (): void => {
     set((state) => ({
       voiceHeard: null,
-      voiceFloatId: null,
+      voicePeekId: null,
       voiceMic: state.voiceMic === 'listening' ? 'ready' : state.voiceMic,
     }));
   },
-  voiceSinkFloat: ({ floatId }: SinkFloatParams): void => {
-    set((state) => (state.voiceFloatId === floatId ? { voiceFloatId: null } : {}));
+  voiceSinkPeek: ({ peekId }: SinkPeekParams): void => {
+    set((state) => (state.voicePeekId === peekId ? { voicePeekId: null } : {}));
+  },
+  setVoiceDraft: ({ text }: SetVoiceDraftParams): void => {
+    set({ voiceDraft: text });
   },
   setVoiceMic: ({ mic }: SetVoiceMicParams): void => {
     set(mic === 'listening' ? { voiceMic: mic } : { voiceMic: mic, voiceLevel: 0 });

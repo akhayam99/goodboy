@@ -1,6 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import { gridWithout } from './gridWithout';
-import { isAppTool } from './isAppTool';
+import { isAppTool } from './dockCarry/isAppTool';
 import { isWorkspaceTool } from './isWorkspaceTool';
 import { settledSlot } from './settledSlot';
 import type { DrawerGrid, DrawerSliceState, OpenDrawer } from './state';

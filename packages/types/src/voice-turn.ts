@@ -1,5 +1,6 @@
 import type {
   VoiceHistoryArgs,
+  VoiceHistoryInverse,
   VoiceHistorySource,
   VoiceHistoryStatus,
   VoiceHistoryStep,
@@ -20,6 +21,7 @@ export type VoiceTurnItem =
       readonly question: string;
       readonly options: ReadonlyArray<string>;
       readonly picked: number | null;
+      readonly steps?: ReadonlyArray<VoiceHistoryInverse | null>;
     }
   | {
       readonly kind: 'answer';

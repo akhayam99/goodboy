@@ -13,6 +13,8 @@ import { hearTranscript } from '../../hearTranscript';
 import { listenVoiceEvents } from '../../listenVoiceEvents';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { recheckMicPermission } from '../../recheckMicPermission';
+import { useShortcut } from '../../../../shared/keyboard/useShortcut';
+import { toggleAssistant } from '../../toggleAssistant';
 import type { FaultParams } from '../../talkHoldOf';
 import { voiceEngineWarm } from '../../commands/voiceEngineWarm';
 import { vocabularyOf } from '../../vocabularyOf';
@@ -95,6 +97,15 @@ export const useVoiceControl = (): void => {
   });
 
   useEscapeLayer(abortListening, isListening);
+
+  useShortcut(
+    'assistant.open',
+    (event) => {
+      event.preventDefault();
+      toggleAssistant();
+    },
+    true,
+  );
 
   useEffect(() => {
     void useAppStore.getState().loadVoiceTurns();
