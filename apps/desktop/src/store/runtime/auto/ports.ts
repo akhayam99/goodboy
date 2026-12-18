@@ -114,6 +114,11 @@ type ReadDivergedLineParams = Readonly<{
   mounts: ReadonlyArray<PickableMount>;
 }>;
 
+type ReadDeniedCallsParams = Readonly<{
+  agentId: AgentId;
+  runId: string;
+}>;
+
 export type TurnExit = 'ok' | 'error' | 'cancelled';
 
 export type AutoTurnEnded = Readonly<{
@@ -494,6 +499,7 @@ export type AutoPorts = Readonly<{
   noteLeadEdit: (params: NoteLeadEditParams) => void;
   loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;
   readDivergedLine?: (params: ReadDivergedLineParams) => Promise<string>;
+  readDeniedCalls?: (params: ReadDeniedCallsParams) => ReadonlyArray<string>;
   mountTaskFolders: (params: MountTaskFoldersParams) => Promise<TaskFoldersAdded>;
   attachMount: (params: AttachMountParams) => Promise<AttachMountOutcome>;
   mountProject: (params: MountProjectParams) => Promise<MountProjectOutcome>;

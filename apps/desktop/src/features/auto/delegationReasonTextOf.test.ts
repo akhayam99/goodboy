@@ -29,12 +29,12 @@ describe('delegationReasonTextOf', () => {
     }
   });
 
-  it('tells a missing shell from a denied command, and keeps the old code readable', () => {
+  it('words a claim as a claim, a denied command as a denial, and keeps the old code readable', () => {
     expect(delegationReasonTextOf({ reason: 'no_shell' })).toBe(
-      "This kind of agent has no shell, so it couldn't run the commands of the task.",
+      'It reported it could not run the commands of the task.',
     );
     expect(delegationReasonTextOf({ reason: 'command_denied' })).toBe(
-      "A command it needed was denied by this run's permissions.",
+      "A command it ran was denied by this run's permissions.",
     );
     expect(delegationReasonTextOf({ reason: 'needs_shell' })).not.toBeNull();
   });

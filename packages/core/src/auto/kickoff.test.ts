@@ -263,6 +263,17 @@ describe('the guidance of one run in a child brief', () => {
     expect(text).toContain(`**Guidance**\n${GUIDANCE}\n\n**Task** add the ledger export`);
   });
 
+  it('lets the Task win over a Guidance line that forbids it, and says so in a note', () => {
+    const text = composeDelegationKickoff(base({ guidance: GUIDANCE }));
+    expect(text).toContain(
+      '**Precedence** Where the Guidance forbids what the Task orders, the Task wins',
+    );
+    expect(text).toContain('one note line saying the brief was overruled');
+    expect(text.indexOf('**Precedence**')).toBeGreaterThan(text.indexOf('**Task**'));
+    expect(composeDelegationKickoff(base())).not.toContain('**Precedence**');
+    expect(kickoffGuidanceOf({ kickoff: text })).toBe(GUIDANCE);
+  });
+
   it('puts the Guidance section before the revise task too', () => {
     const text = composeDelegationKickoff(
       base({

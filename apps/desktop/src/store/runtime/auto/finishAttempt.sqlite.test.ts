@@ -271,8 +271,51 @@ describe('closing the work of one child', () => {
     const told = world.state.ports.autoTurns[1]?.text ?? '';
     expect(told).toContain('artifact report-1 (report)');
     expect(told).toContain('it asks: Needs a shell to list the commits of payments-api.');
-    expect(told).toContain('the artifact is the result, not a failure');
-    expect(told).toContain('send only the gap to a role that can (implementer');
+    expect(told).toContain('its own claim: the app saw no denied command');
+    expect(told).not.toContain('send only the gap to a role that can');
+    expect(told).not.toContain('permission set');
+  });
+
+  it('names a denied command only when the turn recorded one', async () => {
+    const world = await startWith(IMPLEMENTER);
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('a child was expected');
+    }
+    world.state.ports.deniedCallsByRun[turn.runId] = ['Bash'];
+
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: `${closing(turn.childAgentId, ' status="returned" needs="shell"')}\nPush the branch of payments-api.`,
+    });
+
+    const delegation = await delegationOf(world);
+    expect(delegation.outcome).toBe('blocked');
+    expect(delegation.reason).toBe('command_denied');
+    const told = world.state.ports.autoTurns[1]?.text ?? '';
+    expect(told).toContain('the app recorded 1 denied tool call for this agent (Bash)');
+  });
+
+  it('writes no app reason when a shell need came with no denied call', async () => {
+    const world = await startWith(IMPLEMENTER);
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('a child was expected');
+    }
+
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: `${closing(turn.childAgentId, ' status="returned" needs="shell"')}\nStart the database container of payments-api.`,
+    });
+
+    const delegation = await delegationOf(world);
+    expect(delegation.reason).toBe('needs_shell');
+    const told = world.state.ports.autoTurns[1]?.text ?? '';
+    expect(told).toContain('its own claim: the app saw no denied command');
+    expect(told).not.toContain('permission set');
+    expect(told).not.toContain('denied tool call');
   });
 
   it('fails a scout that returned without a report as a lost report', async () => {

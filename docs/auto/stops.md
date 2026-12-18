@@ -112,8 +112,9 @@ a block no limit caused.
 ## A child that returned
 
 A returned child (outcome `blocked`; reasons `command_denied`, `needs_writer`,
-`needs_role`, `needs_decision`, `needs_user`, or `declared_blocked` and
-`no_shell`, `missing_tool` and `needs_shell` on older rows) is not an error and not yours to move.
+`needs_role`, `needs_decision`, `needs_user`, `needs_shell` (the child's own
+claim, no denied call recorded), or `declared_blocked` and `no_shell` and
+`missing_tool` on older rows) is not an error and not yours to move.
 
 - While Auto decides it reads **Idle**, tail "Returned to the Lead: <its
   request>" (`returnedRequestOf`, else its summary).

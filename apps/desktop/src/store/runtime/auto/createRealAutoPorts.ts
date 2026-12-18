@@ -1,3 +1,4 @@
+import { deniedCallsOf } from './deniedCallsOf';
 import { askBatchOf } from '../../../features/permissions/askBatchOf';
 import { isUsableMount, pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
 import { readRunCostUsd, readRunLedgerOutcome, type Database } from '@goodboy/db';
@@ -272,6 +273,8 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     },
     loadMounts: async ({ sessionId }) =>
       (await deps.loadSessionMounts({ sessionId })).map((view) => pickableOf({ view })),
+    readDeniedCalls: ({ agentId, runId }) =>
+      deniedCallsOf({ events: deps.getState().transcripts[agentId] ?? [], runId }),
     readDivergedLine: async ({ mounts }) =>
       (await import('./mount/divergedLineOf')).divergedLineOf({
         mounts: mounts.filter((mount) => isUsableMount({ mount })),
