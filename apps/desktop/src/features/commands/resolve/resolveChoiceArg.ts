@@ -17,6 +17,9 @@ export const resolveChoiceArg = ({ argName, kind, choices, raw, request }: Param
   if (typeof raw === 'object' && 'from' in raw) {
     return { kind: 'notFound', reason: `A step can't hand over a ${kind}.` };
   }
+  if (typeof raw === 'object' && 'handle' in raw) {
+    return { kind: 'notFound', reason: `A handle can't stand for a ${kind}.` };
+  }
   const spoken = typeof raw === 'object' ? raw.spoken : String(raw);
   const exact = choices.find((choice) => choice === spoken.trim());
   if (exact !== undefined) {

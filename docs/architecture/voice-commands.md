@@ -170,6 +170,51 @@ screen (`registerShownMoves`), and `suggestion.run`, `suggestion.notNow` and
 `suggestion.talkWithAuto` act on them. `commandMap.confirmGate.test.ts` drives
 every confirm command and checks nothing runs before yes.
 
+## Tools
+
+The voice model will run a short loop of tool calls. The registry in
+`packages/core/src/voice/tools/` lists what it may call. One entry has a dot
+case `name`, a one-line `description`, an `args` schema in the shape of
+`VoiceCatalogArg`, an `access` and `isUntrusted`. `toolLinesOf` turns the
+registry into the prompt lines, one section per access, and a snapshot test
+keeps them stable.
+
+- **`look`** reads. It never changes anything.
+- **`do`** changes something. Every command of the map that is not a control
+  becomes one do tool, named by its command id, through `commandToolsOf` in
+  `features/voice/tools/`. Its args come from `voiceCatalogOf`, so the model sees
+  the same arg names as in the catalog. A do tool runs through `runVoicePlan`
+  and its gates, never around them.
+- **`ask`** puts one question with two or three choices to the developer.
+  **`say`** gives the final sentence and may point at an object. Both are
+  declared here. Their handlers belong to the loop.
+- **`isUntrusted`** marks a read of text that came from outside: a check log,
+  a terminal, a transcript, a page, a diff. The five are declared
+  (`look.checkLog`, `look.terminal`, `look.transcript`, `look.page`,
+  `look.diff`) and not built yet. After one of them, the loop asks for a yes
+  before every write.
+
+The look tools are pure readers of the store snapshot they are given, one file
+each in `features/voice/tools/look/`: `lookScreen`, `lookSessions`,
+`lookSession`, `lookPullRequest`, `lookBoard`, `lookTasks`, `lookCalendar` and
+`lookSettings`. They reuse the answer builders (`pullRequestReadOf`,
+`boardLanesOf`, `needsYouOf`, `spendOf`, `workLinksOf`, `trackerTasksOf`) so a
+number is computed once. A list holds at most 12 rows. A store with nothing in
+it reads as an empty list, never as an error. The screen reader gets the focused
+field kind from its caller, and the settings reader gets the theme from its
+caller, because neither lives in the store.
+
+A look result holds named fields, words and handles. It never holds an id. An
+object is named by a **handle** (`s1` for a session, `pr1` for a pull request,
+`a1` for an agent, `t1` for a tracker record), kept in a handle table made once
+per phrase (`createHandleTable`, `handleTableOf`). The same object gets the same
+handle for the whole phrase. A do tool takes `{ "handle": "s1" }` for an object
+arg, next to `{ "spoken": ... }` and `{ "from": ... }`. The resolver maps it
+through `ResolveRequest.handles` to the id or pull request ref the table holds,
+and fails the step on a handle that is unknown, of another kind than the arg,
+or given to a text arg. `parseVoiceAnswer` still rejects anything that looks
+like an id (`looksLikeId`), and a handle must match the short handle shape.
+
 ## Under the hood
 
 - Types and wraps: `apps/desktop/src/features/commands/`; the map is in

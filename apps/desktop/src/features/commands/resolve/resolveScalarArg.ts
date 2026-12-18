@@ -25,6 +25,9 @@ export const resolveScalarArg = ({ kind, raw }: Params): ArgResult => {
   if (typeof raw === 'object' && 'from' in raw) {
     return { kind: 'notFound', reason: `A step can't hand over a ${kind}.` };
   }
+  if (typeof raw === 'object' && 'handle' in raw) {
+    return { kind: 'notFound', reason: `A handle can't stand for a ${kind}.` };
+  }
   const text = typeof raw === 'object' ? raw.spoken : String(raw);
   if (kind !== 'number' && kind !== 'money') {
     return { kind: 'value', value: text };

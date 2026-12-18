@@ -1,9 +1,10 @@
+import type { HandleTable } from '@goodboy/core/voice';
 import type { VoiceFocusRef } from '@goodboy/types';
 import type { AppStore } from '../../store/store';
 import type { ArgSpec } from './argSpec';
 import type { CommandRisk } from './commandRisk';
 import type { RawArgs } from './rawArgs';
-import type { ResolvedArgs } from './resolvedArgs';
+import type { ResolvedArgs, ResolvedValue } from './resolvedArgs';
 import type { Candidate, ScreenContext } from './plan';
 import type { StepOutcome } from './stepOutcome';
 
@@ -16,6 +17,7 @@ export type ResolveRequest = {
   readonly risk: CommandRisk;
   readonly state: AppStore;
   readonly focus?: ReadonlyArray<VoiceFocusRef>;
+  readonly handles?: HandleTable<ResolvedValue>;
 };
 
 export type ResolveResult =

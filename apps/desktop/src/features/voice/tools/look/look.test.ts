@@ -1,0 +1,385 @@
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
+);
+
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { looksLikeId } from '@goodboy/core/voice';
+import {
+  brandId,
+  type CalendarEvent,
+  type CalendarSourceId,
+  type PrCheckRun,
+} from '@goodboy/types';
+import { aSession } from '@goodboy/types/testing';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  githubOf,
+  importStore,
+  isoAt,
+  northwindFixture,
+  resetStoryStore,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import type { PullRequestRef } from '../../../commands/resolvedArgs';
+import { handleTableOf } from '../handleTableOf';
+import { lookBoard } from './lookBoard';
+import { lookCalendar } from './lookCalendar';
+import { lookPullRequest } from './lookPullRequest';
+import { lookScreen } from './lookScreen';
+import { lookSession } from './lookSession';
+import { lookSessions } from './lookSessions';
+import { lookSettings } from './lookSettings';
+import { lookTasks } from './lookTasks';
+
+const NOW = Date.parse('2026-12-15T12:00:00.000Z');
+
+let store: StoryStore;
+let fx: ReturnType<typeof northwindFixture>;
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  fx = northwindFixture();
+  store.setState(fx.state);
+});
+
+const stringsIn = (value: unknown): ReadonlyArray<string> => {
+  if (typeof value === 'string') {
+    return [value];
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap((item) => stringsIn(item));
+  }
+  if (typeof value === 'object' && value !== null) {
+    return Object.values(value).flatMap((item) => stringsIn(item));
+  }
+  return [];
+};
+
+const expectNoIds = (result: unknown): void => {
+  const state = store.getState();
+  const known = new Set<string>([
+    ...state.sessions.map((session) => session.id),
+    ...state.projects.map((project) => project.id),
+    ...Object.values(state.sessionPhaseRuns).flatMap((agents) =>
+      (agents ?? []).map((agent) => agent.id),
+    ),
+    ...Object.values(state.sessionMounts).flatMap((mounts) =>
+      (mounts ?? []).map((mount) => mount.id),
+    ),
+  ]);
+  for (const text of stringsIn(result)) {
+    expect(known.has(text)).toBe(false);
+    expect(looksLikeId({ value: text })).toBe(false);
+  }
+};
+
+const failingChecks: ReadonlyArray<PrCheckRun> = [
+  { name: 'unit-tests', conclusion: 'failure', detailsUrl: null, durationMs: 1200 },
+  { name: 'lint', conclusion: 'success', detailsUrl: null, durationMs: 300 },
+  { name: 'build', conclusion: 'pending', detailsUrl: null, durationMs: null },
+];
+
+const failingPullRequest = () => {
+  const github = githubOf({
+    title: 'Retry webhooks without double credit',
+    headBranch: 'nw/webhook-retry',
+  });
+  store.setState({
+    sessionGithub: {
+      [fx.s2.id]: {
+        ...github,
+        pr: github.pr === null ? null : { ...github.pr, checks: 'failure' },
+        fetchedAt: isoAt({ value: '2026-12-15T11:58:00.000Z' }),
+        detail: {
+          prNumber: 318,
+          comments: [],
+          reviews: [],
+          reviewRequests: [],
+          checks: failingChecks,
+        },
+        detailFetchedAt: isoAt({ value: '2026-12-15T11:58:00.000Z' }),
+      },
+    },
+  });
+};
+
+describe('look.screen', () => {
+  it('names the place, the session in front, the dock panels and the field kind', () => {
+    store.setState({ currentSessionId: fx.s1.id });
+    const handles = handleTableOf();
+
+    const result = lookScreen({ state: store.getState(), handles, focusedField: 'text' });
+
+    expect(result.session).toEqual({
+      handle: 's1',
+      title: 'Fix the rounding drift in the settlement export',
+    });
+    expect(result.focusedField).toBe('text');
+    expect(Array.isArray(result.dockPanels)).toBe(true);
+    expectNoIds(result);
+  });
+
+  it('reads no session in front as null', () => {
+    const result = lookScreen({
+      state: store.getState(),
+      handles: handleTableOf(),
+      focusedField: 'none',
+    });
+
+    expect(result.session).toBeNull();
+  });
+});
+
+describe('look.sessions', () => {
+  it('lists open sessions newest first with handles and no ids', () => {
+    const handles = handleTableOf();
+
+    const result = lookSessions({ state: store.getState(), handles, now: NOW });
+
+    expect(result.total).toBe(3);
+    expect(result.sessions.map((row) => row.title)).toEqual([
+      'Retry webhooks without double credit',
+      'Fix the rounding drift in the settlement export',
+      'Check webhook signatures',
+    ]);
+    expect(result.sessions.map((row) => row.handle)).toEqual(['s1', 's2', 's3']);
+    expect(result.sessions[0]?.project).toBe('payments-api');
+    expectNoIds(result);
+  });
+
+  it('filters by project words and leaves out the archived session', () => {
+    const result = lookSessions({
+      state: store.getState(),
+      handles: handleTableOf(),
+      now: NOW,
+      project: 'ledger',
+    });
+
+    expect(result.sessions.map((row) => row.title)).toEqual([
+      'Fix the rounding drift in the settlement export',
+    ]);
+  });
+
+  it('keeps at most 12 rows and still counts them all', () => {
+    const many = Array.from({ length: 15 }, (_, index) =>
+      aSession({ workspaceId: fx.workspace.id, goal: `Cascadia sync day ${index}` }),
+    );
+    store.setState({ sessions: many });
+
+    const result = lookSessions({ state: store.getState(), handles: handleTableOf(), now: NOW });
+
+    expect(result.total).toBe(15);
+    expect(result.sessions).toHaveLength(12);
+  });
+
+  it('reads an empty store as empty, not as an error', () => {
+    store.setState({ sessions: [] });
+
+    const result = lookSessions({ state: store.getState(), handles: handleTableOf(), now: NOW });
+
+    expect(result).toEqual({ total: 0, sessions: [] });
+  });
+});
+
+describe('look.session', () => {
+  it('reads stage, agents, cost, pull request and next step by names and handles', () => {
+    const handles = handleTableOf();
+
+    const result = lookSession({
+      state: store.getState(),
+      handles,
+      now: NOW,
+      sessionId: fx.s2.id,
+    });
+
+    expect(result.session?.title).toBe('Retry webhooks without double credit');
+    expect(result.agents).toEqual([
+      { handle: 'a1', name: 'Review the retry guard', role: 'reviewer', state: 'idle' },
+    ]);
+    expect(result.cost).toEqual({ spentUsd: 0, limitUsd: null });
+    expect(result.pullRequest?.number).toBe(318);
+    expect(result.pullRequest?.handle).toBe('pr1');
+    expect(result.nextStep).toBeTruthy();
+    expectNoIds(result);
+  });
+
+  it('reads a session with a failing check as failing and says to fix it', () => {
+    failingPullRequest();
+
+    const result = lookSession({
+      state: store.getState(),
+      handles: handleTableOf(),
+      now: NOW,
+      sessionId: fx.s2.id,
+    });
+
+    expect(result.pullRequest?.checks).toBe('failing');
+    expect(result.nextStep).toBe('Fix the failing checks');
+  });
+
+  it('falls back to the session in front and reads no session as null', () => {
+    store.setState({ currentSessionId: fx.s1.id });
+    const inFront = lookSession({
+      state: store.getState(),
+      handles: handleTableOf(),
+      now: NOW,
+      sessionId: null,
+    });
+    store.setState({ currentSessionId: null });
+    const none = lookSession({
+      state: store.getState(),
+      handles: handleTableOf(),
+      now: NOW,
+      sessionId: null,
+    });
+
+    expect(inFront.session?.handle).toBe('s1');
+    expect(none).toEqual({ session: null });
+  });
+});
+
+describe('look.pullRequest', () => {
+  const refOf = (handles: ReturnType<typeof handleTableOf>): PullRequestRef => {
+    lookSession({ state: store.getState(), handles, now: NOW, sessionId: fx.s2.id });
+    const value = handles.entryOf({ handle: 'pr1' })?.value;
+    if (value === undefined || typeof value !== 'object') {
+      throw new Error('no pull request handle');
+    }
+    return value;
+  };
+
+  it('lists each check with its state and the rollup as failing', () => {
+    failingPullRequest();
+    const handles = handleTableOf();
+    const pullRequest = refOf(handles);
+
+    const result = lookPullRequest({ state: store.getState(), handles, now: NOW, pullRequest });
+
+    expect(result.pullRequest?.checks).toEqual([
+      { name: 'unit-tests', state: 'failing' },
+      { name: 'lint', state: 'passed' },
+      { name: 'build', state: 'running' },
+    ]);
+    expect(result.pullRequest?.checksRollup).toBe('failing');
+    expect(result.pullRequest?.mergeable).toBe('yes');
+    expect(result.pullRequest?.review).toBe('none');
+    expect(result.pullRequest?.dataAge).toBe('2m ago');
+    expectNoIds(result);
+  });
+
+  it('reads an unknown pull request as null', () => {
+    const result = lookPullRequest({
+      state: store.getState(),
+      handles: handleTableOf(),
+      now: NOW,
+      pullRequest: { repo: 'northwind/ledger-core', number: 9 },
+    });
+
+    expect(result).toEqual({ pullRequest: null });
+  });
+});
+
+describe('look.board', () => {
+  it('names the columns and the cards in each with handles', () => {
+    const result = lookBoard({ state: store.getState(), handles: handleTableOf(), now: NOW });
+
+    expect(result.columns.map((column) => column.column)).toHaveLength(4);
+    const titles = result.columns.flatMap((column) => column.cards.map((card) => card.title));
+    expect(titles.sort()).toEqual(
+      [
+        'Check webhook signatures',
+        'Fix the rounding drift in the settlement export',
+        'Retry webhooks without double credit',
+      ].sort(),
+    );
+    expectNoIds(result);
+  });
+
+  it('reads an empty board as empty columns', () => {
+    store.setState({ sessions: [] });
+
+    const result = lookBoard({ state: store.getState(), handles: handleTableOf(), now: NOW });
+
+    expect(result.columns.every((column) => column.count === 0)).toBe(true);
+  });
+});
+
+describe('look.tasks', () => {
+  it('reads no connected tracker as no tasks and no data age', () => {
+    const result = lookTasks({ state: store.getState(), handles: handleTableOf(), now: NOW });
+
+    expect(result).toEqual({ count: 0, dataAge: null, tasks: [] });
+  });
+});
+
+type EventParams = {
+  readonly title: string;
+  readonly start: number;
+};
+
+const eventOf = ({ title, start }: EventParams): CalendarEvent => ({
+  id: title,
+  sourceId: brandId<CalendarSourceId>({ value: 'src' }),
+  calendarId: 'cal',
+  uid: title,
+  title,
+  start,
+  end: start + 1_800_000,
+  isAllDay: false,
+  location: null,
+  callLink: null,
+  isCallLinkTrusted: false,
+  attendees: [],
+  status: 'confirmed',
+  isBusyOnly: false,
+});
+
+describe('look.calendar', () => {
+  it('says the day is not loaded when the calendar has not read it', () => {
+    const result = lookCalendar({ state: store.getState(), now: NOW });
+
+    expect(result).toEqual({ range: 'today', coverage: 'notLoaded', events: [] });
+  });
+
+  it('lists the loaded events of the day in order', () => {
+    const day = new Date(NOW);
+    const from = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+    const to = from + 24 * 3_600_000;
+    store.setState({
+      calendarDay: {
+        range: { from, to },
+        events: [
+          eventOf({ title: 'Standup with Robin Hale', start: from + 10 * 3_600_000 }),
+          eventOf({ title: 'Retro', start: from + 9 * 3_600_000 }),
+        ],
+        cancelled: [],
+        hiddenCount: 0,
+        failedSources: [],
+      },
+    });
+
+    const result = lookCalendar({ state: store.getState(), now: NOW });
+
+    expect(result.coverage).toBe('loaded');
+    expect(result.events.map((row) => row.title)).toEqual(['Retro', 'Standup with Robin Hale']);
+  });
+});
+
+describe('look.settings', () => {
+  it('gives the value and the choices of the theme', () => {
+    expect(lookSettings({ theme: 'dark' })).toEqual({
+      settings: [{ name: 'theme', value: 'dark', choices: ['light', 'dark', 'system'] }],
+    });
+  });
+});
