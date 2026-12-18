@@ -92,7 +92,11 @@ const AREAS = [
     ['The speech model', 'The speech engine', 'What it writes', 'Where it works'],
   ],
   ['capture', 'Capture and Your list', ['The pen', 'Your list', 'Reminders']],
-  ['voice', 'Voice control', ['The Voice page', 'Hold to talk', 'Confirm and undo']],
+  [
+    'voice',
+    'Voice control',
+    ['The Voice page', 'Hold to talk', 'Dictate into a field', 'Confirm and undo'],
+  ],
   ['support', 'Support Goodboy', ['Report a bug']],
   [
     'keyboard',
