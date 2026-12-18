@@ -34,7 +34,6 @@ export const AUTO_REFUSAL_TEXT = {
   spec_invalid: 'The spec is not valid.',
   role_unknown: 'That is not a role you can hand work to.',
   no_provider: 'No model is available for that role right now.',
-  provider_unproven: 'The model chosen for that role cannot be confined to the role yet.',
   mount_missing: 'That mount cannot be used.',
   mount_ambiguous: 'More than one mount matches.',
   mount_elsewhere: 'That project is already added on another branch.',

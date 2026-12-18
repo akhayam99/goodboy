@@ -87,7 +87,6 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   {
     id: 'boundary-park',
     title: 'a docs child that edits code is completed, the code is set aside and a handover filed',
-    expectedToFailUntil: 'v4-u2',
     run: leadEvalBoundaryParkProbe,
   },
   {

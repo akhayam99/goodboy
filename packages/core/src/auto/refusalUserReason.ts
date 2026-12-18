@@ -25,7 +25,6 @@ export const AUTO_REFUSAL_USER_REASON = {
   spec_invalid: 'the request had no role or no task, or named something that is not there',
   role_unknown: 'it named a role that does not exist',
   no_provider: 'no model is available for that role',
-  provider_unproven: "the model for that role can't be confined yet",
   mount_missing: "it didn't say which folder, or that folder isn't usable",
   mount_ambiguous: "more than one folder fits and it didn't say which",
   mount_elsewhere: 'that project is already added on another branch',

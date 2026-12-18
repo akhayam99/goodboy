@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { AUTO_OWN_PROVIDERS, type AutoDelegationRole } from '@goodboy/core/auto';
-import type { ProviderPolicy } from '@goodboy/types';
+import { PROVIDER_IDS, type ProviderPolicy } from '@goodboy/types';
 import { aSession, aWorkflowRun } from '@goodboy/types/testing';
 import { autoChildPool } from './autoChildPool';
 import { workspaceProviderPool } from './workspaceProviderPool';
@@ -19,36 +18,28 @@ const EVERY_PROVIDER: ProviderPolicy = [
 type PoolParams = {
   readonly policy: ProviderPolicy | null;
   readonly isInRun?: boolean;
-  readonly role?: AutoDelegationRole;
 };
 
-const poolOf = ({ policy, isInRun = false, role = 'implementer' }: PoolParams) =>
+const poolOf = ({ policy, isInRun = false }: PoolParams) =>
   autoChildPool({
     sessions: [SESSION],
     sessionId: SESSION.id,
     workflowRunId: isInRun ? POOLED_RUN.id : null,
     policy,
-    role,
   });
 
 describe('allowed providers of an Auto tree', () => {
-  it('offers every confinable provider to a writing child and never Cursor', () => {
-    const writers = ['anthropic', 'codex', 'gemini', 'copilot'];
-    expect(poolOf({ policy: null })).toEqual(writers);
-    expect(poolOf({ policy: EVERY_PROVIDER })).toEqual(writers);
-  });
-
-  it('offers a reading child every provider Auto runs on that the workspace left on', () => {
-    expect(poolOf({ policy: null, role: 'planner' })).toEqual(AUTO_OWN_PROVIDERS);
+  it('offers every provider the workspace left on, to a reading and a writing child alike', () => {
+    expect(poolOf({ policy: null })).toEqual(PROVIDER_IDS);
     expect(
       poolOf({
         policy: [
           { id: 'anthropic', state: 'off' },
           { id: 'cursor', state: 'on' },
+          { id: 'opencode', state: 'on' },
         ],
-        role: 'scout',
       }),
-    ).toEqual(['cursor']);
+    ).toEqual(['cursor', 'opencode']);
   });
 
   it('drops a provider the workspace turned off', () => {
@@ -77,18 +68,6 @@ describe('allowed providers of an Auto tree', () => {
     ];
 
     expect(poolOf({ policy, isInRun: true })).toEqual(['codex']);
-  });
-
-  it('is empty when the pool names no provider an Auto tree may use', () => {
-    const policy: ProviderPolicy = [
-      { id: 'anthropic', state: 'off' },
-      { id: 'codex', state: 'off' },
-      { id: 'gemini', state: 'off' },
-      { id: 'copilot', state: 'off' },
-      { id: 'cursor', state: 'on' },
-    ];
-
-    expect(poolOf({ policy })).toEqual([]);
   });
 });
 

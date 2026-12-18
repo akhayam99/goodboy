@@ -23,7 +23,6 @@ export const AUTO_REFUSAL_CODES = [
   'spec_invalid',
   'role_unknown',
   'no_provider',
-  'provider_unproven',
   'mount_missing',
   'mount_ambiguous',
   'mount_elsewhere',

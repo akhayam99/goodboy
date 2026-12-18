@@ -31,13 +31,10 @@ describe('checkPick', () => {
     expect(checked.kind === 'kept' && checked.candidate.isLighter).toBe(true);
   });
 
-  it('moves a writer the Lead sent to Cursor to the best candidate and names the cause', () => {
+  it('keeps a writer the Lead sent to Cursor', () => {
     const checked = check({ pick: { provider: 'cursor', model: 'sonnet-5.5', effort: 'medium' } });
-    expect(checked).toMatchObject({
-      kind: 'moved',
-      cause: 'writer',
-      candidate: { provider: 'anthropic', model: 'sonnet-5.5' },
-    });
+    expect(checked.kind).toBe('kept');
+    expect(checked.kind === 'kept' && checked.candidate.provider).toBe('cursor');
   });
 
   it('moves a pick on a provider set to Off', () => {
@@ -144,15 +141,18 @@ describe('checkPick', () => {
 
   it('refuses only when no candidate can run', () => {
     const checked = check({
-      inputs: candidateInputsOf({ coolingDown: ['anthropic', 'codex'] }),
+      inputs: candidateInputsOf({
+        coolingDown: ['anthropic', 'codex', 'gemini', 'cursor', 'copilot'],
+      }),
       pick: { provider: 'cursor', model: 'sonnet-5.5' },
     });
-    expect(checked).toEqual({ kind: 'refused', cause: 'writer' });
+    expect(checked).toEqual({ kind: 'refused', cause: 'cooldown' });
   });
 
   it('spreads a batch by load when it moves a pick', () => {
     const inputs = candidateInputsOf({
       rule: 'load',
+      coolingDown: ['cursor'],
       room: {
         anthropic: { usedPercent: 20, isEstimated: false },
         codex: { usedPercent: 20, isEstimated: false },

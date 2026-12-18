@@ -233,17 +233,7 @@ export { LEGACY_GATE_TEXTS } from './legacyGateTexts';
 
 export { AUTO_REFUSAL_TEXT, describeAutoRefusal, type RefusalChild } from './refusalText';
 
-export {
-  AUTO_OWN_PROVIDERS,
-  AUTO_UNCONFINED_PROVIDERS,
-  AUTO_UNCONFINED_WRITER_PROVIDERS,
-  autoChildProviders,
-  isAutoChildProvider,
-  isAutoProviderResuming,
-  isAutoOwnProvider,
-  isAutoGitUnconfined,
-  isAutoWriterUnconfined,
-} from './providers';
+export { isAutoProviderResuming } from './providers';
 
 export {
   DELEGATE_FIELD_CHARS,
@@ -364,6 +354,7 @@ export {
   type ChecksNotRunReason,
   type ResultCheck,
   type ResultChecksRun,
+  type ResultSetAside,
   type ResultQuestion,
   type ResultRemote,
 } from './result';
@@ -582,6 +573,16 @@ export {
   type AutoMarkerKind,
   type AutoPermissionSet,
 } from './jobs';
+export { FILE_KINDS, kindOf, type FileKind } from './fileKind';
+export {
+  JOB_KINDS,
+  OWNER_JOBS,
+  scopeActionOf,
+  scopeVerdictOf,
+  type OutsidePath,
+  type ScopeAction,
+  type ScopeVerdict,
+} from './jobScope';
 export {
   childAskCallOf,
   childAskVerdictOf,

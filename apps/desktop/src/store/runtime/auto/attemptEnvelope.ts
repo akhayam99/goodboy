@@ -12,6 +12,7 @@ import {
   type ResultChangedFile,
   type ResultQuestion,
   type ResultRemote,
+  type ResultSetAside,
 } from '@goodboy/core/auto';
 import type { AutoAttempt, AutoDelegation } from '@goodboy/db';
 
@@ -35,6 +36,7 @@ export type AttemptEnvelopeParams = Readonly<{
   durationMs?: number;
   summary?: string | null;
   deniedCalls?: ReadonlyArray<string>;
+  setAside?: ResultSetAside | null;
 }>;
 
 type RoutingTextParams = {
@@ -88,6 +90,7 @@ export const attemptEnvelope = ({
   durationMs = 0,
   summary = null,
   deniedCalls = [],
+  setAside = null,
 }: AttemptEnvelopeParams): DelegationResultV1 => {
   const role = delegationRoleOf({ delegation });
   const isExpected = isArtifactRole({ delegation });
@@ -124,5 +127,6 @@ export const attemptEnvelope = ({
     openQuestions,
     costUsd,
     deniedCalls,
+    setAside,
   });
 };

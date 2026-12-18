@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { PROVIDER_CAPABILITIES, AUTO_DEFAULTS } from '@goodboy/core/providers';
-import { AUTO_OWN_PROVIDERS } from '@goodboy/core/auto';
 import { ROLE_REGISTRY } from '@goodboy/core/roles';
 import { PLAN_KIT_GUIDE } from '@goodboy/core/artifacts';
 import type { Agent, AgentId, AgentRole, SessionId, StepId, WorkflowRunId } from '@goodboy/types';
@@ -337,16 +336,16 @@ describe('AGENT_KIND_DEFAULTS', () => {
     });
   });
 
-  it('never routes Auto to the opencode family, whatever the default or the stored pick', () => {
+  it('routes Auto to the default provider, the opencode family included', () => {
     for (const defaultProvider of ['opencode', 'openrouter', 'moonshot'] as const) {
-      expect(AUTO_OWN_PROVIDERS).toContain(kindRouting({ kind: 'auto', defaultProvider }).provider);
+      expect(kindRouting({ kind: 'auto', defaultProvider }).provider).toBe(defaultProvider);
     }
     const pinned = kindRouting({
       kind: 'auto',
       defaultProvider: 'opencode',
       roleModels: { auto: { providerId: 'opencode', model: 'big-pickle', effort: 'high' } },
     });
-    expect(AUTO_OWN_PROVIDERS).toContain(pinned.provider);
+    expect(pinned.provider).toBe('opencode');
   });
 
   it('keeps the opencode family for the roles that already used it', () => {
