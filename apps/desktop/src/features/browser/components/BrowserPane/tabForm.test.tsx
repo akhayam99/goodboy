@@ -212,9 +212,9 @@ describe('the browser tabs fit the head, then leave for the count', () => {
     within(strip).getByText('Harborline 0');
     fireEvent.click(screen.getByRole('button', { name: '14 more tabs' }));
 
-    const menu = screen.getByRole('menu', { name: 'More tabs' });
-    expect(within(menu).getAllByRole('menuitem')).toHaveLength(14);
-    within(menu).getByRole('menuitem', { name: titleOf({ index: 14 }) });
+    const list = screen.getByRole('dialog', { name: 'More tabs' });
+    expect(within(list).getAllByRole('button')).toHaveLength(14);
+    within(list).getByRole('button', { name: titleOf({ index: 14 }) });
   });
 
   it('shows the tab picked in the count menu', async () => {
@@ -222,7 +222,7 @@ describe('the browser tabs fit the head, then leave for the count', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '14 more tabs' }));
     fireEvent.click(
-      within(screen.getByRole('menu', { name: 'More tabs' })).getByRole('menuitem', {
+      within(screen.getByRole('dialog', { name: 'More tabs' })).getByRole('button', {
         name: titleOf({ index: 3 }),
       }),
     );

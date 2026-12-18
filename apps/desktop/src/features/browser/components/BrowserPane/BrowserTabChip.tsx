@@ -76,7 +76,7 @@ export const BrowserTabChip = ({
         onClick={onSelect}
         dataAttributes={{ 'data-browser-tab-select': true }}
         className={cn(
-          'h-full min-w-0 flex-1 items-center gap-2 text-inherit hover:bg-transparent hover:text-inherit focus-visible:ring-0',
+          'h-full min-w-0 flex-1 items-center gap-tight text-inherit hover:bg-transparent hover:text-inherit focus-visible:ring-0',
           isPin ? 'justify-center' : 'pl-2',
         )}
       >
@@ -92,7 +92,7 @@ export const BrowserTabChip = ({
           shortcut={isShown ? 'browser.closeTab' : undefined}
           tooltipSide="top"
           onClick={onClose}
-          className={cn('size-5 shrink-0', !isShown && 'text-faint-foreground')}
+          className={cn('shrink-0', !isShown && 'text-faint-foreground')}
         />
       ) : null}
     </div>

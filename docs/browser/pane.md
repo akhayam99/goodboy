@@ -270,14 +270,14 @@ tooltip naming the project), a separator, then the session's tabs.
 - Every session tab shows its favicon and its title, from 120px to 200px, and
   the shown tab at least 148px, so a tab is never a letter alone. The shown tab
   has the raised look and `aria-current="page"` (`data-browser-tab="active"`).
-- Every session tab has a 20px Close, always on screen: grey on a background
+- Every session tab has a Close (`IconButton` `xs`), always on screen: grey on a background
   tab, normal on the shown one. A middle click closes a tab too, and ⌘W closes
   the shown one. Closing a background tab calls `browser_tab_close` for that
   tab only: it never shows the tab first and never wakes it.
 - Tabs that do not fit leave the strip, never the shown one, and a button
   "N more" before New tab counts them (`tabFitOf` in `@goodboy/ui` decides,
-  `BrowserTabOverflow` draws it). It opens a menu of the others with their
-  favicon, title and the word asleep; a pick shows that tab. The menu is an
+  `BrowserTabOverflow` draws it). It opens a list of the others with their
+  favicon, title and the word asleep; a pick shows that tab. The list is an
   overlay, so the native view hides under it ([placement.md](placement.md)).
   A narrower head shows fewer tabs and a bigger count.
 - Tab and Shift Tab reach every tab, and the left and right arrows move
