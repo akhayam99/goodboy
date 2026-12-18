@@ -3,8 +3,9 @@ import type { IconGlyph } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { ShortcutId } from '../../../../shared/keyboard/registry';
 import type { ClusterPane } from '../../panes/clusterPane';
+import { ASSISTANT_NAME } from '../../../voice/ASSISTANT_NAME';
 
-export type RailToolId = ClusterPane | 'ask';
+export type RailToolId = ClusterPane | 'ask' | 'assistant';
 
 export type SessionTool = {
   readonly pane: RailToolId;
@@ -41,5 +42,11 @@ export const RAIL_TOOLS: ReadonlyArray<SessionTool> = [
     label: NAMES.askAgent,
     meaning: 'Ask about where you are, in Chat.',
     shortcut: 'ask.open',
+  },
+  {
+    pane: 'assistant',
+    icon: CONCEPT_ICONS.voice,
+    label: ASSISTANT_NAME,
+    meaning: 'Tell the app what to do, in words or by voice.',
   },
 ];

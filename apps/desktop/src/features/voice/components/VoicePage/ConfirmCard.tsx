@@ -12,6 +12,7 @@ type Props = {
   readonly planId: string;
   readonly stepIndex: number;
   readonly confirm: PendingConfirm;
+  readonly title?: string;
   readonly isStrict: boolean;
   readonly isSpoken: boolean;
   readonly shouldTakeFocus: boolean;
@@ -23,6 +24,7 @@ export const ConfirmCard = ({
   planId,
   stepIndex,
   confirm,
+  title,
   isStrict,
   isSpoken,
   shouldTakeFocus,
@@ -48,6 +50,7 @@ export const ConfirmCard = ({
       data-voice-confirm=""
       className="flex min-w-0 flex-col gap-default rounded-lg bg-subtle p-default"
     >
+      {title === undefined ? null : <p className="text-meta text-warning">{title}</p>}
       <p className="text-ui text-foreground">{confirm.text}</p>
       <div className="flex flex-wrap items-center gap-tight">
         <Button

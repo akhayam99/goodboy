@@ -139,6 +139,7 @@ const renderDrawer = ({ drawer, isReading, closeDrawer, openDrawer }: RenderPara
     case 'calendar-notes':
       return renderCalendarDrawer({ drawer, closeDrawer, openDrawer });
     case 'ask':
+    case 'assistant':
     case 'browser':
     case 'check-analysis':
     case 'file-diff':
