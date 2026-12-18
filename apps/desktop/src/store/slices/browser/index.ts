@@ -4,11 +4,13 @@ import { closeBrowserSessionTabs } from './closeBrowserSessionTabs';
 import { closeStaleBrowserTabs } from './closeStaleBrowserTabs';
 import { closeTab } from './closeTab';
 import { endDraft } from './endDraft';
+import { endVisit } from './endVisit';
 import { forgetClosedTab } from './forgetClosedTab';
 import { loadProjectPins } from './loadProjectPins';
 import { keptSet } from './keptSet';
 import { loadSessionTabs } from './loadSessionTabs';
 import { loadWorkspaceTabs } from './loadWorkspaceTabs';
+import { markElsewhere } from './markElsewhere';
 import { openTab } from './openTab';
 import { pinTab } from './pinTab';
 import { reorderTabs } from './reorderTabs';
@@ -17,6 +19,7 @@ import { showPin } from './showPin';
 import { unbindLiveTab } from './unbindLiveTab';
 import { unpinTab } from './unpinTab';
 import { updateTab } from './updateTab';
+import { visitTab } from './visitTab';
 import type { SliceDeps } from '../../slice-types';
 
 export const createBrowserSlice = ({ set: writeState, get }: SliceDeps) => {
@@ -33,6 +36,9 @@ export const createBrowserSlice = ({ set: writeState, get }: SliceDeps) => {
     unpinBrowserTab: unpinTab({ set, get }),
     activateBrowserTab: activateTab({ set, get }),
     showBrowserPin: showPin({ set, get }),
+    markBrowserTabElsewhere: markElsewhere({ set, get }),
+    visitBrowserTab: visitTab({ set, get }),
+    endBrowserVisit: endVisit({ set, get }),
     endBrowserDraft: endDraft({ set, get }),
     bindBrowserLiveTab: bindLiveTab({ set, get }),
     unbindBrowserLiveTab: unbindLiveTab({ set, get }),

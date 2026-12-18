@@ -9,6 +9,7 @@ type Props = {
   readonly isAsleep: boolean;
   readonly isClosed: boolean;
   readonly isShown: boolean;
+  readonly fromLabel?: string | null;
   readonly onSelect: () => void;
   readonly onClose?: () => void;
 };
@@ -47,10 +48,12 @@ export const BrowserTabChip = ({
   isAsleep,
   isClosed,
   isShown,
+  fromLabel = null,
   onSelect,
   onClose,
 }: Props) => {
   const canClose = !isPin && onClose !== undefined;
+  const fromNote = fromLabel === null ? '' : `, from ${fromLabel}`;
   return (
     <div
       data-browser-tab={isShown ? 'active' : isPin ? 'pin' : 'tab'}
@@ -79,8 +82,8 @@ export const BrowserTabChip = ({
     >
       <SelectableRow
         selected={false}
-        ariaLabel={nameOf({ label, isPin, isAsleep, isClosed })}
-        title={hoverOf({ label, isPin, isAsleep, isClosed })}
+        ariaLabel={`${nameOf({ label, isPin, isAsleep, isClosed })}${fromNote}`}
+        title={`${hoverOf({ label, isPin, isAsleep, isClosed })}${fromNote}`}
         tooltipSide="top"
         ariaCurrent={isShown ? 'page' : undefined}
         onClick={onSelect}

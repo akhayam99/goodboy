@@ -34,6 +34,22 @@ export type ClosedBrowserTab = {
   readonly title: string;
 };
 
+export type BrowserVisitedTab = {
+  readonly ownerSessionId: SessionId;
+  readonly tabId: string;
+  readonly isEnded: boolean;
+};
+
+export type TabIdParams = {
+  readonly tabId: string;
+};
+
+export type VisitTabParams = {
+  readonly hostSessionId: SessionId;
+  readonly ownerSessionId: SessionId;
+  readonly tabId: string;
+};
+
 export type SessionTabParams = {
   readonly sessionId: SessionId;
   readonly tabId: string;

@@ -57,6 +57,7 @@ const rowsFor = ({ text }: TextParams): CommandRows =>
     groups: GROUPS,
     visits: VISITS,
     sessionId: HERE,
+    isElsewhere: () => false,
     titleOf: ({ tab }) => (tab.id === 'checkout' ? 'Checkout' : tab.title),
   });
 

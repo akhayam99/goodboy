@@ -15,7 +15,7 @@ type Props = {
   readonly canSend: boolean;
   readonly fileOf: (params: FrameParams) => string | null;
   readonly onToggle: () => void;
-  readonly onSend: () => void;
+  readonly onSend?: () => void;
 };
 
 export const ErrorsGroup = ({
@@ -65,16 +65,18 @@ export const ErrorsGroup = ({
             </TruncatedText>
           )}
         </SelectableRow>
-        <Button
-          variant="quiet"
-          size="xs"
-          aria-label={sendLabel}
-          disabled={!canSend}
-          onClick={onSend}
-          className="shrink-0"
-        >
-          Send
-        </Button>
+        {onSend === undefined ? null : (
+          <Button
+            variant="quiet"
+            size="xs"
+            aria-label={sendLabel}
+            disabled={!canSend}
+            onClick={onSend}
+            className="shrink-0"
+          >
+            Send
+          </Button>
+        )}
       </div>
       {isOpen ? (
         <div role="group" aria-label="Stack" className="flex min-w-0 flex-col gap-1 pb-2 pl-8 pr-3">
