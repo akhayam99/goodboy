@@ -1,5 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import { gridWithout } from './gridWithout';
+import { isAppTool } from './isAppTool';
 import { isWorkspaceTool } from './isWorkspaceTool';
 import { settledSlot } from './settledSlot';
 import type { DrawerGrid, DrawerSliceState, OpenDrawer } from './state';
@@ -16,7 +17,9 @@ type EntryParams = {
 };
 
 const withoutTool = ({ entry }: EntryParams): OpenDrawer | null =>
-  entry !== null && isWorkspaceTool({ content: entry }) ? null : entry;
+  entry !== null && isWorkspaceTool({ content: entry }) && !isAppTool({ content: entry })
+    ? null
+    : entry;
 
 export const slotWithGrid = ({ drawer, back, grid, knownSessionIds }: Params): DrawerSliceState => {
   const kept = gridWithout({
