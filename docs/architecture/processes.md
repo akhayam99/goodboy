@@ -132,9 +132,9 @@ one: a signal reads as 128 plus its number (a SIGKILL is 137).
 2. It signals the tree below the leader (read while the leader is still ours),
    then the leader's group, then every straggler whose environment carries this
    spawn id, app pid and app start.
-   A process whose path sits inside an `.app` bundle is a desktop app, never a
-   target; a desktop app in the leader's group also turns the group signal off
-   (`is_gui_app`).
+   A process whose path sits inside an `.app` bundle is a desktop app and is
+   spared, unless it is the leader or below it; a spared desktop app in the
+   leader's group also turns the group signal off (`is_gui_app`).
 3. Each gets SIGTERM, 300 ms, then SIGKILL. Before every signal the kernel is
    asked again: same start time and tag, or the process is skipped.
 4. It takes a new table and repeats until a round finds no new member (at most
