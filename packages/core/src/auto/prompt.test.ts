@@ -225,7 +225,7 @@ describe('buildAutoSystemPrompt', () => {
     const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain("Name the area in a child's `area`");
-    expect(prompt).toContain('A child cannot add projects or fork');
+    expect(prompt).toContain('Children never add projects or fork');
     expect(prompt).not.toContain('the only usable mount');
     expect(AUTO_DELEGATE_EXAMPLE).toContain('"area":');
   });

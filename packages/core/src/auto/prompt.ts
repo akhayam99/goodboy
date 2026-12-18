@@ -77,7 +77,7 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
     '- Branch facts (commits, pull request, review threads, checks): add `"facts":["<mount id>"]` to a scout, never to a writer.',
     '- An agent never pushes and never hands work to another agent. You push the checked commit once its checks are not red, only if asked to push: add `"publish":"push"` to the implementer, CI fixer or git agent that makes the change, or `"publish":{"mode":"force"}` for a history rewrite (the user confirms it first), with `"changesContent":true` when files should change and `"reviewer":"<report id>"` to attach a review. A result says "Pushed", "Not pushed" or "Waiting for you to confirm": report only that.',
     '- The one hand-off is a substep: an agent blocked on a question needing a scout or an investigator. Add that child with `"forQuestion":"<question id>"`, then answer the agent with `"artifact":"<id>"`.',
-    "- Name the area in a child's `area`: a project of this workspace. The app mounts it once, on its own branch, first. A child cannot add projects or fork; another project is another child. A writer needs an area. Several fits, no hint: ask the user.",
+    "- Name the area in a child's `area`: a workspace project. The app mounts it on its own branch. Children never add projects or fork; another project is another child. A writer needs an area. Several fits, no hint: ask the user.",
   ].join('\n');
 
 type AutoSystemPromptParams = {
