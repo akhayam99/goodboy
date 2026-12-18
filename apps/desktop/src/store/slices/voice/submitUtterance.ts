@@ -3,6 +3,7 @@ import { formatError } from '@goodboy/ui';
 import { controlOf } from '../../../features/commands/controlOf';
 import { nearestCommandsOf } from '../../../features/commands/nearestCommandsOf';
 import { verbConfirmOf } from '../../../features/commands/verbConfirmOf';
+import { waitingWordOf } from '../../../features/commands/waitingWordOf';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
 import { voiceContextOf } from '../../../features/voice/thread/voiceContextOf';
@@ -90,10 +91,12 @@ export const submitUtterance =
         error: null,
       },
     });
+    const controlSaid = waitingWordOf({ text: said, plan: get().voicePlan });
     const control =
-      controlOf({ text: said, commands: ports.commands }) ??
-      verbConfirmOf({ text: said, plan: get().voicePlan });
-    const verdict = control === null ? 'none' : await get().runControl({ control, said, ports });
+      controlOf({ text: controlSaid, commands: ports.commands }) ??
+      verbConfirmOf({ text: controlSaid, plan: get().voicePlan });
+    const verdict =
+      control === null ? 'none' : await get().runControl({ control, said: controlSaid, ports });
     if (verdict !== 'none') {
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       return verdict === 'ran' ? 'planned' : 'notUnderstood';
