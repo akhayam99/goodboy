@@ -246,8 +246,9 @@ describe('markProviderFailure', () => {
     expect(availabilityOf('cursor')?.state).toBe('available');
   });
 
-  it('keeps a sign-in failure past its hold until the provider signs in again', async () => {
+  it('keeps a sign-in failure past its hold while the check does not see a sign-in', async () => {
     useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'authentication' });
+    cursorAuth = () => ({ state: 'unknown', identity: null });
 
     vi.setSystemTime(Date.now() + 130_000);
     await check();
@@ -263,7 +264,17 @@ describe('markProviderFailure', () => {
       providerId: 'cursor',
       action: { type: 'signed_in', at: Date.now() },
     });
-    expect(availabilityOf('cursor')?.state).toBe('available');
+    expect(availabilityOf('cursor')).toMatchObject({ failure: null, state: 'unknown' });
+  });
+
+  it('clears a sign-in failure when a check sees the provider connected after a sign-in outside the app', async () => {
+    useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'authentication' });
+    expect(availabilityOf('cursor')?.state).toBe('signed-out');
+
+    vi.setSystemTime(Date.now() + 130_000);
+    await check();
+
+    expect(availabilityOf('cursor')).toMatchObject({ state: 'available', failure: null });
   });
 
   it('keeps the time of the last real check, so a run failure is not counted as a check', async () => {
