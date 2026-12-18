@@ -84,7 +84,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the Providers group', () => {
-  it('lists the providers the Lead runs on in the order it reads them', () => {
+  it('lists every connected provider in the order the Lead reads them', () => {
     render(<ProvidersBand workspaceId={WORKSPACE.id} />);
 
     const rows = within(screen.getByRole('list', { name: LIST_LABEL })).getAllByRole('listitem');
@@ -92,27 +92,21 @@ describe('the Providers group', () => {
       'Claude',
       'Codex',
       'Cursor',
+      'OpenRouter',
     ]);
   });
 
-  it('marks the providers that only read, never the ones that write', () => {
+  it('lists every connected provider in the one order, with no chat only group', () => {
     render(<ProvidersBand workspaceId={WORKSPACE.id} />);
 
     const rows = within(screen.getByRole('list', { name: LIST_LABEL })).getAllByRole('listitem');
-    expect(rows.map((row) => within(row).queryByText('reads only') !== null)).toEqual([
-      false,
-      false,
-      true,
+    expect(rows.map((row) => within(row).queryByText('reads only'))).toEqual([
+      null,
+      null,
+      null,
+      null,
     ]);
-  });
-
-  it('keeps a chat provider out of the Lead order and says it is chat only', () => {
-    render(<ProvidersBand workspaceId={WORKSPACE.id} />);
-
-    const list = within(screen.getByRole('list', { name: LIST_LABEL }));
-    expect(list.queryByText('OpenRouter')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Chat only/ }));
-    within(screen.getByRole('list', { name: 'Chat only' })).getByText('OpenRouter');
+    expect(screen.queryByRole('button', { name: /Chat only/ })).toBeNull();
   });
 
   it('names the providers that are not connected and links to Connections', () => {

@@ -91,7 +91,7 @@ type PathParams = {
 const cleanPathOf = ({ path }: PathParams): string =>
   path.startsWith('./') ? path.slice(2) : path;
 
-const segmentsOf = ({ path }: PathParams): ReadonlyArray<string> =>
+const pathSegmentsOf = ({ path }: PathParams): ReadonlyArray<string> =>
   cleanPathOf({ path }).toLowerCase().split('/');
 
 const isHistoryPath = ({ path }: PathParams): boolean => {
@@ -109,7 +109,7 @@ const isConfigGatePath = ({ path }: PathParams): boolean => {
 };
 
 const isTestPath = ({ path }: PathParams): boolean => {
-  const segments = segmentsOf({ path });
+  const segments = pathSegmentsOf({ path });
   const name = segments[segments.length - 1] ?? '';
   const directories = segments.slice(0, -1);
   if (directories.some((segment) => TEST_DIRS.includes(segment))) {
@@ -122,7 +122,7 @@ const isTestPath = ({ path }: PathParams): boolean => {
 };
 
 const isDocsPath = ({ path }: PathParams): boolean => {
-  const segments = segmentsOf({ path });
+  const segments = pathSegmentsOf({ path });
   const name = segments[segments.length - 1] ?? '';
   const directories = segments.slice(0, -1);
   if (directories.some((segment) => DOC_DIRS.includes(segment))) {

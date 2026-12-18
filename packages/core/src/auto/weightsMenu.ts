@@ -54,7 +54,7 @@ const weightLineOf = ({ inputs, weight }: LineParams): string => {
   const blocked = list.rows.flatMap((row) =>
     row.cause !== null && SHOWN_CAUSES.includes(row.cause)
       ? [
-          `${providerNameOf({ provider: row.provider })} is ${candidateCauseTextOf({ cause: row.cause, providerName: null })}.`,
+          `${providerNameOf({ provider: row.provider })} is ${candidateCauseTextOf({ cause: row.cause })}.`,
         ]
       : [],
   );

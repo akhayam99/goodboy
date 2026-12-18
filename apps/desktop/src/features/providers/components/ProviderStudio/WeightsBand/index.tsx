@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { RotateCcw } from '@goodboy/ui/icons';
-import { AUTO_OWN_PROVIDERS } from '@goodboy/core/auto';
 import { MODEL_CATALOGS } from '@goodboy/core/providers';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { Band, Button, ICON_SIZE } from '@goodboy/ui';
@@ -30,7 +29,7 @@ export const WeightsBand = ({ workspaceId }: Props) => {
       state.providers
         .filter((provider) => provider.connection === 'connected')
         .map((provider) => provider.id)
-        .filter((id) => AUTO_OWN_PROVIDERS.includes(id) && MODEL_CATALOGS[id].length > 0),
+        .filter((id) => MODEL_CATALOGS[id].length > 0),
     ),
   );
   const { rows } = useProviderPolicy({ workspaceId });

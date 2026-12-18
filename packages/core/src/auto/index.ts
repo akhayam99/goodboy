@@ -233,17 +233,7 @@ export { LEGACY_GATE_TEXTS } from './legacyGateTexts';
 
 export { AUTO_REFUSAL_TEXT, describeAutoRefusal, type RefusalChild } from './refusalText';
 
-export {
-  AUTO_OWN_PROVIDERS,
-  AUTO_UNCONFINED_PROVIDERS,
-  AUTO_UNCONFINED_WRITER_PROVIDERS,
-  autoChildProviders,
-  isAutoChildProvider,
-  isAutoProviderResuming,
-  isAutoOwnProvider,
-  isAutoGitUnconfined,
-  isAutoWriterUnconfined,
-} from './providers';
+export { isAutoProviderResuming } from './providers';
 
 export {
   DELEGATE_FIELD_CHARS,

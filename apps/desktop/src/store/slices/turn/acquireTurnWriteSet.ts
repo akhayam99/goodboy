@@ -19,7 +19,6 @@ type Params = Readonly<{
   agentId: AgentId;
   paths: ReadonlyArray<string>;
   lease: TurnLease;
-  canAnswerReadOnly: boolean;
 }>;
 
 type WaitParams = Readonly<{
@@ -27,16 +26,9 @@ type WaitParams = Readonly<{
   agentId: AgentId;
   sessionId: SessionId;
   blocked: WriteSetLease | null;
-  canAnswerReadOnly: boolean;
 }>;
 
-const putWriterWait = ({
-  set,
-  agentId,
-  sessionId,
-  blocked,
-  canAnswerReadOnly,
-}: WaitParams): void => {
+const putWriterWait = ({ set, agentId, sessionId, blocked }: WaitParams): void => {
   set((state) => {
     const rest = Object.fromEntries(
       Object.entries(state.agentWriterWait).filter(([id]) => id !== agentId),
@@ -51,7 +43,6 @@ const putWriterWait = ({
           sessionId,
           blockedPath: blocked.blockedPath ?? '',
           blockedBy: blocked.blockedBy,
-          canAnswerReadOnly,
           since: state.agentWriterWait[agentId]?.since ?? nowIso({}),
         },
       },
@@ -66,7 +57,6 @@ export const acquireTurnWriteSet = async ({
   agentId,
   paths,
   lease,
-  canAnswerReadOnly,
 }: Params): Promise<WriteSetAcquisition> => {
   const hold = (granted: WriteSetLease): void => {
     lease.writeSet = granted.entries;
@@ -87,20 +77,20 @@ export const acquireTurnWriteSet = async ({
   applyAgentTurnState(set, sessionId, agentId, { kind: 'starting', startedAt }, startedAt);
   const deadline = Date.now() + WRITER_WAIT_LIMIT_MS;
   const leave = (): void => {
-    putWriterWait({ set, agentId, sessionId, blocked: null, canAnswerReadOnly });
+    putWriterWait({ set, agentId, sessionId, blocked: null });
     applyAgentTurnState(set, sessionId, agentId, previous, nowIso({}));
   };
   let current = first;
   try {
     while (!current.isGranted) {
-      putWriterWait({ set, agentId, sessionId, blocked: current, canAnswerReadOnly });
+      putWriterWait({ set, agentId, sessionId, blocked: current });
       await writerWaiters.wait({ ms: WRITER_POLL_MS });
       if (isTurnStartCancelled({ agentId })) {
         claimTurnStart({ agentId });
         leave();
         return 'cancelled';
       }
-      if (readOnlyAnswers.take({ agentId }) && canAnswerReadOnly) {
+      if (readOnlyAnswers.take({ agentId })) {
         leave();
         return 'read_only';
       }
@@ -114,7 +104,7 @@ export const acquireTurnWriteSet = async ({
     leave();
     throw error;
   }
-  putWriterWait({ set, agentId, sessionId, blocked: null, canAnswerReadOnly });
+  putWriterWait({ set, agentId, sessionId, blocked: null });
   hold(current);
   return 'granted';
 };

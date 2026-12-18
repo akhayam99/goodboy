@@ -32,7 +32,7 @@ type NoteParams = {
   readonly failure: string | null;
 };
 
-const noteOf = ({ outside, owners, failure }: NoteParams): string => {
+const handoverNoteOf = ({ outside, owners, failure }: NoteParams): string => {
   const count = outside.length;
   const files = `${count} file${count === 1 ? '' : 's'}`;
   const who = owners.map((owner) => `the ${owner} job`).join(' and ');
@@ -76,7 +76,7 @@ export const scopeOutcomeOf = async ({
         patch: null,
         handover: {
           jobs: owners,
-          note: noteOf({ outside: verdict.outside, owners, failure: null }),
+          note: handoverNoteOf({ outside: verdict.outside, owners, failure: null }),
         },
       },
     };
@@ -96,7 +96,7 @@ export const scopeOutcomeOf = async ({
         patch: null,
         handover: {
           jobs: owners,
-          note: noteOf({ outside: verdict.outside, owners, failure: outcome.message }),
+          note: handoverNoteOf({ outside: verdict.outside, owners, failure: outcome.message }),
         },
       },
     };
@@ -106,7 +106,10 @@ export const scopeOutcomeOf = async ({
       paths: verdict.outside,
       isRestored: true,
       patch: outcome.patch,
-      handover: { jobs: owners, note: noteOf({ outside: verdict.outside, owners, failure: null }) },
+      handover: {
+        jobs: owners,
+        note: handoverNoteOf({ outside: verdict.outside, owners, failure: null }),
+      },
     },
     staysPaths: verdict.inside,
     setAsidePaths: verdict.outside.map((file) => file.path),

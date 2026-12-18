@@ -1,6 +1,6 @@
 import { formatError } from '@goodboy/ui';
-import { worktreeSetAsidePaths } from '../../../features/worktree/worktree';
-import type { SetAsidePathsOutcome, SetAsidePathsParams } from './ports';
+import { worktreeSetAsidePaths } from '../../../../features/worktree/worktreeSetAsidePaths';
+import type { SetAsidePathsOutcome, SetAsidePathsParams } from '../ports';
 
 export const setAsidePathsOf = async ({
   worktreePath,

@@ -10,7 +10,7 @@ type Params = Readonly<{ agentId: AgentId }>;
 export const answerWithoutEditing = ({ get }: Deps) => {
   return ({ agentId }: Params): boolean => {
     const wait = get().agentWriterWait[agentId];
-    if (wait === undefined || wait.canAnswerReadOnly === false) {
+    if (wait === undefined) {
       return false;
     }
     readOnlyAnswers.request({ agentId });

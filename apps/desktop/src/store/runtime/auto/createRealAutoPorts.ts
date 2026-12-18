@@ -34,7 +34,7 @@ import type {
   StartChildTurnParams,
 } from './ports';
 import { listAutoChecks } from './listAutoChecks';
-import { setAsidePathsOf } from './setAsidePathsOf';
+import { setAsidePathsOf } from './finish/setAsidePathsOf';
 import { applyLeadEditPortOf } from './edit/applyLeadEditPortOf';
 import { attachAutoMount } from './mount/attachAutoMount';
 import { mountAutoProject } from './mount/mountAutoProject';

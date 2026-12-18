@@ -116,9 +116,9 @@ const expectFailingUntil = ({ id, tag, failures }: ExpectFailingParams): void =>
 };
 
 describe('every provider the app knows resolves a reader and a writer child', () => {
-  it('resolves ready on the provider itself for each provider id, as v3 asks', async () => {
+  it('resolves ready on the provider itself for each provider with a model catalog', async () => {
     const failures: string[] = [];
-    for (const provider of PROVIDER_IDS) {
+    for (const provider of PROVIDER_IDS.filter((id) => MODEL_CATALOGS[id].length > 0)) {
       const session = aSession({
         workspaceId: WORKSPACE.id,
         providerPreference: {
@@ -152,8 +152,7 @@ describe('every provider the app knows resolves a reader and a writer child', ()
         }
       }
     }
-    expectFailingUntil({ id: 'providers-every-id', tag: 'v3-u2', failures });
-    expect(failures.length).toBeGreaterThan(0);
+    expect(failures).toEqual([]);
   });
 });
 

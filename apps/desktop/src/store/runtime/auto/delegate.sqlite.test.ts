@@ -653,7 +653,7 @@ const candidateRow = ({ provider, model, order, cause = null }: CandidateRowPara
 
 const WEIGHED: ReadonlyArray<Candidate> = [
   candidateRow({ provider: 'anthropic', model: 'sonnet-5.5', order: 1 }),
-  candidateRow({ provider: 'cursor', model: 'auto', order: 2, cause: 'writer' }),
+  candidateRow({ provider: 'cursor', model: 'auto', order: 2, cause: 'cooldown' }),
   candidateRow({ provider: 'codex', model: 'gpt-6.1-sol', order: 3 }),
 ];
 
@@ -745,7 +745,7 @@ describe('the routing a helper keeps', () => {
           isLighter: false,
           room: { usedPercent: 40, isEstimated: true },
           load: 2,
-          cause: 'writer',
+          cause: 'cooldown',
         },
       ],
     });

@@ -101,7 +101,7 @@ export type RoutingOutcome =
     }>
   | Readonly<{
       kind: 'blocked';
-      code: 'no_provider' | 'provider_unproven';
+      code: 'no_provider';
       message: string;
       cause?: CandidateCause | null;
     }>;

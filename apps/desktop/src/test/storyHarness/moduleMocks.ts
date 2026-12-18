@@ -223,7 +223,6 @@ export const worktreeModuleMock = () => ({
   worktreeRemoteHead: vi.fn(async () => ''),
   repoDefaultBaseBranch: vi.fn(async () => null),
   worktreeDiffRange: vi.fn(async () => ''),
-  worktreeSetAsidePaths: vi.fn(async () => ({ patch: '', head: 'abc123', isCommitted: false })),
   worktreeCommitRange: vi.fn(async () => []),
 });
 
