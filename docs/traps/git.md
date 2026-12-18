@@ -62,6 +62,10 @@ A lease push on a mount whose history run waits for its push (`applied`, or `sto
 
 A failed push counts as "remote moved" only when it matches `isRemoteMovedError`. `verifiedPush` builds its two messages through the same module, so rewording them elsewhere turns the button off.
 
+### A base that lives only on origin is fetched by explicit refspec
+
+`rebase_plan` fetches `+refs/heads/<base>:refs/remotes/origin/<base>`, never the bare `origin <base>`: a single-branch clone or a narrow fetch refspec does not create `origin/<base>` from the bare form, and a stacked branch whose base was never checked out failed with `unknown commit`. The plan resolves `origin/<base>`, then the local branch, and when neither exists it says the base branch is gone and to pick another one.
+
 ### Stopped rebase verbs come from one factory
 
 Start new Lead, Resolve in terminal, Abort rebase, Rebase on their commits, Undo rebase, Retry rebase, Fix with an agent and Retry push are built by `rebaseStopVerbs`, called by `useJobBannerActions` (banner and panel) and `useActionCardActions` (Next rows). A new surface calls the factory; a rebuilt verb drops the start hint or the `adoptRebaseStop` step.
