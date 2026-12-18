@@ -64,13 +64,17 @@ export const AUTO_MARKER_LINES = {
   close: '`<<pr-close>><</pr-close>>` closes the open pull request and keeps its branch',
   deleteBranch:
     '`<<branch-delete name="old-branch">><</branch-delete>>` deletes a remote branch: the user is asked first, and it is refused while an open pull request uses the branch',
+  renameBranch:
+    '`<<branch-rename from="old-name" to="new-name">><</branch-rename>>` renames a local branch and keeps its mount on it',
+  dropArea:
+    '`<<area-drop mount="m1">><</area-drop>>` drops an area: it unmounts it, removes its folder and deletes its run branch when that branch was never pushed',
 } as const satisfies Readonly<Record<AutoMarkerKind, string>>;
 
 export const AUTO_SET_MARKERS = {
   read: [],
   text: ['comment', 'reply', 'resolve'],
   write: [],
-  history: ['retarget', 'close', 'deleteBranch'],
+  history: ['retarget', 'close', 'deleteBranch', 'renameBranch', 'dropArea'],
 } as const satisfies Readonly<Record<AutoPermissionSet, ReadonlyArray<AutoMarkerKind>>>;
 
 export const JOBS = {

@@ -47,11 +47,17 @@ describe('the JOBS table', () => {
       expect(markers.length > 0, job).toBe(JOBS[job].set === 'text' || JOBS[job].set === 'history');
     }
     expect(markersOfJob({ job: 'scribe' })).toEqual(['comment', 'reply', 'resolve']);
-    expect(markersOfJob({ job: 'git' })).toEqual(['retarget', 'close', 'deleteBranch']);
+    expect(markersOfJob({ job: 'git' })).toEqual([
+      'retarget',
+      'close',
+      'deleteBranch',
+      'renameBranch',
+      'dropArea',
+    ]);
   });
 
   it('lets the git job close, retarget and delete and the scribe only write text', () => {
-    for (const kind of ['retarget', 'close', 'deleteBranch'] as const) {
+    for (const kind of ['retarget', 'close', 'deleteBranch', 'renameBranch', 'dropArea'] as const) {
       expect(canJobEmitMarker({ job: 'git', kind })).toBe(true);
       expect(canJobEmitMarker({ job: 'scribe', kind })).toBe(false);
       expect(canJobEmitMarker({ job: 'implementer', kind })).toBe(false);

@@ -47,6 +47,7 @@
     "branch_delete_checked",
     "branch_forget_deleted",
     "branch_head_sha",
+    "branch_rename_checked",
     "branch_restore",
     "bridge_cancel_code",
     "bridge_command_result",

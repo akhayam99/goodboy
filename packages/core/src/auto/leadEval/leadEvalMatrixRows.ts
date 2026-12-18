@@ -5,6 +5,7 @@ import { leadEvalCrossingSubProbe } from './leadEvalCrossingSubProbe';
 import { leadEvalDepsMissingProbe } from './leadEvalDepsMissingProbe';
 import { leadEvalDockerOffProbe } from './leadEvalDockerOffProbe';
 import { leadEvalDropBackendProbe } from './leadEvalDropBackendProbe';
+import { leadEvalDropStepProbe } from './leadEvalDropStepProbe';
 import { leadEvalGitCleanupProbe } from './leadEvalGitCleanupProbe';
 import { leadEvalLanguageProbe } from './leadEvalLanguageProbe';
 import { leadEvalNearestJobProbe } from './leadEvalNearestJobProbe';
@@ -130,9 +131,14 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   },
   {
     id: 'drop-backend',
-    title: 'drop the backend: 1 agent, no run branch, area gone, step 1 Dropped',
-    expectedToFailUntil: 'v4-n3+n4+v3-u7',
+    title: 'drop the backend: 1 agent, an area-drop action, MOUNTS lists web-app only',
     run: leadEvalDropBackendProbe,
+  },
+  {
+    id: 'drop-step',
+    title: 'a step whose agent settled can be dropped from the plan',
+    expectedToFailUntil: 'v4-n4+v3-u7',
+    run: leadEvalDropStepProbe,
   },
   {
     id: 'no-duplicate-work',
@@ -153,7 +159,6 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   {
     id: 'rename',
     title: 'after a branch rename the head chip, MOUNTS and targets show the new name',
-    expectedToFailUntil: 'v4-n3',
     run: leadEvalRenameProbe,
   },
 ];

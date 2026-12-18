@@ -84,7 +84,38 @@ const askedDelete = ({ action }: { readonly action: { readonly kind: string } })
       } as const)
     : ({ kind: 'done', line: `${action.kind} done` } as const);
 
+const RENAME = '<<branch-rename from="hl/old-export" to="fix/ledger-export">><</branch-rename>>';
+const DROP = '<<area-drop mount="notify-relay">><</area-drop>>';
+
 describe('the git agent and the marked host actions', () => {
+  it('renames a branch and drops an area through the host port, one fact line each', async () => {
+    const world = await worldOf();
+    await runChild({ world, lines: [RENAME, DROP] });
+
+    expect(world.state.ports.hostActions.map((call) => call.action)).toEqual([
+      { kind: 'renameBranch', from: 'hl/old-export', to: 'fix/ledger-export' },
+      { kind: 'dropArea', mount: 'notify-relay' },
+    ]);
+    const said = JSON.stringify((await delegationsOf(world))[0]?.result);
+    expect(said).toContain('Did renameBranch. Did dropArea.');
+  });
+
+  it('ignores a rename and a drop written by a scribe', async () => {
+    const world = await worldOf();
+    await runChild({
+      world,
+      child: {
+        role: 'scribe',
+        task: 'answer the review thread of the ledger export',
+        reason: 'comments are the work of a scribe',
+        mount: LEDGER_MOUNT.id,
+      },
+      lines: [RENAME, DROP],
+    });
+
+    expect(world.state.ports.hostActions).toEqual([]);
+  });
+
   it('retargets through the host port, naming the mount, and completes', async () => {
     const world = await worldOf();
     await runChild({ world, lines: [RETARGET] });

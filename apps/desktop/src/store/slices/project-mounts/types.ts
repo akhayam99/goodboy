@@ -55,6 +55,13 @@ export type SwitchMountInput = {
   readonly requestId?: string;
 };
 
+export type RenameMountBranchInput = {
+  readonly sessionId: SessionId;
+  readonly mountId: MountId;
+  readonly from: string;
+  readonly to: string;
+};
+
 export type AttachMountInput = {
   readonly sessionId: SessionId;
   readonly mountId: MountId;

@@ -25,12 +25,12 @@ name is never refused. A stored `rewriter` row reads as git (`autoJobOf`).
 
 Four permission sets, held by the app on every provider:
 
-| Set       | A job holds                                                              | Marked actions                                       |
-| --------- | ------------------------------------------------------------------------ | ---------------------------------------------------- |
-| `read`    | Read, search, read commands, run checks                                  | none                                                 |
-| `text`    | The same, plus the text the app publishes                                | pull request title and body, comment, reply, resolve |
-| `write`   | `read` plus edit, commit; a push goes through the publish path           | none                                                 |
-| `history` | `read` plus history and branch commands, run by the job in its own shell | retarget, close, remote branch delete                |
+| Set       | A job holds                                                              | Marked actions                                                  |
+| --------- | ------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `read`    | Read, search, read commands, run checks                                  | none                                                            |
+| `text`    | The same, plus the text the app publishes                                | pull request title and body, comment, reply, resolve            |
+| `write`   | `read` plus edit, commit; a push goes through the publish path           | none                                                            |
+| `history` | `read` plus history and branch commands, run by the job in its own shell | retarget, close, remote branch delete, branch rename, area drop |
 
 | Job                           | Set       | Tier     |
 | ----------------------------- | --------- | -------- |
@@ -174,8 +174,8 @@ that has one).
 - The push and pull request rows can hold it ([publish.md](publish.md)).
 
 A marked action runs only when the job's row holds it (`canJobEmitMarker`, read
-by `scribeHostActionsOf`): a retarget, close or delete written by a scribe, or a
-comment written by git, is not run.
+by `scribeHostActionsOf`): a retarget, close, delete, rename or drop written by a
+scribe, or a comment written by git, is not run.
 
 ## Git
 
@@ -192,9 +192,10 @@ with the backup and the confirmation of a force push
 ([pushing.md](pushing.md#a-force-push)), and a raw `git push` stays denied.
 `rewriter` is an alias: a task named for it starts as git.
 
-It writes three marked host actions, and Goodboy performs them through the
-mount's host with the workspace credential (GitHub first; GitLab and Bitbucket
-report them as unsupported). A scribe's marked actions and the Git job's are
+It writes five marked actions. Three go through the mount's host with the
+workspace credential (GitHub first; GitLab and Bitbucket report them as
+unsupported). Two are local, `<<branch-rename>>` and `<<area-drop>>`, and run on
+any host. A scribe's marked actions and the Git job's are
 separate: each job runs only its own.
 
 The Git job runs only on Claude, the one CLI whose shell can be limited to git
@@ -219,6 +220,24 @@ there too.
   can't be undone. Allow claims the ask first and deletes after it, so a Stop that
   lands before deletes nothing, and a failure puts the ask back, so it can be
   retried.
+
+- `<<branch-rename from="old-name" to="new-name">><</branch-rename>>` renames a
+  local branch through `branch_rename_checked` (`git branch -m`, refused when the
+  old name is missing or the new one is taken), also while a worktree holds it.
+  The mount that holds the branch keeps it: the app finds it by the stored name
+  or by the branch its folder is on, writes the new name and keeps the branch
+  origin. The pull request link and the remote copy are not renamed. It reports
+  one line, `Renamed the branch a to b in <area>`.
+- `<<area-drop mount="m1">><</area-drop>>` takes a mount id or an area name. It
+  unmounts the area, removes its folder (the folder must go, a kept folder fails
+  the action) and deletes its run branch, only when the app created that branch
+  and its remote copy is absent. A branch that is pushed, adopted or was not
+  created by the app stays, and the line says so. A second drop reports
+  `already`. It reports one line, `Dropped <area>: ...`.
+
+Every turn the Lead reads each mount's branch from its folder, so after a rename
+made by an action or outside the app, MOUNTS, the targets and the facts show the
+name the folder is on now. A detached head or a failed read keeps the stored name.
 
 A branch name is checked (`isHostBranchName`) in the marker, in the host call and
 in the `gh` allowlist (`api-pull-base`, `api-branch-delete`), so a hostile name
