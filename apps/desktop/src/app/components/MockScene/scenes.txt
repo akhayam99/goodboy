@@ -93,6 +93,12 @@ ask-pane-runs-light
 ask-pane-streaming
 ask-pane-streaming-light
 ask-reset
+assistant-answer
+assistant-choice
+assistant-confirm
+assistant-empty
+assistant-failed
+assistant-working
 attn-noise
 attn-noise-seen
 auto-asks-you
@@ -962,6 +968,7 @@ voice-history
 voice-idle
 voice-language
 voice-listening
+voice-listening-glyphs
 voice-running
 voice-topics
 voice-topics-light
