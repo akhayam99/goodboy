@@ -539,7 +539,8 @@ turn already carries `GOODBOY_WORKSPACE_ID`, `GOODBOY_SESSION_ID`,
   (`attachable_source`).
   The answer asks for a new turn: the current one stops, and Goodboy queues
   one continuation turn bound to the new mount, told that uncommitted source
-  files are absent so it cherry-picks what it needs.
+  files are absent so it cherry-picks what it needs. A Lead child with no open
+  attempt gets none, and a Lead run refuses the fork itself.
 - **Switch moves one line of work.** The mount keeps its id and path, and
   request links on the previous branch stay as history. `mount activate`
   changes only the mount the next turn uses; a running or queued git or

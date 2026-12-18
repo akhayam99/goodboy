@@ -49,6 +49,7 @@ import type {
 } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { recordNudgeShown } from '../nudges/recordNudgeShown';
+import { isLeadChild } from './isLeadChild';
 import { isQuestionTurn } from './childTurn/isQuestionTurn';
 import { leadRunOf } from './leadNotes/leadRunOf';
 import { leadUpsertsOf } from './leadNotes/leadUpsertsOf';
@@ -950,6 +951,12 @@ export const captureMaterializeRequestsFromTurn = async ({
       at: new Date().toISOString() as IsoDateTime,
     });
   };
+  if (await isLeadChild({ agentId })) {
+    note(
+      'materialize refused: a Lead child cannot add projects. The Lead mounts the area it names in the delegate block. Close and say in one line which project the work needs, then the Lead delegates again naming that area.',
+    );
+    return;
+  }
   const decisionNote = (message: string) => {
     get().appendTurnEvent(agentId, sessionId, {
       kind: 'decision_note',

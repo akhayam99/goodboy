@@ -1,5 +1,5 @@
 import type { UnlistenFn } from '@tauri-apps/api/event';
-import { listMountPullRequestLinks } from '@goodboy/db';
+import { listAutoTreesOfSession, listMountPullRequestLinks } from '@goodboy/db';
 import { formatError } from '@goodboy/ui';
 import type {
   MountId,
@@ -201,8 +201,18 @@ const satisfiesBranch = ({
   branch.endsWith(`/${requested}`) ||
   branch.endsWith(`/${requested.replace(/\/+/g, '-')}`);
 
+const LEAD_FORK_REFUSAL =
+  'A Lead run does not fork: the Lead mounts one folder per area before the job starts. Work in the mount you have, or close and say which area the work needs.';
+
 const forkFrom = async ({ request }: InspectParams): Promise<MountBridgeOutcome> => {
   const get = useAppStore.getState;
+  const trees = await listAutoTreesOfSession({
+    db: tauriDatabase,
+    sessionId: request.sessionId,
+  }).catch(() => []);
+  if (trees.length > 0) {
+    return { ok: false, error: LEAD_FORK_REFUSAL, code: 'mount_unavailable' };
+  }
   const source = await loadedMount(request);
   if (source === undefined) {
     return { ok: false, error: 'the source mount is not loaded', code: 'mount_unavailable' };

@@ -288,6 +288,21 @@ describe('parsing the spec of an agent delegate call', () => {
     expect(child?.mount).toBe('mount-harborline');
   });
 
+  it('reads the area a block names, ahead of the mount alias', () => {
+    const outcome = parseDelegateSpec({
+      text: spec([
+        {
+          role: 'implementer',
+          task: 'cap the retries',
+          reason: 'why',
+          area: 'payments-api',
+          mount: 'mount-harborline',
+        },
+      ]),
+    });
+    expect(outcome.kind === 'ok' && outcome.children[0]?.mount).toBe('payments-api');
+  });
+
   it('changes the hash when any field changes', () => {
     const base = { role: 'scout', task: 'look', reason: 'why' };
     const one = parseDelegateSpec({ text: spec([base]) });

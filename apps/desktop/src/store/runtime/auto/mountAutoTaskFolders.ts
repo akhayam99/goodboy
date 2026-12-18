@@ -40,7 +40,7 @@ export const mountAutoTaskFolders = async ({ get, params }: Params): Promise<Tas
     projects,
     pinnedProjectIds: [],
     linkedProjectIds,
-    text,
+    text: requested === null ? text : `\`${requested}\` ${text}`,
     reason: 'a run changes files here',
     agentId: null,
     turnRunId: null,
