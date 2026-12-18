@@ -364,6 +364,7 @@ export {
   type ChecksNotRunReason,
   type ResultCheck,
   type ResultChecksRun,
+  type ResultSetAside,
   type ResultQuestion,
   type ResultRemote,
 } from './result';
@@ -582,6 +583,16 @@ export {
   type AutoMarkerKind,
   type AutoPermissionSet,
 } from './jobs';
+export { FILE_KINDS, kindOf, type FileKind } from './fileKind';
+export {
+  JOB_KINDS,
+  OWNER_JOBS,
+  scopeActionOf,
+  scopeVerdictOf,
+  type OutsidePath,
+  type ScopeAction,
+  type ScopeVerdict,
+} from './jobScope';
 export {
   AUTO_DEPENDENCIES_RULE,
   jobBriefOf,

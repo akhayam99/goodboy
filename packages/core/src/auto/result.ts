@@ -9,6 +9,8 @@ import { checksTextOf } from './checks';
 import { publishTextOf, type ResultPublish } from './publish';
 import { STEP_OUTPUT_EXCERPT_CHARS } from '../summarizer/step-output';
 import { isAutoWriterRole, type AutoDelegationRole } from './roles';
+import type { AutoJobName } from './jobs';
+import type { OutsidePath } from './jobScope';
 
 export const DELEGATION_RESULT_SCHEMA_VERSION = 1;
 export const DELEGATION_SUMMARY_CHARS = STEP_OUTPUT_EXCERPT_CHARS;
@@ -66,6 +68,13 @@ export type ResultCheck = Readonly<{
 export type ChecksNotRunReason =
   'none_ticked' | 'check_missing' | 'timed_out' | 'tree_moved' | 'tree_dirty' | 'not_available';
 
+export type ResultSetAside = Readonly<{
+  paths: ReadonlyArray<OutsidePath>;
+  isRestored: boolean;
+  patch: string | null;
+  handover: Readonly<{ jobs: ReadonlyArray<AutoJobName>; note: string }>;
+}>;
+
 export type ResultChecksRun = Readonly<{
   verdict: 'green' | 'red' | 'not_checked';
   reason: ChecksNotRunReason | null;
@@ -100,6 +109,7 @@ export type DelegationResultV1 = Readonly<{
     checksRun?: ResultChecksRun;
     publish?: ResultPublish;
     deniedCalls?: ReadonlyArray<string>;
+    setAside?: ResultSetAside;
   }>;
   artifacts: ReadonlyArray<ResultArtifact>;
   artifactPersistence: 'ok' | 'failed' | 'not_written' | 'not_applicable';
@@ -235,6 +245,7 @@ export type BuildResultParams = Readonly<{
   openQuestions: ReadonlyArray<ResultQuestion>;
   costUsd: number | null;
   deniedCalls?: ReadonlyArray<string>;
+  setAside?: ResultSetAside | null;
 }>;
 
 type TotalsParams = {
@@ -298,6 +309,8 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
         params.checksRun !== null && { checksRun: params.checksRun }),
       ...(params.publish !== undefined && params.publish !== null && { publish: params.publish }),
       ...(deniedCalls.length > 0 && { deniedCalls }),
+      ...(params.setAside !== undefined &&
+        params.setAside !== null && { setAside: params.setAside }),
     },
     artifacts: params.artifacts,
     artifactPersistence: params.artifactPersistence,
@@ -448,6 +461,18 @@ const deliveredNoteLineOf = ({ needs }: NoteParams): string => {
   return `  it delivered its artifact with a note on what it could not do: the artifact is the result, not a failure. Use it, and send only the gap to ${to}, never this role again with the same task`;
 };
 
+type SetAsideLineParams = {
+  readonly setAside: ResultSetAside;
+};
+
+const setAsideLineOf = ({ setAside }: SetAsideLineParams): string => {
+  const paths = setAside.paths.map((file) => `${file.path} (${file.kind})`).join(', ');
+  const fate = setAside.isRestored
+    ? 'the app put them back and kept the patch'
+    : 'the app left them in the tree and kept the patch';
+  return `  it changed ${setAside.paths.length} file${setAside.paths.length === 1 ? '' : 's'} outside its job: ${paths}. ${fate}. ${setAside.handover.note}`;
+};
+
 const COMMIT_CLAIM = /\bcommit(?:ted|s)?\b/i;
 
 const NO_FILES_FOR_COMMIT_LINE =
@@ -496,6 +521,10 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
   }
   if (result.reason === 'command_denied' && deniedCalls.length > 0) {
     lines.push(deniedLineOf({ deniedCalls }));
+  }
+  const setAside = result.verified.setAside;
+  if (setAside !== undefined) {
+    lines.push(setAsideLineOf({ setAside }));
   }
   if (result.declared.completion === 'none') {
     lines.push('  it did not close its work with the closing line');

@@ -8,7 +8,8 @@
 
 A writer's verified facts live in `result_json.verified`. A read-only role gets
 no committed diff, no checks and no `remote`; its changed files are
-`unattributed`, and any change is the `role_read_only_violation`.
+`unattributed`. A change outside the job is never a failure: see
+[Outside the job](#outside-the-job).
 
 ## Changed files
 
@@ -22,13 +23,31 @@ both sides of a rename).
 - The diff compares trees, so history rewritten to the same tree lists nothing. A
   head that did not move skips the read.
 - An unreadable diff falls back to the status files with `isComplete` false.
-- A read-only role's change is still the `role_read_only_violation`.
+- A read-only role's change is noted, not failed ([Outside the job](#outside-the-job)).
 - The list is capped at 50 files; the backstop reads the whole list
   ([launch-guard.md](launch-guard.md#at-the-end-of-an-attempt)).
 - `verified.changedLines` is the number of added and removed lines of the same
   committed diff (`changedLinesOfPatch`). Only a writer gets it, and it is left out
   when the diff cannot be read. The Reviewer floor sums it
   ([roles.md](roles.md#reviewer-floor)).
+
+## Outside the job
+
+After each attempt the app sorts the changed paths by file kind (`kindOf`: code,
+tests, docs, config, history) and compares them with the kinds the job may touch
+(`JOB_KINDS`, `scopeVerdictOf`). It reads paths only, never the task text. Paths
+outside the job are not a failure:
+
+- For a job of the `write` set, `worktree_set_aside_paths` saves their change as
+  a patch, puts them back to the launch head (a restore commit when they were
+  committed) and the checks run on what stays. The outcome is unchanged.
+- For a read job or a scribe, the files stay where they are, because the folder
+  may be shared with a writer: the result notes them.
+- A `git` job is not checked here.
+- `verified.setAside` keeps the paths with their kind and owner job, the patch
+  and a handover naming the jobs that own the paths. The Lead reads it as one
+  line ("it changed 1 file outside its job"). If the restore fails, the files stay
+  and the note says why.
 
 ## Checks
 

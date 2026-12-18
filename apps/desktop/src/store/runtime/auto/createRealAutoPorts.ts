@@ -34,6 +34,7 @@ import type {
   StartChildTurnParams,
 } from './ports';
 import { listAutoChecks } from './listAutoChecks';
+import { setAsidePathsOf } from './setAsidePathsOf';
 import { applyLeadEditPortOf } from './edit/applyLeadEditPortOf';
 import { attachAutoMount } from './mount/attachAutoMount';
 import { mountAutoProject } from './mount/mountAutoProject';
@@ -310,6 +311,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     readCommittedFiles: async (params) =>
       pathsOfPatch({ patch: await deps.worktreeDiffRange(params) }),
     readCommittedPatch: deps.worktreeDiffRange,
+    setAsidePaths: setAsidePathsOf,
     readHostChanges: readHostChanges({
       readers: {
         baseBranchOf,
