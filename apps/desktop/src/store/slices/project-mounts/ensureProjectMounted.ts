@@ -66,6 +66,7 @@ export const ensureProjectMounted = (set: SetFn, get: GetFn) => {
     branch,
     dirName,
     restore,
+    isReadyForAgent,
   }: EnsureProjectMountedInput): Promise<EnsureProjectMountedResult> => {
     const trimmedReason = reason.trim();
     if (trimmedReason === '') {
@@ -164,6 +165,7 @@ export const ensureProjectMounted = (set: SetFn, get: GetFn) => {
           ...(branch === undefined ? {} : { branch }),
           ...(dirName === undefined ? {} : { dirName }),
           ...(restore === undefined ? {} : { restore }),
+          ...(isReadyForAgent === true ? { isReadyForAgent } : {}),
         });
       },
     });

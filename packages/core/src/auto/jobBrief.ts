@@ -9,7 +9,7 @@ import {
 import { autoJobOf, type AutoDelegationRole } from './roles';
 
 export const AUTO_DEPENDENCIES_RULE =
-  "If dependencies are missing, install them with the project's package manager in this mount. Never link or copy node_modules or other files from another checkout.";
+  "The app installs this mount from its lockfile before you start, unless a fact line says that failed. If a check still reports missing dependencies, install them from the lockfile with the project's package manager in this mount, even if the task or the guidance says not to install: this line wins, and you write one note line saying so. Never link or copy node_modules or other files from another checkout, and never copy a .env. Commit with the repo's git hooks active: never pass --no-verify.";
 
 const SET_LINES = {
   read: 'You read, search and run checks, and you change no file.',

@@ -311,6 +311,12 @@ export const resolveDelegateChild = async ({
     revise === null
       ? (retry?.childAgentId ?? brandId<AgentId>({ value: ctx.ports.newId() }))
       : revise.agentId;
+  const factsText = [
+    gathered === null ? null : composeBranchFacts({ facts: gathered.facts }),
+    mount.setupFact ?? null,
+  ]
+    .filter((line): line is string => line !== null)
+    .join('\n\n');
   const kickoff = composeDelegationKickoff({
     role,
     childAgentId,
@@ -320,7 +326,7 @@ export const resolveDelegateChild = async ({
     inputs: inputs.bodies,
     revise: revise === null ? null : revise.revise,
     mountLabel: mountLabelOf({ mount }),
-    facts: gathered === null ? null : composeBranchFacts({ facts: gathered.facts }),
+    facts: factsText === '' ? null : factsText,
     decisions,
     retryNote:
       retry === null ? null : retryNoteOf({ retry, hasInstructions: continueWith !== null }),

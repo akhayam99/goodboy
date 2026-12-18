@@ -1,4 +1,5 @@
 import { prepareNewWorktree } from './prepareNewWorktree';
+import { runMountSetup } from './prepareNewWorktree/runMountSetup';
 import {
   insertSessionWorktree,
   updateSessionWorktreeRepoSlug,
@@ -84,6 +85,7 @@ type Params = {
   readonly branch?: string;
   readonly dirName?: string;
   readonly restore?: MountRestoreTarget;
+  readonly isReadyForAgent?: boolean;
 };
 
 const FOLDER_IN_PLACE_REFUSAL =
@@ -102,6 +104,7 @@ export const createProjectMount = async ({
   branch: plannedBranch,
   dirName: plannedDirName,
   restore,
+  isReadyForAgent = false,
 }: Params): Promise<SessionProjectMount> =>
   withRepositoryAndMountLock({
     repoRoot: project.rootPath,
@@ -252,14 +255,23 @@ export const createProjectMount = async ({
         ...mountViewPatch({ state, sessionId, mount }),
       }));
       if (existingWorktreePath === undefined) {
-        void prepareNewWorktree({
+        const preparing = prepareNewWorktree({
           saveSetting: get().saveSetting,
           reportError: get().reportError,
           sessionId,
           mountId,
           project,
           created,
+          ...(isReadyForAgent ? { runSetup: runMountSetup({ get, sessionId, mountId }) } : {}),
         });
+        if (isReadyForAgent) {
+          const fact = await preparing;
+          if (fact !== null) {
+            set((state) => ({
+              mountSetupFacts: { ...state.mountSetupFacts, [mountId]: fact },
+            }));
+          }
+        }
       }
       void stampRepoSlug({
         sessionId,

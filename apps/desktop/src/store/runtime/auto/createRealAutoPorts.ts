@@ -107,9 +107,11 @@ export type RealAutoPortsDeps = Readonly<{
 type PickableOfParams = {
   readonly view: SessionMountView;
   readonly diskBranch: string | null;
+  readonly setupFact: string | null;
 };
 
-const pickableOf = ({ view, diskBranch }: PickableOfParams): PickableMount => ({
+const pickableOf = ({ view, diskBranch, setupFact }: PickableOfParams): PickableMount => ({
+  setupFact,
   id: view.id,
   mountName: view.mountName,
   branch: diskBranch ?? view.branch,
@@ -302,6 +304,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
           pickableOf({
             view,
             diskBranch: await diskBranchOf({ view, readStatus: deps.worktreeStatus }),
+            setupFact: deps.getState().mountSetupFacts[view.id] ?? null,
           }),
         ),
       ),

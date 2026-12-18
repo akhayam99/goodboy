@@ -111,7 +111,6 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   {
     id: 'deps-missing',
     title: 'an implementer installs from the lockfile, runs checks and commits: no command_denied',
-    expectedToFailUntil: 'v4-n0+n7',
     run: leadEvalDepsMissingProbe,
   },
   {

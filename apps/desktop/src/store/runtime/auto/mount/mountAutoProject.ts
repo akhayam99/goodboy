@@ -66,6 +66,7 @@ export const mountAutoProject = async ({ get, params }: Params): Promise<MountPr
       sessionId,
       projectId: project.id,
       reason,
+      isReadyForAgent: true,
       ...(branch === null ? {} : { branch }),
     });
   } catch (error) {

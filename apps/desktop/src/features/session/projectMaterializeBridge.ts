@@ -80,6 +80,7 @@ export const executeMaterializeRequest = async ({
           sessionId,
           projectId,
           reason,
+          isReadyForAgent: true,
         });
         if (outcome.status === 'in-place') {
           if (!holdsFolderCapture({ sessionId, folderPath: project.rootPath })) {
