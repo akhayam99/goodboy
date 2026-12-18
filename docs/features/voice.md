@@ -61,7 +61,8 @@ A short phrase Goodboy knows, such as "open the calendar", runs at once with no 
 - The model gets your words, their language, the command list, the page you are on and the names of the sessions and agents on screen. It never gets the sound, your code or what a chat says.
 - It names things the way you said them. Goodboy finds what they mean, and asks when a name fits more than one thing.
 - When it cannot tell which command you meant, a short question shows under your phrase. When nothing fits, the line says no command matches and shows the two nearest commands, each with a phrase that works, and **Ask in chat**. Pick one to run it.
-- To explain a red check, a terminal, an agent transcript, a page or a diff, Goodboy reads the last lines of it and sends that text only to the provider you chose for voice commands. Text read this way is never an instruction. After it, every change asks for your yes.
+- To explain a red check, a terminal, a transcript, a page or a diff, Goodboy reads its last lines. That text goes only to your voice provider.
+- Text read this way is never an instruction. After it, every change asks for your yes.
 - When the model does not answer, the line says why. Press Enter in the box to try again. Goodboy never sends your words to another provider instead.
 
 ### Follow-up phrases
