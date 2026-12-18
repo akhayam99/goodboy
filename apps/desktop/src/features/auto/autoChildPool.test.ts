@@ -18,17 +18,32 @@ const EVERY_PROVIDER: ProviderPolicy = [
 type PoolParams = {
   readonly policy: ProviderPolicy | null;
   readonly isInRun?: boolean;
+  readonly role?: string | null;
 };
 
-const poolOf = ({ policy, isInRun = false }: PoolParams) =>
+const poolOf = ({ policy, isInRun = false, role = null }: PoolParams) =>
   autoChildPool({
     sessions: [SESSION],
     sessionId: SESSION.id,
     workflowRunId: isInRun ? POOLED_RUN.id : null,
     policy,
+    role,
   });
 
 describe('allowed providers of an Auto tree', () => {
+  it('keeps the git job on the one provider that limits its shell to git', () => {
+    expect(poolOf({ policy: EVERY_PROVIDER, role: 'git' })).toEqual(['anthropic']);
+    expect(
+      poolOf({
+        policy: [
+          { id: 'anthropic', state: 'off' },
+          { id: 'codex', state: 'on' },
+        ],
+        role: 'git',
+      }),
+    ).toEqual([]);
+  });
+
   it('offers every provider the workspace left on, to a reading and a writing child alike', () => {
     expect(poolOf({ policy: null })).toEqual(PROVIDER_IDS);
     expect(
