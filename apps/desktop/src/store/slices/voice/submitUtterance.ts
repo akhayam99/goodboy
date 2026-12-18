@@ -7,14 +7,21 @@ import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
 import { voiceContextOf } from '../../../features/voice/thread/voiceContextOf';
 import { patchHeard } from './patchHeard';
-import type { CoordinateParams, GetFn, SetFn, SubmitUtteranceParams, SubmitVerdict } from './types';
+import type {
+  CoordinateParams,
+  GetFn,
+  LoopParams,
+  SetFn,
+  SubmitUtteranceParams,
+  SubmitVerdict,
+} from './types';
 import type { UtteranceRoute } from './utteranceRoute';
 import { writeHistory } from './writeHistory';
 
 type Deps = {
   readonly set: SetFn;
   readonly get: GetFn;
-  readonly coordinate: (params: CoordinateParams) => Promise<UtteranceRoute>;
+  readonly coordinate: (params: LoopParams) => Promise<UtteranceRoute>;
 };
 
 type UnplannedParams = {
@@ -113,9 +120,27 @@ export const submitUtterance =
       text: said,
       language,
       ports,
-      coordinate,
+      coordinate: ({
+        text: heardText,
+        language: heardIn,
+        ports: heardPorts,
+        context,
+      }: CoordinateParams) =>
+        coordinate({
+          text: heardText,
+          language: heardIn,
+          ports: heardPorts,
+          ...(context === undefined ? {} : { context }),
+          heardId,
+          source,
+          workspaceId,
+          focus: live?.focus ?? [],
+        }),
       ...(live === null ? {} : { context: voiceContextOf({ thread: live }), focus: live.focus }),
     });
+    if (route.kind === 'looped') {
+      return 'planned';
+    }
     if (route.kind === 'stale' || get().voiceHeard?.id !== heardId) {
       return 'empty';
     }

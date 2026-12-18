@@ -28,6 +28,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import type { PullRequestRef } from '../../../commands/resolvedArgs';
+import { VOICE_SETTINGS } from '../../../commands/map/voiceSettings';
 import { handleTableOf } from '../handleTableOf';
 import { lookBoard } from './lookBoard';
 import { lookCalendar } from './lookCalendar';
@@ -377,9 +378,24 @@ describe('look.calendar', () => {
 });
 
 describe('look.settings', () => {
-  it('gives the value and the choices of the theme', () => {
-    expect(lookSettings({ theme: 'dark' })).toEqual({
-      settings: [{ name: 'theme', value: 'dark', choices: ['light', 'dark', 'system'] }],
+  it('gives the value and the choices of the theme and of every setting the voice can set', () => {
+    const state = store.getState();
+    const { settings } = lookSettings({
+      theme: 'dark',
+      state,
+      workspaceId: state.currentWorkspaceId,
     });
+    expect(settings[0]).toEqual({
+      name: 'theme',
+      value: 'dark',
+      choices: ['light', 'dark', 'system'],
+    });
+    expect(settings.map((setting) => setting.name)).toEqual([
+      'theme',
+      ...VOICE_SETTINGS.map((setting) => setting.key),
+    ]);
+    for (const setting of settings.slice(1)) {
+      expect(setting.choices).toContain(setting.value);
+    }
   });
 });

@@ -1,11 +1,19 @@
+import type { HandleTable } from '@goodboy/core/voice';
 import type { VoiceFocusRef, WorkspaceId } from '@goodboy/types';
+import type { ResolvedValue } from '../../../features/commands/resolvedArgs';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
+
+type SettledParams = {
+  readonly planId: string;
+};
 
 export type PlanRun = {
   readonly ports: VoicePorts;
   readonly isCurrent: () => boolean;
   readonly focus: ReadonlyArray<VoiceFocusRef>;
   readonly workspaceId: WorkspaceId | null;
+  readonly handles?: HandleTable<ResolvedValue>;
+  readonly onSettled?: (params: SettledParams) => Promise<void>;
 };
 
 type PlanParams = {

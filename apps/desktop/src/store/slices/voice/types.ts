@@ -33,6 +33,13 @@ export type CoordinateParams = {
   readonly context?: VoiceContext;
 };
 
+export type LoopParams = CoordinateParams & {
+  readonly heardId: string;
+  readonly source: VoiceHistorySource;
+  readonly focus: ReadonlyArray<VoiceFocusRef>;
+  readonly workspaceId: WorkspaceId | null;
+};
+
 export type VoiceThreadTargetParams = {
   readonly workspaceId: WorkspaceId;
 };

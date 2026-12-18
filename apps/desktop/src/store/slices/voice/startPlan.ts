@@ -1,10 +1,13 @@
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { CONTROL_ONLY } from '../../../features/commands/controlOnly';
+import { LOOP_KEY } from './loopKey';
 import { PLAN_KEY } from './planKey';
+import type { LoopRuns } from './loopRuns';
 import { refusePlan } from './refusePlan';
 import type { PlanPorts } from './planPorts';
 import { runVoicePlan } from './runVoicePlan';
 import { seedPlan } from './seedPlan';
+import { stopLoop } from './stopLoop';
 import { syncPlanHistory } from './syncPlanHistory';
 import type { GetFn, SetFn, StartPlanParams } from './types';
 
@@ -13,10 +16,11 @@ type Deps = {
   readonly get: GetFn;
   readonly latest: LatestOnly;
   readonly planPorts: PlanPorts;
+  readonly runs: LoopRuns;
 };
 
 export const startPlan =
-  ({ set, get, latest, planPorts }: Deps) =>
+  ({ set, get, latest, planPorts, runs }: Deps) =>
   async ({
     utterance,
     language = null,
@@ -26,6 +30,9 @@ export const startPlan =
     focus = [],
     workspaceId = null,
   }: StartPlanParams): Promise<string> => {
+    runs.abort();
+    latest.cancel({ key: LOOP_KEY });
+    stopLoop({ set, get, text: 'Replaced by a newer phrase.' });
     const planId = crypto.randomUUID();
     const claim = latest.claim({ key: PLAN_KEY });
     const run = { ports, isCurrent: claim.isCurrent, focus, workspaceId };

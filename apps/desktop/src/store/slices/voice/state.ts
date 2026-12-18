@@ -6,6 +6,7 @@ import type {
 } from '@goodboy/types';
 import type { NearCommand } from '../../../features/commands/nearCommand';
 import type { Plan } from '../../../features/commands/plan';
+import type { VoiceLoop } from '../../../features/voice/loop/voiceLoopTypes';
 
 export type VoiceMic = 'ready' | 'listening' | 'working' | 'blocked' | 'downloading';
 
@@ -72,6 +73,7 @@ export type VoiceState = {
   readonly voiceThread: VoiceThreadRecord | null;
   readonly voiceTopics: ReadonlyArray<VoiceThreadRecord>;
   readonly voiceConfirmWait: VoiceConfirmWait | null;
+  readonly voiceLoop: VoiceLoop | null;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -86,4 +88,5 @@ export const voiceInitialState: VoiceState = {
   voiceThread: null,
   voiceTopics: [],
   voiceConfirmWait: null,
+  voiceLoop: null,
 };

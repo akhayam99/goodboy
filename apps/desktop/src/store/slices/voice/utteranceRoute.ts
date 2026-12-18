@@ -10,4 +10,5 @@ export type UtteranceRoute =
   | { readonly kind: 'notUnderstood' }
   | { readonly kind: 'failed'; readonly reason: string }
   | { readonly kind: 'unloaded' }
+  | { readonly kind: 'looped' }
   | { readonly kind: 'stale' };

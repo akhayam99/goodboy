@@ -202,7 +202,9 @@ each in `features/voice/tools/look/`: `lookScreen`, `lookSessions`,
 number is computed once. A list holds at most 12 rows. A store with nothing in
 it reads as an empty list, never as an error. The screen reader gets the focused
 field kind from its caller, and the settings reader gets the theme from its
-caller, because neither lives in the store.
+caller, because neither lives in the store. The settings reader also lists
+every entry of `VOICE_SETTINGS`, the registry `setting.set` writes, so the model
+sees the current value of each setting it can change from one source.
 
 A look result holds named fields, words and handles. It never holds an id. An
 object is named by a **handle** (`s1` for a session, `pr1` for a pull request,
@@ -214,6 +216,45 @@ through `ResolveRequest.handles` to the id or pull request ref the table holds,
 and fails the step on a handle that is unknown, of another kind than the arg,
 or given to a text arg. `parseVoiceAnswer` still rejects anything that looks
 like an id (`looksLikeId`), and a handle must match the short handle shape.
+
+## Loop
+
+A phrase the fast lane cannot place runs a loop of rounds in
+`store/slices/voice/runVoiceLoop.ts`. One phrase gets at most 4 rounds and 8
+tool calls (`VOICE_LOOP_LIMITS`). A round is one model call through the
+`voice_coordinator` task, `runHelperTask` with `isPinned` and `runAuxOneShot`,
+so one provider answers the whole phrase.
+
+`buildVoiceTurn` writes the round prompt. Its size does not grow with the
+thread: the topic summary, the last 6 turns, the focus refs, the screen, the
+open watches, the open confirm and the results of this phrase only.
+`parseVoiceTurn` reads the answer, `{ "calls": [...], "final": true }`. A round
+holds look calls and do calls, or one `ask`, or one `say`. It refuses an id, an
+unknown tool, a look call that names an object in words and a ninth call. A
+look tool takes handles only. The old `{ "steps": [...] }` shape still parses as
+final do calls. One invalid answer gets one retry with the reason.
+
+- **Looks** of a round all read one snapshot of the store. A look that fails
+  becomes a result line, never the end of the phrase. A read of untrusted text
+  sets `isTainted` on the loop.
+- **Dos** become steps of one plan, appended round after round, and run by
+  `runVoicePlan` with every gate. `onlyIf` on a step names an earlier step and
+  `ok` or `failed`. A step that waits on an outcome stays waiting after a
+  failure, and a condition that is not met writes Skipped with its reason.
+- **A confirm or a choice pauses the loop.** `runVoicePlan` calls
+  `PlanRun.onSettled` only when the plan has no step left to wait for, so a
+  yes through `confirmStep` resumes the loop from the paused round. `cancelPlan`
+  ends it with a `Cancelled.` line. `cancelVoiceLoop` does the same for Esc.
+- **One answer is kept.** A new phrase takes `LOOP_KEY` and `PLAN_KEY` and
+  cancels the model run of the older loop. A model answer that lands after the
+  heard phrase changed is dropped.
+- **Turn items** sit on `voiceLoop` for the UI: `read` (tool, label, one-line
+  conclusion, `isUntrusted`), `action` (the step index), `choice`, `answer`
+  (markdown, refs, `asOf`) and `end`. Reads have no number and no undo. The
+  history and the thread record one turn when the phrase ends.
+
+A failed step does not end the phrase: the next round sees `Failed: <reason>`.
+A retry of a step runs through the same plan and never runs a done step again.
 
 ## Under the hood
 

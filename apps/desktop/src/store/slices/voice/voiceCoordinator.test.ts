@@ -198,7 +198,7 @@ describe('the coordinator lane', () => {
     await say({ text: 'mark the webhook one again' });
 
     expect(prompts).toHaveLength(2);
-    expect(prompts[1]?.userMessage).toContain('session.nuke is not in the catalog');
+    expect(prompts[1]?.userMessage).toContain('session.nuke is not a tool');
     expect(kit.log).toEqual([`mark:${B.id}`]);
   });
 

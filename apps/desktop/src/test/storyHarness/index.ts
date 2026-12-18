@@ -22,6 +22,7 @@ export {
 } from './spies';
 export { resetStoryStore } from './resetStoryStore';
 export { resolveArgsDouble } from './resolveArgsDouble';
+export { scriptedVoiceModel } from './scriptedVoiceModel';
 export { voiceTestKit } from './voiceTestKit';
 export { githubOf, isoAt, northwindFixture } from './northwindFixture';
 export { storyDbStubs } from './dbStubs';
