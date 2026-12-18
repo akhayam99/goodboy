@@ -2,7 +2,7 @@
 import type { AutoDelegation } from '@goodboy/db';
 import { describe, expect, it } from 'vitest';
 import { aView } from '../../testing/autoViewFixtures';
-import { aStep } from '../../testing/traceFixtures';
+import { aLeadPlanRow, aStep } from '../../testing/traceFixtures';
 import { traceSegmentsOf } from './traceSegmentsOf';
 import { traceWaitsForOf } from './traceWaitsForOf';
 
@@ -34,5 +34,22 @@ describe('traceWaitsForOf', () => {
     const fixer = aStep({ key: 'b', step: '2', at: 2_000 });
     expect(lastWaitOf({ delegations: [failed, waiting] })).toBe('Waits for Implementer');
     expect(lastWaitOf({ delegations: [failed, fixer, waiting] })).toBeNull();
+  });
+
+  it('says a step with no agent starts after the step before it, never a bare Waiting', () => {
+    const steps = [
+      { id: '1', title: 'Find why answers are lost' },
+      { id: '2', title: 'Fix the API' },
+      { id: '3', title: 'Fix the client' },
+    ];
+    const all =
+      traceSegmentsOf({ view: aView({ artifacts: [aLeadPlanRow({ revision: 1, steps })] }) })[0]
+        ?.model.nodes ?? [];
+    const [first, , third] = all;
+    if (first === undefined || third === undefined) {
+      throw new Error('no trace');
+    }
+    expect(traceWaitsForOf({ node: first, all })).toBeNull();
+    expect(traceWaitsForOf({ node: third, all })).toBe('Starts after step 2');
   });
 });

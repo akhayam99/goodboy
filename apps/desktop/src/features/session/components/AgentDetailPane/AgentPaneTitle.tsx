@@ -11,9 +11,10 @@ type Props = {
   readonly agent: Agent;
   readonly brief: string | null;
   readonly isInline: boolean;
+  readonly isWrapping?: boolean;
 };
 
-export const AgentPaneTitle = ({ session, agent, brief, isInline }: Props) => {
+export const AgentPaneTitle = ({ session, agent, brief, isInline, isWrapping = false }: Props) => {
   const kindOverride = useAppStore((state) => state.agentKindOverride[agent.id] ?? null);
   const kind = classifyAgent({ agent, override: kindOverride });
   const isAutoRoot = kind === 'auto';
@@ -33,7 +34,13 @@ export const AgentPaneTitle = ({ session, agent, brief, isInline }: Props) => {
       {!isChipShown && isInline && !isAutoRoot ? (
         <AgentKindChip kind={kind} density="bare" />
       ) : null}
-      <AgentTitle agent={agent} sessionId={session.id} brief={brief} isInline={isInline} />
+      <AgentTitle
+        agent={agent}
+        sessionId={session.id}
+        brief={brief}
+        isInline={isInline}
+        isWrapping={isWrapping}
+      />
     </span>
   );
 };

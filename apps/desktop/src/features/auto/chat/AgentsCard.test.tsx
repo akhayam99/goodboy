@@ -200,6 +200,37 @@ describe('the agents card', () => {
     expect(rings).toEqual(['none', 'indeterminate']);
   });
 
+  it('never says Needs you in the head when every row is done', () => {
+    show({
+      delegations: [
+        specOf({ key: 'a', role: 'implementer', state: 'settled', outcome: 'blocked' }),
+        aDelegation({
+          key: 'b',
+          role: 'implementer',
+          state: 'settled',
+          outcome: 'completed',
+          settledAt: 2_000,
+          replaces: 'delegation-a',
+        }),
+      ],
+    });
+
+    expect(screen.queryByText('2 of 2 done')).not.toBeNull();
+    expect(screen.queryByText('Needs you')).toBeNull();
+  });
+
+  it('says Needs you in the head when a row still waits for you', () => {
+    show({
+      delegations: [
+        specOf({ key: 'a', role: 'implementer', state: 'settled', outcome: 'blocked' }),
+        specOf({ key: 'b', role: 'tester', state: 'settled', outcome: 'completed' }),
+      ],
+    });
+
+    expect(screen.queryByText('1 of 2 done')).not.toBeNull();
+    expect(screen.queryAllByText('Needs you').length).toBeGreaterThan(0);
+  });
+
   it('opens the agent from its row', () => {
     const onOpenChild = vi.fn();
     show({ delegations: runningOf({ count: 3 }), onOpenChild });

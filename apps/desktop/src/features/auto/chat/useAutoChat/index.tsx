@@ -25,7 +25,6 @@ import { useAutoTreeActions } from '../useAutoTreeActions';
 import type { RunGraphModel } from '../../graph/runGraphTypes';
 import { useRunGraph } from '../hooks/useRunGraph';
 import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
-import { scrollToTrace } from '../trace/scrollToTrace';
 import { SentWorkLine } from '../SentWorkLine';
 import { sentWorkOf } from '../sentWorkOf';
 import { dockPlanOf } from '../../dockPlanOf';
@@ -33,7 +32,6 @@ import { leadNotesNoticeOf } from '../leadNotesNoticeOf';
 import type { ConversationShow } from '../../../../shared/types/conversationStop';
 import { traceInsertionOf } from '../trace/traceInsertionOf';
 import { traceSegmentsOf } from '../trace/traceSegmentsOf';
-import { traceNowOf } from '../trace/traceNowOf';
 
 type Params = {
   readonly session: Session;
@@ -164,8 +162,6 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
     [insertions, liveRow],
   );
 
-  const now = traceNowOf({ segments });
-
   const summarizerRound = useAppStore((state) => state.summarizerRounds[session.id] ?? null);
   const dismissedGoal = useAppStore((state) => state.dismissedNewGoals[session.id] ?? null);
   const hasNotes = leadNotesNoticeOf({ round: summarizerRound, dismissedGoal }).isUpdated;
@@ -200,9 +196,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
           rootAgent: agent,
           isStopping: actions.isStopping,
           stop: () => void actions.stop({ view }),
-          now,
           extras,
-          showTrace: () => scrollToTrace({ segmentKey: now?.segmentKey ?? '' }),
         });
 
   const dock =

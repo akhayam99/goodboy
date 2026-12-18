@@ -1,33 +1,28 @@
-import { Fragment } from 'react';
-import { ICON_SIZE, useDropdown } from '@goodboy/ui';
-import { CircleDollarSign } from '@goodboy/ui/icons';
+import { FieldError } from '@goodboy/ui';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
 import type { AutoTreeId, Session } from '@goodboy/types';
+import { LimitAmountForm } from '../../../../shared/components/SettingChip/LimitAmountForm';
 import { undoable } from '../../../../shared/utils/undoable';
 import { useAppStore } from '../../../../store';
-import { ComposerSetting } from '../../../../shared/components/ComposerSurface/ComposerSetting';
-import { LimitAmountForm } from '../../../../shared/components/SettingChip/LimitAmountForm';
 import { useLimitAmountDraft } from '../../../../shared/hooks/useLimitAmountDraft';
 import { pausingSessionCapOf } from '../../../budget/pausingSessionCapOf';
-import { AUTO_LIMIT_COPY } from '../../autoLimitCopy';
 import { useAutoTreeLimit } from '../../useAutoTreeLimit';
-import { autoLimitOpenEvent } from '../autoLimitOpenEvent';
 import { autoLimitWordsOf } from '../autoLimitWordsOf';
-import { leadLimitFiguresOf } from '../leadLimitFiguresOf';
 import { sessionLimitFirstOf } from '../sessionLimitFirstOf';
 import { useAutoTreeCap } from '../useAutoTreeCap';
 
-type Props = {
+type Params = {
   readonly session: Session;
   readonly treeId: AutoTreeId;
   readonly facts: AutoBudgetFacts;
+  readonly isOpen: boolean;
 };
 
 type ApplyParams = {
   readonly usd: number | null;
 };
 
-export const LeadLimitSetting = ({ session, treeId, facts }: Props) => {
+export const LeadLimitForm = ({ session, treeId, facts, isOpen }: Params) => {
   const sessionId = session.id;
   const workspaceId = session.workspaceId;
   const workspaceName = useAppStore(
@@ -39,20 +34,7 @@ export const LeadLimitSetting = ({ session, treeId, facts }: Props) => {
   );
   const workspaceLimitUsd = useAutoTreeLimit({ workspaceId }).view.usd;
   const words = autoLimitWordsOf({ facts, sessionCapUsd, workspaceLimitUsd, workspaceName });
-  const label = AUTO_LIMIT_COPY.labelOf({ usd: facts.capUsd });
-  const name = words.source === '' ? label : `${label}, ${words.source}`;
-  const dropdown = useDropdown({
-    expectedHeight: 240,
-    expectedWidth: 320,
-    width: 'w-80',
-    openEvent: autoLimitOpenEvent({ treeId }),
-  });
   const save = useAutoTreeCap({ sessionId, treeId });
-  const turns = useAppStore(
-    (state) =>
-      (state.autoTreeViews[sessionId] ?? []).find((view) => view.tree.id === treeId)?.tree
-        .turnsUsed ?? 0,
-  );
   const capOf = (): number | null =>
     (useAppStore.getState().autoTreeViews[sessionId] ?? []).find((view) => view.tree.id === treeId)
       ?.budget?.capUsd ?? null;
@@ -85,38 +67,18 @@ export const LeadLimitSetting = ({ session, treeId, facts }: Props) => {
   const draft = useLimitAmountDraft({
     reportTo: { sessionId },
     currentUsd: facts.capUsd,
-    isOpen: dropdown.open,
+    isOpen,
     failureTitle: "Couldn't change the Lead limit",
     apply,
   });
 
   return (
-    <ComposerSetting
-      dropdown={dropdown}
-      name={name}
-      title="Spend and limit"
-      icon={<CircleDollarSign size={ICON_SIZE.row} aria-hidden />}
-      value={label}
-      isChanged={facts.capUsd !== workspaceLimitUsd}
-      tooltip={name}
-      foot={words.chain}
-      error={draft.error}
-    >
-      <div className="flex flex-col gap-3 p-3">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-meta tabular-nums">
-          {leadLimitFiguresOf({ facts, turns }).map((figure) => (
-            <Fragment key={figure.key}>
-              <dt className="text-muted-foreground">{figure.label}</dt>
-              <dd className="text-right text-foreground">{figure.value}</dd>
-            </Fragment>
-          ))}
-        </dl>
-        <LimitAmountForm
-          label="Limit for this Lead"
-          inputId={`auto-limit-${treeId}`}
-          draft={draft}
-        />
-      </div>
-    </ComposerSetting>
+    <>
+      <LimitAmountForm label="Change limit" inputId={`auto-limit-${treeId}`} draft={draft} />
+      {draft.error === null ? null : (
+        <FieldError id={`auto-limit-${treeId}-error`} error={draft.error} />
+      )}
+      <p className="text-meta text-faint-foreground">{words.chain}</p>
+    </>
   );
 };

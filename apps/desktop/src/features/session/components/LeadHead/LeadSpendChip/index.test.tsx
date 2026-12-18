@@ -11,7 +11,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type AutoTreeId, type WorkspaceId } from '@goodboy/types';
@@ -97,17 +97,16 @@ describe('the spend chip of the Lead head', () => {
     ).toEqual(['Lead$0.60 · 70%', 'Implementer$0.20', '2 more$0.05']);
   });
 
-  it('holds the raise control of the low budget card in place of Change the limit', () => {
+  it('holds the raise control of the low budget card and the one Change limit form', () => {
     const popover = show();
 
     within(popover).getByRole('button', { name: 'Raise budget by $5.00' });
     within(popover).getByRole('textbox', { name: 'New budget in dollars' });
+    within(popover).getByRole('form', { name: 'Change limit' });
     expect(within(popover).queryByRole('button', { name: 'Change the limit' })).toBeNull();
   });
 
-  it('keeps Change the limit for a Lead with no limit', () => {
-    const opened = vi.fn();
-    window.addEventListener(autoLimitOpenEvent({ treeId: TREE_ID }), opened);
+  it('holds the Change limit form for a Lead with no limit, without the raise control', () => {
     render(
       <LeadSpendChip
         session={SESSION}
@@ -118,10 +117,21 @@ describe('the spend chip of the Lead head', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Spent $0.85' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Change the limit' }));
+    const popover = screen.getByRole('dialog', { name: 'Spend' });
+    within(popover).getByRole('form', { name: 'Change limit' });
+    expect(within(popover).queryByRole('button', { name: /Raise budget/ })).toBeNull();
+  });
 
-    expect(opened).toHaveBeenCalledTimes(1);
+  it('opens from the limit event that the dock and the queue send', () => {
+    render(<LeadSpendChip session={SESSION} treeId={TREE_ID} facts={FACTS} figures={FIGURES} />);
     expect(screen.queryByRole('dialog', { name: 'Spend' })).toBeNull();
-    window.removeEventListener(autoLimitOpenEvent({ treeId: TREE_ID }), opened);
+
+    act(() => {
+      window.dispatchEvent(new Event(autoLimitOpenEvent({ treeId: TREE_ID })));
+    });
+
+    within(screen.getByRole('dialog', { name: 'Spend' })).getByRole('form', {
+      name: 'Change limit',
+    });
   });
 });

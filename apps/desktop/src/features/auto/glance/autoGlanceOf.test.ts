@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { AUTO_BLOCK_TEXT } from '@goodboy/core/auto';
 import type { AutoPhase } from '@goodboy/db';
 import { aDelegation, anArtifactRow, aPlanRow, aView } from '../testing/autoViewFixtures';
+import { traceHeadOf } from '../chat/trace/traceHeadOf';
+import { traceSegmentsOf } from '../chat/trace/traceSegmentsOf';
+import { aLeadPlanRow, aStep } from '../testing/traceFixtures';
 import { autoGlanceOf } from './autoGlanceOf';
 
 const glanceOf = (phase: AutoPhase) => autoGlanceOf({ view: aView({ phase }), rootTurn: null });
@@ -173,5 +176,35 @@ describe('autoGlanceOf', () => {
     });
 
     expect(glance.sentence).toBe('2 of 2 steps');
+  });
+
+  it('prints the same step count as the plan card head for one plan', () => {
+    const view = aView({
+      phase: 'finished',
+      artifacts: [
+        aLeadPlanRow({
+          revision: 1,
+          steps: [
+            { id: '1', title: 'Find why answers are lost' },
+            { id: '2', title: 'Fix the API' },
+            { id: '3', title: 'Fix the client' },
+          ],
+        }),
+      ],
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000, planRevision: 1 }),
+        aStep({ key: 'b', step: '2', at: 2_000, planRevision: 1 }),
+      ],
+    });
+    const plan = traceSegmentsOf({ view }).find((segment) => segment.model.isPlan);
+    if (plan === undefined) {
+      throw new Error('no plan trace');
+    }
+
+    const head = traceHeadOf({ trace: plan.model, isPlanStarted: true });
+    const glance = autoGlanceOf({ view, rootTurn: null });
+
+    expect(glance.sentence).toBe('2 of 3 steps');
+    expect(head.counts).toBe(`${glance.sentence} done`);
   });
 });

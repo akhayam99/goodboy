@@ -20,6 +20,7 @@ type Props = {
   readonly brief?: string | null;
   readonly heading?: string;
   readonly isInline?: boolean;
+  readonly isWrapping?: boolean;
 };
 
 export const AgentTitle = ({
@@ -28,6 +29,7 @@ export const AgentTitle = ({
   brief = null,
   heading,
   isInline = false,
+  isWrapping = false,
 }: Props) => {
   const [isBriefOpen, setIsBriefOpen] = useState(false);
   const renameAgent = useAppStore((state) => state.renameAgent);
@@ -103,7 +105,12 @@ export const AgentTitle = ({
   }
 
   return (
-    <TruncatedText className="min-w-0 truncate" onDoubleClick={rename.start}>
+    <TruncatedText
+      lines={isWrapping ? 2 : 1}
+      data-title-lines={isWrapping ? 2 : 1}
+      className="min-w-0"
+      onDoubleClick={rename.start}
+    >
       {displayName}
     </TruncatedText>
   );
