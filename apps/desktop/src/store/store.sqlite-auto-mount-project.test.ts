@@ -370,11 +370,11 @@ describe('mountAutoProject on the real store', () => {
         key: 'worktree.setup',
         value: SETUP,
       });
-      let finish: (() => void) | null = null;
+      const releases: Array<() => void> = [];
       const run = vi.fn(
         () =>
           new Promise<{ exitCode: number; stdout: string; stderr: string }>((resolve) => {
-            finish = () => resolve({ exitCode: 0, stdout: '', stderr: '' });
+            releases.push(() => resolve({ exitCode: 0, stdout: '', stderr: '' }));
           }),
       );
       useAppStore.setState({ runDiscoveredScript: run });
@@ -385,7 +385,7 @@ describe('mountAutoProject on the real store', () => {
         key: `repo:${ledger.rootPath}`,
         run: async () => 'free',
       });
-      finish?.();
+      releases.forEach((release) => release());
 
       expect(other).toBe('free');
       expect((await pending).kind).toBe('mounted');
