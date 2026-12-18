@@ -16,6 +16,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
+import { applyProviderHealthAction } from './applyProviderHealthAction';
 
 let useAppStore: StoryStore;
 
@@ -242,6 +243,26 @@ describe('markProviderFailure', () => {
     vi.setSystemTime(Date.now() + 130_000);
     await check();
 
+    expect(availabilityOf('cursor')?.state).toBe('available');
+  });
+
+  it('keeps a sign-in failure past its hold until the provider signs in again', async () => {
+    useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'authentication' });
+
+    vi.setSystemTime(Date.now() + 130_000);
+    await check();
+    expect(availabilityOf('cursor')?.state).toBe('signed-out');
+
+    vi.setSystemTime(Date.now() + 60 * 60_000);
+    await check();
+    expect(availabilityOf('cursor')?.state).toBe('signed-out');
+
+    applyProviderHealthAction({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+      providerId: 'cursor',
+      action: { type: 'signed_in', at: Date.now() },
+    });
     expect(availabilityOf('cursor')?.state).toBe('available');
   });
 

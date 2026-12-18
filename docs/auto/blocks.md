@@ -121,7 +121,9 @@ malformed proposal starts nothing and comes back as a refusal
   may still read it.
 - A writer on a plan version that is no longer current is refused
   `stale_revision`, whatever the older approval.
-- A child with `confirm: true`, or an ambiguous revise, asks at any level.
+- A child with `confirm: true`, or an ambiguous revise, asks at any level. A revise is ambiguous only when the
+  user's words refer to an artifact, no artifact was open and more than one is
+  live (`isArtifactReferenced`). A plain instruction is never ambiguous.
 
 ### message
 

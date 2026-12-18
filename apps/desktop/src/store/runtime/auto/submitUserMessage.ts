@@ -15,6 +15,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type AutoOutboxId, type MessageAttachment } from '@goodboy/types';
 import { liftRunHoldStatement } from '../runGuide/liftRunHoldStatement';
+import { isArtifactReferenced } from './isArtifactReferenced';
 import { readAutoLevel } from './level/readAutoLevel';
 import { treeArtifacts } from './treeArtifacts';
 import type { AgentVerbContext } from './verbContext';
@@ -50,9 +51,10 @@ type FactsParams = {
   readonly tree: AutoTree;
   readonly given: SubmitUserMessageParams['facts'];
   readonly origin: UserOrigin | undefined;
+  readonly text: string;
 };
 
-const factsOf = async ({ ctx, tree, given, origin }: FactsParams): Promise<UserFacts> => {
+const factsOf = async ({ ctx, tree, given, origin, text }: FactsParams): Promise<UserFacts> => {
   const entries = await treeArtifacts({ db: ctx.db, treeId: tree.id });
   const live = entries.filter(
     (entry) => entry.status === 'active' && entry.openReviseDelegationId === null,
@@ -86,7 +88,7 @@ const factsOf = async ({ ctx, tree, given, origin }: FactsParams): Promise<UserF
     explicitChange: explicit,
     waitingPlan: waiting,
     lastResultArtifactIds: lastArtifactIds,
-    isAmbiguous: !hasFact && live.length > 1,
+    isAmbiguous: !hasFact && live.length > 1 && isArtifactReferenced({ text, artifacts: live }),
   };
 };
 
@@ -135,7 +137,7 @@ export const submitUserMessage = async ({
             payload: {
               kind: 'user',
               text,
-              facts: await factsOf({ ctx, tree, given: facts, origin }),
+              facts: await factsOf({ ctx, tree, given: facts, origin, text }),
               ...(images.length > 0 && { images }),
               ...(permissionOnceAllows.length > 0 && { permissionOnceAllows }),
               ...(origin !== undefined && { origin }),
