@@ -108,7 +108,7 @@ const dropOutcomeOf = async ({
   const pushedHead =
     worktreePath === null
       ? null
-      : await worktreeRemoteHead({ worktreePath, branch }).catch(() => '');
+      : await worktreeRemoteHead({ worktreePath, branch }).catch(() => null);
   const sha = isRunBranch ? await branchHeadSha({ repoRoot: view.repoRoot, branch }) : null;
   const unmounted = await getState().unmountMount({
     sessionId,
