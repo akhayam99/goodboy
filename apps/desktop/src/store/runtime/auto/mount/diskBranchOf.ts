@@ -11,14 +11,16 @@ type Params = {
   readonly readStatus: StatusReader;
 };
 
-export const diskBranchOf = async ({ view, readStatus }: Params): Promise<string | null> => {
+type StatusBranchParams = {
+  readonly branch: string | null;
+};
+
+const branchOfStatus = ({ branch }: StatusBranchParams): string | null =>
+  branch === '' ? null : branch;
+
+export const diskBranchOf = ({ view, readStatus }: Params): Promise<string | null> => {
   if (view.worktreePath === null || !view.isAttached) {
-    return null;
+    return Promise.resolve(null);
   }
-  try {
-    const status = await readStatus({ worktreePath: view.worktreePath });
-    return status.branch === '' ? null : status.branch;
-  } catch {
-    return null;
-  }
+  return readStatus({ worktreePath: view.worktreePath }).then(branchOfStatus, () => null);
 };
