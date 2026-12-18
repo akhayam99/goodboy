@@ -282,8 +282,8 @@ startup failure gives the claim back (`revertAgentStart`). A `turn_admissions`
 row (m242) lives until the spawn ([turns/recovery.md](../turns/recovery.md#turn-admission)).
 
 The turn runs only on the routed model (`isOnChildRoute` compares the catalog
-key, so `claude-sonnet-5-5-xhigh` is on route `sonnet-5.5`) and on a provider
-`autoChildProviders` allows. A composer pick, a retry aimed elsewhere, agent
+key, so `claude-sonnet-5-5-xhigh` is on route `sonnet-5.5`) and on a connected
+provider. A composer pick, a retry aimed elsewhere, agent
 pins, a fallback, a cooldown or budget move off the route are refused or
 dropped, with a plain sentence for the person (`turnRefusalMessage`). A refused
 retry reaches Auto as a failed end with that sentence (`startDeliveredTurn`

@@ -69,10 +69,8 @@ with no branch. A second session that wants to write waits with the band
 - **Answer without editing** (`answerWithoutEditing`) ends the wait and starts
   the same turn as `scout`, with no lease and no writable roots, so the CLI
   enforces read only.
-- It is offered only where a provider confines a read-only role
-  (`isAutoOwnProvider`). On the opencode family the band says the answer works
-  only on Claude or Codex and the turn keeps waiting; `turn_spawn` refuses a
-  read-only role there anyway.
+- It is offered on every provider. Where a CLI has no read-only mode, the turn
+  runs on its brief, as the scout does.
 - **Cancel** (`cancelWriterWait`) leaves the queue and records nothing.
 
 The `[folder-scope]` guard (`scopeGuard.ts`) keeps every write, shell commands

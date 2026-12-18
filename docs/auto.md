@@ -175,9 +175,7 @@ when a writer starts, with a backstop when its work lands. See
 
 ## Providers
 
-Auto runs on every provider that can confine a read-only agent
-(`AUTO_OWN_PROVIDERS`), never on the opencode family, and a writing child only on
-Claude and Codex. See [auto/providers.md](auto/providers.md).
+Auto and its children run on every connected provider, for every job. See [auto/providers.md](auto/providers.md).
 
 ## The Lead's model and tools
 
