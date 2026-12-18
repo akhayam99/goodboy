@@ -43,7 +43,7 @@ import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { SEEN_CHANGED } from './seenChanged';
 import { turnsStateOf } from '../../voice/turnsStateOf';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const AT = brandId<IsoDateTime>({ value: '2026-12-15T10:00:00.000Z' });
 const RUN = brandId<ProviderRunId>({ value: 'run-1' });

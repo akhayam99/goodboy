@@ -1,3 +1,4 @@
+import { untrustedBlock } from '@goodboy/core/untrustedBlock';
 import type { SessionId } from '@goodboy/types';
 import { nextStepOf } from '../../../commands/answers/nextStepOf';
 import { pullRequestReadOf } from '../../../commands/answers/pullRequestReadOf';
@@ -46,7 +47,7 @@ export const lookSession = ({ state, handles, sessionId }: Params) => {
       task === null
         ? null
         : {
-            title: task.record.title,
+            title: untrustedBlock({ source: 'a task title', text: task.record.title }),
             identifier: task.record.identifier,
             state: task.record.stateLabel,
           },
@@ -62,7 +63,7 @@ export const lookSession = ({ state, handles, sessionId }: Params) => {
                     value: { repo: found.repo, number: found.number },
                   }),
             number: read.number,
-            title: read.title,
+            title: untrustedBlock({ source: 'a pull request title', text: read.title }),
             state: read.state,
             checks: read.checksState,
             checksLine: read.checksLine,

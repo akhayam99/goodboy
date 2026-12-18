@@ -64,7 +64,7 @@ type RouteParams = {
   readonly value: StepsResult;
 };
 
-const routeOf = ({ value }: RouteParams): UtteranceRoute | null =>
+const loopRouteOf = ({ value }: RouteParams): UtteranceRoute | null =>
   typeof value === 'object' ? value : null;
 
 type ItemsParams = {
@@ -113,7 +113,8 @@ export const runVoiceLoop =
     workspaceId,
   }: LoopParams): Promise<UtteranceRoute> => {
     const claim = latest.claim({ key: LOOP_KEY });
-    const sessionId = ports.readScreen().sessionId;
+    const screen = ports.readScreen();
+    const sessionId = screen.sessionId;
     const sessionWorkspaceId =
       sessionId === null ? null : (sessionById(get().sessions, sessionId)?.workspaceId ?? null);
     const handles = handleTableOf();
@@ -292,7 +293,7 @@ export const runVoiceLoop =
       if (plan.status === 'cancelled') {
         return;
       }
-      if (isFinal) {
+      if (isFinal || round >= VOICE_LOOP_LIMITS.rounds) {
         const isFailed = plan.steps.some((step) => step.status === 'failed');
         await end({
           status: isFailed ? 'failed' : 'done',
@@ -320,6 +321,7 @@ export const runVoiceLoop =
         steps: dos.map((call) => inputOf({ call })),
         commands: ports.commands,
         state: get(),
+        shouldDedupe: false,
       });
       if (inputs === null) {
         if (round === 1 && planId === null) {
@@ -342,13 +344,17 @@ export const runVoiceLoop =
       if (planId === null) {
         if (open !== null && (open.status === 'running' || open.status === 'needs')) {
           await get().cancelPlan({ planId: open.id });
+          if (!claim.isCurrent()) {
+            return 'over';
+          }
         }
         const planClaim = latest.claim({ key: PLAN_KEY });
         const newPlanId = heardId;
         planId = newPlanId;
         const run: PlanRun = {
           ports,
-          isCurrent: () => planClaim.isCurrent() && claim.isCurrent(),
+          isCurrent: planClaim.isCurrent,
+          isTainted: () => isTainted,
           focus,
           workspaceId: null,
           handles,
@@ -362,7 +368,7 @@ export const runVoiceLoop =
           language,
           source,
           steps: inputs,
-          screen: ports.readScreen(),
+          screen,
         });
         patchLoop({ set, loopId: heardId, patch: { planId: newPlanId } });
       }
@@ -495,7 +501,6 @@ export const runVoiceLoop =
         }
         round += 1;
         patchLoop({ set, loopId: heardId, patch: { round, status: 'working' } });
-        const heardBefore = get().voiceHeard?.id ?? null;
         let answer: VoiceTurnAnswer;
         try {
           answer = await askVoiceTurn({
@@ -521,12 +526,11 @@ export const runVoiceLoop =
         } finally {
           activeRunId = null;
         }
-        const heardAfter = get().voiceHeard?.id ?? null;
-        if (!claim.isCurrent() || heardAfter !== heardBefore) {
+        if (!claim.isCurrent()) {
           return { kind: 'stale' };
         }
         const next = await answerStep({ answer });
-        const route = routeOf({ value: next });
+        const route = loopRouteOf({ value: next });
         if (route !== null) {
           return route;
         }

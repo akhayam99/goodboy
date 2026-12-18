@@ -31,10 +31,10 @@ const MIN_FUZZY_LETTERS = 5;
 const NON_LETTERS = /[^\p{L}\p{N}]/gu;
 const TRAILING_MARKS = /[^\p{L}\p{N}]+$/u;
 
-const keyOf = ({ value }: Key): string => value.toLowerCase().replace(NON_LETTERS, '');
+const snapKeyOf = ({ value }: Key): string => value.toLowerCase().replace(NON_LETTERS, '');
 
-const limitOf = ({ value }: Key): number => {
-  const letters = keyOf({ value }).length;
+const snapLimitOf = ({ value }: Key): number => {
+  const letters = snapKeyOf({ value }).length;
   if (letters >= LONG_NAME_LETTERS) {
     return 3;
   }
@@ -60,14 +60,14 @@ const distanceOf = ({ left, right }: Pair): number => {
   return previous[right.length] ?? 0;
 };
 
-const candidatesOf = ({ tokens, names }: CandidatesParams): ReadonlyArray<Match> => {
+const snapCandidatesOf = ({ tokens, names }: CandidatesParams): ReadonlyArray<Match> => {
   const found: Match[] = [];
   for (let start = 0; start < tokens.length; start += 1) {
     for (let length = 1; length <= MAX_WINDOW && start + length <= tokens.length; length += 1) {
-      const heard = keyOf({ value: tokens.slice(start, start + length).join('') });
+      const heard = snapKeyOf({ value: tokens.slice(start, start + length).join('') });
       for (const name of names) {
-        const target = keyOf(name);
-        const limit = target.length >= MIN_FUZZY_LETTERS ? limitOf(name) : 0;
+        const target = snapKeyOf(name);
+        const limit = target.length >= MIN_FUZZY_LETTERS ? snapLimitOf(name) : 0;
         const distance =
           heard.length === 0 ? limit + 1 : distanceOf({ left: heard, right: target });
         if (distance <= limit) {
@@ -89,12 +89,12 @@ const candidatesOf = ({ tokens, names }: CandidatesParams): ReadonlyArray<Match>
 
 export const snapNamesOf = ({ text, names }: Params): string => {
   const keys = names
-    .filter((name) => keyOf({ value: name }).length > 0)
+    .filter((name) => snapKeyOf({ value: name }).length > 0)
     .map((value) => ({ value }));
   const tokens = text.split(/\s+/).filter((token) => token.length > 0);
   const taken = new Map<number, Match>();
   const covered = new Set<number>();
-  for (const match of candidatesOf({ tokens, names: keys })) {
+  for (const match of snapCandidatesOf({ tokens, names: keys })) {
     const span = Array.from({ length: match.length }, (_, offset) => match.start + offset);
     if (span.every((position) => !covered.has(position))) {
       span.forEach((position) => covered.add(position));

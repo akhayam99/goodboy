@@ -1,3 +1,4 @@
+import { untrustedBlock } from '@goodboy/core/untrustedBlock';
 import { checkGroupOf, checksRunsOf } from '../../../integrations/github/checksRollup';
 import { pullRequestReadOf } from '../../../commands/answers/pullRequestReadOf';
 import type { PullRequestRef } from '../../../commands/resolvedArgs';
@@ -25,7 +26,7 @@ export const lookPullRequest = ({ state, handles, now, pullRequest }: Params) =>
     pullRequest: {
       handle: handles.handleOf({ kind: 'pullRequest', value: pullRequest }),
       number: read.number,
-      title: read.title,
+      title: untrustedBlock({ source: 'a pull request title', text: read.title }),
       state: read.state,
       review: read.reviewDecision ?? 'none',
       mergeable,

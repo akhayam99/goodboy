@@ -1,3 +1,4 @@
+import { untrustedBlock } from '@goodboy/core/untrustedBlock';
 import { trackerAsOfOf } from '../../../commands/answers/trackerAsOfOf';
 import { trackerTasksOf } from '../../../commands/answers/trackerTasksOf';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
@@ -16,7 +17,7 @@ export const lookTasks = ({ state, handles, now }: LookParams) => {
       .slice(0, MAX_ROWS)
       .map(({ item }) => ({
         handle: handles.handleOf({ kind: 'record', value: item.key }),
-        title: item.label,
+        title: untrustedBlock({ source: 'a task title', text: item.label }),
         detail: item.detail,
       })),
   };

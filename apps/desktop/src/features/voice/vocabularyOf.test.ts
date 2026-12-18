@@ -1,10 +1,26 @@
-// @vitest-environment node
-import { describe, expect, it } from 'vitest';
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../store/storyHarness')).dbModuleMock());
+vi.mock('../../shared/lib/db', async () =>
+  (await import('../../store/storyHarness')).dbLibModuleMock(),
+);
+
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { aProject, aSession, anAgent, nextWorkspaceId } from '@goodboy/types/testing';
-import { useAppStore } from '../../store/store';
+import { STORE_IMPORT_TIMEOUT_MS, importStore, type StoryStore } from '../../store/storyHarness';
 import type { AppStore } from '../../store/store';
 import { MAX_VOCABULARY_NAMES, MAX_VOCABULARY_WORDS, vocabularyOf } from './vocabularyOf';
 import { VOICE_VERBS } from './voiceVerbs';
+
+let store: StoryStore;
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
 
 const WORKSPACE = nextWorkspaceId();
 const OTHER = nextWorkspaceId();
@@ -15,7 +31,7 @@ type StateParams = {
 };
 
 const stateOf = ({ projects, goals = [] }: StateParams): AppStore => ({
-  ...useAppStore.getInitialState(),
+  ...store.getInitialState(),
   currentWorkspaceId: WORKSPACE,
   projects: projects.map((name) => aProject({ workspaceId: WORKSPACE, name })),
   sessions: goals.map((goal) => aSession({ workspaceId: WORKSPACE, goal })),

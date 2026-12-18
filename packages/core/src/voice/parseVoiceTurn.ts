@@ -120,7 +120,8 @@ const parsedJsonOf = ({ text }: Pick<Params, 'text'>): unknown => {
   }
 };
 
-const textOf = ({ value }: TextParams): string => (typeof value === 'string' ? value.trim() : '');
+const trimmedTextOf = ({ value }: TextParams): string =>
+  typeof value === 'string' ? value.trim() : '';
 
 type LegacyParams = Pick<Params, 'tools' | 'doOffset'> & {
   readonly record: { readonly [key: string]: unknown };
@@ -137,7 +138,7 @@ const legacyOf = ({ record, tools, doOffset }: LegacyParams): VoiceTurnParsed | 
     return { kind: 'invalid', error: 'steps must be a list.' };
   }
   if (steps.length === 0) {
-    const question = textOf({ value: record.clarify });
+    const question = trimmedTextOf({ value: record.clarify });
     return record.notUnderstood !== true && question !== ''
       ? { kind: 'clarify', question }
       : { kind: 'notUnderstood' };

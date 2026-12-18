@@ -235,7 +235,7 @@ const itemsOf = ({ text }: JsonListParams): ReadonlyArray<VoiceTurnItem> =>
 const languagesOf = ({ text }: JsonListParams): ReadonlyArray<string> =>
   jsonListOf({ text }).filter((entry): entry is string => typeof entry === 'string');
 
-const placeOf = ({ text }: JsonListParams): VoiceTurnPlace => {
+const turnPlaceOf = ({ text }: JsonListParams): VoiceTurnPlace => {
   const record = jsonRecordOf({
     value: parseJsonColumn<unknown>({ value: text, isValid: isJsonRecord, fallback: null }),
   });
@@ -264,7 +264,7 @@ const turnRecordOf = ({ row }: ToRecordParams): VoiceTurnRecord | null => {
     source,
     said: row.said,
     languages: languagesOf({ text: row.languages }),
-    place: placeOf({ text: row.place }),
+    place: turnPlaceOf({ text: row.place }),
     status,
     outcome: row.outcome,
     isTainted: row.is_tainted === 1,

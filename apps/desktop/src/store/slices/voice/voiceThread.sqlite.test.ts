@@ -30,7 +30,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../storyHarness';
-import { voiceTurnListOf } from '../../../features/voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const NORTHWIND = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const ROUNDING = aSession({

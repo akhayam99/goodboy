@@ -26,7 +26,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../storyHarness';
-import { voiceTurnListOf } from '../../../features/voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 const B = aSession({ goal: 'Retry webhooks without double credit' });

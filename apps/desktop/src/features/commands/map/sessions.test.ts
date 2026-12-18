@@ -32,7 +32,7 @@ import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { sessionStartOf } from './sessionStartOf';
 import { sessionStartRunOf } from './sessionStartRunOf';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const ARCHIVED_AT = brandId<IsoDateTime>({ value: '2026-12-14T10:00:00.000Z' });

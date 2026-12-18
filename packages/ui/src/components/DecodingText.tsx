@@ -55,7 +55,7 @@ export const DecodingText = ({ committed, pendingCount, isFinal, isVoiced, class
         </span>
       ) : null}
       {groups > 0 ? (
-        <span aria-hidden data-decoding-glyphs="" className="font-mono text-faint-foreground">
+        <span aria-hidden data-decoding-glyphs="" className="text-faint-foreground">
           {words.length > 0 ? ' ' : ''}
           {glyphGroupsOf({ count: groups, frame })}
         </span>

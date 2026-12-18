@@ -186,10 +186,12 @@ const gateStep = ({
     return failStep({ set, get, planId, index, run, reason: blocked.reason });
   }
   const risk = riskOf({ command });
+  const isForced = run.isTainted?.() === true;
   const prompt =
     risk === 'confirm'
       ? { text, verb: confirmVerbOf({ command }) }
-      : (command.confirmNow?.({ args, state }) ?? null);
+      : (command.confirmNow?.({ args, state }) ??
+        (isForced ? { text, verb: confirmVerbOf({ command }) } : null));
   if (prompt === null || step.isConfirmed) {
     patchStep({ set, planId, index, patch: { describe: text } });
     return null;
@@ -398,7 +400,7 @@ type SettleParams = {
   readonly run: PlanRun;
 };
 
-const settle = async ({ get, planId, run }: SettleParams): Promise<void> => {
+const settlePlan = async ({ get, planId, run }: SettleParams): Promise<void> => {
   if (!run.isCurrent()) {
     return;
   }
@@ -425,12 +427,12 @@ export const runVoicePlan = async ({ set, get, planId, fromIndex, run }: Params)
       if (get().voicePlan?.steps.some((step) => step.status === 'waiting') === true) {
         continue;
       }
-      await settle({ get, planId, run });
+      await settlePlan({ get, planId, run });
       return;
     }
     if (result !== 'next') {
       return;
     }
   }
-  await settle({ get, planId, run });
+  await settlePlan({ get, planId, run });
 };

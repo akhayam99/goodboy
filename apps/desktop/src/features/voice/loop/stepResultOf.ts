@@ -5,7 +5,7 @@ type Params = {
   readonly step: PlanStep;
 };
 
-const textOf = ({ step }: Params): string => {
+const stepResultLineOf = ({ step }: Params): string => {
   const what = step.describe ?? step.commandId;
   if (step.status === 'done') {
     return `Done: ${what}`;
@@ -22,6 +22,6 @@ const textOf = ({ step }: Params): string => {
 export const stepResultOf = ({ step }: Params): VoiceToolResult => ({
   tool: step.commandId,
   argsLine: `step ${step.index + 1}`,
-  text: textOf({ step }),
+  text: stepResultLineOf({ step }),
   isUntrusted: false,
 });

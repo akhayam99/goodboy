@@ -21,7 +21,7 @@ import {
 } from '../../../store/storyHarness';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'ws-harborline' });
 const NORTHWIND = brandId<WorkspaceId>({ value: 'ws-northwind' });

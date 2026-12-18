@@ -19,7 +19,7 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import type { PlanInputStep } from '../plan';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const session = aSession({ goal: 'Retry webhooks' });
 

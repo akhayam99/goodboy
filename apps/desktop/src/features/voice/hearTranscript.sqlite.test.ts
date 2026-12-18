@@ -19,7 +19,7 @@ import {
 } from '../../store/storyHarness';
 import { hearTranscript } from './hearTranscript';
 import type { VoiceTranscript } from './voiceTypes';
-import { voiceTurnListOf } from './voiceTurnListOf';
+import { voiceTurnListOf } from '../../test/voiceTurnListOf';
 
 let store: StoryStore;
 let kit: ReturnType<typeof voiceTestKit>;

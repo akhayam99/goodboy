@@ -24,7 +24,7 @@ import {
 import type { PlanInputStep } from '../plan';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const session = aSession({ goal: 'Round rates half to even' });
 const project = aProject({ name: 'ledger-core', baseBranch: 'main' });

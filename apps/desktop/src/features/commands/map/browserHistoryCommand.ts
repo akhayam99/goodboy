@@ -18,7 +18,7 @@ type Params = {
 };
 
 const NO_TAB = 'No browser tab is open.';
-const NOT_LOADED = 'That page is not loaded. Open the browser first.';
+const NOT_LOADED = "That page isn't loaded. Open the browser first.";
 
 export const browserHistoryCommand = ({ id, verb, step, phrases }: Params): AnyVoiceCommand =>
   commandFromStoreWrite<BrowserArg>({

@@ -25,7 +25,7 @@ import {
   type StoryStore,
 } from '../../storyHarness';
 import { turnEntryOf } from '../../../features/voice/turnEntryOf';
-import { voiceTurnListOf } from '../../../features/voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 import type { VoiceTurnEntry } from './state';
 import { writeTurn } from './writeTurn';
 

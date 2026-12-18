@@ -39,7 +39,7 @@ import { taskKeyOf } from '../../actions/kinds/task';
 import type { PlanInputStep } from '../plan';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-harborline' });
 const AT = brandId<IsoDateTime>({ value: '2026-12-15T09:00:00.000Z' });

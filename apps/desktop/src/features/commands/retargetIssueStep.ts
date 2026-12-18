@@ -102,6 +102,7 @@ export const retargetIssueStep = ({ step, state }: Params): PlanInputStep => {
   }
   const { [twin.arg]: moved, ...rest } = step.args;
   return {
+    ...step,
     commandId: twin.to,
     args: moved === undefined ? rest : { ...rest, [twin.toArg]: moved },
   };

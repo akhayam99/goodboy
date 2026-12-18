@@ -23,7 +23,7 @@ import type { ResolveArgs } from '../../../features/commands/resolveArgs';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 import { controlOf } from '../../../features/commands/controlOf';
-import { voiceTurnListOf } from '../../../features/voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;

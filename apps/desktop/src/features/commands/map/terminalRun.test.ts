@@ -131,7 +131,7 @@ describe('terminal.run', () => {
 
     expect(step?.pending?.kind).toBe('confirm');
     expect(step?.describe).toBe(
-      'Run `pnpm test --filter retry` in payments-api (/work/payments-api). It cannot be undone.',
+      "Run `pnpm test --filter retry` in payments-api (/work/payments-api). It can't be undone.",
     );
     expect(prefillsOf()).toEqual([]);
   });
@@ -165,7 +165,7 @@ describe('terminal.run', () => {
     const plan = await runStepOf({ command: 'cargo test' });
 
     expect(plan?.steps[0]?.describe).toBe(
-      'Run `cargo test` in ledger-core (/work/ledger-core). It cannot be undone.',
+      "Run `cargo test` in ledger-core (/work/ledger-core). It can't be undone.",
     );
   });
 
@@ -180,7 +180,7 @@ describe('terminal.run', () => {
     const plan = await runStepOf({ command: 'Test', project: ledger.id });
 
     expect(plan?.steps[0]?.describe).toBe(
-      'Run `pnpm test` in ledger-core (/work/ledger-core). It cannot be undone.',
+      "Run `pnpm test` in ledger-core (/work/ledger-core). It can't be undone.",
     );
     const startTerminalRun = vi.fn();
     store.setState({ startTerminalRun });

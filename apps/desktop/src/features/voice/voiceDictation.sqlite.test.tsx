@@ -35,7 +35,7 @@ import { DICTATION_TARGETS } from '../../shared/dictation/dictationTargets';
 import { hearTranscript } from './hearTranscript';
 import { loadVoiceEngine } from './loadVoiceEngine';
 import type { VoiceTranscript } from './voiceTypes';
-import { voiceTurnListOf } from './voiceTurnListOf';
+import { voiceTurnListOf } from '../../test/voiceTurnListOf';
 
 type TargetKind = 'message' | 'ask' | 'palette' | 'voiceBox';
 

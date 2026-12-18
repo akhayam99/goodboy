@@ -24,7 +24,7 @@ import {
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { recordLaunchOf } from './recordLaunchOf';
-import { voiceTurnListOf } from '../../voice/voiceTurnListOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const workspace = aWorkspace({ name: 'Harborline' });
 const RECORD_KEY = 'jira:ACME-12';
