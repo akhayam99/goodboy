@@ -471,13 +471,18 @@ describe('the delegate command', () => {
     expect(outcome.isOk).toBe(true);
   });
 
-  it('refuses a role outside the closed list and a spec that is not json', async () => {
+  it('starts a scout for a job outside the closed list, and refuses a spec that is not json', async () => {
     const state = await setup();
     const role = await run(
       state,
       delegateCommand({ children: [{ role: 'generic', task: 'x', reason: 'y' }] }),
     );
-    expect(role).toMatchObject({ isOk: false, code: 'role_unknown' });
+    expect(role).toMatchObject({ isOk: true });
+    expect(
+      (await listAutoDelegations({ db: state.world.db, treeId: WORLD_TREE })).map(
+        (row) => row.role,
+      ),
+    ).toEqual(['scout']);
     const broken = await run(state, {
       verb: 'delegate',
       args: { 'request-id': 'request-2', spec: 'not json' },
@@ -498,13 +503,13 @@ describe('the delegate command', () => {
 
   it('still admits work after eleven refused calls in the conversation', async () => {
     const state = await setup();
-    const refused = { children: [{ role: 'generic', task: 'x', reason: 'y' }] };
+    const refused = { children: [{ role: 'scout', reason: 'y' }] };
     for (const index of Array.from({ length: 11 }, (_, at) => at)) {
       const outcome = await run(state, {
         ...delegateCommand(refused, `request-refused-${index}`),
         grant: { ...WORLD_GRANT, runId: `run-earlier-${index}` },
       });
-      expect(outcome).toMatchObject({ isOk: false, code: 'role_unknown' });
+      expect(outcome).toMatchObject({ isOk: false, code: 'spec_invalid' });
     }
     const outcome = await run(state, delegateCommand(scoutAndImplementer));
     expect(outcome.isOk).toBe(true);
@@ -653,7 +658,7 @@ const candidateRow = ({ provider, model, order, cause = null }: CandidateRowPara
 
 const WEIGHED: ReadonlyArray<Candidate> = [
   candidateRow({ provider: 'anthropic', model: 'sonnet-5.5', order: 1 }),
-  candidateRow({ provider: 'cursor', model: 'auto', order: 2, cause: 'writer' }),
+  candidateRow({ provider: 'cursor', model: 'auto', order: 2, cause: 'cooldown' }),
   candidateRow({ provider: 'codex', model: 'gpt-6.1-sol', order: 3 }),
 ];
 
@@ -745,7 +750,7 @@ describe('the routing a helper keeps', () => {
           isLighter: false,
           room: { usedPercent: 40, isEstimated: true },
           load: 2,
-          cause: 'writer',
+          cause: 'cooldown',
         },
       ],
     });

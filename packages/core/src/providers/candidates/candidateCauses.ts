@@ -10,8 +10,6 @@ export type CandidateCause =
   | 'budget'
   | 'outside-run'
   | 'failed-start'
-  | 'not-for-helpers'
-  | 'writer'
   | 'no-model'
   | 'hidden'
   | 'no-access'
@@ -42,14 +40,6 @@ export const CANDIDATE_CAUSES = {
     text: 'an agent for this role did not start here',
     adjustment: 'disconnected',
   },
-  'not-for-helpers': {
-    text: 'cannot keep it read-only yet, so not used',
-    adjustment: 'disconnected',
-  },
-  writer: {
-    text: 'cannot be confined to its worktree, so it never writes',
-    adjustment: 'disconnected',
-  },
   'no-model': { text: 'no model here fits this step', adjustment: 'unknown_model' },
   hidden: { text: 'hidden in Settings', adjustment: 'hidden' },
   'no-access': { text: 'not on your account', adjustment: 'hidden' },
@@ -60,32 +50,12 @@ export const CANDIDATE_CAUSES = {
   'not-listed': { text: 'not a candidate for this step', adjustment: 'unknown_model' },
 } as const satisfies Readonly<Record<CandidateCause, CauseCopy>>;
 
-const MAX_CAUSE_LENGTH = 60;
-
-type NamedCauseParams = {
-  readonly name: string;
-};
-
-const NAMED_CAUSE_TEXT: Readonly<
-  Partial<Record<CandidateCause, (params: NamedCauseParams) => string>>
-> = {
-  'not-for-helpers': ({ name }) => `cannot keep ${name} read-only yet, so not used`,
-  writer: ({ name }) => `${name} cannot be confined to a worktree, so it never writes`,
-};
-
 type CauseTextParams = {
   readonly cause: CandidateCause;
-  readonly providerName: string | null;
 };
 
-export const candidateCauseTextOf = ({ cause, providerName }: CauseTextParams): string => {
-  const named = NAMED_CAUSE_TEXT[cause];
-  if (named === undefined || providerName === null) {
-    return CANDIDATE_CAUSES[cause].text;
-  }
-  const text = named({ name: providerName });
-  return text.length > MAX_CAUSE_LENGTH ? CANDIDATE_CAUSES[cause].text : text;
-};
+export const candidateCauseTextOf = ({ cause }: CauseTextParams): string =>
+  CANDIDATE_CAUSES[cause].text;
 
 type OrderFactParams = {
   readonly providerName: string;

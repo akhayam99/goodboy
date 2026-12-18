@@ -34,7 +34,7 @@ const CURSOR_WRITER: AutoRoutingCandidate = {
   order: 2,
   room: { usedPercent: 40, isEstimated: true },
   load: 1,
-  cause: 'writer',
+  cause: 'cooldown',
 };
 
 const LEAD_PICK: AutoRouting = {
@@ -56,10 +56,10 @@ const MOVED_PICK: AutoRouting = {
   model: 'sonnet-5.5',
   effort: 'medium',
   reason:
-    'The Lead asked for Cursor Sonnet 5.5: Cursor cannot be confined to a worktree, so it never writes. Claude: first in your order.',
+    'The Lead asked for Cursor Sonnet 5.5: Cursor is cooling down after a limit. Claude: first in your order.',
   proposal: 'replaced',
   source: 'fallback',
-  cause: 'writer',
+  cause: 'cooldown',
   candidates: [CLAUDE_SONNET, CLAUDE_HAIKU, CODEX_SOL, CURSOR_WRITER],
   requested: { provider: 'cursor', model: 'sonnet-5.5', effort: 'medium' },
   modelReason: 'Cursor has room and Sonnet fits a standard test.',

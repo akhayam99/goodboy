@@ -2,8 +2,6 @@ use std::process::Command;
 
 use serde::Deserialize;
 
-use super::cli_args::Cli;
-
 #[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct LaunchGuardEnv {
@@ -43,15 +41,7 @@ fn is_reserved(name: &str) -> bool {
         || upper.ends_with("_TOKEN")
 }
 
-pub(crate) fn ensure_launch_guard(binary: &str, guard: &LaunchGuardArgs) -> Result<(), String> {
-    match Cli::of_binary(binary) {
-        Some(Cli::Claude) | Some(Cli::Codex) | Some(Cli::Agy) | Some(Cli::Copilot) => {}
-        _ => {
-            return Err(format!(
-                "The launch guard needs an agent that can be confined to a worktree, so this turn on {binary} did not start. Ask Auto to continue it."
-            ))
-        }
-    }
+pub(crate) fn ensure_launch_guard(guard: &LaunchGuardArgs) -> Result<(), String> {
     if let Some(bad) = guard
         .env
         .iter()
@@ -94,16 +84,9 @@ mod tests {
     }
 
     #[test]
-    fn a_guard_runs_only_where_the_agent_is_confined() {
+    fn a_guard_with_clean_names_is_accepted() {
         let guard = guard_with(vec![env("npm_config_offline", "true")]);
-        assert_eq!(ensure_launch_guard("claude", &guard), Ok(()));
-        assert_eq!(ensure_launch_guard("/usr/local/bin/codex", &guard), Ok(()));
-        assert_eq!(ensure_launch_guard("agy", &guard), Ok(()));
-        assert_eq!(ensure_launch_guard("copilot", &guard), Ok(()));
-        for binary in ["cursor-agent", "opencode", "unknown"] {
-            let refusal = ensure_launch_guard(binary, &guard).expect_err("refused");
-            assert!(refusal.contains("did not start"), "{refusal}");
-        }
+        assert_eq!(ensure_launch_guard(&guard), Ok(()));
     }
 
     #[test]
@@ -120,7 +103,7 @@ mod tests {
             "",
         ] {
             let guard = guard_with(vec![env(name, "x")]);
-            assert!(ensure_launch_guard("claude", &guard).is_err(), "{name}");
+            assert!(ensure_launch_guard(&guard).is_err(), "{name}");
         }
     }
 

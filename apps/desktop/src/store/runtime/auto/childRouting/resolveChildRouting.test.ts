@@ -12,7 +12,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MODEL_CATALOGS, getCapabilities, modelFamily } from '@goodboy/core/providers';
-import { isAutoChildProvider, type AutoDelegationRole } from '@goodboy/core/auto';
+import type { AutoDelegationRole } from '@goodboy/core/auto';
 import {
   DEFAULT_WORKFLOW_RULES,
   PROVIDER_IDS,
@@ -153,10 +153,9 @@ beforeEach(async () => {
 });
 
 describe('the model an Auto child runs on', () => {
-  it('resolves a role to a model the app can confine', async () => {
+  it('resolves a role to a model with a reason', async () => {
     const outcome = ready({ outcome: await resolve({}) });
 
-    expect(isAutoChildProvider({ provider: outcome.provider, role: 'implementer' })).toBe(true);
     expect(outcome.reason.length).toBeGreaterThan(0);
   });
 
@@ -169,16 +168,12 @@ describe('the model an Auto child runs on', () => {
     expect(outcome).toMatchObject({ kind: 'ready', ...pick, source: 'pin' });
   });
 
-  it('never hands a writing child to Cursor, which cannot be confined, even when the Lead picks it', async () => {
-    for (const provider of ['cursor']) {
-      const outcome = ready({
-        outcome: await resolve({ provider, model: 'composer-2.5', effort: 'medium' }),
-      });
+  it('hands a writing child to the provider the Lead picks, Cursor included', async () => {
+    const outcome = ready({
+      outcome: await resolve({ provider: 'cursor', model: 'sonnet-5.5', effort: 'medium' }),
+    });
 
-      expect(isAutoChildProvider({ provider: outcome.provider, role: 'implementer' })).toBe(true);
-      expect(outcome.proposal).not.toBe('kept');
-      expect(outcome.source).toBe('fallback');
-    }
+    expect(outcome).toMatchObject({ provider: 'cursor', source: 'lead', proposal: 'kept' });
   });
 
   it('keeps to the providers the workspace left on', async () => {
@@ -205,18 +200,12 @@ describe('the model an Auto child runs on', () => {
     expect(outcome.cause).toBe('off');
   });
 
-  it('blocks a writing child when only Cursor is connected, and says why', async () => {
+  it('runs a writing child on Cursor when only Cursor is connected', async () => {
     useAppStore.setState({ providers: [providerInfo({ id: 'cursor' })] });
 
     const outcome = await resolve({});
 
-    expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
-    if (outcome.kind === 'blocked') {
-      expect(outcome.message).toContain(
-        'Cursor: cannot be confined to a worktree, so it never writes code for Auto',
-      );
-      expect(outcome.message).toContain('Settings › Models');
-    }
+    expect(outcome).toMatchObject({ kind: 'ready', provider: 'cursor' });
   });
 
   it('runs a reading child on Cursor when only Cursor is connected', async () => {
@@ -373,18 +362,6 @@ describe('the Lead picks each helper from the candidates', () => {
     });
   });
 
-  it('moves a writer the Lead sent to Cursor and says what changed', async () => {
-    const outcome = ready({
-      outcome: await resolve({ provider: 'cursor', model: 'sonnet-5.5', effort: 'medium' }),
-    });
-
-    expect(outcome).toMatchObject({ provider: 'anthropic', source: 'fallback', cause: 'writer' });
-    expect(outcome.reason).toContain('The Lead asked for Cursor');
-    expect(outcome.reason).toContain('Cursor cannot be confined to a worktree, so it never writes');
-    expect(outcome.reason).toContain('Claude');
-    expect(outcome.reason).toContain('First in your order');
-  });
-
   it('takes the first provider in your order and writes the weight, model, provider and effort', async () => {
     const outcome = ready({ outcome: await resolve({ difficulty: 'standard' }) });
 
@@ -423,7 +400,10 @@ describe('the Lead picks each helper from the candidates', () => {
 
   it('by load, takes the provider with the most room left', async () => {
     useRules({ rules: BY_LOAD });
-    useAppStore.setState({ providerStrikes: { anthropic: 0 } });
+    useAppStore.setState({
+      providers: [providerInfo({ id: 'anthropic' }), providerInfo({ id: 'codex' })],
+      providerStrikes: { anthropic: 0 },
+    });
 
     const outcome = ready({ outcome: await resolve({ difficulty: 'standard' }) });
 
@@ -620,31 +600,20 @@ describe('an Auto child when Claude and Codex are at their usage limit', () => {
     });
   });
 
-  it('hands every reading role to a visible Cursor model at each difficulty', async () => {
-    for (const role of ['scout', 'planner', 'investigator', 'reviewer'] as const) {
+  it('hands every role, writing ones included, to a visible Cursor model at each difficulty', async () => {
+    for (const role of [
+      'scout',
+      'planner',
+      'investigator',
+      'reviewer',
+      'implementer',
+      'tester',
+    ] as const) {
       for (const difficulty of DIFFICULTIES) {
         const outcome = ready({ outcome: await resolveFor({ role, difficulty }) });
 
         expect(outcome.provider).toBe('cursor');
         expect(CURSOR_HIDDEN).not.toContain(outcome.model);
-      }
-    }
-  });
-
-  it('refuses a writing child and names each provider with its reason', async () => {
-    for (const difficulty of DIFFICULTIES) {
-      const outcome = await resolveFor({ role: 'implementer', difficulty });
-
-      expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
-      if (outcome.kind === 'blocked') {
-        const until = formatClock({ at: UNTIL_MS });
-        expect(outcome.message).toContain(`Claude: usage limit until ${until}.`);
-        expect(outcome.message).toContain(`Codex: usage limit until ${until}.`);
-        expect(outcome.message).toContain(
-          'Cursor: cannot be confined to a worktree, so it never writes code for Auto',
-        );
-        expect(outcome.message).toContain('Settings › Models');
-        expect(outcome.message).not.toContain('routing default');
       }
     }
   });
@@ -764,6 +733,12 @@ describe('an Auto child when a provider limit reading says the week is used', ()
 
 describe('an Auto child while Claude is near its limit', () => {
   const NOW_MS = Date.parse('2026-11-24T10:00:00.000Z');
+
+  beforeEach(() => {
+    useAppStore.setState({
+      providers: [providerInfo({ id: 'anthropic' }), providerInfo({ id: 'codex' })],
+    });
+  });
 
   const TIGHT_CLAUDE: ProviderLimits = {
     providerId: 'anthropic',

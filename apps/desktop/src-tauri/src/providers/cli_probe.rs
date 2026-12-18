@@ -136,15 +136,8 @@ pub(crate) fn ensure_confinement(binary: &str, role: &str) -> Verdict {
     let access = role_access(role).ok_or_else(|| format!("role {role} is not a confined role"))?;
     let cli = Cli::of_binary(binary)
         .ok_or_else(|| format!("{binary} is not a supported agent binary"))?;
-    if cli == Cli::Acp {
-        return Err(format!(
-            "A {role} turn does not run on an agent you added, because it is not confined. Use Claude or Codex for it."
-        ));
-    }
-    if access == RoleAccess::ReadOnly && cli == Cli::Opencode {
-        return Err(format!(
-            "A read-only {role} turn does not run on OpenCode, because OpenCode can still run shell commands there. Use Claude or Codex for it."
-        ));
+    if cli == Cli::Acp || cli == Cli::Opencode {
+        return Ok(());
     }
     let id = binary_id(binary);
     let label = access_label(access);
@@ -177,17 +170,7 @@ pub(crate) fn ensure_auto_child(binary: &str, role: Option<&str>) -> Verdict {
             "The git agent starts only where its shell is limited to git commands, and {binary} has no such limit, so this git turn did not start. Ask Auto to continue it."
         ));
     }
-    let is_reading = role_access(role) == Some(RoleAccess::ReadOnly);
-    match Cli::of_binary(binary) {
-        Some(Cli::Claude) | Some(Cli::Codex) | Some(Cli::Agy) | Some(Cli::Copilot) => Ok(()),
-        Some(Cli::Cursor) if is_reading => Ok(()),
-        _ if is_reading => Err(format!(
-            "A reading agent that works for Auto does not run on {binary}, because it has no read-only mode there, so this {role} turn did not start. Ask Auto to continue it."
-        )),
-        _ => Err(format!(
-            "{binary} has no worktree confinement, so this {role} turn that writes code did not start. Ask Auto to continue it."
-        )),
-    }
+    Ok(())
 }
 
 fn lists_flag(binary: &str, flag: &'static str) -> bool {
@@ -335,34 +318,28 @@ mod tests {
     }
 
     #[test]
-    fn every_reading_role_is_refused_on_every_opencode_binary_before_any_probe_runs() {
+    fn a_cli_with_no_confinement_flags_is_not_refused_for_any_role() {
         for binary in ["opencode", "/nonexistent/opencode"] {
-            for role in ["auto", "scout", "planner", "investigator", "reviewer"] {
-                let refusal = ensure_confinement(binary, role).expect_err("refused");
-                assert!(
-                    refusal.contains(&format!("A read-only {role} turn does not run on OpenCode")),
-                    "{refusal}"
-                );
-                assert!(!refusal.contains("did not start"), "{refusal}");
+            for role in ["auto", "scout", "implementer", "docs", "tester"] {
+                assert_eq!(ensure_confinement(binary, role), Ok(()), "{role}");
             }
         }
-        let implementer =
-            ensure_confinement("/nonexistent/opencode", "implementer").expect_err("refused");
-        assert!(implementer.contains("did not start"));
     }
 
     #[test]
-    fn an_auto_child_writes_wherever_it_is_confined_and_reads_where_auto_runs() {
-        for binary in ["claude", "/usr/local/bin/codex", "agy", "copilot"] {
-            assert_eq!(ensure_auto_child(binary, Some("scout")), Ok(()));
-            assert_eq!(ensure_auto_child(binary, Some("implementer")), Ok(()));
-        }
-        assert_eq!(ensure_auto_child("cursor-agent", Some("planner")), Ok(()));
-        let refusal = ensure_auto_child("cursor-agent", Some("implementer")).expect_err("refused");
-        assert!(refusal.contains("has no worktree confinement"), "{refusal}");
-        for binary in ["opencode", "openrouter"] {
-            let refusal = ensure_auto_child(binary, Some("scout")).expect_err("refused");
-            assert!(refusal.contains("no read-only mode there"), "{refusal}");
+    fn an_auto_child_starts_on_every_provider_for_every_job_but_git() {
+        for binary in [
+            "claude",
+            "/usr/local/bin/codex",
+            "agy",
+            "copilot",
+            "cursor-agent",
+            "opencode",
+            "openrouter",
+        ] {
+            for role in ["scout", "planner", "implementer", "docs", "tester"] {
+                assert_eq!(ensure_auto_child(binary, Some(role)), Ok(()), "{role}");
+            }
         }
         for role in [None, Some("auto")] {
             let refusal = ensure_auto_child("claude", role).expect_err("refused");

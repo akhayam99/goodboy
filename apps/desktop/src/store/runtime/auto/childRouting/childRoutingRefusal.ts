@@ -1,10 +1,4 @@
-import {
-  isAutoChildProvider,
-  isAutoGitUnconfined,
-  isAutoOwnProvider,
-  isAutoWriterUnconfined,
-  type AutoDelegationRole,
-} from '@goodboy/core/auto';
+import type { AutoDelegationRole } from '@goodboy/core/auto';
 import type {
   OrchestratorModelOption,
   WorkflowRoutingAvailabilitySnapshot,
@@ -100,14 +94,6 @@ const providerBlockOf = ({
   nowMs,
   weight,
 }: ProviderBlockParams): string => {
-  if (!isAutoChildProvider({ provider, role })) {
-    if (role === 'git' && isAutoGitUnconfined({ provider })) {
-      return 'cannot limit its shell to git commands, so it never runs the git agent';
-    }
-    return isAutoWriterUnconfined({ provider })
-      ? 'cannot be confined to a worktree, so it never writes code for Auto'
-      : 'cannot be confined for Auto';
-  }
   if (!pool.includes(provider)) {
     return 'turned off for this workspace';
   }
@@ -133,7 +119,7 @@ export const childRoutingRefusal = ({ connected, offer = null, ...rest }: Params
   if (rest.availability.isSessionBudgetBlocked) {
     return 'This conversation reached its spending limit. Raise it to start more agents.';
   }
-  const candidates = connected.filter((provider) => isAutoOwnProvider({ provider }));
+  const candidates = connected;
   if (candidates.length === 0) {
     return `No provider the Lead can use is connected. ${FIX}`;
   }

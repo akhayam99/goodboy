@@ -47,7 +47,6 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   {
     id: 'continue-extra-fields',
     title: 'a continue that carries artifacts and a weight starts, no refusal',
-    expectedToFailUntil: 'v3-u6',
     run: leadEvalContinueProbe,
   },
   {
@@ -89,13 +88,11 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   {
     id: 'boundary-park',
     title: 'a docs child that edits code is completed, the code is set aside and a handover filed',
-    expectedToFailUntil: 'v4-u2',
     run: leadEvalBoundaryParkProbe,
   },
   {
     id: 'nearest-job',
     title: '13 job names start their job, a misspelt or unknown name never refuses',
-    expectedToFailUntil: 'v4-u3',
     run: leadEvalNearestJobProbe,
   },
   {

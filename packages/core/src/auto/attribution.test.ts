@@ -24,7 +24,6 @@ describe('attributing changed files to one attempt', () => {
       { path: 'src/new.ts', ownership: 'attempt' },
       { path: 'src/old.ts', ownership: 'preexisting' },
     ]);
-    expect(outcome.hasReadOnlyViolation).toBe(false);
     expect(outcome.isComplete).toBe(true);
   });
 
@@ -58,13 +57,11 @@ describe('attributing changed files to one attempt', () => {
     });
 
     expect(outcome.changedFiles).toEqual([{ path: 'src/sneaky.ts', ownership: 'unattributed' }]);
-    expect(outcome.hasReadOnlyViolation).toBe(true);
   });
 
   it('is incomplete without both snapshots or when either was cut short', () => {
     expect(attributeChanges({ baseline: null, result: snapshot({}), isWriter: true })).toEqual({
       changedFiles: [],
-      hasReadOnlyViolation: false,
       isComplete: false,
       changedPaths: [],
     });
@@ -148,6 +145,5 @@ describe('attributing changed files to one attempt', () => {
     });
 
     expect(outcome.changedFiles).toEqual([]);
-    expect(outcome.hasReadOnlyViolation).toBe(false);
   });
 });

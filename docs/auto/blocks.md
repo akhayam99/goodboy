@@ -53,7 +53,20 @@ that starts its first steps. `hold` is the last block of its turn.
 
 ### Child spec fields
 
-- `retryOf` continues an agent that ended. With a `task` it is the same agent,
+- The short child has five fields: `job`, `area`, `brief`, `done-when` and an
+  optional `model`. It starts any job, and the long block with every older field
+  still starts too. `job`, `brief`, `done-when` and `area` are read as `role`,
+  `task`, `doneWhen` and `mount` (`delegateChildKeysOf`), and a reason is not
+  needed. One child may be written flat, with no `children` list
+  (`delegateChildListOf`).
+- The parse repairs and does not refuse. A fence around the block, a trailing
+  comma and a raw line break in a string are read
+  (`repairedJsonOf`). A job that is misspelt or aliased starts the nearest job,
+  an unknown or missing job starts a scout, and the start line says "started as
+  X". An empty `children` list is a no-op. A child with no brief goes to
+  `notStarted` alone and never stops the others. `spec_invalid` is left for a
+  block no repair can read.
+- `continue` is `retryOf` under a shorter name. It continues an agent that ended. With a `task` or `brief` it is the same agent,
   role and worktree, the task briefed as **New instructions** (`prepareRetry`,
   `resolveDelegateChild`). A continue keeps the agent's role, folder and push
   setting, so every field it cannot change (`RETRY_EXCLUSIVE_KEYS`, plus a role,

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MountId, ProjectId, SessionId, SessionMountView } from '@goodboy/types';
 
 const { state, links, trees } = vi.hoisted(() => ({
-  trees: [] as Array<Record<string, unknown>>,
+  trees: new Array<Record<string, unknown>>(),
   links: [] as Array<Record<string, unknown>>,
   state: {
     sessions: [{ id: 'session-1', workspaceId: 'ws-1', goal: 'split the pull request' }],
