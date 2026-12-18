@@ -858,7 +858,9 @@ panel on the same wallpaper, with no sidebar and no settings nav:
   transparent root, the same as the `desk-glass-*` scenes, so the sidebar, top
   bar and footer keep their alpha. It also sets the shell canvas to 38 percent
   and a pane fill to 84 percent, so the wallpaper reads through the gaps
-  between panes. A short script then answers `worktree_status` and presses
+  between panes. A scene that wraps the app in a full-window `bg-background`
+  box, like the calendar scenes, gets that box made transparent too, or the
+  shell turns black. A short script then answers `worktree_status` and presses
   **Read the branch again**, since a scene that does not answer it shows a
   failed branch read. Chrome drops the alpha channel when a media emulation is
   set, so pass 1 sets none.
