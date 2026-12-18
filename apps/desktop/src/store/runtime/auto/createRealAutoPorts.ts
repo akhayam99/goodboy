@@ -62,6 +62,7 @@ import { readKnownPullRequest } from './branchFacts/readKnownPullRequest';
 import { turnOnRunAutoMerge } from '../reach/turnOnRunAutoMerge';
 import { pushAutoBranch } from './pushAutoBranch';
 import { restoreAutoBackup } from './restoreAutoBackup';
+import { diskBranchOf } from './mount/diskBranchOf';
 import { baseBranchReaderOf, type DefaultBranchReader } from './launchGuard/baseBranchReaderOf';
 import { readHostChanges, type HostChangeReaders } from './launchGuard/readHostChanges';
 import { readReviewPatch } from './launchGuard/readReviewPatch';
@@ -105,12 +106,13 @@ export type RealAutoPortsDeps = Readonly<{
 
 type PickableOfParams = {
   readonly view: SessionMountView;
+  readonly diskBranch: string | null;
 };
 
-const pickableOf = ({ view }: PickableOfParams): PickableMount => ({
+const pickableOf = ({ view, diskBranch }: PickableOfParams): PickableMount => ({
   id: view.id,
   mountName: view.mountName,
-  branch: view.branch,
+  branch: diskBranch ?? view.branch,
   projectId: view.projectId,
   worktreePath: view.worktreePath,
   revision: view.revision,
@@ -295,7 +297,14 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
       });
     },
     loadMounts: async ({ sessionId }) =>
-      (await deps.loadSessionMounts({ sessionId })).map((view) => pickableOf({ view })),
+      Promise.all(
+        (await deps.loadSessionMounts({ sessionId })).map(async (view) =>
+          pickableOf({
+            view,
+            diskBranch: await diskBranchOf({ view, readStatus: deps.worktreeStatus }),
+          }),
+        ),
+      ),
     readDeniedCalls: ({ agentId, runId }) =>
       deniedCallsOf({ events: deps.getState().transcripts[agentId] ?? [], runId }),
     readDivergedLine: async ({ mounts }) =>

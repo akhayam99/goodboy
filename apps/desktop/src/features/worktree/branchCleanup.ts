@@ -57,6 +57,19 @@ type BranchForgetArgs = {
 export const forgetDeletedBranchRef = async (args: BranchForgetArgs): Promise<void> =>
   invokeCommand<void>('branch_forget_deleted', { args });
 
+type BranchRenameArgs = {
+  readonly repoRoot: string;
+  readonly from: string;
+  readonly to: string;
+};
+
+export const renameBranchChecked = async ({
+  repoRoot,
+  from,
+  to,
+}: BranchRenameArgs): Promise<void> =>
+  invokeCommand<void>('branch_rename_checked', { args: { repoRoot, from, to } });
+
 type BranchHeadShaArgs = {
   readonly repoRoot: string;
   readonly branch: string;

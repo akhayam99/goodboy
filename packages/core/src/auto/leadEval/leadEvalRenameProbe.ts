@@ -1,6 +1,10 @@
-import { AUTO_MARKER_LINES } from '../jobs';
+import { hostActionsOf } from '../hostActions';
+import { canJobEmitMarker } from '../jobs';
 import { buildMountsLine } from '../mountsLine';
 import type { LeadEvalProbeResult } from './leadEvalProbe';
+
+const RENAME_REPLY =
+  '<<branch-rename from="hl/pay-142-names" to="fix/pay-142-english-names">><</branch-rename>>';
 
 export const leadEvalRenameProbe = (): LeadEvalProbeResult => {
   const line = buildMountsLine({
@@ -17,14 +21,18 @@ export const leadEvalRenameProbe = (): LeadEvalProbeResult => {
       },
     ],
   });
+  const actions = hostActionsOf({ text: RENAME_REPLY });
   const failures: string[] = [];
   if (!line.includes('fix/pay-142-english-names')) {
     failures.push('the MOUNTS line does not show the branch the mount holds now');
   }
-  if (!Object.keys(AUTO_MARKER_LINES).some((kind) => /rename/i.test(kind))) {
+  if (!actions.some((action) => action.kind === 'renameBranch')) {
     failures.push(
       'no app action renames a branch, so the head chip and the targets keep the old name',
     );
+  }
+  if (!canJobEmitMarker({ job: 'git', kind: 'renameBranch' })) {
+    failures.push('the git job cannot emit the rename');
   }
   return { failures, metrics: {} };
 };
