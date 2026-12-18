@@ -7,9 +7,56 @@ use goodboy_transcribe::command::CommandJob;
 use goodboy_transcribe::pipeline::Pipeline;
 use goodboy_transcribe::whisper::WhisperDecoder;
 
-const RUNS: usize = 5;
-const MAX_AUTO_OVERHEAD_MS: f32 = 200.0;
-const VOCABULARY: [&str; 4] = ["ledger-core", "notify-relay", "payments-api", "Harborline"];
+const SAMPLE_RATE: usize = 16_000;
+const MIXED_WER_BAR: f32 = 0.10;
+const P50_BAR_MS: f32 = 300.0;
+const NAMES: [&str; 5] = [
+    "ledger-core",
+    "notify-relay",
+    "payments-api",
+    "Harborline",
+    "Northwind",
+];
+const VERBS: [&str; 22] = [
+    "merge",
+    "mergia",
+    "pull request",
+    "push",
+    "deploy",
+    "branch",
+    "commit",
+    "review",
+    "archivia",
+    "archive",
+    "sessione",
+    "session",
+    "apri",
+    "open",
+    "lancia",
+    "launch",
+    "diff",
+    "rebase",
+    "staging",
+    "production",
+    "terminale",
+    "calendario",
+];
+
+struct Phrase {
+    kind: String,
+    language: String,
+    text: String,
+}
+
+struct Outcome {
+    errors: usize,
+    words: usize,
+    names_seen: usize,
+    names_total: usize,
+    ms: f32,
+    language: Option<String>,
+    heard: String,
+}
 
 fn read_wav(path: &Path) -> Vec<f32> {
     let bytes = fs::read(path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
@@ -31,86 +78,245 @@ fn read_wav(path: &Path) -> Vec<f32> {
     panic!("{}: no data chunk", path.display())
 }
 
-fn median(mut values: Vec<f32>) -> f32 {
-    values.sort_by(|a, b| a.total_cmp(b));
-    values[values.len() / 2]
+fn noise(seconds: f32, amplitude: f32, seed: u32) -> Vec<f32> {
+    let mut state = seed;
+    let mut last = 0.0_f32;
+    (0..(seconds * SAMPLE_RATE as f32) as usize)
+        .map(|_| {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            let white = (state >> 8) as f32 / 8_388_608.0 - 1.0;
+            last = last * 0.9 + white * 0.1;
+            last * amplitude * 4.0
+        })
+        .collect()
 }
 
-struct Timing {
-    ms: f32,
-    text: String,
-    language: Option<String>,
+fn typing(seconds: f32) -> Vec<f32> {
+    let mut samples = noise(seconds, 0.002, 7);
+    let mut at = SAMPLE_RATE / 4;
+    while at + 400 < samples.len() {
+        for step in 0..400 {
+            let decay = 1.0 - step as f32 / 400.0;
+            samples[at + step] += if step % 2 == 0 { 0.2 } else { -0.2 } * decay;
+        }
+        at += SAMPLE_RATE * 3 / 10;
+    }
+    samples
 }
 
-fn timed(
+fn synthetic(marker: &str) -> Vec<f32> {
+    match marker {
+        "<silence>" => vec![0.0; SAMPLE_RATE * 2],
+        "<silence-short>" => vec![0.0; SAMPLE_RATE / 2],
+        "<fan>" => noise(2.0, 0.02, 3),
+        _ => typing(2.0),
+    }
+}
+
+fn fold(text: &str) -> Vec<String> {
+    let mut folded = String::new();
+    for character in text.to_lowercase().chars() {
+        match character {
+            'à' | 'á' | 'â' | 'ä' => folded.push('a'),
+            'è' | 'é' | 'ê' | 'ë' => folded.push('e'),
+            'ì' | 'í' | 'î' | 'ï' => folded.push('i'),
+            'ò' | 'ó' | 'ô' | 'ö' => folded.push('o'),
+            'ù' | 'ú' | 'û' | 'ü' => folded.push('u'),
+            '-' | '\'' | '’' => folded.push(' '),
+            other if other.is_alphanumeric() => folded.push(other),
+            _ => folded.push(' '),
+        }
+    }
+    folded.split_whitespace().map(str::to_string).collect()
+}
+
+fn edit_distance(reference: &[String], heard: &[String]) -> usize {
+    let mut row: Vec<usize> = (0..=heard.len()).collect();
+    for (index, word) in reference.iter().enumerate() {
+        let mut diagonal = row[0];
+        row[0] = index + 1;
+        for (column, other) in heard.iter().enumerate() {
+            let above = row[column + 1];
+            let cost = usize::from(word != other);
+            row[column + 1] = (diagonal + cost).min(above + 1).min(row[column] + 1);
+            diagonal = above;
+        }
+    }
+    row[heard.len()]
+}
+
+fn names_in(reference: &str, heard: &str) -> (usize, usize) {
+    let joined = format!(" {} ", fold(heard).join(" "));
+    let mut seen = 0;
+    let mut total = 0;
+    for name in NAMES {
+        let words = fold(name).join(" ");
+        if fold(reference).join(" ").contains(&words) {
+            total += 1;
+            if joined.contains(&format!(" {words} ")) {
+                seen += 1;
+            }
+        }
+    }
+    (seen, total)
+}
+
+fn percentile(values: &[f32], fraction: f32) -> f32 {
+    if values.is_empty() {
+        return 0.0;
+    }
+    let mut sorted = values.to_vec();
+    sorted.sort_by(|a, b| a.total_cmp(b));
+    let at = ((sorted.len() - 1) as f32 * fraction).round() as usize;
+    sorted[at]
+}
+
+fn phrases(dir: &Path) -> Vec<Phrase> {
+    let text = fs::read_to_string(dir.join("cmd_mix.txt")).expect("cmd_mix.txt in the folder");
+    text.lines()
+        .map(|line| {
+            let mut parts = line.splitn(3, '|');
+            Phrase {
+                kind: parts.next().unwrap_or_default().to_string(),
+                language: parts.next().unwrap_or_default().to_string(),
+                text: parts.next().unwrap_or_default().to_string(),
+            }
+        })
+        .collect()
+}
+
+fn vocabulary(mode: &str) -> Vec<String> {
+    let names = NAMES.iter().map(|name| name.to_string());
+    match mode {
+        "none" => Vec::new(),
+        "names" => names.collect(),
+        _ => VERBS
+            .iter()
+            .map(|verb| verb.to_string())
+            .chain(names)
+            .collect(),
+    }
+}
+
+fn run(
     pipeline: &mut Pipeline<WhisperDecoder>,
     samples: &[f32],
+    vocabulary: &[String],
     language: &str,
-    vocabulary: &[&str],
-) -> Timing {
+) -> (String, Option<String>, f32) {
     let job = CommandJob {
         language: language.to_string(),
-        vocabulary: vocabulary.iter().map(|word| word.to_string()).collect(),
+        vocabulary: vocabulary.to_vec(),
         is_partial: false,
         samples: samples.to_vec(),
     };
     let started = Instant::now();
     let answer = pipeline.run_command(&job).expect("command");
-    Timing {
-        ms: started.elapsed().as_secs_f32() * 1_000.0,
-        text: answer.text,
-        language: answer.language,
-    }
-}
-
-fn load(model: &str) -> Pipeline<WhisperDecoder> {
-    Pipeline::new(WhisperDecoder::load(model).expect("load the model"))
-}
-
-fn series(
-    pipeline: &mut Pipeline<WhisperDecoder>,
-    samples: &[f32],
-    language: &str,
-    vocabulary: &[&str],
-) -> (f32, Timing) {
-    let warm = timed(pipeline, samples, language, vocabulary);
-    let runs: Vec<Timing> = (0..RUNS)
-        .map(|_| timed(pipeline, samples, language, vocabulary))
-        .collect();
-    let ms = median(runs.iter().map(|run| run.ms).collect());
-    drop(warm);
-    (ms, runs.into_iter().next().expect("a run"))
+    (
+        answer.text,
+        answer.language,
+        started.elapsed().as_secs_f32() * 1_000.0,
+    )
 }
 
 fn main() -> ExitCode {
-    let mut args = std::env::args().skip(1);
-    let model = args.next().expect("the speech model path");
-    let dir = PathBuf::from(args.next().expect("the folder render.sh wrote"));
-    let mut worst_overhead = 0.0_f32;
-    for (code, prefix) in [("it", "cmd_it"), ("en", "cmd_en")] {
-        for (index, seconds) in [1, 3, 6].into_iter().enumerate() {
-            let samples = read_wav(&dir.join(format!("{prefix}_{}.wav", index + 1)));
-            let length = samples.len() as f32 / 16_000.0;
-            let mut pipeline = load(&model);
-            let (fixed, fixed_run) = series(&mut pipeline, &samples, code, &[]);
-            let (fixed_vocab, vocab_run) = series(&mut pipeline, &samples, code, &VOCABULARY);
-            let (hinted, hinted_run) = series(&mut pipeline, &samples, "auto", &[]);
-            let mut cold = load(&model);
-            let cold_run = timed(&mut cold, &samples, "auto", &[]);
-            let overhead = hinted - fixed;
-            worst_overhead = worst_overhead.max(overhead);
-            println!(
-                "{code} {seconds}s ({length:.1}s audio): fixed {fixed:.0} ms, fixed+vocab {fixed_vocab:.0} ms, auto(hint) {hinted:.0} ms (+{overhead:.0}), auto(cold) {:.0} ms",
-                cold_run.ms
-            );
-            println!("  fixed: {:?}", fixed_run.text);
-            println!("  vocab: {:?}", vocab_run.text);
-            println!("  auto:  {:?} {:?}", hinted_run.text, hinted_run.language);
-            println!("  cold:  {:?} {:?}", cold_run.text, cold_run.language);
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let model = args.first().expect("the speech model path");
+    let dir = PathBuf::from(args.get(1).expect("the folder render.sh wrote"));
+    let flag = |name: &str, fallback: &str| {
+        args.iter()
+            .find_map(|arg| arg.strip_prefix(&format!("--{name}=")).map(str::to_string))
+            .unwrap_or_else(|| fallback.to_string())
+    };
+    let vocab = vocabulary(&flag("vocab", "full"));
+    let language = flag("language", "auto");
+    let is_fresh = flag("fresh", "no") == "yes";
+    let load = || Pipeline::new(WhisperDecoder::load(model).expect("load the model"));
+    let loading = Instant::now();
+    let mut pipeline = load();
+    println!(
+        "model load {:.0} ms",
+        loading.elapsed().as_secs_f32() * 1_000.0
+    );
+    let mut outcomes: Vec<(Phrase, Outcome)> = Vec::new();
+    let mut false_texts = 0;
+    for (index, phrase) in phrases(&dir).into_iter().enumerate() {
+        let is_negative = phrase.kind == "none";
+        let samples = match is_negative {
+            true => synthetic(&phrase.text),
+            false => read_wav(&dir.join(format!("cmd_mix_{}.wav", index + 1))),
+        };
+        if is_fresh {
+            pipeline = load();
         }
+        let (heard, spoken, ms) = run(&mut pipeline, &samples, &vocab, &language);
+        if is_negative {
+            if !heard.is_empty() {
+                false_texts += 1;
+                println!("negative {:?} heard {:?}", phrase.text, heard);
+            }
+            continue;
+        }
+        let reference = fold(&phrase.text);
+        let (names_seen, names_total) = names_in(&phrase.text, &heard);
+        outcomes.push((
+            phrase,
+            Outcome {
+                errors: edit_distance(&reference, &fold(&heard)),
+                words: reference.len(),
+                names_seen,
+                names_total,
+                ms,
+                language: spoken,
+                heard,
+            },
+        ));
     }
-    println!("worst auto overhead {worst_overhead:.0} ms (target {MAX_AUTO_OVERHEAD_MS:.0})");
-    match worst_overhead <= MAX_AUTO_OVERHEAD_MS {
+    for (phrase, outcome) in &outcomes {
+        println!(
+            "{:5} {} {:>5.0} ms {:?} -> {:?} ({} of {} words wrong)",
+            phrase.kind,
+            outcome.language.as_deref().unwrap_or("-"),
+            outcome.ms,
+            phrase.text,
+            outcome.heard,
+            outcome.errors,
+            outcome.words
+        );
+    }
+    let mut mixed_wer = 1.0;
+    for kind in ["mix", "plain", "word"] {
+        let group: Vec<&(Phrase, Outcome)> = outcomes
+            .iter()
+            .filter(|(phrase, _)| phrase.kind == kind)
+            .collect();
+        let errors: usize = group.iter().map(|(_, outcome)| outcome.errors).sum();
+        let words: usize = group.iter().map(|(_, outcome)| outcome.words).sum();
+        let seen: usize = group.iter().map(|(_, outcome)| outcome.names_seen).sum();
+        let total: usize = group.iter().map(|(_, outcome)| outcome.names_total).sum();
+        let picked = group
+            .iter()
+            .filter(|(phrase, outcome)| {
+                outcome.language.as_deref() == Some(phrase.language.as_str())
+            })
+            .count();
+        let wer = errors as f32 / words.max(1) as f32;
+        if kind == "mix" {
+            mixed_wer = wer;
+        }
+        println!(
+            "{kind:5} WER {:.1}% name recall {seen}/{total} language pick {picked}/{}",
+            wer * 100.0,
+            group.len()
+        );
+    }
+    let times: Vec<f32> = outcomes.iter().map(|(_, outcome)| outcome.ms).collect();
+    let p50 = percentile(&times, 0.5);
+    let p95 = percentile(&times, 0.95);
+    println!(
+        "ms p50 {p50:.0} p95 {p95:.0} (bar {P50_BAR_MS:.0}); false text on negatives {false_texts}"
+    );
+    match mixed_wer <= MIXED_WER_BAR && p50 <= P50_BAR_MS && false_texts == 0 {
         true => ExitCode::SUCCESS,
         false => ExitCode::FAILURE,
     }

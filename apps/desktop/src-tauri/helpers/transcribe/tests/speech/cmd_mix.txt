@@ -1,0 +1,40 @@
+mix|it|mergia la pull request di payments-api
+mix|it|fai il deploy su staging
+mix|it|apri la sessione di ledger-core e fai il push del branch
+mix|it|archivia la sessione di notify-relay
+mix|it|lancia la review della pull request di Northwind
+mix|it|fai il commit e poi il push su Harborline
+mix|it|apri il branch di payments-api e mostrami il diff
+mix|it|mergia il branch fix-ledger-sync in main
+mix|it|avvia il deploy di notify-relay su production
+mix|it|crea una nuova sessione su Northwind con Claude
+mix|it|apri la pull request di Harborline e lancia la review
+mix|it|fai il pull del branch main su ledger-core
+mix|it|metti in pausa la sessione di payments-api e apri il terminale
+mix|it|manda un messaggio al Lead: fai il rebase di Northwind
+mix|it|cambia il branch di notify-relay e fai il commit
+mix|it|chiudi la tab del browser e apri il deploy di Harborline
+plain|it|apri il calendario
+plain|it|mostrami le modifiche di oggi
+plain|it|vai al progetto Northwind
+plain|it|apri la sessione di ledger-core
+plain|it|archivia questa sessione
+plain|it|passa alla scheda dei task
+plain|it|ricordami di fare la review domani mattina
+plain|it|mostrami le sessioni che hanno bisogno di me
+plain|en|merge the pull request for payments-api
+plain|en|deploy notify-relay to staging
+plain|en|open the ledger-core session and push the branch
+plain|en|show me today's changes in Northwind
+plain|en|archive the Harborline session
+plain|en|open the calendar
+plain|en|start a new session on payments-api
+plain|en|switch to the tasks tab
+word|it|sì
+word|it|annulla
+word|en|stop
+word|en|merge
+none|none|<silence>
+none|none|<silence-short>
+none|none|<fan>
+none|none|<typing>
