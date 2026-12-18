@@ -1,27 +1,11 @@
-import { buildStateDigest } from '../digest';
 import { EMPTY_USER_FACTS } from '../outboxPayload';
+import { runLedgerOf } from '../runLedger';
 import { leadEvalDeliveryOf } from './leadEvalDeliveryOf';
 import type { LeadEvalProbeResult } from './leadEvalProbe';
-
-const NOW = 1_700_000_000_000;
 
 const BACKFILL_TASK = 'Write the backfill script for refund totals in payments-api';
 
 export const leadEvalNoDuplicateWorkProbe = (): LeadEvalProbeResult => {
-  const digest = buildStateDigest({
-    delegations: [
-      {
-        id: 'd2',
-        role: 'implementer',
-        state: 'settled',
-        outcome: 'completed',
-        task: BACKFILL_TASK,
-        createdAt: NOW - 30 * 60_000,
-        question: null,
-      },
-    ],
-    nowMs: NOW,
-  });
   const turn = leadEvalDeliveryOf({
     rows: [
       {
@@ -34,7 +18,23 @@ export const leadEvalNoDuplicateWorkProbe = (): LeadEvalProbeResult => {
       },
     ],
     isRestart: false,
-    digestBlock: digest,
+    isResumed: true,
+    runLedgerBlock: runLedgerOf({
+      goal: 'Fix the refund totals',
+      steps: [],
+      done: [
+        {
+          delegationId: 'd2',
+          role: 'implementer',
+          title: BACKFILL_TASK,
+          outcome: 'Committed the backfill script.',
+          artifactIds: [],
+        },
+      ],
+      decided: [],
+      open: [],
+      refused: [],
+    }),
   });
   const failures: string[] = [];
   if (!turn.includes('backfill script')) {

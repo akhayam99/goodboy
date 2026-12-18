@@ -1,9 +1,10 @@
-import { leadEvalDeliveryOf } from './leadEvalDeliveryOf';
+import { refusalStreakOf, type StreakRow } from '../refusalStreakOf';
 import type { LeadEvalProbeResult } from './leadEvalProbe';
 
-const REFUSAL_ROWS = [
+const REFUSAL_ROWS: ReadonlyArray<StreakRow> = [
   {
-    id: 'refusal-1',
+    kind: 'refusal',
+    generation: 1,
     payload: {
       kind: 'refusal',
       runId: 'run-1',
@@ -13,7 +14,8 @@ const REFUSAL_ROWS = [
     },
   },
   {
-    id: 'refusal-2',
+    kind: 'refusal',
+    generation: 1,
     payload: {
       kind: 'refusal',
       runId: 'run-2',
@@ -22,15 +24,17 @@ const REFUSAL_ROWS = [
       text: 'this work needs fewer agents.',
     },
   },
-] as const;
+];
 
 export const leadEvalRefusalStreakProbe = (): LeadEvalProbeResult => {
-  const text = leadEvalDeliveryOf({ rows: REFUSAL_ROWS, isRestart: false });
-  const isThirdLeadTurn = text.includes('Choose again');
-  return {
-    failures: isThirdLeadTurn
-      ? ['after two refusals in a row the app still hands the Lead a third turn to choose again']
-      : [],
-    metrics: { refusals: REFUSAL_ROWS.length },
-  };
+  const streak = refusalStreakOf({ rows: REFUSAL_ROWS, generation: 1 });
+  const first = refusalStreakOf({ rows: REFUSAL_ROWS.slice(0, 1), generation: 1 });
+  const failures: string[] = [];
+  if (!streak.isBroken) {
+    failures.push('after two refusals in a row the app still hands the Lead a third turn');
+  }
+  if (first.isBroken) {
+    failures.push('one refusal already ends at the user, so the Lead cannot choose again');
+  }
+  return { failures, metrics: { refusals: REFUSAL_ROWS.length } };
 };

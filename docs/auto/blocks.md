@@ -310,7 +310,10 @@ was, and says why in the Lead's next turn.
 - A patch of a plan the user approved keeps that approval when it only drops
   steps. An `add` and a `split` ask again.
   A patch changes the steps only, never the title, the approach or a task.
-- A step that already has an agent cannot be split or dropped.
+- A step that already has an agent cannot be split. A step whose agents all
+  settled can be dropped, and the drop must give a reason; a step with an agent
+  still working cannot. The plan keeps the dropped step under `## Dropped`, with
+  its reason, so the run view shows it as Dropped.
 - A close of the Lead's own plan discards it at once; no ask goes to the user.
 - A child that cites the plan in `artifacts`, or revises it, is refused: the
   plan is cited by `"step"` only, and never starts a Planner on the Lead.
@@ -470,15 +473,28 @@ both ahead of and behind origin adds a `DIVERGED BRANCHES:` line
 a Lead the user asked to push says in one line that the user has **Push over
 origin** under Next, and plans no push.
 
-### Every turn is whole
+### A turn is news and the ledger
 
-The Lead keeps no chat memory. No Lead turn resumes a provider session
-(`buildTurnSpawn` leaves the resume id out for the Lead), so each turn is a new
-session and carries everything it needs: the system prompt, the digest, the
-ledger, the budget, the mounts, the notes of the conversation
+The Lead resumes its provider session. The delivery keeps two texts: the whole
+one (the system prompt, the digest, the artifact ledger, the budget, the mounts,
+the notes of the conversation
 ([context-updates.md](../turns/context-updates.md#lead-notes)), the last
-`AUTO_LEAD_EXCHANGES` (3) exchanges and the delivery. `buildDeliveryParts` cuts
-the delivery into named parts and `joinDeliveryParts` joins them.
+`AUTO_LEAD_EXCHANGES` (3) exchanges, the asks and the news) and the news only
+(`joinDeliveryParts` with `isResumed`: the news, the budget, the mounts, the
+agents still open, a plan when there is one, the run ledger last).
+`buildDeliveryParts` cuts the delivery into named parts; a part that the session
+already holds carries an empty `resumedText`.
+
+- `deliverNext` stores the whole text and hands both to `startAutoTurn`
+  (`resumeText`, sent as `leadResumeContent`). `buildTurnPrompt` swaps in the
+  news only when `isLeadResumeOf` holds: a Lead, the same provider as the stored
+  session, a stored session id and no retry. Then `buildTurnSpawn` passes the
+  session id as `resumeSessionId`. A turn that cannot resume sends the whole text.
+- A resumed turn that fails before any answer is sent again once, on the same
+  provider and model, without the session and with the whole text
+  (`recoverTurnFailure`). The ledger and the digest rebuild what the Lead needs,
+  so it picks the same action. A rate limit still takes the fallback plan, which
+  also never resumes.
 
 - An exchange is a message the user wrote and what the Lead answered to it,
   read from the outbox and the Lead's stored replies (`leadExchangesOf`), each
@@ -486,7 +502,8 @@ the delivery into named parts and `joinDeliveryParts` joins them.
   (`leadExchangesBlockOf`). The messages of the delivery itself are not
   repeated there.
 - The asks of the user stay outside that window. `earlierUserAsksOf` lists every
-  earlier operator message of the tree, one line each cut at `AUTO_USER_ASK_CHARS`
+  earlier operator message of the tree except the first, which is the GOAL of the
+  run ledger, one line each cut at `AUTO_USER_ASK_CHARS`
   (`userAsksBlockOf`, the `asks` part), and never trims the list while the tree
   lives. An answer to an ask, a system note and a row from `permission` are not
   asks.
@@ -507,6 +524,16 @@ the delivery into named parts and `joinDeliveryParts` joins them.
   whole in the agent's own page.
 - A turn that failed changes nothing for the next one: there is no taken
   delivery to keep.
+- The RUN LEDGER is the last part of every delivery (`runLedgerOf`, the
+  `runLedger` part, built from the tables by `runLedgerBlockOf`): GOAL (the first
+  message of the user, left out while it is in this delivery), PLAN (each step
+  done, running, blocked, dropped or not started), DONE (one line per settled
+  agent with id, job, title, its outcome line and artifact ids), DECIDED (the
+  active decisions of the conversation), OPEN (a paused agent's question) and
+  REFUSED (the last `AUTO_RUN_LEDGER_REFUSED_MAX` refusals that are not
+  acknowledged). It is at most `AUTO_RUN_LEDGER_CHARS` characters: older DONE
+  lines keep a short outcome, then drop; OPEN and REFUSED are never cut. Only
+  the app writes it.
 
 Undecided returns are listed under **WAITING FOR YOUR DECISION**
 ([returns.md](returns.md#auto-must-decide)). Each result carries its artifact

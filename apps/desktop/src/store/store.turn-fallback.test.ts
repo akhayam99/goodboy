@@ -326,7 +326,7 @@ describe('sendTurn, provider failure fallback', () => {
     expect(transcript.filter((event) => event.kind === 'user_text')).toHaveLength(1);
   });
 
-  it('never resumes a provider session for the Lead, on a retry with another model either', async () => {
+  it('never resumes a provider session for a Lead turn that carries the whole text, on a retry with another model either', async () => {
     setup();
     const lead = {
       ...buildStoryAgent({ id: AGENT_A, sessionId: SESSION_ID, name: 'lead', kind: 'auto' }),
@@ -359,6 +359,91 @@ describe('sendTurn, provider failure fallback', () => {
     expect(storySpies.runTurn.mock.calls[1]?.[0]?.resumeSessionId).toBeUndefined();
     expect(storySpies.runTurn.mock.calls[0]?.[0]?.prompt).toContain('Harborline budget update');
     expect(storySpies.runTurn.mock.calls[1]?.[0]?.prompt).toContain('Harborline budget update');
+  });
+
+  const resumableLead = async () => {
+    const lead = {
+      ...buildStoryAgent({ id: AGENT_A, sessionId: SESSION_ID, name: 'lead', kind: 'auto' }),
+      providerSessionId: 'claude-session-sonnet',
+      providerSessionProviderId: 'anthropic' as const,
+    };
+    useAppStore.setState({ sessionPhaseRuns: { [SESSION_ID]: [lead] } });
+    storySpies.invokeAgentList.mockImplementation(async () => [lead]);
+    const dbMod = await import('@goodboy/db');
+    vi.mocked(dbMod.getSessionById).mockResolvedValue(
+      buildStorySession({ id: SESSION_ID, workspaceId: WORKSPACE_ID, goal: 'lead resume' }),
+    );
+    vi.mocked(dbMod.getWorkspaceValue).mockResolvedValue(null);
+  };
+
+  it('resumes the provider session of the Lead with the news only', async () => {
+    setup();
+    await resumableLead();
+
+    await useAppStore.getState().sendTurn({
+      sessionId: SESSION_ID,
+      agentId: AGENT_A,
+      content: 'WHOLE TURN: state, digest and news from Harborline',
+      leadResumeContent: 'NEWS ONLY: a message from Harborline',
+      origin: 'delegation',
+    });
+
+    expect(storySpies.runTurn).toHaveBeenCalledTimes(1);
+    const call = storySpies.runTurn.mock.calls[0]?.[0];
+    expect(call?.resumeSessionId).toBe('claude-session-sonnet');
+    expect(call?.prompt).toContain('NEWS ONLY: a message from Harborline');
+    expect(call?.prompt).not.toContain('WHOLE TURN');
+  });
+
+  it('rebuilds a failed resume from the whole text and the same news, without resuming', async () => {
+    setup();
+    await resumableLead();
+    storySpies.runTurn.mockImplementationOnce(async function* () {
+      throw new Error('No conversation found with session ID: claude-session-sonnet');
+    });
+
+    await useAppStore.getState().sendTurn({
+      sessionId: SESSION_ID,
+      agentId: AGENT_A,
+      content: 'WHOLE TURN: state, digest and news from Harborline',
+      leadResumeContent: 'NEWS ONLY: a message from Harborline',
+      origin: 'delegation',
+    });
+
+    expect(storySpies.runTurn).toHaveBeenCalledTimes(2);
+    const first = storySpies.runTurn.mock.calls[0]?.[0];
+    const second = storySpies.runTurn.mock.calls[1]?.[0];
+    expect(first?.resumeSessionId).toBe('claude-session-sonnet');
+    expect(first?.prompt).toContain('NEWS ONLY');
+    expect(second?.resumeSessionId).toBeUndefined();
+    expect(second?.prompt).toContain('WHOLE TURN: state, digest and news from Harborline');
+    expect(second).toEqual(expect.objectContaining({ provider: 'anthropic' }));
+    const transcript = useAppStore.getState().transcripts[AGENT_A] ?? [];
+    expect(transcript.filter((event) => event.kind === 'user_text')).toHaveLength(1);
+  });
+
+  it('never resumes a Lead turn on another provider than the session was made on', async () => {
+    setup();
+    await resumableLead();
+    const routingMod = await import('../features/providers/routing');
+    vi.mocked(routingMod.resolveProviderForTurn).mockResolvedValue({
+      selectedProvider: 'codex',
+      selectedModel: 'gpt-5-codex',
+      reason: 'preferred',
+      fallbackUsed: false,
+    });
+
+    await useAppStore.getState().sendTurn({
+      sessionId: SESSION_ID,
+      agentId: AGENT_A,
+      content: 'WHOLE TURN: state, digest and news from Harborline',
+      leadResumeContent: 'NEWS ONLY: a message from Harborline',
+      origin: 'delegation',
+    });
+
+    const call = storySpies.runTurn.mock.calls[0]?.[0];
+    expect(call?.resumeSessionId).toBeUndefined();
+    expect(call?.prompt).toContain('WHOLE TURN');
   });
 
   it('leaves an unclassified failure in the error state without retrying', async () => {

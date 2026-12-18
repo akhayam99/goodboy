@@ -13,9 +13,16 @@ export type LeadPlanStep = Readonly<{
   after: ReadonlyArray<string>;
 }>;
 
+export type LeadPlanDropped = Readonly<{
+  id: string;
+  title: string;
+  reason: string;
+}>;
+
 export type LeadPlan = Readonly<{
   approach: string;
   steps: ReadonlyArray<LeadPlanStep>;
+  dropped?: ReadonlyArray<LeadPlanDropped>;
 }>;
 
 export type LeadPlanOp =
@@ -36,6 +43,7 @@ type PatchParams = {
   readonly plan: LeadPlan;
   readonly ops: ReadonlyArray<LeadPlanOp>;
   readonly lockedIds: ReadonlyArray<string>;
+  readonly liveIds: ReadonlyArray<string>;
 };
 
 type StepsParams = {
@@ -142,20 +150,27 @@ const splitSteps = ({
 type DropParams = {
   readonly steps: ReadonlyArray<LeadPlanStep>;
   readonly id: string;
+  readonly reason: string;
   readonly lockedIds: ReadonlyArray<string>;
+  readonly liveIds: ReadonlyArray<string>;
 };
 
 const droppedStep = ({
   steps,
   id,
+  reason,
   lockedIds,
+  liveIds,
 }: DropParams): ReadonlyArray<LeadPlanStep> | string => {
   const gone = steps.find((step) => step.id === id);
   if (gone === undefined) {
     return `step ${id} is not a step of this plan`;
   }
-  if (lockedIds.includes(id)) {
-    return `step ${id} has an agent already, so it cannot be dropped`;
+  if (liveIds.includes(id)) {
+    return `step ${id} has an agent still working, so it cannot be dropped`;
+  }
+  if (lockedIds.includes(id) && reason.trim() === '') {
+    return `step ${id} has settled agents, so dropping it needs a reason`;
   }
   if (steps.length <= 1) {
     return 'a plan keeps at least one step';
@@ -181,16 +196,22 @@ type OpParams = {
   readonly steps: ReadonlyArray<LeadPlanStep>;
   readonly op: LeadPlanOp;
   readonly lockedIds: ReadonlyArray<string>;
+  readonly liveIds: ReadonlyArray<string>;
 };
 
-const stepsAfterOp = ({ steps, op, lockedIds }: OpParams): ReadonlyArray<LeadPlanStep> | string => {
+const stepsAfterOp = ({
+  steps,
+  op,
+  lockedIds,
+  liveIds,
+}: OpParams): ReadonlyArray<LeadPlanStep> | string => {
   if (op.op === 'add') {
     return addedStep({ steps, step: op.step });
   }
   if (op.op === 'split') {
     return splitSteps({ steps, id: op.step, into: op.into, lockedIds });
   }
-  return droppedStep({ steps, id: op.step, lockedIds });
+  return droppedStep({ steps, id: op.step, reason: op.reason, lockedIds, liveIds });
 };
 
 type ChangeOfParams = {
@@ -207,18 +228,32 @@ const changeOf = ({ op }: ChangeOfParams): LeadPlanChange => {
   return { kind: 'dropped', id: op.step, reason: op.reason };
 };
 
-export const applyLeadPlanPatch = ({ plan, ops, lockedIds }: PatchParams): LeadPlanPatchOutcome => {
+export const applyLeadPlanPatch = ({
+  plan,
+  ops,
+  lockedIds,
+  liveIds,
+}: PatchParams): LeadPlanPatchOutcome => {
   let steps = plan.steps;
   const changes: LeadPlanChange[] = [];
+  const dropped: LeadPlanDropped[] = [...(plan.dropped ?? [])];
   for (const op of ops) {
-    const next = stepsAfterOp({ steps, op, lockedIds });
+    const next = stepsAfterOp({ steps, op, lockedIds, liveIds });
     if (typeof next === 'string') {
       return planRefusalOf({ message: next });
+    }
+    if (op.op === 'drop') {
+      const gone = steps.find((step) => step.id === op.step);
+      dropped.push({ id: op.step, title: gone?.title ?? '', reason: op.reason.trim() });
     }
     steps = next.map((step) => dedupedAfter({ step }));
     changes.push(changeOf({ op }));
   }
-  return { kind: 'ok', plan: { ...plan, steps }, changes };
+  return {
+    kind: 'ok',
+    plan: { ...plan, steps, ...(dropped.length === 0 ? {} : { dropped }) },
+    changes,
+  };
 };
 
 type VisitParams = { readonly id: string };

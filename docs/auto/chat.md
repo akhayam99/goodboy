@@ -254,7 +254,7 @@ plan's agents). The trace numbers nothing itself.
   stored).
 - The trace sits where its first agent's batch was launched, as the cards do
   (`traceInsertionOf`), and takes the plan approval line of its replies.
-- While an agent runs, the strip above the composer holds only actions (`DockLiveLine`): **Stop run**, then **Open plan** (a settled plan) and **See notes** (notes changed) (`ConversationStop.extras`). Below 32rem of strip width (a container rule, not the window) two or more of them take a second line. It says no state text: that lives in the live row at the end of the chat. When nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block.
+- While an agent runs, the strip above the composer holds only actions (`DockLiveLine`): **Stop run**, then **Open plan** (a settled plan, never at level 4 or 5) and **See notes** (notes changed) (`ConversationStop.extras`). Below 32rem of strip width (a container rule, not the window) two or more of them take a second line. It says no state text: that lives in the live row at the end of the chat. When nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block.
 
 ## The dock
 
@@ -271,14 +271,14 @@ and **Open Implementer**. Push, pull request and grant asks are in
 `dockPlanOf` decides the line; the glance, the placeholder and the retry targets
 read it too.
 
-| State    | Line                                                                                                                                                              |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Waits    | "Plan v1 needs approval": **Approve and start Build** (the page's one primary), **Ask for changes** (opens the Auto page and focuses the composer), **Open plan** |
-| Updating | "Updating plan v1 to v2" with the planner's state and Open plan; no Approve in the dock, Ask for changes is disabled                                              |
-| Failed   | "Plan v2 failed" with the reason, **Retry plan v2**, **Keep plan v1**                                                                                             |
-| Approved | "Plan v1 approved" with **Open plan**, artifact colour (`AUTO_STATE_TONE.artifact`), never green                                                                  |
-| Used     | "Plan v1 used"                                                                                                                                                    |
-| Level 4+ | "Plan v1 · no approval needed" (`planAwaitsYou`)                                                                                                                  |
+| State    | Line                                                                                                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Waits    | "Plan v1 needs approval": **Approve and start Build** (the page's one primary), **Ask for changes** (opens the Auto page and focuses the composer), **Open plan**              |
+| Updating | "Updating plan v1 to v2" with the planner's state and Open plan; no Approve in the dock, Ask for changes is disabled                                                           |
+| Failed   | "Plan v2 failed" with the reason, **Retry plan v2**, **Keep plan v1**                                                                                                          |
+| Approved | "Plan v1 approved" with **Open plan**, artifact colour (`AUTO_STATE_TONE.artifact`), never green                                                                               |
+| Used     | "Plan v1 used"                                                                                                                                                                 |
+| Level 4+ | Nothing. The plan is consumed: no row, no **Open plan** chip, no pane (`AutoDock` passes `isSettledHidden`, `useAutoChat` skips the chip). The steps are pinned by `LeadSteps` |
 
 A plan page at that level shows the badge "No approval needed" and no **Approve** or **Ask for changes** button (`AutoPlanToolbar`); the Lead starts the Build on its own.
 

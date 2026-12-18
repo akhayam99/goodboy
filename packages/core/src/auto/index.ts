@@ -465,6 +465,14 @@ export {
 } from './leadEditSpec';
 
 export {
+  RUN_LEDGER_HEADER,
+  runLedgerOf,
+  type RunLedgerDone,
+  type RunLedgerRefusal,
+  type RunLedgerStep,
+} from './runLedger';
+
+export {
   LEAD_PLAN_ID_PATTERN,
   LEAD_PLAN_STEPS_MAX,
   applyLeadPlanPatch,
@@ -475,6 +483,7 @@ export {
   leadPlanIdsOf,
   type LeadPlan,
   type LeadPlanChange,
+  type LeadPlanDropped,
   type LeadPlanOp,
   type LeadPlanPatchOutcome,
   type LeadPlanStep,
@@ -488,7 +497,7 @@ export {
   LEAD_PLAN_PATCH_SHAPE,
   leadPlanApproachOf,
   leadPlanChangeLineOf,
-  leadPlanCreatedLineOf,
+  leadPlanDroppedOf,
   leadPlanMarkdownOf,
   leadPlanSectionOf,
   type LeadPlanAgent,

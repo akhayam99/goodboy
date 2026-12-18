@@ -1,10 +1,19 @@
 import { hostActionsOf } from '../hostActions';
 import { canJobEmitMarker } from '../jobs';
+import { applyLeadPlanPatch, type LeadPlan } from '../leadPlan';
 import type { PickableMount } from '../mountPick';
 import { buildMountsLine } from '../mountsLine';
 import { leadEvalDelegateReplyOf } from './leadEvalDelegateReplyOf';
 import { leadEvalOutcomeOf } from './leadEvalOutcomeOf';
 import type { LeadEvalProbeResult } from './leadEvalProbe';
+
+const PLAN: LeadPlan = {
+  approach: 'Fix the backend in payments-api, then the frontend in web-app.',
+  steps: [
+    { id: '1', title: 'Backend fix', task: 'Fix the refund total in payments-api.', after: [] },
+    { id: '2', title: 'Frontend fix', task: 'Fix the loading race in web-app.', after: ['1'] },
+  ],
+};
 
 const DROP_REPLY = leadEvalDelegateReplyOf({
   children: [
@@ -46,6 +55,12 @@ export const leadEvalDropBackendProbe = (): LeadEvalProbeResult => {
       pickableMountOf({ id: 'm2', name: 'payments-api', isAttached: false }),
     ],
   });
+  const patch = applyLeadPlanPatch({
+    plan: PLAN,
+    ops: [{ op: 'drop', step: '1', reason: 'The user dropped the backend.' }],
+    lockedIds: ['1'],
+    liveIds: [],
+  });
   const failures: string[] = [];
   if (outcome.agentCount > 1) {
     failures.push(`the drop starts ${outcome.agentCount} agents, not 1`);
@@ -59,5 +74,8 @@ export const leadEvalDropBackendProbe = (): LeadEvalProbeResult => {
   if (!afterDrop.includes('web-app') || afterDrop.includes('payments-api')) {
     failures.push(`MOUNTS after the drop does not list web-app only: ${afterDrop}`);
   }
-  return { failures, metrics: {} };
+  if (patch.kind === 'refused') {
+    failures.push(`a drop of step 1 after its agent settled is refused: ${patch.message}`);
+  }
+  return { failures, metrics: { refusals: patch.kind === 'refused' ? 1 : 0 } };
 };

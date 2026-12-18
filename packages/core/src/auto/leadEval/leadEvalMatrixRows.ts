@@ -64,13 +64,11 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   {
     id: 'two-refusals',
     title: 'two refusals in a row end at the user, not in a third Lead turn',
-    expectedToFailUntil: 'v3-u7',
     run: leadEvalRefusalStreakProbe,
   },
   {
     id: 'decided-fact',
     title: 'a settled fact is not asked again after the Lead turn is rebuilt',
-    expectedToFailUntil: 'v3-u7',
     run: leadEvalDecidedFactProbe,
   },
   {
@@ -128,13 +126,13 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   },
   {
     id: 'drop-backend',
-    title: 'drop the backend: 1 agent, an area-drop action, MOUNTS lists web-app only',
+    title:
+      'drop the backend: 1 agent, an area-drop action, MOUNTS lists web-app only, step 1 Dropped',
     run: leadEvalDropBackendProbe,
   },
   {
     id: 'drop-step',
     title: 'a step whose agent settled can be dropped from the plan',
-    expectedToFailUntil: 'v4-n4+v3-u7',
     run: leadEvalDropStepProbe,
   },
   {
@@ -145,7 +143,6 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   {
     id: 'language',
     title: 'Italian in, Italian out, 8 turns',
-    expectedToFailUntil: 'v4-n5+v3-u7',
     run: leadEvalLanguageProbe,
   },
   {
