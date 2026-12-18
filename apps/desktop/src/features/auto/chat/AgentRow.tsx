@@ -11,6 +11,7 @@ import { WorkTimeContext } from '../../workTreeModel/workTimeSource';
 import { addressLabelOf } from '../graph/addressLabelOf';
 import { agentCardOf } from './agentCardOf';
 import { agentRingOf } from './agentRingOf';
+import { displayPlacesOf } from '../displayPlacesOf';
 import { agentRowFactLinesOf } from './agentRowFactLinesOf';
 import { agentRowFactOf } from './agentRowFactOf';
 import { agentRowStateOf } from './agentRowStateOf';
@@ -70,7 +71,8 @@ export const AgentRow = ({
     state === 'queued'
       ? waitText
       : (revision ?? (state !== rowState ? 'Not ok' : card.status.word));
-  const fact = agentRowFactOf({ card, lines, state });
+  const places = displayPlacesOf({ delegations: [delegation] });
+  const fact = agentRowFactOf({ card, lines, state, places });
   const appFacts = agentRowFactLinesOf({ delegation, state });
   const title = shortPathsOf({ text: name });
   const isMoving = !prefersReducedMotion();

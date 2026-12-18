@@ -1,6 +1,8 @@
 import { pullRequestOfResult } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import { isRecord } from '@goodboy/types/helpers';
+import { displayPlacesOf } from '../displayPlacesOf';
+import { displayTextOf } from '../displayTextOf';
 import type { AgentRowState } from './agentRowStateOf';
 
 type Params = {
@@ -35,7 +37,11 @@ export const agentRowFactLinesOf = ({ delegation, state }: Params): ReadonlyArra
     return [];
   }
   const mount = delegation.target['mountName'];
-  const started = typeof mount === 'string' && mount !== '' ? [`Started on ${mount}`] : [];
+  const shownMount =
+    typeof mount === 'string'
+      ? displayTextOf({ text: mount, places: displayPlacesOf({ delegations: [delegation] }) })
+      : '';
+  const started = shownMount === '' ? [] : [`Started on ${shownMount}`];
   const verified = verifiedOf({ result: delegation.result });
   if (verified === null) {
     return started;
