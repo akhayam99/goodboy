@@ -1,6 +1,7 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use super::commit::Commits;
 use super::error::VoiceError;
 use super::ports::{VoiceEvents, VoiceSpeech};
 use super::types::{
@@ -37,6 +38,7 @@ struct Slot {
     started_at_ms: i64,
     has_ticker: bool,
     partial_samples: usize,
+    commits: Commits,
 }
 
 #[derive(Default)]
@@ -179,6 +181,7 @@ impl Captures {
                 started_at_ms: (self.now_ms)(),
                 has_ticker: false,
                 partial_samples: 0,
+                commits: Commits::default(),
             });
             id
         };
@@ -329,18 +332,23 @@ impl Captures {
         };
         let language = request.language.clone();
         let heard = self.speech.transcribe(request);
-        if !self.is_live(id) {
-            return false;
-        }
         let Ok(spoken) = heard else {
-            return true;
+            return self.is_live(id);
         };
         if spoken.text.is_empty() {
-            return true;
+            return self.is_live(id);
         }
+        let heard = {
+            let mut inner = lock(&self.inner);
+            let Some(slot) = inner.slot.as_mut().filter(|slot| slot.id == id) else {
+                return false;
+            };
+            slot.commits.advance(&spoken.text)
+        };
         let payload = TranscriptPayload {
             capture_id: id.to_string(),
-            text: spoken.text,
+            committed: heard.committed,
+            pending_words: heard.pending_words,
             language,
             is_final: false,
             error: None,
@@ -380,28 +388,32 @@ impl Pending {
         let payload = match outcome {
             Ok(Some(spoken)) => TranscriptPayload {
                 capture_id: id,
-                text: spoken.text,
+                committed: spoken.text,
+                pending_words: 0,
                 language: spoken.language.unwrap_or(language),
                 is_final: true,
                 error: None,
             },
             Ok(None) => TranscriptPayload {
                 capture_id: id,
-                text: String::new(),
+                committed: String::new(),
+                pending_words: 0,
                 language,
                 is_final: true,
                 error: None,
             },
             Err(Unheard::Superseded) => TranscriptPayload {
                 capture_id: id,
-                text: String::new(),
+                committed: String::new(),
+                pending_words: 0,
                 language,
                 is_final: true,
                 error: None,
             },
             Err(Unheard::Failed(message)) => TranscriptPayload {
                 capture_id: id,
-                text: String::new(),
+                committed: String::new(),
+                pending_words: 0,
                 language,
                 is_final: true,
                 error: Some(message),

@@ -44,7 +44,8 @@ pub(crate) struct StartedCapture {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct TranscriptPayload {
     pub capture_id: String,
-    pub text: String,
+    pub committed: String,
+    pub pending_words: usize,
     pub language: String,
     pub is_final: bool,
     #[serde(skip_serializing_if = "Option::is_none")]

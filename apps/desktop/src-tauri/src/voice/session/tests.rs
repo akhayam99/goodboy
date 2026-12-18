@@ -207,7 +207,7 @@ fn a_held_key_listens_then_hands_the_words_to_its_own_window() {
     let (label, payload) = &transcripts[0];
     assert_eq!(label, "main");
     assert_eq!(payload.capture_id, id);
-    assert_eq!(payload.text, "apri il calendario");
+    assert_eq!(payload.committed, "apri il calendario");
     assert_eq!(payload.language, "it");
     assert!(payload.is_final);
     assert_eq!(payload.error, None);
@@ -340,7 +340,7 @@ fn a_failed_decode_shows_the_error_and_leaves_the_text_empty() {
     rig.mic.say(1.0);
     rig.captures.stop(&id).unwrap().run();
     let transcripts = rig.events.transcripts.lock().unwrap();
-    assert_eq!(transcripts[0].1.text, "");
+    assert_eq!(transcripts[0].1.committed, "");
     assert_eq!(
         transcripts[0].1.error.as_deref(),
         Some("Speech engine stopped")
@@ -356,7 +356,7 @@ fn a_press_with_no_speech_says_nothing_and_skips_the_engine() {
     rig.captures.stop(&id).unwrap().run();
     assert!(rig.speech.heard.lock().unwrap().is_empty());
     let transcripts = rig.events.transcripts.lock().unwrap();
-    assert_eq!(transcripts[0].1.text, "");
+    assert_eq!(transcripts[0].1.committed, "");
     assert_eq!(transcripts[0].1.error, None);
 }
 
@@ -513,9 +513,29 @@ fn a_partial_shows_the_words_so_far_without_ending_the_capture() {
     let partials = partials_of(&rig);
     assert_eq!(partials.len(), 1);
     assert_eq!(partials[0].capture_id, id);
-    assert_eq!(partials[0].text, "apri il calendario");
+    assert_eq!(partials[0].committed, "");
+    assert_eq!(partials[0].pending_words, 3);
     assert!(rig.speech.requests.lock().unwrap()[0].is_partial);
     assert!(!rig.mic.is_stopped());
+}
+
+#[test]
+fn two_partials_that_agree_commit_their_words_and_the_final_resolves_the_rest() {
+    let rig = rig();
+    let id = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    assert!(rig.captures.partial(&id));
+    rig.mic.say(1.0);
+    assert!(rig.captures.partial(&id));
+    let partials = partials_of(&rig);
+    assert_eq!(partials[1].committed, "apri il calendario");
+    assert_eq!(partials[1].pending_words, 0);
+    rig.captures.stop(&id).unwrap().run();
+    let transcripts = rig.events.transcripts.lock().unwrap();
+    let last = &transcripts.last().unwrap().1;
+    assert!(last.is_final);
+    assert_eq!(last.committed, "apri il calendario");
+    assert_eq!(last.pending_words, 0);
 }
 
 #[test]

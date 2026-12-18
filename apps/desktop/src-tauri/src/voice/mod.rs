@@ -1,4 +1,5 @@
 pub(crate) mod commands;
+mod commit;
 mod error;
 mod events;
 mod ports;
