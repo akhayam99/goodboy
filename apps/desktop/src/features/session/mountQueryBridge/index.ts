@@ -210,7 +210,7 @@ const forkFrom = async ({ request }: InspectParams): Promise<MountBridgeOutcome>
     db: tauriDatabase,
     sessionId: request.sessionId,
   });
-  if (trees.length > 0) {
+  if (trees.some((tree) => tree.phase !== 'finished' && tree.phase !== 'stopped')) {
     return { ok: false, error: LEAD_FORK_REFUSAL, code: 'mount_unavailable' };
   }
   const source = await loadedMount(request);
