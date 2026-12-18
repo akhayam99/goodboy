@@ -1,3 +1,4 @@
+import { untrustedBlock } from '@goodboy/core/untrustedBlock';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
 import type { LookBase } from './lookParams';
 import { calendarRangeOf, type CalendarLookRange } from './calendarRangeOf';
@@ -22,7 +23,7 @@ export const lookCalendar = ({ state, now, range = 'today' }: Params) => {
       .filter((event) => event.start < wanted.to && event.end > wanted.from)
       .sort((a, b) => a.start - b.start)
       .map((event) => ({
-        title: event.title,
+        title: untrustedBlock({ source: 'a calendar event title', text: event.title }),
         starts: event.isAllDay ? 'all day' : formatClock({ at: event.start }),
         ends: event.isAllDay ? null : formatClock({ at: event.end }),
         location: event.location,

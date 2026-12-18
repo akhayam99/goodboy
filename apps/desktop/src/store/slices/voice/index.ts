@@ -2,8 +2,8 @@ import type { SliceDeps } from '../../slice-types';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { cancelPlan } from './cancelPlan';
 import { cancelVoiceLoop } from './cancelVoiceLoop';
+import { coordinateLoop } from './coordinateLoop';
 import { createLoopRuns } from './loopRuns';
-import { runVoiceLoop } from './runVoiceLoop';
 import { confirmStep } from './confirmStep';
 import { createDictationActions } from './dictationActions';
 import { expireConfirm } from './expireConfirm';
@@ -32,7 +32,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     submitUtterance: submitUtterance({
       set,
       get,
-      coordinate: runVoiceLoop({ set, get, latest, planPorts, runs }),
+      coordinate: coordinateLoop({ set, get, latest, planPorts, runs }),
     }),
     confirmStep: confirmStep({ set, get, planPorts }),
     cancelPlan: cancelPlan({ set, get, latest }),

@@ -48,13 +48,18 @@ const round = ({ calls, isFinal = false }: RoundParams): string =>
 const sayText = (text: string): string => round({ calls: [{ tool: 'say', args: { text } }] });
 
 const handleOfWebhook = (userMessage: string): string =>
-  new RegExp(`"handle":"(s\\d+)","title":"${WEBHOOK_TITLE}`).exec(userMessage)?.[1] ?? 'none';
+  new RegExp(`"handle":"(s\\d+)","title":"[^"]*${WEBHOOK_TITLE}`).exec(userMessage)?.[1] ?? 'none';
 
 const markTheWebhook = (userMessage: string): string =>
   round({
     calls: [{ tool: 'test.mark', args: { sessionId: { handle: handleOfWebhook(userMessage) } } }],
     isFinal: true,
   });
+
+const markBySpoken = round({
+  calls: [{ tool: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } }],
+  isFinal: true,
+});
 
 const say = (text: string) =>
   store.getState().submitUtterance({ text, language: 'en', source: 'typed', ports: kit.ports });
@@ -258,12 +263,12 @@ describe('the tool loop', () => {
     expect(steps[1]?.reason).toBe('Skipped: step 1 did not fail.');
   });
 
-  it('drops a late answer when the developer said something else in the meantime', async () => {
+  it('keeps going when the hotkey writes a new heard line during a round', async () => {
     let open: () => void = () => undefined;
     const gate = new Promise<void>((resolve) => {
       open = resolve;
     });
-    model.say({ text: markTheWebhook, gate });
+    model.say({ text: markBySpoken, gate });
 
     const first = say('mark the newest one');
     await vi.waitFor(() => expect(model.prompts).toHaveLength(1));
@@ -282,9 +287,9 @@ describe('the tool loop', () => {
     });
     open();
 
-    await expect(first).resolves.toBe('empty');
-    expect(kit.log).toEqual([]);
-    expect(store.getState().voicePlan).toBeNull();
+    await expect(first).resolves.toBe('planned');
+    expect(kit.log).toEqual([`mark:${fx.s2.id}`]);
+    expect(loop()?.status).toBe('done');
   });
 
   it('drops the older loop when a newer phrase takes the loop', async () => {
@@ -292,7 +297,7 @@ describe('the tool loop', () => {
     const gate = new Promise<void>((resolve) => {
       open = resolve;
     });
-    model.say({ text: markTheWebhook, gate });
+    model.say({ text: markBySpoken, gate });
     model.say({ text: sayText('Newer answer.') });
 
     const first = say('mark the newest one');
@@ -304,5 +309,65 @@ describe('the tool loop', () => {
     await expect(first).resolves.toBe('empty');
     expect(kit.log).toEqual([]);
     expect(loop()?.said).toBe('what is on the board');
+  });
+
+  it('ends a fourth round of plain dos as done, not as a stop after four rounds', async () => {
+    const mark = { tool: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } };
+    model.say({ text: round({ calls: [{ tool: 'look.board' }] }) });
+    model.say({ text: round({ calls: [{ tool: 'look.tasks' }] }) });
+    model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
+    model.say({ text: round({ calls: [mark] }) });
+
+    await say('mark the webhook one');
+
+    expect(model.prompts).toHaveLength(4);
+    expect(kit.log).toEqual([`mark:${fx.s2.id}`]);
+    expect(loop()?.status).toBe('done');
+    expect(loop()?.items.at(-1)).not.toEqual({ kind: 'end', text: 'I stopped after 4 rounds.' });
+  });
+
+  it('keeps the model numbering when two calls are identical and a condition points past them', async () => {
+    kit.failNext({ times: 1 });
+    const flaky = { tool: 'test.flaky', args: { sessionId: { spoken: 'the webhook one' } } };
+    model.say({
+      text: round({
+        calls: [
+          flaky,
+          { ...flaky, onlyIf: { step: 1, outcome: 'failed' } },
+          {
+            tool: 'test.mark',
+            args: { sessionId: { spoken: 'the webhook one' } },
+            onlyIf: { step: 2, outcome: 'ok' },
+          },
+        ],
+        isFinal: true,
+      }),
+    });
+
+    await say('flake it, flake it again if it fails, then mark it');
+
+    expect(kit.log).toEqual([`flaky:${fx.s2.id}`, `flaky:${fx.s2.id}`, `mark:${fx.s2.id}`]);
+    expect(store.getState().voicePlan?.steps.map((step) => step.status)).toEqual([
+      'failed',
+      'done',
+      'done',
+    ]);
+  });
+
+  it('plans against the screen of the moment the phrase was said', async () => {
+    let open: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    store.setState({ currentSessionId: fx.s1.id });
+    model.say({ text: markBySpoken, gate });
+
+    const first = say('mark the webhook one');
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(1));
+    store.setState({ currentSessionId: fx.s2.id });
+    open();
+    await first;
+
+    expect(store.getState().voicePlan?.screen.sessionId).toBe(fx.s1.id);
   });
 });

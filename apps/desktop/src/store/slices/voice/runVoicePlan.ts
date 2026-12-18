@@ -186,10 +186,12 @@ const gateStep = ({
     return failStep({ set, get, planId, index, run, reason: blocked.reason });
   }
   const risk = riskOf({ command });
+  const isForced = run.isTainted?.() === true;
   const prompt =
     risk === 'confirm'
       ? { text, verb: confirmVerbOf({ command }) }
-      : (command.confirmNow?.({ args, state }) ?? null);
+      : (command.confirmNow?.({ args, state }) ??
+        (isForced ? { text, verb: confirmVerbOf({ command }) } : null));
   if (prompt === null || step.isConfirmed) {
     patchStep({ set, planId, index, patch: { describe: text } });
     return null;

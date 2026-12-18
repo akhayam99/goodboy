@@ -82,6 +82,23 @@ describe('a guessed issue step lands on the command that owns the key', () => {
     });
   });
 
+  it('keeps the condition of a step it moves to the other command', () => {
+    const moved = retargetIssueStep({
+      step: {
+        commandId: 'task.open',
+        args: { task: { spoken: 'NW-42' } },
+        onlyIf: { index: 0, outcome: 'failed' },
+      },
+      state: store.getState(),
+    });
+
+    expect(moved).toEqual({
+      commandId: 'record.open',
+      args: { record: { spoken: 'NW-42' } },
+      onlyIf: { index: 0, outcome: 'failed' },
+    });
+  });
+
   it('keeps a step that points at the screen, a linked task or a session name', () => {
     expect(retarget({ commandId: 'task.open', name: 'task', spoken: 'this task' }).commandId).toBe(
       'task.open',

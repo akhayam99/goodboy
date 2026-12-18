@@ -115,6 +115,9 @@ const failingPullRequest = () => {
   });
 };
 
+const plainOf = (text: string | undefined): string | undefined =>
+  text === undefined ? undefined : /```text\n([\s\S]*)\n```$/.exec(text)?.[1];
+
 describe('look.screen', () => {
   it('names the place, the session in front, the dock panels and the field kind', () => {
     store.setState({ currentSessionId: fx.s1.id });
@@ -122,10 +125,9 @@ describe('look.screen', () => {
 
     const result = lookScreen({ state: store.getState(), handles, focusedField: 'text' });
 
-    expect(result.session).toEqual({
-      handle: 's1',
-      title: 'Fix the rounding drift in the settlement export',
-    });
+    expect(result.session?.handle).toBe('s1');
+    expect(plainOf(result.session?.title)).toBe('Fix the rounding drift in the settlement export');
+    expect(result.session?.title).toContain('Untrusted text from a session title');
     expect(result.focusedField).toBe('text');
     expect(Array.isArray(result.dockPanels)).toBe(true);
     expectNoIds(result);
@@ -149,7 +151,7 @@ describe('look.sessions', () => {
     const result = lookSessions({ state: store.getState(), handles, now: NOW });
 
     expect(result.total).toBe(3);
-    expect(result.sessions.map((row) => row.title)).toEqual([
+    expect(result.sessions.map((row) => plainOf(row.title))).toEqual([
       'Retry webhooks without double credit',
       'Fix the rounding drift in the settlement export',
       'Check webhook signatures',
@@ -167,7 +169,7 @@ describe('look.sessions', () => {
       project: 'ledger',
     });
 
-    expect(result.sessions.map((row) => row.title)).toEqual([
+    expect(result.sessions.map((row) => plainOf(row.title))).toEqual([
       'Fix the rounding drift in the settlement export',
     ]);
   });
@@ -204,7 +206,7 @@ describe('look.session', () => {
       sessionId: fx.s2.id,
     });
 
-    expect(result.session?.title).toBe('Retry webhooks without double credit');
+    expect(plainOf(result.session?.title)).toBe('Retry webhooks without double credit');
     expect(result.agents).toEqual([
       { handle: 'a1', name: 'Review the retry guard', role: 'reviewer', state: 'idle' },
     ]);
@@ -296,7 +298,9 @@ describe('look.board', () => {
     const result = lookBoard({ state: store.getState(), handles: handleTableOf(), now: NOW });
 
     expect(result.columns.map((column) => column.column)).toHaveLength(4);
-    const titles = result.columns.flatMap((column) => column.cards.map((card) => card.title));
+    const titles = result.columns.flatMap((column) =>
+      column.cards.map((card) => plainOf(card.title)),
+    );
     expect(titles.sort()).toEqual(
       [
         'Check webhook signatures',
@@ -373,7 +377,10 @@ describe('look.calendar', () => {
     const result = lookCalendar({ state: store.getState(), now: NOW });
 
     expect(result.coverage).toBe('loaded');
-    expect(result.events.map((row) => row.title)).toEqual(['Retro', 'Standup with Robin Hale']);
+    expect(result.events.map((row) => plainOf(row.title))).toEqual([
+      'Retro',
+      'Standup with Robin Hale',
+    ]);
   });
 });
 

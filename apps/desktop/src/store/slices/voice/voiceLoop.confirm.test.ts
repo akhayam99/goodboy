@@ -148,4 +148,46 @@ describe('the tool loop and the confirm gate', () => {
     expect(loop()?.status).toBe('done');
     expect(model.prompts).toHaveLength(1);
   });
+
+  it('drops a stale loop that wakes after the cancel of an older plan', async () => {
+    let open: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    model.say({ text: calls({ tool: 'test.send', isFinal: true }) });
+    await say('send it to the webhook one');
+    await vi.waitFor(() => expect(plan()?.steps[0]?.status).toBe('needs'));
+    const original = store.getState().cancelPlan;
+    store.setState({
+      cancelPlan: async (params) => {
+        await gate;
+        await original(params);
+      },
+    });
+    model.say({ text: calls({ tool: 'test.mark', isFinal: true }) });
+    model.say({ text: sayText('Newer answer.') });
+
+    const first = say('mark the webhook one');
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(2));
+    await say('what is on the board');
+    open();
+    await first;
+
+    expect(loop()?.said).toBe('what is on the board');
+    expect(kit.log).toEqual([]);
+    expect(plan()?.steps.some((step) => step.commandId === 'test.mark')).toBe(false);
+  });
+
+  it('still runs a paused step on yes after a newer phrase answered in between', async () => {
+    model.say({ text: calls({ tool: 'test.send', isFinal: true }) });
+    model.say({ text: sayText('Three sessions are open.') });
+
+    await say('send it to the webhook one');
+    await vi.waitFor(() => expect(plan()?.steps[0]?.status).toBe('needs'));
+    await say('how many sessions are running');
+    await store.getState().confirmStep({ planId: plan()?.id ?? '', stepIndex: 0 });
+
+    expect(kit.log).toEqual([`send:${fx.s2.id}`]);
+    expect(plan()?.steps[0]?.status).toBe('done');
+  });
 });
