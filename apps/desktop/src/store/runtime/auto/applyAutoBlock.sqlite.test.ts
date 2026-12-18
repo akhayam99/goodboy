@@ -330,7 +330,7 @@ describe('a block that cannot be applied', () => {
     expect(storedDeliveryOf({ value: accepted?.payload })?.rowIds).toContain(String(accepted?.id));
   });
 
-  const WIZARD = [{ role: 'wizard', task: 'Plan the fix.', reason: 'a plan from failures' }];
+  const WIZARD = [{ role: 'scout', reason: 'a plan from failures' }];
 
   it('ends two refused hand overs with a reason and a Retry, and never wakes the Lead a third time', async () => {
     const world = await started();
@@ -347,7 +347,7 @@ describe('a block that cannot be applied', () => {
     const tree = await treeOf(world);
     expect(tree).toMatchObject({ phase: 'blocked' });
     expect(tree?.blockedReason).toBe(
-      'The Lead kept trying to start agents and was refused: it named a role that does not exist. Retry to let it choose again, or tell it what to change.',
+      'The Lead kept trying to start agents and was refused: the request had no role or no task, or named something that is not there. Retry to let it choose again, or tell it what to change.',
     );
     expect(isAutoGateBlock({ reason: tree?.blockedReason ?? null })).toBe(true);
     expect(await refusalsOf(world)).toHaveLength(2);
@@ -391,7 +391,7 @@ describe('a block that cannot be applied', () => {
 
   it('does not mark a refusal of another kind as a repeat', async () => {
     const world = await started();
-    const wizard = [{ role: 'wizard', task: 'Cast the fix.', reason: 'a plan from failures' }];
+    const wizard = [{ role: 'scout', reason: 'a plan from failures' }];
 
     await autoTurnEndsWithBlock({ world, block: delegateBlock(wizard, 'r1') });
     await autoTurnEnds({ world, text: 'Handing over.\n<<auto>>{"action": "delegate", <</auto>>' });
@@ -508,7 +508,7 @@ describe('settling more than once, late, or after a crash', () => {
     const ended = endedTurn({
       runId: turn.runId,
       deliveryId: turn.deliveryId,
-      assistantText: autoBlockText(delegateBlock([{ role: 'wizard', task: 'x', reason: 'y' }])),
+      assistantText: autoBlockText(delegateBlock([{ role: 'scout', reason: 'y' }])),
     });
 
     turn.onEnded(ended);

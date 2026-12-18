@@ -153,6 +153,12 @@ export const delegate = async ({
       perChild: parsed.perChild,
     });
   }
+  if (parsed.children.length === 0) {
+    return {
+      isOk: true,
+      data: { accepted: false, next: 'The children list was empty, so nothing was started.' },
+    };
+  }
   const { requestId, replay } = await resolveRequestReplay({
     db: ctx.db,
     treeId: grant.treeId,
