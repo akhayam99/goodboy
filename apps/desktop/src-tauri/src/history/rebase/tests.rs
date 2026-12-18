@@ -33,6 +33,43 @@ fn a_rebase_plan_lists_the_branch_commits_onto_origin() {
 }
 
 #[test]
+fn a_rebase_plan_fetches_a_base_branch_that_only_exists_on_origin() {
+    let b = branch("rebase-plan-origin-only");
+    with_remote(&b);
+    git_ok(&b.root, &["checkout", "-b", "stack-base", "main"]);
+    let stacked = commit(&b.root, "stack.txt", "stack\n", "stack base moves on");
+    git_ok(&b.root, &["push", "origin", "stack-base"]);
+    git_ok(&b.root, &["checkout", "feature"]);
+    git_ok(&b.root, &["branch", "-D", "stack-base"]);
+    git_ok(
+        &b.root,
+        &["update-ref", "-d", "refs/remotes/origin/stack-base"],
+    );
+    git_ok(
+        &b.root,
+        &[
+            "config",
+            "remote.origin.fetch",
+            "+refs/heads/main:refs/remotes/origin/main",
+        ],
+    );
+    let plan = rebase_plan(&b.root, Some("stack-base"), true).unwrap();
+    assert_eq!(plan.onto_ref, "origin/stack-base");
+    assert_eq!(plan.onto, stacked);
+}
+
+#[test]
+fn a_rebase_plan_says_the_base_branch_is_gone_when_no_copy_exists() {
+    let b = branch("rebase-plan-base-gone");
+    with_remote(&b);
+    let error = rebase_plan(&b.root, Some("stack-base"), true).unwrap_err();
+    let message = error.to_string();
+    assert!(message.contains("stack-base is gone"), "{message}");
+    assert!(message.contains("Pick another base branch"), "{message}");
+    assert!(!message.contains("unknown commit"), "{message}");
+}
+
+#[test]
 fn a_rebase_plan_without_a_named_base_rebases_onto_the_develop_branch() {
     let root = init_repo("rebase-plan-develop");
     git_ok(&root, &["branch", "-m", "main", "develop"]);
