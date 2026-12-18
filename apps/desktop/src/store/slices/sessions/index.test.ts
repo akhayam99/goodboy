@@ -1194,7 +1194,7 @@ describe('store contract', () => {
 
       const written = vi.mocked(db.upsertSessionExternalTask).mock.calls.map(([{ task }]) => task);
       expect(written).toHaveLength(1);
-      expect(written[0]?.branch).toBe('goodboy/har-212-retry-failed-payments');
+      expect(written[0]?.branch).toBe('goodboy/feat-har-212-retry-failed-payments');
       expect(written[0]?.scope).toBeUndefined();
     });
 
@@ -1219,7 +1219,7 @@ describe('store contract', () => {
 
       expect(storySpies.createWorktree).toHaveBeenCalledWith(
         expect.objectContaining({
-          branchName: 'goodboy/grw-1220-applicare-nuove-icone-navbar',
+          branchName: 'goodboy/feat-grw-1220-applicare-nuove-icone',
         }),
       );
     });
@@ -1257,7 +1257,7 @@ describe('store contract', () => {
       });
 
       expect(storySpies.createWorktree).toHaveBeenCalledWith(
-        expect.objectContaining({ branchName: 'project-prefix/study-plan' }),
+        expect.objectContaining({ branchName: 'project-prefix/feat-study-plan' }),
       );
     });
 
@@ -1277,7 +1277,7 @@ describe('store contract', () => {
       });
 
       expect(storySpies.createWorktree).toHaveBeenCalledWith(
-        expect.objectContaining({ branchName: 'workspace-prefix/study-plan' }),
+        expect.objectContaining({ branchName: 'workspace-prefix/feat-study-plan' }),
       );
     });
 

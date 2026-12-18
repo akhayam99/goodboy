@@ -45,11 +45,18 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
   gets `<prefix>/<slug>`. The task id only enters when the session starts from a
   task: a task linked later never renames the branch. The prefix may hold `/`
   (`team/ak`); the worktree folder stays flat because `/` becomes `-`.
-- The `{slug}` keeps 2 to 5 meaningful words of the goal (`goalBranchSlug`,
+- The branch starts with a change type, `<prefix>/<type>-...`: `fix`, `feat`,
+  `chore`, `refactor`, `docs` or `test`, read from the words of the goal
+  (`branchTypeOf`, a bug word such as "crash", "errore" or "perde" gives `fix`,
+  no match gives `feat`). With a task and the default template the key follows
+  the type (`ak/fix-acme-142-questionnaire-lost`); `sessionBranchNaming` joins
+  both into one slug. A custom template keeps its own `{task-id}` placement and
+  gets `<type>-<words>` as `{slug}`. Existing branches are never renamed.
+- The words keep 2 to 5 meaningful words of the goal (`goalBranchSlug`,
   read by `sessionBranchNaming`): English and Italian filler is dropped
-  ("devo fare la", "I need to", "please"), accents fold, a ticket id such as
-  `HBL-412` comes first, and the slug stops at 40 characters on a word
-  boundary. A goal with no meaningful word falls back to the plain slug. The
+  ("devo fare la", "I need to", "please"), accents fold, and the whole slug,
+  type and key included, stops at 40 characters on a word boundary. A goal
+  with no meaningful word falls back to the plain slug. The
   title written later never renames the branch: it lands during the first turn,
   and a switch then would bump the mount revision under running agents.
 - The default branch name is always English, whatever language the goal is in.

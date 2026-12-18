@@ -92,7 +92,7 @@ describe('resolveEnglishGoalSlug', () => {
     const slug = await resolve({ goal });
 
     expect(slug).toBe('remove-offline-path-psi-campaigns');
-    expect(branchOf({ goal })).toBe('ak/remove-offline-path-psi-campaigns');
+    expect(branchOf({ goal })).toBe('ak/feat-remove-offline-path-psi-campaigns');
     expect(modelCalls()).toHaveLength(1);
   });
 
@@ -102,7 +102,7 @@ describe('resolveEnglishGoalSlug', () => {
 
     await resolve({ goal });
 
-    expect(branchOf({ goal })).toBe('ak/grw-1619-add-invoices-section-harborline');
+    expect(branchOf({ goal })).toBe('ak/feat-grw-1619-add-invoices-section');
   });
 
   it('asks once for the same goal and serves the answer from memory after that', async () => {
@@ -124,7 +124,7 @@ describe('resolveEnglishGoalSlug', () => {
     const slug = await resolve({ goal });
 
     expect(slug).toBeNull();
-    expect(branchOf({ goal })).toBe('ak/rimuovere-vecchio-pannello-cascadia');
+    expect(branchOf({ goal })).toBe('ak/feat-rimuovere-vecchio-pannello-cascadia');
   });
 
   it('falls back to the local slug when the model fails', async () => {
@@ -136,7 +136,7 @@ describe('resolveEnglishGoalSlug', () => {
     const slug = await resolve({ goal });
 
     expect(slug).toBeNull();
-    expect(branchOf({ goal })).toBe('ak/controllare-servizio-ledger-core-dopo');
+    expect(branchOf({ goal })).toBe('ak/feat-controllare-servizio-ledger-core');
   });
 
   it('falls back to the local slug when the model takes longer than three seconds', async () => {
@@ -152,7 +152,7 @@ describe('resolveEnglishGoalSlug', () => {
     const slug = await pending;
 
     expect(slug).toBeNull();
-    expect(branchOf({ goal })).toBe('ak/spostare-notifiche-notify-relay-coda');
+    expect(branchOf({ goal })).toBe('ak/feat-spostare-notifiche-notify-relay');
   });
 
   it('makes no model call for an English goal', async () => {
@@ -190,7 +190,7 @@ describe('resolveEnglishGoalSlug', () => {
       taskIdentifiers: ['PAY-77'],
     });
 
-    expect(buildBranchName(naming)).toBe('ak/pay-77-update-refund-rules-payments-api');
+    expect(buildBranchName(naming)).toBe('ak/feat-pay-77-update-refund-rules-payments');
   });
 
   it('keeps an explicit slug and never reads the English one', async () => {
