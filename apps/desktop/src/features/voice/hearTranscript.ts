@@ -1,6 +1,8 @@
 import { formatError } from '@goodboy/ui';
 import type { VoicePorts } from '../commands/voicePorts';
 import type { AppStore } from '../../store/store';
+import { snapNamesOf } from './snapNamesOf';
+import { snapTargetsOf } from './snapTargetsOf';
 import type { VoiceTranscript } from './voiceTypes';
 
 type Params = {
@@ -45,13 +47,14 @@ export const hearTranscript = async ({
     return;
   }
   const language = transcript.language === '' ? null : transcript.language;
+  const text = snapNamesOf({ text: transcript.text, names: snapTargetsOf({ state }) });
   const ports = await portsOrNull({ loadPorts });
   if (getState().voiceHeard?.id !== heard.id) {
     return;
   }
   if (ports === null) {
-    getState().voiceMarkUnloaded({ heardId: heard.id, said: transcript.text.trim(), language });
+    getState().voiceMarkUnloaded({ heardId: heard.id, said: text.trim(), language });
     return;
   }
-  await getState().submitUtterance({ text: transcript.text, language, source: 'voice', ports });
+  await getState().submitUtterance({ text, language, source: 'voice', ports });
 };

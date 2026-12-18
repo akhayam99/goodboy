@@ -22,7 +22,7 @@ The engine runs on this Mac, in a separate process, so a crash in it never ends 
 
 The same engine hears short spoken commands. A command keeps words a call would drop, such as "stop" or "yes". It goes ahead of the windows waiting in line and never cuts one short. Its language comes from your choice or from the phrase, among Italian, English, Spanish, French and German.
 
-On Auto, Goodboy never starts in English. It keeps the language you spoke last and changes it only after two clear phrases in another one. When it is not sure, it reads the phrase in the two likeliest languages and keeps the text with more of your names and command words. A phrase in Italian with English words, such as "mergia la pull request", stays Italian. Goodboy loads the model when the app opens, so the first phrase is not slow.
+On Auto, Goodboy never starts in English. It keeps the language you spoke last and changes it only after two clear phrases in another one. When it is not sure, it reads the phrase in the two likeliest languages and keeps the text with more of your names and command words. A phrase in Italian with English words, such as "mergia la pull request", stays Italian. Goodboy loads the model when the app opens, so the first phrase is not slow. A command the model starts to repeat is read again without your names, and the clean reading wins.
 
 The call is never sent anywhere to be turned into text. The only network calls are the two model downloads.
 
