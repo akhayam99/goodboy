@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { DrawerFrame } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
 import { useToolScope } from '../../../../shared/hooks/useToolScope';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { PageGuideButton } from '../../../help/PageGuideButton';
@@ -10,6 +12,8 @@ import { openChoiceOf } from '../../openChoiceOf';
 import { AssistantEmpty } from './AssistantEmpty';
 import { AssistantInput } from './AssistantInput';
 import { AssistantThread } from './AssistantThread';
+import { WatchCount } from '../Watches/WatchCount';
+import { WatchList } from '../Watches/WatchList';
 
 type Props = {
   readonly onClose: () => void;
@@ -17,6 +21,8 @@ type Props = {
 
 export const AssistantPane = ({ onClose }: Props) => {
   const input = useAssistantInput();
+  const [isWatchesOpen, setWatchesOpen] = useState(false);
+  const watchWorkspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
   const scope = useToolScope({ sessionId: null });
   const plan = useAppStore((state) => state.voicePlan);
   const hasTurns = useAppStore((state) => state.voiceTurnIds.length > 0);
@@ -39,9 +45,19 @@ export const AssistantPane = ({ onClose }: Props) => {
       icon={CONCEPT_ICONS.voice}
       count={scope}
       onClose={onClose}
-      action={<PageGuideButton />}
+      action={
+        <>
+          <WatchCount
+            workspaceId={watchWorkspaceId}
+            isOpen={isWatchesOpen}
+            onToggle={() => setWatchesOpen((isOpen) => !isOpen)}
+          />
+          <PageGuideButton />
+        </>
+      }
       dock={composer}
     >
+      {isWatchesOpen ? <WatchList workspaceId={watchWorkspaceId} /> : null}
       {hasTurns || isLive ? (
         <AssistantThread ports={input.ports} />
       ) : (

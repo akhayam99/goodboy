@@ -457,7 +457,7 @@ const planTurnOf = ({ plan }: PlanTurnParams): VoiceTurnEntry => {
   const entry = historyEntryOf({
     plan,
     createdAt: new Date().toISOString(),
-    meta: { threadId: null, workspaceId: null, place: { label: '', refs: [] } },
+    meta: { threadId: null, workspaceId: null, place: { label: '', refs: [] }, origin: 'user' },
   });
   return {
     ...entry,

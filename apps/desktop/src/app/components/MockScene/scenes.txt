@@ -99,6 +99,8 @@ assistant-confirm
 assistant-empty
 assistant-failed
 assistant-working
+assistant-watch
+assistant-watch-list
 attn-noise
 attn-noise-seen
 auto-asks-you

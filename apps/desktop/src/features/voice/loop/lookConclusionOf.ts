@@ -65,6 +65,9 @@ export const lookConclusionOf = ({ tool, data }: Params): string => {
       one: 'task',
     });
   }
+  if (tool === 'look.watches') {
+    return countNoun({ count: conclusionCountOf({ value: data, key: 'watches' }), one: 'watch' });
+  }
   if (tool === 'look.calendar') {
     return countNoun({ count: conclusionCountOf({ value: data, key: 'events' }), one: 'event' });
   }

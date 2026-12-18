@@ -475,6 +475,7 @@ export const NON_SESSION_STATE_KEYS = [
   'voiceTurns',
   'voiceTurnIds',
   'voiceWatches',
+  'hasVoiceWatchesLoaded',
   'voiceHeard',
   'voiceDictation',
   'voiceLevel',

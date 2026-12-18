@@ -45,6 +45,7 @@ export type PlanInputStep = {
   readonly commandId: CommandId;
   readonly args: RawArgs;
   readonly onlyIf?: StepCondition;
+  readonly resolved?: ResolvedArgs;
 };
 
 export type StepInverse = {

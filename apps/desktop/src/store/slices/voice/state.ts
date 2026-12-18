@@ -77,6 +77,7 @@ export type VoiceState = {
   readonly voiceTurns: Readonly<Record<string, VoiceTurnEntry>>;
   readonly voiceTurnIds: ReadonlyArray<string>;
   readonly voiceWatches: Readonly<Record<string, VoiceWatchRecord>>;
+  readonly hasVoiceWatchesLoaded: boolean;
   readonly voiceHeard: VoiceHeard | null;
   readonly voiceDictation: VoiceDictation | null;
   readonly voiceLevel: number;
@@ -95,6 +96,7 @@ export const voiceInitialState: VoiceState = {
   voiceTurns: {},
   voiceTurnIds: [],
   voiceWatches: {},
+  hasVoiceWatchesLoaded: false,
   voiceHeard: null,
   voiceDictation: null,
   voiceLevel: 0,

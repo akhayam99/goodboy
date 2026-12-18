@@ -14,6 +14,7 @@ import { lookSession } from './look/lookSession';
 import { lookSessions, type SessionsFilter } from './look/lookSessions';
 import { lookSettings } from './look/lookSettings';
 import { lookTasks } from './look/lookTasks';
+import { lookWatches } from './look/lookWatches';
 import { lookCheckLog } from './look/untrusted/lookCheckLog';
 import { lookDiff } from './look/untrusted/lookDiff';
 import { lookPage } from './look/untrusted/lookPage';
@@ -116,6 +117,9 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
   }
   if (tool === 'look.tasks') {
     return { isOk: true, data: lookTasks({ ...base, now }) };
+  }
+  if (tool === 'look.watches') {
+    return { isOk: true, data: lookWatches({ state, now, workspaceId }) };
   }
   if (tool === 'look.calendar') {
     const range = RANGES.find((candidate) => candidate === argTextOf({ args, name: 'range' }));
