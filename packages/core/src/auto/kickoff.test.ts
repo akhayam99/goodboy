@@ -332,3 +332,24 @@ describe('the envelope a child is asked for', () => {
     expect(text).toContain('verdict="not_ok"');
   });
 });
+
+describe('the kickoff of a reviewer with numbered questions', () => {
+  const kickoff = composeDelegationKickoff(
+    base({
+      role: 'reviewer',
+      task: 'Review the Harborline branch. 1) Is every change needed? 2) Is there a helper in ledger-core to reuse?',
+    }),
+  );
+
+  it('asks for one verdict per question with the search or test behind it', () => {
+    expect(kickoff).toContain('answer every question in its own line');
+    expect(kickoff).toContain('`N. not checked`');
+    expect(kickoff).toContain('the search, test or `file:line` behind it');
+  });
+
+  it('keeps the questions verbatim in the task', () => {
+    expect(kickoff).toContain(
+      '1) Is every change needed? 2) Is there a helper in ledger-core to reuse?',
+    );
+  });
+});

@@ -148,7 +148,6 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   {
     id: 'review-asks',
     title: 'a review with 3 questions returns 3 evidenced verdicts',
-    expectedToFailUntil: 'v4-n6',
     run: leadEvalReviewAsksProbe,
   },
   {
