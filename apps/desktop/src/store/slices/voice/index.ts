@@ -22,14 +22,20 @@ import { startPlan } from './startPlan';
 import { submitUtterance } from './submitUtterance';
 import { createThreadActions } from './threadActions';
 import { undoHistoryEntry } from './undoHistoryEntry';
+import { checkVoiceWatches } from './checkVoiceWatches';
+import { createWatchActions } from './watchActions';
 
 export const createVoiceSlice = ({ set, get }: SliceDeps) => {
   const latest = createLatestOnly();
   const planPorts = createPlanPorts();
   const runs = createLoopRuns();
   const thread = createThreadActions({ set, get, latest });
+  const start = startPlan({ set, get, latest, planPorts, runs });
+  const watches = createWatchActions({ set, get });
   return {
-    startPlan: startPlan({ set, get, latest, planPorts, runs }),
+    startPlan: start,
+    ...watches,
+    checkVoiceWatches: checkVoiceWatches({ get, start, move: watches.moveVoiceWatchState }),
     submitUtterance: submitUtterance({
       set,
       get,

@@ -11,7 +11,7 @@ export const waitingStepOf = ({ index, step }: Params): PlanStep => ({
   raw: step.args,
   status: 'waiting',
   describe: null,
-  resolved: null,
+  resolved: step.resolved ?? null,
   picked: {},
   pending: null,
   isConfirmed: false,

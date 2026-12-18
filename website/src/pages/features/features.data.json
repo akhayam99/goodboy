@@ -609,6 +609,12 @@
           "text": "Goodboy is a chat in the dock rail, where you type or talk and each phrase shows what it did.",
           "group": "Voice control",
           "also": "goodboy in the dock"
+        },
+        {
+          "title": "When something happens, do this",
+          "text": "Say when checks pass, a pull request is approved or merged, or a session needs you, and Goodboy acts then.",
+          "group": "Voice control",
+          "also": "watches"
         }
       ]
     },

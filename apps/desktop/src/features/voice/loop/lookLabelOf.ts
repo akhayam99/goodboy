@@ -11,6 +11,7 @@ const LABELS: Readonly<{ [tool: string]: string }> = {
   'look.tasks': 'Tasks',
   'look.calendar': 'Calendar',
   'look.settings': 'Settings',
+  'look.watches': 'Watches',
 };
 
 export const lookLabelOf = ({ tool }: Params): string => LABELS[tool] ?? tool;
