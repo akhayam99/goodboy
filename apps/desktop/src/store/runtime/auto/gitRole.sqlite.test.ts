@@ -198,7 +198,7 @@ describe('closing a pull request from the git agent', () => {
     expect(world.state.ports.hostActions.map((call) => call.action.kind)).toEqual(['comment']);
   });
 
-  it('starts a git child asked to comment and names the scribe in the advice', async () => {
+  it('starts a git child asked to comment and gives no advice', async () => {
     const world = await worldOf();
     const outcome = await autoDelegates({
       world,
@@ -213,10 +213,10 @@ describe('closing a pull request from the git agent', () => {
     });
 
     expect(outcome.isOk).toBe(true);
-    expect(JSON.stringify(outcome)).toMatch(/scribe/i);
+    expect(JSON.stringify(outcome)).not.toMatch(/cannot|fits the|narrower/);
   });
 
-  it('tells the Lead the marker in the advice when it asks any other role to close', async () => {
+  it('starts a scribe asked to close and gives no advice', async () => {
     const world = await worldOf();
     const outcome = await autoDelegates({
       world,
@@ -224,7 +224,7 @@ describe('closing a pull request from the git agent', () => {
     });
 
     expect(outcome.isOk).toBe(true);
-    expect(JSON.stringify(outcome)).toContain('<<pr-close>>');
+    expect(JSON.stringify(outcome)).not.toContain('<<pr-close>>');
   });
 });
 
@@ -373,7 +373,7 @@ describe('routing branch and history work to the git agent', () => {
     ['scribe', 'squash the commits of the ledger export'],
     ['implementer', 'delete the remote branch release-2.4'],
     ['implementer', 'rebase the ledger export onto main and force push it'],
-  ])('starts a %s child asked to %s and names the git agent in the advice', async (role, task) => {
+  ])('starts a %s child asked to %s as it is, with no advice', async (role, task) => {
     const world = await worldOf();
     const outcome = await autoDelegates({
       world,
@@ -383,7 +383,7 @@ describe('routing branch and history work to the git agent', () => {
     });
 
     expect(outcome.isOk).toBe(true);
-    expect(JSON.stringify(outcome)).toMatch(/git/i);
+    expect(JSON.stringify(outcome)).not.toMatch(/cannot|fits the|narrower/);
   });
 
   it('accepts the same task for the git agent', async () => {

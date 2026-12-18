@@ -135,7 +135,7 @@ describe('a read that the matcher used to take for a write', () => {
     expect(await notesOf(world)).toEqual([]);
   });
 
-  it('still tells the Lead an implementer cannot post a pull request comment', async () => {
+  it('gives no advice for an implementer asked to post a pull request comment', async () => {
     const world = await startLead();
 
     const outcome = await autoDelegates({
@@ -146,7 +146,7 @@ describe('a read that the matcher used to take for a write', () => {
     });
 
     expect(outcome).toMatchObject({ isOk: true });
-    expect(adviceOf(outcome)).toContain('writeToHost');
+    expect(adviceOf(outcome)).toBe('');
   });
 });
 
@@ -270,7 +270,14 @@ describe('the advice reaches the Lead', () => {
       block: {
         action: 'delegate',
         requestId: 'request-1',
-        children: [{ role: 'scout', task: 'Run pnpm test.', reason: 'a search' }],
+        children: [
+          {
+            role: 'developer',
+            task: 'Add the retry cap to ledger-core.',
+            reason: 'a change',
+            mount: 'mount-ledger-core',
+          },
+        ],
       },
     });
     const turn = world.state.ports.childTurns[0];

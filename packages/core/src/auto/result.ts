@@ -8,12 +8,6 @@ import { reportLinesOf } from './envelopeLines';
 import { checksTextOf } from './checks';
 import { publishTextOf, type ResultPublish } from './publish';
 import { STEP_OUTPUT_EXCERPT_CHARS } from '../summarizer/step-output';
-import {
-  canAutoRoleRunCommands,
-  commandDeniedHintOf,
-  isMissingShellText,
-  rerouteHintOf,
-} from './roleTools';
 import type { AutoDelegationRole } from './roles';
 
 export const DELEGATION_RESULT_SCHEMA_VERSION = 1;
@@ -120,7 +114,6 @@ export type ResolveOutcomeParams = Readonly<{
   artifactCount: number;
   artifactPersistence: DelegationResultV1['artifactPersistence'];
   isArtifactExpected: boolean;
-  role?: AutoDelegationRole;
 }>;
 
 export type ResolvedOutcome = Readonly<{
@@ -130,26 +123,28 @@ export type ResolvedOutcome = Readonly<{
 
 type ReturnReasonParams = {
   readonly closing: ChildClosing | null;
-  readonly role: AutoDelegationRole | undefined;
 };
 
-const returnReasonOf = ({ closing, role }: ReturnReasonParams): string => {
+const returnReasonOf = ({ closing }: ReturnReasonParams): string => {
   const needs = closing?.returned?.needs ?? null;
   if (needs !== null && needs.kind === 'shell') {
-    return role !== undefined && canAutoRoleRunCommands({ role }) ? 'command_denied' : 'no_shell';
+    return 'command_denied';
   }
-  if (needs !== null) {
-    return `needs_${needs.kind}`;
-  }
-  return isMissingShellText({ text: closing?.summary ?? '' }) ? 'no_shell' : 'needs_user';
+  return needs === null ? 'needs_user' : `needs_${needs.kind}`;
 };
 
-const REROUTE_NEED: ReadonlyMap<string, 'shell' | 'writer'> = new Map([
-  ['missing_tool', 'shell'],
-  ['needs_shell', 'shell'],
-  ['no_shell', 'shell'],
-  ['needs_writer', 'writer'],
+const COMMAND_DENIED_REASONS: ReadonlySet<string> = new Set([
+  'command_denied',
+  'missing_tool',
+  'needs_shell',
+  'no_shell',
 ]);
+
+const NEEDS_WRITER_LINE =
+  '  it reads only and the task needs files changed. This is not the answer for the user: start an implementer in the same area with its report as input.';
+
+const COMMAND_DENIED_LINE =
+  '  a command the task needed is outside the permission set of its job. This is not the answer for the user: a push goes through "publish":"push" on the job that made the change, a pull request, a thread reply or a resolve through a scribe, which reads the review threads with the app\'s query tool, and a retarget, a close or a remote branch delete through a git job. Say so in the next brief. Never ask the user to change a permission or a setting for it.';
 
 export const resolveDelegationOutcome = ({
   exit,
@@ -158,7 +153,6 @@ export const resolveDelegationOutcome = ({
   artifactCount,
   artifactPersistence,
   isArtifactExpected,
-  role,
 }: ResolveOutcomeParams): ResolvedOutcome => {
   if (isTimedOut) {
     return { outcome: 'timed_out', reason: 'deadline_passed' };
@@ -171,7 +165,7 @@ export const resolveDelegationOutcome = ({
   }
   const completion = closing?.completion ?? 'none';
   if (closing?.isLegacyBlock === true && closing.returned?.needs == null) {
-    return { outcome: 'blocked', reason: returnReasonOf({ closing, role }) };
+    return { outcome: 'blocked', reason: returnReasonOf({ closing }) };
   }
   if (isArtifactExpected && artifactPersistence === 'failed') {
     return { outcome: 'failed', reason: 'artifact_persistence_failed' };
@@ -188,7 +182,7 @@ export const resolveDelegationOutcome = ({
     return { outcome: 'completed', reason: DELIVERED_WITH_NOTE_REASON };
   }
   if (completion === 'blocked') {
-    return { outcome: 'blocked', reason: returnReasonOf({ closing, role }) };
+    return { outcome: 'blocked', reason: returnReasonOf({ closing }) };
   }
   if (completion === 'done') {
     return { outcome: 'completed', reason: null };
@@ -247,7 +241,6 @@ export const buildDelegationResult = (params: BuildResultParams): DelegationResu
     artifactCount: params.artifacts.length,
     artifactPersistence: params.artifactPersistence,
     isArtifactExpected: params.isArtifactExpected,
-    role: params.role,
   });
   const summary = (params.summary ?? params.closing?.summary ?? '').slice(
     0,
@@ -427,7 +420,7 @@ const noteRolesOf = ({ needs }: NoteParams): ReadonlyArray<string> => {
   if (needs.kind === 'role') {
     return [needs.role];
   }
-  const capability = needs.kind === 'writer' ? 'editFiles' : 'runChecks';
+  const capability = needs.kind === 'writer' ? 'editFiles' : 'commit';
   return rolesWithCapabilityOf({ capability });
 };
 
@@ -467,12 +460,11 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
   if (result.reason === DELIVERED_WITH_NOTE_REASON) {
     lines.push(deliveredNoteLineOf({ needs }));
   }
-  const need = result.reason === null ? undefined : REROUTE_NEED.get(result.reason);
-  if (need !== undefined) {
-    lines.push(rerouteHintOf({ role: result.role, need }));
+  if (result.reason === 'needs_writer') {
+    lines.push(NEEDS_WRITER_LINE);
   }
-  if (result.reason === 'command_denied') {
-    lines.push(commandDeniedHintOf());
+  if (result.reason !== null && COMMAND_DENIED_REASONS.has(result.reason)) {
+    lines.push(COMMAND_DENIED_LINE);
   }
   if (result.declared.completion === 'none') {
     lines.push('  it did not close its work with the closing line');

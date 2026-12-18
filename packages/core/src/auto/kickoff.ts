@@ -1,63 +1,13 @@
 import { ATTACHMENT_RESOLVER_ROLES } from './attachmentStates';
-import { AUTO_HOST_ACTIONS_MAX } from './hostActions';
 import { DECISION_FIRST_RULE } from '../decisionFirstRule';
-import { ROLE_REGISTRY } from '../roles';
+import { jobBriefOf, jobDoneWhenOf, jobExpectedOf } from './jobBrief';
 import { guardedPatternsOf, type LaunchGuard } from './launchGuard';
-import { isAutoWriterRole, type AutoDelegationRole } from './roles';
+import { autoJobOf, isAutoWriterRole, type AutoDelegationRole } from './roles';
 import { AUTO_ENVELOPE_NEEDS_CHARS, AUTO_ENVELOPE_NOTES_MAX } from './limits';
 import { OUTCOME_MAX_CHARS } from './outcome';
 import { OUTCOME_MARKER_EXAMPLE } from './readingOrderRule';
 
-export const AUTO_DEFAULT_DONE_WHEN = {
-  scout:
-    'The question is answered with file references, or the search is exhausted and the gaps are listed.',
-  planner: 'A plan with steps, risks and acceptance checks exists and covers the request.',
-  implementer:
-    'The change is made in the mount, it builds, and the listed checks pass or their failure is explained. Nothing is pushed.',
-  investigator:
-    'A root cause is stated with evidence, and a fix is proposed. The fix itself is a later hand-over.',
-  tester: 'The named behavior has tests that pass, or a failing case is shown with its output.',
-  reviewer:
-    'A verdict (approve or changes needed) with findings ordered by severity, on the named snapshot.',
-  docs: 'The documentation change is made and nothing else changed.',
-  scribe:
-    'The pull request title and description are written from the diff of the branch, or the marked comments, thread replies and resolves asked for are written. The app publishes them.',
-  'ci-fixer':
-    'The failing check passes locally, or its failure is explained, and the fix is committed. Nothing is pushed.',
-  rewriter:
-    'The commits of the branch are rewritten as asked, the final tree is unchanged unless the task says otherwise, and nothing is pushed.',
-  git: 'The branch history or the host branch is changed as asked, the final tree is unchanged unless the task says otherwise, and the marked host actions asked for are written. Nothing is pushed by command.',
-} as const satisfies Readonly<Record<AutoDelegationRole, string>>;
-
-const artifactBlock = (kind: 'plan' | 'report'): string =>
-  `A ${kind} artifact, written as one \`<<artifact v=1 kind=${kind}>>\` block that holds a JSON object with \`title\`, \`format\` ("markdown") and \`content\`, closed by \`<</artifact>>\`.`;
-
-const LONG_REPORT_NOTE =
-  ' If the report runs past a page, put it in a `<<artifact v=1 kind=report>>` block like a scout does and keep the summary short.';
-
-const SCRIBE_THREADS_NOTE = `Read the review threads, their ids and whether each is resolved, with \`"$GOODBOY_BIN" query github pr-comments\`: it reads every page. Never stop on a list that looks partial: read it again. At most ${AUTO_HOST_ACTIONS_MAX} marked actions run in one turn, so with more open threads write the first ${AUTO_HOST_ACTIONS_MAX} and say in your notes how many are left.`;
-
-export const AUTO_DEFAULT_EXPECTED = {
-  scout: artifactBlock('report'),
-  planner: artifactBlock('plan'),
-  implementer: `A short text summary and the results of the checks you ran.${LONG_REPORT_NOTE}`,
-  investigator: artifactBlock('report'),
-  tester: `A short text summary and the results of the tests you ran.${LONG_REPORT_NOTE}`,
-  reviewer: artifactBlock('report'),
-  docs: `A short text summary and the results of the checks you ran.${LONG_REPORT_NOTE}`,
-  scribe:
-    'The pull request text in one `<<pr-title>>...<</pr-title>>` block and one `<<pr-body>>...<</pr-body>>` block. The pull request is opened for you. To comment, answer a review thread or resolve one, write a marked action and the app publishes it: `<<pr-comment>>text<</pr-comment>>`, `<<thread-reply id="PRRT_...">>text<</thread-reply>>`, `<<thread-resolve id="PRRT_...">><</thread-resolve>>`. ' +
-    SCRIBE_THREADS_NOTE +
-    ' Never run gh to write, edit files, commit, git push or merge.',
-  'ci-fixer': `A short text summary, the commit you made and the checks you ran.${LONG_REPORT_NOTE}`,
-  rewriter: 'The new commit list (sha and subject) and the checks you ran.',
-  git: 'The new commit list (sha and subject) and what is left to do. To change the base of the open pull request, write `<<pr-retarget base="main">><</pr-retarget>>`. To close the open pull request and keep its branch, write `<<pr-close>><</pr-close>>`. To delete a remote branch, write `<<branch-delete name="old-branch">><</branch-delete>>`: the user is asked first, and it is refused while an open pull request uses the branch. The app performs all three. Never run git push, gh pr edit or gh api to write: the app pushes your commits when the Lead asked for it, with a backup and the user\'s confirmation for a force push.',
-} as const satisfies Readonly<Record<AutoDelegationRole, string>>;
-
 export const OUTCOME_EXPECTED_NOTE = `Start your last message with one \`<<outcome>>...<</outcome>>\` line of at most ${OUTCOME_MAX_CHARS} characters: the state and the result, from facts you checked, for example ${OUTCOME_MARKER_EXAMPLE} Right after it write at most ${AUTO_ENVELOPE_NOTES_MAX} short lines the Lead must know (a risk, a check result, a file it will not see); the Lead reads only that line and those lines, never the rest of your message. If your work is not ok (a check is red or the task is only partly done), add \`verdict="not_ok"\` to your closing line and, right after your notes, one line \`needs: ...\` saying what you need (at most ${AUTO_ENVELOPE_NEEDS_CHARS} characters).`;
-
-export const AUTO_DEPENDENCIES_RULE =
-  "If dependencies are missing, install them with the project's package manager in this mount. Never link or copy node_modules or other files from another checkout.";
 
 type GuardBriefParams = {
   readonly guard: LaunchGuard;
@@ -163,14 +113,11 @@ export type DelegationKickoffParams = Readonly<{
 
 type RoleSectionParams = {
   readonly role: AutoDelegationRole;
+  readonly mountLabel: string | null;
 };
 
-const roleSection = ({ role }: RoleSectionParams): string => {
-  const access = isAutoWriterRole({ role })
-    ? `You change ${role === 'git' ? 'commits and branches, never file contents,' : 'files,'} only in the mount named below. ${AUTO_DEPENDENCIES_RULE}`
-    : 'You read only. You never change a file.';
-  return [`**Role** ${role}. ${ROLE_REGISTRY[role].explain.does}`, access].join(' ');
-};
+const roleSection = ({ role, mountLabel }: RoleSectionParams): string =>
+  jobBriefOf({ job: autoJobOf({ role }), area: mountLabel });
 
 type InputsParams = {
   readonly inputs: ReadonlyArray<KickoffArtifactInput>;
@@ -299,7 +246,7 @@ export const composeDelegationKickoff = ({
   guidance = null,
   stepLine = null,
 }: DelegationKickoffParams): string => {
-  const sections: string[] = [AUTO_KICKOFF_HEADER, roleSection({ role })];
+  const sections: string[] = [AUTO_KICKOFF_HEADER, roleSection({ role, mountLabel })];
   if (retryNote !== null) {
     sections.push(`**Retry** ${retryNote}`);
   }
@@ -323,9 +270,9 @@ export const composeDelegationKickoff = ({
     sections.push(`**Plan step** ${stepLine}`);
   }
   sections.push(revise === null ? `**Task** ${task}` : reviseSection({ revise }));
-  sections.push(`**Done when** ${doneWhen ?? AUTO_DEFAULT_DONE_WHEN[role]}`);
+  sections.push(`**Done when** ${doneWhen ?? jobDoneWhenOf({ role })}`);
   sections.push(
-    `**Expected output** ${expected ?? AUTO_DEFAULT_EXPECTED[role]} ${OUTCOME_EXPECTED_NOTE}`,
+    `**Expected output** ${expected ?? jobExpectedOf({ role })} ${OUTCOME_EXPECTED_NOTE}`,
   );
   if (inputs.length > 0) {
     sections.push(inputsSection({ inputs }));

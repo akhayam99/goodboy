@@ -1,9 +1,10 @@
 import { canonicalizeMarkers } from '../context/canonicalizeMarkers';
 import { isReviewThreadId } from '../context/marker-parsing';
 import { sha256Hex } from '../slug/sha256';
+import { AUTO_HOST_ACTIONS_MAX } from './hostActionsMax';
 import { isHostBranchName } from './isHostBranchName';
 
-export const AUTO_HOST_ACTIONS_MAX = 20;
+export { AUTO_HOST_ACTIONS_MAX };
 
 export type HostAction =
   | Readonly<{ kind: 'comment'; body: string }>

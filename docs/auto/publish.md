@@ -104,7 +104,7 @@ permissions page, `MergeReachSection`) decides when: `isRunMergeOn`
 | Never merge                           | never; a `"merge"` ask gets a refusal note |
 | Merge when green                      | on every pull request the run opens        |
 
-- The scribe row of the Lead's capability table (`AUTO_ROLE_WHEN`) says when to
+- The scribe row of the Lead's capability table (`JOBS`) says when to
   add `"merge":true`, and only a scribe may carry it (`resolveDelegateChild`).
 - `runMergeOf` decides before the publication: `readMergeReach` reads the row and
   falls back to Never merge when the read fails. A pull request that will merge

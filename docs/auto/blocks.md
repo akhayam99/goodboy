@@ -15,7 +15,7 @@ Full access, where it uses `bypassPermissions`, with
 (`effective_permission_mode` in `providers/cli_args.rs`). Other Claude read-only
 roles keep plan mode, except a role whose capability row grants commands (scout,
 reviewer, scribe): it runs in `default` mode with a Bash allow list
-([roles.md](roles.md#what-each-role-may-do)). Codex keeps `-s read-only` and
+([roles.md](roles.md#what-each-job-may-do)). Codex keeps `-s read-only` and
 Cursor `--mode plan`. A role without `editFiles` never gets a write sandbox on any CLI.
 
 Auto has no shell and never calls Goodboy inside its turn: no bridge command, no
@@ -432,21 +432,13 @@ it as a refusal (`isAutoNoteCode`). What changes, each with one line:
 - a mount name shared by several mounts takes the only one with a folder on disk,
   and a read with no main folder takes the only usable mount (`pickAutoMount`).
 
-### A task a role does not hold
+### A task a job does not hold
 
-`resolveDelegateChild` checks each child's brief with `autoNeedRefusalOf`.
-A role whose task, done-when or expected output asks for a command its capability
-row does not grant (a reviewer asked to run tests, a planner asked for `git
-log`, an implementer asked for `gh pr comment`) is advice, not a refusal: the
-child starts, its tool allow and deny list confines it
-(`roleToolFlags.ts`) and it can answer that it needs another role. The advice
-names the role, the capability, the matched phrase and the roles that hold it
-(`rolesWithCapabilityOf`). Only a command that writes counts: `git commit`,
-`add` and `push`, `gh pr create|edit|comment|review`, `gh api` with a write
-flag. A read never needs a write capability (`git fetch`, `gh pr view`, a mention
-of "the PR #12"). `role_narrower`, `review_small`, `same_brief_relaunch` and
-`crew_too_big` are advice the same way. The capability lines of the prompt print
-the same table ([roles.md](roles.md#what-each-role-may-do)).
+No code scans a brief for a command its job lacks. A child starts as written, its
+tool allow and deny list confines it (`roleToolFlags.ts`), and it answers that it
+needs another job with `needs="role:<job>"`, which never fails it. `review_small`,
+`same_brief_relaunch` and `crew_too_big` are advice. The capability lines of the
+prompt print the jobs table ([roles.md](roles.md#what-each-job-may-do)).
 
 ## The delivery text
 

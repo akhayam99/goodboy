@@ -8,8 +8,8 @@ const REFUSAL_ROWS = [
       kind: 'refusal',
       runId: 'run-1',
       action: 'delegate',
-      code: 'role_narrower',
-      text: 'implementer cannot update pull request text: hand it to a scribe.',
+      code: 'review_small',
+      text: 'the change is below the floor for a review.',
     },
   },
   {
@@ -18,8 +18,8 @@ const REFUSAL_ROWS = [
       kind: 'refusal',
       runId: 'run-2',
       action: 'delegate',
-      code: 'role_lacks_shell',
-      text: 'scribe cannot run the tests: hand it to an implementer.',
+      code: 'crew_too_big',
+      text: 'this work needs fewer agents.',
     },
   },
 ] as const;
