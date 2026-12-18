@@ -51,7 +51,6 @@ export type BuildDeliveryMessageParams = Readonly<{
   mounts: ReadonlyArray<PickableMount>;
   divergedLine?: string;
   pullRequests?: ReadonlyArray<MountPullRequestFact>;
-  isResumed?: boolean;
   nowMs: number;
 }>;
 
@@ -323,7 +322,6 @@ export const buildDeliveryMessage = async ({
   mounts,
   divergedLine = '',
   pullRequests = [],
-  isResumed = false,
   nowMs,
 }: BuildDeliveryMessageParams): Promise<ReadonlyArray<LeadDeliveryPart>> => {
   const entries = await treeArtifacts({ db, treeId: tree.id });
@@ -333,13 +331,7 @@ export const buildDeliveryMessage = async ({
     turnReservedUsd: AUTO_TURN_CEILING_USD,
   });
   const delegations = await listAutoDelegations({ db, treeId: tree.id });
-  const digest = await digestDelegations({
-    db,
-    delegations: isResumed
-      ? delegations.filter((delegation) => delegation.state !== 'settled')
-      : delegations,
-    nowMs,
-  });
+  const digest = await digestDelegations({ db, delegations, nowMs });
   const bodies = await artifactBodies({ db, tree, rows });
   const waiting = await waitingReturnsOf({ db, tree });
   const exchanges = await leadExchangesOf({ db, tree, rows });
@@ -360,6 +352,7 @@ export const buildDeliveryMessage = async ({
     pullRequestLine: openPullRequestLineOf({ facts: pullRequests }),
     asksBlock: userAsksBlockOf({ asks: await earlierUserAsksOf({ db, tree, rows }) }),
     digestBlock: buildStateDigest({ delegations: digest, nowMs }),
+    openDigestBlock: buildStateDigest({ delegations: digest, nowMs, isOpenOnly: true }),
     artifactsBlock: buildArtifactBodiesBlock({ artifacts: bodies }),
     attachmentsBlock: attachmentsOutlineOf(attachments) ?? '',
     rows: rows.map((row) => ({
@@ -373,7 +366,6 @@ export const buildDeliveryMessage = async ({
       delegations,
       currentRowIds: rows.map((row) => String(row.id)),
     }),
-    isResumed,
     isRestart: rows.some((row) => isRestartPayload({ payload: row.payload })),
   });
 };

@@ -473,15 +473,28 @@ both ahead of and behind origin adds a `DIVERGED BRANCHES:` line
 a Lead the user asked to push says in one line that the user has **Push over
 origin** under Next, and plans no push.
 
-### Every turn is whole
+### A turn is news and the ledger
 
-The Lead keeps no chat memory. No Lead turn resumes a provider session
-(`buildTurnSpawn` leaves the resume id out for the Lead), so each turn is a new
-session and carries everything it needs: the system prompt, the digest, the
-ledger, the budget, the mounts, the notes of the conversation
+The Lead resumes its provider session. The delivery keeps two texts: the whole
+one (the system prompt, the digest, the artifact ledger, the budget, the mounts,
+the notes of the conversation
 ([context-updates.md](../turns/context-updates.md#lead-notes)), the last
-`AUTO_LEAD_EXCHANGES` (3) exchanges and the delivery. `buildDeliveryParts` cuts
-the delivery into named parts and `joinDeliveryParts` joins them.
+`AUTO_LEAD_EXCHANGES` (3) exchanges, the asks and the news) and the news only
+(`joinDeliveryParts` with `isResumed`: the news, the budget, the mounts, the
+agents still open, a plan when there is one, the run ledger last).
+`buildDeliveryParts` cuts the delivery into named parts; a part that the session
+already holds carries an empty `resumedText`.
+
+- `deliverNext` stores the whole text and hands both to `startAutoTurn`
+  (`resumeText`, sent as `leadResumeContent`). `buildTurnPrompt` swaps in the
+  news only when `isLeadResumeOf` holds: a Lead, the same provider as the stored
+  session, a stored session id and no retry. Then `buildTurnSpawn` passes the
+  session id as `resumeSessionId`. A turn that cannot resume sends the whole text.
+- A resumed turn that fails before any answer is sent again once, on the same
+  provider and model, without the session and with the whole text
+  (`recoverTurnFailure`). The ledger and the digest rebuild what the Lead needs,
+  so it picks the same action. A rate limit still takes the fallback plan, which
+  also never resumes.
 
 - An exchange is a message the user wrote and what the Lead answered to it,
   read from the outbox and the Lead's stored replies (`leadExchangesOf`), each
@@ -489,7 +502,8 @@ the delivery into named parts and `joinDeliveryParts` joins them.
   (`leadExchangesBlockOf`). The messages of the delivery itself are not
   repeated there.
 - The asks of the user stay outside that window. `earlierUserAsksOf` lists every
-  earlier operator message of the tree, one line each cut at `AUTO_USER_ASK_CHARS`
+  earlier operator message of the tree except the first, which is the GOAL of the
+  run ledger, one line each cut at `AUTO_USER_ASK_CHARS`
   (`userAsksBlockOf`, the `asks` part), and never trims the list while the tree
   lives. An answer to an ask, a system note and a row from `permission` are not
   asks.

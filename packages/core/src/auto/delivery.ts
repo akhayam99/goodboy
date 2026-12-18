@@ -48,10 +48,10 @@ export type BuildDeliveryParams = Readonly<{
   artifactsBlock: string;
   attachmentsBlock?: string;
   runLedgerBlock?: string;
+  openDigestBlock?: string;
   rows: ReadonlyArray<DeliveryRow>;
   childLabels: ReadonlyMap<string, string>;
   isRestart: boolean;
-  isResumed?: boolean;
   waiting?: ReadonlyArray<WaitingReturn>;
 }>;
 
@@ -339,16 +339,6 @@ const newsPart = ({ name, text }: NewsPartParams): LeadDeliveryPart => ({
   text: text ?? '',
 });
 
-type ResumedPartParams = {
-  readonly part: LeadDeliveryPart;
-  readonly planBlock: string;
-};
-
-const RESUMED_DROPS: ReadonlySet<string> = new Set(['ledger', 'asks', 'exchanges']);
-
-const isResumedPart = ({ part, planBlock }: ResumedPartParams): boolean =>
-  !RESUMED_DROPS.has(part.name) && !(part.name === 'plan' && planBlock === LEAD_PLAN_NONE_TEXT);
-
 export const buildDeliveryParts = ({
   ledgerBlock,
   budgetLine,
@@ -361,10 +351,10 @@ export const buildDeliveryParts = ({
   artifactsBlock,
   attachmentsBlock = '',
   runLedgerBlock = '',
+  openDigestBlock,
   rows,
   childLabels,
   isRestart,
-  isResumed = false,
   waiting = [],
 }: BuildDeliveryParams): ReadonlyArray<LeadDeliveryPart> => {
   const results: ResultsPayload[] = [];
@@ -391,17 +381,25 @@ export const buildDeliveryParts = ({
       users.push({ id: row.id, payload: value });
     }
   }
-  const parts: ReadonlyArray<LeadDeliveryPart> = [
+  return [
     newsPart({ name: 'restart', text: isRestart ? AUTO_RESTART_NOTICE : null }),
     newsPart({ name: 'waiting', text: waitingBlock({ waiting, childLabels }) }),
-    { name: 'ledger', text: ledgerBlock },
-    { name: 'plan', text: planBlock },
+    { name: 'ledger', text: ledgerBlock, resumedText: '' },
+    {
+      name: 'plan',
+      text: planBlock,
+      ...(planBlock === LEAD_PLAN_NONE_TEXT && { resumedText: '' }),
+    },
     { name: 'budget', text: budgetLine },
     { name: 'mounts', text: mountsLine },
     { name: 'pullRequest', text: pullRequestLine },
-    { name: 'digest', text: digestBlock },
-    { name: 'asks', text: asksBlock },
-    { name: 'exchanges', text: exchangesBlock },
+    {
+      name: 'digest',
+      text: digestBlock,
+      ...(openDigestBlock !== undefined && { resumedText: openDigestBlock }),
+    },
+    { name: 'asks', text: asksBlock, resumedText: '' },
+    { name: 'exchanges', text: exchangesBlock, resumedText: '' },
     newsPart({ name: 'refusals', text: refusalsBlock({ payloads: refusals }) }),
     newsPart({ name: 'results', text: resultsBlock({ payloads: results, childLabels }) }),
     newsPart({ name: 'artifacts', text: artifactsBlock }),
@@ -410,8 +408,11 @@ export const buildDeliveryParts = ({
     newsPart({ name: 'user', text: userBlock({ users }) }),
     { name: 'runLedger', text: runLedgerBlock },
   ];
-  return isResumed ? parts.filter((part) => isResumedPart({ part, planBlock })) : parts;
 };
 
-export const buildDeliveryText = ({ ...params }: BuildDeliveryParams): string =>
-  joinDeliveryParts({ parts: buildDeliveryParts(params) });
+type DeliveryTextParams = BuildDeliveryParams & {
+  readonly isResumed?: boolean;
+};
+
+export const buildDeliveryText = ({ isResumed = false, ...params }: DeliveryTextParams): string =>
+  joinDeliveryParts({ parts: buildDeliveryParts(params), isResumed });
