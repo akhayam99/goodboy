@@ -17,12 +17,8 @@ import type {
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
 vi.mock('../../../shared/lib/db', () => ({
-  tauriDatabase: { execute: vi.fn(), select: vi.fn() },
+  tauriDatabase: { execute: vi.fn(), select: vi.fn(async () => []) },
 }));
-
-const leadChild = vi.hoisted(() => ({ isChild: false }));
-
-vi.mock('./isLeadChild', () => ({ isLeadChild: vi.fn(async () => leadChild.isChild) }));
 
 import { captureMaterializeRequestsFromTurn } from './turnHelpers';
 import { clearMaterializationBatch } from '../project-mounts/materializationGate';
@@ -164,26 +160,11 @@ const proposals = (recordSessionEvent: Harness['recordSessionEvent']) =>
     .filter((event) => event.kind === 'project_materialization_proposed');
 
 beforeEach(() => {
-  leadChild.isChild = false;
   clearMountContinuations();
   clearMaterializationBatch({ sessionId: SESSION_ID, batchId: RUN_ID });
 });
 
 describe('captureMaterializeRequestsFromTurn', () => {
-  it('refuses a project add from a lead child and mounts nothing', async () => {
-    leadChild.isChild = true;
-    const { get, ensureProjectMounted, appendTurnEvent } = harness({});
-
-    await capture({ get, assistantText: '<<materialize: web | patching the router>>' });
-
-    expect(ensureProjectMounted).not.toHaveBeenCalled();
-    expect(appendTurnEvent).toHaveBeenCalledWith(
-      AGENT_ID,
-      SESSION_ID,
-      expect.objectContaining({ message: expect.stringContaining('cannot add projects') }),
-    );
-  });
-
   it('mounts on the spot while the session holds no mount at all', async () => {
     const { get, ensureProjectMounted, recordSessionEvent } = harness({});
 

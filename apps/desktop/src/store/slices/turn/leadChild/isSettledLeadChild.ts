@@ -1,6 +1,6 @@
 import { getLatestAutoDelegationOfChild, listAutoAttemptsOfDelegation } from '@goodboy/db';
 import type { AgentId } from '@goodboy/types';
-import { tauriDatabase } from '../../../shared/lib/db';
+import { tauriDatabase } from '../../../../shared/lib/db';
 
 type Params = Readonly<{
   agentId: AgentId | undefined;
@@ -14,7 +14,7 @@ export const isSettledLeadChild = async ({ agentId }: Params): Promise<boolean> 
     db: tauriDatabase,
     childAgentId: agentId,
   });
-  if (delegation === null) {
+  if (delegation == null) {
     return false;
   }
   const attempts = await listAutoAttemptsOfDelegation({

@@ -202,14 +202,14 @@ const satisfiesBranch = ({
   branch.endsWith(`/${requested.replace(/\/+/g, '-')}`);
 
 const LEAD_FORK_REFUSAL =
-  'A Lead run does not fork: the Lead mounts one folder per area before the job starts. Work in the mount you have, or close and say which area the work needs.';
+  "A Lead run doesn't fork: the Lead mounts one folder per area before the job starts. Work in the mount you have, or close and say which area the work needs.";
 
 const forkFrom = async ({ request }: InspectParams): Promise<MountBridgeOutcome> => {
   const get = useAppStore.getState;
   const trees = await listAutoTreesOfSession({
     db: tauriDatabase,
     sessionId: request.sessionId,
-  }).catch(() => []);
+  });
   if (trees.length > 0) {
     return { ok: false, error: LEAD_FORK_REFUSAL, code: 'mount_unavailable' };
   }
