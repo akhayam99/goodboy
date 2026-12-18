@@ -13,7 +13,7 @@ const renderChip = ({ isAsleep, isClosed }: StateParams) =>
   render(
     <BrowserTabChip
       label="Ledger"
-      form="titles"
+      isShown={false}
       url="http://localhost:4010/ledger"
       isPin={false}
       isAsleep={isAsleep}

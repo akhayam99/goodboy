@@ -842,14 +842,15 @@ describe('the browser pane', () => {
     await waitFor(() => expect(storedUrl()).toBe('https://acme.example/billing'));
   });
 
-  it('shows the page title and its host in the pill, and no address field', async () => {
+  it('shows the host and the path in the pill, not the title, and no address field', async () => {
     await openFirstPage();
 
     await pageTitled({ text: 'Checkout' });
 
     const pill = screen.getByRole('button', { name: 'Edit address, Checkout, localhost:5173' });
-    expect(pill.textContent).toContain('Checkout');
-    expect(pill.textContent).toContain('localhost:5173');
+    expect(pill.textContent).not.toContain('Checkout');
+    expect(pill.querySelector('[data-browser-host]')?.textContent).toBe('localhost:5173');
+    expect(pill.querySelector('[data-browser-path]')?.textContent).toBe('/checkout');
     expect(screen.queryByRole('combobox', { name: 'Address or search' })).toBeNull();
   });
 

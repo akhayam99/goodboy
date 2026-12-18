@@ -450,7 +450,6 @@
     "apps/desktop/src/features/browser/components/BrowserPane/BrowserLeadLine.tsx": 1,
     "apps/desktop/src/features/browser/components/BrowserPane/BrowserNotice.tsx": 1,
     "apps/desktop/src/features/browser/components/BrowserPane/BrowserSendLine.tsx": 1,
-    "apps/desktop/src/features/browser/components/BrowserPane/BrowserTabChip.tsx": 1,
     "apps/desktop/src/features/browser/components/BrowserPane/BrowserViewStandIn.tsx": 4,
     "apps/desktop/src/features/browser/components/BrowserPane/index.tsx": 1,
     "apps/desktop/src/features/browser/components/BrowserPane/SiteDataPanel/SiteDataRow.tsx": 1,

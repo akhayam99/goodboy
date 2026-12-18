@@ -33,32 +33,22 @@ width comes back when the window grows.
 ## The address row
 
 The one row of the pane (`BrowserAddressRow`, `PANE_RHYTHM.firstRow`), under
-its head (`DockPanelHead`: title and Close; the head moves the
+its head (`DockPanelHead`: the globe, the tabs and Close; the head moves the
 pane, [dock-grid.md](../navigation/dock-grid.md)). Each action has one
 control. The row holds Back, Forward (always there, off with nothing ahead),
-Reload, the tabs, New tab and a capsule (`BrowserToolsCapsule`) of two icon
+Reload, the address pill and a capsule (`BrowserToolsCapsule`) of two icon
 buttons: Select an element ([pick.md](pick.md)) and Console
 ([console.md](console.md)). Pin and
 every other page action live in the page menu, on the chevron beside the
-address.
+address. The tabs and New tab sit in the head ([Tabs](#tabs)).
 
 - Reload's tooltip names shift click and ⌘⇧R, which reload without cache.
-- Under 560px of row (`NARROW_ROW_PX`, `data-row-narrow`), the shown tab drops
-  its host and the tools dock sits under the page with no side button. No tab
-  leaves the strip at any width: the page menu holds no Tabs list.
-- The strip measures its own width (`useElementWidth`, `data-browser-strip`) and
-  `tabFormOf` from `@goodboy/ui` picks one form for every tab. `titles`: each tab has its
-  icon and title, from 96px to 192px. `icons`: each tab is a fixed 28px square
-  with its icon, and its title is the `aria-label` and the tooltip. `scroll`:
-  the same icons, and the strip scrolls sideways under `ScrollFade`. The shown
-  tab, the address, keeps at least 160px, so it keeps its title in every form.
-  Pins are squares in every form. A tab never shows a cut letter.
-- While the field shows, it asks for 288px, so the tabs fall to icons sooner and
-  come back to titles when the field goes. The tabs ease their width in
-  `--duration-base` under `motion-safe`.
-- The row's groups sit `gap-tight` (8) apart: navigation, the strip with New tab,
-  the capsule and the dock buttons. Controls inside a group touch at 2px and
-  keep their size.
+- Under 560px of row (`NARROW_ROW_PX`, `data-row-narrow`), the pill drops its
+  path and the tools dock sits under the page with no side button. The tabs sit
+  in the head, so the row has no tab to lose: the page menu holds no Tabs list.
+- The row's groups sit `gap-tight` (8) apart: navigation, the pill, the
+  capsule and the dock buttons. Controls inside a group touch at 2px and keep
+  their size.
 - The page sits flush under the row (`BrowserView`, `data-browser-frame`) with
   no card, border, inset or line: a `border-t` there is a divider the divider
   guard refuses.
@@ -91,15 +81,16 @@ Windows and Linux, which cannot tell, both stay on.
 
 ### The address pill
 
-The pill (`BrowserAddressPill`) is a wrapper with the pill chrome. It holds the
-address button (favicon, title from `model.titleOf` and the host muted, or the
-host alone before a title), the page menu chevron and, for a closable tab, its
-close button. A shown pin is the pill too, so it has the chevron. A click on
-the address or ⌘L swaps the pill for the command field with the URL selected,
-and the chevron is gone while the field shows. Esc (an escape layer), blur or a
-row that went through swaps it back and drops the draft, and focus returns to
-the address button. A refused address keeps the field and the reason under
-the row.
+The pill (`BrowserAddressPill`) is a wrapper with the pill chrome. It shows the
+address of the shown tab, never its title again: the favicon, the host in
+the foreground and the path muted (`addressPartsOf`), or "Type an address or
+search your tabs" with no tab. Its name for assistive tech keeps the title
+and the host. The page menu chevron sits beside it, and a shown pin is the pill
+too, so it has the chevron. A click on the address or ⌘L swaps the pill for
+the command field with the URL selected, and the chevron is gone while the
+field shows. Esc (an escape layer), blur or a row that went through swaps it
+back and drops the draft, and focus returns to the address button. A refused
+address keeps the field and the reason under the row.
 
 The favicon is the page's icon or a letter tile (`BrowserFavicon`), the same on
 every row of the origin. Rust fetches it once per origin (`browser/favicon.rs`,
@@ -273,19 +264,36 @@ shown tab without cache, and Goodboy where no browser has the keys
 
 ## Tabs
 
-The tabs sit in the address row (`BrowserTabStrip`, one horizontal
-`ScrollFade`): the project pins as square favicons (a group named
-`Pinned · <project>` for assistive tech), a separator, then the session's tabs.
+The tabs sit in the pane head (`BrowserTabStrip`, the `titleContent` of
+`DrawerFrame`), in place of the word Browser. The globe before them names the
+pane for assistive tech ("Browser of <session or workspace>") and stays a
+handle: an empty part of the head and the globe move the pane, while a press
+on a tab or its close never does. The project pins come first as 28px square
+favicons (a group named `Pinned · <project>` for assistive tech, each with a
+tooltip naming the project), a separator, then the session's tabs.
 
-- The shown tab is the pill (`data-browser-tab="active"`): it takes the free
-  room and has Close for a session tab.
-- Another tab is a `BrowserTabChip` that shrinks to its icon before the row
-  scrolls. The shown tab scrolls into view.
-- An inactive tab has no Close, since hover-only buttons are not allowed: show
-  it first, or press ⌘W.
+- Every session tab shows its favicon and its title, from 120px to 200px, and
+  the shown tab at least 148px, so a tab is never a letter alone. The shown tab
+  has the raised look and `aria-current="page"` (`data-browser-tab="active"`).
+- Every session tab has a Close (`IconButton` `xs`), always on screen: grey on a background
+  tab, normal on the shown one. A middle click closes a tab too, and ⌘W closes
+  the shown one. Closing a background tab calls `browser_tab_close` for that
+  tab only: it never shows the tab first and never wakes it.
+- Tabs that do not fit leave the strip, never the shown one, and a button
+  "N more" before New tab counts them (`tabFitOf` in `@goodboy/ui` decides,
+  `BrowserTabOverflow` draws it). It opens a list of the others with their
+  favicon, title and the word asleep; a pick shows that tab. The list is an
+  overlay, so the native view hides under it ([placement.md](placement.md)).
+  A narrower head shows fewer tabs and a bigger count.
+- Tab and Shift Tab reach every tab, and the left and right arrows move
+  between them inside the strip. A tab has no reorder by drag.
 - Right click opens the tab menu (Add to message, `browserTabTargetOf`).
-- With no tab shown, the command field ends the row, New tab leaves it, and
-  the pane shows an empty state.
+- With no tab shown, the pill ends the row, New tab leaves the head, and the
+  pane shows an empty state.
+- In a merged cell the head holds the tool tabs, and under 360px the head
+  folds. In both cases the same tabs, titles, Close and count sit in the
+  address row before the pill (`isTabsInRow`), and come back to the head when
+  there is room (`DockPanelHead` tells the pane through `onTitleSlot`).
 
 An asleep or closed tab shows its favicon faint. Its name says "asleep" or
 "closed", and its tooltip says "Asleep, opens where you left it" or "Closed,
@@ -353,10 +361,11 @@ Writes name the session and the tab, and wait for the host.
 - `components/BrowserPane/browserStripGroupsOf.ts` builds the strip groups for
   the pane and the page.
 - Tests: `components/BrowserPane/index.test.tsx` (page menu rows, pin and
-  unpin), `rowLayout.test.tsx` (six fixed controls, the chevron from the
-  keyboard, the narrow row with every tab), `tabFormOf.test.ts` in `packages/ui` and
-  `tabForm.test.tsx` (titles, icons, scroll by width; no tab in a menu; the
-  field pushing tabs to icons), `parked.test.tsx` (coming
+  unpin), `rowLayout.test.tsx` (five fixed controls, the chevron from the
+  keyboard, the narrow row, the head drag, the fallbacks to the row),
+  `tabFitOf.test.ts` in `packages/ui`, `tabForm.test.tsx` (titles, the count
+  and its menu by width; no tab in the page menu), `tabClose.test.tsx` (close,
+  middle click, arrows), `parked.test.tsx` (coming
   back), `siteData.test.tsx` (clear rows, the line under the address, Dismiss),
   `tabWords.test.tsx` (asleep and closed in the tooltip), `hostFacts.test.tsx` (load line, history, icons), `keys.test.tsx`
   (find), `addressOf.test.ts` and `browser/find.rs`.

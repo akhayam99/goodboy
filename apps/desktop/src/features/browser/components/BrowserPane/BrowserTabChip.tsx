@@ -1,18 +1,17 @@
-import { SelectableRow, cn, type TabForm } from '@goodboy/ui';
+import { X } from '@goodboy/ui/icons';
+import { IconButton, SelectableRow, cn } from '@goodboy/ui';
 import { BrowserFavicon } from './BrowserFavicon';
 
 type Props = {
   readonly label: string;
-  readonly form: TabForm;
   readonly url: string;
   readonly isPin: boolean;
   readonly isAsleep: boolean;
   readonly isClosed: boolean;
+  readonly isShown: boolean;
   readonly onSelect: () => void;
+  readonly onClose?: () => void;
 };
-
-const ASLEEP_NOTE = 'Asleep, opens where you left it';
-const CLOSED_NOTE = 'Closed, reloads at its address when you open it';
 
 type NameParams = {
   readonly label: string;
@@ -20,6 +19,10 @@ type NameParams = {
   readonly isAsleep: boolean;
   readonly isClosed: boolean;
 };
+
+const ASLEEP_NOTE = 'Asleep, opens where you left it';
+const CLOSED_NOTE = 'Closed, reloads at its address when you open it';
+const MIDDLE_BUTTON = 1;
 
 const nameOf = ({ label, isPin, isAsleep, isClosed }: NameParams): string => {
   const named = isPin ? `${label}, pinned` : label;
@@ -39,24 +42,39 @@ const hoverOf = ({ label, isPin, isAsleep, isClosed }: NameParams): string => {
 
 export const BrowserTabChip = ({
   label,
-  form,
   url,
   isPin,
   isAsleep,
   isClosed,
+  isShown,
   onSelect,
+  onClose,
 }: Props) => {
-  const isIcon = isPin || form !== 'titles';
+  const canClose = !isPin && onClose !== undefined;
   return (
     <div
-      data-browser-tab={isPin ? 'pin' : 'tab'}
-      data-browser-tab-form={isIcon ? 'icon' : 'title'}
+      data-browser-tab={isShown ? 'active' : isPin ? 'pin' : 'tab'}
+      data-browser-tab-form={isPin ? 'icon' : 'title'}
+      onMouseDown={(event) => {
+        if (event.button === MIDDLE_BUTTON && canClose) {
+          event.preventDefault();
+        }
+      }}
+      onAuxClick={(event) => {
+        if (event.button === MIDDLE_BUTTON && canClose) {
+          event.preventDefault();
+          onClose();
+        }
+      }}
       className={cn(
-        'flex h-7 items-center overflow-hidden rounded-md text-ui text-muted-foreground',
-        'hover:bg-hover hover:text-foreground',
+        'flex h-7 items-center overflow-hidden rounded-md text-ui',
         'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
-        'motion-safe:transition-[flex-basis,width,background-color,color] motion-safe:duration-(--duration-base) motion-safe:ease-(--ease-enter)',
-        isIcon ? 'w-7 shrink-0 basis-7' : 'min-w-24 max-w-48 shrink basis-32',
+        isShown
+          ? 'border border-border bg-button-secondary text-foreground shadow-button-secondary'
+          : 'text-muted-foreground hover:bg-hover hover:text-foreground',
+        isPin && 'w-7 shrink-0 basis-7',
+        !isPin && 'min-w-30 max-w-50 shrink basis-30 pr-0.5',
+        !isPin && isShown && 'min-w-37',
       )}
     >
       <SelectableRow
@@ -64,15 +82,29 @@ export const BrowserTabChip = ({
         ariaLabel={nameOf({ label, isPin, isAsleep, isClosed })}
         title={hoverOf({ label, isPin, isAsleep, isClosed })}
         tooltipSide="top"
+        ariaCurrent={isShown ? 'page' : undefined}
         onClick={onSelect}
+        dataAttributes={{ 'data-browser-tab-select': true }}
         className={cn(
-          'h-full min-w-0 flex-1 items-center gap-2 text-inherit hover:bg-transparent hover:text-inherit focus-visible:ring-0',
-          isIcon ? 'justify-center' : 'px-2',
+          'h-full min-w-0 flex-1 items-center gap-tight text-inherit hover:bg-transparent hover:text-inherit focus-visible:ring-0',
+          isPin ? 'justify-center' : 'pl-2',
         )}
       >
         <BrowserFavicon url={url} isPin={isPin} isAsleep={isAsleep} />
-        {isIcon ? null : <span className="min-w-0 truncate">{label}</span>}
+        {isPin ? null : <span className="min-w-0 truncate">{label}</span>}
       </SelectableRow>
+      {canClose ? (
+        <IconButton
+          icon={X}
+          label={`Close ${label}`}
+          size="xs"
+          variant="ghost"
+          shortcut={isShown ? 'browser.closeTab' : undefined}
+          tooltipSide="top"
+          onClick={onClose}
+          className={cn('shrink-0', !isShown && 'text-faint-foreground')}
+        />
+      ) : null}
     </div>
   );
 };

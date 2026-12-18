@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { DrawerFrame } from '@goodboy/ui';
+import { useCallback, useRef, useState } from 'react';
+import { DrawerFrame, type TitleSlotParams } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useReloadSurface } from '../../../../shared/hooks/useReloadSurface';
@@ -14,6 +14,7 @@ import { consoleCounts } from '../../consoleCounts';
 import { devicePresetOf } from '../../devicePresets';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { BrowserAddressRow } from './BrowserAddressRow';
+import { BrowserTabStrip } from './BrowserTabStrip';
 import { BrowserToolsDock } from '../BrowserToolsDock';
 import { BrowserNotice } from './BrowserNotice';
 import { BrowserPasskeyNotice } from './BrowserPasskeyNotice';
@@ -35,6 +36,8 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
   const frame = useRef<HTMLDivElement | null>(null);
   const view = useRef<HTMLDivElement | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
+  const [isTabsInHead, setIsTabsInHead] = useState(true);
+  const onTitleSlot = useCallback(({ isInHead }: TitleSlotParams) => setIsTabsInHead(isInHead), []);
   const shownTab = model.shown?.tab ?? null;
   const title = shownTab === null ? '' : model.titleOf({ tab: shownTab });
   const isOnScreen = useAppStore((state) => selectDockDrawer({ state })?.kind === 'browser');
@@ -82,8 +85,12 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
     <DrawerFrame
       isDock
       title="Browser"
+      titleContent={
+        isTabsInHead ? <BrowserTabStrip model={model} scope={scope} placement="head" /> : undefined
+      }
+      onTitleSlot={onTitleSlot}
       icon={CONCEPT_ICONS.browser}
-      count={scope}
+      count={isTabsInHead ? undefined : scope}
       onClose={onClose}
       scroll="self"
     >
@@ -91,6 +98,8 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
         <BrowserAddressRow
           model={model}
           isAddressShortcutOn={isOnScreen}
+          isTabsInRow={!isTabsInHead}
+          scope={scope}
           tools={tools}
           pick={pick}
         />
