@@ -15,6 +15,12 @@ const AFTER_LOAD = `
   const style = document.createElement('style');
   style.textContent = "html, html[data-material='glass'], body, #root { background: transparent !important; } html[data-material='glass'] { --material-canvas: color-mix(in oklab, var(--color-chrome) 38%, transparent) !important; --material-sheet-fill: color-mix(in oklab, var(--color-background) 84%, transparent) !important; }";
   document.head.appendChild(style);
+  for (const wrapper of document.querySelectorAll('#root .bg-background')) {
+    const box = wrapper.getBoundingClientRect();
+    if (box.width >= window.innerWidth && box.height >= window.innerHeight) {
+      wrapper.style.setProperty('background', 'transparent', 'important');
+    }
+  }
   return root.getAttribute('data-material');
 })()
 `;
