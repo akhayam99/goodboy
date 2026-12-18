@@ -2,6 +2,7 @@ export { askVoiceCoordinator } from './askVoiceCoordinator';
 export { buildVoicePrompt } from './buildVoicePrompt';
 export { foldVoiceSummary } from './foldVoiceSummary';
 export { VOICE_SUMMARY_MAX } from './voiceSummaryMax';
+export { looksLikeId } from './looksLikeId';
 export { parseVoiceAnswer } from './parseVoiceAnswer';
 export { CONVERSATION_TOOLS } from './tools/conversationTools';
 export { createHandleTable } from './tools/handleTable';

@@ -33,7 +33,7 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
     description:
       'Sessions, newest first, at most 12, each with a handle. Filter by state or project.',
     args: [
-      toolArgOf({ name: 'state', shape: 'choice', choices: SESSION_STATES, isOptional: true }),
+      toolArgOf({ name: 'stage', shape: 'choice', choices: SESSION_STATES, isOptional: true }),
       toolArgOf({ name: 'project', shape: 'text', isOptional: true }),
     ],
   }),
