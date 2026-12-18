@@ -81,6 +81,17 @@ pub(crate) async fn voice_capture_cancel(
 }
 
 #[tauri::command]
+pub(crate) async fn voice_engine_warm(
+    captures: State<'_, Arc<Captures>>,
+) -> Result<(), VoiceError> {
+    blocking(&captures, move |captures| {
+        captures.warm();
+        Ok(())
+    })
+    .await
+}
+
+#[tauri::command]
 pub(crate) async fn voice_mic_permission() -> Result<MicPermission, VoiceError> {
     tauri::async_runtime::spawn_blocking(mic_permission)
         .await

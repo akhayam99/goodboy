@@ -446,6 +446,7 @@
     "voice_capture_cancel",
     "voice_capture_start",
     "voice_capture_stop",
+    "voice_engine_warm",
     "voice_mic_permission",
     "window_close_claim",
     "window_heartbeat",

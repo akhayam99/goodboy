@@ -11,6 +11,7 @@ import { listenVoiceEvents } from '../../listenVoiceEvents';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { recheckMicPermission } from '../../recheckMicPermission';
 import type { FaultParams } from '../../talkHoldOf';
+import { voiceEngineWarm } from '../../commands/voiceEngineWarm';
 import { vocabularyOf } from '../../vocabularyOf';
 import { voiceFaultOf } from '../../voiceFaultOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
@@ -85,6 +86,11 @@ export const useVoiceControl = (): void => {
   useEffect(() => {
     void useAppStore.getState().loadVoiceHistory();
     void useAppStore.getState().loadVoiceLanguage();
+    void voiceEngineWarm().catch((error: unknown) =>
+      console.warn(
+        `voice engine warm start failed, the first phrase loads it: ${formatError(error)}`,
+      ),
+    );
   }, []);
 
   useEffect(() => {

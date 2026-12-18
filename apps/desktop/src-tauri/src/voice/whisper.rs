@@ -61,4 +61,11 @@ impl VoiceSpeech for WhisperSpeech {
         };
         hear(transcribe.engine(), request)
     }
+
+    fn warm(&self) {
+        let Some(transcribe) = self.app.try_state::<Transcribe>() else {
+            return;
+        };
+        transcribe.engine().warm();
+    }
 }

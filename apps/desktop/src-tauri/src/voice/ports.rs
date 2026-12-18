@@ -13,4 +13,6 @@ pub(crate) trait VoiceSpeech: Send + Sync {
     fn readiness(&self) -> Readiness;
 
     fn transcribe(&self, request: CommandRequest) -> Result<Spoken, Unheard>;
+
+    fn warm(&self) {}
 }

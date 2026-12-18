@@ -285,6 +285,50 @@ fn a_flipped_byte_in_an_installed_model_fails_verify() {
 }
 
 #[test]
+fn a_verified_model_with_the_same_size_and_time_is_not_hashed_again() {
+    let scratch = Scratch::new();
+    let data = bytes();
+    let spec = spec_for(&data);
+    let path = scratch.path().join(&spec.file_name);
+    std::fs::write(&path, &data).expect("seeds a model");
+    assert_eq!(verify(scratch.path(), &spec), Ok(()));
+    let modified = std::fs::metadata(&path)
+        .and_then(|metadata| metadata.modified())
+        .expect("reads the time");
+    let mut damaged = data;
+    damaged[42] ^= 0x01;
+    std::fs::write(&path, damaged).expect("damages the model");
+    std::fs::File::options()
+        .write(true)
+        .open(&path)
+        .and_then(|file| file.set_modified(modified))
+        .expect("restores the time");
+    assert_eq!(verify(scratch.path(), &spec), Ok(()));
+}
+
+#[test]
+fn a_verified_model_that_changes_in_time_is_hashed_again_and_a_bad_one_fails() {
+    let scratch = Scratch::new();
+    let data = bytes();
+    let spec = spec_for(&data);
+    let path = scratch.path().join(&spec.file_name);
+    std::fs::write(&path, &data).expect("seeds a model");
+    assert_eq!(verify(scratch.path(), &spec), Ok(()));
+    let mut damaged = data;
+    damaged[42] ^= 0x01;
+    std::fs::write(&path, damaged).expect("damages the model");
+    std::fs::File::options()
+        .write(true)
+        .open(&path)
+        .and_then(|file| file.set_modified(std::time::SystemTime::UNIX_EPOCH))
+        .expect("moves the time");
+    assert_eq!(
+        verify(scratch.path(), &spec),
+        Err(DownloadError::ChecksumMismatch)
+    );
+}
+
+#[test]
 fn a_server_that_sends_too_much_is_a_size_error_and_leaves_no_part() {
     let scratch = Scratch::new();
     let data = bytes();

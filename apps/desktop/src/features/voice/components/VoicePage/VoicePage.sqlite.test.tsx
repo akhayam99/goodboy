@@ -55,7 +55,7 @@ beforeEach(async () => {
   await resetStoryStore();
   await openStorySqlite();
   resetTheme();
-  stubStoryInvoke({ open_privacy_settings: () => null });
+  stubStoryInvoke({ open_privacy_settings: () => null, voice_engine_warm: () => undefined });
   store.setState({ sessions: [A, B], currentSessionId: A.id });
 });
 
@@ -614,6 +614,7 @@ describe('the Voice control page', () => {
   it('cancels listening with Esc: the capture is dropped and nothing runs', async () => {
     stubStoryInvoke({
       voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
+      voice_engine_warm: () => undefined,
       voice_capture_cancel: () => null,
       voice_capture_stop: () => null,
     });
@@ -642,6 +643,7 @@ describe('the Voice control page', () => {
   it('holds to talk on the focused mic button with Enter as well as Space', async () => {
     stubStoryInvoke({
       voice_capture_start: () => ({ captureId: 'voice-capture-2' }),
+      voice_engine_warm: () => undefined,
       voice_capture_stop: () => null,
     });
     renderWithBridge();
@@ -659,7 +661,7 @@ describe('the Voice control page', () => {
   });
 
   it('goes back to Ready on window focus once the microphone is allowed', async () => {
-    stubStoryInvoke({ voice_mic_permission: () => 'denied' });
+    stubStoryInvoke({ voice_mic_permission: () => 'denied', voice_engine_warm: () => undefined });
     store.setState({ voiceMic: 'blocked' });
     renderWithBridge();
 
@@ -667,7 +669,7 @@ describe('the Voice control page', () => {
     await waitFor(() => expect(callsTo({ command: 'voice_mic_permission' })).toHaveLength(1));
     expect(micWord()).toBe('Microphone blocked');
 
-    stubStoryInvoke({ voice_mic_permission: () => 'granted' });
+    stubStoryInvoke({ voice_mic_permission: () => 'granted', voice_engine_warm: () => undefined });
     fireEvent.focus(window);
 
     await waitFor(() => expect(micWord()).toBe('Ready'));

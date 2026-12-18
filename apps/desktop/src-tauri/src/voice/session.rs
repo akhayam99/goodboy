@@ -259,6 +259,10 @@ impl Captures {
         })
     }
 
+    pub(crate) fn warm(&self) {
+        self.speech.warm();
+    }
+
     pub(crate) fn cancel(&self, id: &str) {
         let Some(mut slot) = self.take_slot(id) else {
             return;
