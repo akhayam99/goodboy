@@ -30,6 +30,16 @@ same commit (`pushClosedTab`), and `closeBrowserSessionTabs` and archive
 eviction clear it. The rail entry, the tab close button and New tab teach their
 chord in the tooltip, and the page menu's Pin row shows ⌘D. The console (⌘⇧J) and the picker (⌘⇧C) are on their own pages.
 
+## Commands without a chord
+
+Two browser commands have no key. `browser.allTabs` lists every tab of the
+workspace in the command field, and `browser.showTab` does the same with the
+spoken name typed, for "show the pricing tab". The mouse reaches the first
+through "All tabs (N)" in the strip. They sit in `features/commands/map/` beside
+`browser.open`, `closeTab`, `pin`, `prevTab`, `nextTab` and `reopenTab`, and
+carry no chord because ⌘⇧A is Archive session and ⌘⇧L is taken off the Mac
+([pane.md](pane.md#all-tabs)).
+
 ## A focused page and the app's keys
 
 After a click inside a tab the native view has focus, and a JS-only shortcut
@@ -78,5 +88,5 @@ rail). The find bar and the command field keep focus in the chrome on purpose.
   state and `route_page_key`. The ⌘K entries come from
   `palette/hooks/useBrowserEntries` and `typedAddressOf.ts`.
 - Tests: `components/BrowserPane/keys.test.tsx` (the keymap on the real
-  store), `doors.test.tsx` (⌘L beside Ask, the ⌘K entries). Scenes:
+  store), `commands/map/browser.test.ts` (`browser.allTabs`, `browser.showTab`), `doors.test.tsx` (⌘L beside Ask, the ⌘K entries). Scenes:
   `browser-pane-keys`, `browser-pane-keys-dark`.

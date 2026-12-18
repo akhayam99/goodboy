@@ -1,7 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import type { BrowserTab } from '../../store/slices/browser/types';
-import { hostOf } from './hostOf';
 import { matchesWords } from './matchesWords';
+import { savedTitleOf } from './savedTitleOf';
 import { shortAddressOf } from './shortAddressOf';
 import type { BrowserPageGroup, CommandTabRow } from './types';
 
@@ -28,9 +28,6 @@ type GroupParams = {
 };
 
 const OTHER_WINDOW_WORDS = 'Open in another window';
-
-const savedTitleOf = ({ tab }: TabParams): string =>
-  tab.title === '' ? hostOf({ url: tab.url }) : tab.title;
 
 const groupRankOf = ({ group, sessionId }: GroupParams): number => {
   if (group.sessionId === sessionId && !group.isPins) {
@@ -80,6 +77,8 @@ export const matchTabs = ({
         isPin: group.isPins,
         isHere,
         isElsewhere,
+        word: null,
+        canClose: false,
       });
     }
   }

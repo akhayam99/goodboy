@@ -3,7 +3,10 @@ import { Plus } from '@goodboy/ui/icons';
 import { IconButton, cn, tabFitOf } from '@goodboy/ui';
 import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { ObjectMenuArea } from '../../../actions/ObjectMenuArea';
+import { useBrowserPage } from '../../hooks/useBrowserPage';
+import { tabListCountOf } from '../../tabListCountOf';
 import type { BrowserPaneModel } from '../../types';
+import { BrowserAllTabsButton } from './BrowserAllTabsButton';
 import { BrowserTabChip } from './BrowserTabChip';
 import { BrowserTabOverflow } from './BrowserTabOverflow';
 import { browserStripGroupsOf, type StripGroup, type StripTab } from './browserStripGroupsOf';
@@ -67,6 +70,8 @@ const moveByArrow = ({ event }: ArrowParams): void => {
 
 export const BrowserTabStrip = ({ model, scope, placement }: Props) => {
   const { ref: stripRef, width: stripWidth } = useElementWidth();
+  const page = useBrowserPage({ sessionId: model.sessionId, isReload: false });
+  const count = tabListCountOf({ groups: page.groups, sessionId: model.sessionId });
   const all = browserStripGroupsOf({ model });
   const pinGroups = all.filter((group) => group.isPins);
   const sessionTabs = all.filter((group) => !group.isPins).flatMap((group) => group.tabs);
@@ -145,7 +150,11 @@ export const BrowserTabStrip = ({ model, scope, placement }: Props) => {
           groupNode({ group, hasSeparator: hasTabs && (index > 0 || pinGroups.length > 0) }),
         )}
       </nav>
-      {hiddenTabs.length > 0 ? <BrowserTabOverflow tabs={hiddenTabs} /> : null}
+      {count.hasOthers ? (
+        <BrowserAllTabsButton model={model} total={count.total} />
+      ) : hiddenTabs.length > 0 ? (
+        <BrowserTabOverflow tabs={hiddenTabs} />
+      ) : null}
       {model.shown === null ? null : (
         <IconButton
           icon={Plus}

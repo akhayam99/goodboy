@@ -353,6 +353,8 @@ export type CommandTabRow = {
   readonly isPin: boolean;
   readonly isHere: boolean;
   readonly isElsewhere: boolean;
+  readonly word: string | null;
+  readonly canClose: boolean;
 };
 
 type CommandAddressRow<Kind extends 'open' | 'outside'> = {
@@ -374,8 +376,10 @@ export type CommandRow =
       readonly address: string;
     };
 
+export type BrowserTabListScope = 'session' | 'all';
+
 export type CommandGroup = {
-  readonly key: 'open' | 'tabs' | 'visited';
+  readonly key: string;
   readonly label: string;
   readonly rows: ReadonlyArray<CommandRow>;
 };

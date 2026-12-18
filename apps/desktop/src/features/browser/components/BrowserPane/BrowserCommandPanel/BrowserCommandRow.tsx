@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Globe, History, SquareArrowOutUpRight, type IconGlyph } from '@goodboy/ui/icons';
-import { ICON_SIZE, KeyHint, cn } from '@goodboy/ui';
+import { Globe, History, SquareArrowOutUpRight, X, type IconGlyph } from '@goodboy/ui/icons';
+import { ICON_SIZE, IconButton, KeyHint, cn } from '@goodboy/ui';
 import { shortcutGlyphs } from '../../../../../shared/keyboard/registry';
 import type { CommandRow } from '../../../types';
 import { BrowserFavicon } from '../BrowserFavicon';
@@ -11,6 +11,7 @@ type Props = {
   readonly isSelected: boolean;
   readonly onHover: () => void;
   readonly onRun: () => void;
+  readonly onClose?: () => void;
 };
 
 type RowParams = {
@@ -55,6 +56,9 @@ const commandEndOf = ({ row }: RowParams): ReactNode => {
   if (row.kind === 'outside') {
     return <KeyHint keys={shortcutGlyphs('composer.submit')} />;
   }
+  if (row.kind === 'tab' && row.word !== null) {
+    return <span className="shrink-0 text-meta text-faint-foreground">{row.word}</span>;
+  }
   if (row.kind === 'tab' && row.isPin) {
     return <span className="shrink-0 text-meta text-faint-foreground">Pinned</span>;
   }
@@ -66,7 +70,7 @@ const commandEndOf = ({ row }: RowParams): ReactNode => {
   return null;
 };
 
-export const BrowserCommandRow = ({ row, id, isSelected, onHover, onRun }: Props) => {
+export const BrowserCommandRow = ({ row, id, isSelected, onHover, onRun, onClose }: Props) => {
   const title = commandTitleOf({ row });
   const detail = commandDetailOf({ row });
   const isCode = row.kind !== 'open' && row.kind !== 'outside';
@@ -103,6 +107,21 @@ export const BrowserCommandRow = ({ row, id, isSelected, onHover, onRun }: Props
         </span>
       </span>
       {commandEndOf({ row })}
+      {row.kind === 'tab' && row.canClose && onClose !== undefined ? (
+        <IconButton
+          icon={X}
+          label={`Close ${title}`}
+          size="xs"
+          variant="ghost"
+          tooltipSide="left"
+          onMouseDown={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+          onClick={onClose}
+          className="shrink-0 text-faint-foreground"
+        />
+      ) : null}
     </li>
   );
 };

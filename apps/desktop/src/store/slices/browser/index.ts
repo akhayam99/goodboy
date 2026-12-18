@@ -1,5 +1,7 @@
 import { activateTab } from './activateTab';
+import { askTabList } from './askTabList';
 import { bindLiveTab } from './bindLiveTab';
+import { clearTabListAsk } from './clearTabListAsk';
 import { closeBrowserSessionTabs } from './closeBrowserSessionTabs';
 import { closeStaleBrowserTabs } from './closeStaleBrowserTabs';
 import { closeTab } from './closeTab';
@@ -39,6 +41,8 @@ export const createBrowserSlice = ({ set: writeState, get }: SliceDeps) => {
     markBrowserTabElsewhere: markElsewhere({ set, get }),
     visitBrowserTab: visitTab({ set, get }),
     endBrowserVisit: endVisit({ set, get }),
+    askBrowserTabList: askTabList({ set, get }),
+    clearBrowserTabListAsk: clearTabListAsk({ set, get }),
     endBrowserDraft: endDraft({ set, get }),
     bindBrowserLiveTab: bindLiveTab({ set, get }),
     unbindBrowserLiveTab: unbindLiveTab({ set, get }),

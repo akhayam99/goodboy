@@ -40,6 +40,10 @@ export type BrowserVisitedTab = {
   readonly isEnded: boolean;
 };
 
+export type BrowserTabListAsk = {
+  readonly words: string;
+};
+
 export type TabIdParams = {
   readonly tabId: string;
 };
@@ -75,6 +79,10 @@ export type PinTabParams = SessionTabParams & {
 
 export type SessionParams = {
   readonly sessionId: SessionId;
+};
+
+export type AskTabListParams = SessionParams & {
+  readonly words: string;
 };
 
 export type WorkspaceParams = {
