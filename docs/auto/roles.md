@@ -175,7 +175,8 @@ commit, rebase (never interactive), reset, cherry-pick, restore, switch, checkou
 branch (create, move, delete), revert, stash, merge and tag (`HISTORY_GRANTS`),
 and it runs checks. A command its grants miss is a bug in the grants, never a
 reason to hand the task to another job: a child that returns with `needs="shell"`
-gets `command_denied`, with a hint that does not reroute the task. It does not
+and a denied call recorded for its turn gets `command_denied`, with a hint that
+does not reroute the task. It does not
 push: `"publish":{"mode":"force"}` on its child goes through the publish path,
 with the backup and the confirmation of a force push
 ([pushing.md](pushing.md#a-force-push)), and a raw `git push` stays denied.
@@ -262,19 +263,30 @@ Other CLIs keep their own read-only or write mode and the brief lines.
 No code reads the words of a brief to refuse a job: a command in a task never
 refuses it. A child that returns with `needs="writer"` gets `needs_writer`, and
 its result tells Auto to start an implementer in the same area with the report as
-input. A child that returns with `needs="shell"` gets `command_denied`, because a
-permission refused a command (a push, `gh pr create`). A second job would be
-denied the same command, so the result says to use `"publish":"push"`, a scribe,
-or a marked action of the git job (`COMMAND_DENIED_LINE` in `result.ts`). The
-reasons `no_shell`, `missing_tool` and `needs_shell` stay only on rows written
-before the jobs table and are worded by `delegationReasonTextOf`.
+input. A child that returns with `needs="shell"` gets `command_denied` only when
+the app recorded a denied tool call for that turn (`deniedCallsOf`, read through
+`readDeniedCalls`, kept in `result_json.verified.deniedCalls`). A second job would
+be denied the same command, so the result names the recorded denials and says to
+use `"publish":"push"`, a scribe, or a marked action of the git job
+(`deniedLineOf` in `result.ts`). With no recorded denial the reason is
+`needs_shell`: the result gives the child's request as its own claim, says the
+app saw no denied command, and tells the Lead to state no cause. The app never
+writes a cause it did not see. The reasons `no_shell` and `missing_tool` stay only
+on rows written before the jobs table and are worded by `delegationReasonTextOf`
+as what the child reported.
 
 A job that owes an artifact and wrote it, then returned with `needs` of `shell`,
 `writer` or a role, delivered its result with a note: the outcome is `completed`
 with reason `delivered_with_note`, never failed or blocked
 (`resolveDelegationOutcome`). The Lead reads that the artifact is the result and
 that only the gap goes to a job that can. A `user` or `decision` need still
-blocks.
+blocks. A job that changed files and returned with `needs="shell"` and no recorded
+denial (a container that is off, a service that is down) is also `completed` with
+that note, and the Lead gets no reroute hint.
+
+Guidance in a brief never beats the Task: the kickoff has a `Precedence` section
+(`GUIDANCE_OVERRULED_NOTE`) that makes the child follow the Task where the
+Guidance forbids it and write one note line saying the brief was overruled.
 
 The same job on the same brief (same task, case and spacing aside) and the same
 mount and branch runs at most twice when it came back short: failed, blocked,

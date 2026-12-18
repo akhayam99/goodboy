@@ -51,6 +51,9 @@ export const AUTO_KICKOFF_HEADER =
 
 const GUIDANCE_HEADING = '**Guidance**\n';
 
+export const GUIDANCE_OVERRULED_NOTE =
+  'Where the Guidance forbids what the Task orders, the Task wins: do it, and write one note line saying the brief was overruled and which part.';
+
 const TASK_HEADING = '\n\n**Task** ';
 
 type KickoffGuidanceParams = {
@@ -270,6 +273,9 @@ export const composeDelegationKickoff = ({
     sections.push(`**Plan step** ${stepLine}`);
   }
   sections.push(revise === null ? `**Task** ${task}` : reviseSection({ revise }));
+  if (guidanceText !== '') {
+    sections.push(`**Precedence** ${GUIDANCE_OVERRULED_NOTE}`);
+  }
   sections.push(`**Done when** ${doneWhen ?? jobDoneWhenOf({ role })}`);
   sections.push(
     `**Expected output** ${expected ?? jobExpectedOf({ role })} ${OUTCOME_EXPECTED_NOTE}`,

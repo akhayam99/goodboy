@@ -50,6 +50,8 @@ request (the first line after the closing, else the last line before it).
 - The outcome stays `blocked` (no migration), the reason `needs_<kind>`
   (`needs_role` for any role, named to Auto by `renderDelegationResult`),
   `needs_user` for none. `result_json.returned` keeps the needs and request.
+  `needs="shell"` reads `command_denied` only with a denied call recorded for the
+  turn, else `needs_shell`, and the result states the claim as the child's.
 - An old `status="blocked"` closing is a return with no needs
   (`ChildClosing.isLegacyBlock`): it settles blocked before the report check, and
   shell text no longer changes its reason. A `status="returned"` with no needs

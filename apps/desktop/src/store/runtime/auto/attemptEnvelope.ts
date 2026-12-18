@@ -34,6 +34,7 @@ export type AttemptEnvelopeParams = Readonly<{
   turns?: number;
   durationMs?: number;
   summary?: string | null;
+  deniedCalls?: ReadonlyArray<string>;
 }>;
 
 type RoutingTextParams = {
@@ -86,6 +87,7 @@ export const attemptEnvelope = ({
   turns = 1,
   durationMs = 0,
   summary = null,
+  deniedCalls = [],
 }: AttemptEnvelopeParams): DelegationResultV1 => {
   const role = delegationRoleOf({ delegation });
   const isExpected = isArtifactRole({ delegation });
@@ -121,5 +123,6 @@ export const attemptEnvelope = ({
     isArtifactExpected: isExpected,
     openQuestions,
     costUsd,
+    deniedCalls,
   });
 };
