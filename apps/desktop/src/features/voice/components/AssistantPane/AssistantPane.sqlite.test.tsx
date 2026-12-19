@@ -432,7 +432,11 @@ describe('Goodboy follows you', () => {
     const places = [...document.querySelectorAll('[data-assistant-place]')];
     expect(places.map((node) => node.textContent)).toEqual(['Board · Harborline', B.goal]);
 
-    fireEvent.click(places[1] as Element);
+    const second = places[1];
+    if (second === undefined) {
+      throw new Error('the second place link is missing');
+    }
+    fireEvent.click(second);
 
     expect(store.getState().currentSessionId).toBe(B.id);
   });
