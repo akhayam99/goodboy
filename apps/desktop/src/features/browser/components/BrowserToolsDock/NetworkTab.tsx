@@ -246,7 +246,7 @@ export const NetworkTab = ({ model, counts, log, side, isToolsInHead, onTab, onS
             canSend={target.canHandOff}
             onBack={back}
             onStep={step}
-            onSend={() => send({ entry: opened })}
+            onSend={model.visit === null ? () => send({ entry: opened }) : undefined}
           />
         )}
       </div>

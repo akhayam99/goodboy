@@ -117,17 +117,18 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('the browser tabs in one row', () => {
-  it('puts the tabs in the address row, with no second strip under it', async () => {
+describe('the browser tabs in the head, the address in the row', () => {
+  it('puts the tabs in the pane head, with no strip in the address row', async () => {
     renderPane();
 
     const tabs = await screen.findByRole('navigation', { name: 'Browser tabs' });
 
-    expect(rowOfPane().contains(tabs)).toBe(true);
+    expect(tabs.closest('[data-dock-panel-head]')).not.toBeNull();
+    expect(rowOfPane().contains(tabs)).toBe(false);
     expect(document.querySelector('[data-tool-tab-strip]')).toBeNull();
   });
 
-  it('keeps a title on every inactive tab with a floor, and the shown one wide', async () => {
+  it('keeps a title and a floor on every tab, and the shown one wide', async () => {
     renderPane();
 
     const tabs = await screen.findByRole('navigation', { name: 'Browser tabs' });
@@ -136,33 +137,32 @@ describe('the browser tabs in one row', () => {
 
     expect(inactive).toHaveLength(TITLES.length - 1);
     expect(shown).toHaveLength(1);
+    expect(shown[0]?.className.split(/\s+/)).toContain('min-w-37');
     for (const chip of inactive) {
-      expect(chip.className.split(/\s+/)).toEqual(expect.arrayContaining(['shrink', 'min-w-24']));
+      expect(chip.className.split(/\s+/)).toEqual(expect.arrayContaining(['shrink', 'min-w-30']));
       expect(chip.className.split(/\s+/)).not.toContain('min-w-8');
     }
-    expect(tabs.closest('.overflow-x-auto')).not.toBeNull();
   });
 
-  it('shows the title and the address on the shown tab', async () => {
+  it('shows the host in front and the path muted on the address pill, not the title', async () => {
     renderPane();
 
-    const tabs = await screen.findByRole('navigation', { name: 'Browser tabs' });
-    const shown = within(tabs).getByRole('button', { name: /^Edit address, Checkout/ });
+    await screen.findByRole('navigation', { name: 'Browser tabs' });
+    const pill = within(rowOfPane()).getByRole('button', { name: /^Edit address, Checkout/ });
 
-    expect(shown.getAttribute('aria-current')).toBe('page');
-    within(shown).getByText('Checkout');
-    within(shown).getByText('localhost:5173');
+    expect(pill.querySelector('[data-browser-host]')?.textContent).toBe('localhost:5173');
+    expect(pill.querySelector('[data-browser-path]')?.textContent).toBe('/page-0');
+    expect(within(pill).queryByText('Checkout')).toBeNull();
   });
 
-  it('opens the address field in place of the shown tab on a click', async () => {
+  it('opens the address field from the pill on a click', async () => {
     renderPane();
 
-    const tabs = await screen.findByRole('navigation', { name: 'Browser tabs' });
-    fireEvent.click(within(tabs).getByRole('button', { name: /^Edit address, Checkout/ }));
+    await screen.findByRole('navigation', { name: 'Browser tabs' });
+    fireEvent.click(within(rowOfPane()).getByRole('button', { name: /^Edit address/ }));
 
-    const field = within(tabs).getByRole('combobox', { name: 'Address or search' });
+    const field = within(rowOfPane()).getByRole('combobox', { name: 'Address or search' });
     expect(field).toHaveProperty('value', 'http://localhost:5173/page-0');
-    within(tabs).getByRole('button', { name: 'Tax rates' });
   });
 
   it('shows the page flush under the row, with no card, border or inset around it', async () => {

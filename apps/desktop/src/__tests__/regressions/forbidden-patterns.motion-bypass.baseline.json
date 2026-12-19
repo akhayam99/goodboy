@@ -14,7 +14,6 @@
     "apps/desktop/src/features/auto/level/LevelMenu.tsx": 1,
     "apps/desktop/src/features/branch/components/PullRequestTab/LinkIssueToPrPopover.tsx": 1,
     "apps/desktop/src/features/branch/components/PullRequestTab/MergeBox/MergeBoxPassing.tsx": 1,
-    "apps/desktop/src/features/browser/components/BrowserPane/BrowserTabChip.tsx": 1,
     "apps/desktop/src/features/browser/components/BrowserToolsDock/BrowserConsoleRow.tsx": 1,
     "apps/desktop/src/features/browser/components/BrowserToolsDock/ErrorsGroup.tsx": 1,
     "apps/desktop/src/features/browser/WebLinkPeek.tsx": 1,

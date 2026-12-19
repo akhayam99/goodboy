@@ -15,11 +15,14 @@ import { hostOf } from '../../hostOf';
 import { isFileAddress } from '../../isFileAddress';
 import { isTabGone } from '../../isTabGone';
 import { openPage } from '../../openPage';
+import { showBrowserTab } from '../../showBrowserTab';
 import { pinProjectOf } from '../../pinProjectOf';
+import { workspaceNameOf } from '../../workspaceNameOf';
 import { shownTabOf } from '../../shownTabOf';
 import { dataClearedText } from '../../dataClearedText';
+import { visitEndTextOf } from '../../visitEndTextOf';
 import { siteHostOf } from '../../siteHostOf';
-import type { BrowserPaneModel, BrowserTarget } from '../../types';
+import type { BrowserPageSend, BrowserPaneModel, BrowserTarget } from '../../types';
 import { useFavicon } from '../useFavicon';
 import { useHistoryState } from '../useHistoryState';
 import { useLiveTabFacts } from '../useLiveTabFacts';
@@ -66,6 +69,10 @@ type TitleParams = {
   readonly tab: BrowserTab;
 };
 
+type PageSendParams = {
+  readonly pageSend: BrowserPageSend;
+};
+
 type DoneParams = {
   readonly isDone: boolean;
 };
@@ -78,7 +85,16 @@ const FIGMA_LINKED_NOTICE = 'Linked this frame to the session.';
 const FIGMA_LINK_FAILED = "Couldn't link the frame to the session.";
 const INSPECT_NOTICE = 'Open the Develop menu in Safari and pick this tab.';
 const NO_TABS: ReadonlyArray<BrowserTab> = [];
+const OWNER_FALLBACK = 'another session';
 const FALLBACK_BOUNDS = { x: 0, y: 0, width: 1, height: 1 };
+
+const visitPageSendOf = ({ pageSend }: PageSendParams): BrowserPageSend => ({
+  ...pageSend,
+  canSend: false,
+  canSendTab: () => false,
+  send: () => undefined,
+  sendShown: () => undefined,
+});
 
 const mustBeDone = ({ isDone }: DoneParams): void => {
   if (!isDone) {
@@ -100,26 +116,62 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
   const pins = useAppStore((state) =>
     projectId === null ? NO_TABS : (state.browserProjectPins[projectId] ?? NO_TABS),
   );
+  const workspaceName = useAppStore((state) => workspaceNameOf({ state, sessionId }));
   const live = useAppStore((state) => state.browserLiveTabs[sessionId]);
+  const visited = useAppStore((state) => state.browserVisitedTab[sessionId] ?? null);
+  const visitOwnerId = visited === null || visited.end !== null ? null : visited.ownerSessionId;
+  const ownerTabs = useAppStore((state) =>
+    visitOwnerId === null ? NO_TABS : (state.browserSessionTabs[visitOwnerId] ?? NO_TABS),
+  );
+  const visitLive = useAppStore((state) =>
+    visitOwnerId === null ? undefined : state.browserLiveTabs[visitOwnerId],
+  );
+  const hasOwnerRows = useAppStore(
+    (state) => visitOwnerId !== null && state.browserSessionTabs[visitOwnerId] !== undefined,
+  );
+  const visitedTab = ownerTabs.find((tab) => tab.id === visited?.tabId) ?? null;
+  const ownerSessionId = visitedTab === null ? null : visitOwnerId;
+  const liveSessionId = ownerSessionId ?? sessionId;
+  const ownerTitle = visited?.ownerTitle ?? OWNER_FALLBACK;
+  const shownLive = visitedTab === null ? live : visitLive;
+  const liveOf = ({ tab }: TitleParams) => (tab.id === visitedTab?.id ? visitLive : live)?.[tab.id];
   const draftEnds = useAppStore((state) => state.browserDraftEnds[sessionId] ?? 0);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const { states, reconcile } = useTabStates();
   const isOnScreen = useAppStore((state) => selectDockDrawer({ state })?.kind === 'browser');
-  const hasAwakeTab = Object.values(live ?? {}).some((liveId) => {
+  const hasAwakeTab = Object.values(shownLive ?? {}).some((liveId) => {
     const state = states.get(liveId);
     return state !== 'asleep' && state !== 'closed';
   });
   const { facts, refresh } = useLiveTabFacts({
-    sessionId,
+    sessionId: liveSessionId,
     isWatching: isOnScreen && hasAwakeTab,
-    onPolled: reconcile,
+    onPolled: ({ facts: told }) => {
+      reconcile({ facts: told });
+      told.forEach((fact) => {
+        if (fact.state !== 'closed') {
+          return;
+        }
+        const state = useAppStore.getState();
+        state.unmarkBrowserTabElsewhere({ tabId: fact.id });
+        Object.entries(state.browserLiveTabs[fact.sessionId] ?? {}).forEach(([rowId, liveId]) => {
+          if (liveId === fact.id) {
+            state.unmarkBrowserTabElsewhere({ tabId: rowId });
+          }
+        });
+      });
+    },
     onError: ({ error: failure }) => setError(browserFailureText({ error: failure })),
   });
   const [isDrafting, setIsDrafting] = useState(false);
   const [wakeAttempt, setWakeAttempt] = useState(0);
-  const shown = isDrafting ? null : shownTabOf({ tabs, pins, activeId, pinId });
-  const shownLiveId = shown === null ? undefined : live?.[shown.tab.id];
+  const shown = isDrafting
+    ? null
+    : visitedTab === null
+      ? shownTabOf({ tabs, pins, activeId, pinId })
+      : { tab: visitedTab, isPin: false };
+  const shownLiveId = shown === null ? undefined : liveOf({ tab: shown.tab });
   const factOf = ({ liveId }: LiveParams) =>
     liveId === undefined ? undefined : facts.find((fact) => fact.id === liveId);
   const isLiveAsleep = ({ liveId }: LiveParams): boolean => {
@@ -132,7 +184,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
   const canOpenOutside = url !== '' && !isFileAddress({ url });
   const siteHost = siteHostOf({ url });
   const titleOfTab = ({ tab }: TitleParams): string => {
-    const fact = factOf({ liveId: live?.[tab.id] });
+    const fact = factOf({ liveId: liveOf({ tab }) });
     if (fact !== undefined && fact.title !== '') {
       return fact.title;
     }
@@ -168,7 +220,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     onCleared: ({ tabId, cleared }) => {
       refresh();
       if (shownLiveIdRef.current === tabId) {
-        setNotice(recordsClearedText({ cleared }));
+        setNotice(recordsClearedText({ cleared, workspace: workspaceName }));
       }
     },
     onFailed: ({ tabId, error: failure }) => {
@@ -183,7 +235,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     shown: shown?.tab ?? null,
     tabs: allTabs,
     resolve: ({ tab }) => {
-      const liveId = live?.[tab.id];
+      const liveId = liveOf({ tab });
       if (liveId === undefined || isLiveAsleep({ liveId })) {
         return null;
       }
@@ -192,14 +244,19 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
   });
 
   const [isFigmaBusy, setIsFigmaBusy] = useState(false);
-  const isFigmaTab = isFigmaAddress({ url });
+  const isFigmaTab = isFigmaAddress({ url }) && visitedTab === null;
   const figmaFrame = parseFigmaFrameUrl({ text: url });
 
-  useSaveLiveAddresses({ sessionId, tabs, live, facts });
-  useOpenedPopups({ sessionId });
+  useSaveLiveAddresses({
+    sessionId: liveSessionId,
+    tabs: visitedTab === null ? tabs : ownerTabs,
+    live: shownLive,
+    facts,
+  });
+  useOpenedPopups({ sessionId: liveSessionId });
   useFavicon({ liveId: shownLiveId, url });
   useTabLoad({
-    sessionId,
+    sessionId: liveSessionId,
     onFinished: () => {
       refresh();
       setLoadMark((count) => count + 1);
@@ -214,7 +271,30 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
 
   useEffect(() => {
     setIsDrafting(false);
-  }, [activeId, pinId, draftEnds]);
+  }, [activeId, pinId, draftEnds, visitedTab?.id]);
+
+  const shownTabId = shown?.tab.id;
+  useEffect(() => {
+    setNotice(null);
+  }, [shownTabId]);
+
+  const isVisitLost =
+    visited !== null && visited.end === null && hasOwnerRows && visitedTab === null;
+  useEffect(() => {
+    if (!isVisitLost) {
+      return;
+    }
+    useAppStore.getState().endBrowserVisit({ sessionId });
+  }, [isVisitLost, sessionId]);
+
+  const visitEnd = visited?.end ?? null;
+  useEffect(() => {
+    if (visitEnd === null) {
+      return;
+    }
+    setNotice(visitEndTextOf({ end: visitEnd, ownerTitle }));
+    useAppStore.getState().endBrowserVisit({ sessionId });
+  }, [visitEnd, ownerTitle, sessionId]);
 
   useBrowserWorkspaceTabs({ isReload: true });
 
@@ -267,23 +347,48 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     }
     return useAppStore
       .getState()
-      .updateBrowserTab({ sessionId, tabId: shown.tab.id, url: target.url, title: shown.tab.title })
+      .updateBrowserTab({
+        sessionId: liveSessionId,
+        tabId: shown.tab.id,
+        url: target.url,
+        title: shown.tab.title,
+      })
       .then((isDone) => mustBeDone({ isDone }));
   };
 
   return {
     sessionId,
+    liveSessionId,
+    visit:
+      ownerSessionId === null || visitedTab === null
+        ? null
+        : {
+            ownerSessionId,
+            ownerTitle,
+            goTo: () => {
+              const state = useAppStore.getState();
+              state.endBrowserVisit({ sessionId });
+              showBrowserTab({
+                sessionId: ownerSessionId,
+                tabId: visitedTab.id,
+                canVisit: false,
+              });
+            },
+          },
     tabs,
     pins,
     projectName,
+    workspaceName,
     shown,
     address,
     canOpenOutside,
     titleOf: titleOfTab,
-    isAsleep: ({ tab }) => isLiveAsleep({ liveId: live?.[tab.id] }),
+    isAsleep: ({ tab }) => isLiveAsleep({ liveId: liveOf({ tab }) }),
+    isClosed: ({ tab }) => states.get(liveOf({ tab }) ?? '') === 'closed',
     isLiveAsleep,
     error,
     notice,
+    dismissNotice: () => setNotice(null),
     isDrafting,
     isLoading,
     canGoBack: history.canGoBack,
@@ -334,7 +439,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
           (cleared) => {
             refresh();
             if (shownLiveIdRef.current === tabId) {
-              setNotice(dataClearedText({ cleared }));
+              setNotice(dataClearedText({ cleared, workspace: workspaceName }));
             }
           },
           (failure: unknown) => {
@@ -367,7 +472,8 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
       state.showBrowserPin({ sessionId, tabId: tab.id });
     },
     close: ({ tab }) => {
-      const liveId = live?.[tab.id];
+      const liveId = liveOf({ tab });
+      const closingSessionId = tab.id === visitedTab?.id ? liveSessionId : sessionId;
       void run({
         step: async () => {
           if (liveId !== undefined) {
@@ -377,7 +483,9 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
               }
             });
           }
-          const isDone = await useAppStore.getState().closeBrowserTab({ sessionId, tabId: tab.id });
+          const isDone = await useAppStore
+            .getState()
+            .closeBrowserTab({ sessionId: closingSessionId, tabId: tab.id });
           mustBeDone({ isDone });
         },
       });
@@ -397,7 +505,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
       });
     },
     togglePin: () => {
-      if (shown === null || projectId === null) {
+      if (shown === null || projectId === null || visitedTab !== null) {
         return;
       }
       const target = { sessionId, projectId, tabId: shown.tab.id };
@@ -468,7 +576,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     },
     devicePreset: device.preset,
     setDevicePreset: device.change,
-    pageSend,
+    pageSend: visitedTab === null ? pageSend : visitPageSendOf({ pageSend }),
     figmaLink: {
       isShown: isFigmaTab,
       canLink: figmaFrame.kind === 'ok' && !isFigmaBusy,

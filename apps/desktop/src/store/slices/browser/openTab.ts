@@ -23,6 +23,7 @@ export const openTab = ({ set, get }: SliceDeps) => {
           },
           browserActiveTab: { ...state.browserActiveTab, [sessionId]: tab.id },
           browserShownPin: { ...state.browserShownPin, [sessionId]: null },
+          browserVisitedTab: { ...state.browserVisitedTab, [sessionId]: null },
         }));
       },
     });

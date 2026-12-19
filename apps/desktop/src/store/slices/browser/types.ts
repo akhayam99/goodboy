@@ -34,6 +34,29 @@ export type ClosedBrowserTab = {
   readonly title: string;
 };
 
+export type BrowserVisitEnd = 'archived' | 'deleted' | 'closed';
+
+export type BrowserVisitedTab = {
+  readonly ownerSessionId: SessionId;
+  readonly tabId: string;
+  readonly ownerTitle: string;
+  readonly end: BrowserVisitEnd | null;
+};
+
+export type BrowserTabListAsk = {
+  readonly words: string;
+};
+
+export type TabIdParams = {
+  readonly tabId: string;
+};
+
+export type VisitTabParams = {
+  readonly hostSessionId: SessionId;
+  readonly ownerSessionId: SessionId;
+  readonly tabId: string;
+};
+
 export type SessionTabParams = {
   readonly sessionId: SessionId;
   readonly tabId: string;
@@ -59,6 +82,14 @@ export type PinTabParams = SessionTabParams & {
 
 export type SessionParams = {
   readonly sessionId: SessionId;
+};
+
+export type CloseSessionTabsParams = SessionParams & {
+  readonly end?: BrowserVisitEnd;
+};
+
+export type AskTabListParams = SessionParams & {
+  readonly words: string;
 };
 
 export type WorkspaceParams = {

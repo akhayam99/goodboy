@@ -36,10 +36,10 @@ export const BROWSER_CLOSE_TAB: AnyVoiceCommand = commandFromStoreWrite<BrowserA
     },
     seen: ({ args, state }) => browserSeenOf({ state, sessionId: args.session }),
     describe: ({ args, state }) => {
-      const { shown } = browserShownOf({ state, sessionId: args.session });
+      const { shown, ownerSessionId } = browserShownOf({ state, sessionId: args.session });
       return shown === null
         ? 'Close the browser tab'
-        : `Close ${browserTabLabelOf({ tab: shown.tab })} in ${sessionLabelOf({ state, sessionId: args.session })}`;
+        : `Close ${browserTabLabelOf({ tab: shown.tab })} in ${sessionLabelOf({ state, sessionId: ownerSessionId })}`;
     },
     run: async ({ args, env, seen }) => {
       const tabId = seenTabIdOf({ seen });
@@ -47,13 +47,14 @@ export const BROWSER_CLOSE_TAB: AnyVoiceCommand = commandFromStoreWrite<BrowserA
         return { isOk: false, reason: SEEN_CHANGED };
       }
       const state = env.getState();
-      const tab = (state.browserSessionTabs[args.session] ?? []).find(
+      const ownerId = browserShownOf({ state, sessionId: args.session }).ownerSessionId;
+      const tab = (state.browserSessionTabs[ownerId] ?? []).find(
         (candidate) => candidate.id === tabId,
       );
       if (tab === undefined) {
         return { isOk: false, reason: 'That tab is already closed.' };
       }
-      const liveId = state.browserLiveTabs[args.session]?.[tab.id];
+      const liveId = state.browserLiveTabs[ownerId]?.[tab.id];
       if (liveId !== undefined) {
         try {
           await browserHost.close({ tabId: liveId });
@@ -63,9 +64,9 @@ export const BROWSER_CLOSE_TAB: AnyVoiceCommand = commandFromStoreWrite<BrowserA
           }
         }
       }
-      const isDone = await env.getState().closeBrowserTab({ sessionId: args.session, tabId });
+      const isDone = await env.getState().closeBrowserTab({ sessionId: ownerId, tabId });
       return isDone
-        ? { isOk: true, touched: [{ kind: 'session', id: args.session }] }
+        ? { isOk: true, touched: [{ kind: 'session', id: ownerId }] }
         : { isOk: false, reason: "Couldn't close the tab." };
     },
   },

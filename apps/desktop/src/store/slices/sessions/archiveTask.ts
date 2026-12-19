@@ -73,7 +73,7 @@ export const archiveTask = (set: SetFn, get: GetFn) => {
       .catch(() => undefined);
     await get().recordSessionEvent({ sessionId, kind: 'session_archived' });
 
-    await get().closeBrowserSessionTabs({ sessionId });
+    await get().closeBrowserSessionTabs({ sessionId, end: 'archived' });
 
     await get()
       .cleanupSessionMounts({ sessionId, reason: 'archive' })

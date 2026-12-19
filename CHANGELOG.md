@@ -12,6 +12,28 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.63.1
+
+This release reworks the browser's tabs: they sit in the pane's head with their names, and every tab of the workspace is one click away.
+
+### Improved
+
+#### Tabs in the browser head
+<!-- gb area=app pr=2894 -->
+
+Browser tabs now sit in the pane's head with their icon, title and a close button, so you can close a tab without opening it first. Tabs that don't fit wait behind a count.
+
+#### Every tab of the workspace
+<!-- gb area=app pr=2894 -->
+
+You can now list every tab of the workspace, grouped by session, and open a tab of another session right where you are, without leaving your session.
+
+### Fixed
+
+- Fixed browser tabs shrinking to a single letter in a narrow pane. <!-- gb area=app pr=2894 -->
+- Fixed asleep and closed tabs giving no hint that they reload. <!-- gb area=app pr=2894 -->
+- Fixed the line after clearing browser data staying on screen with no way to dismiss it. <!-- gb area=app pr=2894 -->
+
 ## Goodboy v0.63.0
 
 This release makes the Lead reliable on long runs: it names the area of each agent, Goodboy prepares it, and every ask gets an answer.

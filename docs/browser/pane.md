@@ -33,32 +33,22 @@ width comes back when the window grows.
 ## The address row
 
 The one row of the pane (`BrowserAddressRow`, `PANE_RHYTHM.firstRow`), under
-its head (`DockPanelHead`: title and Close; the head moves the
+its head (`DockPanelHead`: the globe, the tabs and Close; the head moves the
 pane, [dock-grid.md](../navigation/dock-grid.md)). Each action has one
 control. The row holds Back, Forward (always there, off with nothing ahead),
-Reload, the tabs, New tab and a capsule (`BrowserToolsCapsule`) of two icon
+Reload, the address pill and a capsule (`BrowserToolsCapsule`) of two icon
 buttons: Select an element ([pick.md](pick.md)) and Console
 ([console.md](console.md)). Pin and
 every other page action live in the page menu, on the chevron beside the
-address.
+address. The tabs and New tab sit in the head ([Tabs](#tabs)).
 
 - Reload's tooltip names shift click and ⌘⇧R, which reload without cache.
-- Under 560px of row (`NARROW_ROW_PX`, `data-row-narrow`), the shown tab drops
-  its host and the tools dock sits under the page with no side button. No tab
-  leaves the strip at any width: the page menu holds no Tabs list.
-- The strip measures its own width (`useElementWidth`, `data-browser-strip`) and
-  `tabFormOf` from `@goodboy/ui` picks one form for every tab. `titles`: each tab has its
-  icon and title, from 96px to 192px. `icons`: each tab is a fixed 28px square
-  with its icon, and its title is the `aria-label` and the tooltip. `scroll`:
-  the same icons, and the strip scrolls sideways under `ScrollFade`. The shown
-  tab, the address, keeps at least 160px, so it keeps its title in every form.
-  Pins are squares in every form. A tab never shows a cut letter.
-- While the field shows, it asks for 288px, so the tabs fall to icons sooner and
-  come back to titles when the field goes. The tabs ease their width in
-  `--duration-base` under `motion-safe`.
-- The row's groups sit `gap-tight` (8) apart: navigation, the strip with New tab,
-  the capsule and the dock buttons. Controls inside a group touch at 2px and
-  keep their size.
+- Under 560px of row (`NARROW_ROW_PX`, `data-row-narrow`), the pill drops its
+  path and the tools dock sits under the page with no side button. The tabs sit
+  in the head, so the row has no tab to lose: the page menu holds no Tabs list.
+- The row's groups sit `gap-tight` (8) apart: navigation, the pill, the
+  capsule and the dock buttons. Controls inside a group touch at 2px and keep
+  their size.
 - The page sits flush under the row (`BrowserView`, `data-browser-frame`) with
   no card, border, inset or line: a `border-t` there is a divider the divider
   guard refuses.
@@ -91,15 +81,16 @@ Windows and Linux, which cannot tell, both stay on.
 
 ### The address pill
 
-The pill (`BrowserAddressPill`) is a wrapper with the pill chrome. It holds the
-address button (favicon, title from `model.titleOf` and the host muted, or the
-host alone before a title), the page menu chevron and, for a closable tab, its
-close button. A shown pin is the pill too, so it has the chevron. A click on
-the address or ⌘L swaps the pill for the command field with the URL selected,
-and the chevron is gone while the field shows. Esc (an escape layer), blur or a
-row that went through swaps it back and drops the draft, and focus returns to
-the address button. A refused address keeps the field and the reason under
-the row.
+The pill (`BrowserAddressPill`) is a wrapper with the pill chrome. It shows the
+address of the shown tab, never its title again: the favicon, the host in
+the foreground and the path muted (`addressPartsOf`), or "Type an address or
+search your tabs" with no tab. Its name for assistive tech keeps the title
+and the host. The page menu chevron sits beside it, and a shown pin is the pill
+too, so it has the chevron. A click on the address or ⌘L swaps the pill for
+the command field with the URL selected, and the chevron is gone while the
+field shows. Esc (an escape layer), blur or a row that went through swaps it
+back and drops the draft, and focus returns to the address button. A refused
+address keeps the field and the reason under the row.
 
 The favicon is the page's icon or a letter tile (`BrowserFavicon`), the same on
 every row of the origin. Rust fetches it once per origin (`browser/favicon.rs`,
@@ -126,7 +117,33 @@ Groups, in order and only when they have rows (`commandRowsOf`):
 
 Every typed word must match a row's title, host or path, else one line reads
 "No tab or address matches". The arrows move and wrap, ↩ runs, ⌘↩ opens in
-your browser. A tab of another session shows in that session's browser.
+your browser. A tab of another session shows in the pane you are in, as a visit
+([a tab of another session](#a-tab-of-another-session)).
+
+#### All tabs
+
+With no words typed the field can list tabs. "All tabs (N)" in the strip, the
+command `browser.allTabs` or `browser.showTab` open it: the field empties, takes
+focus, also on a pane with no tab or a new tab draft, and the popover lists
+(`tabListRowsOf`, same rows and keys as above):
+
+- **This session** first, then each other session of the workspace under its
+  title, then the pins by project. A row has the favicon, title, host, the word
+  asleep or reloads (this session's tabs only) and a Close. A pin has no Close.
+- A filter on top, **This session** and **All**. It starts on This session when
+  the session has more than one tab, else on All. It never takes focus: the
+  left and right arrows switch it while the field stays empty, and Shift Delete
+  closes the highlighted tab, both with the focus kept in the field (the field
+  names them in `aria-keyshortcuts`).
+- Typing leaves the list and filters like any typed words. Escape or leaving
+  the field closes it.
+- A pick of another session's tab is a visit. Close on such a row closes the
+  tab in its own session and keeps the list open.
+
+`browser.showTab` takes the spoken name and opens the field with it typed, so
+the matches show at once. The ask lives in `browserTabListAsks[sessionId]`, so a
+command can reach a pane that is not open yet: the pane takes it on mount and
+clears it.
 
 ### The address rule
 
@@ -172,16 +189,19 @@ field stops at 200.
 The page menu (`BrowserMoreMenu`, label "Page menu", off rules in
 `browserMoreRows.ts`) opens from the chevron beside the address, a 24px
 `MenuTriggerButton` with `aria-haspopup` and `aria-expanded`. It exists only
-while a tab is shown and the address is not being edited. It holds five rows:
-Send to agent
+while a tab is shown and the address is not being edited. It holds Send to
+agent
 ([doors.md](doors.md#send-to-agent)), Pin to the session's project or Unpin
-(⌘D, absent without a project), Clear browser data (`clearDataRowOf`, an inline
-confirm that picks This site or Everything, off without a web page view; a
-view the open menu hides still counts; the site pick lists the sign-in sites of
-the tab's trail, `model.siteTrail`, and names the site alone until the trail is
-read; the confirm says open tabs close and reopen; the line under the address
-counts what went, says **Nothing left to clear** at 0 and names a dev build;
-[lifecycle.md](lifecycle.md#clearing-browser-data)), This tab and Develop.
+(⌘D, absent without a project), Clear data of the site (`clearDataRowOf`, an
+inline confirm, off without a web page view; a view the open menu hides still
+counts; the confirm lists the sign-in sites of the tab's trail,
+`model.siteTrail`, and names the site alone until the trail is read; absent
+off macOS, where the store is cleared whole), This tab and Develop, and in a
+last group of its own Clear every site in the workspace (the same confirm and
+off rule). Both clear rows sit under one **Clear data** row, so the menu stays
+at five rows, and each asks inside the submenu (`browserClearRowsOf`). Both
+confirms say open tabs close and reopen
+([lifecycle.md](lifecycle.md#clearing-browser-data)).
 This tab (`browserTabRowsOf`) holds Copy address, Duplicate
 (`model.duplicate`, the shown address in a new tab), Open in your browser and
 Close tab (off for a pin). Develop (`browserDevelopRowsOf`) holds the width
@@ -189,6 +209,10 @@ presets, on macOS Inspect in Safari, and Show site data where the workspace
 has its own store; its hint names the current preset.
 The menu holds no reload row. While it is open the
 native view hides under its cover ([placement.md](placement.md#overlays)).
+
+The line under the address (`BrowserNotice`, `role="status"`) holds the result
+of a clear and a few other notes. It has a **Dismiss** button and goes away when
+another tab is shown. A clear that answers after the tab changed does not set it.
 
 ### Show site data
 
@@ -201,15 +225,15 @@ draws it from `model.siteRecords` (`hooks/useSiteRecords`); the commands are in
 [lifecycle.md](lifecycle.md#listing-the-sites-that-keep-data).
 
 - The row exists only on macOS with a store per workspace. Elsewhere it is
-  absent; Clear browser data in the page menu does not depend on it.
+  absent; Clear every site in the page menu does not depend on it.
 - Clear on a row asks on that row ("Signs you out of every app that uses it").
   Cancel keeps the row. A clear that works removes the row and the line under
   the address names the site; the tab reloads without cache only when the site
   is its own or in its trail.
 - A clear that fails keeps the list as it was and shows the error under the
   address. A second window clearing the same workspace gets "already clearing".
-- The panel has no Clear all. Its last line points to Clear browser data in the page
-  menu, which clears every site.
+- The panel has no Clear all. Its last line points to Clear every site in the page
+  menu.
 - The list is read when the panel opens and again for another shown tab. An
   answer for a tab that is no longer shown is dropped.
 
@@ -268,24 +292,80 @@ shown tab without cache, and Goodboy where no browser has the keys
 
 ## Tabs
 
-The tabs sit in the address row (`BrowserTabStrip`, one horizontal
-`ScrollFade`): the project pins as square favicons (a group named
-`Pinned · <project>` for assistive tech), a separator, then the session's tabs.
+The tabs sit in the pane head (`BrowserTabStrip`, the `titleContent` of
+`DrawerFrame`), in place of the word Browser. The globe before them names the
+pane for assistive tech ("Browser of <session or workspace>") and stays a
+handle: an empty part of the head and the globe move the pane, while a press
+on a tab or its close never does. The project pins come first as 28px square
+favicons (a group named `Pinned · <project>` for assistive tech, each with a
+tooltip naming the project), a separator, then the session's tabs.
 
-- The shown tab is the pill (`data-browser-tab="active"`): it takes the free
-  room and has Close for a session tab.
-- Another tab is a `BrowserTabChip` that shrinks to its icon before the row
-  scrolls. The shown tab scrolls into view.
-- An inactive tab has no Close, since hover-only buttons are not allowed: show
-  it first, or press ⌘W.
+- Every session tab shows its favicon and its title, from 120px to 200px, and
+  the shown tab at least 148px, so a tab is never a letter alone. The shown tab
+  has the raised look and `aria-current="page"` (`data-browser-tab="active"`).
+- Every session tab has a Close (`IconButton` `xs`), always on screen: grey on a background
+  tab, normal on the shown one. A middle click closes a tab too (on release, once, whether or not the
+  `auxclick` follows), a press anywhere on a chip never drags the pane, and ⌘W closes
+  the shown one. Closing a background tab calls `browser_tab_close` for that
+  tab only: it never shows the tab first and never wakes it.
+- Tabs that do not fit leave the strip, never the shown one, and a button
+  "N more" before New tab counts them (`tabFitOf` in `@goodboy/ui` decides,
+  `BrowserTabOverflow` draws it). It opens a list of the others with their
+  favicon, title and the word asleep; a pick shows that tab. The list is an
+  overlay, so the native view hides under it ([placement.md](placement.md)).
+  Pins that do not fit go to the same list (`pinFitOf` in `@goodboy/ui`), the
+  shown one never. A narrower head shows fewer tabs and a bigger count. When another session of
+  the workspace has tabs, the button reads "All tabs (N)" instead (the strip
+  keeps room for it, `ALL_TABS_BUTTON_PX`), counts every
+  tab the field lists (`tabListCountOf`) and opens the
+  [command field](#the-command-field) in its list state.
+- Tab and Shift Tab reach every tab, and the left and right arrows move
+  between them inside the strip. A tab has no reorder by drag.
 - Right click opens the tab menu (Add to message, `browserTabTargetOf`).
-- With no tab shown, the command field ends the row, New tab leaves it, and
-  the pane shows an empty state.
+- With no tab shown, the pill ends the row, New tab leaves the head, and the
+  pane shows an empty state.
+- In a merged cell the head holds the tool tabs, and under 360px the head
+  folds. In both cases the same tabs, titles, Close and count sit in the
+  address row before the pill (`isTabsInRow`), and come back to the head when
+  there is room (`DockPanelHead` tells the pane through `onTitleSlot`).
 
-An asleep or closed tab shows its favicon faint and says "Asleep, opens at its
-address and may reload" in its name and tooltip. `useTabStates` reads
+An asleep or closed tab shows its favicon faint. Its name says "asleep" or
+"closed", and its tooltip says "Asleep, opens where you left it" or "Closed,
+reloads at its address when you open it" (`model.isClosed` tells them apart). `useTabStates` reads
 `browser://tab-state`, corrects it on every event and list answer, and keys it
 by engine tab id, so the pane marks every session's tabs.
+
+### A tab of another session
+
+A pane shows a tab of another session of the same workspace as a visit. Picking
+it in the command field, in ⌘K or from a voice command shows it in the pane you
+are in. The drawer, the sidebar and the session page stay where they are.
+
+- The tab sits last in the strip and the pill carries "from <session title>".
+  A line under the address row says "From <session title>. Send to agent and
+  Select an element work in that session." and offers **Open <session
+  title>**, which opens that session with the tab.
+- Send to agent, Select an element, the console handoffs and Link this frame
+  to the session are hidden while visiting. The host still refuses a tab of another session.
+- Close closes the tab for its owner. The tab is one tab, saved under its
+  owner session. The voice and command versions of Close, Pin and Add to
+  message read the same shown tab (`browserShownOf`): Close targets the owner,
+  Pin and Add to message refuse while visiting.
+- The visit ends when you pick one of your own tabs or a pin, open a tab or
+  the owner closes it. When the owner is archived or deleted, the pane returns
+  to its own tab with "<session title> was archived, its tab closed." or "was
+  deleted". If a reload of the rows shows the tab gone, the visit ends. A new
+  address typed while visiting saves on the owner session.
+- With no Browser open, a pick opens the owner session's pane as before.
+- A tab live in another window cannot be shown here. The first try ends the
+  visit without an error and the row says "Open in another window". Picking
+  that row clears the mark and tries again, so the mark never outlives the
+  window that held the tab. It also clears when the tab reports closed, found by
+  the saved row's binding as well as by the engine id. A refusal that arrives
+  after another tab is shown is dropped (`createNativePlacement` names the tab
+  in the error).
+- A door or a port chip never reuses a visited tab. They match the session's
+  own tabs only.
 
 ### Live tabs
 
@@ -317,9 +397,10 @@ Leaving the session parks the Browser and its tab sleeps.
   answer; an answer for a page no longer shown is dropped. A page this window
   just opened shows without asking.
 - A tab the engine closed meanwhile (ten minutes hidden or the cap) is not
-  reopened on its own: the pane shows `localhost:4010 · closed`, "The page
-  closed while you were away. It reloads at its address." and **Open again**, which
-  rebuilds the webview at its address.
+  reopened on its own: the pane shows `localhost:4010 · closed`, "This page was
+  closed. It reloads at its address when you open it." and **Open again**, which
+  rebuilds the webview at its address. It never says why: the tab facts carry
+  no close reason.
 - A tab only asleep returns as it was, with no card; a failed ask shows the tab
   as before.
 
@@ -345,12 +426,29 @@ Writes name the session and the tab, and wait for the host.
   builds the find script.
 - `components/BrowserPane/browserStripGroupsOf.ts` builds the strip groups for
   the pane and the page.
+- All tabs: `apps/desktop/src/features/browser/tabListRowsOf.ts` builds the list groups, `apps/desktop/src/features/browser/tabListCountOf.ts` the
+  button number, `apps/desktop/src/features/browser/closeCommandTab.ts` closes a row, `BrowserAllTabsButton`
+  asks through `askBrowserTabList`, and `useCommandField` takes the ask
+  (`isListing`, `scopeChoice`).
+- Visits: state key `browserVisitedTab` (host session to owner session, tab
+  id, the owner title taken when the visit starts, and `end`: `archived`,
+  `deleted` or `closed` once the owner goes), set by `visitBrowserTab`, cleared by `endBrowserVisit`,
+  by `activateBrowserTab`, `showBrowserPin` and `openBrowserTab`, and ended by
+  `closeBrowserTab` and `closeBrowserSessionTabs` (`visitsAfterClose`).
+  `showBrowserTab` routes a pick, `useBrowserPane` resolves the shown tab and
+  exposes `visit` and `liveSessionId`, `BrowserVisitLine` draws the line. The
+  other-window row words come from `browserElsewhereTabs`,
+  `markBrowserTabElsewhere`, `unmarkBrowserTabElsewhere` and `isOtherWindow`.
 - Tests: `components/BrowserPane/index.test.tsx` (page menu rows, pin and
-  unpin), `rowLayout.test.tsx` (six fixed controls, the chevron from the
-  keyboard, the narrow row with every tab), `tabFormOf.test.ts` in `packages/ui` and
-  `tabForm.test.tsx` (titles, icons, scroll by width; no tab in a menu; the
-  field pushing tabs to icons), `parked.test.tsx` (coming
-  back), `hostFacts.test.tsx` (load line, history, icons), `keys.test.tsx`
+  unpin), `rowLayout.test.tsx` (five fixed controls, the chevron from the
+  keyboard, the narrow row, the head drag, the fallbacks to the row),
+  `tabFitOf.test.ts` and `packages/ui/src/pinFitOf.test.ts` in `packages/ui`, `tabForm.test.tsx`
+  (titles, the count and its menu by width, pins in the menu; no tab in the page menu), `tabClose.test.tsx` (close,
+  middle click, arrows), `visit.test.tsx` (visits, Open, archive, delete, close, other window mark and retry), `parked.test.tsx` (coming
+  back), `siteData.test.tsx` (clear rows, the line under the address, Dismiss),
+  `tabWords.test.tsx` (asleep and closed in the tooltip), `apps/desktop/src/features/browser/components/BrowserPane/allTabs.test.tsx`
+  (the count button, the list, the filter, a visit and Close from a row),
+  `apps/desktop/src/features/browser/tabListRowsOf.test.ts` (order, words, Close), `hostFacts.test.tsx` (load line, history, icons), `keys.test.tsx`
   (find), `addressOf.test.ts` and `browser/find.rs`.
 - Workspace tabs: `features/browser/workspaceBrowser.test.tsx`,
   `browser/tab_rows/tests.rs`, scene `browser-workspace`.

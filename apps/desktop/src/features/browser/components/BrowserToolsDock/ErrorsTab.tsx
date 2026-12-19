@@ -95,14 +95,16 @@ export const ErrorsTab = ({
       <Button variant="quiet" size="xs" onClick={clear}>
         Clear
       </Button>
-      <Button
-        variant="secondary"
-        size="xs"
-        disabled={!target.canHandOff || groups.length === 0}
-        onClick={() => send({ chosen: groups })}
-      >
-        {`Send all to ${agentName}`}
-      </Button>
+      {model.visit === null ? (
+        <Button
+          variant="secondary"
+          size="xs"
+          disabled={!target.canHandOff || groups.length === 0}
+          onClick={() => send({ chosen: groups })}
+        >
+          {`Send all to ${agentName}`}
+        </Button>
+      ) : null}
     </>
   );
 
@@ -135,7 +137,7 @@ export const ErrorsTab = ({
                 canSend={target.canHandOff}
                 fileOf={fileOf}
                 onToggle={() => setOpenKey(openKey === group.key ? null : group.key)}
-                onSend={() => send({ chosen: [group] })}
+                onSend={model.visit === null ? () => send({ chosen: [group] }) : undefined}
               />
             </div>
           ))}

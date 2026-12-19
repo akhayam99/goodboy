@@ -11,6 +11,7 @@ export const activateTab = ({ set }: SliceDeps) => {
       return {
         browserActiveTab: { ...state.browserActiveTab, [sessionId]: tabId },
         browserShownPin: { ...state.browserShownPin, [sessionId]: null },
+        browserVisitedTab: { ...state.browserVisitedTab, [sessionId]: null },
       };
     });
   };
