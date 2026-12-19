@@ -263,9 +263,11 @@ fn claude_side_jobs_spawn_without_tools_and_with_the_effort() {
         "--output-format",
         "json",
         "--no-session-persistence",
+        "--disable-slash-commands",
     ];
     let mut expected_summarizer = strings(&common);
     expected_summarizer.extend(strings(&[
+        "--strict-mcp-config",
         "--tools",
         "",
         "--disallowedTools",
