@@ -337,6 +337,7 @@ export {
 } from './components/SegmentedTabs';
 export { tabFormOf, type TabForm } from './tabFormOf';
 export { tabFitOf, type TabFit } from './tabFitOf';
+export { pinFitOf } from './pinFitOf';
 export { segmentTabClassName } from './segmentTabClassName';
 export { SectionLabel, type SectionLabelProps } from './components/SectionLabel';
 export { SectionHeader, type SectionHeaderProps } from './components/SectionHeader';

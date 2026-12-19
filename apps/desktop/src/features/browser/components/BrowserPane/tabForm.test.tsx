@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
+import { nextProjectId, nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
+import { mountFixture } from '../../../../__tests__/helpers/actionFixtures';
 import {
+  buildStoryProject,
   buildStorySession,
   importStore,
   resetStoryStore,
@@ -35,6 +37,14 @@ type CountParams = {
 
 type IndexParams = {
   readonly index: number;
+};
+
+type SeedParams = CountParams & {
+  readonly pins?: ReadonlyArray<BrowserTab>;
+};
+
+type OwnerKindArgs = {
+  readonly args: { readonly owner: { readonly kind: string } };
 };
 
 type WidthParams = {
@@ -96,7 +106,7 @@ const stubStrip = ({ stripWidth }: WidthParams) => {
   vi.stubGlobal('ResizeObserver', StubObserver);
 };
 
-const seedTabs = ({ count }: CountParams) => {
+const seedTabs = ({ count, pins = [] }: SeedParams) => {
   const indexes = Array.from({ length: count }, (_, index) => index);
   const rows = indexes.map((index) => rowOf({ index }));
   const live = indexes.map((index) => factsOf({ index }));
@@ -109,8 +119,9 @@ const seedTabs = ({ count }: CountParams) => {
     },
   });
   stubStoryInvoke({
-    browser_tab_rows_list: () => rows,
-    browser_workspace_tab_rows_list: () => rows,
+    browser_tab_rows_list: ({ args }: OwnerKindArgs) =>
+      args.owner.kind === 'project' ? pins : rows,
+    browser_workspace_tab_rows_list: () => [...rows, ...pins],
     browser_tab_list: () => live,
     browser_visits_list: [],
     browser_history_state: null,
@@ -203,6 +214,43 @@ describe('the browser tabs fit the head, then leave for the count', () => {
     }
     const hidden = 6 - chips.length;
     screen.getByRole('button', { name: `${hidden} more tabs` });
+  });
+
+  it('sends the pins that do not fit to the count menu, so every pin stays reachable', async () => {
+    const project = buildStoryProject({
+      id: nextProjectId(),
+      workspaceId: WORKSPACE_ID,
+      name: 'payments-api',
+      rootPath: '/work/payments-api',
+    });
+    const pins = Array.from({ length: 12 }, (_, index): BrowserTab => ({
+      ...rowOf({ index: 20 + index }),
+      id: `pin-${index}`,
+      sessionId: null,
+      projectId: project.id,
+    }));
+    stubStrip({ stripWidth: 400 });
+    seedTabs({ count: 2, pins });
+    store.setState({
+      projects: [project],
+      sessionProjectMounts: {
+        [SESSION_ID]: [mountFixture({ sessionId: SESSION_ID, projectId: project.id })],
+      },
+      browserProjectPins: { [project.id]: pins },
+    });
+    render(
+      <ToastProvider>
+        <BrowserPane sessionId={SESSION_ID} onClose={() => undefined} />
+      </ToastProvider>,
+    );
+    const strip = await screen.findByRole('navigation', { name: 'Browser tabs' });
+
+    const shownPins = strip.querySelectorAll('[data-browser-group="pins"] [data-browser-tab]');
+    expect(shownPins.length).toBeGreaterThan(0);
+    expect(shownPins.length).toBeLessThan(12);
+    fireEvent.click(screen.getByRole('button', { name: /^\d+ more tabs$/ }));
+    const list = screen.getByRole('dialog', { name: 'More tabs' });
+    within(list).getByRole('button', { name: titleOf({ index: 31 }) });
   });
 
   it('keeps the shown tab in the strip and lists the others in the count menu', async () => {
