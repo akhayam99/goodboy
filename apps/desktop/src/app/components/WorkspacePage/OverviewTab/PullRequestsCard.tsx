@@ -1,8 +1,7 @@
-import { ICON_SIZE } from '@goodboy/ui';
+import { EmptyLine, ICON_SIZE } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { OverviewCard } from './OverviewCard';
-import { OverviewSentence } from './OverviewSentence';
 import type { OverviewPullRequest } from './overviewWorkOf';
 
 type Props = {
@@ -21,7 +20,7 @@ export const PullRequestsCard = ({ pullRequests, onOpen }: Props) => (
     className="lg:col-span-2"
   >
     {pullRequests.length === 0 ? (
-      <OverviewSentence>No pull request is open.</OverviewSentence>
+      <EmptyLine>No pull request is open.</EmptyLine>
     ) : (
       <>
         <p className="text-meta text-muted-foreground">

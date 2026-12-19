@@ -96,7 +96,7 @@ describe('the Overview scenes', () => {
         WAIT,
       ),
     ).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Edit details' })).toBeDefined();
+    screen.getByRole('button', { name: 'Edit details' });
   });
 
   it('renders every card from the store', async () => {
@@ -108,21 +108,21 @@ describe('the Overview scenes', () => {
       expect(cardOf({ title })).toBeDefined();
     }
     const projects = within(cardOf({ title: 'Projects' }));
-    expect(projects.getByText('3 repos · 1 plain folder')).toBeDefined();
-    expect(projects.getByText('Settles payments and writes the ledger')).toBeDefined();
-    expect(projects.getByText('Add a description')).toBeDefined();
-    expect(projects.getByText('No open work')).toBeDefined();
+    projects.getByText('3 repos · 1 plain folder');
+    projects.getByText('Settles payments and writes the ledger');
+    projects.getByText('Add a description');
+    projects.getByText('No open work');
     const requests = within(cardOf({ title: 'Open pull requests' }));
-    expect(requests.getByText('4 pull requests open')).toBeDefined();
-    expect(requests.getByText('Draft')).toBeDefined();
+    requests.getByText('4 pull requests open');
+    requests.getByText('Draft');
     const accounts = within(cardOf({ title: 'Accounts' }));
-    expect(accounts.getByText('robin-hale · all workspaces')).toBeDefined();
-    expect(accounts.getByText('Robin Hale · A different key for Harborline')).toBeDefined();
+    accounts.getByText('robin-hale · all workspaces');
+    accounts.getByText('Robin Hale · A different key for Harborline');
     const workers = within(cardOf({ title: 'Who works here' }));
-    expect(workers.getByText('Lead and 4 workflows')).toBeDefined();
-    expect(workers.getByText('Fix a bug ran 8 times this month')).toBeDefined();
+    workers.getByText('Lead and 4 workflows');
+    workers.getByText('Fix a bug ran 8 times this month');
     const rules = within(cardOf({ title: 'Rules' }));
-    expect(rules.getByText('3 · Works on its own')).toBeDefined();
+    rules.getByText('3 · Works on its own');
   });
 
   it('drops the reviewer part because the Board data has no reviewer', async () => {
@@ -151,13 +151,13 @@ describe('the Overview scenes', () => {
     for (const entry of entries) {
       const budget = entry.budget;
       expect(budget).not.toBeNull();
-      expect(providersCard.getByText(formatUsd(entry.spentUsd))).toBeDefined();
-      expect(providersCard.getByText(`of ${formatUsd(budget?.capUsd ?? 0)}`)).toBeDefined();
+      providersCard.getByText(formatUsd(entry.spentUsd));
+      providersCard.getByText(`of ${formatUsd(budget?.capUsd ?? 0)}`);
     }
     const spent = entries.reduce((sum, entry) => sum + entry.spentUsd, 0);
     const limit = entries.reduce((sum, entry) => sum + (entry.budget?.capUsd ?? 0), 0);
     const month = within(cardOf({ title: 'This month' }));
-    expect(month.getByText(`${formatUsd(spent)} of ${formatUsd(limit)}`)).toBeDefined();
+    month.getByText(`${formatUsd(spent)} of ${formatUsd(limit)}`);
   });
 
   it('shows the empty form of every card, none of them hollow', async () => {
@@ -172,9 +172,7 @@ describe('the Overview scenes', () => {
       expect(text.length).toBeGreaterThan(title.length + 'Open Impact'.length);
       expect(within(card).getAllByRole('button')).toHaveLength(1);
     }
-    expect(within(cardOf({ title: 'Projects' })).getByText(/No projects yet/)).toBeDefined();
-    expect(
-      within(cardOf({ title: 'Accounts' })).getByText(/No account is connected/),
-    ).toBeDefined();
+    within(cardOf({ title: 'Projects' })).getByText(/No projects yet/);
+    within(cardOf({ title: 'Accounts' })).getByText(/No account is connected/);
   });
 });

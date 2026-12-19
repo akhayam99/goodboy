@@ -1,9 +1,8 @@
-import { formatUsd } from '@goodboy/ui';
+import { EmptyLine, formatUsd } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { valueOrUnknown } from '../../../../shared/utils/valueOrUnknown';
 import { OverviewCard } from './OverviewCard';
 import { OverviewFact } from './OverviewFact';
-import { OverviewSentence } from './OverviewSentence';
 import type { MonthSpend } from './spendRowsOf';
 import type { OverviewMonth } from './useOverviewMonth';
 
@@ -32,7 +31,7 @@ export const MonthCard = ({ month, spend, onOpen }: Props) => {
       onAction={onOpen}
     >
       {isIdle ? (
-        <OverviewSentence>Nothing has run this month.</OverviewSentence>
+        <EmptyLine>Nothing has run this month.</EmptyLine>
       ) : (
         <dl className="flex flex-col gap-tight">
           <OverviewFact label="Sessions" value={valueOrUnknown({ value: month.sessions })} />

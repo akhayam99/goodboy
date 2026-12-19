@@ -1,11 +1,10 @@
-import { ICON_SIZE, formatUsd } from '@goodboy/ui';
+import { EmptyLine, ICON_SIZE, formatUsd } from '@goodboy/ui';
 import { SpendBar } from '../../../../features/budget/components/spend/SpendBar';
 import { ProviderIcon } from '../../../../features/providers/components/ProviderIcon';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { formatDayMonth } from '../../../../shared/utils/time/formatDayMonth';
 import { OverviewCard } from './OverviewCard';
-import { OverviewSentence } from './OverviewSentence';
 import type { ProviderSpendRow } from './spendRowsOf';
 
 type Props = {
@@ -23,7 +22,7 @@ export const ProvidersCard = ({ rows, onOpen }: Props) => {
       onAction={onOpen}
     >
       {rows.length === 0 ? (
-        <OverviewSentence>No provider has spent anything yet.</OverviewSentence>
+        <EmptyLine>No provider has spent anything yet.</EmptyLine>
       ) : (
         <>
           <ul className="flex flex-col gap-default">

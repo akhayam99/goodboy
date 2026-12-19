@@ -1,10 +1,9 @@
 import type { Project } from '@goodboy/types';
-import { ICON_SIZE } from '@goodboy/ui';
+import { EmptyLine, ICON_SIZE } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { OverviewCard } from './OverviewCard';
-import { OverviewSentence } from './OverviewSentence';
 import type { OverviewWork } from './overviewWorkOf';
 
 type Props = {
@@ -43,7 +42,7 @@ export const ProjectsCard = ({ projects, work, onOpen }: Props) => {
       className="lg:col-span-2"
     >
       {projects.length === 0 ? (
-        <OverviewSentence>No projects yet. Add a repo or a folder to start.</OverviewSentence>
+        <EmptyLine>No projects yet. Add a repo or a folder to start.</EmptyLine>
       ) : (
         <>
           <p className="text-meta text-muted-foreground">

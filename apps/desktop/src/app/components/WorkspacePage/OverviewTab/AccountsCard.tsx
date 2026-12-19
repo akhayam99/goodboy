@@ -1,7 +1,7 @@
+import { EmptyLine } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { IntegrationGlyph } from '../../../../shared/components/IntegrationGlyph';
 import { OverviewCard } from './OverviewCard';
-import { OverviewSentence } from './OverviewSentence';
 import type { AccountRow } from './accountRowsOf';
 
 type Props = {
@@ -17,7 +17,7 @@ export const AccountsCard = ({ rows, onOpen }: Props) => (
     onAction={onOpen}
   >
     {rows.length === 0 ? (
-      <OverviewSentence>No account is connected yet.</OverviewSentence>
+      <EmptyLine>No account is connected yet.</EmptyLine>
     ) : (
       <ul className="flex flex-col gap-tight">
         {rows.map((row) => (
