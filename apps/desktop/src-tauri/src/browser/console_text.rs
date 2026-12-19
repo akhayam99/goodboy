@@ -17,6 +17,10 @@ static LOCAL_LIVE: LazyLock<Regex> = LazyLock::new(|| {
         .expect("local address pattern compiles")
 });
 
+static LINE_COL: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?::[0-9]+){1,2}\)?$|\)$").expect("line and column pattern compiles")
+});
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct ConsoleText {
     pub(crate) text: String,
@@ -32,11 +36,9 @@ fn without_query(line: &str) -> String {
     line.split(' ')
         .map(|word| match word.contains("://") {
             true => {
-                let tail = match word.ends_with(')') {
-                    true => ")",
-                    false => "",
-                };
-                format!("{}{tail}", path_only(word))
+                let tail = LINE_COL.find(word).map_or("", |found| found.as_str());
+                let body = &word[..word.len() - tail.len()];
+                format!("{}{tail}", path_only(body))
             }
             false => word.to_string(),
         })
@@ -232,11 +234,24 @@ mod tests {
         let text = console_text_of("https://acme.test/", &[entry]).text;
 
         assert!(text.contains("(https://acme.test/app.js)"));
-        assert!(text.contains("at pay (https://acme.test/pay.js)"));
+        assert!(text.contains("at pay (https://acme.test/pay.js:3:4)"));
         assert!(text.contains("at https://acme.test/run.js"));
         for leaked in ["hunter2", "abc123", "k=v", "frag", "top"] {
             assert!(!text.contains(leaked), "{leaked}");
         }
+    }
+
+    #[test]
+    fn keeps_the_line_and_column_of_a_source_whose_query_is_dropped() {
+        let entry = ConsoleEntry {
+            source: Some("https://acme.test/app.js?v=1:12:5".to_string()),
+            ..log(1, EntryLevel::Error, "boom")
+        };
+
+        let text = console_text_of("https://acme.test/", &[entry]).text;
+
+        assert!(text.contains("(https://acme.test/app.js:12:5)"), "{text}");
+        assert!(!text.contains("v=1"));
     }
 
     fn request(seq: u64, method: &str, status: u16, path: &str) -> ConsoleEntry {
