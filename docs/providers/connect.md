@@ -103,7 +103,7 @@ To disconnect, remove the key. Goodboy keeps a key while a workspace uses it.
 **What you need:** a service that answers like the OpenAI API (a gateway, a hosted model or a local server), its base URL and a key. It runs on top of OpenCode.
 
 1. Install OpenCode if the form says it is missing, then open **Connections**, **Providers**
-2. Under **Add a provider**, click the tile of a service (**Groq**, **DeepSeek**, **xAI**, **Together AI**, **Fireworks**, **Cerebras**, **Z.ai GLM**, **Ollama**, **LM Studio**) and its name and address are filled in, or click **Custom API** and give a name and the base URL. Paste the key, except for a local model, which needs none
+2. Under **Add a provider**, click the tile of a service (**Groq**, **DeepSeek**, **xAI**, **Together AI**, **Fireworks**, **Cerebras**, **Z.ai GLM**, **Mistral**, **Ollama**, **LM Studio**) and its name and address are filled in, or click **Custom API** and give a name and the base URL. Paste the key, except for a local model, which needs none
 3. Click **Check connection**. Goodboy asks `{base URL}/models` with the key. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved
 4. Untick the models you do not want, rename them and, if you know them, give a price per million tokens. Without a price, spend says **price unknown**, never $0
 5. Click **Add n models**
@@ -156,6 +156,7 @@ A preset ships only an address or a launch command its provider publishes. `CUST
 - Fireworks `https://api.fireworks.ai/inference/v1`: https://docs.fireworks.ai/tools-sdks/openai-compatibility
 - Cerebras `https://api.cerebras.ai/v1`: https://inference-docs.cerebras.ai/resources/openai
 - Z.ai GLM `https://api.z.ai/api/paas/v4`: https://docs.z.ai/guides/overview/quick-start
+- Mistral `https://api.mistral.ai/v1`: https://docs.mistral.ai/api/endpoint/models
 - Ollama `http://localhost:11434/v1`: https://docs.ollama.com/api/openai-compatibility
 - LM Studio `http://localhost:1234/v1`: https://lmstudio.ai/docs/developer/openai-compat
 - Junie `junie --acp true`: https://junie.jetbrains.com/docs/junie-cli-acp.html
@@ -164,7 +165,7 @@ A preset ships only an address or a launch command its provider publishes. `CUST
 - Mistral Vibe `vibe-acp`: https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides
 - Grok Build, Droid, Kimi Code: the pages in each `sourceUrl`
 
-Not added, because no page we could read states the address or command: Mistral API, Qwen API (its address depends on your workspace), Goose, Cline and Amp. The local server presets send a placeholder key that Ollama ignores; the LM Studio placeholder is not stated in its page.
+Not added, because no page we could read states the address or command: Qwen API (its address depends on your workspace), Goose, Cline and Amp. The local server presets send a placeholder key that Ollama ignores; the LM Studio placeholder is not stated in its page.
 
 ## API keys per workspace
 
