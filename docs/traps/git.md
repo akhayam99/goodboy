@@ -64,7 +64,7 @@ A failed push counts as "remote moved" only when it matches `isRemoteMovedError`
 
 ### A base that lives only on origin is fetched by explicit refspec
 
-`rebase_plan` fetches `+refs/heads/<base>:refs/remotes/origin/<base>`, never the bare `origin <base>`: a single-branch clone or a narrow fetch refspec does not create `origin/<base>` from the bare form, and a stacked branch whose base was never checked out failed with `unknown commit`. The plan resolves `origin/<base>`, then the local branch, and when neither exists it says the base branch is gone and to pick another one.
+`rebase_plan` fetches `+refs/heads/<base>:refs/remotes/origin/<base>`, never the bare `origin <base>`: a single-branch clone or a narrow fetch refspec does not create `origin/<base>` from the bare form, and a stacked branch whose base was never checked out failed with `unknown commit`. The plan resolves `origin/<base>`, then the local branch, and when neither exists it says the base branch is gone and to pick another one, unless the fetch failed and `git ls-remote --heads origin <base>` gives no answer: then it keeps the fetch failure and says the base could not be fetched.
 
 ### Stopped rebase verbs come from one factory
 
