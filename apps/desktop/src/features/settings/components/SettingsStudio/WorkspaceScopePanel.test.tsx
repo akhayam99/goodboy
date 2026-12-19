@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 
+const detailsSpy = vi.hoisted(() => vi.fn(async () => undefined));
+
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
@@ -8,7 +10,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 vi.mock('@goodboy/db', async () =>
   (await import('../../../../store/storyHarness')).dbModuleMock({
-    renameWorkspace: vi.fn(async () => undefined),
+    setWorkspaceDetails: detailsSpy,
     upsertWorkspaceProfile: vi.fn(async () => undefined),
     setWorkspacePermissionDefault: vi.fn(async () => undefined),
     listDeletedBranches: vi.fn(async () => []),
@@ -217,8 +219,8 @@ describe('WorkspaceScopePanel pages', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projects');
     expect(screen.getByLabelText<HTMLInputElement>('Workspace name').value).toBe('Harborline');
     expect(screen.queryByRole('region', { name: 'Branches and comments' })).toBeNull();
+    screen.getByRole('form', { name: 'Workspace details' });
     const bands = screen.getAllByRole('region').map((region) => region.getAttribute('aria-label'));
-    expect(bands[0]).toBe('Workspace');
     expect(bands.at(-1)).toBe('Disconnect workspace');
   });
 
@@ -375,20 +377,49 @@ describe('WorkspaceScopePanel pages', () => {
 });
 
 describe('workspace name', () => {
-  it('renames on blur and spends no write on an unchanged name', async () => {
+  it('renames through Save details and spends no write on an unchanged form', async () => {
     renderPage();
     const input = screen.getByLabelText('Workspace name');
-
-    fireEvent.change(input, { target: { value: '  Harborline  ' } });
-    fireEvent.blur(input);
-    expect(useAppStore.getState().workspaces[0]?.name).toBe('Harborline');
+    const save = screen.getByRole('button', { name: 'Save details' });
+    expect(save.hasAttribute('disabled')).toBe(true);
 
     fireEvent.change(input, { target: { value: 'Harborline payments' } });
-    fireEvent.blur(input);
+    fireEvent.click(screen.getByRole('button', { name: 'Save details' }));
 
     await waitFor(() =>
       expect(useAppStore.getState().workspaces[0]?.name).toBe('Harborline payments'),
     );
+    expect(detailsSpy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('workspace details', () => {
+  it('saves what it is and who it is for together with the name', async () => {
+    detailsSpy.mockClear();
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('What it is'), {
+      target: { value: 'Payments platform: ledger, public API and merchant notices' },
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'A client' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save details' }));
+
+    await waitFor(() => expect(useAppStore.getState().workspaces[0]?.audience).toBe('client'));
+    expect(useAppStore.getState().workspaces[0]?.description).toBe(
+      'Payments platform: ledger, public API and merchant notices',
+    );
+  });
+
+  it('keeps the old name and shows the error with Retry when the save fails', async () => {
+    detailsSpy.mockRejectedValueOnce(new Error('database is locked'));
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Workspace name'), { target: { value: 'Northwind' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save details' }));
+
+    await screen.findByText('database is locked');
+    expect(useAppStore.getState().workspaces[0]?.name).toBe('Harborline');
+    screen.getByRole('button', { name: 'Retry' });
   });
 });
 

@@ -17,6 +17,7 @@ import {
   SESSION_DECISION_AUTHORS,
   SESSION_DECISION_STATUSES,
   SESSION_EVENT_KINDS,
+  WORKSPACE_AUDIENCES,
 } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { AGENT_TURN_PICK_SOURCES } from '../queries/agent-turn-pick';
@@ -63,6 +64,7 @@ const CHECKED_CONSTANTS: Readonly<Record<string, Values>> = {
   'session_events.kind': SESSION_EVENT_KINDS,
   'session_external_tasks.relation': EXTERNAL_TASK_RELATIONS,
   'session_external_tasks.scope': EXTERNAL_TASK_SCOPES,
+  'workspaces.audience': WORKSPACE_AUDIENCES,
   'workspaces.default_permission_mode': CLAUDE_PERMISSION_MODES,
 };
 

@@ -20,7 +20,7 @@ vi.mock('../../../shared/lib/repo', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import {
@@ -80,7 +80,9 @@ describe('the Workspace page', () => {
     render(<Harness />);
 
     expect(await screen.findByRole('heading', { name: 'Harborline' }, WAIT)).toBeDefined();
-    const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
+    const tabs = within(screen.getByRole('tablist', { name: 'Workspace sections' }))
+      .getAllByRole('tab')
+      .map((tab) => tab.textContent);
     expect(tabs).toEqual(['Projects', 'Rules', 'Models']);
   });
 

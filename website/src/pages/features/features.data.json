@@ -676,6 +676,12 @@
           "main": true
         },
         {
+          "title": "Name, what it is and who it is for",
+          "text": "A workspace has a name and two optional facts.",
+          "group": "Workspaces and folders",
+          "also": "workspace details"
+        },
+        {
           "title": "Starred folders, descriptions and base branch",
           "text": "Star a folder and give it a one-line description, and agents read both in their brief. Starred folders come first in the pickers.",
           "group": "Workspaces and folders",

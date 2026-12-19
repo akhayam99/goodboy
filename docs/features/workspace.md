@@ -92,6 +92,12 @@ Work on several branches of one repo in the same session, each in its own worktr
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
 
+### Name, what it is and who it is for
+
+A workspace has a name and two optional facts. **What it is** is one plain line of up to 80 characters, such as "Payments platform: ledger, public API and merchant notices". **Who it is for** is **A client**, **A team** or **Just you**. Both start empty.
+
+Edit them at the top of **Settings › This workspace › Projects**, then press **Save details**. A failed save keeps what was there and shows the error with **Retry**.
+
 ### Workspace switcher and Reconnect
 
 Jump between workspaces and folders from one search. The current workspace sits on top with its folder count, **Add project**, **Manage folders** and its settings.
@@ -272,6 +278,7 @@ Hover-card fixtures use branded ids and timestamps in `apps/desktop/src/features
 
 This part is for contributors and agents who change the feature.
 
+- Workspace details: `WorkspaceDetailsForm` in `shared/components/` saves through `updateWorkspaceDetails` in `store/slices/workspaces/`. The write is `setWorkspaceDetails`, by workspace id, on the `name`, `description` and `audience` columns (m265). The store changes only after the write returned. An older save that answers late is dropped. Test: `apps/desktop/src/store/slices/workspaces/updateWorkspaceDetails.test.ts`.
 - Workspace page: `workspacePage` is the destination (`destinations.ts`, group `daily`, home `column`). The sidebar item `workspace` is the switcher. `workspace` is the studio kind (`{ kind: 'workspace', tab, section }`). `WorkspacePage` (`app/components/WorkspacePage/`) draws a `PaneShell` with `WorkspaceTabs`. `WORKSPACE_TABS` (`workspaceTab.ts`) is the tab list. `WORKSPACE_TAB_BODIES` (`tabBodies.ts`) maps each tab to its body, so a new tab adds one entry to each. `workspaceTabOf` falls back to Projects for an unknown tab. A tab change calls `amendStudio`. Projects renders `WorkspacePageBody` with page `projects`; Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
 - Rules tab: `RulesTab` (`RulesTab/`) draws a rail of `RULES_GROUPS` (`rulesSection.ts`) beside `RulesSectionBody`. The body mounts the same band components as the Settings pages, so a band is never copied. The section stays in the address. `SETTING_ROWS` gives each moved row a `rulesSection`. Tests: `RulesTab/index.test.tsx`, `settingRows.test.tsx`.
 
@@ -283,7 +290,7 @@ This part is for contributors and agents who change the feature.
 - Parity: the `parity.json` cases carry a `settle` block. `attentionParity.test.ts` runs it through `isSettledOf`, `settledAtOf` and `failureStandingOf`.
 - Parity reasons: `parity.json` lists the 5 reasons SQL counts under `reasons` and the other 12 under `memoryOnly`. `attentionParity.test.ts` fails when a reason sits in neither or in both, and the Rust test fails when SQL counts a `memoryOnly` reason.
 
-- Sidebar sessions: `PinnedSessions` and `OpenSessions` (`features/workspace/components/`) draw the same `PinnedSessionRow`, memoized, from `SidebarSection` (`scroll="cap"` and `scroll="fill"`, on `ScrollFade`). `useOpenSessions` reads only the sessions, the pins and the last turns; `openSessionsOf` drops the pinned sessions, then sorts by `sessionsByActivityOf`. `useRowWindow` draws only the rows in view, so the stage reads of an agent write follow the rows you see (`app/shellBudgets.test.tsx`); a list with no height draws none. `ShellLeft/index.test.tsx` covers the split, the repeat, the scroll region and the arrow keys. `sessions.toggle` (⌘B) shows or hides the sidebar (`SidebarToggle`).
+- Sidebar sessions: `PinnedSessions` and `OpenSessions` (`shared/components/`) draw the same `PinnedSessionRow`, memoized, from `SidebarSection` (`scroll="cap"` and `scroll="fill"`, on `ScrollFade`). `useOpenSessions` reads only the sessions, the pins and the last turns; `openSessionsOf` drops the pinned sessions, then sorts by `sessionsByActivityOf`. `useRowWindow` draws only the rows in view, so the stage reads of an agent write follow the rows you see (`app/shellBudgets.test.tsx`); a list with no height draws none. `ShellLeft/index.test.tsx` covers the split, the repeat, the scroll region and the arrow keys. `sessions.toggle` (⌘B) shows or hides the sidebar (`SidebarToggle`).
 - Sidebar session dots: a row's dot is `switcherDotOf` (`PinnedSessions/`): `warning` when `attentionCountOf` counts the session and none of its reasons is `danger`, `info` while it runs. `PinnedSessionRow` draws it as a `StatusMark` dot with the state's words as its label, else the row keeps its own mark (`surfaces/session-marks.test.tsx`, `bitbucket-page.rows.tsx`).
 - Monitoring panel: `monitoringDrawerRegistration` renders `LazyMonitoringDrawer`, which loads `MonitoringDrawer` on first open. The drawer draws `MonitoringPane`.
 - Monitoring drawer: `toggleRailTool` toggles the workspace drawer, and `UNSAVED_DRAWER_KINDS` excludes it from saved layouts. The Monitor is a side panel (`DRAWER_KINDS`, `place` row, `rowMin` 180).
