@@ -1,11 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { IsoDateTime, Workflow, WorkflowId, WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  type IsoDateTime,
+  type Workflow,
+  type WorkflowId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { aSession, aWorkflowRun } from '@goodboy/types/testing';
 import { workersOf } from './workersOf';
 
-const FIX = 'workflow-fix' as WorkflowId;
-const SHIP = 'workflow-ship' as WorkflowId;
+const FIX = brandId<WorkflowId>({ value: 'workflow-fix' });
+const SHIP = brandId<WorkflowId>({ value: 'workflow-ship' });
 
 type WorkflowParams = {
   readonly id: WorkflowId;
@@ -14,12 +20,12 @@ type WorkflowParams = {
 
 const workflowOf = ({ id, name }: WorkflowParams): Workflow => ({
   id,
-  workspaceId: 'workspace-harborline' as WorkspaceId,
+  workspaceId: brandId<WorkspaceId>({ value: 'workspace-harborline' }),
   name,
   description: '',
   steps: [],
-  createdAt: '2026-11-01T10:00:00.000Z' as IsoDateTime,
-  updatedAt: '2026-11-01T10:00:00.000Z' as IsoDateTime,
+  createdAt: brandId<IsoDateTime>({ value: '2026-11-01T10:00:00.000Z' }),
+  updatedAt: brandId<IsoDateTime>({ value: '2026-11-01T10:00:00.000Z' }),
 });
 
 const WORKFLOWS = [
@@ -33,7 +39,7 @@ type RunParams = {
 };
 
 const runAt = ({ workflowId, at }: RunParams) =>
-  aWorkflowRun({ workflowId, createdAt: at as IsoDateTime });
+  aWorkflowRun({ workflowId, createdAt: brandId<IsoDateTime>({ value: at }) });
 
 const SINCE = Date.parse('2026-12-01T00:00:00.000Z');
 
@@ -65,7 +71,7 @@ describe('workersOf', () => {
           runAt({ workflowId: SHIP, at: '2026-11-02T10:00:00.000Z' }),
           {
             ...runAt({ workflowId: SHIP, at: '2026-12-13T10:00:00.000Z' }),
-            discardedAt: '2026-12-13T11:00:00.000Z' as IsoDateTime,
+            discardedAt: brandId<IsoDateTime>({ value: '2026-12-13T11:00:00.000Z' }),
           },
         ],
       }),

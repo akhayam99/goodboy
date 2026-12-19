@@ -1,17 +1,18 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type {
-  MountId,
-  ProjectId,
-  PullRequestState,
-  SessionProjectMount,
-  SessionStageInfo,
+import {
+  brandId,
+  type MountId,
+  type ProjectId,
+  type PullRequestState,
+  type SessionProjectMount,
+  type SessionStageInfo,
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import { overviewWorkOf } from './overviewWorkOf';
 
-const LEDGER = 'project-ledger' as ProjectId;
-const PAYMENTS = 'project-payments' as ProjectId;
+const LEDGER = brandId<ProjectId>({ value: 'project-ledger' });
+const PAYMENTS = brandId<ProjectId>({ value: 'project-payments' });
 
 const prOf = (overrides: Partial<PullRequestState>): PullRequestState => ({
   number: 1,
@@ -44,7 +45,7 @@ const mountOf = ({
   readonly projectId: ProjectId;
   readonly name: string;
 }): SessionProjectMount => ({
-  mountId: `mount-${name}` as MountId,
+  mountId: brandId<MountId>({ value: `mount-${name}` }),
   sessionId: aSession().id,
   projectId,
   mountName: name,

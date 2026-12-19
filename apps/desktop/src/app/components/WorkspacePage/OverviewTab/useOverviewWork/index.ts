@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { PullRequestState, SessionProjectMount, WorkspaceId } from '@goodboy/types';
-import { EMPTY_ARRAY, useAppStore, useSessions } from '../../../../../store';
+import { useAppStore, useSessions } from '../../../../../store';
 import { sessionPullRequestOf } from '../../../../../store/slices/review-source/sessionPullRequestOf';
 import { stageInfosOf } from '../../../../../store/slices/session-view/stageInfosOf';
 import { overviewWorkOf, type OverviewWork } from '../overviewWorkOf';
@@ -10,7 +10,7 @@ type Params = {
   readonly workspaceId: WorkspaceId;
 };
 
-const NO_MOUNTS = EMPTY_ARRAY as ReadonlyArray<SessionProjectMount>;
+const NO_MOUNTS: ReadonlyArray<SessionProjectMount> = [];
 
 export const useOverviewWork = ({ workspaceId }: Params): OverviewWork => {
   const allSessions = useSessions();

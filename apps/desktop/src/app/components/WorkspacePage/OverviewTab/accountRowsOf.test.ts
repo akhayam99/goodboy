@@ -1,24 +1,25 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type {
-  GhTokenStatus,
-  IntegrationBinding,
-  IntegrationCredentialId,
-  IntegrationBindingId,
-  IsoDateTime,
-  WorkspaceId,
+import {
+  brandId,
+  type GhTokenStatus,
+  type IntegrationBinding,
+  type IntegrationCredentialId,
+  type IntegrationBindingId,
+  type IsoDateTime,
+  type WorkspaceId,
 } from '@goodboy/types';
 import { accountRowsOf } from './accountRowsOf';
 
-const CREDENTIAL = 'credential-linear' as IntegrationCredentialId;
+const CREDENTIAL = brandId<IntegrationCredentialId>({ value: 'credential-linear' });
 
 const LINEAR: IntegrationBinding = {
-  id: 'binding-linear' as IntegrationBindingId,
-  workspaceId: 'workspace-harborline' as WorkspaceId,
+  id: brandId<IntegrationBindingId>({ value: 'binding-linear' }),
+  workspaceId: brandId<WorkspaceId>({ value: 'workspace-harborline' }),
   projectId: null,
   credentialId: CREDENTIAL,
-  createdAt: '2026-11-01T10:00:00.000Z' as IsoDateTime,
-  updatedAt: '2026-11-01T10:00:00.000Z' as IsoDateTime,
+  createdAt: brandId<IsoDateTime>({ value: '2026-11-01T10:00:00.000Z' }),
+  updatedAt: brandId<IsoDateTime>({ value: '2026-11-01T10:00:00.000Z' }),
   provider: 'linear',
   config: { workspaceUrlKey: 'harborline', viewerUserId: 'viewer', viewerName: 'Robin Hale' },
 };

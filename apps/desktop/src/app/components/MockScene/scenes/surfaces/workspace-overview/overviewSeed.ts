@@ -1,23 +1,24 @@
-import type {
-  BudgetRule,
-  IntegrationBinding,
-  IntegrationBindingId,
-  IntegrationCredentialId,
-  IsoDateTime,
-  MountId,
-  ProjectId,
-  ProviderBudgetStatus,
-  ProviderRunId,
-  Session,
-  SessionId,
-  TelemetryRecord,
-  TelemetryRecordId,
-  Workflow,
-  WorkflowId,
-  WorkflowRun,
-  WorkflowRunId,
-  Workspace,
-  WorkspaceId,
+import {
+  brandId,
+  type BudgetRule,
+  type IntegrationBinding,
+  type IntegrationBindingId,
+  type IntegrationCredentialId,
+  type IsoDateTime,
+  type MountId,
+  type ProjectId,
+  type ProviderBudgetStatus,
+  type ProviderRunId,
+  type Session,
+  type SessionId,
+  type TelemetryRecord,
+  type TelemetryRecordId,
+  type Workflow,
+  type WorkflowId,
+  type WorkflowRun,
+  type WorkflowRunId,
+  type Workspace,
+  type WorkspaceId,
 } from '@goodboy/types';
 import { SETTING_PROFILE_NAME } from '../../../../../../features/settings/settings';
 import { useAppStore, type ProviderSpendEntry } from '../../../../../../store';
@@ -39,14 +40,14 @@ type AgoParams = {
 };
 
 const isoAgo = ({ hours }: AgoParams): IsoDateTime =>
-  new Date(Date.now() - hours * HOUR_MS).toISOString() as IsoDateTime;
+  brandId<IsoDateTime>({ value: new Date(Date.now() - hours * HOUR_MS).toISOString() });
 
 type ProjectKey = 'ledger' | 'payments' | 'relay';
 
 const PROJECT_IDS: Readonly<Record<ProjectKey, ProjectId>> = {
-  ledger: 'mock-settings-ledger' as ProjectId,
-  payments: 'mock-settings-payments' as ProjectId,
-  relay: 'mock-settings-relay' as ProjectId,
+  ledger: brandId<ProjectId>({ value: 'mock-settings-ledger' }),
+  payments: brandId<ProjectId>({ value: 'mock-settings-payments' }),
+  relay: brandId<ProjectId>({ value: 'mock-settings-relay' }),
 };
 
 const PROJECT_NAMES: Readonly<Record<ProjectKey, string>> = {
@@ -124,8 +125,8 @@ const SESSION_SPECS: ReadonlyArray<SessionSpec> = [
   },
 ];
 
-const FIX_A_BUG = 'mock-ws-overview-workflow-fix' as WorkflowId;
-const SHIP_A_FEATURE = 'mock-ws-overview-workflow-ship' as WorkflowId;
+const FIX_A_BUG = brandId<WorkflowId>({ value: 'mock-ws-overview-workflow-fix' });
+const SHIP_A_FEATURE = brandId<WorkflowId>({ value: 'mock-ws-overview-workflow-ship' });
 
 type WorkflowSpec = {
   readonly id: WorkflowId;
@@ -135,8 +136,14 @@ type WorkflowSpec = {
 const WORKFLOW_SPECS: ReadonlyArray<WorkflowSpec> = [
   { id: FIX_A_BUG, name: 'Fix a bug' },
   { id: SHIP_A_FEATURE, name: 'Ship a feature' },
-  { id: 'mock-ws-overview-workflow-review' as WorkflowId, name: 'Review a pull request' },
-  { id: 'mock-ws-overview-workflow-release' as WorkflowId, name: 'Cut a release' },
+  {
+    id: brandId<WorkflowId>({ value: 'mock-ws-overview-workflow-review' }),
+    name: 'Review a pull request',
+  },
+  {
+    id: brandId<WorkflowId>({ value: 'mock-ws-overview-workflow-release' }),
+    name: 'Cut a release',
+  },
 ];
 
 const workflowOf = ({ id, name }: WorkflowSpec): Workflow => ({
@@ -156,7 +163,7 @@ type RunsParams = {
 
 const runsOf = ({ sessionKey, count }: RunsParams): ReadonlyArray<WorkflowRun> =>
   Array.from({ length: count }, (_, index) => ({
-    id: `mock-ws-overview-run-${sessionKey}-${index}` as WorkflowRunId,
+    id: brandId<WorkflowRunId>({ value: `mock-ws-overview-run-${sessionKey}-${index}` }),
     workflowId: index === 0 ? FIX_A_BUG : SHIP_A_FEATURE,
     ordinal: index,
     currentStep: 0,
@@ -171,7 +178,7 @@ type KeyParams = {
 };
 
 const sessionIdOf = ({ key }: KeyParams): SessionId =>
-  `mock-ws-overview-session-${key}` as SessionId;
+  brandId<SessionId>({ value: `mock-ws-overview-session-${key}` });
 
 type SpecParams = {
   readonly spec: SessionSpec;
@@ -192,7 +199,8 @@ const sessionOf = ({ spec }: SpecParams): Session => ({
   updatedAt: isoAgo({ hours: 1 }),
 });
 
-const mountIdOf = ({ key }: KeyParams): MountId => `mock-ws-overview-mount-${key}` as MountId;
+const mountIdOf = ({ key }: KeyParams): MountId =>
+  brandId<MountId>({ value: `mock-ws-overview-mount-${key}` });
 
 const mountsOf = ({ spec }: SpecParams) => [
   {
@@ -289,8 +297,8 @@ const telemetryOf = (): Record<string, ReadonlyArray<TelemetryRecord>> => {
       seq += 1;
       const sessionId = sessionIdOf({ key: SESSION_SPECS[seq % SESSION_SPECS.length]?.key ?? '' });
       const record: TelemetryRecord = {
-        id: `mock-ws-overview-telemetry-${seq}` as TelemetryRecordId,
-        runId: `mock-ws-overview-provider-run-${seq}` as ProviderRunId,
+        id: brandId<TelemetryRecordId>({ value: `mock-ws-overview-telemetry-${seq}` }),
+        runId: brandId<ProviderRunId>({ value: `mock-ws-overview-provider-run-${seq}` }),
         sessionId,
         kind: 'turn',
         provider: spec.provider,
@@ -351,10 +359,10 @@ const ruleOf = ({ provider }: CapParams): BudgetRule => ({
 });
 
 const LINEAR_BINDING: IntegrationBinding = {
-  id: 'mock-ws-overview-binding-linear' as IntegrationBindingId,
+  id: brandId<IntegrationBindingId>({ value: 'mock-ws-overview-binding-linear' }),
   workspaceId: WORKSPACE_ID,
   projectId: null,
-  credentialId: 'mock-ws-overview-credential-linear' as IntegrationCredentialId,
+  credentialId: brandId<IntegrationCredentialId>({ value: 'mock-ws-overview-credential-linear' }),
   createdAt: isoAgo({ hours: 24 * 20 }),
   updatedAt: isoAgo({ hours: 24 * 20 }),
   provider: 'linear',

@@ -21,13 +21,16 @@ const statusOf = ({ spent, cap }: { readonly spent: number; readonly cap: number
     windowEndMs: MONTH_END,
   }) satisfies ProviderBudgetStatus;
 
-const entryOf = ({
-  provider,
-  budget,
-}: {
-  readonly provider: string;
+type EntryParams = {
+  readonly provider: ProviderBudgetEntry['provider'];
   readonly budget: ProviderBudgetStatus | null;
-}): ProviderBudgetEntry => ({ provider, spentUsd: 0, budget }) as ProviderBudgetEntry;
+};
+
+const entryOf = ({ provider, budget }: EntryParams): ProviderBudgetEntry => ({
+  provider,
+  spentUsd: 0,
+  budget,
+});
 
 describe('spendRowsOf', () => {
   it('takes spent, limit and percent from the same figures Impact reads', () => {

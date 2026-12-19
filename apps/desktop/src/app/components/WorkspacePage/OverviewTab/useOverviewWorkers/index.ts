@@ -9,7 +9,7 @@ type Params = {
   readonly workspace: Workspace;
 };
 
-const NO_WORKFLOWS = EMPTY_ARRAY as ReadonlyArray<Workflow>;
+const NO_WORKFLOWS: ReadonlyArray<Workflow> = [];
 
 export const useOverviewWorkers = ({ workspace }: Params): ReadonlyArray<WorkerRow> => {
   const name = useAppStore((state) => state.settings[SETTING_PROFILE_NAME] ?? '');
