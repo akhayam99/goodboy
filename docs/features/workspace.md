@@ -258,12 +258,27 @@ Click a workspace and it opens at once. The top bar names it with a soft pulse w
 
 ### The Workspace page
 
-Open **Workspace** in **Places**, after Calendar, to see the workspace you are in. The head shows its tile and name, with tabs below.
+Open **Workspace** in **Places**, after Calendar, to see the workspace you are in. The head shows its tile and name. Under the name sits a line with who it is for (**A client**, **A team** or **Just you**) and what it is. A field you left empty is left out of the line. **Edit details** opens **Projects** at the form.
 
+- **Overview** answers six questions on one screen: what is in it, what it costs, what is waiting, how it behaves, who is connected and who works here.
 - **Projects** holds the name, the folders of the workspace and the way to disconnect it.
 - **Models** holds the providers, the weights and the Lead and chats model.
 
-The page opens on **Projects**. The tab you pick stays in the address, so Back and Forward return to it. **Search or run** finds the page as **Go to Workspace**, and also by **Workspace settings** and **Projects**. The Go menu lists **Workspace** after Calendar. It has no number key.
+The page opens on **Overview**. The tab you pick stays in the address, so Back and Forward return to it. **Search or run** finds the page as **Go to Workspace**, and also by **Workspace settings** and **Projects**. The Go menu lists **Workspace** after Calendar. It has no number key.
+
+#### Overview
+
+Overview has seven cards. Each one reads what the app already knows, holds nothing of its own and ends in one link to the page that owns the data.
+
+- **Projects** lists starred folders first, then the others. Each row shows the description (or **Add a description**), the open work and the base branch. The link is **Add project**.
+- **Providers and spend** shows, for each provider, what it spent against its limit this month, its role (**Default for new work** or **Backup only**), the percent used and when the limits reset. The numbers are the ones **Impact › Spend** shows. The link is **Open spend**.
+- **Open pull requests** counts the open ones and lists their title, repo and state. A reviewer shows only where the Board knows one. The link is **Open Board**.
+- **Rules** reads the level, when the Lead opens pull requests, when runs merge and the limit for each new run. The link is **Open rules**.
+- **Accounts** lists each connected account and says whether it acts on all workspaces or this workspace uses a different key. The link is **Open Accounts**.
+- **Who works here** shows you, the Lead with its workflows and the workflow that ran most this month. The link is **Open About you**.
+- **This month** shows the sessions, the merged pull requests and the spend against the limits, over the 30 days Impact opens on. The link is **Open Impact**.
+
+A workspace with nothing in it shows each card as one plain sentence and the same link.
 
 ## Under the hood
 
@@ -272,7 +287,7 @@ Hover-card fixtures use branded ids and timestamps in `apps/desktop/src/features
 This part is for contributors and agents who change the feature.
 
 - Workspace details: `WorkspaceDetailsForm` in `shared/components/` saves through `updateWorkspaceDetails` in `store/slices/workspaces/`. The write is `setWorkspaceDetails`, by workspace id, on the `name`, `description` and `audience` columns (m265). The store changes only after the write returned. An older save that answers late is dropped. Test: `apps/desktop/src/store/slices/workspaces/updateWorkspaceDetails.test.ts`.
-- Workspace page: `workspacePage` is the destination (`destinations.ts`, group `daily`, home `column`). The sidebar item `workspace` is the switcher. `workspace` is the studio kind (`{ kind: 'workspace', tab, section }`). `WorkspacePage` (`app/components/WorkspacePage/`) draws a `PaneShell` with `WorkspaceTabs`. `WORKSPACE_TABS` (`workspaceTab.ts`) is the tab list. `WORKSPACE_TAB_BODIES` (`tabBodies.ts`) maps each tab to its body, so a new tab adds one entry to each. `workspaceTabOf` falls back to Projects for an unknown tab. A tab change calls `amendStudio`. Projects renders `WorkspacePageBody` with page `projects`; Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
+- Workspace page: `workspacePage` is the destination (`destinations.ts`, group `daily`, home `column`). The sidebar item `workspace` is the switcher. `workspace` is the studio kind (`{ kind: 'workspace', tab, section }`). `WorkspacePage` (`app/components/WorkspacePage/`) draws a `PaneShell` with `WorkspaceTabs`. `WORKSPACE_TABS` (`workspaceTab.ts`) is the tab list. `WORKSPACE_TAB_BODIES` (`tabBodies.ts`) maps each tab to its body, so a new tab adds one entry to each. `workspaceTabOf` falls back to Overview for an unknown tab. Overview renders `OverviewTab` (`app/components/WorkspacePage/OverviewTab/`): `OverviewCards` calls one read hook for each card (`useOverviewWork`, `useOverviewSpend`, `useOverviewRules`, `useOverviewAccounts`, `useOverviewWorkers`, `useOverviewMonth`, `useOverviewProjects`) and hands plain props to the seven card files, which hold no state. The spend figures come from `spendFigures` (`features/budget/spendFigures.ts`) over `useWorkspaceSpend`, the same function the Impact provider page reads, so Providers and spend and This month never compute a second total (`monthSpendOf`). Pull requests come from `sessionPullRequestOf`, which carries no reviewer. `RULES_LINK_TARGET` (`rulesLinkTarget.ts`) is the one place that says where **Open rules** goes. The head line is `workspaceDetailsLineOf`. A tab change calls `amendStudio`. Projects renders `WorkspacePageBody` with page `projects`; Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `WorkspacePage/OverviewTab/*.test.ts`, `workspace-page/place.test.tsx`, `workspace-overview/place.test.tsx` (the parity test against `useWorkspaceSpend` and the empty scene), `column-doors.rows.tsx`.
 
 - Switch mark: `WorkspaceIdentityRow`, the first row of the sidebar, reads `switchingToWorkspaceId` and `workspaceSwitchError` through `useWorkspaceSwitchState`. **Retry** calls `setCurrentWorkspace` with the failed id. `StageBoard` draws its skeleton while a switch is set. The failed line floats in `AnchoredLayer` to the right of the mark, so the rail never cuts it. The mark is busy (`aria-busy`) while the switch loads. The switcher opens to the right through `SHELL_RAIL_POPOVER`. ⌘O sends `goodboy:open-workspace-switcher`. ⌘1 to ⌘9 call `openWorkspace` (`useAppShortcuts/workspaceKeys.test.tsx`).
 

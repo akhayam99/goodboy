@@ -978,6 +978,8 @@ work-lead-working
 workflow
 workflow-studio
 workspace
+workspace-overview
+workspace-overview-empty
 workspace-page
 workspace-page-models
 workspace-projects
