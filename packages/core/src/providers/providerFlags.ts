@@ -17,6 +17,7 @@ export type ProviderFlags = {
   readonly hasReadToolCallLines: boolean;
   readonly canDraftWorkBrief: boolean;
   readonly hasBrandLogo: boolean;
+  readonly canWarmVoice: boolean;
 };
 
 export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
@@ -35,6 +36,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: true,
     hasBrandLogo: true,
+    canWarmVoice: true,
   },
   cursor: {
     binary: 'cursor-agent',
@@ -51,6 +53,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: true,
     canDraftWorkBrief: false,
     hasBrandLogo: true,
+    canWarmVoice: false,
   },
   codex: {
     binary: 'codex',
@@ -67,6 +70,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: true,
     hasBrandLogo: true,
+    canWarmVoice: false,
   },
   gemini: {
     binary: 'agy',
@@ -83,6 +87,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
     hasBrandLogo: true,
+    canWarmVoice: false,
   },
   copilot: {
     binary: 'copilot',
@@ -99,6 +104,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
     hasBrandLogo: true,
+    canWarmVoice: false,
   },
   opencode: {
     binary: 'opencode',
@@ -115,6 +121,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
     hasBrandLogo: true,
+    canWarmVoice: false,
   },
   openrouter: {
     binary: 'opencode',
@@ -131,6 +138,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
     hasBrandLogo: true,
+    canWarmVoice: false,
   },
   moonshot: {
     binary: 'opencode',
@@ -147,6 +155,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
     hasBrandLogo: true,
+    canWarmVoice: false,
   },
   custom: {
     binary: 'opencode',
@@ -163,6 +172,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
     hasBrandLogo: false,
+    canWarmVoice: false,
   },
   acp: {
     binary: 'goodboy-acp',
@@ -179,6 +189,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
     hasBrandLogo: false,
+    canWarmVoice: false,
   },
 };
 

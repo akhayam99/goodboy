@@ -9,13 +9,13 @@ type KeyParams = {
   readonly state: AppStore;
 };
 
-const modelKeyOf = ({ state }: KeyParams): string => {
+const spareModelKeyOf = ({ state }: KeyParams): string => {
   const model = selectTaskModel({ state, task: 'voice_coordinator' });
   return [model.providerId, model.model, model.effort ?? ''].join('|');
 };
 
 export const useVoiceSpare = (): void => {
-  const modelKey = useAppStore((state) => modelKeyOf({ state }));
+  const modelKey = useAppStore((state) => spareModelKeyOf({ state }));
   useEffect(() => {
     ensureVoiceSpare({ state: useAppStore.getState() });
   }, [modelKey]);

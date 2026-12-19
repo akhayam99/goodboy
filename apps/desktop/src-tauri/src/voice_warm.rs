@@ -11,7 +11,7 @@ use thiserror::Error;
 
 use crate::aux_spawn::SpawnKind;
 use crate::live_child::{
-    anonymous_key, drain_tail_lossy, register, spawn_tagged, wait_and_remove, LiveChild,
+    anonymous_key, drain_tail_lossy, kill_one, register, spawn_tagged, wait_and_remove,
     LiveChildRegistry, SpawnTaggedParams, MAX_STDERR_BYTES,
 };
 use crate::proc::ledger::LedgerOwner;
@@ -47,7 +47,6 @@ impl From<ArgsError> for VoiceWarmError {
 }
 
 struct WarmProc {
-    live: LiveChild,
     stdin: Mutex<ChildStdin>,
     lines: Mutex<Receiver<String>>,
 }
@@ -206,7 +205,6 @@ fn start_proc(
         drain_tail_lossy(stderr, MAX_STDERR_BYTES);
     });
     let warm = Arc::new(WarmProc {
-        live: live.clone(),
         stdin: Mutex::new(stdin),
         lines: Mutex::new(receiver),
     });
@@ -222,10 +220,8 @@ fn start_proc(
 }
 
 fn drop_proc(registry: &VoiceWarmRegistry, process_id: &str) {
-    let warm = lock_or_recover(&registry.procs).remove(process_id);
-    if let Some(warm) = warm {
-        warm.live.kill();
-    }
+    lock_or_recover(&registry.procs).remove(process_id);
+    kill_one(&registry.live, process_id);
 }
 
 struct AskParams<'a> {
