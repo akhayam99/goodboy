@@ -66,12 +66,20 @@ vi.mock('../../../../store', () => ({
 
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { WorkflowsPanel } from './index';
+
+const FRAME = {
+  title: 'Harborline',
+  tabs: null,
+  guide: null,
+  workspaceName: 'Harborline',
+  onOpenWorkspace: () => undefined,
+};
 import { spokenStatuses } from '../../../../__tests__/helpers/spokenStatuses';
 
 const renderPanel = () =>
   render(
     <ToastProvider>
-      <WorkflowsPanel workspaceId={'ws-1' as never} />
+      <WorkflowsPanel workspaceId={'ws-1' as never} frame={FRAME} />
     </ToastProvider>,
   );
 
@@ -776,7 +784,7 @@ const savedStep = (overrides: Record<string, unknown> = {}) => ({
 });
 
 const openSavedSteps = () => {
-  fireEvent.click(screen.getByRole('tab', { name: /Saved steps/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Open saved steps' }));
 };
 
 describe('WorkflowsPanel saved steps', () => {

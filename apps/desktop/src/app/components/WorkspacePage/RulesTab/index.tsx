@@ -6,6 +6,7 @@ import {
 } from '../../../../features/workspace/rulesSection';
 import type { WorkspaceTabProps } from '../tabProps';
 import { RulesRail } from './RulesRail';
+import { RulesRowFocus } from './RulesRowFocus';
 import { RulesSectionBody } from './RulesSectionBody';
 
 export const RulesTab = ({ workspaceId, section }: WorkspaceTabProps) => {
@@ -23,7 +24,9 @@ export const RulesTab = ({ workspaceId, section }: WorkspaceTabProps) => {
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-default">
         <p className="text-ui text-muted-foreground">{entry.question}</p>
-        <RulesSectionBody key={entry.id} workspaceId={workspaceId} section={entry.id} />
+        <RulesRowFocus>
+          <RulesSectionBody key={entry.id} workspaceId={workspaceId} section={entry.id} />
+        </RulesRowFocus>
       </div>
     </div>
   );

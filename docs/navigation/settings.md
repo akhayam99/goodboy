@@ -122,13 +122,12 @@ after a squash`) and `Commits`. Its id and anchor stay `review-replies`; a searc
 
 ### Lead and workflows
 
-The page is `WorkflowsPanel` (`WORKFLOWS_PAGE_SECTION`). Settings does not import
-it: the app layer passes `renderWorkflowsPage` (`app/components/AppOverlayRouter/`)
-to `SettingsStudio`, which draws it beside Models. The panel has three tabs: Workflows, Run defaults and Saved steps. Every
+The page is gone from Settings: workflows are the **Workflows** tab of the Workspace page (`WorkflowsTab`).
+`SettingsStudio` hands the `workflows` section to `WORKFLOWS_TAB_PLACE`. Every
 door to the old Runs page (`general`, `workflow_orchestrator`, a run row) passes
-`isRunDefaultsFocus` (`settingRows.ts`), so `SettingsStudio` selects the Run
-defaults tab, moves to the page and remembers nothing. A searched row rides along
-in `everyRunFocusRow`, so Run defaults scrolls to it, opens Advanced for Parallel
+`isRunDefaultsFocus` (`settingRows.ts`), so `SettingsStudio` moves to `RUN_DEFAULTS_PLACE`
+(Rules › Initiative) and remembers nothing. A searched row rides along
+in `everyRunFocusRow`, so `RulesRowFocus` scrolls to it, opens Advanced for Parallel
 agents and clears it. `general` stays a `PlanPage` (labelled Every run) so the all-pages
 Restore defaults and Copy from still carry those fields.
 

@@ -1,33 +1,41 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ProviderId, Workflow, WorkflowId, WorkspaceId } from '@goodboy/types';
 import { DrawerColumn, PaneShell } from '@goodboy/ui';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { historyRunPlaceOf } from '../../historyRunLinkOf';
 import { useStudioDrawer } from '../../../../shared/hooks/useStudioDrawer';
-import { LEAD_AND_WORKFLOWS } from '../../../settings/workflowsPage';
-import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import { useWorkflowRunHistory } from '../../hooks/useWorkflowRunHistory';
 import { WorkflowHistoryPane } from '../WorkflowHistoryPane';
 import { primaryProjectRoot } from '../../../workspace/primaryProjectRoot';
 import { WorkflowEditor } from '../WorkflowStudio/WorkflowEditor';
 import { ImportPopover } from '../WorkflowStudio/ImportPopover';
-import { SavedStepsList } from '../WorkflowStudio/SavedStepsList';
-import { StudioHomeTabs } from '../WorkflowStudio/StudioHomeTabs';
+import { SavedStepsBand } from '../WorkflowStudio/SavedStepsBand';
+import { SavedStepsPage } from '../WorkflowStudio/SavedStepsPage';
 import type { StudioHomeView } from '../../studioHomeView';
 import { WorkflowList } from '../WorkflowStudio/WorkflowList';
 import { WorkflowListActions } from '../WorkflowStudio/WorkflowList/WorkflowListActions';
-import { LazyEveryRun } from '../EveryRun/LazyEveryRun';
 import { useRemovedBuiltins } from '../../hooks/useRemovedBuiltins';
 import { isPresetWorkflow } from '../../isPresetWorkflow';
 import { openNewSessionAs } from '../../../session/startKind/openNewSessionAs';
 import { useWorkflowEditor } from './useWorkflowEditor';
 
-type Props = { readonly workspaceId: WorkspaceId };
+export type WorkflowsFrame = {
+  readonly title: ReactNode;
+  readonly tabs: ReactNode;
+  readonly guide: ReactNode;
+  readonly workspaceName: string;
+  readonly onOpenWorkspace: () => void;
+};
+
+type Props = {
+  readonly workspaceId: WorkspaceId;
+  readonly frame: WorkflowsFrame;
+};
 
 const HISTORY_PANE_LABEL = 'Runs';
 const HISTORY_RESIZE_LABEL = 'Resize runs';
 
-export const WorkflowsPanel = ({ workspaceId }: Props) => {
+export const WorkflowsPanel = ({ workspaceId, frame }: Props) => {
   const templates = useAppStore(
     (state) => state.phaseTemplates[workspaceId] ?? (EMPTY_ARRAY as ReadonlyArray<Workflow>),
   );
@@ -135,69 +143,77 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
     }
   };
 
-  const tabs = <StudioHomeTabs value={view} onChange={setView} />;
-
-  const list =
-    view === 'steps' ? (
-      <SavedStepsList workspaceId={workspaceId} connectedProviders={connectedProviders} />
-    ) : view === 'every' ? (
-      <LazyEveryRun workspaceId={workspaceId} />
-    ) : (
-      <WorkflowList
-        workflows={presets}
-        removedBuiltinIds={removedBuiltinIds}
-        isRestoring={isRestoring}
-        runs={history.load?.runs ?? null}
-        isHistoryFailed={history.load?.status === 'failed'}
-        onOpen={editor.open}
-        onShowRuns={showRuns}
-        onDuplicate={(workflow) => editor.duplicate({ source: workflow })}
-        onRestore={restore}
-      />
-    );
+  const openList = () => {
+    editor.close();
+    setView('workflows');
+  };
 
   const actions = (
     <div className="flex min-w-0 items-center gap-tight">
-      {view === 'workflows' ? (
-        <WorkflowListActions
-          workflows={presets}
-          removedBuiltinIds={removedBuiltinIds}
-          isRestoring={isRestoring}
-          renderImport={({ renderTrigger }) => (
-            <ImportPopover
-              workspaceId={workspaceId}
-              takenNames={takenNames}
-              {...(renderTrigger !== null && { renderTrigger })}
-            />
-          )}
-          onNew={editor.openNew}
-          onRestore={restore}
-        />
-      ) : null}
+      <WorkflowListActions
+        workflows={presets}
+        removedBuiltinIds={removedBuiltinIds}
+        isRestoring={isRestoring}
+        renderImport={({ renderTrigger }) => (
+          <ImportPopover
+            workspaceId={workspaceId}
+            takenNames={takenNames}
+            {...(renderTrigger !== null && { renderTrigger })}
+          />
+        )}
+        onNew={editor.openNew}
+        onRestore={restore}
+      />
     </div>
   );
 
+  const listPage = (
+    <PaneShell
+      page="workflows"
+      scroll="body"
+      title={frame.title}
+      actions={actions}
+      guide={frame.guide}
+      tabs={frame.tabs}
+    >
+      <div className="flex min-w-0 flex-col gap-section">
+        <WorkflowList
+          workflows={presets}
+          removedBuiltinIds={removedBuiltinIds}
+          isRestoring={isRestoring}
+          runs={history.load?.runs ?? null}
+          isHistoryFailed={history.load?.status === 'failed'}
+          onOpen={editor.open}
+          onShowRuns={showRuns}
+          onDuplicate={(workflow) => editor.duplicate({ source: workflow })}
+          onRestore={restore}
+        />
+        <SavedStepsBand workspaceId={workspaceId} onOpen={() => setView('steps')} />
+      </div>
+    </PaneShell>
+  );
+
   const main =
-    editor.editing === null ? (
-      <PaneShell
-        page="workflows"
-        scroll="body"
-        contentKey={view}
-        title={LEAD_AND_WORKFLOWS}
-        actions={actions}
-        guide={<PageGuideButton />}
-        tabs={tabs}
-      >
-        {list}
-      </PaneShell>
-    ) : (
+    editor.editing !== null ? (
       <WorkflowEditor
         workspaceId={workspaceId}
         workingDir={workingDir}
         connectedProviders={connectedProviders}
         workflows={presets}
         editor={editor}
+        workspaceName={frame.workspaceName}
+        onOpenWorkspace={frame.onOpenWorkspace}
       />
+    ) : view === 'steps' ? (
+      <SavedStepsPage
+        workspaceId={workspaceId}
+        workspaceName={frame.workspaceName}
+        connectedProviders={connectedProviders}
+        onOpenWorkspace={frame.onOpenWorkspace}
+        onOpenList={openList}
+      />
+    ) : (
+      listPage
     );
 
   if (isPaneHosted) {

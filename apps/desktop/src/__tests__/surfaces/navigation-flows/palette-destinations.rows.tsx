@@ -328,11 +328,12 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Workflows',
-    covers: ['navigate', 'studio:settings', 'scope:workspace', 'palette:Workflows'],
+    covers: ['navigate', 'studio:workspace', 'palette:Workflows'],
     door: 'palette',
     open: () => openPalette(/^Workflows$/),
     lands: both(
-      () => settingsPage(),
+      () => studio('Workspace'),
+      () => visible('tab', 'Workflows'),
       () => visible('button', 'New workflow'),
     ),
   },

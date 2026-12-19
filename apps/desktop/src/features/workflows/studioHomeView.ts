@@ -1,1 +1,1 @@
-export type StudioHomeView = 'workflows' | 'every' | 'steps';
+export type StudioHomeView = 'workflows' | 'steps';

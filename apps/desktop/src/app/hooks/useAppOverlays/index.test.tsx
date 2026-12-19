@@ -84,6 +84,11 @@ vi.mock('../../../features/settings/components/SettingsStudio', () => ({
     />
   ),
 }));
+vi.mock('../../components/WorkspacePage', () => ({
+  WorkspacePage: ({ tab }: { readonly tab: string | null }) => (
+    <div data-testid="studio" data-kind="workspace" data-tab={tab ?? ''} />
+  ),
+}));
 vi.mock('../../components/HelpStudio', () => ({
   HelpStudio: ({ tab }: { readonly tab: string }) => (
     <div data-testid="studio" data-kind={tab === 'guide' ? 'guide' : 'changelog'} />
@@ -219,9 +224,9 @@ describe('app overlay hook, navigation', () => {
 
     act(() => overlays().openWorkflows());
 
-    expect(await openStudios()).toEqual(['settings']);
+    expect(await openStudios()).toEqual(['workspace']);
     expect(container.querySelector('[data-studio-frame]')).toBe(frame);
-    expect(frame?.getAttribute('data-studio')).toBe('settings');
+    expect(frame?.getAttribute('data-studio')).toBe('workspace');
   });
 
   it('changes the settings scope in place', async () => {
@@ -317,8 +322,8 @@ describe('app overlay hook', () => {
     expect(await openStudios()).toEqual(['inbox']);
 
     act(() => overlays().openWorkflows());
-    expect(await openStudios()).toEqual(['settings']);
-    expect(screen.getByTestId('studio').getAttribute('data-section')).toBe('workflows');
+    expect(await openStudios()).toEqual(['workspace']);
+    expect(screen.getByTestId('studio').getAttribute('data-tab')).toBe('workflows');
   });
 
   it('leaves only settings when the shortcut help opens over another studio', async () => {
@@ -331,15 +336,13 @@ describe('app overlay hook', () => {
     expect(screen.getByTestId('studio').getAttribute('data-section')).toBe('shortcuts');
   });
 
-  it('opens Lead and workflows as a workspace settings page', async () => {
+  it('opens the workflows as a tab of the workspace page', async () => {
     renderHarness();
 
     act(() => openWorkflowsPage());
 
-    expect(await openStudios()).toEqual(['settings']);
-    const page = screen.getByTestId('studio');
-    expect(page.getAttribute('data-scope')).toBe('workspace');
-    expect(page.getAttribute('data-section')).toBe('workflows');
+    expect(await openStudios()).toEqual(['workspace']);
+    expect(screen.getByTestId('studio').getAttribute('data-tab')).toBe('workflows');
   });
 
   it('opens Settings on the iPhone page when pairing opens over workflows', async () => {

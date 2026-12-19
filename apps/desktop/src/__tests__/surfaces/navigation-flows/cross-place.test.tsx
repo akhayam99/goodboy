@@ -547,7 +547,7 @@ describe('moving across every place keeps one frame', () => {
     const doors: ReadonlyArray<readonly [() => HTMLElement, string]> = [
       [() => door('inbox'), 'inbox'],
       [() => door('chat'), 'chat'],
-      [() => door('workflows'), 'settings'],
+      [() => door('workflows'), 'workspace'],
       [() => door('impact'), 'impact'],
     ];
     for (const [control, kind] of doors) {
@@ -696,7 +696,7 @@ describe('moving across every place keeps one frame', () => {
     expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('new');
 
     await click(door('workflows'));
-    expect(studio()).toBe('settings');
+    expect(studio()).toBe('workspace');
     await press('nav.back');
 
     expect(studio()).toBeNull();
