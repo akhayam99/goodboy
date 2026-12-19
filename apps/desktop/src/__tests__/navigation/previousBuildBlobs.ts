@@ -50,6 +50,7 @@ const STUDIOS: Readonly<Record<string, object>> = {
   yourList: { kind: 'yourList' },
   calendarMeeting: { kind: 'calendarMeeting' },
   voice: { kind: 'voice' },
+  workspace: { kind: 'workspace', tab: 'models', section: null },
 };
 
 const DRAWERS: Readonly<Record<string, unknown>> = {
