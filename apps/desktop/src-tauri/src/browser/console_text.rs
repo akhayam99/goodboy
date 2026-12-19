@@ -28,6 +28,22 @@ struct Tail {
     is_cut: bool,
 }
 
+fn without_query(line: &str) -> String {
+    line.split(' ')
+        .map(|word| match word.contains("://") {
+            true => {
+                let tail = match word.ends_with(')') {
+                    true => ")",
+                    false => "",
+                };
+                format!("{}{tail}", path_only(word))
+            }
+            false => word.to_string(),
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 fn without_grant(line: &str) -> String {
     LOCAL_LIVE.replace_all(line, "file:///").into_owned()
 }
@@ -69,7 +85,7 @@ fn console_line_of(entry: &ConsoleEntry) -> String {
         Some(source) => format!(
             "- {}: {text} ({})",
             level_word(entry.level),
-            without_grant(&on_one_line(source))
+            without_query(&without_grant(&on_one_line(source)))
         ),
     };
     let stack = entry
@@ -84,7 +100,7 @@ fn console_line_of(entry: &ConsoleEntry) -> String {
             .map(str::trim)
             .filter(|line| !line.is_empty())
             .take(STACK_LINES_KEPT)
-            .map(|line| format!("    {}", without_grant(line))),
+            .map(|line| format!("    {}", without_query(&without_grant(line)))),
     );
     lines.join("\n")
 }
@@ -200,6 +216,26 @@ mod tests {
             status: None,
             network: None,
             error: None,
+        }
+    }
+
+    #[test]
+    fn drops_the_query_and_fragment_from_a_source_and_its_stack_lines() {
+        let entry = ConsoleEntry {
+            source: Some("https://acme.test/app.js?token=hunter2hunter2#top".to_string()),
+            ..crash(
+                1,
+                "at pay (https://acme.test/pay.js?session=abc123:3:4)\nat https://acme.test/run.js?k=v#frag",
+            )
+        };
+
+        let text = console_text_of("https://acme.test/", &[entry]).text;
+
+        assert!(text.contains("(https://acme.test/app.js)"));
+        assert!(text.contains("at pay (https://acme.test/pay.js)"));
+        assert!(text.contains("at https://acme.test/run.js"));
+        for leaked in ["hunter2", "abc123", "k=v", "frag", "top"] {
+            assert!(!text.contains(leaked), "{leaked}");
         }
     }
 

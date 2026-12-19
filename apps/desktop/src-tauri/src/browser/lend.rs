@@ -88,7 +88,19 @@ impl LendChange {
     }
 }
 
-fn tell<R: Runtime>(app: &AppHandle<R>, window_label: &str, change: &LendChange) {
+struct Tell<'a, R: Runtime> {
+    app: &'a AppHandle<R>,
+    window_label: &'a str,
+    change: &'a LendChange,
+}
+
+fn tell<R: Runtime>(
+    Tell {
+        app,
+        window_label,
+        change,
+    }: Tell<'_, R>,
+) {
     if window_label.is_empty() {
         return;
     }
@@ -101,13 +113,21 @@ fn tell<R: Runtime>(app: &AppHandle<R>, window_label: &str, change: &LendChange)
 
 pub(crate) fn announce_ends<R: Runtime>(app: &AppHandle<R>) {
     for (window_label, change) in app.state::<BrowserRegistry>().take_lend_ends() {
-        tell(app, &window_label, &change);
+        tell(Tell {
+            app,
+            window_label: &window_label,
+            change: &change,
+        });
     }
 }
 
 pub(crate) fn announce_read<R: Runtime>(app: &AppHandle<R>, noted: Option<(String, LendChange)>) {
     if let Some((window_label, change)) = noted {
-        tell(app, &window_label, &change);
+        tell(Tell {
+            app,
+            window_label: &window_label,
+            change: &change,
+        });
     }
 }
 
@@ -161,7 +181,11 @@ pub(super) fn lend_tab<R: Runtime>(
     match begun {
         Ok((lend, is_new)) => {
             if is_new {
-                tell(app, caller.window().label(), &LendChange::lent(&lend));
+                tell(Tell {
+                    app,
+                    window_label: caller.window().label(),
+                    change: &LendChange::lent(&lend),
+                });
             }
             Ok(lend)
         }

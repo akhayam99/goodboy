@@ -226,7 +226,7 @@ open resolves. Retry is the click; there is no undo, close the tab.
   `browser/lend_read.rs` (the gate and the two reads), `browser/lend_bridge.rs`
   (the webview wiring and the log line), `browser/console_text.rs` (the cut)
   and `query_bridge/browser.rs` (the caller and role gates). Tests:
-  `browser::tests::lend`, `browser::lend_read::tests`,
+  `browser::tests::lend_tests`, `browser::lend_read::tests`,
   `browser::page_read::tests`, `browser::console_text::tests`,
   `query_bridge::browser::tests`.
 - `openInBrowser.ts` opens and `tabForAddress.ts` picks the tab. In

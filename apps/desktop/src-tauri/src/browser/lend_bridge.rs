@@ -2,7 +2,7 @@ use tauri::{AppHandle, Manager, Runtime};
 
 use super::console;
 use super::guard::{self, AppOrigins};
-use super::lend::{announce_ends, announce_read, LendWhat};
+use super::lend::{announce_ends, announce_read, LendWhat, TabLend};
 use super::lend_read::{
     self, ConsoleParams, ConsoleSource, LentConsole, LentPage, LentTab, PageParams, Target,
 };
@@ -57,12 +57,25 @@ pub(crate) fn tabs<R: Runtime>(app: &AppHandle<R>, session_id: &str) -> Vec<Lent
     lend_read::lent_tabs(&app.state::<BrowserRegistry>(), session_id)
 }
 
-fn finish<R: Runtime>(app: &AppHandle<R>, call: &ReadCall<'_>, what: LendWhat, chars: usize) {
+struct Finish<'a, R: Runtime> {
+    app: &'a AppHandle<R>,
+    call: &'a ReadCall<'a>,
+    lend: &'a TabLend,
+    what: LendWhat,
+    chars: usize,
+}
+
+fn finish<R: Runtime>(
+    Finish {
+        app,
+        call,
+        lend,
+        what,
+        chars,
+    }: Finish<'_, R>,
+) -> Result<(), BridgeError> {
     let registry = app.state::<BrowserRegistry>();
-    let origin = registry
-        .lend_of(call.tab_id)
-        .map(|lend| lend.origin)
-        .unwrap_or_default();
+    lend_read::confirm(&registry, lend)?;
     announce_read(
         app,
         registry.note_lend_read(ReadNote {
@@ -73,7 +86,8 @@ fn finish<R: Runtime>(app: &AppHandle<R>, call: &ReadCall<'_>, what: LendWhat, c
             now_ms: now_ms(),
         }),
     );
-    log::info!("{}", read_line(call, &origin, chars));
+    log::info!("{}", read_line(call, &lend.origin, chars));
+    Ok(())
 }
 
 pub(crate) fn page<R: Runtime>(
@@ -99,9 +113,15 @@ pub(crate) fn page<R: Runtime>(
         },
     });
     announce_ends(app);
-    let page = read?;
-    finish(app, call, LendWhat::Page, page.text.chars().count());
-    Ok(page)
+    let lent = read?;
+    finish(Finish {
+        app,
+        call,
+        lend: &lent.lend,
+        what: LendWhat::Page,
+        chars: lent.body.text.chars().count(),
+    })?;
+    Ok(lent.body)
 }
 
 pub(crate) fn console<R: Runtime>(
@@ -128,9 +148,15 @@ pub(crate) fn console<R: Runtime>(
         },
     });
     announce_ends(app);
-    let console = read?;
-    finish(app, &call, LendWhat::Console, console.text.chars().count());
-    Ok(console)
+    let lent = read?;
+    finish(Finish {
+        app,
+        call: &call,
+        lend: &lent.lend,
+        what: LendWhat::Console,
+        chars: lent.body.text.chars().count(),
+    })?;
+    Ok(lent.body)
 }
 
 #[cfg(test)]

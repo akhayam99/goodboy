@@ -1,4 +1,4 @@
-mod lend;
+mod lend_tests;
 
 use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicUsize, Ordering};

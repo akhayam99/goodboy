@@ -201,6 +201,12 @@ pub(crate) struct LendRequest<'a> {
     pub(crate) now_ms: i64,
 }
 
+pub(crate) struct EndLend<'a> {
+    pub(crate) tab_id: &'a str,
+    pub(crate) lent_at: i64,
+    pub(crate) reason: EndReason,
+}
+
 pub(crate) struct ReadNote<'a> {
     pub(crate) tab_id: &'a str,
     pub(crate) session_id: &'a str,
@@ -774,6 +780,17 @@ impl BrowserRegistry {
 
     pub(crate) fn end_lend(&self, id: &str, reason: EndReason) {
         lock_or_recover(&self.tabs).end_lend(id, reason);
+    }
+
+    pub(crate) fn end_lend_made_at(&self, request: EndLend<'_>) {
+        let mut tabs = lock_or_recover(&self.tabs);
+        let is_same = tabs
+            .lends
+            .get(request.tab_id)
+            .is_some_and(|lend| lend.lent_at == request.lent_at);
+        if is_same {
+            tabs.end_lend(request.tab_id, request.reason);
+        }
     }
 
     pub(crate) fn end_lend_off_origin(&self, id: &str, url: &str) {

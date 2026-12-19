@@ -37,7 +37,8 @@ const BEARER_PATTERN: &str = r#"(?i)\b(bearer)(\s+)[^\s"',;&]+"#;
 
 const SECRET_LABELS: &str = r"authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|client[_-]?secret|secret[_-]?(?:access[_-]?)?key|password|passwd|\bpwd|secret";
 
-const QUOTED_VALUE: &str = r#"\\"(?:[^"\\\n]|\\[^"\n])*\\"|\\"[^\s"',;&\\]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'"#;
+const QUOTED_VALUE: &str =
+    r#"\\"(?:[^"\\\n]|\\[^"\n])*\\"|\\"[^\s"',;&\\]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'"#;
 
 const SECRET_VALUE: &str = r#"\\"(?:[^"\\\n]|\\[^"\n])*\\"|\\"[^\s"',;&\\]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^\s"',;&\[{][^\s"',;&]*"#;
 
