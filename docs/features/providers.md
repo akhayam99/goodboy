@@ -68,7 +68,7 @@ No page sets a model or an effort per role. When the Lead hands work to an agent
 
 #### Older plan runs
 
-While the workspace has an older plan run, the **Older plan runs** band of **Workflows › Run defaults** has **Models in older plan runs**, off by default. Turn it on to let that orchestrator name the model of each step. Otherwise it says how hard the step is and Goodboy picks.
+While the workspace has an older plan run, the end of the **Models** tab of **Workspace** shows **Models in older plan runs**, off by default. Turn it on to let that orchestrator name the model of each step. Otherwise it says how hard the step is and Goodboy picks.
 
 ### Your own provider
 

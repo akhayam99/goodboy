@@ -4,6 +4,7 @@ import { NAMES } from '../../shared/utils/names';
 export const WORKSPACE_TABS = [
   { value: 'overview', label: 'Overview' },
   { value: 'projects', label: 'Projects' },
+  { value: 'workflows', label: NAMES.workflows },
   { value: 'rules', label: NAMES.rules },
   { value: 'models', label: 'Models' },
 ] as const satisfies ReadonlyArray<PageTabOption>;

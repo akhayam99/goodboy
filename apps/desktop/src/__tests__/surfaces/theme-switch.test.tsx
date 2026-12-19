@@ -25,7 +25,6 @@ import {
 } from '../../app/components/MockScene/scenes/audit/settingsSeed';
 import { StageBoard } from '../../features/workspace/components/StageBoard';
 import { SettingsStudio } from '../../features/settings/components/SettingsStudio';
-import { renderWorkflowsPage } from '../../app/components/AppOverlayRouter/renderWorkflowsPage';
 import { useThemeStore } from '../../shared/lib/theme';
 
 let useAppStore: StoryStore;
@@ -168,7 +167,6 @@ describe('theme switch is a class swap on the html element', () => {
     const counts = await mountMeasured({
       tree: (
         <SettingsStudio
-          renderWorkflowsPage={renderWorkflowsPage}
           currentWorkspace={SETTINGS_WORKSPACE}
           focus={{ scope: 'workspace' }}
           onScopeChange={() => undefined}
@@ -187,7 +185,6 @@ describe('theme switch is a class swap on the html element', () => {
     const counts = await mountMeasured({
       tree: (
         <SettingsStudio
-          renderWorkflowsPage={renderWorkflowsPage}
           currentWorkspace={SETTINGS_WORKSPACE}
           focus={{ scope: 'app' }}
           onScopeChange={() => undefined}

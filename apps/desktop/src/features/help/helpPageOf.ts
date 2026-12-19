@@ -41,10 +41,16 @@ const settingsPageOf = ({ studio }: SettingsParams): GuidePageId => {
   return WORKSPACE_PAGE_GUIDE_PLACES[planPageOf({ section })];
 };
 
-const workspacePageGuideOf = ({ studio }: SettingsParams): GuidePageId =>
-  studio?.kind === 'workspace' && workspaceTabOf({ tab: studio.tab }) === 'models'
-    ? 'settingsModels'
-    : 'settingsProjects';
+const workspacePageGuideOf = ({ studio }: SettingsParams): GuidePageId => {
+  const tab = studio?.kind === 'workspace' ? workspaceTabOf({ tab: studio.tab }) : null;
+  if (tab === 'models') {
+    return 'settingsModels';
+  }
+  if (tab === 'workflows') {
+    return 'workflows';
+  }
+  return 'settingsProjects';
+};
 
 export const helpPageOf = ({ place, studio }: Params): GuidePageId | null => {
   switch (place) {

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { lazyNamed } from '../../../shared/lib/lazyNamed';
 import type { RenderStudioParams } from './studioParams';
-import { renderWorkflowsPage } from './renderWorkflowsPage';
 
 const SettingsStudio = lazyNamed({
   load: () => import('../../../features/settings/components/SettingsStudio'),
@@ -75,7 +74,6 @@ export const renderStudio = ({
           focus={overlay.focus}
           onScopeChange={onSettingsScopeChange}
           onClose={close}
-          renderWorkflowsPage={renderWorkflowsPage}
           railPlacement={railPlacement}
         />
       );

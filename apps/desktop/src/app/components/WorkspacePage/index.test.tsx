@@ -59,7 +59,7 @@ const Harness = () => {
 const open = ({
   tab,
 }: {
-  readonly tab: 'overview' | 'projects' | 'rules' | 'models' | null;
+  readonly tab: 'overview' | 'projects' | 'workflows' | 'rules' | 'models' | null;
 }): void => {
   useAppStore.getState().navigate({ studio: { kind: 'workspace', tab, section: null } });
 };
@@ -96,7 +96,7 @@ describe('the Workspace page', () => {
     const tabs = within(screen.getByRole('tablist', { name: 'Workspace sections' }))
       .getAllByRole('tab')
       .map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Overview', 'Projects', 'Rules', 'Models']);
+    expect(tabs).toEqual(['Overview', 'Projects', 'Workflows', 'Rules', 'Models']);
   });
 
   it('opens on Overview when the address names no tab', async () => {
