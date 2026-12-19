@@ -55,7 +55,7 @@ const Harness = () => {
   );
 };
 
-const open = ({ tab }: { readonly tab: 'projects' | 'models' | null }): void => {
+const open = ({ tab }: { readonly tab: 'projects' | 'rules' | 'models' | null }): void => {
   useAppStore.getState().navigate({ studio: { kind: 'workspace', tab, section: null } });
 };
 
@@ -81,7 +81,7 @@ describe('the Workspace page', () => {
 
     expect(await screen.findByRole('heading', { name: 'Harborline' }, WAIT)).toBeDefined();
     const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Projects', 'Models']);
+    expect(tabs).toEqual(['Projects', 'Rules', 'Models']);
   });
 
   it('opens on Projects when the address names no tab', async () => {
@@ -127,7 +127,12 @@ describe('the Workspace page', () => {
 
   it('falls back to Projects for a tab it does not know', async () => {
     render(
-      <WorkspacePage workspace={workspace} tab="rules" section={null} onClose={() => undefined} />,
+      <WorkspacePage
+        workspace={workspace}
+        tab="unknown"
+        section={null}
+        onClose={() => undefined}
+      />,
     );
 
     expect(await screen.findByRole('textbox', { name: 'Workspace name' }, WAIT)).toBeDefined();

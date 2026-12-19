@@ -136,11 +136,16 @@ afterEach(cleanup);
 
 const RUNS_ROWS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
   ['New runs', ['Level']],
-  [NAMES.spendCap, [NAMES.spendCap]],
-  ['Replies', ['Reply length']],
+  [NAMES.spendEachRun, [NAMES.spendCap]],
+  [NAMES.howAgentsAnswer, ['Reply length']],
 ];
 
-const RUNS_BANDS: ReadonlyArray<string> = ['New runs', NAMES.spendCap, 'Replies', 'Guidance'];
+const RUNS_BANDS: ReadonlyArray<string> = [
+  'New runs',
+  NAMES.spendEachRun,
+  NAMES.howAgentsAnswer,
+  'Guidance',
+];
 
 const runsBands = () =>
   screen
