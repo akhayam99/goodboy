@@ -421,3 +421,82 @@ describe('browserTab.sendToAgent', () => {
     expect(host.sendPageToAgent).not.toHaveBeenCalled();
   });
 });
+
+describe('browser commands during a visit', () => {
+  const owner = aSession({ goal: 'Fix notify-relay', workspaceId: WORKSPACE });
+  const payouts: BrowserTab = {
+    ...tabOf({ id: 'tab-payouts', title: 'Payouts', url: 'https://docs.acme.dev/payouts' }),
+    sessionId: owner.id,
+  };
+
+  beforeEach(() => {
+    store.setState({
+      sessions: [session, owner],
+      browserSessionTabs: { [session.id]: [docs, board], [owner.id]: [payouts] },
+      browserLiveTabs: {
+        [session.id]: { [docs.id]: 'live-docs', [board.id]: 'live-board' },
+        [owner.id]: { [payouts.id]: 'live-payouts' },
+      },
+      browserVisitedTab: {
+        [session.id]: {
+          ownerSessionId: owner.id,
+          tabId: payouts.id,
+          ownerTitle: owner.goal,
+          end: null,
+        },
+      },
+    });
+  });
+
+  it('closes the visited tab for its owner, on the host and in the store', async () => {
+    const closeBrowserTab = vi.fn(async () => true);
+    store.setState({ closeBrowserTab });
+
+    const step = await runStep({
+      step: { commandId: 'browser.closeTab', args: { session: session.id } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(step?.describe).toBe('Close Payouts in Fix notify-relay');
+    expect(host.close).toHaveBeenCalledExactlyOnceWith({ tabId: 'live-payouts' });
+    expect(closeBrowserTab).toHaveBeenCalledExactlyOnceWith({
+      sessionId: owner.id,
+      tabId: payouts.id,
+    });
+  });
+
+  it('steps to the next tab of the named session without visiting it from another pane', async () => {
+    store.setState({ browserVisitedTab: {} });
+    store.getState().openDrawer({ kind: 'browser', sessionId: owner.id, payload: null });
+
+    const step = await runStep({
+      step: { commandId: 'browser.nextTab', args: { session: session.id } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(store.getState().browserVisitedTab[owner.id]).toBeUndefined();
+    expect(store.getState().browserActiveTab[session.id]).toBe(board.id);
+  });
+
+  it('refuses to pin the visited tab', async () => {
+    const pinBrowserTab = vi.fn(async () => true);
+    store.setState({ pinBrowserTab });
+
+    const step = await runStep({
+      step: { commandId: 'browser.pin', args: { session: session.id, mode: 'pin' } },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe('Open the session of this tab to pin it.');
+    expect(pinBrowserTab).not.toHaveBeenCalled();
+  });
+
+  it('refuses to send the visited page to an agent', async () => {
+    const step = await runStep({
+      step: { commandId: 'browserTab.sendToAgent', args: { session: session.id } },
+    });
+
+    expect(step?.reason).toBe('Open the session of this tab to add its page.');
+    expect(host.sendPageToAgent).not.toHaveBeenCalled();
+  });
+});
