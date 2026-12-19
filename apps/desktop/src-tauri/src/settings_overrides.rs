@@ -373,7 +373,7 @@ mod wire_shape;
 mod tests {
     use super::*;
 
-    const WORKSPACE_COLUMNS_THAT_ARE_NOT_OVERRIDES: [&str; 9] = [
+    const WORKSPACE_COLUMNS_THAT_ARE_NOT_OVERRIDES: [&str; 11] = [
         "id",
         "name",
         "slug",
@@ -383,6 +383,8 @@ mod tests {
         "disconnected_at",
         "last_accessed_at",
         "default_permission_mode",
+        "description",
+        "audience",
     ];
 
     fn sorted(mut names: Vec<String>) -> Vec<String> {
