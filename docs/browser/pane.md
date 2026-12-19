@@ -124,7 +124,8 @@ your browser. A tab of another session shows in the pane you are in, as a visit
 
 With no words typed the field can list tabs. "All tabs (N)" in the strip, the
 command `browser.allTabs` or `browser.showTab` open it: the field empties, takes
-focus and the popover lists (`tabListRowsOf`, same rows and keys as above):
+focus, also on a pane with no tab or a new tab draft, and the popover lists
+(`tabListRowsOf`, same rows and keys as above):
 
 - **This session** first, then each other session of the workspace under its
   title, then the pins by project. A row has the favicon, title, host, the word
@@ -307,7 +308,8 @@ tooltip naming the project), a separator, then the session's tabs.
   favicon, title and the word asleep; a pick shows that tab. The list is an
   overlay, so the native view hides under it ([placement.md](placement.md)).
   A narrower head shows fewer tabs and a bigger count. When another session of
-  the workspace has tabs, the button reads "All tabs (N)" instead, counts every
+  the workspace has tabs, the button reads "All tabs (N)" instead (the strip
+  keeps room for it, `ALL_TABS_BUTTON_PX`), counts every
   tab the field lists (`tabListCountOf`) and opens the
   [command field](#the-command-field) in its list state.
 - Tab and Shift Tab reach every tab, and the left and right arrows move
