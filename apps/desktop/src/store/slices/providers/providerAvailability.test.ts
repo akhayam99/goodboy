@@ -267,6 +267,22 @@ describe('markProviderFailure', () => {
     expect(availabilityOf('cursor')).toMatchObject({ failure: null, state: 'unknown' });
   });
 
+  it('keeps a sign-in failure when the standing is connected from history but the check proved nothing', async () => {
+    await check();
+    useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'authentication' });
+    cursorAuth = () => ({ state: 'unknown', identity: null });
+
+    vi.setSystemTime(Date.now() + 130_000);
+    await check();
+    expect(availabilityOf('cursor')).toMatchObject({ state: 'signed-out' });
+
+    cursorAuth = () => ({ state: 'disconnected', identity: null });
+    vi.setSystemTime(Date.now() + 130_000);
+    await check();
+    expect(availabilityOf('cursor')).toMatchObject({ state: 'signed-out' });
+    expect(availabilityOf('cursor')?.failure?.failure).toBe('authentication');
+  });
+
   it('clears a sign-in failure when a check sees the provider connected after a sign-in outside the app', async () => {
     useAppStore.getState().markProviderFailure({ providerId: 'cursor', failure: 'authentication' });
     expect(availabilityOf('cursor')?.state).toBe('signed-out');

@@ -27,10 +27,19 @@ fn fetch_refspec(base: &str) -> String {
     format!("+refs/heads/{base}:refs/remotes/origin/{base}")
 }
 
-fn base_gone_error(base: &str) -> WorktreeError {
-    plan_error(&format!(
-        "the base branch {base} is gone: it is not here and not on origin. Pick another base branch"
-    ))
+fn base_missing_error(base: &str, fetch_error: Option<&str>) -> WorktreeError {
+    let state = fetch_error.map_or_else(
+        || "is gone: it is not here and not on origin. Pick another base branch".to_string(),
+        |failure| format!("is not here and fetching it from origin failed: {failure}"),
+    );
+    plan_error(&format!("the base branch {base} {state}"))
+}
+
+fn is_ref_missing_on_origin(cwd: &Path, base: &str) -> bool {
+    matches!(
+        git(cwd, &["ls-remote", "--heads", "origin", base]),
+        Ok(listing) if listing.trim().is_empty()
+    )
 }
 
 pub(crate) fn rebase_plan(
@@ -55,7 +64,12 @@ pub(crate) fn rebase_plan(
         Ok(sha) => (remote_ref, sha),
         Err(_) => match resolve_commit(cwd, base) {
             Ok(sha) => (base.to_string(), sha),
-            Err(_) => return Err(base_gone_error(base)),
+            Err(_) => {
+                let failure = fetch_error
+                    .as_deref()
+                    .filter(|_| !is_ref_missing_on_origin(cwd, base));
+                return Err(base_missing_error(base, failure));
+            }
         },
     };
     let head = resolve_commit(cwd, "HEAD")?;

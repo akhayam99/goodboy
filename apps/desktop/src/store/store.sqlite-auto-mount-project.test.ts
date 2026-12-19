@@ -4,6 +4,7 @@ import { nextWorkspaceId } from '@goodboy/types/testing';
 import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
 import { withMountLock } from './slices/project-mounts/mountLocks';
 import { mountAutoProject } from './runtime/auto/mount/mountAutoProject';
+import { mountAutoTaskFolders } from './runtime/auto/mountAutoTaskFolders';
 import type { MountProjectParams } from './runtime/auto/ports';
 import {
   buildStoryProject,
@@ -389,6 +390,19 @@ describe('mountAutoProject on the real store', () => {
 
       expect(other).toBe('free');
       expect((await pending).kind).toBe('mounted');
+    });
+
+    it('installs a named area before the delegated child starts', async () => {
+      const sessionId = await bootSession();
+      const run = await stubSetup(0, '');
+
+      const added = await mountAutoTaskFolders({
+        get: useAppStore.getState,
+        params: { sessionId, requested: 'ledger-core', text: 'Reconcile the export' },
+      });
+
+      expect(added.mounted).toEqual(['ledger-core']);
+      expect(run).toHaveBeenCalledWith(expect.objectContaining({ sessionId, command: SETUP }));
     });
 
     it('runs nothing for a mount the person opens by hand', async () => {

@@ -26,10 +26,14 @@ export const settleProviderAvailability = ({
   const next: Partial<Record<ProviderId, ProviderAvailability>> = {};
   for (const providerId of providerIds) {
     const held = state.providerAvailability[providerId];
+    const health = state.providerHealth[providerId];
     const isSignedInAgain =
       isCheck &&
-      state.providerHealth[providerId].standing === 'connected' &&
-      held?.failure?.failure === 'authentication';
+      health.standing === 'connected' &&
+      held?.failure?.failure === 'authentication' &&
+      health.evidence.lastProbeOutcome === 'good' &&
+      health.evidence.lastProbeAt !== null &&
+      health.evidence.lastProbeAt > held.failure.at;
     const previous = isSignedInAgain ? { ...held, failure: null } : held;
     const availability = availabilityOfProvider({
       state: isSignedInAgain
