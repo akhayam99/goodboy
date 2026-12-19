@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { X } from '@goodboy/ui/icons';
 import { IconButton, SelectableRow, cn } from '@goodboy/ui';
 import { BrowserFavicon } from './BrowserFavicon';
@@ -53,21 +54,36 @@ export const BrowserTabChip = ({
   onClose,
 }: Props) => {
   const canClose = !isPin && onClose !== undefined;
+  const isMiddleClosedRef = useRef(false);
   const fromNote = fromLabel === null ? '' : `, from ${fromLabel}`;
   return (
     <div
       data-browser-tab={isShown ? 'active' : isPin ? 'pin' : 'tab'}
       data-browser-tab-form={isPin ? 'icon' : 'title'}
+      data-dock-control=""
       onMouseDown={(event) => {
         if (event.button === MIDDLE_BUTTON && canClose) {
+          isMiddleClosedRef.current = false;
           event.preventDefault();
         }
       }}
-      onAuxClick={(event) => {
-        if (event.button === MIDDLE_BUTTON && canClose) {
+      onMouseUp={(event) => {
+        if (event.button === MIDDLE_BUTTON && canClose && !isMiddleClosedRef.current) {
+          isMiddleClosedRef.current = true;
           event.preventDefault();
           onClose();
         }
+      }}
+      onAuxClick={(event) => {
+        if (event.button !== MIDDLE_BUTTON || !canClose) {
+          return;
+        }
+        event.preventDefault();
+        if (isMiddleClosedRef.current) {
+          isMiddleClosedRef.current = false;
+          return;
+        }
+        onClose();
       }}
       className={cn(
         'flex h-7 items-center overflow-hidden rounded-md text-ui',

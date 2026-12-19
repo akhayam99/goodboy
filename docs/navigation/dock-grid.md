@@ -184,7 +184,8 @@ none: its tabs are the head's.
   1. A press becomes a drag after 4px, so a click stays a click (the pointer is
      captured only past the 4px, since an early capture sends the click of a tab
      segment to the head and the merged tools cannot be switched); a press on a control
-     in the head, or in a layer it portals out (a menu, the address suggestions),
+     in the head (a button, a field, or anything marked `data-dock-control` such as a whole
+     browser tab chip), or in a layer it portals out (a menu, the address suggestions),
      never starts one.
   2. While dragging, `DockDropGhost` draws one landing at the exact rect of the result (`dockGhostOf`), a
      thin edge bar for every other live place (one bar per landing: two targets with the same

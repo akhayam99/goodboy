@@ -299,7 +299,8 @@ tooltip naming the project), a separator, then the session's tabs.
   the shown tab at least 148px, so a tab is never a letter alone. The shown tab
   has the raised look and `aria-current="page"` (`data-browser-tab="active"`).
 - Every session tab has a Close (`IconButton` `xs`), always on screen: grey on a background
-  tab, normal on the shown one. A middle click closes a tab too, and ⌘W closes
+  tab, normal on the shown one. A middle click closes a tab too (on release, once, whether or not the
+  `auxclick` follows), a press anywhere on a chip never drags the pane, and ⌘W closes
   the shown one. Closing a background tab calls `browser_tab_close` for that
   tab only: it never shows the tab first and never wakes it.
 - Tabs that do not fit leave the strip, never the shown one, and a button

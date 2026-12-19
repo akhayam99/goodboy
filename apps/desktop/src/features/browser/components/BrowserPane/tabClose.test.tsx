@@ -110,6 +110,21 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
+type ChipParams = {
+  readonly tabs: HTMLElement;
+  readonly name: string;
+};
+
+const chipOf = ({ tabs, name }: ChipParams): HTMLElement => {
+  const chip = within(tabs)
+    .getByRole('button', { name })
+    .closest<HTMLElement>('[data-browser-tab]');
+  if (chip === null) {
+    throw new Error('The tab has no chip.');
+  }
+  return chip;
+};
+
 const renderTabs = async (): Promise<HTMLElement> => {
   render(
     <ToastProvider>
@@ -154,6 +169,29 @@ describe('closing a browser tab from the strip', () => {
       args: { tabId: 'live-2' },
     });
     expect(store.getState().browserActiveTab[SESSION_ID]).toBe('row-0');
+  });
+
+  it('closes a tab on a middle release when no auxclick follows', async () => {
+    const tabs = await renderTabs();
+    const chip = chipOf({ tabs, name: 'Ledger entries' });
+
+    fireEvent.mouseDown(chip, { button: 1 });
+    fireEvent.mouseUp(chip, { button: 1 });
+
+    await waitFor(() => expect(callsOf({ command: 'browser_tab_close' })).toHaveLength(1));
+  });
+
+  it('closes once when a middle release is followed by its auxclick', async () => {
+    const tabs = await renderTabs();
+    const chip = chipOf({ tabs, name: 'Ledger entries' });
+
+    fireEvent.mouseDown(chip, { button: 1 });
+    fireEvent.mouseUp(chip, { button: 1 });
+    fireEvent(chip, new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 }));
+
+    await waitFor(() => expect(callsOf({ command: 'browser_tab_close' })).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(callsOf({ command: 'browser_tab_close' })).toHaveLength(1);
   });
 
   it('keeps a primary click on the title as a select, never a close', async () => {
