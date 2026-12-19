@@ -35,9 +35,9 @@ const URL_USERINFO_PATTERN: &str = r"([A-Za-z][A-Za-z0-9+.\-]*://)[^/@\s]+@";
 
 const BEARER_PATTERN: &str = r#"(?i)\b(bearer)(\s+)[^\s"',;&]+"#;
 
-const LABELLED_PATTERN: &str = r#"(?i)(authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|client[_-]?secret|password|passwd|secret)(?:(\s*[:=]\s*)|(\s+))(?:(?:bearer|basic|digest|token|jwt|apikey|negotiate|dpop)\s+)?("[^"\n]*"|'[^'\n]*'|[^\s"',;&]+)"#;
+const LABELLED_PATTERN: &str = r#"(?i)((?:authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|client[_-]?secret|password|passwd|secret)["']?)(?:(\s*[:=]\s*)|(\s+))(?:(?:bearer|basic|digest|token|jwt|apikey|negotiate|dpop)\s+)?("[^"\n]*"|'[^'\n]*'|[^\s"',;&]+)"#;
 
-const TOKEN_LABEL_PATTERN: &str = r#"(?i)(token|bearer)(\s*[:=]\s*)(?:(?:bearer|basic|token)\s+)?("[^"\n]*"|'[^'\n]*'|[^\s"',;&]+)"#;
+const TOKEN_LABEL_PATTERN: &str = r#"(?i)((?:token|bearer)["']?)(\s*[:=]\s*)(?:(?:bearer|basic|token)\s+)?("[^"\n]*"|'[^'\n]*'|[^\s"',;&]+)"#;
 
 const MIN_LOOSE_VALUE: usize = 6;
 
