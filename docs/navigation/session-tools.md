@@ -14,15 +14,13 @@ tooltips open upward and their captions follow the footer's own `@container/foot
 
 - Nothing sits at the window's right edge any more: panels open at the edge of the
   page, and the drawer edge host stays empty ([right-drawer.md](right-drawer.md#the-rail-is-the-anchor)).
-- It holds Terminal, Browser, Ports and Ask, in that order: what runs on
-  the Mac first, then the question (`RAIL_TOOLS`, each with its pane id, its one
-  sentence `meaning` and optional shortcut), with no heading. All four stay visible on every
+- It holds Terminal, Browser, Ports, Ask and Goodboy, in that order: what runs on
+  the Mac first, then the questions (`RAIL_TOOLS`, each with its pane id, its one
+  sentence `meaning` and optional shortcut), with no heading. With no session the rail hides Ask, because Goodboy answers there. The tools stay visible on every
   workspace page and belong to the window: a tool open on Home stays open in a
-  session and back ([dock-grid.md](dock-grid.md#the-grid-saved-on-the-session)). Ask is Chat in
-  the panel and shares its list: with no session it asks about the workspace and the
-  question starts a Chat thread (`askInWorkspaceChat`, `WorkspaceAskPane`); in a
+  session and back ([dock-grid.md](dock-grid.md#the-grid-saved-on-the-session)). Goodboy is an app tool (`isAppTool`): it stays open on every place and dock scope, with its scroll and its text. ⌘J (`assistant.open`) opens it and focuses its box, and a second press closes it. Outside a session it fills the Ask slot with `AssistantPane`; in a
   session its threads are Chat rows tied to the session, listed in Chat too
-  ([session-ask.md](../turns/session-ask.md#storage-and-mock)). `toggleRailTool` toggles each panel at the edge of the page. Explore, Agents and Context open from their pages and
+  ([session-ask.md](../turns/session-ask.md#storage-and-mock)). A code question in Goodboy offers **Ask about this session**, which opens that Ask with the question (`askHandoffOf`). `toggleRailTool` toggles each panel at the edge of the page. Explore, Agents and Context open from their pages and
   keys.
 - Every tool head names what the tool looks at, the session's title or the
   workspace name (`useToolScope`, in the `count` slot of `DockPanelHead`). Ports
@@ -105,7 +103,7 @@ tooltips open upward and their captions follow the footer's own `@container/foot
   a second press closes it. It stays while the tabs change. ⌘L (`ask.open`) opens it
   and focuses its box; Close or Esc hides it. Ask keeps its conversation and starts
   no agent, and the Context tab holds no Ask ([drawer-kinds.md](drawer-kinds.md#ask)).
-- Outside a session the **Chat** door answers what Ask answers for one session.
+- Outside a session Goodboy answers what Ask answers for one session.
   Explore and Context read one session, and ⌘L is bound only while one is visible.
   Explore is **All files** on Changes; Context is its tab.
 - **One dock and one detail together.** `panelsOf` pairs Terminal, Browser or

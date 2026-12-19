@@ -38,13 +38,14 @@ type SceneId = keyof typeof VOICE_ANYWHERE_SCENES;
 
 const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['voice-anywhere-listening', 'allow Lead to run'],
-  ['voice-anywhere-confirm', 'This time only'],
-  ['voice-anywhere-result', 'Switched to the dark theme'],
-  ['voice-anywhere-failed', 'Lead stopped waiting for this permission.'],
+  ['assistant-peek-confirm', 'This time only'],
+  ['assistant-peek-done', 'Switched to the dark theme'],
+  ['assistant-peek-failed', 'Lead stopped waiting for this permission.'],
+  ['assistant-peek-choice', 'Two sessions match retry. Which one?'],
 ];
 
 describe('the voice from any page scenes', () => {
-  it('registers one scene per state of the pill and the card', () => {
+  it('registers one scene per state of the pill and the peek', () => {
     expect(Object.keys(VOICE_ANYWHERE_SCENES).sort()).toEqual(EXPECTED.map(([id]) => id).sort());
   });
 
@@ -58,7 +59,7 @@ describe('the voice from any page scenes', () => {
   });
 
   it('shows Undo on the result line', async () => {
-    const Scene = VOICE_ANYWHERE_SCENES['voice-anywhere-result'];
+    const Scene = VOICE_ANYWHERE_SCENES['assistant-peek-done'];
     render(<Scene />);
 
     await screen.findByRole('button', { name: NAMES.undoVoiceCommand }, WAIT);

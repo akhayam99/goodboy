@@ -6,6 +6,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'session.lens': 'Open a tab of a session such as review, context, changes or pull request.',
   'settings.open': 'Open the settings page, optionally on a named section such as models.',
   'palette.open': 'Open Search or run to find or run anything.',
+  'assistant.open': 'Open the Goodboy chat pane beside the page; it stays open until closed.',
   'search.run': 'Search the app or the code for the spoken text.',
   'nav.up': 'Go up one level to the parent page of the current one.',
   'workspace.open': 'Switch to another workspace by name.',

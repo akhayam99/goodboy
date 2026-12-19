@@ -24,9 +24,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../../store/storyHarness';
-import type { Answer } from '../../commands/answer';
 import type { Plan } from '../../commands/plan';
-import { FloatAnswer } from './VoiceAnywhere/FloatAnswer';
 import { PlanStepItem } from './VoicePage/PlanStepItem';
 import { TalkingAbout } from './TalkingAbout';
 
@@ -96,40 +94,6 @@ describe('what the voice is talking about', () => {
     render(<TalkingAbout />);
 
     expect(document.querySelector('[data-voice-topic]')).toBeNull();
-  });
-
-  it('shows on the floating answer card, where follow-ups start', async () => {
-    store.setState({ voiceThread: threadOf({ minutesAgo: 2 }) });
-    const kit = voiceTestKit({ store });
-    const answer: Answer = {
-      headline: 'No: checks failing on Show the new appointments card',
-      facts: [],
-      target: null,
-      items: [],
-      asOf: Date.now(),
-      refresh: null,
-    };
-    const plan: Plan = {
-      id: 'plan-ask',
-      utterance: 'la PR è verde?',
-      language: 'it',
-      source: 'voice',
-      status: 'done',
-      screen: { sessionId: null },
-      steps: [],
-    };
-
-    render(
-      <FloatAnswer
-        floatId="float-ask"
-        plan={plan}
-        answer={answer}
-        stepIndex={0}
-        ports={kit.ports}
-      />,
-    );
-
-    await screen.findByText('Talking about: New appointments card · PR #412 …');
   });
 
   it('marks a step whose target came from earlier in the conversation', () => {

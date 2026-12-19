@@ -58,6 +58,13 @@ export const renderRegisteredDrawer = ({
 }: RenderParams): ReactNode => {
   switch (drawer.kind) {
     case 'ask':
+      if (drawer.sessionId === null) {
+        return assistantDrawerRegistration.render({
+          drawer: { kind: 'assistant', sessionId: null, payload: null },
+          closeDrawer,
+          openDrawer,
+        });
+      }
       return askDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
     case 'assistant':
       return assistantDrawerRegistration.render({ drawer, closeDrawer, openDrawer });

@@ -210,6 +210,9 @@ const itemOf = ({ value }: ValueParams): VoiceTurnItem | null => {
       question: record.question,
       options: record.options.filter((option: unknown) => typeof option === 'string'),
       picked: typeof record.picked === 'number' ? record.picked : null,
+      ...(Array.isArray(record.steps)
+        ? { steps: record.steps.map((entry: unknown) => inverseOf({ value: entry })) }
+        : {}),
     };
   }
   if (record.kind === 'answer' && typeof record.markdown === 'string') {

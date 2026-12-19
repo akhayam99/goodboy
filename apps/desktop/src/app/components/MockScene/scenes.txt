@@ -98,9 +98,14 @@ assistant-choice
 assistant-confirm
 assistant-empty
 assistant-failed
-assistant-working
+assistant-peek-answer
+assistant-peek-choice
+assistant-peek-confirm
+assistant-peek-done
+assistant-peek-failed
 assistant-watch
 assistant-watch-list
+assistant-working
 attn-noise
 attn-noise-seen
 auto-asks-you
@@ -954,10 +959,7 @@ voice-answer-status
 voice-answer-status-light
 voice-answer-tracker
 voice-answer-tracker-light
-voice-anywhere-confirm
-voice-anywhere-failed
 voice-anywhere-listening
-voice-anywhere-result
 voice-blocked
 voice-clarify
 voice-confirm
@@ -968,7 +970,6 @@ voice-downloading
 voice-failed
 voice-history
 voice-idle
-voice-language
 voice-listening
 voice-listening-glyphs
 voice-running

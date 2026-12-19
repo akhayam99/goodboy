@@ -1,4 +1,5 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { ASSISTANT_OPEN } from './assistantOpen';
 import { NAV_BACK } from './navBack';
 import { NAV_FORWARD } from './navForward';
 import { PALETTE_OPEN } from './paletteOpen';
@@ -20,6 +21,7 @@ export const NAVIGATION_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   SETTINGS_OPEN,
   SETTING_SET,
   PALETTE_OPEN,
+  ASSISTANT_OPEN,
   SEARCH_RUN,
   NAV_UP,
   WORKSPACE_OPEN,

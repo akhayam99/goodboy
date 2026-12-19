@@ -1,5 +1,6 @@
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { CONTROL_ONLY } from '../../../features/commands/controlOnly';
+import { turnPlaceOf } from '../../../features/voice/turnPlaceOf';
 import { LOOP_KEY } from './loopKey';
 import { PLAN_KEY } from './planKey';
 import type { LoopRuns } from './loopRuns';
@@ -43,7 +44,7 @@ export const startPlan =
           : null,
       workspaceId,
       origin,
-      place: { label: '', refs: focus },
+      place: turnPlaceOf({ state: get(), focus }),
     };
     const claim = latest.claim({ key: PLAN_KEY });
     const run = { ports, isCurrent: claim.isCurrent, focus, workspaceId };

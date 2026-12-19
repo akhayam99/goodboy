@@ -42,7 +42,6 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/permissions/components/PermissionRequestCard/DenyReasonPanel.tsx': ['document'],
   'features/integrations/components/LaunchSessionPanel/index.tsx': ['document'],
   'features/work/sendToLead/PickToLeadField.tsx': ['message'],
-  'features/session/ask/components/WorkspaceAskPane/index.tsx': ['message'],
 };
 
 const NOT_AGENT: Readonly<Record<string, string>> = {

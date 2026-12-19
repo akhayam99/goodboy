@@ -1,6 +1,13 @@
 import type { ShortcutEntry } from './registry';
 
 export const VOICE_SHORTCUTS = {
+  'assistant.open': {
+    combo: 'cmd+KeyJ',
+    offMacCombo: 'ctrl+KeyJ',
+    label: 'Open or close Goodboy',
+    plane: 'app',
+    group: 'general',
+  },
   'voice.talk': {
     combo: 'alt+Space',
     offMacCombo: 'ctrl+shift+alt+Space',

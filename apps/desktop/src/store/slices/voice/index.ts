@@ -16,6 +16,7 @@ import { pickTurnChoice } from './pickTurnChoice';
 import { refreshAnswer } from './refreshAnswer';
 import { createPlanPorts } from './planPorts';
 import { retryHistoryEntry } from './retryHistoryEntry';
+import { renewConfirmWait } from './renewConfirmWait';
 import { retryStep } from './retryStep';
 import { runControl } from './runControl';
 import { runNearest } from './runNearest';
@@ -50,6 +51,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     undoHistoryEntry: undoHistoryEntry({ set, get }),
     runControl: runControl({ set, get }),
     expireConfirm: expireConfirm({ get }),
+    renewConfirmWait: renewConfirmWait({ set }),
     runNearest: runNearest({ set, get }),
     retryHistoryEntry: retryHistoryEntry({ get }),
     loadVoiceTurns: loadVoiceTurns({ set, get }),

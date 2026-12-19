@@ -47,7 +47,11 @@ beforeEach(async () => {
   await openStorySqlite();
   resetTheme();
   stubStoryInvoke({ open_privacy_settings: () => null, voice_engine_warm: () => undefined });
-  store.setState({ sessions: [A, B], currentSessionId: A.id });
+  store.setState({
+    sessions: [A, B],
+    currentSessionId: A.id,
+    currentWorkspaceId: A.workspaceId,
+  });
   await storySqlite().execute(
     'INSERT OR IGNORE INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
     [A.workspaceId, 'Harborline', 'harborline', 1, 1],

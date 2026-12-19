@@ -267,7 +267,7 @@ export const installAssistantScene = ({ variant }: VariantParams): void => {
   useAppStore.setState({
     voiceMic: 'ready',
     voiceHeard: null,
-    voiceFloatId: null,
+    voicePeekId: null,
     voicePlan: turn !== null && turn.steps.length > 0 ? planOf({ turn }) : null,
     ...turnsStateOf({ entries: turn === null ? [] : [entryOf({ turn })] }),
   });

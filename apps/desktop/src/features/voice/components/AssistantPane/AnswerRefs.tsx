@@ -1,9 +1,6 @@
 import type { VoiceFocusRef } from '@goodboy/types';
 import { Chip } from '@goodboy/ui';
-import { useAppStore } from '../../../../store';
-import { sessionPlace } from '../../../../store/slices/navigation/place';
-import { brandId } from '@goodboy/types';
-import type { SessionId } from '@goodboy/types';
+import { openFocusRef } from '../../openFocusRef';
 
 type Props = {
   readonly refs: ReadonlyArray<VoiceFocusRef>;
@@ -16,18 +13,11 @@ export const AnswerRefs = ({ refs }: Props) =>
         <Chip
           key={`${ref.kind}:${ref.id}`}
           kind="reference"
-          as={ref.kind === 'session' ? 'button' : 'span'}
+          as="button"
           tone="neutral"
           label={ref.label}
-          {...(ref.kind === 'session'
-            ? {
-                ariaLabel: `Open ${ref.label}`,
-                onClick: () =>
-                  useAppStore.getState().navigate({
-                    to: sessionPlace({ sessionId: brandId<SessionId>({ value: ref.id }) }),
-                  }),
-              }
-            : {})}
+          ariaLabel={`Open ${ref.label}`}
+          onClick={() => openFocusRef({ ref })}
         />
       ))}
     </div>

@@ -48,5 +48,6 @@ export const RAIL_TOOLS: ReadonlyArray<SessionTool> = [
     icon: CONCEPT_ICONS.voice,
     label: ASSISTANT_NAME,
     meaning: 'Tell the app what to do, in words or by voice.',
+    shortcut: 'assistant.open',
   },
 ];

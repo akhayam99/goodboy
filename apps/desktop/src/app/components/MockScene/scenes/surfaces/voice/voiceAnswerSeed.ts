@@ -158,7 +158,7 @@ const entryOf = ({ shape }: ShapeParams): VoiceTurnEntry =>
 export const installVoiceAnswer = ({ variant }: VariantParams): void => {
   const shape = shapeOf({ variant });
   useAppStore.setState({
-    voiceFloatId: FLOAT_ID,
+    voicePeekId: FLOAT_ID,
     voiceMic: 'ready',
     voiceHeard: {
       id: 'heard-answer',

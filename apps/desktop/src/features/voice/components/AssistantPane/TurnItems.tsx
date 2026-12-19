@@ -1,8 +1,10 @@
 import type { VoicePorts } from '../../../commands/voicePorts';
 import type { VoiceTurnEntry } from '../../../../store/slices/voice/state';
+import { askHandoffOf } from '../../askHandoffOf';
 import { turnItemGroupsOf } from '../../turnItemGroupsOf';
 import { turnItemsOf } from '../../turnItemsOf';
 import { ActionList } from './ActionList';
+import { AskHandoffRow } from './AskHandoffRow';
 import { AssistantAnswer } from './AssistantAnswer';
 import { ChoiceItem } from './ChoiceItem';
 import { EndLine } from './EndLine';
@@ -15,6 +17,7 @@ type Props = {
 
 export const TurnItems = ({ turn, ports }: Props) => {
   const groups = turnItemGroupsOf({ items: turnItemsOf({ turn }) });
+  const handoff = askHandoffOf({ turn });
   return (
     <>
       {groups.map((group, index) => {
@@ -45,6 +48,7 @@ export const TurnItems = ({ turn, ports }: Props) => {
         }
         return null;
       })}
+      {handoff === null ? null : <AskHandoffRow handoff={handoff} />}
     </>
   );
 };

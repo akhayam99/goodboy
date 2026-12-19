@@ -1,5 +1,5 @@
 {
-  "about": "Voice control eval set, round ux90. Each case: what was said, the language, the screen it was said on, and the plan the coordinator must return. Refs are spoken references the app resolves, never ids. Mock names only.",
+  "about": "Goodboy eval set, round ux90. Each case: what was said, the language, the screen it was said on, and the plan the coordinator must return. Refs are spoken references the app resolves, never ids. Mock names only.",
   "fixture": {
     "workspace": "Northwind",
     "sessions": [
@@ -1089,6 +1089,39 @@
       "plan": [
         {
           "cmd": "palette.open"
+        }
+      ]
+    },
+    {
+      "id": "follow-01",
+      "lang": "it",
+      "on": "board",
+      "said": "apri goodboy",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "follow-02",
+      "lang": "en",
+      "on": "session:S1",
+      "said": "open the goodboy chat",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "follow-03",
+      "lang": "it",
+      "on": "board",
+      "said": "apri la chat di goodboy",
+      "plan": [
+        {
+          "cmd": "assistant.open"
         }
       ]
     },

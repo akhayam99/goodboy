@@ -5,7 +5,7 @@ import { floatViewOf, type FloatView } from '../../floatViewOf';
 import { useVoiceTurnList } from '../useVoiceTurnList';
 
 export const useFloatView = (): FloatView => {
-  const floatId = useAppStore((state) => state.voiceFloatId);
+  const floatId = useAppStore((state) => state.voicePeekId);
   const isVoicePage = useAppStore((state) => state.appStudio?.kind === 'voice');
   const mic = useAppStore((state) => state.voiceMic);
   const heard = useAppStore((state) => state.voiceHeard);

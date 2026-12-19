@@ -32,13 +32,14 @@ import { COMMAND_MAP } from '../../../commands/map/commandMap';
 import type { PlanInputStep } from '../../../commands/plan';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { registerEscapeLayer } from '@goodboy/ui';
+import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import { FLOAT_DISMISS_MS } from '../../floatDismissMs';
 import { resolveSpokenArgs } from '../../../commands/resolve/resolveSpokenArgs';
 import { seedUnderstand } from '../../seedUnderstand';
 import { VoiceControlBridge } from '../VoiceControlBridge';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 
-const OPEN_IN_VOICE = `Open in ${NAMES.voice}`;
+const OPEN_CHAT = 'Open chat';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 const B = aSession({ goal: 'Retry the webhook in payments-api' });
@@ -126,7 +127,7 @@ const speak = async ({ text, ports }: SpeakParams): Promise<void> => {
   });
 };
 
-const card = () => screen.getByRole('region', { name: NAMES.voice });
+const card = () => screen.getByRole('region', { name: ASSISTANT_NAME });
 
 const renderBar = () =>
   render(
@@ -198,8 +199,8 @@ describe('voice from any page', () => {
 
     const surface = card();
     expect(document.querySelector('[role="dialog"]')).toBeNull();
-    expect(surface.textContent).toContain('“send it to the webhook one”');
-    expect(surface.textContent).toContain(NAMES.whatIUnderstood);
+    expect(surface.querySelector('[data-voice-card="peek-block"]')).not.toBeNull();
+    expect(surface.textContent).not.toContain(NAMES.whatIUnderstood);
     screen.getByRole('button', { name: 'Send' });
     screen.getByRole('button', { name: searchName() });
 
@@ -214,7 +215,7 @@ describe('voice from any page', () => {
     const line = await within(card()).findByText('“send it to the webhook one”');
     expect(line.closest('[data-voice-card]')?.getAttribute('data-voice-card')).toBe('line');
     expect(card().textContent).not.toContain('test.send');
-    screen.getByRole('button', { name: OPEN_IN_VOICE });
+    screen.getByRole('button', { name: OPEN_CHAT });
   });
 
   it('cancels from the card with Esc: nothing runs and the card closes', async () => {
@@ -233,7 +234,7 @@ describe('voice from any page', () => {
 
     await waitFor(() => expect(store.getState().voicePlan?.status).toBe('cancelled'));
     expect(kit.log).toEqual([]);
-    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
+    expect(screen.queryByRole('region', { name: ASSISTANT_NAME })).toBeNull();
   });
 
   it('cancels from the Cancel button and gives focus back to where you were', async () => {
@@ -252,7 +253,7 @@ describe('voice from any page', () => {
 
     fireEvent.click(cancel);
 
-    await waitFor(() => expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('region', { name: ASSISTANT_NAME })).toBeNull());
     expect(document.activeElement).toBe(outside);
     expect(kit.log).toEqual([]);
   });
@@ -329,11 +330,11 @@ describe('voice from any page', () => {
     act(() => {
       vi.advanceTimersByTime(FLOAT_DISMISS_MS.undone);
     });
-    expect(store.getState().voiceFloatId).toBeNull();
-    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
+    expect(store.getState().voicePeekId).toBeNull();
+    expect(screen.queryByRole('region', { name: ASSISTANT_NAME })).toBeNull();
   });
 
-  it('dismisses the result with Esc and opens the Voice page from it', async () => {
+  it('dismisses the result with Esc and opens the chat from it', async () => {
     renderBar();
     await speak({ text: 'switch to light theme', ports: realPorts() });
     card();
@@ -341,12 +342,12 @@ describe('voice from any page', () => {
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
     });
-    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
+    expect(screen.queryByRole('region', { name: ASSISTANT_NAME })).toBeNull();
 
     await speak({ text: 'switch to dark theme', ports: realPorts() });
-    fireEvent.click(screen.getByRole('button', { name: OPEN_IN_VOICE }));
-    expect(store.getState().appStudio?.kind).toBe('voice');
-    expect(store.getState().voiceFloatId).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: OPEN_CHAT }));
+    expect(store.getState().drawer?.kind).toBe('assistant');
+    expect(store.getState().voicePeekId).toBeNull();
   });
 
   it('shows a failed step as one line with its reason and retries it', async () => {
@@ -375,7 +376,7 @@ describe('voice from any page', () => {
     await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(1));
 
     screen.getByRole('button', { name: searchName() });
-    expect(store.getState().voiceFloatId).toBeNull();
+    expect(store.getState().voicePeekId).toBeNull();
   });
 
   it('shows no card for a typed phrase from the Voice page after you leave it', async () => {
@@ -388,7 +389,7 @@ describe('voice from any page', () => {
         ports: realPorts(),
       });
     });
-    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
+    expect(screen.queryByRole('region', { name: ASSISTANT_NAME })).toBeNull();
   });
 });
 
@@ -516,7 +517,7 @@ describe('voice card stays out of your way', () => {
     act(() => {
       vi.advanceTimersByTime(FLOAT_DISMISS_MS.done);
     });
-    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
+    expect(screen.queryByRole('region', { name: ASSISTANT_NAME })).toBeNull();
   });
 
   it('closes a failed line after 30 seconds', async () => {
@@ -538,7 +539,7 @@ describe('voice card stays out of your way', () => {
     act(() => {
       vi.advanceTimersByTime(FLOAT_DISMISS_MS.failed);
     });
-    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
+    expect(screen.queryByRole('region', { name: ASSISTANT_NAME })).toBeNull();
   });
 
   it('brings the waiting card back when a new hold hears nothing', async () => {
@@ -549,7 +550,7 @@ describe('voice card stays out of your way', () => {
 
     press();
     await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(2));
-    expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
+    expect(screen.queryByRole('region', { name: ASSISTANT_NAME })).toBeNull();
     release();
     act(() => {
       store.getState().setVoiceMic({ mic: 'ready' });

@@ -81,7 +81,8 @@ export type VoiceState = {
   readonly voiceHeard: VoiceHeard | null;
   readonly voiceDictation: VoiceDictation | null;
   readonly voiceLevel: number;
-  readonly voiceFloatId: string | null;
+  readonly voicePeekId: string | null;
+  readonly voiceDraft: string;
   readonly voiceAnswerRefresh: VoiceAnswerRefresh | null;
   readonly voiceThread: VoiceThreadRecord | null;
   readonly voiceTopics: ReadonlyArray<VoiceThreadRecord>;
@@ -100,7 +101,8 @@ export const voiceInitialState: VoiceState = {
   voiceHeard: null,
   voiceDictation: null,
   voiceLevel: 0,
-  voiceFloatId: null,
+  voicePeekId: null,
+  voiceDraft: '',
   voiceAnswerRefresh: null,
   voiceThread: null,
   voiceTopics: [],

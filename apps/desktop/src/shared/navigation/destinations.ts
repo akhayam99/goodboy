@@ -162,8 +162,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
   },
   {
     id: 'voice',
-    label: NAMES.voice,
-    paletteLabel: NAMES.voiceControl,
+    label: NAMES.voiceControl,
     icon: CONCEPT_ICONS.voice,
     menuId: 'menu.voice',
     home: 'palette',

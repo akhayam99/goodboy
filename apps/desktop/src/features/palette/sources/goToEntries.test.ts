@@ -13,10 +13,8 @@ describe('goToEntries', () => {
     runDestination.mockClear();
   });
 
-  it('lists Voice control as a Go to row with no chord, and runs the voice page', () => {
-    const row = goToEntries({ hasWorkspace: true }).find(
-      (entry) => entry.label === 'Voice control',
-    );
+  it('lists Goodboy as a Go to row with no chord, and runs the voice page', () => {
+    const row = goToEntries({ hasWorkspace: true }).find((entry) => entry.label === 'Goodboy');
 
     expect(row?.kind).toBe('goto');
     expect(row?.shortcut).toBeUndefined();

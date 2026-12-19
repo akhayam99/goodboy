@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type RefObject } from 'react';
+import { useCallback, useRef, type RefObject } from 'react';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
 import { useVoicePorts } from '../useVoicePorts';
@@ -16,7 +16,9 @@ export type AssistantInput = {
 
 export const useAssistantInput = (): AssistantInput => {
   const ports = useVoicePorts();
-  const [draft, setDraft] = useState('');
+  const draft = useAppStore((state) => state.voiceDraft);
+  const setVoiceDraft = useAppStore((state) => state.setVoiceDraft);
+  const setDraft = useCallback((text: string): void => setVoiceDraft({ text }), [setVoiceDraft]);
   const composerRef = useRef<HTMLDivElement | null>(null);
   const isRunning = useAppStore(
     (state) =>
@@ -46,10 +48,13 @@ export const useAssistantInput = (): AssistantInput => {
     }
   }, []);
 
-  const fill = useCallback((phrase: string): void => {
-    setDraft(phrase);
-    composerRef.current?.querySelector('textarea')?.focus();
-  }, []);
+  const fill = useCallback(
+    (phrase: string): void => {
+      setDraft(phrase);
+      composerRef.current?.querySelector('textarea')?.focus();
+    },
+    [setDraft],
+  );
 
   return { ports, draft, isRunning, composerRef, setDraft, send, stop, fill };
 };

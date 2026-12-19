@@ -348,6 +348,10 @@ store settles, never on a raw interval. One pass at a time runs
 
 1. It stops while `isWatchQuiet` is false (listening, working, a loop or a plan
    that waits). A watch never replaces a phrase in progress.
+   It stays `waiting`, so it queues behind a pinned confirm: `heldWatchCountOf`
+   counts the waiting watches that are met or expired and `MoreWaiting` shows
+   the number in `PinnedBlock`. The settle subscription runs the pass again
+   after the answer, and the oldest watch goes first.
 2. A watch past its end moves `waiting` to `expired` and writes one line.
 3. A met watch moves `waiting` to `fired` with `UPDATE ... WHERE state =
 'waiting'` (`moveVoiceWatch`). Only the window whose update changed a row

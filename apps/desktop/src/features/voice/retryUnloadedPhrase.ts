@@ -39,7 +39,7 @@ export const retryUnloadedPhrase = async ({ heardId, getState, env }: Params): P
     text: held.said,
     language: held.language,
     source: held.source,
-    isFloating: getState().voiceFloatId !== null,
+    isFloating: getState().voicePeekId !== null,
     ports: engine.portsOf({ env }),
   });
 };

@@ -78,7 +78,7 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
   numbers the shortcuts: `place.1` to `place.9` (⌃1 to ⌃9) empty the main cell for Home, open the Board, Tasks,
   Chat, Calendar, Workflows, Impact, Accounts and Settings, through
   `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Voice and Help
-  have no number: `CHORD_PLACE_ORDER` skips Voice, which has no column door and opens from ⌘K or the Go menu;
+  have no number: `CHORD_PLACE_ORDER` skips Goodboy, which has no column door and opens from ⌘K or the Go menu;
   hold ⌥ Space (`voice.talk`) to talk anywhere in the app. In the Terminal panel the same keys pick a terminal tab first, and fall
   through to the place when no tab has that number. `destinations.test.ts` checks
   every place has all three, Voice excepted for the chord.

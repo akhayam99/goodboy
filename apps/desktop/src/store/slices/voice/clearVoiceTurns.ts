@@ -32,11 +32,11 @@ export const clearVoiceTurns =
         const isCleared = entry.workspaceId === workspaceId && entry.status !== 'running';
         return isCleared ? [] : [entry];
       });
-      const floatId = state.voiceFloatId;
-      const isFloatKept = floatId !== null && kept.some((entry) => entry.id === floatId);
+      const peekId = state.voicePeekId;
+      const isPeekKept = peekId !== null && kept.some((entry) => entry.id === peekId);
       return {
         ...turnsStateOf({ entries: kept }),
-        voiceFloatId: isFloatKept ? floatId : null,
+        voicePeekId: isPeekKept ? peekId : null,
       };
     });
     return true;

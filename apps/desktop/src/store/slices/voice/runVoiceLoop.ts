@@ -1,3 +1,4 @@
+import { turnPlaceOf } from '../../../features/voice/turnPlaceOf';
 import {
   askVoiceTurn,
   VOICE_LOOP_LIMITS,
@@ -153,7 +154,7 @@ export const runVoiceLoop =
           ? threadOf.id
           : null,
       workspaceId,
-      place: { label: '', refs: focus },
+      place: turnPlaceOf({ state: get() }),
     };
 
     const save = async ({ status, outcome }: SaveParams): Promise<void> => {

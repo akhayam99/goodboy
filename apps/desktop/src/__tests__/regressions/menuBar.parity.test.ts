@@ -223,10 +223,14 @@ describe('the macOS menu bar is a view of the shortcut registry', () => {
     expect(drift.map(({ id }) => id)).toEqual([]);
   });
 
-  it('holds no Desk row and leaves the J key free, in the menu and in the registry', () => {
+  it('holds no Desk row and gives the J key to Goodboy alone, in the menu and in the registry', () => {
     expect(menuCommands.find(({ id }) => id === 'session.desk')).toBeUndefined();
     expect(menuCommands.map(({ combo }) => combo)).not.toContain('cmd+KeyJ');
-    expect(Object.values(SHORTCUTS).map(({ combo }) => combo)).not.toContain('cmd+KeyJ');
+    expect(
+      Object.entries(SHORTCUTS)
+        .filter(([, { combo }]) => combo === 'cmd+KeyJ')
+        .map(([id]) => id),
+    ).toEqual(['assistant.open']);
   });
 
   it('leaves Undo and Redo to the predefined items', () => {

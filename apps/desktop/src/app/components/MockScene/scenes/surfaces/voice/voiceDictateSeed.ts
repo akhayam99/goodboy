@@ -4,7 +4,7 @@ import { DICTATION_TARGETS } from '../../../../../../shared/dictation/dictationT
 export const installVoiceDictate = (): void => {
   useAppStore.setState({
     voiceMic: 'listening',
-    voiceFloatId: null,
+    voicePeekId: null,
     voiceHeard: null,
     voicePlan: null,
     voiceDictation: {

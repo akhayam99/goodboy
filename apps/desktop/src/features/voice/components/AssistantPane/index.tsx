@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { DrawerFrame } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
-import { useToolScope } from '../../../../shared/hooks/useToolScope';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { PageGuideButton } from '../../../help/PageGuideButton';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import { useAssistantInput } from '../../hooks/useAssistantInput';
 import { useAssistantKeys } from '../../hooks/useAssistantKeys';
+import { useVoiceTurnIds } from '../../hooks/useVoiceTurnIds';
 import { openChoiceOf } from '../../openChoiceOf';
+import { placeLabelOf } from '../../placeLabelOf';
 import { AssistantEmpty } from './AssistantEmpty';
 import { AssistantInput } from './AssistantInput';
 import { AssistantThread } from './AssistantThread';
@@ -23,9 +24,9 @@ export const AssistantPane = ({ onClose }: Props) => {
   const input = useAssistantInput();
   const [isWatchesOpen, setWatchesOpen] = useState(false);
   const watchWorkspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
-  const scope = useToolScope({ sessionId: null });
+  const scope = useAppStore((state) => placeLabelOf({ state }));
   const plan = useAppStore((state) => state.voicePlan);
-  const hasTurns = useAppStore((state) => state.voiceTurnIds.length > 0);
+  const hasTurns = useVoiceTurnIds().length > 0;
   const isLive = useAppStore((state) => state.voiceMic === 'listening');
   const openChoiceTurnId = useAppStore((state) => {
     const id = state.voiceTurnIds[0];

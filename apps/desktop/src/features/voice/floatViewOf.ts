@@ -11,6 +11,7 @@ import type {
 } from '../../store/slices/voice/state';
 import { answerOfPlan } from './answerOfPlan';
 import { historyActionOf } from './historyActionOf';
+import { openChoiceOf } from './openChoiceOf';
 import { NOT_UNDERSTOOD } from './historyOutcomeOf';
 import { pillViewOf } from './pillViewOf';
 import { UNHEARD_LINE } from './unheardLine';
@@ -18,6 +19,7 @@ import { UNHEARD_LINE } from './unheardLine';
 export type FloatLineAction =
   | { readonly kind: 'none' }
   | { readonly kind: 'undo'; readonly entryId: string }
+  | { readonly kind: 'askAgain'; readonly entryId: string }
   | { readonly kind: 'retryEntry'; readonly entryId: string }
   | { readonly kind: 'retryStep'; readonly planId: string; readonly stepIndex: number };
 
@@ -41,6 +43,7 @@ export type FloatView =
     }
   | { readonly kind: 'unloaded'; readonly heardId: string; readonly said: string }
   | { readonly kind: 'plan'; readonly plan: Plan }
+  | { readonly kind: 'choice'; readonly turnId: string }
   | {
       readonly kind: 'answer';
       readonly plan: Plan;
@@ -111,6 +114,15 @@ export const floatViewOf = ({
   if (pill !== null || heard === null) {
     return pill ?? NONE;
   }
+  const latest = history[0];
+  if (
+    latest !== undefined &&
+    latest.id === heard.id &&
+    plan?.status !== 'needs' &&
+    openChoiceOf({ items: latest.items }) !== null
+  ) {
+    return { kind: 'choice', turnId: latest.id };
+  }
   if ((heard.verdict === 'unheard' || heard.verdict === 'failed') && plan?.status === 'needs') {
     return { kind: 'plan', plan };
   }
@@ -145,9 +157,16 @@ export const floatViewOf = ({
     return { kind: 'plan', plan };
   }
   if (plan.status === 'cancelled') {
-    return plan.steps.some((step) => step.reason === CONFIRM_EXPIRED)
-      ? { kind: 'line', tone: 'failed', text: CONFIRM_EXPIRED, action: NO_ACTION }
-      : NONE;
+    if (!plan.steps.some((step) => step.reason === CONFIRM_EXPIRED)) {
+      return NONE;
+    }
+    const hasEntry = history.some((entry) => entry.id === plan.id);
+    return {
+      kind: 'line',
+      tone: 'failed',
+      text: CONFIRM_EXPIRED,
+      action: hasEntry ? { kind: 'askAgain', entryId: plan.id } : NO_ACTION,
+    };
   }
   const found = plan.status === 'done' ? answerOfPlan({ plan }) : null;
   if (found !== null) {
