@@ -32,7 +32,7 @@
         },
         {
           "title": "Workspaces",
-          "text": "A window with no workspace open lists your workspaces with their folders, and New workspace opens the same form in place.",
+          "text": "Each workspace has one page in Places, with an Overview of its projects, pull requests, spend and rules, and tabs to change them.",
           "group": "Set up",
           "also": "Workspaces",
           "shown": true

@@ -37,6 +37,12 @@ Each step goes to the model that fits it, heavy for hard design and light for sm
 
 <img src="./docs/readme/readme-weight-dark.webp" width="100%" alt="Models by weight: heavy, standard and light, each with its Claude, Codex, Cursor and Gemini models">
 
+### One page per workspace
+
+The Workspace page holds a workspace's projects, rules and models in one place. It opens on the Overview: its repos, open pull requests, spend and rules at a glance. [Docs →](./docs/features/workspace.md#the-workspace-page)
+
+<img src="./docs/readme/readme-workspace-overview-dark.webp" width="100%" alt="The Harborline Workspace page on its Overview: four projects, Claude and Codex spend, four open pull requests, rules and accounts">
+
 ### One session, several repos
 
 A session mounts every repo its task needs, and each one gets its own branch and pull request. [Docs →](./docs/features/overview.md#projects)
