@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import {
   buildStorySession,
@@ -190,7 +190,7 @@ describe('closing a browser tab from the strip', () => {
     fireEvent(chip, new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 }));
 
     await waitFor(() => expect(callsOf({ command: 'browser_tab_close' })).toHaveLength(1));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await act(async () => undefined);
     expect(callsOf({ command: 'browser_tab_close' })).toHaveLength(1);
   });
 
