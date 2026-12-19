@@ -36,7 +36,7 @@ import { LevelBand } from '../../../../features/workflows/components/WorkflowRul
 import { ReplyLengthBand } from '../../../../features/workflows/components/WorkflowRulesPanel/ReplyLengthBand';
 import { SpendBand } from '../../../../features/workflows/components/WorkflowRulesPanel/SpendBand';
 import { EveryRunModels } from '../../../../features/workflows/components/EveryRun/EveryRunModels';
-import { RunsAdvancedBand } from '../../../../features/settings/workspaceFieldSurfaces';
+import { RunsAdvancedBand } from '../../../../features/settings/components/SettingsStudio/RunsAdvancedBand';
 import type { WorkspaceId } from '@goodboy/types';
 import { RulesRowFocus } from './RulesRowFocus';
 

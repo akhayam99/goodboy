@@ -28,7 +28,7 @@ import { LevelBand } from '../../../workflows/components/WorkflowRulesPanel/Leve
 import { ReplyLengthBand } from '../../../workflows/components/WorkflowRulesPanel/ReplyLengthBand';
 import { SpendBand } from '../../../workflows/components/WorkflowRulesPanel/SpendBand';
 import { EveryRunModels } from '../../../workflows/components/EveryRun/EveryRunModels';
-import { RunsAdvancedBand } from '../../workspaceFieldSurfaces';
+import { RunsAdvancedBand } from './RunsAdvancedBand';
 
 import type { WorkspaceId } from '@goodboy/types';
 
