@@ -318,7 +318,7 @@ describe('clear browser data', () => {
     expect(rows[rows.length - 1]?.textContent).toBe(EVERY_ROW);
     fireEvent.click(screen.getByRole('menuitem', { name: EVERY_ROW }));
     await screen.findByRole('group', { name: EVERY_ROW });
-    screen.getByText(/of every site in Harborline go\. Signs you out of all of them\./);
+    screen.getByText('Signs you out of every site in Harborline.');
     fireEvent.click(screen.getByRole('button', { name: EVERY_ROW }));
 
     await waitFor(() =>

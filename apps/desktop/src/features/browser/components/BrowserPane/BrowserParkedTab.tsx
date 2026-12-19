@@ -14,7 +14,7 @@ export const BrowserParkedTab = ({ tab, onWake }: Props) => (
     <EmptyState
       icon={Moon}
       title={`${hostOf({ url: tab.url })} · ${NAMES.browserClosed}`}
-      description="This page was closed. It reloads at its address when you open it."
+      description="It reloads at its address when you open it."
       action={
         <Button variant="secondary" size="sm" onClick={onWake}>
           {NAMES.openAgain}

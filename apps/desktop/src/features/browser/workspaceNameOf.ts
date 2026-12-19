@@ -1,5 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import type { AppState } from '../../store/types';
+import { sessionById } from '../../store/slices/sessions/sessionIndex';
+import { findById } from '../../shared/utils/findById';
 import { scopeWorkspaceOf } from '../../store/slices/browser/scopeWorkspaceOf';
 
 type Params = {
@@ -11,11 +13,9 @@ const FALLBACK = 'this workspace';
 
 export const workspaceNameOf = ({ state, sessionId }: Params): string => {
   const workspaceId =
-    scopeWorkspaceOf({ sessionId }) ??
-    state.sessions.find((session) => session.id === sessionId)?.workspaceId ??
-    null;
+    scopeWorkspaceOf({ sessionId }) ?? sessionById(state.sessions, sessionId)?.workspaceId ?? null;
   if (workspaceId === null) {
     return FALLBACK;
   }
-  return state.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? FALLBACK;
+  return findById(state.workspaces, workspaceId)?.name ?? FALLBACK;
 };

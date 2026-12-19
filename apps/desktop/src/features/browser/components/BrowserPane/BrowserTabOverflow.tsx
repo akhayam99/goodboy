@@ -28,7 +28,7 @@ const stateWordOf = ({ item }: PickParams): string | null => {
   return item.isAsleep ? 'asleep' : null;
 };
 
-const noteOf = ({ item }: PickParams): string | null => {
+const stateNoteOf = ({ item }: PickParams): string | null => {
   if (item.isClosed) {
     return CLOSED_NOTE;
   }
@@ -71,7 +71,7 @@ export const BrowserTabOverflow = ({ tabs }: Props) => {
       <ul className="flex flex-col gap-0.5 p-1">
         {tabs.map((item) => {
           const word = stateWordOf({ item });
-          const note = noteOf({ item });
+          const note = stateNoteOf({ item });
           return (
             <li key={item.tab.id}>
               <SelectableRow

@@ -24,6 +24,7 @@ export type ClearDataRows = {
   readonly everything: ClearDataRow;
 };
 
+const WIPE = 'Cookies, storage and cache go.';
 const LOSS = 'Open tabs close and reopen, so unsaved form text is lost.';
 
 export const clearDataRowOf = ({
@@ -40,7 +41,8 @@ export const clearDataRowOf = ({
     confirm: {
       role: 'danger',
       title: everythingLabel,
-      description: `Cookies, storage and cache of every site in ${workspace} go. Signs you out of all of them. ${LOSS}`,
+      description: `Signs you out of every site in ${workspace}.`,
+      notes: [WIPE, LOSS],
       confirmLabel: everythingLabel,
     },
   };
@@ -56,16 +58,18 @@ export const clearDataRowOf = ({
       confirm: {
         role: 'danger',
         title: siteLabel,
-        description: `Cookies, storage and cache of ${extraHosts.length === 0 ? 'this site' : 'these sites'} go. Other sites keep their data. ${LOSS}`,
+        description: 'Other sites keep their data.',
         confirmLabel: siteLabel,
-        ...(extraHosts.length === 0
-          ? {}
-          : {
-              notes: [
+        notes: [
+          WIPE,
+          ...(extraHosts.length === 0
+            ? []
+            : [
                 `${host}, this site`,
                 ...extraHosts.map((extra) => `${extra}, a sign-in this tab went through`),
-              ],
-            }),
+              ]),
+          LOSS,
+        ],
       },
     },
   };
