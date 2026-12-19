@@ -148,4 +148,66 @@ describe('the browser lend slice', () => {
     expect(outcome.kind).toBe('done');
     expect(store.getState().browserLends).toEqual({});
   });
+
+  it('keeps what an event said when an older load of the same session lands after a load of another', async () => {
+    const answers = new Map<string, (lends: ReadonlyArray<TabLend>) => void>();
+    stubStoryInvoke({
+      browser_tab_lends: ({ args }: { readonly args: { readonly sessionId: string } }) =>
+        new Promise<ReadonlyArray<TabLend>>((resolve) => {
+          answers.set(args.sessionId, resolve);
+        }),
+    });
+
+    const loadA = store.getState().loadBrowserLends({ sessionId: SESSION });
+    store
+      .getState()
+      .applyBrowserLendEvent({ event: eventOf({ state: 'ended', endReason: 'closed' }) });
+    const loadB = store.getState().loadBrowserLends({ sessionId: OTHER });
+    answers.get(SESSION)?.([lendOf({ tabId: 'live-1', sessionId: SESSION })]);
+    await loadA;
+    answers.get(OTHER)?.([]);
+    await loadB;
+
+    expect(store.getState().browserLends[SESSION]).toBeUndefined();
+  });
+
+  it('settles a take back as refused when a lent event arrives while it waits', async () => {
+    let refuse: () => void = () => undefined;
+    stubStoryInvoke({
+      browser_tab_take_back: () =>
+        new Promise<null>((_resolve, reject) => {
+          refuse = () => reject({ kind: 'refused', message: 'tab-gone' });
+        }),
+    });
+    store.getState().applyBrowserLendEvent({ event: eventOf({}) });
+
+    const pending = store.getState().takeBackBrowserTab({ tabId: 'live-1', sessionId: SESSION });
+    store.getState().applyBrowserLendEvent({
+      event: eventOf({ lastRead: { at: 5, what: 'page', role: 'scout' } }),
+    });
+    refuse();
+
+    const outcome = await pending;
+    expect(outcome.kind).toBe('refused');
+    expect(store.getState().browserLends[SESSION]?.['live-1']?.state).toBe('lent');
+  });
+
+  it('still settles a take back as stale when an ended event overtakes it', async () => {
+    let answer: () => void = () => undefined;
+    stubStoryInvoke({
+      browser_tab_take_back: () =>
+        new Promise<null>((resolve) => {
+          answer = () => resolve(null);
+        }),
+    });
+    store.getState().applyBrowserLendEvent({ event: eventOf({}) });
+
+    const pending = store.getState().takeBackBrowserTab({ tabId: 'live-1', sessionId: SESSION });
+    store
+      .getState()
+      .applyBrowserLendEvent({ event: eventOf({ state: 'ended', endReason: 'taken' }) });
+    answer();
+
+    expect((await pending).kind).toBe('stale');
+  });
 });

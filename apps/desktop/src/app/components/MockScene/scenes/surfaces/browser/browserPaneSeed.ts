@@ -1,4 +1,4 @@
-import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
+import { brandId, type AgentId, type ProjectId, type SessionId } from '@goodboy/types';
 import {
   browserToolsDockPref,
   type BrowserToolsSide,
@@ -626,6 +626,24 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
       state === 'loading'
         ? { 'mock-live-mock-browser-checkout': { url: tabs[0]?.url ?? '', startedAt: 1 } }
         : {},
+  });
+  useAppStore.setState((current) => {
+    const agents = current.sessionPhaseRuns[SESSION_ID] ?? [];
+    const first = agents[0];
+    if (first === undefined) {
+      return current;
+    }
+    const lead = {
+      ...first,
+      id: brandId<AgentId>({ value: 'mock-browser-lead' }),
+      kind: 'auto',
+      name: 'Lead',
+      parentAgentId: undefined,
+    };
+    return {
+      sessionPhaseRuns: { ...current.sessionPhaseRuns, [SESSION_ID]: [...agents, lead] },
+      loadPhaseRunsForSession: async () => undefined,
+    };
   });
   if (state === 'lend-ended') {
     useAppStore.setState({

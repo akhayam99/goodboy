@@ -266,10 +266,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
   });
   const lendGuard = buildLendGuard({
     audience: lendAudience,
-    tabs:
-      lendAudience === null || !isBridgeServing
-        ? []
-        : await readLentTabs({ state: get(), sessionId }),
+    tabs: lendAudience === null || !isBridgeServing ? [] : await readLentTabs({ get, sessionId }),
     isBridgeServing,
   });
   const profile = get().workspaces.find(

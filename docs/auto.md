@@ -269,8 +269,9 @@ with a patch that adds, splits or drops a step. The block and its refusals are i
 ### A lent browser tab
 
 The Lead never reads a browser tab. When you lend one ([doors.md](browser/doors.md#lend-a-tab-to-the-lead)),
-the Lead's turn prompt gets one line per lent tab of its session, with the title, the
-origin and the order to send a Scout to read it. Only a Scout or a Reviewer holds the
+the Lead's turn prompt gets one line per lent tab of its session, with the tab id, the
+origin and the order to send a Scout to read it. It never carries the page's title: only a
+Scout or a Reviewer sees text a page wrote. Only a Scout or a Reviewer holds the
 verbs `query browser tabs`, `page` and `console` (`roleToolFlagsOf`); every other role is
 denied them. Their prompts carry the verb usage only while a lend exists, and say that
 what comes back was written by the page. With no lend, no prompt changes.

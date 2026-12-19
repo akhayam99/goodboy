@@ -1,4 +1,5 @@
 import { browserLendFailureText } from '../../browser/browserLendFailureText';
+import { hasSessionLead } from '../../browser/hasSessionLead';
 import { isWebUrl } from '../../browser/isWebUrl';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
@@ -13,6 +14,7 @@ const NO_TAB = 'No browser tab is open.';
 const VISITING = 'Open the session of this tab to lend it.';
 const NOT_WEB = 'Only a web page can be lent.';
 const NOT_OPEN = "That tab isn't open.";
+const NO_LEAD = 'Start a Lead in this session to lend a tab.';
 const ALREADY = 'That tab is already lent to the Lead.';
 
 export const BROWSER_LEND: AnyVoiceCommand = commandFromStoreWrite<BrowserArg>({
@@ -39,6 +41,9 @@ export const BROWSER_LEND: AnyVoiceCommand = commandFromStoreWrite<BrowserArg>({
       }
       if (found.isVisiting) {
         return { reason: VISITING };
+      }
+      if (!hasSessionLead({ agents: state.sessionPhaseRuns[args.session] })) {
+        return { reason: NO_LEAD };
       }
       if (!isWebUrl({ url: found.shown.tab.url })) {
         return { reason: NOT_WEB };
@@ -69,6 +74,9 @@ export const BROWSER_LEND: AnyVoiceCommand = commandFromStoreWrite<BrowserArg>({
       const found = browserShownOf({ state, sessionId: args.session });
       if (found.isVisiting) {
         return { isOk: false, reason: VISITING };
+      }
+      if (!hasSessionLead({ agents: state.sessionPhaseRuns[args.session] })) {
+        return { isOk: false, reason: NO_LEAD };
       }
       const tab = found.tabs.find((candidate) => candidate.id === tabId);
       if (tab === undefined || !isWebUrl({ url: tab.url })) {

@@ -70,6 +70,7 @@ let lends: ReadonlyArray<TabLend>;
 let isBridgeOn: boolean;
 let refusal: string | null;
 let takeBackRefusal: string | null;
+let lendGate: Promise<void> | null;
 
 const rowOf = ({ id, sessionId, url, title }: RowParams): BrowserTab => ({
   id,
@@ -215,6 +216,7 @@ beforeEach(async () => {
   isBridgeOn = true;
   refusal = null;
   takeBackRefusal = null;
+  lendGate = null;
   installFakeResizeObserver();
   Object.defineProperty(window, '__TAURI_INTERNALS__', { configurable: true, value: {} });
   vi.mocked(listen).mockImplementation(async (event, handler) => {
@@ -236,7 +238,7 @@ beforeEach(async () => {
     ],
     currentSessionId: HOST_ID,
     sessionPhaseRuns: {
-      [HOST_ID]: [buildStoryAgent({ id: LEAD, sessionId: HOST_ID, name: 'Lead' })],
+      [HOST_ID]: [buildStoryAgent({ id: LEAD, sessionId: HOST_ID, name: 'Lead', kind: 'auto' })],
     },
     selectedAgentId: { [HOST_ID]: LEAD },
   });
@@ -262,7 +264,10 @@ beforeEach(async () => {
     query_bridge_serving: () => isBridgeOn,
     browser_tab_lends: ({ args }: LendArgs) =>
       lends.filter((lend) => lend.sessionId === args.sessionId),
-    browser_tab_lend: ({ args }: LendArgs) => {
+    browser_tab_lend: async ({ args }: LendArgs) => {
+      if (lendGate !== null) {
+        await lendGate;
+      }
       if (refusal !== null) {
         throw { kind: 'refused', message: refusal };
       }
@@ -354,6 +359,36 @@ describe('the page menu row', () => {
     );
     expect(store.getState().browserLends).toEqual({});
     expect(screen.queryByText(/The Lead can read this tab/)).toBeNull();
+  });
+
+  it('offers no row while the session has no Lead', async () => {
+    store.setState({ sessionPhaseRuns: { [HOST_ID]: [] } });
+    await renderPane();
+
+    const menu = await openMenu();
+
+    expect(within(menu).queryByRole('menuitem', { name: /Lend this tab/ })).toBeNull();
+  });
+
+  it('drops a refusal that arrives after the shown tab changed', async () => {
+    refusal = 'lend_unavailable';
+    let release: () => void = () => undefined;
+    lendGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await renderPane();
+
+    await lendFromMenu();
+    act(() => {
+      store.setState({ browserActiveTab: { [HOST_ID]: REPORT.id, [OWNER_ID]: PAYOUTS.id } });
+    });
+    await act(async () => {
+      release();
+      await Promise.resolve();
+    });
+
+    await waitFor(() => expect(callsOf({ command: 'browser_tab_lend' })).toHaveLength(1));
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('lends the tab of a row from its own menu, not the shown one', async () => {

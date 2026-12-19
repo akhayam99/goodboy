@@ -9,18 +9,25 @@ type TabParams = {
   readonly tabId: string;
 };
 
-const heardTabs = new Set<string>();
+type SinceParams = TabParams & {
+  readonly since: number;
+};
+
+const heardAt = new Map<string, number>();
+let clock = 0;
 
 export const browserLendWrites = {
   loads: createLatestOnly(),
   loadKey: ({ sessionId }: SessionParams) => `browser-lend-load:${sessionId}`,
   tabs: createLatestOnly(),
   tabKey: ({ tabId }: TabParams) => `browser-lend-tab:${tabId}`,
-  beginLoad: (): void => {
-    heardTabs.clear();
+  beginLoad: (): number => {
+    clock += 1;
+    return clock;
   },
   hear: ({ tabId }: TabParams): void => {
-    heardTabs.add(tabId);
+    clock += 1;
+    heardAt.set(tabId, clock);
   },
-  wasHeard: ({ tabId }: TabParams): boolean => heardTabs.has(tabId),
+  wasHeardSince: ({ tabId, since }: SinceParams): boolean => (heardAt.get(tabId) ?? 0) > since,
 };
