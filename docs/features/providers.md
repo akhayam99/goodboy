@@ -94,7 +94,7 @@ Pick a model with the reason next to it. The picker leads with **Auto** and what
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-light.webp" alt="The model picker open: Auto with what it resolves to now, then Provider icons, Model chips Haiku, Sonnet, Opus and Fable, Version 4.6, 5 and 5.5, and Effort from Low to Max">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-light.webp" alt="The model picker open over the Models settings page: Auto with what it resolves to now, Claude · Sonnet 5.5 · Medium, then the provider icons, the models Haiku, Sonnet, Opus and Fable, and Effort from Low to Max with Medium picked">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>
@@ -118,7 +118,7 @@ Set a monthly cap per provider and hear about it before you reach it. In **Spend
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-monthly-cap-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-monthly-cap-light.webp" alt="Impact, Spend, Claude: $151.72 spent in 30 days, then 89% of the limit with $151.72 spent this month, a $170.00 limit and $18.28 left, and the Monthly limit form with a $170 limit, a warning at 80%, and the note that Goodboy warns you and tries another provider">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-monthly-cap-light.webp" alt="Impact, Spend, Claude: $151.72 spent in 30 days, then Claude this month at 89% of the limit with Spent this month $151.72, Limit $170.00 and Left $18.28, the Monthly limit form with a $170 limit, Warn at 80 percent, Remove limit and Save limit, and the By model table with Sonnet 5, Opus 5 and Haiku 4.5">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>

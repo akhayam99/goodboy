@@ -4,9 +4,9 @@ export const TOUR_CAPTURES = {
   workspace: {
     name: 'workspace',
     width: 2848,
-    height: 2128,
+    height: 2200,
     alt: 'The session Stop retried webhooks posting a second credit with two projects mounted: payments-api with pull request #318 in review and #311 merged, and notify-relay with #57 running its checks',
-    crop: { x: 0, y: 0, w: 712, h: 532, bw: 712 },
+    crop: { x: 0, y: 0, w: 712, h: 550, bw: 712 },
   },
   team: {
     name: 'team',

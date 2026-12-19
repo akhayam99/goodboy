@@ -109,7 +109,7 @@
   },
   "features/overview-activity": {
     "version": "0.63.0",
-    "recipe": "--scene 'u26-central-log&brand=1' --scroll 'input[placeholder^=\"Search entries\"]' --window 1280x900 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'u26-central-log&brand=1' --window 1160x900 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/overview-session": {
     "version": "0.63.0",
@@ -189,7 +189,7 @@
   },
   "features/security-findings": {
     "version": "0.63.0",
-    "recipe": "--scene 'brand-security-findings&brand=1' --window 1280x680 --clip 500,398,760,250 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'brand-security-findings&brand=1' --window 1280x680 --clip 500,398,760,184 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/security-newer-data": {
     "version": "0.63.0",

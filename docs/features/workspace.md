@@ -40,7 +40,7 @@ The **+** on the card adds another workspace folder, or connects a new repo or f
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-several-projects-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-several-projects-light.webp" alt="A Harborline session on its Overview: the tiles Branches 2 of 8 merged, Spend $8.07 for 5 agents and Time 3.3h, the next step Review the changes with Continue, then In progress 6 lists ledger-core with four branches and notify-relay with two, each branch with its pull request state, and Merge in order">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-several-projects-light.webp" alt="A Harborline session on its Overview: HBL-391 Ledger reconciliation rewrite with $10.29 and 4h 24m agent time, the notice that fix/ledger-reconciliation-statement-backfill in ledger-core is closed with Reopen, Next with Open pull request for fix/ledger-reconciliation-audit-trail and Merge in order for 2 parts, then Projects with ledger-core and its branches, each with its pull request state">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>
@@ -51,7 +51,7 @@ Point agents at the right repo without naming it. Star a folder and give it a on
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-starred-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-starred-light.webp" alt="The Projects page of the Harborline workspace settings: Starred 2 with ledger-core and payments-api, each with a one-line description and the base branch main, Other folders 2 with notify-relay and runbooks, and a note about a session folder left on disk with Review in Storage">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-starred-light.webp" alt="The Projects page of the Harborline workspace settings: the Workspace name and Terminal folder, Starred 2 with ledger-core and payments-api, each with a one line description and the base branch main, Other projects 2 with notify-relay and runbooks, an Add project button and Disconnect workspace with Disconnect">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>
@@ -76,7 +76,7 @@ The branch menu opens from the dots on the row, a right click or ⇧F10, and hol
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-worktrees-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-worktrees-light.webp" alt="A session on its Overview with In progress 4: ledger-core with three branches (fix/ledger-reconciliation-idempotent-postings with pull request #418, ...ledgerbook-writes with #421 and ...statement-backfill with no pull request) and notify-relay with ...webhook-rate-limit-backoff #96, then Merged 2 with ...rounding-drift #412, and at the top the notice that fix/ledger-reconciliation-statement-backfill in ledger-core is closed and its files are still on disk, with a Reopen button">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-worktrees-light.webp" alt="A session on its Overview: the notice that hl/payout-hold-warning in notify-relay is closed and its files are still on disk, with Reopen, Next with Open pull request for hl/settlement-rounding in ledger-core, then Projects with payments-api (hl/dedupe-load-test with no pull request, hl/fix-duplicate-credit with PR #318 open) and ledger-core (hl/reconcile-settlement-export, draft PR #90), each project with Worktrees and New branch">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>

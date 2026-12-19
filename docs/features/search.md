@@ -71,7 +71,7 @@ Press **⌘K**, or click **Search or run** in the top bar, to act on what you're
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-command-palette-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-command-palette-light.webp" alt="Search or run on the agent Resolve review on payments-api#318: Next offers Answer open questions, For this agent lists Show its changes, Message this agent, Rename, Change model and Copy name, and For this session follows with Open comments and Start a run, with the Commands and Search switch at the top right">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-command-palette-light.webp" alt="Search or run on the agent Resolve review on payments-api#318: Next offers Answer open questions, marked Needs you, and Open a pull request for hl/fix-retry-storm, and For this agent lists Open in Changes, Message this agent, Rename and Change model, with the Commands and Search switch at the top right">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>

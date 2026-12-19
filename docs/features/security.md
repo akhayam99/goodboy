@@ -58,7 +58,7 @@ A failed export or import goes to the log with **Retry**. A file that moved says
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-export-import-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-export-import-light.webp" alt="Settings › App › Backup › Export: checkboxes for Workspaces, Projects, Folder paths (off), Your profile, Workflows you made, Workflows the orchestrator wrote (off), Saved scripts, Permission rules, Limits, Linked integrations and App preferences, a Never included box listing API keys and tokens, sign-ins, sessions, artifacts, worktree folders, usage history and notifications, and the Export button">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-export-import-light.webp" alt="Settings › Backup and reset, Export: checkboxes for Workspaces, Projects, Folder paths (off), About you, Workflows you made, Workflows the orchestrator wrote (off), Saved scripts, Permission rules, Limits, Linked integrations and App preferences, a collapsed Never included row, the Export button, and below it Import a backup with Choose file">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>
@@ -69,7 +69,7 @@ Goodboy copies your data before an update changes it. It makes a full copy and k
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-backup-notice-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-backup-notice-light.webp" alt="The changelog entry for Goodboy 0.40.0, 3 new, 5 improved and 2 fixed, Changes your data, with the notice: This version updates your data in one direction. To go back to 0.39, restore the backup Goodboy made before updating">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-backup-notice-light.webp" alt="The changelog entry for Goodboy 0.40.0 with its intro sentence about a new frame with places on the left, tools on the right and your sessions one key away, and the notice This version changes your data: To go back to 0.39, restore the backup">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>

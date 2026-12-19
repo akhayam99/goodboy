@@ -1,4 +1,4 @@
-export const HEAL = `
+const HEAL = `
 (async () => {
   const { useAppStore } = await import('/src/store/index.ts');
   const { refreshWorktreeStatuses } = await import('/src/store/runtime/worktreeStatuses/cache.ts');

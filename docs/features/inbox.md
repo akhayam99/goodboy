@@ -43,7 +43,7 @@ Click a row or press **Enter** to open it in the pane on the right, and move wit
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-list-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-list-light.webp" alt="The Tasks page with the For you and All switch, the search box, the Filters button and Group: Source, listing 10 items from Linear, GitHub, Jira, Sentry and Slack, with Linear issue CAS-231 open on the right with Start session, Link to a session and its conversation">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-list-light.webp" alt="The Tasks page with the For you and All switch, the search box, the filter button and Group by Source, listing 10 items from Linear, GitHub, Jira, Sentry and Slack, with Linear issue CAS-231 open on the right with Start, Link to a session and its conversation">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>
@@ -54,7 +54,7 @@ Paste `HBL-412`, `#318` or a link in the search box and open the issue, even whe
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-lookup-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-lookup-light.webp" alt="The Tasks search box holding HBL-412, with the Linear issue Retried webhooks post a second credit listed under Not in Tasks above the Starred, Linear and Slack groups, and its details open on the right with Start session and its conversation">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-lookup-light.webp" alt="The Tasks search box holding HBL-412, with the Linear issue Retried webhooks post a second credit listed under Found by search above the Starred, Linear and Slack groups, and its details open on the right with Start, Link to a session and its conversation">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>
@@ -77,7 +77,7 @@ Read Sentry errors with stack trace, breadcrumbs and tags inside Goodboy, and fi
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-sentry-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-sentry-light.webp" alt="Tasks grouped by source, with 7 Sentry errors of mixed severity above 6 Linear issues, and DuplicateChargeError: charge already captured for order open on the right, showing status Unresolved, culprit settle_batch, 42 events, 9 users, Start session and a 2 frame stack trace">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-sentry-light.webp" alt="Tasks grouped by source with 7 Sentry errors, and DuplicateChargeError: charge already captured for order open on the right, showing status Unresolved, culprit settle_batch, 42 events, 9 users, Start and a 2 frame stack trace">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>

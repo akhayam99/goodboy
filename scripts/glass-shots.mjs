@@ -31,7 +31,7 @@ const SHOTS = [
     scene: 'hero-desk',
     window: { width: 1500, height: 900 },
     scale: 4,
-    after: scrollToText({ text: 'Projects' }),
+    after: pinBelowTop({ selector: 'section[aria-label="Projects"]', topPx: 157 }),
     region: sheetRegion({ indexes: [0] }),
     site: 'workspace',
     readme: 'readme-workspace-dark.webp',
