@@ -33,8 +33,7 @@ const rowLineOf = ({ evalCase, observed, grade }: LoopRow): string => {
     ...observed.steps.map((step) => step.commandId),
   ];
   const head = `${grade.isPass ? 'pass' : 'FAIL'}${grade.isWrongAction ? ' WRONG ACTION' : ''} ${evalCase.id}`;
-  const appMs = observed.totalMs - sumOf({ values: observed.roundMs });
-  const facts = `rounds ${observed.roundMs.length} [${observed.roundMs.join(' ')} ms] app ${appMs} ms prompt [${observed.promptChars.join(' ')} chars] tools ${tools.length === 0 ? 'none' : tools.join(', ')} outcome ${observed.outcome}`;
+  const facts = `rounds ${observed.roundMs.length} [${observed.roundMs.join(' ')} ms] app ${observed.appMs} ms prompt [${observed.promptChars.join(' ')} chars] tools ${tools.length === 0 ? 'none' : tools.join(', ')} outcome ${observed.outcome}`;
   const timing = observed.timings.map(
     (round) => `${round.startMs}/${round.firstByteMs}/${round.totalMs}`,
   );
@@ -53,7 +52,7 @@ export const loopReportOf = ({ rows }: Params): ReadonlyArray<string> => {
   const wrong = rows.filter((row) => row.grade.isWrongAction).length;
   const rate = rows.length === 0 ? 'n/a' : `${((100 * passed) / rows.length).toFixed(1)}%`;
   const average = rows.length === 0 ? 0 : sumOf({ values: rounds }) / rows.length;
-  const apps = rows.map((row) => row.observed.totalMs - sumOf({ values: row.observed.roundMs }));
+  const apps = rows.map((row) => row.observed.appMs);
   const prompts = rows.flatMap((row) => row.observed.promptChars);
   const promptAverage = prompts.length === 0 ? 0 : sumOf({ values: prompts }) / prompts.length;
   return [

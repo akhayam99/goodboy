@@ -9844,6 +9844,74 @@
       "risk": "confirm"
     },
     {
+      "id": "para-mount.createPullRequest-mix",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "crea la PR di questo branch",
+      "plan": [
+        {
+          "cmd": "mount.createPullRequest",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.createPullRequest-en2",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "open a pull request for this branch",
+      "plan": [
+        {
+          "cmd": "mount.createPullRequest",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.createPullRequest-it2",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fai la pull request del branch",
+      "plan": [
+        {
+          "cmd": "mount.createPullRequest",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-port.openInBrowser-en2",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "show port 3000 in the browser",
+      "plan": [
+        {
+          "cmd": "port.openInBrowser",
+          "args": {
+            "port": {
+              "spoken": "port 3000"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
       "id": "para-mount.createPullRequest-en",
       "lang": "en",
       "on": "session:S2",

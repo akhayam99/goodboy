@@ -8,6 +8,7 @@ import { failureReasonsOf } from '../failureReasonsOf';
 import { observedOutcomeOf } from '../observedOutcomeOf';
 import type { EvalCase } from '../voiceEvalTypes';
 import { caseWorldOf } from './caseWorldOf';
+import { modelBusyMsOf, type ModelSpan } from './modelBusyMsOf';
 import { evalFixture, sessionOfOn } from './evalWorld';
 
 type Params = {
@@ -47,6 +48,7 @@ export const runLoopCase = async ({
   model,
 }: Params): Promise<LoopObserved> => {
   const roundMs: Array<number> = [];
+  const spans: Array<ModelSpan> = [];
   const startMs: Array<number> = [];
   const timings: Array<RoundTiming> = [];
   const promptChars: Array<number> = [];
@@ -62,9 +64,11 @@ export const runLoopCase = async ({
         userMessage: args.userMessage,
       });
       roundMs.push(Date.now() - started);
+      spans.push({ from: started, to: Date.now() });
       return { text, error: null };
     } catch (error) {
       roundMs.push(Date.now() - started);
+      spans.push({ from: started, to: Date.now() });
       return { text: '', error: String(error) };
     }
   };
@@ -155,7 +159,9 @@ export const runLoopCase = async ({
   } catch (thrown) {
     error = String(thrown);
   }
-  const totalMs = Date.now() - startedAt;
+  const endedAt = Date.now();
+  const totalMs = endedAt - startedAt;
+  const appMs = totalMs - modelBusyMsOf({ spans, from: startedAt, to: endedAt });
   const state = store.getState();
   const items = state.voiceLoop?.items ?? [];
   const plan = state.voicePlan;
@@ -175,6 +181,7 @@ export const runLoopCase = async ({
     timings,
     promptChars,
     totalMs,
+    appMs,
     reasons: failureReasonsOf({ plan, items }),
     error,
   };

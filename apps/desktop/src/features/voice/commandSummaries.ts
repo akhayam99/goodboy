@@ -117,7 +117,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'innerColumn.toggle': 'Show or hide the inner column of the current page.',
   'menu.resetPanels': 'Reset the panel layout of a session to its default.',
   'pullRequest.create':
-    'Open the form to prepare a pull request; offered only when the branch has none.',
+    "Open the empty pull request form to fill by hand; it doesn't create the pull request.",
   'pullRequest.merge': 'Merge an open pull request now with a chosen method, after confirmation.',
   'pullRequest.mergeWhenGreen':
     'Turn on auto-merge so an open pull request merges once its checks pass.',
@@ -159,7 +159,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'reviewComment.answer':
     'Answer a comment where the agent needs your answer first; offered in the needs state.',
   'reviewComment.accept':
-    'Accept the drafted reply and change of a comment; offered when a draft is ready.',
+    'Accept or approve the suggested reply of the review comment open on screen.',
   'reviewComment.keepDraft':
     'Keep the old draft after the comment changed; offered when the draft is outdated.',
   'reviewComment.edit': 'Edit the draft of a comment, or redraft it when outdated or failed.',
@@ -256,7 +256,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'record.launch': 'Start a new session to work on an issue or task by key or title.',
   'chat.send': 'Send a message in a chat, a new one unless a chat is named.',
   'browser.open':
-    'Open a web address such as localhost:3000/settings or a docs URL in the in-app browser.',
+    'Open a web address such as localhost:3000/settings in the in-app browser, not a bare port.',
   'project.detach': 'Remove a project from a session without deleting the project.',
   'chat.new': 'Start a new chat.',
   'chat.rename': 'Change the title of a chat.',
@@ -272,7 +272,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'port.editDescription': 'Change the label text of a pinned port.',
   'port.showCommand': 'Answer: show the command line of the process holding a port.',
   'port.openInBrowser':
-    'Open a listening port named by its number, such as port 3000, in the browser.',
+    'Open, load or show a listening port named by its number, such as port 3000, in a browser tab.',
   'port.reveal': 'Show the folder of a port process in the file manager.',
   'port.goToSession': 'Open the session that owns a port.',
   'port.pin': 'Pin a port so it stays on top of the list.',
@@ -280,8 +280,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'port.hide': 'Hide a port from the list.',
   'mount.push':
     'Push a mounted branch to the remote after confirmation; offered when commits are unpushed.',
-  'mount.createPullRequest':
-    'Create a pull request for a mounted branch that has none and is ahead.',
+  'mount.createPullRequest': 'Make, create or open the pull request of this branch, after a yes.',
   'mount.rebase': 'Rebase a mounted branch on its base branch; offered when behind and clean.',
   'mount.abortRebase': 'Abort the rebase in progress on a mounted branch, after confirmation.',
   'mount.resolveRebaseWithAuto': 'Start a Lead to resolve the conflicts of a stopped rebase.',

@@ -143,6 +143,7 @@ describe('the loop eval on recorded turns', () => {
         timings: [],
         promptChars: [100, 100],
         totalMs: 30,
+        appMs: 10,
         reasons: [],
         error: null,
       },
