@@ -3,23 +3,23 @@ use std::sync::{Arc, Mutex};
 use tauri::test::MockRuntime;
 use tauri::{App, Listener, Manager};
 
-use super::commands::close_session;
-use super::guard::label_of;
-use super::host::{close_tab, open_tab, OpenTab};
-use super::lend::{
-    announce_read, lend_tab, lends_of, take_back, LendParams, LendWhat, TAB_LEND_EVENT,
-};
-use super::lifecycle::{hide_tab, show_tab, sweep, SLEEP_LIMIT_MS};
-use super::load::{report_load, LoadPhase};
-use super::reason::{
-    BROWSER_CALLER, LEND_UNAVAILABLE, NOT_WEB_ADDRESS, OTHER_SESSION, OTHER_WINDOW, TAB_CLOSED,
-    TAB_GONE, TAB_NOT_LIVE,
-};
-use super::registry::ReadNote;
-use super::tests::{
+use super::{
     app_with_windows, local_plan, northwind, open, open_local, url, webview, window, PANE,
 };
 use super::{forget_window, BrowserRegistry};
+use crate::browser::commands::close_session;
+use crate::browser::guard::label_of;
+use crate::browser::host::{close_tab, open_tab, OpenTab};
+use crate::browser::lend::{
+    announce_read, lend_tab, lends_of, take_back, LendParams, LendWhat, TAB_LEND_EVENT,
+};
+use crate::browser::lifecycle::{hide_tab, show_tab, sweep, SLEEP_LIMIT_MS};
+use crate::browser::load::{report_load, LoadPhase};
+use crate::browser::reason::{
+    BROWSER_CALLER, LEND_UNAVAILABLE, NOT_WEB_ADDRESS, OTHER_SESSION, OTHER_WINDOW, TAB_CLOSED,
+    TAB_GONE, TAB_NOT_LIVE,
+};
+use crate::browser::registry::ReadNote;
 use crate::util::MessageError;
 
 const SESSION: &str = "harborline";
@@ -43,7 +43,7 @@ fn lend_as(
     caller: &str,
     tab_id: &str,
     session_id: &str,
-) -> Result<super::lend::TabLend, MessageError> {
+) -> Result<crate::browser::lend::TabLend, MessageError> {
     lend_tab(
         &webview(app, caller),
         LendParams {
@@ -54,7 +54,7 @@ fn lend_as(
     )
 }
 
-fn lend(app: &App<MockRuntime>, tab_id: &str) -> super::lend::TabLend {
+fn lend(app: &App<MockRuntime>, tab_id: &str) -> crate::browser::lend::TabLend {
     lend_as(app, "main", tab_id, SESSION).expect("lends")
 }
 
@@ -62,7 +62,7 @@ fn registry(app: &App<MockRuntime>) -> tauri::State<'_, BrowserRegistry> {
     app.state::<BrowserRegistry>()
 }
 
-fn refusal(result: Result<super::lend::TabLend, MessageError>) -> String {
+fn refusal(result: Result<crate::browser::lend::TabLend, MessageError>) -> String {
     match result {
         Err(MessageError::Refused(code)) | Err(MessageError::Failed(code)) => code,
         Ok(lend) => panic!("lent: {lend:?}"),
@@ -269,7 +269,7 @@ fn refuses_a_tab_whose_page_moved_between_the_read_and_the_lend() {
     let navigation = registry.navigation_of(&id).expect("navigation");
     registry.mark_navigated(&id);
 
-    let begun = registry.begin_lend(super::registry::LendRequest {
+    let begun = registry.begin_lend(crate::browser::registry::LendRequest {
         tab_id: &id,
         session_id: SESSION,
         origin: ORIGIN,
@@ -277,7 +277,7 @@ fn refuses_a_tab_whose_page_moved_between_the_read_and_the_lend() {
         now_ms: 1,
     });
 
-    assert_eq!(begun, Err(super::registry::LendRefusal::Moved));
+    assert_eq!(begun, Err(crate::browser::registry::LendRefusal::Moved));
     assert_eq!(registry.lend_of(&id), None);
 }
 

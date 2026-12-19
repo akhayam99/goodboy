@@ -68,6 +68,4 @@ where
 }
 
 #[cfg(test)]
-mod lend_tests;
-#[cfg(test)]
 mod tests;
