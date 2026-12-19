@@ -172,7 +172,7 @@ to default`), after the `N folders use their own` chip of a workspace row
 Restore defaults and Copy from share one inline flow:
 
 1. The page menu (⋯) of This Mac pages that own settings offers `Restore defaults`
-   and `Copy from…`; the Workspace page header (`WorkspaceActions`) has `Restore all
+   and `Copy from…`; the Rules tab header of the Workspace page (`WorkspaceActions`) has `Restore all
 pages` and `Copy all pages…`, which open the flow under the page title.
 2. The flow opens under the title as a band, never a popover: pick the workspace,
    then a preview grouped by page with a checkbox per page and the from and to

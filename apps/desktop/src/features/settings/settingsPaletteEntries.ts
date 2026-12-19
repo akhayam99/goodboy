@@ -60,7 +60,7 @@ const flowEntry = ({ flow, label, icon, openWorkspace }: FlowEntryParams): Palet
   group: 'action',
   icon,
   tag: 'Settings',
-  run: () => openWorkspace({ section: 'projects', flow }),
+  run: () => openWorkspace({ section: 'initiative', flow }),
 });
 
 export const SETTING_ROW_KEY_PREFIX = 'setting:row:';

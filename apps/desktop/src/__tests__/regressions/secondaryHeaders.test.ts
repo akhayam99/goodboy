@@ -19,7 +19,7 @@ const SECONDARY_PAGE_FILES: ReadonlyArray<string> = [
 
 const TRANSIENT_FLOW_SUBHEADER: Readonly<Record<string, RegExp>> = {
   'app/components/WorkspacePage/index.tsx':
-    /subheader=\{\s*flow === null \? undefined : \(\s*<WorkspaceSettingsFlow\b/,
+    /subheader=\{\s*flow === null \|\| current !== 'rules' \? undefined : \(\s*<WorkspaceSettingsFlow\b/,
 };
 
 const META_LITERAL = /\bmeta=\{?\s*([`"'])((?:\\.|(?!\1).)*)\1/g;

@@ -58,10 +58,14 @@ export const WorkspacePage = ({ workspace, tab, section, row, flow, onClose }: P
           scroll="body"
           title={<WorkspaceHeading workspace={workspace} />}
           guide={<PageGuideButton />}
-          actions={<WorkspaceActions workspaceId={workspace.id} onOpenFlow={changeFlow} />}
-          tabs={<WorkspaceTabs value={current} onChange={selectTab} />}
+          actions={
+            current === 'rules' ? (
+              <WorkspaceActions workspaceId={workspace.id} onOpenFlow={changeFlow} />
+            ) : undefined
+          }
+          tabs={<WorkspaceTabs workspaceId={workspace.id} value={current} onChange={selectTab} />}
           subheader={
-            flow === null ? undefined : (
+            flow === null || current !== 'rules' ? undefined : (
               <WorkspaceSettingsFlow
                 key={flow}
                 workspaceId={workspace.id}

@@ -152,8 +152,8 @@ describe('command palette settings entries', () => {
     flows.forEach((entry) => entry.run());
 
     expect(opened).toEqual([
-      { section: 'projects', flow: 'copy' },
-      { section: 'projects', flow: 'restore' },
+      { section: 'initiative', flow: 'copy' },
+      { section: 'initiative', flow: 'restore' },
     ]);
   });
 

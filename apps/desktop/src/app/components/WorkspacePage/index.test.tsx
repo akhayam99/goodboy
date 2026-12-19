@@ -20,9 +20,10 @@ vi.mock('../../../shared/lib/repo', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
 import { brandId, type WorkspaceId } from '@goodboy/types';
+import { aProject } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   buildStoryWorkspace,
@@ -129,8 +130,8 @@ describe('the Workspace page', () => {
     });
   });
 
-  it('opens the restore flow from the header and keeps it in the address', async () => {
-    open({ tab: 'projects' });
+  it('opens the restore flow from the Rules header and keeps it in the address', async () => {
+    open({ tab: 'rules' });
     render(<Harness />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Restore all pages' }, WAIT));
@@ -138,14 +139,14 @@ describe('the Workspace page', () => {
     expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'workspace', flow: 'restore' });
   });
 
-  it('opens the copy flow from the header once another workspace exists', async () => {
+  it('opens the copy flow from the Rules header once another workspace exists', async () => {
     const other = buildStoryWorkspace({
       id: brandId<WorkspaceId>({ value: 'workspace-northwind' }),
       name: 'Northwind',
       slug: 'northwind',
     });
     useAppStore.setState({ workspaces: [workspace, other] });
-    open({ tab: 'projects' });
+    open({ tab: 'rules' });
     render(<Harness />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Copy all pages…' }, WAIT));
@@ -154,12 +155,60 @@ describe('the Workspace page', () => {
   });
 
   it('turns Copy all pages off while there is no other workspace', async () => {
-    open({ tab: 'projects' });
+    open({ tab: 'rules' });
     render(<Harness />);
 
     const copy = await screen.findByRole('button', { name: 'Copy all pages…' }, WAIT);
 
     expect(copy.hasAttribute('disabled')).toBe(true);
+  });
+
+  it.each(['projects', 'models'] as const)(
+    'has no restore or copy buttons on the %s tab',
+    async (tab) => {
+      open({ tab });
+      render(<Harness />);
+
+      await screen.findByRole('tablist', { name: 'Workspace sections' }, WAIT);
+      expect(screen.queryByRole('button', { name: 'Restore all pages' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Copy all pages…' })).toBeNull();
+    },
+  );
+
+  it('puts the open findings count on the Rules tab and none when there are none', async () => {
+    open({ tab: 'projects' });
+    render(<Harness />);
+    const rules = await screen.findByRole('tab', { name: /^Rules/ }, WAIT);
+    expect(rules.textContent).toBe('Rules');
+
+    act(() => {
+      useAppStore.setState({
+        openSecurityFindings: { [WORKSPACE_ID]: [{}, {}, {}] } as never,
+      });
+    });
+
+    expect((await screen.findByRole('tab', { name: /^Rules/ }, WAIT)).textContent).toContain('3');
+    expect(screen.getByRole('tab', { name: /^Projects/ }).textContent).toBe('Projects');
+  });
+
+  it('puts the missing folders count on the Projects tab and none when there are none', async () => {
+    const missing = aProject({ workspaceId: WORKSPACE_ID });
+    open({ tab: 'rules' });
+    render(<Harness />);
+    const projects = await screen.findByRole('tab', { name: /^Projects/ }, WAIT);
+    expect(projects.textContent).toBe('Projects');
+
+    act(() => {
+      useAppStore.setState({
+        projects: [...useAppStore.getState().projects, missing],
+        projectGitStatus: { [missing.id]: { state: 'missing' } } as never,
+      });
+    });
+
+    expect((await screen.findByRole('tab', { name: /^Projects/ }, WAIT)).textContent).toContain(
+      '1',
+    );
+    expect(screen.getByRole('tab', { name: /^Rules/ }).textContent).toBe('Rules');
   });
 
   it('falls back to Projects for a tab it does not know', async () => {
