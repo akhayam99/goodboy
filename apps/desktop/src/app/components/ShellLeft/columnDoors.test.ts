@@ -23,18 +23,20 @@ describe('the column doors', () => {
     expect(CONCEPT_ICONS.board).not.toBe(CONCEPT_ICONS.stageRunning);
   });
 
-  it('lists the five places in rail order, with no Home, Workflows, Impact, tool or Ports door', () => {
+  it('lists the six places in rail order, with no Home, Workflows, Impact, tool or Ports door', () => {
     expect(COLUMN_DOORS.map((entry) => entry.label)).toEqual([
       'Board',
       'Tasks',
       'Chat',
       'Calendar',
+      'Workspace',
       'Accounts',
     ]);
   });
 
   it('puts every day first, then set up', () => {
     expect(COLUMN_DOORS.map((entry) => entry.group)).toEqual([
+      'daily',
       'daily',
       'daily',
       'daily',
@@ -72,6 +74,7 @@ describe('the column doors', () => {
       openWorkflows: vi.fn(),
       openNewChat: vi.fn(),
       openCalendar: vi.fn(),
+      openWorkspacePage: vi.fn(),
       openConnections: vi.fn(),
       openImpact: vi.fn(),
       openSettings: vi.fn(),
@@ -81,6 +84,37 @@ describe('the column doors', () => {
 
     expect(actions.openCalendar).toHaveBeenCalledOnce();
     expect(actions.openConnections).not.toHaveBeenCalled();
+  });
+
+  it('puts Workspace after Calendar in the daily group with no shortcut of its own', () => {
+    const ids = COLUMN_DOORS.map((entry) => entry.id);
+    const door = COLUMN_DOORS.find((entry) => entry.id === 'workspacePage');
+
+    expect(ids.indexOf('workspacePage')).toBe(ids.indexOf('calendar') + 1);
+    expect(door?.icon).toBe(CONCEPT_ICONS.workspace);
+    expect(door?.group).toBe('daily');
+    expect(door?.shortcutId).toBeUndefined();
+  });
+
+  it('opens the Workspace door through its own action', () => {
+    const actions = {
+      openHome: vi.fn(),
+      openBoard: vi.fn(),
+      openInbox: vi.fn(),
+      openChat: vi.fn(),
+      openWorkflows: vi.fn(),
+      openNewChat: vi.fn(),
+      openCalendar: vi.fn(),
+      openWorkspacePage: vi.fn(),
+      openConnections: vi.fn(),
+      openImpact: vi.fn(),
+      openSettings: vi.fn(),
+      openChangelog: vi.fn(),
+    };
+    openColumnDoor({ id: 'workspacePage', actions });
+
+    expect(actions.openWorkspacePage).toHaveBeenCalledOnce();
+    expect(actions.openCalendar).not.toHaveBeenCalled();
   });
 
   it('draws no Voice door, so the page opens from the palette only', () => {
@@ -97,12 +131,13 @@ describe('the column doors', () => {
     expect(door?.shortcutId).toBe('place.8');
   });
 
-  it('gives each door the place chord of its position in the rail, none for Voice', () => {
+  it('gives each door the place chord of its position in the rail, none for Workspace', () => {
     expect(COLUMN_DOORS.map((door) => door.shortcutId)).toEqual([
       'place.2',
       'place.3',
       'place.4',
       'place.5',
+      undefined,
       'place.8',
     ]);
   });

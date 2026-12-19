@@ -134,6 +134,7 @@ const GO_ROWS: &[Row] = &[
     command("menu.workflows", "Workflows", None),
     command("menu.chat", "Chat", None),
     command("menu.calendar", "Calendar", None),
+    command("menu.workspace", "Workspace", None),
     command("menu.voice", "Voice", None),
     command("menu.connections", "Accounts", None),
     command("menu.impact", "Impact", None),

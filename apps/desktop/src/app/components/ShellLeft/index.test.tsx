@@ -64,6 +64,7 @@ const actionsOf = (): ColumnActions => ({
   openNewChat: vi.fn(),
   openConnections: vi.fn(),
   openCalendar: vi.fn(),
+  openWorkspacePage: vi.fn(),
   openImpact: vi.fn(),
   openSettings: vi.fn(),
   openChangelog: vi.fn(),
@@ -149,6 +150,7 @@ describe('the sidebar', () => {
       'Tasks',
       'Chat',
       'Calendar',
+      'Workspace',
       'Accounts',
       'Settings',
       'Set name',
@@ -180,6 +182,7 @@ describe('the sidebar', () => {
       ['Tasks', 'openInbox'],
       ['Chat', 'openChat'],
       ['Calendar', 'openCalendar'],
+      ['Workspace', 'openWorkspacePage'],
       ['Accounts', 'openConnections'],
     ];
 
