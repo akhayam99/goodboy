@@ -38,14 +38,6 @@ export type VoiceContext = {
   readonly turns: ReadonlyArray<VoiceContextTurn>;
 };
 
-export type VoicePromptInput = {
-  readonly catalog: ReadonlyArray<VoiceCatalogEntry>;
-  readonly screen: VoiceScreen;
-  readonly utterance: string;
-  readonly language: string | null;
-  readonly context?: VoiceContext;
-};
-
 export type VoiceStepRef = `step${number}`;
 
 export type VoicePlanArg =
@@ -58,18 +50,6 @@ export type VoicePlanArg =
 export type VoiceArgCheck =
   | { readonly kind: 'ok'; readonly value: VoicePlanArg }
   | { readonly kind: 'invalid'; readonly error: string };
-
-export type VoicePlanStep = {
-  readonly command: string;
-  readonly args: { readonly [name: string]: VoicePlanArg };
-};
-
-export type VoiceAnswer =
-  | { readonly kind: 'plan'; readonly steps: ReadonlyArray<VoicePlanStep> }
-  | { readonly kind: 'clarify'; readonly question: string }
-  | { readonly kind: 'notUnderstood' };
-
-export type VoiceParsed = VoiceAnswer | { readonly kind: 'invalid'; readonly error: string };
 
 export type VoicePrompt = {
   readonly systemPrompt: string;

@@ -11,7 +11,6 @@ import { nextStepOf } from './nextStepOf';
 import { prReadOf, type PullRequestRead } from './prReadOf';
 import { pullRequestReadOf } from './pullRequestReadOf';
 import { statusHeadlineOf } from './statusHeadlineOf';
-import { trackerRefreshOf } from './trackerRefreshOf';
 import type { WorkLink } from './workLinksOf';
 
 type Params = {
@@ -93,9 +92,5 @@ export const linkedWorkAnswerOf = ({ state, link, now }: Params): Answer => {
       prNumber: sessionRead?.number ?? null,
     }),
     asOf: times.length === 0 ? null : Math.min(...times),
-    refresh: trackerRefreshOf({
-      state,
-      sessionIds: sessionRead === null || session === null ? [] : [session.id],
-    }),
   });
 };

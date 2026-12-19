@@ -42,6 +42,5 @@ export const sessionStatusAnswerOf = ({ state, session, now }: Params): Answer =
       prNumber: pr?.number ?? null,
     }),
     asOf: pr?.fetchedAt ?? null,
-    refresh: pr === null ? null : { workspaceId: null, sessionIds: [session.id] },
   });
 };

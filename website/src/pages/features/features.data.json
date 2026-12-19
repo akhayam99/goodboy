@@ -582,7 +582,7 @@
         },
         {
           "title": "Ask a question",
-          "text": "Ask what your open tasks are or whether the open PR is green, and get the answer in one short card.",
+          "text": "Ask what your open tasks are or whether the open PR is green, and get the answer in one short line.",
           "group": "Voice control",
           "also": "ask a question"
         },

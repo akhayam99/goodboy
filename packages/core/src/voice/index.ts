@@ -1,13 +1,10 @@
-export { askVoiceCoordinator } from './askVoiceCoordinator';
 export { askVoiceTurn } from './askVoiceTurn';
 export { buildVoiceTurn } from './buildVoiceTurn';
 export { parseVoiceTurn } from './parseVoiceTurn';
 export { VOICE_LOOP_LIMITS } from './voiceLoopLimits';
-export { buildVoicePrompt } from './buildVoicePrompt';
 export { foldVoiceSummary } from './foldVoiceSummary';
 export { VOICE_SUMMARY_MAX } from './voiceSummaryMax';
 export { looksLikeId } from './looksLikeId';
-export { parseVoiceAnswer } from './parseVoiceAnswer';
 export { CONVERSATION_TOOLS } from './tools/conversationTools';
 export { createHandleTable } from './tools/handleTable';
 export { isHandle } from './tools/isHandle';
@@ -25,7 +22,6 @@ export type {
 export type { HandleEntry, HandleTable } from './tools/handleTable';
 export type { VoiceTool, VoiceToolAccess, VoiceToolRegistry } from './tools/voiceTool';
 export type {
-  VoiceAnswer,
   VoiceArgShape,
   VoiceCatalogArg,
   VoiceCatalogEntry,
@@ -35,8 +31,6 @@ export type {
   VoiceContextFocus,
   VoiceContextTurn,
   VoicePlanArg,
-  VoicePlanStep,
   VoicePrompt,
-  VoicePromptInput,
   VoiceScreen,
 } from './voiceTypes';

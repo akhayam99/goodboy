@@ -20,12 +20,9 @@ import {
   openStorySqlite,
   resetStoryStore,
   storySqlite,
-  voiceTestKit,
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../../store/storyHarness';
-import type { Plan } from '../../commands/plan';
-import { PlanStepItem } from './VoicePage/PlanStepItem';
 import { TalkingAbout } from './TalkingAbout';
 
 const NORTHWIND = brandId<WorkspaceId>({ value: 'ws-northwind' });
@@ -94,52 +91,5 @@ describe('what the voice is talking about', () => {
     render(<TalkingAbout />);
 
     expect(document.querySelector('[data-voice-topic]')).toBeNull();
-  });
-
-  it('marks a step whose target came from earlier in the conversation', () => {
-    const kit = voiceTestKit({ store });
-    const plan: Plan = {
-      id: 'plan-open',
-      utterance: 'aprila',
-      language: 'it',
-      source: 'voice',
-      status: 'done',
-      screen: { sessionId: null },
-      steps: [
-        {
-          index: 0,
-          commandId: 'test.navigate',
-          raw: { sessionId: { spoken: 'it' } },
-          status: 'done',
-          describe: 'Open New appointments card',
-          resolved: { sessionId: CARD.id },
-          picked: {},
-          pending: null,
-          isConfirmed: false,
-          outcome: { isOk: true, touched: [] },
-          reason: null,
-          undoId: null,
-          inverse: null,
-          seen: null,
-          fromEarlier: ['sessionId'],
-        },
-      ],
-    };
-    const [step] = plan.steps;
-    if (step === undefined) {
-      throw new Error('no step');
-    }
-
-    render(
-      <PlanStepItem
-        plan={plan}
-        step={step}
-        ports={kit.ports}
-        isSpoken={false}
-        shouldTakeFocus={false}
-      />,
-    );
-
-    screen.getByText('Open New appointments card (from earlier)');
   });
 });

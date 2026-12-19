@@ -270,7 +270,7 @@ handle for the whole phrase. A do tool takes `{ "handle": "s1" }` for an object
 arg, next to `{ "spoken": ... }` and `{ "from": ... }`. The resolver maps it
 through `ResolveRequest.handles` to the id or pull request ref the table holds,
 and fails the step on a handle that is unknown, of another kind than the arg,
-or given to a text arg. `parseVoiceAnswer` still rejects anything that looks
+or given to a text arg. `parseVoiceTurn` still rejects anything that looks
 like an id (`looksLikeId`), and a handle must match the short handle shape.
 
 ## Loop

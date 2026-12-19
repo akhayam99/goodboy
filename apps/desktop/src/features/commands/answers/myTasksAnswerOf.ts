@@ -7,7 +7,6 @@ import { formatAge } from '../../../shared/utils/time/formatAge';
 import type { Answer, AnswerFact } from '../answer';
 import { answerOf } from './answerOf';
 import { boardLanesOf } from './boardLanesOf';
-import { trackerRefreshOf } from './trackerRefreshOf';
 import { trackerTasksOf, type DatedItem } from './trackerTasksOf';
 import { unreadTrackerFactsOf } from './unreadTrackerFactsOf';
 
@@ -74,7 +73,6 @@ export const myTasksAnswerOf = ({ state, now }: Params): Answer => {
       ],
       target: { kind: 'place', place: 'board' },
       items: boardItems.map(({ item }) => item),
-      refresh: trackerRefreshOf({ state }),
     });
   }
   const total = open.length + tracker.count;
@@ -88,6 +86,5 @@ export const myTasksAnswerOf = ({ state, now }: Params): Answer => {
       .sort((a, b) => b.activityAt - a.activityAt)
       .map(({ item }) => item),
     asOf: tracker.asOf,
-    refresh: trackerRefreshOf({ state }),
   });
 };

@@ -11,7 +11,6 @@ import { openSessionsOf } from './openSessionsOf';
 import { trackerAsOfOf } from './trackerAsOfOf';
 import { trackerItemsOf } from './trackerItemsOf';
 import { trackerItemTargetOf } from './trackerItemTargetOf';
-import { trackerRefreshOf } from './trackerRefreshOf';
 import { unreadTrackerFactsOf } from './unreadTrackerFactsOf';
 
 type Params = {
@@ -45,11 +44,10 @@ export const needsMeAnswerOf = ({ state, now }: Params): Answer => {
     .filter(({ record }) => isReviewAsk({ record }))
     .sort((a, b) => Date.parse(b.record.updatedAt) - Date.parse(a.record.updatedAt));
   const asOf = trackerAsOfOf({ state });
-  const refresh = trackerRefreshOf({ state });
   const unread = unreadTrackerFactsOf({ state });
   const total = needs.moveCount + reviews.length;
   if (total === 0) {
-    return answerOf({ headline: 'Nothing needs you right now', now, facts: unread, asOf, refresh });
+    return answerOf({ headline: 'Nothing needs you right now', now, facts: unread, asOf });
   }
   const many = countNoun({ count: total, one: 'thing' });
   return answerOf({
@@ -81,6 +79,5 @@ export const needsMeAnswerOf = ({ state, now }: Params): Answer => {
       })),
     ],
     asOf,
-    refresh,
   });
 };

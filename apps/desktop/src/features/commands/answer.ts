@@ -1,4 +1,4 @@
-import type { CalendarRange, SessionId, WorkspaceId } from '@goodboy/types';
+import type { SessionId } from '@goodboy/types';
 import type { PageDestinationId } from '../../shared/navigation/destinations';
 import type { TouchedId } from './stepOutcome';
 
@@ -19,19 +19,11 @@ export type AnswerItem = {
   readonly target: AnswerTarget;
 };
 
-export type AnswerRefresh = {
-  readonly workspaceId: WorkspaceId | null;
-  readonly sessionIds: ReadonlyArray<SessionId>;
-  readonly calendar?: CalendarRange;
-  readonly isOfferedNow?: boolean;
-};
-
 export type Answer = {
   readonly headline: string;
   readonly facts: ReadonlyArray<AnswerFact>;
   readonly target: AnswerTarget | null;
   readonly items: ReadonlyArray<AnswerItem>;
   readonly asOf: number;
-  readonly refresh: AnswerRefresh | null;
   readonly about?: ReadonlyArray<TouchedId>;
 };

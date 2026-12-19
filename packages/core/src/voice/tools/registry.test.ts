@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { parseVoiceAnswer } from '../parseVoiceAnswer';
 import { validateArg } from '../validateArg';
 import { createHandleTable } from './handleTable';
 import { isHandle } from './isHandle';
@@ -95,19 +94,6 @@ describe('voice handles', () => {
 });
 
 describe('handle args in a plan', () => {
-  const catalog = [{ id: 'session.open', args: DO_TOOL.args, description: '' }];
-
-  it('accepts a handle for an object arg', () => {
-    const parsed = parseVoiceAnswer({
-      text: '{"steps":[{"command":"session.open","args":{"session":{"handle":"s1"}}}]}',
-      catalog,
-    });
-    expect(parsed).toEqual({
-      kind: 'plan',
-      steps: [{ command: 'session.open', args: { session: { handle: 's1' } } }],
-    });
-  });
-
   it('still rejects a raw id in place of a handle or words', () => {
     const idLike = '3f2a9c10-1b2c-4d3e-8f00-aaaaaaaaaaaa';
     expect(

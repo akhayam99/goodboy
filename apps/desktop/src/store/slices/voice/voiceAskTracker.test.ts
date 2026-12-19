@@ -33,7 +33,6 @@ import {
 import type { InboxProvider, InboxRecord } from '../../../features/inbox/types';
 import { githubPrRecordOf } from '../../../test/storyHarness/githubPrRecordOf';
 import { linearTaskOf } from '../../../test/storyHarness/linearTaskOf';
-import { TRACKER_REFRESH_TIMEOUT_MS } from '../taskArrivals/refreshTrackerItems';
 
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;
@@ -158,7 +157,6 @@ describe('my open tasks with the tracker loaded', () => {
       'Export payouts to Cascadia',
     ]);
     expect(answer?.items[0]?.target).toEqual({ kind: 'place', place: 'inbox' });
-    expect(answer?.refresh).toEqual({ workspaceId: fx.workspace.id, sessionIds: [] });
   });
 
   it('says how old a source is only when the sources were read at different times', async () => {
@@ -229,7 +227,6 @@ describe('what needs me with pull requests to review', () => {
     expect(review?.label).toBe('Review Batch notify-relay retries');
     expect(answer?.items.some((item) => item.key === 'github:pr:62')).toBe(false);
     expect(answer?.items.some((item) => item.key === 'github:pr:57')).toBe(false);
-    expect(answer?.refresh?.workspaceId).toBe(fx.workspace.id);
   });
 });
 
@@ -261,7 +258,6 @@ describe('the status of a tracker task and its pull request', () => {
     expect(factOf({ answer, label: 'Pull request' })).toBe('#57 · Open, checks failing');
     expect(factOf({ answer, label: 'Next' })).toBe('Fix the failing checks');
     expect(factOf({ answer, label: 'Last activity' })).not.toBeNull();
-    expect(answer?.refresh?.workspaceId).toBe(fx.workspace.id);
   });
 
   it('gives the same card for the typed owner phrase without the coordinator', async () => {
@@ -313,7 +309,6 @@ describe('the status of a tracker task and its pull request', () => {
     expect(factOf({ answer, label: 'Linear' })).toBe('NW-47 · In Progress');
     expect(factOf({ answer, label: 'Pull request' })).toMatch(/^#318 · Open, /);
     expect(answer?.headline.startsWith('Stop double credit on webhook retry is ')).toBe(true);
-    expect(answer?.refresh).toEqual({ workspaceId: fx.workspace.id, sessionIds: [fx.s2.id] });
   });
 
   it('says to merge an approved green PR, and to close the task once merged', async () => {
@@ -354,56 +349,6 @@ describe('is my open PR green', () => {
 
     const answer = answerNow();
     expect(answer?.headline).toBe('No: checks failing on Show the new appointments card');
-    expect(answer?.refresh?.workspaceId).toBe(fx.workspace.id);
-  });
-});
-
-describe('refreshing an answer read from the tracker', () => {
-  const askTasks = async () => {
-    seed({ provider: 'linear', records: OPEN_TASKS, fetchedAt: Date.now() - 10 * MINUTE });
-    const ports = portsOf();
-    await say({ text: 'what are my open tasks', ports });
-    return ports;
-  };
-
-  it('asks the tracker feed again and replaces the answer once it is back', async () => {
-    const ports = await askTasks();
-    const retryTaskFeed = vi.fn(() =>
-      seed({ provider: 'linear', records: OPEN_TASKS.slice(1), fetchedAt: Date.now() + 1 }),
-    );
-    store.setState({ retryTaskFeed });
-
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(retryTaskFeed).toHaveBeenCalledWith({ workspaceId: fx.workspace.id });
-    expect(factOf({ answer: answerNow(), label: 'Linear' })).toBe('1');
-    expect(store.getState().voiceAnswerRefresh).toBeNull();
-  });
-
-  it('keeps the old answer and shows the error when the feed never answers, then a retry works', async () => {
-    const ports = await askTasks();
-    const before = answerNow();
-    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] });
-    store.setState({ retryTaskFeed: vi.fn() });
-
-    const pending = store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-    await vi.advanceTimersByTimeAsync(TRACKER_REFRESH_TIMEOUT_MS + 1_000);
-    await pending;
-
-    expect(answerNow()).toBe(before);
-    expect(store.getState().voiceAnswerRefresh?.error).toBe(
-      "Couldn't refresh: Tasks did not answer",
-    );
-
-    store.setState({
-      retryTaskFeed: vi.fn(() =>
-        seed({ provider: 'linear', records: OPEN_TASKS.slice(1), fetchedAt: Date.now() + 1 }),
-      ),
-    });
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(factOf({ answer: answerNow(), label: 'Linear' })).toBe('1');
-    expect(store.getState().voiceAnswerRefresh).toBeNull();
   });
 });
 
@@ -419,7 +364,7 @@ const githubBindingOf = (): IntegrationBinding => ({
 });
 
 describe('a connected tracker that was not read yet', () => {
-  it('says it was not read yet and its Refresh reads it, with Home never shown', async () => {
+  it('says it was not read yet', async () => {
     store.setState({
       workspaceIntegrations: { [fx.workspace.id]: [githubBindingOf()] },
     });
@@ -429,50 +374,5 @@ describe('a connected tracker that was not read yet', () => {
 
     const before = answerNow();
     expect(factOf({ answer: before, label: 'GitHub' })).toBe('Not read yet');
-    expect(before?.refresh).toEqual({ workspaceId: fx.workspace.id, sessionIds: [] });
-
-    const review = githubPrRecordOf({
-      number: 61,
-      title: 'Batch notify-relay retries',
-      headBranch: 'nw/batch-retries',
-      updatedAt: '2026-12-15T12:00:00.000Z',
-      role: 'review-requested',
-    });
-    const retryTaskFeed = vi.fn(() =>
-      seed({ provider: 'github', records: [review], fetchedAt: Date.now() + 1 }),
-    );
-    store.setState({ retryTaskFeed });
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(retryTaskFeed).toHaveBeenCalledWith({ workspaceId: fx.workspace.id });
-    expect(factOf({ answer: answerNow(), label: 'Reviews for you' })).toBe('1');
-    expect(factOf({ answer: answerNow(), label: 'GitHub' })).toBeNull();
-    expect(store.getState().voiceAnswerRefresh).toBeNull();
-  });
-
-  it('names the tracker that failed instead of waiting for it', async () => {
-    seed({ provider: 'linear', records: OPEN_TASKS, fetchedAt: Date.now() - 10 * MINUTE });
-    seed({ provider: 'github', records: [appointmentsPr], fetchedAt: Date.now() - 10 * MINUTE });
-    const ports = portsOf();
-    await say({ text: 'what are my open tasks', ports });
-    const before = answerNow();
-    const retryTaskFeed = vi.fn(() => {
-      store.setState({ taskFeedLoading: { [fx.workspace.id]: true } });
-      setTimeout(() => {
-        seed({ provider: 'linear', records: OPEN_TASKS, fetchedAt: Date.now() + 1 });
-        store.setState({
-          taskFeedLoading: { [fx.workspace.id]: false },
-          taskFeedFailed: { [fx.workspace.id]: ['github'] },
-        });
-      }, 0);
-    });
-    store.setState({ retryTaskFeed });
-
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(answerNow()).toBe(before);
-    expect(store.getState().voiceAnswerRefresh?.error).toBe(
-      "Couldn't refresh: GitHub did not answer",
-    );
   });
 });

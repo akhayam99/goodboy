@@ -59,7 +59,6 @@ const shapeOf = ({ variant }: VariantParams): Shape => {
           target: { kind: 'place', place: 'board' },
         })),
         asOf: now,
-        refresh: null,
       },
     };
   }
@@ -78,7 +77,6 @@ const shapeOf = ({ variant }: VariantParams): Shape => {
         target,
         items: [],
         asOf: now,
-        refresh: null,
       },
     };
   }
@@ -100,7 +98,6 @@ const shapeOf = ({ variant }: VariantParams): Shape => {
       target: prTarget,
       items: [],
       asOf: isStale ? now - 12 * MINUTE : now,
-      refresh: sessionId === null ? null : { workspaceId: null, sessionIds: [sessionId] },
     },
   };
 };

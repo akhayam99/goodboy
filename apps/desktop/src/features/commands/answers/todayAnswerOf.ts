@@ -1,9 +1,7 @@
-import type { CalendarDay } from '../../../store/slices/calendar/state';
 import type { AppStore } from '../../../store/store';
 import { countNoun } from '../../../shared/utils/countNoun';
 import { formatClock } from '../../../shared/utils/time/formatClock';
-import type { CalendarRange } from '@goodboy/types';
-import type { Answer, AnswerRefresh, AnswerTarget } from '../answer';
+import type { Answer, AnswerTarget } from '../answer';
 import { answerOf } from './answerOf';
 
 type Params = {
@@ -21,28 +19,6 @@ type Day = {
   readonly from: number;
   readonly to: number;
 };
-
-type RefreshParams = {
-  readonly state: AppStore;
-  readonly shown: CalendarDay | null;
-  readonly day: Day;
-  readonly isTodayKnown: boolean;
-};
-
-const coveringOf = ({ shown, day }: Pick<RefreshParams, 'shown' | 'day'>): CalendarRange =>
-  shown === null
-    ? { from: day.from, to: day.to }
-    : { from: Math.min(shown.range.from, day.from), to: Math.max(shown.range.to, day.to) };
-
-const refreshOf = ({ state, shown, day, isTodayKnown }: RefreshParams): AnswerRefresh | null =>
-  state.calendarSources.length === 0
-    ? null
-    : {
-        workspaceId: null,
-        sessionIds: [],
-        calendar: coveringOf({ shown, day }),
-        ...(isTodayKnown ? {} : { isOfferedNow: true }),
-      };
 
 const todayRangeOf = ({ now }: DayParams): Day => {
   const date = new Date(now);
@@ -75,7 +51,6 @@ export const todayAnswerOf = ({ state, now }: Params): Answer => {
       { label: 'Due today', value: due.length === 0 ? 'Nothing' : String(due.length) },
       ...(isTodayKnown ? [] : [{ label: 'Calendar', value: 'Not read yet' }]),
     ],
-    refresh: refreshOf({ state, shown, day, isTodayKnown }),
     target: CALENDAR,
     items: [
       ...events.map((event, index) => ({

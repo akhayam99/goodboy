@@ -57,12 +57,6 @@ export type VoiceDictation = {
   readonly pendingWords: number;
 };
 
-export type VoiceAnswerRefresh = {
-  readonly key: string;
-  readonly isRunning: boolean;
-  readonly error: string | null;
-};
-
 export type VoiceConfirmWait = {
   readonly planId: string;
   readonly stepIndex: number;
@@ -83,7 +77,6 @@ export type VoiceState = {
   readonly voiceLevel: number;
   readonly voicePeekId: string | null;
   readonly voiceDraft: string;
-  readonly voiceAnswerRefresh: VoiceAnswerRefresh | null;
   readonly voiceThread: VoiceThreadRecord | null;
   readonly voiceTopics: ReadonlyArray<VoiceThreadRecord>;
   readonly voiceConfirmWait: VoiceConfirmWait | null;
@@ -103,7 +96,6 @@ export const voiceInitialState: VoiceState = {
   voiceLevel: 0,
   voicePeekId: null,
   voiceDraft: '',
-  voiceAnswerRefresh: null,
   voiceThread: null,
   voiceTopics: [],
   voiceConfirmWait: null,

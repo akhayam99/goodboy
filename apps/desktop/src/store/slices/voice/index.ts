@@ -13,7 +13,6 @@ import { createLanguageActions } from './languageActions';
 import { loadVoiceTurns } from './loadVoiceTurns';
 import { pickCandidate } from './pickCandidate';
 import { pickTurnChoice } from './pickTurnChoice';
-import { refreshAnswer } from './refreshAnswer';
 import { createPlanPorts } from './planPorts';
 import { retryHistoryEntry } from './retryHistoryEntry';
 import { renewConfirmWait } from './renewConfirmWait';
@@ -47,7 +46,6 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     pickCandidate: pickCandidate({ set, get, planPorts }),
     pickTurnChoice: pickTurnChoice({ set, get }),
     retryStep: retryStep({ set, get, planPorts }),
-    refreshAnswer: refreshAnswer({ set, get, latest }),
     undoHistoryEntry: undoHistoryEntry({ set, get }),
     runControl: runControl({ set, get }),
     expireConfirm: expireConfirm({ get }),

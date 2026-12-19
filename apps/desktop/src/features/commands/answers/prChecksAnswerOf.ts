@@ -2,7 +2,7 @@ import type { SessionId } from '@goodboy/types';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { AppStore } from '../../../store/store';
 import { countNoun } from '../../../shared/utils/countNoun';
-import type { Answer, AnswerRefresh, AnswerTarget } from '../answer';
+import type { Answer, AnswerTarget } from '../answer';
 import { pullRequestSessionOf } from '../map/pullRequestSessionOf';
 import type { PullRequestRef } from '../resolvedArgs';
 import { answerOf } from './answerOf';
@@ -15,7 +15,6 @@ import { trackerAsOfOf } from './trackerAsOfOf';
 import { trackerItemsOf, type TrackerItem } from './trackerItemsOf';
 import { trackerItemTargetOf } from './trackerItemTargetOf';
 import { trackerPrValueOf } from './trackerPrValueOf';
-import { trackerRefreshOf } from './trackerRefreshOf';
 import { workLinksOf } from './workLinksOf';
 
 type Params = {
@@ -32,7 +31,6 @@ type Open = {
   readonly target: AnswerTarget;
   readonly sessionId: SessionId | null;
   readonly item: TrackerItem | null;
-  readonly refresh: AnswerRefresh | null;
 };
 
 type OneParams = {
@@ -62,7 +60,6 @@ const oneAnswerOf = ({ state, open, now }: OneParams): Answer =>
     facts: open.read.facts,
     target: open.target,
     asOf: open.read.fetchedAt,
-    refresh: open.refresh,
     about: linkedAboutOf({
       state,
       task: null,
@@ -94,7 +91,6 @@ const myTrackerPullRequestsOf = ({ state }: Pick<Params, 'state'>): ReadonlyArra
         target: trackerItemTargetOf({ record: pullRequest.record }),
         sessionId: null,
         item: pullRequest,
-        refresh: trackerRefreshOf({ state }),
       },
     ];
   });
@@ -134,7 +130,6 @@ const sessionAnswerOf = ({ state, sessionId, now }: SessionParams): Answer => {
           target: { kind: 'pullRequest', sessionId },
           sessionId,
           item: null,
-          refresh: { workspaceId: null, sessionIds: [sessionId] },
         },
         now,
       });
@@ -162,7 +157,6 @@ const namedAnswerOf = ({ state, pullRequest, now }: NamedParams): Answer => {
       target: trackerItemTargetOf({ record: item.record }),
       sessionId: null,
       item,
-      refresh: trackerRefreshOf({ state }),
     },
     now,
   });
@@ -188,7 +182,6 @@ export const prChecksAnswerOf = ({ state, sessionId, pullRequest = null, now }: 
               target: { kind: 'pullRequest', sessionId: session.id },
               sessionId: session.id,
               item: null,
-              refresh: { workspaceId: null, sessionIds: [session.id] },
             },
           ]
         : [];
@@ -204,7 +197,6 @@ export const prChecksAnswerOf = ({ state, sessionId, pullRequest = null, now }: 
       headline: 'No open pull requests',
       now,
       asOf: trackerAsOfOf({ state }),
-      refresh: trackerRefreshOf({ state }),
     });
   }
   const count = countNoun({ count: open.length, one: 'open pull request' });
@@ -218,9 +210,5 @@ export const prChecksAnswerOf = ({ state, sessionId, pullRequest = null, now }: 
       target: item.target,
     })),
     asOf: Math.min(...open.map((item) => item.read.fetchedAt ?? now)),
-    refresh: trackerRefreshOf({
-      state,
-      sessionIds: open.flatMap((item) => (item.sessionId === null ? [] : [item.sessionId])),
-    }),
   });
 };

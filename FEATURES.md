@@ -327,8 +327,8 @@ Say or type what you want done, check the steps, confirm and undo.
 - **The Voice page**: Open Voice from Search or run (⌘K), where it reads Goodboy like the page title, or from the Go menu.
 - **Hold to talk**: Hold ⌥ Space anywhere in the app.
 - **Dictate into a field**: Put the cursor in a text field and hold ⌥ Space.
-- **Ask a question**: Ask Goodboy about your work and it answers in one short card.
-- **Confirm and undo**: What I understood lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
+- **Ask a question**: Ask Goodboy about your work and it answers in one short line.
+- **Confirm and undo**: Each step is a row with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
 - **Goodboy in the dock**: Goodboy is the last tool in the dock rail.
 
 [More on voice control](docs/features/voice.md)
