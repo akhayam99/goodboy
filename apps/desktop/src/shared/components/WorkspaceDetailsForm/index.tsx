@@ -85,6 +85,7 @@ export const WorkspaceDetailsForm = ({ workspaceId }: Props) => {
     >
       <DetailsSection
         label="Name"
+        anchor="workspace-name"
         htmlFor={NAME_ID}
         help="Shown in the title bar and the workspace switcher."
       >
