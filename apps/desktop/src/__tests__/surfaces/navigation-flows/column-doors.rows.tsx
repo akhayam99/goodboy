@@ -259,7 +259,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     name: 'palette: Go to Voice',
     covers: ['studio:voice', 'palette:Goodboy'],
     door: 'palette',
-    open: () => openPalette(/^Goodboy$/, 'voice'),
+    open: () => openPalette(/^Goodboy$/, 'goodboy'),
     lands: () => studio('Goodboy'),
   },
   {

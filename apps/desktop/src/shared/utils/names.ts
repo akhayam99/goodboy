@@ -254,7 +254,6 @@ export const NAMES = {
   speechLanguage: 'Speech language',
   openSystemSettings: 'Open System Settings',
   voicePhraseTypeOnly: 'Type what you want done',
-  stopVoicePlan: 'Stop the steps not started yet',
   undoVoiceCommand: 'Undo this voice command',
   retryVoiceCommand: 'Retry this voice command',
   retryVoiceStep: 'Retry this step',

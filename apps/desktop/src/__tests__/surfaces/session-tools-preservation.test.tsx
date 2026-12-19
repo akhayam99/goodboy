@@ -122,7 +122,7 @@ describe('session tools rows stay reachable', () => {
     expect(mounts.map((mount) => mount.worktreePath)).toContain(tab?.cwd);
   });
 
-  it('the tools column holds the four tools, no Explore or Agents button', async () => {
+  it('the tools column holds the four session tools and Goodboy, no Explore or Agents button', async () => {
     const sessionId = seedSessionWithMounts({ useAppStore });
     await mountSession({ sessionId });
 
@@ -135,6 +135,7 @@ describe('session tools rows stay reachable', () => {
       'pane-toggle-browser',
       'pane-toggle-monitoring',
       'pane-toggle-ask',
+      'pane-toggle-assistant',
     ]);
     for (const name of ['Explore', 'Agents']) {
       expect(within(tools()).queryByRole('button', { name })).toBeNull();
