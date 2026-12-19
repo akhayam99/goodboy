@@ -17,6 +17,7 @@ type ValueParams = {
 
 type Params = {
   readonly invoke: (params: InvokeParams) => Promise<unknown>;
+  readonly isStateful?: boolean;
 };
 
 type StartCall = {
@@ -55,8 +56,9 @@ const resultTextOf = ({ stdout }: Pick<SummarizeResult, 'stdout'>): string => {
   return stdout;
 };
 
-export const warmVoiceHandlersOf = ({ invoke }: Params): InvokeHandlers => {
+export const warmVoiceHandlersOf = ({ invoke, isStateful = false }: Params): InvokeHandlers => {
   const systemPrompts = new Map<string, string>();
+  const transcripts = new Map<string, string>();
   let count = 0;
   return {
     voice_warm_start: ({ args }: StartCall) => {
@@ -66,13 +68,19 @@ export const warmVoiceHandlersOf = ({ invoke }: Params): InvokeHandlers => {
       return { processId };
     },
     voice_warm_ask: async ({ args }: AskCall) => {
+      const userMessageOf = ({ args: call }: AskCall): string => {
+        const before = transcripts.get(call.processId);
+        return isStateful && before !== undefined
+          ? `${before}\n\n${call.userMessage}`
+          : call.userMessage;
+      };
       const raw = await invoke({
         command: 'summarize_session',
         args: {
           args: {
             providerId: 'anthropic',
             systemPrompt: systemPrompts.get(args.processId) ?? '',
-            userMessage: args.userMessage,
+            userMessage: userMessageOf({ args }),
           },
         },
       });
@@ -81,6 +89,10 @@ export const warmVoiceHandlersOf = ({ invoke }: Params): InvokeHandlers => {
         return { outcome: 'closed', text: '', isError: false, firstByteMs: 0, totalMs: 0 };
       }
       const isError = (result.exitCode ?? 0) !== 0;
+      transcripts.set(
+        args.processId,
+        `${userMessageOf({ args })}\n\nYour answer: ${resultTextOf({ stdout: result.stdout })}`,
+      );
       return {
         outcome: 'answered',
         text: isError ? result.stderr : resultTextOf({ stdout: result.stdout }),

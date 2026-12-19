@@ -278,8 +278,42 @@ like an id (`looksLikeId`), and a handle must match the short handle shape.
 A phrase the fast lane cannot place runs a loop of rounds in
 `store/slices/voice/runVoiceLoop.ts`. One phrase gets at most 4 rounds and 8
 tool calls (`VOICE_LOOP_LIMITS`). A round is one model call through the
-`voice_coordinator` task, `runHelperTask` with `isPinned` and `runAuxOneShot`,
-so one provider answers the whole phrase.
+`voice_coordinator` task, `runHelperTask` with `isPinned`, so one provider
+answers the whole phrase.
+
+### How a round reaches the model
+
+`voiceModelComplete` asks a `VoicePhrase` (`warm/createVoicePhrase.ts`) first
+and falls back to `runAuxOneShot`. Only providers whose CLI streams input are
+warm (`isWarmable`: claude today). Every other provider runs one-shot.
+
+- **One warm process per phrase.** Rust (`voice_warm.rs`) owns a child started
+  with `--input-format stream-json --output-format stream-json --verbose` and
+  the lean flags of `warm_voice_args`: `--strict-mcp-config`,
+  `--no-session-persistence`, `--disable-slash-commands`, `--tools ""`. The
+  commands are `voice_warm_start`, `voice_warm_ask` (one user line, waits for
+  the `result` line inside the budget), `voice_warm_close` and
+  `voice_warm_cancel` (by `runId`, which Stop sends next to `summarize_cancel`).
+  The one-shot side jobs carry the same lean flags.
+- **Round 1 sends the whole prompt, later rounds the delta.** `buildVoiceTurn`
+  returns `followUp` when given `sentResults`: the round line and the results
+  the model has not seen. The process keeps the earlier rounds. The retry after
+  an invalid answer appends its reason to the follow up.
+- **A spare hides the start.** `createWarmPool` keeps at most one spare process,
+  keyed by provider, model, effort and system prompt (`voiceSystemPromptOf`
+  needs no do tool, so it is known before a phrase). `useVoiceSpare` starts it
+  at mount and on a model change, `useVoiceControl` on the hold, and a phrase
+  that ends closes its process and asks for the next spare. The spare closes
+  after 10 idle minutes, on a model change and when voice unmounts. A phrase
+  never sees the context of an earlier one.
+- **A dead or silent process falls back.** No `result` inside
+  `WARM_ROUND_BUDGET_MS`, an exit or a failed start closes the process, logs a
+  warning and runs that round and the rest of the phrase one-shot with the whole
+  prompt. A provider error in a `result` line is not a fallback: it is the
+  error of the round, like the one-shot exit code.
+- **Timing.** The eval report prints `start/first/total` per round. Tests:
+  `warm/createVoicePhrase.test.ts`, `warm/createWarmPool.test.ts`,
+  `voiceLoop.warm.test.ts` and the `voice_warm` unit tests in Rust.
 
 `buildVoiceTurn` writes the round prompt. Its size does not grow with the
 thread: the topic summary, the last 6 turns, the focus refs, the screen, the

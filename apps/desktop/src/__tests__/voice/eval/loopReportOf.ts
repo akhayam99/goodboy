@@ -35,11 +35,15 @@ const rowLineOf = ({ evalCase, observed, grade }: LoopRow): string => {
   const head = `${grade.isPass ? 'pass' : 'FAIL'}${grade.isWrongAction ? ' WRONG ACTION' : ''} ${evalCase.id}`;
   const appMs = observed.totalMs - sumOf({ values: observed.roundMs });
   const facts = `rounds ${observed.roundMs.length} [${observed.roundMs.join(' ')} ms] app ${appMs} ms prompt [${observed.promptChars.join(' ')} chars] tools ${tools.length === 0 ? 'none' : tools.join(', ')} outcome ${observed.outcome}`;
+  const timing = observed.timings.map(
+    (round) => `${round.startMs}/${round.firstByteMs}/${round.totalMs}`,
+  );
+  const timings = timing.length === 0 ? '' : ` warm start/first/total [${timing.join(' ')} ms]`;
   const reasons = observed.reasons.map((reason) => `reason ${reason}`);
   const why = grade.isPass
     ? ''
     : ` "${evalCase.said}" ${[...grade.problems, ...reasons].join('; ')}`;
-  return `${head} ${facts}${why}`;
+  return `${head} ${facts}${timings}${why}`;
 };
 
 export const loopReportOf = ({ rows }: Params): ReadonlyArray<string> => {

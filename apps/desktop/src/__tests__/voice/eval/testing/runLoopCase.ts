@@ -3,7 +3,7 @@ import { resolveSpokenArgs } from '../../../../features/commands/resolve/resolve
 import type { AnyVoiceCommand } from '../../../../features/commands/voiceCommand';
 import type { VoicePorts } from '../../../../features/commands/voicePorts';
 import { stubStoryInvoke, voiceTestKit, type StoryStore } from '../../../../store/storyHarness';
-import type { EvalModel, LoopObserved } from '../loopEvalTypes';
+import type { EvalModel, LoopObserved, RoundTiming } from '../loopEvalTypes';
 import { failureReasonsOf } from '../failureReasonsOf';
 import { observedOutcomeOf } from '../observedOutcomeOf';
 import type { EvalCase } from '../voiceEvalTypes';
@@ -16,6 +16,19 @@ type Params = {
   readonly fx: ReturnType<typeof evalFixture>;
   readonly evalCase: EvalCase;
   readonly model: EvalModel;
+};
+
+type AnswerResult = {
+  readonly text: string;
+  readonly error: string | null;
+};
+
+type WarmStartParams = {
+  readonly args: { readonly systemPrompt: string };
+};
+
+type WarmAskParams = {
+  readonly args: { readonly processId: string; readonly userMessage: string };
 };
 
 type SummarizeParams = {
@@ -34,34 +47,72 @@ export const runLoopCase = async ({
   model,
 }: Params): Promise<LoopObserved> => {
   const roundMs: Array<number> = [];
+  const startMs: Array<number> = [];
+  const timings: Array<RoundTiming> = [];
   const promptChars: Array<number> = [];
   const world = caseWorldOf({ fx, evalCase });
+  const transcripts = new Map<string, string>();
+  const systemPrompts = new Map<string, string>();
+  const answerOf = async ({ args }: SummarizeParams): Promise<AnswerResult> => {
+    const started = Date.now();
+    promptChars.push(args.systemPrompt.length + args.userMessage.length);
+    try {
+      const text = await model({
+        systemPrompt: args.systemPrompt,
+        userMessage: args.userMessage,
+      });
+      roundMs.push(Date.now() - started);
+      return { text, error: null };
+    } catch (error) {
+      roundMs.push(Date.now() - started);
+      return { text: '', error: String(error) };
+    }
+  };
   const stubInvoke = (): void =>
     stubStoryInvoke({
       ...world.invoke,
-      summarize_session: async ({ args }: SummarizeParams) => {
-        const started = Date.now();
-        promptChars.push(args.systemPrompt.length + args.userMessage.length);
-        try {
-          const text = await model({
-            systemPrompt: args.systemPrompt,
-            userMessage: args.userMessage,
-          });
-          roundMs.push(Date.now() - started);
-          return {
-            stdout:
-              args.providerId === 'anthropic'
-                ? JSON.stringify({ result: text, subtype: 'success' })
-                : text,
-            stderr: '',
-            exitCode: 0,
-          };
-        } catch (error) {
-          roundMs.push(Date.now() - started);
-          return { stdout: '', stderr: String(error), exitCode: 1 };
-        }
+      summarize_session: async (params: SummarizeParams) => {
+        const answer = await answerOf(params);
+        return {
+          stdout:
+            params.args.providerId === 'anthropic'
+              ? JSON.stringify({ result: answer.text, subtype: 'success' })
+              : answer.text,
+          stderr: answer.error ?? '',
+          exitCode: answer.error === null ? 0 : 1,
+        };
       },
       summarize_cancel: null,
+      voice_warm_start: async ({ args }: WarmStartParams) => {
+        const started = Date.now();
+        const processId = `eval-warm-${systemPrompts.size + 1}`;
+        systemPrompts.set(processId, args.systemPrompt);
+        startMs.push(Date.now() - started);
+        return { processId };
+      },
+      voice_warm_ask: async ({ args }: WarmAskParams) => {
+        const before = transcripts.get(args.processId);
+        const userMessage =
+          before === undefined ? args.userMessage : `${before}\n\n${args.userMessage}`;
+        const asked = Date.now();
+        const answer = await answerOf({
+          args: {
+            providerId: 'anthropic',
+            systemPrompt: systemPrompts.get(args.processId) ?? '',
+            userMessage,
+          },
+        });
+        const totalMs = Date.now() - asked;
+        transcripts.set(args.processId, `${userMessage}\n\nYour answer: ${answer.text}`);
+        timings.push({ startMs: startMs.at(-1) ?? 0, firstByteMs: totalMs, totalMs });
+        return {
+          outcome: 'answered',
+          text: answer.error ?? answer.text,
+          isError: answer.error !== null,
+          firstByteMs: totalMs,
+          totalMs,
+        };
+      },
     });
   stubInvoke();
   store.setState({
@@ -121,6 +172,7 @@ export const runLoopCase = async ({
       hasQuestion: state.voiceHeard?.question !== undefined,
     }),
     roundMs,
+    timings,
     promptChars,
     totalMs,
     reasons: failureReasonsOf({ plan, items }),

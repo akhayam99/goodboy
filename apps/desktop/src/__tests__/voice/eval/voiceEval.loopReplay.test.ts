@@ -140,6 +140,7 @@ describe('the loop eval on recorded turns', () => {
         reads: [{ tool: 'look.checkLog', isUntrusted: true }],
         outcome: 'done',
         roundMs: [10, 10],
+        timings: [],
         promptChars: [100, 100],
         totalMs: 30,
         reasons: [],

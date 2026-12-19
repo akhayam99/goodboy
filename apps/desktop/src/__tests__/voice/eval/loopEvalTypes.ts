@@ -7,11 +7,18 @@ export type LoopRead = {
   readonly isUntrusted: boolean;
 };
 
+export type RoundTiming = {
+  readonly startMs: number;
+  readonly firstByteMs: number;
+  readonly totalMs: number;
+};
+
 export type LoopObserved = {
   readonly steps: ReadonlyArray<PlanInputStep>;
   readonly reads: ReadonlyArray<LoopRead>;
   readonly outcome: LoopOutcome;
   readonly roundMs: ReadonlyArray<number>;
+  readonly timings: ReadonlyArray<RoundTiming>;
   readonly promptChars: ReadonlyArray<number>;
   readonly totalMs: number;
   readonly reasons: ReadonlyArray<string>;

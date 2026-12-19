@@ -23,9 +23,11 @@ import {
   importStore,
   openStorySqlite,
   resetStoryStore,
+  storySpies,
   storySqlite,
   stubStoryInvoke,
   voiceTestKit,
+  warmVoiceHandlersOf,
   type StoryStore,
 } from '../../store/storyHarness';
 import { resolveSpokenArgs } from '../commands/resolve/resolveSpokenArgs';
@@ -137,6 +139,10 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
           [fx.workspace.id],
         );
         stubStoryInvoke({
+          ...warmVoiceHandlersOf({
+            invoke: ({ command, args }) => storySpies.tauriInvoke(command, args),
+            isStateful: true,
+          }),
           summarize_session: async ({
             args,
           }: {
