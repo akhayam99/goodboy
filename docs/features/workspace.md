@@ -261,7 +261,7 @@ Open **Workspace** in **Places**, after Calendar, to see the workspace you are i
 Each section of **Rules** opens with the question it answers. It shows the bands of Settings, moved and not rewritten.
 
 - **About you** and **Guidance** are what agents know. About you also holds **How agents answer you**. Guidance points at the starred projects and sets nothing.
-- **Initiative**, **Permissions**, **Spending** and **Trust** are what agents may do. Initiative holds **Pull requests and merging**. Merge method shows only for **Merge when green**.
+- **Initiative**, **Permissions**, **Spend** and **Trust** are what agents may do. Initiative holds **Pull requests and merging**. Merge method shows only for **Merge when green**.
 - **Branches** and **Replies and commits** are what their work follows.
 
 The page opens on **Projects**. The tab you pick stays in the address, so Back and Forward return to it. **Search or run** finds the page as **Go to Workspace**, and also by **Workspace settings** and **Projects**. The Go menu lists **Workspace** after Calendar. It has no number key.

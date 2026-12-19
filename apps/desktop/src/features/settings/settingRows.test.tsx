@@ -249,6 +249,7 @@ describe('setting rows that moved to the Rules tab', () => {
     expect(RULES_ROWS.map((row) => row.key)).toEqual(
       expect.arrayContaining([
         'stops-for-ok',
+        'pull-request-from',
         'spend-limit',
         'reply-length',
         'preferred-language',
@@ -316,6 +317,9 @@ describe('setting rows that moved to the Rules tab', () => {
     expect(level?.formerNames).toContain('Asks you');
     const limit = SETTING_ROWS.find((row) => row.key === 'spend-limit');
     expect(limit?.band).toBe('Each new run');
+    expect(SETTING_ROWS.find((row) => row.key === 'pull-request-from')?.rulesSection).toBe(
+      'initiative',
+    );
     const answers = SETTING_ROWS.find((row) => row.key === 'reply-length');
     expect(answers?.formerNames).toContain('Replies');
   });

@@ -32,7 +32,7 @@ export const RULES_GROUPS = [
       },
       {
         id: 'spending',
-        label: 'Spending',
+        label: NAMES.spend,
         question: 'How much a new run may spend before it stops or warns you.',
       },
       {

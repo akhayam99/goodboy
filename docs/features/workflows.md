@@ -105,7 +105,7 @@ Set what every new run starts with on the **Run defaults** tab of **Lead and wor
 - **Guidance** is one field for the agents that write code, with **Polish**.
 - **Advanced** stays closed and holds **Parallel agents**. It says so while they are on.
 
-The same bands also sit on the **Rules** tab of **Workspace**: **Initiative**, **Spending**, **About you** and **Guidance**. Providers and their priority stay on the **Models** page. A change reaches new runs only. Searching Runs, Run defaults or Start as in Settings finds this page.
+The same bands also sit on the **Rules** tab of **Workspace**: **Initiative**, **Spend**, **About you** and **Guidance**. Providers and their priority stay on the **Models** page. A change reaches new runs only. Searching Runs, Run defaults or Start as in Settings finds this page.
 
 The limit here applies to a run started from a chat prefix or a suggestion, and the run page names it **default**. Every kind starts from this one limit.
 

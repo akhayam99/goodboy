@@ -100,7 +100,7 @@ describe('the Rules tab', () => {
       'Guidance',
       'Initiative',
       'Permissions',
-      'Spending',
+      'Spend',
       'Trust',
       'Branches',
       'Replies and commits',
@@ -129,7 +129,7 @@ describe('the Rules tab', () => {
   it('keeps the section in the address when the rail picks one', async () => {
     open({ section: 'initiative' });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Spending' }, WAIT));
+    fireEvent.click(await screen.findByRole('button', { name: 'Spend' }, WAIT));
 
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'workspace',
