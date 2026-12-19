@@ -141,10 +141,13 @@ from the panel (`useDockPanelEntries` reads `DockPanelHostContext`): a panel men
 `ObjectOverflowMenu` takes them at its end (`useDockPanelMenuClaim`), and a head whose panel has
 no menu of its own draws a **More actions** menu with just them (`DockPanelMore`), so every caller
 has them. **Maximize** shows ⌘⇧↵. When the tab strip of a merged cell does not fit, every
-tab collapses to its icon with its name as tooltip and label, never behind a menu (`tabFormOf`,
-the same function the Browser's tabs use). A head that is not a `DockPanelHead`
-fails `panel-head.test.ts`. The Browser keeps Back, Forward, Reload and the address
-as its body's first row (`BrowserAddressRow`), the Terminal one tab per shell in its head (`terminal.md`), and Monitor its Pin a port action as
+tab collapses to its icon with its name as tooltip and label, never behind a menu (`tabFormOf`). A head that is not a `DockPanelHead`
+fails `panel-head.test.ts`. The Browser puts its own tabs in the title slot of its head
+(`titleContent`, `BrowserTabStrip`) after the globe, which stays a handle, and keeps Back, Forward,
+Reload and the address as its body's first row (`BrowserAddressRow`). A press on a browser tab or
+its close never starts a move. In a merged cell the slot holds the tool tabs, and under 360px the head
+folds; the head tells the panel through `onTitleSlot`, and the Browser puts its tabs back in the
+address row ([pane.md](../browser/pane.md#tabs)). The Terminal one tab per shell in its head (`terminal.md`), and Monitor its Pin a port action as
 a pin icon in the head with its summary beside the title and its search as one
 `DockToolRow`. A panel has at most one tool row under its head, and a merged slot adds
 none: its tabs are the head's.

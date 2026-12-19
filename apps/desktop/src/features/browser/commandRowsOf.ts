@@ -17,7 +17,12 @@ type Params = {
   readonly groups: ReadonlyArray<BrowserPageGroup>;
   readonly visits: ReadonlyArray<BrowserVisit>;
   readonly sessionId: SessionId;
+  readonly isElsewhere: (params: IdParams) => boolean;
   readonly titleOf: (params: TabParams) => string;
+};
+
+type IdParams = {
+  readonly tabId: string;
 };
 
 type VisitParams = {
@@ -64,6 +69,7 @@ export const commandRowsOf = ({
   groups,
   visits,
   sessionId,
+  isElsewhere,
   titleOf,
 }: Params): CommandRows => {
   const trimmed = text.trim();
@@ -72,7 +78,7 @@ export const commandRowsOf = ({
   }
   const words = trimmed.toLowerCase().split(WHITESPACE);
   const open = openRowsOf({ text: trimmed });
-  const tabs = matchTabs({ words, groups, sessionId, titleOf, limit: TAB_LIMIT });
+  const tabs = matchTabs({ words, groups, sessionId, titleOf, isElsewhere, limit: TAB_LIMIT });
   const skipped = new Set(tabs.map((row) => row.tab.url));
   const visited = visitRowsOf({ words, visits, skipped });
   const listed: ReadonlyArray<CommandGroup> = [

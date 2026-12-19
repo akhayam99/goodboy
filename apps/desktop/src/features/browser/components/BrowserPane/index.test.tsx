@@ -842,14 +842,15 @@ describe('the browser pane', () => {
     await waitFor(() => expect(storedUrl()).toBe('https://acme.example/billing'));
   });
 
-  it('shows the page title and its host in the pill, and no address field', async () => {
+  it('shows the host and the path in the pill, not the title, and no address field', async () => {
     await openFirstPage();
 
     await pageTitled({ text: 'Checkout' });
 
     const pill = screen.getByRole('button', { name: 'Edit address, Checkout, localhost:5173' });
-    expect(pill.textContent).toContain('Checkout');
-    expect(pill.textContent).toContain('localhost:5173');
+    expect(pill.textContent).not.toContain('Checkout');
+    expect(pill.querySelector('[data-browser-host]')?.textContent).toBe('localhost:5173');
+    expect(pill.querySelector('[data-browser-path]')?.textContent).toBe('/checkout');
     expect(screen.queryByRole('combobox', { name: 'Address or search' })).toBeNull();
   });
 
@@ -933,13 +934,13 @@ describe('the browser pane', () => {
     expect(rows.map((row) => row.textContent)).toEqual([
       sendRow(),
       pinRow(),
-      'Clear browser data',
       'This tab',
       'DevelopDesktop',
+      'Clear every site in this workspace',
     ]);
   });
 
-  it('keeps the page menu at five rows, with no reload or full page row, and Inspect in Safari under Develop on macOS', async () => {
+  it('keeps the page menu at six rows, with no reload or full page row, and Inspect in Safari under Develop on macOS', async () => {
     const agent = vi.spyOn(window.navigator, 'userAgent', 'get');
     agent.mockReturnValue('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)');
     await openFirstPage();
@@ -950,11 +951,12 @@ describe('the browser pane', () => {
     expect(rows.map((row) => row.textContent)).toEqual([
       sendRow(),
       pinRow(),
-      'Clear browser data',
+      'Clear data of localhost',
       'This tab',
       'DevelopDesktop',
+      'Clear every site in this workspace',
     ]);
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(6);
     fireEvent.click(screen.getByRole('menuitem', { name: 'This tab' }));
     const tabRows = await screen.findAllByRole('menuitem', {
       name: /^(Copy address|Duplicate|Open in your browser|Close tab)$/,

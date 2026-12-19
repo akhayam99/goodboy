@@ -117,11 +117,13 @@ export const BrowserConsole = ({
       <Button variant="quiet" size="xs" disabled={counts.console === 0} onClick={clear}>
         Clear
       </Button>
-      <BrowserConsoleSendMenu
-        sessionId={model.sessionId}
-        isDisabled={log.entries.length === 0}
-        onSend={send}
-      />
+      {model.visit === null ? (
+        <BrowserConsoleSendMenu
+          sessionId={model.sessionId}
+          isDisabled={log.entries.length === 0}
+          onSend={send}
+        />
+      ) : null}
     </>
   );
 

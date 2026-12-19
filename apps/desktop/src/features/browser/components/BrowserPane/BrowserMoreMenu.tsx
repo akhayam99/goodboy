@@ -28,6 +28,7 @@ type Props = {
 
 const MENU_LABEL = 'Page menu';
 const PANEL_LABEL = 'Site data';
+const CLEAR_VERB = 'Clear site data';
 
 export const BrowserMoreMenu = ({ model }: Props) => {
   const dropdown = useDropdown({
@@ -59,20 +60,25 @@ export const BrowserMoreMenu = ({ model }: Props) => {
   const clearData = clearDataRowOf({
     host: model.siteHost,
     extraHosts: model.siteTrail,
+    workspace: model.workspaceName,
     isWholeStore: currentPlatform() !== 'darwin',
     clear: model.clearData,
   });
   const projectName = model.projectName;
   const entries: ReadonlyArray<MenuEntry> = [
-    {
-      kind: 'item',
-      key: 'sendToAgent',
-      label: model.pageSend.isBusy ? 'Reading the page' : model.pageSend.label,
-      icon: Bot,
-      hint: shortcutGlyphs('browser.sendToAgent'),
-      isDisabled: model.pageSend.isBusy || !model.pageSend.canSend,
-      onSelect: model.pageSend.sendShown,
-    },
+    ...(model.visit === null
+      ? [
+          {
+            kind: 'item' as const,
+            key: 'sendToAgent',
+            label: model.pageSend.isBusy ? 'Reading the page' : model.pageSend.label,
+            icon: Bot,
+            hint: shortcutGlyphs('browser.sendToAgent'),
+            isDisabled: model.pageSend.isBusy || !model.pageSend.canSend,
+            onSelect: model.pageSend.sendShown,
+          },
+        ]
+      : []),
     ...(model.figmaLink.isShown
       ? [
           {
@@ -86,7 +92,7 @@ export const BrowserMoreMenu = ({ model }: Props) => {
           },
         ]
       : []),
-    ...(shown === null || projectName === null
+    ...(shown === null || projectName === null || model.visit !== null
       ? []
       : [
           {
@@ -98,16 +104,20 @@ export const BrowserMoreMenu = ({ model }: Props) => {
             onSelect: model.togglePin,
           },
         ]),
-    {
-      kind: 'item',
-      key: 'clearBrowserData',
-      label: clearData.label,
-      icon: Trash2,
-      isDestructive: actionIntentOf({ verb: clearData.label }) === 'destructive',
-      isDisabled: isOff.isClearDataOff,
-      confirm: clearData.confirm,
-      onSelect: clearData.onSelect,
-    },
+    ...(clearData.site === null
+      ? []
+      : [
+          {
+            kind: 'item' as const,
+            key: 'clearSiteData',
+            label: clearData.site.label,
+            icon: Trash2,
+            isDestructive: actionIntentOf({ verb: CLEAR_VERB }) === 'destructive',
+            isDisabled: isOff.isClearDataOff,
+            confirm: clearData.site.confirm,
+            onSelect: clearData.site.onSelect,
+          },
+        ]),
     { kind: 'separator', key: 'page-end' },
     {
       kind: 'item',
@@ -125,6 +135,17 @@ export const BrowserMoreMenu = ({ model }: Props) => {
       hint: isOff.isWidthOff ? null : devicePresetOf({ id: model.devicePreset }).label,
       children: browserDevelopRowsOf({ model, isOff, onShowSiteData: panel.toggle }),
       onSelect: () => undefined,
+    },
+    { kind: 'separator', key: 'clear-end' },
+    {
+      kind: 'item',
+      key: 'clearEverySite',
+      label: clearData.everything.label,
+      icon: Trash2,
+      isDestructive: actionIntentOf({ verb: CLEAR_VERB }) === 'destructive',
+      isDisabled: isOff.isClearDataOff,
+      confirm: clearData.everything.confirm,
+      onSelect: clearData.everything.onSelect,
     },
   ];
 

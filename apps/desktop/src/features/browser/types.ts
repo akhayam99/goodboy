@@ -249,19 +249,30 @@ type ClearDataParams = {
   readonly scope: BrowserDataScope;
 };
 
+export type BrowserVisitFacts = {
+  readonly ownerSessionId: SessionId;
+  readonly ownerTitle: string;
+  readonly goTo: () => void;
+};
+
 export type BrowserPaneModel = {
   readonly sessionId: SessionId;
+  readonly liveSessionId: SessionId;
+  readonly visit: BrowserVisitFacts | null;
   readonly tabs: ReadonlyArray<BrowserTab>;
   readonly pins: ReadonlyArray<BrowserTab>;
   readonly projectName: string | null;
+  readonly workspaceName: string;
   readonly shown: ShownTab | null;
   readonly address: string;
   readonly canOpenOutside: boolean;
   readonly titleOf: (params: TabParams) => string;
   readonly isAsleep: (params: TabParams) => boolean;
+  readonly isClosed: (params: TabParams) => boolean;
   readonly isLiveAsleep: (params: LiveIdParams) => boolean;
   readonly error: string | null;
   readonly notice: string | null;
+  readonly dismissNotice: () => void;
   readonly isDrafting: boolean;
   readonly isLoading: boolean;
   readonly canGoBack: boolean;
@@ -341,6 +352,9 @@ export type CommandTabRow = {
   readonly place: string | null;
   readonly isPin: boolean;
   readonly isHere: boolean;
+  readonly isElsewhere: boolean;
+  readonly word: string | null;
+  readonly canClose: boolean;
 };
 
 type CommandAddressRow<Kind extends 'open' | 'outside'> = {
@@ -362,8 +376,10 @@ export type CommandRow =
       readonly address: string;
     };
 
+export type BrowserTabListScope = 'session' | 'all';
+
 export type CommandGroup = {
-  readonly key: 'open' | 'tabs' | 'visited';
+  readonly key: string;
   readonly label: string;
   readonly rows: ReadonlyArray<CommandRow>;
 };

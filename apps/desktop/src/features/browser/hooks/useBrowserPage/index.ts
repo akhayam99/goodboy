@@ -14,11 +14,12 @@ import { workspaceBrowserRowOf } from '../../workspaceBrowserRowOf';
 
 type Params = {
   readonly sessionId: SessionId | null;
+  readonly isReload?: boolean;
 };
 
 const NO_TABS: ReadonlyArray<BrowserTab> = [];
 
-export const useBrowserPage = ({ sessionId }: Params): BrowserPageData => {
+export const useBrowserPage = ({ sessionId, isReload = true }: Params): BrowserPageData => {
   const sessions = useAppStore(useShallow((state) => browserScopeSessions({ state })));
   const tabsOf = useAppStore(
     useShallow((state) =>
@@ -40,7 +41,7 @@ export const useBrowserPage = ({ sessionId }: Params): BrowserPageData => {
 
   const workspaceRow = useWorkspaceBrowserTabsRow();
   const workspace = useMemo(() => workspaceBrowserRowOf({ row: workspaceRow }), [workspaceRow]);
-  useBrowserWorkspaceTabs({ isReload: true });
+  useBrowserWorkspaceTabs({ isReload });
 
   return useMemo(
     () =>

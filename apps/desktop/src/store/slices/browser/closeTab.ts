@@ -5,6 +5,8 @@ import { browserWrites } from './browserWrites';
 import { neighborAfterClose } from './neighborAfterClose';
 import { pushClosedTab } from './pushClosedTab';
 import { withoutDevicePreset } from './withoutDevicePreset';
+import { withoutElsewhere } from './withoutElsewhere';
+import { visitsAfterClose } from './visitsAfterClose';
 import { withoutLiveTab } from './withoutLiveTab';
 import type { SliceDeps } from '../../slice-types';
 import type { SessionTabParams } from './types';
@@ -29,6 +31,12 @@ export const closeTab = ({ set, get }: SliceDeps) => {
             browserActiveTab: wasActive
               ? { ...state.browserActiveTab, [sessionId]: neighborAfterClose({ tabs, tabId }) }
               : state.browserActiveTab,
+            browserElsewhereTabs: withoutElsewhere({ tabs: state.browserElsewhereTabs, tabId }),
+            browserVisitedTab: visitsAfterClose({
+              visits: state.browserVisitedTab,
+              ownerSessionId: sessionId,
+              tabId,
+            }),
             browserLiveTabs: withoutLiveTab({ live: state.browserLiveTabs, sessionId, tabId }),
             browserDevicePresets: withoutDevicePreset({
               presets: state.browserDevicePresets,

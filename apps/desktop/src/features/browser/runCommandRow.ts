@@ -24,6 +24,9 @@ type RowParams = {
 const urlOf = ({ row }: RowParams): string => (row.kind === 'tab' ? row.tab.url : row.url);
 
 const showTab = ({ row, model }: TabParams): void => {
+  if (row.isElsewhere) {
+    return;
+  }
   if (row.isHere) {
     model.select({ tab: row.tab });
     return;
