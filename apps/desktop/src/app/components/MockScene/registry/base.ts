@@ -113,7 +113,7 @@ import { FeaturesWriteReviewScene } from '../scenes/features/WriteReviewScene';
 import { SessionStartScene } from '../scenes/audit/SessionStartScene';
 import { WorkspaceStatesScene } from '../scenes/audit/WorkspaceStatesScene';
 import { SettingsAppScene } from '../scenes/audit/SettingsAppScene';
-import { SettingsNoWorkspaceScene } from '../scenes/audit/SettingsNoWorkspaceScene';
+import { SettingsThisMacScene } from '../scenes/audit/SettingsThisMacScene';
 import { SettingsProvidersScene } from '../scenes/audit/SettingsProvidersScene';
 import { SettingsToolsScene } from '../scenes/audit/SettingsToolsScene';
 import { SettingsWorkspaceScene } from '../scenes/audit/SettingsWorkspaceScene';
@@ -436,7 +436,7 @@ export const BASE_SCENES = {
   'session-start': SessionStartScene,
   'workspace-states': WorkspaceStatesScene,
   'settings-app': SettingsAppScene,
-  'settings-no-workspace': SettingsNoWorkspaceScene,
+  'settings-this-mac': SettingsThisMacScene,
   'settings-providers': SettingsProvidersScene,
   'settings-tools': SettingsToolsScene,
   'settings-workspace': SettingsWorkspaceScene,

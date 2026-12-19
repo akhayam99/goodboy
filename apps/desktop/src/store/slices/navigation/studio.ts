@@ -1,7 +1,7 @@
 import type { ChatId, MeetingId, SessionId } from '@goodboy/types';
 import type { ImpactScope } from '../../../features/impact/lib';
 import type { InboxKind, InboxProvider } from '../../../features/inbox/types';
-import type { SettingsFocus } from '../../../features/settings/settingsFocus';
+import type { SettingsFlow, SettingsFocus } from '../../../features/settings/settingsFocus';
 import type { ConnectionsFocus } from '../../../features/connections/connectionsFocus';
 import type { WorkspaceTab } from '../../../features/workspace/workspaceTab';
 
@@ -27,6 +27,8 @@ export type StudioPlace =
       readonly kind: 'workspace';
       readonly tab: WorkspaceTab | null;
       readonly section?: string | null;
+      readonly row?: string | null;
+      readonly flow?: SettingsFlow | null;
     }
   | { readonly kind: 'voice' }
   | { readonly kind: 'yourList' }

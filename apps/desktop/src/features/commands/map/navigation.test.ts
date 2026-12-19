@@ -84,8 +84,9 @@ describe('settings.open', () => {
 
     expect(step?.outcome).toEqual({ isOk: true, touched: [{ kind: 'setting', id: 'models' }] });
     expect(store.getState().appStudio).toEqual({
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'models' },
+      kind: 'workspace',
+      tab: 'models',
+      section: null,
     });
   });
 

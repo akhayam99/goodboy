@@ -8,7 +8,7 @@ const SRC = join(__dirname, '..', '..');
 const SECONDARY_PAGE_FILES: ReadonlyArray<string> = [
   'features/companion/components/IphonePage/index.tsx',
   'features/settings/components/SettingsStudio/AppScopePanel.tsx',
-  'features/settings/components/SettingsStudio/WorkspaceScopePanel.tsx',
+  'app/components/WorkspacePage/index.tsx',
   'features/settings/components/GuideStudio/parts/ChapterPage.tsx',
   'features/changelog/components/ChangelogStudio/CatchUpReader.tsx',
   'features/changelog/components/ChangelogStudio/ReleaseReader.tsx',
@@ -18,8 +18,8 @@ const SECONDARY_PAGE_FILES: ReadonlyArray<string> = [
 ];
 
 const TRANSIENT_FLOW_SUBHEADER: Readonly<Record<string, RegExp>> = {
-  'features/settings/components/SettingsStudio/WorkspaceScopePanel.tsx':
-    /subheader=\{\s*openFlow === null \? undefined : \(\s*<WorkspaceSettingsFlow\b/,
+  'app/components/WorkspacePage/index.tsx':
+    /subheader=\{\s*flow === null \? undefined : \(\s*<WorkspaceSettingsFlow\b/,
 };
 
 const META_LITERAL = /\bmeta=\{?\s*([`"'])((?:\\.|(?!\1).)*)\1/g;

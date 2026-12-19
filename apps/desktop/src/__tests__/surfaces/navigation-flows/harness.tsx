@@ -653,6 +653,10 @@ export const settingsPage = async (): Promise<void> => {
   expect(document.querySelector('[data-shell-rail] [inert]')).toBeNull();
 };
 
+export const workspacePage = async (): Promise<void> => {
+  await studio('Workspace');
+};
+
 export const paletteToConnections = async (): Promise<void> => {
   await openPalette(/^Accounts/, 'Accounts');
 };

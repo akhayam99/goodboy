@@ -2,10 +2,8 @@ import { expect } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import { FRAME_BAND_PX, frameGeometryOf, type FramePage } from '@goodboy/ui';
 import {
-  CRUMB_ROWS,
   type Row,
   WAIT,
-  settingsPage,
   studio,
   branchTab,
   click,
@@ -17,6 +15,7 @@ import {
   openPalette,
   settle,
   pressBoardKey,
+  workspacePage,
 } from './harness';
 
 const doorOf = (name: string): HTMLElement => {
@@ -202,14 +201,11 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'frame: Lead and workflows opens as a Settings page',
-    covers: ['navigate', 'studio:settings', 'scope:workspace', 'palette:Workflows'],
+    name: 'frame: Workflows opens on the Workspace page',
+    covers: ['navigate', 'studio:workspace', 'palette:Workflows'],
     door: 'palette',
     open: () => openPalette(/^Workflows$/),
-    lands: async () => {
-      await settingsPage();
-      await heading('Lead and workflows');
-    },
+    lands: () => workspacePage(),
   },
   {
     name: 'frame: the Chat page sits on the page header inset',

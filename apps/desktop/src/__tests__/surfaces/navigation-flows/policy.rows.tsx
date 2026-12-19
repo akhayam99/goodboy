@@ -1,5 +1,5 @@
 import { expect, vi } from 'vitest';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { DEFAULT_WORKFLOW_RULES, type ProjectId, type WorkspaceId } from '@goodboy/types';
 import { seedPolicyScene } from '../../../app/components/MockScene/scenes/providerPolicySeed';
 import { STORY_NOW } from '../../../store/storyHarness';
@@ -9,9 +9,9 @@ import {
   WAIT,
   click,
   clickButton,
-  heading,
   openPalette,
   useAppStore,
+  workspacePage,
 } from './harness';
 
 const RULE_LABEL = 'Provider priority';
@@ -41,15 +41,14 @@ const openModelsPolicy = async (): Promise<void> => {
     },
   });
   await openPalette(/^Workspace settings: Models/, 'Models');
-  await heading('Models');
+  await workspacePage();
   await screen.findByRole('region', { name: 'Providers' });
 };
 
 const everyRunLeavesThePolicyToModels = async (): Promise<void> => {
-  fireEvent.click(await screen.findByRole('tab', { name: 'Run defaults' }));
-  await screen.findByRole('region', { name: 'New runs' });
+  await workspacePage();
   expect(screen.queryByRole('region', { name: 'Run models' })).toBeNull();
-  expect(useAppStore.getState().appStudio?.kind).toBe('settings');
+  expect(useAppStore.getState().appStudio?.kind).toBe('workspace');
   expect(screen.queryByRole('button', { name: 'Open Models' })).toBeNull();
   expect(screen.queryByRole('tablist', { name: RULE_LABEL })).toBeNull();
 };
@@ -91,11 +90,11 @@ const INSTALL_COMMAND = 'brew install gh';
 export const POLICY_ROWS: ReadonlyArray<Row> = [
   {
     name: 'policy: the provider order lives in Models and Every run holds no second policy control',
-    covers: ['openSettings', 'studio:settings', 'palette:Runs', 'settings:models'],
+    covers: ['openWorkspacePage', 'studio:workspace', 'palette:Runs'],
     door: 'palette',
     open: async () => {
       await openModelsPolicy();
-      await openPalette(/^Workspace settings: Lead and workflows/, 'run defaults');
+      await openPalette(/^Workspace settings: Initiative/, 'run defaults');
     },
     lands: everyRunLeavesThePolicyToModels,
   },

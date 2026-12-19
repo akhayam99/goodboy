@@ -29,12 +29,7 @@ type Exception = {
   readonly reason: string;
 };
 
-const ALLOWLIST: ReadonlyArray<Exception> = [
-  {
-    path: 'apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceScopePanel.tsx',
-    reason: 'the literal is the HTML input size attribute in characters, not an icon size',
-  },
-];
+const ALLOWLIST: ReadonlyArray<Exception> = [];
 
 type ListParams = {
   readonly dir: string;

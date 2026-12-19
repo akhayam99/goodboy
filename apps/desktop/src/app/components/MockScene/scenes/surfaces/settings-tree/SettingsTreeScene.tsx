@@ -4,6 +4,7 @@ import { seedBrandSettings } from '../../brand/settingsBrandSeed';
 import { installIphoneIpc, type IphoneMoment } from './settingsTree/installIphoneIpc';
 import { IphoneGetScene } from './settingsTree/IphoneGetScene';
 import { PressWhenReady } from './settingsTree/PressWhenReady';
+import { WorkspaceSectionScene } from '../../surfaces/workspace-page/WorkspaceSectionScene';
 
 type SeedParams = {
   readonly moment: IphoneMoment;
@@ -76,9 +77,7 @@ export const U26S_SETTINGS_TREE_SCENES = {
     </PressWhenReady>
   ),
   'u26s-settings-branches': () => (
-    <SettingsFrame focus={{ scope: 'workspace', section: 'branches' }} seed={seedStorageScene} />
+    <WorkspaceSectionScene section="branches" seed={seedStorageScene} />
   ),
-  'u26s-settings-nows': () => (
-    <SettingsFrame focus={GENERAL_FOCUS} hasWorkspace={false} seed={seedBrandSettings} />
-  ),
+  'u26s-settings-nows': () => <SettingsFrame focus={GENERAL_FOCUS} seed={seedBrandSettings} />,
 };

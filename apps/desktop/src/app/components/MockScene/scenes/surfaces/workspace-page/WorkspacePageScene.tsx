@@ -12,22 +12,30 @@ import { WorkspacePageSlot } from './WorkspacePageSlot';
 type Props = {
   readonly tab: WorkspaceTab;
   readonly section?: string;
+  readonly row?: string;
+  readonly seed?: () => void;
 };
 
 const noop = () => undefined;
 
-export const WorkspacePageScene = ({ tab, section }: Props) => {
+export const WorkspacePageScene = ({ tab, section, row, seed = noop }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     installSettingsInvokeMocks();
     seedSettingsBase();
     SETTINGS_PROJECTS_SEEDS.rows();
-    useAppStore
-      .getState()
-      .navigate({ studio: { kind: 'workspace', tab, section: section ?? null } });
+    seed();
+    useAppStore.getState().navigate({
+      studio: {
+        kind: 'workspace',
+        tab,
+        section: section ?? null,
+        ...(row !== undefined && { row }),
+      },
+    });
     setIsReady(true);
-  }, [tab, section]);
+  }, [tab, section, row, seed]);
 
   if (!isReady) {
     return null;

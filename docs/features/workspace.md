@@ -8,11 +8,11 @@ Begin with an empty folder and no repository. **Start from scratch**, inside **N
 
 ### Track a folder with git later
 
-Start in a plain code folder and add git when you want it. When you pick a folder, Goodboy asks whether it is a **Code project** or **Documents**, preselected from what it holds. You can change it later in **Settings › This workspace › Projects**.
+Start in a plain code folder and add git when you want it. When you pick a folder, Goodboy asks whether it is a **Code project** or **Documents**, preselected from what it holds. You can change it later in **Workspace › Projects**.
 
 #### Track with git
 
-**Track with git** in **Settings › This workspace › Projects** shows the first commit before it happens.
+**Track with git** in **Workspace › Projects** shows the first commit before it happens.
 
 - It lists what goes in.
 - Dependency and build folders stay out until you tick them back in.
@@ -28,7 +28,7 @@ Goodboy notices git you set up outside the app when the window comes back. A cod
 
 A plain folder is edited in place by one session at a time, and the next one waits its turn. Reading is never blocked.
 
-Each plain folder row in **Settings › This workspace › Projects** opens to its face, the saved versions it uses and a switch between Code project and Documents. Office files and PDFs are read, never rewritten, in a documents folder.
+Each plain folder row in **Workspace › Projects** opens to its face, the saved versions it uses and a switch between Code project and Documents. Office files and PDFs are read, never rewritten, in a documents folder.
 
 What each turn changed stays in the session's [file versions](overview.md#changes), also after you later track the folder with git. Unlinking a folder waits while an agent is writing in it.
 
@@ -96,7 +96,7 @@ Work on several branches of one repo in the same session, each in its own worktr
 
 A workspace has a name and two optional facts. **What it is** is one plain line of up to 80 characters, such as "Payments platform: ledger, public API and merchant notices". **Who it is for** is **A client**, **A team** or **Just you**. Both start empty.
 
-Edit them at the top of **Settings › This workspace › Projects**, then press **Save details**. A failed save keeps what was there and shows the error with **Retry**.
+Edit them at the top of **Workspace › Projects**, then press **Save details**. A failed save keeps what was there and shows the error with **Retry**.
 
 ### Workspace switcher and Reconnect
 
@@ -250,7 +250,7 @@ With nothing running the page says **Nothing is running**. It works on macOS and
 
 ### Copy settings from another workspace
 
-Set up a new workspace by copying another one. **Copy from…** in a settings page menu takes that page's values from another workspace, and **Copy all pages from…** takes them all. You see what changes before anything is saved, and folders and accounts are never copied.
+Set up a new workspace by copying another one. **Copy from…** in the menu of a This Mac settings page takes that page's values from another workspace, and **Copy all pages…** in the header of the Workspace page takes them all, with **Restore all pages** to put the defaults back. You see what changes before anything is saved, and folders and accounts are never copied.
 
 #### Opening another workspace
 
@@ -270,7 +270,7 @@ Each section of **Rules** opens with the question it answers. It shows the bands
 - **Initiative**, **Permissions**, **Spend** and **Trust** are what agents may do. Initiative holds **Pull requests and merging**. Merge method shows only for **Merge when green**.
 - **Branches** and **Replies and commits** are what their work follows.
 
-The page opens on **Projects**. The tab you pick stays in the address, so Back and Forward return to it. **Search or run** finds the page as **Go to Workspace**, and also by **Workspace settings** and **Projects**. The Go menu lists **Workspace** after Calendar. It has no number key.
+Settings has no workspace pages: an old link, such as Run defaults, Every run, Lead and workflows or Security findings, and a search for one of them, opens the section of this page that holds it. The page opens on **Projects**. The tab you pick stays in the address, so Back and Forward return to it. **Search or run** finds the page as **Go to Workspace**, and also by **Workspace settings** and **Projects**. The Go menu lists **Workspace** after Calendar. It has no number key.
 
 ## Under the hood
 
@@ -279,8 +279,8 @@ Hover-card fixtures use branded ids and timestamps in `apps/desktop/src/features
 This part is for contributors and agents who change the feature.
 
 - Workspace details: `WorkspaceDetailsForm` in `shared/components/` saves through `updateWorkspaceDetails` in `store/slices/workspaces/`. The write is `setWorkspaceDetails`, by workspace id, on the `name`, `description` and `audience` columns (m265). The store changes only after the write returned. An older save that answers late is dropped. Test: `apps/desktop/src/store/slices/workspaces/updateWorkspaceDetails.test.ts`.
-- Workspace page: `workspacePage` is the destination (`destinations.ts`, group `daily`, home `column`). The sidebar item `workspace` is the switcher. `workspace` is the studio kind (`{ kind: 'workspace', tab, section }`). `WorkspacePage` (`app/components/WorkspacePage/`) draws a `PaneShell` with `WorkspaceTabs`. `WORKSPACE_TABS` (`workspaceTab.ts`) is the tab list. `WORKSPACE_TAB_BODIES` (`tabBodies.ts`) maps each tab to its body, so a new tab adds one entry to each. `workspaceTabOf` falls back to Projects for an unknown tab. A tab change calls `amendStudio`. Projects renders `WorkspacePageBody` with page `projects`; Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
-- Rules tab: `RulesTab` (`RulesTab/`) draws a rail of `RULES_GROUPS` (`rulesSection.ts`) beside `RulesSectionBody`. The body mounts the same band components as the Settings pages, so a band is never copied. The section stays in the address. `SETTING_ROWS` gives each moved row a `rulesSection`. Tests: `RulesTab/index.test.tsx`, `settingRows.test.tsx`.
+- Workspace page: `workspacePage` is the destination (`destinations.ts`, group `daily`, home `column`). The sidebar item `workspace` is the switcher. `workspace` is the studio kind (`{ kind: 'workspace', tab, section }`). `WorkspacePage` (`app/components/WorkspacePage/`) draws a `PaneShell` with `WorkspaceTabs`. `WORKSPACE_TABS` (`workspaceTab.ts`) is the tab list. `WORKSPACE_TAB_BODIES` (`tabBodies.ts`) maps each tab to its body, so a new tab adds one entry to each. `workspaceTabOf` falls back to Projects for an unknown tab. A tab change calls `amendStudio`. Projects (`ProjectsTab`) renders `WorkspaceDetailsForm`, `WorkspaceProjectsSection` and `WorkspaceDisconnectBand`; the `row` and `flow` of the address feed `SettingRowFocusContext` and `WorkspaceSettingsFlow`, and the header menu `WorkspaceActions` opens the all-pages copy and restore; Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
+- Rules tab: `RulesTab` (`RulesTab/`) draws a rail of `RULES_GROUPS` (`rulesSection.ts`) beside `RulesSectionBody`. The body mounts the same band components as the Settings pages, so a band is never copied. The section stays in the address. `SETTING_ROWS` gives each workspace row its tab and, on Rules, its section. `workspaceAddressOf` (`features/workspace/`) is the one mapper from an old section id to a tab and section, and `features/workspace/workspaceAddressOf.test.ts` walks every id and row. Tests: `RulesTab/index.test.tsx`, `settingRows.test.tsx`.
 
 - Switch mark: `WorkspaceIdentityRow`, the first row of the sidebar, reads `switchingToWorkspaceId` and `workspaceSwitchError` through `useWorkspaceSwitchState`. **Retry** calls `setCurrentWorkspace` with the failed id. `StageBoard` draws its skeleton while a switch is set. The failed line floats in `AnchoredLayer` to the right of the mark, so the rail never cuts it. The mark is busy (`aria-busy`) while the switch loads. The switcher opens to the right through `SHELL_RAIL_POPOVER`. ⌘O sends `goodboy:open-workspace-switcher`. ⌘1 to ⌘9 call `openWorkspace` (`useAppShortcuts/workspaceKeys.test.tsx`).
 

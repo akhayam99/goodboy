@@ -50,6 +50,8 @@ const Harness = () => {
       workspace={workspace}
       tab={studio.tab}
       section={studio.section ?? null}
+      row={studio.row ?? null}
+      flow={studio.flow ?? null}
       onClose={() => undefined}
     />
   );
@@ -127,12 +129,47 @@ describe('the Workspace page', () => {
     });
   });
 
+  it('opens the restore flow from the header and keeps it in the address', async () => {
+    open({ tab: 'projects' });
+    render(<Harness />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Restore all pages' }, WAIT));
+
+    expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'workspace', flow: 'restore' });
+  });
+
+  it('opens the copy flow from the header once another workspace exists', async () => {
+    const other = buildStoryWorkspace({
+      id: brandId<WorkspaceId>({ value: 'workspace-northwind' }),
+      name: 'Northwind',
+      slug: 'northwind',
+    });
+    useAppStore.setState({ workspaces: [workspace, other] });
+    open({ tab: 'projects' });
+    render(<Harness />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Copy all pages…' }, WAIT));
+
+    expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'workspace', flow: 'copy' });
+  });
+
+  it('turns Copy all pages off while there is no other workspace', async () => {
+    open({ tab: 'projects' });
+    render(<Harness />);
+
+    const copy = await screen.findByRole('button', { name: 'Copy all pages…' }, WAIT);
+
+    expect(copy.hasAttribute('disabled')).toBe(true);
+  });
+
   it('falls back to Projects for a tab it does not know', async () => {
     render(
       <WorkspacePage
         workspace={workspace}
         tab="unknown"
         section={null}
+        row={null}
+        flow={null}
         onClose={() => undefined}
       />,
     );

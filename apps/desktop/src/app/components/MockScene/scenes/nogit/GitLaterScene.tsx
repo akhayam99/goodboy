@@ -11,8 +11,8 @@ import { useAppStore } from '../../../../../store';
 import type { FolderGitNotice } from '../../../../../store/slices/folder-purpose/state';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { sceneClock } from '../../sceneClock';
-import { SettingsFrame } from '../audit/SettingsFrame';
 import { SETTINGS_WORKSPACE, SETTINGS_WORKSPACE_ID } from '../audit/settingsSeed';
+import { WorkspaceSectionScene } from '../surfaces/workspace-page/WorkspaceSectionScene';
 
 export type GitLaterState = 'none' | 'review' | 'tracked' | 'detected' | 'empty';
 
@@ -136,11 +136,8 @@ export const GitLaterScene = ({ theme, state }: Props) => {
   }, [theme]);
 
   return (
-    <SettingsFrame
-      focus={{
-        scope: 'workspace',
-        section: state === 'review' ? 'track-with-git' : 'folder-options',
-      }}
+    <WorkspaceSectionScene
+      section={state === 'review' ? 'track-with-git' : 'folder-options'}
       seed={seed}
     />
   );

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Button, EmptyState } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
-import { openSettings } from '../../../../settings/openSettings';
 import type { ProjectGitStatusEntry } from '../../../hooks/useProjectGitStatuses';
 import { TrackWithGitFlow } from '../../TrackWithGitFlow';
+import { openWorkspacePage } from '../../../openWorkspacePage';
 
 type Props = {
   readonly entries: ReadonlyArray<ProjectGitStatusEntry>;
@@ -22,11 +22,7 @@ export const BlockedBoard = ({ entries, title, description }: Props) => {
         description={description}
         action={
           unborn === null ? (
-            <Button
-              size="md"
-              variant="secondary"
-              onClick={() => openSettings({ scope: 'workspace' })}
-            >
+            <Button size="md" variant="secondary" onClick={() => openWorkspacePage()}>
               Open workspace settings
             </Button>
           ) : isCommitting ? null : (

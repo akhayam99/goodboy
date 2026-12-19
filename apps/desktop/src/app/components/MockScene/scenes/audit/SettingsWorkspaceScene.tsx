@@ -4,10 +4,10 @@ import { scriptPinId } from '../../../../../features/scripts/scriptPinId';
 import { scriptPinsKey } from '../../../../../features/scripts/scriptPinsKey';
 import type { ProjectRootScripts } from '../../../../../store/slices/scripts/state';
 import { useAppStore } from '../../../../../store';
-import { SettingsFrame } from './SettingsFrame';
 import { sceneParam } from './sceneParams';
 import { SETTINGS_PROJECTS } from './settingsSeed';
 import { seedStorageScene } from '../brand/StorageScene';
+import { WorkspaceSectionScene } from '../surfaces/workspace-page/WorkspaceSectionScene';
 
 const SECTION = sceneParam({ key: 'section' }) ?? undefined;
 
@@ -64,8 +64,8 @@ const seedBranchesPage = (): void => {
 };
 
 export const SettingsWorkspaceScene = () => (
-  <SettingsFrame
-    focus={{ scope: 'workspace', section: SECTION }}
+  <WorkspaceSectionScene
+    section={SECTION}
     seed={SECTION === 'branches' ? seedBranchesPage : seedProjectScripts}
   />
 );

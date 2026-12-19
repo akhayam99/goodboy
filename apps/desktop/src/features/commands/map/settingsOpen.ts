@@ -1,4 +1,5 @@
 import { openSettings } from '../../settings/openSettings';
+import { openWorkspacePage } from '../../workspace/openWorkspacePage';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { SETTINGS_SECTIONS } from './settingsSections';
@@ -43,7 +44,11 @@ export const SETTINGS_OPEN: AnyVoiceCommand = commandFromStoreWrite<SettingsArgs
       if (found === undefined) {
         return { isOk: false, reason: "That settings page doesn't exist." };
       }
-      openSettings({ scope: found.scope, section: found.section });
+      if (found.scope === 'workspace') {
+        openWorkspacePage({ section: found.section });
+      } else {
+        openSettings({ scope: 'app', section: found.section });
+      }
       return { isOk: true, touched: [{ kind: 'setting', id: found.choice }] };
     },
   },

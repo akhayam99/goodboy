@@ -1,6 +1,6 @@
 import type { ProjectId, WorkspaceGitStatus } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { SettingsFrame } from '../audit/SettingsFrame';
+import { WorkspaceSectionScene } from '../surfaces/workspace-page/WorkspaceSectionScene';
 
 const readyStatus: WorkspaceGitStatus = {
   state: 'ready',
@@ -25,6 +25,4 @@ const seed = (): void => {
   });
 };
 
-export const WorkspaceProjectsScene = () => (
-  <SettingsFrame focus={{ scope: 'workspace' }} seed={seed} />
-);
+export const WorkspaceProjectsScene = () => <WorkspaceSectionScene seed={seed} />;

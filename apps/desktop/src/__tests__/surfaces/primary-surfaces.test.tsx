@@ -37,13 +37,12 @@ import { InboxDetail } from '../../features/inbox/components/InboxStudio/InboxDe
 import type { InboxProvider, InboxRecord } from '../../features/inbox/types';
 import { StageBoard } from '../../features/workspace/components/StageBoard';
 import { SettingsStudio } from '../../features/settings/components/SettingsStudio';
-import { renderWorkflowsPage } from '../../app/components/AppOverlayRouter/renderWorkflowsPage';
+import { WorkspacePage } from '../../app/components/WorkspacePage';
 import { SessionDraftPane } from '../../features/session/components/SessionDraftPane';
 import { WorkspaceSwitcher } from '../../features/workspace/components/WorkspaceSwitcher';
 import { ContextDrawer } from '../../features/session/components/ContextDrawer';
 import { BranchPage } from '../../features/branch/components/BranchPage';
 import { CONTEXT_SECTION_LABEL } from '../../features/session/contextSections';
-import type { SettingsFocus } from '../../features/settings/settingsFocus';
 
 const LINKED_PR_URL = 'https://example.invalid/cascade/pull/231';
 
@@ -410,29 +409,43 @@ describe('primary surfaces mount on real store selectors', () => {
     expectNoRenderLoop();
   });
 
+  it('opens app settings', async () => {
+    seedSettingsBase();
+
+    await mountSurface({
+      ui: (
+        <SettingsStudio
+          focus={{ scope: 'app' }}
+          onScopeChange={() => undefined}
+          onClose={() => undefined}
+        />
+      ),
+    });
+
+    expect(screen.getAllByText('Look and alerts').length).toBeGreaterThan(0);
+    expectNoRenderLoop();
+  });
+
   it.each([
-    ['app settings', { scope: 'app' }, 'Look and alerts'],
-    ['workspace settings with its rail', { scope: 'workspace' }, 'Projects'],
-    ['the workspace Models page', { scope: 'workspace', section: 'models' }, 'Models'],
-  ] satisfies ReadonlyArray<readonly [string, SettingsFocus, string]>)(
-    'opens %s',
-    async (_name, focus, text) => {
-      seedSettingsBase();
+    { tab: 'projects', text: 'Projects' },
+    { tab: 'models', text: 'Models' },
+  ] as const)('opens the workspace $tab tab', async ({ tab, text }) => {
+    seedSettingsBase();
 
-      await mountSurface({
-        ui: (
-          <SettingsStudio
-            renderWorkflowsPage={renderWorkflowsPage}
-            currentWorkspace={SETTINGS_WORKSPACE}
-            focus={focus}
-            onScopeChange={() => undefined}
-            onClose={() => undefined}
-          />
-        ),
-      });
+    await mountSurface({
+      ui: (
+        <WorkspacePage
+          workspace={SETTINGS_WORKSPACE}
+          tab={tab}
+          section={null}
+          row={null}
+          flow={null}
+          onClose={() => undefined}
+        />
+      ),
+    });
 
-      expect(screen.getAllByText(text).length).toBeGreaterThan(0);
-      expectNoRenderLoop();
-    },
-  );
+    expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+    expectNoRenderLoop();
+  });
 });

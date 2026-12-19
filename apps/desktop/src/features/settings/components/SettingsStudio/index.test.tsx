@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import type { IsoDateTime, Workspace, WorkspaceId } from '@goodboy/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
@@ -146,17 +145,7 @@ vi.mock('../../../../store', () => ({
   useCurrentWorkspace: () => null,
 }));
 
-vi.mock('../../../providers/components/ProviderStudio/DefaultsPanel', () => ({
-  DefaultsPanel: ({ focusSection }: { readonly focusSection?: string }) => (
-    <div>{`Models content ${focusSection ?? 'top'}`}</div>
-  ),
-}));
-
 vi.mock('../../../storage/components/CleanupSection', () => ({ CleanupSection: () => null }));
-
-vi.mock('./WorkspaceScopePanel', () => ({
-  WorkspaceScopePanel: () => <div>Workspace settings content</div>,
-}));
 
 vi.mock('../../../../shared/components/Toast', () => ({
   useToast: () => ({ showToast: toastMock }),
@@ -170,27 +159,6 @@ import { SettingsStudio } from './index';
 import { APP_SECTIONS } from '../../pages/appSections';
 import type { SettingsFocus, SettingsScopeChange } from '../../settingsFocus';
 import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
-import { aWorkspace } from '@goodboy/types/testing';
-
-const renderWorkflowsPage = () => <div>Lead and workflows content</div>;
-
-const HARBORLINE: Workspace = aWorkspace({ name: 'Harborline' });
-
-type WorkspaceFocusParams = {
-  readonly focus: SettingsFocus;
-  readonly onScopeChange?: (params: SettingsScopeChange) => void;
-};
-
-const renderWorkspace = ({ focus, onScopeChange = vi.fn() }: WorkspaceFocusParams) =>
-  render(
-    <SettingsStudio
-      renderWorkflowsPage={renderWorkflowsPage}
-      currentWorkspace={HARBORLINE}
-      onScopeChange={onScopeChange}
-      focus={focus}
-      onClose={vi.fn()}
-    />,
-  );
 
 beforeEach(() => {
   Object.defineProperty(Element.prototype, 'scrollIntoView', {
@@ -213,104 +181,66 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('SettingsStudio', () => {
-  it('opens the workspace Models page, at a model row when one is named', () => {
-    const workspace: Workspace = {
-      id: 'workspace-1' as WorkspaceId,
-      name: 'Workspace',
-      slug: 'workspace',
-      overrides: {
-        defaultProviderId: null,
-        defaultBranchPrefix: null,
-        defaultVerbosity: null,
-        providerBindings: null,
-        taskModels: null,
-        roleModels: null,
-        parallelAgents: null,
-        providerPool: null,
-        attributionFooter: null,
-        replyVoice: null,
-        replyStyleNote: null,
-        replyTemplateFixed: null,
-        replyTemplateNoChange: null,
-        resolveOnGithub: null,
-        resolveCommitStyle: null,
-        afterMerge: null,
-        defaultBranchTemplate: null,
-      },
-      createdAt: '2026-09-01' as IsoDateTime,
-      updatedAt: '2026-09-01' as IsoDateTime,
-    };
-    const { rerender } = render(
-      <SettingsStudio
-        renderWorkflowsPage={renderWorkflowsPage}
-        currentWorkspace={workspace}
-        onScopeChange={vi.fn()}
-        focus={{ scope: 'workspace', section: 'models' }}
-        onClose={vi.fn()}
-      />,
-    );
-    expect(screen.getByText('Models content top')).toBeDefined();
-    const rail = screen.getByRole('navigation', { name: 'Settings scopes' });
-    expect(within(rail).getByRole('button', { name: 'Models' }).getAttribute('aria-current')).toBe(
-      'true',
-    );
-    expect(within(rail).queryByRole('button', { name: /^Integrations/ })).toBeNull();
+  it.each([
+    { section: 'models', tab: 'models', placed: null },
+    { section: 'summarizer', tab: 'models', placed: null },
+    { section: 'projects', tab: 'projects', placed: null },
+    { section: 'track-with-git', tab: 'projects', placed: 'track-with-git' },
+    { section: 'profile', tab: 'rules', placed: 'about-you' },
+    { section: 'general', tab: 'rules', placed: 'initiative' },
+    { section: 'workflows', tab: 'rules', placed: 'initiative' },
+    { section: 'permissions', tab: 'rules', placed: 'permissions' },
+    { section: 'security-findings', tab: 'rules', placed: 'trust' },
+    { section: 'branches', tab: 'rules', placed: 'branches' },
+    { section: 'after-merge', tab: 'rules', placed: 'branches' },
+    { section: 'review-replies', tab: 'rules', placed: 'replies-and-commits' },
+  ])(
+    'hands the old workspace link $section to the Workspace page, $tab tab, and remembers nothing',
+    ({ section, tab, placed }) => {
+      render(
+        <SettingsStudio
+          onScopeChange={vi.fn()}
+          focus={{ scope: 'workspace', section }}
+          onClose={vi.fn()}
+        />,
+      );
 
-    rerender(
-      <SettingsStudio
-        renderWorkflowsPage={renderWorkflowsPage}
-        currentWorkspace={workspace}
-        onScopeChange={vi.fn()}
-        focus={{ scope: 'workspace', section: 'summarizer' }}
-        onClose={vi.fn()}
-      />,
-    );
-    expect(screen.getByText('Models content summarizer')).toBeDefined();
-  });
-
-  it.each(['general', 'workflow_orchestrator'])(
-    'hands the old run defaults door %s to Lead and workflows, Run defaults, and remembers nothing',
-    (section) => {
-      const onScopeChange = vi.fn();
-      renderWorkspace({ focus: { scope: 'workspace', section }, onScopeChange });
-
-      expect(state.setWorkflowStudioView).toHaveBeenCalledWith('every');
-      expect(onScopeChange).toHaveBeenCalledWith({ scope: 'workspace', section: 'workflows' });
-      expect(state.navigate).not.toHaveBeenCalled();
+      expect(state.navigate).toHaveBeenCalledWith({
+        studio: { kind: 'workspace', tab, section: placed },
+        mode: 'replace',
+      });
       expect(state.rememberSettingsFocus).not.toHaveBeenCalled();
-      expect(screen.queryByText('Workspace settings content')).toBeNull();
+      expect(screen.queryByRole('heading', { level: 1, name: 'Look and alerts' })).toBeNull();
     },
   );
 
-  it('carries a searched row into Run defaults so it can scroll to it', () => {
-    renderWorkspace({ focus: { scope: 'workspace', section: 'general', row: 'parallel-agents' } });
+  it('carries a searched row to the Workspace page so it can scroll to it', () => {
+    render(
+      <SettingsStudio
+        onScopeChange={vi.fn()}
+        focus={{ scope: 'workspace', section: 'general', row: 'parallel-agents' }}
+        onClose={vi.fn()}
+      />,
+    );
 
-    expect(state.setEveryRunFocusRow).toHaveBeenCalledWith({ row: 'parallel-agents' });
-    expect(state.setWorkflowStudioView).toHaveBeenCalledWith('every');
+    expect(state.navigate).toHaveBeenCalledWith({
+      studio: { kind: 'workspace', tab: 'rules', section: 'initiative', row: 'parallel-agents' },
+      mode: 'replace',
+    });
   });
 
-  it('draws the workflows panel on the Lead and workflows page', () => {
-    renderWorkspace({ focus: { scope: 'workspace', section: 'workflows' } });
+  it('draws only This Mac, with no workspace group and no Lead and workflows page', () => {
+    render(<SettingsStudio onScopeChange={vi.fn()} focus={{ scope: 'app' }} onClose={vi.fn()} />);
 
-    screen.getByText('Lead and workflows content');
-    expect(screen.queryByText('Workspace settings content')).toBeNull();
-  });
-
-  it('lists no Runs page in the workspace rail', () => {
-    renderWorkspace({ focus: { scope: 'workspace', section: 'projects' } });
-
-    const pages = screen.getByRole('list', { name: 'Harborline settings' });
-    expect(within(pages).queryByRole('button', { name: 'Runs' })).toBeNull();
-    expect(state.navigate).not.toHaveBeenCalled();
     const rail = screen.getByRole('navigation', { name: 'Settings scopes' });
-    expect(
-      within(rail).queryByRole('button', { name: /^Run defaults are in Workflows/ }),
-    ).toBeNull();
+    expect(within(rail).getAllByRole('list')).toHaveLength(1);
+    expect(within(rail).queryByRole('button', { name: 'Lead and workflows' })).toBeNull();
+    expect(within(rail).queryByText('Open a workspace to see its settings.')).toBeNull();
   });
 
   it('opens Look and alerts when the remembered page was the old Runs page', () => {
     state.lastSettingsFocus = { scope: 'workspace', section: 'general' };
-    renderWorkspace({ focus: { scope: 'home' } });
+    render(<SettingsStudio onScopeChange={vi.fn()} focus={{ scope: 'home' }} onClose={vi.fn()} />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Look and alerts' })).toBeDefined();
     expect(state.navigate).not.toHaveBeenCalled();
@@ -325,8 +255,6 @@ describe('SettingsStudio', () => {
   } = {}) =>
     render(
       <SettingsStudio
-        renderWorkflowsPage={renderWorkflowsPage}
-        currentWorkspace={null}
         onScopeChange={onScopeChange}
         focus={section === undefined ? { scope: 'app' } : { scope: 'app', section }}
         onClose={vi.fn()}
@@ -408,42 +336,15 @@ describe('SettingsStudio', () => {
   });
 
   it.each([
-    {
-      section: 'security-findings',
-      page: 'Look and alerts',
-      moved: { scope: 'workspace', section: 'permissions' },
-    },
-    {
-      section: 'branches',
-      page: 'Look and alerts',
-      moved: { scope: 'workspace', section: 'branches' },
-    },
-  ])('moves the old $section link to its new page', ({ section, page, moved }) => {
-    const onScopeChange = vi.fn();
-    renderApp({ section, onScopeChange });
+    { section: 'security-findings', tab: 'rules', placed: 'trust' },
+    { section: 'branches', tab: 'rules', placed: 'branches' },
+  ])('moves the old $section link to the Workspace page', ({ section, tab, placed }) => {
+    renderApp({ section });
 
-    expect(screen.getByRole('heading', { level: 1, name: page })).toBeDefined();
-    expect(onScopeChange).toHaveBeenCalledWith(moved);
-  });
-
-  it('says why the workspace group is empty, with no row pointing to Connections', () => {
-    render(
-      <SettingsStudio
-        renderWorkflowsPage={renderWorkflowsPage}
-        currentWorkspace={null}
-        onScopeChange={vi.fn()}
-        focus={{ scope: 'workspace' }}
-        onClose={vi.fn()}
-      />,
-    );
-
-    const rail = screen.getByRole('navigation', { name: /settings scopes/i });
-    expect(within(rail).queryByRole('list', { name: 'Workspace settings' })).toBeNull();
-    expect(within(rail).queryByRole('button', { name: /^Integrations/ })).toBeNull();
-    expect(within(rail).queryByRole('button', { name: /^Providers/ })).toBeNull();
-    expect(within(rail).getByText('Open a workspace to see its settings.')).toBeDefined();
-    expect(within(rail).queryByRole('button', { name: 'Open Connections' })).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Look and alerts' })).toBeDefined();
+    expect(state.navigate).toHaveBeenCalledWith({
+      studio: { kind: 'workspace', tab, section: placed },
+      mode: 'replace',
+    });
   });
 
   it('keeps one rail mounted across pages', () => {
@@ -452,8 +353,6 @@ describe('SettingsStudio', () => {
 
     rerender(
       <SettingsStudio
-        renderWorkflowsPage={renderWorkflowsPage}
-        currentWorkspace={null}
         onScopeChange={vi.fn()}
         focus={{ scope: 'app', section: 'storage' }}
         onClose={vi.fn()}
@@ -572,13 +471,7 @@ describe('SettingsStudio', () => {
 
   const renderHome = (onScopeChange = vi.fn()) =>
     render(
-      <SettingsStudio
-        renderWorkflowsPage={renderWorkflowsPage}
-        currentWorkspace={null}
-        onScopeChange={onScopeChange}
-        focus={{ scope: 'home' }}
-        onClose={vi.fn()}
-      />,
+      <SettingsStudio onScopeChange={onScopeChange} focus={{ scope: 'home' }} onClose={vi.fn()} />,
     );
 
   it('opens on General the first time and keeps the rail in view', () => {
@@ -603,7 +496,7 @@ describe('SettingsStudio', () => {
     }
   });
 
-  it('opens on General when the last page needs a workspace and there is none', () => {
+  it('opens on General when the last page was a workspace page', () => {
     state.lastSettingsFocus = { scope: 'workspace', section: 'projects' };
     try {
       renderHome();
@@ -614,7 +507,7 @@ describe('SettingsStudio', () => {
     }
   });
 
-  it('opens General when the last visit moved to a workspace page and no workspace is open', () => {
+  it('opens General when the last visit moved to a workspace page', () => {
     state.lastSettingsFocus = { scope: 'app', section: 'security-findings' };
     try {
       const onScopeChange = vi.fn();
@@ -672,8 +565,6 @@ describe('SettingsStudio, the page it draws', () => {
   const mountPage = () =>
     render(
       <SettingsStudio
-        renderWorkflowsPage={renderWorkflowsPage}
-        currentWorkspace={null}
         onScopeChange={vi.fn()}
         focus={{ scope: 'app' }}
         onClose={vi.fn()}
@@ -710,15 +601,7 @@ describe('SettingsStudio, the page it draws', () => {
   });
 
   it('keeps the chrome rail in the launcher', () => {
-    render(
-      <SettingsStudio
-        renderWorkflowsPage={renderWorkflowsPage}
-        currentWorkspace={null}
-        onScopeChange={vi.fn()}
-        focus={{ scope: 'app' }}
-        onClose={vi.fn()}
-      />,
-    );
+    render(<SettingsStudio onScopeChange={vi.fn()} focus={{ scope: 'app' }} onClose={vi.fn()} />);
 
     expect(document.querySelector('[data-studio-rail="chrome"]')).not.toBeNull();
     screen.getByRole('complementary', { name: 'Settings scopes' });

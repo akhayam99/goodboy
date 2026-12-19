@@ -20,6 +20,7 @@ import { useChatMessageLoad } from '../../hooks/useChatMessageLoad';
 import { useStudioDrawer } from '../../../../shared/hooks/useStudioDrawer';
 import { NAMES } from '../../../../shared/utils/names';
 import { CHECK_STATE, NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
+import { workspaceStudioOf } from '../../../workspace/workspaceStudioOf';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -187,11 +188,7 @@ export const ChatRoom = ({ workspaceId, chat, onCreated, onRemoved, onNewChat }:
               isLoading={chatId !== null && messages === undefined && failedLoad === null}
               composer={composer}
               onAsk={(question) => void send({ text: question })}
-              onAddProject={() =>
-                navigate({
-                  studio: { kind: 'settings', focus: { scope: 'workspace', section: 'projects' } },
-                })
-              }
+              onAddProject={() => navigate({ studio: workspaceStudioOf({ section: 'projects' }) })}
             />
           </PageColumn>
         ) : (
