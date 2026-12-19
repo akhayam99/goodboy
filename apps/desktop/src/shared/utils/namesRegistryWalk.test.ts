@@ -5,7 +5,6 @@ import { STUDIO_META } from '../../app/components/StudioFrame/studioMeta';
 import { BRANCH_TAB_REGISTRY, branchTabsOf } from '../../features/branch/branchTabs';
 import { RAIL_TOOLS } from '../../features/session/components/SessionTools/sessionTools';
 import { DESTINATIONS } from '../navigation/destinations';
-import { WORKSPACE_PAGE_NAME } from '../navigation/workspacePageName';
 import { NAMES, formerNamesOf } from './names';
 
 type NamesNode = string | { readonly [key: string]: NamesNode };
@@ -23,10 +22,7 @@ const valuesIn = ({ node }: ValuesParams): ReadonlyArray<string> =>
     ? [node]
     : Object.values(node).flatMap((child) => valuesIn({ node: child }));
 
-const NAME_VALUES: ReadonlySet<string> = new Set([
-  ...valuesIn({ node: NAMES }),
-  WORKSPACE_PAGE_NAME,
-]);
+const NAME_VALUES: ReadonlySet<string> = new Set(valuesIn({ node: NAMES }));
 
 const strayOf = ({ labels }: StrayParams): ReadonlyArray<string> =>
   labels.filter((label) => !NAME_VALUES.has(label));

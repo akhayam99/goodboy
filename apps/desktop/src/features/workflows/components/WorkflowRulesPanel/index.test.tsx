@@ -92,7 +92,7 @@ const panel = () => render(<WorkflowRulesPanel workspaceId={HARBORLINE.id} />);
 
 const levelBand = () => within(screen.getByRole('region', { name: 'New runs' }));
 
-const spendingBand = () => within(screen.getByRole('region', { name: NAMES.spendCap }));
+const spendingBand = () => within(screen.getByRole('region', { name: NAMES.spendEachRun }));
 
 const levelChip = () =>
   levelBand().getByRole('button', { name: new RegExp(`^${LEVEL_TITLE} level`) });
@@ -227,7 +227,7 @@ describe('WorkflowRulesPanel', () => {
     expect(screen.queryByText('Start as')).toBeNull();
     expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
       'New runs',
-      NAMES.spendCap,
+      NAMES.spendEachRun,
       'Agents',
       'Guidance',
       'Advanced',

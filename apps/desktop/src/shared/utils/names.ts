@@ -109,6 +109,8 @@ export const NAMES = {
   questions: 'Questions',
   agents: 'Agents',
   runs: 'Runs',
+  rules: 'Rules',
+  workspacePage: 'Workspace',
   runsRunning: 'Running agents',
   lead: LEAD,
   orchestrated: 'Orchestrated',
@@ -141,6 +143,9 @@ export const NAMES = {
   help: 'Help',
   spendCap: 'Limit',
   spendCaps: 'Limits',
+  spendEachRun: 'Each new run',
+  pullRequestsAndMerging: 'Pull requests and merging',
+  howAgentsAnswer: 'How agents answer you',
   usage: 'Usage',
   spend: 'Spend',
   copyContext: 'Copy context',
@@ -335,7 +340,7 @@ export const NAMES = {
 } as const;
 
 const FORMER_NAMES: Readonly<Record<string, ReadonlyArray<string>>> = {
-  [NAMES.runs]: ['Workflow runs', 'Rules', 'Workflow rules'],
+  [NAMES.runs]: ['Workflow runs', 'Workflow rules'],
   [NAMES.spend]: ['Spending'],
   [NAMES.aboutYou]: ['Profile', 'Your profile'],
   [NAMES.startTranscribing]: ['Start transcript'],
@@ -347,6 +352,7 @@ const FORMER_NAMES: Readonly<Record<string, ReadonlyArray<string>>> = {
   [NAMES.whatsNew]: ['Changelog'],
   [NAMES.spendCap]: ['Spend cap', 'Spend limit', 'Default cap', 'Cap', 'Budget cap'],
   [NAMES.spendCaps]: ['Spend caps', 'Budget rules'],
+  [NAMES.pullRequestsAndMerging]: ['What a goal may reach'],
   [NAMES.copyContext]: ['Copy as brief'],
   [NAMES.models]: ['Defaults', 'Provider defaults'],
   [NAMES.addPlainFolder]: ['Link a plain folder'],

@@ -1,7 +1,9 @@
 import type { PageTabOption } from '@goodboy/ui';
+import { NAMES } from '../../shared/utils/names';
 
 export const WORKSPACE_TABS = [
   { value: 'projects', label: 'Projects' },
+  { value: 'rules', label: NAMES.rules },
   { value: 'models', label: 'Models' },
 ] as const satisfies ReadonlyArray<PageTabOption>;
 

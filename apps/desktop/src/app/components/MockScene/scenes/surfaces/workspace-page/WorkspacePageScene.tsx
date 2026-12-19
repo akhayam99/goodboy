@@ -11,20 +11,23 @@ import { WorkspacePageSlot } from './WorkspacePageSlot';
 
 type Props = {
   readonly tab: WorkspaceTab;
+  readonly section?: string;
 };
 
 const noop = () => undefined;
 
-export const WorkspacePageScene = ({ tab }: Props) => {
+export const WorkspacePageScene = ({ tab, section }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     installSettingsInvokeMocks();
     seedSettingsBase();
     SETTINGS_PROJECTS_SEEDS.rows();
-    useAppStore.getState().navigate({ studio: { kind: 'workspace', tab, section: null } });
+    useAppStore
+      .getState()
+      .navigate({ studio: { kind: 'workspace', tab, section: section ?? null } });
     setIsReady(true);
-  }, [tab]);
+  }, [tab, section]);
 
   if (!isReady) {
     return null;

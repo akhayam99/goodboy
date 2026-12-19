@@ -92,9 +92,9 @@ describe('the Every run tab', () => {
     renderPanel();
 
     fireEvent.click(tabs().getByRole('tab', { name: 'Run defaults' }));
-    await screen.findByRole('region', { name: NAMES.spendCap });
+    await screen.findByRole('region', { name: NAMES.spendEachRun });
 
     fireEvent.click(tabs().getByRole('tab', { name: /^Workflows/ }));
-    expect(screen.queryByRole('region', { name: NAMES.spendCap })).toBeNull();
+    expect(screen.queryByRole('region', { name: NAMES.spendEachRun })).toBeNull();
   });
 });
