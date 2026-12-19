@@ -39,6 +39,10 @@ const CalendarStudio = lazyNamed({
   load: () => import('../../../features/calendar/components/CalendarStudio'),
   pick: ({ CalendarStudio }) => CalendarStudio,
 });
+const WorkspacePage = lazyNamed({
+  load: () => import('../../../features/workspace/components/WorkspacePage'),
+  pick: ({ WorkspacePage }) => WorkspacePage,
+});
 const VoiceStudio = lazyNamed({
   load: () => import('../../../features/voice/components/VoiceStudio'),
   pick: ({ VoiceStudio }) => VoiceStudio,
@@ -112,6 +116,15 @@ export const renderStudio = ({
     case 'calendar':
       return currentWorkspace === null ? null : (
         <CalendarStudio workspaceId={currentWorkspace.id} onClose={close} />
+      );
+    case 'workspace':
+      return currentWorkspace === null ? null : (
+        <WorkspacePage
+          workspace={currentWorkspace}
+          tab={overlay.tab}
+          section={overlay.section ?? null}
+          onClose={close}
+        />
       );
     case 'voice':
       return <VoiceStudio onClose={close} />;

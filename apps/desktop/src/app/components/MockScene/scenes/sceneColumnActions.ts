@@ -11,6 +11,7 @@ export const SCENE_COLUMN_ACTIONS: ColumnActions = {
   openNewChat: noop,
   openConnections: noop,
   openCalendar: noop,
+  openWorkspacePage: noop,
   openImpact: noop,
   openSettings: noop,
   openChangelog: noop,

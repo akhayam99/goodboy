@@ -54,7 +54,13 @@ const openHelpPanel = async (): Promise<void> => {
   await clickButton(/^Help/);
 };
 
-const DOOR_ORDER: ReadonlyArray<string> = ['board', 'inbox', 'chat', 'connections'];
+const DOOR_ORDER: ReadonlyArray<string> = [
+  'board',
+  'inbox',
+  'chat',
+  'workspacePage',
+  'connections',
+];
 
 const railTool = (name: 'terminal' | 'browser' | 'monitoring'): HTMLElement => {
   return screen.getByTestId(`pane-toggle-${name}`);
@@ -256,6 +262,18 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
+    name: 'column: workspace',
+    covers: ['openWorkspacePage', 'studio:workspace'],
+    door: 'visible',
+    open: () => click(doorIn('workspacePage')),
+    lands: both(
+      () => studio('Workspace'),
+      () => visible('tab', 'Projects'),
+      () => visible('tab', 'Models'),
+      async () => expect(doorIn('workspacePage').getAttribute('aria-current')).toBe('page'),
+    ),
+  },
+  {
     name: 'palette: Go to Voice',
     covers: ['studio:voice', 'palette:Voice control'],
     door: 'palette',
@@ -290,6 +308,12 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       () => studio('Your list'),
       () => heading('Your list'),
     ),
+  },
+  {
+    name: 'palette: Go to Workspace',
+    covers: ['palette:Workspace'],
+    open: () => openPalette(/^Workspace$/, 'Workspace'),
+    lands: () => studio('Workspace'),
   },
   {
     name: 'palette: Go to Your list',
