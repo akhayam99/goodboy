@@ -46,6 +46,10 @@ type RowParams = {
   readonly title: string;
 };
 
+type OwnerArgs = {
+  readonly args: { readonly owner: { readonly sessionId: string } };
+};
+
 type CommandParams = {
   readonly command: string;
 };
@@ -85,7 +89,11 @@ const OWNER_TAB = rowOf({
   title: 'Payouts',
 });
 
-const factsOf = ({ tab }: { readonly tab: BrowserTab }): BrowserTabFacts => ({
+type FactsParams = {
+  readonly tab: BrowserTab;
+};
+
+const factsOf = ({ tab }: FactsParams): BrowserTabFacts => ({
   id: `live-${tab.id}`,
   sessionId: tab.sessionId ?? HOST_ID,
   url: tab.url,
@@ -136,11 +144,8 @@ beforeEach(async () => {
   });
   store.getState().openDrawer({ kind: 'browser', sessionId: HOST_ID, payload: null });
   stubStoryInvoke({
-    browser_tab_rows_list: ({
-      args,
-    }: {
-      readonly args: { readonly owner: { readonly sessionId: string } };
-    }) => (args.owner.sessionId === OWNER_ID ? [OWNER_TAB] : [HOST_TAB]),
+    browser_tab_rows_list: ({ args }: OwnerArgs) =>
+      args.owner.sessionId === OWNER_ID ? [OWNER_TAB] : [HOST_TAB],
     browser_workspace_tab_rows_list: () => [HOST_TAB, OWNER_TAB],
     browser_tab_list: () => live,
     browser_visits_list: [],
@@ -181,7 +186,11 @@ const renderPane = async (): Promise<HTMLElement> => {
   return screen.findByRole('navigation', { name: 'Browser tabs' });
 };
 
-const submitForm = ({ field }: { readonly field: HTMLElement }): void => {
+type FieldParams = {
+  readonly field: HTMLElement;
+};
+
+const submitForm = ({ field }: FieldParams): void => {
   const form = field.closest('form');
   if (form === null) {
     throw new Error('The address field sits in no form.');
@@ -391,6 +400,26 @@ const failPlacement = () => {
   });
 };
 
+const failPlacementLater = () => {
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const handler = storySpies.tauriInvoke.getMockImplementation();
+  storySpies.tauriInvoke.mockImplementation(async (name?: unknown, args?: unknown) => {
+    const placed: unknown =
+      typeof args === 'object' && args !== null ? Reflect.get(args, 'args') : null;
+    const tabId: unknown =
+      typeof placed === 'object' && placed !== null ? Reflect.get(placed, 'tabId') : null;
+    if (name === 'browser_tab_place' && tabId === `live-${OWNER_TAB.id}`) {
+      await gate;
+      throw { kind: 'refused', message: 'other-window' };
+    }
+    return handler?.(name, args);
+  });
+  return release;
+};
+
 const pickPayouts = async (): Promise<HTMLElement> => {
   fireEvent.click(screen.getByRole('button', { name: /Edit address/ }));
   const field = await screen.findByRole('combobox', { name: 'Address or search' });
@@ -434,10 +463,51 @@ describe('a tab live in another window', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('drops a late refusal of the visited tab once you are back on your own tab', async () => {
+    installFakeResizeObserver();
+    await renderPane();
+    const view = await waitFor(() => {
+      const found = document.querySelector('[data-browser-view]');
+      if (found === null) {
+        throw new Error('The pane draws no view placeholder yet.');
+      }
+      return found;
+    });
+    giveRect({ element: view });
+    const release = failPlacementLater();
+
+    visit();
+    await waitFor(() =>
+      expect(store.getState().browserVisitedTab[HOST_ID]?.tabId).toBe(OWNER_TAB.id),
+    );
+    act(() => store.getState().endBrowserVisit({ sessionId: HOST_ID }));
+    release();
+    await act(async () => {
+      for (let tick = 0; tick < 20; tick += 1) {
+        await Promise.resolve();
+      }
+    });
+
+    expect(store.getState().browserElsewhereTabs).toEqual({});
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('forgets the mark when the tab reports closed', async () => {
     await renderPane();
     act(() => store.getState().markBrowserTabElsewhere({ tabId: OWNER_TAB.id }));
     live = [...live, { ...factsOf({ tab: OWNER_TAB }), id: OWNER_TAB.id, state: 'closed' }];
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+
+    await waitFor(() =>
+      expect(store.getState().browserElsewhereTabs[OWNER_TAB.id]).toBeUndefined(),
+    );
+  });
+
+  it('forgets the mark of the saved row when its engine tab reports closed', async () => {
+    await renderPane();
+    act(() => store.getState().markBrowserTabElsewhere({ tabId: OWNER_TAB.id }));
+    live = [{ ...factsOf({ tab: OWNER_TAB }), state: 'closed' }];
 
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
 

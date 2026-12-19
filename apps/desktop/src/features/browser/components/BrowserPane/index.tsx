@@ -80,7 +80,10 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
     tab: parked.isParked || parked.isChecking ? null : shownTab,
     attempt: model.wakeAttempt,
     maxWidth: devicePresetOf({ id: model.devicePreset }).width,
-    onError: ({ error }) => {
+    onError: ({ error, tabId }) => {
+      if (tabId !== null && tabId !== shownTab?.id) {
+        return;
+      }
       const state = useAppStore.getState();
       if (model.visit !== null && shownTab !== null && isOtherWindow({ error })) {
         state.markBrowserTabElsewhere({ tabId: shownTab.id });

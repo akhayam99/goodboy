@@ -8,6 +8,7 @@ import { viewBoundsOf } from '../../viewBoundsOf';
 
 type ErrorParams = {
   readonly error: unknown;
+  readonly tabId: string | null;
 };
 
 type ShowParams = {
@@ -63,7 +64,7 @@ export const useNativePlacement = ({
     };
     const placement = createNativePlacement({
       sessionId,
-      onError: ({ error }) => onErrorRef.current({ error }),
+      onError: ({ error, tabId }) => onErrorRef.current({ error, tabId }),
       onShown: uncover,
     });
     placementRef.current = placement;
