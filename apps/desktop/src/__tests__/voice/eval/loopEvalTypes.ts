@@ -23,6 +23,7 @@ export type LoopObserved = {
   readonly totalMs: number;
   readonly appMs: number;
   readonly reasons: ReadonlyArray<string>;
+  readonly warmFailures: ReadonlyArray<string>;
   readonly error: string | null;
 };
 

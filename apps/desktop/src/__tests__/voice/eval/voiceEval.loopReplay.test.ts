@@ -145,6 +145,7 @@ describe('the loop eval on recorded turns', () => {
         totalMs: 30,
         appMs: 10,
         reasons: [],
+        warmFailures: [],
         error: null,
       },
       catalog: voiceCatalogOf({ commands }),

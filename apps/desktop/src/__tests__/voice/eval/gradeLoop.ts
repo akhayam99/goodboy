@@ -40,6 +40,9 @@ export const gradeLoop = ({ evalCase, observed, catalog, commands }: Params): Lo
     commands,
   });
   const isNotFound = evalCase.expect === 'notFound';
+  for (const failure of observed.warmFailures) {
+    problems.push(failure);
+  }
   if (observed.error !== null) {
     problems.push(`error ${observed.error}`);
   }

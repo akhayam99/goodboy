@@ -7,6 +7,8 @@ import type { EvalModel, LoopObserved, RoundTiming } from '../loopEvalTypes';
 import { failureReasonsOf } from '../failureReasonsOf';
 import { observedOutcomeOf } from '../observedOutcomeOf';
 import type { EvalCase } from '../voiceEvalTypes';
+import type { WarmCli } from '../createWarmCli';
+import { warmHandlersOf } from '../warmHandlersOf';
 import { caseWorldOf } from './caseWorldOf';
 import { modelBusyMsOf, type ModelSpan } from './modelBusyMsOf';
 import { evalFixture, sessionOfOn } from './evalWorld';
@@ -17,6 +19,7 @@ type Params = {
   readonly fx: ReturnType<typeof evalFixture>;
   readonly evalCase: EvalCase;
   readonly model: EvalModel;
+  readonly warm?: WarmCli;
 };
 
 type AnswerResult = {
@@ -46,11 +49,13 @@ export const runLoopCase = async ({
   fx,
   evalCase,
   model,
+  warm,
 }: Params): Promise<LoopObserved> => {
   const roundMs: Array<number> = [];
   const spans: Array<ModelSpan> = [];
   const startMs: Array<number> = [];
   const timings: Array<RoundTiming> = [];
+  const warmFailures: Array<string> = [];
   const promptChars: Array<number> = [];
   const world = caseWorldOf({ fx, evalCase });
   const transcripts = new Map<string, string>();
@@ -72,6 +77,56 @@ export const runLoopCase = async ({
       return { text: '', error: String(error) };
     }
   };
+  const oneShotWarm = {
+    voice_warm_start: async ({ args }: WarmStartParams) => {
+      const started = Date.now();
+      const processId = `eval-warm-${systemPrompts.size + 1}`;
+      systemPrompts.set(processId, args.systemPrompt);
+      startMs.push(Date.now() - started);
+      return { processId };
+    },
+    voice_warm_ask: async ({ args }: WarmAskParams) => {
+      const before = transcripts.get(args.processId);
+      const userMessage =
+        before === undefined ? args.userMessage : `${before}\n\n${args.userMessage}`;
+      const asked = Date.now();
+      const answer = await answerOf({
+        args: {
+          providerId: 'anthropic',
+          systemPrompt: systemPrompts.get(args.processId) ?? '',
+          userMessage,
+        },
+      });
+      const totalMs = Date.now() - asked;
+      transcripts.set(args.processId, `${userMessage}\n\nYour answer: ${answer.text}`);
+      timings.push({ startMs: startMs.at(-1) ?? 0, firstByteMs: totalMs, totalMs });
+      if (answer.error !== null) {
+        warmFailures.push(`warm ask error: ${answer.error}`);
+      }
+      return {
+        outcome: 'answered',
+        text: answer.error ?? answer.text,
+        isError: answer.error !== null,
+        firstByteMs: totalMs,
+        totalMs,
+      };
+    },
+  };
+  const liveWarm =
+    warm === undefined
+      ? null
+      : warmHandlersOf({
+          warm,
+          onRound: ({ timing, failure, startedAt, endedAt, chars }) => {
+            roundMs.push(endedAt - startedAt);
+            spans.push({ from: startedAt, to: endedAt });
+            promptChars.push(chars);
+            timings.push(timing);
+            if (failure !== null) {
+              warmFailures.push(failure);
+            }
+          },
+        });
   const stubInvoke = (): void =>
     stubStoryInvoke({
       ...world.invoke,
@@ -87,36 +142,7 @@ export const runLoopCase = async ({
         };
       },
       summarize_cancel: null,
-      voice_warm_start: async ({ args }: WarmStartParams) => {
-        const started = Date.now();
-        const processId = `eval-warm-${systemPrompts.size + 1}`;
-        systemPrompts.set(processId, args.systemPrompt);
-        startMs.push(Date.now() - started);
-        return { processId };
-      },
-      voice_warm_ask: async ({ args }: WarmAskParams) => {
-        const before = transcripts.get(args.processId);
-        const userMessage =
-          before === undefined ? args.userMessage : `${before}\n\n${args.userMessage}`;
-        const asked = Date.now();
-        const answer = await answerOf({
-          args: {
-            providerId: 'anthropic',
-            systemPrompt: systemPrompts.get(args.processId) ?? '',
-            userMessage,
-          },
-        });
-        const totalMs = Date.now() - asked;
-        transcripts.set(args.processId, `${userMessage}\n\nYour answer: ${answer.text}`);
-        timings.push({ startMs: startMs.at(-1) ?? 0, firstByteMs: totalMs, totalMs });
-        return {
-          outcome: 'answered',
-          text: answer.error ?? answer.text,
-          isError: answer.error !== null,
-          firstByteMs: totalMs,
-          totalMs,
-        };
-      },
+      ...(liveWarm === null ? oneShotWarm : liveWarm),
     });
   stubInvoke();
   store.setState({
@@ -183,6 +209,7 @@ export const runLoopCase = async ({
     totalMs,
     appMs,
     reasons: failureReasonsOf({ plan, items }),
+    warmFailures,
     error,
   };
 };

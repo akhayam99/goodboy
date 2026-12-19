@@ -9,8 +9,10 @@ vi.mock('../../shared/lib/db', async () =>
   (await import('../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { askClaudeCli, type CliAnswer } from '../../__tests__/voice/eval/askClaudeCli';
+import { createWarmCli } from '../../__tests__/voice/eval/createWarmCli';
+import { warmHandlersOf } from '../../__tests__/voice/eval/warmHandlersOf';
 import { gradeLoop } from '../../__tests__/voice/eval/gradeLoop';
 import { loopReportOf } from '../../__tests__/voice/eval/loopReportOf';
 import { readVoiceEval } from '../../__tests__/voice/eval/readVoiceEval';
@@ -58,6 +60,7 @@ type Run = {
   readonly args: ResolvedArgs;
 };
 
+const warm = createWarmCli();
 let store: StoryStore;
 let commands: ReadonlyArray<AnyVoiceCommand>;
 let fx: ReturnType<typeof evalFixture>;
@@ -79,6 +82,10 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
     commands = (await import('../commands/map/commandMap')).COMMAND_MAP;
   }, STORE_IMPORT_TIMEOUT_MS);
 
+  afterAll(() => {
+    warm.closeAll();
+  });
+
   it(
     'holds the pass rate, the wrong action rate and the core set',
     async () => {
@@ -96,6 +103,7 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
         store,
         commands,
         cases,
+        warm,
         modelOf: () => async (prompt) => {
           const answer = await askClaudeCli(prompt);
           calls.push(answer);
@@ -112,7 +120,7 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
       process.stdout.write(
         [
           ...loopReportOf({ rows }),
-          `cli calls ${calls.length}, average wall ${Math.round(sumOf({ pick: (call) => call.ms }) / callCount)} ms, cli ${Math.round(sumOf({ pick: (call) => call.cliMs }) / callCount)} ms, api ${Math.round(sumOf({ pick: (call) => call.apiMs }) / callCount)} ms`,
+          `cli calls ${calls.length + warm.calls().length} (one-shot ${calls.length}, warm ${warm.calls().length}, warm not answered ${warm.calls().filter((call) => call.outcome !== 'answered').length}), average wall ${Math.round(sumOf({ pick: (call) => call.ms }) / callCount)} ms, cli ${Math.round(sumOf({ pick: (call) => call.cliMs }) / callCount)} ms, api ${Math.round(sumOf({ pick: (call) => call.apiMs }) / callCount)} ms`,
           `core ${core.length}, pass ${corePassed} (${percent(corePassed, core.length)}), ${Math.round((Date.now() - started) / 1000)} s`,
         ].join('\n') + '\n',
       );
@@ -143,6 +151,7 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
             invoke: ({ command, args }) => storySpies.tauriInvoke(command, args),
             isStateful: true,
           }),
+          ...warmHandlersOf({ warm }),
           summarize_session: async ({
             args,
           }: {

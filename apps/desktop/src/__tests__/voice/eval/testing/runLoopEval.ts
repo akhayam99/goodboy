@@ -7,6 +7,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { gradeLoop } from '../gradeLoop';
+import type { WarmCli } from '../createWarmCli';
 import type { EvalModel } from '../loopEvalTypes';
 import type { LoopRow } from '../loopReportOf';
 import type { EvalCase } from '../voiceEvalTypes';
@@ -22,6 +23,7 @@ type Params = {
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
   readonly cases: ReadonlyArray<EvalCase>;
   readonly modelOf: (params: CaseParams) => EvalModel;
+  readonly warm?: WarmCli;
 };
 
 export const runLoopEval = async ({
@@ -29,6 +31,7 @@ export const runLoopEval = async ({
   commands,
   cases,
   modelOf,
+  warm,
 }: Params): Promise<ReadonlyArray<LoopRow>> => {
   await resetStoryStore();
   await openStorySqlite();
@@ -46,6 +49,7 @@ export const runLoopEval = async ({
       fx,
       evalCase,
       model: modelOf({ evalCase }),
+      ...(warm === undefined ? {} : { warm }),
     });
     rows.push({ evalCase, observed, grade: gradeLoop({ evalCase, observed, catalog, commands }) });
   }
