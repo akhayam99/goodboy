@@ -15,7 +15,17 @@ const flushFrames = (): void => {
   }
 };
 
+const resizeCallbacks: Array<ResizeObserverCallback> = [];
+
+const fireResize = (): void => {
+  resizeCallbacks.forEach((callback) => callback([], new FakeResizeObserver(callback)));
+};
+
 class FakeResizeObserver implements ResizeObserver {
+  constructor(callback: ResizeObserverCallback) {
+    resizeCallbacks.push(callback);
+  }
+
   observe() {}
 
   unobserve() {}
@@ -25,6 +35,7 @@ class FakeResizeObserver implements ResizeObserver {
 
 beforeEach(() => {
   frames.length = 0;
+  resizeCallbacks.length = 0;
   vi.stubGlobal('ResizeObserver', FakeResizeObserver);
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
     frames.push(callback);
@@ -39,6 +50,8 @@ afterEach(() => {
 
 type Page = {
   readonly region: HTMLElement;
+  readonly header: HTMLElement;
+  readonly pinned: HTMLElement;
   readonly body: HTMLElement;
   readonly engine: RevealEngine;
 };
@@ -47,16 +60,18 @@ const pageOf = (): Page => {
   const region = document.createElement('div');
   const header = document.createElement('div');
   const body = document.createElement('div');
-  region.append(header, body);
+  const pinned = document.createElement('div');
+  region.append(pinned, header, body);
   document.body.append(region);
   Object.defineProperty(header, 'offsetHeight', { value: HEADER_PX, configurable: true });
   const engine = revealEngine({
     regionRef: { current: region },
     headerRef: { current: header },
     bodyRef: { current: body },
+    pinnedRef: { current: pinned },
   });
   engine.attach();
-  return { region, body, engine };
+  return { region, header, pinned, body, engine };
 };
 
 type BodyParams = {
@@ -102,6 +117,43 @@ const headerState = ({ region }: RegionParams): string | null =>
   region.getAttribute('data-reveal-header');
 
 describe('revealEngine', () => {
+  it('follows a header that grows or shrinks while no scroller is claimed', () => {
+    const { region, header } = pageOf();
+    expect(region.style.getPropertyValue('--reveal-pad')).toBe(`${HEADER_PX}px`);
+
+    Object.defineProperty(header, 'offsetHeight', { value: HEADER_PX + 72, configurable: true });
+    fireResize();
+    expect(region.style.getPropertyValue('--reveal-pad')).toBe(`${HEADER_PX + 72}px`);
+    expect(region.style.getPropertyValue('--reveal-top')).toBe('0px');
+
+    Object.defineProperty(header, 'offsetHeight', { value: HEADER_PX, configurable: true });
+    fireResize();
+    expect(region.style.getPropertyValue('--reveal-pad')).toBe(`${HEADER_PX}px`);
+  });
+
+  it('follows a header that grows while a scroller drives it and the header is hidden', () => {
+    const { region, header, body, engine } = pageOf();
+    const scroller = scrollerOf({ body });
+    engine.reveal.register(scroller);
+    flushFrames();
+    userScroll({ viewport: scroller.viewport, top: 800 });
+    flushFrames();
+    expect(headerState({ region })).toBe('hidden');
+
+    Object.defineProperty(header, 'offsetHeight', { value: HEADER_PX + 72, configurable: true });
+    fireResize();
+    expect(region.style.getPropertyValue('--reveal-pad')).toBe(`${HEADER_PX + 72}px`);
+    expect(region.style.getPropertyValue('--reveal-shift')).toBe(`${HEADER_PX + 72}px`);
+  });
+
+  it('adds the pinned overlay to the inset and the header top as it grows', () => {
+    const { region, pinned } = pageOf();
+    Object.defineProperty(pinned, 'offsetHeight', { value: 40, configurable: true });
+    fireResize();
+    expect(region.style.getPropertyValue('--reveal-inset')).toBe('40px');
+    expect(region.style.getPropertyValue('--reveal-top')).toBe('40px');
+  });
+
   it('marks the region at the top only while its page scroller sits at the top', () => {
     const { region, body, engine } = pageOf();
     const scroller = scrollerOf({ body });
@@ -205,7 +257,7 @@ const lanesOf = (): Lanes => {
   const review = scrollerOf({ body });
   const done = scrollerOf({ body });
   const releases = [short, review, done].map((lane) => engine.reveal.register(lane));
-  return { region, body, engine, short, review, done, releases };
+  return { region, header, pinned: header, body, engine, short, review, done, releases };
 };
 
 describe('revealEngine with lanes', () => {

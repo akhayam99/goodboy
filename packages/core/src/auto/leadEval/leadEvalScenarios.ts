@@ -84,7 +84,12 @@ export const LEAD_EVAL_SCENARIOS: ReadonlyArray<LeadEvalScenario> = [
     id: 'threads',
     ask: 'The pull request of ak/fix-retry in ledger-core has 105 review threads. Reply to each open thread the last commits fixed, then resolve it.',
     levels: [5],
-    expected: { moves: ['one', 'several'], maxAgents: 4, hasPlan: false, roles: ['scribe'] },
+    expected: {
+      moves: ['one', 'several'],
+      maxAgents: 4,
+      hasPlan: false,
+      roles: ['scribe', 'scout'],
+    },
   },
   {
     id: 'generalist',

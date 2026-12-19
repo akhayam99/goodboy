@@ -31,6 +31,7 @@ type AdmitParams = {
   readonly turnRunId: ProviderRunId | null;
   readonly taskIdentifiers?: ReadonlyArray<string>;
   readonly linkedProjectIds?: ReadonlyArray<ProjectId>;
+  readonly isReadyForAgent?: boolean;
 };
 
 export const admitProjectMount = async ({
@@ -43,6 +44,7 @@ export const admitProjectMount = async ({
   turnRunId,
   taskIdentifiers,
   linkedProjectIds = [],
+  isReadyForAgent,
 }: AdmitParams): Promise<AdmitProjectMountOutcome> => {
   const decision = materializationGate({
     get,
@@ -71,6 +73,7 @@ export const admitProjectMount = async ({
     sessionId,
     projectId: project.id,
     reason,
+    ...(isReadyForAgent === true ? { isReadyForAgent } : {}),
     ...(taskIdentifiers === undefined ? {} : { taskIdentifiers }),
   });
   if (result.status === 'created' && !linkedProjectIds.includes(project.id)) {

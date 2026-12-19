@@ -36,7 +36,7 @@ results, "MESSAGES FROM THE USER") is stored with `deliveredBy: 'auto'` on its
 (the root's deliveries and a child's first brief). It is never a bubble and
 never a row: the `auto_delivery` item only starts a turn. An event with no
 origin is a bubble: there is no text sniffing. The delivery keeps the whole
-text, which is all the Lead reads ([blocks.md](blocks.md#every-turn-is-whole)).
+text; a resumed Lead reads the news only ([blocks.md](blocks.md#a-turn-is-news-and-the-ledger)).
 
 Another window forwards the message over the bridge with an id that stays the
 same until taken, so sending the same words again reuses it. Main remembers each

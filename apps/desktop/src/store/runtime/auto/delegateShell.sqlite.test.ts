@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { rolesWithCapabilityOf } from '@goodboy/core/auto';
 import { listAutoDelegations } from '@goodboy/db';
 import {
   autoTurnEndsWithBlock,
@@ -25,7 +24,7 @@ const delegateBlock = (children: ReadonlyArray<Readonly<Record<string, unknown>>
 const delegationsOf = (world: RuntimeWorld) =>
   listAutoDelegations({ db: world.state.world.db, treeId: world.treeId });
 
-describe('a task that needs a shell on a role without one', () => {
+describe('a task that names a command, whatever the job', () => {
   it.each([
     ['task', { task: 'Run pnpm test on ledger-core.' }],
     ['done when', { task: 'Review the export.', doneWhen: 'Confirm the tests pass.' }],
@@ -43,7 +42,7 @@ describe('a task that needs a shell on a role without one', () => {
     expect(world.errors).toEqual([]);
   });
 
-  it('gives the Lead the advice with its next message, naming the reason and the roles that can', async () => {
+  it('gives the Lead no advice with its next message for a scout told to run a command', async () => {
     const world = await startLead();
 
     await autoTurnEndsWithBlock({
@@ -60,16 +59,13 @@ describe('a task that needs a shell on a role without one', () => {
     });
 
     const told = world.state.ports.autoTurns[1]?.text ?? '';
-    expect(told).toContain('CHANGED BY THE APP, STARTED ANYWAY');
+    expect(told).not.toContain('CHANGED BY THE APP, STARTED ANYWAY');
     expect(told).not.toContain('REFUSED, NOT DONE');
-    expect(told).toContain('scout cannot run tests');
-    expect(told).toContain(
-      `a role that can (runChecks): ${rolesWithCapabilityOf({ capability: 'runChecks' }).join(', ')}`,
-    );
+    expect(told).not.toContain('cannot run tests');
     expect(world.state.ports.childTurns).toHaveLength(1);
   });
 
-  it('names the scribe in the advice when a role without the host is asked to comment on the pull request', async () => {
+  it('gives the Lead no advice when an implementer is asked to comment on the pull request', async () => {
     const world = await startLead();
 
     await autoTurnEndsWithBlock({
@@ -91,10 +87,8 @@ describe('a task that needs a shell on a role without one', () => {
     });
 
     const told = world.state.ports.autoTurns[1]?.text ?? '';
-    expect(told).toContain(
-      'implementer cannot write pull request text, comments and thread replies, which the app publishes',
-    );
-    expect(told).toContain('a role that can (writeToHost): scribe');
+    expect(told).not.toContain('CHANGED BY THE APP, STARTED ANYWAY');
+    expect(told).not.toContain('implementer cannot write pull request text');
   });
 
   it.each([

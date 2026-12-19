@@ -1,9 +1,11 @@
 import { canonicalizeMarkers } from '../context/canonicalizeMarkers';
 import { isReviewThreadId } from '../context/marker-parsing';
 import { sha256Hex } from '../slug/sha256';
+import { AUTO_HOST_ACTIONS_MAX } from './hostActionsMax';
 import { isHostBranchName } from './isHostBranchName';
+import { isHostMountRef } from './isHostMountRef';
 
-export const AUTO_HOST_ACTIONS_MAX = 20;
+export { AUTO_HOST_ACTIONS_MAX };
 
 export type HostAction =
   | Readonly<{ kind: 'comment'; body: string }>
@@ -11,7 +13,9 @@ export type HostAction =
   | Readonly<{ kind: 'resolve'; threadId: string }>
   | Readonly<{ kind: 'retarget'; base: string }>
   | Readonly<{ kind: 'close' }>
-  | Readonly<{ kind: 'deleteBranch'; name: string }>;
+  | Readonly<{ kind: 'deleteBranch'; name: string }>
+  | Readonly<{ kind: 'renameBranch'; from: string; to: string }>
+  | Readonly<{ kind: 'dropArea'; mount: string }>;
 
 export type HostActionOutcome = Readonly<{
   kind: 'done' | 'already' | 'unsupported' | 'failed' | 'asked';
@@ -26,6 +30,8 @@ const TAGS = [
   'pr-retarget',
   'pr-close',
   'branch-delete',
+  'branch-rename',
+  'area-drop',
 ] as const;
 const OPEN = '<<';
 const OPEN_END = '>>';
@@ -100,6 +106,9 @@ const readHostActions = ({ text: rawText, max }: ReadParams): ReadonlyArray<Host
     const threadId = attrOf({ attrs, name: 'id' });
     const base = attrOf({ attrs, name: 'base' });
     const branch = attrOf({ attrs, name: 'name' });
+    const from = attrOf({ attrs, name: 'from' });
+    const to = attrOf({ attrs, name: 'to' });
+    const mount = attrOf({ attrs, name: 'mount' });
     if (tag === 'pr-comment' && body !== '') {
       actions.push({ kind: 'comment', body });
     }
@@ -117,6 +126,17 @@ const readHostActions = ({ text: rawText, max }: ReadParams): ReadonlyArray<Host
     }
     if (tag === 'branch-delete' && isHostBranchName({ name: branch })) {
       actions.push({ kind: 'deleteBranch', name: branch });
+    }
+    if (
+      tag === 'branch-rename' &&
+      isHostBranchName({ name: from }) &&
+      isHostBranchName({ name: to }) &&
+      from !== to
+    ) {
+      actions.push({ kind: 'renameBranch', from, to });
+    }
+    if (tag === 'area-drop' && isHostMountRef({ value: mount })) {
+      actions.push({ kind: 'dropArea', mount });
     }
   }
   return actions;
@@ -137,6 +157,12 @@ const keyTargetOf = ({ action }: ActionParams): string => {
   }
   if (action.kind === 'deleteBranch') {
     return action.name;
+  }
+  if (action.kind === 'renameBranch') {
+    return `${action.from}>${action.to}`;
+  }
+  if (action.kind === 'dropArea') {
+    return action.mount;
   }
   if (action.kind === 'close') {
     return '';
@@ -174,6 +200,12 @@ export const hostActionLabelOf = ({ action }: ActionParams): string => {
   }
   if (action.kind === 'close') {
     return 'close the pull request and keep its branch';
+  }
+  if (action.kind === 'renameBranch') {
+    return `rename the branch ${action.from} to ${action.to}`;
+  }
+  if (action.kind === 'dropArea') {
+    return `drop the area ${action.mount}`;
   }
   return `delete the remote branch ${action.name}`;
 };

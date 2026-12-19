@@ -15,6 +15,7 @@ const FACES = {
   running: { dot: 'running', label: 'Running' },
   attention: { dot: 'needsYou', label: 'Needs you' },
   skipped: { dot: 'stopped', label: 'Skipped' },
+  dropped: { dot: 'stopped', label: 'Dropped' },
   queued: { dot: 'idle', label: 'Not started' },
   added: { dot: 'idle', label: 'Added' },
 } as const satisfies Readonly<Record<StepState, Face>>;

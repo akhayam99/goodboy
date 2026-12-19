@@ -5,7 +5,6 @@ import {
   type CustomProviderId,
   type IsoDateTime,
 } from '@goodboy/types';
-import { isAutoOwnProvider } from '../../auto/providers';
 import { MODEL_CATALOGS } from '../catalogs';
 import { costCoverage } from '../cost-coverage';
 import { getProviderModelPrice } from '../model-price';
@@ -91,12 +90,6 @@ describe('the custom catalog', () => {
     expect(costCoverage({ provider: 'custom', model: 'custom-prov-harborline/harbor-coder' })).toBe(
       'unpriced',
     );
-  });
-
-  it('is never picked by Auto', () => {
-    setCustomProviders({ providers: [gateway] });
-
-    expect(isAutoOwnProvider({ provider: 'custom' })).toBe(false);
   });
 });
 

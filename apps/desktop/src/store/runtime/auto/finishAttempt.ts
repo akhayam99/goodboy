@@ -318,6 +318,9 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
       artifactCount: artifacts.length,
       assistantText: ended.assistantText,
     }),
+    deniedCalls:
+      ctx.ports.readDeniedCalls?.({ agentId: ended.childAgentId, runId: ended.runId }) ?? [],
+    setAside: attribution.setAside,
     costUsd: ended.costUsd,
     durationMs: ended.durationMs,
   });

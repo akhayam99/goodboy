@@ -42,8 +42,10 @@ a message reopens it to **Deciding**.
 The head is the one page head every session page shares (`SessionPageHead`): the
 session name, the crumbs, then the run title with the Lead mark, the state word and
 a run switcher right after it (`AgentPageHead`, `LeadStateBadge`), and at the right
-**Stop** while it runs and a `⋯` menu (`LeadHeadTail`). The limit sits in the chat
-box footer (`LeadLimitSetting`). No settings or glance line sits under it.
+**Stop** while it runs, the spend chip and a `⋯` menu (`LeadHeadTail`). The limit
+is changed in the spend chip, nowhere else. No settings or glance line sits under it.
+A long Lead title wraps to a second line at a word, never cut mid-word on one line
+(`AgentTitle` with `isWrapping`).
 
 - The session name, the first crumb of the trail, is one click to the Overview
   (`OverviewTitle`), with no menu, and Back from the Overview returns to the run.
@@ -59,11 +61,11 @@ box footer (`LeadLimitSetting`). No settings or glance line sits under it.
   opens that Lead. It never switches sections.
 - The state word is `LeadHeaderWord`. The agent count and the plan name are not in
   the head; the Runs rows say them.
-- The limit setting (`LeadLimitSetting`) sits in the composer footer after the
-  level chip, and is the only limit control of a Lead. Its popover, **Spend
-  and limit**, holds **Spent so far** ("$98.84 of $100.00"), **Left**, **Reserved for the
-  running turn** and **Turns** (`leadLimitFiguresOf`) and the limit form. Its
-  chip reads "Limit: $100.00" (`AUTO_LIMIT_COPY.labelOf`).
+- The spend chip of the head (`LeadSpendChip`) is the only limit control of a
+  Lead. It reads "$98.84 of $100.00". Its popover, **Spend**, holds **Spent so
+  far**, **Left**, **Reserved for the running turn** and **Turns**
+  (`leadLimitFiguresOf`) and the **Change limit** form (`LeadLimitForm`). The
+  composer footer holds no limit.
 - A low budget adds one card at the end of the chat (`LeadBudgetCard`, built by
   `leadBudgetInsertionsOf` in `useAutoChat`) that raises the same limit; how it
   is decided and what a failure does is in
@@ -76,7 +78,7 @@ box footer (`LeadLimitSetting`). No settings or glance line sits under it.
   costliest agents with the rest folded into "n more" (`leadSpendRowsOf`, this
   request only), then the same raise control as the low budget card
   (`LeadBudgetRaiseForm`). A Lead with no limit keeps **Change the limit**,
-  which opens the footer setting (`autoLimitOpenEvent`). A share above a quarter
+  which opens the spend chip (`autoLimitOpenEvent`). A share above a quarter
   on a request above 0.50 USD reads in the warning tone.
 - The menu holds **Reply length** first (`LeadReplyLength`, `useLeadReplyLength`,
   one write of `setAgentVerbosity` for this Lead that keeps the latest pick and,
@@ -97,8 +99,8 @@ state right after the title (`AgentStateBadge`, `LeadStateBadge`,
 
 - The permission picker is always mounted in the composer, so an open event
   (`goodboy:open-permission-picker`) opens its popover. The Lead's limit opens
-  from the limit setting in the composer footer (`autoLimitOpenEvent`), which is
-  always mounted too.
+  from the spend chip of the head (`autoLimitOpenEvent`), which is always mounted
+  too.
 - A Lead edit card is two lines in one column: the file name first, its folder cut with the full path in a tooltip, the `+n -n` counts and the actions that never shrink, then the short hash, the state word, the summary and the branch (`LeadEditCard`, `leadEditPathOf`). Replies carry no left padding, so text, cards and the trace share one edge.
 - A turn whose rows hold no text and no card of its own draws no footer (`bodylessUsageKeysOf`). A running agent's bar stops at 90 percent until its state is done (`agentRunFractionOf`).
 - The dock and the tail say the sentence, and both read one glance
@@ -113,7 +115,9 @@ Every agent the Lead starts in one turn is one agents card (`AutoTurnCard`, head
 with the trace below, so the two cannot drift. The head says the noun of the
 work (**Plan**, **Build**, **Review**), the agent count, the provider glyphs of
 the agents, once each (`AgentsCardProviders`), then the progress with
-`agentsCardProgressOf` (**3 agents**, glyphs, **2 of 3 done**), the active time and cost of the card
+`agentsCardProgressOf` (**3 agents**, glyphs, **2 of 3 done**). The word of the head
+reads the row states (`autoCardHeadOf` takes the `AgentRowState` list), so **Needs you**
+never sits beside a card whose rows are all done, the active time and cost of the card
 (`useAgentsTotal`) and, when several agents run, the word of the loudest child.
 There is no strip: progress lives on each agent's node.
 
@@ -224,8 +228,12 @@ plan's agents). The trace numbers nothing itself.
   still reads "waiting for approval".
 - The block is one card (`AutoTrace`) with a header and a vertical rail, drawn
   with the same frame, head and row as the agents card above. The
-  header says **3 agents**, **1 of 3 done** (and **1 failed**), and the total
-  time and cost at the right (`traceCountsOf`, `useAgentsTotal`). Each agent is a 28px round node holding its
+  header of a plan says **Plan** and **1 of 3 steps done** (and **1 failed**), the
+  header of a chain **3 agents** and **1 of 3 done** (`traceHeadOf`, `traceCountsOf`),
+  and the total time and cost at the right (`useAgentsTotal`). The step counter
+  text is one function (`stepsCountTextOf`), also read by the finished glance
+  (`autoStepCountsOf`). A step with no agent says **Waits for Implementer**,
+  **Starts after step 2** or **Not started**, never a bare **Waiting**. Each agent is a 28px round node holding its
   role icon, 8px from its text (`AgentRow`, `AgentRowNode`). A done agent has a green border and
   rail, a running one its progress ring, a waiting one a dashed node with a clock icon (the plan stores no role, so none is guessed), a failed
   one a full danger ring, and needs you a full warning ring; stopped uses its own tone. The state
@@ -246,7 +254,7 @@ plan's agents). The trace numbers nothing itself.
   stored).
 - The trace sits where its first agent's batch was launched, as the cards do
   (`traceInsertionOf`), and takes the plan approval line of its replies.
-- While an agent runs, the strip above the composer holds only actions (`DockLiveLine`): **Stop run**, then **Open plan** (a settled plan), **See notes** (notes changed) and **Show in chat**, a quiet jump to the trace (`ConversationStop.extras`, `ConversationStop.show`, `scrollToTrace`). Below 32rem of strip width (a container rule, not the window) two or more of them take a second line. It says no state text: that lives in the live row at the end of the chat. When nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block.
+- While an agent runs, the strip above the composer holds only actions (`DockLiveLine`): **Stop run**, then **Open plan** (a settled plan, never at level 4 or 5) and **See notes** (notes changed) (`ConversationStop.extras`). Below 32rem of strip width (a container rule, not the window) two or more of them take a second line. It says no state text: that lives in the live row at the end of the chat. When nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block.
 
 ## The dock
 
@@ -263,14 +271,16 @@ and **Open Implementer**. Push, pull request and grant asks are in
 `dockPlanOf` decides the line; the glance, the placeholder and the retry targets
 read it too.
 
-| State    | Line                                                                                                                                                              |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Waits    | "Plan v1 needs approval": **Approve and start Build** (the page's one primary), **Ask for changes** (opens the Auto page and focuses the composer), **Open plan** |
-| Updating | "Updating plan v1 to v2" with the planner's state and Open plan; no Approve in the dock, Ask for changes is disabled                                              |
-| Failed   | "Plan v2 failed" with the reason, **Retry plan v2**, **Keep plan v1**                                                                                             |
-| Approved | "Plan v1 approved" with **Open plan**, artifact colour (`AUTO_STATE_TONE.artifact`), never green                                                                  |
-| Used     | "Plan v1 used"                                                                                                                                                    |
-| Level 4+ | "Plan v1 · no approval needed" (`planAwaitsYou`)                                                                                                                  |
+| State    | Line                                                                                                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Waits    | "Plan v1 needs approval": **Approve and start Build** (the page's one primary), **Ask for changes** (opens the Auto page and focuses the composer), **Open plan**              |
+| Updating | "Updating plan v1 to v2" with the planner's state and Open plan; no Approve in the dock, Ask for changes is disabled                                                           |
+| Failed   | "Plan v2 failed" with the reason, **Retry plan v2**, **Keep plan v1**                                                                                                          |
+| Approved | "Plan v1 approved" with **Open plan**, artifact colour (`AUTO_STATE_TONE.artifact`), never green                                                                               |
+| Used     | "Plan v1 used"                                                                                                                                                                 |
+| Level 4+ | Nothing. The plan is consumed: no row, no **Open plan** chip, no pane (`AutoDock` passes `isSettledHidden`, `useAutoChat` skips the chip). The steps are pinned by `LeadSteps` |
+
+A plan page at that level shows the badge "No approval needed" and no **Approve** or **Ask for changes** button (`AutoPlanToolbar`); the Lead starts the Build on its own.
 
 - The label is `planApproveLabelOf`, shared with the run plan button. The button
   uses `useAutoPlanApproval`, like the plan view, and tells the Auto root.
@@ -311,8 +321,8 @@ does (**Reading checkout.ts**, **Running pnpm test**), else **Thinking** or
 **Writing the answer**, else what the phase is (**Deciding what to do next**,
 **Starting agents**, **Waiting for Implementer and Reviewer**, **The Lead is
 reading the results**, a refused hand over in the user voice). While agents of
-a plan run, the row ends with their progress after a middle dot (**Waiting for
-Implementer and Reviewer · 1 of 10 done**), counted once by `traceNowOf`. A clock and the
+a plan run, the row names the waiting job and carries no counter, because the
+card above counts the steps. A clock and the
 glyph of the live state sit beside it (`TailClock`, `TailGlyph`). The row goes
 away when the next message lands, when the tree rests, stops, waits at the limit
 or fails, and it asks nothing: those states keep their dock block.

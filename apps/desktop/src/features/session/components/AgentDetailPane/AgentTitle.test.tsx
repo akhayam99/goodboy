@@ -126,6 +126,19 @@ describe('AgentTitle', () => {
     expect(screen.queryByText('Planner')).toBeNull();
   });
 
+  it('wraps a long title at a word on the Lead page and truncates everywhere else', () => {
+    const name = 'Keep survey answers on resume for the Harborline checkout flow';
+    const { rerender } = render(
+      <AgentTitle agent={{ ...agent, name }} sessionId={sessionId} isWrapping />,
+    );
+
+    expect(screen.getByText(name).getAttribute('data-title-lines')).toBe('2');
+
+    rerender(<AgentTitle agent={{ ...agent, name }} sessionId={sessionId} />);
+
+    expect(screen.getByText(name).getAttribute('data-title-lines')).toBe('1');
+  });
+
   it('opens the field when the header menu asks to rename', () => {
     render(<AgentTitle agent={agent} sessionId={sessionId} />);
 

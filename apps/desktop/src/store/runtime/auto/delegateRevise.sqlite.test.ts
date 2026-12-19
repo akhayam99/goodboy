@@ -145,7 +145,7 @@ describe('delegating a revise of an artifact the tree already has', () => {
     expect(JSON.stringify(outcome)).toContain('was at version 1, not 4');
   });
 
-  it('refuses a revise sent to another role than the producer', async () => {
+  it('starts a revise sent to another job than the producer as the producer, and says so', async () => {
     const state = await setup();
     const outcome = await run(
       state,
@@ -154,7 +154,10 @@ describe('delegating a revise of an artifact the tree already has', () => {
         revises: { artifactId: 'plan-1', expectedRevision: 1 },
       }),
     );
-    expect(outcome).toMatchObject({ isOk: false, code: 'role_mismatch' });
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(JSON.stringify(outcome)).toContain(
+      'so it was started as planner, you wrote implementer',
+    );
   });
 
   it('refuses an artifact of another conversation and a message that is not in this one', async () => {

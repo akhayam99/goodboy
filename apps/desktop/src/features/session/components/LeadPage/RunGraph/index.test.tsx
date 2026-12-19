@@ -72,7 +72,9 @@ const VIEW: AutoTreeView = gView({
     gResult({ runId: 'run-2', key: 'b', role: 'planner' }),
     gResult({ runId: 'run-3', key: 'c', role: 'reviewer' }),
   ],
-  refusals: [gRefusal({ id: 'refusal-1', at: AT + 6, runId: 'run-3', code: 'role_lacks_shell' })],
+  refusals: [
+    gRefusal({ id: 'refusal-1', at: AT + 6, runId: 'run-3', code: 'same_brief_relaunch' }),
+  ],
 });
 
 const questionOf = ({ status }: { readonly status: OpenQuestion['status'] }): OpenQuestion => ({
@@ -239,7 +241,7 @@ describe('RunGraph', () => {
 
     const story = document.querySelector('[data-agent-story]');
     expect(story?.textContent).toContain('Refused.');
-    expect(story?.textContent).not.toContain('role_lacks_shell');
+    expect(story?.textContent).not.toContain('same_brief_relaunch');
     expect(story?.textContent).toContain('Asked by');
   });
 

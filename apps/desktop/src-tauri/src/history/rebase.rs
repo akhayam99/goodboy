@@ -23,6 +23,25 @@ pub struct RebasePlan {
     pub set_aside: Option<String>,
 }
 
+fn fetch_refspec(base: &str) -> String {
+    format!("+refs/heads/{base}:refs/remotes/origin/{base}")
+}
+
+fn base_missing_error(base: &str, fetch_error: Option<&str>) -> WorktreeError {
+    let state = fetch_error.map_or_else(
+        || "is gone: it is not here and not on origin. Pick another base branch".to_string(),
+        |failure| format!("is not here and fetching it from origin failed: {failure}"),
+    );
+    plan_error(&format!("the base branch {base} {state}"))
+}
+
+fn is_ref_missing_on_origin(cwd: &Path, base: &str) -> bool {
+    matches!(
+        git(cwd, &["ls-remote", "--heads", "origin", base]),
+        Ok(listing) if listing.trim().is_empty()
+    )
+}
+
 pub(crate) fn rebase_plan(
     cwd: &Path,
     base_branch: Option<&str>,
@@ -37,13 +56,21 @@ pub(crate) fn rebase_plan(
         .ok_or_else(|| plan_error("no base branch could be found for this repository"))?;
     let base = base.as_str();
     let fetch_error = fetches
-        .then(|| git(cwd, &["fetch", "--quiet", "origin", base]).err())
+        .then(|| git(cwd, &["fetch", "--quiet", "origin", &fetch_refspec(base)]).err())
         .flatten()
         .map(|error| error.to_string());
     let remote_ref = format!("origin/{base}");
     let (onto_ref, onto) = match resolve_commit(cwd, &remote_ref) {
         Ok(sha) => (remote_ref, sha),
-        Err(_) => (base.to_string(), resolve_commit(cwd, base)?),
+        Err(_) => match resolve_commit(cwd, base) {
+            Ok(sha) => (base.to_string(), sha),
+            Err(_) => {
+                let failure = fetch_error
+                    .as_deref()
+                    .filter(|_| !is_ref_missing_on_origin(cwd, base));
+                return Err(base_missing_error(base, failure));
+            }
+        },
     };
     let head = resolve_commit(cwd, "HEAD")?;
     let merge_base = git(cwd, &["merge-base", "HEAD", &onto])?.trim().to_string();

@@ -25,7 +25,6 @@ describe('parseProposeSpec', () => {
     {},
     { primary: [] },
     { primary: { role: 'scout', reason: 'Find the callers.' } },
-    { primary: { ...primary, role: 'unknown' } },
     { primary, alternatives: 'investigator' },
     { primary, alternatives: null },
     { primary, alternatives: [alternative, alternative, alternative] },

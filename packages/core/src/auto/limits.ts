@@ -55,6 +55,10 @@ export const AUTO_ENVELOPE_NOTES_MAX = 3;
 
 export const AUTO_ENVELOPE_NOTE_CHARS = 120;
 
+export const AUTO_RUN_LEDGER_CHARS = 2_500;
+
+export const AUTO_RUN_LEDGER_REFUSED_MAX = 5;
+
 export const AUTO_LEAD_EXCHANGES = 3;
 
 export const AUTO_LEAD_EXCHANGE_CHARS = 1_500;

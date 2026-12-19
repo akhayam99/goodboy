@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { ROLE_REGISTRY, normalizeAgentRole } from '../roles';
 import {
   AUTO_DELEGATION_ROLES,
-  AUTO_ROLE_WHEN,
   AUTO_WRITER_ROLES,
+  autoJobOf,
+  autoRoleWhenOf,
   isAutoWriterRole,
   nearestAutoDelegationRole,
   parseAutoDelegationRole,
@@ -21,15 +22,15 @@ describe('AUTO_DELEGATION_ROLES', () => {
       'docs',
       'scribe',
       'ci-fixer',
-      'rewriter',
       'git',
+      'rewriter',
     ]);
   });
 
   it('holds only canonical registry ids, each with a when line for the routing table', () => {
     for (const role of AUTO_DELEGATION_ROLES) {
       expect(ROLE_REGISTRY[role].id).toBe(role);
-      expect(AUTO_ROLE_WHEN[role].length).toBeGreaterThan(0);
+      expect(autoRoleWhenOf({ role }).length).toBeGreaterThan(0);
     }
   });
 
@@ -46,8 +47,8 @@ describe('AUTO_DELEGATION_ROLES', () => {
       'docs',
       'scribe',
       'ci-fixer',
-      'rewriter',
       'git',
+      'rewriter',
     ]);
     for (const role of AUTO_DELEGATION_ROLES) {
       expect(isAutoWriterRole({ role })).toBe(AUTO_WRITER_ROLES.some((writer) => writer === role));
@@ -57,10 +58,23 @@ describe('AUTO_DELEGATION_ROLES', () => {
 });
 
 describe('parseAutoDelegationRole', () => {
-  it('accepts every listed id', () => {
-    for (const role of AUTO_DELEGATION_ROLES) {
+  it('accepts every job id', () => {
+    for (const role of AUTO_DELEGATION_ROLES.filter((candidate) => candidate !== 'rewriter')) {
       expect(parseAutoDelegationRole({ role })).toBe(role);
     }
+  });
+
+  it.each([
+    ['reader', 'scout'],
+    ['builder', 'implementer'],
+    ['rewriter', 'git'],
+  ])('starts the old name %s as the job %s', (role, job) => {
+    expect(parseAutoDelegationRole({ role })).toBe(job);
+  });
+
+  it('reads the old rewriter name as the git job', () => {
+    expect(autoJobOf({ role: 'rewriter' })).toBe('git');
+    expect(autoJobOf({ role: 'tester' })).toBe('tester');
   });
 
   it.each([

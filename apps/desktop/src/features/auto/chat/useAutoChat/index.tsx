@@ -7,6 +7,7 @@ import { autoTreeOfAgent, type AutoTreeOfAgent } from '../../autoTreeOfAgent';
 import { useAutoTrees } from '../../useAutoTrees';
 import { useAutoChildChat } from '../../hooks/useAutoChildChat';
 import type { ConversationStop } from '../../../../shared/types/conversationStop';
+import { levelGateOf } from '@goodboy/core/auto';
 import { approvedPlanLabelOf } from '../../plan/approvedPlanReply';
 import { AutoDelegationLines } from '../AutoDelegationLines';
 import { autoDockStopOf } from '../autoDockStopOf';
@@ -25,7 +26,6 @@ import { useAutoTreeActions } from '../useAutoTreeActions';
 import type { RunGraphModel } from '../../graph/runGraphTypes';
 import { useRunGraph } from '../hooks/useRunGraph';
 import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
-import { scrollToTrace } from '../trace/scrollToTrace';
 import { SentWorkLine } from '../SentWorkLine';
 import { sentWorkOf } from '../sentWorkOf';
 import { dockPlanOf } from '../../dockPlanOf';
@@ -33,7 +33,6 @@ import { leadNotesNoticeOf } from '../leadNotesNoticeOf';
 import type { ConversationShow } from '../../../../shared/types/conversationStop';
 import { traceInsertionOf } from '../trace/traceInsertionOf';
 import { traceSegmentsOf } from '../trace/traceSegmentsOf';
-import { traceNowOf } from '../trace/traceNowOf';
 
 type Params = {
   readonly session: Session;
@@ -164,14 +163,16 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
     [insertions, liveRow],
   );
 
-  const now = traceNowOf({ segments });
-
   const summarizerRound = useAppStore((state) => state.summarizerRounds[session.id] ?? null);
   const dismissedGoal = useAppStore((state) => state.dismissedNewGoals[session.id] ?? null);
   const hasNotes = leadNotesNoticeOf({ round: summarizerRound, dismissedGoal }).isUpdated;
   const plan = view === null ? null : dockPlanOf({ view });
+  const isConsumed =
+    view?.level !== undefined &&
+    levelGateOf({ level: view.level, decision: { kind: 'permission', action: 'approvePlan' } }) ===
+      'free';
   const extras: ReadonlyArray<ConversationShow> = [
-    ...(plan?.kind === 'settled'
+    ...(plan?.kind === 'settled' && !isConsumed
       ? [
           {
             label: 'Open plan',
@@ -200,9 +201,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
           rootAgent: agent,
           isStopping: actions.isStopping,
           stop: () => void actions.stop({ view }),
-          now,
           extras,
-          showTrace: () => scrollToTrace({ segmentKey: now?.segmentKey ?? '' }),
         });
 
   const dock =

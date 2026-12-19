@@ -19,6 +19,7 @@ export type EnsureProjectMountedInput = {
   readonly branch?: string;
   readonly dirName?: string;
   readonly restore?: MountRestoreTarget;
+  readonly isReadyForAgent?: boolean;
 };
 
 export type MountRestoreTarget = {
@@ -53,6 +54,13 @@ export type SwitchMountInput = {
   readonly branch: string;
   readonly createNew?: boolean;
   readonly requestId?: string;
+};
+
+export type RenameMountBranchInput = {
+  readonly sessionId: SessionId;
+  readonly mountId: MountId;
+  readonly from: string;
+  readonly to: string;
 };
 
 export type AttachMountInput = {

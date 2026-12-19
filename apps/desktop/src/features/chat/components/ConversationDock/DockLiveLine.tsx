@@ -17,8 +17,7 @@ const RUNNING_TONE = glanceOf({ state: 'running', sentence: '' }).tone;
 export const DockLiveLine = ({ live, stop, isStopArmed }: Props) => {
   const isStopIdle = stop.phase === 'idle';
   const sentence = dockLiveSentenceOf({ live, stop });
-  const extras = stop.extras ?? [];
-  const actions = stop.show === undefined ? extras : [...extras, stop.show];
+  const actions = stop.extras ?? [];
   if (sentence === '' && actions.length === 0 && stop.isButtonInHead === true && !isStopArmed) {
     return null;
   }

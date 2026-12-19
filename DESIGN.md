@@ -167,6 +167,9 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   a title of its own; the tab names the page. A tool opened from the right rail
   opens in the dock beside the page, and nothing in the dock repeats the title
   or a way back.
+- **The head never changes height.** Job and error banners (a rebase stop, a
+  failed rebase) live in the body under the head, never in it, so the title and
+  the tabs stay where they are while a job starts, stops or is dismissed.
 - **A secondary page says so and shows the way out.** Below a tab (an artifact,
   a pull request, a run, an agent) the head is two rows: a slim trail whose first
   crumb is the session name, the way back to the Overview, then the page's own

@@ -8,7 +8,7 @@ describe('the delegate rules and the model', () => {
   it('asks for a weight and an effort and no model per child', () => {
     const prompt = buildAutoSystemPrompt({});
 
-    expect(prompt).toContain('a weight, an effort and a done-when line');
+    expect(prompt).toContain('a job, an area, a brief and a done-when line');
     expect(prompt).toContain('light, standard or heavy');
     expect(prompt).toContain('one the weights menu lists, or omit it');
     expect(prompt).toContain('write one only if the user named it');
@@ -26,7 +26,7 @@ describe('the delegate rules and the model', () => {
     expect(buildAutoSystemPrompt({ weights: null })).not.toContain('WEIGHTS RIGHT NOW');
   });
 
-  it('gives a weight and no model on the delegate example', () => {
+  it('gives the short five-field shape and no model on the delegate example', () => {
     const delegate = parseAutoBlock({ text: AUTO_DELEGATE_EXAMPLE });
     if (delegate.kind !== 'block' || delegate.block.action !== 'delegate') {
       throw new Error('expected a delegate block');
@@ -35,7 +35,11 @@ describe('the delegate rules and the model', () => {
 
     expect(spec.kind).toBe('ok');
     if (spec.kind === 'ok') {
-      expect(spec.children[0]).toMatchObject({ difficulty: 'light' });
+      expect(spec.children[0]).toMatchObject({
+        role: 'scout',
+        doneWhen: 'The file and line are named.',
+        difficulty: null,
+      });
       expect(spec.children[0]?.provider).toBeNull();
       expect(spec.children[0]?.model).toBeNull();
       expect(spec.children[0]?.effort).toBeNull();
@@ -55,19 +59,20 @@ describe('the delegate rules and the model', () => {
     expect(prompt).toContain('is one line of at most 120 characters');
   });
 
-  it('says every message is whole and keeps no earlier turn', () => {
+  it('says a turn carries the news and the run ledger is the memory', () => {
     const prompt = buildAutoSystemPrompt({});
 
-    expect(prompt).toContain('the last three exchanges with the user');
-    expect(prompt).toContain('you keep no earlier turn');
+    expect(prompt).toContain('A turn carries only the news');
+    expect(prompt).toContain('the RUN LEDGER at its end is your memory');
+    expect(prompt).toContain("Reply in the language of the user's last message");
   });
 });
 
 describe('the pull request rule', () => {
   it('gives the pull request and the host to the scribe alone', () => {
     const prompt = buildAutoSystemPrompt({});
-    expect(prompt).toContain('- scribe: write pull request text');
-    expect(prompt).toContain('writeToHost: scribe');
+    expect(prompt).toContain('- scribe (text): write pull request text');
+    expect(prompt).toContain('text: read, plus the text the app publishes');
     expect(prompt).toContain('An agent never pushes');
   });
 });
@@ -149,7 +154,7 @@ describe('buildAutoSystemPrompt', () => {
     ]) {
       expect(prompt).toContain(`"action":"${action}"`);
     }
-    expect(prompt).toContain('"retryOf"');
+    expect(prompt).toContain('"continue"');
     expect(prompt).toContain('"revises"');
     expect(prompt).toContain('WAITING FOR YOUR DECISION');
     expect(prompt).toContain('children from the table below');
@@ -221,12 +226,13 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('name it by its title');
   });
 
-  it('teaches the MOUNTS line and the mount field, with the field in the example', () => {
+  it('teaches the area field, with the field in the example', () => {
     const prompt = buildAutoSystemPrompt({});
 
-    expect(prompt).toContain('The MOUNTS line lists folders by id');
-    expect(prompt).toContain("a child's `mount`");
-    expect(AUTO_DELEGATE_EXAMPLE).toContain('"mount":');
+    expect(prompt).toContain("Name the area in a child's `area`");
+    expect(prompt).toContain('Children never add projects or fork');
+    expect(prompt).not.toContain('the only usable mount');
+    expect(AUTO_DELEGATE_EXAMPLE).toContain('"area":');
   });
 
   it('hands a report or the approved plan over by reference, never retyped', () => {
@@ -258,8 +264,8 @@ describe('buildAutoSystemPrompt', () => {
   it('says a continue keeps the push setting it was started with', () => {
     const prompt = buildAutoSystemPrompt({});
 
-    expect(prompt).toContain('the same agent goes on in its role, folder and push setting');
-    expect(prompt).toContain('Set no role or push setting on it');
+    expect(prompt).toContain('the same agent goes on in its job, folder and push setting');
+    expect(prompt).toContain('Set no job or push setting.');
   });
 
   it('ships the delegation prompt now the release gate is on', () => {
