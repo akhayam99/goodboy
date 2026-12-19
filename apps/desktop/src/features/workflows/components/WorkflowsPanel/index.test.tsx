@@ -784,7 +784,7 @@ const savedStep = (overrides: Record<string, unknown> = {}) => ({
 });
 
 const openSavedSteps = () => {
-  fireEvent.click(screen.getByRole('tab', { name: /Saved steps/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Open saved steps' }));
 };
 
 describe('WorkflowsPanel saved steps', () => {

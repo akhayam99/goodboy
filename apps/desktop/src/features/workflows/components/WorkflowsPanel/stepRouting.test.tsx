@@ -245,7 +245,7 @@ describe('effort picked on a saved step in the Workflows studio', () => {
       },
     ];
     renderPanel();
-    fireEvent.click(screen.getByRole('tab', { name: /Saved steps/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open saved steps' }));
     fireEvent.click(await screen.findByRole('button', { name: `Open ${SAVED_STEP_NAME}` }));
     expect(screen.queryByRole('tab', { name: 'Heavy' })).toBeNull();
     pickTab('High');
