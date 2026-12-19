@@ -18,6 +18,8 @@ export const ALIAS_GROUPS: ReadonlyArray<ReadonlyArray<string>> = [
   ['decision', 'decisioni', 'context', 'contesto', 'slot'],
   ['task', 'issue', 'ticket', 'tracker', 'record', 'card'],
   ['comment', 'commento', 'thread', 'feedback'],
+  ['accept', 'approve', 'approva', 'accetta', 'apply'],
+  ['reply', 'risposta', 'suggested', 'suggerita', 'drafted', 'bozza'],
   ['shell', 'terminal', 'terminale'],
   ['new', 'fresh', 'nuovo', 'nuova', 'crea', 'create'],
   ['maximize', 'full', 'screen', 'massimizza'],

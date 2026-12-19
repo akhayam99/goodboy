@@ -8,6 +8,7 @@ import { failureReasonsOf } from '../failureReasonsOf';
 import { observedOutcomeOf } from '../observedOutcomeOf';
 import type { EvalCase } from '../voiceEvalTypes';
 import { caseWorldOf } from './caseWorldOf';
+import { modelBusyMsOf, type ModelSpan } from './modelBusyMsOf';
 import { evalFixture, sessionOfOn } from './evalWorld';
 
 type Params = {
@@ -34,6 +35,7 @@ export const runLoopCase = async ({
   model,
 }: Params): Promise<LoopObserved> => {
   const roundMs: Array<number> = [];
+  const spans: Array<ModelSpan> = [];
   const promptChars: Array<number> = [];
   const world = caseWorldOf({ fx, evalCase });
   const stubInvoke = (): void =>
@@ -41,6 +43,7 @@ export const runLoopCase = async ({
       ...world.invoke,
       summarize_session: async ({ args }: SummarizeParams) => {
         const started = Date.now();
+        const spanOf = (): ModelSpan => ({ from: started, to: Date.now() });
         promptChars.push(args.systemPrompt.length + args.userMessage.length);
         try {
           const text = await model({
@@ -48,6 +51,7 @@ export const runLoopCase = async ({
             userMessage: args.userMessage,
           });
           roundMs.push(Date.now() - started);
+          spans.push(spanOf());
           return {
             stdout:
               args.providerId === 'anthropic'
@@ -58,6 +62,7 @@ export const runLoopCase = async ({
           };
         } catch (error) {
           roundMs.push(Date.now() - started);
+          spans.push(spanOf());
           return { stdout: '', stderr: String(error), exitCode: 1 };
         }
       },
@@ -104,7 +109,9 @@ export const runLoopCase = async ({
   } catch (thrown) {
     error = String(thrown);
   }
-  const totalMs = Date.now() - startedAt;
+  const endedAt = Date.now();
+  const totalMs = endedAt - startedAt;
+  const appMs = totalMs - modelBusyMsOf({ spans, from: startedAt, to: endedAt });
   const state = store.getState();
   const items = state.voiceLoop?.items ?? [];
   const plan = state.voicePlan;
@@ -123,6 +130,7 @@ export const runLoopCase = async ({
     roundMs,
     promptChars,
     totalMs,
+    appMs,
     reasons: failureReasonsOf({ plan, items }),
     error,
   };

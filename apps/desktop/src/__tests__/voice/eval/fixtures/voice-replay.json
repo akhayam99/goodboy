@@ -38,6 +38,48 @@
     ],
     "para-artifact.stop-it": [
       "{\"calls\":[{\"tool\":\"artifact.stop\",\"args\":{\"session\":{\"spoken\":\"this\"}}}],\"final\":true}"
+    ],
+    "con-07": [
+      "{\"calls\":[{\"tool\":\"integration.disconnect\",\"args\":{\"tool\":{\"spoken\":\"linear\"}}}],\"final\":true}"
+    ],
+    "gen-reminder.open-en": [
+      "{\"calls\":[{\"tool\":\"reminder.open\",\"args\":{\"reminder\":{\"spoken\":\"Harborline retry guard\"}}}],\"final\":true}"
+    ],
+    "gen-reminder.snoozeHour-en": [
+      "{\"calls\":[{\"tool\":\"reminder.snoozeHour\",\"args\":{\"reminder\":{\"spoken\":\"Harborline retry guard\"}}}],\"final\":true}"
+    ],
+    "para-captureLine.startSession-it": [
+      "{\"calls\":[{\"tool\":\"captureLine.startSession\",\"args\":{\"line\":{\"spoken\":\"Harborline retry guard\"}}}],\"final\":true}"
+    ],
+    "para-doneLane.archiveAll-en": [
+      "{\"calls\":[{\"tool\":\"doneLane.archiveAll\",\"args\":{\"workspace\":{\"spoken\":\"Northwind\"}}}],\"final\":true}"
+    ],
+    "para-mount.putTaskOnBranch-en": [
+      "{\"calls\":[{\"tool\":\"mount.putTaskOnBranch\",\"args\":{\"mount\":{\"spoken\":\"this\"}}}],\"final\":true}"
+    ],
+    "para-artifact.restore-en": [
+      "{\"calls\":[{\"tool\":\"artifact.restore\",\"args\":{\"artifact\":{\"spoken\":\"this document\"}}}],\"final\":true}"
+    ],
+    "para-port.openInBrowser-en": [
+      "{\"calls\":[{\"tool\":\"port.openInBrowser\",\"args\":{\"port\":{\"spoken\":\"port 3000\"}}}],\"final\":true}"
+    ],
+    "para-port.openInBrowser-it": [
+      "{\"calls\":[{\"tool\":\"port.openInBrowser\",\"args\":{\"port\":{\"spoken\":\"3000\"}}}],\"final\":true}"
+    ],
+    "para-port.openInBrowser-en2": [
+      "{\"calls\":[{\"tool\":\"port.openInBrowser\",\"args\":{\"port\":{\"spoken\":\"port 3000\"}}}],\"final\":true}"
+    ],
+    "para-mount.createPullRequest-en": [
+      "{\"calls\":[{\"tool\":\"mount.createPullRequest\",\"args\":{\"mount\":{\"spoken\":\"this branch\"}}}],\"final\":true}"
+    ],
+    "para-mount.createPullRequest-mix": [
+      "{\"calls\":[{\"tool\":\"mount.createPullRequest\",\"args\":{\"mount\":{\"spoken\":\"this\"}}}],\"final\":true}"
+    ],
+    "para-mount.createPullRequest-en2": [
+      "{\"calls\":[{\"tool\":\"mount.createPullRequest\",\"args\":{\"mount\":{\"spoken\":\"this\"}}}],\"final\":true}"
+    ],
+    "para-mount.createPullRequest-it2": [
+      "{\"calls\":[{\"tool\":\"mount.createPullRequest\",\"args\":{\"mount\":{\"spoken\":\"this\"}}}],\"final\":true}"
     ]
   }
 }
