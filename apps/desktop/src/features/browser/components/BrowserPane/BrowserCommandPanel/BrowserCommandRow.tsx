@@ -111,6 +111,7 @@ export const BrowserCommandRow = ({ row, id, isSelected, onHover, onRun, onClose
         <IconButton
           icon={X}
           label={`Close ${title}`}
+          aria-keyshortcuts="Shift+Delete"
           size="xs"
           variant="ghost"
           tooltipSide="left"

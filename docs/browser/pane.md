@@ -131,7 +131,10 @@ focus, also on a pane with no tab or a new tab draft, and the popover lists
   title, then the pins by project. A row has the favicon, title, host, the word
   asleep or reloads (this session's tabs only) and a Close. A pin has no Close.
 - A filter on top, **This session** and **All**. It starts on This session when
-  the session has more than one tab, else on All. It never takes focus.
+  the session has more than one tab, else on All. It never takes focus: the
+  left and right arrows switch it while the field stays empty, and Shift Delete
+  closes the highlighted tab, both with the focus kept in the field (the field
+  names them in `aria-keyshortcuts`).
 - Typing leaves the list and filters like any typed words. Escape or leaving
   the field closes it.
 - A pick of another session's tab is a visit. Close on such a row closes the
@@ -195,7 +198,9 @@ counts; the confirm lists the sign-in sites of the tab's trail,
 `model.siteTrail`, and names the site alone until the trail is read; absent
 off macOS, where the store is cleared whole), This tab and Develop, and in a
 last group of its own Clear every site in the workspace (the same confirm and
-off rule). Both confirms say open tabs close and reopen
+off rule). Both clear rows sit under one **Clear data** row, so the menu stays
+at five rows, and each asks inside the submenu (`browserClearRowsOf`). Both
+confirms say open tabs close and reopen
 ([lifecycle.md](lifecycle.md#clearing-browser-data)).
 This tab (`browserTabRowsOf`) holds Copy address, Duplicate
 (`model.duplicate`, the shown address in a new tab), Open in your browser and
@@ -308,7 +313,8 @@ tooltip naming the project), a separator, then the session's tabs.
   `BrowserTabOverflow` draws it). It opens a list of the others with their
   favicon, title and the word asleep; a pick shows that tab. The list is an
   overlay, so the native view hides under it ([placement.md](placement.md)).
-  A narrower head shows fewer tabs and a bigger count. When another session of
+  Pins that do not fit go to the same list (`pinFitOf` in `@goodboy/ui`), the
+  shown one never. A narrower head shows fewer tabs and a bigger count. When another session of
   the workspace has tabs, the button reads "All tabs (N)" instead (the strip
   keeps room for it, `ALL_TABS_BUTTON_PX`), counts every
   tab the field lists (`tabListCountOf`) and opens the
@@ -354,7 +360,10 @@ are in. The drawer, the sidebar and the session page stay where they are.
 - A tab live in another window cannot be shown here. The first try ends the
   visit without an error and the row says "Open in another window". Picking
   that row clears the mark and tries again, so the mark never outlives the
-  window that held the tab. It also clears when the tab reports closed.
+  window that held the tab. It also clears when the tab reports closed, found by
+  the saved row's binding as well as by the engine id. A refusal that arrives
+  after another tab is shown is dropped (`createNativePlacement` names the tab
+  in the error).
 - A door or a port chip never reuses a visited tab. They match the session's
   own tabs only.
 
@@ -433,8 +442,8 @@ Writes name the session and the tab, and wait for the host.
 - Tests: `components/BrowserPane/index.test.tsx` (page menu rows, pin and
   unpin), `rowLayout.test.tsx` (five fixed controls, the chevron from the
   keyboard, the narrow row, the head drag, the fallbacks to the row),
-  `tabFitOf.test.ts` in `packages/ui`, `tabForm.test.tsx` (titles, the count
-  and its menu by width; no tab in the page menu), `tabClose.test.tsx` (close,
+  `tabFitOf.test.ts` and `packages/ui/src/pinFitOf.test.ts` in `packages/ui`, `tabForm.test.tsx`
+  (titles, the count and its menu by width, pins in the menu; no tab in the page menu), `tabClose.test.tsx` (close,
   middle click, arrows), `visit.test.tsx` (visits, Open, archive, delete, close, other window mark and retry), `parked.test.tsx` (coming
   back), `siteData.test.tsx` (clear rows, the line under the address, Dismiss),
   `tabWords.test.tsx` (asleep and closed in the tooltip), `apps/desktop/src/features/browser/components/BrowserPane/allTabs.test.tsx`

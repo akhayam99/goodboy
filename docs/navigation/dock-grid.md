@@ -143,7 +143,7 @@ no menu of its own draws a **More actions** menu with just them (`DockPanelMore`
 has them. **Maximize** shows ⌘⇧↵. When the tab strip of a merged cell does not fit, every
 tab collapses to its icon with its name as tooltip and label, never behind a menu (`tabFormOf`). A head that is not a `DockPanelHead`
 fails `panel-head.test.ts`. The Browser puts its own tabs in the title slot of its head
-(`titleContent`, `BrowserTabStrip`) after the globe, which stays a handle, and keeps Back, Forward,
+(`titleContent`, `BrowserTabStrip`; the slot shrinks with the head, `min-w-0`, so the strip measures the room it has) after the globe, which stays a handle, and keeps Back, Forward,
 Reload and the address as its body's first row (`BrowserAddressRow`). A press on a browser tab or
 its close never starts a move. In a merged cell the slot holds the tool tabs, and under 360px the head
 folds; the head tells the panel through `onTitleSlot`, and the Browser puts its tabs back in the

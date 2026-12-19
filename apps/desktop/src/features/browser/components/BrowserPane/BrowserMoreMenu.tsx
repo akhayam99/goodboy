@@ -11,10 +11,10 @@ import {
 } from '@goodboy/ui';
 import { useEffect } from 'react';
 import { AppMenuList } from '../../../actions/AppMenuList';
-import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { currentPlatform } from '../../../../shared/platform';
 import type { BrowserPaneModel } from '../../types';
+import { browserClearRowsOf } from './browserClearRowsOf';
 import { browserDevelopRowsOf } from './browserDevelopRowsOf';
 import { browserMoreOffOf } from './browserMoreRows';
 import { browserTabRowsOf } from './browserTabRowsOf';
@@ -28,7 +28,6 @@ type Props = {
 
 const MENU_LABEL = 'Page menu';
 const PANEL_LABEL = 'Site data';
-const CLEAR_VERB = 'Clear site data';
 
 export const BrowserMoreMenu = ({ model }: Props) => {
   const dropdown = useDropdown({
@@ -104,20 +103,6 @@ export const BrowserMoreMenu = ({ model }: Props) => {
             onSelect: model.togglePin,
           },
         ]),
-    ...(clearData.site === null
-      ? []
-      : [
-          {
-            kind: 'item' as const,
-            key: 'clearSiteData',
-            label: clearData.site.label,
-            icon: Trash2,
-            isDestructive: actionIntentOf({ verb: CLEAR_VERB }) === 'destructive',
-            isDisabled: isOff.isClearDataOff,
-            confirm: clearData.site.confirm,
-            onSelect: clearData.site.onSelect,
-          },
-        ]),
     { kind: 'separator', key: 'page-end' },
     {
       kind: 'item',
@@ -139,13 +124,11 @@ export const BrowserMoreMenu = ({ model }: Props) => {
     { kind: 'separator', key: 'clear-end' },
     {
       kind: 'item',
-      key: 'clearEverySite',
-      label: clearData.everything.label,
+      key: 'clearData',
+      label: 'Clear data',
       icon: Trash2,
-      isDestructive: actionIntentOf({ verb: CLEAR_VERB }) === 'destructive',
-      isDisabled: isOff.isClearDataOff,
-      confirm: clearData.everything.confirm,
-      onSelect: clearData.everything.onSelect,
+      children: browserClearRowsOf({ clearData, isOff }),
+      onSelect: () => undefined,
     },
   ];
 

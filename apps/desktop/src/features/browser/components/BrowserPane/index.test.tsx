@@ -936,11 +936,11 @@ describe('the browser pane', () => {
       pinRow(),
       'This tab',
       'DevelopDesktop',
-      'Clear every site in this workspace',
+      'Clear data',
     ]);
   });
 
-  it('keeps the page menu at six rows, with no reload or full page row, and Inspect in Safari under Develop on macOS', async () => {
+  it('keeps the page menu at five rows, with no reload or full page row, and Inspect in Safari under Develop on macOS', async () => {
     const agent = vi.spyOn(window.navigator, 'userAgent', 'get');
     agent.mockReturnValue('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)');
     await openFirstPage();
@@ -951,12 +951,19 @@ describe('the browser pane', () => {
     expect(rows.map((row) => row.textContent)).toEqual([
       sendRow(),
       pinRow(),
-      'Clear data of localhost',
       'This tab',
       'DevelopDesktop',
+      'Clear data',
+    ]);
+    expect(rows).toHaveLength(5);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Clear data' }));
+    const clearRows = await screen.findAllByRole('menuitem', {
+      name: /^Clear (data of|every site)/,
+    });
+    expect(clearRows.map((row) => row.textContent)).toEqual([
+      'Clear data of localhost',
       'Clear every site in this workspace',
     ]);
-    expect(rows).toHaveLength(6);
     fireEvent.click(screen.getByRole('menuitem', { name: 'This tab' }));
     const tabRows = await screen.findAllByRole('menuitem', {
       name: /^(Copy address|Duplicate|Open in your browser|Close tab)$/,
