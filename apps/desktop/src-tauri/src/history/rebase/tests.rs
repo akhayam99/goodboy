@@ -70,6 +70,32 @@ fn a_rebase_plan_says_the_base_branch_is_gone_when_no_copy_exists() {
 }
 
 #[test]
+fn a_rebase_plan_keeps_the_fetch_failure_when_the_origin_cannot_be_reached() {
+    let b = branch("rebase-plan-base-unfetched");
+    with_remote(&b);
+    git_ok(
+        &b.root,
+        &[
+            "remote",
+            "set-url",
+            "origin",
+            "/nonexistent/notify-relay.git",
+        ],
+    );
+    let error = rebase_plan(&b.root, Some("stack-base"), true).unwrap_err();
+    let message = error.to_string();
+    assert!(
+        message.contains("could not be fetched from origin"),
+        "{message}"
+    );
+    assert!(
+        message.contains("/nonexistent/notify-relay.git"),
+        "{message}"
+    );
+    assert!(!message.contains("is gone"), "{message}");
+}
+
+#[test]
 fn a_rebase_plan_without_a_named_base_rebases_onto_the_develop_branch() {
     let root = init_repo("rebase-plan-develop");
     git_ok(&root, &["branch", "-m", "main", "develop"]);

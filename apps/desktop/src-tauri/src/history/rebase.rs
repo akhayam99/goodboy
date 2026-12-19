@@ -33,6 +33,19 @@ fn base_gone_error(base: &str) -> WorktreeError {
     ))
 }
 
+fn base_unfetched_error(base: &str, fetch_error: &str) -> WorktreeError {
+    plan_error(&format!(
+        "the base branch {base} could not be fetched from origin and there is no copy here: {fetch_error}"
+    ))
+}
+
+fn is_ref_missing_on_origin(cwd: &Path, base: &str) -> bool {
+    matches!(
+        git(cwd, &["ls-remote", "--heads", "origin", base]),
+        Ok(listing) if listing.trim().is_empty()
+    )
+}
+
 pub(crate) fn rebase_plan(
     cwd: &Path,
     base_branch: Option<&str>,
@@ -55,7 +68,14 @@ pub(crate) fn rebase_plan(
         Ok(sha) => (remote_ref, sha),
         Err(_) => match resolve_commit(cwd, base) {
             Ok(sha) => (base.to_string(), sha),
-            Err(_) => return Err(base_gone_error(base)),
+            Err(_) => {
+                return Err(match fetch_error.as_deref() {
+                    Some(failure) if !is_ref_missing_on_origin(cwd, base) => {
+                        base_unfetched_error(base, failure)
+                    }
+                    _ => base_gone_error(base),
+                })
+            }
         },
     };
     let head = resolve_commit(cwd, "HEAD")?;
