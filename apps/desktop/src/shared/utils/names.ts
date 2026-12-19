@@ -351,7 +351,6 @@ const FORMER_NAMES: Readonly<Record<string, ReadonlyArray<string>>> = {
   [NAMES.spendCap]: ['Spend cap', 'Spend limit', 'Default cap', 'Cap', 'Budget cap'],
   [NAMES.spendCaps]: ['Spend caps', 'Budget rules'],
   [NAMES.pullRequestsAndMerging]: ['What a goal may reach'],
-  [NAMES.howAgentsAnswer]: ['Replies'],
   [NAMES.copyContext]: ['Copy as brief'],
   [NAMES.models]: ['Defaults', 'Provider defaults'],
   [NAMES.addPlainFolder]: ['Link a plain folder'],
