@@ -2,7 +2,6 @@ import type { IconGlyph } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../components/conceptIcons';
 import type { ShortcutId } from '../keyboard/registry';
 import { NAMES, formerNamesOf } from '../utils/names';
-import { WORKSPACE_PAGE_NAME } from './workspacePageName';
 
 export type FootDestinationId = 'settings' | 'guide' | 'whatsNew';
 
@@ -166,7 +165,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
   },
   {
     id: 'workspacePage',
-    label: WORKSPACE_PAGE_NAME,
+    label: NAMES.workspacePage,
     icon: CONCEPT_ICONS.workspace,
     menuId: 'menu.workspace',
     home: 'column',

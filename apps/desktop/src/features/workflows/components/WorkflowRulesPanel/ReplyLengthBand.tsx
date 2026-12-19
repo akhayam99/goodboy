@@ -1,5 +1,6 @@
 import type { WorkspaceId } from '@goodboy/types';
 import { Band } from '@goodboy/ui';
+import { NAMES } from '../../../../shared/utils/names';
 import { VerbositySelect } from '../../../session/verbositySelect';
 import { useAppStore } from '../../../../store';
 import { selectWorkspaceResolvedSettings } from '../../../../store/slices/overrides/selectResolvedSettings';
@@ -25,7 +26,12 @@ export const ReplyLengthBand = ({ workspaceId }: Props) => {
   });
 
   return (
-    <Band inset="content" label="Replies" ariaLabel="Replies" headingLevel={2}>
+    <Band
+      inset="content"
+      label={NAMES.howAgentsAnswer}
+      ariaLabel={NAMES.howAgentsAnswer}
+      headingLevel={2}
+    >
       <WorkspaceFieldRow workspaceId={workspaceId} field="verbosity" help="How much agents say.">
         <VerbositySelect
           value={verbositySave.value}

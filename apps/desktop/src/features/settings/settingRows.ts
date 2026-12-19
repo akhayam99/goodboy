@@ -2,6 +2,8 @@ import { DEFAULT_GROUPS } from '@goodboy/core/settings';
 import { AFTER_MERGE_NEVER } from '../../shared/utils/afterMergeCopy';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
 import { LEVEL_SETTING_COPY } from '../workflows/levelSettingCopy';
+import { PERMISSIONS_SECTION_ID } from '../permissions/openPermissionSettings';
+import { PULL_REQUEST_FROM_HELP, PULL_REQUEST_FROM_LABEL } from './pullRequestFromCopy';
 import { RUN_DEFAULTS_SECTION } from './openRunDefaults';
 import type { WorkspaceSettingField } from './pageKeys';
 import type { SettingsPageScope, SettingsStudioScope } from './settingsFocus';
@@ -10,6 +12,7 @@ import {
   TRANSCRIPTION_LANGUAGE_HELP,
   TRANSCRIPTION_LANGUAGE_LABEL,
 } from './transcriptionLanguageHelp';
+import type { RulesSection } from '../workspace/rulesSection';
 import { fieldDef } from './workspaceSettings/fields';
 
 export type SettingRowPage = {
@@ -25,6 +28,7 @@ export type SettingRow = {
   readonly band: string | null;
   readonly formerNames: ReadonlyArray<string>;
   readonly field: WorkspaceSettingField | null;
+  readonly rulesSection: RulesSection | null;
 };
 
 type RowParams = {
@@ -35,10 +39,12 @@ type RowParams = {
   readonly band: string | null;
   readonly formerNames?: ReadonlyArray<string>;
   readonly field?: WorkspaceSettingField;
+  readonly rulesSection?: RulesSection;
 };
 
-const row = ({ formerNames = [], field, ...entry }: RowParams): SettingRow => ({
+const row = ({ formerNames = [], field, rulesSection, ...entry }: RowParams): SettingRow => ({
   ...entry,
+  rulesSection: rulesSection ?? null,
   formerNames: [...formerNames, ...formerNamesOf(entry.label)],
   field: field ?? null,
 });
@@ -49,6 +55,7 @@ type FieldRowParams = {
   readonly help: string;
   readonly band: string | null;
   readonly formerNames?: ReadonlyArray<string>;
+  readonly rulesSection?: RulesSection;
 };
 
 const fieldRow = ({ field, ...entry }: FieldRowParams): SettingRow => {
@@ -68,6 +75,7 @@ const BACKUP: SettingRowPage = { scope: 'app', section: 'backup' };
 const IPHONE: SettingRowPage = { scope: 'app', section: 'iphone' };
 const PROJECTS: SettingRowPage = { scope: 'workspace', section: 'projects' };
 const EVERY_RUN: SettingRowPage = { scope: 'workspace', section: RUN_DEFAULTS_SECTION };
+const PERMISSIONS: SettingRowPage = { scope: 'workspace', section: PERMISSIONS_SECTION_ID };
 const MODELS: SettingRowPage = { scope: 'workspace', section: 'models' };
 
 export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
@@ -254,36 +262,42 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   fieldRow({
     key: 'your-job',
+    rulesSection: 'about-you',
     field: 'roles',
     help: 'Agents read this by role.',
     band: null,
   }),
   fieldRow({
     key: 'about-work',
+    rulesSection: 'about-you',
     field: 'aboutWork',
     help: 'What you work on, in your words.',
     band: null,
   }),
   fieldRow({
     key: 'working-rules',
+    rulesSection: 'about-you',
     field: 'workingRules',
     help: 'How agents should work with you.',
     band: null,
   }),
   fieldRow({
     key: 'explain-more',
+    rulesSection: 'about-you',
     field: 'explainMore',
     help: 'Topics where agents explain more.',
     band: null,
   }),
   fieldRow({
     key: 'branch-prefix',
+    rulesSection: 'branches',
     field: 'branchPrefix',
     help: 'Starts every session branch. a to z, 0 to 9, - and /.',
     band: 'Naming',
   }),
   fieldRow({
     key: 'branch-name',
+    rulesSection: 'branches',
     field: 'branchTemplate',
     help: 'The name a new session branch gets.',
     band: 'Naming',
@@ -291,6 +305,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   fieldRow({
     key: 'attribution',
+    rulesSection: 'replies-and-commits',
     field: 'attribution',
     help: 'Adds "Written by Goodboy" to every comment and reply.',
     band: 'Replies',
@@ -298,26 +313,31 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   fieldRow({
     key: 'parallel-agents',
+    rulesSection: 'initiative',
     field: 'parallelAgents',
     help: 'Eligible agents split independent work, then merge one result.',
     band: 'Advanced',
   }),
   fieldRow({
     key: 'reply-length',
+    rulesSection: 'about-you',
     field: 'verbosity',
     help: 'How much agents say while they work.',
-    band: 'Agents',
-    formerNames: ['Verbosity'],
+    band: NAMES.howAgentsAnswer,
+    formerNames: ['Verbosity', 'Replies'],
   }),
   row({
     key: 'preferred-language',
+    rulesSection: 'about-you',
     label: 'Preferred language',
     help: 'The language agents answer in. Auto follows the language you write in.',
     page: EVERY_RUN,
-    band: 'Agents',
+    band: NAMES.howAgentsAnswer,
+    formerNames: ['Replies'],
   }),
   row({
     key: 'stops-for-ok',
+    rulesSection: 'initiative',
     label: LEVEL_SETTING_COPY.label,
     help: LEVEL_SETTING_COPY.help,
     page: EVERY_RUN,
@@ -334,14 +354,25 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     ],
   }),
   row({
+    key: 'pull-request-from',
+    rulesSection: 'initiative',
+    label: PULL_REQUEST_FROM_LABEL,
+    help: PULL_REQUEST_FROM_HELP,
+    page: PERMISSIONS,
+    band: NAMES.pullRequestsAndMerging,
+    formerNames: formerNamesOf(NAMES.pullRequestsAndMerging),
+  }),
+  row({
     key: 'spend-limit',
+    rulesSection: 'spending',
     label: NAMES.spendCap,
     help: 'Per new run, saved on Enter. The session limit still applies.',
     page: EVERY_RUN,
-    band: 'Spending',
+    band: NAMES.spendEachRun,
   }),
   fieldRow({
     key: 'after-merge',
+    rulesSection: 'branches',
     field: 'afterMerge',
     help: AFTER_MERGE_NEVER,
     band: 'After merge',
@@ -349,24 +380,28 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   fieldRow({
     key: 'reply-voice',
+    rulesSection: 'replies-and-commits',
     field: 'replyVoice',
     help: 'The tone of your replies to a review.',
     band: 'Replies',
   }),
   fieldRow({
     key: 'reply-template-fixed',
+    rulesSection: 'replies-and-commits',
     field: 'replyTemplateFixed',
     help: 'Template around the reason.',
     band: 'Templates',
   }),
   fieldRow({
     key: 'reply-template-no-change',
+    rulesSection: 'replies-and-commits',
     field: 'replyTemplateNoChange',
     help: 'Template around the reason.',
     band: 'Templates',
   }),
   fieldRow({
     key: 'resolve-thread',
+    rulesSection: 'replies-and-commits',
     field: 'resolveOnGithub',
     help: 'Off leaves it to the reviewer. Bitbucket threads stay open.',
     band: 'Threads',
@@ -374,12 +409,14 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   fieldRow({
     key: 'edit-posted-reply',
+    rulesSection: 'replies-and-commits',
     field: 'editPostedReply',
     help: 'After a squash or fixup, adds an Update line. GitHub may notify.',
     band: 'Threads',
   }),
   fieldRow({
     key: 'commit-style',
+    rulesSection: 'replies-and-commits',
     field: 'resolveCommitStyle',
     help: 'Fixup targets the commit that added the line.',
     band: 'Commits',
