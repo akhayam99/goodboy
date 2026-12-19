@@ -10,7 +10,7 @@ vi.mock('../../shared/lib/db', async () =>
 );
 
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { askClaudeCli } from '../../__tests__/voice/eval/askClaudeCli';
+import { askClaudeCli, type CliAnswer } from '../../__tests__/voice/eval/askClaudeCli';
 import { gradeLoop } from '../../__tests__/voice/eval/gradeLoop';
 import { loopReportOf } from '../../__tests__/voice/eval/loopReportOf';
 import { readVoiceEval } from '../../__tests__/voice/eval/readVoiceEval';
@@ -89,12 +89,20 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
           (ONLY.length === 0 || ONLY.includes(evalCase.id)),
       );
       const started = Date.now();
+      const calls: Array<CliAnswer> = [];
       const rows = await runLoopEval({
         store,
         commands,
         cases,
-        modelOf: () => async (prompt) => (await askClaudeCli(prompt)).text,
+        modelOf: () => async (prompt) => {
+          const answer = await askClaudeCli(prompt);
+          calls.push(answer);
+          return answer.text;
+        },
       });
+      const sumOf = ({ pick }: { readonly pick: (call: CliAnswer) => number | null }): number =>
+        calls.reduce((total, call) => total + (pick(call) ?? 0), 0);
+      const callCount = Math.max(1, calls.length);
       const core = rows.filter((row) => row.evalCase.isCore === true);
       const passed = rows.filter((row) => row.grade.isPass).length;
       const wrong = rows.filter((row) => row.grade.isWrongAction).length;
@@ -102,6 +110,7 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
       process.stdout.write(
         [
           ...loopReportOf({ rows }),
+          `cli calls ${calls.length}, average wall ${Math.round(sumOf({ pick: (call) => call.ms }) / callCount)} ms, cli ${Math.round(sumOf({ pick: (call) => call.cliMs }) / callCount)} ms, api ${Math.round(sumOf({ pick: (call) => call.apiMs }) / callCount)} ms`,
           `core ${core.length}, pass ${corePassed} (${percent(corePassed, core.length)}), ${Math.round((Date.now() - started) / 1000)} s`,
         ].join('\n') + '\n',
       );

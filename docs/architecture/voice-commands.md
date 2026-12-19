@@ -395,10 +395,27 @@ outcome is `done`, `waiting` (a yes or a pick is open), `choice`, `answer`,
 confirm step waits, a plain step is done, a case with no plan only answers or
 asks. A case can set `outcomes` to say otherwise.
 
-The report prints one line per case (pass or fail, rounds, ms per round, tools,
-outcome, and why it failed) and a last line: cases, pass rate, wrong actions,
-p50 and p95 total ms, average rounds. A round is one call to the model, a retry
-of an invalid answer included.
+A command that needs something on screen runs in a world that has it. The base
+fixture holds a Lead per session. `caseWorldOf` adds the rest for the command a
+case plans: a closed pull request, a terminal tab, a plan with four parts, a
+running document, a branch ahead of its base with no pull request, a review
+scene with a comment that needs a fix again. The commands keep their `pre`
+checks, so a case that fails because the world lacks its object says so.
+
+The report prints one line per case (pass or fail, rounds, ms per round, app
+time, prompt size per round, tools, outcome, and why it failed) and two last
+lines: cases, pass rate, wrong actions, p50 and p95 model ms, average rounds;
+then app time and the average prompt size. A failing line ends with the step
+reason or the end text the loop gave. A round is one call to the model, a retry
+of an invalid answer included. App time is everything in the case that is not the
+model: parse, resolve, gates, store. The live run adds the CLI split: wall ms,
+process ms and API ms per call.
+
+Where a round goes: the prompt is about 62,000 characters because every do tool
+is listed with its phrases, and the model takes about 3 seconds per round with
+that prompt. App time per case is about 20 ms. A phrase takes one round only
+when the answer carries `"final":true` with its do calls, so the loop prompt asks
+for it every time the calls are the whole job.
 
 The model is a plain function (`EvalModel`). The live test passes the provider
 CLI. `voiceEval.loopReplay.test.ts` passes `replayModelOf`, which answers each

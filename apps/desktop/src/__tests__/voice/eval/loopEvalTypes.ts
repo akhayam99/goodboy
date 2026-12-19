@@ -12,6 +12,9 @@ export type LoopObserved = {
   readonly reads: ReadonlyArray<LoopRead>;
   readonly outcome: LoopOutcome;
   readonly roundMs: ReadonlyArray<number>;
+  readonly promptChars: ReadonlyArray<number>;
+  readonly totalMs: number;
+  readonly reasons: ReadonlyArray<string>;
   readonly error: string | null;
 };
 
