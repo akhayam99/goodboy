@@ -117,7 +117,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'innerColumn.toggle': 'Show or hide the inner column of the current page.',
   'menu.resetPanels': 'Reset the panel layout of a session to its default.',
   'pullRequest.create':
-    'Only open the empty form of a pull request to fill by hand; it never creates the pull request. Say make, create or open a PR of a branch with the mount command instead.',
+    "Open the empty pull request form to fill by hand; it doesn't create the pull request.",
   'pullRequest.merge': 'Merge an open pull request now with a chosen method, after confirmation.',
   'pullRequest.mergeWhenGreen':
     'Turn on auto-merge so an open pull request merges once its checks pass.',
@@ -159,7 +159,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'reviewComment.answer':
     'Answer a comment where the agent needs your answer first; offered in the needs state.',
   'reviewComment.accept':
-    'Accept the suggested reply (the drafted reply and change) of a review comment; approve it. Say this for the comment open on screen; no look is needed.',
+    'Accept or approve the suggested reply of the review comment open on screen.',
   'reviewComment.keepDraft':
     'Keep the old draft after the comment changed; offered when the draft is outdated.',
   'reviewComment.edit': 'Edit the draft of a comment, or redraft it when outdated or failed.',
@@ -256,7 +256,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'record.launch': 'Start a new session to work on an issue or task by key or title.',
   'chat.send': 'Send a message in a chat, a new one unless a chat is named.',
   'browser.open':
-    'Open a web address such as localhost:3000/settings or a docs URL in the in-app browser; a bare port number is not an address, use the port command.',
+    'Open a web address such as localhost:3000/settings in the in-app browser, not a bare port.',
   'project.detach': 'Remove a project from a session without deleting the project.',
   'chat.new': 'Start a new chat.',
   'chat.rename': 'Change the title of a chat.',
@@ -280,8 +280,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'port.hide': 'Hide a port from the list.',
   'mount.push':
     'Push a mounted branch to the remote after confirmation; offered when commits are unpushed.',
-  'mount.createPullRequest':
-    'Make the pull request of a mounted branch (make, create or open the PR of this branch, fai la PR del branch) after confirmation; the branch is ahead and has none.',
+  'mount.createPullRequest': 'Make, create or open the pull request of this branch, after a yes.',
   'mount.rebase': 'Rebase a mounted branch on its base branch; offered when behind and clean.',
   'mount.abortRebase': 'Abort the rebase in progress on a mounted branch, after confirmation.',
   'mount.resolveRebaseWithAuto': 'Start a Lead to resolve the conflicts of a stopped rebase.',
