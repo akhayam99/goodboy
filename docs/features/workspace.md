@@ -92,6 +92,12 @@ Work on several branches of one repo in the same session, each in its own worktr
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
 
+### Name, what it is and who it is for
+
+A workspace has a name and two optional facts. **What it is** is one plain line of up to 80 characters, such as "Payments platform: ledger, public API and merchant notices". **Who it is for** is **A client**, **A team** or **Just you**. Both start empty.
+
+Edit them at the top of **Settings › This workspace › Projects**, then press **Save details**. A failed save keeps what was there and shows the error with **Retry**.
+
 ### Workspace switcher and Reconnect
 
 Jump between workspaces and folders from one search. The current workspace sits on top with its folder count, **Add project**, **Manage folders** and its settings.
@@ -256,6 +262,7 @@ Hover-card fixtures use branded ids and timestamps in `apps/desktop/src/features
 
 This part is for contributors and agents who change the feature.
 
+- Workspace details: `WorkspaceDetailsForm` in `features/workspace/components/` saves through `updateWorkspaceDetails` in `store/slices/workspaces/`. The write is `setWorkspaceDetails`, by workspace id, on the `name`, `description` and `audience` columns (m265). The store changes only after the write returned. An older save that answers late is dropped. Test: `apps/desktop/src/store/slices/workspaces/updateWorkspaceDetails.test.ts`.
 - Switch mark: `WorkspaceIdentityRow`, the first row of the sidebar, reads `switchingToWorkspaceId` and `workspaceSwitchError` through `useWorkspaceSwitchState`. **Retry** calls `setCurrentWorkspace` with the failed id. `StageBoard` draws its skeleton while a switch is set. The failed line floats in `AnchoredLayer` to the right of the mark, so the rail never cuts it. The mark is busy (`aria-busy`) while the switch loads. The switcher opens to the right through `SHELL_RAIL_POPOVER`. ⌘O sends `goodboy:open-workspace-switcher`. ⌘1 to ⌘9 call `openWorkspace` (`useAppShortcuts/workspaceKeys.test.tsx`).
 
 - Attention count of an open workspace: the window that shows it sends its count to the other windows on `goodboy:attention`.

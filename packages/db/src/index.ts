@@ -47,7 +47,7 @@ export {
   disconnectWorkspaceAndProjects,
   reconnectWorkspace,
   reconnectWorkspaceAndProjects,
-  renameWorkspace,
+  setWorkspaceDetails,
   setWorkspacePermissionDefault,
   touchWorkspaceLastAccessed,
   deleteWorkspace,

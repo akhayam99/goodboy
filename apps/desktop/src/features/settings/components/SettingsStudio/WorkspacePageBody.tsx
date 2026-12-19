@@ -9,7 +9,7 @@ import { SecurityFindingsSection } from './SecurityFindingsSection';
 import { WorkspaceProfileSection } from './WorkspaceProfileSection';
 import { WorkspaceProjectsSection } from './WorkspaceProjectsSection';
 import { WorkspaceReviewRepliesSection } from './WorkspaceReviewRepliesSection';
-import { WorkspaceNameBand } from './WorkspaceNameBand';
+import { WorkspaceDetailsForm } from '../../../workspace/components/WorkspaceDetailsForm';
 import { WorkspaceDisconnectBand } from './WorkspaceDisconnectBand';
 import {
   isFolderOptionsSection,
@@ -34,7 +34,7 @@ export const WorkspacePageBody = ({
     case 'projects':
       return (
         <>
-          <WorkspaceNameBand workspaceId={workspaceId} />
+          <WorkspaceDetailsForm workspaceId={workspaceId} />
           <WorkspaceProjectsSection
             workspaceId={workspaceId}
             isTrackWithGit={isTrackWithGitSection({ section })}

@@ -9902,11 +9902,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/store/slices/workspaces/renameWorkspace.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/store/slices/workspaces/setCurrentWorkspace.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 13

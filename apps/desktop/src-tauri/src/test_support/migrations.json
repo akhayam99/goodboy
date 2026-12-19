@@ -1054,5 +1054,9 @@
   {
     "version": 264,
     "sql": "\nCREATE TABLE voice_history (\n  id TEXT PRIMARY KEY,\n  said TEXT NOT NULL,\n  language TEXT,\n  source TEXT NOT NULL,\n  outcome TEXT NOT NULL,\n  status TEXT NOT NULL,\n  steps TEXT NOT NULL DEFAULT '[]',\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL\n);\nCREATE INDEX idx_voice_history_created ON voice_history (created_at DESC, id);\nCREATE TABLE voice_threads (\n  id TEXT PRIMARY KEY,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL,\n  summary TEXT NOT NULL DEFAULT '',\n  focus TEXT NOT NULL DEFAULT '[]',\n  turns TEXT NOT NULL DEFAULT '[]'\n);\nCREATE INDEX idx_voice_threads_workspace_updated ON voice_threads (workspace_id, updated_at DESC, id);\n"
+  },
+  {
+    "version": 265,
+    "sql": "\nALTER TABLE workspaces ADD COLUMN description TEXT;\nALTER TABLE workspaces ADD COLUMN audience TEXT\n  CHECK (audience IN ('client', 'team', 'personal'));\n"
   }
 ]
