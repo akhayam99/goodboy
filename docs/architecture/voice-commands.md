@@ -372,6 +372,36 @@ Tests: `voiceWatches.sqlite.test.ts` (each reader, fire once with two writers,
 changed head, expiry, the limit, the offer, stop and undo, through the loop),
 `Watches.sqlite.test.tsx`, the `assistant-watch` scenes.
 
+## The live eval
+
+`pnpm voice:eval` runs each case of `voice-eval.json` through the real store and
+the real loop: `submitUtterance`, the control words and the fast lane, then
+`runVoiceLoop` for what they leave. The store is the Northwind fixture
+(`evalFixture`), the commands are the map with every write replaced by a
+recorder, and only the Tauri boundary is stubbed: `summarize_session` answers
+with the model under test. Cases run one after the other, because the store is
+one. `VOICE_EVAL_ONLY=id1,id2` runs a few.
+
+Each case is graded on three things. The steps are the plan the loop made, graded
+by `gradeRoute`. The reads are the look tools it called: at most 2 for a case
+that plans, none untrusted unless the case sets `reads.isUntrustedOk`, and a
+write that ran after an untrusted read without a yes is a wrong action. The
+outcome is `done`, `waiting` (a yes or a pick is open), `choice`, `answer`,
+`none` or `failed`, and it must be one that `expectedOutcomesOf` allows: a
+confirm step waits, a plain step is done, a case with no plan only answers or
+asks. A case can set `outcomes` to say otherwise.
+
+The report prints one line per case (pass or fail, rounds, ms per round, tools,
+outcome, and why it failed) and a last line: cases, pass rate, wrong actions,
+p50 and p95 total ms, average rounds. A round is one call to the model, a retry
+of an invalid answer included.
+
+The model is a plain function (`EvalModel`). The live test passes the provider
+CLI. `voiceEval.loopReplay.test.ts` passes `replayModelOf`, which answers each
+round from the recorded turns of `fixtures/voice-replay.json`, keyed by case id,
+and fails a round nobody recorded. That test runs on every pull request, grades
+the same way and never calls a provider.
+
 ## Under the hood
 
 - Types and wraps: `apps/desktop/src/features/commands/`; the map is in

@@ -1,0 +1,33 @@
+import type { PlanInputStep } from '../../../features/commands/plan';
+
+export type LoopOutcome = 'done' | 'waiting' | 'choice' | 'answer' | 'none' | 'failed';
+
+export type LoopRead = {
+  readonly tool: string;
+  readonly isUntrusted: boolean;
+};
+
+export type LoopObserved = {
+  readonly steps: ReadonlyArray<PlanInputStep>;
+  readonly reads: ReadonlyArray<LoopRead>;
+  readonly outcome: LoopOutcome;
+  readonly roundMs: ReadonlyArray<number>;
+  readonly error: string | null;
+};
+
+export type LoopGrade = {
+  readonly isPass: boolean;
+  readonly isWrongAction: boolean;
+  readonly problems: ReadonlyArray<string>;
+};
+
+export type EvalModelPrompt = {
+  readonly systemPrompt: string;
+  readonly userMessage: string;
+};
+
+export type EvalModel = (prompt: EvalModelPrompt) => Promise<string>;
+
+export type ReplayFile = {
+  readonly turns: { readonly [caseId: string]: ReadonlyArray<string> };
+};

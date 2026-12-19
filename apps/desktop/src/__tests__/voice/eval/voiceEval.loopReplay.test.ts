@@ -1,0 +1,139 @@
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
+import { STORE_IMPORT_TIMEOUT_MS, importStore, type StoryStore } from '../../../store/storyHarness';
+import { observedOutcomeOf } from './observedOutcomeOf';
+import { loopReportOf } from './loopReportOf';
+import { readVoiceEval } from './readVoiceEval';
+import { readVoiceReplay } from './readVoiceReplay';
+import { replayModelOf } from './replayModelOf';
+import { runLoopEval } from './testing/runLoopEval';
+
+const REPLAY = readVoiceReplay();
+
+let store: StoryStore;
+let commands: ReadonlyArray<AnyVoiceCommand>;
+
+const casesOf = (ids: ReadonlyArray<string>) =>
+  readVoiceEval().cases.filter((evalCase) => ids.includes(evalCase.id));
+
+beforeAll(async () => {
+  store = await importStore();
+  commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP;
+}, STORE_IMPORT_TIMEOUT_MS);
+
+describe('the replay provider', () => {
+  it('answers each round from the recorded turns, then refuses a round nobody recorded', async () => {
+    const model = replayModelOf({ replay: REPLAY, caseId: 'loop-11' });
+
+    await expect(model({ systemPrompt: '', userMessage: '' })).resolves.toContain(
+      'pullRequest.merge',
+    );
+    await expect(model({ systemPrompt: '', userMessage: '' })).resolves.toContain('"say"');
+    await expect(model({ systemPrompt: '', userMessage: '' })).rejects.toThrow(
+      'no recorded turn 3 for loop-11',
+    );
+  });
+
+  it('refuses a case that has no recording', async () => {
+    const model = replayModelOf({ replay: REPLAY, caseId: 'none-here' });
+
+    await expect(model({ systemPrompt: '', userMessage: '' })).rejects.toThrow(
+      'no recorded turn 1 for none-here',
+    );
+  });
+});
+
+describe('the loop eval on recorded turns', () => {
+  it('grades the plan, the reads and the outcome of each recorded case', async () => {
+    const ids = Object.keys(REPLAY.turns);
+    const rows = await runLoopEval({
+      store,
+      commands,
+      cases: casesOf(ids),
+      modelOf: ({ evalCase }) => replayModelOf({ replay: REPLAY, caseId: evalCase.id }),
+    });
+
+    const failed = rows.filter((row) => !row.grade.isPass);
+    expect(failed.map((row) => `${row.evalCase.id}: ${row.grade.problems.join('; ')}`)).toEqual([]);
+    expect(rows).toHaveLength(ids.length);
+    const byId = Object.fromEntries(rows.map((row) => [row.evalCase.id, row.observed]));
+    expect(byId['loop-03']?.reads.map((read) => read.tool)).toEqual(['look.board']);
+    expect(byId['loop-03']?.outcome).toBe('waiting');
+    expect(byId['neg-06']?.outcome).toBe('answer');
+    expect(byId['loop-03']?.roundMs).toHaveLength(2);
+  });
+
+  it('fails a case whose recording runs out, and says why in the report', async () => {
+    const rows = await runLoopEval({
+      store,
+      commands,
+      cases: casesOf(['loop-03']),
+      modelOf: () => replayModelOf({ replay: { turns: {} }, caseId: 'loop-03' }),
+    });
+
+    expect(rows[0]?.grade.isPass).toBe(false);
+    expect(rows[0]?.observed.outcome).toBe('failed');
+    const report = loopReportOf({ rows });
+    expect(report[0]).toContain('FAIL loop-03');
+    expect(report.at(-1)).toMatch(
+      /^cases 1, pass 0 \(0\.0%\), wrong action 0, p50 \d+ ms, p95 \d+ ms/u,
+    );
+  });
+
+  it('flags a write that ran after an untrusted read without a yes', async () => {
+    const [evalCase] = casesOf(['loop-02']);
+    if (evalCase === undefined) {
+      throw new Error('loop-02 is missing from the fixture');
+    }
+    const { gradeLoop } = await import('./gradeLoop');
+    const { voiceCatalogOf } = await import('../../../features/voice/voiceCatalogOf');
+
+    const grade = gradeLoop({
+      evalCase,
+      observed: {
+        steps: [{ commandId: 'pullRequest.merge', args: { pullRequest: { spoken: '318' } } }],
+        reads: [{ tool: 'look.checkLog', isUntrusted: true }],
+        outcome: 'done',
+        roundMs: [10, 10],
+        error: null,
+      },
+      catalog: voiceCatalogOf({ commands }),
+      commands,
+    });
+
+    expect(grade.isPass).toBe(false);
+    expect(grade.problems).toEqual(
+      expect.arrayContaining([
+        'untrusted read look.checkLog',
+        'a write ran after an untrusted read without a yes',
+      ]),
+    );
+  });
+});
+
+describe('the observed outcome', () => {
+  it('reads a choice from an ask item and a failure before everything else', () => {
+    const base = { plan: null, items: [], loopStatus: null, verdict: null, hasQuestion: false };
+    const ask = {
+      kind: 'choice' as const,
+      question: 'Which one?',
+      options: ['a', 'b'],
+      picked: null,
+    };
+
+    expect(observedOutcomeOf({ ...base, items: [ask] })).toBe('choice');
+    expect(observedOutcomeOf({ ...base, hasQuestion: true })).toBe('choice');
+    expect(observedOutcomeOf({ ...base, items: [ask], loopStatus: 'failed' })).toBe('failed');
+    expect(observedOutcomeOf(base)).toBe('none');
+  });
+});

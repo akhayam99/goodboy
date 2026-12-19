@@ -1,3 +1,5 @@
+import type { LoopOutcome } from './loopEvalTypes';
+
 export type EvalArg =
   string | number | boolean | { readonly spoken: string } | { readonly from: string };
 
@@ -20,6 +22,11 @@ export type EvalCase = {
   readonly candidates?: ReadonlyArray<string>;
   readonly why?: string;
   readonly isCore?: boolean;
+  readonly outcomes?: ReadonlyArray<LoopOutcome>;
+  readonly reads?: {
+    readonly max?: number;
+    readonly isUntrustedOk?: boolean;
+  };
 };
 
 export type EvalTurn = {

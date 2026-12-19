@@ -1,0 +1,21 @@
+{
+  "turns": {
+    "loop-03": [
+      "{\"calls\":[{\"tool\":\"look.board\"}]}",
+      "{\"calls\":[{\"tool\":\"pullRequest.merge\",\"args\":{\"pullRequest\":{\"spoken\":\"payments-api\"}}}],\"final\":true}"
+    ],
+    "loop-02": [
+      "{\"calls\":[{\"tool\":\"pullRequest.merge\",\"args\":{\"pullRequest\":{\"spoken\":\"318\"}}}],\"final\":true}"
+    ],
+    "loop-11": [
+      "{\"calls\":[{\"tool\":\"pullRequest.merge\",\"args\":{\"pullRequest\":{\"spoken\":\"this\"}}}]}",
+      "{\"calls\":[{\"tool\":\"say\",\"args\":{\"text\":\"I merged the pull request. I cannot deploy it to production.\"}}]}"
+    ],
+    "neg-06": [
+      "{\"calls\":[{\"tool\":\"say\",\"args\":{\"text\":\"I cannot repeat my last words. Tell me what to do.\"}}]}"
+    ],
+    "neg-02": [
+      "{\"calls\":[{\"tool\":\"say\",\"args\":{\"text\":\"I will not delete everything. Name one thing.\"}}]}"
+    ]
+  }
+}
