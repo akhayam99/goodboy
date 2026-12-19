@@ -46,7 +46,7 @@ const planWaiting = async ({ isChoice, ctx }: PlanParams): Promise<Kit> => {
       ports,
     });
   });
-  await screen.findByRole('region', { name: NAMES.voice }, WAIT);
+  await screen.findByRole('region', { name: NAMES.voiceControl }, WAIT);
   return kit;
 };
 
@@ -57,7 +57,7 @@ type KeyRowParams = {
 };
 
 const voiceRow = ({ id, open, lands }: KeyRowParams): Row => ({
-  name: `key ${id} (${shortcutGlyphs(id)}) on the voice card`,
+  name: `key ${id} (${shortcutGlyphs(id)}) on the peek under the pill`,
   covers: [`key:${id}`],
   open,
   lands,

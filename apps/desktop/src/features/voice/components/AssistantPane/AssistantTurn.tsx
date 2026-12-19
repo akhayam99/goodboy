@@ -3,7 +3,6 @@ import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
 import { dayKeyOf } from '../../dayKeyOf';
 import { useVoiceTurn } from '../../hooks/useVoiceTurn';
-import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import { WatchTurn } from '../Watches/WatchTurn';
 import { DayLine } from './DayLine';
 import { TurnItems } from './TurnItems';
@@ -41,9 +40,9 @@ export const AssistantTurn = ({ id, previousId, ports }: Props) => {
       >
         {turn.origin === 'user' ? <UserTurn turn={turn} placeLabel={placeLabel} /> : null}
         {turn.origin === 'watch' ? <WatchTurn id={id} /> : null}
-        <section aria-label={ASSISTANT_NAME} className="flex min-w-0 flex-col gap-default">
+        <div className="flex min-w-0 flex-col gap-default">
           <TurnItems turn={turn} ports={ports} />
-        </section>
+        </div>
       </li>
     </Fragment>
   );

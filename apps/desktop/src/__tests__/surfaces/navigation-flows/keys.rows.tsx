@@ -444,6 +444,13 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     },
   }),
   pressRow({
+    id: 'assistant.open',
+    lands: async () => {
+      await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('assistant'));
+      expect(useAppStore.getState().appStudio).toBeNull();
+    },
+  }),
+  pressRow({
     id: 'terminal.studio',
     lands: async () => {
       await terminalDocked();
