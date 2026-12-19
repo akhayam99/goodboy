@@ -1,4 +1,3 @@
-import { WORKSPACE_PAGE_NAME } from '../../../shared/navigation/workspacePageName';
 import { WORKFLOWS_PAGE_SECTION } from '../workflowsPage';
 import type { GuideChapter } from './guideChapters';
 import { placeMeaning } from '../../../shared/navigation/placeMeaning';
@@ -151,7 +150,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'workspace-page',
     group: 'places',
     place: 'workspacePage',
-    title: WORKSPACE_PAGE_NAME,
+    title: NAMES.workspacePage,
     lead: placeMeaning({ id: 'workspacePage' }),
     points: [
       {

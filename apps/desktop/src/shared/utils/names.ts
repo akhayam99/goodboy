@@ -110,6 +110,7 @@ export const NAMES = {
   agents: 'Agents',
   runs: 'Runs',
   rules: 'Rules',
+  workspacePage: 'Workspace',
   runsRunning: 'Running agents',
   lead: LEAD,
   orchestrated: 'Orchestrated',
