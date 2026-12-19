@@ -11,7 +11,6 @@ import { DiffBaseBranchRow } from '../../../diff/components/ChangesPage/DiffBase
 import { useSessionDiff } from '../../../diff/hooks/useSessionDiff';
 import { useGithubConnection } from '../../../integrations/github/useGithubConnection';
 import { useMountRemoteHostKind } from '../../../worktree/useMountRemoteHostKind';
-import { JobBanner } from '../../../history/JobBanner';
 import { PageHeadFill, useIsHeadFramed } from '../../../session/pageHeadSurfaces';
 import { PushBanner } from '../../../resolve/components/ReviewFlow/PushBanner';
 import { ReviewFlowVisit } from '../../../resolve/components/ReviewFlow/ReviewFlowVisit';
@@ -386,7 +385,6 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
 
   const head = (
     <div className={cn('flex min-w-0 flex-col', PANE_RHYTHM.head.rows)}>
-      <JobBanner sessionId={sessionId} worktreePath={identity.mountPath} />
       <BranchHeader
         sessionId={sessionId}
         host={host}
@@ -434,6 +432,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <BranchBodyTop
             session={session}
+            worktreePath={identity.mountPath}
             controls={controls}
             isPushNext={!isStepHidden && controls.primary?.actionId === 'diff.push'}
             isSetupOfferShown={!isChanges}

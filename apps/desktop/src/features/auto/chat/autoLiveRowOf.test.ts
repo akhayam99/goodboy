@@ -108,7 +108,7 @@ describe('autoLiveRowOf', () => {
     expect(row).toMatchObject({ state: 'waiting', phrase: 'Waiting for Implementer and Reviewer' });
   });
 
-  it('ends with the progress of the trace after a middle dot', () => {
+  it('keeps the waiting line free of any counter', () => {
     const view = aView({
       phase: 'waiting',
       delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'running' })],
@@ -120,10 +120,10 @@ describe('autoLiveRowOf', () => {
       rootAgent: AGENT,
       lastItem: undefined,
       project: null,
-      progress: '1 of 10 done',
     });
 
-    expect(row?.phrase).toBe('Waiting for Implementer · 1 of 10 done');
+    expect(row?.phrase).toBe('Waiting for Implementer');
+    expect(row?.phrase).not.toMatch(/\d+ of \d+/);
   });
 
   it('says the agents start while the Lead delegates and the merge reads the results', () => {

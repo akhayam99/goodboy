@@ -54,13 +54,11 @@ const CAUSES: ReadonlyArray<CandidateCause> = Object.keys(CANDIDATE_CAUSES).filt
 
 type CauseParams = {
   readonly cause: string;
-  readonly providerName: string;
 };
 
-const causeText = ({ cause, providerName }: CauseParams): string =>
+const causeText = ({ cause }: CauseParams): string =>
   candidateCauseTextOf({
     cause: CAUSES.find((known) => known === cause) ?? 'not-listed',
-    providerName,
   });
 
 type LabelParams = {
@@ -167,10 +165,7 @@ const weighedRowOf = ({
   const facts =
     cause === null
       ? usableFacts({ row, providerName: providerLabelOf({ provider }), isFirstOfProvider })
-      : [
-          ...(isAsked ? ['asked by the Lead'] : []),
-          causeText({ cause, providerName: providerLabelOf({ provider }) }),
-        ].join(' · ');
+      : [...(isAsked ? ['asked by the Lead'] : []), causeText({ cause })].join(' · ');
   return {
     key: `${provider}:${model}:${effort ?? ''}:${index}`,
     provider: isProviderId(provider) ? provider : null,

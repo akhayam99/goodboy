@@ -1,5 +1,8 @@
 import { WORKFLOW_ROUTING_REASON_LIMIT } from '../orchestrator/parseWorkflowRoutingProposal';
 import { sha256Hex } from '../slug/sha256';
+import { delegateChildListOf } from './delegateChildListOf';
+import { delegateChildKeysOf } from './delegateChildKeysOf';
+import { repairedJsonOf } from './repairedJsonOf';
 import { AUTO_FACTS_MOUNTS_MAX } from './limits';
 import { parseDelegatePublish, type DelegatePublish } from './publish';
 import type { AutoRefusalCode } from './refusals';
@@ -23,6 +26,7 @@ export const DELEGATE_REVISES_SHAPE =
 export const DELEGATE_REVISE_REASON = 'The user asked for changes to this artifact.';
 export const DELEGATE_DEFAULT_REASON = 'The Lead handed this work over.';
 export const DELEGATE_CONTINUE_REASON = 'The Lead continued this agent.';
+export const DELEGATE_FALLBACK_ROLE = 'scout';
 
 export type DelegateRevise = Readonly<{
   artifactId: string;
@@ -198,6 +202,7 @@ const RETRY_EXCLUSIVE_KEYS = [
   'expected',
   'artifacts',
   'mount',
+  'area',
   'revises',
   'changeFrom',
   'decisions',
@@ -249,9 +254,6 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
       : [
           `child ${slot + 1}: a continue keeps the agent's role, folder and push setting, so ${ignored.map((key) => `"${key}"`).join(', ')} ${ignored.length === 1 ? 'was' : 'were'} ignored; the agent was continued with your "task"`,
         ]),
-    ...(given === null
-      ? [`child ${slot + 1}: no reason was given, so the continue has a default one`]
-      : []),
     ...confirm.notes,
   ];
   return {
@@ -319,17 +321,8 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
   const hasRole = rawRole !== undefined && rawRole !== null && rawRole !== '';
   const nearestRole =
     hasRole && exactRole === null ? nearestAutoDelegationRole({ role: rawRole }) : null;
-  const role = exactRole ?? nearestRole;
-  if (hasRole && role === null) {
-    return refuse({
-      slot,
-      code: 'role_unknown',
-      message: `child ${slot + 1}: ${String(rawRole)} is not a role you can hand work to`,
-    });
-  }
-  if (revises === null && role === null) {
-    return refuse({ slot, code: 'spec_invalid', message: `child ${slot + 1} needs a role` });
-  }
+  const named = exactRole ?? nearestRole;
+  const role = named ?? (revises === null ? DELEGATE_FALLBACK_ROLE : null);
   const task = clippedTextOf({ value: raw['task'], max: DELEGATE_TASK_CHARS });
   if (revises === null && task === null) {
     return refuse({ slot, code: 'spec_invalid', message: `child ${slot + 1} needs a task` });
@@ -339,13 +332,13 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
     givenReason ?? (revises === null ? DELEGATE_DEFAULT_REASON : DELEGATE_REVISE_REASON);
   const confirm = confirmFlagOf({ value: raw['confirm'], slot });
   const notes = [
-    ...(nearestRole === null
-      ? []
-      : [
-          `child ${slot + 1}: "${String(rawRole)}" is not a role, so it was started as ${nearestRole}`,
-        ]),
-    ...(givenReason === null && revises === null
-      ? [`child ${slot + 1}: no reason was given, so it has a default one`]
+    ...(hasRole && role !== null && rawRole !== role
+      ? [`child ${slot + 1}: "${String(rawRole)}" is not a job, so it was started as ${role}`]
+      : []),
+    ...(!hasRole && named === null && role !== null
+      ? [
+          `child ${slot + 1}: no job was given, so it was started as ${role}, which reads and hands over`,
+        ]
       : []),
     ...confirm.notes,
   ];
@@ -370,7 +363,7 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       expected: clippedTextOf({ value: raw['expected'], max: DELEGATE_FIELD_CHARS }),
       artifactIds: listOf({ value: raw['artifacts'] }),
       ...attachmentNamesOf({ value: raw['attachments'] }),
-      mount: clippedTextOf({ value: raw['mount'], max: DELEGATE_FIELD_CHARS }),
+      mount: clippedTextOf({ value: raw['area'] ?? raw['mount'], max: DELEGATE_FIELD_CHARS }),
       revises,
       changeFrom: listOf({ value: raw['changeFrom'] }),
       publish,
@@ -403,21 +396,19 @@ type JsonParams = {
 };
 
 const parseJson = ({ text }: JsonParams): unknown => {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
+  const candidate = text
+    .trim()
+    .replace(/^```[a-z]*\s*/i, '')
+    .replace(/```\s*$/, '')
+    .trim();
+  for (const attempt of [candidate, repairedJsonOf({ value: candidate })]) {
+    try {
+      return JSON.parse(attempt);
+    } catch {
+      continue;
+    }
   }
-};
-
-const childrenOf = ({ value }: ListParams): ReadonlyArray<unknown> | null => {
-  if (Array.isArray(value)) {
-    return value;
-  }
-  if (isRecord(value) && Array.isArray(value['children'])) {
-    return value['children'];
-  }
-  return null;
+  return undefined;
 };
 
 type HashParams = {
@@ -464,7 +455,7 @@ export const hashDelegateChildren = ({ children }: HashParams): string =>
 
 export const parseDelegateSpec = ({ text }: JsonParams): DelegateSpecOutcome => {
   const parsed = parseJson({ text });
-  const entries = childrenOf({ value: parsed });
+  const entries = delegateChildListOf({ value: parsed });
   if (entries === null) {
     return {
       kind: 'refused',
@@ -477,7 +468,7 @@ export const parseDelegateSpec = ({ text }: JsonParams): DelegateSpecOutcome => 
   const slots: number[] = [];
   const perChild: DelegateChildRefusal[] = [];
   for (const [slot, raw] of entries.entries()) {
-    const outcome = parseChild({ raw, slot });
+    const outcome = parseChild({ raw: delegateChildKeysOf({ raw }), slot });
     if (outcome.kind === 'ok') {
       children.push(outcome.child);
       slots.push(slot);

@@ -216,6 +216,8 @@ pub(super) fn spawn_webview<R: Runtime>(
         .map_err(failed)?;
     #[cfg(target_os = "macos")]
     watch_passkeys(&webview, id);
+    #[cfg(target_os = "macos")]
+    round_corners(&webview);
     page_keys::mark_tab_view(&webview);
     if !is_shown {
         if let Err(error) = webview.hide() {
@@ -224,6 +226,13 @@ pub(super) fn spawn_webview<R: Runtime>(
         }
     }
     Ok(webview)
+}
+
+#[cfg(target_os = "macos")]
+fn round_corners<R: Runtime>(webview: &Webview<R>) {
+    if let Err(error) = webview.with_webview(crate::platform::web_corners::round_live_wk_web_view) {
+        log::warn!("[browser] round_corners_failed reason={error}");
+    }
 }
 
 #[cfg(target_os = "macos")]

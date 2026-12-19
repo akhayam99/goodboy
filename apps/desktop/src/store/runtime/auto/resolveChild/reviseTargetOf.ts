@@ -79,19 +79,16 @@ export const reviseTargetOf = async ({
         'the artifact in "revises" belongs to no role you can hand work to. Drop "revises" and send new work.',
     });
   }
-  if (child.role !== null && child.role !== role) {
-    return refuse({
-      slot,
-      code: 'role_mismatch',
-      message: `a revise goes to ${role}, the role that made the artifact. Set "role" to ${role} or leave "role" out.`,
-      latestRevision: live.revision,
-    });
-  }
+  const roleNote =
+    child.role === null || child.role === role
+      ? null
+      : `child ${slot + 1}: a revise goes to ${role}, the job that made the artifact, so it was started as ${role}, you wrote ${child.role}`;
   const expectedRevision = live.revision;
   const staleNote =
     revises.expectedRevision === null || revises.expectedRevision === live.revision
       ? null
       : `child ${slot + 1}: the artifact ${revises.artifactId} was at version ${live.revision}, not ${revises.expectedRevision}, so the revise was applied to version ${live.revision}`;
+  const notes = [staleNote, roleNote].filter((line): line is string => line !== null);
   const producer = await getAutoDelegation({
     db: ctx.db,
     delegationId: registered.ownerDelegationId,
@@ -116,7 +113,7 @@ export const reviseTargetOf = async ({
     producerMountId:
       producer === null ? null : textFieldOf({ source: producer.target, key: 'mountId' }),
     producerRouting: producer?.routing ?? {},
-    note: staleNote,
+    note: notes.length === 0 ? null : notes.join('. '),
     revise: {
       artifactId: revises.artifactId,
       kind: registered.kind,

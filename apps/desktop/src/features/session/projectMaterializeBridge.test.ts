@@ -116,6 +116,7 @@ describe('executeMaterializeRequest', () => {
       sessionId: 'session-1',
       projectId: 'p-web',
       reason: 'needs a patch',
+      isReadyForAgent: true,
     });
   });
 

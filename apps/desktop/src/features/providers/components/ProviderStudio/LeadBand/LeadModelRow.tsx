@@ -1,4 +1,3 @@
-import { AUTO_OWN_PROVIDERS } from '@goodboy/core/auto';
 import { roleModelSetPreference } from '@goodboy/core/providers';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { RoutingPicker } from '../../../../../shared/components/RoutingPicker';
@@ -17,15 +16,13 @@ export const LeadModelRow = ({ workspaceId, connectedProviderIds }: Props) => {
   const preference = useAppStore(
     (state) => state.workspaceOverrides[workspaceId]?.roleModels?.auto ?? null,
   );
-  const resolution = useResolution({ role: 'auto', workspaceId, providers: AUTO_OWN_PROVIDERS });
+  const resolution = useResolution({ role: 'auto', workspaceId });
   const auto = useResolution({
     role: 'auto',
     workspaceId,
     isAutoOnly: true,
-    providers: AUTO_OWN_PROVIDERS,
   });
   const { busy: isBusy, persistRoleModel } = useDefaultsPersistence({ workspaceId });
-  const offered = connectedProviderIds.filter((id) => AUTO_OWN_PROVIDERS.includes(id));
 
   return (
     <SettingRow
@@ -36,7 +33,7 @@ export const LeadModelRow = ({ workspaceId, connectedProviderIds }: Props) => {
       <RoutingPicker
         availability="setup"
         ariaLabel="Lead routing"
-        connectedProviders={offered}
+        connectedProviders={connectedProviderIds}
         provider={preference?.providerId ?? resolution.provider}
         model={preference?.model ?? ''}
         effort={{ editable: false, value: resolution.effort ?? undefined }}

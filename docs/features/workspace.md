@@ -153,7 +153,7 @@ Above the prompt, the terminal suggests one command at a time, such as the faili
 
 A new worktree is a clean checkout, so the folder settings carry what it lacks.
 
-- **Worktree setup**, under a repository folder in Settings, lists its git-ignored files (`.env.local`, `config/local.json`), none ticked. A secret is marked **secret: only when ticked**.
+- **Worktree setup**, under a repository folder in Settings, lists its git-ignored files (`.env.local`, `config/local.json`), none ticked. A secret is marked **secret: only when ticked**. A new folder an agent asked for installs its dependencies before the agent starts.
 - The ticked files are copied into every new worktree, only when git ignores them and never over a file that is already there.
 - **Setup after creation** is prefilled from the lockfile (`pnpm install`) and says where it came from.
 

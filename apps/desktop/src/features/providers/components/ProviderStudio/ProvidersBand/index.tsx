@@ -48,14 +48,6 @@ export const ProvidersBand = ({ workspaceId }: Props) => {
               <ProviderPolicyList workspaceId={workspaceId} providers={groups.lead} hasReset />
             </SettingRow>
           )}
-          {groups.chatOnly.length === 0 ? null : (
-            <ProviderFold
-              title="Chat only"
-              note="The Lead never runs agents here"
-              providers={groups.chatOnly}
-              countLabel={`${groups.chatOnly.length} connected`}
-            />
-          )}
           {groups.notConnected.length === 0 ? null : (
             <ProviderFold
               title="Not connected"

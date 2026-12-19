@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { childAskVerdictOf } from './childAskVerdictOf';
+
+const MOUNTS = ['/work/payments-api-wt', '/work/notify-relay-wt'];
+
+describe('childAskVerdictOf', () => {
+  it('grants a read outside the mounts and says so', () => {
+    const verdict = childAskVerdictOf({
+      job: 'scout',
+      toolName: 'Read',
+      input: { file_path: '/work/ledger-core/src/total.ts' },
+      mountRoots: MOUNTS,
+    });
+    expect(verdict.kind).toBe('read');
+  });
+
+  it('never grants a read inside the mounts, a relative path or a secret path', () => {
+    const asks = [
+      { file_path: '/work/payments-api-wt/src/a.ts' },
+      { file_path: 'src/a.ts' },
+      { file_path: '/home/robin/.ssh/id_ed25519' },
+      { path: '/work/ledger-core/.env.local' },
+    ];
+    for (const input of asks) {
+      expect(
+        childAskVerdictOf({ job: 'scout', toolName: 'Grep', input, mountRoots: MOUNTS }).kind,
+      ).toBe('card');
+    }
+  });
+
+  it('covers the git job history commands, a sibling worktree and branch delete', () => {
+    const commands = [
+      'git branch -D ak/old-spike',
+      'git -C /work/notify-relay-wt status',
+      'git -C /work/payments-api-wt rebase main',
+      'git worktree remove --force /work/payments-api-old',
+      'git branch -m ak/old ak/new',
+    ];
+    for (const command of commands) {
+      const verdict = childAskVerdictOf({
+        job: 'git',
+        toolName: 'Bash',
+        input: { command },
+        mountRoots: MOUNTS,
+      });
+      expect(verdict.kind, command).toBe('row');
+    }
+  });
+
+  it('sends a force push, a push, a chained command and another job to a card', () => {
+    const asks = [
+      { job: 'git', command: 'git push --force origin ak/spike' },
+      { job: 'git', command: 'git push origin ak/spike' },
+      { job: 'git', command: 'git rebase main && git push' },
+      { job: 'implementer', command: 'git push --force-with-lease origin ak/spike' },
+      { job: 'implementer', command: 'git branch -D ak/old-spike' },
+    ] as const;
+    for (const { job, command } of asks) {
+      expect(
+        childAskVerdictOf({ job, toolName: 'Bash', input: { command }, mountRoots: MOUNTS }).kind,
+        command,
+      ).toBe('card');
+    }
+  });
+});

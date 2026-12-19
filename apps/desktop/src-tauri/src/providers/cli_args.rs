@@ -2046,24 +2046,37 @@ mod tests {
     }
 
     #[test]
-    fn the_writer_roles_match_the_auto_writer_roles_of_core() {
-        let source = include_str!("../../../../../packages/core/src/auto/roles.ts");
-        let start = source
-            .find("AUTO_WRITER_ROLES = [")
-            .expect("AUTO_WRITER_ROLES in core");
-        let end = start + source[start..].find(']').expect("end of the list");
-        let mut core: Vec<&str> = source[start..end]
-            .split('\'')
-            .skip(1)
-            .step_by(2)
-            .filter(|role| *role != "scribe" && *role != "git")
-            .collect();
+    fn the_writer_roles_match_the_write_jobs_of_core() {
+        let source = include_str!("../../../../../packages/core/src/auto/jobs.ts");
+        let start = source.find("export const JOBS = {").expect("JOBS in core");
+        let mut job = "";
+        let mut core: Vec<&str> = vec!["rewriter"];
+        let mut reading: Vec<&str> = Vec::new();
+        for line in source[start..].lines().skip(1) {
+            if line.starts_with("} as const") {
+                break;
+            }
+            if let Some(name) = line
+                .strip_prefix("  ")
+                .and_then(|rest| rest.strip_suffix(": {"))
+            {
+                job = name.trim_matches('\'');
+            }
+            if let Some(set) = line.strip_prefix("    set: '") {
+                match set.trim_end_matches("',") {
+                    "write" => core.push(job),
+                    _ => reading.push(job),
+                }
+            }
+        }
         let mut rust: Vec<&str> = WRITER_ROLES.to_vec();
         core.sort_unstable();
         rust.sort_unstable();
         assert_eq!(core, rust);
-        assert_eq!(role_access("scribe"), Some(RoleAccess::ReadOnly));
-        assert_eq!(role_access("git"), Some(RoleAccess::ReadOnly));
+        assert_eq!(reading.len(), 6);
+        for role in reading {
+            assert_eq!(role_access(role), Some(RoleAccess::ReadOnly), "{role}");
+        }
         for role in ["ci-fixer", "rewriter"] {
             assert_eq!(role_access(role), Some(RoleAccess::Writer));
             let args = spawn_args("acceptEdits", Some(role), &[], &[], &[]);

@@ -1,7 +1,6 @@
 import type { ChangeEvent, RefObject } from 'react';
 import type { AgentId, Session } from '@goodboy/types';
 import { autoTreeOfAgent } from '../../../../../auto/autoTreeOfAgent';
-import { LeadLimitSetting } from '../../../../../auto/chat/LeadLimitSetting';
 import { LevelSetting } from '../../../../../auto/level/LevelSetting';
 import type { AutoTreeView } from '../../../../../../store/slices/auto-view/state';
 import { PermissionModePicker } from '../../../../../permissions/components/PermissionModePicker';
@@ -73,13 +72,6 @@ export const ComposerToolbar = ({
             />
             {autoTree?.kind === 'root' ? (
               <LevelSetting sessionId={session.id} workspaceId={session.workspaceId} />
-            ) : null}
-            {autoTree?.kind === 'root' && autoTree.view.budget !== null ? (
-              <LeadLimitSetting
-                session={session}
-                treeId={autoTree.view.tree.id}
-                facts={autoTree.view.budget}
-              />
             ) : null}
             {autoTree === null ? (
               <PermissionModePicker session={session} activeProvider={routing.effectiveProvider} />

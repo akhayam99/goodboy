@@ -277,7 +277,9 @@ describe('runGraphOf rows', () => {
     expect(refused).toHaveLength(2);
     expect(refused[0]?.stateKey).toBe('refused');
     expect(refused[0]?.stateWord).toBe('Refused');
-    expect(refused[0]?.refusal?.reason).toBe('the role it chose cannot do what the task asks');
+    expect(refused[0]?.refusal?.reason).toBe(
+      'it sent the same brief to the same role again without changing it',
+    );
     expect(refused[0]?.noun).toBe('Tester');
     expect(graph.counts.refused).toBe(2);
     expect(graph.counts.agents).toBe(1);

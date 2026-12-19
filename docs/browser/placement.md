@@ -29,6 +29,10 @@ keeps its zoom and `applyStoredZoom` sets the same factor. WebKit raises
 `devicePixelRatio` with the zoom, and `watchTerminalFit` refits the terminal
 when the ratio changes.
 
+The native view is a layer of its own, so the pane's CSS clip never reaches it.
+At spawn the host rounds the view's bottom corners to the pane radius
+(`--radius-frame`), so the page meets the rounded pane edge.
+
 The `ResizeObserver` watches the view's frame (`BrowserView`), mounted with the
 pane, never the placeholder, which mounts only once a tab is shown. A row or
 notice that grows the chrome then moves the view at once, even with no frame
@@ -116,6 +120,7 @@ lifts the stack.
 ## Under the hood
 
 - Toast placement: `toastPlacementOf`, `useToastPlacement`, `ToastStack`.
+- Corner clip: `apps/desktop/src-tauri/src/platform/web_corners.rs`, called from `spawn_webview`.
 - `createNativePlacement.ts`, `hooks/useNativePlacement` and
   `createOverlayWatch.ts`.
 - Tests: `createNativePlacement.test.ts`, `createOverlayWatch.test.ts`,

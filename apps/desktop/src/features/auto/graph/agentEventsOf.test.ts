@@ -133,7 +133,7 @@ describe('agentEventsOf', () => {
   it('says a refusal with its plain reason and never the code', () => {
     const view = gView({
       delegations: [gDelegation({ key: 'a', at: AT + 1, runId: 'run-1' })],
-      refusals: [gRefusal({ id: 'r1', at: AT + 5, runId: 'run-1', code: 'role_lacks_shell' })],
+      refusals: [gRefusal({ id: 'r1', at: AT + 5, runId: 'run-1', code: 'same_brief_relaunch' })],
     });
     const events = ofKind({
       events: eventsOf({ view, agents: [gAgent({ key: 'a' })] }),
@@ -146,7 +146,7 @@ describe('agentEventsOf', () => {
     expect(event?.subjectKey).toBe('refusal:r1');
     const sentence = sentenceOf({ parts: event?.parts ?? [] });
     expect(sentence).toMatch(/^Tester \d+ was refused: .+/);
-    expect(sentence).not.toContain('role_lacks_shell');
+    expect(sentence).not.toContain('same_brief_relaunch');
     expect(event?.detail?.kind).toBe('reason');
   });
 

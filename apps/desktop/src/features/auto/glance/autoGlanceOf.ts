@@ -4,7 +4,8 @@ import { NAMES } from '../../../shared/utils/names';
 import { planNeedsApprovalOf } from '../../../shared/utils/planNeedsApprovalOf';
 import { glanceOf, type Glance } from '../../session/glance/glanceOf';
 import { projectAskOf } from '../chat/projectAskOf';
-import { delegationClosedOf } from '../delegationClosedOf';
+import { autoStepCountsOf } from '../autoStepCountsOf';
+import { stepsCountTextOf } from '../stepsCountTextOf';
 import { dockPlanOf } from '../dockPlanOf';
 import { isAutoPausedAtLimit } from '../isAutoPausedAtLimit';
 import { joinNouns } from '../joinNouns';
@@ -23,14 +24,10 @@ type ViewParams = {
 };
 
 const stepsSentenceOf = ({ view }: ViewParams): string => {
-  const total = view.delegations.length;
-  if (total === 0) {
+  if (view.delegations.length === 0) {
     return 'Nothing was delegated';
   }
-  const settled = view.delegations.filter(
-    (delegation) => delegation.state === 'settled' || delegationClosedOf({ delegation }) !== null,
-  ).length;
-  return `${settled} of ${total} steps`;
+  return stepsCountTextOf(autoStepCountsOf({ view }));
 };
 
 export const autoGlanceOf = ({ view, rootTurn }: Params): Glance => {

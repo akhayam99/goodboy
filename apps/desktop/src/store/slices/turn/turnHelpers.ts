@@ -4,7 +4,6 @@ import { formatError } from '@goodboy/ui';
 import {
   assessPlanReadiness,
   extractHandoff,
-  extractMaterializeRequests,
   extractScoutDomains,
   isLedgerOverBudget,
   loadDecisionLedger,
@@ -49,6 +48,7 @@ import type {
 } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { recordNudgeShown } from '../nudges/recordNudgeShown';
+import { materializeRequestsOf } from './leadChild/materializeRequestsOf';
 import { isQuestionTurn } from './childTurn/isQuestionTurn';
 import { leadRunOf } from './leadNotes/leadRunOf';
 import { leadUpsertsOf } from './leadNotes/leadUpsertsOf';
@@ -933,7 +933,7 @@ export const captureMaterializeRequestsFromTurn = async ({
   assistantText,
   boundMountId,
 }: CaptureMaterializeParams): Promise<void> => {
-  const requests = extractMaterializeRequests(assistantText);
+  const requests = await materializeRequestsOf({ get, sessionId, agentId, runId, assistantText });
   if (requests.length === 0) {
     return;
   }

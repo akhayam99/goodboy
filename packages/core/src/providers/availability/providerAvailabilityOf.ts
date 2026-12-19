@@ -35,7 +35,10 @@ export const providerAvailabilityOf = ({
   if (isAtLimit) {
     return 'quota';
   }
-  if (failure !== null && nowMs - failure.at < FAILURE_HOLD_MS) {
+  if (
+    failure !== null &&
+    (failure.failure === 'authentication' || nowMs - failure.at < FAILURE_HOLD_MS)
+  ) {
     return STATE_OF_FAILURE[failure.failure];
   }
   if (lastRateLimitAtMs !== null && nowMs - lastRateLimitAtMs < RATE_LIMITED_HOLD_MS) {

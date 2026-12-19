@@ -89,12 +89,12 @@ describe('bestCandidate', () => {
     expect(pick?.provider).toBe('anthropic');
   });
 
-  it('never takes a guarded row', () => {
+  it('takes a writer on the first provider in the order, whichever it is', () => {
     const pick = best({
       inputs: candidateInputsOf({ on: ['cursor', 'anthropic'] }),
       need: IMPLEMENTER,
     });
-    expect(pick?.provider).toBe('anthropic');
+    expect(pick?.provider).toBe('cursor');
   });
 
   it('takes the first pinned model that can run, whatever the rule', () => {

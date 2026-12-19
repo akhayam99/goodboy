@@ -10,9 +10,18 @@ type Props = {
   readonly actions: ReactNode;
   readonly address?: ReactNode;
   readonly origin?: ReactNode;
+  readonly isWrapping?: boolean;
 };
 
-export const AgentPageHead = ({ agent, title, badge, actions, address, origin }: Props) => (
+export const AgentPageHead = ({
+  agent,
+  title,
+  badge,
+  actions,
+  address,
+  origin,
+  isWrapping = false,
+}: Props) => (
   <PaneTitleRow
     rowTestId="agent-header-title-row"
     title={title}
@@ -26,5 +35,6 @@ export const AgentPageHead = ({ agent, title, badge, actions, address, origin }:
       />
     }
     actions={actions}
+    isWrapping={isWrapping}
   />
 );

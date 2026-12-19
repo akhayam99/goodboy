@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { AutoDelegation, AutoOutcome } from '@goodboy/db';
 import { aDelegation } from '../testing/autoViewFixtures';
+import type { AgentRowState } from './agentRowStateOf';
 import { autoCardHeadOf } from './autoCardHeadOf';
 
-const OUTCOMES: ReadonlyArray<{ outcome: AutoOutcome; word: string }> = [
-  { outcome: 'failed', word: 'Failed' },
-  { outcome: 'blocked', word: 'Needs you' },
-  { outcome: 'stopped', word: 'Stopped' },
-  { outcome: 'timed_out', word: 'Needs you' },
+const WORDS: ReadonlyArray<{ state: AgentRowState; word: string }> = [
+  { state: 'failed', word: 'Failed' },
+  { state: 'needsYou', word: 'Needs you' },
+  { state: 'stopped', word: 'Stopped' },
 ];
-const ASKS: ReadonlyArray<AutoDelegation['state']> = ['paused', 'awaiting_confirm'];
 
 describe('autoCardHeadOf', () => {
   it('names a planner only card Plan', () => {
@@ -18,12 +16,14 @@ describe('autoCardHeadOf', () => {
         delegations: [
           aDelegation({ key: 'planner', role: 'planner', state: 'settled', outcome: 'completed' }),
         ],
+        states: ['done'],
       }),
     ).toEqual({ name: 'Plan', meta: '1 agent', word: 'Done', isWordShown: false, isOpen: false });
   });
   it('leaves the state word to the row when the card holds one agent', () => {
     const head = autoCardHeadOf({
       delegations: [aDelegation({ key: 'planner', role: 'planner', state: 'awaiting_confirm' })],
+      states: ['needsYou'],
     });
     expect(head.word).toBe('Needs you');
     expect(head.isWordShown).toBe(false);
@@ -35,6 +35,7 @@ describe('autoCardHeadOf', () => {
           aDelegation({ key: 'impl', role: 'implementer', state: 'running' }),
           aDelegation({ key: 'test', role: 'tester', state: 'settled', outcome: 'completed' }),
         ],
+        states: ['running', 'done'],
       }),
     ).toEqual({
       name: 'Build',
@@ -48,6 +49,7 @@ describe('autoCardHeadOf', () => {
     expect(
       autoCardHeadOf({
         delegations: [aDelegation({ key: role, role, state: 'settled', outcome: 'completed' })],
+        states: ['done'],
       }).name,
     ).toBe('Build');
   });
@@ -57,24 +59,41 @@ describe('autoCardHeadOf', () => {
         delegations: [
           aDelegation({ key: 'review', role: 'reviewer', state: 'settled', outcome: 'completed' }),
         ],
+        states: ['done'],
       }).name,
     ).toBe('Review');
   });
-  it.each(OUTCOMES)('says $word for $outcome', ({ outcome, word }) => {
-    expect(
-      autoCardHeadOf({
-        delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'settled', outcome })],
-      }).word,
-    ).toBe(word);
-  });
-  it.each(ASKS)('puts Needs you before a failure and a running child for %s', (state) => {
+  it.each(WORDS)('says $word when a settled row is $state', ({ state, word }) => {
     expect(
       autoCardHeadOf({
         delegations: [
-          aDelegation({ key: 'ask', role: 'tester', state }),
+          aDelegation({ key: 'a', role: 'implementer', state: 'settled', outcome: 'completed' }),
+          aDelegation({ key: 'b', role: 'implementer', state: 'settled', outcome: 'completed' }),
+        ],
+        states: ['done', state],
+      }).word,
+    ).toBe(word);
+  });
+  it('shows no word when every row is done', () => {
+    const head = autoCardHeadOf({
+      delegations: [
+        aDelegation({ key: 'a', role: 'implementer', state: 'settled', outcome: 'blocked' }),
+        aDelegation({ key: 'b', role: 'implementer', state: 'settled', outcome: 'completed' }),
+      ],
+      states: ['done', 'done'],
+    });
+    expect(head.word).toBe('Done');
+    expect(head.isWordShown).toBe(false);
+  });
+  it('puts Needs you before a failure and a running child', () => {
+    expect(
+      autoCardHeadOf({
+        delegations: [
+          aDelegation({ key: 'ask', role: 'tester', state: 'paused' }),
           aDelegation({ key: 'failed', role: 'implementer', state: 'settled', outcome: 'failed' }),
           aDelegation({ key: 'live', role: 'reviewer', state: 'running' }),
         ],
+        states: ['needsYou', 'failed', 'running'],
       }).word,
     ).toBe('Needs you');
   });
@@ -85,6 +104,7 @@ describe('autoCardHeadOf', () => {
           aDelegation({ key: 'failed', role: 'implementer', state: 'settled', outcome: 'failed' }),
           aDelegation({ key: 'live', role: 'tester', state: 'running' }),
         ],
+        states: ['failed', 'running'],
       }).word,
     ).toBe('Failed');
   });

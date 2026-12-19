@@ -15,7 +15,6 @@ import {
   type StepId,
   type WorkflowRunId,
 } from '@goodboy/types';
-import { isAutoOwnProvider } from '@goodboy/core/auto';
 import { updateAgentConfig } from '@goodboy/db';
 import { invokeAgentInsert, invokeAgentList } from '../../../features/workflows/workflows';
 import { tauriDatabase } from '../../../shared/lib/db';
@@ -92,10 +91,6 @@ type SpawnArgs = {
 const NO_ALLOWED_MODEL_TITLE = 'No model is allowed for this agent';
 const NO_ALLOWED_MODEL_MESSAGE =
   'Every model this agent could use is hidden. Show a model in Settings, or pick one for this agent by hand.';
-
-const AUTO_PROVIDER_TITLE = "The Lead can't run on this provider";
-const AUTO_PROVIDER_MESSAGE =
-  'Auto only reads, and this provider cannot confine a read-only agent yet. Pick Claude, Codex, Cursor or Gemini for Auto.';
 
 type Params = {
   readonly set: SetFn;
@@ -179,19 +174,6 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
             error,
             sessionId,
             recovery: OPEN_PROVIDER_SETTINGS,
-          });
-          throw error;
-        }
-        if (
-          resolvedKind === 'auto' &&
-          !isAutoOwnProvider({ provider: args.provider ?? routing.provider })
-        ) {
-          const error = new ReportedError(AUTO_PROVIDER_MESSAGE);
-          await get().reportError({
-            recovery: OPEN_PROVIDER_SETTINGS,
-            title: AUTO_PROVIDER_TITLE,
-            error,
-            sessionId,
           });
           throw error;
         }

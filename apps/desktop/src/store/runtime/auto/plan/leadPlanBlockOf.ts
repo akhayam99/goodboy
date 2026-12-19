@@ -1,4 +1,9 @@
-import { LEAD_PLAN_NONE_TEXT, leadPlanSectionOf, type LeadPlanAgent } from '@goodboy/core/auto';
+import {
+  LEAD_PLAN_NONE_TEXT,
+  leadPlanSectionOf,
+  levelGateOf,
+  type LeadPlanAgent,
+} from '@goodboy/core/auto';
 import type { AutoDelegation, AutoTree, Database } from '@goodboy/db';
 import { readAdmissionPermissions } from '../admission/readAdmissionPermissions';
 import { readLeadPlan } from './readLeadPlan';
@@ -33,12 +38,13 @@ export const leadPlanBlockOf = async ({
         ]
       : [];
   });
+  const { level } = await readAdmissionPermissions({ db, treeId: tree.id });
   return leadPlanSectionOf({
     artifactId: record.artifactId,
     revision: record.revision,
     approval: record.approval,
     isApprovalAsked:
-      (await readAdmissionPermissions({ db, treeId: tree.id })).approvePlan === 'ask',
+      levelGateOf({ level, decision: { kind: 'permission', action: 'approvePlan' } }) === 'ask',
     plan: record.plan,
     agents,
   });

@@ -1,5 +1,5 @@
 import { resolveRoleRouting } from '@goodboy/core/providers';
-import { AUTO_SYSTEM_PROMPT, AUTO_OWN_PROVIDERS } from '@goodboy/core/auto';
+import { AUTO_SYSTEM_PROMPT } from '@goodboy/core/auto';
 import { presentationKeyForRole, ROLE_REGISTRY, SELECTABLE_AGENT_ROLES } from '@goodboy/core/roles';
 import { PLAN_KIT_GUIDE, REPORT_KIT_GUIDE, WIREFRAME_SCHEMA_BRIEF } from '@goodboy/core/artifacts';
 import { classifyFirstTurn, type AgentKindLabel } from '@goodboy/core/first-turn-classifier';
@@ -512,7 +512,6 @@ export const kindRouting = ({
     defaultProvider,
     limitContext,
     policy,
-    ...(kind === 'auto' && { onlyProviders: AUTO_OWN_PROVIDERS }),
   });
   const role = resolveRoleRouting({
     role: KIND_TO_ROLE[kind],

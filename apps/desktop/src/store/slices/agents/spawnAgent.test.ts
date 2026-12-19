@@ -921,28 +921,23 @@ describe('spawnAgent for an Auto agent', () => {
 
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-  it('refuses a provider that cannot confine a read-only agent and starts nothing', async () => {
+  it('starts the Lead on any provider, the opencode family included', async () => {
     const port = vi.fn<AutoUserTurnPort>(async () => 'queued');
     registerAutoUserTurnPort({ port });
     for (const provider of ['opencode', 'openrouter', 'moonshot'] as const) {
-      const { reportError, sendTurn, spawn } = buildHarness([]);
+      const { reportError, spawn } = buildHarness([]);
 
-      await expect(
-        spawn(SESSION_ID, {
-          kindOverride: 'auto',
-          provider,
-          model: 'big-pickle',
-          initialPrompt: GOAL,
-        }),
-      ).rejects.toThrow('Auto only reads');
+      await spawn(SESSION_ID, {
+        kindOverride: 'auto',
+        provider,
+        model: 'big-pickle',
+        initialPrompt: GOAL,
+      });
 
-      expect(reportError).toHaveBeenCalledWith(
-        expect.objectContaining({ title: "The Lead can't run on this provider" }),
-      );
-      expect(sendTurn).not.toHaveBeenCalled();
+      expect(reportError).not.toHaveBeenCalled();
     }
-    expect(invokeAgentInsertSpy).not.toHaveBeenCalled();
-    expect(port).not.toHaveBeenCalled();
+    await settle();
+    expect(port).toHaveBeenCalledTimes(3);
   });
 
   it('hands the first message to the Auto runtime and sends no plain turn', async () => {
