@@ -121,8 +121,6 @@ const { scrollIntoViewMock, state, toastMock } = vi.hoisted(() => {
       workspaceOverrides: {} as Record<string, unknown>,
       lastSettingsFocus: null as unknown,
       rememberSettingsFocus: vi.fn(),
-      setWorkflowStudioView: vi.fn(),
-      setEveryRunFocusRow: vi.fn(),
       navigate: vi.fn(),
       amendStudio: vi.fn(),
     },
@@ -170,8 +168,6 @@ beforeEach(() => {
   state.loadDetectedEditors.mockClear();
   state.wipeLocalDatabase.mockClear();
   state.relaunchApp.mockClear();
-  state.setWorkflowStudioView.mockClear();
-  state.setEveryRunFocusRow.mockClear();
   state.navigate.mockClear();
   state.rememberSettingsFocus.mockClear();
   state.lastSettingsFocus = null;
@@ -188,7 +184,7 @@ describe('SettingsStudio', () => {
     { section: 'track-with-git', tab: 'projects', placed: 'track-with-git' },
     { section: 'profile', tab: 'rules', placed: 'about-you' },
     { section: 'general', tab: 'rules', placed: 'initiative' },
-    { section: 'workflows', tab: 'rules', placed: 'initiative' },
+    { section: 'workflows', tab: 'workflows', placed: null },
     { section: 'permissions', tab: 'rules', placed: 'permissions' },
     { section: 'security-findings', tab: 'rules', placed: 'trust' },
     { section: 'branches', tab: 'rules', placed: 'branches' },

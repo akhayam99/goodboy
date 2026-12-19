@@ -98,8 +98,8 @@ Projects, About you, Models, Lead and workflows, Permissions, Branches, Replies 
 commits are no longer Settings pages. Every old way in lands on the Workspace page
 through one mapper, `workspaceAddressOf` (`features/workspace/`): Projects, `track-with-git`,
 `dev-project` and `folder-options` open the Projects tab, `models` and every model
-task id open the Models tab, and the rest open Rules at its section (`profile` to
-About you, `general` and `workflows` to Initiative, `permissions`, `security-findings`
+task id open the Models tab, `workflows` opens the Workflows tab, and the rest open Rules at its section (`profile` to
+About you, `general` to Initiative, `permissions`, `security-findings`
 to Trust, `branches` and `after-merge` to Branches, `review-replies` to Replies and
 commits). An unknown id opens Projects.
 
@@ -113,6 +113,10 @@ commits). An unknown id opens Projects.
 - Each field's page is `FIELD_PAGE` in `features/settings/pageKeys.ts`, so Restore
   defaults, Copy from and the changed count follow a moved field; override keys
   never change. `PlanPage` (`features/settings/workspaceSettings/planPages.ts`) is only that grouping.
+
+### Lead and workflows
+
+The page is gone from Settings. Workflows are the **Workflows** tab of the Workspace page (`WorkflowsTab`), and `workspaceAddressOf` sends the `workflows` section there. `general` stays a `PlanPage` (labelled Every run) so the all-pages Restore defaults and Copy from still carry those fields.
 
 ### Projects
 

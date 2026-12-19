@@ -16,6 +16,8 @@ const rulesAt = ({ section }: RulesParams): WorkspaceAddress => ({ tab: 'rules',
 
 const PROJECTS: WorkspaceAddress = { tab: 'projects', section: null };
 
+const WORKFLOWS: WorkspaceAddress = { tab: 'workflows', section: null };
+
 const MODELS: WorkspaceAddress = { tab: 'models', section: null };
 
 export const TRACK_WITH_GIT_SECTION_ID = 'track-with-git';
@@ -49,7 +51,7 @@ export const WORKSPACE_ADDRESS_OF_SECTION: ReadonlyMap<string, WorkspaceAddress>
   ...RULES_SECTION_ADDRESSES,
   ['models', MODELS],
   ...TASKS.map((task): readonly [string, WorkspaceAddress] => [task.id, MODELS]),
-  ['workflows', rulesAt({ section: 'initiative' })],
+  ['workflows', WORKFLOWS],
   ['after-merge', rulesAt({ section: 'branches' })],
   ['security-findings', rulesAt({ section: 'trust' })],
   [TRACK_WITH_GIT_SECTION_ID, { tab: 'projects', section: TRACK_WITH_GIT_SECTION_ID }],

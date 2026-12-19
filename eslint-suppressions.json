@@ -5519,7 +5519,7 @@
       "count": 3
     }
   },
-  "apps/desktop/src/features/workflows/components/WorkflowRulesPanel/index.test.tsx": {
+  "apps/desktop/src/features/workflows/components/WorkflowRulesPanel/rulesBands.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
     }

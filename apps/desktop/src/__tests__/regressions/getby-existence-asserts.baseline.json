@@ -279,7 +279,7 @@
   "apps/desktop/src/features/wireframes/components/WireframeViewer/WireframeProvenanceRow.test.tsx": 1,
   "apps/desktop/src/features/workflows/components/AddStepMenu/index.test.tsx": 4,
   "apps/desktop/src/features/workflows/components/StepTree/index.test.tsx": 3,
-  "apps/desktop/src/features/workflows/components/WorkflowRulesPanel/index.test.tsx": 2,
+  "apps/desktop/src/features/workflows/components/WorkflowRulesPanel/rulesBands.test.tsx": 2,
   "apps/desktop/src/features/workflows/components/WorkflowsPanel/index.test.tsx": 16,
   "apps/desktop/src/features/workflows/components/WorkflowStudio/WorkflowList/index.test.tsx": 2,
   "apps/desktop/src/features/workspace-chat/components/ChatList/redraw.test.tsx": 1,

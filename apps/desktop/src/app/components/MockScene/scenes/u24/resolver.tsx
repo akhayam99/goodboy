@@ -160,9 +160,8 @@ const ModelsOverApp = ({ policy, openRole, scrollTo, page }: Props) => {
           loadPhaseTemplates: async () => undefined,
           loadStepLibrary: async () => undefined,
         });
-        useAppStore.getState().setWorkflowStudioView('every');
         useAppStore.getState().navigate({
-          studio: workspaceStudioOf({ section: 'workflows' }),
+          studio: { kind: 'workspace', tab: 'rules', section: 'initiative' },
           mode: 'replace',
         });
         return;

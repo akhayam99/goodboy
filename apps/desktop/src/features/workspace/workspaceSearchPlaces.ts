@@ -10,12 +10,10 @@ export type WorkspaceSearchPlace = {
 
 const OLD_WORDS_OF_RULES_SECTION: Readonly<Record<string, ReadonlyArray<string>>> = {
   initiative: [
-    LEAD_AND_WORKFLOWS,
     NAMES.everyRun,
     NAMES.runs,
     ...formerNamesOf(NAMES.runs),
     NAMES.rules,
-    NAMES.workflows,
     'Run defaults',
     'Start as',
   ],
@@ -34,6 +32,11 @@ const rulesPlaces = (): ReadonlyArray<WorkspaceSearchPlace> =>
 
 export const WORKSPACE_SEARCH_PLACES: ReadonlyArray<WorkspaceSearchPlace> = [
   { section: 'projects', label: NAMES.projects, aliases: formerNamesOf(NAMES.projects) },
+  {
+    section: 'workflows',
+    label: NAMES.workflows,
+    aliases: [LEAD_AND_WORKFLOWS, ...formerNamesOf(NAMES.workflows)],
+  },
   { section: 'models', label: NAMES.models, aliases: formerNamesOf(NAMES.models) },
   ...rulesPlaces(),
 ];

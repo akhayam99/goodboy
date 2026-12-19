@@ -14,26 +14,26 @@ started, even after a restart. The workspace rules are one JSON column,
 elsewhere (palette, chat, suggestions) copy the rules with the autonomy their
 caller asked for.
 
-## The Every run tab
+## The rules for every run
 
-The rules are the **Run defaults** tab of the page **Lead and workflows** in
-Settings (`EveryRun`, opened by `setWorkflowStudioView('every')`). Settings has
-no Runs page: every link to the run defaults (`openRunDefaults`, a search hit,
-the section id `general` or `workflow_orchestrator`) opens Rules, Initiative on the
-Workspace page (`workspaceAddressOf`). `⌘K` finds that section by its earlier names
-too (Runs, Run defaults, Rules, Workflow rules, Start as, Every run, Lead and
-workflows; `WORKSPACE_SEARCH_PLACES`). The
-all-pages Restore
-defaults and Copy from in the workspace settings menu still carry the run
-defaults and list them as Every run.
+The rules live in the **Rules** tab of the Workspace page, one section per
+group (**Initiative**, **Spending**, **Guidance**, **About you**). Settings has no
+Runs page: every link to the run defaults (`openRunDefaults`, a search hit, the
+section id `general` or `workflow_orchestrator`) opens Rules, Initiative on the
+Workspace page (`workspaceAddressOf`), with the searched row in view
+(`SettingRowFocusContext`). `⌘K` finds that section by its earlier names too (Runs, Run
+defaults, Rules, Workflow rules, Start as, Every run; `WORKSPACE_SEARCH_PLACES`).
+Lead and workflows finds the **Workflows** tab. The all-pages Restore defaults
+and Copy from on the Rules tab still carry the run defaults and list them as
+Every run.
 
-The tab has one row per setting (`FieldRow`). `WorkflowRulesPanel` owns
-**Initiative**, **Spending** and **Guidance**; `EveryRun` passes in
-**Older plan runs** (`OlderPlanRunsBand`, only while
-`useHasPlanRuns`) and, last and closed, **Advanced** with **Parallel agents**
-(`RunsAdvancedBand`). Advanced says **Parallel agents on** beside its title
-while the switch is on. A failed save keeps the old value and shows the error
-under its row.
+Each section is a band (`RulesSectionBody`): `LevelBand`, `SpendBand` and
+`GuidanceBand` from `WorkflowRulesPanel/`, and last and closed **Advanced** with
+**Parallel agents** (`RunsAdvancedBand`). **Older plan runs**
+(`OlderPlanRunsBand`, only while `useHasPlanRuns`) sits at the bottom of the
+Models tab. Advanced says **Parallel agents on** beside its title while the
+switch is on. A failed save keeps the old value and shows the error under its
+row.
 
 ### Initiative
 

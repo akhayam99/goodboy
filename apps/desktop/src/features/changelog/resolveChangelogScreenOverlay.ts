@@ -1,4 +1,4 @@
-import { WORKFLOWS_PAGE_SECTION } from '../settings/workflowsPage';
+import { WORKFLOWS_TAB_PLACE } from '../workflows/workflowsPlace';
 import type { StudioPlace } from '../../store/slices/navigation/studio';
 import type { ChangelogScreen } from './changelogScreens';
 import { workspaceStudioOf } from '../workspace/workspaceStudioOf';
@@ -11,10 +11,7 @@ export const resolveChangelogScreenOverlay = ({
   screen,
 }: ResolveChangelogScreenOverlayParams): StudioPlace => {
   if (screen === 'workflows' || screen === 'workflows/steps') {
-    return {
-      kind: 'settings',
-      focus: { scope: 'workspace', section: WORKFLOWS_PAGE_SECTION },
-    };
+    return WORKFLOWS_TAB_PLACE;
   }
   if (screen === 'inbox') {
     return { kind: 'inbox', focus: null };

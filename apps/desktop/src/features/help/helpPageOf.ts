@@ -37,6 +37,9 @@ const workspacePageGuideOf = ({ studio }: SettingsParams): GuidePageId => {
   if (tab === 'models') {
     return 'settingsModels';
   }
+  if (tab === 'workflows') {
+    return 'workflows';
+  }
   if (tab === 'rules') {
     return RULES_SECTION_GUIDE_PLACES[rulesSectionEntryOf({ section: studio.section }).id];
   }

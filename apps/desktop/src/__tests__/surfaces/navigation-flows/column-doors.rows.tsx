@@ -16,6 +16,7 @@ import {
   settle,
   useAppStore,
   visible,
+  workspaceTab,
   terminalDocked,
   workspacePage,
 } from './harness';
@@ -204,7 +205,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     covers: ['openWorkflows', 'studio:workflow'],
     door: 'visible',
     open: () => click(doorIn('workflows')),
-    lands: () => workspacePage(),
+    lands: workspaceTab('Workflows'),
   },
   {
     name: 'right rail: Terminal docks beside the place and its button is pressed',

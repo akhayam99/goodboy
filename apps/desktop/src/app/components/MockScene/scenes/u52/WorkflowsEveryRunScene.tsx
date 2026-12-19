@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { WorkflowsPanel } from '../../../../../features/workflows/components/WorkflowsPanel';
+import { RulesTab } from '../../../WorkspacePage/RulesTab';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../store';
 import {
@@ -10,6 +10,8 @@ import {
   WORKSPACE,
   WORKSPACE_ID,
 } from '../flow-audit/fixtures';
+
+const noop = () => undefined;
 
 type Props = {
   readonly theme: 'dark' | 'light';
@@ -37,7 +39,6 @@ export const WorkflowsEveryRunScene = ({ theme, hasPlanRun, preferredLanguage }:
       sessions: hasPlanRun ? [FLOW_SESSION] : [],
       phaseTemplates: { [WORKSPACE_ID]: PRESETS },
       stepLibrary: { [WORKSPACE_ID]: [] },
-      workflowStudioView: 'every',
       workspaceValues:
         preferredLanguage === undefined
           ? {}
@@ -53,5 +54,5 @@ export const WorkflowsEveryRunScene = ({ theme, hasPlanRun, preferredLanguage }:
     return null;
   }
 
-  return <WorkflowsPanel workspaceId={WORKSPACE_ID} />;
+  return <RulesTab workspaceId={WORKSPACE_ID} section="about-you" requestClose={noop} />;
 };

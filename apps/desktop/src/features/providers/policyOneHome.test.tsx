@@ -28,7 +28,8 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../store/storyHarness';
-import { WorkflowRulesPanel } from '../workflows/components/WorkflowRulesPanel';
+import { LevelBand } from '../workflows/components/WorkflowRulesPanel/LevelBand';
+import { SpendBand } from '../workflows/components/WorkflowRulesPanel/SpendBand';
 import { ProvidersBand } from './components/ProviderStudio/ProvidersBand';
 import type { ProviderDisplayInfo } from './providers';
 
@@ -155,7 +156,12 @@ describe('the Providers group', () => {
         },
       },
     });
-    render(<WorkflowRulesPanel workspaceId={WORKSPACE.id} />);
+    render(
+      <>
+        <LevelBand workspaceId={WORKSPACE.id} />
+        <SpendBand workspaceId={WORKSPACE.id} />
+      </>,
+    );
 
     expect(screen.queryByRole('tablist', { name: 'Provider priority' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Open Models' })).toBeNull();

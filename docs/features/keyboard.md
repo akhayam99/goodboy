@@ -94,7 +94,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 | **⌘1** to **⌘9**   | Switch workspaces.                                                                                                                              |
 | **⌃1** to **⌃9**   | Open a place of the rail, in its order, Home to Settings. **Ctrl+Shift+1** to **9** off macOS.                                                  |
 | **⌘[** and **⌘]**  | Back and Forward through the last 50 places of this window. Opening or closing a tool is not a place, so they never open or close one.          |
-| **⌘↑** and **Esc** | Go one crumb up, to the parent of the page. A session tab has no parent, so ⌘↑ goes to the board.                                               |
+| **⌘↑** and **Esc** | Go one crumb up, to the parent of the page. A session tab has no parent, so ⌘↑ goes to the board. A workflow goes to the list.                  |
 | **⌥⌘↓**            | The next session that needs you.                                                                                                                |
 | **⌘⇧M**            | The message box's model picker. **⌘⇧E** opens it on the effort row, **⌘⇧P** opens the permission chip, or the level chip on a Lead.             |
 | **⌘⇧K**            | The pen: opens the capture box under the search to jot a todo, a note or a reminder. **Ctrl+Shift+K** off macOS.                                |

@@ -10,8 +10,10 @@ import { WorkspaceSettingsFlow } from '../../../features/settings/components/Set
 import { SettingRowFocusContext } from '../../../features/settings/settingRowFocusContext';
 import type { SettingsFlow } from '../../../features/settings/settingsFocus';
 import { workspaceTabOf, type WorkspaceTab } from '../../../features/workspace/workspaceTab';
+import { EditDetailsButton } from './EditDetailsButton';
 import { WORKSPACE_TAB_BODIES } from './tabBodies';
 import { WorkspaceActions } from './WorkspaceActions';
+import { workspaceDetailsLineOf } from './workspaceDetailsLineOf';
 import { WorkspaceHeading } from './WorkspaceHeading';
 import { WorkspaceTabs } from './WorkspaceTabs';
 
@@ -44,6 +46,8 @@ export const WorkspacePage = ({ workspace, tab, section, row, flow, onClose }: P
     }),
     [row, amendStudio, current, section],
   );
+  const openDetails = useCallback(() => selectTab('projects'), [selectTab]);
+  const detailsLine = workspaceDetailsLineOf({ workspace });
   const Body = WORKSPACE_TAB_BODIES[current];
   return (
     <StudioShell
@@ -52,40 +56,46 @@ export const WorkspacePage = ({ workspace, tab, section, row, flow, onClose }: P
       title={NAMES.workspacePage}
       onClose={onClose}
     >
-      {(requestClose) => (
-        <PaneShell
-          page="workspace"
-          scroll="body"
-          title={<WorkspaceHeading workspace={workspace} />}
-          guide={<PageGuideButton />}
-          actions={
-            current === 'rules' ? (
-              <WorkspaceActions workspaceId={workspace.id} onOpenFlow={changeFlow} />
-            ) : undefined
-          }
-          tabs={<WorkspaceTabs workspaceId={workspace.id} value={current} onChange={selectTab} />}
-          subheader={
-            flow === null || current !== 'rules' ? undefined : (
-              <WorkspaceSettingsFlow
-                key={flow}
+      {(requestClose) =>
+        current === 'workflows' ? (
+          <Body workspaceId={workspace.id} section={section} requestClose={requestClose} />
+        ) : (
+          <PaneShell
+            page="workspace"
+            scroll="body"
+            title={<WorkspaceHeading workspace={workspace} />}
+            {...(detailsLine !== '' && { description: detailsLine })}
+            {...(current === 'overview' && {
+              actions: <EditDetailsButton onClick={openDetails} />,
+            })}
+            {...(current === 'rules' && {
+              actions: <WorkspaceActions workspaceId={workspace.id} onOpenFlow={changeFlow} />,
+            })}
+            guide={<PageGuideButton />}
+            tabs={<WorkspaceTabs workspaceId={workspace.id} value={current} onChange={selectTab} />}
+            subheader={
+              flow === null || current !== 'rules' ? undefined : (
+                <WorkspaceSettingsFlow
+                  key={flow}
+                  workspaceId={workspace.id}
+                  scope="all"
+                  mode={flow}
+                  onClose={() => changeFlow(null)}
+                />
+              )
+            }
+          >
+            <SettingRowFocusContext value={rowFocus}>
+              <Body
+                key={current}
                 workspaceId={workspace.id}
-                scope="all"
-                mode={flow}
-                onClose={() => changeFlow(null)}
+                section={section}
+                requestClose={requestClose}
               />
-            )
-          }
-        >
-          <SettingRowFocusContext value={rowFocus}>
-            <Body
-              key={current}
-              workspaceId={workspace.id}
-              section={section}
-              requestClose={requestClose}
-            />
-          </SettingRowFocusContext>
-        </PaneShell>
-      )}
+            </SettingRowFocusContext>
+          </PaneShell>
+        )
+      }
     </StudioShell>
   );
 };

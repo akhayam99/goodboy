@@ -4,6 +4,9 @@ import { FRAME_BAND_PX, frameGeometryOf, type FramePage } from '@goodboy/ui';
 import {
   type Row,
   WAIT,
+  both,
+  visible,
+  workspaceTab,
   studio,
   branchTab,
   click,
@@ -201,11 +204,11 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'frame: Workflows opens on the Workspace page',
+    name: 'frame: Workflows opens as a tab of the Workspace page',
     covers: ['navigate', 'studio:workspace', 'palette:Workflows'],
     door: 'palette',
     open: () => openPalette(/^Workflows$/),
-    lands: () => workspacePage(),
+    lands: workspaceTab('Workflows'),
   },
   {
     name: 'frame: the Chat page sits on the page header inset',

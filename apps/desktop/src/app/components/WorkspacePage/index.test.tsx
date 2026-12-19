@@ -30,6 +30,7 @@ import {
   importStore,
   openStorySqlite,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
 import { WorkspacePage } from './index';
@@ -58,7 +59,11 @@ const Harness = () => {
   );
 };
 
-const open = ({ tab }: { readonly tab: 'projects' | 'rules' | 'models' | null }): void => {
+const open = ({
+  tab,
+}: {
+  readonly tab: 'overview' | 'projects' | 'workflows' | 'rules' | 'models' | null;
+}): void => {
   useAppStore.getState().navigate({ studio: { kind: 'workspace', tab, section: null } });
 };
 
@@ -68,6 +73,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  stubStoryInvoke({ budget_rule_list: () => [], budget_alerts_list: () => [] });
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace });
   useAppStore.setState({ workspaces: [workspace], currentWorkspaceId: WORKSPACE_ID });
@@ -76,6 +82,13 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
 });
+
+type TabParams = {
+  readonly name: string;
+};
+
+const tabOf = ({ name }: TabParams): HTMLElement =>
+  within(screen.getByRole('tablist', { name: 'Workspace sections' })).getByRole('tab', { name });
 
 describe('the Workspace page', () => {
   it('names the workspace in the head and lists its tabs', async () => {
@@ -86,17 +99,41 @@ describe('the Workspace page', () => {
     const tabs = within(screen.getByRole('tablist', { name: 'Workspace sections' }))
       .getAllByRole('tab')
       .map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Projects', 'Rules', 'Models']);
+    expect(tabs).toEqual(['Overview', 'Projects', 'Workflows', 'Rules', 'Models']);
   });
 
-  it('opens on Projects when the address names no tab', async () => {
+  it('opens on Overview when the address names no tab', async () => {
     open({ tab: null });
     render(<Harness />);
 
+    expect(
+      await screen.findByText('No projects yet. Add a repo or a folder to start.', {}, WAIT),
+    ).toBeDefined();
+    expect(tabOf({ name: 'Overview' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull();
+  });
+
+  it('opens the Projects tab from Edit details', async () => {
+    open({ tab: 'overview' });
+    render(<Harness />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit details' }, WAIT));
+
     expect(await screen.findByRole('textbox', { name: 'Workspace name' }, WAIT)).toBeDefined();
-    expect(screen.getByRole('tab', { name: 'Projects' }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
+    expect(useAppStore.getState().appStudio).toEqual({
+      kind: 'workspace',
+      tab: 'projects',
+      section: null,
+    });
+  });
+
+  it('shows Projects when its tab is picked', async () => {
+    open({ tab: 'projects' });
+    render(<Harness />);
+
+    expect(await screen.findByRole('textbox', { name: 'Workspace name' }, WAIT)).toBeDefined();
+    expect(tabOf({ name: 'Projects' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.queryByRole('button', { name: 'Edit details' })).toBeNull();
   });
 
   it('shows the Models body on the Models tab', async () => {
@@ -105,7 +142,7 @@ describe('the Workspace page', () => {
 
     expect(await screen.findByRole('region', { name: 'Providers' }, WAIT)).toBeDefined();
     expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull();
-    expect(screen.getByRole('tab', { name: 'Models' }).getAttribute('aria-selected')).toBe('true');
+    expect(tabOf({ name: 'Models' }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('keeps the tab in the address when the tab changes', async () => {
@@ -121,7 +158,7 @@ describe('the Workspace page', () => {
     });
     expect(await screen.findByRole('region', { name: 'Providers' }, WAIT)).toBeDefined();
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Projects' }));
+    fireEvent.click(tabOf({ name: 'Projects' }));
 
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'workspace',
@@ -211,7 +248,7 @@ describe('the Workspace page', () => {
     expect(screen.getByRole('tab', { name: /^Rules/ }).textContent).toBe('Rules');
   });
 
-  it('falls back to Projects for a tab it does not know', async () => {
+  it('falls back to Overview for a tab it does not know', async () => {
     render(
       <WorkspacePage
         workspace={workspace}
@@ -223,6 +260,15 @@ describe('the Workspace page', () => {
       />,
     );
 
-    expect(await screen.findByRole('textbox', { name: 'Workspace name' }, WAIT)).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'Edit details' }, WAIT)).toBeDefined();
+    expect(tabOf({ name: 'Overview' }).getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('leaves the details line out when the workspace has none', async () => {
+    open({ tab: 'overview' });
+    render(<Harness />);
+
+    await screen.findByRole('button', { name: 'Edit details' }, WAIT);
+    expect(screen.queryByText(/A client|A team|Just you/)).toBeNull();
   });
 });

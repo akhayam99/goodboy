@@ -21,6 +21,7 @@ import {
   workspacePage,
   useAppStore,
   visible,
+  workspaceTab,
   terminalDocked,
 } from './harness';
 
@@ -330,7 +331,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     covers: ['navigate', 'studio:workspace', 'palette:Workflows'],
     door: 'palette',
     open: () => openPalette(/^Workflows$/),
-    lands: () => workspacePage(),
+    lands: both(workspaceTab('Workflows'), () => visible('button', 'New workflow')),
   },
   {
     name: 'palette: Reset panel layout',

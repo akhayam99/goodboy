@@ -94,6 +94,13 @@ describe('workspaceAddressOf', () => {
     }
   });
 
+  it('sends workflows to the Workflows tab', () => {
+    expect(workspaceAddressOf({ section: 'workflows' })).toEqual({
+      tab: 'workflows',
+      section: null,
+    });
+  });
+
   it.each([
     { section: 'projects', tab: 'projects', place: null },
     { section: 'track-with-git', tab: 'projects', place: 'track-with-git' },
@@ -101,7 +108,6 @@ describe('workspaceAddressOf', () => {
     { section: 'models', tab: 'models', place: null },
     { section: 'profile', tab: 'rules', place: 'about-you' },
     { section: 'general', tab: 'rules', place: 'initiative' },
-    { section: 'workflows', tab: 'rules', place: 'initiative' },
     { section: 'permissions', tab: 'rules', place: 'permissions' },
     { section: 'security-findings', tab: 'rules', place: 'trust' },
     { section: 'branches', tab: 'rules', place: 'branches' },

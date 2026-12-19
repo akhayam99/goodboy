@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { DEFAULT_WORKFLOW_RULES, type ProjectId, type WorkspaceId } from '@goodboy/types';
 import { seedPolicyScene } from '../../../app/components/MockScene/scenes/providerPolicySeed';
 import { STORY_NOW } from '../../../store/storyHarness';
+import { openRunDefaults } from '../../../features/settings/openRunDefaults';
 import {
   type Ctx,
   type Row,
@@ -46,7 +47,7 @@ const openModelsPolicy = async (): Promise<void> => {
 };
 
 const everyRunLeavesThePolicyToModels = async (): Promise<void> => {
-  await workspacePage();
+  await screen.findByRole('region', { name: 'New runs' });
   expect(screen.queryByRole('region', { name: 'Run models' })).toBeNull();
   expect(useAppStore.getState().appStudio?.kind).toBe('workspace');
   expect(screen.queryByRole('button', { name: 'Open Models' })).toBeNull();
@@ -94,7 +95,7 @@ export const POLICY_ROWS: ReadonlyArray<Row> = [
     door: 'palette',
     open: async () => {
       await openModelsPolicy();
-      await openPalette(/^Workspace settings: Initiative/, 'run defaults');
+      openRunDefaults();
     },
     lands: everyRunLeavesThePolicyToModels,
   },

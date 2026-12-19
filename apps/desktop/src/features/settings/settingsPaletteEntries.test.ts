@@ -131,14 +131,8 @@ describe('settingsPaletteEntries', () => {
     { former: 'Security findings', label: 'Workspace settings: Trust', section: 'trust' },
     { former: 'security-findings', label: 'Workspace settings: Trust', section: 'trust' },
     { former: 'After merge', label: 'Workspace settings: Branches', section: 'branches' },
-    ...[
-      'Lead and workflows',
-      'Run defaults',
-      'Every run',
-      'Runs',
-      'Start as',
-      'Workflow rules',
-    ].map((former) => ({
+    { former: 'Lead and workflows', label: 'Workspace settings: Workflows', section: 'workflows' },
+    ...['Run defaults', 'Every run', 'Runs', 'Start as', 'Workflow rules'].map((former) => ({
       former,
       label: 'Workspace settings: Initiative',
       section: 'initiative',

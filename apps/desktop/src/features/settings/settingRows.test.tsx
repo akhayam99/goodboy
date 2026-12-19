@@ -53,8 +53,6 @@ const UNANCHORED: ReadonlySet<string> = new Set([
   'explain-more',
 ]);
 
-const OWNED_BY_WORKFLOWS_TAB: ReadonlySet<string> = new Set(['models-in-workflows']);
-
 const BEHIND_DISCLOSURE: ReadonlySet<string> = new Set([
   'reply-template-fixed',
   'reply-template-no-change',
@@ -213,9 +211,7 @@ describe('setting rows registry', () => {
       const detail = await mountPage({ page });
       const texts = textsOf({ detail });
       const rows = SETTING_ROWS.filter((row) => pageId(row.page) === pageId(page));
-      const expected = rows.filter(
-        (row) => !BEHIND_DISCLOSURE.has(row.key) && !OWNED_BY_WORKFLOWS_TAB.has(row.key),
-      );
+      const expected = rows.filter((row) => !BEHIND_DISCLOSURE.has(row.key));
 
       expect(expected.filter((row) => !texts.has(row.label)).map((row) => row.key)).toEqual([]);
       const anchored = [...detail.querySelectorAll<HTMLElement>('[data-anchor]')].map(
