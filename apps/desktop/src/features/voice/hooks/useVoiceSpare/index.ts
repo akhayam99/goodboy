@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useAppStore } from '../../../../store';
 import type { AppStore } from '../../../../store/store';
+import { selectTaskModel } from '../../../../store/runtime/models/selectTaskModel';
 import { ensureVoiceSpare } from '../../../../store/slices/voice/warm/ensureVoiceSpare';
-import { selectVoiceModel } from '../../../../store/slices/voice/warm/selectVoiceModel';
 import { voiceWarmPool } from '../../../../store/slices/voice/warm/voiceWarmPool';
 
 type KeyParams = {
@@ -10,7 +10,7 @@ type KeyParams = {
 };
 
 const spareModelKeyOf = ({ state }: KeyParams): string => {
-  const model = selectVoiceModel({ state });
+  const model = selectTaskModel({ state, task: 'voice_coordinator' });
   return [model.providerId, model.model, model.effort ?? ''].join('|');
 };
 

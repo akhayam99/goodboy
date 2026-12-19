@@ -1,6 +1,6 @@
 import { voiceSystemPromptOf, voiceToolsOf } from '@goodboy/core/voice';
+import { selectTaskModel } from '../../../runtime/models/selectTaskModel';
 import type { AppStore } from '../../../store';
-import { selectVoiceModel } from './selectVoiceModel';
 import { voiceWarmPool } from './voiceWarmPool';
 
 type Params = {
@@ -10,6 +10,11 @@ type Params = {
 const systemPrompt = voiceSystemPromptOf({ tools: voiceToolsOf({ doTools: [] }) });
 
 export const ensureVoiceSpare = ({ state }: Params): void => {
-  const model = selectVoiceModel({ state });
+  const model = selectTaskModel({
+    state,
+    sessionId: null,
+    workspaceId: null,
+    task: 'voice_coordinator',
+  });
   voiceWarmPool.ensure({ model, systemPrompt });
 };
