@@ -4,10 +4,10 @@ import { browserWrites } from './browserWrites';
 import { omitSession } from './omitSession';
 import { visitsAfterClose } from './visitsAfterClose';
 import type { SliceDeps } from '../../slice-types';
-import type { SessionParams } from './types';
+import type { CloseSessionTabsParams } from './types';
 
 export const closeBrowserSessionTabs = ({ set, get }: SliceDeps) => {
-  return async ({ sessionId }: SessionParams): Promise<void> => {
+  return async ({ sessionId, end = 'closed' }: CloseSessionTabsParams): Promise<void> => {
     await browserWrite({
       get,
       failureTitle: "Couldn't close the browser tabs",
@@ -30,6 +30,7 @@ export const closeBrowserSessionTabs = ({ set, get }: SliceDeps) => {
               visits: state.browserVisitedTab,
               ownerSessionId: sessionId,
               tabId: null,
+              end,
             }),
             sessionId,
           }),

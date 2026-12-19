@@ -34,10 +34,13 @@ export type ClosedBrowserTab = {
   readonly title: string;
 };
 
+export type BrowserVisitEnd = 'archived' | 'deleted' | 'closed';
+
 export type BrowserVisitedTab = {
   readonly ownerSessionId: SessionId;
   readonly tabId: string;
-  readonly isEnded: boolean;
+  readonly ownerTitle: string;
+  readonly end: BrowserVisitEnd | null;
 };
 
 export type BrowserTabListAsk = {
@@ -79,6 +82,10 @@ export type PinTabParams = SessionTabParams & {
 
 export type SessionParams = {
   readonly sessionId: SessionId;
+};
+
+export type CloseSessionTabsParams = SessionParams & {
+  readonly end?: BrowserVisitEnd;
 };
 
 export type AskTabListParams = SessionParams & {

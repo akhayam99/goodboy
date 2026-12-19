@@ -66,7 +66,7 @@ failure on the workspace, and the count adds them.
 Archiving or deleting a session calls `closeBrowserSessionTabs`. It closes the
 session's live tabs in every window (refusing one still opening), deletes the
 session's rows and drops its keys from state. A pane visiting one of its tabs
-goes back to its own with a line. When a tab does not close, the
+goes back to its own with a line that says archived or deleted. When a tab does not close, the
 rows stay, the error shows, and the archive or delete still goes through. Pins
 stay. A deleted session's rows also go by `ON DELETE CASCADE`.
 

@@ -1,9 +1,13 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { insertSession, insertWorkspace } from '@goodboy/db';
 import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import {
   buildStorySession,
+  buildStoryWorkspace,
+  openStorySqlite,
+  storySqlite,
   importStore,
   resetStoryStore,
   storySpies,
@@ -102,13 +106,25 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   live = [factsOf({ tab: HOST_TAB }), factsOf({ tab: OWNER_TAB })];
+  await openStorySqlite();
+  const workspace = buildStoryWorkspace({
+    id: WORKSPACE_ID,
+    name: 'Harborline',
+    slug: 'harborline',
+  });
+  const sessions = [
+    buildStorySession({ id: HOST_ID, workspaceId: WORKSPACE_ID, goal: HOST_GOAL }),
+    buildStorySession({ id: OWNER_ID, workspaceId: WORKSPACE_ID, goal: OWNER_GOAL }),
+  ];
+  await insertWorkspace({ db: storySqlite(), workspace });
+  for (const session of sessions) {
+    await insertSession(storySqlite(), session);
+  }
   store.setState({
+    workspaces: [workspace],
     currentWorkspaceId: WORKSPACE_ID,
     currentSessionId: HOST_ID,
-    sessions: [
-      buildStorySession({ id: HOST_ID, workspaceId: WORKSPACE_ID, goal: HOST_GOAL }),
-      buildStorySession({ id: OWNER_ID, workspaceId: WORKSPACE_ID, goal: OWNER_GOAL }),
-    ],
+    sessions,
     browserSessionTabs: { [HOST_ID]: [HOST_TAB], [OWNER_ID]: [OWNER_TAB] },
     browserActiveTab: { [HOST_ID]: HOST_TAB.id, [OWNER_ID]: OWNER_TAB.id },
     browserShownPin: { [HOST_ID]: null, [OWNER_ID]: null },
@@ -135,6 +151,7 @@ beforeEach(async () => {
     browser_tab_hide: ({ args }: TabArgs) => live.find((facts) => facts.id === args.tabId),
     browser_tab_row_delete: null,
     browser_session_tab_rows_delete: null,
+    scratch_dir_remove: null,
     browser_tab_open: ({ args }: IdArgs) =>
       factsOf({ tab: rowOf({ id: args.id, sessionId: HOST_ID, url: OWNER_TAB.url, title: '' }) }),
     browser_tab_row_save: ({ args }: IdArgs) =>
@@ -162,6 +179,14 @@ const renderPane = async (): Promise<HTMLElement> => {
   return screen.findByRole('navigation', { name: 'Browser tabs' });
 };
 
+const submitForm = ({ field }: { readonly field: HTMLElement }): void => {
+  const form = field.closest('form');
+  if (form === null) {
+    throw new Error('The address field sits in no form.');
+  }
+  fireEvent.submit(form);
+};
+
 const visit = (): void => {
   act(() => showBrowserTab({ sessionId: OWNER_ID, tabId: OWNER_TAB.id }));
 };
@@ -176,7 +201,8 @@ describe('visiting a tab of another session', () => {
     expect(store.getState().browserVisitedTab[HOST_ID]).toEqual({
       ownerSessionId: OWNER_ID,
       tabId: OWNER_TAB.id,
-      isEnded: false,
+      ownerTitle: OWNER_GOAL,
+      end: null,
     });
     expect(store.getState().browserActiveTab[HOST_ID]).toBe(HOST_TAB.id);
     within(tabs).getByRole('button', { name: `Payouts, from ${OWNER_GOAL}` });
@@ -251,12 +277,54 @@ describe('visiting a tab of another session', () => {
     visit();
     await within(tabs).findByRole('button', { name: `Payouts, from ${OWNER_GOAL}` });
 
-    await act(() => store.getState().closeBrowserSessionTabs({ sessionId: OWNER_ID }));
+    await act(() => store.getState().archiveTask(OWNER_ID));
 
     await screen.findByText(`${OWNER_GOAL} was archived, its tab closed.`);
     within(tabs).getByRole('button', { name: 'Checkout' });
     expect(store.getState().browserVisitedTab[HOST_ID]).toBeNull();
     expect(store.getState().drawer?.sessionId).toBe(HOST_ID);
+  });
+
+  it('says the owner was deleted, not archived, when its session is deleted', async () => {
+    const tabs = await renderPane();
+    visit();
+    await within(tabs).findByRole('button', { name: `Payouts, from ${OWNER_GOAL}` });
+
+    await act(() => store.getState().deleteTask(OWNER_ID));
+
+    await screen.findByText(`${OWNER_GOAL} was deleted, its tab closed.`);
+    expect(screen.queryByText(/was archived/)).toBeNull();
+    expect(store.getState().browserVisitedTab[HOST_ID]).toBeNull();
+  });
+
+  it('ends the visit when a row reload drops the owner tab', async () => {
+    const tabs = await renderPane();
+    visit();
+    await within(tabs).findByRole('button', { name: `Payouts, from ${OWNER_GOAL}` });
+
+    act(() => store.setState({ browserSessionTabs: { [HOST_ID]: [HOST_TAB], [OWNER_ID]: [] } }));
+
+    await waitFor(() => expect(store.getState().browserVisitedTab[HOST_ID]).toBeNull());
+    within(tabs).getByRole('button', { name: 'Checkout' });
+  });
+
+  it('saves the new address on the owner session when a visited tab has no live view', async () => {
+    live = [factsOf({ tab: HOST_TAB })];
+    store.setState({ browserLiveTabs: { [HOST_ID]: { [HOST_TAB.id]: `live-${HOST_TAB.id}` } } });
+    const tabs = await renderPane();
+    visit();
+    await within(tabs).findByRole('button', { name: `Payouts, from ${OWNER_GOAL}` });
+    fireEvent.click(screen.getByRole('button', { name: /Edit address/ }));
+    const field = await screen.findByRole('combobox', { name: 'Address or search' });
+
+    fireEvent.change(field, { target: { value: 'http://localhost:5173/refunds' } });
+    submitForm({ field });
+
+    await waitFor(() => expect(callsOf({ command: 'browser_tab_row_save' })).toHaveLength(1));
+    const saved = callsOf({ command: 'browser_tab_row_save' })[0]?.[1];
+    expect(JSON.stringify(saved)).toContain(OWNER_ID);
+    expect(JSON.stringify(saved)).not.toContain('tab-not-saved');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('drops a late visit for a tab that closed meanwhile', async () => {

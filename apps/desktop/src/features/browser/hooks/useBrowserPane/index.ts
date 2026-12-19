@@ -4,8 +4,6 @@ import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { selectDockDrawer } from '../../../../store/slices/drawer/selectDockDrawer';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
-import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
-import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import type { BrowserTab } from '../../../../store/slices/browser/types';
 import { openLinkOrThrow } from '../../../open/openLinkOrThrow';
 import { addressOf } from '../../addressOf';
@@ -22,6 +20,7 @@ import { pinProjectOf } from '../../pinProjectOf';
 import { workspaceNameOf } from '../../workspaceNameOf';
 import { shownTabOf } from '../../shownTabOf';
 import { dataClearedText } from '../../dataClearedText';
+import { visitEndTextOf } from '../../visitEndTextOf';
 import { siteHostOf } from '../../siteHostOf';
 import type { BrowserPageSend, BrowserPaneModel, BrowserTarget } from '../../types';
 import { useFavicon } from '../useFavicon';
@@ -120,21 +119,20 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
   const workspaceName = useAppStore((state) => workspaceNameOf({ state, sessionId }));
   const live = useAppStore((state) => state.browserLiveTabs[sessionId]);
   const visited = useAppStore((state) => state.browserVisitedTab[sessionId] ?? null);
-  const visitOwnerId = visited === null || visited.isEnded ? null : visited.ownerSessionId;
+  const visitOwnerId = visited === null || visited.end !== null ? null : visited.ownerSessionId;
   const ownerTabs = useAppStore((state) =>
     visitOwnerId === null ? NO_TABS : (state.browserSessionTabs[visitOwnerId] ?? NO_TABS),
   );
   const visitLive = useAppStore((state) =>
     visitOwnerId === null ? undefined : state.browserLiveTabs[visitOwnerId],
   );
+  const hasOwnerRows = useAppStore(
+    (state) => visitOwnerId !== null && state.browserSessionTabs[visitOwnerId] !== undefined,
+  );
   const visitedTab = ownerTabs.find((tab) => tab.id === visited?.tabId) ?? null;
   const ownerSessionId = visitedTab === null ? null : visitOwnerId;
   const liveSessionId = ownerSessionId ?? sessionId;
-  const ownerTitle = useAppStore((state) => {
-    const owner =
-      visited === null ? undefined : sessionById(state.sessions, visited.ownerSessionId);
-    return owner === undefined ? OWNER_FALLBACK : sessionTitle({ session: owner });
-  });
+  const ownerTitle = visited?.ownerTitle ?? OWNER_FALLBACK;
   const shownLive = visitedTab === null ? live : visitLive;
   const liveOf = ({ tab }: TitleParams) => (tab.id === visitedTab?.id ? visitLive : live)?.[tab.id];
   const draftEnds = useAppStore((state) => state.browserDraftEnds[sessionId] ?? 0);
@@ -232,7 +230,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
   });
 
   const [isFigmaBusy, setIsFigmaBusy] = useState(false);
-  const isFigmaTab = isFigmaAddress({ url });
+  const isFigmaTab = isFigmaAddress({ url }) && visitedTab === null;
   const figmaFrame = parseFigmaFrameUrl({ text: url });
 
   useSaveLiveAddresses({
@@ -266,14 +264,23 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     setNotice(null);
   }, [shownTabId]);
 
-  const hasEndedVisit = visited?.isEnded === true;
+  const isVisitLost =
+    visited !== null && visited.end === null && hasOwnerRows && visitedTab === null;
   useEffect(() => {
-    if (!hasEndedVisit) {
+    if (!isVisitLost) {
       return;
     }
-    setNotice(`${ownerTitle} was archived, its tab closed.`);
     useAppStore.getState().endBrowserVisit({ sessionId });
-  }, [hasEndedVisit, ownerTitle, sessionId]);
+  }, [isVisitLost, sessionId]);
+
+  const visitEnd = visited?.end ?? null;
+  useEffect(() => {
+    if (visitEnd === null) {
+      return;
+    }
+    setNotice(visitEndTextOf({ end: visitEnd, ownerTitle }));
+    useAppStore.getState().endBrowserVisit({ sessionId });
+  }, [visitEnd, ownerTitle, sessionId]);
 
   useBrowserWorkspaceTabs({ isReload: true });
 
@@ -326,7 +333,12 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     }
     return useAppStore
       .getState()
-      .updateBrowserTab({ sessionId, tabId: shown.tab.id, url: target.url, title: shown.tab.title })
+      .updateBrowserTab({
+        sessionId: liveSessionId,
+        tabId: shown.tab.id,
+        url: target.url,
+        title: shown.tab.title,
+      })
       .then((isDone) => mustBeDone({ isDone }));
   };
 
