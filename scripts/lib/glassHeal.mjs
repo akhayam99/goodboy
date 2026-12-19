@@ -21,8 +21,12 @@ const HEAL = `
   const internals = window.__TAURI_INTERNALS__;
   if (internals !== undefined) {
     const original = internals.invoke;
+    const readStatus = async (args, options) => {
+      const answer = await Promise.resolve(original('worktree_status', args, options)).catch(() => null);
+      return answer == null ? statusOf(args) : answer;
+    };
     internals.invoke = async (cmd, args, options) =>
-      cmd === 'worktree_status' ? statusOf(args) : original(cmd, args, options);
+      cmd === 'worktree_status' ? readStatus(args, options) : original(cmd, args, options);
   }
   if (internals === undefined && paths.length > 0) {
     const { mockSceneIpc } = await import('/src/app/components/MockScene/scenes/mockSceneIpc.ts');

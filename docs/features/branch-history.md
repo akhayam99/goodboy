@@ -68,7 +68,7 @@ Undo and Redo remain local. Leaving the page clears their stack and keeps the ba
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-result-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-result-light.webp" alt="The Commits page of pull request 90, Export the ledger as CSV on hl/ledger-export, after local edits: the pull request menu open on Open on GitHub, Merge, Merge when green, Convert to draft and Close pull request, above seven commits with the top five marked Not pushed, and undo and redo arrows beside Rebase on main">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-result-light.webp" alt="The Commits page of pull request 90, Export the ledger as CSV on hl/ledger-export, after local edits: Branch actions open on Force push 7 commits, with the line Your branch and origin differ, Force push replaces the branch on origin (with lease), above seven commits with the top five marked Not pushed">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>

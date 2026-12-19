@@ -324,7 +324,7 @@ A branch with no pull request gets its own page. It shows the branch name, wheth
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-light.webp" alt="The Conversation tab of the Branch page for hl/fix-duplicate-credit under the session Stop retried webhooks posting a second credit, between the tabs Conversation, Changes 6 +142 -37, Review 9, Checks 1, Commits 2 and Runs, with #318 into main by nadia-p and the Fix checks button, the Not ready to merge card listing 1 check failing and Changes requested by omar-t with 9 open threads, and No conflicts · Up to date with main, the description with its Edit button, the Activity list, and on the right Reviewers, Checks 5 of 7 passed, People and Linked issues">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-light.webp" alt="The Conversation tab of the Branch page for hl/fix-duplicate-credit under the session Stop retried webhooks posting a second credit, between the tabs Conversation, Changes, Review 9, Checks 1, Commits and Runs, with #318 into main by nadia-p and the Fix checks button, the Not ready to merge card listing 1 check failing, Changes requested by omar-t and 3 commits behind main, the reviewers, the checks, the author, the linked issue, the description with its Edit button and the start of the activity">
 </picture>
 
 <sub>Screenshot from Goodboy 0.63.0</sub>
