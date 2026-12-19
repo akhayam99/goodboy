@@ -8,6 +8,7 @@ type Params = {
   readonly state: AppStore;
   readonly sessionId: SessionId | null;
   readonly tools: ReadonlyArray<VoiceTool>;
+  readonly shortlist: ReadonlyArray<string>;
   readonly said: string;
   readonly language: string | null;
   readonly context: VoiceContext | undefined;
@@ -26,6 +27,7 @@ export const voiceTurnInputOf = ({
   state,
   sessionId,
   tools,
+  shortlist,
   said,
   language,
   context,
@@ -35,6 +37,7 @@ export const voiceTurnInputOf = ({
   isTainted,
 }: Params): VoiceTurnInput => ({
   tools,
+  shortlist,
   screen: voiceScreenOf({ state, sessionId }),
   utterance: said,
   language,

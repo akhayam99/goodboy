@@ -40,6 +40,7 @@ export type VoiceTurnParsed =
 
 export type VoiceTurnInput = {
   readonly tools: ReadonlyArray<VoiceTool>;
+  readonly shortlist?: ReadonlyArray<string>;
   readonly screen: VoiceScreen;
   readonly utterance: string;
   readonly language: string | null;

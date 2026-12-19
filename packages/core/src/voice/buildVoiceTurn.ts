@@ -41,6 +41,7 @@ const resultBlockOf = ({ result }: ResultParams): string => {
 
 export const buildVoiceTurn = ({
   tools,
+  shortlist,
   screen,
   utterance,
   language,
@@ -56,8 +57,19 @@ export const buildVoiceTurn = ({
     screen.titles.length === 0
       ? 'Nothing named on screen.'
       : untrustedBlock({ source: 'titles on screen', text: screen.titles.join('\n') });
+  const stable = tools.filter((tool) => tool.access !== 'do');
+  const doTools = tools.filter(
+    (tool) => tool.access === 'do' && (shortlist === undefined || shortlist.includes(tool.name)),
+  );
+  const hiddenCount = tools.filter((tool) => tool.access === 'do').length - doTools.length;
   const lines = [
-    ...toolLinesOf({ tools }),
+    ...toolLinesOf({ tools: doTools }),
+    ...(hiddenCount > 0
+      ? [
+          '',
+          `${hiddenCount} more do tools exist. When none of these fits, call look.tools with {"query":"<the action in a few words>"} and use what it returns.`,
+        ]
+      : []),
     '',
     `Place on screen: ${screen.place}`,
     titles,
@@ -79,5 +91,8 @@ export const buildVoiceTurn = ({
           ...results.map((result) => resultBlockOf({ result })),
         ]),
   ];
-  return { systemPrompt: SYSTEM_RULES, userMessage: lines.join('\n') };
+  return {
+    systemPrompt: [SYSTEM_RULES, '', ...toolLinesOf({ tools: stable })].join('\n'),
+    userMessage: lines.join('\n'),
+  };
 };

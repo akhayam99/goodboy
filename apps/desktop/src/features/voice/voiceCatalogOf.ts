@@ -27,13 +27,7 @@ const argShapeOf = ({ spec }: SpecParams): VoiceArgShape => {
   return spec.kind === 'number' || spec.kind === 'money' ? 'number' : 'text';
 };
 
-const descriptionOf = ({ command }: CommandParams): string => {
-  const examples = [command.phrases.en[0], command.phrases.it[0]]
-    .filter((phrase) => phrase !== undefined && phrase !== '')
-    .map((phrase) => `"${phrase}"`);
-  const said = examples.length === 0 ? '' : ` Said like: ${examples.join(', ')}.`;
-  return `${COMMAND_SUMMARIES[command.id] ?? ''}${said}`.trim();
-};
+const descriptionOf = ({ command }: CommandParams): string => COMMAND_SUMMARIES[command.id] ?? '';
 
 export const voiceCatalogOf = ({ commands }: Params): ReadonlyArray<VoiceCatalogEntry> =>
   commands

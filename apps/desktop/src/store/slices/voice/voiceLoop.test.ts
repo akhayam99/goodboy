@@ -101,6 +101,33 @@ describe('the tool loop', () => {
     });
   });
 
+  it('lists only the tools the sentence can need, and keeps the rest one look away', async () => {
+    model.say({
+      text: round({ calls: [{ tool: 'look.tools', args: { query: 'mark a session' } }] }),
+    });
+    model.say({ text: markBySpoken });
+
+    await expect(say('flag the webhook retry')).resolves.toBe('planned');
+
+    expect(model.prompts[0]?.userMessage).not.toContain('- test.mark(');
+    expect(model.prompts[0]?.userMessage).toContain('more do tools exist');
+    expect(model.prompts[1]?.userMessage).toContain('look.tools({"query":"mark a session"})');
+    expect(model.prompts[1]?.userMessage).toContain('- test.mark(');
+    expect(kit.log).toEqual([`mark:${fx.s2.id}`]);
+    expect(kinds()).toEqual(['action', 'end']);
+  });
+
+  it('counts a look.tools call against the call limit and tells the model when nothing matches', async () => {
+    model.say({ text: round({ calls: [{ tool: 'look.tools', args: { query: 'qqqq' } }] }) });
+    model.say({ text: sayText('I cannot do that.') });
+
+    await say('flag the webhook retry');
+
+    expect(model.prompts[1]?.userMessage).toContain('No do tool matches those words');
+    expect(loop()?.calls).toBe(1);
+    expect(kit.log).toEqual([]);
+  });
+
   it('answers a question with the looks and one say, and keeps the refs of its target', async () => {
     model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
     model.say({
