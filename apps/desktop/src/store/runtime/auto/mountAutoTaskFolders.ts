@@ -44,6 +44,7 @@ export const mountAutoTaskFolders = async ({ get, params }: Params): Promise<Tas
     reason: 'a run changes files here',
     agentId: null,
     turnRunId: null,
+    isReadyForAgent: true,
   });
   return {
     mounted: added.mounted.map((project) => project.name),
