@@ -1,11 +1,14 @@
 import { Check, Copy, Trash2, Undo2 } from '@goodboy/ui/icons';
-import { Button, ICON_SIZE, OverflowMenu, tintClasses, type MenuItemEntry } from '@goodboy/ui';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../shared/components/conceptIcons';
+import { Button, ICON_SIZE, OverflowMenu, type MenuItemEntry } from '@goodboy/ui';
+import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
 import { StudioTrail } from '../../../../../shared/components/StudioShell/StudioTrail';
+import { workflowsTrailHead } from '../workflowsTrailHead';
 import type { SaveStatus } from '../../WorkflowsPanel/useWorkflowEditor';
 
 type Props = {
   readonly name: string;
+  readonly workspaceName: string;
+  readonly onOpenWorkspace: () => void;
   readonly saveStatus: SaveStatus;
   readonly isSavedWorkflow: boolean;
   readonly isDirty: boolean;
@@ -24,6 +27,8 @@ const STATUS_LABEL: Record<SaveStatus, string> = {
 
 export const EditorTrail = ({
   name,
+  workspaceName,
+  onOpenWorkspace,
   saveStatus,
   isSavedWorkflow,
   isDirty,
@@ -65,13 +70,7 @@ export const EditorTrail = ({
   return (
     <StudioTrail
       segments={[
-        {
-          id: 'workflows',
-          label: 'Workflows',
-          icon: CONCEPT_ICONS.workflows,
-          iconClassName: tintClasses(CONCEPT_TONE.workflows).icon,
-          onSelect: onBack,
-        },
+        ...workflowsTrailHead({ workspaceName, onOpenWorkspace, onOpenList: onBack }),
         {
           id: 'workflow',
           label: !isSavedWorkflow

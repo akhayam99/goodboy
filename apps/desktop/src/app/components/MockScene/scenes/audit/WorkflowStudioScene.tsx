@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { normalizeAgentRole } from '@goodboy/core/roles';
 import { WORKFLOW_LIBRARY } from '@goodboy/core/workflows';
 import type { StepId, Workflow, WorkflowId } from '@goodboy/types';
-import { WorkflowsPanel } from '../../../../../features/workflows/components/WorkflowsPanel';
+import { WorkflowsTab } from '../../../WorkspacePage/WorkflowsTab';
 import { useAppStore } from '../../../../../store';
 import { FLOW_SESSION, NOW, OVERRIDES, SESSIONS, WORKSPACE_ID } from '../flow-audit/fixtures';
 import { ShellFrame, seedShellChrome } from '../shellChrome';
@@ -12,6 +12,8 @@ import { useSceneClicks } from './useSceneClicks';
 import { RULES_PROVIDERS, rulesProviderLimits } from './workflowRulesSeed';
 import { EveryRunFrame } from './EveryRunFrame';
 import { SETTINGS_WORKSPACE_ID } from './settingsSeed';
+
+const noop = () => undefined;
 
 const IS_EMPTY = sceneParam({ key: 'v' }) === 'empty';
 const OPEN_LABELS = sceneParamList({ key: 'open', separator: ',' });
@@ -154,10 +156,10 @@ export const WorkflowStudioScene = () => {
       <ShellFrame
         session={FLOW_SESSION}
         hasOwnFrame
-        main={<WorkflowsPanel workspaceId={WORKSPACE_ID} />}
+        main={<WorkflowsTab workspaceId={WORKSPACE_ID} section={null} requestClose={noop} />}
       />
     );
   }
 
-  return <WorkflowsPanel workspaceId={WORKSPACE_ID} />;
+  return <WorkflowsTab workspaceId={WORKSPACE_ID} section={null} requestClose={noop} />;
 };

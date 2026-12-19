@@ -1,6 +1,6 @@
-import { openSettings } from './openSettings';
-import { WORKFLOWS_PAGE_SECTION } from './workflowsPage';
+import { useAppStore } from '../../store';
+import { WORKFLOWS_TAB_PLACE } from '../workflows/workflowsPlace';
 
 export const openWorkflowsPage = (): void => {
-  openSettings({ scope: 'workspace', section: WORKFLOWS_PAGE_SECTION, door: true });
+  useAppStore.getState().navigate({ studio: WORKFLOWS_TAB_PLACE, mode: 'replace' });
 };

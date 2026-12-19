@@ -66,12 +66,20 @@ vi.mock('../../../../store', () => ({
 
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { WorkflowsPanel } from './index';
+
+const FRAME = {
+  title: 'Harborline',
+  tabs: null,
+  guide: null,
+  workspaceName: 'Harborline',
+  onOpenWorkspace: () => undefined,
+};
 import { spokenStatuses } from '../../../../__tests__/helpers/spokenStatuses';
 
 const renderPanel = () =>
   render(
     <ToastProvider>
-      <WorkflowsPanel workspaceId={'ws-1' as never} />
+      <WorkflowsPanel workspaceId={'ws-1' as never} frame={FRAME} />
     </ToastProvider>,
   );
 

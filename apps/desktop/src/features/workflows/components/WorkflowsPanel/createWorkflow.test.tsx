@@ -37,6 +37,14 @@ import { ToastProvider } from '../../../../shared/components/Toast';
 import type { WorkflowUpsertArgs } from '../../workflows';
 import { WorkflowsPanel } from './index';
 
+const FRAME = {
+  title: 'Harborline',
+  tabs: null,
+  guide: null,
+  workspaceName: 'Harborline',
+  onOpenWorkspace: () => undefined,
+};
+
 const NOW = brandId<IsoDateTime>({ value: '2026-10-01T10:00:00.000Z' });
 const idOf = (value: string) => brandId<WorkflowId>({ value });
 const WORKSPACE = aWorkspace();
@@ -115,7 +123,7 @@ afterEach(() => {
 const renderPanel = () =>
   render(
     <ToastProvider>
-      <WorkflowsPanel workspaceId={WORKSPACE.id} />
+      <WorkflowsPanel workspaceId={WORKSPACE.id} frame={FRAME} />
     </ToastProvider>,
   );
 

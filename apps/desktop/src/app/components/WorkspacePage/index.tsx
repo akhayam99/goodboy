@@ -34,22 +34,26 @@ export const WorkspacePage = ({ workspace, tab, section, onClose }: Props) => {
       title={NAMES.workspacePage}
       onClose={onClose}
     >
-      {(requestClose) => (
-        <PaneShell
-          page="workspace"
-          scroll="body"
-          title={<WorkspaceHeading workspace={workspace} />}
-          guide={<PageGuideButton />}
-          tabs={<WorkspaceTabs value={current} onChange={selectTab} />}
-        >
-          <Body
-            key={current}
-            workspaceId={workspace.id}
-            section={section}
-            requestClose={requestClose}
-          />
-        </PaneShell>
-      )}
+      {(requestClose) =>
+        current === 'workflows' ? (
+          <Body workspaceId={workspace.id} section={section} requestClose={requestClose} />
+        ) : (
+          <PaneShell
+            page="workspace"
+            scroll="body"
+            title={<WorkspaceHeading workspace={workspace} />}
+            guide={<PageGuideButton />}
+            tabs={<WorkspaceTabs value={current} onChange={selectTab} />}
+          >
+            <Body
+              key={current}
+              workspaceId={workspace.id}
+              section={section}
+              requestClose={requestClose}
+            />
+          </PaneShell>
+        )
+      }
     </StudioShell>
   );
 };
