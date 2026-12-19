@@ -252,6 +252,37 @@ describe('browser.reopenTab', () => {
   });
 });
 
+describe('browser.allTabs and browser.showTab', () => {
+  it('asks the pane of the named session to list every tab, without words', async () => {
+    const step = await runStep({
+      step: { commandId: 'browser.allTabs', args: { session: session.id } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(step?.describe).toBe('List the browser tabs of Retry failed webhook deliveries');
+    expect(store.getState().browserTabListAsks[session.id]).toEqual({ words: '' });
+  });
+
+  it('asks the pane to list the tabs that match the spoken name', async () => {
+    const step = await runStep({
+      step: { commandId: 'browser.showTab', args: { words: ' status ', session: session.id } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(store.getState().browserTabListAsks[session.id]).toEqual({ words: 'status' });
+  });
+
+  it('refuses to show a tab when no name was said', async () => {
+    const step = await runStep({
+      step: { commandId: 'browser.showTab', args: { words: '  ', session: session.id } },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe('Say which tab to show.');
+    expect(store.getState().browserTabListAsks[session.id]).toBeUndefined();
+  });
+});
+
 describe('browser.pin', () => {
   it('pins the tab it saw into the project of the session', async () => {
     const pinBrowserTab = vi.fn(async () => true);

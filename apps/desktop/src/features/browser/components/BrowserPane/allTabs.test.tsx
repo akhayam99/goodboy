@@ -1,0 +1,216 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
+import {
+  buildStorySession,
+  importStore,
+  resetStoryStore,
+  stubStoryInvoke,
+  STORE_IMPORT_TIMEOUT_MS,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import type { BrowserTab } from '../../../../store/slices/browser/types';
+import { ToastProvider } from '../../../../shared/components/Toast';
+import { BrowserPane } from './index';
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
+const WORKSPACE_ID = nextWorkspaceId();
+const HERE_ID = nextSessionId();
+const OTHER_ID = nextSessionId();
+const HERE_GOAL = 'Ship ledger-core';
+const OTHER_GOAL = 'Fix notify-relay';
+
+type RowParams = {
+  readonly id: string;
+  readonly sessionId: typeof HERE_ID;
+  readonly path: string;
+  readonly title: string;
+};
+
+type ListParams = {
+  readonly list: HTMLElement;
+};
+
+let store: StoryStore;
+let stored: ReadonlyArray<BrowserTab> = [];
+
+const rowOf = ({ id, sessionId, path, title }: RowParams): BrowserTab => ({
+  id,
+  sessionId,
+  projectId: null,
+  url: `https://harborline.acme.dev/${path}`,
+  title,
+  position: 0,
+  createdAt: 1,
+  updatedAt: 1,
+});
+
+const CHECKOUT = rowOf({ id: 'here-1', sessionId: HERE_ID, path: 'checkout', title: 'Checkout' });
+const RATES = rowOf({ id: 'here-2', sessionId: HERE_ID, path: 'rates', title: 'Tax rates' });
+const PAYOUTS = rowOf({ id: 'other-1', sessionId: OTHER_ID, path: 'payouts', title: 'Payouts' });
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  stored = [CHECKOUT, RATES, PAYOUTS];
+  store.setState({
+    currentWorkspaceId: WORKSPACE_ID,
+    currentSessionId: HERE_ID,
+    sessions: [
+      buildStorySession({ id: HERE_ID, workspaceId: WORKSPACE_ID, goal: HERE_GOAL }),
+      buildStorySession({ id: OTHER_ID, workspaceId: WORKSPACE_ID, goal: OTHER_GOAL }),
+    ],
+    browserSessionTabs: { [HERE_ID]: [CHECKOUT, RATES], [OTHER_ID]: [PAYOUTS] },
+    browserActiveTab: { [HERE_ID]: CHECKOUT.id, [OTHER_ID]: PAYOUTS.id },
+    browserShownPin: { [HERE_ID]: null, [OTHER_ID]: null },
+    browserLiveTabs: {},
+  });
+  store.getState().openDrawer({ kind: 'browser', sessionId: HERE_ID, payload: null });
+  stubStoryInvoke({
+    browser_tab_rows_list: ({
+      args,
+    }: {
+      readonly args: { readonly owner: { readonly sessionId: string } };
+    }) => stored.filter((row) => row.sessionId === args.owner.sessionId),
+    browser_workspace_tab_rows_list: () => stored,
+    browser_tab_list: () => [],
+    browser_visits_list: [],
+    browser_history_state: null,
+    browser_console_read: { doc: null, entries: [], watermark: 0, isHeard: false },
+    browser_favicon: null,
+    browser_tab_place: null,
+    browser_tab_hide: null,
+    browser_tab_row_delete: null,
+    browser_session_tab_rows_delete: null,
+  });
+});
+
+afterEach(cleanup);
+
+const renderPane = async (): Promise<void> => {
+  render(
+    <ToastProvider>
+      <BrowserPane sessionId={HERE_ID} onClose={() => undefined} />
+    </ToastProvider>,
+  );
+  await screen.findByRole('navigation', { name: 'Browser tabs' });
+};
+
+const openList = async (): Promise<HTMLElement> => {
+  await renderPane();
+  fireEvent.click(await screen.findByRole('button', { name: 'All tabs, 3' }));
+  return screen.findByRole('listbox', { name: 'Suggestions' });
+};
+
+const namesIn = ({ list }: ListParams): ReadonlyArray<string> =>
+  within(list)
+    .queryAllByRole('option')
+    .map((option) => option.getAttribute('aria-label') ?? '');
+
+describe('all tabs from the count button', () => {
+  it('shows the count button only when another session has tabs', async () => {
+    stored = [CHECKOUT, RATES];
+    store.setState({ browserSessionTabs: { [HERE_ID]: [CHECKOUT, RATES], [OTHER_ID]: [] } });
+
+    await renderPane();
+
+    expect(screen.queryByRole('button', { name: /^All tabs/ })).toBeNull();
+  });
+
+  it('opens the command field in the no-words state with this session first', async () => {
+    const list = await openList();
+
+    expect(screen.getByRole('button', { name: 'All tabs, 3' }).textContent).toBe('All tabs (3)');
+    expect(screen.getByRole<HTMLInputElement>('combobox').value).toBe('');
+    expect(namesIn({ list })).toEqual(['Checkout', 'Tax rates']);
+    within(list).getByRole('group', { name: 'This session' });
+    const option = within(list).getByRole('option', { name: 'Tax rates' });
+    expect(option.getAttribute('aria-description')).toBe('harborline.acme.dev');
+  });
+
+  it('groups the other sessions under their title when the filter is All', async () => {
+    const list = await openList();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'All' }));
+
+    expect(namesIn({ list })).toEqual(['Checkout', 'Tax rates', 'Payouts']);
+    const groups = within(list)
+      .getAllByRole('group')
+      .map((group) => group.getAttribute('aria-label'));
+    expect(groups).toEqual(['This session', OTHER_GOAL]);
+  });
+
+  it('defaults to All when this session has a single tab', async () => {
+    stored = [CHECKOUT, PAYOUTS];
+    store.setState({ browserSessionTabs: { [HERE_ID]: [CHECKOUT], [OTHER_ID]: [PAYOUTS] } });
+    await renderPane();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'All tabs, 2' }));
+    const list = await screen.findByRole('listbox', { name: 'Suggestions' });
+
+    expect(namesIn({ list })).toEqual(['Checkout', 'Payouts']);
+  });
+
+  it('visits a tab of another session without leaving this one', async () => {
+    const list = await openList();
+    fireEvent.click(screen.getByRole('tab', { name: 'All' }));
+
+    fireEvent.mouseDown(within(list).getByRole('option', { name: 'Payouts' }));
+
+    await waitFor(() =>
+      expect(store.getState().browserVisitedTab[HERE_ID]).toEqual({
+        ownerSessionId: OTHER_ID,
+        tabId: PAYOUTS.id,
+        isEnded: false,
+      }),
+    );
+    expect(store.getState().drawer?.sessionId).toBe(HERE_ID);
+  });
+
+  it('closes a tab of another session from its row and keeps the list open', async () => {
+    const list = await openList();
+    fireEvent.click(screen.getByRole('tab', { name: 'All' }));
+
+    fireEvent.click(within(list).getByRole('button', { name: 'Close Payouts' }));
+
+    await waitFor(() => expect(store.getState().browserSessionTabs[OTHER_ID]).toEqual([]));
+    expect(namesIn({ list: screen.getByRole('listbox', { name: 'Suggestions' }) })).toEqual([
+      'Checkout',
+      'Tax rates',
+    ]);
+  });
+
+  it('filters like the command field when words are typed', async () => {
+    await openList();
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'payouts' } });
+
+    const list = await screen.findByRole('listbox', { name: 'Suggestions' });
+    expect(namesIn({ list })).toContain('Payouts');
+    expect(screen.queryByRole('tab', { name: 'All' })).toBeNull();
+  });
+
+  it('opens with the words of a showTab ask', async () => {
+    await renderPane();
+
+    act(() => store.getState().askBrowserTabList({ sessionId: HERE_ID, words: 'payouts' }));
+
+    const list = await screen.findByRole('listbox', { name: 'Suggestions' });
+    expect(screen.getByRole<HTMLInputElement>('combobox').value).toBe('payouts');
+    expect(namesIn({ list })).toContain('Payouts');
+    expect(store.getState().browserTabListAsks[HERE_ID]).toBeUndefined();
+  });
+});

@@ -192,6 +192,7 @@ export const SESSION_EVICTION = [
   { key: 'browserVisitedTab', keyedBy: 'session', evictOn: 'archive' },
   { key: 'browserLiveTabs', keyedBy: 'session', evictOn: 'archive' },
   { key: 'browserDraftEnds', keyedBy: 'session', evictOn: 'archive' },
+  { key: 'browserTabListAsks', keyedBy: 'session', evictOn: 'archive' },
   { key: 'browserClosedTabs', keyedBy: 'session', evictOn: 'archive' },
   { key: 'browserVisits', keyedBy: 'session', evictOn: 'archive' },
   { key: 'turnFiles', keyedBy: 'session', evictOn: 'archive' },

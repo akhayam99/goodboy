@@ -344,6 +344,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'browser.closeTab': 'Close the current browser panel tab.',
   'browser.reopenTab': 'Reopen the browser tab closed last.',
   'browser.pin': 'Pin or unpin the current browser tab.',
+  'browser.allTabs': 'List every browser tab of this workspace, grouped by session.',
+  'browser.showTab': 'Find a browser tab by the words of its title or address and show it.',
   'browserTab.sendToAgent':
     'Add the current browser page to the agent message, after confirmation.',
   'calendar.today': 'Jump the calendar to today.',

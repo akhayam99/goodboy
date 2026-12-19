@@ -3948,6 +3948,58 @@
       ]
     },
     {
+      "id": "brw-08",
+      "lang": "en",
+      "on": "session",
+      "said": "show all the browser tabs",
+      "plan": [
+        {
+          "cmd": "browser.allTabs",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "id": "brw-09",
+      "lang": "it",
+      "on": "session",
+      "said": "mostra tutte le schede del browser",
+      "plan": [
+        {
+          "cmd": "browser.allTabs",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "id": "brw-10",
+      "lang": "en",
+      "on": "session",
+      "said": "show the pricing tab",
+      "plan": [
+        {
+          "cmd": "browser.showTab",
+          "args": {
+            "words": "pricing"
+          }
+        }
+      ]
+    },
+    {
+      "id": "brw-11",
+      "lang": "it",
+      "on": "session",
+      "said": "mostra la scheda dei prezzi",
+      "plan": [
+        {
+          "cmd": "browser.showTab",
+          "args": {
+            "words": "prezzi"
+          }
+        }
+      ]
+    },
+    {
       "id": "brw-neg-01",
       "lang": "en",
       "on": "session",

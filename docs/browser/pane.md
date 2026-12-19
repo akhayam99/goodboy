@@ -117,7 +117,29 @@ Groups, in order and only when they have rows (`commandRowsOf`):
 
 Every typed word must match a row's title, host or path, else one line reads
 "No tab or address matches". The arrows move and wrap, ↩ runs, ⌘↩ opens in
-your browser. A tab of another session shows in that session's browser.
+your browser. A tab of another session shows in the pane you are in, as a visit
+([a tab of another session](#a-tab-of-another-session)).
+
+#### All tabs
+
+With no words typed the field can list tabs. "All tabs (N)" in the strip, the
+command `browser.allTabs` or `browser.showTab` open it: the field empties, takes
+focus and the popover lists (`tabListRowsOf`, same rows and keys as above):
+
+- **This session** first, then each other session of the workspace under its
+  title, then the pins by project. A row has the favicon, title, host, the word
+  asleep or reloads (this session's tabs only) and a Close. A pin has no Close.
+- A filter on top, **This session** and **All**. It starts on This session when
+  the session has more than one tab, else on All. It never takes focus.
+- Typing leaves the list and filters like any typed words. Escape or leaving
+  the field closes it.
+- A pick of another session's tab is a visit. Close on such a row closes the
+  tab in its own session and keeps the list open.
+
+`browser.showTab` takes the spoken name and opens the field with it typed, so
+the matches show at once. The ask lives in `browserTabListAsks[sessionId]`, so a
+command can reach a pane that is not open yet: the pane takes it on mount and
+clears it.
 
 ### The address rule
 
@@ -284,7 +306,10 @@ tooltip naming the project), a separator, then the session's tabs.
   `BrowserTabOverflow` draws it). It opens a list of the others with their
   favicon, title and the word asleep; a pick shows that tab. The list is an
   overlay, so the native view hides under it ([placement.md](placement.md)).
-  A narrower head shows fewer tabs and a bigger count.
+  A narrower head shows fewer tabs and a bigger count. When another session of
+  the workspace has tabs, the button reads "All tabs (N)" instead, counts every
+  tab the field lists (`tabListCountOf`) and opens the
+  [command field](#the-command-field) in its list state.
 - Tab and Shift Tab reach every tab, and the left and right arrows move
   between them inside the strip. A tab has no reorder by drag.
 - Right click opens the tab menu (Add to message, `browserTabTargetOf`).
@@ -384,6 +409,10 @@ Writes name the session and the tab, and wait for the host.
   builds the find script.
 - `components/BrowserPane/browserStripGroupsOf.ts` builds the strip groups for
   the pane and the page.
+- All tabs: `apps/desktop/src/features/browser/tabListRowsOf.ts` builds the list groups, `apps/desktop/src/features/browser/tabListCountOf.ts` the
+  button number, `apps/desktop/src/features/browser/closeCommandTab.ts` closes a row, `BrowserAllTabsButton`
+  asks through `askBrowserTabList`, and `useCommandField` takes the ask
+  (`isListing`, `scopeChoice`).
 - Visits: state key `browserVisitedTab` (host session to owner session, tab
   id and `isEnded`), set by `visitBrowserTab`, cleared by `endBrowserVisit`,
   by `activateBrowserTab`, `showBrowserPin` and `openBrowserTab`, and ended by
@@ -399,7 +428,9 @@ Writes name the session and the tab, and wait for the host.
   and its menu by width; no tab in the page menu), `tabClose.test.tsx` (close,
   middle click, arrows), `visit.test.tsx` (visits, Open, archive, close, other window), `parked.test.tsx` (coming
   back), `siteData.test.tsx` (clear rows, the line under the address, Dismiss),
-  `tabWords.test.tsx` (asleep and closed in the tooltip), `hostFacts.test.tsx` (load line, history, icons), `keys.test.tsx`
+  `tabWords.test.tsx` (asleep and closed in the tooltip), `apps/desktop/src/features/browser/components/BrowserPane/allTabs.test.tsx`
+  (the count button, the list, the filter, a visit and Close from a row),
+  `apps/desktop/src/features/browser/tabListRowsOf.test.ts` (order, words, Close), `hostFacts.test.tsx` (load line, history, icons), `keys.test.tsx`
   (find), `addressOf.test.ts` and `browser/find.rs`.
 - Workspace tabs: `features/browser/workspaceBrowser.test.tsx`,
   `browser/tab_rows/tests.rs`, scene `browser-workspace`.
