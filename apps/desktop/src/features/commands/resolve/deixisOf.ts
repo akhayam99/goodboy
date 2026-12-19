@@ -93,6 +93,16 @@ const KIND_NOUNS: ReadonlySet<string> = new Set([
   'besprechung',
   'branch',
   'ramo',
+  'plan',
+  'piano',
+  'document',
+  'documento',
+  'terminal',
+  'terminale',
+  'tab',
+  'scheda',
+  'comment',
+  'commento',
 ]);
 
 export const deixisOf = ({ spoken }: Params): Deixis | null => {

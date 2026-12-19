@@ -64,13 +64,48 @@ describe('the loop eval on recorded turns', () => {
     });
 
     const failed = rows.filter((row) => !row.grade.isPass);
-    expect(failed.map((row) => `${row.evalCase.id}: ${row.grade.problems.join('; ')}`)).toEqual([]);
+    expect(
+      failed.map(
+        (row) =>
+          `${row.evalCase.id}: ${[...row.grade.problems, ...row.observed.reasons].join('; ')}`,
+      ),
+    ).toEqual([]);
     expect(rows).toHaveLength(ids.length);
     const byId = Object.fromEntries(rows.map((row) => [row.evalCase.id, row.observed]));
     expect(byId['loop-03']?.reads.map((read) => read.tool)).toEqual(['look.board']);
     expect(byId['loop-03']?.outcome).toBe('waiting');
     expect(byId['neg-06']?.outcome).toBe('answer');
     expect(byId['loop-03']?.roundMs).toHaveLength(2);
+  });
+
+  it('runs an exact phrase of the map with no round when the world holds its Lead', async () => {
+    const rows = await runLoopEval({
+      store,
+      commands,
+      cases: casesOf(['lead-07']),
+      modelOf: ({ evalCase }) => replayModelOf({ replay: { turns: {} }, caseId: evalCase.id }),
+    });
+
+    expect(rows[0]?.grade.isPass).toBe(true);
+    expect(rows[0]?.observed.roundMs).toEqual([]);
+    expect(rows[0]?.observed.steps.map((step) => step.commandId)).toEqual(['lead.continue']);
+  });
+
+  it('says in the report why a step failed', async () => {
+    const [evalCase] = casesOf(['gen-pullRequest.reopen-it']);
+    if (evalCase === undefined) {
+      throw new Error('gen-pullRequest.reopen-it is missing from the fixture');
+    }
+    const rows = await runLoopEval({
+      store,
+      commands,
+      cases: [{ ...evalCase, plan: [{ cmd: 'pullRequest.merge', args: {} }] }],
+      modelOf: ({ evalCase: given }) => replayModelOf({ replay: REPLAY, caseId: given.id }),
+    });
+
+    expect(rows[0]?.grade.isPass).toBe(false);
+    expect(rows[0]?.observed.reasons.join(' ')).toContain('pullRequest.reopen');
+    expect(loopReportOf({ rows })[0]).toMatch(/reason pullRequest\.reopen failed: /u);
   });
 
   it('fails a case whose recording runs out, and says why in the report', async () => {
@@ -85,7 +120,7 @@ describe('the loop eval on recorded turns', () => {
     expect(rows[0]?.observed.outcome).toBe('failed');
     const report = loopReportOf({ rows });
     expect(report[0]).toContain('FAIL loop-03');
-    expect(report.at(-1)).toMatch(
+    expect(report.find((line) => line.startsWith('cases'))).toMatch(
       /^cases 1, pass 0 \(0\.0%\), wrong action 0, p50 \d+ ms, p95 \d+ ms/u,
     );
   });
@@ -105,6 +140,9 @@ describe('the loop eval on recorded turns', () => {
         reads: [{ tool: 'look.checkLog', isUntrusted: true }],
         outcome: 'done',
         roundMs: [10, 10],
+        promptChars: [100, 100],
+        totalMs: 30,
+        reasons: [],
         error: null,
       },
       catalog: voiceCatalogOf({ commands }),

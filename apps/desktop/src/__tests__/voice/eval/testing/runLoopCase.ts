@@ -4,8 +4,10 @@ import type { AnyVoiceCommand } from '../../../../features/commands/voiceCommand
 import type { VoicePorts } from '../../../../features/commands/voicePorts';
 import { stubStoryInvoke, voiceTestKit, type StoryStore } from '../../../../store/storyHarness';
 import type { EvalModel, LoopObserved } from '../loopEvalTypes';
+import { failureReasonsOf } from '../failureReasonsOf';
 import { observedOutcomeOf } from '../observedOutcomeOf';
 import type { EvalCase } from '../voiceEvalTypes';
+import { caseWorldOf } from './caseWorldOf';
 import { evalFixture, sessionOfOn } from './evalWorld';
 
 type Params = {
@@ -32,32 +34,39 @@ export const runLoopCase = async ({
   model,
 }: Params): Promise<LoopObserved> => {
   const roundMs: Array<number> = [];
-  stubStoryInvoke({
-    summarize_session: async ({ args }: SummarizeParams) => {
-      const started = Date.now();
-      try {
-        const text = await model({
-          systemPrompt: args.systemPrompt,
-          userMessage: args.userMessage,
-        });
-        roundMs.push(Date.now() - started);
-        return {
-          stdout:
-            args.providerId === 'anthropic'
-              ? JSON.stringify({ result: text, subtype: 'success' })
-              : text,
-          stderr: '',
-          exitCode: 0,
-        };
-      } catch (error) {
-        roundMs.push(Date.now() - started);
-        return { stdout: '', stderr: String(error), exitCode: 1 };
-      }
-    },
-    summarize_cancel: null,
-  });
+  const promptChars: Array<number> = [];
+  const world = caseWorldOf({ fx, evalCase });
+  const stubInvoke = (): void =>
+    stubStoryInvoke({
+      ...world.invoke,
+      summarize_session: async ({ args }: SummarizeParams) => {
+        const started = Date.now();
+        promptChars.push(args.systemPrompt.length + args.userMessage.length);
+        try {
+          const text = await model({
+            systemPrompt: args.systemPrompt,
+            userMessage: args.userMessage,
+          });
+          roundMs.push(Date.now() - started);
+          return {
+            stdout:
+              args.providerId === 'anthropic'
+                ? JSON.stringify({ result: text, subtype: 'success' })
+                : text,
+            stderr: '',
+            exitCode: 0,
+          };
+        } catch (error) {
+          roundMs.push(Date.now() - started);
+          return { stdout: '', stderr: String(error), exitCode: 1 };
+        }
+      },
+      summarize_cancel: null,
+    });
+  stubInvoke();
   store.setState({
     ...fx.state,
+    ...world.state,
     currentSessionId: sessionOfOn({ fx, on: evalCase.on }) ?? fx.s2.id,
     currentWorkspaceId: fx.workspace.id,
     voiceLoop: null,
@@ -66,6 +75,8 @@ export const runLoopCase = async ({
     voiceThread: null,
     voiceTurns: {},
   });
+  await world.warm();
+  stubInvoke();
   const spied = commands.map((command): AnyVoiceCommand =>
     command.area === 'questions'
       ? command
@@ -82,6 +93,7 @@ export const runLoopCase = async ({
     understand: seedUnderstand,
   };
   let error: string | null = null;
+  const startedAt = Date.now();
   try {
     await store.getState().submitUtterance({
       text: evalCase.said,
@@ -92,6 +104,7 @@ export const runLoopCase = async ({
   } catch (thrown) {
     error = String(thrown);
   }
+  const totalMs = Date.now() - startedAt;
   const state = store.getState();
   const items = state.voiceLoop?.items ?? [];
   const plan = state.voicePlan;
@@ -108,6 +121,9 @@ export const runLoopCase = async ({
       hasQuestion: state.voiceHeard?.question !== undefined,
     }),
     roundMs,
+    promptChars,
+    totalMs,
+    reasons: failureReasonsOf({ plan, items }),
     error,
   };
 };

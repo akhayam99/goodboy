@@ -9,6 +9,26 @@ type Params = {
 export type CliAnswer = {
   readonly text: string;
   readonly ms: number;
+  readonly cliMs: number | null;
+  readonly apiMs: number | null;
+};
+
+type DurationParams = {
+  readonly stdout: string;
+  readonly field: string;
+};
+
+const durationOf = ({ stdout, field }: DurationParams): number | null => {
+  try {
+    const parsed: unknown = JSON.parse(stdout);
+    const entry =
+      typeof parsed === 'object' && parsed !== null
+        ? Object.entries(parsed).find(([key]) => key === field)
+        : undefined;
+    return typeof entry?.[1] === 'number' ? entry[1] : null;
+  } catch {
+    return null;
+  }
 };
 
 export const askClaudeCli = ({ systemPrompt, userMessage }: Params): Promise<CliAnswer> =>
@@ -49,7 +69,12 @@ export const askClaudeCli = ({ systemPrompt, userMessage }: Params): Promise<Cli
         return;
       }
       const text = extractAuxOutput({ providerId: 'anthropic', stdout }).text;
-      resolve({ text, ms: Date.now() - started });
+      resolve({
+        text,
+        ms: Date.now() - started,
+        cliMs: durationOf({ stdout, field: 'duration_ms' }),
+        apiMs: durationOf({ stdout, field: 'duration_api_ms' }),
+      });
     });
     child.stdin.end(userMessage);
   });

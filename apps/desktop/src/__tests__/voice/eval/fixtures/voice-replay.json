@@ -16,6 +16,28 @@
     ],
     "neg-02": [
       "{\"calls\":[{\"tool\":\"say\",\"args\":{\"text\":\"I will not delete everything. Name one thing.\"}}]}"
+    ],
+    "gen-pullRequest.reopen-it": [
+      "{\"calls\":[{\"tool\":\"pullRequest.reopen\",\"args\":{\"pullRequest\":{\"spoken\":\"la PR\"}}}],\"final\":true}"
+    ],
+    "gen-reviewComment.accept-it": [
+      "{\"calls\":[{\"tool\":\"look.screen\"}]}",
+      "{\"calls\":[{\"tool\":\"reviewComment.accept\",\"args\":{\"session\":{\"spoken\":\"this\"},\"thread\":{\"spoken\":\"this\"}}}],\"final\":true}"
+    ],
+    "gen-reviewComment.retryFix-it": [
+      "{\"calls\":[{\"tool\":\"reviewComment.retryFix\",\"args\":{\"session\":{\"spoken\":\"this\"},\"thread\":{\"spoken\":\"il commento\"}}}],\"final\":true}"
+    ],
+    "para-terminal.closeTab-it": [
+      "{\"calls\":[{\"tool\":\"terminal.closeTab\",\"args\":{\"tab\":{\"spoken\":\"terminale lint\"}}}],\"final\":true}"
+    ],
+    "para-planPart.open-it": [
+      "{\"calls\":[{\"tool\":\"planPart.open\",\"args\":{\"plan\":{\"spoken\":\"questo piano\"},\"part\":4}}],\"final\":true}"
+    ],
+    "para-mount.createPullRequest-it": [
+      "{\"calls\":[{\"tool\":\"mount.createPullRequest\",\"args\":{\"mount\":{\"spoken\":\"this\"}}}],\"final\":true}"
+    ],
+    "para-artifact.stop-it": [
+      "{\"calls\":[{\"tool\":\"artifact.stop\",\"args\":{\"session\":{\"spoken\":\"this\"}}}],\"final\":true}"
     ]
   }
 }
