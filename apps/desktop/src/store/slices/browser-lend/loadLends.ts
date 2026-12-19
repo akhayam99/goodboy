@@ -8,14 +8,15 @@ import type { BrowserLend, LoadLendsParams, TabLend } from './types';
 type MergeParams = {
   readonly before: Readonly<Record<string, BrowserLend>>;
   readonly lends: ReadonlyArray<TabLend>;
+  readonly since: number;
 };
 
-const mergedOf = ({ before, lends }: MergeParams): Readonly<Record<string, BrowserLend>> => {
+const mergedOf = ({ before, lends, since }: MergeParams): Readonly<Record<string, BrowserLend>> => {
   const kept = Object.entries(before).filter(
-    ([tabId, lend]) => lend.state === 'ended' || browserLendWrites.wasHeard({ tabId }),
+    ([tabId, lend]) => lend.state === 'ended' || browserLendWrites.wasHeardSince({ tabId, since }),
   );
   const fresh = lends
-    .filter((lend) => !browserLendWrites.wasHeard({ tabId: lend.tabId }))
+    .filter((lend) => !browserLendWrites.wasHeardSince({ tabId: lend.tabId, since }))
     .map((lend): [string, BrowserLend] => [
       lend.tabId,
       lentOf({ lend, before: before[lend.tabId] }),
@@ -29,7 +30,7 @@ export const loadLends = ({ set, get }: SliceDeps) => {
     const claimed = browserLendWrites.loads.claim({
       key: browserLendWrites.loadKey({ sessionId }),
     });
-    browserLendWrites.beginLoad();
+    const since = browserLendWrites.beginLoad();
     try {
       const lends = await invokeCommand<ReadonlyArray<TabLend>>('browser_tab_lends', {
         args: { sessionId },
@@ -37,7 +38,7 @@ export const loadLends = ({ set, get }: SliceDeps) => {
       if (!claimed.isCurrent()) {
         return;
       }
-      const merged = mergedOf({ before: get().browserLends[sessionId] ?? {}, lends });
+      const merged = mergedOf({ before: get().browserLends[sessionId] ?? {}, lends, since });
       set((state) => {
         if (Object.keys(merged).length === 0) {
           if (state.browserLends[sessionId] === undefined) {

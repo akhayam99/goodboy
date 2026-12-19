@@ -502,6 +502,10 @@ describe('browser commands during a visit', () => {
 });
 
 describe('browser.lend and browser.takeBack', () => {
+  beforeEach(() => {
+    store.setState({ sessionPhaseRuns: { [session.id]: [anAgent({ kind: 'auto' })] } });
+  });
+
   const lentDocs = {
     tabId: 'live-docs',
     sessionId: session.id,
@@ -585,6 +589,19 @@ describe('browser.lend and browser.takeBack', () => {
       "Lending a tab isn't available here.",
     );
     expect(store.getState().browserLends).toEqual({});
+  });
+
+  it('refuses to lend while the session has no Lead', async () => {
+    const lendBrowserTab = vi.fn(async () => ({ kind: 'done' as const }));
+    store.setState({ lendBrowserTab, sessionPhaseRuns: { [session.id]: [anAgent()] } });
+
+    const step = await runStep({
+      step: { commandId: 'browser.lend', args: { session: session.id } },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe('Start a Lead in this session to lend a tab.');
+    expect(lendBrowserTab).not.toHaveBeenCalled();
   });
 
   it('takes a lent tab back and refuses a tab that is not lent', async () => {

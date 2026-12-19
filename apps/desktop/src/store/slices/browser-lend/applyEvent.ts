@@ -7,7 +7,9 @@ import { withLend, withoutLend } from './withLend';
 export const applyEvent = ({ set }: SliceDeps) => {
   return ({ event }: ApplyLendEventParams): void => {
     browserLendWrites.hear({ tabId: event.tabId });
-    browserLendWrites.tabs.cancel({ key: browserLendWrites.tabKey({ tabId: event.tabId }) });
+    if (event.state === 'ended') {
+      browserLendWrites.tabs.cancel({ key: browserLendWrites.tabKey({ tabId: event.tabId }) });
+    }
     set((state) => {
       const before = state.browserLends[event.sessionId]?.[event.tabId];
       if (event.state === 'lent') {

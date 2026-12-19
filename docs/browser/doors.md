@@ -82,7 +82,7 @@ on the origin it had when you lent it. The row sits right under Send to agent in
 menu and in the tab's right-click menu (`browserTab.lendToLead`), and `browser.lend` and
 `browser.takeBack` do the same by voice or from the command field. It shows only for a
 live `http` or `https` tab of the session you are in, never during a visit to another
-session's tab, for a local file or while the bridge is off. While a tab is lent the row
+session's tab, for a local file, while the bridge is off or while the session has no Lead. While a tab is lent the row
 reads Take back from the Lead, and it is the only row a visit offers.
 
 1. The press names the tab and its session. Rust lends it (`browser_tab_lend`),

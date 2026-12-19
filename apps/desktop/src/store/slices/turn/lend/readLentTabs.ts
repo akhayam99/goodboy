@@ -1,43 +1,39 @@
 import type { SessionId } from '@goodboy/types';
 import { invokeCommand } from '../../../../shared/lib/invokeCommand';
-import { hostOf } from '../../../../features/browser/hostOf';
+import { CHECK_STATE } from '../../notifications/errorRecovery';
 import type { TabLend } from '../../browser-lend/types';
 import type { AppStore } from '../../../store';
 import type { LentTabLine } from './lendGuard';
 
 type Params = {
-  readonly state: AppStore;
+  readonly get: () => AppStore;
   readonly sessionId: SessionId;
 };
 
-type TitleParams = Params & {
-  readonly lend: TabLend;
-};
-
-const NO_LENDS: ReadonlyArray<TabLend> = [];
-
-const tabTitleOf = ({ state, sessionId, lend }: TitleParams): string => {
-  const live = state.browserLiveTabs[sessionId] ?? {};
-  const rowId = Object.keys(live).find((candidate) => live[candidate] === lend.tabId);
-  const row = (state.browserSessionTabs[sessionId] ?? []).find(
-    (candidate) => candidate.id === rowId,
-  );
-  return row === undefined || row.title === '' ? hostOf({ url: lend.origin }) : row.title;
-};
+const knownLendsOf = ({ get, sessionId }: Params): ReadonlyArray<LentTabLine> =>
+  Object.values(get().browserLends[sessionId] ?? {})
+    .filter((lend) => lend.state === 'lent')
+    .map((lend) => ({ tabId: lend.tabId, origin: lend.origin }));
 
 export const readLentTabs = async ({
-  state,
+  get,
   sessionId,
 }: Params): Promise<ReadonlyArray<LentTabLine>> => {
-  const lends = await invokeCommand<ReadonlyArray<TabLend>>('browser_tab_lends', {
-    args: { sessionId },
-  }).catch(() => NO_LENDS);
-  if (!Array.isArray(lends)) {
-    return [];
+  try {
+    const lends = await invokeCommand<ReadonlyArray<TabLend>>('browser_tab_lends', {
+      args: { sessionId },
+    });
+    if (!Array.isArray(lends)) {
+      return knownLendsOf({ get, sessionId });
+    }
+    return lends.map((lend) => ({ tabId: lend.tabId, origin: lend.origin }));
+  } catch (error) {
+    await get().reportError({
+      recovery: CHECK_STATE,
+      title: "Couldn't read the lent tabs",
+      error,
+      sessionId,
+    });
+    return knownLendsOf({ get, sessionId });
   }
-  return lends.map((lend) => ({
-    tabId: lend.tabId,
-    origin: lend.origin,
-    title: tabTitleOf({ state, sessionId, lend }),
-  }));
 };
