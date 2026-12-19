@@ -5,8 +5,8 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import { Button, FormActions, Input, SegmentedTabs, formatError } from '@goodboy/ui';
-import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
-import { useAppStore } from '../../../../store';
+import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
+import { useAppStore } from '../../../store';
 import { AUDIENCE_OPTIONS } from './audienceOptions';
 import { DetailsSection } from './DetailsSection';
 
@@ -103,7 +103,7 @@ export const WorkspaceDetailsForm = ({ workspaceId }: Props) => {
       <DetailsSection
         label="What it is"
         htmlFor={DESCRIPTION_ID}
-        help="One plain line, so you and the Lead know what this workspace is for."
+        help="One plain line, up to 80 characters."
       >
         <Input
           id={DESCRIPTION_ID}
@@ -111,7 +111,7 @@ export const WorkspaceDetailsForm = ({ workspaceId }: Props) => {
           size="md"
           value={description}
           aria-label="What it is"
-          placeholder="Payments platform: ledger, public API and merchant notices"
+          placeholder="Payments platform and public API"
           maxLength={WORKSPACE_DESCRIPTION_MAX_LENGTH}
           disabled={isSaving}
           onChange={(event) => setDescription(event.target.value)}

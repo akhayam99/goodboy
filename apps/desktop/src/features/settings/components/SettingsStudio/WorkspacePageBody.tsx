@@ -9,7 +9,7 @@ import { SecurityFindingsSection } from './SecurityFindingsSection';
 import { WorkspaceProfileSection } from './WorkspaceProfileSection';
 import { WorkspaceProjectsSection } from './WorkspaceProjectsSection';
 import { WorkspaceReviewRepliesSection } from './WorkspaceReviewRepliesSection';
-import { WorkspaceDetailsForm } from '../../../workspace/components/WorkspaceDetailsForm';
+import { WorkspaceDetailsForm } from '../../../../shared/components/WorkspaceDetailsForm';
 import { WorkspaceDisconnectBand } from './WorkspaceDisconnectBand';
 import {
   isFolderOptionsSection,
