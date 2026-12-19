@@ -99,6 +99,7 @@ If someone pushed after you applied, Goodboy lists their new commits and offers 
 #### Start a rebase
 
 - The Commits base row reads `Based on main 9d4b1f7`. It offers a rebase only onto another base.
+- A base branch that exists only on origin is fetched first. If it is gone from both places, the card says so and you pick another base in the Rebase picker. If origin could not be reached, the card shows that fetch failure instead.
 - If your uncommitted files are in the way, Goodboy asks once to set them aside. It brings them back after the move.
 - While the rebase runs, the status line reads it (`Rebasing · 3 of 7 · 1 conflict`), with **Abort**.
 - Once it settles, a card above the Branch title says what happened and what you can do.

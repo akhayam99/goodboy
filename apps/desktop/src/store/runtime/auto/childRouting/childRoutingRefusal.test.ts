@@ -43,17 +43,23 @@ describe('childRoutingRefusal', () => {
     expect(message).toContain('Codex: every model is hidden in Settings.');
   });
 
-  it('says Cursor cannot be confined for a role that writes, and nothing about reading', () => {
-    const writer = childRoutingRefusal({ ...BASE, connected: ['cursor'] });
-    const reader = childRoutingRefusal({ ...BASE, role: 'scout', connected: ['cursor'] });
+  it('says a provider cannot limit its shell to git commands, for the git job only', () => {
+    const message = childRoutingRefusal({ ...BASE, role: 'git', connected: ['cursor', 'codex'] });
 
-    expect(writer).toContain('Cursor: cannot be confined to a worktree, so it never writes code');
-    expect(reader).not.toContain('cannot be confined');
+    expect(message).toContain(
+      'Cursor: cannot limit its shell to git commands, so it never runs the git agent.',
+    );
+    expect(message).toContain('Codex: cannot limit its shell to git commands');
   });
 
-  it('says why the git agent does not run on Codex', () => {
-    const message = childRoutingRefusal({ ...BASE, role: 'git', connected: ['codex'] });
+  it('names Cursor and Codex with their own reason for every role, confinement never among them', () => {
+    for (const role of ['implementer', 'scout'] as const) {
+      const message = childRoutingRefusal({ ...BASE, role, connected: ['cursor', 'codex'] });
 
-    expect(message).toContain('Codex: cannot limit its shell to git commands');
+      expect(message).toContain('Cursor:');
+      expect(message).toContain('Codex:');
+      expect(message).not.toContain('confined');
+      expect(message).not.toContain('never writes');
+    }
   });
 });

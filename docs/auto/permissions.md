@@ -26,8 +26,15 @@ level. The default is 3 (`DEFAULT_AUTO_LEVEL`).
 | 5     | Free to act             | The Lead also closes the work                                                       |
 
 Each level adds to the one below it, so a higher level never asks for more
-(`LEAD_PERMISSION_PRESETS`). `isPlanApprovalSkippedAt` is the one test for
-"the plan needs no approval" (levels 4 and 5).
+(`LEAD_PERMISSION_PRESETS`). The level decides one thing: how much the Lead and
+its children do without asking you, on a permission or on a product choice.
+`levelGateOf` (`packages/core/src/auto/levelGate.ts`) is the one function that
+answers it, from the level, the kind of decision and, for a start, the job:
+readers read the reader row, every other job the builder row. It also holds two
+rows the presets do not: pull request text, comments and replies are free from
+level 3, and closing or retargeting a pull request is free from level 4. Model, provider,
+tier and writing never read the level
+(`apps/desktop/src/__tests__/regressions/level-gate-is-one-function.test.ts`).
 
 Each turn reads the session's level (`autoSystemPromptOf` through
 `readAutoLevel`), and a read that fails fails the turn instead of guessing. The
@@ -41,7 +48,7 @@ to `FAIL_CLOSED_PERMISSION_MODE`.
 
 ### Doubts
 
-A level also says where a doubt goes first (`doubtsOfLevel`): at 1 and 2 to
+A level also says where a doubt goes first (`levelGateOf` on a product choice): at 1 and 2 to
 you, at 3 and 4 to a reading agent that knows the product and then to you, at 5
 to that agent only. The Lead prompt says the same per level: a question is the
 Lead's own search first, then a light scout from level 3, and level 5 never asks
@@ -179,12 +186,12 @@ after resolving the child.
 `readAdmissionSnapshot` reads them and `admit.ts` applies them to the child
 state, receipt and plan use.
 
-| Row                     | At admission                                                                                                                            |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Start agents that read  | Whether a reader waits for your confirmation (`admissionStateOf`, which asks `startWaitOf` with the level)                              |
-| Start agents that write | The same for a writer; After the plan and Free start it; `confirm: true` still asks                                                     |
-| Approve the plan        | The plan gate for a writer that takes a plan (`isAdmissionPlanGateOn`, also inside the transaction through `inputArtifactStatementsOf`) |
-| Add a project           | The mount mode of `applyMountBlock`                                                                                                     |
+| Row                     | At admission                                                                                                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start agents that read  | Whether a reader waits for your confirmation (`admissionStateOf`, which asks `startWaitOf` with the level)                                                        |
+| Start agents that write | The same for a writer; After the plan and Free start it; `confirm: true` still asks                                                                               |
+| Approve the plan        | The plan gate for a writer that takes a plan (`isAdmissionPlanGateOn`, which asks `levelGateOf`, also inside the transaction through `inputArtifactStatementsOf`) |
+| Add a project           | The mount mode of `applyMountBlock`                                                                                                                               |
 
 `startWaitOf` (`packages/core/src/auto/startWaitOf.ts`) is the one place that
 says whether a start waits: the start row of the level, a question
@@ -257,6 +264,29 @@ It returns allowed, declined or settled (dropped). `createAskAnswerer` runs one
 answer per id at a time: the same answer shares the result, a different one is
 settled. Another window answers through the bridge
 (`features/auto/askAnswerPort.ts`).
+
+### A tool ask of a child
+
+A child that meets a tool it may not run asks, and its ask waits as one card in
+**Needs you** with the child's other asks. When the run moves on without an
+answer (`retireAsks`, called when the Lead's turn settles), no ask dies unseen.
+`childAskVerdictOf` (`packages/core/src/auto/childAskVerdictOf.ts`) sorts each
+open ask by the job that asked:
+
+1. The job's own row covers it: the git job runs its history commands, among
+   them branch delete and move, `git -C <path>` on a sibling worktree and
+   `git worktree`. A push or a command chained with another is never covered.
+2. A read outside the mounts (read, grep, glob of an absolute path the mounts do
+   not hold), for any path except a key or `.env` file.
+3. Anything else.
+
+Nothing here runs the command: the ask ends as a `deny` made by `engine`, and no
+ask is ever marked allowed or granted. For 1 and 2 the Lead gets one app fact
+line that says the command was not run, why, and to continue the agent. For 3 the
+fact line carries the exact command and says it was denied (a `noted` row,
+`joinKey` `ask-denied:<id>`), so a force push is carded or handed over, never
+lost. A real grant of a covered command or an outside read comes later. The level
+does not change this check.
 
 ### A remote branch delete
 

@@ -88,10 +88,10 @@ describe('BranchTemplateField', () => {
       'true',
       'false',
     ]);
-    expect(options[0]?.textContent).toContain('hl/retry-failed-payments');
-    expect(options[1]?.textContent).toContain('hl/har-212-retry-failed-payments');
-    expect(preview().getByText('hl/har-212-retry-failed-payments').tagName).toBe('DD');
-    expect(preview().getByText('hl/retry-failed-payments').tagName).toBe('DD');
+    expect(options[0]?.textContent).toContain('hl/feat-retry-failed-payments');
+    expect(options[1]?.textContent).toContain('hl/feat-har-212-retry-failed-payments');
+    expect(preview().getByText('hl/feat-har-212-retry-failed-payments').tagName).toBe('DD');
+    expect(preview().getByText('hl/feat-retry-failed-payments').tagName).toBe('DD');
     expect(
       screen.getByText(/Preview from your last session, “Retry failed payments”/).tagName,
     ).toBe('P');
@@ -153,8 +153,10 @@ describe('BranchTemplateField', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add {slug}' }));
 
     expect(input.value).toBe('{prefix}/{user}/{task-id}-{slug}');
-    expect(preview().getByText('hl/mara-quint/har-212-retry-failed-payments').tagName).toBe('DD');
-    expect(preview().getByText('hl/mara-quint/retry-failed-payments').tagName).toBe('DD');
+    expect(preview().getByText('hl/mara-quint/har-212-feat-retry-failed-payments').tagName).toBe(
+      'DD',
+    );
+    expect(preview().getByText('hl/mara-quint/feat-retry-failed-payments').tagName).toBe('DD');
 
     fireEvent.keyDown(input, { key: 'Enter' });
     await waitFor(() => expect(savedTemplates()).toEqual(['{prefix}/{user}/{task-id}-{slug}']));
@@ -169,8 +171,8 @@ describe('BranchTemplateField', () => {
       screen.getByRole<HTMLInputElement>('textbox', { name: 'Custom branch template' }).value,
     ).toBe('{task-id}/{slug}');
     expect(screen.getByRole('radio', { name: /Without a task id/ }).textContent).toContain(
-      'team/hl/retry-failed-payments',
+      'team/hl/feat-retry-failed-payments',
     );
-    expect(preview().getByText('har-212/retry-failed-payments').tagName).toBe('DD');
+    expect(preview().getByText('har-212/feat-retry-failed-payments').tagName).toBe('DD');
   });
 });

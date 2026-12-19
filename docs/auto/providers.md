@@ -8,31 +8,18 @@
 
 ## Where the Lead and its children run
 
-Auto runs on Claude, Codex, Cursor, Gemini and Copilot (`AUTO_OWN_PROVIDERS`),
-because it only reads there. It never runs on the opencode family (opencode,
-OpenRouter, Moonshot, `AUTO_UNCONFINED_PROVIDERS`): opencode's `plan` agent
-denies edits but asks before a shell command, and whether `opencode run` without
-`--dangerously-skip-permissions` rejects that shell ask is unchecked (an ask for
-a write outside the folder is rejected). Three layers hold the line:
-
-1. The composer lists only `AUTO_OWN_PROVIDERS`; with none connected,
-   `autoUnavailableReason` says "Connect Claude, Codex, Cursor or Gemini to use
-   the Lead."
-2. `kindRouting` never resolves Auto to the family (it skips the role default, a
-   stored pick and the chat's model), and `spawnAgent` refuses an Auto agent on
-   it.
-3. `turn_spawn` refuses `auto` and every reading role on an opencode binary
-   (`ensure_confinement`).
-
-A reading child runs wherever Auto runs, under the same confinement (Cursor
-`--mode plan` included). A writing child runs on every provider in `AUTO_OWN_PROVIDERS` that can be
-confined to its worktree. Cursor cannot
-(`AUTO_UNCONFINED_WRITER_PROVIDERS`): its only write mode is `--force`, which has
-no sandbox and no flag that denies `git push` or `--no-verify`, and any other
-mode runs it read only. Whether a role writes belongs to the role, never to a
-provider, a model or a weight. `autoChildProviders` gives the list per role;
-`routeTurn` and `turn_spawn` (`ensure_auto_child`) both refuse a child turn
-outside it, and the launch guard runs on Claude, Codex, Gemini and Copilot.
+Auto and its children run on every connected provider, for every job except
+one: the git job runs only on Claude, the one CLI whose shell can be limited to
+git commands. The routing leaves the other providers out for it (`autoChildPool`,
+`isAutoGitConfined`) and says "cannot limit its shell to git commands". A job
+carries its limits (what it may change), not the provider. Where a CLI offers a
+read-only or a sandbox flag, the app passes it. Where it does not, the job runs
+on its brief alone, and the scope check (`scopeVerdictOf`) notes any file
+outside the job's kinds and files a handover, leaving the files in place; see
+[results.md](results.md). The composer lists every connected provider; with none
+connected, `autoUnavailableReason` says "Connect a provider to use the Lead."
+`turn_spawn` still refuses a child turn that carries no role, and the git job on
+a CLI that cannot limit its shell to git commands.
 
 ## The Lead names a weight and an effort, the app picks
 
@@ -69,8 +56,7 @@ The decision line of a weight pick reads weight, model, provider and effort, the
 why the provider came first, then a word on the effort when it was not asked,
 was lowered or was ignored.
 
-The guards: Off, not connected, out of room, cooling down, a writer on Cursor (it cannot be confined),
-the writer's family for a review, and a provider where a helper of the same role
+The guards: Off, not connected, out of room, cooling down, the writer's family for a review, and a provider where a helper of the same role
 did not start in this tree.
 
 - A preset step lock (`stepLock`) wins over all

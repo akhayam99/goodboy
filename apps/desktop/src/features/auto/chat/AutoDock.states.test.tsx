@@ -127,13 +127,17 @@ describe('AutoDock', () => {
     expect(screen.queryByRole('button', { name: 'Approve and start Build' })).toBeNull();
   });
 
-  it('says no approval needed when Auto asks you nothing', () => {
+  it.each([4, 5] as const)('consumes the plan at level %i: no row, no chip, no pane', (level) => {
+    const onOpenArtifact = vi.fn();
     renderDock({
-      view: { ...aView({ phase: 'waiting', artifacts: [aPlanRow()] }), level: 4 },
+      view: { ...aView({ phase: 'waiting', artifacts: [aPlanRow()] }), level },
+      onOpenArtifact,
     });
 
-    screen.getByText('Plan v1 · no approval needed');
+    expect(document.querySelector('[data-dock-plan]')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Open plan/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Approve and start Build' })).toBeNull();
+    expect(onOpenArtifact).not.toHaveBeenCalled();
   });
 
   it('folds to one Stop with no status text of its own when there is no plan', () => {

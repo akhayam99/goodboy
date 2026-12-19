@@ -47,7 +47,7 @@ const POLICY: ProviderPolicy = [
   { id: 'codex', state: 'backup' },
 ];
 
-const CONNECTED: ReadonlyArray<ProviderId> = ['anthropic', 'codex', 'openrouter'];
+const CONNECTED: ReadonlyArray<ProviderId> = ['anthropic', 'codex'];
 
 let useAppStore: StoryStore;
 
@@ -92,7 +92,7 @@ describe('Models by weight', () => {
     expect(column({ name: 'Heavy' }).queryByRole('switch', { name: 'Use Sonnet 5.5' })).toBeNull();
   });
 
-  it('never shows the models of a provider that is not connected or never runs the Lead', () => {
+  it('never shows the models of a provider that is not connected', () => {
     render(<WeightsBand workspaceId={WORKSPACE.id} />);
 
     expect(screen.queryByRole('group', { name: 'Copilot' })).toBeNull();

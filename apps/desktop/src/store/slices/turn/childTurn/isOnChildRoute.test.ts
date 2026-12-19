@@ -9,7 +9,6 @@ describe('isOnChildRoute', () => {
     expect(
       isOnChildRoute({
         route: CURSOR_ROUTE,
-        role: 'planner',
         override: { providerId: 'cursor', model: 'claude-sonnet-5-5-xhigh' },
       }),
     ).toBe(true);
@@ -19,7 +18,6 @@ describe('isOnChildRoute', () => {
     expect(
       isOnChildRoute({
         route: CURSOR_ROUTE,
-        role: 'planner',
         override: { providerId: 'cursor', model: 'sonnet-5.5' },
       }),
     ).toBe(true);
@@ -29,7 +27,6 @@ describe('isOnChildRoute', () => {
     expect(
       isOnChildRoute({
         route: CURSOR_ROUTE,
-        role: 'planner',
         override: { providerId: 'cursor', selection: { key: 'sonnet-5.5', effort: 'xhigh' } },
       }),
     ).toBe(true);
@@ -39,7 +36,6 @@ describe('isOnChildRoute', () => {
     expect(
       isOnChildRoute({
         route: CURSOR_ROUTE,
-        role: 'planner',
         override: { providerId: 'cursor', model: 'composer-2.5' },
       }),
     ).toBe(false);
@@ -49,23 +45,19 @@ describe('isOnChildRoute', () => {
     expect(
       isOnChildRoute({
         route: CURSOR_ROUTE,
-        role: 'planner',
         override: { providerId: 'anthropic', model: 'sonnet-5.5' },
       }),
     ).toBe(false);
   });
 
   it('refuses a pick that names no model', () => {
-    expect(
-      isOnChildRoute({ route: CURSOR_ROUTE, role: 'planner', override: { providerId: 'cursor' } }),
-    ).toBe(false);
+    expect(isOnChildRoute({ route: CURSOR_ROUTE, override: { providerId: 'cursor' } })).toBe(false);
   });
 
   it('refuses a model this build does not know', () => {
     expect(
       isOnChildRoute({
         route: CURSOR_ROUTE,
-        role: 'planner',
         override: { providerId: 'cursor', model: 'not-a-model' },
       }),
     ).toBe(false);

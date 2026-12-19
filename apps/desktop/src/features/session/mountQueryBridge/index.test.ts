@@ -2,7 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MountId, ProjectId, SessionId, SessionMountView } from '@goodboy/types';
 
-const { state, links } = vi.hoisted(() => ({
+const { state, links, trees } = vi.hoisted(() => ({
+  trees: new Array<Record<string, unknown>>(),
   links: [] as Array<Record<string, unknown>>,
   state: {
     sessions: [{ id: 'session-1', workspaceId: 'ws-1', goal: 'split the pull request' }],
@@ -65,6 +66,7 @@ vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));
 vi.mock('@goodboy/db', async () =>
   (await import('../../../test/dbMock')).createDbMock({
     listMountPullRequestLinks: vi.fn(async () => links),
+    listAutoTreesOfSession: vi.fn(async () => trees),
   }),
 );
 vi.mock('../../worktree/worktree', () => ({
@@ -123,6 +125,7 @@ beforeEach(() => {
   ];
   state.sessionMounts = { 'session-1': state.views };
   links.length = 0;
+  trees.length = 0;
   state.sessionActiveMount = {};
   state.projects = [{ id: 'p-api', baseBranch: null, overrides: {} }];
   vi.mocked(worktreeStatus).mockClear();
@@ -153,6 +156,29 @@ describe('executeMountRequest', () => {
       requiresNewTurn: true,
       mount: { mountId: 'mount-2' },
     });
+  });
+
+  it('refuses a fork while a Lead tree of the session is live and forks nothing', async () => {
+    trees.push({ id: 'tree-1', phase: 'running' });
+
+    const result = await executeMountRequest(
+      request({ verb: 'fork', args: { branch: 'goodboy/two' } }),
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.error).toContain("doesn't fork");
+    expect(state.forkMount).not.toHaveBeenCalled();
+  });
+
+  it('forks for a plain agent once the Lead trees of the session are finished or stopped', async () => {
+    trees.push({ id: 'tree-1', phase: 'finished' }, { id: 'tree-2', phase: 'stopped' });
+
+    const result = await executeMountRequest(
+      request({ verb: 'fork', args: { branch: 'goodboy/two' } }),
+    );
+
+    expect(result.ok).toBe(true);
+    expect(state.forkMount).toHaveBeenCalled();
   });
 
   it('queues exactly one continuation for a fork, however often it is retried', async () => {

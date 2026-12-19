@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AUTO_JOBS, JOBS } from '../../auto/jobs';
 import { SELECTABLE_AGENT_ROLES } from '../../roles';
 import { TASKS } from '../../settings/tasks';
 import { RUNGS } from './effortLadder';
@@ -9,6 +10,31 @@ const ROLE_IDS = [...SELECTABLE_AGENT_ROLES];
 const TASK_IDS = TASKS.map((task) => task.id);
 
 const indexOf = (rung: (typeof RUNGS)[number]): number => RUNGS.indexOf(rung);
+
+const TIER_ROWS = {
+  light: ['light', 'light', 'standard'],
+  builder: ['light', 'standard', 'hard'],
+  reviewer: ['standard', 'hard', 'hard'],
+  checker: ['standard', 'hard', 'top'],
+  planner: ['hard', 'hard', 'top'],
+} as const;
+
+describe('the tier of a job', () => {
+  it('names the rung of every job by size from the tier of its row', () => {
+    for (const job of AUTO_JOBS) {
+      const [small, normal, large] = TIER_ROWS[JOBS[job].tier];
+      expect(rungForStep({ slot: job, size: 'small' }), job).toBe(small);
+      expect(rungForStep({ slot: job, size: null }), job).toBe(normal);
+      expect(rungForStep({ slot: job, size: 'large' }), job).toBe(large);
+    }
+  });
+
+  it('runs a scribe sub of a top implementer on the light tier', () => {
+    expect(JOBS.scribe.tier).toBe('light');
+    expect(rungForStep({ slot: 'scribe', size: 'large' })).toBe('standard');
+    expect(rungForStep({ slot: 'scribe', size: null })).toBe('light');
+  });
+});
 
 describe('SLOT_RUNGS', () => {
   it('names a rung for every role and every background task', () => {

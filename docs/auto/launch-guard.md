@@ -61,7 +61,7 @@ path.
 ## The brief and the ask
 
 `launchGuardBriefOf` (`kickoff.ts`) joins the brief after
-`AUTO_DEPENDENCIES_RULE` ([roles.md](roles.md#dependencies-in-the-brief)): do not
+`AUTO_DEPENDENCIES_RULE` ([roles.md](roles.md#the-brief-of-a-job)): do not
 add or upgrade (installing the lockfile is fine), and when one is needed end with
 `needs="dependency"` or `needs="protected_file"` and one line naming the package,
 version and why, or the path and why. An allowance adds "You may add

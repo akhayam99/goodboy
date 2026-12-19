@@ -12,6 +12,7 @@ const NAME_TONE = {
   running: 'text-foreground',
   attention: 'text-foreground',
   skipped: 'text-faint-foreground',
+  dropped: 'text-faint-foreground',
   queued: 'text-muted-foreground',
   added: 'text-foreground',
 } as const satisfies Readonly<Record<StepLine['state'], string>>;

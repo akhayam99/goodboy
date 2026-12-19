@@ -60,7 +60,7 @@ afterEach(() => {
 
 describe('the footer of the chat box', () => {
   it(
-    'shows the initiative and then the limit on a Lead, with the model after them',
+    'shows the initiative on a Lead and the model after it, with no limit chip',
     async () => {
       render(
         <ToastProvider>
@@ -71,12 +71,10 @@ describe('the footer of the chat box', () => {
 
       const labels = labelsOf(toolbar);
       const initiative = labels.findIndex((label) => label.startsWith('Initiative level'));
-      const limit = labels.findIndex((label) => label.startsWith('Limit: '));
       const model = labels.findIndex((label) => label.startsWith('Model routing:'));
       expect(initiative).toBeGreaterThan(0);
-      expect(limit).toBe(initiative + 1);
-      expect(model).toBeGreaterThan(limit);
-      expect(labels.filter((label) => label.startsWith('Limit: '))).toHaveLength(1);
+      expect(model).toBeGreaterThan(initiative);
+      expect(labels.some((label) => label.startsWith('Limit: '))).toBe(false);
     },
     TEST_TIMEOUT_MS,
   );

@@ -1,4 +1,4 @@
-import { doubtsOfLevel, type AutoLevel } from '@goodboy/core/auto';
+import { levelGateOf, type AutoLevel } from '@goodboy/core/auto';
 import { formatError } from '@goodboy/ui';
 import type { Agent, SessionId } from '@goodboy/types';
 import { delegateRoutingOf } from '../../../features/context/delegateRoutingOf';
@@ -66,8 +66,8 @@ export const delegateDoubts = ({ get }: SliceDeps) => {
       if (level === null) {
         continue;
       }
-      const doubts = doubtsOfLevel({ level });
-      if (doubts === 'user') {
+      const doubts = levelGateOf({ level, decision: { kind: 'product' } });
+      if (doubts === 'ask') {
         continue;
       }
       const routing = delegateRoutingOf({

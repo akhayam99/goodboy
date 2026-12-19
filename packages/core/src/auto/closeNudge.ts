@@ -5,9 +5,9 @@ import { EMPTY_ENVELOPE, type ChildEnvelope } from './envelope';
 import { AUTO_ENVELOPE_NOTES_MAX } from './limits';
 import { oneLine } from './oneLine';
 import { stripOutcomeLine } from './outcome';
-import { AUTO_DEFAULT_EXPECTED } from './kickoff';
+import { jobExpectedOf } from './jobBrief';
 import { NO_CLOSING_REASON, type ProcessExit } from './result';
-import { AUTO_ROLE_ARTIFACT, type AutoDelegationRole } from './roles';
+import { autoRoleArtifactOf, type AutoDelegationRole } from './roles';
 
 const REMINDER =
   'Your last turn ended without the closing block, so nobody can tell whether the work is done. This is the only reminder. Do not start new work. If something you started is still running, wait for it or say it did not finish.';
@@ -35,9 +35,9 @@ type RoleParams = {
 };
 
 const owedOutputOf = ({ role }: RoleParams): ReadonlyArray<string> =>
-  AUTO_ROLE_ARTIFACT[role] === null && role !== 'scribe' && role !== 'git'
+  autoRoleArtifactOf({ role }) === null && role !== 'scribe' && role !== 'git'
     ? []
-    : [`**Expected output** Only this reply is read. ${AUTO_DEFAULT_EXPECTED[role]}`];
+    : [`**Expected output** Only this reply is read. ${jobExpectedOf({ role })}`];
 
 export type CloseNudgeAnswered = Readonly<{
   question: string;

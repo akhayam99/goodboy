@@ -9,6 +9,7 @@ export type PickableMount = Readonly<{
   revision: number;
   isAttached: boolean;
   diskState: string;
+  setupFact?: string | null;
 }>;
 
 export type PickMountParams = Readonly<{

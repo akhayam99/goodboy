@@ -1,4 +1,5 @@
 import type { StepSize } from '@goodboy/types';
+import { JOBS, type AutoJobTier } from '../../auto/jobs';
 import type { AutoSlotId } from './autoJob';
 import type { AutoSlot } from './autoTypes';
 import type { Rung } from './effortLadder';
@@ -15,26 +16,36 @@ type FixedParams = {
 
 const fixed = ({ rung }: FixedParams): SlotRung => ({ small: rung, normal: rung, large: rung });
 
-const LIGHT_READER: SlotRung = { small: 'light', normal: 'light', large: 'standard' };
-const BUILDER: SlotRung = { small: 'light', normal: 'standard', large: 'hard' };
+const TIER_RUNGS = {
+  light: { small: 'light', normal: 'light', large: 'standard' },
+  builder: { small: 'light', normal: 'standard', large: 'hard' },
+  reviewer: { small: 'standard', normal: 'hard', large: 'hard' },
+  checker: { small: 'standard', normal: 'hard', large: 'top' },
+  planner: { small: 'hard', normal: 'hard', large: 'top' },
+} as const satisfies Readonly<Record<AutoJobTier, SlotRung>>;
+
 const WRITER: SlotRung = { small: 'standard', normal: 'standard', large: 'hard' };
-const CHECKER: SlotRung = { small: 'standard', normal: 'hard', large: 'top' };
-const REVIEWER: SlotRung = { small: 'standard', normal: 'hard', large: 'hard' };
+
+type TierParams = {
+  readonly tier: AutoJobTier;
+};
+
+const tierRungOf = ({ tier }: TierParams): SlotRung => TIER_RUNGS[tier];
 
 export const SLOT_RUNGS: Readonly<Record<AutoSlotId, SlotRung>> = {
-  scout: LIGHT_READER,
-  investigator: CHECKER,
-  planner: { small: 'hard', normal: 'hard', large: 'top' },
-  implementer: BUILDER,
-  tester: BUILDER,
-  resolver: BUILDER,
-  'ci-fixer': BUILDER,
-  reviewer: REVIEWER,
-  'ci-debugger': CHECKER,
-  docs: LIGHT_READER,
-  scribe: LIGHT_READER,
+  scout: tierRungOf({ tier: JOBS.scout.tier }),
+  investigator: tierRungOf({ tier: JOBS.investigator.tier }),
+  planner: tierRungOf({ tier: JOBS.planner.tier }),
+  implementer: tierRungOf({ tier: JOBS.implementer.tier }),
+  tester: tierRungOf({ tier: JOBS.tester.tier }),
+  resolver: TIER_RUNGS.builder,
+  'ci-fixer': tierRungOf({ tier: JOBS['ci-fixer'].tier }),
+  reviewer: tierRungOf({ tier: JOBS.reviewer.tier }),
+  'ci-debugger': TIER_RUNGS.checker,
+  docs: tierRungOf({ tier: JOBS.docs.tier }),
+  scribe: tierRungOf({ tier: JOBS.scribe.tier }),
   rewriter: WRITER,
-  git: LIGHT_READER,
+  git: tierRungOf({ tier: JOBS.git.tier }),
   report: WRITER,
   wireframe: WRITER,
   auto: fixed({ rung: 'standard' }),

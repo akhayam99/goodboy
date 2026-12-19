@@ -15,7 +15,7 @@ Full access, where it uses `bypassPermissions`, with
 (`effective_permission_mode` in `providers/cli_args.rs`). Other Claude read-only
 roles keep plan mode, except a role whose capability row grants commands (scout,
 reviewer, scribe): it runs in `default` mode with a Bash allow list
-([roles.md](roles.md#what-each-role-may-do)). Codex keeps `-s read-only` and
+([roles.md](roles.md#what-each-job-may-do)). Codex keeps `-s read-only` and
 Cursor `--mode plan`. A role without `editFiles` never gets a write sandbox on any CLI.
 
 Auto has no shell and never calls Goodboy inside its turn: no bridge command, no
@@ -53,7 +53,20 @@ that starts its first steps. `hold` is the last block of its turn.
 
 ### Child spec fields
 
-- `retryOf` continues an agent that ended. With a `task` it is the same agent,
+- The short child has five fields: `job`, `area`, `brief`, `done-when` and an
+  optional `model`. It starts any job, and the long block with every older field
+  still starts too. `job`, `brief`, `done-when` and `area` are read as `role`,
+  `task`, `doneWhen` and `mount` (`delegateChildKeysOf`), and a reason is not
+  needed. One child may be written flat, with no `children` list
+  (`delegateChildListOf`).
+- The parse repairs and does not refuse. A fence around the block, a trailing
+  comma and a raw line break in a string are read
+  (`repairedJsonOf`). A job that is misspelt or aliased starts the nearest job,
+  an unknown or missing job starts a scout, and the start line says "started as
+  X". An empty `children` list is a no-op. A child with no brief goes to
+  `notStarted` alone and never stops the others. `spec_invalid` is left for a
+  block no repair can read.
+- `continue` is `retryOf` under a shorter name. It continues an agent that ended. With a `task` or `brief` it is the same agent,
   role and worktree, the task briefed as **New instructions** (`prepareRetry`,
   `resolveDelegateChild`). A continue keeps the agent's role, folder and push
   setting, so every field it cannot change (`RETRY_EXCLUSIVE_KEYS`, plus a role,
@@ -108,7 +121,9 @@ malformed proposal starts nothing and comes back as a refusal
   may still read it.
 - A writer on a plan version that is no longer current is refused
   `stale_revision`, whatever the older approval.
-- A child with `confirm: true`, or an ambiguous revise, asks at any level.
+- A child with `confirm: true`, or an ambiguous revise, asks at any level. A revise is ambiguous only when the
+  user's words refer to an artifact, no artifact was open and more than one is
+  live (`isArtifactReferenced`). A plain instruction is never ambiguous.
 
 ### message
 
@@ -297,7 +312,10 @@ was, and says why in the Lead's next turn.
 - A patch of a plan the user approved keeps that approval when it only drops
   steps. An `add` and a `split` ask again.
   A patch changes the steps only, never the title, the approach or a task.
-- A step that already has an agent cannot be split or dropped.
+- A step that already has an agent cannot be split. A step whose agents all
+  settled can be dropped, and the drop must give a reason; a step with an agent
+  still working cannot. The plan keeps the dropped step under `## Dropped`, with
+  its reason, so the run view shows it as Dropped.
 - A close of the Lead's own plan discards it at once; no ask goes to the user.
 - A child that cites the plan in `artifacts`, or revises it, is refused: the
   plan is cited by `"step"` only, and never starts a Planner on the Lead.
@@ -430,23 +448,18 @@ it as a refusal (`isAutoNoteCode`). What changes, each with one line:
 - a writer that leaves out the one approved plan gets it in `artifacts`;
 - a revise on a stale version is applied to the latest one (`reviseTargetOf`);
 - a mount name shared by several mounts takes the only one with a folder on disk,
-  and a read with no main folder takes the only usable mount (`pickAutoMount`).
+  and a read with no main folder takes its one usable mount (`pickAutoMount`);
+- a delegate block names an `area` (`mount` stays an alias): a project of the
+  workspace. An area that is not mounted yet is mounted once for the session on its
+  own branch before the child starts (`pickChildMount`), unless Add a project is Ask.
 
-### A task a role does not hold
+### A task a job does not hold
 
-`resolveDelegateChild` checks each child's brief with `autoNeedRefusalOf`.
-A role whose task, done-when or expected output asks for a command its capability
-row does not grant (a reviewer asked to run tests, a planner asked for `git
-log`, an implementer asked for `gh pr comment`) is advice, not a refusal: the
-child starts, its tool allow and deny list confines it
-(`roleToolFlags.ts`) and it can answer that it needs another role. The advice
-names the role, the capability, the matched phrase and the roles that hold it
-(`rolesWithCapabilityOf`). Only a command that writes counts: `git commit`,
-`add` and `push`, `gh pr create|edit|comment|review`, `gh api` with a write
-flag. A read never needs a write capability (`git fetch`, `gh pr view`, a mention
-of "the PR #12"). `role_narrower`, `review_small`, `same_brief_relaunch` and
-`crew_too_big` are advice the same way. The capability lines of the prompt print
-the same table ([roles.md](roles.md#what-each-role-may-do)).
+No code scans a brief for a command its job lacks. A child starts as written, its
+tool allow and deny list confines it (`roleToolFlags.ts`), and it answers that it
+needs another job with `needs="role:<job>"`, which never fails it. `review_small`,
+`same_brief_relaunch` and `crew_too_big` are advice. The capability lines of the
+prompt print the jobs table ([roles.md](roles.md#what-each-job-may-do)).
 
 ## The delivery text
 
@@ -462,15 +475,28 @@ both ahead of and behind origin adds a `DIVERGED BRANCHES:` line
 a Lead the user asked to push says in one line that the user has **Push over
 origin** under Next, and plans no push.
 
-### Every turn is whole
+### A turn is news and the ledger
 
-The Lead keeps no chat memory. No Lead turn resumes a provider session
-(`buildTurnSpawn` leaves the resume id out for the Lead), so each turn is a new
-session and carries everything it needs: the system prompt, the digest, the
-ledger, the budget, the mounts, the notes of the conversation
+The Lead resumes its provider session. The delivery keeps two texts: the whole
+one (the system prompt, the digest, the artifact ledger, the budget, the mounts,
+the notes of the conversation
 ([context-updates.md](../turns/context-updates.md#lead-notes)), the last
-`AUTO_LEAD_EXCHANGES` (3) exchanges and the delivery. `buildDeliveryParts` cuts
-the delivery into named parts and `joinDeliveryParts` joins them.
+`AUTO_LEAD_EXCHANGES` (3) exchanges, the asks and the news) and the news only
+(`joinDeliveryParts` with `isResumed`: the news, the budget, the mounts, the
+agents still open, a plan when there is one, the run ledger last).
+`buildDeliveryParts` cuts the delivery into named parts; a part that the session
+already holds carries an empty `resumedText`.
+
+- `deliverNext` stores the whole text and hands both to `startAutoTurn`
+  (`resumeText`, sent as `leadResumeContent`). `buildTurnPrompt` swaps in the
+  news only when `isLeadResumeOf` holds: a Lead, the same provider as the stored
+  session, a stored session id and no retry. Then `buildTurnSpawn` passes the
+  session id as `resumeSessionId`. A turn that cannot resume sends the whole text.
+- A resumed turn that fails before any answer is sent again once, on the same
+  provider and model, without the session and with the whole text
+  (`recoverTurnFailure`). The ledger and the digest rebuild what the Lead needs,
+  so it picks the same action. A rate limit still takes the fallback plan, which
+  also never resumes.
 
 - An exchange is a message the user wrote and what the Lead answered to it,
   read from the outbox and the Lead's stored replies (`leadExchangesOf`), each
@@ -478,7 +504,8 @@ the delivery into named parts and `joinDeliveryParts` joins them.
   (`leadExchangesBlockOf`). The messages of the delivery itself are not
   repeated there.
 - The asks of the user stay outside that window. `earlierUserAsksOf` lists every
-  earlier operator message of the tree, one line each cut at `AUTO_USER_ASK_CHARS`
+  earlier operator message of the tree except the first, which is the GOAL of the
+  run ledger, one line each cut at `AUTO_USER_ASK_CHARS`
   (`userAsksBlockOf`, the `asks` part), and never trims the list while the tree
   lives. An answer to an ask, a system note and a row from `permission` are not
   asks.
@@ -499,6 +526,16 @@ the delivery into named parts and `joinDeliveryParts` joins them.
   whole in the agent's own page.
 - A turn that failed changes nothing for the next one: there is no taken
   delivery to keep.
+- The RUN LEDGER is the last part of every delivery (`runLedgerOf`, the
+  `runLedger` part, built from the tables by `runLedgerBlockOf`): GOAL (the first
+  message of the user, left out while it is in this delivery), PLAN (each step
+  done, running, blocked, dropped or not started), DONE (one line per settled
+  agent with id, job, title, its outcome line and artifact ids), DECIDED (the
+  active decisions of the conversation), OPEN (a paused agent's question) and
+  REFUSED (the last `AUTO_RUN_LEDGER_REFUSED_MAX` refusals that are not
+  acknowledged). It is at most `AUTO_RUN_LEDGER_CHARS` characters: older DONE
+  lines keep a short outcome, then drop; OPEN and REFUSED are never cut. Only
+  the app writes it.
 
 Undecided returns are listed under **WAITING FOR YOUR DECISION**
 ([returns.md](returns.md#auto-must-decide)). Each result carries its artifact

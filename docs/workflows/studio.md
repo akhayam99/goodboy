@@ -116,7 +116,7 @@ starts by itself once that run completes, and **Start run** starts it by hand.
 Nothing in the desktop creates a new chained run.
 
 The level of initiative comes from the workspace rules, level 1 until you
-change them (`stopsOfLevel`):
+change them (`levelGateOf`):
 
 - **1**: the run waits for your go after each step.
 - **2** and **3**: the run goes on its own but holds once the plan is

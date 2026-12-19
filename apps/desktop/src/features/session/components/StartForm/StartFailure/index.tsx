@@ -7,7 +7,7 @@ type Props = {
   readonly error: string;
 };
 
-const PROVIDER_MISSING = 'Connect Claude, Codex, Cursor or Gemini to use the Lead.';
+const PROVIDER_MISSING = 'Connect a provider to use the Lead.';
 
 export const StartFailure = ({ error }: Props) => {
   const copy = useCopyText();

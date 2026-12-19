@@ -96,7 +96,7 @@ describe('the outcome of a partly started block', () => {
     const spec = JSON.stringify({
       children: [
         { ...IMPLEMENTER, role: 'developer' },
-        { role: 'wizard', task: 'cast it', reason: 'magic' },
+        { role: 'scout', reason: 'magic' },
       ],
     });
     const args = { 'request-id': 'request-partial', spec };
@@ -104,10 +104,10 @@ describe('the outcome of a partly started block', () => {
     const first = await autoCommand({ world, verb: 'delegate', args });
     const replay = await autoCommand({ world, verb: 'delegate', args });
 
-    expect(dataOf(first)['notStarted']).toMatchObject([{ slot: 1, code: 'role_unknown' }]);
+    expect(dataOf(first)['notStarted']).toMatchObject([{ slot: 1, code: 'spec_invalid' }]);
     expect(dataOf(replay)).toMatchObject({
       replayed: true,
-      notStarted: [{ slot: 1, code: 'role_unknown' }],
+      notStarted: [{ slot: 1, code: 'spec_invalid' }],
     });
     expect(adviceOf(replay)).toContain('started as implementer');
     const rows = await refusalRowsOf(world);
@@ -119,7 +119,7 @@ describe('the outcome of a partly started block', () => {
 
     await autoDelegates({
       world,
-      spec: { children: [SCOUT, { role: 'wizard', task: 'cast it', reason: 'magic' }] },
+      spec: { children: [SCOUT, { role: 'scout', reason: 'magic' }] },
     });
 
     const partial = (await refusalRowsOf(world)).filter(
