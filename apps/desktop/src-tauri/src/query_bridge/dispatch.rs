@@ -1320,6 +1320,9 @@ mod tests {
     const READ_VERBS: &[(&str, &str)] = &[
         ("mount", "list"),
         ("series", "list"),
+        ("browser", "tabs"),
+        ("browser", "page"),
+        ("browser", "console"),
         ("mount", "inspect"),
         ("mount", "operation"),
         ("linear", "issue"),

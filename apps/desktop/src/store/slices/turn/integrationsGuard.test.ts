@@ -12,7 +12,7 @@ import type {
 import { QUERY_BRIDGE_VERBS, buildIntegrationsGuard } from './integrationsGuard';
 import { buildScopeGuard } from '../project-mounts/scopeGuard';
 
-const SESSION_SCOPED_PROVIDERS: ReadonlyArray<string> = ['project', 'mount', 'series'];
+const SESSION_SCOPED_PROVIDERS: ReadonlyArray<string> = ['project', 'mount', 'series', 'browser'];
 
 const catalogSource = (): string =>
   readFileSync(resolve(process.cwd(), 'src-tauri/src/query_bridge/protocol.rs'), 'utf8');

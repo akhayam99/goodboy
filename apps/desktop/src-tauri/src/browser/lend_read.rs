@@ -740,4 +740,21 @@ mod tests {
             Some(10)
         );
     }
+
+    #[test]
+    fn ends_the_lend_when_a_workspace_switch_closes_the_tab() {
+        let registry = BrowserRegistry::default();
+        lent(&registry, "t1", "harborline");
+
+        registry.mark_switched("t1", 9);
+
+        assert_eq!(registry.lend_of("t1"), None);
+        let ended = registry.take_lend_ends();
+        assert_eq!(ended.len(), 1);
+        assert_eq!(
+            serde_json::to_value(&ended[0].1).expect("json")["endReason"],
+            "closed"
+        );
+        assert!(registry.take_lend_ends().is_empty());
+    }
 }

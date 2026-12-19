@@ -1390,6 +1390,7 @@ mod tests {
                 "project",
                 "mount",
                 "series",
+                "browser",
                 "linear",
                 "sentry",
                 "github",
