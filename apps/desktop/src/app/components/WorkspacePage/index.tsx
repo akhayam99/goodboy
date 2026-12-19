@@ -7,7 +7,9 @@ import { NAMES } from '../../../shared/utils/names';
 import { useAppStore } from '../../../store';
 import { PageGuideButton } from '../../../features/help/PageGuideButton';
 import { workspaceTabOf, type WorkspaceTab } from '../../../features/workspace/workspaceTab';
+import { EditDetailsButton } from './EditDetailsButton';
 import { WORKSPACE_TAB_BODIES } from './tabBodies';
+import { workspaceDetailsLineOf } from './workspaceDetailsLineOf';
 import { WorkspaceHeading } from './WorkspaceHeading';
 import { WorkspaceTabs } from './WorkspaceTabs';
 
@@ -26,6 +28,8 @@ export const WorkspacePage = ({ workspace, tab, section, onClose }: Props) => {
       amendStudio({ studio: { kind: 'workspace', tab: next, section: null } }),
     [amendStudio],
   );
+  const openDetails = useCallback(() => selectTab('projects'), [selectTab]);
+  const detailsLine = workspaceDetailsLineOf({ workspace });
   const Body = WORKSPACE_TAB_BODIES[current];
   return (
     <StudioShell
@@ -42,6 +46,10 @@ export const WorkspacePage = ({ workspace, tab, section, onClose }: Props) => {
             page="workspace"
             scroll="body"
             title={<WorkspaceHeading workspace={workspace} />}
+            {...(detailsLine !== '' && { description: detailsLine })}
+            {...(current === 'overview' && {
+              actions: <EditDetailsButton onClick={openDetails} />,
+            })}
             guide={<PageGuideButton />}
             tabs={<WorkspaceTabs value={current} onChange={selectTab} />}
           >

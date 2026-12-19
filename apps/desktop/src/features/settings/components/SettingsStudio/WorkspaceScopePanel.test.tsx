@@ -45,7 +45,27 @@ import { ToastProvider } from '../../../../shared/components/Toast';
 import { NAMES } from '../../../../shared/utils/names';
 import { PLAN_PAGES, planPageLabel } from '../../pages/workspacePages';
 import { WorkspaceScopePanel } from './WorkspaceScopePanel';
-import { EveryRun } from '../../../workflows/components/EveryRun';
+import { GuidanceBand } from '../../../workflows/components/WorkflowRulesPanel/GuidanceBand';
+import { LevelBand } from '../../../workflows/components/WorkflowRulesPanel/LevelBand';
+import { ReplyLengthBand } from '../../../workflows/components/WorkflowRulesPanel/ReplyLengthBand';
+import { SpendBand } from '../../../workflows/components/WorkflowRulesPanel/SpendBand';
+import { EveryRunModels } from '../../../workflows/components/EveryRun/EveryRunModels';
+import { RunsAdvancedBand } from '../../workspaceFieldSurfaces';
+
+type EveryRunProps = {
+  readonly workspaceId: WorkspaceId;
+};
+
+const EveryRun = ({ workspaceId }: EveryRunProps) => (
+  <>
+    <LevelBand workspaceId={workspaceId} />
+    <SpendBand workspaceId={workspaceId} />
+    <ReplyLengthBand workspaceId={workspaceId} />
+    <EveryRunModels workspaceId={workspaceId} />
+    <GuidanceBand workspaceId={workspaceId} />
+    <RunsAdvancedBand workspaceId={workspaceId} />
+  </>
+);
 
 let useAppStore: StoryStore;
 

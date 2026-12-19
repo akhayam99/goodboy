@@ -36,6 +36,7 @@ import {
   importStore,
   openStorySqlite,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { ToastProvider } from '../../../../shared/components/Toast';
@@ -116,6 +117,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   document.body.appendChild(trailSlot);
   await resetStoryStore();
+  stubStoryInvoke({ budget_rule_list: () => [], budget_alerts_list: () => [] });
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace });
   useAppStore.setState({
@@ -142,7 +144,7 @@ describe('the Workflows tab', () => {
     const tabs = within(screen.getByRole('tablist', { name: 'Workspace sections' }))
       .getAllByRole('tab')
       .map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Projects', 'Workflows', 'Rules', 'Models']);
+    expect(tabs).toEqual(['Overview', 'Projects', 'Workflows', 'Rules', 'Models']);
     expect(screen.getByRole('tab', { name: 'Workflows' }).getAttribute('aria-selected')).toBe(
       'true',
     );

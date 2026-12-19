@@ -27,11 +27,33 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { buildProviderList, type ProviderStatus } from '../../../providers/providers';
-import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
+import { buildProviderList, type ProviderStatus } from '../../../../features/providers/providers';
+import { LEVEL_COPY, LEVEL_TITLE } from '../../../../features/auto/level/levelCopy';
 import { LEVEL_PICK_FAILED } from '../../../../shared/utils/levelPickCopy';
 import { NAMES } from '../../../../shared/utils/names';
-import { EveryRun } from './index';
+import { GuidanceBand } from '../../../../features/workflows/components/WorkflowRulesPanel/GuidanceBand';
+import { LevelBand } from '../../../../features/workflows/components/WorkflowRulesPanel/LevelBand';
+import { ReplyLengthBand } from '../../../../features/workflows/components/WorkflowRulesPanel/ReplyLengthBand';
+import { SpendBand } from '../../../../features/workflows/components/WorkflowRulesPanel/SpendBand';
+import { EveryRunModels } from '../../../../features/workflows/components/EveryRun/EveryRunModels';
+import { RunsAdvancedBand } from '../../../../features/settings/workspaceFieldSurfaces';
+import type { WorkspaceId } from '@goodboy/types';
+import { RulesRowFocus } from './RulesRowFocus';
+
+type EveryRunProps = {
+  readonly workspaceId: WorkspaceId;
+};
+
+const EveryRun = ({ workspaceId }: EveryRunProps) => (
+  <RulesRowFocus>
+    <LevelBand workspaceId={workspaceId} />
+    <SpendBand workspaceId={workspaceId} />
+    <ReplyLengthBand workspaceId={workspaceId} />
+    <EveryRunModels workspaceId={workspaceId} />
+    <GuidanceBand workspaceId={workspaceId} />
+    <RunsAdvancedBand workspaceId={workspaceId} />
+  </RulesRowFocus>
+);
 
 let useAppStore: StoryStore;
 

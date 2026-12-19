@@ -50,6 +50,8 @@ Choose which providers a workspace uses and in what order, and which models coun
 
 **Providers** lists the providers the Lead can work on, in order. Set each one to **On**, **Backup only** or **Off**, and drag a row, or press Alt and an arrow, to move it. The first provider that is On is the default for new work, and one past 80% of its limit goes after the others. A provider that only chats sits under **Chat only**, and one you haven't connected sits under **Not connected**, with **Open Connections**.
 
+The **Overview** tab of the **Workspace** page repeats what each provider spent against its limit this month, with its role and when the limits reset. The figures are the ones **Impact › Spend** shows.
+
 #### Models by weight
 
 **Models by weight** has three columns, **Heavy**, **Standard** and **Light**. Each model sits in the column of its weight, grouped by provider and line, newest first. A line above the column says how many of its models have room. Only the newest version of each line is on. Older versions sit under **Older versions**, off, and you turn them on one by one. A model that is off here is off in every picker.
