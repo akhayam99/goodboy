@@ -174,7 +174,8 @@ describe('all tabs from the count button', () => {
       expect(store.getState().browserVisitedTab[HERE_ID]).toEqual({
         ownerSessionId: OTHER_ID,
         tabId: PAYOUTS.id,
-        isEnded: false,
+        ownerTitle: expect.any(String),
+        end: null,
       }),
     );
     expect(store.getState().drawer?.sessionId).toBe(HERE_ID);

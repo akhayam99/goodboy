@@ -1,5 +1,5 @@
 import type { SessionId } from '@goodboy/types';
-import type { BrowserVisitedTab } from './types';
+import type { BrowserVisitEnd, BrowserVisitedTab } from './types';
 
 type Visits = Readonly<Record<SessionId, BrowserVisitedTab | null>>;
 
@@ -7,9 +7,15 @@ type Params = {
   readonly visits: Visits;
   readonly ownerSessionId: SessionId;
   readonly tabId: string | null;
+  readonly end?: BrowserVisitEnd;
 };
 
-export const visitsAfterClose = ({ visits, ownerSessionId, tabId }: Params): Visits =>
+export const visitsAfterClose = ({
+  visits,
+  ownerSessionId,
+  tabId,
+  end = 'closed',
+}: Params): Visits =>
   Object.fromEntries(
     Object.entries(visits).map(([hostId, visit]) => {
       const isHit =
@@ -19,6 +25,6 @@ export const visitsAfterClose = ({ visits, ownerSessionId, tabId }: Params): Vis
       if (!isHit) {
         return [hostId, visit];
       }
-      return [hostId, tabId === null ? { ...visit, isEnded: true } : null];
+      return [hostId, tabId === null ? { ...visit, end } : null];
     }),
   );

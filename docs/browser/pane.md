@@ -336,13 +336,15 @@ are in. The drawer, the sidebar and the session page stay where they are.
   A line under the address row says "From <session title>. Send to agent and
   Select an element work in that session." and offers **Open <session
   title>**, which opens that session with the tab.
-- Send to agent, Select an element and the console handoffs are hidden while
-  visiting. The host still refuses a tab of another session.
+- Send to agent, Select an element, the console handoffs and Link this frame
+  to the session are hidden while visiting. The host still refuses a tab of another session.
 - Close closes the tab for its owner. The tab is one tab, saved under its
   owner session.
 - The visit ends when you pick one of your own tabs or a pin, open a tab or
-  the owner closes it. When the owner is archived, the pane returns to its own
-  tab with "<session title> was archived, its tab closed."
+  the owner closes it. When the owner is archived or deleted, the pane returns
+  to its own tab with "<session title> was archived, its tab closed." or "was
+  deleted". If a reload of the rows shows the tab gone, the visit ends. A new
+  address typed while visiting saves on the owner session.
 - With no Browser open, a pick opens the owner session's pane as before.
 - A tab live in another window cannot be shown here. The first try ends the
   visit without an error, and the row says "Open in another window" and does
@@ -414,7 +416,8 @@ Writes name the session and the tab, and wait for the host.
   asks through `askBrowserTabList`, and `useCommandField` takes the ask
   (`isListing`, `scopeChoice`).
 - Visits: state key `browserVisitedTab` (host session to owner session, tab
-  id and `isEnded`), set by `visitBrowserTab`, cleared by `endBrowserVisit`,
+  id, the owner title taken when the visit starts, and `end`: `archived`,
+  `deleted` or `closed` once the owner goes), set by `visitBrowserTab`, cleared by `endBrowserVisit`,
   by `activateBrowserTab`, `showBrowserPin` and `openBrowserTab`, and ended by
   `closeBrowserTab` and `closeBrowserSessionTabs` (`visitsAfterClose`).
   `showBrowserTab` routes a pick, `useBrowserPane` resolves the shown tab and
