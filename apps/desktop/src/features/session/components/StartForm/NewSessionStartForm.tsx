@@ -21,7 +21,8 @@ import { StartWorkflowControl } from './StartWorkflowControl';
 import { useDraftStartKind } from './useDraftStartKind';
 import { useStartWorkflowOffer } from './useStartWorkflowOffer';
 import { startFormNoteOf, startLimitKindOf, startReasonOf } from './startFormWords';
-import { useMergeReachLine } from '../../../../shared/hooks/useMergeReachLine';
+import { LEVEL_REACH } from '../../../../shared/utils/levelReach';
+import { useMergeReachSetting } from '../../../../shared/hooks/useMergeReachSetting';
 import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
 import { startSettingItemsOf } from './startSettingItemsOf';
 
@@ -115,7 +116,7 @@ export const NewSessionStartForm = ({
     onTake: ({ workflow: next }) => pickKind({ next: 'preset', workflowId: next.id }),
   });
 
-  const reach = useMergeReachLine({ workspaceId });
+  const reach = LEVEL_REACH[useMergeReachSetting({ workspaceId })];
   const pullRequestFrom = usePullRequestFromSetting({ workspaceId });
   const settings = startSettingItemsOf({
     reach,

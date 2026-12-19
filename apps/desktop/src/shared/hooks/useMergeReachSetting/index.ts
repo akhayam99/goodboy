@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
-import { parseMergeReach } from '@goodboy/core/auto';
+import { parseMergeReach, type MergeReach } from '@goodboy/core/auto';
 import type { WorkspaceId } from '@goodboy/types';
-import { LEVEL_REACH } from '../../utils/levelReach';
 import { useAppStore } from '../../../store';
 import { READ_FAILED } from '../../../store/slices/notifications/errorRecovery';
 
@@ -11,7 +10,7 @@ type Params = {
 
 const KEY = 'reach.merging';
 
-export const useMergeReachLine = ({ workspaceId }: Params): string => {
+export const useMergeReachSetting = ({ workspaceId }: Params): MergeReach => {
   const raw = useAppStore((state) => state.workspaceValues[workspaceId]?.[KEY] ?? null);
   const loadWorkspaceValue = useAppStore((state) => state.loadWorkspaceValue);
   const reportError = useAppStore((state) => state.reportError);
@@ -27,5 +26,5 @@ export const useMergeReachLine = ({ workspaceId }: Params): string => {
     });
   }, [workspaceId, loadWorkspaceValue, reportError]);
 
-  return LEVEL_REACH[parseMergeReach({ raw }).merging];
+  return parseMergeReach({ raw }).merging;
 };
