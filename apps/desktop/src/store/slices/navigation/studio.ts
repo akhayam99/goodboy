@@ -3,6 +3,7 @@ import type { ImpactScope } from '../../../features/impact/lib';
 import type { InboxKind, InboxProvider } from '../../../features/inbox/types';
 import type { SettingsFocus } from '../../../features/settings/settingsFocus';
 import type { ConnectionsFocus } from '../../../features/connections/connectionsFocus';
+import type { WorkspaceTab } from '../../../features/workspace/workspaceTab';
 
 export type InboxStudioFocus = {
   readonly provider: InboxProvider | null;
@@ -22,6 +23,11 @@ export type StudioPlace =
   | { readonly kind: 'connections'; readonly focus?: ConnectionsFocus | null }
   | { readonly kind: 'chat'; readonly chatId: ChatId | null }
   | { readonly kind: 'calendar' }
+  | {
+      readonly kind: 'workspace';
+      readonly tab: WorkspaceTab | null;
+      readonly section?: string | null;
+    }
   | { readonly kind: 'voice' }
   | { readonly kind: 'yourList' }
   | { readonly kind: 'calendarMeeting'; readonly meetingId?: MeetingId | null };
@@ -43,6 +49,8 @@ export const studioKey = ({ studio }: KeyParams): string => {
       return joined(['inbox', studio.focus?.provider, studio.focus?.recordKey]);
     case 'impact':
       return joined(['impact', studio.scope?.kind]);
+    case 'workspace':
+      return joined(['workspace', studio.tab, studio.section]);
     case 'chat':
       return joined(['chat', studio.chatId]);
     case 'addWorkspace':

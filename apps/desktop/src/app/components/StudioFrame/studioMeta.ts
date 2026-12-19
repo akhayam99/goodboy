@@ -2,6 +2,7 @@ import type { FramePage, Tone } from '@goodboy/ui';
 import type { IconGlyph } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
 import type { PlaceShape } from '../../../shared/components/PlaceSkeleton/placeSkeletonBodies';
+import { WORKSPACE_PAGE_NAME } from '../../../shared/navigation/workspacePageName';
 import { NAMES } from '../../../shared/utils/names';
 import type { StudioKind } from '../../../store';
 
@@ -115,6 +116,15 @@ export const STUDIO_META = {
     page: 'calendar',
     skeleton: { shape: 'rows', hasRail: false },
     canHostDrawer: true,
+  },
+  workspace: {
+    icon: CONCEPT_ICONS.workspace,
+    tone: CONCEPT_TONE.workspace,
+    title: WORKSPACE_PAGE_NAME,
+    close: 'none',
+    tier: 'column',
+    page: 'workspace',
+    skeleton: { shape: 'rows', hasRail: false },
   },
   voice: {
     icon: CONCEPT_ICONS.voice,

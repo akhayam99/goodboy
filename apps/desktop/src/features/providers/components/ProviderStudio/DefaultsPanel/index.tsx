@@ -1,13 +1,8 @@
 import { PageGuideButton } from '../../../../../features/help/PageGuideButton';
 import type { WorkspaceId } from '@goodboy/types';
 import { PaneShell } from '@goodboy/ui';
-import { useShallow } from 'zustand/react/shallow';
-import { useAppStore } from '../../../../../store';
 import { NAMES } from '../../../../../shared/utils/names';
-import { LeadBand } from '../LeadBand';
-import { ProvidersBand } from '../ProvidersBand';
-import { WeightsBand } from '../WeightsBand';
-import { SavedModelsNotice } from './SavedModelsNotice';
+import { DefaultsBands } from './DefaultsBands';
 import { SETTINGS_PANE_ENTRY } from '../../../../settings/components/SettingsStudio/settingsPaneEntry';
 
 type Props = {
@@ -16,27 +11,14 @@ type Props = {
   readonly focusSection?: string;
 };
 
-export const DefaultsPanel = ({ workspaceId, scopeLabel = null }: Props) => {
-  const connectedProviderIds = useAppStore(
-    useShallow((state) =>
-      state.providers
-        .filter((provider) => provider.connection === 'connected')
-        .map((provider) => provider.id),
-    ),
-  );
-
-  return (
-    <PaneShell
-      scroll="body"
-      animationClassName={SETTINGS_PANE_ENTRY}
-      title={NAMES.models}
-      guide={<PageGuideButton />}
-      meta={scopeLabel ?? undefined}
-    >
-      <SavedModelsNotice workspaceId={workspaceId} />
-      <ProvidersBand workspaceId={workspaceId} />
-      <WeightsBand workspaceId={workspaceId} />
-      <LeadBand workspaceId={workspaceId} connectedProviderIds={connectedProviderIds} />
-    </PaneShell>
-  );
-};
+export const DefaultsPanel = ({ workspaceId, scopeLabel = null }: Props) => (
+  <PaneShell
+    scroll="body"
+    animationClassName={SETTINGS_PANE_ENTRY}
+    title={NAMES.models}
+    guide={<PageGuideButton />}
+    meta={scopeLabel ?? undefined}
+  >
+    <DefaultsBands workspaceId={workspaceId} />
+  </PaneShell>
+);

@@ -714,6 +714,12 @@
           "also": "Lead asks you"
         },
         {
+          "title": "The Workspace page",
+          "text": "Open Workspace from Places to see this workspace in one page, with its projects and the models it uses on separate tabs.",
+          "group": "Workspaces and folders",
+          "also": "workspace settings"
+        },
+        {
           "title": "Copy settings from another workspace",
           "text": "Take the settings of another workspace, or restore the defaults, page by page. You see every change before it is saved.",
           "group": "Workspaces and folders",

@@ -2,6 +2,7 @@ import type { IconGlyph } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../components/conceptIcons';
 import type { ShortcutId } from '../keyboard/registry';
 import { NAMES, formerNamesOf } from '../utils/names';
+import { WORKSPACE_PAGE_NAME } from './workspacePageName';
 
 export type FootDestinationId = 'settings' | 'guide' | 'whatsNew';
 
@@ -12,6 +13,7 @@ export type DestinationId =
   | 'workflows'
   | 'chat'
   | 'calendar'
+  | 'workspacePage'
   | 'voice'
   | 'yourList'
   | 'connections'
@@ -66,6 +68,7 @@ export const PLACE_ORDER = [
   'inbox',
   'chat',
   'calendar',
+  'workspacePage',
   'voice',
   'workflows',
   'impact',
@@ -75,7 +78,7 @@ export const PLACE_ORDER = [
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
 export const CHORD_PLACE_ORDER: ReadonlyArray<(typeof PLACE_ORDER)[number]> = PLACE_ORDER.filter(
-  (id) => id !== 'voice',
+  (id) => id !== 'voice' && id !== 'workspacePage',
 );
 
 export const RAIL_ORDER = [
@@ -83,6 +86,7 @@ export const RAIL_ORDER = [
   'inbox',
   'chat',
   'calendar',
+  'workspacePage',
   'connections',
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
@@ -159,6 +163,17 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     aliases: ['Meetings'],
     group: 'daily',
     meaning: 'Your time: meetings, notes and your own list.',
+  },
+  {
+    id: 'workspacePage',
+    label: WORKSPACE_PAGE_NAME,
+    icon: CONCEPT_ICONS.workspace,
+    menuId: 'menu.workspace',
+    home: 'column',
+    scope: 'workspace',
+    aliases: ['Go to Workspace', 'Workspace settings', NAMES.projects],
+    group: 'daily',
+    meaning: 'This workspace: its projects and the models it uses.',
   },
   {
     id: 'voice',

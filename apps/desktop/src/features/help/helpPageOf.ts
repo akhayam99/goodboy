@@ -9,6 +9,7 @@ import {
   WORKSPACE_PAGE_GUIDE_PLACES,
 } from '../settings/pages/settingsGuidePlaces';
 import { planPageOf, workspacePageOf } from '../settings/pages/workspacePages';
+import { workspaceTabOf } from '../workspace/workspaceTab';
 
 type Params = {
   readonly place: ColumnPlace;
@@ -40,6 +41,11 @@ const settingsPageOf = ({ studio }: SettingsParams): GuidePageId => {
   return WORKSPACE_PAGE_GUIDE_PLACES[planPageOf({ section })];
 };
 
+const workspacePageGuideOf = ({ studio }: SettingsParams): GuidePageId =>
+  studio?.kind === 'workspace' && workspaceTabOf({ tab: studio.tab }) === 'models'
+    ? 'settingsModels'
+    : 'settingsProjects';
+
 export const helpPageOf = ({ place, studio }: Params): GuidePageId | null => {
   switch (place) {
     case 'home':
@@ -58,6 +64,8 @@ export const helpPageOf = ({ place, studio }: Params): GuidePageId | null => {
       return 'meetings';
     case 'connections':
       return 'connections';
+    case 'workspacePage':
+      return workspacePageGuideOf({ studio });
     case 'impact':
       return 'impact';
     case 'settings':

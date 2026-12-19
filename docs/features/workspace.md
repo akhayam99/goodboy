@@ -256,6 +256,15 @@ Set up a new workspace by copying another one. **Copy from…** in a settings pa
 
 Click a workspace and it opens at once. The top bar names it with a soft pulse while the board shows its loading state, then its sessions fill in. If it can't load, a small card under the name says "Couldn't open Northwind." with a **Retry** button.
 
+### The Workspace page
+
+Open **Workspace** in **Places**, after Calendar, to see the workspace you are in. The head shows its tile and name, with tabs below.
+
+- **Projects** holds the name, the folders of the workspace and the way to disconnect it.
+- **Models** holds the providers, the weights and the Lead and chats model.
+
+The page opens on **Projects**. The tab you pick stays in the address, so Back and Forward return to it. **Search or run** finds the page as **Go to Workspace**, and also by **Workspace settings** and **Projects**. The Go menu lists **Workspace** after Calendar. It has no number key.
+
 ## Under the hood
 
 Hover-card fixtures use branded ids and timestamps in `apps/desktop/src/features/workspace/components/SessionHoverCard/index.test.tsx`.
@@ -263,6 +272,8 @@ Hover-card fixtures use branded ids and timestamps in `apps/desktop/src/features
 This part is for contributors and agents who change the feature.
 
 - Workspace details: `WorkspaceDetailsForm` in `shared/components/` saves through `updateWorkspaceDetails` in `store/slices/workspaces/`. The write is `setWorkspaceDetails`, by workspace id, on the `name`, `description` and `audience` columns (m265). The store changes only after the write returned. An older save that answers late is dropped. Test: `apps/desktop/src/store/slices/workspaces/updateWorkspaceDetails.test.ts`.
+- Workspace page: `workspacePage` is the destination (`destinations.ts`, group `daily`, home `column`). The sidebar item `workspace` is the switcher. `workspace` is the studio kind (`{ kind: 'workspace', tab, section }`). `WorkspacePage` (`app/components/WorkspacePage/`) draws a `PaneShell` with `WorkspaceTabs`. `WORKSPACE_TABS` (`workspaceTab.ts`) is the tab list. `WORKSPACE_TAB_BODIES` (`tabBodies.ts`) maps each tab to its body, so a new tab adds one entry to each. `workspaceTabOf` falls back to Projects for an unknown tab. A tab change calls `amendStudio`. Projects renders `WorkspacePageBody` with page `projects`; Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
+
 - Switch mark: `WorkspaceIdentityRow`, the first row of the sidebar, reads `switchingToWorkspaceId` and `workspaceSwitchError` through `useWorkspaceSwitchState`. **Retry** calls `setCurrentWorkspace` with the failed id. `StageBoard` draws its skeleton while a switch is set. The failed line floats in `AnchoredLayer` to the right of the mark, so the rail never cuts it. The mark is busy (`aria-busy`) while the switch loads. The switcher opens to the right through `SHELL_RAIL_POPOVER`. ⌘O sends `goodboy:open-workspace-switcher`. ⌘1 to ⌘9 call `openWorkspace` (`useAppShortcuts/workspaceKeys.test.tsx`).
 
 - Attention count of an open workspace: the window that shows it sends its count to the other windows on `goodboy:attention`.
