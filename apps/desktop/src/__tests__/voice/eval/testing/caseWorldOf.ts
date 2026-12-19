@@ -197,12 +197,14 @@ export const caseWorldOf = ({ fx, evalCase }: Params): CaseWorld => {
       state: { terminalTabs: { [terminalOwnerKey({ owner: tab.owner })]: [tab] } },
     };
   }
-  if (commandId === 'planPart.open') {
+  if (commandId === 'planPart.open' || commandId === 'artifact.runAgain') {
+    const status = commandId === 'artifact.runAgain' ? 'consumed' : 'active';
     const plan: PlanWithCount = aPlan({
       id: brandId<ArtifactId>({ value: 'plan-webhook-retry' }),
       sessionId: fx.s2.id,
       agentId: fx.a2.id,
       title: 'Retry-safe webhook credits',
+      status,
       clusters: PART_TITLES.map((title, index) => ({
         id: `part-${index + 1}`,
         title,
@@ -239,7 +241,12 @@ export const caseWorldOf = ({ fx, evalCase }: Params): CaseWorld => {
       },
     };
   }
-  if (commandId === 'mount.createPullRequest' || commandId === 'mount.putTaskOnBranch') {
+  if (
+    commandId === 'mount.createPullRequest' ||
+    commandId === 'mount.putTaskOnBranch' ||
+    commandId === 'mount.closeKeepFolder' ||
+    commandId === 'mount.rewriteHistory'
+  ) {
     const views = fx.state.sessionMounts?.[fx.s2.id] ?? [];
     const key = worktreeStatusKey({ worktreePath: WORKTREE, baseBranch: 'main' });
     const status = {

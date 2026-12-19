@@ -24,6 +24,7 @@ type Params = {
   readonly cases: ReadonlyArray<EvalCase>;
   readonly modelOf: (params: CaseParams) => EvalModel;
   readonly warm?: WarmCli;
+  readonly folds?: Array<number>;
 };
 
 export const runLoopEval = async ({
@@ -32,6 +33,7 @@ export const runLoopEval = async ({
   cases,
   modelOf,
   warm,
+  folds,
 }: Params): Promise<ReadonlyArray<LoopRow>> => {
   await resetStoryStore();
   await openStorySqlite();
@@ -50,6 +52,7 @@ export const runLoopEval = async ({
       evalCase,
       model: modelOf({ evalCase }),
       ...(warm === undefined ? {} : { warm }),
+      ...(folds === undefined ? {} : { folds }),
     });
     rows.push({ evalCase, observed, grade: gradeLoop({ evalCase, observed, catalog, commands }) });
   }

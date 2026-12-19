@@ -20,7 +20,10 @@ type Params = {
   readonly evalCase: EvalCase;
   readonly model: EvalModel;
   readonly warm?: WarmCli;
+  readonly folds?: Array<number>;
 };
+
+const FOLD_PREFIX = 'You keep a short running summary';
 
 type AnswerResult = {
   readonly text: string;
@@ -50,6 +53,7 @@ export const runLoopCase = async ({
   evalCase,
   model,
   warm,
+  folds,
 }: Params): Promise<LoopObserved> => {
   const roundMs: Array<number> = [];
   const spans: Array<ModelSpan> = [];
@@ -62,6 +66,19 @@ export const runLoopCase = async ({
   const systemPrompts = new Map<string, string>();
   const answerOf = async ({ args }: SummarizeParams): Promise<AnswerResult> => {
     const started = Date.now();
+    if (args.systemPrompt.startsWith(FOLD_PREFIX)) {
+      try {
+        const text = await model({
+          systemPrompt: args.systemPrompt,
+          userMessage: args.userMessage,
+        });
+        folds?.push(Date.now() - started);
+        return { text, error: null };
+      } catch (error) {
+        folds?.push(Date.now() - started);
+        return { text: '', error: String(error) };
+      }
+    }
     promptChars.push(args.systemPrompt.length + args.userMessage.length);
     try {
       const text = await model({

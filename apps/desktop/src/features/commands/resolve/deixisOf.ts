@@ -103,6 +103,11 @@ const KIND_NOUNS: ReadonlySet<string> = new Set([
   'scheda',
   'comment',
   'commento',
+  'reminder',
+  'promemoria',
+  'recordatorio',
+  'rappel',
+  'erinnerung',
 ]);
 
 export const deixisOf = ({ spoken }: Params): Deixis | null => {

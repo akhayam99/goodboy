@@ -15,6 +15,7 @@ const SYSTEM_RULES = [
   'Add "onlyIf":{"step":<n>,"outcome":"ok"|"failed"} to a do call that must run only when do step n ended that way. Steps count from 1 across the whole sentence.',
   'Always add "final":true when the do calls are the whole job. A sentence that names one action is one do call with "final":true: never spend a second round only to say it is done. Leave "final" out only when you must see what the calls did before you answer.',
   'Skip the look tools when the screen block already names what the sentence points at. Look only for a fact you cannot see.',
+  'When the sentence says this or that (this reminder, questo promemoria, quella sessione) and the screen block lists one object of that kind, act on it in this round with {"spoken":"this"}. Do not look for it first.',
   'An object arg is {"handle":"<handle>"} for something a look tool listed, {"spoken":"<their words>"} for what the developer named, or {"from":"stepN"} for the object an earlier do step acted on. Look tools take handles only.',
   'Never write an id, a path or a number you did not hear. A handle lives for this sentence only.',
   'A choice arg is one value from its list. A text arg is the words to use, in the language they were said in.',

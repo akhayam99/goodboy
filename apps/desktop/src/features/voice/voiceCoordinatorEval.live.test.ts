@@ -48,6 +48,7 @@ const MIN_PASS_RATE = 0.95;
 const MAX_WRONG_ACTION_RATE = 0.01;
 const MIN_CORE_RATE = 0.98;
 const LOOP_PREFIX = 'You are the assistant of a developer';
+const FOLD_PREFIX = 'You keep a short running summary';
 const YES: Readonly<Record<string, string>> = { it: 'sì', en: 'yes' };
 
 type TurnParams = {
@@ -99,14 +100,18 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
       );
       const started = Date.now();
       const calls: Array<CliAnswer> = [];
+      const folds: Array<number> = [];
       const rows = await runLoopEval({
         store,
         commands,
         cases,
         warm,
+        folds,
         modelOf: () => async (prompt) => {
           const answer = await askClaudeCli(prompt);
-          calls.push(answer);
+          if (!prompt.systemPrompt.startsWith(FOLD_PREFIX)) {
+            calls.push(answer);
+          }
           return answer.text;
         },
       });
@@ -121,6 +126,7 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
         [
           ...loopReportOf({ rows }),
           `cli calls ${calls.length + warm.calls().length} (one-shot ${calls.length}, warm ${warm.calls().length}, warm not answered ${warm.calls().filter((call) => call.outcome !== 'answered').length}), average wall ${Math.round(sumOf({ pick: (call) => call.ms }) / callCount)} ms, cli ${Math.round(sumOf({ pick: (call) => call.cliMs }) / callCount)} ms, api ${Math.round(sumOf({ pick: (call) => call.apiMs }) / callCount)} ms`,
+          `thread folds ${folds.length} (own line, not in rounds or latency)${folds.length === 0 ? '' : `, p50 ${[...folds].sort((left, right) => left - right)[Math.floor(folds.length / 2)] ?? 0} ms`}`,
           `core ${core.length}, pass ${corePassed} (${percent(corePassed, core.length)}), ${Math.round((Date.now() - started) / 1000)} s`,
         ].join('\n') + '\n',
       );
