@@ -1,4 +1,4 @@
-// @vitest-environment node
+// @vitest-environment happy-dom
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../store/storyHarness')).tauriCoreModuleMock(),
 );
