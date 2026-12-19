@@ -21,11 +21,17 @@ const URL_USERINFO_PATTERN = /([A-Za-z][A-Za-z0-9+.-]{0,31}:\/\/)[^/@\s]+@/g;
 
 const BEARER_PATTERN = /\b(bearer)(\s+)[^\s"',;&]+/gi;
 
-const SECRET_LABEL = String.raw`((?:authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|client[_-]?secret|password|passwd|secret)["']?)`;
+const SECRET_LABELS = String.raw`authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|client[_-]?secret|secret[_-]?(?:access[_-]?)?key|password|passwd|\bpwd|secret`;
+
+const SECRET_LABEL = String.raw`((?:${SECRET_LABELS})\\?["']?)`;
 
 const AUTH_SCHEME = String.raw`(?:bearer|basic|digest|token|jwt|apikey|negotiate|dpop)\s+`;
 
-const SECRET_VALUE = String.raw`("[^"\n]*"|'[^'\n]*'|[^\s"',;&]+)`;
+const QUOTED_VALUE = String.raw`(\\"(?:[^"\\\n]|\\[^"\n])*\\"|\\"[^\s"',;&\\]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')`;
+
+const SECRET_VALUE = String.raw`(\[redacted\]|\\"(?:[^"\\\n]|\\[^"\n])*\\"|\\"[^\s"',;&\\]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^\s"',;&\[{][^\s"',;&]*)`;
+
+const NESTED_OPENER = String.raw`(\[\s*|\{\s*"(?:\\.|[^"\\\n])*"\s*:\s*)`;
 
 const LABELLED_SECRET_PATTERN = new RegExp(
   String.raw`${SECRET_LABEL}(?:(\s*[:=]\s*)|(\s+))(?:${AUTH_SCHEME})?${SECRET_VALUE}`,
@@ -33,7 +39,12 @@ const LABELLED_SECRET_PATTERN = new RegExp(
 );
 
 const TOKEN_LABEL_PATTERN = new RegExp(
-  String.raw`((?:token|bearer)["']?)(\s*[:=]\s*)(?:(?:bearer|basic|token)\s+)?${SECRET_VALUE}`,
+  String.raw`((?:token|bearer)\\?["']?)(\s*[:=]\s*)(?:(?:bearer|basic|token)\s+)?${SECRET_VALUE}`,
+  'gi',
+);
+
+const NESTED_PATTERN = new RegExp(
+  String.raw`((?:${SECRET_LABELS}|token|bearer)\\?["']?\s*[:=]\s*)${NESTED_OPENER}${QUOTED_VALUE}`,
   'gi',
 );
 
@@ -71,5 +82,9 @@ export const redactSecrets = ({ text }: { readonly text: string }): string => {
     .replace(
       TOKEN_LABEL_PATTERN,
       (_match, label: string, separator: string) => `${label}${separator}${REDACTED}`,
+    )
+    .replace(
+      NESTED_PATTERN,
+      (_match, label: string, opener: string) => `${label}${opener}${REDACTED}`,
     );
 };

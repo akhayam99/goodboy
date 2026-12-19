@@ -35,9 +35,13 @@ const URL_USERINFO_PATTERN: &str = r"([A-Za-z][A-Za-z0-9+.\-]*://)[^/@\s]+@";
 
 const BEARER_PATTERN: &str = r#"(?i)\b(bearer)(\s+)[^\s"',;&]+"#;
 
-const LABELLED_PATTERN: &str = r#"(?i)((?:authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|client[_-]?secret|password|passwd|secret)["']?)(?:(\s*[:=]\s*)|(\s+))(?:(?:bearer|basic|digest|token|jwt|apikey|negotiate|dpop)\s+)?("[^"\n]*"|'[^'\n]*'|[^\s"',;&]+)"#;
+const SECRET_LABELS: &str = r"authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|client[_-]?secret|secret[_-]?(?:access[_-]?)?key|password|passwd|\bpwd|secret";
 
-const TOKEN_LABEL_PATTERN: &str = r#"(?i)((?:token|bearer)["']?)(\s*[:=]\s*)(?:(?:bearer|basic|token)\s+)?("[^"\n]*"|'[^'\n]*'|[^\s"',;&]+)"#;
+const QUOTED_VALUE: &str = r#"\\"(?:[^"\\\n]|\\[^"\n])*\\"|\\"[^\s"',;&\\]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'"#;
+
+const SECRET_VALUE: &str = r#"\\"(?:[^"\\\n]|\\[^"\n])*\\"|\\"[^\s"',;&\\]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^\s"',;&\[{][^\s"',;&]*"#;
+
+const NESTED_OPENER: &str = r#"\[\s*|\{\s*"(?:\\.|[^"\\\n])*"\s*:\s*"#;
 
 const MIN_LOOSE_VALUE: usize = 6;
 
@@ -45,7 +49,7 @@ const HOME_PATH_PATTERN: &str = r"(?:/Users|/home)/[^/\s:]+";
 
 const HOME_MASK: &str = "~";
 
-fn compiled(source: &'static str) -> Regex {
+fn compiled(source: &str) -> Regex {
     Regex::new(source).expect("redaction pattern compiles")
 }
 
@@ -76,12 +80,29 @@ fn bearer() -> &'static Regex {
 
 fn labelled() -> &'static Regex {
     static LABELLED: OnceLock<Regex> = OnceLock::new();
-    LABELLED.get_or_init(|| compiled(LABELLED_PATTERN))
+    LABELLED.get_or_init(|| {
+        compiled(&format!(
+            r#"(?i)((?:{SECRET_LABELS})\\?["']?)(?:(\s*[:=]\s*)|(\s+))(?:(?:bearer|basic|digest|token|jwt|apikey|negotiate|dpop)\s+)?({SECRET_VALUE})"#
+        ))
+    })
 }
 
 fn token_label() -> &'static Regex {
     static TOKEN: OnceLock<Regex> = OnceLock::new();
-    TOKEN.get_or_init(|| compiled(TOKEN_LABEL_PATTERN))
+    TOKEN.get_or_init(|| {
+        compiled(&format!(
+            r#"(?i)((?:token|bearer)\\?["']?)(\s*[:=]\s*)(?:(?:bearer|basic|token)\s+)?({SECRET_VALUE})"#
+        ))
+    })
+}
+
+fn nested() -> &'static Regex {
+    static NESTED: OnceLock<Regex> = OnceLock::new();
+    NESTED.get_or_init(|| {
+        compiled(&format!(
+            r#"(?i)((?:{SECRET_LABELS}|token|bearer)\\?["']?\s*[:=]\s*)({NESTED_OPENER})({QUOTED_VALUE})"#
+        ))
+    })
 }
 
 fn home_path() -> &'static Regex {
@@ -111,8 +132,9 @@ pub(crate) fn redact_text(raw: &str) -> String {
         }
         format!("{label}{}{MASK}", &caps[3])
     });
-    token_label()
-        .replace_all(&without_labelled, "${1}${2}***")
+    let without_token = token_label().replace_all(&without_labelled, "${1}${2}***");
+    nested()
+        .replace_all(&without_token, "${1}${2}***")
         .into_owned()
 }
 

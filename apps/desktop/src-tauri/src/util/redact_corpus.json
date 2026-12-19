@@ -224,6 +224,36 @@
       "input": "{'password': 'hunter2hunter2', 'team': 'northwind'}",
       "leaks": ["hunter2hunter2"],
       "keeps": ["northwind"]
+    },
+    {
+      "name": "escaped json password",
+      "input": "{\\\"password\\\":\\\"hunter2hunter2\\\",\\\"team\\\":\\\"northwind\\\"}",
+      "leaks": ["hunter2hunter2"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "escaped quote inside value",
+      "input": "{\"password\":\"ab\\\"cdefgh-tail\",\"team\":\"northwind\"}",
+      "leaks": ["cdefgh-tail"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "password in array",
+      "input": "{\"password\":[\"hunter2hunter2\"],\"team\":\"northwind\"}",
+      "leaks": ["hunter2hunter2"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "token in nested object",
+      "input": "{\"token\":{\"value\":\"abcdef123456\"},\"team\":\"northwind\"}",
+      "leaks": ["abcdef123456"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "secret key labels",
+      "input": "{\"secret_key\":\"plainsecret-abcdef1234\",\"SecretAccessKey\":\"plainaccess-abcdef5678\",\"pwd\":\"hunter2hunter2\",\"team\":\"northwind\"}",
+      "leaks": ["plainsecret-abcdef1234", "plainaccess-abcdef5678", "hunter2hunter2"],
+      "keeps": ["northwind"]
     }
   ]
 }
