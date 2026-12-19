@@ -30,10 +30,11 @@ describe('resolveChangelogScreenOverlay', () => {
     });
   });
 
-  it('opens Lead and workflows for both workflow screens', () => {
+  it('opens the Workflows tab for both workflow screens', () => {
     const place = {
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'workflows' },
+      kind: 'workspace',
+      tab: 'workflows',
+      section: null,
     };
 
     expect(resolveChangelogScreenOverlay({ screen: 'workflows' })).toEqual(place);

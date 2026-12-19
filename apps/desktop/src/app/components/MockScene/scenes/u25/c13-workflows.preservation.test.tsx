@@ -51,11 +51,11 @@ const renderWorkflows = async (): Promise<void> => {
 const grid = (): HTMLElement => screen.getByRole('list', { name: 'Workflows' });
 
 describe('Workflows rows stay reachable from the Workflows grid', () => {
-  it('keeps the Run defaults and Saved steps tabs in the switch', async () => {
+  it('keeps the Saved steps band on the page and drops the Run defaults tab', async () => {
     await renderWorkflows();
 
-    screen.getByRole('tab', { name: 'Run defaults' });
-    screen.getByRole('tab', { name: /Saved steps/ });
+    screen.getByRole('button', { name: 'Open saved steps' });
+    expect(screen.queryByRole('tab', { name: 'Run defaults' })).toBeNull();
   });
 
   it('keeps Edited and the step count on the row, with no Built in mark or role names', async () => {
