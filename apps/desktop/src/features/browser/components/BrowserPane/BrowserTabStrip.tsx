@@ -6,6 +6,7 @@ import { ObjectMenuArea } from '../../../actions/ObjectMenuArea';
 import { useBrowserPage } from '../../hooks/useBrowserPage';
 import { tabListCountOf } from '../../tabListCountOf';
 import type { BrowserPaneModel } from '../../types';
+import { ALL_TABS_BUTTON_PX } from './allTabsButtonPx';
 import { BrowserAllTabsButton } from './BrowserAllTabsButton';
 import { BrowserTabChip } from './BrowserTabChip';
 import { BrowserTabOverflow } from './BrowserTabOverflow';
@@ -84,7 +85,8 @@ export const BrowserTabStrip = ({ model, scope, placement }: Props) => {
     hasShownTab,
     reservedPx:
       (model.shown === null ? 0 : NEW_TAB_PX) +
-      (pinCount > 0 && sessionTabs.length > 0 ? SEPARATOR_PX : 0),
+      (pinCount > 0 && sessionTabs.length > 0 ? SEPARATOR_PX : 0) +
+      (count.hasOthers ? ALL_TABS_BUTTON_PX : 0),
   });
   const shownTabs = visibleOf({ tabs: sessionTabs, visibleCount: fit.visibleCount });
   const shownIds = new Set(shownTabs.map((item) => item.tab.id));

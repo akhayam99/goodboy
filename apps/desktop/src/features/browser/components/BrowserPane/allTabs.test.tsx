@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import {
@@ -12,6 +13,7 @@ import {
 } from '../../../../store/storyHarness';
 import type { BrowserTab } from '../../../../store/slices/browser/types';
 import { ToastProvider } from '../../../../shared/components/Toast';
+import { ALL_TABS_BUTTON_PX } from './allTabsButtonPx';
 import { BrowserPane } from './index';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -98,7 +100,42 @@ beforeEach(async () => {
   });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+type StripWidthParams = {
+  readonly stripWidth: number;
+};
+
+type ObserverCallback = (
+  entries: ReadonlyArray<{ readonly target: Element; readonly contentRect: { width: number } }>,
+) => void;
+
+const stubStripWidth = ({ stripWidth }: StripWidthParams) => {
+  class StubObserver {
+    private readonly callback: ObserverCallback;
+
+    constructor(callback: ObserverCallback) {
+      this.callback = callback;
+    }
+
+    observe(target: Element) {
+      const width = target.hasAttribute('data-browser-strip') ? stripWidth : 2600;
+      this.callback([{ target, contentRect: { width } }]);
+    }
+
+    unobserve() {
+      return undefined;
+    }
+
+    disconnect() {
+      return undefined;
+    }
+  }
+  vi.stubGlobal('ResizeObserver', StubObserver);
+};
 
 const renderPane = async (): Promise<void> => {
   render(
@@ -213,5 +250,55 @@ describe('all tabs from the count button', () => {
     expect(screen.getByRole<HTMLInputElement>('combobox').value).toBe('payouts');
     expect(namesIn({ list })).toContain('Payouts');
     expect(store.getState().browserTabListAsks[HERE_ID]).toBeUndefined();
+  });
+});
+
+describe('the strip makes room for the count button', () => {
+  const OWN_TABS_PX = 2 * 122 + 28 + 30;
+
+  it('keeps every own tab when the count button fits beside them', async () => {
+    stubStripWidth({ stripWidth: OWN_TABS_PX + ALL_TABS_BUTTON_PX });
+
+    await renderPane();
+
+    expect(document.querySelectorAll('[data-browser-tab]')).toHaveLength(2);
+  });
+
+  it('drops the last tab one pixel short, so the count button is never clipped', async () => {
+    stubStripWidth({ stripWidth: OWN_TABS_PX + ALL_TABS_BUTTON_PX - 1 });
+
+    await renderPane();
+
+    expect(document.querySelectorAll('[data-browser-tab]')).toHaveLength(1);
+    screen.getByRole('button', { name: 'All tabs, 3' });
+  });
+});
+
+describe('all tabs on a pane with no tab', () => {
+  it('opens the list at once, with the field focused after the button took the focus', async () => {
+    stored = [PAYOUTS];
+    store.setState({
+      browserSessionTabs: { [HERE_ID]: [], [OTHER_ID]: [PAYOUTS] },
+      browserActiveTab: { [HERE_ID]: null, [OTHER_ID]: PAYOUTS.id },
+    });
+    await renderPane();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'All tabs, 1' }));
+
+    const list = await screen.findByRole('listbox', { name: 'Suggestions' });
+    expect(namesIn({ list })).toEqual(['Payouts']);
+    expect(document.activeElement).toBe(screen.getByRole('combobox'));
+  });
+
+  it('opens the list from the command while a new tab draft is open', async () => {
+    await renderPane();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'New tab' }));
+
+    await user.click(await screen.findByRole('button', { name: 'All tabs, 3' }));
+
+    await screen.findByRole('listbox', { name: 'Suggestions' });
+    expect(document.activeElement).toBe(screen.getByRole('combobox'));
   });
 });

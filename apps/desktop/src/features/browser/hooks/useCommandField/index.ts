@@ -105,6 +105,7 @@ export const useCommandField = ({ model }: Params): CommandField => {
     setScopeChoice(null);
     setDraft(ask.words.trim() === '' ? null : ask.words);
     setHighlight(0);
+    fieldRef.current?.focus({ preventScroll: true });
   }, [ask, sessionId]);
 
   useEffect(() => {
