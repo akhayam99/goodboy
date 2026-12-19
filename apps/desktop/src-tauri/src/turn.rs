@@ -398,6 +398,7 @@ struct LeasedRun<'a> {
     run_id: &'a str,
     kind: crate::query_bridge::TurnKind,
     scope: crate::query_bridge::TurnScope,
+    role: Option<String>,
 }
 
 fn spawn_leased_child(
@@ -410,6 +411,7 @@ fn spawn_leased_child(
         run_id,
         kind,
         scope,
+        role,
     }: LeasedRun<'_>,
     on_exit: impl Fn(&str) + Send + Clone + 'static,
 ) -> Result<SpawnedTurn, TurnError> {
@@ -442,6 +444,7 @@ fn spawn_leased_child(
     let (child, turn) = crate::query_bridge::spawn_turn(crate::query_bridge::SpawnTurnParams {
         kind,
         scope,
+        role,
         spawn: || spawn_command(command, stdin),
     })?;
     Ok((child, guards, turn))
@@ -578,6 +581,7 @@ fn spawn_one<E: TurnEmitter>(
                         workspace_id: args.workspace_id.map(str::to_string),
                         session_id: args.session_id.map(str::to_string),
                     },
+                    role: args.confined_role.map(str::to_string),
                 },
                 move |path: &str| {
                     if let Some(holder) = &event_holder {
@@ -1219,6 +1223,7 @@ mod tests {
                     workspace_id: Some("ws-acme".to_string()),
                     session_id: Some("session-acme".to_string()),
                 },
+                role: None,
             },
             |_| {},
         );

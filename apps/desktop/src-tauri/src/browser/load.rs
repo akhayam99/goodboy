@@ -53,6 +53,8 @@ pub(crate) fn report_load<R: Runtime>(
 ) {
     let registry = app.state::<BrowserRegistry>();
     remember_load(&registry, tab_id, url);
+    registry.end_lend_off_origin(tab_id, url);
+    super::lend::announce_ends(app);
     if phase == LoadPhase::Started {
         registry.mark_navigated(tab_id);
         registry.set_passkey_blocked(tab_id, false);

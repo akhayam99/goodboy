@@ -285,6 +285,9 @@ pub async fn dispatch(
         &request.workspace_id,
         &request.session_id,
     )?;
+    if request.provider == "browser" {
+        return super::browser::dispatch(app, request, peer).await;
+    }
     if request.provider == "project" {
         return super::project::materialize(app, request).await;
     }

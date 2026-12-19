@@ -68,6 +68,7 @@ fn close_webviews<R: Runtime>(app: &AppHandle<R>, ids: &[String], _gate: &Gate<'
         }
         announce(app, &registry.facts(id).unwrap_or(facts));
     }
+    super::lend::announce_ends(app);
 }
 
 pub(crate) fn close_for_switch<R: Runtime>(
@@ -76,7 +77,7 @@ pub(crate) fn close_for_switch<R: Runtime>(
     _gate: &Gate<'_>,
 ) -> Result<(), MessageError> {
     let registry = app.state::<BrowserRegistry>();
-    close_switched(
+    let closed = close_switched(
         &registry,
         ids,
         |id| {
@@ -93,7 +94,9 @@ pub(crate) fn close_for_switch<R: Runtime>(
             }
         },
         |facts| announce(app, facts),
-    )
+    );
+    super::lend::announce_ends(app);
+    closed
 }
 
 pub(crate) fn close_switched(
