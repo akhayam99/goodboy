@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import type { WorkspaceTab } from '../../workspaceTab';
+import type { WorkspaceTab } from '../../../features/workspace/workspaceTab';
 import { ModelsTab } from './ModelsTab';
 import { ProjectsTab } from './ProjectsTab';
 import type { WorkspaceTabProps } from './tabProps';

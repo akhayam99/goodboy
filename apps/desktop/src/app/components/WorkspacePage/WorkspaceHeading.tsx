@@ -1,5 +1,5 @@
 import type { Workspace } from '@goodboy/types';
-import { WorkspaceTile } from '../WorkspaceSwitcher/WorkspaceTile';
+import { WorkspaceTile } from '../../../features/workspace/components/WorkspaceSwitcher/WorkspaceTile';
 
 type Props = {
   readonly workspace: Workspace;

@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
 import type { Workspace } from '@goodboy/types';
 import { PaneShell } from '@goodboy/ui';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
-import { StudioShell } from '../../../../shared/components/StudioShell';
-import { NAMES } from '../../../../shared/utils/names';
-import { useAppStore } from '../../../../store';
-import { PageGuideButton } from '../../../help/PageGuideButton';
-import { workspaceTabOf, type WorkspaceTab } from '../../workspaceTab';
+import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
+import { StudioShell } from '../../../shared/components/StudioShell';
+import { WORKSPACE_PAGE_NAME } from '../../../shared/navigation/workspacePageName';
+import { useAppStore } from '../../../store';
+import { PageGuideButton } from '../../../features/help/PageGuideButton';
+import { workspaceTabOf, type WorkspaceTab } from '../../../features/workspace/workspaceTab';
 import { WORKSPACE_TAB_BODIES } from './tabBodies';
 import { WorkspaceHeading } from './WorkspaceHeading';
 import { WorkspaceTabs } from './WorkspaceTabs';
@@ -31,7 +31,7 @@ export const WorkspacePage = ({ workspace, tab, section, onClose }: Props) => {
     <StudioShell
       icon={CONCEPT_ICONS.workspace}
       tone={CONCEPT_TONE.workspace}
-      title={NAMES.workspace}
+      title={WORKSPACE_PAGE_NAME}
       onClose={onClose}
     >
       {(requestClose) => (

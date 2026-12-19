@@ -163,7 +163,7 @@ const STUDIO_ROOTS: Readonly<Record<StudioKind, ReadonlyArray<string>>> = {
   connections: ['features/connections/components/ConnectionsIndex/index.tsx'],
   calendar: ['features/calendar/components/CalendarPage/index.tsx'],
   voice: ['features/voice/components/VoicePage/index.tsx'],
-  workspace: ['features/workspace/components/WorkspacePage/index.tsx'],
+  workspace: ['app/components/WorkspacePage/index.tsx'],
   yourList: ['features/capture/components/YourListPage/index.tsx'],
   calendarMeeting: [
     'features/meetings/components/MeetingsPage.tsx',

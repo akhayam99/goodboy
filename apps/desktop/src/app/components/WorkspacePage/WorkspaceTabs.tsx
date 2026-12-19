@@ -1,5 +1,5 @@
 import { PageTabs } from '@goodboy/ui';
-import { WORKSPACE_TABS, type WorkspaceTab } from '../../workspaceTab';
+import { WORKSPACE_TABS, type WorkspaceTab } from '../../../features/workspace/workspaceTab';
 
 type Props = {
   readonly value: WorkspaceTab;

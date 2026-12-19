@@ -1,16 +1,23 @@
 // @vitest-environment happy-dom
 
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn(() => new Promise<never>(() => undefined)),
-}));
-vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../../../shared/lib/db', async () =>
+  (await import('../../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
+  openStorySqlite,
   resetStoryStore,
+  stubStoryInvoke,
 } from '../../../../../../store/storyHarness';
 import { MOCK_SCENES } from '../../../registry';
 import { WORKSPACE_PAGE_SCENES } from './place';
@@ -23,6 +30,17 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  await openStorySqlite();
+  stubStoryInvoke({
+    folder_git_probe: ({ path }: { readonly path: string }) => ({
+      path,
+      state: 'none',
+      rootPath: null,
+      branch: null,
+      commitCount: 0,
+      remoteUrl: null,
+    }),
+  });
 });
 
 afterEach(() => {

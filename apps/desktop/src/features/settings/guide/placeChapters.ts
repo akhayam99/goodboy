@@ -1,3 +1,4 @@
+import { WORKSPACE_PAGE_NAME } from '../../../shared/navigation/workspacePageName';
 import { WORKFLOWS_PAGE_SECTION } from '../workflowsPage';
 import type { GuideChapter } from './guideChapters';
 import { placeMeaning } from '../../../shared/navigation/placeMeaning';
@@ -145,6 +146,25 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
     ],
     links: [],
+  },
+  {
+    id: 'workspace-page',
+    group: 'places',
+    place: 'workspacePage',
+    title: WORKSPACE_PAGE_NAME,
+    lead: placeMeaning({ id: 'workspacePage' }),
+    points: [
+      {
+        term: 'Tabs',
+        desc: 'Projects and Models. The tab stays in the address, so Back returns to it.',
+      },
+    ],
+    links: [
+      {
+        label: 'Open Workspace',
+        target: { kind: 'studio', studio: { kind: 'workspace', tab: null, section: null } },
+      },
+    ],
   },
   {
     id: 'voice',

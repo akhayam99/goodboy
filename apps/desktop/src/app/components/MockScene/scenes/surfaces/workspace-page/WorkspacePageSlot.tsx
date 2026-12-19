@@ -1,4 +1,4 @@
-import { WorkspacePage } from '../../../../../../features/workspace/components/WorkspacePage';
+import { WorkspacePage } from '../../../../WorkspacePage';
 import { useAppStore } from '../../../../../../store';
 import { SETTINGS_WORKSPACE } from '../../audit/settingsSeed';
 

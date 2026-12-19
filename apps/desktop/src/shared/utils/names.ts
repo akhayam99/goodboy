@@ -312,7 +312,6 @@ export const NAMES = {
   rebaseOn: 'Rebase on',
   rebaseOnThem: 'Rebase on their commits',
   newWorkspace: 'New workspace',
-  workspace: 'Workspace',
   resumeSetup: 'Resume setup',
   role: {
     scout: 'Scout',

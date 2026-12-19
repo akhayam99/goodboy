@@ -1,4 +1,4 @@
-import { WorkspacePageBody } from '../../../settings/components/SettingsStudio/WorkspacePageBody';
+import { WorkspacePageBody } from '../../../features/settings/components/SettingsStudio/WorkspacePageBody';
 import type { WorkspaceTabProps } from './tabProps';
 
 export const ProjectsTab = ({ workspaceId, section, requestClose }: WorkspaceTabProps) => (

@@ -40,7 +40,7 @@ const CalendarStudio = lazyNamed({
   pick: ({ CalendarStudio }) => CalendarStudio,
 });
 const WorkspacePage = lazyNamed({
-  load: () => import('../../../features/workspace/components/WorkspacePage'),
+  load: () => import('../WorkspacePage'),
   pick: ({ WorkspacePage }) => WorkspacePage,
 });
 const VoiceStudio = lazyNamed({

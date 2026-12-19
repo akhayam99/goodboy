@@ -25,7 +25,7 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
       'features/meetings/components/MeetingPage.tsx',
     ],
   },
-  { page: 'workspace', files: ['features/workspace/components/WorkspacePage/index.tsx'] },
+  { page: 'workspace', files: ['app/components/WorkspacePage/index.tsx'] },
   { page: 'chat', files: ['features/workspace-chat/components/ChatRoom/ChatHeader.tsx'] },
   { page: 'workflows', files: ['features/workflows/components/WorkflowsPanel/index.tsx'] },
   {

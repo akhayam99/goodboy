@@ -1,22 +1,22 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
-vi.mock('../../../providers/providers', async () =>
-  (await import('../../../../store/storyHarness')).providersModuleMock(),
+vi.mock('../../../features/providers/providers', async () =>
+  (await import('../../../store/storyHarness')).providersModuleMock(),
 );
-vi.mock('../../../providers/routing', async () =>
-  (await import('../../../../store/storyHarness')).routingModuleMock(),
+vi.mock('../../../features/providers/routing', async () =>
+  (await import('../../../store/storyHarness')).routingModuleMock(),
 );
-vi.mock('../../../../shared/lib/repo', async () =>
-  (await import('../../../../store/storyHarness')).repoModuleMock(),
+vi.mock('../../../shared/lib/repo', async () =>
+  (await import('../../../store/storyHarness')).repoModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,7 +30,7 @@ import {
   openStorySqlite,
   resetStoryStore,
   type StoryStore,
-} from '../../../../store/storyHarness';
+} from '../../../store/storyHarness';
 import { WorkspacePage } from './index';
 
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
@@ -126,10 +126,9 @@ describe('the Workspace page', () => {
   });
 
   it('falls back to Projects for a tab it does not know', async () => {
-    useAppStore.getState().navigate({
-      studio: { kind: 'workspace', tab: 'rules' as never, section: null },
-    });
-    render(<Harness />);
+    render(
+      <WorkspacePage workspace={workspace} tab="rules" section={null} onClose={() => undefined} />,
+    );
 
     expect(await screen.findByRole('textbox', { name: 'Workspace name' }, WAIT)).toBeDefined();
   });
