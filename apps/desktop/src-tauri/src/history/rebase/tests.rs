@@ -85,7 +85,7 @@ fn a_rebase_plan_keeps_the_fetch_failure_when_the_origin_cannot_be_reached() {
     let error = rebase_plan(&b.root, Some("stack-base"), true).unwrap_err();
     let message = error.to_string();
     assert!(
-        message.contains("could not be fetched from origin"),
+        message.contains("fetching it from origin failed"),
         "{message}"
     );
     assert!(

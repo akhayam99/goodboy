@@ -1,6 +1,6 @@
 import type { ProviderId } from '@goodboy/types';
 
-export const READ_ONLY_UNENFORCED_PROVIDERS = [
+export const AUTO_UNCONFINED_PROVIDERS = [
   'opencode',
   'openrouter',
   'moonshot',
@@ -25,4 +25,4 @@ export const isAutoGitConfined = ({ provider }: ProviderParams): boolean =>
   AUTO_GIT_CONFINED_PROVIDERS.some((candidate) => candidate === provider);
 
 export const isReadOnlyEnforced = ({ provider }: ProviderParams): boolean =>
-  !READ_ONLY_UNENFORCED_PROVIDERS.some((candidate) => candidate === provider);
+  !AUTO_UNCONFINED_PROVIDERS.some((candidate) => candidate === provider);

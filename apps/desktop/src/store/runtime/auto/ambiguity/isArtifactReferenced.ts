@@ -15,7 +15,7 @@ type TokensParams = {
   readonly text: string;
 };
 
-const tokensOf = ({ text }: TokensParams): ReadonlyArray<string> => text.match(TOKEN) ?? [];
+const artifactWordsOf = ({ text }: TokensParams): ReadonlyArray<string> => text.match(TOKEN) ?? [];
 
 type KindParams = {
   readonly words: ReadonlyArray<string>;
@@ -23,7 +23,7 @@ type KindParams = {
 };
 
 const isKindNamed = ({ words, kind }: KindParams): boolean => {
-  const wanted = tokensOf({ text: kind.toLowerCase() });
+  const wanted = artifactWordsOf({ text: kind.toLowerCase() });
   if (wanted.length === 0) {
     return false;
   }
@@ -50,7 +50,7 @@ export const isArtifactReferenced = ({ text, artifacts }: IsArtifactReferencedPa
   if (ARTIFACT_NOUNS.test(lowered)) {
     return true;
   }
-  const words = tokensOf({ text: lowered });
+  const words = artifactWordsOf({ text: lowered });
   return artifacts.some(
     (artifact) =>
       lowered.includes(artifact.artifactId.toLowerCase()) ||
