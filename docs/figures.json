@@ -1,7 +1,7 @@
 {
   "features/agents-composer-menu": {
     "version": "0.57.0",
-    "recipe": "--scene 'features-composer-menu&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'features-composer-menu&brand=1' --window 1280x960 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/agents-transcript": {
     "version": "0.58.0",
@@ -9,11 +9,11 @@
   },
   "features/agents-what-received": {
     "version": "0.40.1",
-    "recipe": "--scene 'brand-slack&brand=1' --clip 182,160,912,308 --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'brand-slack&brand=1' --clip 380,100,744,356 --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/agents-workspace-chat": {
     "version": "0.40.1",
-    "recipe": "--scene 'chat-room&chat=changes&brand=1' --window 1500x900 --scale 2 --frozen-at 2026-11-05T16:00:00 --wait 30000"
+    "recipe": "--scene 'chat-room&brand=1' --window 1500x900 --scale 2 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/artifact-compare": {
     "version": "0.40.1",
@@ -25,19 +25,19 @@
   },
   "features/artifact-list": {
     "version": "0.40.1",
-    "recipe": "--scene 'u36-c19-artifacts-by-branch&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'u36-c19-artifacts-by-branch&brand=1' --window 1280x800 --clip 238,4,915,600 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/artifact-report": {
     "version": "0.40.1",
-    "recipe": "--scene 'artifact-report&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'u37-artifact-report-scrolled&brand=1' --scroll '[data-testid=\"artifact-shell\"]' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/artifact-scouts": {
     "version": "0.40.1",
-    "recipe": "--scene 'artifact-generating&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'artifact-states&brand=1' --click 'RunningRunning. 1 of 2 scouts done' --window 1280x800 --clip 240,44,1020,260 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/board-card": {
     "version": "0.40.1",
-    "recipe": "--scene 'board-shell&brand=1' --clip 660,110,596,226 --window 1920x700 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'board-shell&brand=1' --clip 604,165,626,268 --window 1920x700 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/board-stage": {
     "version": "0.40.1",
@@ -45,7 +45,7 @@
   },
   "features/context-decisions": {
     "version": "0.40.1",
-    "recipe": "--scene 'context-drawer&brand=1' --clip 346,140,984,736 --window 1680x890 --frozen-at 2026-11-05T16:00:00 --wait 12000"
+    "recipe": "--scene 'context-drawer&brand=1' --clip 460,128,984,710 --window 1680x890 --frozen-at 2026-11-05T16:00:00 --wait 12000"
   },
   "features/context-drawer": {
     "version": "0.40.1",
@@ -53,7 +53,7 @@
   },
   "features/context-summary": {
     "version": "0.40.1",
-    "recipe": "--scene 'r4-context-summary&brand=1' --clip 146,205,984,298 --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'r4-context-summary&brand=1' --clip 260,138,984,298 --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/history-backups": {
     "version": "0.40.1",
@@ -93,15 +93,15 @@
   },
   "features/inbox-sentry": {
     "version": "0.40.1",
-    "recipe": "--scene 'inbox-source&source=all&brand=1' --window 1600x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'inbox-source&source=sentry&brand=1' --window 1600x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/inbox-slack-permissions": {
     "version": "0.40.1",
-    "recipe": "--scene 'slack-permissions&brand=1' --clip 180,548,986,532 --window 1280x1100 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'slack-permissions&brand=1' --clip 260,562,984,590 --window 1280x1340 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/inbox-slack-reply": {
     "version": "0.40.1",
-    "recipe": "--scene 'brand-slack&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'brand-slack&brand=1' --window 1280x960 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/keyboard-shortcuts": {
     "version": "0.58.0",
@@ -117,15 +117,15 @@
   },
   "features/providers-codex-reset": {
     "version": "0.40.1",
-    "recipe": "--scene 'brand-codex&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'brand-codex&brand=1' --window 1280x880 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/providers-impact-overview": {
     "version": "0.40.1",
-    "recipe": "--scene 'features-impact-overview&brand=1' --window 1280x700 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'features-impact-overview&brand=1' --window 1280x700 --clip 240,48,1000,452 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/providers-limits-chip": {
     "version": "0.58.0",
-    "recipe": "--scene 'u86-topbar-providers&brand=1' --click Providers --window 1280x560 --clip 860,0,410,500 --frozen-at 2026-11-05T16:00:00 --wait 15000 --wait 30000"
+    "recipe": "--scene 'u86-topbar-providers&brand=1' --click Providers --window 1280x560 --clip 804,0,470,496 --frozen-at 2026-11-05T16:00:00 --wait 15000"
   },
   "features/providers-model-picker": {
     "version": "0.58.0",
@@ -133,11 +133,11 @@
   },
   "features/providers-monthly-cap": {
     "version": "0.40.1",
-    "recipe": "--scene 'impact-scopes&v=full&scope=Spend&brand=1' --click Claude --window 1280x760 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'impact-scopes&v=full&scope=Spend&brand=1' --click Claude --window 1280x880 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/review-comment-states": {
     "version": "0.40.1",
-    "recipe": "--scene 'comments-groups&brand=1' --window 1280x900 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'comments-groups&brand=1' --selector 'nav[aria-label=\"Review\"]' --pad 20 --window 1280x1300 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/review-diff": {
     "version": "0.40.1",
@@ -149,11 +149,11 @@
   },
   "features/review-push-confirm": {
     "version": "0.40.1",
-    "recipe": "--scene 'header-branch-push-confirm&brand=1' --window 1280x420 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'header-branch-push-confirm&brand=1' --window 1280x520 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/review-resolve": {
     "version": "0.40.1",
-    "recipe": "--scene 'resolve&brand=1' --window 1100x915 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'resolve&brand=1' --window 1100x1040 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/review-write": {
     "version": "0.40.1",
@@ -177,7 +177,7 @@
   },
   "features/security-backup-notice": {
     "version": "0.40.1",
-    "recipe": "--scene 'changelog&brand=1' --click 0.40.0 --clip 362,74,906,184 --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 10000"
+    "recipe": "--scene 'changelog&brand=1' --click 0.40.0 --clip 535,76,730,230 --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 10000"
   },
   "features/security-changelog-update": {
     "version": "0.40.1",
@@ -189,7 +189,7 @@
   },
   "features/security-findings": {
     "version": "0.40.1",
-    "recipe": "--scene 'brand-security-findings&brand=1' --window 1280x420 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'brand-security-findings&brand=1' --window 1280x680 --clip 500,398,760,250 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/security-newer-data": {
     "version": "0.40.1",
@@ -197,7 +197,7 @@
   },
   "features/security-updates": {
     "version": "0.40.1",
-    "recipe": "--scene 'update-card&brand=1' --window 1280x800 --clip 0,590,380,210 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'update-card&brand=1' --window 1280x800 --clip 0,620,540,180 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/setup-about-you": {
     "version": "0.40.1",
@@ -221,7 +221,7 @@
   },
   "features/setup-permissions": {
     "version": "0.40.1",
-    "recipe": "--scene 'settings-providers&provider=codex&brand=1' --click 'What works with' --hover nav --clip 180,749,986,276 --window 1280x1100 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'settings-providers&provider=codex&brand=1' --click Permissions --window 1280x1200 --clip 260,846,984,266 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/setup-provider-page": {
     "version": "0.58.0",
@@ -237,7 +237,7 @@
   },
   "features/storage-worktrees": {
     "version": "0.40.1",
-    "recipe": "--scene 'settings-app&section=storage&brand=1' --window 1280x800 --clip 330,48,941,467 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'settings-app&section=storage&brand=1' --window 1280x900 --clip 500,488,760,376 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/support-report-bug": {
     "version": "0.58.0",
@@ -253,23 +253,23 @@
   },
   "features/workflow-question-agent": {
     "version": "0.40.1",
-    "recipe": "--scene 'story-direction&brand=1' --click 'Let an agent decide' --window 1500x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'story-direction&brand=1' --click 'Let an agent decide' --window 1500x800 --wait 15000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workflow-studio-steps": {
     "version": "0.40.1",
-    "recipe": "--scene 'workflow-studio&shell=1&brand=1' --click 'Saved steps' --scroll '[data-studio-overlay]' --window 1500x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'workflow-studio&shell=1&brand=1' --click 'Saved steps' --window 1500x900 --clip 370,40,990,450 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workspace-branches": {
     "version": "0.40.1",
-    "recipe": "--scene 'mount-mismatch&brand=1' --window 1280x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'mount-mismatch&brand=1' --window 1280x900 --selector '[data-overview-notices]' --pad 16 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workspace-locate": {
     "version": "0.40.1",
-    "recipe": "--scene 'forms&form=locate&brand=1' --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'forms&form=locate&brand=1' --window 1280x800 --clip 260,156,984,500 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/workspace-repo-status": {
     "version": "0.40.1",
-    "recipe": "--scene 'r4-repos-mix&brand=1' --window 1280x700 --clip 0,0,660,360 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'r4-repos-mix&brand=1' --window 1280x900 --selector '[role=\"dialog\"]' --pad 8 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workspace-several-projects": {
     "version": "0.40.1",

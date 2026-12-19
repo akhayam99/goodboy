@@ -11,6 +11,7 @@ import {
   recordFigure,
 } from './lib/figures.mjs';
 import { frozenClockSource } from './lib/frozenClock.mjs';
+import { hasReadError, healReads } from './lib/glassHeal.mjs';
 
 const ROOT_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIRECTORY = resolve(
@@ -185,7 +186,7 @@ function scrollToTop({ selector }) {
 }
 
 function clickText(text) {
-  const targets = [...this.querySelectorAll('button, [role="tab"], [role="menuitem"], a')];
+  const targets = [...this.querySelectorAll('button, [role="tab"], [role="menuitem"], [role="button"], a')];
   const target = targets.find(
     (element) =>
       (element.textContent ?? '').trim().startsWith(text) ||
@@ -227,6 +228,7 @@ const captureScene = async ({ send, options, theme }) => {
   const url = `${options.base}/?scene=${options.scene}&theme=${theme}`;
   await send('Page.navigate', { url });
   await sleep(options.wait);
+  await healReads({ send });
   for (const text of options.click) {
     const isClicked = await callInPage({ send, pageFunction: clickText, argument: text });
     if (isClicked !== true) {
@@ -256,6 +258,9 @@ const captureScene = async ({ send, options, theme }) => {
     }
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: center[0], y: center[1] });
     await sleep(1200);
+  }
+  if (await hasReadError({ send })) {
+    throw new Error(`a "Couldn't read" row is on screen in ${url}`);
   }
   let box;
   if (options.selector) {
