@@ -1,11 +1,11 @@
 import { Button } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
-import { selectTaskModel } from '../../../../store/runtime/models/selectTaskModel';
+import { selectVoiceModel } from '../../../../store/slices/voice/warm/selectVoiceModel';
 import { openSettings } from '../../../settings/openSettings';
 
 export const ModelChip = () => {
   const label = useAppStore((state) => {
-    const { model, effort } = selectTaskModel({ state, task: 'voice_coordinator' });
+    const { model, effort } = selectVoiceModel({ state });
     return effort === undefined ? model : `${model} · ${effort}`;
   });
   return (

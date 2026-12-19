@@ -10,6 +10,11 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getCapabilities } from '@goodboy/core/providers';
+import type { ProviderId } from '@goodboy/types';
+import { EMPTY_OVERRIDES } from '@goodboy/types/testing';
+import type { ProviderDisplayInfo } from '../../../features/providers/providers';
+import { selectTaskModel } from '../../runtime/models/selectTaskModel';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -30,6 +35,22 @@ type AskArgs = {
     readonly runId: string;
   };
 };
+
+type ProviderParams = {
+  readonly id: ProviderId;
+};
+
+const connectedProvider = ({ id }: ProviderParams): ProviderDisplayInfo => ({
+  id,
+  binary: id,
+  capabilities: getCapabilities({ id }),
+  connection: 'connected',
+  version: null,
+  identity: null,
+  label: id,
+  error: null,
+  docsUrl: '',
+});
 
 let store: StoryStore;
 let kit: ReturnType<typeof voiceTestKit>;
@@ -126,5 +147,42 @@ describe('the tool loop on a warm process', () => {
     expect(store.getState().voiceLoop?.status ?? 'done').toBe('done');
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+
+  it('keeps every phrase on the warm provider when Auto is tilted to another one', async () => {
+    const fx = northwindFixture();
+    store.setState({
+      ...fx.state,
+      currentSessionId: fx.s2.id,
+      providers: [connectedProvider({ id: 'anthropic' }), connectedProvider({ id: 'codex' })],
+      workspaceOverrides: {
+        [fx.s2.workspaceId]: {
+          ...EMPTY_OVERRIDES,
+          providerPool: [
+            { id: 'codex', state: 'on' },
+            { id: 'anthropic', state: 'on' },
+          ],
+        },
+      },
+    });
+    expect(
+      selectTaskModel({
+        state: store.getState(),
+        sessionId: fx.s2.id,
+        task: 'voice_coordinator',
+      }).providerId,
+    ).toBe('codex');
+
+    for (const text of ['what is open right now', 'and now', 'once more']) {
+      model.say({ text: sayText });
+      await say(text);
+    }
+
+    expect(askArgs()).toHaveLength(3);
+    const started = callsTo('voice_warm_start').map(([, args]) => args);
+    expect(started.length).toBeGreaterThan(0);
+    for (const args of started) {
+      expect(args).toMatchObject({ args: { providerId: 'anthropic' } });
+    }
   });
 });

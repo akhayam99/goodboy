@@ -296,7 +296,10 @@ on a step routing call without its scope.
 - Re-checks are the `recheck` task in the Review group
 - Voice commands are the `voice_coordinator` task in the Voice group, on the
   standard rung on Auto: the quick rung planned a wrong action five times as
-  often in the voice eval
+  often in the voice eval. On Auto, voice prefers a provider that can keep a
+  warm process (`selectVoiceModel`) while it is connected, on, not cooling down
+  and not at its limit, even when load spreading would pick another; a pinned
+  voice model always wins
 
 ### Agent roles
 
