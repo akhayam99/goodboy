@@ -99,9 +99,12 @@ assistant-confirm
 assistant-empty
 assistant-failed
 assistant-peek-answer
+assistant-peek-choice
 assistant-peek-confirm
 assistant-peek-done
 assistant-peek-failed
+assistant-watch
+assistant-watch-list
 assistant-working
 attn-noise
 attn-noise-seen
@@ -967,7 +970,6 @@ voice-downloading
 voice-failed
 voice-history
 voice-idle
-voice-language
 voice-listening
 voice-listening-glyphs
 voice-running

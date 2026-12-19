@@ -38,6 +38,7 @@ export const areaExamplesOf = ({ commands, limit }: Params): ReadonlyArray<AreaE
       name: voiceAreaNameOf({ area }),
       count: members.length,
       phrases: members
+        .filter((command) => command.control === undefined)
         .map((command) => phraseOf({ command }))
         .filter((phrase): phrase is string => phrase !== null)
         .slice(0, 2),

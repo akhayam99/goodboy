@@ -41,6 +41,7 @@ const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['assistant-peek-confirm', 'This time only'],
   ['assistant-peek-done', 'Switched to the dark theme'],
   ['assistant-peek-failed', 'Lead stopped waiting for this permission.'],
+  ['assistant-peek-choice', 'Two sessions match retry. Which one?'],
 ];
 
 describe('the voice from any page scenes', () => {

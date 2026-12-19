@@ -351,6 +351,7 @@ describe('SettingsStudio', () => {
       'shortcuts',
       'storage',
       'backup',
+      'voice',
       'iphone',
     ]);
     expect(

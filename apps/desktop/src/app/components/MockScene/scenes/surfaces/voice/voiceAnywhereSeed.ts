@@ -5,7 +5,7 @@ import { useAppStore } from '../../../../../../store';
 import type { VoiceHeard, VoiceTurnEntry } from '../../../../../../store/slices/voice/state';
 import { historyOutcomeOf } from '../../../../../../features/voice/historyOutcomeOf';
 
-export type VoiceAnywhereVariant = 'listening' | 'confirm' | 'result' | 'failed';
+export type VoiceAnywhereVariant = 'listening' | 'confirm' | 'result' | 'failed' | 'choice';
 
 type VariantParams = {
   readonly variant: VoiceAnywhereVariant;
@@ -41,6 +41,9 @@ const shapeOf = ({ status }: StepParams): Shape =>
     ? { said: DONE_SAID, commandId: 'theme.set', text: DONE_TEXT, inverse: DONE_INVERSE }
     : { said: SAID, commandId: 'lead.allow', text: STEP_TEXT, inverse: null };
 const REFUSED = 'Lead stopped waiting for this permission.';
+const CHOICE_SAID = 'open the retry session';
+const CHOICE_QUESTION = 'Two sessions match retry. Which one?';
+const CHOICE_OPTIONS = ['Fix retry backoff in payments-api', 'Retry queue cleanup in notify-relay'];
 
 const heardOf = ({ verdict, said, pendingWords }: HeardParams): VoiceHeard => ({
   id: 'heard-anywhere',
@@ -114,7 +117,33 @@ const entryOf = ({ status }: StepParams): VoiceTurnEntry => {
   });
 };
 
+const choiceEntryOf = (): VoiceTurnEntry =>
+  turnEntryOf({
+    id: PLAN_ID,
+    said: CHOICE_SAID,
+    languages: ['en'],
+    source: 'voice',
+    outcome: 'Waiting for your pick',
+    status: 'running',
+    steps: [],
+    createdAt: new Date().toISOString(),
+    items: [{ kind: 'choice', question: CHOICE_QUESTION, options: CHOICE_OPTIONS, picked: null }],
+  });
+
 export const installVoiceAnywhere = ({ variant }: VariantParams): void => {
+  if (variant === 'choice') {
+    useAppStore.setState({
+      voicePeekId: PLAN_ID,
+      voiceMic: 'ready',
+      voiceHeard: {
+        ...heardOf({ verdict: 'planned', said: CHOICE_SAID, pendingWords: 0 }),
+        id: PLAN_ID,
+      },
+      voicePlan: null,
+      ...turnsStateOf({ entries: [choiceEntryOf()] }),
+    });
+    return;
+  }
   if (variant === 'listening') {
     useAppStore.setState({
       voicePeekId: FLOAT_ID,

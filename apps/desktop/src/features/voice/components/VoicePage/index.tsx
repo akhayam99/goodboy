@@ -1,79 +1,33 @@
-import { useCallback, useRef, useState } from 'react';
-import { PageColumn, PaneShell, useEscapeLayer } from '@goodboy/ui';
+import { PageColumn, PaneShell } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { NAMES } from '../../../../shared/utils/names';
 import { PageGuideButton } from '../../../help/PageGuideButton';
-import { useVoicePorts } from '../../hooks/useVoicePorts';
-import { useVoiceTurnList } from '../../hooks/useVoiceTurnList';
-import { pageKeyOf } from '../../pageKeyOf';
+import { useAssistantInput } from '../../hooks/useAssistantInput';
+import { useAssistantKeys } from '../../hooks/useAssistantKeys';
+import { openChoiceOf } from '../../openChoiceOf';
+import { AssistantEmpty } from '../AssistantPane/AssistantEmpty';
+import { AssistantInput } from '../AssistantPane/AssistantInput';
+import { AssistantThread } from '../AssistantPane/AssistantThread';
+import { TalkingAbout } from '../TalkingAbout';
 import { EarlierList } from './EarlierList';
-import { EveryCommand } from './EveryCommand';
 import { HeardLine } from './HeardLine';
-import { LanguageMenu } from './LanguageMenu';
 import { MicChip } from './MicChip';
 import { MicNotice } from './MicNotice';
-import { PlanView } from './PlanView';
-import { TalkingAbout } from '../TalkingAbout';
-import { TalkBox } from './TalkBox';
-import { VoiceEmpty } from './VoiceEmpty';
-
-const RETRYABLE_VERDICTS: ReadonlySet<string> = new Set(['notUnderstood', 'failed', 'unloaded']);
 
 export const VoicePage = () => {
-  const ports = useVoicePorts();
+  const input = useAssistantInput();
   const mic = useAppStore((state) => state.voiceMic);
   const plan = useAppStore((state) => state.voicePlan);
-  const history = useVoiceTurnList();
-  const [draft, setDraft] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const send = useCallback(() => {
-    const text = draft.trim();
-    if (text === '') {
-      return;
-    }
-    setDraft('');
-    inputRef.current?.blur();
-    void useAppStore.getState().submitUtterance({ text, language: null, source: 'typed', ports });
-  }, [draft, ports]);
-
-  const reuseFailedPhrase = useCallback(() => {
-    if (draft !== '') {
-      return;
-    }
-    const state = useAppStore.getState();
-    const heard = state.voiceHeard;
-    if (heard !== null && RETRYABLE_VERDICTS.has(heard.verdict)) {
-      setDraft(heard.said);
-      return;
-    }
-    const open = state.voicePlan;
-    if (open !== null && (open.status === 'failed' || open.status === 'cancelled')) {
-      setDraft(open.utterance);
-    }
-  }, [draft]);
-
-  const pickExample = useCallback((phrase: string) => {
-    setDraft(phrase);
-    inputRef.current?.focus();
-  }, []);
-
-  const isPlanOpen = plan !== null && (plan.status === 'needs' || plan.status === 'running');
-  const isEscapeLive = mic !== 'listening' && (isPlanOpen || draft !== '');
-  useEscapeLayer(() => {
-    const isDraftFirst =
-      draft !== '' && plan?.status !== 'needs' && document.activeElement === inputRef.current;
-    if (plan !== null && isPlanOpen && !isDraftFirst) {
-      void useAppStore.getState().cancelPlan({ planId: plan.id });
-      return;
-    }
-    setDraft('');
-    inputRef.current?.blur();
-  }, isEscapeLive);
-
-  const isUndone =
-    plan !== null && history.some((entry) => entry.id === plan.id && entry.status === 'undone');
+  const hasTurns = useAppStore((state) => state.voiceTurnIds.length > 0);
+  const openChoiceTurnId = useAppStore((state) => {
+    const id = state.voiceTurnIds[0];
+    const latest = id === undefined ? undefined : state.voiceTurns[id];
+    return latest !== undefined && openChoiceOf({ items: latest.items }) !== null
+      ? latest.id
+      : null;
+  });
+  useAssistantKeys({ plan, openChoiceTurnId, ports: input.ports });
 
   return (
     <StudioDetail>
@@ -84,48 +38,21 @@ export const VoicePage = () => {
           <span className="flex min-w-0 items-center gap-default">
             <TalkingAbout />
             <MicChip />
-            <LanguageMenu />
           </span>
         }
         guide={<PageGuideButton />}
       >
         <PageColumn className="min-w-0">
-          <div
-            data-voice-page=""
-            tabIndex={-1}
-            onKeyDown={(event) => {
-              const key = pageKeyOf({ event: event.nativeEvent, plan });
-              if (key === null || plan === null) {
-                return;
-              }
-              event.preventDefault();
-              const state = useAppStore.getState();
-              const target = { planId: plan.id, stepIndex: key.stepIndex };
-              if (key.kind === 'confirm') {
-                void state.confirmStep(target);
-                return;
-              }
-              void state.pickCandidate({ ...target, candidateIndex: key.candidateIndex });
-            }}
-            className="flex min-w-0 flex-col gap-section focus:outline-none"
-          >
+          <div data-voice-page="" className="flex min-w-0 flex-col gap-section">
             <MicNotice mic={mic} />
-            <TalkBox
-              draft={draft}
-              inputRef={inputRef}
-              onDraft={setDraft}
-              onSend={send}
-              onFocusInput={reuseFailedPhrase}
-            />
-            {plan === null && history.length === 0 ? null : (
-              <EveryCommand commands={ports.commands} />
+            {hasTurns || mic === 'listening' ? (
+              <AssistantThread ports={input.ports} />
+            ) : (
+              <AssistantEmpty commands={input.ports.commands} onExample={input.fill} isWide />
             )}
-            <HeardLine ports={ports} />
-            {plan === null ? null : <PlanView plan={plan} ports={ports} isUndone={isUndone} />}
-            {plan === null && history.length === 0 ? (
-              <VoiceEmpty commands={ports.commands} onExample={pickExample} />
-            ) : null}
-            {history.length > 0 ? <EarlierList entries={history} ports={ports} /> : null}
+            <HeardLine ports={input.ports} />
+            <AssistantInput input={input} />
+            <EarlierList ports={input.ports} />
           </div>
         </PageColumn>
       </PaneShell>

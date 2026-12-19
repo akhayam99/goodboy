@@ -5,7 +5,6 @@ export const DICTATION_TARGETS = {
   askSession: 'Ask about this session',
   workspaceChat: 'Workspace chat',
   conversationReply: 'Reply in the conversation',
-  voiceBox: 'Voice command box',
   paletteSearch: 'Search or run',
 } as const;
 

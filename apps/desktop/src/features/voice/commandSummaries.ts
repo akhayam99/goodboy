@@ -354,6 +354,9 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'browser.reload': 'Reload the page in the browser panel of the session.',
   'browser.back': 'Go back one page in the browser panel; not app navigation.',
   'browser.forward': 'Go forward one page in the browser panel; not app navigation.',
+  'watch.create':
+    'Wait for checks, an approval, a merge, a session or an agent, then tell or ask. Never a time.',
+  'watch.stop': 'Stop watching one thing, or everything that is being watched.',
   'board.filter': 'Show only the cards of a named project on the board.',
   'board.clearFilter': 'Remove the board filter and show every card again.',
   'reminder.create':

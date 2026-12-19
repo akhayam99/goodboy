@@ -2,6 +2,7 @@ import type { VoiceContext, VoiceTool, VoiceToolResult, VoiceTurnInput } from '@
 import type { SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import { voiceScreenOf } from '../voiceScreenOf';
+import { openWatchLinesOf } from '../watch/openWatchLinesOf';
 
 type Params = {
   readonly state: AppStore;
@@ -38,7 +39,7 @@ export const voiceTurnInputOf = ({
   utterance: said,
   language,
   ...(context === undefined ? {} : { context }),
-  watches: [],
+  watches: openWatchLinesOf({ state }),
   openConfirm: openConfirmOf({ state }),
   round,
   callsLeft,

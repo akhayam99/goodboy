@@ -358,3 +358,16 @@ export const stopRunningVoiceTurns = async ({ db }: DbParams): Promise<void> => 
     [Date.now()],
   );
 };
+
+type ClearParams = DbParams & {
+  readonly workspaceId: string;
+};
+
+export const deleteVoiceTurnsOfWorkspace = async ({
+  db,
+  workspaceId,
+}: ClearParams): Promise<void> => {
+  await db.execute(`DELETE FROM voice_turns WHERE workspace_id = ? AND status != 'running'`, [
+    workspaceId,
+  ]);
+};

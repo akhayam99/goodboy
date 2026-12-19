@@ -8,6 +8,7 @@ import { historyEntryOf } from '../../../../../../features/voice/historyEntryOf'
 import { turnEntryOf } from '../../../../../../features/voice/turnEntryOf';
 import { turnsStateOf } from '../../../../../../features/voice/turnsStateOf';
 import { useAppStore } from '../../../../../../store';
+import { WORKSPACE_ID } from '../../BoardScene';
 import { topicsSeedOf } from './voiceTopicsSeed';
 import type {
   VoiceHeard,
@@ -29,7 +30,6 @@ export type VoiceSceneVariant =
   | 'history'
   | 'blocked'
   | 'downloading'
-  | 'language'
   | 'typed'
   | 'topics';
 
@@ -449,11 +449,34 @@ const seedOf = ({ variant }: VariantParams): Seed => {
   return IDLE;
 };
 
+type PlanTurnParams = {
+  readonly plan: Plan;
+};
+
+const planTurnOf = ({ plan }: PlanTurnParams): VoiceTurnEntry => {
+  const entry = historyEntryOf({
+    plan,
+    createdAt: new Date().toISOString(),
+    meta: { threadId: null, workspaceId: null, place: { label: '', refs: [] }, origin: 'user' },
+  });
+  return {
+    ...entry,
+    items: plan.steps.map((step) => ({ kind: 'action', stepIndex: step.index })),
+  };
+};
+
 export const installVoiceScene = ({ variant }: VariantParams): void => {
   const { entries, ...seed } = seedOf({ variant });
+  const plan = seed.voicePlan;
+  const withPlan =
+    plan === null || entries.some((entry) => entry.id === plan.id)
+      ? entries
+      : [planTurnOf({ plan }), ...entries];
   useAppStore.setState({
     ...seed,
-    ...turnsStateOf({ entries }),
+    ...turnsStateOf({
+      entries: withPlan.map((entry) => ({ ...entry, workspaceId: WORKSPACE_ID })),
+    }),
     ...(variant === 'topics' ? topicsSeedOf() : {}),
     voiceLanguage: { choice: 'auto', detected: variant === 'idle' ? null : 'it' },
   });

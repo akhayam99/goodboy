@@ -1,38 +1,33 @@
-import { useCallback, useRef } from 'react';
+import { useState } from 'react';
 import { DrawerFrame } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { PageGuideButton } from '../../../help/PageGuideButton';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
+import { useAssistantInput } from '../../hooks/useAssistantInput';
 import { useAssistantKeys } from '../../hooks/useAssistantKeys';
-import { useVoicePorts } from '../../hooks/useVoicePorts';
 import { useVoiceTurnIds } from '../../hooks/useVoiceTurnIds';
 import { openChoiceOf } from '../../openChoiceOf';
 import { placeLabelOf } from '../../placeLabelOf';
-import { AssistantComposer } from './AssistantComposer';
 import { AssistantEmpty } from './AssistantEmpty';
+import { AssistantInput } from './AssistantInput';
 import { AssistantThread } from './AssistantThread';
-import { PinnedBlock } from './PinnedBlock';
+import { WatchCount } from '../Watches/WatchCount';
+import { WatchList } from '../Watches/WatchList';
 
 type Props = {
   readonly onClose: () => void;
 };
 
 export const AssistantPane = ({ onClose }: Props) => {
-  const ports = useVoicePorts();
-  const draft = useAppStore((state) => state.voiceDraft);
-  const setDraft = useAppStore((state) => state.setVoiceDraft);
-  const composerRef = useRef<HTMLDivElement | null>(null);
+  const input = useAssistantInput();
+  const [isWatchesOpen, setWatchesOpen] = useState(false);
+  const watchWorkspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
   const scope = useAppStore((state) => placeLabelOf({ state }));
   const plan = useAppStore((state) => state.voicePlan);
   const hasTurns = useVoiceTurnIds().length > 0;
   const isLive = useAppStore((state) => state.voiceMic === 'listening');
-  const isRunning = useAppStore(
-    (state) =>
-      state.voiceLoop?.status === 'working' ||
-      state.voiceLoop?.status === 'acting' ||
-      state.voicePlan?.status === 'running',
-  );
   const openChoiceTurnId = useAppStore((state) => {
     const id = state.voiceTurnIds[0];
     const latest = id === undefined ? undefined : state.voiceTurns[id];
@@ -40,51 +35,9 @@ export const AssistantPane = ({ onClose }: Props) => {
       ? latest.id
       : null;
   });
-  useAssistantKeys({ plan, openChoiceTurnId, ports });
+  useAssistantKeys({ plan, openChoiceTurnId, ports: input.ports });
 
-  const send = useCallback(
-    async (text: string): Promise<boolean> => {
-      const verdict = await useAppStore
-        .getState()
-        .submitUtterance({ text, language: null, source: 'typed', ports });
-      return verdict !== 'empty' && verdict !== 'unloaded';
-    },
-    [ports],
-  );
-
-  const stop = useCallback((): void => {
-    const state = useAppStore.getState();
-    if (state.voiceLoop?.status === 'working' || state.voiceLoop?.status === 'acting') {
-      void state.cancelVoiceLoop();
-      return;
-    }
-    if (state.voicePlan !== null) {
-      void state.cancelPlan({ planId: state.voicePlan.id });
-    }
-  }, []);
-
-  const fillComposer = useCallback(
-    (phrase: string): void => {
-      setDraft({ text: phrase });
-      composerRef.current?.querySelector('textarea')?.focus();
-    },
-    [setDraft],
-  );
-
-  const composer = (
-    <div className="flex min-w-0 flex-col gap-default">
-      <PinnedBlock ports={ports} />
-      <div ref={composerRef} data-voice-card="composer" className="flex min-w-0 flex-col">
-        <AssistantComposer
-          text={draft}
-          isRunning={isRunning}
-          onTextChange={(text) => setDraft({ text })}
-          onSend={send}
-          onStop={stop}
-        />
-      </div>
-    </div>
-  );
+  const composer = <AssistantInput input={input} />;
 
   return (
     <DrawerFrame
@@ -93,13 +46,23 @@ export const AssistantPane = ({ onClose }: Props) => {
       icon={CONCEPT_ICONS.voice}
       count={scope}
       onClose={onClose}
-      action={<PageGuideButton />}
+      action={
+        <>
+          <WatchCount
+            workspaceId={watchWorkspaceId}
+            isOpen={isWatchesOpen}
+            onToggle={() => setWatchesOpen((isOpen) => !isOpen)}
+          />
+          <PageGuideButton />
+        </>
+      }
       dock={composer}
     >
+      {isWatchesOpen ? <WatchList workspaceId={watchWorkspaceId} /> : null}
       {hasTurns || isLive ? (
-        <AssistantThread ports={ports} />
+        <AssistantThread ports={input.ports} />
       ) : (
-        <AssistantEmpty commands={ports.commands} onExample={fillComposer} />
+        <AssistantEmpty commands={input.ports.commands} onExample={input.fill} />
       )}
     </DrawerFrame>
   );

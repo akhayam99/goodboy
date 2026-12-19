@@ -8,11 +8,12 @@ import { commandCountOf } from '../../commandCountOf';
 type Props = {
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
   readonly onExample: (phrase: string) => void;
+  readonly isWide?: boolean;
 };
 
 const AREA_LIMIT = 6;
 
-export const AssistantEmpty = ({ commands, onExample }: Props) => {
+export const AssistantEmpty = ({ commands, onExample, isWide = false }: Props) => {
   const areas = useMemo(() => areaExamplesOf({ commands, limit: AREA_LIMIT }), [commands]);
   return (
     <section
@@ -24,7 +25,7 @@ export const AssistantEmpty = ({ commands, onExample }: Props) => {
         Say or type what you want done. It looks, does it, and asks before it sends, merges or
         deletes. {commandCountOf({ commands })} commands.
       </p>
-      <div className="grid min-w-0 grid-cols-1 gap-tight">
+      <div className={`grid min-w-0 gap-tight ${isWide ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {areas.map((area) => (
           <div
             key={area.area}

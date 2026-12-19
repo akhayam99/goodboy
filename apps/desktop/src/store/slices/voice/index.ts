@@ -2,6 +2,7 @@ import type { SliceDeps } from '../../slice-types';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { cancelPlan } from './cancelPlan';
 import { cancelVoiceLoop } from './cancelVoiceLoop';
+import { clearVoiceTurns } from './clearVoiceTurns';
 import { coordinateLoop } from './coordinateLoop';
 import { createLoopRuns } from './loopRuns';
 import { confirmStep } from './confirmStep';
@@ -23,14 +24,18 @@ import { startPlan } from './startPlan';
 import { submitUtterance } from './submitUtterance';
 import { createThreadActions } from './threadActions';
 import { undoHistoryEntry } from './undoHistoryEntry';
+import { createWatchActions } from './watchActions';
 
 export const createVoiceSlice = ({ set, get }: SliceDeps) => {
   const latest = createLatestOnly();
   const planPorts = createPlanPorts();
   const runs = createLoopRuns();
   const thread = createThreadActions({ set, get, latest });
+  const start = startPlan({ set, get, latest, planPorts, runs });
+  const watches = createWatchActions({ set, get });
   return {
-    startPlan: startPlan({ set, get, latest, planPorts, runs }),
+    startPlan: start,
+    ...watches,
     submitUtterance: submitUtterance({
       set,
       get,
@@ -50,6 +55,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     runNearest: runNearest({ set, get }),
     retryHistoryEntry: retryHistoryEntry({ get }),
     loadVoiceTurns: loadVoiceTurns({ set, get }),
+    clearVoiceTurns: clearVoiceTurns({ set, get }),
     ...createHeardActions({ set }),
     ...createDictationActions({ set }),
     ...createLanguageActions({ set, get }),

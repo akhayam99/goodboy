@@ -30,6 +30,7 @@ import { MESSAGE_COMMANDS } from './messageCommands';
 import { NEW_FORM_COMMANDS } from './newFormCommands';
 import { PLAN_COMMENTS_DISCARD } from './planCommentsDiscard';
 import { WORK_BOARD_COMMANDS } from './workBoardCommands';
+import { WATCH_COMMANDS } from './watchCommands';
 import { WORKTREE_COMMANDS } from './worktreeCommands';
 
 export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
@@ -65,4 +66,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...MENU_COMMANDS,
   ...BROWSER_COMMANDS,
   ...WORK_BOARD_COMMANDS,
+  ...WATCH_COMMANDS,
 ];

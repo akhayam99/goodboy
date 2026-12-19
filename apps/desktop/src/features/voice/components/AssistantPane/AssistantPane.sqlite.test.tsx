@@ -13,7 +13,8 @@ vi.mock('../../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { aSession } from '@goodboy/types/testing';
-import type { VoiceTurnItem, VoiceTurnPlace } from '@goodboy/types';
+import { saveVoiceWatch } from '@goodboy/db/voice-watches';
+import type { VoiceTurnItem, VoiceTurnPlace, VoiceWatchRecord } from '@goodboy/types';
 import {
   importStore,
   openStorySqlite,
@@ -27,6 +28,8 @@ import {
 import { NAMES } from '../../../../shared/utils/names';
 import { turnEntryOf } from '../../turnEntryOf';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
+import { checkVoiceWatches } from '../../watch/checkVoiceWatches';
+import { renderRegisteredDrawer } from '../../../../app/components/renderRegisteredDrawer';
 import { AssistantPane } from './index';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
@@ -214,6 +217,70 @@ describe('the Goodboy pane in the dock', () => {
 
     await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
     await waitFor(() => expect(pinned()).toBeNull());
+  });
+
+  it('keeps a due watch behind the pinned confirm, says so, and runs it after the yes', async () => {
+    await storySqlite().execute(
+      `INSERT INTO voice_turns (id, workspace_id, origin, source, said, languages, place, status, outcome, is_tainted, steps, items, created_at, updated_at)
+       VALUES ('turn-earlier', ?, 'user', 'typed', 'earlier', '[]', '{"label":"","refs":[]}', 'done', 'done', 0, '[]', '[]', 1, 1)`,
+      [A.workspaceId],
+    );
+    const watch: VoiceWatchRecord = {
+      id: 'w-due',
+      turnId: 'turn-earlier',
+      workspaceId: A.workspaceId,
+      condition: {
+        kind: 'prMerged',
+        ref: { kind: 'pullRequest', id: 'payments-api#57', label: '#57' },
+        expectedSha: null,
+      },
+      thenStep: null,
+      state: 'waiting',
+      expiresAt: new Date(Date.now() - 1000).toISOString(),
+      createdAt: new Date(Date.now() - 60_000).toISOString(),
+    };
+    await saveVoiceWatch({ db: storySqlite(), record: watch });
+    store.setState({ voiceWatches: { 'w-due': watch }, hasVoiceWatchesLoaded: true });
+    const kit = voiceTestKit({ store });
+    await store.getState().startPlan({
+      utterance: 'send it',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    within(required({ value: pinned(), name: 'the pinned block' })).getByText('1 more waiting');
+    const held = await checkVoiceWatches({ get: store.getState })({
+      workspaceId: A.workspaceId,
+      ports: kit.ports,
+      now: Date.now(),
+    });
+    expect(held).toEqual([]);
+    expect(store.getState().voiceWatches['w-due']?.state).toBe('waiting');
+
+    fireEvent.keyDown(window, { key: 'Enter', code: 'Enter' });
+    await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
+    await waitFor(() => expect(pinned()).toBeNull());
+
+    const lines = await checkVoiceWatches({ get: store.getState })({
+      workspaceId: A.workspaceId,
+      ports: kit.ports,
+      now: Date.now(),
+    });
+    expect(lines.length).toBe(1);
+    expect(store.getState().voiceWatches['w-due']?.state).toBe('expired');
+  });
+
+  it('shows the Goodboy pane for an old Ask cell that has no session', () => {
+    render(
+      renderRegisteredDrawer({
+        drawer: { kind: 'ask', sessionId: null, payload: null },
+        closeDrawer: () => undefined,
+        openDrawer: () => undefined,
+      }),
+    );
+
+    expect(field()).toBeTruthy();
   });
 
   it('does not confirm with Enter while you type in the composer', async () => {

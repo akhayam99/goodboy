@@ -1,5 +1,10 @@
 import type { VoiceContext } from '@goodboy/core/voice';
-import type { VoiceFocusRef, VoiceHistorySource, WorkspaceId } from '@goodboy/types';
+import type {
+  VoiceFocusRef,
+  VoiceHistorySource,
+  VoiceTurnOrigin,
+  WorkspaceId,
+} from '@goodboy/types';
 import type { PlanInputStep } from '../../../features/commands/plan';
 import type { VoiceControl } from '../../../features/commands/voiceControl';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
@@ -16,6 +21,7 @@ export type StartPlanParams = {
   readonly ports: VoicePorts;
   readonly focus?: ReadonlyArray<VoiceFocusRef>;
   readonly workspaceId?: WorkspaceId | null;
+  readonly origin?: VoiceTurnOrigin;
 };
 
 export type SubmitUtteranceParams = {
@@ -46,6 +52,10 @@ export type VoiceThreadTargetParams = {
 
 export type RecordVoiceTurnParams = VoiceThreadTargetParams & {
   readonly turn: VoiceTurnInput;
+};
+
+export type ClearVoiceTurnsParams = {
+  readonly workspaceId: WorkspaceId;
 };
 
 export type SubmitVerdict = 'planned' | 'notUnderstood' | 'empty' | 'unloaded';

@@ -8,6 +8,7 @@ export const APP_SECTION_GUIDE_PLACES = {
   shortcuts: 'settingsKeyboard',
   storage: 'settingsStorage',
   backup: 'settingsBackup',
+  voice: 'settings',
   iphone: 'settingsIphone',
 } as const satisfies Record<AppSection, GuidePageId>;
 

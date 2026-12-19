@@ -79,6 +79,7 @@ describe('settings rail rows', () => {
       'Keyboard shortcuts',
       'Storage and search',
       'Backup and reset',
+      'Voice',
       'iPhone',
     ]);
     expect(labelsOf('workspace')).toEqual([

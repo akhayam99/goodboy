@@ -4,9 +4,11 @@ import type { VoicePorts } from '../../../commands/voicePorts';
 import { riskOf } from '../../../commands/riskOf';
 import { useAppStore } from '../../../../store';
 import { isSpokenControlOn } from '../../isSpokenControlOn';
+import { heldWatchCountOf } from '../../watch/heldWatchCountOf';
 import { openChoiceOf } from '../../openChoiceOf';
 import { ClarifyBlock } from '../VoicePage/ClarifyBlock';
 import { ConfirmCard } from '../VoicePage/ConfirmCard';
+import { MoreWaiting } from './MoreWaiting';
 
 type Props = {
   readonly ports: VoicePorts;
@@ -45,12 +47,16 @@ export const PinnedBlock = ({ ports }: Props) => {
           },
     [open],
   );
+  const held = useAppStore((state) => heldWatchCountOf({ state, now: Date.now() }));
   const isSpoken = isSpokenControlOn({ commands: ports.commands });
   const pending = step?.pending ?? null;
   const command = ports.commands.find((candidate) => candidate.id === step?.commandId);
   if (planId !== null && step !== undefined && pending?.kind === 'confirm') {
     return (
-      <div data-voice-card="pinned" className="flex min-w-0 flex-col px-default pt-default">
+      <div
+        data-voice-card="pinned"
+        className="flex min-w-0 flex-col gap-default px-default pt-default"
+      >
         <ConfirmCard
           planId={planId}
           stepIndex={step.index}
@@ -64,12 +70,16 @@ export const PinnedBlock = ({ ports }: Props) => {
           }
           onCancel={() => void useAppStore.getState().cancelPlan({ planId })}
         />
+        <MoreWaiting count={held} />
       </div>
     );
   }
   if (planId !== null && step !== undefined && pending?.kind === 'clarify') {
     return (
-      <div data-voice-card="pinned" className="flex min-w-0 flex-col px-default pt-default">
+      <div
+        data-voice-card="pinned"
+        className="flex min-w-0 flex-col gap-default px-default pt-default"
+      >
         <ClarifyBlock
           clarify={pending}
           isSpoken={isSpoken}
@@ -80,6 +90,7 @@ export const PinnedBlock = ({ ports }: Props) => {
               .pickCandidate({ planId, stepIndex: step.index, candidateIndex })
           }
         />
+        <MoreWaiting count={held} />
       </div>
     );
   }
