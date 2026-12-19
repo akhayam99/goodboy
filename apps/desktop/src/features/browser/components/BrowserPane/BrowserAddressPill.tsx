@@ -98,6 +98,11 @@ export const BrowserAddressPill = ({ model, field, isNarrow = false }: Props) =>
         aria-controls={field.isOpen ? field.listId : undefined}
         aria-activedescendant={field.activeId ?? undefined}
         aria-autocomplete="list"
+        aria-keyshortcuts={
+          field.isListing && field.query.trim() === ''
+            ? 'ArrowLeft ArrowRight Shift+Delete'
+            : 'Shift+Delete'
+        }
         placeholder="Address, open tab, or visited page"
         spellCheck={false}
         autoCapitalize="off"

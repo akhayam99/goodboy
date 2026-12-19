@@ -47,7 +47,11 @@ const GROUPS: ReadonlyArray<BrowserPageGroup> = [
   },
 ];
 
-const listOf = ({ scope }: { readonly scope: 'session' | 'all' }) =>
+type ListParams = {
+  readonly scope: 'session' | 'all';
+};
+
+const listOf = ({ scope }: ListParams) =>
   tabListRowsOf({
     groups: GROUPS,
     sessionId: HERE,

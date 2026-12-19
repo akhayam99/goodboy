@@ -1,6 +1,6 @@
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Plus } from '@goodboy/ui/icons';
-import { IconButton, cn, tabFitOf } from '@goodboy/ui';
+import { IconButton, cn, pinFitOf, tabFitOf } from '@goodboy/ui';
 import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { ObjectMenuArea } from '../../../actions/ObjectMenuArea';
 import { useBrowserPage } from '../../hooks/useBrowserPage';
@@ -76,21 +76,34 @@ export const BrowserTabStrip = ({ model, scope, placement }: Props) => {
   const all = browserStripGroupsOf({ model });
   const pinGroups = all.filter((group) => group.isPins);
   const sessionTabs = all.filter((group) => !group.isPins).flatMap((group) => group.tabs);
-  const pinCount = pinGroups.reduce((total, group) => total + group.tabs.length, 0);
+  const allPins = pinGroups.flatMap((group) => group.tabs);
   const hasShownTab = sessionTabs.some((item) => item.isShown);
+  const reservedPx =
+    (model.shown === null ? 0 : NEW_TAB_PX) +
+    (allPins.length > 0 && sessionTabs.length > 0 ? SEPARATOR_PX : 0) +
+    (count.hasOthers ? ALL_TABS_BUTTON_PX : 0);
+  const shownPins = visibleOf({
+    tabs: allPins,
+    visibleCount: pinFitOf({
+      widthPx: stripWidth,
+      pinCount: allPins.length,
+      hasShownTab,
+      reservedPx,
+    }),
+  });
+  const shownPinIds = new Set(shownPins.map((item) => item.tab.id));
+  const hiddenPins = allPins.filter((item) => !shownPinIds.has(item.tab.id));
+  const pinCount = shownPins.length;
   const fit = tabFitOf({
     widthPx: stripWidth,
     pinCount,
     tabCount: sessionTabs.length,
     hasShownTab,
-    reservedPx:
-      (model.shown === null ? 0 : NEW_TAB_PX) +
-      (pinCount > 0 && sessionTabs.length > 0 ? SEPARATOR_PX : 0) +
-      (count.hasOthers ? ALL_TABS_BUTTON_PX : 0),
+    reservedPx,
   });
   const shownTabs = visibleOf({ tabs: sessionTabs, visibleCount: fit.visibleCount });
   const shownIds = new Set(shownTabs.map((item) => item.tab.id));
-  const hiddenTabs = sessionTabs.filter((item) => !shownIds.has(item.tab.id));
+  const hiddenTabs = [...hiddenPins, ...sessionTabs.filter((item) => !shownIds.has(item.tab.id))];
   const tabGroups = all
     .filter((group) => !group.isPins)
     .map((group): StripGroup => ({
@@ -147,7 +160,12 @@ export const BrowserTabStrip = ({ model, scope, placement }: Props) => {
         onKeyDown={(event) => moveByArrow({ event })}
         className="flex min-w-0 items-center gap-0.5 overflow-hidden"
       >
-        {pinGroups.map((group) => groupNode({ group, hasSeparator: false }))}
+        {pinGroups.map((group) =>
+          groupNode({
+            group: { ...group, tabs: group.tabs.filter((item) => shownPinIds.has(item.tab.id)) },
+            hasSeparator: false,
+          }),
+        )}
         {tabGroups.map((group, index) =>
           groupNode({ group, hasSeparator: hasTabs && (index > 0 || pinGroups.length > 0) }),
         )}

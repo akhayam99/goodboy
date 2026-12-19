@@ -139,6 +139,19 @@ export const BrowserCommandPanel = ({ model, field }: Props) => {
         field.runRef.current?.({ isAlternate: true });
         return;
       }
+      if (event.key === 'Delete' && event.shiftKey) {
+        const row = rows[highlight];
+        if (row !== undefined && row.kind === 'tab' && row.canClose) {
+          event.preventDefault();
+          void closeCommandTab({ row, model });
+        }
+        return;
+      }
+      if (isList && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        event.preventDefault();
+        field.setScope({ scope: event.key === 'ArrowLeft' ? 'session' : 'all' });
+        return;
+      }
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
         return;
       }

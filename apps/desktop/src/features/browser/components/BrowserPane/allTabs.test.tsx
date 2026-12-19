@@ -39,6 +39,10 @@ type RowParams = {
   readonly title: string;
 };
 
+type OwnerArgs = {
+  readonly args: { readonly owner: { readonly sessionId: string } };
+};
+
 type ListParams = {
   readonly list: HTMLElement;
 };
@@ -82,11 +86,8 @@ beforeEach(async () => {
   });
   store.getState().openDrawer({ kind: 'browser', sessionId: HERE_ID, payload: null });
   stubStoryInvoke({
-    browser_tab_rows_list: ({
-      args,
-    }: {
-      readonly args: { readonly owner: { readonly sessionId: string } };
-    }) => stored.filter((row) => row.sessionId === args.owner.sessionId),
+    browser_tab_rows_list: ({ args }: OwnerArgs) =>
+      stored.filter((row) => row.sessionId === args.owner.sessionId),
     browser_workspace_tab_rows_list: () => stored,
     browser_tab_list: () => [],
     browser_visits_list: [],
@@ -231,6 +232,33 @@ describe('all tabs from the count button', () => {
     ]);
   });
 
+  it('switches the scope with the arrows while the combobox keeps focus', async () => {
+    const list = await openList();
+    const field = screen.getByRole('combobox');
+
+    fireEvent.keyDown(field, { key: 'ArrowRight' });
+
+    expect(screen.getByRole('tab', { name: 'All' }).getAttribute('aria-selected')).toBe('true');
+    expect(namesIn({ list })).toContain('Payouts');
+    fireEvent.keyDown(field, { key: 'ArrowLeft' });
+    expect(screen.getByRole('tab', { name: 'This session' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(namesIn({ list })).not.toContain('Payouts');
+  });
+
+  it('closes the highlighted tab on Shift Delete without leaving the combobox', async () => {
+    await openList();
+    const field = screen.getByRole('combobox');
+    fireEvent.keyDown(field, { key: 'ArrowRight' });
+    fireEvent.keyDown(field, { key: 'ArrowUp' });
+
+    fireEvent.keyDown(field, { key: 'Delete', shiftKey: true });
+
+    await waitFor(() => expect(store.getState().browserSessionTabs[OTHER_ID]).toEqual([]));
+    screen.getByRole('listbox', { name: 'Suggestions' });
+  });
+
   it('says the tab did not save when its owner could not close it', async () => {
     const list = await openList();
     fireEvent.click(screen.getByRole('tab', { name: 'All' }));
@@ -263,6 +291,25 @@ describe('all tabs from the count button', () => {
     expect(screen.getByRole<HTMLInputElement>('combobox').value).toBe('payouts');
     expect(namesIn({ list })).toContain('Payouts');
     expect(store.getState().browserTabListAsks[HERE_ID]).toBeUndefined();
+  });
+
+  it('keeps the words of a showTab ask that arrives before an empty pane mounts', async () => {
+    stored = [PAYOUTS];
+    store.setState({
+      browserSessionTabs: { [HERE_ID]: [], [OTHER_ID]: [PAYOUTS] },
+      browserActiveTab: { [HERE_ID]: null, [OTHER_ID]: PAYOUTS.id },
+    });
+    store.getState().askBrowserTabList({ sessionId: HERE_ID, words: 'payouts' });
+
+    render(
+      <ToastProvider>
+        <BrowserPane sessionId={HERE_ID} onClose={() => undefined} />
+      </ToastProvider>,
+    );
+
+    const list = await screen.findByRole('listbox', { name: 'Suggestions' });
+    expect(screen.getByRole<HTMLInputElement>('combobox').value).toBe('payouts');
+    expect(namesIn({ list })).toEqual(['Payouts']);
   });
 });
 

@@ -104,7 +104,7 @@ together with the pane's shared profile warning.
 ### Clearing browser data
 
 `browser_data_clear` is the one door, the **Clear data of** and **Clear every
-site in** rows of the page menu. It takes `{ tabId, scope, host, extraHosts }`, with `scope` `site`
+site in** rows under **Clear data** in the page menu. It takes `{ tabId, scope, host, extraHosts }`, with `scope` `site`
 or `everything`. The settings row only opens the browser.
 
 - It holds a lease on the tab's profile until the tabs are closed. A second

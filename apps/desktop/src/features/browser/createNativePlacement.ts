@@ -7,12 +7,14 @@ import type { BrowserBounds, WantedView } from './types';
 import { VIEW_OWNERS } from './viewOwners';
 import { wakeTab } from './wakeTab';
 
-type ErrorParams = {
+type FailParams = {
   readonly error: unknown;
+  readonly target: WantedView | null;
 };
 
-type FailParams = ErrorParams & {
-  readonly target: WantedView | null;
+type ErrorParams = {
+  readonly error: unknown;
+  readonly tabId: string | null;
 };
 
 type Params = {
@@ -112,7 +114,7 @@ export const createNativePlacement = ({ sessionId, onError, onShown }: Params) =
           }
           if (!wasReported) {
             stuck.set(liveId, true);
-            onError({ error });
+            onError({ error, tabId: null });
           }
           return false;
         },
@@ -163,8 +165,11 @@ export const createNativePlacement = ({ sessionId, onError, onShown }: Params) =
       useAppStore.getState().unbindBrowserLiveTab({ sessionId, tabId: target.tab.id });
       return true;
     }
+    if (target !== null && isStale({ target })) {
+      return true;
+    }
     blockedTabId = target?.tab.id ?? null;
-    onError({ error });
+    onError({ error, tabId: target?.tab.id ?? null });
     return false;
   };
 

@@ -225,6 +225,18 @@ const waitForPoll = async () => {
 
 const reloadButton = () => screen.getByRole('button', { name: 'Reload' });
 
+type ClearRowParams = {
+  readonly menu: HTMLElement;
+  readonly name: string | RegExp;
+};
+
+const clearRowOf = ({ menu, name }: ClearRowParams): HTMLElement => {
+  if (screen.queryByRole('menuitem', { name }) === null) {
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Clear data' }));
+  }
+  return screen.getByRole('menuitem', { name });
+};
+
 const SITE_ROW = /^Clear data of /;
 const EVERY_ROW = 'Clear every site in Harborline';
 
@@ -232,7 +244,7 @@ const rowNameOf = ({ scope }: ScopeParams) => (scope === 'site' ? SITE_ROW : EVE
 
 const openConfirm = async ({ scope }: ScopeParams = { scope: 'site' }) => {
   const menu = openMore();
-  fireEvent.click(within(menu).getByRole('menuitem', { name: rowNameOf({ scope }) }));
+  fireEvent.click(clearRowOf({ menu, name: rowNameOf({ scope }) }));
   await screen.findByRole('group', { name: rowNameOf({ scope }) });
 };
 
@@ -280,8 +292,7 @@ describe('clear browser data', () => {
     await openPage();
 
     expect(reloadButton().hasAttribute('disabled')).toBe(false);
-    openMore();
-    const clear = screen.getByRole('menuitem', { name: 'Clear data of localhost' });
+    const clear = clearRowOf({ menu: openMore(), name: 'Clear data of localhost' });
     expect(clear.getAttribute('aria-disabled')).toBeNull();
   });
 
@@ -314,9 +325,10 @@ describe('clear browser data', () => {
     renderPane();
     await openPage();
 
-    const rows = within(openMore()).getAllByRole('menuitem');
-    expect(rows[rows.length - 1]?.textContent).toBe(EVERY_ROW);
-    fireEvent.click(screen.getByRole('menuitem', { name: EVERY_ROW }));
+    const menu = openMore();
+    const rows = within(menu).getAllByRole('menuitem');
+    expect(rows[rows.length - 1]?.textContent).toBe('Clear data');
+    fireEvent.click(clearRowOf({ menu, name: EVERY_ROW }));
     await screen.findByRole('group', { name: EVERY_ROW });
     screen.getByText('Signs you out of every site in Harborline.');
     fireEvent.click(screen.getByRole('button', { name: EVERY_ROW }));
@@ -413,8 +425,8 @@ describe('clear browser data', () => {
     await openPage();
 
     const menu = openMore();
-    expect(within(menu).queryByRole('menuitem', { name: SITE_ROW })).toBeNull();
-    fireEvent.click(within(menu).getByRole('menuitem', { name: EVERY_ROW }));
+    fireEvent.click(clearRowOf({ menu, name: EVERY_ROW }));
+    expect(screen.queryByRole('menuitem', { name: SITE_ROW })).toBeNull();
     fireEvent.click(await screen.findByRole('button', { name: EVERY_ROW }));
 
     await waitFor(() =>
@@ -575,7 +587,7 @@ describe('clear browser data', () => {
     await coverPage({ menu });
     await waitForPoll();
 
-    const row = within(menu).getByRole('menuitem', { name: SITE_ROW });
+    const row = clearRowOf({ menu, name: SITE_ROW });
     expect(row.getAttribute('aria-disabled')).toBeNull();
     fireEvent.click(row);
     fireEvent.click(await screen.findByRole('button', { name: SITE_ROW }));
@@ -590,7 +602,7 @@ describe('clear browser data', () => {
     hiddenState = 'closed';
     await coverPage({ menu });
 
-    const row = within(menu).getByRole('menuitem', { name: SITE_ROW });
+    const row = clearRowOf({ menu, name: SITE_ROW });
     await waitFor(() => expect(row.getAttribute('aria-disabled')).toBe('true'), POLLED);
   });
 

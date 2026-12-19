@@ -150,9 +150,16 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     onPolled: ({ facts: told }) => {
       reconcile({ facts: told });
       told.forEach((fact) => {
-        if (fact.state === 'closed') {
-          useAppStore.getState().unmarkBrowserTabElsewhere({ tabId: fact.id });
+        if (fact.state !== 'closed') {
+          return;
         }
+        const state = useAppStore.getState();
+        state.unmarkBrowserTabElsewhere({ tabId: fact.id });
+        Object.entries(state.browserLiveTabs[fact.sessionId] ?? {}).forEach(([rowId, liveId]) => {
+          if (liveId === fact.id) {
+            state.unmarkBrowserTabElsewhere({ tabId: rowId });
+          }
+        });
       });
     },
     onError: ({ error: failure }) => setError(browserFailureText({ error: failure })),

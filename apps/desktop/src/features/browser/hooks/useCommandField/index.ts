@@ -112,11 +112,8 @@ export const useCommandField = ({ model }: Params): CommandField => {
     if (!isFieldShown) {
       return;
     }
-    if (isEmpty) {
-      setDraft(null);
-    }
     fieldRef.current?.focus({ preventScroll: true });
-  }, [isFieldShown, isEmpty, model.isDrafting]);
+  }, [isFieldShown, model.isDrafting]);
 
   useEffect(() => {
     if (isFieldShown || !shouldFocusPillRef.current) {
