@@ -64,18 +64,13 @@ type RulesSectionEntry = (typeof RULES_GROUPS)[number]['sections'][number];
 
 export type RulesSection = RulesSectionEntry['id'];
 
-export const RULES_SECTIONS: ReadonlyArray<RulesSectionEntry> = RULES_GROUPS.flatMap(
+const RULES_SECTIONS: ReadonlyArray<RulesSectionEntry> = RULES_GROUPS.flatMap(
   (group): ReadonlyArray<RulesSectionEntry> => group.sections,
 );
-
-export const DEFAULT_RULES_SECTION: RulesSection = 'about-you';
 
 type SectionParams = {
   readonly section: string | null | undefined;
 };
-
-export const rulesSectionOf = ({ section }: SectionParams): RulesSection =>
-  RULES_SECTIONS.find((entry) => entry.id === section)?.id ?? DEFAULT_RULES_SECTION;
 
 export const rulesSectionEntryOf = ({ section }: SectionParams): RulesSectionEntry =>
   RULES_SECTIONS.find((entry) => entry.id === section) ?? RULES_SECTIONS[0]!;

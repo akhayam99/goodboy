@@ -239,7 +239,7 @@ const NOT_SHOWN_AT_REST: ReadonlySet<string> = new Set([
 
 describe('setting rows that moved to the Rules tab', () => {
   it('puts every moved row in one of the eight sections, and keeps its old page too', () => {
-    expect(RULES_SECTIONS.sort()).toEqual([
+    expect([...RULES_SECTIONS].sort()).toEqual([
       'about-you',
       'branches',
       'initiative',

@@ -16,14 +16,16 @@ type Props = {
 
 const noop = () => undefined;
 
-export const WorkspacePageScene = ({ tab, section = null }: Props) => {
+export const WorkspacePageScene = ({ tab, section }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     installSettingsInvokeMocks();
     seedSettingsBase();
     SETTINGS_PROJECTS_SEEDS.rows();
-    useAppStore.getState().navigate({ studio: { kind: 'workspace', tab, section } });
+    useAppStore
+      .getState()
+      .navigate({ studio: { kind: 'workspace', tab, section: section ?? null } });
     setIsReady(true);
   }, [tab, section]);
 

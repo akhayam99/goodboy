@@ -189,8 +189,8 @@ describe('Every run', () => {
 
     expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
       'New runs',
-      NAMES.spendCap,
-      'Replies',
+      NAMES.spendEachRun,
+      NAMES.howAgentsAnswer,
       'Guidance',
     ]);
     screen.getByTestId('runs-advanced');

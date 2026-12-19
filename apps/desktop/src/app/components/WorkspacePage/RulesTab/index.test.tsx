@@ -20,7 +20,11 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { RULES_GROUPS, type RulesSection } from '../../../../features/workspace/rulesSection';
+import {
+  RULES_GROUPS,
+  rulesSectionEntryOf,
+  type RulesSection,
+} from '../../../../features/workspace/rulesSection';
 import { NAMES } from '../../../../shared/utils/names';
 import { WorkspacePageScene } from '../../MockScene/scenes/surfaces/workspace-page/WorkspacePageScene';
 
@@ -114,13 +118,11 @@ describe('the Rules tab', () => {
           expect(hasBand({ name })).toBe(true);
         }
       }, WAIT);
-      const entry = RULES_GROUPS.flatMap((group) => group.sections).find(
-        (candidate) => candidate.id === section,
+      const entry = rulesSectionEntryOf({ section });
+      screen.getByText(entry.question);
+      expect(screen.getByRole('button', { name: entry.label }).getAttribute('aria-current')).toBe(
+        'true',
       );
-      expect(screen.getByText(entry?.question ?? '')).toBeDefined();
-      expect(
-        screen.getByRole('button', { name: entry?.label ?? '' }).getAttribute('aria-current'),
-      ).toBe('true');
     },
   );
 
