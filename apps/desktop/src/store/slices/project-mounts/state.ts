@@ -25,6 +25,7 @@ export type ProjectMountsState = {
   readonly sessionProjectMounts: Readonly<Record<string, ReadonlyArray<SessionProjectMount>>>;
   readonly sessionActiveProject: Readonly<Record<string, ProjectId>>;
   readonly sessionBranches: Readonly<Record<string, string>>;
+  readonly mountSetupFacts: Readonly<Record<string, string>>;
 };
 
 export const projectMountsInitialState: ProjectMountsState = {
@@ -40,4 +41,5 @@ export const projectMountsInitialState: ProjectMountsState = {
   sessionProjectMounts: {},
   sessionActiveProject: {},
   sessionBranches: {},
+  mountSetupFacts: {},
 };

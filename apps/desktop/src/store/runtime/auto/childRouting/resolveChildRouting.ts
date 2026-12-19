@@ -1,4 +1,4 @@
-import { isAutoChildProvider } from '@goodboy/core/auto';
+import { isAutoGitConfined } from '@goodboy/core/auto';
 import {
   orchestratorModelPool,
   parseWorkflowRoutingProposal,
@@ -571,13 +571,10 @@ export const resolveChildRouting = async ({
   const outcome = namedModelRefusalOf({ request, outcome: weighted }) ?? weighted;
   if (
     outcome.kind === 'ready' &&
-    !isAutoChildProvider({ provider: outcome.provider, role: request.role })
+    request.role === 'git' &&
+    !isAutoGitConfined({ provider: outcome.provider })
   ) {
-    return {
-      kind: 'blocked',
-      code: 'provider_unproven',
-      message: `${outcome.provider} cannot be confined to a role yet, so Auto does not hand work to it.`,
-    };
+    return scope.refusal({});
   }
   return outcome;
 };

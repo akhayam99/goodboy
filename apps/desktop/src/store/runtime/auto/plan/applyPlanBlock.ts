@@ -2,7 +2,6 @@ import {
   applyLeadPlanPatch,
   describeAutoRefusal,
   leadPlanChangeLineOf,
-  leadPlanCreatedLineOf,
   type AutoBlock,
   type AutoRefusalCode,
 } from '@goodboy/core/auto';
@@ -32,22 +31,34 @@ type RefuseParams = {
   readonly message: string;
 };
 
-type NoteParams = {
-  readonly message: string;
-};
-
 type LockedParams = {
   readonly ctx: AgentVerbContext;
   readonly tree: AutoTree;
 };
 
-const lockedStepIdsOf = async ({ ctx, tree }: LockedParams): Promise<ReadonlyArray<string>> =>
-  (await listAutoDelegations({ db: ctx.db, treeId: tree.id })).flatMap((delegation) => {
+type StepLocks = Readonly<{
+  lockedIds: ReadonlyArray<string>;
+  liveIds: ReadonlyArray<string>;
+}>;
+
+const stepLocksOf = async ({ ctx, tree }: LockedParams): Promise<StepLocks> => {
+  const delegations = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
+  const planned = delegations.flatMap((delegation) => {
     const step = delegation.request['step'];
-    const isLive = delegation.state !== 'settled' || delegation.outcome === 'completed';
     const isOfPlan = typeof delegation.request['planRevision'] === 'number';
-    return typeof step === 'string' && isOfPlan && isLive ? [step] : [];
+    return typeof step === 'string' && isOfPlan ? [{ step, delegation }] : [];
   });
+  return {
+    lockedIds: planned
+      .filter(
+        ({ delegation }) => delegation.state !== 'settled' || delegation.outcome === 'completed',
+      )
+      .map(({ step }) => step),
+    liveIds: planned
+      .filter(({ delegation }) => delegation.state !== 'settled')
+      .map(({ step }) => step),
+  };
+};
 
 type CurrentParams = {
   readonly current: LeadPlanRecord;
@@ -76,13 +87,6 @@ export const applyPlanBlock = async ({
     });
     return { kind: 'refused', code };
   };
-  const note = ({ message }: NoteParams): void =>
-    ctx.ports.noteApproval({
-      sessionId: tree.sessionId,
-      agentId: ended.agentId,
-      runId: ended.runId,
-      message,
-    });
   const current = await readLeadPlan({ db: ctx.db, tree });
   const request = block.plan;
   if (request.kind === 'create') {
@@ -109,7 +113,6 @@ export const applyPlanBlock = async ({
       });
     }
     await ctx.ports.refreshSessionArtifacts({ sessionId: tree.sessionId });
-    note({ message: leadPlanCreatedLineOf({ plan: request.plan }) });
     return { kind: 'applied' };
   }
   if (current === null || current.artifactId !== request.artifact) {
@@ -130,7 +133,7 @@ export const applyPlanBlock = async ({
   const patched = applyLeadPlanPatch({
     plan: current.plan,
     ops: request.ops,
-    lockedIds: await lockedStepIdsOf({ ctx, tree }),
+    ...(await stepLocksOf({ ctx, tree })),
   });
   if (patched.kind === 'refused') {
     return refuse({
@@ -157,6 +160,5 @@ export const applyPlanBlock = async ({
     });
   }
   await ctx.ports.refreshSessionArtifacts({ sessionId: tree.sessionId });
-  note({ message: line });
   return { kind: 'applied' };
 };

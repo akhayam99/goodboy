@@ -49,14 +49,20 @@ describe('providerAvailabilityOf', () => {
   });
 
   it('holds a failure from a run over a good check, then lets the check decide', () => {
-    const failure = { failure: 'authentication', at: NOW - 1_000 } as const;
-    expect(providerAvailabilityOf({ ...BASE, failure })).toBe('signed-out');
+    const failure = { failure: 'unreachable', at: NOW - 1_000 } as const;
+    expect(providerAvailabilityOf({ ...BASE, failure })).toBe('down');
     expect(
       providerAvailabilityOf({ ...BASE, failure: { ...failure, at: NOW - FAILURE_HOLD_MS + 1 } }),
-    ).toBe('signed-out');
+    ).toBe('down');
     expect(
       providerAvailabilityOf({ ...BASE, failure: { ...failure, at: NOW - FAILURE_HOLD_MS - 1 } }),
     ).toBe('available');
+  });
+
+  it('holds a sign-in failure until the provider signs in again', () => {
+    const failure = { failure: 'authentication', at: NOW - FAILURE_HOLD_MS * 50 } as const;
+    expect(providerAvailabilityOf({ ...BASE, failure })).toBe('signed-out');
+    expect(providerAvailabilityOf({ ...BASE, failure: null })).toBe('available');
   });
 
   it('names each failure class by its state', () => {

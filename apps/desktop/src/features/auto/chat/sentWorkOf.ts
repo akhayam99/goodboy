@@ -1,6 +1,8 @@
 import type { AgentId, Agent } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { delegationContinueOf } from '../delegationContinueOf';
+import { displayPlacesOf } from '../displayPlacesOf';
+import { displayTextOf } from '../displayTextOf';
 import { delegationCardOf } from './delegationCardOf';
 import { plainTextOf } from './plainTextOf';
 
@@ -17,15 +19,17 @@ export type SentWork = Readonly<{
   beforeMs: number;
 }>;
 
-export const sentWorkOf = ({ view, agents }: Params): ReadonlyArray<SentWork> =>
-  view.delegations.flatMap((delegation): ReadonlyArray<SentWork> => {
+export const sentWorkOf = ({ view, agents }: Params): ReadonlyArray<SentWork> => {
+  const places = displayPlacesOf({ delegations: view.delegations });
+  return view.delegations.flatMap((delegation): ReadonlyArray<SentWork> => {
     const given = delegationContinueOf({ delegation });
     if (given === null || given.from !== 'auto') {
       return [];
     }
-    const task = plainTextOf({ text: given.text });
+    const plain = plainTextOf({ text: given.text });
     const agent = agents.find((candidate) => candidate.id === delegation.childAgentId) ?? null;
-    if (task === null) {
+    const task = plain === null ? '' : displayTextOf({ text: plain, places });
+    if (task === '') {
       return [];
     }
     return [
@@ -38,3 +42,4 @@ export const sentWorkOf = ({ view, agents }: Params): ReadonlyArray<SentWork> =>
       },
     ];
   });
+};

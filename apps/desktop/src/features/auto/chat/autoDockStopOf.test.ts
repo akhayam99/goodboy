@@ -6,24 +6,13 @@ import { autoDockStopOf } from './autoDockStopOf';
 const ROOT = { status: 'running', stoppedBy: undefined, stoppedAt: undefined } as const;
 
 describe('autoDockStopOf', () => {
-  it('offers Show in chat only while agents run, and leaves the status to the chat', () => {
+  it('offers no Show in chat while agents run, only Stop run', () => {
     const view = aView({
       phase: 'waiting',
       delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'running' })],
     });
-    const showTrace = vi.fn();
-    const now = { segmentKey: 'plan-a', progress: '1 of 10 done' };
 
     const stop = autoDockStopOf({
-      view,
-      rootTurn: null,
-      rootAgent: ROOT,
-      isStopping: false,
-      stop: vi.fn(),
-      now,
-      showTrace,
-    });
-    const quiet = autoDockStopOf({
       view,
       rootTurn: null,
       rootAgent: ROOT,
@@ -32,9 +21,8 @@ describe('autoDockStopOf', () => {
     });
 
     expect(stop).toMatchObject({ label: 'Stop run', sentence: '' });
-    stop?.show?.run();
-    expect(showTrace).toHaveBeenCalledOnce();
-    expect(quiet?.show).toBeUndefined();
+    expect(stop).not.toHaveProperty('show');
+    expect(stop?.extras).toBeUndefined();
   });
 
   it('carries the notes and plan actions into the strip', () => {

@@ -353,6 +353,7 @@ export const deliverNext = async ({
       ? null
       : await deliveryPartsOf({ ctx, tree, rows });
   const text = parts === null ? (stored?.text ?? '') : joinDeliveryParts({ parts });
+  const resumeText = parts === null ? undefined : joinDeliveryParts({ parts, isResumed: true });
   const runId = ctx.ports.newId();
   const claims = claimStatements({ ctx, tree, rows, runId, text });
   const claimed = await ctx.db.transaction({ statements: claims });
@@ -373,6 +374,7 @@ export const deliverNext = async ({
       deliveryId: primary.id,
       rowIds: rows.map((row) => String(row.id)),
       text,
+      ...(resumeText !== undefined && { resumeText }),
       titleText: userTextOfRows({ rows }),
       images: userImagesOf({ rows }),
       permissionOnceAllows: userOnceAllowsOf({ rows }),

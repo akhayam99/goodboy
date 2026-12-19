@@ -41,12 +41,12 @@ cap still wins.
 
 ## Changing the limit
 
-The limit setting in the composer footer (`LeadLimitSetting`), after the level chip, opens **Spend and limit**: the spend
-figures, then the limit ("$5.00 from Harborline" by `autoLimitWordsOf`: the source
+The spend chip of the Lead head (`LeadSpendChip`) opens **Spend**: the spend
+figures, then the **Change limit** form (`LeadLimitForm`) with the limit ("$5.00 from Harborline" by `autoLimitWordsOf`: the source
 names the winner, "this Lead" once set), and the popover ends with the chain ("This Lead $5.00, then session $8.00, then
 Harborline $5.00. $5.00 comes first.").
 
-- The Lead head keeps the spend chip (`LeadSpendChip`): "$98.84 of $100.00" spent (the facts of the limit, `spentOfLimitTextOf`, only ever growing), and a popover with `leadLimitFiguresOf` (spent of the limit, left, reserved for the running turn, this request, turns), the rows of `leadSpendRowsOf` for this request (Lead with its share in the warning tone over the mark, the three costliest agents, "n more") and the raise control of the low budget card (`LeadBudgetRaiseForm`). With no limit it keeps **Change the limit**, which closes the chip and fires `autoLimitOpenEvent`. The footer chip says "Limit: $100.00".
+- The Lead head keeps the spend chip (`LeadSpendChip`): "$98.84 of $100.00" spent (the facts of the limit, `spentOfLimitTextOf`, only ever growing), and a popover with `leadLimitFiguresOf` (spent of the limit, left, reserved for the running turn, this request, turns), the rows of `leadSpendRowsOf` for this request (Lead with its share in the warning tone over the mark, the three costliest agents, "n more") and the raise control of the low budget card (`LeadBudgetRaiseForm`). The popover also opens on `autoLimitOpenEvent`. With no limit the raise control is absent and the **Change limit** form stays. The composer footer holds no limit chip.
 - The popover applies on Enter or close, also while the tree
   runs, with **Undo**. **Raise limit** on the tail opens it
   (`autoLimitOpenEvent`).
@@ -116,7 +116,7 @@ budget**. The app decides this from the figures, never from what the Lead
 wrote.
 
 - A step or an amount writes through `useAutoTreeCap` and `setAutoTreeCap`, the
-  write of the footer limit, with the cap it read. The footer limit and the
+  write of the Change limit form, with the cap it read. The form and the
   card show the same figure because both read the tree view.
 - A write that fails keeps the old limit and says why on the card ("The limit
   changed in another window."); pressing again retries from the stored limit. A
@@ -155,7 +155,7 @@ background summaries left out. One function owns each number.
 
 The limit popover reads the limit's own ledger instead, as **Spent so far**,
 **Left** and **Reserved for the running turn** (`leadLimitFiguresOf`, read by the
-footer setting and the head chip alike). The ledger counts every settled Lead
+head chip). The ledger counts every settled Lead
 turn and every settled agent run of the tree once; the run total sums
 telemetry, so it can differ.
 

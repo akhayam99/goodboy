@@ -97,7 +97,9 @@ const childTurn = (
 
 describe('the ports of Auto on the real store', () => {
   it('lists the mounts of a conversation the way mount picking reads them', async () => {
-    const { ports } = await worldWithPorts();
+    const { ports } = await worldWithPorts({
+      getState: () => Object.assign(Object.create(null), { mountSetupFacts: {} }),
+    });
 
     expect(await ports.loadMounts({ sessionId: AUTO_SEED_SESSION })).toEqual([
       {
@@ -109,8 +111,21 @@ describe('the ports of Auto on the real store', () => {
         revision: 3,
         isAttached: true,
         diskState: 'present',
+        setupFact: null,
       },
     ]);
+  });
+
+  it('hands the setup fact of a mount to mount picking, so a kickoff can carry it', async () => {
+    const fact = '**Setup** The app ran `pnpm install` in this mount and it failed (exit 1).';
+    const { ports } = await worldWithPorts({
+      getState: () =>
+        Object.assign(Object.create(null), { mountSetupFacts: { 'mount-ledger-core': fact } }),
+    });
+
+    const mounts = await ports.loadMounts({ sessionId: AUTO_SEED_SESSION });
+
+    expect(mounts.map((mount) => mount.setupFact)).toEqual([fact]);
   });
 
   it('starts a child turn with its role, frozen mount target and attempt id as delivery id', async () => {

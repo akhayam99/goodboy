@@ -1,5 +1,6 @@
 import type {
   AutoDelegationRole,
+  AutoJobName,
   BranchFacts,
   CheckReport,
   HostAction,
@@ -101,7 +102,7 @@ export type RoutingOutcome =
     }>
   | Readonly<{
       kind: 'blocked';
-      code: 'no_provider' | 'provider_unproven';
+      code: 'no_provider';
       message: string;
       cause?: CandidateCause | null;
     }>;
@@ -112,6 +113,11 @@ type LoadMountsParams = Readonly<{
 
 type ReadDivergedLineParams = Readonly<{
   mounts: ReadonlyArray<PickableMount>;
+}>;
+
+type ReadDeniedCallsParams = Readonly<{
+  agentId: AgentId;
+  runId: string;
 }>;
 
 export type TurnExit = 'ok' | 'error' | 'cancelled';
@@ -136,6 +142,7 @@ export type StartAutoTurnParams = Readonly<{
   deliveryId: string;
   rowIds?: ReadonlyArray<string>;
   text: string;
+  resumeText?: string;
   titleText?: string;
   images?: ReadonlyArray<MessageAttachment>;
   permissionOnceAllows?: ReadonlyArray<string>;
@@ -219,6 +226,17 @@ export type ReadCommittedFilesParams = Readonly<{
   base: string;
   head: string;
 }>;
+
+export type SetAsidePathsParams = Readonly<{
+  worktreePath: string;
+  base: string;
+  paths: ReadonlyArray<string>;
+  message: string;
+}>;
+
+export type SetAsidePathsOutcome =
+  | Readonly<{ kind: 'set_aside'; patch: string; head: string; isCommitted: boolean }>
+  | Readonly<{ kind: 'failed'; message: string }>;
 
 export type ReadHostChangesParams = Readonly<{
   sessionId: SessionId;
@@ -424,6 +442,14 @@ export type QueueChildMessageParams = Readonly<{
 export type RetireAsksParams = Readonly<{
   sessionId: SessionId;
   agentId: AgentId;
+  job?: AutoJobName | null;
+}>;
+
+export type DeniedAsk = Readonly<{
+  runId: string;
+  toolUseId: string;
+  call: string;
+  fact?: string;
 }>;
 
 export type NoteApprovalParams = Readonly<{
@@ -489,11 +515,12 @@ export type AutoPorts = Readonly<{
   askToSignIn: (params: AskToSignInParams) => void;
   refreshSessionArtifacts: (params: RefreshSessionArtifactsParams) => Promise<void>;
   noteApproval: (params: NoteApprovalParams) => void;
-  retireAsks: (params: RetireAsksParams) => void;
+  retireAsks: (params: RetireAsksParams) => ReadonlyArray<DeniedAsk>;
   applyLeadEdit: (params: ApplyLeadEditParams) => Promise<ApplyLeadEditOutcome>;
   noteLeadEdit: (params: NoteLeadEditParams) => void;
   loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;
   readDivergedLine?: (params: ReadDivergedLineParams) => Promise<string>;
+  readDeniedCalls?: (params: ReadDeniedCallsParams) => ReadonlyArray<string>;
   mountTaskFolders: (params: MountTaskFoldersParams) => Promise<TaskFoldersAdded>;
   attachMount: (params: AttachMountParams) => Promise<AttachMountOutcome>;
   mountProject: (params: MountProjectParams) => Promise<MountProjectOutcome>;
@@ -506,6 +533,7 @@ export type AutoPorts = Readonly<{
   readMountSnapshot: (params: ReadMountSnapshotParams) => Promise<MountSnapshot | null>;
   readCommittedFiles: (params: ReadCommittedFilesParams) => Promise<ReadonlyArray<string>>;
   readCommittedPatch: (params: ReadCommittedFilesParams) => Promise<string>;
+  setAsidePaths: (params: SetAsidePathsParams) => Promise<SetAsidePathsOutcome>;
   readHostChanges: (params: ReadHostChangesParams) => Promise<HostChanges>;
   readReviewPatch: (params: ReadReviewPatchParams) => Promise<string | null>;
   readRemoteHead: (params: ReadRemoteHeadParams) => Promise<RemoteRead>;

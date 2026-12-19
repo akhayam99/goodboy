@@ -340,6 +340,26 @@ fn keep_ref_for(branch: &str) -> String {
     format!("{KEEP_REF_PREFIX}{branch}")
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BranchRenameArgs {
+    pub repo_root: String,
+    pub from: String,
+    pub to: String,
+}
+
+pub(crate) fn rename_checked(args: &BranchRenameArgs) -> Result<(), BranchCleanupError> {
+    let cwd = repo_path(&args.repo_root)?;
+    if local_sha(cwd, &args.from).is_none() {
+        return Err(BranchCleanupError::BranchMissing);
+    }
+    if local_sha(cwd, &args.to).is_some() {
+        return Err(BranchCleanupError::BranchExists);
+    }
+    git(cwd, &["branch", "-m", "--", &args.from, &args.to])?;
+    Ok(())
+}
+
 fn repo_path(repo_root: &str) -> Result<&Path, BranchCleanupError> {
     let path = Path::new(repo_root);
     match path.exists() {
@@ -568,6 +588,13 @@ pub async fn branch_delete_checked(
 }
 
 #[tauri::command]
+pub async fn branch_rename_checked(args: BranchRenameArgs) -> Result<(), BranchCleanupError> {
+    tauri::async_runtime::spawn_blocking(move || rename_checked(&args))
+        .await
+        .map_err(join_error)?
+}
+
+#[tauri::command]
 pub async fn branch_restore(
     args: BranchRestoreArgs,
 ) -> Result<BranchRestoreOutcome, BranchCleanupError> {
@@ -628,6 +655,47 @@ mod tests {
         let sha = git_ok(root, &["rev-parse", "HEAD"]);
         git_ok(root, &["checkout", "main"]);
         sha
+    }
+
+    fn rename_args(root: &Path, from: &str, to: &str) -> BranchRenameArgs {
+        BranchRenameArgs {
+            repo_root: root.to_string_lossy().into_owned(),
+            from: from.to_string(),
+            to: to.to_string(),
+        }
+    }
+
+    #[test]
+    fn rename_moves_a_branch_held_by_a_worktree() {
+        let root = init_repo("rename-held");
+        let sha = feature_branch(&root, "hl/old-name");
+        let tree = root.join("tree");
+        git_ok(
+            &root,
+            &["worktree", "add", tree.to_str().unwrap(), "hl/old-name"],
+        );
+
+        rename_checked(&rename_args(&root, "hl/old-name", "fix/new-name")).unwrap();
+
+        assert_eq!(local_sha(&root, "fix/new-name"), Some(sha));
+        assert_eq!(local_sha(&root, "hl/old-name"), None);
+        assert_eq!(git_ok(&tree, &["branch", "--show-current"]), "fix/new-name");
+    }
+
+    #[test]
+    fn rename_refuses_a_missing_branch_and_a_taken_name() {
+        let root = init_repo("rename-refused");
+        feature_branch(&root, "hl/one");
+        feature_branch(&root, "hl/two");
+
+        assert_eq!(
+            rename_checked(&rename_args(&root, "hl/gone", "hl/three")),
+            Err(BranchCleanupError::BranchMissing)
+        );
+        assert_eq!(
+            rename_checked(&rename_args(&root, "hl/one", "hl/two")),
+            Err(BranchCleanupError::BranchExists)
+        );
     }
 
     fn delete_args(root: &Path, branch: &str, sha: &str, also_origin: bool) -> BranchDeleteArgs {

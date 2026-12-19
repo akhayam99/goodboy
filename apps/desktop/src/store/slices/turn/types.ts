@@ -62,6 +62,7 @@ export type SendTurnInput = Readonly<{
   captureMode?: 'new' | 'revise';
   briefVersion?: number;
   content: string;
+  leadResumeContent?: string;
   titleSource?: string;
   attachments?: ReadonlyArray<AttachmentInput>;
   storedAttachments?: ReadonlyArray<MessageAttachment>;

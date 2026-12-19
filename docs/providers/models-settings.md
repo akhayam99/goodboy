@@ -34,10 +34,8 @@ band is the one home of the policy and the priority rule.
   **Reset** turns every connected provider On
 - A session reads the policy live and ignores the `enabledProviders` it stored
 
-The Providers band lists only the providers the Lead can run on, in order. Two
-folds follow with a count: **Chat only** (connected providers the Lead never runs
-agents on) and **Not connected**, which holds **Open Connections**. Cursor
-carries a **reads only** tag, since it cannot be confined to a worktree to write code.
+The Providers band lists only the providers the Lead can run on, in order. One
+fold follows with a count: **Not connected**, which holds **Open Connections**.
 `useProviderPolicy` takes the provider ids to list.
 
 The page has no priority rule, room list, guards list or last-hours list. The

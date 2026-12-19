@@ -18,6 +18,7 @@ pub(crate) mod interface_addresses;
 pub(crate) mod key_monitor;
 #[cfg(target_os = "macos")]
 pub(crate) mod passkey_handler;
+pub(crate) mod web_corners;
 pub(crate) mod web_history;
 pub(crate) mod web_inspect;
 #[cfg(target_os = "macos")]

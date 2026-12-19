@@ -1,4 +1,5 @@
 import { prepareNewWorktree } from './prepareNewWorktree';
+import { runMountSetup } from './prepareNewWorktree/runMountSetup';
 import {
   insertSessionWorktree,
   updateSessionWorktreeRepoSlug,
@@ -84,10 +85,16 @@ type Params = {
   readonly branch?: string;
   readonly dirName?: string;
   readonly restore?: MountRestoreTarget;
+  readonly isReadyForAgent?: boolean;
 };
 
 const FOLDER_IN_PLACE_REFUSAL =
   'A plain folder works in place: no session folder is made inside it.';
+
+export type CreatedProjectMount = Readonly<{
+  mount: SessionProjectMount;
+  ready: Promise<void>;
+}>;
 
 export const createProjectMount = async ({
   set,
@@ -102,7 +109,8 @@ export const createProjectMount = async ({
   branch: plannedBranch,
   dirName: plannedDirName,
   restore,
-}: Params): Promise<SessionProjectMount> =>
+  isReadyForAgent = false,
+}: Params): Promise<CreatedProjectMount> =>
   withRepositoryAndMountLock({
     repoRoot: project.rootPath,
     mountKey: `${session.id}:${requestId}`,
@@ -251,15 +259,26 @@ export const createProjectMount = async ({
         }),
         ...mountViewPatch({ state, sessionId, mount }),
       }));
+      let ready: Promise<void> = Promise.resolve();
       if (existingWorktreePath === undefined) {
-        void prepareNewWorktree({
+        const preparing = prepareNewWorktree({
           saveSetting: get().saveSetting,
           reportError: get().reportError,
           sessionId,
           mountId,
           project,
           created,
+          ...(isReadyForAgent ? { runSetup: runMountSetup({ get, sessionId, mountId }) } : {}),
         });
+        if (isReadyForAgent) {
+          ready = preparing.then((fact) => {
+            if (fact !== null) {
+              set((state) => ({
+                mountSetupFacts: { ...state.mountSetupFacts, [mountId]: fact },
+              }));
+            }
+          });
+        }
       }
       void stampRepoSlug({
         sessionId,
@@ -268,6 +287,6 @@ export const createProjectMount = async ({
         worktreePath: created.worktreePath,
         projectId,
       });
-      return mount;
+      return { mount, ready };
     },
   });

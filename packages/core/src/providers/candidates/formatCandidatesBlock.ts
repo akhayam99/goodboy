@@ -1,6 +1,5 @@
 import type { AgentRole, ProviderId, StepSize } from '@goodboy/types';
-import { AUTO_RESUMING_PROVIDERS, AUTO_UNCONFINED_WRITER_PROVIDERS } from '../../auto/providers';
-import { AUTO_WRITER_ROLES } from '../../auto/roles';
+import { AUTO_RESUMING_PROVIDERS } from '../../auto/providers';
 import { RUNGS, type Rung } from '../autoRouting/effortLadder';
 import { rungForStep } from '../autoRouting/slotRungs';
 import { buildCandidates } from './buildCandidates';
@@ -200,19 +199,6 @@ type GuardLinesParams = TableParams & {
   readonly shown: ReadonlyArray<ProviderLine>;
 };
 
-const writerLine = ({ roles, scope, shown }: GuardLinesParams): ReadonlyArray<string> => {
-  const writers = roles.filter((role) => AUTO_WRITER_ROLES.some((writer) => writer === role));
-  const unconfined = shown
-    .map((line) => line.provider)
-    .filter((provider) => AUTO_UNCONFINED_WRITER_PROVIDERS.some((other) => other === provider));
-  if (scope !== 'helper' || writers.length === 0 || unconfined.length === 0) {
-    return [];
-  }
-  return [
-    `Agents that write code (${writers.join(', ')}) never run on ${joinWords({ words: unconfined })}, which cannot be confined to a worktree.`,
-  ];
-};
-
 const familyLine = ({ roles }: GuardLinesParams): ReadonlyArray<string> =>
   roles.includes('reviewer')
     ? [
@@ -236,7 +222,7 @@ const unavailableLine = ({ table }: GuardLinesParams): ReadonlyArray<string> => 
     return [];
   }
   const parts = table.unavailable.map(
-    ({ provider, cause }) => `${provider} (${candidateCauseTextOf({ cause, providerName: null })})`,
+    ({ provider, cause }) => `${provider} (${candidateCauseTextOf({ cause })})`,
   );
   return [`Not available now: ${parts.join(', ')}.`];
 };
@@ -294,7 +280,6 @@ const render = ({
     rungLine({ roles }),
     ...shown.map((line) => providerLineText({ line, detail })),
     ...(hidden > 0 ? [`${hidden} more ${hidden === 1 ? 'provider' : 'providers'} not shown.`] : []),
-    ...writerLine(guards),
     ...familyLine(guards),
     ...pinLine(guards),
     ...unavailableLine(guards),

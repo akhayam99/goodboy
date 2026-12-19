@@ -13,7 +13,6 @@ type Params = {
   readonly rootAgent: Pick<Agent, 'status' | 'stoppedBy' | 'stoppedAt'>;
   readonly lastItem: TranscriptItem | undefined;
   readonly project: string | null;
-  readonly progress?: string | null;
 };
 
 export type AutoLiveRowFacts = Readonly<{
@@ -28,7 +27,6 @@ export const autoLiveRowOf = ({
   rootAgent,
   lastItem,
   project,
-  progress = null,
 }: Params): AutoLiveRowFacts | null => {
   if (view.tree.phase === 'stopping') {
     return null;
@@ -43,17 +41,16 @@ export const autoLiveRowOf = ({
   if (facts === null || (facts.state !== 'working' && facts.state !== 'waiting')) {
     return null;
   }
-  const tail = progress === null ? '' : ` · ${progress}`;
   if (rootTurn?.kind === 'running') {
     return {
       state: 'working',
-      phrase: `${livePhraseOf({ lastItem, project })}${tail}`,
+      phrase: livePhraseOf({ lastItem, project }),
       startedAt: rootTurn.startedAt,
     };
   }
   return {
     state: facts.state,
-    phrase: `${waitingTextOf({ view }) ?? facts.phrase}${tail}`,
+    phrase: waitingTextOf({ view }) ?? facts.phrase,
     startedAt: brandId<IsoDateTime>({ value: new Date(view.tree.updatedAt).toISOString() }),
   };
 };

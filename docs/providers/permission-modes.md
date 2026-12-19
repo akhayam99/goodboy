@@ -41,8 +41,8 @@ other mode runs the `plan` agent without the flag.
 `opencode run` 1.19.0 answers an ask it was not allowed to approve by rejecting it
 ("The user rejected permission to use this specific tool call"), checked with a
 write outside the folder. It does not wait. The `plan` agent's shell ask has not
-been checked, so `ensure_confinement` still refuses every reading role on an
-opencode binary, and Auto stays off the whole family (`AUTO_UNCONFINED_PROVIDERS`).
+been checked, so a reading role on an opencode binary runs on its brief alone, and the
+scope check sets aside any edit.
 The app's own summarizer runs do not pass the flag.
 
 ### Cursor read-only jobs

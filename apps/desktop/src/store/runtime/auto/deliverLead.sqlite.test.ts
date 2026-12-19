@@ -71,13 +71,53 @@ describe('the text a delivery hands to the Lead turn', () => {
     expect(text).toContain('EARLIER IN THIS CONVERSATION, OLDEST FIRST');
     expect(text.split('question one')).toHaveLength(2);
     expect(text).toContain('WHAT THE USER ASKED IN THIS RUN, OLDEST FIRST');
-    expect(text.split('EARLIER IN THIS CONVERSATION, OLDEST FIRST')[1]).not.toContain(
-      'question one',
-    );
+    expect(
+      text.split('EARLIER IN THIS CONVERSATION, OLDEST FIRST')[1]?.split('RUN LEDGER')[0],
+    ).not.toContain('question one');
+    expect(text).toContain('GOAL: question one');
     expect(text).toContain('question two');
     expect(text).toContain('question three');
     expect(text).toContain('question four');
     expect(text.split('question now')).toHaveLength(2);
+  });
+});
+
+describe('the news only text a delivery offers for a resumed Lead turn', () => {
+  it('keeps the news and the run ledger and leaves out the state the session already has', async () => {
+    const state = await makeDeliveryWorld();
+    for (const [index, text] of ['one', 'two'].entries()) {
+      await addUserRow({
+        world: state.world,
+        id: `outbox-user-${index}`,
+        text: `question ${text}`,
+        atMs: 1_000 + index,
+      });
+      await state.world.db.execute(
+        `UPDATE auto_outbox SET state = 'accepted', accepted_run_id = ? WHERE id = ?`,
+        [`run-${index}`, `outbox-user-${index}`],
+      );
+    }
+    await addUserRow({
+      world: state.world,
+      id: 'outbox-user-9',
+      text: 'question now',
+      atMs: 2_000,
+    });
+
+    await deliver(state);
+
+    const [turn] = state.ports.autoTurns;
+    expect(turn?.text).toContain('EARLIER IN THIS CONVERSATION, OLDEST FIRST');
+    expect(turn?.text).toContain('STATE OF THIS CONVERSATION');
+    expect(turn?.resumeText).toContain('question now');
+    expect(turn?.resumeText).toContain('RUN LEDGER');
+    expect(turn?.resumeText).not.toContain('EARLIER IN THIS CONVERSATION');
+    expect(turn?.resumeText).not.toContain('WHAT THE USER ASKED IN THIS RUN');
+    expect(
+      turn?.resumeText
+        ?.trimEnd()
+        .endsWith(turn?.text.slice(turn.text.indexOf('RUN LEDGER')).trimEnd() ?? ''),
+    ).toBe(true);
   });
 });
 

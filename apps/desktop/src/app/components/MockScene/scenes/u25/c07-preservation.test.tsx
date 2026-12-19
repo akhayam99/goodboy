@@ -62,11 +62,12 @@ describe('Auto: every capability keeps a home in Auto', () => {
     expect(screen.queryByText(/Spend cap/)).toBeNull();
   });
 
-  it('Spent, Reserved, Left: the Limit chip says the limit, its popover the rest', async () => {
+  it('Spent, Reserved, Left: the head chip says spent of the limit, its popover the rest', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-working'] });
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Limit: \$10\.00/ }, WAIT));
-    const popover = await screen.findByRole('dialog', { name: 'Spend and limit' });
+    fireEvent.click(await screen.findByRole('button', { name: /^Spent .* of \$10\.00/ }, WAIT));
+    const popover = await screen.findByRole('dialog', { name: 'Spend' });
+    within(popover).getByRole('form', { name: 'Change limit' });
     expect(within(popover).getByText('Spent so far')).toBeDefined();
     expect(within(popover).getAllByText('$0.27 of $10.00').length).toBeGreaterThan(0);
     expect(within(popover).getByText('Reserved for the running turn')).toBeDefined();

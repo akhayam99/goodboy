@@ -67,7 +67,7 @@ const childOf = ({ template, state }: ChildParams): AutoDelegation => ({
   target: { mountName: 'payments-api', mountId: MOUNT_ID, branch: BRANCH },
   state: 'settled',
   outcome: state === 'today' ? 'failed' : 'blocked',
-  reason: state === 'today' ? 'process_error' : 'no_shell',
+  reason: state === 'today' ? 'process_error' : 'command_denied',
   result:
     state === 'today'
       ? null

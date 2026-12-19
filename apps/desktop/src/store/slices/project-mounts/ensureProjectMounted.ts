@@ -66,6 +66,7 @@ export const ensureProjectMounted = (set: SetFn, get: GetFn) => {
     branch,
     dirName,
     restore,
+    isReadyForAgent,
   }: EnsureProjectMountedInput): Promise<EnsureProjectMountedResult> => {
     const trimmedReason = reason.trim();
     if (trimmedReason === '') {
@@ -147,7 +148,7 @@ export const ensureProjectMounted = (set: SetFn, get: GetFn) => {
       return { status: 'in-place', mountIds: [] };
     }
     const mountId = plannedMountId ?? (crypto.randomUUID() as MountId);
-    const mount = await withMountLock({
+    const created = await withMountLock({
       key: `session:${sessionId}`,
       run: async () => {
         const allocated = await listWorktreesForSession(tauriDatabase, sessionId);
@@ -164,10 +165,13 @@ export const ensureProjectMounted = (set: SetFn, get: GetFn) => {
           ...(branch === undefined ? {} : { branch }),
           ...(dirName === undefined ? {} : { dirName }),
           ...(restore === undefined ? {} : { restore }),
+          ...(isReadyForAgent === true ? { isReadyForAgent } : {}),
         });
       },
     });
+    await created.ready;
     await persistSoleDestination({ set, get, sessionId });
+    const { mount } = created;
     return { status: 'created', createdMountId: mount.mountId, mountIds: [mount.mountId] };
   };
   return async (input: EnsureProjectMountedInput): Promise<EnsureProjectMountedResult> => {

@@ -1,5 +1,6 @@
 import {
   AUTO_HOST_ACTIONS_MAX,
+  canJobEmitMarker,
   hostActionKeyOf,
   hostActionsLeftOutOf,
   hostActionsOf,
@@ -24,15 +25,13 @@ export type ScribeHostActions = Readonly<{
   askedBranches: ReadonlyArray<string>;
 }>;
 
-const GIT_KINDS: ReadonlyArray<HostAction['kind']> = ['retarget', 'close', 'deleteBranch'];
-
 type AllowedParams = {
   readonly action: HostAction;
   readonly role: 'scribe' | 'git';
 };
 
 const isAllowedFor = ({ action, role }: AllowedParams): boolean =>
-  GIT_KINDS.includes(action.kind) === (role === 'git');
+  canJobEmitMarker({ job: role, kind: action.kind });
 
 export const scribeHostActionsOf = async ({
   ctx,

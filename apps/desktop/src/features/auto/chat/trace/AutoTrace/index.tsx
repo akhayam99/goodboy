@@ -18,13 +18,12 @@ import { publishRowsOf } from '../../publishRowsOf';
 import { useAgentsTotal } from '../../hooks/useAgentsTotal';
 import { usePublishAct } from '../../usePublishAct';
 import type { TraceToggleParams } from '../traceFoldTypes';
-import { traceCountsOf } from '../traceCountsOf';
+import { traceHeadOf } from '../traceHeadOf';
 import { traceWaitsForOf } from '../traceWaitsForOf';
 import { TraceFoldLine } from '../TraceFoldLine';
 import { TraceLeadLine } from '../TraceLeadLine';
 import { TracePlannedRow } from '../TracePlannedRow';
 import { traceRailPositionOf } from '../traceRailPositionOf';
-import { traceFactsOf } from '../traceFactsOf';
 import { traceFoldOf } from '../traceFoldOf';
 import { traceItemsOf } from '../traceItemsOf';
 import type { TraceModel } from '../traceTypes';
@@ -72,25 +71,16 @@ export const AutoTrace = ({
       next.add(key);
       return next;
     });
-  const counts = traceCountsOf({ trace });
+  const head = traceHeadOf({ trace, isPlanStarted });
   const agentIds = trace.nodes.flatMap((node) =>
     node.card === null ? [] : [node.card.childAgentId],
   );
   const total = useAgentsTotal({ sessionId, agentIds });
-  const isAwaitingApproval = trace.nodes.every((node) => node.delegation === null);
-  const countsText = isAwaitingApproval
-    ? traceFactsOf({ trace, isPlanStarted })
-    : [
-        `${counts.done} of ${counts.total} done`,
-        counts.failed > 0 ? `${counts.failed} failed` : null,
-      ]
-        .filter((part): part is string => part !== null)
-        .join(', ');
   return (
     <AgentsCardFrame label={trace.name} dataAttributes={{ 'data-auto-trace': segmentKey }}>
       <AgentsCardHeader
-        name={counts.total === 1 ? '1 agent' : `${counts.total} agents`}
-        counts={countsText}
+        name={head.name}
+        counts={head.counts}
         total={total}
         providers={
           <AgentsCardProviders
@@ -112,7 +102,7 @@ export const AutoTrace = ({
             return <TraceLeadLine key={item.key} text={item.text} position={position} />;
           }
           const { node } = item;
-          const waitText = traceWaitsForOf({ node, all: trace.nodes }) ?? 'Waiting';
+          const waitText = traceWaitsForOf({ node, all: trace.nodes }) ?? 'Not started';
           if (node.delegation === null || node.card === null) {
             return (
               <TracePlannedRow key={item.key} node={node} position={position} waitText={waitText} />

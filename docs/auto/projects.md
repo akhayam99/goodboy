@@ -76,9 +76,20 @@ collapses to its answered line until Auto's next turn.
 3. A writer without one gets the only usable mount, else `mount_ambiguous` (Auto
    never guesses a write) or `mount_missing`.
 
-Before `mount_missing` while Add a project is not Ask, `pickChildMount` lets a
-writer pick folders as a single agent does (`mountTaskFolders`,
-[mounts.md](../mounts.md#who-picks-the-folders)): the project its `mount` names,
-or with none usable the only repo, a linked task's repo, or repos its task names
-exactly. Inside the session's allowance they are mounted and the pick runs again;
-past it a mount proposal waits for the user.
+Before `mount_missing`, `pickChildMount` mounts the area a child names (`area`, or
+`mount` as alias), for a reader as for a writer, once per session through
+`mountTaskFolders` ([mounts.md](../mounts.md#who-picks-the-folders)), unless Add a
+project is Ask: the user decides there. The pick then runs again. With no area named and Add a project not Ask, a writer picks folders as a
+single agent does: the only repo, a linked task's repo, or repos its task names
+exactly. Past the session's allowance a mount proposal waits for the user. An area
+that is no project of the workspace is refused with a line saying so.
+
+A Lead child cannot add a project or fork a mount: a `materialize` request in its
+turn and the `fork` verb in a Lead session are refused, and the child closes saying
+which project the work needs. A child with no open attempt gets no turn: a mount
+continuation for it is dropped (`isSettledLeadChild`), so a settled child runs
+again only when the Lead delegates again.
+
+A close that says it committed while the app attributes no changed file to a
+writer's attempt carries a line saying so in the result the Lead reads
+(`renderDelegationResult`).

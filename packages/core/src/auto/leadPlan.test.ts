@@ -10,7 +10,6 @@ import {
 import {
   leadPlanApproachOf,
   leadPlanChangeLineOf,
-  leadPlanCreatedLineOf,
   leadPlanMarkdownOf,
   leadPlanSectionOf,
   LEAD_PLAN_NONE_TEXT,
@@ -36,6 +35,7 @@ describe('applyLeadPlanPatch', () => {
       plan: PLAN,
       ops: [{ op: 'add', step: step('4', ['3']) }],
       lockedIds: [],
+      liveIds: [],
     });
 
     expect(outcome).toMatchObject({ kind: 'ok', changes: [{ kind: 'added', id: '4' }] });
@@ -52,6 +52,7 @@ describe('applyLeadPlanPatch', () => {
       plan: PLAN,
       ops: [{ op: 'split', step: '2', into: [step('2a'), step('2b')] }],
       lockedIds: [],
+      liveIds: [],
     });
 
     if (outcome.kind !== 'ok') {
@@ -67,6 +68,7 @@ describe('applyLeadPlanPatch', () => {
       plan: PLAN,
       ops: [{ op: 'drop', step: '2', reason: 'the relay needs no change' }],
       lockedIds: [],
+      liveIds: [],
     });
 
     if (outcome.kind !== 'ok') {
@@ -84,25 +86,60 @@ describe('applyLeadPlanPatch', () => {
         { op: 'drop', step: '9', reason: 'gone' },
       ],
       lockedIds: [],
+      liveIds: [],
     });
 
     expect(outcome).toEqual({ kind: 'refused', message: 'step 9 is not a step of this plan' });
   });
 
-  it('refuses to split or drop a step that has an agent', () => {
+  it('refuses to split a step that has an agent', () => {
     const split = applyLeadPlanPatch({
       plan: PLAN,
       ops: [{ op: 'split', step: '1', into: [step('1a'), step('1b')] }],
       lockedIds: ['1'],
+      liveIds: [],
     });
+
+    expect(split).toMatchObject({ kind: 'refused' });
+  });
+
+  it('refuses to drop a step whose agent is still working', () => {
     const drop = applyLeadPlanPatch({
       plan: PLAN,
       ops: [{ op: 'drop', step: '1', reason: 'late' }],
       lockedIds: ['1'],
+      liveIds: ['1'],
     });
 
-    expect(split).toMatchObject({ kind: 'refused' });
     expect(drop).toMatchObject({ kind: 'refused' });
+  });
+
+  it('drops a step whose agents have all settled when the drop gives a reason', () => {
+    const drop = applyLeadPlanPatch({
+      plan: PLAN,
+      ops: [{ op: 'drop', step: '1', reason: 'The user dropped the backend.' }],
+      lockedIds: ['1'],
+      liveIds: [],
+    });
+
+    expect(drop).toMatchObject({
+      kind: 'ok',
+      changes: [{ kind: 'dropped', id: '1', reason: 'The user dropped the backend.' }],
+    });
+  });
+
+  it('asks for a reason to drop a step that has settled agents', () => {
+    const drop = applyLeadPlanPatch({
+      plan: PLAN,
+      ops: [{ op: 'drop', step: '1', reason: ' ' }],
+      lockedIds: ['1'],
+      liveIds: [],
+    });
+
+    expect(drop).toMatchObject({
+      kind: 'refused',
+      message: expect.stringContaining('needs a reason'),
+    });
   });
 
   it('refuses a duplicate id, a split into one part and an unknown order', () => {
@@ -110,16 +147,19 @@ describe('applyLeadPlanPatch', () => {
       plan: PLAN,
       ops: [{ op: 'add', step: step('2') }],
       lockedIds: [],
+      liveIds: [],
     });
     const single = applyLeadPlanPatch({
       plan: PLAN,
       ops: [{ op: 'split', step: '3', into: [step('3a')] }],
       lockedIds: [],
+      liveIds: [],
     });
     const unknown = applyLeadPlanPatch({
       plan: PLAN,
       ops: [{ op: 'add', step: step('4', ['9']) }],
       lockedIds: [],
+      liveIds: [],
     });
 
     expect(duplicate).toMatchObject({ kind: 'refused', message: 'step 2 already exists' });
@@ -132,6 +172,7 @@ describe('applyLeadPlanPatch', () => {
       plan: { ...PLAN, steps: [step('1')] },
       ops: [{ op: 'drop', step: '1', reason: 'none' }],
       lockedIds: [],
+      liveIds: [],
     });
 
     expect(outcome).toMatchObject({ kind: 'refused' });
@@ -176,7 +217,6 @@ describe('the plan text', () => {
 
     expect(line).toBe('Plan v3: added 4, split 2 into 2a and 2b, dropped 3 (not needed)');
     expect(line).not.toContain('\n');
-    expect(leadPlanCreatedLineOf({ plan: PLAN })).toBe('Plan v1: 3 steps');
   });
 
   it('says no approval is needed when the user is never asked', () => {

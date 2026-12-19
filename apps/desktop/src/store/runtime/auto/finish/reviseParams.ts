@@ -1,4 +1,9 @@
-import type { ChildClosing, ResultChangedFile, ResultRemote } from '@goodboy/core/auto';
+import type {
+  ChildClosing,
+  ResultChangedFile,
+  ResultRemote,
+  ResultSetAside,
+} from '@goodboy/core/auto';
 import type { AutoAttempt, AutoDelegation, AutoTree } from '@goodboy/db';
 import type { ChildTurnEnded } from '../ports';
 import type { AgentVerbContext } from '../verbContext';
@@ -15,7 +20,7 @@ export type Context = {
 export type Attribution = Readonly<{
   changedFiles: ReadonlyArray<ResultChangedFile>;
   changedLines: number | null;
-  hasReadOnlyViolation: boolean;
+  setAside: ResultSetAside | null;
   remote: ResultRemote | null;
   endHead: string | null;
   refusal: string | null;

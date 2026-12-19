@@ -20,9 +20,6 @@ export const plainOutcomeOf = ({ params, envelope }: PlainOutcomeParams): PlainO
   if (attribution.refusal !== null && ended.exit === 'ok') {
     return { outcome: 'failed', reason: attribution.refusal };
   }
-  if (attribution.hasReadOnlyViolation && ended.exit === 'ok') {
-    return { outcome: 'failed', reason: 'role_read_only_violation' };
-  }
   if (closing.question !== null && ended.exit === 'ok' && isOverQuestionLimit({ delegation })) {
     return { outcome: 'blocked', reason: 'question_limit' };
   }

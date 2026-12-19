@@ -1,6 +1,13 @@
-import type { ProviderId, ProviderPolicy, Session, SessionId, WorkflowRunId } from '@goodboy/types';
+import {
+  PROVIDER_IDS,
+  type ProviderId,
+  type ProviderPolicy,
+  type Session,
+  type SessionId,
+  type WorkflowRunId,
+} from '@goodboy/types';
+import { isAutoGitConfined } from '@goodboy/core/auto';
 import { runProviderPool } from '../workflows/runProviderPool';
-import { autoChildProviders, type AutoDelegationRole } from '@goodboy/core/auto';
 import { workspaceProviderPool } from './workspaceProviderPool';
 
 type Params = {
@@ -8,7 +15,7 @@ type Params = {
   readonly sessionId: SessionId;
   readonly workflowRunId?: WorkflowRunId | null;
   readonly policy: ProviderPolicy | null;
-  readonly role: AutoDelegationRole;
+  readonly role?: string | null;
 };
 
 export const autoChildPool = ({
@@ -16,7 +23,7 @@ export const autoChildPool = ({
   sessionId,
   workflowRunId = null,
   policy,
-  role,
+  role = null,
 }: Params): ReadonlyArray<ProviderId> => {
   const pool = runProviderPool({
     sessions,
@@ -24,6 +31,7 @@ export const autoChildPool = ({
     workflowRunId,
     workspacePool: workspaceProviderPool({ policy }),
   });
-  const allowed = autoChildProviders({ role });
-  return pool === null ? allowed : allowed.filter((provider) => pool.includes(provider));
+  const inPool =
+    pool === null ? PROVIDER_IDS : PROVIDER_IDS.filter((provider) => pool.includes(provider));
+  return role === 'git' ? inPool.filter((provider) => isAutoGitConfined({ provider })) : inPool;
 };
