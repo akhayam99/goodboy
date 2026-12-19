@@ -5,6 +5,8 @@ import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { selectTaskModel } from '../../runtime/models/selectTaskModel';
 import { runHelperTask } from '../providerLimits/runHelperTask';
 import type { GetFn, SetFn } from './types';
+import type { VoicePhrase } from './warm/createVoicePhrase';
+import type { WarmTiming } from './warm/warmTypes';
 
 const VOICE_MODEL_BUDGET_MS = 20_000;
 
@@ -15,6 +17,12 @@ type Params = {
   readonly workspaceId: WorkspaceId | null;
   readonly shouldStop: () => boolean;
   readonly onRun: (params: RunStartParams) => void;
+  readonly phrase?: VoicePhrase;
+  readonly onTiming?: (params: TimingParams) => void;
+};
+
+type TimingParams = {
+  readonly timing: WarmTiming;
 };
 
 type RunStartParams = {
@@ -55,6 +63,8 @@ export const voiceModelComplete = ({
   workspaceId,
   shouldStop,
   onRun,
+  phrase,
+  onTiming,
 }: Params): VoiceComplete => {
   const first = selectTaskModel({
     state: get(),
@@ -62,6 +72,24 @@ export const voiceModelComplete = ({
     workspaceId,
     task: 'voice_coordinator',
   });
+  const answerOf = async ({ model, prompt, runId }: AskParams): Promise<string> => {
+    const warm = phrase === undefined ? null : await phrase.ask({ model, prompt, runId });
+    if (warm !== null) {
+      if (warm.error !== null) {
+        throw new Error(warm.error);
+      }
+      onTiming?.({ timing: warm.timing });
+      return warm.text;
+    }
+    if (shouldStop()) {
+      throw new Error('The voice round was stopped.');
+    }
+    const begun = Date.now();
+    const text = await askOnce({ model, prompt, runId });
+    const totalMs = Date.now() - begun;
+    onTiming?.({ timing: { route: 'oneShot', startMs: totalMs, firstByteMs: totalMs, totalMs } });
+    return text;
+  };
   return async ({ prompt }) => {
     const chain = await runHelperTask<string>({
       set,
@@ -75,7 +103,7 @@ export const voiceModelComplete = ({
       run: ({ ...model }) => {
         const runId = crypto.randomUUID();
         onRun({ runId });
-        return askOnce({ model, prompt, runId });
+        return answerOf({ model, prompt, runId });
       },
     });
     if (!chain.ok) {

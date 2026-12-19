@@ -16,6 +16,7 @@ type Params = {
   readonly callsLeft: number;
   readonly results: ReadonlyArray<VoiceToolResult>;
   readonly isTainted: boolean;
+  readonly sentResults?: number;
 };
 
 const openConfirmOf = ({ state }: Pick<Params, 'state'>): string | null => {
@@ -35,6 +36,7 @@ export const voiceTurnInputOf = ({
   callsLeft,
   results,
   isTainted,
+  sentResults,
 }: Params): VoiceTurnInput => ({
   tools,
   shortlist,
@@ -48,4 +50,5 @@ export const voiceTurnInputOf = ({
   callsLeft,
   results,
   isTainted,
+  ...(sentResults === undefined ? {} : { sentResults }),
 });

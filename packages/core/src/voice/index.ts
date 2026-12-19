@@ -1,5 +1,5 @@
 export { askVoiceTurn } from './askVoiceTurn';
-export { buildVoiceTurn } from './buildVoiceTurn';
+export { buildVoiceTurn, voiceSystemPromptOf } from './buildVoiceTurn';
 export { parseVoiceTurn } from './parseVoiceTurn';
 export { VOICE_LOOP_LIMITS } from './voiceLoopLimits';
 export { foldVoiceSummary } from './foldVoiceSummary';

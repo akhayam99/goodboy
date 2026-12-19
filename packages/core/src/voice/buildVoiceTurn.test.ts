@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildVoiceTurn } from './buildVoiceTurn';
+import { buildVoiceTurn, voiceSystemPromptOf } from './buildVoiceTurn';
 import { voiceToolsOf } from './tools/voiceToolsOf';
 import type { VoiceTool } from './tools/voiceTool';
 import type { VoiceTurnInput } from './voiceTurnTypes';
@@ -70,5 +70,38 @@ describe('a voice round prompt', () => {
       userMessage.indexOf('Place on screen'),
     );
     expect(userMessage.indexOf('Place on screen')).toBeLessThan(userMessage.indexOf('Sentence:'));
+  });
+
+  it('has no follow up unless the caller says how many results the model already saw', () => {
+    expect(buildVoiceTurn(inputOf({})).followUp).toBeUndefined();
+  });
+
+  it('builds a follow up with the round and only the results the model has not seen', () => {
+    const results = [
+      { tool: 'look.sessions', argsLine: '{}', text: 'seen already', isUntrusted: false },
+      { tool: 'look.prs', argsLine: '{}', text: 'fresh from the app', isUntrusted: false },
+    ];
+
+    const { followUp } = buildVoiceTurn(
+      inputOf({ round: 2, callsLeft: 6, results, sentResults: 1 }),
+    );
+
+    expect(followUp).toContain('Round 2 of');
+    expect(followUp).toContain('Tool calls left: 6.');
+    expect(followUp).toContain('fresh from the app');
+    expect(followUp).not.toContain('seen already');
+    expect(followUp).not.toContain('Sentence:');
+  });
+
+  it('repeats the untrusted warning in the follow up', () => {
+    const { followUp } = buildVoiceTurn(inputOf({ isTainted: true, sentResults: 0 }));
+
+    expect(followUp).toContain('every change now asks the developer first');
+  });
+
+  it('gives the same system prompt from the tools alone, so a spare can start before the phrase', () => {
+    expect(voiceSystemPromptOf({ tools: voiceToolsOf({ doTools: [] }) })).toBe(
+      buildVoiceTurn(inputOf({})).systemPrompt,
+    );
   });
 });

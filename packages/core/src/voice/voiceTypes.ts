@@ -54,6 +54,7 @@ export type VoiceArgCheck =
 export type VoicePrompt = {
   readonly systemPrompt: string;
   readonly userMessage: string;
+  readonly followUp?: string;
 };
 
 export type VoiceCompleteParams = {

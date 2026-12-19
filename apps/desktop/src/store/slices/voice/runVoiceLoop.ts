@@ -38,6 +38,8 @@ import { syncPlanHistory } from './syncPlanHistory';
 import type { LoopParams, GetFn, SetFn } from './types';
 import type { UtteranceRoute } from './utteranceRoute';
 import { voiceModelComplete } from './voiceModelComplete';
+import { createVoicePhrase } from './warm/createVoicePhrase';
+import { voiceWarmPool } from './warm/voiceWarmPool';
 import { waitingStepOf } from './waitingStepOf';
 import { writeTurn } from './writeTurn';
 
@@ -142,7 +144,10 @@ export const runVoiceLoop =
     let lastLookAt: number | null = null;
     let planId: string | null = null;
     const results: Array<VoiceToolResult> = [];
+    const phrase = createVoicePhrase({ pool: voiceWarmPool });
+    let sentResults: number | undefined;
     const complete = voiceModelComplete({
+      phrase,
       set,
       get,
       sessionId,
@@ -196,6 +201,7 @@ export const runVoiceLoop =
 
     const end = async ({ status, text, outcome, headline, refs }: EndParams): Promise<void> => {
       phase = 'over';
+      phrase.close();
       if (text !== null) {
         add({ items: [{ kind: 'end', text }] });
       }
@@ -306,10 +312,12 @@ export const runVoiceLoop =
 
     const settled = async ({ settledPlanId }: SettledParams): Promise<void> => {
       if (phase !== 'acting' || !claim.isCurrent() || settledPlanId !== planId) {
+        phrase.close();
         return;
       }
       const plan = get().voicePlan;
       if (plan === null || plan.id !== settledPlanId) {
+        phrase.close();
         return;
       }
       phase = 'thinking';
@@ -319,6 +327,7 @@ export const runVoiceLoop =
       }
       reportedUpTo = plan.steps.length;
       if (plan.status === 'cancelled') {
+        phrase.close();
         return;
       }
       if (isFinal || round >= VOICE_LOOP_LIMITS.rounds) {
@@ -333,6 +342,9 @@ export const runVoiceLoop =
       }
       await save({ status: 'running', outcome: null });
       const route = await think();
+      if (route !== null) {
+        phrase.close();
+      }
       if (route !== null && route.kind === 'failed') {
         await end({
           status: 'failed',
@@ -544,6 +556,7 @@ export const runVoiceLoop =
               callsLeft: VOICE_LOOP_LIMITS.calls - calls,
               results,
               isTainted,
+              ...(sentResults === undefined ? {} : { sentResults }),
             }),
             complete,
             doOffset: doCount,
@@ -554,6 +567,7 @@ export const runVoiceLoop =
             : { kind: 'stale' };
         } finally {
           activeRunId = null;
+          sentResults = results.length;
         }
         if (!claim.isCurrent()) {
           return { kind: 'stale' };
@@ -587,6 +601,7 @@ export const runVoiceLoop =
     if (route === null) {
       return { kind: 'looped' };
     }
+    phrase.close();
     if (route.kind !== 'stale') {
       set((state) => (state.voiceLoop?.id === heardId ? { voiceLoop: null } : {}));
     }

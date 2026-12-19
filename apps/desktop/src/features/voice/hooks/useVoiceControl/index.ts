@@ -20,7 +20,9 @@ import { voiceEngineWarm } from '../../commands/voiceEngineWarm';
 import { vocabularyOf } from '../../vocabularyOf';
 import { voiceFaultOf } from '../../voiceFaultOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
+import { useVoiceSpare } from '../useVoiceSpare';
 import { useVoiceTalkKey } from '../useVoiceTalkKey';
+import { ensureVoiceSpare } from '../../../../store/slices/voice/warm/ensureVoiceSpare';
 
 const FALLBACK_WINDOW = 'main';
 
@@ -47,6 +49,7 @@ const recheckOnFocus = (): void => {
 export const useVoiceControl = (): void => {
   const language = useAppStore((state) => state.voiceLanguage.choice);
   const isListening = useAppStore((state) => state.voiceMic === 'listening');
+  useVoiceSpare();
   const showToast = useShowToast();
   const copyText = useCopyText();
   const env: ActionEnv = {
@@ -68,6 +71,7 @@ export const useVoiceControl = (): void => {
       console.warn(`voice engine early load failed, the phrase shows it: ${formatError(error)}`),
     );
     const state = useAppStore.getState();
+    ensureVoiceSpare({ state });
     state.voiceListen({ captureId: null, isFloating: state.appStudio?.kind !== 'voice' });
   }, []);
 

@@ -14,15 +14,20 @@ type RetryParams = {
   readonly error: string;
 };
 
-const retryPromptOf = ({ prompt, error }: RetryParams): VoicePrompt => ({
-  systemPrompt: prompt.systemPrompt,
-  userMessage: [
-    prompt.userMessage,
+const retryPromptOf = ({ prompt, error }: RetryParams): VoicePrompt => {
+  const rejection = [
     '',
     `Your last answer was rejected: ${error}`,
     'Answer again with the JSON object only.',
-  ].join('\n'),
-});
+  ];
+  return {
+    systemPrompt: prompt.systemPrompt,
+    userMessage: [prompt.userMessage, ...rejection].join('\n'),
+    ...(prompt.followUp !== undefined && {
+      followUp: [prompt.followUp, ...rejection].join('\n'),
+    }),
+  };
+};
 
 export const askVoiceTurn = async ({
   input,

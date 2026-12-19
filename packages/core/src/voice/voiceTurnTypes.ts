@@ -51,4 +51,5 @@ export type VoiceTurnInput = {
   readonly callsLeft: number;
   readonly results: ReadonlyArray<VoiceToolResult>;
   readonly isTainted: boolean;
+  readonly sentResults?: number;
 };
