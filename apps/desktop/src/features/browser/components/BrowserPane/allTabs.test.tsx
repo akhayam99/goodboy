@@ -231,6 +231,19 @@ describe('all tabs from the count button', () => {
     ]);
   });
 
+  it('says the tab did not save when its owner could not close it', async () => {
+    const list = await openList();
+    fireEvent.click(screen.getByRole('tab', { name: 'All' }));
+    store.setState({ closeBrowserTab: vi.fn(async () => false) });
+
+    fireEvent.click(within(list).getByRole('button', { name: 'Close Payouts' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe("The tab didn't save. Try again."),
+    );
+    expect(store.getState().browserSessionTabs[OTHER_ID]).toEqual([PAYOUTS]);
+  });
+
   it('filters like the command field when words are typed', async () => {
     await openList();
 

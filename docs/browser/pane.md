@@ -351,8 +351,9 @@ are in. The drawer, the sidebar and the session page stay where they are.
   address typed while visiting saves on the owner session.
 - With no Browser open, a pick opens the owner session's pane as before.
 - A tab live in another window cannot be shown here. The first try ends the
-  visit without an error, and the row says "Open in another window" and does
-  nothing when picked.
+  visit without an error and the row says "Open in another window". Picking
+  that row clears the mark and tries again, so the mark never outlives the
+  window that held the tab. It also clears when the tab reports closed.
 - A door or a port chip never reuses a visited tab. They match the session's
   own tabs only.
 
@@ -427,13 +428,13 @@ Writes name the session and the tab, and wait for the host.
   `showBrowserTab` routes a pick, `useBrowserPane` resolves the shown tab and
   exposes `visit` and `liveSessionId`, `BrowserVisitLine` draws the line. The
   other-window row words come from `browserElsewhereTabs`,
-  `markBrowserTabElsewhere` and `isOtherWindow`.
+  `markBrowserTabElsewhere`, `unmarkBrowserTabElsewhere` and `isOtherWindow`.
 - Tests: `components/BrowserPane/index.test.tsx` (page menu rows, pin and
   unpin), `rowLayout.test.tsx` (five fixed controls, the chevron from the
   keyboard, the narrow row, the head drag, the fallbacks to the row),
   `tabFitOf.test.ts` in `packages/ui`, `tabForm.test.tsx` (titles, the count
   and its menu by width; no tab in the page menu), `tabClose.test.tsx` (close,
-  middle click, arrows), `visit.test.tsx` (visits, Open, archive, close, other window), `parked.test.tsx` (coming
+  middle click, arrows), `visit.test.tsx` (visits, Open, archive, delete, close, other window mark and retry), `parked.test.tsx` (coming
   back), `siteData.test.tsx` (clear rows, the line under the address, Dismiss),
   `tabWords.test.tsx` (asleep and closed in the tooltip), `apps/desktop/src/features/browser/components/BrowserPane/allTabs.test.tsx`
   (the count button, the list, the filter, a visit and Close from a row),

@@ -147,7 +147,14 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
   const { facts, refresh } = useLiveTabFacts({
     sessionId: liveSessionId,
     isWatching: isOnScreen && hasAwakeTab,
-    onPolled: reconcile,
+    onPolled: ({ facts: told }) => {
+      reconcile({ facts: told });
+      told.forEach((fact) => {
+        if (fact.state === 'closed') {
+          useAppStore.getState().unmarkBrowserTabElsewhere({ tabId: fact.id });
+        }
+      });
+    },
     onError: ({ error: failure }) => setError(browserFailureText({ error: failure })),
   });
   const [isDrafting, setIsDrafting] = useState(false);

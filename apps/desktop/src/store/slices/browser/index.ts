@@ -13,6 +13,7 @@ import { keptSet } from './keptSet';
 import { loadSessionTabs } from './loadSessionTabs';
 import { loadWorkspaceTabs } from './loadWorkspaceTabs';
 import { markElsewhere } from './markElsewhere';
+import { unmarkElsewhere } from './unmarkElsewhere';
 import { openTab } from './openTab';
 import { pinTab } from './pinTab';
 import { reorderTabs } from './reorderTabs';
@@ -39,6 +40,7 @@ export const createBrowserSlice = ({ set: writeState, get }: SliceDeps) => {
     activateBrowserTab: activateTab({ set, get }),
     showBrowserPin: showPin({ set, get }),
     markBrowserTabElsewhere: markElsewhere({ set, get }),
+    unmarkBrowserTabElsewhere: unmarkElsewhere({ set, get }),
     visitBrowserTab: visitTab({ set, get }),
     endBrowserVisit: endVisit({ set, get }),
     askBrowserTabList: askTabList({ set, get }),

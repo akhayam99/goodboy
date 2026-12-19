@@ -25,7 +25,7 @@ const urlOf = ({ row }: RowParams): string => (row.kind === 'tab' ? row.tab.url 
 
 const showTab = ({ row, model }: TabParams): void => {
   if (row.isElsewhere) {
-    return;
+    useAppStore.getState().unmarkBrowserTabElsewhere({ tabId: row.tab.id });
   }
   if (row.isHere) {
     model.select({ tab: row.tab });
