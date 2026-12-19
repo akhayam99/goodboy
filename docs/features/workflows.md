@@ -99,13 +99,13 @@ Put a light weight on a scout and a heavy one on the planner. A step follows its
 Set what every new run starts with on the **Run defaults** tab of **Lead and workflows**, between **Workflows** and **Saved steps**. These rows live only here. Settings has no Runs page, and a search for Runs lands on this tab.
 
 - **New runs** holds the **Level**, one level for workflows and the Lead.
-- **Spend limit** holds the **Limit** with **Pause the run** or **Warn only**.
-- **Replies** holds **Reply length** and **Preferred language**.
+- **Each new run** holds the **Limit** with **Pause the run** or **Warn only**. It used to be called Limit.
+- **How agents answer you** holds **Reply length** and **Preferred language**. It used to be called Replies.
 - **Models in older plan runs** shows only while the workspace has a plan run that isn't discarded. Models are chosen on the **Models** page, by weight.
 - **Guidance** is one field for the agents that write code, with **Polish**.
 - **Advanced** stays closed and holds **Parallel agents**. It says so while they are on.
 
-Providers and their priority stay on the **Models** page. A change reaches new runs only. Searching Runs, Run defaults or Start as in Settings finds this page.
+The same bands also sit on the **Rules** tab of **Workspace**: **Initiative**, **Spending**, **About you** and **Guidance**. Providers and their priority stay on the **Models** page. A change reaches new runs only. Searching Runs, Run defaults or Start as in Settings finds this page.
 
 The limit here applies to a run started from a chat prefix or a suggestion, and the run page names it **default**. Every kind starts from this one limit.
 

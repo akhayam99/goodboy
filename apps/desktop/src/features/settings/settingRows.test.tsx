@@ -21,6 +21,10 @@ import {
 import { clearSceneInvoke, sceneInvoke } from '../../test/sceneInvoke';
 import { SettingsFrame } from '../../app/components/MockScene/scenes/audit/SettingsFrame';
 import { seedStorageScene } from '../../app/components/MockScene/scenes/brand/StorageScene';
+import { WorkspacePageScene } from '../../app/components/MockScene/scenes/surfaces/workspace-page/WorkspacePageScene';
+import { settingsDirectory } from './components/SettingsStudio/settingsDirectory';
+import { settingsPaletteEntries, SETTING_ROW_KEY_PREFIX } from './settingsPaletteEntries';
+import type { RulesSection } from '../workspace/rulesSection';
 import { SETTING_ROWS, isRunDefaultsFocus, type SettingRowPage } from './settingRows';
 
 const SETTLE_MS = 2_000;
@@ -219,4 +223,100 @@ describe('setting rows registry', () => {
       }
     },
   );
+});
+
+const RULES_ROWS = SETTING_ROWS.filter((row) => row.rulesSection !== null);
+
+const RULES_SECTIONS: ReadonlyArray<RulesSection> = [
+  ...new Set(RULES_ROWS.flatMap((row) => (row.rulesSection === null ? [] : [row.rulesSection]))),
+];
+
+const NOT_SHOWN_AT_REST: ReadonlySet<string> = new Set([
+  'reply-template-fixed',
+  'reply-template-no-change',
+  'parallel-agents',
+]);
+
+describe('setting rows that moved to the Rules tab', () => {
+  it('puts every moved row in one of the eight sections, and keeps its old page too', () => {
+    expect(RULES_SECTIONS.sort()).toEqual([
+      'about-you',
+      'branches',
+      'initiative',
+      'replies-and-commits',
+      'spending',
+    ]);
+    expect(RULES_ROWS.map((row) => row.key)).toEqual(
+      expect.arrayContaining([
+        'stops-for-ok',
+        'spend-limit',
+        'reply-length',
+        'preferred-language',
+        'branch-prefix',
+        'commit-style',
+      ]),
+    );
+    expect(RULES_ROWS.every((row) => row.page.scope === 'workspace')).toBe(true);
+  });
+
+  it.each(RULES_SECTIONS.map((section) => ({ section })))(
+    'shows every row of $section with its label and its anchor',
+    async ({ section }) => {
+      const { container } = render(<WorkspacePageScene tab="rules" section={section} />);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(SETTLE_MS);
+      });
+      const rows = RULES_ROWS.filter(
+        (row) => row.rulesSection === section && !NOT_SHOWN_AT_REST.has(row.key),
+      );
+      const texts = textsOf({ detail: container });
+      const anchored = [...container.querySelectorAll<HTMLElement>('[data-anchor]')].map(
+        (node) => node.dataset.anchor ?? '',
+      );
+
+      expect(rows.filter((row) => !texts.has(row.label)).map((row) => row.key)).toEqual([]);
+      expect(
+        rows
+          .filter((row) => !UNANCHORED.has(row.key) && !anchored.includes(row.key))
+          .map((row) => row.key),
+      ).toEqual([]);
+    },
+  );
+
+  it('still finds each moved row by its old words, its band and its help', () => {
+    const entries = settingsPaletteEntries({
+      groups: settingsDirectory({
+        status: {
+          subtitles: {
+            updatesText: undefined,
+            updatesTone: undefined,
+            storageText: undefined,
+            storageTone: undefined,
+            securityFindingsText: undefined,
+            securityFindingsTone: undefined,
+            workspaceText: undefined,
+            workspaceTone: undefined,
+          },
+        },
+        workspaceName: 'Harborline',
+      }),
+      open: vi.fn(),
+    });
+
+    for (const row of RULES_ROWS) {
+      const entry = entries.find(
+        (candidate) => candidate.key === `${SETTING_ROW_KEY_PREFIX}${row.key}`,
+      );
+      expect(entry?.label).toBe(row.label);
+      for (const word of [...row.formerNames, row.help, ...(row.band === null ? [] : [row.band])]) {
+        expect(entry?.secondary).toContain(word);
+      }
+    }
+    const level = SETTING_ROWS.find((row) => row.key === 'stops-for-ok');
+    expect(level?.formerNames).toContain('Asks you');
+    const limit = SETTING_ROWS.find((row) => row.key === 'spend-limit');
+    expect(limit?.band).toBe('Each new run');
+    const answers = SETTING_ROWS.find((row) => row.key === 'reply-length');
+    expect(answers?.formerNames).toContain('Replies');
+  });
 });

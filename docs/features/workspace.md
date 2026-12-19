@@ -206,11 +206,11 @@ Keep Goodboy's own folder out of your commits with one click. The card shows up 
 
 ### Branch names
 
-Choose how new session branches are named, under **Naming** on the **Branches** page: a **Branch prefix**, with or without the task id, or a **Custom** template. Each choice shows the name it would give your last session, and existing branches keep their names.
+Choose how new session branches are named, under **Naming** on **Workspace › Rules › Branches**: a **Branch prefix**, with or without the task id, or a **Custom** template. Each choice shows the name it would give your last session, and existing branches keep their names.
 
 ### Initiative
 
-Choose how much a new run in this workspace does on its own, from 1 to 5. **New runs** on **Workflows › Every run** sets it for workflows and for the Lead alike. One click saves both, and a failed save keeps both old levels and says so.
+Choose how much a new run in this workspace does on its own, from 1 to 5. **New runs** on **Workspace › Rules › Initiative** sets it for workflows and for the Lead alike. One click saves both, and a failed save keeps both old levels and says so.
 
 If the two were saved apart, the row names both until you pick one. Each Lead can change its own level from its page. No level merges, releases or deploys.
 
@@ -255,7 +255,14 @@ Click a workspace and it opens at once. The top bar names it with a soft pulse w
 Open **Workspace** in **Places**, after Calendar, to see the workspace you are in. The head shows its tile and name, with tabs below.
 
 - **Projects** holds the name, the folders of the workspace and the way to disconnect it.
+- **Rules** holds what agents know, may do and follow, in a list on the left.
 - **Models** holds the providers, the weights and the Lead and chats model.
+
+Each section of **Rules** opens with the question it answers. It shows the bands of Settings, moved and not rewritten.
+
+- **About you** and **Guidance** are what agents know. About you also holds **How agents answer you**. Guidance points at the starred projects and sets nothing.
+- **Initiative**, **Permissions**, **Spending** and **Trust** are what agents may do. Initiative holds **Pull requests and merging**. Merge method shows only for **Merge when green**.
+- **Branches** and **Replies and commits** are what their work follows.
 
 The page opens on **Projects**. The tab you pick stays in the address, so Back and Forward return to it. **Search or run** finds the page as **Go to Workspace**, and also by **Workspace settings** and **Projects**. The Go menu lists **Workspace** after Calendar. It has no number key.
 
@@ -266,6 +273,7 @@ Hover-card fixtures use branded ids and timestamps in `apps/desktop/src/features
 This part is for contributors and agents who change the feature.
 
 - Workspace page: `workspacePage` is the destination (`destinations.ts`, group `daily`, home `column`). The sidebar item `workspace` is the switcher. `workspace` is the studio kind (`{ kind: 'workspace', tab, section }`). `WorkspacePage` (`app/components/WorkspacePage/`) draws a `PaneShell` with `WorkspaceTabs`. `WORKSPACE_TABS` (`workspaceTab.ts`) is the tab list. `WORKSPACE_TAB_BODIES` (`tabBodies.ts`) maps each tab to its body, so a new tab adds one entry to each. `workspaceTabOf` falls back to Projects for an unknown tab. A tab change calls `amendStudio`. Projects renders `WorkspacePageBody` with page `projects`; Models renders `DefaultsBands`, the bands `DefaultsPanel` also draws. `CHORD_PLACE_ORDER` skips `workspacePage`. The saved layout is a one-way door for the previous release (`rollback-previous-release.test.ts`). Tests: `WorkspacePage/index.test.tsx`, `workspace-page/place.test.tsx`, `column-doors.rows.tsx`.
+- Rules tab: `RulesTab` (`RulesTab/`) draws a rail of `RULES_GROUPS` (`rulesSection.ts`) beside `RulesSectionBody`. The body mounts the same band components as the Settings pages, so a band is never copied. The section stays in the address. `SETTING_ROWS` gives each moved row a `rulesSection`. Tests: `RulesTab/index.test.tsx`, `settingRows.test.tsx`.
 
 - Switch mark: `WorkspaceIdentityRow`, the first row of the sidebar, reads `switchingToWorkspaceId` and `workspaceSwitchError` through `useWorkspaceSwitchState`. **Retry** calls `setCurrentWorkspace` with the failed id. `StageBoard` draws its skeleton while a switch is set. The failed line floats in `AnchoredLayer` to the right of the mark, so the rail never cuts it. The mark is busy (`aria-busy`) while the switch loads. The switcher opens to the right through `SHELL_RAIL_POPOVER`. ⌘O sends `goodboy:open-workspace-switcher`. ⌘1 to ⌘9 call `openWorkspace` (`useAppShortcuts/workspaceKeys.test.tsx`).
 

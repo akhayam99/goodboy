@@ -1694,7 +1694,7 @@
           "also": "repository trust"
         },
         {
-          "title": "What a goal may reach",
+          "title": "Pull requests and merging",
           "text": "Choose from which level the Lead opens a pull request by itself, and when it merges: when the goal or the workflow says so, never, or when green through GitHub's own auto merge.",
           "group": "Security, backup and updates",
           "also": "merging"

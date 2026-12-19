@@ -2,8 +2,6 @@ import { DEFAULT_GROUPS } from '@goodboy/core/settings';
 import { AFTER_MERGE_NEVER } from '../../shared/utils/afterMergeCopy';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
 import { LEVEL_SETTING_COPY } from '../workflows/levelSettingCopy';
-import { PERMISSIONS_SECTION_ID } from '../permissions/openPermissionSettings';
-import { PULL_REQUEST_FROM_HELP, PULL_REQUEST_FROM_LABEL } from './pullRequestFromCopy';
 import { RUN_DEFAULTS_SECTION } from './openRunDefaults';
 import type { WorkspaceSettingField } from './pageKeys';
 import type { SettingsPageScope, SettingsStudioScope } from './settingsFocus';
@@ -75,7 +73,6 @@ const BACKUP: SettingRowPage = { scope: 'app', section: 'backup' };
 const IPHONE: SettingRowPage = { scope: 'app', section: 'iphone' };
 const PROJECTS: SettingRowPage = { scope: 'workspace', section: 'projects' };
 const EVERY_RUN: SettingRowPage = { scope: 'workspace', section: RUN_DEFAULTS_SECTION };
-const PERMISSIONS: SettingRowPage = { scope: 'workspace', section: PERMISSIONS_SECTION_ID };
 const MODELS: SettingRowPage = { scope: 'workspace', section: 'models' };
 
 export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
@@ -352,14 +349,6 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
       'Default mode',
       'Permission mode',
     ],
-  }),
-  row({
-    key: 'pull-request-from',
-    rulesSection: 'initiative',
-    label: PULL_REQUEST_FROM_LABEL,
-    help: PULL_REQUEST_FROM_HELP,
-    page: PERMISSIONS,
-    band: NAMES.pullRequestsAndMerging,
   }),
   row({
     key: 'spend-limit',
