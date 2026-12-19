@@ -27,6 +27,7 @@ type MountTaskFoldersParams = {
   readonly agentId: AgentId | null;
   readonly turnRunId: ProviderRunId | null;
   readonly taskIdentifiers?: ReadonlyArray<string>;
+  readonly isReadyForAgent?: boolean;
 };
 
 export const mountTaskFolders = async ({
@@ -40,6 +41,7 @@ export const mountTaskFolders = async ({
   agentId,
   turnRunId,
   taskIdentifiers,
+  isReadyForAgent,
 }: MountTaskFoldersParams): Promise<TaskFolderMounts> => {
   const candidates = taskFolderCandidates({
     projects,
@@ -67,6 +69,7 @@ export const mountTaskFolders = async ({
             agentId,
             turnRunId,
             linkedProjectIds,
+            ...(isReadyForAgent === true ? { isReadyForAgent } : {}),
             ...(taskIdentifiers === undefined ? {} : { taskIdentifiers }),
           });
           if (admitted.kind === 'asked') {

@@ -1,5 +1,13 @@
 import type { ProviderId } from '@goodboy/types';
 
+export const AUTO_UNCONFINED_PROVIDERS = [
+  'opencode',
+  'openrouter',
+  'moonshot',
+  'custom',
+  'acp',
+] as const satisfies ReadonlyArray<ProviderId>;
+
 export const AUTO_RESUMING_PROVIDERS = ['anthropic'] as const satisfies ReadonlyArray<ProviderId>;
 
 export const AUTO_GIT_CONFINED_PROVIDERS = [
@@ -15,3 +23,6 @@ export const isAutoProviderResuming = ({ provider }: ProviderParams): boolean =>
 
 export const isAutoGitConfined = ({ provider }: ProviderParams): boolean =>
   AUTO_GIT_CONFINED_PROVIDERS.some((candidate) => candidate === provider);
+
+export const isReadOnlyEnforced = ({ provider }: ProviderParams): boolean =>
+  !AUTO_UNCONFINED_PROVIDERS.some((candidate) => candidate === provider);
