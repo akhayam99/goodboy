@@ -339,7 +339,9 @@ are in. The drawer, the sidebar and the session page stay where they are.
 - Send to agent, Select an element, the console handoffs and Link this frame
   to the session are hidden while visiting. The host still refuses a tab of another session.
 - Close closes the tab for its owner. The tab is one tab, saved under its
-  owner session.
+  owner session. The voice and command versions of Close, Pin and Add to
+  message read the same shown tab (`browserShownOf`): Close targets the owner,
+  Pin and Add to message refuse while visiting.
 - The visit ends when you pick one of your own tabs or a pin, open a tab or
   the owner closes it. When the owner is archived or deleted, the pane returns
   to its own tab with "<session title> was archived, its tab closed." or "was

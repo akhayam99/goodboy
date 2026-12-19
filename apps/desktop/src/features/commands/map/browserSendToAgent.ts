@@ -15,6 +15,7 @@ type UrlParams = {
 
 const NO_TAB = 'No browser tab is open.';
 const NO_AGENT = 'This session has no agent to add the page to.';
+const VISITING = 'Open the session of this tab to add its page.';
 const NOT_WEB = 'Only a web page can be added to a message.';
 
 const isWebUrl = ({ url }: UrlParams): boolean =>
@@ -38,9 +39,12 @@ export const BROWSER_SEND_TO_AGENT: AnyVoiceCommand = commandFromStoreWrite<Brow
       de: ['füge die seite zur nachricht hinzu'],
     },
     pre: ({ args, state }) => {
-      const { shown } = browserShownOf({ state, sessionId: args.session });
+      const { shown, isVisiting } = browserShownOf({ state, sessionId: args.session });
       if (shown === null) {
         return { reason: NO_TAB };
+      }
+      if (isVisiting) {
+        return { reason: VISITING };
       }
       if (!isWebUrl({ url: shown.tab.url })) {
         return { reason: NOT_WEB };
@@ -63,6 +67,9 @@ export const BROWSER_SEND_TO_AGENT: AnyVoiceCommand = commandFromStoreWrite<Brow
       }
       const state = env.getState();
       const found = browserShownOf({ state, sessionId: args.session });
+      if (found.isVisiting) {
+        return { isOk: false, reason: VISITING };
+      }
       const tab = [...found.tabs, ...found.pins].find((candidate) => candidate.id === tabId);
       const liveId = state.browserLiveTabs[args.session]?.[tabId];
       const agentId = pageSendAgentOf({ state, sessionId: args.session });

@@ -46,7 +46,7 @@ export const browserStepCommand = ({ id, step, phrases }: Params): AnyVoiceComma
           return { isOk: false, reason: NO_OTHER };
         }
         if (found.tabs.some((candidate) => candidate.id === target.id)) {
-          showBrowserTab({ sessionId: args.session, tabId: target.id });
+          showBrowserTab({ sessionId: args.session, tabId: target.id, canVisit: false });
           return { isOk: true, touched: [{ kind: 'session', id: args.session }] };
         }
         showBrowser({ sessionId: args.session });
