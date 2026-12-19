@@ -24,6 +24,11 @@ const PR_ARG = toolArgOf({ name: 'pullRequest', shape: 'object', kind: 'pullRequ
 
 export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   look({
+    name: 'look.tools',
+    description: 'Find do tools by a few words when none of the listed ones fits.',
+    args: [toolArgOf({ name: 'query', shape: 'text' })],
+  }),
+  look({
     name: 'look.screen',
     description:
       'Where the developer is: place, session in front, open dock panels, kind of field in focus.',

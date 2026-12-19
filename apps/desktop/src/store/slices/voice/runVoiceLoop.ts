@@ -18,8 +18,10 @@ import { lookLabelOf } from '../../../features/voice/loop/lookLabelOf';
 import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
 import { targetRefOf } from '../../../features/voice/loop/targetRefOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
+import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlistOf';
 import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
 import { handleTableOf } from '../../../features/voice/tools/handleTableOf';
+import { lookToolsOf } from '../../../features/voice/tools/look/lookToolsOf';
 import { runLookTool } from '../../../features/voice/tools/runLookTool';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { sessionById } from '../sessions/sessionIndex';
@@ -120,6 +122,15 @@ export const runVoiceLoop =
       sessionId === null ? null : (sessionById(get().sessions, sessionId)?.workspaceId ?? null);
     const handles = handleTableOf();
     const tools = voiceToolsOf({ doTools: commandToolsOf({ commands: ports.commands }) });
+    const listed = new Set(
+      turnShortlistOf({
+        state: get(),
+        sessionId,
+        commands: ports.commands,
+        utterance: said,
+        context,
+      }),
+    );
     let activeRunId: string | null = null;
     let phase: Phase = 'thinking';
     let round = 0;
@@ -221,6 +232,22 @@ export const runVoiceLoop =
       const now = Date.now();
       const state = get();
       for (const call of answer.looks) {
+        if (call.tool === 'look.tools') {
+          const query = call.args.query;
+          const found = lookToolsOf({
+            commands: ports.commands,
+            tools,
+            query: typeof query === 'string' ? query : '',
+          });
+          found.names.forEach((name) => listed.add(name));
+          results.push({
+            tool: call.tool,
+            argsLine: JSON.stringify(call.args),
+            text: found.text,
+            isUntrusted: false,
+          });
+          continue;
+        }
         const run = runLookTool({
           tool: call.tool,
           args: call.args,
@@ -509,6 +536,7 @@ export const runVoiceLoop =
               state: get(),
               sessionId,
               tools,
+              shortlist: [...listed],
               said,
               language,
               context,

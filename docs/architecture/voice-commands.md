@@ -323,6 +323,46 @@ final do calls. One invalid answer gets one retry with the reason.
 A failed step does not end the phrase: the next round sees `Failed: <reason>`.
 A retry of a step runs through the same plan and never runs a done step again.
 
+### How a round picks its tools
+
+The full do list is every command of the map, about 65,000 characters, so a
+round sends a shortlist. `turnShortlistOf` builds it once before round 1, through
+`shortlistOf` in `features/voice/shortlist/`, and the loop keeps it for the
+whole phrase.
+
+- **Match.** The words of the phrase are cut to 5 letters (`wordsOf`) and
+  scored against an index of every command (`commandIndexOf`): the id, `verb`,
+  `keptNoun`, the summary, the labels and aliases of its choice args and every
+  Italian and English example phrase. A rare word counts more than a common one,
+  a word of `VOICE_VERBS` counts 1.5 times, and a command that matches more
+  words of the phrase wins. `ALIAS_GROUPS` adds synonyms in both languages
+  (`kill` for `stop`, `elimina` for `delete`), and a tracker key such as NW-42
+  adds the task words. A name `snapNamesOf` finds in the phrase is dropped from
+  the match, so a project called review-tool does not pull in every review tool.
+- **Clauses.** A phrase with several actions is also scored one clause at a time
+  (comma, `e`, `and`, `then`, `poi`), and the lists are merged in turn, so the
+  second action is not crowded out by the first.
+- **Context.** Tools of the place on screen (`page`), the lens tools when a
+  session is in front, and the tools of the kind of the last focus refs fill the
+  room that is left.
+- **Cap.** 25 do tools (`SHORTLIST_CAP`). The look tools, `ask` and `say` are
+  always there, in the system prompt with the rules, so that part is the same
+  every round and the provider can cache it. The do shortlist, the screen and the
+  history come after it.
+- **A miss costs a round, never a wrong action.** The prompt says how many do
+  tools were left out. `look.tools({ query })` returns up to 8 do tools that
+  match the words (`lookToolsOf`) with their argument lines, and the loop adds
+  them to the list of the next rounds. `parseVoiceTurn` still checks a call
+  against the full registry, and the gates of `runVoicePlan` do not change.
+- **Compact lines.** A do line is name, args with types and one summary, no
+  example phrases. The examples stay in the command map, where the fast lane
+  and the match read them.
+
+`voiceEval.shortlist.test.ts` is the guard. It builds the shortlist offline for
+every planned step of the eval fixture, fails above 2 percent of steps whose
+tool is missing, lists each miss in the failure, and fails when a first round
+passes 14,000 characters.
+
 ## Watches
 
 A watch is a row of `voice_watches` and the entry of `voiceWatches` in the voice

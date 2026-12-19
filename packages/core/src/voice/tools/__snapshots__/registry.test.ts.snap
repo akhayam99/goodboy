@@ -3,6 +3,7 @@
 exports[`voice tool registry > writes stable prompt lines 1`] = `
 [
   "Look tools (read only):",
+  "- look.tools(query: text) Find do tools by a few words when none of the listed ones fits.",
   "- look.screen() Where the developer is: place, session in front, open dock panels, kind of field in focus.",
   "- look.sessions(stage?: one of needsYou | running | review | building | done, project?: text) Sessions, newest first, at most 12, each with a handle. Filter by state or project.",
   "- look.session(session?: session object) One session: stage, agents with state, cost, linked task, pull request with checks, next step.",
