@@ -33,7 +33,22 @@ import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
 import { NAMES } from '../../../../shared/utils/names';
 import { LEVEL_SETTING_COPY } from '../../levelSettingCopy';
 import { LEVEL_PICK_FAILED } from '../../../../shared/utils/levelPickCopy';
-import { WorkflowRulesPanel } from './index';
+import type { WorkspaceId } from '@goodboy/types';
+import { GuidanceBand } from './GuidanceBand';
+import { LevelBand } from './LevelBand';
+import { SpendBand } from './SpendBand';
+
+type PanelProps = {
+  readonly workspaceId: WorkspaceId;
+};
+
+const WorkflowRulesPanel = ({ workspaceId }: PanelProps) => (
+  <>
+    <LevelBand workspaceId={workspaceId} />
+    <SpendBand workspaceId={workspaceId} />
+    <GuidanceBand workspaceId={workspaceId} />
+  </>
+);
 
 let useAppStore: StoryStore;
 
@@ -194,7 +209,7 @@ const withRules = (rules: Partial<WorkflowRules>) =>
     },
   }));
 
-describe('WorkflowRulesPanel', () => {
+describe('the rules bands', () => {
   it('starts on the defaults with one row per setting and the guidance field', () => {
     panel();
 
@@ -215,23 +230,6 @@ describe('WorkflowRulesPanel', () => {
     }
     levelMenu().getByText(LEVEL_COPY[3].help);
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
-  });
-
-  it('asks one question per band, then the bands it gets, Guidance and Advanced last', () => {
-    render(
-      <WorkflowRulesPanel workspaceId={HARBORLINE.id} advanced={<section aria-label="Advanced" />}>
-        <section aria-label="Agents" />
-      </WorkflowRulesPanel>,
-    );
-
-    expect(screen.queryByText('Start as')).toBeNull();
-    expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
-      'New runs',
-      NAMES.spendEachRun,
-      'Agents',
-      'Guidance',
-      'Advanced',
-    ]);
   });
 
   it('has no Models row and no button that opens another Settings page', () => {

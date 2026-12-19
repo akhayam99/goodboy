@@ -5,7 +5,8 @@ import {
   CRUMB_ROWS,
   type Row,
   WAIT,
-  settingsPage,
+  both,
+  visible,
   studio,
   branchTab,
   click,
@@ -202,14 +203,14 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'frame: Lead and workflows opens as a Settings page',
-    covers: ['navigate', 'studio:settings', 'scope:workspace', 'palette:Workflows'],
+    name: 'frame: Workflows opens as a tab of the Workspace page',
+    covers: ['navigate', 'studio:workspace', 'palette:Workflows'],
     door: 'palette',
     open: () => openPalette(/^Workflows$/),
-    lands: async () => {
-      await settingsPage();
-      await heading('Lead and workflows');
-    },
+    lands: both(
+      () => studio('Workspace'),
+      () => visible('tab', 'Workflows'),
+    ),
   },
   {
     name: 'frame: the Chat page sits on the page header inset',

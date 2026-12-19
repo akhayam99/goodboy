@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { DEFAULT_WORKFLOW_RULES, type ProjectId, type WorkspaceId } from '@goodboy/types';
 import { seedPolicyScene } from '../../../app/components/MockScene/scenes/providerPolicySeed';
 import { STORY_NOW } from '../../../store/storyHarness';
+import { openRunDefaults } from '../../../features/settings/openRunDefaults';
 import {
   type Ctx,
   type Row,
@@ -46,10 +47,9 @@ const openModelsPolicy = async (): Promise<void> => {
 };
 
 const everyRunLeavesThePolicyToModels = async (): Promise<void> => {
-  fireEvent.click(await screen.findByRole('tab', { name: 'Run defaults' }));
   await screen.findByRole('region', { name: 'New runs' });
   expect(screen.queryByRole('region', { name: 'Run models' })).toBeNull();
-  expect(useAppStore.getState().appStudio?.kind).toBe('settings');
+  expect(useAppStore.getState().appStudio?.kind).toBe('workspace');
   expect(screen.queryByRole('button', { name: 'Open Models' })).toBeNull();
   expect(screen.queryByRole('tablist', { name: RULE_LABEL })).toBeNull();
 };
@@ -95,7 +95,7 @@ export const POLICY_ROWS: ReadonlyArray<Row> = [
     door: 'palette',
     open: async () => {
       await openModelsPolicy();
-      await openPalette(/^Workspace settings: Lead and workflows/, 'run defaults');
+      openRunDefaults();
     },
     lands: everyRunLeavesThePolicyToModels,
   },

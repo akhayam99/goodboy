@@ -159,14 +159,18 @@ describe('setting rows registry', () => {
       key: row.key,
       page: row.page,
     })),
-  )('hands the $key row to Lead and workflows, Run defaults', async ({ key, page }) => {
+  )('hands the $key row to Rules, Initiative', async ({ key, page }) => {
     render(<SettingsFrame focus={{ ...page, row: key }} seed={seedRunDefaults} />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(10);
     });
 
-    const tab = screen.getByRole('tab', { name: 'Run defaults' });
-    expect(tab.getAttribute('aria-selected')).toBe('true');
+    expect(useAppStore.getState().appStudio).toEqual({
+      kind: 'workspace',
+      tab: 'rules',
+      section: 'initiative',
+    });
+    expect(useAppStore.getState().everyRunFocusRow).toBe(key);
   });
 
   it('keeps every other row in Settings, in the same scope as before', () => {

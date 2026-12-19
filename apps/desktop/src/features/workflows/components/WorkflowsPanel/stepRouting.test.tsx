@@ -59,6 +59,14 @@ import { ToastProvider } from '../../../../shared/components/Toast';
 import type { StepDefUpsertArgs, WorkflowUpsertArgs } from '../../workflows';
 import { WorkflowsPanel } from './index';
 
+const FRAME = {
+  title: 'Harborline',
+  tabs: null,
+  guide: null,
+  workspaceName: 'Harborline',
+  onOpenWorkspace: () => undefined,
+};
+
 const NOW = '2026-10-01T10:00:00.000Z' as IsoDateTime;
 const WORKSPACE = aWorkspace();
 const WORKFLOW_NAME = 'Harborline release check';
@@ -121,7 +129,7 @@ afterEach(cleanup);
 const renderPanel = () =>
   render(
     <ToastProvider>
-      <WorkflowsPanel workspaceId={WORKSPACE.id} />
+      <WorkflowsPanel workspaceId={WORKSPACE.id} frame={FRAME} />
     </ToastProvider>,
   );
 
@@ -237,7 +245,7 @@ describe('effort picked on a saved step in the Workflows studio', () => {
       },
     ];
     renderPanel();
-    fireEvent.click(screen.getByRole('tab', { name: /Saved steps/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open saved steps' }));
     fireEvent.click(await screen.findByRole('button', { name: `Open ${SAVED_STEP_NAME}` }));
     expect(screen.queryByRole('tab', { name: 'Heavy' })).toBeNull();
     pickTab('High');

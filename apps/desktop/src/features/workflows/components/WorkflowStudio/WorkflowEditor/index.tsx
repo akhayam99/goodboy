@@ -33,6 +33,8 @@ type Props = {
   readonly connectedProviders: ReadonlyArray<ProviderId>;
   readonly workflows: ReadonlyArray<Workflow>;
   readonly editor: ReturnType<typeof useWorkflowEditor>;
+  readonly workspaceName: string;
+  readonly onOpenWorkspace: () => void;
 };
 
 const IDENTITY_INDEX = 0;
@@ -43,6 +45,8 @@ export const WorkflowEditor = ({
   connectedProviders,
   workflows,
   editor,
+  workspaceName,
+  onOpenWorkspace,
 }: Props) => {
   const overrides = useAppStore((state) => state.workspaceOverrides?.[workspaceId] ?? null);
   const modelWeights = overrides?.modelWeights ?? null;
@@ -128,7 +132,14 @@ export const WorkflowEditor = ({
   return (
     <PaneShell
       page="workflows"
-      lead={<EditorLead editor={editor} isDisabled={blocked} />}
+      lead={
+        <EditorLead
+          editor={editor}
+          isDisabled={blocked}
+          workspaceName={workspaceName}
+          onOpenWorkspace={onOpenWorkspace}
+        />
+      }
       header={
         isNew ? (
           <PaneTitleRow title="New workflow" />

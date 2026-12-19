@@ -1,4 +1,4 @@
-import { WORKFLOWS_PAGE_SECTION } from '../workflowsPage';
+import { WORKFLOWS_TAB_PLACE } from '../../workflows/workflowsPlace';
 import type { GuideChapter } from './guideChapters';
 import { placeMeaning } from '../../../shared/navigation/placeMeaning';
 import { KEY_STORAGE_NOTE } from '../../../shared/copy/storageNotes';
@@ -220,10 +220,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         label: 'Open Workflows',
         target: {
           kind: 'studio',
-          studio: {
-            kind: 'settings',
-            focus: { scope: 'workspace', section: WORKFLOWS_PAGE_SECTION },
-          },
+          studio: WORKFLOWS_TAB_PLACE,
         },
       },
     ],
