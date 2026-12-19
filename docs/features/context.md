@@ -15,7 +15,7 @@ Click a decision to **Edit** or **Remove** it. **Undo** stays available while th
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-decisions-light.webp" alt="The Decisions card of the Context tab with 5 decisions and Mark as read: 7 Show the stuck-delivery banner after the third failed retry marked Added, 5 struck through and Replaced by 7, 8 struck through and Withdrawn, 1 marked Reworded with Show previous, then 6, 4 and 2, each with its reason, Replaced and removed 2 and Add a decision">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### See why each decision was made
 
@@ -37,7 +37,7 @@ Each group shows three items, and **Show all** opens the rest. A long path is sh
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-summary-light.webp" alt="The Summary card of the Context tab: Next 3, with Wire the retry state into notify-relay leading, and Learned 2, with The handler had no idempotency key first">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Context tab
 
@@ -52,7 +52,7 @@ Every card has the same head, with its title, a count from two and its actions o
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-drawer-light.webp" alt="The session Stop retried webhooks posting a second credit on its Context tab, between the places rail and the tools rail, at Decisions 5 with Mark as read, each decision carrying its own mark inline: Added, Replaced by 7, Withdrawn and Reworded, and Show previous">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Who receives what
 

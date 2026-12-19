@@ -134,6 +134,7 @@ const SHOTS = [
     after: inOrder({
       steps: [
         hideFloating({ selector: 'section[aria-label="Next step"]' }),
+        hideComposer(),
         pinBelowTop({ selector: '[data-auto-trace]', topPx: 92 }),
       ],
     }),

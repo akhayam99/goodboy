@@ -19,7 +19,7 @@ Hover the mark of a planned row (squash into, fixup into, reworded) to open a fa
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-rewrite-light.webp" alt="The Commits page of the branch hl/fix-duplicate-credit in payments-api: five commits on the graph with You are here, Not pushed marks, the On origin mark, Based on main at Release 2.14, Previous versions 1 and the Push 3 commits button in the header">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Safe edits
 
@@ -32,7 +32,7 @@ You can't edit while an agent writes in the worktree, and when your uncommitted 
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-trial-light.webp" alt="The Commits page of hl/ledger-export, pull request 90 of the session Reconcile the settlement export against the ledger snapshot, while an edit is checked: the notice Trying your changes on a temporary copy, Your branch is untouched until this finishes, and a progress bar at Step 3 of 7, Add retries to the export job, above seven commits and a Push 4 commits button">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Conflicting edits
 
@@ -43,7 +43,7 @@ A conflicting edit names the file and leaves the branch as it was. **Rewrite wit
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-conflicts-light.webp" alt="The Commits page of pull request 90 on hl/ledger-export with the notice Couldn't edit the history, The edit conflicts in export.ts, Nothing was changed, with the buttons Rewrite with an agent and Undo and an Add a hint row above the commit list">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Conflicts merged in a copy
 
@@ -54,7 +54,7 @@ When a step stops on a conflict, the notice names the step and the file, and you
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-stopped-light.webp" alt="The notice Nothing was changed: a step doesn't replay cleanly, Step 3 of 7, Add retries to the export job, conflicts in webhook.ts, Your branch is exactly as it was, with Rewrite with an agent and Dismiss buttons above the commit list">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Push with lease and restore
 
@@ -71,7 +71,7 @@ Undo and Redo remain local. Leaving the page clears their stack and keeps the ba
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-result-light.webp" alt="The Commits page of pull request 90, Export the ledger as CSV on hl/ledger-export, after local edits: Branch actions open on Force push 7 commits, with the line Your branch and origin differ, Force push replaces the branch on origin (with lease), above seven commits with the top five marked Not pushed">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Backups
 
@@ -82,7 +82,7 @@ Under the graph, **Previous versions N** opens the older histories of the branch
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-backups-light.webp" alt="The Commits page for payments-api hl/fix-duplicate-credit with the Previous versions drawer open: three versions (Before a rebase, Before a split twice), each with its commit count, Show commits and a Reset branch to this version button">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Suggest a message
 

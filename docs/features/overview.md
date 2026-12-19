@@ -60,7 +60,7 @@ An archived session keeps the same overview, read only. Its branches and their p
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-session-light.webp" alt="The overview of Stop retried webhooks posting a second credit: the goal, that payments-api credits a redelivered event once and ledger-core shows one posting per event id, then the Branches, Spend and Time tiles, In progress 2 with hl/fix-duplicate-credit in review in payments-api and hl/surface-retry-state with checks running in notify-relay, Merged 1, and one open question under Not on a branch with Answer">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Refresh a session
 
@@ -90,7 +90,7 @@ Follow what happened in a session in one list. **Activity** on the Overview show
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/overview-activity-light.webp" alt="The overview of Per-tenant limits on payouts scrolled to its Log, under the Needs you and Not on a branch groups: a search box and, below Now, a question to answer, Harden retries in payments-api waiting with steps 3, 2 and 1, each with its role icon and model, then Build, Summarise the plan, a rebase and, under Nov 3, Plan the payout limits">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Cards
 

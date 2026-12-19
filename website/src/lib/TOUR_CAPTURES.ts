@@ -10,10 +10,10 @@ export const TOUR_CAPTURES = {
   },
   team: {
     name: 'team',
-    width: 2096,
-    height: 2352,
+    width: 3320,
+    height: 2824,
     alt: 'The Lead chat of a payout export: a Tester, an Implementer and a Reviewer, all three done',
-    crop: { x: 0, y: 0, w: 524, h: 588, bw: 524 },
+    crop: { x: 0, y: 0, w: 830, h: 706, bw: 830 },
   },
   weight: {
     name: 'weight',
