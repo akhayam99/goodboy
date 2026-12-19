@@ -83,7 +83,7 @@ A repository that isn't on this Mac clones from the same step. **Clone it** take
 
 ### Workspaces
 
-Each workspace has one page in Places, with an Overview of its projects, pull requests, spend and rules, and tabs to change them. A window with no workspace open lists your workspaces with their folder count and where their folders live. It also holds the Goodboy tile with the version. **New workspace** (⌘N) opens the same form in place. With no workspace yet, the page says where setup paused and offers **Resume setup**. **Reopen the last workspace on launch** opens your last workspace at launch instead.
+Each workspace has one page in Places, with an Overview, then tabs for its projects, workflows, rules and models. A window with no workspace open lists your workspaces with their folder count and where their folders live. It also holds the Goodboy tile with the version. **New workspace** (⌘N) opens the same form in place. With no workspace yet, the page says where setup paused and offers **Resume setup**. **Reopen the last workspace on launch** opens your last workspace at launch instead.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-home-dark.webp">

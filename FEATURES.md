@@ -14,7 +14,7 @@ Get from install to a first agent. Check the agents on this Mac, make a workspac
 
 - **Your agents**: Setup opens on your agents, step one of three from install to a first agent reading your code.
 - **Your first workspace**: A workspace is what you work on: one repository, or a folder that holds several.
-- **Workspaces**: Each workspace has one page in Places, with an Overview of its projects, pull requests, spend and rules, and tabs to change them.
+- **Workspaces**: Each workspace has one page in Places, with an Overview, then tabs for its projects, workflows, rules and models.
 - **Integrations**: Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from Accounts, and see the account behind each.
 - **iPhone**: Pair Goodboy for iPhone with this Mac and follow your sessions from the phone over your local network.
 
