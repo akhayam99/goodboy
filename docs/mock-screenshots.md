@@ -847,7 +847,11 @@ where, and how it is cropped, is in `website/README.md` under Product views.
 `scripts/glass-shots.mjs` (`pnpm site:shots`, or `pnpm site:hero` for the hero
 alone) makes every README image and every home capture in one pass, all in the
 dark theme, from the mock dev server (`--base <url>`, `GOODBOY_SHOT_URL`, else
-`http://localhost:5230`). The hero is the whole app window with the glass
+`http://localhost:5230`). `--frozen-at 2026-12-15T14:03:00` fixes the page
+clock, so the calendar week and the meeting report keep the same days from one
+run to the next. `--out-dir <folder>` writes `docs/readme` and
+`website/public/home` under `<folder>`, and `--keep <folder>` saves the pass 1
+PNGs. The hero is the whole app window with the glass
 material on, floating on a procedural wallpaper, like a macOS window on a
 desktop. Every other shot is one page of the app, framed as a rounded glass
 panel on the same wallpaper, with no sidebar and no settings nav:
@@ -858,10 +862,15 @@ panel on the same wallpaper, with no sidebar and no settings nav:
   transparent root, the same as the `desk-glass-*` scenes, so the sidebar, top
   bar and footer keep their alpha. It also sets the shell canvas to 38 percent
   and a pane fill to 84 percent, so the wallpaper reads through the gaps
-  between panes. A short script then answers `worktree_status` and presses
-  **Read the branch again**, since a scene that does not answer it shows a
-  failed branch read. Chrome drops the alpha channel when a media emulation is
-  set, so pass 1 sets none.
+  between panes. A scene that wraps the app in a full-window `bg-background`
+  box, like the calendar scenes, gets that box made transparent too, or the
+  shell turns black. A short script (`scripts/lib/glassHeal.mjs`) then answers
+  `worktree_status`, marks the pull request read done for a mount the scene
+  left unread, and presses **Read the branch again**, since a scene that does
+  not answer them shows a loading bar and then a failed branch read.
+  `feature-shots.mjs` runs the same script after the load and before its
+  clicks, and stops when a "Couldn't read" row is still on screen. Chrome drops
+  the alpha channel when a media emulation is set, so pass 1 sets none.
 - A feature shot measures the page it keeps (`sheetRegion` in
   `scripts/lib/glassSteps.mjs`): one pane, or two for the calendar. The settings
   shots first hide the settings nav and its back row, so the page takes the
@@ -952,9 +961,9 @@ pnpm features:shots --scene 'board-shell&brand=1' --out board-stage --selector '
   (about 40 KB). Pass `--wait 30000`, capture one theme per run with
   `--themes dark`, and look at every file before keeping it.
 - Put `%20` for spaces inside `--scene`, or Chrome never loads the page.
-- `--click "Commits,Sort"` clicks, in order, the buttons, tabs or links whose text starts with each name, after the scene loads and before the capture. It shoots a state a scene does not open by itself, such as a second tab or an open picker. A name that matches nothing stops the run.
+- `--click "Commits,Sort"` clicks, in order, the buttons, tabs, links or `role="button"` rows whose text starts with each name, after the scene loads and before the capture. It shoots a state a scene does not open by itself, such as a second tab or an open picker. A name that matches nothing stops the run.
 - `--hover "<css selector>"` moves the pointer to the center of the first match, after the clicks and before the capture. It shoots a tooltip or a hover card the scene does not open by itself, such as the label of the Now pill in the top bar (`--hover '[data-now-limit]'`).
-- `--scroll "<css selector>"` scrolls the first match to the top of the window, after the clicks and before the capture. It shoots a pane the scene stacks below the first screen, such as the studio home under the workflow builder (`--scroll '[data-studio-overlay]'`).
+- `--scroll "<css selector>"` scrolls the first match to the top of the window, after the clicks and before the capture. It shoots a pane the scene stacks below the first screen, such as the activity log under the session overview (`--scroll 'input[placeholder^="Search entries"]'`).
 - `--frozen-at 2026-11-05T16:00:00` fixes the page clock, so the dark and the light shot of one figure show the same times.
 - `--out-dir <folder>` writes the two files straight into `<folder>` and records nothing in `docs/figures.json`. Use it for a trial shot.
 - `--version x.y.z` names the version the manifest records for the figure. Without it the shot takes the version of `apps/desktop/package.json` of the checkout that runs the script.

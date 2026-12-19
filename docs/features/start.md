@@ -8,10 +8,10 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/start-story-plan-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/start-story-plan-light.webp" alt="A new run in Goodboy with the Lead's plan open, split into parts, each part with its own agent, beside the session list">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/start-story-plan-light.webp" alt="The Overview of Retried webhooks post a second credit: Needs you with the Lead plan to approve and Review plan, then Next and Projects">
 </picture>
 
-<sub>Screenshot from Goodboy 0.58.0</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 #### Where the field is
 

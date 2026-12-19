@@ -25,10 +25,10 @@ You can keep writing while an answer runs. **Enter** adds your message to a tray
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-workspace-chat-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-workspace-chat-light.webp" alt="Chat in Harborline, with the places rail on the left and the chat list beside it, grouped by Pinned, Today, This week and Earlier, and the chat What changed in payments-api this week open: a table of merged changes, a question about the refund path, a three step test plan, an agent result on hl/refund-rounding-test and a last question about a separate pull request, above a message box">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-workspace-chat-light.webp" alt="Chat in Harborline, with the places rail on the left and the chat list beside it, grouped by Pinned, Today, This week and Earlier, and the chat What changed in payments-api this week open at its end: an agent result on hl/refund-rounding-test from an implementer and a tester, a question about a separate pull request, the answer Its own pull request, please, and Done, above a read only message box">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Ask in a session
 
@@ -101,7 +101,7 @@ Check exactly what an agent was told. The top of each chat shows the message and
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-what-received-light.webp" alt="The top of an agent chat: an Also received row with the chips Goal, Plan, 2 files and All, the message the agent was given, and its first answers each reduced to one line such as Searched the code, read applyWebhook.ts">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Transcript
 
@@ -153,7 +153,7 @@ The short messages the Lead writes between starts fold into one faint **Lead** l
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-light.webp" alt="An Implementer agent in a session of Harborline: its turns each reduced to one line such as Read package.json, ran a command, the checklist Remove node_modules in payments-api, Install with pnpm and Run the export tests, and the Tool calls drawer open beside the conversation with each step of the turn">
 </picture>
 
-<sub>Screenshot from Goodboy 0.58.0</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 #### A chain or a plan in the chat
 
@@ -304,7 +304,7 @@ Do more from the message box. The **+**, named **Add to message**, opens **Attac
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-composer-menu-light.webp" alt="The message box of a chat with the plus menu open, listing Attach files, Add Figma design and Run a script ($), next to Edits: Ask first and the GPT-5.6 Sol model">
 </picture>
 
-<sub>Screenshot from Goodboy 0.57.0</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Attach files
 

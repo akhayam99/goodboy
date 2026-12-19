@@ -7,11 +7,11 @@ import { DEFAULT_SHOT_URL } from './lib/figures.mjs';
 import { BACKDROP_HEIGHT, BACKDROP_WIDTH, TINTS, backdropHtml } from './lib/glassBackdrops.mjs';
 import { capturePass, renderPage } from './lib/glassCapture.mjs';
 import { canvasOf, composeHtml } from './lib/glassCompose.mjs';
-import { hideFloating, hideSettingsChrome, inOrder, pinBelowTop, scrollToText, scrollToTop, selectorRegion, sheetRegion } from './lib/glassSteps.mjs';
+import { hideComposer, hideFloating, hideSettingsChrome, inOrder, pinBelowTop, scrollToText, scrollToTop, selectorRegion, sheetRegion } from './lib/glassSteps.mjs';
 
 const ROOT_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const README_DIRECTORY = resolve(ROOT_DIRECTORY, 'docs/readme');
-const SITE_DIRECTORY = resolve(ROOT_DIRECTORY, 'website/public/home');
+const README_PATH = 'docs/readme';
+const SITE_PATH = 'website/public/home';
 const SCALE = 3;
 const SETTLE_MS = 8000;
 const WEBP_QUALITY = 93;
@@ -31,7 +31,7 @@ const SHOTS = [
     scene: 'hero-desk',
     window: { width: 1500, height: 900 },
     scale: 4,
-    after: scrollToText({ text: 'Projects' }),
+    after: pinBelowTop({ selector: 'section[aria-label="Projects"]', topPx: 157 }),
     region: sheetRegion({ indexes: [0] }),
     site: 'workspace',
     readme: 'readme-workspace-dark.webp',
@@ -39,9 +39,11 @@ const SHOTS = [
   {
     name: 'team',
     scene: 'hero-chat',
-    window: { width: 1040, height: 760 },
+    window: { width: 1500, height: 760 },
     scale: 4,
-    after: scrollToTop(),
+    after: inOrder({
+      steps: [hideFloating({ selector: 'section[aria-label="Next step"]' }), hideComposer(), scrollToTop()],
+    }),
     region: sheetRegion({ indexes: [1] }),
     site: 'team',
     readme: 'readme-team-dark.webp',
@@ -132,6 +134,7 @@ const SHOTS = [
     after: inOrder({
       steps: [
         hideFloating({ selector: 'section[aria-label="Next step"]' }),
+        hideComposer(),
         pinBelowTop({ selector: '[data-auto-trace]', topPx: 92 }),
       ],
     }),
@@ -145,9 +148,24 @@ const argOf = ({ flag }) => {
   return index === -1 ? undefined : process.argv[index + 1];
 };
 
+const USAGE = `usage: node scripts/glass-shots.mjs [shot names] [--base <url>] [--keep <folder>] [--out-dir <folder>] [--frozen-at 2026-12-15T14:03:00]
+  --out-dir writes docs/readme and website/public/home under <folder> instead of the repository
+  --frozen-at pins the page clock`;
+
+if (process.argv.includes('--help')) {
+  console.log(USAGE);
+  process.exit(0);
+}
+
 const base = argOf({ flag: '--base' }) ?? process.env.GOODBOY_SHOT_URL ?? DEFAULT_SHOT_URL;
 const keepDirectory = argOf({ flag: '--keep' });
-const flagValues = new Set(['--base', '--keep'].map((flag) => argOf({ flag })));
+const outDirectory = argOf({ flag: '--out-dir' });
+const frozenAtValue = argOf({ flag: '--frozen-at' });
+const frozenAt = frozenAtValue === undefined ? null : Date.parse(frozenAtValue);
+const OUTPUT_ROOT = outDirectory === undefined ? ROOT_DIRECTORY : resolve(outDirectory);
+const README_DIRECTORY = resolve(OUTPUT_ROOT, README_PATH);
+const SITE_DIRECTORY = resolve(OUTPUT_ROOT, SITE_PATH);
+const flagValues = new Set(['--base', '--keep', '--out-dir', '--frozen-at'].map((flag) => argOf({ flag })));
 const requested = process.argv.slice(2).filter((arg) => !arg.startsWith('--') && !flagValues.has(arg));
 const shots = requested.length === 0 ? SHOTS : SHOTS.filter((shot) => requested.includes(shot.name));
 
@@ -224,6 +242,7 @@ const workDirectory = mkdtempSync(join(tmpdir(), 'glass-shots-png-'));
 try {
   const walls = await renderWalls({ workDirectory });
   mkdirSync(SITE_DIRECTORY, { recursive: true });
+  mkdirSync(README_DIRECTORY, { recursive: true });
   for (const shot of shots) {
     const window = shot.window ?? DEFAULT_WINDOW;
     const shotPng = join(workDirectory, `${shot.name}-pass1.png`);
@@ -237,6 +256,7 @@ try {
       after: shot.after,
       region: shot.region,
       output: shotPng,
+      frozenAt,
     });
     if (keepDirectory !== undefined) {
       mkdirSync(keepDirectory, { recursive: true });

@@ -4,16 +4,16 @@ export const TOUR_CAPTURES = {
   workspace: {
     name: 'workspace',
     width: 2848,
-    height: 2128,
+    height: 2200,
     alt: 'The session Stop retried webhooks posting a second credit with two projects mounted: payments-api with pull request #318 in review and #311 merged, and notify-relay with #57 running its checks',
-    crop: { x: 0, y: 0, w: 712, h: 532, bw: 712 },
+    crop: { x: 0, y: 0, w: 712, h: 550, bw: 712 },
   },
   team: {
     name: 'team',
-    width: 2096,
-    height: 2352,
+    width: 3320,
+    height: 2824,
     alt: 'The Lead chat of a payout export: a Tester, an Implementer and a Reviewer, all three done',
-    crop: { x: 0, y: 0, w: 524, h: 588, bw: 524 },
+    crop: { x: 0, y: 0, w: 830, h: 706, bw: 830 },
   },
   weight: {
     name: 'weight',
