@@ -1,4 +1,14 @@
-import { AppWindow, Bot, ChevronDown, Code, Link2, Pin, Trash2 } from '@goodboy/ui/icons';
+import {
+  AppWindow,
+  Bot,
+  ChevronDown,
+  Code,
+  Eye,
+  EyeOff,
+  Link2,
+  Pin,
+  Trash2,
+} from '@goodboy/ui/icons';
 import {
   AnchoredPopover,
   ICON_SIZE,
@@ -21,9 +31,44 @@ import { browserTabRowsOf } from './browserTabRowsOf';
 import { clearDataRowOf } from './clearDataRowOf';
 import { SiteDataPanel } from './SiteDataPanel';
 import { devicePresetOf } from '../../devicePresets';
+import { LEND_ROW, TAKE_BACK_ROW } from '../../lendWords';
 
 type Props = {
   readonly model: BrowserPaneModel;
+};
+
+type LendParams = {
+  readonly model: BrowserPaneModel;
+};
+
+const lendRowsOf = ({ model }: LendParams): ReadonlyArray<MenuEntry> => {
+  const tab = model.shown?.tab;
+  if (tab === undefined) {
+    return [];
+  }
+  if (model.lends.isLentTab({ tab })) {
+    return [
+      {
+        kind: 'item',
+        key: 'takeBackFromLead',
+        label: TAKE_BACK_ROW,
+        icon: EyeOff,
+        onSelect: () => model.lends.takeBack({ tab }),
+      },
+    ];
+  }
+  if (!model.lends.canLendShown) {
+    return [];
+  }
+  return [
+    {
+      kind: 'item',
+      key: 'lendToLead',
+      label: LEND_ROW,
+      icon: Eye,
+      onSelect: () => model.lends.lend({ tab }),
+    },
+  ];
 };
 
 const MENU_LABEL = 'Page menu';
@@ -78,6 +123,7 @@ export const BrowserMoreMenu = ({ model }: Props) => {
           },
         ]
       : []),
+    ...lendRowsOf({ model }),
     ...(model.figmaLink.isShown
       ? [
           {

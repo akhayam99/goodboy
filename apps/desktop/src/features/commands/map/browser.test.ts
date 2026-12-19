@@ -500,3 +500,117 @@ describe('browser commands during a visit', () => {
     expect(host.sendPageToAgent).not.toHaveBeenCalled();
   });
 });
+
+describe('browser.lend and browser.takeBack', () => {
+  const lentDocs = {
+    tabId: 'live-docs',
+    sessionId: session.id,
+    origin: 'https://docs.acme.dev',
+    state: 'lent' as const,
+    endReason: null,
+    lastRead: null,
+    readKinds: [],
+  };
+
+  it('lends exactly the live tab it saw and says what it did before it does', async () => {
+    const lendBrowserTab = vi.fn(async () => ({ kind: 'done' as const }));
+    store.setState({ lendBrowserTab });
+
+    const step = await runStep({
+      step: { commandId: 'browser.lend', args: { session: session.id } },
+    });
+
+    expect(step?.describe).toBe('Lend Webhook docs to the Lead of Retry failed webhook deliveries');
+    expect(step?.status).toBe('needs');
+    expect(lendBrowserTab).not.toHaveBeenCalled();
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+    expect(lendBrowserTab).toHaveBeenCalledExactlyOnceWith({
+      tabId: 'live-docs',
+      sessionId: session.id,
+    });
+  });
+
+  it('refuses a local file, a tab that is not open and a tab already lent', async () => {
+    const lendBrowserTab = vi.fn(async () => ({ kind: 'done' as const }));
+    const file = tabOf({ id: 'tab-file', title: 'Report', url: 'file:///work/report.html' });
+    store.setState({
+      lendBrowserTab,
+      browserSessionTabs: { [session.id]: [file] },
+      browserActiveTab: { [session.id]: file.id },
+      browserLiveTabs: { [session.id]: { [file.id]: 'live-file' } },
+    });
+    const local = await runStep({
+      step: { commandId: 'browser.lend', args: { session: session.id } },
+    });
+
+    store.setState({
+      browserSessionTabs: { [session.id]: [docs] },
+      browserActiveTab: { [session.id]: docs.id },
+      browserLiveTabs: { [session.id]: {} },
+    });
+    const asleep = await runStep({
+      step: { commandId: 'browser.lend', args: { session: session.id } },
+    });
+
+    store.setState({
+      browserLiveTabs: { [session.id]: { [docs.id]: 'live-docs' } },
+      browserLends: { [session.id]: { 'live-docs': lentDocs } },
+    });
+    const twice = await runStep({
+      step: { commandId: 'browser.lend', args: { session: session.id } },
+    });
+
+    expect(local?.reason).toBe('Only a web page can be lent.');
+    expect(asleep?.reason).toBe("That tab isn't open.");
+    expect(twice?.reason).toBe('That tab is already lent to the Lead.');
+    expect(lendBrowserTab).not.toHaveBeenCalled();
+  });
+
+  it('fails with the reason of a refusal and keeps the store as it was', async () => {
+    const lendBrowserTab = vi.fn(async () => ({
+      kind: 'refused' as const,
+      error: { kind: 'refused', message: 'lend_unavailable' },
+    }));
+    store.setState({ lendBrowserTab });
+
+    const step = await runStep({
+      step: { commandId: 'browser.lend', args: { session: session.id } },
+    });
+
+    expect(step?.status).toBe('needs');
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBe(
+      "Lending a tab isn't available here.",
+    );
+    expect(store.getState().browserLends).toEqual({});
+  });
+
+  it('takes a lent tab back and refuses a tab that is not lent', async () => {
+    const takeBackBrowserTab = vi.fn(async () => ({ kind: 'done' as const }));
+    store.setState({ takeBackBrowserTab });
+    const plain = await runStep({
+      step: { commandId: 'browser.takeBack', args: { session: session.id } },
+    });
+
+    store.setState({ browserLends: { [session.id]: { 'live-docs': lentDocs } } });
+    const lent = await runStep({
+      step: { commandId: 'browser.takeBack', args: { session: session.id } },
+    });
+
+    expect(plain?.status).toBe('failed');
+    expect(lent?.status).toBe('done');
+    expect(takeBackBrowserTab).toHaveBeenCalledExactlyOnceWith({
+      tabId: 'live-docs',
+      sessionId: session.id,
+    });
+  });
+
+  it('asks before it lends and not before it takes back', () => {
+    const risk = (id: string) => commandMap.find((command) => command.id === id)?.risk;
+
+    expect(risk('browser.lend')).toBe('confirm');
+    expect(risk('browser.takeBack')).toBe('act');
+  });
+});
