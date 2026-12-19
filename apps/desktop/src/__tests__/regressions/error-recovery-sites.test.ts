@@ -31,7 +31,7 @@ const SITES: ReadonlyArray<Site> = [
     title: "Couldn't save the run defaults",
   },
   {
-    file: 'features/workflows/components/WorkflowRulesPanel/index.tsx',
+    file: 'features/workflows/components/WorkflowRulesPanel/GuidanceBand.tsx',
     title: "Couldn't save the run defaults",
   },
   { file: 'store/slices/turn/settleTurn.ts', title: "Couldn't push the fix." },

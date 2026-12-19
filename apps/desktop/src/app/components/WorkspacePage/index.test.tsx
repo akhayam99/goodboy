@@ -56,7 +56,11 @@ const Harness = () => {
   );
 };
 
-const open = ({ tab }: { readonly tab: 'overview' | 'projects' | 'models' | null }): void => {
+const open = ({
+  tab,
+}: {
+  readonly tab: 'overview' | 'projects' | 'rules' | 'models' | null;
+}): void => {
   useAppStore.getState().navigate({ studio: { kind: 'workspace', tab, section: null } });
 };
 
@@ -76,6 +80,13 @@ afterEach(() => {
   cleanup();
 });
 
+type TabParams = {
+  readonly name: string;
+};
+
+const tabOf = ({ name }: TabParams): HTMLElement =>
+  within(screen.getByRole('tablist', { name: 'Workspace sections' })).getByRole('tab', { name });
+
 describe('the Workspace page', () => {
   it('names the workspace in the head and lists its tabs', async () => {
     open({ tab: null });
@@ -85,7 +96,7 @@ describe('the Workspace page', () => {
     const tabs = within(screen.getByRole('tablist', { name: 'Workspace sections' }))
       .getAllByRole('tab')
       .map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Overview', 'Projects', 'Models']);
+    expect(tabs).toEqual(['Overview', 'Projects', 'Rules', 'Models']);
   });
 
   it('opens on Overview when the address names no tab', async () => {
@@ -95,9 +106,7 @@ describe('the Workspace page', () => {
     expect(
       await screen.findByText('No projects yet. Add a repo or a folder to start.', {}, WAIT),
     ).toBeDefined();
-    expect(screen.getByRole('tab', { name: 'Overview' }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
+    expect(tabOf({ name: 'Overview' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull();
   });
 
@@ -120,9 +129,7 @@ describe('the Workspace page', () => {
     render(<Harness />);
 
     expect(await screen.findByRole('textbox', { name: 'Workspace name' }, WAIT)).toBeDefined();
-    expect(screen.getByRole('tab', { name: 'Projects' }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
+    expect(tabOf({ name: 'Projects' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.queryByRole('button', { name: 'Edit details' })).toBeNull();
   });
 
@@ -132,7 +139,7 @@ describe('the Workspace page', () => {
 
     expect(await screen.findByRole('region', { name: 'Providers' }, WAIT)).toBeDefined();
     expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull();
-    expect(screen.getByRole('tab', { name: 'Models' }).getAttribute('aria-selected')).toBe('true');
+    expect(tabOf({ name: 'Models' }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('keeps the tab in the address when the tab changes', async () => {
@@ -148,7 +155,7 @@ describe('the Workspace page', () => {
     });
     expect(await screen.findByRole('region', { name: 'Providers' }, WAIT)).toBeDefined();
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Projects' }));
+    fireEvent.click(tabOf({ name: 'Projects' }));
 
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'workspace',
@@ -159,13 +166,16 @@ describe('the Workspace page', () => {
 
   it('falls back to Overview for a tab it does not know', async () => {
     render(
-      <WorkspacePage workspace={workspace} tab="rules" section={null} onClose={() => undefined} />,
+      <WorkspacePage
+        workspace={workspace}
+        tab="unknown"
+        section={null}
+        onClose={() => undefined}
+      />,
     );
 
     expect(await screen.findByRole('button', { name: 'Edit details' }, WAIT)).toBeDefined();
-    expect(screen.getByRole('tab', { name: 'Overview' }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
+    expect(tabOf({ name: 'Overview' }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('leaves the details line out when the workspace has none', async () => {

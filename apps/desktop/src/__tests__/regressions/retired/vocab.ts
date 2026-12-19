@@ -13,4 +13,9 @@ export const RETIRED: ReadonlyArray<RetiredName> = [
     pattern: /\bCouldn['’]t read wireframe\b/,
     use: NAMES.couldntLoadWireframe,
   },
+  {
+    id: 'what-a-goal-may-reach',
+    pattern: /\bWhat a goal may reach\b/,
+    use: NAMES.pullRequestsAndMerging,
+  },
 ];

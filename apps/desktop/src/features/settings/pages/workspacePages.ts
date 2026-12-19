@@ -34,6 +34,7 @@ const WORKFLOWS_SEARCH_ALIASES: ReadonlyArray<string> = [
   NAMES.everyRun,
   NAMES.runs,
   ...formerNamesOf(NAMES.runs),
+  NAMES.rules,
   'Run defaults',
   'Saved steps',
   'Start as',

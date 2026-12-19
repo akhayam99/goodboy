@@ -14,11 +14,12 @@ describe('workspaceTabOf', () => {
   });
 
   it('opens on Overview for a tab it does not know', () => {
-    expect(workspaceTabOf({ tab: 'rules' })).toBe('overview');
+    expect(workspaceTabOf({ tab: 'unknown' })).toBe('overview');
   });
 
   it('keeps a tab it knows', () => {
     expect(workspaceTabOf({ tab: 'projects' })).toBe('projects');
+    expect(workspaceTabOf({ tab: 'rules' })).toBe('rules');
     expect(workspaceTabOf({ tab: 'models' })).toBe('models');
   });
 });

@@ -3,7 +3,7 @@ import type { Workspace } from '@goodboy/types';
 import { PaneShell } from '@goodboy/ui';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
 import { StudioShell } from '../../../shared/components/StudioShell';
-import { WORKSPACE_PAGE_NAME } from '../../../shared/navigation/workspacePageName';
+import { NAMES } from '../../../shared/utils/names';
 import { useAppStore } from '../../../store';
 import { PageGuideButton } from '../../../features/help/PageGuideButton';
 import { workspaceTabOf, type WorkspaceTab } from '../../../features/workspace/workspaceTab';
@@ -35,7 +35,7 @@ export const WorkspacePage = ({ workspace, tab, section, onClose }: Props) => {
     <StudioShell
       icon={CONCEPT_ICONS.workspace}
       tone={CONCEPT_TONE.workspace}
-      title={WORKSPACE_PAGE_NAME}
+      title={NAMES.workspacePage}
       onClose={onClose}
     >
       {(requestClose) => (

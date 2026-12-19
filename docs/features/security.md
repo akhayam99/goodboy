@@ -4,7 +4,7 @@ Keep tokens out of what you save, move your setup between machines, and update w
 
 ### Security findings
 
-Catch a token pasted into a saved script before it travels. Each time you save a project script, Goodboy checks it for keys and tokens on your Mac. Findings show on the workspace's **Permissions** page, under **Secrets in saved scripts**. **Not a secret** dismisses one and **Flag again** brings it back.
+Catch a token pasted into a saved script before it travels. Each time you save a project script, Goodboy checks it for keys and tokens on your Mac. Findings show under **Secrets in saved scripts** on **Workspace › Rules › Trust**, and on the workspace's **Permissions** page. **Not a secret** dismisses one and **Flag again** brings it back.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-findings-dark.webp">
@@ -15,11 +15,11 @@ Catch a token pasted into a saved script before it travels. Each time you save a
 
 ### Repository agent config
 
-Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. A Cursor agent on Full access waits too, because it would load that config. **Settings › Permissions › Repository agent config** lists each repository that ships one, with **Trust this config** and **Stop trusting**. If the config changes, Goodboy asks again, and it never loads the config of a branch from a fork. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
+Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. A Cursor agent on Full access waits too, because it would load that config. **Workspace › Rules › Trust › Repository agent config** lists each repository that ships one, with **Trust this config** and **Stop trusting**. If the config changes, Goodboy asks again, and it never loads the config of a branch from a fork. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
 
-### What a goal may reach
+### Pull requests and merging
 
-Choose from which level the Lead opens a pull request by itself, and when that pull request merges. **Settings › Permissions › What a goal may reach** saves each choice at once.
+Choose from which level the Lead opens a pull request by itself, and when that pull request merges. **Workspace › Rules › Initiative › Pull requests and merging** saves each choice at once. It used to be called What a goal may reach.
 
 **Open pull requests by itself** is **From level 3** by default. From the level you pick up to level 5 the Lead opens the pull request without asking; below it the Lead asks first. **Never, ask me** asks at every level. A goal that asks for a pull request in words opens it at any level. The level menu says, level by level, whether the Lead opens a pull request by itself.
 

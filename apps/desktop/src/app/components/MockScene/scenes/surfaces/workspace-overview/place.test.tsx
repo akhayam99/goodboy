@@ -11,7 +11,7 @@ vi.mock('../../../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, renderHook, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { formatUsd } from '@goodboy/ui';
 import { useWorkspaceSpend } from '../../../../../../features/budget/hooks/useWorkspaceSpend';
 import { impactWindowStart } from '../../../../../../features/impact/lib';
@@ -158,6 +158,21 @@ describe('the Overview scenes', () => {
     const limit = entries.reduce((sum, entry) => sum + (entry.budget?.capUsd ?? 0), 0);
     const month = within(cardOf({ title: 'This month' }));
     month.getByText(`${formatUsd(spent)} of ${formatUsd(limit)}`);
+  });
+
+  it('opens the Rules tab at Initiative from Open rules', async () => {
+    const Scene = WORKSPACE_OVERVIEW_SCENES['workspace-overview'];
+    render(<Scene />);
+    await screen.findByText('Providers and spend', {}, WAIT);
+
+    fireEvent.click(within(cardOf({ title: 'Rules' })).getByRole('button', { name: 'Open rules' }));
+
+    const useAppStore = await importStore();
+    expect(useAppStore.getState().appStudio).toEqual({
+      kind: 'workspace',
+      tab: 'rules',
+      section: 'initiative',
+    });
   });
 
   it('shows the empty form of every card, none of them hollow', async () => {

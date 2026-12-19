@@ -1,6 +1,7 @@
 import { MERGE_REACH_METHODS, MERGE_REACH_VALUES } from '@goodboy/core/auto';
 import type { PrMergeMethod, WorkspaceId } from '@goodboy/types';
 import { Band, ChoiceCards, SegmentedTabs } from '@goodboy/ui';
+import { NAMES } from '../../../../../shared/utils/names';
 import { useMergeReach } from '../../../hooks/useMergeReach';
 import { MERGE_REACH_COPY } from '../../../mergeReachCopy';
 import { PullRequestFromRow } from '../PullRequestFromRow';
@@ -10,7 +11,7 @@ type Props = {
   readonly workspaceId: WorkspaceId;
 };
 
-const LABEL = 'What a goal may reach';
+const LABEL = NAMES.pullRequestsAndMerging;
 
 const METHOD_LABEL = {
   squash: 'Squash',

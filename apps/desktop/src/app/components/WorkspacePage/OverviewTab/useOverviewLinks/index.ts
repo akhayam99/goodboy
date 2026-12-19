@@ -25,7 +25,7 @@ export const useOverviewLinks = (): OverviewLinks => {
         amendStudio({ studio: { kind: 'workspace', tab: 'projects', section: null } }),
       openSpend: () => openImpactStudio({ scope: { kind: 'spend' } }),
       openBoard,
-      openRules: () => openSettings(RULES_LINK_TARGET),
+      openRules: () => amendStudio({ studio: RULES_LINK_TARGET }),
       openAccounts: () => openConnection({ focus: null }),
       openAboutYou: () => openSettings({ scope: 'workspace', section: 'profile' }),
       openImpact: () => openImpactStudio({ scope: { kind: 'overview' } }),

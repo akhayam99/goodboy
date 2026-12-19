@@ -48,10 +48,11 @@ afterEach(() => {
 });
 
 describe('the Workspace page scenes', () => {
-  it('registers both scenes for the capture', () => {
+  it('registers the scenes for the capture', () => {
     expect(Object.keys(WORKSPACE_PAGE_SCENES).sort()).toEqual([
       'workspace-page',
       'workspace-page-models',
+      'workspace-rules',
     ]);
     expect(MOCK_SCENES['workspace-page']).toBe(WORKSPACE_PAGE_SCENES['workspace-page']);
   });

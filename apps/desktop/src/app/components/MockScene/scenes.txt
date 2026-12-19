@@ -983,6 +983,7 @@ workspace-overview-empty
 workspace-page
 workspace-page-models
 workspace-projects
+workspace-rules
 workspace-states
 your-list
 your-list-pen
