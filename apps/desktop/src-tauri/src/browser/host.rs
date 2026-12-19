@@ -570,6 +570,7 @@ pub(crate) fn close_tab<R: Runtime>(app: &AppHandle<R>, tab_id: &str) -> Result<
         webview.close().map_err(failed)?;
     }
     registry.remove(tab_id);
+    super::lend::announce_ends(app);
     #[cfg(target_os = "macos")]
     passkey::WATCHES.forget(tab_id);
     Ok(())
@@ -598,6 +599,7 @@ pub(crate) fn close_session<R: Runtime>(app: &AppHandle<R>, session_id: &str) ->
     let mut seen: HashSet<String> = HashSet::new();
     let mut result = SessionClosed::default();
     let mut ids = registry.close_session(session_id, &labels);
+    super::lend::announce_ends(app);
     loop {
         ids.retain(|id| seen.insert(id.clone()));
         if ids.is_empty() {

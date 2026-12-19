@@ -1,3 +1,5 @@
+mod lend;
+
 use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -35,14 +37,14 @@ use super::{
 use crate::util::source_scan::production_hits;
 use crate::util::{now_ms, uuid_v4, MessageError};
 
-const PANE: TabBounds = TabBounds {
+pub(super) const PANE: TabBounds = TabBounds {
     x: 963.0,
     y: 36.0,
     width: 477.0,
     height: 864.0,
 };
 
-fn app_with_windows(labels: &[&str]) -> App<MockRuntime> {
+pub(super) fn app_with_windows(labels: &[&str]) -> App<MockRuntime> {
     let app = mock_app();
     app.manage(BrowserRegistry::default());
     app.manage(PageKeys::default());
@@ -57,15 +59,15 @@ fn app_with_windows(labels: &[&str]) -> App<MockRuntime> {
     app
 }
 
-fn window(app: &App<MockRuntime>, label: &str) -> Window<MockRuntime> {
+pub(super) fn window(app: &App<MockRuntime>, label: &str) -> Window<MockRuntime> {
     app.get_window(label).expect("window exists")
 }
 
-fn url(address: &str) -> Url {
+pub(super) fn url(address: &str) -> Url {
     Url::parse(address).expect("test address parses")
 }
 
-fn northwind() -> ProfileId {
+pub(super) fn northwind() -> ProfileId {
     ProfileId::of_workspace("northwind").expect("workspace id is valid")
 }
 
@@ -93,7 +95,7 @@ fn open_for(
     .id
 }
 
-fn open(app: &App<MockRuntime>, window_label: &str, session_id: &str) -> String {
+pub(super) fn open(app: &App<MockRuntime>, window_label: &str, session_id: &str) -> String {
     open_for(app, window_label, northwind(), session_id)
 }
 
@@ -357,7 +359,7 @@ fn registers_the_site_data_commands_behind_the_wall() {
     }
 }
 
-fn webview(app: &App<MockRuntime>, label: &str) -> Webview<MockRuntime> {
+pub(super) fn webview(app: &App<MockRuntime>, label: &str) -> Webview<MockRuntime> {
     app.get_webview(label).expect("webview exists")
 }
 
@@ -811,7 +813,7 @@ fn shows_a_closed_tab_again_under_the_same_id_at_its_last_address() {
     assert_eq!(registry.ids_of_session("harborline", "main"), vec![id]);
 }
 
-fn local_plan() -> (std::path::PathBuf, LocalFile) {
+pub(super) fn local_plan() -> (std::path::PathBuf, LocalFile) {
     let root = std::env::temp_dir().join(format!("goodboy-browser-local-{}", uuid_v4()));
     std::fs::create_dir_all(root.join("harborline")).expect("folder");
     let plan = root.join("harborline/plan.html");
@@ -820,7 +822,7 @@ fn local_plan() -> (std::path::PathBuf, LocalFile) {
     (root, file)
 }
 
-fn open_local(app: &App<MockRuntime>, file: &LocalFile) -> String {
+pub(super) fn open_local(app: &App<MockRuntime>, file: &LocalFile) -> String {
     let blank = open_tab(
         &window(app, "main"),
         OpenTab::at("harborline", northwind(), url("about:blank"), PANE, true),

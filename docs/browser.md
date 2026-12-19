@@ -79,8 +79,9 @@ workspace's own tabs, which no agent is handed
 ## Doors
 
 A door opens a page in a session's browser through `openInBrowser`, and Send to
-agent reads a tab's text for one press ([doors.md](browser/doors.md)); keys and
-⌘K are in [keys.md](browser/keys.md).
+agent reads a tab's text for one press. A lent tab is read by a Scout or a
+Reviewer until you take it back ([doors.md](browser/doors.md)); keys and ⌘K are
+in [keys.md](browser/keys.md).
 
 ## The click rule
 

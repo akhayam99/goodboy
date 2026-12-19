@@ -285,6 +285,9 @@ pub async fn dispatch(
         &request.workspace_id,
         &request.session_id,
     )?;
+    if request.provider == "browser" {
+        return super::browser::dispatch(app, request, peer).await;
+    }
     if request.provider == "project" {
         return super::project::materialize(app, request).await;
     }
@@ -1317,6 +1320,9 @@ mod tests {
     const READ_VERBS: &[(&str, &str)] = &[
         ("mount", "list"),
         ("series", "list"),
+        ("browser", "tabs"),
+        ("browser", "page"),
+        ("browser", "console"),
         ("mount", "inspect"),
         ("mount", "operation"),
         ("linear", "issue"),

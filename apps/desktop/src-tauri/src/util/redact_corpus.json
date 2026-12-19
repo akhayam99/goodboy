@@ -188,6 +188,42 @@
       "input": "the secretary reviewed the passwords policy",
       "leaks": [],
       "keeps": ["the secretary reviewed the passwords policy"]
+    },
+    {
+      "name": "json password field",
+      "input": "{\"user\":\"robin\",\"password\":\"hunter2hunter2\",\"plan\":\"pro\"}",
+      "leaks": ["hunter2hunter2"],
+      "keeps": ["robin", "pro"]
+    },
+    {
+      "name": "json short password field",
+      "input": "{\"password\":\"x\",\"user\":\"robin\"}",
+      "leaks": ["\"x\""],
+      "keeps": ["robin"]
+    },
+    {
+      "name": "json authorization header object",
+      "input": "{\"Authorization\":\"Bearer abcdef0123456789\",\"accept\":\"json\"}",
+      "leaks": ["abcdef0123456789"],
+      "keeps": ["accept"]
+    },
+    {
+      "name": "json api key and client secret",
+      "input": "{\"api_key\":\"k-9f8e7d6c5b4a\",\"client_secret\":\"s3cr3t-value-123\",\"region\":\"cascadia\"}",
+      "leaks": ["k-9f8e7d6c5b4a", "s3cr3t-value-123"],
+      "keeps": ["cascadia"]
+    },
+    {
+      "name": "json token fields",
+      "input": "{\"access_token\":\"tok-abcdef123456\",\"refresh_token\":\"rtok-abcdef123456\",\"token\":\"plain-abcdef\",\"ok\":true}",
+      "leaks": ["tok-abcdef123456", "rtok-abcdef123456", "plain-abcdef"],
+      "keeps": ["ok"]
+    },
+    {
+      "name": "single quoted object key",
+      "input": "{'password': 'hunter2hunter2', 'team': 'northwind'}",
+      "leaks": ["hunter2hunter2"],
+      "keeps": ["northwind"]
     }
   ]
 }
