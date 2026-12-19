@@ -229,7 +229,7 @@ export { LEGACY_GATE_TEXTS } from './legacyGateTexts';
 
 export { AUTO_REFUSAL_TEXT, describeAutoRefusal, type RefusalChild } from './refusalText';
 
-export { isAutoGitConfined, isAutoProviderResuming } from './providers';
+export { isAutoGitConfined, isAutoProviderResuming, isReadOnlyEnforced } from './providers';
 
 export {
   DELEGATE_FIELD_CHARS,

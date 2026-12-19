@@ -69,8 +69,11 @@ with no branch. A second session that wants to write waits with the band
 - **Answer without editing** (`answerWithoutEditing`) ends the wait and starts
   the same turn as `scout`, with no lease and no writable roots, so the CLI
   enforces read only.
-- It is offered on every provider. Where a CLI has no read-only mode, the turn
-  runs on its brief, as the scout does.
+- It is offered only where the provider enforces read only
+  (`isReadOnlyEnforced`). OpenCode, OpenRouter, Moonshot, custom and ACP agents
+  pass the confinement check without enforcing it, so without a lease they
+  could write in a folder another session owns: the band says so, hides the
+  button and the agent keeps waiting (`canAnswerReadOnly` on the wait).
 - **Cancel** (`cancelWriterWait`) leaves the queue and records nothing.
 
 The `[folder-scope]` guard (`scopeGuard.ts`) keeps every write, shell commands
