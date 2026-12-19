@@ -87,8 +87,8 @@ const LIST_SEPARATOR = '\u0001';
 
 const openSettingsDoor = (focus: SettingsFocus): void => openSettings({ ...focus, door: true });
 
-const openWorkspaceSettings = (params: WorkspaceOpenParams): void =>
-  openWorkspacePage({ ...params, isReplace: true });
+const openWorkspaceSettings = ({ section, row, flow }: WorkspaceOpenParams): void =>
+  openWorkspacePage({ section, row, flow, isReplace: true });
 
 export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
   const workspaces = useWorkspaces();

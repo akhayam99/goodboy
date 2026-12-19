@@ -14,11 +14,18 @@ export type WorkspaceOpenParams = {
   readonly flow?: SettingsFlow;
 };
 
-type Params = {
-  readonly groups: ReadonlyArray<SettingsGroup>;
+type RowParams = {
   readonly hasWorkspace: boolean;
   readonly open: (focus: SettingsFocus) => void;
   readonly openWorkspace: (params: WorkspaceOpenParams) => void;
+};
+
+type PagePlacesParams = {
+  readonly openWorkspace: (params: WorkspaceOpenParams) => void;
+};
+
+type Params = RowParams & {
+  readonly groups: ReadonlyArray<SettingsGroup>;
 };
 
 const PREFIX: Readonly<Record<SettingsGroup['scope'], string>> = {
@@ -40,17 +47,13 @@ const connectionsEntry: PaletteEntry = {
   run: () => openConnection({ focus: null }),
 };
 
-const flowEntry = ({
-  flow,
-  label,
-  icon,
-  openWorkspace,
-}: {
+type FlowEntryParams = PagePlacesParams & {
   readonly flow: SettingsFlow;
   readonly label: string;
   readonly icon: PaletteEntry['icon'];
-  readonly openWorkspace: Params['openWorkspace'];
-}): PaletteEntry => ({
+};
+
+const flowEntry = ({ flow, label, icon, openWorkspace }: FlowEntryParams): PaletteEntry => ({
   key: `setting:workspace:flow:${flow}`,
   label,
   kind: 'setting',
@@ -66,7 +69,7 @@ const rowEntries = ({
   hasWorkspace,
   open,
   openWorkspace,
-}: Omit<Params, 'groups'>): ReadonlyArray<PaletteEntry> =>
+}: RowParams): ReadonlyArray<PaletteEntry> =>
   availableSettingRows({ hasWorkspace }).map((row): PaletteEntry => {
     const { page } = row;
     return {
@@ -85,9 +88,7 @@ const rowEntries = ({
     };
   });
 
-const workspacePageEntries = ({
-  openWorkspace,
-}: Pick<Params, 'openWorkspace'>): ReadonlyArray<PaletteEntry> =>
+const workspacePageEntries = ({ openWorkspace }: PagePlacesParams): ReadonlyArray<PaletteEntry> =>
   WORKSPACE_SEARCH_PLACES.map((place): PaletteEntry => ({
     key: `setting:workspace:${place.section}`,
     label: `${WORKSPACE_PREFIX}: ${place.label}`,
@@ -99,9 +100,13 @@ const workspacePageEntries = ({
     run: () => openWorkspace({ section: place.section }),
   }));
 
-export const settingsPaletteEntries = (params: Params): ReadonlyArray<PaletteEntry> => {
-  const { groups, open, openWorkspace, hasWorkspace } = params;
-  const rows = rowEntries(params);
+export const settingsPaletteEntries = ({
+  groups,
+  open,
+  openWorkspace,
+  hasWorkspace,
+}: Params): ReadonlyArray<PaletteEntry> => {
+  const rows = rowEntries({ hasWorkspace, open, openWorkspace });
   const pages = groups.flatMap((group) =>
     group.pages.map((page): PaletteEntry => ({
       key: `setting:${page.key}`,

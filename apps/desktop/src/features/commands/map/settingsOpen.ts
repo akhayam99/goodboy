@@ -46,9 +46,9 @@ export const SETTINGS_OPEN: AnyVoiceCommand = commandFromStoreWrite<SettingsArgs
       }
       if (found.scope === 'workspace') {
         openWorkspacePage({ section: found.section });
-      } else {
-        openSettings({ scope: 'app', section: found.section });
+        return { isOk: true, touched: [{ kind: 'setting', id: found.choice }] };
       }
+      openSettings({ scope: 'app', section: found.section });
       return { isOk: true, touched: [{ kind: 'setting', id: found.choice }] };
     },
   },

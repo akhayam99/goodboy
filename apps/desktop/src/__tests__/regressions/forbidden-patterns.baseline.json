@@ -5,7 +5,6 @@
     "apps/desktop/src/features/chat/components/ChatView/index.tsx": 1,
     "apps/desktop/src/features/chat/turn.ts": 1,
     "apps/desktop/src/features/chat/utils/cluster-operations.ts": 2,
-    "apps/desktop/src/features/commands/map/settingsOpen.ts": 1,
     "apps/desktop/src/features/context/questionDelegate.ts": 1,
     "apps/desktop/src/features/diff/components/DiffViewSelector/index.tsx": 1,
     "apps/desktop/src/features/integrations/github/comment-threads.ts": 1,
@@ -289,7 +288,6 @@
   },
   "tone-border-rail": {},
   "absolute-popover": {},
-  "count-pill": {},
   "footer-cta-bar": {},
   "diff-font-sans": {
     "apps/desktop/src/features/diff/components/DiffView/DiffFile.tsx": 1

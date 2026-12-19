@@ -19,5 +19,9 @@ const ALL_PLAN_PAGES = [
 
 export const PLAN_PAGES: ReadonlyArray<PlanPage> = ALL_PLAN_PAGES.map((entry) => entry.id);
 
-export const planPageLabel = ({ page }: { readonly page: PlanPage }): string =>
+type LabelParams = {
+  readonly page: PlanPage;
+};
+
+export const planPageLabel = ({ page }: LabelParams): string =>
   ALL_PLAN_PAGES.find((entry) => entry.id === page)?.label ?? page;
