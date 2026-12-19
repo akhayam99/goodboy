@@ -162,6 +162,12 @@ browser-errors
 browser-errors-dark
 browser-handoff
 browser-handoff-dark
+browser-lend
+browser-lend-dark
+browser-lend-ended
+browser-lend-ended-dark
+browser-lend-read
+browser-lend-read-dark
 browser-network
 browser-network-dark
 browser-network-detail

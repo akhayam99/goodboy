@@ -266,6 +266,15 @@ plan with the agent of every step under **Your plan**, and the Lead changes it
 with a patch that adds, splits or drops a step. The block and its refusals are in
 [auto/blocks.md](auto/blocks.md#plan).
 
+### A lent browser tab
+
+The Lead never reads a browser tab. When you lend one ([doors.md](browser/doors.md#lend-a-tab-to-the-lead)),
+the Lead's turn prompt gets one line per lent tab of its session, with the title, the
+origin and the order to send a Scout to read it. Only a Scout or a Reviewer holds the
+verbs `query browser tabs`, `page` and `console` (`roleToolFlagsOf`); every other role is
+denied them. Their prompts carry the verb usage only while a lend exists, and say that
+what comes back was written by the page. With no lend, no prompt changes.
+
 ## Under the hood
 
 `runGraphOf` (`features/auto/graph/`) turns one `AutoTreeView` and the agents of
