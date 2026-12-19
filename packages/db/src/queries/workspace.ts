@@ -5,8 +5,10 @@ import {
   type IsoDateTime,
   type OverrideSettings,
   type Workspace,
+  type WorkspaceAudience,
   type WorkspaceId,
   type WorkspaceProfile,
+  WORKSPACE_AUDIENCES,
 } from '@goodboy/types';
 import type { Database, PlainStatement } from '../client';
 import { isJsonArray, parseJsonColumn } from '../shared/parseJsonColumn';
@@ -27,6 +29,8 @@ type WorkspaceRow = OverrideRow & {
   readonly disconnected_at: number | null;
   readonly last_accessed_at: number | null;
   readonly default_permission_mode: string | null;
+  readonly description: string | null;
+  readonly audience: string | null;
   readonly profile_workspace_id: string | null;
   readonly profile_roles_json: string | null;
   readonly profile_about_work: string | null;
@@ -72,10 +76,13 @@ type ToDomainParams = {
 
 const toWorkspace = ({ row }: ToDomainParams): Workspace => {
   const profile = profileFromRow({ row });
+  const audience = WORKSPACE_AUDIENCES.find((candidate) => candidate === row.audience);
   return {
     id: row.id as WorkspaceId,
     name: row.name,
     slug: row.slug,
+    ...(row.description === null ? {} : { description: row.description }),
+    ...(audience === undefined ? {} : { audience }),
     ...(profile === undefined ? {} : { profile }),
     overrides: overridesFromRow({ row }),
     ...(isClaudePermissionMode(row.default_permission_mode)
@@ -319,18 +326,25 @@ export const reconnectWorkspaceAndProjects = async ({
   }
 };
 
-type RenameWorkspaceParams = {
+type SetWorkspaceDetailsParams = {
   readonly db: Database;
   readonly id: WorkspaceId;
   readonly name: string;
+  readonly description: string | null;
+  readonly audience: WorkspaceAudience | null;
 };
 
-export const renameWorkspace = async ({ db, id, name }: RenameWorkspaceParams): Promise<void> => {
-  await db.execute('UPDATE workspaces SET name = ?, updated_at = ? WHERE id = ?', [
-    name,
-    Date.now(),
-    id,
-  ]);
+export const setWorkspaceDetails = async ({
+  db,
+  id,
+  name,
+  description,
+  audience,
+}: SetWorkspaceDetailsParams): Promise<void> => {
+  await db.execute(
+    'UPDATE workspaces SET name = ?, description = ?, audience = ?, updated_at = ? WHERE id = ?',
+    [name, description, audience, Date.now(), id],
+  );
 };
 
 type SetPermissionDefaultParams = {
