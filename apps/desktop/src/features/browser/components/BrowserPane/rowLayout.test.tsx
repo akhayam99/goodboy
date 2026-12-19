@@ -402,7 +402,7 @@ describe('moving the browser pane in the desk', () => {
     expect(onMove).not.toHaveBeenCalled();
   });
 
-  it('starts no drag from a tab or its close button, and drags from the globe', async () => {
+  it('starts no drag from a tab, its border or its close button, and drags from the globe', async () => {
     stubWidths({ rowWidth: 600 });
     stubPaneRects();
     seedTabs();
@@ -416,6 +416,15 @@ describe('moving the browser pane in the desk', () => {
     pointer({ type: 'pointerup', x: 200, y: 760 });
     const close = head.getByRole('button', { name: 'Close Tax rates' });
     fireEvent.pointerDown(close, { clientX: 700, clientY: 20, button: 0 });
+    pointer({ type: 'pointermove', x: 200, y: 760 });
+    await nextFrame();
+    pointer({ type: 'pointerup', x: 200, y: 760 });
+
+    const chip = tab.closest('[data-browser-tab]');
+    if (chip === null) {
+      throw new Error('The tab has no chip.');
+    }
+    fireEvent.pointerDown(chip, { clientX: 700, clientY: 20, button: 0 });
     pointer({ type: 'pointermove', x: 200, y: 760 });
     await nextFrame();
     pointer({ type: 'pointerup', x: 200, y: 760 });
