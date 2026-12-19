@@ -23,7 +23,10 @@ export const closeCommandTab = async ({ row, model }: Params): Promise<void> => 
         }
       });
     }
-    await useAppStore.getState().closeBrowserTab({ sessionId, tabId: tab.id });
+    const isDone = await useAppStore.getState().closeBrowserTab({ sessionId, tabId: tab.id });
+    if (!isDone) {
+      throw new Error('tab-not-saved');
+    }
   } catch (failure) {
     model.showError({ error: failure });
   }

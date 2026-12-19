@@ -16,6 +16,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import type { BrowserTab } from '../../../../store/slices/browser/types';
+import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { openBeside } from '../../openBeside';
 import { showBrowserTab } from '../../showBrowserTab';
@@ -152,6 +153,7 @@ beforeEach(async () => {
     browser_tab_row_delete: null,
     browser_session_tab_rows_delete: null,
     scratch_dir_remove: null,
+    browser_tab_reload: null,
     browser_tab_open: ({ args }: IdArgs) =>
       factsOf({ tab: rowOf({ id: args.id, sessionId: HOST_ID, url: OWNER_TAB.url, title: '' }) }),
     browser_tab_row_save: ({ args }: IdArgs) =>
@@ -363,20 +365,84 @@ describe('visiting a tab of another session', () => {
   });
 });
 
+type RectParams = {
+  readonly element: Element;
+};
+
+const giveRect = ({ element }: RectParams) => {
+  Object.defineProperty(element, 'getBoundingClientRect', {
+    configurable: true,
+    value: () => new DOMRect(480, 96, 640, 720),
+  });
+  Object.defineProperty(element, 'checkVisibility', { configurable: true, value: () => true });
+};
+
+const failPlacement = () => {
+  const handler = storySpies.tauriInvoke.getMockImplementation();
+  storySpies.tauriInvoke.mockImplementation(async (name?: unknown, args?: unknown) => {
+    const placed: unknown =
+      typeof args === 'object' && args !== null ? Reflect.get(args, 'args') : null;
+    const tabId: unknown =
+      typeof placed === 'object' && placed !== null ? Reflect.get(placed, 'tabId') : null;
+    if (name === 'browser_tab_place' && tabId === `live-${OWNER_TAB.id}`) {
+      throw { kind: 'refused', message: 'other-window' };
+    }
+    return handler?.(name, args);
+  });
+};
+
+const pickPayouts = async (): Promise<HTMLElement> => {
+  fireEvent.click(screen.getByRole('button', { name: /Edit address/ }));
+  const field = await screen.findByRole('combobox', { name: 'Address or search' });
+  fireEvent.change(field, { target: { value: 'Payouts' } });
+  return screen.findByRole('option', { name: /Payouts/ });
+};
+
 describe('a tab live in another window', () => {
-  it('says so in the row and does nothing when picked', async () => {
+  it('says so in the row and tries again when picked, clearing the old mark', async () => {
     await renderPane();
     act(() => store.getState().markBrowserTabElsewhere({ tabId: OWNER_TAB.id }));
-    fireEvent.click(screen.getByRole('button', { name: /Edit address/ }));
-    const field = await screen.findByRole('combobox', { name: 'Address or search' });
 
-    fireEvent.change(field, { target: { value: 'Payouts' } });
-
-    const row = await screen.findByRole('option', { name: /Payouts/ });
+    const row = await pickPayouts();
     expect(row.textContent).toContain('Open in another window');
-    fireEvent.click(row);
-    expect(store.getState().browserVisitedTab[HOST_ID]).toBeUndefined();
+    fireEvent.mouseDown(row);
+
+    expect(store.getState().browserElsewhereTabs[OWNER_TAB.id]).toBeUndefined();
+    expect(store.getState().browserVisitedTab[HOST_ID]?.tabId).toBe(OWNER_TAB.id);
     expect(store.getState().drawer?.sessionId).toBe(HOST_ID);
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('marks the tab and ends the visit when the placement is refused as another window', async () => {
+    installFakeResizeObserver();
+    await renderPane();
+    const view = await waitFor(() => {
+      const found = document.querySelector('[data-browser-view]');
+      if (found === null) {
+        throw new Error('The pane draws no view placeholder yet.');
+      }
+      return found;
+    });
+    giveRect({ element: view });
+    failPlacement();
+
+    visit();
+
+    await waitFor(() => expect(store.getState().browserElsewhereTabs[OWNER_TAB.id]).toBe(true));
+    await waitFor(() => expect(store.getState().browserVisitedTab[HOST_ID]).toBeNull());
+    expect(store.getState().drawer?.sessionId).toBe(HOST_ID);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('forgets the mark when the tab reports closed', async () => {
+    await renderPane();
+    act(() => store.getState().markBrowserTabElsewhere({ tabId: OWNER_TAB.id }));
+    live = [...live, { ...factsOf({ tab: OWNER_TAB }), id: OWNER_TAB.id, state: 'closed' }];
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+
+    await waitFor(() =>
+      expect(store.getState().browserElsewhereTabs[OWNER_TAB.id]).toBeUndefined(),
+    );
   });
 });
