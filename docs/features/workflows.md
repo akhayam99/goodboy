@@ -4,7 +4,9 @@ A workflow runs several agents in one session, each step with its own role, weig
 
 ### Run a preset
 
-Run a preset from **Use a workflow** in the **+** menu, or take the one **Start a run** offers. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". You edit a preset's steps, roles and models on the **Lead and workflows** page in Settings. Open it from the workspace menu, from the **Workflow** chip beside the message box of a new session, or with ⌃6.
+Run a preset from **Use a workflow** in the **+** menu, or take the one **Start a run** offers. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". You edit a preset's steps, roles and models on the **Workflows** tab of **Workspace**. Open it from Workspace, from the **Workflow** chip beside the message box of a new session, or with ⌃6.
+
+A workflow you open is a page under the tab. Its crumbs read "Harborline › Workflows › Fix a bug". **Esc** and the crumbs go up one step, to the list, and the first crumb opens the Workspace page. **New workflow** is the one filled button of the tab.
 
 ### Older runs
 
@@ -41,7 +43,7 @@ On the Board the stopped run is one card, and clicking it opens this choice. Und
 
 ### Preset and Custom
 
-A preset is a ready sequence of steps, each with its role and weight, kept on the **Lead and workflows** page. A run started from it follows it as a plan, as above. A run you like can be saved as a preset from its page with **Save as workflow**.
+A preset is a ready sequence of steps, each with its role and weight, kept on the **Workflows** tab of **Workspace**. A run started from it follows it as a plan, as above. A run you like can be saved as a preset from its page with **Save as workflow**.
 
 ### Built-in workflows
 
@@ -65,7 +67,7 @@ A run moves its session to the top of **Running** on the board and under **Needs
 
 ### Create and edit a workflow
 
-**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from **Run defaults**: initiative, limit and reply length follow them until you change them.
+**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from the rules of the workspace: initiative, limit and reply length follow them until you change them.
 
 The page asks, in order:
 
@@ -81,7 +83,7 @@ After **Create workflow** the page is that workflow's page, and it saves as you 
 
 ### Saved steps
 
-Reuse steps across workflows. The built-in steps are read-only, and **Save a copy** makes your own.
+Reuse steps across workflows. **Open saved steps** under the list opens them as a page of the tab, "Harborline › Workflows › Saved steps". The built-in steps are read-only, and **Save a copy** makes your own.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-studio-steps-dark.webp">
@@ -94,9 +96,9 @@ Reuse steps across workflows. The built-in steps are read-only, and **Save a cop
 
 Put a light weight on a scout and a heavy one on the planner. A step follows its role by default, and **Weight** gives it **Heavy**, **Standard** or **Light**, with an optional **Effort** from the levels the models of that weight offer. Goodboy picks the model when the step runs, among the providers that are on and connected, and lowers the effort to what that model supports. A step never runs on a provider that is Off. A step that used to pin a model keeps the pin in its file, reads it as the weight of that model and runs on a model of that weight. Goodboy records what actually ran.
 
-### Run defaults
+### Rules for every run
 
-Set what every new run starts with on the **Run defaults** tab of **Lead and workflows**, between **Workflows** and **Saved steps**. These rows live only here. Settings has no Runs page, and a search for Runs lands on this tab.
+Set what every new run starts with on the **Rules** tab of **Workspace**. Settings has no Runs page. A search for Runs or Run defaults, and any older link to them, opens **Rules › Initiative**.
 
 - **New runs** holds the **Level**, one level for workflows and the Lead.
 - **Each new run** holds the **Limit** with **Pause the run** or **Warn only**. It used to be called Limit.
@@ -105,7 +107,7 @@ Set what every new run starts with on the **Run defaults** tab of **Lead and wor
 - **Guidance** is one field for the agents that write code, with **Polish**.
 - **Advanced** stays closed and holds **Parallel agents**. It says so while they are on.
 
-The same bands also sit on the **Rules** tab of **Workspace**: **Initiative**, **Spend**, **About you** and **Guidance**. Providers and their priority stay on the **Models** page. A change reaches new runs only. Searching Runs, Run defaults or Start as in Settings finds this page.
+Providers and their priority stay on the **Models** tab. A change reaches new runs only.
 
 The limit here applies to a run started from a chat prefix or a suggestion, and the run page names it **default**. Every kind starts from this one limit.
 
@@ -155,7 +157,7 @@ From initiative level 3 a new question goes to that agent on its own. At levels 
 
 ### Import workflows
 
-Bring custom workflows over from your other workspaces with **Import** on the **Lead and workflows** page. You can undo edits with the **Undo** toast or **⌘Z** outside text fields.
+Bring custom workflows over from your other workspaces with **Import** on the **Workflows** tab of **Workspace**. You can undo edits with the **Undo** toast or **⌘Z** outside text fields.
 
 ## Under the hood
 
@@ -173,6 +175,7 @@ Bring custom workflows over from your other workspaces with **Import** on the **
   - `isRunReadOnlyIn` is the one test the store actions, the dock, the step rows and the phone handlers read (`readOnlyRun.test.ts`).
   - `canonicalLocation` turns a `run` target into the Overview, or into the step's agent place. `parentPlace` sends Up from a step to the Overview. `RunsLanding` shows the list of runs, or the Start a run field when there is none (`RunsLanding/index.test.tsx`).
   - `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line, and `LeadRunMenu` adds the `NAMES.runKind.olderRun` tag.
+- The tab: `WorkflowsTab` (`app/components/WorkspacePage/`) frames `WorkflowsPanel`, and `WORKFLOWS_TAB_PLACE` and `RUN_DEFAULTS_PLACE` (`workflowsPlace.ts`) are the two addresses. The `workflows` destination, `openWorkflowsPage`, the changelog screens, the guide link and Search or run open the first. `SettingsStudio` hands the old `workflows` and Run defaults pages to the two places, and a searched row rides along in `everyRunFocusRow` for `RulesRowFocus`. `workflowsTrailHead` draws the first two crumbs of the editor and of Saved steps, and `StudioTrail` makes Esc go up one (`WorkflowsTab.test.tsx`).
 - Preset as a plan: `runRouteOf` sends a named preset to `presetRouteOf` with `follow` and a matched one with `adapt`. `startRoutedRun` spawns the Lead with the ask and the process text, and passes the route to the spawn. The Lead reads the steps, their briefs, their pinned models and the closeness from its guide record each turn (`ensureRunGuide`). The chip words are `START_KIND_COPY.closeness` and the route words `RUN_ROUTE_COPY.closeness` (`startRoutedRun.test.ts`).
 - Create and edit: `useWorkflowEditor` holds the draft; `create` is the only write of a new workflow, and `useWorkflowAutosave` runs only for a saved one. `createBlockOf` words the reason under **Create workflow**, and `startWorkflowGeneration` with `isDraftOnly` drafts steps without a write (`createWorkflow.test.tsx`, `createFlow.test.ts`, `startWorkflowGeneration.draft.test.ts`). A step stores its weight as its `size` (`stepWeightOf`, `weightOfStepSize`, `stepSizeOfWeight`), and `routeTurn` asks `stepWeightRoute` for the model when the step runs (`stepWeightOf.test.ts`, `stepWeightRoute.test.ts`). Scenes: `u52-workflow-create-*`.
 
