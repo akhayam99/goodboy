@@ -101,7 +101,7 @@ stored setting gains a grant.
 `LevelChip` (`features/auto/level/`) shows the level as a number. The name and
 its help are in the tooltip and the accessible name. Its menu lists the five levels; hovering one swaps the help text with a soft fade
 and leaving returns to the picked one. The menu's reach line follows the
-workspace's merging choice (`LEVEL_REACH`, `shared/hooks/useMergeReachLine/`) on
+workspace's merging choice (`LEVEL_REACH`, `shared/hooks/useMergeReachSetting/`) on
 the Lead and on Start. A second line says whether the hovered level opens a
 pull request by itself (`pullRequestLineOf`, `shared/hooks/usePullRequestFromSetting/`).
 
