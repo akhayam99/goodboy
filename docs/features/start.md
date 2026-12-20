@@ -8,10 +8,10 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/start-story-plan-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/start-story-plan-light.webp" alt="A new run in Goodboy with the Lead's plan open, split into parts, each part with its own agent, beside the session list">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/start-story-plan-light.webp" alt="The Overview of Retried webhooks post a second credit: Needs you with the Lead plan to approve and Review plan, then Next and Projects">
 </picture>
 
-<sub>Screenshot from Goodboy 0.58.0</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 #### Where the field is
 
@@ -362,7 +362,7 @@ This part is for contributors and agents who change the feature.
 - Unset guidance leaves every prompt as it was. `changeRunRoute` and `moveToAuto` carry it to the run they start.
 - Setup form: the setup first task is `FirstSessionStep` over `StartRun` with `isPlanHidden`, so it draws the box and no workflow offer.
 - A start no longer writes `newSession.lastStart.<workspaceId>`, and the page never reads it. An older value stays in the database, unread.
-- Levels: the presets are `LEAD_PERMISSION_PRESETS` in `packages/core/src/auto/permissions.ts`. No row is stored per level: the pull request row comes from the Settings threshold (`reach.pullRequest`), and m257 moved the old stored rows into it. Migration m254 moves the old stops, tool modes and rows to levels and writes the note in `auto.levelNotice` (`LevelUpgradeNotice`). Tests: `levelUpgrade.sqlite.test.ts`, `LevelSetting/index.test.tsx`, `WorkflowRulesPanel/index.test.tsx`; scene `target-look-level`. The old `work.enabled` setting is never read (`admissionRows.sqlite.test.ts`).
+- Levels: the presets are `LEAD_PERMISSION_PRESETS` in `packages/core/src/auto/permissions.ts`. No row is stored per level: the pull request row comes from the Settings threshold (`reach.pullRequest`), and m257 moved the old stored rows into it. Migration m254 moves the old stops, tool modes and rows to levels and writes the note in `auto.levelNotice` (`LevelUpgradeNotice`). Tests: `levelUpgrade.sqlite.test.ts`, `LevelSetting/index.test.tsx`, `WorkflowRulesPanel/rulesBands.test.tsx`; scene `target-look-level`. The old `work.enabled` setting is never read (`admissionRows.sqlite.test.ts`).
 - Runs order: the switcher (`LeadRunMenu`) drops archived runs and lists the rest newest first. A removed worktree keeps its branch in `SessionRun.goneBranches`. `runsOpenLead.test.ts` and `leadHead.sqlite.test.tsx` cover it.
 
 `StartFailure` owns the recovery line shared by `StartForm`.

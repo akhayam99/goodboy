@@ -66,14 +66,11 @@ describe('the Settings tree scenes', () => {
     );
   });
 
-  it('u26s-settings-general draws the two scope labels and Look and alerts with its Updates band', async () => {
+  it('u26s-settings-general draws the one This Mac group and Look and alerts with its Updates band', async () => {
     const rail = await mount({ id: 'u26s-settings-general' });
 
-    expect(
-      within(rail)
-        .getAllByRole('heading', { level: 2 })
-        .map((heading) => heading.textContent),
-    ).toEqual(['Harborline']);
+    expect(within(rail).queryAllByRole('heading', { level: 2 })).toEqual([]);
+    expect(within(rail).getAllByRole('list')).toHaveLength(1);
     expect(title()).toBe('Look and alerts');
     screen.getByRole('heading', { level: 2, name: 'Appearance' });
     screen.getByRole('heading', { level: 2, name: 'Updates' });
@@ -172,18 +169,19 @@ describe('the Settings tree scenes', () => {
     within(panel).getByRole('button', { name: 'iPhone, Live' });
   });
 
-  it('u26s-settings-branches opens the workspace Branches page with settings only', async () => {
-    await mount({ id: 'u26s-settings-branches' });
+  it('u26s-settings-branches opens Rules, Branches on the Workspace page with settings only', async () => {
+    const Scene = U26S_SETTINGS_TREE_SCENES['u26s-settings-branches'];
+    render(<Scene />);
 
-    expect(title()).toBe('Branches');
-    screen.getByRole('region', { name: 'After merge' });
+    await screen.findByRole('region', { name: 'After merge' }, WAIT);
     expect(screen.queryByRole('button', { name: 'Check again' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Branches' })).toBeNull();
   });
 
-  it('u26s-settings-nows says why the workspace group is empty', async () => {
-    await mount({ id: 'u26s-settings-nows' });
+  it('u26s-settings-nows draws only This Mac, with no line about a workspace', async () => {
+    const rail = await mount({ id: 'u26s-settings-nows' });
 
-    screen.getByText('Open a workspace to see its settings.');
+    expect(within(rail).getAllByRole('list')).toHaveLength(1);
+    expect(screen.queryByText('Open a workspace to see its settings.')).toBeNull();
   });
 });

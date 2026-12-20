@@ -12,6 +12,80 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.64.0
+
+This release adds the Workspace page, one place for your projects, workflows, models and rules, and makes Settings about this Mac only.
+
+This version updates your data in one direction. To go back to 0.63, restore the backup Goodboy made before updating.
+
+### New
+
+#### Workspace page
+<!-- gb area=app image=workspace-page pr=2896,2899,2898,2904 -->
+
+You can now open the Workspace page from Places or from the gear in the name menu. It opens on Overview, with a card each for projects, providers and spend, open pull requests, rules, accounts, who works here and this month, and every card links to where you change it. Projects, Workflows, Rules and Models are tabs of the same page.
+
+We wanted everything that belongs to a workspace in one place instead of spread over Settings and several pages.
+
+#### Rules tab
+<!-- gb area=settings pr=2898 -->
+
+You can now set how much your agents may do from one Rules tab. It groups the level, pull requests and merging, the spend for each new run, how agents answer you, repository agent config and secrets in saved scripts, with a short sentence above each section. Searching the old names still finds each row.
+
+#### Workspace details
+<!-- gb area=app pr=2897 -->
+
+You can now describe a workspace with a line on what it is and who it is for: a client, a team or just you. Both show under the workspace name on Overview, and you edit them at the top of Projects.
+
+### Improved
+
+#### Workflows in the workspace page
+<!-- gb area=workflows pr=2901 -->
+
+Workflows now sit between Projects and Rules on the Workspace page, with Saved steps one click away. An open workflow shows its place in the crumbs, and Esc goes up one step. Run defaults moved to Rules.
+
+#### Settings for this Mac
+<!-- gb area=settings pr=2902 -->
+
+Settings now holds only what belongs to this Mac. Everything about the workspace moved to the Workspace page, and searching for an old setting takes you to its new place.
+
+#### One level for the workspace
+<!-- gb area=agents pr=2905 -->
+
+The workspace now has a single level. Where Settings and the Lead held two different levels, the Lead's level is kept, and picking a level changes it in one step.
+
+#### Defaults for new sessions and spend per provider
+<!-- gb area=settings pr=2905 -->
+
+You can now pick the permissions every new session starts with, and set a monthly limit for each provider, both under Rules. The limit you set shows the same on Overview and in Impact.
+
+#### Mistral in Model APIs
+<!-- gb area=providers pr=2903 -->
+
+You can add Mistral with an API key from the Model APIs tiles.
+
+## Goodboy v0.63.1
+
+This release reworks the browser's tabs: they sit in the pane's head with their names, and every tab of the workspace is one click away.
+
+### Improved
+
+#### Tabs in the browser head
+<!-- gb area=app pr=2894 -->
+
+Browser tabs now sit in the pane's head with their icon, title and a close button, so you can close a tab without opening it first. Tabs that don't fit wait behind a count.
+
+#### Every tab of the workspace
+<!-- gb area=app pr=2894 -->
+
+You can now list every tab of the workspace, grouped by session, and open a tab of another session right where you are, without leaving your session.
+
+### Fixed
+
+- Fixed browser tabs shrinking to a single letter in a narrow pane. <!-- gb area=app pr=2894 -->
+- Fixed asleep and closed tabs giving no hint that they reload. <!-- gb area=app pr=2894 -->
+- Fixed the line after clearing browser data staying on screen with no way to dismiss it. <!-- gb area=app pr=2894 -->
+
 ## Goodboy v0.63.0
 
 This release makes the Lead reliable on long runs: it names the area of each agent, Goodboy prepares it, and every ask gets an answer.

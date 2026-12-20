@@ -136,7 +136,10 @@ describe('deleting a session', () => {
       drawerBack: null,
     });
     expect(order).toEqual(['terminals closed', 'browser tabs closed', 'worktree removed']);
-    expect(store.closeBrowserSessionTabs).toHaveBeenCalledWith({ sessionId: SESSION_ID });
+    expect(store.closeBrowserSessionTabs).toHaveBeenCalledWith({
+      sessionId: SESSION_ID,
+      end: 'deleted',
+    });
     expect(detachSessionMounts).toHaveBeenCalledWith({
       db: {},
       sessionId: SESSION_ID,

@@ -57,6 +57,7 @@ const STUDIO_OVER_SESSION: ReadonlySet<ColumnPlace> = new Set<ColumnPlace>([
   'inbox',
   'chat',
   'calendar',
+  'workspacePage',
   'voice',
   'yourList',
   'calendarMeeting',

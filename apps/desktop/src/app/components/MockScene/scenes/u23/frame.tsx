@@ -1,6 +1,6 @@
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { ImpactStudio } from '../../../../../features/impact/components/ImpactStudio';
-import { WorkflowsPanel } from '../../../../../features/workflows/components/WorkflowsPanel';
+import { WorkflowsTab } from '../../../WorkspacePage/WorkflowsTab';
 import { useAppStore } from '../../../../../store';
 import { FirstLapFrame } from '../audit/FirstLapFrame';
 import { WORKSPACE_ID } from '../flow-audit/fixtures';
@@ -22,7 +22,7 @@ const seedImpact = (): void => {
 export const U23_FRAME_SCENES = {
   'frame-studio-workflows': () => (
     <FramedStudioScene kind="settings" place="settings" seed={seedWorkflows}>
-      <WorkflowsPanel workspaceId={WORKSPACE_ID} />
+      <WorkflowsTab workspaceId={WORKSPACE_ID} section={null} requestClose={noop} />
     </FramedStudioScene>
   ),
   'frame-studio-impact': () => (

@@ -67,6 +67,14 @@ export const CUSTOM_PRESETS: ReadonlyArray<CustomPreset> = [
     sourceUrl: 'https://docs.z.ai/guides/overview/quick-start',
   },
   {
+    key: 'mistral',
+    name: 'Mistral',
+    domain: 'api',
+    baseUrl: 'https://api.mistral.ai/v1',
+    keyPlaceholder: null,
+    sourceUrl: 'https://docs.mistral.ai/api/endpoint/models',
+  },
+  {
     key: 'ollama',
     name: 'Ollama',
     domain: 'local',

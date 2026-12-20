@@ -65,7 +65,7 @@ const SETTINGS_OVERRIDES: OverrideSettings = {
   resolveCommitStyle: null,
   afterMerge: null,
   defaultBranchTemplate: null,
-  workflowRules: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
+  workflowRules: { ...DEFAULT_WORKFLOW_RULES },
 };
 
 const autoLevelValueOf = ({ level }: AutoLevelParams): string =>
@@ -95,6 +95,8 @@ export const SETTINGS_WORKSPACE: Workspace = {
   id: SETTINGS_WORKSPACE_ID,
   name: 'Harborline',
   slug: 'harborline',
+  description: 'Payments platform: ledger, public API and merchant notices',
+  audience: 'client',
   profile: {
     roles: ['Tech Lead', 'Backend Engineer'],
     aboutWork:

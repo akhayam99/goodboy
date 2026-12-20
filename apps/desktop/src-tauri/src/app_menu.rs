@@ -134,6 +134,7 @@ const GO_ROWS: &[Row] = &[
     command("menu.workflows", "Workflows", None),
     command("menu.chat", "Chat", None),
     command("menu.calendar", "Calendar", None),
+    command("menu.workspace", "Workspace", None),
     command("menu.voice", "Goodboy", None),
     command("menu.connections", "Accounts", None),
     command("menu.impact", "Impact", None),
@@ -586,6 +587,7 @@ mod tests {
                 "menu.workflows",
                 "menu.chat",
                 "menu.calendar",
+                "menu.workspace",
                 "menu.voice",
                 "menu.connections",
                 "menu.impact",
@@ -603,7 +605,7 @@ mod tests {
             .enumerate()
             .filter_map(|(index, row)| (*row == SEPARATOR).then_some(index))
             .collect();
-        assert_eq!(separators, vec![2, 13]);
+        assert_eq!(separators, vec![2, 14]);
     }
 
     #[test]

@@ -222,3 +222,27 @@ describe('Impact keeps the last completed read', () => {
     expect(result.current.overview.data).toBe(overview);
   });
 });
+
+describe('Impact counts only', () => {
+  it('reads the overview and pull request counts and never sweeps providers', async () => {
+    const sweep = vi.fn(async () => undefined);
+    const refresh = vi.fn(async () => 0);
+    useAppStore.setState({
+      sweepRequests: sweep,
+      refreshDormantPullRequests: refresh,
+      githubStatus: { mode: 'pat', available: true },
+    });
+
+    const { result } = renderHook(() =>
+      useImpactMetrics({ workspaceId: WORKSPACE_ID, windowId: 'last30', isCountsOnly: true }),
+    );
+
+    await waitFor(() => expect(result.current.pullRequests.data).not.toBeNull());
+    expect(result.current.overview.data).not.toBeNull();
+    expect(result.current.reviews.data).toBeNull();
+    expect(result.current.flowHealth.data).toBeNull();
+    expect(result.current.cacheEfficiency.data).toBeNull();
+    expect(sweep).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+  });
+});

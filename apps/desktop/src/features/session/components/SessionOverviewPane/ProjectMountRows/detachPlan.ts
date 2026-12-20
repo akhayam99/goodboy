@@ -1,6 +1,7 @@
 import type { BranchIntegration, WorktreeDetachAssessment } from '@goodboy/types';
 import type { MountCleanupBlocker } from '../../../../../store/slices/mount-cleanup/cleanupPolicy';
 import type { DetachDisposition } from '../../../../../store/slices/project-mounts/detachProject';
+import { NAMES } from '../../../../../shared/utils/names';
 
 export type MountAssessment = {
   readonly worktreePath: string;
@@ -232,7 +233,7 @@ const integrationDetails = ({ measured }: MeasuredListParams): DetachDetails => 
   };
 };
 
-const CHECK_AGAIN_SENTENCE = 'Check again, or set the base branch for this folder in Settings.';
+const CHECK_AGAIN_SENTENCE = `Check again, or set the base branch for this folder in ${NAMES.workspacePage}, ${NAMES.projects}.`;
 
 type UnverifiedParams = {
   readonly unknown: ReadonlyArray<Measured>;

@@ -152,7 +152,6 @@
     "apps/desktop/src/features/session/mountQueryBridge/series.ts": 1,
     "apps/desktop/src/features/session/projectMaterializeBridge.ts": 1,
     "apps/desktop/src/features/settings/components/SettingsStudio/BranchTemplateField/index.tsx": 1,
-    "apps/desktop/src/features/settings/components/SettingsStudio/settingsDirectory.ts": 1,
     "apps/desktop/src/features/settings/workspaceSettings/fields.ts": 1,
     "apps/desktop/src/features/storage/components/BranchesSection/BranchBulkBar.tsx": 2,
     "apps/desktop/src/features/storage/components/BranchesSection/index.tsx": 2,

@@ -14,7 +14,7 @@ Get from install to a first agent. Check the agents on this Mac, make a workspac
 
 - **Your agents**: Setup opens on your agents, step one of three from install to a first agent reading your code.
 - **Your first workspace**: A workspace is what you work on: one repository, or a folder that holds several.
-- **Workspaces**: A window with no workspace open shows Workspaces, which lists your workspaces with their folder count and where their folders live.
+- **Workspaces**: Each workspace has one page in Places, with an Overview, then tabs for its projects, workflows, rules and models.
 - **Integrations**: Connect GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack from Accounts, and see the account behind each.
 - **iPhone**: Pair Goodboy for iPhone with this Mac and follow your sessions from the phone over your local network.
 
@@ -114,7 +114,7 @@ The Commits section of the Branch page lets you clean up a branch before it goes
 
 [More on commits and history](docs/features/branch-history.md)
 
-<a id="start-a-workflow"></a><a id="run-a-preset"></a><a id="workflow-builder"></a><a id="orchestrated"></a><a id="older-runs"></a><a id="a-preset-as-the-plan-a-run-starts-from"></a><a id="the-lead-follows-the-workflow"></a><a id="preset-and-custom"></a><a id="built-in-workflows"></a><a id="runs-of-a-workflow"></a><a id="create-and-edit-a-workflow"></a><a id="saved-steps"></a><a id="model-per-step"></a><a id="weight-per-step"></a><a id="when-to-ask"></a><a id="autonomy"></a><a id="asks-you"></a><a id="stops"></a><a id="pause-resume-and-skip"></a><a id="steps-that-cannot-finish"></a><a id="run-defaults"></a><a id="runs-in-settings"></a><a id="every-run"></a><a id="workflow-rules"></a><a id="spend-cap"></a><a id="limit"></a><a id="chained-starts"></a><a id="workflow-run"></a><a id="hints-to-the-orchestrator"></a><a id="why-each-step-and-the-run-recap"></a><a id="step-handoff-summary"></a><a id="open-questions"></a><a id="let-an-agent-decide"></a><a id="import-workflows"></a>
+<a id="start-a-workflow"></a><a id="run-a-preset"></a><a id="workflow-builder"></a><a id="orchestrated"></a><a id="older-runs"></a><a id="a-preset-as-the-plan-a-run-starts-from"></a><a id="the-lead-follows-the-workflow"></a><a id="preset-and-custom"></a><a id="built-in-workflows"></a><a id="runs-of-a-workflow"></a><a id="create-and-edit-a-workflow"></a><a id="saved-steps"></a><a id="model-per-step"></a><a id="weight-per-step"></a><a id="when-to-ask"></a><a id="autonomy"></a><a id="asks-you"></a><a id="stops"></a><a id="pause-resume-and-skip"></a><a id="steps-that-cannot-finish"></a><a id="run-defaults"></a><a id="rules-for-every-run"></a><a id="runs-in-settings"></a><a id="every-run"></a><a id="workflow-rules"></a><a id="spend-cap"></a><a id="limit"></a><a id="chained-starts"></a><a id="workflow-run"></a><a id="hints-to-the-orchestrator"></a><a id="why-each-step-and-the-run-recap"></a><a id="step-handoff-summary"></a><a id="open-questions"></a><a id="let-an-agent-decide"></a><a id="import-workflows"></a>
 
 ## Workflows
 
@@ -122,7 +122,7 @@ A workflow runs several agents in one session, each step with its own role, weig
 
 - **Run a preset**: Run a preset from Use a workflow in the + menu, or take the one Start a run offers.
 - **Older runs**: A run started before runs had a Lead is kept as a note.
-- **Run defaults**: Set what every new run starts with on the Run defaults tab of Lead and workflows, between Workflows and Saved steps.
+- **Rules for every run**: Set what every new run starts with on the Rules tab of Workspace.
 - **Limit**: Cap what a run or a session can spend, and choose Pause runs or Warn only.
 
 [More on workflows](docs/features/workflows.md)
@@ -184,7 +184,7 @@ Watch how much of each plan is left, keep work moving when a provider runs out, 
 
 [More on providers, limits and cost](docs/features/providers.md)
 
-<a id="start-from-scratch"></a><a id="start-a-project-from-nothing"></a><a id="track-a-folder-with-git-later"></a><a id="workspace-with-several-folders"></a><a id="workspace-with-several-projects"></a><a id="starred-folders-descriptions-and-base-branch"></a><a id="starred-projects-descriptions-and-base-branch"></a><a id="worktrees"></a><a id="several-branches-per-repo"></a><a id="several-branches-per-project"></a><a id="workspace-switcher-and-reconnect"></a><a id="sessions-in-the-bar"></a><a id="overview-and-desk"></a><a id="tools-beside-the-page"></a><a id="repo-status-across-folders"></a><a id="repo-status-across-projects"></a><a id="repository-status"></a><a id="locate-moved-folders"></a><a id="locate-moved-projects"></a><a id="keep-goodboy-out-of-git"></a><a id="branch-names"></a><a id="new-runs-start-as"></a><a id="copy-settings-from-another-workspace"></a><a id="monitoring"></a><a id="ports"></a><a id="workspace-and-projects"></a><a id="new-worktrees-start-usable"></a><a id="auto-asks-you"></a><a id="lead-asks-you"></a><a id="stops-for-your-ok"></a>
+<a id="start-from-scratch"></a><a id="start-a-project-from-nothing"></a><a id="track-a-folder-with-git-later"></a><a id="workspace-with-several-folders"></a><a id="workspace-with-several-projects"></a><a id="starred-folders-descriptions-and-base-branch"></a><a id="starred-projects-descriptions-and-base-branch"></a><a id="worktrees"></a><a id="several-branches-per-repo"></a><a id="several-branches-per-project"></a><a id="workspace-switcher-and-reconnect"></a><a id="sessions-in-the-bar"></a><a id="overview-and-desk"></a><a id="tools-beside-the-page"></a><a id="repo-status-across-folders"></a><a id="repo-status-across-projects"></a><a id="repository-status"></a><a id="locate-moved-folders"></a><a id="locate-moved-projects"></a><a id="keep-goodboy-out-of-git"></a><a id="branch-names"></a><a id="new-runs-start-as"></a><a id="copy-settings-from-another-workspace"></a><a id="the-workspace-page"></a><a id="monitoring"></a><a id="ports"></a><a id="workspace-and-projects"></a><a id="new-worktrees-start-usable"></a><a id="auto-asks-you"></a><a id="lead-asks-you"></a><a id="stops-for-your-ok"></a><a id="name-what-it-is-and-who-it-is-for"></a>
 
 ## Workspaces and folders
 
@@ -213,7 +213,7 @@ Free disk space and clean up branches, with what is safe to remove spelled out. 
 
 [More on storage](docs/features/storage.md)
 
-<a id="security-findings"></a><a id="repository-agent-config"></a><a id="what-a-goal-may-reach"></a><a id="findings-kept-out-of-the-export"></a><a id="export-and-import-your-setup"></a><a id="backup-before-a-data-update"></a><a id="newer-data-guard"></a><a id="updates"></a><a id="changelog-in-the-app"></a><a id="before-and-after-pictures"></a><a id="guide"></a>
+<a id="security-findings"></a><a id="repository-agent-config"></a><a id="what-a-goal-may-reach"></a><a id="pull-requests-and-merging"></a><a id="findings-kept-out-of-the-export"></a><a id="export-and-import-your-setup"></a><a id="backup-before-a-data-update"></a><a id="newer-data-guard"></a><a id="updates"></a><a id="changelog-in-the-app"></a><a id="before-and-after-pictures"></a><a id="guide"></a>
 
 ## Security, backup and updates
 

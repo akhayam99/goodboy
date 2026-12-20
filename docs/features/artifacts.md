@@ -36,7 +36,7 @@ Each branch or series is its own group, and the groups that need you come first.
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-list-light.webp" alt="The Artifacts tab of a Harborline session grouped By branch, with the All, Plans, Reports and Wireframes filters and the By branch and By state switch: payments-api fix/duplicate-credit, notify-relay feat/retry-budget and ledger-core rec/2-backfill, their rows marked Ready or Ready to run, a report marked Also on another branch, then No branch and Recently deleted with Show">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Plan parts and Run plan
 
@@ -85,7 +85,7 @@ While an agent still writes an artifact, its page says so in one sentence. **Fol
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-report-light.webp" alt="The report Retried webhooks no longer double credit, rev 2, with an Outline (What was wrong, Where it came from, What changed, Evidence, Sources, Open questions, Next steps), the section What was wrong and the What changed table">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Files on disk
 
@@ -111,7 +111,7 @@ The form has these fields:
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-create-light.webp" alt="The Draw a wireframe form with a Brief, Fidelity set to Repository styled wireframe, Target set to Phone and desktop, a Context line of 10 sections and the Model chooser beside Discard and Generate wireframe, ready to press">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Wireframes scouted first
 
@@ -119,10 +119,10 @@ Get wireframes that start from your code. Before drawing, two scouts read the re
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-scouts-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-scouts-light.webp" alt="The wireframe Deliveries screen, high fidelity, with Agents on this run: screens and routes done in 14s with 8 of 11 claims verified, and data and contracts still running">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-scouts-light.webp" alt="The Artifacts tab of a session while a wireframe is still being written, with Agents on this run: screens and routes done in 14s with 8 of 11 claims verified, and data and contracts still running">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Wireframe versions
 
@@ -134,10 +134,10 @@ See what changed between two wireframe versions side by side. Pick the versions 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-compare-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-compare-light.webp" alt="Compare v2 to v3 of the Deliveries wireframe: the screens Deliveries (Changed), Delivery detail (Same) and Endpoints (Same), the two frames side by side, and Changes on this screen with Added Stuck delivery: evt_4Q2x for 14 min and Changed Deliveries table">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-compare-light.webp" alt="Compare v2 to v3 of the Deliveries wireframe: the screens Deliveries (Changed), Delivery detail (Same) and Endpoints (Same), the two frames A v2 and B v3 side by side with the Stuck delivery banner and the Attempts column only in v3, and a collapsed Changes on this screen line with a count of 2">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Ask for a change
 

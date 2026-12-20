@@ -9,7 +9,6 @@ import {
   useWorkspaces,
 } from '../../../../store';
 import { filterWorkspaces, sortWorkspacesByRecent } from '../../recent';
-import { openSettings } from '../../../settings/openSettings';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { WORKSPACE_DIGIT_IDS, shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { CurrentWorkspaceRow } from './CurrentWorkspaceRow';
@@ -20,6 +19,7 @@ import { WorkspaceOpenConfirm } from './WorkspaceOpenConfirm';
 import { isSubmitChord } from '../../../../shared/keyboard/isSubmitChord';
 import { NAMES } from '../../../../shared/utils/names';
 import { openNewWorkspace } from '../../openNewWorkspace';
+import { openWorkspacePage } from '../../openWorkspacePage';
 
 const SEARCH_WORKSPACES = NAMES.searchWorkspaces;
 
@@ -159,9 +159,9 @@ export const WorkspaceSwitcher = ({ onClose, sections = null }: Props) => {
             workspace={currentWorkspace}
             onAddFolder={leaveFor({ action: () => void addFolderHere() })}
             onManageFolders={leaveFor({
-              action: () => openSettings({ scope: 'workspace', section: 'projects' }),
+              action: () => openWorkspacePage({ section: 'projects' }),
             })}
-            onOpenSettings={leaveFor({ action: () => openSettings({ scope: 'workspace' }) })}
+            onOpenWorkspace={leaveFor({ action: () => openWorkspacePage({ section: 'overview' }) })}
           />
         ) : null}
         {sections}

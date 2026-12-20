@@ -94,7 +94,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 | **⌘1** to **⌘9**   | Switch workspaces.                                                                                                                              |
 | **⌃1** to **⌃9**   | Open a place of the rail, in its order, Home to Settings. **Ctrl+Shift+1** to **9** off macOS.                                                  |
 | **⌘[** and **⌘]**  | Back and Forward through the last 50 places of this window. Opening or closing a tool is not a place, so they never open or close one.          |
-| **⌘↑** and **Esc** | Go one crumb up, to the parent of the page. A session tab has no parent, so ⌘↑ goes to the board.                                               |
+| **⌘↑** and **Esc** | Go one crumb up, to the parent of the page. A session tab has no parent, so ⌘↑ goes to the board. A workflow goes to the list.                  |
 | **⌥⌘↓**            | The next session that needs you.                                                                                                                |
 | **⌘⇧M**            | The message box's model picker. **⌘⇧E** opens it on the effort row, **⌘⇧P** opens the permission chip, or the level chip on a Lead.             |
 | **⌘⇧K**            | The pen: opens the capture box under the search to jot a todo, a note or a reminder. **Ctrl+Shift+K** off macOS.                                |
@@ -183,15 +183,15 @@ On a Mac the menu bar carries the same keys.
 - File: New Session, New Chat, New Terminal, New Workspace, Close (**⌘W**) and Close the panel (**⌘⇧W**).
 - File: Search Everything (**⌘⇧F**). Edit: Find (**⌘F**).
 - View: Show or Hide the Sidebar (**⌘B**), Search or Run, Reset Panel Layout, zoom, Reload (**⌘R**) and Reload Goodboy.
-- Go: Back and Forward, then Home, Board, Tasks, Workflows, Chat, Calendar, Accounts, Impact and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
+- Go: Back and Forward, then Home, Board, Tasks, Workflows, Chat, Calendar, Workspace, Accounts, Impact and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
 - Help: Guide, What's New, Keyboard Shortcuts and Report a Bug.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/keyboard-shortcuts-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/keyboard-shortcuts-light.webp" alt="The Keyboard shortcuts page in Settings, every shortcut in the groups General, Workspaces, Views and Lists, with Search or run on ⌘K, Find on ⌘F, Search everything on ⌘⇧F and a ⌘⌥ key for each view from Overview to Pull request">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/keyboard-shortcuts-light.webp" alt="The Keyboard shortcuts page in Settings with a Search by action or key box and the groups Everywhere, Go to a page, Terminal, Sessions and Review, with Search or run on ⌘K, Find on ⌘F, Search everything on ⌘⇧F and a ^ number key for each page from Home to Settings">
 </picture>
 
-<sub>Screenshot from Goodboy 0.58.0</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Run a script
 
@@ -248,14 +248,14 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 - Type a word to find a tab of any session, a project pin or a page this session visited. Words are never searched on the web.
 - Type the path of a local page, image or PDF, like `~/harborline/plan.html`, to open it in a tab. Reload reads the file again. The page reads only the files in its folder and the folders under it. A missing file, a folder or another kind of file says why under the address. A link or a page never opens a local file.
 - While a page loads, Reload becomes **Stop**. A page that never finishes says so after 30 seconds. **Back** and **Forward** turn off when there is nothing behind or ahead.
-- The arrow beside the address opens the page menu: **Add to message**, **Pin** or **Unpin**, **Clear browser data**, This tab and Develop. This tab holds Copy address, Duplicate, Open in your browser and Close tab. Develop holds the widths and, on macOS, **Inspect in Safari** and **Show site data**.
+- The arrow beside the address opens the page menu: **Add to message**, **Pin** or **Unpin**, This tab, Develop and **Clear data**. Clear data holds **Clear data of** the site and, last, **Clear every site in** the workspace. This tab holds Copy address, Duplicate, Open in your browser and Close tab. Develop holds the widths and, on macOS, **Inspect in Safari** and **Show site data**.
 
 #### Clear the cache or a site
 
 - **⇧-click** Reload, or **View › Reload Goodboy** while the browser has the keys, loads the page again and skips the cache.
-- **Clear browser data** is the one place to clear. It asks first and lets you pick **This site** or **Everything**.
-- This site removes the cookies, storage, cache and service workers of the shown tab's site, and it signs you out of it. When the tab went through a sign-in on another site, the confirm lists that site and clears it too. Everything removes the data of every site in this workspace.
-- Open tabs close and reopen, so text not saved in a form is lost. The line under the address says how many sites went and how many tabs reopened. It says **Nothing left to clear** when there was nothing. A dev build says it cleared its own data, not the installed app's. If it fails, the page stays and the line says why.
+- **Clear data of** the site and **Clear every site in** the workspace are the places to clear. Each asks first. Off macOS only the second shows.
+- Clearing a site removes the cookies, storage, cache and service workers of the shown tab's site, and it signs you out of it. When the tab went through a sign-in on another site, the confirm lists that site and clears it too. Clearing every site removes the data of every site in this workspace.
+- Open tabs close and reopen, so text not saved in a form is lost. The line under the address says what was cleared, how many sites went and how many open tabs reloaded signed out. It says **Nothing left to clear** when there was nothing. **Dismiss** hides it, and showing another tab hides it too. A dev build says it cleared its own data, not the installed app's. If it fails, the page stays and the line says why.
 - Off macOS the row clears every site in the browser of this workspace, and the line does not count them.
 - **Develop › Show site data** lists every site that keeps data in this workspace and what it keeps. The tab's own site says **This tab** and its sign-in says **Sign-in for this tab**. **Clear** on a site asks on that row, then signs you out of every app that uses it. The tab reloads only when the site is its own or its sign-in. If it fails, the site stays in the list and the line under the address says why. It shows on a Mac where each workspace keeps its own data.
 

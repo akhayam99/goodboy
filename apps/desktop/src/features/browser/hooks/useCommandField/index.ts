@@ -8,7 +8,8 @@ import {
   type RefObject,
 } from 'react';
 import { useEscapeLayer } from '@goodboy/ui';
-import type { BrowserPaneModel } from '../../types';
+import { useAppStore } from '../../../../store';
+import type { BrowserPaneModel, BrowserTabListScope } from '../../types';
 
 type Params = {
   readonly model: BrowserPaneModel;
@@ -30,6 +31,10 @@ type ActiveParams = {
   readonly id: string | null;
 };
 
+type ScopeParams = {
+  readonly scope: BrowserTabListScope;
+};
+
 type RunParams = {
   readonly isAlternate: boolean;
 };
@@ -48,6 +53,9 @@ export type CommandField = {
   readonly query: string;
   readonly isFieldShown: boolean;
   readonly isOpen: boolean;
+  readonly isListing: boolean;
+  readonly scopeChoice: BrowserTabListScope | null;
+  readonly setScope: (params: ScopeParams) => void;
   readonly listId: string;
   readonly highlight: number;
   readonly activeId: string | null;
@@ -64,6 +72,8 @@ export const useCommandField = ({ model }: Params): CommandField => {
   const [draft, setDraft] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  const [isListing, setIsListing] = useState(false);
+  const [scopeChoice, setScopeChoice] = useState<BrowserTabListScope | null>(null);
   const [highlight, setHighlight] = useState(0);
   const [activeId, setActiveId] = useState<string | null>(null);
   const listId = useId();
@@ -75,8 +85,10 @@ export const useCommandField = ({ model }: Params): CommandField => {
   const isEmpty = model.shown === null;
   const isFieldShown = isEmpty || isEditing;
   const isTyped = (draft ?? '').trim() !== '';
-  const isOpen = isFieldShown && isFocused && isTyped;
+  const isOpen = isFieldShown && isFocused && (isTyped || isListing);
   const shownId = model.shown?.tab.id ?? null;
+  const { sessionId } = model;
+  const ask = useAppStore((state) => state.browserTabListAsks[sessionId]);
 
   useEffect(() => {
     setDraft(null);
@@ -84,14 +96,24 @@ export const useCommandField = ({ model }: Params): CommandField => {
   }, [shownId]);
 
   useEffect(() => {
+    if (ask === undefined) {
+      return;
+    }
+    useAppStore.getState().clearBrowserTabListAsk({ sessionId });
+    setIsEditing(true);
+    setIsListing(true);
+    setScopeChoice(null);
+    setDraft(ask.words.trim() === '' ? null : ask.words);
+    setHighlight(0);
+    fieldRef.current?.focus({ preventScroll: true });
+  }, [ask, sessionId]);
+
+  useEffect(() => {
     if (!isFieldShown) {
       return;
     }
-    if (isEmpty) {
-      setDraft(null);
-    }
     fieldRef.current?.focus({ preventScroll: true });
-  }, [isFieldShown, isEmpty, model.isDrafting]);
+  }, [isFieldShown, model.isDrafting]);
 
   useEffect(() => {
     if (isFieldShown || !shouldFocusPillRef.current) {
@@ -104,6 +126,8 @@ export const useCommandField = ({ model }: Params): CommandField => {
   const leave = (): void => {
     setDraft(null);
     setIsEditing(false);
+    setIsListing(false);
+    setScopeChoice(null);
     setHighlight(0);
   };
 
@@ -121,7 +145,7 @@ export const useCommandField = ({ model }: Params): CommandField => {
 
   useEscapeLayer(escape, (isFieldShown && isFocused) || (isEditing && !isEmpty));
 
-  const value = draft ?? model.address;
+  const value = draft ?? (isListing ? '' : model.address);
 
   return {
     fieldRef,
@@ -146,6 +170,12 @@ export const useCommandField = ({ model }: Params): CommandField => {
     query: draft ?? '',
     isFieldShown,
     isOpen,
+    isListing,
+    scopeChoice,
+    setScope: ({ scope }) => {
+      setScopeChoice(scope);
+      setHighlight(0);
+    },
     listId,
     highlight,
     activeId: isOpen ? activeId : null,

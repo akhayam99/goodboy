@@ -1,6 +1,7 @@
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { useAutoLevel } from '../../../../shared/hooks/useAutoLevel';
-import { useMergeReachLine } from '../../../../shared/hooks/useMergeReachLine';
+import { LEVEL_REACH } from '../../../../shared/utils/levelReach';
+import { useMergeReachSetting } from '../../../../shared/hooks/useMergeReachSetting';
 import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
 import { LevelChip } from '../LevelChip';
 import { LevelUpgradeNotice } from '../LevelUpgradeNotice';
@@ -12,7 +13,7 @@ type Props = {
 
 export const LevelSetting = ({ sessionId, workspaceId }: Props) => {
   const { level, pick } = useAutoLevel({ workspaceId, sessionId });
-  const reach = useMergeReachLine({ workspaceId });
+  const reach = LEVEL_REACH[useMergeReachSetting({ workspaceId })];
   const pullRequestFrom = usePullRequestFromSetting({ workspaceId });
   return (
     <LevelChip

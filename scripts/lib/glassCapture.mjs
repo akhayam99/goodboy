@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { openBrowser, pause } from './glassBrowser.mjs';
-import { HEAL } from './glassHeal.mjs';
+import { healReads } from './glassHeal.mjs';
+import { frozenClockSource } from './frozenClock.mjs';
 
 const BEFORE_LOAD = `
 localStorage.setItem('goodboy:material:v1', 'glass');
@@ -15,11 +16,17 @@ const AFTER_LOAD = `
   const style = document.createElement('style');
   style.textContent = "html, html[data-material='glass'], body, #root { background: transparent !important; } html[data-material='glass'] { --material-canvas: color-mix(in oklab, var(--color-chrome) 38%, transparent) !important; --material-sheet-fill: color-mix(in oklab, var(--color-background) 84%, transparent) !important; }";
   document.head.appendChild(style);
+  for (const wrapper of document.querySelectorAll('#root .bg-background')) {
+    const box = wrapper.getBoundingClientRect();
+    if (box.width >= window.innerWidth && box.height >= window.innerHeight) {
+      wrapper.style.setProperty('background', 'transparent', 'important');
+    }
+  }
   return root.getAttribute('data-material');
 })()
 `;
 
-export const capturePass = async ({ base, scene, width, height, scale, settleMs, after, region, output }) => {
+export const capturePass = async ({ base, scene, width, height, scale, settleMs, after, region, output, frozenAt = null }) => {
   const { send, close } = await openBrowser({ width, height });
   try {
     await send('Emulation.setDeviceMetricsOverride', {
@@ -31,18 +38,20 @@ export const capturePass = async ({ base, scene, width, height, scale, settleMs,
     await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
     await send('Page.enable');
     await send('Page.addScriptToEvaluateOnNewDocument', { source: BEFORE_LOAD });
+    if (frozenAt !== null) {
+      await send('Page.addScriptToEvaluateOnNewDocument', { source: frozenClockSource({ at: frozenAt }) });
+    }
     await send('Page.navigate', { url: `${base}/?scene=${scene}&theme=dark&brand=1` });
     await pause(settleMs);
     const applied = await send('Runtime.evaluate', { expression: AFTER_LOAD, returnByValue: true });
     if (applied.result?.result?.value !== 'glass') {
       throw new Error(`${scene} did not render in glass ${JSON.stringify(applied)}`);
     }
-    const healed = await send('Runtime.evaluate', { expression: HEAL, awaitPromise: true, returnByValue: true });
-    if (healed.result?.exceptionDetails !== undefined) {
-      throw new Error(`${scene} heal threw ${JSON.stringify(healed.result.exceptionDetails.exception ?? {})}`);
-    }
-    if (healed.result?.result?.value !== false) {
-      throw new Error(`${scene} still shows a failed read after healing ${JSON.stringify(healed.result ?? {})}`);
+    const isHealed = await healReads({ send }).catch((error) => {
+      throw new Error(`${scene} ${error.message}`);
+    });
+    if (isHealed !== true) {
+      throw new Error(`${scene} still shows a failed read after healing`);
     }
     if (after !== undefined) {
       const stepped = await send('Runtime.evaluate', {

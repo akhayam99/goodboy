@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { DrawerFrame } from '@goodboy/ui';
+import { useCallback, useRef, useState } from 'react';
+import { DrawerFrame, type TitleSlotParams } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useReloadSurface } from '../../../../shared/hooks/useReloadSurface';
@@ -12,8 +12,10 @@ import { useNativePlacement } from '../../hooks/useNativePlacement';
 import { useParkedTab } from '../../hooks/useParkedTab';
 import { consoleCounts } from '../../consoleCounts';
 import { devicePresetOf } from '../../devicePresets';
+import { isOtherWindow } from '../../isOtherWindow';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { BrowserAddressRow } from './BrowserAddressRow';
+import { BrowserTabStrip } from './BrowserTabStrip';
 import { BrowserToolsDock } from '../BrowserToolsDock';
 import { BrowserNotice } from './BrowserNotice';
 import { BrowserPasskeyNotice } from './BrowserPasskeyNotice';
@@ -22,6 +24,7 @@ import { BrowserLeadLine } from './BrowserLeadLine';
 import { BrowserPickComposer } from './BrowserPickComposer';
 import { BrowserSendLine } from './BrowserSendLine';
 import { BrowserView } from './BrowserView';
+import { BrowserVisitLine } from './BrowserVisitLine';
 import { useToolScope } from '../../../../shared/hooks/useToolScope';
 
 type Props = {
@@ -35,15 +38,17 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
   const frame = useRef<HTMLDivElement | null>(null);
   const view = useRef<HTMLDivElement | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
+  const [isTabsInHead, setIsTabsInHead] = useState(true);
+  const onTitleSlot = useCallback(({ isInHead }: TitleSlotParams) => setIsTabsInHead(isInHead), []);
   const shownTab = model.shown?.tab ?? null;
   const title = shownTab === null ? '' : model.titleOf({ tab: shownTab });
   const isOnScreen = useAppStore((state) => selectDockDrawer({ state })?.kind === 'browser');
   const boundLiveId = useAppStore((state) =>
-    shownTab === null ? undefined : state.browserLiveTabs[sessionId]?.[shownTab.id],
+    shownTab === null ? undefined : state.browserLiveTabs[model.liveSessionId]?.[shownTab.id],
   );
-  const parked = useParkedTab({ sessionId, liveId: boundLiveId });
+  const parked = useParkedTab({ sessionId: model.liveSessionId, liveId: boundLiveId });
   const consoleLog = useConsoleEntries({
-    sessionId,
+    sessionId: model.liveSessionId,
     liveId: model.shownLiveId,
     isOpen: isOnScreen,
   });
@@ -62,28 +67,43 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
 
   const pick = useElementPick({
     sessionId,
-    liveId: model.shownLiveId,
+    liveId: model.visit === null ? model.shownLiveId : null,
     pageTitle: title,
     isShown: isOnScreen,
     onError: model.showError,
   });
 
   const cover = useNativePlacement({
-    sessionId,
+    sessionId: model.liveSessionId,
     frame,
     view,
     tab: parked.isParked || parked.isChecking ? null : shownTab,
     attempt: model.wakeAttempt,
     maxWidth: devicePresetOf({ id: model.devicePreset }).width,
-    onError: model.showError,
+    onError: ({ error, tabId }) => {
+      if (tabId !== null && tabId !== shownTab?.id) {
+        return;
+      }
+      const state = useAppStore.getState();
+      if (model.visit !== null && shownTab !== null && isOtherWindow({ error })) {
+        state.markBrowserTabElsewhere({ tabId: shownTab.id });
+        state.endBrowserVisit({ sessionId });
+        return;
+      }
+      model.showError({ error });
+    },
   });
 
   return (
     <DrawerFrame
       isDock
       title="Browser"
+      titleContent={
+        isTabsInHead ? <BrowserTabStrip model={model} scope={scope} placement="head" /> : undefined
+      }
+      onTitleSlot={onTitleSlot}
       icon={CONCEPT_ICONS.browser}
-      count={scope}
+      count={isTabsInHead ? undefined : scope}
       onClose={onClose}
       scroll="self"
     >
@@ -91,17 +111,20 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
         <BrowserAddressRow
           model={model}
           isAddressShortcutOn={isOnScreen}
+          isTabsInRow={!isTabsInHead}
+          scope={scope}
           tools={tools}
-          pick={pick}
+          pick={model.visit === null ? pick : undefined}
         />
         {pick.picks.length > 0 ? <BrowserPickComposer sessionId={sessionId} pick={pick} /> : null}
+        <BrowserVisitLine model={model} />
         <BrowserLeadLine sessionId={sessionId} />
         {model.error === null ? null : (
           <p role="alert" className="px-4 text-meta text-danger">
             {model.error}
           </p>
         )}
-        <BrowserNotice notice={model.notice} />
+        <BrowserNotice notice={model.notice} onDismiss={model.dismissNotice} />
         <BrowserSendLine pageSend={model.pageSend} />
         <BrowserPasskeyNotice model={model} />
         <BrowserSignInNotice model={model} entries={consoleLog.entries} />

@@ -116,6 +116,15 @@ export const STUDIO_META = {
     skeleton: { shape: 'rows', hasRail: false },
     canHostDrawer: true,
   },
+  workspace: {
+    icon: CONCEPT_ICONS.workspace,
+    tone: CONCEPT_TONE.workspace,
+    title: NAMES.workspacePage,
+    close: 'none',
+    tier: 'column',
+    page: 'workspace',
+    skeleton: { shape: 'rows', hasRail: false },
+  },
   voice: {
     icon: CONCEPT_ICONS.voice,
     tone: CONCEPT_TONE.voice,

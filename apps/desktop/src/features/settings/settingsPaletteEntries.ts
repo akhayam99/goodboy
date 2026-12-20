@@ -2,20 +2,37 @@ import { CONCEPT_ICONS } from '../../shared/components/conceptIcons';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
 import { openConnection } from '../connections/openConnection';
 import type { PaletteEntry } from '../palette/types';
+import { WORKSPACE_SEARCH_PLACES } from '../workspace/workspaceSearchPlaces';
 import type { SettingsGroup } from './components/SettingsStudio/settingsDirectory';
 import { availableSettingRows } from './availableSettingRows';
 import { settingRowPlace } from './settingRowPlace';
 import type { SettingsFlow, SettingsFocus } from './settingsFocus';
 
-type Params = {
-  readonly groups: ReadonlyArray<SettingsGroup>;
+export type WorkspaceOpenParams = {
+  readonly section: string;
+  readonly row?: string;
+  readonly flow?: SettingsFlow;
+};
+
+type RowParams = {
+  readonly hasWorkspace: boolean;
   readonly open: (focus: SettingsFocus) => void;
+  readonly openWorkspace: (params: WorkspaceOpenParams) => void;
+};
+
+type PagePlacesParams = {
+  readonly openWorkspace: (params: WorkspaceOpenParams) => void;
+};
+
+type Params = RowParams & {
+  readonly groups: ReadonlyArray<SettingsGroup>;
 };
 
 const PREFIX: Readonly<Record<SettingsGroup['scope'], string>> = {
   app: 'Settings',
-  workspace: 'Workspace settings',
 };
+
+const WORKSPACE_PREFIX = 'Workspace settings';
 
 export const CONNECTIONS_SETTING_KEY = 'setting:connections';
 
@@ -30,46 +47,66 @@ const connectionsEntry: PaletteEntry = {
   run: () => openConnection({ focus: null }),
 };
 
-const flowEntry = ({
-  flow,
-  label,
-  icon,
-  open,
-}: {
+type FlowEntryParams = PagePlacesParams & {
   readonly flow: SettingsFlow;
   readonly label: string;
   readonly icon: PaletteEntry['icon'];
-  readonly open: Params['open'];
-}): PaletteEntry => ({
+};
+
+const flowEntry = ({ flow, label, icon, openWorkspace }: FlowEntryParams): PaletteEntry => ({
   key: `setting:workspace:flow:${flow}`,
   label,
   kind: 'setting',
   group: 'action',
   icon,
   tag: 'Settings',
-  run: () => open({ scope: 'workspace', flow }),
+  run: () => openWorkspace({ section: 'initiative', flow }),
 });
 
 export const SETTING_ROW_KEY_PREFIX = 'setting:row:';
 
-const rowEntries = ({ groups, open }: Params): ReadonlyArray<PaletteEntry> =>
-  availableSettingRows({ groups }).map((row): PaletteEntry => {
-    const group = groups.find((candidate) => candidate.scope === row.page.scope);
+const rowEntries = ({
+  hasWorkspace,
+  open,
+  openWorkspace,
+}: RowParams): ReadonlyArray<PaletteEntry> =>
+  availableSettingRows({ hasWorkspace }).map((row): PaletteEntry => {
+    const { page } = row;
     return {
       key: `${SETTING_ROW_KEY_PREFIX}${row.key}`,
       label: row.label,
       kind: 'setting',
       group: 'action',
-      icon: CONCEPT_ICONS[group?.concept ?? 'settings'],
+      icon: CONCEPT_ICONS[page.scope === 'app' ? 'settings' : 'workspace'],
       tag: 'Setting',
       detail: settingRowPlace({ row }),
       secondary: [...row.formerNames, row.help, ...(row.band === null ? [] : [row.band])],
-      run: () => open({ ...row.page, row: row.key }),
+      run: () =>
+        page.scope === 'app'
+          ? open({ ...page, row: row.key })
+          : openWorkspace({ section: page.section ?? page.tab, row: row.key }),
     };
   });
 
-export const settingsPaletteEntries = ({ groups, open }: Params): ReadonlyArray<PaletteEntry> => {
-  const rows = rowEntries({ groups, open });
+const workspacePageEntries = ({ openWorkspace }: PagePlacesParams): ReadonlyArray<PaletteEntry> =>
+  WORKSPACE_SEARCH_PLACES.map((place): PaletteEntry => ({
+    key: `setting:workspace:${place.section}`,
+    label: `${WORKSPACE_PREFIX}: ${place.label}`,
+    kind: 'setting',
+    group: 'action',
+    icon: CONCEPT_ICONS.workspace,
+    tag: 'Settings',
+    secondary: place.aliases,
+    run: () => openWorkspace({ section: place.section }),
+  }));
+
+export const settingsPaletteEntries = ({
+  groups,
+  open,
+  openWorkspace,
+  hasWorkspace,
+}: Params): ReadonlyArray<PaletteEntry> => {
+  const rows = rowEntries({ hasWorkspace, open, openWorkspace });
   const pages = groups.flatMap((group) =>
     group.pages.map((page): PaletteEntry => ({
       key: `setting:${page.key}`,
@@ -82,7 +119,7 @@ export const settingsPaletteEntries = ({ groups, open }: Params): ReadonlyArray<
       run: () => open({ ...page.target }),
     })),
   );
-  if (!groups.some((group) => group.scope === 'workspace')) {
+  if (!hasWorkspace) {
     return [...rows, connectionsEntry, ...pages];
   }
   return [
@@ -91,15 +128,16 @@ export const settingsPaletteEntries = ({ groups, open }: Params): ReadonlyArray<
       flow: 'copy',
       label: 'Copy settings from another workspace',
       icon: CONCEPT_ICONS.workspace,
-      open,
+      openWorkspace,
     }),
     flowEntry({
       flow: 'restore',
       label: 'Restore workspace defaults',
       icon: CONCEPT_ICONS.refresh,
-      open,
+      openWorkspace,
     }),
     connectionsEntry,
+    ...workspacePageEntries({ openWorkspace }),
     ...pages,
   ];
 };

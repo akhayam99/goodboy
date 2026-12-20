@@ -3793,11 +3793,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/plans/planPartRows.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 16
-    }
-  },
   "apps/desktop/src/features/plans/components/PlanRow/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -3816,6 +3811,11 @@
   "apps/desktop/src/features/plans/planEditBlock.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
+    }
+  },
+  "apps/desktop/src/features/plans/planPartRows.test.ts": {
+    "@typescript-eslint/consistent-type-assertions": {
+      "count": 16
     }
   },
   "apps/desktop/src/features/plans/planPrimaryOf.test.ts": {
@@ -3925,14 +3925,6 @@
     }
   },
   "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/ChatModelRow.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
     "@typescript-eslint/naming-convention": {
       "count": 2
     }
@@ -4637,11 +4629,6 @@
       "count": 5
     }
   },
-  "apps/desktop/src/features/session/roleVisibility.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/session/components/RoleSelect/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
@@ -4921,11 +4908,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/session/worktreeStatusTargetsOf.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    }
-  },
   "apps/desktop/src/features/session/kindAutoContext.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 1
@@ -4985,6 +4967,11 @@
   "apps/desktop/src/features/session/resolveSessionSurfaceLayer.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
+    }
+  },
+  "apps/desktop/src/features/session/roleVisibility.ts": {
+    "@typescript-eslint/consistent-type-assertions": {
+      "count": 1
     }
   },
   "apps/desktop/src/features/session/session-stage.test.ts": {
@@ -5056,6 +5043,11 @@
   "apps/desktop/src/features/session/workItems.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
+    }
+  },
+  "apps/desktop/src/features/session/worktreeStatusTargetsOf.test.ts": {
+    "@typescript-eslint/consistent-type-assertions": {
+      "count": 3
     }
   },
   "apps/desktop/src/features/settings/components/GuideStudio/parts/ListensExtra.test.tsx": {
@@ -5133,32 +5125,12 @@
       "count": 4
     }
   },
-  "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceScopePanel.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
-    }
-  },
-  "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceScopePanel.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/settings/components/SettingsStudio/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 30
-    }
-  },
-  "apps/desktop/src/features/settings/components/SettingsStudio/railSubtitles.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
+      "count": 27
     }
   },
   "apps/desktop/src/features/settings/components/SettingsStudio/resolveSettingsFocus.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/settings/components/SettingsStudio/settingsDirectory.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 1
     }
@@ -5539,7 +5511,7 @@
       "count": 3
     }
   },
-  "apps/desktop/src/features/workflows/components/WorkflowRulesPanel/index.test.tsx": {
+  "apps/desktop/src/features/workflows/components/WorkflowRulesPanel/rulesBands.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
     }
@@ -9898,11 +9870,6 @@
     }
   },
   "apps/desktop/src/store/slices/workspaces/reconnectWorkspaceById.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/store/slices/workspaces/renameWorkspace.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }

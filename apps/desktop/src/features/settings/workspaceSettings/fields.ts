@@ -8,6 +8,7 @@ import {
   type OverrideSettings,
 } from '@goodboy/types';
 import { DEFAULT_AFTER_MERGE_RULE } from '../../../store/slices/branch-cleanup';
+import { DEFAULT_MODE_COPY } from '../../permissions/defaultModeCopy';
 import { DEFAULT_PERMISSION_MODE, MODE_COPY, PICKER_MODES } from '../../permissions/modeCopy';
 import { EDIT_POSTED_REPLY_OFF, EDIT_POSTED_REPLY_ON } from '../../resolve/editPostedReplySetting';
 import {
@@ -22,7 +23,7 @@ import { canonicalWorkflowRules, workflowRulesSummary } from '../../workflows/wo
 import { FIELD_PAGE, type WorkspaceSettingField } from '../pageKeys';
 import { DEFAULT_BRANCH_PREFIX } from '../settings';
 import { VERBOSITY_LABEL, VERBOSITY_LEVELS } from '../verbosity';
-import type { PlanPage } from '../pages/workspacePages';
+import type { PlanPage } from './planPages';
 import type { WorkspaceSettingsSnapshot, WorkspaceSettingsWrite } from './snapshot';
 
 export type FieldValue = string | boolean | ReadonlyArray<string>;
@@ -234,7 +235,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
   }),
   erase({
     id: 'permissionMode',
-    label: 'Default for new sessions',
+    label: DEFAULT_MODE_COPY.label,
     fallback: DEFAULT_PERMISSION_MODE,
     parse: oneOf(PICKER_MODES),
     stored: ({ permissionMode }) => permissionMode,

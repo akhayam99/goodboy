@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
-import { SettingsFrame } from '../audit/SettingsFrame';
 import { SETTINGS_WORKSPACE_ID } from '../audit/settingsSeed';
 import { seedPolicyScene } from '../providerPolicySeed';
+import { WorkspaceSectionScene } from '../surfaces/workspace-page/WorkspaceSectionScene';
 
 const OPEN_DELAY_MS = 400;
 
@@ -20,7 +20,5 @@ export const ProvidersScopeScene = () => {
     }, OPEN_DELAY_MS);
     return () => window.clearTimeout(id);
   }, []);
-  return (
-    <SettingsFrame focus={{ scope: 'workspace', section: 'models' }} seed={seedProvidersScope} />
-  );
+  return <WorkspaceSectionScene section="models" seed={seedProvidersScope} />;
 };

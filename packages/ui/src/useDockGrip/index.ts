@@ -1,7 +1,8 @@
 import { useContext, type PointerEvent } from 'react';
 import { DockDragContext } from '../dockDragContext';
 
-const CONTROL = 'button, a, input, select, textarea, [role="button"], [role="combobox"]';
+const CONTROL =
+  'button, a, input, select, textarea, [role="button"], [role="combobox"], [data-dock-control]';
 
 type PressParams = {
   readonly event: PointerEvent<HTMLElement>;

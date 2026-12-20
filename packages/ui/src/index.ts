@@ -102,7 +102,7 @@ export {
   type DrawerFrameProps,
   type DrawerPage,
 } from './components/DrawerFrame';
-export { DockPanelHead } from './components/DockPanelHead';
+export { DockPanelHead, type TitleSlotParams } from './components/DockPanelHead';
 export { DockToolRow } from './components/DockToolRow';
 export { MidTruncate } from './components/MidTruncate';
 export { midTruncate, type MidTruncated } from './midTruncate';
@@ -336,6 +336,8 @@ export {
   type SegmentedTabsSize,
 } from './components/SegmentedTabs';
 export { tabFormOf, type TabForm } from './tabFormOf';
+export { tabFitOf, type TabFit } from './tabFitOf';
+export { pinFitOf } from './pinFitOf';
 export { segmentTabClassName } from './segmentTabClassName';
 export { SectionLabel, type SectionLabelProps } from './components/SectionLabel';
 export { SectionHeader, type SectionHeaderProps } from './components/SectionHeader';

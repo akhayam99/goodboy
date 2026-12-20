@@ -1,5 +1,5 @@
 import type { OverrideSettings } from '@goodboy/types';
-import type { PlanPage } from './pages/workspacePages';
+import type { PlanPage } from './workspaceSettings/planPages';
 
 export type WorkspaceSettingField =
   | 'branchPrefix'

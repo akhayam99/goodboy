@@ -10,7 +10,7 @@ Move between your places from the rail on the left, in one even column, with set
 
 - **New** sits first and opens **New session**. A dot marks a draft waiting there.
 - **Home**, **Board**, **Tasks**, **Chat** and **Calendar** are the places you use every day. They hold what waits for you, your sessions, what your tools send you, a quick question and your time.
-- **Lead and workflows** is a Settings page, and **Impact** opens from the workspace menu or from the **Spend** card on Home. Both are quiet places for when you set up or check something.
+- The run rules, once called **Lead and workflows**, are **Rules › Initiative** on the Workspace page, and **Impact** opens from the workspace menu or from the **Spend** card on Home. Both are quiet places for when you set up or check something.
 - At the foot, after another space, sit **Accounts**, **Settings** and **Help**. When an update is waiting, an **Update** mark sits above **Help**.
 - After an update, a note at the foot of the sidebar says what moved. **Close this note** hides it for good. A new install never shows it.
 - **Reset panel layout**, in Settings under **Look and alerts** and in **⌘K**, shows the sidebar and puts the panels of the open session back where they started. It leaves sessions, branches and data alone.
@@ -63,7 +63,7 @@ Reach any screen without the mouse. **⌘K** opens a window where a few letters 
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-go-anywhere-light.webp" alt="Search or run after typing webhook: Ask about this session and Ask in chat, then Go to with the session Stop retried webhooks posting a second credit and the Replay a webhook event script, with the details of the session on the right">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Search or run
 
@@ -71,10 +71,10 @@ Press **⌘K**, or click **Search or run** in the top bar, to act on what you're
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-command-palette-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-command-palette-light.webp" alt="Search or run on the agent Resolve review on payments-api#318: Next offers Answer open questions, For this agent lists Show its changes, Message this agent, Rename, Change model and Copy name, and For this session follows with Open comments and Start a run, with the Commands and Search switch at the top right">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-command-palette-light.webp" alt="Search or run on the agent Resolve review on payments-api#318: Next offers Answer open questions, marked Needs you, and Open a pull request for hl/fix-retry-storm, and For this agent lists Open in Changes, Message this agent, Rename and Change model, with the Commands and Search switch at the top right">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Search
 
@@ -85,14 +85,14 @@ Find a message, a plan, a decision, an issue or a branch with **⇧⌘F**. Searc
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-overlay-light.webp" alt="Search for credit inside one session: two messages, the session Stop retried webhooks posting a second credit, the plan Dedupe on the event id, the issue HBL-412 and pull request #318 as results, the filters Type, Folder, Provider, Status and Date above them, and the picked message with Open in agent and its actions on the right">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-jump-dark.webp">
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-jump-light.webp" alt="The session transcript after opening a hit, with credit highlighted in the messages and a find bar reading credit, 2 of 3, with previous, next and close buttons">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.63.0</sub>
 
 ### Right click menus
 

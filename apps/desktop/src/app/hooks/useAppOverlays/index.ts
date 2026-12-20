@@ -95,8 +95,6 @@ export const useAppOverlays = ({
     [open],
   );
 
-  const openWorkflows = useCallback(() => openDestination({ id: 'workflows' }), []);
-
   const openInbox = useCallback(() => openDestination({ id: 'inbox' }), []);
 
   const openChat = useCallback(() => openDestination({ id: 'chat' }), []);
@@ -191,7 +189,6 @@ export const useAppOverlays = ({
     openShortcutHelp,
     openNewChat,
     openImpact,
-    openWorkflows,
     studio,
     layers,
   };

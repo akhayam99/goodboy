@@ -32,7 +32,7 @@
         },
         {
           "title": "Workspaces",
-          "text": "A window with no workspace open lists your workspaces with their folders, and New workspace opens the same form in place.",
+          "text": "Each workspace has one page in Places, with an Overview, then tabs for its projects, workflows, rules and models.",
           "group": "Set up",
           "also": "Workspaces",
           "shown": true
@@ -706,6 +706,12 @@
           "main": true
         },
         {
+          "title": "Name, what it is and who it is for",
+          "text": "A workspace has a name and two optional facts.",
+          "group": "Workspaces and folders",
+          "also": "workspace details"
+        },
+        {
           "title": "Starred folders, descriptions and base branch",
           "text": "Star a folder and give it a one-line description, and agents read both in their brief. Starred folders come first in the pickers.",
           "group": "Workspaces and folders",
@@ -736,6 +742,12 @@
           "text": "Choose how much a new run in this workspace does on its own, from 1 to 5.",
           "group": "Workspaces and folders",
           "also": "Lead asks you"
+        },
+        {
+          "title": "The Workspace page",
+          "text": "Open Workspace from Places to see this workspace in one page, with its projects, workflows, rules and models on separate tabs.",
+          "group": "Workspaces and folders",
+          "also": "workspace settings"
         },
         {
           "title": "Copy settings from another workspace",
@@ -882,8 +894,8 @@
           "main": true
         },
         {
-          "title": "Run defaults",
-          "text": "Set once what every new run starts with on the Run defaults tab of Workflows: when it stops for you, its limit, reply length, guidance and models.",
+          "title": "Rules for every run",
+          "text": "Set once what every new run starts with on the Rules tab of Workspace: when it stops for you, its limit, reply length and guidance.",
           "group": "Workflows",
           "also": "run defaults",
           "shown": true
@@ -1718,7 +1730,7 @@
           "also": "repository trust"
         },
         {
-          "title": "What a goal may reach",
+          "title": "Pull requests and merging",
           "text": "Choose from which level the Lead opens a pull request by itself, and when it merges: when the goal or the workflow says so, never, or when green through GitHub's own auto merge.",
           "group": "Security, backup and updates",
           "also": "merging"

@@ -1,61 +1,129 @@
-import { SelectableRow, cn, type TabForm } from '@goodboy/ui';
+import { useRef } from 'react';
+import { X } from '@goodboy/ui/icons';
+import { IconButton, SelectableRow, cn } from '@goodboy/ui';
 import { BrowserFavicon } from './BrowserFavicon';
 
 type Props = {
   readonly label: string;
-  readonly form: TabForm;
   readonly url: string;
   readonly isPin: boolean;
   readonly isAsleep: boolean;
+  readonly isClosed: boolean;
+  readonly isShown: boolean;
+  readonly fromLabel?: string | null;
   readonly onSelect: () => void;
+  readonly onClose?: () => void;
 };
-
-const ASLEEP_NOTE = 'Asleep, opens at its address and may reload';
 
 type NameParams = {
   readonly label: string;
   readonly isPin: boolean;
   readonly isAsleep: boolean;
+  readonly isClosed: boolean;
 };
 
-const nameOf = ({ label, isPin, isAsleep }: NameParams): string => {
+const ASLEEP_NOTE = 'Asleep, opens where you left it';
+const CLOSED_NOTE = 'Closed, reloads at its address when you open it';
+const MIDDLE_BUTTON = 1;
+
+const nameOf = ({ label, isPin, isAsleep, isClosed }: NameParams): string => {
   const named = isPin ? `${label}, pinned` : label;
+  if (isClosed) {
+    return `${named}, closed`;
+  }
   return isAsleep ? `${named}, asleep` : named;
 };
 
-const hoverOf = ({ label, isPin, isAsleep }: NameParams): string => {
+const hoverOf = ({ label, isPin, isAsleep, isClosed }: NameParams): string => {
   const named = isPin ? `${label}, pinned to the project` : label;
+  if (isClosed) {
+    return `${named}. ${CLOSED_NOTE}`;
+  }
   return isAsleep ? `${named}. ${ASLEEP_NOTE}` : named;
 };
 
-export const BrowserTabChip = ({ label, form, url, isPin, isAsleep, onSelect }: Props) => {
-  const isIcon = isPin || form !== 'titles';
+export const BrowserTabChip = ({
+  label,
+  url,
+  isPin,
+  isAsleep,
+  isClosed,
+  isShown,
+  fromLabel = null,
+  onSelect,
+  onClose,
+}: Props) => {
+  const canClose = !isPin && onClose !== undefined;
+  const isMiddleClosedRef = useRef(false);
+  const fromNote = fromLabel === null ? '' : `, from ${fromLabel}`;
   return (
     <div
-      data-browser-tab={isPin ? 'pin' : 'tab'}
-      data-browser-tab-form={isIcon ? 'icon' : 'title'}
+      data-browser-tab={isShown ? 'active' : isPin ? 'pin' : 'tab'}
+      data-browser-tab-form={isPin ? 'icon' : 'title'}
+      data-dock-control=""
+      onMouseDown={(event) => {
+        if (event.button === MIDDLE_BUTTON && canClose) {
+          isMiddleClosedRef.current = false;
+          event.preventDefault();
+        }
+      }}
+      onMouseUp={(event) => {
+        if (event.button === MIDDLE_BUTTON && canClose && !isMiddleClosedRef.current) {
+          isMiddleClosedRef.current = true;
+          event.preventDefault();
+          onClose();
+        }
+      }}
+      onAuxClick={(event) => {
+        if (event.button !== MIDDLE_BUTTON || !canClose) {
+          return;
+        }
+        event.preventDefault();
+        if (isMiddleClosedRef.current) {
+          isMiddleClosedRef.current = false;
+          return;
+        }
+        onClose();
+      }}
       className={cn(
-        'flex h-7 items-center overflow-hidden rounded-md text-ui text-muted-foreground',
-        'hover:bg-hover hover:text-foreground',
+        'flex h-7 items-center overflow-hidden rounded-md text-ui',
         'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
-        'motion-safe:transition-[flex-basis,width,background-color,color] motion-safe:duration-(--duration-base) motion-safe:ease-(--ease-enter)',
-        isIcon ? 'w-7 shrink-0 basis-7' : 'min-w-24 max-w-48 shrink basis-32',
+        isShown
+          ? 'border border-border bg-button-secondary text-foreground shadow-button-secondary'
+          : 'text-muted-foreground hover:bg-hover hover:text-foreground',
+        isPin && 'w-7 shrink-0 basis-7',
+        !isPin && 'min-w-30 max-w-50 shrink basis-30 pr-0.5',
+        !isPin && isShown && 'min-w-37',
       )}
     >
       <SelectableRow
         selected={false}
-        ariaLabel={nameOf({ label, isPin, isAsleep })}
-        title={hoverOf({ label, isPin, isAsleep })}
+        ariaLabel={`${nameOf({ label, isPin, isAsleep, isClosed })}${fromNote}`}
+        title={`${hoverOf({ label, isPin, isAsleep, isClosed })}${fromNote}`}
         tooltipSide="top"
+        ariaCurrent={isShown ? 'page' : undefined}
         onClick={onSelect}
+        dataAttributes={{ 'data-browser-tab-select': true }}
         className={cn(
-          'h-full min-w-0 flex-1 items-center gap-2 text-inherit hover:bg-transparent hover:text-inherit focus-visible:ring-0',
-          isIcon ? 'justify-center' : 'px-2',
+          'h-full min-w-0 flex-1 items-center gap-tight text-inherit hover:bg-transparent hover:text-inherit focus-visible:ring-0',
+          isPin ? 'justify-center' : 'pl-2',
         )}
       >
         <BrowserFavicon url={url} isPin={isPin} isAsleep={isAsleep} />
-        {isIcon ? null : <span className="min-w-0 truncate">{label}</span>}
+        {isPin ? null : <span className="min-w-0 truncate">{label}</span>}
       </SelectableRow>
+      {canClose ? (
+        <IconButton
+          icon={X}
+          label={`Close ${label}`}
+          size="xs"
+          variant="ghost"
+          shortcut={isShown ? 'browser.closeTab' : undefined}
+          tooltipSide="top"
+          onClick={onClose}
+          className={cn('shrink-0', !isShown && 'text-faint-foreground')}
+        />
+      ) : null}
     </div>
   );
 };

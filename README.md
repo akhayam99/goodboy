@@ -29,13 +29,19 @@ Goodboy runs the coding agents you already pay for, Claude Code, Codex, Cursor, 
 
 The Lead splits the task and runs a team of agents, each in its own worktree. One builds, one tests and one reviews. [Docs →](./docs/features/agents.md#lead)
 
-<p align="center"><img src="./docs/readme/readme-team-dark.webp" width="420" alt="The Lead chat after a Tester, an Implementer and a Reviewer finished the payout export"></p>
+<p align="center"><img src="./docs/readme/readme-team-dark.webp" width="640" alt="The Lead chat after a Tester, an Implementer and a Reviewer finished the payout export"></p>
 
 ### Models by weight
 
 Each step goes to the model that fits it, heavy for hard design and light for small edits, so your plan lasts longer. [Docs →](./docs/features/providers.md#models-by-weight)
 
 <img src="./docs/readme/readme-weight-dark.webp" width="100%" alt="Models by weight: heavy, standard and light, each with its Claude, Codex, Cursor and Gemini models">
+
+### One page per workspace
+
+The Workspace page holds a workspace's projects, workflows, rules and models in one place. It opens on the Overview: its repos, open pull requests, spend and rules at a glance. [Docs →](./docs/features/workspace.md#the-workspace-page)
+
+<img src="./docs/readme/readme-workspace-overview-dark.webp" width="100%" alt="The Harborline Workspace page on its Overview: four projects, Claude and Codex spend, four open pull requests, rules and accounts">
 
 ### One session, several repos
 

@@ -1,7 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import type { BrowserTab } from '../../store/slices/browser/types';
-import { hostOf } from './hostOf';
 import { matchesWords } from './matchesWords';
+import { savedTitleOf } from './savedTitleOf';
 import { shortAddressOf } from './shortAddressOf';
 import type { BrowserPageGroup, CommandTabRow } from './types';
 
@@ -14,7 +14,12 @@ type Params = {
   readonly groups: ReadonlyArray<BrowserPageGroup>;
   readonly sessionId: SessionId;
   readonly titleOf: (params: TabParams) => string;
+  readonly isElsewhere: (params: IdParams) => boolean;
   readonly limit: number;
+};
+
+type IdParams = {
+  readonly tabId: string;
 };
 
 type GroupParams = {
@@ -22,8 +27,7 @@ type GroupParams = {
   readonly sessionId: SessionId;
 };
 
-const savedTitleOf = ({ tab }: TabParams): string =>
-  tab.title === '' ? hostOf({ url: tab.url }) : tab.title;
+const OTHER_WINDOW_WORDS = 'Open in another window';
 
 const groupRankOf = ({ group, sessionId }: GroupParams): number => {
   if (group.sessionId === sessionId && !group.isPins) {
@@ -37,6 +41,7 @@ export const matchTabs = ({
   groups,
   sessionId,
   titleOf,
+  isElsewhere: isTabElsewhere,
   limit,
 }: Params): ReadonlyArray<CommandTabRow> => {
   if (words.length === 0) {
@@ -60,6 +65,7 @@ export const matchTabs = ({
         continue;
       }
       seen.add(tab.id);
+      const isElsewhere = !isHere && !group.isPins && isTabElsewhere({ tabId: tab.id });
       rows.push({
         kind: 'tab',
         key: `tab:${tab.id}`,
@@ -67,9 +73,12 @@ export const matchTabs = ({
         sessionId: group.sessionId,
         title,
         address,
-        place: group.isPins || isHere ? null : group.label,
+        place: isElsewhere ? OTHER_WINDOW_WORDS : group.isPins || isHere ? null : group.label,
         isPin: group.isPins,
         isHere,
+        isElsewhere,
+        word: null,
+        canClose: false,
       });
     }
   }

@@ -1,7 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SettingsGroup } from './components/SettingsStudio/settingsDirectory';
-import { REVIEW_REPLIES_SECTION_ID } from '../resolve/replySettingsCopy';
-import { workspacePageEntry } from './pages/workspacePages';
 import {
   settingsDirectory,
   type SettingsStatus,
@@ -11,6 +8,7 @@ import {
   CONNECTIONS_SETTING_KEY,
   SETTING_ROW_KEY_PREFIX,
   settingsPaletteEntries,
+  type WorkspaceOpenParams,
 } from './settingsPaletteEntries';
 
 const QUIET_STATUS: SettingsStatus = {
@@ -19,20 +17,33 @@ const QUIET_STATUS: SettingsStatus = {
     updatesTone: undefined,
     storageText: undefined,
     storageTone: undefined,
-    securityFindingsText: undefined,
-    securityFindingsTone: undefined,
-    workspaceText: undefined,
-    workspaceTone: undefined,
   },
 };
+
+type EntriesParams = {
+  readonly hasWorkspace?: boolean;
+  readonly open?: (focus: { readonly scope: string; readonly section?: string }) => void;
+  readonly openWorkspace?: (params: WorkspaceOpenParams) => void;
+};
+
+const entriesOf = ({
+  hasWorkspace = true,
+  open = vi.fn(),
+  openWorkspace = vi.fn(),
+}: EntriesParams = {}) =>
+  settingsPaletteEntries({
+    groups: settingsDirectory({ status: QUIET_STATUS }),
+    hasWorkspace,
+    open,
+    openWorkspace,
+  });
 
 describe('settingsPaletteEntries', () => {
   it('lists every registry row tagged Setting with its page and band', () => {
     const open = vi.fn();
-    const rows = settingsPaletteEntries({
-      groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
-      open,
-    }).filter((entry) => entry.key.startsWith(SETTING_ROW_KEY_PREFIX));
+    const rows = entriesOf({ open }).filter((entry) =>
+      entry.key.startsWith(SETTING_ROW_KEY_PREFIX),
+    );
 
     expect(rows.map((entry) => entry.key.slice(SETTING_ROW_KEY_PREFIX.length))).toEqual(
       SETTING_ROWS.map((row) => row.key),
@@ -45,114 +56,96 @@ describe('settingsPaletteEntries', () => {
   });
 
   it('keeps workspace rows out of the palette when no workspace is open', () => {
-    const rows = settingsPaletteEntries({
-      groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: null }),
-      open: vi.fn(),
-    }).filter((entry) => entry.key.startsWith(SETTING_ROW_KEY_PREFIX));
+    const rows = entriesOf({ hasWorkspace: false }).filter((entry) =>
+      entry.key.startsWith(SETTING_ROW_KEY_PREFIX),
+    );
 
     expect(rows.map((entry) => entry.label)).toContain('Dock badge');
     expect(rows.map((entry) => entry.label)).not.toContain('Branch prefix');
   });
 
-  it('finds the Models page under This workspace when searching its former name Defaults', () => {
-    const open = vi.fn();
-    const entry = settingsPaletteEntries({
-      groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
-      open,
-    }).find((candidate) => candidate.key === 'setting:workspace:models');
-    expect(entry?.label).toBe('Workspace settings: Models');
-    expect(entry?.secondary).toContain('Defaults');
-    entry?.run();
-    expect(open).toHaveBeenCalledWith({ scope: 'workspace', section: 'models' });
-  });
+  it('lists no workspace page entry under Settings pages, only under the Workspace settings words', () => {
+    const pages = entriesOf().filter(
+      (entry) => entry.label.startsWith('Settings: ') || entry.label === 'Settings',
+    );
 
-  it('answers a row by its help text and its band, as the dropped settings search did', () => {
-    const entry = settingsPaletteEntries({
-      groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
-      open: vi.fn(),
-    }).find((candidate) => candidate.key === `${SETTING_ROW_KEY_PREFIX}terminal-plain-renderer`);
-
-    expect(entry?.label).toBe('Simple drawing');
-    expect(entry?.secondary).toEqual([
-      'Plain renderer',
-      'Try it if the terminal looks broken.',
-      'Built-in terminal',
+    expect(pages.filter((entry) => entry.key.startsWith('setting:workspace:'))).toEqual([]);
+    expect(pages.map((entry) => entry.label)).toEqual([
+      'Settings: Look and alerts',
+      'Settings: Editor, terminal, git',
+      'Settings: Keyboard shortcuts',
+      'Settings: Storage and search',
+      'Settings: Backup and reset',
+      'Settings: Voice',
+      'Settings: iPhone',
     ]);
   });
 
-  it.each([{ workspaceName: 'Harborline' }, { workspaceName: null }])(
-    'answers Providers and Integrations with Go to Accounts ($workspaceName)',
-    ({ workspaceName }) => {
-      const entries = settingsPaletteEntries({
-        groups: settingsDirectory({ status: QUIET_STATUS, workspaceName }),
-        open: vi.fn(),
-      });
-      const connections = entries.find((candidate) => candidate.key === CONNECTIONS_SETTING_KEY);
+  it('finds Models by its former name Defaults and opens the Models tab', () => {
+    const openWorkspace = vi.fn();
+    const entry = entriesOf({ openWorkspace }).find(
+      (candidate) => candidate.key === 'setting:workspace:models',
+    );
 
-      expect(connections?.label).toBe('Go to Accounts');
-      expect(connections?.secondary).toEqual(['Providers', 'Integrations']);
-      expect(entries.filter((entry) => /^(Providers|Integrations):/.test(entry.label))).toEqual([]);
-    },
-  );
+    expect(entry?.label).toBe('Workspace settings: Models');
+    expect(entry?.secondary).toContain('Defaults');
+    entry?.run();
+    expect(openWorkspace).toHaveBeenCalledWith({ section: 'models' });
+  });
 
-  it('opens the replies page under its new name and still answers to Review replies', () => {
-    const open = vi.fn();
-    const page = workspacePageEntry({ page: REVIEW_REPLIES_SECTION_ID });
-    const workspaceGroup: SettingsGroup = {
-      scope: 'workspace',
-      label: 'Workspace',
-      concept: 'workspace',
-      place: 'Workspace',
-      attention: undefined,
-      tone: undefined,
-      needsWorkspace: true,
-      pages: [
-        {
-          key: `workspace:${page.id}`,
-          label: page.label,
-          attention: null,
-          target: { scope: 'workspace', section: page.id },
-        },
-      ],
-    };
-    const entry = settingsPaletteEntries({ groups: [workspaceGroup], open }).find(
-      (candidate) => candidate.key === `setting:workspace:${page.id}`,
+  it('opens Replies and commits and still answers to Review replies', () => {
+    const openWorkspace = vi.fn();
+    const entry = entriesOf({ openWorkspace }).find(
+      (candidate) => candidate.key === 'setting:workspace:replies-and-commits',
     );
 
     expect(entry?.label).toBe('Workspace settings: Replies and commits');
     expect(entry?.secondary).toContain('Review replies');
     entry?.run();
-    expect(open).toHaveBeenCalledWith({ scope: 'workspace', section: 'review-replies' });
+    expect(openWorkspace).toHaveBeenCalledWith({ section: 'replies-and-commits' });
   });
 
-  it('opens the folders page under its new name and still answers to Projects', () => {
-    const open = vi.fn();
-    const page = workspacePageEntry({ page: 'projects' });
-    const workspaceGroup: SettingsGroup = {
-      scope: 'workspace',
-      label: 'Workspace',
-      concept: 'workspace',
-      place: 'Workspace',
-      attention: undefined,
-      tone: undefined,
-      needsWorkspace: true,
-      pages: [
-        {
-          key: `workspace:${page.id}`,
-          label: page.label,
-          attention: null,
-          target: { scope: 'workspace', section: page.id },
-        },
-      ],
-    };
-    const entry = settingsPaletteEntries({ groups: [workspaceGroup], open }).find(
-      (candidate) => candidate.key === `setting:workspace:${page.id}`,
+  it('opens Projects and still answers to Folders and Workspace projects', () => {
+    const openWorkspace = vi.fn();
+    const entry = entriesOf({ openWorkspace }).find(
+      (candidate) => candidate.key === 'setting:workspace:projects',
     );
 
     expect(entry?.label).toBe('Workspace settings: Projects');
     expect(entry?.secondary).toEqual(expect.arrayContaining(['Folders', 'Workspace projects']));
     entry?.run();
-    expect(open).toHaveBeenCalledWith({ scope: 'workspace', section: 'projects' });
+    expect(openWorkspace).toHaveBeenCalledWith({ section: 'projects' });
+  });
+
+  it('answers Providers and Integrations with Go to Accounts, with or without a workspace', () => {
+    for (const hasWorkspace of [true, false]) {
+      const entries = entriesOf({ hasWorkspace });
+      const connections = entries.find((candidate) => candidate.key === CONNECTIONS_SETTING_KEY);
+
+      expect(connections?.label).toBe('Go to Accounts');
+      expect(connections?.secondary).toEqual(['Providers', 'Integrations']);
+      expect(entries.filter((entry) => /^(Providers|Integrations):/.test(entry.label))).toEqual([]);
+    }
+  });
+
+  it.each([
+    { former: 'Security findings', label: 'Workspace settings: Trust', section: 'trust' },
+    { former: 'security-findings', label: 'Workspace settings: Trust', section: 'trust' },
+    { former: 'After merge', label: 'Workspace settings: Branches', section: 'branches' },
+    { former: 'Saved steps', label: 'Workspace settings: Workflows', section: 'workflows' },
+    { former: 'Lead and workflows', label: 'Workspace settings: Workflows', section: 'workflows' },
+    ...['Run defaults', 'Every run', 'Runs', 'Start as', 'Workflow rules'].map((former) => ({
+      former,
+      label: 'Workspace settings: Initiative',
+      section: 'initiative',
+    })),
+  ])('opens $label when searching its old name $former', ({ former, label, section }) => {
+    const openWorkspace = vi.fn();
+    const entry = entriesOf({ openWorkspace }).find((candidate) => candidate.label === label);
+
+    expect(entry?.secondary).toContain(former);
+    entry?.run();
+    expect(openWorkspace).toHaveBeenCalledWith({ section });
   });
 
   it.each([
@@ -160,11 +153,6 @@ describe('settingsPaletteEntries', () => {
       former: 'Shortcuts',
       label: 'Settings: Keyboard shortcuts',
       target: { scope: 'app', section: 'shortcuts' },
-    },
-    {
-      former: 'Security findings',
-      label: 'Workspace settings: Permissions',
-      target: { scope: 'workspace', section: 'permissions' },
     },
     {
       former: 'Pair device',
@@ -176,16 +164,6 @@ describe('settingsPaletteEntries', () => {
       label: 'Settings: Backup and reset',
       target: { scope: 'app', section: 'backup' },
     },
-    {
-      former: 'After merge',
-      label: 'Workspace settings: Branches',
-      target: { scope: 'workspace', section: 'branches' },
-    },
-    ...['Runs', 'Start as', 'Rules', 'Workflow rules', 'Every run'].map((former) => ({
-      former,
-      label: 'Workspace settings: Lead and workflows',
-      target: { scope: 'workspace', section: 'workflows' },
-    })),
     {
       former: 'General',
       label: 'Settings: Look and alerts',
@@ -203,32 +181,12 @@ describe('settingsPaletteEntries', () => {
     },
   ])('opens $label when searching its old name $former', ({ former, label, target }) => {
     const open = vi.fn();
-    const entry = settingsPaletteEntries({
-      groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
-      open,
-    }).find((candidate) => candidate.label === label);
+    const entry = entriesOf({ open }).find((candidate) => candidate.label === label);
 
     expect(entry?.secondary).toContain(former);
     entry?.run();
     expect(open).toHaveBeenCalledWith(target);
   });
-
-  const entriesOf = () =>
-    settingsPaletteEntries({
-      groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
-      open: vi.fn(),
-    });
-
-  it.each(['Run defaults', 'Start as', 'Runs'])(
-    'answers %s with the Lead and workflows page',
-    (query) => {
-      const entry = entriesOf().find(
-        (candidate) => candidate.label === 'Workspace settings: Lead and workflows',
-      );
-
-      expect(entry?.secondary).toContain(query);
-    },
-  );
 
   it.each(['Lead model', 'Models in older plan runs', 'Look for new commits'])(
     'lists the row %s',
@@ -237,35 +195,44 @@ describe('settingsPaletteEntries', () => {
     },
   );
 
-  it('sends the older plan run row to the run defaults door and the model rows to Models', () => {
-    const open = vi.fn<(focus: { readonly section?: string }) => void>();
-    const entries = settingsPaletteEntries({
-      groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
-      open,
-    });
+  it('sends the older plan run row and the model rows to the Models tab', () => {
+    const openWorkspace = vi.fn<(params: WorkspaceOpenParams) => void>();
+    const entries = entriesOf({ openWorkspace });
     for (const label of ['Models in older plan runs', 'Lead model', 'Models by weight']) {
       entries.find((entry) => entry.label === label)?.run();
     }
 
-    expect(open.mock.calls.map(([focus]) => focus.section)).toEqual([
-      'general',
-      'models',
-      'models',
+    expect(openWorkspace.mock.calls.map(([params]) => params)).toEqual([
+      { section: 'models', row: 'models-in-workflows' },
+      { section: 'models', row: 'lead-model' },
+      { section: 'models', row: 'models-by-weight' },
+    ]);
+  });
+
+  it('opens the Level row on Rules, Initiative, and the spend limit on Spending', () => {
+    const openWorkspace = vi.fn<(params: WorkspaceOpenParams) => void>();
+    const entries = entriesOf({ openWorkspace });
+    for (const key of ['stops-for-ok', 'spend-limit']) {
+      entries.find((entry) => entry.key === `${SETTING_ROW_KEY_PREFIX}${key}`)?.run();
+    }
+
+    expect(openWorkspace.mock.calls.map(([params]) => params)).toEqual([
+      { section: 'initiative', row: 'stops-for-ok' },
+      { section: 'spending', row: 'spend-limit' },
     ]);
   });
 
   it('opens Models on the Provider order row, which still answers to its old names', () => {
-    const open = vi.fn<(focus: { readonly section?: string }) => void>();
-    const entry = settingsPaletteEntries({
-      groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
-      open,
-    }).find((candidate) => candidate.label === 'Provider order');
+    const openWorkspace = vi.fn<(params: WorkspaceOpenParams) => void>();
+    const entry = entriesOf({ openWorkspace }).find(
+      (candidate) => candidate.label === 'Provider order',
+    );
     entry?.run();
 
     expect(entry?.secondary).toEqual(
       expect.arrayContaining(['Provider priority', 'Skip a provider near its limit']),
     );
-    expect(open.mock.calls.map(([focus]) => focus.section)).toEqual(['models']);
+    expect(openWorkspace.mock.calls.map(([params]) => params.section)).toEqual(['models']);
   });
 
   it('places Look for new commits, Command status and Rebuild the index on their pages', () => {
@@ -274,5 +241,7 @@ describe('settingsPaletteEntries', () => {
     expect(placeOf('Look for new commits')).toBe('Editor, terminal, git · Git');
     expect(placeOf('Command status')).toBe('Editor, terminal, git · Built-in terminal');
     expect(placeOf('Rebuild the index')).toBe('Storage and search · Search');
+    expect(placeOf('Provider order')).toBe('Models · Providers');
+    expect(placeOf('Branch prefix')).toBe('Branches · Naming');
   });
 });

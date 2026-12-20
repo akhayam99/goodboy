@@ -283,6 +283,7 @@ describe('Add a provider, tiles', () => {
       'Add Fireworks',
       'Add Cerebras',
       'Add Z.ai GLM',
+      'Add Mistral',
       'Add Custom API',
     ]);
     expect(names('Local models')).toEqual(['Add Ollama', 'Add LM Studio']);

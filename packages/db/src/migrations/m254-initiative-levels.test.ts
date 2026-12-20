@@ -168,7 +168,10 @@ describe('m254 initiative levels', () => {
       );
     }
 
-    await migrate(db, migrations);
+    await migrate(
+      db,
+      migrations.filter((migration) => migration.version <= 254),
+    );
 
     const workspaces = await db.select<{ readonly workflow_rules: string }>(
       'SELECT workflow_rules FROM workspaces',

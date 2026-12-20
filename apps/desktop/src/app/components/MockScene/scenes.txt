@@ -676,11 +676,11 @@ settings-app
 settings-general-pinned
 settings-links
 settings-links-dark
-settings-no-workspace
 settings-projects-rows
 settings-providers
 settings-providers-rail
 settings-providers-scope
+settings-this-mac
 settings-tools
 settings-workspace
 shell
@@ -989,7 +989,12 @@ work-lead-working
 workflow
 workflow-studio
 workspace
+workspace-overview
+workspace-overview-empty
+workspace-page
+workspace-page-models
 workspace-projects
+workspace-rules
 workspace-states
 your-list
 your-list-pen

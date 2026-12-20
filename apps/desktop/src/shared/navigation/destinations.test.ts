@@ -23,6 +23,7 @@ describe('the destination list', () => {
       'Workflows',
       'Chat',
       'Calendar',
+      'Workspace',
       'Goodboy',
       'Your list',
       'Accounts',
@@ -138,7 +139,7 @@ describe('the destination list', () => {
     );
     const places = PLACE_ORDER.flatMap((id) => (id === 'help' ? [] : [destinationOf({ id })]));
 
-    expect(places).toHaveLength(10);
+    expect(places).toHaveLength(11);
     places.forEach((destination) => {
       const hasDoor =
         COLUMN_DOORS.some((door) => door.id === destination.id) ||
@@ -151,6 +152,7 @@ describe('the destination list', () => {
       );
       expect(
         destination.id === 'voice' ||
+          destination.id === 'workspacePage' ||
           destination.shortcutId !== undefined ||
           placeShortcutOf({ id: destination.id }) !== undefined,
         `${destination.id} has no shortcut`,
@@ -158,13 +160,14 @@ describe('the destination list', () => {
     });
   });
 
-  it('numbers the place chords in rail order and leaves Voice and Help without one', () => {
+  it('numbers the place chords in rail order and leaves Workspace, Voice and Help without one', () => {
     expect(PLACE_ORDER.map((id) => placeShortcutOf({ id }))).toEqual([
       'place.1',
       'place.2',
       'place.3',
       'place.4',
       'place.5',
+      undefined,
       undefined,
       'place.6',
       'place.7',
@@ -221,7 +224,7 @@ describe('the destination list', () => {
     expect(HELP_PLACE.meaning.trim().length).toBeGreaterThan(0);
   });
 
-  it('keeps the meanings of section 3 for the ten places', () => {
+  it('keeps the meanings of section 3 for the places', () => {
     expect(destinationOf({ id: 'home' }).meaning).toBe(
       'What waits for you today, what runs, what is left.',
     );
@@ -232,13 +235,14 @@ describe('the destination list', () => {
     expect(destinationOf({ id: 'terminal' }).meaning).toBe('A shell on this branch or workspace.');
   });
 
-  it('orders the rail Home, Board, Tasks, Chat, Calendar, Voice, Workflows, Impact, Accounts, Settings, Help', () => {
+  it('orders the rail Home, Board, Tasks, Chat, Calendar, Workspace, Voice, Workflows, Impact, Accounts, Settings, Help', () => {
     expect(PLACE_ORDER).toEqual([
       'home',
       'board',
       'inbox',
       'chat',
       'calendar',
+      'workspacePage',
       'voice',
       'workflows',
       'impact',
@@ -254,6 +258,7 @@ describe('the destination list', () => {
     const groups = PLACE_ORDER.map(groupOf);
 
     expect(groups).toEqual([
+      'daily',
       'daily',
       'daily',
       'daily',

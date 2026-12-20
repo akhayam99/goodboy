@@ -362,6 +362,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Create a reminder at a spoken time, such as remind me at three to call Robin.',
   'setting.set':
     'Change a setting that has fixed choices or an on and off switch, such as the theme or a default model.',
+  'browser.allTabs': 'List every browser tab of this workspace, grouped by session.',
+  'browser.showTab': 'Find a browser tab by the words of its title or address and show it.',
   'browserTab.sendToAgent':
     'Add the current browser page to the agent message, after confirmation.',
   'calendar.today': 'Jump the calendar to today.',

@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import { appSectionOf } from '../../pages/appSections';
 import { settingsDirectory, settingsPageKey, type SettingsStatus } from './settingsDirectory';
-import { planPageOf, workspacePageOf } from '../../pages/workspacePages';
 
 const MAX_ROW_CHARACTERS = 24;
 
@@ -12,10 +11,6 @@ const QUIET_STATUS: SettingsStatus = {
     updatesTone: undefined,
     storageText: undefined,
     storageTone: undefined,
-    securityFindingsText: undefined,
-    securityFindingsTone: undefined,
-    workspaceText: undefined,
-    workspaceTone: undefined,
   },
 };
 
@@ -25,19 +20,18 @@ const LOUD_STATUS: SettingsStatus = {
     updatesTone: 'info',
     storageText: '12 GB can go',
     storageTone: 'warning',
-    securityFindingsText: '3 open findings',
-    securityFindingsTone: 'warning',
-    workspaceText: '2 folders not found',
-    workspaceTone: 'warning',
   },
 };
 
 const pagesOf = (status: SettingsStatus) =>
-  settingsDirectory({ workspaceName: 'Acme', status }).flatMap((group) => group.pages);
+  settingsDirectory({ status }).flatMap((group) => group.pages);
 
 describe('settings rail rows', () => {
-  it('lists the app and workspace pages', () => {
-    expect(pagesOf(QUIET_STATUS).length).toBeGreaterThan(10);
+  it('lists only the This Mac pages', () => {
+    const groups = settingsDirectory({ status: QUIET_STATUS });
+
+    expect(groups.map((group) => group.scope)).toEqual(['app']);
+    expect(groups.map((group) => group.label)).toEqual(['This Mac']);
   });
 
   it('says nothing on a row when nothing needs attention', () => {
@@ -49,31 +43,13 @@ describe('settings rail rows', () => {
       page.attention === null ? [] : [page.attention.text],
     );
 
-    expect(texts.length).toBeGreaterThan(2);
+    expect(texts).toHaveLength(2);
     expect(texts.filter((text) => text.length > MAX_ROW_CHARACTERS)).toEqual([]);
     expect(texts.filter((text) => text.endsWith('.'))).toEqual([]);
   });
 
-  it('names the groups by scope: This Mac, then the workspace by its name', () => {
-    expect(
-      settingsDirectory({ workspaceName: 'Acme', status: QUIET_STATUS }).map(
-        (group) => group.label,
-      ),
-    ).toEqual(['This Mac', 'Acme']);
-  });
-
-  it('keeps only This Mac when no workspace is open', () => {
-    expect(
-      settingsDirectory({ workspaceName: null, status: QUIET_STATUS }).map((group) => group.scope),
-    ).toEqual(['app']);
-  });
-
-  it('lists the This Mac pages by what you came to change, and ends the workspace on the run defaults link', () => {
-    const groups = settingsDirectory({ workspaceName: 'Acme', status: QUIET_STATUS });
-    const labelsOf = (scope: string) =>
-      groups.find((group) => group.scope === scope)?.pages.map((page) => page.label);
-
-    expect(labelsOf('app')).toEqual([
+  it('lists the This Mac pages by what you came to change, with nothing about the workspace', () => {
+    expect(pagesOf(QUIET_STATUS).map((page) => page.label)).toEqual([
       'Look and alerts',
       'Editor, terminal, git',
       'Keyboard shortcuts',
@@ -82,24 +58,7 @@ describe('settings rail rows', () => {
       'Voice',
       'iPhone',
     ]);
-    expect(labelsOf('workspace')).toEqual([
-      'Projects',
-      'About you',
-      'Models',
-      'Lead and workflows',
-      'Permissions',
-      'Branches',
-      'Replies and commits',
-    ]);
-  });
-
-  it('opens Lead and workflows from the workspace rail and finds it by its old names', () => {
-    const page = pagesOf(QUIET_STATUS).find((entry) => entry.key === 'workspace:workflows');
-
-    expect(page?.target).toEqual({ scope: 'workspace', section: 'workflows' });
-    expect(page?.searchAliases).toEqual(
-      expect.arrayContaining(['Workflows', 'Run defaults', 'Saved steps']),
-    );
+    expect(pagesOf(QUIET_STATUS).filter((page) => page.key.startsWith('workspace:'))).toEqual([]);
   });
 
   it('gives the This Mac pages their old names as search aliases', () => {
@@ -113,7 +72,7 @@ describe('settings rail rows', () => {
 
   it('hides iPhone from the rail until a phone is paired, and keeps it for search', () => {
     const iphoneOf = ({ isIphonePaired }: { readonly isIphonePaired: boolean }) =>
-      settingsDirectory({ workspaceName: 'Acme', status: QUIET_STATUS, isIphonePaired })
+      settingsDirectory({ status: QUIET_STATUS, isIphonePaired })
         .flatMap((group) => group.pages)
         .find((page) => page.key === 'app:iphone');
 
@@ -141,59 +100,18 @@ describe('settings rail rows', () => {
     expect(appSectionOf({ section })).toBe(page);
   });
 
-  it.each([
-    { section: undefined, page: 'projects' },
-    { section: 'track-with-git', page: 'projects' },
-    { section: 'dev-project', page: 'projects' },
-    { section: 'folder-options', page: 'projects' },
-    { section: 'profile', page: 'profile' },
-    { section: 'general', page: 'general' },
-    { section: 'models', page: 'models' },
-    { section: 'summarizer', page: 'models' },
-    { section: 'permissions', page: 'permissions' },
-    { section: 'security-findings', page: 'permissions' },
-    { section: 'branches', page: 'branches' },
-    { section: 'after-merge', page: 'branches' },
-    { section: 'review-replies', page: 'review-replies' },
-    { section: 'integrations', page: 'projects' },
-  ])('opens the workspace section $section on $page', ({ section, page }) => {
-    expect(workspacePageOf({ section })).toBe(page);
+  it('keys an old updates link on Look and alerts', () => {
+    expect(settingsPageKey({ section: 'updates' })).toBe('app:general');
+    expect(settingsPageKey({ section: 'iphone' })).toBe('app:iphone');
   });
 
-  it('keeps Models out of the pages that hold workspace fields', () => {
-    expect(planPageOf({ section: 'models' })).toBe('projects');
-    expect(planPageOf({ section: 'branches' })).toBe('branches');
-  });
-
-  it('keys an old updates link on Look and alerts and an old models row on Models', () => {
-    expect(settingsPageKey({ scope: 'app', section: 'updates' })).toBe('app:general');
-    expect(settingsPageKey({ scope: 'app', section: 'iphone' })).toBe('app:iphone');
-    expect(settingsPageKey({ scope: 'workspace', section: 'models' })).toBe('workspace:models');
-  });
-
-  it('keys the Models page and a model row inside it as one workspace page', () => {
-    const models = pagesOf(QUIET_STATUS).find((page) => page.label === 'Models');
-
-    expect(models?.target).toEqual({ scope: 'workspace', section: 'models' });
-    expect(models?.key).toBe('workspace:models');
-    expect(settingsPageKey({ scope: 'workspace', section: 'summarizer' })).toBe('workspace:models');
-  });
-
-  it('puts the update dot on Look and alerts, storage on Storage and search, findings on Permissions', () => {
+  it('puts the update dot on Look and alerts and storage on Storage and search', () => {
     const pages = pagesOf(LOUD_STATUS);
     const attentionOf = (key: string) => pages.find((page) => page.key === key)?.attention;
 
     expect(attentionOf('app:general')).toEqual({ text: 'Update available', tone: 'info' });
     expect(attentionOf('app:devtools')).toBeNull();
     expect(attentionOf('app:storage')).toEqual({ text: '12 GB can go', tone: 'warning' });
-    expect(attentionOf('workspace:permissions')).toEqual({
-      text: '3 open findings',
-      tone: 'warning',
-    });
-    expect(attentionOf('workspace:projects')).toEqual({
-      text: '2 folders not found',
-      tone: 'warning',
-    });
   });
 
   it('keeps the storage warning on Storage', () => {

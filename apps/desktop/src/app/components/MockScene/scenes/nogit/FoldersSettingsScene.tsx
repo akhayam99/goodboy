@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useAppStore } from '../../../../../store';
-import { SettingsFrame } from '../audit/SettingsFrame';
 import { FOLDERS_SETTINGS_NOTES } from './foldersSeed';
+import { WorkspaceSectionScene } from '../surfaces/workspace-page/WorkspaceSectionScene';
 
 const MB = 1024 * 1024;
 
@@ -31,5 +31,5 @@ export const FoldersSettingsScene = () => {
     });
   }, []);
 
-  return <SettingsFrame focus={{ scope: 'workspace', section: 'folder-options' }} seed={seed} />;
+  return <WorkspaceSectionScene section="folder-options" seed={seed} />;
 };

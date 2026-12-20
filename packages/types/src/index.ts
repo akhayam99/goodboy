@@ -144,6 +144,7 @@ export type {
   Workspace,
   WorkspaceGitState,
   WorkspaceGitStatus,
+  WorkspaceAudience,
   WorkspaceProfile,
   WorkflowRun,
   WorkflowExecutionMode,
@@ -185,6 +186,8 @@ export {
   isSessionExternalTaskProvider,
   SESSION_EXTERNAL_TASK_PROVIDERS,
   SESSION_TITLE_MAX_LENGTH,
+  WORKSPACE_AUDIENCES,
+  WORKSPACE_DESCRIPTION_MAX_LENGTH,
 } from './workspace';
 export type {
   AttachmentInput,
@@ -280,7 +283,6 @@ export type * from './custom-provider';
 export type * from './acp-agent';
 export type * from './voice-history';
 export type * from './voice-thread';
-export type * from './voice-turn';
 export type * from './provider-commands';
 export type { ProviderConnectCapability, ProviderConnectTier } from './provider-connect';
 export type { SessionProviderPreference, TurnProviderOverride } from './provider-preference';

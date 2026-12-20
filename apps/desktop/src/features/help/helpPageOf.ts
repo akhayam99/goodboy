@@ -1,14 +1,13 @@
 import type { ColumnPlace } from '../../shared/navigation/columnPlace';
 import type { GuidePageId } from '../../shared/navigation/guidePages';
 import type { StudioPlace } from '../../store/slices/navigation/studio';
-import { MODELS_PAGE_SECTION } from '../settings/isModelsPage';
-import { WORKFLOWS_PAGE_SECTION } from '../settings/workflowsPage';
 import { appSectionOf } from '../settings/pages/appSections';
 import {
   APP_SECTION_GUIDE_PLACES,
-  WORKSPACE_PAGE_GUIDE_PLACES,
+  RULES_SECTION_GUIDE_PLACES,
 } from '../settings/pages/settingsGuidePlaces';
-import { planPageOf, workspacePageOf } from '../settings/pages/workspacePages';
+import { rulesSectionEntryOf } from '../workspace/rulesSection';
+import { workspaceTabOf } from '../workspace/workspaceTab';
 
 type Params = {
   readonly place: ColumnPlace;
@@ -27,17 +26,24 @@ const settingsPageOf = ({ studio }: SettingsParams): GuidePageId => {
   if (scope === 'app') {
     return APP_SECTION_GUIDE_PLACES[appSectionOf({ section })];
   }
-  if (scope === 'home') {
-    return 'settings';
+  return 'settings';
+};
+
+const workspacePageGuideOf = ({ studio }: SettingsParams): GuidePageId => {
+  if (studio?.kind !== 'workspace') {
+    return 'settingsProjects';
   }
-  const page = workspacePageOf({ section });
-  if (page === MODELS_PAGE_SECTION) {
+  const tab = workspaceTabOf({ tab: studio.tab });
+  if (tab === 'models') {
     return 'settingsModels';
   }
-  if (page === WORKFLOWS_PAGE_SECTION) {
+  if (tab === 'workflows') {
     return 'workflows';
   }
-  return WORKSPACE_PAGE_GUIDE_PLACES[planPageOf({ section })];
+  if (tab === 'rules') {
+    return RULES_SECTION_GUIDE_PLACES[rulesSectionEntryOf({ section: studio.section }).id];
+  }
+  return 'settingsProjects';
 };
 
 export const helpPageOf = ({ place, studio }: Params): GuidePageId | null => {
@@ -58,6 +64,8 @@ export const helpPageOf = ({ place, studio }: Params): GuidePageId | null => {
       return 'meetings';
     case 'connections':
       return 'connections';
+    case 'workspacePage':
+      return workspacePageGuideOf({ studio });
     case 'impact':
       return 'impact';
     case 'settings':

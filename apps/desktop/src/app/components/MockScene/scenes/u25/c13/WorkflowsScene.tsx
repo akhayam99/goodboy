@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
-import { WorkflowsPanel } from '../../../../../../features/workflows/components/WorkflowsPanel';
+import { WorkflowsTab } from '../../../../WorkspacePage/WorkflowsTab';
 import { useAppStore } from '../../../../../../store';
 import type { WorkflowRunHistoryLoad } from '../../../../../../store/slices/workflowStudio/types';
 import { useSceneClicks } from '../../audit/useSceneClicks';
@@ -20,6 +20,8 @@ type Props = {
 };
 
 const CLICK_MS = 250;
+
+const noop = () => undefined;
 
 const clickLabelsOf = ({ state }: Props): ReadonlyArray<string> => {
   switch (state) {
@@ -87,5 +89,5 @@ export const WorkflowsScene = ({ state }: Props) => {
     return null;
   }
 
-  return <WorkflowsPanel workspaceId={C13_WORKSPACE_ID} />;
+  return <WorkflowsTab workspaceId={C13_WORKSPACE_ID} section={null} requestClose={noop} />;
 };

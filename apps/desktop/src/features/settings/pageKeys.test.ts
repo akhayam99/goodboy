@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_WORKFLOW_RULES, type OverrideSettings, type WorkflowRules } from '@goodboy/types';
 import { EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import { FIELD_PAGE, isWorkspaceOwnedOverride, pageKeys } from './pageKeys';
-import { PLAN_PAGES, WORKSPACE_PAGES } from './pages/workspacePages';
+import { PLAN_PAGES, planPageLabel } from './workspaceSettings/planPages';
 import { fieldDef } from './workspaceSettings/fields';
 import { copyPlan, restorePlan, type PlanScope } from './workspaceSettings/plan';
 import type { WorkspaceSettingsSnapshot } from './workspaceSettings/snapshot';
@@ -44,13 +44,11 @@ describe('pageKeys', () => {
   });
 
   it('keeps the replies page id and names the page after what it holds', () => {
-    const page = WORKSPACE_PAGES.find((entry) => entry.id === 'review-replies');
-
-    expect(page?.label).toBe('Replies and commits');
+    expect(planPageLabel({ page: 'review-replies' })).toBe('Replies and commits');
     expect(pageKeys({ page: 'review-replies' })).toEqual(
       expect.arrayContaining(['replyVoice', 'resolveCommitStyle', 'resolveOnGithub']),
     );
-    expect(WORKSPACE_PAGES.map((entry) => entry.label)).not.toContain('Review replies');
+    expect(PLAN_PAGES.map((page) => planPageLabel({ page }))).not.toContain('Review replies');
   });
 
   it('puts each field on the page that holds its row', () => {
@@ -173,7 +171,7 @@ describe('workspace settings plans', () => {
   });
 
   it('carries the workflow rules in all pages as one value and restores them to the defaults', () => {
-    const rules: WorkflowRules = { ...DEFAULT_WORKFLOW_RULES, autonomy: 3, spendLimitUsd: 25 };
+    const rules: WorkflowRules = { ...DEFAULT_WORKFLOW_RULES, spendLimitUsd: 25 };
     const copy = copyPlan({
       scope: 'all',
       current: snapshot({}),
@@ -191,8 +189,8 @@ describe('workspace settings plans', () => {
     expect(copy.map((page) => page.page)).toEqual(['general']);
     expect(copy[0]?.items.map((item) => [item.from, item.to, item.write])).toEqual([
       [
-        'Initiative 1, Asks often · No limit · No guidance',
-        'Initiative 3, Works on its own · $25 limit, pause · No guidance',
+        'No limit · No guidance',
+        '$25 limit, pause · No guidance',
         { overrides: { workflowRules: rules } },
       ],
     ]);

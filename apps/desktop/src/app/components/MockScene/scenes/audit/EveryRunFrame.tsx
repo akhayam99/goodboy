@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { WorkflowsPanel } from '../../../../../features/workflows/components/WorkflowsPanel';
+import { RulesTab } from '../../../WorkspacePage/RulesTab';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { useAppStore } from '../../../../../store';
 import { SETTINGS_WORKSPACE, seedSettingsBase } from './settingsSeed';
@@ -18,7 +18,6 @@ export const EveryRunFrame = ({ seed = noop }: Props) => {
     seedSettingsBase();
     seed();
     useAppStore.setState({
-      workflowStudioView: 'every',
       loadPhaseTemplates: async () => undefined,
       loadStepLibrary: async () => undefined,
     });
@@ -29,7 +28,7 @@ export const EveryRunFrame = ({ seed = noop }: Props) => {
   }
   return (
     <ToastProvider>
-      <WorkflowsPanel workspaceId={SETTINGS_WORKSPACE.id} />
+      <RulesTab workspaceId={SETTINGS_WORKSPACE.id} section="initiative" requestClose={noop} />
     </ToastProvider>
   );
 };

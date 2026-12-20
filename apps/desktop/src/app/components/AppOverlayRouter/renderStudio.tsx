@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { lazyNamed } from '../../../shared/lib/lazyNamed';
 import type { RenderStudioParams } from './studioParams';
-import { renderWorkflowsPage } from './renderWorkflowsPage';
 
 const SettingsStudio = lazyNamed({
   load: () => import('../../../features/settings/components/SettingsStudio'),
@@ -39,6 +38,10 @@ const CalendarStudio = lazyNamed({
   load: () => import('../../../features/calendar/components/CalendarStudio'),
   pick: ({ CalendarStudio }) => CalendarStudio,
 });
+const WorkspacePage = lazyNamed({
+  load: () => import('../WorkspacePage'),
+  pick: ({ WorkspacePage }) => WorkspacePage,
+});
 const VoiceStudio = lazyNamed({
   load: () => import('../../../features/voice/components/VoiceStudio'),
   pick: ({ VoiceStudio }) => VoiceStudio,
@@ -67,11 +70,9 @@ export const renderStudio = ({
     case 'settings':
       return (
         <SettingsStudio
-          currentWorkspace={currentWorkspace}
           focus={overlay.focus}
           onScopeChange={onSettingsScopeChange}
           onClose={close}
-          renderWorkflowsPage={renderWorkflowsPage}
           railPlacement={railPlacement}
         />
       );
@@ -112,6 +113,17 @@ export const renderStudio = ({
     case 'calendar':
       return currentWorkspace === null ? null : (
         <CalendarStudio workspaceId={currentWorkspace.id} onClose={close} />
+      );
+    case 'workspace':
+      return currentWorkspace === null ? null : (
+        <WorkspacePage
+          workspace={currentWorkspace}
+          tab={overlay.tab}
+          section={overlay.section ?? null}
+          row={overlay.row ?? null}
+          flow={overlay.flow ?? null}
+          onClose={close}
+        />
       );
     case 'voice':
       return <VoiceStudio onClose={close} />;

@@ -18,9 +18,9 @@ export const GUIDE_CAPTURES = {
   agents: {
     name: 'agents',
     width: 3352,
-    height: 1968,
+    height: 2320,
     alt: 'One Lead with 10 agents on a task: four done, an Implementer, a Tester and a Docs agent running at the same time, a Reviewer waiting on you and an Implementer waiting for the Reviewer',
-    crop: { x: 0, y: 0, w: 838, h: 492, bw: 838 },
+    crop: { x: 0, y: 0, w: 838, h: 580, bw: 838 },
   },
   files: {
     name: 'files',

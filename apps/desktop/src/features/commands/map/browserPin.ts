@@ -11,6 +11,7 @@ type PinArg = BrowserArg & {
 
 const NO_TAB = 'No browser tab is open.';
 const NO_PROJECT = 'This session has no project to pin the tab to.';
+const VISITING = 'Open the session of this tab to pin it.';
 const FAILED = "Couldn't change the pin.";
 
 export const BROWSER_PIN: AnyVoiceCommand = commandFromStoreWrite<PinArg>({
@@ -33,6 +34,9 @@ export const BROWSER_PIN: AnyVoiceCommand = commandFromStoreWrite<PinArg>({
       const found = browserShownOf({ state, sessionId: args.session });
       if (found.shown === null) {
         return { reason: NO_TAB };
+      }
+      if (found.isVisiting) {
+        return { reason: VISITING };
       }
       if (found.projectId === null) {
         return { reason: NO_PROJECT };
@@ -58,6 +62,9 @@ export const BROWSER_PIN: AnyVoiceCommand = commandFromStoreWrite<PinArg>({
       }
       const state = env.getState();
       const found = browserShownOf({ state, sessionId: args.session });
+      if (found.isVisiting) {
+        return { isOk: false, reason: VISITING };
+      }
       if (found.projectId === null) {
         return { isOk: false, reason: NO_PROJECT };
       }

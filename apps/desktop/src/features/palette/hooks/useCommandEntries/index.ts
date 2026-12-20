@@ -34,7 +34,9 @@ import {
   CONNECTIONS_SETTING_KEY,
   SETTING_ROW_KEY_PREFIX,
   settingsPaletteEntries,
+  type WorkspaceOpenParams,
 } from '../../../settings/settingsPaletteEntries';
+import { openWorkspacePage } from '../../../workspace/openWorkspacePage';
 import { connectionPaletteEntries } from '../../../connections/connectionPaletteEntries';
 import { guidePaletteEntries } from '../../../settings/guidePaletteEntries';
 import { checkForUpdatesNow } from '../../../updater/checkForUpdatesNow';
@@ -85,6 +87,9 @@ const LIST_SEPARATOR = '\u0001';
 
 const openSettingsDoor = (focus: SettingsFocus): void => openSettings({ ...focus, door: true });
 
+const openWorkspaceSettings = ({ section, row, flow }: WorkspaceOpenParams): void =>
+  openWorkspacePage({ section, row, flow, isReplace: true });
+
 export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
   const workspaces = useWorkspaces();
   const projects = useAppStore((s) => s.projects);
@@ -92,10 +97,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
   const everywhere = useSessionsEverywhere();
   const currentWorkspace = useCurrentWorkspace();
   const currentSession = useCurrentSession();
-  const settingsGroups = useSettingsDirectory({
-    workspaceId: currentWorkspace?.id ?? null,
-    workspaceName: currentWorkspace?.name ?? null,
-  });
+  const settingsGroups = useSettingsDirectory();
   const providers = useAppStore((s) => s.providers);
   const sessionId = currentSession === null ? null : (currentSession.id as SessionId);
   const openWorkspace = useAppStore((s) => s.openWorkspace);
@@ -399,7 +401,12 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     }
 
     out.push(
-      ...settingsPaletteEntries({ groups: settingsGroups, open: openSettingsDoor }).filter(
+      ...settingsPaletteEntries({
+        groups: settingsGroups,
+        hasWorkspace,
+        open: openSettingsDoor,
+        openWorkspace: openWorkspaceSettings,
+      }).filter(
         (entry) =>
           entry.key !== 'setting:app:shortcuts' &&
           entry.key !== `${SETTING_ROW_KEY_PREFIX}pair-iphone` &&

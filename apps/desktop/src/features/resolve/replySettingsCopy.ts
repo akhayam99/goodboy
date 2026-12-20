@@ -1,7 +1,5 @@
 import type { ReplyVoice, ResolveCommitStyle } from '@goodboy/types';
 
-export const REVIEW_REPLIES_SECTION_ID = 'review-replies';
-
 export const VOICE_LABEL: Record<ReplyVoice, string> = {
   terse: 'Terse',
   friendly: 'Friendly',
