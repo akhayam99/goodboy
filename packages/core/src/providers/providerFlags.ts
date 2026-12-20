@@ -72,7 +72,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: true,
     hasBrandLogo: true,
-    warmTransport: null,
+    warmTransport: 'codexAppServer',
   },
   gemini: {
     binary: 'agy',

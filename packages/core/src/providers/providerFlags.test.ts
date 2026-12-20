@@ -78,8 +78,10 @@ describe('PROVIDER_FLAGS', () => {
       'openrouter',
       'moonshot',
     ]);
-    expect(idsWhere((id) => providerFlags({ id }).warmTransport === null)).toEqual([
+    expect(idsWhere((id) => providerFlags({ id }).warmTransport === 'codexAppServer')).toEqual([
       'codex',
+    ]);
+    expect(idsWhere((id) => providerFlags({ id }).warmTransport === null)).toEqual([
       'gemini',
       'custom',
       'acp',

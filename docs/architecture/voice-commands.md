@@ -288,11 +288,12 @@ and falls back to `runAuxOneShot`. The provider is always the one the user's
 order picks for `voice_coordinator`; speed never changes it. Each provider
 carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 
-| transport       | providers                                                                                                                                                                        | adapter                     |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `streamJson`    | anthropic                                                                                                                                                                        | `voice_warm/stream_json.rs` |
-| `acp`           | cursor, copilot, opencode, openrouter, moonshot                                                                                                                                  | `voice_warm/acp.rs`         |
-| none (one-shot) | codex (no adapter yet: no field removes its tools, only the read-only sandbox), gemini (`agy` ACP not verified), custom and acp (the start carries no endpoint or agent command) |                             |
+| transport        | providers                                                                                        | adapter                     |
+| ---------------- | ------------------------------------------------------------------------------------------------ | --------------------------- |
+| `streamJson`     | anthropic                                                                                        | `voice_warm/stream_json.rs` |
+| `acp`            | cursor, copilot, opencode, openrouter, moonshot                                                  | `voice_warm/acp.rs`         |
+| `codexAppServer` | codex                                                                                            | `voice_warm/codex.rs`       |
+| none (one-shot)  | gemini (`agy` ACP not verified), custom and acp (the start carries no endpoint or agent command) |                             |
 
 - **One warm process per phrase.** Rust (`voice_warm.rs`) owns the child and a
   `WarmAdapter` per transport: `open` (handshake), `ask` (one message, one
@@ -316,6 +317,20 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
   (`edit`, `delete`, `move`, `execute`) that runs without asking stops the
   process. A sign-in error at `session/new` fails the start; the adapter never
   calls `authenticate`.
+- **Codex app-server** starts `codex app-server` in a scratch directory, runs
+  `initialize` and `initialized`, then `thread/start` with `ephemeral`, the
+  `read-only` sandbox, approval policy `never` and the persona as
+  `developerInstructions`. Each ask is one `turn/start`; the text comes from the
+  `item/agentMessage/delta` notifications (first byte is the first delta) and
+  the reply settles on `turn/completed`. Every server request is answered, never
+  accepted: `decline` for command and file change approvals, `denied` for the
+  older approval requests and `decline` for an MCP elicitation, an empty grant
+  for permissions, no answers for user input, a failed result for a dynamic tool
+  call and method not found for the rest. Approval policy `never` means the
+  sandbox runs a command without asking, so any item other than a message, a
+  plan or reasoning (a command, a file change, an MCP or dynamic tool call, a
+  web search) interrupts the turn and closes the process, and the round runs
+  one-shot.
 - **Round 1 sends the whole prompt, later rounds the delta.** `buildVoiceTurn`
   returns `followUp` when given `sentResults`: the round line and the results
   the model has not seen. The process keeps the earlier rounds. The retry after

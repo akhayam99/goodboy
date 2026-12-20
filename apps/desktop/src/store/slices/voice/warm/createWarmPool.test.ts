@@ -13,6 +13,7 @@ const claude = (model: string): TaskModelPreference => ({
 });
 
 const codex: TaskModelPreference = { providerId: 'codex', model: 'gpt-5' };
+const gemini: TaskModelPreference = { providerId: 'gemini', model: 'gemini-3' };
 
 const callsTo = (command: string) =>
   storySpies.tauriInvoke.mock.calls.filter(([name]) => name === command);
@@ -93,11 +94,20 @@ describe('the spare voice process', () => {
     const pool = createWarmPool();
     pool.ensure({ model: claude('haiku'), systemPrompt: 'rules' });
 
-    pool.ensure({ model: codex, systemPrompt: 'rules' });
+    pool.ensure({ model: gemini, systemPrompt: 'rules' });
     await vi.advanceTimersByTimeAsync(0);
 
     expect(callsTo('voice_warm_start')).toHaveLength(1);
     expect(callsTo('voice_warm_close')).toHaveLength(1);
+  });
+
+  it('starts a spare for codex over its app-server', async () => {
+    const pool = createWarmPool();
+
+    pool.ensure({ model: codex, systemPrompt: 'rules' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(callsTo('voice_warm_start')).toHaveLength(1);
   });
 
   it('keeps no spare when the start fails, and says so once', async () => {

@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 
 mod acp;
 mod adapter;
+mod codex;
 mod stream_json;
 
 use serde::{Deserialize, Serialize};
@@ -25,6 +26,7 @@ use crate::util::lock_or_recover;
 use acp::{Acp, AcpConfig};
 use adapter::{AdapterAsk, WarmAdapter, WarmIo, WarmTransport};
 pub use adapter::{VoiceWarmOutcome, VoiceWarmReply};
+use codex::{Codex, CodexConfig};
 use stream_json::StreamJson;
 
 #[derive(Debug, Error)]
@@ -227,7 +229,8 @@ fn transport_of(provider_id: &str) -> Option<WarmTransport> {
     match Cli::of_provider(provider_id)? {
         Cli::Claude => Some(WarmTransport::StreamJson),
         Cli::Cursor | Cli::Copilot | Cli::Opencode => Some(WarmTransport::Acp),
-        Cli::Agy | Cli::Codex | Cli::Acp => None,
+        Cli::Codex => Some(WarmTransport::CodexAppServer),
+        Cli::Agy | Cli::Acp => None,
     }
 }
 
@@ -247,6 +250,15 @@ fn prepare(args: &VoiceWarmStartArgs) -> Result<Prepared, VoiceWarmError> {
         WarmTransport::Acp => Ok(Prepared {
             command: acp_command(args)?,
             adapter: Box::new(Acp::new(AcpConfig {
+                cwd: scratch_dir()?,
+                model: args.model.clone(),
+                system_prompt: args.system_prompt.clone(),
+                effort: args.effort.clone(),
+            })),
+        }),
+        WarmTransport::CodexAppServer => Ok(Prepared {
+            command: codex_command(args),
+            adapter: Box::new(Codex::new(CodexConfig {
                 cwd: scratch_dir()?,
                 model: args.model.clone(),
                 system_prompt: args.system_prompt.clone(),
@@ -280,6 +292,14 @@ fn acp_command(args: &VoiceWarmStartArgs) -> Result<Command, VoiceWarmError> {
     crate::repo_trust::withhold_config_env(&mut command, &args.binary, None);
     command.args(acp_args_of(cli));
     Ok(command)
+}
+
+fn codex_command(args: &VoiceWarmStartArgs) -> Command {
+    let mut command = crate::path_env::command(&args.binary);
+    crate::aux_spawn::scrub_nested_session_env(&mut command);
+    crate::repo_trust::withhold_config_env(&mut command, &args.binary, None);
+    command.arg("app-server");
+    command
 }
 
 fn stream_json_command(args: &VoiceWarmStartArgs) -> Result<Command, VoiceWarmError> {
@@ -360,6 +380,9 @@ pub fn voice_warm_cancel(
 
 #[cfg(all(test, unix))]
 mod acp_tests;
+
+#[cfg(all(test, unix))]
+mod codex_tests;
 
 #[cfg(all(test, unix))]
 mod tests {
