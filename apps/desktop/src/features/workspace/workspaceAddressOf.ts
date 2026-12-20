@@ -14,6 +14,8 @@ type RulesParams = {
 
 const rulesAt = ({ section }: RulesParams): WorkspaceAddress => ({ tab: 'rules', section });
 
+const OVERVIEW: WorkspaceAddress = { tab: 'overview', section: null };
+
 const PROJECTS: WorkspaceAddress = { tab: 'projects', section: null };
 
 const WORKFLOWS: WorkspaceAddress = { tab: 'workflows', section: null };
@@ -56,6 +58,7 @@ export const WORKSPACE_ADDRESS_OF_SECTION: ReadonlyMap<string, WorkspaceAddress>
 >([
   ...Object.entries(PLAN_PAGE_ADDRESS),
   ...RULES_SECTION_ADDRESSES,
+  ['overview', OVERVIEW],
   ['models', MODELS],
   ...TASKS.map((task): readonly [string, WorkspaceAddress] => [task.id, MODELS]),
   ['workflows', WORKFLOWS],

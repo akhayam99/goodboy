@@ -125,6 +125,7 @@ import { openInboxStudio } from '../../../features/inbox/openInboxStudio';
 import { openGuideChapter } from '../../../shared/navigation/openGuideChapter';
 import { openSettings } from '../../../features/settings/openSettings';
 import { openNewWorkspace } from '../../../features/workspace/openNewWorkspace';
+import { openWorkspacePage } from '../../../features/workspace/openWorkspacePage';
 import { openWorkflowsPage } from '../../../features/settings/openWorkflowsPage';
 import { useAppOverlays } from './index';
 
@@ -222,7 +223,7 @@ describe('app overlay hook, navigation', () => {
     await openStudios();
     const frame = container.querySelector('[data-studio-frame]');
 
-    act(() => overlays().openWorkflows());
+    act(() => openWorkspacePage({ section: 'workflows' }));
 
     expect(await openStudios()).toEqual(['workspace']);
     expect(container.querySelector('[data-studio-frame]')).toBe(frame);
@@ -321,7 +322,7 @@ describe('app overlay hook', () => {
     act(() => overlays().openInbox());
     expect(await openStudios()).toEqual(['inbox']);
 
-    act(() => overlays().openWorkflows());
+    act(() => openWorkspacePage({ section: 'workflows' }));
     expect(await openStudios()).toEqual(['workspace']);
     expect(screen.getByTestId('studio').getAttribute('data-tab')).toBe('workflows');
   });
@@ -348,7 +349,7 @@ describe('app overlay hook', () => {
   it('opens Settings on the iPhone page when pairing opens over workflows', async () => {
     renderHarness();
 
-    act(() => overlays().openWorkflows());
+    act(() => openWorkspacePage({ section: 'workflows' }));
     act(() => openPairDevice());
 
     expect(await openStudios()).toEqual(['settings']);

@@ -54,7 +54,7 @@ beforeAll(async () => {
   await import('../../../features/session/components/SessionWorkspace/parts/FilesPane');
 });
 
-const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'workflows', 'impact'];
+const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'impact'];
 
 const workspaceDoorIn = (id: string): HTMLElement => {
   const existing = screen.queryByTestId(`workspace-door-${id}`);
@@ -547,7 +547,7 @@ describe('moving across every place keeps one frame', () => {
     const doors: ReadonlyArray<readonly [() => HTMLElement, string]> = [
       [() => door('inbox'), 'inbox'],
       [() => door('chat'), 'chat'],
-      [() => door('workflows'), 'workspace'],
+      [() => door('workspacePage'), 'workspace'],
       [() => door('impact'), 'impact'],
     ];
     for (const [control, kind] of doors) {
@@ -695,7 +695,7 @@ describe('moving across every place keeps one frame', () => {
     expect(studio()).toBeNull();
     expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('new');
 
-    await click(door('workflows'));
+    await click(door('workspacePage'));
     expect(studio()).toBe('workspace');
     await press('nav.back');
 

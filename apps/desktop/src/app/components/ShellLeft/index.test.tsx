@@ -60,7 +60,6 @@ const actionsOf = (): ColumnActions => ({
   openBoard: vi.fn(),
   openInbox: vi.fn(),
   openChat: vi.fn(),
-  openWorkflows: vi.fn(),
   openNewChat: vi.fn(),
   openConnections: vi.fn(),
   openCalendar: vi.fn(),
@@ -231,18 +230,16 @@ describe('the sidebar', () => {
     expect(current()).toEqual([]);
   });
 
-  it('reaches Home, Workflows and Impact from the workspace head', () => {
+  it('reaches Home and Impact from the workspace head', () => {
     const actions = mount({});
 
     fireEvent.click(within(rail()).getByRole('button', { name: /Switch workspace/ }));
     fireEvent.click(screen.getByTestId('workspace-door-home'));
     fireEvent.click(within(rail()).getByRole('button', { name: /Switch workspace/ }));
-    fireEvent.click(screen.getByTestId('workspace-door-workflows'));
-    fireEvent.click(within(rail()).getByRole('button', { name: /Switch workspace/ }));
+    expect(screen.queryByTestId('workspace-door-workflows')).toBeNull();
     fireEvent.click(screen.getByTestId('workspace-door-impact'));
 
     expect(actions.openHome).toHaveBeenCalledOnce();
-    expect(actions.openWorkflows).toHaveBeenCalledOnce();
     expect(actions.openImpact).toHaveBeenCalledOnce();
   });
 
