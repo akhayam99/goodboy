@@ -44,7 +44,7 @@ A pinned model is never moved on its own, and a helper moves at most twice. When
 
 ### Provider order and weights
 
-Choose which providers a workspace uses and in what order, and which models count as heavy, standard or light. Open **Settings › This workspace › Models**. The page has three bands.
+Choose which providers a workspace uses and in what order, and which models count as heavy, standard or light. Open **Workspace › Models**. The page has three bands.
 
 #### Providers
 

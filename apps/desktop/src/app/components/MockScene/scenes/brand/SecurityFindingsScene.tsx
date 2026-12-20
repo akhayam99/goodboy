@@ -7,9 +7,9 @@ import type {
   SecurityFindingId,
 } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { SettingsFrame } from '../audit/SettingsFrame';
 import { SETTINGS_WORKSPACE_ID } from '../audit/settingsSeed';
 import { seedBrandSettings } from './settingsBrandSeed';
+import { WorkspaceSectionScene } from '../surfaces/workspace-page/WorkspaceSectionScene';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -85,5 +85,5 @@ const seedFindingsInView = (): void => {
 };
 
 export const BrandSecurityFindingsScene = () => (
-  <SettingsFrame focus={{ scope: 'workspace', section: 'permissions' }} seed={seedFindingsInView} />
+  <WorkspaceSectionScene section="trust" seed={seedFindingsInView} />
 );

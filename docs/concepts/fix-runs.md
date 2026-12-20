@@ -179,7 +179,7 @@ those receipts: a thread shows as resolved only after GitHub confirmed it.
 
 ## How a reply reads
 
-**Settings › Workspace › Replies and commits** sets the voice (Terse by default,
+**Workspace › Rules › Replies and commits** sets the voice (Terse by default,
 Friendly, Formal, or Like your replies, from a style note that **Learn from your
 replies** writes from your last 20 review replies), the reply templates, **Sign
 replies**, **Resolve the thread** (on by default), the commit style (new commit

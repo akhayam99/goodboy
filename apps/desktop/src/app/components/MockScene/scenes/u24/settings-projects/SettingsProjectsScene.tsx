@@ -1,8 +1,6 @@
 import { useEffect } from 'react';
-import { SettingsFrame } from '../../audit/SettingsFrame';
 import { SETTINGS_PROJECTS_SEEDS, type SettingsProjectsVariant } from './settingsProjectsSeed';
-
-const FOCUS = { scope: 'workspace', section: 'projects' } as const;
+import { WorkspaceSectionScene } from '../../surfaces/workspace-page/WorkspaceSectionScene';
 
 const OPENED_ROW = 'Edit ledger-core';
 
@@ -30,5 +28,5 @@ export const SettingsProjectsScene = ({ variant }: Props) => {
     return () => window.clearInterval(timer);
   }, [isOpen]);
 
-  return <SettingsFrame focus={FOCUS} seed={SETTINGS_PROJECTS_SEEDS[variant]} />;
+  return <WorkspaceSectionScene section="projects" seed={SETTINGS_PROJECTS_SEEDS[variant]} />;
 };

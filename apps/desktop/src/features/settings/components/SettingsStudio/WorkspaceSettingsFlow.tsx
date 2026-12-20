@@ -16,7 +16,7 @@ import type { WorkspaceSettingsWrite } from '../../workspaceSettings/snapshot';
 import { loadFlowSources, type FlowSource } from '../../workspaceSettings/sources';
 import { FlowPlanPreview } from './FlowPlanPreview';
 import { FlowSourcePicker } from './FlowSourcePicker';
-import { workspacePageEntry } from '../../pages/workspacePages';
+import { planPageLabel } from '../../workspaceSettings/planPages';
 import { NAMES } from '../../../../shared/utils/names';
 
 export type FlowMode = 'copy' | 'restore';
@@ -34,7 +34,7 @@ type Done = {
 };
 
 const scopeLabel = ({ scope }: { readonly scope: PlanScope }): string =>
-  scope === 'all' ? 'All workspace pages' : workspacePageEntry({ page: scope }).label;
+  scope === 'all' ? 'All workspace pages' : planPageLabel({ page: scope });
 
 const toggled = ({
   set,

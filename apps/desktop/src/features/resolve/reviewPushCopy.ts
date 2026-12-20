@@ -4,9 +4,9 @@ import { REVIEW_SOURCE_LABEL } from '@goodboy/core/review-source';
 import type { ResolveCommitStyle, ResolvePublicationPreview } from '@goodboy/types';
 import type { PublicationOutcome } from '../../store/slices/resolve/publication/publicationOutcome';
 import { NAMES } from '../../shared/utils/names';
-import { openSettings } from '../settings/openSettings';
 import { closingThreadCount } from './closingThreadCount';
 import { pushFailureReason } from './pushFailureReason';
+import { openWorkspacePage } from '../workspace/openWorkspacePage';
 
 const pushedCount = ({ preview }: { readonly preview: ResolvePublicationPreview }): number =>
   new Set([
@@ -103,7 +103,7 @@ export const pushStyleNote = ({
       ? 'Commits are fixups of the commits they fix, set in'
       : 'Every fix is its own new commit, set in',
   linkLabel: NAMES.repliesAndCommits,
-  onOpen: () => openSettings({ scope: 'workspace', section: 'review-replies' }),
+  onOpen: () => openWorkspacePage({ section: 'review-replies' }),
 });
 
 type PushResultTone = 'done' | 'partial' | 'failed';

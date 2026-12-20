@@ -101,6 +101,8 @@ const Harness = () => {
           workspace={workspace}
           tab={studio.tab}
           section={studio.section ?? null}
+          row={null}
+          flow={null}
           onClose={() => undefined}
         />
       </StudioFrameContext>

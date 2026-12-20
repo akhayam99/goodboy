@@ -23,6 +23,8 @@ import {
   settle,
   useAppStore,
   visible,
+  workspaceTab,
+  workspacePage,
 } from './harness';
 
 const pressSearchEverything = async (): Promise<void> => {
@@ -186,10 +188,7 @@ const SEARCH_JUMPS: ReadonlyArray<{
       const first = workspaceId === null ? undefined : state.phaseTemplates[workspaceId]?.[0];
       return { kind: 'workflow', sessionId: null, refId: first?.id ?? 'workflow-none' };
     },
-    lands: both(
-      () => studio('Workspace'),
-      () => visible('tab', 'Workflows'),
-    ),
+    lands: workspaceTab('Workflows'),
   },
   {
     kind: 'branch',

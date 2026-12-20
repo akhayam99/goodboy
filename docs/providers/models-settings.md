@@ -4,7 +4,7 @@
 > Every run: the provider order, the weights and the Lead.
 > **Not for** how the answer is worked out ([routing.md](routing.md)).
 
-Open **Settings › This workspace › Models** to choose what a workspace uses when
+Open **Workspace › Models** to choose what a workspace uses when
 you leave a model on **Auto**. Every model a row prints is the answer of the one
 resolver ([routing.md](routing.md#one-resolver)), never a second computation.
 

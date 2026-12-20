@@ -701,8 +701,9 @@ describe('Context updates in the drawer', () => {
     fireEvent.click(contextUpdatesRow());
     fireEvent.click(screen.getByRole('button', { name: 'Change model' }));
     expect(store.getState().appStudio).toEqual({
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'summarizer' },
+      kind: 'workspace',
+      tab: 'models',
+      section: null,
     });
   });
 });

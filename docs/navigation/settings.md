@@ -26,8 +26,8 @@ The door, ⌘, and Search or run land on the page opened last, in memory only
 (`lastSettingsFocus`, slice `settings-last-page`).
 
 - The first open after launch lands on Look and alerts (id `general`); a
-  remembered page that no longer exists (a workspace page with no workspace, a
-  removed provider, the old Runs page) falls back to it (`resolveSettingsFocus`).
+  remembered page that no longer exists (a workspace page, a removed provider, the
+  old Runs page) falls back to it (`resolveSettingsFocus`).
 - A link that names a page (a scope, a section, a provider, a tool) opens it.
   `scope: 'home'` is the alias for "the last page"; `SettingsStudio` resolves it
   once and amends the history entry to the concrete page.
@@ -37,11 +37,9 @@ The door, ⌘, and Search or run land on the page opened last, in memory only
 
 ### The rail is the only index
 
-Two groups from `settingsDirectory`, This Mac (every workspace) and the workspace
-by its name (this workspace); nothing but settings pages sits in it. The Mac group
-draws no heading, its list is still named This Mac settings; the workspace name is
-the only heading and the one separation between the two. Without a workspace the
-workspace group is a This workspace heading and one line asking you to open one.
+One group from `settingsDirectory`: This Mac. Nothing but settings pages sits in it,
+it draws no heading, and its list is named This Mac settings. The workspace pages
+are not here: they live on the Workspace page (see `docs/features/workspace.md`).
 
 - Every row is one 28px line (`SettingsNavRow`): a group row carries its icon, a
   page row is nested one step, and no row has a second line, a
@@ -55,7 +53,7 @@ workspace group is a This workspace heading and one line asking you to open one.
 
 - Every page is a Search or run entry (`settingsPaletteEntries`, `Settings: Storage
 and search`, `Providers: Claude`, `Workspace settings: Models`) from the same
-  list. Every setting row has a key in one registry (`settingRows.ts`: label, help,
+  list; a `Workspace settings` entry opens the Workspace page. Every setting row has a key in one registry (`settingRows.ts`: label, help,
   page, band, former names), listed in ⌘K too, tagged `Setting` with "Page · Band";
   ⌘K leaves out Pair an iPhone, already a command.
 - Settings has no search field of its own: ⌘K is the one search, and every page and
@@ -63,8 +61,10 @@ and search`, `Providers: Claude`, `Workspace settings: Models`) from the same
 - A row pick opens its page on the same entry with `row` in the focus; the row
   scrolls into view and lights for a moment (`useSettingRowAnchor`, fed by
   `SettingRowFocusContext` inside `SettingRow` through its `rowKey`; `FieldRow`
-  takes `anchor` and `isHighlighted`), then the focus drops `row`. A workspace field
-  row finds its key by field (`settingRowKeyOfField`).
+  takes `anchor` and `isHighlighted`), then the focus drops `row`. A workspace row
+  opens the Workspace page with `row` in the studio address, and `WorkspacePage`
+  provides the same context. A workspace field row finds its key by field
+  (`settingRowKeyOfField`).
 
 ## Pages
 
@@ -92,44 +92,31 @@ never moves a row under the pointer (`appSections.ts`).
 - iPhone stays out of the rail until `useIsIphonePaired` reads a paired phone (or
   while its page is open); both searches still list it.
 
-### This workspace
+### Workspace pages moved
 
-Projects, About you, Models, Lead and workflows, Permissions, Branches, Replies
-and commits sit under the workspace name (`workspacePages.ts`,
-`SettingsRailPageGroup`).
+Projects, About you, Models, Lead and workflows, Permissions, Branches, Replies and
+commits are no longer Settings pages. Every old way in lands on the Workspace page
+through one mapper, `workspaceAddressOf` (`features/workspace/`): Projects, `track-with-git`,
+`dev-project` and `folder-options` open the Projects tab, `models` and every model
+task id open the Models tab, `workflows` opens the Workflows tab, and the rest open Rules at its section (`profile` to
+About you, `general` to Initiative, `permissions`, `security-findings`
+to Trust, `branches` and `after-merge` to Branches, `review-replies` to Replies and
+commits). An unknown id opens Projects.
 
-- A page carries its title and one line of help; every part is a `Band` with one
-  heading style (eyebrow, icon, hint) and help under each field, never in a
-  tooltip. Only the page on screen mounts.
-- **Models** (`models`): `workspacePageOf` maps it and every model row id to it,
-  `PlanPage` leaves it out of copy and restore, and its title's meta line names the
-  workspace (`DefaultsPanel` `scopeLabel`).
-- Old anchors (`projects`, `profile`, `after-merge`, `review-replies`,
-  `permissions`, `danger`) pick a page (`workspacePageOf`); `general` hands off to
-  Every run; `track-with-git` (and `dev-project`) lands on Projects with the first
-  commit review of the first plain code folder open.
-- **Replies and commits** is one column: `How replies read` (`Reply voice`, its
-  preview, `Sign replies`, then `Reply wording`, a closed disclosure with the two
-  templates and an `Insert` popover each that puts a placeholder at the caret,
-  `ReplyTemplatesBand`), `After a reply` (`Resolve the thread`, `Update the reply
-after a squash`) and `Commits`. Its id and anchor stay `review-replies`; a search
-  hit on a template opens the disclosure.
-- **Branches** opens on Naming (`WorkspaceBranchNamingBand`: Branch prefix, Branch
-  name), then After merge; the branch list is on Storage.
+- `SettingsStudio` keeps a legacy `scope: 'workspace'` focus as a redirect only: it
+  replaces the history entry with the Workspace page (`openWorkspacePage`) and
+  remembers nothing. So do the old app links `branches` and `security-findings`.
+- `openSettings` callers, `openRunDefaults` (Rules, Initiative), the palette
+  entries (`WORKSPACE_SEARCH_PLACES`) and every anchored row in `settingRows.ts` use
+  the same mapper; a regression test (`features/workspace/workspaceAddressOf.test.ts`) walks every old
+  section id and every row and fails when an alias has no target.
 - Each field's page is `FIELD_PAGE` in `features/settings/pageKeys.ts`, so Restore
   defaults, Copy from and the changed count follow a moved field; override keys
-  never change.
+  never change. `PlanPage` (`features/settings/workspaceSettings/planPages.ts`) is only that grouping.
 
 ### Lead and workflows
 
-The page is gone from Settings: workflows are the **Workflows** tab of the Workspace page (`WorkflowsTab`).
-`SettingsStudio` hands the `workflows` section to `WORKFLOWS_TAB_PLACE`. Every
-door to the old Runs page (`general`, `workflow_orchestrator`, a run row) passes
-`isRunDefaultsFocus` (`settingRows.ts`), so `SettingsStudio` moves to `RUN_DEFAULTS_PLACE`
-(Rules › Initiative) and remembers nothing. A searched row rides along
-in `everyRunFocusRow`, so `RulesRowFocus` scrolls to it, opens Advanced for Parallel
-agents and clears it. `general` stays a `PlanPage` (labelled Every run) so the all-pages
-Restore defaults and Copy from still carry those fields.
+The page is gone from Settings. Workflows are the **Workflows** tab of the Workspace page (`WorkflowsTab`), and `workspaceAddressOf` sends the `workflows` section there. `general` stays a `PlanPage` (labelled Every run) so the all-pages Restore defaults and Copy from still carry those fields.
 
 ### Projects
 
@@ -139,9 +126,7 @@ data` and `Disconnect this workspace`, each confirmed in place.
 - A `Terminal folder` row sits above the projects: the computed folder
   (`workspaceFolder`), `Change`, and `Use the default` when overridden
   (`setTerminalWorkspaceFolder`).
-- Each folder is listed once under `Projects`; the count is written once in the
-  meta line (`3 projects, 1 plain folder`, `projectsCountLine`). A row opens in
-  place.
+- Each folder is listed once under `Projects`. A row opens in place.
 - `Starred` comes before `Other folders` (never both; one `Folders` heading with
   `Star the ones you use most.` while nothing is starred), 16px apart, each a
   `SectionHeader` with its count, Starred with `Agents and pickers list these
@@ -190,9 +175,9 @@ to default`), after the `N folders use their own` chip of a workspace row
 
 Restore defaults and Copy from share one inline flow:
 
-1. The page menu (⋯) of every page that owns settings offers `Restore defaults`
-   and `Copy from…`; a workspace page's menu adds, after a separator, `Copy all
-pages from…` and `Restore all workspace defaults`.
+1. The page menu (⋯) of This Mac pages that own settings offers `Restore defaults`
+   and `Copy from…`; the Rules tab header of the Workspace page (`WorkspaceActions`) has `Restore all
+pages` and `Copy all pages…`, which open the flow under the page title.
 2. The flow opens under the title as a band, never a popover: pick the workspace,
    then a preview grouped by page with a checkbox per page and the from and to
    values, then `Copy N settings`, `Back`, `Cancel`.
@@ -309,16 +294,14 @@ Rules (`SecurityFindingsSection` as `afterRules` of `PermissionsSettings`; the o
 ## Rail tone is state, never decoration
 
 Each row carries its `CONCEPT_ICONS` icon. One reader, `railSubtitles({ state,
-workspaceId, nowMs })`, owns every row's sentence and tone; `useSettingsStatus`
+nowMs })`, owns every row's sentence and tone; `useSettingsStatus`
 calls it once per studio for the rail and the home, and a test mounts the home on
 the strict `invoke` mock to keep it free of commands at render.
 
-| Row       | Dot                                                                                                                              |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Updates   | info while an update is ready (`updatesText`)                                                                                    |
-| Storage   | info with "N GB can go" past 10 GB of clean idle folders; warning under 10 GB free with at least 1 GB to go (`storageAttention`) |
-| Storage   | warning with "N open" on an undismissed finding (`selectSecurityFindingsAttention`); the worse dot wins (`appAttention`)         |
-| Workspace | warning with "N folders not found" when a project reads `missing` in `projectGitStatus`                                          |
+| Row     | Dot                                                                                                                              |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Updates | info while an update is ready (`updatesText`)                                                                                    |
+| Storage | info with "N GB can go" past 10 GB of clean idle folders; warning under 10 GB free with at least 1 GB to go (`storageAttention`) |
 
 - A dot means "needs you", never "connected": provider and tool health lives on
   the Connections tiles and door.

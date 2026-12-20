@@ -1,34 +1,11 @@
-import type { SettingsFocus, SettingsPageScope, SettingsStudioScope } from '../../settingsFocus';
+import type { SettingsFocus } from '../../settingsFocus';
 import { MODELS_PAGE_SECTION, isModelsPage } from '../../isModelsPage';
-import { PERMISSIONS_SECTION_ID } from '../../../permissions/openPermissionSettings';
 import { appSectionOf } from '../../pages/appSections';
 import { settingsPageKey, type SettingsGroup } from './settingsDirectory';
 
 const GENERAL: SettingsFocus = { scope: 'app', section: 'general' };
 
-type MovedPage = {
-  readonly from: { readonly scope: SettingsStudioScope; readonly section: string };
-  readonly to: { readonly scope: SettingsPageScope; readonly section: string };
-};
-
-const MOVED_PAGES: ReadonlyArray<MovedPage> = [
-  {
-    from: { scope: 'app', section: 'branches' },
-    to: { scope: 'workspace', section: 'branches' },
-  },
-  {
-    from: { scope: 'app', section: 'security-findings' },
-    to: { scope: 'workspace', section: PERMISSIONS_SECTION_ID },
-  },
-  {
-    from: { scope: 'workspace', section: 'security-findings' },
-    to: { scope: 'workspace', section: PERMISSIONS_SECTION_ID },
-  },
-  {
-    from: { scope: 'workspace', section: 'after-merge' },
-    to: { scope: 'workspace', section: 'branches' },
-  },
-];
+const MOVED_TO_WORKSPACE: ReadonlySet<string> = new Set(['branches', 'security-findings']);
 
 const RETIRED_SCOPES: ReadonlySet<string> = new Set(['providers', 'tools']);
 
@@ -54,24 +31,12 @@ const withoutRetiredScope = ({ focus }: MovedParams): SettingsFocus => {
 
 const movedSettingsFocus = ({ focus }: MovedParams): SettingsFocus => {
   const current = withoutRetiredScope({ focus });
-  const moved = MOVED_PAGES.find(
-    ({ from }) => from.scope === current.scope && from.section === current.section,
-  );
-  return moved === undefined ? current : { ...current, ...moved.to };
+  const isMoved =
+    current.scope === 'app' &&
+    current.section !== undefined &&
+    MOVED_TO_WORKSPACE.has(current.section);
+  return isMoved ? { ...current, scope: 'workspace' } : current;
 };
-
-const savedPageOf = ({ focus }: MovedParams): SettingsFocus =>
-  focus.scope === 'app' ? { ...focus, section: appSectionOf({ section: focus.section }) } : focus;
-
-type PageFocusParams = {
-  readonly scope: SettingsPageScope;
-  readonly focus: SettingsFocus;
-};
-
-export const pageFocusOf = ({ scope, focus }: PageFocusParams): SettingsFocus => ({
-  scope,
-  ...(focus.section !== undefined && { section: focus.section }),
-});
 
 type ResolveParams = {
   readonly focus: SettingsFocus;
@@ -83,14 +48,11 @@ export const resolveSettingsFocus = ({ focus, last, groups }: ResolveParams): Se
   if (focus.scope !== 'home') {
     return movedSettingsFocus({ focus });
   }
-  if (last === null || last.scope === 'home') {
+  if (last === null || last.scope !== 'app') {
     return GENERAL;
   }
-  const page = savedPageOf({ focus: movedSettingsFocus({ focus: last }) });
-  const key = settingsPageKey({
-    scope: page.scope === 'home' ? 'app' : page.scope,
-    section: page.section,
-  });
+  const page: SettingsFocus = { scope: 'app', section: appSectionOf({ section: last.section }) };
+  const key = settingsPageKey({ section: page.section });
   const exists = groups.some((group) => group.pages.some((entry) => entry.key === key));
   return exists ? page : GENERAL;
 };

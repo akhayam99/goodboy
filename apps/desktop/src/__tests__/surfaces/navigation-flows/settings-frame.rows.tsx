@@ -11,7 +11,6 @@ import {
   type Row,
   WAIT,
   studio,
-  both,
   click,
   clickButton,
   heading,
@@ -32,10 +31,10 @@ const openFromRail = async (): Promise<void> => {
   expect(hasRail()).toBe(true);
 };
 
-const goToModels = async (): Promise<void> => {
+const goToBackup = async (): Promise<void> => {
   const nav = await screen.findByRole('navigation', { name: 'Settings scopes' });
-  await click(within(nav).getByRole('button', { name: 'Models' }));
-  await heading('Models');
+  await click(within(nav).getByRole('button', { name: 'Backup and reset' }));
+  await heading('Backup and reset');
 };
 
 const goToClaude = async (): Promise<void> => {
@@ -95,22 +94,22 @@ const sessionKeyRow = ({
 
 export const SETTINGS_FRAME_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'settings frame: session, Settings, Models, then Back to app',
-    covers: ['openSettings', 'scope:workspace', 'settings:models'],
+    name: 'settings frame: session, Settings, Backup and reset, then Back to app',
+    covers: ['openSettings', 'scope:app'],
     open: async () => {
       await openFromRail();
       expect(screen.getByRole('button', { name: /^Back to app/ })).toBeDefined();
-      await goToModels();
+      await goToBackup();
       await backToApp();
     },
     lands: railAndSessionBack,
   },
   {
-    name: 'settings frame: session, Settings, Models, then Esc',
-    covers: ['openSettings', 'scope:workspace', 'settings:models'],
+    name: 'settings frame: session, Settings, Backup and reset, then Esc',
+    covers: ['openSettings', 'scope:app'],
     open: async () => {
       await openFromRail();
-      await goToModels();
+      await goToBackup();
       await escape();
     },
     lands: railAndSessionBack,

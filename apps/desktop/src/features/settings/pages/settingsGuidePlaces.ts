@@ -1,6 +1,6 @@
 import type { GuidePageId } from '../../../shared/navigation/guidePages';
 import type { AppSection } from './appSections';
-import type { PlanPage } from './workspacePages';
+import type { RulesSection } from '../../workspace/rulesSection';
 
 export const APP_SECTION_GUIDE_PLACES = {
   general: 'settingsLook',
@@ -11,11 +11,13 @@ export const APP_SECTION_GUIDE_PLACES = {
   iphone: 'settingsIphone',
 } as const satisfies Record<AppSection, GuidePageId>;
 
-export const WORKSPACE_PAGE_GUIDE_PLACES = {
-  projects: 'settingsProjects',
-  profile: 'settingsAbout',
-  general: 'settingsRuns',
+export const RULES_SECTION_GUIDE_PLACES = {
+  'about-you': 'settingsAbout',
+  guidance: 'settingsRuns',
+  initiative: 'settingsRuns',
   permissions: 'settingsPermissions',
+  spending: 'settingsRuns',
+  trust: 'settingsPermissions',
   branches: 'settingsBranches',
-  'review-replies': 'settingsReplies',
-} as const satisfies Record<PlanPage, GuidePageId>;
+  'replies-and-commits': 'settingsReplies',
+} as const satisfies Record<RulesSection, GuidePageId>;

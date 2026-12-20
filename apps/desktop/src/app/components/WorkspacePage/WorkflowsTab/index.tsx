@@ -30,7 +30,7 @@ export const WorkflowsTab = ({ workspaceId }: WorkspaceTabProps) => {
       workspaceId={workspaceId}
       frame={{
         title: <WorkspaceHeading workspace={workspace} />,
-        tabs: <WorkspaceTabs value="workflows" onChange={selectTab} />,
+        tabs: <WorkspaceTabs workspaceId={workspaceId} value="workflows" onChange={selectTab} />,
         guide: <PageGuideButton />,
         workspaceName: workspace.name,
         onOpenWorkspace: openWorkspace,

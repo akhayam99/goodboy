@@ -2,11 +2,11 @@ import { expect } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import { FRAME_BAND_PX, frameGeometryOf, type FramePage } from '@goodboy/ui';
 import {
-  CRUMB_ROWS,
   type Row,
   WAIT,
   both,
   visible,
+  workspaceTab,
   studio,
   branchTab,
   click,
@@ -18,6 +18,7 @@ import {
   openPalette,
   settle,
   pressBoardKey,
+  workspacePage,
 } from './harness';
 
 const doorOf = (name: string): HTMLElement => {
@@ -207,10 +208,7 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
     covers: ['navigate', 'studio:workspace', 'palette:Workflows'],
     door: 'palette',
     open: () => openPalette(/^Workflows$/),
-    lands: both(
-      () => studio('Workspace'),
-      () => visible('tab', 'Workflows'),
-    ),
+    lands: workspaceTab('Workflows'),
   },
   {
     name: 'frame: the Chat page sits on the page header inset',

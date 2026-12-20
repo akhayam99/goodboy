@@ -5,7 +5,7 @@ import type {
   SettingsFocus,
   SettingsScopeChange,
 } from '../../../../../features/settings/settingsFocus';
-import { SETTINGS_WORKSPACE, seedSettingsBase } from './settingsSeed';
+import { seedSettingsBase } from './settingsSeed';
 import { SettingsToastProbe } from './SettingsToastProbe';
 import { StudioFrame } from '../../../StudioFrame';
 import { StudioFrame as SceneStudioFrame } from '../StudioFrame';
@@ -15,11 +15,10 @@ const noop = () => undefined;
 
 type Props = {
   readonly focus: SettingsFocus;
-  readonly hasWorkspace?: boolean;
   readonly seed?: () => void;
 };
 
-export const SettingsFrame = ({ focus, hasWorkspace = true, seed = noop }: Props) => {
+export const SettingsFrame = ({ focus, seed = noop }: Props) => {
   const [isReady, setIsReady] = useState(false);
   const [current, setCurrent] = useState<SettingsFocus>(focus);
   const changeScope = (change: SettingsScopeChange) => setCurrent(change);
@@ -39,7 +38,6 @@ export const SettingsFrame = ({ focus, hasWorkspace = true, seed = noop }: Props
         main={
           <StudioFrame kind="settings" onClose={noop} placement="content">
             <SettingsStudio
-              currentWorkspace={hasWorkspace ? SETTINGS_WORKSPACE : null}
               focus={current}
               onScopeChange={changeScope}
               onClose={noop}

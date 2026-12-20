@@ -385,7 +385,7 @@ describe('StageBoard git gate', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open workspace settings' }));
 
     expect(state.navigate).toHaveBeenCalledWith({
-      studio: { kind: 'settings', focus: { scope: 'workspace' } },
+      studio: { kind: 'workspace', tab: 'projects', section: null },
     });
   });
 

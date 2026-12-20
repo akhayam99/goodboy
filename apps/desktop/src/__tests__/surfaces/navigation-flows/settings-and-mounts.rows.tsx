@@ -3,7 +3,6 @@ import { screen, within } from '@testing-library/react';
 import { APP_SECTIONS } from '../../../features/settings/pages/appSections';
 import {
   type Row,
-  WAIT,
   both,
   branchTab,
   click,
@@ -14,6 +13,8 @@ import {
   lens,
   openBranchFiles,
   paletteToConnections,
+  settingsPage,
+  workspacePage,
   sessionLevel,
   studio,
   useAppStore,
@@ -61,16 +62,33 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     lands: () => visible('region', 'Worktrees'),
   },
   {
-    name: 'settings rail: workspace',
-    covers: ['openSettings', 'scope:workspace'],
-    open: () => openSettingsRail(/^Projects/),
-    lands: () => visible('textbox', 'Workspace name'),
+    name: 'settings: an old workspace link lands on the Workspace page, Rules, Permissions',
+    covers: ['navigate', 'scope:workspace'],
+    open: async () => {
+      useAppStore.getState().navigate({
+        studio: { kind: 'settings', focus: { scope: 'workspace', section: 'permissions' } },
+      });
+    },
+    lands: async () => {
+      await workspacePage();
+      expect(useAppStore.getState().appStudio).toEqual({
+        kind: 'workspace',
+        tab: 'rules',
+        section: 'permissions',
+      });
+    },
   },
   {
-    name: 'settings rail: models under this workspace',
-    covers: ['openSettings', 'scope:workspace', 'settings:models'],
-    open: () => openSettingsRail(/^Models/),
-    lands: () => visible('region', 'Providers'),
+    name: 'settings rail: holds only This Mac, no workspace pages',
+    covers: ['openSettings', 'scope:home'],
+    open: async () => {
+      await clickButton('Settings');
+      const rail = await screen.findByRole('navigation', { name: 'Settings scopes' });
+      expect(within(rail).getAllByRole('list')).toHaveLength(1);
+      expect(within(rail).queryByRole('button', { name: /^Projects/ })).toBeNull();
+      expect(within(rail).queryByRole('button', { name: /^Models/ })).toBeNull();
+    },
+    lands: () => settingsPage(),
   },
   {
     name: 'settings: no Accounts row in the rail, the palette opens Accounts',

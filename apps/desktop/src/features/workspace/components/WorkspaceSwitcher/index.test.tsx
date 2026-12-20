@@ -289,7 +289,7 @@ describe('WorkspaceSwitcher', () => {
 
     fireEvent.click(screen.getByLabelText('Workspace settings'));
     expect(state.navigate).toHaveBeenCalledWith({
-      studio: { kind: 'settings', focus: { scope: 'workspace' } },
+      studio: { kind: 'workspace', tab: 'projects', section: null },
     });
     expect(onClose).toHaveBeenCalledOnce();
   });
@@ -357,7 +357,7 @@ describe('WorkspaceSwitcher', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Manage folders' }));
 
     expect(state.navigate).toHaveBeenCalledWith({
-      studio: { kind: 'settings', focus: { scope: 'workspace', section: 'projects' } },
+      studio: { kind: 'workspace', tab: 'projects', section: null },
     });
     expect(onClose).toHaveBeenCalledOnce();
   });

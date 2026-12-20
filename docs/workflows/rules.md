@@ -17,14 +17,15 @@ caller asked for.
 ## The rules for every run
 
 The rules live in the **Rules** tab of the Workspace page, one section per
-group (**Initiative**, **Spending**, **Guidance**, **About you**). Every link to
-the run defaults (`openRunDefaults`, a search hit, the section id `general` or
-`workflow_orchestrator`) passes `isRunDefaultsFocus` in `settingRows.ts` and
-lands on Rules, Initiative, with the searched row in view (`RulesRowFocus`).
-`⌘K` finds the page by its earlier names too (Runs, Run defaults, Rules,
-Workflow rules, Start as; `WORKFLOWS_SEARCH_ALIASES` in `workspacePages.ts`). The
-all-pages Restore defaults and Copy from in the workspace settings menu still
-carry the run defaults.
+group (**Initiative**, **Spending**, **Guidance**, **About you**). Settings has no
+Runs page: every link to the run defaults (`openRunDefaults`, a search hit, the
+section id `general` or `workflow_orchestrator`) opens Rules, Initiative on the
+Workspace page (`workspaceAddressOf`), with the searched row in view
+(`SettingRowFocusContext`). `⌘K` finds that section by its earlier names too (Runs, Run
+defaults, Rules, Workflow rules, Start as, Every run; `WORKSPACE_SEARCH_PLACES`).
+Lead and workflows finds the **Workflows** tab. The all-pages Restore defaults
+and Copy from on the Rules tab still carry the run defaults and list them as
+Every run.
 
 Each section is a band (`RulesSectionBody`): `LevelBand`, `SpendBand` and
 `GuidanceBand` from `WorkflowRulesPanel/`, and last and closed **Advanced** with

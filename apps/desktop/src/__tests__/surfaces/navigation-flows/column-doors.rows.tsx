@@ -16,7 +16,9 @@ import {
   settle,
   useAppStore,
   visible,
+  workspaceTab,
   terminalDocked,
+  workspacePage,
 } from './harness';
 
 let clipboardWrites: Array<string> = [];
@@ -203,7 +205,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     covers: ['openWorkflows', 'studio:workflow'],
     door: 'visible',
     open: () => click(doorIn('workflows')),
-    lands: () => visible('button', 'New workflow'),
+    lands: workspaceTab('Workflows'),
   },
   {
     name: 'right rail: Terminal docks beside the place and its button is pressed',
@@ -510,7 +512,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'workspace switcher: workspace settings',
-    covers: ['studio:settings', 'scope:workspace'],
+    covers: ['studio:workspace'],
     door: 'visible',
     open: async () => {
       await clickButton(/^Switch workspace/);
