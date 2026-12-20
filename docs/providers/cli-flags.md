@@ -24,11 +24,15 @@ turn's environment. CLI docs: [Claude Code](https://docs.anthropic.com/en/docs/c
   `loggedIn` plus `email`/`username`
 
 Every claude start passes `--setting-sources project,local` once the repository
-is trusted ([Repository agent config](#repository-agent-config)). So
-`~/.claude/CLAUDE.md` and the user `settings.json` (global MCP servers, hooks,
-permission allowlists) do not load, while the repo's `CLAUDE.md` and `.claude/`
-do. An untrusted repository gets `--setting-sources ""` and `--strict-mcp-config`
-instead. `--bare` is no replacement: it forces `ANTHROPIC_API_KEY` auth and breaks
+is trusted ([Repository agent config](#repository-agent-config)). So the user
+`settings.json` (global MCP servers, hooks, permission allowlists) does not
+load, while the repo's `CLAUDE.md` and `.claude/` do. The flag does not hold
+back memory files: inside a project folder claude still reads
+`~/.claude/CLAUDE.md` with `project`, and its auto memory for that folder even
+with `""`. So a side job with no folder (a summary, a meeting report) runs at
+the file system root (`run_side_job` in `live_child.rs`), never in the folder
+the app was started from. An untrusted repository gets `--setting-sources ""`
+and `--strict-mcp-config` instead. `--bare` is no replacement: it forces `ANTHROPIC_API_KEY` auth and breaks
 subscription and keychain sign-in, and the arg builders check it is never added.
 
 ## Repository agent config
