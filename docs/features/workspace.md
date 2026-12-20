@@ -100,7 +100,7 @@ Edit them at the top of **Workspace › Projects**, then press **Save details**.
 
 ### Workspace switcher and Reconnect
 
-Jump between workspaces and folders from one search. The current workspace sits on top with its folder count, **Add project**, **Manage folders** and its settings.
+Jump between workspaces and folders from one search. The current workspace sits on top with its folder count, **Add project**, **Manage folders** and **Open Workspace**. **Open Workspace** opens the page on **Overview**, and **Manage folders** opens it on **Projects**. Home and Impact sit below it. Workflows is a tab of the page, not a row here.
 
 - **Add project** opens the folder picker for a repository or a plain folder, then shows an undo toast.
 - **Move it here** moves a folder into the open workspace, or merges it, and adds the moved sessions without stopping any running agent. It is refused, with the number of agents running in the source, until you stop them.

@@ -55,7 +55,7 @@ const labelFor = ({ active }: LabelParams): string => {
       workspace={harborline}
       onAddFolder={vi.fn()}
       onManageFolders={vi.fn()}
-      onOpenSettings={vi.fn()}
+      onOpenWorkspace={vi.fn()}
     />,
   );
   return screen.getByText(/1 project ·/).textContent ?? '';

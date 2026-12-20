@@ -161,7 +161,7 @@ export const WorkspaceSwitcher = ({ onClose, sections = null }: Props) => {
             onManageFolders={leaveFor({
               action: () => openWorkspacePage({ section: 'projects' }),
             })}
-            onOpenSettings={leaveFor({ action: () => openWorkspacePage() })}
+            onOpenWorkspace={leaveFor({ action: () => openWorkspacePage({ section: 'overview' }) })}
           />
         ) : null}
         {sections}
