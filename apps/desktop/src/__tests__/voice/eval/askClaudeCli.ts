@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { parse } from 'node:path';
 import { extractAuxOutput } from '@goodboy/core/providers';
 import { claudeCliArgsOf } from './claudeCliArgsOf';
 
@@ -35,7 +36,9 @@ const durationOf = ({ stdout, field }: DurationParams): number | null => {
 export const askClaudeCli = ({ systemPrompt, userMessage }: Params): Promise<CliAnswer> =>
   new Promise((resolve, reject) => {
     const started = Date.now();
-    const child = spawn('claude', [...claudeCliArgsOf({ systemPrompt, isStreaming: false })]);
+    const child = spawn('claude', [...claudeCliArgsOf({ systemPrompt, isStreaming: false })], {
+      cwd: parse(process.cwd()).root,
+    });
     let stdout = '';
     child.stdout.on('data', (chunk: Buffer) => {
       stdout += chunk.toString();
