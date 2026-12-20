@@ -41,15 +41,16 @@ row.
 initiative ([auto/permissions.md](../auto/permissions.md)), one level for
 workflows and the Lead. The menu also holds the upgrade note.
 
-1. A pick runs `changeStopsLevel`. It writes `WorkflowRules.autonomy`, then the
-   workspace `auto.level` for the named workspace.
-2. If the second write fails, it puts the first back and reports the error.
-3. The chip keeps the old level until both writes land. A second pick waits for
+1. A pick runs `changeStopsLevel`. It is one write of the workspace
+   `auto.level` for the named workspace, through `changeAutoLevel`.
+2. If the write fails, nothing changes and the error shows.
+3. The chip keeps the old level until the write lands. A second pick waits for
    the first.
 
-`stopsLevelOf` reads both keys, an unsaved key as its own default (workflows 1,
-Lead 3). When they differ, the row names both, and nothing is written until you
-pick. Both keys reach other windows on the
+`useStopsLevel` reads that one key, an unsaved key as the Lead default (3).
+Workflows and the Lead read the same value. A run keeps the copy of its rules
+it started with. m266 removed the old `WorkflowRules.autonomy` copy from the
+workspace and kept the Lead's value. The key reaches other windows on the
 data-changed bus (`announceWorkspaceChange`, `listenSettingChanges`).
 `auto.permissions` is not touched.
 

@@ -260,6 +260,7 @@ describe('setting rows that live on the Rules tab', () => {
       'about-you',
       'branches',
       'initiative',
+      'permissions',
       'replies-and-commits',
       'spending',
     ]);
@@ -268,6 +269,8 @@ describe('setting rows that live on the Rules tab', () => {
         'stops-for-ok',
         'pull-request-from',
         'spend-limit',
+        'default-permission-mode',
+        'provider-limits',
         'reply-length',
         'preferred-language',
         'branch-prefix',

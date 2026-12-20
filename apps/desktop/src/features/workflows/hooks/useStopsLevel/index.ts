@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AutoLevel } from '@goodboy/core/auto';
+import { DEFAULT_AUTO_LEVEL, type AutoLevel } from '@goodboy/core/auto';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { NOTHING_CHANGED, READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 import { LEVEL_PICK_FAILED } from '../../../../shared/utils/levelPickCopy';
 import { parseAutoLevelSetting } from '../../../../store/runtime/auto/level/parseAutoLevelSetting';
-import { stopsLevelOf, type StopsLevel } from '../../stopsLevelOf';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -17,24 +16,21 @@ type PickParams = {
 
 type Held = {
   readonly workspaceId: WorkspaceId;
-  readonly stops: StopsLevel;
+  readonly level: AutoLevel;
 };
 
 const LEVEL_KEY = 'auto.level';
 
 export const useStopsLevel = ({ workspaceId }: Params) => {
-  const autonomy = useAppStore(
-    (state) => state.workspaceOverrides[workspaceId]?.workflowRules?.autonomy ?? null,
-  );
   const raw = useAppStore((state) => state.workspaceValues[workspaceId]?.[LEVEL_KEY] ?? null);
   const loadWorkspaceValue = useAppStore((state) => state.loadWorkspaceValue);
   const changeStopsLevel = useAppStore((state) => state.changeStopsLevel);
   const reportError = useAppStore((state) => state.reportError);
   const [held, setHeld] = useState<Held | null>(null);
   const isSavingRef = useRef(false);
-  const live = stopsLevelOf({ autonomy, autoLevel: parseAutoLevelSetting({ raw }).defaultLevel });
+  const live = parseAutoLevelSetting({ raw }).defaultLevel ?? DEFAULT_AUTO_LEVEL;
   const isBusy = held !== null && held.workspaceId === workspaceId;
-  const stops = isBusy ? held.stops : live;
+  const level = isBusy ? held.level : live;
 
   useEffect(() => {
     loadWorkspaceValue({ workspaceId, key: LEVEL_KEY }).catch((failure: unknown) => {
@@ -52,11 +48,11 @@ export const useStopsLevel = ({ workspaceId }: Params) => {
       if (isSavingRef.current) {
         return false;
       }
-      if (live.kind === 'same' && live.level === next) {
+      if (live === next) {
         return true;
       }
       isSavingRef.current = true;
-      setHeld({ workspaceId, stops: live });
+      setHeld({ workspaceId, level: live });
       try {
         await changeStopsLevel({ workspaceId, level: next });
         return true;
@@ -76,5 +72,5 @@ export const useStopsLevel = ({ workspaceId }: Params) => {
     [changeStopsLevel, live, reportError, workspaceId],
   );
 
-  return { stops, isBusy, pick };
+  return { level, isBusy, pick };
 };
