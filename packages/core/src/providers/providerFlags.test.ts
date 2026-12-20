@@ -68,7 +68,22 @@ describe('PROVIDER_FLAGS', () => {
       'anthropic',
       'codex',
     ]);
-    expect(idsWhere((id) => providerFlags({ id }).warmTransport !== null)).toEqual(['anthropic']);
+    expect(idsWhere((id) => providerFlags({ id }).warmTransport === 'streamJson')).toEqual([
+      'anthropic',
+    ]);
+    expect(idsWhere((id) => providerFlags({ id }).warmTransport === 'acp')).toEqual([
+      'cursor',
+      'copilot',
+      'opencode',
+      'openrouter',
+      'moonshot',
+    ]);
+    expect(idsWhere((id) => providerFlags({ id }).warmTransport === null)).toEqual([
+      'codex',
+      'gemini',
+      'custom',
+      'acp',
+    ]);
     expect(idsWhere((id) => !providerFlags({ id }).hasBrandLogo)).toEqual(['custom', 'acp']);
     expect(idsWhere((id) => providerFlags({ id }).mcpCliName !== null)).toEqual([
       'cursor',

@@ -56,7 +56,7 @@ You stay where you are. Hold **⌥ Space** on any page and **Search or run** in 
 
 ### Longer phrases
 
-A short phrase Goodboy knows, such as "open the calendar", runs at once with no model. A longer phrase, several actions at once or other words go to a model of your first provider, the **Voice commands** task, a mid model on Auto. The head says Working while it thinks.
+A short phrase Goodboy knows, such as "open the calendar", runs at once with no model. A longer phrase, several actions at once or other words go to a model of your first provider, the **Voice commands** task, a mid model on Auto. The head says Working while it thinks. Goodboy keeps that provider ready in the background, so the answer starts sooner. If it cannot, the phrase still runs, a little slower.
 
 - A plan the model guessed runs like any other plan. A step that changes something small runs at once and can be undone. A step that pushes, merges, sends, allows or deletes still waits on its own verb. Press Enter or say yes to run it.
 - A guessed plan that starts with merge, push, delete, send, allow or approve but holds no step that asks first is dropped, and the line says no command matches.

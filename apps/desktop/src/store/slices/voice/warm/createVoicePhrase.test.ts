@@ -135,18 +135,33 @@ describe('one phrase on a warm process', () => {
     expect(callsTo('voice_warm_close')).toHaveLength(1);
   });
 
-  it('never warms a provider whose CLI cannot stream', async () => {
+  it('never warms a provider that has no warm transport', async () => {
     const { pool } = poolOf('spare');
     const phrase = createVoicePhrase({ pool });
 
     const reply = await phrase.ask({
-      model: { providerId: 'codex', model: 'gpt-5' },
+      model: { providerId: 'gemini', model: 'hydrogen' },
       prompt,
       runId: 'r1',
     });
 
     expect(reply).toBeNull();
     expect(callsTo('voice_warm_ask')).toHaveLength(0);
+  });
+
+  it('starts a warm process for an Auto pick that is not anthropic', async () => {
+    const { pool } = poolOf(null);
+    const phrase = createVoicePhrase({ pool });
+    replies.push(answered('one'));
+    const northwind: TaskModelPreference = { providerId: 'opencode', model: 'northwind/small' };
+
+    const reply = await phrase.ask({ model: northwind, prompt, runId: 'r1' });
+
+    expect(reply).toMatchObject({ error: null, text: 'one' });
+    expect(callsTo('voice_warm_start')[0]?.[1]).toMatchObject({
+      args: { providerId: 'opencode', systemPrompt: 'rules' },
+    });
+    expect(callsTo('voice_warm_ask')).toHaveLength(1);
   });
 
   it('closes its process and asks the pool for the next spare when the phrase ends', async () => {

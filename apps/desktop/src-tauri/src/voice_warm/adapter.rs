@@ -11,6 +11,7 @@ use crate::util::lock_or_recover;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum WarmTransport {
     StreamJson,
+    Acp,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -85,5 +86,9 @@ pub(crate) struct AdapterAsk<'a> {
 }
 
 pub(crate) trait WarmAdapter: Send + Sync {
+    fn open(&self, _io: &WarmIo) -> Result<(), String> {
+        Ok(())
+    }
+
     fn ask(&self, io: &WarmIo, ask: &AdapterAsk<'_>) -> VoiceWarmReply;
 }

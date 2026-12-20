@@ -284,17 +284,38 @@ answers the whole phrase.
 ### How a round reaches the model
 
 `voiceModelComplete` asks a `VoicePhrase` (`warm/createVoicePhrase.ts`) first
-and falls back to `runAuxOneShot`. Only providers whose CLI streams input are
-warm (`isWarmable`: claude today). Every other provider runs one-shot.
+and falls back to `runAuxOneShot`. The provider is always the one the user's
+order picks for `voice_coordinator`; speed never changes it. Each provider
+carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 
-- **One warm process per phrase.** Rust (`voice_warm.rs`) owns a child started
-  with `--input-format stream-json --output-format stream-json --verbose` and
-  the lean flags of `warm_voice_args`: `--strict-mcp-config`,
-  `--no-session-persistence`, `--disable-slash-commands`, `--tools ""`. The
-  commands are `voice_warm_start`, `voice_warm_ask` (one user line, waits for
-  the `result` line inside the budget), `voice_warm_close` and
-  `voice_warm_cancel` (by `runId`, which Stop sends next to `summarize_cancel`).
-  The one-shot side jobs carry the same lean flags.
+| transport       | providers                                                                                        | adapter                     |
+| --------------- | ------------------------------------------------------------------------------------------------ | --------------------------- |
+| `streamJson`    | anthropic                                                                                        | `voice_warm/stream_json.rs` |
+| `acp`           | cursor, copilot, opencode, openrouter, moonshot                                                  | `voice_warm/acp.rs`         |
+| none (one-shot) | gemini (`agy` ACP not verified), custom and acp (the start carries no endpoint or agent command) |                             |
+
+- **One warm process per phrase.** Rust (`voice_warm.rs`) owns the child and a
+  `WarmAdapter` per transport: `open` (handshake), `ask` (one message, one
+  reply with first byte and total). The commands are `voice_warm_start`,
+  `voice_warm_ask`, `voice_warm_close` and `voice_warm_cancel` (by `runId`,
+  which Stop sends next to `summarize_cancel`). An adapter that cannot open
+  fails the start and the round runs one-shot.
+- **Stream JSON** starts `claude` with `--input-format stream-json
+--output-format stream-json --verbose` and the lean flags of
+  `warm_voice_args`: `--strict-mcp-config`, `--no-session-persistence`,
+  `--disable-slash-commands`, `--tools ""`. One user line, then the `result`
+  line. The one-shot side jobs carry the same lean flags.
+- **ACP** starts the agent (`opencode acp`, `cursor-agent acp`,
+  `copilot --acp`) in a scratch directory, runs `initialize` and `session/new`,
+  and keeps the one session for the phrase. ACP has no system prompt field, so
+  the persona rides the first `session/prompt` only. After `session/new` the
+  adapter sets, from its config options (or the older mode and model lists), the
+  read-only mode, the model the user's order picked and the effort when the
+  agent exposes one. A model the agent does not offer fails the start. Every
+  `session/request_permission` is answered with a reject option. A change tool
+  (`edit`, `delete`, `move`, `execute`) that runs without asking stops the
+  process. A sign-in error at `session/new` fails the start; the adapter never
+  calls `authenticate`.
 - **Round 1 sends the whole prompt, later rounds the delta.** `buildVoiceTurn`
   returns `followUp` when given `sentResults`: the round line and the results
   the model has not seen. The process keeps the earlier rounds. The retry after
@@ -313,7 +334,8 @@ warm (`isWarmable`: claude today). Every other provider runs one-shot.
   error of the round, like the one-shot exit code.
 - **Timing.** The eval report prints `start/first/total` per round. Tests:
   `warm/createVoicePhrase.test.ts`, `warm/createWarmPool.test.ts`,
-  `voiceLoop.warm.test.ts` and the `voice_warm` unit tests in Rust.
+  `warm/isWarmable.test.ts`, `voiceLoop.warm.test.ts` and the `voice_warm` unit
+  tests in Rust (`acp_tests.rs` drives a fake agent).
 
 `buildVoiceTurn` writes the round prompt. Its size does not grow with the
 thread: the topic summary, the last 6 turns, the focus refs, the screen, the

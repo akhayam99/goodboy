@@ -55,7 +55,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: true,
     canDraftWorkBrief: false,
     hasBrandLogo: true,
-    warmTransport: null,
+    warmTransport: 'acp',
   },
   codex: {
     binary: 'codex',
@@ -106,7 +106,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
     hasBrandLogo: true,
-    warmTransport: null,
+    warmTransport: 'acp',
   },
   opencode: {
     binary: 'opencode',
@@ -123,7 +123,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
     hasBrandLogo: true,
-    warmTransport: null,
+    warmTransport: 'acp',
   },
   openrouter: {
     binary: 'opencode',
@@ -140,7 +140,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
     hasBrandLogo: true,
-    warmTransport: null,
+    warmTransport: 'acp',
   },
   moonshot: {
     binary: 'opencode',
@@ -157,7 +157,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
     hasBrandLogo: true,
-    warmTransport: null,
+    warmTransport: 'acp',
   },
   custom: {
     binary: 'opencode',

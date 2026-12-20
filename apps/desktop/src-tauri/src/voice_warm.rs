@@ -5,6 +5,7 @@ use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+mod acp;
 mod adapter;
 mod stream_json;
 
@@ -21,6 +22,7 @@ use crate::proc::ledger::LedgerOwner;
 use crate::providers::cli_args::{warm_voice_args, ArgsError, Cli, Job, SideJob};
 use crate::util::lock_or_recover;
 
+use acp::{Acp, AcpConfig};
 use adapter::{AdapterAsk, WarmAdapter, WarmIo, WarmTransport};
 pub use adapter::{VoiceWarmOutcome, VoiceWarmReply};
 use stream_json::StreamJson;
@@ -153,7 +155,7 @@ fn start_proc(
         },
         adapter,
     });
-    lock_or_recover(&registry.procs).insert(process_id.clone(), warm);
+    lock_or_recover(&registry.procs).insert(process_id.clone(), Arc::clone(&warm));
     let live_registry = Arc::clone(&registry.live);
     let procs = Arc::clone(&registry.procs);
     let key = process_id.clone();
@@ -161,6 +163,10 @@ fn start_proc(
         wait_and_remove(&live, &live_registry, &key);
         lock_or_recover(&procs).remove(&key);
     });
+    if let Err(reason) = warm.adapter.open(&warm.io) {
+        drop_proc(registry, &process_id);
+        return Err(VoiceWarmError::NotWarmable(reason));
+    }
     Ok(process_id)
 }
 
@@ -220,7 +226,8 @@ fn cancel_run(registry: &VoiceWarmRegistry, run_id: &str) {
 fn transport_of(provider_id: &str) -> Option<WarmTransport> {
     match Cli::of_provider(provider_id)? {
         Cli::Claude => Some(WarmTransport::StreamJson),
-        Cli::Cursor | Cli::Agy | Cli::Copilot | Cli::Codex | Cli::Opencode | Cli::Acp => None,
+        Cli::Cursor | Cli::Copilot | Cli::Opencode => Some(WarmTransport::Acp),
+        Cli::Agy | Cli::Codex | Cli::Acp => None,
     }
 }
 
@@ -237,7 +244,42 @@ fn prepare(args: &VoiceWarmStartArgs) -> Result<Prepared, VoiceWarmError> {
             command: stream_json_command(args)?,
             adapter: Box::new(StreamJson),
         }),
+        WarmTransport::Acp => Ok(Prepared {
+            command: acp_command(args)?,
+            adapter: Box::new(Acp::new(AcpConfig {
+                cwd: scratch_dir()?,
+                model: args.model.clone(),
+                system_prompt: args.system_prompt.clone(),
+                effort: args.effort.clone(),
+            })),
+        }),
     }
+}
+
+fn scratch_dir() -> Result<String, VoiceWarmError> {
+    let dir = std::env::temp_dir().join("goodboy-voice-warm");
+    std::fs::create_dir_all(&dir)?;
+    Ok(dir.to_string_lossy().into_owned())
+}
+
+fn acp_args_of(cli: Cli) -> &'static [&'static str] {
+    match cli {
+        Cli::Copilot => &["--acp"],
+        _ => &["acp"],
+    }
+}
+
+fn acp_command(args: &VoiceWarmStartArgs) -> Result<Command, VoiceWarmError> {
+    let cli = Cli::of_provider(&args.provider_id)
+        .ok_or_else(|| VoiceWarmError::NotWarmable(args.provider_id.clone()))?;
+    let mut command = crate::path_env::command(&args.binary);
+    crate::aux_spawn::scrub_nested_session_env(&mut command);
+    if crate::aux_spawn::is_copilot_binary(&args.binary) {
+        crate::aux_spawn::strip_tokens_copilot_refuses(&mut command);
+    }
+    crate::repo_trust::withhold_config_env(&mut command, &args.binary, None);
+    command.args(acp_args_of(cli));
+    Ok(command)
 }
 
 fn stream_json_command(args: &VoiceWarmStartArgs) -> Result<Command, VoiceWarmError> {
@@ -315,6 +357,9 @@ pub fn voice_warm_cancel(
     cancel_run(&state, &run_id);
     Ok(())
 }
+
+#[cfg(all(test, unix))]
+mod acp_tests;
 
 #[cfg(all(test, unix))]
 mod tests {
