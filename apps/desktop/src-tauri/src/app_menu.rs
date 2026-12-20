@@ -587,6 +587,7 @@ mod tests {
                 "menu.workflows",
                 "menu.chat",
                 "menu.calendar",
+                "menu.workspace",
                 "menu.voice",
                 "menu.connections",
                 "menu.impact",
@@ -604,7 +605,7 @@ mod tests {
             .enumerate()
             .filter_map(|(index, row)| (*row == SEPARATOR).then_some(index))
             .collect();
-        assert_eq!(separators, vec![2, 13]);
+        assert_eq!(separators, vec![2, 14]);
     }
 
     #[test]
