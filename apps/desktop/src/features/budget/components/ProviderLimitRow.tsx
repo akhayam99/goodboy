@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatError, Input } from '@goodboy/ui';
+import { FieldError, formatError, Input } from '@goodboy/ui';
 import type { ProviderName, WorkspaceId } from '@goodboy/types';
 import { useLimitAmountDraft } from '../../../shared/hooks/useLimitAmountDraft';
 import { providerLabel } from '../providerLabel';
@@ -67,11 +67,7 @@ export const ProviderLimitRow = ({ workspaceId, provider, limitUsd, onSave, onRe
           onChange={(event) => draft.setAmount({ amount: event.target.value })}
           className="w-20"
         />
-        {draft.error === null ? null : (
-          <span role="alert" className="text-meta text-danger">
-            {draft.error}
-          </span>
-        )}
+        <FieldError id={`provider-limit-error-${provider}`} error={draft.error} />
       </span>
     </form>
   );

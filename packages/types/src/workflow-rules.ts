@@ -54,7 +54,7 @@ export const LEGACY_WORKFLOW_AUTONOMY: ReadonlyMap<unknown, WorkflowAutonomy> = 
   ['run', 3],
 ]);
 
-export const LEGACY_SNAPSHOT_AUTONOMY: WorkflowAutonomy = 1;
+const LEGACY_SNAPSHOT_AUTONOMY: WorkflowAutonomy = 1;
 
 export type WorkflowRulesSpendMode = WorkflowSpendLimitMode;
 
