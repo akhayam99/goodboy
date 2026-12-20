@@ -8,17 +8,18 @@ import { Button, FormActions, Input, SegmentedTabs, formatError } from '@goodboy
 import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
 import { useAppStore } from '../../../store';
 import { AUDIENCE_OPTIONS } from './audienceOptions';
-import { DetailsSection } from './DetailsSection';
+import { DetailsSection, type DetailsSectionAnchor } from './DetailsSection';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
+  readonly nameAnchor?: DetailsSectionAnchor;
 };
 
 const NAME_ID = 'workspace-details-name';
 const DESCRIPTION_ID = 'workspace-details-description';
 const NAME_MAX_LENGTH = 60;
 
-export const WorkspaceDetailsForm = ({ workspaceId }: Props) => {
+export const WorkspaceDetailsForm = ({ workspaceId, nameAnchor }: Props) => {
   const workspace = useAppStore((s) => s.workspaces.find((w) => w.id === workspaceId) ?? null);
   const updateWorkspaceDetails = useAppStore((s) => s.updateWorkspaceDetails);
   const reportError = useAppStore((s) => s.reportError);
@@ -86,6 +87,7 @@ export const WorkspaceDetailsForm = ({ workspaceId }: Props) => {
       <DetailsSection
         label="Name"
         anchor="workspace-name"
+        anchorState={nameAnchor}
         htmlFor={NAME_ID}
         help="Shown in the title bar and the workspace switcher."
       >

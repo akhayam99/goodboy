@@ -1,56 +1,38 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
-import { SettingRowFocusContext } from '../../../features/settings/settingRowFocusContext';
-import { DetailsSection } from './DetailsSection';
-
-const scrollIntoView = vi.fn();
-
-beforeEach(() => {
-  vi.useFakeTimers();
-  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
-    configurable: true,
-    value: scrollIntoView,
-  });
-});
+import { createRef } from 'react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { DetailsSection } from './index';
 
 afterEach(() => {
-  vi.useRealTimers();
-  scrollIntoView.mockClear();
   cleanup();
 });
 
 describe('DetailsSection', () => {
-  it('scrolls to, highlights and clears the row focus for its anchor', () => {
-    const onShown = vi.fn();
+  it('hands its element to the anchor and marks it highlighted', () => {
+    const ref = createRef<HTMLElement>();
     render(
-      <SettingRowFocusContext value={{ row: 'workspace-name', onShown }}>
-        <DetailsSection label="Name" anchor="workspace-name">
-          <input aria-label="Workspace name" />
-        </DetailsSection>
-      </SettingRowFocusContext>,
+      <DetailsSection
+        label="Name"
+        anchor="workspace-name"
+        anchorState={{ ref, isHighlighted: true }}
+      >
+        <input aria-label="Workspace name" />
+      </DetailsSection>,
     );
     const section = screen.getByLabelText('Workspace name').closest('section');
-    expect(scrollIntoView).toHaveBeenCalledTimes(1);
-    expect(onShown).toHaveBeenCalledTimes(1);
+    expect(ref.current).toBe(section);
     expect(section?.hasAttribute('data-highlighted')).toBe(true);
-    act(() => {
-      vi.advanceTimersByTime(2000);
-    });
-    expect(section?.hasAttribute('data-highlighted')).toBe(false);
   });
 
-  it('ignores a focus aimed at another row', () => {
-    const onShown = vi.fn();
+  it('is not highlighted without an anchor state', () => {
     render(
-      <SettingRowFocusContext value={{ row: 'theme', onShown }}>
-        <DetailsSection label="Name" anchor="workspace-name">
-          <input aria-label="Workspace name" />
-        </DetailsSection>
-      </SettingRowFocusContext>,
+      <DetailsSection label="Name">
+        <input aria-label="Workspace name" />
+      </DetailsSection>,
     );
-    expect(scrollIntoView).not.toHaveBeenCalled();
-    expect(onShown).not.toHaveBeenCalled();
+    const section = screen.getByLabelText('Workspace name').closest('section');
+    expect(section?.hasAttribute('data-highlighted')).toBe(false);
   });
 });

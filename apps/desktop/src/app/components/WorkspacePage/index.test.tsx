@@ -20,7 +20,7 @@ vi.mock('../../../shared/lib/repo', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import { aProject } from '@goodboy/types/testing';
@@ -63,10 +63,14 @@ const Harness = () => {
 
 const open = ({
   tab,
+  row,
 }: {
   readonly tab: 'overview' | 'projects' | 'workflows' | 'rules' | 'models' | null;
+  readonly row?: string;
 }): void => {
-  useAppStore.getState().navigate({ studio: { kind: 'workspace', tab, section: null } });
+  useAppStore.getState().navigate({
+    studio: { kind: 'workspace', tab, section: null, ...(row === undefined ? {} : { row }) },
+  });
 };
 
 beforeAll(async () => {
@@ -126,6 +130,20 @@ describe('the Workspace page', () => {
       kind: 'workspace',
       tab: 'projects',
       section: null,
+    });
+  });
+
+  it('highlights the Name field and clears the row focus when search opens it', async () => {
+    open({ tab: 'projects', row: 'workspace-name' });
+    render(<Harness />);
+
+    const name = await screen.findByRole('textbox', { name: 'Workspace name' }, WAIT);
+    await waitFor(() =>
+      expect(name.closest('section')?.hasAttribute('data-highlighted')).toBe(true),
+    );
+    await waitFor(() => {
+      const studio = useAppStore.getState().appStudio;
+      expect(studio?.kind === 'workspace' ? studio.row : null).toBeFalsy();
     });
   });
 
