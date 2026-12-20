@@ -54,10 +54,12 @@ export const LEGACY_WORKFLOW_AUTONOMY: ReadonlyMap<unknown, WorkflowAutonomy> = 
   ['run', 3],
 ]);
 
+export const LEGACY_SNAPSHOT_AUTONOMY: WorkflowAutonomy = 1;
+
 export type WorkflowRulesSpendMode = WorkflowSpendLimitMode;
 
 export type WorkflowRules = Readonly<{
-  autonomy: WorkflowAutonomy;
+  autonomy?: WorkflowAutonomy;
   spendLimitUsd: number | null;
   spendLimitMode: WorkflowRulesSpendMode;
   limitSource?: 'default' | 'run';
@@ -74,7 +76,6 @@ export type WorkflowRules = Readonly<{
 }>;
 
 export const DEFAULT_WORKFLOW_RULES: WorkflowRules = {
-  autonomy: 1,
   spendLimitUsd: null,
   spendLimitMode: 'pause',
   spreadByHeadroom: false,
@@ -104,7 +105,7 @@ const GUIDANCE_ROLES: ReadonlyArray<AgentRole> = [
 const autonomyOf = (value: unknown): WorkflowAutonomy =>
   WORKFLOW_AUTONOMY_VALUES.find((candidate) => candidate === value) ??
   LEGACY_WORKFLOW_AUTONOMY.get(value) ??
-  DEFAULT_WORKFLOW_RULES.autonomy;
+  LEGACY_SNAPSHOT_AUTONOMY;
 
 const spendLimitOf = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
@@ -128,7 +129,7 @@ export const parseWorkflowRules = ({
     return null;
   }
   return {
-    autonomy: autonomyOf(value.autonomy),
+    ...(value.autonomy !== undefined && { autonomy: autonomyOf(value.autonomy) }),
     spendLimitUsd: spendLimitOf(value.spendLimitUsd),
     spendLimitMode: spendModeOf(value.spendLimitMode),
     ...(value.limitSource === 'default' || value.limitSource === 'run'

@@ -1,6 +1,6 @@
 import { levelGateOf, type AutoLevel } from '@goodboy/core/auto';
 import { formatError } from '@goodboy/ui';
-import type { Agent, SessionId } from '@goodboy/types';
+import { LEGACY_SNAPSHOT_AUTONOMY, type Agent, type SessionId } from '@goodboy/types';
 import { delegateRoutingOf } from '../../../features/context/delegateRoutingOf';
 import { canDelegateQuestion, questionDelegates } from '../../../features/context/questionDelegate';
 import { runLevelOf } from '../../../features/workflows/runAutonomy';
@@ -31,7 +31,13 @@ const askerLevelOf = async ({ get, sessionId, asker }: LevelParams): Promise<Aut
           (candidate) => candidate.id === runId,
         );
   if (run !== undefined) {
-    return runLevelOf({ autoRun: run.autoRun, autonomy: run.rulesSnapshot?.autonomy });
+    return runLevelOf({
+      autoRun: run.autoRun,
+      autonomy:
+        run.rulesSnapshot === undefined
+          ? undefined
+          : (run.rulesSnapshot.autonomy ?? LEGACY_SNAPSHOT_AUTONOMY),
+    });
   }
   return readAutoLevel({ db: tauriDatabase, target: { sessionId } });
 };

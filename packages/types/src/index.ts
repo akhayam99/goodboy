@@ -162,6 +162,7 @@ export {
   parseWorkflowRules,
   parseWorkflowRulesText,
   LEGACY_WORKFLOW_AUTONOMY,
+  LEGACY_SNAPSHOT_AUTONOMY,
   type WorkflowAutonomy,
   type WorkflowRules,
 } from './workflow-rules';

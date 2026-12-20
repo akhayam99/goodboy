@@ -1,5 +1,7 @@
 import { AFTER_MERGE_NEVER } from '../../shared/utils/afterMergeCopy';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
+import { PROVIDER_LIMITS_COPY } from '../budget/providerLimitsCopy';
+import { DEFAULT_MODE_COPY } from '../permissions/defaultModeCopy';
 import { LEVEL_SETTING_COPY } from '../workflows/levelSettingCopy';
 import { PULL_REQUEST_FROM_HELP, PULL_REQUEST_FROM_LABEL } from './pullRequestFromCopy';
 import type { WorkspaceSettingField } from './pageKeys';
@@ -366,6 +368,21 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: rulesPage({ section: 'initiative' }),
     band: NAMES.pullRequestsAndMerging,
     formerNames: formerNamesOf(NAMES.pullRequestsAndMerging),
+  }),
+  fieldRow({
+    key: 'default-permission-mode',
+    section: 'permissions',
+    field: 'permissionMode',
+    help: 'The permission mode a new session starts with.',
+    band: DEFAULT_MODE_COPY.band,
+  }),
+  row({
+    key: 'provider-limits',
+    label: PROVIDER_LIMITS_COPY.label,
+    help: PROVIDER_LIMITS_COPY.help,
+    page: rulesPage({ section: 'spending' }),
+    band: PROVIDER_LIMITS_COPY.band,
+    formerNames: ['Monthly limit', 'Provider limit', 'Provider budget', 'Budget'],
   }),
   row({
     key: 'spend-limit',

@@ -241,18 +241,7 @@ describe('the rules bands', () => {
     expect(screen.queryAllByRole('switch')).toHaveLength(0);
   });
 
-  it('says when workflows and the Lead hold different levels, until you pick', () => {
-    withRules({ autonomy: 1 });
-    storeLeadLevel({ level: 3 });
-    panel();
-
-    levelBand().getByText(LEVEL_SETTING_COPY.split);
-    expect(savedRules()).toEqual([]);
-    expect(leadWrites).not.toHaveBeenCalled();
-  });
-
-  it('shows one level when both hold the same one', () => {
-    withRules({ autonomy: 4 });
+  it('shows the Lead level, and the help, with no second level to reconcile', () => {
     storeLeadLevel({ level: 4 });
     panel();
 
@@ -260,15 +249,15 @@ describe('the rules bands', () => {
     levelBand().getByText(LEVEL_SETTING_COPY.help);
   });
 
-  it('writes workflows and the Lead together, for this workspace, from one pick', async () => {
-    withRules({ autonomy: 1 });
+  it('writes one level, for this workspace, from one pick, and no workflow copy', async () => {
     storeLeadLevel({ level: 3 });
     panel();
 
     pickLevel({ level: 2 });
 
     await waitFor(() => expect(shownLevel()).toBe(labelOf({ level: 2 })));
-    expect(savedRules().map((rules) => rules?.autonomy)).toEqual([2]);
+    expect(savedRules()).toEqual([]);
+    expect(leadWrites).toHaveBeenCalledTimes(1);
     expect(leadWrites).toHaveBeenCalledWith({
       workspaceId: HARBORLINE.id,
       sessionId: null,
@@ -277,27 +266,7 @@ describe('the rules bands', () => {
     expect(leadLevel()).toBe(2);
   });
 
-  it('keeps both old values and reports why when the first save fails', async () => {
-    const reportError = reportsTo();
-    withRules({ autonomy: 1 });
-    storeLeadLevel({ level: 1 });
-    failSaves();
-    panel();
-
-    pickLevel({ level: 3 });
-
-    await waitFor(() =>
-      expect(reportError).toHaveBeenCalledWith(
-        expect.objectContaining({ title: LEVEL_PICK_FAILED, error: new Error('disk full') }),
-      ),
-    );
-    expect(shownLevel()).toBe(labelOf({ level: 1 }));
-    expect(leadWrites).not.toHaveBeenCalled();
-    expect(leadLevel()).toBe(1);
-  });
-
-  it('puts the workflow level back when the Lead level fails to save', async () => {
-    withRules({ autonomy: 1 });
+  it('keeps the old level and reports why when the save fails', async () => {
     storeLeadLevel({ level: 1 });
     leadWrites.mockRejectedValueOnce(new Error('database is locked'));
     const reportError = reportsTo();
@@ -310,16 +279,12 @@ describe('the rules bands', () => {
         expect.objectContaining({ title: LEVEL_PICK_FAILED }),
       ),
     );
-    expect(savedRules().map((rules) => rules?.autonomy)).toEqual([4, 1]);
-    expect(useAppStore.getState().workspaceOverrides[HARBORLINE.id]?.workflowRules?.autonomy).toBe(
-      1,
-    );
+    expect(savedRules()).toEqual([]);
     expect(leadLevel()).toBe(1);
     expect(shownLevel()).toBe(labelOf({ level: 1 }));
   });
 
   it('keeps the old level shown while saving and ignores a second pick until it lands', async () => {
-    withRules({ autonomy: 1 });
     storeLeadLevel({ level: 1 });
     let land: () => void = () => undefined;
     leadWrites.mockImplementationOnce(
@@ -341,7 +306,6 @@ describe('the rules bands', () => {
 
     await waitFor(() => expect(shownLevel()).toBe(labelOf({ level: 3 })));
     expect(leadWrites).toHaveBeenCalledTimes(1);
-    expect(savedRules().map((rules) => rules?.autonomy)).toEqual([3]);
   });
 
   it('reaches new runs only: a run already going keeps its own copy', async () => {
@@ -355,7 +319,7 @@ describe('the rules bands', () => {
 
     pickLevel({ level: 4 });
 
-    await waitFor(() => expect(savedRules().map((rules) => rules?.autonomy)).toEqual([4]));
+    await waitFor(() => expect(leadWrites).toHaveBeenCalledTimes(1));
     expect(useAppStore.getState().sessions[0]?.workflowRuns[0]?.rulesSnapshot).toMatchObject({
       autonomy: 1,
       spendLimitUsd: 5,
