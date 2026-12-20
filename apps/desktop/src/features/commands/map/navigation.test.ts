@@ -90,6 +90,19 @@ describe('settings.open', () => {
     });
   });
 
+  it('opens the workflows page of the workspace', async () => {
+    const step = await runStep({
+      step: { commandId: 'settings.open', args: { section: 'workflows' } },
+    });
+
+    expect(step?.outcome).toEqual({ isOk: true, touched: [{ kind: 'setting', id: 'workflows' }] });
+    expect(store.getState().appStudio).toEqual({
+      kind: 'workspace',
+      tab: 'workflows',
+      section: null,
+    });
+  });
+
   it('opens an app page without a workspace', async () => {
     store.setState({ currentWorkspaceId: null });
 

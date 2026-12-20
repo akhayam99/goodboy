@@ -96,7 +96,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Code or Documents',
-        desc: 'Picking a folder asks what it is for. Change it later in Settings, Projects.',
+        desc: `Picking a folder asks what it is for. Change it later in ${NAMES.workspacePage}, ${NAMES.projects}.`,
       },
       {
         term: 'One writer at a time',

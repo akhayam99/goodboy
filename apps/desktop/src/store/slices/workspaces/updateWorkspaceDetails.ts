@@ -18,26 +18,6 @@ type Params = {
   readonly audience: WorkspaceAudience | null;
 };
 
-type WithoutIdentityParams = {
-  readonly workspace: Workspace;
-};
-
-const withoutIdentity = ({ workspace }: WithoutIdentityParams): Workspace => ({
-  id: workspace.id,
-  name: workspace.name,
-  slug: workspace.slug,
-  overrides: workspace.overrides,
-  createdAt: workspace.createdAt,
-  updatedAt: workspace.updatedAt,
-  ...(workspace.profile === undefined ? {} : { profile: workspace.profile }),
-  ...(workspace.defaultPermissionMode === undefined
-    ? {}
-    : { defaultPermissionMode: workspace.defaultPermissionMode }),
-  ...(workspace.deletedAt === undefined ? {} : { deletedAt: workspace.deletedAt }),
-  ...(workspace.disconnectedAt === undefined ? {} : { disconnectedAt: workspace.disconnectedAt }),
-  ...(workspace.lastAccessedAt === undefined ? {} : { lastAccessedAt: workspace.lastAccessedAt }),
-});
-
 type Deps = {
   readonly set: SetFn;
   readonly get: GetFn;
@@ -58,25 +38,29 @@ export const updateWorkspaceDetails = ({ set, get }: Deps) => {
     if (trimmedDescription.length > WORKSPACE_DESCRIPTION_MAX_LENGTH) {
       throw new Error(`keep it under ${WORKSPACE_DESCRIPTION_MAX_LENGTH} characters`);
     }
-    const nextDescription = trimmedDescription === '' ? null : trimmedDescription;
+    const nextDescription = trimmedDescription === '' ? undefined : trimmedDescription;
 
     const claim = latest.claim({ key: workspaceId });
     await setWorkspaceDetails({
       db: tauriDatabase,
       id: workspaceId,
       name: trimmedName,
-      description: nextDescription,
+      description: nextDescription ?? null,
       audience,
     });
     if (!claim.isCurrent()) {
       return get().workspaces.find((candidate) => candidate.id === workspaceId) ?? workspace;
     }
 
+    const current = get().workspaces.find((candidate) => candidate.id === workspaceId);
+    if (current == null) {
+      return workspace;
+    }
     const updated: Workspace = {
-      ...withoutIdentity({ workspace }),
+      ...current,
       name: trimmedName,
-      ...(nextDescription === null ? {} : { description: nextDescription }),
-      ...(audience === null ? {} : { audience }),
+      description: nextDescription,
+      audience: audience ?? undefined,
       updatedAt: brandId<IsoDateTime>({ value: new Date().toISOString() }),
     };
     set((state) => ({

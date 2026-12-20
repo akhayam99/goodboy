@@ -118,6 +118,51 @@ describe('updateWorkspaceDetails', () => {
     expect(h.setWorkspaceDetails).not.toHaveBeenCalled();
   });
 
+  it('keeps a change made to the workspace while the save was in flight', async () => {
+    let release: () => void = () => undefined;
+    h.setWorkspaceDetails.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const saving = useAppStore.getState().updateWorkspaceDetails({
+      workspaceId: HARBORLINE.id,
+      name: 'Harborline',
+      description: DESCRIPTION,
+      audience: 'client',
+    });
+
+    useAppStore.setState({ workspaces: [{ ...HARBORLINE, slug: 'harborline-ledger' }] });
+    release();
+    await saving;
+
+    expect(stored()?.slug).toBe('harborline-ledger');
+    expect(stored()?.description).toBe(DESCRIPTION);
+  });
+
+  it('leaves the list alone when the workspace was removed while the save was in flight', async () => {
+    let release: () => void = () => undefined;
+    h.setWorkspaceDetails.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const saving = useAppStore.getState().updateWorkspaceDetails({
+      workspaceId: HARBORLINE.id,
+      name: 'Harborline',
+      description: DESCRIPTION,
+      audience: null,
+    });
+
+    useAppStore.setState({ workspaces: [] });
+    release();
+    await saving;
+
+    expect(useAppStore.getState().workspaces).toEqual([]);
+  });
+
   it('drops the answer of an older save when a newer save was started', async () => {
     const releases: Array<() => void> = [];
     h.setWorkspaceDetails.mockImplementation(

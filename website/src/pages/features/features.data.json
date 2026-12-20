@@ -715,7 +715,7 @@
         },
         {
           "title": "The Workspace page",
-          "text": "Open Workspace from Places to see this workspace in one page, with its projects and the models it uses on separate tabs.",
+          "text": "Open Workspace from Places to see this workspace in one page, with its projects, workflows, rules and models on separate tabs.",
           "group": "Workspaces and folders",
           "also": "workspace settings"
         },
