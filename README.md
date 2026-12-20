@@ -29,7 +29,7 @@ Goodboy runs the coding agents you already pay for, Claude Code, Codex, Cursor, 
 
 The Lead splits the task and runs a team of agents, each in its own worktree. One builds, one tests and one reviews. [Docs →](./docs/features/agents.md#lead)
 
-<p align="center"><img src="./docs/readme/readme-team-dark.webp" width="420" alt="The Lead chat after a Tester, an Implementer and a Reviewer finished the payout export"></p>
+<p align="center"><img src="./docs/readme/readme-team-dark.webp" width="640" alt="The Lead chat after a Tester, an Implementer and a Reviewer finished the payout export"></p>
 
 ### Models by weight
 

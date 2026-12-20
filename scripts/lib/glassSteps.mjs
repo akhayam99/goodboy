@@ -148,6 +148,19 @@ export const hideFloating = ({ selector }) =>
     args: [String(selector)],
   });
 
+export const hideComposer = () =>
+  invoke({
+    fn: async () => {
+      document.querySelectorAll('textarea[aria-label="Message to the agent"]').forEach((node) => {
+        const target = node.closest('[class*="@container/prompt"]') ?? node;
+        target.style.setProperty('display', 'none', 'important');
+      });
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      return 1;
+    },
+    args: [],
+  });
+
 export const selectorRegion = ({ selector }) =>
   invoke({
     fn: (query) => {

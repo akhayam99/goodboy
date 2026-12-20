@@ -94,6 +94,53 @@ describe('a menu row with a submenu', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('asks first for a child that carries a confirm, and runs it only when confirmed', async () => {
+    const wipe: Mock<Select> = vi.fn<Select>();
+    const onClose = vi.fn();
+    render(
+      <ContextMenu
+        label="Page menu"
+        point={{ x: 20, y: 20 }}
+        onClose={onClose}
+        entries={[
+          {
+            kind: 'item',
+            key: 'clear',
+            label: 'Clear data',
+            children: [
+              {
+                kind: 'item',
+                key: 'wipe',
+                label: 'Clear every site in Harborline',
+                confirm: {
+                  role: 'danger',
+                  title: 'Clear every site in Harborline',
+                  description: 'Signs you out of every site in Harborline.',
+                  confirmLabel: 'Clear every site in Harborline',
+                },
+                onSelect: wipe,
+              },
+            ],
+            onSelect: () => undefined,
+          },
+        ]}
+      />,
+    );
+    const parent = screen.getByRole('menuitem', { name: 'Clear data' });
+    parent.focus();
+    fireEvent.keyDown(parent, { key: 'ArrowRight' });
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Clear every site in Harborline' }));
+
+    expect(wipe).not.toHaveBeenCalled();
+    screen.getByText('Signs you out of every site in Harborline.');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Clear every site in Harborline' }));
+    });
+    expect(wipe).toHaveBeenCalledWith(null);
+    expect(onClose).toHaveBeenCalled();
+  });
+
   it('opens the choices of a child instead of running it without one', async () => {
     const copyPath: Mock<Select> = vi.fn<Select>();
     const onClose = vi.fn();

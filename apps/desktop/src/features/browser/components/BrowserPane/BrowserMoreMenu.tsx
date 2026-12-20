@@ -11,10 +11,10 @@ import {
 } from '@goodboy/ui';
 import { useEffect } from 'react';
 import { AppMenuList } from '../../../actions/AppMenuList';
-import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { currentPlatform } from '../../../../shared/platform';
 import type { BrowserPaneModel } from '../../types';
+import { browserClearRowsOf } from './browserClearRowsOf';
 import { browserDevelopRowsOf } from './browserDevelopRowsOf';
 import { browserMoreOffOf } from './browserMoreRows';
 import { browserTabRowsOf } from './browserTabRowsOf';
@@ -59,20 +59,25 @@ export const BrowserMoreMenu = ({ model }: Props) => {
   const clearData = clearDataRowOf({
     host: model.siteHost,
     extraHosts: model.siteTrail,
+    workspace: model.workspaceName,
     isWholeStore: currentPlatform() !== 'darwin',
     clear: model.clearData,
   });
   const projectName = model.projectName;
   const entries: ReadonlyArray<MenuEntry> = [
-    {
-      kind: 'item',
-      key: 'sendToAgent',
-      label: model.pageSend.isBusy ? 'Reading the page' : model.pageSend.label,
-      icon: Bot,
-      hint: shortcutGlyphs('browser.sendToAgent'),
-      isDisabled: model.pageSend.isBusy || !model.pageSend.canSend,
-      onSelect: model.pageSend.sendShown,
-    },
+    ...(model.visit === null
+      ? [
+          {
+            kind: 'item' as const,
+            key: 'sendToAgent',
+            label: model.pageSend.isBusy ? 'Reading the page' : model.pageSend.label,
+            icon: Bot,
+            hint: shortcutGlyphs('browser.sendToAgent'),
+            isDisabled: model.pageSend.isBusy || !model.pageSend.canSend,
+            onSelect: model.pageSend.sendShown,
+          },
+        ]
+      : []),
     ...(model.figmaLink.isShown
       ? [
           {
@@ -86,7 +91,7 @@ export const BrowserMoreMenu = ({ model }: Props) => {
           },
         ]
       : []),
-    ...(shown === null || projectName === null
+    ...(shown === null || projectName === null || model.visit !== null
       ? []
       : [
           {
@@ -98,16 +103,6 @@ export const BrowserMoreMenu = ({ model }: Props) => {
             onSelect: model.togglePin,
           },
         ]),
-    {
-      kind: 'item',
-      key: 'clearBrowserData',
-      label: clearData.label,
-      icon: Trash2,
-      isDestructive: actionIntentOf({ verb: clearData.label }) === 'destructive',
-      isDisabled: isOff.isClearDataOff,
-      confirm: clearData.confirm,
-      onSelect: clearData.onSelect,
-    },
     { kind: 'separator', key: 'page-end' },
     {
       kind: 'item',
@@ -124,6 +119,15 @@ export const BrowserMoreMenu = ({ model }: Props) => {
       icon: Code,
       hint: isOff.isWidthOff ? null : devicePresetOf({ id: model.devicePreset }).label,
       children: browserDevelopRowsOf({ model, isOff, onShowSiteData: panel.toggle }),
+      onSelect: () => undefined,
+    },
+    { kind: 'separator', key: 'clear-end' },
+    {
+      kind: 'item',
+      key: 'clearData',
+      label: 'Clear data',
+      icon: Trash2,
+      children: browserClearRowsOf({ clearData, isOff }),
       onSelect: () => undefined,
     },
   ];

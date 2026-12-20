@@ -253,4 +253,37 @@ describe('DockPanelHead', () => {
     within(menu).getByRole('menuitem', { name: /Move to the bottom/ });
     within(menu).getByRole('menuitem', { name: /Maximize/ });
   });
+
+  it('puts the title content in place of the title and says the slot is the head', () => {
+    const onTitleSlot = vi.fn();
+    render(
+      <DockPanelHead
+        title="Browser"
+        titleContent={<nav aria-label="Tabs of Harborline" />}
+        onTitleSlot={onTitleSlot}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('navigation', { name: 'Tabs of Harborline' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Browser' })).toBeNull();
+    expect(onTitleSlot).toHaveBeenLastCalledWith({ isInHead: true });
+  });
+
+  it('gives the title slot back to the title in a merged cell', () => {
+    const onTitleSlot = vi.fn();
+    render(
+      <DockTabsContext.Provider value={tabsOf()}>
+        <DockPanelHead
+          title="Browser"
+          titleContent={<nav aria-label="Tabs of Harborline" />}
+          onTitleSlot={onTitleSlot}
+          onClose={vi.fn()}
+        />
+      </DockTabsContext.Provider>,
+    );
+
+    expect(screen.queryByRole('navigation', { name: 'Tabs of Harborline' })).toBeNull();
+    expect(onTitleSlot).toHaveBeenLastCalledWith({ isInHead: false });
+  });
 });

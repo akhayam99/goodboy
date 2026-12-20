@@ -1,7 +1,6 @@
-import { X } from '@goodboy/ui/icons';
-import { Button, IconButton, Input, Tooltip, cn, tintClasses } from '@goodboy/ui';
+import { Button, Input, Tooltip, cn, tintClasses } from '@goodboy/ui';
 import type { CommandField } from '../../hooks/useCommandField';
-import { hostOf } from '../../hostOf';
+import { addressPartsOf } from '../../addressPartsOf';
 import type { BrowserPaneModel } from '../../types';
 import { BrowserFavicon } from './BrowserFavicon';
 import { BrowserMoreMenu } from './BrowserMoreMenu';
@@ -17,15 +16,15 @@ type Props = {
   readonly model: BrowserPaneModel;
   readonly field: CommandField;
   readonly isNarrow?: boolean;
-  readonly onClose?: () => void;
 };
 
-export const BrowserAddressPill = ({ model, field, isNarrow = false, onClose }: Props) => {
-  const title = model.shown === null ? '' : model.titleOf({ tab: model.shown.tab });
-  const host = hostOf({ url: model.address });
+export const BrowserAddressPill = ({ model, field, isNarrow = false }: Props) => {
+  const { host, path } = addressPartsOf({ url: model.address });
   const hasError = model.error !== null;
-  const isHostShown = title !== host && !isNarrow;
-  const name = title !== host ? `${title}, ${host}` : title;
+  const isEmpty = model.address === '';
+  const isPathShown = path !== '' && !isNarrow;
+  const title = model.shown === null ? '' : model.titleOf({ tab: model.shown.tab });
+  const name = title === '' || title === host ? host : `${title}, ${host}`;
 
   if (!field.isFieldShown) {
     return (
@@ -47,31 +46,38 @@ export const BrowserAddressPill = ({ model, field, isNarrow = false, onClose }: 
           <Button
             ref={field.pillRef}
             variant="ghost"
-            data-browser-tab="active"
-            aria-current="page"
-            aria-label={`Edit address, ${name}`}
+            aria-label={isEmpty ? 'Edit address' : `Edit address, ${name}`}
             onClick={field.edit}
             className="h-full w-full min-w-0 justify-start rounded-md px-2 text-left font-normal"
           >
             <BrowserFavicon url={model.address} isPin={model.shown?.isPin === true} />
-            <span className="min-w-0 truncate text-ui text-foreground">{title}</span>
-            {isHostShown ? (
-              <span className="min-w-0 truncate text-meta text-muted-foreground">{host}</span>
-            ) : null}
+            {isEmpty ? (
+              <span className="min-w-0 truncate text-ui text-muted-foreground">
+                Type an address or search your tabs
+              </span>
+            ) : (
+              <span className="min-w-0 truncate text-ui">
+                <span data-browser-host="" className="text-foreground">
+                  {host}
+                </span>
+                {isPathShown ? (
+                  <span data-browser-path="" className="text-muted-foreground">
+                    {path}
+                  </span>
+                ) : null}
+              </span>
+            )}
           </Button>
         </Tooltip>
-        {model.shown === null ? null : <BrowserMoreMenu model={model} />}
-        {onClose === undefined ? null : (
-          <IconButton
-            icon={X}
-            label={`Close ${title}`}
-            size="xs"
-            variant="ghost"
-            shortcut="browser.closeTab"
-            tooltipSide="top"
-            onClick={onClose}
-          />
+        {model.visit === null ? null : (
+          <span
+            data-browser-owner=""
+            className="max-w-[45%] shrink-[2] truncate rounded-full bg-fill px-2 text-meta text-muted-foreground"
+          >
+            {`from ${model.visit.ownerTitle}`}
+          </span>
         )}
+        {model.shown === null ? null : <BrowserMoreMenu model={model} />}
       </div>
     );
   }
@@ -92,6 +98,11 @@ export const BrowserAddressPill = ({ model, field, isNarrow = false, onClose }: 
         aria-controls={field.isOpen ? field.listId : undefined}
         aria-activedescendant={field.activeId ?? undefined}
         aria-autocomplete="list"
+        aria-keyshortcuts={
+          field.isListing && field.query.trim() === ''
+            ? 'ArrowLeft ArrowRight Shift+Delete'
+            : 'Shift+Delete'
+        }
         placeholder="Address, open tab, or visited page"
         spellCheck={false}
         autoCapitalize="off"

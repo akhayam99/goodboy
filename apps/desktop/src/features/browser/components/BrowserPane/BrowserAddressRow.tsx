@@ -12,6 +12,7 @@ import type { BrowserPaneModel } from '../../types';
 import { BrowserCommandPanel } from './BrowserCommandPanel';
 import { BrowserFindBar } from './BrowserFindBar';
 import { BrowserLoadLine } from './BrowserLoadLine';
+import { BrowserAddressPill } from './BrowserAddressPill';
 import { BrowserRunChip } from './BrowserRunChip';
 import { BrowserTabStrip } from './BrowserTabStrip';
 import { BrowserToolsCapsule } from './BrowserToolsCapsule';
@@ -21,11 +22,20 @@ const RELOAD_TOOLTIP = 'Reload. Shift click reloads without cache';
 type Props = {
   readonly model: BrowserPaneModel;
   readonly isAddressShortcutOn: boolean;
+  readonly isTabsInRow: boolean;
+  readonly scope: string | null;
   readonly tools?: BrowserTools;
   readonly pick?: ElementPick;
 };
 
-export const BrowserAddressRow = ({ model, isAddressShortcutOn, tools, pick }: Props) => {
+export const BrowserAddressRow = ({
+  model,
+  isAddressShortcutOn,
+  isTabsInRow,
+  scope,
+  tools,
+  pick,
+}: Props) => {
   const canStep = model.shown !== null;
   const field = useCommandField({ model });
   const find = useFindInPage({ model });
@@ -101,7 +111,8 @@ export const BrowserAddressRow = ({ model, isAddressShortcutOn, tools, pick }: P
             />
           )}
         </div>
-        <BrowserTabStrip model={model} field={field} isNarrow={isNarrow} />
+        {isTabsInRow ? <BrowserTabStrip model={model} scope={scope} placement="row" /> : null}
+        <BrowserAddressPill model={model} field={field} isNarrow={isNarrow} />
         {isNarrow || model.shown === null ? null : (
           <BrowserRunChip sessionId={model.sessionId} address={model.shown.tab.url} />
         )}

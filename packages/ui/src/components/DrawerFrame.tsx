@@ -1,4 +1,4 @@
-import { DockPanelHead } from './DockPanelHead';
+import { DockPanelHead, type TitleSlotParams } from './DockPanelHead';
 import { DrawerTitleGrip } from './DrawerTitleGrip';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DockTabsContext } from '../dockTabsContext';
@@ -32,6 +32,7 @@ export type DrawerPage = {
 export type DrawerFrameProps = {
   readonly title: string;
   readonly titleContent?: ReactNode;
+  readonly onTitleSlot?: (params: TitleSlotParams) => void;
   readonly icon?: IconGlyph;
   readonly iconClassName?: string;
   readonly count?: ReactNode;
@@ -58,6 +59,7 @@ const META_INSET_WITH_ICON_PX = HEADER_INSET_PX + ICON_SIZE.control + 8;
 export const DrawerFrame = ({
   title,
   titleContent,
+  onTitleSlot,
   icon: Icon,
   iconClassName,
   count,
@@ -179,6 +181,7 @@ export const DrawerFrame = ({
         <DockPanelHead
           title={title}
           titleContent={titleContent}
+          onTitleSlot={onTitleSlot}
           icon={Icon}
           iconClassName={iconClassName}
           count={count ?? meta}

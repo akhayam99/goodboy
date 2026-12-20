@@ -41,6 +41,10 @@ type LiftKeyParams = {
   readonly event: KeyboardEvent<HTMLElement>;
 };
 
+export type TitleSlotParams = {
+  readonly isInHead: boolean;
+};
+
 const LIFT_KEYS: ReadonlyArray<string> = ['Enter', ' '];
 
 type Props = {
@@ -52,6 +56,7 @@ type Props = {
   readonly actions?: ReactNode;
   readonly menu?: ReactNode;
   readonly page?: DrawerPage;
+  readonly onTitleSlot?: (params: TitleSlotParams) => void;
   readonly onClose: () => void;
 };
 
@@ -64,6 +69,7 @@ export const DockPanelHead = ({
   actions,
   menu,
   page,
+  onTitleSlot,
   onClose,
 }: Props) => {
   const grip = useDockGrip();
@@ -97,8 +103,13 @@ export const DockPanelHead = ({
   const claim = tabs?.claim;
   const takeFocus = tabs?.takeFocus;
   const paneKey = tabs?.paneKey;
+  const isTitleSlot = tabs === null && !row.isNarrow;
   const isClosedByTab =
     tabs?.options.find((option) => option.value === tabs.shown)?.onClose !== undefined;
+
+  useLayoutEffect(() => {
+    onTitleSlot?.({ isInHead: isTitleSlot });
+  }, [onTitleSlot, isTitleSlot]);
 
   useLayoutEffect(() => {
     if (claim === undefined || takeFocus === undefined || paneKey === undefined) {
@@ -165,12 +176,7 @@ export const DockPanelHead = ({
       )}
     >
       {tabs === null ? (
-        <div
-          className={cn(
-            'flex flex-1 items-center gap-2 pl-2',
-            titleContent != null ? 'min-w-min' : 'min-w-0',
-          )}
-        >
+        <div className="flex min-w-0 flex-1 items-center gap-2 pl-2">
           {Icon == null ? null : (
             <Icon
               size={ICON_SIZE.control}
@@ -179,7 +185,7 @@ export const DockPanelHead = ({
             />
           )}
           {titleContent != null ? (
-            <div className="flex min-w-min flex-1 items-center text-heading text-foreground">
+            <div className="flex min-w-0 flex-1 items-center text-heading text-foreground">
               {titleContent}
             </div>
           ) : (

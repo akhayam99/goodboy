@@ -3,8 +3,10 @@ import { MenuConfirmView } from './MenuConfirmView';
 import { MenuExpandedPanels, type Expanded } from './MenuExpandedPanels';
 import { MenuRadioGroup } from './MenuRadioGroup';
 import { MenuRow } from './MenuRow';
+import { confirmingEntryOf } from './confirmingEntryOf';
 import { hasSubmenu } from './hasSubmenu';
 import { menuShapeOf } from './menuShapeOf';
+import { nextTypeahead } from './nextTypeahead';
 import {
   focusFirstMenuItem,
   isMenuNavigationKey,
@@ -13,8 +15,6 @@ import {
   typeaheadMenuFocus,
 } from './menuKeys';
 import type { MenuEntry, MenuItemEntry } from './menuTypes';
-
-const TYPEAHEAD_RESET_MS = 500;
 
 type Props = {
   readonly label: string;
@@ -35,7 +35,7 @@ export const MenuList = ({ label, entries, onClose, isAutoFocus = true }: Props)
   const rowRefs = useRef(new Map<string, HTMLButtonElement>());
 
   const { items, hasRules, hasIcons } = menuShapeOf({ entries });
-  const confirming = items.find((entry) => entry.key === confirmKey) ?? null;
+  const confirming = confirmingEntryOf({ items, key: confirmKey });
   const confirm = confirming?.confirm ?? null;
   const expandedEntry = items.find((entry) => entry.key === expanded?.key) ?? null;
 
@@ -59,6 +59,11 @@ export const MenuList = ({ label, entries, onClose, isAutoFocus = true }: Props)
     readonly entry: MenuItemEntry;
     readonly choice: string | null;
   }) => {
+    if (entry.confirm != null) {
+      setExpanded(null);
+      setConfirmKey(entry.key);
+      return;
+    }
     if (entry.shouldStayOpen !== true) {
       onClose();
     }
@@ -131,13 +136,8 @@ export const MenuList = ({ label, entries, onClose, isAutoFocus = true }: Props)
     if (!isTypeaheadKey(event)) {
       return;
     }
-    const now = Date.now();
-    const query =
-      now - typeahead.current.at > TYPEAHEAD_RESET_MS
-        ? event.key
-        : `${typeahead.current.query}${event.key}`;
-    typeahead.current = { query, at: now };
-    if (typeaheadMenuFocus({ container, query })) {
+    typeahead.current = nextTypeahead({ previous: typeahead.current, key: event.key });
+    if (typeaheadMenuFocus({ container, query: typeahead.current.query })) {
       event.preventDefault();
     }
   };

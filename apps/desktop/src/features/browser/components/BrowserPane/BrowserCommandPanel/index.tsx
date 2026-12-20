@@ -1,13 +1,27 @@
 import { useEffect, useLayoutEffect, useMemo } from 'react';
-import { AnchoredLayer, Eyebrow, FLOATING_SURFACE, ScrollFade, cn } from '@goodboy/ui';
+import {
+  AnchoredLayer,
+  Eyebrow,
+  FLOATING_SURFACE,
+  ScrollFade,
+  SegmentedTabs,
+  cn,
+} from '@goodboy/ui';
 import { isSubmitChord } from '../../../../../shared/keyboard/isSubmitChord';
 import { useAppStore } from '../../../../../store';
 import type { BrowserVisit } from '../../../../../store/slices/browser-visits/types';
+import { closeCommandTab } from '../../../closeCommandTab';
 import { commandRowsOf } from '../../../commandRowsOf';
 import type { CommandField } from '../../../hooks/useCommandField';
 import { useBrowserPage } from '../../../hooks/useBrowserPage';
 import { runCommandRow } from '../../../runCommandRow';
-import type { BrowserPaneModel, CommandRow } from '../../../types';
+import { tabListRowsOf } from '../../../tabListRowsOf';
+import type {
+  BrowserPaneModel,
+  BrowserTabListScope,
+  CommandGroup,
+  CommandRow,
+} from '../../../types';
 import { BrowserCommandRow } from './BrowserCommandRow';
 
 type Props = {
@@ -19,23 +33,67 @@ type IndexParams = {
   readonly index: number;
 };
 
+type TabIdParams = {
+  readonly tabId: string;
+};
+
 type RunParams = {
   readonly row: CommandRow;
   readonly isAlternate: boolean;
 };
 
+const isElsewhere = ({ tabId }: TabIdParams): boolean =>
+  useAppStore.getState().browserElsewhereTabs[tabId] === true;
+
 const NO_VISITS: ReadonlyArray<BrowserVisit> = [];
 const NO_MATCH = 'No tab or address matches';
+const NO_TABS = 'No browser tabs yet';
+const SCOPE_OPTIONS = [
+  { value: 'session', label: 'This session' },
+  { value: 'all', label: 'All' },
+] as const satisfies ReadonlyArray<{ readonly value: BrowserTabListScope; readonly label: string }>;
+const NO_GROUPS: ReadonlyArray<CommandGroup> = [];
 
 export const BrowserCommandPanel = ({ model, field }: Props) => {
   const { sessionId } = model;
   const page = useBrowserPage({ sessionId });
   const visits = useAppStore((state) => state.browserVisits[sessionId] ?? NO_VISITS);
   const { titleOf } = model;
-  const { groups, hasNoMatch } = useMemo(
-    () => commandRowsOf({ text: field.query, groups: page.groups, visits, sessionId, titleOf }),
+  const isList = field.isListing && field.query.trim() === '';
+  const hereCount = page.groups
+    .filter((group) => group.sessionId === sessionId && !group.isPins)
+    .reduce((total, group) => total + group.tabs.length, 0);
+  const scope: BrowserTabListScope = field.scopeChoice ?? (hereCount > 1 ? 'session' : 'all');
+  const { isAsleep, isClosed } = model;
+  const typed = useMemo(
+    () =>
+      commandRowsOf({
+        text: field.query,
+        groups: page.groups,
+        visits,
+        sessionId,
+        isElsewhere,
+        titleOf,
+      }),
     [field.query, page.groups, visits, sessionId, titleOf],
   );
+  const listed = useMemo(
+    () =>
+      isList
+        ? tabListRowsOf({
+            groups: page.groups,
+            sessionId,
+            scope,
+            titleOf,
+            isAsleep,
+            isClosed,
+            isElsewhere,
+          })
+        : NO_GROUPS,
+    [isList, page.groups, sessionId, scope, titleOf, isAsleep, isClosed],
+  );
+  const groups = isList ? listed : typed.groups;
+  const hasNoMatch = isList ? false : typed.hasNoMatch;
   const rows = useMemo(
     (): ReadonlyArray<CommandRow> => groups.flatMap((group) => group.rows),
     [groups],
@@ -81,6 +139,19 @@ export const BrowserCommandPanel = ({ model, field }: Props) => {
         field.runRef.current?.({ isAlternate: true });
         return;
       }
+      if (event.key === 'Delete' && event.shiftKey) {
+        const row = rows[highlight];
+        if (row !== undefined && row.kind === 'tab' && row.canClose) {
+          event.preventDefault();
+          void closeCommandTab({ row, model });
+        }
+        return;
+      }
+      if (isList && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        event.preventDefault();
+        field.setScope({ scope: event.key === 'ArrowLeft' ? 'session' : 'all' });
+        return;
+      }
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
         return;
       }
@@ -97,7 +168,7 @@ export const BrowserCommandPanel = ({ model, field }: Props) => {
     };
   });
 
-  if (!hasNoMatch && groups.length === 0) {
+  if (!hasNoMatch && groups.length === 0 && !isList) {
     return null;
   }
 
@@ -105,9 +176,23 @@ export const BrowserCommandPanel = ({ model, field }: Props) => {
     <AnchoredLayer side="bottom" isAnchorWidth className="flex flex-col">
       <div data-dropdown-portal="" data-browser-suggestions="" className="flex min-h-0 flex-col">
         <div className={cn(FLOATING_SURFACE, 'flex min-h-0 flex-col overflow-hidden')}>
-          {hasNoMatch ? (
+          {isList ? (
+            <div
+              className="flex items-center justify-end p-1"
+              onMouseDown={(event) => event.preventDefault()}
+            >
+              <SegmentedTabs
+                options={SCOPE_OPTIONS}
+                value={scope}
+                onChange={(value) => field.setScope({ scope: value })}
+                size="xs"
+                ariaLabel="Tabs to list"
+              />
+            </div>
+          ) : null}
+          {hasNoMatch || (isList && groups.length === 0) ? (
             <p role="status" className="px-3 py-2 text-meta text-muted-foreground">
-              {NO_MATCH}
+              {isList ? NO_TABS : NO_MATCH}
             </p>
           ) : (
             <ScrollFade
@@ -135,6 +220,11 @@ export const BrowserCommandPanel = ({ model, field }: Props) => {
                             isSelected={start + index === highlight}
                             onHover={() => field.setHighlight({ index: start + index })}
                             onRun={() => run({ row, isAlternate: false })}
+                            onClose={
+                              row.kind === 'tab'
+                                ? () => void closeCommandTab({ row, model })
+                                : undefined
+                            }
                           />
                         ))}
                       </ul>
