@@ -385,6 +385,9 @@ mod acp_tests;
 mod codex_tests;
 
 #[cfg(all(test, unix))]
+mod live_probe_tests;
+
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 

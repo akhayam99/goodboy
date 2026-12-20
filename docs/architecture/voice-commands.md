@@ -351,6 +351,7 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
   `warm/createVoicePhrase.test.ts`, `warm/createWarmPool.test.ts`,
   `warm/isWarmable.test.ts`, `voiceLoop.warm.test.ts` and the `voice_warm` unit
   tests in Rust (`acp_tests.rs` drives a fake agent).
+- **Live probe.** `VOICE_WARM_LIVE=1 VOICE_WARM_LIVE_PROVIDERS=anthropic,codex,opencode cargo test --lib voice_warm::live_probe -- --ignored --nocapture` (from `apps/desktop/src-tauri`; optional `VOICE_WARM_LIVE_MODEL_<PROVIDER>` and `VOICE_WARM_LIVE_ROUNDS`, default 3) times the real adapters against the one-shot path (`voice_warm/live_probe_tests.rs`).
 
 `buildVoiceTurn` writes the round prompt. Its size does not grow with the
 thread: the topic summary, the last 6 turns, the focus refs, the screen, the
