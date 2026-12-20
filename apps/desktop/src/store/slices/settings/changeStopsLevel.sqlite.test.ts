@@ -47,9 +47,6 @@ const TARGET = { workspaceId: WORKSPACE };
 
 let useAppStore: StoryStore;
 
-const workflowAutonomy = () =>
-  useAppStore.getState().workspaceOverrides[WORKSPACE]?.workflowRules?.autonomy;
-
 const patchCount = () =>
   storySpies.tauriInvoke.mock.calls.filter(([name]) => name === 'patch_workspace_overrides').length;
 
@@ -68,7 +65,7 @@ beforeEach(async () => {
     workspaceOverrides: {
       [WORKSPACE]: {
         ...EMPTY_OVERRIDES,
-        workflowRules: { ...DEFAULT_WORKFLOW_RULES, autonomy: 1, spendLimitUsd: 12 },
+        workflowRules: { ...DEFAULT_WORKFLOW_RULES, spendLimitUsd: 12 },
       },
     },
   });
@@ -79,29 +76,28 @@ afterEach(() => {
 });
 
 describe('changeStopsLevel', () => {
-  it('starts from workflows at every step and the Lead after the plan, then writes one level', async () => {
+  it('writes one level for the workspace and nothing else', async () => {
     await useAppStore.getState().changeStopsLevel({ workspaceId: WORKSPACE, level: 4 });
 
     expect(await readAutoLevel({ db: storySqlite(), target: TARGET })).toBe(4);
-    expect(workflowAutonomy()).toBe(4);
-    expect(patchCount()).toBe(1);
+    expect(patchCount()).toBe(0);
     expect(useAppStore.getState().workspaceOverrides[WORKSPACE]?.workflowRules).toMatchObject({
       spendLimitUsd: 12,
     });
+    expect(
+      useAppStore.getState().workspaceOverrides[WORKSPACE]?.workflowRules?.autonomy,
+    ).toBeUndefined();
     const held = useAppStore.getState().workspaceValues[WORKSPACE]?.['auto.level'] ?? '';
     expect(JSON.parse(held).defaultLevel).toBe(4);
   });
 
-  it('tells the other windows to read both keys again once both are written', async () => {
+  it('tells the other windows once, after the level is written', async () => {
     await useAppStore.getState().changeStopsLevel({ workspaceId: WORKSPACE, level: 4 });
 
-    expect(announced).toEqual([
-      { kind: 'workspace', workspaceId: WORKSPACE, key: 'auto.level' },
-      { kind: 'workspace', workspaceId: WORKSPACE, key: 'overrides' },
-    ]);
+    expect(announced).toEqual([{ kind: 'workspace', workspaceId: WORKSPACE, key: 'auto.level' }]);
   });
 
-  it('puts the workflow level back and keeps the Lead level when the Lead write fails', async () => {
+  it('keeps the old level, says nothing and shows the error when the write fails', async () => {
     vi.spyOn(storySqlite(), 'execute').mockRejectedValueOnce(new Error('disk unavailable'));
 
     await expect(
@@ -109,22 +105,7 @@ describe('changeStopsLevel', () => {
     ).rejects.toThrow('disk unavailable');
 
     expect(await readAutoLevel({ db: storySqlite(), target: TARGET })).toBe(3);
-    expect(workflowAutonomy()).toBe(1);
-    expect(patchCount()).toBe(2);
-  });
-
-  it('writes nothing to the Lead when the workflow write fails', async () => {
-    stubStoryInvoke({
-      patch_workspace_overrides: () => {
-        throw new Error('database is locked');
-      },
-    });
-
-    await expect(
-      useAppStore.getState().changeStopsLevel({ workspaceId: WORKSPACE, level: 4 }),
-    ).rejects.toThrow('database is locked');
-
-    expect(await readAutoLevel({ db: storySqlite(), target: TARGET })).toBe(3);
-    expect(workflowAutonomy()).toBe(1);
+    expect(patchCount()).toBe(0);
+    expect(announced).toEqual([]);
   });
 });

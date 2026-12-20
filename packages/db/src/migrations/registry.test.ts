@@ -322,6 +322,7 @@ const SHIPPED_MIGRATION_SQL_SHA256: Readonly<Record<number, string>> = {
   263: '8a185f8a35ecbe3356f098af1d874a48bbdb643ee86d3a256ff29be7a6cd8afb',
   264: 'c090ff22af2c9f56d2ac1afbb4a4a29f58d8b69482fbaefb1d3f7eb2b3237dac',
   265: 'f473499693d69effbbbc4524bca71bcef435086d899c2843ed00b6df2c571385',
+  266: 'ccae8a2300fc8c8e528e58dc6f16efa63f66904617feae21de3f55f546dd0aa4',
 };
 
 const MIN_CONVERGENCE_SAMPLE_POINTS = 10;

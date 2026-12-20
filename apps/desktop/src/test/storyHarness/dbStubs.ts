@@ -98,6 +98,7 @@ export const storyDbStubs = () => ({
   insertWorkspace: vi.fn(async () => undefined),
   disconnectWorkspace: vi.fn(async () => undefined),
   reconnectWorkspace: vi.fn(async () => undefined),
+  setWorkspacePermissionDefault: vi.fn(async () => undefined),
   touchWorkspaceLastAccessed: vi.fn(async () => undefined),
   insertMessage: vi.fn(async () => undefined),
   insertProviderRun: vi.fn(async () => undefined),

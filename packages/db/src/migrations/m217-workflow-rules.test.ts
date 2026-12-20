@@ -29,7 +29,7 @@ describe('m217 workflow rules', () => {
     const created = await getWorkspaceOverrides(db, NORTHWIND);
 
     expect(existing?.workflowRules?.spreadByHeadroom).toBe(false);
-    expect(existing?.workflowRules?.autonomy).toBe(1);
+    expect(existing?.workflowRules?.autonomy).toBeUndefined();
     expect(created?.workflowRules).toBeNull();
     expect(DEFAULT_WORKFLOW_RULES.spreadByHeadroom).toBe(false);
   });

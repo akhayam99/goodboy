@@ -11,11 +11,10 @@ type Params = {
 };
 
 export const useOverviewRules = ({ workspaceId }: Params): ReadonlyArray<RuleRow> => {
-  const { stops } = useStopsLevel({ workspaceId });
+  const { level } = useStopsLevel({ workspaceId });
   const { rules } = useWorkflowRules({ workspaceId });
   const pullRequestFrom = usePullRequestFromSetting({ workspaceId });
   const merging = useMergeReachSetting({ workspaceId });
-  const level = stops.kind === 'same' ? stops.level : stops.lead;
   return useMemo(
     () =>
       rulesRowsOf({

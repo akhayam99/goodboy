@@ -228,7 +228,7 @@ describe('Every run', () => {
   });
 
   it('saves the level once and another window shows the same level', async () => {
-    seed({ rules: { autonomy: 1 } });
+    seed({});
     storeLeadLevel({ level: 1 });
     renderBoth();
 
@@ -238,12 +238,13 @@ describe('Every run', () => {
       expect(shownLevel({ name: 'Every run in another window' })).toBe(labelOf({ level: 3 })),
     );
     expect(shownLevel({ name: 'Every run tab' })).toBe(labelOf({ level: 3 }));
-    expect(writeCount()).toBe(1);
-    expect(savedOverrides()?.workflowRules?.autonomy).toBe(3);
+    expect(leadWrites).toHaveBeenCalledTimes(1);
+    expect(writeCount()).toBe(0);
+    expect(savedOverrides()?.workflowRules?.autonomy).toBeUndefined();
   });
 
   it('shows a level picked in another window on Every run', async () => {
-    seed({ rules: { autonomy: 1 } });
+    seed({});
     storeLeadLevel({ level: 1 });
     renderBoth();
 
@@ -269,7 +270,7 @@ describe('Every run', () => {
   });
 
   it('gives new workflow runs and the Lead the level saved on Every run', async () => {
-    seed({ rules: { autonomy: 1 } });
+    seed({});
     storeLeadLevel({ level: 1 });
     render(
       <section aria-label="Every run tab">
@@ -279,7 +280,8 @@ describe('Every run', () => {
 
     pickLevel({ name: 'Every run tab', level: 3 });
 
-    await waitFor(() => expect(savedOverrides()?.workflowRules?.autonomy).toBe(3));
+    await waitFor(() => expect(leadWrites).toHaveBeenCalledTimes(1));
+    expect(savedOverrides()?.workflowRules?.autonomy).toBeUndefined();
     expect(leadWrites).toHaveBeenCalledWith({
       workspaceId: HARBORLINE.id,
       sessionId: null,
@@ -314,7 +316,7 @@ describe('Every run', () => {
   it('keeps the level and reports why when the Lead write fails', async () => {
     const reportError = vi.fn(async () => undefined);
     useAppStore.setState({ reportError });
-    seed({ rules: { autonomy: 1 } });
+    seed({});
     storeLeadLevel({ level: 1 });
     leadWrites.mockRejectedValueOnce(new Error('database is locked'));
     renderBoth();
@@ -328,7 +330,7 @@ describe('Every run', () => {
     );
     expect(shownLevel({ name: 'Every run tab' })).toBe(labelOf({ level: 1 }));
     expect(shownLevel({ name: 'Every run in another window' })).toBe(labelOf({ level: 1 }));
-    expect(savedOverrides()?.workflowRules?.autonomy).toBe(1);
+    expect(savedOverrides()?.workflowRules?.autonomy).toBeUndefined();
   });
 
   it('opens Advanced on a searched Parallel agents row, scrolls to it and hands the row back', async () => {

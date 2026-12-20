@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
+import { ProviderLimitsBand } from '../../../../features/budget/components/ProviderLimitsBand';
+import { WorkspaceDefaultModeBand } from '../../../../features/settings/components/SettingsStudio/WorkspaceDefaultModeBand';
 import { PermissionsSettings } from '../../../../features/permissions/components/PermissionsSettings';
 import { MergeReachSection } from '../../../../features/settings/components/SettingsStudio/MergeReachSection';
 import { RepoTrustSection } from '../../../../features/settings/components/SettingsStudio/RepoTrustSection';
@@ -46,9 +48,19 @@ export const RulesSectionBody = ({ workspaceId, section }: Props): ReactNode => 
         </>
       );
     case 'permissions':
-      return <PermissionsSettings workspaceId={workspaceId} />;
+      return (
+        <>
+          <WorkspaceDefaultModeBand workspaceId={workspaceId} />
+          <PermissionsSettings workspaceId={workspaceId} />
+        </>
+      );
     case 'spending':
-      return <SpendBand workspaceId={workspaceId} />;
+      return (
+        <>
+          <SpendBand workspaceId={workspaceId} />
+          <ProviderLimitsBand workspaceId={workspaceId} />
+        </>
+      );
     case 'trust':
       return (
         <>

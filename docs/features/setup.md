@@ -165,7 +165,7 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 
 - The one group, with no heading, holds Look and alerts, Editor, terminal, git, Keyboard shortcuts, Storage and search and Backup and reset.
 - Settings is only for This Mac. Projects, About you, **Models**, Permissions, Branches and Replies and commits live on the Workspace page. An old link or a search opens them there.
-- The run defaults and the edit mode of new sessions live on the **Rules** tab, in **Initiative**. The Lead model and the weights live in **Models**.
+- The run defaults live on the **Rules** tab, in **Initiative**, and the default mode of new sessions in **Permissions**. The Lead model and the weights live in **Models**.
 - The **iPhone** page joins the list once a phone is paired. Until then Search or run finds it.
 - The **Now** pill in the top bar lists your iPhone under **This Mac**. Its row says Live, Offline or a pairing problem, and a click opens the iPhone page. A switch on that page hides the row.
 
