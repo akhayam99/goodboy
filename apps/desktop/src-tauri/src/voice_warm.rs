@@ -122,6 +122,7 @@ fn start_proc(
 ) -> Result<String, VoiceWarmError> {
     let tag = crate::aux_spawn::tag_spawn(&mut command, SpawnKind::Summary);
     crate::process_group::isolate(&mut command);
+    command.current_dir(std::path::MAIN_SEPARATOR_STR);
     let crate::live_child::Spawned {
         live,
         stdin,

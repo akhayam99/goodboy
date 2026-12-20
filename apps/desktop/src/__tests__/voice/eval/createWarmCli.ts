@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { parse } from 'node:path';
 import { claudeCliArgsOf } from './claudeCliArgsOf';
 import { warmResultOf } from './warmResultOf';
 import { warmUserLineOf } from './warmUserLineOf';
@@ -93,7 +94,9 @@ type Proc = {
 };
 
 const spawnClaude = ({ systemPrompt }: SpawnParams): WarmChild =>
-  spawn('claude', [...claudeCliArgsOf({ systemPrompt, isStreaming: true })]);
+  spawn('claude', [...claudeCliArgsOf({ systemPrompt, isStreaming: true })], {
+    cwd: parse(process.cwd()).root,
+  });
 
 export const createWarmCli = ({ spawnChild = spawnClaude }: Deps = {}): WarmCli => {
   const procs = new Map<string, Proc>();
