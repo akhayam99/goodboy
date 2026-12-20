@@ -31,7 +31,7 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       openers.openShortcutHelp();
       return;
     case 'workflows':
-      openers.openWorkflows();
+      openWorkspacePage({ section: 'workflows' });
       return;
     case 'inbox':
       openers.openInbox();
@@ -78,7 +78,7 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       openers.openPalette();
       return;
     case 'stack':
-      openers.openWorkflows();
+      openWorkspacePage({ section: 'workflows' });
       window.setTimeout(() => openers.openShortcutHelp(), 50);
       return;
     default:

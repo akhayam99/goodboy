@@ -50,7 +50,6 @@ export type ColumnActions = {
   readonly openBoard: () => void;
   readonly openInbox: () => void;
   readonly openChat: () => void;
-  readonly openWorkflows: () => void;
   readonly openNewChat: () => void;
   readonly openCalendar: () => void;
   readonly openWorkspacePage: () => void;

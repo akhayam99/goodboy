@@ -7,7 +7,6 @@ export const SCENE_COLUMN_ACTIONS: ColumnActions = {
   openBoard: noop,
   openInbox: noop,
   openChat: noop,
-  openWorkflows: noop,
   openNewChat: noop,
   openConnections: noop,
   openCalendar: noop,

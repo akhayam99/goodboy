@@ -60,7 +60,6 @@ const actionsOf = (): ColumnActions => ({
   openBoard: vi.fn(),
   openInbox: vi.fn(),
   openChat: vi.fn(),
-  openWorkflows: vi.fn(),
   openNewChat: vi.fn(),
   openConnections: vi.fn(),
   openCalendar: vi.fn(),
@@ -241,7 +240,6 @@ describe('the sidebar', () => {
     fireEvent.click(screen.getByTestId('workspace-door-impact'));
 
     expect(actions.openHome).toHaveBeenCalledOnce();
-    expect(actions.openWorkflows).not.toHaveBeenCalled();
     expect(actions.openImpact).toHaveBeenCalledOnce();
   });
 

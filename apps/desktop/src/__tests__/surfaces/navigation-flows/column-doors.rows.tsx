@@ -23,7 +23,7 @@ import {
 
 let clipboardWrites: Array<string> = [];
 
-const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'workflows', 'impact'];
+const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'impact'];
 
 const workspaceDoorIn = (id: string): HTMLElement => {
   const existing = screen.queryByTestId(`workspace-door-${id}`);
@@ -199,13 +199,6 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       () => heading(/^Tasks$/),
       async () => expect(doorIn('inbox').getAttribute('aria-current')).toBe('page'),
     ),
-  },
-  {
-    name: 'column: workflow library',
-    covers: ['openWorkflows', 'studio:workflow'],
-    door: 'visible',
-    open: () => click(doorIn('workflows')),
-    lands: workspaceTab('Workflows'),
   },
   {
     name: 'right rail: Terminal docks beside the place and its button is pressed',
@@ -511,14 +504,24 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: () => heading('Notifications'),
   },
   {
-    name: 'workspace switcher: workspace settings',
+    name: 'workspace switcher: Open Workspace',
     covers: ['studio:workspace'],
     door: 'visible',
     open: async () => {
       await clickButton(/^Switch workspace/);
-      await clickButton(/^Workspace settings/);
+      await clickButton(/^Open Workspace/);
     },
-    lands: () => visible('textbox', 'Workspace name'),
+    lands: workspaceTab('Overview'),
+  },
+  {
+    name: 'workspace switcher: Manage folders',
+    covers: ['studio:workspace'],
+    door: 'visible',
+    open: async () => {
+      await clickButton(/^Switch workspace/);
+      await clickButton(/^Manage folders/);
+    },
+    lands: workspaceTab('Projects'),
   },
   {
     name: 'workspace switcher: New workspace',
