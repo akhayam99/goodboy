@@ -288,11 +288,11 @@ and falls back to `runAuxOneShot`. The provider is always the one the user's
 order picks for `voice_coordinator`; speed never changes it. Each provider
 carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 
-| transport       | providers                                                                                        | adapter                     |
-| --------------- | ------------------------------------------------------------------------------------------------ | --------------------------- |
-| `streamJson`    | anthropic                                                                                        | `voice_warm/stream_json.rs` |
-| `acp`           | cursor, copilot, opencode, openrouter, moonshot                                                  | `voice_warm/acp.rs`         |
-| none (one-shot) | gemini (`agy` ACP not verified), custom and acp (the start carries no endpoint or agent command) |                             |
+| transport       | providers                                                                                                                                                                        | adapter                     |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `streamJson`    | anthropic                                                                                                                                                                        | `voice_warm/stream_json.rs` |
+| `acp`           | cursor, copilot, opencode, openrouter, moonshot                                                                                                                                  | `voice_warm/acp.rs`         |
+| none (one-shot) | codex (no adapter yet: no field removes its tools, only the read-only sandbox), gemini (`agy` ACP not verified), custom and acp (the start carries no endpoint or agent command) |                             |
 
 - **One warm process per phrase.** Rust (`voice_warm.rs`) owns the child and a
   `WarmAdapter` per transport: `open` (handshake), `ask` (one message, one
