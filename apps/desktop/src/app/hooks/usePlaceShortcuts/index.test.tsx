@@ -68,8 +68,8 @@ describe('the place chords', () => {
 
     pressShortcut({ id: 'place.6' });
     expect(useAppStore.getState().appStudio).toMatchObject({
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'workflows' },
+      kind: 'workspace',
+      tab: 'workflows',
     });
 
     pressShortcut({ id: 'place.7' });

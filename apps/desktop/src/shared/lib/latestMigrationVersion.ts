@@ -1,1 +1,1 @@
-export const LATEST_MIGRATION_VERSION = 264;
+export const LATEST_MIGRATION_VERSION = 266;

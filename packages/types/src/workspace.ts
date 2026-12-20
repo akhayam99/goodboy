@@ -61,10 +61,18 @@ export type Project = Readonly<{
   goodboyIgnoreCheckedAt?: IsoDateTime;
 }>;
 
+export const WORKSPACE_AUDIENCES = ['client', 'team', 'personal'] as const;
+
+export type WorkspaceAudience = (typeof WORKSPACE_AUDIENCES)[number];
+
+export const WORKSPACE_DESCRIPTION_MAX_LENGTH = 80;
+
 export type Workspace = Readonly<{
   id: WorkspaceId;
   name: string;
   slug: string;
+  description?: string;
+  audience?: WorkspaceAudience;
   profile?: WorkspaceProfile;
   overrides: OverrideSettings;
   defaultPermissionMode?: ClaudePermissionMode;

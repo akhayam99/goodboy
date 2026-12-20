@@ -14,7 +14,6 @@ const SETTINGS_RAIL_FOLDED_BY_DEFAULT_BELOW = 1200;
 type Props = {
   readonly pageKey: string | null;
   readonly groups: ReadonlyArray<SettingsGroup>;
-  readonly workspaceName: string | null;
   readonly onScopeChange: (params: SettingsScopeChange) => void;
   readonly placement: StudioRailPlacement;
   readonly detail: ReactNode;
@@ -23,7 +22,6 @@ type Props = {
 export const SettingsScopesLayout = ({
   pageKey,
   groups,
-  workspaceName,
   onScopeChange,
   placement,
   detail,
@@ -43,12 +41,7 @@ export const SettingsScopesLayout = ({
         onCollapsedChange={fold.setFolded}
         rail={
           <ScrollFade className="min-h-0 flex-1" fadeFrom="background">
-            <SettingsRail
-              pageKey={pageKey}
-              groups={groups}
-              workspaceName={workspaceName}
-              onSelect={onScopeChange}
-            />
+            <SettingsRail pageKey={pageKey} groups={groups} onSelect={onScopeChange} />
           </ScrollFade>
         }
         detail={detail}

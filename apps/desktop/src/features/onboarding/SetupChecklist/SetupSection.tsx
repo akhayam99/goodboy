@@ -5,7 +5,7 @@ import { ChecklistBody } from './ChecklistBody';
 import { CompletedBody } from './CompletedBody';
 import { DoneLine } from './DoneLine';
 import { StepRow } from './StepRow';
-import { openSettings } from '../../settings/openSettings';
+import { openWorkspacePage } from '../../workspace/openWorkspacePage';
 
 type Props = {
   readonly progress: OnboardingProgress;
@@ -17,7 +17,7 @@ type LeaveParams = {
   readonly action: () => void;
 };
 
-const openProfile = () => openSettings({ scope: 'workspace', section: 'profile' });
+const openProfile = () => openWorkspacePage({ section: 'profile' });
 
 export const SetupSection = ({ progress, isMainWindow, onLeave }: Props) => {
   const { setup } = progress;

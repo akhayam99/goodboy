@@ -14,25 +14,26 @@ started, even after a restart. The workspace rules are one JSON column,
 elsewhere (palette, chat, suggestions) copy the rules with the autonomy their
 caller asked for.
 
-## The Every run tab
+## The rules for every run
 
-The rules are the **Run defaults** tab of the page **Lead and workflows** in
-Settings (`EveryRun`, opened by `setWorkflowStudioView('every')`). Settings has
-no Runs page: every link to the run defaults (`openRunDefaults`, a search hit,
-the section id `general` or `workflow_orchestrator`) passes `isRunDefaultsFocus`
-in `settingRows.ts`, sets the tab and lands on the page. `⌘K` finds the page by its earlier names too (Runs, Run defaults, Rules,
-Workflow rules, Start as; `WORKFLOWS_SEARCH_ALIASES` in `workspacePages.ts`). The
-all-pages Restore
-defaults and Copy from in the workspace settings menu still carry the run
-defaults and list them as Every run.
+The rules live in the **Rules** tab of the Workspace page, one section per
+group (**Initiative**, **Spending**, **Guidance**, **About you**). Settings has no
+Runs page: every link to the run defaults (`openRunDefaults`, a search hit, the
+section id `general` or `workflow_orchestrator`) opens Rules, Initiative on the
+Workspace page (`workspaceAddressOf`), with the searched row in view
+(`SettingRowFocusContext`). `⌘K` finds that section by its earlier names too (Runs, Run
+defaults, Rules, Workflow rules, Start as, Every run; `WORKSPACE_SEARCH_PLACES`).
+Lead and workflows finds the **Workflows** tab. The all-pages Restore defaults
+and Copy from on the Rules tab still carry the run defaults and list them as
+Every run.
 
-The tab has one row per setting (`FieldRow`). `WorkflowRulesPanel` owns
-**Initiative**, **Spending** and **Guidance**; `EveryRun` passes in
-**Older plan runs** (`OlderPlanRunsBand`, only while
-`useHasPlanRuns`) and, last and closed, **Advanced** with **Parallel agents**
-(`RunsAdvancedBand`). Advanced says **Parallel agents on** beside its title
-while the switch is on. A failed save keeps the old value and shows the error
-under its row.
+Each section is a band (`RulesSectionBody`): `LevelBand`, `SpendBand` and
+`GuidanceBand` from `WorkflowRulesPanel/`, and last and closed **Advanced** with
+**Parallel agents** (`RunsAdvancedBand`). **Older plan runs**
+(`OlderPlanRunsBand`, only while `useHasPlanRuns`) sits at the bottom of the
+Models tab. Advanced says **Parallel agents on** beside its title while the
+switch is on. A failed save keeps the old value and shows the error under its
+row.
 
 ### Initiative
 
@@ -40,15 +41,16 @@ under its row.
 initiative ([auto/permissions.md](../auto/permissions.md)), one level for
 workflows and the Lead. The menu also holds the upgrade note.
 
-1. A pick runs `changeStopsLevel`. It writes `WorkflowRules.autonomy`, then the
-   workspace `auto.level` for the named workspace.
-2. If the second write fails, it puts the first back and reports the error.
-3. The chip keeps the old level until both writes land. A second pick waits for
+1. A pick runs `changeStopsLevel`. It is one write of the workspace
+   `auto.level` for the named workspace, through `changeAutoLevel`.
+2. If the write fails, nothing changes and the error shows.
+3. The chip keeps the old level until the write lands. A second pick waits for
    the first.
 
-`stopsLevelOf` reads both keys, an unsaved key as its own default (workflows 1,
-Lead 3). When they differ, the row names both, and nothing is written until you
-pick. Both keys reach other windows on the
+`useStopsLevel` reads that one key, an unsaved key as the Lead default (3).
+Workflows and the Lead read the same value. A run keeps the copy of its rules
+it started with. m266 removed the old `WorkflowRules.autonomy` copy from the
+workspace and kept the Lead's value. The key reaches other windows on the
 data-changed bus (`announceWorkspaceChange`, `listenSettingChanges`).
 `auto.permissions` is not touched.
 

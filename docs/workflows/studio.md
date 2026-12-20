@@ -4,8 +4,9 @@
 > imported, restored, edited or titled, or when a preset run starts. **Not
 > for** the Every run tab ([rules.md](rules.md)) or the pages of a run.
 
-The Workflows studio keeps the workflows of a workspace. Its tabs are
-**Workflows**, **Every run** and **Saved steps** (`StudioHomeTabs`).
+The Workflows studio keeps the workflows of a workspace. It is the **Workflows**
+tab of the Workspace page (`WorkflowsTab`). The list sits above a **Saved steps**
+band, and **Open saved steps** opens them as a page of the tab.
 
 ## The list
 

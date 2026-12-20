@@ -25,14 +25,12 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
       'features/meetings/components/MeetingPage.tsx',
     ],
   },
+  { page: 'workspace', files: ['app/components/WorkspacePage/index.tsx'] },
   { page: 'chat', files: ['features/workspace-chat/components/ChatRoom/ChatHeader.tsx'] },
   { page: 'workflows', files: ['features/workflows/components/WorkflowsPanel/index.tsx'] },
   {
     page: 'settings',
-    files: [
-      'features/settings/components/SettingsStudio/AppScopePanel.tsx',
-      'features/settings/components/SettingsStudio/WorkspaceScopePanel.tsx',
-    ],
+    files: ['features/settings/components/SettingsStudio/AppScopePanel.tsx'],
   },
   {
     page: 'connections',
@@ -119,6 +117,7 @@ const PAGE_KIND_MEASURE: Readonly<Record<string, PageColumnWidth>> = {
   voice: 'column',
   yourList: 'column',
   calendarMeeting: 'column',
+  workspace: 'column',
   connections: 'column',
   notifications: 'column',
   guide: 'column',
@@ -171,6 +170,7 @@ const SKELETON_BODY_OF: Readonly<Record<keyof typeof STUDIO_META, string>> = {
   connections: 'cards',
   calendar: 'rows',
   voice: 'rows',
+  workspace: 'rows',
   yourList: 'rows',
   calendarMeeting: 'rows',
 };

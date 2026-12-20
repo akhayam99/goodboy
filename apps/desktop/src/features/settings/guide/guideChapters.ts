@@ -5,6 +5,7 @@ import { WORK_CHAPTERS } from './workChapters';
 import type { RailPlaceId } from '../../../shared/navigation/destinations';
 import { NAMES } from '../../../shared/utils/names';
 import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../shared/keyboard/registry';
+import { workspaceStudioOf } from '../../workspace/workspaceStudioOf';
 
 export type GuideGroup = 'start' | 'places' | 'daily' | 'housekeeping' | 'reference';
 
@@ -81,7 +82,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         label: `Open ${NAMES.projects}`,
         target: {
           kind: 'studio',
-          studio: { kind: 'settings', focus: { scope: 'workspace', section: 'projects' } },
+          studio: workspaceStudioOf({ section: 'projects' }),
         },
       },
       { label: NAMES.newWorkspace, target: { kind: 'studio', studio: { kind: 'addWorkspace' } } },
@@ -95,7 +96,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Code or Documents',
-        desc: 'Picking a folder asks what it is for. Change it later in Settings, Projects.',
+        desc: `Picking a folder asks what it is for. Change it later in ${NAMES.workspacePage}, ${NAMES.projects}.`,
       },
       {
         term: 'One writer at a time',
@@ -123,7 +124,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         label: `Open ${NAMES.projects}`,
         target: {
           kind: 'studio',
-          studio: { kind: 'settings', focus: { scope: 'workspace', section: 'projects' } },
+          studio: workspaceStudioOf({ section: 'projects' }),
         },
       },
       { label: NAMES.newWorkspace, target: { kind: 'studio', studio: { kind: 'addWorkspace' } } },
@@ -170,7 +171,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Places rail',
-        desc: 'The workspace mark, New session, then three groups: Home, Board, Tasks, Chat, Calendar and Voice; Workflows and Impact; Accounts, Settings and Help. An amber number on Board says sessions need you; a dot on the tools at the right edge says when a pinned port is down.',
+        desc: 'The workspace mark, New session, then three groups: Home, Board, Tasks, Chat, Calendar, Workspace and Voice; Workflows and Impact; Accounts, Settings and Help. An amber number on Board says sessions need you; a dot on the tools at the right edge says when a pinned port is down.',
       },
       {
         term: 'Sessions',
@@ -305,7 +306,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         label: `Open ${NAMES.repliesAndCommits}`,
         target: {
           kind: 'studio',
-          studio: { kind: 'settings', focus: { scope: 'workspace', section: 'review-replies' } },
+          studio: workspaceStudioOf({ section: 'review-replies' }),
         },
       },
     ],
@@ -350,7 +351,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         label: `Open ${NAMES.branches}`,
         target: {
           kind: 'studio',
-          studio: { kind: 'settings', focus: { scope: 'workspace', section: 'branches' } },
+          studio: workspaceStudioOf({ section: 'branches' }),
         },
       },
     ],

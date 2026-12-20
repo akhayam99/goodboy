@@ -1,5 +1,5 @@
 import { openRunDefaults } from '../settings/openRunDefaults';
-import { openSettings } from '../settings/openSettings';
+import { openWorkspacePage } from '../workspace/openWorkspacePage';
 export const PERMISSIONS_SECTION_ID = 'permissions';
 
 type Params = {
@@ -11,5 +11,5 @@ export const openPermissionSettings = ({ part = 'default' }: Params = {}) => {
     openRunDefaults();
     return;
   }
-  openSettings({ scope: 'workspace', section: PERMISSIONS_SECTION_ID });
+  openWorkspacePage({ section: PERMISSIONS_SECTION_ID });
 };

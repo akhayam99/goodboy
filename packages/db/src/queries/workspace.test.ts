@@ -9,7 +9,7 @@ import {
   listDisconnectedWorkspaces,
   listWorkspaces,
   reconnectWorkspace,
-  renameWorkspace,
+  setWorkspaceDetails,
   setWorkspacePermissionDefault,
   touchWorkspaceLastAccessed,
   upsertWorkspaceProfile,
@@ -108,6 +108,25 @@ describe('workspace queries', () => {
     ]);
   });
 
+  it('saves what a workspace is and who it is for, and reads them back', async () => {
+    const db = await makeDb();
+    const workspace = makeWorkspace({});
+    await insertWorkspace({ db, workspace });
+    expect((await getWorkspaceById({ db, id: workspace.id }))?.audience).toBeUndefined();
+
+    await setWorkspaceDetails({
+      db,
+      id: workspace.id,
+      name: 'Harborline',
+      description: 'Payments platform: ledger, public API and merchant notices',
+      audience: 'client',
+    });
+
+    const stored = await getWorkspaceById({ db, id: workspace.id });
+    expect(stored?.description).toBe('Payments platform: ledger, public API and merchant notices');
+    expect(stored?.audience).toBe('client');
+  });
+
   it('updates container identity and presence timestamps', async () => {
     vi.useFakeTimers();
     const db = await makeDb();
@@ -115,7 +134,13 @@ describe('workspace queries', () => {
     await insertWorkspace({ db, workspace });
 
     vi.setSystemTime(new Date('2026-08-22T12:00:00Z'));
-    await renameWorkspace({ db, id: workspace.id, name: 'Goodboy' });
+    await setWorkspaceDetails({
+      db,
+      id: workspace.id,
+      name: 'Goodboy',
+      description: null,
+      audience: null,
+    });
     await touchWorkspaceLastAccessed({ db, id: workspace.id });
     await disconnectWorkspace({
       db,

@@ -3,10 +3,10 @@ import { PROVIDER_IDS, type ProviderId, type RoleModelPreferences } from '@goodb
 import { useAppStore } from '../../../../../store';
 import { SETTING_HIDDEN_MODELS } from '../../../../../features/settings/settings';
 import { ConnectionsFrame } from './ConnectionsFrame';
-import { SettingsFrame } from './SettingsFrame';
 import { sceneParam } from './sceneParams';
 import { seedPolicyScene } from '../providerPolicySeed';
 import { SETTINGS_WORKSPACE_ID } from './settingsSeed';
+import { WorkspaceSectionScene } from '../surfaces/workspace-page/WorkspaceSectionScene';
 
 type ProviderParams = {
   readonly value: string | null;
@@ -107,7 +107,7 @@ const seedScene = () => {
 
 export const SettingsProvidersScene = () =>
   PROVIDER === undefined ? (
-    <SettingsFrame focus={{ scope: 'workspace', section: 'models' }} seed={seedScene} />
+    <WorkspaceSectionScene section="models" seed={seedScene} />
   ) : (
     <ConnectionsFrame focus={{ kind: 'provider', provider: PROVIDER }} seed={seedScene} />
   );

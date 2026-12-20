@@ -27,11 +27,10 @@ import { workspaceMarkOf } from './workspaceMarkOf';
 
 type Props = {
   readonly onOpenHome: () => void;
-  readonly onOpenWorkflows: () => void;
   readonly onOpenImpact: () => void;
 };
 
-export const WorkspaceIdentityRow = ({ onOpenHome, onOpenWorkflows, onOpenImpact }: Props) => {
+export const WorkspaceIdentityRow = ({ onOpenHome, onOpenImpact }: Props) => {
   const currentWorkspace = useCurrentWorkspace();
   const subtitle = useAppStore((state) =>
     folderCountLabel({ projects: state.projects, workspaceId: currentWorkspace?.id ?? null }),
@@ -91,7 +90,6 @@ export const WorkspaceIdentityRow = ({ onOpenHome, onOpenWorkflows, onOpenImpact
             <>
               <WorkspaceDoorRows
                 onOpenHome={onOpenHome}
-                onOpenWorkflows={onOpenWorkflows}
                 onOpenImpact={onOpenImpact}
                 onClose={dropdown.close}
               />

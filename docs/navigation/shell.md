@@ -473,8 +473,8 @@ Auto is described in [auto.md](../auto.md); this is where it sits.
 - **Impact** is a quiet place of the reference group (`group: 'reference'`)
   opened from the workspace menu, ⌃7, the palette and the **Spend**
   card on Home. It opens its Overview tab; Spend opens from the spend figure and
-  from Impact. **Workflows** is no door: it is the Settings page **Lead and
-  workflows** (`WORKFLOWS_PAGE_SECTION`), reached by ⌃6, the workspace menu, the
+  from Impact. **Workflows** is no door: it is the **Workflows** tab of the
+  Workspace page (`WORKFLOWS_TAB_PLACE`), reached by ⌃6, the workspace menu, the
   palette and the **Workflow** chip of the new session field.
 - **The Providers menu** is not a door: it changes things in place
   (`app/components/ProvidersMenu`). It lists the same `ProviderPolicyList` as the

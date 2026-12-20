@@ -68,7 +68,7 @@ only after you trust it. `repo_trust.rs` reads these files in the working folder
   `-c core.sshCommand=ssh` and `-c core.hooksPath=/dev/null` to a call whose
   folder ships config that is not trusted, so a pinned ssh key of a trusted
   repository keeps working ([git.md](../architecture/git.md#launching-git))
-- **The user sees it** in Settings, Permissions, Repository agent config, and as
+- **The user sees it** in Workspace, Rules, Repository agent config, and as
   a note at the start of a turn whose config was held back
 
 ## Cursor CLI

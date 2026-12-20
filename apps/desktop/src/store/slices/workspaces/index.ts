@@ -7,7 +7,7 @@ import { loadDisconnectedWorkspaces } from './loadDisconnectedWorkspaces';
 import { mergeWorkspaces } from './mergeWorkspaces';
 import { reconnectMovedProject } from './reconnectMovedProject';
 import { reconnectWorkspaceById } from './reconnectWorkspaceById';
-import { renameWorkspace } from './renameWorkspace';
+import { updateWorkspaceDetails } from './updateWorkspaceDetails';
 import { reloadWorkspace } from './reloadWorkspace';
 import { retryWorkspaceFacts } from './retryWorkspaceFacts';
 import { setCurrentWorkspace } from './setCurrentWorkspace';
@@ -32,7 +32,7 @@ export const createWorkspacesSlice = ({ set, get, initialState }: WorkspacesDeps
     reconnectMovedProject: reconnectMovedProject(set, get),
     reconnectWorkspaceById: reconnectWorkspaceById(set, get),
     mergeWorkspaces: mergeWorkspaces(set, get),
-    renameWorkspace: renameWorkspace(set, get),
+    updateWorkspaceDetails: updateWorkspaceDetails({ set, get }),
     updateWorkspaceProfile: updateWorkspaceProfile(set, get),
     reloadWorkspace: reloadWorkspace({ set, get }),
     retryWorkspaceFacts: retryWorkspaceFacts({ set, get }),

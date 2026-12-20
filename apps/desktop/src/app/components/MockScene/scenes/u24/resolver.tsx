@@ -5,6 +5,7 @@ import { useAppStore } from '../../../../../store';
 import { AppFrame } from '../audit/AppFrame';
 import { seedFrame } from '../audit/frameSeed';
 import { installSettingsInvokeMocks } from '../audit/installSettingsInvokeMocks';
+import { workspaceStudioOf } from '../../../../../features/workspace/workspaceStudioOf';
 
 const OPEN_DELAY_MS = 30;
 
@@ -159,15 +160,14 @@ const ModelsOverApp = ({ policy, openRole, scrollTo, page }: Props) => {
           loadPhaseTemplates: async () => undefined,
           loadStepLibrary: async () => undefined,
         });
-        useAppStore.getState().setWorkflowStudioView('every');
         useAppStore.getState().navigate({
-          studio: { kind: 'settings', focus: { scope: 'workspace', section: 'workflows' } },
+          studio: { kind: 'workspace', tab: 'rules', section: 'initiative' },
           mode: 'replace',
         });
         return;
       }
       useAppStore.getState().navigate({
-        studio: { kind: 'settings', focus: { scope: 'workspace', section: 'models' } },
+        studio: workspaceStudioOf({ section: 'models' }),
       });
     }, OPEN_DELAY_MS);
     return () => window.clearTimeout(id);

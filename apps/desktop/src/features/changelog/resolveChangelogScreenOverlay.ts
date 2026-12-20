@@ -1,6 +1,7 @@
-import { WORKFLOWS_PAGE_SECTION } from '../settings/workflowsPage';
+import { WORKFLOWS_TAB_PLACE } from '../workflows/workflowsPlace';
 import type { StudioPlace } from '../../store/slices/navigation/studio';
 import type { ChangelogScreen } from './changelogScreens';
+import { workspaceStudioOf } from '../workspace/workspaceStudioOf';
 
 export type ResolveChangelogScreenOverlayParams = {
   readonly screen: ChangelogScreen;
@@ -10,10 +11,7 @@ export const resolveChangelogScreenOverlay = ({
   screen,
 }: ResolveChangelogScreenOverlayParams): StudioPlace => {
   if (screen === 'workflows' || screen === 'workflows/steps') {
-    return {
-      kind: 'settings',
-      focus: { scope: 'workspace', section: WORKFLOWS_PAGE_SECTION },
-    };
+    return WORKFLOWS_TAB_PLACE;
   }
   if (screen === 'inbox') {
     return { kind: 'inbox', focus: null };
@@ -34,10 +32,10 @@ export const resolveChangelogScreenOverlay = ({
     return { kind: 'connections', focus: null };
   }
   if (screen === 'settings/workspace/projects') {
-    return { kind: 'settings', focus: { scope: 'workspace', section: 'projects' } };
+    return workspaceStudioOf({ section: 'projects' });
   }
   if (screen === 'settings/workspace/review-replies') {
-    return { kind: 'settings', focus: { scope: 'workspace', section: 'review-replies' } };
+    return workspaceStudioOf({ section: 'review-replies' });
   }
   const exhaustive: never = screen;
   throw new Error(`unhandled changelog screen: ${String(exhaustive)}`);

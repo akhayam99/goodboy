@@ -315,7 +315,7 @@ describe('the palette Go to rows', () => {
 
     const places = result.current
       .filter((entry) => entry.kind === 'goto' && entry.key.startsWith('goto:'))
-      .slice(0, 7)
+      .slice(0, 8)
       .map((entry) => [entry.label, entry.shortcut]);
 
     expect(places).toEqual([
@@ -324,6 +324,7 @@ describe('the palette Go to rows', () => {
       ['Tasks', 'place.3'],
       ['Chat', 'place.4'],
       ['Calendar', 'place.5'],
+      ['Workspace', undefined],
       ['Voice control', undefined],
       ['Workflows', 'place.6'],
     ]);

@@ -13,6 +13,8 @@ const WORKSPACE_COLUMNS_THAT_ARE_NOT_OVERRIDES: ReadonlyArray<string> = [
   'disconnected_at',
   'last_accessed_at',
   'default_permission_mode',
+  'description',
+  'audience',
 ];
 
 type TableColumn = {

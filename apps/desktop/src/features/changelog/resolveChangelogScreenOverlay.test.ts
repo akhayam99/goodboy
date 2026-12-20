@@ -12,10 +12,11 @@ describe('resolveChangelogScreenOverlay', () => {
       });
   });
 
-  it('opens settings on the workspace scope with the review-replies section', () => {
+  it('opens the Workspace page on Rules, Replies and commits, for the old review-replies screen', () => {
     expect(resolveChangelogScreenOverlay({ screen: 'settings/workspace/review-replies' })).toEqual({
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'review-replies' },
+      kind: 'workspace',
+      tab: 'rules',
+      section: 'replies-and-commits',
     });
   });
 
@@ -30,10 +31,11 @@ describe('resolveChangelogScreenOverlay', () => {
     });
   });
 
-  it('opens Lead and workflows for both workflow screens', () => {
+  it('opens the Workflows tab for both workflow screens', () => {
     const place = {
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'workflows' },
+      kind: 'workspace',
+      tab: 'workflows',
+      section: null,
     };
 
     expect(resolveChangelogScreenOverlay({ screen: 'workflows' })).toEqual(place);

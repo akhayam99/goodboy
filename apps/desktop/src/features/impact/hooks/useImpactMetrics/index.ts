@@ -53,6 +53,7 @@ export type ImpactMetrics = {
 type Params = {
   readonly workspaceId: WorkspaceId;
   readonly windowId: ImpactWindowId;
+  readonly isCountsOnly?: boolean;
 };
 
 type LoadQueryParams<T> = {
@@ -80,7 +81,11 @@ const EMPTY_LOADING = {
 
 const EMPTY_RESULT = { data: null, error: null };
 
-export const useImpactMetrics = ({ workspaceId, windowId }: Params): ImpactMetrics => {
+export const useImpactMetrics = ({
+  workspaceId,
+  windowId,
+  isCountsOnly = false,
+}: Params): ImpactMetrics => {
   const generation = useRef(0);
   const pullRequestRead = useRef(0);
   const [overview, setOverview] = useState<QueryResult<ImpactOverview>>(EMPTY_RESULT);
@@ -149,7 +154,10 @@ export const useImpactMetrics = ({ workspaceId, windowId }: Params): ImpactMetri
           activeGeneration,
         });
       }
-      if (scope === 'shipped') {
+      if (scope === 'shipped' && isCountsOnly) {
+        await loadPullRequests({ activeGeneration });
+      }
+      if (scope === 'shipped' && !isCountsOnly) {
         await Promise.all([
           loadPullRequests({ activeGeneration }),
           loadQuery({
@@ -197,7 +205,7 @@ export const useImpactMetrics = ({ workspaceId, windowId }: Params): ImpactMetri
       }
       setLoading((current) => ({ ...current, [scope]: false }));
     },
-    [loadPullRequests, loadQuery, params],
+    [isCountsOnly, loadPullRequests, loadQuery, params],
   );
 
   useEffect(() => {
@@ -212,15 +220,14 @@ export const useImpactMetrics = ({ workspaceId, windowId }: Params): ImpactMetri
     setFlowHealth(EMPTY_RESULT);
     setCacheEfficiency(EMPTY_RESULT);
     setNudges(EMPTY_RESULT);
-    void Promise.all(
-      (
-        ['overview', 'shipped', 'flow', 'efficiency'] satisfies ReadonlyArray<ImpactMetricGroup>
-      ).map((scope) => loadScope({ scope, activeGeneration })),
-    );
+    const scopes: ReadonlyArray<ImpactMetricGroup> = isCountsOnly
+      ? ['overview', 'shipped']
+      : ['overview', 'shipped', 'flow', 'efficiency'];
+    void Promise.all(scopes.map((scope) => loadScope({ scope, activeGeneration })));
     return () => {
       generation.current += 1;
     };
-  }, [loadScope]);
+  }, [isCountsOnly, loadScope]);
 
   const retry = useCallback(
     (scope: ImpactMetricGroup) => {
@@ -240,6 +247,9 @@ export const useImpactMetrics = ({ workspaceId, windowId }: Params): ImpactMetri
   reloadRef.current = reloadPullRequests;
 
   useEffect(() => {
+    if (isCountsOnly) {
+      return undefined;
+    }
     let isActive = true;
     void Promise.allSettled([
       sweepRequests({ shouldSkipUnknownRequest: true, shouldAwaitInFlight: true }),
@@ -252,7 +262,7 @@ export const useImpactMetrics = ({ workspaceId, windowId }: Params): ImpactMetri
     return () => {
       isActive = false;
     };
-  }, [isGithubAvailable, refreshDormantPullRequests, sweepRequests, workspaceId]);
+  }, [isCountsOnly, isGithubAvailable, refreshDormantPullRequests, sweepRequests, workspaceId]);
 
   return {
     overview,

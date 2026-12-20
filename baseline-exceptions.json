@@ -614,5 +614,12 @@
     "count": 2,
     "reason": "0.61.0 adds the voice control names",
     "release": "0.61.0"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 3,
+    "reason": "0.64.0 adds the Workspace page and its Rules tab, takes Rules back from the former names of Runs, and renames three band titles: Each new run, Pull requests and merging, How agents answer you",
+    "release": "0.64.0"
   }
 ]

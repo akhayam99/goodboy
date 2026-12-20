@@ -1,7 +1,6 @@
-import { NAMES } from '../../shared/utils/names';
+import { rulesSectionEntryOf } from '../workspace/rulesSection';
+import { WORKSPACE_TABS } from '../workspace/workspaceTab';
 import { APP_SECTIONS, appSectionOf } from './pages/appSections';
-import { workspacePageEntry, workspacePageOf } from './pages/workspacePages';
-import { isModelsPage } from './isModelsPage';
 import type { SettingRow } from './settingRows';
 
 type Params = {
@@ -9,15 +8,15 @@ type Params = {
 };
 
 const pageLabelOf = ({ row }: Params): string => {
-  const { scope, section } = row.page;
-  if (scope === 'app') {
-    const id = appSectionOf({ section });
+  const { page } = row;
+  if (page.scope === 'app') {
+    const id = appSectionOf({ section: page.section });
     return APP_SECTIONS.find((entry) => entry.id === id)?.label ?? id;
   }
-  if (isModelsPage({ section })) {
-    return NAMES.models;
+  if (page.tab === 'rules') {
+    return rulesSectionEntryOf({ section: page.section }).label;
   }
-  return workspacePageEntry({ page: workspacePageOf({ section }) }).label;
+  return WORKSPACE_TABS.find((entry) => entry.value === page.tab)?.label ?? page.tab;
 };
 
 export const settingRowPlace = ({ row }: Params): string => {

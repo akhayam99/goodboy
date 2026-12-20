@@ -14,6 +14,7 @@ import { sceneClock } from '../../sceneClock';
 import { AppFrame } from '../audit/AppFrame';
 import { seedFrame } from '../audit/frameSeed';
 import { installSettingsInvokeMocks } from '../audit/installSettingsInvokeMocks';
+import { workspaceStudioOf } from '../../../../../features/workspace/workspaceStudioOf';
 
 const OPEN_DELAY_MS = 30;
 
@@ -175,10 +176,7 @@ const ModelsOverApp = ({ hasSavedModels }: Props) => {
       return;
     }
     const id = window.setTimeout(
-      () =>
-        useAppStore.getState().navigate({
-          studio: { kind: 'settings', focus: { scope: 'workspace', section: 'models' } },
-        }),
+      () => useAppStore.getState().navigate({ studio: workspaceStudioOf({ section: 'models' }) }),
       OPEN_DELAY_MS,
     );
     return () => window.clearTimeout(id);

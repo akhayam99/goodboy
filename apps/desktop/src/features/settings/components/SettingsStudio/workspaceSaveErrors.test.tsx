@@ -23,7 +23,29 @@ import {
 import type { WorkspaceOverridesPatch } from '../../../../store/slices/overrides/patchWorkspaceOverrides';
 import { DEFAULT_BRANCH_PREFIX } from '../../settings';
 import { WorkspaceBranchNamingBand } from './WorkspaceBranchNamingBand';
-import { EveryRun } from '../../../workflows/components/EveryRun';
+import { GuidanceBand } from '../../../workflows/components/WorkflowRulesPanel/GuidanceBand';
+import { LevelBand } from '../../../workflows/components/WorkflowRulesPanel/LevelBand';
+import { ReplyLengthBand } from '../../../workflows/components/WorkflowRulesPanel/ReplyLengthBand';
+import { SpendBand } from '../../../workflows/components/WorkflowRulesPanel/SpendBand';
+import { EveryRunModels } from '../../../workflows/components/EveryRun/EveryRunModels';
+import { RunsAdvancedBand } from './RunsAdvancedBand';
+
+import type { WorkspaceId } from '@goodboy/types';
+
+type EveryRunProps = {
+  readonly workspaceId: WorkspaceId;
+};
+
+const EveryRun = ({ workspaceId }: EveryRunProps) => (
+  <>
+    <LevelBand workspaceId={workspaceId} />
+    <SpendBand workspaceId={workspaceId} />
+    <ReplyLengthBand workspaceId={workspaceId} />
+    <EveryRunModels workspaceId={workspaceId} />
+    <GuidanceBand workspaceId={workspaceId} />
+    <RunsAdvancedBand workspaceId={workspaceId} />
+  </>
+);
 import { WorkspaceReviewRepliesSection } from './WorkspaceReviewRepliesSection';
 
 const WORKSPACE = aWorkspace({ name: 'Harborline' });

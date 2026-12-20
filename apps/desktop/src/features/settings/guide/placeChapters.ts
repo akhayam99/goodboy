@@ -1,4 +1,4 @@
-import { WORKFLOWS_PAGE_SECTION } from '../workflowsPage';
+import { WORKFLOWS_TAB_PLACE } from '../../workflows/workflowsPlace';
 import type { GuideChapter } from './guideChapters';
 import { placeMeaning } from '../../../shared/navigation/placeMeaning';
 import { KEY_STORAGE_NOTE } from '../../../shared/copy/storageNotes';
@@ -147,6 +147,25 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     links: [],
   },
   {
+    id: 'workspace-page',
+    group: 'places',
+    place: 'workspacePage',
+    title: NAMES.workspacePage,
+    lead: placeMeaning({ id: 'workspacePage' }),
+    points: [
+      {
+        term: 'Tabs',
+        desc: `${NAMES.overview}, ${NAMES.projects}, ${NAMES.workflows}, ${NAMES.rules} and ${NAMES.models}. The tab stays in the address, so Back returns to it.`,
+      },
+    ],
+    links: [
+      {
+        label: 'Open Workspace',
+        target: { kind: 'studio', studio: { kind: 'workspace', tab: null, section: null } },
+      },
+    ],
+  },
+  {
     id: 'voice',
     group: 'places',
     place: 'voice',
@@ -201,10 +220,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         label: 'Open Workflows',
         target: {
           kind: 'studio',
-          studio: {
-            kind: 'settings',
-            focus: { scope: 'workspace', section: WORKFLOWS_PAGE_SECTION },
-          },
+          studio: WORKFLOWS_TAB_PLACE,
         },
       },
     ],

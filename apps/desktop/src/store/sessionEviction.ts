@@ -339,7 +339,6 @@ export const NON_SESSION_STATE_KEYS = [
   'workflowGenerations',
   'workflowStudioFocus',
   'workflowStudioView',
-  'everyRunFocusRow',
   'workflowRunHistory',
   'notifications',
   'notificationsLoading',

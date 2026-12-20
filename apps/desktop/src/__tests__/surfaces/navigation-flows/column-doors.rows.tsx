@@ -16,12 +16,14 @@ import {
   settle,
   useAppStore,
   visible,
+  workspaceTab,
   terminalDocked,
+  workspacePage,
 } from './harness';
 
 let clipboardWrites: Array<string> = [];
 
-const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'workflows', 'impact'];
+const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'impact'];
 
 const workspaceDoorIn = (id: string): HTMLElement => {
   const existing = screen.queryByTestId(`workspace-door-${id}`);
@@ -54,7 +56,13 @@ const openHelpPanel = async (): Promise<void> => {
   await clickButton(/^Help/);
 };
 
-const DOOR_ORDER: ReadonlyArray<string> = ['board', 'inbox', 'chat', 'connections'];
+const DOOR_ORDER: ReadonlyArray<string> = [
+  'board',
+  'inbox',
+  'chat',
+  'workspacePage',
+  'connections',
+];
 
 const railTool = (name: 'terminal' | 'browser' | 'monitoring'): HTMLElement => {
   return screen.getByTestId(`pane-toggle-${name}`);
@@ -193,13 +201,6 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'column: workflow library',
-    covers: ['openWorkflows', 'studio:workflow'],
-    door: 'visible',
-    open: () => click(doorIn('workflows')),
-    lands: () => visible('button', 'New workflow'),
-  },
-  {
     name: 'right rail: Terminal docks beside the place and its button is pressed',
     covers: ['rail:terminal'],
     door: 'visible',
@@ -256,6 +257,18 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
+    name: 'column: workspace',
+    covers: ['openWorkspacePage', 'studio:workspace'],
+    door: 'visible',
+    open: () => click(doorIn('workspacePage')),
+    lands: both(
+      () => studio('Workspace'),
+      () => visible('tab', 'Projects'),
+      () => visible('tab', 'Models'),
+      async () => expect(doorIn('workspacePage').getAttribute('aria-current')).toBe('page'),
+    ),
+  },
+  {
     name: 'palette: Go to Voice',
     covers: ['studio:voice', 'palette:Voice control'],
     door: 'palette',
@@ -290,6 +303,12 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       () => studio('Your list'),
       () => heading('Your list'),
     ),
+  },
+  {
+    name: 'palette: Go to Workspace',
+    covers: ['palette:Workspace'],
+    open: () => openPalette(/^Workspace$/, 'Workspace'),
+    lands: () => studio('Workspace'),
   },
   {
     name: 'palette: Go to Your list',
@@ -485,14 +504,36 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: () => heading('Notifications'),
   },
   {
-    name: 'workspace switcher: workspace settings',
-    covers: ['studio:settings', 'scope:workspace'],
+    name: 'workspace switcher: Open Workspace',
+    covers: ['studio:workspace'],
     door: 'visible',
     open: async () => {
       await clickButton(/^Switch workspace/);
-      await clickButton(/^Workspace settings/);
+      await clickButton(/^Open Workspace/);
     },
-    lands: () => visible('textbox', 'Workspace name'),
+    lands: both(
+      () => studio('Workspace'),
+      async () =>
+        waitFor(
+          () =>
+            expect(
+              screen
+                .getAllByRole('tab', { name: /^Overview/ })
+                .some((tab) => tab.getAttribute('aria-selected') === 'true'),
+            ).toBe(true),
+          WAIT,
+        ),
+    ),
+  },
+  {
+    name: 'workspace switcher: Manage folders',
+    covers: ['studio:workspace'],
+    door: 'visible',
+    open: async () => {
+      await clickButton(/^Switch workspace/);
+      await clickButton(/^Manage folders/);
+    },
+    lands: workspaceTab('Projects'),
   },
   {
     name: 'workspace switcher: New workspace',

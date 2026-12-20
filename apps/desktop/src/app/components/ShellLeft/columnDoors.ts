@@ -50,9 +50,9 @@ export type ColumnActions = {
   readonly openBoard: () => void;
   readonly openInbox: () => void;
   readonly openChat: () => void;
-  readonly openWorkflows: () => void;
   readonly openNewChat: () => void;
   readonly openCalendar: () => void;
+  readonly openWorkspacePage: () => void;
   readonly openConnections: () => void;
   readonly openImpact: () => void;
   readonly openSettings: () => void;
@@ -77,6 +77,9 @@ export const openColumnDoor = ({ id, actions }: OpenDoorParams): void => {
       return;
     case 'calendar':
       actions.openCalendar();
+      return;
+    case 'workspacePage':
+      actions.openWorkspacePage();
       return;
     case 'connections':
       actions.openConnections();

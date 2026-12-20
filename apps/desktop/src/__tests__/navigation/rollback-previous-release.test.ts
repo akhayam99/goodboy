@@ -162,7 +162,7 @@ const CONNECTIONS_PAGES: ReadonlyArray<Extract<StudioPlace, { readonly kind: 'co
   { kind: 'connections' },
 ];
 
-const ONE_WAY_STUDIOS = ['calendar', 'yourList', 'calendarMeeting', 'voice'] as const;
+const ONE_WAY_STUDIOS = ['calendar', 'yourList', 'calendarMeeting', 'voice', 'workspace'] as const;
 
 const STUDIOS_SAVED: ReadonlyArray<Row> = [
   ...PREVIOUS_BUILD_BLOBS.studios
@@ -193,15 +193,15 @@ describe('rehearsal: the previous release opens every place this build saves', (
   it.each(ONE_WAY_STUDIOS)(
     'is a one-way door for the %s page, which the previous release does not know',
     (kind) => {
+      const studio: StudioPlace =
+        kind === 'workspace' ? { kind, tab: 'models', section: null } : { kind };
       const saved = JSON.parse(
         JSON.stringify({
-          location: READ_BACK(
-            textOf({ place: BOARD_PLACE, studio: storedStudioOf({ studio: { kind } }) }),
-          ),
+          location: READ_BACK(textOf({ place: BOARD_PLACE, studio: storedStudioOf({ studio }) })),
         }),
       );
 
-      expect(saved.location.studio).toEqual({ kind });
+      expect(saved.location.studio).toEqual(studio);
       expect(opensInPreviousRelease({ location: saved.location })).toBe(false);
     },
   );

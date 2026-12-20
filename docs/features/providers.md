@@ -44,11 +44,13 @@ A pinned model is never moved on its own, and a helper moves at most twice. When
 
 ### Provider order and weights
 
-Choose which providers a workspace uses and in what order, and which models count as heavy, standard or light. Open **Settings › This workspace › Models**. The page has three bands.
+Choose which providers a workspace uses and in what order, and which models count as heavy, standard or light. Open **Workspace › Models**. The page has three bands.
 
 #### Providers
 
 **Providers** lists the providers the Lead can work on, in order. Set each one to **On**, **Backup only** or **Off**, and drag a row, or press Alt and an arrow, to move it. The first provider that is On is the default for new work, and one past 80% of its limit goes after the others. A provider that only chats sits under **Chat only**, and one you haven't connected sits under **Not connected**, with **Open Connections**.
+
+The **Overview** tab of the **Workspace** page repeats what each provider spent against its limit this month, with its role and when the limits reset. The figures are the ones **Impact › Spend** shows.
 
 #### Models by weight
 
@@ -66,7 +68,7 @@ No page sets a model or an effort per role. When the Lead hands work to an agent
 
 #### Older plan runs
 
-While the workspace has an older plan run, the **Older plan runs** band of **Workflows › Run defaults** has **Models in older plan runs**, off by default. Turn it on to let that orchestrator name the model of each step. Otherwise it says how hard the step is and Goodboy picks.
+While the workspace has an older plan run, the end of the **Models** tab of **Workspace** shows **Models in older plan runs**, off by default. Turn it on to let that orchestrator name the model of each step. Otherwise it says how hard the step is and Goodboy picks.
 
 ### Your own provider
 

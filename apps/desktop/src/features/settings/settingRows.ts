@@ -1,21 +1,29 @@
-import { DEFAULT_GROUPS } from '@goodboy/core/settings';
 import { AFTER_MERGE_NEVER } from '../../shared/utils/afterMergeCopy';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
+import { PROVIDER_LIMITS_COPY } from '../budget/providerLimitsCopy';
+import { DEFAULT_MODE_COPY } from '../permissions/defaultModeCopy';
 import { LEVEL_SETTING_COPY } from '../workflows/levelSettingCopy';
-import { RUN_DEFAULTS_SECTION } from './openRunDefaults';
+import { PULL_REQUEST_FROM_HELP, PULL_REQUEST_FROM_LABEL } from './pullRequestFromCopy';
 import type { WorkspaceSettingField } from './pageKeys';
-import type { SettingsPageScope, SettingsStudioScope } from './settingsFocus';
 import { CALL_CHIP_HELP, CALL_CHIP_LABEL } from './callChipHelp';
 import {
   TRANSCRIPTION_LANGUAGE_HELP,
   TRANSCRIPTION_LANGUAGE_LABEL,
 } from './transcriptionLanguageHelp';
+import type { RulesSection } from '../workspace/rulesSection';
+import type { WorkspaceTab } from '../workspace/workspaceTab';
 import { fieldDef } from './workspaceSettings/fields';
 
-export type SettingRowPage = {
-  readonly scope: SettingsPageScope;
-  readonly section: string;
-};
+export type SettingRowPage =
+  | {
+      readonly scope: 'app';
+      readonly section: string;
+    }
+  | {
+      readonly scope: 'workspace';
+      readonly tab: WorkspaceTab;
+      readonly section: RulesSection | null;
+    };
 
 export type SettingRow = {
   readonly key: string;
@@ -49,26 +57,36 @@ type FieldRowParams = {
   readonly help: string;
   readonly band: string | null;
   readonly formerNames?: ReadonlyArray<string>;
+  readonly section: RulesSection;
 };
 
-const fieldRow = ({ field, ...entry }: FieldRowParams): SettingRow => {
+const fieldRow = ({ field, section, ...entry }: FieldRowParams): SettingRow => {
   const def = fieldDef({ field });
   return row({
     ...entry,
     field,
     label: def.label,
-    page: { scope: 'workspace', section: def.page },
+    page: rulesPage({ section }),
   });
 };
+
+type RulesPageParams = {
+  readonly section: RulesSection;
+};
+
+const rulesPage = ({ section }: RulesPageParams): SettingRowPage => ({
+  scope: 'workspace',
+  tab: 'rules',
+  section,
+});
 
 const GENERAL: SettingRowPage = { scope: 'app', section: 'general' };
 const DEVTOOLS: SettingRowPage = { scope: 'app', section: 'devtools' };
 const STORAGE: SettingRowPage = { scope: 'app', section: 'storage' };
 const BACKUP: SettingRowPage = { scope: 'app', section: 'backup' };
 const IPHONE: SettingRowPage = { scope: 'app', section: 'iphone' };
-const PROJECTS: SettingRowPage = { scope: 'workspace', section: 'projects' };
-const EVERY_RUN: SettingRowPage = { scope: 'workspace', section: RUN_DEFAULTS_SECTION };
-const MODELS: SettingRowPage = { scope: 'workspace', section: 'models' };
+const PROJECTS: SettingRowPage = { scope: 'workspace', tab: 'projects', section: null };
+const MODELS: SettingRowPage = { scope: 'workspace', tab: 'models', section: null };
 
 export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
@@ -254,36 +272,42 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   fieldRow({
     key: 'your-job',
+    section: 'about-you',
     field: 'roles',
     help: 'Agents read this by role.',
     band: null,
   }),
   fieldRow({
     key: 'about-work',
+    section: 'about-you',
     field: 'aboutWork',
     help: 'What you work on, in your words.',
     band: null,
   }),
   fieldRow({
     key: 'working-rules',
+    section: 'about-you',
     field: 'workingRules',
     help: 'How agents should work with you.',
     band: null,
   }),
   fieldRow({
     key: 'explain-more',
+    section: 'about-you',
     field: 'explainMore',
     help: 'Topics where agents explain more.',
     band: null,
   }),
   fieldRow({
     key: 'branch-prefix',
+    section: 'branches',
     field: 'branchPrefix',
     help: 'Starts every session branch. a to z, 0 to 9, - and /.',
     band: 'Naming',
   }),
   fieldRow({
     key: 'branch-name',
+    section: 'branches',
     field: 'branchTemplate',
     help: 'The name a new session branch gets.',
     band: 'Naming',
@@ -291,6 +315,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   fieldRow({
     key: 'attribution',
+    section: 'replies-and-commits',
     field: 'attribution',
     help: 'Adds "Written by Goodboy" to every comment and reply.',
     band: 'Replies',
@@ -298,29 +323,32 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   fieldRow({
     key: 'parallel-agents',
+    section: 'initiative',
     field: 'parallelAgents',
     help: 'Eligible agents split independent work, then merge one result.',
     band: 'Advanced',
   }),
   fieldRow({
     key: 'reply-length',
+    section: 'about-you',
     field: 'verbosity',
     help: 'How much agents say while they work.',
-    band: 'Agents',
-    formerNames: ['Verbosity'],
+    band: NAMES.howAgentsAnswer,
+    formerNames: ['Verbosity', 'Replies'],
   }),
   row({
     key: 'preferred-language',
     label: 'Preferred language',
     help: 'The language agents answer in. Auto follows the language you write in.',
-    page: EVERY_RUN,
-    band: 'Agents',
+    page: rulesPage({ section: 'about-you' }),
+    band: NAMES.howAgentsAnswer,
+    formerNames: ['Replies'],
   }),
   row({
     key: 'stops-for-ok',
     label: LEVEL_SETTING_COPY.label,
     help: LEVEL_SETTING_COPY.help,
-    page: EVERY_RUN,
+    page: rulesPage({ section: 'initiative' }),
     band: LEVEL_SETTING_COPY.band,
     formerNames: [
       'Asks you',
@@ -334,14 +362,38 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     ],
   }),
   row({
+    key: 'pull-request-from',
+    label: PULL_REQUEST_FROM_LABEL,
+    help: PULL_REQUEST_FROM_HELP,
+    page: rulesPage({ section: 'initiative' }),
+    band: NAMES.pullRequestsAndMerging,
+    formerNames: formerNamesOf(NAMES.pullRequestsAndMerging),
+  }),
+  fieldRow({
+    key: 'default-permission-mode',
+    section: 'permissions',
+    field: 'permissionMode',
+    help: 'The permission mode a new session starts with.',
+    band: DEFAULT_MODE_COPY.band,
+  }),
+  row({
+    key: 'provider-limits',
+    label: PROVIDER_LIMITS_COPY.label,
+    help: PROVIDER_LIMITS_COPY.help,
+    page: rulesPage({ section: 'spending' }),
+    band: PROVIDER_LIMITS_COPY.band,
+    formerNames: ['Monthly limit', 'Provider limit', 'Provider budget', 'Budget'],
+  }),
+  row({
     key: 'spend-limit',
     label: NAMES.spendCap,
     help: 'Per new run, saved on Enter. The session limit still applies.',
-    page: EVERY_RUN,
-    band: 'Spending',
+    page: rulesPage({ section: 'spending' }),
+    band: NAMES.spendEachRun,
   }),
   fieldRow({
     key: 'after-merge',
+    section: 'branches',
     field: 'afterMerge',
     help: AFTER_MERGE_NEVER,
     band: 'After merge',
@@ -349,24 +401,28 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   fieldRow({
     key: 'reply-voice',
+    section: 'replies-and-commits',
     field: 'replyVoice',
     help: 'The tone of your replies to a review.',
     band: 'Replies',
   }),
   fieldRow({
     key: 'reply-template-fixed',
+    section: 'replies-and-commits',
     field: 'replyTemplateFixed',
     help: 'Template around the reason.',
     band: 'Templates',
   }),
   fieldRow({
     key: 'reply-template-no-change',
+    section: 'replies-and-commits',
     field: 'replyTemplateNoChange',
     help: 'Template around the reason.',
     band: 'Templates',
   }),
   fieldRow({
     key: 'resolve-thread',
+    section: 'replies-and-commits',
     field: 'resolveOnGithub',
     help: 'Off leaves it to the reviewer. Bitbucket threads stay open.',
     band: 'Threads',
@@ -374,12 +430,14 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   fieldRow({
     key: 'edit-posted-reply',
+    section: 'replies-and-commits',
     field: 'editPostedReply',
     help: 'After a squash or fixup, adds an Update line. GitHub may notify.',
     band: 'Threads',
   }),
   fieldRow({
     key: 'commit-style',
+    section: 'replies-and-commits',
     field: 'resolveCommitStyle',
     help: 'Fixup targets the commit that added the line.',
     band: 'Commits',
@@ -424,21 +482,8 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     key: 'models-in-workflows',
     label: 'Models in older plan runs',
     help: 'Let an older plan choose models.',
-    page: EVERY_RUN,
+    page: MODELS,
     band: 'Older plan runs',
     formerNames: ['Models in workflows'],
   }),
 ];
-
-const RUN_DEFAULTS_SECTIONS: ReadonlySet<string> = new Set([
-  RUN_DEFAULTS_SECTION,
-  ...DEFAULT_GROUPS.runs.tasks,
-]);
-
-type RunDefaultsFocusParams = {
-  readonly scope: SettingsStudioScope;
-  readonly section?: string;
-};
-
-export const isRunDefaultsFocus = ({ scope, section }: RunDefaultsFocusParams): boolean =>
-  scope === 'workspace' && section !== undefined && RUN_DEFAULTS_SECTIONS.has(section);

@@ -5,6 +5,5 @@ export const workflowStudioInitialState: WorkflowStudioState = {
   workflowGenerations: {},
   workflowStudioFocus: null,
   workflowStudioView: 'workflows',
-  everyRunFocusRow: null,
   workflowRunHistory: {},
 };

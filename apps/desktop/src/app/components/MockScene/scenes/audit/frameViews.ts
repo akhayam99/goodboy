@@ -2,7 +2,7 @@ import type { useAppOverlays } from '../../../../hooks/useAppOverlays';
 import { toggleBrowserDock } from '../../../../../features/browser/toggleBrowserDock';
 import { openMonitoringPane } from '../../../../../features/monitoring/openMonitoringPane';
 import { toggleTerminalDock } from '../../../../../features/terminal/toggleTerminalDock';
-import { openSettings } from '../../../../../features/settings/openSettings';
+import { openWorkspacePage } from '../../../../../features/workspace/openWorkspacePage';
 import { dispatchWindowEvent } from '../../../../../shared/lib/dispatchWindowEvent';
 import { useAppStore } from '../../../../../store';
 import { installIphoneIpc } from '../surfaces/settings-tree/settingsTree/installIphoneIpc';
@@ -21,7 +21,7 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       openers.openSettings();
       return;
     case 'settings-workspace':
-      openSettings({ scope: 'workspace' });
+      openWorkspacePage();
       return;
     case 'settings-providers':
     case 'settings-tools':
@@ -31,7 +31,7 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       openers.openShortcutHelp();
       return;
     case 'workflows':
-      openers.openWorkflows();
+      openWorkspacePage({ section: 'workflows' });
       return;
     case 'inbox':
       openers.openInbox();
@@ -78,7 +78,7 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       openers.openPalette();
       return;
     case 'stack':
-      openers.openWorkflows();
+      openWorkspacePage({ section: 'workflows' });
       window.setTimeout(() => openers.openShortcutHelp(), 50);
       return;
     default:

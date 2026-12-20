@@ -162,4 +162,20 @@ describe('the Home place scenes', () => {
     expect(document.querySelectorAll('[data-widget-grip]')).toHaveLength(cells.length);
     expect(document.querySelectorAll('[data-widget-resize]').length).toBeGreaterThan(0);
   });
+
+  it('opens the name menu on the busy Home with Home and Impact doors and no Workflows row', async () => {
+    const Scene = HOME_PLACE_SCENES['home-busy'];
+
+    render(
+      <ToastProvider>
+        <Scene />
+      </ToastProvider>,
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: /Switch workspace/ }, WAIT));
+    await screen.findByLabelText('Open Workspace', undefined, WAIT);
+    screen.getByTestId('workspace-door-home');
+    screen.getByTestId('workspace-door-impact');
+    expect(screen.queryByTestId('workspace-door-workflows')).toBeNull();
+  });
 });

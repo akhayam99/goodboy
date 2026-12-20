@@ -144,6 +144,7 @@ export type {
   Workspace,
   WorkspaceGitState,
   WorkspaceGitStatus,
+  WorkspaceAudience,
   WorkspaceProfile,
   WorkflowRun,
   WorkflowExecutionMode,
@@ -185,6 +186,8 @@ export {
   isSessionExternalTaskProvider,
   SESSION_EXTERNAL_TASK_PROVIDERS,
   SESSION_TITLE_MAX_LENGTH,
+  WORKSPACE_AUDIENCES,
+  WORKSPACE_DESCRIPTION_MAX_LENGTH,
 } from './workspace';
 export type {
   AttachmentInput,

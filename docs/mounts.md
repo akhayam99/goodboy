@@ -221,7 +221,7 @@ order.
 
 A plain folder gets git only when you ask, or when git shows up by itself.
 
-- **Track with git** (Settings, Projects, the Git band) reads a first commit
+- **Track with git** (Workspace, Projects, the Git band) reads a first commit
   plan first, read only: `folder_git_first_commit_plan`
   (`src-tauri/src/folder_git.rs`) lists what `git add` would take through a
   scratch git dir outside the folder, so the folder's own `.gitignore` and

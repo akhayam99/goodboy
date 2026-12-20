@@ -31,7 +31,7 @@ const askerLevelOf = async ({ get, sessionId, asker }: LevelParams): Promise<Aut
           (candidate) => candidate.id === runId,
         );
   if (run !== undefined) {
-    return runLevelOf({ autoRun: run.autoRun, autonomy: run.rulesSnapshot?.autonomy });
+    return runLevelOf({ autoRun: run.autoRun, snapshot: run.rulesSnapshot });
   }
   return readAutoLevel({ db: tauriDatabase, target: { sessionId } });
 };
