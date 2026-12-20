@@ -101,13 +101,13 @@ describe('the spare voice process', () => {
     expect(callsTo('voice_warm_close')).toHaveLength(1);
   });
 
-  it('starts a spare for codex over its app-server', async () => {
+  it('keeps no spare for codex, which stays one-shot', async () => {
     const pool = createWarmPool();
 
     pool.ensure({ model: codex, systemPrompt: 'rules' });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(callsTo('voice_warm_start')).toHaveLength(1);
+    expect(callsTo('voice_warm_start')).toHaveLength(0);
   });
 
   it('keeps no spare when the start fails, and says so once', async () => {
