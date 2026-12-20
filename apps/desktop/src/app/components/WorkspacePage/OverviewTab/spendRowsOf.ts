@@ -3,6 +3,8 @@ import type { ProviderBudgetEntry } from '../../../../features/budget/hooks/useW
 import { providerLabel } from '../../../../features/budget/providerLabel';
 import type { WorkspaceTurn } from '../../../../features/budget/components/spend/lib';
 import { spendFigures } from '../../../../features/budget/spendFigures';
+import { policyRowStatus } from '../../../../features/providers/policy/policyRowStatus';
+import type { PolicyRow } from '../../../../features/providers/policy/policyRows';
 
 export type ProviderSpendRow = {
   readonly provider: string;
@@ -13,7 +15,7 @@ export type ProviderSpendRow = {
   readonly ratio: number;
   readonly tone: Tone;
   readonly resetsAtMs: number | null;
-  readonly role: string;
+  readonly role: string | null;
 };
 
 export type MonthSpend = {
@@ -24,7 +26,7 @@ export type MonthSpend = {
 type Params = {
   readonly providers: ReadonlyArray<ProviderBudgetEntry>;
   readonly turns: ReadonlyArray<WorkspaceTurn>;
-  readonly defaultProvider: string;
+  readonly policyRows: ReadonlyArray<PolicyRow>;
   readonly nowMs: number;
   readonly sinceMs: number | null;
 };
@@ -33,14 +35,21 @@ type TotalsParams = {
   readonly rows: ReadonlyArray<ProviderSpendRow>;
 };
 
-export const DEFAULT_ROLE = 'Default for new work';
+type RoleParams = {
+  readonly policyRows: ReadonlyArray<PolicyRow>;
+  readonly provider: string;
+  readonly nowMs: number;
+};
 
-export const BACKUP_ROLE = 'Backup only';
+const roleOf = ({ policyRows, provider, nowMs }: RoleParams): string | null => {
+  const row = policyRows.find((candidate) => candidate.id === provider);
+  return row === undefined ? null : policyRowStatus({ row, nowMs }).text;
+};
 
 export const spendRowsOf = ({
   providers,
   turns,
-  defaultProvider,
+  policyRows,
   nowMs,
   sinceMs,
 }: Params): ReadonlyArray<ProviderSpendRow> =>
@@ -62,7 +71,7 @@ export const spendRowsOf = ({
       ratio: limit === null ? 0 : limit.ringFraction,
       tone: limit === null ? 'primary' : limit.tone,
       resetsAtMs: limit === null ? null : limit.resetsAtMs,
-      role: entry.provider === defaultProvider ? DEFAULT_ROLE : BACKUP_ROLE,
+      role: roleOf({ policyRows, provider: entry.provider, nowMs }),
     };
   });
 

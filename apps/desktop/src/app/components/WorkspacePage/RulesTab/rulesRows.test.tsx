@@ -152,7 +152,7 @@ describe('Each provider, per month, in Rules and Spend', () => {
     const [overviewRow] = spendRowsOf({
       providers,
       turns: [],
-      defaultProvider: 'anthropic',
+      policyRows: [],
       nowMs: Date.parse('2026-12-19T10:00:00.000Z'),
       sinceMs: null,
     });

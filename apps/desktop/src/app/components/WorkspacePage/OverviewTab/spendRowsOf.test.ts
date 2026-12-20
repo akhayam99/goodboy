@@ -3,7 +3,18 @@ import { describe, expect, it } from 'vitest';
 import type { ProviderBudgetStatus } from '@goodboy/types';
 import type { ProviderBudgetEntry } from '../../../../features/budget/hooks/useWorkspaceSpend';
 import { spendFigures } from '../../../../features/budget/spendFigures';
+import { policyRows } from '../../../../features/providers/policy/policyRows';
+import { policyRowStatus } from '../../../../features/providers/policy/policyRowStatus';
 import { monthSpendOf, spendRowsOf } from './spendRowsOf';
+
+const rowsOfPolicy = (policy: Parameters<typeof policyRows>[0]['policy']) =>
+  policyRows({
+    policy,
+    defaultProvider: 'anthropic',
+    connected: ['anthropic', 'codex', 'cursor'],
+    limits: {},
+    nowMs: NOW,
+  });
 
 const NOW = Date.parse('2026-12-19T10:00:00.000Z');
 const MONTH_END = Date.parse('2026-12-31T23:59:59.999Z');
@@ -38,7 +49,7 @@ describe('spendRowsOf', () => {
     const [row] = spendRowsOf({
       providers: [entryOf({ provider: 'anthropic', budget })],
       turns: [],
-      defaultProvider: 'anthropic',
+      policyRows: rowsOfPolicy(null),
       nowMs: NOW,
       sinceMs: null,
     });
@@ -49,25 +60,62 @@ describe('spendRowsOf', () => {
     expect(row?.resetsAtMs).toBe(figures.limit?.resetsAtMs);
   });
 
-  it('names the default provider and calls the rest backup', () => {
+  it('reads each role from the same status text the Models tab shows', () => {
+    const policy = [
+      { id: 'codex', state: 'on' },
+      { id: 'anthropic', state: 'on' },
+      { id: 'cursor', state: 'backup' },
+    ] as const;
+    const modelRows = rowsOfPolicy(policy);
     const rows = spendRowsOf({
       providers: [
         entryOf({ provider: 'anthropic', budget: null }),
         entryOf({ provider: 'codex', budget: null }),
+        entryOf({ provider: 'cursor', budget: null }),
       ],
       turns: [],
-      defaultProvider: 'anthropic',
+      policyRows: modelRows,
       nowMs: NOW,
       sinceMs: null,
     });
-    expect(rows.map((row) => row.role)).toEqual(['Default for new work', 'Backup only']);
+    expect(rows.map((row) => row.role)).toEqual([
+      'Used in this order',
+      'Default for new work',
+      'Used when no On provider can work',
+    ]);
+    expect(rows[1]?.role).toBe(policyRowStatus({ row: modelRows[0]!, nowMs: NOW }).text);
+  });
+
+  it('does not call an Off default the default for new work', () => {
+    const [row] = spendRowsOf({
+      providers: [entryOf({ provider: 'anthropic', budget: null })],
+      turns: [],
+      policyRows: rowsOfPolicy([
+        { id: 'anthropic', state: 'off' },
+        { id: 'codex', state: 'on' },
+      ]),
+      nowMs: NOW,
+      sinceMs: null,
+    });
+    expect(row?.role).toBe('Never used');
+  });
+
+  it('has no role for a provider the policy does not list', () => {
+    const [row] = spendRowsOf({
+      providers: [entryOf({ provider: 'gemini', budget: null })],
+      turns: [],
+      policyRows: rowsOfPolicy(null),
+      nowMs: NOW,
+      sinceMs: null,
+    });
+    expect(row?.role).toBeNull();
   });
 
   it('shows no limit for a provider without one', () => {
     const [row] = spendRowsOf({
       providers: [entryOf({ provider: 'codex', budget: null })],
       turns: [],
-      defaultProvider: 'anthropic',
+      policyRows: rowsOfPolicy(null),
       nowMs: NOW,
       sinceMs: null,
     });
@@ -86,7 +134,7 @@ describe('monthSpendOf', () => {
         entryOf({ provider: 'cursor', budget: null }),
       ],
       turns: [],
-      defaultProvider: 'anthropic',
+      policyRows: rowsOfPolicy(null),
       nowMs: NOW,
       sinceMs: null,
     });
@@ -99,7 +147,7 @@ describe('monthSpendOf', () => {
     const rows = spendRowsOf({
       providers: [entryOf({ provider: 'codex', budget: null })],
       turns: [],
-      defaultProvider: 'anthropic',
+      policyRows: rowsOfPolicy(null),
       nowMs: NOW,
       sinceMs: null,
     });

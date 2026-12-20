@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
-import { DEFAULT_SESSION_PROVIDER_PREFERENCE } from '@goodboy/core/providers';
 import type { WorkspaceId } from '@goodboy/types';
 import { useWorkspaceSpend } from '../../../../../features/budget/hooks/useWorkspaceSpend';
 import { impactWindowStart } from '../../../../../features/impact/lib';
-import { useAppStore } from '../../../../../store';
+import { useProviderPolicy } from '../../../../../features/providers/hooks/useProviderPolicy';
 import { monthSpendOf, spendRowsOf, type MonthSpend, type ProviderSpendRow } from '../spendRowsOf';
 
 type Params = {
@@ -18,18 +17,15 @@ export type OverviewSpend = {
 export const useOverviewSpend = ({ workspaceId }: Params): OverviewSpend => {
   const sinceMs = useMemo(() => impactWindowStart({ windowId: 'last30', nowMs: Date.now() }), []);
   const spend = useWorkspaceSpend({ sinceMs });
-  const savedDefault = useAppStore(
-    (state) => state.workspaceOverrides[workspaceId]?.defaultProviderId ?? null,
-  );
-  const defaultProvider = savedDefault ?? DEFAULT_SESSION_PROVIDER_PREFERENCE.defaultProvider;
+  const policy = useProviderPolicy({ workspaceId });
   return useMemo(() => {
     const rows = spendRowsOf({
       providers: spend.providers,
       turns: spend.turns,
-      defaultProvider,
-      nowMs: Date.now(),
+      policyRows: policy.rows,
+      nowMs: policy.nowMs,
       sinceMs,
     });
     return { rows, month: monthSpendOf({ rows }) };
-  }, [defaultProvider, sinceMs, spend.providers, spend.turns]);
+  }, [policy.nowMs, policy.rows, sinceMs, spend.providers, spend.turns]);
 };
