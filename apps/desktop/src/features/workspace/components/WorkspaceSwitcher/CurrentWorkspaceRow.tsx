@@ -3,6 +3,7 @@ import { Button, ICON_SIZE, IconButton } from '@goodboy/ui';
 import type { Workspace } from '@goodboy/types';
 import { useAppStore, useRunningHere } from '../../../../store';
 import { folderCountLabel } from '../../folderCountLabel';
+import { NAMES } from '../../../../shared/utils/names';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { WorkspaceTile } from './WorkspaceTile';
 
@@ -10,7 +11,7 @@ type Props = {
   readonly workspace: Workspace;
   readonly onAddFolder: () => void;
   readonly onManageFolders: () => void;
-  readonly onOpenSettings: () => void;
+  readonly onOpenWorkspace: () => void;
 };
 
 type ActiveParams = {
@@ -28,7 +29,7 @@ export const CurrentWorkspaceRow = ({
   workspace,
   onAddFolder,
   onManageFolders,
-  onOpenSettings,
+  onOpenWorkspace,
 }: Props) => {
   const foldersLabel = useAppStore((state) =>
     folderCountLabel({ projects: state.projects, workspaceId: workspace.id }),
@@ -51,11 +52,11 @@ export const CurrentWorkspaceRow = ({
         </span>
         <IconButton
           icon={CONCEPT_ICONS.settings}
-          label="Workspace settings"
+          label={`Open ${NAMES.workspacePage}`}
           variant="ghost"
           size="xs"
           iconSize={ICON_SIZE.row}
-          onClick={onOpenSettings}
+          onClick={onOpenWorkspace}
         />
       </div>
       <div className="flex min-w-0 items-center gap-1">

@@ -283,13 +283,13 @@ describe('WorkspaceSwitcher', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('opens workspace settings from the current row gear, closing the popover', () => {
+  it('opens the Workspace overview from the current row gear, closing the popover', () => {
     const onClose = vi.fn();
     render(<WorkspaceSwitcher onClose={onClose} />);
 
-    fireEvent.click(screen.getByLabelText('Workspace settings'));
+    fireEvent.click(screen.getByLabelText('Open Workspace'));
     expect(state.navigate).toHaveBeenCalledWith({
-      studio: { kind: 'workspace', tab: 'projects', section: null },
+      studio: { kind: 'workspace', tab: 'overview', section: null },
     });
     expect(onClose).toHaveBeenCalledOnce();
   });
@@ -297,7 +297,7 @@ describe('WorkspaceSwitcher', () => {
   it('offers no current-workspace row or manage-folders action without a workspace', () => {
     state.currentWorkspace = null;
     render(<WorkspaceSwitcher onClose={vi.fn()} />);
-    expect(screen.queryByLabelText('Workspace settings')).toBeNull();
+    expect(screen.queryByLabelText('Open Workspace')).toBeNull();
     expect(screen.queryByText('Manage folders')).toBeNull();
   });
 

@@ -47,11 +47,7 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
     <ShellRail label="Places" form="sidebar">
       {isInWorkspace ? (
         <>
-          <WorkspaceIdentityRow
-            onOpenHome={actions.openHome}
-            onOpenWorkflows={actions.openWorkflows}
-            onOpenImpact={actions.openImpact}
-          />
+          <WorkspaceIdentityRow onOpenHome={actions.openHome} onOpenImpact={actions.openImpact} />
           <NewSessionRow />
           <SidebarSection label="Places">
             {DAILY_DOORS.map((door) => (

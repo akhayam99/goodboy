@@ -111,11 +111,7 @@ const renderMark = () =>
   render(
     <ToastProvider>
       <ShellRail label="Places" form="wide">
-        <WorkspaceIdentityRow
-          onOpenHome={vi.fn()}
-          onOpenWorkflows={vi.fn()}
-          onOpenImpact={vi.fn()}
-        />
+        <WorkspaceIdentityRow onOpenHome={vi.fn()} onOpenImpact={vi.fn()} />
       </ShellRail>
     </ToastProvider>,
   );
@@ -190,11 +186,11 @@ describe('WorkspaceIdentityRow', () => {
     vi.unstubAllGlobals();
   });
 
-  it('keeps workspace settings inside the switcher, with no second control on the row', () => {
+  it('keeps the Workspace door inside the switcher, with no second control on the row', () => {
     renderMark();
 
     expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(screen.queryByLabelText('Workspace settings')).toBeNull();
+    expect(screen.queryByLabelText('Open Workspace')).toBeNull();
   });
 
   it('renders nothing without a workspace', () => {
@@ -360,11 +356,7 @@ describe('WorkspaceIdentityRow', () => {
       render(
         <div data-testid="clip" style={{ width: 320, overflow: 'hidden' }}>
           <ShellRail label="Places" form="wide">
-            <WorkspaceIdentityRow
-              onOpenHome={vi.fn()}
-              onOpenWorkflows={vi.fn()}
-              onOpenImpact={vi.fn()}
-            />
+            <WorkspaceIdentityRow onOpenHome={vi.fn()} onOpenImpact={vi.fn()} />
           </ShellRail>
         </div>,
       );

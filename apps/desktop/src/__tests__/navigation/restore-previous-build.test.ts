@@ -443,7 +443,6 @@ describe('the sidebar a 0.39 build saved', () => {
             openBoard: noop,
             openInbox: noop,
             openChat: noop,
-            openWorkflows: noop,
             openNewChat: noop,
             openConnections: noop,
             openCalendar: noop,

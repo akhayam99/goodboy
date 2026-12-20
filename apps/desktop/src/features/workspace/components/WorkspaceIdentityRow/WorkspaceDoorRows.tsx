@@ -3,25 +3,18 @@ import { destinationOf } from '../../../../shared/navigation/destinationOf';
 
 type Props = {
   readonly onOpenHome: () => void;
-  readonly onOpenWorkflows: () => void;
   readonly onOpenImpact: () => void;
   readonly onClose: () => void;
 };
 
 type DoorParams = {
-  readonly id: 'home' | 'workflows' | 'impact';
+  readonly id: 'home' | 'impact';
   readonly open: () => void;
 };
 
-export const WorkspaceDoorRows = ({
-  onOpenHome,
-  onOpenWorkflows,
-  onOpenImpact,
-  onClose,
-}: Props) => {
+export const WorkspaceDoorRows = ({ onOpenHome, onOpenImpact, onClose }: Props) => {
   const doors: ReadonlyArray<DoorParams> = [
     { id: 'home', open: onOpenHome },
-    { id: 'workflows', open: onOpenWorkflows },
     { id: 'impact', open: onOpenImpact },
   ];
   return (
