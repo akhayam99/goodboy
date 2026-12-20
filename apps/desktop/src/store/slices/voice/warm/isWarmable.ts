@@ -6,4 +6,4 @@ type Params = {
 };
 
 export const isWarmable = ({ model }: Params): boolean =>
-  providerFlags({ id: model.providerId }).canWarmVoice;
+  providerFlags({ id: model.providerId }).warmTransport !== null;

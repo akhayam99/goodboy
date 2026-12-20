@@ -1,9 +1,12 @@
 use std::collections::HashMap;
-use std::io::{BufRead, BufReader, Write};
-use std::process::{ChildStdin, Command};
-use std::sync::mpsc::{channel, Receiver, RecvTimeoutError};
+use std::io::{BufRead, BufReader};
+use std::process::Command;
+use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+
+mod adapter;
+mod stream_json;
 
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -15,8 +18,12 @@ use crate::live_child::{
     LiveChildRegistry, SpawnTaggedParams, MAX_STDERR_BYTES,
 };
 use crate::proc::ledger::LedgerOwner;
-use crate::providers::cli_args::{warm_voice_args, ArgsError, Job, SideJob};
+use crate::providers::cli_args::{warm_voice_args, ArgsError, Cli, Job, SideJob};
 use crate::util::lock_or_recover;
+
+use adapter::{AdapterAsk, WarmAdapter, WarmIo, WarmTransport};
+pub use adapter::{VoiceWarmOutcome, VoiceWarmReply};
+use stream_json::StreamJson;
 
 #[derive(Debug, Error)]
 pub enum VoiceWarmError {
@@ -47,8 +54,8 @@ impl From<ArgsError> for VoiceWarmError {
 }
 
 struct WarmProc {
-    stdin: Mutex<ChildStdin>,
-    lines: Mutex<Receiver<String>>,
+    io: WarmIo,
+    adapter: Box<dyn WarmAdapter>,
 }
 
 #[derive(Default)]
@@ -96,82 +103,17 @@ pub struct VoiceWarmAskArgs {
     pub run_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub enum VoiceWarmOutcome {
-    Answered,
-    TimedOut,
-    Closed,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct VoiceWarmReply {
-    pub outcome: VoiceWarmOutcome,
-    pub text: String,
-    pub is_error: bool,
-    pub first_byte_ms: u64,
-    pub total_ms: u64,
-}
-
-impl VoiceWarmReply {
-    fn without_answer(outcome: VoiceWarmOutcome, started: Instant) -> Self {
-        Self {
-            outcome,
-            text: String::new(),
-            is_error: false,
-            first_byte_ms: 0,
-            total_ms: millis(started.elapsed()),
-        }
-    }
-}
-
-fn millis(duration: Duration) -> u64 {
-    u64::try_from(duration.as_millis()).unwrap_or(u64::MAX)
-}
-
-fn user_line(text: &str) -> String {
-    let mut line = serde_json::json!({
-        "type": "user",
-        "message": { "role": "user", "content": text },
-    })
-    .to_string();
-    line.push('\n');
-    line
-}
-
-struct ResultLine {
-    text: String,
-    is_error: bool,
-}
-
-fn result_of(line: &str) -> Option<ResultLine> {
-    let value: serde_json::Value = serde_json::from_str(line).ok()?;
-    if value.get("type").and_then(|kind| kind.as_str()) != Some("result") {
-        return None;
-    }
-    Some(ResultLine {
-        text: value
-            .get("result")
-            .and_then(|text| text.as_str())
-            .unwrap_or_default()
-            .to_string(),
-        is_error: value
-            .get("is_error")
-            .and_then(|flag| flag.as_bool())
-            .unwrap_or(false),
-    })
-}
-
 struct StartProcParams<'a> {
     registry: &'a VoiceWarmRegistry,
     command: Command,
+    adapter: Box<dyn WarmAdapter>,
 }
 
 fn start_proc(
     StartProcParams {
         registry,
         mut command,
+        adapter,
     }: StartProcParams<'_>,
 ) -> Result<String, VoiceWarmError> {
     let tag = crate::aux_spawn::tag_spawn(&mut command, SpawnKind::Summary);
@@ -205,8 +147,11 @@ fn start_proc(
         drain_tail_lossy(stderr, MAX_STDERR_BYTES);
     });
     let warm = Arc::new(WarmProc {
-        stdin: Mutex::new(stdin),
-        lines: Mutex::new(receiver),
+        io: WarmIo {
+            stdin: Mutex::new(stdin),
+            lines: Mutex::new(receiver),
+        },
+        adapter,
     });
     lock_or_recover(&registry.procs).insert(process_id.clone(), warm);
     let live_registry = Arc::clone(&registry.live);
@@ -248,7 +193,14 @@ fn ask(
     if let Some(run_id) = run_id {
         lock_or_recover(&registry.runs).insert(run_id.to_string(), process_id.to_string());
     }
-    let reply = exchange(&warm, user_message, budget, started);
+    let reply = warm.adapter.ask(
+        &warm.io,
+        &AdapterAsk {
+            user_message,
+            budget,
+            started,
+        },
+    );
     if let Some(run_id) = run_id {
         lock_or_recover(&registry.runs).remove(run_id);
     }
@@ -258,53 +210,6 @@ fn ask(
     reply
 }
 
-fn exchange(
-    warm: &WarmProc,
-    user_message: &str,
-    budget: Duration,
-    started: Instant,
-) -> VoiceWarmReply {
-    let lines = lock_or_recover(&warm.lines);
-    while lines.try_recv().is_ok() {}
-    let written = {
-        let mut stdin = lock_or_recover(&warm.stdin);
-        stdin
-            .write_all(user_line(user_message).as_bytes())
-            .and_then(|()| stdin.flush())
-    };
-    if written.is_err() {
-        return VoiceWarmReply::without_answer(VoiceWarmOutcome::Closed, started);
-    }
-    let sent = Instant::now();
-    let deadline = sent + budget;
-    let mut first_byte_ms: Option<u64> = None;
-    loop {
-        let left = deadline.saturating_duration_since(Instant::now());
-        match lines.recv_timeout(left) {
-            Ok(line) => {
-                let first = *first_byte_ms.get_or_insert_with(|| millis(sent.elapsed()));
-                if let Some(result) = result_of(&line) {
-                    return VoiceWarmReply {
-                        outcome: VoiceWarmOutcome::Answered,
-                        text: result.text,
-                        is_error: result.is_error,
-                        first_byte_ms: first,
-                        total_ms: millis(sent.elapsed()),
-                    };
-                }
-            }
-            Err(RecvTimeoutError::Timeout) => {
-                log::warn!("[voice-warm] no result inside the budget, stopping the process");
-                return VoiceWarmReply::without_answer(VoiceWarmOutcome::TimedOut, started);
-            }
-            Err(RecvTimeoutError::Disconnected) => {
-                log::warn!("[voice-warm] the process ended before it answered");
-                return VoiceWarmReply::without_answer(VoiceWarmOutcome::Closed, started);
-            }
-        }
-    }
-}
-
 fn cancel_run(registry: &VoiceWarmRegistry, run_id: &str) {
     let process_id = lock_or_recover(&registry.runs).get(run_id).cloned();
     if let Some(process_id) = process_id {
@@ -312,7 +217,30 @@ fn cancel_run(registry: &VoiceWarmRegistry, run_id: &str) {
     }
 }
 
-fn command_of(args: &VoiceWarmStartArgs) -> Result<Command, VoiceWarmError> {
+fn transport_of(provider_id: &str) -> Option<WarmTransport> {
+    match Cli::of_provider(provider_id)? {
+        Cli::Claude => Some(WarmTransport::StreamJson),
+        Cli::Cursor | Cli::Agy | Cli::Copilot | Cli::Codex | Cli::Opencode | Cli::Acp => None,
+    }
+}
+
+struct Prepared {
+    command: Command,
+    adapter: Box<dyn WarmAdapter>,
+}
+
+fn prepare(args: &VoiceWarmStartArgs) -> Result<Prepared, VoiceWarmError> {
+    let transport = transport_of(&args.provider_id)
+        .ok_or_else(|| VoiceWarmError::NotWarmable(args.provider_id.clone()))?;
+    match transport {
+        WarmTransport::StreamJson => Ok(Prepared {
+            command: stream_json_command(args)?,
+            adapter: Box::new(StreamJson),
+        }),
+    }
+}
+
+fn stream_json_command(args: &VoiceWarmStartArgs) -> Result<Command, VoiceWarmError> {
     let side = SideJob {
         job: Job::Summarizer,
         provider_id: &args.provider_id,
@@ -339,10 +267,11 @@ pub async fn voice_warm_start(
 ) -> Result<VoiceWarmStarted, VoiceWarmError> {
     let registry = Arc::clone(&state);
     tauri::async_runtime::spawn_blocking(move || {
-        let command = command_of(&args)?;
+        let Prepared { command, adapter } = prepare(&args)?;
         start_proc(StartProcParams {
             registry: &registry,
             command,
+            adapter,
         })
         .map(|process_id| VoiceWarmStarted { process_id })
     })
@@ -411,7 +340,12 @@ done"#;
     fn started(registry: &VoiceWarmRegistry, script: &str) -> String {
         let mut command = Command::new("sh");
         command.args(["-c", script]);
-        start_proc(StartProcParams { registry, command }).expect("start")
+        start_proc(StartProcParams {
+            registry,
+            command,
+            adapter: Box::new(StreamJson),
+        })
+        .expect("start")
     }
 
     fn asked(registry: &VoiceWarmRegistry, process_id: &str, budget_ms: u64) -> VoiceWarmReply {
@@ -538,18 +472,17 @@ done"#;
 
     #[test]
     fn a_result_line_needs_the_result_type() {
-        assert!(result_of(r#"{"type":"assistant","message":{}}"#).is_none());
-        assert!(result_of("not json").is_none());
-        let parsed = result_of(r#"{"type":"result","is_error":false,"result":"ok"}"#);
+        assert!(stream_json::result_of(r#"{"type":"assistant","message":{}}"#).is_none());
+        assert!(stream_json::result_of("not json").is_none());
+        let parsed = stream_json::result_of(r#"{"type":"result","is_error":false,"result":"ok"}"#);
         assert_eq!(parsed.map(|line| line.text).as_deref(), Some("ok"));
     }
 
     #[test]
     fn the_user_line_is_one_stream_json_message() {
-        let line = user_line("say \"hi\"\nthere");
-        assert!(line.ends_with('\n'));
-        assert_eq!(line.matches('\n').count(), 1);
-        let value: serde_json::Value = serde_json::from_str(line.trim()).expect("json");
+        let line = stream_json::user_line("say \"hi\"\nthere");
+        assert!(!line.contains('\n'));
+        let value: serde_json::Value = serde_json::from_str(&line).expect("json");
         assert_eq!(value["message"]["content"], "say \"hi\"\nthere");
     }
 }
