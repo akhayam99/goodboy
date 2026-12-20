@@ -488,6 +488,7 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
   const projectId = pinProjectOf({ state: useAppStore.getState(), sessionId: SESSION_ID });
   const isPasskey = state === 'passkey';
   const isSavedCopy = state === 'saved-copy';
+  const isSignInPage = isPasskey || state === 'lend-ended';
   const workspaceId = useAppStore.getState().currentWorkspaceId;
   const owner =
     state === 'workspace' && workspaceId !== null
@@ -496,8 +497,8 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
   const sessionTabs = [
     rowOf({
       id: 'mock-browser-checkout',
-      url: firstTabAddress({ isPasskey, isSavedCopy }),
-      title: firstTabTitle({ isPasskey, isSavedCopy }),
+      url: firstTabAddress({ isPasskey: isSignInPage, isSavedCopy }),
+      title: firstTabTitle({ isPasskey: isSignInPage, isSavedCopy }),
       sessionId: SESSION_ID,
       projectId: null,
       position: 0,
