@@ -1,0 +1,309 @@
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, EventTarget, Manager, Runtime, Webview};
+
+use super::commands::{check_owner, owned_tab, refuse_browser_caller};
+use super::guard::AppOrigins;
+use super::page_read::origin_of;
+use super::reason::{
+    self, LEND_UNAVAILABLE, NOT_WEB_ADDRESS, OTHER_SESSION, PAGE_MOVED, PAGE_TEXT_UNAVAILABLE,
+    TAB_GONE, TAB_NOT_LIVE,
+};
+use super::registry::{BrowserRegistry, LendRefusal, LendRequest, TabState};
+use crate::platform::web_url;
+use crate::util::{now_ms, MessageError};
+
+pub(crate) const TAB_LEND_EVENT: &str = "browser://tab-lend";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum LendWhat {
+    Page,
+    Console,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct LendRead {
+    pub(crate) at: i64,
+    pub(crate) what: LendWhat,
+    pub(crate) role: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct TabLend {
+    pub(crate) tab_id: String,
+    pub(crate) session_id: String,
+    pub(crate) origin: String,
+    pub(crate) lent_at: i64,
+    pub(crate) last_read: Option<LendRead>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum EndReason {
+    Origin,
+    Taken,
+    Closed,
+    Session,
+    Window,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+enum LendState {
+    Lent,
+    Ended,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct LendChange {
+    tab_id: String,
+    session_id: String,
+    origin: String,
+    state: LendState,
+    end_reason: Option<EndReason>,
+    last_read: Option<LendRead>,
+}
+
+impl LendChange {
+    pub(crate) fn lent(lend: &TabLend) -> Self {
+        Self {
+            tab_id: lend.tab_id.clone(),
+            session_id: lend.session_id.clone(),
+            origin: lend.origin.clone(),
+            state: LendState::Lent,
+            end_reason: None,
+            last_read: lend.last_read.clone(),
+        }
+    }
+
+    pub(crate) fn ended(lend: &TabLend, reason: EndReason) -> Self {
+        Self {
+            state: LendState::Ended,
+            end_reason: Some(reason),
+            ..Self::lent(lend)
+        }
+    }
+}
+
+struct Tell<'a, R: Runtime> {
+    app: &'a AppHandle<R>,
+    window_label: &'a str,
+    change: &'a LendChange,
+}
+
+fn tell<R: Runtime>(
+    Tell {
+        app,
+        window_label,
+        change,
+    }: Tell<'_, R>,
+) {
+    if window_label.is_empty() {
+        return;
+    }
+    let _ = app.emit_to(
+        EventTarget::webview_window(window_label),
+        TAB_LEND_EVENT,
+        change,
+    );
+}
+
+pub(crate) fn announce_ends<R: Runtime>(app: &AppHandle<R>) {
+    for (window_label, change) in app.state::<BrowserRegistry>().take_lend_ends() {
+        tell(Tell {
+            app,
+            window_label: &window_label,
+            change: &change,
+        });
+    }
+}
+
+pub(crate) fn announce_read<R: Runtime>(app: &AppHandle<R>, noted: Option<(String, LendChange)>) {
+    if let Some((window_label, change)) = noted {
+        tell(Tell {
+            app,
+            window_label: &window_label,
+            change: &change,
+        });
+    }
+}
+
+pub(super) struct LendParams<'a> {
+    pub(super) tab_id: &'a str,
+    pub(super) session_id: &'a str,
+    pub(super) is_serving: bool,
+}
+
+pub(super) fn lend_tab<R: Runtime>(
+    caller: &Webview<R>,
+    LendParams {
+        tab_id,
+        session_id,
+        is_serving,
+    }: LendParams<'_>,
+) -> Result<TabLend, MessageError> {
+    let tab = owned_tab(caller, tab_id)?;
+    if !is_serving {
+        return Err(reason::refused(LEND_UNAVAILABLE));
+    }
+    let app = caller.app_handle();
+    let registry = app.state::<BrowserRegistry>();
+    let facts = registry
+        .facts(tab_id)
+        .ok_or_else(|| reason::failed(TAB_GONE))?;
+    if facts.session_id != session_id {
+        return Err(reason::refused(OTHER_SESSION));
+    }
+    if let Some(existing) = registry.lend_of(tab_id) {
+        return Ok(existing);
+    }
+    if facts.state != TabState::Live {
+        return Err(reason::refused(TAB_NOT_LIVE));
+    }
+    let navigation = registry
+        .navigation_of(tab_id)
+        .ok_or_else(|| reason::failed(TAB_GONE))?;
+    let live = web_url::live_url_of(&tab).ok_or_else(|| reason::failed(PAGE_TEXT_UNAVAILABLE))?;
+    let origins = AppOrigins::of_app(app);
+    let origin = origin_of(&live)
+        .filter(|_| super::guard::is_web_address(&live, &origins))
+        .ok_or_else(|| reason::refused(NOT_WEB_ADDRESS))?;
+    let begun = registry.begin_lend(LendRequest {
+        tab_id,
+        session_id,
+        origin: &origin,
+        navigation,
+        now_ms: now_ms(),
+    });
+    match begun {
+        Ok((lend, is_new)) => {
+            if is_new {
+                tell(Tell {
+                    app,
+                    window_label: caller.window().label(),
+                    change: &LendChange::lent(&lend),
+                });
+            }
+            Ok(lend)
+        }
+        Err(LendRefusal::Gone) => Err(reason::failed(TAB_GONE)),
+        Err(LendRefusal::OtherSession) => Err(reason::refused(OTHER_SESSION)),
+        Err(LendRefusal::NotLive) => Err(reason::refused(TAB_NOT_LIVE)),
+        Err(LendRefusal::Moved) => Err(reason::refused(PAGE_MOVED)),
+    }
+}
+
+pub(super) fn take_back<R: Runtime>(caller: &Webview<R>, tab_id: &str) -> Result<(), MessageError> {
+    refuse_browser_caller(caller)?;
+    let app = caller.app_handle();
+    let registry = app.state::<BrowserRegistry>();
+    if registry.window_of(tab_id).is_none() {
+        return Ok(());
+    }
+    check_owner(caller, tab_id)?;
+    registry.end_lend(tab_id, EndReason::Taken);
+    announce_ends(app);
+    Ok(())
+}
+
+pub(super) fn lends_of<R: Runtime>(
+    caller: &Webview<R>,
+    session_id: &str,
+) -> Result<Vec<TabLend>, MessageError> {
+    refuse_browser_caller(caller)?;
+    Ok(caller
+        .state::<BrowserRegistry>()
+        .lends_in(session_id, caller.window().label()))
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::util::wire_shape::assert_wire_value;
+
+    fn lend() -> TabLend {
+        TabLend {
+            tab_id: "0f1e".to_string(),
+            session_id: "harborline".to_string(),
+            origin: "https://acme.test".to_string(),
+            lent_at: 1_000,
+            last_read: Some(LendRead {
+                at: 2_000,
+                what: LendWhat::Console,
+                role: "scout".to_string(),
+            }),
+        }
+    }
+
+    #[test]
+    fn wire_shape_tab_lend() {
+        assert_wire_value(
+            &lend(),
+            json!({
+                "tabId": "0f1e",
+                "sessionId": "harborline",
+                "origin": "https://acme.test",
+                "lentAt": 1000,
+                "lastRead": { "at": 2000, "what": "console", "role": "scout" },
+            }),
+        );
+    }
+
+    #[test]
+    fn wire_shape_a_lend_that_was_never_read() {
+        let unread = TabLend {
+            last_read: None,
+            ..lend()
+        };
+
+        assert_wire_value(
+            &unread,
+            json!({
+                "tabId": "0f1e",
+                "sessionId": "harborline",
+                "origin": "https://acme.test",
+                "lentAt": 1000,
+                "lastRead": null,
+            }),
+        );
+    }
+
+    #[test]
+    fn wire_shape_a_lend_event_and_its_end() {
+        assert_wire_value(
+            &LendChange::lent(&lend()),
+            json!({
+                "tabId": "0f1e",
+                "sessionId": "harborline",
+                "origin": "https://acme.test",
+                "state": "lent",
+                "endReason": null,
+                "lastRead": { "at": 2000, "what": "console", "role": "scout" },
+            }),
+        );
+        for (reason, word) in [
+            (EndReason::Origin, "origin"),
+            (EndReason::Taken, "taken"),
+            (EndReason::Closed, "closed"),
+            (EndReason::Session, "session"),
+            (EndReason::Window, "window"),
+        ] {
+            assert_wire_value(
+                &LendChange::ended(&lend(), reason),
+                json!({
+                    "tabId": "0f1e",
+                    "sessionId": "harborline",
+                    "origin": "https://acme.test",
+                    "state": "ended",
+                    "endReason": word,
+                    "lastRead": { "at": 2000, "what": "console", "role": "scout" },
+                }),
+            );
+        }
+    }
+}

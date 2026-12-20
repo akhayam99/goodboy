@@ -1,13 +1,18 @@
 pub(crate) mod commands;
 mod console;
+mod console_text;
 mod favicon;
 mod find;
 mod guard;
 mod host;
+pub(crate) mod lend;
+pub(crate) mod lend_bridge;
+pub(crate) mod lend_read;
 mod lifecycle;
 mod load;
 pub(crate) mod local;
 mod page_keys;
+pub(crate) mod page_read;
 #[cfg(any(target_os = "macos", test))]
 mod passkey;
 mod pick;
@@ -32,6 +37,7 @@ pub(crate) use registry::BrowserRegistry;
 
 pub(crate) fn forget_window<R: Runtime>(app: &AppHandle<R>, window_label: &str) {
     let removed = app.state::<BrowserRegistry>().remove_window(window_label);
+    lend::announce_ends(app);
     forget_passkey_watches(&removed);
 }
 

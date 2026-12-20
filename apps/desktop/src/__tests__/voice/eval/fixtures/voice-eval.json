@@ -3948,6 +3948,54 @@
       ]
     },
     {
+      "id": "brw-lend-01",
+      "lang": "it",
+      "on": "session",
+      "said": "presta questa scheda al Lead",
+      "plan": [
+        {
+          "cmd": "browser.lend",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "id": "brw-lend-02",
+      "lang": "en",
+      "on": "session",
+      "said": "lend this tab to the lead",
+      "plan": [
+        {
+          "cmd": "browser.lend",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "id": "brw-lend-03",
+      "lang": "it",
+      "on": "session",
+      "said": "riprendi la scheda dal Lead",
+      "plan": [
+        {
+          "cmd": "browser.takeBack",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "id": "brw-lend-04",
+      "lang": "en",
+      "on": "session",
+      "said": "take the tab back from the lead",
+      "plan": [
+        {
+          "cmd": "browser.takeBack",
+          "args": {}
+        }
+      ]
+    },
+    {
       "id": "brw-08",
       "lang": "en",
       "on": "session",

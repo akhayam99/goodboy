@@ -84,6 +84,12 @@ describe('the browser pane scenes', () => {
       'browser-errors-dark',
       'browser-handoff',
       'browser-handoff-dark',
+      'browser-lend',
+      'browser-lend-dark',
+      'browser-lend-ended',
+      'browser-lend-ended-dark',
+      'browser-lend-read',
+      'browser-lend-read-dark',
       'browser-network',
       'browser-network-dark',
       'browser-network-detail',
@@ -128,6 +134,19 @@ describe('the browser pane scenes', () => {
     for (const [id, Scene] of Object.entries(BROWSER_PANE_SCENES)) {
       expect(MOCK_SCENES[id]).toBe(Scene);
     }
+  });
+
+  it.each([
+    ['browser-lend', 'The Lead can read this tab while it stays on localhost:5173.'],
+    ['browser-lend-dark', 'The Lead can read this tab while it stays on localhost:5173.'],
+    ['browser-lend-read', /A Scout of the Lead read the page, last at/],
+    ['browser-lend-read-dark', /A Scout of the Lead read the page, last at/],
+    ['browser-lend-ended', 'The Lead can no longer read this tab: it left localhost:5173.'],
+    ['browser-lend-ended-dark', 'The Lead can no longer read this tab: it left localhost:5173.'],
+  ])('shows the lend line of %s', async (id, text) => {
+    mount({ id });
+
+    expect(await screen.findByText(text, {}, WAIT)).toBeTruthy();
   });
 
   it('opens the browser beside the session with its tabs in the head and its address in the row', async () => {
@@ -406,11 +425,13 @@ describe('the browser pane scenes', () => {
     expect(within(pane).getByRole('button', { name: 'Back' }).hasAttribute('disabled')).toBe(false);
   });
 
-  it('opens the page menu with its five rows', async () => {
+  it('opens the page menu with its six rows, the lend row second', async () => {
     mount({ id: 'browser-pane-more' });
 
     const menu = await screen.findByRole('menu', undefined, WAIT);
-    expect(within(menu).getAllByRole('menuitem')).toHaveLength(5);
+    const rows = within(menu).getAllByRole('menuitem');
+    expect(rows).toHaveLength(6);
+    expect(rows[1]?.textContent).toContain('Lend this tab to the Lead');
   });
 
   it('opens the site data of the workspace from Develop with the tab site first', async () => {

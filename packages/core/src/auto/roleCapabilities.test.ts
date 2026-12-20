@@ -89,7 +89,11 @@ describe('the tool flags of a role', () => {
     const flags = roleToolFlagsOf({ role: 'scribe' });
     expect(flags.isGrantOnly).toBe(true);
     expect(flags.tools).toEqual(['Read', 'Grep', 'Glob', 'Bash']);
-    expect(flags.allowed).toEqual(roleToolFlagsOf({ role: 'reviewer' }).allowed);
+    expect(flags.allowed).toEqual(
+      roleToolFlagsOf({ role: 'reviewer' }).allowed.filter(
+        (grant) => !grant.includes('query browser'),
+      ),
+    );
     expect(flags.allowed.some((grant) => /gh pr (comment|edit)/.test(grant))).toBe(false);
     expect(flags.denied).toContain('Bash(git push:*)');
     expect(flags.denied).toContain('Bash(git commit:*)');
@@ -289,6 +293,18 @@ const bridgeVerbs = (): ReadonlyArray<BridgeVerb> => {
 
 const READ_ROLES = ['scout', 'reviewer', 'scribe', 'git'] as const;
 
+const BROWSER_VERBS = ['tabs', 'page', 'console'] as const;
+
+const BINS = ['"$GOODBOY_BIN"', '$GOODBOY_BIN'] as const;
+
+type VerbParams = {
+  readonly role: (typeof READ_ROLES)[number];
+  readonly provider: string;
+};
+
+const isBrowserOffFor = ({ role, provider }: VerbParams): boolean =>
+  provider === 'browser' && role !== 'scout' && role !== 'reviewer';
+
 describe("the app's own query tool through the flags", () => {
   it('reads every verb of the bridge catalog', () => {
     expect(bridgeVerbs().length).toBeGreaterThan(40);
@@ -296,7 +312,9 @@ describe("the app's own query tool through the flags", () => {
 
   it.each(READ_ROLES)('lets a %s run every read verb, quoted or not, with no ask', (role) => {
     const flags = roleToolFlagsOf({ role });
-    for (const { provider, verb } of bridgeVerbs().filter((entry) => entry.isRead)) {
+    for (const { provider, verb } of bridgeVerbs().filter(
+      (entry) => entry.isRead && !isBrowserOffFor({ role, provider: entry.provider }),
+    )) {
       for (const bin of ['"$GOODBOY_BIN"', '$GOODBOY_BIN']) {
         const command = `${bin} query ${provider} ${verb} --json`;
         expect(
@@ -330,6 +348,57 @@ describe("the app's own query tool through the flags", () => {
       expect(roleToolFlagsOf({ role }).allowed.some((grant) => grant.includes('query'))).toBe(
         false,
       );
+    }
+  });
+});
+
+describe('the lent browser tab through the flags', () => {
+  it.each(['scout', 'reviewer'] as const)('lets a %s read a lent tab, quoted or not', (role) => {
+    const flags = roleToolFlagsOf({ role });
+    for (const bin of BINS) {
+      for (const verb of BROWSER_VERBS) {
+        const command = `${bin} query browser ${verb} --tab t1`;
+        expect(
+          flags.denied.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(false);
+        expect(
+          flags.allowed.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(true);
+      }
+    }
+    expect(flags.allowed).toContain('Bash("$GOODBOY_BIN" query browser --help)');
+  });
+
+  it.each(['planner', 'investigator', 'scribe', 'git', 'implementer', 'tester', 'docs'] as const)(
+    'grants a %s no browser verb and denies it every one',
+    (role) => {
+      const flags = roleToolFlagsOf({ role });
+      expect(flags.allowed.some((grant) => grant.includes('query browser'))).toBe(false);
+      for (const bin of BINS) {
+        for (const verb of BROWSER_VERBS) {
+          const command = `${bin} query browser ${verb} --tab t1`;
+          expect(
+            flags.denied.some((pattern) => globOf({ pattern }).test(command)),
+            command,
+          ).toBe(true);
+        }
+        expect(
+          flags.denied.some((pattern) => globOf({ pattern }).test(`${bin} query browser --help`)),
+        ).toBe(true);
+      }
+    },
+  );
+
+  it('keeps the browser verbs read-only for the roles that read them', () => {
+    for (const role of ['scout', 'reviewer'] as const) {
+      const { allowed } = roleToolFlagsOf({ role });
+      const granted = allowed.filter((grant) => grant.includes('query browser'));
+      expect(granted.length).toBeGreaterThan(0);
+      for (const grant of granted) {
+        expect(grant).toMatch(/query browser (tabs|page|console|--help)/);
+      }
     }
   });
 });

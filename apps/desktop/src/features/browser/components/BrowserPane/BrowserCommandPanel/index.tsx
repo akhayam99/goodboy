@@ -7,6 +7,7 @@ import {
   SegmentedTabs,
   cn,
 } from '@goodboy/ui';
+import type { SessionId } from '@goodboy/types';
 import { isSubmitChord } from '../../../../../shared/keyboard/isSubmitChord';
 import { useAppStore } from '../../../../../store';
 import type { BrowserVisit } from '../../../../../store/slices/browser-visits/types';
@@ -53,6 +54,7 @@ const SCOPE_OPTIONS = [
   { value: 'all', label: 'All' },
 ] as const satisfies ReadonlyArray<{ readonly value: BrowserTabListScope; readonly label: string }>;
 const NO_GROUPS: ReadonlyArray<CommandGroup> = [];
+const NO_SESSIONS: ReadonlyArray<SessionId> = [];
 
 export const BrowserCommandPanel = ({ model, field }: Props) => {
   const { sessionId } = model;
@@ -113,6 +115,16 @@ export const BrowserCommandPanel = ({ model, field }: Props) => {
   useEffect(() => {
     void useAppStore.getState().loadBrowserVisits({ sessionId });
   }, [sessionId]);
+
+  const listedSessions = useMemo(
+    () => (isList ? Array.from(new Set(page.groups.map((group) => group.sessionId))) : NO_SESSIONS),
+    [isList, page.groups],
+  );
+  useEffect(() => {
+    for (const owner of listedSessions) {
+      void useAppStore.getState().loadBrowserLends({ sessionId: owner });
+    }
+  }, [listedSessions]);
 
   useEffect(() => {
     setActiveId({ id: activeId });

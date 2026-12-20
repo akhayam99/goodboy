@@ -2,6 +2,7 @@
   "action:agent.copyName": "copies text to the clipboard, nothing to say aloud",
   "action:artifact.copySource": "copies text to the clipboard, nothing to say aloud",
   "action:branch.copyName": "copies text to the clipboard, nothing to say aloud",
+  "action:browserTab.lendToLead": "covered by browser.lend",
   "action:captureLine.snoozeHour": "covered by reminder.snoozeHour",
   "action:captureLine.snoozeTomorrow": "covered by reminder.snoozeTomorrow",
   "action:chats.archive": "works on a multi-selection, nothing to say aloud",

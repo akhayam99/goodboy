@@ -5,7 +5,9 @@ use std::sync::{Mutex, MutexGuard};
 use serde::Serialize;
 use tauri::Rect;
 
+use super::lend::{EndReason, LendChange, LendRead, LendWhat, TabLend};
 use super::local::{self, LocalFile, LocalGrant};
+use super::page_read::origin_of;
 use super::profile::ProfileId;
 use crate::util::lock_or_recover;
 
@@ -78,9 +80,37 @@ struct Tabs {
     closings: HashMap<(String, String), u64>,
     clearing: HashSet<ProfileId>,
     held_passkeys: HashSet<String>,
+    lends: HashMap<String, TabLend>,
+    ended_lends: Vec<(String, LendChange)>,
 }
 
 impl Tabs {
+    fn end_lend(&mut self, id: &str, reason: EndReason) {
+        let Some(lend) = self.lends.remove(id) else {
+            return;
+        };
+        let window_label = self
+            .by_id
+            .get(id)
+            .map(|tab| tab.window_label.clone())
+            .unwrap_or_default();
+        self.ended_lends
+            .push((window_label, LendChange::ended(&lend, reason)));
+    }
+
+    fn end_lends_where(&mut self, reason: EndReason, matches: impl Fn(&Tab) -> bool) {
+        let mut ids: Vec<String> = self
+            .lends
+            .keys()
+            .filter(|id| self.by_id.get(*id).is_some_and(&matches))
+            .cloned()
+            .collect();
+        ids.sort();
+        for id in ids {
+            self.end_lend(&id, reason);
+        }
+    }
+
     fn generation(&self, session_id: &str, window_label: &str) -> u64 {
         self.closings
             .get(&(session_id.to_string(), window_label.to_string()))
@@ -155,6 +185,36 @@ pub(crate) enum ClearRefusal {
     Clearing,
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum LendRefusal {
+    Gone,
+    OtherSession,
+    NotLive,
+    Moved,
+}
+
+pub(crate) struct LendRequest<'a> {
+    pub(crate) tab_id: &'a str,
+    pub(crate) session_id: &'a str,
+    pub(crate) origin: &'a str,
+    pub(crate) navigation: u64,
+    pub(crate) now_ms: i64,
+}
+
+pub(crate) struct EndLend<'a> {
+    pub(crate) tab_id: &'a str,
+    pub(crate) lent_at: i64,
+    pub(crate) reason: EndReason,
+}
+
+pub(crate) struct ReadNote<'a> {
+    pub(crate) tab_id: &'a str,
+    pub(crate) session_id: &'a str,
+    pub(crate) what: LendWhat,
+    pub(crate) role: &'a str,
+    pub(crate) now_ms: i64,
+}
+
 impl BrowserRegistry {
     pub(crate) fn reserve_popup(
         &self,
@@ -203,6 +263,7 @@ impl BrowserRegistry {
 
     pub(crate) fn close_session(&self, session_id: &str, window_labels: &[String]) -> Vec<String> {
         let mut tabs = lock_or_recover(&self.tabs);
+        tabs.end_lends_where(EndReason::Session, |tab| tab.facts.session_id == session_id);
         let mut labels: Vec<String> = window_labels.to_vec();
         labels.extend(
             tabs.by_id
@@ -343,6 +404,8 @@ impl BrowserRegistry {
         if tab.is_closed() {
             return None;
         }
+        tabs.end_lend(id, EndReason::Closed);
+        let tab = tabs.by_id.get_mut(id)?;
         let before = tab.facts.clone();
         tab.facts.state = TabState::Closed;
         tab.facts.is_shown = false;
@@ -360,6 +423,7 @@ impl BrowserRegistry {
     pub(crate) fn remove(&self, id: &str) -> Option<TabFacts> {
         let mut tabs = lock_or_recover(&self.tabs);
         tabs.held_passkeys.remove(id);
+        tabs.end_lend(id, EndReason::Closed);
         let removed = tabs.by_id.remove(id)?;
         for tab in tabs.by_id.values_mut() {
             if tab.trail_parent.as_deref() == Some(id) {
@@ -431,6 +495,7 @@ impl BrowserRegistry {
 
     pub(crate) fn remove_window(&self, window_label: &str) -> Vec<String> {
         let mut tabs = lock_or_recover(&self.tabs);
+        tabs.end_lends_where(EndReason::Window, |tab| tab.window_label == window_label);
         let mut removed: Vec<String> = tabs
             .by_id
             .iter()
@@ -545,6 +610,8 @@ impl BrowserRegistry {
         if tab.facts.is_shown || tab.is_closed() {
             return None;
         }
+        tabs.end_lend(id, EndReason::Closed);
+        let tab = tabs.by_id.get_mut(id)?;
         tab.facts.state = TabState::Closed;
         Some(tab.facts.clone())
     }
@@ -651,6 +718,110 @@ impl BrowserRegistry {
 
     pub(crate) fn set_passkey_blocked(&self, id: &str, is_blocked: bool) -> Option<TabFacts> {
         self.update(id, |facts| facts.is_passkey_blocked = is_blocked)
+    }
+
+    pub(crate) fn begin_lend(
+        &self,
+        request: LendRequest<'_>,
+    ) -> Result<(TabLend, bool), LendRefusal> {
+        let mut tabs = lock_or_recover(&self.tabs);
+        let tab = tabs.by_id.get(request.tab_id).ok_or(LendRefusal::Gone)?;
+        if tab.facts.session_id != request.session_id {
+            return Err(LendRefusal::OtherSession);
+        }
+        if let Some(lend) = tabs.lends.get(request.tab_id) {
+            return Ok((lend.clone(), false));
+        }
+        if tab.facts.state != TabState::Live {
+            return Err(LendRefusal::NotLive);
+        }
+        if tab.navigation != request.navigation {
+            return Err(LendRefusal::Moved);
+        }
+        let lend = TabLend {
+            tab_id: request.tab_id.to_string(),
+            session_id: request.session_id.to_string(),
+            origin: request.origin.to_string(),
+            lent_at: request.now_ms,
+            last_read: None,
+        };
+        tabs.lends.insert(request.tab_id.to_string(), lend.clone());
+        Ok((lend, true))
+    }
+
+    pub(crate) fn lend_of(&self, id: &str) -> Option<TabLend> {
+        lock_or_recover(&self.tabs).lends.get(id).cloned()
+    }
+
+    pub(crate) fn lends_in(&self, session_id: &str, window_label: &str) -> Vec<TabLend> {
+        let tabs = lock_or_recover(&self.tabs);
+        Self::lends_sorted(&tabs, |tab| {
+            tab.facts.session_id == session_id && tab.window_label == window_label
+        })
+    }
+
+    pub(crate) fn lends_of_session(&self, session_id: &str) -> Vec<TabLend> {
+        let tabs = lock_or_recover(&self.tabs);
+        Self::lends_sorted(&tabs, |tab| tab.facts.session_id == session_id)
+    }
+
+    fn lends_sorted(tabs: &Tabs, wanted: impl Fn(&Tab) -> bool) -> Vec<TabLend> {
+        let mut found: Vec<(u64, TabLend)> = tabs
+            .lends
+            .iter()
+            .filter_map(|(id, lend)| {
+                let tab = tabs.by_id.get(id).filter(|tab| wanted(tab))?;
+                Some((tab.opened, lend.clone()))
+            })
+            .collect();
+        found.sort_by_key(|(opened, _)| *opened);
+        found.into_iter().map(|(_, lend)| lend).collect()
+    }
+
+    pub(crate) fn end_lend(&self, id: &str, reason: EndReason) {
+        lock_or_recover(&self.tabs).end_lend(id, reason);
+    }
+
+    pub(crate) fn end_lend_made_at(&self, request: EndLend<'_>) {
+        let mut tabs = lock_or_recover(&self.tabs);
+        let is_same = tabs
+            .lends
+            .get(request.tab_id)
+            .is_some_and(|lend| lend.lent_at == request.lent_at);
+        if is_same {
+            tabs.end_lend(request.tab_id, request.reason);
+        }
+    }
+
+    pub(crate) fn end_lend_off_origin(&self, id: &str, url: &str) {
+        let mut tabs = lock_or_recover(&self.tabs);
+        let Some(lend) = tabs.lends.get(id) else {
+            return;
+        };
+        let origin = super::guard::parse_address(url).and_then(|parsed| origin_of(&parsed));
+        if origin.as_deref() == Some(lend.origin.as_str()) {
+            return;
+        }
+        tabs.end_lend(id, EndReason::Origin);
+    }
+
+    pub(crate) fn note_lend_read(&self, note: ReadNote<'_>) -> Option<(String, LendChange)> {
+        let mut tabs = lock_or_recover(&self.tabs);
+        let window_label = tabs.by_id.get(note.tab_id)?.window_label.clone();
+        let lend = tabs.lends.get_mut(note.tab_id)?;
+        if lend.session_id != note.session_id {
+            return None;
+        }
+        lend.last_read = Some(LendRead {
+            at: note.now_ms,
+            what: note.what,
+            role: note.role.to_string(),
+        });
+        Some((window_label, LendChange::lent(lend)))
+    }
+
+    pub(crate) fn take_lend_ends(&self) -> Vec<(String, LendChange)> {
+        std::mem::take(&mut lock_or_recover(&self.tabs).ended_lends)
     }
 
     fn update(&self, id: &str, change: impl FnOnce(&mut TabFacts)) -> Option<TabFacts> {

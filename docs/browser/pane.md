@@ -191,7 +191,9 @@ The page menu (`BrowserMoreMenu`, label "Page menu", off rules in
 `MenuTriggerButton` with `aria-haspopup` and `aria-expanded`. It exists only
 while a tab is shown and the address is not being edited. It holds Send to
 agent
-([doors.md](doors.md#send-to-agent)), Pin to the session's project or Unpin
+([doors.md](doors.md#send-to-agent)), Lend this tab to the Lead or Take back from the
+Lead right under it ([doors.md](doors.md#lend-a-tab-to-the-lead), shown for a live web
+tab only), Pin to the session's project or Unpin
 (⌘D, absent without a project), Clear data of the site (`clearDataRowOf`, an
 inline confirm, off without a web page view; a view the open menu hides still
 counts; the confirm lists the sign-in sites of the tab's trail,
@@ -199,7 +201,7 @@ counts; the confirm lists the sign-in sites of the tab's trail,
 off macOS, where the store is cleared whole), This tab and Develop, and in a
 last group of its own Clear every site in the workspace (the same confirm and
 off rule). Both clear rows sit under one **Clear data** row, so the menu stays
-at five rows, and each asks inside the submenu (`browserClearRowsOf`). Both
+at six rows with the lend row, and each asks inside the submenu (`browserClearRowsOf`). Both
 confirms say open tabs close and reopen
 ([lifecycle.md](lifecycle.md#clearing-browser-data)).
 This tab (`browserTabRowsOf`) holds Copy address, Duplicate
