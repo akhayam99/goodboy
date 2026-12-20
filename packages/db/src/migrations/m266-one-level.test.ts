@@ -37,12 +37,17 @@ const seedWorkspace = async ({ db, id, rules, lead }: SeedParams): Promise<void>
   );
 };
 
-const rulesOf = async ({ db, id }: { readonly db: Database; readonly id: string }) => {
+type RulesOfParams = {
+  readonly db: Database;
+  readonly id: string;
+};
+
+const rulesOf = async ({ db, id }: RulesOfParams) => {
   const rows = await db.select<RulesRow>('SELECT id, workflow_rules FROM workspaces WHERE id = ?', [
     id,
   ]);
   const text = rows[0]?.workflow_rules ?? null;
-  return text === null ? null : (JSON.parse(text) as Record<string, unknown>);
+  return text === null ? null : JSON.parse(text);
 };
 
 describe('m266 one level', () => {

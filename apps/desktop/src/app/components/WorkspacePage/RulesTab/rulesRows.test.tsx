@@ -12,7 +12,12 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { BudgetRule, ProviderBudgetStatus } from '@goodboy/types';
+import {
+  brandId,
+  type BudgetRule,
+  type IsoDateTime,
+  type ProviderBudgetStatus,
+} from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -53,7 +58,7 @@ const ANTHROPIC_RULE: BudgetRule = {
   capUsd: 170,
   alertThresholdPct: 80,
   extraTokensBudget: null,
-  createdAt: '2026-12-01T00:00:00.000Z' as BudgetRule['createdAt'],
+  createdAt: brandId<IsoDateTime>({ value: '2026-12-01T00:00:00.000Z' }),
 };
 
 let useAppStore: StoryStore;
