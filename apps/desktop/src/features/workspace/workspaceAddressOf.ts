@@ -1,6 +1,6 @@
 import { TASKS } from '@goodboy/core/settings';
 import type { PlanPage } from '../settings/workspaceSettings/planPages';
-import { RULES_GROUPS, type RulesSection } from './rulesSection';
+import type { RulesSection } from './rulesSection';
 import type { WorkspaceTab } from './workspaceTab';
 
 export type WorkspaceAddress = {
@@ -35,13 +35,20 @@ const PLAN_PAGE_ADDRESS = {
   'review-replies': rulesAt({ section: 'replies-and-commits' }),
 } as const satisfies Record<PlanPage, WorkspaceAddress>;
 
-const RULES_SECTION_ADDRESSES: ReadonlyArray<readonly [string, WorkspaceAddress]> =
-  RULES_GROUPS.flatMap((group) =>
-    group.sections.map((entry): readonly [string, WorkspaceAddress] => [
-      entry.id,
-      rulesAt({ section: entry.id }),
-    ]),
-  );
+const RULES_SECTION_IDS = [
+  'about-you',
+  'guidance',
+  'initiative',
+  'permissions',
+  'spending',
+  'trust',
+  'branches',
+  'replies-and-commits',
+] as const satisfies ReadonlyArray<RulesSection>;
+
+const RULES_SECTION_ADDRESSES = RULES_SECTION_IDS.map(
+  (section): readonly [string, WorkspaceAddress] => [section, rulesAt({ section })],
+);
 
 export const WORKSPACE_ADDRESS_OF_SECTION: ReadonlyMap<string, WorkspaceAddress> = new Map<
   string,
