@@ -35,7 +35,7 @@ export const accountRowsOf = ({
   return TOOL_ORDER.flatMap((provider): ReadonlyArray<AccountRow> => {
     const name = integrationLabel({ provider });
     if (provider === 'github') {
-      if (isGithubConnected({ statuses: [workspaceGithub] })) {
+      if (workspaceGithub?.scoped === true && isGithubConnected({ statuses: [workspaceGithub] })) {
         return [
           { provider, name, detail: joinFacts({ facts: [workspaceGithub?.user, differentKey] }) },
         ];

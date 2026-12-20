@@ -26,6 +26,10 @@ const LINEAR: IntegrationBinding = {
 
 const CONNECTED: GhTokenStatus = { mode: 'gh-cli', available: true, user: 'robin-hale' };
 
+const OVERRIDE: GhTokenStatus = { ...CONNECTED, scoped: true };
+
+const INHERITED: GhTokenStatus = { ...CONNECTED, scoped: false };
+
 const ABSENT: GhTokenStatus = { mode: 'absent', available: false };
 
 describe('accountRowsOf', () => {
@@ -46,11 +50,24 @@ describe('accountRowsOf', () => {
     const rows = accountRowsOf({
       workspaceName: 'Harborline',
       integrations: [],
-      workspaceGithub: CONNECTED,
+      workspaceGithub: OVERRIDE,
       globalGithub: CONNECTED,
       usage: {},
     });
     expect(rows[0]?.detail).toBe('robin-hale · A different key for Harborline');
+  });
+
+  it('treats a workspace status that inherits the global key as no override', () => {
+    const rows = accountRowsOf({
+      workspaceName: 'Harborline',
+      integrations: [],
+      workspaceGithub: INHERITED,
+      globalGithub: CONNECTED,
+      usage: {},
+    });
+    expect(rows).toEqual([
+      { provider: 'github', name: 'GitHub', detail: 'robin-hale · all workspaces' },
+    ]);
   });
 
   it('lists one row for each connected tool and none for the others', () => {
