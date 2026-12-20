@@ -34,6 +34,8 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { WorkspacePage } from './index';
+import { aGitStatusOf } from '../../../features/workspace/testing/aGitStatusOf';
+import { aSecurityFindingIn } from '../../../features/workspace/testing/aSecurityFindingIn';
 
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const WAIT = { timeout: 5_000 };
@@ -220,7 +222,11 @@ describe('the Workspace page', () => {
 
     act(() => {
       useAppStore.setState({
-        openSecurityFindings: { [WORKSPACE_ID]: [{}, {}, {}] } as never,
+        openSecurityFindings: {
+          [WORKSPACE_ID]: ['finding-1', 'finding-2', 'finding-3'].map((id) =>
+            aSecurityFindingIn({ workspaceId: WORKSPACE_ID, id }),
+          ),
+        },
       });
     });
 
@@ -238,7 +244,7 @@ describe('the Workspace page', () => {
     act(() => {
       useAppStore.setState({
         projects: [...useAppStore.getState().projects, missing],
-        projectGitStatus: { [missing.id]: { state: 'missing' } } as never,
+        projectGitStatus: { [missing.id]: aGitStatusOf({ state: 'missing' }) },
       });
     });
 

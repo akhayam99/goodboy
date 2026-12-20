@@ -1,24 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { ProjectId, WorkspaceGitStatus, WorkspaceId } from '@goodboy/types';
+import { brandId, type ProjectId, type WorkspaceId } from '@goodboy/types';
+import { aProject } from '@goodboy/types/testing';
 import {
   missingFoldersCountOf,
   openFindingsCountOf,
   type TabBadgeState,
 } from './workspaceTabBadges';
+import { aGitStatusOf } from './testing/aGitStatusOf';
+import { aSecurityFindingIn } from './testing/aSecurityFindingIn';
 
-const HARBORLINE = 'ws-1' as WorkspaceId;
-const NORTHWIND = 'ws-2' as WorkspaceId;
-
-const gitStatus = (state: WorkspaceGitStatus['state']): WorkspaceGitStatus => ({
-  state,
-  branch: null,
-  headSubject: null,
-  upstreamDistance: { kind: 'unknown', reason: 'rev-list-failed' },
-  workingTree: { kind: 'unknown', reason: 'status-read-failed' },
-  upstream: null,
-  inProgress: null,
-});
+const HARBORLINE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
+const NORTHWIND = brandId<WorkspaceId>({ value: 'workspace-northwind' });
 
 const stateOf = (overrides: Partial<TabBadgeState>): TabBadgeState => ({
   openSecurityFindings: {},
@@ -30,7 +23,13 @@ const stateOf = (overrides: Partial<TabBadgeState>): TabBadgeState => ({
 describe('workspaceTabBadges', () => {
   it('counts the open security findings of this workspace only', () => {
     const state = stateOf({
-      openSecurityFindings: { [HARBORLINE]: [{}, {}], [NORTHWIND]: [{}] } as never,
+      openSecurityFindings: {
+        [HARBORLINE]: [
+          aSecurityFindingIn({ workspaceId: HARBORLINE, id: 'finding-1' }),
+          aSecurityFindingIn({ workspaceId: HARBORLINE, id: 'finding-2' }),
+        ],
+        [NORTHWIND]: [aSecurityFindingIn({ workspaceId: NORTHWIND, id: 'finding-3' })],
+      },
     });
 
     expect(openFindingsCountOf({ state, workspaceId: HARBORLINE })).toBe(2);
@@ -38,19 +37,15 @@ describe('workspaceTabBadges', () => {
   });
 
   it('counts the missing folders of this workspace only', () => {
-    const p1 = 'p1' as ProjectId;
-    const p2 = 'p2' as ProjectId;
-    const p3 = 'p3' as ProjectId;
+    const missing = aProject({ id: brandId<ProjectId>({ value: 'p1' }), workspaceId: HARBORLINE });
+    const ready = aProject({ id: brandId<ProjectId>({ value: 'p2' }), workspaceId: HARBORLINE });
+    const other = aProject({ id: brandId<ProjectId>({ value: 'p3' }), workspaceId: NORTHWIND });
     const state = stateOf({
-      projects: [
-        { id: p1, workspaceId: HARBORLINE },
-        { id: p2, workspaceId: HARBORLINE },
-        { id: p3, workspaceId: NORTHWIND },
-      ] as never,
+      projects: [missing, ready, other],
       projectGitStatus: {
-        [p1]: gitStatus('missing'),
-        [p2]: gitStatus('ready'),
-        [p3]: gitStatus('missing'),
+        [missing.id]: aGitStatusOf({ state: 'missing' }),
+        [ready.id]: aGitStatusOf({ state: 'ready' }),
+        [other.id]: aGitStatusOf({ state: 'missing' }),
       },
     });
 
