@@ -10,7 +10,6 @@ import { PROVIDER_LABEL } from '../../../../features/providers/providerLabel';
 import type { ProviderCooldowns } from '../../../../features/providers/routing';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
 import { formatIntl } from '../../../../shared/utils/time/formatIntl';
-import { NAMES } from '../../../../shared/utils/names';
 
 type Params = Readonly<{
   role: AutoDelegationRole;
@@ -28,7 +27,7 @@ type Params = Readonly<{
   offer?: WeightClass | null;
 }>;
 
-const FIX = `Change providers or visible models in ${NAMES.workspacePage}, ${NAMES.models}.`;
+const FIX = `Change providers or visible models in Workspace, Models.`;
 
 type ProviderBlockParams = Omit<Params, 'connected' | 'offer'> & Readonly<{ provider: ProviderId }>;
 

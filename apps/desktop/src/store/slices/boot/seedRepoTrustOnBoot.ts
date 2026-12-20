@@ -1,6 +1,5 @@
 import { seedRepoTrust } from '../../../features/repoTrust/seedRepoTrust';
 import type { GetFn } from './types';
-import { NAMES } from '../../../shared/utils/names';
 
 type Params = {
   readonly get: GetFn;
@@ -15,6 +14,6 @@ export const seedRepoTrustOnBoot = async ({ get }: Params): Promise<void> => {
     kind: 'project-adopted',
     severity: 'success',
     title: 'Your projects keep their agent config',
-    body: `Their settings, hooks and tools stay loaded. Review them in ${NAMES.workspacePage}, ${NAMES.rules}.`,
+    body: `Their settings, hooks and tools stay loaded. Review them in Workspace, Rules.`,
   });
 };
