@@ -126,8 +126,9 @@ describe('PushBanner', () => {
     fireEvent.click(within(confirm).getByRole('button', { name: 'Replies and commits' }));
 
     expect(store.getState().appStudio).toEqual({
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'review-replies' },
+      kind: 'workspace',
+      tab: 'rules',
+      section: 'replies-and-commits',
     });
   });
 

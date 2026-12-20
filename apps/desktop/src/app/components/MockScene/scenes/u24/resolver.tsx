@@ -5,6 +5,7 @@ import { useAppStore } from '../../../../../store';
 import { AppFrame } from '../audit/AppFrame';
 import { seedFrame } from '../audit/frameSeed';
 import { installSettingsInvokeMocks } from '../audit/installSettingsInvokeMocks';
+import { workspaceStudioOf } from '../../../../../features/workspace/workspaceStudioOf';
 
 const OPEN_DELAY_MS = 30;
 
@@ -166,7 +167,7 @@ const ModelsOverApp = ({ policy, openRole, scrollTo, page }: Props) => {
         return;
       }
       useAppStore.getState().navigate({
-        studio: { kind: 'settings', focus: { scope: 'workspace', section: 'models' } },
+        studio: workspaceStudioOf({ section: 'models' }),
       });
     }, OPEN_DELAY_MS);
     return () => window.clearTimeout(id);

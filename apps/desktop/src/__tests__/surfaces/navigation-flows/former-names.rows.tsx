@@ -1,15 +1,12 @@
-import { both, heading, lens, openPalette, studio, visible, type Row } from './harness';
+import { both, heading, lens, openPalette, workspacePage, studio, type Row } from './harness';
 
 export const FORMER_NAME_ROWS: ReadonlyArray<Row> = [
   ...['Runs', 'Start as', 'Rules', 'Workflow rules'].map((former): Row => ({
-    name: `searching ${former} lands on the Workspace page`,
-    covers: ['openSettings', 'scope:workspace'],
+    name: `searching ${former} finds Initiative on the Workspace page`,
+    covers: ['openWorkspacePage'],
     door: 'palette',
-    open: () => openPalette(/^Workspace settings: Lead and workflows/, former),
-    lands: both(
-      () => studio('Workspace'),
-      () => visible('tab', 'Workflows'),
-    ),
+    open: () => openPalette(/^Workspace settings: Initiative/, former),
+    lands: () => workspacePage(),
   })),
   {
     name: 'searching Open Workflows finds Open Runs in a session',

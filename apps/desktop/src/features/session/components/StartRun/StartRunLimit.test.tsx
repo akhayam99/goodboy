@@ -261,8 +261,9 @@ describe('StartRun limit by kind', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Change default' }));
 
     expect(useAppStore.getState().appStudio).toEqual({
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'general' },
+      kind: 'workspace',
+      tab: 'rules',
+      section: 'initiative',
     });
   });
 

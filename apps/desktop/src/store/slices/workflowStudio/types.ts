@@ -53,6 +53,5 @@ export type WorkflowStudioState = {
   readonly workflowGenerations: Readonly<Record<WorkspaceId, WorkflowGeneration | undefined>>;
   readonly workflowStudioFocus: WorkflowId | null;
   readonly workflowStudioView: StudioHomeView;
-  readonly everyRunFocusRow: string | null;
   readonly workflowRunHistory: Readonly<Record<WorkspaceId, WorkflowRunHistoryLoad | undefined>>;
 };

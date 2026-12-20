@@ -30,10 +30,7 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
   { page: 'workflows', files: ['features/workflows/components/WorkflowsPanel/index.tsx'] },
   {
     page: 'settings',
-    files: [
-      'features/settings/components/SettingsStudio/AppScopePanel.tsx',
-      'features/settings/components/SettingsStudio/WorkspaceScopePanel.tsx',
-    ],
+    files: ['features/settings/components/SettingsStudio/AppScopePanel.tsx'],
   },
   {
     page: 'connections',

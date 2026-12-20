@@ -5,14 +5,14 @@ import { useAppStore } from '../../../../../store';
 import { usePickFolder } from '../../../../../shared/hooks/usePickFolder';
 import { useShowToast } from '../../../../../shared/components/Toast/useShowToast';
 import { undoable } from '../../../../../shared/utils/undoable';
-import { openSettings } from '../../../../settings/openSettings';
+import { openWorkspacePage } from '../../../openWorkspacePage';
 
 type Params = {
   readonly workspace: Workspace | null;
 };
 
 const openFolders = (): void => {
-  openSettings({ scope: 'workspace', section: 'projects' });
+  openWorkspacePage({ section: 'projects' });
 };
 
 export const useAddFolderHere = ({ workspace }: Params): (() => Promise<void>) => {

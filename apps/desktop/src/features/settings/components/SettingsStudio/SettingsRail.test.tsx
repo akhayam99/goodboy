@@ -23,16 +23,11 @@ const STATUS: SettingsStatus = {
     updatesTone: 'info',
     storageText: undefined,
     storageTone: undefined,
-    securityFindingsText: undefined,
-    securityFindingsTone: undefined,
-    workspaceText: undefined,
-    workspaceTone: undefined,
   },
 };
 
 type MountParams = {
   readonly pageKey?: string;
-  readonly workspaceName?: string | null;
   readonly isIphonePaired?: boolean;
 };
 
@@ -46,69 +41,49 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-const mount = ({
-  pageKey = 'app:general',
-  workspaceName = 'Harborline',
-  isIphonePaired = false,
-}: MountParams = {}) => {
+const mount = ({ pageKey = 'app:general', isIphonePaired = false }: MountParams = {}) => {
   const onSelect = vi.fn();
-  const groups = settingsDirectory({ status: STATUS, workspaceName, isIphonePaired });
-  render(
-    <SettingsRail
-      pageKey={pageKey}
-      groups={groups}
-      workspaceName={workspaceName}
-      onSelect={onSelect}
-    />,
-  );
+  const groups = settingsDirectory({ status: STATUS, isIphonePaired });
+  render(<SettingsRail pageKey={pageKey} groups={groups} onSelect={onSelect} />);
   return { onSelect };
 };
 
 describe('SettingsRail', () => {
-  it('puts a heading only on the workspace scope, named by the workspace, under the Mac pages', () => {
+  it('lists only the This Mac pages, with no heading and no workspace group', () => {
     mount();
 
-    const headings = screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent);
-
-    expect(headings).toEqual(['Harborline']);
+    expect(screen.queryAllByRole('heading', { level: 2 })).toEqual([]);
     screen.getByRole('list', { name: 'This Mac settings' });
+    expect(screen.getAllByRole('list')).toHaveLength(1);
+    expect(screen.queryByText('Open a workspace to see its settings.')).toBeNull();
   });
 
   it('draws every page row as one line of text', () => {
     mount();
     const nav = screen.getByRole('navigation', { name: 'Settings scopes' });
-    const groups = settingsDirectory({ status: STATUS, workspaceName: 'Harborline' });
+    const groups = settingsDirectory({ status: STATUS });
     const labels = new Set(groups.flatMap((group) => group.pages.map((page) => page.label)));
 
     const rows = within(nav)
       .getAllByRole('listitem')
       .map((item) => item.textContent ?? '');
-    expect(rows.length).toBeGreaterThan(10);
+    expect(rows.length).toBeGreaterThan(3);
     expect(rows.filter((row) => !labels.has(row))).toEqual([]);
   });
 
-  it('lists the pages of each scope in order, without iPhone until a phone is paired', () => {
+  it('lists the pages in order, without iPhone until a phone is paired', () => {
     mount();
-    const labelsOf = (name: string) =>
-      within(screen.getByRole('list', { name }))
-        .getAllByRole('button')
-        .map((button) => button.textContent);
 
-    expect(labelsOf('This Mac settings')).toEqual([
+    expect(
+      within(screen.getByRole('list', { name: 'This Mac settings' }))
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual([
       'Look and alerts',
       'Editor, terminal, git',
       'Keyboard shortcuts',
       'Storage and search',
       'Backup and reset',
-    ]);
-    expect(labelsOf('Harborline settings')).toEqual([
-      'Projects',
-      'About you',
-      'Models',
-      'Lead and workflows',
-      'Permissions',
-      'Branches',
-      'Replies and commits',
     ]);
   });
 
@@ -128,15 +103,14 @@ describe('SettingsRail', () => {
     );
   });
 
-  it('keeps Models under the workspace, current, with no run defaults row in the rail', () => {
-    mount({ pageKey: 'workspace:models' });
+  it.each(['Projects', 'Models', 'Lead and workflows', 'Permissions', 'Branches', 'About you'])(
+    'has no %s row, because the workspace pages live on the Workspace page',
+    (label) => {
+      mount();
 
-    const workspace = screen.getByRole('list', { name: 'Harborline settings' });
-    const models = within(workspace).getByRole('button', { name: 'Models' });
-    expect(models.getAttribute('aria-current')).toBe('true');
-
-    expect(screen.queryByRole('button', { name: /^Run defaults/ })).toBeNull();
-  });
+      expect(screen.queryByRole('button', { name: new RegExp(`^${label}`) })).toBeNull();
+    },
+  );
 
   it('has no Providers or Integrations folder left', () => {
     mount();
@@ -146,23 +120,13 @@ describe('SettingsRail', () => {
     expect(screen.queryByRole('button', { name: /^Providers/ })).toBeNull();
   });
 
-  it.each(['Harborline', null])(
-    'holds only settings pages, with no row pointing to Connections (workspace %s)',
-    (workspaceName) => {
-      mount({ workspaceName });
+  it('holds only settings pages, with no row pointing to Connections', () => {
+    mount();
 
-      const nav = screen.getByRole('navigation', { name: 'Settings scopes' });
-      expect(within(nav).queryByText(/^Moved to/)).toBeNull();
-      expect(within(nav).queryByRole('button', { name: 'Open Connections' })).toBeNull();
-      expect(nav.querySelector('[data-settings-moved]')).toBeNull();
-    },
-  );
-
-  it('says how to see workspace pages when no workspace is open', () => {
-    mount({ workspaceName: null });
-
-    expect(screen.getByText('Open a workspace to see its settings.')).toBeDefined();
-    expect(screen.queryByText('Integrations belong to a workspace.')).toBeNull();
+    const nav = screen.getByRole('navigation', { name: 'Settings scopes' });
+    expect(within(nav).queryByText(/^Moved to/)).toBeNull();
+    expect(within(nav).queryByRole('button', { name: 'Open Connections' })).toBeNull();
+    expect(nav.querySelector('[data-settings-moved]')).toBeNull();
   });
 
   it('puts the update dot on Look and alerts, where Updates is a band', () => {

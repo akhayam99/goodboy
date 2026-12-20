@@ -1,8 +1,8 @@
 import type { OverrideSettings } from '@goodboy/types';
 import type { ProviderDisplayInfo } from '../../../../features/providers/providers';
 import { useAppStore } from '../../../../store';
-import { SettingsFrame } from './audit/SettingsFrame';
 import { SETTINGS_WORKSPACE } from './audit/settingsSeed';
+import { WorkspaceSectionScene } from './surfaces/workspace-page/WorkspaceSectionScene';
 
 const CAPABILITIES = {
   models: [],
@@ -132,5 +132,5 @@ const seedProvidersScene = (): void => {
 };
 
 export const ProvidersScene = () => (
-  <SettingsFrame focus={{ scope: 'workspace', section: 'models' }} seed={seedProvidersScene} />
+  <WorkspaceSectionScene section="models" seed={seedProvidersScene} />
 );

@@ -17,6 +17,8 @@ export const WorkspacePageSlot = () => {
       workspace={workspace ?? SETTINGS_WORKSPACE}
       tab={studio.tab}
       section={studio.section ?? null}
+      row={studio.row ?? null}
+      flow={studio.flow ?? null}
       onClose={noop}
     />
   );

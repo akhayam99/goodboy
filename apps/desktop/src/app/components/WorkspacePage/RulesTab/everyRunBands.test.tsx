@@ -38,21 +38,25 @@ import { SpendBand } from '../../../../features/workflows/components/WorkflowRul
 import { EveryRunModels } from '../../../../features/workflows/components/EveryRun/EveryRunModels';
 import { RunsAdvancedBand } from '../../../../features/settings/components/SettingsStudio/RunsAdvancedBand';
 import type { WorkspaceId } from '@goodboy/types';
-import { RulesRowFocus } from './RulesRowFocus';
+import { SettingRowFocusContext } from '../../../../features/settings/settingRowFocusContext';
 
 type EveryRunProps = {
   readonly workspaceId: WorkspaceId;
+  readonly row?: string | null;
+  readonly onShown?: () => void;
 };
 
-const EveryRun = ({ workspaceId }: EveryRunProps) => (
-  <RulesRowFocus>
+const noopShown = (): void => undefined;
+
+const EveryRun = ({ workspaceId, row = null, onShown = noopShown }: EveryRunProps) => (
+  <SettingRowFocusContext value={{ row, onShown }}>
     <LevelBand workspaceId={workspaceId} />
     <SpendBand workspaceId={workspaceId} />
     <ReplyLengthBand workspaceId={workspaceId} />
     <EveryRunModels workspaceId={workspaceId} />
     <GuidanceBand workspaceId={workspaceId} />
     <RunsAdvancedBand workspaceId={workspaceId} />
-  </RulesRowFocus>
+  </SettingRowFocusContext>
 );
 
 let useAppStore: StoryStore;
@@ -333,12 +337,12 @@ describe('Every run', () => {
       configurable: true,
       value: scrollIntoView,
     });
-    useAppStore.setState({ everyRunFocusRow: 'parallel-agents' });
-    render(<EveryRun workspaceId={HARBORLINE.id} />);
+    const onShown = vi.fn();
+    render(<EveryRun workspaceId={HARBORLINE.id} row="parallel-agents" onShown={onShown} />);
 
     screen.getByRole('switch', { name: 'Parallel agents' });
     expect(scrollIntoView).toHaveBeenCalled();
-    await waitFor(() => expect(useAppStore.getState().everyRunFocusRow).toBeNull());
+    await waitFor(() => expect(onShown).toHaveBeenCalled());
   });
 
   it('names no provider rule of its own', () => {

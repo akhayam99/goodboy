@@ -342,7 +342,7 @@ The Lead asks for a weight and an effort for each, Goodboy picks the model from 
 
 When the provider a role would use is at its usage limit, the work moves to another connected provider, on a model you haven't hidden. Any role can run wherever the Lead can. If a provider cannot limit a role, the role runs on its brief. Goodboy puts back any file it changed outside its job and keeps the patch.
 
-When no provider can take a role, the Lead hears each provider and why. It reads "Claude: weekly limit until Sat 21:59. Codex: cooling down after a limit." and points to **Settings › This workspace › Models**.
+When no provider can take a role, the Lead hears each provider and why. It reads "Claude: weekly limit until Sat 21:59. Codex: cooling down after a limit." and points to **Workspace › Models**.
 
 When a new Implementer child's task fits a narrower role, Goodboy refuses it once and names that role. The Lead can resend it with a reason.
 

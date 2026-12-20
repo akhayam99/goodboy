@@ -28,14 +28,10 @@ const STATUS: SettingsStatus = {
     updatesTone: undefined,
     storageText: undefined,
     storageTone: undefined,
-    securityFindingsText: undefined,
-    securityFindingsTone: undefined,
-    workspaceText: undefined,
-    workspaceTone: undefined,
   },
 };
 
-const GROUPS = settingsDirectory({ status: STATUS, workspaceName: 'Harborline' });
+const GROUPS = settingsDirectory({ status: STATUS });
 
 const FOLD_KEY = studioRailFoldKey({ surface: 'settings' });
 
@@ -84,7 +80,6 @@ const mount = () =>
     <SettingsScopesLayout
       pageKey="general"
       groups={GROUPS}
-      workspaceName="Harborline"
       onScopeChange={() => undefined}
       placement="page"
       detail={<p>detail</p>}

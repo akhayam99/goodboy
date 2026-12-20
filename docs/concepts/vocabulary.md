@@ -227,8 +227,8 @@ A button or menu entry takes its verb from this table, and the old verb stays a
 
 ## Pages and settings
 
-- The Settings rail has two groups, **This Mac** and the workspace name, one page
-  per job you open Settings for (`appSections.ts`, `workspacePages.ts`). iPhone
+- The Settings rail has one group, **This Mac**, one page per job you open
+  Settings for (`appSections.ts`). The workspace pages live on the Workspace page. iPhone
   stays out of the rail until a phone is paired. **Updates** is a band at the
   end of Look and alerts, and **Secrets in saved scripts** a band of the
   workspace's Permissions page.

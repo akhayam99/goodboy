@@ -161,11 +161,11 @@ Settings opens from the foot of the places rail or with **⌘,**, on the page yo
 
 #### Pages
 
-Its pages sit in their own list at its left, which folds, in two groups named for where they apply. Each page is one thing you came to change.
+Its pages sit in their own list at its left, which folds. Each page is one thing you came to change.
 
-- The first group, with no heading and the same for every workspace, holds Look and alerts, Editor, terminal, git, Keyboard shortcuts, Storage and search and Backup and reset.
-- Your workspace, by its name, holds Projects, About you, **Models**, Permissions, Branches and Replies and commits.
-- The run defaults and the edit mode of new sessions live on the **Rules** tab of **Workspace**. The Lead model and the weights live in **Models**. A direct link to Settings opens them there.
+- The one group, with no heading, holds Look and alerts, Editor, terminal, git, Keyboard shortcuts, Storage and search and Backup and reset.
+- Settings is only for This Mac. Projects, About you, **Models**, Permissions, Branches and Replies and commits live on the Workspace page. An old link or a search opens them there.
+- The run defaults and the edit mode of new sessions live on the **Rules** tab, in **Initiative**. The Lead model and the weights live in **Models**.
 - The **iPhone** page joins the list once a phone is paired. Until then Search or run finds it.
 - The **Now** pill in the top bar lists your iPhone under **This Mac**. Its row says Live, Offline or a pairing problem, and a click opens the iPhone page. A switch on that page hides the row.
 
@@ -203,6 +203,6 @@ This part is for contributors and agents who change the feature.
 
 - Update needed: `agentRowOf` turns a found CLI whose auth reason is `cli_too_old` into the `outdated` row, and its button runs `updateProviderCli`. The version gate is in `docs/providers.md`, How the checks read the answer.
 - Settings in several windows: `listenSettingChanges` reads the `goodboy:data-changed` event described in `docs/event-bus.md`.
-- Settings rail: `settingsDirectory` builds both groups. `appSectionOf` opens the old `updates` id on Look and alerts and the old `advanced` id on Editor, terminal, git (`devtools`). `workspacePageOf` opens `models` and every model row id on Models. `isRunDefaultsFocus` in `settingRows.ts` sends the old Runs page and its rows to Every run. iPhone is hidden until `useIsIphonePaired` reads a paired phone from `bridge_status`.
+- Settings rail: `settingsDirectory` builds the one group. `appSectionOf` opens the old `updates` id on Look and alerts and the old `advanced` id on Editor, terminal, git (`devtools`). `workspaceAddressOf` sends every old workspace section id and row to the Workspace page. Models and every model row id go to Models. The old Runs page and its rows go to Rules, Initiative. iPhone is hidden until `useIsIphonePaired` reads a paired phone from `bridge_status`.
 
 - Settings beside the places rail: `apps/desktop/src/App.tsx` supplies `AppShell.leftRail`; `apps/desktop/src/app/components/ShellLeft/index.tsx` keeps Settings in its foot.

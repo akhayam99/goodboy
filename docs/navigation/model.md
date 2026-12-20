@@ -116,7 +116,7 @@ B gets no second copy.
   signature, is a quiet door to a small menu whose only signal is a dot for unread
   notes; a pending update adds an Update mark above it.
 - **Settings match the scope they edit.** Application settings are a full-page
-  studio, workspace settings a scoped pane. Changes save instantly: no Save or
+  studio, workspace settings live on the Workspace page. Changes save instantly: no Save or
   Cancel footer, no settings surface stacked on another.
 
 ### One main slot, doors and links

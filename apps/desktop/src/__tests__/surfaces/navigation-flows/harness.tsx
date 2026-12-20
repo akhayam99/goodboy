@@ -653,6 +653,21 @@ export const settingsPage = async (): Promise<void> => {
   expect(document.querySelector('[data-shell-rail] [inert]')).toBeNull();
 };
 
+export const workspacePage = async (): Promise<void> => {
+  await studio('Workspace');
+};
+
+export const workspaceTab = (name: string) => async (): Promise<void> => {
+  await studio('Workspace');
+  await waitFor(
+    () =>
+      expect(
+        screen.getByRole('tab', { name: new RegExp(`^${name}`) }).getAttribute('aria-selected'),
+      ).toBe('true'),
+    WAIT,
+  );
+};
+
 export const paletteToConnections = async (): Promise<void> => {
   await openPalette(/^Accounts/, 'Accounts');
 };

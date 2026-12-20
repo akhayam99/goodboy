@@ -143,10 +143,7 @@ const LENS_ROOTS: Readonly<Record<string, Root>> = {
 type PlaceRoots = Readonly<Record<string, ReadonlyArray<string>>>;
 
 const STUDIO_ROOTS: Readonly<Record<StudioKind, ReadonlyArray<string>>> = {
-  settings: [
-    'features/settings/components/SettingsStudio/AppScopePanel.tsx',
-    'features/settings/components/SettingsStudio/WorkspaceScopePanel.tsx',
-  ],
+  settings: ['features/settings/components/SettingsStudio/AppScopePanel.tsx'],
   guide: ['features/settings/components/GuideStudio/parts/ChapterPage.tsx'],
   addWorkspace: ['features/workspace/components/WorkspaceLinkStudio/index.tsx'],
   inbox: ['features/inbox/components/InboxStudio/index.tsx'],

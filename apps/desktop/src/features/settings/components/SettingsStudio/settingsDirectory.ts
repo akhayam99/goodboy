@@ -7,9 +7,7 @@ import {
   appSectionOf,
   type AppSection,
 } from '../../pages/appSections';
-import { PERMISSIONS_SECTION_ID } from '../../../permissions/openPermissionSettings';
 import type { RailSubtitles } from './railSubtitles';
-import { WORKSPACE_PAGES, workspacePageOf, type WorkspacePage } from '../../pages/workspacePages';
 
 type Concept = keyof typeof CONCEPT_ICONS;
 
@@ -34,7 +32,6 @@ export type SettingsGroup = {
   readonly place: string;
   readonly attention: string | undefined;
   readonly tone: Tone | undefined;
-  readonly needsWorkspace: boolean;
   readonly pages: ReadonlyArray<SettingsPage>;
 };
 
@@ -44,7 +41,6 @@ export type SettingsStatus = {
 
 type Params = {
   readonly status: SettingsStatus;
-  readonly workspaceName: string | null;
   readonly isIphonePaired?: boolean;
 };
 
@@ -79,42 +75,15 @@ const appAttention = ({
   return null;
 };
 
-type WorkspaceAttentionParams = {
-  readonly page: WorkspacePage;
-  readonly subtitles: RailSubtitles;
-};
-
-const workspaceAttention = ({
-  page,
-  subtitles,
-}: WorkspaceAttentionParams): SettingsAttention | null => {
-  if (page === 'projects') {
-    return attentionOf({ text: subtitles.workspaceText, tone: subtitles.workspaceTone });
-  }
-  if (page === PERMISSIONS_SECTION_ID) {
-    return attentionOf({
-      text: subtitles.securityFindingsText,
-      tone: subtitles.securityFindingsTone,
-    });
-  }
-  return null;
-};
-
 const THIS_MAC = 'This Mac';
 
-const THIS_WORKSPACE = 'This workspace';
-
-const appGroup = ({
-  status,
-  isIphonePaired = false,
-}: Omit<Params, 'workspaceName'>): SettingsGroup => ({
+const appGroup = ({ status, isIphonePaired = false }: Params): SettingsGroup => ({
   scope: 'app',
   label: THIS_MAC,
   concept: 'settings',
   place: THIS_MAC,
   attention: undefined,
   tone: undefined,
-  needsWorkspace: false,
   pages: APP_SECTIONS.map((section): SettingsPage => ({
     key: `app:${section.id}`,
     label: section.label,
@@ -125,40 +94,13 @@ const appGroup = ({
   })),
 });
 
-const workspacePagesOf = ({ status }: Pick<Params, 'status'>): ReadonlyArray<SettingsPage> => [
-  ...WORKSPACE_PAGES.map((page): SettingsPage => ({
-    key: `workspace:${page.id}`,
-    label: page.label,
-    attention: workspaceAttention({ page: page.id, subtitles: status.subtitles }),
-    target: { scope: 'workspace', section: page.id },
-    searchAliases: page.searchAliases,
-  })),
+export const settingsDirectory = (params: Params): ReadonlyArray<SettingsGroup> => [
+  appGroup(params),
 ];
 
-const workspaceGroup = ({ status, workspaceName }: Params): SettingsGroup => ({
-  scope: 'workspace',
-  label: workspaceName ?? THIS_WORKSPACE,
-  concept: 'workspace',
-  needsWorkspace: true,
-  place: workspaceName ?? THIS_WORKSPACE,
-  attention: status.subtitles.workspaceText,
-  tone: status.subtitles.workspaceTone,
-  pages: workspacePagesOf({ status }),
-});
-
-export const settingsDirectory = (params: Params): ReadonlyArray<SettingsGroup> => {
-  const groups = [appGroup(params), workspaceGroup(params)];
-  return groups.filter((group) => params.workspaceName !== null || !group.needsWorkspace);
-};
-
 type PageKeyParams = {
-  readonly scope: SettingsPageScope;
   readonly section?: string;
 };
 
-export const settingsPageKey = ({ scope, section }: PageKeyParams): string => {
-  if (scope === 'app') {
-    return `app:${appSectionOf({ section })}`;
-  }
-  return `workspace:${workspacePageOf({ section })}`;
-};
+export const settingsPageKey = ({ section }: PageKeyParams): string =>
+  `app:${appSectionOf({ section })}`;

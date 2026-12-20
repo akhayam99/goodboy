@@ -70,7 +70,6 @@ export const renderStudio = ({
     case 'settings':
       return (
         <SettingsStudio
-          currentWorkspace={currentWorkspace}
           focus={overlay.focus}
           onScopeChange={onSettingsScopeChange}
           onClose={close}
@@ -121,6 +120,8 @@ export const renderStudio = ({
           workspace={currentWorkspace}
           tab={overlay.tab}
           section={overlay.section ?? null}
+          row={overlay.row ?? null}
+          flow={overlay.flow ?? null}
           onClose={close}
         />
       );

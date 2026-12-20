@@ -205,7 +205,7 @@ The needs sign-in line is matched on its words, not read from a real run.
 
 ## Where the user sees it
 
-- **Settings › Workspace › Permissions** shows the table in words, one column per
+- **Workspace › Rules › Permissions** shows the table in words, one column per
   provider, with the workspace and global rules. Each rule names who follows and
   who ignores it, and a deny rule ignored by a provider running agents in the
   workspace raises a warning. Remove deletes the rule (`permission_rule_delete`)

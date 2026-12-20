@@ -1,5 +1,6 @@
 import type { GuideChapter } from './guideChapters';
 import { NAMES } from '../../../shared/utils/names';
+import { workspaceStudioOf } from '../../workspace/workspaceStudioOf';
 
 export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
   {
@@ -101,7 +102,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
         label: `Open ${NAMES.models}`,
         target: {
           kind: 'studio',
-          studio: { kind: 'settings', focus: { scope: 'workspace', section: 'models' } },
+          studio: workspaceStudioOf({ section: 'models' }),
         },
       },
     ],
@@ -145,7 +146,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
         label: `Open ${NAMES.branches}`,
         target: {
           kind: 'studio',
-          studio: { kind: 'settings', focus: { scope: 'workspace', section: 'branches' } },
+          studio: workspaceStudioOf({ section: 'branches' }),
         },
       },
     ],

@@ -15,13 +15,13 @@ import {
   openWorktreeMenu,
   heading,
   lens,
-  openCrumb,
   openPalette,
   setBranchPushed,
   settingsPage,
+  workspacePage,
   useAppStore,
   visible,
-  getSection,
+  workspaceTab,
   terminalDocked,
 } from './harness';
 
@@ -331,11 +331,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     covers: ['navigate', 'studio:workspace', 'palette:Workflows'],
     door: 'palette',
     open: () => openPalette(/^Workflows$/),
-    lands: both(
-      () => studio('Workspace'),
-      () => visible('tab', 'Workflows'),
-      () => visible('button', 'New workflow'),
-    ),
+    lands: both(workspaceTab('Workflows'), () => visible('button', 'New workflow')),
   },
   {
     name: 'palette: Reset panel layout',
@@ -380,11 +376,11 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Workspace settings',
-    covers: ['navigate', 'studio:settings', 'scope:workspace', 'palette:Workspace settings'],
+    covers: ['navigate', 'studio:workspace', 'palette:Workspace settings'],
     door: 'palette',
     open: () => openPalette(/^Workspace settings: Projects/, 'workspace settings folders'),
     lands: both(
-      () => settingsPage(),
+      () => workspacePage(),
       () => visible('textbox', 'Workspace name'),
     ),
   },

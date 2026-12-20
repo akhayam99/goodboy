@@ -5,9 +5,3 @@ export const WORKFLOWS_TAB_PLACE = {
   tab: 'workflows',
   section: null,
 } as const satisfies StudioPlace;
-
-export const RUN_DEFAULTS_PLACE = {
-  kind: 'workspace',
-  tab: 'rules',
-  section: 'initiative',
-} as const satisfies StudioPlace;
