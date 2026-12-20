@@ -511,7 +511,19 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       await clickButton(/^Switch workspace/);
       await clickButton(/^Open Workspace/);
     },
-    lands: workspaceTab('Overview'),
+    lands: both(
+      () => studio('Workspace'),
+      async () =>
+        waitFor(
+          () =>
+            expect(
+              screen
+                .getAllByRole('tab', { name: /^Overview/ })
+                .some((tab) => tab.getAttribute('aria-selected') === 'true'),
+            ).toBe(true),
+          WAIT,
+        ),
+    ),
   },
   {
     name: 'workspace switcher: Manage folders',
