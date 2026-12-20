@@ -39,7 +39,6 @@
     "palette -> session": 1,
     "palette -> settings": 1,
     "permissions -> chat": 2,
-    "providers -> settings": 1,
     "reports -> artifacts": 1,
     "resolve -> actions": 1,
     "resolve -> branch": 2,

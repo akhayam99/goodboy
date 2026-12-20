@@ -3929,14 +3929,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/useDefaultsPersistence.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 1
