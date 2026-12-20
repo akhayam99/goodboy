@@ -11,14 +11,16 @@ type Props = {
 };
 
 export const DefaultLevelSetting = ({ workspaceId }: Props) => {
-  const { stops, isBusy, pick } = useStopsLevel({ workspaceId });
+  const { level, isBusy, pick } = useStopsLevel({ workspaceId });
   const pullRequestFrom = usePullRequestFromSetting({ workspaceId });
-  const value = stops.kind === 'same' ? stops.level : stops.lead;
-  const help = stops.kind === 'split' ? LEVEL_SETTING_COPY.split : LEVEL_SETTING_COPY.help;
   return (
-    <SettingRow label={LEVEL_SETTING_COPY.label} rowKey="stops-for-ok" help={help}>
+    <SettingRow
+      label={LEVEL_SETTING_COPY.label}
+      rowKey="stops-for-ok"
+      help={LEVEL_SETTING_COPY.help}
+    >
       <LevelChip
-        value={value}
+        value={level}
         reach={null}
         pullRequestFrom={pullRequestFrom}
         isDisabled={isBusy}

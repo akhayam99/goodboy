@@ -1058,5 +1058,9 @@
   {
     "version": 265,
     "sql": "\nALTER TABLE workspaces ADD COLUMN description TEXT;\nALTER TABLE workspaces ADD COLUMN audience TEXT\n  CHECK (audience IN ('client', 'team', 'personal'));\n"
+  },
+  {
+    "version": 266,
+    "sql": "\nUPDATE workspaces\n   SET workflow_rules = json_remove(workflow_rules, '$.autonomy')\n WHERE json_valid(workflow_rules)\n   AND json_type(workflow_rules, '$.autonomy') IS NOT NULL;\n"
   }
 ]

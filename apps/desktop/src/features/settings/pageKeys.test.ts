@@ -171,7 +171,7 @@ describe('workspace settings plans', () => {
   });
 
   it('carries the workflow rules in all pages as one value and restores them to the defaults', () => {
-    const rules: WorkflowRules = { ...DEFAULT_WORKFLOW_RULES, autonomy: 3, spendLimitUsd: 25 };
+    const rules: WorkflowRules = { ...DEFAULT_WORKFLOW_RULES, spendLimitUsd: 25 };
     const copy = copyPlan({
       scope: 'all',
       current: snapshot({}),
@@ -189,8 +189,8 @@ describe('workspace settings plans', () => {
     expect(copy.map((page) => page.page)).toEqual(['general']);
     expect(copy[0]?.items.map((item) => [item.from, item.to, item.write])).toEqual([
       [
-        'Initiative 1, Asks often · No limit · No guidance',
-        'Initiative 3, Works on its own · $25 limit, pause · No guidance',
+        'No limit · No guidance',
+        '$25 limit, pause · No guidance',
         { overrides: { workflowRules: rules } },
       ],
     ]);

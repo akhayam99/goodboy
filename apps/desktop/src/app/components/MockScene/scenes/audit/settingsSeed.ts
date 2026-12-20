@@ -65,7 +65,7 @@ const SETTINGS_OVERRIDES: OverrideSettings = {
   resolveCommitStyle: null,
   afterMerge: null,
   defaultBranchTemplate: null,
-  workflowRules: { ...DEFAULT_WORKFLOW_RULES, autonomy: 3 },
+  workflowRules: { ...DEFAULT_WORKFLOW_RULES },
 };
 
 const autoLevelValueOf = ({ level }: AutoLevelParams): string =>

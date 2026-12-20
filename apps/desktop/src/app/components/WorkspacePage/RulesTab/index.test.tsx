@@ -25,6 +25,8 @@ import {
   rulesSectionEntryOf,
   type RulesSection,
 } from '../../../../features/workspace/rulesSection';
+import { PROVIDER_LIMITS_COPY } from '../../../../features/budget/providerLimitsCopy';
+import { DEFAULT_MODE_COPY } from '../../../../features/permissions/defaultModeCopy';
 import { NAMES } from '../../../../shared/utils/names';
 import { WorkspacePageScene } from '../../MockScene/scenes/surfaces/workspace-page/WorkspacePageScene';
 
@@ -34,8 +36,8 @@ const BANDS_OF: Readonly<Record<RulesSection, ReadonlyArray<string>>> = {
   'about-you': ['About you', NAMES.howAgentsAnswer],
   guidance: ['Guidance', 'Projects'],
   initiative: ['New runs', NAMES.pullRequestsAndMerging, 'Advanced'],
-  permissions: ['Rules', 'Recent decisions'],
-  spending: [NAMES.spendEachRun],
+  permissions: [DEFAULT_MODE_COPY.band, 'Rules', 'Recent decisions'],
+  spending: [NAMES.spendEachRun, PROVIDER_LIMITS_COPY.band],
   trust: ['Repository agent config', 'Secrets in saved scripts'],
   branches: ['Naming', 'After merge'],
   'replies-and-commits': ['How replies read', 'After a reply', 'Commits'],
@@ -67,6 +69,8 @@ beforeEach(async () => {
   stubStoryInvoke({
     permission_rule_list: [],
     permission_audit_list: [],
+    budget_rule_list: [],
+    budget_alerts_list: [],
     folder_git_probe: null,
     gh_run: { stdout: '', stderr: '', exitCode: 1 },
   });

@@ -94,6 +94,16 @@ describe('workspaceAddressOf', () => {
     }
   });
 
+  it.each([
+    { key: 'default-permission-mode', section: 'permissions' },
+    { key: 'provider-limits', section: 'spending' },
+  ])('sends the $key row to the $section section of the Rules tab', ({ key, section }) => {
+    const row = SETTING_ROWS.find((entry) => entry.key === key);
+
+    expect(row?.page).toEqual({ scope: 'workspace', tab: 'rules', section });
+    expect(workspaceAddressOf({ section })).toEqual({ tab: 'rules', section });
+  });
+
   it('sends workflows to the Workflows tab', () => {
     expect(workspaceAddressOf({ section: 'workflows' })).toEqual({
       tab: 'workflows',

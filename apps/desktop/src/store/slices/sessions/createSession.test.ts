@@ -107,6 +107,22 @@ describe('createSession permission mode', () => {
     expectPersisted({ permissionMode: 'plan' });
   });
 
+  it('starts with the mode the Rules row saved for the workspace', async () => {
+    const workspace = buildStoryWorkspace({ id: WORKSPACE_ID, defaultPermissionMode: 'plan' });
+    useAppStore.setState({ workspaces: [workspace] });
+
+    await useAppStore
+      .getState()
+      .setWorkspacePermissionDefault({ workspaceId: WORKSPACE_ID, mode: 'acceptEdits' });
+    const session = await startSession({
+      workspaceId: WORKSPACE_ID,
+      workspace: useAppStore.getState().workspaces[0] ?? workspace,
+    });
+
+    expect(session.permissionMode).toBe('acceptEdits');
+    expectPersisted({ permissionMode: 'acceptEdits' });
+  });
+
   it('falls back to Ask first when the workspace names no default', async () => {
     const session = await startSession({
       workspaceId: WORKSPACE_ID,
