@@ -35,7 +35,7 @@ export const WORKSPACE_SEARCH_PLACES: ReadonlyArray<WorkspaceSearchPlace> = [
   {
     section: 'workflows',
     label: NAMES.workflows,
-    aliases: [LEAD_AND_WORKFLOWS, ...formerNamesOf(NAMES.workflows)],
+    aliases: [LEAD_AND_WORKFLOWS, 'Saved steps', ...formerNamesOf(NAMES.workflows)],
   },
   { section: 'models', label: NAMES.models, aliases: formerNamesOf(NAMES.models) },
   ...rulesPlaces(),

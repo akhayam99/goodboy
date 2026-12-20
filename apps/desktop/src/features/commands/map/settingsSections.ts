@@ -18,6 +18,12 @@ export const SETTINGS_SECTIONS: ReadonlyArray<SettingsSectionChoice> = [
     section: id,
     label: planPageLabel({ page: id }),
   })),
+  {
+    choice: 'workflows',
+    scope: 'workspace' as const,
+    section: 'workflows',
+    label: NAMES.workflows,
+  },
   { choice: 'models', scope: 'workspace' as const, section: 'models', label: NAMES.models },
   ...APP_SECTIONS.map(({ id, label }) => ({
     choice: APP_CHOICE_OF[id] ?? id,

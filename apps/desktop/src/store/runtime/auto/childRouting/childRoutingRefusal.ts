@@ -27,7 +27,7 @@ type Params = Readonly<{
   offer?: WeightClass | null;
 }>;
 
-const FIX = 'Change providers or visible models in Settings › Models.';
+const FIX = `Change providers or visible models in Workspace, Models.`;
 
 type ProviderBlockParams = Omit<Params, 'connected' | 'offer'> & Readonly<{ provider: ProviderId }>;
 

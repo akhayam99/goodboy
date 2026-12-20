@@ -155,7 +155,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Tabs',
-        desc: 'Projects and Models. The tab stays in the address, so Back returns to it.',
+        desc: `${NAMES.overview}, ${NAMES.projects}, ${NAMES.workflows}, ${NAMES.rules} and ${NAMES.models}. The tab stays in the address, so Back returns to it.`,
       },
     ],
     links: [
