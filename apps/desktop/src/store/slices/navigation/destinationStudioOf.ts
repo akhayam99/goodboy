@@ -1,6 +1,6 @@
 import type { PageDestinationId } from '../../../shared/navigation/destinations';
 import { selectChatDoor, type DoorState } from '../chat-last-open/selectChatDoor';
-import { WORKFLOWS_TAB_PLACE } from '../../../features/workflows/workflowsPlace';
+import { workspaceStudioOf } from '../../../features/workspace/workspaceStudioOf';
 import type { StudioPlace } from './studio';
 
 type Params = {
@@ -13,7 +13,7 @@ export const destinationStudioOf = ({ id, state }: Params): StudioPlace => {
     case 'inbox':
       return { kind: 'inbox', focus: null };
     case 'workflows':
-      return WORKFLOWS_TAB_PLACE;
+      return workspaceStudioOf({ section: 'workflows' });
     case 'chat':
       return { kind: 'chat', chatId: selectChatDoor({ state }) };
     case 'calendar':

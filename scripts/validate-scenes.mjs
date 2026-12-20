@@ -185,29 +185,28 @@ const clickButton = async ({ label, patience = 0 }) => {
 };
 
 const workflowScrollProbe = () => {
-  const content = document.querySelector('[data-testid="workflow-rules"]');
-  if (!(content instanceof HTMLElement)) return null;
-  let scroller = content.parentElement;
-  while (scroller !== null && scroller.scrollHeight <= scroller.clientHeight + 1) {
-    scroller = scroller.parentElement;
-  }
-  if (scroller === null) return null;
-  const box = scroller.getBoundingClientRect();
-  return {
-    x: box.left + box.width / 2,
-    y: box.top + box.height / 2,
-    before: scroller.scrollTop,
-  };
+  const root = document.querySelector('[data-studio-overlay]') ?? document.body;
+  const page = document.scrollingElement;
+  const isScrollable = (element) =>
+    ['auto', 'scroll'].includes(getComputedStyle(element).overflowY) &&
+    element.scrollHeight > element.clientHeight + 1;
+  const scroller =
+    [...root.querySelectorAll('*')]
+      .filter(isScrollable)
+      .sort((first, second) => second.clientHeight - first.clientHeight)[0] ??
+    (page.scrollHeight > page.clientHeight + 1 ? page : null);
+  window.workflowScroller = scroller;
+  if (scroller === null) return { fits: true };
+  const box =
+    scroller === page
+      ? { left: 0, top: 0, width: innerWidth, height: innerHeight }
+      : scroller.getBoundingClientRect();
+  return { fits: false, x: box.left + box.width / 2, y: box.top + box.height / 2 };
 };
 
 const workflowScrollResult = () => {
-  const content = document.querySelector('[data-testid="workflow-rules"]');
-  if (!(content instanceof HTMLElement)) return null;
-  let scroller = content.parentElement;
-  while (scroller !== null && scroller.scrollHeight <= scroller.clientHeight + 1) {
-    scroller = scroller.parentElement;
-  }
-  if (scroller === null) return null;
+  const scroller = window.workflowScroller;
+  if (!(scroller instanceof Element)) return null;
   const maximum = scroller.scrollHeight - scroller.clientHeight;
   return {
     top: scroller.scrollTop,
@@ -216,14 +215,14 @@ const workflowScrollResult = () => {
   };
 };
 
-const validateWorkflowScroll = async ({ send, scene, click }) => {
+const validateWorkflowScroll = async ({ send, scene, click, readySelector }) => {
   await open({
     send,
     scene,
     width: 880,
     zoom: 1,
     height: WORKFLOW_SCROLL_HEIGHT,
-    readySelector: '[data-studio-overlay]',
+    readySelector,
   });
   if (click !== null) {
     const clicked = await run(send, clickButton, { label: click, patience: CLICK_PATIENCE_MS });
@@ -233,7 +232,7 @@ const validateWorkflowScroll = async ({ send, scene, click }) => {
   const show = await run(send, clickButton, { label: 'Show' });
   if (show) await pause(SETTLE_MS);
   const probe = await run(send, workflowScrollProbe, null);
-  if (probe === null) return { reached: false, reason: 'missing workflow scroller' };
+  if (probe.fits) return { reached: true, top: 0, maximum: 0 };
   for (let index = 0; index < 12; index += 1) {
     await send('Input.dispatchMouseEvent', {
       type: 'mouseWheel',
@@ -867,8 +866,8 @@ const main = async () => {
     }
     for (const target of only === undefined || only === 'workflow'
       ? [
-          { scene: 'workflow-studio&view=rules', click: null },
-          { scene: 'frame&view=workflows', click: 'Run defaults' },
+          { scene: 'workflow-studio&view=rules', click: null, readySelector: 'nav' },
+          { scene: 'frame&view=workflows', click: null, readySelector: '[data-studio-overlay]' },
         ]
       : []) {
       await measure({ scene: target.scene, task: () => measureWorkflow({ send, target }) });

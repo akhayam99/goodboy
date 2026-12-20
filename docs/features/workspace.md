@@ -270,6 +270,7 @@ Open **Workspace** in **Places**, after Calendar, to see the workspace you are i
 
 - **Overview** answers six questions on one screen: what is in it, what it costs, what is waiting, how it behaves, who is connected and who works here.
 - **Projects** holds the name, the folders of the workspace and the way to disconnect it.
+- **Workflows** holds the Lead, the saved steps and the workflows of the workspace.
 - **Rules** holds what agents know, may do and follow, in a list on the left.
 - **Models** holds the providers, the weights and the Lead and chats model.
 
@@ -279,7 +280,7 @@ Each section of **Rules** opens with the question it answers. It shows the bands
 - **Initiative**, **Permissions**, **Spend** and **Trust** are what agents may do. Initiative holds **Pull requests and merging**. Merge method shows only for **Merge when green**.
 - **Branches** and **Replies and commits** are what their work follows.
 
-Open security findings show as a count on **Rules**, and folders Goodboy can't find as a count on **Projects**. Settings has no workspace pages. An old link or a search, such as Run defaults, Every run or Security findings, opens the section of this page that holds it. Lead and workflows opens the **Workflows** tab.
+Open security findings show as a count on **Rules**, and folders Goodboy can't find as a count on **Projects**. Settings has no workspace pages. An old link or a search, such as Run defaults, Every run or Security findings, opens the section of this page that holds it. Lead and workflows, or Saved steps, opens the **Workflows** tab.
 
 The page opens on **Overview**. The tab you pick stays in the address, so Back and Forward return to it. **Search or run** finds the page as **Go to Workspace**, and also by **Workspace settings** and **Projects**. The Go menu lists **Workspace** after Calendar. It has no number key.
 

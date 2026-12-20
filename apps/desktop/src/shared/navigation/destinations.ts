@@ -172,7 +172,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     scope: 'workspace',
     aliases: ['Go to Workspace', 'Workspace settings', NAMES.projects],
     group: 'daily',
-    meaning: 'This workspace: its projects and the models it uses.',
+    meaning: 'This workspace: projects, workflows, rules and models.',
   },
   {
     id: 'voice',

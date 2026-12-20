@@ -1,4 +1,5 @@
-import { openSettings } from '../../../../settings/openSettings';
+import { openWorkspacePage } from '../../../../workspace/openWorkspacePage';
+
 export const openWorkspaceProjects = (): void => {
-  openSettings({ scope: 'workspace', section: 'projects' });
+  openWorkspacePage({ section: 'projects' });
 };

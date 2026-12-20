@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useGoToBoard } from '../../../../hooks/useGoToBoard';
 import { openConnection } from '../../../../../features/connections/openConnection';
 import { openImpactStudio } from '../../../../../features/impact/openImpactStudio';
-import { openSettings } from '../../../../../features/settings/openSettings';
+import { openWorkspacePage } from '../../../../../features/workspace/openWorkspacePage';
 import { useAppStore } from '../../../../../store';
 import { RULES_LINK_TARGET } from '../rulesLinkTarget';
 
@@ -27,7 +27,7 @@ export const useOverviewLinks = (): OverviewLinks => {
       openBoard,
       openRules: () => amendStudio({ studio: RULES_LINK_TARGET }),
       openAccounts: () => openConnection({ focus: null }),
-      openAboutYou: () => openSettings({ scope: 'workspace', section: 'profile' }),
+      openAboutYou: () => openWorkspacePage({ section: 'profile' }),
       openImpact: () => openImpactStudio({ scope: { kind: 'overview' } }),
     }),
     [amendStudio, openBoard],

@@ -70,7 +70,7 @@ did not start in this tree.
   Only Claude and Codex report limits.
 - When nothing passes, `childRoutingRefusal` names each connected provider with
   its reason (usage limit until a time, budget reached, no visible model, reading
-  roles only) and points to Settings › Models.
+  roles only) and points to Workspace, Models.
 
 ### A start that failed
 

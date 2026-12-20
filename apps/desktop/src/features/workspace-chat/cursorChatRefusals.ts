@@ -9,7 +9,7 @@ export const CURSOR_CHAT_REFUSALS: ReadonlyMap<unknown, string> = new Map([
   ],
   [
     'cursor_config_untrusted',
-    "Cursor can't answer here until you trust the agent config of a project in Settings, Permissions",
+    `Cursor can't answer here until you trust the agent config of a project in Workspace, Rules`,
   ],
   ['cursor_rules_unwritable', "Couldn't write the read-only rules for Cursor, so nothing was sent"],
 ]);
