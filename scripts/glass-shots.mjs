@@ -37,6 +37,14 @@ const SHOTS = [
     readme: 'readme-workspace-dark.webp',
   },
   {
+    name: 'overview',
+    scene: 'workspace-overview',
+    window: { width: 1440, height: 940 },
+    scale: 4,
+    region: sheetRegion({ indexes: [0] }),
+    readme: 'readme-workspace-overview-dark.webp',
+  },
+  {
     name: 'team',
     scene: 'hero-chat',
     window: { width: 1040, height: 760 },

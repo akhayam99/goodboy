@@ -40,4 +40,11 @@ describe('provider presets', () => {
       'junie in a terminal and choose Continue with JetBrains account',
     );
   });
+
+  it('points Mistral at the API its model list page calls', () => {
+    const mistral = CUSTOM_PRESETS.find((preset) => preset.key === 'mistral');
+    expect(mistral?.baseUrl).toBe('https://api.mistral.ai/v1');
+    expect(mistral?.domain).toBe('api');
+    expect(mistral?.sourceUrl).toBe('https://docs.mistral.ai/api/endpoint/models');
+  });
 });
