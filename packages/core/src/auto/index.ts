@@ -373,6 +373,9 @@ export {
 
 export {
   CHECKS_RED_HOLD,
+  HOOK_FAILED_TITLE,
+  isHookFailureOf,
+  isPrePushHookFailureOf,
   PUBLISH_MAX_TRIES,
   canPutBackPublish,
   canRetryPublish,

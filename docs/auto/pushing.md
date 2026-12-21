@@ -171,7 +171,12 @@ not pushed.
 
 - An unclassified failure reads the online sha back before writing anything. A
   lost lease reads "Origin changed. Check again before force pushing."
-- Any failure is retryable once (`PUBLISH_MAX_TRIES`). **Retry push** plans from
+- A failure whose output is the project's pre-push hook (`isPrePushHookFailureOf`:
+  "failed to push some refs" with no rejected ref, no `fatal:`) is not retryable
+  and is titled "The project's pre-push hook failed", the hook lines under it.
+  The Lead digest adds "Checks red: pre-push hook" and the verdict reads not ok
+  (`isHookFailureOf`), so it sends a fixer.
+- Any other failure is retryable once (`PUBLISH_MAX_TRIES`). **Retry push** plans from
   the record's sha and stored exit, never the head of now. A force retry reads
   origin again, keeps a new backup and waits for a new **Force push**; a plain
   retry pushes the recorded sha again.

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   canPutBackPublish,
   canRetryPublish,
+  HOOK_FAILED_TITLE,
+  isHookFailureOf,
+  isPrePushHookFailureOf,
   isPublishAskedOf,
   publishGateOf,
   publishOfRequest,
@@ -67,6 +70,44 @@ describe('which publish waits for you', () => {
     expect(
       isPublishAskedOf({ mode: 'force', push, forcePush: 'ownBranch', isOwnBranch: true }),
     ).toBe(false);
+  });
+});
+
+describe('a pre-push hook failure', () => {
+  it('is told from a rejected or an unreachable push by its output', () => {
+    expect(
+      isPrePushHookFailureOf({
+        output: "lint: 3 errors\nerror: failed to push some refs to 'origin'",
+      }),
+    ).toBe(true);
+    expect(
+      isPrePushHookFailureOf({
+        output: 'Command failed with exit code 1\nfailed to push some refs',
+      }),
+    ).toBe(true);
+    expect(
+      isPrePushHookFailureOf({
+        output: ' ! [rejected] a -> a (non-fast-forward)\nerror: failed to push some refs',
+      }),
+    ).toBe(false);
+    expect(
+      isPrePushHookFailureOf({
+        output: "fatal: unable to access 'https://x'\nerror: failed to push some refs",
+      }),
+    ).toBe(false);
+    expect(isPrePushHookFailureOf({ output: 'connection reset' })).toBe(false);
+  });
+
+  it('is read from the title of a failed record', () => {
+    expect(
+      isHookFailureOf({
+        publish: aPublish({ state: 'failed', message: `${HOOK_FAILED_TITLE}\nlint` }),
+      }),
+    ).toBe(true);
+    expect(isHookFailureOf({ publish: aPublish({ state: 'failed', message: 'other' }) })).toBe(
+      false,
+    );
+    expect(isHookFailureOf({ publish: undefined })).toBe(false);
   });
 });
 

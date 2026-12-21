@@ -383,6 +383,47 @@ describe('pushing only after the attempt settled and still owns its tree', () =>
   });
 });
 
+describe('a push the project pre-push hook refuses', () => {
+  const HOOK_OUTPUT = [
+    'lint: 3 errors in src/export.ts',
+    "error: failed to push some refs to 'https://github.com/harborline/ledger-core.git'",
+  ].join('\n');
+
+  it('is not retryable, is titled for the hook and reaches the Lead as a red check', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) =>
+        made.state.ports.setPushOutcomes([{ kind: 'failed', message: HOOK_OUTPUT }]),
+    });
+
+    const record = await recordOf(world);
+    expect(record).toMatchObject({ state: 'failed', isRetryable: false });
+    expect(record.message).toContain("The project's pre-push hook failed");
+    expect(record.message).toContain('lint: 3 errors in src/export.ts');
+    const digest = digestOf(world);
+    expect(digest).toContain('lint: 3 errors in src/export.ts');
+    expect(digest).toContain('Checks red: pre-push hook');
+    const retried = await world.runtime.publish({
+      act: 'retry',
+      delegationIds: await idsOf(world),
+    });
+    expect(retried.rows[0]?.state).toBe('refused');
+    expect(world.state.ports.pushes).toHaveLength(1);
+  });
+
+  it('keeps any other failed push retryable', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) =>
+        made.state.ports.setPushOutcomes([{ kind: 'failed', message: 'connection reset' }]),
+    });
+
+    expect(await recordOf(world)).toMatchObject({ state: 'failed', isRetryable: true });
+  });
+});
+
 describe('force pushing the branch of a writer, with a backup and one confirm', () => {
   it('keeps a backup of the online copy and of the start, records the lease and waits', async () => {
     const world = await settle({ publishes: [LEDGER_FORCE] });

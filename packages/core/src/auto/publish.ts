@@ -29,6 +29,37 @@ export type ResultPublish = Readonly<{
 
 export const PUBLISH_MAX_TRIES = 2;
 
+export const HOOK_FAILED_TITLE = "The project's pre-push hook failed";
+
+const NOT_A_HOOK_FAILURE: ReadonlyArray<string> = [
+  '[rejected]',
+  '[remote rejected]',
+  'stale info',
+  'fatal:',
+  'Permission denied',
+  'Authentication failed',
+  'Could not resolve',
+  'unable to access',
+];
+
+type OutputParams = {
+  readonly output: string;
+};
+
+export const isPrePushHookFailureOf = ({ output }: OutputParams): boolean =>
+  output.includes('failed to push some refs') &&
+  !NOT_A_HOOK_FAILURE.some((marker) => output.includes(marker));
+
+type HookParams = {
+  readonly publish: ResultPublish | undefined;
+};
+
+export const isHookFailureOf = ({ publish }: HookParams): boolean =>
+  publish !== undefined &&
+  publish.state === 'failed' &&
+  publish.message !== null &&
+  publish.message.startsWith(HOOK_FAILED_TITLE);
+
 type RawParams = {
   readonly value: unknown;
 };
