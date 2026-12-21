@@ -18,6 +18,8 @@ export const delegationNodeOf = ({ status }: Params): WorkNodeState => {
     case 'blocked':
       return 'alert';
     case 'returned':
+    case 'retried':
+    case 'leadHandling':
       return 'skipped';
     case 'stopped':
       return 'stopped';

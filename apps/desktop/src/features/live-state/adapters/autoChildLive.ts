@@ -120,7 +120,11 @@ export const autoChildLive = ({
       return null;
     }
     if (delegation.outcome === 'blocked') {
-      return autoSettledStateOf({ outcome: delegation.outcome, isReplaced }) === 'done'
+      return autoSettledStateOf({
+        outcome: delegation.outcome,
+        isReplaced,
+        isLeadActive: false,
+      }) === 'done'
         ? null
         : returnedFactsOf({ delegation });
     }

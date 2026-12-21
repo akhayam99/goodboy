@@ -34,6 +34,9 @@ const stateOf = ({ card }: StateParams): TraceNodeState => {
     case 'stopped':
     case 'returned':
       return 'notOk';
+    case 'retried':
+    case 'leadHandling':
+      return 'waiting';
     case 'done':
       if (verdict === 'not ok') {
         return 'notOk';

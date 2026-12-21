@@ -4,9 +4,14 @@ import type { AutoChildState } from './autoGroupOf';
 type Params = {
   readonly outcome: AutoOutcome | null;
   readonly isReplaced: boolean;
+  readonly isLeadActive: boolean;
 };
 
-export const autoSettledStateOf = ({ outcome, isReplaced }: Params): AutoChildState => {
+export const autoSettledStateOf = ({
+  outcome,
+  isReplaced,
+  isLeadActive,
+}: Params): AutoChildState => {
   switch (outcome) {
     case 'completed':
       return 'done';
@@ -18,7 +23,10 @@ export const autoSettledStateOf = ({ outcome, isReplaced }: Params): AutoChildSt
       return 'stopped';
     case 'failed':
     case null:
-      return 'failed';
+      if (isReplaced) {
+        return 'retried';
+      }
+      return isLeadActive ? 'leadHandling' : 'failed';
     default: {
       const exhaustive: never = outcome;
       return exhaustive;

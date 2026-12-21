@@ -4,6 +4,7 @@ import type { Agent, SessionId } from '@goodboy/types';
 import { cn } from '@goodboy/ui';
 import type { InsertionLeadLine, InsertionReply } from '../../../shared/types/transcriptInsertion';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import { isAutoLeadActiveOf } from '../isAutoLeadActiveOf';
 import { AgentsCardFrame } from './AgentsCardFrame';
 import { AgentsCardHeader } from './AgentsCardHeader';
 import { AgentsCardLinkContext, type AgentsCardLink } from './AgentsCardLinkContext';
@@ -51,7 +52,11 @@ export const AutoTurnCard = ({
 }: Props) => {
   const rows = agentRowsOf({ view, delegations, agents });
   const states = rows.map((row) => row.state);
-  const head = autoCardHeadOf({ delegations, states });
+  const head = autoCardHeadOf({
+    delegations,
+    states,
+    isLeadActive: isAutoLeadActiveOf({ phase: view.tree.phase }),
+  });
   const progress = agentsCardProgressOf({ states });
   const total = useAgentsTotal({
     sessionId,

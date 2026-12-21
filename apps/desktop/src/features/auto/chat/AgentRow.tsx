@@ -35,6 +35,7 @@ type Props = {
   readonly revision: string | null;
   readonly position: TraceRailPosition;
   readonly isNotOk: boolean;
+  readonly handoff?: string | null;
   readonly waitText: string;
   readonly estimateKey: EstimateKey | null;
   readonly artifacts: ReadonlyArray<ArtifactLinkModel>;
@@ -54,6 +55,7 @@ export const AgentRow = ({
   revision,
   position,
   isNotOk,
+  handoff = null,
   waitText,
   estimateKey,
   artifacts,
@@ -72,7 +74,7 @@ export const AgentRow = ({
       ? waitText
       : (revision ?? (state !== rowState ? 'Not ok' : card.status.word));
   const places = displayPlacesOf({ delegations: [delegation] });
-  const fact = agentRowFactOf({ card, lines, state, places });
+  const fact = agentRowFactOf({ card, lines, state, places, handoff });
   const appFacts = agentRowFactLinesOf({ delegation, state });
   const title = shortPathsOf({ text: name });
   const isMoving = !prefersReducedMotion();

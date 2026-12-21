@@ -18,6 +18,8 @@ const GLANCE_STATE: Readonly<Record<DelegationState, GlanceState>> = {
   returned: 'idle',
   stopped: 'stopped',
   timedOut: 'failed',
+  retried: 'skipped',
+  leadHandling: 'waiting',
 };
 
 export const delegationGlanceOf = ({ status }: Params): Glance => ({

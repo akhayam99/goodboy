@@ -97,7 +97,7 @@ describe('autoCardHeadOf', () => {
       }).word,
     ).toBe('Needs you');
   });
-  it('puts a failed child before a running one', () => {
+  it('puts a running child before a failed one', () => {
     expect(
       autoCardHeadOf({
         delegations: [
@@ -106,6 +106,26 @@ describe('autoCardHeadOf', () => {
         ],
         states: ['failed', 'running'],
       }).word,
-    ).toBe('Failed');
+    ).toBe('Running');
+  });
+  it('never says Failed while the Lead is active', () => {
+    expect(
+      autoCardHeadOf({
+        delegations: [
+          aDelegation({ key: 'failed', role: 'implementer', state: 'settled', outcome: 'failed' }),
+        ],
+        states: ['leadHandling'],
+        isLeadActive: true,
+      }).word,
+    ).toBe('Running');
+    expect(
+      autoCardHeadOf({
+        delegations: [
+          aDelegation({ key: 'failed', role: 'implementer', state: 'settled', outcome: 'failed' }),
+        ],
+        states: ['failed'],
+        isLeadActive: true,
+      }).word,
+    ).not.toBe('Failed');
   });
 });
