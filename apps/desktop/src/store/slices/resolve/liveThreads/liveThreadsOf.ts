@@ -4,8 +4,8 @@ import {
   sessionMountViews,
   type MountRequestView,
   type MountRowState,
-} from '../project-mounts/mountRowModel';
-import { storedRequestOf } from '../project-mounts/workRecord/storedRequestOf';
+} from '../../project-mounts/mountRowModel';
+import { storedRequestOf } from '../../project-mounts/workRecord/storedRequestOf';
 
 export type LiveThreadsState = Pick<
   MountRowState,
@@ -45,6 +45,9 @@ export const liveThreadsOf = <Thread extends LiveThread>({
   sessionId,
   threads,
 }: Params<Thread>): ReadonlyArray<Thread> => {
+  if (threads.length === 0) {
+    return threads;
+  }
   const holders = sessionMountViews({ state, sessionId })
     .filter((view) => view.branch !== '')
     .flatMap((view): ReadonlyArray<Holder> => {
@@ -57,7 +60,7 @@ export const liveThreadsOf = <Thread extends LiveThread>({
         { projectId: view.projectId, number: request.number, isLive: view.isAttached && isOpen },
       ];
     });
-  return threads.filter((thread) => {
+  const live = threads.filter((thread) => {
     if (thread.originKind === 'diff_comment' || thread.prNumber == null) {
       return true;
     }
@@ -68,4 +71,5 @@ export const liveThreadsOf = <Thread extends LiveThread>({
     );
     return known.length === 0 || known.some((holder) => holder.isLive);
   });
+  return live.length === threads.length ? threads : live;
 };

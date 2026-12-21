@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { ResolveAttempt, ResolveThread, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { liveThreadsOf } from '../../../../store/slices/resolve/liveThreadsOf';
+import { liveThreadsOf } from '../../../../store/slices/resolve/liveThreads/liveThreadsOf';
 import { useReviewEntries } from '../../../resolve/components/ReviewFlow/useReviewEntries';
 import {
   resolveFactsByAgentId,

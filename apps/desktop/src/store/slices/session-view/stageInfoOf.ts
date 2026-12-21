@@ -2,7 +2,7 @@ import type { Agent, Session, SessionId, SessionStageInfo } from '@goodboy/types
 import { isBranchlessSession } from '../../../shared/utils/isBranchlessSession';
 import type { AppState } from '../../types';
 import { liveWorkOfSession } from '../../runtime/live-work/selectLiveWork';
-import { liveThreadsOf } from '../resolve/liveThreadsOf';
+import { liveThreadsOf } from '../resolve/liveThreads/liveThreadsOf';
 import { resolveAttentionOf } from '../resolve/resolveAttention';
 import type { AutoViewState } from '../auto-view/state';
 import { failureStandingOf } from '@goodboy/core/attention';

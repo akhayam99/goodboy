@@ -10,7 +10,7 @@ import {
   type SessionId,
   type SessionMountView,
 } from '@goodboy/types';
-import { at } from '../../../features/workspace/testing/sessionColumn';
+import { at } from '../../../../features/workspace/testing/sessionColumn';
 import { liveThreadsOf, type LiveThread, type LiveThreadsState } from './liveThreadsOf';
 
 const SESSION = brandId<SessionId>({ value: 'session-harborline' });
@@ -37,7 +37,10 @@ type ParityCase = {
 };
 
 const parity: { readonly liveThreads: ReadonlyArray<ParityCase> } = JSON.parse(
-  readFileSync(new URL('../../../../src-tauri/src/attention/parity.json', import.meta.url), 'utf8'),
+  readFileSync(
+    new URL('../../../../../src-tauri/src/attention/parity.json', import.meta.url),
+    'utf8',
+  ),
 );
 
 type MountParams = {

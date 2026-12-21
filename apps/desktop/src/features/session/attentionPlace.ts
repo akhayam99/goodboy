@@ -15,7 +15,10 @@ import { isTurnStatePermissionBlocked } from './agent-lifecycle';
 import type { PlaceRequest } from '../../store/slices/navigation/types';
 import { agentHasUnread } from '../../store/slices/agents/agentHasUnread';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
-import { liveThreadsOf, type LiveThreadsState } from '../../store/slices/resolve/liveThreadsOf';
+import {
+  liveThreadsOf,
+  type LiveThreadsState,
+} from '../../store/slices/resolve/liveThreads/liveThreadsOf';
 import { resolveAttentionOf } from '../../store/slices/resolve/resolveAttention';
 import { autoFailedRootsOf } from '../../store/slices/session-view/autoRoots/autoFailedRootsOf';
 import { autoLimitRootsOf } from '../../store/slices/session-view/autoRoots/autoLimitRootsOf';

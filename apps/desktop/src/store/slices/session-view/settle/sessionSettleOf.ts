@@ -7,7 +7,7 @@ import {
 } from '@goodboy/core/attention';
 import type { MountId, ResolveThread, SessionId } from '@goodboy/types';
 import type { AppState } from '../../../types';
-import { liveThreadsOf, type LiveThread } from '../../resolve/liveThreadsOf';
+import { liveThreadsOf, type LiveThread } from '../../resolve/liveThreads/liveThreadsOf';
 import { gitlabMountOf } from '../../mount-request/requestOf';
 import {
   mountRequestOf,
