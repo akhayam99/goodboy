@@ -254,6 +254,36 @@
       "input": "{\"secret_key\":\"plainsecret-abcdef1234\",\"SecretAccessKey\":\"plainaccess-abcdef5678\",\"pwd\":\"hunter2hunter2\",\"team\":\"northwind\"}",
       "leaks": ["plainsecret-abcdef1234", "plainaccess-abcdef5678", "hunter2hunter2"],
       "keeps": ["northwind"]
+    },
+    {
+      "name": "doubly escaped json with an escaped quote in the value",
+      "input": "\"{\\\"password\\\": \\\"abcdef\\\\\\\"cdefgh-tail\\\", \\\"team\\\": \\\"northwind\\\"}\"",
+      "leaks": ["abcdef", "cdefgh-tail"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "password array with several values",
+      "input": "{\"password\":[\"first-private-value\",\"second-private-value\"],\"team\":\"northwind\"}",
+      "leaks": ["first-private-value", "second-private-value"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "token object nested deeper",
+      "input": "{\"token\":{\"a\":{\"b\":\"deep-private-value\"}},\"team\":\"northwind\"}",
+      "leaks": ["deep-private-value"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "array value with a bracket inside a string",
+      "input": "{\"secret\":[\"part-one]-private\",\"part-two-private\"],\"team\":\"northwind\"}",
+      "leaks": ["part-one", "part-two-private"],
+      "keeps": ["northwind"]
+    },
+    {
+      "name": "escaped array with an escaped quote",
+      "input": "\"{\\\"password\\\": [\\\"first\\\\\\\"private-value\\\", \\\"second-private-value\\\"], \\\"team\\\": \\\"northwind\\\"}\"",
+      "leaks": ["first", "private-value", "second-private-value"],
+      "keeps": ["northwind"]
     }
   ]
 }

@@ -82,6 +82,7 @@ struct Tabs {
     held_passkeys: HashSet<String>,
     lends: HashMap<String, TabLend>,
     ended_lends: Vec<(String, LendChange)>,
+    lend_generation: u64,
 }
 
 impl Tabs {
@@ -203,7 +204,7 @@ pub(crate) struct LendRequest<'a> {
 
 pub(crate) struct EndLend<'a> {
     pub(crate) tab_id: &'a str,
-    pub(crate) lent_at: i64,
+    pub(crate) generation: u64,
     pub(crate) reason: EndReason,
 }
 
@@ -212,6 +213,7 @@ pub(crate) struct ReadNote<'a> {
     pub(crate) session_id: &'a str,
     pub(crate) what: LendWhat,
     pub(crate) role: &'a str,
+    pub(crate) generation: u64,
     pub(crate) now_ms: i64,
 }
 
@@ -738,11 +740,13 @@ impl BrowserRegistry {
         if tab.navigation != request.navigation {
             return Err(LendRefusal::Moved);
         }
+        tabs.lend_generation += 1;
         let lend = TabLend {
             tab_id: request.tab_id.to_string(),
             session_id: request.session_id.to_string(),
             origin: request.origin.to_string(),
             lent_at: request.now_ms,
+            generation: tabs.lend_generation,
             last_read: None,
         };
         tabs.lends.insert(request.tab_id.to_string(), lend.clone());
@@ -787,7 +791,7 @@ impl BrowserRegistry {
         let is_same = tabs
             .lends
             .get(request.tab_id)
-            .is_some_and(|lend| lend.lent_at == request.lent_at);
+            .is_some_and(|lend| lend.generation == request.generation);
         if is_same {
             tabs.end_lend(request.tab_id, request.reason);
         }
@@ -809,7 +813,7 @@ impl BrowserRegistry {
         let mut tabs = lock_or_recover(&self.tabs);
         let window_label = tabs.by_id.get(note.tab_id)?.window_label.clone();
         let lend = tabs.lends.get_mut(note.tab_id)?;
-        if lend.session_id != note.session_id {
+        if lend.session_id != note.session_id || lend.generation != note.generation {
             return None;
         }
         lend.last_read = Some(LendRead {

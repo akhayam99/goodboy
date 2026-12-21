@@ -69,14 +69,14 @@ pub(crate) struct Lent<T> {
 
 struct Refusal<'a> {
     target: &'a Target<'a>,
-    lent_at: i64,
+    generation: u64,
     error: MessageError,
 }
 
 struct CheckLive<'a> {
     target: &'a Target<'a>,
     bound: &'a Bound,
-    lent_at: i64,
+    generation: u64,
     live: Option<Url>,
 }
 
@@ -96,7 +96,7 @@ pub(crate) struct LentConsole {
     pub(crate) cursor: Option<String>,
 }
 
-fn not_lent() -> BridgeError {
+pub(crate) fn not_lent() -> BridgeError {
     BridgeError::coded(
         NOT_LENT,
         "this tab is not lent to your session. Ask the Lead to lend it from the browser pane.",
@@ -148,19 +148,6 @@ fn title_of(raw: &str) -> String {
         .collect()
 }
 
-pub(crate) fn confirm(registry: &BrowserRegistry, gated: &TabLend) -> Result<(), BridgeError> {
-    let is_same = registry.lend_of(&gated.tab_id).is_some_and(|now| {
-        now.tab_id == gated.tab_id
-            && now.session_id == gated.session_id
-            && now.origin == gated.origin
-            && now.lent_at == gated.lent_at
-    });
-    match is_same {
-        true => Ok(()),
-        false => Err(not_lent()),
-    }
-}
-
 pub(crate) fn gate(target: &Target<'_>) -> Result<TabLend, BridgeError> {
     let lend = target
         .registry
@@ -177,7 +164,7 @@ pub(crate) fn gate(target: &Target<'_>) -> Result<TabLend, BridgeError> {
 fn refusal_of(
     Refusal {
         target,
-        lent_at,
+        generation,
         error,
     }: Refusal<'_>,
 ) -> BridgeError {
@@ -185,7 +172,7 @@ fn refusal_of(
         SITE_MOVED | NOT_WEB_ADDRESS => {
             target.registry.end_lend_made_at(EndLend {
                 tab_id: target.tab_id,
-                lent_at,
+                generation,
                 reason: EndReason::Origin,
             });
             site_left()
@@ -223,7 +210,7 @@ where
     .map_err(|error| {
         refusal_of(Refusal {
             target: &target,
-            lent_at: lend.lent_at,
+            generation: lend.generation,
             error,
         })
     })?;
@@ -248,14 +235,14 @@ fn check_live(
     CheckLive {
         target,
         bound,
-        lent_at,
+        generation,
         live,
     }: CheckLive<'_>,
 ) -> Result<Url, BridgeError> {
     let refuse = |error: MessageError| {
         refusal_of(Refusal {
             target,
-            lent_at,
+            generation,
             error,
         })
     };
@@ -299,11 +286,11 @@ where
         })?,
     };
     let bound = Bound::Origin(lend.origin.clone());
-    let lent_at = lend.lent_at;
+    let generation = lend.generation;
     let refuse = |error: MessageError| {
         refusal_of(Refusal {
             target: &target,
-            lent_at,
+            generation,
             error,
         })
     };
@@ -311,7 +298,7 @@ where
         check_live(CheckLive {
             target: &target,
             bound: &bound,
-            lent_at,
+            generation,
             live: (source.live_url)(),
         })
     };
@@ -480,85 +467,80 @@ mod tests {
         assert!(read.text.starts_with(PAGE_NOTE));
     }
 
-    #[test]
-    fn returns_no_content_when_the_lend_is_taken_back_between_the_gate_and_the_finish() {
-        let registry = BrowserRegistry::default();
-        lent(&registry, "t1", "harborline");
-        let origins = origins();
-
-        let lent_read = read_page(PageParams {
-            target: Target {
-                registry: &registry,
-                origins: &origins,
-                session_id: "harborline",
+    fn note_of(registry: &BrowserRegistry, generation: u64) -> bool {
+        registry
+            .note_lend_read(ReadNote {
                 tab_id: "t1",
-            },
-            source: PageSource {
-                live_url: || guard::parse_address("https://acme.test/"),
-                page_text: || Ok(page("https://acme.test/", "Total 12.00")),
-            },
-        })
-        .expect("reads");
-
-        assert!(confirm(&registry, &lent_read.lend).is_ok());
-        registry.end_lend("t1", EndReason::Taken);
-        let error = confirm(&registry, &lent_read.lend).expect_err("refused");
-        assert_eq!(error.code.as_deref(), Some(NOT_LENT));
-        assert!(!error.message.contains("Total"));
+                session_id: "harborline",
+                what: LendWhat::Page,
+                role: "scout",
+                generation,
+                now_ms: 7,
+            })
+            .is_some()
     }
 
-    #[test]
-    fn refuses_a_read_finished_after_a_re_lend_with_a_new_stamp() {
-        let registry = BrowserRegistry::default();
-        lent(&registry, "t1", "harborline");
-        let gated = gate(&Target {
-            registry: &registry,
-            origins: &origins(),
-            session_id: "harborline",
-            tab_id: "t1",
-        })
-        .expect("gated");
-
-        registry.end_lend("t1", EndReason::Taken);
+    fn lend_again_at(registry: &BrowserRegistry, now_ms: i64) {
         registry
             .begin_lend(LendRequest {
                 tab_id: "t1",
                 session_id: "harborline",
                 origin: ORIGIN,
                 navigation: 0,
-                now_ms: 99,
+                now_ms,
             })
             .expect("lends again");
+    }
 
-        let error = confirm(&registry, &gated).expect_err("refused");
-        assert_eq!(error.code.as_deref(), Some(NOT_LENT));
+    fn generation_of(registry: &BrowserRegistry) -> u64 {
+        registry.lend_of("t1").expect("lent").generation
     }
 
     #[test]
-    fn a_stale_refusal_does_not_end_a_newer_lend() {
+    fn notes_no_read_when_the_lend_is_taken_back_between_the_gate_and_the_finish() {
         let registry = BrowserRegistry::default();
         lent(&registry, "t1", "harborline");
+        let generation = generation_of(&registry);
+
+        assert!(note_of(&registry, generation));
         registry.end_lend("t1", EndReason::Taken);
-        registry
-            .begin_lend(LendRequest {
-                tab_id: "t1",
-                session_id: "harborline",
-                origin: ORIGIN,
-                navigation: 0,
-                now_ms: 99,
-            })
-            .expect("lends again");
+
+        assert!(!note_of(&registry, generation));
+    }
+
+    #[test]
+    fn refuses_a_read_finished_after_a_re_lend_in_the_same_millisecond() {
+        let registry = BrowserRegistry::default();
+        lent(&registry, "t1", "harborline");
+        let old = generation_of(&registry);
+
+        registry.end_lend("t1", EndReason::Taken);
+        lend_again_at(&registry, 5);
+
+        assert_eq!(registry.lend_of("t1").map(|lend| lend.lent_at), Some(5));
+        assert!(!note_of(&registry, old));
+        assert_eq!(registry.lend_of("t1").and_then(|lend| lend.last_read), None);
+        assert!(note_of(&registry, generation_of(&registry)));
+    }
+
+    #[test]
+    fn a_stale_refusal_does_not_end_a_newer_lend_made_in_the_same_millisecond() {
+        let registry = BrowserRegistry::default();
+        lent(&registry, "t1", "harborline");
+        let old = generation_of(&registry);
+        registry.end_lend("t1", EndReason::Taken);
+        lend_again_at(&registry, 5);
 
         registry.end_lend_made_at(EndLend {
             tab_id: "t1",
-            lent_at: 5,
+            generation: old,
             reason: EndReason::Origin,
         });
 
-        assert_eq!(registry.lend_of("t1").map(|lend| lend.lent_at), Some(99));
+        assert!(registry.lend_of("t1").is_some());
         registry.end_lend_made_at(EndLend {
             tab_id: "t1",
-            lent_at: 99,
+            generation: generation_of(&registry),
             reason: EndReason::Origin,
         });
         assert_eq!(registry.lend_of("t1"), None);
@@ -940,6 +922,7 @@ mod tests {
             session_id: "cascadia",
             what: LendWhat::Page,
             role: "scout",
+            generation: 1,
             now_ms: 9,
         });
         let own = registry.note_lend_read(ReadNote {
@@ -947,6 +930,7 @@ mod tests {
             session_id: "harborline",
             what: LendWhat::Console,
             role: "scout",
+            generation: 1,
             now_ms: 10,
         });
 
