@@ -1,9 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { AgentId } from '@goodboy/types';
-import { isTurnSettling, markTurnActive, markTurnSettled, waitTurnSettled } from './turnSettled';
+import { brandId, type AgentId } from '@goodboy/types';
+import {
+  bindTurnAgent,
+  isTurnSettling,
+  markTurnActive,
+  markTurnSettled,
+  waitTurnSettled,
+} from './turnSettled';
 
-const AGENT_ID = 'agent-settled' as AgentId;
+const AGENT_ID = brandId<AgentId>({ value: 'agent-settled' });
 
 describe('turnSettled', () => {
   it('reports an unmarked agent as not settling', () => {
@@ -43,5 +49,14 @@ describe('turnSettled', () => {
     markTurnSettled({ agentId: AGENT_ID });
     await waiting;
     expect(isTurnSettling({ agentId: AGENT_ID, nowMs: 0 })).toBe(false);
+  });
+
+  it('covers an agent bound to the open turn until that turn settles', () => {
+    const phase = brandId<AgentId>({ value: 'agent-phase' });
+    markTurnActive({ agentId: AGENT_ID });
+    bindTurnAgent({ agentId: AGENT_ID, boundAgentId: phase });
+    expect(isTurnSettling({ agentId: phase, nowMs: 0 })).toBe(true);
+    markTurnSettled({ agentId: AGENT_ID });
+    expect(isTurnSettling({ agentId: phase, nowMs: 0 })).toBe(false);
   });
 });

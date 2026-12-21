@@ -3,10 +3,14 @@ import {
   isTurnStateLive,
   isTurnStatePermissionBlocked,
 } from '../../../features/session/agent-lifecycle';
+import { autoTreeWordOf } from '../../../features/auto/autoTreeWordOf';
+import { liveAutoViewsOf } from '../../../features/auto/liveAutoViewsOf';
 import type { AppState } from '../../types';
+import type { AutoViewState } from '../../slices/auto-view/state';
 import { runningAgentCountOf } from './runningAgentCountOf';
 
-export type LiveWorkState = Pick<AppState, 'sessions' | 'sessionPhaseRuns' | 'agentTurnState'>;
+export type LiveWorkState = Pick<AppState, 'sessions' | 'sessionPhaseRuns' | 'agentTurnState'> &
+  Partial<Pick<AutoViewState, 'autoTreeViews'>>;
 
 export type SessionLiveWork = Readonly<{
   isRunning: boolean;
@@ -20,12 +24,24 @@ export type LiveWork = Readonly<{
 }>;
 
 type SessionParams = {
-  readonly state: Pick<LiveWorkState, 'sessionPhaseRuns' | 'agentTurnState'>;
+  readonly state: Pick<LiveWorkState, 'sessionPhaseRuns' | 'agentTurnState' | 'autoTreeViews'>;
   readonly session: Session;
 };
 
 type LiveWorkParams = {
   readonly state: LiveWorkState;
+};
+
+const hasLiveLeadOf = ({ state, session }: SessionParams): boolean => {
+  const views = liveAutoViewsOf({
+    views: state.autoTreeViews?.[session.id] ?? [],
+    agents: state.sessionPhaseRuns[session.id] ?? [],
+  });
+  return views.some(
+    (view) =>
+      autoTreeWordOf({ view, rootTurn: state.agentTurnState[view.tree.rootAgentId] ?? null })
+        .isLive,
+  );
 };
 
 export const liveWorkOfSession = ({ state, session }: SessionParams): SessionLiveWork => {
@@ -34,7 +50,8 @@ export const liveWorkOfSession = ({ state, session }: SessionParams): SessionLiv
     isRunning:
       session.state.kind === 'running' ||
       session.state.kind === 'starting' ||
-      runningAgentCountOf({ state, sessionId: session.id }) > 0,
+      runningAgentCountOf({ state, sessionId: session.id }) > 0 ||
+      hasLiveLeadOf({ state, session }),
     isBlocked: runs.some((run) =>
       isTurnStatePermissionBlocked({ turnState: state.agentTurnState[run.id] }),
     ),
