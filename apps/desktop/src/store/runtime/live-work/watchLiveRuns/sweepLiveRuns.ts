@@ -1,6 +1,7 @@
 import {
   brandId,
   type Agent,
+  type AgentId,
   type IsoDateTime,
   type ProviderRunId,
   type TurnState,
@@ -16,6 +17,7 @@ import {
 } from '../../../slices/sessions/reconcileSessionRuns';
 import { writeOwnedSessionState } from '../../../slices/turn/runOwnership/writeOwnedSessionState';
 import type { AppState } from '../../../types';
+import { isTurnSettling } from '../../../slices/turn/turnSettled';
 import { runsUnderFinishedRowsOf } from './runsUnderFinishedRowsOf';
 
 type WatchedState = Pick<AppState, 'sessions' | 'sessionPhaseRuns' | 'agentTurnState'>;
@@ -59,12 +61,18 @@ type StaleParams = {
 
 const nowIso = (): IsoDateTime => brandId<IsoDateTime>({ value: new Date().toISOString() });
 
-const ghostCandidatesOf = ({ state, liveRunIds }: CandidatesParams) =>
-  Object.values(state.sessionPhaseRuns)
+const ghostCandidatesOf = ({ state, liveRunIds }: CandidatesParams) => {
+  const nowMs = Date.now();
+  return Object.values(state.sessionPhaseRuns)
     .flat()
     .filter(
-      (agent) => agent.status === 'running' && agent.runId != null && !liveRunIds.has(agent.runId),
+      (agent) =>
+        agent.status === 'running' &&
+        agent.runId != null &&
+        !liveRunIds.has(agent.runId) &&
+        !isTurnSettling({ agentId: agent.id, nowMs }),
     );
+};
 
 const isStillWatched = ({ state, agent }: WatchedParams): boolean =>
   state.sessionPhaseRuns[agent.sessionId]?.some(
@@ -171,13 +179,17 @@ const settleGhosts = async ({ get, set, liveRunIds }: SettledParams): Promise<vo
 };
 
 const idleStaleTurns = ({ set, liveRunIds }: StaleParams): void => {
+  const nowMs = Date.now();
   set((state) => {
     const next: Record<string, TurnState> = {};
     for (const [agentId, turnState] of Object.entries(state.agentTurnState)) {
       if (turnState.kind !== 'running' || liveRunIds.has(turnState.runId)) {
         continue;
       }
-      if (isTurnStreamActive({ runId: turnState.runId })) {
+      if (
+        isTurnStreamActive({ runId: turnState.runId }) ||
+        isTurnSettling({ agentId: brandId<AgentId>({ value: agentId }), nowMs })
+      ) {
         continue;
       }
       const agent = Object.values(state.sessionPhaseRuns)

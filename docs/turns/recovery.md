@@ -139,6 +139,13 @@ launch. `watchLiveRuns` (`store/runtime/live-work/watchLiveRuns/`, mounted in
 - A live run under a failed or stopped row is cancelled on the second look, 15
   s after the first, so a run that is just ending is never cut.
 - A run that Rust still lists under a running row is never touched.
+- A turn this window still writes is left alone, from before the spawn until
+  its last write, even after the stream ended and the run left the list. The
+  turn registry (`turnSettled.ts`) holds it and `isTurnSettling` is the one
+  reader, used for ghost rows, stale turn states and runs under finished rows.
+  A phase agent resolved inside the turn is bound to the turn's entry. A turn
+  whose promise hangs is protected for 5 minutes after the first look that
+  finds its run gone, then the sweep treats it as any other ghost.
 
 ## Quit, update and relaunch
 

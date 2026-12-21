@@ -27,6 +27,9 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../storyHarness';
+import { bindTurnAgent, markTurnActive, markTurnSettled } from '../../../slices/turn/turnSettled';
+import { reattachLiveTurn } from '../../../slices/turn/reattachLiveTurn';
+import type { TurnOwner } from '../../../../features/chat/turnCursor';
 import { watchLiveRuns } from './index';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -38,9 +41,13 @@ vi.mock('@tauri-apps/api/event', async () =>
 vi.mock('../../../../shared/lib/db', async () =>
   (await import('../../../storyHarness')).sqliteDbLibModuleMock(),
 );
-vi.mock('../../../../features/chat/turn', async () =>
-  (await import('../../../storyHarness')).turnModuleMock(),
-);
+vi.mock('../../../../features/chat/turn', async () => ({
+  ...(await import('../../../storyHarness')).turnModuleMock(),
+  attachTurn: () =>
+    (async function* () {
+      yield* [];
+    })(),
+}));
 vi.mock('../../../../features/permissions/permissions', async () =>
   (await import('../../../storyHarness')).permissionsModuleMock(),
 );
@@ -66,6 +73,23 @@ vi.mock('../../../../shared/lib/repo', async () =>
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const SESSION_ID = brandId<SessionId>({ value: 'session-ledger' });
 const CHECK_MS = 15_000;
+const OLD_ADMISSION_MS = 121_000;
+const SETTLE_CEILING_MS = 5 * 60 * 1000;
+const WRITING = brandId<AgentId>({ value: 'agent-writing' });
+const OWNER = {
+  agentId: WRITING,
+  sessionId: SESSION_ID,
+  workspaceId: WORKSPACE_ID,
+  workflowRunId: null,
+  stepRole: 'implementer',
+  provider: 'anthropic',
+  model: 'claude-sonnet-5',
+  effort: 'high',
+  route: null,
+  startedAt: STORY_NOW,
+  workingDir: '/tmp/ledger-core',
+  mountId: null,
+} satisfies TurnOwner;
 
 let useAppStore: StoryStore;
 let stopWatch: (() => void) | null = null;
@@ -150,6 +174,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  markTurnSettled({ agentId: WRITING });
   stopWatch?.();
   stopWatch = null;
   vi.useRealTimers();
@@ -269,5 +294,108 @@ describe('watchLiveRuns', () => {
 
     expect(storeStatusOf('agent-ghost')).toBe('stopped');
     expect(storySpies.cancelTurn).not.toHaveBeenCalled();
+  });
+
+  describe('a turn that is still writing its result', () => {
+    const seedOldAdmission = async (): Promise<void> => {
+      const old = Date.now() - OLD_ADMISSION_MS;
+      await storySqlite().execute(
+        `INSERT INTO turn_admissions
+           (id, agent_id, run_id, owner_launch, claimed_at, created_at, updated_at)
+         VALUES ('adm-writing', 'agent-writing', 'run-writing', 'launch-story', ?, ?, ?)`,
+        [old, old, old],
+      );
+    };
+
+    it('keeps the row running while the send is open, then completes', async () => {
+      await seedAgent({ id: 'agent-writing', runId: 'run-writing', status: 'running' });
+      await seedOldAdmission();
+      await loadAgents();
+      markTurnActive({ agentId: WRITING });
+      startWatch();
+
+      await tick();
+      expect(await dbStatusOf('agent-writing')).toBe('running');
+      expect(storeStatusOf('agent-writing')).toBe('running');
+
+      await storySqlite().execute(
+        "UPDATE agents SET status = 'completed' WHERE id = 'agent-writing'",
+      );
+      markTurnSettled({ agentId: WRITING });
+      await loadAgents();
+      await tick();
+      expect(await dbStatusOf('agent-writing')).toBe('completed');
+    });
+
+    it('keeps the row of a phase agent resolved inside the turn', async () => {
+      await seedAgent({ id: 'agent-writing', runId: 'run-writing', status: 'running' });
+      await seedAgent({ id: 'agent-phase', runId: 'run-phase', status: 'running' });
+      await loadAgents();
+      markTurnActive({ agentId: WRITING });
+      bindTurnAgent({ agentId: WRITING, boundAgentId: brandId<AgentId>({ value: 'agent-phase' }) });
+      startWatch();
+
+      await tick();
+
+      expect(await dbStatusOf('agent-phase')).toBe('running');
+    });
+
+    it('keeps the row while a reattached turn writes its tail', async () => {
+      await seedAgent({ id: 'agent-writing', runId: 'run-writing', status: 'running' });
+      await seedOldAdmission();
+      await loadAgents();
+      const tail: { release: () => void } = { release: () => undefined };
+      const held = new Promise<undefined>((done) => {
+        tail.release = () => done(undefined);
+      });
+      storySpies.invokeAgentUpdateStatus.mockImplementationOnce(async () => held);
+      const reattached = reattachLiveTurn({
+        set: (update) => useAppStore.setState(update),
+        get: useAppStore.getState,
+        runId: brandId<ProviderRunId>({ value: 'run-writing' }),
+        cursor: { seq: 1, index: 0, owner: OWNER },
+      });
+      await vi.advanceTimersByTimeAsync(0);
+      startWatch();
+
+      await tick();
+      expect(await dbStatusOf('agent-writing')).toBe('running');
+
+      tail.release();
+      await reattached;
+      await storySqlite().execute(
+        "UPDATE agents SET status = 'completed' WHERE id = 'agent-writing'",
+      );
+      await loadAgents();
+      await tick();
+      expect(await dbStatusOf('agent-writing')).toBe('completed');
+    });
+
+    it('stops a real ghost once its turn has settled', async () => {
+      await seedAgent({ id: 'agent-writing', runId: 'run-writing', status: 'running' });
+      await seedOldAdmission();
+      await loadAgents();
+      markTurnActive({ agentId: WRITING });
+      markTurnSettled({ agentId: WRITING });
+      startWatch();
+
+      await tick();
+
+      expect(await dbStatusOf('agent-writing')).toBe('stopped');
+    });
+
+    it('stops the row after five minutes when the turn never settles', async () => {
+      await seedAgent({ id: 'agent-writing', runId: 'run-writing', status: 'running' });
+      await seedOldAdmission();
+      await loadAgents();
+      markTurnActive({ agentId: WRITING });
+      startWatch();
+
+      await tick();
+      expect(await dbStatusOf('agent-writing')).toBe('running');
+
+      await vi.advanceTimersByTimeAsync(SETTLE_CEILING_MS);
+      expect(await dbStatusOf('agent-writing')).toBe('stopped');
+    });
   });
 });

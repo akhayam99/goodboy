@@ -9,6 +9,7 @@ type ActiveTurn = {
   readonly resolve: () => void;
   count: number;
   processGoneSince: number | null;
+  readonly bound: Set<AgentId>;
 };
 
 const SETTLE_CEILING_MS = 5 * 60 * 1000;
@@ -26,7 +27,7 @@ export const markTurnActive = ({ agentId }: Params): void => {
   const promise = new Promise<void>((done) => {
     resolve = done;
   });
-  active.set(agentId, { promise, resolve, count: 1, processGoneSince: null });
+  active.set(agentId, { promise, resolve, count: 1, processGoneSince: null, bound: new Set() });
 };
 
 export const markTurnSettled = ({ agentId }: Params): void => {
@@ -42,11 +43,33 @@ export const markTurnSettled = ({ agentId }: Params): void => {
   existing.resolve();
 };
 
+type BindParams = Params &
+  Readonly<{
+    boundAgentId: AgentId;
+  }>;
+
+export const bindTurnAgent = ({ agentId, boundAgentId }: BindParams): void => {
+  active.get(agentId)?.bound.add(boundAgentId);
+};
+
+const openTurnOf = ({ agentId }: Params): ActiveTurn | undefined => {
+  const own = active.get(agentId);
+  if (own !== undefined) {
+    return own;
+  }
+  for (const entry of active.values()) {
+    if (entry.bound.has(agentId)) {
+      return entry;
+    }
+  }
+  return undefined;
+};
+
 export const isTurnSettling = ({
   agentId,
   nowMs,
 }: Params & Readonly<{ nowMs: number }>): boolean => {
-  const existing = active.get(agentId);
+  const existing = openTurnOf({ agentId });
   if (existing === undefined) {
     return false;
   }
