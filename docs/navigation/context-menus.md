@@ -242,6 +242,9 @@ GitHub`, read by the menu row, the bar verb, the button and the palette. The hos
 
 Every object row answers right click with its object menu, never the webview's.
 
+- A sidebar session row (Pinned and Sessions) takes the `session` kind through
+  `PinnedSessionRow`. Archive from it keeps the focus on the next row, and Undo
+  puts the focus back on the row.
 - A row whose object has verbs elsewhere takes that kind: a changed tree file
   `diffFile` like the diff file header, a review or fix comment row
   `reviewComment`, a Context question card `question`, a check run `checkRun`, a
