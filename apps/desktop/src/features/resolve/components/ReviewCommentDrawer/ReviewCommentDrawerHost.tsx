@@ -2,7 +2,7 @@ import { Suspense, useCallback, useRef } from 'react';
 import { reviewCommentDrawerSlot } from '../../reviewCommentDrawerSlot';
 import { useRunCommentDrawerTarget } from '../../hooks/useRunCommentDrawerTarget';
 import { lazyNamed } from '../../../../shared/lib/lazyNamed';
-import { PlaceSkeleton } from '../../../../shared/components/PlaceSkeleton';
+import { RunCommentDrawerLoading } from './RunCommentDrawerLoading';
 
 const RunCommentDrawer = lazyNamed({
   load: () => import('./RunCommentDrawer'),
@@ -31,10 +31,7 @@ export const ReviewCommentDrawerHost = () => {
         className="flex h-full min-h-0 min-w-0 flex-col"
       />
       {runTarget === null ? null : (
-        <Suspense
-          key={runTarget.agent.id}
-          fallback={<PlaceSkeleton shape="drawer" label="Loading the comment" />}
-        >
+        <Suspense key={runTarget.agent.id} fallback={<RunCommentDrawerLoading />}>
           <RunCommentDrawer sessionId={runTarget.sessionId} agent={runTarget.agent} />
         </Suspense>
       )}
