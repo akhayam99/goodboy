@@ -36,6 +36,8 @@ pub(crate) struct TabLend {
     pub(crate) session_id: String,
     pub(crate) origin: String,
     pub(crate) lent_at: i64,
+    #[serde(skip)]
+    pub(crate) generation: u64,
     pub(crate) last_read: Option<LendRead>,
 }
 
@@ -232,6 +234,7 @@ mod tests {
             session_id: "harborline".to_string(),
             origin: "https://acme.test".to_string(),
             lent_at: 1_000,
+            generation: 1,
             last_read: Some(LendRead {
                 at: 2_000,
                 what: LendWhat::Console,

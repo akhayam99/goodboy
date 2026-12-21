@@ -540,6 +540,7 @@ fn tells_the_window_the_last_read_without_its_content() {
             session_id: SESSION,
             what: LendWhat::Page,
             role: "scout",
+            generation: registry(&app).lend_of(&id).expect("lent").generation,
             now_ms: 4_000,
         }),
     );

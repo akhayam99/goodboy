@@ -75,17 +75,17 @@ fn finish<R: Runtime>(
     }: Finish<'_, R>,
 ) -> Result<(), BridgeError> {
     let registry = app.state::<BrowserRegistry>();
-    lend_read::confirm(&registry, lend)?;
-    announce_read(
-        app,
-        registry.note_lend_read(ReadNote {
+    let noted = registry
+        .note_lend_read(ReadNote {
             tab_id: call.tab_id,
             session_id: call.session_id,
             what,
             role: call.role,
+            generation: lend.generation,
             now_ms: now_ms(),
-        }),
-    );
+        })
+        .ok_or_else(lend_read::not_lent)?;
+    announce_read(app, Some(noted));
     log::info!("{}", read_line(call, &lend.origin, chars));
     Ok(())
 }
