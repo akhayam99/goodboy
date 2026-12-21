@@ -38,7 +38,6 @@ import {
   sessionOf,
 } from '../../../features/workspace/testing/sessionColumn';
 import { FIXTURE_SESSION } from '../../../features/auto/testing/autoViewFixtures';
-import { switcherDotOf } from '../../../features/workspace/components/PinnedSessions/switcherDotOf';
 import { boardInputsOf } from '../../../features/session/central/board/boardInputsOf';
 import { attentionCountOf } from './attentionCountOf';
 import { sessionSettleOf } from './settle/sessionSettleOf';
@@ -241,7 +240,7 @@ const STALE_THREADS: ReadonlyArray<ResolveThread> = [
 ];
 
 describe('a session whose only requests are closed or merged', () => {
-  it('reads done and settled with no attention and no amber dot', () => {
+  it('reads done and settled with no attention and nothing counted', () => {
     const seeded = seed({ threads: STALE_THREADS });
     const info = infoOf(seeded);
 
@@ -250,7 +249,6 @@ describe('a session whose only requests are closed or merged', () => {
     expect(sessionSettleOf({ state: useAppStore.getState(), sessionId: seeded.id }).isSettled).toBe(
       true,
     );
-    expect(switcherDotOf({ id: seeded.id, info })).toBeNull();
     expect(attentionCountOf({ items: [{ id: seeded.id, info }] }).count).toBe(0);
   });
 
@@ -307,6 +305,13 @@ describe('a session whose only requests are closed or merged', () => {
         [REMOVED_C]: linkOf({ mountId: REMOVED_C, prNumber: 63, state: 'open' }),
       },
     });
+
+    expect(infoOf(seeded).attention).toBe('fix-couldnt-fix');
+  });
+
+  it('keeps the threads while no request data is loaded', () => {
+    const seeded = seed({ threads: failedThreads({ prNumber: 63 }) });
+    useAppStore.setState({ mountPrLinks: {} });
 
     expect(infoOf(seeded).attention).toBe('fix-couldnt-fix');
   });

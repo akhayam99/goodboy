@@ -49,14 +49,22 @@ const IS_SETTLED_SQL: &str = "
       )";
 
 const LIVE_THREAD_SQL: &str = "
-      (t.pr_number IS NULL OR t.origin_kind = 'diff_comment' OR EXISTS (
-        SELECT 1 FROM session_worktrees lm
-        JOIN mount_pr_links ll ON ll.mount_id = lm.id
-        WHERE lm.session_id = t.session_id AND lm.is_attached = 1 AND TRIM(lm.branch) <> ''
-          AND ll.pr_number = t.pr_number
-          AND (t.project_id IS NULL OR lm.project_id = t.project_id)
-          AND ll.state NOT IN ('merged', 'closed')
-      ))";
+      (t.pr_number IS NULL OR t.origin_kind = 'diff_comment'
+        OR NOT EXISTS (
+          SELECT 1 FROM session_worktrees lm
+          JOIN mount_pr_links ll ON ll.mount_id = lm.id
+          WHERE lm.session_id = t.session_id AND TRIM(lm.branch) <> ''
+            AND ll.pr_number = t.pr_number
+            AND (t.project_id IS NULL OR lm.project_id = t.project_id)
+        )
+        OR EXISTS (
+          SELECT 1 FROM session_worktrees lm
+          JOIN mount_pr_links ll ON ll.mount_id = lm.id
+          WHERE lm.session_id = t.session_id AND lm.is_attached = 1 AND TRIM(lm.branch) <> ''
+            AND ll.pr_number = t.pr_number
+            AND (t.project_id IS NULL OR lm.project_id = t.project_id)
+            AND ll.state NOT IN ('merged', 'closed')
+        ))";
 
 fn is_settled_sql() -> String {
     format!(

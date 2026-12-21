@@ -1,4 +1,4 @@
-import type { MountId, ResolveThread, SessionId } from '@goodboy/types';
+import type { MountId, ProjectId, ResolveThread, SessionId } from '@goodboy/types';
 import {
   mountRequestOf,
   sessionMountViews,
@@ -34,28 +34,38 @@ const requestIn = ({ state, mountId }: RequestParams): MountRequestView | null =
   return storedLink === undefined ? null : storedRequestOf({ link: storedLink });
 };
 
+type Holder = {
+  readonly projectId: ProjectId;
+  readonly number: number;
+  readonly isLive: boolean;
+};
+
 export const liveThreadsOf = <Thread extends LiveThread>({
   state,
   sessionId,
   threads,
 }: Params<Thread>): ReadonlyArray<Thread> => {
-  const liveRequests = sessionMountViews({ state, sessionId })
-    .filter((view) => view.isAttached && view.branch !== '')
-    .flatMap((view) => {
+  const holders = sessionMountViews({ state, sessionId })
+    .filter((view) => view.branch !== '')
+    .flatMap((view): ReadonlyArray<Holder> => {
       const request = requestIn({ state, mountId: view.id });
-      if (request === null || request.state === 'merged' || request.state === 'closed') {
+      if (request === null) {
         return [];
       }
-      return [{ projectId: view.projectId, number: request.number }];
+      const isOpen = request.state !== 'merged' && request.state !== 'closed';
+      return [
+        { projectId: view.projectId, number: request.number, isLive: view.isAttached && isOpen },
+      ];
     });
   return threads.filter((thread) => {
     if (thread.originKind === 'diff_comment' || thread.prNumber == null) {
       return true;
     }
-    return liveRequests.some(
-      (request) =>
-        request.number === thread.prNumber &&
-        (thread.projectId == null || thread.projectId === request.projectId),
+    const known = holders.filter(
+      (holder) =>
+        holder.number === thread.prNumber &&
+        (thread.projectId == null || thread.projectId === holder.projectId),
     );
+    return known.length === 0 || known.some((holder) => holder.isLive);
   });
 };

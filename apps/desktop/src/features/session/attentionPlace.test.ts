@@ -7,6 +7,7 @@ import {
   type AgentId,
   type IsoDateTime,
   type MountId,
+  type ProjectId,
   type ProviderRunId,
   type ResolveThread,
   type SessionAttentionReason,
@@ -210,6 +211,47 @@ describe('attentionPlace', () => {
   it('lands on the notes when the only comment waits on a request that is gone', () => {
     const stale = {
       ...state,
+      sessionMounts: {
+        [SESSION_ID]: [
+          {
+            id: LEDGER_MOUNT,
+            sessionId: SESSION_ID,
+            projectId: brandId<ProjectId>({ value: 'project-ledger-core' }),
+            worktreePath: null,
+            lastWorktreePath: '/work/ledger-core',
+            branch: 'hl/split',
+            baseBranch: 'main',
+            parallelIndex: 0,
+            mountName: 'ledger-core',
+            repoSlug: null,
+            repoRoot: '/work/ledger-core',
+            isAttached: false,
+            diskState: 'removed' as const,
+            revision: 1,
+            createdAt: AT,
+            updatedAt: AT,
+          },
+        ],
+      },
+      mountPrLinks: {
+        [LEDGER_MOUNT]: {
+          id: 'link-split',
+          mountId: LEDGER_MOUNT,
+          provider: 'github' as const,
+          host: 'github.com',
+          repoSlug: 'harborline/ledger-core',
+          prNumber: 63,
+          headBranch: 'hl/split',
+          baseBranch: 'main',
+          url: 'https://example.test/pull/63',
+          state: 'closed' as const,
+          snapshot: null,
+          mergedAt: null,
+          lastObservedAt: AT,
+          createdAt: AT,
+          updatedAt: AT,
+        },
+      },
       sessionResolveThreads: {
         [SESSION_ID]: [
           {

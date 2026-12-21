@@ -330,16 +330,16 @@
       "isLive": false
     },
     {
-      "name": "a thread on a request no branch holds is dropped",
+      "name": "a thread on a request no known branch holds stays live",
       "mounts": [{ "isAttached": true, "request": { "state": "open", "prNumber": 9 } }],
       "thread": { "prNumber": 7, "originKind": "review_comment" },
-      "isLive": false
+      "isLive": true
     },
     {
-      "name": "a thread on a branch with no request is dropped",
+      "name": "a thread stays live while its branch has no request data",
       "mounts": [{ "isAttached": true, "request": null }],
       "thread": { "prNumber": 7, "originKind": "review_comment" },
-      "isLive": false
+      "isLive": true
     },
     {
       "name": "a thread with no request number stays live",
