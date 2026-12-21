@@ -341,6 +341,38 @@ describe('a force push', () => {
   );
 });
 
+describe.each([
+  ['GitHub', LEDGER_MOUNT],
+  ['GitLab', GITLAB_MOUNT],
+  ['Bitbucket', BITBUCKET_MOUNT],
+])('a force push of a branch that is not online on a %s mount', (_host, mount) => {
+  it('is a first push, never a force card', async () => {
+    const world = await worldOf({ mount, push: 'whenChecksPass' });
+    world.state.ports.setRemoteReads(pathOf({ mount }), [{ kind: 'absent', branch: mount.branch }]);
+    await runChild({ world, child: pusher({ mount, publish: 'force' }), text: done });
+
+    expect(world.state.ports.backups).toEqual([]);
+    expect(world.state.ports.pushes).toHaveLength(1);
+    expect(world.state.ports.pushes[0]).toMatchObject({
+      mountId: mount.id,
+      isForce: false,
+      leaseSha: null,
+    });
+    expect(await pushRecordOf(world)).toMatchObject({ mode: 'push', state: 'pushed' });
+    expect(await asksOf(world)).toEqual([]);
+  });
+
+  it('asks as a plain Push, not as a Force push, when the row says Ask', async () => {
+    const world = await worldOf({ mount, push: 'ask' });
+    world.state.ports.setRemoteReads(pathOf({ mount }), [{ kind: 'absent', branch: mount.branch }]);
+    await runChild({ world, child: pusher({ mount, publish: 'force' }), text: done });
+
+    expect(await pushRecordOf(world)).toMatchObject({ mode: 'push', state: 'awaiting_confirm' });
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('confirm the push of');
+    expect(world.state.ports.pushes).toEqual([]);
+  });
+});
+
 describe('a pull request when its row says Ask', () => {
   it('holds the text after the Scribe returned and opens nothing', async () => {
     const world = await worldOf({ pullRequest: 'ask' });

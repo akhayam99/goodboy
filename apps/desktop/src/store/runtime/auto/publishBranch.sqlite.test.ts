@@ -539,24 +539,30 @@ describe('force pushing the branch of a writer, with a backup and one confirm', 
     expect(await recordOf(allowed)).toMatchObject({ state: 'awaiting_confirm' });
   });
 
-  it('keeps no backup and offers no put back when the branch was not online at the start', async () => {
+  it('treats a branch not online at the start as a first push with no backup and no put back', async () => {
     const world = await settle({
       publishes: [LEDGER_FORCE],
+      level: 5,
       configure: (made) =>
         made.state.ports.setRemoteReads(LEDGER_PATH, [
           { kind: 'absent', branch: 'ak/ledger-export' },
         ]),
     });
-    await world.runtime.publish({ act: 'confirm', delegationIds: await idsOf(world) });
 
+    expect(await recordOf(world)).toMatchObject({
+      mode: 'push',
+      state: 'pushed',
+      leaseSha: null,
+      backupRef: null,
+    });
+    expect(world.state.ports.backups).toEqual([]);
+    expect(world.state.ports.pushes).toEqual([
+      expect.objectContaining({ sha: 'abc123', isForce: false, leaseSha: null }),
+    ]);
     const putBack = await world.runtime.publish({
       act: 'put_back',
       delegationIds: await idsOf(world),
     });
-
-    expect(world.state.ports.backups).toEqual([]);
-    expect(world.state.ports.pushes[0]).toMatchObject({ sha: 'abc123', leaseSha: null });
-    expect(await recordOf(world)).toMatchObject({ state: 'pushed', backupRef: null });
     expect(putBack.rows[0]?.state).toBe('refused');
   });
 

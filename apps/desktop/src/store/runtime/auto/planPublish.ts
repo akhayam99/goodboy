@@ -171,22 +171,24 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
     return hostHold;
   }
   const remote = params.remote;
+  const mode = remote?.kind === 'absent' ? 'push' : wanted.mode;
   const record: ResultPublish = {
     ...held({ wanted, branch, sha, message: '', isRetryable: false, tries }),
+    mode,
     state: 'awaiting_confirm',
     message: null,
   };
   const isAsked = isPublishAskedOf({
-    mode: wanted.mode,
+    mode,
     push: params.push,
     forcePush: params.forcePush,
     isOwnBranch: params.isOwnBranch,
   });
   const state = isAsked ? record.state : 'pushing';
-  if (wanted.mode === 'push') {
+  if (mode === 'push') {
     return { ...record, state };
   }
-  if (remote === null || remote.kind === 'unknown') {
+  if (remote === null || remote.kind !== 'sha') {
     return held({
       wanted,
       branch,
@@ -222,9 +224,6 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
     if (!isSame) {
       return held({ wanted, branch, sha, message: CONTENT_CHANGED, isRetryable: false, tries });
     }
-  }
-  if (remote.kind === 'absent') {
-    return { ...record, state, leaseSha: null, backupRef: null };
   }
   try {
     const backupRef = await ports.createBackup({ worktreePath, branch, sha: remote.sha });
