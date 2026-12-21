@@ -17,6 +17,7 @@ export const autoStuckKindOf = ({ state }: Params): AutoStuckKind | null => {
     case 'done':
     case 'stopped':
     case 'retried':
+    case 'leadHandling':
     case 'queued':
       return null;
     default: {

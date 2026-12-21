@@ -10,10 +10,18 @@ export type InsertionReply = Readonly<{
 export type InsertionLeadLine = Readonly<{
   key: string;
   text: string;
+  atMs: number;
 }>;
 
 type ClaimParams = {
   readonly text: string;
+};
+
+type RecoveryParams = {
+  readonly text: string;
+  readonly atMs: number;
+  readonly prevAtMs: number;
+  readonly nextAtMs: number;
 };
 
 type NodeParams = {
@@ -27,5 +35,6 @@ export type TranscriptInsertion = Readonly<{
   keptEchoIds?: ReadonlyArray<string>;
   claimsReply?: (params: ClaimParams) => boolean;
   claimsLead?: (params: ClaimParams) => boolean;
+  claimsRecovery?: (params: RecoveryParams) => boolean;
   node: ReactNode | ((params: NodeParams) => ReactNode);
 }>;

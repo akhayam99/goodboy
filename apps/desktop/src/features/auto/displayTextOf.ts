@@ -1,3 +1,5 @@
+import { withoutReasonCodesOf } from './withoutReasonCodesOf';
+
 export type DisplayPlace = Readonly<{
   key: string;
   label: string;
@@ -37,5 +39,9 @@ export const displayTextOf = ({ text, places }: Params): string => {
     (shown, place) => shown.split(place.key).join(place.label),
     withoutPaths,
   );
-  return named.replace(WORKTREE_ID, FALLBACK_PLACE).replace(UUID, '').replace(BLANKS, ' ').trim();
+  return withoutReasonCodesOf({
+    text: named.replace(WORKTREE_ID, FALLBACK_PLACE).replace(UUID, ''),
+  })
+    .replace(BLANKS, ' ')
+    .trim();
 };

@@ -21,7 +21,7 @@ const OUTCOMES: ReadonlyArray<AutoOutcome> = [
 
 const EXPECTED: Readonly<Record<AutoOutcome, ReadonlyArray<string>>> = {
   completed: ['Done', 'Done'],
-  failed: ['Failed', 'Failed'],
+  failed: ['Failed', 'Retried'],
   timed_out: ['Needs you', 'Needs you'],
   blocked: ['Idle', 'Done'],
   stopped: ['Stopped', 'Stopped'],
@@ -31,12 +31,16 @@ describe('autoChildWordOf', () => {
   it.each(OUTCOMES)('reads %s as one word the state table defines', (outcome) => {
     const [open, replaced] = EXPECTED[outcome];
 
-    expect(autoChildWordOf({ state: autoSettledStateOf({ outcome, isReplaced: false }) })).toBe(
-      open,
-    );
-    expect(autoChildWordOf({ state: autoSettledStateOf({ outcome, isReplaced: true }) })).toBe(
-      replaced === undefined ? open : replaced,
-    );
+    expect(
+      autoChildWordOf({
+        state: autoSettledStateOf({ outcome, isReplaced: false, isLeadActive: false }),
+      }),
+    ).toBe(open);
+    expect(
+      autoChildWordOf({
+        state: autoSettledStateOf({ outcome, isReplaced: true, isLeadActive: false }),
+      }),
+    ).toBe(replaced === undefined ? open : replaced);
     expect(WORDS).toContain(open);
   });
 
@@ -46,7 +50,7 @@ describe('autoChildWordOf', () => {
       reason: null,
     };
     const group = autoGroupOf({
-      view: aView({ phase: 'waiting', delegations: [delegation] }),
+      view: aView({ phase: 'blocked', delegations: [delegation] }),
       agents: [anAgent({ id: FIXTURE_ROOT })],
       now: FIXTURE_NOW,
     });

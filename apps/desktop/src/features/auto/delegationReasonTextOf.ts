@@ -28,6 +28,8 @@ const REASON_TEXT: ReadonlyMap<string, string> = new Map([
   ['stale_base', 'The version it worked on is no longer the latest.'],
 ]);
 
+export const REASON_CODES: ReadonlyArray<string> = [...REASON_TEXT.keys()];
+
 type Params = {
   readonly reason: string | null;
 };

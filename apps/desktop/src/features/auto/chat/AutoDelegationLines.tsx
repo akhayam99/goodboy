@@ -38,6 +38,7 @@ export const AutoDelegationLines = ({
   const publishing = usePublishAct();
   const spend = useAgentSpendById({ sessionId });
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isTriesExpanded, setIsTriesExpanded] = useState(false);
   const rows = agentRowsOf({ view, delegations, agents });
   const model = useRunGraph({
     sessionId,
@@ -49,7 +50,11 @@ export const AutoDelegationLines = ({
   });
   const fold = agentsCardFoldOf({ states: rows.map((row) => row.state) });
   const publishRows = publishRowsOf({ delegations });
-  const shown = rows.filter((_, index) => fold.isFolded[index] !== true || isExpanded);
+  const triesCount = rows.filter((row) => row.state === 'retried').length;
+  const shown = rows.filter(
+    (row, index) =>
+      (fold.isFolded[index] !== true || isExpanded) && (row.state !== 'retried' || isTriesExpanded),
+  );
   const rails = agentRailsOf({ delegations: shown.map((row) => row.delegation) });
   return (
     <ol aria-label="Delegations" className="flex min-w-0 flex-col">
@@ -63,6 +68,22 @@ export const AutoDelegationLines = ({
               onClick={() => setIsExpanded((was) => !was)}
             >
               {isExpanded ? 'Hide finished' : `Show ${fold.foldedCount} finished`}
+            </Button>
+          </div>
+        </AgentRowFrame>
+      )}
+      {triesCount === 0 ? null : (
+        <AgentRowFrame position="only" mark={null} dataAttributes={{ 'data-agents-tries': '' }}>
+          <div className="flex">
+            <Button
+              variant="quiet"
+              size="xs"
+              aria-expanded={isTriesExpanded}
+              onClick={() => setIsTriesExpanded((was) => !was)}
+            >
+              {isTriesExpanded
+                ? 'Hide earlier tries'
+                : `${triesCount} earlier ${triesCount === 1 ? 'try' : 'tries'}`}
             </Button>
           </div>
         </AgentRowFrame>
@@ -83,6 +104,7 @@ export const AutoDelegationLines = ({
           revision={row.revision}
           position={rails[index] ?? 'only'}
           isNotOk={false}
+          handoff={row.handoff?.sentence ?? null}
           waitText="Waiting"
           estimateKey={row.estimateKey}
           artifacts={delegationArtifactsOf({ view, delegationId: row.delegation.id })}

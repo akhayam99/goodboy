@@ -4,6 +4,9 @@ import { usePendingAction } from '../../../../../shared/hooks/usePendingAction';
 import { autoSettledStateOf } from '../../../../auto/autoSettledStateOf';
 import { autoTreeOfAgent } from '../../../../auto/autoTreeOfAgent';
 import { isAgentStopDeliberate } from '../../../../auto/isAgentStopDeliberate';
+import { autoChildLabelsOf } from '../../../../auto/autoChildLabelsOf';
+import { handoffOf } from '../../../../auto/handoffOf';
+import { isAutoLeadActiveOf } from '../../../../auto/isAutoLeadActiveOf';
 import { isAutoDelegationReplaced } from '../../../../auto/isAutoDelegationReplaced';
 import { delegationReasonTextOf } from '../../../../auto/delegationReasonTextOf';
 import type { DockFailure } from '../dockFailureOf';
@@ -38,6 +41,7 @@ export const useAutoChildRecovery = ({
       : isRepliedAfter({ events: state.transcripts[agentId] ?? EMPTY_ARRAY, since: settledAt }),
   );
   const continueStoppedAgent = useAppStore((state) => state.continueStoppedAgent);
+  const navigate = useAppStore((state) => state.navigate);
   const pending = usePendingAction({ sessionId });
   if (
     tree?.kind !== 'child' ||
@@ -56,7 +60,34 @@ export const useAutoChildRecovery = ({
   const word = autoSettledStateOf({
     outcome: delegation.outcome,
     isReplaced: isAutoDelegationReplaced({ delegation, delegations: tree.view.delegations }),
+    isLeadActive: isAutoLeadActiveOf({ phase: tree.view.tree.phase }),
   });
+  if (word === 'retried' || word === 'leadHandling') {
+    const handoff = handoffOf({
+      state: word,
+      delegation,
+      delegations: tree.view.delegations,
+      labels: autoChildLabelsOf({ delegations: tree.view.delegations }),
+      subject: 'this agent',
+    });
+    if (handoff === null) {
+      return failure;
+    }
+    const replacementId = handoff.replacementId;
+    return {
+      message: handoff.sentence,
+      runId: null,
+      isRetrying: false,
+      retry: null,
+      handoff: {
+        openLabel: handoff.replacementLabel === null ? null : `Open ${handoff.replacementLabel}`,
+        open:
+          replacementId === null
+            ? null
+            : () => navigate({ to: { at: 'agent', sessionId, agentId: replacementId } }),
+      },
+    };
+  }
   if (word !== 'failed' && word !== 'timedOut') {
     return failure;
   }

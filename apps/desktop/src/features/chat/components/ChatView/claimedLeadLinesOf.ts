@@ -45,7 +45,9 @@ const leadClaimerOf = ({ claimers, window }: ClaimerParams): TranscriptInsertion
 };
 
 export const claimedLeadLinesOf = ({ rows, insertions, shownKeys = NO_KEYS }: Params): Claims => {
-  const claimers = insertions.filter((insertion) => insertion.claimsLead !== undefined);
+  const claimers = insertions.filter(
+    (insertion) => insertion.claimsLead !== undefined || insertion.claimsRecovery !== undefined,
+  );
   if (claimers.length === 0) {
     return NO_CLAIMS;
   }
@@ -53,13 +55,30 @@ export const claimedLeadLinesOf = ({ rows, insertions, shownKeys = NO_KEYS }: Pa
   const linesByInsertion = new Map<string, ReadonlyArray<InsertionLeadLine>>();
   for (const window of leadWindowsOf({ rows })) {
     const owner = leadClaimerOf({ claimers, window });
-    const claims = owner?.claimsLead;
-    if (owner === null || claims === undefined) {
+    if (owner === null) {
       continue;
     }
-    const lines = window.texts
-      .slice(0, -1)
-      .filter((line) => !shownKeys.has(line.key) && claims({ text: line.text }));
+    const claims = owner.claimsLead;
+    const claimsRecovery = owner.claimsRecovery;
+    const lastIndex = window.texts.length - 1;
+    const lines = window.texts.filter((line, index) => {
+      if (shownKeys.has(line.key)) {
+        return false;
+      }
+      if (index < lastIndex && claims?.({ text: line.text }) === true) {
+        return true;
+      }
+      return (
+        claimsRecovery?.({
+          text: line.text,
+          atMs: line.atMs,
+          prevAtMs: window.texts[index - 1]?.atMs ?? window.startMs,
+          nextAtMs:
+            window.texts.slice(index + 1).find((next) => next.atMs > line.atMs)?.atMs ??
+            window.endMs,
+        }) === true
+      );
+    });
     for (const line of lines) {
       claimedKeys.add(line.key);
     }

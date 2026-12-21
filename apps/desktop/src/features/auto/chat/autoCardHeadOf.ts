@@ -14,22 +14,24 @@ export type AutoCardHead = Readonly<{
 type Params = {
   readonly delegations: ReadonlyArray<AutoDelegation>;
   readonly states: ReadonlyArray<AgentRowState>;
+  readonly isLeadActive?: boolean;
 };
 
 type WordParams = {
   readonly states: ReadonlyArray<AgentRowState>;
   readonly isOpen: boolean;
+  readonly isLeadActive: boolean;
 };
 
-const headWordOf = ({ states, isOpen }: WordParams): string => {
+const headWordOf = ({ states, isOpen, isLeadActive }: WordParams): string => {
   if (states.includes('needsYou')) {
     return NAMES.needsYou;
   }
-  if (states.includes('failed')) {
-    return NAMES.failed;
-  }
-  if (isOpen) {
+  if (isOpen || states.includes('leadHandling')) {
     return 'Running';
+  }
+  if (states.includes('failed') && !isLeadActive) {
+    return NAMES.failed;
   }
   if (states.includes('stopped')) {
     return NAMES.stopped;
@@ -37,13 +39,17 @@ const headWordOf = ({ states, isOpen }: WordParams): string => {
   return NAMES.done;
 };
 
-export const autoCardHeadOf = ({ delegations, states }: Params): AutoCardHead => {
+export const autoCardHeadOf = ({
+  delegations,
+  states,
+  isLeadActive = false,
+}: Params): AutoCardHead => {
   const roles = delegations.map((delegation) => parseAutoDelegationRole({ role: delegation.role }));
   const isPlanning = roles.length > 0 && roles.every((role) => role === 'planner');
   const isBuilding = roles.some((role) => role !== null && isAutoWriterRole({ role }));
   const isOpen = delegations.some((delegation) => delegation.state !== 'settled');
-  const count = delegations.length;
-  const word = headWordOf({ states, isOpen });
+  const count = delegations.filter((_, index) => states[index] !== 'retried').length;
+  const word = headWordOf({ states, isOpen, isLeadActive });
   return {
     name: isPlanning ? 'Plan' : isBuilding ? 'Build' : 'Review',
     meta: count === 1 ? '1 agent' : `${count} agents`,

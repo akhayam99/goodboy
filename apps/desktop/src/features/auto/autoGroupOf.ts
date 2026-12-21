@@ -16,6 +16,7 @@ import { delegationClosedOf } from './delegationClosedOf';
 import { delegationMountIdOf } from './delegationMountIdOf';
 import { delegationSentenceOf } from './delegationSentenceOf';
 import { isAutoDelegationReplaced } from './isAutoDelegationReplaced';
+import { isAutoLeadActiveOf } from './isAutoLeadActiveOf';
 import { isAutoChildGone } from './isAutoChildGone';
 import { isAutoChildNeverStarted } from './isAutoChildNeverStarted';
 import { autoStartableSinceOf } from './autoStartableSinceOf';
@@ -29,6 +30,7 @@ export type AutoChildState =
   | 'returned'
   | 'neverStarted'
   | 'retried'
+  | 'leadHandling'
   | 'queued';
 
 export type AutoGroupChild = Readonly<{
@@ -112,6 +114,7 @@ type StateParams = {
   readonly delegation: AutoDelegation;
   readonly agent: Agent | null;
   readonly isReplaced: boolean;
+  readonly isLeadActive: boolean;
   readonly now: number;
   readonly startableSince: number | null;
 };
@@ -120,6 +123,7 @@ const stateOf = ({
   delegation,
   agent,
   isReplaced,
+  isLeadActive,
   now,
   startableSince,
 }: StateParams): AutoChildState => {
@@ -138,7 +142,7 @@ const stateOf = ({
     case 'paused':
       return 'running';
     case 'settled':
-      return autoSettledStateOf({ outcome: delegation.outcome, isReplaced });
+      return autoSettledStateOf({ outcome: delegation.outcome, isReplaced, isLeadActive });
     default: {
       const exhaustive: never = delegation.state;
       return exhaustive;
@@ -249,6 +253,7 @@ export const autoGroupOf = ({ view, agents, now }: Params): AutoGroup | null => 
         delegation,
         agent: byId.get(delegation.childAgentId) ?? null,
         isReplaced: isAutoDelegationReplaced({ delegation, delegations: view.delegations }),
+        isLeadActive: isAutoLeadActiveOf({ phase: view.tree.phase }),
         now,
         startableSince: autoStartableSinceOf({
           tree: view.tree,
