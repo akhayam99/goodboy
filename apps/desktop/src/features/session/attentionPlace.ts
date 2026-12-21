@@ -15,6 +15,7 @@ import { isTurnStatePermissionBlocked } from './agent-lifecycle';
 import type { PlaceRequest } from '../../store/slices/navigation/types';
 import { agentHasUnread } from '../../store/slices/agents/agentHasUnread';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
+import { liveThreadsOf, type LiveThreadsState } from '../../store/slices/resolve/liveThreadsOf';
 import { resolveAttentionOf } from '../../store/slices/resolve/resolveAttention';
 import { autoFailedRootsOf } from '../../store/slices/session-view/autoRoots/autoFailedRootsOf';
 import { autoLimitRootsOf } from '../../store/slices/session-view/autoRoots/autoLimitRootsOf';
@@ -33,6 +34,7 @@ type State = AutoWaitState &
     readonly sessionPhaseRuns: Readonly<Record<string, ReadonlyArray<Agent>>>;
     readonly sessionOpenQuestions?: Readonly<Record<string, ReadonlyArray<OpenQuestion>>>;
     readonly sessionResolveThreads?: Readonly<Record<string, ReadonlyArray<ResolveThread>>>;
+    readonly mountPrLinks?: LiveThreadsState['mountPrLinks'];
     readonly sessionResolveAttempts?: Readonly<Record<string, ReadonlyArray<ResolveAttempt>>>;
     readonly sessionProjectMounts?: Readonly<
       Record<
@@ -136,7 +138,17 @@ export const attentionPlace = ({
   }
   if (reason === 'fix-needs-you' || reason === 'fix-couldnt-fix') {
     const attention = resolveAttentionOf({
-      threads: state.sessionResolveThreads?.[sessionId] ?? [],
+      threads: liveThreadsOf({
+        state: {
+          mountGithub: state.mountGithub ?? {},
+          mountRequests: state.mountRequests ?? {},
+          sessionMounts: state.sessionMounts ?? {},
+          sessionProjectMounts: {},
+          mountPrLinks: state.mountPrLinks,
+        },
+        sessionId,
+        threads: state.sessionResolveThreads?.[sessionId] ?? [],
+      }),
       attempts: state.sessionResolveAttempts?.[sessionId] ?? [],
     });
     const comments = reason === 'fix-needs-you' ? attention.needsYou : attention.couldntFix;

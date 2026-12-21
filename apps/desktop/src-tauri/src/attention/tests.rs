@@ -495,3 +495,161 @@ fn the_wire_shape_is_camel_case() {
         "{\"workspaceId\":\"ws-northwind\",\"count\":2,\"tone\":\"danger\",\"reasons\":[\"ci-failed\"]}"
     );
 }
+
+fn add_live_mount(conn: &Connection, session: &str, index: usize, mount: &Value) {
+    let id = format!("mount-{session}-live-{index}");
+    let is_attached = i64::from(flag(mount, "isAttached"));
+    conn.execute(
+        "INSERT INTO session_worktrees (id, session_id, branch, created_at, is_attached)
+         VALUES (?1, ?2, 'ak/feat', 1, ?3)",
+        rusqlite::params![id, session, is_attached],
+    )
+    .unwrap();
+    if mount["request"].is_null() {
+        return;
+    }
+    let request = &mount["request"];
+    conn.execute(
+        "INSERT INTO mount_pr_links (id, mount_id, provider, host, repo_slug, pr_number, head_branch, url, state, snapshot_json, last_observed_at, created_at, updated_at)
+         VALUES (?1, ?2, 'github', 'github.com', 'harborline/ledger-core', ?3, 'ak/feat', 'https://example.test/pr', ?4, '{}', 1, 1, 1)",
+        rusqlite::params![
+            format!("link-{id}"),
+            id,
+            number(request, "prNumber"),
+            text(request, "state")
+        ],
+    )
+    .unwrap();
+}
+
+fn add_thread_on(conn: &Connection, session: &str, thread: &Value, state: &str) {
+    conn.execute(
+        "INSERT INTO resolve_threads (id, session_id, pr_number, thread_id, origin_kind, state, created_at, updated_at)
+         VALUES ('t-live', ?1, ?2, 't-live', ?3, ?4, 1, 1)",
+        rusqlite::params![
+            session,
+            thread["prNumber"].as_i64(),
+            text(thread, "originKind"),
+            state
+        ],
+    )
+    .unwrap();
+}
+
+fn seed_live_case(conn: &Connection, case: &Value, state: &str) {
+    add_workspace(conn, "ws-harborline");
+    add_session(
+        conn,
+        &Seed {
+            workspace: "ws-harborline",
+            session: "s-1",
+            state_kind: "idle",
+            branch: "ak/feat",
+        },
+    );
+    for (index, mount) in case["mounts"].as_array().unwrap().iter().enumerate() {
+        add_live_mount(conn, "s-1", index, mount);
+    }
+    add_thread_on(conn, "s-1", &case["thread"], state);
+}
+
+#[test]
+fn a_thread_counts_only_while_its_request_is_live_like_the_front_end_reads_it() {
+    let fixture = parity();
+    for case in fixture["liveThreads"].as_array().unwrap() {
+        let conn = migrated_connection();
+        seed_live_case(&conn, case, "needs_answer");
+        let name = text(case, "name");
+
+        let rows = rows_of(&conn);
+
+        match flag(case, "isLive") {
+            true => {
+                assert_eq!(rows.len(), 1, "{name}");
+                assert_eq!(rows[0].reasons, vec!["fix-needs-you"], "{name}");
+            }
+            false => assert!(rows.is_empty(), "{name}"),
+        }
+    }
+}
+
+#[test]
+fn a_failed_push_counts_only_while_its_request_is_live() {
+    let fixture = parity();
+    for case in fixture["liveThreads"].as_array().unwrap() {
+        let conn = migrated_connection();
+        seed_live_case(&conn, case, "failed");
+        conn.execute(
+            "UPDATE resolve_threads SET state_reason = 'publication_failed:network'",
+            [],
+        )
+        .unwrap();
+        let name = text(case, "name");
+
+        let rows = rows_of(&conn);
+
+        let is_push_failure =
+            flag(case, "isLive") && case["thread"]["originKind"] != "diff_comment";
+        match is_push_failure {
+            true => {
+                assert_eq!(rows.len(), 1, "{name}");
+                assert_eq!(rows[0].reasons, vec!["push-failed"], "{name}");
+            }
+            false => assert!(rows.is_empty(), "{name}"),
+        }
+    }
+}
+
+fn seed_stale_failed_session(conn: &Connection, thread_pr: Option<i64>) {
+    add_workspace(conn, "ws-harborline");
+    add_session(
+        conn,
+        &Seed {
+            workspace: "ws-harborline",
+            session: "s-1",
+            state_kind: "error",
+            branch: "ak/feat",
+        },
+    );
+    add_link(conn, "mount-s-1", "merged", Some(2000), "{}");
+    let removed = add_extra_mount(conn, "s-1", 1);
+    conn.execute(
+        "UPDATE session_worktrees SET is_attached = 0 WHERE id = ?1",
+        [&removed],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO mount_pr_links (id, mount_id, provider, host, repo_slug, pr_number, head_branch, url, state, snapshot_json, last_observed_at, created_at, updated_at)
+         VALUES ('link-closed', ?1, 'github', 'github.com', 'harborline/ledger-core', 63, 'ak/other', 'https://example.test/63', 'closed', '{}', 1, 1, 1)",
+        [&removed],
+    )
+    .unwrap();
+    add_agent_at(conn, "s-1", "failed", "failed", Some(1000), None);
+    for index in 0..3 {
+        conn.execute(
+            "INSERT INTO resolve_threads (id, session_id, pr_number, thread_id, origin_kind, state, created_at, updated_at)
+             VALUES (?1, 's-1', ?2, ?1, 'review_comment', 'failed', 1, 1)",
+            rusqlite::params![format!("t-stale-{index}"), thread_pr],
+        )
+        .unwrap();
+    }
+}
+
+#[test]
+fn failed_threads_of_a_closed_request_do_not_hold_a_settled_session() {
+    let conn = migrated_connection();
+    seed_stale_failed_session(&conn, Some(63));
+
+    assert!(rows_of(&conn).is_empty());
+}
+
+#[test]
+fn failed_threads_with_no_request_number_still_hold_the_session() {
+    let conn = migrated_connection();
+    seed_stale_failed_session(&conn, None);
+
+    let rows = rows_of(&conn);
+
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].reasons, vec!["agent-error"]);
+}

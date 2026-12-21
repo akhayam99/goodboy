@@ -207,6 +207,25 @@ describe('attentionPlace', () => {
     },
   );
 
+  it('lands on the notes when the only comment waits on a request that is gone', () => {
+    const stale = {
+      ...state,
+      sessionResolveThreads: {
+        [SESSION_ID]: [
+          {
+            ...waitingThread({ id: 'thread-comment', originKind: 'review_comment' }),
+            prNumber: 63,
+          },
+          waitingThread({ id: 'thread-note', originKind: 'diff_comment' }),
+        ],
+      },
+    };
+
+    expect(
+      attentionPlace({ state: stale, sessionId: SESSION_ID, reason: 'fix-needs-you' }),
+    ).toMatchObject({ view: { lens: 'branch', target: { kind: 'branch', tab: 'files' } } });
+  });
+
   it('opens the branch with no path when the mount is gone', () => {
     expect(
       attentionPlace({
