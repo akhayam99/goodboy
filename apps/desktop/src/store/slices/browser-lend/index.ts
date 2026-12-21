@@ -14,5 +14,3 @@ export const createBrowserLendSlice = ({ set, get }: SliceDeps) => {
     dismissBrowserLend: dismissLend({ set, get }),
   };
 };
-
-export { browserLendsInitialState } from './state';
