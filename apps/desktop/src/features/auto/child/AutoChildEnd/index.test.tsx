@@ -43,11 +43,17 @@ type ShowParams = {
   readonly delegation: AutoDelegation;
   readonly status?: Agent['status'];
   readonly isReplaced?: boolean;
+  readonly isLeadActive?: boolean;
 };
 
-const show = ({ delegation, status = 'running', isReplaced = false }: ShowParams) => {
+const show = ({
+  delegation,
+  status = 'running',
+  isReplaced = false,
+  isLeadActive = false,
+}: ShowParams) => {
   const agent = anAgent({ id: delegation.childAgentId, status });
-  const card = delegationCardOf({ delegation, childAgent: agent, isReplaced });
+  const card = delegationCardOf({ isLeadActive, delegation, childAgent: agent, isReplaced });
   render(
     <AutoChildEnd
       sessionId={FIXTURE_SESSION}
@@ -56,6 +62,7 @@ const show = ({ delegation, status = 'running', isReplaced = false }: ShowParams
       card={card}
       agent={agent}
       isReplaced={isReplaced}
+      isLeadActive={isLeadActive}
     />,
   );
 };
@@ -253,5 +260,33 @@ describe('the end of an Auto child page', () => {
 
     expect(screen.queryByText(/Returned to the Lead/)).toBeNull();
     expect(screen.queryByText('Idle')).toBeNull();
+  });
+
+  it.each([
+    ['a replaced child', { isReplaced: true, isLeadActive: false }],
+    ['a child the Lead is handling', { isReplaced: false, isLeadActive: true }],
+  ])('shows no red Failed line for %s', (_name, flags) => {
+    const delegation = aDelegation({
+      key: 'impl',
+      role: 'implementer',
+      state: 'settled',
+      outcome: 'failed',
+    });
+    show({ delegation, status: 'failed', ...flags });
+
+    expect(screen.queryByText(/^Failed/)).toBeNull();
+    expect(screen.queryByText('Returned to the Lead')).toBeNull();
+  });
+
+  it('keeps the red Failed line when nobody handles the failed child', () => {
+    const delegation = aDelegation({
+      key: 'impl',
+      role: 'implementer',
+      state: 'settled',
+      outcome: 'failed',
+    });
+    show({ delegation, status: 'failed' });
+
+    expect(screen.getAllByText(/Failed/).length).toBeGreaterThan(0);
   });
 });

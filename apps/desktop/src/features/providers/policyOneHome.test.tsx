@@ -152,7 +152,7 @@ describe('the Providers group', () => {
         [WORKSPACE.id]: {
           ...WORKSPACE.overrides,
           providerPool: POLICY,
-          workflowRules: { ...DEFAULT_WORKFLOW_RULES, spreadByHeadroom: true },
+          workflowRules: DEFAULT_WORKFLOW_RULES,
         },
       },
     });

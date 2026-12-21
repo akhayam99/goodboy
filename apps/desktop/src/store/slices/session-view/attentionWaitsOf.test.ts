@@ -159,12 +159,12 @@ describe('attentionWaitsOf and Auto', () => {
     ).toBe(false);
   });
 
-  describe('a child that failed', () => {
+  describe('a child that timed out', () => {
     const failed = () =>
       aView({
         phase: 'waiting',
         delegations: [
-          aDelegation({ key: 'scout', role: 'scout', state: 'settled', outcome: 'failed' }),
+          aDelegation({ key: 'scout', role: 'scout', state: 'settled', outcome: 'timed_out' }),
         ],
       });
 

@@ -1,11 +1,10 @@
-import { failoverClassOf } from '@goodboy/core/auto';
-import type { ProviderFailureClass } from '@goodboy/core/providers';
+import { failoverCauseOf, type FailoverCause } from '@goodboy/core/auto';
 import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
 
 export type FailoverInfo = Readonly<{
   from: ProviderId;
-  failure: ProviderFailureClass;
+  failure: FailoverCause;
   tail: string;
   isHeld: boolean;
   isAsked: boolean;
@@ -24,7 +23,7 @@ export const failoverOf = ({ baseline }: Params): FailoverInfo | null => {
     return null;
   }
   const from = PROVIDER_IDS.find((candidate) => candidate === failover['from']);
-  const failure = failoverClassOf({
+  const failure = failoverCauseOf({
     failure: typeof failover['failure'] === 'string' ? failover['failure'] : null,
   });
   if (from === undefined || failure === null) {

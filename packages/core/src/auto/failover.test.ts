@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { composeFailoverKickoff } from './composeFailoverKickoff';
-import { failoverClassOf, failoverVerdictOf, MAX_PROVIDER_MOVES } from './failover';
+import {
+  failoverCauseOf,
+  failoverClassOf,
+  failoverVerdictOf,
+  MAX_MODEL_REFUSAL_MOVES,
+  MAX_PROVIDER_MOVES,
+} from './failover';
 
 describe('failoverClassOf', () => {
   it('takes the provider failure classes', () => {
@@ -69,5 +75,26 @@ describe('composeFailoverKickoff', () => {
     expect(text).toContain('**You asked** Which table?');
     expect(text).toContain('**The answer you got** The invoices table.');
     expect(text).toContain('Read the schema.');
+  });
+});
+
+describe('failoverCauseOf', () => {
+  it('adds the model refusal to the provider classes', () => {
+    expect(failoverCauseOf({ failure: 'model_not_available' })).toBe('model_not_available');
+    expect(failoverCauseOf({ failure: 'usage_limit' })).toBe('usage_limit');
+    expect(failoverCauseOf({ failure: 'process_error' })).toBeNull();
+  });
+});
+
+describe('failoverVerdictOf for a model refusal', () => {
+  it('moves once and holds from the second', () => {
+    expect(MAX_MODEL_REFUSAL_MOVES).toBe(1);
+    expect(failoverVerdictOf({ isLocked: false, moves: 0, cause: 'model_not_available' })).toBe(
+      'move',
+    );
+    expect(failoverVerdictOf({ isLocked: false, moves: 1, cause: 'model_not_available' })).toBe(
+      'hold',
+    );
+    expect(failoverVerdictOf({ isLocked: false, moves: 1, cause: 'usage_limit' })).toBe('move');
   });
 });

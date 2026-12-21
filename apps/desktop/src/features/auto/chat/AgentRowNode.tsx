@@ -19,6 +19,8 @@ const TONE_OF: Readonly<Record<AgentRowState, Tone | null>> = {
   needsYou: 'warning',
   stopped: 'neutral',
   queued: null,
+  retried: 'neutral',
+  leadHandling: 'neutral',
 };
 
 export const AgentRowNode = ({ state, ring, isSettling = false, children }: Props) => {
@@ -53,7 +55,9 @@ export const AgentRowNode = ({ state, ring, isSettling = false, children }: Prop
       data-agent-node={state}
       className={cn(
         state === 'queued' ? 'border-dashed border-border' : 'border-border',
-        state === 'stopped' ? '' : (tint?.border ?? ''),
+        state === 'stopped' || state === 'retried' || state === 'leadHandling'
+          ? ''
+          : (tint?.border ?? ''),
         tint?.text,
         pop,
         'flex size-7 shrink-0 items-center justify-center border-[1.5px] text-faint-foreground rounded-full',

@@ -7,6 +7,7 @@ import type { AutoTreeOfAgent } from '../../autoTreeOfAgent';
 import { delegationCardOf } from '../../chat/delegationCardOf';
 import { executedRoutingOf } from '../../executedRoutingOf';
 import { isAutoDelegationReplaced } from '../../isAutoDelegationReplaced';
+import { isAutoLeadActiveOf } from '../../isAutoLeadActiveOf';
 import { useExecutedRoutingOf } from '../../useExecutedRoutingOf';
 import { AutoChildBrief } from '../../child/AutoChildBrief';
 import { AutoChildEnd } from '../../child/AutoChildEnd';
@@ -43,6 +44,7 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
   const executed = useExecutedRoutingOf({ agent });
   const delegation = tree?.kind === 'child' ? tree.delegation : null;
   const leadAgentId = tree?.view.tree.rootAgentId ?? null;
+  const phase = tree?.view.tree.phase ?? null;
   const delegations = tree?.view.delegations ?? NO_DELEGATIONS;
   const launchSnapshots = tree?.view.launchSnapshots ?? NO_SNAPSHOTS;
 
@@ -51,7 +53,8 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
       return NOT_A_CHILD;
     }
     const isReplaced = isAutoDelegationReplaced({ delegation, delegations });
-    const card = delegationCardOf({ delegation, childAgent: agent, isReplaced });
+    const isLeadActive = phase !== null && isAutoLeadActiveOf({ phase });
+    const card = delegationCardOf({ delegation, childAgent: agent, isReplaced, isLeadActive });
     return {
       insertions: [
         {
@@ -85,6 +88,7 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
               card={card}
               agent={agent}
               isReplaced={isReplaced}
+              isLeadActive={isLeadActive}
             />
           ),
         },
@@ -96,6 +100,7 @@ export const useAutoChildChat = ({ session, agent, tree }: Params): AutoChildCha
     agent,
     delegation,
     leadAgentId,
+    phase,
     delegations,
     launchSnapshots,
     executed,

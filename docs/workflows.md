@@ -51,10 +51,8 @@ roles and parallel agents ([workflows/rules.md](workflows/rules.md)).
 
 ### Provider priority for steps
 
-Steps start on the same candidates as the Lead's helpers. The run's copy of the
-rules picks **By order** (the default) or **By load**
-([workflows/rules.md](workflows/rules.md#provider-priority-for-steps)). No page
-sets it now: a run starts By order unless the workspace already stored By load.
+Steps start on the same candidates as the Lead's helpers, always by order
+([workflows/rules.md](workflows/rules.md#provider-priority-for-steps)).
 
 ## Pages in this folder
 

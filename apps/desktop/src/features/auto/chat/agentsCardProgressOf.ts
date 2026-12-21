@@ -5,9 +5,10 @@ type Params = {
 };
 
 export const agentsCardProgressOf = ({ states }: Params): string | null => {
-  if (states.length === 0) {
+  const counted = states.filter((state) => state !== 'retried');
+  if (counted.length === 0) {
     return null;
   }
-  const done = states.filter((state) => state === 'done').length;
-  return `${done} of ${states.length} done`;
+  const done = counted.filter((state) => state === 'done').length;
+  return `${done} of ${counted.length} done`;
 };

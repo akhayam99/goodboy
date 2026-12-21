@@ -16,6 +16,10 @@
       "types": "./src/auto/index.ts",
       "default": "./src/auto/index.ts"
     },
+    "./auto/infrastructure-reason": {
+      "types": "./src/auto/infrastructureReason.ts",
+      "default": "./src/auto/infrastructureReason.ts"
+    },
     "./auto/lead-eval": {
       "types": "./src/auto/leadEval/leadEvalExpectedFailure.ts",
       "default": "./src/auto/leadEval/leadEvalExpectedFailure.ts"

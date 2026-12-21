@@ -284,6 +284,7 @@ describe('autoTreeLive', () => {
 describe('autoChildLive', () => {
   it('reads who stopped a stopped child with Continue through Auto, never Retry', () => {
     const facts = autoChildLive({
+      isLeadActive: false,
       delegation: { state: 'settled', outcome: 'stopped', reason: 'stopped', result: null },
       isReplaced: false,
       turn: RUNNING,
@@ -297,6 +298,7 @@ describe('autoChildLive', () => {
 
   it("reads Stopped by the Lead with Auto's reason when Auto stopped the child", () => {
     const facts = autoChildLive({
+      isLeadActive: false,
       delegation: {
         state: 'settled',
         outcome: 'stopped',
@@ -314,6 +316,7 @@ describe('autoChildLive', () => {
 
   it('stops a running child with Stop agent', () => {
     const facts = autoChildLive({
+      isLeadActive: false,
       delegation: { state: 'running', outcome: null, reason: null, result: null },
       isReplaced: false,
       turn: RUNNING,
@@ -326,6 +329,7 @@ describe('autoChildLive', () => {
 
   it('reads Queued only for a child Auto accepted and has not started', () => {
     const facts = autoChildLive({
+      isLeadActive: false,
       delegation: { state: 'accepted', outcome: null, reason: null, result: null },
       isReplaced: false,
       turn: null,
@@ -339,6 +343,7 @@ describe('autoChildLive', () => {
 
   it('reads a child that waits for your OK as needing you, with Confirm and Decline and no Stop', () => {
     const facts = autoChildLive({
+      isLeadActive: false,
       delegation: { state: 'awaiting_confirm', outcome: null, reason: null, result: null },
       isReplaced: false,
       turn: null,
@@ -356,6 +361,7 @@ describe('autoChildLive', () => {
     { name: 'running with its turn blocked', state: 'running', turn: BLOCKED },
   ] as const)('reads a child that asked a question as needing you: $name', ({ state, turn }) => {
     const facts = autoChildLive({
+      isLeadActive: false,
       delegation: { state, outcome: null, reason: null, result: null },
       isReplaced: false,
       turn,
@@ -369,6 +375,7 @@ describe('autoChildLive', () => {
 
   it('reads a child whose turn ended in an error as failed, not Queued, with Retry through Auto', () => {
     const facts = autoChildLive({
+      isLeadActive: false,
       delegation: { state: 'running', outcome: null, reason: null, result: null },
       isReplaced: false,
       turn: { kind: 'error', message: 'the provider exited.', failedAt: STARTED },
@@ -382,6 +389,7 @@ describe('autoChildLive', () => {
 
   it('reads a started child with no turn read yet as working, with Stop agent', () => {
     const facts = autoChildLive({
+      isLeadActive: false,
       delegation: { state: 'starting', outcome: null, reason: null, result: null },
       isReplaced: false,
       turn: null,
@@ -395,6 +403,7 @@ describe('autoChildLive', () => {
 
   it('reads a child stopped before Auto settled it as stopped, with Continue through Auto', () => {
     const facts = autoChildLive({
+      isLeadActive: false,
       delegation: { state: 'running', outcome: null, reason: null, result: null },
       isReplaced: false,
       turn: null,
@@ -409,6 +418,7 @@ describe('autoChildLive', () => {
   it('draws nothing for a completed child', () => {
     expect(
       autoChildLive({
+        isLeadActive: false,
         delegation: { state: 'settled', outcome: 'completed', reason: null, result: null },
         isReplaced: false,
         turn: null,
@@ -421,6 +431,7 @@ describe('autoChildLive', () => {
 
   it('reads a returned child as Idle with the request it declared, never Failed, with no Retry', () => {
     const facts = autoChildLive({
+      isLeadActive: false,
       delegation: {
         state: 'settled',
         outcome: 'blocked',
@@ -444,6 +455,7 @@ describe('autoChildLive', () => {
     'gives a returned child with reason %s a sentence, not the code',
     (reason) => {
       const facts = autoChildLive({
+        isLeadActive: false,
         delegation: { state: 'settled', outcome: 'blocked', reason, result: null },
         isReplaced: false,
         turn: null,
@@ -459,6 +471,7 @@ describe('autoChildLive', () => {
 
   it('reads a returned child with no sentence as plain Returned to the Lead', () => {
     const facts = autoChildLive({
+      isLeadActive: false,
       delegation: { state: 'settled', outcome: 'blocked', reason: null, result: null },
       isReplaced: false,
       turn: null,
@@ -472,6 +485,7 @@ describe('autoChildLive', () => {
   it('draws no tail for a returned child that Auto replaced, it reads Done', () => {
     expect(
       autoChildLive({
+        isLeadActive: false,
         delegation: {
           state: 'settled',
           outcome: 'blocked',
@@ -522,6 +536,7 @@ describe('autoChildLive', () => {
     'reads $outcome with reason $reason as a sentence',
     ({ outcome, reason, state, phrase }) => {
       const facts = autoChildLive({
+        isLeadActive: false,
         delegation: { state: 'settled', outcome, reason, result: null },
         isReplaced: false,
         turn: null,

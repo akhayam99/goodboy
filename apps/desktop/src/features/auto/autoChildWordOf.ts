@@ -14,6 +14,7 @@ const WORD: Readonly<Record<AutoChildState, string>> = {
   returned: NAMES.idle,
   neverStarted: NAMES.notStarted,
   retried: 'Retried',
+  leadHandling: 'Lead is handling it',
   queued: NAMES.queued,
 };
 

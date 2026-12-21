@@ -48,9 +48,7 @@ const SESSION = aSession({
   },
 });
 
-const BY_ORDER: WorkflowRules = { ...DEFAULT_WORKFLOW_RULES, spreadByHeadroom: false };
-
-const BY_LOAD: WorkflowRules = { ...DEFAULT_WORKFLOW_RULES, spreadByHeadroom: true };
+const BY_ORDER: WorkflowRules = DEFAULT_WORKFLOW_RULES;
 
 const providerInfo = ({ id }: { readonly id: ProviderId }): ProviderDisplayInfo => ({
   id,
@@ -382,7 +380,7 @@ describe('the Lead picks each helper from the candidates', () => {
       effortAsked: null,
     });
     expect(outcome.reason).toMatch(
-      /^Standard · .+ · Claude · effort .+\. First in your order, \d+% used\. Effort not asked, default of standard\.$/,
+      /^Standard · .+ · Claude · effort .+\. First in your order\. Effort not asked, default of standard\.$/,
     );
   });
 
@@ -405,19 +403,6 @@ describe('the Lead picks each helper from the candidates', () => {
     });
 
     expect(outcome).toMatchObject({ weight: 'standard', source: 'rule' });
-  });
-
-  it('by load, takes the provider with the most room left', async () => {
-    useRules({ rules: BY_LOAD });
-    useAppStore.setState({
-      providers: [providerInfo({ id: 'anthropic' }), providerInfo({ id: 'codex' })],
-      providerStrikes: { anthropic: 0 },
-    });
-
-    const outcome = ready({ outcome: await resolve({ difficulty: 'standard' }) });
-
-    expect(outcome).toMatchObject({ provider: 'codex', source: 'rule' });
-    expect(outcome.reason).toContain('Most room left.');
   });
 
   it('never lets the session composer model steer a helper', async () => {
@@ -765,17 +750,13 @@ describe('an Auto child while Claude is near its limit', () => {
     observedAt: brandId<IsoDateTime>({ value: new Date(NOW_MS).toISOString() }),
   };
 
-  type RulesParams = {
-    readonly isSpreadOn: boolean;
-  };
-
-  const setSpread = ({ isSpreadOn }: RulesParams) =>
+  const setDefaultProvider = () =>
     useAppStore.setState({
       workspaceOverrides: {
         [WORKSPACE.id]: {
           ...EMPTY_OVERRIDES,
           defaultProviderId: 'anthropic',
-          workflowRules: { ...DEFAULT_WORKFLOW_RULES, spreadByHeadroom: isSpreadOn },
+          workflowRules: DEFAULT_WORKFLOW_RULES,
         },
       },
     });
@@ -792,23 +773,131 @@ describe('an Auto child while Claude is near its limit', () => {
     useAppStore.setState({ providerLimits: { anthropic: TIGHT_CLAUDE } });
   });
 
-  it('starts a writing helper on Codex while Skip a provider near its limit is on', async () => {
-    setSpread({ isSpreadOn: true });
+  it('starts a writing helper on Codex once it reads 85% used', async () => {
+    setDefaultProvider();
 
     expect(await resolveNow()).toMatchObject({ kind: 'ready', provider: 'codex' });
   });
 
   it('skips the session model on a Claude near its limit', async () => {
-    setSpread({ isSpreadOn: true });
+    setDefaultProvider();
     useAppStore.setState({ sessions: [{ ...SESSION, modelOverride: 'claude-sonnet-5-5' }] });
 
     expect(await resolveNow()).toMatchObject({ kind: 'ready', provider: 'codex' });
   });
 
   it('puts a Claude near its limit behind Codex by order too', async () => {
-    setSpread({ isSpreadOn: false });
+    setDefaultProvider();
 
     expect(await resolveNow()).toMatchObject({ kind: 'ready', provider: 'codex' });
+  });
+});
+
+describe('an Auto child when the provider order meets real readings', () => {
+  const NOW_MS = Date.parse('2026-11-24T10:00:00.000Z');
+
+  type ReadingParams = {
+    readonly providerId: ProviderId;
+    readonly usedFraction: number;
+    readonly status?: 'ok' | 'reached';
+  };
+
+  const readingOf = ({
+    providerId,
+    usedFraction,
+    status = 'ok',
+  }: ReadingParams): ProviderLimits => ({
+    providerId,
+    plan: 'max',
+    status: 'ok',
+    windows: [
+      {
+        kind: 'fiveHour',
+        model: null,
+        status,
+        usedFraction,
+        resetsAt: brandId<IsoDateTime>({ value: new Date(NOW_MS + 3_600_000).toISOString() }),
+      },
+    ],
+    observedAt: brandId<IsoDateTime>({ value: new Date(NOW_MS - 60_000).toISOString() }),
+  });
+
+  const cleanTurnsOf = ({ providerId }: { readonly providerId: ProviderId }) => [
+    {
+      provider: providerId,
+      agentId: brandId<AgentId>({ value: 'agent-lead' }),
+      cleanTurns: 2,
+      lastEndedAtMs: NOW_MS - 1_000,
+    },
+  ];
+
+  const resolveWithTurns = ({ providerId }: { readonly providerId: ProviderId }) =>
+    resolveChildRouting({
+      state: useAppStore.getState(),
+      request: request({ difficulty: 'standard' }),
+      nowMs: NOW_MS,
+      turns: cleanTurnsOf({ providerId }),
+    });
+
+  beforeEach(() => {
+    useAppStore.setState({
+      providers: [providerInfo({ id: 'anthropic' }), providerInfo({ id: 'codex' })],
+    });
+  });
+
+  it('keeps the first provider in the order at 6% against a second at 0%, with the Lead running on it', async () => {
+    useAppStore.setState({
+      providerLimits: {
+        anthropic: readingOf({ providerId: 'anthropic', usedFraction: 0.06 }),
+        codex: readingOf({ providerId: 'codex', usedFraction: 0 }),
+      },
+    });
+
+    const outcome = ready({ outcome: await resolveWithTurns({ providerId: 'anthropic' }) });
+
+    expect(outcome.provider).toBe('anthropic');
+    expect(outcome.candidates?.find((row) => row.provider === 'anthropic')?.room).toEqual({
+      usedPercent: 6,
+      isEstimated: false,
+    });
+    expect(outcome.reason).toContain('First in your order, 6% used.');
+  });
+
+  it('drops a reached reading once the provider has run clean since, and keeps it a candidate', async () => {
+    useAppStore.setState({
+      providerLimits: {
+        anthropic: readingOf({ providerId: 'anthropic', usedFraction: 1, status: 'reached' }),
+        codex: readingOf({ providerId: 'codex', usedFraction: 0.1 }),
+      },
+    });
+
+    const outcome = ready({ outcome: await resolveWithTurns({ providerId: 'anthropic' }) });
+
+    expect(outcome.provider).toBe('anthropic');
+    expect(outcome.candidates?.find((row) => row.provider === 'anthropic')?.room).toMatchObject({
+      isEstimated: true,
+    });
+  });
+
+  it('moves past a first provider at a real 85% and names it', async () => {
+    useAppStore.setState({
+      providerLimits: {
+        anthropic: readingOf({ providerId: 'anthropic', usedFraction: 0.85 }),
+        codex: readingOf({ providerId: 'codex', usedFraction: 0.2 }),
+      },
+    });
+
+    const outcome = ready({ outcome: await resolveWithTurns({ providerId: 'codex' }) });
+
+    expect(outcome.provider).toBe('codex');
+    expect(outcome.reason).toContain('Claude is at 85% of its limit.');
+  });
+
+  it('says no usage reading, never a percent, for a provider with no reading', async () => {
+    const outcome = ready({ outcome: await resolve({ difficulty: 'standard' }) });
+
+    expect(outcome.candidates?.every((row) => row.room?.isEstimated !== false)).toBe(true);
+    expect(outcome.reason).not.toMatch(/\d+% used/);
   });
 });
 

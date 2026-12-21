@@ -70,7 +70,12 @@ const show = ({ onOpen = vi.fn() }: ShowParams = {}) => {
         <AgentRow
           sessionId={FIXTURE_SESSION}
           delegation={delegation}
-          card={delegationCardOf({ delegation, childAgent: null })}
+          card={delegationCardOf({
+            isReplaced: false,
+            isLeadActive: false,
+            delegation,
+            childAgent: null,
+          })}
           name="Post one credit per retry"
           revision={null}
           position="only"

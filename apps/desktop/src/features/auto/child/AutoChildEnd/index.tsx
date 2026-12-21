@@ -13,6 +13,7 @@ import { useChecksRerun } from '../../chat/useChecksRerun';
 import { useDelegationDecision } from '../../chat/useDelegationDecision';
 import type { DelegationDecision } from '../../delegationDecisionPort';
 import type { DelegationCardModel } from '../../chat/delegationCardOf';
+import { autoSettledStateOf } from '../../autoSettledStateOf';
 import { isAgentStopDeliberate } from '../../isAgentStopDeliberate';
 
 type Props = {
@@ -22,6 +23,7 @@ type Props = {
   readonly card: DelegationCardModel;
   readonly agent: Agent;
   readonly isReplaced: boolean;
+  readonly isLeadActive: boolean;
 };
 
 type DecideParams = {
@@ -42,6 +44,7 @@ export const AutoChildEnd = ({
   card,
   agent,
   isReplaced,
+  isLeadActive,
 }: Props) => {
   const turn = useAppStore((state) => state.agentTurnState[agent.id] ?? null);
   const cancelCurrentTurn = useAppStore((state) => state.cancelCurrentTurn);
@@ -56,12 +59,20 @@ export const AutoChildEnd = ({
   const live = autoChildLive({
     delegation,
     isReplaced,
+    isLeadActive,
     turn,
     agent,
     lastTool: null,
     project: null,
   });
-  const isHandedOn = delegation.outcome === 'blocked' && isReplaced;
+  const handledState =
+    delegation.outcome === null
+      ? null
+      : autoSettledStateOf({ outcome: delegation.outcome, isReplaced, isLeadActive });
+  const isHandedOn =
+    (delegation.outcome === 'blocked' && isReplaced) ||
+    handledState === 'retried' ||
+    handledState === 'leadHandling';
   const settled = live ?? (delegation.state === 'settled' && !isHandedOn ? RETURNED : null);
   const isStopInDock = isAgentStopInDockOf({ turn, status: agent.status });
   const facts =

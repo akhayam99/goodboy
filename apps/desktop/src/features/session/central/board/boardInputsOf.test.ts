@@ -18,6 +18,7 @@ const leadOf = ({ phase, status }: LeadParams) =>
     views: [aView({ phase })],
     rootTurns: {},
     ownSpendByAgentId: new Map(),
+    endedAgentIds: new Set(),
     now: 0,
   }).leads[0];
 
@@ -40,6 +41,7 @@ describe('boardInputsOf', () => {
         [HELPER, 2],
         [NESTED, 1],
       ]),
+      endedAgentIds: new Set(),
       now: 0,
     });
 

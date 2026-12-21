@@ -12,6 +12,7 @@ import { approvedPlanLabelOf } from '../../plan/approvedPlanReply';
 import { AutoDelegationLines } from '../AutoDelegationLines';
 import { autoDockStopOf } from '../autoDockStopOf';
 import { isAutoTreeAtRestOf } from '../isAutoTreeAtRestOf';
+import { isRecoveryLeadLine } from '../isRecoveryLeadLine';
 import { isFoldableLeadText } from '../isFoldableLeadText';
 import { AutoDock } from '../AutoDock';
 import { AutoTurnCard } from '../AutoTurnCard';
@@ -86,6 +87,8 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
       beforeMs: batch.beforeMs,
       claimsReply: ({ text }) => approvedPlanLabelOf({ text }) !== null,
       claimsLead: ({ text }) => isFoldableLeadText({ text }),
+      claimsRecovery: ({ text, atMs, prevAtMs, nextAtMs }) =>
+        isRecoveryLeadLine({ view, text, atMs, prevAtMs, nextAtMs }),
       node: ({ replies, leadLines }) => (
         <AutoWorkTime session={session}>
           <AutoTurnCard

@@ -13,6 +13,7 @@ import { ResolverThreadsCard } from '../ResolverThreadsCard';
 import { ScribeTextCard } from '../ScribeTextCard';
 import { carriesPullRequestText } from '../../../../shared/utils/scribeProposal';
 import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
+import { withoutReasonCodesOf } from '../../../auto/withoutReasonCodesOf';
 import { LeadVoiceContext } from '../../leadVoiceContext';
 import { TranscriptViewingContext } from '../../transcriptViewingContext';
 import { useRevealedMarkdown } from '../../reveal/useRevealedMarkdown';
@@ -44,7 +45,8 @@ export const AssistantText = ({
   workingDir = null,
 }: Props) => {
   const isLead = useContext(LeadVoiceContext);
-  const plainText = stripControlMarkers(stripOutcomeLine({ text }));
+  const stripped = stripControlMarkers(stripOutcomeLine({ text }));
+  const plainText = isLead ? withoutReasonCodesOf({ text: stripped }) : stripped;
   const displayText = useLeadAgentMentions({ text: plainText, sessionId, isEnabled: isLead });
   const outcomeText = parseOutcomeLine({ text });
   const reveal = useRevealedMarkdown({

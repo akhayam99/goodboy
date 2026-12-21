@@ -46,11 +46,36 @@ const IS_SETTLED_SQL: &str = "
               WHERE l.mount_id = m.id AND l.state NOT IN ('merged', 'closed')
             )
           )
-      )
+      )";
+
+const LIVE_THREAD_SQL: &str = "
+      (t.pr_number IS NULL OR t.origin_kind = 'diff_comment'
+        OR NOT EXISTS (
+          SELECT 1 FROM session_worktrees lm
+          JOIN mount_pr_links ll ON ll.mount_id = lm.id
+          WHERE lm.session_id = t.session_id AND TRIM(lm.branch) <> ''
+            AND ll.pr_number = t.pr_number
+            AND (t.project_id IS NULL OR lm.project_id = t.project_id)
+        )
+        OR EXISTS (
+          SELECT 1 FROM session_worktrees lm
+          JOIN mount_pr_links ll ON ll.mount_id = lm.id
+          WHERE lm.session_id = t.session_id AND lm.is_attached = 1 AND TRIM(lm.branch) <> ''
+            AND ll.pr_number = t.pr_number
+            AND (t.project_id IS NULL OR lm.project_id = t.project_id)
+            AND ll.state NOT IN ('merged', 'closed')
+        ))";
+
+fn is_settled_sql() -> String {
+    format!(
+        "{IS_SETTLED_SQL}
       AND NOT EXISTS (
         SELECT 1 FROM resolve_threads t
         WHERE t.session_id = s.id AND t.state IN ('needs_answer', 'failed')
-      )";
+          AND {LIVE_THREAD_SQL}
+      )"
+    )
+}
 
 const SETTLED_AT_SQL: &str = "
       (SELECT CASE WHEN COUNT(*) > 0 AND COUNT(*) = COUNT(l.merged_at)
@@ -66,8 +91,9 @@ const FAILED_AT_SQL: &str = "
        WHERE a.session_id = s.id AND a.status = 'failed')";
 
 fn session_facts_sql() -> String {
+    let is_settled = is_settled_sql();
     let is_failure_settled = format!(
-        "({IS_SETTLED_SQL})
+        "({is_settled})
       AND {SETTLED_AT_SQL} IS NOT NULL
       AND {FAILED_AT_SQL} IS NOT NULL
       AND {FAILED_AT_SQL} < {SETTLED_AT_SQL}
@@ -88,11 +114,12 @@ fn session_facts_sql() -> String {
       (SELECT COUNT(*) FROM open_questions q
         WHERE q.session_id = s.id AND q.status = 'open'),
       (SELECT COUNT(*) FROM resolve_threads t
-        WHERE t.session_id = s.id AND t.state = 'needs_answer'),
+        WHERE t.session_id = s.id AND t.state = 'needs_answer' AND {LIVE_THREAD_SQL}),
       (SELECT COUNT(*) FROM resolve_threads t
         WHERE t.session_id = s.id AND t.state = 'failed'
           AND t.state_reason LIKE 'publication_failed:%'
-          AND t.origin_kind != 'diff_comment'),
+          AND t.origin_kind != 'diff_comment'
+          AND {LIVE_THREAD_SQL}),
       EXISTS (
         SELECT 1 FROM mount_pr_links l
         JOIN session_worktrees m ON m.id = l.mount_id

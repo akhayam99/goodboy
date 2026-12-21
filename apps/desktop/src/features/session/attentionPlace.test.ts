@@ -7,6 +7,7 @@ import {
   type AgentId,
   type IsoDateTime,
   type MountId,
+  type ProjectId,
   type ProviderRunId,
   type ResolveThread,
   type SessionAttentionReason,
@@ -206,6 +207,157 @@ describe('attentionPlace', () => {
       ).toMatchObject({ view: { lens: 'branch', target: { kind: 'branch', tab } } });
     },
   );
+
+  it('lands on the notes when the only comment waits on a request that is gone', () => {
+    const stale = {
+      ...state,
+      sessionMounts: {
+        [SESSION_ID]: [
+          {
+            id: LEDGER_MOUNT,
+            sessionId: SESSION_ID,
+            projectId: brandId<ProjectId>({ value: 'project-ledger-core' }),
+            worktreePath: null,
+            lastWorktreePath: '/work/ledger-core',
+            branch: 'hl/split',
+            baseBranch: 'main',
+            parallelIndex: 0,
+            mountName: 'ledger-core',
+            repoSlug: null,
+            repoRoot: '/work/ledger-core',
+            isAttached: false,
+            diskState: 'removed' as const,
+            revision: 1,
+            createdAt: AT,
+            updatedAt: AT,
+          },
+        ],
+      },
+      mountPrLinks: {
+        [LEDGER_MOUNT]: {
+          id: 'link-split',
+          mountId: LEDGER_MOUNT,
+          provider: 'github' as const,
+          host: 'github.com',
+          repoSlug: 'harborline/ledger-core',
+          prNumber: 63,
+          headBranch: 'hl/split',
+          baseBranch: 'main',
+          url: 'https://example.test/pull/63',
+          state: 'closed' as const,
+          snapshot: null,
+          mergedAt: null,
+          lastObservedAt: AT,
+          createdAt: AT,
+          updatedAt: AT,
+        },
+      },
+      sessionResolveThreads: {
+        [SESSION_ID]: [
+          {
+            ...waitingThread({ id: 'thread-comment', originKind: 'review_comment' }),
+            prNumber: 63,
+          },
+          waitingThread({ id: 'thread-note', originKind: 'diff_comment' }),
+        ],
+      },
+    };
+
+    expect(
+      attentionPlace({ state: stale, sessionId: SESSION_ID, reason: 'fix-needs-you' }),
+    ).toMatchObject({ view: { lens: 'branch', target: { kind: 'branch', tab: 'files' } } });
+  });
+
+  it('opens the branch of the live thread when a stale thread comes first', () => {
+    const merged = brandId<MountId>({ value: 'mount-merged' });
+    const live = brandId<MountId>({ value: 'mount-live' });
+    const shipped = brandId<ProjectId>({ value: 'project-shipped' });
+    const working = brandId<ProjectId>({ value: 'project-working' });
+    const viewOf = ({
+      id,
+      projectId,
+      path,
+    }: {
+      readonly id: MountId;
+      readonly projectId: ProjectId;
+      readonly path: string;
+    }) => ({
+      id,
+      sessionId: SESSION_ID,
+      projectId,
+      worktreePath: path,
+      lastWorktreePath: path,
+      branch: `hl/${id}`,
+      baseBranch: 'main',
+      parallelIndex: 0,
+      mountName: id,
+      repoSlug: null,
+      repoRoot: path,
+      isAttached: true,
+      diskState: 'present' as const,
+      revision: 1,
+      createdAt: AT,
+      updatedAt: AT,
+    });
+    const linkOf = ({
+      id,
+      prNumber,
+      linkState,
+    }: {
+      readonly id: MountId;
+      readonly prNumber: number;
+      readonly linkState: 'merged' | 'open';
+    }) => ({
+      id: `link-${id}`,
+      mountId: id,
+      provider: 'github' as const,
+      host: 'github.com',
+      repoSlug: 'harborline/ledger-core',
+      prNumber,
+      headBranch: `hl/${id}`,
+      baseBranch: 'main',
+      url: `https://example.test/pull/${prNumber}`,
+      state: linkState,
+      snapshot: null,
+      mergedAt: null,
+      lastObservedAt: AT,
+      createdAt: AT,
+      updatedAt: AT,
+    });
+    const views = [
+      viewOf({ id: merged, projectId: shipped, path: '/work/merged' }),
+      viewOf({ id: live, projectId: working, path: '/work/live' }),
+    ];
+    const mixed = {
+      ...state,
+      sessionMounts: { [SESSION_ID]: views },
+      sessionProjectMounts: {
+        [SESSION_ID]: views.map((view) => ({ ...view, mountId: view.id })),
+      },
+      mountPrLinks: {
+        [merged]: linkOf({ id: merged, prNumber: 63, linkState: 'merged' }),
+        [live]: linkOf({ id: live, prNumber: 7, linkState: 'open' }),
+      },
+      sessionResolveThreads: {
+        [SESSION_ID]: [
+          {
+            ...waitingThread({ id: 'thread-merged', originKind: 'review_comment' }),
+            projectId: shipped,
+            prNumber: 63,
+          },
+          {
+            ...waitingThread({ id: 'thread-live', originKind: 'review_comment' }),
+            projectId: working,
+            prNumber: 7,
+          },
+        ],
+      },
+    };
+
+    expect(
+      attentionPlace({ state: mixed, sessionId: SESSION_ID, reason: 'fix-needs-you' }),
+    ).toMatchObject({ view: { target: { kind: 'branch', mountPath: '/work/live' } } });
+  });
 
   it('opens the branch with no path when the mount is gone', () => {
     expect(

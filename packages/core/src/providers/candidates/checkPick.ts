@@ -57,33 +57,26 @@ const matchPick = ({ list, pick }: MatchParams): Match => {
   return { kind: 'failed', cause: list.isPinned ? 'off-pin' : 'not-listed' };
 };
 
-type Params = MatchParams & {
-  readonly batch?: ReadonlyArray<ProviderId>;
-};
-
 type SameProviderParams = MatchParams & {
-  readonly batch: ReadonlyArray<ProviderId>;
   readonly cause: CandidateCause;
 };
 
-const sameProviderBest = ({ list, pick, batch, cause }: SameProviderParams): Candidate | null => {
+const sameProviderBest = ({ list, pick, cause }: SameProviderParams): Candidate | null => {
   if (cause !== 'no-access') {
     return null;
   }
   const best = bestCandidate({
     list: { ...list, rows: list.rows.filter((row) => row.provider === pick.provider) },
-    batch,
   });
   return best?.isLighter === true ? null : best;
 };
 
-export const checkPick = ({ list, pick, batch = [] }: Params): CheckedPick => {
+export const checkPick = ({ list, pick }: MatchParams): CheckedPick => {
   const match = matchPick({ list, pick });
   if (match.kind === 'found') {
     return { kind: 'kept', candidate: match.candidate };
   }
-  const best =
-    sameProviderBest({ list, pick, batch, cause: match.cause }) ?? bestCandidate({ list, batch });
+  const best = sameProviderBest({ list, pick, cause: match.cause }) ?? bestCandidate({ list });
   if (best === null) {
     return { kind: 'refused', cause: match.cause };
   }

@@ -86,6 +86,19 @@ type FailParams = {
   readonly text?: string;
 };
 
+type RefusalParams = {
+  readonly world: RuntimeWorld;
+  readonly index: number;
+};
+
+const modelRefused = ({ world, index }: RefusalParams) =>
+  childTurnEnds({
+    world,
+    index,
+    text: PARTIAL,
+    overrides: { exit: 'error', failure: 'model_not_available' },
+  });
+
 const providerFails = ({ world, index, failure, text = PARTIAL }: FailParams) =>
   childTurnEnds({
     world,
@@ -374,5 +387,73 @@ describe('a helper whose provider stops', () => {
 
     expect(world.state.ports.childTurns).toHaveLength(2);
     expect(world.state.ports.providerFailures).toHaveLength(1);
+  });
+});
+
+describe('a helper whose model the account cannot run', () => {
+  it('moves once to the next provider in the order, writes one quiet line and keeps the provider healthy', async () => {
+    const world = await startWith();
+    world.state.ports.setRouting(ready('codex'));
+
+    await modelRefused({ world, index: 0 });
+
+    expect(turnOf(world, 1)).toMatchObject({
+      delegationId: turnOf(world, 0).delegationId,
+      routedModel: { provider: 'codex', model: 'standard-model' },
+    });
+    expect(turnOf(world, 1).text).toContain('its model is not on this account');
+    expect(world.state.ports.providerFailures).toEqual([]);
+    expect((await delegationOf(world)).routing['failovers']).toEqual([
+      "moved Implementer from Claude to Codex: its model isn't on this account",
+    ]);
+    expect(await delegationOf(world)).toMatchObject({ state: 'running', outcome: null });
+    expect(world.errors).toEqual([]);
+  });
+
+  it('fails once, with its cause, when no other provider can take the work', async () => {
+    const world = await startWith();
+    world.state.ports.setRouting(NONE);
+
+    await modelRefused({ world, index: 0 });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(1);
+    expect(world.state.ports.providerFailures).toEqual([]);
+    expect(await delegationOf(world)).toMatchObject({
+      outcome: 'failed',
+      reason: 'model_not_available',
+    });
+  });
+
+  it('never moves a second time when the next provider refuses the model too', async () => {
+    const world = await startWith();
+    world.state.ports.setRouting(ready('codex'));
+    await modelRefused({ world, index: 0 });
+    world.state.ports.setRouting(ready('cursor'));
+
+    await modelRefused({ world, index: 1 });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(2);
+    expect(world.state.ports.providerFailures).toEqual([]);
+    expect((await delegationOf(world)).routing['failovers']).toHaveLength(1);
+    expect(await delegationOf(world)).toMatchObject({
+      outcome: 'failed',
+      reason: 'model_not_available',
+    });
+  });
+
+  it('does not move a pinned helper', async () => {
+    const world = await startWith({ routing: ready('anthropic', 'pin') });
+    world.state.ports.setRouting(ready('codex'));
+
+    await modelRefused({ world, index: 0 });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(1);
+    expect(await delegationOf(world)).toMatchObject({ outcome: 'failed' });
   });
 });

@@ -224,7 +224,12 @@ describe('a cut title in a row is reachable by hover and by keyboard', () => {
 
   const showChild = ({ onOpen }: ShowChildParams) => {
     const delegation = aDelegation({ key: 'impl', role: 'implementer', state: 'running' });
-    const card = delegationCardOf({ delegation, childAgent: null });
+    const card = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
+      delegation,
+      childAgent: null,
+    });
     render(
       <ToastProvider>
         <ObjectMenuProvider>

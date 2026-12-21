@@ -2,6 +2,7 @@ import type { Agent, Session, SessionId, SessionStageInfo } from '@goodboy/types
 import { isBranchlessSession } from '../../../shared/utils/isBranchlessSession';
 import type { AppState } from '../../types';
 import { liveWorkOfSession } from '../../runtime/live-work/selectLiveWork';
+import { liveThreadsOf } from '../resolve/liveThreads/liveThreadsOf';
 import { resolveAttentionOf } from '../resolve/resolveAttention';
 import type { AutoViewState } from '../auto-view/state';
 import { failureStandingOf } from '@goodboy/core/attention';
@@ -85,7 +86,11 @@ export const stageInfoOf = (
   const { staged, request, work, requestFetch } = branch ?? branchFactsOf({ state, sessionId });
   const live = liveWorkOfSession({ state, session });
   const attention = resolveAttentionOf({
-    threads: state.sessionResolveThreads?.[sessionId] ?? [],
+    threads: liveThreadsOf({
+      state,
+      sessionId,
+      threads: state.sessionResolveThreads?.[sessionId] ?? [],
+    }),
     attempts: state.sessionResolveAttempts?.[sessionId] ?? [],
   });
   const agents = state.sessionPhaseRuns[sessionId] ?? NO_AGENTS;

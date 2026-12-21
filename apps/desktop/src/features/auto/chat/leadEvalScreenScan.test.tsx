@@ -20,10 +20,14 @@ const WORKTREE_ID_RE = /\bgb-[0-9a-z]{5,}\b/;
 const HOME_PATH_RE = /(?:\/(?:Users|home)\/[\w.-]+|~)\/\S*/;
 const UUID_RE = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/;
 
+const REASON_CODE_RE =
+  /\b(?:model_not_available|kickoff_failed|process_error|no_closing_envelope)\b/;
+
 const SCANS = [
   ['a worktree id', WORKTREE_ID_RE],
   ['a home path', HOME_PATH_RE],
   ['a uuid', UUID_RE],
+  ['a reason code', REASON_CODE_RE],
 ] as const;
 
 const HOME = ['', 'Users', 'robinhale', 'work', 'ledger-core'].join('/');
@@ -33,6 +37,8 @@ const TEXTS = [
   `Delete the branch in ${HOME}/src`,
   'Resume mount 0b6f3c1e-7a42-4d0e-9c1b-5e8d2f7a1b34',
   'Edit ~/work/notify-relay/README.md',
+  'Previous attempt failed before starting (model_not_available). Run the same read-only diagnosis',
+  'It stopped with kickoff_failed on ledger-core',
 ] as const;
 
 type LineParams = {
@@ -53,7 +59,7 @@ const sentOf = ({ text }: LineParams): AutoDelegation => {
 const settledOf = ({ text }: LineParams): AutoDelegation =>
   aStep({ key: 'c', step: '3', said: text, mount: 'ledger-core' });
 
-describe('screen-scan: no worktree id, home path or uuid on screen', () => {
+describe('screen-scan: no worktree id, home path, uuid or reason code on screen', () => {
   it('shows an area and a branch where the Lead surfaces carry a raw id or path', () => {
     const failures: string[] = [];
     const agents: ReadonlyArray<Agent> = [];
@@ -64,12 +70,18 @@ describe('screen-scan: no worktree id, home path or uuid on screen', () => {
         work === undefined ? <span /> : <SentWorkLine work={work} onOpen={() => undefined} />,
       );
       const delegation = settledOf({ text });
-      const card = delegationCardOf({ delegation, childAgent: null });
+      const card = delegationCardOf({
+        isReplaced: false,
+        isLeadActive: false,
+        delegation,
+        childAgent: null,
+      });
       const fact = agentRowFactOf({
         card,
         lines: agentCardOf({ card }),
         state: agentRowStateOf({ card }),
         places: displayPlacesOf({ delegations: [sent, delegation] }),
+        handoff: null,
       });
       const shown = `${container.textContent ?? ''} ${container.innerHTML} ${fact ?? ''}`;
       for (const [label, pattern] of SCANS) {

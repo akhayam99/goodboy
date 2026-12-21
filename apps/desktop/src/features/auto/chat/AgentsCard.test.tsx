@@ -102,7 +102,11 @@ const aCard = ({
   spans = [],
   history = EMPTY_DURATION_HISTORY,
 }: MountParams) => {
-  const view = aView({ phase: 'waiting', delegations: [...delegations] });
+  const hasFailure = delegations.some((delegation) => delegation.outcome === 'failed');
+  const view = aView({
+    phase: hasFailure ? 'answering' : 'waiting',
+    delegations: [...delegations],
+  });
   useAppStore.setState({
     autoTreeViews: { [FIXTURE_SESSION]: [view] },
     sessionTurnSpans: { [FIXTURE_SESSION]: spans },
@@ -355,8 +359,8 @@ describe('the facts of a row', () => {
 
 describe('the Lead line of a card', () => {
   const LINES = [
-    { key: 'a1', text: 'Starting the rebase in ledger-core.' },
-    { key: 'a2', text: 'Tests are green, opening the review.' },
+    { key: 'a1', text: 'Starting the rebase in ledger-core.', atMs: 1 },
+    { key: 'a2', text: 'Tests are green, opening the review.', atMs: 2 },
   ];
 
   const showLead = ({ lines }: { readonly lines: typeof LINES }) => {

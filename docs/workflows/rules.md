@@ -112,15 +112,12 @@ line, the input's language, every rule kept and none added. The band
 
 Workflow and orchestrated steps start on the same candidates as the Lead's
 helpers: `buildCandidates` in `packages/core/src/providers/candidates/`, with
-scope `step` (no writer guard). The run's copy of `spreadByHeadroom` picks the
-rule:
+scope `step` (no writer guard). The rule is always by order: your provider
+order wins, and a provider is skipped only when its real reading (not an
+estimate) is 80% of a limit or more (`bestCandidate`).
 
-- **By order** (off, the default, `DEFAULT_WORKFLOW_RULES.spreadByHeadroom` is
-  `false`): your provider order wins, and a provider at 80% of a limit or more
-  is skipped. A run with no copy is By order.
-- **By load** (on): the provider with the most room left wins.
-
-No page has this switch any more: the Models page orders the providers and
-nothing else ([../providers.md](../providers.md#defaults-and-weights)). A value
-already stored is still read. The Lead's helpers read the workspace rule, not a
-run copy.
+`spreadByHeadroom` is retired: nothing reads it, `WorkflowRules` no longer has
+the field, and a stored `"spreadByHeadroom"` key is ignored on read and dropped
+on the next write. The Rust settings and the migrations keep writing the key, so
+no migration was needed. The Models page orders the providers and nothing else
+([../providers.md](../providers.md#defaults-and-weights)).

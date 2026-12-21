@@ -12,25 +12,21 @@ import {
   catalogModelForId,
   checkPick,
   providersAtLimit,
-  readHeadroom,
   resolveWeight,
   weightClassOf,
   weightOfDifficulty,
   type Candidate,
   type CandidateList,
   type CheckedPick,
-  type HeadroomMap,
 } from '@goodboy/core/providers';
 import type { ProviderAgentTurns } from '@goodboy/db';
 import {
-  DEFAULT_WORKFLOW_RULES,
   isEffortLevel,
   PROVIDER_IDS,
   type CatalogModel,
   type EffortLevel,
   type ProviderId,
   type Session,
-  type WorkspaceId,
 } from '@goodboy/types';
 import { type WeightClass } from '@goodboy/types/weights';
 import { autoChildPool } from '../../../../features/auto/autoChildPool';
@@ -94,28 +90,8 @@ type Scope = Readonly<{
   refusal: (params: RefusalParams) => RoutingOutcome;
 }>;
 
-type HeadroomParams = {
-  readonly state: AppStore;
-  readonly workspaceId: WorkspaceId;
-  readonly nowMs: number;
-};
-
-const leadHeadroom = ({ state, workspaceId, nowMs }: HeadroomParams): HeadroomMap | null => {
-  const overrides = state.workspaceOverrides?.[workspaceId];
-  const isSpreadOn =
-    overrides?.workflowRules?.spreadByHeadroom ?? DEFAULT_WORKFLOW_RULES.spreadByHeadroom;
-  if (!isSpreadOn) {
-    return null;
-  }
-  return readHeadroom({
-    limits: state.providerLimits ?? {},
-    policy: overrides?.providerPool ?? null,
-    nowMs,
-  }).headroom;
-};
-
 const scopeOf = ({ state, request, session, nowMs, turns }: ScopeParams): Scope => {
-  const hidden = selectBlockedModels({ state, nowMs });
+  const hidden = selectBlockedModels({ state });
   const workspacePolicy = workspacePolicyAvailability({
     state,
     sessionId: request.sessionId,
@@ -133,7 +109,6 @@ const scopeOf = ({ state, request, session, nowMs, turns }: ScopeParams): Scope 
     policy: workspacePolicy.policy,
     role: request.role,
   });
-  const headroom = leadHeadroom({ state, workspaceId: session.workspaceId, nowMs });
   const availability = workflowAvailabilitySnapshot({
     providers: state.providers ?? [],
     cooldowns: state.providerCooldowns ?? {},
@@ -145,7 +120,6 @@ const scopeOf = ({ state, request, session, nowMs, turns }: ScopeParams): Scope 
     ...workspacePolicy,
     atLimit: policyAtLimit,
     providerPool: pool,
-    headroom,
   });
   return {
     availability,
@@ -166,9 +140,9 @@ const scopeOf = ({ state, request, session, nowMs, turns }: ScopeParams): Scope 
         limits: state.providerLimits ?? {},
         hidden: hiddenWithoutRefused({
           blocked: hidden,
-          refused: selectNoAccessModels({ state, nowMs }),
+          refused: selectNoAccessModels({ state }),
         }),
-        refused: selectNoAccessModels({ state, nowMs }),
+        refused: selectNoAccessModels({ state }),
         nowMs,
         ...(weight !== undefined && { weight }),
         ...(offer !== undefined && { offer }),

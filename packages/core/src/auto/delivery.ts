@@ -1,3 +1,4 @@
+import type { MessageAttachment } from '@goodboy/types';
 import type { ChildNeeds } from './closing';
 import { substepNeedsLine } from './digest';
 import { joinDeliveryParts, type LeadDeliveryPart } from './leadDeliveryPart';
@@ -297,12 +298,19 @@ type AttachmentLinesParams = {
   readonly payload: UserPayload;
 };
 
+type AttachmentParams = {
+  readonly image: MessageAttachment;
+};
+
+const attachmentLabelOf = ({ image }: AttachmentParams): string =>
+  image.dir === undefined
+    ? `${image.id} (${image.fileName})`
+    : `${image.id} (${image.fileName}) at ${image.dir.endsWith('/') ? image.dir : `${image.dir}/`}${image.relPath}`;
+
 const attachmentLinesOf = ({ payload }: AttachmentLinesParams): ReadonlyArray<string> =>
   payload.images === undefined || payload.images.length === 0
     ? []
-    : [
-        `  attachments: ${payload.images.map((image) => `${image.id} (${image.fileName})`).join(', ')}`,
-      ];
+    : [`  attachments: ${payload.images.map((image) => attachmentLabelOf({ image })).join(', ')}`];
 
 type UserRow = Readonly<{
   id: string;

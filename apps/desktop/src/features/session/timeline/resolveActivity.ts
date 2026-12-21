@@ -206,3 +206,20 @@ export const withoutWorkflowStepAttempts = <T extends ResolveAttemptLike>({
   );
   return attempts.filter((attempt) => !stepAgentIds.has(attempt.agentId));
 };
+
+type StaleAttemptsParams<T extends ResolveAttemptLike> = {
+  readonly attempts: ReadonlyArray<T>;
+  readonly staleThreadIds: ReadonlySet<string>;
+};
+
+export const withoutStaleAttempts = <T extends ResolveAttemptLike>({
+  attempts,
+  staleThreadIds,
+}: StaleAttemptsParams<T>): ReadonlyArray<T> =>
+  staleThreadIds.size === 0
+    ? attempts
+    : attempts.filter(
+        (attempt) =>
+          attempt.threadIds.length === 0 ||
+          attempt.threadIds.some((threadId) => !staleThreadIds.has(threadId)),
+      );
