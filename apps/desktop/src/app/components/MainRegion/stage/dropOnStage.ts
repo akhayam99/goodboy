@@ -5,6 +5,7 @@ import { openSessionBeside } from '../../../../shared/navigation/openSessionBesi
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import { focusStageSession } from '../../../../shared/navigation/focusStageSession';
+import { noteStageOutcome } from '../../../../shared/navigation/noteStageOutcome';
 
 type Params = {
   readonly request: PaneDropRequest;
@@ -43,7 +44,7 @@ export const dropOnStage = async ({ request }: Params): Promise<boolean> => {
     if (outcome.isDone) {
       focusStageSession({ sessionId });
     }
-    return outcome.isDone;
+    return noteStageOutcome({ workspaceId, outcome }).isDone;
   }
   if (tree === null) {
     state.navigate({ to: sessionPlace({ sessionId }) });
@@ -58,5 +59,5 @@ export const dropOnStage = async ({ request }: Params): Promise<boolean> => {
   if (outcome.isDone) {
     focusStageSession({ sessionId });
   }
-  return outcome.isDone;
+  return noteStageOutcome({ workspaceId, outcome }).isDone;
 };

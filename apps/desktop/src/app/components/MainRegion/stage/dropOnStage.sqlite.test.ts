@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertSession, insertWorkspace } from '@goodboy/db';
 import { paneLeavesOf, type PaneZone } from '@goodboy/ui';
 import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
+import { STAGE_NOT_HERE } from '../../../../store/slices/shellStage/stageRefusals';
 import {
   buildStorySession,
   buildStoryWorkspace,
@@ -27,6 +28,7 @@ const HARBORLINE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const LEDGER = brandId<SessionId>({ value: 'session-ledger-core' });
 const NOTIFY = brandId<SessionId>({ value: 'session-notify-relay' });
 const PAYMENTS = brandId<SessionId>({ value: 'session-payments-api' });
+const NORTHWIND = brandId<SessionId>({ value: 'session-northwind-docs' });
 const RECT = { x: 0, y: 0, width: 100, height: 100 } as const;
 
 let useAppStore: StoryStore;
@@ -44,7 +46,7 @@ beforeEach(async () => {
     db,
     workspace: buildStoryWorkspace({ id: HARBORLINE, name: 'Harborline', slug: 'harborline' }),
   });
-  const sessions = [LEDGER, NOTIFY, PAYMENTS].map((id) =>
+  const sessions = [LEDGER, NOTIFY, PAYMENTS, NORTHWIND].map((id) =>
     buildStorySession({ id, workspaceId: HARBORLINE, goal: id }),
   );
   for (const session of sessions) {
@@ -150,5 +152,30 @@ describe('dropping a placed session on the stage', () => {
     await pending;
 
     expect(idsOnStage()).toEqual([NOTIFY, LEDGER, PAYMENTS]);
+  });
+
+  it('says its sentence in the stage notice when a swap is refused', async () => {
+    const isDone = await dropOnStage({
+      request: {
+        id: LEDGER,
+        zone: { kind: 'swap', targetId: 'session-gone', rect: RECT },
+      },
+    });
+
+    expect(isDone).toBe(false);
+    expect(idsOnStage()).toEqual([LEDGER, NOTIFY, PAYMENTS]);
+    expect(useAppStore.getState().shellStageNotice[HARBORLINE]).toBe(STAGE_NOT_HERE);
+  });
+
+  it('says its sentence in the stage notice when showing a session here is refused', async () => {
+    const isDone = await dropOnStage({
+      request: {
+        id: NORTHWIND,
+        zone: { kind: 'swap', targetId: 'session-gone', rect: RECT },
+      },
+    });
+
+    expect(isDone).toBe(false);
+    expect(useAppStore.getState().shellStageNotice[HARBORLINE]).toBe(STAGE_NOT_HERE);
   });
 });

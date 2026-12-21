@@ -35,7 +35,7 @@ Drag a session from the sidebar, the Board or a list to the side of the one you 
 
 While you drag, thin lines mark only the places that work, and only the ones near the pointer. Two panes side by side share one line in the gap between them. The middle of a pane shows the session you drag in its place, and ⌘Z brings the old one back. The panes already there slide aside to the size the drop will give, and one outline fills the room. Esc, or leaving the page, puts everything back.
 
-Drag a pane by its head to move it the same way, or focus its grip and press an arrow key to swap it with the neighbor on that side. The pane that has the focus has a quiet outline. A maximized session shows a Restore icon in its head, and moving to another session puts the others back. Close a pane and ⌘Z brings it back. The session keeps running. Opening beside, swapping and closing show no toast: the panes already show what changed.
+Drag a pane by its head to move it the same way, or focus its grip and press an arrow key to swap it with the neighbor on that side. The pane that has the focus has a quiet outline. A maximized session shows a Restore icon in its head, and moving to another session puts the others back. Close a pane and ⌘Z brings it back. The session keeps running. A click that replaces the pane you are in can be undone with ⌘Z too, and a change that cannot happen says why in a short line over the panes. Opening beside, swapping and closing show no toast: the panes already show what changed.
 
 ### Now pill
 

@@ -449,6 +449,12 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   session clears it (`useStageMaximizeReset`), so coming back never finds it maximized by
   surprise. While it holds, the session head shows one **Restore the sessions** icon
   (`SessionRestoreButton`, ⌘⇧↵) and nothing else changes in the head.
+- Every refused stage change says its sentence in one place, the stage notice
+  (`noteStageOutcome` over `noteStageRefusal`): a close, a swap, a show here, a move, an
+  open beside and a guest move all go through it. Following the focus onto a session that is
+  not on the stage shows it in the cell that had the focus (`useStageFollow`): the cell is
+  fixed when the click happens, so two quick clicks replace the focused cell and then the
+  one it became, never a neighbour. The replaced session comes back with ⌘Z, silently.
 - Closing a cell does not stop the session and offers Undo for as long as its toast is
   on screen, a hover included. Undo is refused with a sentence when the panes
   changed since, so with two closes in a row the latest Undo works first. Closing

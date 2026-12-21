@@ -5,6 +5,7 @@ import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import { sessionTitle } from '../utils/sessionTitle';
 import { selectStageTree } from './selectStageTree';
 import { focusStageSession } from './focusStageSession';
+import { noteStageOutcome } from './noteStageOutcome';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -41,5 +42,6 @@ export const closeStageSession = async ({ sessionId }: Params): Promise<void> =>
   if (next !== null && state.currentSessionId === sessionId) {
     focusStageSession({ sessionId: next });
   }
-  await state.closeStageCell({ workspaceId, sessionId, title });
+  const outcome = await state.closeStageCell({ workspaceId, sessionId, title });
+  noteStageOutcome({ workspaceId, outcome });
 };
