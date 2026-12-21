@@ -14,6 +14,7 @@ type SinceParams = TabParams & {
 };
 
 const heardAt = new Map<string, number>();
+const takingBack = new Map<string, number>();
 let clock = 0;
 
 export const browserLendWrites = {
@@ -29,5 +30,17 @@ export const browserLendWrites = {
     clock += 1;
     heardAt.set(tabId, clock);
   },
+  beginTakeBack: ({ tabId }: TabParams): void => {
+    takingBack.set(tabId, (takingBack.get(tabId) ?? 0) + 1);
+  },
+  endTakeBack: ({ tabId }: TabParams): void => {
+    const left = (takingBack.get(tabId) ?? 0) - 1;
+    if (left > 0) {
+      takingBack.set(tabId, left);
+      return;
+    }
+    takingBack.delete(tabId);
+  },
+  isTakingBack: ({ tabId }: TabParams): boolean => takingBack.has(tabId),
   wasHeardSince: ({ tabId, since }: SinceParams): boolean => (heardAt.get(tabId) ?? 0) > since,
 };

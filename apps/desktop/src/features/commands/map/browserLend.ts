@@ -78,7 +78,7 @@ export const BROWSER_LEND: AnyVoiceCommand = commandFromStoreWrite<BrowserArg>({
       if (!hasSessionLead({ agents: state.sessionPhaseRuns[args.session] })) {
         return { isOk: false, reason: NO_LEAD };
       }
-      const tab = found.tabs.find((candidate) => candidate.id === tabId);
+      const tab = [...found.tabs, ...found.pins].find((candidate) => candidate.id === tabId);
       if (tab === undefined || !isWebUrl({ url: tab.url })) {
         return { isOk: false, reason: tab === undefined ? SEEN_CHANGED : NOT_WEB };
       }
