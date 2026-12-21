@@ -397,6 +397,11 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 
 - Limits: 400 px wide and 320 px high at least per cell, three in a row, two in a
   column, four sessions in all, and two guests on top. A drop that breaks a limit is not offered.
+- Room: when the saved tree does not fit the measured room, a sidebar, a dock column or a
+  smaller window having taken it, `StageSurfaces` shows the focused cell alone and keeps
+  the tree as it is (`paneIsCrushedOf`, `useStageIsCrushed`). Nothing is written, nothing
+  says anything, no surface remounts. The cells come back once the room is 24 px past
+  the minimum, so a drag never flickers between the two.
 - Focus is `currentSessionId`: the focused cell is the leaf with that id. Tools
   (Terminal, Browser, Scripts, Ports, Ask) stay global edges and follow it, except a
   Terminal or Browser placed among the sessions as a guest.
