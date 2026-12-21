@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { reviewCommentDrawerSlot } from '../../reviewCommentDrawerSlot';
-import { RunCommentDrawerLoading } from './RunCommentDrawerLoading';
+import { reviewCommentDrawerSlot } from '../../../reviewCommentDrawerSlot';
+import { RunCommentDrawerLoading } from '.';
 
 afterEach(() => {
   cleanup();

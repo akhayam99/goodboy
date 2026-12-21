@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
-import { PlaceSkeleton } from '../../../../shared/components/PlaceSkeleton';
-import { useReviewCommentDrawerSlot } from '../../hooks/useReviewCommentDrawerSlot';
+import { PlaceSkeleton } from '../../../../../shared/components/PlaceSkeleton';
+import { useReviewCommentDrawerSlot } from '../../../hooks/useReviewCommentDrawerSlot';
 
 export const RunCommentDrawerLoading = () => {
   const slot = useReviewCommentDrawerSlot();
