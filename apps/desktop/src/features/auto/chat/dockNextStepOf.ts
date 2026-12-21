@@ -1,6 +1,7 @@
 import type { Agent } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { isAutoDelegationReplaced } from '../isAutoDelegationReplaced';
+import { isAutoLeadActiveOf } from '../isAutoLeadActiveOf';
 import { delegationCardOf } from './delegationCardOf';
 import { nextActionOf, type NextAction } from './nextActionOf';
 
@@ -27,6 +28,7 @@ export const dockNextStepOf = ({ view, agents, untold }: Params): DockNextStep |
     delegation,
     childAgent,
     isReplaced: isAutoDelegationReplaced({ delegation, delegations: view.delegations }),
+    isLeadActive: isAutoLeadActiveOf({ phase: view.tree.phase }),
   });
   return {
     action: nextActionOf({ view, delegation, card }),

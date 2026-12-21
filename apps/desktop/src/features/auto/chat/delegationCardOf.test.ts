@@ -37,6 +37,8 @@ describe('delegationCardOf', () => {
       startedAt: brandId<IsoDateTime>({ value: new Date(FIXTURE_NOW).toISOString() }),
     });
     const card = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({ key: 'impl', role: 'implementer', state: 'running' }),
       childAgent: child,
     });
@@ -55,6 +57,8 @@ describe('delegationCardOf', () => {
 
   it('names the model and the effort of a child, never its routing id', () => {
     const named = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({
         key: 'x',
         role: 'scout',
@@ -65,6 +69,8 @@ describe('delegationCardOf', () => {
       childAgent: null,
     });
     const unknown = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({
         key: 'y',
         role: 'scout',
@@ -96,6 +102,8 @@ describe('delegationCardOf', () => {
       outcome?: 'completed' | 'failed' | 'blocked' | 'stopped' | 'timed_out',
     ) =>
       delegationCardOf({
+        isReplaced: false,
+        isLeadActive: false,
         delegation: aDelegation({ key: 'x', role: 'scout', state, outcome: outcome ?? null }),
         childAgent: null,
       }).status.word;
@@ -120,9 +128,10 @@ describe('delegationCardOf', () => {
       outcome: 'blocked',
     });
 
-    expect(delegationCardOf({ delegation, childAgent: null, isReplaced: true }).status.word).toBe(
-      'Done',
-    );
+    expect(
+      delegationCardOf({ isLeadActive: false, delegation, childAgent: null, isReplaced: true })
+        .status.word,
+    ).toBe('Done');
   });
 
   it('reads a returned child result with no Blocked line, and Done once Auto replaced it', () => {
@@ -132,8 +141,18 @@ describe('delegationCardOf', () => {
       result: { reason: 'declared_blocked', declared: { summary: 'Needs a shell.' } },
     };
 
-    const returned = delegationCardOf({ delegation, childAgent: null }).result;
-    const replaced = delegationCardOf({ delegation, childAgent: null, isReplaced: true }).result;
+    const returned = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
+      delegation,
+      childAgent: null,
+    }).result;
+    const replaced = delegationCardOf({
+      isLeadActive: false,
+      delegation,
+      childAgent: null,
+      isReplaced: true,
+    }).result;
 
     expect(returned?.outcomeLine).toBeNull();
     expect(returned?.reasonText).toBeNull();
@@ -152,8 +171,18 @@ describe('delegationCardOf', () => {
       },
     };
 
-    const returned = delegationCardOf({ delegation, childAgent: null });
-    const replaced = delegationCardOf({ delegation, childAgent: null, isReplaced: true });
+    const returned = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
+      delegation,
+      childAgent: null,
+    });
+    const replaced = delegationCardOf({
+      isLeadActive: false,
+      delegation,
+      childAgent: null,
+      isReplaced: true,
+    });
 
     expect(returned.status.word).toBe('Idle');
     expect(returned.result?.outcomeLine).toBeNull();
@@ -163,6 +192,8 @@ describe('delegationCardOf', () => {
 
   it('reads the settled result: summary, files, checks with their source, artifacts, questions, cost', () => {
     const card = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({
         key: 'impl',
         role: 'implementer',
@@ -197,6 +228,8 @@ describe('delegationCardOf', () => {
   it('says that the branch moved online, or that nobody could tell, and nothing when it did not', () => {
     const remoteTextOf = (status: string | null) =>
       delegationCardOf({
+        isReplaced: false,
+        isLeadActive: false,
         delegation: aDelegation({
           key: 'impl',
           role: 'implementer',
@@ -222,6 +255,8 @@ describe('delegationCardOf', () => {
   it('reads the verdict of the checks, and offers a rerun only where it can describe the work', () => {
     const resultOf = (checksRun: unknown, checks: ReadonlyArray<unknown> = []) =>
       delegationCardOf({
+        isReplaced: false,
+        isLeadActive: false,
         delegation: aDelegation({
           key: 'impl',
           role: 'implementer',
@@ -252,6 +287,8 @@ describe('delegationCardOf', () => {
 
   it('says a failed child in a sentence and shows an estimated cost as estimated', () => {
     const card = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({
         key: 'impl',
         role: 'implementer',
@@ -267,6 +304,8 @@ describe('delegationCardOf', () => {
 
   it('says a child stopped for no activity kept its work', () => {
     const card = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({
         key: 'impl',
         role: 'implementer',
@@ -282,6 +321,8 @@ describe('delegationCardOf', () => {
 
   it('reads a reason or an artifact kind that names an object key as an unknown word', () => {
     const card = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({
         key: 'x',
         role: 'scout',
@@ -301,6 +342,8 @@ describe('delegationCardOf', () => {
 
   it('is tolerant of a result it does not know', () => {
     const card = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({
         key: 'x',
         role: 'scout',
@@ -317,6 +360,8 @@ describe('delegationCardOf', () => {
   it("carries the Lead's pick with its why and the step size, and nothing new for an older row", () => {
     const delegation = aDelegation({ key: 'x', role: 'implementer', state: 'running' });
     const picked = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: {
         ...delegation,
         request: { ...delegation.request, difficulty: 'standard' },
@@ -333,7 +378,12 @@ describe('delegationCardOf', () => {
       },
       childAgent: null,
     });
-    const older = delegationCardOf({ delegation, childAgent: null });
+    const older = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
+      delegation,
+      childAgent: null,
+    });
 
     expect(picked.stepWord).toBe('Standard step');
     expect(picked.routingWhy).toMatchObject({
@@ -349,6 +399,8 @@ describe('delegationCardOf', () => {
     const delegation = aDelegation({ key: 'w', role: 'reviewer', state: 'running' });
     const line = 'Heavy · Opus 5.5 · Claude · effort high. First in your order, 85% used.';
     const weighed = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: {
         ...delegation,
         request: { ...delegation.request, difficulty: 'heavy' },
@@ -374,6 +426,8 @@ describe('delegationCardOf', () => {
   it('keeps the step word and shows no decision line for a row stored before weights', () => {
     const delegation = aDelegation({ key: 'o', role: 'reviewer', state: 'running' });
     const older = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: {
         ...delegation,
         request: { ...delegation.request, difficulty: 'heavy' },
@@ -395,6 +449,8 @@ describe('delegationCardOf', () => {
 
   it('titles a revision on the same producer, open and ready', () => {
     const open = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({
         key: 'p',
         role: 'planner',
@@ -405,6 +461,8 @@ describe('delegationCardOf', () => {
       childAgent: null,
     });
     const done = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({
         key: 'p',
         role: 'planner',
@@ -416,6 +474,8 @@ describe('delegationCardOf', () => {
       childAgent: null,
     });
     const failed = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
       delegation: aDelegation({
         key: 'p',
         role: 'planner',

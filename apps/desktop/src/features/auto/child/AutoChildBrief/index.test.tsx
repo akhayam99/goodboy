@@ -25,6 +25,8 @@ type ShowParams = {
 const show = ({ task, doneWhen, given = null, images = [] }: ShowParams) => {
   const delegation = aDelegation({ key: 'impl', role: 'implementer', state: 'running' });
   const card = delegationCardOf({
+    isReplaced: false,
+    isLeadActive: false,
     delegation: {
       ...delegation,
       request: { ...delegation.request, task, ...(doneWhen === undefined ? {} : { doneWhen }) },

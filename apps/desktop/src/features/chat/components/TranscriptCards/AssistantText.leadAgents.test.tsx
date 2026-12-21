@@ -118,4 +118,27 @@ describe('a Lead message that names an agent by its role', () => {
 
     expect(screen.queryByRole('button', { name: 'Open Implementer' })).toBeNull();
   });
+
+  it('hides a reason code in a Lead reply and leaves a plain reply as written', () => {
+    const reply = 'The debugger failed (model_not_available), so I stop here.';
+    const { unmount } = render(
+      <MarkdownReferenceProvider>
+        <LeadVoiceContext.Provider value>
+          <AssistantText text={reply} sessionId={SESSION} />
+        </LeadVoiceContext.Provider>
+      </MarkdownReferenceProvider>,
+    );
+
+    expect(screen.queryByText(/model_not_available/)).toBeNull();
+    screen.getByText('The debugger failed, so I stop here.');
+    unmount();
+
+    render(
+      <MarkdownReferenceProvider>
+        <AssistantText text={reply} sessionId={SESSION} />
+      </MarkdownReferenceProvider>,
+    );
+
+    screen.getByText(/model_not_available/);
+  });
 });

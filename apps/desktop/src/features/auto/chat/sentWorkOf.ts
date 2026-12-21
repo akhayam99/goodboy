@@ -52,7 +52,12 @@ export const sentWorkOf = ({ view, agents }: Params): ReadonlyArray<SentWork> =>
       {
         key: `sent-work-${delegation.id}`,
         agentId: delegation.childAgentId,
-        name: delegationCardOf({ delegation, childAgent: agent }).roleLabel,
+        name: delegationCardOf({
+          isReplaced: false,
+          isLeadActive: false,
+          delegation,
+          childAgent: agent,
+        }).roleLabel,
         task,
         beforeMs: delegation.createdAt,
       },

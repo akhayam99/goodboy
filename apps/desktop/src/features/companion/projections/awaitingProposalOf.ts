@@ -3,6 +3,7 @@ import type { Agent } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { delegationCardOf, type DelegationCardModel } from '../../auto/chat/delegationCardOf';
 import { isAutoDelegationReplaced } from '../../auto/isAutoDelegationReplaced';
+import { isAutoLeadActiveOf } from '../../auto/isAutoLeadActiveOf';
 import { nextActionOf, type NextAction } from '../../auto/chat/nextActionOf';
 
 export type AwaitingProposal = Readonly<{
@@ -37,6 +38,7 @@ export const awaitingProposalOf = ({
       delegation,
       childAgent,
       isReplaced: isAutoDelegationReplaced({ delegation, delegations: view.delegations }),
+      isLeadActive: isAutoLeadActiveOf({ phase: view.tree.phase }),
     });
     return { view, delegation, card, action: nextActionOf({ view, delegation, card }) };
   }

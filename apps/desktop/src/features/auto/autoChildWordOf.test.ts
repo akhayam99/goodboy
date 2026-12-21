@@ -54,7 +54,12 @@ describe('autoChildWordOf', () => {
       agents: [anAgent({ id: FIXTURE_ROOT })],
       now: FIXTURE_NOW,
     });
-    const card = delegationCardOf({ delegation, childAgent: null });
+    const card = delegationCardOf({
+      isReplaced: false,
+      isLeadActive: false,
+      delegation,
+      childAgent: null,
+    });
     const child = group?.children[0];
 
     expect(child === undefined ? null : autoChildWordOf({ state: child.state })).toBe(
@@ -64,6 +69,7 @@ describe('autoChildWordOf', () => {
 
   it.each(OUTCOMES)('writes no raw code in the tail of a settled %s child', (outcome) => {
     const facts = autoChildLive({
+      isLeadActive: false,
       delegation: { state: 'settled', outcome, reason: 'some_new_code', result: null },
       isReplaced: false,
       turn: null,

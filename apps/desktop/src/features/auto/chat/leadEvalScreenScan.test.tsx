@@ -70,7 +70,12 @@ describe('screen-scan: no worktree id, home path, uuid or reason code on screen'
         work === undefined ? <span /> : <SentWorkLine work={work} onOpen={() => undefined} />,
       );
       const delegation = settledOf({ text });
-      const card = delegationCardOf({ delegation, childAgent: null });
+      const card = delegationCardOf({
+        isReplaced: false,
+        isLeadActive: false,
+        delegation,
+        childAgent: null,
+      });
       const fact = agentRowFactOf({
         card,
         lines: agentCardOf({ card }),

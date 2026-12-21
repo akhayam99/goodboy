@@ -157,15 +157,15 @@ const stepWordOf = ({ request }: StepParams): string | null =>
 type Params = {
   readonly delegation: AutoDelegation;
   readonly childAgent: Agent | null;
-  readonly isReplaced?: boolean;
-  readonly isLeadActive?: boolean;
+  readonly isReplaced: boolean;
+  readonly isLeadActive: boolean;
 };
 
 export const delegationCardOf = ({
   delegation,
   childAgent,
-  isReplaced = false,
-  isLeadActive = false,
+  isReplaced,
+  isLeadActive,
 }: Params): DelegationCardModel => {
   const role = parseAutoDelegationRole({ role: delegation.role });
   const kind: AgentKind = role === null ? 'generic' : kindForRole({ role });
