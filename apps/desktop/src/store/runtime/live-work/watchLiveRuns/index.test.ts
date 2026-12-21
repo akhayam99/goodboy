@@ -371,6 +371,22 @@ describe('watchLiveRuns', () => {
       expect(await dbStatusOf('agent-writing')).toBe('completed');
     });
 
+    it('keeps a long turn whose run was missing once before it spawned', async () => {
+      await seedAgent({ id: 'agent-writing', runId: 'run-writing', status: 'running' });
+      await seedOldAdmission();
+      await loadAgents();
+      markTurnActive({ agentId: WRITING });
+      startWatch();
+      await tick();
+
+      liveRunIds = ['run-writing'];
+      await vi.advanceTimersByTimeAsync(SETTLE_CEILING_MS * 2);
+      liveRunIds = [];
+      await tick();
+
+      expect(await dbStatusOf('agent-writing')).toBe('running');
+    });
+
     it('stops a real ghost once its turn has settled', async () => {
       await seedAgent({ id: 'agent-writing', runId: 'run-writing', status: 'running' });
       await seedOldAdmission();

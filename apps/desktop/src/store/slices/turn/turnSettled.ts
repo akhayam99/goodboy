@@ -65,6 +65,13 @@ const openTurnOf = ({ agentId }: Params): ActiveTurn | undefined => {
   return undefined;
 };
 
+export const markTurnRunLive = ({ agentId }: Params): void => {
+  const existing = openTurnOf({ agentId });
+  if (existing !== undefined) {
+    existing.processGoneSince = null;
+  }
+};
+
 export const isTurnSettling = ({
   agentId,
   nowMs,

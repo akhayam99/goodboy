@@ -17,7 +17,7 @@ import {
 } from '../../../slices/sessions/reconcileSessionRuns';
 import { writeOwnedSessionState } from '../../../slices/turn/runOwnership/writeOwnedSessionState';
 import type { AppState } from '../../../types';
-import { isTurnSettling } from '../../../slices/turn/turnSettled';
+import { isTurnSettling, markTurnRunLive } from '../../../slices/turn/turnSettled';
 import { runsUnderFinishedRowsOf } from './runsUnderFinishedRowsOf';
 
 type WatchedState = Pick<AppState, 'sessions' | 'sessionPhaseRuns' | 'agentTurnState'>;
@@ -72,6 +72,14 @@ const ghostCandidatesOf = ({ state, liveRunIds }: CandidatesParams) => {
         !liveRunIds.has(agent.runId) &&
         !isTurnSettling({ agentId: agent.id, nowMs }),
     );
+};
+
+const clearLiveTurnClocks = ({ state, liveRunIds }: CandidatesParams): void => {
+  for (const agent of Object.values(state.sessionPhaseRuns).flat()) {
+    if (agent.runId != null && liveRunIds.has(agent.runId)) {
+      markTurnRunLive({ agentId: agent.id });
+    }
+  }
 };
 
 const isStillWatched = ({ state, agent }: WatchedParams): boolean =>
@@ -216,6 +224,7 @@ export const sweepLiveRuns = async ({
     return previous;
   }
   const liveRunIds = new Set(backendRunIds);
+  clearLiveTurnClocks({ state: get(), liveRunIds });
   await settleGhosts({ get, set, liveRunIds });
   idleStaleTurns({ set, liveRunIds });
   const underFinished = runsUnderFinishedRowsOf({ state: get(), liveRunIds });

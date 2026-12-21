@@ -145,7 +145,8 @@ launch. `watchLiveRuns` (`store/runtime/live-work/watchLiveRuns/`, mounted in
   reader, used for ghost rows, stale turn states and runs under finished rows.
   A phase agent resolved inside the turn is bound to the turn's entry. A turn
   whose promise hangs is protected for 5 minutes after the first look that
-  finds its run gone, then the sweep treats it as any other ghost.
+  finds its run gone, then the sweep treats it as any other ghost. Seeing the
+  run alive again starts those 5 minutes over.
 
 ## Quit, update and relaunch
 
