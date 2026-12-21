@@ -466,6 +466,7 @@ describe('resolveSlot auto passes over what cannot run', () => {
 
     expect(resolution).toMatchObject({ model: 'opus-5', via: 'next-in-column', source: 'auto' });
     expect(resolution.skipped).toEqual([
+      { source: 'auto', provider: 'anthropic', model: 'opus-5.6', reason: 'cli-too-old' },
       { source: 'auto', provider: 'anthropic', model: 'opus-5.5', reason: 'cli-too-old' },
     ]);
   });
@@ -473,11 +474,12 @@ describe('resolveSlot auto passes over what cannot run', () => {
   it('a hidden first pick moves down the column and says which', () => {
     const resolution = resolveSlot({
       slot: { kind: 'role', id: 'implementer' },
-      context: { hidden: { anthropic: ['sonnet-5.5'] } },
+      context: { hidden: { anthropic: ['sonnet-5.6', 'sonnet-5.5'] } },
     });
 
     expect(resolution).toMatchObject({ model: 'sonnet-5', via: 'next-in-column' });
     expect(resolution.skipped).toEqual([
+      { source: 'auto', provider: 'anthropic', model: 'sonnet-5.6', reason: 'hidden' },
       { source: 'auto', provider: 'anthropic', model: 'sonnet-5.5', reason: 'hidden' },
     ]);
   });

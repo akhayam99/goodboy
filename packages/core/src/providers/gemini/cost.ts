@@ -20,6 +20,11 @@ export const GEMINI_PRICES: Readonly<Record<string, ModelPrice>> = {
     outputPerMtok: 20,
     cachedInputPerMtok: 0.2,
   },
+  'gemini-helium': {
+    inputPerMtok: 1.5,
+    outputPerMtok: 7.5,
+    assumed: true,
+  },
   'gemini-4-hydrogen': {
     inputPerMtok: 1.5,
     outputPerMtok: 7.5,

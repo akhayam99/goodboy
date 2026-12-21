@@ -96,7 +96,7 @@ describe('resolveTaskModel', () => {
       }),
     ).toEqual({
       providerId: 'anthropic',
-      model: 'sonnet-5.5',
+      model: 'sonnet-5.6',
     });
   });
 
@@ -128,7 +128,7 @@ describe('resolveTaskModel', () => {
       sessionDefaultProviderId: 'anthropic',
     });
 
-    expect(anthropic).toEqual({ providerId: 'anthropic', model: 'sonnet-5.5', effort: 'medium' });
+    expect(anthropic).toEqual({ providerId: 'anthropic', model: 'sonnet-5.6', effort: 'medium' });
     expect(codex).toEqual({ providerId: 'codex', model: 'gpt-6.2-sol', effort: 'medium' });
     expect(anthropic.model).not.toBe(getCheapModel('anthropic'));
     expect(codex.model).not.toBe(getCheapModel('codex'));
@@ -289,7 +289,7 @@ describe('resolveTaskModel', () => {
         workspaceDefaultProviderId: 'anthropic',
         sessionDefaultProviderId: 'anthropic',
       }),
-    ).toEqual({ providerId: 'anthropic', model: 'sonnet-5.5', effort: 'medium' });
+    ).toEqual({ providerId: 'anthropic', model: 'sonnet-5.6', effort: 'medium' });
   });
 
   it('moves an automatic task off a default provider at its usage limit', () => {

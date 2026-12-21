@@ -1,14 +1,14 @@
 import type { EffortLevel, OpencodeModel } from '@goodboy/types';
 
 const NO_EFFORTS = [] satisfies ReadonlyArray<EffortLevel>;
-const LING_EFFORTS = ['low', 'medium', 'high'] satisfies ReadonlyArray<EffortLevel>;
 const DEEPSEEK_EFFORTS = ['low', 'high', 'max'] satisfies ReadonlyArray<EffortLevel>;
-const MUSE_SPARK_EFFORTS = [
+const MUSE_EMBER_EFFORTS = [
   'minimal',
   'low',
   'medium',
   'high',
   'xhigh',
+  'max',
 ] satisfies ReadonlyArray<EffortLevel>;
 
 export const OPENCODE_CATALOG = [
@@ -67,25 +67,6 @@ export const OPENCODE_CATALOG = [
     defaultEffort: 'high',
   },
   {
-    key: 'nemotron-3-ultra',
-    legacy: true,
-    label: 'Nemotron 3 Ultra',
-    tier: 'cheap',
-    contextWindow: 1_000_000,
-    presentation: {
-      family: 'other',
-      group: 'Nemotron',
-      version: '3',
-      checkpoint: 'Ultra',
-      order: 15,
-      costTier: 'cheap',
-    },
-    provider: 'opencode',
-    cliId: 'opencode/nemotron-3-ultra-free',
-    efforts: NO_EFFORTS,
-    defaultEffort: 'medium',
-  },
-  {
     key: 'nemotron-3.5-lightning',
     label: 'Nemotron 3.5 Lightning',
     tier: 'cheap',
@@ -104,40 +85,54 @@ export const OPENCODE_CATALOG = [
     defaultEffort: 'medium',
   },
   {
-    key: 'ling-3.0-flash-fin',
-    legacy: true,
-    label: 'Ling 3.0 Flash Fin',
+    key: 'flint-v1.1',
+    label: 'Flint V1.1',
     tier: 'cheap',
     contextWindow: 262_144,
     presentation: {
       family: 'other',
-      group: 'Ling',
-      version: '3.0',
-      checkpoint: 'Flash Fin',
+      group: 'Flint',
+      version: 'V1.1',
       order: 30,
       costTier: 'cheap',
     },
     provider: 'opencode',
-    cliId: 'opencode/ling-3.0-flash-fin-free',
-    efforts: LING_EFFORTS,
+    cliId: 'opencode/flint-v1.1-free',
+    efforts: NO_EFFORTS,
     defaultEffort: 'medium',
   },
   {
-    key: 'muse-spark-1.3',
-    legacy: true,
-    label: 'Muse Spark 1.3',
+    key: 'muse-ember-1.1',
+    label: 'Muse Ember 1.1',
     tier: 'cheap',
     contextWindow: 1_048_576,
     presentation: {
       family: 'other',
-      group: 'Muse Spark',
-      version: '1.3',
+      group: 'Muse Ember',
+      version: '1.1',
       order: 35,
       costTier: 'cheap',
     },
     provider: 'opencode',
-    cliId: 'opencode/muse-spark-1.3-contributor-free',
-    efforts: MUSE_SPARK_EFFORTS,
+    cliId: 'opencode/muse-ember-1.1-free',
+    efforts: MUSE_EMBER_EFFORTS,
     defaultEffort: 'medium',
+  },
+  {
+    key: 'subq-savant-1.4',
+    label: 'SubQ Savant 1.4',
+    tier: 'cheap',
+    contextWindow: 4_194_304,
+    presentation: {
+      family: 'other',
+      group: 'SubQ Savant',
+      version: '1.4',
+      order: 45,
+      costTier: 'cheap',
+    },
+    provider: 'opencode',
+    cliId: 'opencode/subq-savant-1.4-free',
+    efforts: DEEPSEEK_EFFORTS,
+    defaultEffort: 'high',
   },
 ] satisfies ReadonlyArray<OpencodeModel>;

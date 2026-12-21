@@ -102,7 +102,9 @@ describe('outdatedCliModels', () => {
     expect(gates.map((gate) => gate.model.key)).toEqual([
       'fable-5.2',
       'fable-5.1',
+      'opus-5.6',
       'opus-5.5',
+      'sonnet-5.6',
       'sonnet-5.5',
       'haiku-5.5',
     ]);
@@ -110,7 +112,7 @@ describe('outdatedCliModels', () => {
 
   it('is empty on a current CLI', () => {
     expect(
-      outdatedCliModels({ provider: 'anthropic', installedVersion: '2.1.321', learned: [] }),
+      outdatedCliModels({ provider: 'anthropic', installedVersion: '2.1.354', learned: [] }),
     ).toEqual([]);
   });
 });

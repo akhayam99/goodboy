@@ -5,10 +5,27 @@ const FOUR_EFFORTS = ['low', 'medium', 'high', 'xhigh'] satisfies ReadonlyArray<
 
 export const GEMINI_CATALOG = [
   {
+    key: 'gemini-helium',
+    label: 'Helium',
+    tier: 'cheap',
+    contextWindow: 512_000,
+    presentation: {
+      family: 'gemini',
+      group: 'Gemini',
+      version: 'Helium',
+      order: 33,
+      costTier: 'cheap',
+    },
+    provider: 'gemini',
+    cliId: 'gemini-helium',
+    efforts: FOUR_EFFORTS,
+    defaultEffort: 'high',
+  },
+  {
     key: 'gemini-4-neon',
     label: '4 Neon',
     tier: 'turn',
-    contextWindow: 1_000_000,
+    contextWindow: 512_000,
     presentation: {
       family: 'gemini',
       group: 'Gemini',
