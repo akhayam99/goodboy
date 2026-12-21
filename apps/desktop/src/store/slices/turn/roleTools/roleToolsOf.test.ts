@@ -9,6 +9,17 @@ describe('roleToolsOf', () => {
     expect(flags?.denied).toContain('Bash(git push:*)');
   });
 
+  it('gives the git role a git -C grant for each mount of the session', () => {
+    const flags = roleToolsOf({
+      confinedRole: 'git',
+      isAutoChild: true,
+      mountRoots: ['/work/payments-api-wt'],
+    });
+    expect(flags?.allowed).toContain('Bash(git -C /work/payments-api-wt status:*)');
+    expect(flags?.allowed).toContain('Bash(git -C /work/payments-api-wt rebase:*)');
+    expect(flags?.denied).toContain('Bash(git -C /work/payments-api-wt push:*)');
+  });
+
   it('gives nothing to the Lead, a turn the person starts or an unknown role', () => {
     expect(roleToolsOf({ confinedRole: 'auto', isAutoChild: false })).toBeNull();
     expect(roleToolsOf({ confinedRole: 'scribe', isAutoChild: false })).toBeNull();

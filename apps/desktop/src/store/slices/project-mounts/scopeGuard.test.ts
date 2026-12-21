@@ -420,6 +420,47 @@ describe('buildScopeGuard', () => {
     expect(guard).toContain('at /tmp/app/.goodboy/worktrees/goal-2 (attached, directory missing)');
   });
 
+  it('gives a child its own folder, the folders it only reads and the ones it never touches', () => {
+    const guard = buildScopeGuard({
+      ...base,
+      projects: [app, web],
+      mounts: [appMount, appFork],
+      workingDir: appMount.worktreePath,
+      isBridgeServing: true,
+      isAutoChild: true,
+    });
+
+    expect(guard).toContain(`Yours, you write here: ${appMount.worktreePath}.`);
+    expect(guard).toContain(`Read only, you read and never change: ${appFork.worktreePath}`);
+    expect(guard).toContain('Never touch: any other worktree under /tmp/app/.goodboy/worktrees');
+    expect(guard).toContain('git -C <that mount root> <verb>');
+  });
+
+  it('leaves the push, fork and switch lines out of a child and keeps them for a hand turn', () => {
+    const input = { ...base, projects: [app], mounts: [appMount], isBridgeServing: true };
+    const child = buildScopeGuard({ ...input, isAutoChild: true });
+    for (const phrase of ['mount fork', 'mount switch', 'query github push', 'pr-create']) {
+      expect(child).not.toContain(phrase);
+    }
+    const hand = buildScopeGuard(input);
+    expect(hand).toContain('mount fork');
+    expect(hand).toContain('query github push --mount <id>');
+    expect(hand).not.toContain('Never touch:');
+  });
+
+  it('tells a read-only child it writes nothing', () => {
+    const guard = buildScopeGuard({
+      ...base,
+      projects: [app],
+      mounts: [appMount],
+      canWrite: false,
+      isBridgeServing: true,
+      isAutoChild: true,
+    });
+    expect(guard).toContain('Yours: nothing to write.');
+    expect(guard).not.toContain('mount fork');
+  });
+
   it('teaches fork, switch and the mount-scoped request commands while the bridge serves', () => {
     const guard = buildScopeGuard({
       ...base,

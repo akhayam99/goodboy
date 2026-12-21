@@ -217,6 +217,16 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
         onFailure: notifySnapshotFailure,
       })
     : null;
+  const lendRole = confinedRoleOf({
+    input: ctx.input,
+    agent: agentRowEarly,
+    childTurn: ctx.childTurn,
+  });
+  const isAutoChild = isAutoChildTurn({
+    input: ctx.input,
+    confinedRole: lendRole,
+    childTurn: ctx.childTurn,
+  });
   const isBridgeServing = await isQueryBridgeServing();
   const folderPurposes = await readFolderPurposes({ get, folders: inPlaceFolders });
   const scopeGuard = buildScopeGuard({
@@ -226,6 +236,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     activeMountId: turnMountId,
     isBridgeServing,
     isSessionDirScope,
+    isAutoChild,
     firstLapProject,
     inPlaceFolders: inPlaceFolders.map((folder) => ({
       folder,
@@ -250,19 +261,11 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
       ...(isGithubConnected ? (['github'] as const) : []),
     ],
     isBridgeServing: isBridgeServing && earlyAgentKind !== 'auto',
-  });
-  const lendRole = confinedRoleOf({
-    input: ctx.input,
-    agent: agentRowEarly,
-    childTurn: ctx.childTurn,
+    isAutoChild,
   });
   const lendAudience = lendAudienceOf({
     confinedRole: lendRole,
-    isAutoChild: isAutoChildTurn({
-      input: ctx.input,
-      confinedRole: lendRole,
-      childTurn: ctx.childTurn,
-    }),
+    isAutoChild,
   });
   const lendGuard = buildLendGuard({
     audience: lendAudience,

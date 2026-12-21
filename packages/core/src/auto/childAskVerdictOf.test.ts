@@ -33,7 +33,6 @@ describe('childAskVerdictOf', () => {
       'git branch -D ak/old-spike',
       'git -C /work/notify-relay-wt status',
       'git -C /work/payments-api-wt rebase main',
-      'git worktree remove --force /work/payments-api-old',
       'git branch -m ak/old ak/new',
     ];
     for (const command of commands) {
@@ -45,6 +44,34 @@ describe('childAskVerdictOf', () => {
       });
       expect(verdict.kind, command).toBe('row');
     }
+  });
+
+  it('sends a path that is not a mount, a worktree removal and a chained read to a card', () => {
+    const commands = [
+      'git -C /work/payments-api-wt-other status',
+      'git worktree remove --force /work/payments-api-old',
+      'git -C /work/notify-relay-wt status && git -C /work/payments-api-wt log',
+    ];
+    for (const command of commands) {
+      const verdict = childAskVerdictOf({
+        job: 'git',
+        toolName: 'Bash',
+        input: { command },
+        mountRoots: MOUNTS,
+      });
+      expect(verdict.kind, command).toBe('card');
+    }
+  });
+
+  it('answers a graphql read with the bridge commands and never runs it', () => {
+    const verdict = childAskVerdictOf({
+      job: 'scout',
+      toolName: 'Bash',
+      input: { command: 'gh api graphql -f query=@threads.graphql' },
+      mountRoots: MOUNTS,
+    });
+    expect(verdict.kind).toBe('bridge');
+    expect('fact' in verdict ? verdict.fact : '').toContain('`pr-comments`');
   });
 
   it('sends a force push, a push, a chained command and another job to a card', () => {
