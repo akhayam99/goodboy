@@ -3,6 +3,9 @@ import { useShallow } from 'zustand/react/shallow';
 import type { Agent, Session, SessionMountView, TelemetryRecord } from '@goodboy/types';
 import { useAppStore, useSessionOpenQuestions } from '../../../../../store';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
+import { failureStandingOf } from '@goodboy/core/attention';
+import { replacedDelegationsOf } from '../../../../../store/slices/session-view/settle/replacedDelegationsOf';
+import { sessionSettleOf } from '../../../../../store/slices/session-view/settle/sessionSettleOf';
 import { unreadAgentsOf } from '../../../../../store/slices/agents/unreadAgentsOf';
 import { useNow } from '../../../../../shared/hooks/useNow';
 import { useSessionMountHosts } from '../../../../../shared/hooks/useSessionMountHosts';
@@ -82,6 +85,16 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
     () => placedAgentsOf({ agents, autoViews: allViews, mounts, touchedMountIds }),
     [agents, allViews, mounts, touchedMountIds],
   );
+  const settledAt = useAppStore((state) => sessionSettleOf({ state, sessionId }).settledAt);
+  const endedAgentIds = useMemo(
+    () =>
+      failureStandingOf({
+        agents,
+        delegations: replacedDelegationsOf({ views: allViews }),
+        settledAt: agents.some((agent) => agent.status === 'failed') ? settledAt : null,
+      }).endedAgentIds,
+    [agents, allViews, settledAt],
+  );
   const inputs = useMemo(
     () =>
       boardInputsOf({
@@ -90,9 +103,10 @@ export const useBranchBoard = ({ session, entries }: Params): BranchBoardView =>
         views,
         rootTurns,
         ownSpendByAgentId,
+        endedAgentIds,
         now,
       }),
-    [now, ownSpendByAgentId, placedAgents, questions, rootTurns, views],
+    [endedAgentIds, now, ownSpendByAgentId, placedAgents, questions, rootTurns, views],
   );
   const board = useMemo(
     () =>

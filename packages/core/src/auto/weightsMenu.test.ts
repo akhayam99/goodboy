@@ -9,7 +9,6 @@ type InputsParams = {
 const inputsOf = ({ over = {} }: InputsParams = {}): CandidateInputs => ({
   defaultProvider: 'anthropic',
   connected: ['anthropic', 'codex'],
-  rule: 'order',
   room: {
     anthropic: { usedPercent: 85, isEstimated: false },
     codex: { usedPercent: 10, isEstimated: false },

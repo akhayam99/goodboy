@@ -407,7 +407,7 @@ describe('replay: what happens after the merge stays visible, on every host', ()
   });
 });
 
-describe('replay: review work on a merged branch stays in needs you', () => {
+describe('replay: review work on a merged request', () => {
   const threadOf = ({
     session,
     slug,
@@ -458,12 +458,40 @@ describe('replay: review work on a merged branch stays in needs you', () => {
   };
 
   it.each(REPLAY_HOSTS)(
-    'keeps fix-needs-you for an open review thread after a %s merge',
+    'goes quiet for review threads and a failed push of the %s request that merged',
     (host) => {
       const session = mergedHere({ host });
       useAppStore.setState({
         sessionResolveThreads: {
-          [session.id]: [threadOf({ session, slug: 'open', overrides: { state: 'needs_answer' } })],
+          [session.id]: [
+            threadOf({ session, slug: 'open', overrides: { state: 'needs_answer' } }),
+            threadOf({
+              session,
+              slug: 'push',
+              overrides: { state: 'failed', stateReason: 'publication_failed:rejected' },
+            }),
+            threadOf({ session, slug: 'broken', overrides: { state: 'failed' } }),
+          ],
+        },
+      });
+
+      expect(stageOf(session)).toMatchObject({ stage: 'done', attention: null });
+    },
+  );
+
+  it.each(REPLAY_HOSTS)(
+    'keeps fix-needs-you for an open review thread with no request after a %s merge',
+    (host) => {
+      const session = mergedHere({ host });
+      useAppStore.setState({
+        sessionResolveThreads: {
+          [session.id]: [
+            threadOf({
+              session,
+              slug: 'open',
+              overrides: { state: 'needs_answer', prNumber: null },
+            }),
+          ],
         },
       });
 
@@ -472,7 +500,7 @@ describe('replay: review work on a merged branch stays in needs you', () => {
   );
 
   it.each(REPLAY_HOSTS)(
-    'keeps push-failed for a reply that did not go out after a %s merge',
+    'keeps push-failed for a reply with no request that did not go out after a %s merge',
     (host) => {
       const session = mergedHere({ host });
       useAppStore.setState({
@@ -481,7 +509,11 @@ describe('replay: review work on a merged branch stays in needs you', () => {
             threadOf({
               session,
               slug: 'push',
-              overrides: { state: 'failed', stateReason: 'publication_failed:rejected' },
+              overrides: {
+                state: 'failed',
+                stateReason: 'publication_failed:rejected',
+                prNumber: null,
+              },
             }),
           ],
         },
@@ -496,11 +528,15 @@ describe('replay: review work on a merged branch stays in needs you', () => {
     useAppStore.setState({
       sessionResolveThreads: {
         [session.id]: [
-          threadOf({ session, slug: 'open', overrides: { state: 'needs_answer' } }),
+          threadOf({ session, slug: 'open', overrides: { state: 'needs_answer', prNumber: null } }),
           threadOf({
             session,
             slug: 'push',
-            overrides: { state: 'failed', stateReason: 'publication_failed:rejected' },
+            overrides: {
+              state: 'failed',
+              stateReason: 'publication_failed:rejected',
+              prNumber: null,
+            },
           }),
         ],
       },

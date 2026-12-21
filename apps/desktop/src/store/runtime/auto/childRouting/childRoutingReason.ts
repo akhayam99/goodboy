@@ -78,16 +78,18 @@ type RuleParams = {
 };
 
 const placeLineOf = ({ candidate, list }: RuleParams): string => {
-  if (list.rule === 'load') {
-    return 'Most room left.';
-  }
   const earlier = list.rows.find((row) => row.cause === null && row.order < candidate.order);
   if (earlier !== undefined) {
     const room =
-      earlier.room === null ? 'near its limit' : `at ${earlier.room.usedPercent}% of its limit`;
+      earlier.room === null || earlier.room.isEstimated
+        ? 'near its limit'
+        : `at ${earlier.room.usedPercent}% of its limit`;
     return `${PROVIDER_LABEL[earlier.provider]} is ${room}.`;
   }
-  const used = candidate.room === null ? '' : `, ${Math.round(candidate.room.usedPercent)}% used`;
+  const used =
+    candidate.room === null || candidate.room.isEstimated
+      ? ''
+      : `, ${Math.round(candidate.room.usedPercent)}% used`;
   const isFirst = list.rows.every((row) => row.order >= candidate.order);
   return isFirst ? `First in your order${used}.` : `First in your order that fits${used}.`;
 };

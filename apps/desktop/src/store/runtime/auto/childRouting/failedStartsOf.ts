@@ -1,7 +1,8 @@
-import type { AutoDelegationRole } from '@goodboy/core/auto';
+import { MODEL_REFUSAL, type AutoDelegationRole } from '@goodboy/core/auto';
 import { listAutoAttemptsOfTree, listAutoDelegations, type AutoTree } from '@goodboy/db';
 import type { ProviderId } from '@goodboy/types';
 import type { AgentVerbContext } from '../verbContext';
+import { failoverOf } from '../failover/failoverOf';
 import { isStartFailure } from './isStartFailure';
 import { storedPickOf } from './storedPickOf';
 
@@ -22,19 +23,31 @@ export const failedStartsOf = async ({
       .filter(
         (attempt) =>
           attempt.generation === tree.generation &&
-          isStartFailure({ endReason: attempt.endReason }),
+          (isStartFailure({ endReason: attempt.endReason }) || attempt.endReason === MODEL_REFUSAL),
       )
       .map((attempt) => attempt.delegationId),
   );
-  if (failed.size === 0) {
+  const refused = attempts.flatMap((attempt) => {
+    const moved = failoverOf({ baseline: attempt.baseline });
+    return attempt.generation === tree.generation && moved?.failure === MODEL_REFUSAL
+      ? [{ delegationId: attempt.delegationId, provider: moved.from }]
+      : [];
+  });
+  if (failed.size === 0 && refused.length === 0) {
     return [];
   }
   const delegations = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
   const providers = delegations.flatMap((delegation) => {
+    if (delegation.role !== role) {
+      return [];
+    }
     const pick = storedPickOf({ routing: delegation.routing });
-    return failed.has(delegation.id) && delegation.role === role && pick !== null
-      ? [pick.provider]
-      : [];
+    return [
+      ...(failed.has(delegation.id) && pick !== null ? [pick.provider] : []),
+      ...refused
+        .filter((entry) => entry.delegationId === delegation.id)
+        .map((entry) => entry.provider),
+    ];
   });
   return [...new Set(providers)];
 };

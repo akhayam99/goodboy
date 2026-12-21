@@ -9,6 +9,7 @@ type Params = {
   readonly views: ReadonlyArray<AutoTreeView>;
   readonly rootTurns: Readonly<Record<string, TurnState | undefined>>;
   readonly ownSpendByAgentId: ReadonlyMap<AgentId, number>;
+  readonly endedAgentIds: ReadonlySet<AgentId>;
   readonly now: number;
 };
 
@@ -43,6 +44,7 @@ export const boardInputsOf = ({
   views,
   rootTurns,
   ownSpendByAgentId,
+  endedAgentIds,
   now,
 }: Params): BoardInputs => {
   const live = agents.filter((agent) => agent.deletedAt === undefined);
@@ -89,7 +91,7 @@ export const boardInputsOf = ({
       elapsedMs: elapsedOf({ agent, now }),
       isRunning: agent.status === 'running',
       isBlocked: agent.status === 'blocked',
-      isFailed: agent.status === 'failed',
+      isFailed: agent.status === 'failed' && !endedAgentIds.has(agent.id),
     }));
   const asks = questions
     .filter((question) => question.status === 'open')

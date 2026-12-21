@@ -4,7 +4,6 @@ import type {
   SessionId,
   WorkflowRoutingLock,
   WorkflowRoutingProposal,
-  WorkflowRules,
   WorkflowRunId,
   WorkflowTaskProfile,
 } from '@goodboy/types';
@@ -70,15 +69,12 @@ type Params = {
   readonly promptText: string;
   readonly missingProposal: WorkflowMissingProposalPolicy;
   readonly workflowRunId?: WorkflowRunId | null;
-  readonly batch?: ReadonlyArray<ProviderId>;
 };
 
 type CandidateParams = Pick<Params, 'state' | 'sessionId' | 'role'> & {
   readonly outcome: WorkflowRoutingProposalParseOutcome;
   readonly profile: WorkflowTaskProfile;
   readonly providerPool: ReadonlyArray<ProviderId> | null;
-  readonly batch: ReadonlyArray<ProviderId>;
-  readonly rules: WorkflowRules | null;
 };
 
 const candidateResolution = ({
@@ -88,12 +84,9 @@ const candidateResolution = ({
   outcome,
   profile,
   providerPool,
-  batch,
-  rules,
 }: CandidateParams): WorkflowRoutingResolution | null => {
   const inputs: CandidateInputs = {
     ...selectCandidateInputs({ state, sessionId, nowMs: Date.now(), turns: [] }),
-    rule: rules?.spreadByHeadroom === true ? 'load' : 'order',
     runProviders: providerPool,
   };
   const list = buildCandidates({
@@ -101,12 +94,12 @@ const candidateResolution = ({
     need: { role, size: stepSizeOf({ difficulty: profile.difficulty }), scope: 'step' },
   });
   if (outcome.kind !== 'valid') {
-    const routed = candidateDecision({ list, proposal: null, batch });
+    const routed = candidateDecision({ list, proposal: null });
     return routed.kind === 'ready' ? { kind: 'ready', decision: routed.decision } : null;
   }
   const { proposal } = outcome;
   const cause = providerCauseOf({ list, provider: proposal.pick.provider });
-  const best = cause === null ? null : bestCandidate({ list, batch });
+  const best = cause === null ? null : bestCandidate({ list });
   if (cause === null || best === null) {
     return null;
   }
@@ -125,7 +118,6 @@ export const resolveWorkflowChildRouting = ({
   promptText,
   missingProposal,
   workflowRunId = null,
-  batch = [],
 }: Params): WorkflowChildRouting => {
   const session = (state.sessions ?? []).find((candidate) => candidate.id === sessionId);
   const outcome = childProposalOutcome({ proposal, promptText });
@@ -162,9 +154,6 @@ export const resolveWorkflowChildRouting = ({
           outcome,
           profile,
           providerPool,
-          batch,
-          rules:
-            session?.workflowRuns?.find((run) => run.id === workflowRunId)?.rulesSnapshot ?? null,
         })
       : null;
   if (onCandidates !== null) {

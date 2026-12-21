@@ -6,11 +6,10 @@ import { selectRefusedModels, type RefusedModelsState } from './selectRefusedMod
 
 type Params = {
   readonly state: Pick<AppStore, 'settings'> & RefusedModelsState;
-  readonly nowMs?: number;
 };
 
-export const selectBlockedModels = ({ state, nowMs = Date.now() }: Params): HiddenModels =>
+export const selectBlockedModels = ({ state }: Params): HiddenModels =>
   withUnavailableModels({
     hidden: selectHiddenModels({ state }),
-    unavailable: selectRefusedModels({ state, nowMs }),
+    unavailable: selectRefusedModels({ state }),
   });

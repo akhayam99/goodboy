@@ -5,7 +5,7 @@ import { rungForStep } from '../autoRouting/slotRungs';
 import { buildCandidates } from './buildCandidates';
 import type { CandidateCause } from './candidateCauses';
 import { candidateCauseTextOf } from './candidateCauses';
-import type { Candidate, CandidateInputs, CandidateScope, ProviderRule } from './types';
+import type { Candidate, CandidateInputs, CandidateScope } from './types';
 
 export const CANDIDATES_BLOCK_BUDGET = 2400;
 
@@ -24,10 +24,7 @@ const UNAVAILABLE_CAUSES: ReadonlyArray<CandidateCause> = [
   'budget',
 ];
 
-const RULE_LINES: Readonly<Record<ProviderRule, string>> = {
-  order: 'Provider priority: by order. Your provider order wins when several fit.',
-  load: 'Provider priority: by load. The provider with the most room left wins; the provider order breaks a tie.',
-};
+const RULE_LINE = 'Provider priority: by order. Your provider order wins when several fit.';
 
 type Detail = 'full' | 'no-rate' | 'identity';
 
@@ -157,11 +154,10 @@ type FactsParams = {
 };
 
 const roomText = ({ row }: FactsParams): string => {
-  if (row.room === null) {
+  if (row.room === null || row.room.isEstimated) {
     return 'no usage reading';
   }
-  const used = Math.round(row.room.usedPercent);
-  return row.room.isEstimated ? `about ${used}% used, estimated` : `${used}% used`;
+  return `${Math.round(row.room.usedPercent)}% used`;
 };
 
 const loadText = ({ row }: FactsParams): string =>
@@ -276,7 +272,7 @@ const render = ({
   const guards: GuardLinesParams = { inputs, roles, scope, table, shown };
   return [
     'Models for new agents, by provider in your order:',
-    RULE_LINES[inputs.rule],
+    RULE_LINE,
     rungLine({ roles }),
     ...shown.map((line) => providerLineText({ line, detail })),
     ...(hidden > 0 ? [`${hidden} more ${hidden === 1 ? 'provider' : 'providers'} not shown.`] : []),

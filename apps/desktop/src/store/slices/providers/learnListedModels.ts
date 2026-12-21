@@ -1,7 +1,7 @@
 import { catalogModelForId, MODEL_CATALOGS } from '@goodboy/core/providers';
 import type { ModelKey, ProviderId } from '@goodboy/types';
 import { isSameUnavailableModel } from './isSameUnavailableModel';
-import { UNAVAILABLE_MODEL_TTL_MS, type UnavailableModel } from './unavailableModelsSetting';
+import type { UnavailableModel } from './unavailableModelsSetting';
 import type { UnavailableModelsWrite } from './unavailableModelsWriter';
 
 type Params = {
@@ -47,9 +47,7 @@ export const learnListedModels = ({ write }: Params) => {
       .filter((modelKey) => !listedKeys.has(modelKey));
     const unlistedKeys = new Set(unlisted);
     const isStillRefused = ({ entry }: EntryParams): boolean =>
-      entry.source === 'refused' &&
-      (entry.plan === null || plan === null || entry.plan === plan) &&
-      checkedAt - entry.checkedAt < UNAVAILABLE_MODEL_TTL_MS;
+      entry.source === 'refused' && (entry.plan === null || plan === null || entry.plan === plan);
     await write({
       change: ({ current }) => {
         const kept = current.filter(
