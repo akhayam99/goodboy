@@ -118,6 +118,28 @@ its agent row still says `running`.
   so Needs you and the ask card read as before.
 - A decided ask, or one the load cannot read, stops the agent.
 
+## The watchdog while the app runs
+
+A reload or a launch is not the only time a row and its process can part. A
+stream that broke, or a turn left `running`, would read running until the next
+launch. `watchLiveRuns` (`store/runtime/live-work/watchLiveRuns/`, mounted in
+`App.tsx`) compares the rows with `turn_list_live` every 15 s.
+
+- It starts when an agent runs or a turn is live, and stops when nothing is.
+  While nothing runs there is no timer; a run still live under a finished row
+  keeps it until that run ends.
+- A running agent whose run is not live goes through `reconcileLoadedAgent`,
+  the same guarded stop as a load: a held admission (120 s), a run this window
+  streams and an undecided permission ask are kept, and the stop is one
+  statement, so with two windows exactly one settles the run. The other window
+  reads the row and adopts it.
+- A turn state left `running` for a run that is not live goes to idle, and the
+  session's `running` state is written back to idle only by the window that won
+  the stop (`writeOwnedSessionState`).
+- A live run under a failed or stopped row is cancelled on the second look, 15
+  s after the first, so a run that is just ending is never cut.
+- A run that Rust still lists under a running row is never touched.
+
 ## Quit, update and relaunch
 
 On app exit, and in `restart_prepare` before the updater relaunches, Rust
