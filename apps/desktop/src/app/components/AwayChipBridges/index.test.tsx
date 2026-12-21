@@ -66,6 +66,7 @@ const shownKinds = (): ReadonlyArray<string> =>
 
 beforeAll(async () => {
   await importStore();
+  await import('../../../features/calendar/chip/CallChipBridge');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {

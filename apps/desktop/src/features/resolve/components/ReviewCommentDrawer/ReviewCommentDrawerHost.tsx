@@ -1,7 +1,13 @@
-import { useCallback, useRef } from 'react';
+import { Suspense, useCallback, useRef } from 'react';
 import { reviewCommentDrawerSlot } from '../../reviewCommentDrawerSlot';
 import { useRunCommentDrawerTarget } from '../../hooks/useRunCommentDrawerTarget';
-import { RunCommentDrawer } from './RunCommentDrawer';
+import { lazyNamed } from '../../../../shared/lib/lazyNamed';
+import { RunCommentDrawerLoading } from './RunCommentDrawerLoading';
+
+const RunCommentDrawer = lazyNamed({
+  load: () => import('./RunCommentDrawer'),
+  pick: ({ RunCommentDrawer }) => RunCommentDrawer,
+});
 
 export const ReviewCommentDrawerHost = () => {
   const hostRef = useRef<HTMLElement | null>(null);
@@ -25,11 +31,9 @@ export const ReviewCommentDrawerHost = () => {
         className="flex h-full min-h-0 min-w-0 flex-col"
       />
       {runTarget === null ? null : (
-        <RunCommentDrawer
-          key={runTarget.agent.id}
-          sessionId={runTarget.sessionId}
-          agent={runTarget.agent}
-        />
+        <Suspense key={runTarget.agent.id} fallback={<RunCommentDrawerLoading />}>
+          <RunCommentDrawer sessionId={runTarget.sessionId} agent={runTarget.agent} />
+        </Suspense>
       )}
     </>
   );
