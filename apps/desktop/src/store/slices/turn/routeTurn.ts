@@ -8,6 +8,7 @@ import {
   acpRunOf,
   customRunOf,
   providerFlags,
+  fallbackWantsThinker,
 } from '@goodboy/core/providers';
 import type { EffortLevel, ProviderId, ProviderRunId, TurnProviderOverride } from '@goodboy/types';
 import { resolveProviderForTurn } from '../../../features/providers/routing';
@@ -23,6 +24,7 @@ import { overrideScopeOf } from './overrideScopeOf';
 import { pickedTurnExecution } from './pickedTurnExecution';
 import { stepWeightRoute } from './stepWeight/stepWeightRoute';
 import { budgetRoutingNoticeMessage, budgetRoutingReason } from './budgetRoutingNoticeMessage';
+import { refusedFallbackModel } from './refusedFallbackModel';
 import { resolveTurnModelSelection } from './resolveTurnModelSelection';
 import { turnNodeRouting } from './turnNodeRouting';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';
@@ -239,11 +241,9 @@ export const routeTurn = async ({ get, ctx }: Params) => {
         : null;
   const rawEffort = nodeEffort ?? get().agentEffortOverride[activeAgentId] ?? null;
   const requestedEffort = EFFORT_LEVELS.find((level) => level === rawEffort);
-  const modelSelection = resolveTurnModelSelection({
+  const selectionParams = {
     provider,
     routingDecision,
-    retryModel:
-      retry != null && retry.provider === provider && childTurn === null ? retry.model : null,
     phaseModelOverride: nodeModel,
     phaseProviderOverride: nodeProvider,
     autoStepModel,
@@ -251,7 +251,25 @@ export const routeTurn = async ({ get, ctx }: Params) => {
     agentModelPin,
     agentProvider,
     requestedEffort,
+  };
+  const requestedSelection = resolveTurnModelSelection({
+    ...selectionParams,
+    retryModel:
+      retry != null && retry.provider === provider && childTurn === null ? retry.model : null,
   });
+  const refusedFallback =
+    retry == null && childTurn === null
+      ? refusedFallbackModel({
+          state: get(),
+          provider,
+          key: requestedSelection.key,
+          isThinkerWanted: fallbackWantsThinker({ role: KIND_TO_ROLE[turnAgentKind] }),
+        })
+      : null;
+  const modelSelection =
+    refusedFallback === null
+      ? requestedSelection
+      : resolveTurnModelSelection({ ...selectionParams, retryModel: refusedFallback });
   const resolvedModel = resolveModelArgs({ provider, selection: modelSelection });
   const spawnModel = extractSpawnModel({ provider, args: resolvedModel.args });
   const model = spawnModel;
@@ -266,8 +284,18 @@ export const routeTurn = async ({ get, ctx }: Params) => {
   }
   const picked = pickedTurnExecution({ override: pickedOverride });
   const ranAsPicked = picked.kind === 'unspecified' || picked.id === spawnModel;
+  if (pickedOverride != null && refusedFallback !== null) {
+    void get().emitNotification({
+      kind: 'error',
+      severity: 'warning',
+      title: 'That model cannot run on this account',
+      body: `${requestedSelection.key} is not available on your ${provider} plan, so this turn ran on ${modelSelection.key}.`,
+      sessionId,
+    });
+  }
   if (
     pickedOverride != null &&
+    refusedFallback === null &&
     (provider !== pickedOverride.providerId || picked.kind === 'unresolved' || !ranAsPicked)
   ) {
     void get().emitNotification({

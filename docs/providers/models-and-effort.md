@@ -254,13 +254,20 @@ and counts cached tokens.
    account's `plan` and `checkedAt`
    A failed workspace Chat or Ask reply learns the same way
    (`learnFromRefusedChat`), and the Chat reply shows the human sentence from
-   `formatErrorForHumans` with the raw text behind Details
+   `formatErrorForHumans` with the raw text behind Details.
+   The Codex text "not supported when using Codex with a ChatGPT account" is
+   account-wide: `learnAccountModelsUnavailable` writes every Codex model above
+   the cheap tier for that account and plan in one write
 4. `selectBlockedModels` (`store/slices/providers/`) adds the live entries to the
    Settings `hidden` list, so candidates, `checkPick` and the turn fallback skip
-   them. An explicit pin still runs. An entry is live only for the signed-in
-   account and while the plan it was learned on is still the plan
-   (`selectRefusedModels`). It has no timer: an entry ends on a plan change, an
-   account change or an accepted run
+   them. A pin the user made still runs, until `routeTurn` finds its model
+   refused for this account: it then says so in one sentence and runs the first
+   model that can (`refusedFallbackModel`), one time. A pin or role choice the
+   app made is skipped silently, in the turn fallback too (`refused` in
+   `planTurnFallback`). An entry is live only for the signed-in account and
+   while the plan it was learned on is still the plan (`selectRefusedModels`).
+   It has no timer: an entry ends on a plan change (`clearModelsOfOtherPlan`
+   runs on every probe), an account change or an accepted run
 5. An accepted run on the model clears the entry in `finalizeTurnStream`
 
 `classifyProviderError` reads a refusal only from text a CLI printed:
