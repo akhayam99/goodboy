@@ -422,7 +422,6 @@ export const buildCandidates = ({ inputs, need }: Params): CandidateList => {
   const pinnedFamily = withFamilyGuard({ rows: pinned, writerFamily: need.writerFamily });
   if (pinnedFamily.rows.some((row) => row.cause === null)) {
     return {
-      rule: inputs.rule,
       rows: pinnedFamily.rows,
       excluded: [],
       isPinned: true,
@@ -441,7 +440,6 @@ export const buildCandidates = ({ inputs, need }: Params): CandidateList => {
     writerFamily: need.writerFamily,
   });
   return {
-    rule: inputs.rule,
     rows: family.rows,
     excluded: [
       ...built.flatMap((entry) => (entry.exclusion === null ? [] : [entry.exclusion])),

@@ -11,6 +11,8 @@ const WORD_TONE: Readonly<Record<AgentRowState, string>> = {
   done: 'text-faint-foreground',
   failed: 'text-danger',
   stopped: 'text-faint-foreground',
+  retried: 'text-faint-foreground',
+  leadHandling: 'text-faint-foreground',
 };
 
 export const agentStateWordToneOf = ({ state }: Params): string => WORD_TONE[state];

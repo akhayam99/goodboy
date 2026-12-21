@@ -67,10 +67,12 @@ describe('autoWaitRootsOf', () => {
     expect(waitsOf({ view: aView({ phase: 'stopped' }) })).toEqual([]);
   });
 
-  it('counts an Auto whose child failed as stuck', () => {
+  it('counts an Auto whose child timed out as stuck', () => {
     const view = aView({
       phase: 'waiting',
-      delegations: [aDelegation({ key: 'fixer', role: 'implementer', state: 'settled' })],
+      delegations: [
+        aDelegation({ key: 'fixer', role: 'implementer', state: 'settled', outcome: 'timed_out' }),
+      ],
     });
 
     expect(waitsOf({ view })).toEqual([FIXTURE_ROOT]);

@@ -9,23 +9,32 @@ type Props = {
   readonly failure: DockFailure;
 };
 
-export const DockFailureLine = ({ failure }: Props) => (
-  <DockStateLine
-    state="failed"
-    tone="danger"
-    sentence={formatErrorForHumans({ message: failure.message }).body ?? failure.message}
-  >
-    {failure.runId === null ? null : <LimitContinueAction runId={failure.runId} />}
-    {failure.retry === null ? null : (
-      <Button
-        variant="primary"
-        size="sm"
-        isBusy={failure.isRetrying}
-        busyLabel="Retrying"
-        onClick={failure.retry}
-      >
-        {NAMES.retry}
-      </Button>
-    )}
-  </DockStateLine>
-);
+export const DockFailureLine = ({ failure }: Props) =>
+  failure.handoff === undefined ? (
+    <DockStateLine
+      state="failed"
+      tone="danger"
+      sentence={formatErrorForHumans({ message: failure.message }).body ?? failure.message}
+    >
+      {failure.runId === null ? null : <LimitContinueAction runId={failure.runId} />}
+      {failure.retry === null ? null : (
+        <Button
+          variant="primary"
+          size="sm"
+          isBusy={failure.isRetrying}
+          busyLabel="Retrying"
+          onClick={failure.retry}
+        >
+          {NAMES.retry}
+        </Button>
+      )}
+    </DockStateLine>
+  ) : (
+    <DockStateLine state="handoff" tone="neutral" sentence={failure.message}>
+      {failure.handoff.open === null || failure.handoff.openLabel === null ? null : (
+        <Button variant="primary" size="sm" onClick={failure.handoff.open}>
+          {failure.handoff.openLabel}
+        </Button>
+      )}
+    </DockStateLine>
+  );

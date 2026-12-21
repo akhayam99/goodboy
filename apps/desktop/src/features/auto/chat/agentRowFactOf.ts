@@ -10,6 +10,7 @@ type Params = {
   readonly lines: AgentCardLines;
   readonly state: AgentRowState;
   readonly places: ReadonlyArray<DisplayPlace>;
+  readonly handoff: string | null;
 };
 
 type ChecksParams = {
@@ -36,7 +37,10 @@ const displayedFactOf = ({ text, places }: ShownParams): string | null => {
   return shown === '' ? null : shown;
 };
 
-export const agentRowFactOf = ({ card, lines, state, places }: Params): string | null => {
+export const agentRowFactOf = ({ card, lines, state, places, handoff }: Params): string | null => {
+  if (state === 'retried' || state === 'leadHandling') {
+    return handoff;
+  }
   if (state !== 'done' && state !== 'failed' && state !== 'stopped' && state !== 'needsYou') {
     return null;
   }

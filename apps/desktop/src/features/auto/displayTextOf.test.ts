@@ -34,4 +34,16 @@ describe('displayTextOf', () => {
       'Make the retry idempotent',
     );
   });
+
+  it('drops a bracketed reason code and turns a bare one into its sentence', () => {
+    expect(
+      displayTextOf({ text: 'Run it again (model_not_available) on ledger-core', places: [] }),
+    ).toBe('Run it again on ledger-core');
+    expect(displayTextOf({ text: 'It failed: model_not_available.', places: [] })).toBe(
+      "It failed: its model isn't available on this account.",
+    );
+    expect(displayTextOf({ text: 'Fix the authentication bug', places: [] })).toBe(
+      'Fix the authentication bug',
+    );
+  });
 });

@@ -329,4 +329,16 @@ describe('traceSegmentsOf', () => {
 
     expect(segment?.delegationIds.has('delegation-x')).toBe(false);
   });
+
+  it('keeps a failed agent out of the failed count while the Lead handles it', () => {
+    const delegations = [
+      aStep({ key: 'a', step: '1', state: 'settled', outcome: 'failed' }),
+      aStep({ key: 'b', step: '2', state: 'running', at: 2_000 }),
+    ];
+    const stateOf = (phase: 'waiting' | 'blocked') =>
+      traceSegmentsOf({ view: aView({ phase, delegations }) })[0]?.model.nodes[0]?.state;
+
+    expect(stateOf('blocked')).toBe('notOk');
+    expect(stateOf('waiting')).not.toBe('notOk');
+  });
 });

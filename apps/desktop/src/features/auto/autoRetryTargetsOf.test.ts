@@ -135,7 +135,7 @@ describe('autoRetryTargetsOf', () => {
 
   it('targets failed, timed out and blocked children with their reason', () => {
     const view = aView({
-      phase: 'waiting',
+      phase: 'stopping',
       delegations: OUTCOMES.map((outcome, slot) => ({
         ...aDelegation({
           key: outcome,
@@ -162,7 +162,7 @@ describe('autoRetryTargetsOf', () => {
 
   it('drops a failed child that predates the merge and keeps one that follows it', () => {
     const view = aView({
-      phase: 'waiting',
+      phase: 'stopping',
       delegations: [
         aDelegation({
           key: 'planner',
@@ -205,7 +205,7 @@ describe('autoRetryTargetsOf', () => {
       outcome: 'failed',
     });
     const view = aView({
-      phase: 'waiting',
+      phase: 'stopping',
       delegations: [
         first,
         {
@@ -221,7 +221,7 @@ describe('autoRetryTargetsOf', () => {
 
   it('skips a child you stopped or declined', () => {
     const view = aView({
-      phase: 'waiting',
+      phase: 'stopping',
       delegations: ['stopped', 'declined'].map((reason, slot) => ({
         ...aDelegation({ key: reason, role: 'reviewer', state: 'settled', outcome: 'stopped' }),
         slot,
@@ -234,7 +234,7 @@ describe('autoRetryTargetsOf', () => {
 
   it('skips a child a later one replaced on the same branch', () => {
     const view = aView({
-      phase: 'waiting',
+      phase: 'stopping',
       delegations: [
         {
           ...aDelegation({ key: 'old', role: 'implementer', state: 'settled', outcome: 'failed' }),
@@ -273,7 +273,7 @@ describe('autoRetryTargetsOf', () => {
     const plainRoot = anAgent({ id: FIXTURE_ROOT });
 
     const targets = autoRetryTargetsOf({
-      views: [aView({ phase: 'waiting' })],
+      views: [aView({ phase: 'stopping' })],
       agents: [plainRoot, LINKED],
       now: LATE,
     });
@@ -285,7 +285,7 @@ describe('autoRetryTargetsOf', () => {
 
   it('routes a parent linked failure to the Auto root', () => {
     const targets = autoRetryTargetsOf({
-      views: [aView({ phase: 'waiting' })],
+      views: [aView({ phase: 'stopping' })],
       agents: [ROOT, LINKED],
       now: LATE,
     });
@@ -295,7 +295,7 @@ describe('autoRetryTargetsOf', () => {
 
   it('adds an approve target named by the plan, its version and its branches when the plan waits on you', () => {
     const view = aView({
-      phase: 'waiting',
+      phase: 'stopping',
       artifacts: [aPlanRow({ title: 'Center pages rollout', revision: 3 })],
       delegations: ['home', 'billing', 'home'].map((page, index) => ({
         ...aDelegation({ key: `${page}-${index}`, role: 'implementer', state: 'accepted' }),
@@ -321,7 +321,7 @@ describe('autoRetryTargetsOf', () => {
 
   it('gives an approve target no plan facts while the plan is being revised', () => {
     const view = aView({
-      phase: 'waiting',
+      phase: 'stopping',
       artifacts: [aPlanRow({ openRevise: 'delegation-reviser' }), aPlanRow({ title: '  ' })],
     });
 
@@ -335,7 +335,7 @@ describe('autoRetryTargetsOf', () => {
 
   it('carries the branch and the reason code of a stuck child', () => {
     const view = aView({
-      phase: 'waiting',
+      phase: 'stopping',
       delegations: [
         {
           ...aDelegation({
@@ -361,7 +361,7 @@ describe('autoRetryTargetsOf', () => {
 
   it('offers no card for a child that returned to Auto, whatever its reason', () => {
     const view = aView({
-      phase: 'waiting',
+      phase: 'stopping',
       delegations: [
         {
           ...aDelegation({ key: 'scout', role: 'scout', state: 'settled', outcome: 'blocked' }),
@@ -391,7 +391,7 @@ describe('autoRetryTargetsOf', () => {
 
   describe('an agent that is gone', () => {
     const waitingPlan = () =>
-      aView({ phase: 'waiting', artifacts: [aPlanRow({ title: 'Center pages rollout' })] });
+      aView({ phase: 'stopping', artifacts: [aPlanRow({ title: 'Center pages rollout' })] });
 
     it('offers no approve card for a tree whose root agent was deleted', () => {
       expect(autoRetryTargetsOf({ views: [waitingPlan()], agents: [], now: FIXTURE_NOW })).toEqual(
@@ -434,7 +434,7 @@ describe('autoRetryTargetsOf', () => {
 
     it('offers no stuck card for a child whose agent is gone, though its delegation failed', () => {
       const view = aView({
-        phase: 'waiting',
+        phase: 'stopping',
         delegations: [
           aDelegation({ key: 'scout', role: 'scout', state: 'settled', outcome: 'failed' }),
         ],
@@ -452,7 +452,7 @@ describe('autoRetryTargetsOf', () => {
 
     it('keeps the card of a child whose agent could not be created, since it never existed', () => {
       const view = aView({
-        phase: 'waiting',
+        phase: 'stopping',
         delegations: [
           {
             ...aDelegation({ key: 'scout', role: 'scout', state: 'settled', outcome: 'failed' }),
@@ -469,7 +469,7 @@ describe('autoRetryTargetsOf', () => {
 
     it('still hides a failed child whose agent existed and was deleted', () => {
       const view = aView({
-        phase: 'waiting',
+        phase: 'stopping',
         delegations: [
           {
             ...aDelegation({ key: 'scout', role: 'scout', state: 'settled', outcome: 'failed' }),

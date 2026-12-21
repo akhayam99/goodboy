@@ -12,6 +12,17 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.64.2
+
+This release makes the Lead follow your provider order and keeps its recovery from failed agents out of your chat.
+
+### Fixed
+
+- Fixed the Lead skipping the first provider in your order while it had room, and trying a model your account cannot use several times in a row. <!-- gb area=agents pr=2912 -->
+- Fixed the Lead's retries and model changes crowding the chat, and Retry still showing on an agent the Lead had already replaced or was handling. <!-- gb area=agents pr=2911 -->
+- Fixed the Lead failing to open an image you attached to a message. <!-- gb area=agents pr=2911 -->
+- Fixed a session staying in Needs you because of review comments on a pull request that was already merged or closed. <!-- gb area=sessions pr=2910 -->
+
 ## Goodboy v0.64.1
 
 This release lets you lend a browser tab to the Lead, so its helpers can read the page you are looking at.

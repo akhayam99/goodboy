@@ -91,10 +91,7 @@ describe('routingWhyOf', () => {
 
     expect(rows.map((candidate) => [candidate.providerLabel, candidate.facts])).toEqual([
       ['Claude', 'Claude is #1 in your order · 62% used · 3 agents in the last hour'],
-      [
-        'Cursor',
-        'Cursor is #2 in your order · about 40% used, estimated · 1 agent in the last hour',
-      ],
+      ['Cursor', 'Cursor is #2 in your order · no usage reading · 1 agent in the last hour'],
       ['Codex', 'Codex is #3 in your order · no usage reading · 0 agents in the last hour'],
       ['Cursor', 'cooling down after a limit'],
     ]);

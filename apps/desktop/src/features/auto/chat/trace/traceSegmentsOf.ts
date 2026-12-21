@@ -2,6 +2,7 @@ import type { AutoDelegation } from '@goodboy/db';
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { autoChildLabelsOf } from '../../autoChildLabelsOf';
 import { isAutoDelegationReplaced } from '../../isAutoDelegationReplaced';
+import { isAutoLeadActiveOf } from '../../isAutoLeadActiveOf';
 import { delegationCardOf } from '../delegationCardOf';
 import { userMessageTimesOf } from '../userMessageTimesOf';
 import { traceNodeOf } from './traceNodeOf';
@@ -82,11 +83,17 @@ const compareNodes = ({ first, second }: CompareParams): number => {
 const nodesOf = ({ view, delegations }: NodesParams): ReadonlyArray<TraceNode> => {
   const labels = autoChildLabelsOf({ delegations: view.delegations });
   const sorted = [...delegations].sort((first, second) => first.createdAt - second.createdAt);
+  const isLeadActive = isAutoLeadActiveOf({ phase: view.tree.phase });
   const nodes: TraceNode[] = [];
   let last = 0;
   for (const delegation of sorted) {
     const step = stepOfChain({ delegation, delegations: view.delegations });
-    const card = delegationCardOf({ delegation, childAgent: null });
+    const card = delegationCardOf({
+      delegation,
+      childAgent: null,
+      isReplaced: isAutoDelegationReplaced({ delegation, delegations: view.delegations }),
+      isLeadActive,
+    });
     const title = labels.get(card.childAgentId) ?? card.task ?? card.roleLabel;
     last = step?.number ?? last;
     nodes.push(traceNodeOf({ delegation, card, step, title, fallbackNumber: last }));

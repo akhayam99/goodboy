@@ -34,7 +34,7 @@ import { resolveChildRouting } from './resolveChildRouting';
 
 const WORKSPACE = aWorkspace({ name: 'Harborline' });
 
-const BY_ORDER: WorkflowRules = { ...DEFAULT_WORKFLOW_RULES, spreadByHeadroom: false };
+const BY_ORDER: WorkflowRules = DEFAULT_WORKFLOW_RULES;
 
 const READER: AutoDelegationRole = 'scout';
 

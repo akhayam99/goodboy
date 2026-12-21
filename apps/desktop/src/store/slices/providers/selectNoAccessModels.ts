@@ -4,8 +4,7 @@ import { selectRefusedModels, type RefusedModelsState } from './selectRefusedMod
 
 type Params = {
   readonly state: RefusedModelsState;
-  readonly nowMs: number;
 };
 
-export const selectNoAccessModels = ({ state, nowMs }: Params): HiddenModels =>
-  withUnavailableModels({ hidden: {}, unavailable: selectRefusedModels({ state, nowMs }) });
+export const selectNoAccessModels = ({ state }: Params): HiddenModels =>
+  withUnavailableModels({ hidden: {}, unavailable: selectRefusedModels({ state }) });

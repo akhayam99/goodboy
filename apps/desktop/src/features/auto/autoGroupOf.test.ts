@@ -205,7 +205,7 @@ describe('autoGroupOf', () => {
       createdAt: FIXTURE_NOW + 1_000,
     };
     const group = autoGroupOf({
-      view: aView({ phase: 'waiting', delegations: [first, other, second] }),
+      view: aView({ phase: 'blocked', delegations: [first, other, second] }),
       agents: [ROOT],
       now: FIXTURE_NOW,
     });
@@ -426,7 +426,7 @@ describe('autoGroupOf', () => {
   describe('a child whose agent is gone', () => {
     const failed = () =>
       aView({
-        phase: 'waiting',
+        phase: 'blocked',
         delegations: [
           aDelegation({ key: 'scout', role: 'scout', state: 'settled', outcome: 'failed' }),
         ],
@@ -465,7 +465,7 @@ describe('autoGroupOf', () => {
     it('stays stuck when its agent could not be created, since there was none to delete', () => {
       const group = autoGroupOf({
         view: aView({
-          phase: 'waiting',
+          phase: 'blocked',
           delegations: [
             {
               ...aDelegation({ key: 'scout', role: 'scout', state: 'settled', outcome: 'failed' }),
@@ -478,7 +478,7 @@ describe('autoGroupOf', () => {
       });
 
       expect(group?.isStuck).toBe(true);
-      expect(group?.word).toBe('Needs you');
+      expect(group?.word).toBe('Failed');
       expect(group?.children[0]?.isGone).toBeUndefined();
     });
 

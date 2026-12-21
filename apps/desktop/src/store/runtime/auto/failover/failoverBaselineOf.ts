@@ -1,4 +1,4 @@
-import type { ProviderFailureClass } from '@goodboy/core/providers';
+import type { FailoverCause } from '@goodboy/core/auto';
 import type { AutoJsonObject } from '@goodboy/db';
 import type { ProviderId } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
@@ -6,7 +6,7 @@ import { isRecord } from '@goodboy/types/helpers';
 type Params = {
   readonly baseline: unknown;
   readonly from: ProviderId;
-  readonly failure: ProviderFailureClass;
+  readonly failure: FailoverCause;
   readonly tail: string;
   readonly isHeld: boolean;
 };

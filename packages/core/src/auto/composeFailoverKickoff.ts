@@ -1,10 +1,11 @@
-import type { ProviderFailureClass } from '../providers/availability/types';
+import type { FailoverCause } from './failover';
 
-const REASON_OF: Readonly<Record<ProviderFailureClass, string>> = {
+const REASON_OF: Readonly<Record<FailoverCause, string>> = {
   authentication: 'its sign-in ended',
   usage_limit: 'it ran out of quota',
   rate_limit: 'it was rate limited',
   unreachable: 'it could not be reached',
+  model_not_available: 'its model is not on this account',
 };
 
 export type FailoverAnswered = Readonly<{
@@ -14,7 +15,7 @@ export type FailoverAnswered = Readonly<{
 }>;
 
 type Params = Readonly<{
-  failure: ProviderFailureClass;
+  failure: FailoverCause;
   brief: string;
   tail: string | null;
   answered?: FailoverAnswered | null;

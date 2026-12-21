@@ -1,6 +1,7 @@
 import type { DelegationCardModel } from './delegationCardOf';
 
-export type AgentRowState = 'running' | 'queued' | 'needsYou' | 'done' | 'failed' | 'stopped';
+export type AgentRowState =
+  'running' | 'queued' | 'needsYou' | 'done' | 'failed' | 'stopped' | 'retried' | 'leadHandling';
 
 type Params = {
   readonly card: DelegationCardModel;
@@ -26,6 +27,10 @@ export const agentRowStateOf = ({ card }: Params): AgentRowState => {
       return 'failed';
     case 'stopped':
       return 'stopped';
+    case 'retried':
+      return 'retried';
+    case 'leadHandling':
+      return 'leadHandling';
     default: {
       const exhaustive: never = card.status.state;
       return exhaustive;

@@ -9,7 +9,6 @@ type InputsParams = {
 const inputsOf = ({ over = {} }: InputsParams = {}): CandidateInputs => ({
   defaultProvider: 'anthropic',
   connected: ['anthropic', 'codex'],
-  rule: 'order',
   room: {
     anthropic: { usedPercent: 85, isEstimated: false },
     codex: { usedPercent: 10, isEstimated: false },
@@ -85,5 +84,13 @@ describe('the weights menu of a Lead turn', () => {
     expect(weightsMenuOf({ inputs: inputsOf() })).toContain(
       'A reviewer and a planner are standard with effort high',
     );
+  });
+
+  it('gives one effort line per job: low for a simple local write, the default for a lookup', () => {
+    const menu = weightsMenuOf({ inputs: inputsOf() });
+
+    expect(menu).toContain('A simple local write is light or standard with effort low');
+    expect(menu).toContain('a diagnosis or a lookup uses the default effort');
+    expect(menu).toContain('A reviewer and a planner are standard with effort high');
   });
 });

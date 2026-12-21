@@ -3,19 +3,13 @@ import { recordField } from './chat/readJson';
 import { delegationClosedOf } from './delegationClosedOf';
 import { delegationReleaseOf } from './delegationReleaseOf';
 import { delegationReplacesOf } from './delegationReplacesOf';
+import { isAutoDelegationDeclined } from './isAutoDelegationDeclined';
 import { isAutoDelegationSuperseded } from './isAutoDelegationSuperseded';
 
 type Params = {
   readonly delegation: AutoDelegation;
   readonly delegations: ReadonlyArray<AutoDelegation>;
 };
-
-type DeclinedParams = {
-  readonly later: AutoDelegation;
-};
-
-const isDeclined = ({ later }: DeclinedParams): boolean =>
-  later.state === 'settled' && later.outcome === 'stopped' && later.reason === 'declined';
 
 const isLegacyReturnSuperseded = ({ delegation, delegations }: Params): boolean =>
   delegation.outcome === 'blocked' &&
@@ -28,7 +22,7 @@ export const isAutoReturnDecided = ({ delegation, delegations }: Params): boolea
   delegations.some(
     (later) =>
       later.id !== delegation.id &&
-      !isDeclined({ later }) &&
+      !isAutoDelegationDeclined({ delegation: later }) &&
       (later.retryOf === delegation.id ||
         delegationReplacesOf({ delegation: later }) === delegation.id),
   ) ||
