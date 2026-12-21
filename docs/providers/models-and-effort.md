@@ -258,8 +258,9 @@ and counts cached tokens.
 4. `selectBlockedModels` (`store/slices/providers/`) adds the live entries to the
    Settings `hidden` list, so candidates, `checkPick` and the turn fallback skip
    them. An explicit pin still runs. An entry is live only for the signed-in
-   account, while the plan it was learned on is still the plan, and for 7 days
-   (`UNAVAILABLE_MODEL_TTL_MS`, `selectRefusedModels`)
+   account and while the plan it was learned on is still the plan
+   (`selectRefusedModels`). It has no timer: an entry ends on a plan change, an
+   account change or an accepted run
 5. An accepted run on the model clears the entry in `finalizeTurnStream`
 
 `classifyProviderError` reads a refusal only from text a CLI printed:

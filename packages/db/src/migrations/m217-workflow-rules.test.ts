@@ -22,16 +22,15 @@ const seedBefore = async () => {
 };
 
 describe('m217 workflow rules', () => {
-  it('turns spreading off for workspaces that existed and starts new ones on By order', async () => {
+  it('gives workspaces that existed their rules and starts new ones with none', async () => {
     const db = await seedBefore();
 
     const existing = await getWorkspaceOverrides(db, HARBORLINE);
     const created = await getWorkspaceOverrides(db, NORTHWIND);
 
-    expect(existing?.workflowRules?.spreadByHeadroom).toBe(false);
+    expect(existing?.workflowRules).not.toBeNull();
     expect(existing?.workflowRules?.autonomy).toBeUndefined();
     expect(created?.workflowRules).toBeNull();
-    expect(DEFAULT_WORKFLOW_RULES.spreadByHeadroom).toBe(false);
   });
 
   it('saves the rules, reads them back, and clears them on restore', async () => {

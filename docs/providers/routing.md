@@ -204,9 +204,8 @@ an `adjustment` word an older build reads, so a stored decision stays a patch.
   fails on another import of `selectHiddenModels`
 
 - `bestCandidate` takes the best valid row, and never a lighter one while a row at
-  the asked rung can run. By order: not near its limit, then the order. By load:
-  room band, then load plus picks made in the same batch, then the order. A pin
-  wins over either. A lighter row is taken only when no other row is valid
+  the asked rung can run. Not at a real reading of 80% or more (an estimate never skips a
+  provider), then the order. A pin wins over it. A lighter row is taken only when no other row is valid
 - `checkPick` keeps a pick, moves it to the best row with its cause, or refuses it
   only when no row is valid. A pick at an effort no row lists is moved. A pick on
   a model the account cannot run moves to the best row of the same provider,

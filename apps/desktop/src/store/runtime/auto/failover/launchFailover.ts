@@ -1,4 +1,4 @@
-import type { AutoDelegationRole } from '@goodboy/core/auto';
+import { MODEL_REFUSAL, type AutoDelegationRole } from '@goodboy/core/auto';
 import { isProviderUsable } from '@goodboy/core/providers';
 import {
   mergeAutoAttemptBaselineStatement,
@@ -16,7 +16,9 @@ import { failoverPickOf } from './failoverPickOf';
 import { signInAskOf } from './signInAskOf';
 
 export type FailoverLaunch =
-  Readonly<{ kind: 'go'; delegation: AutoDelegation }> | Readonly<{ kind: 'wait' }>;
+  | Readonly<{ kind: 'go'; delegation: AutoDelegation }>
+  | Readonly<{ kind: 'wait' }>
+  | Readonly<{ kind: 'refused' }>;
 
 type Params = Readonly<{
   ctx: AgentVerbContext;
@@ -98,6 +100,9 @@ export const launchFailover = async ({
     if (moved !== null) {
       return { kind: 'go', delegation: moved };
     }
+  }
+  if (failover.failure === MODEL_REFUSAL) {
+    return { kind: 'refused' };
   }
   if (
     isProviderUsable({ state: ctx.ports.readProviderAvailability({ provider: failover.from }) })

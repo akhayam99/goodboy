@@ -342,7 +342,7 @@
     "packages/types/src/session-event.ts": 2,
     "packages/types/src/session-view.ts": 1,
     "packages/types/src/settings.ts": 6,
-    "packages/types/src/workflow-rules.ts": 2,
+    "packages/types/src/workflow-rules.ts": 1,
     "packages/types/src/workspace.ts": 8,
     "packages/types/src/worktree.ts": 2,
     "packages/ui/src/components/Band/bandDepth.ts": 1,

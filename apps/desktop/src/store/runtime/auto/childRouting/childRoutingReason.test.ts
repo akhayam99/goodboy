@@ -27,11 +27,9 @@ const candidateOf = ({ over = {} }: CandidateParams = {}): Candidate => ({
 
 type ListParams = {
   readonly rows: ReadonlyArray<Candidate>;
-  readonly rule?: CandidateList['rule'];
 };
 
-const listOf = ({ rows, rule = 'order' }: ListParams): CandidateList => ({
-  rule,
+const listOf = ({ rows }: ListParams): CandidateList => ({
   rows,
   excluded: [],
   isPinned: false,
@@ -133,15 +131,6 @@ describe('the decision line of a child the Lead asked a weight for', () => {
     const line = ruleLineOf({ pick: candidateOf(), ignoredEffort: 'ultra' });
 
     expect(line).toContain('Effort ultra is not an effort level, default of heavy used.');
-  });
-
-  it('says the provider with the most room left when the rule is by load', () => {
-    const pick = candidateOf();
-    const line = childRoutingReason({
-      why: { kind: 'rule', candidate: pick, list: listOf({ rows: [pick], rule: 'load' }) },
-    });
-
-    expect(line).toContain('Most room left.');
   });
 
   it('never writes the words of a pin or of a lighter model', () => {

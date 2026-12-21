@@ -12,7 +12,6 @@ export const candidateInputsOf = ({
   ...rest
 }: Params): CandidateInputs => ({
   defaultProvider: on[0] ?? 'anthropic',
-  rule: 'order',
   policy: [
     ...on.map((id): ProviderPolicyEntry => ({ id, state: 'on' })),
     ...backup.map((id): ProviderPolicyEntry => ({ id, state: 'backup' })),

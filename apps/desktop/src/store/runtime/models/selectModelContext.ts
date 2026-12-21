@@ -71,7 +71,7 @@ export const selectModelContext = ({
         DEFAULT_SESSION_PROVIDER_PREFERENCE.defaultProvider,
       connected: autoRoutableProviders({ providers }),
       atLimit: providersAtLimit({ limits: state.providerLimits ?? {}, nowMs }),
-      hidden: selectBlockedModels({ state, nowMs }),
+      hidden: selectBlockedModels({ state }),
       cliVersions,
       learned: state.cliRequirements ?? [],
     },

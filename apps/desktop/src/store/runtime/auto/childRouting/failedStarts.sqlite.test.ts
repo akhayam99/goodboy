@@ -41,7 +41,6 @@ const candidatePick = (request: RoutingRequest): RoutingOutcome => {
     list: buildCandidates({
       inputs: {
         defaultProvider: 'cursor',
-        rule: 'order',
         policy: [
           { id: 'cursor', state: 'on' },
           { id: 'anthropic', state: 'on' },
@@ -249,5 +248,24 @@ describe('a helper that did not start', () => {
     expect(world.state.ports.childTurns).toHaveLength(turnsBefore);
     expect(planner?.outcome).toBe('blocked');
     expect(planner?.reason).toBe('no_provider: No provider fits this step.');
+  });
+
+  it('strikes a provider whose model the account refused when the Lead retries the role', async () => {
+    const world = await makeRuntimeWorld();
+    await userSays({ world, id: 'outbox-user-1', text: 'plan the ledger export' });
+    world.state.ports.setRouting(CURSOR_PICK);
+    await autoDelegates({ world, spec: { children: [PLANNER] } });
+    await autoTurnEnds({ world });
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: 'Could not run.',
+      overrides: { exit: 'error', failure: 'model_not_available' },
+    });
+
+    const { requests, retried } = await retryFirst({ world });
+
+    expect(requests[0]?.failedStarts).toEqual(['cursor']);
+    expect(retried?.routing['provider']).not.toBe('cursor');
   });
 });

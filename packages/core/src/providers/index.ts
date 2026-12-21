@@ -238,7 +238,6 @@ export type {
   CandidatePick,
   CandidateRoom,
   CandidateScope,
-  ProviderRule,
 } from './candidates/types';
 
 export {

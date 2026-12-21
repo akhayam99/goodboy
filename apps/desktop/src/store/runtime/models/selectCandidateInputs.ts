@@ -1,4 +1,5 @@
 import {
+  limitsChipOf,
   mergeLayers,
   providersProvenOpen,
   providerLoad,
@@ -8,16 +9,10 @@ import {
   type CandidateRoom,
 } from '@goodboy/core/providers';
 import type { ProviderAgentTurns } from '@goodboy/db';
-import {
-  DEFAULT_WORKFLOW_RULES,
-  type ProviderId,
-  type SessionId,
-  type WorkspaceId,
-} from '@goodboy/types';
+import type { ProviderId, ProviderLimits, SessionId, WorkspaceId } from '@goodboy/types';
 import { workflowAvailabilitySnapshot } from '../../../features/workflows/workflowAvailabilitySnapshot';
 import type { AppStore } from '../../store';
 import { selectNoAccessModels } from '../../slices/providers/selectNoAccessModels';
-import { workspaceRulesFor } from '../../slices/workflows/runLimit/workspaceRulesFor';
 import { atLimitAfterRuns } from './atLimitAfterRuns';
 import { runningAgentsOf } from './runningAgentsOf';
 import { selectModelContext, type ModelState } from './selectModelContext';
@@ -33,6 +28,25 @@ export type CandidateState = ModelState &
     | 'sessionPhaseRuns'
     | 'runRouting'
   >;
+
+type ReadingParams = {
+  readonly providerId: ProviderId;
+  readonly limits: ProviderLimits | undefined;
+  readonly isProven: boolean;
+  readonly nowMs: number;
+};
+
+const readingKept = ({
+  providerId,
+  limits,
+  isProven,
+  nowMs,
+}: ReadingParams): ProviderLimits | undefined => {
+  if (!isProven || limits === undefined) {
+    return limits;
+  }
+  return limitsChipOf({ providerId, limits, nowMs }).state === 'out' ? undefined : limits;
+};
 
 type Params = {
   readonly state: CandidateState;
@@ -79,7 +93,12 @@ export const selectCandidateInputs = ({
       providerId,
       providerRoom({
         providerId,
-        limits: proven.includes(providerId) ? undefined : state.providerLimits?.[providerId],
+        limits: readingKept({
+          providerId,
+          limits: state.providerLimits?.[providerId],
+          isProven: proven.includes(providerId),
+          nowMs,
+        }),
         cleanTurns: turns
           .filter((turn) => turn.provider === providerId)
           .reduce((sum, turn) => sum + turn.cleanTurns, 0),
@@ -90,12 +109,8 @@ export const selectCandidateInputs = ({
     ]),
   );
   const unavailable = unavailableProvidersOf({ availability: state.providerAvailability });
-  const rules =
-    scope.workspaceId === null
-      ? DEFAULT_WORKFLOW_RULES
-      : workspaceRulesFor({ state, workspaceId: scope.workspaceId });
   const { context } = scope;
-  const noAccess = selectNoAccessModels({ state, nowMs });
+  const noAccess = selectNoAccessModels({ state });
   const modelWeights =
     scope.workspaceId === null
       ? null
@@ -112,7 +127,6 @@ export const selectCandidateInputs = ({
     ...(context.learned != null && { learned: context.learned }),
     ...(modelWeights != null && { modelWeights }),
     ...(merged.providerPool !== null && { policy: merged.providerPool }),
-    rule: rules.spreadByHeadroom ? 'load' : 'order',
     coolingDown: availability.coolingDownProviders,
     budgetBlocked: availability.budgetBlockedProviders,
     breakerOpen: providers
