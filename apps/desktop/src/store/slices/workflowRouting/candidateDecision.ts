@@ -6,7 +6,7 @@ import {
   type CandidateList,
 } from '@goodboy/core/providers';
 import { cappedRoutingReason } from '@goodboy/core/orchestrator';
-import type { ProviderId, WorkflowRoutingDecision, WorkflowRoutingProposal } from '@goodboy/types';
+import type { WorkflowRoutingDecision, WorkflowRoutingProposal } from '@goodboy/types';
 import { movedDecision } from './movedDecision';
 import { stepRoutingReason } from './stepRoutingReason';
 
@@ -45,13 +45,12 @@ const readyOf = ({
 type Params = {
   readonly list: CandidateList;
   readonly proposal: WorkflowRoutingProposal | null;
-  readonly batch?: ReadonlyArray<ProviderId>;
 };
 
-export const candidateDecision = ({ list, proposal, batch = [] }: Params): CandidateDecision => {
+export const candidateDecision = ({ list, proposal }: Params): CandidateDecision => {
   const ruleSource = list.isPinned ? 'role_default' : 'kind_default';
   if (proposal === null) {
-    const best = bestCandidate({ list, batch });
+    const best = bestCandidate({ list });
     if (best === null) {
       return { kind: 'none' };
     }
@@ -63,7 +62,7 @@ export const candidateDecision = ({ list, proposal, batch = [] }: Params): Candi
       adjustment: 'none',
     });
   }
-  const checked = checkPick({ list, pick: { ...proposal.pick, effort: null }, batch });
+  const checked = checkPick({ list, pick: { ...proposal.pick, effort: null } });
   if (checked.kind === 'refused') {
     return { kind: 'none' };
   }

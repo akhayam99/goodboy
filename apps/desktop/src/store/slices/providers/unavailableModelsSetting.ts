@@ -5,8 +5,6 @@ import { parseJsonOrNull } from '../../../shared/utils/parseJsonOrNull';
 
 export const SETTING_UNAVAILABLE_MODELS = 'provider.unavailableModels';
 
-export const UNAVAILABLE_MODEL_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-
 export type UnavailableModelSource = 'refused' | 'unlisted';
 
 export type UnavailableModelKey = Readonly<{

@@ -13,8 +13,6 @@ import type { HiddenModels } from '../modelVisibility';
 import type { CandidateCause } from './candidateCauses';
 import type { ModelFamily } from './modelFamily';
 
-export type ProviderRule = 'order' | 'load';
-
 export type CandidateScope = 'helper' | 'step';
 
 export type CandidateRoom = Readonly<{
@@ -24,7 +22,6 @@ export type CandidateRoom = Readonly<{
 
 export type CandidateInputs = AutoContext &
   Readonly<{
-    rule: ProviderRule;
     coolingDown?: ReadonlyArray<ProviderId>;
     budgetBlocked?: ReadonlyArray<ProviderId>;
     breakerOpen?: ReadonlyArray<ProviderId>;
@@ -69,7 +66,6 @@ export type CandidateExclusion = Readonly<{
 }>;
 
 export type CandidateList = Readonly<{
-  rule: ProviderRule;
   rows: ReadonlyArray<Candidate>;
   excluded: ReadonlyArray<CandidateExclusion>;
   isPinned: boolean;

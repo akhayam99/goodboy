@@ -71,7 +71,6 @@ describe('checkPick', () => {
 
   it('moves a pick that is not listed up, not down, when only a lighter row has room', () => {
     const inputs = candidateInputsOf({
-      rule: 'load',
       room: {
         anthropic: { usedPercent: 41, isEstimated: false },
         codex: { usedPercent: 9, isEstimated: false },
@@ -147,23 +146,6 @@ describe('checkPick', () => {
       pick: { provider: 'cursor', model: 'sonnet-5.5' },
     });
     expect(checked).toEqual({ kind: 'refused', cause: 'cooldown' });
-  });
-
-  it('spreads a batch by load when it moves a pick', () => {
-    const inputs = candidateInputsOf({
-      rule: 'load',
-      coolingDown: ['cursor'],
-      room: {
-        anthropic: { usedPercent: 20, isEstimated: false },
-        codex: { usedPercent: 20, isEstimated: false },
-      },
-    });
-    const checked = checkPick({
-      list: buildCandidates({ inputs, need: IMPLEMENTER }),
-      pick: { provider: 'cursor', model: 'sonnet-5.5' },
-      batch: ['anthropic'],
-    });
-    expect(checked).toMatchObject({ kind: 'moved', candidate: { provider: 'codex' } });
   });
 });
 

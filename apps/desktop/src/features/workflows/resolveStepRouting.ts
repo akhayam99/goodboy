@@ -80,7 +80,7 @@ const weightedStepRouting = ({ step, role, auto }: WeightedParams): StepRouting 
     overrides: auto.modelWeights ?? null,
   });
   const resolution = resolveWeight({
-    inputs: { ...auto, rule: 'order' },
+    inputs: auto,
     need: { role, scope: 'step' },
     weight,
     effort: step.effort != null && isEffortLevel(step.effort) ? step.effort : null,

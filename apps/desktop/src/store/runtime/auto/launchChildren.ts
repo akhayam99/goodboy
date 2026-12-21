@@ -5,6 +5,7 @@ import {
   isAutoProviderResuming,
   isAutoWriterRole,
   launchGuardBriefOf,
+  MODEL_REFUSAL,
   NO_CLOSING_REASON,
   storedLaunchGuardOf,
   type AutoDelegationRole,
@@ -395,6 +396,16 @@ const launchOne = async ({
       ? ({ kind: 'go', delegation } as const)
       : await launchFailover({ ctx, tree, delegation, attempt, failover, role });
   if (launch.kind === 'wait') {
+    return;
+  }
+  if (launch.kind === 'refused') {
+    await failAttempt({
+      ctx,
+      delegation,
+      attempt,
+      generation: tree.generation,
+      reason: MODEL_REFUSAL,
+    });
     return;
   }
   await runAttempt({

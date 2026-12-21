@@ -1,15 +1,17 @@
-import { failoverClassOf, failoverVerdictOf } from '@goodboy/core/auto';
+import { failoverCauseOf, failoverVerdictOf, MODEL_REFUSAL } from '@goodboy/core/auto';
 import {
+  getAutoTree,
   listAutoAttemptsOfDelegation,
   readAgentPickRecord,
   type AutoAttempt,
   type AutoDelegation,
 } from '@goodboy/db';
 import { brandId, PROVIDER_IDS, type AutoAttemptId } from '@goodboy/types';
-import { attemptEnvelope } from '../attemptEnvelope';
+import { attemptEnvelope, delegationRoleOf } from '../attemptEnvelope';
 import type { ChildTurnEnded } from '../ports';
 import type { AgentVerbContext } from '../verbContext';
 import { failoverBaselineOf } from './failoverBaselineOf';
+import { failoverPickOf } from './failoverPickOf';
 import { FAILOVER_END_REASON, startFailover } from './startFailover';
 import { movesOf } from './movesOf';
 
@@ -43,7 +45,9 @@ export const tryFailover = async ({
   attempt,
   tail,
 }: TryFailoverParams): Promise<boolean> => {
-  const failure = failoverClassOf({ failure: ended.providerFailure });
+  const failure = failoverCauseOf({
+    failure: ended.failure === MODEL_REFUSAL ? MODEL_REFUSAL : ended.providerFailure,
+  });
   const provider = PROVIDER_IDS.find((candidate) => candidate === delegation.routing['provider']);
   if (
     failure === null ||
@@ -53,7 +57,9 @@ export const tryFailover = async ({
   ) {
     return false;
   }
-  ctx.ports.reportProviderFailure({ provider, failure });
+  if (failure !== MODEL_REFUSAL) {
+    ctx.ports.reportProviderFailure({ provider, failure });
+  }
   const attempts = await listAutoAttemptsOfDelegation({ db: ctx.db, delegationId: delegation.id });
   if (
     attempts.filter((earlier) => earlier.endReason === FAILOVER_END_REASON).length >=
@@ -64,7 +70,27 @@ export const tryFailover = async ({
   const verdict = failoverVerdictOf({
     isLocked: await isLockedOf({ ctx, delegation }),
     moves: movesOf({ routing: delegation.routing }),
+    cause: failure,
   });
+  if (failure === MODEL_REFUSAL) {
+    if (verdict === 'hold') {
+      return false;
+    }
+    const tree = await getAutoTree({ db: ctx.db, treeId: ended.treeId });
+    const pick =
+      tree === null
+        ? null
+        : await failoverPickOf({
+            ctx,
+            tree,
+            delegation,
+            from: provider,
+            role: delegationRoleOf({ delegation }),
+          });
+    if (pick === null) {
+      return false;
+    }
+  }
   return startFailover({
     db: ctx.db,
     ownerId: ctx.scheduler.ownerId,

@@ -67,7 +67,7 @@ describe('formatCandidatesBlock', () => {
     expect(text).not.toBeNull();
     expect(text?.length).toBeLessThanOrEqual(CANDIDATES_BLOCK_BUDGET);
     expect(text).toContain('1. anthropic, 62% used, 3 agents in the last hour: ');
-    expect(text).toContain('2. cursor, about 40% used, estimated, 1 agent in the last hour: ');
+    expect(text).toContain('2. cursor, no usage reading, 1 agent in the last hour: ');
     expect(text).toContain('3. codex, 18% used, 2 agents in the last hour: ');
     expect(text).toContain('This run has $3.40 of budget left.');
   });
@@ -155,9 +155,6 @@ describe('formatCandidatesBlock', () => {
   it('names the rule in plain words', () => {
     expect(block({ inputs: candidateInputsOf({}) })).toContain(
       'Provider priority: by order. Your provider order wins when several fit',
-    );
-    expect(block({ inputs: candidateInputsOf({ rule: 'load' }) })).toContain(
-      'Provider priority: by load. The provider with the most room left wins',
     );
   });
 

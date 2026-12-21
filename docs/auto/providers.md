@@ -65,16 +65,19 @@ did not start in this tree.
 - A reviewer is routed against the family of the writer of the revision it reads
   (`writerFamilyOf`: that delegation's stored pick, else the owner's); with no
   writer artifact there is no family guard.
-- With **Provider priority** on **By load**, `resolveChildRouting` passes the
-  headroom (`readHeadroom`), so a Claude past 80% of a limit goes behind Codex.
-  Only Claude and Codex report limits.
+- The pick is always by order: `bestCandidate` skips a provider only at a real
+  reading of 80% or more, never on an estimate. `selectCandidateInputs` keeps the
+  limits reading for room and drops it only when it says reached and the provider
+  ran clean since (`providersProvenOpen`). Only Claude and Codex report limits. A
+  row with no reading is written "no usage reading", never as a percent
 - When nothing passes, `childRoutingRefusal` names each connected provider with
   its reason (usage limit until a time, budget reached, no visible model, reading
   roles only) and points to Workspace, Models.
 
 ### A start that failed
 
-An attempt that ended `kickoff_failed` is the trace the next pick reads.
+An attempt that ended `kickoff_failed` or `model_not_available` is the trace the
+next pick reads, and so is a move off a provider for `model_not_available`.
 `failedStartsOf` lists those providers for the role in the current generation,
 and `resolveDelegateChild` and `recheckQueuedRouting` pass them as
 `failedStarts`, so the next helper of that role starts elsewhere (cause
@@ -118,6 +121,13 @@ person and no wake of the Lead (`failover/tryFailover.ts`, `launchFailover.ts`).
   the same weight can take it, still within the 2 moves, or when the original
   provider turns usable (the probe at its reset time, or the person's sign-in). A
   locked route or a reached cap waits for the original provider only
+- `model_not_available` moves once (`MAX_MODEL_REFUSAL_MOVES`), to the next provider
+  in the user's order, with the same quiet line ("its model isn't on this account").
+  `tryFailover` checks that a pick exists before it starts the attempt, and does not
+  call `reportProviderFailure`: the provider is healthy, the model is not allowed.
+  A second refusal, a pinned route or no other provider ends the delegation
+  `failed` with the reason `model_not_available`, and a held move for this cause
+  never restarts on the same provider
 - The provider is marked at once (`reportProviderFailure`), so the next pick
   skips it and the move happens immediately. A pick runs one fresh availability
   check first only when the state is older than 5 minutes

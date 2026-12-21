@@ -26,7 +26,6 @@ export const canonicalWorkflowRules = ({ rules }: RulesParams): string =>
   JSON.stringify({
     spendLimitUsd: rules.spendLimitUsd,
     spendLimitMode: rules.spendLimitMode,
-    spreadByHeadroom: rules.spreadByHeadroom,
     standingGuidance: rules.standingGuidance,
     guidanceRoles: rules.guidanceRoles,
     ...(rules.canOrchestratorPickModel === true && { canOrchestratorPickModel: true }),

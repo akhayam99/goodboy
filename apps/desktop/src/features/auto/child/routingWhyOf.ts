@@ -103,11 +103,10 @@ type RowParams = {
 const roomText = ({ row }: RowParams): string => {
   const room = recordField({ source: row, key: 'room' });
   const used = numberField({ source: room, key: 'usedPercent' });
-  if (room === null || used === null) {
+  if (room === null || used === null || room['isEstimated'] === true) {
     return 'no usage reading';
   }
-  const rounded = Math.round(used);
-  return room['isEstimated'] === true ? `about ${rounded}% used, estimated` : `${rounded}% used`;
+  return `${Math.round(used)}% used`;
 };
 
 type UsableParams = {

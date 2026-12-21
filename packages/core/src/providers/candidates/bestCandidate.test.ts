@@ -11,11 +11,10 @@ const SCOUT: CandidateNeed = { role: 'scout', size: 'large', scope: 'helper' };
 type BestParams = {
   readonly inputs: CandidateInputs;
   readonly need?: CandidateNeed;
-  readonly batch?: CandidateInputs['coolingDown'];
 };
 
-const best = ({ inputs, need = SCOUT, batch = [] }: BestParams): Candidate | null =>
-  bestCandidate({ list: buildCandidates({ inputs, need }), batch });
+const best = ({ inputs, need = SCOUT }: BestParams): Candidate | null =>
+  bestCandidate({ list: buildCandidates({ inputs, need }) });
 
 describe('bestCandidate', () => {
   it('by order, gives the first provider the work while it has room', () => {
@@ -37,56 +36,42 @@ describe('bestCandidate', () => {
     expect(pick?.provider).toBe('cursor');
   });
 
-  it('by load, takes the provider with the most room left', () => {
+  it('keeps the order when the first provider reads 6% and the second 0%', () => {
     const pick = best({
       inputs: candidateInputsOf({
-        rule: 'load',
         room: {
-          anthropic: { usedPercent: 62, isEstimated: false },
-          cursor: { usedPercent: 55, isEstimated: true },
-          codex: { usedPercent: 18, isEstimated: false },
+          anthropic: { usedPercent: 6, isEstimated: false },
+          codex: { usedPercent: 0, isEstimated: false },
+        },
+        load: { anthropic: 3, codex: 0 },
+      }),
+    });
+    expect(pick?.provider).toBe('anthropic');
+  });
+
+  it('never skips a provider on an estimate, only on a real reading', () => {
+    const pick = best({
+      inputs: candidateInputsOf({
+        room: {
+          anthropic: { usedPercent: 92, isEstimated: true },
+          codex: { usedPercent: 10, isEstimated: false },
+        },
+      }),
+    });
+    expect(pick?.provider).toBe('anthropic');
+  });
+
+  it('skips a provider at a real 80% and keeps the order among the rest', () => {
+    const pick = best({
+      inputs: candidateInputsOf({
+        room: {
+          anthropic: { usedPercent: 80, isEstimated: false },
+          cursor: { usedPercent: 99, isEstimated: false },
+          codex: { usedPercent: 40, isEstimated: false },
         },
       }),
     });
     expect(pick?.provider).toBe('codex');
-  });
-
-  it('by load, breaks a room tie on the agents started recently, then the order', () => {
-    const inputs = candidateInputsOf({
-      rule: 'load',
-      room: {
-        anthropic: { usedPercent: 20, isEstimated: false },
-        cursor: { usedPercent: 20, isEstimated: true },
-        codex: { usedPercent: 20, isEstimated: false },
-      },
-      load: { anthropic: 3, cursor: 1, codex: 1 },
-    });
-    expect(best({ inputs })?.provider).toBe('cursor');
-  });
-
-  it('by load, counts the picks already made in the same batch', () => {
-    const inputs = candidateInputsOf({
-      rule: 'load',
-      room: {
-        anthropic: { usedPercent: 20, isEstimated: false },
-        cursor: { usedPercent: 20, isEstimated: true },
-        codex: { usedPercent: 20, isEstimated: false },
-      },
-    });
-    expect(best({ inputs })?.provider).toBe('anthropic');
-    expect(best({ inputs, batch: ['anthropic'] })?.provider).toBe('cursor');
-    expect(best({ inputs, batch: ['anthropic', 'cursor'] })?.provider).toBe('codex');
-  });
-
-  it('treats a provider with no reading as half used, never as empty', () => {
-    const pick = best({
-      inputs: candidateInputsOf({
-        on: ['cursor', 'anthropic'],
-        rule: 'load',
-        room: { anthropic: { usedPercent: 30, isEstimated: false } },
-      }),
-    });
-    expect(pick?.provider).toBe('anthropic');
   });
 
   it('takes a writer on the first provider in the order, whichever it is', () => {
@@ -97,10 +82,9 @@ describe('bestCandidate', () => {
     expect(pick?.provider).toBe('cursor');
   });
 
-  it('takes the first pinned model that can run, whatever the rule', () => {
+  it('takes the first pinned model that can run', () => {
     const pick = best({
       inputs: candidateInputsOf({
-        rule: 'load',
         coolingDown: ['codex'],
         room: { anthropic: { usedPercent: 90, isEstimated: false } },
         rolePins: {
@@ -122,7 +106,6 @@ describe('bestCandidate', () => {
 
   it('never moves to a lighter row while a row at the asked rung can run', () => {
     const inputs = candidateInputsOf({
-      rule: 'load',
       room: {
         anthropic: { usedPercent: 41, isEstimated: false },
         codex: { usedPercent: 9, isEstimated: false },

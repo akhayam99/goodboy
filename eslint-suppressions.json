@@ -11760,7 +11760,7 @@
   },
   "packages/types/src/workflow-rules.ts": {
     "@typescript-eslint/naming-convention": {
-      "count": 2
+      "count": 1
     }
   },
   "packages/types/src/workspace.ts": {

@@ -29,7 +29,6 @@ type Params = {
   readonly need: Omit<CandidateNeed, 'weight' | 'size'>;
   readonly weight: WeightClass;
   readonly effort?: EffortLevel | null;
-  readonly batch?: ReadonlyArray<ProviderId>;
 };
 
 export const resolveWeight = ({
@@ -37,11 +36,10 @@ export const resolveWeight = ({
   need,
   weight,
   effort = null,
-  batch = [],
 }: Params): WeightResolution => {
   const weighted: CandidateNeed = { ...need, size: null, weight, effort };
   const list = buildCandidates({ inputs, need: weighted });
-  const candidate = bestCandidate({ list, batch });
+  const candidate = bestCandidate({ list });
   if (candidate === null) {
     return {
       kind: 'refused',
