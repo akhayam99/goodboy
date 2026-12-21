@@ -303,5 +303,64 @@
       "tone": "danger",
       "reasons": ["push-failed"]
     }
+  ],
+  "liveThreads": [
+    {
+      "name": "a thread on an open request of an attached branch stays live",
+      "mounts": [{ "isAttached": true, "request": { "state": "open", "prNumber": 7 } }],
+      "thread": { "prNumber": 7, "originKind": "review_comment" },
+      "isLive": true
+    },
+    {
+      "name": "a thread on a merged request is dropped",
+      "mounts": [{ "isAttached": true, "request": { "state": "merged", "prNumber": 7 } }],
+      "thread": { "prNumber": 7, "originKind": "review_comment" },
+      "isLive": false
+    },
+    {
+      "name": "a thread on a closed request is dropped",
+      "mounts": [{ "isAttached": true, "request": { "state": "closed", "prNumber": 7 } }],
+      "thread": { "prNumber": 7, "originKind": "review_comment" },
+      "isLive": false
+    },
+    {
+      "name": "a thread on an open request of a detached branch is dropped",
+      "mounts": [{ "isAttached": false, "request": { "state": "open", "prNumber": 7 } }],
+      "thread": { "prNumber": 7, "originKind": "review_comment" },
+      "isLive": false
+    },
+    {
+      "name": "a thread on a request no known branch holds stays live",
+      "mounts": [{ "isAttached": true, "request": { "state": "open", "prNumber": 9 } }],
+      "thread": { "prNumber": 7, "originKind": "review_comment" },
+      "isLive": true
+    },
+    {
+      "name": "a thread stays live while its branch has no request data",
+      "mounts": [{ "isAttached": true, "request": null }],
+      "thread": { "prNumber": 7, "originKind": "review_comment" },
+      "isLive": true
+    },
+    {
+      "name": "a thread with no request number stays live",
+      "mounts": [{ "isAttached": false, "request": { "state": "merged", "prNumber": 7 } }],
+      "thread": { "prNumber": null, "originKind": "review_comment" },
+      "isLive": true
+    },
+    {
+      "name": "a note stays live whatever its request did",
+      "mounts": [{ "isAttached": false, "request": { "state": "closed", "prNumber": 7 } }],
+      "thread": { "prNumber": 7, "originKind": "diff_comment" },
+      "isLive": true
+    },
+    {
+      "name": "a second attached branch with the open request keeps the thread live",
+      "mounts": [
+        { "isAttached": true, "request": { "state": "merged", "prNumber": 3 } },
+        { "isAttached": true, "request": { "state": "open", "prNumber": 7 } }
+      ],
+      "thread": { "prNumber": 7, "originKind": "review_comment" },
+      "isLive": true
+    }
   ]
 }
