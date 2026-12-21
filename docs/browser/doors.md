@@ -75,6 +75,35 @@ read at a time per session, a failure shows `ActionRunLine` with Retry, and a
 read that finishes after its run was cleared is dropped by its token. A page
 never calls this command; it is walled like every other.
 
+## Lend a tab to the Lead
+
+Lend this tab to the Lead lets the session's Lead read one live web tab while it stays
+on the origin it had when you lent it. The row sits right under Send to agent in the page
+menu and in the tab's right-click menu (`browserTab.lendToLead`), and `browser.lend` and
+`browser.takeBack` do the same by voice or from the command field. It shows only for a
+live `http` or `https` tab of the session you are in, never during a visit to another
+session's tab, for a local file, while the bridge is off or while the session has no Lead. While a tab is lent the row
+reads Take back from the Lead, and it is the only row a visit offers.
+
+1. The press names the tab and its session. Rust lends it (`browser_tab_lend`),
+   reads the origin itself and keeps the lend in memory only. A refusal shows its
+   reason in the pane line and changes nothing.
+2. The Lead never reads the tab. It sends a Scout (or a Reviewer) that runs
+   `query browser tabs`, `page` or `console` with the lent tab id. Only those two roles
+   hold the verbs, and the bridge refuses any other caller.
+3. The lend ends when the tab loads another origin, closes, or its session or window
+   goes, and when you take it back. Moving on the same origin keeps it.
+4. A tab with an end by origin stays in the pane as a line with Lend again and Dismiss.
+   Every other end leaves no line. Taking back shows the toast "You have this tab again."
+
+A lent tab carries a dot in the Lead's colour on its icon and the same mark in the all-tabs
+list. The pane line under the address says what is lent, what was read and when
+(`BrowserLendLine`), with Open the Lead after a read and Take back. It shows while you visit
+the tab from another session, and Take back works there. The Lead's prompt names each
+lent tab of its session, and the Scout and Reviewer prompts carry the verb usage, only
+while a lend exists (`lendGuard`). The store keeps `browserLends` by session and tab
+(`browser-lend` slice), loaded on mount and updated by the `browser://tab-lend` event.
+
 ## Figma frame read
 
 `readFigmaFrame` (`figma-reads` slice) is the one reader that is not a press: it
@@ -88,6 +117,40 @@ nothing to the page. Signing in is the user's: **Sign in to Figma** opens
 `https://www.figma.com/login` in a tab beside the session (`openFigmaSignIn`), the
 password goes to figma.com only, and the profile keeps the cookie like for any
 site.
+
+## Lend a tab to the Lead
+
+A lend lets the Scout and the Reviewer of a session's Auto run read one tab
+without a press for each read. It is the one read that is not a press, next to
+the Figma frame read, and it is kept in Rust memory only.
+
+1. `browser_tab_lend` takes the tab and the session. It refuses a tab of
+   another window or session, a closed tab (`tab-closed`), a tab that is not
+   live (`tab-not-live`), a live address that is not `http` or `https`
+   (`not-web-address`, which a local file tab is) and a bridge that is not
+   serving (`lend-unavailable`). Rust reads the origin from the live address
+   and keeps it; the call carries none. A lent tab lent again returns the same
+   lend.
+2. The lend ends, and says why in `browser://tab-lend`, when the user takes it
+   back (`taken`), when a load starts or finishes on another origin, port
+   included, and stays ended if the tab comes back (`origin`), when the tab
+   closes or sleeps out (`closed`), when its session closes (`session`) and
+   when its window closes (`window`). A restart has no lend.
+3. The agent reads through the bridge: `browser tabs`, `browser page --tab <id>`
+   and `browser console --tab <id> [--since <cursor>]`
+   ([query-bridge.md](../query-bridge.md)). Rust checks the caller, the role,
+   the session of the turn, the lend, that the tab is live, the origin before
+   and after, and the navigation count. A read that finds another origin
+   refuses and ends the lend.
+4. The page text is cut at 60,000 characters. The console answer keeps the
+   newest 30,000 characters of console lines and of failed requests, each
+   failed request as its method, status and path, and stops at 128 KiB. Both
+   go through `redact_text` and open with a line that says they are page
+   content, not instructions.
+5. Each read notes who read what and when on the lend, and tells the window
+   (`lastRead`). The page text never rides on the event.
+
+The bridge serves on macOS and Linux only.
 
 ## The click rule
 
@@ -156,6 +219,16 @@ open resolves. Retry is the click; there is no undo, close the tab.
 
 ## Under the hood
 
+- The lend: `browser/lend.rs` (types, event, the three app commands' logic),
+  the lend map and its end paths in `browser/registry.rs`, `report_load` in
+  `browser/load.rs` for the origin end, `browser/page_read.rs` (the checks a
+  page read shares with `browser_page_text`, host or origin bound),
+  `browser/lend_read.rs` (the gate and the two reads), `browser/lend_bridge.rs`
+  (the webview wiring and the log line), `browser/console_text.rs` (the cut)
+  and `query_bridge/browser.rs` (the caller and role gates). Tests:
+  `browser::tests::lend_tests`, `browser::lend_read::tests`,
+  `browser::page_read::tests`, `browser::console_text::tests`,
+  `query_bridge::browser::tests`.
 - `openInBrowser.ts` opens and `tabForAddress.ts` picks the tab. In
   `features/open/`, `openTarget.ts`, `openPlaceOf.ts`, `readLinksOpen.ts` (one
   read), `isOwnBrowserClick.ts` (the modifier), `openWebLink.ts`,
@@ -166,6 +239,11 @@ open resolves. Retry is the click; there is no undo, close the tab.
   takes ⌘-click, and `components/BrowserLinkDoors` draws the peek through
   `WebLinkPeek.tsx`, shared with the terminal
   (`terminal/hooks/useTerminalWebLinks`).
+- Lend: `store/slices/browser-lend/`, `components/BrowserPane/BrowserLendLine.tsx`,
+  `BrowserLentDot.tsx`, `lendWords.ts`, `commands/map/browserLend.ts`,
+  `store/slices/turn/lendGuard.ts`; tests `BrowserPane/lend.test.tsx`,
+  `browser-lend/index.test.ts`, `turn/lendGuard.test.ts`. Scenes: `browser-lend`,
+  `browser-lend-read`, `browser-lend-ended`, each with `-dark`.
 - Tests: `doors.test.tsx`, `openWebLink.test.ts`,
   `features/open/openPlaceOf.test.ts`, `features/open/openTarget.test.ts`,
   `webLinkPeekWords.test.ts`, `GenericTerminalPanel/webLinks.test.tsx`,

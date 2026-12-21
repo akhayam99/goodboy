@@ -1,4 +1,4 @@
-import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
+import { brandId, type AgentId, type ProjectId, type SessionId } from '@goodboy/types';
 import {
   browserToolsDockPref,
   type BrowserToolsSide,
@@ -46,7 +46,10 @@ export type BrowserPaneSceneState =
   | 'pick'
   | 'errors'
   | 'site-data'
-  | 'workspace';
+  | 'workspace'
+  | 'lend'
+  | 'lend-read'
+  | 'lend-ended';
 
 const PICK_READ: BrowserPickRead = {
   doc: 'mockload',
@@ -88,6 +91,29 @@ const CONSOLE_STATES: ReadonlyArray<BrowserPaneSceneState> = [
   'network-detail',
   'errors',
 ];
+
+const LEND_ORIGIN = 'http://localhost:5173';
+const LEND_LIVE_ID = 'mock-live-mock-browser-checkout';
+const LEND_READ_AT = new Date(2026, 11, 19, 14, 32).getTime();
+
+type LendsParams = {
+  readonly state: BrowserPaneSceneState;
+};
+
+const lendsOf = ({ state }: LendsParams) => {
+  if (state !== 'lend' && state !== 'lend-read') {
+    return [];
+  }
+  return [
+    {
+      tabId: LEND_LIVE_ID,
+      sessionId: SESSION_ID,
+      origin: LEND_ORIGIN,
+      lentAt: 1,
+      lastRead: state === 'lend-read' ? { at: LEND_READ_AT, what: 'page', role: 'scout' } : null,
+    },
+  ];
+};
 
 const NETWORK_STATES: ReadonlyArray<BrowserPaneSceneState> = ['network', 'network-detail'];
 
@@ -462,6 +488,7 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
   const projectId = pinProjectOf({ state: useAppStore.getState(), sessionId: SESSION_ID });
   const isPasskey = state === 'passkey';
   const isSavedCopy = state === 'saved-copy';
+  const isSignInPage = isPasskey || state === 'lend-ended';
   const workspaceId = useAppStore.getState().currentWorkspaceId;
   const owner =
     state === 'workspace' && workspaceId !== null
@@ -470,8 +497,8 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
   const sessionTabs = [
     rowOf({
       id: 'mock-browser-checkout',
-      url: firstTabAddress({ isPasskey, isSavedCopy }),
-      title: firstTabTitle({ isPasskey, isSavedCopy }),
+      url: firstTabAddress({ isPasskey: isSignInPage, isSavedCopy }),
+      title: firstTabTitle({ isPasskey: isSignInPage, isSavedCopy }),
       sessionId: SESSION_ID,
       projectId: null,
       position: 0,
@@ -558,6 +585,10 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
         return [];
       case 'browser_visits_list':
         return VISITS;
+      case 'query_bridge_serving':
+        return true;
+      case 'browser_tab_lends':
+        return lendsOf({ state });
       case 'browser_profile_isolation':
         return 'perWorkspace';
       case 'browser_site_data_list':
@@ -597,6 +628,41 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
         ? { 'mock-live-mock-browser-checkout': { url: tabs[0]?.url ?? '', startedAt: 1 } }
         : {},
   });
+  useAppStore.setState((current) => {
+    const agents = current.sessionPhaseRuns[SESSION_ID] ?? [];
+    const first = agents[0];
+    if (first === undefined) {
+      return current;
+    }
+    const lead = {
+      ...first,
+      id: brandId<AgentId>({ value: 'mock-browser-lead' }),
+      kind: 'auto',
+      name: 'Lead',
+      parentAgentId: undefined,
+    };
+    return {
+      sessionPhaseRuns: { ...current.sessionPhaseRuns, [SESSION_ID]: [...agents, lead] },
+      loadPhaseRunsForSession: async () => undefined,
+    };
+  });
+  if (state === 'lend-ended') {
+    useAppStore.setState({
+      browserLends: {
+        [SESSION_ID]: {
+          [LEND_LIVE_ID]: {
+            tabId: LEND_LIVE_ID,
+            sessionId: SESSION_ID,
+            origin: LEND_ORIGIN,
+            state: 'ended',
+            endReason: 'origin',
+            lastRead: null,
+            readKinds: [],
+          },
+        },
+      },
+    });
+  }
   if (state === 'page' || state === 'keys') {
     useAppStore.setState((current) => ({
       sessions: [

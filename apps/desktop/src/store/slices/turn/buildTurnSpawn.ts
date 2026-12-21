@@ -5,6 +5,11 @@ import { AGENT_KIND_DEFAULTS, kindWritesFiles } from '../../../features/session/
 import { isQueryBridgeServing } from '../../../features/integrations/queryBridge';
 import { autoSystemPromptOf } from '../../runtime/auto/level/autoSystemPromptOf';
 import { buildIntegrationsGuard } from './integrationsGuard';
+import { isAutoChildTurn } from './isAutoChildTurn';
+import { buildLendGuard } from './lend/lendGuard';
+import { lendAudienceOf } from './lend/lendAudienceOf';
+import { confinedRoleOf } from './confinedRoleOf';
+import { readLentTabs } from './lend/readLentTabs';
 import { buildProfileGuard, explainMoreTopicsFor } from './profileGuard';
 import { isQuestionDelegate } from '../../../features/context/questionDelegate';
 import { buildScopeGuard } from '../project-mounts/scopeGuard';
@@ -246,6 +251,24 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     ],
     isBridgeServing: isBridgeServing && earlyAgentKind !== 'auto',
   });
+  const lendRole = confinedRoleOf({
+    input: ctx.input,
+    agent: agentRowEarly,
+    childTurn: ctx.childTurn,
+  });
+  const lendAudience = lendAudienceOf({
+    confinedRole: lendRole,
+    isAutoChild: isAutoChildTurn({
+      input: ctx.input,
+      confinedRole: lendRole,
+      childTurn: ctx.childTurn,
+    }),
+  });
+  const lendGuard = buildLendGuard({
+    audience: lendAudience,
+    tabs: lendAudience === null || !isBridgeServing ? [] : await readLentTabs({ get, sessionId }),
+    isBridgeServing,
+  });
   const profile = get().workspaces.find(
     (candidate) => candidate.id === session.workspaceId,
   )?.profile;
@@ -255,7 +278,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
       : turnRole;
   const profileGuard = buildProfileGuard({ profile, audience: profileAudience });
   const explainMoreTopics = explainMoreTopicsFor({ profile, audience: profileAudience });
-  const guards = [scopeGuard, languageGuard, integrationsGuard, profileGuard]
+  const guards = [scopeGuard, languageGuard, integrationsGuard, lendGuard, profileGuard]
     .filter((block) => block.length > 0)
     .join('\n\n');
   const renderedHandoff = renderHandoff({

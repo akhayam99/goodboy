@@ -50,4 +50,10 @@ export const BROWSER_PANE_SCENES: Readonly<Record<string, ComponentType>> = {
   'browser-peek-dark': () => <BrowserPaneScene state="peek" theme="dark" />,
   'browser-workspace': () => <BrowserPaneScene state="workspace" theme="light" />,
   'browser-workspace-dark': () => <BrowserPaneScene state="workspace" theme="dark" />,
+  'browser-lend': () => <BrowserPaneScene state="lend" theme="light" />,
+  'browser-lend-dark': () => <BrowserPaneScene state="lend" theme="dark" />,
+  'browser-lend-read': () => <BrowserPaneScene state="lend-read" theme="light" />,
+  'browser-lend-read-dark': () => <BrowserPaneScene state="lend-read" theme="dark" />,
+  'browser-lend-ended': () => <BrowserPaneScene state="lend-ended" theme="light" />,
+  'browser-lend-ended-dark': () => <BrowserPaneScene state="lend-ended" theme="dark" />,
 };

@@ -1,5 +1,6 @@
 mod args;
 mod auto_child;
+mod browser;
 mod cli;
 mod dispatch;
 mod github;

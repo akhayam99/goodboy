@@ -12,6 +12,23 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.64.1
+
+This release lets you lend a browser tab to the Lead, so its helpers can read the page you are looking at.
+
+### New
+
+#### Lend a tab to the Lead
+<!-- gb area=app pr=2909 -->
+
+You can now lend a browser tab to the Lead from the page menu. While the tab stays on the same site, the Lead's Scout and Reviewer can read its text and its console, with secrets masked, and a line under the address says who read it and when. The lend ends when the tab leaves the site, when you take it back or when you close the tab.
+
+We wanted the Lead to see what you see when a bug only shows up in the browser, without handing it the whole browser.
+
+### Fixed
+
+- Fixed secret values inside escaped or nested JSON showing through when Goodboy masks secrets. <!-- gb area=app pr=2909 -->
+
 ## Goodboy v0.64.0
 
 This release adds the Workspace page, one place for your projects, workflows, models and rules, and makes Settings about this Mac only.

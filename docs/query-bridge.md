@@ -41,12 +41,14 @@ They can also act on them, the same way you can from Goodboy. **What you control
 | Linear    | issues, comment threads                    | comment, reply, update description                |
 | Sentry    | issues (any linked project), issue detail  |                                                   |
 | Slack     | channels, threads, users, permalinks       | reply, add reaction                               |
+| Browser   | the text and the console of a tab you lend |                                                   |
 
 ## What you control
 
 - **Which tools.** An agent is told only about the integrations this workspace has connected through **Connect an integration**. With nothing connected, the agent hears nothing about the bridge.
 - **Which account.** Each connection belongs to the workspace, and a project can override it with its own account. GitHub also works with your `gh` CLI login when the workspace has no GitHub token.
 - **What Auto's agents can publish.** Goodboy refuses an agent that Auto started when it asks the bridge to push, open a pull or merge request, approve, request changes, decline, mark ready or merge, gives it no git host token and makes a plain `git push` fail. It can read, comment, reply and resolve a thread. Goodboy does the publishing itself after its own steps. An agent with a shell still runs as your OS user, so it could reach your git host with your own CLI login; Goodboy shows on its card when the branch changed online.
+- **A lent tab.** The Scout and the Reviewer of an Auto run read a browser tab only after you press **Lend this tab to the Lead** on it, and only that tab, only on the address you lent and only until you press **Take back**, load another site in it or close it. They read its text and its console, with keys and tokens hidden, and can do nothing else to the page. The tab shows each read. See [SECURITY.md](../SECURITY.md).
 - **The connection itself.** Only you can connect, disconnect or check a connection. No agent can.
 - **Draft first.** Pull requests and merge requests an agent opens start as drafts unless it asks for ready. Slack works the same way: in Connections > Slack, set replies and reactions to Allowed, Ask first or Never. Ask first queues the message instead of posting it.
 - **Slack channels and scope.** An agent only reads the channels you follow, never the rest of your workspace, and never starts a new conversation or sends a direct message.
@@ -105,6 +107,8 @@ The prompt shows the call as `"$GOODBOY_BIN" query <provider> <verb>`. The path 
 
 A reading Auto child on Claude (a scout, planner, investigator, reviewer, scribe or git agent) runs in a mode where a command no rule allows is refused, and Claude refuses a command with a variable before any rule is read. So its read verbs, every `Access::Read` verb and `--help`, are granted in its tool flags (`roleToolFlagsOf`), and its write and publish verbs are denied there. `with_query_bin` (`providers/role_tools.rs`) adds the same rules with the executable's own path in single quotes (a `'` written `'\''`), so a `$` or a quote in the path is never expanded, and `turn_stdin` writes the same spelling in place of `"$GOODBOY_BIN"` in its prompt, so the child runs the path and no ask reaches you for a read. A writer keeps the variable form. `roleCapabilities.test.ts` checks the grants against this catalog.
 
+**Browser reads are the one read that checks who asks.** The `browser` verbs need no connection, are all `Access::Read` and are served to a Scout or a Reviewer of an Auto tree only. The registry records the role of each turn when it spawns it, and `reading_role_of` (`query_bridge/auto_child.rs`) refuses every other role, a turn you started by hand and a caller the registry does not know. The session comes only from the turn's registered scope: an absent scope or session is refused and `--session` is never trusted. The page and the console answers give the address as origin and path, never its query or fragment, and a read that finishes after the lend ended returns `not_lent` and no text.
+
 Three scope flags work on every verb:
 
 - `--workspace <id>` (or `GOODBOY_WORKSPACE_ID`) picks the workspace container
@@ -124,12 +128,15 @@ Every response has the shape `{ok, data, error}`. When the bridge refuses, it ca
 - `request_conflict`: same request id, different arguments
 - `auto_child_act`: the request came from inside an Auto child's process tree, and push, open a pull or merge request, approve, request changes, decline and mark ready are not available to it
 - `caller_unknown`: the request came from a process that is not inside a turn Goodboy started, so every verb is refused
-- `scope_mismatch`: the request named a workspace or session other than the one the turn was started for
+- `scope_mismatch`: the request named a workspace or session other than the one the turn was started for, or a browser read came from a turn with no session of its own
+- `role_refused`: a browser read came from a turn that is not a Scout or a Reviewer of an Auto run
+- `not_lent`: the tab is not lent to this session, or its lend ended
+- `tab_asleep`: the lent tab is asleep, so it is not read
 - `fork_unsatisfied`: the fork came back as the source mount, or on another branch, so no new turn starts
 
 New codes can be added over time. The response shape stays the same.
 
-The catalog also has one verb outside the integrations, `project materialize`. It adds a workspace project to the session as a mount with its own worktree and branch.
+The catalog also has verbs outside the integrations. `project materialize` adds a workspace project to the session as a mount with its own worktree and branch. `browser tabs`, `browser page --tab <id>` and `browser console --tab <id> [--since <cursor>]` read a tab you lent to the session (see **Browser reads** below).
 
 ### Mounts
 

@@ -200,7 +200,31 @@ pub(crate) struct Cursor {
     after: u64,
 }
 
+impl ConsoleRead {
+    pub(crate) fn token(&self) -> Option<String> {
+        self.doc
+            .as_ref()
+            .map(|doc| format!("{doc}.{}", self.watermark))
+    }
+}
+
 impl Cursor {
+    pub(crate) fn fresh() -> Self {
+        Self {
+            doc: None,
+            after: 0,
+        }
+    }
+
+    pub(crate) fn from_token(token: &str) -> Option<Self> {
+        let (doc, after) = token.trim().split_once('.')?;
+        let after: u64 = after.parse().ok().filter(|after| *after <= MAX_SAFE_SEQ)?;
+        is_doc_id(doc).then(|| Self {
+            doc: Some(doc.to_string()),
+            after,
+        })
+    }
+
     pub(crate) fn of(doc: Option<&str>, after: u64) -> Self {
         Self {
             doc: doc.filter(|doc| is_doc_id(doc)).map(str::to_string),

@@ -3,11 +3,13 @@ use std::process::Child;
 use std::sync::{Mutex, OnceLock};
 
 use super::protocol::{
-    Access, BridgeError, VerbSpec, AUTO_CHILD_ACT, CALLER_UNKNOWN, SCOPE_MISMATCH,
+    Access, BridgeError, VerbSpec, AUTO_CHILD_ACT, CALLER_UNKNOWN, ROLE_REFUSED, SCOPE_MISMATCH,
 };
 use crate::proc::kernel::Identity;
 
 const MAX_ANCESTRY: usize = 64;
+
+pub(crate) const READING_ROLES: [&str; 2] = ["scout", "reviewer"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TurnKind {
@@ -31,6 +33,7 @@ pub(crate) struct TurnScope {
 pub(crate) struct Peer {
     pub(crate) caller: Caller,
     pub(crate) scope: Option<TurnScope>,
+    pub(crate) role: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -38,6 +41,7 @@ struct Registered {
     start: Option<u64>,
     kind: TurnKind,
     scope: TurnScope,
+    role: Option<String>,
 }
 
 type Turns = HashMap<u32, Registered>;
@@ -64,17 +68,31 @@ impl Drop for TurnProcess {
 pub(crate) struct SpawnTurnParams<F> {
     pub(crate) kind: TurnKind,
     pub(crate) scope: TurnScope,
+    pub(crate) role: Option<String>,
     pub(crate) spawn: F,
 }
 
 pub(crate) fn spawn_turn<F: FnOnce() -> std::io::Result<Child>>(
-    SpawnTurnParams { kind, scope, spawn }: SpawnTurnParams<F>,
+    SpawnTurnParams {
+        kind,
+        scope,
+        role,
+        spawn,
+    }: SpawnTurnParams<F>,
 ) -> std::io::Result<(Child, TurnProcess)> {
     let mut registered = lock();
     let child = spawn()?;
     let pid = child.id();
     let start = crate::proc::kernel::identity(pid).map(|identity| identity.start);
-    registered.insert(pid, Registered { start, kind, scope });
+    registered.insert(
+        pid,
+        Registered {
+            start,
+            kind,
+            scope,
+            role,
+        },
+    );
     Ok((child, TurnProcess { pid }))
 }
 
@@ -104,10 +122,12 @@ fn peer_in(turns: &Turns, pid: u32, identity: &dyn Fn(u32) -> Option<Identity>) 
         Some(turn) => Peer {
             caller: Caller::Turn(turn.kind),
             scope: Some(turn.scope),
+            role: turn.role,
         },
         None => Peer {
             caller: Caller::Unknown,
             scope: None,
+            role: None,
         },
     }
 }
@@ -122,6 +142,7 @@ pub(crate) fn peer_of(peer_pid: Option<u32>) -> Peer {
         return Peer {
             caller: Caller::Unknown,
             scope: None,
+            role: None,
         };
     };
     peer_in(&lock(), pid, &crate::proc::kernel::identity)
@@ -155,6 +176,21 @@ pub(super) fn refuse_caller(spec: &VerbSpec, caller: Caller) -> Result<(), Bridg
             format!(
                 "{provider} {verb} runs only for a turn Goodboy started, and this request did not come from one. Ask from the turn's own shell."
             ),
+        )),
+    }
+}
+
+pub(super) fn reading_role_of(peer: &Peer) -> Result<String, BridgeError> {
+    let role = peer
+        .role
+        .as_deref()
+        .filter(|role| READING_ROLES.contains(role))
+        .filter(|_| peer.caller == Caller::Turn(TurnKind::AutoChild));
+    match role {
+        Some(role) => Ok(role.to_string()),
+        None => Err(BridgeError::coded(
+            ROLE_REFUSED,
+            "browser reads are for the Scout and the Reviewer of an Auto tree. Ask the Lead to send one.",
         )),
     }
 }
@@ -241,6 +277,7 @@ mod tests {
                     start: Some(START),
                     kind: TurnKind::AutoChild,
                     scope: acme(),
+                    role: Some("scout".to_string()),
                 },
             ),
             (
@@ -249,6 +286,7 @@ mod tests {
                     start: Some(START),
                     kind: TurnKind::HandStarted,
                     scope: acme(),
+                    role: Some("auto".to_string()),
                 },
             ),
         ])
@@ -330,6 +368,7 @@ mod tests {
                 start: Some(START + 1),
                 kind: TurnKind::HandStarted,
                 scope: acme(),
+                role: None,
             },
         );
         assert_eq!(caller_in(&reused, 900_012, &identity_of), Caller::Unknown);
@@ -387,6 +426,7 @@ mod tests {
         let (mut child, guard) = spawn_turn(SpawnTurnParams {
             kind: TurnKind::AutoChild,
             scope: acme(),
+            role: Some("scout".to_string()),
             spawn: || {
                 std::process::Command::new("sh")
                     .args(["-c", "sleep 30 & echo $!; wait"])

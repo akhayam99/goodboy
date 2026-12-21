@@ -248,7 +248,14 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 - Type a word to find a tab of any session, a project pin or a page this session visited. Words are never searched on the web.
 - Type the path of a local page, image or PDF, like `~/harborline/plan.html`, to open it in a tab. Reload reads the file again. The page reads only the files in its folder and the folders under it. A missing file, a folder or another kind of file says why under the address. A link or a page never opens a local file.
 - While a page loads, Reload becomes **Stop**. A page that never finishes says so after 30 seconds. **Back** and **Forward** turn off when there is nothing behind or ahead.
-- The arrow beside the address opens the page menu: **Add to message**, **Pin** or **Unpin**, This tab, Develop and **Clear data**. Clear data holds **Clear data of** the site and, last, **Clear every site in** the workspace. This tab holds Copy address, Duplicate, Open in your browser and Close tab. Develop holds the widths and, on macOS, **Inspect in Safari** and **Show site data**.
+- The arrow beside the address opens the page menu: **Add to message**, **Lend this tab to the Lead**, **Pin** or **Unpin**, This tab, Develop and **Clear data**. Clear data holds **Clear data of** the site and, last, **Clear every site in** the workspace. This tab holds Copy address, Duplicate, Open in your browser and Close tab. Develop holds the widths and, on macOS, **Inspect in Safari** and **Show site data**.
+
+#### Lend a tab to the Lead
+
+- **Lend this tab to the Lead** in the page menu, or in a tab's right-click menu, lets the Lead's Scout and Reviewer read that tab. It shows in a session with a Lead, on a web page, and not for a local file.
+- They read the page text and the console, with secrets masked. They never click, type or see your other tabs, and the Lead itself never reads the page.
+- A lent tab carries a dot in the Lead's colour. The line under the address says who read it and when, with **Take back**.
+- The lend ends when the tab leaves the site, when you take it back, close the tab or close the session. Coming back to the site does not lend it again: the line offers **Lend again**.
 
 #### Clear the cache or a site
 
