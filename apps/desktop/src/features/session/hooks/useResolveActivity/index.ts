@@ -5,6 +5,7 @@ import { liveThreadsOf } from '../../../../store/slices/resolve/liveThreads/live
 import { useReviewEntries } from '../../../resolve/components/ReviewFlow/useReviewEntries';
 import {
   resolveFactsByAgentId,
+  withoutStaleAttempts,
   withoutWorkflowStepAttempts,
   type ResolveActivityFacts,
 } from '../../timeline/resolveActivity';
@@ -43,7 +44,7 @@ export const useResolveActivity = ({
     const stale = new Set(staleThreadKey === '' ? [] : staleThreadKey.split(KEY_SEPARATOR));
     return {
       factsByAgentId: resolveFactsByAgentId({
-        attempts,
+        attempts: withoutStaleAttempts({ attempts, staleThreadIds: stale }),
         reviews: entries
           .filter((entry) => !stale.has(entry.threadId))
           .map((entry) => ({
