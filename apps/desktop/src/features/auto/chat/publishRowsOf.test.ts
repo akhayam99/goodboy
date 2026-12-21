@@ -40,7 +40,7 @@ const saved = ({
           tries,
           startedAt,
           reviewerReportId: null,
-          isContentChanging: false,
+          differingFiles: null,
         },
       },
     },

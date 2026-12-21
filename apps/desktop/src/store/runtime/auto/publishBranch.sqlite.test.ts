@@ -34,6 +34,20 @@ const STALE = 'Origin changed. Check again before force pushing.';
 
 const digestOf = (world: RuntimeWorld): string => world.state.ports.autoTurns[1]?.text ?? '';
 
+const ownPatchOf = (line: string, context: string): string =>
+  [
+    'diff --git a/src/export.ts b/src/export.ts',
+    '--- a/src/export.ts',
+    '+++ b/src/export.ts',
+    '@@ -1,3 +1,4 @@',
+    ` ${context}`,
+    `+${line}`,
+  ].join('\n');
+
+const OWN_BEFORE = ownPatchOf('export const csv = 1;', 'const a = 1;');
+const OWN_REBASED = ownPatchOf('export const csv = 1;', 'const z = 9;');
+const OWN_CHANGED = ownPatchOf('export const csv = 2;', 'const a = 1;');
+
 const NOTIFY_FORCE = { publish: 'force', mount: 'mount-notify-relay' };
 
 describe('pushing the branch of a writer after its work', () => {
@@ -435,11 +449,11 @@ describe('force pushing the branch of a writer, with a backup and one confirm', 
       publishes: [LEDGER_FORCE],
       level: 4,
       configure: (made) =>
-        made.state.ports.setCommittedFiles(LEDGER_PATH, new Error('diff unavailable')),
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'abc123', new Error('diff unavailable')),
     });
     expect(await recordOf(world)).toMatchObject({ state: 'failed', isRetryable: true });
     world.state.ports.setSnapshots(LEDGER_PATH, [{ ...END, head: 'later99' }]);
-    world.state.ports.setCommittedFiles(LEDGER_PATH, []);
+    world.state.ports.setOwnPatch(LEDGER_PATH, 'abc123', '');
 
     const retried = await world.runtime.publish({
       act: 'retry',
@@ -523,20 +537,41 @@ describe('force pushing the branch of a writer, with a backup and one confirm', 
     ]);
   });
 
-  it('refuses a force push of work that changes files unless the brief says so', async () => {
-    const changed = await settle({
+  it('goes with the lease when a rebase onto a moved base left the own diff as it was', async () => {
+    const world = await settle({
       publishes: [LEDGER_FORCE],
-      configure: (made) => made.state.ports.setCommittedFiles(LEDGER_PATH, ['src/export.ts']),
-    });
-    const allowed = await settle({
-      publishes: [{ publish: { mode: 'force', changesContent: true }, mount: 'mount-ledger-core' }],
-      configure: (made) => made.state.ports.setCommittedFiles(LEDGER_PATH, ['src/export.ts']),
+      configure: (made) => {
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'base000', OWN_BEFORE);
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'abc123', OWN_REBASED);
+      },
     });
 
-    expect(await recordOf(changed)).toMatchObject({ state: 'failed', isRetryable: false });
-    expect((await recordOf(changed)).message).toContain('The brief did not say the files change');
-    expect(changed.state.ports.backups).toEqual([]);
-    expect(await recordOf(allowed)).toMatchObject({ state: 'awaiting_confirm' });
+    expect(await recordOf(world)).toMatchObject({
+      state: 'awaiting_confirm',
+      mode: 'force',
+      leaseSha: 'remote111',
+      differingFiles: null,
+    });
+    expect(digestOf(world)).not.toContain('differ from the start');
+  });
+
+  it('asks with the number of files that differ when the own diff changed', async () => {
+    const world = await settle({
+      publishes: [LEDGER_FORCE],
+      level: 5,
+      configure: (made) => {
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'base000', OWN_BEFORE);
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'abc123', OWN_CHANGED);
+      },
+    });
+
+    expect(world.state.ports.pushes).toEqual([]);
+    expect(await recordOf(world)).toMatchObject({
+      state: 'awaiting_confirm',
+      mode: 'force',
+      differingFiles: 1,
+    });
+    expect(digestOf(world)).toContain('1 file differs from the start');
   });
 
   it('treats a branch not online at the start as a first push with no backup and no put back', async () => {

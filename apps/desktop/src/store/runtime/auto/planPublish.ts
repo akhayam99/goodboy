@@ -1,6 +1,7 @@
 import {
   CHECKS_RED_HOLD,
   isPublishAskedOf,
+  ownDiffFilesDifferOf,
   publishGateOf,
   type ChangeRules,
   type DelegatePublish,
@@ -35,9 +36,6 @@ export type PlanPublishParams = Readonly<{
   changes: ChangeRules;
 }>;
 
-const CONTENT_CHANGED =
-  'a force push is for work that rewrites history and keeps the files as they were. The brief did not say the files change, so nothing was pushed';
-
 type HeldParams = {
   readonly wanted: DelegatePublish;
   readonly branch: string | null;
@@ -60,27 +58,33 @@ const held = ({ wanted, branch, sha, message, isRetryable, tries }: HeldParams):
   startedAt: null,
   tries,
   reviewerReportId: wanted.reviewerReportId,
-  isContentChanging: wanted.isContentChanging,
+  differingFiles: null,
 });
 
-type TreeParams = {
+type OwnDiffParams = {
   readonly ports: AutoPorts;
+  readonly sessionId: SessionId;
   readonly worktreePath: string;
-  readonly base: string;
-  readonly head: string;
+  readonly startHead: string;
+  readonly sha: string;
 };
 
-const isSameTree = async ({
+const differingFilesOf = async ({
   ports,
+  sessionId,
   worktreePath,
-  base,
-  head,
-}: TreeParams): Promise<boolean | null> => {
-  if (base === head) {
-    return true;
+  startHead,
+  sha,
+}: OwnDiffParams): Promise<number | null> => {
+  if (startHead === sha) {
+    return 0;
   }
   try {
-    return (await ports.readCommittedFiles({ worktreePath, base, head })).length === 0;
+    const [before, after] = await Promise.all([
+      ports.readOwnPatch({ sessionId, worktreePath, head: startHead }),
+      ports.readOwnPatch({ sessionId, worktreePath, head: sha }),
+    ]);
+    return ownDiffFilesDifferOf({ before, after });
   } catch {
     return null;
   }
@@ -209,28 +213,35 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
       tries,
     });
   }
-  if (!wanted.isContentChanging) {
-    const isSame = await isSameTree({ ports, worktreePath, base: startHead, head: sha });
-    if (isSame === null) {
-      return held({
-        wanted,
-        branch,
-        sha,
-        message: 'the files could not be compared with the start, so nothing was pushed',
-        isRetryable: true,
-        tries,
-      });
-    }
-    if (!isSame) {
-      return held({ wanted, branch, sha, message: CONTENT_CHANGED, isRetryable: false, tries });
-    }
+  const differing = await differingFilesOf({
+    ports,
+    sessionId: params.sessionId,
+    worktreePath,
+    startHead,
+    sha,
+  });
+  if (differing === null) {
+    return held({
+      wanted,
+      branch,
+      sha,
+      message: 'the files could not be compared with the start, so nothing was pushed',
+      isRetryable: true,
+      tries,
+    });
   }
   try {
     const backupRef = await ports.createBackup({ worktreePath, branch, sha: remote.sha });
     if (startHead !== remote.sha) {
       await ports.createBackup({ worktreePath, branch, sha: startHead });
     }
-    return { ...record, state, leaseSha: remote.sha, backupRef };
+    return {
+      ...record,
+      state: differing > 0 ? 'awaiting_confirm' : state,
+      leaseSha: remote.sha,
+      backupRef,
+      differingFiles: differing > 0 ? differing : null,
+    };
   } catch (error) {
     return held({
       wanted,

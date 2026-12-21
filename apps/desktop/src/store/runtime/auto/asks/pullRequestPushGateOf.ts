@@ -55,7 +55,7 @@ const raisedOf = ({ branch, head }: LineParams): ResultPublish => ({
   startedAt: null,
   tries: 0,
   reviewerReportId: null,
-  isContentChanging: false,
+  differingFiles: null,
 });
 
 type OnlineParams = {

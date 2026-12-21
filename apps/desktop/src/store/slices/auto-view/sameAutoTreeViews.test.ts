@@ -26,7 +26,7 @@ const resultWith = ({ publishState, verdict = 'green', costUsd = 0.1 }: ResultPa
       isConfirmed: publishState !== 'awaiting_confirm',
       tries: publishState === 'awaiting_confirm' ? 0 : 1,
       reviewerReportId: null,
-      isContentChanging: false,
+      differingFiles: null,
     },
   },
   cost: { usd: costUsd, basis: 'reported' },

@@ -446,17 +446,13 @@ describe('parsing the spec of an agent delegate call', () => {
     const none = parseDelegateSpec({ text: spec([base]) });
     expect(word).toMatchObject({
       kind: 'ok',
-      children: [{ publish: { mode: 'force', reviewerReportId: null, isContentChanging: false } }],
+      children: [{ publish: { mode: 'force', reviewerReportId: null } }],
     });
     expect(object).toMatchObject({
       kind: 'ok',
       children: [
         {
-          publish: {
-            mode: 'force',
-            reviewerReportId: 'artifact-report-1',
-            isContentChanging: true,
-          },
+          publish: { mode: 'force', reviewerReportId: 'artifact-report-1' },
         },
       ],
     });

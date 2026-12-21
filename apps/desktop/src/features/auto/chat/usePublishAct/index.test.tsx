@@ -63,7 +63,7 @@ const savedPush = ({ key, state, isRetryable = false }: SavedParams) =>
           isConfirmed: state !== 'awaiting_confirm',
           tries: 1,
           reviewerReportId: null,
-          isContentChanging: false,
+          differingFiles: null,
         },
       },
     },

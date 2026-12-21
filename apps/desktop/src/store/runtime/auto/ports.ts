@@ -250,6 +250,12 @@ export type HostChanges = Readonly<{
   patch: string;
 }>;
 
+export type ReadOwnPatchParams = Readonly<{
+  sessionId: SessionId;
+  worktreePath: string;
+  head: string;
+}>;
+
 export type ReadReviewPatchParams = Readonly<{
   sessionId: SessionId;
   worktreePath: string;
@@ -532,6 +538,7 @@ export type AutoPorts = Readonly<{
   startChildTurn: (params: StartChildTurnParams) => Promise<ChildStartOutcome>;
   readMountSnapshot: (params: ReadMountSnapshotParams) => Promise<MountSnapshot | null>;
   readCommittedFiles: (params: ReadCommittedFilesParams) => Promise<ReadonlyArray<string>>;
+  readOwnPatch: (params: ReadOwnPatchParams) => Promise<string>;
   readCommittedPatch: (params: ReadCommittedFilesParams) => Promise<string>;
   setAsidePaths: (params: SetAsidePathsParams) => Promise<SetAsidePathsOutcome>;
   readHostChanges: (params: ReadHostChangesParams) => Promise<HostChanges>;

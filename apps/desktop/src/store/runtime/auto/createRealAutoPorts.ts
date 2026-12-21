@@ -65,6 +65,7 @@ import { restoreAutoBackup } from './restoreAutoBackup';
 import { diskBranchOf } from './mount/diskBranchOf';
 import { baseBranchReaderOf, type DefaultBranchReader } from './launchGuard/baseBranchReaderOf';
 import { readHostChanges, type HostChangeReaders } from './launchGuard/readHostChanges';
+import { readOwnPatch } from './launchGuard/readOwnPatch';
 import { readReviewPatch } from './launchGuard/readReviewPatch';
 import { readRemoteHead, type BranchOfParams, type RemoteHeadReaders } from './readRemoteHead';
 import { makeStartAutoTurn } from './startAutoTurn';
@@ -356,6 +357,9 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         diffRange: deps.worktreeDiffRange,
         diffFromMergeBase: deps.worktreeDiffFromMergeBase,
       },
+    }),
+    readOwnPatch: readOwnPatch({
+      readers: { baseBranchOf, diffFromMergeBase: deps.worktreeDiffFromMergeBase },
     }),
     readReviewPatch: readReviewPatch({
       readers: { baseBranchOf, diffFromMergeBase: deps.worktreeDiffFromMergeBase },

@@ -226,7 +226,7 @@ const waitingPush = ({ key, branch }: { readonly key: string; readonly branch: s
           isConfirmed: false,
           tries: 0,
           reviewerReportId: null,
-          isContentChanging: false,
+          differingFiles: null,
         },
       },
       cost: { usd: 0.1, basis: 'reported' },

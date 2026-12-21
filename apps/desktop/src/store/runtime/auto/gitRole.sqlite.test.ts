@@ -384,7 +384,7 @@ describe('a force push by the git agent', () => {
     ]);
     await runChild({
       world,
-      child: { ...gitChild, publish: { mode: 'force', changesContent: true } },
+      child: { ...gitChild, publish: { mode: 'force' } },
       lines: [],
     });
 

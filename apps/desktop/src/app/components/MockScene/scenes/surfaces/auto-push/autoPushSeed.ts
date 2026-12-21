@@ -42,7 +42,7 @@ const pushOf = ({
           isConfirmed: state !== 'awaiting_confirm' && state !== 'declined',
           tries: state === 'awaiting_confirm' ? 0 : 1,
           reviewerReportId: null,
-          isContentChanging: false,
+          differingFiles: null,
         },
       },
       cost: { usd: 0.4, basis: 'reported' },

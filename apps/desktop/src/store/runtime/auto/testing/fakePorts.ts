@@ -40,6 +40,7 @@ import type {
   ReadBranchFactsParams,
   ReadCommittedFilesParams,
   ReadHostChangesParams,
+  ReadOwnPatchParams,
   SetAsidePathsOutcome,
   SetAsidePathsParams,
   ReadRemoteHeadParams,
@@ -209,6 +210,8 @@ export type FakePorts = AutoPorts &
     setRemoteReads: (path: string, reads: ReadonlyArray<RemoteRead>) => void;
     committedReads: Array<ReadCommittedFilesParams>;
     setCommittedFiles: (path: string, files: ReadonlyArray<string> | Error) => void;
+    ownReads: Array<ReadOwnPatchParams>;
+    setOwnPatch: (path: string, head: string, patch: string | Error) => void;
     hostReads: Array<ReadHostChangesParams>;
     setHostChanges: (path: string, files: ReadonlyArray<string> | Error) => void;
     setPatch: (path: string, patch: string) => void;
@@ -284,6 +287,8 @@ export const makeFakePorts = ({
   const branchFacts = new Map<string, BranchFactsParts | Error | 'hang'>();
   const knownPullRequests = new Map<string, KnownPullRequest | null>();
   const committedFiles = new Map<string, ReadonlyArray<string> | Error>();
+  const ownReads: Array<ReadOwnPatchParams> = [];
+  const ownPatches = new Map<string, string | Error>();
   const committedReads: Array<ReadCommittedFilesParams> = [];
   const hostChanges = new Map<string, ReadonlyArray<string> | Error>();
   const committedPatches = new Map<string, string>();
@@ -407,6 +412,10 @@ export const makeFakePorts = ({
     committedReads,
     setCommittedFiles: (path, next) => {
       committedFiles.set(path, next);
+    },
+    ownReads,
+    setOwnPatch: (path, head, patch) => {
+      ownPatches.set(`${path}@${head}`, patch);
     },
     hostReads,
     setHostChanges: (path, next) => {
@@ -564,6 +573,14 @@ export const makeFakePorts = ({
     readCommittedFiles: async (params) => {
       committedReads.push(params);
       const next = committedFiles.get(params.worktreePath) ?? [];
+      if (next instanceof Error) {
+        throw next;
+      }
+      return next;
+    },
+    readOwnPatch: async (params) => {
+      ownReads.push(params);
+      const next = ownPatches.get(`${params.worktreePath}@${params.head}`) ?? '';
       if (next instanceof Error) {
         throw next;
       }

@@ -55,9 +55,10 @@ the branch moved ([results.md](results.md#remote-watch)).
 
 ## Publish
 
-A delegate child of role implementer or CI fixer may carry `publish`: `"push"`,
-`"force"` or `{"mode","reviewer","changesContent"}` (`parseDelegatePublish`,
-`packages/core/src/auto/publish.ts`). A scribe or read-only role is
+A delegate child of role implementer or CI fixer may carry `publish`: `"push"` or
+`{"mode","reviewer"}` (`parseDelegatePublish`,
+`packages/core/src/auto/publish.ts`). `"force"` and `changesContent` are still
+read and mean nothing: Goodboy picks the kind of push itself. A scribe or read-only role is
 `spec_invalid`; a retry drops it and keeps the push of its first attempt. It is stored in `request_json.publish`.
 At the settle `planPublish` writes `result_json.verified.publish`
 (`ResultPublish`), outcome still `completed`.
@@ -109,8 +110,12 @@ such a record. No `startedAt` counts as old.
    differs. A backup that cannot be kept holds with "Fetch the branch and try
    again". A branch not online at the start gets no backup and no **Undo force
    push**.
-3. It refuses a tree that differs from the start (`readCommittedFiles` start to
-   sha) unless `changesContent` is set.
+3. It compares the branch's own diff on its base at the start with the own diff
+   at the checked sha (`readOwnPatch`, `ownDiffFilesDifferOf`: the changed lines
+   of each file, so a rebase onto a moved base is the same own diff). Same: the
+   push goes on under the level and the rows. Different: the record carries
+   `differingFiles`, the row reads "N files differ from the start", and the
+   push is always asked, at any level. A diff that cannot be read holds, retryable.
 4. It waits as `awaiting_confirm`: one **Force push** / **Don't push** row per
    batch (`PublishRunRow`, rows from `publishRowsOf`), one `publish` bridge call
    for every id.

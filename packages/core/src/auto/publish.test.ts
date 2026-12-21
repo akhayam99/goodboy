@@ -23,7 +23,7 @@ const aPublish = (patch: Partial<ResultPublish> = {}): ResultPublish => ({
   startedAt: null,
   tries: 0,
   reviewerReportId: null,
-  isContentChanging: false,
+  differingFiles: null,
   ...patch,
 });
 
@@ -71,6 +71,18 @@ describe('which publish waits for you', () => {
 });
 
 describe('what the card and the digest say about a publish', () => {
+  it('says how many files differ from the start on a force push that waits', () => {
+    expect(publishTextOf({ publish: aPublish({ differingFiles: 3 }) })).toBe(
+      'Waiting for you to confirm the force push of harborline/fix-ledger. 3 files differ from the start',
+    );
+    expect(publishTextOf({ publish: aPublish({ differingFiles: 1 }) })).toContain(
+      '1 file differs from the start',
+    );
+    expect(publishTextOf({ publish: aPublish({ differingFiles: 0 }) })).toBe(
+      'Waiting for you to confirm the force push of harborline/fix-ledger',
+    );
+  });
+
   it('names each state', () => {
     expect(publishTextOf({ publish: aPublish() })).toBe(
       'Waiting for you to confirm the force push of harborline/fix-ledger',
@@ -146,7 +158,7 @@ describe('reading a publish back', () => {
       publishOfRequest({
         request: { publish: { mode: 'push', reviewerReportId: 'artifact-report-1' } },
       }),
-    ).toEqual({ mode: 'push', reviewerReportId: 'artifact-report-1', isContentChanging: false });
+    ).toEqual({ mode: 'push', reviewerReportId: 'artifact-report-1' });
     expect(publishOfRequest({ request: { publish: { mode: 'merge' } } })).toBeNull();
     expect(publishOfRequest({ request: {} })).toBeNull();
   });

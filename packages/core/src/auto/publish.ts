@@ -6,7 +6,6 @@ export type PublishMode = 'push' | 'force';
 export type DelegatePublish = Readonly<{
   mode: PublishMode;
   reviewerReportId: string | null;
-  isContentChanging: boolean;
 }>;
 
 export type PublishState =
@@ -25,7 +24,7 @@ export type ResultPublish = Readonly<{
   startedAt: number | null;
   tries: number;
   reviewerReportId: string | null;
-  isContentChanging: boolean;
+  differingFiles: number | null;
 }>;
 
 export const PUBLISH_MAX_TRIES = 2;
@@ -39,7 +38,7 @@ export const parseDelegatePublish = ({ value }: RawParams): DelegatePublish | nu
     return null;
   }
   if (value === 'push' || value === 'force') {
-    return { mode: value, reviewerReportId: null, isContentChanging: false };
+    return { mode: value, reviewerReportId: null };
   }
   if (!isRecord(value) || (value['mode'] !== 'push' && value['mode'] !== 'force')) {
     return 'invalid';
@@ -47,7 +46,6 @@ export const parseDelegatePublish = ({ value }: RawParams): DelegatePublish | nu
   return {
     mode: value['mode'],
     reviewerReportId: textOf({ value: value['reviewer'] }),
-    isContentChanging: value['changesContent'] === true,
   };
 };
 
@@ -66,7 +64,6 @@ export const publishOfRequest = ({ request }: RequestParams): DelegatePublish | 
   return {
     mode: publish['mode'],
     reviewerReportId: textOf({ value: publish['reviewerReportId'] }),
-    isContentChanging: publish['isContentChanging'] === true,
   };
 };
 
@@ -128,6 +125,18 @@ type BranchParams = {
 
 const nameOf = ({ branch }: BranchParams): string => (branch === null ? 'the branch' : branch);
 
+type DifferParams = {
+  readonly publish: ResultPublish;
+};
+
+const differText = ({ publish }: DifferParams): string => {
+  const count = publish.differingFiles;
+  if (count === null || count === 0) {
+    return '';
+  }
+  return `. ${count} ${count === 1 ? 'file differs' : 'files differ'} from the start`;
+};
+
 export const publishTextOf = ({ publish, reader = 'user' }: PublishTextParams): string => {
   const branch = nameOf({ branch: publish.branch });
   const short = shortOf({ sha: publish.sha });
@@ -137,7 +146,7 @@ export const publishTextOf = ({ publish, reader = 'user' }: PublishTextParams): 
       return `Pushing ${branch} at ${short}`;
     case 'awaiting_confirm':
       return publish.mode === 'force'
-        ? `Waiting for ${who} to confirm the force push of ${branch}`
+        ? `Waiting for ${who} to confirm the force push of ${branch}${differText({ publish })}`
         : `Waiting for ${who} to confirm the push of ${branch} at ${short}`;
     case 'pushed':
       if (publish.mode === 'push') {
@@ -217,6 +226,9 @@ export const publishOfResult = ({ result }: ResultParams): ResultPublish | null 
     startedAt: typeof startedAt === 'number' && Number.isFinite(startedAt) ? startedAt : null,
     tries: typeof tries === 'number' && Number.isInteger(tries) ? tries : 0,
     reviewerReportId: textOf({ value: raw['reviewerReportId'] }),
-    isContentChanging: raw['isContentChanging'] === true,
+    differingFiles:
+      typeof raw['differingFiles'] === 'number' && Number.isInteger(raw['differingFiles'])
+        ? raw['differingFiles']
+        : null,
   };
 };

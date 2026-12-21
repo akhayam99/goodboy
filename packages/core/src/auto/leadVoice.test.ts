@@ -40,7 +40,7 @@ const publishOf = (state: (typeof PUSH_STATES)[number], mode: 'push' | 'force'):
   startedAt: null,
   tries: 0,
   reviewerReportId: null,
-  isContentChanging: false,
+  differingFiles: null,
 });
 
 describe('the Lead voice', () => {

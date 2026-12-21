@@ -308,7 +308,7 @@ describe('a force push', () => {
     ]);
     await runChild({
       world,
-      child: pusher({ publish: { mode: 'force', changesContent: true } }),
+      child: pusher({ publish: { mode: 'force' } }),
       text: done,
     });
     return world;

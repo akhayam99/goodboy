@@ -198,7 +198,7 @@ const IMPLEMENTER_RESULT = {
       isConfirmed: true,
       tries: 1,
       reviewerReportId: null,
-      isContentChanging: false,
+      differingFiles: null,
     },
   },
   cost: { usd: 0.19, basis: 'reported' },
