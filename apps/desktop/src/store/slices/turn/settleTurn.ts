@@ -271,7 +271,7 @@ export const settleTurn = async ({ set, get, ctx }: Params) => {
       attemptId: resolveAttemptId,
       phase: turnWasCancelled ? 'cancelled' : 'failed',
       error: lastError === null ? null : formatError(lastError),
-      failureCause: 'provider_error',
+      failureCause: failureReason === 'app_error' ? 'app_error' : 'provider_error',
     });
   }
   ctx.input.onSettled?.({

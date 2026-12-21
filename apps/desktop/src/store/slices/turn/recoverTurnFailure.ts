@@ -10,6 +10,8 @@ import type { ProviderId, TurnState } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { CommandError } from '../../../shared/lib/invokeCommand';
 import { ALREADY_SENT_MESSAGE } from './handDelivery';
+import { appTurnError } from './appTurnError';
+import { cancelTurn } from '../../../features/chat/turn';
 import { invokeAgentList } from '../../../features/workflows/workflows';
 import { settleLostAdmission } from './unstartedTurn/settleLostAdmission';
 import { failOwnedRun } from './runOwnership/failOwnedRun';
@@ -108,6 +110,13 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     await settleLostAdmission({ set, get, ctx, err });
     return null;
   }
+  const isAppError = appTurnError.is({ error: err });
+  if (isAppError) {
+    console.warn('Goodboy hit an internal error during a turn', err);
+    await cancelTurn(runId).catch((cancelError: unknown) =>
+      console.warn('stopping the run after an internal error failed', cancelError),
+    );
+  }
   const isAlreadySent = err instanceof CommandError && err.kind === 'delivery_duplicate';
   if (isAlreadySent) {
     onStarted?.();
@@ -129,7 +138,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     });
   }
   const isShownInStream = isTranscriptOwnedTurnError({ error: err });
-  if (!isShownInStream) {
+  if (!isShownInStream && !isAppError) {
     learnFromCliRefusal({
       get,
       providerId: provider,
@@ -151,7 +160,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   });
   void recordTurnFiles();
   const failure = classifyProviderError({ message: rawMessage });
-  if (!cancelledBeforeFailure && !isShownInStream) {
+  if (!cancelledBeforeFailure && !isShownInStream && !isAppError) {
     feedAuthRefusal({ set, get, providerId: provider, runId, message: rawMessage });
   }
   const usageLimitResetAtMs = failure.kind === 'usage_limit' ? (failure.resetAtMs ?? null) : null;
@@ -173,7 +182,8 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
       }),
     }));
   }
-  const failureClass = cancelledBeforeFailure ? null : providerFailureOf({ message: rawMessage });
+  const failureClass =
+    cancelledBeforeFailure || isAppError ? null : providerFailureOf({ message: rawMessage });
   if (failureClass !== null) {
     get().markProviderFailure({ providerId: provider, failure: failureClass });
   }
@@ -184,7 +194,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     failed: { provider, model: spawnModel },
   });
   const plannedFallback =
-    cancelledBeforeFailure || isAlreadySent
+    cancelledBeforeFailure || isAlreadySent || isAppError
       ? null
       : planTurnFallback({
           failure: failure.kind,
@@ -218,8 +228,9 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     (plannedFallback.provider !== provider || plannedFallback.model !== spawnModel)
       ? null
       : plannedFallback;
-  const message =
-    maxModeFailure != null
+  const message = isAppError
+    ? appTurnError.message
+    : maxModeFailure != null
       ? cursorMaxModeMessage(maxModeFailure)
       : resolveErrorTurnMessage({
           message: rawMessage,
@@ -308,6 +319,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     retry === undefined &&
     assistantText === '' &&
     !cancelledBeforeFailure &&
+    !isAppError &&
     !isAlreadySent;
   if (isResumeFailure) {
     await updateProviderRunStatus(tauriDatabase, runId, {
@@ -413,7 +425,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     void get().refreshUnreadWorkspaces();
   }
   progress.lastError = createTranscriptOwnedTurnError({ message: rawMessage, cause: err });
-  progress.failureReason = turnFailureReasonOf({ message: rawMessage });
+  progress.failureReason = isAppError ? 'app_error' : turnFailureReasonOf({ message: rawMessage });
   progress.providerFailure = failureClass;
   if (!cancelledBeforeFailure && assistantText.length > 0) {
     try {

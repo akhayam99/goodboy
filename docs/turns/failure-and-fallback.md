@@ -48,6 +48,23 @@ stop, drops the offer.
 
 Any other failure leaves the agent in `error` with a retryable error event.
 
+### An app exception is not a provider failure
+
+An exception thrown while Goodboy applies a stream event (a store write, a
+subscriber, the transcript) is logged and the run keeps reading
+(`readTurnStream`). An exception in the settle step that is not a
+`CommandError` is an app error: `recoverTurnFailure` stops the run by id first
+(`cancelTurn`), then stores the run `failed` with "Goodboy hit an internal
+error and stopped this run" and Retry. It never falls back, never touches the
+provider cooldown or sign-in state, and never learns from the CLI text.
+
+The cause is `app_error`. A fix attempt stores it as `failure_cause`
+(`RESOLVE_FAILURE_CAUSES`), and a Lead child reports it as the reason
+`app_error`, an infrastructure reason: the Lead reads "not a fault of its agent
+or the brief" and starts no replacement for the brief. An older build reads
+the new cause as no recorded reason (`failureCauseOf` maps an unknown word to
+`null`).
+
 ## Helper retry chain
 
 Background model calls that nobody waits on retry on their own: the session

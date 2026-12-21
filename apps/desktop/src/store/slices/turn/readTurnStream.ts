@@ -46,6 +46,10 @@ type Params = Readonly<{
   onSpawned: () => void;
 }>;
 
+type ApplyEventParams = Readonly<{
+  rawEvent: TurnEvent;
+}>;
+
 export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
   const { sessionId } = ctx.input;
   const {
@@ -118,70 +122,7 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
   const roleTools = roleToolsOf({ confinedRole, isAutoChild });
   const childGuard = ctx.childTurn?.guard ?? null;
   const launchGuard = childGuard === null ? null : launchGuardRulesOf({ guard: childGuard });
-  for await (const rawEvent of runTurn(
-    {
-      runId,
-      provider,
-      model: spawnModel,
-      workingDir,
-      writableRoots,
-      ...(readRoots.length > 0 && { readRoots }),
-      prompt: resolvedPrompt,
-      binary: providerInfo?.binary,
-      workspaceId: session.workspaceId,
-      sessionId,
-      ...(turnMountId !== null && copyPath === null && { mountId: turnMountId }),
-      agentId: turnSpanBase.agentId,
-      ...(turnSpanBase.workflowRunId !== null && { workflowRunId: turnSpanBase.workflowRunId }),
-      ...(resumeSessionId !== undefined && { resumeSessionId }),
-      systemPrompt: fullSystemPrompt,
-      ...(effortFlag !== undefined && { effort: effortFlag }),
-      ...(resolvedModel.maxMode === true && { cursorMaxMode: true }),
-      ...(writerLease !== undefined && { writerLease }),
-      ...(writeSetLease !== undefined && { writeSetLease }),
-      ...(confinedRole !== undefined && { confinedRole }),
-      ...(ctx.input.deliveryId !== undefined && { deliveryId: ctx.input.deliveryId }),
-      ...(ctx.hasAdmission && { hasAdmission: true }),
-      ...((isolatedCopyPath !== null || isScribeTurn) && { blocksPush: true }),
-      ...(isAutoChild && { isAutoChild: true }),
-      ...(roleTools !== null && { roleTools }),
-      ...(canReachPullRequest({
-        goal: session.goal,
-        content: ctx.input.content,
-        guidance: reach.guidance,
-        merging: reach.merging,
-      }) && {
-        canReachPullRequest: true,
-      }),
-      ...(rewriterCopy !== null && { excludesTmp: true }),
-      ...(confinedRole === AUTO_CONFINED_ROLE &&
-        ctx.attachmentRefs.length > 0 && { isAttachmentReadNeeded: true }),
-      ...(launchGuard !== null && { launchGuard }),
-      ...(apiKeyBinding ?? {}),
-      ...(customRun !== null && { customRun }),
-      ...(acpRun !== null && { acpRun }),
-      ...claudeFlags,
-    },
-    now,
-    {
-      onProviderLimits: (limits) => void get().recordProviderLimits({ limits }),
-      onSpawned,
-      owner: {
-        agentId: turnSpanBase.agentId,
-        sessionId: turnSpanBase.sessionId,
-        workspaceId: turnSpanBase.workspaceId,
-        workflowRunId: turnSpanBase.workflowRunId,
-        stepRole: turnSpanBase.stepRole,
-        provider,
-        model: turnSpanBase.model,
-        effort: turnSpanBase.effort,
-        route: turnSpanBase.route,
-        startedAt: turnSpanBase.startedAt,
-        workingDir,
-        mountId: turnMountId,
-      },
-    },
-  )) {
+  const applyEvent = async ({ rawEvent }: ApplyEventParams): Promise<void> => {
     const maxModeFailure =
       provider === 'cursor' && rawEvent.kind === 'error'
         ? matchCursorMaxModeFailure({ message: rawEvent.message })
@@ -318,6 +259,76 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
         const derived = applyAgentTurnState(set, sessionId, activeAgentId, reduced, now());
         await updateSessionState(tauriDatabase, sessionId, derived, now());
       }
+    }
+  };
+  for await (const rawEvent of runTurn(
+    {
+      runId,
+      provider,
+      model: spawnModel,
+      workingDir,
+      writableRoots,
+      ...(readRoots.length > 0 && { readRoots }),
+      prompt: resolvedPrompt,
+      binary: providerInfo?.binary,
+      workspaceId: session.workspaceId,
+      sessionId,
+      ...(turnMountId !== null && copyPath === null && { mountId: turnMountId }),
+      agentId: turnSpanBase.agentId,
+      ...(turnSpanBase.workflowRunId !== null && { workflowRunId: turnSpanBase.workflowRunId }),
+      ...(resumeSessionId !== undefined && { resumeSessionId }),
+      systemPrompt: fullSystemPrompt,
+      ...(effortFlag !== undefined && { effort: effortFlag }),
+      ...(resolvedModel.maxMode === true && { cursorMaxMode: true }),
+      ...(writerLease !== undefined && { writerLease }),
+      ...(writeSetLease !== undefined && { writeSetLease }),
+      ...(confinedRole !== undefined && { confinedRole }),
+      ...(ctx.input.deliveryId !== undefined && { deliveryId: ctx.input.deliveryId }),
+      ...(ctx.hasAdmission && { hasAdmission: true }),
+      ...((isolatedCopyPath !== null || isScribeTurn) && { blocksPush: true }),
+      ...(isAutoChild && { isAutoChild: true }),
+      ...(roleTools !== null && { roleTools }),
+      ...(canReachPullRequest({
+        goal: session.goal,
+        content: ctx.input.content,
+        guidance: reach.guidance,
+        merging: reach.merging,
+      }) && {
+        canReachPullRequest: true,
+      }),
+      ...(rewriterCopy !== null && { excludesTmp: true }),
+      ...(confinedRole === AUTO_CONFINED_ROLE &&
+        ctx.attachmentRefs.length > 0 && { isAttachmentReadNeeded: true }),
+      ...(launchGuard !== null && { launchGuard }),
+      ...(apiKeyBinding ?? {}),
+      ...(customRun !== null && { customRun }),
+      ...(acpRun !== null && { acpRun }),
+      ...claudeFlags,
+    },
+    now,
+    {
+      onProviderLimits: (limits) => void get().recordProviderLimits({ limits }),
+      onSpawned,
+      owner: {
+        agentId: turnSpanBase.agentId,
+        sessionId: turnSpanBase.sessionId,
+        workspaceId: turnSpanBase.workspaceId,
+        workflowRunId: turnSpanBase.workflowRunId,
+        stepRole: turnSpanBase.stepRole,
+        provider,
+        model: turnSpanBase.model,
+        effort: turnSpanBase.effort,
+        route: turnSpanBase.route,
+        startedAt: turnSpanBase.startedAt,
+        workingDir,
+        mountId: turnMountId,
+      },
+    },
+  )) {
+    try {
+      await applyEvent({ rawEvent });
+    } catch (error) {
+      console.warn('applying a stream event failed, the run keeps reading', error);
     }
   }
   if (progress.streamFailure !== null) {
