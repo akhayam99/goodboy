@@ -7,6 +7,7 @@ import { withoutLend } from './withLend';
 export const takeBackTab = ({ set }: SliceDeps) => {
   return async ({ tabId, sessionId }: LendTabParams): Promise<LendOutcome> => {
     const claimed = browserLendWrites.tabs.claim({ key: browserLendWrites.tabKey({ tabId }) });
+    browserLendWrites.beginTakeBack({ tabId });
     try {
       await invokeCommand<null>('browser_tab_take_back', { args: { tabId } });
       if (!claimed.isCurrent()) {
@@ -18,6 +19,8 @@ export const takeBackTab = ({ set }: SliceDeps) => {
       return { kind: 'done' };
     } catch (error) {
       return claimed.isCurrent() ? { kind: 'refused', error } : { kind: 'stale' };
+    } finally {
+      browserLendWrites.endTakeBack({ tabId });
     }
   };
 };

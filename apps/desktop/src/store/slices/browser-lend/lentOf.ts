@@ -19,15 +19,27 @@ const kindsOf = ({ before, read }: KindsParams): ReadonlyArray<BrowserLendReadKi
   return [...before, read.what];
 };
 
-export const lentOf = ({ lend, before }: Params): BrowserLend => ({
-  tabId: lend.tabId,
-  sessionId: lend.sessionId,
-  origin: lend.origin,
-  state: 'lent',
-  endReason: null,
-  lastRead: lend.lastRead,
-  readKinds: kindsOf({
-    before: before?.state === 'lent' && before.origin === lend.origin ? before.readKinds : [],
-    read: lend.lastRead,
-  }),
-});
+type NewerParams = {
+  readonly first: BrowserLendRead | null;
+  readonly second: BrowserLendRead | null;
+};
+
+const newerOf = ({ first, second }: NewerParams): BrowserLendRead | null => {
+  if (first === null || second === null) {
+    return first ?? second;
+  }
+  return second.at > first.at ? second : first;
+};
+
+export const lentOf = ({ lend, before }: Params): BrowserLend => {
+  const kept = before?.state === 'lent' && before.origin === lend.origin ? before : null;
+  return {
+    tabId: lend.tabId,
+    sessionId: lend.sessionId,
+    origin: lend.origin,
+    state: 'lent',
+    endReason: null,
+    lastRead: newerOf({ first: lend.lastRead, second: kept?.lastRead ?? null }),
+    readKinds: kindsOf({ before: kept?.readKinds ?? [], read: lend.lastRead }),
+  };
+};

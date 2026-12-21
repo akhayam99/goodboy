@@ -7,16 +7,13 @@ import { TAKEN_TOAST } from '../../lendWords';
 
 type Params = {
   readonly sessionId: SessionId;
+  readonly hostSessionId: SessionId;
 };
 
-export const useBrowserLends = ({ sessionId }: Params): void => {
+export const useBrowserLends = ({ sessionId, hostSessionId }: Params): void => {
   const toast = useContext(ToastContext);
   const showRef = useRef(toast?.showToast);
   showRef.current = toast?.showToast;
-
-  useEffect(() => {
-    void useAppStore.getState().loadBrowserLends({ sessionId });
-  }, [sessionId]);
 
   useEffect(() => {
     let isLive = true;
@@ -38,10 +35,13 @@ export const useBrowserLends = ({ sessionId }: Params): void => {
         return;
       }
       unlisten = stop;
+      for (const id of new Set([sessionId, hostSessionId])) {
+        void useAppStore.getState().loadBrowserLends({ sessionId: id });
+      }
     });
     return () => {
       isLive = false;
       unlisten?.();
     };
-  }, []);
+  }, [sessionId, hostSessionId]);
 };

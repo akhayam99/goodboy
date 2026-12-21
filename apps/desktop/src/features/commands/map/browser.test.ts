@@ -16,6 +16,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  stubStoryInvoke,
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
@@ -622,6 +623,66 @@ describe('browser.lend and browser.takeBack', () => {
       tabId: 'live-docs',
       sessionId: session.id,
     });
+  });
+
+  it('lends a shown project pin from the pins and not from the session tabs', async () => {
+    const lendBrowserTab = vi.fn(async () => ({ kind: 'done' as const }));
+    const pin = { ...board, id: 'pin-board', projectId: project.id, sessionId: null };
+    store.setState({
+      lendBrowserTab,
+      browserProjectPins: { [project.id]: [pin] },
+      browserShownPin: { [session.id]: pin.id },
+      browserLiveTabs: { [session.id]: { [docs.id]: 'live-docs', [pin.id]: 'live-pin' } },
+    });
+
+    const step = await runStep({
+      step: { commandId: 'browser.lend', args: { session: session.id } },
+    });
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+
+    expect(step?.status).toBe('needs');
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+    expect(lendBrowserTab).toHaveBeenCalledExactlyOnceWith({
+      tabId: 'live-pin',
+      sessionId: session.id,
+    });
+  });
+
+  it('reports a take back as done when the host event confirming it lands before the answer', async () => {
+    stubStoryInvoke({
+      browser_tab_take_back: () => {
+        store.getState().applyBrowserLendEvent({
+          event: { ...lentDocs, state: 'ended', endReason: 'taken' },
+        });
+        return null;
+      },
+    });
+    store.setState({ browserLends: { [session.id]: { 'live-docs': lentDocs } } });
+
+    const step = await runStep({
+      step: { commandId: 'browser.takeBack', args: { session: session.id } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(store.getState().browserLends).toEqual({});
+  });
+
+  it('still fails a take back when an unrelated end overtakes it', async () => {
+    stubStoryInvoke({
+      browser_tab_take_back: () => {
+        store.getState().applyBrowserLendEvent({
+          event: { ...lentDocs, state: 'ended', endReason: 'closed' },
+        });
+        return null;
+      },
+    });
+    store.setState({ browserLends: { [session.id]: { 'live-docs': lentDocs } } });
+
+    const step = await runStep({
+      step: { commandId: 'browser.takeBack', args: { session: session.id } },
+    });
+
+    expect(step?.status).toBe('failed');
   });
 
   it('asks before it lends and not before it takes back', () => {

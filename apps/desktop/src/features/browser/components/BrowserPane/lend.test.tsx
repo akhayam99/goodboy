@@ -602,6 +602,94 @@ describe('a lent tab shown in a visit', () => {
   });
 });
 
+describe('a visit next to the tabs of the host session', () => {
+  beforeEach(() => {
+    store.setState({
+      browserVisitedTab: {
+        [HOST_ID]: {
+          ownerSessionId: OWNER_ID,
+          tabId: PAYOUTS.id,
+          ownerTitle: 'Fix notify-relay',
+          end: null,
+        },
+      },
+    });
+  });
+
+  it('keeps the mark and the take back of a host tab lent while a visited tab is shown', async () => {
+    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
+    await renderPane();
+
+    const mark = await screen.findByRole('button', { name: /Checkout, lent to the Lead/ });
+    expect(mark).toBeTruthy();
+  });
+
+  it('takes a host tab back for the host session while a visited tab is shown', async () => {
+    lends = [lendOf({ tabId: 'live-checkout', sessionId: HOST_ID })];
+    await renderPane();
+    await screen.findByRole('button', { name: /Checkout, lent to the Lead/ });
+
+    const list = screen.getByRole('navigation', { name: 'Browser tabs' });
+    fireEvent.contextMenu(within(list).getByText('Checkout'));
+    const item = await screen.findByRole('menuitem', { name: 'Take back from the Lead' });
+    await act(async () => {
+      fireEvent.click(item);
+    });
+
+    await waitFor(() => expect(store.getState().browserLends[HOST_ID]).toBeUndefined());
+    expect(callsOf({ command: 'browser_tab_take_back' })).toEqual([
+      { args: { tabId: 'live-checkout' } },
+    ]);
+  });
+});
+
+describe('the lend snapshot', () => {
+  it('loads only after the event listener is registered', async () => {
+    let register: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      register = resolve;
+    });
+    vi.mocked(listen).mockImplementation(async (event, handler) => {
+      await gate;
+      handlers.set(event, [...(handlers.get(event) ?? []), handler]);
+      return () => undefined;
+    });
+
+    await renderPane();
+    expect(callsOf({ command: 'browser_tab_lends' })).toEqual([]);
+
+    await act(async () => {
+      register();
+      await gate;
+    });
+
+    await waitFor(() =>
+      expect(callsOf({ command: 'browser_tab_lends' })).toEqual([{ args: { sessionId: HOST_ID } }]),
+    );
+  });
+
+  it('drops the snapshot of a pane that unmounted before the listener was registered', async () => {
+    let register: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      register = resolve;
+    });
+    vi.mocked(listen).mockImplementation(async (event, handler) => {
+      await gate;
+      handlers.set(event, [...(handlers.get(event) ?? []), handler]);
+      return () => undefined;
+    });
+
+    await renderPane();
+    cleanup();
+    await act(async () => {
+      register();
+      await gate;
+    });
+
+    expect(callsOf({ command: 'browser_tab_lends' })).toEqual([]);
+  });
+});
+
 describe('the all tabs list', () => {
   it('marks a lent row', async () => {
     lends = [lendOf({ tabId: 'live-report', sessionId: HOST_ID })];

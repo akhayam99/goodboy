@@ -7,7 +7,9 @@ import { withLend, withoutLend } from './withLend';
 export const applyEvent = ({ set }: SliceDeps) => {
   return ({ event }: ApplyLendEventParams): void => {
     browserLendWrites.hear({ tabId: event.tabId });
-    if (event.state === 'ended') {
+    const isConfirmingTakeBack =
+      event.endReason === 'taken' && browserLendWrites.isTakingBack({ tabId: event.tabId });
+    if (event.state === 'ended' && !isConfirmingTakeBack) {
       browserLendWrites.tabs.cancel({ key: browserLendWrites.tabKey({ tabId: event.tabId }) });
     }
     set((state) => {
