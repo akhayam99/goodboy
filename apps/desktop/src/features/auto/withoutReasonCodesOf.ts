@@ -1,4 +1,7 @@
-import { AUTO_INFRASTRUCTURE_REASONS } from '@goodboy/core/auto/infrastructure-reason';
+import {
+  AUTO_INFRASTRUCTURE_REASONS,
+  infrastructurePhraseOf,
+} from '@goodboy/core/auto/infrastructure-reason';
 import { REASON_CODES, delegationReasonTextOf } from './delegationReasonTextOf';
 
 type Params = {
@@ -11,7 +14,7 @@ const CODES: ReadonlyArray<string> = [
 
 const ALTERNATION = CODES.join('|');
 
-const BRACKETED = new RegExp(`\\s*[(\\[](?:${ALTERNATION})[)\\]]`, 'g');
+const BRACKETED = new RegExp(` ?[(\\[](?:${ALTERNATION})[)\\]]`, 'g');
 
 const BARE = new RegExp(`\\b(?:${CODES.filter((code) => code.includes('_')).join('|')})\\b`, 'g');
 
@@ -20,10 +23,10 @@ type ReasonSentenceParams = {
 };
 
 const reasonSentenceOf = ({ code }: ReasonSentenceParams): string => {
-  const sentence = delegationReasonTextOf({ reason: code });
-  if (sentence === null) {
-    return '';
-  }
+  const sentence =
+    delegationReasonTextOf({ reason: code }) ??
+    infrastructurePhraseOf({ reason: code }) ??
+    code.replaceAll('_', ' ');
   const plain = sentence.endsWith('.') ? sentence.slice(0, -1) : sentence;
   return `${plain.charAt(0).toLowerCase()}${plain.slice(1)}`;
 };

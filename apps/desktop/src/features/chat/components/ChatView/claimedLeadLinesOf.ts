@@ -62,13 +62,7 @@ export const claimedLeadLinesOf = ({ rows, insertions, shownKeys = NO_KEYS }: Pa
     const claimsRecovery = owner.claimsRecovery;
     const lastIndex = window.texts.length - 1;
     const lines = window.texts.filter((line, index) => {
-      if (shownKeys.has(line.key)) {
-        return false;
-      }
-      if (index < lastIndex && claims?.({ text: line.text }) === true) {
-        return true;
-      }
-      return (
+      const isRecovery =
         claimsRecovery?.({
           text: line.text,
           atMs: line.atMs,
@@ -76,8 +70,14 @@ export const claimedLeadLinesOf = ({ rows, insertions, shownKeys = NO_KEYS }: Pa
           nextAtMs:
             window.texts.slice(index + 1).find((next) => next.atMs > line.atMs)?.atMs ??
             window.endMs,
-        }) === true
-      );
+        }) === true;
+      if (isRecovery) {
+        return true;
+      }
+      if (shownKeys.has(line.key)) {
+        return false;
+      }
+      return index < lastIndex && claims?.({ text: line.text }) === true;
     });
     for (const line of lines) {
       claimedKeys.add(line.key);

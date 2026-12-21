@@ -1,5 +1,6 @@
 import type { AutoDelegation } from '@goodboy/db';
 import type { AgentId } from '@goodboy/types';
+import { isAutoDelegationDeclined } from './isAutoDelegationDeclined';
 import { delegationReplacesOf } from './delegationReplacesOf';
 
 type Params = {
@@ -14,6 +15,7 @@ export const autoReplacementOf = ({ delegation, delegations }: Params): AgentId 
       (candidate) =>
         candidate.id !== delegation.id &&
         !candidate.isAdopted &&
+        !isAutoDelegationDeclined({ delegation: candidate }) &&
         (candidate.retryOf === delegation.id ||
           delegationReplacesOf({ delegation: candidate }) === delegation.id),
     );

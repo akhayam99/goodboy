@@ -144,4 +144,32 @@ describe('an infrastructure recovery line of the Lead', () => {
 
     expect([...claims.claimedKeys]).toEqual(['a2']);
   });
+
+  it('keeps a folded recovery line folded after a rerender marks it shown', () => {
+    const insertions = [cardOf({ delegations: [debuggerOf(FAILED), debuggerOf(NEXT)] })];
+    const rows = rowsOf({ text: 'Its model was refused, so a fresh debugger starts elsewhere.' });
+
+    const claims = claimedLeadLinesOf({ rows, insertions, shownKeys: new Set(['a1', 'a2']) });
+
+    expect([...claims.claimedKeys]).toEqual(['a2']);
+  });
+
+  it('does not fold a shown line while its replacement has not arrived', () => {
+    const rows = rowsOf({ text: 'Its model was refused, so a fresh debugger starts elsewhere.' });
+    const shownKeys = new Set(['a1', 'a2']);
+
+    const early = claimedLeadLinesOf({
+      rows,
+      insertions: [cardOf({ delegations: [debuggerOf(FAILED)] })],
+      shownKeys,
+    });
+    const late = claimedLeadLinesOf({
+      rows,
+      insertions: [cardOf({ delegations: [debuggerOf(FAILED), debuggerOf(NEXT)] })],
+      shownKeys,
+    });
+
+    expect(early.claimedKeys.size).toBe(0);
+    expect([...late.claimedKeys]).toEqual(['a2']);
+  });
 });
