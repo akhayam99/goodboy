@@ -443,6 +443,12 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 - Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell and move the keyboard
   with it; `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
   restores, while the page and not a tool has the focus (`isStageFocused`).
+- With two cells or more the focused cell draws the same `border-focus-ring` as a
+  focused dock panel; the others keep `border-frame-edge`. One session draws none.
+- Maximize lasts while that session keeps the focus: any move of the focus to another
+  session clears it (`useStageMaximizeReset`), so coming back never finds it maximized by
+  surprise. While it holds, the session head shows one **Restore the sessions** icon
+  (`SessionRestoreButton`, ⌘⇧↵) and nothing else changes in the head.
 - Closing a cell does not stop the session and offers Undo for as long as its toast is
   on screen, a hover included. Undo is refused with a sentence when the panes
   changed since, so with two closes in a row the latest Undo works first. Closing

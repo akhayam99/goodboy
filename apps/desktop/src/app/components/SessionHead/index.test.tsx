@@ -201,6 +201,27 @@ describe('the session head', () => {
     ]);
   });
 
+  it('adds one Restore icon to the title row only while the session is maximized', () => {
+    go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID }) });
+    const workspaceId = FLOW_SESSION.workspaceId;
+    renderWorkspace();
+    expect(screen.queryByRole('button', { name: 'Restore the sessions' })).toBeNull();
+
+    act(() =>
+      useAppStore.getState().setStageMaximized({ workspaceId, sessionId: FLOW_SESSION_ID }),
+    );
+    expect(titleRowLabels()).toEqual([
+      'New in this session',
+      'More session actions',
+      'Restore the sessions',
+      'Close session',
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Restore the sessions' }));
+    expect(useAppStore.getState().shellStageMaximized[workspaceId]).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Restore the sessions' })).toBeNull();
+  });
+
   it('starts the rename on a click of the title on the Overview, and on F2', () => {
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID }) });
     renderWorkspace();
