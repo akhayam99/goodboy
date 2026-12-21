@@ -238,6 +238,7 @@ export type {
   ModelDescriptor,
   ModelFamily,
   ModelPrice,
+  ModelPriceChange,
   ModelPriceLevel,
   ModelTier,
   ProviderConnectionState,
