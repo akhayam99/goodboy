@@ -58,10 +58,29 @@ the branch moved ([results.md](results.md#remote-watch)).
 A delegate child of role implementer or CI fixer may carry `publish`: `"push"` or
 `{"mode","reviewer"}` (`parseDelegatePublish`,
 `packages/core/src/auto/publish.ts`). `"force"` and `changesContent` are still
-read and mean nothing: Goodboy picks the kind of push itself. A scribe or read-only role is
+read and mean nothing: `pushKindOf` (`packages/core/src/auto/pushKindOf.ts`)
+picks the kind from origin, as below. A scribe or read-only role is
 `spec_invalid`; a retry drops it and keeps the push of its first attempt. It is stored in `request_json.publish`.
 At the settle `planPublish` writes `result_json.verified.publish`
 (`ResultPublish`), outcome still `completed`.
+
+### The kind of push
+
+`planPublish` reads origin (the start read, or a fresh one on a retry) and asks
+`pushKindOf`:
+
+| Origin                                               | Kind                                             | Record `mode` |
+| ---------------------------------------------------- | ------------------------------------------------ | ------------- |
+| no such branch                                       | first push, plain and pinned                     | `push`        |
+| not read                                             | plain push, git refuses what is not fast forward | `push`        |
+| the checked sha, or an ancestor of it (`isAncestor`) | plain push                                       | `push`        |
+| any other commit                                     | lease push on the sha read, with a backup        | `force`       |
+
+It is the same on GitHub, GitLab and Bitbucket: one `git push` for all three. A
+lease push of a branch the run adopted always asks. It refuses, retry off, "this
+push would drop commits of another author from origin" when origin holds commits
+the start did not (`startHead..origin`) by an author other than the checked
+commit's.
 
 ### The gate
 
@@ -103,13 +122,15 @@ such a record. No `startedAt` counts as old.
 
 ### A force push
 
-1. It needs the online sha read at the attempt's start (`baseline_json.remote`;
-   unknown holds).
+A lease push, the only kind that rewrites origin. A branch not online at the
+start is never one: it is a first push, a plain pinned push of the checked sha
+with no backup, no lease, no force card and no **Undo force push**.
+
+1. It needs the online sha read at the attempt's start (`baseline_json.remote`).
 2. It keeps a backup ref of that online sha (`history_backup_create`, kept stamp,
    so the History prune never drops it), and one of the start head when it
    differs. A backup that cannot be kept holds with "Fetch the branch and try
-   again". A branch not online at the start gets no backup and no **Undo force
-   push**.
+   again".
 3. It compares the branch's own diff on its base at the start with the own diff
    at the checked sha (`readOwnPatch`, `ownDiffFilesDifferOf`: the changed lines
    of each file, so a rebase onto a moved base is the same own diff). Same: the

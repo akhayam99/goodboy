@@ -11,6 +11,7 @@ import {
   holdPushes,
   idsOf,
   LEDGER_FORCE,
+  LEDGER_PATH,
   LEDGER_PUSH,
   leavePushing,
   recordOf,
@@ -411,6 +412,7 @@ describe('the boot sweep of a push left pushing', () => {
     const world = await settle({ publishes: [LEDGER_FORCE] });
     await leavePushing({ world });
     const restarted = restartedWorld({ world });
+    restarted.state.ports.setAncestry(LEDGER_PATH, false);
     await sweepStalePushing({ ctx: restarted.state.ctx });
 
     const retried = await restarted.runtime.publish({

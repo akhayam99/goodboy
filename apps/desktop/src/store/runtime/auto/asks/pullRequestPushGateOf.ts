@@ -97,6 +97,7 @@ const hostRefusalOf = async ({
     branch,
     sha: head,
     changes,
+    isRewrite: false,
   });
   return refusal === null ? null : `Not opened: ${refusal.message}`;
 };

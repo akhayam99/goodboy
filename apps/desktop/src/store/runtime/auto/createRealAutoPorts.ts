@@ -358,6 +358,9 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         diffFromMergeBase: deps.worktreeDiffFromMergeBase,
       },
     }),
+    isAncestor: async ({ worktreePath, sha, head }) =>
+      (await deps.worktreeCommitRange({ worktreePath, base: head, head: sha })).length === 0,
+    readCommitRange: deps.worktreeCommitRange,
     readOwnPatch: readOwnPatch({
       readers: { baseBranchOf, diffFromMergeBase: deps.worktreeDiffFromMergeBase },
     }),

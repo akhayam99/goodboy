@@ -191,8 +191,8 @@ and it runs checks. A command its grants miss is a bug in the grants, never a
 reason to hand the task to another job: a child that returns with `needs="shell"`
 and a denied call recorded for its turn gets `command_denied`, with a hint that
 does not reroute the task. It does not
-push: `"publish":{"mode":"force"}` on its child goes through the publish path,
-with the backup and the confirmation of a force push
+push: `"publish":"push"` on its child goes through the publish path,
+with the backup and the confirmation when origin must be rewritten
 ([pushing.md](pushing.md#a-force-push)), and a raw `git push` stays denied.
 `rewriter` is an alias: a task named for it starts as git.
 

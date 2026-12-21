@@ -197,6 +197,7 @@ export {
 } from './changeGate';
 export { pathsOfPatch, type PathsOfPatchParams } from './patchPaths';
 export { ownDiffFilesDifferOf } from './ownDiffFilesDifferOf';
+export { pushKindOf, type PushKind } from './pushKindOf';
 export { changedLinesOfPatch } from './patchLineCount';
 export { isModelNamedIn, isPullNamedIn, isReviewAskedIn } from './userAskOf';
 export {

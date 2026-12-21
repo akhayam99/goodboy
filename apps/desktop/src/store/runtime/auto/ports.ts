@@ -1,3 +1,4 @@
+import type { RangeCommit } from '../../../features/worktree/worktree';
 import type {
   AutoDelegationRole,
   AutoJobName,
@@ -248,6 +249,18 @@ export type ReadHostChangesParams = Readonly<{
 export type HostChanges = Readonly<{
   paths: ReadonlyArray<string>;
   patch: string;
+}>;
+
+export type IsAncestorParams = Readonly<{
+  worktreePath: string;
+  sha: string;
+  head: string;
+}>;
+
+export type ReadCommitRangeParams = Readonly<{
+  worktreePath: string;
+  base: string;
+  head: string;
 }>;
 
 export type ReadOwnPatchParams = Readonly<{
@@ -539,6 +552,8 @@ export type AutoPorts = Readonly<{
   readMountSnapshot: (params: ReadMountSnapshotParams) => Promise<MountSnapshot | null>;
   readCommittedFiles: (params: ReadCommittedFilesParams) => Promise<ReadonlyArray<string>>;
   readOwnPatch: (params: ReadOwnPatchParams) => Promise<string>;
+  isAncestor: (params: IsAncestorParams) => Promise<boolean>;
+  readCommitRange: (params: ReadCommitRangeParams) => Promise<ReadonlyArray<RangeCommit>>;
   readCommittedPatch: (params: ReadCommittedFilesParams) => Promise<string>;
   setAsidePaths: (params: SetAsidePathsParams) => Promise<SetAsidePathsOutcome>;
   readHostChanges: (params: ReadHostChangesParams) => Promise<HostChanges>;

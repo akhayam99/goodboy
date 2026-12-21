@@ -382,9 +382,10 @@ describe('a force push by the git agent', () => {
     world.state.ports.setRemoteReads(LEDGER_MOUNT.worktreePath ?? '', [
       { kind: 'sha', branch: 'ak/ledger-export', sha: 'remote111' },
     ]);
+    world.state.ports.setAncestry(LEDGER_MOUNT.worktreePath ?? '', false);
     await runChild({
       world,
-      child: { ...gitChild, publish: { mode: 'force' } },
+      child: { ...gitChild, publish: 'push' },
       lines: [],
     });
 

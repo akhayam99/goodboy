@@ -3,6 +3,8 @@ import {
   isPublishAskedOf,
   ownDiffFilesDifferOf,
   publishGateOf,
+  pushKindOf,
+  type PushKind,
   type ChangeRules,
   type DelegatePublish,
   type LeadPermissionValue,
@@ -36,8 +38,12 @@ export type PlanPublishParams = Readonly<{
   changes: ChangeRules;
 }>;
 
+const FOREIGN_COMMITS =
+  'this push would drop commits of another author from origin, so nothing was pushed';
+
 type HeldParams = {
   readonly wanted: DelegatePublish;
+  readonly mode?: ResultPublish['mode'];
   readonly branch: string | null;
   readonly sha: string | null;
   readonly message: string;
@@ -45,8 +51,16 @@ type HeldParams = {
   readonly tries: number;
 };
 
-const held = ({ wanted, branch, sha, message, isRetryable, tries }: HeldParams): ResultPublish => ({
-  mode: wanted.mode,
+const held = ({
+  wanted,
+  mode = wanted.mode,
+  branch,
+  sha,
+  message,
+  isRetryable,
+  tries,
+}: HeldParams): ResultPublish => ({
+  mode,
   state: 'failed',
   branch,
   sha,
@@ -90,6 +104,53 @@ const differingFilesOf = async ({
   }
 };
 
+type KindParams = {
+  readonly ports: AutoPorts;
+  readonly worktreePath: string;
+  readonly remote: RemoteRead | null;
+  readonly sha: string;
+};
+
+const kindOf = async ({ ports, worktreePath, remote, sha }: KindParams): Promise<PushKind> => {
+  if (remote === null || remote.kind !== 'sha' || remote.sha === sha) {
+    return pushKindOf({ remote, sha, isAncestor: null });
+  }
+  const isAncestor = await ports
+    .isAncestor({ worktreePath, sha: remote.sha, head: sha })
+    .catch((): null => null);
+  return pushKindOf({ remote, sha, isAncestor });
+};
+
+type ForeignParams = {
+  readonly ports: AutoPorts;
+  readonly worktreePath: string;
+  readonly startHead: string;
+  readonly remoteSha: string;
+  readonly sha: string;
+};
+
+const isDroppingOthersOf = async ({
+  ports,
+  worktreePath,
+  startHead,
+  remoteSha,
+  sha,
+}: ForeignParams): Promise<boolean> => {
+  if (startHead === remoteSha) {
+    return false;
+  }
+  try {
+    const [unseen, tip] = await Promise.all([
+      ports.readCommitRange({ worktreePath, base: startHead, head: remoteSha }),
+      ports.readCommitRange({ worktreePath, base: `${sha}~1`, head: sha }),
+    ]);
+    const mine = tip.find((commit) => commit.sha === sha)?.author.toLowerCase();
+    return mine !== undefined && unseen.some((commit) => commit.author.toLowerCase() !== mine);
+  } catch {
+    return false;
+  }
+};
+
 type HostHoldParams = {
   readonly ports: AutoPorts;
   readonly sessionId: SessionId;
@@ -99,6 +160,7 @@ type HostHoldParams = {
   readonly sha: string;
   readonly tries: number;
   readonly changes: ChangeRules;
+  readonly isRewrite: boolean;
 };
 
 const hostChangeHoldOf = async ({
@@ -110,6 +172,7 @@ const hostChangeHoldOf = async ({
   sha,
   tries,
   changes,
+  isRewrite,
 }: HostHoldParams): Promise<ResultPublish | null> => {
   const refusal = await hostChangeRefusalOf({
     ports,
@@ -118,6 +181,7 @@ const hostChangeHoldOf = async ({
     branch,
     sha,
     changes,
+    isRewrite,
   });
   if (refusal === null) {
     return null;
@@ -161,6 +225,9 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
       tries,
     });
   }
+  const remote = params.remote;
+  const kind = await kindOf({ ports, worktreePath, remote, sha });
+  const mode = kind === 'lease' ? 'force' : 'push';
   const hostHold = await hostChangeHoldOf({
     ports,
     sessionId: params.sessionId,
@@ -170,15 +237,13 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
     sha,
     tries,
     changes: params.changes,
+    isRewrite: kind === 'lease',
   });
   if (hostHold !== null) {
-    return hostHold;
+    return { ...hostHold, mode };
   }
-  const remote = params.remote;
-  const mode = remote?.kind === 'absent' ? 'push' : wanted.mode;
   const record: ResultPublish = {
-    ...held({ wanted, branch, sha, message: '', isRetryable: false, tries }),
-    mode,
+    ...held({ wanted, mode, branch, sha, message: '', isRetryable: false, tries }),
     state: 'awaiting_confirm',
     message: null,
   };
@@ -189,23 +254,14 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
     isOwnBranch: params.isOwnBranch,
   });
   const state = isAsked ? record.state : 'pushing';
-  if (mode === 'push') {
+  if (kind !== 'lease' || remote === null || remote.kind !== 'sha') {
     return { ...record, state };
-  }
-  if (remote === null || remote.kind !== 'sha') {
-    return held({
-      wanted,
-      branch,
-      sha,
-      message: 'origin was not read when the agent started, so a force push is not safe',
-      isRetryable: false,
-      tries,
-    });
   }
   const startHead = snapshotOf({ baseline })?.head ?? null;
   if (startHead === null) {
     return held({
       wanted,
+      mode,
       branch,
       sha,
       message: 'the start of the work was not recorded, so no backup can be kept',
@@ -223,12 +279,23 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
   if (differing === null) {
     return held({
       wanted,
+      mode,
       branch,
       sha,
       message: 'the files could not be compared with the start, so nothing was pushed',
       isRetryable: true,
       tries,
     });
+  }
+  const isDropping = await isDroppingOthersOf({
+    ports,
+    worktreePath,
+    startHead,
+    remoteSha: remote.sha,
+    sha,
+  });
+  if (isDropping) {
+    return held({ wanted, mode, branch, sha, message: FOREIGN_COMMITS, isRetryable: false, tries });
   }
   try {
     const backupRef = await ports.createBackup({ worktreePath, branch, sha: remote.sha });
@@ -245,6 +312,7 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
   } catch (error) {
     return held({
       wanted,
+      mode,
       branch,
       sha,
       message: `a backup of the branch on origin could not be kept (${formatError(error)}), so nothing was pushed. Fetch the branch and try again`,

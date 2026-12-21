@@ -692,7 +692,11 @@ export const worktreeRebaseConflicts = async ({
 }: AbortRebaseParams): Promise<ReadonlyArray<RebaseConflictFile>> =>
   invokeCommand<ReadonlyArray<RebaseConflictFile>>('worktree_rebase_conflicts', { worktreePath });
 
-export type RangeCommit = { readonly sha: string; readonly subject: string };
+export type RangeCommit = {
+  readonly sha: string;
+  readonly subject: string;
+  readonly author: string;
+};
 
 export type CommitRangeParams = {
   readonly worktreePath: string;

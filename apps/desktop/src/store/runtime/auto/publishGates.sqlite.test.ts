@@ -306,9 +306,10 @@ describe('a force push', () => {
     world.state.ports.setRemoteReads(pathOf({ mount: LEDGER_MOUNT }), [
       { kind: 'sha', branch: 'ak/ledger-export', sha: 'remote111' },
     ]);
+    world.state.ports.setAncestry(pathOf({ mount: LEDGER_MOUNT }), false);
     await runChild({
       world,
-      child: pusher({ publish: { mode: 'force' } }),
+      child: pusher({ publish: 'push' }),
       text: done,
     });
     return world;
