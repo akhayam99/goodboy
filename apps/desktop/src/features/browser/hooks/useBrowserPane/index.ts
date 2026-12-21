@@ -246,6 +246,8 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
 
   const lends = useBrowserLendFacts({
     liveSessionId,
+    hostSessionId: sessionId,
+    visitedTabId: visitedTab?.id ?? null,
     isVisiting: visitedTab !== null,
     shown: shown?.tab ?? null,
     liveIdOf: liveOf,

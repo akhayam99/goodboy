@@ -25,6 +25,8 @@ type TextParams = {
 
 type Params = {
   readonly liveSessionId: SessionId;
+  readonly hostSessionId: SessionId;
+  readonly visitedTabId: string | null;
   readonly isVisiting: boolean;
   readonly shown: BrowserTab | null;
   readonly liveIdOf: (params: TabParams) => string | undefined;
@@ -35,6 +37,8 @@ type Params = {
 
 export const useBrowserLendFacts = ({
   liveSessionId,
+  hostSessionId,
+  visitedTabId,
   isVisiting,
   shown,
   liveIdOf,
@@ -42,17 +46,23 @@ export const useBrowserLendFacts = ({
   isAsleep,
   setError,
 }: Params): BrowserLendFacts => {
-  useBrowserLends({ sessionId: liveSessionId });
+  useBrowserLends({ sessionId: liveSessionId, hostSessionId });
   const isBridgeOn = useLendBridge();
-  const lends = useAppStore((state) => state.browserLends[liveSessionId]);
+  const ownerLends = useAppStore((state) => state.browserLends[liveSessionId]);
+  const hostLends = useAppStore((state) => state.browserLends[hostSessionId]);
   const hasLead = useAppStore((state) =>
     hasSessionLead({ agents: state.sessionPhaseRuns[liveSessionId] }),
   );
   const shownKeyRef = useRef<string | null>(null);
   shownKeyRef.current = shown?.id ?? null;
 
+  const isVisitedTab = ({ tab }: TabParams): boolean => tab.id === visitedTabId;
+  const sessionOf = ({ tab }: TabParams): SessionId =>
+    isVisitedTab({ tab }) ? liveSessionId : hostSessionId;
+
   const entryOf = ({ tab }: TabParams): BrowserLend | null => {
     const liveId = liveIdOf({ tab });
+    const lends = isVisitedTab({ tab }) ? ownerLends : hostLends;
     return liveId === undefined ? null : (lends?.[liveId] ?? null);
   };
 
@@ -84,7 +94,7 @@ export const useBrowserLendFacts = ({
       }
       void settle({
         tabKey: shown?.id ?? null,
-        outcome: useAppStore.getState().lendBrowserTab({ tabId, sessionId: liveSessionId }),
+        outcome: useAppStore.getState().lendBrowserTab({ tabId, sessionId: sessionOf({ tab }) }),
       });
     },
     takeBack: ({ tab }) => {
@@ -94,13 +104,15 @@ export const useBrowserLendFacts = ({
       }
       void settle({
         tabKey: shown?.id ?? null,
-        outcome: useAppStore.getState().takeBackBrowserTab({ tabId, sessionId: liveSessionId }),
+        outcome: useAppStore
+          .getState()
+          .takeBackBrowserTab({ tabId, sessionId: sessionOf({ tab }) }),
       });
     },
     dismiss: () => {
       const tabId = shown === null ? undefined : liveIdOf({ tab: shown });
-      if (tabId !== undefined) {
-        useAppStore.getState().dismissBrowserLend({ tabId, sessionId: liveSessionId });
+      if (shown !== null && tabId !== undefined) {
+        useAppStore.getState().dismissBrowserLend({ tabId, sessionId: sessionOf({ tab: shown }) });
       }
     },
   };
