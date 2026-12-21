@@ -27,11 +27,7 @@ const SECRET_LABEL = String.raw`((?:${SECRET_LABELS})\\?["']?)`;
 
 const AUTH_SCHEME = String.raw`(?:bearer|basic|digest|token|jwt|apikey|negotiate|dpop)\s+`;
 
-const QUOTED_VALUE = String.raw`(\\"(?:[^"\\\n]|\\[^"\n])*\\"|\\"[^\s"',;&\\]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')`;
-
-const SECRET_VALUE = String.raw`(\[redacted\]|\\"(?:[^"\\\n]|\\[^"\n])*\\"|\\"[^\s"',;&\\]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^\s"',;&\[{][^\s"',;&]*)`;
-
-const NESTED_OPENER = String.raw`(\[\s*|\{\s*"(?:\\.|[^"\\\n])*"\s*:\s*)`;
+const SECRET_VALUE = String.raw`(\[redacted\]|\\"(?:[^"\\\n]|\\\\\\"|\\[^"\n])*\\"|\\"[^\s"',;&\\]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^\s"',;&\[{][^\s"',;&]*)`;
 
 const LABELLED_SECRET_PATTERN = new RegExp(
   String.raw`${SECRET_LABEL}(?:(\s*[:=]\s*)|(\s+))(?:${AUTH_SCHEME})?${SECRET_VALUE}`,
@@ -44,13 +40,86 @@ const TOKEN_LABEL_PATTERN = new RegExp(
 );
 
 const NESTED_PATTERN = new RegExp(
-  String.raw`((?:${SECRET_LABELS}|token|bearer)\\?["']?\s*[:=]\s*)${NESTED_OPENER}${QUOTED_VALUE}`,
+  String.raw`((?:${SECRET_LABELS}|token|bearer)\\?["']?\s*[:=]\s*)[\[{]`,
   'gi',
 );
 
 const MIN_LOOSE_VALUE = 6;
 
 const REDACTED = '[redacted]';
+
+type StringEndParams = {
+  readonly text: string;
+  readonly from: number;
+  readonly quote?: string;
+};
+
+type SubtreeParams = { readonly text: string; readonly open: number };
+
+type TextParams = { readonly text: string };
+
+const stringEnd = ({ text, from, quote }: StringEndParams): number => {
+  let i = from;
+  while (i < text.length) {
+    const next = text[i + 1];
+    if (text[i] !== '\\') {
+      i += 1;
+      if (text[i - 1] === quote) {
+        return i;
+      }
+      continue;
+    }
+    if (quote === undefined && next === '"') {
+      return i + 2;
+    }
+    i += 2;
+    if (quote === undefined && next === '\\') {
+      i += text[i] === '\\' ? 2 : 1;
+    }
+  }
+  return text.length;
+};
+
+const subtreeEnd = ({ text, open }: SubtreeParams): number => {
+  let depth = 0;
+  let i = open;
+  while (i < text.length) {
+    const c = text[i];
+    if (c === '\\' && text[i + 1] === '"') {
+      i = stringEnd({ text, from: i + 2 });
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      i = stringEnd({ text, from: i + 1, quote: c });
+      continue;
+    }
+    i += 1;
+    if (c === '[' || c === '{') {
+      depth += 1;
+    }
+    if (c === ']' || c === '}') {
+      depth -= 1;
+      if (depth <= 0) {
+        return i;
+      }
+    }
+  }
+  return text.length;
+};
+
+const maskSubtrees = ({ text }: TextParams): string => {
+  let out = '';
+  let at = 0;
+  for (const match of text.matchAll(NESTED_PATTERN)) {
+    const open = match.index + match[0].length - 1;
+    if (match.index < at) {
+      continue;
+    }
+    out += text.slice(at, open) + REDACTED;
+    at = subtreeEnd({ text, open });
+  }
+  return out + text.slice(at);
+};
 
 export const redactSecrets = ({ text }: { readonly text: string }): string => {
   const withoutUserinfo = text.replace(URL_USERINFO_PATTERN, `$1${REDACTED}@`);
@@ -59,7 +128,7 @@ export const redactSecrets = ({ text }: { readonly text: string }): string => {
     (current, pattern) => current.replace(pattern, REDACTED),
     withoutKeys,
   );
-  return withoutOpaque
+  const withoutLabelled = withoutOpaque
     .replace(BEARER_PATTERN, `$1$2${REDACTED}`)
     .replace(
       LABELLED_SECRET_PATTERN,
@@ -82,9 +151,6 @@ export const redactSecrets = ({ text }: { readonly text: string }): string => {
     .replace(
       TOKEN_LABEL_PATTERN,
       (_match, label: string, separator: string) => `${label}${separator}${REDACTED}`,
-    )
-    .replace(
-      NESTED_PATTERN,
-      (_match, label: string, opener: string) => `${label}${opener}${REDACTED}`,
     );
+  return maskSubtrees({ text: withoutLabelled });
 };
