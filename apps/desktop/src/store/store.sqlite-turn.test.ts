@@ -278,8 +278,7 @@ describe('sendTurn on sqlite: cancel', () => {
 
     const runs = await providerRuns();
     expect(storySpies.cancelTurn).toHaveBeenCalledExactlyOnceWith(runs[0]?.id);
-    expect(runs.map((run) => run.status_kind)).toEqual(['failed']);
-    expect(runs[0]?.status_payload).toContain('cancelled by user');
+    expect(runs.map((run) => run.status_kind)).toEqual(['cancelled']);
     expect(await spans()).toEqual([{ run_id: runs[0]?.id, end_reason: 'cancelled' }]);
     expect((await agentRows()).map((row) => row.status)).toEqual(['stopped']);
     expect(await sessionState()).toBe('idle');

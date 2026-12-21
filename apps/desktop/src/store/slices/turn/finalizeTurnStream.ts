@@ -112,7 +112,7 @@ export const finalizeTurnStream = async ({ set, get, ctx }: Params) => {
     tauriDatabase,
     runId,
     wasCancelled
-      ? { kind: 'failed', finishedAt: now(), error: 'cancelled by user' }
+      ? { kind: 'cancelled', finishedAt: now() }
       : { kind: 'succeeded', finishedAt: now() },
   );
   if (!wasCancelled && assistantText.length > 0) {

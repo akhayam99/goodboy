@@ -22,11 +22,13 @@ finalize (a question delegate, a workflow continue) would wait for itself.
 | Path                                                                             | Run status                                       |
 | -------------------------------------------------------------------------------- | ------------------------------------------------ |
 | The stream and its finalize step complete                                        | `succeeded`                                      |
-| The same, but a stop landed                                                      | `failed`, "cancelled by user"                    |
+| The same, but a stop landed                                                      | `cancelled`                                      |
 | A stop lands before the spawn (`claimTurnStart`)                                 | `cancelled`                                      |
 | The step's agent cannot be resolved                                              | `failed`                                         |
 | A throw inside the stream or finalize step, or the run a fallback rerun replaces | `failed`                                         |
 | Turn admission refused (`claimTurnAdmission`)                                    | `failed`, with the `turnRefusalMessage` sentence |
+
+A run row from 0.64 or older that a stop closed holds `failed` with the error "cancelled by user". `readRunLedgerOutcome` still reads it as a stop.
 
 A throw before the run row exists (the user message write) leaves no run. A
 throw in the prompt or spawn build closes the run `failed` (`cancelled` when a
