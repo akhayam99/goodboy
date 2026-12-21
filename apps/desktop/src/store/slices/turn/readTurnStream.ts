@@ -115,7 +115,13 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
     agentId: activeAgentId,
   });
   const isAutoChild = isAutoChildTurn({ input: ctx.input, confinedRole, childTurn: ctx.childTurn });
-  const roleTools = roleToolsOf({ confinedRole, isAutoChild });
+  const roleTools = roleToolsOf({
+    confinedRole,
+    isAutoChild,
+    mountRoots: (get().sessionMounts[sessionId] ?? []).flatMap((view) =>
+      view.worktreePath === null ? [] : [view.worktreePath],
+    ),
+  });
   const childGuard = ctx.childTurn?.guard ?? null;
   const launchGuard = childGuard === null ? null : launchGuardRulesOf({ guard: childGuard });
   for await (const rawEvent of runTurn(

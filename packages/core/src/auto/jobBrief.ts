@@ -35,6 +35,19 @@ const SET_NEVER_LINES = {
     " Never run git push, gh pr edit or gh api to write: the app pushes your commits when the Lead asked for it, with a backup and the user's confirmation for a force push.",
 } as const satisfies Readonly<Record<AutoPermissionSet, string>>;
 
+const READ_RUNS =
+  'git reads (log, diff, show, status, blame, grep, ls-files, rev-parse, fetch), gh reads (pr, issue, run, repo), the project checks (test, lint, typecheck, build) and `"$GOODBOY_BIN" query` reads. Read a pull request, its checks and its review threads with `query github pr`, `pr-checks` and `pr-comments`, never with `gh api graphql`';
+
+const SET_RUNS = {
+  read: `You can run: ${READ_RUNS}.`,
+  text: `You can run: ${READ_RUNS}.`,
+  write: `You can run: ${READ_RUNS}, plus \`git add\` and \`git commit\`. You never run \`git push\`: to hand a push over, commit, then say in your report which branch should be pushed and the app pushes it after its checks.`,
+  history: `You can run: ${READ_RUNS}, plus every history and branch command. You never run \`git push\`: to hand a push over, finish the history, then say in your report which branch should be pushed, or write the marked action.`,
+} as const satisfies Readonly<Record<AutoPermissionSet, string>>;
+
+const NO_SHELL_NEED_LINE =
+  'Never close with `needs="shell"` for a command listed in "You can run". If a command outside it is needed, name that command in the line after the close.';
+
 type JobParams = {
   readonly job: AutoJobName;
 };
@@ -62,6 +75,8 @@ export const jobBriefOf = ({ job, area }: BriefParams): string => {
     `Job: ${job}${area === null ? '' : ` in ${area}`}. Yours: ${record.yours}.`,
     `Not yours: ${record.notYours}.`,
     SET_LINES[record.set],
+    SET_RUNS[record.set],
+    NO_SHELL_NEED_LINE,
     NO_DESKTOP_APP_LINE,
     crossingLineOf({ job }),
   ].join('\n');

@@ -54,6 +54,24 @@ describe('buildIntegrationsGuard', () => {
     expect(guard).not.toContain('slack:');
   });
 
+  it('lists no verb a child is refused and no push line', () => {
+    const child = buildIntegrationsGuard({
+      providers: ['github', 'gitlab'],
+      isBridgeServing: true,
+      isAutoChild: true,
+    });
+
+    expect(child).toContain('pr-checks');
+    expect(child).toContain('pr-comments');
+    for (const verb of ['push', 'pr-create', 'pr-merge', 'mr-create', 'mr-merge']) {
+      expect(child).not.toMatch(new RegExp(`[ ,]${verb}(,|$)`, 'm'));
+    }
+    expect(child).not.toContain('act on ONE mount');
+    const hand = buildIntegrationsGuard({ providers: ['github'], isBridgeServing: true });
+    expect(hand).toContain('push,');
+    expect(hand).toContain('act on ONE mount');
+  });
+
   it('names the command an agent has to type', () => {
     const guard = buildIntegrationsGuard({ providers: ['linear'], isBridgeServing: true });
 

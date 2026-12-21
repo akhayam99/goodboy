@@ -4,6 +4,12 @@ import { autoJobOf, type AutoDelegationRole } from './roles';
 
 type RoleParams = {
   readonly role: AutoDelegationRole;
+  readonly mountRoots?: ReadonlyArray<string>;
+};
+
+type MountGrantsParams = {
+  readonly grants: ReadonlyArray<string>;
+  readonly mountRoots: ReadonlyArray<string>;
 };
 
 type CommandsParams = {
@@ -273,7 +279,18 @@ export type RoleToolFlags = {
   readonly isGrantOnly: boolean;
 };
 
-export const roleToolFlagsOf = ({ role }: RoleParams): RoleToolFlags => {
+const GIT_GRANT_OPEN = 'Bash(git ';
+
+const mountGrantsOf = ({ grants, mountRoots }: MountGrantsParams): ReadonlyArray<string> => [
+  ...grants,
+  ...grants.flatMap((grant) =>
+    grant.startsWith(GIT_GRANT_OPEN)
+      ? mountRoots.map((root) => `Bash(git -C ${root} ${grant.slice(GIT_GRANT_OPEN.length)}`)
+      : [],
+  ),
+];
+
+export const roleToolFlagsOf = ({ role, mountRoots = [] }: RoleParams): RoleToolFlags => {
   const set = JOBS[autoJobOf({ role })].set;
   const isGrantOnly = set !== 'write';
   const isHistory = set === 'history';
@@ -281,22 +298,28 @@ export const roleToolFlagsOf = ({ role }: RoleParams): RoleToolFlags => {
   return {
     tools: isGrantOnly ? GRANT_ONLY_TOOLS : [],
     allowed: isGrantOnly
-      ? [
-          ...READ_COMMAND_GRANTS,
-          ...QUERY_READ_GRANTS,
-          ...CHECK_GRANTS,
-          ...(isLendReader ? BROWSER_QUERY_GRANTS : []),
-          ...(isHistory ? HISTORY_GRANTS : []),
-        ]
+      ? mountGrantsOf({
+          grants: [
+            ...READ_COMMAND_GRANTS,
+            ...QUERY_READ_GRANTS,
+            ...CHECK_GRANTS,
+            ...(isLendReader ? BROWSER_QUERY_GRANTS : []),
+            ...(isHistory ? HISTORY_GRANTS : []),
+          ],
+          mountRoots,
+        })
       : [],
-    denied: [
-      ...RAW_PUSH_DENIES,
-      ...HOST_SHELL_DENIES,
-      ...(isLendReader ? [] : BROWSER_QUERY_DENIES),
-      ...(isGrantOnly && !isHistory ? COMMIT_DENIES : []),
-      ...(isGrantOnly ? [...READ_ONLY_DENIES, ...QUERY_WRITE_DENIES] : []),
-      ...(isHistory ? INTERACTIVE_DENIES : []),
-    ],
+    denied: mountGrantsOf({
+      grants: [
+        ...RAW_PUSH_DENIES,
+        ...HOST_SHELL_DENIES,
+        ...(isLendReader ? [] : BROWSER_QUERY_DENIES),
+        ...(isGrantOnly && !isHistory ? COMMIT_DENIES : []),
+        ...(isGrantOnly ? [...READ_ONLY_DENIES, ...QUERY_WRITE_DENIES] : []),
+        ...(isHistory ? INTERACTIVE_DENIES : []),
+      ],
+      mountRoots,
+    }),
     isGrantOnly,
   };
 };

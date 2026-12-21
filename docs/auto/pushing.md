@@ -40,6 +40,11 @@ workspace token, so the publish step runs in Goodboy with Goodboy's
 credentials. Bitbucket
 credentials never leave Goodboy's store. Reads go through the bridge.
 
+A child's prompt carries no push, fork or switch line: its scope guard
+(`buildScopeGuard` with `isAutoChild`) names the folder that is its own, the
+mounts it only reads and what it never touches, and its integrations guard
+lists no refused verb.
+
 Two backstops sit behind the boundary and are not the boundary:
 
 - a git config in the env (`GIT_CONFIG_*`) that makes any push fail: pushurl

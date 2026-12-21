@@ -75,6 +75,10 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
   only), and `sessionBranchNaming` reads it, so the start preview, the Settings
   preview and the branch cut agree. `createProjectMount`, `forkMount`, the mount
   preflight and the Settings Branch name preview ask before they read it.
+- A child of a Lead gets a short scope instead of the mount commands:
+  `buildScopeGuard` with `isAutoChild` lists the folder it writes, the mounts it only reads and what
+  it never touches (another session's worktree, the git directory by hand,
+  generated output). It has no `mount fork`, `mount switch` or push line.
 - A name an agent asks for (`mount fork`, `mount switch --create`) or the New branch form gives goes through the same
   prefix (project, then workspace, then the default). A name that already
   starts with `<prefix>/` stays as it is, `feat/x` becomes `<prefix>/feat-x`
