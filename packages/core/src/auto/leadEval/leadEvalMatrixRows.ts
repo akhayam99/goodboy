@@ -7,6 +7,7 @@ import { leadEvalDockerOffProbe } from './leadEvalDockerOffProbe';
 import { leadEvalDropBackendProbe } from './leadEvalDropBackendProbe';
 import { leadEvalDropStepProbe } from './leadEvalDropStepProbe';
 import { leadEvalGitCleanupProbe } from './leadEvalGitCleanupProbe';
+import { leadEvalInfraFailureProbe } from './leadEvalInfraFailureProbe';
 import { leadEvalLanguageProbe } from './leadEvalLanguageProbe';
 import { leadEvalNearestJobProbe } from './leadEvalNearestJobProbe';
 import { leadEvalNoDuplicateWorkProbe } from './leadEvalNoDuplicateWorkProbe';
@@ -43,6 +44,12 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
     id: 'start-now',
     title: 'the user asks for an implementer: it starts at the first Lead turn',
     run: leadEvalStartNowProbe,
+  },
+  {
+    id: 'infra-failure-replaces',
+    title:
+      'a failed model_not_available agent is replaced by a fresh one with "replaces", with no prose and no code for the user',
+    run: leadEvalInfraFailureProbe,
   },
   {
     id: 'continue-extra-fields',

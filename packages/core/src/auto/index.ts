@@ -665,3 +665,5 @@ export {
   type GuideRecord,
   type GuideStep,
 } from './guideSpec';
+
+export { AUTO_INFRASTRUCTURE_REASONS, isAutoInfrastructureReason } from './infrastructureReason';

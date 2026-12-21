@@ -99,6 +99,39 @@ describe('the attachments the delivery names to the Lead', () => {
     expect(text).toContain('attachments: img-1 (harborline-nav.png)');
   });
 
+  it('gives the absolute path of an image stored in the session scratch folder', () => {
+    const [row] = withImage;
+    const text = buildDeliveryText({
+      ...input,
+      rows: [
+        {
+          id: 'outbox-9',
+          payload: {
+            ...row!.payload,
+            images: [
+              {
+                ...row!.payload.images[0]!,
+                relPath: '.goodboy/attachments/img-1-harborline-nav.png',
+                dir: '/scratch/session-harborline',
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+    expect(text).toContain(
+      'img-1 (harborline-nav.png) at /scratch/session-harborline/.goodboy/attachments/img-1-harborline-nav.png',
+    );
+  });
+
+  it('never emits a relative attachment path when the folder is unknown', () => {
+    const text = buildDeliveryText({ ...input, rows: withImage });
+
+    expect(text).not.toContain('.goodboy/attachments');
+    expect(text).not.toContain(' at ');
+  });
+
   it('adds the block of the attachments still in play after the artifacts', () => {
     const text = buildDeliveryText({
       ...input,

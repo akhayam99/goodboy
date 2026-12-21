@@ -1,5 +1,6 @@
 import type { AutoOutcome } from '@goodboy/db';
 import { isRecord } from '@goodboy/types/helpers';
+import { infrastructurePhraseOf } from './infrastructureReason';
 import { oneLine } from './oneLine';
 import type { ChildClosing, ChildCompletion, ChildNeeds, ChildReturn } from './closing';
 import { rolesWithCapabilityOf } from './roleCapabilities';
@@ -478,13 +479,22 @@ const COMMIT_CLAIM = /\bcommit(?:ted|s)?\b/i;
 const NO_FILES_FOR_COMMIT_LINE =
   '  it says it committed, but the app sees no changed file for this attempt: check which folder and branch it worked in before you call this done';
 
+type SuffixParams = {
+  readonly reason: string | null;
+};
+
+const infrastructureSuffixOf = ({ reason }: SuffixParams): string => {
+  const phrase = infrastructurePhraseOf({ reason });
+  return phrase === null ? '' : `: ${phrase}`;
+};
+
 export const renderDelegationResult = ({ result, label }: RenderResultParams): string => {
   const who =
     label === undefined
       ? `${result.role} ${result.childAgentId} (${result.delegationId})`
       : `${label} (${result.role} ${result.childAgentId}, ${result.delegationId})`;
   const lines: string[] = [
-    `- ${who}: ${result.outcome}${result.reason === null ? '' : `, ${result.reason}`}`,
+    `- ${who}: ${result.outcome}${result.reason === null ? '' : `, ${result.reason}`}${infrastructureSuffixOf({ reason: result.reason })}`,
     `  ran on ${result.routing.provider} ${result.routing.model} ${result.routing.effort}; ${result.process.turns} turns, ${Math.round(result.process.durationMs / 1000)}s, cost ${result.cost.usd === null ? 'unknown' : `${result.cost.usd.toFixed(2)} USD (${result.cost.basis})`}`,
   ];
   if (result.reason === 'declined') {
