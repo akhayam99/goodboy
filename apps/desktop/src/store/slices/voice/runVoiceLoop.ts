@@ -24,7 +24,6 @@ import { handleTableOf } from '../../../features/voice/tools/handleTableOf';
 import { lookToolsOf } from '../../../features/voice/tools/look/lookToolsOf';
 import { runLookTool } from '../../../features/voice/tools/runLookTool';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
-import { sessionById } from '../sessions/sessionIndex';
 import { addLoopItems } from './addLoopItems';
 import { LOOP_KEY } from './loopKey';
 import type { LoopRuns } from './loopRuns';
@@ -38,6 +37,7 @@ import { syncPlanHistory } from './syncPlanHistory';
 import type { LoopParams, GetFn, SetFn } from './types';
 import type { UtteranceRoute } from './utteranceRoute';
 import { voiceModelComplete } from './voiceModelComplete';
+import { voiceWorkspaceIdOf } from './voiceModelOf';
 import { createVoicePhrase } from './warm/createVoicePhrase';
 import { voiceWarmPool } from './warm/voiceWarmPool';
 import { waitingStepOf } from './waitingStepOf';
@@ -120,8 +120,7 @@ export const runVoiceLoop =
     const claim = latest.claim({ key: LOOP_KEY });
     const screen = ports.readScreen();
     const sessionId = screen.sessionId;
-    const sessionWorkspaceId =
-      sessionId === null ? null : (sessionById(get().sessions, sessionId)?.workspaceId ?? null);
+    const phraseWorkspaceId = voiceWorkspaceIdOf({ state: get(), sessionId, workspaceId });
     const handles = handleTableOf();
     const tools = voiceToolsOf({ doTools: commandToolsOf({ commands: ports.commands }) });
     const listed = new Set(
@@ -151,7 +150,7 @@ export const runVoiceLoop =
       set,
       get,
       sessionId,
-      workspaceId: sessionWorkspaceId,
+      workspaceId,
       shouldStop: () => !claim.isCurrent(),
       onRun: ({ runId }) => {
         activeRunId = runId;
@@ -259,7 +258,7 @@ export const runVoiceLoop =
           args: call.args,
           state,
           handles,
-          workspaceId: sessionWorkspaceId,
+          workspaceId: phraseWorkspaceId,
           now,
         });
         const isUntrusted = tools.find((tool) => tool.name === call.tool)?.isUntrusted === true;
@@ -396,7 +395,7 @@ export const runVoiceLoop =
           isCurrent: planClaim.isCurrent,
           isTainted: () => isTainted,
           focus,
-          workspaceId: null,
+          workspaceId: phraseWorkspaceId,
           handles,
           onSettled: ({ planId: settledPlanId }) => settled({ settledPlanId }),
         };

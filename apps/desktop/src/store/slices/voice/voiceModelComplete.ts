@@ -2,9 +2,9 @@ import { extractAuxOutput, getDefaultBinary, runAuxOneShot } from '@goodboy/core
 import type { VoiceComplete, VoicePrompt } from '@goodboy/core/voice';
 import type { SessionId, TaskModelPreference, WorkspaceId } from '@goodboy/types';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
-import { selectTaskModel } from '../../runtime/models/selectTaskModel';
 import { runHelperTask } from '../providerLimits/runHelperTask';
 import type { GetFn, SetFn } from './types';
+import { voiceModelOf } from './voiceModelOf';
 import type { VoicePhrase } from './warm/createVoicePhrase';
 import type { WarmTiming } from './warm/warmTypes';
 
@@ -66,12 +66,7 @@ export const voiceModelComplete = ({
   phrase,
   onTiming,
 }: Params): VoiceComplete => {
-  const first = selectTaskModel({
-    state: get(),
-    sessionId,
-    workspaceId,
-    task: 'voice_coordinator',
-  });
+  const first = voiceModelOf({ state: get(), sessionId, workspaceId });
   const answerOf = async ({ model, prompt, runId }: AskParams): Promise<string> => {
     const warm = phrase === undefined ? null : await phrase.ask({ model, prompt, runId });
     if (warm !== null) {
