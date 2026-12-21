@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { PinnedRow, usePaneDrag, type StatusMarkSpec } from '@goodboy/ui';
 import { brandId, type Session, type SessionId } from '@goodboy/types';
-import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
+import { ObjectMenuTrigger } from '../../../actions/components/ObjectMenuTrigger';
 import { sessionPlace, useAppStore } from '../../../../store';
 import { openSessionBeside } from '../../../../shared/navigation/openSessionBeside';
 import { selectStageSessionIds } from '../../../../shared/navigation/selectStageSessionIds';
@@ -30,40 +30,40 @@ const PinnedSessionRowView = ({ session, isCurrent, kind }: Props) => {
   const dot = switcherDotOf({ id: session.id, info: summary.info });
   const shown: StatusMarkSpec = dot === null ? mark : { kind: 'dot', tone: dot };
   const sessionId = brandId<SessionId>({ value: session.id });
-  const menu = useObjectMenuTrigger({
-    target: { kind: 'session', sessionId },
-    anchorKey: `rail:${session.id}`,
-  });
   const place = isOnStage ? stagePlaceOf({ tree, id: session.id }) : null;
   return (
-    <PinnedRow
-      id={`session-${session.id}`}
-      title={
-        keyText === '' ? (
-          plainTitle
-        ) : (
-          <>
-            <span data-session-row-keys="" className="text-code text-muted-foreground">
-              {keyText}
-            </span>{' '}
-            {plainTitle}
-          </>
-        )
-      }
-      mark={shown}
-      {...(shown.kind !== 'empty' && { markLabel: node.label })}
-      tooltip={label}
-      {...(place !== null && { ariaLabel: `${label}, ${stagePlaceWordsOf({ place })}` })}
-      isCurrent={isCurrent}
-      kind={kind}
-      isOnStage={isOnStage}
-      place={place}
-      menu={menu}
-      rowKey={session.id}
-      onSelect={() => navigate({ to: sessionPlace({ sessionId }) })}
-      onSelectBeside={() => void openSessionBeside({ sessionId })}
-      onDragStart={(event) => drag.start({ event, id: session.id, title: label })}
-    />
+    <ObjectMenuTrigger target={{ kind: 'session', sessionId }} anchorKey={`rail:${session.id}`}>
+      {(menu) => (
+        <PinnedRow
+          id={`session-${session.id}`}
+          title={
+            keyText === '' ? (
+              plainTitle
+            ) : (
+              <>
+                <span data-session-row-keys="" className="text-code text-muted-foreground">
+                  {keyText}
+                </span>{' '}
+                {plainTitle}
+              </>
+            )
+          }
+          mark={shown}
+          {...(shown.kind !== 'empty' && { markLabel: node.label })}
+          tooltip={label}
+          {...(place !== null && { ariaLabel: `${label}, ${stagePlaceWordsOf({ place })}` })}
+          isCurrent={isCurrent}
+          kind={kind}
+          isOnStage={isOnStage}
+          place={place}
+          menu={menu}
+          rowKey={session.id}
+          onSelect={() => navigate({ to: sessionPlace({ sessionId }) })}
+          onSelectBeside={() => void openSessionBeside({ sessionId })}
+          onDragStart={(event) => drag.start({ event, id: session.id, title: label })}
+        />
+      )}
+    </ObjectMenuTrigger>
   );
 };
 

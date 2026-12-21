@@ -76,9 +76,9 @@ describe('the sidebar session row menu', () => {
 
     fireEvent.contextMenu(first);
 
-    expect(screen.getByRole('menu')).toBeTruthy();
-    expect(screen.getByRole('menuitem', { name: /Rename/ })).toBeTruthy();
-    expect(screen.getByRole('menuitem', { name: /Archive/ })).toBeTruthy();
+    screen.getByRole('menu');
+    screen.getByRole('menuitem', { name: /Rename/ });
+    screen.getByRole('menuitem', { name: /Archive/ });
   });
 
   it('opens the session menu on Shift+F10 and on the menu key', () => {
@@ -86,12 +86,12 @@ describe('the sidebar session row menu', () => {
     const [first] = firstTwoRows();
 
     fireEvent.keyDown(first, { key: 'F10', shiftKey: true });
-    expect(screen.getByRole('menu')).toBeTruthy();
+    screen.getByRole('menu');
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
     expect(screen.queryByRole('menu')).toBeNull();
 
     fireEvent.keyDown(first, { key: 'ContextMenu' });
-    expect(screen.getByRole('menu')).toBeTruthy();
+    screen.getByRole('menu');
   });
 
   it('shows no three dots on the row', () => {
