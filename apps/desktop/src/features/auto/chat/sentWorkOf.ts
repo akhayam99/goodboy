@@ -1,4 +1,4 @@
-import { isAutoInfrastructureReason } from '@goodboy/core/auto';
+import { isAutoInfrastructureReason } from '@goodboy/core/auto/infrastructure-reason';
 import type { AutoDelegation } from '@goodboy/db';
 import type { AgentId, Agent } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';

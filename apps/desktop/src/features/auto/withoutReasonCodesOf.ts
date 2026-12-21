@@ -1,4 +1,4 @@
-import { AUTO_INFRASTRUCTURE_REASONS } from '@goodboy/core/auto';
+import { AUTO_INFRASTRUCTURE_REASONS } from '@goodboy/core/auto/infrastructure-reason';
 import { REASON_CODES, delegationReasonTextOf } from './delegationReasonTextOf';
 
 type Params = {
