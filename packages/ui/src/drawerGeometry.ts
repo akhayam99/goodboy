@@ -44,12 +44,13 @@ export const DRAWER_PUSH_RESERVE = DRAWER_INSET * 2 + COLUMN_GUTTERS + COLUMN_MI
 
 type ReserveParams = {
   readonly sizing: DrawerSizing;
+  readonly pageMinPx?: number;
 };
 
-export const pushReserveOf = ({ sizing }: ReserveParams): number =>
+export const pushReserveOf = ({ sizing, pageMinPx = 0 }: ReserveParams): number =>
   DRAWER_INSET * 2 +
   COLUMN_GUTTERS +
-  (sizing === 'side' ? COLUMN_MIN_PUSH : READER_COLUMN_MIN_PUSH);
+  Math.max(pageMinPx, sizing === 'side' ? COLUMN_MIN_PUSH : READER_COLUMN_MIN_PUSH);
 
 type RoomParams = {
   readonly mainWidthPx: number;

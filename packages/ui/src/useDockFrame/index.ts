@@ -30,6 +30,7 @@ type Params = {
   readonly previewDock: Preview;
   readonly previewDetail: Preview;
   readonly solve: (params: DockSolveParams) => SolvedDockFrame;
+  readonly pageMinWidth?: number;
   readonly resizeLabel: string;
 };
 
@@ -74,6 +75,7 @@ export const useDockFrame = ({
   previewDock,
   previewDetail,
   solve,
+  pageMinWidth,
   resizeLabel,
 }: Params): DockFrame => {
   const cells = dockGrid?.columns.flat() ?? [];
@@ -108,6 +110,7 @@ export const useDockFrame = ({
     route: dockRoute,
     previewDock,
     solve,
+    ...(pageMinWidth !== undefined && { pageMinWidth }),
     resizeLabel,
   });
   const layout = grid.frame.pair;
