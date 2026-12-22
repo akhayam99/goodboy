@@ -75,7 +75,7 @@ describe('BranchBaseRow', () => {
     );
     fireEvent.click(await screen.findByRole('combobox', { name: 'Rebase on another branch' }));
     fireEvent.click(await screen.findByRole('option', { name: /release\/2\.4/ }));
-    expect(screen.getByRole('button', { name: 'Rebase on release/2.4' })).toBeTruthy();
+    await screen.findByRole('button', { name: 'Rebase on release/2.4' });
 
     view.rerender(
       <BranchBaseRow

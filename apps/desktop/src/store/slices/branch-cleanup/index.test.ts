@@ -224,7 +224,9 @@ describe('runAfterMergeCleanup', () => {
     const context = makeStore();
 
     const pending = run(context);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    for (let turn = 0; turn < 50; turn += 1) {
+      await Promise.resolve();
+    }
     startLead();
     await leadStart;
     const outcome = await pending;

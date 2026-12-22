@@ -232,12 +232,16 @@ describe('rebaseBranch', () => {
         }),
     );
 
+    let tick = 1_000;
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => {
+      tick += 10;
+      return tick;
+    });
     const first = store
       .getState()
       .rebaseBranch({ sessionId: SESSION_ID, mountId: MOUNT_ID, ontoBranch: undefined });
     await vi.waitFor(() => expect(resolvers).toHaveLength(1));
     store.getState().dismissHistoryRun({ sessionId: SESSION_ID, mountId: MOUNT_ID });
-    await new Promise((resolve) => setTimeout(resolve, 5));
     const second = store
       .getState()
       .rebaseBranch({ sessionId: SESSION_ID, mountId: MOUNT_ID, ontoBranch: undefined });
@@ -259,6 +263,7 @@ describe('rebaseBranch', () => {
     expect(run?.stop).toBeNull();
     resolvers[1]?.(emptyPlan);
     await second;
+    clock.mockRestore();
   });
 
   it('keeps going when its own run was patched while the base was read', async () => {

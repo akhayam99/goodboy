@@ -44,6 +44,8 @@ const SESSION_ID = brandId<SessionId>({ value: 'session-ledger-core' });
 const MOUNT_ID = brandId<MountId>({ value: 'mount-payments-api' });
 const MOUNT_KEY = mountRunKeyOf({ sessionId: SESSION_ID, mountId: MOUNT_ID });
 
+type UndoableCall = Parameters<ReturnType<StoryStore['getState']>['undoable']>[0];
+
 let store: StoryStore;
 
 beforeAll(async () => {
@@ -152,5 +154,23 @@ describe('useSuggestionRunner mount claim', () => {
     );
     finishPush();
     await push;
+  });
+
+  it('puts a suggestion back when Not now is undone', async () => {
+    const undoable = vi.fn<(params: UndoableCall) => string>(() => 'undo-1');
+    store.setState({ undoable });
+    const runner = runnerOf();
+
+    act(() => {
+      runner.current.onNotNow({ suggestion: rebaseSuggestion });
+    });
+    expect(runner.current.notNowIds.has('rebase-1')).toBe(true);
+
+    const call = undoable.mock.calls[0]?.[0];
+    await act(async () => {
+      await call?.undo();
+    });
+
+    expect(runner.current.notNowIds.has('rebase-1')).toBe(false);
   });
 });
