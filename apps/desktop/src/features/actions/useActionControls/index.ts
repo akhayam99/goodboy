@@ -46,6 +46,7 @@ export type ActionControls = {
   readonly actions: ReadonlyArray<ResolvedAction>;
   readonly inSlot: (params: { readonly slot: ActionSlot }) => ReadonlyArray<ResolvedAction>;
   readonly pendingId: string | null;
+  readonly heldId: string | null;
   readonly pendingSeconds: number | null;
   readonly confirming: ResolvedAction | null;
   readonly failure: ActionFailure | null;
@@ -84,7 +85,13 @@ export const useActionControls = ({
     () => hasActionRunSurface({ state: useAppStore.getState(), key: runKey }),
     [runKey],
   );
-  const env = useActionEnv({ origin: 'button', anchorKey, isOutcomeShown: true, hasRunSurface });
+  const env = useActionEnv({
+    origin: 'button',
+    anchorKey,
+    isOutcomeShown: true,
+    hasRunSurface,
+    isRunClaimed: true,
+  });
   const { actions, runWithOutcome } = useObjectActions({ target, env });
   const run = useActionRun({ key: runKey });
   const pending = run !== null && run.phase === 'pending' ? run : null;
@@ -253,6 +260,7 @@ export const useActionControls = ({
     actions,
     inSlot,
     pendingId: shown?.actionId ?? null,
+    heldId: pending?.actionId ?? null,
     pendingSeconds: pendingSecondsOf({ startedAt: shown?.startedAt ?? null, now }),
     confirming,
     failure,

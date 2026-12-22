@@ -143,6 +143,13 @@ unmounts.
   with no surface left is logged unread.
 - A pending run older than ten minutes resets when a surface mounts again.
 - A kind with no key keeps a run per hook instance, dropped on unmount.
+- Every path that runs an action (menu, right click, palette, shortcut, voice) ends in
+  `bound.run`, and `claimedRunOf` claims the object's key there for an action that
+  defines `pendingLabel`. A caller that already holds the run (`useActionControls`
+  sets `isRunClaimed` on its env) is not claimed twice. A second action on a held
+  object returns `unchanged` and does not run. A failure stays on the run while a
+  surface of the key is drawn, and is thrown back to the caller (the menu toast) when
+  none is.
 - A mark never flashes: `usePendingMark` draws nothing for the first 150 ms of a run, so a
   fast action ends before any busy look appears.
 - A confirm that meets a run another surface started stays open.

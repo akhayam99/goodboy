@@ -26,8 +26,8 @@ const failureTitleOf = ({ controls }: Pick<Props, 'controls'>): string => {
 };
 
 const isDoneLineReserved = ({ controls }: Pick<Props, 'controls'>): boolean =>
-  controls.pendingId !== null &&
-  controls.actions.some((action) => action.id === controls.pendingId && action.doneLabel !== null);
+  controls.heldId !== null &&
+  controls.actions.some((action) => action.id === controls.heldId && action.doneLabel !== null);
 
 const lineRunOf = ({
   controls,
