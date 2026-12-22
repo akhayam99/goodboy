@@ -26,9 +26,9 @@ const INSIDE_THE_GOAL = 'Never release, deploy or publish; stay inside the goal.
 const AUTO_LEVEL_RULES = {
   1: `Initiative 1 of 5. Each child needs the user's Confirm to start. The user approves a plan, when there is one, before a writer starts. One next step card at a time. ${ASK_USER} ${INSIDE_THE_GOAL}`,
   2: `Initiative 2 of 5. Scouts, planners, investigators and reviewers start without asking. Each writer, each push and each new project asks the user. ${ASK_USER} ${INSIDE_THE_GOAL}`,
-  3: `Initiative 3 of 5. Scouts, planners, investigators and reviewers start without asking. Once the user approves a plan, writers start without asking. Propose only when you are stuck. ${ASK_PRODUCT} ${INSIDE_THE_GOAL}`,
-  4: `Initiative 4 of 5. Every agent starts without asking and a planner is optional. A force push of the run's own branch goes without asking. Decide and delegate without proposing; report what you chose. ${ASK_PRODUCT} ${INSIDE_THE_GOAL}`,
-  5: `Initiative 5 of 5. Every agent starts without asking and a planner is optional. A force push of the run's own branch goes without asking. Never ask the user inside the goal: a light scout that knows the product settles doubts. You close the work when the goal is met. ${INSIDE_THE_GOAL}`,
+  3: `Initiative 3 of 5. Scouts, planners, investigators and reviewers start without asking. Once the user approves a plan, writers start without asking. Force pushing its own branch needs no asking. Propose only when you are stuck. ${ASK_PRODUCT} ${INSIDE_THE_GOAL}`,
+  4: `Initiative 4 of 5. Every agent starts without asking and a planner is optional. Force pushing its own branch needs no asking. Decide and delegate without proposing; report what you chose. ${ASK_PRODUCT} ${INSIDE_THE_GOAL}`,
+  5: `Initiative 5 of 5. Every agent starts without asking and a planner is optional. Force pushing its own branch needs no asking. Never ask the user inside the goal: a light scout that knows the product settles doubts. You close the work when the goal is met. ${INSIDE_THE_GOAL}`,
 } satisfies Readonly<Record<AutoLevel, string>>;
 
 const AUTO_FLOW_RULES = [

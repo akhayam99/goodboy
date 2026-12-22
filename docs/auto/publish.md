@@ -19,7 +19,7 @@ remote. Goodboy decides the kind of push, never the Lead ([pushing.md](pushing.m
 
 `isPublishAskedOf` (`packages/core/src/auto/publish.ts`), read by `planPublish`,
 is true for a lease push (shown as a force push) unless the **Force push** row
-reads its own branch (levels 4 and 5) and the push goes to the run's own branch
+reads its own branch (levels 3 to 5) and the push goes to the run's own branch
 (`readIsOwnBranch`); a branch the run adopted always asks. A lease push whose own
 diff changed since the start, or with own commits on origin that the start never
 saw, is asked at every level, and the row names the facts per branch. An asked force push keeps

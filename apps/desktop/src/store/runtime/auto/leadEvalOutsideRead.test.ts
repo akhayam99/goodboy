@@ -154,7 +154,9 @@ describe('a child ask that nobody answers when the run moves on', () => {
       'git -C /work/notify-relay-wt status',
     ]);
     expect(decisionOf({ toolUseId: 'toolu-branch-d' })?.decision).toBe('deny');
-    expect(decisionOf({ toolUseId: 'toolu-branch-d' })?.reason).toContain('row covers it');
+    expect(decisionOf({ toolUseId: 'toolu-branch-d' })?.reason).toContain(
+      'grants cover it, so it was not run',
+    );
     expect(decisionOf({ toolUseId: 'toolu-git-c' })?.decision).toBe('deny');
   });
 

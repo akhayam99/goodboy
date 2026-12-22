@@ -323,7 +323,6 @@ describe('a force push', () => {
     [1, false],
     [2, true],
     [2, false],
-    [3, true],
     [3, false],
     [4, false],
     [5, false],
@@ -336,7 +335,7 @@ describe('a force push', () => {
     expect((await onlyAskOf(world)).kind).toBe('push');
   });
 
-  it.each([4, 5] as const)(
+  it.each([3, 4, 5] as const)(
     'force pushes the branch the run created without asking at level %s',
     async (level) => {
       const world = await forcePushed({ level, isOwnBranch: true });
@@ -353,7 +352,7 @@ describe('a force push of the own branch that origin has commits for', () => {
   const path = pathOf({ mount: LEDGER_MOUNT });
   const laptop = { sha: 'lap111', subject: 'Draft from the laptop', author: 'ak@harborline.test' };
 
-  it.each([4, 5] as const)(
+  it.each([3, 4, 5] as const)(
     'asks at level %s for own commits the start never saw',
     async (level) => {
       const world = await worldOf({});

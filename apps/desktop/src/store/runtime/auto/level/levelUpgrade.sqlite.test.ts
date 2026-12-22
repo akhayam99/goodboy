@@ -198,6 +198,7 @@ const oldGrantsOf = ({ mix, isSession }: OldTargetParams): Grants => {
     const value = key === 'startWriters' ? writers : resolve({ key }).value;
     rows[key] = rankOf({ key, value });
   }
+  rows.forcePush = rows.push;
   const mode = isSession ? mix.sessionMode : mix.workspaceMode;
   return { rows, toolMode: modeRankOf({ mode }) };
 };
@@ -420,6 +421,24 @@ describe('the upgrade to five levels', () => {
       expect(await gainsAcross({ mixes })).toEqual([]);
     },
   );
+
+  it('force pushes its own branch on its own only where a push never asked', async () => {
+    const mix: Mix = {
+      workspaceMode: 'bypassPermissions',
+      sessionMode: 'bypassPermissions',
+      defaultLevel: 'run',
+      sessionLevel: null,
+      defaultRows: { push: 'ask' },
+      treeRows: null,
+      isApprovalOff: false,
+    };
+    const asked = await newWorkspaceGrantsOf({ db: await seededDb({ mix }), mix });
+    const free = { ...mix, defaultRows: {} };
+    const unasked = await newWorkspaceGrantsOf({ db: await seededDb({ mix: free }), mix: free });
+
+    expect(asked.rows.forcePush).toBe(0);
+    expect(unasked.rows.forcePush).toBe(1);
+  });
 
   it('keeps the shipped default at 3 and a Lead that ran on its own at 3, never 4', async () => {
     const base: Mix = {

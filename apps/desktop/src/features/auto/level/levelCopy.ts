@@ -16,11 +16,11 @@ export const LEVEL_COPY = {
   },
   3: {
     name: 'Works on its own',
-    help: 'After you approve the plan, it edits, runs commands and fixes checks.',
+    help: 'After you approve the plan, it edits, fixes checks and pushes its own branch.',
   },
   4: {
     name: 'Asks only when unclear',
-    help: 'Approves its own plan, force pushes its own branch, edits protected files.',
+    help: 'Approves its own plan, changes dependencies and edits protected files.',
   },
   5: {
     name: 'Free to act',

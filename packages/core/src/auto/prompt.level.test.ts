@@ -30,11 +30,20 @@ describe('Auto prompt levels', () => {
     );
   });
 
-  it('lets level 4 decide and force push its own branch', () => {
+  it.each([3, 4, 5] as const)('says at level %s when a force push goes without asking', (level) => {
+    expect(buildAutoSystemPrompt({ level })).toContain(
+      'Force pushing its own branch needs no asking.',
+    );
+  });
+
+  it.each([1, 2] as const)('says nothing of a free force push at level %s', (level) => {
+    expect(buildAutoSystemPrompt({ level })).not.toContain('needs no asking');
+  });
+
+  it('lets level 4 decide', () => {
     const prompt = buildAutoSystemPrompt({ level: 4 });
 
     expect(prompt).toContain('Initiative 4 of 5.');
-    expect(prompt).toContain("A force push of the run's own branch goes without asking");
     expect(prompt).toContain('Decide and delegate without proposing');
   });
 
