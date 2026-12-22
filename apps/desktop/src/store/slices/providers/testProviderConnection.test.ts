@@ -189,7 +189,7 @@ describe('the models a Cursor account lists', () => {
     expect(store.getState().unavailableModels).toEqual([]);
   });
 
-  it('keeps an old refusal when the list leaves the model out', async () => {
+  it('still blocks a refused model when the list leaves it out', async () => {
     store.setState({
       unavailableModels: [
         {
@@ -208,10 +208,32 @@ describe('the models a Cursor account lists', () => {
 
     await store.getState().testProviderConnection({ providerId: 'cursor' });
 
-    expect(unlistedKeys()).not.toContain(OPUS);
     expect(
       store.getState().unavailableModels.filter((entry) => entry.modelKey === OPUS),
-    ).toMatchObject([{ source: 'refused' }]);
+    ).toMatchObject([{ source: 'unlisted' }]);
+  });
+
+  it('lets the next run ask again for a model the account refused, and only for that account', async () => {
+    const refused = {
+      providerId: 'cursor',
+      modelKey: OPUS,
+      plan: null,
+      source: 'refused',
+      checkedAt: Date.now(),
+    } as const;
+    store.setState({
+      unavailableModels: [
+        { ...refused, accountId: ACCOUNT },
+        { ...refused, accountId: 'mara@harborline.example' },
+      ],
+    });
+    stubStoryInvoke({ provider_test_connection: answered({ models: [] }) });
+
+    await store.getState().testProviderConnection({ providerId: 'cursor' });
+
+    expect(store.getState().unavailableModels.map((entry) => entry.accountId)).toEqual([
+      'mara@harborline.example',
+    ]);
   });
 
   it('drops a list that arrives after the plan changed', async () => {

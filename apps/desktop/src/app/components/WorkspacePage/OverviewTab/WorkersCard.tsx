@@ -30,7 +30,7 @@ export const WorkersCard = ({ rows, onOpen, onOpenLead }: Props) => (
             key={row.kind}
             label={`Open ${row.title}`}
             name={row.title}
-            openLabel={row.kind === 'lead' ? 'Open workflows' : 'Open profile'}
+            openLabel={row.kind === 'lead' ? 'Open Workflows' : 'Open profile'}
             onOpen={row.kind === 'lead' ? onOpenLead : onOpen}
           >
             <Icon size={ICON_SIZE.control} aria-hidden className="shrink-0" />
