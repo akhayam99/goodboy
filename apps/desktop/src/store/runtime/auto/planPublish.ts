@@ -1,10 +1,7 @@
 import {
   CHECKS_RED_HOLD,
   isPublishAskedOf,
-  ownDiffFilesDifferOf,
   publishGateOf,
-  pushKindOf,
-  type PushKind,
   type ChangeRules,
   type DelegatePublish,
   type LeadPermissionValue,
@@ -12,6 +9,8 @@ import {
   type ResultChecksRun,
   type ResultPublish,
 } from '@goodboy/core/auto';
+import { ownDiffFilesDifferOf } from '@goodboy/core/auto/own-diff';
+import { pushKindOf, type PushKind } from '@goodboy/core/auto/push-kind';
 import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { snapshotOf } from './attemptBaseline';
@@ -111,7 +110,12 @@ type KindParams = {
   readonly sha: string;
 };
 
-const kindOf = async ({ ports, worktreePath, remote, sha }: KindParams): Promise<PushKind> => {
+const pushKindFromOriginOf = async ({
+  ports,
+  worktreePath,
+  remote,
+  sha,
+}: KindParams): Promise<PushKind> => {
   if (remote === null || remote.kind !== 'sha' || remote.sha === sha) {
     return pushKindOf({ remote, sha, isAncestor: null });
   }
@@ -139,16 +143,15 @@ const isDroppingOthersOf = async ({
   if (startHead === remoteSha) {
     return false;
   }
-  try {
-    const [unseen, tip] = await Promise.all([
-      ports.readCommitRange({ worktreePath, base: startHead, head: remoteSha }),
-      ports.readCommitRange({ worktreePath, base: `${sha}~1`, head: sha }),
-    ]);
-    const mine = tip.find((commit) => commit.sha === sha)?.author.toLowerCase();
-    return mine !== undefined && unseen.some((commit) => commit.author.toLowerCase() !== mine);
-  } catch {
+  const [unseen, tip] = await Promise.allSettled([
+    ports.readCommitRange({ worktreePath, base: startHead, head: remoteSha }),
+    ports.readCommitRange({ worktreePath, base: `${sha}~1`, head: sha }),
+  ]);
+  if (unseen.status === 'rejected' || tip.status === 'rejected') {
     return false;
   }
+  const mine = tip.value.find((commit) => commit.sha === sha)?.author.toLowerCase();
+  return mine !== undefined && unseen.value.some((commit) => commit.author.toLowerCase() !== mine);
 };
 
 type HostHoldParams = {
@@ -226,7 +229,7 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
     });
   }
   const remote = params.remote;
-  const kind = await kindOf({ ports, worktreePath, remote, sha });
+  const kind = await pushKindFromOriginOf({ ports, worktreePath, remote, sha });
   const mode = kind === 'lease' ? 'force' : 'push';
   const hostHold = await hostChangeHoldOf({
     ports,

@@ -1,4 +1,5 @@
-import { HOOK_FAILED_TITLE, isPrePushHookFailureOf, type ResultPublish } from '@goodboy/core/auto';
+import type { ResultPublish } from '@goodboy/core/auto';
+import { HOOK_FAILED_TITLE, isPrePushHookFailureOf } from '@goodboy/core/auto/publish';
 import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import type { AutoPorts, PushBranchOutcome } from './ports';

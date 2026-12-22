@@ -24,6 +24,18 @@
       "types": "./src/auto/leadEval/leadEvalExpectedFailure.ts",
       "default": "./src/auto/leadEval/leadEvalExpectedFailure.ts"
     },
+    "./auto/own-diff": {
+      "types": "./src/auto/ownDiffFilesDifferOf.ts",
+      "default": "./src/auto/ownDiffFilesDifferOf.ts"
+    },
+    "./auto/publish": {
+      "types": "./src/auto/publish.ts",
+      "default": "./src/auto/publish.ts"
+    },
+    "./auto/push-kind": {
+      "types": "./src/auto/pushKindOf.ts",
+      "default": "./src/auto/pushKindOf.ts"
+    },
     "./auto/role-tool-flags": {
       "types": "./src/auto/roleToolFlags.ts",
       "default": "./src/auto/roleToolFlags.ts"

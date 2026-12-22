@@ -196,8 +196,6 @@ export {
   type ChangeStage,
 } from './changeGate';
 export { pathsOfPatch, type PathsOfPatchParams } from './patchPaths';
-export { ownDiffFilesDifferOf } from './ownDiffFilesDifferOf';
-export { pushKindOf, type PushKind } from './pushKindOf';
 export { changedLinesOfPatch } from './patchLineCount';
 export { isModelNamedIn, isPullNamedIn, isReviewAskedIn } from './userAskOf';
 export {
@@ -373,9 +371,6 @@ export {
 
 export {
   CHECKS_RED_HOLD,
-  HOOK_FAILED_TITLE,
-  isHookFailureOf,
-  isPrePushHookFailureOf,
   PUBLISH_MAX_TRIES,
   canPutBackPublish,
   canRetryPublish,

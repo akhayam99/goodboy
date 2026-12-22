@@ -1,4 +1,4 @@
-import type { RangeCommit } from '../../../../features/worktree/worktree';
+import type { RangeCommit } from '../../../../features/worktree/rangeCommit';
 import type {
   CheckReport,
   HostActionOutcome,
