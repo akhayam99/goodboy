@@ -147,7 +147,10 @@ unmounts.
   `bound.run`, and `claimedRunOf` claims the object's key there for an action that
   defines `pendingLabel`. A caller that already holds the run (`useActionControls`
   sets `isRunClaimed` on its env) is not claimed twice. A second action on a held
-  object returns `unchanged` and does not run. A failure never stays on a
+  object does not run: the very same action pressed twice stays silent, a different one
+  throws `Another action is running here.` (`ANOTHER_ACTION_RUNNING`). The menu shows it as
+  its failure toast, the palette, a shortcut and the ask buttons as the same toast
+  (`runObjectActionShown`), voice as the reason of the step. A failure never stays on a
   claimed run: it is thrown back to the caller, so the menu says it in its toast where
   the action started, whether or not another surface of the key is drawn.
 - The wait is drawn where the press happened: the row of the menu reads busy with the
@@ -155,7 +158,12 @@ unmounts.
   `isBusy` fact counts too), the `⋯` trigger (`ObjectOverflowTrigger`, `BranchOverflow`)
   takes `isBusy`, the rail row shows a `working` chip, and `ActionStatusLine` says the
   pending word with the seconds when the running action sits in the menu slot, in the
-  session header too. The Branch `⋯` runs every row through `controls.trigger`.
+  session header too. The busy `⋯` trigger still opens, on click, Enter, Space and the
+  arrow keys, and so does the right click menu. While a run waits, its row is busy with
+  its word, a row with a `pendingLabel` is blocked with `Another action is running here.`,
+  and every other row (copy, open, change base, rebase on another branch, terminal) works.
+  The Branch `⋯` runs a row with a `pendingLabel` through `controls.trigger` and any
+  other row directly, with its failure in the usual toast.
 - A mark never flashes: `usePendingMark` draws nothing for the first 150 ms of a run, so a
   fast action ends before any busy look appears.
 - A confirm that meets a run another surface started stays open.

@@ -65,6 +65,26 @@ describe('toMenuEntries', () => {
     expect(item?.label).toBe('Rebase');
   });
 
+  it('blocks a row that would claim the same run, and says why', () => {
+    const entries = toMenuEntries({
+      actions: [actionOf({ id: 'diff.rebase', label: 'Rebase', pendingLabel: 'Rebasing…' })],
+      env: ENV,
+      run: async () => undefined,
+      busy: { actionId: 'diff.push', word: null, seconds: null },
+    });
+    expect(itemOf({ entries })?.blockedReason).toBe('Another action is running here.');
+  });
+
+  it('keeps a row with no pending word working while a run waits', () => {
+    const entries = toMenuEntries({
+      actions: [actionOf({ id: 'diff.copyBranch', label: 'Copy branch name', pendingLabel: null })],
+      env: ENV,
+      run: async () => undefined,
+      busy: { actionId: 'diff.push', word: null, seconds: null },
+    });
+    expect(itemOf({ entries })?.blockedReason).toBeNull();
+  });
+
   it('draws a row busy when its own fact says the work runs', () => {
     const entries = toMenuEntries({
       actions: [actionOf({ id: 'diff.rebase', label: 'Rebase', isBusy: true })],

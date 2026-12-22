@@ -10,6 +10,8 @@ import {
   useDropdown,
 } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { ANOTHER_ACTION_RUNNING } from '../../../actions/anotherActionRunning';
+import { runObjectActionWithOutcome } from '../../../actions/registry';
 import { toMenuEntries } from '../../../actions/toMenuEntries';
 import { useActionEnv } from '../../../actions/useActionEnv';
 import type { ActionControls } from '../../../actions/useActionControls';
@@ -76,6 +78,14 @@ export const BranchOverflow = ({
               if (actionId === PUSH_ID) {
                 onPush();
                 return;
+              }
+              const action = controls.actions.find((candidate) => candidate.id === actionId);
+              if (action?.pendingLabel == null) {
+                await runObjectActionWithOutcome({ target, actionId, env });
+                return;
+              }
+              if (controls.heldId !== null && controls.heldId !== actionId) {
+                throw new Error(ANOTHER_ACTION_RUNNING);
               }
               controls.trigger({ actionId });
             },

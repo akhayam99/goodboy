@@ -1,3 +1,4 @@
+import { ANOTHER_ACTION_RUNNING } from './anotherActionRunning';
 import type { BoundObject } from './registry';
 import type { ActionRunOutcome } from './types';
 
@@ -21,6 +22,7 @@ export const claimedRunOf =
     if (runKey === null || env.isRunClaimed === true || word === null) {
       return bound.run(params);
     }
+    const held = env.getState().actionRuns[runKey];
     const settled: Settled = { outcome: 'unchanged', hasFailed: false, error: null };
     const status = await env.getState().runAction({
       key: runKey,
@@ -40,7 +42,10 @@ export const claimedRunOf =
       },
     });
     if (status === 'busy') {
-      return 'unchanged';
+      if (held?.phase === 'pending' && held.actionId === actionId) {
+        return 'unchanged';
+      }
+      throw new Error(ANOTHER_ACTION_RUNNING);
     }
     if (settled.hasFailed) {
       throw settled.error;

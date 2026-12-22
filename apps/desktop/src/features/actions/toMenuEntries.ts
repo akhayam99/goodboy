@@ -2,6 +2,7 @@ import { Copy, SquareArrowOutUpRight } from '@goodboy/ui/icons';
 import { formatError, type MenuEntry, type MenuItemEntry } from '@goodboy/ui';
 import { shortcutGlyphs } from '../../shared/keyboard/registry';
 import { NAMES } from '../../shared/utils/names';
+import { ANOTHER_ACTION_RUNNING } from './anotherActionRunning';
 import { busyWordOf } from './busyWordOf';
 import type { PendingRun } from './hooks/usePendingRun';
 import type { ActionEnv, ActionPreviewParams, ActionSubmenu, ResolvedAction } from './types';
@@ -71,6 +72,15 @@ const rowWordOf = ({ action, busy }: RowWordParams): string => {
   }).label;
 };
 
+const blockedReasonOf = ({ action, busy }: RowWordParams): string | null => {
+  if (action.blockedReason !== null) {
+    return action.blockedReason;
+  }
+  const isClaimedByOther =
+    busy !== null && busy.actionId !== action.id && action.pendingLabel !== null;
+  return isClaimedByOther ? ANOTHER_ACTION_RUNNING : null;
+};
+
 const itemOf = ({
   action,
   actions,
@@ -93,7 +103,7 @@ const itemOf = ({
     iconClassName: action.iconClassName,
     hint: action.shortcut === null ? null : shortcutGlyphs(action.shortcut),
     description: action.description,
-    blockedReason: action.blockedReason,
+    blockedReason: blockedReasonOf({ action, busy }),
     isDestructive: action.confirm?.role === 'danger',
     choices: action.choices,
     ...(onPreview !== undefined &&

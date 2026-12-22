@@ -125,6 +125,21 @@ describe('the run funnel claims a run for a menu', () => {
     expect(reopenPr).toHaveBeenCalledTimes(1);
   });
 
+  it('says another action is running when a different action meets the held object', async () => {
+    const gate = gateOf();
+    const reopenPr = vi.fn<StoreState['reopenPr']>(() => gate.promise);
+    store.setState({ reopenPr });
+
+    const first = runObjectActionWithOutcome({ target: TARGET, actionId: REOPEN, env: envOf() });
+
+    await expect(
+      runObjectActionWithOutcome({ target: TARGET, actionId: 'pullRequest.close', env: envOf() }),
+    ).rejects.toThrow('Another action is running here.');
+    gate.resolve();
+    await first;
+    expect(reopenPr).toHaveBeenCalledTimes(1);
+  });
+
   it('throws the failure back to the menu and keeps no run', async () => {
     store.setState({
       reopenPr: vi.fn<StoreState['reopenPr']>(async () => {

@@ -691,6 +691,41 @@ describe('BranchHeader while a rebase runs', () => {
   });
 });
 
+describe('BranchHeader while an action of the branch waits', () => {
+  const holdRebase = (): void => {
+    useAppStore.getState().claimActionRun({
+      key: `mount:${SESSION_ID}:${MOUNT_ID}`,
+      sessionId: SESSION_ID,
+      actionId: 'diff.rebase',
+      choice: null,
+      word: 'Rebasing on main…',
+    });
+  };
+
+  it('keeps the menu opening on its busy trigger and runs a row that claims no run', async () => {
+    withMountPr();
+    status = statusOf({ ahead: 0, behind: 2 });
+    holdRebase();
+    const onRebaseOnto = vi.fn();
+    const eventName = `goodboy:diff-rebase-onto:${SESSION_ID}`;
+    window.addEventListener(eventName, onRebaseOnto);
+    renderHeader({ pr: PR });
+
+    const more = await waitFor(() => {
+      const trigger = screen.getByRole('button', { name: 'Branch actions' });
+      expect(trigger.getAttribute('aria-busy')).toBe('true');
+      return trigger;
+    });
+    fireEvent.click(more);
+
+    const other = screen.getByRole('menuitem', { name: /Rebase on another branch/ });
+    expect(other.getAttribute('aria-disabled')).toBeNull();
+    fireEvent.click(other);
+    await waitFor(() => expect(onRebaseOnto).toHaveBeenCalledTimes(1));
+    window.removeEventListener(eventName, onRebaseOnto);
+  });
+});
+
 describe('BranchHeader blocked reason', () => {
   it('never draws a disabled primary: a blocked Merge waits in the menu with its reason', () => {
     const readyPr: PullRequestState = { ...PR, isDraft: false, checks: 'pending' };

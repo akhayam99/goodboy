@@ -1,3 +1,4 @@
+import { ANOTHER_ACTION_RUNNING } from '../../actions/anotherActionRunning';
 import { bindTarget } from '../../actions/registry';
 import type { ActionDefinition, ObjectTarget, ResolvedAction } from '../../actions/types';
 import type { AppStore } from '../../../store/store';
@@ -144,11 +145,19 @@ export const commandFromAction = <A>({
           return { isOk: false, reason: GONE };
         }
         const inverse = inverseArgs?.({ args: given, before: state }) ?? null;
-        const outcome = await bound.run({
-          actionId,
-          env,
-          choice: choice?.({ args: given, state }) ?? null,
-        });
+        let outcome: Awaited<ReturnType<typeof bound.run>>;
+        try {
+          outcome = await bound.run({
+            actionId,
+            env,
+            choice: choice?.({ args: given, state }) ?? null,
+          });
+        } catch (error) {
+          if (error instanceof Error && error.message === ANOTHER_ACTION_RUNNING) {
+            return { isOk: false, reason: ANOTHER_ACTION_RUNNING };
+          }
+          throw error;
+        }
         return outcome === 'done'
           ? {
               isOk: true,

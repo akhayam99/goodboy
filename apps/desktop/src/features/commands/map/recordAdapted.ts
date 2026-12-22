@@ -1,3 +1,4 @@
+import { ANOTHER_ACTION_RUNNING } from '../../actions/anotherActionRunning';
 import { bindTarget } from '../../actions/registry';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
@@ -47,7 +48,15 @@ const BASE: AnyVoiceCommand = commandFromStoreWrite<VerbArg>({
       if (found === null || bound === null) {
         return { isOk: false, reason: NO_VERB };
       }
-      const outcome = await bound.run({ actionId: found.actionId, env });
+      let outcome: Awaited<ReturnType<typeof bound.run>>;
+      try {
+        outcome = await bound.run({ actionId: found.actionId, env });
+      } catch (error) {
+        if (error instanceof Error && error.message === ANOTHER_ACTION_RUNNING) {
+          return { isOk: false, reason: ANOTHER_ACTION_RUNNING };
+        }
+        throw error;
+      }
       return outcome === 'done'
         ? { isOk: true, touched: [] }
         : { isOk: false, reason: `${found.verb.label} did not run.` };
