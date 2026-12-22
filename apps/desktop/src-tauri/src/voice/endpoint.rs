@@ -102,6 +102,10 @@ impl Endpointer {
         self.is_in_phrase().then_some(self.seq)
     }
 
+    pub(crate) fn phrase_started_at_ms(&self) -> Option<i64> {
+        self.is_in_phrase().then(|| self.time_of(0))
+    }
+
     pub(crate) fn peek(&self) -> Option<Phrase> {
         if !self.is_in_phrase() {
             return None;

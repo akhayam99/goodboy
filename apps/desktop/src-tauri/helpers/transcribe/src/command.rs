@@ -24,6 +24,8 @@ const TAIL_SILENCE_MS: usize = 300;
 const MIN_SAMPLES: usize = SAMPLE_RATE / 10;
 const QUIET_RMS: f32 = 0.01;
 const CHARS_PER_TOKEN: usize = 3;
+const SOUND_MARKS: [(char, char); 4] =
+    [('*', '*'), ('[', ']'), ('(', ')'), ('\u{266a}', '\u{266a}')];
 const SILENCE_HALLUCINATIONS: [&str; 12] = [
     "you",
     "bye",
@@ -133,6 +135,28 @@ pub fn without_loops(text: &str) -> String {
     }
 }
 
+pub fn without_sounds(text: &str) -> String {
+    let mut kept = String::new();
+    let mut closing: Option<char> = None;
+    for letter in text.chars() {
+        if let Some(end) = closing {
+            if letter == end {
+                closing = None;
+                kept.push(' ');
+            }
+            continue;
+        }
+        closing = SOUND_MARKS
+            .iter()
+            .find(|(start, _)| *start == letter)
+            .map(|(_, end)| *end);
+        if closing.is_none() {
+            kept.push(letter);
+        }
+    }
+    kept.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 fn text_of(decoded: &Decoded, is_quiet: bool) -> String {
     let is_clear = decoded
         .segments
@@ -145,7 +169,7 @@ fn text_of(decoded: &Decoded, is_quiet: bool) -> String {
         .filter(|text| !normalized(text).is_empty())
         .collect::<Vec<_>>()
         .join(" ");
-    let text = without_loops(&text);
+    let text = without_loops(&without_sounds(&text));
     let words = normalized(&text);
     if words.is_empty() {
         return String::new();
@@ -373,7 +397,9 @@ fn heard_command(
         }
     };
     let is_sure = is_confident && winner.language == top_language;
-    prior.settle(&winner.language, is_sure);
+    if !winner.text.is_empty() {
+        prior.settle(&winner.language, is_sure);
+    }
     let probability = probability_of(&ranked, &winner.language);
     Ok(answer(winner.text, winner.language, probability))
 }
@@ -773,6 +799,29 @@ mod tests {
         assert_eq!(heard.prompt, "ledger-core");
         assert_eq!(heard.samples, request.samples.len() + SAMPLE_RATE * 3 / 10);
         assert_eq!(heard.audio_ctx, audio_ctx_for(heard.samples, false));
+    }
+
+    #[test]
+    fn the_names_of_sounds_are_not_words() {
+        assert_eq!(without_sounds("*tip, click, click,"), "");
+        assert_eq!(without_sounds("[BLANK_AUDIO]"), "");
+        assert_eq!(
+            without_sounds("*click* open ledger-core (typing)"),
+            "open ledger-core"
+        );
+        assert_eq!(without_sounds("merge 318"), "merge 318");
+    }
+
+    #[test]
+    fn typing_heard_as_a_sound_says_nothing_and_settles_no_language() {
+        let mut decoder = Fake::new(
+            vec![("en", "*tip, click, click, click,")],
+            Some(vec![guess("en", 0.99)]),
+        );
+        let mut prior = Prior::default();
+        let answered = answer_command(&mut decoder, &mut prior, &job("auto", voice(2.0))).unwrap();
+        assert_eq!(answered.text, "");
+        assert_eq!(answered.settled, None);
     }
 
     #[test]

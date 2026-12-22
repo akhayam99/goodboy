@@ -10,7 +10,8 @@ use crate::voice::error::VoiceError;
 use crate::voice::types::{
     is_spoken_language, is_voice_language, level_of, vocabulary_of, ListenState,
     ListenStatePayload, ListenStop, PhraseInfo, Readiness, StartedListening, TranscriptPayload,
-    Unheard, LEVEL_EVERY_MS, LISTEN_QUIET_MS, MIN_SPEECH_SAMPLES, PARTIAL_EVERY_MS,
+    Unheard, LEVEL_EVERY_MS, LISTEN_QUIET_MS, LISTEN_WORDLESS_MS, MIN_SPEECH_SAMPLES,
+    PARTIAL_EVERY_MS,
 };
 
 struct Live {
@@ -30,6 +31,19 @@ pub(super) struct Heard {
     partial_at_ms: i64,
     level_at_ms: i64,
     peak: f32,
+}
+
+impl Heard {
+    fn is_saying(&self, now: i64) -> bool {
+        let Some(started_at) = self.endpoint.phrase_started_at_ms() else {
+            return false;
+        };
+        let has_words = self
+            .live
+            .as_ref()
+            .is_some_and(|live| live.is_shown && self.endpoint.seq_in_phrase() == Some(live.seq));
+        has_words || now - started_at < LISTEN_WORDLESS_MS
+    }
 }
 
 pub(super) struct Listen {
@@ -466,9 +480,10 @@ impl Captures {
         }
         let is_quiet = {
             let guard = lock(&heard);
-            !guard.endpoint.is_in_phrase()
+            let now = (self.now_ms)();
+            !guard.is_saying(now)
                 && guard.ready.is_empty()
-                && (self.now_ms)() - guard.words_at_ms >= LISTEN_QUIET_MS
+                && now - guard.words_at_ms >= LISTEN_QUIET_MS
         };
         if is_quiet {
             self.listen_close(id, ListenStop::Quiet);
