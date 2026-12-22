@@ -1,6 +1,11 @@
 import type { CleanupKept } from '../../../features/storage/cleanup/cleanupWire';
 import type { CleanupDone, CleanupFailure, CleanupFileItem, CleanupStatus } from './types';
 
+export type CleanupProgress = {
+  readonly done: number;
+  readonly total: number;
+};
+
 export type CleanupState = {
   readonly cleanupStatus: CleanupStatus;
   readonly cleanupFiles: ReadonlyArray<CleanupFileItem>;
@@ -8,6 +13,7 @@ export type CleanupState = {
   readonly cleanupMergedMountIds: ReadonlyArray<string>;
   readonly cleanupUnticked: Readonly<Record<string, true>>;
   readonly cleanupRunning: Readonly<Record<string, true>>;
+  readonly cleanupProgress: CleanupProgress | null;
   readonly cleanupFailures: Readonly<Record<string, CleanupFailure>>;
   readonly cleanupDone: CleanupDone | null;
 };
@@ -19,6 +25,7 @@ export const cleanupInitialState: CleanupState = {
   cleanupMergedMountIds: [],
   cleanupUnticked: {},
   cleanupRunning: {},
+  cleanupProgress: null,
   cleanupFailures: {},
   cleanupDone: null,
 };

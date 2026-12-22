@@ -314,6 +314,7 @@ export const NON_SESSION_STATE_KEYS = [
   'cleanupMergedMountIds',
   'cleanupUnticked',
   'cleanupRunning',
+  'cleanupProgress',
   'cleanupFailures',
   'cleanupDone',
   'projectRootScripts',

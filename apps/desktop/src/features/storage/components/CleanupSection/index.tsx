@@ -56,6 +56,7 @@ export const CleanupSection = () => {
     (state) =>
       Object.keys(state.cleanupRunning).length > 0 || state.cleanupDone?.isUndoing === true,
   );
+  const progress = useAppStore((state) => state.cleanupProgress);
   const focus = useAppStore((state) => state.storageFocus);
   const focusStorage = useAppStore((state) => state.focusStorage);
   const loadCleanup = useAppStore((state) => state.loadCleanup);
@@ -163,7 +164,13 @@ export const CleanupSection = () => {
           <Button
             variant="primary"
             size="sm"
-            disabled={chosen.length === 0 || isBusy}
+            isBusy={isBusy}
+            busyLabel={
+              progress === null
+                ? 'Cleaning'
+                : `Cleaning ${Math.min(progress.done + 1, progress.total)} of ${progress.total}`
+            }
+            disabled={chosen.length === 0}
             onClick={() => void runCleanup({ ids: chosen.map((item) => item.id) })}
           >
             {`Clean ${pluralize(chosen.length, 'item')} · ${formatBytes({ bytes: chosenBytes })}`}

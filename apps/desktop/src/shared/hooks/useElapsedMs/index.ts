@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { startPoll } from '../../../../shared/lib/usePoll/startPoll';
+import { startPoll } from '../../lib/usePoll/startPoll';
 
 type Params = {
-  readonly running: boolean;
+  readonly isRunning: boolean;
   readonly startedAt?: string | null;
   readonly endedAt?: string | null;
 };
 
 export const useElapsedMs = ({
-  running,
+  isRunning,
   startedAt = null,
   endedAt = null,
 }: Params): number | null => {
@@ -16,7 +16,7 @@ export const useElapsedMs = ({
   const [elapsedMs, setElapsedMs] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!running) {
+    if (!isRunning) {
       start.current = null;
       return;
     }
@@ -33,12 +33,12 @@ export const useElapsedMs = ({
       stopPoll();
       setElapsedMs(Date.now() - begin);
     };
-  }, [running, startedAt]);
+  }, [isRunning, startedAt]);
 
   if (endedAt !== null && startedAt !== null) {
     return Date.parse(endedAt) - Date.parse(startedAt);
   }
-  if (!running && startedAt !== null) {
+  if (!isRunning && startedAt !== null) {
     return Date.now() - Date.parse(startedAt);
   }
   return elapsedMs;

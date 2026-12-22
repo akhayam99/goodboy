@@ -1,11 +1,10 @@
-import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
-import { useState } from 'react';
 import { Trash2, TriangleAlert } from '@goodboy/ui/icons';
 import { AnchoredConfirm } from '../../../../shared/components/AnchoredConfirm';
 import { useAppStore } from '../../../../store';
 import type { StorageFolder } from '../../../../store/slices/storage/types';
 import { ICON_SIZE } from '@goodboy/ui';
 import { folderRemoveCopyOf, type RemoveIntent } from '../../folderRemoveCopyOf';
+import { useStorageRun } from '../../hooks/useStorageRun';
 
 type Props = {
   readonly folder: StorageFolder;
@@ -15,18 +14,17 @@ type Props = {
 
 export const FolderRemoveConfirm = ({ folder, intent, onClose }: Props) => {
   const removeStorageFolders = useAppStore((state) => state.removeStorageFolders);
-  const reportError = useAppStore((state) => state.reportError);
-  const [isBusy, setIsBusy] = useState(false);
+  const { isBusy, start } = useStorageRun({ key: `storage:${folder.path}` });
   const copy = folderRemoveCopyOf({ folder, intent: intent ?? 'safe' });
 
   const onConfirm = async () => {
-    setIsBusy(true);
-    try {
-      await removeStorageFolders({ paths: [folder.path], mode: copy.mode });
+    const isDone = await start({
+      actionId: 'storage.remove',
+      failureTitle: "Couldn't remove this folder",
+      task: () => removeStorageFolders({ paths: [folder.path], mode: copy.mode }),
+    });
+    if (isDone) {
       onClose();
-    } catch (error) {
-      void reportError({ recovery: CHECK_STATE, title: "Couldn't remove this folder", error });
-      setIsBusy(false);
     }
   };
 

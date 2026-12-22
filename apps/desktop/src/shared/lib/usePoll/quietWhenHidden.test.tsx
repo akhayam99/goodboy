@@ -3,7 +3,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useNow } from '../../hooks/useNow';
-import { useElapsedMs } from '../../../features/chat/hooks/useElapsedMs';
+import { useElapsedMs } from '../../hooks/useElapsedMs';
 import { useElapsedSincePhase } from '../../../app/components/BootSplash/useElapsedSincePhase';
 
 type VisibilityParams = {
@@ -49,7 +49,7 @@ describe('interval clocks go quiet in a hidden window', () => {
   it('useElapsedMs does not re-render a running timer while hidden', () => {
     const renders = vi.fn();
     renderHook(() => {
-      const elapsed = useElapsedMs({ running: true });
+      const elapsed = useElapsedMs({ isRunning: true });
       renders(elapsed);
       return elapsed;
     });

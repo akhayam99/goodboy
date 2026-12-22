@@ -60,6 +60,12 @@ export const runCleanup = ({ set, get }: SliceDeps) => {
         continue;
       }
       const result = await cleanWorktreeItem({ get, folder, id: item.id, label: item.label });
+      set((current) => ({
+        cleanupProgress:
+          current.cleanupProgress === null
+            ? null
+            : { ...current.cleanupProgress, done: current.cleanupProgress.done + 1 },
+      }));
       if (result.kind === 'done') {
         done.push(result.entry);
         changedRoots.push(folder.repoRoot);
@@ -83,6 +89,7 @@ export const runCleanup = ({ set, get }: SliceDeps) => {
       }
     }
     set((current) => ({
+      cleanupProgress: null,
       cleanupRunning: Object.fromEntries(
         Object.entries(current.cleanupRunning).filter(
           ([id]) => !offered.some((item) => item.id === id),

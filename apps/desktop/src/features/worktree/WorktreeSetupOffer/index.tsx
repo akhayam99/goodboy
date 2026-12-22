@@ -8,8 +8,11 @@ import {
 import { useEffect, useState } from 'react';
 import type { Agent, MountId, SessionId } from '@goodboy/types';
 import { Button, Notice } from '@goodboy/ui';
+import { actionIntentOf } from '../../actions/actionIntentOf';
 import { useAppStore } from '../../../store';
 import { pluralize } from '../../../shared/utils/pluralize';
+import { formatDuration } from '../../../shared/utils/time/formatDuration';
+import { useElapsedMs } from '../../../shared/hooks/useElapsedMs';
 import {
   setupOfferKey,
   setupOfferOf,
@@ -85,9 +88,15 @@ export const WorktreeSetupOffer = ({
   const loadSetting = useAppStore((state) => state.loadSetting);
   const saveSetting = useAppStore((state) => state.saveSetting);
   const runDiscoveredScript = useAppStore((state) => state.runDiscoveredScript);
+  const cancelScript = useAppStore((state) => state.cancelScript);
   const reportError = useAppStore((state) => state.reportError);
   const offer = setupOfferOf({ raw });
   const [isRunning, setIsRunning] = useState(false);
+  const isPending = record?.status === 'pending';
+  const elapsedMs = useElapsedMs({
+    isRunning: isPending,
+    startedAt: record === undefined ? null : new Date(record.startedAt).toISOString(),
+  });
 
   useEffect(() => {
     void loadSetting(key).catch((error: unknown) =>
@@ -159,13 +168,33 @@ export const WorktreeSetupOffer = ({
   const title = `Worktree ${projectName}/${branch} is ready.`;
 
   if (record?.status === 'pending' && command !== null) {
+    const seconds = elapsedMs === null ? null : formatDuration({ durationMs: elapsedMs });
     return (
       <Notice
         tone="info"
         placement="inline"
         role="status"
-        title={`Running ${command}…`}
+        title={seconds === null ? `Running ${command}…` : `Running ${command}… ${seconds}`}
         className={isRow ? ROW_CLASS : undefined}
+        actions={
+          <Button
+            variant="ghost"
+            size="xs"
+            intent={actionIntentOf({ verb: 'Stop' })}
+            onClick={() =>
+              void cancelScript(sessionId, scriptId).catch((error: unknown) =>
+                reportError({
+                  recovery: CHECK_STATE,
+                  title: "Couldn't stop the setup",
+                  error,
+                  sessionId,
+                }),
+              )
+            }
+          >
+            Stop
+          </Button>
+        }
       />
     );
   }
@@ -184,13 +213,7 @@ export const WorktreeSetupOffer = ({
         className={isRow ? ROW_CLASS : undefined}
         actions={
           <>
-            <Button
-              variant="secondary"
-              size="xs"
-              isBusy={isRunning}
-              disabled={isRunning}
-              onClick={() => void run()}
-            >
+            <Button variant="secondary" size="xs" isBusy={isRunning} onClick={() => void run()}>
               Retry
             </Button>
             <Button variant="ghost" size="xs" onClick={dismiss}>
@@ -218,13 +241,7 @@ export const WorktreeSetupOffer = ({
       actions={
         <>
           {command === null ? null : (
-            <Button
-              variant="primary"
-              size="xs"
-              isBusy={isRunning}
-              disabled={isRunning}
-              onClick={() => void run()}
-            >
+            <Button variant="primary" size="xs" isBusy={isRunning} onClick={() => void run()}>
               Run
             </Button>
           )}

@@ -86,7 +86,7 @@ export const DeletedBranchRow = ({
                 iconSize={ICON_SIZE.row}
                 label={`Delete ${entry.branch} permanently`}
                 tooltip="Delete permanently"
-                disabled={isBusy}
+                busy={isBusy}
                 onClick={onArmForget}
               />
             )}

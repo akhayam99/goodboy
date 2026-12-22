@@ -1,5 +1,4 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
-import { useState } from 'react';
 import { Trash2 } from '@goodboy/ui/icons';
 import { Button, EmptyLine, ICON_SIZE, SelectionBar, SelectionConfirm } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
@@ -10,6 +9,7 @@ import { formatBytes } from '../../../../shared/utils/formatBytes';
 import { pluralize } from '../../../../shared/utils/pluralize';
 import { storageScopeLabel } from '../../storageScopeLabel';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
+import { useStorageRun } from '../../hooks/useStorageRun';
 
 type Props = {
   readonly artifacts: ReadonlyArray<StorageArtifact>;
@@ -50,7 +50,7 @@ export const ArtifactBulkDeleteBar = ({
   const deleteStorageArtifacts = useAppStore((state) => state.deleteStorageArtifacts);
   const reportError = useAppStore((state) => state.reportError);
   const { showToast } = useToast();
-  const [isBusy, setIsBusy] = useState(false);
+  const { isBusy, start } = useStorageRun({ key: 'storage:selected-artifacts' });
   const chosen = artifacts.filter((artifact) => selected.has(artifact.id));
   const rule = `Session deleted over ${suggestAfterDays} days ago and not used for ${2 * suggestAfterDays}.`;
 
@@ -81,29 +81,32 @@ export const ArtifactBulkDeleteBar = ({
   }
 
   const onConfirm = async () => {
-    setIsBusy(true);
-    try {
-      const outcome = await deleteStorageArtifacts({
-        ids: chosen.map((artifact) => artifact.id),
-        isSkippingKept: true,
-      });
-      if (outcome.skipped.length > 0) {
-        showToast({
-          kind: 'warning',
-          message: `${pluralize(outcome.skipped.length, 'artifact')} skipped, you chose to keep ${outcome.skipped.length === 1 ? 'it' : 'them'}.`,
+    const isDone = await start({
+      actionId: 'storage.delete-artifacts',
+      failureTitle: "Couldn't delete the artifacts",
+      task: async () => {
+        const outcome = await deleteStorageArtifacts({
+          ids: chosen.map((artifact) => artifact.id),
+          isSkippingKept: true,
         });
-      }
-      const failure = outcome.failed[0];
-      if (failure !== undefined) {
-        void reportError({
-          recovery: CHECK_STATE,
-          title: `Couldn't delete ${pluralize(outcome.failed.length, 'artifact')}`,
-          error: new Error(failure.message),
-        });
-      }
+        if (outcome.skipped.length > 0) {
+          showToast({
+            kind: 'warning',
+            message: `${pluralize(outcome.skipped.length, 'artifact')} skipped, you chose to keep ${outcome.skipped.length === 1 ? 'it' : 'them'}.`,
+          });
+        }
+        const failure = outcome.failed[0];
+        if (failure !== undefined) {
+          void reportError({
+            recovery: CHECK_STATE,
+            title: `Couldn't delete ${pluralize(outcome.failed.length, 'artifact')}`,
+            error: new Error(failure.message),
+          });
+        }
+      },
+    });
+    if (isDone) {
       onDone();
-    } finally {
-      setIsBusy(false);
     }
   };
 

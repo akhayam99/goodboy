@@ -1,4 +1,4 @@
-import { CHECK_STATE, OPEN_FAILED } from '../../../../store/slices/notifications/errorRecovery';
+import { OPEN_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 import { useState } from 'react';
 import { FolderOpen, Trash2 } from '@goodboy/ui/icons';
 import { Band, BandRow, Button, ConfirmPopover, ICON_SIZE, SectionHeader } from '@goodboy/ui';
@@ -11,6 +11,7 @@ import { pluralize } from '../../../../shared/utils/pluralize';
 import { revealLabelOf } from '../../../../shared/utils/revealLabelOf';
 import { revealInFileManager } from '../../../../shared/lib/reveal';
 import { appDataBytesOf } from '../../appDataBytesOf';
+import { useStorageRun } from '../../hooks/useStorageRun';
 
 const PRUNE_CONFIRM =
   "Deletes the streamed transcript of every archived session: tool calls, streaming output, subagent activity. Final messages stay. This can't be undone.";
@@ -23,7 +24,7 @@ export const StorageHistory = () => {
   const reportError = useAppStore((state) => state.reportError);
   const { showToast } = useToast();
   const [isConfirming, setIsConfirming] = useState(false);
-  const [isBusy, setIsBusy] = useState(false);
+  const { isBusy, start } = useStorageRun({ key: 'storage:history' });
   if (stats === null) {
     return null;
   }
@@ -31,23 +32,18 @@ export const StorageHistory = () => {
   const copies = stats.snapshotCount;
 
   const onPrune = async () => {
-    setIsBusy(true);
-    try {
-      const deleted = await pruneArchivedTranscripts();
-      setIsConfirming(false);
-      showToast({
-        kind: 'success',
-        message: `Pruned ${formatInteger(deleted)} transcript event${deleted === 1 ? '' : 's'}`,
-      });
-    } catch (error) {
-      void reportError({
-        recovery: CHECK_STATE,
-        title: "Couldn't prune archived transcripts",
-        error,
-      });
-    } finally {
-      setIsBusy(false);
-    }
+    await start({
+      actionId: 'storage.prune',
+      failureTitle: "Couldn't prune archived transcripts",
+      task: async () => {
+        const deleted = await pruneArchivedTranscripts();
+        setIsConfirming(false);
+        showToast({
+          kind: 'success',
+          message: `Pruned ${formatInteger(deleted)} transcript event${deleted === 1 ? '' : 's'}`,
+        });
+      },
+    });
   };
 
   const onReveal = () => {

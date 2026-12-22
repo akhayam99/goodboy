@@ -4,7 +4,7 @@ import { toolActOf } from '../../utils/toolActOf';
 import type { AgentId, ProviderRunId, SessionId } from '@goodboy/types';
 import type { TranscriptItem } from '../../utils/transcript-items';
 import { formatDuration } from '../../../../shared/utils/time/formatDuration';
-import { useElapsedMs } from '../../hooks/useElapsedMs';
+import { useElapsedMs } from '../../../../shared/hooks/useElapsedMs';
 import { toolStatus, type PermissionState, type ToolStatus } from '../../utils/toolStatus';
 import { TranscriptDisclosure } from '../TranscriptDisclosure';
 import { TranscriptRowHeader } from '../TranscriptRowHeader';
@@ -59,7 +59,7 @@ export const ToolCallCard = ({
   const status = toolStatus({ item, activeRunId, permission });
   const running = status === 'running';
   const elapsedMs = useElapsedMs({
-    running,
+    isRunning: running,
     startedAt: item.startedAt,
     endedAt: item.endedAt,
   });

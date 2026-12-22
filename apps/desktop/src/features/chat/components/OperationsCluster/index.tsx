@@ -5,7 +5,7 @@ import type { AgentId, ProviderRunId, SessionId } from '@goodboy/types';
 import type { TranscriptItem } from '../../utils/transcript-items';
 import { transcriptItemsEqual } from '../../utils/transcriptItemEqual';
 import { formatDuration } from '../../../../shared/utils/time/formatDuration';
-import { useElapsedMs } from '../../hooks/useElapsedMs';
+import { useElapsedMs } from '../../../../shared/hooks/useElapsedMs';
 import { permissionFor } from '../../utils/toolStatus';
 import { TranscriptCard } from '../TranscriptCards';
 import { TranscriptDisclosure } from '../TranscriptDisclosure';
@@ -74,7 +74,7 @@ const OperationsClusterView = ({
   const summary = useMemo(() => clusterSummaryOf({ items, activeRunId }), [items, activeRunId]);
   const { state, runningTool, approvalTool, stoppedCount, failedCount, successCount } = summary;
   const elapsedMs = useElapsedMs({
-    running: state === 'running',
+    isRunning: state === 'running',
     startedAt: summary.earliestStartedAt,
     endedAt: state === 'done' || state === 'failed' ? summary.latestEndedAt : null,
   });

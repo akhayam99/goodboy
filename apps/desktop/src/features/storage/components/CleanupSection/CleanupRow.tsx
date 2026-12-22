@@ -57,7 +57,7 @@ export const CleanupRow = ({ item }: Props) => {
         <Button
           variant="secondary"
           size="sm"
-          disabled={isRunning}
+          isBusy={isRunning}
           onClick={() => void runCleanup({ ids: [item.id] })}
         >
           {NAMES.retry}

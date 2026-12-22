@@ -274,6 +274,18 @@ describe('cleaning a worktree', () => {
     await useAppStore.getState().runCleanup({ ids: [`worktree:${WORKTREE_PATH}`] });
   };
 
+  it('counts the rows while it works and clears the count at the end', async () => {
+    const seen: Array<unknown> = [];
+    const stop = useAppStore.subscribe((state) => seen.push(state.cleanupProgress));
+
+    await run();
+    stop();
+
+    expect(seen).toContainEqual({ done: 0, total: 1 });
+    expect(seen).toContainEqual({ done: 1, total: 1 });
+    expect(useAppStore.getState().cleanupProgress).toBeNull();
+  });
+
   it('copies the folder to the Trash, removes it from git, and Undo registers it again', async () => {
     await run();
 

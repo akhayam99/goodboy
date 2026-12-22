@@ -7,6 +7,7 @@ type Params = {
 
 export const markCleanupRunning = ({ set, ids }: Params): void => {
   set((current) => ({
+    cleanupProgress: { done: 0, total: ids.length },
     cleanupRunning: {
       ...current.cleanupRunning,
       ...Object.fromEntries(ids.map((id) => [id, true as const])),

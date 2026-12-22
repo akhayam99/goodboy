@@ -16,6 +16,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
 import { WorktreeSetupOffer } from './index';
@@ -238,18 +239,32 @@ describe('WorktreeSetupOffer', () => {
     screen.getByRole('button', { name: 'Dismiss' });
   });
 
-  it('shows the running line while the command runs', () => {
+  it('shows the running line with its seconds and a Stop while the command runs', async () => {
+    stubStoryInvoke({ workspace_script_cancel: null });
     useAppStore.setState({
       scriptRuns: {
         [SESSION]: {
-          'setup:mount-payments': { status: 'pending', result: null, runId: 'run-1', startedAt: 1 },
+          'setup:mount-payments': {
+            status: 'pending',
+            result: null,
+            runId: 'run-1',
+            startedAt: Date.now() - 12_000,
+          },
         },
       },
     });
 
     show();
 
-    screen.getByText('Running pnpm install…');
+    screen.getByText(/^Running pnpm install… 1\ds$/);
     expect(screen.queryByRole('button', { name: 'Run' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+
+    await waitFor(() =>
+      expect(useAppStore.getState().scriptRuns[SESSION]?.['setup:mount-payments']?.status).toBe(
+        'cancelled',
+      ),
+    );
   });
 });
