@@ -207,6 +207,12 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
     setActiveIndex(edgeIndex({ items: keyItems, isLast: false }));
   }, [query]);
 
+  useEffect(() => {
+    if (isBusy && dropdown.open) {
+      closeToTrigger();
+    }
+  }, [isBusy]);
+
   const activeId =
     isOpen && activeIndex >= 0 ? listboxOptionId({ id: listboxId, index: activeIndex }) : undefined;
 
