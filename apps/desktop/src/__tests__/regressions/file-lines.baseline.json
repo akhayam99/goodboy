@@ -14,7 +14,7 @@
   "apps/desktop/src/features/diff/components/DiffView/index.tsx": 498,
   "apps/desktop/src/features/diff/components/DiffViewSelector/index.tsx": 418,
   "apps/desktop/src/features/history/components/CommitsHistory/HistoryCommitRow.tsx": 276,
-  "apps/desktop/src/features/history/components/CommitsHistory/index.tsx": 259,
+  "apps/desktop/src/features/history/components/CommitsHistory/index.tsx": 257,
   "apps/desktop/src/features/history/components/RebaseStopPanel.tsx": 389,
   "apps/desktop/src/features/inbox/components/InboxStudio/index.tsx": 627,
   "apps/desktop/src/features/integrations/components/CreateReviewForm/CreateReviewForm.tsx": 456,
