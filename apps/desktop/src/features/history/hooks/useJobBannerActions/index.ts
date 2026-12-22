@@ -17,6 +17,7 @@ import { ReportedError } from '../../../../store/slices/notifications/reportedEr
 import { refreshWorktreeStatuses } from '../../../../store/runtime/worktreeStatuses/cache';
 import { worktreeAbortRebase, worktreeContinueRebase } from '../../../worktree/worktree';
 import { discardHistoryCopy, readRebasePlan } from '../../historyEngine';
+import { rebaseVerbLabelOf } from '../../../work/sendToLead/rebaseVerbLabelOf';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -57,6 +58,7 @@ export const useJobBannerActions = ({ sessionId, worktreePath, agentId }: Params
       mountId === null ? null : rebaseStopVerbs({ get: useAppStore.getState, sessionId, mountId }),
     [mountId, sessionId],
   );
+  const leadLabel = useAppStore((s) => rebaseVerbLabelOf({ leads: s.workLeads, sessionId }));
   const owner = mountId ?? NO_MOUNT;
   const scope = `${owner}:`;
   const [failures, setFailures] = useState<Readonly<Record<string, JobBannerFailure>>>(NO_FAILURES);
@@ -117,6 +119,7 @@ export const useJobBannerActions = ({ sessionId, worktreePath, agentId }: Params
   };
   return {
     mountId,
+    leadLabel,
     pendingKeys,
     failure,
     failureLine,
@@ -132,7 +135,7 @@ export const useJobBannerActions = ({ sessionId, worktreePath, agentId }: Params
       }
       runInline({
         key: 'resolve-auto',
-        failureTitle: "Couldn't start the Lead.",
+        failureTitle: "Couldn't hand it to the Lead.",
         task: verbs.resolveWithAuto,
       });
     },
