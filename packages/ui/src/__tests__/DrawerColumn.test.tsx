@@ -906,7 +906,7 @@ describe('DrawerColumn closing', () => {
     openThenClose(1094);
 
     expect(panel().className).toMatch(/(^|\s)relative(\s|$)/);
-    expect(panel().className).toContain('transition-[width]');
+    expect(panel().className).not.toContain('transition-[width]');
     expect(panel().style.width).toBe('0px');
     expect(panel().getAttribute('data-drawer-exit')).toBeNull();
     expect(card()).toBeNull();
@@ -1010,14 +1010,14 @@ describe('DrawerColumn closing', () => {
     });
   });
 
-  it('opens from a drawer closed from pushing with the push transition intact', () => {
+  it('opens from a drawer closed from pushing with the push mode intact', () => {
     stubColumnWidth(1094);
     const view = render(column('drafts'));
     view.rerender(column(null));
     view.rerender(column('drafts'));
 
     expect(panel().getAttribute('data-drawer-mode')).toBe('push');
-    expect(panel().className).toContain('transition-[width]');
+    expect(panel().className).not.toContain('transition-[width]');
     expect(content()?.className).toContain('motion-safe:animate-drawer-content-in');
   });
 

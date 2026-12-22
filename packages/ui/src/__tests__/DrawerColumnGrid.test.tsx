@@ -5,6 +5,7 @@ import { DockCellContext } from '../dockCellContext';
 import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { DOCK_LANDED_UNCLIPPED } from '../dockLandedUnclipped';
 import { DrawerColumn } from '../components/DrawerColumn';
 import { DrawerFrame } from '../components/DrawerFrame';
 import { DrawerEdgeContext } from '../drawerEdgeContext';
@@ -133,6 +134,34 @@ describe('DrawerColumn dock grid', () => {
       `${400 + 12 + 720 + EDGE_WIDTH + 12}px`,
     );
   });
+
+  it.each([
+    ['two panes', [[TERMINAL], [BROWSER]]],
+    ['one pane', [[BROWSER]]],
+  ] as const)(
+    'lets a landed pane draw outside every box of the dock that clips, with %s',
+    (_name, columns) => {
+      stubColumn({ column: 2600 });
+      const { spec } = specOf({ columns, focus: 'browser' });
+      renderGrid({ spec });
+
+      const clipping: Array<string> = [];
+      const column = screen.getByRole('complementary', { name: 'Side panel' });
+      const pane = document.querySelector<HTMLElement>('[data-dock-pane="browser"]');
+      expect(pane).not.toBeNull();
+      for (
+        let box = pane?.parentElement ?? null;
+        box !== null && box !== column;
+        box = box.parentElement
+      ) {
+        if (/(^| )overflow-(clip|hidden)( |$)/.test(box.className)) {
+          clipping.push(box.className);
+        }
+      }
+      expect(clipping).toHaveLength(2);
+      expect(clipping.filter((name) => !name.includes(DOCK_LANDED_UNCLIPPED))).toEqual([]);
+    },
+  );
 
   it('stacks the pair in one column when the page would lose its minimum side by side', () => {
     stubColumn({ column: 1300 });

@@ -20,9 +20,9 @@ type FindParams = {
 const NO_ROOMS: ReadonlyArray<DropRoom> = [];
 
 const findPane = ({ id }: FindParams): HTMLElement | null =>
-  Array.from(document.querySelectorAll<HTMLElement>('[data-dock-pane]')).find(
-    (element) => element.dataset.dockPane === id,
-  ) ?? null;
+  Array.from(
+    document.querySelectorAll<HTMLElement>('[data-dock-pane], [data-dock-bottom-pane]'),
+  ).find((element) => (element.dataset.dockPane ?? element.dataset.dockBottomPane) === id) ?? null;
 
 const find = ({ id }: FindParams): HTMLElement | null => {
   if (id === DOCK_LIVE_PAGE_ID) {

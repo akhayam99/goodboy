@@ -169,7 +169,9 @@ export const DockDropGhost = ({ store }: Props) => {
     hovered.scope !== 'stage' &&
     hovered.placement !== 'merge' &&
     !view.isSwap &&
-    (view.ghost?.places !== undefined || isFootRow({ zone: hovered }));
+    (hovered.scope === 'foot'
+      ? isFootRow({ zone: hovered }) || view.ghost?.hasBody === true
+      : view.ghost?.places !== undefined);
   const isLanded =
     landingMarks.length > 0 || isLiftedLanded || (hovered !== null && isFootRow({ zone: hovered }));
   const edges = bars.filter((bar) => (bar.id === hovered?.id ? !isLanded : quiet.has(bar.id)));

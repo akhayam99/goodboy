@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '../cn';
+import { DOCK_LANDED_UNCLIPPED } from '../dockLandedUnclipped';
 import { DrawerParkedContext } from '../drawerParkedContext';
 import type { DrawerPanel } from '../useDrawerPanel';
 
@@ -42,6 +43,7 @@ export const DrawerPanelCard = ({
       style={isParked ? { width: parkedWidth } : undefined}
       className={cn(
         'flex min-h-0 min-w-0 flex-col items-end overflow-clip',
+        slot === 'drawer' && DOCK_LANDED_UNCLIPPED,
         isParked ? 'invisible absolute inset-y-0 left-0' : 'flex-1',
         isOverlay && 'focus-visible:outline-none',
         isOverlay && !exit.isResumed && 'motion-safe:animate-drawer-overlay-in',

@@ -107,6 +107,8 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
   the grid and writes once at release (`resizeDockRow`, the share under the pair's
   kinds in `drawerGrid.splits`); a write for a pair no longer stacked that way
   changes nothing.
+- A stage gutter drag moves the cells and the gutter by style, with no render of a session per
+  move (`writeStageGutterLive`); the saved weights land at release.
 - A handle drag hides the Browser view under its cover and places it at release
   ([browser.md](../browser.md#the-pane)), and a Terminal sends only its newest size,
   one at a time ([keyboard.md](../features/keyboard.md)).
@@ -160,7 +162,7 @@ none: its tabs are the head's.
   (`invisible`, out of the Tab order), and a bottom panel keeps its place in the foot and covers the
   area, so a terminal keeps its shell and a browser its page. **Restore** puts every panel back. Closing the panel, or opening another tool, restores
   (`useRestoreDockOnChange`). **⌘⇧Enter** (`dock.maximize`, View menu) maximizes the panel with the focus and restores on the next press (`toggleMaximizeShellPanel`). Moving and dragging are off while it is maximized, and nothing is written
-  to the saved layout. The motion is the column's own and is drawn once in `packages/ui`.
+  to the saved layout. The motion is the one of every committed layout change (Layout motion below).
 - **Tabbed cells.** A tab shows an icon, its name and an x that closes that tool (`SegmentedTabs`
   `onClose`, `DockGridSpec.onClose`); it has no split icon and no menu, and the Terminal keeps its own
   per-shell tabs. The tab strip takes the title's place (focus follows the
@@ -231,10 +233,15 @@ none: its tabs are the head's.
   up to two cells side by side (`DOCK_BOTTOM_CAP`). Dragging a tab to the page's foot shows the final
   layout under the pointer: the empty foot shows the region's landing slot, a region with one cell
   shows two halves (before or after it), and a full region swaps with the cell under the pointer
-  (`dockFootZonesOf`). The landing is the opened cell itself (`DockBottom` draws it as an empty frame,
-  the drop ghost draws no second outline) and both take their height from `dockFootHeightOf`, so they match in
-  every frame. The pointer chip says "Under the whole page" (`dockStatusOf`). The region opens
-  in 120 ms (`duration-quick`) and the cells slide to make room. With two or more cells on the
+  (`dockFootZonesOf`). The preview is the layout after the drop, as for a dock target
+  (`footGhostOf` in `dockZoneGhostOf`). The panes that stay in the dock take their solved rects, the
+  old place closes, and the lifted pane travels to the landing in its own frame at full opacity with
+  the armed border, from the dock or from another cell of the foot (`dockFootPlacesOf`). The dock
+  box stops clipping while a pane is landed (`DOCK_LANDED_UNCLIPPED`), so the pane is drawn outside
+  it. A source with no body yet (a rail tool, a card) gets the opened cell as an empty frame. The cell and the
+  landing take their height from `dockFootHeightOf`, so they match in every frame. The pointer chip
+  says "Under the whole page" (`dockStatusOf`). The region opens in 120 ms (`duration-quick`) and
+  the cells slide to make room. With two or more cells on the
   stage the foot band is a 32 px strip at the bottom of the page, so it leaves the cells' own feet
   free; with one it stays at 30 percent of the page. With two or more cells the foot also draws a
   quiet bar as long as the stage (`dockFootBarOf`), and the cells' own foot bars are shorter: the
@@ -366,3 +373,17 @@ lands (`moveDockPanel`, `resetDockGrid`, through `committedDockGrid` and
 
 `watchWindowDockGrid.test.ts`, `windowDockReload.sqlite.test.ts`, `gridAfterOpenUnderPage.test.ts`,
 `storedDockGrid.test.ts`, `session-dock-grid.test.ts` and `restore-previous-build.test.ts` cover each row.
+
+### Layout motion
+
+Open, close, Maximize, Restore, Undo, Open beside, Close pane, a narrow window opening a tool
+under the page and a gutter undone all move the same way, and the way is the one of a drop: every
+frame whose box changed starts at its old box and eases to the new one in `--duration-base` with
+`--ease-enter`, while the bodies (`data-pane-body`) are held at their final size, so a Terminal
+sees one size change and none during the motion (`useLayoutMotion`, `playLayoutMotion`). The
+aside (`dockLayoutFramesOf`) and the foot grow by width and height, so the page follows them; dock
+panes, bottom cells and stage cells (`stageLayoutFramesOf`) travel by transform. A new motion
+starts from where the frames are now. The column has no CSS width transition and the foot has
+no height transition. Reduced motion plays nothing and holds nothing, and a handle drag or a
+pane drag plays nothing (the drag owns the frames). A size written by a handle is not a change
+of layout and plays nothing.

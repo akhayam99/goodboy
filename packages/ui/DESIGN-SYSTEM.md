@@ -1328,9 +1328,10 @@ between containers.
   over the page both add `shadow-xl`.
 - A floating panel is never modal: no veil, the page stays live, and the rail
   stays visible.
-- A panel opening or closing eases its own width (`duration-200 ease-enter`,
-  `motion-safe`), and the page content eases to its new width in
-  `DURATION_BASE_MS` beside it. `prefers-reduced-motion` turns both off.
+- A panel opening or closing eases its own width through `useLayoutMotion` (the same
+  motion as every committed layout change, `DURATION_BASE_MS`, `ease-enter`), and the
+  page follows the column. No class carries a width or height transition for it.
+  `prefers-reduced-motion` plays none.
 
 The numbers and the thresholds are in
 [docs/styling.md](../../docs/styling.md#the-window-grid).

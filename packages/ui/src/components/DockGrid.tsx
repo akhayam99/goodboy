@@ -193,7 +193,7 @@ export const DockGrid = ({
                   isFramed && (isFocused && !isLifted ? 'border-focus-ring' : 'border-frame-edge'),
                   isFramed && 'data-[dock-landed]:border-focus-ring',
                   isFramed && isFloating && 'shadow-xl',
-                  isLifted && 'opacity-30 data-[dock-landed]:opacity-100',
+                  isLifted && 'opacity-30 data-[dock-landed]:z-10 data-[dock-landed]:opacity-100',
                 )}
               >
                 {tabsOfCell !== null && !headed.has(pane.key) ? (
