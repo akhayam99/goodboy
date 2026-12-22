@@ -19,6 +19,7 @@ type Params = {
   readonly kind: StartFormKind | null;
   readonly workspaceId: WorkspaceId;
   readonly isDisabled: boolean;
+  readonly isGuidanceShown: boolean;
   readonly where: ReactNode;
   readonly workflow: ReactNode;
   readonly level: {
@@ -42,6 +43,7 @@ export const startSettingItemsOf = ({
   kind,
   workspaceId,
   isDisabled,
+  isGuidanceShown,
   where,
   workflow,
   level,
@@ -81,14 +83,14 @@ export const startSettingItemsOf = ({
             onChangeDefault={openRunDefaults}
           />
         ),
-      guidance: (
+      guidance: isGuidanceShown ? (
         <StartGuidanceSetting
           workspaceId={workspaceId}
           picked={guidance.value}
           isDisabled={isDisabled}
           onPick={guidance.onPick}
         />
-      ),
+      ) : null,
     },
   });
 };

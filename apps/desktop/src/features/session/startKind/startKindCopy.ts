@@ -36,6 +36,7 @@ export const START_KIND_COPY = {
   },
   guidance: {
     label: 'Hint',
+    add: 'Add a hint',
     title: 'Hint for this run',
     reader: 'Read by the Lead and the agents it starts.',
     field: 'Hint text',
