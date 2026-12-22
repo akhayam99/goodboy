@@ -63,12 +63,13 @@ export const BranchHeader = ({
   });
 
   const buttonOf = ({ action, slot, variant }: ButtonParams) => {
+    const rebaseWork = action.actionId === 'diff.rebase' ? controls.rebaseWork : null;
     const state = actionButtonStateOf({
-      controls: controls.controlsOf(action),
+      controls: rebaseWork === null ? controls.controlsOf(action) : null,
       actionId: action.actionId,
-      label: action.label,
+      label: rebaseWork?.label ?? action.label,
       pendingLabel: action.pendingLabel,
-      isBusy: action.isBusy || isPushBusy,
+      isBusy: action.isBusy || isPushBusy || rebaseWork !== null,
     });
     const tip = action.blockedReason ?? action.note;
     const look = actionButtonLookOf({

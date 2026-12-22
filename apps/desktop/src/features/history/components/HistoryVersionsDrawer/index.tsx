@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, DrawerFrame, EmptyLine, Notice } from '@goodboy/ui';
 import type { MountId, SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
@@ -18,6 +18,12 @@ export const HistoryVersionsDrawer = ({ sessionId, mountId, worktreePath, onClos
   const plan = useHistoryPlan({ sessionId, worktreePath });
   const flow = useHistoryRunFlow({ sessionId, mountId, hasUpstream: plan.hasUpstream });
   const [nowMs] = useState(() => Date.now());
+  const [isUndoing, setIsUndoing] = useState(false);
+  useEffect(() => {
+    if (!plan.isBusy) {
+      setIsUndoing(false);
+    }
+  }, [plan.isBusy]);
   const versions = useHistoryVersions({
     sessionId,
     worktreePath,
@@ -36,14 +42,25 @@ export const HistoryVersionsDrawer = ({ sessionId, mountId, worktreePath, onClos
       onClose={onClose}
     >
       <div className="flex min-w-0 flex-col gap-default">
-        {run !== null && run.phase === 'restored' && run.backupRef !== null && flow !== null ? (
+        {run !== null &&
+        run.backupRef !== null &&
+        flow !== null &&
+        (run.phase === 'restored' || (isUndoing && plan.isBusy)) ? (
           <Notice
             tone="info"
             placement="inline"
             title="Branch reset"
             body="The history you left is kept as a version too."
             actions={
-              <Button size="sm" variant="secondary" onClick={() => flow.restoreApplied(run)}>
+              <Button
+                size="sm"
+                variant="secondary"
+                isBusy={plan.isBusy}
+                onClick={() => {
+                  setIsUndoing(true);
+                  flow.restoreApplied(run);
+                }}
+              >
                 Undo
               </Button>
             }
@@ -62,6 +79,7 @@ export const HistoryVersionsDrawer = ({ sessionId, mountId, worktreePath, onClos
               nowSubjects={nowSubjects}
               nowMs={nowMs}
               hasUpstream={plan.hasUpstream}
+              isBusy={plan.isBusy}
               onReset={() => flow?.restoreBackup(version.backup)}
             />
           ))}

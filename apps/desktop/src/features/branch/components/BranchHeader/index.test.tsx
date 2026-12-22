@@ -36,6 +36,7 @@ import type {
 } from '@goodboy/types';
 import { TEST_NOW, aProject, aSession } from '@goodboy/types/testing';
 import { branchPlace } from '../../../../store/slices/navigation/place';
+import { aRebaseRun } from '../../../history/testing/aRebaseRun';
 import {
   PULL_REQUEST_PRESENTATION,
   type PullRequestPresentationState,
@@ -193,6 +194,7 @@ type HarnessProps = {
   readonly isStepHidden?: boolean;
   readonly nextStep?: BranchNextStep;
   readonly hasOpenRebaseStop?: boolean;
+  readonly hasConflicts?: boolean;
   readonly onMutated?: () => void;
 };
 
@@ -225,6 +227,7 @@ const Harness = ({
   isStepHidden = false,
   nextStep = null,
   hasOpenRebaseStop = false,
+  hasConflicts = false,
   onMutated,
 }: HarnessProps) => {
   const controls = useBranchControls({
@@ -235,6 +238,7 @@ const Harness = ({
     review,
     nextStep,
     hasOpenRebaseStop,
+    facts: { checks: 'none', hasConflicts },
     mergeLabel: 'Squash and merge',
   });
   return (
@@ -271,6 +275,7 @@ const renderHeader = ({
   isStepHidden,
   nextStep,
   hasOpenRebaseStop,
+  hasConflicts,
   onMutated,
 }: Partial<HarnessProps> = {}) =>
   render(
@@ -284,6 +289,7 @@ const renderHeader = ({
         isStepHidden={isStepHidden}
         nextStep={nextStep}
         hasOpenRebaseStop={hasOpenRebaseStop}
+        hasConflicts={hasConflicts}
         onMutated={onMutated}
       />
     </ToastProvider>,
@@ -648,6 +654,43 @@ describe('BranchHeader actions by state', () => {
   });
 });
 
+describe('BranchHeader while a rebase runs', () => {
+  const seedRun = (): void => {
+    useAppStore.setState({
+      historyRuns: {
+        [MOUNT_ID]: aRebaseRun({
+          sessionId: SESSION_ID,
+          mountId: MOUNT_ID,
+          phase: 'trying',
+          commitCount: 5,
+          progress: { stage: 'step', index: 2, total: 5, sha: 'a1' },
+        }),
+      },
+    });
+  };
+
+  it('draws the Rebase verb busy with the word and the step of the run', () => {
+    withMountPr();
+    status = statusOf({ behind: 4 });
+    seedRun();
+    renderHeader({ pr: PR, nextStep: 'rebase', hasConflicts: true });
+
+    const verb = primaries()[0];
+    expect(verb?.getAttribute('aria-busy')).toBe('true');
+    expect(verb?.textContent).toContain('Replaying 2 of 5');
+  });
+
+  it('offers Rebase on main and Rebase on another branch for a branch with no commits that is behind', () => {
+    withMountPr();
+    status = statusOf({ ahead: 0, behind: 2 });
+    renderHeader({ pr: PR });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
+    expect(screen.queryByRole('menuitem', { name: /Rebase on main/ })).not.toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /Rebase on another branch/ })).not.toBeNull();
+  });
+});
+
 describe('BranchHeader blocked reason', () => {
   it('never draws a disabled primary: a blocked Merge waits in the menu with its reason', () => {
     const readyPr: PullRequestState = { ...PR, isDraft: false, checks: 'pending' };
@@ -730,6 +773,7 @@ describe('BranchHeader overflow', () => {
     expect(BRANCH_MENU_DIFF).toEqual([
       'diff.push',
       'diff.rebase',
+      'diff.rebaseOnto',
       'diff.changeBase',
       'diff.copyPatch',
       'diff.archiveSession',

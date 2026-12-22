@@ -100,6 +100,7 @@ export const rebaseBranch = (set: SetFn, get: GetFn) => {
         savedStash: undefined,
         rebaseConflict: undefined,
         carriedCount: 0,
+        startedAt: Date.now(),
         batchId: batchId ?? null,
       },
     });
@@ -109,11 +110,20 @@ export const rebaseBranch = (set: SetFn, get: GetFn) => {
       baseBranch: ontoBranch ?? target.baseBranch,
       fetches: true,
     }).catch((error: unknown) => formatError(error));
-    if (
-      get().historyRuns[mountId] !== requestRun ||
-      identityChange({ get, sessionId, mountId, identity }) !== null
-    ) {
-      return 'stopped';
+    const changeDuringFetch = identityChange({ get, sessionId, mountId, identity });
+    const runNow = get().historyRuns[mountId];
+    if (runNow !== requestRun || changeDuringFetch !== null) {
+      if (runNow === undefined || runNow.phase !== 'predicting') {
+        return 'stopped';
+      }
+      return stopWith({
+        reason: 'failed',
+        message:
+          changeDuringFetch ??
+          'The branch changed while the rebase was prepared. Nothing was changed.',
+        files: [],
+        sha: null,
+      });
     }
     if (typeof rebase === 'string') {
       return stopWith({ reason: 'failed', message: rebase, files: [], sha: null });

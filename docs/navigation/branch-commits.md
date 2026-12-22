@@ -45,8 +45,7 @@ reads `Edit commits`.
   ⌘⇧Z while the page is open; text fields keep their own undo. Leaving the page
   clears the edit stack but keeps its backup refs.
 - The existing Force push action updates the online branch separately. While the
-  branch is behind its base, `Rebase on main` takes the secondary slot and Force
-  push moves to `Branch actions`.
+  branch is behind its base, Force push moves to `Branch actions`.
 
 ## A live edit
 
@@ -127,16 +126,17 @@ agent.
 **The base row** (`HistoryBaseRow`) only says where the branch starts: `Based on
 main 9d4b1f7`, the merge base subject and its age.
 
-- The rebase lives in the Commits head (`HistoryRebaseHead`), a split: `Rebase on
-main` while the branch is behind, and a chevron listbox of the repository's
-  branches (`Rebase on another branch`) that retargets the button to `Rebase on
-<branch>`.
-- The button asks in a `ConfirmPopover` anchored to it and runs the rebase command
-  (`rebaseBranch`, with `ontoBranch` for another base) with a version of the current
-  history kept.
-- The Activity rebase suggestion (`Open rebase`) opens this page on the mount it
-  names, scrolled to the base row with the head button focused
-  (`HISTORY_FOCUS_BASE_EVENT`).
+- The rebase lives in the Branch header, not in the Commits head. `diff.rebase` is the
+  verb and `diff.rebaseOnto` (`Rebase on another branch...`, in the branch `...` menu)
+  opens `RebaseOntoRow` above the page: pick a branch, confirm in a `ConfirmPopover`,
+  and `rebaseBranch` runs with `ontoBranch` and a version of the current history kept.
+  A branch with no commit of its own that is behind is rebased the same way and only
+  moves forward.
+- While a rebase runs, the header verb, the rail row, the Next card and the line of
+  `JobBanner` read one fact (`useMountGitWork`), and a second press is refused.
+- The Next rebase suggestion runs the rebase in place for one clean branch. Several
+  branches, a dirty tree or a stopped rebase open this page on the mount it names,
+  scrolled to the base row with the header verb focused (`HISTORY_FOCUS_BASE_EVENT`).
 
 ## The history rewriter's copy
 

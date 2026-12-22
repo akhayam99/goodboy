@@ -14,10 +14,18 @@ type Props = {
   readonly nowSubjects: ReadonlyArray<string>;
   readonly nowMs: number;
   readonly hasUpstream: boolean;
+  readonly isBusy: boolean;
   readonly onReset: () => void;
 };
 
-export const HistoryVersionRow = ({ version, nowSubjects, nowMs, hasUpstream, onReset }: Props) => {
+export const HistoryVersionRow = ({
+  version,
+  nowSubjects,
+  nowMs,
+  hasUpstream,
+  isBusy,
+  onReset,
+}: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const { backup, facts } = version;
   const commits = facts?.commits ?? [];
@@ -88,6 +96,7 @@ export const HistoryVersionRow = ({ version, nowSubjects, nowMs, hasUpstream, on
               <Button
                 size="sm"
                 {...actionButtonLookOf({ verb: 'reset', variant: 'secondary' })}
+                isBusy={isBusy}
                 onClick={arm}
               >
                 Reset branch to this version

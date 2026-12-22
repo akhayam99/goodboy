@@ -32,11 +32,11 @@ export const HistoryBaseRow = ({
       }
       appScrollIntoView({ element: heading, block: 'center' });
       const page = heading.closest('[data-branch-pane]') ?? document;
-      const own = page.querySelector<HTMLElement>('[data-base-rebase]');
-      const header = document.querySelector<HTMLElement>(
-        '[data-branch-primary="diff.rebase"], [data-branch-secondary="diff.rebase"]',
-      );
-      (own ?? header)?.focus();
+      page
+        .querySelector<HTMLElement>(
+          '[data-branch-primary="diff.rebase"], [data-branch-secondary="diff.rebase"]',
+        )
+        ?.focus();
     };
     window.addEventListener(name, onFocus);
     return () => window.removeEventListener(name, onFocus);

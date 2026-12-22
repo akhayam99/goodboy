@@ -371,6 +371,7 @@ const useNextStepRead = ({
                 status == null ? null : distanceBehind({ distance: status.mainDistance }),
               isClean:
                 status == null ? null : isWorkingTreeClean({ workingTree: status.workingTree }),
+              aheadOfBase: status == null ? null : distanceAhead({ distance: status.mainDistance }),
               changedCount:
                 status == null ? null : changedCount({ workingTree: status.workingTree }),
               rebaseRequest: mountRequest ?? projectRequest ?? null,

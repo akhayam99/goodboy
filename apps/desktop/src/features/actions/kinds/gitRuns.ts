@@ -7,6 +7,7 @@ import type { OnlineCommit } from '../../../store/runtime/worktreeStatuses/onlyO
 import { ensure, worktreeStatusKey } from '../../../store/runtime/worktreeStatuses/cache';
 import { REVIEW_TARGET_REASON_COPY } from '../../review/reviewTargetCopy';
 import { worktreeAbortRebase } from '../../worktree/worktree';
+import { REBASE_RUNNING_REASON } from './rebaseRunningReason';
 import type { ActionConfirm, ActionEnv, ActionRunOutcome } from '../types';
 
 type MountParams = {
@@ -114,6 +115,9 @@ export const rebaseMount = async ({
   baseBranch,
 }: MountParams & StatusParams): Promise<ActionRunOutcome> => {
   const outcome = await env.getState().rebaseBranch({ sessionId, mountId });
+  if (outcome === 'busy') {
+    throw new Error(REBASE_RUNNING_REASON);
+  }
   await refreshWorktreeStatus({ worktreePath, baseBranch });
   return outcome === 'rebased' ? 'done' : 'unchanged';
 };

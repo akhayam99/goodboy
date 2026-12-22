@@ -445,6 +445,7 @@ export const BRANCH_MENU_PULL_REQUEST: ReadonlyArray<string> = [
 export const BRANCH_MENU_DIFF: ReadonlyArray<string> = [
   'diff.push',
   'diff.rebase',
+  'diff.rebaseOnto',
   'diff.changeBase',
   'diff.copyPatch',
   'diff.archiveSession',
@@ -460,6 +461,7 @@ const BRANCH_MENU_PRIORITY: ReadonlyArray<string> = [
   'pullRequest.cancelAutoMerge',
   'diff.push',
   'diff.rebase',
+  'diff.rebaseOnto',
   'diff.changeBase',
   'diff.archiveSession',
   'pullRequest.close',

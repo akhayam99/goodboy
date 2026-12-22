@@ -314,22 +314,6 @@ describe('the base row', () => {
     expect(screen.queryByRole('button', { name: 'Rebase onto latest' })).toBeNull();
   });
 
-  it('rebases onto another base picked from the chip', async () => {
-    const actions = setup({ graph: { ...LEDGER_GRAPH, behind: 0, mainCommits: [] } });
-
-    fireEvent.click(await screen.findByRole('combobox', { name: 'Rebase on another branch' }));
-    fireEvent.click(await screen.findByRole('option', { name: /release\/2\.4/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Rebase on release/2.4' }));
-    const dialog = screen.getByRole('dialog', { name: 'Rebase onto release/2.4?' });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Rebase' }));
-
-    expect(actions.rebaseBranch).toHaveBeenCalledWith({
-      sessionId: SESSION_ID,
-      mountId: MOUNT_ID,
-      ontoBranch: 'release/2.4',
-    });
-  });
-
   it('scrolls to the base row and focuses the Rebase of the branch header when asked', () => {
     setup({ graph: { ...LEDGER_GRAPH, behind: 0, mainCommits: [] } });
     const headerRebase = document.createElement('button');
@@ -350,27 +334,13 @@ describe('the base row', () => {
   });
 });
 
-describe('the rebase split in the commits head', () => {
-  it('offers Rebase on the base while the branch is behind and focuses it when asked', () => {
+describe('the commits head', () => {
+  it('leaves Rebase to the branch header: no Rebase button and no branch chevron', () => {
     setup();
-    Element.prototype.scrollIntoView = vi.fn();
-
-    act(() => {
-      window.dispatchEvent(
-        new CustomEvent(diffEventName({ name: HISTORY_FOCUS_BASE_EVENT, sessionId: SESSION_ID })),
-      );
-    });
-
-    const rebase = screen.getByRole('button', { name: 'Rebase on main' });
-    expect(document.activeElement).toBe(rebase);
-    expect(screen.queryByText('Other base')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Commits help' })).not.toBeNull();
-  });
-
-  it('draws no Rebase in the head once the branch is up to date with its base', () => {
-    setup({ graph: { ...LEDGER_GRAPH, behind: 0, mainCommits: [] } });
 
     expect(screen.queryByRole('button', { name: 'Rebase on main' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Rebase on another branch' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Commits help' })).not.toBeNull();
   });
 });
 

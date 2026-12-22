@@ -18,7 +18,7 @@ type PaneProps = {
 
 const Pane = ({ sessionId, label }: PaneProps) => (
   <div data-branch-pane="">
-    <button type="button" data-base-rebase="">
+    <button type="button" data-branch-primary="diff.rebase">
       {label}
     </button>
     <HistoryBaseRow

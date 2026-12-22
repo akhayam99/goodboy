@@ -124,6 +124,7 @@ export type HistoryRun = {
   };
   readonly carriedCount?: number;
   readonly rebaseConflict?: RebaseConflict;
+  readonly startedAt?: number;
   readonly updatedAt: number;
 };
 

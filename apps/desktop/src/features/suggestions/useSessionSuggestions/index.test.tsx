@@ -133,7 +133,7 @@ beforeEach(() => {
   worktreeStatus.mockReset();
   worktreeStatus.mockResolvedValue({
     branch: 'feat',
-    mainDistance: { kind: 'known', ahead: 0, behind: 4 },
+    mainDistance: { kind: 'known', ahead: 2, behind: 4 },
     upstreamDistance: { kind: 'known', ahead: 0, behind: 0 },
     workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0, changed: 0 },
   });
@@ -413,7 +413,7 @@ describe('useSessionSuggestions demotion', () => {
 
     await waitFor(() => {
       const kinds = view.result.current.map((suggestion) => suggestion.kind);
-      expect(kinds).toEqual(['rebase-project', 'mount-project']);
+      expect(kinds).toEqual(['rebase-project', 'open-pr', 'mount-project']);
     });
   });
 
@@ -434,7 +434,7 @@ describe('useSessionSuggestions demotion', () => {
 
     await waitFor(() => {
       const kinds = view.result.current.map((suggestion) => suggestion.kind);
-      expect(kinds).toEqual(['mount-project', 'rebase-project']);
+      expect(kinds).toEqual(['mount-project', 'rebase-project', 'open-pr']);
     });
   });
 });
