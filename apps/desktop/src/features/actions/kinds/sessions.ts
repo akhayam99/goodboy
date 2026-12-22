@@ -113,6 +113,7 @@ export const SESSIONS_KIND: ObjectKindDefinition<SessionsActionTarget, SessionsF
     },
     {
       id: 'sessions.archive',
+      pendingLabel: () => 'Archiving…',
       label: ({ facts }) => countLabel({ verb: 'Archive', count: facts.active.length }),
       shortLabel: () => 'Archive',
       icon: CONCEPT_ICONS.archive,
@@ -136,6 +137,7 @@ export const SESSIONS_KIND: ObjectKindDefinition<SessionsActionTarget, SessionsF
     },
     {
       id: 'sessions.restore',
+      pendingLabel: () => 'Restoring…',
       label: ({ facts }) => countLabel({ verb: 'Restore', count: facts.archived.length }),
       shortLabel: () => 'Restore',
       icon: CONCEPT_ICONS.restore,
@@ -147,6 +149,7 @@ export const SESSIONS_KIND: ObjectKindDefinition<SessionsActionTarget, SessionsF
     },
     {
       id: 'sessions.delete',
+      pendingLabel: () => 'Deleting…',
       label: ({ facts }) => countLabel({ verb: 'Delete', count: facts.sessions.length }),
       shortLabel: () => 'Delete',
       icon: CONCEPT_ICONS.delete,

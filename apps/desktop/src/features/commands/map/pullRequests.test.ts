@@ -291,6 +291,27 @@ describe('pullRequest.markReady, close and reopen', () => {
     expect(writes.closePr).not.toHaveBeenCalled();
   });
 
+  it('says another action is running when the pull request is held by a different action', async () => {
+    const writes = spyWrites();
+    store.getState().claimActionRun({
+      key: `pullRequest:${session.id}:`,
+      sessionId: session.id,
+      actionId: 'pullRequest.markReady',
+      choice: null,
+      word: 'Marking ready…',
+    });
+    await runStep({
+      step: { commandId: 'pullRequest.close', args: { pullRequest: { spoken: 'pr 318' } } },
+    });
+
+    await confirm();
+
+    const step = store.getState().voicePlan?.steps[0];
+    expect(step?.status).toBe('failed');
+    expect(JSON.stringify(step)).toContain('Another action is running here.');
+    expect(writes.closePr).not.toHaveBeenCalled();
+  });
+
   it('closes the named pull request after the yes', async () => {
     const writes = spyWrites();
     await runStep({

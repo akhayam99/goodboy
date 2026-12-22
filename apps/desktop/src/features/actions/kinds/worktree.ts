@@ -94,6 +94,7 @@ export const WORKTREE_KIND: ObjectKindDefinition<WorktreeActionTarget, WorktreeF
     },
     {
       id: 'worktree.remove',
+      pendingLabel: () => 'Removing…',
       label: ({ facts }) => (facts.removeIntent === 'force' ? 'Remove anyway' : 'Remove'),
       icon: Trash2,
       group: 'danger',

@@ -74,6 +74,7 @@ export const WRITE_REVIEW_KIND: ObjectKindDefinition<WriteReviewActionTarget, Wr
   actions: [
     {
       id: 'writeReview.submit',
+      pendingLabel: () => 'Submitting…',
       label: ({ facts }) => SUBMIT_LABEL[facts.verdict],
       icon: Send,
       group: 'act',

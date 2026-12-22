@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { ActionRun } from '../../../../store/slices/action-runs/types';
 import type { ActionControls } from '../../useActionControls';
 import { ActionFollowButton } from './ActionFollowButton';
+import { busyWordOf } from '../../busyWordOf';
 import { ActionRunLine } from '../../../../shared/components/ActionRunLine';
 
 type Props = {
@@ -26,8 +27,19 @@ const failureTitleOf = ({ controls }: Pick<Props, 'controls'>): string => {
 };
 
 const isDoneLineReserved = ({ controls }: Pick<Props, 'controls'>): boolean =>
-  controls.pendingId !== null &&
-  controls.actions.some((action) => action.id === controls.pendingId && action.doneLabel !== null);
+  controls.heldId !== null &&
+  controls.actions.some((action) => action.id === controls.heldId && action.doneLabel !== null);
+
+const pendingWordOf = ({ controls }: Pick<Props, 'controls'>): string | null => {
+  const pending = controls.actions.find((action) => action.id === controls.pendingId);
+  if (pending === undefined || pending.slot !== 'menu') {
+    return null;
+  }
+  return busyWordOf({
+    word: pending.pendingLabel ?? pending.label,
+    seconds: controls.pendingSeconds,
+  }).label;
+};
 
 const lineRunOf = ({
   controls,
@@ -38,7 +50,7 @@ const lineRunOf = ({
   if (controls.outcome !== null) {
     return { phase: 'done', message: controls.outcome.message };
   }
-  if (isDoneLineReserved({ controls })) {
+  if (pendingWordOf({ controls }) !== null || isDoneLineReserved({ controls })) {
     return { phase: 'pending', message: null };
   }
   return null;
@@ -92,6 +104,7 @@ export const ActionStatusLine = ({
         failureDetail={failureDetail}
         canRetry={canRetry}
         isReservingDone
+        pendingWord={pendingWordOf({ controls })}
       />
     </div>
   );

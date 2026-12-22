@@ -154,6 +154,8 @@ A finished branch has two moves in **Next**: **Push**, then **Open pull request*
 
 **Rebase** on a card for one clean branch runs the rebase right there. The card stays and is busy with the word of the run (**Replaying 3 of 7 · 8s**) until it settles. Several branches, uncommitted files or a stopped rebase open the place where you decide.
 
+A busy button on a card stays busy when you leave the overview and come back, until the work ends. A press that ends in a blink never flashes a busy mark.
+
 Next never merges. You merge on the pull request page when you choose. After the merge, removing the worktree and archiving the session are optional suggestions, and they run only when you click them.
 
 #### Dismiss a move

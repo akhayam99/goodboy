@@ -1,8 +1,9 @@
 import type { UnsentCommentsConfirm } from '../../../../plans/unsentCommentsConfirmOf';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { ConfirmRole } from '@goodboy/ui';
 import type { MountId, Session } from '@goodboy/types';
 import { NAMES } from '../../../../../shared/utils/names';
+import { useScopedRuns } from '../../../../../shared/hooks/useScopedRuns';
 import { EMPTY_ARRAY, agentPlace, sessionPlace, useAppStore } from '../../../../../store';
 import { branchPlace } from '../../../../../store/slices/navigation/place';
 import { ReportedError } from '../../../../../store/slices/notifications/reportedError';
@@ -217,8 +218,8 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
   const leadLabel = useAppStore((s) => rebaseVerbLabelOf({ state: s, sessionId }));
   const [failures, setFailures] = useState<ReadonlyMap<string, string>>(new Map());
   const [droppedIds, setDroppedIds] = useState<ReadonlySet<string>>(new Set());
-  const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());
-  const inFlight = useRef(new Set<string>());
+  const cardRuns = useScopedRuns({ scope: `next:${sessionId}:card`, sessionId });
+  const busyIds = cardRuns.pendingKeys;
 
   const setFailure = useCallback(({ key, message }: FailureParams) => {
     setFailures((current) => new Map(current).set(key, message));
@@ -242,46 +243,22 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
   });
 
   const runOnce = async ({ key, task }: RunOnceParams): Promise<void> => {
-    if (inFlight.current.has(key)) {
-      return;
-    }
-    inFlight.current.add(key);
     clearFailure({ key });
-    setBusyIds((current) => new Set(current).add(key));
     try {
-      await task();
+      await cardRuns.claim({ key, task });
     } catch (error) {
       if (!(error instanceof ReportedError)) {
         setFailure({ key, message: messageOf({ error }) });
       }
-    } finally {
-      inFlight.current.delete(key);
-      setBusyIds((current) => {
-        const next = new Set(current);
-        next.delete(key);
-        return next;
-      });
     }
   };
 
   const stopOnce = async ({ id, stopAction }: StopOnceParams): Promise<void> => {
     const stopKey = stopKeyOf({ id });
-    if (inFlight.current.has(stopKey)) {
-      return;
-    }
-    inFlight.current.add(stopKey);
-    setBusyIds((current) => new Set(current).add(stopKey));
     try {
-      await stopAction.run();
+      await cardRuns.claim({ key: stopKey, task: stopAction.run });
     } catch (error) {
       setFailure({ key: id, message: `${stopAction.failureTitle}. ${messageOf({ error })}` });
-    } finally {
-      inFlight.current.delete(stopKey);
-      setBusyIds((current) => {
-        const next = new Set(current);
-        next.delete(stopKey);
-        return next;
-      });
     }
   };
 

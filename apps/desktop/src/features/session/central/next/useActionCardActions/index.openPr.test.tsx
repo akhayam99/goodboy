@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { brandId, type MountId, type ProjectId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../../../shared/components/Toast';
@@ -316,6 +316,7 @@ describe('the Next card for pushing', () => {
     await act(async () => {
       result.current.actionsFor({ card }).main?.run();
     });
+    await waitFor(() => expect(result.current.actionsFor({ card }).stop).not.toBeNull());
     const running = result.current.actionsFor({ card });
     await act(async () => {
       running.stop?.run();
@@ -359,6 +360,7 @@ describe('the Next card for pushing', () => {
     await act(async () => {
       result.current.actionsFor({ card }).main?.run();
     });
+    await waitFor(() => expect(result.current.actionsFor({ card }).stop).not.toBeNull());
     await act(async () => {
       result.current.actionsFor({ card }).stop?.run();
     });
@@ -399,6 +401,7 @@ describe('the Next card for pushing', () => {
     await act(async () => {
       result.current.actionsFor({ card }).main?.run();
     });
+    await waitFor(() => expect(result.current.actionsFor({ card }).stop).not.toBeNull());
     expect(result.current.actionsFor({ card }).stop?.isBusy).toBe(false);
     await act(async () => {
       result.current.actionsFor({ card }).stop?.run();
@@ -407,7 +410,7 @@ describe('the Next card for pushing', () => {
       result.current.actionsFor({ card }).stop?.run();
     });
 
-    expect(result.current.actionsFor({ card }).stop?.isBusy).toBe(true);
+    await waitFor(() => expect(result.current.actionsFor({ card }).stop?.isBusy).toBe(true));
     expect(stopRun).toHaveBeenCalledTimes(1);
 
     await act(async () => {

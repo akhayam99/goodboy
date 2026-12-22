@@ -1,3 +1,4 @@
+import { busyWordOf } from './busyWordOf';
 import type { ActionControls } from './useActionControls';
 
 type Params = {
@@ -25,11 +26,6 @@ export const actionButtonStateOf = ({
   if (!isPending) {
     return { isPending, isBusy, label };
   }
-  const word = pendingLabel ?? label;
-  const seconds = controls.pendingSeconds;
-  return {
-    isPending,
-    isBusy: true,
-    label: seconds === null ? word : `${word} ${seconds}s`,
-  };
+  const busy = busyWordOf({ word: pendingLabel ?? label, seconds: controls.pendingSeconds });
+  return { isPending, isBusy: true, label: busy.label };
 };

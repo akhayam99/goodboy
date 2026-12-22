@@ -26,6 +26,7 @@ const controlsOf = ({ pendingSeconds }: ControlsParams): ActionControls => ({
   actions: [],
   inSlot: () => [],
   pendingId: 'pullRequest.merge',
+  heldId: 'pullRequest.merge',
   pendingSeconds,
   confirming: null,
   failure: null,

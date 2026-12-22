@@ -72,7 +72,7 @@ export const MenuList = ({ label, entries, onClose, isAutoFocus = true }: Props)
   };
 
   const activate = (entry: MenuItemEntry) => {
-    if (entry.blockedReason != null || entry.isDisabled === true) {
+    if (entry.blockedReason != null || entry.isDisabled === true || entry.isBusy === true) {
       return;
     }
     if (hasSubmenu({ entry })) {

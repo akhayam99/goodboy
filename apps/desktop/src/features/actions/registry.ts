@@ -1,5 +1,7 @@
 import type { AppStore } from '../../store/store';
 import { resolveActions } from './resolveActions';
+import { actionRunKeyOf } from './actionRunKeyOf';
+import { claimedRunOf } from './claimedRunOf';
 import { ALL_READ } from '../../shared/lib/allRead';
 import { isActionDrawn } from './isActionDrawn';
 import { expiredReadsOf } from './expiredReadsOf';
@@ -73,6 +75,10 @@ type RunActionParams = {
   readonly choice?: string | null;
 };
 
+type PendingWordParams = {
+  readonly actionId: string;
+};
+
 type ExpiryParams = {
   readonly isExpired?: boolean;
 };
@@ -82,6 +88,7 @@ export type BoundObject = {
   readonly facts: object;
   readonly reads: FactReads;
   readonly readingOf: (params: ExpiryParams) => ReadonlyArray<ReadingAction>;
+  readonly pendingWordOf: (params: PendingWordParams) => string | null;
   readonly resolve: (
     params?: ExpiryParams & {
       readonly viewing?: ActionViewing | null;
@@ -123,6 +130,8 @@ const bind = <T, F extends object>({
     noun: definition.noun,
     facts,
     reads,
+    pendingWordOf: ({ actionId }) =>
+      definitions.find((candidate) => candidate.id === actionId)?.pendingLabel?.({ facts }) ?? null,
     readingOf: ({ isExpired = false }) =>
       readingActionsOf({ definitions, reads: isExpired ? expiredReadsOf({ reads }) : reads }),
     resolve: ({ viewing = null, isExpired = false, isForRun = false } = {}) => {
@@ -164,6 +173,21 @@ type TargetParams = {
 };
 
 export const bindTarget = ({ state, target }: TargetParams): BoundObject | null => {
+  const bound = bindKind({ state, target });
+  if (bound === null) {
+    return null;
+  }
+  return {
+    ...bound,
+    run: claimedRunOf({
+      bound,
+      runKey: actionRunKeyOf({ target, state }),
+      sessionId: 'sessionId' in target ? target.sessionId : null,
+    }),
+  };
+};
+
+const bindKind = ({ state, target }: TargetParams): BoundObject | null => {
   switch (target.kind) {
     case 'session':
       return bind({ definition: SESSION_KIND, state, target });

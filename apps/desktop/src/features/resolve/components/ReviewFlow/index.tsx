@@ -25,7 +25,8 @@ import { eventMatches } from '../../../../shared/keyboard/dispatcher';
 import { isTypingTarget } from '../../../../shared/keyboard/isTypingTarget';
 import { SHORTCUTS, shortcutGlyphs, type ShortcutId } from '../../../../shared/keyboard/registry';
 import { reviewFocusThreadId } from '../../../../store/slices/review-navigation';
-import { bindTarget, runObjectAction } from '../../../actions/registry';
+import { bindTarget } from '../../../actions/registry';
+import { runActionShown } from '../../../actions/runActionShown';
 import { useActionEnv } from '../../../actions/useActionEnv';
 import { stateCountsInScopeOf } from '../../commentGroupsView';
 import { useActiveReviewSource } from '../../hooks/useActiveReviewSource';
@@ -365,11 +366,7 @@ export const ReviewFlow = ({ session, mountId = null, push }: Props) => {
         void push.confirmSync();
         return;
       }
-      void runObjectAction({
-        target: { kind: 'review', sessionId },
-        actionId: 'review.push',
-        env,
-      });
+      void runActionShown({ target: { kind: 'review', sessionId }, actionId: 'review.push', env });
       return;
     }
     if (isTypingTarget(event.target) || compose !== null || editingReplyId !== null) {

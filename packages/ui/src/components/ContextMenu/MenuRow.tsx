@@ -1,6 +1,7 @@
 import type { KeyboardEvent, Ref } from 'react';
 import { ChevronRight, SquareArrowOutUpRight } from '../../icons';
 import { cn } from '../../cn';
+import { BUSY_FLUSH } from '../../busyStyle';
 import { OptionalTooltip } from '../OptionalTooltip';
 import { tintClasses } from '../../tint';
 import { hasSubmenu } from './hasSubmenu';
@@ -30,6 +31,7 @@ export const MenuRow = ({
 }: Props) => {
   const Icon = entry.icon;
   const isBlocked = entry.blockedReason != null || entry.isDisabled === true;
+  const isBusy = entry.isBusy === true;
   const hasChoices = hasSubmenu({ entry });
   const detail = entry.description ?? null;
   return (
@@ -41,7 +43,8 @@ export const MenuRow = ({
         tabIndex={-1}
         data-menu-label={entry.label}
         aria-label={entry.ariaLabel ?? undefined}
-        aria-disabled={isBlocked || undefined}
+        aria-busy={isBusy || undefined}
+        aria-disabled={isBlocked || isBusy || undefined}
         aria-haspopup={hasChoices ? 'menu' : undefined}
         aria-expanded={hasChoices ? isExpanded : undefined}
         aria-description={entry.blockedReason ?? undefined}
@@ -63,6 +66,7 @@ export const MenuRow = ({
               ? cn(dangerTint.text, dangerTint.hoverBg, dangerTint.hoverText, 'focus:bg-hover')
               : 'text-foreground hover:bg-hover focus:bg-hover',
           (isExpanded || entry.isActive === true) && 'bg-hover',
+          isBusy && BUSY_FLUSH,
         )}
       >
         {hasIcon && Icon !== undefined ? (

@@ -52,6 +52,7 @@ const actionRunOf = ({ sessionId }: { readonly sessionId: SessionId }): ActionRu
   sessionId,
   actionId: 'pullRequest.merge',
   choice: null,
+  word: null,
   phase: 'done',
   message: 'Merged #318 into main.',
   error: null,

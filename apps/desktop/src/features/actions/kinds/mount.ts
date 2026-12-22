@@ -429,6 +429,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.removeGone',
+    pendingLabel: () => 'Removing…',
     label: NAMES.unmount,
     icon: CONCEPT_ICONS.delete,
     group: 'danger',

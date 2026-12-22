@@ -52,7 +52,7 @@ export const MenuSubmenuPanel = ({
   const { hasIcons } = menuShapeOf({ entries: items });
 
   const choose = ({ entry }: RowParams) => {
-    if (entry.blockedReason != null || entry.isDisabled === true) {
+    if (entry.blockedReason != null || entry.isDisabled === true || entry.isBusy === true) {
       return;
     }
     const row = rowRefs.current.get(entry.key);

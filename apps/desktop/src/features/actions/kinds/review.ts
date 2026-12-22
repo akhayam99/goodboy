@@ -151,6 +151,7 @@ export const REVIEW_KIND: ObjectKindDefinition<ReviewActionTarget, ReviewFacts> 
     },
     {
       id: 'review.postNotes',
+      pendingLabel: () => 'Posting…',
       label: ({ facts }) => moveNotesLabel({ count: facts.notes }),
       icon: MessageSquarePlus,
       group: 'act',

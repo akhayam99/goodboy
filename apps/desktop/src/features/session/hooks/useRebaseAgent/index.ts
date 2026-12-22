@@ -38,6 +38,7 @@ type Result = {
   readonly canRebase: boolean;
   readonly canResume: boolean;
   readonly isRunning: boolean;
+  readonly isStarting: boolean;
   readonly error: string | null;
   readonly run: (params: RunParams) => Promise<void>;
   readonly resume: (params: ResumeParams) => Promise<void>;
@@ -336,5 +337,5 @@ export const useRebaseAgent = ({ sessionId, mountId, status, onError }: Params):
     await launch({ targetMountId, behind: behindMain, promptOf: resumeRebasePromptFor });
   };
 
-  return { canRebase, canResume, isRunning, error, run, resume };
+  return { canRebase, canResume, isRunning, isStarting, error, run, resume };
 };
