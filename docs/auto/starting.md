@@ -111,20 +111,32 @@ A rebase on main is plain git and never starts Auto. On a conflict or a commit
 hook it keeps `rebaseConflict` (the onto ref, the base, the head before) and the
 files (`store/slices/history/rebaseBranch.ts`), and asks the person.
 
-**Start new Lead** (`mount.resolveRebaseWithAuto`) calls `resolveRebaseWithAuto`
-(`store/slices/rebaseAll/resolveRebaseWithAuto.ts`): one Auto agent through
-`spawnAgent` with `kindOverride: 'auto'` and the workspace route, its goal through
-the user turn port (over the bridge from another window). `rebaseAutoGoal` names
-each branch, worktree, onto ref and conflicted file, and tells Auto to hand each
-branch to one writer in that worktree, ask only on an ambiguous conflict, run
-`git rebase --abort` on a branch it cannot finish, and never push. **Add a hint**
-ends the goal.
+The verb reads **Send to Lead** when the session has an open Lead and **Start new
+Lead** only when it has none (`sessionLeadOf`, the send to Lead rule: a Lead that
+rests, works or waits counts, a finished or stopped one does not). It is the same
+call (`mount.resolveRebaseWithAuto`, `resolveRebaseWithAuto` in
+`store/slices/rebaseAll/resolveRebaseWithAuto.ts`). It reads the Leads fresh, then:
 
-- The run is marked handed (`autoAgentId`) only once Auto took the goal and the
+- With a Lead, `handRebaseToLead` sends the goal below as one message through
+  `sendToLead`, keyed by the branches (`rebaseLeadKeyOf`), and starts no tree.
+  The panel shows the sent row with **Undo**. **Undo** takes the message back
+  (`undoSendToLead`) and the conflict asks again (`dropWithdrawn` clears
+  `autoAgentId` on the branches named in `handedMountIds`). When the Lead stopped
+  between the read and the send, the error shows and the conflict keeps asking.
+- With no Lead, one Auto agent starts through `spawnAgent` with
+  `kindOverride: 'auto'` and the workspace route, its goal through the user turn
+  port (over the bridge from another window).
+
+`rebaseAutoGoal` writes the goal for both: it names each branch, worktree, onto
+ref and conflicted file, and tells the Lead to hand each branch to one writer in
+that worktree, ask only on an ambiguous conflict, run `git rebase --abort` on a
+branch it cannot finish, and never push. **Add a hint** ends the goal.
+
+- The run is marked handed (`autoAgentId`) only once the Lead or Auto took the goal and the
   run is still the one asked, so an answer after **Abort rebase** changes nothing.
 - **Rebase all** (`store/slices/rebaseAll/rebaseAll.ts`) rebases with git first
   and hands every conflicted branch to one Auto run. `shouldTidy` would add a
   local tidy list, but every caller (`session.rebaseAll`, `updateAll`) passes
   `false`.
-- With no provider that can run Auto, **Start new Lead** says why
+- With no provider that can run Auto, the verb says why
   (`autoUnavailableReason`).

@@ -7,7 +7,7 @@ import {
   purgeSessionForDelete,
   setWorkspaceValue,
 } from '@goodboy/db';
-import type { Session, SessionId, WorkspaceId } from '@goodboy/types';
+import { brandId, type Session, type SessionId, type WorkspaceId } from '@goodboy/types';
 import {
   buildStorySession,
   buildStoryWorkspace,
@@ -481,6 +481,174 @@ describe('store on sqlite: a pin that cannot be written', () => {
 
     expect(await storedIds()).toEqual([LEDGER.id, RELAY.id]);
     expect(pinnedIds()).toEqual([LEDGER.id, RELAY.id]);
+    expect(await errorTitles()).toEqual([]);
+  });
+});
+
+describe('store on sqlite: dragging pins', () => {
+  const state = () => useAppStore.getState();
+  const ledger = brandId<SessionId>({ value: LEDGER.id });
+  const relay = brandId<SessionId>({ value: RELAY.id });
+  const payments = brandId<SessionId>({ value: PAYMENTS.id });
+
+  it('pins a session at the place it was dropped and keeps it after a reload', async () => {
+    await state().pinSession(ledger);
+    await state().pinSession(relay);
+
+    await state().dragSessionPin({
+      sessionId: payments,
+      target: { kind: 'place', beforeId: relay },
+    });
+
+    expect(pinnedIds()).toEqual([LEDGER.id, PAYMENTS.id, RELAY.id]);
+    forgetPinsInMemory();
+    await state().loadSessionPins({ workspaceId: HARBORLINE_ID });
+    expect(pinnedIds()).toEqual([LEDGER.id, PAYMENTS.id, RELAY.id]);
+    expect(await storedIds()).toEqual([LEDGER.id, PAYMENTS.id, RELAY.id]);
+  });
+
+  it('pins at the top, in the middle and at the end', async () => {
+    await state().dragSessionPin({ sessionId: relay, target: { kind: 'place', beforeId: null } });
+    await state().dragSessionPin({ sessionId: ledger, target: { kind: 'place', beforeId: relay } });
+    await state().dragSessionPin({
+      sessionId: payments,
+      target: { kind: 'place', beforeId: ledger },
+    });
+
+    expect(pinnedIds()).toEqual([PAYMENTS.id, LEDGER.id, RELAY.id]);
+    expect(await storedIds()).toEqual([PAYMENTS.id, LEDGER.id, RELAY.id]);
+  });
+
+  it('reorders inside Pinned', async () => {
+    await state().pinSession(ledger);
+    await state().pinSession(relay);
+    await state().pinSession(payments);
+
+    await state().dragSessionPin({
+      sessionId: payments,
+      target: { kind: 'place', beforeId: ledger },
+    });
+    expect(pinnedIds()).toEqual([PAYMENTS.id, LEDGER.id, RELAY.id]);
+
+    await state().dragSessionPin({
+      sessionId: payments,
+      target: { kind: 'place', beforeId: null },
+    });
+    expect(pinnedIds()).toEqual([LEDGER.id, RELAY.id, PAYMENTS.id]);
+    expect(await storedIds()).toEqual([LEDGER.id, RELAY.id, PAYMENTS.id]);
+  });
+
+  it('unpins a session dropped below the line', async () => {
+    await state().pinSession(ledger);
+    await state().pinSession(relay);
+
+    await state().dragSessionPin({ sessionId: ledger, target: { kind: 'unpin' } });
+
+    expect(pinnedIds()).toEqual([RELAY.id]);
+    expect(await storedIds()).toEqual([RELAY.id]);
+  });
+
+  it('writes nothing when the drop changes nothing', async () => {
+    await state().pinSession(ledger);
+    await state().pinSession(relay);
+    const before = await readPins();
+
+    await state().dragSessionPin({ sessionId: ledger, target: { kind: 'place', beforeId: relay } });
+    await state().dragSessionPin({ sessionId: payments, target: { kind: 'unpin' } });
+
+    expect(await readPins()).toBe(before);
+    expect(state().undoStack).toEqual([]);
+  });
+
+  it('undoes a pin by drag', async () => {
+    await state().pinSession(ledger);
+
+    await state().dragSessionPin({ sessionId: relay, target: { kind: 'place', beforeId: ledger } });
+    expect(pinnedIds()).toEqual([RELAY.id, LEDGER.id]);
+    expect(await state().undoLastOperation()).toBe(true);
+
+    expect(pinnedIds()).toEqual([LEDGER.id]);
+    expect(await storedIds()).toEqual([LEDGER.id]);
+  });
+
+  it('undoes an unpin by drag back to its place', async () => {
+    await state().pinSession(ledger);
+    await state().pinSession(relay);
+    await state().pinSession(payments);
+
+    await state().dragSessionPin({ sessionId: relay, target: { kind: 'unpin' } });
+    expect(pinnedIds()).toEqual([LEDGER.id, PAYMENTS.id]);
+    expect(await state().undoLastOperation()).toBe(true);
+
+    expect(pinnedIds()).toEqual([LEDGER.id, RELAY.id, PAYMENTS.id]);
+    expect(await storedIds()).toEqual([LEDGER.id, RELAY.id, PAYMENTS.id]);
+  });
+
+  it('undoes a reorder', async () => {
+    await state().pinSession(ledger);
+    await state().pinSession(relay);
+    await state().pinSession(payments);
+
+    await state().dragSessionPin({
+      sessionId: payments,
+      target: { kind: 'place', beforeId: ledger },
+    });
+    expect(await state().undoLastOperation()).toBe(true);
+
+    expect(pinnedIds()).toEqual([LEDGER.id, RELAY.id, PAYMENTS.id]);
+  });
+
+  it('refuses an undo when the pins changed since', async () => {
+    await state().pinSession(ledger);
+    await state().dragSessionPin({ sessionId: relay, target: { kind: 'place', beforeId: ledger } });
+    await state().pinSession(payments);
+
+    expect(await state().undoLastOperation()).toBe(false);
+
+    expect(pinnedIds()).toEqual([RELAY.id, LEDGER.id, PAYMENTS.id]);
+  });
+
+  it('leaves the row where it was and offers no undo when the write fails', async () => {
+    await state().pinSession(ledger);
+    await state().pinSession(relay);
+    injectDbFault({ match: /UPDATE workspace_values SET value/, message: 'disk full' });
+
+    await state().dragSessionPin({ sessionId: relay, target: { kind: 'place', beforeId: ledger } });
+
+    expect(pinnedIds()).toEqual([LEDGER.id, RELAY.id]);
+    expect(await storedIds()).toEqual([LEDGER.id, RELAY.id]);
+    expect(await errorTitles()).toEqual(["Couldn't move the pinned session"]);
+    expect(state().undoStack).toEqual([]);
+  });
+
+  it('leaves a pinned row pinned when its unpin write fails', async () => {
+    await state().pinSession(ledger);
+    injectDbFault({ match: /UPDATE workspace_values SET value/, message: 'disk full' });
+
+    await state().dragSessionPin({ sessionId: ledger, target: { kind: 'unpin' } });
+
+    expect(pinnedIds()).toEqual([LEDGER.id]);
+    expect(await errorTitles()).toEqual(["Couldn't unpin the session"]);
+  });
+
+  it('keeps both pins when two windows drop different sessions at the same time', async () => {
+    await state().pinSession(ledger);
+    const other = create<AppStore>()((set, get) => ({
+      ...useAppStore.getState(),
+      ...createSessionPinsSlice({ set, get }),
+    }));
+    await other.getState().loadSessionPins({ workspaceId: HARBORLINE_ID });
+
+    await Promise.all([
+      state().dragSessionPin({ sessionId: relay, target: { kind: 'place', beforeId: ledger } }),
+      other
+        .getState()
+        .dragSessionPin({ sessionId: payments, target: { kind: 'place', beforeId: null } }),
+    ]);
+
+    const stored = await storedIds();
+    expect([...stored].sort()).toEqual([LEDGER.id, RELAY.id, PAYMENTS.id].sort());
+    expect(stored.indexOf(RELAY.id)).toBeLessThan(stored.indexOf(LEDGER.id));
     expect(await errorTitles()).toEqual([]);
   });
 });

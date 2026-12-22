@@ -46,6 +46,8 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
 
 const NOT_AGENT: Readonly<Record<string, string>> = {
   'shared/components/PromptField/index.tsx': 'the shared field itself',
+  'shared/components/ProjectLinkList/ProjectDescriptionField.tsx':
+    'a one-line project description, not a message to an agent',
   'shared/components/AgentComposer/index.tsx': 'the shared composer itself',
   'shared/components/Conversation/ConversationComposer.tsx':
     'issue and MR comments, read by people',

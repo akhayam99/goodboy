@@ -11,6 +11,15 @@ const MUSE_EMBER_EFFORTS = [
   'max',
 ] satisfies ReadonlyArray<EffortLevel>;
 
+const HY4_EFFORTS = ['high'] satisfies ReadonlyArray<EffortLevel>;
+const NEMOTRON_SUPER_EFFORTS = [
+  'minimal',
+  'low',
+  'medium',
+  'high',
+  'xhigh',
+] satisfies ReadonlyArray<EffortLevel>;
+
 export const OPENCODE_CATALOG = [
   {
     key: 'big-pickle',
@@ -134,5 +143,57 @@ export const OPENCODE_CATALOG = [
     cliId: 'opencode/subq-savant-1.4-free',
     efforts: DEEPSEEK_EFFORTS,
     defaultEffort: 'high',
+  },
+  {
+    key: 'hy4-flash',
+    label: 'Hy4 Flash',
+    tier: 'cheap',
+    contextWindow: 1_048_576,
+    presentation: {
+      family: 'other',
+      group: 'Hy4',
+      version: '4',
+      checkpoint: 'Flash',
+      order: 50,
+      costTier: 'cheap',
+    },
+    provider: 'opencode',
+    cliId: 'opencode/hy4-flash-free',
+    efforts: HY4_EFFORTS,
+    defaultEffort: 'high',
+  },
+  {
+    key: 'iceman',
+    label: 'Iceman',
+    tier: 'cheap',
+    contextWindow: 262_144,
+    presentation: {
+      family: 'other',
+      group: 'Iceman',
+      version: 'Iceman',
+      order: 55,
+      costTier: 'cheap',
+    },
+    provider: 'opencode',
+    cliId: 'opencode/iceman-free',
+    efforts: NO_EFFORTS,
+    defaultEffort: 'medium',
+  },
+  {
+    key: 'nemotron-3.5-super-vl',
+    label: 'Nemotron 3.5 Super VL',
+    tier: 'cheap',
+    contextWindow: 1_048_576,
+    presentation: {
+      family: 'other',
+      group: 'Nemotron Super VL',
+      version: '3.5',
+      order: 26,
+      costTier: 'cheap',
+    },
+    provider: 'opencode',
+    cliId: 'opencode/nemotron-3.5-super-vl-free',
+    efforts: NEMOTRON_SUPER_EFFORTS,
+    defaultEffort: 'medium',
   },
 ] satisfies ReadonlyArray<OpencodeModel>;

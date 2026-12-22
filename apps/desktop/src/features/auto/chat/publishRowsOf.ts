@@ -1,4 +1,5 @@
 import { publishOfResult, type ResultPublish } from '@goodboy/core/auto';
+import { publishFactsOf } from '@goodboy/core/auto/publish';
 import type { AutoDelegation } from '@goodboy/db';
 import { publishLineOf, type PublishLine } from './publishLineOf';
 
@@ -10,6 +11,7 @@ export type PublishRow = Readonly<{
   delegationId: string;
   branch: string;
   isForce: boolean;
+  facts: ReadonlyArray<string>;
   line: PublishLine;
 }>;
 
@@ -49,6 +51,7 @@ export const publishRowsOf = ({ delegations }: Params): ReadonlyArray<PublishRow
         delegationId: delegation.id,
         branch: publish.branch ?? 'the branch',
         isForce: publish.mode === 'force',
+        facts: publishFactsOf({ publish }),
         line: publishLineOf({ publish }),
       },
     ];

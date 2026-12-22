@@ -16,25 +16,29 @@ type Props = {
 };
 
 type LineParams = {
-  readonly branches: ReadonlyArray<string>;
+  readonly rows: ReadonlyArray<PublishRow>;
 };
 
-const forceLineOf = ({ branches }: LineParams): string => {
-  const count = branches.length;
+const branchFactsOf = ({ rows }: LineParams): string =>
+  rows
+    .map((row) => (row.facts.length === 0 ? row.branch : `${row.branch} (${row.facts.join(', ')})`))
+    .join(', ');
+
+const forceLineOf = ({ rows }: LineParams): string => {
+  const count = rows.length;
   const what = count === 1 ? 'Force push 1 branch' : `Force push ${count} branches`;
-  return `${what}? ${branches.join(', ')}. Each earlier version is kept as a backup.`;
+  return `${what}? ${branchFactsOf({ rows })}. Each earlier version is kept as a backup.`;
 };
 
-const plainLineOf = ({ branches }: LineParams): string => {
-  const count = branches.length;
+const plainLineOf = ({ rows }: LineParams): string => {
+  const count = rows.length;
   const what = count === 1 ? 'Push 1 branch' : `Push ${count} branches`;
-  return `${what}? ${branches.join(', ')}. Agents never push.`;
+  return `${what}? ${branchFactsOf({ rows })}. Agents never push.`;
 };
 
 export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
   const ids = rows.map((row) => row.delegationId);
   const isBusy = ids.some((id) => busyIds.includes(id));
-  const branches = rows.map((row) => row.branch);
   return (
     <div
       role="group"
@@ -42,9 +46,7 @@ export const PublishPushAsk = ({ rows, busyIds, isForce, onAct }: Props) => {
       data-push-ask={isForce ? 'force' : 'push'}
       className="flex min-w-0 items-center gap-3 text-meta text-foreground"
     >
-      <p className="min-w-0 flex-1">
-        {isForce ? forceLineOf({ branches }) : plainLineOf({ branches })}
-      </p>
+      <p className="min-w-0 flex-1">{isForce ? forceLineOf({ rows }) : plainLineOf({ rows })}</p>
       <Button
         variant="ghost"
         size="sm"

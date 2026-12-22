@@ -1,17 +1,24 @@
+import type { SessionId } from '@goodboy/types';
 import { EmptyLine, ICON_SIZE } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { OverviewCard } from './OverviewCard';
+import { OverviewRow } from './OverviewRow';
 import type { OverviewPullRequest } from './overviewWorkOf';
+
+type OpenPullRequestParams = {
+  readonly sessionId: SessionId;
+};
 
 type Props = {
   readonly pullRequests: ReadonlyArray<OverviewPullRequest>;
   readonly onOpen: () => void;
+  readonly onOpenPullRequest: (params: OpenPullRequestParams) => void;
 };
 
 const VISIBLE_ROWS = 5;
 
-export const PullRequestsCard = ({ pullRequests, onOpen }: Props) => (
+export const PullRequestsCard = ({ pullRequests, onOpen, onOpenPullRequest }: Props) => (
   <OverviewCard
     title="Open pull requests"
     icon={CONCEPT_ICONS.pr}
@@ -28,7 +35,11 @@ export const PullRequestsCard = ({ pullRequests, onOpen }: Props) => (
         </p>
         <ul className="flex flex-col gap-tight">
           {pullRequests.slice(0, VISIBLE_ROWS).map((request) => (
-            <li key={request.sessionId} className="flex min-w-0 items-center gap-default">
+            <OverviewRow
+              key={request.sessionId}
+              label={`Open ${request.title}`}
+              onOpen={() => onOpenPullRequest({ sessionId: request.sessionId })}
+            >
               <CONCEPT_ICONS.pr size={ICON_SIZE.control} aria-hidden className="shrink-0" />
               <span className="min-w-0 flex-1 truncate text-body text-foreground">
                 {request.title}
@@ -39,7 +50,7 @@ export const PullRequestsCard = ({ pullRequests, onOpen }: Props) => (
               <span className="w-40 shrink-0 truncate text-right text-body text-muted-foreground">
                 {request.word}
               </span>
-            </li>
+            </OverviewRow>
           ))}
         </ul>
       </>

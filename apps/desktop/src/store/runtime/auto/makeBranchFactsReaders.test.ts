@@ -88,7 +88,9 @@ const requestOf = (host: BranchFactsRequest['host']): BranchFactsRequest => ({
 
 describe('the commits of a branch since its base', () => {
   it('reads from the remote tracking ref of the base', async () => {
-    const commitRange = vi.fn(async () => [{ sha: 'abc123def', subject: 'feat: export' }]);
+    const commitRange = vi.fn(async () => [
+      { sha: 'abc123def', subject: 'feat: export', author: 'ak@harborline.test' },
+    ]);
     const readers = makeBranchFactsReaders({
       getState: () => stateOf({ baseBranch: 'main' }),
       baseBranchOf: async () => 'main',
@@ -106,7 +108,9 @@ describe('the commits of a branch since its base', () => {
     const commitRange = vi
       .fn()
       .mockRejectedValueOnce(new Error('unknown revision origin/main'))
-      .mockResolvedValueOnce([{ sha: 'fff000111', subject: 'fix: local' }]);
+      .mockResolvedValueOnce([
+        { sha: 'fff000111', subject: 'fix: local', author: 'ak@harborline.test' },
+      ]);
     const readers = makeBranchFactsReaders({
       getState: () => stateOf({ baseBranch: 'main' }),
       baseBranchOf: async () => 'main',

@@ -9,6 +9,7 @@ import { selectStageTree } from '../../../../shared/navigation/selectStageTree';
 import { stagePlaceOf } from '../../../../store/slices/shellStage/stagePlaceOf';
 import { stagePlaceWordsOf } from '../../../../store/slices/shellStage/stagePlaceWordsOf';
 import { useSessionRowFacts } from '../../hooks/useSessionRowFacts';
+import { pinDrag } from '../../pinDrag/pinDrag';
 import { switcherDotOf } from './switcherDotOf';
 
 type Props = {
@@ -57,10 +58,29 @@ const PinnedSessionRowView = ({ session, isCurrent, kind }: Props) => {
           isOnStage={isOnStage}
           place={place}
           menu={menu}
+          onKeyDown={(event) => {
+            if (pinDrag.key({ event })) {
+              return;
+            }
+            if (event.key === 'Enter' && event.shiftKey && !event.repeat) {
+              event.preventDefault();
+              event.stopPropagation();
+              pinDrag.lift({ sessionId, title: label, isPinned: kind === 'pinned' });
+            }
+          }}
           rowKey={session.id}
           onSelect={() => navigate({ to: sessionPlace({ sessionId }) })}
           onSelectBeside={() => void openSessionBeside({ sessionId })}
-          onDragStart={(event) => drag.start({ event, id: session.id, title: label })}
+          onDragStart={(event) => {
+            pinDrag.press({ event, sessionId, title: label, isPinned: kind === 'pinned' });
+            drag.start({
+              event,
+              id: session.id,
+              title: label,
+              isYielded: pinDrag.isInSidebar,
+              onFinish: pinDrag.cancel,
+            });
+          }}
         />
       )}
     </ObjectMenuTrigger>

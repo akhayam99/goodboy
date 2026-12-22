@@ -31,11 +31,11 @@ describe('the five levels', () => {
     }
   });
 
-  it('let only levels 4 and 5 force push the run branch and only 5 close the work', () => {
+  it('let levels 3 to 5 force push the run branch and only 5 close the work', () => {
     expect(AUTO_LEVELS.map((level) => LEAD_PERMISSION_PRESETS[level].forcePush)).toEqual([
       'ask',
       'ask',
-      'ask',
+      'ownBranch',
       'ownBranch',
       'ownBranch',
     ]);

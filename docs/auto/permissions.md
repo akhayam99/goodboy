@@ -21,8 +21,8 @@ level. The default is 3 (`DEFAULT_AUTO_LEVEL`).
 | ----- | ----------------------- | ----------------------------------------------------------------------------------- |
 | 1     | Asks often              | None: the plan, every agent, push, dependencies, files and projects ask             |
 | 2     | Asks before risky steps | Agents that read start freely                                                       |
-| 3     | Works on its own        | Writers start after the approved plan, push when checks pass, projects when allowed |
-| 4     | Asks only when unclear  | Approves its own plan, force pushes its own branch, dependencies, protected files   |
+| 3     | Works on its own        | Writers after the approved plan, push (own branch force push too), allowed projects |
+| 4     | Asks only when unclear  | Approves its own plan, dependencies, protected files                                |
 | 5     | Free to act             | The Lead also closes the work                                                       |
 
 Each level adds to the one below it, so a higher level never asks for more
@@ -140,7 +140,8 @@ is not a preset (below). Only that row can be stored.
 
 Force push at own branch goes without asking only on the branch the run created
 (`readIsOwnBranch`: branch origin `created`, the same branch, not the base
-branch). Any other force push asks with a backup. The spend limit is the tree's
+branch). Any other force push asks with a backup. The row comes from the level
+alone (3 to 5: own branch; 1 and 2: ask) and is not stored. The spend limit is the tree's
 `cap_usd`. The locked rows are not stored: agents never push and the Lead never writes.
 Merging is the workspace's own row, never a level row.
 

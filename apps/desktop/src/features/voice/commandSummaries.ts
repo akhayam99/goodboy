@@ -283,7 +283,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'mount.createPullRequest': 'Make, create or open the pull request of this branch, after a yes.',
   'mount.rebase': 'Rebase a mounted branch on its base branch; offered when behind and clean.',
   'mount.abortRebase': 'Abort the rebase in progress on a mounted branch, after confirmation.',
-  'mount.resolveRebaseWithAuto': 'Start a Lead to resolve the conflicts of a stopped rebase.',
+  'mount.resolveRebaseWithAuto':
+    'Send the conflicts of a stopped rebase to the Lead, or start one when there is none.',
   'mount.close': 'Close a mounted branch and remove its worktree, after confirmation.',
   'mount.closeKeepFolder':
     'Close a mounted branch but leave its folder on disk, after confirmation.',

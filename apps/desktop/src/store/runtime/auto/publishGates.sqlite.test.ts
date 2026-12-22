@@ -306,17 +306,24 @@ describe('a force push', () => {
     world.state.ports.setRemoteReads(pathOf({ mount: LEDGER_MOUNT }), [
       { kind: 'sha', branch: 'ak/ledger-export', sha: 'remote111' },
     ]);
+    world.state.ports.setAncestry(pathOf({ mount: LEDGER_MOUNT }), false);
+    world.state.ports.setCommitRange(pathOf({ mount: LEDGER_MOUNT }), 'abc123~1', 'abc123', [
+      { sha: 'abc123', subject: 'Add the export', author: 'ak@harborline.test' },
+    ]);
     await runChild({
       world,
-      child: pusher({ publish: { mode: 'force', changesContent: true } }),
+      child: pusher({ publish: 'push' }),
       text: done,
     });
     return world;
   };
 
   it.each([
+    [1, true],
+    [1, false],
     [2, true],
-    [3, true],
+    [2, false],
+    [3, false],
     [4, false],
     [5, false],
   ] as const)('asks at level %s (own branch %s) and keeps a backup', async (level, isOwn) => {
@@ -328,7 +335,7 @@ describe('a force push', () => {
     expect((await onlyAskOf(world)).kind).toBe('push');
   });
 
-  it.each([4, 5] as const)(
+  it.each([3, 4, 5] as const)(
     'force pushes the branch the run created without asking at level %s',
     async (level) => {
       const world = await forcePushed({ level, isOwnBranch: true });
@@ -339,6 +346,69 @@ describe('a force push', () => {
       expect(await asksOf(world)).toEqual([]);
     },
   );
+});
+
+describe('a force push of the own branch that origin has commits for', () => {
+  const path = pathOf({ mount: LEDGER_MOUNT });
+  const laptop = { sha: 'lap111', subject: 'Draft from the laptop', author: 'ak@harborline.test' };
+
+  it.each([3, 4, 5] as const)(
+    'asks at level %s for own commits the start never saw',
+    async (level) => {
+      const world = await worldOf({});
+      await setLevel({ world, level });
+      await markOwnBranch({ world, branch: LEDGER_MOUNT.branch });
+      world.state.ports.setRemoteReads(path, [
+        { kind: 'sha', branch: 'ak/ledger-export', sha: 'remote111' },
+      ]);
+      world.state.ports.setAncestry(path, false);
+      world.state.ports.setCommitRange(path, 'abc123~1', 'abc123', [
+        { sha: 'abc123', subject: 'Add the export', author: 'ak@harborline.test' },
+      ]);
+      world.state.ports.setCommitRange(path, 'abc123', 'remote111', [laptop]);
+      world.state.ports.setCommitRange(path, 'base000', 'remote111', [laptop]);
+      await runChild({ world, child: pusher({ publish: 'push' }), text: done });
+
+      expect(world.state.ports.pushes).toEqual([]);
+      expect(await pushRecordOf(world)).toMatchObject({
+        state: 'awaiting_confirm',
+        unseenCommits: 1,
+      });
+      expect((await onlyAskOf(world)).kind).toBe('push');
+    },
+  );
+});
+
+describe.each([
+  ['GitHub', LEDGER_MOUNT],
+  ['GitLab', GITLAB_MOUNT],
+  ['Bitbucket', BITBUCKET_MOUNT],
+])('a force push of a branch that is not online on a %s mount', (_host, mount) => {
+  it('is a first push, never a force card', async () => {
+    const world = await worldOf({ mount, push: 'whenChecksPass' });
+    world.state.ports.setRemoteReads(pathOf({ mount }), [{ kind: 'absent', branch: mount.branch }]);
+    await runChild({ world, child: pusher({ mount, publish: 'force' }), text: done });
+
+    expect(world.state.ports.backups).toEqual([]);
+    expect(world.state.ports.pushes).toHaveLength(1);
+    expect(world.state.ports.pushes[0]).toMatchObject({
+      mountId: mount.id,
+      isForce: false,
+      leaseSha: null,
+    });
+    expect(await pushRecordOf(world)).toMatchObject({ mode: 'push', state: 'pushed' });
+    expect(await asksOf(world)).toEqual([]);
+  });
+
+  it('asks as a plain Push, not as a Force push, when the row says Ask', async () => {
+    const world = await worldOf({ mount, push: 'ask' });
+    world.state.ports.setRemoteReads(pathOf({ mount }), [{ kind: 'absent', branch: mount.branch }]);
+    await runChild({ world, child: pusher({ mount, publish: 'force' }), text: done });
+
+    expect(await pushRecordOf(world)).toMatchObject({ mode: 'push', state: 'awaiting_confirm' });
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('confirm the push of');
+    expect(world.state.ports.pushes).toEqual([]);
+  });
 });
 
 describe('a pull request when its row says Ask', () => {
