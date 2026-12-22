@@ -60,6 +60,7 @@ const switchOf = ({ key, label, read, write }: SwitchParams): VoiceSetting => ({
   key,
   label,
   scope: 'app',
+  shouldAsk: false,
   options: ['on', 'off'],
   read: ({ state }) => flagWord({ isOn: read({ state }) }),
   write: ({ state, value }) => write({ state, isOn: value === 'on' }),

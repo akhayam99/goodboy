@@ -26,6 +26,7 @@ import { CommandCenter } from '../../../../app/components/AppTopBar/CommandCente
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { NAMES } from '../../../../shared/utils/names';
 import { PaletteOverlay } from './index';
+import { ASSISTANT_NAME } from '../../../voice/ASSISTANT_NAME';
 import { loadVoiceEngine } from '../../../voice/loadVoiceEngine';
 import { voiceTurnListOf } from '../../../../test/voiceTurnListOf';
 
@@ -92,9 +93,7 @@ describe('typed phrases in Search or run', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(themeOf()).toBe('light'));
     await waitFor(() =>
-      expect(screen.getByRole('region', { name: NAMES.voiceControl }).textContent).toContain(
-        'light',
-      ),
+      expect(screen.getByRole('region', { name: ASSISTANT_NAME }).textContent).toContain('light'),
     );
     expect(store.getState().voicePeekId).not.toBeNull();
     const entry = voiceTurnListOf({ state: store.getState() }).find(

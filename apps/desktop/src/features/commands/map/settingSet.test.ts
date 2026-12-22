@@ -22,6 +22,7 @@ import {
 import { useAwayAlertsStore } from '../../notifications/away/awayAlertsStore';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { VOICE_SETTINGS } from './voiceSettings';
 import { riskOf } from '../riskOf';
 import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
@@ -104,6 +105,24 @@ describe('setting.set on a workspace setting', () => {
     expect(store.getState().workspaceOverrides[HARBORLINE]).toBeUndefined();
   });
 
+  it.each([
+    ['afterMerge', 'ask'],
+    ['parallelAgents', 'unlimited'],
+    ['resolveOnGithub', 'off'],
+  ])('asks before %s, which acts later than the phrase', async (setting, value) => {
+    const def = VOICE_SETTINGS.find(({ key }) => key === setting);
+    const read = def?.read({ state: store.getState(), workspaceId: HARBORLINE });
+    const other = def?.options.find((option) => option !== read) ?? value;
+
+    const step = await runStep({
+      step: { commandId: 'setting.set', args: { setting, value: other, workspace: HARBORLINE } },
+    });
+
+    expect(step?.status).toBe('needs');
+    expect(step?.pending).toMatchObject({ kind: 'confirm', verb: 'Change' });
+    expect(store.getState().patchWorkspaceOverrides).not.toHaveBeenCalled();
+  });
+
   it('writes a switch as a boolean', async () => {
     await runStep({
       step: {
@@ -150,7 +169,7 @@ describe('setting.set on a workspace setting', () => {
     const failed = await runStep({
       step: {
         commandId: 'setting.set',
-        args: { setting: 'afterMerge', value: 'ask', workspace: HARBORLINE },
+        args: { setting: 'verbosity', value: 'brief', workspace: HARBORLINE },
       },
     });
 
@@ -162,6 +181,28 @@ describe('setting.set on a workspace setting', () => {
     await store.getState().retryStep({ planId: planId(), stepIndex: 0 });
 
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+    expect(store.getState().workspaceOverrides[HARBORLINE]?.defaultVerbosity).toBe('brief');
+  });
+
+  it('undoes a setting that asked first without asking again', async () => {
+    store.setState({
+      patchWorkspaceOverrides: applyingPatch(),
+      workspaceOverrides: { [HARBORLINE]: { ...EMPTY_OVERRIDES, afterMerge: 'ask' } },
+    });
+    const def = VOICE_SETTINGS.find(({ key }) => key === 'afterMerge');
+    const other = def?.options.find((option) => option !== 'ask') ?? '';
+    await runStep({
+      step: {
+        commandId: 'setting.set',
+        args: { setting: 'afterMerge', value: other, workspace: HARBORLINE },
+      },
+    });
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+    expect(store.getState().workspaceOverrides[HARBORLINE]?.afterMerge).not.toBe('ask');
+
+    const isUndone = await undoLatest();
+
+    expect(isUndone).toBe(true);
     expect(store.getState().workspaceOverrides[HARBORLINE]?.afterMerge).toBe('ask');
   });
 

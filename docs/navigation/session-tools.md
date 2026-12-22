@@ -18,7 +18,7 @@ tooltips open upward and their captions follow the footer's own `@container/foot
   the Mac first, then the questions (`RAIL_TOOLS`, each with its pane id, its one
   sentence `meaning` and optional shortcut), with no heading. With no session the rail hides Ask, because Goodboy answers there. The tools stay visible on every
   workspace page and belong to the window: a tool open on Home stays open in a
-  session and back ([dock-grid.md](dock-grid.md#the-dock-saved-on-the-window)). Goodboy is an app tool (`isAppTool`): it stays open on every place and dock scope, with its scroll and its text. ⌘J (`assistant.open`) opens it and focuses its box, and a second press closes it. Outside a session it fills the Ask slot with `AssistantPane`; in a
+  session and back ([dock-grid.md](dock-grid.md#the-dock-saved-on-the-window)). Goodboy is an app tool (`isAppTool`): it stays open on every place and dock scope, with its scroll and its text. ⌘J (`assistant.open`, Ctrl+Shift+Alt+G off the Mac) opens it and focuses its box, and a second press closes it. Outside a session it fills the Ask slot with `AssistantPane`; in a
   session its threads are Chat rows tied to the session, listed in Chat too
   ([session-ask.md](../turns/session-ask.md#storage-and-mock)). A code question in Goodboy offers **Ask about this session**, which opens that Ask with the question (`askHandoffOf`). `toggleRailTool` toggles each panel at the edge of the page. Explore, Agents and Context open from their pages and
   keys.

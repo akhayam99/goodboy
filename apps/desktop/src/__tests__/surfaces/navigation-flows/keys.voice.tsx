@@ -2,7 +2,7 @@ import { expect, vi } from 'vitest';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { invoke } from '@tauri-apps/api/core';
 import { shortcutGlyphs, type ShortcutId } from '../../../shared/keyboard/registry';
-import { NAMES } from '../../../shared/utils/names';
+import { ASSISTANT_NAME } from '../../../features/voice/ASSISTANT_NAME';
 import { resolveArgsDouble, voiceTestKit } from '../../../store/storyHarness';
 import { pressShortcut } from '../../helpers/pressKey';
 import { WAIT, settle, useAppStore, type Ctx, type Row } from './harness';
@@ -46,7 +46,7 @@ const planWaiting = async ({ isChoice, ctx }: PlanParams): Promise<Kit> => {
       ports,
     });
   });
-  await screen.findByRole('region', { name: NAMES.voiceControl }, WAIT);
+  await screen.findByRole('region', { name: ASSISTANT_NAME }, WAIT);
   return kit;
 };
 

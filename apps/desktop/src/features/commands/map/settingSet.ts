@@ -20,6 +20,13 @@ const NO_SETTING = "That setting can't be changed by voice.";
 const NO_WORKSPACE = 'Open a workspace first.';
 const NOT_SAVED = "Couldn't save the setting. It stays as it was.";
 
+type TextParams = {
+  readonly args: SettingArgs;
+};
+
+const settingTextOf = ({ args }: TextParams): string =>
+  `Set ${voiceSettingOf({ key: args.setting })?.label ?? 'the setting'} to ${args.value}`;
+
 export const SETTING_SET: AnyVoiceCommand = commandFromStoreWrite<SettingArgs>({
   command: {
     id: 'setting.set',
@@ -55,10 +62,11 @@ export const SETTING_SET: AnyVoiceCommand = commandFromStoreWrite<SettingArgs>({
       const current = setting.read({ state, workspaceId: args.workspace ?? null });
       return current === args.value ? { reason: `${setting.label} is already ${current}.` } : null;
     },
-    describe: ({ args }) => {
-      const setting = voiceSettingOf({ key: args.setting });
-      return `Set ${setting?.label ?? 'the setting'} to ${args.value}`;
-    },
+    confirmNow: ({ args }) =>
+      voiceSettingOf({ key: args.setting })?.shouldAsk === true
+        ? { text: settingTextOf({ args }), verb: 'Change', canUndoUnasked: true }
+        : null,
+    describe: ({ args }) => settingTextOf({ args }),
     run: async ({ args, env }) => {
       const setting = voiceSettingOf({ key: args.setting });
       if (setting === undefined) {

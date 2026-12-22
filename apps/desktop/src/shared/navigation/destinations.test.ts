@@ -24,7 +24,7 @@ describe('the destination list', () => {
       'Chat',
       'Calendar',
       'Workspace',
-      'Goodboy',
+      'Voice',
       'Your list',
       'Accounts',
       'Impact',

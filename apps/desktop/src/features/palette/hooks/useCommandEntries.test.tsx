@@ -325,21 +325,21 @@ describe('the palette Go to rows', () => {
       ['Chat', 'place.4'],
       ['Calendar', 'place.5'],
       ['Workspace', undefined],
-      ['Goodboy', undefined],
+      ['Voice', undefined],
       ['Workflows', 'place.6'],
     ]);
   });
 });
 
 describe('the palette rows that name the voice', () => {
-  it('give the Goodboy page and the reply voice setting different labels', () => {
+  it('give the Voice page and the reply voice setting different labels', () => {
     const { result } = renderHook(() => useCommandEntries(), { wrapper });
 
     const labels = result.current
       .map((entry) => entry.label)
-      .filter((label) => label.toLowerCase().includes('voice') || label === 'Goodboy');
+      .filter((label) => label.toLowerCase().includes('voice'));
 
-    expect(labels).toEqual(expect.arrayContaining(['Goodboy', 'Reply voice']));
+    expect(labels).toEqual(expect.arrayContaining(['Voice', 'Reply voice']));
     expect(new Set(labels).size).toBe(labels.length);
   });
 });

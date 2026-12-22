@@ -165,6 +165,12 @@ describe('shortcut registry', () => {
     }
   });
 
+  it('leaves Ctrl+J, the line feed key of a shell, to the terminal off macOS', () => {
+    platform.current = 'linux';
+
+    expect(shortcutGlyphs('assistant.open')).toBe('Ctrl+Shift+Alt+G');
+  });
+
   it('renders the per-OS combo where the platform has one', () => {
     platform.current = 'darwin';
     expect(shortcutGlyphs('terminal.newTab')).toBe('⌘T');

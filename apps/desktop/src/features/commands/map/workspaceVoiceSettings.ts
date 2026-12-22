@@ -29,6 +29,12 @@ const VOICE_FIELDS: ReadonlyArray<WorkspaceSettingField> = [
   'resolveCommitStyle',
 ];
 
+const ACTS_LATER: ReadonlySet<WorkspaceSettingField> = new Set([
+  'afterMerge',
+  'parallelAgents',
+  'resolveOnGithub',
+]);
+
 const flagWord = ({ isOn }: FlagParams): string => (isOn ? 'on' : 'off');
 
 const settingWordOf = ({ value }: ValueParams): string =>
@@ -40,6 +46,7 @@ const settingOf = ({ field }: FieldParams): VoiceSetting => {
     key: field,
     label: def.label,
     scope: 'workspace',
+    shouldAsk: ACTS_LATER.has(field),
     options: def.options ?? FLAG_OPTIONS,
     read: ({ state, workspaceId }) =>
       workspaceId === null
