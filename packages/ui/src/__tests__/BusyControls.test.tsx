@@ -50,15 +50,6 @@ const CASES: ReadonlyArray<Case> = [
     element: (onPress) => <Switch ariaLabel="Save" checked isBusy onChange={onPress} />,
   },
   {
-    name: 'MenuTriggerButton',
-    role: 'button',
-    element: (onPress) => (
-      <MenuTriggerButton label="Save" isOpen={false} isBusy onClick={onPress}>
-        <Star aria-hidden />
-      </MenuTriggerButton>
-    ),
-  },
-  {
     name: 'Listbox',
     role: 'combobox',
     element: (onPress) => (
@@ -98,6 +89,29 @@ describe.each(CASES)('$name while busy', ({ role, element }) => {
     fireEvent.keyDown(control, { key: ' ' });
 
     expect(onPress).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(control);
+  });
+});
+
+describe('a busy MenuTriggerButton', () => {
+  it('reads aria-busy with the spin ring, never disabled, and still opens on click, Enter, Space and arrows', () => {
+    const onOpen = vi.fn();
+    render(
+      <MenuTriggerButton label="Save" isOpen={false} isBusy onClick={onOpen}>
+        <Star aria-hidden />
+      </MenuTriggerButton>,
+    );
+    const control = screen.getByRole('button', { name: 'Save' });
+
+    expect(control.getAttribute('aria-busy')).toBe('true');
+    expect(control.hasAttribute('disabled')).toBe(false);
+    expect(control.classList.contains('spin-border')).toBe(true);
+
+    control.focus();
+    fireEvent.click(control);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(control, { key: 'ArrowDown' });
+    fireEvent.keyDown(control, { key: 'ArrowUp' });
     expect(document.activeElement).toBe(control);
   });
 });

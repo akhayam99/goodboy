@@ -77,7 +77,10 @@ and answers again when the work ends. The product rules live in
   replaces the label in the normal text colour. A busy control takes
   `aria-busy` and `aria-disabled`, never `disabled`: focus stays on it, and
   `busyClickOf` and `busyKeyDownOf` swallow its click, Enter, Space and form submit so the
-  handler cannot run twice. Under reduced motion the ring holds still and the
+  handler cannot run twice. `MenuTriggerButton` is the exception: it only opens a menu and
+  never starts work, so it takes `aria-busy` and the ring, drops `aria-disabled`, and still
+  opens on click, Enter, Space and the arrow keys while the run of its object waits; the
+  menu rows say what is held. Under reduced motion the ring holds still and the
   word carries the state. A real `disabled` still means "cannot be pressed
   now" and keeps the grey look; busy is never drawn as disabled, and it wins
   when a caller passes both. A picker

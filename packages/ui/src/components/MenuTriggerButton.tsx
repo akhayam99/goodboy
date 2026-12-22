@@ -1,8 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { cn } from '../cn';
 import { BUSY } from '../busyStyle';
-import { busyClickOf } from '../busyClickOf';
-import { busyKeyDownOf } from '../busyKeyDownOf';
 import { FOCUS_RING } from '../focusRing';
 import { Tooltip } from './Tooltip';
 
@@ -39,10 +37,8 @@ export const MenuTriggerButton = ({
     <Tooltip content={tooltip ?? DEFAULT_TOOLTIP} anchorClassName="shrink-0" isSuppressed={isOpen}>
       <button
         type="button"
-        onClick={busyClickOf({ isBusy, onClick })}
-        onKeyDown={busyKeyDownOf({ isBusy, onKeyDown: undefined })}
+        onClick={onClick}
         aria-busy={isBusy ? true : undefined}
-        aria-disabled={isBusy ? true : undefined}
         disabled={disabled && !isBusy}
         aria-label={label}
         aria-haspopup="menu"
