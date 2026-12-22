@@ -33,8 +33,7 @@ export const runCleanup = ({ set, get }: SliceDeps) => {
     if (state.cleanupDone?.isUndoing === true) {
       return;
     }
-    const wanted = ids.filter((id) => state.cleanupRunning[id] !== true);
-    if (wanted.length === 0) {
+    if (Object.keys(state.cleanupRunning).length > 0 || ids.length === 0) {
       return;
     }
     const folders = state.storageFolders;
@@ -46,7 +45,7 @@ export const runCleanup = ({ set, get }: SliceDeps) => {
       terminals: liveTerminalsByFolder({ folders, tabs: state.terminalTabs }),
       snapshot: state.monitorSnapshot,
       now: Date.now(),
-    }).filter((item) => wanted.includes(item.id));
+    }).filter((item) => ids.includes(item.id));
     if (offered.length === 0) {
       return;
     }

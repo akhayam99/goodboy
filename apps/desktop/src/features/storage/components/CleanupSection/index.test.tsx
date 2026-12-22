@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
 import { aWorkspace } from '@goodboy/types/testing';
 import {
@@ -149,6 +149,31 @@ describe('CleanupSection', () => {
     expect(invokes('cleanup_trash')[1]).toEqual({
       request: { ids: [DEV_COPY_ID], protectedSessionIds: [] },
     });
+  });
+
+  it('disables Retry on a failed row while another row is moving', async () => {
+    stub({
+      offered: [devCopy],
+      trash: [
+        {
+          status: 'failed',
+          id: DEV_COPY_ID,
+          message: 'Permission denied',
+          moved: [],
+          stayed: ['/data/data.northwind.db'],
+        },
+      ],
+    });
+    render(<CleanupSection />);
+    await screen.findByRole('group', { name: 'Test copies' });
+    fireEvent.click(screen.getByRole('button', { name: /^Clean 1 item/ }));
+    await screen.findByRole('alert');
+
+    act(() => {
+      useAppStore.setState({ cleanupRunning: { 'snapshot:data.db.pre-m90': true } });
+    });
+
+    expect(screen.getByRole('button', { name: 'Retry' }).hasAttribute('disabled')).toBe(true);
   });
 
   it('puts a cleaned item back on Undo', async () => {

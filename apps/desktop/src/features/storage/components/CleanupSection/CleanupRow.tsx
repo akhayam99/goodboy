@@ -22,6 +22,7 @@ const failureLine = ({ failure }: FailureParams): string => {
 export const CleanupRow = ({ item }: Props) => {
   const isChecked = useAppStore((state) => state.cleanupUnticked[item.id] !== true);
   const isRunning = useAppStore((state) => state.cleanupRunning[item.id] === true);
+  const isCleaning = useAppStore((state) => Object.keys(state.cleanupRunning).length > 0);
   const failure = useAppStore((state) => state.cleanupFailures[item.id]);
   const toggleCleanupItem = useAppStore((state) => state.toggleCleanupItem);
   const runCleanup = useAppStore((state) => state.runCleanup);
@@ -58,6 +59,7 @@ export const CleanupRow = ({ item }: Props) => {
           variant="secondary"
           size="sm"
           isBusy={isRunning}
+          disabled={isCleaning}
           onClick={() => void runCleanup({ ids: [item.id] })}
         >
           {NAMES.retry}
