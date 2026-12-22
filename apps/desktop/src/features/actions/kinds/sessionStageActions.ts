@@ -35,7 +35,7 @@ export const SESSION_STAGE_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>
     label: 'Open beside',
     icon: PanelRight,
     group: 'open',
-    when: ({ facts }) => facts.canOpenBeside && facts.runningAgentCount === 0,
+    when: ({ facts }) => facts.canOpenBeside,
     run: async ({ facts }) => {
       await openSessionBeside({ sessionId: facts.sessionId });
     },

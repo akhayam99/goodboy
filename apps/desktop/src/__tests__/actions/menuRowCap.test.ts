@@ -9,6 +9,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MenuEntry } from '@goodboy/ui';
+import { brandId, type SessionId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -57,6 +58,7 @@ const isFlat = ({ entries }: { readonly entries: ReadonlyArray<MenuEntry> }): bo
   entries.every((entry) => entry.kind !== 'item' || entry.children === undefined);
 
 const SESSION_TARGET: ObjectTarget = { kind: 'session', sessionId: SESSION };
+const OTHER_SESSION = brandId<SessionId>({ value: 'session-beside' });
 const AGENT_TARGET: ObjectTarget = { kind: 'agent', sessionId: SESSION, agentId: AGENT };
 
 describe('one menu list per object kind holds six rows at most, in every state', () => {
@@ -75,6 +77,26 @@ describe('one menu list per object kind holds six rows at most, in every state',
       MAX_MENU_ROWS,
     );
     expect(isFlat({ entries })).toBe(true);
+  });
+
+  it('a running session beside another one keeps Open beside, six rows in all', () => {
+    const running = SESSION_STATES.find(([state]) => state === 'running')?.[1] ?? null;
+    if (running === null) {
+      throw new Error('the running state is gone');
+    }
+    seedActionState({ useAppStore, seed: running });
+    useAppStore.setState({ currentSessionId: OTHER_SESSION });
+    const actions = bindTarget({
+      state: useAppStore.getState(),
+      target: SESSION_TARGET,
+    })?.resolve();
+    const labels = drawn({ actions: actions ?? [] }).flatMap((entry) =>
+      entry.kind === 'item' ? [entry.label] : [],
+    );
+
+    expect(labels).toHaveLength(MAX_MENU_ROWS);
+    expect(labels).toContain('Open beside');
+    expect(labels).toContain('Stop all running agents (1)');
   });
 
   it.each(AGENT_STATES)('agent, %s', (_state, value) => {
