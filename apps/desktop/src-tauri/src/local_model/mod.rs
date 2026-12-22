@@ -62,14 +62,14 @@ fn unplaced(plan: Plan, message: String) -> Plan {
 }
 
 pub(crate) struct InstalledParams {
-    pub folder: &'static str,
+    pub folder: String,
     pub plan: Plan,
     pub wording: Wording,
     pub events: Arc<dyn ModelEvents>,
 }
 
 pub(crate) fn installed_manager(params: InstalledParams) -> ModelManager {
-    let (place, plan) = match place_of(params.folder) {
+    let (place, plan) = match place_of(&params.folder) {
         Ok(place) => (place, params.plan),
         Err(message) => {
             log::warn!(

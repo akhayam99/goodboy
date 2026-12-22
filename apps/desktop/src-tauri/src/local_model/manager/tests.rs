@@ -438,6 +438,21 @@ fn remove_deletes_every_file_and_a_later_start_downloads_again() {
 }
 
 #[test]
+fn restore_takes_files_already_on_disk_and_never_asks_the_network() {
+    let rig = pair_rig(vec![]);
+    std::fs::write(rig.scratch.model(), bytes()).expect("write");
+    rig.manager.restore();
+    std::thread::sleep(Duration::from_millis(200));
+    assert_eq!(rig.manager.snapshot().state, ModelState::Idle);
+    let voice = &bytes()[..VOICE_BYTES];
+    std::fs::write(rig.scratch.path().join(VOICE_NAME), voice).expect("write");
+    rig.manager.restore();
+    assert_eq!(settled(&rig.manager).state, ModelState::Ready);
+    assert!(rig.source.offsets().is_empty());
+    assert_eq!(rig.events.all().len(), 1);
+}
+
+#[test]
 fn remove_waits_for_a_running_download_to_be_cancelled() {
     let (release, gate): (Sender<()>, Receiver<()>) = channel();
     let rig = rig(vec![Step::Hold(Arc::new(Mutex::new(gate)))]);

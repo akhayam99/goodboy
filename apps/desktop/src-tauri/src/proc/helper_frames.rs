@@ -57,8 +57,10 @@ pub(crate) fn read_samples(
     let mut bytes = vec![0_u8; count * SAMPLE_BYTES];
     reader.read_exact(&mut bytes)?;
     Ok(bytes
-        .chunks_exact(SAMPLE_BYTES)
-        .map(|chunk| f32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]))
+        .as_chunks::<SAMPLE_BYTES>()
+        .0
+        .iter()
+        .map(|chunk| f32::from_le_bytes(*chunk))
         .collect())
 }
 
@@ -137,16 +139,13 @@ mod tests {
         listen(
             std::io::Cursor::new(bytes),
             "helper-frames-test",
-            |reader| read_header(reader),
+            read_header,
             move |frame| sender.send(frame).is_ok(),
         )
         .expect("listen");
         let mut seen = Vec::new();
-        loop {
-            match inbox.recv().expect("inbox") {
-                Inbox::Frame(header) => seen.push(header),
-                Inbox::Closed => break,
-            }
+        while let Inbox::Frame(header) = inbox.recv().expect("inbox") {
+            seen.push(header);
         }
         assert_eq!(seen, vec![b"a".to_vec(), b"b".to_vec()]);
     }

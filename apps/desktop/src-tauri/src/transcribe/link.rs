@@ -146,7 +146,7 @@ impl HelperLauncher for ProcessLauncher {
         let reader = listen(
             stdout,
             "engine-helper-reader",
-            |stdout| read_response(stdout),
+            read_response,
             move |frame| sender.send(frame).is_ok(),
         );
         if let Err(error) = reader {

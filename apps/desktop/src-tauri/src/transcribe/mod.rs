@@ -70,13 +70,13 @@ pub(crate) fn start(app: &AppHandle) -> Transcribe {
         is_helper_present: launcher.is_present(),
     });
     let model = installed_manager(InstalledParams {
-        folder: MODEL_DIR,
+        folder: MODEL_DIR.to_string(),
         plan: plan_of(manifest::current(), offer),
         wording: WORDING,
         events: Arc::new(events::TauriEvents(app.clone())),
     });
     let speaker = installed_manager(InstalledParams {
-        folder: SPEAKER_MODEL_DIR,
+        folder: SPEAKER_MODEL_DIR.to_string(),
         plan: plan_of(manifest::speaker(), offer),
         wording: WORDING,
         events: Arc::new(events::LoggedSpeakerModelEvents),

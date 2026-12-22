@@ -336,6 +336,27 @@ impl Shared {
         self.set(ModelState::Ready, total, None, None);
     }
 
+    fn adopt(&self) {
+        let is_whole = self
+            .specs
+            .iter()
+            .all(|spec| verify(&self.dir, spec).is_ok());
+        if !is_whole {
+            return;
+        }
+        let adopted = {
+            let mut inner = self.lock();
+            let can_adopt = inner.state == ModelState::Idle && !inner.is_running;
+            can_adopt.then(|| {
+                let total = size_of(&self.specs);
+                self.apply(&mut inner, ModelState::Ready, total, None, None)
+            })
+        };
+        if let Some(snapshot) = adopted {
+            self.events.publish(&snapshot);
+        }
+    }
+
     fn remove_all(&self) {
         for spec in &self.specs {
             remove_files(&self.dir, spec);
@@ -405,6 +426,19 @@ impl ModelManager {
             );
         }
         self.snapshot()
+    }
+
+    pub(crate) fn restore(&self) {
+        if self.shared.specs.is_empty() {
+            return;
+        }
+        let worker = Arc::clone(&self.shared);
+        let spawned = std::thread::Builder::new()
+            .name(self.shared.wording.thread.to_string())
+            .spawn(move || worker.adopt());
+        if let Err(error) = spawned {
+            log::warn!("[local-model] restore_not_started reason={error}");
+        }
     }
 
     pub(crate) fn cancel(&self) -> ModelSnapshot {
