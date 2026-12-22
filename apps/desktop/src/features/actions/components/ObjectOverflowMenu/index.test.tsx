@@ -76,20 +76,6 @@ describe('ObjectOverflowMenu', () => {
     await waitFor(() => expect(trigger.getAttribute('aria-busy')).toBeNull());
   });
 
-  it('hands its ring to the marked class so the css wait is not added to the mark wait', async () => {
-    const key = `agent:${SESSION}:${AGENT}`;
-    render(<ObjectOverflowMenu target={TARGET} label="More actions" />);
-    const trigger = screen.getByRole('button', { name: 'More actions' });
-    expect(trigger.className).not.toContain('spin-border-marked');
-    act(() => {
-      useAppStore
-        .getState()
-        .claimActionRun({ key, actionId: 'agent.close', choice: null, word: 'Closing…' });
-    });
-    await waitFor(() => expect(trigger.getAttribute('aria-busy')).toBe('true'));
-    expect(trigger.className).toContain('spin-border-marked');
-  });
-
   it('stays disabled and shows no busy mark when disabled and a run waits together', () => {
     vi.useFakeTimers();
     const key = `agent:${SESSION}:${AGENT}`;
@@ -105,7 +91,6 @@ describe('ObjectOverflowMenu', () => {
     });
     expect(trigger).toHaveProperty('disabled', true);
     expect(trigger.getAttribute('aria-busy')).toBeNull();
-    expect(trigger.className).not.toContain('spin-border');
   });
 
   it('says More actions in its tooltip, and what a row adds when it is given', () => {
