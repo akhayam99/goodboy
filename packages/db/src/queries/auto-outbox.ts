@@ -358,6 +358,8 @@ export const dropAutoOutboxStatement = ({
 
 const STOPPED_DROP_REASON = 'stopped';
 
+const HELD_DROP_REASON = 'branch_merged';
+
 type WithdrawOutboxStatementParams = {
   readonly outboxId: AutoOutboxId;
   readonly generation: number;
@@ -373,8 +375,8 @@ export const withdrawAutoOutboxStatement = ({
 }: WithdrawOutboxStatementParams): GuardedStatement => ({
   sql: `UPDATE auto_outbox SET state = 'dropped', dropped_reason = ?
     WHERE id = ? AND generation = ? AND kind = 'user' AND claimed_by IS NULL
-      AND (state = 'pending' OR (state = 'dropped' AND dropped_reason = ?))`,
-  params: [reason, outboxId, generation, STOPPED_DROP_REASON],
+      AND (state = 'pending' OR (state = 'dropped' AND dropped_reason IN (?, ?)))`,
+  params: [reason, outboxId, generation, STOPPED_DROP_REASON, HELD_DROP_REASON],
   abortWhen: 'noChanges',
   abortCode,
 });

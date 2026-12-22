@@ -528,7 +528,6 @@ export {
 } from './mountPick';
 
 export { buildMountsLine } from './mountsLine';
-export { USER_ACT_KINDS, userActsLineOf, type UserAct, type UserActKind } from './userActsLine';
 export {
   isPullRequestLive,
   openPullRequestLineOf,

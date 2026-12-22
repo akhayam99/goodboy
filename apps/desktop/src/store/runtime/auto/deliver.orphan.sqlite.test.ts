@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getAutoTree } from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
-import { ORPHAN_TREE_REASON } from './closeOrphanTree';
+import { ORPHAN_TREE_REASON } from './close/closeOrphanTree';
 import { makeRuntimeWorld, userSays, type RuntimeWorld } from './testing/runtimeWorld';
 
 const deleteSession = async (world: RuntimeWorld): Promise<void> => {

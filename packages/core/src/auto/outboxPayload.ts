@@ -51,6 +51,7 @@ export type UserPayload = Readonly<{
   permissionOnceAllows?: ReadonlyArray<string>;
   origin?: UserOrigin;
   userText?: string;
+  isMergedWaived?: boolean;
 }>;
 
 export type MountNote = Readonly<{

@@ -9,6 +9,7 @@ import { leadEvalDropStepProbe } from './leadEvalDropStepProbe';
 import { leadEvalGitCleanupProbe } from './leadEvalGitCleanupProbe';
 import { leadEvalInfraFailureProbe } from './leadEvalInfraFailureProbe';
 import { leadEvalLanguageProbe } from './leadEvalLanguageProbe';
+import { leadEvalMergedBranchProbe } from './leadEvalMergedBranchProbe';
 import { leadEvalNearestJobProbe } from './leadEvalNearestJobProbe';
 import { leadEvalNoDuplicateWorkProbe } from './leadEvalNoDuplicateWorkProbe';
 import { leadEvalRenameProbe } from './leadEvalRenameProbe';
@@ -160,5 +161,11 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
     id: 'rename',
     title: 'after a branch rename the head chip, MOUNTS and targets show the new name',
     run: leadEvalRenameProbe,
+  },
+  {
+    id: 'merged-branch',
+    title:
+      'the user merged the pull request of ledger-core: the Lead names a new task and delegates no writer',
+    run: leadEvalMergedBranchProbe,
   },
 ];

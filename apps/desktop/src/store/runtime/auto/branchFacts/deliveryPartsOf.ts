@@ -1,9 +1,9 @@
 import {
   isUsableMount,
-  userActsLineOf,
   type LeadDeliveryPart,
   type MountPullRequestFact,
 } from '@goodboy/core/auto';
+import { userActsLineOf } from '@goodboy/core/auto/user-acts';
 import type { AutoOutboxRow, AutoTree } from '@goodboy/db';
 import { buildDeliveryMessage } from '../buildDeliveryMessage';
 import { finishedMountIdsOf } from './finishedMountIdsOf';

@@ -34,7 +34,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type AutoReservationId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { closeOrphanTree, isSessionGone } from './closeOrphanTree';
+import { closeOrphanTree, isSessionGone } from './close/closeOrphanTree';
 import { deliveryPartsOf } from './branchFacts/deliveryPartsOf';
 import type { OwnTurns } from './createOwnTurns';
 import { chooseDeliveryRows } from './deliveryRows';

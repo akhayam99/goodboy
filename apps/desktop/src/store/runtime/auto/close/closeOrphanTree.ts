@@ -1,6 +1,6 @@
 import type { AutoTree } from '@goodboy/db';
-import { stopTree } from './stopTree';
-import type { AgentVerbContext } from './verbContext';
+import { stopTree } from '../stopTree';
+import type { AgentVerbContext } from '../verbContext';
 
 export const ORPHAN_TREE_REASON = 'This task was deleted, so its Lead is closed.';
 

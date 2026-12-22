@@ -384,11 +384,7 @@ export {
   type OrphanArtifactRow,
 } from './queries/artifact-orphan';
 export * from './queries/worktree-root';
-export {
-  insertSessionEvent,
-  listSessionEvents,
-  listSessionEventsInWindow,
-} from './queries/session-event';
+export { insertSessionEvent, listSessionEvents } from './queries/session-event';
 export {
   listProviderCredentials,
   insertProviderCredential,

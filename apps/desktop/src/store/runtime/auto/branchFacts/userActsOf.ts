@@ -1,17 +1,13 @@
-import {
-  storedDeliveryOf,
-  USER_ACT_KINDS,
-  type PickableMount,
-  type UserAct,
-  type UserActKind,
-} from '@goodboy/core/auto';
-import {
-  listAutoOutbox,
-  listSessionEventsInWindow,
-  type AutoTree,
-  type Database,
-} from '@goodboy/db';
-import type { SessionEvent, SessionEventKind } from '@goodboy/types';
+import { storedDeliveryOf, type PickableMount } from '@goodboy/core/auto';
+import { USER_ACT_KINDS, type UserAct } from '@goodboy/core/auto/user-acts';
+import { listAutoOutbox, type AutoTree, type Database } from '@goodboy/db';
+
+type EventRow = {
+  readonly kind: string;
+  readonly payload_json: string | null;
+};
+
+type Payload = Readonly<Record<string, unknown>>;
 
 type BaselineParams = {
   readonly db: Database;
@@ -27,29 +23,47 @@ const baselineOf = async ({ db, tree }: BaselineParams): Promise<number> => {
   return marks.length === 0 ? tree.createdAt : Math.max(...marks);
 };
 
+type RawParams = {
+  readonly raw: string | null;
+};
+
+const payloadOf = ({ raw }: RawParams): Payload => {
+  if (raw === null) {
+    return {};
+  }
+  try {
+    const value: unknown = JSON.parse(raw);
+    return typeof value === 'object' && value !== null
+      ? Object.fromEntries(Object.entries(value))
+      : {};
+  } catch {
+    return {};
+  }
+};
+
 type NameParams = {
-  readonly event: SessionEvent;
+  readonly payload: Payload;
   readonly mounts: ReadonlyArray<PickableMount>;
 };
 
-const nameOf = ({ event, mounts }: NameParams): string | null => {
-  const payload = event.payload;
-  const mount = mounts.find((candidate) => candidate.id === payload?.mountId);
+const actNameOf = ({ payload, mounts }: NameParams): string | null => {
+  const mount = mounts.find((candidate) => candidate.id === payload['mountId']);
   if (mount?.mountName != null) {
     return mount.mountName;
   }
-  if (payload?.projectName != null) {
-    return payload.projectName;
+  if (typeof payload['projectName'] === 'string') {
+    return payload['projectName'];
   }
-  const slug = payload?.repository?.split('/').at(-1);
+  const slug =
+    typeof payload['repository'] === 'string' ? payload['repository'].split('/').at(-1) : '';
   return slug === undefined || slug === '' ? null : slug;
 };
 
 type KindParams = {
-  readonly kind: SessionEventKind;
+  readonly kind: string;
 };
 
-const actKindOf = ({ kind }: KindParams): UserActKind | null =>
+const actKindOf = ({ kind }: KindParams): UserAct['kind'] | null =>
   USER_ACT_KINDS.find((candidate) => candidate === kind) ?? null;
 
 type ActsParams = {
@@ -65,18 +79,26 @@ export const userActsOf = async ({
   mounts,
   untilMs,
 }: ActsParams): Promise<ReadonlyArray<UserAct>> => {
-  const events = await listSessionEventsInWindow({
-    db,
-    sessionId: tree.sessionId,
-    kinds: USER_ACT_KINDS,
-    afterMs: await baselineOf({ db, tree }),
-    untilMs,
-  });
-  return events.flatMap((event): ReadonlyArray<UserAct> => {
-    const kind = actKindOf({ kind: event.kind });
+  const afterMs = await baselineOf({ db, tree });
+  const marks = USER_ACT_KINDS.map(() => '?').join(', ');
+  const rows = await db.select<EventRow>(
+    `SELECT kind, payload_json FROM session_events
+      WHERE session_id = ? AND kind IN (${marks}) AND created_at > ? AND created_at <= ?
+      ORDER BY created_at ASC, id ASC`,
+    [tree.sessionId, ...USER_ACT_KINDS, afterMs, untilMs],
+  );
+  return rows.flatMap((row): ReadonlyArray<UserAct> => {
+    const kind = actKindOf({ kind: row.kind });
     if (kind === null) {
       return [];
     }
-    return [{ kind, name: nameOf({ event, mounts }), number: event.payload?.number ?? null }];
+    const payload = payloadOf({ raw: row.payload_json });
+    return [
+      {
+        kind,
+        name: actNameOf({ payload, mounts }),
+        number: typeof payload['number'] === 'number' ? payload['number'] : null,
+      },
+    ];
   });
 };

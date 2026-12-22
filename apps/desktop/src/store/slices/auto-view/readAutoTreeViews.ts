@@ -7,6 +7,7 @@ import {
   isUserPayload,
   mountNoteOf,
 } from '@goodboy/core/auto';
+import { AUTO_BRANCH_MERGED_REASON } from '@goodboy/core/auto/branch-merged-reason';
 import {
   listAutoArtifactLedger,
   listAutoDelegations,
@@ -39,7 +40,7 @@ import { requestMessagesOf } from './requestMessagesOf';
 import { breakerOf } from './breakerOf';
 import { refusalsOf } from './refusalsOf';
 import { sentChangeOf } from './sentChangeOf';
-import type { AutoPendingMessage, AutoPendingRefusal, AutoTreeView } from './state';
+import type { AutoMergedHold, AutoPendingMessage, AutoPendingRefusal, AutoTreeView } from './state';
 
 type Params = {
   readonly db: Database;
@@ -117,6 +118,22 @@ const claimedMessagesOf = ({ tree, claimed }: ClaimedParams): ReadonlyArray<Auto
       text: echoTextOf({ payload: row.payload }),
       images: userImagesOf({ rows: [row] }),
     }));
+
+const mergedHoldOf = ({ tree, pending }: PendingRefusalParams): AutoMergedHold | null => {
+  const held = pending
+    .filter(
+      (row) =>
+        row.kind === 'user' &&
+        row.state === 'dropped' &&
+        row.droppedReason === AUTO_BRANCH_MERGED_REASON &&
+        row.generation === tree.generation,
+    )
+    .sort((a, b) => b.createdAt - a.createdAt)[0];
+  if (held === undefined || !isUserPayload(held.payload)) {
+    return null;
+  }
+  return { rowId: String(held.id), text: held.payload.text };
+};
 
 const droppedMessageIdsOf = ({ tree, pending }: PendingRefusalParams): ReadonlyArray<string> =>
   pending
@@ -207,6 +224,7 @@ export const readAutoTreeViews = async ({
                 steps: guide.steps,
                 deviations: guide.deviations,
               },
+        mergedHold: mergedHoldOf({ tree, pending }),
         pendingMessages: pendingMessagesOf({ tree, pending }),
         claimedMessages: claimedMessagesOf({ tree, claimed }),
         readMessages: readMessagesOf({ tree, accepted, delegations }),

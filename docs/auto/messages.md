@@ -154,6 +154,29 @@ A Lead stopped before the send reads "Not delivered: the Lead stopped" with Star
 new Lead, which starts a run with the item as its ask and no form
 (`startRoutedRun`); Undo while it starts stops that tree.
 
+## A message to a merged branch
+
+When every usable mount of the session has an ended pull request (`finishedMountIdsOf`:
+merged or closed, with no live one after it, on GitHub, GitLab or Bitbucket), an
+operator message is saved as a `dropped` row with reason `branch_merged`
+(`submitUserMessage`). No turn starts and the hold of a run is not lifted. A note,
+an answer or a message of origin `continue`, `permission`, `answers` or `system` is
+never held. The row stays in the database, so the card survives a restart.
+
+`readAutoTreeViews` reads the latest held row of the current generation as
+`mergedHold`, and `AutoDockMerged` draws "This branch is merged." with two
+buttons:
+
+- **Continue here** calls the send now port. The runtime first runs
+  `releaseHeldMessage` (`state` back to `pending`, `isMergedWaived` set), then
+  delivers the row as any other. A second press finds a pending row and sends
+  nothing more. Later messages of the tree find a row with `isMergedWaived` and are
+  not held.
+- **Start a new Lead** runs `startLeadFromNotes` with the message as the goal, then
+  withdraws the held row through the withdraw port (which takes `branch_merged`
+  rows like `stopped` ones). If the new Lead fails to start, the row stays held and
+  the error shows.
+
 ## A message the tree cannot take
 
 A `user` row is never sent to a tree that cannot run a turn; it reads "Not
