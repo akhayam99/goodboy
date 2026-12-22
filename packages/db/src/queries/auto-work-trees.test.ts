@@ -83,6 +83,38 @@ describe('listAutoWorkTreesOfWorkspace', () => {
     const trees = await listAutoWorkTreesOfWorkspace({ db, workspaceId: workspace });
 
     expect(trees[0]?.branches).toEqual(['hl/idempotency', 'hl/retries']);
+    expect(trees[1]?.branches).toEqual([]);
+  });
+
+  it('reads the branches a Lead worked on, never its primary mount', async () => {
+    const db = await world();
+    await db.execute('UPDATE auto_trees SET primary_mount_id = NULL');
+
+    const trees = await listAutoWorkTreesOfWorkspace({ db, workspaceId: workspace });
+
+    expect(trees[0]?.branches).toEqual(['hl/idempotency', 'hl/retries']);
+    expect(trees[1]?.branches).toEqual([]);
+    expect(trees[2]?.branches).toEqual([]);
+  });
+
+  it('keeps the branches of an earlier generation on a Lead of a second generation', async () => {
+    const db = await world();
+    await db.execute("UPDATE auto_trees SET generation = 2 WHERE id = 'tree-a'");
+
+    const trees = await listAutoWorkTreesOfWorkspace({ db, workspaceId: workspace });
+
+    expect(trees[0]?.branches).toEqual(['hl/idempotency', 'hl/retries']);
+  });
+
+  it('adds the branch the Lead itself recorded and lists a branch once', async () => {
+    const db = await world();
+    await db.execute("UPDATE agents SET mount_id = 'mount-c' WHERE id = 'agent-root-b'");
+    await db.execute("UPDATE agents SET mount_id = 'mount-a' WHERE id = 'agent-root-a'");
+
+    const trees = await listAutoWorkTreesOfWorkspace({ db, workspaceId: workspace });
+
+    expect(trees[0]?.branches).toEqual(['hl/idempotency', 'hl/retries']);
+    expect(trees[0]?.places).toHaveLength(2);
     expect(trees[1]?.branches).toEqual(['main']);
   });
 

@@ -20,7 +20,6 @@ type TreeRow = {
   readonly tree_id: string;
   readonly session_id: string;
   readonly goal: string;
-  readonly project_id: string | null;
 };
 
 type BranchRow = {
@@ -42,8 +41,7 @@ export const listAutoWorkTreesOfWorkspace = async ({
 }: Params): Promise<ReadonlyArray<AutoWorkTree>> => {
   const [trees, branchRows] = await Promise.all([
     db.select<TreeRow>(
-      `SELECT t.id AS tree_id, t.session_id AS session_id, s.goal AS goal,
-         (SELECT w.project_id FROM session_worktrees w WHERE w.id = t.primary_mount_id) AS project_id
+      `SELECT t.id AS tree_id, t.session_id AS session_id, s.goal AS goal
        FROM auto_trees t JOIN sessions s ON s.id = t.session_id
        WHERE ${OPEN_SESSION_SQL}
        ORDER BY t.created_at, t.id`,
@@ -53,14 +51,15 @@ export const listAutoWorkTreesOfWorkspace = async ({
       `SELECT t.id AS tree_id, w.branch AS branch, w.project_id AS project_id
          FROM auto_trees t
          JOIN sessions s ON s.id = t.session_id
-         JOIN session_worktrees w ON w.id = t.primary_mount_id
+         JOIN auto_delegations d ON d.tree_id = t.id
+         JOIN session_worktrees w ON w.id = json_extract(d.target_json, '$.mountId')
          WHERE ${OPEN_SESSION_SQL}
        UNION
        SELECT t.id AS tree_id, w.branch AS branch, w.project_id AS project_id
          FROM auto_trees t
          JOIN sessions s ON s.id = t.session_id
-         JOIN auto_delegations d ON d.tree_id = t.id AND d.generation = t.generation
-         JOIN session_worktrees w ON w.id = json_extract(d.target_json, '$.mountId')
+         JOIN agents a ON a.id = t.root_agent_id
+         JOIN session_worktrees w ON w.id = a.mount_id
          WHERE ${OPEN_SESSION_SQL}
        ORDER BY 1, 2`,
       [workspaceId, workspaceId],
@@ -68,17 +67,16 @@ export const listAutoWorkTreesOfWorkspace = async ({
   ]);
   return trees.map((row) => {
     const own = branchRows.filter((branch) => branch.tree_id === row.tree_id);
+    const projectIds = [
+      ...new Set(own.flatMap((branch) => (branch.project_id === null ? [] : [branch.project_id]))),
+    ];
     return {
       treeId: brandId<AutoTreeId>({ value: row.tree_id }),
       sessionId: brandId<SessionId>({ value: row.session_id }),
       sessionGoal: row.goal,
-      projectId: row.project_id,
+      projectId: projectIds[0] ?? null,
       branches: [...new Set(own.map((branch) => branch.branch))],
-      projectIds: [
-        ...new Set(
-          own.flatMap((branch) => (branch.project_id === null ? [] : [branch.project_id])),
-        ),
-      ],
+      projectIds,
       places: own.map((branch) => ({ projectId: branch.project_id, branch: branch.branch })),
     };
   });
