@@ -83,6 +83,10 @@ export const createVoicePhrase = ({ pool }: Deps): VoicePhrase => {
     last = target;
     try {
       processId ??= (await pool.take(target)) ?? (await startWarmProcess(target));
+      if (isClosed) {
+        drop();
+        return null;
+      }
       const startMs = Date.now() - begun;
       const reply = await invokeCommand<WarmReply>('voice_warm_ask', {
         args: {

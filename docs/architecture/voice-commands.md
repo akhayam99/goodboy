@@ -310,6 +310,13 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 | `acp`           | copilot, opencode, openrouter, moonshot                                                                                                                                                                                            | `voice_warm/acp.rs`         |
 | none (one-shot) | cursor (no live run has shown its tools stay off), codex (its app-server can start a read-only command before a stop reaches it), gemini (`agy` ACP not verified), custom and acp (the start carries no endpoint or agent command) |                             |
 
+- **A limit on every call.** `withCallLimit` gives one call 25 seconds
+  (`VOICE_CALL_LIMIT_MS`), the warm try included. The slowest good answer
+  measured on any provider took 24, and 99 of 100 took under 10. At the limit it
+  sends the same two cancels as Stop, drops a late answer and counts as a
+  timeout, so `runHelperTask` moves to the next provider. A chain starts no new
+  call after 45 seconds, which leaves a second provider its full 25.
+  `voiceSilentProviders` then keeps the silent one off the front for 3 minutes.
 - **One warm process per phrase.** Rust (`voice_warm.rs`) owns the child and a
   `WarmAdapter` per transport: `open` (handshake), `ask` (one message, one
   reply with first byte and total). The commands are `voice_warm_start`,

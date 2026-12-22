@@ -32,25 +32,32 @@ type Params<T> = {
   readonly run: (model: TaskModelPreference) => Promise<T>;
   readonly shouldStop?: () => boolean;
   readonly budgetMs?: number;
+  readonly avoid?: () => ReadonlyArray<ProviderId>;
 };
 
 type PoolParams = {
   readonly get: GetFn;
   readonly sessionId: SessionId | null;
   readonly workspaceId?: WorkspaceId | null;
+  readonly avoid?: () => ReadonlyArray<ProviderId>;
 };
 
-const failingProviders = ({ get }: Pick<PoolParams, 'get'>): ReadonlyArray<ProviderId> =>
-  providersCoolingDown({ cooldowns: get().helperProviderFailures ?? {}, nowMs: Date.now() });
+const failingProviders = ({
+  get,
+  avoid,
+}: Pick<PoolParams, 'get' | 'avoid'>): ReadonlyArray<ProviderId> => [
+  ...providersCoolingDown({ cooldowns: get().helperProviderFailures ?? {}, nowMs: Date.now() }),
+  ...(avoid?.() ?? []),
+];
 
-const poolFor = ({ get, sessionId, workspaceId = null }: PoolParams): BackgroundPool => {
+const poolFor = ({ get, sessionId, workspaceId = null, avoid }: PoolParams): BackgroundPool => {
   const session = sessionId == null ? null : sessionById(get().sessions, sessionId);
   return {
     connectedProviders: autoRoutableProviders({ providers: get().providers }),
     enabledProviders: liveEnabledProviders({ state: get(), sessionId, workspaceId }) ?? null,
     coolingDownProviders: [
       ...providersCoolingDown({ cooldowns: get().providerCooldowns, nowMs: Date.now() }),
-      ...failingProviders({ get }),
+      ...failingProviders({ get, ...(avoid != null && { avoid }) }),
     ],
     hidden: selectBlockedModels({ state: get() }),
   };
@@ -61,13 +68,17 @@ const startModel = ({
   sessionId,
   workspaceId = null,
   first,
+  avoid,
 }: PoolParams & { first: TaskModelPreference }) => {
-  if (!failingProviders({ get }).includes(first.providerId)) {
+  const avoided = avoid != null && { avoid };
+  if (!failingProviders({ get, ...avoided }).includes(first.providerId)) {
     return first;
   }
   return (
-    planAlternateTaskModel({ taskModel: first, ...poolFor({ get, sessionId, workspaceId }) }) ??
-    first
+    planAlternateTaskModel({
+      taskModel: first,
+      ...poolFor({ get, sessionId, workspaceId, ...avoided }),
+    }) ?? first
   );
 };
 
@@ -90,13 +101,15 @@ export const runHelperTask = async <T>({
   run,
   shouldStop,
   budgetMs,
+  avoid,
 }: Params<T>): Promise<BackgroundResult<T>> => {
+  const avoided = avoid != null && { avoid };
   const result = await runWithModelFallback({
-    first: startModel({ get, sessionId, workspaceId, first }),
+    first: startModel({ get, sessionId, workspaceId, first, ...avoided }),
     run,
     classify: (message) => classifyProviderError({ message }).kind,
     describe: formatError,
-    pool: () => poolFor({ get, sessionId, workspaceId }),
+    pool: () => poolFor({ get, sessionId, workspaceId, ...avoided }),
     onFailure: ({ model, error }) => {
       const failure = classifyProviderError({ message: error });
       if (!COOLDOWN_FAILURES.includes(failure.kind)) {

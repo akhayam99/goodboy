@@ -94,6 +94,8 @@ meanwhile (the orchestrator's restart or stop), it stops.
 - A provider that failed twice in one chain before another model answered is
   kept off the front of later chains for 3 minutes (`helperProviderFailures`),
   so each summary does not pay two failed spawns first.
+- A provider that let a voice call run out its limit is kept off the front of
+  voice calls only, for the same 3 minutes (`voiceSilentProviders`).
 - That memory is never written to `providerCooldowns`, so turns are
   unaffected.
 - A usage, authentication or rate limit still records the provider cooldown.

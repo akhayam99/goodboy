@@ -6,6 +6,7 @@ import type {
   VoiceTurnRecord,
   VoiceWatchRecord,
 } from '@goodboy/types';
+import type { ProviderCooldowns } from '../../../features/providers/routing';
 import type { NearCommand } from '../../../features/commands/nearCommand';
 import type { Plan } from '../../../features/commands/plan';
 import type { VoiceLoop } from '../../../features/voice/loop/voiceLoopTypes';
@@ -86,6 +87,7 @@ export type VoiceState = {
   readonly voiceConfirmWait: VoiceConfirmWait | null;
   readonly voiceLoop: VoiceLoop | null;
   readonly voiceAnsweredBy: TaskModelPreference | null;
+  readonly voiceSilentProviders: ProviderCooldowns;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -106,4 +108,5 @@ export const voiceInitialState: VoiceState = {
   voiceConfirmWait: null,
   voiceLoop: null,
   voiceAnsweredBy: null,
+  voiceSilentProviders: {},
 };

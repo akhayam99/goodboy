@@ -19,6 +19,9 @@ export const EndLine = ({ turnId, text, isStopped, ports }: Props) => {
     const turn = state.voiceTurns[turnId];
     return turn !== undefined && historyActionOf({ entry: turn }) === 'undo';
   });
+  const canRetry = useAppStore(
+    (state) => state.voiceHeard?.id === turnId && state.voiceHeard.verdict === 'failed',
+  );
   return (
     <div
       data-assistant-end={isStopped ? 'stopped' : 'done'}
@@ -45,6 +48,23 @@ export const EndLine = ({ turnId, text, isStopped, ports }: Props) => {
           }}
         >
           Undo all
+        </Button>
+      ) : null}
+      {canRetry ? (
+        <Button
+          variant="quiet"
+          size="sm"
+          aria-label={NAMES.retryVoiceCommand}
+          isBusy={pendingKeys.has(turnId)}
+          onClick={() => {
+            void run({
+              key: turnId,
+              failureTitle: NAMES.retryVoiceCommand,
+              task: () => useAppStore.getState().retryHistoryEntry({ entryId: turnId, ports }),
+            });
+          }}
+        >
+          Retry
         </Button>
       ) : null}
     </div>

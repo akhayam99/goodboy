@@ -409,6 +409,34 @@ describe('the Goodboy pane in the dock', () => {
     expect(document.querySelector('[data-voice-step="failed"]')).toBeNull();
   });
 
+  it('offers Retry on a phrase no model answered, and says it again', async () => {
+    seedTurn({
+      id: 'turn-silent',
+      said: 'switch to light theme',
+      status: 'failed',
+      items: [{ kind: 'end', text: "Couldn't plan these words: no model answered in time." }],
+    });
+    store.setState({
+      voiceHeard: {
+        id: 'turn-silent',
+        captureId: null,
+        source: 'typed',
+        language: 'en',
+        said: 'switch to light theme',
+        pendingWords: 0,
+        verdict: 'failed',
+        error: "Couldn't plan these words: no model answered in time.",
+      },
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+    screen.getByText("Couldn't plan these words: no model answered in time.");
+
+    fireEvent.click(screen.getByRole('button', { name: NAMES.retryVoiceCommand }));
+
+    await waitFor(() => expect(themeOf()).toBe('light'));
+    expect(screen.queryByRole('button', { name: NAMES.retryVoiceCommand })).toBeNull();
+  });
+
   it('undoes one step from its row and shows what came back', async () => {
     render(<AssistantPane onClose={() => undefined} />);
     typeAndSend({ text: 'switch to light theme' });

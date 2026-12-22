@@ -25,8 +25,14 @@ export const TurnItems = ({ turn, ports }: Props) => {
   );
   const pinnedChoice = isChoicePinned ? (openChoiceOf({ items })?.choice ?? null) : null;
   const handoff = askHandoffOf({ turn });
+  const hasGivenUp = useAppStore(
+    (state) => state.voiceLoop?.id === turn.id && state.voiceLoop.status === 'failed',
+  );
   const isStopped =
-    turn.status === 'failed' || turn.status === 'cancelled' || turn.status === 'stopped';
+    hasGivenUp ||
+    turn.status === 'failed' ||
+    turn.status === 'cancelled' ||
+    turn.status === 'stopped';
   return (
     <>
       {groups.map((group, index) => {
