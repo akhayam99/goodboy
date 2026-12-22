@@ -16,6 +16,8 @@ const RECTS: Record<string, DOMRect> = {
 
 const GRID = new DOMRect(0, 0, 812, 600);
 
+const BODY = new DOMRect(0, 0, 380, 520);
+
 const GridCell = () => {
   const key = useContext(DockCellContext) ?? 'none';
   return (
@@ -41,6 +43,9 @@ const renderGrid = ({ isRoomy = true, isWide = false }: RenderParams = {}) => {
   ) {
     if (this.hasAttribute('data-dock-grid')) {
       return GRID;
+    }
+    if (this.hasAttribute('data-pane-body')) {
+      return BODY;
     }
     const key = this.getAttribute('data-dock-pane');
     return key === null ? original.call(this) : (RECTS[key] ?? original.call(this));
@@ -147,7 +152,42 @@ afterEach(() => {
   document.body.removeAttribute(SPLIT_DRAG_ATTRIBUTE);
 });
 
+const bodiesOf = (): ReadonlyArray<HTMLElement> =>
+  Array.from(document.querySelectorAll<HTMLElement>('[data-pane-body]'));
+
 describe('dragging a panel by its head', () => {
+  it('pins the body of every panel at its size for the whole drag and frees it at the drop', async () => {
+    renderGrid();
+    expect(bodiesOf()).toHaveLength(2);
+
+    await dragTo({ x: 600, y: 300 });
+
+    bodiesOf().forEach((body) => {
+      expect(body.style.width).toBe('380px');
+      expect(body.style.height).toBe('520px');
+      expect(body.style.flex).toBe('0 0 auto');
+    });
+    pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
+
+    bodiesOf().forEach((body) => {
+      expect(body.style.width).toBe('');
+      expect(body.style.height).toBe('');
+      expect(body.style.flex).toBe('');
+    });
+  });
+
+  it('frees the bodies when the drag is cancelled with Escape', async () => {
+    renderGrid();
+
+    await dragTo({ x: 600, y: 300 });
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    bodiesOf().forEach((body) => {
+      expect(body.style.width).toBe('');
+    });
+    expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
+  });
+
   it('merges the panel into another one from the middle of it', async () => {
     const { onMove } = renderGrid();
 

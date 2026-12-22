@@ -21,7 +21,6 @@ import type {
   PublishResult,
   PublishRowResult,
 } from '../../../features/auto/publishPort';
-import { remoteOf } from './attemptBaseline';
 import { releaseHeldPullRequests } from './asks/releaseHeldPullRequests';
 import { delegationRoleOf } from './attemptEnvelope';
 import { executePublish } from './executePublish';
@@ -343,10 +342,7 @@ const retryRow = async (params: RowParams): Promise<PublishRowResult> => {
   const ended = attempts.filter((attempt) => attempt.state === 'ended').at(-1) ?? null;
   const baseline = ended?.baseline;
   const ending = endingOf({ result: delegation.result });
-  const remote =
-    record.mode === 'force'
-      ? await remoteNowOf({ ports: ctx.ports, worktreePath, branch: record.branch })
-      : remoteOf({ baseline });
+  const remote = await remoteNowOf({ ports: ctx.ports, worktreePath, branch: record.branch });
   const { push, forcePush } = await readPublishPermissions({
     db: ctx.db,
     treeId: delegation.treeId,

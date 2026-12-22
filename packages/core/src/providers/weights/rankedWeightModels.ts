@@ -78,6 +78,7 @@ export const rankedWeightModels = ({
   return catalog
     .filter(
       (model) =>
+        model.isRuntime !== true &&
         weightClassOf({ model, overrides: context.modelWeights ?? null }) === weight &&
         (canUseThinker || !catalogDescriptor({ model }).thinkerOnly) &&
         !isModelHidden({ provider, hidden, key: model.key }) &&

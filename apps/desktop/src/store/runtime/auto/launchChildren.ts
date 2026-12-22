@@ -83,11 +83,13 @@ const queuedToStartOf = ({ open, free, liveIds }: QueuedParams): ReadonlyArray<A
   return queuedStartableOf({ open, liveIds, launching }).slice(0, Math.max(0, free - claiming));
 };
 
+type LaunchTarget = ChildMountTarget & Readonly<{ branch: string | null }>;
+
 type MountTargetParams = {
   readonly delegation: AutoDelegation;
 };
 
-const mountTargetOf = ({ delegation }: MountTargetParams): ChildMountTarget | null => {
+const mountTargetOf = ({ delegation }: MountTargetParams): LaunchTarget | null => {
   const mountId = delegation.target['mountId'];
   const mountRevision = delegation.target['mountRevision'];
   const worktreePath = delegation.target['worktreePath'];
@@ -98,7 +100,13 @@ const mountTargetOf = ({ delegation }: MountTargetParams): ChildMountTarget | nu
   ) {
     return null;
   }
-  return { mountId, mountRevision, worktreePath };
+  const branch = delegation.target['branch'];
+  return {
+    mountId,
+    mountRevision,
+    worktreePath,
+    branch: typeof branch === 'string' && branch !== '' ? branch : null,
+  };
 };
 
 type AttemptToLaunchParams = {
@@ -106,7 +114,7 @@ type AttemptToLaunchParams = {
   readonly tree: AutoTree;
   readonly delegation: AutoDelegation;
   readonly role: AutoDelegationRole;
-  readonly target: ChildMountTarget;
+  readonly target: LaunchTarget;
 };
 
 const attemptToLaunch = async ({
@@ -127,7 +135,7 @@ const attemptToLaunch = async ({
     const snapshot =
       carried ?? (await readSnapshot({ ports: ctx.ports, worktreePath: target.worktreePath }));
     const remote = isWriter
-      ? await ctx.ports.readRemoteHead({ worktreePath: target.worktreePath, branch: null })
+      ? await ctx.ports.readRemoteHead({ worktreePath: target.worktreePath, branch: target.branch })
       : null;
     const launchSnapshot = await launchSnapshotFor({ ctx, tree, delegation });
     const started = await ctx.scheduler.startAttempt({
@@ -164,7 +172,7 @@ const attemptToLaunch = async ({
       ? await readSnapshot({ ports: ctx.ports, worktreePath: target.worktreePath })
       : null;
     const remote = isRemoteMissing
-      ? await ctx.ports.readRemoteHead({ worktreePath: target.worktreePath, branch: null })
+      ? await ctx.ports.readRemoteHead({ worktreePath: target.worktreePath, branch: target.branch })
       : null;
     const merge = mergeAutoAttemptBaselineStatement({
       attemptId: latest.id,
@@ -277,7 +285,7 @@ type LaunchOneParams = {
 type StartParams = LaunchOneParams & {
   readonly attempt: AutoAttempt;
   readonly role: AutoDelegationRole;
-  readonly target: ChildMountTarget;
+  readonly target: LaunchTarget;
 };
 
 const startTurn = async ({
@@ -317,7 +325,11 @@ const startTurn = async ({
       ...(grants.length > 0 && { permissionOnceAllows: grants }),
       text: kickoffTextOf({ delegation, attempt }),
       images: await imagesOf({ ctx, tree, delegation, attempt }),
-      mountTarget: target,
+      mountTarget: {
+        mountId: target.mountId,
+        mountRevision: target.mountRevision,
+        worktreePath: target.worktreePath,
+      },
       runId: ctx.ports.newId(),
       captureMode: delegation.reviseOf === null ? 'new' : 'revise',
       ...briefVersionField({ delegation }),
@@ -422,7 +434,7 @@ const launchOne = async ({
 type RunAttemptParams = LaunchOneParams & {
   readonly attempt: AutoAttempt;
   readonly role: AutoDelegationRole;
-  readonly target: ChildMountTarget;
+  readonly target: LaunchTarget;
 };
 
 const runAttempt = async ({

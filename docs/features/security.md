@@ -29,7 +29,7 @@ Merging is set separately:
 - **Never merge** keeps every merge yours, even when a goal asks.
 - **Merge when green** merges each pull request a run opens once reviews and checks pass. You pick the merge method and can cancel it on the pull request.
 
-Every merge goes through the host's own auto merge, so only GitHub pull requests merge this way. On GitLab and Bitbucket the pull request waits for you. A run never releases or deploys on its own. If a save fails, the old choice stays and the page says why.
+Every merge goes through the host's own auto merge, so only GitHub pull requests merge this way. On GitLab and Bitbucket the pull request waits for you. A run never releases or deploys on its own. If a save fails, the old choice stays and the page says why. Goodboy never force pushes to the default branch of a repository or to the base branch of a mount, from a button, a run or an agent's request. If it cannot tell which branch is the default, it refuses force pushes and still allows plain ones.
 
 ### Findings kept out of the export
 

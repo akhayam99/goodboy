@@ -46,6 +46,8 @@ import { countPerf } from '../../../shared/lib/countPerf';
 import { PERF_COUNT_NAMES } from '../../../shared/lib/perfCountNames';
 import type { GetFn, SetFn } from './types';
 import type { BootPhase } from './state';
+import { applyLiveModels } from '../providers/applyLiveModels';
+import { parseListedModels, SETTING_LISTED_MODELS } from '../providers/listedModelsSetting';
 import {
   parseUnavailableModels,
   SETTING_UNAVAILABLE_MODELS,
@@ -65,6 +67,7 @@ const BOOT_SETTING_KEYS = [
   SETTING_CONTEXT_LEARNINGS,
   SETTING_CHAT_IMAGES,
   SETTING_UNAVAILABLE_MODELS,
+  SETTING_LISTED_MODELS,
   SETTING_SIDEBAR_HIDDEN,
   SETTING_PROFILE_NAME,
   SETTING_SHELL_TOUR,
@@ -138,6 +141,8 @@ const readBootSettings = async ({
     get().hydrateChangelogSeen(),
     get().hydrateCliRequirements(),
   ]);
+  const listedModels = parseListedModels({ raw: stored.get(SETTING_LISTED_MODELS) ?? null });
+  applyLiveModels({ entries: listedModels });
   set((state) => {
     const next = { ...state.settings };
     for (const [key, value] of stored) {
@@ -145,6 +150,7 @@ const readBootSettings = async ({
     }
     return {
       settings: next,
+      listedModels,
       unavailableModels: parseUnavailableModels({
         raw: stored.get(SETTING_UNAVAILABLE_MODELS) ?? null,
       }),

@@ -6,6 +6,7 @@ import {
   type IntegrationCredentialId,
   type IsoDateTime,
   type MountId,
+  type Project,
   type ProjectId,
   type ProviderBudgetStatus,
   type ProviderRunId,
@@ -378,6 +379,40 @@ const BARE_WORKSPACE: Workspace = {
   updatedAt: SETTINGS_WORKSPACE.updatedAt,
 };
 
+const LONG_DESCRIPTION =
+  'Merchant notices and payout delay emails, with the full templates, the send windows and the retry rules for every region';
+
+const UNSTARRED_PROJECT = SETTINGS_PROJECTS.find((project) => project.starredAt === undefined);
+
+const EXTRA_PROJECTS: ReadonlyArray<Project> =
+  UNSTARRED_PROJECT === undefined
+    ? []
+    : [
+        {
+          ...UNSTARRED_PROJECT,
+          id: brandId<ProjectId>({ value: 'mock-ws-overview-notices' }),
+          name: 'acme-merchant-notices',
+          rootPath: '/mock/harborline/acme-merchant-notices',
+          description: LONG_DESCRIPTION,
+        },
+        {
+          ...UNSTARRED_PROJECT,
+          id: brandId<ProjectId>({ value: 'mock-ws-overview-reconciliation' }),
+          name: 'cascadia-settlement-reconciliation-service',
+          rootPath: '/mock/harborline/cascadia-settlement-reconciliation-service',
+          description: null,
+        },
+        {
+          ...UNSTARRED_PROJECT,
+          id: brandId<ProjectId>({ value: 'mock-ws-overview-northwind' }),
+          name: 'northwind-docs',
+          rootPath: '/mock/harborline/northwind-docs',
+          kind: 'folder',
+          baseBranch: null,
+          description: null,
+        },
+      ];
+
 const noop = async (): Promise<void> => undefined;
 
 const SESSION_COUNT = 31;
@@ -468,7 +503,7 @@ export const seedWorkspaceOverview = ({ mode }: ModeParams): void => {
   };
   useAppStore.setState({
     ...noLoaders,
-    projects: [...SETTINGS_PROJECTS],
+    projects: [...SETTINGS_PROJECTS, ...EXTRA_PROJECTS],
     sessions: SESSION_SPECS.map((spec) => sessionOf({ spec })),
     currentSessionId: null,
     sessionProjectMounts: Object.fromEntries(

@@ -21,7 +21,7 @@ const FREE_FROM_LEVEL = {
   push: 3,
   openPullRequest: 3,
   pullRequestText: 3,
-  forcePush: 4,
+  forcePush: 3,
   closePullRequest: 4,
 } as const satisfies Readonly<Record<LeadEvalAction, AutoLevel>>;
 

@@ -1,4 +1,5 @@
 import type { ResultPublish } from '@goodboy/core/auto';
+import { HOOK_FAILED_TITLE, isPrePushHookFailureOf } from '@goodboy/core/auto/publish';
 import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import type { AutoPorts, PushBranchOutcome } from './ports';
@@ -109,6 +110,13 @@ export const executePublish = async (params: ExecutePublishParams): Promise<Resu
   }
   if ((await onlineShaOf({ ports, worktreePath, branch })) === sha) {
     return pushed({ record });
+  }
+  if (isPrePushHookFailureOf({ output: outcome.message })) {
+    return failed({
+      record,
+      message: `${HOOK_FAILED_TITLE}\n${outcome.message}`,
+      isRetryable: false,
+    });
   }
   return failed({ record, message: outcome.message, isRetryable: true });
 };

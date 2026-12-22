@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { publishOfResult, type MountSnapshot, type ResultPublish } from '@goodboy/core/auto';
 import { listAutoAttemptsOfDelegation, listAutoDelegations } from '@goodboy/db';
 import { brandId, type AutoDelegationId } from '@goodboy/types';
+import type { RangeCommit } from '../../../features/worktree/rangeCommit';
 import type { AutoCheckScript } from './ports';
 import { publishQueue } from './publishQueue';
 import { makeGate } from './testing/makeGate';
@@ -33,6 +34,50 @@ const TYPECHECK: AutoCheckScript = { id: 'typecheck-id', name: 'typecheck' };
 const STALE = 'Origin changed. Check again before force pushing.';
 
 const digestOf = (world: RuntimeWorld): string => world.state.ports.autoTurns[1]?.text ?? '';
+
+const ownPatchOf = (line: string, context: string): string =>
+  [
+    'diff --git a/src/export.ts b/src/export.ts',
+    '--- a/src/export.ts',
+    '+++ b/src/export.ts',
+    '@@ -1,3 +1,4 @@',
+    ` ${context}`,
+    `+${line}`,
+  ].join('\n');
+
+const OWN_BEFORE = ownPatchOf('export const csv = 1;', 'const a = 1;');
+const OWN_REBASED = ownPatchOf('export const csv = 1;', 'const z = 9;');
+const LOCKFILE_PATCH = [
+  'diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml',
+  '--- a/pnpm-lock.yaml',
+  '+++ b/pnpm-lock.yaml',
+  '@@ -1 +1,2 @@',
+  ' lockfileVersion: 9',
+  '+  harborline: 1',
+].join('\n');
+
+const OWN_CHANGED = ownPatchOf('export const csv = 2;', 'const a = 1;');
+
+const AK = 'ak@harborline.test';
+
+const NADIA_FIX = { sha: 'remote111', subject: 'Fix the header', author: 'nadia@harborline.test' };
+
+type RangesParams = {
+  readonly world: RuntimeWorld;
+  readonly lost: ReadonlyArray<RangeCommit>;
+  readonly added?: ReadonlyArray<RangeCommit>;
+  readonly unseen: ReadonlyArray<RangeCommit>;
+};
+
+const setRanges = ({ world, lost, added = [], unseen }: RangesParams): void => {
+  const ports = world.state.ports;
+  ports.setCommitRange(LEDGER_PATH, 'abc123~1', 'abc123', [
+    { sha: 'abc123', subject: 'Add the export', author: AK },
+  ]);
+  ports.setCommitRange(LEDGER_PATH, 'abc123', 'remote111', lost);
+  ports.setCommitRange(LEDGER_PATH, 'remote111', 'abc123', added);
+  ports.setCommitRange(LEDGER_PATH, 'base000', 'remote111', unseen);
+};
 
 const NOTIFY_FORCE = { publish: 'force', mount: 'mount-notify-relay' };
 
@@ -360,6 +405,47 @@ describe('pushing only after the attempt settled and still owns its tree', () =>
   });
 });
 
+describe('a push the project pre-push hook refuses', () => {
+  const HOOK_OUTPUT = [
+    'lint: 3 errors in src/export.ts',
+    "error: failed to push some refs to 'https://github.com/harborline/ledger-core.git'",
+  ].join('\n');
+
+  it('is not retryable, is titled for the hook and reaches the Lead as a red check', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) =>
+        made.state.ports.setPushOutcomes([{ kind: 'failed', message: HOOK_OUTPUT }]),
+    });
+
+    const record = await recordOf(world);
+    expect(record).toMatchObject({ state: 'failed', isRetryable: false });
+    expect(record.message).toContain("The project's pre-push hook failed");
+    expect(record.message).toContain('lint: 3 errors in src/export.ts');
+    const digest = digestOf(world);
+    expect(digest).toContain('lint: 3 errors in src/export.ts');
+    expect(digest).toContain('Checks red: pre-push hook');
+    const retried = await world.runtime.publish({
+      act: 'retry',
+      delegationIds: await idsOf(world),
+    });
+    expect(retried.rows[0]?.state).toBe('refused');
+    expect(world.state.ports.pushes).toHaveLength(1);
+  });
+
+  it('keeps any other failed push retryable', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) =>
+        made.state.ports.setPushOutcomes([{ kind: 'failed', message: 'connection reset' }]),
+    });
+
+    expect(await recordOf(world)).toMatchObject({ state: 'failed', isRetryable: true });
+  });
+});
+
 describe('force pushing the branch of a writer, with a backup and one confirm', () => {
   it('keeps a backup of the online copy and of the start, records the lease and waits', async () => {
     const world = await settle({ publishes: [LEDGER_FORCE] });
@@ -435,11 +521,11 @@ describe('force pushing the branch of a writer, with a backup and one confirm', 
       publishes: [LEDGER_FORCE],
       level: 4,
       configure: (made) =>
-        made.state.ports.setCommittedFiles(LEDGER_PATH, new Error('diff unavailable')),
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'abc123', new Error('diff unavailable')),
     });
     expect(await recordOf(world)).toMatchObject({ state: 'failed', isRetryable: true });
     world.state.ports.setSnapshots(LEDGER_PATH, [{ ...END, head: 'later99' }]);
-    world.state.ports.setCommittedFiles(LEDGER_PATH, []);
+    world.state.ports.setOwnPatch(LEDGER_PATH, 'abc123', '');
 
     const retried = await world.runtime.publish({
       act: 'retry',
@@ -523,51 +609,276 @@ describe('force pushing the branch of a writer, with a backup and one confirm', 
     ]);
   });
 
-  it('refuses a force push of work that changes files unless the brief says so', async () => {
-    const changed = await settle({
-      publishes: [LEDGER_FORCE],
-      configure: (made) => made.state.ports.setCommittedFiles(LEDGER_PATH, ['src/export.ts']),
-    });
-    const allowed = await settle({
-      publishes: [{ publish: { mode: 'force', changesContent: true }, mount: 'mount-ledger-core' }],
-      configure: (made) => made.state.ports.setCommittedFiles(LEDGER_PATH, ['src/export.ts']),
-    });
-
-    expect(await recordOf(changed)).toMatchObject({ state: 'failed', isRetryable: false });
-    expect((await recordOf(changed)).message).toContain('The brief did not say the files change');
-    expect(changed.state.ports.backups).toEqual([]);
-    expect(await recordOf(allowed)).toMatchObject({ state: 'awaiting_confirm' });
-  });
-
-  it('keeps no backup and offers no put back when the branch was not online at the start', async () => {
+  it('goes with the lease when a rebase onto a moved base left the own diff as it was', async () => {
     const world = await settle({
       publishes: [LEDGER_FORCE],
+      configure: (made) => {
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'base000', OWN_BEFORE);
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'abc123', OWN_REBASED);
+      },
+    });
+
+    expect(await recordOf(world)).toMatchObject({
+      state: 'awaiting_confirm',
+      mode: 'force',
+      leaseSha: 'remote111',
+      differingFiles: null,
+      unseenCommits: null,
+    });
+    expect(digestOf(world)).not.toContain('differ from the start');
+  });
+
+  it('asks with the number of files that differ when the own diff changed', async () => {
+    const world = await settle({
+      publishes: [LEDGER_FORCE],
+      level: 5,
+      configure: (made) => {
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'base000', OWN_BEFORE);
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'abc123', OWN_CHANGED);
+      },
+    });
+
+    expect(world.state.ports.pushes).toEqual([]);
+    expect(await recordOf(world)).toMatchObject({
+      state: 'awaiting_confirm',
+      mode: 'force',
+      differingFiles: 1,
+    });
+    expect(digestOf(world)).toContain('1 file differs from the start');
+  });
+
+  it('turns a plain push of a rewritten branch into a lease push with a card', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) => made.state.ports.setAncestry(LEDGER_PATH, false),
+    });
+
+    expect(world.state.ports.pushes).toEqual([]);
+    expect(await recordOf(world)).toMatchObject({
+      mode: 'force',
+      state: 'awaiting_confirm',
+      leaseSha: 'remote111',
+    });
+    expect(world.state.ports.backups.length).toBeGreaterThan(0);
+  });
+
+  it('plans a plain push even when the Lead asked for force, if origin is an ancestor', async () => {
+    const world = await settle({
+      publishes: [LEDGER_FORCE],
+      level: 5,
+      configure: (made) => made.state.ports.setAncestry(LEDGER_PATH, true),
+    });
+
+    expect(await recordOf(world)).toMatchObject({ mode: 'push', state: 'pushed', leaseSha: null });
+    expect(world.state.ports.backups).toEqual([]);
+    expect(world.state.ports.pushes[0]).toMatchObject({ isForce: false });
+  });
+
+  it('does not list the files the base brought in as changes of the push', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      configure: (made) => {
+        made.state.ports.setAncestry(LEDGER_PATH, false);
+        made.state.ports.setHostChanges(LEDGER_PATH, ['pnpm-lock.yaml']);
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'base000', OWN_BEFORE);
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'abc123', OWN_REBASED);
+      },
+    });
+
+    expect(await recordOf(world)).toMatchObject({ mode: 'force', state: 'awaiting_confirm' });
+  });
+
+  it('still holds a rewrite whose own diff touches a lockfile', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      configure: (made) => {
+        made.state.ports.setAncestry(LEDGER_PATH, false);
+        made.state.ports.setOwnPatch(LEDGER_PATH, 'abc123', LOCKFILE_PATCH);
+      },
+    });
+
+    expect(await recordOf(world)).toMatchObject({ state: 'failed', isRetryable: false });
+    expect(world.state.ports.backups).toEqual([]);
+  });
+
+  it('refuses a push that would drop commits of another author and keeps no backup', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) => {
+        made.state.ports.setAncestry(LEDGER_PATH, false);
+        setRanges({ world: made, lost: [NADIA_FIX], unseen: [NADIA_FIX] });
+      },
+    });
+
+    expect(await recordOf(world)).toMatchObject({ state: 'failed', isRetryable: false });
+    expect((await recordOf(world)).message).toBe(
+      'this push would drop commits of another author from origin, so nothing was pushed',
+    );
+    expect(world.state.ports.backups).toEqual([]);
+    expect(world.state.ports.pushes).toEqual([]);
+  });
+
+  it('refuses when the agent squashed away a colleague commit that was in the start head', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) => {
+        made.state.ports.setAncestry(LEDGER_PATH, false);
+        setRanges({
+          world: made,
+          lost: [NADIA_FIX],
+          added: [{ sha: 'abc123', subject: 'Add the export and fix', author: AK }],
+          unseen: [],
+        });
+      },
+    });
+
+    expect(await recordOf(world)).toMatchObject({ state: 'failed', isRetryable: false });
+    expect(world.state.ports.backups).toEqual([]);
+  });
+
+  it('goes on when the colleague commit comes back in the new head with its own subject', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) => {
+        made.state.ports.setAncestry(LEDGER_PATH, false);
+        setRanges({
+          world: made,
+          lost: [NADIA_FIX],
+          added: [{ sha: 'new777', subject: NADIA_FIX.subject, author: NADIA_FIX.author }],
+          unseen: [NADIA_FIX],
+        });
+      },
+    });
+
+    expect(await recordOf(world)).toMatchObject({ state: 'awaiting_confirm', mode: 'force' });
+  });
+
+  it('asks and counts own commits on origin that this work never saw', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) => {
+        made.state.ports.setAncestry(LEDGER_PATH, false);
+        const laptop = {
+          sha: 'lap111',
+          subject: 'Draft from the laptop',
+          author: 'AK@harborline.test',
+        };
+        setRanges({ world: made, lost: [laptop], unseen: [laptop] });
+      },
+    });
+
+    expect(world.state.ports.pushes).toEqual([]);
+    expect(await recordOf(world)).toMatchObject({
+      state: 'awaiting_confirm',
+      mode: 'force',
+      unseenCommits: 1,
+    });
+    expect(digestOf(world)).toContain('1 commit on origin is not in this branch');
+  });
+
+  it('adds no ask for own commits of the start head that were squashed', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) => {
+        made.state.ports.setAncestry(LEDGER_PATH, false);
+        const wip = { sha: 'wip111', subject: 'wip', author: AK };
+        setRanges({ world: made, lost: [wip], unseen: [] });
+      },
+    });
+
+    expect(await recordOf(world)).toMatchObject({ unseenCommits: null });
+  });
+
+  it.each(['lost', 'added', 'unseen', 'tip'] as const)(
+    'asks and never goes free when the %s range cannot be read',
+    async (range) => {
+      const world = await settle({
+        publishes: [LEDGER_PUSH],
+        level: 5,
+        configure: (made) => {
+          made.state.ports.setAncestry(LEDGER_PATH, false);
+          setRanges({ world: made, lost: [], unseen: [] });
+          const bases = {
+            lost: ['abc123', 'remote111'],
+            added: ['remote111', 'abc123'],
+            unseen: ['base000', 'remote111'],
+            tip: ['abc123~1', 'abc123'],
+          } as const;
+          const [base, head] = bases[range];
+          made.state.ports.setCommitRange(LEDGER_PATH, base, head, new Error('unreadable'));
+        },
+      });
+
+      expect(await recordOf(world)).toMatchObject({ state: 'awaiting_confirm', mode: 'force' });
+      expect(world.state.ports.pushes).toEqual([]);
+    },
+  );
+
+  it('reads the start of origin for the branch the push will target', async () => {
+    const world = await settle({ publishes: [LEDGER_FORCE] });
+
+    expect(world.state.ports.remoteReads[0]).toMatchObject({ branch: 'ak/ledger-export' });
+  });
+
+  it('holds a push whose branch differs from the branch read at the start', async () => {
+    const world = await settle({
+      publishes: [LEDGER_FORCE],
+      level: 5,
+      configure: (made) =>
+        made.state.ports.setRemoteReads(LEDGER_PATH, [
+          { kind: 'sha', branch: 'ak/ledger-scratch', sha: 'remote111' },
+        ]),
+    });
+
+    expect(await recordOf(world)).toMatchObject({ state: 'failed', isRetryable: false });
+    expect((await recordOf(world)).message).toContain('ak/ledger-scratch');
+    expect(world.state.ports.pushes).toEqual([]);
+    expect(world.state.ports.backups).toEqual([]);
+  });
+
+  it('treats a branch not online at the start as a first push with no backup and no put back', async () => {
+    const world = await settle({
+      publishes: [LEDGER_FORCE],
+      level: 5,
       configure: (made) =>
         made.state.ports.setRemoteReads(LEDGER_PATH, [
           { kind: 'absent', branch: 'ak/ledger-export' },
         ]),
     });
-    await world.runtime.publish({ act: 'confirm', delegationIds: await idsOf(world) });
 
+    expect(await recordOf(world)).toMatchObject({
+      mode: 'push',
+      state: 'pushed',
+      leaseSha: null,
+      backupRef: null,
+    });
+    expect(world.state.ports.backups).toEqual([]);
+    expect(world.state.ports.pushes).toEqual([
+      expect.objectContaining({ sha: 'abc123', isForce: false, leaseSha: null }),
+    ]);
     const putBack = await world.runtime.publish({
       act: 'put_back',
       delegationIds: await idsOf(world),
     });
-
-    expect(world.state.ports.backups).toEqual([]);
-    expect(world.state.ports.pushes[0]).toMatchObject({ sha: 'abc123', leaseSha: null });
-    expect(await recordOf(world)).toMatchObject({ state: 'pushed', backupRef: null });
     expect(putBack.rows[0]?.state).toBe('refused');
   });
 
-  it('refuses a force push when the online copy was not read at the start', async () => {
+  it('plans a plain push when the online copy was not read at the start, so git refuses a rewrite', async () => {
     const world = await settle({
       publishes: [LEDGER_FORCE],
+      level: 5,
       configure: (made) => made.state.ports.setRemoteReads(LEDGER_PATH, [{ kind: 'unknown' }]),
     });
 
-    expect(await recordOf(world)).toMatchObject({ state: 'failed', isRetryable: false });
+    expect(await recordOf(world)).toMatchObject({ mode: 'push', state: 'pushed' });
     expect(world.state.ports.backups).toEqual([]);
+    expect(world.state.ports.pushes[0]).toMatchObject({ isForce: false, leaseSha: null });
   });
 
   it('refuses a force push when no backup could be kept', async () => {

@@ -26,6 +26,7 @@ import { selectGridTool } from '../../../store/slices/drawer/selectGridTool';
 import { selectDetailDrawer } from '../../../store/slices/drawer/selectDetailDrawer';
 import { selectDockDrawer } from '../../../store/slices/drawer/selectDockDrawer';
 import { ToastProvider } from '../../../shared/components/Toast';
+import { ObjectMenuContext } from '../../../features/actions/components/ObjectMenuProvider/objectMenuContext';
 import { installFakeResizeObserver } from '../../../test/fakeResizeObserver';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -253,7 +254,32 @@ describe('the session head', () => {
     );
   });
 
-  it('lists Pin, Link work, Copy, Archive and Delete in More session actions', () => {
+  it('opens the session menu on right click of the title row', () => {
+    go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'context' }) });
+    const open = vi.fn();
+    render(
+      <ToastProvider>
+        <ObjectMenuContext.Provider value={{ open }}>
+          <SessionHeadContext.Provider value={SessionHead}>
+            <SessionWorkspace session={FLOW_SESSION} />
+          </SessionHeadContext.Provider>
+        </ObjectMenuContext.Provider>
+      </ToastProvider>,
+    );
+
+    const title = document.querySelector('[data-session-head] h1, [data-session-head] h2');
+    if (title === null) {
+      throw new Error('the session head shows no title');
+    }
+    fireEvent.contextMenu(title);
+
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open.mock.calls[0]?.[0]).toMatchObject({
+      target: { kind: 'session', sessionId: FLOW_SESSION_ID },
+    });
+  });
+
+  it('lists Rename, Pin, Stop all, Archive and Delete in More session actions', () => {
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'context' }) });
     renderWorkspace();
 
@@ -264,9 +290,9 @@ describe('the session head', () => {
       .map((row) => row.textContent?.replace(/\s+/g, ' ').trim() ?? '');
     expect(rows).toHaveLength(5);
     for (const [index, word] of [
+      'Rename',
       'Pin session',
-      'Link work',
-      'Copy',
+      'Stop all running agents',
       'Archive',
       'Delete',
     ].entries()) {

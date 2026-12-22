@@ -1,4 +1,4 @@
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
 import type { SliceDeps } from '../../../slice-types';
 import type { TerminalPanelKey } from '../state';
@@ -7,7 +7,6 @@ import { gridAfterTerminalJoin } from './gridAfterTerminalJoin';
 
 type JoinParams = {
   readonly workspaceId: WorkspaceId;
-  readonly sessionId: SessionId | null;
   readonly shellId: TerminalTabId;
   readonly panelKey: TerminalPanelKey;
   readonly index: number;
@@ -18,7 +17,6 @@ type JoinParams = {
 export const joinTerminalShell = ({ set, get }: SliceDeps) => {
   return ({
     workspaceId,
-    sessionId,
     shellId,
     panelKey,
     index,
@@ -29,7 +27,6 @@ export const joinTerminalShell = ({ set, get }: SliceDeps) => {
       set,
       get,
       workspaceId,
-      sessionId,
       gridAfter: ({ grid }) => gridAfterTerminalJoin({ grid, shellId, panelKey, index, known }),
       message: 'Shell moved',
       failureTitle: "Couldn't move the shell",

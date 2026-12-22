@@ -1,5 +1,56 @@
 import type { SessionId } from '@goodboy/types';
 import type { PinsChange } from './changeSessionPins';
+import type { SessionPin } from './state';
+
+type PlaceParams = {
+  readonly sessionId: SessionId;
+  readonly beforeId: SessionId | null;
+  readonly now: number;
+};
+
+type SlotParams = {
+  readonly previous: SessionPin | undefined;
+  readonly following: SessionPin | undefined;
+  readonly own: number;
+};
+
+const slotAtOf = ({ previous, following, own }: SlotParams): number => {
+  const isAfterPrevious = previous === undefined || own > previous.at;
+  const isBeforeFollowing = following === undefined || own < following.at;
+  if (isAfterPrevious && isBeforeFollowing) {
+    return own;
+  }
+  if (previous === undefined) {
+    return (following?.at ?? own) - 1;
+  }
+  return previous.at + 1;
+};
+
+export const placePin =
+  ({ sessionId, beforeId, now }: PlaceParams): PinsChange =>
+  (pins) => {
+    const rest = pins.filter((pin) => pin.id !== sessionId);
+    const found = rest.findIndex((pin) => pin.id === beforeId);
+    const index = found === -1 ? rest.length : found;
+    const own = pins.find((pin) => pin.id === sessionId)?.at ?? now;
+    const moved: SessionPin = {
+      id: sessionId,
+      at: slotAtOf({ previous: rest[index - 1], following: rest[index], own }),
+    };
+    const next = [...rest.slice(0, index), moved, ...rest.slice(index)].reduce<
+      ReadonlyArray<SessionPin>
+    >((spaced, pin) => {
+      const previous = spaced.at(-1);
+      return [
+        ...spaced,
+        previous !== undefined && pin.at <= previous.at ? { ...pin, at: previous.at + 1 } : pin,
+      ];
+    }, []);
+    const isSame =
+      next.length === pins.length &&
+      next.every((pin, at) => pin.id === pins[at]?.id && pin.at === pins[at]?.at);
+    return isSame ? pins : next;
+  };
 
 type PinParams = {
   readonly sessionId: SessionId;

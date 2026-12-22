@@ -55,7 +55,8 @@ const raisedOf = ({ branch, head }: LineParams): ResultPublish => ({
   startedAt: null,
   tries: 0,
   reviewerReportId: null,
-  isContentChanging: false,
+  differingFiles: null,
+  unseenCommits: null,
 });
 
 type OnlineParams = {
@@ -97,6 +98,7 @@ const hostRefusalOf = async ({
     branch,
     sha: head,
     changes,
+    isRewrite: false,
   });
   return refusal === null ? null : `Not opened: ${refusal.message}`;
 };

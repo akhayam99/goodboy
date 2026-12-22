@@ -1,26 +1,32 @@
-import type { SessionId } from '@goodboy/types';
-import { saveSessionDockGrid } from '@goodboy/db';
+import { setWorkspaceValue } from '@goodboy/db';
+import type { WorkspaceId } from '@goodboy/types';
 import { tauriDatabase } from '../../../../shared/lib/db';
 import { commitAfterConfirm } from '../../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../../slice-types';
 import { dockGridWrites } from '../dockGridWrites';
+import { WINDOW_DOCK_KEY } from './WINDOW_DOCK_KEY';
 
 type RememberParams = {
-  readonly sessionId: SessionId;
+  readonly workspaceId: WorkspaceId;
   readonly stored: string;
-  readonly savedAt: number;
 };
 
 export const rememberDockGrid = ({ get }: Pick<SliceDeps, 'get'>) => {
-  return async ({ sessionId, stored, savedAt }: RememberParams): Promise<boolean> => {
+  return async ({ workspaceId, stored }: RememberParams): Promise<boolean> => {
     const result = await commitAfterConfirm({
       get,
-      failureTitle: "Couldn't save the panels of this session",
-      target: { sessionId },
+      failureTitle: "Couldn't save the panels of this window",
+      target: { workspaceId },
       step: () =>
         dockGridWrites.run({
-          key: sessionId,
-          task: () => saveSessionDockGrid({ db: tauriDatabase, sessionId, grid: stored, savedAt }),
+          key: workspaceId,
+          task: () =>
+            setWorkspaceValue({
+              db: tauriDatabase,
+              workspaceId,
+              key: WINDOW_DOCK_KEY,
+              value: stored,
+            }),
         }),
       commit: () => undefined,
     });

@@ -2,6 +2,7 @@ import { ShellRail, ShellRailItem, SidebarSection } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { OpenSessions } from '../../../features/workspace/components/OpenSessions';
 import { PinnedSessions } from '../../../features/workspace/components/PinnedSessions';
+import { PinDropGhost } from '../../../features/workspace/pinDrag/PinDropGhost';
 import { WorkspaceIdentityRow } from '../../../features/workspace/components/WorkspaceIdentityRow';
 import { useColumnPlace } from '../../hooks/useColumnPlace';
 import type { ShellArrangement } from '../../shellArrangement';
@@ -65,6 +66,7 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
             <>
               <PinnedSessions workspaceId={workspaceId} isInSession={isInSession} />
               <OpenSessions workspaceId={workspaceId} isInSession={isInSession} />
+              <PinDropGhost />
             </>
           )}
         </>

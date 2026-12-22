@@ -1,4 +1,4 @@
-import { PROVIDER_IDS } from '@goodboy/types';
+import { PROVIDER_IDS, type CatalogModel } from '@goodboy/types';
 import { MODEL_CATALOGS } from '../providers/catalogs';
 import { getProviderModelPrice } from '../providers/model-price';
 import { workflowModelProfile } from '../providers/workflowModelProfiles';
@@ -16,7 +16,11 @@ export const workflowModelCandidates = ({
 }: Params): ReadonlyArray<WorkflowModelCandidate> => {
   const candidates: Array<WorkflowModelCandidate> = [];
   for (const provider of PROVIDER_IDS) {
-    for (const model of MODEL_CATALOGS[provider]) {
+    const catalog: ReadonlyArray<CatalogModel> = MODEL_CATALOGS[provider];
+    for (const model of catalog) {
+      if (model.isRuntime === true) {
+        continue;
+      }
       const effort = defaultModelEffort({ provider, model: model.key });
       const status = workflowRoutingAvailability({
         pick: { provider, model: model.key, effort },

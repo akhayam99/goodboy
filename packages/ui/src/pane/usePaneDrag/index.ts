@@ -3,7 +3,7 @@ import { dockSuppressNextClick } from '../../dockSuppressNextClick';
 import { dragPointIsOutside } from '../../dragPointIsOutside';
 import { registerEscapeLayer } from '../../escape';
 import { onDragCancel } from '../../onDragCancel';
-import { SPLIT_DRAG_ATTRIBUTE } from '../../splitDragAttribute';
+import { splitDragMove } from '../../splitDragMove';
 import { dropLiveStore } from '../../dropRoom/dropLiveStore';
 import { dropMeasuredAtRest } from '../../dropRoom/dropRoomRest';
 import { paneDragStore } from '../paneDragStore';
@@ -21,6 +21,8 @@ export type PaneDragStartParams = {
   readonly id: string;
   readonly title: string;
   readonly isShowingAll?: boolean;
+  readonly isYielded?: (params: PointParams) => boolean;
+  readonly onFinish?: () => void;
 };
 
 export type PaneDragLiftParams = {
@@ -48,6 +50,8 @@ type Press = PointParams & {
   readonly set: PaneMarkSet;
   readonly isAll: boolean;
   readonly isKeyboard: boolean;
+  readonly isYielded: ((params: PointParams) => boolean) | null;
+  readonly onFinish: (() => void) | null;
 };
 
 type ShowParams = PointParams & {
@@ -55,7 +59,6 @@ type ShowParams = PointParams & {
 };
 
 const DRAG_THRESHOLD_PX = 4;
-const DRAG_AXIS = 'move';
 
 type SettleParams = {
   readonly isDone: boolean;
@@ -112,7 +115,7 @@ export const usePaneDrag = (): PaneDrag => {
       frameRef.current = null;
     }
     if (pressRef.current?.isActive === true) {
-      document.body.removeAttribute(SPLIT_DRAG_ATTRIBUTE);
+      splitDragMove.end();
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
     }
@@ -127,6 +130,7 @@ export const usePaneDrag = (): PaneDrag => {
 
   const finish = useCallback(() => {
     const wasKeyboard = pressRef.current?.isKeyboard === true;
+    const onFinish = pressRef.current?.onFinish ?? null;
     release();
     pressRef.current = null;
     keyZoneRef.current = null;
@@ -135,11 +139,16 @@ export const usePaneDrag = (): PaneDrag => {
       dropLiveStore.say({ text: 'Move cancelled.', ms: CANCEL_NOTE_MS });
     }
     restoreFocus();
+    onFinish?.();
   }, [release, restoreFocus]);
 
   useEffect(() => finish, [finish]);
 
   const show = useCallback(({ press, x, y }: ShowParams) => {
+    if (press.isYielded?.({ x, y }) === true) {
+      paneDragStore.set({ view: null });
+      return;
+    }
     paneDragStore.set({
       view: paneDragViewOf({
         id: press.id,
@@ -237,7 +246,7 @@ export const usePaneDrag = (): PaneDrag => {
   );
 
   const start = useCallback(
-    ({ event, id, title, isShowingAll = false }: PaneDragStartParams) => {
+    ({ event, id, title, isShowingAll = false, isYielded, onFinish }: PaneDragStartParams) => {
       if (event.button !== 0 || pressRef.current !== null) {
         return;
       }
@@ -253,6 +262,8 @@ export const usePaneDrag = (): PaneDrag => {
         set: { marks: [], seams: [] },
         isAll: isShowingAll,
         isKeyboard: false,
+        isYielded: isYielded ?? null,
+        onFinish: onFinish ?? null,
       };
       const controller = new AbortController();
       controllerRef.current = controller;
@@ -295,7 +306,7 @@ export const usePaneDrag = (): PaneDrag => {
                     }),
             };
             pressRef.current = active;
-            document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
+            splitDragMove.begin();
             document.body.style.cursor = 'grabbing';
             document.body.style.userSelect = 'none';
             escapeRef.current = registerEscapeLayer(finish);
@@ -317,7 +328,10 @@ export const usePaneDrag = (): PaneDrag => {
             finish();
             return;
           }
-          if (dragPointIsOutside({ x: up.clientX, y: up.clientY })) {
+          if (
+            dragPointIsOutside({ x: up.clientX, y: up.clientY }) ||
+            press.isYielded?.({ x: up.clientX, y: up.clientY }) === true
+          ) {
             finish();
             return;
           }
@@ -371,6 +385,8 @@ export const usePaneDrag = (): PaneDrag => {
         set,
         isAll: true,
         isKeyboard: true,
+        isYielded: null,
+        onFinish: null,
       };
       pressRef.current = press;
       pointRef.current = point;
@@ -378,7 +394,7 @@ export const usePaneDrag = (): PaneDrag => {
       restoreRef.current = element;
       const controller = new AbortController();
       controllerRef.current = controller;
-      document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
+      splitDragMove.begin();
       escapeRef.current = registerEscapeLayer(finish);
       window.addEventListener('resize', scheduleRefreeze, { signal: controller.signal });
       const unsubscribe = target.subscribe?.({ listener: scheduleRefreeze });

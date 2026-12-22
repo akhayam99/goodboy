@@ -4,6 +4,9 @@ export { SPINE_STATES, type SpineState } from './components/RunSpine/spineState'
 export {
   SPINE_LANE_TONES,
   type SpineLaneTone,
+  type SpineMenu,
+  type SpineMenuWrap,
+  type SpineMenuWrapParams,
   type SpineRowData,
 } from './components/RunSpine/spineTypes';
 export { ActivitySpine } from './components/RunSpine/ActivitySpine';

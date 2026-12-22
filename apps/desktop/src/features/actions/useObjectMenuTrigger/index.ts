@@ -1,5 +1,6 @@
 import { useCallback, useContext, type KeyboardEvent, type MouseEvent } from 'react';
-import { keepsNativeMenu } from '../../../app/hooks/useNativeMenuPolicy/keepsNativeMenu';
+import { isMenuKey } from '../../../shared/keyboard/isMenuKey';
+import { keepsNativeMenu } from '../../../shared/utils/keepsNativeMenu';
 import { ObjectMenuContext } from '../components/ObjectMenuProvider/objectMenuContext';
 import type { ActionViewing, ObjectMenuTrigger, ObjectTarget } from '../types';
 
@@ -11,9 +12,6 @@ type Params = {
 };
 
 const KEYBOARD_INSET = 8;
-
-const isMenuKey = (event: { readonly key: string; readonly shiftKey: boolean }): boolean =>
-  (event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu';
 
 export const useObjectMenuTrigger = ({
   target,
@@ -61,7 +59,7 @@ export const useObjectMenuTrigger = ({
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
-      if (event.defaultPrevented || !isMenuKey(event)) {
+      if (event.defaultPrevented || !isMenuKey({ event })) {
         return;
       }
       const rect = event.currentTarget.getBoundingClientRect();

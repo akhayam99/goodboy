@@ -1,4 +1,5 @@
-import type { CommitRangeParams, RangeCommit } from '../../../features/worktree/worktree';
+import type { CommitRangeParams } from '../../../features/worktree/worktree';
+import type { RangeCommit } from '../../../features/worktree/rangeCommit';
 import type { AppStore } from '../../store';
 import type { BranchFactsReaders } from './branchFacts/readBranchFactsOf';
 import { readMountRequest } from './branchFacts/readMountRequest';

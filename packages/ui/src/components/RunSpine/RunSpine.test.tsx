@@ -364,4 +364,28 @@ describe('RunSpine', () => {
     fireEvent.keyDown(headOf({ id: '2.1' }), { key: 'End' });
     expect(document.activeElement).toBe(headOf({ id: '1' }));
   });
+
+  it('wraps each head in the menu the caller provides', () => {
+    const opened: Array<string> = [];
+    render(
+      <RunSpine
+        label="Agents"
+        rows={[rowOf({ id: 'a' }), rowOf({ id: 'b' })]}
+        openId={null}
+        onOpenChange={() => undefined}
+        withMenu={({ id, children }) =>
+          children({
+            onContextMenu: () => opened.push(id),
+            onKeyDown: () => undefined,
+          })
+        }
+      />,
+    );
+    const second = document.querySelectorAll('[data-spine-head]')[1];
+    if (second === undefined) {
+      throw new Error('the spine shows fewer than two heads');
+    }
+    fireEvent.contextMenu(second);
+    expect(opened).toEqual(['b']);
+  });
 });

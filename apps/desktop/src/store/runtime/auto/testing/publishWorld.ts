@@ -48,6 +48,13 @@ export type SettleParams = {
   readonly level?: AutoLevel;
 };
 
+type ForceSpecParams = {
+  readonly publish: PublishSpec;
+};
+
+const isForceSpec = ({ publish }: ForceSpecParams): boolean =>
+  publish === 'force' || (typeof publish !== 'string' && publish['mode'] === 'force');
+
 export const settle = async ({
   publishes,
   checks = [],
@@ -66,6 +73,10 @@ export const settle = async ({
   world.state.ports.setChecks(checks);
   world.state.ports.setSnapshots(LEDGER_PATH, [START, END]);
   world.state.ports.setSnapshots(NOTIFY_PATH, [START, END]);
+  if (publishes.some((one) => isForceSpec({ publish: one.publish }))) {
+    world.state.ports.setAncestry(LEDGER_PATH, false);
+    world.state.ports.setAncestry(NOTIFY_PATH, false);
+  }
   configure?.(world);
   const outcome = await autoDelegates({
     world,

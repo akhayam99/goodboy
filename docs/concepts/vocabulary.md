@@ -174,7 +174,8 @@ The retired labels fail the retired names guard.
   hands no work over.
 - One obvious Lead is one click. **Send to Lead…** opens a short choice only
   when several Leads fit and none holds the item; with none it is **Start new
-  Lead**, with the item attached and no form.
+  Lead**, with the item attached and no form. A stopped rebase follows the same
+  rule.
 - **Stop step** stays: **Continue** resumes it, so it is not a **Skip step**.
   **Keep working** on a skipped step sends a new turn and does not resume the
   cut one.

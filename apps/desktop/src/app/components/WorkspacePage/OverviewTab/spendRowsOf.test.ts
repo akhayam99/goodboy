@@ -79,11 +79,13 @@ describe('spendRowsOf', () => {
       sinceMs: null,
     });
     expect(rows.map((row) => row.role)).toEqual([
-      'Used in this order',
+      'Second',
       'Default for new work',
-      'Used when no On provider can work',
+      'Takes over when none of your On providers can run the work',
     ]);
-    expect(rows[1]?.role).toBe(policyRowStatus({ row: modelRows[0]!, nowMs: NOW }).text);
+    expect(rows[1]?.role).toBe(
+      policyRowStatus({ row: modelRows[0]!, rows: modelRows, nowMs: NOW }).text,
+    );
   });
 
   it('does not call an Off default the default for new work', () => {

@@ -7,6 +7,19 @@ case "$1" in
   --help)
     printf "Options:\n  --deny-tool [<tools>...]\n  --allow-all-tools\n  --mode <mode>\n"
     ;;
+  help)
+    case "$fake_mode" in
+      slow)
+        fake_hang
+        ;;
+      empty-models)
+        printf '  `logLevel`: log level for CLI.\n'
+        ;;
+      *)
+        printf '  `logLevel`: log level for CLI.\n\n  `model`: AI model to use.\n    - "harborline-sol"\n    - "northwind-luna"\n    - "harborline-sol"\n\n  `contextTier`: tier.\n    - "default"\n'
+        ;;
+    esac
+    ;;
   -p)
     fake_turn copilot.jsonl "$@"
     ;;

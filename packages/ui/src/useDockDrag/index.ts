@@ -26,7 +26,7 @@ import { dragHoldsTarget } from '../dragHoldsTarget';
 import { dragPointIsOutside } from '../dragPointIsOutside';
 import { onDragCancel } from '../onDragCancel';
 import { registerEscapeLayer } from '../escape';
-import { SPLIT_DRAG_ATTRIBUTE } from '../splitDragAttribute';
+import { splitDragMove } from '../splitDragMove';
 import { useDockDragKeys, type DockDragKeys } from '../useDockDragKeys';
 import type { DockStageSource } from '../dockStageSpot';
 
@@ -122,8 +122,6 @@ const DRAG_THRESHOLD_PX = 4;
 
 const HOVER_INTENT_MS = 80;
 
-const DRAG_AXIS = 'move';
-
 const NOTE_MS = 4000;
 
 export const useDockDrag = ({
@@ -200,7 +198,7 @@ export const useDockDrag = ({
       cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
     }
-    document.body.removeAttribute(SPLIT_DRAG_ATTRIBUTE);
+    splitDragMove.end();
     document.body.style.cursor = '';
     document.body.style.userSelect = '';
     if (restoreRef.current?.isConnected === true) {
@@ -400,7 +398,7 @@ export const useDockDrag = ({
         },
         { signal: resizeRef.current.signal },
       );
-      document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
+      splitDragMove.begin();
       document.body.style.cursor = 'grabbing';
       document.body.style.userSelect = 'none';
       escapeRef.current = registerEscapeLayer(() => {

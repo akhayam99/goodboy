@@ -17,6 +17,7 @@ import { autoTreeOfAgent } from '../../../../auto/autoTreeOfAgent';
 import { tabForFactOf } from '../../../../branch/tabForFactOf';
 import { useAutoTreeActions } from '../../../../auto/chat/useAutoTreeActions';
 import { autoUnavailableReason } from '../../../../auto/autoUnavailableReason';
+import { rebaseVerbLabelOf } from '../../../../work/sendToLead/rebaseVerbLabelOf';
 import type { RebaseStopRow } from '../../../../history/rebaseStopRowOf';
 import { useRebaseStopRows } from '../../../../history/useRebaseStopRows';
 import { selectWritableMounts } from '../../../../../store/slices/project-mounts/selectors';
@@ -213,6 +214,7 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
   const stopRowFor = useRebaseStopRows({ sessionId });
   const batch = useAppStore((s) => s.rebaseAllRuns[sessionId]);
   const autoBlockedReason = useAppStore((s) => autoUnavailableReason({ state: s }));
+  const leadLabel = useAppStore((s) => rebaseVerbLabelOf({ leads: s.workLeads, sessionId }));
   const [failures, setFailures] = useState<ReadonlyMap<string, string>>(new Map());
   const [droppedIds, setDroppedIds] = useState<ReadonlySet<string>>(new Set());
   const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());
@@ -341,7 +343,7 @@ export const useActionCardActions = ({ session }: Params): ActionCardActions => 
     switch (row.verb) {
       case 'resolve-auto':
         return {
-          label: NAMES.startNewLead,
+          label: leadLabel,
           isDisabled: autoBlockedReason !== null,
           run: runIt({ task: verbs.resolveWithAuto }),
         };

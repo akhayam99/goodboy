@@ -17,13 +17,13 @@ export const moveShellPanel = ({
     return Promise.resolve(false);
   }
   const state = useAppStore.getState();
-  const sessionId = state.currentSessionId;
-  return state.moveDockPanel({ sessionId, kind, target, unit }).then((isMoved) => {
+  const workspaceId = state.currentWorkspaceId;
+  return state.moveDockPanel({ workspaceId, kind, target, unit }).then((isMoved) => {
     if (isMoved && isKeyboard) {
       requestAnimationFrame(() =>
         focusPanelHead({
           key,
-          isCurrent: () => useAppStore.getState().currentSessionId === sessionId,
+          isCurrent: () => useAppStore.getState().currentWorkspaceId === workspaceId,
         }),
       );
     }

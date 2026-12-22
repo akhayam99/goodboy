@@ -4,13 +4,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { IsoDateTime, Project, ProjectId, WorkspaceId } from '@goodboy/types';
 
+const { describeProject } = vi.hoisted(() => ({ describeProject: vi.fn(async () => undefined) }));
+
 vi.mock('../../../store', () => ({
   useAppStore: <T,>(selector: (s: Record<string, unknown>) => T) =>
     selector({
       settings: {},
       reportError: vi.fn(async () => undefined),
       setProjectStarred: vi.fn(async () => undefined),
-      describeProject: vi.fn(async () => undefined),
+      updateProjectBaseBranch: vi.fn(async () => undefined),
+      describeProject,
     }),
   useWorkspaceHasUnread: () => false,
 }));
@@ -48,23 +51,32 @@ const project = ({
   id,
   name,
   starred = false,
+  description = null,
 }: {
   readonly id: string;
   readonly name: string;
   readonly starred?: boolean;
+  readonly description?: string | null;
 }): Project => ({
   id: id as ProjectId,
   workspaceId: WORKSPACE_ID,
   name,
   rootPath: `/repos/${id}`,
   kind: 'folder',
+  description,
   overrides,
   createdAt: NOW,
   updatedAt: NOW,
   ...(starred ? { starredAt: NOW } : {}),
 });
 
-afterEach(cleanup);
+const LONG_DESCRIPTION =
+  'Merchant notices and payout delay emails, with the full templates, the send windows and the retry rules for every region';
+
+afterEach(() => {
+  cleanup();
+  describeProject.mockClear();
+});
 
 describe('ProjectGroups', () => {
   it('freezes grouping while the pointer is inside, then regroups once it leaves', () => {
@@ -243,5 +255,80 @@ describe('ProjectGroups', () => {
 
     expect(screen.getAllByRole('img', { name: 'Folder' })).toHaveLength(9);
     expect(screen.queryByRole('button', { name: /show \d+ more/i })).toBeNull();
+  });
+
+  it('says No description quietly and never hides it until hover', () => {
+    render(
+      <ProjectGroups
+        workspaceId={WORKSPACE_ID}
+        projects={[project({ id: 'p-a', name: 'notify-relay' })]}
+        busy={false}
+        query=""
+        onUnlink={vi.fn(async () => undefined)}
+      />,
+    );
+
+    screen.getByText('No description');
+    expect(screen.queryByText('Add a description')).toBeNull();
+  });
+
+  it('prints a long description whole', () => {
+    render(
+      <ProjectGroups
+        workspaceId={WORKSPACE_ID}
+        projects={[
+          project({ id: 'p-a', name: 'acme-merchant-notices', description: LONG_DESCRIPTION }),
+        ]}
+        busy={false}
+        query=""
+        onUnlink={vi.fn(async () => undefined)}
+      />,
+    );
+
+    expect(screen.getByText(LONG_DESCRIPTION).hasAttribute('data-truncated-text')).toBe(true);
+  });
+
+  it('edits in a field that holds the whole text, restores on Escape and saves on Enter', () => {
+    render(
+      <ProjectGroups
+        workspaceId={WORKSPACE_ID}
+        projects={[
+          project({ id: 'p-a', name: 'acme-merchant-notices', description: LONG_DESCRIPTION }),
+        ]}
+        busy={false}
+        query=""
+        onUnlink={vi.fn(async () => undefined)}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit acme-merchant-notices' }));
+
+    const field = screen.getByRole('textbox', { name: 'Description of acme-merchant-notices' });
+    expect(field.tagName).toBe('TEXTAREA');
+    expect((field as HTMLTextAreaElement).value).toBe(LONG_DESCRIPTION);
+    fireEvent.change(field, { target: { value: 'Sends notices' } });
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect((field as HTMLTextAreaElement).value).toBe(LONG_DESCRIPTION);
+    fireEvent.change(field, { target: { value: 'Sends notices' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+
+    expect(describeProject).toHaveBeenCalledWith({
+      projectId: 'p-a',
+      description: 'Sends notices',
+    });
+  });
+
+  it('keeps the placeholder of an empty description field', () => {
+    render(
+      <ProjectGroups
+        workspaceId={WORKSPACE_ID}
+        projects={[project({ id: 'p-a', name: 'notify-relay' })]}
+        busy={false}
+        query=""
+        onUnlink={vi.fn(async () => undefined)}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit notify-relay' }));
+
+    screen.getByPlaceholderText('Add a one-line description');
   });
 });

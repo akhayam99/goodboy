@@ -1,5 +1,6 @@
 import { useEffect, type RefObject } from 'react';
-import { paneDropRegistry } from '@goodboy/ui';
+import { paneDropRegistry, paneMinWidthOf } from '@goodboy/ui';
+import { dockFrameProbe, shellFrameOf } from '@goodboy/ui/dock-frame';
 import { useAppStore } from '../../../store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { stageFitHintsOf } from '../../../store/slices/shellStage/stageFitHintsOf';
@@ -65,6 +66,22 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
                   origin: { x: box.x, y: box.y },
                   width: box.width,
                   height: box.height,
+                  pageWidthOf: ({ tree, width, height }) => {
+                    const answer = dockFrameProbe.frameOf({
+                      pageMinWidth: paneMinWidthOf({ tree }),
+                    });
+                    return answer === null
+                      ? width
+                      : (shellFrameOf({
+                          grid: answer.grid,
+                          boxes: answer.next.boxes,
+                          page: {
+                            rect: { x: 0, y: 0, width, height },
+                            now: answer.now,
+                            next: answer.next,
+                          },
+                        }).page?.width ?? width);
+                  },
                 });
           },
           element: ({ id }) =>

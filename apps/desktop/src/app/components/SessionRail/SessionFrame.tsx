@@ -29,7 +29,9 @@ export const SessionFrame = ({ session, children, isToolsShown = true }: Props) 
               placement="editHost"
             />
           </div>
-          <div className="relative h-full min-w-0 flex-1">{children}</div>
+          <div data-pane-body="" className="relative h-full min-w-0 flex-1">
+            {children}
+          </div>
           {isRailInShell || !isToolsShown ? null : (
             <ToolbarPortal>
               <SessionTools key={`tools-${session.id}`} sessionId={session.id} />

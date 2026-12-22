@@ -179,7 +179,10 @@ that has one).
 
 A marked action runs only when the job's row holds it (`canJobEmitMarker`, read
 by `scribeHostActionsOf`): a retarget, close, delete, rename or drop written by a
-scribe, or a comment written by git, is not run.
+scribe, or a comment written by git, is not run. A drop never deletes a branch that
+holds commits on no remote: it keeps it and names it in the result line. Rename and drop
+carry no level gate, as retarget and close carry none at run time; only a remote branch
+delete asks.
 
 ## Git
 
@@ -191,8 +194,8 @@ and it runs checks. A command its grants miss is a bug in the grants, never a
 reason to hand the task to another job: a child that returns with `needs="shell"`
 and a denied call recorded for its turn gets `command_denied`, with a hint that
 does not reroute the task. It does not
-push: `"publish":{"mode":"force"}` on its child goes through the publish path,
-with the backup and the confirmation of a force push
+push: `"publish":"push"` on its child goes through the publish path,
+with the backup and the confirmation when origin must be rewritten
 ([pushing.md](pushing.md#a-force-push)), and a raw `git push` stays denied.
 `rewriter` is an alias: a task named for it starts as git.
 

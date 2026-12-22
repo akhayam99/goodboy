@@ -571,7 +571,6 @@ describe('closing the work of one child', () => {
     expect(text).toContain('src/sneaky.ts (unattributed)');
     expect(text).toContain('outside its job: src/sneaky.ts (code)');
     expect(text).not.toContain('role_read_only_violation');
-    expect(world.state.ports.setAsides).toEqual([]);
     const delegation = await delegationOf(world);
     expect(delegation.outcome).toBe('completed');
     expect(delegation.result).toMatchObject({
@@ -612,7 +611,6 @@ describe('closing the work of one child', () => {
     it('completes, leaves the code in the folder, restores nothing and files a handover', async () => {
       const world = await endDocs({ committed: ['docs/export.md', 'src/a.ts'] });
 
-      expect(world.state.ports.setAsides).toEqual([]);
       const delegation = await delegationOf(world);
       expect(delegation.outcome).toBe('completed');
       expect(delegation.result).toMatchObject({
@@ -639,7 +637,6 @@ describe('closing the work of one child', () => {
     it('does nothing when a docs job changes only documentation', async () => {
       const world = await endDocs({ committed: ['docs/export.md'] });
 
-      expect(world.state.ports.setAsides).toEqual([]);
       expect((await delegationOf(world)).result).not.toHaveProperty('verified.setAside');
     });
   });

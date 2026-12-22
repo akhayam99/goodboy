@@ -9,9 +9,10 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 vi.mock('@goodboy/db', async () => (await import('../../storyHarness')).dbModuleMock());
 
-import { catalogModelForId } from '@goodboy/core/providers';
+import { catalogModelForId, MODEL_CATALOGS } from '@goodboy/core/providers';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProviderDisplayInfo } from '../../../features/providers/providers';
+import { applyLiveModels } from './applyLiveModels';
 import {
   importStore,
   resetStoryStore,
@@ -242,5 +243,132 @@ describe('the models a Cursor account lists', () => {
     await store.getState().testProviderConnection({ providerId: 'cursor' });
 
     expect(store.getState().unavailableModels).toEqual([]);
+  });
+});
+
+const runtimeKeys = (providerId: 'cursor' | 'opencode'): ReadonlyArray<string> =>
+  MODEL_CATALOGS[providerId].filter((model) => model.isRuntime === true).map((model) => model.key);
+
+const opencode: ProviderDisplayInfo = {
+  ...cursor,
+  id: 'opencode',
+  label: 'opencode',
+  binary: 'opencode',
+};
+
+const copilot: ProviderDisplayInfo = {
+  ...cursor,
+  id: 'copilot',
+  label: 'Copilot',
+  binary: 'copilot',
+};
+
+describe('the ids a CLI lists that the catalog does not know', () => {
+  beforeEach(() => {
+    applyLiveModels({ entries: [] });
+    store.setState({
+      providers: [cursor, opencode, copilot],
+      unavailableModels: [],
+      listedModels: [],
+    });
+  });
+
+  it('keeps an unknown Cursor slug for the account and makes it a selectable row', async () => {
+    stubStoryInvoke({
+      provider_test_connection: answered({
+        models: ['auto', 'claude-sonnet-5-5-high', 'harborline-fast'],
+      }),
+    });
+
+    await store.getState().testProviderConnection({ providerId: 'cursor' });
+
+    expect(store.getState().listedModels).toMatchObject([
+      { providerId: 'cursor', accountId: ACCOUNT, ids: ['harborline-fast'] },
+    ]);
+    expect(runtimeKeys('cursor')).toEqual(['harborline-fast']);
+    expect(unlistedKeys()).not.toContain('harborline-fast');
+  });
+
+  it('builds opencode rows for free ids only and counts the other unknown id once', async () => {
+    stubStoryInvoke({
+      provider_test_connection: answered({
+        models: ['opencode/big-pickle', 'opencode/acme-flash-free', 'opencode/northwind-pro'],
+      }),
+    });
+
+    await store.getState().testProviderConnection({ providerId: 'opencode' });
+
+    expect(store.getState().listedModels[0]?.ids).toEqual([
+      'opencode/acme-flash-free',
+      'opencode/northwind-pro',
+    ]);
+    expect(runtimeKeys('opencode')).toEqual(['acme-flash-free']);
+  });
+
+  it('keeps an unknown Copilot id for the line, builds no row and marks no model unavailable', async () => {
+    stubStoryInvoke({
+      provider_test_connection: answered({ models: ['auto', 'northwind-luna-9'] }),
+    });
+
+    await store.getState().testProviderConnection({ providerId: 'copilot' });
+
+    expect(store.getState().listedModels).toMatchObject([
+      { providerId: 'copilot', ids: ['northwind-luna-9'] },
+    ]);
+    expect(store.getState().unavailableModels).toEqual([]);
+    expect(runtimeKeys('cursor')).toEqual([]);
+  });
+
+  it('removes the row once the next list stops naming it', async () => {
+    stubStoryInvoke({
+      provider_test_connection: answered({ models: ['auto', 'harborline-fast'] }),
+    });
+    await store.getState().testProviderConnection({ providerId: 'cursor' });
+    stubStoryInvoke({
+      provider_test_connection: answered({ models: ['auto', 'claude-sonnet-5-5-high'] }),
+    });
+
+    await store.getState().testProviderConnection({ providerId: 'cursor' });
+
+    expect(store.getState().listedModels).toEqual([]);
+    expect(runtimeKeys('cursor')).toEqual([]);
+  });
+
+  it.each([
+    ['an empty list', []],
+    ['a list with no model Goodboy knows', ['northwind-model']],
+  ])('keeps nothing on %s', async (_label, models) => {
+    stubStoryInvoke({ provider_test_connection: answered({ models }) });
+
+    await store.getState().testProviderConnection({ providerId: 'cursor' });
+
+    expect(store.getState().listedModels).toEqual([]);
+    expect(runtimeKeys('cursor')).toEqual([]);
+  });
+
+  it('drops a list that arrives after the account changed', async () => {
+    stubStoryInvoke({
+      provider_test_connection: () => {
+        store.setState({ providers: [{ ...cursor, identity: 'ops@acme.test' }] });
+        return answered({ models: ['auto', 'harborline-fast'] });
+      },
+    });
+
+    await store.getState().testProviderConnection({ providerId: 'cursor' });
+
+    expect(store.getState().listedModels).toEqual([]);
+    expect(runtimeKeys('cursor')).toEqual([]);
+  });
+
+  it('forgets the ids and their rows on request', async () => {
+    stubStoryInvoke({
+      provider_test_connection: answered({ models: ['auto', 'harborline-fast'] }),
+    });
+    await store.getState().testProviderConnection({ providerId: 'cursor' });
+
+    await store.getState().forgetListedModels({ providerId: 'cursor' });
+
+    expect(store.getState().listedModels).toEqual([]);
+    expect(runtimeKeys('cursor')).toEqual([]);
   });
 });

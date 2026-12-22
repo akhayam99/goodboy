@@ -8,6 +8,12 @@ import {
 } from '@goodboy/ui';
 import { stageEdgeTreeOf } from './stageEdgeTreeOf';
 
+type PageWidthParams = {
+  readonly tree: PaneNode;
+  readonly width: number;
+  readonly height: number;
+};
+
 type Params = {
   readonly tree: PaneNode | null;
   readonly anchorId: string | null;
@@ -16,6 +22,7 @@ type Params = {
   readonly origin: { readonly x: number; readonly y: number };
   readonly width: number;
   readonly height: number;
+  readonly pageWidthOf?: (params: PageWidthParams) => number;
 };
 
 export const stageLandingOf = ({
@@ -26,6 +33,7 @@ export const stageLandingOf = ({
   origin,
   width,
   height,
+  pageWidthOf,
 }: Params): ReturnType<PaneDropTarget['landing']> => {
   if (anchorId === null) {
     return null;
@@ -40,7 +48,8 @@ export const stageLandingOf = ({
   if (next === null) {
     return null;
   }
-  return paneRectsOf({ tree: next, width, height }).map(({ id, ...rect }) => ({
+  const nextWidth = pageWidthOf === undefined ? width : pageWidthOf({ tree: next, width, height });
+  return paneRectsOf({ tree: next, width: nextWidth, height }).map(({ id, ...rect }) => ({
     id,
     rect: { ...rect, x: rect.x + origin.x, y: rect.y + origin.y },
   }));

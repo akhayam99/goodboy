@@ -74,7 +74,6 @@
     "workspace -> updater": 1
   },
   "shellImportsByFile": {
-    "features/actions/components/ObjectMenuProvider/index.tsx": 1,
-    "features/actions/useObjectMenuTrigger/index.ts": 1
+    "features/actions/components/ObjectMenuProvider/index.tsx": 1
   }
 }

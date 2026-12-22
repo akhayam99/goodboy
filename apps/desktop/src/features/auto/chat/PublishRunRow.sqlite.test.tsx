@@ -64,6 +64,7 @@ beforeEach(async () => {
   world = await makeRuntimeWorld({ database: await openStorySqlite() });
   await userSays({ world, id: 'outbox-user-1', text: 'tidy the history and push it' });
   world.state.ports.setSnapshots(LEDGER_PATH, [START, END]);
+  world.state.ports.setAncestry(LEDGER_PATH, false);
   await autoDelegates({
     world,
     spec: {

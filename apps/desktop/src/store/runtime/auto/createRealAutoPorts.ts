@@ -41,7 +41,6 @@ import type {
   StartChildTurnParams,
 } from './ports';
 import { listAutoChecks } from './listAutoChecks';
-import { setAsidePathsOf } from './finish/setAsidePathsOf';
 import { applyLeadEditPortOf } from './edit/applyLeadEditPortOf';
 import { attachAutoMount } from './mount/attachAutoMount';
 import { mountAutoProject } from './mount/mountAutoProject';
@@ -65,6 +64,7 @@ import { restoreAutoBackup } from './restoreAutoBackup';
 import { diskBranchOf } from './mount/diskBranchOf';
 import { baseBranchReaderOf, type DefaultBranchReader } from './launchGuard/baseBranchReaderOf';
 import { readHostChanges, type HostChangeReaders } from './launchGuard/readHostChanges';
+import { readOwnPatch } from './launchGuard/readOwnPatch';
 import { readReviewPatch } from './launchGuard/readReviewPatch';
 import { readRemoteHead, type BranchOfParams, type RemoteHeadReaders } from './readRemoteHead';
 import { makeStartAutoTurn } from './startAutoTurn';
@@ -348,7 +348,6 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     readCommittedFiles: async (params) =>
       pathsOfPatch({ patch: await deps.worktreeDiffRange(params) }),
     readCommittedPatch: deps.worktreeDiffRange,
-    setAsidePaths: setAsidePathsOf,
     readHostChanges: readHostChanges({
       readers: {
         baseBranchOf,
@@ -356,6 +355,12 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         diffRange: deps.worktreeDiffRange,
         diffFromMergeBase: deps.worktreeDiffFromMergeBase,
       },
+    }),
+    isAncestor: async ({ worktreePath, sha, head }) =>
+      (await deps.worktreeCommitRange({ worktreePath, base: head, head: sha })).length === 0,
+    readCommitRange: deps.worktreeCommitRange,
+    readOwnPatch: readOwnPatch({
+      readers: { baseBranchOf, diffFromMergeBase: deps.worktreeDiffFromMergeBase },
     }),
     readReviewPatch: readReviewPatch({
       readers: { baseBranchOf, diffFromMergeBase: deps.worktreeDiffFromMergeBase },

@@ -26,6 +26,7 @@ export type BaseModel = {
   readonly presentation: ModelPresentation;
   readonly minCliVersion?: string;
   readonly legacy?: true;
+  readonly isRuntime?: true;
   readonly defaultTurn?: true;
 };
 

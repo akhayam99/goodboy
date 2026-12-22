@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { leadEvalStatusOf } from '@goodboy/core/auto/lead-eval';
 import type { AutoDelegation } from '@goodboy/db';
-import type { Agent } from '@goodboy/types';
+import { brandId, type Agent, type SessionId } from '@goodboy/types';
 import { aView } from '../testing/autoViewFixtures';
 import { aStep } from '../testing/traceFixtures';
 import { agentCardOf } from './agentCardOf';
@@ -67,7 +67,15 @@ describe('screen-scan: no worktree id, home path, uuid or reason code on screen'
       const sent = sentOf({ text });
       const [work] = sentWorkOf({ view: aView({ delegations: [sent] }), agents });
       const { container, unmount } = render(
-        work === undefined ? <span /> : <SentWorkLine work={work} onOpen={() => undefined} />,
+        work === undefined ? (
+          <span />
+        ) : (
+          <SentWorkLine
+            sessionId={brandId<SessionId>({ value: 'session-1' })}
+            work={work}
+            onOpen={() => undefined}
+          />
+        ),
       );
       const delegation = settledOf({ text });
       const card = delegationCardOf({

@@ -1,3 +1,4 @@
+import type { RangeCommit } from '../../../features/worktree/rangeCommit';
 import type {
   AutoDelegationRole,
   AutoJobName,
@@ -227,17 +228,6 @@ export type ReadCommittedFilesParams = Readonly<{
   head: string;
 }>;
 
-export type SetAsidePathsParams = Readonly<{
-  worktreePath: string;
-  base: string;
-  paths: ReadonlyArray<string>;
-  message: string;
-}>;
-
-export type SetAsidePathsOutcome =
-  | Readonly<{ kind: 'set_aside'; patch: string; head: string; isCommitted: boolean }>
-  | Readonly<{ kind: 'failed'; message: string }>;
-
 export type ReadHostChangesParams = Readonly<{
   sessionId: SessionId;
   worktreePath: string;
@@ -248,6 +238,24 @@ export type ReadHostChangesParams = Readonly<{
 export type HostChanges = Readonly<{
   paths: ReadonlyArray<string>;
   patch: string;
+}>;
+
+export type IsAncestorParams = Readonly<{
+  worktreePath: string;
+  sha: string;
+  head: string;
+}>;
+
+export type ReadCommitRangeParams = Readonly<{
+  worktreePath: string;
+  base: string;
+  head: string;
+}>;
+
+export type ReadOwnPatchParams = Readonly<{
+  sessionId: SessionId;
+  worktreePath: string;
+  head: string;
 }>;
 
 export type ReadReviewPatchParams = Readonly<{
@@ -532,8 +540,10 @@ export type AutoPorts = Readonly<{
   startChildTurn: (params: StartChildTurnParams) => Promise<ChildStartOutcome>;
   readMountSnapshot: (params: ReadMountSnapshotParams) => Promise<MountSnapshot | null>;
   readCommittedFiles: (params: ReadCommittedFilesParams) => Promise<ReadonlyArray<string>>;
+  readOwnPatch: (params: ReadOwnPatchParams) => Promise<string>;
+  isAncestor: (params: IsAncestorParams) => Promise<boolean>;
+  readCommitRange: (params: ReadCommitRangeParams) => Promise<ReadonlyArray<RangeCommit>>;
   readCommittedPatch: (params: ReadCommittedFilesParams) => Promise<string>;
-  setAsidePaths: (params: SetAsidePathsParams) => Promise<SetAsidePathsOutcome>;
   readHostChanges: (params: ReadHostChangesParams) => Promise<HostChanges>;
   readReviewPatch: (params: ReadReviewPatchParams) => Promise<string | null>;
   readRemoteHead: (params: ReadRemoteHeadParams) => Promise<RemoteRead>;

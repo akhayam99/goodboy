@@ -1,8 +1,7 @@
 import type { DockRect } from './dockDropZonesOf';
 import type { DockGridColumnBox } from './dockGridColumnBox';
 import type { DockGroups } from './dockLayoutAfterMove';
-import { DOCK_ROW_MIN_PX } from './dockRowMin';
-import { DRAWER_GUTTER } from './drawerGeometry';
+import { shellFrameOf, type ShellPane } from './shellFrameOf';
 
 export type DockGhostFold = {
   readonly key: string;
@@ -38,60 +37,31 @@ export const dockFoldedOf = ({ boxes, groups }: BoxesParams): ReadonlyArray<Dock
     ),
   );
 
-type RowsParams = {
-  readonly boxes: ReadonlyArray<DockGridColumnBox>;
-  readonly height: number;
+type FrameParams = Params & {
+  readonly panes: ReadonlyArray<ShellPane>;
 };
 
-type Rows = {
-  readonly top: number;
-  readonly bottom: number;
-};
-
-const ghostRowsOf = ({ boxes, height }: RowsParams): Rows | null => {
-  const [top, bottom] = boxes.find((box) => box.panes.length > 1)?.panes ?? [];
-  if (top === undefined || bottom === undefined) {
-    return null;
-  }
-  const room = Math.max(0, height - DRAWER_GUTTER);
-  const share = (room * top.weight) / (top.weight + bottom.weight);
-  const first = Math.min(
-    Math.max(share, DOCK_ROW_MIN_PX),
-    Math.max(DOCK_ROW_MIN_PX, room - DOCK_ROW_MIN_PX),
-  );
-  return { top: first, bottom: Math.max(0, room - first) };
-};
-
-const rectOf = ({ boxes, dock, key, groups }: Params): DockRect | null => {
-  const rows = ghostRowsOf({ boxes, height: dock.height });
-  let x = dock.x;
-  for (const box of boxes) {
-    const at = box.panes.findIndex(
+const rectOf = ({ boxes, key, groups, panes }: FrameParams): DockRect | null => {
+  const lead = boxes
+    .flatMap((box) => box.panes)
+    .find(
       (pane) =>
         pane.key === key ||
         pane.tabs?.includes(key) === true ||
         groups[pane.key]?.includes(key) === true,
     );
-    if (at >= 0) {
-      const pane = box.panes[at];
-      if (pane === undefined || box.panes.length < 2 || rows === null) {
-        return { x, y: dock.y, width: box.width, height: dock.height };
-      }
-      return at === 0
-        ? { x, y: dock.y, width: box.width, height: rows.top }
-        : { x, y: dock.y + rows.top + DRAWER_GUTTER, width: box.width, height: rows.bottom };
-    }
-    x += box.width + DRAWER_GUTTER;
-  }
-  return null;
+  return lead === undefined ? null : (panes.find((pane) => pane.key === lead.key)?.rect ?? null);
 };
 
-export const dockGhostOf = ({ boxes, dock, key, groups }: Params): DockGhost => ({
-  rect: rectOf({ boxes, dock, key, groups }),
-  places: boxes.flatMap((box) =>
-    box.panes.flatMap((pane): ReadonlyArray<DockGhostPlace> => {
-      const rect = rectOf({ boxes, dock, key: pane.key, groups });
-      return rect === null ? [] : [{ key: pane.key, rect }];
-    }),
-  ),
-});
+export const dockGhostOf = ({ boxes, dock, key, groups }: Params): DockGhost => {
+  const { panes } = shellFrameOf({ grid: dock, boxes });
+  return {
+    rect: rectOf({ boxes, dock, key, groups, panes }),
+    places: boxes.flatMap((box) =>
+      box.panes.flatMap((pane): ReadonlyArray<DockGhostPlace> => {
+        const rect = rectOf({ boxes, dock, key: pane.key, groups, panes });
+        return rect === null ? [] : [{ key: pane.key, rect }];
+      }),
+    ),
+  };
+};

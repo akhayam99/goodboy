@@ -1,5 +1,5 @@
-import type { SessionId } from '@goodboy/types';
-import { saveSessionDockGrid } from '@goodboy/db';
+import { setWorkspaceValue } from '@goodboy/db';
+import type { WorkspaceId } from '@goodboy/types';
 import { tauriDatabase } from '../../../../shared/lib/db';
 import { commitAfterConfirm } from '../../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../../slice-types';
@@ -11,9 +11,10 @@ import {
 } from '../dockGridWrites';
 import { EMPTY_DRAWER_GRID, type DrawerGrid, type DrawerSliceState } from '../state';
 import { storedDockGridOf } from './storedDockGrid';
+import { WINDOW_DOCK_KEY } from './WINDOW_DOCK_KEY';
 
 type Params = SliceDeps & {
-  readonly sessionId: SessionId | null;
+  readonly workspaceId: WorkspaceId | null;
   readonly before: DrawerGrid;
   readonly next: DrawerGrid;
   readonly slot?: Pick<DrawerSliceState, 'drawer' | 'drawerBack'>;
@@ -23,39 +24,38 @@ type Params = SliceDeps & {
 export const committedDockGrid = async ({
   set,
   get,
-  sessionId,
+  workspaceId,
   before,
   next,
   slot,
   failureTitle,
 }: Params): Promise<boolean> => {
-  if (sessionId !== dockGridOwner.read()) {
+  if (workspaceId !== dockGridOwner.read()) {
     return false;
   }
   const claim = dockGridMoves.claim({ key: DOCK_GRID_MOVE_KEY });
-  const savedAt = Date.now();
   const isSourceCurrent = (): boolean =>
     claim.isCurrent() && (get().drawerGrid ?? EMPTY_DRAWER_GRID) === before;
   let isApplied = false;
   await commitAfterConfirm({
     get,
     failureTitle,
-    target: sessionId === null ? {} : { sessionId },
+    target: workspaceId === null ? {} : { workspaceId },
     step: async () => {
-      if (sessionId === null) {
+      if (workspaceId === null) {
         return { isWritten: true };
       }
       return dockGridWrites.run({
-        key: sessionId,
+        key: workspaceId,
         task: async () => {
           if (!isSourceCurrent()) {
             return { isWritten: false };
           }
-          await saveSessionDockGrid({
+          await setWorkspaceValue({
             db: tauriDatabase,
-            sessionId,
-            grid: storedDockGridOf({ grid: next }),
-            savedAt,
+            workspaceId,
+            key: WINDOW_DOCK_KEY,
+            value: storedDockGridOf({ grid: next }),
           });
           return { isWritten: true };
         },
@@ -65,7 +65,7 @@ export const committedDockGrid = async ({
       if (!isWritten || !isSourceCurrent()) {
         return;
       }
-      set({ drawerGrid: next, dockPlacedAt: savedAt, ...slot });
+      set({ drawerGrid: next, ...slot });
       isApplied = true;
     },
   });

@@ -1,14 +1,4 @@
-import {
-  AppWindow,
-  Bot,
-  ChevronDown,
-  Code,
-  Eye,
-  EyeOff,
-  Link2,
-  Pin,
-  Trash2,
-} from '@goodboy/ui/icons';
+import { AppWindow, ChevronDown, Code, Link2, Trash2 } from '@goodboy/ui/icons';
 import {
   AnchoredPopover,
   ICON_SIZE,
@@ -21,7 +11,7 @@ import {
 } from '@goodboy/ui';
 import { useEffect } from 'react';
 import { AppMenuList } from '../../../actions/AppMenuList';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
 import { currentPlatform } from '../../../../shared/platform';
 import type { BrowserPaneModel } from '../../types';
 import { browserClearRowsOf } from './browserClearRowsOf';
@@ -31,46 +21,13 @@ import { browserTabRowsOf } from './browserTabRowsOf';
 import { clearDataRowOf } from './clearDataRowOf';
 import { SiteDataPanel } from './SiteDataPanel';
 import { devicePresetOf } from '../../devicePresets';
-import { LEND_ROW, TAKE_BACK_ROW } from '../../lendWords';
+import { browserTabTargetOf } from './browserTabTargetOf';
 
 type Props = {
   readonly model: BrowserPaneModel;
 };
 
-type LendParams = {
-  readonly model: BrowserPaneModel;
-};
-
-const lendRowsOf = ({ model }: LendParams): ReadonlyArray<MenuEntry> => {
-  const tab = model.shown?.tab;
-  if (tab === undefined) {
-    return [];
-  }
-  if (model.lends.isLentTab({ tab })) {
-    return [
-      {
-        kind: 'item',
-        key: 'takeBackFromLead',
-        label: TAKE_BACK_ROW,
-        icon: EyeOff,
-        onSelect: () => model.lends.takeBack({ tab }),
-      },
-    ];
-  }
-  if (!model.lends.canLendShown) {
-    return [];
-  }
-  return [
-    {
-      kind: 'item',
-      key: 'lendToLead',
-      label: LEND_ROW,
-      icon: Eye,
-      onSelect: () => model.lends.lend({ tab }),
-    },
-  ];
-};
-
+const OMIT_CLOSE: ReadonlyArray<string> = ['browserTab.close'];
 const MENU_LABEL = 'Page menu';
 const PANEL_LABEL = 'Site data';
 
@@ -108,22 +65,7 @@ export const BrowserMoreMenu = ({ model }: Props) => {
     isWholeStore: currentPlatform() !== 'darwin',
     clear: model.clearData,
   });
-  const projectName = model.projectName;
   const entries: ReadonlyArray<MenuEntry> = [
-    ...(model.visit === null
-      ? [
-          {
-            kind: 'item' as const,
-            key: 'sendToAgent',
-            label: model.pageSend.isBusy ? 'Reading the page' : model.pageSend.label,
-            icon: Bot,
-            hint: shortcutGlyphs('browser.sendToAgent'),
-            isDisabled: model.pageSend.isBusy || !model.pageSend.canSend,
-            onSelect: model.pageSend.sendShown,
-          },
-        ]
-      : []),
-    ...lendRowsOf({ model }),
     ...(model.figmaLink.isShown
       ? [
           {
@@ -137,19 +79,6 @@ export const BrowserMoreMenu = ({ model }: Props) => {
           },
         ]
       : []),
-    ...(shown === null || projectName === null || model.visit !== null
-      ? []
-      : [
-          {
-            kind: 'item' as const,
-            key: 'pin',
-            label: shown.isPin ? `Unpin from ${projectName}` : `Pin to ${projectName}`,
-            icon: Pin,
-            hint: shortcutGlyphs('browser.pin'),
-            onSelect: model.togglePin,
-          },
-        ]),
-    { kind: 'separator', key: 'page-end' },
     {
       kind: 'item',
       key: 'thisTab',
@@ -186,25 +115,38 @@ export const BrowserMoreMenu = ({ model }: Props) => {
       tabIndex={-1}
       anchorClassName="shrink-0"
       trigger={
-        <AnchoredPopover
-          dropdown={dropdown}
-          trigger={
-            <MenuTriggerButton
-              label={MENU_LABEL}
-              tooltip={MENU_LABEL}
-              isOpen={dropdown.open}
-              size="compact"
-              onClick={() => {
-                panel.close();
-                dropdown.toggle();
-              }}
-            >
-              <ChevronDown size={ICON_SIZE.row} aria-hidden />
-            </MenuTriggerButton>
-          }
-        >
-          <AppMenuList label={MENU_LABEL} entries={entries} onClose={dropdown.close} />
-        </AnchoredPopover>
+        shown === null ? (
+          <AnchoredPopover
+            dropdown={dropdown}
+            trigger={
+              <MenuTriggerButton
+                label={MENU_LABEL}
+                tooltip={MENU_LABEL}
+                isOpen={dropdown.open}
+                size="compact"
+                onClick={() => {
+                  panel.close();
+                  dropdown.toggle();
+                }}
+              >
+                <ChevronDown size={ICON_SIZE.row} aria-hidden />
+              </MenuTriggerButton>
+            }
+          >
+            <AppMenuList label={MENU_LABEL} entries={entries} onClose={dropdown.close} />
+          </AnchoredPopover>
+        ) : (
+          <ObjectOverflowMenu
+            target={browserTabTargetOf({ model, tab: shown.tab, isPin: shown.isPin })}
+            label={MENU_LABEL}
+            tooltip={MENU_LABEL}
+            trigger={<ChevronDown size={ICON_SIZE.row} aria-hidden />}
+            anchorKey={`browser-tab:${shown.tab.id}`}
+            omit={OMIT_CLOSE}
+            footer={entries}
+            onOpen={panel.close}
+          />
+        )
       }
     >
       {model.siteRecords.canList ? (

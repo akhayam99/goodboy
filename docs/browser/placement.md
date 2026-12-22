@@ -74,14 +74,14 @@ The rules a new floating surface must follow are in `docs/traps.md`.
 
 A hidden view leaves a cover (`BrowserCover`) on the subtle surface: favicon,
 title, host and one reason line (`coverReasonText.ts`, from
-`createOverlayWatch().coverOf`: menu, dialog, tooltip, page or drag).
+`createOverlayWatch().coverOf`: menu, dialog, tooltip, page or drag). A drag draws no reason line: the favicon and the title stand alone.
 
 Two moves hide every view in the window, so the page is placed once at the end
 and not every frame:
 
 - **A drag**: while a `SplitHandle` or a panel head drags (`useDockDrag`,
-  value `move`), the body carries `SPLIT_DRAG_ATTRIBUTE` until release or
-  unmount, also through renders mid drag.
+  value `move`, and a stage cell), the body carries `SPLIT_DRAG_ATTRIBUTE` until release or
+  unmount, also through renders mid drag (`splitDragMove`).
 
 Under a cover the host only hides: a hide never sleeps a tab inside the live
 cap, and the release place lands before the show, so the page returns at the

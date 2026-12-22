@@ -2,7 +2,7 @@ import { hostActionLabelOf, type HostAction, type HostActionOutcome } from '@goo
 import { formatError } from '@goodboy/ui';
 import type { MountId, SessionId, SessionMountView } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
-import { branchHeadSha, deleteBranchChecked } from '../../../../features/worktree/branchCleanup';
+import { branchHeadSha, listProjectBranches } from '../../../../features/worktree/branchCleanup';
 import { worktreeRemoteHead, worktreeStatus } from '../../../../features/worktree/worktree';
 import { diskBranchOf as readDiskBranch } from '../mount/diskBranchOf';
 import type { AppStore } from '../../../store';
@@ -152,12 +152,28 @@ const dropOutcomeOf = async ({
     };
   }
   try {
-    await deleteBranchChecked({
-      repoRoot: view.repoRoot,
-      branch,
-      expectedSha: sha,
-      alsoOrigin: false,
+    const scan = await listProjectBranches({ repoRoot: view.repoRoot, base: view.baseBranch });
+    const found = scan.branches.find((candidate) => candidate.name === branch);
+    if (found === undefined || found.sha !== sha || !found.isSafeToDelete) {
+      const state = found?.mergeState.kind;
+      const reason =
+        state === 'not-merged' || state === 'merged-then'
+          ? 'because it has commits that are on no remote'
+          : 'because it could not be told empty';
+      return {
+        kind: 'done',
+        line: `Dropped ${name}: unmounted and removed its folder, kept branch ${branch} ${reason}`,
+      };
+    }
+    const { kept } = await getState().deleteBranches({
+      targets: [{ projectId: view.projectId, branch, sha, sessionId, alsoOrigin: false }],
     });
+    if (kept.length > 0) {
+      return {
+        kind: 'done',
+        line: `Dropped ${name}: unmounted and removed its folder, kept branch ${branch}: ${kept.join(' ')}`,
+      };
+    }
   } catch (error) {
     return {
       kind: 'done',
@@ -166,7 +182,7 @@ const dropOutcomeOf = async ({
   }
   return {
     kind: 'done',
-    line: `Dropped ${name}: unmounted, removed its folder and deleted its unpushed branch ${branch}`,
+    line: `Dropped ${name}: unmounted, removed its folder and deleted its empty branch ${branch}, listed under deleted branches`,
   };
 };
 

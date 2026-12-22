@@ -61,7 +61,7 @@ beforeEach(async () => {
     currentWorkspaceId: HARBORLINE,
     currentSessionId: LEDGER,
   });
-  dockGridOwner.take({ sessionId: LEDGER });
+  dockGridOwner.take({ workspaceId: HARBORLINE });
   useAppStore.getState().openDrawer(BROWSER);
   await useAppStore.getState().openBesideOnStage({
     workspaceId: HARBORLINE,
@@ -83,7 +83,6 @@ const storedValue = async (): Promise<string | null> =>
 const placeBrowser = () =>
   useAppStore.getState().placeToolOnStage({
     workspaceId: HARBORLINE,
-    sessionId: LEDGER,
     key: 'browser',
     anchorId: LEDGER,
     side: 'right',
@@ -142,7 +141,12 @@ describe('a tool between the sessions', () => {
     const stageBefore = useAppStore.getState().shellStage[HARBORLINE];
     const gridBefore = useAppStore.getState().drawerGrid;
     const rawBefore = await storedValue();
-    await storySqlite().execute('DROP TABLE session_dock_grids');
+    await storySqlite().execute(
+      "CREATE TRIGGER refuse_dock_insert BEFORE INSERT ON workspace_values WHEN NEW.key = 'shell.dock' BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+    );
+    await storySqlite().execute(
+      "CREATE TRIGGER refuse_dock_update BEFORE UPDATE ON workspace_values WHEN NEW.key = 'shell.dock' BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+    );
 
     const outcome = await placeBrowser();
 
@@ -160,7 +164,6 @@ describe('a tool between the sessions', () => {
 
     const outcome = await useAppStore.getState().placeToolOnStage({
       workspaceId: HARBORLINE,
-      sessionId: LEDGER,
       key: 'terminal',
       anchorId: LEDGER,
       side: 'right',
@@ -177,7 +180,6 @@ describe('a tool between the sessions', () => {
 
     const outcome = await useAppStore.getState().placeToolOnStage({
       workspaceId: HARBORLINE,
-      sessionId: LEDGER,
       key: 'monitoring',
       anchorId: LEDGER,
       side: 'right',
@@ -194,7 +196,6 @@ describe('a tool between the sessions', () => {
 
     const outcome = await useAppStore.getState().returnToolFromStage({
       workspaceId: HARBORLINE,
-      sessionId: LEDGER,
       key: 'browser',
       title: 'Browser',
     });

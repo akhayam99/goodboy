@@ -3,7 +3,7 @@ import { cn, tintClasses, type Tone } from '@goodboy/ui';
 type Props = {
   readonly label: string;
   readonly valueLabel: string;
-  readonly pct: number;
+  readonly pct: number | null;
   readonly tone: Tone;
   readonly metaLabel?: string;
   readonly icon?: React.ReactNode;
@@ -11,7 +11,7 @@ type Props = {
 };
 
 export const SpendBar = ({ label, valueLabel, pct, tone, metaLabel, icon, onClick }: Props) => {
-  const width = `${Math.min(Math.max(pct, 0), 1) * 100}%`;
+  const width = pct === null ? null : `${Math.min(Math.max(pct, 0), 1) * 100}%`;
   const body = (
     <>
       <div className="flex items-center gap-2">
@@ -31,12 +31,14 @@ export const SpendBar = ({ label, valueLabel, pct, tone, metaLabel, icon, onClic
           {valueLabel}
         </span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-        <div
-          className={cn('h-full rounded-full motion-safe:transition-all', tintClasses(tone).dot)}
-          style={{ width }}
-        />
-      </div>
+      {width === null ? null : (
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+          <div
+            className={cn('h-full rounded-full motion-safe:transition-all', tintClasses(tone).dot)}
+            style={{ width }}
+          />
+        </div>
+      )}
     </>
   );
 
