@@ -53,7 +53,6 @@ import type { ContextDrawerSliceState } from './slices/contextDrawer/state';
 import type { DecisionsSliceState } from './slices/decisions/state';
 import type { DrawerSliceState } from './slices/drawer/state';
 import type { DockScopeState } from './slices/drawer/dockScopeState';
-import type { DockPlacedState } from './slices/drawer/dockPlacedState';
 import type { NavigationSliceState } from './slices/navigation/state';
 import type { ChangelogState } from './slices/changelog/state';
 import type { ReviewDraftsState } from './slices/review-drafts/state';
@@ -194,7 +193,6 @@ type AppSliceState = ArtifactsState &
   DecisionsSliceState &
   DrawerSliceState &
   DockScopeState &
-  DockPlacedState &
   NavigationSliceState &
   SessionFiltersState &
   WorkspacesState &

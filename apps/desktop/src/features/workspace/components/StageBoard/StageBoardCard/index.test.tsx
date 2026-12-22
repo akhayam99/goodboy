@@ -53,6 +53,7 @@ const { state, hooks, useDynamicActionsMock } = vi.hoisted(() => ({
     attention: null as SessionAttentionReason | null,
     openQuestionCount: 0,
     isRunning: false,
+    runningCount: 0,
     agents: [] as ReadonlyArray<unknown>,
     cost: 0,
     prFetchState: 'known' as SessionPrFetchState,
@@ -78,6 +79,7 @@ vi.mock('../../../../../store', async () => ({
     attention: hooks.attention,
     prState: null,
     isRunning: hooks.isRunning,
+    runningCount: hooks.runningCount,
     openQuestionCount: hooks.openQuestionCount,
   }),
 }));
@@ -177,6 +179,7 @@ beforeEach(() => {
   hooks.attention = null;
   hooks.openQuestionCount = 0;
   hooks.isRunning = false;
+  hooks.runningCount = 0;
   hooks.agents = [];
   hooks.cost = 0;
   hooks.prFetchState = 'known';
@@ -429,13 +432,7 @@ describe('StageBoardCard one signal', () => {
 
   it('shows the running dot with its count when nothing else speaks', () => {
     hooks.isRunning = true;
-    state.sessionPhaseRuns = {
-      [SESSION_ID]: [
-        { id: 'a-1', status: 'running' },
-        { id: 'a-2', status: 'running' },
-        { id: 'a-3', status: 'completed' },
-      ],
-    };
+    hooks.runningCount = 2;
     render(<StageBoardCard session={session} nav={nav} />);
     expect(screen.getByRole('img', { name: '2 agents running' })).toBeDefined();
   });
@@ -740,7 +737,9 @@ describe('StageBoardCard facts moved to the hover card', () => {
     state.sessionExternalTasks = { [SESSION_ID]: [externalTask] };
     state.sessionPins = { [WORKSPACE_ID]: [{ id: SESSION_ID, at: 1 }] };
     state.sessionPhaseRuns = {
-      [SESSION_ID]: [{ id: 'agent-1', name: 'pr review', kind: 'pr-reviewer' }],
+      [SESSION_ID]: [
+        { id: 'agent-1', name: 'pr review', kind: 'pr-reviewer', status: 'completed' },
+      ],
     };
     state.reviewDrafts = { [SESSION_ID]: [{ id: 'draft-1', status: 'draft' }] };
     const updated = aSession({

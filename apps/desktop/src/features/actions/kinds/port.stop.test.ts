@@ -191,7 +191,7 @@ describe('the port kind, live verbs', () => {
     expect(resolved.find((action) => action.id === 'port.forceStop')?.confirm ?? null).toBeNull();
   });
 
-  it('offers Reveal and Go to session only when the row knows its folder and session', () => {
+  it('offers Reveal and Open session only when the row knows its folder and session', () => {
     expect(idsOf({ facts: FOREIGN })).not.toContain('port.reveal');
     expect(idsOf({ facts: FOREIGN })).not.toContain('port.goToSession');
     const ids = idsOf({
@@ -199,6 +199,14 @@ describe('the port kind, live verbs', () => {
     });
     expect(ids).toContain('port.reveal');
     expect(ids).toContain('port.goToSession');
+  });
+
+  it('names the session verb Open session, one word with the tab and the project row', () => {
+    const resolved = bound({
+      facts: { ...FOREIGN, folder: '/work/payments-api', sessionId: SESSION_ID },
+    }).resolve();
+
+    expect(resolved.find((action) => action.id === 'port.goToSession')?.label).toBe('Open session');
   });
 
   it('blocks both verbs while the stop is running', () => {

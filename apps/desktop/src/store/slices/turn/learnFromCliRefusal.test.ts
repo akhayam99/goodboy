@@ -7,6 +7,7 @@ import {
   storySpies,
   type StoryStore,
 } from '../../storyHarness';
+import { MODEL_CATALOGS } from '@goodboy/core/providers';
 import { learnFromCliRefusal } from './learnFromCliRefusal';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -67,17 +68,39 @@ beforeEach(async () => {
 });
 
 describe('a provider that refuses a model for this account', () => {
-  it.each([
-    ['the ChatGPT account text', CHATGPT_ACCOUNT],
-    ['the Codex account text', CODEX_ACCOUNT],
-  ])('remembers the model for the account on %s', async (_label, message) => {
+  it('blocks every Codex model above the cheap tier in one write on the ChatGPT account text', async () => {
+    learnFromCliRefusal({
+      get: useAppStore.getState,
+      providerId: 'codex',
+      accountId: ACCOUNT,
+      plan: 'Free',
+      model: 'gpt-6.1-sol',
+      message: CHATGPT_ACCOUNT,
+      nowMs: NOW,
+    });
+
+    const expected = MODEL_CATALOGS.codex
+      .filter((model) => model.tier !== 'cheap')
+      .map((model) => model.key);
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().unavailableModels.map((entry) => entry.modelKey)).toEqual(
+        expected,
+      ),
+    );
+    expect(storySpies.setSetting).toHaveBeenCalledTimes(1);
+    expect(useAppStore.getState().unavailableModels.every((entry) => entry.plan === 'Free')).toBe(
+      true,
+    );
+  });
+
+  it('remembers one model for the account on the Codex account text', async () => {
     learnFromCliRefusal({
       get: useAppStore.getState,
       providerId: 'codex',
       accountId: ACCOUNT,
       plan: null,
       model: 'gpt-6.1-sol',
-      message,
+      message: CODEX_ACCOUNT,
       nowMs: NOW,
     });
 

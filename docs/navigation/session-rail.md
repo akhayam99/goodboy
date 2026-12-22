@@ -94,9 +94,10 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
 - **New** (`OverviewActions`, ⌘N, named "New in this session") is a menu from the
   `newForm` kind whose pick opens its form in the New drawer.
 - **More session actions** (`⋯` over the `session` kind,
-  `SessionActions/SessionLevelActions`) holds five rows (`sessionMenuOf`): **Ask
-  about this session** (⌘L), **Pin session** or **Unpin session**, **Refresh
-  session** (⌘R), **Archive** and **Delete**. Each runs through the head's
+  `SessionActions/SessionLevelActions`) lists the one session menu (see
+  [context-menus.md](./context-menus.md), The session menu): **Rename**, **Pin
+  session** or **Unpin session**, **Archive** and **Delete**. **Ask about this
+  session** (⌘L) and **Refresh session** (⌘R) run from the keys and ⌘K. Each runs through the head's
   `useActionControls`, so a failure keeps the old state and shows under the row
   with Retry. An archived session shows Restore, which never asks, and **Delete**.
 - **Archive** lives only in More session actions, with the same guards. The head
@@ -338,7 +339,26 @@ board card's menu, `⌘K`, every session menu).
   deleted sessions on read (`store/slices/session-pins`).
 - **Move up** and **Move down** (`session.pinnedUp`, `session.pinnedDown`) reorder
   a pin from the card menu and `⌘K` while it can move; `movePin` swaps two
-  neighbours' `at` through the same compare and swap. Dragging is not built.
+  neighbours' `at` through the same compare and swap.
+- **Pin by drag.** A sidebar row (`PinnedSessionRow`, pinned or open) drags onto **Pinned** to pin
+  at that place, inside it to reorder, and onto the **Sessions** section to unpin. The drop line is
+  the `insert` mark of `@goodboy/ui/drop-marks`, unpinning draws the `landing` stroke over the
+  section, and the chip says the result (`pinTargetsOf`, `pinMarksOf`, `PinDropGhost` in
+  `features/workspace/pinDrag/`). The place is named by the pin it lands before (`beforeId`, `null`
+  for the end), never by an index, so a second window that pinned something else keeps its pin
+  (`placePin`, `dragSessionPin` in `store/slices/session-pins`, one compare and swap with one retry).
+  A drop that changes nothing, such as a pin dropped on its own place, writes nothing and offers no
+  Undo; one that changes the list is undone with ⌘Z only if the list is still as the drop left it.
+  A failed write reports "Couldn't move the pinned session" (or "Couldn't unpin the session") and the
+  row stays where it was. While **Pinned** has no pin, the section shows an empty drop place during
+  the drag only.
+- While the pointer is inside `[data-shell-rail]` the sidebar wins: the row's `usePaneDrag.start`
+  gets `isYielded` (`pinDrag.isInSidebar`), so the stage ghost is hidden and a release there never
+  opens beside; outside the sidebar the pane drag runs as before and the pin line is hidden.
+  `onFinish` tells the pin drag when the pane drag ends for any reason (Escape, blur, a second
+  pointer). Shift+Enter on a row lifts it (`pinDrag.lift`), the arrows and Tab choose a place
+  (the unpin place last), Enter drops, Escape cancels, as in the Terminal's shell drag.
+  `pinDrag.sqlite.test.tsx` covers both pointers and keys.
 
 ### Several sessions on one screen
 
@@ -374,7 +394,7 @@ stage stays the dock column. The stage builds the targets with the same marks as
 (`paneMarksOf` fed by `stageToolTreeOf`, the function the drop runs), so a bar is drawn only if the
 drop commits that landing (`stageGuestSpotsOf`, `every-guest-target-commits.test.tsx`). The chip says
 the result: "Between Ledger core and Notify relay", "Left of Ledger core", "Under Ledger core". A
-target that would put the tool in a nested split instead of at the edge it names is not drawn.
+target that would put the tool in a nested split instead of at the edge it names is not drawn. Armed, the cells are laid at the width the stage has once the tool has left the dock, and the dock panes move to the dock without it (`DockStageSpot.pageMinWidth`, `stagePageWidthOf`, `without` of `dockFrameProbe`). A guest dragged back to the dock lets the cells close over its place the same way (`without` of `PaneDropTarget.frames`).
 A guest on the stage has a drag grip like a dock panel (`useStageGuestDrag`, an intake of the dock,
 so every dock zone and every stage target shows with the same marks). Dropping it on a stage target
 moves it on the stage; dropping it on a dock target first returns it (`returnToolFromStage`), then
@@ -397,6 +417,11 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 
 - Limits: 400 px wide and 320 px high at least per cell, three in a row, two in a
   column, four sessions in all, and two guests on top. A drop that breaks a limit is not offered.
+- Room: when the saved tree does not fit the measured room, a sidebar, a dock column or a
+  smaller window having taken it, `StageSurfaces` shows the focused cell alone and keeps
+  the tree as it is (`paneIsCrushedOf`, `useStageIsCrushed`). Nothing is written, nothing
+  says anything, no surface remounts. The cells come back once the room is 24 px past
+  the minimum, so a drag never flickers between the two.
 - Focus is `currentSessionId`: the focused cell is the leaf with that id. Tools
   (Terminal, Browser, Scripts, Ports, Ask) stay global edges and follow it, except a
   Terminal or Browser placed among the sessions as a guest.
@@ -426,6 +451,8 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
   for 8 px before it changes; the middle holds only over the middle, so an edge
   band of the same cell still arms. The armed bar gives way to the landing, and the
   cells that made room go back to their exact size when the pointer leaves.
+- The cells of a landing are laid at the width the page will have once the drop commits: a new cell raises the stage's minimum width, so the dock can stack a column or float over the page, and the landing reads that from the dock (`dockFrameProbe`, `shellFrameOf`, `stageLandingOf`). With no dock open the measured width stands.
+- While the pointer arms a target, the stage is the next layout, not a drawing of it. The dragged cell travels to its landing at full opacity with its own border, its old place closes because the other cells take their rects (`paneRoomsOf`, now including the lifted cell), and the dock follows: its panes move to the rects the dock solves under the next tree's minimum width (`dockFollowRoomsOf`, `PaneDropTarget.pageMinWidth`, `dockFrameProbe`). The landing outline stays only for a session that has no cell yet (a sidebar row, a Board card). A move to another target waits 80 ms of intent, the same as the dock; the first target of a drag arms at once, and a keyboard step is the intent. A release takes the target under the pointer. While the pointer is in the sidebar, pin by drag owns the drag and the stage shows nothing.
 - A drag ends with nothing written on Esc, a blur, a hidden window, a lost pointer capture,
   a second pointer or a release outside the window (`onDragCancel` in `usePaneDrag`). A
   resize, a closed cell or a changed stage freezes the targets again, and a dragged session
@@ -443,6 +470,21 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 - Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell and move the keyboard
   with it; `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
   restores, while the page and not a tool has the focus (`isStageFocused`).
+- With two cells or more the focused cell draws the same `border-focus-ring` as a
+  focused dock panel; the others keep `border-frame-edge`. One session draws none.
+- Maximize, Restore, Undo, Close pane and Open beside move the cells with the same motion as
+  a drop (`useLayoutMotion` in `StageSurfaces`: each cell starts at its old box, bodies held),
+  and a gutter drag writes the cell boxes by style with no render per move.
+- Maximize lasts while that session keeps the focus: any move of the focus to another
+  session clears it (`useStageMaximizeReset`), so coming back never finds it maximized by
+  surprise. While it holds, the session head shows one **Restore the sessions** icon
+  (`SessionRestoreButton`, ⌘⇧↵) and nothing else changes in the head.
+- Every refused stage change says its sentence in one place, the stage notice
+  (`noteStageOutcome` over `noteStageRefusal`): a close, a swap, a show here, a move, an
+  open beside and a guest move all go through it. Following the focus onto a session that is
+  not on the stage shows it in the cell that had the focus (`useStageFollow`): the cell is
+  fixed when the click happens, so two quick clicks replace the focused cell and then the
+  one it became, never a neighbour. The replaced session comes back with ⌘Z, silently.
 - Closing a cell does not stop the session and offers Undo for as long as its toast is
   on screen, a hover included. Undo is refused with a sentence when the panes
   changed since, so with two closes in a row the latest Undo works first. Closing

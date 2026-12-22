@@ -17,6 +17,8 @@ type Delivered = Pick<SentToLead, 'phase' | 'failure'>;
 
 const SENT: Delivered = { phase: 'sent', failure: null };
 
+const WAITING: Delivered = { phase: 'waiting', failure: null };
+
 const STOPPED: Delivered = { phase: 'stopped', failure: SEND_TO_LEAD_COPY.notDelivered };
 
 const NOT_SAVED: Delivered = { phase: 'failed', failure: SEND_TO_LEAD_COPY.notSaved };
@@ -111,7 +113,10 @@ const deliver = async ({ set, get, entry }: DeliverParams): Promise<Delivered | 
     await release();
     return NOT_SAVED;
   }
-  void get().drainAgentQueue({ sessionId: leadSessionId, agentId: rootAgentId });
+  const drained = await get().drainAgentQueue({ sessionId: leadSessionId, agentId: rootAgentId });
+  if (drained?.itemId === entry.messageId && drained.delivery.isHeld === true) {
+    return WAITING;
+  }
   return SENT;
 };
 

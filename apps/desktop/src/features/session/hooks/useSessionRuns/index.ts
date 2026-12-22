@@ -16,6 +16,7 @@ import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { autoRootsOf } from '../../../auto/autoRootsOf';
 import { sessionRunsOf, type SessionRun } from '../../sessionRunsOf';
 import { useRunRoutes } from '../useRunRoutes';
+import { useEndedRunIds } from '../../../../shared/hooks/useEndedRunIds';
 import { useTouchedMountIds } from '../useTouchedMountIds';
 import { useLiveAgentTurns } from '../../../../shared/hooks/useLiveAgentTurns';
 
@@ -44,6 +45,7 @@ export const useSessionRuns = ({ session }: Params): ReadonlyArray<SessionRun> =
   const turnByAgentId = useLiveAgentTurns({ agents });
   const routes = useRunRoutes({ sessionId });
   const touchedMountIds = useTouchedMountIds({ sessionId });
+  const endedAgentIds = useEndedRunIds({ sessionId });
   const notes = useAppStore((state) => state.diffComments[sessionId] ?? NO_NOTES);
   const comments = useAppStore((state) => {
     const loaded = activeReviewSourceOf({ state, sessionId })?.comments ?? NO_COMMENTS;
@@ -86,8 +88,10 @@ export const useSessionRuns = ({ session }: Params): ReadonlyArray<SessionRun> =
         routes,
         commentPlaces,
         touchedMountIds,
+        endedAgentIds,
       }),
     [
+      endedAgentIds,
       touchedMountIds,
       routes,
       commentPlaces,

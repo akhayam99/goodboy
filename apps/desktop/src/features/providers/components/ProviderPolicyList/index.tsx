@@ -111,7 +111,7 @@ export const ProviderPolicyList = ({ workspaceId, providers, hasReset = false }:
               row={row}
               rank={index + 1}
               total={rows.length}
-              status={policyRowStatus({ row, nowMs: policy.nowMs })}
+              status={policyRowStatus({ row, rows, nowMs: policy.nowMs })}
               isExpanded={expanded === row.id}
               isDragging={drag?.fromIndex === index}
               dropIndex={drag === null ? undefined : index > drag.fromIndex ? index + 1 : index}

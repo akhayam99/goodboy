@@ -15,6 +15,8 @@ It is kept per session and re-derived only when a recorded read changes, so a va
 
 `selectWritableMounts` maps `sessionMounts` through `toProjectMounts`, so it and its helpers (`selectMountForPath`, `selectMountById`, `selectActiveMount`) return new objects on each read once mounts load; `selectSessionForPr` builds its match object too. Subscribing to one re-renders forever and crashes with React #185. Select a primitive (`?.mountName`), use `useShallow`, or read `useAppStore.getState()` in the handler; split any object-building selector (`{ project, stage }`) into fields.
 
+A render loop can also throw out of a store `set` call, because a store write calls its subscribers at once: the turn pipeline then catches it (`readTurnStream` per event, `recoverTurnFailure` for the settle step), writes the error and a line naming where it was caught to the render crash log (`recordRenderLoop`), and no longer stores it as the agent failing. The looping component of the runs that failed with React error #185 between 5/11 and 21/12 is not found: no component subscribes to an object-building mount selector, and the navigation harness has no row that starts a turn with a Lead child on screen. The next crash in that log names the state to reproduce.
+
 A mocked-store unit test misses it. The mock scenes and `apps/desktop/src/__tests__/surfaces/primary-surfaces.test.tsx`, which mounts the main surfaces on the real store, catch it, and `navigation-flows/` beside it clicks into every page.
 
 ### A plan's run is found by its link
@@ -97,7 +99,7 @@ A write refused because another run owns the session (`writeOwnedSessionState`) 
 
 ### There is one overview
 
-It is the cards of `CentralColumn`, in `overviewCardsOf` order. An old `overview.layout` row is never read, so a stored Classic shows the cards; bring back no reader or switch. The timeline is the Activity page (the `activity` lens, `ActivityPage` around `LogPane`, view `all`); the Overview keeps its last three rows and `session.openLog` opens the page. There is no Log drawer: a stored `session-log` panel opens the Overview (`withoutRemovedPages`).
+It is `CentralColumn`. An old `overview.layout` row is never read, so a stored Classic shows it too; bring back no reader or switch. The timeline is the Activity page (the `activity` lens, `ActivityPage` around `LogPane`, view `all`); the Overview keeps its last three rows and `session.openLog` opens the page. There is no Log drawer: a stored `session-log` panel opens the Overview (`withoutRemovedPages`).
 
 ### A large session must open fast
 
@@ -132,9 +134,9 @@ A null `checks` or `reviewDecision` can mean unread or unreadable. `branchStoryO
 
 `firstSentenceOf` keeps the first sentence, the first step before an arrow. Other structured text yields null and the kind fallback, never raw JSON; the full summary goes in `detail.fullText`.
 
-### Board row counts come from the rows drawn
+### The board fills one button
 
-`nextRowCountOf` counts the rows the board draws; never count a second way. Only one board button is filled.
+Only one board button is filled, whatever the number of rows.
 
 ## Hand-maintained lists the compiler does not check
 

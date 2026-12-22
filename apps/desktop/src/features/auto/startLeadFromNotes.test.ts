@@ -58,10 +58,10 @@ describe('startLeadFromNotes', () => {
     openTask.mockClear();
   });
 
-  it('makes a task in the same projects and asks it with the new goal and the notes', async () => {
+  it('makes a task in the same projects and asks it with its goal and the notes', async () => {
     const started = await startLeadFromNotes({
       sessionId: OLD,
-      newGoal: 'Add invoices to Harborline.',
+      goal: 'Add invoices to Harborline.',
       ports,
     });
 
@@ -79,10 +79,10 @@ describe('startLeadFromNotes', () => {
 
   it('opens the task already made on a second tap', async () => {
     const goal = 'Move ledger-core to cents.';
-    await startLeadFromNotes({ sessionId: OLD, newGoal: goal, ports });
+    await startLeadFromNotes({ sessionId: OLD, goal: goal, ports });
     createTask.mockClear();
 
-    const again = await startLeadFromNotes({ sessionId: OLD, newGoal: goal, ports });
+    const again = await startLeadFromNotes({ sessionId: OLD, goal: goal, ports });
 
     expect(again).toEqual({ sessionId: NEW, isNew: false });
     expect(createTask).not.toHaveBeenCalled();
@@ -90,7 +90,7 @@ describe('startLeadFromNotes', () => {
   });
 
   it('carries the cap and the guidance to the new Lead', async () => {
-    await startLeadFromNotes({ sessionId: OLD, newGoal: 'Ship Northwind exports.', ports });
+    await startLeadFromNotes({ sessionId: OLD, goal: 'Ship Northwind exports.', ports });
 
     expect(startLead.mock.calls[0]?.[0].carry).toEqual({
       level: null,
@@ -101,12 +101,12 @@ describe('startLeadFromNotes', () => {
 
   it('never opens a task that was deleted, it starts again', async () => {
     const goal = 'Archive Acme invoices.';
-    await startLeadFromNotes({ sessionId: OLD, newGoal: goal, ports });
+    await startLeadFromNotes({ sessionId: OLD, goal: goal, ports });
     isNewGone = true;
     createTask.mockClear();
     openTask.mockClear();
 
-    const again = await startLeadFromNotes({ sessionId: OLD, newGoal: goal, ports });
+    const again = await startLeadFromNotes({ sessionId: OLD, goal: goal, ports });
 
     expect(createTask).toHaveBeenCalledTimes(1);
     expect(openTask).not.toHaveBeenCalledWith({ sessionId: NEW });
@@ -116,8 +116,8 @@ describe('startLeadFromNotes', () => {
   it('shares one start between two taps in flight', async () => {
     const goal = 'Rename notify-relay topics.';
     const [first, second] = await Promise.all([
-      startLeadFromNotes({ sessionId: OLD, newGoal: goal, ports }),
-      startLeadFromNotes({ sessionId: OLD, newGoal: goal, ports }),
+      startLeadFromNotes({ sessionId: OLD, goal: goal, ports }),
+      startLeadFromNotes({ sessionId: OLD, goal: goal, ports }),
     ]);
 
     expect(first).toBe(second);
@@ -128,14 +128,14 @@ describe('startLeadFromNotes', () => {
     const goal = 'Cut a Cascadia release.';
     startLead.mockRejectedValueOnce(new Error('no mount'));
 
-    await expect(startLeadFromNotes({ sessionId: OLD, newGoal: goal, ports })).rejects.toThrow(
+    await expect(startLeadFromNotes({ sessionId: OLD, goal: goal, ports })).rejects.toThrow(
       'no mount',
     );
 
     expect(discardTask).toHaveBeenCalledWith({ sessionId: NEW });
     expect(openTask).toHaveBeenCalledWith({ sessionId: OLD });
     createTask.mockClear();
-    await startLeadFromNotes({ sessionId: OLD, newGoal: goal, ports });
+    await startLeadFromNotes({ sessionId: OLD, goal: goal, ports });
     expect(createTask).toHaveBeenCalledTimes(1);
   });
 
@@ -143,7 +143,7 @@ describe('startLeadFromNotes', () => {
     await expect(
       startLeadFromNotes({
         sessionId: brandId<SessionId>({ value: 'gone' }),
-        newGoal: 'Any goal.',
+        goal: 'Any goal.',
         ports,
       }),
     ).rejects.toThrow('no longer here');

@@ -1,3 +1,4 @@
+import { cachedEndedRunIdsOf } from '../../../store/slices/session-view/settle/cachedEndedRunIdsOf';
 import { DEFAULT_WORKFLOW_RULES, type Session, type Workspace } from '@goodboy/types';
 import type { AppState } from '../../../store/types';
 import { stageInfosOf } from '../../../store/slices/session-view/stageInfosOf';
@@ -169,6 +170,7 @@ export const scopeOfState = ({
     trees: pickForSessions({ ids, record: state.autoTreeViews }),
     transcripts: pickForSessions({ ids: agentIds, record: state.transcripts }),
     turnStates: pickForSessions({ ids: agentIds, record: state.agentTurnState }),
+    endedAgentIds: ids.flatMap((sessionId) => cachedEndedRunIdsOf({ state, sessionId })),
     decisions: pickForSessions({ ids, record: state.sessionDecisions }),
     readyLines: readyLinesIn({ state, live, infos }),
     mergeTrain: trainOf({ train: state.mergeTrain, ids }),

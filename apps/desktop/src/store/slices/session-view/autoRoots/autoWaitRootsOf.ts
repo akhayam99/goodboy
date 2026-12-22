@@ -4,7 +4,7 @@ import type { AutoViewState } from '../../auto-view/state';
 import { autoTreeStatesOf } from './autoTreeStatesOf';
 
 export type AutoWaitState = Pick<AppState, 'agentTurnState'> &
-  Partial<Pick<AppState, 'agentKindOverride'> & AutoViewState>;
+  Partial<Pick<AppState, 'agentKindOverride' | 'sessionPhaseRuns'> & AutoViewState>;
 
 type Params = {
   readonly state: AutoWaitState;

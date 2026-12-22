@@ -32,6 +32,12 @@ export const learnFromCliRefusal = ({
   if (modelKey === undefined) {
     return;
   }
+  if (failure.kind !== 'cli_too_old' && failure.isAccountWide === true) {
+    void get()
+      .learnAccountModelsUnavailable({ providerId, accountId, modelKey, plan, checkedAt: nowMs })
+      .catch((error: unknown) => console.warn('remembering unavailable models failed', error));
+    return;
+  }
   if (failure.kind !== 'cli_too_old') {
     void get()
       .learnModelUnavailable({

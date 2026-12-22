@@ -32,9 +32,7 @@ import type {
   ActionListOf,
   ResolvedAction,
 } from '../../features/actions/types';
-import { sessionMenuOf } from '../../app/components/SessionActions/sessionMenuOf';
 import { agentHeaderOmitOf } from '../../features/session/components/AgentDetailPane/agentHeaderOmitOf';
-import { AGENT_HEADER_MENU_IDS } from '../../features/session/components/agentHeaderMenuIds';
 import { artifactHeaderOmitOf } from '../../features/artifacts/components/ArtifactShell/artifactHeaderOmitOf';
 import type { RecordVerb } from '../../shared/components/StudioDetail/RecordActions/types';
 import { recordHeaderOnlyOf } from '../../shared/components/StudioDetail/RecordHeader/recordHeaderOnlyOf';
@@ -42,7 +40,6 @@ import { COMMIT_KIND } from '../../features/actions/kinds/commit';
 import { MOUNT_KIND } from '../../features/actions/kinds/mount';
 import { PORT_KIND } from '../../features/actions/kinds/port';
 import { WORKTREE_KIND } from '../../features/actions/kinds/worktree';
-import { portRowMenuOf } from '../../features/actions/portRowMenuOf';
 import { mountRowMenuOf } from '../../features/session/mountRowMenuOf';
 import { HISTORY_ROW_MENU_IDS } from '../../features/history/components/CommitsHistory/historyRowMenuIds';
 import { WORKTREE_ROW_MENU_IDS } from '../../features/storage/components/StoragePage/worktreeRowMenuIds';
@@ -163,12 +160,7 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
         return;
       }
       seed(value);
-      [false, true].forEach((isArchived) => {
-        expectWithinFive({
-          kinds: ['session'],
-          rows: rowsOfTarget({ target: SESSION_TARGET, only: sessionMenuOf({ isArchived }) }),
-        });
-      });
+      expectWithinFive({ kinds: ['session'], rows: rowsOfTarget({ target: SESSION_TARGET }) });
     });
   });
 
@@ -198,16 +190,13 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
   describe('agent page header', () => {
     it.each(AGENT_STATES)('%s', (_state, value) => {
       seed(value);
-      [false, true].forEach((isAutoRoot) => {
-        expectWithinFive({
-          kinds: ['agent'],
-          rows: rowsOfTarget({
-            target: AGENT_TARGET,
-            viewing: AGENT_VIEWING,
-            omit: agentHeaderOmitOf({ isAutoRoot }),
-            only: AGENT_HEADER_MENU_IDS,
-          }),
-        });
+      expectWithinFive({
+        kinds: ['agent'],
+        rows: rowsOfTarget({
+          target: AGENT_TARGET,
+          viewing: AGENT_VIEWING,
+          omit: agentHeaderOmitOf(),
+        }),
       });
     });
   });
@@ -337,21 +326,18 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
   describe('port row', () => {
     it.each(PORT_ROW_STATES)('%s, with a stop control', (_state, facts) => {
       const actions = resolveActions({ definitions: PORT_KIND.actions, facts });
-      const { omit, onlyOf } = portRowMenuOf({ hasStop: true });
-      const rows = rowsDrawn({ actions, omit, onlyOf });
+      const rows = rowsDrawn({ actions, omit: ['port.stop'] });
       expectWithinFive({ kinds: ['port'], rows });
       expect(rows).not.toContain('Stop');
     });
 
     it.each(PORT_ROW_STATES)('%s, nested without a stop control', (_state, facts) => {
       const actions = resolveActions({ definitions: PORT_KIND.actions, facts });
-      const { omit, onlyOf } = portRowMenuOf({ hasStop: false });
-      const rows = rowsDrawn({ actions, omit, onlyOf });
+      const rows = rowsDrawn({ actions });
       expectWithinFive({ kinds: ['port'], rows });
       const offered = actions.map((action) => action.label);
-      const stopRow = offered.includes('Stop') ? 'Stop' : 'Force stop';
-      expect(rows.includes(stopRow)).toBe(offered.includes(stopRow));
-      expect(rows.includes('Stop') && rows.includes('Force stop')).toBe(false);
+      expect(rows.includes('Stop')).toBe(offered.includes('Stop'));
+      expect(rows).not.toContain('Force stop');
     });
   });
 });
@@ -566,6 +552,7 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/artifacts/components/ArtifactShell/ArtifactOverflowMenu.tsx': ['artifact'],
   'features/auto/chat/AutoDockPlanComments.tsx': ['planComments'],
   'features/branch/components/BranchHeader/BranchOverflow.tsx': ['pullRequest', 'diff'],
+  'features/browser/components/BrowserPane/BrowserMoreMenu.tsx': ['browserTab', 'item'],
   'features/capture/components/YourListPage/YourListRow.tsx': ['captureLine'],
   'features/history/components/CommitsHistory/HistoryRowActions.tsx': ['commit'],
   'features/meetings/components/MeetingActions.tsx': ['meeting'],

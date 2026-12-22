@@ -14,7 +14,7 @@ vi.mock('../../../KeepAliveWorkSurface', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { paneRectsOf, StageToolHostContext, type PaneNode } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import {
@@ -25,12 +25,13 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { WORKSPACE_ID, seedBoardScene } from '../../../MockScene/scenes/BoardScene';
 import { StageSurfaces } from '.';
 import { probeLog, resetProbeLog, toolHostNode } from './testing/surfaceProbe';
 
-const WIDTH = 1200;
+const WIDTH = 1400;
 const HEIGHT = 700;
 
 let useAppStore: StoryStore;
@@ -177,6 +178,29 @@ describe('StageSurfaces geometry', () => {
       expect(expected.length > 0 ? area / (WIDTH * HEIGHT) : 1).toBeGreaterThan(0.9);
     },
   );
+});
+
+describe('StageSurfaces focus border', () => {
+  it('marks only the focused cell when two cells or more show', async () => {
+    const [a, b] = ids;
+    if (a === undefined || b === undefined) {
+      throw new Error('the board seed needs two sessions');
+    }
+    render(viewOf({ tree: row(leaf({ id: a }), leaf({ id: b })), activeId: b, shown: [a, b] }));
+    await screen.findByTestId(`probe-${b}`);
+    expect(cellOf(b).hasAttribute('data-pane-focused')).toBe(true);
+    expect(cellOf(a).hasAttribute('data-pane-focused')).toBe(false);
+  });
+
+  it('marks no cell on a single session', async () => {
+    const [a] = ids;
+    if (a === undefined) {
+      throw new Error('the board seed needs a session');
+    }
+    render(viewOf({ tree: null, activeId: a, shown: [a] }));
+    await screen.findByTestId(`probe-${a}`);
+    expect(document.querySelector('[data-pane-focused]')).toBeNull();
+  });
 });
 
 describe('StageSurfaces mounting', () => {
@@ -341,5 +365,100 @@ describe('StageSurfaces sheets', () => {
     expect(document.querySelector('[data-stage-cells]')).toBeNull();
     expect(document.querySelector('[data-pane-cell]')).toBeNull();
     expect(document.querySelector('[data-pane-solo]')).not.toBeNull();
+  });
+});
+
+type WidthParams = {
+  readonly width: number;
+};
+
+const widthIs = ({ width }: WidthParams): void => {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    right: width,
+    bottom: HEIGHT,
+    width,
+    height: HEIGHT,
+    toJSON: () => ({}),
+  }));
+};
+
+const cellCount = (): number => document.querySelectorAll('[data-pane-cell]').length;
+
+const soloId = (): string | null =>
+  document.querySelector('[data-pane-solo]')?.getAttribute('data-pane-solo') ?? null;
+
+describe('StageSurfaces room', () => {
+  it('shows the focused cell alone while the saved tree does not fit, and both when the room is back', async () => {
+    const [a, b] = ids;
+    if (a === undefined || b === undefined) {
+      throw new Error('the board seed needs two sessions');
+    }
+    const observers = installFakeResizeObserver();
+    widthIs({ width: 700 });
+    const tree = row(leaf({ id: a }), leaf({ id: b }));
+    const view = render(viewOf({ tree, activeId: b, shown: [a, b] }));
+    await screen.findByTestId(`probe-${b}`);
+    const resizeTo = async ({ width }: WidthParams) => {
+      widthIs({ width });
+      await act(async () => observers.resizeAll());
+    };
+
+    expect(cellCount()).toBe(0);
+    expect(soloId()).toBe(b);
+    expect(document.querySelector('[data-stage-cells]')).toBeNull();
+
+    await resizeTo({ width: 820 });
+    expect(cellCount()).toBe(0);
+    expect(soloId()).toBe(b);
+
+    await resizeTo({ width: 900 });
+    expect(cellCount()).toBe(2);
+    expect(soloId()).toBeNull();
+
+    await resizeTo({ width: 810 });
+    expect(cellCount()).toBe(2);
+
+    await resizeTo({ width: 700 });
+    expect(cellCount()).toBe(0);
+    expect(soloId()).toBe(b);
+
+    view.rerender(viewOf({ tree, activeId: a, shown: [a, b] }));
+    expect(soloId()).toBe(a);
+    expect(probeLog.mounts[a]).toBe(1);
+    expect(probeLog.mounts[b]).toBe(1);
+    expect(probeLog.unmounts[a] ?? 0).toBe(0);
+    expect(probeLog.unmounts[b] ?? 0).toBe(0);
+  });
+});
+
+describe('StageSurfaces gutter drag', () => {
+  it('moves the cells and the gutter by style and renders no surface per move', async () => {
+    const [a, b] = ids;
+    if (a === undefined || b === undefined) {
+      throw new Error('the board seed needs two sessions');
+    }
+    const tree = row(leaf({ id: a }), leaf({ id: b }));
+    render(viewOf({ tree, activeId: a, shown: [a, b] }));
+    await screen.findByTestId(`probe-${a}`);
+    const handle = screen.getByRole('separator', { name: 'Resize the sessions' });
+    const gutter = document.querySelector<HTMLElement>('[data-pane-gutter]');
+    const rendersBefore = { a: probeLog.renders[a], b: probeLog.renders[b] };
+    const widthBefore = boxOf(a).width;
+    const gutterBefore = gutter?.style.left;
+
+    fireEvent.mouseDown(handle, { button: 0, clientX: 700 });
+    for (let step = 1; step <= 30; step += 1) {
+      fireEvent.mouseMove(window, { clientX: 700 + step * 4 });
+    }
+
+    expect(boxOf(a).width).toBeGreaterThan(widthBefore);
+    expect(gutter?.style.left).not.toBe(gutterBefore);
+    expect(boxOf(a).width + boxOf(b).width).toBeLessThan(WIDTH);
+    expect({ a: probeLog.renders[a], b: probeLog.renders[b] }).toEqual(rendersBefore);
+    fireEvent.mouseUp(window);
   });
 });

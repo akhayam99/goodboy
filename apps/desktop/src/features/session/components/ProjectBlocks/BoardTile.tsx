@@ -45,11 +45,6 @@ const BoardTileView = ({ rowId }: Props) => {
   } = useBoardContext();
   const navigate = useAppStore((state) => state.navigate);
   const entry = entryByRowId.get(rowId) ?? null;
-  const menu = useMountRowMenu({
-    sessionId: session.id,
-    mountId: entry === null ? null : entry.fact.mountId,
-    anchorKey: `board-mount-${rowId}`,
-  });
   const row = rowById.get(rowId);
   const cardTool: DockCardTool | null =
     entry === null
@@ -78,20 +73,19 @@ const BoardTileView = ({ rowId }: Props) => {
     shownAskIds,
     isPermissionShown: permissionMount !== null && permissionMount.mountId === row?.mountId,
   });
-  if (row === undefined || branchRow === null) {
-    return null;
-  }
   const title =
-    row.branch === null
-      ? boardRowCellsOf({
-          row,
-          entry,
-          settledAt: null,
-          now,
-          runningCount,
-          nextTitle: cardsByRowId.get(rowId)?.[0]?.title ?? null,
-        }).title
-      : row.branch;
+    row === undefined
+      ? ''
+      : row.branch === null
+        ? boardRowCellsOf({
+            row,
+            entry,
+            settledAt: null,
+            now,
+            runningCount,
+            nextTitle: cardsByRowId.get(rowId)?.[0]?.title ?? null,
+          }).title
+        : row.branch;
   const openOverview = () =>
     navigate({
       to:
@@ -99,6 +93,15 @@ const BoardTileView = ({ rowId }: Props) => {
           ? sessionPlace({ sessionId: session.id })
           : branchTabPlaceOf({ sessionId: session.id, mountId: entry.fact.mountId, tab: 'pr' }),
     });
+  const menu = useMountRowMenu({
+    sessionId: session.id,
+    mountId: entry === null ? null : entry.fact.mountId,
+    anchorKey: `board-mount-${rowId}`,
+    fallback: { name: title, openLabel: 'Open overview', onOpen: openOverview },
+  });
+  if (row === undefined || branchRow === null) {
+    return null;
+  }
   const openChanges = () => {
     if (entry === null) {
       return;

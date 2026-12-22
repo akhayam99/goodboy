@@ -19,6 +19,7 @@ type Params = {
   >;
   readonly spendByAgentId: ReadonlyMap<AgentId, number>;
   readonly gitlabHosts?: ReadonlyArray<string>;
+  readonly endedAgentIds?: ReadonlySet<AgentId>;
 };
 
 type Cached = Readonly<{
@@ -27,12 +28,15 @@ type Cached = Readonly<{
   openQuestionsByAgentId: Params['openQuestionsByAgentId'];
   spendByAgentId: ReadonlyMap<AgentId, number>;
   gitlabHosts: ReadonlyArray<string> | undefined;
+  endedAgentIds: ReadonlySet<AgentId> | undefined;
   graph: RunGraph;
 }>;
 
 const cache = new WeakMap<AutoTreeView, Cached>();
 
 const NO_HOSTS: ReadonlyArray<string> = [];
+
+const NO_ENDED: ReadonlySet<AgentId> = new Set();
 
 const buildOf = ({
   view,
@@ -41,6 +45,7 @@ const buildOf = ({
   openQuestionsByAgentId,
   spendByAgentId,
   gitlabHosts = NO_HOSTS,
+  endedAgentIds = NO_ENDED,
 }: Params): RunGraph => {
   const { nodes, folds: refusalFolds } = nodesOf({ view, agents });
   const keyByDelegationId = new Map<string, string>();
@@ -89,6 +94,7 @@ const buildOf = ({
     openQuestionsByAgentId,
     spendByAgentId,
     gitlabHosts,
+    endedAgentIds,
   };
   const rows = nodes
     .flatMap((node): ReadonlyArray<RunGraphRow> => {
@@ -123,6 +129,7 @@ export const runGraphOf = ({
   openQuestionsByAgentId,
   spendByAgentId,
   gitlabHosts,
+  endedAgentIds,
 }: Params): RunGraph => {
   const known = cache.get(view);
   if (
@@ -131,7 +138,8 @@ export const runGraphOf = ({
     known.turnByAgentId === turnByAgentId &&
     known.openQuestionsByAgentId === openQuestionsByAgentId &&
     known.spendByAgentId === spendByAgentId &&
-    known.gitlabHosts === gitlabHosts
+    known.gitlabHosts === gitlabHosts &&
+    known.endedAgentIds === endedAgentIds
   ) {
     return known.graph;
   }
@@ -142,6 +150,7 @@ export const runGraphOf = ({
     openQuestionsByAgentId,
     spendByAgentId,
     gitlabHosts,
+    endedAgentIds,
   });
   cache.set(view, {
     agents,
@@ -149,6 +158,7 @@ export const runGraphOf = ({
     openQuestionsByAgentId,
     spendByAgentId,
     gitlabHosts,
+    endedAgentIds,
     graph,
   });
   return graph;

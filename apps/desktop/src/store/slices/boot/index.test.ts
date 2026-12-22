@@ -14,6 +14,7 @@ import {
   SETTING_CONTEXT_LEARNINGS,
   SETTING_EDITOR_BINARY,
   SETTING_HIDDEN_MODELS,
+  SETTING_HIDDEN_MODELS_SEEN,
   SETTING_LAST_SESSION_ID,
   SETTING_LAST_WORKSPACE_ID,
   SETTING_PROFILE_NAME,
@@ -24,6 +25,7 @@ import {
 import { isLearningsOn } from '../../../features/context/contextSwitches';
 import { isChatImagesOn } from '../chats/isChatImagesOn';
 import { SETTING_CHANGELOG_SEEN } from '../changelog/state';
+import { SETTING_LISTED_MODELS } from '../providers/listedModelsSetting';
 import { SETTING_UNAVAILABLE_MODELS } from '../providers/unavailableModelsSetting';
 import { NewerDatabaseError } from '../../../shared/lib/newerDatabase';
 import { brandId } from '@goodboy/types';
@@ -528,9 +530,11 @@ describe('store contract', () => {
         SETTING_LAST_SESSION_ID,
         SETTING_REOPEN_LAST,
         SETTING_HIDDEN_MODELS,
+        SETTING_HIDDEN_MODELS_SEEN,
         SETTING_CONTEXT_LEARNINGS,
         SETTING_CHAT_IMAGES,
         SETTING_UNAVAILABLE_MODELS,
+        SETTING_LISTED_MODELS,
         SETTING_SIDEBAR_HIDDEN,
         SETTING_PROFILE_NAME,
         SETTING_SHELL_TOUR,

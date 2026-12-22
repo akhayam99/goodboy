@@ -635,10 +635,13 @@ pub(crate) fn lease_push_args(
 pub(crate) fn push_with_lease_blocking(
     cwd: &str,
     branch: &str,
+    base_branches: &[String],
     expected_remote_sha: Option<&str>,
     source_sha: Option<&str>,
     token: Option<&str>,
 ) -> Result<LeasePushOutcome, GithubError> {
+    crate::push_guard::lease_refusal(std::path::Path::new(cwd), branch, base_branches, token)
+        .map_err(GithubError::Validation)?;
     let owned = lease_push_args(branch, expected_remote_sha, source_sha)
         .map_err(GithubError::Validation)?;
     let args: Vec<&str> = owned.iter().map(String::as_str).collect();
@@ -651,6 +654,7 @@ pub(crate) fn push_with_lease_blocking(
 
 #[tauri::command]
 pub async fn git_push_with_lease(
+    db: tauri::State<'_, crate::db::Db>,
     cwd: String,
     branch: String,
     expected_remote_sha: Option<String>,
@@ -658,11 +662,18 @@ pub async fn git_push_with_lease(
     workspace_id: Option<String>,
     project_id: Option<String>,
 ) -> Result<LeasePushOutcome, GithubError> {
+    let base_branches = {
+        let conn =
+            db.0.lock()
+                .map_err(|_| GithubError::Validation("db mutex poisoned".to_string()))?;
+        crate::push_guard::mount_bases(&conn, &cwd)
+    };
     tauri::async_runtime::spawn_blocking(move || {
         let token = read_token(workspace_id.as_deref(), project_id.as_deref())?;
         push_with_lease_blocking(
             &cwd,
             &branch,
+            &base_branches,
             expected_remote_sha.as_deref(),
             source_sha.as_deref(),
             token.as_deref(),

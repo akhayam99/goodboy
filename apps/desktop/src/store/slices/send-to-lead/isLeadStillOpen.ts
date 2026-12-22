@@ -1,5 +1,7 @@
 import type { AutoTreeId, SessionId } from '@goodboy/types';
+import { endedLeadIdsOf } from '../work/endedLeadIdsOf';
 import { workRowsOf } from '../../../features/work/workRowsOf';
+import type { AgentId } from '@goodboy/types';
 import type { GetFn } from '../../slice-types';
 import { sessionById } from '../sessions/sessionIndex';
 
@@ -18,5 +20,6 @@ export const isLeadStillOpen = async ({ get, sessionId, treeId }: Params): Promi
   }
   await get().loadWorkLeads({ workspaceId });
   const leads = get().workLeads.filter((lead) => lead.treeId === treeId);
-  return workRowsOf({ leads, rootTurns: NO_TURNS, filter: 'open' }).rows.length > 0;
+  const endedAgentIds: ReadonlySet<AgentId> = new Set(endedLeadIdsOf({ state: get(), leads }));
+  return workRowsOf({ leads, rootTurns: NO_TURNS, endedAgentIds, filter: 'open' }).rows.length > 0;
 };

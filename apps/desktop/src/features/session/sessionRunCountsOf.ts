@@ -12,11 +12,9 @@ type Params = {
 
 export const sessionRunCountsOf = ({ runs }: Params): SessionRunCounts => {
   const live = runs.filter((run) => !run.isArchived);
-  const inProgress = live.filter((run) => run.isInProgress);
-  const waiting = inProgress.filter((run) => run.isWaiting);
   return {
     runs: live.length,
-    runningRuns: inProgress.length - waiting.length,
-    waitingRuns: waiting.length,
+    runningRuns: live.filter((run) => run.run === 'running').length,
+    waitingRuns: live.filter((run) => run.run === 'needsYou').length,
   };
 };

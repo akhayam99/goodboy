@@ -155,7 +155,11 @@ const admittedRuns = async (): Promise<ReadonlyArray<string>> =>
 
 const SUCCESSOR = brandId<ProviderRunId>({ value: 'run-other-window' });
 
-const runStateOf = async ({ runId }: { readonly runId: string }): Promise<string | undefined> =>
+const storedRunStateOf = async ({
+  runId,
+}: {
+  readonly runId: string;
+}): Promise<string | undefined> =>
   (
     await storySqlite().select<{ readonly status_kind: string }>(
       'SELECT status_kind FROM provider_runs WHERE id = ?',
@@ -218,8 +222,8 @@ const replaceAfterExpiry = async ({ rejection }: { readonly rejection: CommandEr
     after: await storedAgent(),
     sessionState: session?.state_kind,
     runStates: {
-      lost: await runStateOf({ runId: claimed.runId ?? '' }),
-      successor: await runStateOf({ runId: SUCCESSOR }),
+      lost: await storedRunStateOf({ runId: claimed.runId ?? '' }),
+      successor: await storedRunStateOf({ runId: SUCCESSOR }),
     },
   };
 };

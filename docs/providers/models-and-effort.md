@@ -53,6 +53,10 @@ the anthropic catalog is `providers/claude/catalog.ts`.
 - Floors and default efforts follow Claude Code's model config page. Opus 5.5,
   Fable 5.2, Sonnet 5.5 and Haiku 5.5 default to `medium`. Sonnet 5 and Sonnet
   4.6 default to `high`
+- Opus 5.6 and Sonnet 5.6 carry `minCliVersion: '2.1.354'`, the Claude Code
+  release Anthropic names for them, and the prices of the 5.5 pair. The turn
+  default stays Opus 5.5 because it does not read the installed CLI version;
+  Auto takes the 5.6 pair only on a CLI that can run it
 - Sonnet 4.5 left the catalog when Anthropic retired it on November 30, 2026.
   `parseLegacyId` moves a saved pick of it, by key or by cli id, to Sonnet 5.5
 
@@ -73,6 +77,8 @@ the anthropic catalog is `providers/claude/catalog.ts`.
   Codex took GPT-5.6 Sol off its picker on December 2, 2026, so a CLI too old
   for any Sol falls to the older Luna. On OpenRouter `gpt-5.6-sol` stays
   `expensive`
+- `parseLegacyId` moves a saved GPT-5.4, 5.2 or 5.3 Codex pick to `gpt-6.1-terra`
+  and a saved 5.4 mini or 5.3 Codex Spark pick to `gpt-6-luna`
 - A fallback after a failure skips every model the installed CLI cannot run
   (`planTurnFallback` reads `cliGate`)
 - Context windows: 500k for the Sol models from 6.1 on, 272k for the others, not
@@ -86,6 +92,10 @@ the anthropic catalog is `providers/claude/catalog.ts`.
 - Antigravity's plans decide who runs what. Gemini 4 Hydrogen runs on every
   Google plan, Neon and Carbon need Google AI Pro or Ultra, and 3.1 Pro, 3.7
   Flash and 3.6 Flash are Enterprise only, so they are `legacy`
+- Helium (`gemini-helium`, since December 18, 2026) runs on every plan, is a
+  `cheap` model of its own line, and bills 1.50/7.50 as an `assumed` price: Google
+  publishes no Helium rate that was read, and the cache rate is left out. Neon and
+  Helium have a 512k window in Antigravity
 - Hydrogen is the turn default and the `cheap` model. Auto takes it up to the
   Standard rung, Carbon on Hard and Neon on Top
 - Goodboy cannot read the Google plan, and no Antigravity refusal text is
@@ -108,7 +118,25 @@ the anthropic catalog is `providers/claude/catalog.ts`.
 
 - Efforts, context windows and ids of the newest OpenRouter and opencode entries
   come from the models.dev registry that opencode reads
-- A free Zen model that leaves the Zen model page becomes `legacy`
+- A free Zen model that leaves the Zen model page becomes `legacy`, or leaves the
+  catalog when a saved pick can move to Big Pickle through `parseLegacyId`: the
+  three that left in December 2026 (Nemotron 3 Ultra, Ling 3.0 Flash Fin, Muse
+  Spark 1.3) did. Flint 1.1, Muse Ember 1.1 and SubQ Savant 1.4 were added from
+  `opencode models`. Hy4 Flash, Iceman and Nemotron 3.5 Super VL were added from
+  `opencode models --verbose`, which prints each window and variant. `none` is
+  not an effort level here, so Hy4 Flash lists High only and Iceman none
+- Sonnet 4.5 left the OpenRouter list when Anthropic retired it. A saved pick of
+  it moves to Sonnet 5.5
+
+### Cursor models
+
+- No Cursor slug is added or retired without the CLI naming it. The vendor's
+  Older models set (Opus 5, 4.8 and 4.7, Fable 5 and 5.1, Sonnet 5 and 4.6, Kimi
+  K3 and K2.7 Code, GLM 5.2, Muse Spark 1.3) is `legacy`: still selectable, off by
+  default and out of Auto. The GPT-5.6 rows stay as they were, because a model
+  missing from a vendor page is not proof that its slug stopped running
+- A model the signed-in CLI lists and the catalog does not know reaches the
+  picker through Test connection (see Listed models)
 
 ### Cheap model
 
@@ -121,8 +149,8 @@ first in the array, so a newer cheap model (Haiku 5.5, GPT-6 Luna) wins.
 - An unsupported level becomes the nearest lower one the model has, else the
   nearest higher one (`clampEffort`), never a failure
 - Only `xhigh` has its own label: **Very high**
-- A model with no published levels (Haiku 4.5; on opencode Big Pickle, MiMo and
-  both Nemotrons) gets no effort flag. opencode Zen lists variants per model, so
+- A model with no published levels (Haiku 4.5; on opencode Big Pickle, MiMo,
+  Nemotron 3.5 Lightning and Flint) gets no effort flag. opencode Zen lists variants per model, so
   each entry carries only those
 - Cursor puts the effort inside the slug and never gets a flag. Its reachable
   levels depend on the Thinking and Fast toggles
@@ -153,9 +181,16 @@ high: the CLI accepts `xhigh` and `max` but publishes no per-model list. Haiku
 the one limit read from a real run. The Sol models are `mid`, at the price of
 Sonnet 5.5. GitHub's plan table leaves them, GPT-6.2 Astra, GPT-6 Astra and Opus
 5.5 out of Copilot Pro, so GPT-6.1 Terra shares the Sol weight and comes first in
-the array: it is the `mid` tier pick. A model GitHub retired is not added. A
-`minCliVersion` is the changelog release that added the model, and a model whose
-first release the changelog does not name stays out (Grok 4.6 and 4.7).
+the array: it is the `mid` tier pick. A model GitHub retired is removed: Fable 5, Gemini 3.8 Flash and Gemini 4 Argon
+on December 14, 2026 and Kimi K3 on December 18. `parseLegacyId` moves a saved
+pick of them, by key or by cli id, to Fable 5.1, Gemini 4 Hydrogen and `auto`.
+Haiku 4.5 stays as a `legacy` model because only annual individual plans have it.
+The eleven ids the supported models page lists and no CLI source has named yet
+stay out until `copilot help config` prints them. A
+`minCliVersion` is the changelog release that added the model. A model that
+`copilot help config` prints and the changelog does not date takes the version
+of the CLI that printed it, so Grok 4.7 is gated on 1.0.105 and a Grok 4.6 row
+still waits for a source.
 
 ## Prices
 
@@ -174,6 +209,39 @@ first release the changelog does not name stays out (Grok 4.6 and 4.7).
   vendor's. Every Haiku 5.5 combo on Cursor needs Max Mode, which Cursor keeps
   only on legacy plans
 - Gemini 4 Carbon carries on Cursor the same post launch rate as on Gemini
+- Claude's `priceFor` reads a short or dressed id (`sonnet-5.5`, a `[1m]` tail, a
+  date tail, an `anthropic/` prefix) as the full `claude-*` key before it falls
+  back to the Sonnet 4.6 rate, so an alias never bills at the wrong model's rate.
+  `costCoverage` reads the same key (`claudePriceOf`), so a priced alias counts
+  as measured
+
+### Cache writes
+
+`priceLevels.ts` bills a cache write at 1.25 times the input rate. Claude has a
+second rate: a write kept for one hour bills at 2 times
+(`ONE_HOUR_CACHE_WRITE_FACTOR` in `claude/cost.ts`).
+
+- `longCacheWriteTokensOf` reads
+  `usage.cache_creation.ephemeral_1h_input_tokens` from a stream result, from each
+  assistant message and from a background task's answer. It travels as
+  `longCacheWriteInputTokens`
+- Only that part bills at the one hour rate, capped at the write total. A usage
+  with no split bills every write at 1.25 times
+- Every other provider bills every write at 1.25 times, split or not
+- A telemetry row keeps the price worked out when it was recorded. A later rate
+  change moves no saved amount
+
+### Gemini price dates
+
+A price row can carry `changes`, a list of dated rates (`ModelPriceChange` in
+`provider-registry.ts`). `priceAt` picks the latest change that has started at the
+turn's time, and `computeGeminiCostUsd` takes that time as `at` (now when absent).
+Gemini 3.6, 3.7 and 3.8 Flash bill 0.75/3.75 per Mtok (cached 0.075) until
+December 31, 2026 and 1.50/7.50 (cached 0.15) from January 1, 2027, both in
+`gemini/cost.ts`. No test depends on the date of the day.
+
+Gemini 4 Carbon carries on Cursor the same post launch rate as on Gemini
+
 - Claude's `priceFor` reads a short or dressed id (`sonnet-5.5`, a `[1m]` tail, a
   date tail, an `anthropic/` prefix) as the full `claude-*` key before it falls
   back to the Sonnet 4.6 rate, so an alias never bills at the wrong model's rate.
@@ -254,13 +322,21 @@ and counts cached tokens.
    account's `plan` and `checkedAt`
    A failed workspace Chat or Ask reply learns the same way
    (`learnFromRefusedChat`), and the Chat reply shows the human sentence from
-   `formatErrorForHumans` with the raw text behind Details
+   `formatErrorForHumans` with the raw text behind Details.
+   The Codex text "not supported when using Codex with a ChatGPT account" is
+   account-wide: `learnAccountModelsUnavailable` writes every Codex model above
+   the cheap tier for that account and plan in one write
 4. `selectBlockedModels` (`store/slices/providers/`) adds the live entries to the
    Settings `hidden` list, so candidates, `checkPick` and the turn fallback skip
-   them. An explicit pin still runs. An entry is live only for the signed-in
-   account and while the plan it was learned on is still the plan
-   (`selectRefusedModels`). It has no timer: an entry ends on a plan change, an
-   account change or an accepted run
+   them. A pin the user made still runs, until `routeTurn` finds its model
+   refused for this account: it then says so in one sentence and runs the first
+   model that can (`refusedFallbackModel`), one time. A pin or role choice the
+   app made is skipped silently, in the turn fallback too (`refused` in
+   `planTurnFallback`). An entry is live only for the signed-in account and
+   while the plan it was learned on is still the plan (`selectRefusedModels`).
+   It has no timer: an entry ends on a plan change (`clearModelsOfOtherPlan`
+   runs on every probe), an account change, an accepted run or a passed **Test
+   connection** (`clearRefusedModels`), so the next run asks the provider again
 5. An accepted run on the model clears the entry in `finalizeTurnStream`
 
 `classifyProviderError` reads a refusal only from text a CLI printed:
@@ -279,13 +355,37 @@ account`
   real error subtype, then `result` (`aux-output.ts`), so the user sees the
   provider's reason and never the word `success`
 
-Cursor is the one CLI that lists the account's models. **Test connection**
+Four CLIs list models and one prints its list in help text. **Test connection**
 (`provider_test_connection`, `test_connection.rs`) returns the ids of
-`cursor-agent models`, and `learnListedModels` marks every Cursor catalog model
-the list lacks as `unlisted` for that account, replacing the earlier list. An
-empty list, a list with no id the catalog knows, more than 1,024 ids or an
-answer that arrives after the account changed changes nothing. No other provider
-gets a list command or a paid probe turn.
+`cursor-agent models`, `agy models`, `opencode models` (only `opencode/` ids) and
+the `model` block of `copilot help config`. `learnListedModels` marks every
+catalog model the list lacks as `unlisted` for that account, replacing the
+earlier list. Only Cursor, Gemini and opencode do (flag `hasAccountModelList`):
+`copilot help config` names the models of the installed CLI, not of the account,
+so a Copilot list only feeds the unknown ids and an old CLI is held back by
+`minCliVersion` as before. An empty list, a list with no id the catalog knows, more than 1,024
+ids or an answer that arrives after the account or plan changed changes nothing.
+No provider gets a paid probe turn. The `agy models` parser expects the same
+`Available models` listing as Cursor and fails safe on any other text, because no
+`agy` was available to record its real output.
+
+### Listed models
+
+An id the list prints and the catalog does not know is kept, not dropped
+(`unknownListedIds`, `listedModels` state, setting `provider.listedModels`, one
+entry per provider and account). The provider page says so in one line under
+Models and nothing else.
+
+- Cursor and opencode turn the kept ids into selectable rows at runtime
+  (`live/liveCatalog.ts`). On opencode only a free id (`opencode/<name>-free`)
+  does. The row is light, has a 128k window as a floor, no effort levels, no price
+  (`getProviderModelPrice` answers `null`, so spend reads "not measured"), and
+  the label is the id, capitalized. It is `isRuntime`, so it never enters a weight
+  ranking, Auto or the Lead pool until a curated row replaces it
+- More than 64 unknown ids count as an unparsed list and keep none
+- The entry ends when the signed-in account differs from the one that listed
+  it (`forgetListedModels`), or when a later list no longer names the ids. A
+  saved pick of a runtime row that has gone resolves like any unknown id
 
 - `unavailableModelsWriter` writes the setting one change at a time. Boot reads
   it, dropping keys the catalog no longer has and entries without `checkedAt`

@@ -21,8 +21,8 @@ level. The default is 3 (`DEFAULT_AUTO_LEVEL`).
 | ----- | ----------------------- | ----------------------------------------------------------------------------------- |
 | 1     | Asks often              | None: the plan, every agent, push, dependencies, files and projects ask             |
 | 2     | Asks before risky steps | Agents that read start freely                                                       |
-| 3     | Works on its own        | Writers start after the approved plan, push when checks pass, projects when allowed |
-| 4     | Asks only when unclear  | Approves its own plan, force pushes its own branch, dependencies, protected files   |
+| 3     | Works on its own        | Writers after the approved plan, push (own branch force push too), allowed projects |
+| 4     | Asks only when unclear  | Approves its own plan, dependencies, protected files                                |
 | 5     | Free to act             | The Lead also closes the work                                                       |
 
 Each level adds to the one below it, so a higher level never asks for more
@@ -140,7 +140,8 @@ is not a preset (below). Only that row can be stored.
 
 Force push at own branch goes without asking only on the branch the run created
 (`readIsOwnBranch`: branch origin `created`, the same branch, not the base
-branch). Any other force push asks with a backup. The spend limit is the tree's
+branch). Any other force push asks with a backup. The row comes from the level
+alone (3 to 5: own branch; 1 and 2: ask) and is not stored. The spend limit is the tree's
 `cap_usd`. The locked rows are not stored: agents never push and the Lead never writes.
 Merging is the workspace's own row, never a level row.
 
@@ -273,15 +274,20 @@ answer (`retireAsks`, called when the Lead's turn settles), no ask dies unseen.
 `childAskVerdictOf` (`packages/core/src/auto/childAskVerdictOf.ts`) sorts each
 open ask by the job that asked:
 
-1. The job's own row covers it: the git job runs its history commands, among
-   them branch delete and move, `git -C <path>` on a sibling worktree and
-   `git worktree`. A push or a command chained with another is never covered.
+1. The job's own grants cover it. `childAskVerdictOf` reads the very list
+   `roleToolFlagsOf` gives the turn (`bashGrantMatches` is the one matcher), so
+   covered means the grant list holds it and no deny does. Each grant of `git`
+   also exists as `git -C <mount root> <verb>` for every mount of the session,
+   never for another path. A push, a command chained with another, `git
+worktree` and `git -C` on any path that is not a mount are never covered.
+   A `gh api graphql` ask gets the bridge reads (`query github pr`,
+   `pr-checks`, `pr-comments`) as its fact line.
 2. A read outside the mounts (read, grep, glob of an absolute path the mounts do
    not hold), for any path except a key or `.env` file.
 3. Anything else.
 
 Nothing here runs the command: the ask ends as a `deny` made by `engine`, and no
-ask is ever marked allowed or granted. For 1 and 2 the Lead gets one app fact
+ask is ever marked allowed or granted. For 1, 2 and the graphql line the Lead gets one app fact
 line that says the command was not run, why, and to continue the agent. For 3 the
 fact line carries the exact command and says it was denied (a `noted` row,
 `joinKey` `ask-denied:<id>`), so a force push is carded or handed over, never

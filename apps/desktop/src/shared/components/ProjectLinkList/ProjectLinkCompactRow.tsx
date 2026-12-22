@@ -1,11 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { TriangleAlert, Folder, FolderGit2 } from '@goodboy/ui/icons';
 import type { Project, WorkspaceGitStatus } from '@goodboy/types';
-import { cn, ICON_SIZE, ROW_INTERACTIVE, Tooltip } from '@goodboy/ui';
+import { cn, ICON_SIZE, ROW_INTERACTIVE, TEXT_ROLE, Tooltip, TruncatedText } from '@goodboy/ui';
 
 import { ProjectRowEditor } from './ProjectRowEditor';
 import { PROJECT_ROW_GRID } from './projectRowGrid';
 import { ProjectStarToggle } from './ProjectStarToggle';
+
+const NO_DESCRIPTION = 'No description';
 
 type Props = {
   readonly project: Project;
@@ -15,6 +17,7 @@ type Props = {
   readonly badge?: ReactNode;
   readonly scripts?: ReactNode;
   readonly isInitiallyOpen?: boolean;
+  readonly isFocused?: boolean;
   readonly onUnlink: (params: { readonly project: Project }) => Promise<void>;
 };
 
@@ -26,6 +29,7 @@ export const ProjectLinkCompactRow = ({
   badge,
   scripts,
   isInitiallyOpen = false,
+  isFocused = false,
   onUnlink,
 }: Props) => {
   const [isEditorOpen, setIsEditorOpen] = useState(isInitiallyOpen);
@@ -34,14 +38,35 @@ export const ProjectLinkCompactRow = ({
   const isFolderMissing = status?.state === 'missing';
   const description = project.description ?? '';
 
+  const rowRef = useRef<HTMLLIElement>(null);
+  const nameRef = useRef<HTMLButtonElement>(null);
+  const [focusEntry, setFocusEntry] = useState({ isFocused, isEmpty: description === '' });
+  if (focusEntry.isFocused !== isFocused) {
+    setFocusEntry({ isFocused, isEmpty: description === '' });
+  }
+  const shouldFocusDescription = focusEntry.isFocused && focusEntry.isEmpty;
+
+  useEffect(() => {
+    if (!focusEntry.isFocused) {
+      return;
+    }
+    rowRef.current?.scrollIntoView({ block: 'nearest' });
+    if (!focusEntry.isEmpty) {
+      nameRef.current?.focus();
+    }
+  }, [focusEntry]);
+
   const toggleEditor = () => setIsEditorOpen((open) => !open);
 
   return (
-    <li className={cn('col-span-full grid grid-cols-subgrid gap-y-1', PROJECT_ROW_GRID)}>
+    <li
+      ref={rowRef}
+      className={cn('col-span-full grid grid-cols-subgrid gap-y-1', PROJECT_ROW_GRID)}
+    >
       <div
         onClick={toggleEditor}
         className={cn(
-          'group col-span-full grid h-8 min-w-0 grid-cols-subgrid items-center rounded-md text-left',
+          'col-span-full grid min-h-8 min-w-0 py-1 grid-cols-subgrid items-center rounded-md text-left',
           ROW_INTERACTIVE,
         )}
       >
@@ -56,6 +81,7 @@ export const ProjectLinkCompactRow = ({
         />
         <Tooltip content={project.rootPath} anchorClassName="flex min-w-0">
           <button
+            ref={nameRef}
             type="button"
             aria-expanded={isEditorOpen}
             aria-label={`Edit ${project.name}`}
@@ -69,15 +95,17 @@ export const ProjectLinkCompactRow = ({
           </button>
         </Tooltip>
         <span className="flex min-w-0 items-center gap-2">
-          <span className="min-w-0 truncate text-meta text-muted-foreground">
-            {description !== '' ? (
-              description
-            ) : (
-              <span className="text-faint-foreground opacity-0 group-hover:opacity-100">
-                Add a description
-              </span>
-            )}
-          </span>
+          {description !== '' ? (
+            <TruncatedText
+              lines={2}
+              isFocusable
+              className="min-w-0 text-meta text-muted-foreground"
+            >
+              {description}
+            </TruncatedText>
+          ) : (
+            <span className={cn('text-meta', TEXT_ROLE.hint)}>{NO_DESCRIPTION}</span>
+          )}
         </span>
         <span className="flex shrink-0 items-center gap-2">
           {badge}
@@ -102,6 +130,7 @@ export const ProjectLinkCompactRow = ({
           <ProjectRowEditor
             project={project}
             busy={busy}
+            shouldFocusDescription={shouldFocusDescription}
             onUnlink={() => void onUnlink({ project })}
             ignoreField={editorExtra}
             scriptsField={scripts}

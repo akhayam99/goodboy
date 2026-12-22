@@ -1,4 +1,5 @@
 import { publishOfResult, type ResultPublish } from '@goodboy/core/auto';
+import { INTERRUPTED_PUSH_MESSAGE } from '@goodboy/core/auto/publish';
 import {
   claimAutoAttemptPublishStatement,
   followAutoDelegationPublishStatement,
@@ -11,6 +12,7 @@ import { brandId, type AutoAttemptId, type SessionId } from '@goodboy/types';
 import { executePublish } from '../executePublish';
 import { publishQueue } from '../publishQueue';
 import type { AgentVerbContext } from '../verbContext';
+import { knownLaunchStartMs } from '../../../../shared/lib/knownLaunchStartMs';
 import { isPushLive } from './isPushLive';
 
 export type PushSettledPublishParams = Readonly<{
@@ -24,7 +26,6 @@ const ABORT_CLAIM = 'publish_claim';
 const ABORT_SETTLE = 'publish_settle';
 const FENCED =
   'The Lead moved on or stopped before the push, so nothing was pushed. Retry the push';
-const INTERRUPTED = 'The app closed during the push. Retry the push to check the branch online';
 
 type AttemptParams = {
   readonly attempt: AutoAttempt;
@@ -102,13 +103,13 @@ const pushPending = async ({
     return 'none';
   }
   if (record.isConfirmed) {
-    if (isPushLive({ record, nowMs: ctx.now() })) {
+    if (isPushLive({ record, nowMs: ctx.now(), launchStartMs: knownLaunchStartMs() })) {
       return 'live';
     }
     await writeSettled({
       ctx,
       attempt,
-      publish: retryable({ record, message: INTERRUPTED, nowMs: ctx.now() }),
+      publish: retryable({ record, message: INTERRUPTED_PUSH_MESSAGE, nowMs: ctx.now() }),
       isClaimed: true,
     });
     return 'interrupted';

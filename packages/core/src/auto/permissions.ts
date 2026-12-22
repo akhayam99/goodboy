@@ -57,6 +57,7 @@ const WORKS_ON_ITS_OWN = {
   ...ASKS_BEFORE_RISKY_STEPS,
   startWriters: 'afterPlan',
   push: 'whenChecksPass',
+  forcePush: 'ownBranch',
   addProject: 'whenAllowed',
 } as const satisfies PresetRows;
 
@@ -64,7 +65,6 @@ const ASKS_ONLY_WHEN_UNCLEAR = {
   ...WORKS_ON_ITS_OWN,
   approvePlan: 'skip',
   startWriters: 'free',
-  forcePush: 'ownBranch',
   dependencies: 'allow',
   protectedFiles: 'allow',
   addProject: 'allow',

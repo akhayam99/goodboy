@@ -162,4 +162,39 @@ describe('failureStandingOf', () => {
     expect(standing.failures).toEqual([]);
     expect(standing.isEnded).toBe(false);
   });
+
+  it('ends a stop by the app once its session settled', () => {
+    const standing = failureStandingOf({
+      agents: [anAgent({ id: idOf('a'), status: 'stopped', stoppedBy: 'app', stoppedAt: T(8) })],
+      settledAt: Date.parse(T(9)),
+    });
+
+    expect(standing.endedAgentIds.has(idOf('a'))).toBe(true);
+  });
+
+  it('keeps a stop by the app while its session is not settled', () => {
+    const standing = failureStandingOf({
+      agents: [anAgent({ id: idOf('a'), status: 'stopped', stoppedBy: 'app', stoppedAt: T(8) })],
+    });
+
+    expect(standing.endedAgentIds.has(idOf('a'))).toBe(false);
+  });
+
+  it('keeps a stop you made even when the session settled', () => {
+    const standing = failureStandingOf({
+      agents: [anAgent({ id: idOf('a'), status: 'stopped', stoppedBy: 'you', stoppedAt: T(8) })],
+      settledAt: Date.parse(T(9)),
+    });
+
+    expect(standing.endedAgentIds.has(idOf('a'))).toBe(false);
+  });
+
+  it('ends a stop by the app when its delegation was replaced', () => {
+    const standing = failureStandingOf({
+      agents: [anAgent({ id: idOf('a'), status: 'stopped', stoppedBy: 'app' })],
+      delegations: [{ agentId: idOf('a'), isReplaced: true }],
+    });
+
+    expect(standing.endedAgentIds.has(idOf('a'))).toBe(true);
+  });
 });

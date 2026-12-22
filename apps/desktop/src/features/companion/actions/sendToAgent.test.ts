@@ -69,3 +69,31 @@ describe('a message sent from the phone to a child that is still working', () =>
     expect(sendSequenceOf({ agentId: AGENT })).toBe('0');
   });
 });
+
+describe('a message sent from the phone to a Lead whose branch is finished', () => {
+  it('says it waits, and a second send of the same version is refused', async () => {
+    clearSendSequences();
+    const kit = buildTestStore({
+      state: {
+        sendTurn: vi.fn(async () => ({ blockedOverBudget: false, isBranchHeld: true })),
+      },
+    });
+
+    const result = await sendToAgent({
+      action: actionOf(),
+      getStore: () => kit.store,
+      ports: kit.ports,
+    });
+    const again = await sendToAgent({
+      action: actionOf(),
+      getStore: () => kit.store,
+      ports: kit.ports,
+    });
+
+    expect(result).toEqual({
+      kind: 'failed',
+      error: 'Your message is waiting. Choose where it goes.',
+    });
+    expect(again.kind).toBe('refused');
+  });
+});

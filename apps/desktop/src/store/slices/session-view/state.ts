@@ -17,6 +17,8 @@ import type {
 import type { ResolveItemDraft } from '../../../features/resolve/resolveItemDraft';
 import type { BranchTab } from '../navigation/types';
 import type { ArtifactFilter } from '../../../features/artifacts/artifactCollection';
+import type { LiveWorkRow } from '../../../features/live-state/readLiveWork';
+import type { NextStepOutcome } from '../../../features/suggestions/nextStepGates';
 
 export type SessionViewState = {
   readonly selectedAgentId: Readonly<Record<SessionId, AgentId | null>>;
@@ -29,6 +31,8 @@ export type SessionViewState = {
   readonly branchTab: Readonly<Record<SessionId, BranchTab>>;
   readonly dismissedCheckProposals: Readonly<Record<SessionId, ReadonlyArray<AgentId>>>;
   readonly sessionDismissedNextSteps: Readonly<Record<SessionId, ReadonlySet<string>>>;
+  readonly sessionNextStepOutcomes: Readonly<Record<SessionId, ReadonlyArray<NextStepOutcome>>>;
+  readonly sessionLiveWork: Readonly<Record<SessionId, ReadonlyArray<LiveWorkRow>>>;
   readonly branchThreadId: Readonly<Record<SessionId, string | null>>;
   readonly resolveQueueView: Readonly<Record<SessionId, ResolveQueueView>>;
   readonly resolveItemDrafts: Readonly<

@@ -223,22 +223,22 @@ describe('a provider that refuses the model in its stream and then exits cleanly
     expect(onSettled).toHaveBeenLastCalledWith(expect.objectContaining({ hasFailed: false }));
   });
 
-  it('forgets the model once the provider answers on it again', async () => {
-    useAppStore.setState({
-      unavailableModels: [
-        {
-          providerId: 'codex',
-          accountId: ACCOUNT,
-          modelKey: 'gpt-6.1-sol',
-          plan: null,
-          source: 'refused',
-          checkedAt: Date.now(),
-        },
-      ],
+  it('forgets the model when a run that was already going gets an answer on it', async () => {
+    storySpies.runTurn.mockImplementation((value: unknown) => {
+      useAppStore.setState({
+        unavailableModels: [
+          {
+            providerId: 'codex',
+            accountId: ACCOUNT,
+            modelKey: 'gpt-6.1-sol',
+            plan: null,
+            source: 'refused',
+            checkedAt: Date.now(),
+          },
+        ],
+      });
+      return answer({ args: runArgsOf({ value }) });
     });
-    storySpies.runTurn.mockImplementation((value: unknown) =>
-      answer({ args: runArgsOf({ value }) }),
-    );
 
     await useAppStore
       .getState()

@@ -115,7 +115,7 @@ export const BrowserTabStrip = ({ model, scope, placement }: Props) => {
   const tabNode = ({ item }: TabNodeParams): ReactNode => (
     <ObjectMenuArea
       key={item.tab.id}
-      target={browserTabTargetOf({ model, tab: item.tab })}
+      target={browserTabTargetOf({ model, tab: item.tab, isPin: item.isPin })}
       anchorKey={`browser-tab:${item.tab.id}`}
     >
       <BrowserTabChip

@@ -2,9 +2,9 @@ import { useMemo, type ReactNode } from 'react';
 import { Undo2 } from '@goodboy/ui/icons';
 import { Button, ConfirmPopover, ICON_SIZE, Notice, Tooltip, type NoticeTone } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../store';
 import { NAMES } from '../../../shared/utils/names';
 import { autoUnavailableReason } from '../../auto/autoUnavailableReason';
+import { useAppStore } from '../../../store';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
 import type { ActionConfirm, DiffActionTarget } from '../../actions/types';
 import { useActionControls } from '../../actions/useActionControls';
@@ -111,7 +111,7 @@ export const RebaseStopPanel = ({ sessionId, worktreePath, controls, actions }: 
         return [
           {
             key: 'resolve-auto',
-            label: NAMES.startNewLead,
+            label: actions.leadLabel,
             variant: 'primary',
             run: actions.resolveWithAuto,
             blockedReason: autoBlocked,

@@ -3,6 +3,7 @@ import type { Session } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { captureLocation } from '../../../store/slices/navigation/captureLocation';
 import { isTabView } from '../../../store/slices/navigation/isTabView';
+import { ObjectMenuArea } from '../../../features/actions/ObjectMenuArea';
 import { OverviewTitle } from '../../../features/session/components/SessionOverviewPane/OverviewTitle';
 import { SessionPageTabs } from '../SessionPageTabs';
 import { SessionHeadActions } from './SessionHeadActions';
@@ -35,11 +36,13 @@ export const SessionHead = ({ session }: Props) => {
         data-head-nav="tabs"
         className={cn('flex min-w-0 shrink-0 flex-col', PANE_RHYTHM.head.rows)}
       >
-        <PaneTitleRow
-          title={<OverviewTitle session={session} />}
-          isHeading
-          actions={<SessionHeadActions session={session} isDetail={false} />}
-        />
+        <ObjectMenuArea target={{ kind: 'session', sessionId }} anchorKey={`head:${sessionId}`}>
+          <PaneTitleRow
+            title={<OverviewTitle session={session} />}
+            isHeading
+            actions={<SessionHeadActions session={session} isDetail={false} />}
+          />
+        </ObjectMenuArea>
         <div className="flex min-w-0 items-center gap-default">
           <div className="flex min-w-0 flex-1 flex-col">
             <SessionPageTabs session={session} />

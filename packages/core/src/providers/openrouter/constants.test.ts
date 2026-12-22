@@ -6,7 +6,6 @@ import { strongestModelForTier } from '../strongestModelForTier';
 describe('OPENROUTER_MODELS', () => {
   it('contains the curated pre-slugged catalog', () => {
     expect(OPENROUTER_MODELS.map((model) => model.id)).toEqual([
-      'sonnet-4.5',
       'opus-4.8',
       'gpt-5.4',
       'gemini-3.1-pro',
@@ -64,8 +63,7 @@ describe('OPENROUTER_MODELS', () => {
   });
 
   it('maps wrapped model families and exposes effort variants', () => {
-    expect(OPENROUTER_MODELS.slice(0, 4).map((model) => model.family)).toEqual([
-      'claude',
+    expect(OPENROUTER_MODELS.slice(0, 3).map((model) => model.family)).toEqual([
       'claude',
       'gpt',
       'gemini',

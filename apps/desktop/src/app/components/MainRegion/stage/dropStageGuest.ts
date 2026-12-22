@@ -1,6 +1,6 @@
 import type { DockMoveTarget } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
-import { noteStageRefusal } from '../../../../shared/navigation/noteStageRefusal';
+import { noteStageOutcome } from '../../../../shared/navigation/noteStageOutcome';
 import { moveDockOrStage } from '../../../hooks/useShellRight/moveDockOrStage';
 import { dockToolLabelOf } from '../../../hooks/useShellRight/dockToolLabelOf';
 
@@ -23,16 +23,9 @@ export const dropStageGuest = async ({ toolKey, target }: Params): Promise<boole
   }
   const outcome = await state.returnToolFromStage({
     workspaceId,
-    sessionId: state.currentSessionId,
     key: toolKey,
     title: dockToolLabelOf({ key: toolKey }),
     target,
   });
-  if (!outcome.isDone) {
-    if (outcome.sentence !== null) {
-      noteStageRefusal({ workspaceId, sentence: outcome.sentence });
-    }
-    return false;
-  }
-  return true;
+  return noteStageOutcome({ workspaceId, outcome }).isDone;
 };

@@ -189,6 +189,10 @@ type DismissCheckProposalParams = {
   readonly agentId: AgentId;
 };
 
+type SessionReadParams = {
+  readonly sessionId: SessionId;
+};
+
 type SetDismissedNextStepsParams = {
   readonly sessionId: SessionId;
   readonly fingerprints: ReadonlySet<string>;
@@ -212,6 +216,8 @@ type SessionViewSliceActions = {
   toggleSessionGroup(params: { readonly key: string }): void;
   dismissCheckProposal(params: DismissCheckProposalParams): void;
   setSessionDismissedNextSteps(params: SetDismissedNextStepsParams): void;
+  loadSessionNextStepOutcomes(params: SessionReadParams): Promise<void>;
+  loadSessionLiveWork(params: SessionReadParams): Promise<void>;
   setActiveLens(sessionId: SessionId, lens: LensKind | null): void;
   setFocusedWorkflowRun(sessionId: SessionId, runId: string | null): void;
   setFocusedArtifactId(sessionId: SessionId, artifactId: ArtifactId | null): void;

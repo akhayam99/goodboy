@@ -1,4 +1,5 @@
 import type { SessionId } from '@goodboy/types';
+import { projectIdOfSection } from '../../../features/workspace/projectSection';
 import { locationKey } from './locationKey';
 import { studioKey } from './studio';
 import { HISTORY_LIMIT, type Location, type NavigationStack } from './types';
@@ -20,7 +21,13 @@ const entryStudioOf = ({ location }: EntryStudioParams): string | null => {
   if (studio === null) {
     return null;
   }
-  return studio.kind === 'calendarMeeting' ? studioKey({ studio }) : studio.kind;
+  if (studio.kind === 'calendarMeeting') {
+    return studioKey({ studio });
+  }
+  if (studio.kind === 'workspace' && projectIdOfSection({ section: studio.section }) !== null) {
+    return studioKey({ studio });
+  }
+  return studio.kind;
 };
 
 const isSameEntry = (left: Location, right: Location): boolean =>

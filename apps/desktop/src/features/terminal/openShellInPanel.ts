@@ -39,7 +39,6 @@ export const openShellInPanel = ({ panelKey }: Params): void => {
     void state
       .joinTerminalShell({
         workspaceId,
-        sessionId,
         shellId: fresh.id,
         panelKey,
         index: Number.MAX_SAFE_INTEGER,

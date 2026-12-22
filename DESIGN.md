@@ -221,7 +221,7 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   header and the transcript turns breathe through tokens. A row, a rail and a
   list stay dense.
 - **One overflow menu per scope.** A page, a row or a panel has at most one `⋯`,
-  of five rows or fewer. A detail page shows the menu of what it shows, the
+  of five rows or fewer, and its right click lists the same rows, six at most. A detail page shows the menu of what it shows, the
   session menu is one crumb up. A row enters a menu only when no visible
   control on the same screen already offers its verb, and a repair verb
   (refresh, resync) stays out when a key already runs it. The screen's primary
@@ -575,6 +575,13 @@ second home for them.
   (`shared/components/PlaceSkeleton`) in the shape of what lands: it shows after
   150 ms and only when the code or data is not cached, and a lazy boundary never
   falls back to nothing.
+- **A control waits for its fact, and a list holds still under the pointer.** A
+  button, a label or an intent that depends on a fact is drawn only after the
+  fact is read (rule 20 on the rules card). While the pointer is over the Next
+  or Needs you region, or within 400 ms of a press, the slots keep their order
+  and their place: their text still updates, a move that goes away stays in its
+  place and draws disabled, and a move or a notice that lands later waits until
+  the pointer leaves (`useHeldSlots`, `usePointerHold`).
 - **Disabled is one string.** `DISABLED` from `@goodboy/ui` (the
   `disabled-foreground` label and a not-allowed cursor) styles a disabled
   control. Opacity steps are not a disabled state: `disabled-opacity.test.ts`

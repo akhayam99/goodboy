@@ -13,6 +13,7 @@ import { MoveVerb } from './MoveVerb';
 import { NeedsYouTile } from './NeedsYouTile';
 import { SentToLeadRow } from '../../../work/sendToLead/SentToLeadRow';
 import { sentViewOf } from './sentViewOf';
+import { lockedVerbOf } from './lockedVerbOf';
 import { useMoveLeadSend } from './useMoveLeadSend';
 
 type Props = {
@@ -21,12 +22,24 @@ type Props = {
   readonly actionsFor: ActionCardActions['actionsFor'];
   readonly density: 'needs' | 'row';
   readonly isPrimary: boolean;
+  readonly isGone: boolean;
   readonly project: string | null;
 };
 
-export const MoveCard = ({ sessionId, card, actionsFor, density, isPrimary, project }: Props) => {
-  const { main, second, failure, stop: cardStop = null } = actionsFor({ card });
-  const stop = card.source.kind === 'suggestion' ? cardStop : null;
+export const MoveCard = ({
+  sessionId,
+  card,
+  actionsFor,
+  density,
+  isPrimary,
+  isGone,
+  project,
+}: Props) => {
+  const acts = actionsFor({ card });
+  const { failure, stop: cardStop = null } = acts;
+  const main = lockedVerbOf({ verb: acts.main, isGone });
+  const second = lockedVerbOf({ verb: acts.second, isGone });
+  const stop = card.source.kind === 'suggestion' ? lockedVerbOf({ verb: cardStop, isGone }) : null;
   const why = card.reason ?? card.detail;
   const now = useNow(30_000);
   const leadSend = useMoveLeadSend({ sessionId, card });

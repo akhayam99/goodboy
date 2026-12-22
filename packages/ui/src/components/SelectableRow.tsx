@@ -1,6 +1,13 @@
 import { OptionalTooltip } from './OptionalTooltip';
 import type { TooltipSide } from './Tooltip';
-import type { AriaAttributes, MouseEvent, PointerEvent, ReactNode } from 'react';
+import type {
+  AriaAttributes,
+  KeyboardEventHandler,
+  MouseEvent,
+  MouseEventHandler,
+  PointerEvent,
+  ReactNode,
+} from 'react';
 import { cn } from '../cn';
 import { ROW_INTERACTIVE } from '../rowInteractive';
 import { SELECTED_ROW_CLASSES } from '../selectedRow';
@@ -31,6 +38,11 @@ export type SelectableRowProps = {
   readonly selectedIconTone?: Tone;
   readonly ariaHasPopup?: 'dialog' | 'menu';
   readonly dataAttributes?: Readonly<Record<`data-${string}`, string | boolean | undefined>>;
+  readonly onKeyDown?: KeyboardEventHandler<HTMLElement>;
+  readonly menu?: {
+    readonly onContextMenu: MouseEventHandler<HTMLElement>;
+    readonly onKeyDown: KeyboardEventHandler<HTMLElement>;
+  };
 };
 
 const ROW_CLASSES = cn(
@@ -63,6 +75,8 @@ export const SelectableRow = ({
   selectedIconTone,
   ariaHasPopup,
   dataAttributes,
+  onKeyDown,
+  menu,
 }: SelectableRowProps) => {
   return (
     <OptionalTooltip content={title} shortcut={shortcut} side={tooltipSide}>
@@ -85,6 +99,13 @@ export const SelectableRow = ({
         tabIndex={tabIndex}
         onClick={onClickEvent ?? onClick}
         onPointerDown={onPointerDown}
+        onContextMenu={menu?.onContextMenu}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          if (onKeyDown === undefined || !event.defaultPrevented) {
+            menu?.onKeyDown(event);
+          }
+        }}
         className={cn(
           ROW_CLASSES,
           selected &&

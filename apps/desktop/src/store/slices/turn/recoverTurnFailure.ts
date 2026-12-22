@@ -10,6 +10,10 @@ import type { ProviderId, TurnState } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { CommandError } from '../../../shared/lib/invokeCommand';
 import { ALREADY_SENT_MESSAGE } from './handDelivery';
+import { appTurnError } from './ownFailure/appTurnError';
+import { recordRenderLoop } from './ownFailure/recordRenderLoop';
+import { settleMissingFolder, type MissingFolder } from './ownFailure/settleMissingFolder';
+import { cancelTurn } from '../../../features/chat/turn';
 import { invokeAgentList } from '../../../features/workflows/workflows';
 import { settleLostAdmission } from './unstartedTurn/settleLostAdmission';
 import { failOwnedRun } from './runOwnership/failOwnedRun';
@@ -38,6 +42,7 @@ import { cursorMaxModeMessage, matchCursorMaxModeFailure } from './matchCursorMa
 import { recordTurnSpan } from './recordTurnSpan';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';
 import { selectBlockedModels } from '../providers/selectBlockedModels';
+import { selectNoAccessModels } from '../providers/selectNoAccessModels';
 import type { GetFn, SendTurnResult, SetFn, SendTurnInput, TurnLease } from './types';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import type { TurnContext } from './turnContext';
@@ -108,6 +113,19 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     await settleLostAdmission({ set, get, ctx, err });
     return null;
   }
+  const isAppError = appTurnError.is({ error: err });
+  if (isAppError) {
+    console.warn('An internal error stopped a turn', err);
+    recordRenderLoop({ error: err instanceof Error ? err.cause : err, where: 'settling a turn' });
+    await cancelTurn(runId).catch((cancelError: unknown) =>
+      console.warn('stopping the run after an internal error failed', cancelError),
+    );
+  }
+  const missingFolder: MissingFolder | null =
+    err instanceof CommandError && err.kind === 'working_dir_missing'
+      ? await settleMissingFolder({ get, ctx })
+      : null;
+  const isOwnFailure = isAppError || missingFolder !== null;
   const isAlreadySent = err instanceof CommandError && err.kind === 'delivery_duplicate';
   if (isAlreadySent) {
     onStarted?.();
@@ -129,7 +147,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     });
   }
   const isShownInStream = isTranscriptOwnedTurnError({ error: err });
-  if (!isShownInStream) {
+  if (!isShownInStream && !isOwnFailure) {
     learnFromCliRefusal({
       get,
       providerId: provider,
@@ -151,7 +169,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   });
   void recordTurnFiles();
   const failure = classifyProviderError({ message: rawMessage });
-  if (!cancelledBeforeFailure && !isShownInStream) {
+  if (!cancelledBeforeFailure && !isShownInStream && !isOwnFailure) {
     feedAuthRefusal({ set, get, providerId: provider, runId, message: rawMessage });
   }
   const usageLimitResetAtMs = failure.kind === 'usage_limit' ? (failure.resetAtMs ?? null) : null;
@@ -173,7 +191,8 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
       }),
     }));
   }
-  const failureClass = cancelledBeforeFailure ? null : providerFailureOf({ message: rawMessage });
+  const failureClass =
+    cancelledBeforeFailure || isOwnFailure ? null : providerFailureOf({ message: rawMessage });
   if (failureClass !== null) {
     get().markProviderFailure({ providerId: provider, failure: failureClass });
   }
@@ -184,7 +203,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     failed: { provider, model: spawnModel },
   });
   const plannedFallback =
-    cancelledBeforeFailure || isAlreadySent
+    cancelledBeforeFailure || isAlreadySent || isOwnFailure
       ? null
       : planTurnFallback({
           failure: failure.kind,
@@ -199,6 +218,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
             nowMs: Date.now(),
           }),
           hidden: selectBlockedModels({ state: get() }),
+          refused: selectNoAccessModels({ state: get() }),
           cliVersions: Object.fromEntries(
             (get().providers ?? []).flatMap((entry) =>
               entry.version == null ? [] : [[entry.id, entry.version]],
@@ -218,17 +238,22 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     (plannedFallback.provider !== provider || plannedFallback.model !== spawnModel)
       ? null
       : plannedFallback;
-  const message =
-    maxModeFailure != null
-      ? cursorMaxModeMessage(maxModeFailure)
-      : resolveErrorTurnMessage({
-          message: rawMessage,
-          providerId: provider,
-          identity: get().authResults?.[provider]?.identity ?? null,
-          model: spawnModel,
-          fallbackModel:
-            fallbackPlan != null && fallbackPlan.provider === provider ? fallbackPlan.model : null,
-        });
+  const message = isAppError
+    ? appTurnError.message
+    : missingFolder !== null
+      ? missingFolder.message
+      : maxModeFailure != null
+        ? cursorMaxModeMessage(maxModeFailure)
+        : resolveErrorTurnMessage({
+            message: rawMessage,
+            providerId: provider,
+            identity: get().authResults?.[provider]?.identity ?? null,
+            model: spawnModel,
+            fallbackModel:
+              fallbackPlan != null && fallbackPlan.provider === provider
+                ? fallbackPlan.model
+                : null,
+          });
   const retryTurn = async ({ provider: retryProvider, model: retryModel }: RetryTarget) => {
     const retryState: TurnState = { kind: 'idle', lastActivityAt: now() };
     const retryDerived = applyAgentTurnState(set, sessionId, activeAgentId, retryState, now());
@@ -308,6 +333,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     retry === undefined &&
     assistantText === '' &&
     !cancelledBeforeFailure &&
+    !isOwnFailure &&
     !isAlreadySent;
   if (isResumeFailure) {
     await updateProviderRunStatus(tauriDatabase, runId, {
@@ -391,6 +417,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     runId,
     message,
     retryable: !isAlreadySent && !isRetriedFromItsRow,
+    ...(missingFolder?.mountId != null && { mountId: missingFolder.mountId }),
     at: now(),
   });
   if (resolvedAgentId) {
@@ -413,7 +440,8 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     void get().refreshUnreadWorkspaces();
   }
   progress.lastError = createTranscriptOwnedTurnError({ message: rawMessage, cause: err });
-  progress.failureReason = turnFailureReasonOf({ message: rawMessage });
+  progress.isCopyMissing = missingFolder?.isCopy === true;
+  progress.failureReason = isAppError ? 'app_error' : turnFailureReasonOf({ message: rawMessage });
   progress.providerFailure = failureClass;
   if (!cancelledBeforeFailure && assistantText.length > 0) {
     try {

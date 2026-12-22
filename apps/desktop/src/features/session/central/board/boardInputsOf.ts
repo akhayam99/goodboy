@@ -1,6 +1,7 @@
 import type { Agent, AgentId, OpenQuestion, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { autoTreeWordOf } from '../../../auto/autoTreeWordOf';
+import { agentStateOf } from '../../../workTreeModel/agentStateOf';
 import type { BoardAgent, BoardAsk, BoardLead } from './boardTypes';
 
 type Params = {
@@ -67,32 +68,46 @@ export const boardInputsOf = ({
     if (root === undefined) {
       return [];
     }
-    const { lead } = autoTreeWordOf({ view, rootTurn: rootTurns[root.id] ?? null });
-    const isFailed = lead.reason === 'failed';
+    const { lead, run } = autoTreeWordOf({
+      view,
+      rootTurn: rootTurns[root.id] ?? null,
+      isEnded: endedAgentIds.has(root.id),
+    });
+    const isFailed = lead.reason === 'failed' && run === 'needsYou';
     return [
       {
         id: root.id,
         primaryMountId: view.tree.primaryMountId ?? root.mountId ?? null,
         spendUsd: ownSpendByAgentId.get(root.id) ?? 0,
         elapsedMs: elapsedOf({ agent: root, now }),
-        isRunning: lead.stop === 'working',
-        isBlocked: lead.stop === 'waitsForYou' && !isFailed,
+        isRunning: run === 'running',
+        isBlocked: run === 'needsYou' && !isFailed,
         isFailed,
       },
     ];
   });
   const boardAgents = live
     .filter((agent) => !rootIds.has(agent.id))
-    .map((agent): BoardAgent => ({
-      id: agent.id,
-      leadId: leadIdOf({ id: agent.id }),
-      mountId: agent.mountId ?? null,
-      spendUsd: ownSpendByAgentId.get(agent.id) ?? 0,
-      elapsedMs: elapsedOf({ agent, now }),
-      isRunning: agent.status === 'running',
-      isBlocked: agent.status === 'blocked',
-      isFailed: agent.status === 'failed' && !endedAgentIds.has(agent.id),
-    }));
+    .map((agent): BoardAgent => {
+      const { run } = agentStateOf({
+        agent,
+        turn: undefined,
+        openQuestions: questions.filter(
+          (question) => question.status === 'open' && question.createdByAgentId === agent.id,
+        ),
+        isEnded: endedAgentIds.has(agent.id),
+      });
+      return {
+        id: agent.id,
+        leadId: leadIdOf({ id: agent.id }),
+        mountId: agent.mountId ?? null,
+        spendUsd: ownSpendByAgentId.get(agent.id) ?? 0,
+        elapsedMs: elapsedOf({ agent, now }),
+        isRunning: run === 'running',
+        isBlocked: run === 'needsYou' && agent.status !== 'failed',
+        isFailed: run === 'needsYou' && agent.status === 'failed',
+      };
+    });
   const asks = questions
     .filter((question) => question.status === 'open')
     .map((question): BoardAsk => {

@@ -118,6 +118,41 @@ its agent row still says `running`.
   so Needs you and the ask card read as before.
 - A decided ask, or one the load cannot read, stops the agent.
 
+## The watchdog while the app runs
+
+A reload or a launch is not the only time a row and its process can part. A
+stream that broke, or a turn left `running`, would read running until the next
+launch. `watchLiveRuns` (`store/runtime/live-work/watchLiveRuns/`, mounted in
+`App.tsx`) compares the rows with `turn_list_live` every 15 s.
+
+- It starts when an agent runs or a turn is live, and stops when nothing is.
+  While nothing runs there is no timer; a run still live under a finished row
+  keeps it until that run ends.
+- A running agent whose run is not live goes through `reconcileLoadedAgent`,
+  the same guarded stop as a load: a held admission (120 s), a run this window
+  streams and an undecided permission ask are kept, and the stop is one
+  statement, so with two windows exactly one settles the run. The other window
+  reads the row and adopts it.
+- A run another window started reaches this window through `refreshRunState`
+  with its run id, so the same check settles it when its own window closed
+  before writing the end. A running row with no run id is read from the stored
+  row first: a settled row is adopted, a running one is left while its run is
+  live and goes through the same guarded stop once it is not.
+- A turn state left `running` for a run that is not live goes to idle, and the
+  session's `running` state is written back to idle only by the window that won
+  the stop (`writeOwnedSessionState`).
+- A live run under a failed or stopped row is cancelled on the second look, 15
+  s after the first, so a run that is just ending is never cut.
+- A run that Rust still lists under a running row is never touched.
+- A turn this window still writes is left alone, from before the spawn until
+  its last write, even after the stream ended and the run left the list. The
+  turn registry (`turnSettled.ts`) holds it and `isTurnSettling` is the one
+  reader, used for ghost rows, stale turn states and runs under finished rows.
+  A phase agent resolved inside the turn is bound to the turn's entry. A turn
+  whose promise hangs is protected for 5 minutes after the first look that
+  finds its run gone, then the sweep treats it as any other ghost. Seeing the
+  run alive again starts those 5 minutes over.
+
 ## Quit, update and relaunch
 
 On app exit, and in `restart_prepare` before the updater relaunches, Rust

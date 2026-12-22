@@ -1,4 +1,5 @@
 import { AUTO_WITHDRAWN_REASON } from '@goodboy/core/auto';
+import { AUTO_BRANCH_MERGED_REASON } from '@goodboy/core/auto/branch-merged-reason';
 import {
   getAutoOutbox,
   getAutoTree,
@@ -46,7 +47,9 @@ export const withdrawMessage = async ({
       return { kind: 'withdrawn' };
     }
     const isHeld =
-      row.state === 'pending' || (row.state === 'dropped' && row.droppedReason === 'stopped');
+      row.state === 'pending' ||
+      (row.state === 'dropped' &&
+        (row.droppedReason === 'stopped' || row.droppedReason === AUTO_BRANCH_MERGED_REASON));
     if (!isHeld || row.claimedBy !== null) {
       return { kind: 'delivered' };
     }

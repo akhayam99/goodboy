@@ -66,7 +66,7 @@ joins a force push. The prompt stays under 1,500 words at every level, which
 does every job: asked for one, the Lead says so in one line and splits the work by
 job.
 
-The Lead reads the code itself and sends a small change to one light writer
+The Lead reads the code itself and sends a small change to one writer
 ([the Lead's tools](../auto.md#the-leads-model-and-tools)). When it says what
 happens next it names the hand over by its job. It writes as "I" and follows the
 six rules of the Lead voice ([tone-of-voice.md](../tone-of-voice.md#lead-voice)).
@@ -179,7 +179,10 @@ that has one).
 
 A marked action runs only when the job's row holds it (`canJobEmitMarker`, read
 by `scribeHostActionsOf`): a retarget, close, delete, rename or drop written by a
-scribe, or a comment written by git, is not run.
+scribe, or a comment written by git, is not run. A drop never deletes a branch that
+holds commits on no remote: it keeps it and names it in the result line. Rename and drop
+carry no level gate, as retarget and close carry none at run time; only a remote branch
+delete asks.
 
 ## Git
 
@@ -191,8 +194,8 @@ and it runs checks. A command its grants miss is a bug in the grants, never a
 reason to hand the task to another job: a child that returns with `needs="shell"`
 and a denied call recorded for its turn gets `command_denied`, with a hint that
 does not reroute the task. It does not
-push: `"publish":{"mode":"force"}` on its child goes through the publish path,
-with the backup and the confirmation of a force push
+push: `"publish":"push"` on its child goes through the publish path,
+with the backup and the confirmation when origin must be rewritten
 ([pushing.md](pushing.md#a-force-push)), and a raw `git push` stays denied.
 `rewriter` is an alias: a task named for it starts as git.
 
@@ -288,7 +291,14 @@ the package managers, `cargo`, `go` and `pytest` (`CHECK_GRANTS`) and, for
 `--disallowedTools` patterns are `git commit` and the other index and history
 commands without `history`, `gh pr edit`, `gh pr comment`, every `gh api` write
 flag and `graphql`, `git --output`, `git push`, `--no-verify`, an interactive
-rebase and `gh pr merge`. `readTurnStream` sends the flags as `roleTools` for an
+rebase and `gh pr merge`. Every `git` pattern also exists as
+`git -C <mount root> <verb>` for each mount of the session, an exact path and
+never a wildcard (`roleToolFlagsOf({ role, mountRoots })`); the role and its
+mounts are the only inputs, never the provider or the model. The kickoff of
+each job lists what it can run, sends a pull request read to the bridge instead
+of `gh api graphql`, and says how to hand a push over (commit, then name the
+branch in the report), so `needs_shell` with no denied command has nothing left
+to ask for. `readTurnStream` sends the flags as `roleTools` for an
 Auto child turn only (`roleToolsOf`); `providers/cli_args.rs` applies them on
 Claude and never for the Lead, and a test there reads the sets from `packages/core/src/auto/jobs.ts`.
 Other CLIs keep their own read-only or write mode and the brief lines.

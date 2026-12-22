@@ -22,7 +22,6 @@ import {
 type SummarizerUpsert = { readonly key: SlotKey; readonly value: string };
 let summarizerUpserts: ReadonlyArray<SummarizerUpsert> = [];
 let summarizerDecisionOps: ReadonlyArray<unknown> = [];
-let summarizerNewGoal: string | undefined;
 let summarizeLeadCalls: Array<{
   readonly isLead?: boolean;
   readonly lockedKeys?: ReadonlyArray<SlotKey>;
@@ -55,7 +54,6 @@ vi.mock('@goodboy/core/summarizer', async (importOriginal) => {
           delta: {
             upserts,
             decisionOps: summarizerDecisionOps,
-            ...(summarizerNewGoal !== undefined && { newGoal: summarizerNewGoal }),
           },
           usage: { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, estimatedCostUsd: 0 },
           model: 'claude-haiku-4-5',
@@ -166,7 +164,6 @@ describe('summarizer queue, Lead notes', () => {
     summarizerUpserts = [];
     summarizerDecisionOps = [];
     dbDecisions = [];
-    summarizerNewGoal = undefined;
     summarizeLeadCalls = [];
     dbSlotAuthors = {};
     dbSlotPrevious = {};
@@ -179,12 +176,11 @@ describe('summarizer queue, Lead notes', () => {
     vi.clearAllMocks();
   });
 
-  it('writes Lead notes: asks with the Lead prompt, keeps a slot you edited and records a new goal', async () => {
+  it('writes Lead notes: asks with the Lead prompt, keeps a slot you edited', async () => {
     summarizerUpserts = [
       { key: 'goal', value: 'summarized goal' },
       { key: 'open_questions', value: '- summarized question' },
     ];
-    summarizerNewGoal = 'Add invoices to Harborline.';
     dbSlotAuthors = { goal: 'user' };
     dbSlots = [
       { key: 'goal', value: 'my own goal', enabled: true },
@@ -228,46 +224,9 @@ describe('summarizer queue, Lead notes', () => {
       value: 'my own goal',
       enabled: true,
     });
-    expect(useAppStore.getState().summarizerRounds[SESSION_ID]).toMatchObject({
-      newGoal: 'Add invoices to Harborline.',
-    });
   });
 
-  it('does not move the goal in the pass that offers a new Lead', async () => {
-    summarizerUpserts = [{ key: 'goal', value: 'the new goal rewritten into the old one' }];
-    summarizerNewGoal = 'Add invoices to Harborline.';
-    dbSlots = [{ key: 'goal', value: 'Pause a subscription in payments-api', enabled: true }];
-    const { enqueueSummarizer, summarizerQueues: queues } =
-      await import('./slices/turn/turnHelpers');
-    queues.clear();
-    useAppStore.setState({
-      sessions: [buildSession()],
-      sessionSlots: { [SESSION_ID]: dbSlots },
-      sessionPhaseRuns: { [SESSION_ID]: [LEAD] },
-      summarizerStatus: {},
-      summarizerRounds: {},
-      summarizerPending: {},
-    });
-
-    enqueueSummarizer({
-      set: useAppStore.setState,
-      get: useAppStore.getState,
-      sessionId: SESSION_ID,
-      turnInput: 'start something else',
-      turnOutput: 'turn output',
-      workingDir: null,
-      leadSource: 'user',
-    });
-    await vi.waitFor(() => expect(queues.has(SESSION_ID)).toBe(false));
-
-    expect(upsertContextSlotSpy).not.toHaveBeenCalled();
-    expect(useAppStore.getState().summarizerRounds[SESSION_ID]?.newGoal).toBe(
-      'Add invoices to Harborline.',
-    );
-  });
-
-  it('records no new goal on a turn an agent or the Lead wrote', async () => {
-    summarizerNewGoal = 'Find where MAX_RETRIES is read.';
+  it('tells the summarizer a turn an agent or the Lead wrote is an agent turn', async () => {
     dbSlots = [{ key: 'goal', value: 'Pause a subscription in payments-api', enabled: true }];
     const { enqueueSummarizer, summarizerQueues: queues } =
       await import('./slices/turn/turnHelpers');
@@ -293,7 +252,6 @@ describe('summarizer queue, Lead notes', () => {
     await vi.waitFor(() => expect(queues.has(SESSION_ID)).toBe(false));
 
     expect(summarizeLeadCalls[0]?.turnSource).toBe('agent');
-    expect(useAppStore.getState().summarizerRounds[SESSION_ID]?.newGoal).toBeUndefined();
   });
 
   it('keeps the Constraints you edited and still updates What failed', async () => {
@@ -379,8 +337,7 @@ describe('summarizer queue, Lead notes', () => {
     });
   });
 
-  it('keeps newGoal when a user turn was merged with an agent turn', async () => {
-    summarizerNewGoal = 'Add invoices to Harborline.';
+  it('keeps the user source when a user turn was merged with an agent turn', async () => {
     dbSlots = [{ key: 'goal', value: 'Pause a subscription in payments-api', enabled: true }];
     const {
       enqueueSummarizer,
@@ -427,9 +384,6 @@ describe('summarizer queue, Lead notes', () => {
     await vi.waitFor(() => expect(queues.has(SESSION_ID)).toBe(false));
 
     expect(summarizeLeadCalls[0]?.turnSource).toBe('user');
-    expect(useAppStore.getState().summarizerRounds[SESSION_ID]?.newGoal).toBe(
-      'Add invoices to Harborline.',
-    );
   });
 
   it('leaves a session without a Lead on the normal summary', async () => {
@@ -460,6 +414,5 @@ describe('summarizer queue, Lead notes', () => {
 
     expect(summarizeLeadCalls[0]).toEqual({});
     expect(upsertContextSlotSpy).toHaveBeenCalledTimes(1);
-    expect(useAppStore.getState().summarizerRounds[SESSION_ID]?.newGoal).toBeUndefined();
   });
 });

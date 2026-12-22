@@ -358,6 +358,7 @@ pub(super) fn worktree_rebase_conflicts_blocking(
 pub struct RangeCommit {
     pub sha: String,
     pub subject: String,
+    pub author: String,
 }
 
 #[tauri::command]
@@ -383,14 +384,18 @@ fn worktree_commit_range_blocking(
         return Err(WorktreeError::RepoNotFound(worktree_path));
     }
     let range = format!("{}..{}", validated_rev(&base)?, validated_rev(&head)?);
-    let raw = git(p, &["log", "--reverse", "--format=%H%x1f%s", &range])?;
+    let raw = git(p, &["log", "--reverse", "--format=%H%x1f%ae%x1f%s", &range])?;
     Ok(raw
         .lines()
         .filter_map(|line| {
-            let (sha, subject) = line.split_once('\u{1f}')?;
+            let mut parts = line.splitn(3, '\u{1f}');
+            let sha = parts.next()?;
+            let author = parts.next()?;
+            let subject = parts.next()?;
             Some(RangeCommit {
                 sha: sha.to_string(),
                 subject: subject.to_string(),
+                author: author.to_string(),
             })
         })
         .collect())

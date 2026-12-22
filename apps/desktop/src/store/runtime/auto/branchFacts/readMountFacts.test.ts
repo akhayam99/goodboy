@@ -259,7 +259,9 @@ const briefOf = async ({ state, fixture }: BriefParams): Promise<string> => {
   const readers = makeBranchFactsReaders({
     getState: () => state,
     baseBranchOf: async () => 'main',
-    commitRange: vi.fn(async () => [{ sha: 'abc123def', subject: 'feat: export the ledger' }]),
+    commitRange: vi.fn(async () => [
+      { sha: 'abc123def', subject: 'feat: export the ledger', author: 'ak@harborline.test' },
+    ]),
   });
   const parts = await readBranchFactsOf({ readers, params: paramsOf({ fixture }) });
   return composeBranchFacts({ facts: [{ mountLabel: fixture.mountId, ...parts }] }) ?? '';

@@ -25,8 +25,8 @@ describe('pageCountWordOf', () => {
   });
 
   it.each([
-    [{ runs: 4 }, '4 runs'],
-    [{ runs: 1 }, '1 run'],
+    [{ runs: 4 }, null],
+    [{ runs: 1 }, null],
     [{ runs: 4, runningRuns: 2 }, '2 running'],
     [{ runningRuns: 1, runs: 1 }, '1 running'],
     [{ runs: 0, runningRuns: 0 }, null],
@@ -42,8 +42,8 @@ describe('pageCountWordOf', () => {
   });
 
   it('names a run that waits on you before a running one', () => {
-    expect(wordOf('runs', { runs: 3, runningRuns: 1, waitingRuns: 2 })).toBe('2 items need you');
-    expect(wordOf('runs', { runs: 1, waitingRuns: 1 })).toBe('1 item needs you');
+    expect(wordOf('runs', { runs: 3, runningRuns: 1, waitingRuns: 2 })).toBe('2 need you');
+    expect(wordOf('runs', { runs: 1, waitingRuns: 1 })).toBe('1 needs you');
   });
 
   it('reads Changes as the files changed in a plain folder', () => {
@@ -55,7 +55,7 @@ describe('pageCountWordOf', () => {
     const everything: PageCountFacts = {
       changedFiles: 4,
       runs: 4,
-      runningRuns: 0,
+      runningRuns: 2,
       waitingRuns: 0,
       artifacts: 4,
     };

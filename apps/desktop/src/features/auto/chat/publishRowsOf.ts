@@ -1,5 +1,7 @@
 import { publishOfResult, type ResultPublish } from '@goodboy/core/auto';
+import { publishFactsOf, readInterruptedPush } from '@goodboy/core/auto/publish';
 import type { AutoDelegation } from '@goodboy/db';
+import { knownLaunchStartMs } from '../../../shared/lib/knownLaunchStartMs';
 import { publishLineOf, type PublishLine } from './publishLineOf';
 
 type Params = {
@@ -10,6 +12,7 @@ export type PublishRow = Readonly<{
   delegationId: string;
   branch: string;
   isForce: boolean;
+  facts: ReadonlyArray<string>;
   line: PublishLine;
 }>;
 
@@ -40,8 +43,12 @@ export const publishRowsOf = ({ delegations }: Params): ReadonlyArray<PublishRow
     if (delegation.state !== 'settled') {
       return [];
     }
-    const publish = publishOfResult({ result: delegation.result });
-    if (publish === null || !isAskedOf({ publish })) {
+    const stored = publishOfResult({ result: delegation.result });
+    if (stored === null) {
+      return [];
+    }
+    const publish = readInterruptedPush({ publish: stored, launchStartMs: knownLaunchStartMs() });
+    if (!isAskedOf({ publish })) {
       return [];
     }
     return [
@@ -49,6 +56,7 @@ export const publishRowsOf = ({ delegations }: Params): ReadonlyArray<PublishRow
         delegationId: delegation.id,
         branch: publish.branch ?? 'the branch',
         isForce: publish.mode === 'force',
+        facts: publishFactsOf({ publish }),
         line: publishLineOf({ publish }),
       },
     ];

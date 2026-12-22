@@ -1,4 +1,10 @@
-import type { MouseEvent, PointerEvent, ReactNode } from 'react';
+import type {
+  KeyboardEventHandler,
+  MouseEvent,
+  MouseEventHandler,
+  PointerEvent,
+  ReactNode,
+} from 'react';
 import { cn } from '../../cn';
 import type { PaneSide } from '../../pane/paneTree';
 import { PinnedPlaceGlyph } from './PinnedPlaceGlyph';
@@ -20,6 +26,12 @@ type Props = {
   readonly onSelect: () => void;
   readonly onSelectBeside?: () => void;
   readonly onDragStart?: (event: PointerEvent<HTMLButtonElement>) => void;
+  readonly onKeyDown?: KeyboardEventHandler<HTMLElement>;
+  readonly menu?: {
+    readonly onContextMenu: MouseEventHandler<HTMLElement>;
+    readonly onKeyDown: KeyboardEventHandler<HTMLElement>;
+  };
+  readonly rowKey?: string;
 };
 
 export const PinnedRow = ({
@@ -36,6 +48,9 @@ export const PinnedRow = ({
   onSelect,
   onSelectBeside,
   onDragStart,
+  onKeyDown,
+  menu,
+  rowKey,
 }: Props) => (
   <SelectableRow
     selected={isCurrent}
@@ -47,7 +62,10 @@ export const PinnedRow = ({
       'data-shell-rail-item': id,
       'data-session-row': kind,
       'data-on-stage': isOnStage,
+      'data-row': rowKey,
     }}
+    {...(menu !== undefined && { menu })}
+    {...(onKeyDown !== undefined && { onKeyDown })}
     onClickEvent={(event: MouseEvent<HTMLButtonElement>) => {
       if (event.altKey && onSelectBeside !== undefined) {
         onSelectBeside();

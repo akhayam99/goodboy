@@ -972,7 +972,7 @@ field, the `Dialog` surface table and the mock scenes.
 
 **Drop marks.** One component, `DropMarks` (`dropRoom/`), draws every drop in the stage and the dock with four marks and no words. The **edge bar** is a line on the edge a panel can go to: 2px at 56% of the text colour (`drop-edge`) while quiet, 3px primary (`drop-edge-armed`) when the pointer is in its hit area, a 1px halo of the background colour on both sides, 12px short of each end and 4px inside the cell (`dropEdgeBarOf`). The **landing** (`drop-landing`) is the exact rectangle the commit produces, from the same function the drop runs: a 2px primary stroke inside, an opaque `landing-wash` fill (14% primary over the background, so it reads in light as in dark), the `--radius-frame` radius, a 1px background ring. The **insert line** (`drop-insert`) is 2 by 24px in a tab strip, with the head under it washed (`drop-wash`, primary at 14% over the head, so the tabs stay readable through it; none under forced colors). A **replace** is the landing inset 4px inside the target cell, with the radius reduced by 4px. Only a target the layout model can honour is drawn (`paneMarksOf` asks the judge), only the ones near the pointer (`paneNearMarksOf`), and the edges that face each other across a gap are one bar in the gap, and every mark is at least 3:1 on the background, the drawer and the shell in both themes (`drop-marks.test.ts`). Under forced colors the bars and the line are `Highlight` (the quiet bar `CanvasText`) and the landing is a 2px `Highlight` border on `Canvas`. Marks fade in by opacity in `--duration-quick`, quiet to armed is a colour change, and nothing animates `left`, `top`, `width` or `height`; under reduced motion they appear in place. Dashed borders stay for files dragged from the system (`drop-zone`).
 
-**Make room.** The cell under the pointer is not marked by a card: after 80 ms of hover intent the cells it overlaps move aside to the size the drop will really give them (`dropRoomOf` cuts each cell on the side away from the landing, so both neighbours of a landing between them open; on the stage the exact landing rects of the tree, also for a dock guest) and the landing sits in the space they open. `useDropMakeRoom` is the one owner of that move for the stage and the dock (the dock and a torn Terminal shell call it through `useDockPaneRoom`, which cuts the dock panes the landing covers): a `transform` plus width and height in `--duration-base` and `--ease-enter`, put back when the pointer leaves, on Esc or when the cell goes, and applied with no transition under reduced motion. No feature writes its own copy of it.
+**Make room.** The cell under the pointer is not marked by a card: after 80 ms of hover intent the cells move to the rect the drop will really give them (in the dock the places the next layout solves, the lifted panel included; on the stage the exact landing rects of the tree, also for a dock guest) and the landing sits in the space they open. `useDropMakeRoom` is the one owner of that move for the stage and the dock (the dock calls it through `useDockLiveRooms`, which moves the dock panes, the page and the session cells to the places the next layout gives them; a torn Terminal shell calls it through `useDockPaneRoom`): a `transform` plus width and height in `--duration-base` and `--ease-enter`, put back when the pointer leaves, on Esc or when the cell goes, and applied with no transition under reduced motion. No feature writes its own copy of it.
 
 **Drop chip.** `DropChip` is the one chip, glued to the pointer 12px right and 16px below it and flipping near the window edges: the title of what is dragged, and under it the result in the developer's words once a target is armed, each on one line cut with an ellipsis at 288px; the chip takes its own width, so a flip at the right edge never squeezes it. It sits on the `drop-chip` utility (`floating` at 76% over `blur(14px) saturate(1.5)`, opaque and unblurred under reduced transparency, a `CanvasText` hairline under forced colors) with `shadow-lg` and `floating-edge`. The one live region (`data-drop-live`) carries the same words for a screen reader, for the pointer and the keyboard alike.
 
@@ -1264,7 +1264,7 @@ card and `before:-inset-x-3` for a row. It never bleeds with a margin, because
 
 How the numbers were chosen. The session Overview column was read from its
 classes: the page body sits on the 24 inset, a `SectionHeader` starts at the
-column edge, and a card (`OVERVIEW_CARD_SURFACE`, `p-4`) fills from the column
+column edge, and a card (`p-4`) fills from the column
 edge, so its text starts 16 in. The heading and the card text are on two x
 today, which this table removes. No browser was available to measure the demo
 scene, and jsdom has no layout, so no test measures pixels. Re-measure the
@@ -1328,9 +1328,10 @@ between containers.
   over the page both add `shadow-xl`.
 - A floating panel is never modal: no veil, the page stays live, and the rail
   stays visible.
-- A panel opening or closing eases its own width (`duration-200 ease-enter`,
-  `motion-safe`), and the page content eases to its new width in
-  `DURATION_BASE_MS` beside it. `prefers-reduced-motion` turns both off.
+- A panel opening or closing eases its own width through `useLayoutMotion` (the same
+  motion as every committed layout change, `DURATION_BASE_MS`, `ease-enter`), and the
+  page follows the column. No class carries a width or height transition for it.
+  `prefers-reduced-motion` plays none.
 
 The numbers and the thresholds are in
 [docs/styling.md](../../docs/styling.md#the-window-grid).
@@ -1708,7 +1709,10 @@ appeared stays at least 160 ms (`SKELETON_HOLD_MS`), and it fades out over
 120 ms (`SKELETON_FADE_MS`) from the moment the data is there and the hold is
 met. The rule applies to the first mount per key: a mount that already has
 data shows content at once, and a refresh never brings a skeleton back.
-Reduced motion swaps in place at the same times.
+Reduced motion swaps in place at the same times. `ActionSlotSkeleton` follows the
+same gate for a button that is not known yet: it holds the height of the button
+`size` and one of two widths (one word, two words) from the first frame, so the row
+does not move when the button lands, and draws the bar after the 150 ms.
 
 **Three durations, two curves, two springs.** Every transition and animation takes one of
 `--duration-quick` (120ms: a popover, a fade, anything that leaves),

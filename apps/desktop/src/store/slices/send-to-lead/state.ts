@@ -1,7 +1,7 @@
 import type { AgentId, AutoTreeId, MountId, SessionId, TurnProviderOverride } from '@goodboy/types';
 import type { StoredAttachment } from '../../../features/attachments/pendingAttachment';
 
-export type SentToLeadPhase = 'sending' | 'sent' | 'failed' | 'stopped';
+export type SentToLeadPhase = 'sending' | 'sent' | 'waiting' | 'failed' | 'stopped';
 
 export type SentToLeadTarget = Readonly<{
   treeId: AutoTreeId | null;
@@ -22,6 +22,7 @@ export type SentToLead = Readonly<{
   threadId: string | null;
   mountId: MountId | null;
   branch: string | null;
+  handedMountIds?: ReadonlyArray<MountId>;
   attachments?: ReadonlyArray<StoredAttachment>;
   override?: TurnProviderOverride;
   phase: SentToLeadPhase;

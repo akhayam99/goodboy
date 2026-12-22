@@ -1,7 +1,6 @@
 import type { TerminalTab, TerminalTabId } from '../../../shared/types/terminal';
 import { announce } from '../../../shared/lib/announcer';
 import { useAppStore } from '../../../store';
-import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import {
   EMPTY_DRAWER_GRID,
   TERMINAL_PANEL_KEYS,
@@ -35,10 +34,7 @@ const dropSentenceOf = ({ title, from, move }: SentenceParams): string => {
 
 export const moveTerminalShell = async ({ tab, from, move, known }: Params): Promise<boolean> => {
   const state = useAppStore.getState();
-  const { currentSessionId: sessionId } = state;
-  const workspaceId =
-    (sessionId === null ? null : sessionById(state.sessions, sessionId)?.workspaceId) ??
-    state.currentWorkspaceId;
+  const { currentWorkspaceId: workspaceId } = state;
   if (workspaceId === null) {
     return false;
   }
@@ -51,7 +47,6 @@ export const moveTerminalShell = async ({ tab, from, move, known }: Params): Pro
     move.kind === 'join'
       ? await state.joinTerminalShell({
           workspaceId,
-          sessionId,
           shellId: tab.id,
           panelKey: move.panelKey,
           index: move.index,
@@ -59,7 +54,6 @@ export const moveTerminalShell = async ({ tab, from, move, known }: Params): Pro
         })
       : await state.splitTerminalShell({
           workspaceId,
-          sessionId,
           shellId: tab.id,
           side: move.side,
           known,

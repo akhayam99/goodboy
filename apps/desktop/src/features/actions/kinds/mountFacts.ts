@@ -13,6 +13,8 @@ import {
   mainBehindOf,
 } from '../../../shared/lib/gitStatus';
 import { branchPushFactsOf } from '../../../shared/lib/branchPushState';
+import { ALL_READ } from '../../../shared/lib/allRead';
+import type { FactReads } from '../../../shared/lib/factRead';
 import type { RemoteHostKind } from '../../../shared/utils/remoteHost';
 
 type MountRequestPhase = 'open' | 'draft' | 'merged' | 'closed';
@@ -47,11 +49,14 @@ export type MountFacts = {
   readonly isRebasing: boolean;
   readonly rebaseConflict: MountRebaseConflict | null;
   readonly autoBlockedReason: string | null;
+  readonly hasLead?: boolean;
+  readonly isLeadPushing?: boolean;
   readonly comments: number;
   readonly isScribeWriting: boolean;
   readonly blockers: ReadonlyArray<string>;
   readonly editors: ReadonlyArray<MountEditor>;
   readonly overlapCount?: number;
+  readonly reads?: FactReads;
 };
 
 export type MountRebaseConflict = {
@@ -118,7 +123,10 @@ type Params = {
   readonly onlyOnline: ReadonlyArray<OnlineCommit> | null;
   readonly rebaseConflict: MountRebaseConflict | null;
   readonly autoBlockedReason: string | null;
+  readonly hasLead?: boolean;
+  readonly isLeadPushing?: boolean;
   readonly overlapCount?: number;
+  readonly reads?: FactReads;
 };
 
 export const mountFacts = ({
@@ -146,7 +154,10 @@ export const mountFacts = ({
   onlyOnline,
   rebaseConflict,
   autoBlockedReason,
+  hasLead = false,
+  isLeadPushing = false,
   overlapCount = 0,
+  reads = ALL_READ,
 }: Params): MountFacts => {
   const ahead = status === null ? 0 : (distanceAhead({ distance: status.mainDistance }) ?? 0);
   const push = branchPushFactsOf({ status });
@@ -183,10 +194,13 @@ export const mountFacts = ({
     isRebasing: !isDone && status?.inProgress === 'rebase',
     rebaseConflict: isDone ? null : rebaseConflict,
     autoBlockedReason,
+    hasLead,
+    isLeadPushing,
     comments,
     isScribeWriting,
     blockers,
     editors,
     overlapCount,
+    reads,
   };
 };

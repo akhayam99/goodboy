@@ -98,6 +98,23 @@ const turnListLiveCalls = (): number =>
   storySpies.tauriInvoke.mock.calls.filter(([command]) => command === 'turn_list_live').length +
   storySpies.listLiveRunIds.mock.calls.length;
 
+const settleLateReads = async (): Promise<void> => {
+  let commits = 0;
+  const unsubscribe = useAppStore.subscribe(() => {
+    commits += 1;
+  });
+  let seen = -1;
+  await vi.waitFor(
+    () => {
+      const isQuiet = commits === seen;
+      seen = commits;
+      expect(isQuiet).toBe(true);
+    },
+    { interval: 20, timeout: 5_000 },
+  );
+  unsubscribe();
+};
+
 beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
@@ -137,7 +154,8 @@ beforeEach(async () => {
   await setSetting(db, SETTING_LAST_SESSION_ID, LEDGER_ID);
 });
 
-afterEach(() => {
+afterEach(async () => {
+  await settleLateReads();
   perfSeam.counter = null;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();

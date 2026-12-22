@@ -1,8 +1,11 @@
-import { useCallback, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import { dockFollowRoomsOf } from '../dockFollowRoomsOf';
 import { DropChip } from '../dropRoom/DropChip';
 import { DropMarks } from '../dropRoom/DropMarks';
 import type { DropMarkShape } from '../dropRoom/dropMarkShape';
+import type { DropRoom } from '../dropRoom/DropRoom';
+import { findDockFollowPane } from '../dropRoom/findDockFollowPane';
 import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
 import { useDropRefusalDwell } from '../dropRoom/useDropRefusalDwell';
 import { useDropSay } from '../dropRoom/useDropSay';
@@ -13,6 +16,8 @@ import { paneRoomsOf } from './paneRoomsOf';
 type FindParams = {
   readonly id: string;
 };
+
+const NO_ROOMS: ReadonlyArray<DropRoom> = [];
 
 export const PaneDropGhost = () => {
   const view = useSyncExternalStore(
@@ -28,13 +33,31 @@ export const PaneDropGhost = () => {
     [],
   );
   const rooms = paneRoomsOf({ view });
+  const isHandedOff = view === null && paneDragStore.isHandedOff();
   useDropMakeRoom({
     rooms,
     find,
     isInstantRelease: wasDroppingRef.current,
-    isHandedOff: view === null && paneDragStore.isHandedOff(),
+    isHandedOff,
   });
   const zone = view?.zone ?? null;
+  const draggedId = view?.id ?? null;
+  const hasLanding = view?.landing != null;
+  const dockRooms = useMemo(() => {
+    if (draggedId === null || zone === null || !hasLanding) {
+      return NO_ROOMS;
+    }
+    const pageMinWidth =
+      paneDropRegistry.current()?.pageMinWidth?.({ id: draggedId, zone }) ?? null;
+    return pageMinWidth === null ? NO_ROOMS : dockFollowRoomsOf({ pageMinWidth });
+  }, [draggedId, zone, hasLanding]);
+  useDropMakeRoom({
+    rooms: dockRooms,
+    find: findDockFollowPane,
+    isInstantRelease: wasDroppingRef.current,
+    isHandedOff,
+    isSizeGridOwned: true,
+  });
   const isRefused = zone !== null && view?.label === null;
   const refusalKey =
     zone === null || !isRefused
@@ -54,6 +77,7 @@ export const PaneDropGhost = () => {
   const anchorId = zone === null ? null : zone.kind === 'swap' ? zone.targetId : zone.anchorId;
   const movedIds = new Set(rooms.map((room) => room.id));
   const landed = view.landing?.find((entry) => entry.id === view.id)?.rect ?? null;
+  const isLiftedLanded = rooms.some((room) => room.id === view.id);
   const armedId = zone === null || zone.kind === 'swap' ? null : `${zone.anchorId}:${zone.side}`;
   const edges = view.marks.flatMap((mark): ReadonlyArray<DropMarkShape> => {
     if (mark.bar === null || mark.zone.kind !== 'edge' || movedIds.has(mark.zone.anchorId)) {
@@ -68,7 +92,7 @@ export const PaneDropGhost = () => {
   });
   const marks: ReadonlyArray<DropMarkShape> = [
     ...edges,
-    ...(zone === null || isRefused
+    ...(zone === null || isRefused || (zone.kind !== 'swap' && isLiftedLanded)
       ? []
       : [
           zone.kind === 'swap'

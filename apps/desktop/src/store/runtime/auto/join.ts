@@ -19,6 +19,7 @@ import { brandId, type AutoBatchId, type AutoOutboxId } from '@goodboy/types';
 import { attemptEnvelope } from './attemptEnvelope';
 import { envelopeOf } from './reviseFailure/landAttemptRevision';
 import { isAutoReturnDecided } from '../../../features/auto/isAutoReturnDecided';
+import { readLatestUserAt } from './returns/readLatestUserAt';
 import { hasUnheardReturn } from './returns/hasUnheardReturn';
 import { isFoldedReturn } from './returns/isFoldedReturn';
 import { isLegacyBlock } from './returns/isLegacyBlock';
@@ -289,7 +290,12 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
       (row.joinKey.startsWith(RETURN_JOIN_PREFIX) || row.joinKey.startsWith(UNDECIDED_JOIN_PREFIX)),
   ).length;
   const joined: string[] = [];
-  const soloBatchId = isSoloFinish({ delegations: all, generation: tree.generation })
+  const userAt = await readLatestUserAt({
+    db: ctx.db,
+    treeId,
+    generation: tree.generation,
+  });
+  const soloBatchId = isSoloFinish({ delegations: all, generation: tree.generation, userAt })
     ? delegations[delegations.length - 1]?.batchId
     : undefined;
   for (const [batchId, batch] of batches) {
@@ -375,6 +381,7 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
           isSoloFinish({
             delegations: all,
             generation: tree.generation,
+            userAt,
             outcome: soloMember.latest?.outcome ?? soloMember.delegation.outcome,
             result: envelopeFor({ member: soloMember, generation: tree.generation }),
           }),

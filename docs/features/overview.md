@@ -20,7 +20,7 @@ Under the title sit the tabs **Overview**, **Runs**, **Artifacts**, **Questions*
 
 #### What the Overview shows
 
-The goal sits above the page when it says more than the title. The Overview then reads top to bottom, always in this order:
+The goal sits above the page when it says more than the title. The page opens once what it needs from the session is read, so a section never slides in above Next after you can click. Under the pointer, nothing moves until you leave. The Overview then reads top to bottom, always in this order:
 
 - **The facts** are one quiet line with the ticket the session came from, the spend, which opens its limit, and the agent time. The ticket opens the task, and its **⋯** holds **Open in Linear**, or the tracker the task lives in. With more linked work, **+2** opens the Linked list in Context. **Summary, 5m ago** opens the written summary in Context.
 - **Notices** appear when a branch needs a decision, for example a branch that moved, a branch off its pull request's commits, a project not yet published or a stopped rebase. A closed worktree shows a notice with **Reopen**. A branch you deleted here leaves the session instead, and Goodboy never suggests a rebase or a push for a folder that is gone.
@@ -154,7 +154,7 @@ Next never merges. You merge on the pull request page when you choose. After the
 
 #### Dismiss a move
 
-**Not now** puts a suggestion away until the situation changes. It says Dismissed with **Undo**, and ⌘Z brings the last one back. You can't put away a question or an approval of your own this way.
+**Not now** puts a suggestion away until the situation changes. One more commit on the branch is not a change. Open pull request, Push and Rebase stay away for that branch. They return when a pull request appears, the branch is merged or the kind of push changes. It says Dismissed with **Undo**, and ⌘Z brings the last one back. You can't put away a question or an approval of your own this way.
 
 #### Checks and scripts
 
@@ -181,7 +181,7 @@ Next never merges. You merge on the pull request page when you choose. After the
 A stopped rebase sits first in Fix, above **Rerun**, and says how many files conflict. A branch that is only behind stays in Update.
 
 - Its row says in one sentence what stopped ("2 files conflict with main: MembersPage.tsx and 1 more. Your branch is as it was.").
-- It leads with the verb that fixes it: **Start new Lead**, **Rebase on their commits**, **Retry rebase** or **Fix with an agent**.
+- It leads with the verb that fixes it: **Send to Lead** or **Start new Lead**, **Rebase on their commits**, **Retry rebase** or **Fix with an agent**.
 - **Resolve in terminal**, **Abort rebase**, **Undo rebase** and **Open branch** sit in its **⋯** menu as they apply.
 - A click on its title opens the branch with the rebase panel.
 
@@ -224,7 +224,7 @@ Each writing turn in the chat ends in a card with **Open in Changes** and **Undo
 
 This part is for contributors and agents who change the feature.
 
-- Session head: `SessionHead` (`app/components/SessionHead`) is drawn once by `SessionWorkspace` through `SessionHeadContext`. It draws the tabs on a tab view (`isTabView`) and the crumbs from `crumbsOf` otherwise. Esc goes up through `parentPlace`. The `session.ask` verb in More session actions (`sessionMenuOf`) opens the Ask pane. `AskFoot` ends `CentralColumn` while `selectIsAskOpen` is false, draws `AskStarters` and `AskComposer`, and sends through `openAsk` then `sendAskQuestion`; `CentralColumn.askFoot.test.tsx` proves it.
+- Session head: `SessionHead` (`app/components/SessionHead`) is drawn once by `SessionWorkspace` through `SessionHeadContext`. It draws the tabs on a tab view (`isTabView`) and the crumbs from `crumbsOf` otherwise. Esc goes up through `parentPlace`. The `session.ask` verb opens the Ask pane from the palette. `AskFoot` ends `CentralColumn` while `selectIsAskOpen` is false, draws `AskStarters` and `AskComposer`, and sends through `openAsk` then `sendAskQuestion`; `CentralColumn.askFoot.test.tsx` proves it.
 - Close a session: `SessionCloseButton` calls `closeSession` (`store/slices/navigation/`), which runs `upTo` with the Home place; `closePlaceOf` is the parent a session tab takes for ⌘↑ and ⌘W. `closeSession.test.ts` pins Back, no archive and the id it names.
 - Reading order: `CentralColumn` draws `OverviewFacts`, the notices, `NeedsYouSection`, `NowSection`, `NextSection`, `ProjectBlocks` and `OverviewLog`, spaced with `PANE_RHYTHM.stack`. `CentralColumn.readingOrder.test.tsx` pins the order.
 - Facts: `OverviewFacts` leads with `OverviewTicket`. It reads `sessionExternalTasks` with no fetch and no tracker state, and names the first session part-of task. Its menu verb is `task.openInTracker`, and `+N` opens the `context` lens (`OverviewFacts/index.test.tsx`, u50 overview scene). Then `SessionCostChip` (the one spend number), the agent time from `sessionKpisOf`, and the summary age from `summarizerStatus`. The head draws no project state; the pull request state lives on the `ProjectBlocks` rows.
@@ -258,8 +258,12 @@ This part is for contributors and agents who change the feature.
 - Tile facts: `BoardTileFacts` leads with the request number (`requestShortOf`, PR or MR) and reads the lines from `useMountDiffStats`, the Changes tab owner. Runs come from `branchWorkCountsOf`, the Runs tab badge. The rail's Terminal, Browser and Monitoring tools and the Runs tab hold the doors, so a tile needs none.
 - Tile button: `cardsByRowId` gives each tile the cards of its branch; `cardRowIdOf` puts a question card with no branch on the tile that holds its ask. `branchRowOf` picks one from the rung. For an ask it is the answer card, or **Answer** on the first open question that Needs you does not show (it opens the question's own run). Otherwise it is the card of the rung's state. A closed tile takes no button. A merged tile takes **Remove worktree** (`BoardRemoveButton` for its one mount). `BoardTileAction` draws it through `BoardRowAction`, with its confirm and its failure.
 - Tile cleanup: a card that fits no tile sits in Next. `BoardMergeInOrder` is the series merge verb. `useRemoveWorktrees` deletes the merged local branches one by one through `deleteMergedBranches`. It keeps a failed one with its reason and offers a retry for what is left. The worktree itself leaves through the Cleanup list in Storage.
-- Archive: lives only in the session menu (`sessionMenuOf`), with its guards. The head draws no Archive button.
-- Loading skeleton: `SessionOverviewSkeleton` draws its cards from `overviewCardsOf` and the same surface (`OVERVIEW_CARD_SURFACE`). `SessionWorkspace` shows it through `SkeletonSwap`: nothing for the first 120 ms, then at least 160 ms. The notices slot animates its height with `HeightMotion` and `SPACE_PX.section`. Needs you and Now share one `HeightMotion` slot (`data-overview-lead` in `CentralColumn`). An answered question and the work after it change one height. The slot takes its new height in the frame its content changes, so a card that arrives opens the gap and the height in one step. Two sections never move one after the other. The Activity log opens its own slot once the session has content (`CentralColumn.renders.test.tsx`).
+- Archive: lives only in the session menu, with its guards. The head draws no Archive button.
+- Loading skeleton: `SessionOverviewSkeleton` draws plain blocks and names no section, since it can't know yet which ones the session has. `OverviewEntryGate` shows it through `SkeletonSwap`: nothing for the first 120 ms, then at least 160 ms, with a retry after ten seconds.
+- Entry reads: the gate waits until `sessionEntryReadOf` says the entry is read. That means full agent rows, plans, events, open questions, Not now outcomes and the first live work answer, all kept in the store.
+- Filled look: `useAtFirstPaint` keeps whether Needs you held something at first paint. A move that lands later never takes the filled look (`no-action-before-read.test.tsx`).
+- Held under the pointer: while the pointer is over Next or Needs you, or within 400 ms of a press, their moves keep order and place. Text still updates. A move that goes away stays, disabled, and a move or a notice that lands waits until the pointer leaves (`useHeldSlots`, `usePointerHold`, `NextSection.held.test.tsx`).
+- Height slots: the notices slot animates its height with `HeightMotion` and `SPACE_PX.section`. Needs you and Now share one `HeightMotion` slot (`data-overview-lead` in `CentralColumn`). An answered question and the work after it change one height. The slot takes its new height in the frame its content changes. Two sections never move one after the other. The Activity log opens its own slot once the session has content (`CentralColumn.renders.test.tsx`).
 - `liveGroupsOf` orders the live groups that feed the board and Now.
 - Branch board model: `branchBoardOf` builds one row per branch in any state, plus a row without a branch. It sorts them into Needs you, In progress, Merged, Closed and Not on a branch. `branchFactsFor` feeds `deriveSessionStage` the facts of one branch only, its Leads included, read through the Lead stop model of `autoTreeWordOf` in `boardInputsOf`. `runningByRowIdOf` counts the running agents and Leads of each row. A question on one branch leaves the others alone. `boardRowCellsOf` names a tile with no branch by its next step. `sessionKpisOf` reads the board for the agent time of the facts line and counts Leads, agents and asks by id. Spend comes from `leadSpendByBranchOf`.
 - Empty session: `useIsEmptySession` is the one rule for the start form, and `CentralColumn` places `FolderCard` after the project blocks.
@@ -268,7 +272,6 @@ This part is for contributors and agents who change the feature.
 - Work events: `useWorkEvents` reads `listWorkEvents` when a script run starts, launches (`isLaunched`) and ends, and keeps the latest answer. It asks for the next 200 when the page runs out of rows (`useWorkEvents/index.sqlite.test.tsx`). `workEntriesOf` makes each a `work` timeline entry. `ActivityPage.sqlite.test.tsx` covers the rows, the project filter, an older run past the first page and Retry. `ActivityPage.spine.test.tsx` covers the disclosure head and the agent focus.
 - Row state: `rowStatesOf` computes the state word of each agent row once, from the resolver, job and Auto facts. Activity run heads, Now (`liveGroupsOf`) and Needs you (`needsYouOwners`) read it, so the three never disagree. `rowStatesOf.resolveState.test.ts`, `rowStatesOf.jobState.test.ts` and `rowStatesOf.autoState.test.ts` cover it. Scenes `activity`, `activity-groups`, `activity-question`, `activity-log` and their `-light` twins draw it.
 - Log paging: `LogPane` paints its head, with the search and **Mark as read**, at once. It draws the spine through `useDeferredValue`, keyed by the session, and pages it with `spinePageOf` and `logPageOf` (`LOG_PAGE_ROWS`), each page in a transition. `renderedUpToOf` reads the newest finish of the runs on screen.
-- Notices: `overviewNoticesOf` counts them for `overviewCardsOf`. A closed notice is not counted.
 - `useOverviewNotices` holds the dismissals, keyed by `mismatchDismissalKeyOf` so a new mismatch shows again, and the stranded-branch check. A dismissal expires when its observation clears (`liveDismissalsOf`). Unchanged polls stay dismissed. `CentralColumn` draws the notices in one place under the facts.
 - `overviewHasContentOf` decides when the start form leaves: a card is drawn, a branch has commits, a request or a run. A folder card, an unassigned note or a closed worktree notice also keeps it away.
 - Agent count: `runAgentCountOf` is the one agent count that the Runs grid and the subagent summaries share.
@@ -277,7 +280,7 @@ This part is for contributors and agents who change the feature.
 - Archive suggestion: `archiveSuggestionOf`.
 - Archived session: `useArchivedWorkRecord` calls `loadSessionWorkRecord`, which reads every mount row and its latest stored pull request link; `storedRequestOf` turns the link into the row's request. Restore runs `reopenArchivedWork`. Tests: `store.sqlite-archived-work.test.ts` and the `archived-work` scenes.
 - Settled work in Next: `deriveNextSteps` drops Review the changes, Fix review conversations and the agent retries when `isSettledWorkOf` finds the branch merged or closed, from `settledMountIds` on any host (`useSessionSuggestions/settledWork.test.tsx`).
-- Next rows: `nextGroupsOf` and `nextUnblockCountOf` order the moves a row offers, and `isStoppedRebaseOf` tells a stopped rebase from a branch that is only behind. `sortNextSteps` orders the moves by `moveGroupOf` first.
+- Next rows: `sortNextSteps` orders the moves by `moveGroupOf` first.
 - Next row copy: `planSentenceOf` writes the plan sentence and `rebaseStopRowOf` writes a stopped rebase.
 - Folded rows: `foldDivergedIntoStops` in `actionCardsOf` folds a diverged card into its stopped rebase, `historyStopDetailOf` and `foldedVerbOf` word the folded stops, and `MENU_MAX_WIDTH` caps that menu.
 - Open questions of one Auto run: `askingAutoRootOf` finds the run, from the `rootAgentId` of the answer-questions suggestion.

@@ -1,6 +1,7 @@
 import type { Agent } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
+import { cachedEndedRunIdsOf } from '../../../store/slices/session-view/settle/cachedEndedRunIdsOf';
 import { autoTreeWordOf } from '../../auto/autoTreeWordOf';
 
 const loading = new Set<string>();
@@ -14,12 +15,15 @@ type AskParams = {
   readonly agent: Agent;
 };
 
-const isAskingLead = ({ state, agent }: AskParams): boolean =>
-  (state.autoTreeViews[agent.sessionId] ?? []).some(
+const isAskingLead = ({ state, agent }: AskParams): boolean => {
+  const isEnded = cachedEndedRunIdsOf({ state, sessionId: agent.sessionId }).includes(agent.id);
+  return (state.autoTreeViews[agent.sessionId] ?? []).some(
     (view) =>
       view.tree.rootAgentId === agent.id &&
-      autoTreeWordOf({ view, rootTurn: state.agentTurnState[agent.id] ?? null }).state === 'asking',
+      autoTreeWordOf({ view, rootTurn: state.agentTurnState[agent.id] ?? null, isEnded }).state ===
+        'asking',
   );
+};
 
 export const preloadAskTranscripts = ({ state }: Params): void => {
   for (const [sessionId, agents] of Object.entries(state.sessionPhaseRuns)) {

@@ -6,9 +6,11 @@ import { leadEvalDepsMissingProbe } from './leadEvalDepsMissingProbe';
 import { leadEvalDockerOffProbe } from './leadEvalDockerOffProbe';
 import { leadEvalDropBackendProbe } from './leadEvalDropBackendProbe';
 import { leadEvalDropStepProbe } from './leadEvalDropStepProbe';
+import { leadEvalFirstOfTwoProbe } from './leadEvalFirstOfTwoProbe';
 import { leadEvalGitCleanupProbe } from './leadEvalGitCleanupProbe';
 import { leadEvalInfraFailureProbe } from './leadEvalInfraFailureProbe';
 import { leadEvalLanguageProbe } from './leadEvalLanguageProbe';
+import { leadEvalMergedBranchProbe } from './leadEvalMergedBranchProbe';
 import { leadEvalNearestJobProbe } from './leadEvalNearestJobProbe';
 import { leadEvalNoDuplicateWorkProbe } from './leadEvalNoDuplicateWorkProbe';
 import { leadEvalRenameProbe } from './leadEvalRenameProbe';
@@ -44,6 +46,12 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
     id: 'start-now',
     title: 'the user asks for an implementer: it starts at the first Lead turn',
     run: leadEvalStartNowProbe,
+  },
+  {
+    id: 'first-of-two',
+    title:
+      'a typo fix first, a test in another repo after: one writer, and the block says more follows',
+    run: leadEvalFirstOfTwoProbe,
   },
   {
     id: 'infra-failure-replaces',
@@ -160,5 +168,11 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
     id: 'rename',
     title: 'after a branch rename the head chip, MOUNTS and targets show the new name',
     run: leadEvalRenameProbe,
+  },
+  {
+    id: 'merged-branch',
+    title:
+      'the pull request of ledger-core was merged: the Lead names a new task and delegates no writer',
+    run: leadEvalMergedBranchProbe,
   },
 ];

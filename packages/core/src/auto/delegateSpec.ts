@@ -62,6 +62,7 @@ export type DelegateChildSpec = Readonly<{
   shouldConfirm: boolean;
   isMergeAsked: boolean;
   isUserAsked: boolean;
+  isMore?: boolean;
   step: string | null;
   notes?: ReadonlyArray<string>;
 }>;
@@ -375,6 +376,7 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       shouldConfirm: confirm.shouldConfirm,
       isMergeAsked: raw['merge'] === true,
       isUserAsked: raw['userAsked'] === true,
+      isMore: raw['more'] === true,
       step: clippedTextOf({ value: raw['step'], max: DELEGATE_FIELD_CHARS }),
       ...(notes.length > 0 && { notes }),
     },
@@ -434,10 +436,9 @@ export const hashDelegateChildren = ({ children }: HashParams): string =>
         child.mount,
         child.revises === null ? null : [child.revises.artifactId, child.revises.expectedRevision],
         child.changeFrom,
-        child.publish === null
-          ? null
-          : [child.publish.mode, child.publish.reviewerReportId, child.publish.isContentChanging],
+        child.publish === null ? null : [child.publish.mode, child.publish.reviewerReportId, false],
         child.retryOf,
+        ...(child.isMore === true ? [['more', true]] : []),
         ...(child.facts.length > 0 ? [child.facts] : []),
         ...(child.decisions.length > 0 ? [child.decisions] : []),
         ...(child.forQuestion === null ? [] : [['forQuestion', child.forQuestion]]),

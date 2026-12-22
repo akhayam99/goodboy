@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Agent, SessionId } from '@goodboy/types';
+import { useEndedRunIds } from '../../../shared/hooks/useEndedRunIds';
 import { EMPTY_ARRAY, useAppStore } from '../../../store';
 import { useConversationAsks } from '../../../store/hooks/useConversationAsks';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
@@ -12,6 +13,7 @@ import { AutoDockAttachments } from './AutoDockAttachments';
 import { AutoDockAsk } from './AutoDockAsk';
 import { AutoDockHold } from './AutoDockHold';
 import { AutoDockLive } from './AutoDockLive';
+import { AutoDockMerged } from './AutoDockMerged';
 import { AutoDockNotes } from './AutoDockNotes';
 import { levelGateOf } from '@goodboy/core/auto';
 import { AutoDockPlan } from './AutoDockPlan';
@@ -48,11 +50,13 @@ export const AutoDock = ({
   const { permissions, questions } = useConversationAsks({ sessionId, agentId: rootAgent.id });
   const [untold, setUntold] = useState<Readonly<Record<string, string>>>({});
   const rootTurn = useAppStore((state) => state.agentTurnState[rootAgent.id] ?? null);
+  const endedAgentIds = useEndedRunIds({ sessionId });
   const hasAskAbove = permissions.length > 0 || questions.length > 0;
   const isHoldShown =
     !hasAskAbove &&
     view.hold != null &&
-    autoTreeWordOf({ view, rootTurn }).lead.stop === 'waitsForYou';
+    autoTreeWordOf({ view, rootTurn, isEnded: endedAgentIds.has(rootAgent.id) }).lead.stop ===
+      'waitsForYou';
   const plan = dockPlanOf({ view });
   const isPlanWaiting = plan?.kind === 'waiting';
   const nextStep = dockNextStepOf({ view, agents, untold });
@@ -70,6 +74,7 @@ export const AutoDock = ({
       : asks.first;
   return (
     <div data-auto-dock="" data-dock-row="" className="flex min-w-0 flex-col gap-2 empty:hidden">
+      <AutoDockMerged sessionId={sessionId} view={view} actions={actions} />
       <AutoDockBreaker view={view} actions={actions} />
       {!isHoldShown ? null : (
         <AutoDockHold sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />

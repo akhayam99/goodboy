@@ -35,10 +35,7 @@ import type {
   ResolvedAction,
 } from '../../features/actions/types';
 import { MAX_OVERFLOW_ROWS } from '../../features/actions/overflowCutOf';
-import { portRowMenuOf } from '../../features/actions/portRowMenuOf';
-import { sessionMenuOf } from '../../app/components/SessionActions/sessionMenuOf';
 import { agentHeaderOmitOf } from '../../features/session/components/AgentDetailPane/agentHeaderOmitOf';
-import { AGENT_HEADER_MENU_IDS } from '../../features/session/components/agentHeaderMenuIds';
 import { artifactHeaderOmitOf } from '../../features/artifacts/components/ArtifactShell/artifactHeaderOmitOf';
 import { mountRowMenuOf } from '../../features/session/mountRowMenuOf';
 import { HISTORY_ROW_MENU_IDS } from '../../features/history/components/CommitsHistory/historyRowMenuIds';
@@ -244,30 +241,21 @@ describe('the shape of a menu', () => {
         return;
       }
       seed(value);
-      [false, true].forEach((isArchived) => {
-        record({
-          surface: 'session',
-          state: isArchived ? `${state}, archived menu` : state,
-          entries: entriesOfTarget({ target: SESSION_TARGET, only: sessionMenuOf({ isArchived }) }),
-        });
-      });
+      record({ surface: 'session', state, entries: entriesOfTarget({ target: SESSION_TARGET }) });
     });
   });
 
   describe('agent page header', () => {
     it.each(AGENT_STATES)('%s', (state, value) => {
       seed(value);
-      [false, true].forEach((isAutoRoot) => {
-        record({
-          surface: 'agent',
-          state: isAutoRoot ? `${state}, auto root` : state,
-          entries: entriesOfTarget({
-            target: AGENT_TARGET,
-            viewing: AGENT_VIEWING,
-            omit: agentHeaderOmitOf({ isAutoRoot }),
-            only: AGENT_HEADER_MENU_IDS,
-          }),
-        });
+      record({
+        surface: 'agent',
+        state,
+        entries: entriesOfTarget({
+          target: AGENT_TARGET,
+          viewing: AGENT_VIEWING,
+          omit: agentHeaderOmitOf(),
+        }),
       });
     });
   });
@@ -317,8 +305,11 @@ describe('the shape of a menu', () => {
 
     it.each(PORT_ROW_STATES)('port row: %s', (state, facts) => {
       const actions = resolveActions({ definitions: PORT_KIND.actions, facts });
-      const { omit, onlyOf } = portRowMenuOf({ hasStop: true });
-      record({ surface: 'port', state, entries: entriesDrawn({ actions, omit, onlyOf }) });
+      record({
+        surface: 'port',
+        state,
+        entries: entriesDrawn({ actions, omit: ['port.stop'] }),
+      });
     });
   });
 

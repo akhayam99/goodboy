@@ -154,6 +154,44 @@ A Lead stopped before the send reads "Not delivered: the Lead stopped" with Star
 new Lead, which starts a run with the item as its ask and no form
 (`startRoutedRun`); Undo while it starts stops that tree.
 
+## A message to a merged branch
+
+When every usable mount of the session has an ended pull request on its current
+branch (`finishedMountsOf`: merged or closed, with no live one after it, on GitHub,
+GitLab or Bitbucket), an operator message is saved as a `dropped` row with reason
+`branch_merged` and `endedAs` (`merged`, or `closed` when none was merged)
+(`submitUserMessage`). No turn starts and the hold of a run is not lifted. A note,
+an answer or a message of origin `continue`, `permission`, `answers` or `system` is
+never held. The row stays in the database, so the card survives a restart.
+
+`readAutoTreeViews` reads every held row of the current generation, oldest first,
+as `mergedHold`, and `AutoDockMerged` draws "This branch is merged." (or "This
+pull request is closed.") and "Your message is waiting. Choose where it goes."
+with two buttons. The hold is also an ask: `leadAsksOf` lists it as `branch_ended`,
+`autoTreeWordOf` passes it to `leadStopOf` as held, so the session reads **Needs you**
+with the same title as its reason (`MERGED_HOLD_WORDS`, `mergedHoldWaitWords`,
+`autoGlanceOf`) and the row opens the Lead. Every caller reads the outcome:
+`routeAutoUserTurn` returns `isBranchHeld` and writes no echo, `deliverToLead` marks
+the entry `waiting` instead of `sent` (it reads "Your message is waiting. Choose where
+it goes." until the hold is gone), `handRebaseToLead` leaves the conflict unhanded
+while it waits, and the phone answer says the message waits.
+
+- **Continue here** calls the send now port with the oldest row. The runtime first
+  runs `releaseHeldMessage` (every held row of the generation back to `pending`,
+  `isMergedWaived` set), then delivers them as any other. A second press finds
+  pending rows and sends nothing more. Later messages of the tree find a row with
+  `isMergedWaived` and are not held, and the delivery states the choice instead of
+  "This branch is finished" (see `docs/auto/blocks.md`).
+- **Start a new Lead** first takes each held message without a picture off this
+  branch through the withdraw port (which takes `branch_merged` rows like `stopped`
+  ones), then runs `startLeadFromNotes` with the texts it took as the goal and opens
+  the new task. A message that already went to the Lead is not carried. If a withdraw
+  fails, no Lead starts. If the new Lead fails to start, `putBack` sends each taken
+  text to this Lead again, so it is held again, and the error says so ("Your messages
+  are held on this branch again."), or says they were taken off and could not be put
+  back. A message with an attachment stays held, because `startLeadFromNotes` carries
+  text only; when every held message has one, the button is not shown.
+
 ## A message the tree cannot take
 
 A `user` row is never sent to a tree that cannot run a turn; it reads "Not

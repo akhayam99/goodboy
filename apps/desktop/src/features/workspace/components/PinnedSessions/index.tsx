@@ -3,6 +3,7 @@ import { SidebarSection } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useCurrentSession, useSessions } from '../../../../store';
 import { usePinnedSessionIds } from '../../../../store/slices/session-pins/selectors';
+import { useIsPinningNew } from '../../hooks/useIsPinningNew';
 import { PinnedSessionRow } from './PinnedSessionRow';
 
 type Props = {
@@ -18,11 +19,13 @@ export const PinnedSessions = ({ workspaceId, isInSession }: Props) => {
     () => pinnedIds.flatMap((id) => sessions.filter((session) => session.id === id)),
     [pinnedIds, sessions],
   );
-  if (pinned.length === 0) {
+  const isPinningNew = useIsPinningNew();
+  if (pinned.length === 0 && !isPinningNew) {
     return null;
   }
   return (
     <SidebarSection label="Pinned" scroll="cap">
+      {pinned.length === 0 ? <div data-pin-empty="" className="h-8 shrink-0" /> : null}
       {pinned.map((session) => (
         <PinnedSessionRow
           key={session.id}

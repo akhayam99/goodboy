@@ -18,7 +18,7 @@ tooltips open upward and their captions follow the footer's own `@container/foot
   the Mac first, then the question (`RAIL_TOOLS`, each with its pane id, its one
   sentence `meaning` and optional shortcut), with no heading. All four stay visible on every
   workspace page and belong to the window: a tool open on Home stays open in a
-  session and back ([dock-grid.md](dock-grid.md#the-grid-saved-on-the-session)). Ask is Chat in
+  session and back ([dock-grid.md](dock-grid.md#the-dock-saved-on-the-window)). Ask is Chat in
   the panel and shares its list: with no session it asks about the workspace and the
   question starts a Chat thread (`askInWorkspaceChat`, `WorkspaceAskPane`); in a
   session its threads are Chat rows tied to the session, listed in Chat too

@@ -54,6 +54,7 @@ const AGENT: AgentFacts = {
   agent: anAgent({ id: AGENT_ID, name: 'Implementer' }),
   sessionId: SESSION_ID,
   name: 'Implementer',
+  read: 'read',
   status: 'completed',
   isTurnLive: false,
   isTurnRunning: false,
@@ -157,10 +158,10 @@ describe('palette verbs follow the session state', () => {
     expect(sessionView({ facts: LIVE, query: '' })).toEqual([
       'Open review',
       'Open changes',
-      'Open activity',
       'Open in editor',
-      'Open in Terminal',
       'Open in external terminal',
+      'Open activity',
+      'Open in Terminal',
       'Rename',
       'Ask about this session',
       'Pin session',
@@ -170,8 +171,8 @@ describe('palette verbs follow the session state', () => {
       'Set limit…',
       'Copy title',
       'Copy branch name',
-      'Copy worktree path',
       'Copy pull request link',
+      'Copy worktree path',
     ]);
   });
 
@@ -222,8 +223,8 @@ describe('palette verbs follow the session state', () => {
       'Restore',
       'Copy title',
       'Copy branch name',
-      'Copy worktree path',
       'Copy pull request link',
+      'Copy worktree path',
     ]);
     for (const query of ['archive', 'review', 'diff', 'terminal', 'editor', 'rename', 'start']) {
       expect(sessionView({ facts, query })).toEqual([]);

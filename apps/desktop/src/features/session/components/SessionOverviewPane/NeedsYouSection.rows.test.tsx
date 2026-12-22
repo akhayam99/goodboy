@@ -24,6 +24,7 @@ import {
 import { actionCardsOf, type AutoActionTarget } from '../../central/next/actionCardsOf';
 import type { ActionCardActions } from '../../central/next/useActionCardActions';
 import type { NeedsYouOwner } from '../../timeline/needsYou';
+import type { PointerHold } from '../../../../shared/hooks/usePointerHold';
 import { NeedsYouSection } from './NeedsYouSection';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
@@ -93,6 +94,15 @@ const actionsFor: ActionCardActions['actionsFor'] = () => ({
   foldedTarget: null,
 });
 
+const IDLE_HOLD: PointerHold = {
+  isHeld: false,
+  handlers: {
+    onPointerEnter: () => undefined,
+    onPointerLeave: () => undefined,
+    onPointerDown: () => undefined,
+  },
+};
+
 const KINDS = [
   'neverStarted',
   'failed',
@@ -112,11 +122,13 @@ const show = () => {
   render(
     <NeedsYouSection
       sessionId={SESSION_ID}
-      cards={cards}
+      slots={cards.map((item) => ({ item, isGone: false }))}
       questions={[]}
       permission={null}
       actionsFor={actionsFor}
       kickerById={new Map()}
+      isMovePrimary
+      hold={IDLE_HOLD}
     />,
   );
   return cards;
@@ -144,11 +156,13 @@ const showQuestions = ({ hasMove }: ShowQuestionsParams) => {
   render(
     <NeedsYouSection
       sessionId={SESSION_ID}
-      cards={cards}
+      slots={cards.map((item) => ({ item, isGone: false }))}
       questions={QUESTIONS}
       permission={null}
       actionsFor={actionsFor}
       kickerById={new Map()}
+      isMovePrimary
+      hold={IDLE_HOLD}
     />,
   );
 };

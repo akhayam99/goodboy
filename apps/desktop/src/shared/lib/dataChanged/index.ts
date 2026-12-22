@@ -16,7 +16,7 @@ type WorkspaceDataKey =
   | 'reach.merging'
   | 'reach.pullRequest';
 
-export type SessionFactKind = 'open-question' | 'slack-draft' | 'agent-seen';
+export type SessionFactKind = 'open-question' | 'slack-draft' | 'agent-seen' | 'run-state';
 
 type DataChange =
   | {

@@ -79,6 +79,13 @@ value store (`providers.hiddenModels`). Catalog entries marked `legacy` start
 hidden. The body filters the catalog before `modelAxes` builds the rows, so a
 family with every version hidden leaves the Model row.
 
+A saved list follows the catalog. Boot stores the catalog keys the list was
+saved against (`providers.hiddenModelsSeen`) and, for each key that is new since
+then, hides the model of the same line it replaces. A model that ships already
+legacy starts hidden. A model the user showed by hand stays shown, and a second
+boot changes nothing (`followCatalogHidden`, `followHiddenModelsCatalog`). The
+first boot after the update only records the catalog.
+
 Hidden also means never chosen automatically. `selectableModels` and
 `isModelHidden` (`modelVisibility.ts`) are the one filter. Every automatic choice
 uses it: Auto for roles and background tasks (`resolveAuto`, with no `keptHidden`

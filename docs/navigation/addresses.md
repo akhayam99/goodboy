@@ -158,7 +158,7 @@ Esc stays inert on a session tab (`escapeLadder` reads `parentPlace`, which has 
   branchless session's Changes goes back to Changes, then the Overview.
 - **A tool is not an entry.** The tools open in the dock and belong to the window,
   so Back, Forward, the crumbs and Esc never open or close one
-  ([dock-grid.md](dock-grid.md#the-grid-saved-on-the-session)); ⌘↑ goes to Home.
+  ([dock-grid.md](dock-grid.md#the-dock-saved-on-the-window)); ⌘↑ goes to Home.
 - **An Auto run keeps one frame.** The run page and every agent page under it draw
   the shown agent's page with no rail (`LeadPage`), the agent in the address, so a
   reload, Back and Forward restore it; an agent line in the chat opens that agent. An agent's parent crumb is the

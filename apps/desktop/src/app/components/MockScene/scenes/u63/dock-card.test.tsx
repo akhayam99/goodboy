@@ -119,12 +119,13 @@ describe('the dock card scene', () => {
     const { container } = render(<Scene />);
 
     await waitFor(() =>
-      expect(container.querySelector('[data-dock-focus="pull-request"]')).not.toBeNull(),
+      expect(
+        container.querySelector('[data-dock-pane] [data-drawer-header]')?.textContent ?? '',
+      ).toContain('#418 Make ledger postings idempotent'),
     );
+    expect(container.querySelector('[data-dock-focus="pull-request"]')).not.toBeNull();
     expect(container.querySelector('[data-drawer-main]')).not.toBeNull();
     expect(container.querySelectorAll('[data-dock-pane]')).toHaveLength(1);
-    const head = container.querySelector('[data-dock-pane] [data-drawer-header]');
-    expect(head?.textContent ?? '').toContain('#418 Make ledger postings idempotent');
     const text = container.querySelector('[data-dock-pane]')?.textContent ?? '';
     for (const section of ['Checks', 'Files', 'Conversation']) {
       expect(text, section).toContain(section);

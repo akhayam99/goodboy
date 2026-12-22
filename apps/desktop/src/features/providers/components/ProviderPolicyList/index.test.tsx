@@ -111,16 +111,16 @@ describe('ProviderPolicyList', () => {
 
     expect(rowNames()).toEqual(['anthropic', 'codex', 'cursor']);
     screen.getByText('Default for new work');
-    screen.getByText('Used in this order');
-    screen.getByText('Used when no On provider can work');
+    screen.getByText('Second');
+    screen.getByText('Takes over when none of your On providers can run the work');
   });
 
   it('keeps each subtitle in its own column, beside the policy control and never under it', () => {
     renderList();
 
     const rows: ReadonlyArray<readonly [string, string]> = [
-      ['Codex', 'Used in this order'],
-      ['Cursor', 'Used when no On provider can work'],
+      ['Codex', 'Second'],
+      ['Cursor', 'Takes over when none of your On providers can run the work'],
     ];
     for (const [name, subtitle] of rows) {
       const text = screen.getByText(subtitle);

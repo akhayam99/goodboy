@@ -17,19 +17,19 @@ describe('newestModelKeys', () => {
   it('turns on only the newest version of each line and variant on the five Lead providers', () => {
     const newest = LEAD_PROVIDERS.map((provider) => newestModelKeys({ provider }).length);
     const total = LEAD_PROVIDERS.map((provider) => MODEL_CATALOGS[provider].length);
-    expect(newest).toEqual([4, 4, 21, 3, 15]);
-    expect(total).toEqual([13, 12, 34, 6, 23]);
+    expect(newest).toEqual([4, 4, 17, 4, 12]);
+    expect(total).toEqual([15, 12, 34, 7, 20]);
     const on = newest.reduce((sum, count) => sum + count, 0);
     const all = total.reduce((sum, count) => sum + count, 0);
-    expect([on, all - on]).toEqual([47, 41]);
+    expect([on, all - on]).toEqual([41, 47]);
   });
 
-  it('names Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 on Claude, and no older version', () => {
+  it('names Fable 5.2, Opus 5.6, Sonnet 5.6 and Haiku 5.5 on Claude, and no older version', () => {
     expect([...newestModelKeys({ provider: 'anthropic' })].sort()).toEqual([
       'fable-5.2',
       'haiku-5.5',
-      'opus-5.5',
-      'sonnet-5.5',
+      'opus-5.6',
+      'sonnet-5.6',
     ]);
   });
 
@@ -64,7 +64,8 @@ describe('defaultHiddenModels', () => {
     const hidden = defaultHiddenModels();
     expect(hidden.anthropic).toContain('opus-5');
     expect(hidden.anthropic).toContain('sonnet-4.6');
-    expect(hidden.anthropic).not.toContain('opus-5.5');
+    expect(hidden.anthropic).toContain('opus-5.5');
+    expect(hidden.anthropic).not.toContain('opus-5.6');
     expect(hidden.anthropic).not.toContain('fable-5.2');
     expect(hidden.codex).toContain('gpt-6.1-sol');
     expect(hidden.codex).not.toContain('gpt-6.2-sol');

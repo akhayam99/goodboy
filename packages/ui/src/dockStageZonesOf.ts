@@ -43,6 +43,7 @@ export const dockStageZonesOf = ({ spots, layout }: Params): ReadonlyArray<DockD
     label: spot.label,
     bar: spot.bar,
     ...(spot.rooms === undefined ? {} : { rooms: spot.rooms }),
+    ...(spot.pageMinWidth === undefined ? {} : { pageMinWidth: spot.pageMinWidth }),
     layout,
     swap: null,
   }));

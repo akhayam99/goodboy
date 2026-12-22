@@ -8,7 +8,9 @@ export const PROVIDER_CAPABILITIES: Readonly<Record<ProviderId, ProviderRegistry
     models: MODEL_CATALOGS.anthropic.map((model) => catalogDescriptor({ model })),
   },
   cursor: {
-    models: MODEL_CATALOGS.cursor.map((model) => catalogDescriptor({ model })),
+    get models() {
+      return MODEL_CATALOGS.cursor.map((model) => catalogDescriptor({ model }));
+    },
   },
   codex: {
     models: MODEL_CATALOGS.codex.map((model) => catalogDescriptor({ model })),
@@ -20,7 +22,9 @@ export const PROVIDER_CAPABILITIES: Readonly<Record<ProviderId, ProviderRegistry
     models: MODEL_CATALOGS.copilot.map((model) => catalogDescriptor({ model })),
   },
   opencode: {
-    models: MODEL_CATALOGS.opencode.map((model) => catalogDescriptor({ model })),
+    get models() {
+      return MODEL_CATALOGS.opencode.map((model) => catalogDescriptor({ model }));
+    },
   },
   openrouter: {
     models: MODEL_CATALOGS.openrouter.map((model) => catalogDescriptor({ model })),

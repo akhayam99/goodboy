@@ -2,7 +2,7 @@ import { gridWithDock } from './gridWithDock';
 import { heldBack } from './heldBack';
 import { isWorkspaceTool } from './isWorkspaceTool';
 import { panelsOf } from './panelsOf';
-import type { DrawerGrid, DrawerSliceState, OpenDrawer } from './state';
+import type { DrawerFocus, DrawerGrid, DrawerSliceState, OpenDrawer } from './state';
 import { toolsByUseOf } from './toolsByUseOf';
 
 type Params = {
@@ -27,9 +27,23 @@ const refilled = ({ drawer, back, grid }: Params): Pair => {
   return { drawer, drawerBack: back ?? next };
 };
 
+type FocusParams = {
+  readonly first: DrawerFocus;
+  readonly second: DrawerFocus;
+};
+
+const isSameFocus = ({ first, second }: FocusParams): boolean =>
+  first.at === second.at &&
+  (first.at !== 'tool' || (second.at === 'tool' && first.kind === second.kind));
+
 export const settledSlot = ({ drawer, back, grid }: Params): DrawerSliceState => {
   const pair = refilled({ drawer, back: heldBack({ top: drawer, back }), grid });
   const panels = panelsOf({ top: pair.drawer, back: pair.drawerBack, grid });
   const tools = gridWithDock({ grid, dock: panels.dock });
-  return { ...pair, drawerGrid: { ...tools, focus: panels.focus } };
+  return {
+    ...pair,
+    drawerGrid: isSameFocus({ first: tools.focus, second: panels.focus })
+      ? tools
+      : { ...tools, focus: panels.focus },
+  };
 };

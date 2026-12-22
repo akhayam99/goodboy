@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useCallback, useRef, useState, type CSSProperties } from 'react';
 import {
   cn,
   PANE_LIMITS,
@@ -10,13 +10,18 @@ import {
   usePaneSize,
   type PaneNode,
 } from '@goodboy/ui';
+import { useLayoutMotion } from '@goodboy/ui/layout-motion';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import { sessionTitle } from '../../../../../shared/utils/sessionTitle';
 import { stageLabelOf } from '../stageLabelOf';
+import { useStageIsCrushed } from '../../../../hooks/useStageIsCrushed';
 import { StageSurface } from '../StageSurface';
 import { StageToolCell } from '../StageToolCell';
+import { stageGutterKeyOf } from './stageGutterKeyOf';
+import { stageLayoutFramesOf } from './stageLayoutFramesOf';
+import { writeStageGutterLive } from './writeStageGutterLive';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -31,17 +36,37 @@ type ChangeParams = {
 
 const SEPARATOR_LABEL = 'Resize the sessions';
 
-export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
+export const StageSurfaces = ({ workspaceId, tree: savedTree, activeId, ids }: Props) => {
   const size = usePaneSize();
+  const isCrushed = useStageIsCrushed({
+    tree: savedTree,
+    width: size.width,
+    height: size.height,
+  });
+  const tree = isCrushed ? null : savedTree;
   const [draft, setDraft] = useState<PaneNode | null>(null);
   const resize = useAppStore((state) => state.resizeStage);
   const sessions = useAppStore((state) => state.sessions);
   const shown = draft ?? tree;
+  const rootRef = useRef<HTMLElement | null>(null);
+  const sizeRef = size.ref;
+  const setRoot = useCallback(
+    (node: HTMLElement | null) => {
+      rootRef.current = node;
+      sizeRef(node);
+    },
+    [sizeRef],
+  );
+  useLayoutMotion({
+    signature: JSON.stringify(shown),
+    rootRef,
+    framesOf: stageLayoutFramesOf,
+  });
   const rects = paneRectsOf({ tree: shown, width: size.width, height: size.height });
   const gutters = paneGuttersOf({ tree: shown, width: size.width, height: size.height });
   return (
     <div
-      ref={size.ref}
+      ref={setRoot}
       data-stage-surfaces=""
       data-stage-cells={tree === null ? undefined : ''}
       className="relative h-full w-full min-h-0 min-w-0"
@@ -105,8 +130,8 @@ export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
               });
             return (
               <div
-                key={`${gutter.path.join('.')}-${gutter.index}`}
-                data-pane-gutter=""
+                key={stageGutterKeyOf({ gutter })}
+                data-pane-gutter={stageGutterKeyOf({ gutter })}
                 style={{
                   left: gutter.rect.x,
                   top: gutter.rect.y,
@@ -121,7 +146,17 @@ export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
                   min={min}
                   max={Math.max(min, pair - min)}
                   ariaLabel={SEPARATOR_LABEL}
-                  onChange={(value) => setDraft(change({ value }))}
+                  onChange={(value) => {
+                    const root = rootRef.current;
+                    if (root !== null) {
+                      writeStageGutterLive({
+                        root,
+                        tree: change({ value }),
+                        width: size.width,
+                        height: size.height,
+                      });
+                    }
+                  }}
                   onCommit={(value) => {
                     const committed = change({ value });
                     setDraft(committed);

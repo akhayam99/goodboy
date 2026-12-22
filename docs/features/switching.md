@@ -27,7 +27,9 @@ The sidebar lists the workspace's sessions on every screen. **Pinned** sessions 
 
 ### Pin a session to keep it at the top
 
-Keep the sessions you return to at the top of the sidebar. **Pin session** in the session's action menu, or in **⌘K**, moves the session to the **Pinned** section of the sidebar, which ignores sort and filters. **Unpin session** puts it back. Pinned sessions keep their order on the Board.
+Keep the sessions you return to at the top of the sidebar. **Pin session** in the session's action menu, or in **⌘K**, moves the session to the **Pinned** section of the sidebar, which ignores sort and filters. **Unpin session** puts it back. Pinned sessions keep their order on the Board. Right click a row in the sidebar, or press Shift+F10, to open the same menu there.
+
+You can also drag a row. Drop a session on **Pinned** and a line shows where it will sit. Drop a pinned session on the line you want to reorder it, or below the Pinned section to unpin it. While the pointer is over the sidebar, the sidebar takes the drop. Move it out over the page and the drag opens the session beside the current one, as it always did. With the keyboard, press Shift+Return on a row, choose a place with the arrow keys, press Return to drop and Escape to cancel. ⌘Z undoes the drop, and a drop that cannot be saved leaves the row where it was.
 
 ### Open sessions side by side
 
@@ -36,6 +38,10 @@ Drag a session from the sidebar, the Board or a list to the side of the one you 
 While you drag, thin lines mark only the places that work, and only the ones near the pointer. Two panes side by side share one line in the gap between them. The middle of a pane shows the session you drag in its place, and ⌘Z brings the old one back. The panes already there slide aside to the size the drop will give, and one outline fills the room. Esc, or leaving the page, puts everything back.
 
 Drag a pane by its head to move it the same way, or focus its grip and press an arrow key to swap it with the neighbor on that side. Close a pane and ⌘Z brings it back. The session keeps running. Opening beside, swapping and closing show no toast: the panes already show what changed.
+
+The pane that has the focus has a quiet outline. A maximized session shows a Restore icon in its head, and moving to another session puts the others back. A click that replaces the pane you are in can be undone with ⌘Z too, and a change that cannot happen says why in a short line over the panes.
+
+When the window is too narrow for the panes, only the one you are in shows. The others wait, and come back when there is room again.
 
 ### Now pill
 

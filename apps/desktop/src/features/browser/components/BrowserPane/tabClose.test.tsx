@@ -13,6 +13,8 @@ import {
 } from '../../../../store/storyHarness';
 import type { BrowserTab } from '../../../../store/slices/browser/types';
 import { ToastProvider } from '../../../../shared/components/Toast';
+import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
+import { rightClick } from '../../../../test/rightClickRow';
 import type { BrowserTabFacts } from '../../types';
 import { BrowserPane } from './index';
 
@@ -128,7 +130,9 @@ const chipOf = ({ tabs, name }: ChipParams): HTMLElement => {
 const renderTabs = async (): Promise<HTMLElement> => {
   render(
     <ToastProvider>
-      <BrowserPane sessionId={SESSION_ID} onClose={() => undefined} />
+      <ObjectMenuProvider>
+        <BrowserPane sessionId={SESSION_ID} onClose={() => undefined} />
+      </ObjectMenuProvider>
     </ToastProvider>,
   );
   return screen.findByRole('navigation', { name: 'Browser tabs' });
@@ -214,5 +218,19 @@ describe('closing a browser tab from the strip', () => {
     fireEvent.keyDown(second, { key: 'ArrowLeft' });
 
     expect(document.activeElement).toBe(first);
+  });
+
+  it('closes a background tab from its right click menu, beside the same send row as the page menu', async () => {
+    const tabs = await renderTabs();
+
+    rightClick({ target: chipOf({ tabs, name: 'Tax rates' }) });
+    const menu = await screen.findByRole('menu');
+    within(menu).getByRole('menuitem', { name: /^Add to message/ });
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Close tab' }));
+
+    await waitFor(() => expect(callsOf({ command: 'browser_tab_close' })).toHaveLength(1));
+    expect(callsOf({ command: 'browser_tab_close' })[0]?.[1]).toEqual({
+      args: { tabId: 'live-1' },
+    });
   });
 });

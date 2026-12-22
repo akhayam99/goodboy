@@ -1,10 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import type { Project, WorkspaceId } from '@goodboy/types';
+import type { Project, ProjectId, WorkspaceId } from '@goodboy/types';
 import { SectionHeader, cn } from '@goodboy/ui';
 import { useFrozenOrder } from '../../hooks/useFrozenOrder';
 import { useProjectGitStatuses } from '../../../features/workspace/hooks/useProjectGitStatuses';
 import { NAMES } from '../../utils/names';
 import { GroupCount } from './GroupCount';
+import { liveInOrder } from './liveInOrder';
 import { groupProjects } from './groupProjects';
 import { ProjectLinkCompactRow } from './ProjectLinkCompactRow';
 import { PROJECT_ROW_GRID } from './projectRowGrid';
@@ -25,6 +26,7 @@ type Props = {
   readonly rowBadge?: (params: { readonly project: Project }) => ReactNode;
   readonly editorScripts?: (params: { readonly project: Project }) => ReactNode;
   readonly isRowInitiallyOpen?: (params: ProjectParams) => boolean;
+  readonly focusedProjectId?: ProjectId | null;
 };
 
 export const ProjectGroups = ({
@@ -37,10 +39,16 @@ export const ProjectGroups = ({
   rowBadge,
   editorScripts,
   isRowInitiallyOpen,
+  focusedProjectId = null,
 }: Props) => {
   const [isPointerInside, setIsPointerInside] = useState(false);
   const [isFocusInside, setIsFocusInside] = useState(false);
-  const [isAllExpanded, setIsAllExpanded] = useState(false);
+  const [isAllExpanded, setIsAllExpanded] = useState(
+    () =>
+      focusedProjectId !== null &&
+      groupProjects(projects).all.findIndex((project) => project.id === focusedProjectId) >=
+        SHOWN_BEFORE_EXPAND,
+  );
   const isSearching = query.trim() !== '';
 
   const statuses = useProjectGitStatuses({ workspaceId });
@@ -50,10 +58,14 @@ export const ProjectGroups = ({
   );
 
   const liveGroups = useMemo(() => groupProjects(projects), [projects]);
-  const groups = useFrozenOrder({
+  const frozenGroups = useFrozenOrder({
     value: liveGroups,
     isFrozen: !isSearching && (isPointerInside || isFocusInside),
   });
+  const groups = useMemo(
+    () => liveInOrder({ order: frozenGroups, projects }),
+    [frozenGroups, projects],
+  );
 
   const visibleAll =
     isSearching || isAllExpanded ? groups.all : groups.all.slice(0, SHOWN_BEFORE_EXPAND);
@@ -72,6 +84,7 @@ export const ProjectGroups = ({
       badge={rowBadge?.({ project })}
       scripts={editorScripts?.({ project })}
       isInitiallyOpen={isRowInitiallyOpen?.({ project }) === true}
+      isFocused={project.id === focusedProjectId}
     />
   );
 

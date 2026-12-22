@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { MountId, PullRequestHost, SessionId, WorktreeStatus } from '@goodboy/types';
+import type { MountId, SessionId, WorktreeStatus } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import {
   isWorktreeStatusSettled,
@@ -8,10 +8,10 @@ import {
   worktreeStatusKey,
 } from '../../../store/runtime/worktreeStatuses/cache';
 import { refreshMountRequests } from '../../../store/slices/review-source/refreshMountRequests';
-import { requestHostOf } from '../../../store/slices/review-source/requestHostOf';
-import type { AppState, MountGithubState } from '../../../store/types';
-import type { MountRequestState } from '../../../store/slices/mount-request/state';
-import { mountReadOf, type FactRead, type RetryMountReadParams } from '../../lib/mountReadOf';
+import type { FactRead } from '../../lib/factRead';
+import { mountReadOf, type RetryMountReadParams } from '../../lib/mountReadOf';
+import { mountRemoteReadOf } from '../../lib/mountRemoteReadOf';
+import { readHostOf } from '../../lib/readHostOf';
 
 export const MOUNT_READ_DEADLINE_MS = 6_000;
 
@@ -40,66 +40,6 @@ type MountReads = {
   readonly retry: (params: RetryMountReadParams) => void;
 };
 
-type FetchFacts = {
-  readonly isFetched: boolean;
-  readonly isLoading: boolean;
-  readonly hasFailed: boolean;
-};
-
-type FetchParams = {
-  readonly fetch: FetchFacts | null;
-};
-
-const fetchReadOf = ({ fetch }: FetchParams): FactRead | null => {
-  if (fetch === null) {
-    return null;
-  }
-  if (fetch.hasFailed && !fetch.isLoading) {
-    return 'failed';
-  }
-  return fetch.isFetched ? 'read' : 'reading';
-};
-
-type GithubFactsParams = {
-  readonly github: MountGithubState | undefined;
-};
-
-const githubFactsOf = ({ github }: GithubFactsParams): FetchFacts | null =>
-  github === undefined
-    ? null
-    : {
-        isFetched: github.fetchedAt !== null,
-        isLoading: github.loading,
-        hasFailed: github.failedAt !== null || github.error !== null,
-      };
-
-type RequestFactsParams = {
-  readonly request: MountRequestState | undefined;
-};
-
-const requestFactsOf = ({ request }: RequestFactsParams): FetchFacts | null =>
-  request === undefined
-    ? null
-    : {
-        isFetched: request.fetchedAt !== null,
-        isLoading: request.loading,
-        hasFailed: request.failedAt != null || request.error !== null,
-      };
-
-type HostParams = {
-  readonly state: AppState;
-  readonly sessionId: SessionId;
-  readonly mountId: MountId;
-};
-
-const readHostOf = ({ state, sessionId, mountId }: HostParams): PullRequestHost => {
-  const request = state.mountRequests?.[mountId];
-  if (request !== undefined) {
-    return request.kind;
-  }
-  return requestHostOf({ state, sessionId, mountId });
-};
-
 const NO_IDS: ReadonlySet<string> = new Set();
 
 export const useMountReads = ({
@@ -112,27 +52,10 @@ export const useMountReads = ({
   const remoteReadByMount = useAppStore(
     useShallow((state) =>
       Object.fromEntries(
-        mounts.map((mount): [string, FactRead] => {
-          const isOfflineGithub =
-            state.githubStatus?.available === false &&
-            readHostOf({ state, sessionId, mountId: mount.mountId }) === 'github';
-          if (isOfflineGithub) {
-            return [mount.mountId, 'read'];
-          }
-          const reads = [
-            fetchReadOf({ fetch: githubFactsOf({ github: state.mountGithub?.[mount.mountId] }) }),
-            fetchReadOf({
-              fetch: requestFactsOf({ request: state.mountRequests?.[mount.mountId] }),
-            }),
-          ].filter((read): read is FactRead => read !== null);
-          if (reads.includes('read')) {
-            return [mount.mountId, 'read'];
-          }
-          if (reads.includes('reading') || reads.length === 0) {
-            return [mount.mountId, 'reading'];
-          }
-          return [mount.mountId, 'failed'];
-        }),
+        mounts.map((mount): [string, FactRead] => [
+          mount.mountId,
+          mountRemoteReadOf({ state, sessionId, mountId: mount.mountId }),
+        ]),
       ),
     ),
   );

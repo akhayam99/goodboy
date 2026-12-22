@@ -43,7 +43,7 @@ fn model_id_of(line: &str) -> Option<&str> {
         && id.starts_with(|c: char| c.is_ascii_lowercase())
         && id
             .chars()
-            .all(|c| c.is_ascii_alphanumeric() || "-_.[],:=".contains(c));
+            .all(|c| c.is_ascii_alphanumeric() || "-_.[],:=/".contains(c));
     if !is_id {
         return None;
     }
@@ -81,9 +81,74 @@ fn listed_models(output: &str) -> Vec<String> {
     models
 }
 
-fn cursor_test(binary: &str, timeout: Duration) -> Probed {
+type Parse = fn(&str) -> Vec<String>;
+
+fn opencode_models(output: &str) -> Vec<String> {
+    let clean = super::strip_ansi(output);
+    let mut models: Vec<String> = Vec::new();
+    for line in clean.lines().map(str::trim) {
+        if line.starts_with("```") {
+            return Vec::new();
+        }
+        let Some(id) = model_id_of(line) else {
+            continue;
+        };
+        if id != line || !id.starts_with("opencode/") {
+            continue;
+        }
+        if models.len() >= MAX_LISTED_MODELS {
+            return Vec::new();
+        }
+        if !models.iter().any(|known| known == id) {
+            models.push(id.to_string());
+        }
+    }
+    models
+}
+
+fn copilot_config_models(output: &str) -> Vec<String> {
+    let clean = super::strip_ansi(output);
+    let mut is_listing = false;
+    let mut models: Vec<String> = Vec::new();
+    for line in clean.lines().map(str::trim) {
+        if line.starts_with("```") {
+            return Vec::new();
+        }
+        if line.starts_with("`model`:") {
+            is_listing = true;
+            continue;
+        }
+        if !is_listing || line.is_empty() {
+            if is_listing && !models.is_empty() {
+                return models;
+            }
+            continue;
+        }
+        let Some(quoted) = line
+            .strip_prefix("- \"")
+            .and_then(|rest| rest.strip_suffix('"'))
+        else {
+            if models.is_empty() {
+                continue;
+            }
+            return models;
+        };
+        let Some(id) = model_id_of(quoted).filter(|id| *id == quoted) else {
+            continue;
+        };
+        if models.len() >= MAX_LISTED_MODELS {
+            return Vec::new();
+        }
+        if !models.iter().any(|known| known == id) {
+            models.push(id.to_string());
+        }
+    }
+    models
+}
+
+fn list_test(binary: &str, args: &[&str], parse: Parse, timeout: Duration) -> Probed {
     let mut command = crate::path_env::command(binary);
-    command.arg("models");
+    command.args(args);
     crate::aux_spawn::scrub_nested_session_env(&mut command);
     let output = match probe::run(command, Instant::now() + timeout) {
         Ok(output) => output,
@@ -98,7 +163,7 @@ fn cursor_test(binary: &str, timeout: Duration) -> Probed {
             secs: timeout.as_secs(),
         };
     }
-    let models = listed_models(&output.stdout);
+    let models = parse(&output.stdout);
     if output.code == Some(0) && !models.is_empty() {
         return Probed::Answered { models };
     }
@@ -140,17 +205,22 @@ fn result_of(started: Instant, probed: Probed) -> ConnectionTestResult {
     }
 }
 
+async fn listed(binary: &'static str, args: &'static [&'static str], parse: Parse) -> Probed {
+    tauri::async_runtime::spawn_blocking(move || list_test(binary, args, parse, TEST_TIMEOUT))
+        .await
+        .unwrap_or_else(|e| Probed::Refused {
+            detail: e.to_string(),
+        })
+}
+
 #[tauri::command]
 pub async fn provider_test_connection(provider_id: String) -> ConnectionTestResult {
     let started = Instant::now();
     let result = match provider_id.as_str() {
-        "cursor" => {
-            tauri::async_runtime::spawn_blocking(|| cursor_test("cursor-agent", TEST_TIMEOUT))
-                .await
-                .unwrap_or_else(|e| Probed::Refused {
-                    detail: e.to_string(),
-                })
-        }
+        "cursor" => listed("cursor-agent", &["models"], listed_models).await,
+        "gemini" => listed("agy", &["models"], listed_models).await,
+        "opencode" => listed("opencode", &["models"], opencode_models).await,
+        "copilot" => listed("copilot", &["help", "config"], copilot_config_models).await,
         "anthropic" => match crate::usage_probe::claude_usage_probe().await {
             Ok(_) => Probed::Answered { models: Vec::new() },
             Err(error) => Probed::Refused {
@@ -179,7 +249,12 @@ mod tests {
         let started = Instant::now();
         let result = result_of(
             started,
-            cursor_test(&fake.binary("cursor-agent"), TEST_TIMEOUT),
+            list_test(
+                &fake.binary("cursor-agent"),
+                &["models"],
+                listed_models,
+                TEST_TIMEOUT,
+            ),
         );
         assert!(result.ok);
         assert!(result.millis > 0);
@@ -191,7 +266,12 @@ mod tests {
         let fake = FakeCli::stage("logged-out");
         let result = result_of(
             Instant::now(),
-            cursor_test(&fake.binary("cursor-agent"), TEST_TIMEOUT),
+            list_test(
+                &fake.binary("cursor-agent"),
+                &["models"],
+                listed_models,
+                TEST_TIMEOUT,
+            ),
         );
         assert!(!result.ok);
         assert_eq!(result.outcome, ConnectionOutcome::Refused);
@@ -203,7 +283,12 @@ mod tests {
     fn a_slow_test_times_out_and_reaps_the_cli() {
         let fake = FakeCli::stage("slow");
         let binary = fake.binary("cursor-agent");
-        let result = cursor_test(&binary, Duration::from_millis(1500));
+        let result = list_test(
+            &binary,
+            &["models"],
+            listed_models,
+            Duration::from_millis(1500),
+        );
         assert_eq!(result, Probed::TimedOut { secs: 1 });
         let reported = result_of(Instant::now(), result);
         assert_eq!(reported.outcome, ConnectionOutcome::TimedOut);
@@ -266,5 +351,84 @@ mod tests {
             .collect();
         let text = format!("Available models\n{}", lines.join("\n"));
         assert!(listed_models(&text).is_empty());
+    }
+
+    #[test]
+    fn opencode_lists_only_its_own_zen_ids() {
+        let listed = opencode_models(
+            "opencode/big-pickle\n\u{1b}[36mopencode/acme-flash-free\u{1b}[0m\nanthropic/claude-sonnet-5-5\nerror: no\nopencode/big-pickle\nopencode/a b\n",
+        );
+        assert_eq!(
+            listed,
+            vec![
+                "opencode/big-pickle".to_string(),
+                "opencode/acme-flash-free".to_string(),
+            ],
+        );
+        assert!(opencode_models("").is_empty());
+        assert!(opencode_models("```\nopencode/big-pickle\n```").is_empty());
+        let lines: Vec<String> = (0..=MAX_LISTED_MODELS)
+            .map(|index| format!("opencode/acme-{index}"))
+            .collect();
+        assert!(opencode_models(&lines.join("\n")).is_empty());
+    }
+
+    #[test]
+    fn copilot_help_config_lists_the_model_block_only() {
+        let text = "  `banner`: x\n    - \"always\"\n\n  `model`: AI model.\n    - \"harborline-sol\"\n    - \"northwind-luna\"\n    - \"harborline-sol\"\n    - \"Bad Id\"\n\n  `contextTier`: tier.\n    - \"default\"\n";
+        assert_eq!(
+            copilot_config_models(text),
+            vec!["harborline-sol".to_string(), "northwind-luna".to_string()],
+        );
+        assert!(copilot_config_models("  `banner`: x\n    - \"always\"\n").is_empty());
+        assert!(copilot_config_models("  `model`: AI model.\n").is_empty());
+        assert!(copilot_config_models("```\n  `model`: x\n    - \"a\"\n```").is_empty());
+        let lines: Vec<String> = (0..=MAX_LISTED_MODELS)
+            .map(|index| format!("    - \"acme-model-{index}\""))
+            .collect();
+        let text = format!("  `model`: AI model.\n{}", lines.join("\n"));
+        assert!(copilot_config_models(&text).is_empty());
+    }
+
+    #[test]
+    fn each_cli_answers_through_its_own_list_command() {
+        let fake = FakeCli::stage("ok");
+        let cases: [(&str, &[&str], Parse, &str); 3] = [
+            (
+                "opencode",
+                &["models"],
+                opencode_models,
+                "opencode/acme-flash-free",
+            ),
+            (
+                "copilot",
+                &["help", "config"],
+                copilot_config_models,
+                "northwind-luna",
+            ),
+            ("agy", &["models"], listed_models, "gemini-harborline"),
+        ];
+        for (name, args, parse, expected) in cases {
+            let result = result_of(
+                Instant::now(),
+                list_test(&fake.binary(name), args, parse, TEST_TIMEOUT),
+            );
+            assert!(result.ok, "{name}");
+            assert!(result.models.iter().any(|id| id == expected), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_cli_that_lists_nothing_returns_no_models() {
+        let fake = FakeCli::stage("empty-models");
+        let cases: [(&str, &[&str], Parse); 3] = [
+            ("opencode", &["models"], opencode_models),
+            ("copilot", &["help", "config"], copilot_config_models),
+            ("agy", &["models"], listed_models),
+        ];
+        for (name, args, parse) in cases {
+            let probed = list_test(&fake.binary(name), args, parse, TEST_TIMEOUT);
+            assert!(!matches!(probed, Probed::Answered { .. }), "{name}");
+        }
     }
 }

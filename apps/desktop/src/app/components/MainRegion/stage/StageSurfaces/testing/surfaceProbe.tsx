@@ -3,11 +3,16 @@ import { DockCellContext } from '@goodboy/ui';
 
 type Counts = Record<string, number>;
 
-export const probeLog: { mounts: Counts; unmounts: Counts } = { mounts: {}, unmounts: {} };
+export const probeLog: { mounts: Counts; unmounts: Counts; renders: Counts } = {
+  mounts: {},
+  unmounts: {},
+  renders: {},
+};
 
 export const resetProbeLog = (): void => {
   probeLog.mounts = {};
   probeLog.unmounts = {};
+  probeLog.renders = {};
 };
 
 type Props = {
@@ -16,6 +21,7 @@ type Props = {
 };
 
 const Probe = ({ sessionId }: Props) => {
+  probeLog.renders[sessionId] = (probeLog.renders[sessionId] ?? 0) + 1;
   useEffect(() => {
     probeLog.mounts[sessionId] = (probeLog.mounts[sessionId] ?? 0) + 1;
     return () => {

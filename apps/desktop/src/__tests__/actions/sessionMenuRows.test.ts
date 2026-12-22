@@ -31,7 +31,6 @@ type DrawParams = {
 
 type LabelParams = {
   readonly entries: ReadonlyArray<MenuEntry>;
-  readonly label: string;
 };
 
 let useAppStore: StoryStore;
@@ -68,15 +67,8 @@ const resolved = ({ viewing = null }: DrawParams) =>
 const drawn = ({ viewing = null }: DrawParams): ReadonlyArray<MenuEntry> =>
   toMenuEntries({ actions: resolved({ viewing }), env, run: async () => undefined });
 
-const labelsOf = ({ entries }: Omit<LabelParams, 'label'>): ReadonlyArray<string> =>
+const labelsOf = ({ entries }: LabelParams): ReadonlyArray<string> =>
   entries.flatMap((entry) => (entry.kind === 'item' ? [entry.label] : []));
-
-const childrenOf = ({ entries, label }: LabelParams): ReadonlyArray<string> =>
-  entries.flatMap((entry) =>
-    entry.kind === 'item' && entry.label === label
-      ? (entry.children ?? []).map((child) => child.label)
-      : [],
-  );
 
 describe('the right click list of a session', () => {
   it.each(SESSION_MENU_ROWS)('is an explicit list when %s', (state, rows) => {
@@ -85,40 +77,44 @@ describe('the right click list of a session', () => {
     expect(labelsOf({ entries: drawn({}) })).toEqual(rows);
   });
 
-  it('folds the open and copy rows into Open and Copy, and keeps Ask, Refresh and Select in the palette', () => {
+  it('keeps every other verb in the palette, still resolved for Search or run', () => {
     seedState({ state: 'needs you, with a pull request' });
     const viewing: ActionViewing = { kind: 'selection', id: SESSION };
-    const entries = drawn({ viewing });
+    const labels = labelsOf({ entries: drawn({ viewing }) });
 
-    expect(childrenOf({ entries, label: 'Open' })).toEqual([
-      'Overview',
-      'Review',
-      'Changes',
-      'Activity',
-      'Editor',
-      'Terminal',
-      'External terminal',
-    ]);
-    expect(childrenOf({ entries, label: 'Copy' })).toEqual([
-      'Title',
-      'Branch name',
-      'Worktree path',
-      'Pull request link',
-    ]);
-    const labels = labelsOf({ entries });
-    for (const hidden of ['Ask about this session', 'Refresh session', 'Select']) {
+    for (const hidden of [
+      'Open',
+      'Copy',
+      'Mark as unread',
+      'Start…',
+      'Link work',
+      'Set limit…',
+      'Ask about this session',
+      'Refresh session',
+      'Select',
+    ]) {
       expect(labels).not.toContain(hidden);
     }
     expect(resolved({ viewing }).map((action) => action.id)).toEqual(
-      expect.arrayContaining(['session.ask', 'session.refresh', 'session.select']),
+      expect.arrayContaining([
+        'session.open',
+        'session.spend',
+        'session.ask',
+        'session.refresh',
+        'session.select',
+        'session.copyTitle',
+        'session.startRun',
+      ]),
     );
-    expect(entries.filter((entry) => entry.kind === 'separator')).toHaveLength(1);
   });
 
-  it('keeps a lone copy row flat with its full label', () => {
-    seedState({ state: 'draft' });
+  it.each(SESSION_MENU_ROWS)('draws at most six rows and no submenu when %s', (state) => {
+    seedState({ state });
+    const entries = drawn({});
 
-    expect(labelsOf({ entries: drawn({}) })).toContain('Copy title');
-    expect(childrenOf({ entries: drawn({}), label: 'Copy' })).toEqual([]);
+    expect(labelsOf({ entries }).length).toBeLessThanOrEqual(6);
+    expect(entries.every((entry) => entry.kind !== 'item' || entry.children === undefined)).toBe(
+      true,
+    );
   });
 });

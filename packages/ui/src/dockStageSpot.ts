@@ -1,5 +1,5 @@
 import type { DockRect } from './dockDropZonesOf';
-import type { DropRoom } from './dropRoom/dropRoomOf';
+import type { DropRoom } from './dropRoom/DropRoom';
 import type { PaneSide } from './pane/paneTree';
 
 export type DockStageSpot = {
@@ -12,6 +12,7 @@ export type DockStageSpot = {
   readonly label: string;
   readonly isGutter: boolean;
   readonly rooms?: ReadonlyArray<DropRoom>;
+  readonly pageMinWidth?: number;
 };
 
 type SpotsParams = {

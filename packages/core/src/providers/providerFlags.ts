@@ -7,6 +7,7 @@ export type ProviderFlags = {
   readonly statusSlot: ProviderStatusSlot | null;
   readonly shouldReplayHistoryAsText: boolean;
   readonly hasAccountTest: boolean;
+  readonly hasAccountModelList: boolean;
   readonly canFollowRules: boolean;
   readonly hasCustomEndpoint: boolean;
   readonly hasAcpAgent: boolean;
@@ -25,6 +26,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     statusSlot: 'providerStatus',
     shouldReplayHistoryAsText: false,
     hasAccountTest: true,
+    hasAccountModelList: false,
     canFollowRules: true,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
@@ -41,6 +43,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     statusSlot: 'cursorStatus',
     shouldReplayHistoryAsText: true,
     hasAccountTest: true,
+    hasAccountModelList: true,
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
@@ -57,6 +60,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     statusSlot: 'codexStatus',
     shouldReplayHistoryAsText: true,
     hasAccountTest: true,
+    hasAccountModelList: false,
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
@@ -72,7 +76,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     binary: 'agy',
     statusSlot: 'geminiStatus',
     shouldReplayHistoryAsText: true,
-    hasAccountTest: false,
+    hasAccountTest: true,
+    hasAccountModelList: true,
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
@@ -88,7 +93,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     binary: 'copilot',
     statusSlot: null,
     shouldReplayHistoryAsText: false,
-    hasAccountTest: false,
+    hasAccountTest: true,
+    hasAccountModelList: false,
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
@@ -104,7 +110,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     binary: 'opencode',
     statusSlot: null,
     shouldReplayHistoryAsText: false,
-    hasAccountTest: false,
+    hasAccountTest: true,
+    hasAccountModelList: true,
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
@@ -121,6 +128,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     statusSlot: null,
     shouldReplayHistoryAsText: false,
     hasAccountTest: false,
+    hasAccountModelList: false,
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
@@ -137,6 +145,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     statusSlot: null,
     shouldReplayHistoryAsText: false,
     hasAccountTest: false,
+    hasAccountModelList: false,
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
@@ -153,6 +162,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     statusSlot: null,
     shouldReplayHistoryAsText: false,
     hasAccountTest: false,
+    hasAccountModelList: false,
     canFollowRules: false,
     hasCustomEndpoint: true,
     hasAcpAgent: false,
@@ -169,6 +179,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     statusSlot: null,
     shouldReplayHistoryAsText: true,
     hasAccountTest: false,
+    hasAccountModelList: false,
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: true,

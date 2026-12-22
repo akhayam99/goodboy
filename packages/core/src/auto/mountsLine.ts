@@ -5,15 +5,17 @@ export const NO_MOUNTS_LINE =
 
 type MountsLineParams = {
   readonly mounts: ReadonlyArray<PickableMount>;
+  readonly finishedIds?: ReadonlyArray<string>;
 };
 
-export const buildMountsLine = ({ mounts }: MountsLineParams): string => {
+export const buildMountsLine = ({ mounts, finishedIds = [] }: MountsLineParams): string => {
   const usable = mounts.filter((mount) => isUsableMount({ mount }));
   if (usable.length === 0) {
     return NO_MOUNTS_LINE;
   }
-  const entries = usable.map(
-    (mount) => `${mount.id} (${mount.mountName ?? 'unnamed'}, branch ${mount.branch})`,
-  );
+  const entries = usable.map((mount) => {
+    const finished = finishedIds.includes(mount.id) ? ', finished: its pull request ended' : '';
+    return `${mount.id} (${mount.mountName ?? 'unnamed'}, branch ${mount.branch}${finished})`;
+  });
   return `MOUNTS: ${entries.join('; ')}.`;
 };

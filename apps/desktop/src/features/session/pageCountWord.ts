@@ -14,31 +14,20 @@ const RUNNING_SUFFIX = ' running';
 
 type RunningParams = {
   readonly running: number;
-  readonly total: number;
-  readonly noun: string;
-  readonly waiting?: number;
+  readonly waiting: number;
 };
 
-const runningOr = ({ running, total, noun, waiting = 0 }: RunningParams): string | null => {
+const runningOr = ({ running, waiting }: RunningParams): string | null => {
   if (waiting > 0) {
-    return needsYouText({ count: waiting, unit: 'items' });
+    return needsYouText({ count: waiting, unit: 'runs' });
   }
-  if (running > 0) {
-    return `${running}${RUNNING_SUFFIX}`;
-  }
-  return total > 0 ? countNoun({ count: total, one: noun }) : null;
+  return running > 0 ? `${running}${RUNNING_SUFFIX}` : null;
 };
 
 const COUNT_WORD: Readonly<Record<CountedPageId, (facts: PageCountFacts) => string | null>> = {
   files: (facts) =>
     facts.changedFiles > 0 ? countNoun({ count: facts.changedFiles, one: 'file' }) : null,
-  runs: (facts) =>
-    runningOr({
-      running: facts.runningRuns,
-      total: facts.runs,
-      noun: 'run',
-      waiting: facts.waitingRuns,
-    }),
+  runs: (facts) => runningOr({ running: facts.runningRuns, waiting: facts.waitingRuns }),
   artifacts: (facts) =>
     facts.artifacts > 0 ? countNoun({ count: facts.artifacts, one: 'artifact' }) : null,
 };

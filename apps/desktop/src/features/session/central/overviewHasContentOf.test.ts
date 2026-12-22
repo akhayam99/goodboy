@@ -7,8 +7,6 @@ import { overviewHasContentOf } from './overviewHasContentOf';
 
 const NOW = Date.UTC(2026, 10, 6, 9, 0, 0);
 
-const NEEDS_YOU_EMPTY = { id: 'needs-you', title: 'Needs you', count: 0 } as const;
-
 type EntriesParams = {
   readonly isRequested?: boolean;
   readonly liveCount?: number;
@@ -54,7 +52,6 @@ describe('overviewHasContentOf', () => {
   it('is empty for a mount just created: no commits, no request, no run', () => {
     expect(
       overviewHasContentOf({
-        shown: [NEEDS_YOU_EMPTY],
         entries: entriesOf({ status: FRESH }),
         ...NO_EXTRA,
       }),
@@ -62,15 +59,12 @@ describe('overviewHasContentOf', () => {
   });
 
   it('is empty for a mount whose status is not read yet', () => {
-    expect(
-      overviewHasContentOf({ shown: [NEEDS_YOU_EMPTY], entries: entriesOf(), ...NO_EXTRA }),
-    ).toBe(false);
+    expect(overviewHasContentOf({ entries: entriesOf(), ...NO_EXTRA })).toBe(false);
   });
 
   it('holds content once the mount has commits', () => {
     expect(
       overviewHasContentOf({
-        shown: [NEEDS_YOU_EMPTY],
         entries: entriesOf({ status: AHEAD }),
         ...NO_EXTRA,
       }),
@@ -80,7 +74,6 @@ describe('overviewHasContentOf', () => {
   it('holds content once the mount has a request', () => {
     expect(
       overviewHasContentOf({
-        shown: [NEEDS_YOU_EMPTY],
         entries: entriesOf({ isRequested: true }),
         ...NO_EXTRA,
       }),
@@ -90,18 +83,7 @@ describe('overviewHasContentOf', () => {
   it('holds content while a run works on the mount', () => {
     expect(
       overviewHasContentOf({
-        shown: [NEEDS_YOU_EMPTY],
         entries: entriesOf({ liveCount: 1 }),
-        ...NO_EXTRA,
-      }),
-    ).toBe(true);
-  });
-
-  it('holds content when a card is drawn', () => {
-    expect(
-      overviewHasContentOf({
-        shown: [{ id: 'running', title: 'Running', count: 1 }],
-        entries: [],
         ...NO_EXTRA,
       }),
     ).toBe(true);
@@ -114,7 +96,6 @@ describe('overviewHasContentOf', () => {
   ])('holds content while %s is drawn, so the start form stays away', (_name, extra) => {
     expect(
       overviewHasContentOf({
-        shown: [NEEDS_YOU_EMPTY],
         entries: entriesOf({ status: FRESH }),
         ...NO_EXTRA,
         ...extra,

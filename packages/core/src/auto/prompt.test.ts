@@ -113,14 +113,17 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).not.toContain('send a scout one narrow question');
   });
 
-  it('states the size rule: small work is one light agent the app ends, with no planner and no review', () => {
+  it('states the size rule: small work is one agent and the app ends the run by the measured diff, with no planner and no review', () => {
     const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('SIZE RULE.');
     expect(prompt).toContain('at most 2 known files, about 30 lines');
     expect(prompt).not.toContain('"solo"');
-    expect(prompt).toContain('`"weight":"light"`');
-    expect(prompt).toContain('no planner, no reviewer, no turn for you');
+    expect(prompt).not.toContain('"weight":"light"');
+    expect(prompt).toContain(
+      'The app ends the run if the diff stays that small and nothing publishes',
+    );
+    expect(prompt).toContain('If more work follows this step, add `"more":true`.');
     expect(prompt).toContain('continue the same agent once with the reason');
     for (const level of [1, 2, 3, 4, 5] as const) {
       expect(buildAutoSystemPrompt({ level })).toContain('SIZE RULE.');
@@ -250,7 +253,8 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('An agent never pushes');
     expect(prompt).toContain('You push the checked commit once its checks are not red');
     expect(prompt).toContain('"publish":"push"');
-    expect(prompt).toContain('(the user confirms it first)');
+    expect(prompt).toContain('the user confirms a force push');
+    expect(prompt).not.toContain('changesContent');
     expect(prompt).not.toContain('Goodboy pushes');
     expect(
       parseDelegateSpec({

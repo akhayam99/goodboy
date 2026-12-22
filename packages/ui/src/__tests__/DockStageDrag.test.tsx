@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DockGridHarness } from './DockGridHarness';
 import { DrawerFrame } from '../components/DrawerFrame';
 import { DockCellContext } from '../dockCellContext';
+import { dockFrameProbe } from '../dockFrameProbe';
 import type { DockGridSpec } from '../dockGridSpec';
 import type { DockStageSpot } from '../dockStageSpot';
 import { SPLIT_DRAG_ATTRIBUTE } from '../splitDragAttribute';
@@ -177,6 +178,27 @@ describe('dragging a Terminal onto the stage', () => {
     await dragTo({ x: 110, y: 780 });
 
     expect(statusOf()).toBe('Between Ledger core and Notify relay');
+  });
+
+  it('moves the dock panes the next stage would move, while the stage target is armed', async () => {
+    const wide = { width: 400, dragMax: 600, panes: [{ key: 'terminal', weight: 1 }] };
+    const unpublish = dockFrameProbe.publish({
+      probe: ({ pageMinWidth, without }) =>
+        pageMinWidth === 900 && without === 'terminal'
+          ? {
+              grid: { x: 1200, y: 0, width: 400, height: 600 },
+              now: { boxes: [wide], mode: 'push' },
+              next: { boxes: [{ ...wide, width: 300 }], mode: 'push' },
+            }
+          : null,
+    });
+    renderGrid({ spots: [{ ...GUTTER, pageMinWidth: 900 }] });
+
+    await dragTo({ x: 120, y: 750 });
+    const pane = document.querySelector<HTMLElement>('[data-dock-pane="terminal"]');
+    unpublish();
+
+    expect(pane?.style.width).toBe('300px');
   });
 
   it('writes nothing when Esc cancels over a stage target', async () => {

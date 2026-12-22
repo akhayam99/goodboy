@@ -41,6 +41,7 @@ import {
   seedColumn,
   sessionOf,
 } from '../../../features/workspace/testing/sessionColumn';
+import { aView, FIXTURE_ROOT } from '../../../features/auto/testing/autoViewFixtures';
 import { aPlan, aStoredPlan } from '../../../test/planFixtures';
 import { stageInfoOf } from './stageInfoOf';
 
@@ -271,7 +272,7 @@ describe('stageInfoOf and work that never opens a pull request', () => {
       },
     });
 
-    expect(infoOf(session).stage).toBe('running');
+    expect(infoOf(session)).toMatchObject({ stage: 'running', runningCount: 1 });
   });
 
   it('leaves a writer on a mounted project to its pull request', () => {
@@ -324,5 +325,36 @@ describe('stageInfoOf and a plan the planner is revising', () => {
     });
 
     expect(infoOf(session).attention).not.toBe('plan-approval');
+  });
+});
+
+describe('stageInfoOf and a Lead that waits for its agents', () => {
+  const leadSeeded = ({ phase }: { readonly phase: 'waiting' | 'done' }): Session => {
+    const session = seeded({ session: sessionOf({ goal: 'Retry webhooks' }) });
+    const root = anAgent({
+      id: FIXTURE_ROOT,
+      sessionId: brandId<SessionId>({ value: session.id }),
+      kind: 'auto',
+      status: 'completed',
+    });
+    useAppStore.setState({
+      sessionBranches: { [session.id]: 'hl/retry-limits' },
+      sessionPhaseRuns: { [session.id]: [root] },
+      agentTurnState: {},
+      autoTreeViews: { [session.id]: [aView({ phase })] },
+    });
+    return session;
+  };
+
+  it('reads running while the tree waits and no turn is live', () => {
+    const session = leadSeeded({ phase: 'waiting' });
+
+    expect(infoOf(session)).toMatchObject({ stage: 'running', isRunning: true });
+  });
+
+  it('does not read running once the tree is done', () => {
+    const session = leadSeeded({ phase: 'done' });
+
+    expect(infoOf(session).stage).not.toBe('running');
   });
 });

@@ -1,6 +1,13 @@
 import { Button, Notice, StatusDot, Tooltip } from '@goodboy/ui';
-import type { AgentId, ProviderRunId, SessionId } from '@goodboy/types';
+import {
+  brandId,
+  type AgentId,
+  type MountId,
+  type ProviderRunId,
+  type SessionId,
+} from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { selectOpenDrawer } from '../../../../store/slices/drawer/selectOpenDrawer';
 import { formatErrorForHumans } from '../../formatErrorForHumans';
 import { LimitContinueAction } from './LimitContinueAction';
@@ -11,6 +18,7 @@ type Props = {
   readonly sessionId?: SessionId | null;
   readonly agentId?: AgentId | null;
   readonly failedToolUseId?: string | null;
+  readonly mountId?: string | null;
   readonly turn?: number | null;
   readonly onRetry?: () => void;
   readonly isRetrying?: boolean;
@@ -25,6 +33,7 @@ export const TranscriptErrorRow = ({
   sessionId = null,
   agentId = null,
   failedToolUseId = null,
+  mountId = null,
   turn = null,
   onRetry,
   isRetrying = false,
@@ -41,7 +50,33 @@ export const TranscriptErrorRow = ({
     const drawer = selectOpenDrawer(state);
     return drawer?.kind === 'transcript' && drawer.payload.agentId === agentId;
   });
+  const isMountGone = useAppStore(
+    (state) =>
+      mountId !== null &&
+      sessionId !== null &&
+      (state.sessionMounts?.[sessionId] ?? []).some(
+        (view) =>
+          view.id === mountId && (view.diskState === 'missing' || view.diskState === 'removed'),
+      ),
+  );
   const canViewTranscript = sessionId !== null && agentId !== null && !isTranscriptOpen;
+
+  const reopenMount = () => {
+    if (sessionId === null || mountId === null) {
+      return;
+    }
+    const state = useAppStore.getState();
+    void state
+      .attachMount({ sessionId, mountId: brandId<MountId>({ value: mountId }) })
+      .catch((error: unknown) =>
+        state.reportError({
+          recovery: CHECK_STATE,
+          title: "Couldn't reopen the folder",
+          error,
+          sessionId,
+        }),
+      );
+  };
 
   const viewTranscript = () => {
     if (sessionId === null || agentId === null) {
@@ -85,7 +120,7 @@ export const TranscriptErrorRow = ({
       iconTestId="transcript-error-icon"
       actions={
         !isReadOnly &&
-        (onRetry !== undefined || hasLimitStop || canViewTranscript) && (
+        (onRetry !== undefined || hasLimitStop || canViewTranscript || isMountGone) && (
           <>
             {onRetry !== undefined && (
               <Button
@@ -96,6 +131,11 @@ export const TranscriptErrorRow = ({
                 busyLabel="Retrying"
               >
                 Retry
+              </Button>
+            )}
+            {isMountGone && (
+              <Button size="sm" variant="secondary" onClick={reopenMount}>
+                Reopen
               </Button>
             )}
             {runId !== null && <LimitContinueAction runId={runId} />}

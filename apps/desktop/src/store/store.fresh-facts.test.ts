@@ -270,3 +270,135 @@ describe('a fact written in another window', () => {
     expect(unreadIds()).toEqual([FIRST_ID]);
   });
 });
+
+describe('a run state written in another window', () => {
+  const statusOf = (): Agent['status'] | undefined => runsOf()[0]?.status;
+
+  it('shows the status the other window wrote, with its stop facts', async () => {
+    seed([agentOf({ status: 'running' })]);
+    storySpies.invokeAgentList.mockResolvedValueOnce([
+      agentOf({ status: 'stopped', stoppedAt: T3, stoppedBy: 'app' }),
+    ]);
+    await listenSessionFactChanges();
+
+    bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
+
+    await vi.waitFor(() => expect(statusOf()).toBe('stopped'));
+    expect(runsOf()[0]?.stoppedBy).toBe('app');
+  });
+
+  it('drops the stop facts of a run the other window continued', async () => {
+    seed([agentOf({ status: 'stopped', stoppedAt: T3, stoppedBy: 'app' })]);
+    storySpies.invokeAgentList.mockResolvedValueOnce([agentOf({ status: 'running' })]);
+    await listenSessionFactChanges();
+
+    bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
+
+    await vi.waitFor(() => expect(statusOf()).toBe('running'));
+    expect(runsOf()[0]?.stoppedBy).toBeUndefined();
+  });
+
+  it('adds a run the other window started', async () => {
+    seed([agentOf({ status: 'running' })]);
+    storySpies.invokeAgentList.mockResolvedValueOnce([
+      agentOf({ status: 'running' }),
+      agentOf({ id: SECOND_ID, ordinal: 2, status: 'pending' }),
+    ]);
+    await listenSessionFactChanges();
+
+    bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
+
+    await vi.waitFor(() => expect(runsOf()).toHaveLength(2));
+  });
+
+  it('skips a session this window does not hold', async () => {
+    await listenSessionFactChanges();
+
+    bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
+
+    expect(storySpies.invokeAgentList).not.toHaveBeenCalled();
+  });
+
+  it('drops a late answer for an older read', async () => {
+    let finishFirst: (rows: ReadonlyArray<Agent>) => void = () => undefined;
+    seed([agentOf({ status: 'running' })]);
+    storySpies.invokeAgentList
+      .mockReturnValueOnce(
+        new Promise<ReadonlyArray<Agent>>((done) => {
+          finishFirst = done;
+        }),
+      )
+      .mockResolvedValueOnce([agentOf({ status: 'completed' })]);
+    await listenSessionFactChanges();
+
+    bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
+    bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
+    await vi.waitFor(() => expect(statusOf()).toBe('completed'));
+    finishFirst([agentOf({ status: 'running' })]);
+    await Promise.resolve();
+
+    expect(statusOf()).toBe('completed');
+  });
+
+  it('keeps a status written here while the read was in flight', async () => {
+    let finishRead: (rows: ReadonlyArray<Agent>) => void = () => undefined;
+    seed([agentOf({ status: 'running' })]);
+    storySpies.invokeAgentList.mockReturnValueOnce(
+      new Promise<ReadonlyArray<Agent>>((done) => {
+        finishRead = done;
+      }),
+    );
+    const loadAutoTrees = vi.fn(async () => undefined);
+    useAppStore.setState({ loadAutoTrees, autoTreeViews: { [SESSION_ID]: [] } });
+    await listenSessionFactChanges();
+    bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
+    await vi.waitFor(() => expect(storySpies.invokeAgentList).toHaveBeenCalled());
+
+    seed([agentOf({ status: 'stopped', stoppedAt: T3, stoppedBy: 'app' })]);
+    finishRead([agentOf({ status: 'running' })]);
+    await vi.waitFor(() => expect(loadAutoTrees).toHaveBeenCalled());
+
+    expect(statusOf()).toBe('stopped');
+    expect(runsOf()[0]?.stoppedBy).toBe('app');
+  });
+
+  it('does not bring back an agent deleted here while the read was in flight', async () => {
+    let finishRead: (rows: ReadonlyArray<Agent>) => void = () => undefined;
+    seed([
+      agentOf({ status: 'running' }),
+      agentOf({ id: SECOND_ID, ordinal: 2, status: 'running' }),
+    ]);
+    storySpies.invokeAgentList.mockReturnValueOnce(
+      new Promise<ReadonlyArray<Agent>>((done) => {
+        finishRead = done;
+      }),
+    );
+    const loadAutoTrees = vi.fn(async () => undefined);
+    useAppStore.setState({ loadAutoTrees, autoTreeViews: { [SESSION_ID]: [] } });
+    await listenSessionFactChanges();
+    bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
+    await vi.waitFor(() => expect(storySpies.invokeAgentList).toHaveBeenCalled());
+
+    seed([agentOf({ status: 'running' })]);
+    finishRead([
+      agentOf({ status: 'running' }),
+      agentOf({ id: SECOND_ID, ordinal: 2, status: 'running' }),
+    ]);
+    await vi.waitFor(() => expect(loadAutoTrees).toHaveBeenCalled());
+
+    expect(runsOf().map((agent) => agent.id)).toEqual([FIRST_ID]);
+  });
+
+  it('keeps the old rows and reports it when the stored rows cannot be read', async () => {
+    const reportError = vi.fn(async () => undefined);
+    seed([agentOf({ status: 'running' })]);
+    useAppStore.setState({ reportError });
+    storySpies.invokeAgentList.mockRejectedValueOnce(new Error('database is locked'));
+    await listenSessionFactChanges();
+
+    bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
+
+    await vi.waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
+    expect(statusOf()).toBe('running');
+  });
+});

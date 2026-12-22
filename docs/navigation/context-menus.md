@@ -18,6 +18,10 @@ read the same list, so a verb never lives on one surface only.
 
 - **Visible actions.** The primary is a visible, labelled button; frequent
   alternatives stay beside it or on their row; `⋯` holds copy and rare actions.
+- **One list per kind.** Right click, Shift+F10, the menu key and the `⋯` of an
+  object render the same resolved list, with no `only` filter. At most six rows,
+  no submenu when six fit, only verbs valid now. A verb that does not make the
+  list takes `placement: 'palette'` and stays in Search or run (⌘K).
 - **One order**: Open, Act, Copy, then stop, archive and destructive verbs after one
   rule. `MenuList` draws rules only from five rows up, and an icon on every row or
   none (`menuShapeOf` in `packages/ui`).
@@ -26,6 +30,21 @@ read the same list, so a verb never lives on one surface only.
   `viewing`): the artifact viewer its artifact, the agent header and messages
   (`TranscriptViewingContext`) its agent, the run page its run. Open, Open agent and
   Open run are never offered for the object on screen.
+- **Unknown is not no.** A verb that depends on a read fact names it in `readNeeds`:
+  `git` (the git status landed), `host` (the code host answered), `hostSettled` (the
+  host answered or failed) or `record` (what the agent or the pull request itself
+  needs, folded by its kind: Close an agent, Create and Write review). The mount kind keeps one read per fact (`readOf`, from
+  `mountFactsReadOf`). Push, Rebase, Open changes and Edit commits need `git` and
+  `hostSettled`. Create PR and Delete branch need `git` and `host`, because a request
+  may exist or be merged. While a needed read is pending, an inline verb leaves its
+  slot as an `ActionSlotSkeleton` of the same size and the menu draws one skeleton row
+  per group (`readingActionsOf`). A failed git read hides every verb that needs it, and
+  a failed host read hides only Create PR and Delete branch: the other four stay, drawn
+  from what git says. A read still pending after `MOUNT_READ_DEADLINE_MS` (six seconds,
+  the clock of the rail) counts as failed for the menu (`useObjectActions`), so a mount
+  nobody asks the host about never keeps a skeleton. Running a verb by key, voice or
+  menu refuses only when git is not read (`runReadsOf`); the run keeps its own guards.
+  Verbs that need no read stay drawn at once.
 - **Blocked verbs stay**, dimmed on one line, the reason as the tooltip and the
   row's description, doing nothing when chosen. A verb that does not apply to the
   state is not shown.
@@ -35,13 +54,13 @@ read the same list, so a verb never lives on one surface only.
 
 ## What each object offers
 
-| Object           | Verbs                                                                                                                                                                                                                                                                                                                             |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A session        | Open, Comments, Changes, Open in Terminal (one per worktree in ⌘K, the first in the menu), Open in editor; Rename (inline, in the row that opened the menu); Start…; Link work (L on the Overview); copy the title, worktree path, branch and pull request link; Archive (confirm, Undo); Delete (confirm); Restore once archived |
-| Several sessions | Copy titles, Archive N, Restore N, Delete N                                                                                                                                                                                                                                                                                       |
-| An agent         | Open agent, Show its changes; Message this agent (not on its own page); Interrupt while a turn runs; Close or Reopen; Send to Lead, read only (an old standalone agent of a standard role); Take over from the Lead (a moved agent); Change model; copy the name; Delete agent                                                    |
-| A workflow run   | Open run, Open in Changes; Answer, Start, Continue, Restart step, Start the next step, Restore; Copy run summary; Stop run, Archive run, Delete run, each confirmed                                                                                                                                                               |
-| An artifact      | the viewer's verbs by kind and status, from the list row too; Delete on a live artifact (Undo, no confirm); Delete permanently on a deleted one (confirmed)                                                                                                                                                                       |
+| Object           | Verbs                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A session        | Rename (in the row, or in the session head when the row has no title field), Pin session or Unpin session, Stop all running agents (only while one runs), Archive (confirm, Undo), Delete (confirm); Open beside while another session is open; Restore and Delete once archived. Everything else is in ⌘K: Open, Comments, Changes, Open in Terminal, Open in editor, Start…, Link work, Set limit…, Mark as read, Refresh session, Copy |
+| Several sessions | Archive N, Restore N, Delete N                                                                                                                                                                                                                                                                                                                                                                                                            |
+| An agent         | Open agent, Message this agent (neither on its own page), Interrupt while a turn runs, Change model, Rename, Delete agent. Show its changes, Close or Reopen, Send to Lead, Take over from the Lead, Mark finished and Copy name are in ⌘K                                                                                                                                                                                                |
+| A workflow run   | Open run, Open in Changes; Answer, Start, Continue, Restart step, Start the next step, Restore; Copy run summary; Stop run, Archive run, Delete run, each confirmed                                                                                                                                                                                                                                                                       |
+| An artifact      | the viewer's verbs by kind and status, from the list row too; Delete on a live artifact (Undo, no confirm); Delete permanently on a deleted one (confirmed)                                                                                                                                                                                                                                                                               |
 
 - The session's asks setting is the default of a run started without its own and of
   agents outside a workflow; the Runs header has no switch.
@@ -79,31 +98,26 @@ branch row and in the Projects tree row menu; Link work is the single entry for
 linking work. Moving is one verb, `Move to`, in the row's menu, the focused issue's
 `Linked to` row and the palette.
 
-### The Board session card
+### The session menu
 
-Its right click (and ⇧F10) opens the session kind's menu:
+The Board card, the sidebar row (Pinned and Sessions) and the session head `⋯` open
+the same list from the session kind, four rows in the common case and six at most:
 
-1. **Open**: Overview, Comments, Changes, Log, Editor, Terminal, External terminal;
-   a verb that cannot run stays with its reason as a tooltip.
-2. Rename, Pin session or Unpin session, Mark as read, Start…, Link work,
-   **Set limit…**.
-3. **Copy**: Title, Branch name, Worktree path, the pull request link (named by
-   `requestNounLabel`).
-4. Stop all running agents (at once, its toast offers **Continue**), Archive (at
-   once, **Undo**) and Delete, whose confirm still asks.
+1. **Open beside**, only while another session is open.
+2. Rename, Pin session or Unpin session.
+3. Stop all running agents (only while one runs; its toast offers **Continue**).
+4. Archive (at once, **Undo**) and Delete, whose confirm still asks.
 
-`withSessionSubmenus` (`kinds/sessionGoToActions.ts`) tags the Open and Copy rows,
-and `toMenuEntries` folds a group of two or more into its submenu (one row stays
-flat). A child with choices (Worktree path with several worktrees) opens its chooser
-beside the submenu (`MenuList`).
+An archived session shows Restore and Delete.
 
-Verbs with `placement: 'palette'` show only in ⌘K: Ask about this session, Refresh
-session, Write title and goal, Select, Move up or down, and the run setting. The run
-setting also sits in the Set limit form: the box follows the live setting until you
-tick it, a save whose limit landed but whose run setting failed says so, and Save
-again sends only the run setting. The header `⋯` (`sessionMenuOf`) holds Pin, Link
-work, Copy, Archive and Delete. The card is `select-none`, like every row with
-`ROW_HOVER` or `ROW_INTERACTIVE` (`SelectableRow`, `InteractiveRow`, `ListGridRow`).
+There is no Open or Copy submenu and no Start…, Link work or Set limit… row. They
+carry `placement: 'palette'` with Mark as read and Mark as unread, Refresh session,
+Ask about this session, Write title and goal, Select, Move up or down and the stage
+moves, so ⌘K still runs each of them. The run setting also sits in the Set limit
+form: the box follows the live setting until you tick it, a save whose limit landed
+but whose run setting failed says so, and Save again sends only the run setting.
+The card is `select-none`, like every row with `ROW_HOVER` or `ROW_INTERACTIVE`
+(`SelectableRow`, `InteractiveRow`, `ListGridRow`).
 
 ## Visible controls and action runs
 
@@ -242,6 +256,12 @@ GitHub`, read by the menu row, the bar verb, the button and the palette. The hos
 
 Every object row answers right click with its object menu, never the webview's.
 
+- A sidebar session row (Pinned and Sessions) takes the `session` kind through
+  `PinnedSessionRow`. Archive from it keeps the focus on the next row, and Undo
+  puts the focus back on the row.
+- A terminal tab takes `terminalTab`, a Needs you card and the session title row
+  `session`, an agent row on Activity, in the run graph and in a sent work line
+  `agent`, and a Your list line `captureLine`.
 - A row whose object has verbs elsewhere takes that kind: a changed tree file
   `diffFile` like the diff file header, a review or fix comment row
   `reviewComment`, a Context question card `question`, a check run `checkRun`, a
@@ -251,7 +271,9 @@ Every object row answers right click with its object menu, never the webview's.
 - A row with no verbs reuses the nearest object's kind (a GitHub issue row `link`, a
   worktree page row its branch's `mount`); a row with no object (a Done row, a
   folder in the changed tree, an Activity decision or history batch row) takes the
-  generic `item`: Open with its own label, and Copy name. A link in rendered text
+  generic `item`: Open with its own label, and Copy name. That covers a calendar event, a
+  meeting row, a workflow row, a connection tile, a board row with no branch and a
+  graph row with no agent. A link in rendered text
   gets Open link and Copy link.
 
 The native menu stays in three places (`useNativeMenuPolicy`, `keepsNativeMenu`):
@@ -282,3 +304,12 @@ webview menu and its Reload are suppressed, and a blank area opens nothing.
   without `pendingLabel` or `doneLabel`.
 - `object-rows-open-our-menu.test.tsx` right clicks every row type in its scenes and
   fails on a row that opens no menu.
+- The second part of the same test scans every mock scene: each element that
+  carries `data-row`, `data-session-row`, `data-select-id`, `data-list-grid-row`,
+  `data-spine-head`, `data-week-block` or `data-week-all-day` must ask the menu
+  provider to open on a right click. It holds no baseline and starts at zero, so a
+  new row type fails the build until it has a menu. A row marks itself with
+  `data-row`. Scenes that draw a design primitive with no object, the setup wizard
+  and the crash page are named in the test and stay out. `ObjectMenuDelegate`
+  answers for a primitive that draws rows from a list (the calendar grid): it finds
+  the row by its data attribute and asks for the menu of that key.

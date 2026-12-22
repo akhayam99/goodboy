@@ -99,6 +99,8 @@ export const WorktreeRow = ({
   return (
     <div
       data-row={`mount-${row.mountId}`}
+      onContextMenu={menu.onContextMenu}
+      onKeyDown={menu.onKeyDown}
       data-task-drop={isDropTarget ? 'branch' : undefined}
       data-task-project={isDropTarget ? row.projectId : undefined}
       data-task-branch={isDropTarget ? row.branch : undefined}
@@ -111,8 +113,6 @@ export const WorktreeRow = ({
       )}
     >
       <div
-        onContextMenu={menu.onContextMenu}
-        onKeyDown={menu.onKeyDown}
         data-row-opened={isOpened ? '' : undefined}
         className="group/row relative flex min-w-0 items-center"
       >

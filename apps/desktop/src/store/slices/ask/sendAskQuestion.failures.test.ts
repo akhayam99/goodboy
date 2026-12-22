@@ -268,9 +268,13 @@ describe('failure modes of one Ask turn', () => {
     await ask('Why do retries double?');
 
     await vi.waitFor(() =>
-      expect(useAppStore.getState().unavailableModels).toMatchObject([
-        { providerId: 'codex', modelKey: 'gpt-6.1-sol', source: 'refused' },
-      ]),
+      expect(useAppStore.getState().unavailableModels).toContainEqual(
+        expect.objectContaining({
+          providerId: 'codex',
+          modelKey: 'gpt-6.1-sol',
+          source: 'refused',
+        }),
+      ),
     );
   });
 
@@ -298,10 +302,13 @@ describe('failure modes of one Ask turn', () => {
     await ask('Why do retries double?');
 
     await vi.waitFor(() =>
-      expect(useAppStore.getState().unavailableModels).toMatchObject([
-        { providerId: 'codex', modelKey: 'gpt-6.1-sol', accountId: 'mara@harborline.example' },
-      ]),
+      expect(useAppStore.getState().unavailableModels).toContainEqual(
+        expect.objectContaining({ providerId: 'codex', modelKey: 'gpt-6.1-sol' }),
+      ),
     );
+    expect(
+      new Set(useAppStore.getState().unavailableModels.map((entry) => entry.accountId)),
+    ).toEqual(new Set(['mara@harborline.example']));
   });
 
   it('F11 an ordinary provider failure marks no model', async () => {

@@ -1,15 +1,21 @@
-import type { Project } from '@goodboy/types';
-import { EmptyLine, ICON_SIZE } from '@goodboy/ui';
+import type { Project, ProjectId } from '@goodboy/types';
+import { EmptyLine, ICON_SIZE, TEXT_ROLE, TruncatedText, cn } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { OverviewCard } from './OverviewCard';
+import { OverviewRow } from './OverviewRow';
 import type { OverviewWork } from './overviewWorkOf';
+
+type OpenProjectParams = {
+  readonly projectId: ProjectId;
+};
 
 type Props = {
   readonly projects: ReadonlyArray<Project>;
   readonly work: OverviewWork['byProject'];
   readonly onOpen: () => void;
+  readonly onOpenProject: (params: OpenProjectParams) => void;
 };
 
 type WorkParams = {
@@ -17,10 +23,14 @@ type WorkParams = {
   readonly work: OverviewWork['byProject'];
 };
 
+const NO_WORK = 'No open work';
+const NO_DESCRIPTION = 'No description';
+const ROW_GRID = 'col-span-full grid grid-cols-subgrid items-baseline';
+
 const workLineOf = ({ project, work }: WorkParams): string => {
   const known = work[project.id];
   if (known === undefined) {
-    return 'No open work';
+    return NO_WORK;
   }
   return joinFacts({
     facts: [
@@ -30,7 +40,7 @@ const workLineOf = ({ project, work }: WorkParams): string => {
   });
 };
 
-export const ProjectsCard = ({ projects, work, onOpen }: Props) => {
+export const ProjectsCard = ({ projects, work: byProject, onOpen, onOpenProject }: Props) => {
   const repoCount = projects.filter((project) => project.kind === 'repo').length;
   const folderCount = projects.length - repoCount;
   return (
@@ -53,29 +63,60 @@ export const ProjectsCard = ({ projects, work, onOpen }: Props) => {
               ],
             })}
           </p>
-          <ul className="flex flex-col gap-tight">
+          <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] gap-x-default gap-y-tight">
             {projects.map((project) => {
               const Icon =
                 project.kind === 'repo' ? CONCEPT_ICONS.projectRepo : CONCEPT_ICONS.projectFolder;
               const description = project.description?.trim() ?? '';
+              const workLine = workLineOf({ project, work: byProject });
               return (
-                <li key={project.id} className="flex min-w-0 items-center gap-default">
-                  <Icon size={ICON_SIZE.control} aria-hidden className="shrink-0" />
-                  <span className="w-40 shrink-0 truncate text-body text-foreground">
-                    {project.name}
+                <OverviewRow
+                  key={project.id}
+                  label={
+                    description === ''
+                      ? `Edit ${project.name}`
+                      : `Edit ${project.name}. ${description}`
+                  }
+                  name={project.name}
+                  openLabel="Edit project"
+                  onOpen={() => onOpenProject({ projectId: project.id })}
+                  itemClassName={ROW_GRID}
+                  frameClassName={ROW_GRID}
+                  className={cn(ROW_GRID, 'px-2 py-1')}
+                >
+                  <span className="flex h-lh items-center self-start text-body">
+                    <Icon size={ICON_SIZE.control} aria-hidden className="shrink-0" />
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-body text-muted-foreground">
-                    {description === '' ? 'Add a description' : description}
+                  <span className="flex min-w-0 flex-col">
+                    <span className="break-words text-body text-foreground">{project.name}</span>
+                    {description === '' ? (
+                      <span className={cn('text-meta', TEXT_ROLE.hint)}>{NO_DESCRIPTION}</span>
+                    ) : (
+                      <TruncatedText
+                        lines={2}
+                        isFocusable
+                        className="min-w-0 text-meta text-muted-foreground"
+                      >
+                        {description}
+                      </TruncatedText>
+                    )}
                   </span>
-                  <span className="shrink-0 text-meta text-muted-foreground">
-                    {workLineOf({ project, work })}
+                  <span
+                    className={cn(
+                      'text-meta',
+                      workLine === NO_WORK ? TEXT_ROLE.hint : TEXT_ROLE.secondary,
+                    )}
+                  >
+                    {workLine}
                   </span>
                   {project.kind === 'repo' && project.baseBranch != null ? (
-                    <code className="shrink-0 rounded-md bg-muted px-2 text-code text-foreground">
+                    <code className="rounded-md bg-muted px-2 text-code text-foreground">
                       {project.baseBranch}
                     </code>
-                  ) : null}
-                </li>
+                  ) : (
+                    <span />
+                  )}
+                </OverviewRow>
               );
             })}
           </ul>

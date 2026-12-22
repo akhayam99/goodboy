@@ -41,6 +41,7 @@ const runOf = ({ id, kind, isInProgress }: RunParams): SessionRun => {
     title: id,
     origin: '',
     dot: 'idle',
+    run: isInProgress ? 'running' : 'over',
     stateWord: '',
     isInProgress,
     isWaiting: false,

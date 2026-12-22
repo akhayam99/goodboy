@@ -68,6 +68,10 @@ const LENS_ROOTS: Readonly<Record<string, Root>> = {
     kind: 'shell',
     files: ['features/session/components/ContextTab/index.tsx'],
   },
+  OverviewEntryGate: {
+    kind: 'bare',
+    files: ['features/session/components/SessionWorkspace/parts/OverviewEntryGate.tsx'],
+  },
   SessionOverviewLoading: {
     kind: 'bare',
     files: ['features/session/components/SessionWorkspace/parts/SessionOverviewLoading.tsx'],

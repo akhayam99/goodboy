@@ -1,4 +1,4 @@
-import type { DropRoom } from './dropRoomOf';
+import type { DropRoom } from './DropRoom';
 
 export type DropRoomStyle = {
   readonly transform: string;

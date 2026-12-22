@@ -6,7 +6,7 @@ import { cancelledRunIds } from '../sessions/sessionMutators';
 import { closeUnspawnedRun } from './unstartedTurn/closeUnspawnedRun';
 import { releaseUnstartedTurn } from './unstartedTurn/releaseUnstartedTurn';
 import { closeTurnStartWindow } from './turnStartWindow';
-import { markTurnActive, markTurnSettled, waitTurnSettledFor } from './turnSettled';
+import { bindTurnAgent, markTurnActive, markTurnSettled, waitTurnSettledFor } from './turnSettled';
 import { watchStepEnd } from '../workflows/stepEnd/watchStepEnd';
 import { admitWorkflowTurn } from './runawayBreaker/admitWorkflowTurn';
 import { resetMountContinuationChain } from './mountContinuations';
@@ -21,6 +21,7 @@ import { buildTurnPrompt } from './buildTurnPrompt';
 import { buildTurnSpawn } from './buildTurnSpawn';
 import { readTurnStream } from './readTurnStream';
 import { finalizeTurnStream } from './finalizeTurnStream';
+import { appTurnError } from './ownFailure/appTurnError';
 import { recoverTurnFailure } from './recoverTurnFailure';
 import { closeTurnCapture } from './closeTurnCapture';
 import { discardInPlaceCapture } from './discardInPlaceCapture';
@@ -121,6 +122,9 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
       );
       return discardUnspawned({ error });
     };
+    if (resolvedAgentId !== null && resolvedAgentId !== startCtx.activeAgentId) {
+      bindTurnAgent({ agentId: startCtx.activeAgentId, boundAgentId: resolvedAgentId });
+    }
     const promptCtx = { ...startCtx, ...started.value };
     const prompt = await buildTurnPrompt({ get, ctx: promptCtx }).catch((error: unknown) =>
       closeThenDiscard({ error }),
@@ -145,7 +149,9 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
       if (!cancelledRunIds.has(runId)) {
         await readTurnStream({ set, get, ctx, onSpawned });
       }
-      await finalizeTurnStream({ set, get, ctx });
+      await finalizeTurnStream({ set, get, ctx }).catch((error: unknown) => {
+        throw appTurnError.create({ cause: error });
+      });
     } catch (err) {
       const recovered = await recoverTurnFailure({ set, get, lease, ctx, err, runOnce });
       if (recovered !== null) {

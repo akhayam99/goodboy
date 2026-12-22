@@ -100,7 +100,6 @@ export const useOverviewModel = ({ session }: Params) => {
   const { unassigned } = useBranchNotes({ sessionId });
   const hasContent =
     overviewHasContentOf({
-      shown: [],
       entries,
       hasFolders,
       hasUnassignedNotes: unassigned.length > 0,

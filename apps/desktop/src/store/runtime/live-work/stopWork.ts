@@ -2,6 +2,7 @@ import { CHECK_STATE } from '../../slices/notifications/errorRecovery';
 import type { AgentId, ProviderRunId } from '@goodboy/types';
 import { cancelTurn } from '../../../features/chat/turn';
 import type { AppStore } from '../../store';
+import type { EndedRunIdsState } from '../../slices/session-view/settle/endedRunIdsOf';
 import { cancelledRunIds } from '../../slices/sessions/sessionMutators';
 import type { CancelTurnReason } from '../../slices/turn/cancelCurrentTurn';
 import { cancelTurnStartWindow } from '../../slices/turn/turnStartWindow';
@@ -17,7 +18,8 @@ export type StopWorkResult = Readonly<{
 export type StopWorkState = Pick<
   AppStore,
   'sessions' | 'sessionPhaseRuns' | 'agentTurnState' | 'cancelTurnConfirmed' | 'reportError'
->;
+> &
+  EndedRunIdsState;
 
 type Params = Readonly<{
   getState: () => StopWorkState;

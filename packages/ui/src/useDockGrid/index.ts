@@ -4,6 +4,8 @@ import { dockLandingProbe, type DockLanding, type DockLandingInput } from '../do
 import { dockRectOf } from '../dockRectOf';
 import { useCallback, useEffect, useRef, type MutableRefObject, type RefObject } from 'react';
 import { dockFitProbe } from '../dockFitProbe';
+import { dockFrameProbe, type DockFrameAnswer, type DockFrameParams } from '../dockFrameProbe';
+import { dockFloatProbe, type DockFloatParams } from '../dockFloatProbe';
 import { dockGridFrameOf, type DockGridFrame, type SolvedDockFrame } from '../dockGridFrameOf';
 import type { DockGridColumnBox } from '../dockGridColumnBox';
 import { dockGridSpanOf } from '../dockGridSpanOf';
@@ -11,7 +13,8 @@ import { dockGridTracksOf } from '../dockGridTracksOf';
 import { dockLeadSizingOf } from '../dockLeadSizingOf';
 import { dockMergedCellOf } from '../dockMergedCellOf';
 import { dockSplitKeyOf } from '../dockSplitKeyOf';
-import type { CanDropParams } from '../dockDropZonesOf';
+import type { CanDropParams, DockRect } from '../dockDropZonesOf';
+import type { ShellFrameDock } from '../shellFrameOf';
 import { dockMoveFits } from '../dockMoveFits';
 import { DOCK_FOCUS_DETAIL, type DockGridCell, type DockGridSpec } from '../dockGridSpec';
 import { DRAWER_TIERS, type DrawerPlacement, type DrawerSizing } from '../drawerGeometry';
@@ -37,6 +40,7 @@ export type DockSolveParams = {
   readonly foldOrder?: ReadonlyArray<string>;
   readonly railWidth: number;
   readonly canPush: boolean;
+  readonly pageMinWidth?: number;
   readonly detail: SolvedPane | null;
   readonly columns: ReadonlyArray<{
     readonly panes: ReadonlyArray<SolvedPane>;
@@ -66,6 +70,7 @@ type Params = {
   readonly route: MutableRefObject<Preview>;
   readonly previewDock: Preview;
   readonly solve: (params: DockSolveParams) => SolvedDockFrame;
+  readonly pageMinWidth?: number;
   readonly resizeLabel: string;
 };
 
@@ -83,6 +88,10 @@ type ColumnsParams = {
   readonly columns: ReadonlyArray<ReadonlyArray<DockGridCell>>;
 };
 
+type ShapeParams = ColumnsParams & {
+  readonly pageMinWidth?: number;
+};
+
 type KeysParams = {
   readonly keys: ReadonlyArray<string>;
 };
@@ -96,6 +105,18 @@ type ColumnPreviewParams = {
 type CellParams = {
   readonly cell: DockGridCell;
 };
+
+const NO_GRID: DockRect = { x: 0, y: 0, width: 0, height: 0 };
+
+type ShellDockParams = {
+  readonly solved: SolvedDockFrame | null;
+  readonly detailFallback: Parameters<typeof dockGridFrameOf>[0]['detailFallback'];
+};
+
+const shellDockOf = ({ solved, detailFallback }: ShellDockParams): ShellFrameDock =>
+  solved === null
+    ? { boxes: [], mode: 'push' }
+    : { boxes: dockGridFrameOf({ solved, detailFallback }).columns, mode: solved.mode };
 
 export const useDockGrid = ({
   columns: stored,
@@ -113,6 +134,7 @@ export const useDockGrid = ({
   route,
   previewDock,
   solve,
+  pageMinWidth,
   resizeLabel,
 }: Params): DockGridLayout => {
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -123,8 +145,11 @@ export const useDockGrid = ({
   const leadOf = ({ keys }: KeysParams): DrawerSizing =>
     dockLeadSizingOf({ sizings: keys.map((key) => sizingOf.get(key) ?? 'side') });
   const isAnyShown = columns.length > 0 || detail.isShown;
-  const solveColumns = ({ columns: shape }: ColumnsParams): SolvedDockFrame | null =>
-    columnWidth === null || !isAnyShown
+  const solveShape = ({
+    columns: shape,
+    pageMinWidth: minWidth = pageMinWidth,
+  }: ShapeParams): SolvedDockFrame | null =>
+    columnWidth === null
       ? null
       : solve({
           columnWidth,
@@ -132,6 +157,7 @@ export const useDockGrid = ({
           ...(foldOrder !== undefined && { foldOrder }),
           railWidth,
           canPush: placement !== 'overlay',
+          ...(minWidth !== undefined && { pageMinWidth: minWidth }),
           detail: detail.isShown
             ? { id: DOCK_FOCUS_DETAIL, sizing: detail.sizing, savedWidth: detail.savedWidth }
             : null,
@@ -146,6 +172,8 @@ export const useDockGrid = ({
             split: splits[dockSplitKeyOf({ keys: column.map((cell) => cell.key) })],
           })),
         });
+  const solveColumns = ({ columns: shape }: ColumnsParams): SolvedDockFrame | null =>
+    isAnyShown ? solveShape({ columns: shape }) : null;
   const solved = solveColumns({ columns });
   const detailFallback = {
     width: detail.savedWidth,
@@ -228,7 +256,11 @@ export const useDockGrid = ({
     );
     return folds.length > 0
       ? { isFitting: false, rect: null }
-      : { isFitting: true, rect: ghost.rect };
+      : {
+          isFitting: true,
+          rect: ghost.rect,
+          ...(ghost.places !== undefined && { places: ghost.places }),
+        };
   };
   const landingRef = useRef(landingOf);
   landingRef.current = landingOf;
@@ -237,6 +269,55 @@ export const useDockGrid = ({
       dockLandingProbe.publish({
         probe: ({ columns: keys, groups, key }) =>
           landingRef.current({ columns: keys, groups, key }),
+      }),
+    [],
+  );
+  const floats = ({ columns: cells }: DockFloatParams): boolean => {
+    const next = solveShape({ columns: cells });
+    return next !== null && next.mode === 'over';
+  };
+  const floatsRef = useRef(floats);
+  floatsRef.current = floats;
+  useEffect(
+    () =>
+      dockFloatProbe.publish({
+        probe: ({ columns: cells }) => floatsRef.current({ columns: cells }),
+      }),
+    [],
+  );
+  const frameOf = ({
+    pageMinWidth: minWidth,
+    layout,
+    without,
+  }: DockFrameParams): DockFrameAnswer | null => {
+    const element = gridRef.current;
+    const now = solved;
+    const kept = columns
+      .map((column) =>
+        column.filter((cell) => cell.key !== without || (cell.tabs?.keys.length ?? 0) > 1),
+      )
+      .filter((column) => column.length > 0);
+    if (layout === undefined && (element === null || now === null)) {
+      return null;
+    }
+    const cells = layout === undefined ? kept : layoutCellsOf(layout);
+    const next = solveShape({ columns: cells, pageMinWidth: minWidth });
+    if (next === null) {
+      return null;
+    }
+    return {
+      grid: element === null ? NO_GRID : dockRectOf({ element }),
+      now: shellDockOf({ solved: now, detailFallback }),
+      next: shellDockOf({ solved: next, detailFallback }),
+    };
+  };
+  const frameRef = useRef(frameOf);
+  frameRef.current = frameOf;
+  useEffect(
+    () =>
+      dockFrameProbe.publish({
+        probe: ({ pageMinWidth: minWidth, layout, without }) =>
+          frameRef.current({ pageMinWidth: minWidth, layout, without }),
       }),
     [],
   );

@@ -14,6 +14,7 @@ import {
 import type { SessionId } from '@goodboy/types';
 import type { HiddenPortSource } from '@goodboy/core/monitoring';
 import { revealInFileManager } from '../../../shared/lib/reveal';
+import { NAMES } from '../../../shared/utils/names';
 import { revealLabelOf } from '../../../shared/utils/revealLabelOf';
 import { sessionPlace } from '../../../store/slices/navigation/place';
 import { openWebAction } from '../openWebAction';
@@ -175,6 +176,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
       label: () => revealLabelOf(),
       icon: FolderOpen,
       group: 'open',
+      placement: ({ facts }) => (facts.group === undefined ? 'palette' : 'everywhere'),
       when: ({ facts }) => facts.folder != null,
       run: async ({ facts }) => {
         if (facts.folder == null) {
@@ -185,7 +187,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
     },
     {
       id: 'port.goToSession',
-      label: 'Go to session',
+      label: NAMES.openSession,
       icon: ArrowRight,
       group: 'open',
       when: ({ facts }) => facts.sessionId != null,
@@ -253,6 +255,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
       label: 'Force stop',
       icon: Zap,
       group: 'act',
+      placement: 'palette',
       description: ({ facts }) =>
         facts.stopProgress === 'still-running' ? "It didn't stop on its own" : null,
       when: canStop,
@@ -294,6 +297,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
       label: 'Show command line',
       icon: SquareTerminal,
       group: 'open',
+      placement: 'palette',
       when: canStop,
       run: ({ facts }) => {
         requestOnRow({ facts, event: PORT_COMMAND_EVENT });

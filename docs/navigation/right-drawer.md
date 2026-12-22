@@ -99,9 +99,15 @@ The drawer uses the content width after both rails and its tier's reserve
 - Every tier shrinks before it covers: it pushes at `min(saved, room)` while the
   room holds the tier minimum, keeps the saved width for when the window grows, and
   lies over the page only below that. At 1280 a plan pushes at 536, at 1440 at 696.
-- The page keeps 464 (560 beside a reader), never less.
+- The page keeps 464 (560 beside a reader), never less. With two sessions or more on
+  the stage it keeps the stage's own minimum when that is wider (`paneMinWidthOf`, 400 px
+  a cell and 8 px a gap, read by `selectStageMinWidth` and passed as `pageMinWidth`), so
+  a new tool stacks or floats over the page before it crushes the cells.
 - The mode reads the committed width; a drag stops at the room and never flips the
   mode.
+- A Terminal or a Browser that would lie over the page opens under it instead, in the bottom
+  region, so a tool never covers the page or its composer when it opens
+  ([dock-grid.md](dock-grid.md#opening-under-the-page)).
 - The centred column slides left beside the drawer; a full-tier work surface keeps
   its left edge.
 - A drawer that must never push, the New drawer, passes `placement="overlay"`

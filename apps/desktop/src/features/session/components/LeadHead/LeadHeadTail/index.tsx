@@ -1,4 +1,6 @@
+import { ActionSlotSkeleton } from '@goodboy/ui';
 import type { Agent, Session } from '@goodboy/types';
+import { useAppStore } from '../../../../../store';
 import { DockStopButton } from '../../../../../shared/components/DockStopButton';
 import { SessionLimitSetting } from '../SessionLimitSetting';
 import type { ConversationStop } from '../../../../../shared/types/conversationStop';
@@ -22,11 +24,24 @@ type Props = {
 };
 
 export const LeadHeadTail = ({ session, agent, view, stop, runView, onDeleted }: Props) => {
-  const spend = useAgentSpend({ sessionId: session.id, agentId: agent.id, isLead: true });
-  const figures = leadSpendRowsOf({ spend });
+  const agentSpend = useAgentSpend({ sessionId: session.id, agentId: agent.id, isLead: true });
+  const figures = leadSpendRowsOf({ spend: agentSpend });
+  const hasReadRuns = useAppStore((state) => state.autoTreeViews[session.id] !== undefined);
+  const isRunsRead = hasReadRuns || view !== null;
+  const hasBudget = view !== null && view.budget !== null;
+  const spend = !isRunsRead ? (
+    <ActionSlotSkeleton gateKey={`lead-spend:${agent.id}`} size="sm" words="two" />
+  ) : hasBudget ? (
+    <LeadSpendChip session={session} treeId={view.tree.id} facts={view.budget} figures={figures} />
+  ) : (
+    <SessionLimitSetting sessionId={session.id} chipText={figures.chip} />
+  );
   return (
     <>
       {stop === null ? null : <DockStopButton stop={stop} />}
+      {isRunsRead ? null : (
+        <ActionSlotSkeleton gateKey={`lead-switch:${agent.id}`} size="sm" words="two" />
+      )}
       {view === null ? null : (
         <RunViewSwitch
           isAgents={runView.isAgents}
@@ -34,22 +49,13 @@ export const LeadHeadTail = ({ session, agent, view, stop, runView, onDeleted }:
           onAgents={runView.showAgents}
         />
       )}
-      {view === null || view.budget === null ? (
-        <SessionLimitSetting sessionId={session.id} chipText={figures.chip} />
-      ) : (
-        <LeadSpendChip
-          session={session}
-          treeId={view.tree.id}
-          facts={view.budget}
-          figures={figures}
-        />
-      )}
+      {spend}
       <AgentHeaderActions
         key={agent.id}
         agent={agent}
         sessionId={session.id}
         hasStateButton={false}
-        omit={agentHeaderOmitOf({ isAutoRoot: true })}
+        omit={agentHeaderOmitOf()}
         menuLead={<LeadReplyLength session={session} agent={agent} />}
         onDeleted={onDeleted}
       />

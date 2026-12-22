@@ -33,6 +33,7 @@ let useAppStore: StoryStore;
 
 beforeAll(async () => {
   useAppStore = await importStore();
+  await import('../../../../../features/resolve/components/ReviewCommentDrawer/RunCommentDrawer');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {

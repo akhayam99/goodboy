@@ -16,6 +16,14 @@
       "types": "./src/dropMarks.ts",
       "default": "./src/dropMarks.ts"
     },
+    "./dock-frame": {
+      "types": "./src/dockFrame.ts",
+      "default": "./src/dockFrame.ts"
+    },
+    "./layout-motion": {
+      "types": "./src/layoutMotion.ts",
+      "default": "./src/layoutMotion.ts"
+    },
     "./run-spine": {
       "types": "./src/runSpine.ts",
       "default": "./src/runSpine.ts"

@@ -30,6 +30,7 @@ import {
   type SubmitUserMessageParams,
 } from './submitUserMessage';
 import type { AgentVerbContext } from './verbContext';
+import { releaseHeldMessage } from './withdrawMessage/releaseHeldMessage';
 import { withdrawMessage, type WithdrawMessageOutcome } from './withdrawMessage';
 
 const MAX_DRIVE_PASSES = 25;
@@ -186,7 +187,7 @@ export const createAutoRuntime = ({
     publish: (params) => publishAct({ ctx, ...params }),
     say: async (params) => {
       const outcome = await submitUserMessage({ ctx, ...params });
-      if (outcome.kind === 'queued') {
+      if (outcome.kind === 'queued' && outcome.isHeld !== true) {
         await retryBlockedTree({ ctx, treeId: params.treeId });
         await drive(params.treeId);
       }
@@ -195,14 +196,16 @@ export const createAutoRuntime = ({
     sendNow: async ({ treeId, rowId }) => {
       const outcome = await queue.run({
         key: treeId,
-        task: () =>
-          deliverNext({
+        task: async () => {
+          await releaseHeldMessage({ ctx, treeId, rowId });
+          return deliverNext({
             ctx,
             treeId,
             onEnded: runtime.onAutoTurnEnded,
             ownTurns,
             sendNowId: rowId,
-          }),
+          });
+        },
       });
       await drive(treeId);
       return outcome;

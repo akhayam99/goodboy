@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { cn } from '../cn';
 import type { DrawerPanel } from '../useDrawerPanel';
+import { DOCK_LANDED_BARE_BOX } from '../dockLandedBareBox';
+import { DOCK_LANDED_UNCLIPPED } from '../dockLandedUnclipped';
 import { DrawerPanelCard } from './DrawerPanelCard';
 
 const PUSH_CONTENT = 'w-[calc(var(--goodboy-drawer-panel)-1px)]';
@@ -46,6 +48,8 @@ export const DrawerDockBox = ({
       data-panel-over-page={isFloating ? '' : undefined}
       className={cn(
         'relative panel-on-rail flex min-h-0 min-w-0 flex-1 overflow-clip',
+        DOCK_LANDED_UNCLIPPED,
+        DOCK_LANDED_BARE_BOX,
         hasRightInset ? 'rounded-frame border' : 'rounded-l-frame border-y border-l',
         isFocused ? 'border-focus-ring' : 'border-frame-edge',
         isGrid ? 'border-0 bg-transparent' : 'bg-drawer',

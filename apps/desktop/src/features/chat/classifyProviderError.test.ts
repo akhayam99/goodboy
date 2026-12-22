@@ -17,11 +17,6 @@ describe('classifyProviderError', () => {
       'enable_max_mode',
     ],
     [
-      '{"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The \'gpt-5.6\' model is not supported when using Codex with a ChatGPT account."}}',
-      'gpt-5.6',
-      'choose_supported_model',
-    ],
-    [
       'model gpt-6.1-sol is not available with this Codex account',
       'gpt-6.1-sol',
       'choose_supported_model',

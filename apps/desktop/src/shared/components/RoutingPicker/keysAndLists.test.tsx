@@ -111,12 +111,12 @@ describe('RoutingPicker keys, default footer and long lists', () => {
   });
 
   it('keeps a long model list inside a search box instead of a growing chip wall', () => {
-    render(<RoutingPicker {...baseProps} provider="cursor" model="composer-2.5-fast" />);
+    render(<RoutingPicker {...baseProps} provider="opencode" model="big-pickle" />);
     fireEvent.click(screen.getByRole('button', { name: /routing/i }));
     const search = screen.getByRole('searchbox', { name: 'Search models' });
     const list = screen.getByRole('group', { name: 'Model' });
     expect(within(list).getAllByRole('button').length).toBeGreaterThan(8);
-    fireEvent.change(search, { target: { value: 'kimi' } });
+    fireEvent.change(search, { target: { value: 'pickle' } });
     expect(within(list).getAllByRole('button')).toHaveLength(1);
     fireEvent.change(search, { target: { value: 'zzzz' } });
     expect(within(list).queryAllByRole('button')).toHaveLength(0);

@@ -170,8 +170,29 @@ describe('the foot preview cell', () => {
     })[0];
     act(() => store.set({ view: viewOf({ zones: zone === undefined ? [] : [zone] }) }));
     const cell = result.container.querySelector('[data-dock-foot-ghost]');
-    expect(cell?.className).toContain('drop-landing');
+    expect(cell?.className).toContain('border-focus-ring');
+    expect(cell?.className).not.toContain('drop-landing');
     expect(cell?.className).not.toContain('border-dashed');
+  });
+
+  it('opens the room without an empty frame when the lifted pane has a body of its own', () => {
+    const { store, result } = mountAt({ room: 800, height: 280 });
+    const foot = footOf({ room: 800, height: 280, stageCells: 1 });
+    const zone = dockFootZonesOf({ shared, foot, hasDock: true })[0];
+    act(() =>
+      store.set({
+        view: {
+          ...viewOf({ zones: zone === undefined ? [] : [zone] }),
+          ghost: { rect: zone?.slot ?? null, hasBody: true },
+        },
+      }),
+    );
+    const room = result.container.querySelector('[data-dock-foot-ghost]');
+    const wrap = result.container.querySelector<HTMLElement>('[data-dock-foot]');
+    expect(room).not.toBeNull();
+    expect(room?.className).not.toContain('border');
+    expect(room?.className).not.toContain('bg-drawer');
+    expect(parseFloat(wrap?.style.height ?? '0') - SHELL_GUTTER_PX).toBe(zone?.slot?.height);
   });
 
   it('keeps the band at 30 percent of the page with one stage cell and a 32 px strip with two', () => {

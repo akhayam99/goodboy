@@ -4,6 +4,16 @@ case "$1" in
   --version)
     fake_version "agy 1.1.9"
     ;;
+  models)
+    case "$fake_mode" in
+      empty-models)
+        printf 'No models available.\n'
+        ;;
+      *)
+        printf 'Available models\n\ngemini-harborline - Harborline\n\nTip: use --model <id>.\n'
+        ;;
+    esac
+    ;;
   *)
     fake_turn agy.txt "$@"
     ;;

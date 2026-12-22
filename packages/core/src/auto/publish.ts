@@ -6,7 +6,6 @@ export type PublishMode = 'push' | 'force';
 export type DelegatePublish = Readonly<{
   mode: PublishMode;
   reviewerReportId: string | null;
-  isContentChanging: boolean;
 }>;
 
 export type PublishState =
@@ -25,10 +24,42 @@ export type ResultPublish = Readonly<{
   startedAt: number | null;
   tries: number;
   reviewerReportId: string | null;
-  isContentChanging: boolean;
+  differingFiles: number | null;
+  unseenCommits: number | null;
 }>;
 
 export const PUBLISH_MAX_TRIES = 2;
+
+export const HOOK_FAILED_TITLE = "The project's pre-push hook failed";
+
+const NOT_A_HOOK_FAILURE: ReadonlyArray<string> = [
+  '[rejected]',
+  '[remote rejected]',
+  'stale info',
+  'fatal:',
+  'Permission denied',
+  'Authentication failed',
+  'Could not resolve',
+  'unable to access',
+];
+
+type OutputParams = {
+  readonly output: string;
+};
+
+export const isPrePushHookFailureOf = ({ output }: OutputParams): boolean =>
+  output.includes('failed to push some refs') &&
+  !NOT_A_HOOK_FAILURE.some((marker) => output.includes(marker));
+
+type HookParams = {
+  readonly publish: ResultPublish | undefined;
+};
+
+export const isHookFailureOf = ({ publish }: HookParams): boolean =>
+  publish !== undefined &&
+  publish.state === 'failed' &&
+  publish.message !== null &&
+  publish.message.startsWith(HOOK_FAILED_TITLE);
 
 type RawParams = {
   readonly value: unknown;
@@ -39,7 +70,7 @@ export const parseDelegatePublish = ({ value }: RawParams): DelegatePublish | nu
     return null;
   }
   if (value === 'push' || value === 'force') {
-    return { mode: value, reviewerReportId: null, isContentChanging: false };
+    return { mode: value, reviewerReportId: null };
   }
   if (!isRecord(value) || (value['mode'] !== 'push' && value['mode'] !== 'force')) {
     return 'invalid';
@@ -47,7 +78,6 @@ export const parseDelegatePublish = ({ value }: RawParams): DelegatePublish | nu
   return {
     mode: value['mode'],
     reviewerReportId: textOf({ value: value['reviewer'] }),
-    isContentChanging: value['changesContent'] === true,
   };
 };
 
@@ -66,7 +96,6 @@ export const publishOfRequest = ({ request }: RequestParams): DelegatePublish | 
   return {
     mode: publish['mode'],
     reviewerReportId: textOf({ value: publish['reviewerReportId'] }),
-    isContentChanging: publish['isContentChanging'] === true,
   };
 };
 
@@ -128,6 +157,30 @@ type BranchParams = {
 
 const nameOf = ({ branch }: BranchParams): string => (branch === null ? 'the branch' : branch);
 
+type FactsParams = {
+  readonly publish: ResultPublish;
+};
+
+export const publishFactsOf = ({ publish }: FactsParams): ReadonlyArray<string> => {
+  const facts: Array<string> = [];
+  const files = publish.differingFiles;
+  if (files !== null && files > 0) {
+    facts.push(`${files} ${files === 1 ? 'file differs' : 'files differ'} from the start`);
+  }
+  const commits = publish.unseenCommits;
+  if (commits !== null && commits > 0) {
+    facts.push(
+      `${commits} ${commits === 1 ? 'commit' : 'commits'} on origin ${commits === 1 ? 'is' : 'are'} not in this branch`,
+    );
+  }
+  return facts;
+};
+
+const differText = ({ publish }: FactsParams): string => {
+  const facts = publishFactsOf({ publish });
+  return facts.length === 0 ? '' : `. ${facts.join(', ')}`;
+};
+
 export const publishTextOf = ({ publish, reader = 'user' }: PublishTextParams): string => {
   const branch = nameOf({ branch: publish.branch });
   const short = shortOf({ sha: publish.sha });
@@ -137,7 +190,7 @@ export const publishTextOf = ({ publish, reader = 'user' }: PublishTextParams): 
       return `Pushing ${branch} at ${short}`;
     case 'awaiting_confirm':
       return publish.mode === 'force'
-        ? `Waiting for ${who} to confirm the force push of ${branch}`
+        ? `Waiting for ${who} to confirm the force push of ${branch}${differText({ publish })}`
         : `Waiting for ${who} to confirm the push of ${branch} at ${short}`;
     case 'pushed':
       if (publish.mode === 'push') {
@@ -167,6 +220,33 @@ type CanParams = {
 
 export const canRetryPublish = ({ publish }: CanParams): boolean =>
   publish.state === 'failed' && publish.isRetryable && publish.tries < PUBLISH_MAX_TRIES;
+
+export type InterruptedParams = {
+  readonly publish: ResultPublish;
+  readonly launchStartMs: number | null;
+};
+
+export const INTERRUPTED_PUSH_MESSAGE =
+  'The app closed during the push. Retry the push to check the branch online';
+
+export const isPushInterrupted = ({ publish, launchStartMs }: InterruptedParams): boolean =>
+  publish.state === 'pushing' &&
+  launchStartMs !== null &&
+  publish.startedAt !== null &&
+  publish.startedAt < launchStartMs;
+
+export const readInterruptedPush = ({
+  publish,
+  launchStartMs,
+}: InterruptedParams): ResultPublish =>
+  isPushInterrupted({ publish, launchStartMs })
+    ? {
+        ...publish,
+        state: 'failed',
+        message: INTERRUPTED_PUSH_MESSAGE,
+        isRetryable: true,
+      }
+    : publish;
 
 export const canPutBackPublish = ({ publish }: CanParams): boolean =>
   publish.state === 'pushed' &&
@@ -217,6 +297,13 @@ export const publishOfResult = ({ result }: ResultParams): ResultPublish | null 
     startedAt: typeof startedAt === 'number' && Number.isFinite(startedAt) ? startedAt : null,
     tries: typeof tries === 'number' && Number.isInteger(tries) ? tries : 0,
     reviewerReportId: textOf({ value: raw['reviewerReportId'] }),
-    isContentChanging: raw['isContentChanging'] === true,
+    differingFiles:
+      typeof raw['differingFiles'] === 'number' && Number.isInteger(raw['differingFiles'])
+        ? raw['differingFiles']
+        : null,
+    unseenCommits:
+      typeof raw['unseenCommits'] === 'number' && Number.isInteger(raw['unseenCommits'])
+        ? raw['unseenCommits']
+        : null,
   };
 };

@@ -7,7 +7,7 @@ import { rolesWithCapabilityOf } from './roleCapabilities';
 import { storedEnvelopeOf } from './envelope';
 import { reportLinesOf } from './envelopeLines';
 import { checksTextOf } from './checks';
-import { publishTextOf, type ResultPublish } from './publish';
+import { isHookFailureOf, publishTextOf, type ResultPublish } from './publish';
 import { STEP_OUTPUT_EXCERPT_CHARS } from '../summarizer/step-output';
 import { isAutoWriterRole, type AutoDelegationRole } from './roles';
 import type { AutoJobName } from './jobs';
@@ -576,6 +576,9 @@ export const renderDelegationResult = ({ result, label }: RenderResultParams): s
   const publish = result.verified.publish;
   if (publish !== undefined) {
     lines.push(`  ${publishTextOf({ publish, reader: 'lead' })}`);
+    if (isHookFailureOf({ publish })) {
+      lines.push('  Checks red: pre-push hook. Send a fixer with its output above');
+    }
   }
   for (const artifact of result.artifacts) {
     const base = artifact.baseRevision === null ? '' : ` from version ${artifact.baseRevision}`;

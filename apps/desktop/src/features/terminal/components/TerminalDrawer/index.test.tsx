@@ -256,7 +256,7 @@ describe('the head of a docked terminal', () => {
         sessionId: session.id,
         payload: { terminalId: TAB.id },
       });
-      dockGridOwner.take({ sessionId: session.id });
+      dockGridOwner.take({ workspaceId: harborline.id });
     });
     fireEvent.click(await within(head).findByRole('button', { name: 'More on payments-api' }));
     fireEvent.click(

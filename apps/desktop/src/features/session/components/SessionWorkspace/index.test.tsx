@@ -209,6 +209,18 @@ vi.mock('./parts/RunsLanding', () => ({
     );
   },
 }));
+vi.mock('../../hooks/useSessionEntryReads', () => ({
+  useSessionEntryReads: ({ sessionId }: { readonly sessionId: string }) => ({
+    entryRead:
+      store.sessionPhaseRuns[sessionId] !== undefined && store.sessionPlans[sessionId] !== undefined
+        ? 'read'
+        : 'reading',
+    retry: () => {
+      Reflect.apply(store.loadPhaseRunsForSession, undefined, [sessionId]);
+      Reflect.apply(store.loadSessionPlans, undefined, [sessionId]);
+    },
+  }),
+}));
 vi.mock('../SessionOverviewPane', async () => {
   const { PaneShell } = await import('@goodboy/ui');
   return {

@@ -23,6 +23,8 @@ import { useDrawerPreview } from '../useDrawerPreview';
 import { useDockPanelHost } from '../useDockPanelHost';
 import { useDrawerColumnPanels } from '../useDrawerColumnPanels';
 import { useEdgeHost } from '../useEdgeHost';
+import { drawerAsideClassOf } from '../drawerAsideClassOf';
+import { useDockLayoutMotion } from '../layoutMotion/useDockLayoutMotion';
 
 export const DrawerColumn = ({
   main,
@@ -43,6 +45,7 @@ export const DrawerColumn = ({
   frame = 'none',
   hasRightInset = false,
   isParked = false,
+  pageMinWidth = 0,
   className,
 }: DrawerColumnProps) => {
   const {
@@ -79,6 +82,7 @@ export const DrawerColumn = ({
     previewDock: preview.previewDock,
     previewDetail: preview.previewDetail,
     solve: solveDock,
+    pageMinWidth,
     resizeLabel,
   });
   const { isOpen, detailWidths, layout } = dock;
@@ -101,6 +105,7 @@ export const DrawerColumn = ({
     isDetailOpen,
     isDetailParked,
   });
+  useDockLayoutMotion({ spec: dockGrid, panels, rootRef: column.ref });
   const hasRail = railWidth > 0;
   const isPushed = panels.mode === 'push' && (panels.isDockShown || panels.isDetailShown);
   const isSheet = frame === 'sheet';
@@ -108,12 +113,11 @@ export const DrawerColumn = ({
   const sheetState: SheetEdge = isBesideRail || (isSheet && hasRightInset) ? 'pushed' : 'wrapped';
   const isContainerIdle =
     detail !== undefined && !isOpen && !panels.dockPanel.exit.isExiting && !hasRail;
-  const asideFrameClass = panels.isFloating
-    ? cn('pointer-events-none absolute bottom-0 right-0 z-20', isSheet ? 'top-px' : 'top-0')
-    : cn(
-        'relative col-start-2 row-span-2 row-start-1 motion-safe:transition-[width]',
-        panels.isDetailOverPage ? 'overflow-visible' : 'overflow-clip',
-      );
+  const asideFrameClass = drawerAsideClassOf({
+    isFloating: panels.isFloating,
+    isSheet,
+    isOverflowVisible: panels.isDetailOverPage || moves.drag.liftedKey !== null,
+  });
 
   return (
     <DockPanelHostContext.Provider value={host}>

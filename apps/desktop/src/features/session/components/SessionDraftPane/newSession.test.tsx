@@ -827,7 +827,7 @@ describe('New session settings row', () => {
     const second = within(runWith);
     second.getByRole('button', { name: LEVEL_CHIP });
     second.getByRole('button', { name: /^Limit: / });
-    second.getByRole('button', { name: /^Hint:/ });
+    expect(second.queryByRole('button', { name: /^Hint:/ })).toBeNull();
     second.getByRole('button', { name: /^Model: / });
     second.getByRole('button', { name: 'Start' });
   });
@@ -854,7 +854,7 @@ describe('New session settings row', () => {
     await pickKind({ name: /^Preset/ });
 
     const row = within(footerOf());
-    const chips: ReadonlyArray<RegExp> = [LEVEL_CHIP, /^Limit: /, /^Hint:/];
+    const chips: ReadonlyArray<RegExp> = [LEVEL_CHIP, /^Limit: /];
     for (const name of chips) {
       fireEvent.click(row.getByRole('button', { name }));
       await settle();
@@ -903,6 +903,24 @@ describe('New session settings row', () => {
 });
 
 describe('New session guidance', () => {
+  it('draws no Hint chip while none is set, and Limit stays', async () => {
+    await openPage();
+
+    expect(within(footerOf()).queryByRole('button', { name: /^Hint:/ })).toBeNull();
+    within(footerOf()).getByRole('button', { name: /^Limit: / });
+  });
+
+  it('draws the Hint chip once the plus menu asks for it', async () => {
+    await openPage();
+
+    fireEvent.click(within(footerOf()).getByRole('button', { name: 'Add to message' }));
+    await settle();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Add a hint' }));
+    await settle();
+
+    within(footerOf()).getByRole('button', { name: /^Hint: none/ });
+  });
+
   const withWorkspaceGuidance = (): void => {
     useAppStore.setState({
       workspaceOverrides: {

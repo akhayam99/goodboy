@@ -20,7 +20,7 @@ window is hidden. Nothing pushes tree changes to a window yet.
 A tree is one row: the state word and the cost of the whole tree. The word
 follows the phase: **Deciding what to do**, **Starting agents**, **Waiting for
 Implementer and Tester**, **Needs you**, **Reading the results**, **Failed**,
-**Stopping**, **Stopped by you**, **Idle**, **Done**. Children live in the
+**Stopping**, **Stopped by you**, **Done**. Children live in the
 chat, not the Overview.
 
 ### Finishing
@@ -29,7 +29,7 @@ Only with the Close the work row at Lead (never set by a preset) does an
 accepted `finish` settle the turn in the stored phase `finished`, in the same
 guarded write (`settleAutoTurn`, `readIsLeadClosing`). At You, the default, the
 tree rests, and a tree resting after its agents settled (phase `done`) reads
-**Idle**, never Done.
+**Done**.
 
 **Mark finished** (`agent.markAutoFinished`, undoable) moves a resting tree to
 `finished` (m231) through `moveRestingAutoTree`: one write that needs a resting

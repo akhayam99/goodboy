@@ -7,7 +7,7 @@ const CARRIED_INTRO =
 
 type Params = Readonly<{
   sessionId: SessionId;
-  newGoal: string;
+  goal: string;
   ports: LeadStartPorts;
 }>;
 
@@ -19,7 +19,7 @@ export type StartedLead = Readonly<{
 const made = new Map<string, SessionId>();
 const pending = new Map<string, Promise<StartedLead>>();
 
-const startOf = async ({ sessionId, newGoal, ports }: Params): Promise<StartedLead> => {
+const startOf = async ({ sessionId, goal, ports }: Params): Promise<StartedLead> => {
   const task = ports.taskOf({ sessionId });
   if (task === null) {
     throw new Error('This task is no longer here');
@@ -28,13 +28,13 @@ const startOf = async ({ sessionId, newGoal, ports }: Params): Promise<StartedLe
   const carry = await ports.carryOf({ sessionId });
   const createdId = await ports.createTask({
     workspaceId: task.workspaceId,
-    goal: newGoal,
+    goal,
     projectIds: task.projectIds,
   });
   try {
     await ports.startLead({
       sessionId: createdId,
-      ask: `${newGoal}\n\n${CARRIED_INTRO}\n\n${notes}`,
+      ask: `${goal}\n\n${CARRIED_INTRO}\n\n${notes}`,
       carry,
     });
   } catch (error) {
@@ -45,8 +45,8 @@ const startOf = async ({ sessionId, newGoal, ports }: Params): Promise<StartedLe
   return { sessionId: createdId, isNew: true };
 };
 
-export const startLeadFromNotes = ({ sessionId, newGoal, ports }: Params): Promise<StartedLead> => {
-  const key = `${sessionId}\n${newGoal}`;
+export const startLeadFromNotes = ({ sessionId, goal, ports }: Params): Promise<StartedLead> => {
+  const key = `${sessionId}\n${goal}`;
   const existing = made.get(key);
   if (existing !== undefined && ports.taskOf({ sessionId: existing }) !== null) {
     ports.openTask({ sessionId: existing });
@@ -57,7 +57,7 @@ export const startLeadFromNotes = ({ sessionId, newGoal, ports }: Params): Promi
   if (inFlight !== undefined) {
     return inFlight;
   }
-  const run = startOf({ sessionId, newGoal, ports }).then((started) => {
+  const run = startOf({ sessionId, goal, ports }).then((started) => {
     made.set(key, started.sessionId);
     return started;
   });

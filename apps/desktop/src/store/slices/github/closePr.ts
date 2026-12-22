@@ -12,7 +12,7 @@ export const closePr = (_set: SetFn, get: GetFn) => {
   return async (
     sessionId: SessionId,
     prNumber?: number,
-    { mountId, hasFailureSurface = noFailureSurface }: PrWriteOptions = {},
+    { mountId, hasFailureSurface = noFailureSurface, isByLead = false }: PrWriteOptions = {},
   ) => {
     const { num, session, repo, port } = prWriteContext({
       get,
@@ -44,7 +44,10 @@ export const closePr = (_set: SetFn, get: GetFn) => {
         await get().recordSessionEventOnce({
           sessionId,
           kind: 'pr_closed',
-          payload: mountPrEventPayload({ get, sessionId, mountId, number: num }),
+          payload: {
+            ...mountPrEventPayload({ get, sessionId, mountId, number: num }),
+            ...(isByLead && { isByLead }),
+          },
         });
       },
     });

@@ -130,7 +130,8 @@ describe('every ⋯ menu and its right click list the same actions in the same o
     const { container } = withMenus(<StageBoardCard session={sessionFixture()} nav={NAV} />);
     expect(screen.queryByRole('button', { name: 'Session actions' })).toBeNull();
     fireEvent.contextMenu(container.querySelector('article') as HTMLElement);
-    expect(menuLabels().length).toBeGreaterThan(5);
+    expect(menuLabels()).toContain('Rename');
+    expect(menuLabels().length).toBeLessThanOrEqual(6);
   });
 
   it('board card: the right click offers Pin session, then Unpin session once pinned', async () => {
@@ -154,38 +155,36 @@ describe('every ⋯ menu and its right click list the same actions in the same o
     expect(after).not.toContain('Pin session');
   });
 
-  it('session menu: Open and Copy fold their rows, and the palette keeps the rest', async () => {
+  it('session menu: the ⋯ and the right click list the same rows, six at most, no submenu', async () => {
     seedActionState({
       useAppStore,
       seed: { mounts: [mountFixture()], branch: 'hl/payout-export' },
     });
-    withMenus(<StageBoardCard session={sessionFixture()} nav={NAV} />);
-    fireEvent.contextMenu(screen.getByRole('article'));
-    const topLevel = menuLabels();
+    withMenus(
+      <>
+        <ObjectOverflowMenu
+          target={{ kind: 'session', sessionId: SESSION }}
+          label="More session actions"
+        />
+        <StageBoardCard session={sessionFixture()} nav={NAV} />
+      </>,
+    );
+    const { fromOverflow, fromContext } = await overflowThenContext({
+      overflow: screen.getByRole('button', { name: 'More session actions' }),
+      context: screen.getByRole('article'),
+    });
     const registry =
       bindTarget({
         state: useAppStore.getState(),
         target: { kind: 'session', sessionId: SESSION },
       })?.resolve() ?? [];
-    expect(topLevel[0]).toBe('Open');
-    expect(topLevel).not.toContain('Review');
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Open' }));
-    const open = within(screen.getByRole('menu', { name: 'Open' }))
-      .getAllByRole('menuitem')
-      .map((item) => item.getAttribute('data-menu-label') ?? '');
-    expect(open).toEqual([
-      'Overview',
-      'Review',
-      'Changes',
-      'Activity',
-      'Editor',
-      'Terminal',
-      'External terminal',
-    ]);
-    const folded = registry.filter((action) => action.submenu !== undefined).length;
-    const paletteOnly = registry.filter((action) => action.placement === 'palette').length;
-    expect(topLevel).toContain('Copy');
-    expect(topLevel.length).toBe(registry.length - folded - paletteOnly + 2);
+
+    expect(fromContext).toEqual(fromOverflow);
+    expect(fromContext.length).toBeLessThanOrEqual(6);
+    expect(fromContext).toEqual(['Rename', 'Pin session', 'Archive', 'Delete']);
+    expect(registry.map((action) => action.id)).toEqual(
+      expect.arrayContaining(['session.open', 'session.copyTitle', 'session.startRun']),
+    );
   });
 
   it('diff file header', async () => {
@@ -288,7 +287,7 @@ describe('every ⋯ menu and its right click list the same actions in the same o
         agent={agent}
         sessionId={SESSION}
         hasStateButton={false}
-        omit={agentHeaderOmitOf({ isAutoRoot: false })}
+        omit={agentHeaderOmitOf()}
       />,
     );
     const registry = (
@@ -308,7 +307,7 @@ describe('every ⋯ menu and its right click list the same actions in the same o
   it.each([
     { state: 'finished', agent: { status: 'failed' as const }, row: 'Close' },
     { state: 'closed', agent: { status: 'failed' as const, doneAt: FIXTURE_NOW }, row: 'Reopen' },
-  ])('agent page: a $state agent offers $row in the ⋯ within five rows', ({ agent, row }) => {
+  ])('agent page: a $state agent keeps $row in the palette, not in the ⋯', ({ agent, row }) => {
     const shown = agentFixture(agent);
     seedActionState({ useAppStore, seed: { agents: [shown], mounts: [mountFixture()] } });
     withMenus(
@@ -316,12 +315,13 @@ describe('every ⋯ menu and its right click list the same actions in the same o
         agent={shown}
         sessionId={SESSION}
         hasStateButton={false}
-        omit={agentHeaderOmitOf({ isAutoRoot: false })}
+        omit={agentHeaderOmitOf()}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'More agent actions' }));
 
-    expect(menuLabels()).toContain(row);
+    expect(menuLabels()).toContain('Rename');
+    expect(menuLabels()).not.toContain(row);
     expect(menuLabels().length).toBeLessThanOrEqual(5);
   });
 
@@ -560,7 +560,7 @@ const REGISTRY_TARGETS: ReadonlyArray<readonly [string, ObjectTarget, ReadonlyAr
         holder: { pid: 6200, name: 'node', spawnId: null, owner: 'Terminal · payments-api' },
       },
     },
-    ['Open in browser', 'Show command line', 'Pin', 'Stop', 'Force stop', 'Hide', 'Copy URL'],
+    ['Open in browser', 'Pin', 'Stop', 'Hide', 'Copy URL'],
   ],
   [
     'notification',
