@@ -298,7 +298,7 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | `streamJson`     | anthropic                                                                                                                                                                         | `voice_warm/stream_json.rs` |
 | `acp`            | cursor, copilot, opencode, openrouter, moonshot                                                                                                                                   | `voice_warm/acp.rs`         |
-| `codexAppServer` | none today (codex stays one-shot until the owner decides)                                                                                                                         | `voice_warm/codex.rs`       |
+| `codexAppServer` | none today (`voice_warm.rs` refuses codex while `IS_CODEX_WARM_ENABLED` is false)                                                                                                 | `voice_warm/codex.rs`       |
 | none (one-shot)  | codex (its app-server can start a read-only command before the turn is stopped), gemini (`agy` ACP not verified), custom and acp (the start carries no endpoint or agent command) |                             |
 
 - **One warm process per phrase.** Rust (`voice_warm.rs`) owns the child and a
@@ -504,7 +504,7 @@ the real loop: `submitUtterance`, the control words and the fast lane, then
 (`evalFixture`), the commands are the map with every write replaced by a
 recorder, and only the Tauri boundary is stubbed: `summarize_session` answers
 with the model under test. Cases run one after the other, because the store is
-one. `VOICE_EVAL_ONLY=id1,id2` runs a few.
+one. `VOICE_EVAL_ONLY=id1,id2` runs a few. `VOICE_EVAL_PROVIDERS=anthropic,codex` runs the whole set once per provider, each with that provider alone in the workspace order, so the loop resolves its model the way the app does (`voiceModelOf`). The report prints one `provider <id>` row per provider, and every provider must pass on its own.
 
 Each case is graded on three things. The steps are the plan the loop made, graded
 by `gradeRoute`. The reads are the look tools it called: at most 2 for a case
@@ -529,7 +529,7 @@ then app time and the average prompt size. A failing line ends with the step
 reason or the end text the loop gave. A round is one call to the model, a retry
 of an invalid answer included. App time is everything in the case that is not the
 model: parse, resolve, gates, store. The live run adds the CLI split: wall ms,
-process ms and API ms per call.
+process ms and API ms per call. The eval has no warm client of its own: every round goes through the one-shot stub, and the Rust live probe times the warm adapters.
 
 Where a round goes: the prompt is about 62,000 characters because every do tool
 is listed with its phrases, and the model takes about 3 seconds per round with
@@ -537,8 +537,9 @@ that prompt. App time per case is about 20 ms. A phrase takes one round only
 when the answer carries `"final":true` with its do calls, so the loop prompt asks
 for it every time the calls are the whole job.
 
-The model is a plain function (`EvalModel`). The live test passes the provider
-CLI. `voiceEval.loopReplay.test.ts` passes `replayModelOf`, which answers each
+The model is a plain function (`EvalModel`). It receives the provider, model and
+effort the app picked. The live test passes `askProviderCli`, which has a runner
+for `anthropic` only today, so another provider fails its cases until it has one. `voiceEval.loopReplay.test.ts` passes `replayModelOf`, which answers each
 round from the recorded turns of `fixtures/voice-replay.json`, keyed by case id,
 and fails a round nobody recorded. That test runs on every pull request, grades
 the same way and never calls a provider.

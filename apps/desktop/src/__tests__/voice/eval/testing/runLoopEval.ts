@@ -1,3 +1,4 @@
+import type { ProviderId } from '@goodboy/types';
 import { voiceCatalogOf } from '../../../../features/voice/voiceCatalogOf';
 import type { AnyVoiceCommand } from '../../../../features/commands/voiceCommand';
 import {
@@ -7,7 +8,6 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { gradeLoop } from '../gradeLoop';
-import type { WarmCli } from '../createWarmCli';
 import type { EvalModel } from '../loopEvalTypes';
 import type { LoopRow } from '../loopReportOf';
 import type { EvalCase } from '../voiceEvalTypes';
@@ -23,8 +23,8 @@ type Params = {
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
   readonly cases: ReadonlyArray<EvalCase>;
   readonly modelOf: (params: CaseParams) => EvalModel;
-  readonly warm?: WarmCli;
   readonly folds?: Array<number>;
+  readonly order?: ReadonlyArray<ProviderId>;
 };
 
 export const runLoopEval = async ({
@@ -32,7 +32,7 @@ export const runLoopEval = async ({
   commands,
   cases,
   modelOf,
-  warm,
+  order,
   folds,
 }: Params): Promise<ReadonlyArray<LoopRow>> => {
   await resetStoryStore();
@@ -51,7 +51,7 @@ export const runLoopEval = async ({
       fx,
       evalCase,
       model: modelOf({ evalCase }),
-      ...(warm === undefined ? {} : { warm }),
+      ...(order === undefined ? {} : { order }),
       ...(folds === undefined ? {} : { folds }),
     });
     rows.push({ evalCase, observed, grade: gradeLoop({ evalCase, observed, catalog, commands }) });

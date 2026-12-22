@@ -13,6 +13,7 @@ import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, type StoryStore } from '../../../store/storyHarness';
 import { observedOutcomeOf } from './observedOutcomeOf';
 import { loopReportOf } from './loopReportOf';
+import { providerRowsOf } from './providerRowsOf';
 import { readVoiceEval } from './readVoiceEval';
 import { readVoiceReplay } from './readVoiceReplay';
 import { replayModelOf } from './replayModelOf';
@@ -76,6 +77,47 @@ describe('the loop eval on recorded turns', () => {
     expect(byId['loop-03']?.outcome).toBe('waiting');
     expect(byId['neg-06']?.outcome).toBe('answer');
     expect(byId['loop-03']?.roundMs).toHaveLength(2);
+  });
+
+  it('asks the first provider of the order and prints one row for it', async () => {
+    const rows = await runLoopEval({
+      store,
+      commands,
+      cases: casesOf(['loop-03']),
+      order: ['codex', 'anthropic'],
+      modelOf: ({ evalCase }) => replayModelOf({ replay: REPLAY, caseId: evalCase.id }),
+    });
+
+    expect(rows[0]?.observed.providerIds).toEqual(['codex', 'codex']);
+    expect(providerRowsOf({ rows })).toEqual([
+      expect.stringMatching(/^provider codex: cases 1, pass 1 \(100\.0%\), wrong action 0, core /u),
+    ]);
+  });
+
+  it('keeps one row per provider when two providers answered', async () => {
+    const [first] = await runLoopEval({
+      store,
+      commands,
+      cases: casesOf(['loop-03']),
+      order: ['codex'],
+      modelOf: ({ evalCase }) => replayModelOf({ replay: REPLAY, caseId: evalCase.id }),
+    });
+    const [second] = await runLoopEval({
+      store,
+      commands,
+      cases: casesOf(['loop-03']),
+      order: ['anthropic'],
+      modelOf: ({ evalCase }) => replayModelOf({ replay: REPLAY, caseId: evalCase.id }),
+    });
+
+    const lines = providerRowsOf({
+      rows: [first, second].flatMap((row) => (row === undefined ? [] : [row])),
+    });
+
+    expect(lines.map((line) => line.split(':')[0])).toEqual([
+      'provider codex',
+      'provider anthropic',
+    ]);
   });
 
   it('runs an exact phrase of the map with no round when the world holds its Lead', async () => {
@@ -142,6 +184,7 @@ describe('the loop eval on recorded turns', () => {
         roundMs: [10, 10],
         timings: [],
         promptChars: [100, 100],
+        providerIds: [],
         totalMs: 30,
         appMs: 10,
         reasons: [],

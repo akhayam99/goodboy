@@ -1,9 +1,11 @@
 import { spawn } from 'node:child_process';
 import { parse } from 'node:path';
-import { extractAuxOutput } from '@goodboy/core/providers';
-import { claudeCliArgsOf } from './claudeCliArgsOf';
+import { cliModelId, extractAuxOutput } from '@goodboy/core/providers';
 
 type Params = {
+  readonly providerId: string;
+  readonly model: string;
+  readonly effort: string | null;
   readonly systemPrompt: string;
   readonly userMessage: string;
 };
@@ -20,6 +22,8 @@ type DurationParams = {
   readonly field: string;
 };
 
+type ArgsParams = Pick<Params, 'model' | 'effort' | 'systemPrompt'>;
+
 const durationOf = ({ stdout, field }: DurationParams): number | null => {
   try {
     const parsed: unknown = JSON.parse(stdout);
@@ -33,10 +37,39 @@ const durationOf = ({ stdout, field }: DurationParams): number | null => {
   }
 };
 
-export const askClaudeCli = ({ systemPrompt, userMessage }: Params): Promise<CliAnswer> =>
+const claudeArgsOf = ({ model, effort, systemPrompt }: ArgsParams): ReadonlyArray<string> => [
+  '-p',
+  '--model',
+  cliModelId({ provider: 'anthropic', model }),
+  ...(effort === null ? [] : ['--effort', effort]),
+  '--system-prompt',
+  systemPrompt,
+  '--setting-sources',
+  '',
+  '--output-format',
+  'json',
+  '--no-session-persistence',
+  '--strict-mcp-config',
+  '--tools',
+  '',
+  '--disallowedTools',
+  'mcp__*',
+];
+
+export const askProviderCli = ({
+  providerId,
+  model,
+  effort,
+  systemPrompt,
+  userMessage,
+}: Params): Promise<CliAnswer> =>
   new Promise((resolve, reject) => {
+    if (providerId !== 'anthropic') {
+      reject(new Error(`the eval has no one-shot runner for ${providerId} yet`));
+      return;
+    }
     const started = Date.now();
-    const child = spawn('claude', [...claudeCliArgsOf({ systemPrompt, isStreaming: false })], {
+    const child = spawn('claude', [...claudeArgsOf({ model, effort, systemPrompt })], {
       cwd: parse(process.cwd()).root,
     });
     let stdout = '';

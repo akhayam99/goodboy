@@ -226,12 +226,14 @@ fn cancel_run(registry: &VoiceWarmRegistry, run_id: &str) {
     }
 }
 
+const IS_CODEX_WARM_ENABLED: bool = false;
+
 fn transport_of(provider_id: &str) -> Option<WarmTransport> {
     match Cli::of_provider(provider_id)? {
         Cli::Claude => Some(WarmTransport::StreamJson),
         Cli::Cursor | Cli::Copilot | Cli::Opencode => Some(WarmTransport::Acp),
-        Cli::Codex => Some(WarmTransport::CodexAppServer),
-        Cli::Agy | Cli::Acp => None,
+        Cli::Codex if IS_CODEX_WARM_ENABLED => Some(WarmTransport::CodexAppServer),
+        Cli::Codex | Cli::Agy | Cli::Acp => None,
     }
 }
 
@@ -402,6 +404,21 @@ while IFS= read -r line; do
   esac
   echo "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"result\":\"turn $n $shape\"}"
 done"#;
+
+    #[test]
+    fn codex_is_refused_while_its_flag_is_off() {
+        let prepared = prepare(&VoiceWarmStartArgs {
+            provider_id: "codex".to_string(),
+            model: "gpt-5".to_string(),
+            effort: None,
+            binary: "codex".to_string(),
+            system_prompt: "PERSONA".to_string(),
+        });
+
+        assert!(matches!(prepared, Err(VoiceWarmError::NotWarmable(_))));
+        assert!(transport_of("codex").is_none());
+        assert!(transport_of("anthropic").is_some());
+    }
 
     const SILENT_SCRIPT: &str = "while IFS= read -r line; do sleep 30; done";
     const QUITTING_SCRIPT: &str = "read -r line; exit 0";

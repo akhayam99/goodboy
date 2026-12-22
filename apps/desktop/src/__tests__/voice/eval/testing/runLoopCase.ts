@@ -1,17 +1,17 @@
+import type { ProviderId } from '@goodboy/types';
 import { seedUnderstand } from '../../../../features/voice/seedUnderstand';
 import { resolveSpokenArgs } from '../../../../features/commands/resolve/resolveSpokenArgs';
 import type { AnyVoiceCommand } from '../../../../features/commands/voiceCommand';
 import type { VoicePorts } from '../../../../features/commands/voicePorts';
 import { stubStoryInvoke, voiceTestKit, type StoryStore } from '../../../../store/storyHarness';
-import type { EvalModel, LoopObserved, RoundTiming } from '../loopEvalTypes';
+import type { EvalModel, EvalModelPrompt, LoopObserved, RoundTiming } from '../loopEvalTypes';
 import { failureReasonsOf } from '../failureReasonsOf';
 import { observedOutcomeOf } from '../observedOutcomeOf';
 import type { EvalCase } from '../voiceEvalTypes';
-import type { WarmCli } from '../createWarmCli';
-import { warmHandlersOf } from '../warmHandlersOf';
 import { caseWorldOf } from './caseWorldOf';
 import { modelBusyMsOf, type ModelSpan } from './modelBusyMsOf';
 import { evalFixture, sessionOfOn } from './evalWorld';
+import { orderStateOf } from './orderStateOf';
 
 type Params = {
   readonly store: StoryStore;
@@ -19,8 +19,8 @@ type Params = {
   readonly fx: ReturnType<typeof evalFixture>;
   readonly evalCase: EvalCase;
   readonly model: EvalModel;
-  readonly warm?: WarmCli;
   readonly folds?: Array<number>;
+  readonly order?: ReadonlyArray<ProviderId>;
 };
 
 const FOLD_PREFIX = 'You keep a short running summary';
@@ -30,8 +30,15 @@ type AnswerResult = {
   readonly error: string | null;
 };
 
+type WarmStartArgs = {
+  readonly providerId: string;
+  readonly model?: string;
+  readonly effort?: string | null;
+  readonly systemPrompt: string;
+};
+
 type WarmStartParams = {
-  readonly args: { readonly systemPrompt: string };
+  readonly args: WarmStartArgs;
 };
 
 type WarmAskParams = {
@@ -41,10 +48,31 @@ type WarmAskParams = {
 type SummarizeParams = {
   readonly args: {
     readonly providerId: string;
+    readonly model?: string;
+    readonly effort?: string | null;
     readonly systemPrompt: string;
     readonly userMessage: string;
   };
 };
+
+type PromptParams = SummarizeParams;
+
+type StartPartParams = {
+  readonly start: WarmStartArgs | undefined;
+};
+
+const modelPartOf = ({ start }: StartPartParams) => ({
+  ...(start?.model === undefined ? {} : { model: start.model }),
+  ...(start?.effort === undefined ? {} : { effort: start.effort }),
+});
+
+const promptOf = ({ args }: PromptParams): EvalModelPrompt => ({
+  systemPrompt: args.systemPrompt,
+  userMessage: args.userMessage,
+  providerId: args.providerId,
+  ...(args.model === undefined ? {} : { model: args.model }),
+  ...(args.effort == null ? {} : { effort: args.effort }),
+});
 
 export const runLoopCase = async ({
   store,
@@ -52,26 +80,24 @@ export const runLoopCase = async ({
   fx,
   evalCase,
   model,
-  warm,
   folds,
+  order,
 }: Params): Promise<LoopObserved> => {
   const roundMs: Array<number> = [];
   const spans: Array<ModelSpan> = [];
   const startMs: Array<number> = [];
   const timings: Array<RoundTiming> = [];
   const warmFailures: Array<string> = [];
+  const providerIds: Array<string> = [];
   const promptChars: Array<number> = [];
   const world = caseWorldOf({ fx, evalCase });
   const transcripts = new Map<string, string>();
-  const systemPrompts = new Map<string, string>();
+  const starts = new Map<string, WarmStartArgs>();
   const answerOf = async ({ args }: SummarizeParams): Promise<AnswerResult> => {
     const started = Date.now();
     if (args.systemPrompt.startsWith(FOLD_PREFIX)) {
       try {
-        const text = await model({
-          systemPrompt: args.systemPrompt,
-          userMessage: args.userMessage,
-        });
+        const text = await model(promptOf({ args }));
         folds?.push(Date.now() - started);
         return { text, error: null };
       } catch (error) {
@@ -80,11 +106,9 @@ export const runLoopCase = async ({
       }
     }
     promptChars.push(args.systemPrompt.length + args.userMessage.length);
+    providerIds.push(args.providerId);
     try {
-      const text = await model({
-        systemPrompt: args.systemPrompt,
-        userMessage: args.userMessage,
-      });
+      const text = await model(promptOf({ args }));
       roundMs.push(Date.now() - started);
       spans.push({ from: started, to: Date.now() });
       return { text, error: null };
@@ -97,8 +121,8 @@ export const runLoopCase = async ({
   const oneShotWarm = {
     voice_warm_start: async ({ args }: WarmStartParams) => {
       const started = Date.now();
-      const processId = `eval-warm-${systemPrompts.size + 1}`;
-      systemPrompts.set(processId, args.systemPrompt);
+      const processId = `eval-warm-${starts.size + 1}`;
+      starts.set(processId, args);
       startMs.push(Date.now() - started);
       return { processId };
     },
@@ -109,8 +133,9 @@ export const runLoopCase = async ({
       const asked = Date.now();
       const answer = await answerOf({
         args: {
-          providerId: 'anthropic',
-          systemPrompt: systemPrompts.get(args.processId) ?? '',
+          providerId: starts.get(args.processId)?.providerId ?? 'none',
+          ...modelPartOf({ start: starts.get(args.processId) }),
+          systemPrompt: starts.get(args.processId)?.systemPrompt ?? '',
           userMessage,
         },
       });
@@ -129,21 +154,6 @@ export const runLoopCase = async ({
       };
     },
   };
-  const liveWarm =
-    warm === undefined
-      ? null
-      : warmHandlersOf({
-          warm,
-          onRound: ({ timing, failure, startedAt, endedAt, chars }) => {
-            roundMs.push(endedAt - startedAt);
-            spans.push({ from: startedAt, to: endedAt });
-            promptChars.push(chars);
-            timings.push(timing);
-            if (failure !== null) {
-              warmFailures.push(failure);
-            }
-          },
-        });
   const stubInvoke = (): void =>
     stubStoryInvoke({
       ...world.invoke,
@@ -159,12 +169,13 @@ export const runLoopCase = async ({
         };
       },
       summarize_cancel: null,
-      ...(liveWarm === null ? oneShotWarm : liveWarm),
+      ...oneShotWarm,
     });
   stubInvoke();
   store.setState({
     ...fx.state,
     ...world.state,
+    ...(order === undefined ? {} : orderStateOf({ order, workspaceId: fx.workspace.id })),
     currentSessionId: sessionOfOn({ fx, on: evalCase.on }) ?? fx.s2.id,
     currentWorkspaceId: fx.workspace.id,
     voiceLoop: null,
@@ -223,6 +234,7 @@ export const runLoopCase = async ({
     roundMs,
     timings,
     promptChars,
+    providerIds,
     totalMs,
     appMs,
     reasons: failureReasonsOf({ plan, items }),

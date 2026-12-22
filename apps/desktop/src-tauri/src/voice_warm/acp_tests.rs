@@ -354,8 +354,7 @@ fn the_transport_follows_the_provider_cli() {
             "{provider}"
         );
     }
-    assert_eq!(transport_of("codex"), Some(WarmTransport::CodexAppServer));
-    for provider in ["gemini", "acp", "nonexistent"] {
+    for provider in ["codex", "gemini", "acp", "nonexistent"] {
         assert_eq!(transport_of(provider), None, "{provider}");
     }
 }

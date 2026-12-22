@@ -9,15 +9,16 @@ vi.mock('../../shared/lib/db', async () =>
   (await import('../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { askClaudeCli, type CliAnswer } from '../../__tests__/voice/eval/askClaudeCli';
-import { createWarmCli } from '../../__tests__/voice/eval/createWarmCli';
-import { warmHandlersOf } from '../../__tests__/voice/eval/warmHandlersOf';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { askProviderCli, type CliAnswer } from '../../__tests__/voice/eval/askProviderCli';
 import { gradeLoop } from '../../__tests__/voice/eval/gradeLoop';
 import { loopReportOf } from '../../__tests__/voice/eval/loopReportOf';
+import { providerRowsOf } from '../../__tests__/voice/eval/providerRowsOf';
 import { readVoiceEval } from '../../__tests__/voice/eval/readVoiceEval';
 import { evalFixture, idOfRef, sessionOfOn } from '../../__tests__/voice/eval/testing/evalWorld';
+import { orderStateOf } from '../../__tests__/voice/eval/testing/orderStateOf';
 import { runLoopEval } from '../../__tests__/voice/eval/testing/runLoopEval';
+import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
 import type { EvalFile } from '../../__tests__/voice/eval/voiceEvalTypes';
 import type { EvalConversation, EvalTurn } from '../../__tests__/voice/eval/voiceEvalTypes';
 import {
@@ -29,7 +30,6 @@ import {
   storySqlite,
   stubStoryInvoke,
   voiceTestKit,
-  warmVoiceHandlersOf,
   type StoryStore,
 } from '../../store/storyHarness';
 import { resolveSpokenArgs } from '../commands/resolve/resolveSpokenArgs';
@@ -43,6 +43,9 @@ import { voiceCatalogOf } from './voiceCatalogOf';
 
 const isLive = process.env['VOICE_EVAL_LIVE'] === '1';
 const ONLY = (process.env['VOICE_EVAL_ONLY'] ?? '').split(',').filter((id) => id !== '');
+const PROVIDERS: ReadonlyArray<ProviderId> = (process.env['VOICE_EVAL_PROVIDERS'] ?? 'anthropic')
+  .split(',')
+  .flatMap((id) => PROVIDER_IDS.filter((known) => known === id.trim()));
 const RUN_TIMEOUT_MS = 40 * 60 * 1000;
 const MIN_PASS_RATE = 0.95;
 const MAX_WRONG_ACTION_RATE = 0.01;
@@ -56,12 +59,19 @@ type TurnParams = {
   readonly turn: EvalTurn;
 };
 
+type AuxArgs = {
+  readonly providerId: string;
+  readonly model?: string;
+  readonly effort?: string | null;
+  readonly systemPrompt: string;
+  readonly userMessage: string;
+};
+
 type Run = {
   readonly id: string;
   readonly args: ResolvedArgs;
 };
 
-const warm = createWarmCli();
 let store: StoryStore;
 let commands: ReadonlyArray<AnyVoiceCommand>;
 let fx: ReturnType<typeof evalFixture>;
@@ -83,13 +93,9 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
     commands = (await import('../commands/map/commandMap')).COMMAND_MAP;
   }, STORE_IMPORT_TIMEOUT_MS);
 
-  afterAll(() => {
-    warm.closeAll();
-  });
-
-  it(
-    'holds the pass rate, the wrong action rate and the core set',
-    async () => {
+  it.each(PROVIDERS)(
+    'holds the pass rate, the wrong action rate and the core set on %s',
+    async (provider) => {
       const file: EvalFile = readVoiceEval();
       const known = new Set(commands.map((command) => command.id));
       const cases = file.cases.filter(
@@ -105,10 +111,16 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
         store,
         commands,
         cases,
-        warm,
+        order: [provider],
         folds,
         modelOf: () => async (prompt) => {
-          const answer = await askClaudeCli(prompt);
+          const answer = await askProviderCli({
+            providerId: prompt.providerId ?? provider,
+            model: prompt.model ?? '',
+            effort: prompt.effort ?? null,
+            systemPrompt: prompt.systemPrompt,
+            userMessage: prompt.userMessage,
+          });
           if (!prompt.systemPrompt.startsWith(FOLD_PREFIX)) {
             calls.push(answer);
           }
@@ -125,7 +137,8 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
       process.stdout.write(
         [
           ...loopReportOf({ rows }),
-          `cli calls ${calls.length + warm.calls().length} (one-shot ${calls.length}, warm ${warm.calls().length}, warm not answered ${warm.calls().filter((call) => call.outcome !== 'answered').length}), average wall ${Math.round(sumOf({ pick: (call) => call.ms }) / callCount)} ms, cli ${Math.round(sumOf({ pick: (call) => call.cliMs }) / callCount)} ms, api ${Math.round(sumOf({ pick: (call) => call.apiMs }) / callCount)} ms`,
+          ...providerRowsOf({ rows }),
+          `cli calls ${calls.length}, average wall ${Math.round(sumOf({ pick: (call) => call.ms }) / callCount)} ms, cli ${Math.round(sumOf({ pick: (call) => call.cliMs }) / callCount)} ms, api ${Math.round(sumOf({ pick: (call) => call.apiMs }) / callCount)} ms`,
           `thread folds ${folds.length} (own line, not in rounds or latency)${folds.length === 0 ? '' : `, p50 ${[...folds].sort((left, right) => left - right)[Math.floor(folds.length / 2)] ?? 0} ms`}`,
           `core ${core.length}, pass ${corePassed} (${percent(corePassed, core.length)}), ${Math.round((Date.now() - started) / 1000)} s`,
         ].join('\n') + '\n',
@@ -137,9 +150,9 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
     RUN_TIMEOUT_MS,
   );
 
-  it(
-    'plans every follow-up turn through the thread with the real coordinator',
-    async () => {
+  it.each(PROVIDERS)(
+    'plans every follow-up turn through the thread with the real coordinator on %s',
+    async (provider) => {
       const file: EvalFile = readVoiceEval();
       const rows: Array<string> = [];
       let turns = 0;
@@ -153,20 +166,17 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
           [fx.workspace.id],
         );
         stubStoryInvoke({
-          ...warmVoiceHandlersOf({
-            invoke: ({ command, args }) => storySpies.tauriInvoke(command, args),
-            isStateful: true,
-          }),
-          ...warmHandlersOf({ warm }),
-          summarize_session: async ({
-            args,
-          }: {
-            readonly args: { readonly systemPrompt: string; readonly userMessage: string };
-          }) => {
+          summarize_session: async ({ args }: { readonly args: AuxArgs }) => {
             if (!args.systemPrompt.startsWith(LOOP_PREFIX)) {
               return { stdout: '', stderr: 'not the coordinator', exitCode: 1 };
             }
-            const reply = await askClaudeCli(args);
+            const reply = await askProviderCli({
+              providerId: args.providerId,
+              model: args.model ?? '',
+              effort: args.effort ?? null,
+              systemPrompt: args.systemPrompt,
+              userMessage: args.userMessage,
+            });
             return {
               stdout: JSON.stringify({ result: reply.text, subtype: 'success' }),
               stderr: '',
@@ -180,6 +190,7 @@ describe.runIf(isLive)('voice eval on the tool loop with the real provider CLI',
         );
         store.setState({
           ...fx.state,
+          ...orderStateOf({ order: [provider], workspaceId: fx.workspace.id }),
           ...(isUnpinning ? { sessionPins: { [fx.workspace.id]: [{ id: fx.s1.id, at: 1 }] } } : {}),
           currentSessionId: sessionOfOn({ fx, on: conversation.on }),
           currentWorkspaceId: fx.workspace.id,

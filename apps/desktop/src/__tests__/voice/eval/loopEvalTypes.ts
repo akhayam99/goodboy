@@ -20,6 +20,7 @@ export type LoopObserved = {
   readonly roundMs: ReadonlyArray<number>;
   readonly timings: ReadonlyArray<RoundTiming>;
   readonly promptChars: ReadonlyArray<number>;
+  readonly providerIds: ReadonlyArray<string>;
   readonly totalMs: number;
   readonly appMs: number;
   readonly reasons: ReadonlyArray<string>;
@@ -36,6 +37,9 @@ export type LoopGrade = {
 export type EvalModelPrompt = {
   readonly systemPrompt: string;
   readonly userMessage: string;
+  readonly providerId?: string;
+  readonly model?: string;
+  readonly effort?: string;
 };
 
 export type EvalModel = (prompt: EvalModelPrompt) => Promise<string>;
