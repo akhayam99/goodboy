@@ -37,6 +37,7 @@ export type DockDropZone = {
   readonly label: string;
   readonly bar?: DockRect | null;
   readonly rooms?: ReadonlyArray<DropRoom>;
+  readonly pageMinWidth?: number;
   readonly layout: DockLayout;
   readonly swap: DockLayout | null;
 };

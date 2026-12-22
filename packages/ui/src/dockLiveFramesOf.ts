@@ -16,6 +16,7 @@ const MOVE_PX = 1;
 type Params = {
   readonly root: HTMLElement | null;
   readonly layout: Pick<DockLayout, 'columns' | 'groups'>;
+  readonly key?: string;
 };
 
 type MovedParams = {
@@ -29,7 +30,7 @@ const isMoved = ({ from, to }: MovedParams): boolean =>
   Math.abs(from.width - to.width) > MOVE_PX ||
   Math.abs(from.height - to.height) > MOVE_PX;
 
-const framesOf = ({ root, layout }: Params): ReadonlyArray<DropRoom> => {
+const framesOf = ({ root, layout, key }: Params): ReadonlyArray<DropRoom> => {
   const page = root?.querySelector('[data-drawer-main]');
   const answer = dockFrameProbe.frameOf({ layout });
   if (page === null || page === undefined || answer === null) {
@@ -41,7 +42,7 @@ const framesOf = ({ root, layout }: Params): ReadonlyArray<DropRoom> => {
     boxes: answer.next.boxes,
     page: { rect: from, now: answer.now, next: answer.next },
   }).page;
-  if (to === null || !isMoved({ from, to })) {
+  if (to === null) {
     return [];
   }
   const target = paneDropRegistry.current();
@@ -49,15 +50,15 @@ const framesOf = ({ root, layout }: Params): ReadonlyArray<DropRoom> => {
   const landings =
     target === null || stage === null
       ? null
-      : (target.frames?.({ width: stage.width + to.width - from.width }) ?? null);
+      : (target.frames?.({ width: stage.width + to.width - from.width, without: key }) ?? null);
   const cells = (target?.cells() ?? []).flatMap((cell): ReadonlyArray<DropRoom> => {
     const landed = landings?.find((landing) => landing.id === cell.id)?.rect;
     return landed === undefined || !isMoved({ from: cell.rect, to: landed })
       ? []
       : [{ id: `${DOCK_LIVE_CELL_PREFIX}${cell.id}`, from: cell.rect, to: landed }];
   });
-  return [{ id: DOCK_LIVE_PAGE_ID, from, to }, ...cells];
+  return isMoved({ from, to }) ? [{ id: DOCK_LIVE_PAGE_ID, from, to }, ...cells] : cells;
 };
 
-export const dockLiveFramesOf = ({ root, layout }: Params): ReadonlyArray<DropRoom> =>
-  dropMeasuredAtRest({ measure: () => framesOf({ root, layout }) });
+export const dockLiveFramesOf = ({ root, layout, key }: Params): ReadonlyArray<DropRoom> =>
+  dropMeasuredAtRest({ measure: () => framesOf({ root, layout, key }) });

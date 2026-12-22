@@ -12,6 +12,7 @@ export type DockStageSpot = {
   readonly label: string;
   readonly isGutter: boolean;
   readonly rooms?: ReadonlyArray<DropRoom>;
+  readonly pageMinWidth?: number;
 };
 
 type SpotsParams = {

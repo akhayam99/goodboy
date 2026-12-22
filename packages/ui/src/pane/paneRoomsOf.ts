@@ -14,7 +14,7 @@ export const paneRoomsOf = ({ view }: Params): ReadonlyArray<DropRoom> => {
   const { cells, landing } = view;
   return landing.flatMap(({ id, rect }) => {
     const from = cells.find((cell) => cell.id === id)?.rect;
-    if (id === view.id || from === undefined) {
+    if (from === undefined) {
       return [];
     }
     const isMoved =

@@ -22,6 +22,7 @@ type ElementParams = {
 
 type FramesParams = {
   readonly width: number;
+  readonly without?: string;
 };
 
 type SubscribeParams = {
@@ -34,6 +35,7 @@ export type PaneDropTarget = {
   readonly judge: (params: PaneDropRequest) => PaneJudgement;
   readonly landing: (params: PaneDropRequest) => ReadonlyArray<PaneLanding> | null;
   readonly frames?: (params: FramesParams) => ReadonlyArray<PaneLanding> | null;
+  readonly pageMinWidth?: (params: PaneDropRequest) => number | null;
   readonly element: (params: ElementParams) => HTMLElement | null;
   readonly isKnown?: (params: ElementParams) => boolean;
   readonly subscribe?: (params: SubscribeParams) => () => void;
