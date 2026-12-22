@@ -15,6 +15,13 @@ export const U49_DOCK_DRAG_SCENES: Readonly<Record<string, ComponentType>> = {
       </DockLiveLanded>
     </ThemedScene>
   ),
+  'dock-foot-live-last': () => (
+    <ThemedScene theme="dark">
+      <DockLiveLanded selector={MONITORING_FOOT}>
+        <DockPanelsScene shape="footLast" />
+      </DockLiveLanded>
+    </ThemedScene>
+  ),
   'dock-foot-live-light': () => (
     <ThemedScene theme="light">
       <DockLiveLanded selector={MONITORING_FOOT}>

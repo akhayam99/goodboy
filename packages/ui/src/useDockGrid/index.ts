@@ -13,7 +13,8 @@ import { dockGridTracksOf } from '../dockGridTracksOf';
 import { dockLeadSizingOf } from '../dockLeadSizingOf';
 import { dockMergedCellOf } from '../dockMergedCellOf';
 import { dockSplitKeyOf } from '../dockSplitKeyOf';
-import type { CanDropParams } from '../dockDropZonesOf';
+import type { CanDropParams, DockRect } from '../dockDropZonesOf';
+import type { ShellFrameDock } from '../shellFrameOf';
 import { dockMoveFits } from '../dockMoveFits';
 import { DOCK_FOCUS_DETAIL, type DockGridCell, type DockGridSpec } from '../dockGridSpec';
 import { DRAWER_TIERS, type DrawerPlacement, type DrawerSizing } from '../drawerGeometry';
@@ -104,6 +105,18 @@ type ColumnPreviewParams = {
 type CellParams = {
   readonly cell: DockGridCell;
 };
+
+const NO_GRID: DockRect = { x: 0, y: 0, width: 0, height: 0 };
+
+type ShellDockParams = {
+  readonly solved: SolvedDockFrame | null;
+  readonly detailFallback: Parameters<typeof dockGridFrameOf>[0]['detailFallback'];
+};
+
+const shellDockOf = ({ solved, detailFallback }: ShellDockParams): ShellFrameDock =>
+  solved === null
+    ? { boxes: [], mode: 'push' }
+    : { boxes: dockGridFrameOf({ solved, detailFallback }).columns, mode: solved.mode };
 
 export const useDockGrid = ({
   columns: stored,
@@ -284,17 +297,18 @@ export const useDockGrid = ({
         column.filter((cell) => cell.key !== without || (cell.tabs?.keys.length ?? 0) > 1),
       )
       .filter((column) => column.length > 0);
-    const next =
-      layout === undefined
-        ? solveShape({ columns: kept, pageMinWidth: minWidth })
-        : solveColumns({ columns: layoutCellsOf(layout) });
-    if (element === null || now === null || next === null) {
+    if (layout === undefined && (element === null || now === null)) {
+      return null;
+    }
+    const cells = layout === undefined ? kept : layoutCellsOf(layout);
+    const next = solveShape({ columns: cells, pageMinWidth: minWidth });
+    if (next === null) {
       return null;
     }
     return {
-      grid: dockRectOf({ element }),
-      now: { boxes: dockGridFrameOf({ solved: now, detailFallback }).columns, mode: now.mode },
-      next: { boxes: dockGridFrameOf({ solved: next, detailFallback }).columns, mode: next.mode },
+      grid: element === null ? NO_GRID : dockRectOf({ element }),
+      now: shellDockOf({ solved: now, detailFallback }),
+      next: shellDockOf({ solved: next, detailFallback }),
     };
   };
   const frameRef = useRef(frameOf);

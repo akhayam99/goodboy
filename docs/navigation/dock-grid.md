@@ -238,7 +238,12 @@ none: its tabs are the head's.
   old place closes, and the lifted pane travels to the landing in its own frame at full opacity with
   the armed border, from the dock or from another cell of the foot (`dockFootPlacesOf`). The dock
   box stops clipping while a pane is landed (`DOCK_LANDED_UNCLIPPED`), so the pane is drawn outside
-  it. A source with no body yet (a rail tool, a card) gets the opened cell as an empty frame. The cell and the
+  it, and a dock of one pane has no frame of its own while the pane is landed: the pane draws its
+  frame (`DOCK_LANDED_OWN_FRAME`) and the dock box none (`DOCK_LANDED_BARE_BOX`). A move that
+  empties or opens a region previews the whole picture after the drop: the page frame takes its
+  width and height from the next layout (`dockLiveOf`, the foot heights of `footHeightsOf`), the
+  foot cells take the page width after the drop (`dockFootPlacesOf`), and a foot cell sent to an
+  empty dock lands in the dock beside the page (`newDockGhostOf`). A source with no body yet (a rail tool, a card) gets the opened cell as an empty frame. The cell and the
   landing take their height from `dockFootHeightOf`, so they match in every frame. The pointer chip
   says "Under the whole page" (`dockStatusOf`). The region opens in 120 ms (`duration-quick`) and
   the cells slide to make room. With two or more cells on the
