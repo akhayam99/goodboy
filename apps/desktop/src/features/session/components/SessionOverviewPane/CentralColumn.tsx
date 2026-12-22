@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { HeightMotion, PANE_RHYTHM, SPACE_PX } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { AskFoot } from '../../ask/components/AskFoot';
+import { useAtFirstPaint } from '../../../../shared/hooks/useAtFirstPaint';
 import { useMoveKeys } from '../../hooks/useMoveKeys';
 import { useVoiceMoves } from '../../hooks/useVoiceMoves';
 import { ProjectBlocks } from '../ProjectBlocks';
@@ -43,6 +44,9 @@ export const CentralColumn = ({ session }: Props) => {
     noticesView,
   } = useOverviewModel({ session });
   const columnRef = useRef<HTMLDivElement>(null);
+  const hasNeedsYouAtEntry = useAtFirstPaint({ key: sessionId, value: hasNeedsYou });
+  const hasLiveAsk = looseQuestions.length > 0 || permission !== null;
+  const hasFilledMove = hasNeedsYouAtEntry ? !hasNeedsYou : !hasLiveAsk;
   useMoveKeys({ sessionId, containerRef: columnRef, moves, actionsFor });
   useVoiceMoves({ sessionId, moves, actionsFor });
   return (
@@ -67,6 +71,7 @@ export const CentralColumn = ({ session }: Props) => {
             permission={permission}
             actionsFor={actionsFor}
             kickerById={kickerById}
+            isMovePrimary={hasNeedsYouAtEntry}
           />
           <NowSection sessionId={sessionId} model={now} />
         </div>
@@ -75,7 +80,7 @@ export const CentralColumn = ({ session }: Props) => {
         sessionId={sessionId}
         cards={moves.next}
         actionsFor={actionsFor}
-        hasFilledMove={!hasNeedsYou}
+        hasFilledMove={hasFilledMove}
         isReading={isReading}
         failedMountIds={failedMountIds}
         onRetryRead={retryMountRead}

@@ -10,6 +10,8 @@ import { setExploreExpanded } from './setExploreExpanded';
 import { setExploreMountPath } from './setExploreMountPath';
 import { dismissCheckProposal } from './dismissCheckProposal';
 import { setSessionDismissedNextSteps } from './setSessionDismissedNextSteps';
+import { loadSessionNextStepOutcomes } from './entry/loadSessionNextStepOutcomes';
+import { loadSessionLiveWork } from './entry/loadSessionLiveWork';
 import { toggleSessionGroup } from './toggleSessionGroup';
 import {
   openDiffLens,
@@ -45,6 +47,8 @@ export const createSessionViewSlice = ({ set, get }: SliceDeps): SessionViewSlic
     toggleSessionGroup: toggleSessionGroup(set),
     dismissCheckProposal: dismissCheckProposal({ set }),
     setSessionDismissedNextSteps: setSessionDismissedNextSteps({ set }),
+    loadSessionNextStepOutcomes: loadSessionNextStepOutcomes({ set }),
+    loadSessionLiveWork: loadSessionLiveWork({ set }),
     setExploreExpanded: setExploreExpanded(set),
     setExploreMountPath: setExploreMountPath(set),
     setExploreChangedView: setExploreChangedView({ set }),

@@ -117,6 +117,7 @@ const show = () => {
       permission={null}
       actionsFor={actionsFor}
       kickerById={new Map()}
+      isMovePrimary
     />,
   );
   return cards;
@@ -149,6 +150,7 @@ const showQuestions = ({ hasMove }: ShowQuestionsParams) => {
       permission={null}
       actionsFor={actionsFor}
       kickerById={new Map()}
+      isMovePrimary
     />,
   );
 };

@@ -1,22 +1,12 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { IsoDateTime, SessionId } from '@goodboy/types';
-import {
-  deleteNudgeEvent,
-  insertNudgeEvent,
-  listNudgeEvents,
-  type NudgeOutcome,
-} from '@goodboy/db';
+import { deleteNudgeEvent, insertNudgeEvent, type NudgeOutcome } from '@goodboy/db';
+import { useAppStore } from '../../../store';
 import { tauriDatabase } from '../../../shared/lib/db';
 import type { NextStepOutcome } from '../nextStepGates';
-import {
-  dismissedFingerprintsFromEvents,
-  nextStepNudgeKind,
-  toNextStepOutcomes,
-} from '../nextStepOutcomes';
+import { nextStepNudgeKind } from '../nextStepOutcomes';
 import type { SuggestionKind } from '../types';
 import { OUTCOME_REVISIONS } from './outcomeRevisions';
-
-const EPOCH: IsoDateTime = new Date(0).toISOString() as IsoDateTime;
 
 type Params = {
   readonly sessionId: SessionId;
@@ -37,33 +27,43 @@ const EMPTY_GATE_STATE: NextStepGateState = {
 };
 
 export const useNextStepOutcomes = ({ sessionId }: Params): NextStepGateState => {
-  const [state, setState] = useState<NextStepGateState>(EMPTY_GATE_STATE);
+  const outcomes = useAppStore((state) => state.sessionNextStepOutcomes[sessionId]);
+  const dismissedFingerprints = useAppStore((state) => state.sessionDismissedNextSteps[sessionId]);
+  const loadSessionNextStepOutcomes = useAppStore((state) => state.loadSessionNextStepOutcomes);
   const watch = useCallback(
     (listener: () => void) => OUTCOME_REVISIONS.subscribe({ sessionId, listener }),
     [sessionId],
   );
   const revision = useSyncExternalStore(watch, () => OUTCOME_REVISIONS.read({ sessionId }));
+  const seen = useRef<{ readonly sessionId: SessionId; readonly revision: number } | null>(null);
 
   useEffect(() => {
-    let isStale = false;
-    listNudgeEvents({ db: tauriDatabase, sessionId, sinceTs: EPOCH })
-      .then((events) => {
-        if (isStale) {
-          return;
-        }
-        setState({
-          outcomes: toNextStepOutcomes({ events }),
-          dismissedFingerprints: dismissedFingerprintsFromEvents({ events }),
-          loadedFor: sessionId,
-        });
-      })
-      .catch(() => undefined);
-    return () => {
-      isStale = true;
-    };
-  }, [sessionId, revision]);
+    const previous = seen.current;
+    seen.current = { sessionId, revision };
+    const isRevisionBump =
+      previous !== null && previous.sessionId === sessionId && previous.revision !== revision;
+    if (
+      !isRevisionBump &&
+      useAppStore.getState().sessionNextStepOutcomes[sessionId] !== undefined
+    ) {
+      return;
+    }
+    loadSessionNextStepOutcomes({ sessionId }).catch((error: unknown) => {
+      console.error(`[next steps] outcomes load failed for session ${sessionId}`, error);
+    });
+  }, [loadSessionNextStepOutcomes, revision, sessionId]);
 
-  return state;
+  return useMemo(
+    () =>
+      outcomes === undefined && dismissedFingerprints === undefined
+        ? EMPTY_GATE_STATE
+        : {
+            outcomes: outcomes ?? EMPTY_OUTCOMES,
+            dismissedFingerprints: dismissedFingerprints ?? EMPTY_GATE_STATE.dismissedFingerprints,
+            loadedFor: outcomes === undefined ? null : sessionId,
+          },
+    [dismissedFingerprints, outcomes, sessionId],
+  );
 };
 
 type RecordParams = {

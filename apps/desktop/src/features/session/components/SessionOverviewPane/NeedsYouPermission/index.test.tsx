@@ -75,6 +75,7 @@ const Probe = () => {
       permission={permission}
       actionsFor={actionsFor}
       kickerById={new Map()}
+      isMovePrimary
     />
   );
 };

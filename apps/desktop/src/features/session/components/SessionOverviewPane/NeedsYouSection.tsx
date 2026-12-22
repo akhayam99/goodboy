@@ -18,6 +18,7 @@ type Props = {
   readonly permission: SessionPermissionAsk | null;
   readonly actionsFor: ActionCardActions['actionsFor'];
   readonly kickerById: ReadonlyMap<string, string>;
+  readonly isMovePrimary: boolean;
 };
 
 const FIRST_QUESTION_CARD = '[data-needs-you-question] [data-question-card]';
@@ -29,6 +30,7 @@ export const NeedsYouSection = ({
   permission,
   actionsFor,
   kickerById,
+  isMovePrimary,
 }: Props) => {
   const regionName = useRegionName({ name: NAMES.needsYou });
   const [move] = cards;
@@ -77,7 +79,7 @@ export const NeedsYouSection = ({
             card={card}
             actionsFor={actionsFor}
             density="needs"
-            isPrimary={index === 0}
+            isPrimary={isMovePrimary && index === 0}
             project={kickerById.get(card.id) ?? null}
           />
         ))}

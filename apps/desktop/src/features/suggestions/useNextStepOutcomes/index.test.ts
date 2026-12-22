@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { IsoDateTime, SessionId } from '@goodboy/types';
 import type { NudgeEvent } from '@goodboy/db';
@@ -20,12 +20,20 @@ vi.mock('@goodboy/db', async () =>
 );
 vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));
 
+import { STORE_IMPORT_TIMEOUT_MS, importStore, type StoryStore } from '../../../store/storyHarness';
 import { recordNextStepOutcome, revertNextStepOutcome, useNextStepOutcomes } from '.';
 
 const sessionId = 'session-1' as SessionId;
 
+let useAppStore: StoryStore;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
 beforeEach(() => {
   vi.clearAllMocks();
+  useAppStore.setState({ sessionNextStepOutcomes: {}, sessionDismissedNextSteps: {} });
 });
 
 afterEach(cleanup);
@@ -158,6 +166,19 @@ describe('useNextStepOutcomes', () => {
     await waitFor(() =>
       expect(view.result.current.dismissedFingerprints.has('push-branch:mount-web:4')).toBe(true),
     );
+  });
+
+  it('draws a revisit from the store and reads nothing again', () => {
+    useAppStore.setState({
+      sessionNextStepOutcomes: { [sessionId]: [] },
+      sessionDismissedNextSteps: { [sessionId]: new Set(['push-branch:mount-web:4']) },
+    });
+
+    const view = renderHook(() => useNextStepOutcomes({ sessionId }));
+
+    expect(view.result.current.loadedFor).toBe(sessionId);
+    expect(view.result.current.dismissedFingerprints.has('push-branch:mount-web:4')).toBe(true);
+    expect(listNudgeEvents).not.toHaveBeenCalled();
   });
 
   it('reloads when the session changes', async () => {

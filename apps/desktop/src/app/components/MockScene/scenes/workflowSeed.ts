@@ -23,6 +23,7 @@ import type {
   Workspace,
   WorkspaceId,
 } from '@goodboy/types';
+import { seedEntryReads } from './seedEntryReads';
 import { useAppStore } from '../../../../store';
 import { sceneClock } from '../sceneClock';
 
@@ -651,4 +652,5 @@ export const seedWorkflowScene = () => {
     slotHistory: { [SESSION_ID]: {} },
     slotHistoryCounts: { [SESSION_ID]: {} },
   });
+  seedEntryReads();
 };

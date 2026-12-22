@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { scribeKeyOf } from '../../../store/slices/scribe/scribeKeyOf';
 import type {
@@ -245,19 +245,7 @@ const useNextStepRead = ({
     statuses: worktreeStatuses,
     pending: pendingWorktreePaths,
   });
-  const outcomeRead = useNextStepOutcomes({ sessionId });
-  const { outcomes, loadedFor } = outcomeRead;
-  const loadedDismissed = useAppStore((state) => state.sessionDismissedNextSteps[sessionId]);
-  const dismissedFingerprints =
-    loadedFor === sessionId || loadedDismissed === undefined
-      ? outcomeRead.dismissedFingerprints
-      : loadedDismissed;
-  const setSessionDismissedNextSteps = useAppStore((state) => state.setSessionDismissedNextSteps);
-  useEffect(() => {
-    if (loadedFor === sessionId) {
-      setSessionDismissedNextSteps({ sessionId, fingerprints: dismissedFingerprints });
-    }
-  }, [dismissedFingerprints, loadedFor, sessionId, setSessionDismissedNextSteps]);
+  const { outcomes, dismissedFingerprints } = useNextStepOutcomes({ sessionId });
   const demotedKinds = useMemo(() => {
     const now = () => Date.now();
     const demoted = new Set<SuggestionKind>();

@@ -11,7 +11,8 @@ import { refreshMountRequests } from '../../../store/slices/review-source/refres
 import { requestHostOf } from '../../../store/slices/review-source/requestHostOf';
 import type { AppState, MountGithubState } from '../../../store/types';
 import type { MountRequestState } from '../../../store/slices/mount-request/state';
-import { mountReadOf, type FactRead, type RetryMountReadParams } from '../../lib/mountReadOf';
+import type { FactRead } from '../../lib/factRead';
+import { mountReadOf, type RetryMountReadParams } from '../../lib/mountReadOf';
 
 export const MOUNT_READ_DEADLINE_MS = 6_000;
 

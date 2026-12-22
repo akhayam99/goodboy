@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { seedEntryReads } from '../seedEntryReads';
 import {
   brandId,
   type Agent,
@@ -223,6 +224,7 @@ export const WriterWaitScene = ({ theme }: Props) => {
       answerWithoutEditing: () => true,
       cancelWriterWait: () => true,
     });
+    seedEntryReads();
     setIsReady(true);
   }, [theme]);
 

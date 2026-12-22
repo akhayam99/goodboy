@@ -21,6 +21,7 @@ export {
   resetStorySpies,
 } from './spies';
 export { resetStoryStore } from './resetStoryStore';
+export { delayReads } from './delayReads';
 export { resolveArgsDouble } from './resolveArgsDouble';
 export { voiceTestKit } from './voiceTestKit';
 export { githubOf, isoAt, northwindFixture } from './northwindFixture';

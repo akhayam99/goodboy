@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { seedEntryReads } from '../seedEntryReads';
 import {
   brandId,
   type Agent,
@@ -294,6 +295,7 @@ export const ChangesScene = ({ theme, view }: Props) => {
       refreshProviders: async () => undefined,
       recordSessionEvent: async () => undefined,
     });
+    seedEntryReads();
     setIsReady(true);
   }, [theme, view]);
 
