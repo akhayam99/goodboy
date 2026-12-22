@@ -19,6 +19,7 @@ pub enum Request {
     },
     Say {
         id: u64,
+        language: String,
         text: String,
     },
     Stop {
@@ -191,6 +192,7 @@ mod tests {
     fn a_say_request_round_trips() {
         let request = Request::Say {
             id: 4,
+            language: "it".to_string(),
             text: "Il deploy di notify-relay \u{e8} fallito.".to_string(),
         };
         let mut bytes = Vec::new();

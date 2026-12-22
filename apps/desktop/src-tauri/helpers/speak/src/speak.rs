@@ -155,10 +155,11 @@ fn speak_line<E: Engine>(
 pub fn speak<E: Engine>(
     engine: &E,
     text: &str,
+    language: &str,
     should_stop: &AtomicBool,
     sink: &mut Sink,
 ) -> Result<Outcome, SpeakError> {
-    speak_as_written(engine, &spoken(text), should_stop, sink)
+    speak_as_written(engine, &spoken(text, language), should_stop, sink)
 }
 
 pub fn speak_as_written<E: Engine>(
@@ -199,6 +200,7 @@ mod tests {
         let outcome = speak(
             engine,
             text,
+            "it",
             &AtomicBool::new(false),
             &mut |sequence, _: &[f32]| {
                 sequences.push(sequence);
@@ -273,6 +275,7 @@ mod tests {
         let outcome = speak(
             &engine,
             "Ho fatto il rebase.",
+            "it",
             &AtomicBool::new(true),
             &mut |_, _: &[f32]| Ok(()),
         )
@@ -290,6 +293,7 @@ mod tests {
         let outcome = speak(
             &engine,
             "Ho fatto il rebase su main, nessun conflitto.",
+            "it",
             &should_stop,
             &mut |_, _: &[f32]| {
                 heard += 1;
@@ -319,6 +323,7 @@ mod tests {
         let outcome = speak(
             &engine,
             "Ho fatto il rebase.",
+            "it",
             &AtomicBool::new(false),
             &mut |_, _: &[f32]| Err(io::Error::new(io::ErrorKind::BrokenPipe, "closed")),
         );
@@ -332,6 +337,7 @@ mod tests {
         speak(
             &engine,
             "Ho fatto il rebase su main.",
+            "it",
             &AtomicBool::new(false),
             &mut |sequence, samples: &[f32]| {
                 if sequence == 0 {

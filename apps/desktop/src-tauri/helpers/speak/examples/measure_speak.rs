@@ -14,6 +14,7 @@ use goodboy_speak::threads::{limit_threads, THREADS};
 
 const USAGE: &str = "usage: measure_speak <model.safetensors> <tokenizer.json> <voice.safetensors> <lines.json> [threads=N] [temperature=T] [seed=N] [reference=DIR] [out=DIR] [as_written=1]";
 const MIN_CORRELATION: f64 = 0.98;
+const LANGUAGE: &str = "it";
 
 struct Line {
     parts: Vec<String>,
@@ -146,7 +147,7 @@ fn say(engine: &Voiced, text: &str, is_as_written: bool) -> Result<Line, String>
     let should_stop = AtomicBool::new(false);
     let said = match is_as_written {
         true => text.to_string(),
-        false => spoken(text),
+        false => spoken(text, LANGUAGE),
     };
     let parts = split(engine, &said)?;
     let mut sink = |_: u32, piece: &[f32]| {
@@ -156,7 +157,7 @@ fn say(engine: &Voiced, text: &str, is_as_written: bool) -> Result<Line, String>
     };
     let outcome = match is_as_written {
         true => speak_as_written(engine, text, &should_stop, &mut sink),
-        false => speak(engine, text, &should_stop, &mut sink),
+        false => speak(engine, text, LANGUAGE, &should_stop, &mut sink),
     }
     .map_err(|error| format!("{error:?}"))?;
     Ok(Line {

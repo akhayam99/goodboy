@@ -7,10 +7,46 @@ const SPELLINGS: [(&str, &str); 3] = [
     ("pull request", "pul requ\u{e8}st"),
     ("payments-api", "p\u{e8}iments ei pi ai"),
 ];
-const DOT_WORD: &str = " punto ";
-const NUMBER_WORD: &str = "numero ";
 const LINE_ENDINGS: [char; 7] = ['.', '!', '?', '\u{2026}', ',', ';', ':'];
 const TRAILING_MARKS: [char; 7] = ['.', ',', ';', ':', '!', '?', ')'];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Forms {
+    Italian,
+    English,
+    Plain,
+}
+
+impl Forms {
+    fn of(language: &str) -> Self {
+        let code = language
+            .split(['-', '_'])
+            .next()
+            .unwrap_or_default()
+            .to_ascii_lowercase();
+        match code.as_str() {
+            "it" => Forms::Italian,
+            "en" => Forms::English,
+            _ => Forms::Plain,
+        }
+    }
+
+    fn dot(self) -> &'static str {
+        match self {
+            Forms::Italian => " punto ",
+            Forms::English => " dot ",
+            Forms::Plain => " ",
+        }
+    }
+
+    fn number(self) -> &'static str {
+        match self {
+            Forms::Italian => "numero ",
+            Forms::English => "number ",
+            Forms::Plain => "",
+        }
+    }
+}
 
 fn pattern(source: &str) -> Regex {
     Regex::new(source).expect("a fixed pattern compiles")
@@ -96,16 +132,16 @@ fn with_its_tail(found: &str, speak: impl Fn(&str) -> String) -> String {
     format!("{}{}", speak(body), &found[body.len()..])
 }
 
-fn host_of(address: &str) -> String {
+fn host_of(address: &str, forms: Forms) -> String {
     let rest = address
         .trim_start_matches("https://")
         .trim_start_matches("http://")
         .trim_start_matches("www.");
     let host = rest.split(['/', '?', '#', ':']).next().unwrap_or(rest);
-    host.replace('.', DOT_WORD)
+    host.replace('.', forms.dot())
 }
 
-fn name_of(path: &str) -> String {
+fn name_of(path: &str, forms: Forms) -> String {
     let is_rooted = ["/", "./", "../", "~/"]
         .iter()
         .any(|start| path.starts_with(start));
@@ -119,11 +155,14 @@ fn name_of(path: &str) -> String {
         return path.replace('/', " ");
     }
     last.trim_start_matches('.')
-        .replace('.', DOT_WORD)
+        .replace('.', forms.dot())
         .replace(['-', '_'], " ")
 }
 
-fn spelled(text: &str) -> String {
+fn spelled(text: &str, forms: Forms) -> String {
+    if forms != Forms::Italian {
+        return text.to_string();
+    }
     SPELLED
         .iter()
         .fold(text.to_string(), |text, (written, spoken)| {
@@ -139,12 +178,17 @@ fn undashed(found: &Captures) -> String {
     }
 }
 
-pub fn spoken(text: &str) -> String {
+pub fn spoken(text: &str, language: &str) -> String {
+    let forms = Forms::of(language);
     let text = without_blocks(text);
-    let text = ADDRESS.replace_all(&text, |found: &Captures| with_its_tail(&found[0], host_of));
-    let text = SLASHED.replace_all(&text, |found: &Captures| with_its_tail(&found[0], name_of));
-    let text = spelled(&text);
-    let text = NUMBERED.replace_all(&text, format!("${{1}}{NUMBER_WORD}$2"));
+    let text = ADDRESS.replace_all(&text, |found: &Captures| {
+        with_its_tail(&found[0], |address| host_of(address, forms))
+    });
+    let text = SLASHED.replace_all(&text, |found: &Captures| {
+        with_its_tail(&found[0], |path| name_of(path, forms))
+    });
+    let text = spelled(&text, forms);
+    let text = NUMBERED.replace_all(&text, format!("${{1}}{}$2", forms.number()));
     let text = DASHED.replace_all(&text, undashed);
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
@@ -152,6 +196,41 @@ pub fn spoken(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn spoken(text: &str) -> String {
+        super::spoken(text, "it")
+    }
+
+    #[test]
+    fn english_says_dot_and_number_and_keeps_its_own_words() {
+        assert_eq!(
+            super::spoken("See www.acme.io for #12.", "en"),
+            "See acme dot io for number 12."
+        );
+        assert_eq!(
+            super::spoken("Open src/main.rs after the checkout.", "en-US"),
+            "Open main dot rs after the checkout."
+        );
+    }
+
+    #[test]
+    fn another_language_gets_plain_forms() {
+        assert_eq!(
+            super::spoken("Voir www.acme.io et src/main.rs pour #12.", "fr"),
+            "Voir acme io et main rs pour 12."
+        );
+        assert_eq!(
+            super::spoken("Le checkout de notify-relay.", ""),
+            "Le checkout de notify relay."
+        );
+    }
+
+    #[test]
+    fn the_language_is_read_from_its_first_part_in_any_case() {
+        assert_eq!(Forms::of("it-IT"), Forms::Italian);
+        assert_eq!(Forms::of("EN_gb"), Forms::English);
+        assert_eq!(Forms::of("auto"), Forms::Plain);
+    }
 
     #[test]
     fn the_tested_spellings_replace_whole_words_only() {

@@ -7,7 +7,12 @@
       "tokenizer_path": "/models/reply-voice/tokenizer.json",
       "voice_path": "/models/reply-voice/giovanni.safetensors"
     },
-    { "kind": "say", "id": 2, "text": "Ho fatto il rebase su main, nessun conflitto." },
+    {
+      "kind": "say",
+      "id": 2,
+      "language": "it",
+      "text": "Ho fatto il rebase su main, nessun conflitto."
+    },
     { "kind": "stop", "id": 2 },
     { "kind": "ping", "id": 3 },
     { "kind": "shutdown", "id": 4 }

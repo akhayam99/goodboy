@@ -73,7 +73,7 @@ header.
 | ---------- | ------------- | ----------------------------------------------------------------- |
 | `load`     | app to helper | `id`, `model_path`, `tokenizer_path`, `voice_path`                |
 | `loaded`   | helper to app | `id`                                                              |
-| `say`      | app to helper | `id`, `text`                                                      |
+| `say`      | app to helper | `id`, `language`, `text`                                          |
 | `audio`    | helper to app | `id`, `sequence` from 0, `sample_count` (1,920), then the samples |
 | `done`     | helper to app | `id`, `pieces`, `duration_ms`, `reason`                           |
 | `stop`     | app to helper | `id` of the `say`                                                 |
@@ -109,8 +109,10 @@ split. Every rule has a test on the text alone.
 - Markdown marks are removed. A heading or a list item becomes a sentence. A
   code block is left out.
 
-The words "punto" and "numero" and the three spellings are Italian, like the
-voice.
+The words depend on the `language` of the `say`, read from its first part
+(`it-IT` is `it`). Italian says "punto" and "numero" and uses the three
+spellings. English says "dot" and "number" and has no spelling. Any other
+language gets a space for the dot and the bare number.
 
 ## Features and build
 

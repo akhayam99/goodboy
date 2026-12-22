@@ -37,6 +37,7 @@ enum Job {
     },
     Say {
         id: u64,
+        language: String,
         text: String,
         should_stop: Arc<AtomicBool>,
     },
@@ -46,6 +47,12 @@ enum Job {
     Broken {
         message: String,
     },
+}
+
+struct Line {
+    id: u64,
+    language: String,
+    text: String,
 }
 
 struct Running {
@@ -85,7 +92,7 @@ fn listen<W: Write>(mut input: impl Read, output: Shared<W>, jobs: Sender<Job>) 
                 }
                 continue;
             }
-            Ok(Some(Request::Say { id, text })) => {
+            Ok(Some(Request::Say { id, language, text })) => {
                 hush(&latest);
                 let should_stop = Arc::new(AtomicBool::new(false));
                 latest = Some(Running {
@@ -94,6 +101,7 @@ fn listen<W: Write>(mut input: impl Read, output: Shared<W>, jobs: Sender<Job>) 
                 });
                 Job::Say {
                     id,
+                    language,
                     text,
                     should_stop,
                 }
@@ -144,13 +152,14 @@ fn failed(id: u64, failure: Failure) -> Response {
 fn say<E: Engine, W: Write + Send>(
     engine: &E,
     output: &Shared<W>,
-    id: u64,
-    text: &str,
+    line: &Line,
     should_stop: &AtomicBool,
 ) -> io::Result<()> {
+    let id = line.id;
     let spoken = speak(
         engine,
-        text,
+        &line.text,
+        &line.language,
         should_stop,
         &mut |sequence, samples: &[f32]| {
             let header = Response::Audio {
@@ -195,10 +204,14 @@ fn work<E: Engine, W: Write + Send>(
             }
             Job::Say {
                 id,
+                language,
                 text,
                 should_stop,
             } => match &engine {
-                Some(engine) => say(engine, output, id, &text, &should_stop)?,
+                Some(engine) => {
+                    let line = Line { id, language, text };
+                    say(engine, output, &line, &should_stop)?
+                }
                 None => {
                     let refusal = Failure::new(FailureReason::NotLoaded, "no voice is loaded");
                     send(output, &failed(id, refusal), &[])?;
@@ -287,6 +300,7 @@ mod tests {
         fn say(&mut self, id: u64) {
             self.ask(Request::Say {
                 id,
+                language: "it".to_string(),
                 text: LINE.to_string(),
             });
         }
