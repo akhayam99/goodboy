@@ -113,13 +113,16 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).not.toContain('send a scout one narrow question');
   });
 
-  it('states the size rule: small work is one light agent the app ends, with no planner and no review', () => {
+  it('states the size rule: small work is one agent and the app ends the run by the measured diff, with no planner and no review', () => {
     const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('SIZE RULE.');
     expect(prompt).toContain('at most 2 known files, about 30 lines');
     expect(prompt).not.toContain('"solo"');
-    expect(prompt).toContain('`"weight":"light"`');
+    expect(prompt).not.toContain('"weight":"light"');
+    expect(prompt).toContain(
+      'The app ends the run if the diff stays that small and nothing publishes',
+    );
     expect(prompt).toContain('no planner, no reviewer, no turn for you');
     expect(prompt).toContain('continue the same agent once with the reason');
     for (const level of [1, 2, 3, 4, 5] as const) {

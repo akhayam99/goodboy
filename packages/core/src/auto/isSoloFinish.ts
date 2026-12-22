@@ -16,11 +16,15 @@ export const isSoloFinish = ({
   outcome,
   result,
 }: IsSoloFinishParams): boolean => {
-  if (runMoveOf({ delegations, generation }) !== 'solo') {
-    return false;
-  }
   const own = delegations.filter((delegation) => delegation.generation === generation);
   const last = own[own.length - 1];
+  const measured =
+    last === undefined || result === undefined
+      ? delegations
+      : delegations.map((delegation) => (delegation === last ? { ...last, result } : delegation));
+  if (runMoveOf({ delegations: measured, generation }) !== 'solo') {
+    return false;
+  }
   if ((outcome ?? last?.outcome) !== 'completed') {
     return false;
   }

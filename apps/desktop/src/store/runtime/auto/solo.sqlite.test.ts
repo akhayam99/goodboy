@@ -21,9 +21,36 @@ const SMALL_FIX = {
       task: 'rename the retry limit constant in ledger-core',
       reason: 'a change of one file',
       mount: 'mount-ledger-core',
-      difficulty: 'light',
     },
   ],
+};
+
+const LEDGER = '/work/harborline/ledger-core';
+
+const patchOf = ({ lines }: { readonly lines: number }) =>
+  [
+    'diff --git a/src/retry/policy.ts b/src/retry/policy.ts',
+    '--- a/src/retry/policy.ts',
+    '+++ b/src/retry/policy.ts',
+    '@@ -1,1 +1,1 @@',
+    ...Array.from({ length: lines }, (_, index) => `+const LIMIT_${index} = ${index};`),
+  ].join('\n');
+
+const changes = ({
+  world,
+  files = ['src/retry/policy.ts'],
+  lines = 4,
+}: {
+  readonly world: RuntimeWorld;
+  readonly files?: ReadonlyArray<string>;
+  readonly lines?: number;
+}) => {
+  world.state.ports.setSnapshots(LEDGER, [
+    { head: 'abc123', entries: [], isPartial: false },
+    { head: 'def456', entries: [], isPartial: false },
+  ]);
+  world.state.ports.setCommittedFiles(LEDGER, files);
+  world.state.ports.setPatch(LEDGER, patchOf({ lines }));
 };
 
 const done = (childAgentId: string, text = 'Finished.') =>
@@ -31,9 +58,16 @@ const done = (childAgentId: string, text = 'Finished.') =>
 
 const startedSolo = async ({
   spec = SMALL_FIX,
-}: { readonly spec?: unknown } = {}): Promise<RuntimeWorld> => {
+  files,
+  lines,
+}: {
+  readonly spec?: unknown;
+  readonly files?: ReadonlyArray<string>;
+  readonly lines?: number;
+} = {}): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld();
   await userSays({ world, id: 'outbox-user-1', text: 'rename the retry limit' });
+  changes({ world, files, lines });
   await autoDelegates({ world, spec });
   await autoTurnEnds({ world });
   return world;
@@ -131,10 +165,34 @@ describe('a small change handed to one solo implementer', () => {
     expect(world.state.ports.autoTurns[1]?.text).toContain('Found it.');
   });
 
-  it('delivers the result as usual when the implementer is not light', async () => {
-    const world = await startedSolo({
-      spec: { children: [{ ...SMALL_FIX.children[0], difficulty: undefined }] },
-    });
+  it('ends the tree on the measured diff with no weight word on the delegation', async () => {
+    const world = await startedSolo({ files: ['src/retry/policy.ts', 'src/retry/policy.test.ts'] });
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('one child was expected');
+    }
+
+    await childTurnEnds({ world, index: 0, text: done(turn.childAgentId, 'Renamed it.') });
+
+    expect(world.state.ports.autoTurns).toHaveLength(1);
+    expect(await phaseOf(world)).toBe('done');
+  });
+
+  it('delivers the result as usual when the diff is past 2 files', async () => {
+    const world = await startedSolo({ files: ['a.ts', 'b.ts', 'c.ts'] });
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('one child was expected');
+    }
+
+    await childTurnEnds({ world, index: 0, text: done(turn.childAgentId, 'Renamed it.') });
+
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(await phaseOf(world)).toBe('deciding');
+  });
+
+  it('delivers the result as usual when the diff is past 30 lines', async () => {
+    const world = await startedSolo({ lines: 31 });
     const turn = world.state.ports.childTurns[0];
     if (turn === undefined) {
       throw new Error('one child was expected');
@@ -154,7 +212,7 @@ describe('a small change handed to one solo implementer', () => {
       world,
       spec: {
         children: [
-          SMALL_FIX.children[0],
+          { ...SMALL_FIX.children[0], difficulty: 'light' },
           { role: 'planner', task: 'plan the rename in ledger-core', reason: 'a plan first' },
         ],
       },
@@ -179,6 +237,7 @@ describe('a solo run after the first one of a conversation', () => {
     await userSays({ world, id: 'outbox-user-2', text: 'now the same in notify-relay' });
     expect(world.state.ports.autoTurns).toHaveLength(2);
 
+    changes({ world });
     world.state.world.clock.advance({ ms: 1_000 });
     await autoDelegates({
       world,

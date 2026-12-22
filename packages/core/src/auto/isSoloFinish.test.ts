@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isSoloFinish, type SoloDelegation } from './isSoloFinish';
+import { writerResultOf } from './testing/writerResultOf';
 
 const delegation = (over: Partial<SoloDelegation> = {}): SoloDelegation => ({
   id: 'd1',
@@ -11,7 +12,8 @@ const delegation = (over: Partial<SoloDelegation> = {}): SoloDelegation => ({
   generation: 1,
   role: 'implementer',
   outcome: 'completed',
-  request: { difficulty: 'light' },
+  request: {},
+  result: writerResultOf(),
   ...over,
 });
 
@@ -19,12 +21,16 @@ type VerdictParams = {
   readonly verdict: string;
 };
 
-const declaredResult = ({ verdict }: VerdictParams) => ({
-  declared: { envelope: { verdict, said: 'done', needs: '', notes: [] } },
-});
+const declaredResult = ({ verdict }: VerdictParams) => {
+  const base = writerResultOf();
+  return {
+    ...base,
+    declared: { ...base.declared, envelope: { verdict, said: 'done', needs: '', notes: [] } },
+  };
+};
 
 describe('a solo finish', () => {
-  it('holds for the one light writer of the generation that completed', () => {
+  it('holds for the one small writer of the generation that completed', () => {
     expect(isSoloFinish({ delegations: [delegation()], generation: 1 })).toBe(true);
   });
 
@@ -63,26 +69,53 @@ describe('a solo finish', () => {
     }
   });
 
-  it('never holds without a light difficulty, with a publish, or for a reading role', () => {
-    expect(isSoloFinish({ delegations: [delegation({ request: {} })], generation: 1 })).toBe(false);
+  it('never holds without a measured small diff, with a publish, or for a reading role', () => {
+    const wide = writerResultOf({ paths: ['a.ts', 'b.ts', 'c.ts'], lines: 6 });
+    const long = writerResultOf({ lines: 31 });
+
+    expect(isSoloFinish({ delegations: [delegation({ result: null })], generation: 1 })).toBe(
+      false,
+    );
+    expect(isSoloFinish({ delegations: [delegation({ result: wide })], generation: 1 })).toBe(
+      false,
+    );
+    expect(isSoloFinish({ delegations: [delegation({ result: long })], generation: 1 })).toBe(
+      false,
+    );
     expect(
       isSoloFinish({
-        delegations: [delegation({ request: { difficulty: 'standard' } })],
+        delegations: [delegation({ request: { publish: { mode: 'push' } } })],
         generation: 1,
       }),
     ).toBe(false);
-    expect(
-      isSoloFinish({
-        delegations: [delegation({ request: { difficulty: 'light', publish: { mode: 'push' } } })],
-        generation: 1,
-      }),
-    ).toBe(false);
-    for (const role of ['docs', 'tester', 'ci-fixer']) {
+    for (const role of ['implementer', 'docs', 'tester', 'ci-fixer']) {
       expect(isSoloFinish({ delegations: [delegation({ role })], generation: 1 })).toBe(true);
     }
     for (const role of ['scout', 'planner', 'reviewer', 'investigator', 'scribe']) {
       expect(isSoloFinish({ delegations: [delegation({ role })], generation: 1 })).toBe(false);
     }
+  });
+
+  it('measures the result the attempt reported before the delegation settles', () => {
+    const open = delegation({ outcome: null, result: undefined });
+
+    expect(isSoloFinish({ delegations: [open], generation: 1, outcome: 'completed' })).toBe(false);
+    expect(
+      isSoloFinish({
+        delegations: [open],
+        generation: 1,
+        outcome: 'completed',
+        result: writerResultOf(),
+      }),
+    ).toBe(true);
+    expect(
+      isSoloFinish({
+        delegations: [open],
+        generation: 1,
+        outcome: 'completed',
+        result: writerResultOf({ lines: 40 }),
+      }),
+    ).toBe(false);
   });
 
   it('never holds while a second agent runs or shares the batch', () => {
@@ -117,7 +150,7 @@ describe('a solo finish', () => {
   });
 
   it('counts only the generation asked for', () => {
-    const older = delegation({ generation: 1, request: {} });
+    const older = delegation({ generation: 1, result: writerResultOf({ lines: 40 }) });
     const current = delegation({ id: 'd2', batchId: 'b2', generation: 2 });
 
     expect(isSoloFinish({ delegations: [older, current], generation: 2 })).toBe(true);

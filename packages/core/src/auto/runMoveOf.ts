@@ -1,4 +1,5 @@
 import { isDeclaredNotOk } from './isDeclaredNotOk';
+import { isSmallChange } from './isSmallChange';
 
 const SOLO_ROLES: ReadonlyArray<string> = ['implementer', 'docs', 'tester', 'ci-fixer'];
 
@@ -87,10 +88,11 @@ export const runMoveOf = ({ delegations, generation }: RunMoveParams): LeadMove 
       row.settledAt <= started &&
       !batches.has(row.batchId),
   );
-  const isLight =
-    chain.some((row) => isLightRequest({ delegation: row })) &&
-    chain.every((row) => row.request['publish'] === undefined);
-  if (isAlone && isLight) {
+  const isSmall =
+    SOLO_ROLES.includes(latest.role) &&
+    chain.every((row) => row.request['publish'] === undefined) &&
+    isSmallChange({ result: latest.result });
+  if (isAlone && isSmall) {
     return 'solo';
   }
   return others.length === 0 ? 'one' : 'several';
