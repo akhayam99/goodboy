@@ -58,7 +58,7 @@ export const captureAddCommand = ({
         }
         const now = Date.now();
         const draft = captureDraftOf({
-          parsed: parseCapture({ text: args.text, now }),
+          parsed: parseCapture({ text: args.text, now, isReminder: kindOverride === 'reminder' }),
           kindOverride,
           now,
         });

@@ -43,8 +43,16 @@ export const WORK_BOARD_PATTERNS: ReadonlyArray<FastEntry> = [
   {
     commandId: 'reminder.create',
     phrases: {
-      it: ['crea un promemoria {text}', 'metti un promemoria {text}', 'ricordami alle {text}'],
-      en: ['set a reminder {text}', 'create a reminder {text}', 'remind me at {text}'],
+      it: ['crea un promemoria {text}', 'metti un promemoria {text}'],
+      en: ['set a reminder {text}', 'create a reminder {text}'],
+    },
+  },
+  {
+    commandId: 'reminder.create',
+    isLeadKept: true,
+    phrases: {
+      it: ['ricordami alle {text}'],
+      en: ['remind me at {text}'],
     },
   },
   {
