@@ -39,6 +39,7 @@ export const CURSOR_CATALOG = [
   },
   {
     key: 'opus-5',
+    legacy: true,
     label: 'Opus 5',
     tier: 'turn',
     contextWindow: 1_000_000,
@@ -93,6 +94,7 @@ export const CURSOR_CATALOG = [
   },
   {
     key: 'sonnet-4.6',
+    legacy: true,
     label: 'Sonnet 4.6',
     tier: 'turn',
     contextWindow: 1_000_000,
@@ -202,6 +204,7 @@ export const CURSOR_CATALOG = [
   },
   {
     key: 'sonnet-5',
+    legacy: true,
     label: 'Sonnet 5',
     tier: 'turn',
     contextWindow: 1_000_000,
@@ -428,6 +431,7 @@ export const CURSOR_CATALOG = [
   },
   {
     key: 'muse-spark-1.3',
+    legacy: true,
     label: 'Muse Spark 1.3',
     tier: 'turn',
     contextWindow: 1_000_000,
@@ -479,6 +483,7 @@ export const CURSOR_CATALOG = [
   },
   {
     key: 'kimi-k3',
+    legacy: true,
     label: 'Kimi K3',
     tier: 'turn',
     contextWindow: 1_048_576,
@@ -516,6 +521,7 @@ export const CURSOR_CATALOG = [
   },
   {
     key: 'glm-5.2',
+    legacy: true,
     label: 'GLM 5.2',
     tier: 'turn',
     contextWindow: 1_048_576,
@@ -698,6 +704,7 @@ export const CURSOR_CATALOG = [
   },
   {
     key: 'kimi-k2.7-code',
+    legacy: true,
     label: 'Kimi K2.7 Code',
     tier: 'turn',
     contextWindow: 262_144,

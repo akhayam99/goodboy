@@ -3,6 +3,7 @@ import type { CursorModel } from '@goodboy/types';
 export const CURSOR_FRONTIER_CLAUDE_CATALOG = [
   {
     key: 'opus-4.8',
+    legacy: true,
     label: 'Opus 4.8',
     tier: 'turn',
     contextWindow: 1_000_000,
@@ -77,6 +78,7 @@ export const CURSOR_FRONTIER_CLAUDE_CATALOG = [
   },
   {
     key: 'fable-5',
+    legacy: true,
     label: 'Fable 5',
     tier: 'turn',
     contextWindow: 1_000_000,
@@ -179,6 +181,7 @@ export const CURSOR_FRONTIER_CLAUDE_CATALOG = [
   },
   {
     key: 'fable-5.1',
+    legacy: true,
     label: 'Fable 5.1',
     tier: 'turn',
     contextWindow: 1_000_000,

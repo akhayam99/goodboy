@@ -128,6 +128,30 @@ describe('catalog retirements of December 2026', () => {
     });
   });
 
+  it('marks legacy the Cursor models its vendor page moved to Older models, and no GPT-5.6 row', () => {
+    const legacyKeys = MODEL_CATALOGS.cursor
+      .filter((model) => model.legacy === true)
+      .map((model) => model.key);
+    expect(legacyKeys).toEqual(
+      expect.arrayContaining([
+        'opus-5',
+        'opus-4.8',
+        'opus-4.7',
+        'fable-5',
+        'fable-5.1',
+        'sonnet-5',
+        'sonnet-4.6',
+        'kimi-k3',
+        'kimi-k2.7-code',
+        'glm-5.2',
+        'muse-spark-1.3',
+      ]),
+    );
+    for (const key of ['gpt-5.6', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-5.3-codex']) {
+      expect(legacyKeys, key).not.toContain(key);
+    }
+  });
+
   it('carries Copilot Grok 4.7, read from copilot help config on CLI 1.0.105', () => {
     const grok = MODEL_CATALOGS.copilot.find((model) => model.key === 'grok-4.7');
     expect(grok?.minCliVersion).toBe('1.0.105');

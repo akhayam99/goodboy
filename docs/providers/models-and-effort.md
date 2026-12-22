@@ -128,6 +128,16 @@ the anthropic catalog is `providers/claude/catalog.ts`.
 - Sonnet 4.5 left the OpenRouter list when Anthropic retired it. A saved pick of
   it moves to Sonnet 5.5
 
+### Cursor models
+
+- No Cursor slug is added or retired without the CLI naming it. The vendor's
+  Older models set (Opus 5, 4.8 and 4.7, Fable 5 and 5.1, Sonnet 5 and 4.6, Kimi
+  K3 and K2.7 Code, GLM 5.2, Muse Spark 1.3) is `legacy`: still selectable, off by
+  default and out of Auto. The GPT-5.6 rows stay as they were, because a model
+  missing from a vendor page is not proof that its slug stopped running
+- A model the signed-in CLI lists and the catalog does not know reaches the
+  picker through Test connection (see Listed models)
+
 ### Cheap model
 
 Only Cursor's `getCheapModel` is set by hand, to `auto` in `cli-defaults.ts`. The

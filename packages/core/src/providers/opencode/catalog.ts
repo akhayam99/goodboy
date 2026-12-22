@@ -186,9 +186,8 @@ export const OPENCODE_CATALOG = [
     contextWindow: 1_048_576,
     presentation: {
       family: 'other',
-      group: 'Nemotron',
+      group: 'Nemotron Super VL',
       version: '3.5',
-      checkpoint: 'Super VL',
       order: 26,
       costTier: 'cheap',
     },
