@@ -432,7 +432,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
             session={session}
             worktreePath={identity.mountPath}
             controls={controls}
-            isPushNext={!isStepHidden && controls.primary?.actionId === 'diff.push'}
+            isStepHidden={isStepHidden}
             isSetupOfferShown={!isChanges}
             baseRow={baseRow}
           />

@@ -259,7 +259,7 @@ const Harness = ({
       <BranchNotices
         sessionId={SESSION_ID}
         controls={controls}
-        isPushNext={!isStepHidden && controls.primary?.actionId === 'diff.push'}
+        isStepHidden={isStepHidden ?? false}
         isSetupOfferShown
       />
     </>

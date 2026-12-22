@@ -55,6 +55,18 @@ describe('ActionStatusLine pending word', () => {
     expect(screen.getByRole('status').textContent).toBe('Stopping agents… 4s');
   });
 
+  it('says nothing more when the page draws the menu action as its own button', () => {
+    render(
+      <ActionStatusLine
+        controls={controlsOf({ slot: 'menu' })}
+        shownIds={['session.stopAgents']}
+        showReasons={false}
+      />,
+    );
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
   it('says nothing more when a drawn button already shows the run', () => {
     render(<ActionStatusLine controls={controlsOf({ slot: 'primary' })} showReasons={false} />);
 

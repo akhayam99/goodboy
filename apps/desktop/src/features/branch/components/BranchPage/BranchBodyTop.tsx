@@ -9,7 +9,7 @@ type Props = {
   readonly session: Session;
   readonly worktreePath: string | null;
   readonly controls: BranchControls;
-  readonly isPushNext: boolean;
+  readonly isStepHidden: boolean;
   readonly isSetupOfferShown: boolean;
   readonly baseRow: ReactNode;
 };
@@ -18,7 +18,7 @@ export const BranchBodyTop = ({
   session,
   worktreePath,
   controls,
-  isPushNext,
+  isStepHidden,
   isSetupOfferShown,
   baseRow,
 }: Props) => (
@@ -27,7 +27,7 @@ export const BranchBodyTop = ({
     <BranchNotices
       sessionId={session.id}
       controls={controls}
-      isPushNext={isPushNext}
+      isStepHidden={isStepHidden}
       isSetupOfferShown={isSetupOfferShown}
     />
     {baseRow}

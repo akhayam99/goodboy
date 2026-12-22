@@ -8,17 +8,20 @@ import { useAppStore } from '../../../store';
 import { selectActiveMountId } from '../../../store/slices/project-mounts/selectors';
 import type { BranchControls } from '../hooks/useBranchControls';
 import { usePushFailureSlots } from '../hooks/usePushFailureSlots';
+import { branchShownIdsOf } from '../branchPrimary';
 import { BranchSetupOffer } from './BranchHeader/BranchSetupOffer';
 import { LeadPushingNotice } from './LeadPushingNotice';
 
 type Props = {
   readonly sessionId: SessionId;
   readonly controls: BranchControls;
-  readonly isPushNext: boolean;
+  readonly isStepHidden: boolean;
   readonly isSetupOfferShown: boolean;
 };
 
-export const BranchNotices = ({ sessionId, controls, isPushNext, isSetupOfferShown }: Props) => {
+export const BranchNotices = ({ sessionId, controls, isStepHidden, isSetupOfferShown }: Props) => {
+  const isPushNext = !isStepHidden && controls.primary?.actionId === 'diff.push';
+  const shownIds = isStepHidden ? [] : branchShownIdsOf(controls);
   const pushFailure = pushFailureOf({ error: controls.diffControls.failure?.error });
   const activeMountId = useAppStore((state) => selectActiveMountId({ state, sessionId }));
   const pushSlots = usePushFailureSlots({ sessionId, controls: controls.diffControls });
@@ -40,11 +43,24 @@ export const BranchNotices = ({ sessionId, controls, isPushNext, isSetupOfferSho
       {pushFailure === null && activeMountId !== null && (
         <PushFixStatus sessionId={sessionId} mountId={activeMountId} />
       )}
-      <ActionStatusLine controls={controls.diffControls} showReasons={false} {...pushSlots} />
+      <ActionStatusLine
+        controls={controls.diffControls}
+        shownIds={shownIds}
+        showReasons={false}
+        {...pushSlots}
+      />
       <ActionConfirmPanel controls={controls.diffControls} />
-      <ActionStatusLine controls={controls.pullRequestControls} showReasons={false} />
+      <ActionStatusLine
+        controls={controls.pullRequestControls}
+        shownIds={shownIds}
+        showReasons={false}
+      />
       <ActionConfirmPanel controls={controls.pullRequestControls} />
-      <ActionStatusLine controls={controls.sessionControls} showReasons={false} />
+      <ActionStatusLine
+        controls={controls.sessionControls}
+        shownIds={shownIds}
+        showReasons={false}
+      />
       <ActionConfirmPanel controls={controls.sessionControls} />
     </>
   );
