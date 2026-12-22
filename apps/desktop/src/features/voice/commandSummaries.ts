@@ -335,13 +335,13 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'artifact.restore': 'Bring a deleted document back from Recently deleted.',
   'artifact.delete': 'Move a document to Recently deleted, where it can be restored. Not for good.',
   'artifact.deletePermanently':
-    'Erase a document for good, permanently, in one call. Do not call artifact.delete first.',
+    'Erase a document for good, permanently, in one call, with no artifact.delete before it.',
   'artifact.saveSource': 'Save a copy of the document source to a chosen location.',
   'artifact.openInBrowser': 'Open the saved document file in the web browser.',
   'artifact.showInFinder':
     'Show a document, plan or report in Finder. For a file use exploreFile.reveal.',
   'artifact.stop': 'Stop a document that an agent is still writing in a session.',
-  'artifact.retry': 'Try again to write a document that did not come out: try generating it again.',
+  'artifact.retry': 'Try again to write a document that never came out: try generating it again.',
   'exploreFile.openInEditor': 'Open the selected file in the code editor.',
   'exploreFile.reveal':
     'Show this file in Finder or its folder. For a document use artifact.showInFinder.',
@@ -368,7 +368,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'menu.reloadApp': 'Reload the whole app window after confirmation.',
   'browser.nextTab': 'Switch to the next tab in the browser panel.',
   'browser.prevTab': 'Switch to the previous tab in the browser panel.',
-  'browser.closeTab': 'Close the browser tab on screen, pinned or not. Do not show it first.',
+  'browser.closeTab': 'Close the browser tab on screen, pinned or not, without showing it first.',
   'browser.reopenTab': 'Reopen the browser tab closed last.',
   'browser.pin': 'Pin or unpin the current browser tab.',
   'browser.reload': 'Reload the page in the browser panel of the session.',
