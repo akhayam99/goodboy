@@ -48,6 +48,7 @@ import { PullRequestTab } from '../PullRequestTab';
 import { PullRequestHeaderLine } from '../PullRequestTab/PullRequestHeaderLine';
 import type { ReviewerRequest } from '../PullRequestTab/ReviewersProperty';
 import { BranchBodyTop } from './BranchBodyTop';
+import { RebaseOntoRow } from '../RebaseOntoRow';
 import { BranchDetail } from './BranchDetail';
 import { BranchScroll } from './BranchScroll';
 import { BranchWorkBody } from './BranchWorkBody';
@@ -363,6 +364,16 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
         repoPath={controls.projectRoot}
         value={controls.projectBaseBranch}
         onDone={controls.closeChangingBase}
+      />
+    ) : controls.isChoosingRebaseBase &&
+      controls.mountId !== null &&
+      controls.mountRepoRoot !== null ? (
+      <RebaseOntoRow
+        sessionId={sessionId}
+        mountId={controls.mountId}
+        repoPath={controls.mountRepoRoot}
+        ownBranch={diff.status?.branch ?? ''}
+        onDone={controls.closeChoosingRebaseBase}
       />
     ) : null;
 

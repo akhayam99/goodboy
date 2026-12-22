@@ -100,6 +100,7 @@ export const rebaseBranch = (set: SetFn, get: GetFn) => {
         savedStash: undefined,
         rebaseConflict: undefined,
         carriedCount: 0,
+        startedAt: Date.now(),
         batchId: batchId ?? null,
       },
     });

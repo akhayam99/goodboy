@@ -75,7 +75,7 @@ Undo and Redo remain local. Leaving the page clears their stack and keeps the ba
 
 ### Backups
 
-Under the graph, **Previous versions N** opens the older histories of the branch with when and why each was saved. **Reset branch to this version** puts one back, keeps the history you leave and offers Undo.
+Under the graph, **Previous versions N** opens the older histories of the branch with when and why each was saved. **Reset branch to this version** puts one back, keeps the history you leave and offers Undo. **Reset** and **Undo** show busy while the branch moves.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-backups-dark.webp">
@@ -98,10 +98,12 @@ If someone pushed after you applied, Goodboy lists their new commits and offers 
 
 #### Start a rebase
 
-- The Commits base row reads `Based on main 9d4b1f7`. It offers a rebase only onto another base.
+- The Branch header owns **Rebase on main**, and the branch **⋯** menu adds **Rebase on another branch…**: pick a branch, confirm, and the rebase runs onto it. The Commits page has no Rebase button. Its base row reads `Based on main 9d4b1f7`.
+- A branch with no commit of its own that is behind moves forward the same way.
 - A base branch that exists only on origin is fetched first. If it is gone from both places, the card says so and you pick another base in the Rebase picker. If origin could not be reached, the card shows that fetch failure instead.
 - If your uncommitted files are in the way, Goodboy asks once to set them aside. It brings them back after the move.
-- While the rebase runs, the status line reads it (`Rebasing · 3 of 7 · 1 conflict`), with **Abort**.
+- While the rebase runs, every place says the same word, step and seconds (**Replaying 3 of 7 8s**). That means the header verb, the rail row, the Next card and a line above the title on every tab.
+- A second press does nothing. The status line reads it too (`Rebasing · 3 of 7 · 1 conflict`), with **Abort**.
 - Once it settles, a card above the Branch title says what happened and what you can do.
 - Every card has **Dismiss** on its title row. Dismiss hides that card in this window, a reload included. It keeps the backup.
 
@@ -123,7 +125,7 @@ There, **Fix with an agent** and **Open in Terminal** read origin again first an
 
 #### When a rebase stops
 
-Nothing starts by itself. The Branch page shows one card above the title, on every tab. The rail keeps one line with **Open rebase**.
+Nothing starts by itself. The Branch page shows one card above the title, on every tab. The rail row says **Rebase stopped** and, while a rebase runs, its word.
 
 On a conflict or a commit hook, the panel does three things:
 
@@ -245,6 +247,7 @@ This part is for contributors and agents who change the feature.
 - Fact cards on a planned row: `historyMarkCardOf` and `conflictCardOf`.
 - Push with lease: `pushBranch({ mode: 'lease' })` is the one verb. A push that used the lease also finishes the waiting rebase or rewrite, with the edited replies, the `Pushed` event and the pull request description, in `apps/desktop/src/store/slices/history/settleHistoryPush.ts`.
 - Rebase progress: `features/history/rebaseJob.ts` reports `progress`. The banner is `apps/desktop/src/features/history/JobBanner/index.tsx` and the live notice is `apps/desktop/src/features/history/components/CommitsHistory/HistoryLiveNotice/index.tsx`, which keep the hint of a failed start.
+- One running rebase: `useMountGitWork` (`features/history/useMountGitWork`, built on `rebaseJobOf` and `mountGitWorkOf`) reads `historyRuns[mountId]` and gives the word, the step, the seconds and `canStop`. The header verb (`useBranchControls.rebaseWork`), the rail chip (`branchRowChipOf`), the Next card (`useSuggestionActions`) and `JobBanner` all read it, and `isRebaseRunningOf` feeds the `isBusy` of `diff.rebase` and `mount.rebase`. The run stamps `startedAt` in `rebaseBranch`. `RebaseOntoRow` runs **Rebase on another branch…** (`diff.rebaseOnto`) through the same `rebaseBranch`.
 - Stopped rebase panel: `apps/desktop/src/features/history/components/RebaseStopPanel.tsx`, with `apps/desktop/src/features/history/components/RebaseConflictPrompt.tsx` and the count from `rebaseConflictOf`.
 - Resolve in terminal: `apps/desktop/src/store/slices/history/resolveRebaseMyself.ts` starts the rebase, and `worktree_start_rebase` refuses a worktree no longer on the expected branch.
 - File states in the panel: `apps/desktop/src/features/history/components/RebaseStopFiles.tsx` names each state to a screen reader. `is_stage_only` in `worktree_rebase_conflicts` and `apps/desktop/src/features/history/rebaseFileStatesOf.ts` find a conflict without markers. `worktree_continue_rebase` stages the resolved files and continues.

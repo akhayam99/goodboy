@@ -8,7 +8,15 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  within,
+} from '@testing-library/react';
 import type {
   HistoryOriginAhead,
   HistoryRebasePlan,
@@ -45,6 +53,8 @@ import {
   aRebaseRun,
 } from '../testing/aRebaseRun';
 import { JobBanner } from './index';
+import { useMountGitWork } from '../useMountGitWork';
+import { branchRowChipOf } from '../../../app/components/SessionRail/SessionLevel/branchRowChipOf';
 import { brandedId } from '../testing/brandedId';
 
 const PROJECT_ID = brandedId<ProjectId>({ value: 'project-payments' });
@@ -253,38 +263,54 @@ describe('the job banner', () => {
   });
 
   it.each([
-    [{ phase: 'predicting' }, 'Rebasing payments-api on main', 'Checking the branch'],
-    [{ phase: 'trying', commitCount: 7 }, 'Rebasing payments-api on main', 'Replaying 7 commits'],
+    [{ phase: 'predicting' }, 'Checking'],
+    [{ phase: 'trying', commitCount: 7 }, 'Replaying'],
     [
       { phase: 'trying', progress: { stage: 'step', index: 3, total: 7, sha: 'a1' } },
-      'Rebasing payments-api on main',
       'Replaying 3 of 7',
     ],
-    [
-      { phase: 'rewriting', progress: { stage: 'check' } },
-      'Rebasing payments-api on main',
-      'Checking the result against your branch',
-    ],
-    [
-      { phase: 'applying' },
-      'Rebasing payments-api on main',
-      'Moving the branch. A backup is saved first.',
-    ],
-    [
-      { phase: 'pushing' },
-      'Rebasing payments-api on main',
-      'Updating origin with a safe force push',
-    ],
-  ] satisfies ReadonlyArray<readonly [Partial<HistoryRun>, string, string]>)(
-    'leaves a run in its %j phase to the worktree status line, no card on the page',
-    async (patch, title, line) => {
+    [{ phase: 'rewriting', progress: { stage: 'check' } }, 'Checking'],
+    [{ phase: 'applying' }, 'Moving'],
+    [{ phase: 'pushing' }, 'Pushing'],
+  ] satisfies ReadonlyArray<readonly [Partial<HistoryRun>, string]>)(
+    'draws a run in its %j phase as one busy line with the word of the run',
+    async (patch, word) => {
       await showRun(patch);
 
-      expect(screen.queryByRole('region', { name: 'Rebase job' })).toBeNull();
-      expect(screen.queryByText(title)).toBeNull();
-      expect(screen.queryByText(line)).toBeNull();
+      const line = screen.getByRole('status', { name: 'Rebase job' });
+      expect(line.getAttribute('aria-busy')).toBe('true');
+      expect(line.textContent).toContain('Rebasing payments-api on main');
+      expect(line.textContent).toContain(word);
     },
   );
+
+  it('says one word for one rebase on the banner, the hook and the rail chip', async () => {
+    await showRun({
+      phase: 'trying',
+      commitCount: 5,
+      progress: { stage: 'step', index: 2, total: 5, sha: 'a1' },
+    });
+    const { result } = renderHook(() =>
+      useMountGitWork({ sessionId: A_REBASE_SESSION_ID, mountId: A_REBASE_MOUNT_ID }),
+    );
+    const work = result.current;
+    const chip = branchRowChipOf({
+      signal: null,
+      rebase: null,
+      isSettled: false,
+      isRebaseStopped: false,
+      isBatchSettled: false,
+      work,
+      conflictFiles: [],
+    });
+    const line = screen.getByRole('status', { name: 'Rebase job' });
+
+    expect(work?.word).toBe('Replaying');
+    expect(line.getAttribute('aria-busy')).toBe('true');
+    expect(line.textContent).toContain(work?.label ?? 'missing');
+    expect(chip?.text).toBe(work?.word);
+    expect(chip?.isBreathing).toBe(true);
+  });
 
   it('offers to see what the rewriter did while it merges', async () => {
     await showRun({

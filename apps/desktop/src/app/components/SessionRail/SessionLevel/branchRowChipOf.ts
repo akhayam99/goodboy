@@ -1,6 +1,7 @@
 import type { Tone } from '@goodboy/ui';
 import type { BranchRowFacts } from '../../../../features/branch/branchRowFactsOf';
 import type { RebaseAllBranch } from '../../../../store/slices/rebaseAll/types';
+import type { MountGitWork } from '../../../../features/history/mountGitWorkOf';
 
 type BranchRowChipKind =
   | 'not-pushed'
@@ -30,7 +31,7 @@ type Params = {
   readonly isSettled: boolean;
   readonly isRebaseStopped: boolean;
   readonly isBatchSettled: boolean;
-  readonly progress: string | null;
+  readonly work: MountGitWork | null;
   readonly conflictFiles: ReadonlyArray<string>;
 };
 
@@ -97,7 +98,7 @@ const autoChipOf = ({
 };
 
 const rebaseChipOf = (params: RebaseParams): RebaseChip => {
-  const { rebase, progress } = params;
+  const { rebase, work } = params;
   switch (rebase.state) {
     case 'queued':
       return {
@@ -112,8 +113,8 @@ const rebaseChipOf = (params: RebaseParams): RebaseChip => {
       return {
         kind: 'rebasing',
         tone: 'info',
-        text: 'Rebasing',
-        reason: progress,
+        text: work?.word ?? 'Rebasing',
+        reason: work?.detail ?? null,
         isBreathing: true,
         icon: 'git',
       };
@@ -157,6 +158,16 @@ export const branchRowChipOf = ({ signal, rebase, ...rest }: Params): BranchRowC
       reason: null,
       isBreathing: false,
       icon: null,
+    };
+  }
+  if (rest.work !== null && rebase === null) {
+    return {
+      kind: 'rebasing',
+      tone: 'info',
+      text: rest.work.word,
+      reason: rest.work.detail,
+      isBreathing: true,
+      icon: 'git',
     };
   }
   if (rebase !== null) {

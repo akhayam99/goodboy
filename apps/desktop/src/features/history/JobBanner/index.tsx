@@ -2,6 +2,8 @@ import { StatusDot, cn, type Tone } from '@goodboy/ui';
 import { useState } from 'react';
 import type { SessionId } from '@goodboy/types';
 import type { RebaseJobState, RebaseJobTone } from '../rebaseJob';
+import { useMountGitWork } from '../useMountGitWork';
+import { RebaseRunningLine } from './RebaseRunningLine';
 import { useJobBannerActions } from '../hooks/useJobBannerActions';
 import { useGitRebaseInProgress } from '../hooks/useGitRebaseInProgress';
 import { useRebaseJob } from '../useRebaseJob';
@@ -28,7 +30,7 @@ const TONE_OF: Readonly<Record<RebaseJobTone, Tone>> = {
   danger: 'danger',
 };
 
-const RAIL_ONLY: ReadonlySet<RebaseJobState> = new Set<RebaseJobState>([
+const RUNNING_LINE_STATES: ReadonlySet<RebaseJobState> = new Set<RebaseJobState>([
   'checking',
   'replaying',
   'checking-result',
@@ -45,6 +47,7 @@ export const JobBanner = ({ sessionId, worktreePath }: Props) => {
     agentId: controls?.agentId ?? null,
   });
   const isGitRebasing = useGitRebaseInProgress({ sessionId, worktreePath });
+  const work = useMountGitWork({ sessionId, mountId: actions.mountId });
   const noteMountKey = actions.mountId ?? NO_MOUNT;
   const [noteOpenFor, setNoteOpenFor] = useState<string | null>(null);
   const isNoteOpen = noteOpenFor === noteMountKey;
@@ -54,8 +57,10 @@ export const JobBanner = ({ sessionId, worktreePath }: Props) => {
   if (controls === null) {
     return actions.mountId === null ? null : <RebaseSettledLine mountId={actions.mountId} />;
   }
-  if (RAIL_ONLY.has(controls.job.state)) {
-    return null;
+  if (RUNNING_LINE_STATES.has(controls.job.state)) {
+    return work === null ? null : (
+      <RebaseRunningLine state={controls.job.state} title={controls.job.title} work={work} />
+    );
   }
   const { job } = controls;
   if (REBASE_STOP_PANEL_STATES.has(job.state) && worktreePath !== null) {
@@ -75,6 +80,7 @@ export const JobBanner = ({ sessionId, worktreePath }: Props) => {
     <section
       aria-label="Rebase job"
       role={isAlert ? 'alert' : 'region'}
+      aria-busy={job.isRunning ? true : undefined}
       data-state={job.state}
       className="flex min-w-0 flex-col gap-1"
     >
@@ -90,6 +96,9 @@ export const JobBanner = ({ sessionId, worktreePath }: Props) => {
         >
           {job.title}
         </span>
+        {work === null ? null : (
+          <span className="shrink-0 text-meta text-muted-foreground">{work.label}</span>
+        )}
         <div className="flex shrink-0 items-center gap-tight">
           <JobBannerActions
             controls={controls}

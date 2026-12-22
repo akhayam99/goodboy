@@ -1,6 +1,12 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { ProjectId, PullRequestHost, PullRequestState, SessionId } from '@goodboy/types';
+import type {
+  MountId,
+  ProjectId,
+  PullRequestHost,
+  PullRequestState,
+  SessionId,
+} from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { branchPushFactsOf } from '../../../../shared/lib/branchPushState';
 import { mainBehindOf } from '../../../../shared/lib/gitStatus';
@@ -8,7 +14,11 @@ import { pullRequestKindOf } from '../../../../shared/utils/pullRequestKind';
 import { selectMountForPath } from '../../../../store/slices/project-mounts/selectors';
 import { isMountRequestMerged } from '../../../../store/slices/project-mounts/mountRowModel';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
-import { DIFF_CHANGE_BASE_EVENT, diffEventName } from '../../../actions/kinds/diff';
+import {
+  DIFF_CHANGE_BASE_EVENT,
+  DIFF_REBASE_ONTO_EVENT,
+  diffEventName,
+} from '../../../actions/kinds/diff';
 import type { PullRequestFacts } from '../../../actions/kinds/pullRequestFacts';
 import type {
   DiffActionTarget,
@@ -18,6 +28,8 @@ import type {
 import { useActionControls, type ActionControls } from '../../../actions/useActionControls';
 import { requestReview } from '../../../review/reviewRequest';
 import { useRebasePrediction } from '../../../history/useRebasePrediction';
+import { useMountGitWork } from '../../../history/useMountGitWork';
+import type { MountGitWork } from '../../../history/mountGitWorkOf';
 import { useRebaseBranch } from '../../../session/hooks/useRebaseBranch';
 import { useMountRemoteHostKind } from '../../../worktree/useMountRemoteHostKind';
 import type { SessionDiff } from '../../../diff/hooks/useSessionDiff';
@@ -90,8 +102,13 @@ export type BranchControls = {
   readonly pushFromMenu: () => void;
   readonly controlsOf: (action: BranchPrimary) => ActionControls | null;
   readonly hasOpenRebaseStop: boolean;
+  readonly rebaseWork: MountGitWork | null;
   readonly isChangingBase: boolean;
   readonly closeChangingBase: () => void;
+  readonly isChoosingRebaseBase: boolean;
+  readonly closeChoosingRebaseBase: () => void;
+  readonly mountId: MountId | null;
+  readonly mountRepoRoot: string | null;
   readonly projectId: ProjectId | null;
   readonly projectRoot: string;
   readonly projectBaseBranch: string | null;
@@ -136,6 +153,7 @@ export const useBranchControls = ({
     mountId === null ? false : isMountRequestMerged({ state: s, mountId }),
   );
   const rebase = useRebaseBranch({ sessionId, mountId, status: diff.status });
+  const rebaseWork = useMountGitWork({ sessionId, mountId });
   const remoteKind = useMountRemoteHostKind({ sessionId, repoRoot: mountRepoRoot });
   const behind = mainBehindOf({ status: diff.status, isDone: isRequestMerged });
   const canRebase = rebase.canRebase && mountId !== null && behind !== null && behind > 0;
@@ -193,6 +211,14 @@ export const useBranchControls = ({
     return () => window.removeEventListener(name, onChange);
   }, [sessionId]);
   const closeChangingBase = useCallback(() => setIsChangingBase(false), []);
+  const [isChoosingRebaseBase, setIsChoosingRebaseBase] = useState(false);
+  useEffect(() => {
+    const name = diffEventName({ name: DIFF_REBASE_ONTO_EVENT, sessionId });
+    const onChoose = () => setIsChoosingRebaseBase(true);
+    window.addEventListener(name, onChoose);
+    return () => window.removeEventListener(name, onChoose);
+  }, [sessionId]);
+  const closeChoosingRebaseBase = useCallback(() => setIsChoosingRebaseBase(false), []);
 
   const projectRoot = useAppStore((s) => projectById(s.projects, projectId)?.rootPath ?? '');
   const projectBaseBranch = useAppStore(
@@ -404,8 +430,13 @@ export const useBranchControls = ({
     pushFromMenu,
     controlsOf,
     hasOpenRebaseStop,
+    rebaseWork,
     isChangingBase,
     closeChangingBase,
+    isChoosingRebaseBase,
+    closeChoosingRebaseBase,
+    mountId,
+    mountRepoRoot,
     projectId,
     projectRoot,
     projectBaseBranch,
