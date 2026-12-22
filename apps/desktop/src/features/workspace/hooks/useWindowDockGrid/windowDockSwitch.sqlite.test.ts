@@ -11,22 +11,26 @@ import {
   storySqlite,
   stubStoryInvoke,
   type StoryStore,
-} from './storyHarness';
-import { watchWindowDockGrid } from '../features/workspace/hooks/useWindowDockGrid/watchWindowDockGrid';
-import { storedDockGridOf } from './slices/drawer/dockGridMemory/storedDockGrid';
-import { EMPTY_DRAWER_GRID, type DrawerGrid } from './slices/drawer/state';
+} from '../../../../store/storyHarness';
+import { watchWindowDockGrid } from './watchWindowDockGrid';
+import { storedDockGridOf } from '../../../../store/slices/drawer/dockGridMemory/storedDockGrid';
+import { dockGridWrites } from '../../../../store/slices/drawer/dockGridWrites';
+import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../../../../store/slices/drawer/state';
 
-vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());
-vi.mock('@tauri-apps/api/event', async () =>
-  (await import('./storyHarness')).tauriEventModuleMock(),
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
-vi.mock('../shared/lib/db', async () => (await import('./storyHarness')).sqliteDbLibModuleMock());
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const NORTHWIND = brandId<WorkspaceId>({ value: 'workspace-northwind' });
 const LEDGER = brandId<SessionId>({ value: 'session-ledger' });
 const RELAY = brandId<SessionId>({ value: 'session-relay' });
-const DELAY_MS = 5;
 
 const PULL_REQUEST = {
   kind: 'pull-request',
@@ -50,10 +54,11 @@ const kindsOf = (): ReadonlyArray<string> =>
 const savedOf = (): Promise<string | null> =>
   getWorkspaceValue({ db: storySqlite(), workspaceId: HARBORLINE, key: 'shell.dock' });
 
-const pastTheSave = (): Promise<void> =>
-  new Promise((resolve) => {
-    setTimeout(resolve, DELAY_MS * 20);
-  });
+const pastTheSave = async (): Promise<void> => {
+  window.dispatchEvent(new Event('focus'));
+  await dockGridWrites.run({ key: HARBORLINE, task: async () => undefined });
+  await dockGridWrites.run({ key: NORTHWIND, task: async () => undefined });
+};
 
 beforeAll(async () => {
   store = await importStore();
@@ -91,7 +96,7 @@ beforeEach(async () => {
     value: storedDockGridOf({ grid: SAVED }),
   });
   store.setState({ workspaces });
-  stop = watchWindowDockGrid({ store, delayMs: DELAY_MS });
+  stop = watchWindowDockGrid({ store });
 });
 
 afterEach(() => {
