@@ -85,7 +85,7 @@ Goodboy remembers what you are talking about, so a follow-up can say "it" or "th
 
 Ask Goodboy about your work and it answers in one short line.
 
-- Ask "what are my open tasks", "what needs me", "is the open PR green" or "a che punto è la card degli appuntamenti".
+- Ask "what are my open tasks", "what needs me", "is the open PR green" or "a che punto è la card degli appuntamenti". Ask for the status of a project by its name and you get its open sessions.
 - Ask "what is running", "what do I have today", "how much did I spend" or "what changed".
 - "Cosa mi aspetta adesso" answers like "cosa mi aspetta". "Portami alla prossima" opens the next session that needs you.
 - The answer starts with one sentence, such as "New appointments card is in progress; its pull request is failing checks". Up to four facts sit under it, such as the review state or whether it can merge.

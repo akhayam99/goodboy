@@ -50,9 +50,21 @@ const bestOf = ({ texts, entries }: RankParams): ReadonlyArray<Ranked> => {
   );
 };
 
+const namedExactlyOf = ({ texts, entries }: RankParams): IndexEntry | null => {
+  const said = new Set(
+    texts.map((text) => spokenQueryOf({ text }).joined).filter((joined) => joined !== ''),
+  );
+  const named = entries.filter((entry) => said.has(spokenQueryOf({ text: entry.label }).joined));
+  return named.length === 1 ? (named[0] ?? null) : null;
+};
+
 export const resolveThingArg = ({ argName, spoken, gloss, entries, risk }: Params): ArgResult => {
   const glossText = glossTextOf({ gloss });
   const texts = [spoken, ...(glossText === null || glossText.trim() === '' ? [] : [glossText])];
+  const named = risk === 'confirm' ? null : namedExactlyOf({ texts, entries });
+  if (named !== null) {
+    return { kind: 'value', value: named.value };
+  }
   const decision = decideMatches({ ranked: bestOf({ texts, entries }), risk });
   if (decision.kind === 'one') {
     return { kind: 'value', value: decision.ranked.entry.value };

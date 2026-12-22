@@ -27,7 +27,6 @@ beforeAll(async () => {
 const NEEDS_A_LOOK: ReadonlySet<string> = new Set(['loop-07', 'loop-08', 'loop-13']);
 
 const OUT_OF_REACH: Readonly<Record<string, string>> = {
-  'ask-10': 'ledger-core names two sessions and a project',
   'cal-02': 'meeting.start is not a voice command',
   'cal-03': 'meeting.stop is not a voice command',
   'gen-session.openBeside-it': 'the session on screen cannot open beside itself',

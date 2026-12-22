@@ -237,6 +237,18 @@ describe('the status of a named thing', () => {
   });
 });
 
+describe('the status of a project', () => {
+  it('takes the exact name over a session that only mentions it', async () => {
+    await say({ text: "what's the status of ledger-core" });
+
+    const answer = answerNow();
+    expect(answer?.headline).toBe('1 open session in ledger-core');
+    expect(answer?.items.map((item) => item.target)).toEqual([
+      { kind: 'session', sessionId: fx.s1.id },
+    ]);
+  });
+});
+
 describe('list answers', () => {
   it('lists the open sessions newest first, each opening its own session', async () => {
     await say({ text: 'quali sono i miei task aperti' });

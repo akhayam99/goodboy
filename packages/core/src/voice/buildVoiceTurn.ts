@@ -24,6 +24,7 @@ const SYSTEM_RULES = [
   'A choice arg is one value from its list. A text arg is the words to use, in the language they were said in.',
   'Plan only what was said. When one tool does everything said, use that one tool alone.',
   'A do tool works from anywhere in the app. Never add a call that only opens, shows or switches to a page, a tab, a session or an issue before the call that was asked for.',
+  'To check something for yourself, as in "if the checks are green" or "check why it fails and tell the Lead", use look tools only. An ask tool or a tool that opens a log shows it to the developer: call one only when they asked to see it.',
   'When the sentence names two actions, plan both, in the order said, even when the second one would imply the first.',
   'When two tools fit, take the one whose line uses the noun of the sentence: a branch, a session, a comment, a document or a file.',
   'When a do call failed, say what failed. Never try another do tool for the same request.',

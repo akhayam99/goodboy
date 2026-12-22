@@ -6,6 +6,7 @@ import type { Answer } from '../answer';
 import { answerOf } from './answerOf';
 import { linkedWorkAnswerOf } from './linkedWorkAnswerOf';
 import { openSessionsOf } from './openSessionsOf';
+import { projectStatusAnswerOf } from './projectStatusAnswerOf';
 import { sessionStatusAnswerOf } from './sessionStatusAnswerOf';
 import type { ThingRef } from './thingRef';
 import { workLinksOf } from './workLinksOf';
@@ -71,6 +72,9 @@ const workAnswerOf = ({ state, ref, now }: Params): Answer => {
 };
 
 export const thingStatusAnswerOf = ({ state, ref, now }: Params): Answer => {
+  if (ref.kind === 'project') {
+    return projectStatusAnswerOf({ state, projectId: ref.id, now });
+  }
   if (ref.kind === 'workflow') {
     return workflowAnswerOf({ state, ref, now });
   }
