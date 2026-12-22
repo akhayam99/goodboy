@@ -13,7 +13,6 @@ type Params = Readonly<{
 
 export type LeadRun = Readonly<{
   isLead: boolean;
-  isUserTurn: boolean;
   lockedKeys: ReadonlyArray<SlotKey>;
   headings: ReadonlyArray<string>;
   input:
@@ -33,13 +32,12 @@ export const leadRunOf = async ({
   leadSource,
 }: Params): Promise<LeadRun> => {
   if (!isLeadSession({ get, sessionId })) {
-    return { isLead: false, isUserTurn: false, lockedKeys: [], headings: [], input: {} };
+    return { isLead: false, lockedKeys: [], headings: [], input: {} };
   }
   const locks = await userEditedSlotKeysOf({ sessionId, slots });
   const turnSource = leadSource === 'user' ? 'user' : 'agent';
   return {
     isLead: true,
-    isUserTurn: turnSource === 'user',
     lockedKeys: locks.keys,
     headings: locks.headings,
     input: {
