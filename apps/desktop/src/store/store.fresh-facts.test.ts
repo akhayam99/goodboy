@@ -348,13 +348,15 @@ describe('a run state written in another window', () => {
         finishRead = done;
       }),
     );
+    const loadAutoTrees = vi.fn(async () => undefined);
+    useAppStore.setState({ loadAutoTrees, autoTreeViews: { [SESSION_ID]: [] } });
     await listenSessionFactChanges();
     bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
     await vi.waitFor(() => expect(storySpies.invokeAgentList).toHaveBeenCalled());
 
     seed([agentOf({ status: 'stopped', stoppedAt: T3, stoppedBy: 'app' })]);
     finishRead([agentOf({ status: 'running' })]);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await vi.waitFor(() => expect(loadAutoTrees).toHaveBeenCalled());
 
     expect(statusOf()).toBe('stopped');
     expect(runsOf()[0]?.stoppedBy).toBe('app');
@@ -371,6 +373,8 @@ describe('a run state written in another window', () => {
         finishRead = done;
       }),
     );
+    const loadAutoTrees = vi.fn(async () => undefined);
+    useAppStore.setState({ loadAutoTrees, autoTreeViews: { [SESSION_ID]: [] } });
     await listenSessionFactChanges();
     bus.handlers.forEach((handler) => handler({ kind: 'run-state', sessionId: SESSION_ID }));
     await vi.waitFor(() => expect(storySpies.invokeAgentList).toHaveBeenCalled());
@@ -380,7 +384,7 @@ describe('a run state written in another window', () => {
       agentOf({ status: 'running' }),
       agentOf({ id: SECOND_ID, ordinal: 2, status: 'running' }),
     ]);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await vi.waitFor(() => expect(loadAutoTrees).toHaveBeenCalled());
 
     expect(runsOf().map((agent) => agent.id)).toEqual([FIRST_ID]);
   });
