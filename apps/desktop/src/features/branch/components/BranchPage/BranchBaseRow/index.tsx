@@ -1,11 +1,22 @@
 import type { SessionId } from '@goodboy/types';
-import { DiffBaseBranchRow } from '../../../diff/components/ChangesPage/DiffBaseBranchRow';
-import type { BranchControls } from '../../hooks/useBranchControls';
-import { RebaseOntoRow } from '../RebaseOntoRow';
+import { DiffBaseBranchRow } from '../../../../diff/components/ChangesPage/DiffBaseBranchRow';
+import type { BranchControls } from '../../../hooks/useBranchControls';
+import { RebaseOntoRow } from '../../RebaseOntoRow';
 
 type Props = {
   readonly sessionId: SessionId;
-  readonly controls: BranchControls;
+  readonly controls: Pick<
+    BranchControls,
+    | 'isChangingBase'
+    | 'isChoosingRebaseBase'
+    | 'projectId'
+    | 'projectRoot'
+    | 'projectBaseBranch'
+    | 'mountId'
+    | 'mountRepoRoot'
+    | 'closeChangingBase'
+    | 'closeChoosingRebaseBase'
+  >;
   readonly ownBranch: string;
 };
 
@@ -27,6 +38,7 @@ export const BranchBaseRow = ({ sessionId, controls, ownBranch }: Props) => {
   ) {
     return (
       <RebaseOntoRow
+        key={controls.mountId}
         sessionId={sessionId}
         mountId={controls.mountId}
         repoPath={controls.mountRepoRoot}

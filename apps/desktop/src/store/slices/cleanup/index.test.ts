@@ -350,6 +350,19 @@ describe('cleaning a worktree', () => {
     expect(itemsOf().cleanupDone?.entries).toHaveLength(1);
   });
 
+  it('starts no second cleanup while a batch is moving and leaves its progress alone', async () => {
+    await useAppStore.getState().loadCleanup();
+    useAppStore.setState({
+      cleanupRunning: { 'snapshot:data.db.pre-m90': true },
+      cleanupProgress: { done: 1, total: 3 },
+    });
+    await useAppStore.getState().runCleanup({ ids: [`worktree:${WORKTREE_PATH}`] });
+
+    expect(calls('worktree_cleanup_trash')).toEqual([]);
+    expect(itemsOf().cleanupProgress).toEqual({ done: 1, total: 3 });
+    expect(itemsOf().cleanupRunning).toEqual({ 'snapshot:data.db.pre-m90': true });
+  });
+
   it('keeps Undo for a removed worktree when its proposal cannot be settled', async () => {
     useAppStore.setState({
       storageFolders: [

@@ -221,4 +221,80 @@ describe('rebaseBranch', () => {
     expect(await pending).toBe('stopped');
     expect(store.getState().historyRuns[MOUNT_ID]?.phase).toBe('applying');
   });
+
+  it('leaves a newer run on the mount alone when an old fetch answers late', async () => {
+    stubStoryInvoke({ worktree_status: async () => cleanTree });
+    const resolvers: Array<(value: unknown) => void> = [];
+    h.readRebasePlan.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolvers.push(resolve);
+        }),
+    );
+
+    let tick = 1_000;
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => {
+      tick += 10;
+      return tick;
+    });
+    const first = store
+      .getState()
+      .rebaseBranch({ sessionId: SESSION_ID, mountId: MOUNT_ID, ontoBranch: undefined });
+    await vi.waitFor(() => expect(resolvers).toHaveLength(1));
+    store.getState().dismissHistoryRun({ sessionId: SESSION_ID, mountId: MOUNT_ID });
+    const second = store
+      .getState()
+      .rebaseBranch({ sessionId: SESSION_ID, mountId: MOUNT_ID, ontoBranch: undefined });
+    await vi.waitFor(() => expect(resolvers).toHaveLength(2));
+    store.setState((state) => ({
+      sessionProjectMounts: {
+        ...state.sessionProjectMounts,
+        [SESSION_ID]: (state.sessionProjectMounts[SESSION_ID] ?? []).map((mount) => ({
+          ...mount,
+          branch: 'feature/other',
+        })),
+      },
+    }));
+    resolvers[0]?.(emptyPlan);
+
+    expect(await first).toBe('stopped');
+    const run = store.getState().historyRuns[MOUNT_ID];
+    expect(run?.phase).toBe('predicting');
+    expect(run?.stop).toBeNull();
+    resolvers[1]?.(emptyPlan);
+    await second;
+    clock.mockRestore();
+  });
+
+  it('keeps going when its own run was patched while the base was read', async () => {
+    stubStoryInvoke({ worktree_status: async () => cleanTree });
+    let resolvePlan: (value: unknown) => void = () => undefined;
+    h.readRebasePlan.mockReturnValue(
+      new Promise((resolve) => {
+        resolvePlan = resolve;
+      }),
+    );
+    h.tryHistoryPlan.mockResolvedValue({
+      stop: null,
+      head: 'new-base',
+      map: [],
+      copyPath: null,
+      check: { isPassed: true, problems: [], unexpectedFiles: [] },
+    });
+    store.setState({ applyHistoryRewrite: vi.fn(async () => 'applied' as const) });
+
+    const pending = store
+      .getState()
+      .rebaseBranch({ sessionId: SESSION_ID, mountId: MOUNT_ID, ontoBranch: undefined });
+    await vi.waitFor(() => expect(h.readRebasePlan).toHaveBeenCalled());
+    store.setState((state) => ({
+      historyRuns: {
+        ...state.historyRuns,
+        [MOUNT_ID]: { ...state.historyRuns[MOUNT_ID]!, commitCount: 3 },
+      },
+    }));
+    resolvePlan(emptyPlan);
+
+    expect(await pending).toBe('rebased');
+  });
 });

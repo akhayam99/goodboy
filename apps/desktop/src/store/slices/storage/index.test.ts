@@ -75,6 +75,7 @@ vi.mock('../../../features/worktree/worktree', () => ({
   worktreeWriterStatus,
 }));
 
+import { withMountsReserved } from '../../runtime/auto/mountGuard/withMountsReserved';
 import { keepStorageFolder } from './keepStorageFolder';
 import { pruneArchivedTranscripts } from './pruneArchivedTranscripts';
 import { removeStorageFolders } from './removeStorageFolders';
@@ -515,6 +516,47 @@ describe('removeStorageFolders', () => {
     ]);
     expect(removeWorktreeChecked).not.toHaveBeenCalled();
     expect(updateSessionMountLifecycle).not.toHaveBeenCalled();
+  });
+
+  it('keeps a folder a Lead claims while the removal waits for the mount reservation', async () => {
+    let startLead: () => void = () => undefined;
+    const leadGate = new Promise<void>((resolve) => {
+      startLead = resolve;
+    });
+    const leadStart = withMountsReserved({
+      mountIds: ['wt-archived'],
+      run: async () => {
+        await leadGate;
+        listAutoTreesOfSession.mockResolvedValue([
+          {
+            id: 'tree-1',
+            rootAgentId: 'agent-lead',
+            phase: 'working',
+            stopState: 'none',
+            generation: 1,
+          },
+        ]);
+        listAutoDelegations.mockResolvedValue([
+          { generation: 1, target: { mountId: 'wt-archived' }, state: 'running', settledAt: null },
+        ]);
+      },
+    });
+    const harness = makeHarness([folder({})]);
+    const { set, get } = wire(harness);
+
+    const pending = removeStorageFolders(set, get)({ paths: [folder({}).path], mode: 'safe' });
+    for (let turn = 0; turn < 50; turn += 1) {
+      await Promise.resolve();
+    }
+    startLead();
+    await leadStart;
+    const summary = await pending;
+
+    expect(summary.removed).toBe(0);
+    expect(summary.kept).toEqual([
+      expect.objectContaining({ kind: 'kept', message: 'A Lead is working on it, so it stayed' }),
+    ]);
+    expect(removeWorktreeChecked).not.toHaveBeenCalled();
   });
 
   it('keeps every folder when the Lead state cannot be read', async () => {

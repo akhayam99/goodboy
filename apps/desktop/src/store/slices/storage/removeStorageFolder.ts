@@ -5,6 +5,7 @@ import { formatError } from '@goodboy/ui';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { removeWorktreeFolder } from '../../../features/worktree/worktree';
 import { CHECK_STATE } from '../notifications/errorRecovery';
+import { withMountsReserved } from '../../runtime/auto/mountGuard/withMountsReserved';
 import { runMountRemoval } from '../project-mounts/runMountRemoval';
 import { leadHoldBlockOf } from './leadHoldBlockOf';
 import { storageFolderBlockOf } from './storageFolderBlockOf';
@@ -165,7 +166,7 @@ type KeptParams = {
 const keptFor = ({ folder, message }: KeptParams) =>
   ({ kind: 'kept', path: folder.path, reasons: [], message }) satisfies StorageRemoval;
 
-export const removeStorageFolder = async ({
+const removeHeldFree = async ({
   get,
   folder,
   mode,
@@ -190,4 +191,18 @@ export const removeStorageFolder = async ({
   } catch (error) {
     return { kind: 'failed', path: folder.path, message: formatError(error) };
   }
+};
+
+export const removeStorageFolder = async ({
+  get,
+  folder,
+  mode,
+}: FolderRemovalParams): Promise<StorageRemoval> => {
+  if (folder.mountId === null) {
+    return removeHeldFree({ get, folder, mode });
+  }
+  return withMountsReserved({
+    mountIds: [folder.mountId],
+    run: () => removeHeldFree({ get, folder, mode }),
+  });
 };

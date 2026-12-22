@@ -153,6 +153,11 @@ unmounts.
   (`runActionShown`), voice as the reason of the step. A failure never stays on a
   claimed run: it is thrown back to the caller, so the menu says it in its toast where
   the action started, whether or not another surface of the key is drawn.
+- The Rebase and Push of a Next card claim the same key of their mount before they start
+  (`claimMountRun`), so a Push in the branch menu while a rebase from Next prepares, and
+  a Rebase from Next while a push runs, both say `Another action is running here.`. The
+  rebase words ("Replaying 3 of 7") still come from the history run, and a run that ends
+  at a conflict gives the key back.
 - The wait is drawn where the press happened: the row of the menu reads busy with the
   pending word (`toMenuEntries` takes `busy` from `useObjectRun`, and an action's own
   `isBusy` fact counts too), the `⋯` trigger (`ObjectOverflowTrigger`, `BranchOverflow`)
