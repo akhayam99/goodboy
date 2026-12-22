@@ -640,7 +640,10 @@ export const makeFakePorts = ({
     },
     readPullRequestEnded: async ({ mountId }) => {
       const known = knownPullRequests.get(mountId);
-      return known != null && !isPullRequestLive({ pullRequest: known });
+      if (known == null || isPullRequestLive({ pullRequest: known })) {
+        return null;
+      }
+      return known.state === 'merged' ? 'merged' : 'closed';
     },
     readBranchFacts: async (params) => {
       factReads.push(params);

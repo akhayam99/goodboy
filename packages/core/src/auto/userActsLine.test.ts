@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { userActsLineOf, type UserAct } from './userActsLine';
+import { USER_ACTS_HEADER, userActsLineOf, type UserAct } from './userActsLine';
 
 const act = (overrides: Partial<UserAct>): UserAct => ({
   kind: 'pr_merged',
@@ -8,25 +8,28 @@ const act = (overrides: Partial<UserAct>): UserAct => ({
   ...overrides,
 });
 
-describe('the line of what the user did by hand', () => {
-  it('writes nothing when the user did nothing', () => {
+describe('the line of what changed since the last turn', () => {
+  it('writes nothing when nothing changed', () => {
     expect(userActsLineOf({ acts: [] })).toBe('');
   });
 
-  it('says a merged pull request finishes the branch and asks for a new task', () => {
+  it('states a merged pull request as a plain fact and never names an author', () => {
     const line = userActsLineOf({ acts: [act({})] });
-    expect(line).toContain('The user merged the pull request #421 of ledger-core.');
+    expect(line.startsWith(USER_ACTS_HEADER)).toBe(true);
+    expect(USER_ACTS_HEADER).toBe('WHAT CHANGED SINCE YOUR LAST TURN');
+    expect(line).toContain('The pull request #421 of ledger-core was merged.');
+    expect(line).not.toContain('The user merged');
     expect(line).toContain('This branch is finished.');
     expect(line).toContain('New work needs a new task');
   });
 
-  it('says a closed pull request finishes the branch too', () => {
+  it('says a closed pull request ended without a merge', () => {
     const line = userActsLineOf({ acts: [act({ kind: 'pr_closed' })] });
-    expect(line).toContain('closed the pull request #421 of ledger-core without merging it');
+    expect(line).toContain('The pull request #421 of ledger-core was closed without a merge.');
     expect(line).toContain('This branch is finished.');
   });
 
-  it('names each other act on its own plain line', () => {
+  it('names each other change on its own plain line', () => {
     const line = userActsLineOf({
       acts: [
         act({ kind: 'rebase_requested', name: 'notify-relay', number: null }),
@@ -34,9 +37,25 @@ describe('the line of what the user did by hand', () => {
         act({ kind: 'branch_switched', name: 'payments-api', number: null }),
       ],
     });
-    expect(line).toContain('The user rebased notify-relay.');
-    expect(line).toContain('The user detached a project from this task.');
-    expect(line).toContain('The user switched the branch of payments-api.');
+    expect(line).toContain('notify-relay was rebased.');
+    expect(line).toContain('A project was detached from this task.');
+    expect(line).toContain('The branch of payments-api was switched.');
+    expect(line).not.toContain('The user');
     expect(line).not.toContain('finished');
+  });
+
+  it('states the fact and the choice, and no refusal, once the user chose to continue', () => {
+    const line = userActsLineOf({ acts: [act({})], isWaived: true });
+    expect(line).toContain('The pull request #421 of ledger-core was merged.');
+    expect(line).toContain(
+      'The pull request is merged, the user chose to continue on this branch, so do the work here and open a new pull request.',
+    );
+    expect(line).not.toContain('This branch is finished');
+    expect(line).not.toContain('New work needs a new task');
+  });
+
+  it('says closed, not merged, in the choice line of a closed pull request', () => {
+    const line = userActsLineOf({ acts: [act({ kind: 'pr_closed' })], isWaived: true });
+    expect(line).toContain('The pull request is closed, the user chose to continue');
   });
 });

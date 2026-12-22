@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { NOTHING_CHANGED } from '../../../../../store/slices/notifications/errorRecovery';
@@ -17,6 +17,7 @@ export type MergedHoldBusy = 'start' | 'continue' | null;
 
 export type MergedHoldActions = Readonly<{
   busy: MergedHoldBusy;
+  canStartNewLead: boolean;
   startNewLead: () => Promise<void>;
   continueHere: () => Promise<void>;
 }>;
@@ -25,35 +26,39 @@ export const useMergedHoldActions = ({ sessionId, view, actions }: Params): Merg
   const loadAutoTrees = useAppStore((state) => state.loadAutoTrees);
   const [busy, setBusy] = useState<MergedHoldBusy>(null);
   const hold = view.mergedHold ?? null;
+  const messages = useMemo(() => hold?.messages ?? [], [hold]);
+  const carried = useMemo(() => messages.filter((message) => !message.hasAttachments), [messages]);
+  const canStartNewLead = carried.length > 0;
 
   const continueHere = useCallback(async (): Promise<void> => {
-    if (hold === null) {
+    const oldest = messages[0];
+    if (oldest === undefined) {
       return;
     }
     setBusy('continue');
     try {
-      await actions.sendNow({ view, rowId: hold.rowId });
+      await actions.sendNow({ view, rowId: oldest.rowId });
       await loadAutoTrees({ sessionId });
     } finally {
       setBusy(null);
     }
-  }, [actions, hold, loadAutoTrees, sessionId, view]);
+  }, [actions, loadAutoTrees, messages, sessionId, view]);
 
   const startNewLead = useCallback(async (): Promise<void> => {
-    if (hold === null) {
+    if (carried.length === 0) {
       return;
     }
     setBusy('start');
     try {
       const started = await startLeadFromNotes({
         sessionId,
-        goal: hold.text,
+        goal: carried.map((message) => message.text).join('\n\n'),
         ports: realLeadStartPorts,
       });
-      const outcome = await actions.withdraw({ view, rowId: hold.rowId });
-      if (outcome !== 'failed') {
-        realLeadStartPorts.openTask({ sessionId: started.sessionId });
+      for (const message of carried) {
+        await actions.withdraw({ view, rowId: message.rowId });
       }
+      realLeadStartPorts.openTask({ sessionId: started.sessionId });
     } catch (error) {
       void useAppStore.getState().reportError({
         title: "Couldn't start a new Lead",
@@ -64,7 +69,7 @@ export const useMergedHoldActions = ({ sessionId, view, actions }: Params): Merg
     } finally {
       setBusy(null);
     }
-  }, [actions, hold, sessionId, view]);
+  }, [actions, carried, sessionId, view]);
 
-  return { busy, startNewLead, continueHere };
+  return { busy, canStartNewLead, startNewLead, continueHere };
 };

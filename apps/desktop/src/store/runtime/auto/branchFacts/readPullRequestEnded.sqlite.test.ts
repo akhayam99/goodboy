@@ -3,7 +3,7 @@ import { upsertMountPullRequestLink } from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type IsoDateTime, type MountId, type MountPullRequestLink } from '@goodboy/types';
 import { readPullRequestEnded } from './readPullRequestEnded';
-import type { SeenState } from './readKnownPullRequest';
+import type { SeenState } from './pullRequestsOfBranch';
 import { LEDGER_MOUNT } from '../testing/fakePorts';
 import { makeRuntimeWorld } from '../testing/runtimeWorld';
 
@@ -55,7 +55,7 @@ const linkOf = ({
 const noState = (): SeenState => ({});
 
 describe('a pull request that ended, on every host', () => {
-  it.each(HOSTS)('reads a merged $provider pull request as ended', async (host) => {
+  it.each(HOSTS)('reads a merged $provider pull request as merged', async (host) => {
     const world = await makeRuntimeWorld();
     const db = world.state.world.db;
     await upsertMountPullRequestLink({
@@ -68,12 +68,12 @@ describe('a pull request that ended, on every host', () => {
       await readPullRequestEnded({
         db,
         getState: noState,
-        params: { sessionId: AUTO_SEED_SESSION, mountId: MOUNT },
+        params: { sessionId: AUTO_SEED_SESSION, mountId: MOUNT, branch: LEDGER_MOUNT.branch },
       }),
-    ).toBe(true);
+    ).toBe('merged');
   });
 
-  it.each(HOSTS)('reads a closed $provider pull request as ended', async (host) => {
+  it.each(HOSTS)('reads a closed $provider pull request as closed', async (host) => {
     const world = await makeRuntimeWorld();
     const db = world.state.world.db;
     await upsertMountPullRequestLink({
@@ -86,9 +86,9 @@ describe('a pull request that ended, on every host', () => {
       await readPullRequestEnded({
         db,
         getState: noState,
-        params: { sessionId: AUTO_SEED_SESSION, mountId: MOUNT },
+        params: { sessionId: AUTO_SEED_SESSION, mountId: MOUNT, branch: LEDGER_MOUNT.branch },
       }),
-    ).toBe(true);
+    ).toBe('closed');
   });
 
   it('is not ended while a later pull request of the branch is open', async () => {
@@ -113,9 +113,9 @@ describe('a pull request that ended, on every host', () => {
       await readPullRequestEnded({
         db,
         getState: noState,
-        params: { sessionId: AUTO_SEED_SESSION, mountId: MOUNT },
+        params: { sessionId: AUTO_SEED_SESSION, mountId: MOUNT, branch: LEDGER_MOUNT.branch },
       }),
-    ).toBe(false);
+    ).toBeNull();
   });
 
   it('is not ended when the branch has no pull request', async () => {
@@ -125,8 +125,43 @@ describe('a pull request that ended, on every host', () => {
       await readPullRequestEnded({
         db: world.state.world.db,
         getState: noState,
-        params: { sessionId: AUTO_SEED_SESSION, mountId: MOUNT },
+        params: { sessionId: AUTO_SEED_SESSION, mountId: MOUNT, branch: LEDGER_MOUNT.branch },
       }),
-    ).toBe(false);
+    ).toBeNull();
+  });
+
+  it('is not ended when the pull request that ended belongs to another branch', async () => {
+    const world = await makeRuntimeWorld();
+    const db = world.state.world.db;
+    const [host] = HOSTS;
+    if (host === undefined) {
+      throw new Error('no host');
+    }
+    await upsertMountPullRequestLink({
+      db,
+      sessionId: AUTO_SEED_SESSION,
+      link: linkOf({ ...host, id: 'link-1', number: 12, state: 'merged' }),
+    });
+    const seen: SeenState = {
+      mountGithub: {
+        [MOUNT]: {
+          pr: {
+            number: 12,
+            url: 'https://github.com/harborline/ledger-core/pull/12',
+            state: 'merged',
+            headBranch: LEDGER_MOUNT.branch,
+            checks: null,
+          },
+        },
+      },
+    };
+
+    expect(
+      await readPullRequestEnded({
+        db,
+        getState: () => seen,
+        params: { sessionId: AUTO_SEED_SESSION, mountId: MOUNT, branch: 'ak/ledger-audit' },
+      }),
+    ).toBeNull();
   });
 });

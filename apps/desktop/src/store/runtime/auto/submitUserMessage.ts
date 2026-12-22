@@ -2,7 +2,6 @@ import {
   EMPTY_USER_FACTS,
   isResultsPayload,
   isUsableMount,
-  isUserPayload,
   storedResultOf,
   waitingPlanOf,
   type UserFacts,
@@ -17,7 +16,9 @@ import {
   type AutoTree,
 } from '@goodboy/db';
 import { brandId, type AutoOutboxId, type MessageAttachment } from '@goodboy/types';
-import { finishedMountIdsOf } from './branchFacts/finishedMountIdsOf';
+import { finishedMountsOf } from './branchFacts/finishedMountsOf';
+import { isMergedWaivedOf } from './branchFacts/isMergedWaivedOf';
+import type { PullRequestEnd } from './branchFacts/pullRequestEnd';
 import { liftRunHoldStatement } from '../runGuide/liftRunHoldStatement';
 import { isArtifactReferenced } from './ambiguity/isArtifactReferenced';
 import { readAutoLevel } from './level/readAutoLevel';
@@ -53,31 +54,28 @@ type HeldParams = {
   readonly origin: UserOrigin | undefined;
 };
 
-const isMessageHeldOf = async ({ ctx, tree, origin }: HeldParams): Promise<boolean> => {
+const endHeldOf = async ({ ctx, tree, origin }: HeldParams): Promise<PullRequestEnd | null> => {
   if (origin !== undefined && origin !== 'operator') {
-    return false;
+    return null;
   }
   const mounts = (await ctx.ports.loadMounts({ sessionId: tree.sessionId })).filter((mount) =>
     isUsableMount({ mount }),
   );
   if (mounts.length === 0) {
-    return false;
+    return null;
   }
-  const finished = await finishedMountIdsOf({
+  const finished = await finishedMountsOf({
     ports: ctx.ports,
     sessionId: tree.sessionId,
     mounts,
   });
   if (finished.length < mounts.length) {
-    return false;
+    return null;
   }
-  const rows = await listAutoOutbox({ db: ctx.db, treeId: tree.id, kinds: ['user'] });
-  return !rows.some(
-    (row) =>
-      row.generation === tree.generation &&
-      isUserPayload(row.payload) &&
-      row.payload.isMergedWaived === true,
-  );
+  if (await isMergedWaivedOf({ db: ctx.db, tree })) {
+    return null;
+  }
+  return finished.some((entry) => entry.end === 'merged') ? 'merged' : 'closed';
 };
 
 const MAX_ATTEMPTS = 3;
@@ -157,7 +155,8 @@ export const submitUserMessage = async ({
       }
     }
     const rowId = ctx.ports.newId();
-    const isHeld = await isMessageHeldOf({ ctx, tree, origin });
+    const endedAs = await endHeldOf({ ctx, tree, origin });
+    const isHeld = endedAs !== null;
     const outcome = await ctx.db.transaction({
       statements: [
         {
@@ -181,6 +180,7 @@ export const submitUserMessage = async ({
               ...(permissionOnceAllows.length > 0 && { permissionOnceAllows }),
               ...(origin !== undefined && { origin }),
               ...(userText !== undefined && { userText }),
+              ...(endedAs !== null && { endedAs }),
             },
             nowMs: ctx.now(),
             ...(isHeld && { droppedReason: AUTO_BRANCH_MERGED_REASON }),

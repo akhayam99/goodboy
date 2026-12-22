@@ -165,7 +165,7 @@ export const LEAD_EVAL_MATRIX_ROWS: ReadonlyArray<LeadEvalMatrixRow> = [
   {
     id: 'merged-branch',
     title:
-      'the user merged the pull request of ledger-core: the Lead names a new task and delegates no writer',
+      'the pull request of ledger-core was merged: the Lead names a new task and delegates no writer',
     run: leadEvalMergedBranchProbe,
   },
 ];

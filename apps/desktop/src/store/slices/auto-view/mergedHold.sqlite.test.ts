@@ -34,7 +34,10 @@ describe('the message held for a merged branch', () => {
   it('reads from the saved row, so it is there again after a restart', async () => {
     const { world, rowId } = await heldWorld();
 
-    expect((await viewOf(world)).mergedHold).toEqual({ rowId, text: 'add the csv header' });
+    expect((await viewOf(world)).mergedHold).toEqual({
+      messages: [{ rowId, text: 'add the csv header', hasAttachments: false }],
+      endedAs: 'merged',
+    });
   });
 
   it('is gone once the message went to the Lead', async () => {
@@ -49,5 +52,22 @@ describe('the message held for a merged branch', () => {
     const world = await makeRuntimeWorld({ capUsd: 10 });
 
     expect((await viewOf(world)).mergedHold).toBeNull();
+  });
+
+  it('lists every held message oldest first and carries a closed pull request as closed', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 10 });
+    world.state.ports.setMounts([LEDGER_MOUNT]);
+    world.state.ports.setKnownPullRequest(LEDGER_MOUNT.id, { ...MERGED, state: 'closed' });
+    await world.runtime.say({ treeId: world.treeId, text: 'add the csv header' });
+    world.state.world.clock.advance({ ms: 1000 });
+    await world.runtime.say({ treeId: world.treeId, text: 'and a footer' });
+
+    const hold = (await viewOf(world)).mergedHold;
+
+    expect(hold?.endedAs).toBe('closed');
+    expect(hold?.messages.map((message) => message.text)).toEqual([
+      'add the csv header',
+      'and a footer',
+    ]);
   });
 });

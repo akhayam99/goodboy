@@ -1,8 +1,8 @@
-import { isPullRequestLive, type KnownPullRequest } from '@goodboy/core/auto';
-import { listMountPullRequestLinks, type Database } from '@goodboy/db';
-import { brandId, type MountId } from '@goodboy/types';
+import { isPullRequestLive } from '@goodboy/core/auto';
+import type { Database } from '@goodboy/db';
 import type { ReadKnownPullRequestParams } from '../ports';
-import type { SeenState } from './readKnownPullRequest';
+import type { PullRequestEnd } from './pullRequestEnd';
+import { pullRequestsOfBranch, type SeenState } from './pullRequestsOfBranch';
 
 type Params = Readonly<{
   db: Database;
@@ -10,26 +10,14 @@ type Params = Readonly<{
   params: ReadKnownPullRequestParams;
 }>;
 
-export const readPullRequestEnded = async ({ db, getState, params }: Params): Promise<boolean> => {
-  const mountId = brandId<MountId>({ value: params.mountId });
-  const seen = getState().mountGithub?.[mountId]?.pr ?? null;
-  if (seen !== null) {
-    const pullRequest: KnownPullRequest = {
-      number: seen.number,
-      url: seen.url,
-      state: seen.state,
-      checks: seen.checks,
-    };
-    return !isPullRequestLive({ pullRequest });
+export const readPullRequestEnded = async ({
+  db,
+  getState,
+  params,
+}: Params): Promise<PullRequestEnd | null> => {
+  const known = await pullRequestsOfBranch({ db, getState, params });
+  if (known.length === 0 || known.some((pullRequest) => isPullRequestLive({ pullRequest }))) {
+    return null;
   }
-  const links = await listMountPullRequestLinks({ db, sessionId: params.sessionId, mountId });
-  const last = links.at(-1);
-  if (last === undefined) {
-    return false;
-  }
-  return !links.some((link) =>
-    isPullRequestLive({
-      pullRequest: { number: link.prNumber, url: link.url, state: link.state, checks: null },
-    }),
-  );
+  return known.some((pullRequest) => pullRequest.state === 'merged') ? 'merged' : 'closed';
 };

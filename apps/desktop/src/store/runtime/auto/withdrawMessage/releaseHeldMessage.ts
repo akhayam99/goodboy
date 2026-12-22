@@ -33,9 +33,9 @@ export const releaseHeldMessage = async ({
         sql: `UPDATE auto_outbox
           SET state = 'pending', dropped_reason = NULL,
               payload_json = json_set(payload_json, '$.isMergedWaived', json('true'))
-          WHERE id = ? AND tree_id = ? AND kind = 'user' AND claimed_by IS NULL
+          WHERE tree_id = ? AND generation = ? AND kind = 'user' AND claimed_by IS NULL
             AND state = 'dropped' AND dropped_reason = ?`,
-        params: [outboxId, treeId, AUTO_BRANCH_MERGED_REASON],
+        params: [treeId, row.generation, AUTO_BRANCH_MERGED_REASON],
         abortWhen: 'noChanges',
         abortCode: ABORT_RELEASE,
       },

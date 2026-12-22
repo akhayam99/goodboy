@@ -52,6 +52,7 @@ export type UserPayload = Readonly<{
   origin?: UserOrigin;
   userText?: string;
   isMergedWaived?: boolean;
+  endedAs?: 'merged' | 'closed';
 }>;
 
 export type MountNote = Readonly<{

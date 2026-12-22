@@ -134,4 +134,22 @@ describe('a message to a Lead whose branch is merged', () => {
     });
     expect(world.state.ports.autoTurns).toHaveLength(0);
   });
+
+  it('releases every held message of the generation on Continue here, oldest first', async () => {
+    const world = await worldOf();
+    world.state.ports.setKnownPullRequest(LEDGER_MOUNT.id, MERGED);
+    const first = await say(world, 'also add the csv header');
+    world.state.world.clock.advance({ ms: 1000 });
+    const second = await say(world, 'and a footer');
+    const firstId = first.kind === 'queued' ? first.rowId : '';
+    const secondId = second.kind === 'queued' ? second.rowId : '';
+
+    await world.runtime.sendNow({ treeId: world.treeId, rowId: firstId });
+    await world.runtime.settled();
+
+    expect(await rowOf(world, secondId)).toMatchObject({ droppedReason: null });
+    expect(world.state.ports.autoTurns).toHaveLength(1);
+    const text = world.state.ports.autoTurns[0]?.text ?? '';
+    expect(text.indexOf('and a footer')).toBeGreaterThan(text.indexOf('also add the csv header'));
+  });
 });

@@ -71,9 +71,15 @@ export type AutoDeliveredResult = Readonly<{
   artifacts: ReadonlyArray<AutoDeliveredArtifact>;
 }>;
 
-export type AutoMergedHold = Readonly<{
+export type AutoMergedHoldMessage = Readonly<{
   rowId: string;
   text: string;
+  hasAttachments: boolean;
+}>;
+
+export type AutoMergedHold = Readonly<{
+  messages: ReadonlyArray<AutoMergedHoldMessage>;
+  endedAs: 'merged' | 'closed';
 }>;
 
 export type AutoHold = Readonly<{

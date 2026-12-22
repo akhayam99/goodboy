@@ -6,7 +6,8 @@ import {
 import { userActsLineOf } from '@goodboy/core/auto/user-acts';
 import type { AutoOutboxRow, AutoTree } from '@goodboy/db';
 import { buildDeliveryMessage } from '../buildDeliveryMessage';
-import { finishedMountIdsOf } from './finishedMountIdsOf';
+import { finishedMountsOf } from './finishedMountsOf';
+import { isMergedWaivedOf } from './isMergedWaivedOf';
 import { userActsOf } from './userActsOf';
 import type { AgentVerbContext } from '../verbContext';
 
@@ -31,17 +32,18 @@ export const deliveryPartsOf = async ({
         const pullRequest = await ctx.ports.readKnownPullRequest({
           sessionId: tree.sessionId,
           mountId: mount.id,
+          branch: mount.branch,
         });
         return pullRequest === null
           ? []
           : [{ mountId: mount.id, mountName: mount.mountName, pullRequest }];
       }),
   );
-  const finishedIds = await finishedMountIdsOf({
-    ports: ctx.ports,
-    sessionId: tree.sessionId,
-    mounts,
-  });
+  const isWaived = await isMergedWaivedOf({ db: ctx.db, tree });
+  const finished = isWaived
+    ? []
+    : await finishedMountsOf({ ports: ctx.ports, sessionId: tree.sessionId, mounts });
+  const finishedIds = finished.map((entry) => entry.mountId);
   const acts = await userActsOf({ db: ctx.db, tree, mounts, untilMs: nowMs });
   const divergedLine = (await ctx.ports.readDivergedLine?.({ mounts })) ?? '';
   return buildDeliveryMessage({
@@ -52,7 +54,7 @@ export const deliveryPartsOf = async ({
     divergedLine,
     pullRequests: known.flat(),
     finishedIds,
-    userActsLine: userActsLineOf({ acts }),
+    userActsLine: userActsLineOf({ acts, isWaived }),
     nowMs,
   });
 };

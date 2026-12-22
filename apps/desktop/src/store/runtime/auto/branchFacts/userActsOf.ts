@@ -93,6 +93,9 @@ export const userActsOf = async ({
       return [];
     }
     const payload = payloadOf({ raw: row.payload_json });
+    if (payload['isByLead'] === true) {
+      return [];
+    }
     return [
       {
         kind,

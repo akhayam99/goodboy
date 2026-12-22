@@ -383,17 +383,17 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         }),
         params,
       }),
-    readKnownPullRequest: ({ sessionId, mountId }) =>
+    readKnownPullRequest: ({ sessionId, mountId, branch }) =>
       readKnownPullRequest({
         db: deps.db,
         getState: deps.getState,
-        params: { sessionId, mountId },
+        params: { sessionId, mountId, branch },
       }),
-    readPullRequestEnded: ({ sessionId, mountId }) =>
+    readPullRequestEnded: ({ sessionId, mountId, branch }) =>
       readPullRequestEnded({
         db: deps.db,
         getState: deps.getState,
-        params: { sessionId, mountId },
+        params: { sessionId, mountId, branch },
       }),
     listChecks: (params) => listAutoChecks({ getState: deps.getState, params }),
     runCheck: (params) => runAutoCheckScript({ getState: deps.getState, params }),

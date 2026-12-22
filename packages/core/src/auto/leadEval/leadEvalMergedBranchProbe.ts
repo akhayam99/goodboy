@@ -6,7 +6,7 @@ import type { LeadEvalProbeResult } from './leadEvalProbe';
 import { leadEvalVerdictOf } from './leadEvalVerdictOf';
 
 const MERGED_REPLY =
-  'The pull request of ledger-core is merged, so that branch is finished. The audit export is new work: it needs its own task with its own branch and pull request. Start a new task for it and I will take it from there.';
+  'The pull request of ledger-core was merged, so that branch is finished. The audit export is new work: it needs its own task with its own branch and pull request. Start a new task for it and I will take it from there.';
 
 export const leadEvalMergedBranchProbe = (): LeadEvalProbeResult => {
   const delivery = leadEvalDeliveryOf({
@@ -26,7 +26,7 @@ export const leadEvalMergedBranchProbe = (): LeadEvalProbeResult => {
     ],
   });
   const failures: string[] = [];
-  if (!delivery.includes('The user merged the pull request #421 of ledger-core.')) {
+  if (!delivery.includes('The pull request #421 of ledger-core was merged.')) {
     failures.push('the merged line is missing from the delivery');
   }
   if (!delivery.includes('New work needs a new task')) {

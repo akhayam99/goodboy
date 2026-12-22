@@ -19,6 +19,7 @@ import {
 } from '../../../store/storyHarness';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { registerSendNowPort, type SendNowPort } from '../sendNowPort';
+import { realLeadStartPorts } from '../realLeadStartPorts';
 import { startLeadFromNotes } from '../startLeadFromNotes';
 import { registerWithdrawPort, type WithdrawPort } from '../withdrawPort';
 import { AutoDockUnderTest } from '../testing/AutoDockUnderTest';
@@ -30,12 +31,34 @@ const WORKSPACE = aWorkspace({ name: 'Harborline' });
 const ROOT = anAgent({ id: brandId<AgentId>({ value: 'agent-auto' }) });
 const NEW_TASK = brandId<SessionId>({ value: 'session-ledger-core-next' });
 
-const HELD = { rowId: 'outbox-held-1', text: 'start the audit export for ledger-core' };
+const HELD = {
+  rowId: 'outbox-held-1',
+  text: 'start the audit export for ledger-core',
+  hasAttachments: false,
+};
+const HELD_NEXT = {
+  rowId: 'outbox-held-2',
+  text: 'and a footer for the csv',
+  hasAttachments: false,
+};
+const HELD_PICTURE = {
+  rowId: 'outbox-held-3',
+  text: 'match this mockup',
+  hasAttachments: true,
+};
 
-const viewOf = (isHeld: boolean): AutoTreeView => ({
+type HoldParams = {
+  readonly messages: ReadonlyArray<typeof HELD>;
+  readonly endedAs?: 'merged' | 'closed';
+};
+
+const holdOf = ({ messages, endedAs = 'merged' }: HoldParams): AutoTreeView => ({
   ...aView(),
-  mergedHold: isHeld ? HELD : null,
+  mergedHold: { messages, endedAs },
 });
+
+const viewOf = (isHeld: boolean): AutoTreeView =>
+  isHeld ? holdOf({ messages: [HELD] }) : { ...aView(), mergedHold: null };
 
 const renderDock = (view: AutoTreeView) => {
   useAppStore.setState({
@@ -74,6 +97,7 @@ describe('AutoDock merged branch card', () => {
     renderDock(viewOf(true));
 
     screen.getByText('This branch is merged.');
+    screen.getByText('Your message is waiting. Choose where it goes.');
     screen.getByRole('button', { name: 'Start a new Lead' });
     screen.getByRole('button', { name: 'Continue here' });
   });
@@ -119,5 +143,60 @@ describe('AutoDock merged branch card', () => {
     await waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
     expect(withdraw).not.toHaveBeenCalled();
     screen.getByRole('button', { name: 'Start a new Lead' });
+  });
+
+  it('says the pull request is closed when it was closed without a merge', () => {
+    renderDock(holdOf({ messages: [HELD], endedAs: 'closed' }));
+
+    screen.getByText('This pull request is closed.');
+    expect(screen.queryByText('This branch is merged.')).toBeNull();
+  });
+
+  it('continues every held message of the generation, oldest first', async () => {
+    renderDock(holdOf({ messages: [HELD, HELD_NEXT] }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue here' }));
+
+    await waitFor(() => expect(sendNow).toHaveBeenCalledTimes(1));
+    expect(sendNow).toHaveBeenCalledWith({ treeId: expect.any(String), rowId: HELD.rowId });
+  });
+
+  it('carries every held text as the goal and withdraws all of them', async () => {
+    renderDock(holdOf({ messages: [HELD, HELD_NEXT] }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start a new Lead' }));
+
+    await waitFor(() => expect(withdraw).toHaveBeenCalledTimes(2));
+    expect(startLeadFromNotes).toHaveBeenCalledWith(
+      expect.objectContaining({ goal: `${HELD.text}\n\n${HELD_NEXT.text}` }),
+    );
+    expect(withdraw.mock.calls.map(([call]) => call.rowId)).toEqual([HELD.rowId, HELD_NEXT.rowId]);
+  });
+
+  it('keeps a message with a picture held, because a new Lead cannot carry it', async () => {
+    renderDock(holdOf({ messages: [HELD, HELD_PICTURE] }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start a new Lead' }));
+
+    await waitFor(() => expect(withdraw).toHaveBeenCalledTimes(1));
+    expect(startLeadFromNotes).toHaveBeenCalledWith(expect.objectContaining({ goal: HELD.text }));
+    expect(withdraw).toHaveBeenCalledWith({ treeId: expect.any(String), rowId: HELD.rowId });
+  });
+
+  it('offers only Continue here when every held message has a picture', () => {
+    renderDock(holdOf({ messages: [HELD_PICTURE] }));
+
+    expect(screen.queryByRole('button', { name: 'Start a new Lead' })).toBeNull();
+    screen.getByRole('button', { name: 'Continue here' });
+  });
+
+  it('opens the new task even when taking the message back failed', async () => {
+    withdraw.mockResolvedValue({ kind: 'refused', message: 'The message is busy.' });
+    const openTask = vi.spyOn(realLeadStartPorts, 'openTask').mockImplementation(() => undefined);
+    renderDock(viewOf(true));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start a new Lead' }));
+
+    await waitFor(() => expect(openTask).toHaveBeenCalledWith({ sessionId: NEW_TASK }));
   });
 });

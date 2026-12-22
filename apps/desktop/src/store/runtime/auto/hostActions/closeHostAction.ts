@@ -19,7 +19,7 @@ export const closeHostAction = async ({
   label,
 }: Params): Promise<HostActionOutcome> => {
   try {
-    await closePr(sessionId, prNumber, { mountId });
+    await closePr(sessionId, prNumber, { mountId, isByLead: true });
   } catch (error) {
     return { kind: 'failed', line: `Could not ${label}: ${formatError(error)}` };
   }
