@@ -85,7 +85,8 @@ At the settle `planPublish` writes `result_json.verified.publish`
 | any other commit                                     | lease push on the sha read, with a backup        | `force`       |
 
 It is the same on GitHub, GitLab and Bitbucket: one `git push` for all three. A
-lease push of a branch the run adopted always asks.
+lease push of a branch the run adopted asks, unless you answered an earlier one of
+the same branch in the same session with the box below.
 
 The start read of origin names the branch the push will target
 (`delegation.target.branch`), and a plan whose read was for another branch holds,
@@ -185,8 +186,8 @@ The row stays for the life of the push.
 - Then one line per branch (`publishLineOf`, the words of the `DelegationResult`
   chip): pushed with **Undo force push**, "Not pushed", or a danger notice with
   **Retry push**. The notice reads one sentence per class of failure
-  (`pushFailureReasonOf`: hook, agent not finished, red checks, origin changed,
-  origin unreadable, access, network, or "The push didn't go through" for the
+  (`pushFailureReasonOf`: the project's hook, the remote's own rules, agent not
+  finished, red checks, origin changed, origin unreadable, access, network, or "The push didn't go through" for the
   rest) and keeps the raw output of git behind its detail. A message the app wrote
   itself has no detail.
 - A failed row raises no toast, nor does a refused answer whose record no longer
@@ -242,18 +243,57 @@ not pushed.
 
 ### The branch while the Lead pushes
 
-`isLeadPushingOf` (`apps/desktop/src/store/slices/auto-view/isLeadPushingOf.ts`) reads only the
-trees in the store, which every window reads from the database. A mount is the
-Lead's while a delegation that targets it is starting, running or paused with a
-`publish` in its request, or is settled with a record that is `pushing` or
-`awaiting_confirm`, in a tree that is not `stopping` or `stopped`. It lets go
-when the record settles or the tree stops. Then:
+`leadPushMomentOf` (`apps/desktop/src/store/slices/auto-view/leadPushMomentOf.ts`) reads only the
+trees in the store, which every window reads from the database. It returns the
+moment of a mount, in a tree that is not `stopping` or `stopped`, and the latest
+moment wins:
+
+- `working`: a delegation that targets the mount is starting, running or paused
+  with a `publish` in its request;
+- `waiting`: a settled record is `awaiting_confirm`;
+- `pushing`: a settled record is `pushing`.
+
+It lets go (null) when the record settles or the tree stops. `isLeadPushingOf`
+is that moment `!== null`. Then:
 
 - the mount facts carry `isLeadPushing`, and `mount.push`, `diff.push` (the one
   `pushAction`, Force push included), `mount.rebase` and `diff.rebase` are not
   offered;
-- `LeadPushingNotice` on the Branch page reads "The Lead is pushing this branch";
+- `LeadPushingNotice` on the Branch page reads "The Lead pushes this branch when
+  its agent finishes" (working), "The Lead waits for you to confirm this push"
+  (waiting) or "The Lead is pushing this branch" (pushing). The waiting notice
+  carries **Review the push**, which opens the ask the way the needs-you row does
+  (`openAttentionTarget`, reason `auto-needs-you`). It holds no confirm control, so
+  the answer stays on the row of the chat;
 - the push suggestion of the session is not made for that mount.
+
+### Remembering a force push answer
+
+A force push ask on an adopted branch has a second button, "Force push, also the
+next force pushes of <branch> in this session". It shows for one branch whose ask
+has no fact (no differing files, no commits on origin the run never saw).
+`confirm` then carries `isRemembered` through the port and the bridge.
+`publishAct` keeps the answer after the confirm is accepted, in `workspace_values`
+under `push.forceAllowed`, a JSON list of `{ sessionId, projectId, branch,
+allowedAt }` (`packages/db/src/queries/force-allowed.ts`, no migration).
+
+- `planPublish` is the one reader (`isForceRemembered`, from
+  `readIsForceRemembered`): a remembered force push of that session, project and
+  branch is not asked, whatever the level says. A fact ask (files changed since
+  the start, commits on origin the run never saw) and the floor of the Rust guard
+  ask or refuse as before.
+- Never kept for the base branch of the mount or for `main`, `master` or `trunk`.
+  The answer says "This branch always asks, so nothing was kept".
+- One entry per session, project and branch, newest last, 200 at most: the
+  oldest goes out. Writes compare the old value, so two windows cannot overwrite
+  each other.
+- Archiving or deleting a session removes its entries (`archiveSession`,
+  `purgeSessionForDelete`); unarchiving does not bring them back.
+- A write that fails shows "Couldn't remember this answer" with the cause, and the
+  force push goes ahead this time only.
+- There is no undo for the answer: it ends with the session. **Undo force push**
+  still restores the branch. A second window reads the same value, so its next
+  force push of that branch in that session goes without asking too.
 
 ### publishAct and Undo force push
 

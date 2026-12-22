@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AutoPhase } from '@goodboy/db';
 import { aDelegation, aView } from '../../../features/auto/testing/autoViewFixtures';
 import { isLeadPushingOf } from './isLeadPushingOf';
+import { leadPushMomentOf } from './leadPushMomentOf';
 
 const MOUNT_ID = 'mount-ledger-core';
 
@@ -48,6 +49,43 @@ const recordOf = (state: string) => ({
   reviewerReportId: null,
   differingFiles: null,
   unseenCommits: null,
+});
+
+describe('leadPushMomentOf', () => {
+  it('says working while a writer with a publish runs, starts or pauses', () => {
+    const views = [viewOf({ state: 'running', request: { publish: { mode: 'push' } } })];
+
+    expect(leadPushMomentOf({ views, mountId: MOUNT_ID })).toBe('working');
+  });
+
+  it('says waiting while the publish asks for a confirm', () => {
+    const views = [viewOf({ state: 'settled', publish: recordOf('awaiting_confirm') })];
+
+    expect(leadPushMomentOf({ views, mountId: MOUNT_ID })).toBe('waiting');
+  });
+
+  it('says pushing while the push runs', () => {
+    const views = [viewOf({ state: 'settled', publish: recordOf('pushing') })];
+
+    expect(leadPushMomentOf({ views, mountId: MOUNT_ID })).toBe('pushing');
+  });
+
+  it('says nothing for a writer without a publish or a settled publish', () => {
+    const idle = [viewOf({ state: 'running' })];
+    const done = [viewOf({ state: 'settled', publish: recordOf('pushed') })];
+
+    expect(leadPushMomentOf({ views: idle, mountId: MOUNT_ID })).toBeNull();
+    expect(leadPushMomentOf({ views: done, mountId: MOUNT_ID })).toBeNull();
+  });
+
+  it('names the latest moment when several delegations hold the mount', () => {
+    const views = [
+      viewOf({ state: 'running', request: { publish: { mode: 'push' } } }),
+      viewOf({ state: 'settled', publish: recordOf('awaiting_confirm') }),
+    ];
+
+    expect(leadPushMomentOf({ views, mountId: MOUNT_ID })).toBe('waiting');
+  });
 });
 
 describe('isLeadPushingOf', () => {

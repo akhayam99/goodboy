@@ -7,6 +7,7 @@ import {
 import { remoteOf } from '../attemptBaseline';
 import { delegationRoleOf } from '../attemptEnvelope';
 import { readChangeRules } from '../launchGuard/readChangeRules';
+import { readIsForceRemembered } from '../level/readIsForceRemembered';
 import { readIsOwnBranch } from '../level/readIsOwnBranch';
 import { readPublishPermissions } from '../level/readPublishPermissions';
 import { planPublish } from '../planPublish';
@@ -57,6 +58,12 @@ export const publishRecordOf = async ({
     push,
     forcePush,
     isOwnBranch: await readIsOwnBranch({
+      db: ctx.db,
+      sessionId: params.tree.sessionId,
+      mountId,
+      branch: branchName,
+    }),
+    isForceRemembered: await readIsForceRemembered({
       db: ctx.db,
       sessionId: params.tree.sessionId,
       mountId,

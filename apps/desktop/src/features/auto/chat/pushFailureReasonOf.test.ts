@@ -8,6 +8,37 @@ const HOOK_LINES = [
   "error: failed to push some refs to 'github.com:harborline/ledger-core.git'",
 ].join('\n');
 
+const RULES_REASON = "The remote's rules refused this push. Check the branch rules there.";
+
+const REMOTE_TEXTS = {
+  githubProtected: [
+    'remote: error: GH006: Protected branch update failed for refs/heads/main.',
+    ' ! [remote rejected] main -> main (protected branch hook declined)',
+    "error: failed to push some refs to 'github.com:harborline/ledger-core.git'",
+  ].join('\n'),
+  githubPreReceive: [
+    '! [remote rejected] hl/ledger-export -> hl/ledger-export (pre-receive hook declined)',
+    "error: failed to push some refs to 'github.com:harborline/ledger-core.git'",
+  ].join('\n'),
+  gitlab: [
+    'remote: GitLab: You are not allowed to force push code to a protected branch on this project.',
+    'To gitlab.com:northwind/payments-api.git',
+    ' ! [remote rejected] main -> main (pre-receive hook declined)',
+    "error: failed to push some refs to 'gitlab.com:northwind/payments-api.git'",
+  ].join('\n'),
+  bitbucket: [
+    "remote: Branch 'main' is configured to disallow rewriting history.",
+    ' ! [remote rejected] main -> main (pre-receive hook declined)',
+    "error: failed to push some refs to 'bitbucket.org:acme/notify-relay.git'",
+  ].join('\n'),
+};
+
+describe('pushFailureReasonOf remote rules', () => {
+  it.each(Object.entries(REMOTE_TEXTS))('blames the remote rules for %s', (_name, text) => {
+    expect(pushFailureReasonOf({ text })).toEqual({ reason: RULES_REASON, detail: text });
+  });
+});
+
 describe('pushFailureReasonOf', () => {
   it('words a failed hook as one sentence and keeps the hook lines as detail', () => {
     expect(pushFailureReasonOf({ text: `${HOOK_FAILED_TITLE}\n${HOOK_LINES}` })).toEqual({

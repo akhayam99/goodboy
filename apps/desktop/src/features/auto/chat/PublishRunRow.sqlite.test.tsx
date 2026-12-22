@@ -48,10 +48,11 @@ let world: RuntimeWorld;
 let stopFollowing: () => void = () => undefined;
 const reportError = vi.fn(async () => undefined);
 
-const realPort: PublishPort = ({ act, delegationIds }) =>
+const realPort: PublishPort = ({ act, delegationIds, isRemembered }) =>
   world.runtime.publish({
     act,
     delegationIds: delegationIds.map((value) => brandId<AutoDelegationId>({ value })),
+    ...(isRemembered === undefined ? {} : { isRemembered }),
   });
 
 beforeAll(async () => {
@@ -139,6 +140,22 @@ const delegationIdsOf = (): ReadonlyArray<AutoDelegationId> =>
   viewNow().delegations.map((delegation) => delegation.id);
 
 describe('the force push row, read back through the store', () => {
+  it('says the scope of the remembered answer and shows why a branch that always asks keeps none', async () => {
+    renderFromStore();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Force push, also the next force pushes of ak/ledger-export in this session',
+      }),
+    );
+
+    await findInRow({ text: PUSHED_LINE });
+    await waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Couldn't remember this answer" }),
+    );
+  });
+
   it('shows Pushing at once, then the pushed line in place of the ask', async () => {
     const gate = makeGate();
     registerPublishPort({

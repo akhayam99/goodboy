@@ -23,8 +23,14 @@ type Reason = {
 
 const REASONS: ReadonlyArray<Reason> = [
   {
-    pattern: /^The project's pre-push hook failed|hook|ERROR run failed/i,
+    pattern: /^The project's pre-push hook failed|ERROR run failed/i,
     reason: "The project's pre-push hook failed. Fix what it reports, then push again.",
+    hasDetail: true,
+  },
+  {
+    pattern:
+      /remote rejected|GH006|GH013|protected branch|not allowed to (force )?push|disallow rewriting history|branch (restriction|permission)/i,
+    reason: "The remote's rules refused this push. Check the branch rules there.",
     hasDetail: true,
   },
   {

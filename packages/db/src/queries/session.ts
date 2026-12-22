@@ -1,4 +1,5 @@
 import { CLAUDE_PERMISSION_MODES, FAIL_CLOSED_PERMISSION_MODE, PROVIDER_IDS } from '@goodboy/types';
+import { forgetForceAllowedOfSession } from './force-allowed';
 import type {
   ClaudePermissionMode,
   IsoDateTime,
@@ -492,6 +493,7 @@ export const purgeSessionForDelete = async ({
   readonly id: SessionId;
 }): Promise<void> => {
   const now = Date.now();
+  await forgetForceAllowedOfSession({ db, sessionId: id });
   await db.transaction({
     statements: [
       { sql: 'DELETE FROM messages WHERE session_id = ?', params: [id] },
@@ -518,6 +520,7 @@ export const purgeSessionForDelete = async ({
 };
 
 export const archiveSession = async (db: Database, id: SessionId): Promise<void> => {
+  await forgetForceAllowedOfSession({ db, sessionId: id });
   await db.execute('UPDATE sessions SET archived_at = ? WHERE id = ?', [Date.now(), id]);
 };
 
