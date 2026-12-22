@@ -112,17 +112,22 @@ export const workBranchesOf = ({
   touchedMountIds = NO_TOUCHED_MOUNT_IDS,
 }: Params): ReadonlyArray<WorkBranch> => {
   const head = agents.find((agent) => agent.id === agentIds[0]);
-  if (head !== undefined && head.branch !== undefined && head.projectId !== undefined) {
+  const found = new Map<string, WorkBranch>();
+  const isHeadRecorded =
+    head !== undefined && head.branch !== undefined && head.projectId !== undefined;
+  if (head !== undefined && isHeadRecorded) {
     const own = recordedBranchOf({ agent: head, mounts, projects, isDetachedIncluded });
-    return own === null ? [] : [own];
+    if (own !== null) {
+      found.set(own.mountId, own);
+    }
   }
   const members = new Set<string>(agentIds);
-  const found = new Map<string, WorkBranch>();
   for (const agent of agents) {
     if (!members.has(agent.id)) {
       continue;
     }
-    const stepMountId = stepMountIdOf({ agent, agents });
+    const stepMountId =
+      isHeadRecorded && agent.id === head?.id ? null : stepMountIdOf({ agent, agents });
     const mountIds = [
       ...(stepMountId === null ? [] : [stepMountId]),
       ...(touchedMountIds.get(agent.id) ?? []),

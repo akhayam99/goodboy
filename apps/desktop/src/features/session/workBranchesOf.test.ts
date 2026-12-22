@@ -191,7 +191,7 @@ describe('workBranchesOf', () => {
     expect(branches.map((branch) => branch.mountId)).toEqual([RETRY.id]);
   });
 
-  it('gives a run one branch: the one its head recorded', () => {
+  it('gives a run the branch its head recorded first, then the others its agents worked on', () => {
     const lead = anAgent({
       sessionId: SESSION,
       mountId: DUP.id,
@@ -206,7 +206,10 @@ describe('workBranchesOf', () => {
       projects: PROJECTS,
     });
 
-    expect(branches.map((branch) => branch.branch)).toEqual(['fix/duplicate-credit']);
+    expect(branches.map((branch) => branch.branch)).toEqual([
+      'fix/duplicate-credit',
+      'feat/retry-budget',
+    ]);
   });
 
   it('files nothing for an agent without a mount when the only mount has no branch', () => {

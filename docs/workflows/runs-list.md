@@ -46,20 +46,24 @@ A run has one branch, written when it starts. `agents.branch` and
 never overwrites them). `startRoutedRun` takes the mount the Branch chip
 names (`startRunMountIdOf`), `spawnAgent` falls back to the only writable mount
 of the session, `createSession` names the project's mount, and a Lead's tree
-takes `primaryMountId` from the Lead's own mount (`primaryMountIdOf`).
+takes `primaryMountId` from the Lead's own mount (`primaryMountIdOf`), a
+routing default only.
 `prepareTurn` aims every agent at its own mount, not the active one.
 
-`workBranchesOf` (`features/session`) reads the head agent of a row: the
-branch it recorded, found again through its project and branch name on the
-session's mounts, so a mount that switched branch or left the session does not
-move the run. Only the head counts, so a Lead whose child works on another
-branch still sits on one. A row whose head recorded no branch falls back to
-its agents' mounts (`Agent.mountId`), the mount a step inherits from the step
-before (`inheritedMountIdOf`, shared with `selectRunStepMountId`) and the Auto
-tree (`placedAgentsOf`: the Lead takes the tree's `primaryMountId`, a child its
-delegation target; the Overview board reads it too). Rows from before m249 that
-named no mount stay under **No branch**: nothing guesses a branch from the only
-mount. A read only agent counts.
+`workBranchesOf` (`features/session`) lists every branch a row's agents worked
+on. The head agent's recorded branch comes first, found again through its
+project and branch name on the session's mounts, so a mount that switched
+branch or left the session does not move the run. The other agents follow in
+the order they first used a branch: their mounts (`Agent.mountId`), the mount
+a step inherits from the step before (`inheritedMountIdOf`, shared with
+`selectRunStepMountId`), the worktrees their turns touched, and for a child with
+no mount its delegation target in any generation (`placedAgentsOf`, which the
+Overview board reads too). A Lead that started from one branch chip and has a
+child on another shows both. `primaryMountId` is a routing default for new
+children: no display reads it, so a Lead with no folder of its own shows only
+the branches its children used. Rows from before m249 that named no mount stay
+under **No branch**: nothing guesses a branch from the only mount. A read only
+agent counts.
 
 A detached mount, a removed worktree or a branch the mount left moves the
 branch to `SessionRun.goneBranches` (its mount id is `gone:<project>:<branch>`

@@ -400,6 +400,12 @@ describe('sessionRunsOf auto dot', () => {
   });
 });
 
+type ChildOnParams = {
+  readonly mountId: string;
+  readonly key?: string;
+  readonly generation?: number;
+};
+
 describe('the branches a run works on', () => {
   const API = aMountView({
     key: 'payments-api',
@@ -439,17 +445,112 @@ describe('the branches a run works on', () => {
     expect(runs[0]?.goneBranches.map((branch) => branch.branch)).toEqual(['fix/duplicate-credit']);
   });
 
-  it('reads a Lead from its tree and a child from its delegation when two mounts share a session', () => {
-    const fixer = aDelegation({ key: 'fixer', role: 'implementer', state: 'running' });
+  const childOn = ({ mountId, key = 'fixer', generation = 1 }: ChildOnParams) => ({
+    ...aDelegation({ key, role: 'implementer', state: 'running' }),
+    generation,
+    target: { mountId },
+  });
+
+  const secondChild = (): Agent =>
+    anAgent({
+      id: brandId<AgentId>({ value: 'agent-checker' }),
+      sessionId: NOW_SESSION,
+      parentAgentId: FIXTURE_ROOT,
+      name: 'Checker',
+      status: 'running',
+    });
+
+  const autoOf = (runs: ReturnType<typeof runsOf>) => runs.find((run) => run.kind === 'auto');
+
+  it('shows the branch of a child and no guessed one when the Lead had no folder', () => {
+    const view = aView({ phase: 'waiting', delegations: [childOn({ mountId: LEDGER.id })] });
+    const runs = runsOf({
+      agents: [autoRoot({ status: 'running' }), autoChild()],
+      autoViews: [view],
+      mounts: [API, LEDGER],
+    });
+
+    expect(autoOf(runs)?.branches.map((branch) => branch.branch)).toEqual(['rec/2-backfill']);
+  });
+
+  it('shows the branch of a project attached after the Lead started', () => {
+    const view = aView({ phase: 'waiting', delegations: [childOn({ mountId: LEDGER.id })] });
+    const lateView = { ...view, tree: { ...view.tree, primaryMountId: null } };
+    const runs = runsOf({
+      agents: [autoRoot({ status: 'running' }), autoChild()],
+      autoViews: [lateView],
+      mounts: [LEDGER],
+    });
+
+    expect(autoOf(runs)?.branches.map((branch) => branch.branch)).toEqual(['rec/2-backfill']);
+  });
+
+  it('shows both branches when the Lead recorded one and a child worked on another', () => {
+    const lead = {
+      ...autoRoot({ status: 'running' }),
+      mountId: API.id,
+      branch: 'fix/duplicate-credit',
+      projectId: API.projectId,
+    };
+    const view = aView({ phase: 'waiting', delegations: [childOn({ mountId: LEDGER.id })] });
+    const runs = runsOf({ agents: [lead, autoChild()], autoViews: [view], mounts: [API, LEDGER] });
+
+    expect(autoOf(runs)?.branches.map((branch) => branch.branch)).toEqual([
+      'fix/duplicate-credit',
+      'rec/2-backfill',
+    ]);
+  });
+
+  it('shows two branches in the order the agents first used them', () => {
     const view = aView({
       phase: 'waiting',
-      delegations: [{ ...fixer, target: { mountId: LEDGER.id } }],
+      delegations: [childOn({ mountId: LEDGER.id }), childOn({ mountId: API.id, key: 'checker' })],
     });
-    const agents = [autoRoot({ status: 'running' }), autoChild()];
-    const runs = runsOf({ agents, autoViews: [view], mounts: [API, LEDGER] });
-    const auto = runs.find((run) => run.kind === 'auto');
+    const runs = runsOf({
+      agents: [autoRoot({ status: 'running' }), autoChild(), secondChild()],
+      autoViews: [view],
+      mounts: [API, LEDGER],
+    });
 
-    expect(auto?.branches.map((branch) => branch.branch)).toEqual([
+    expect(autoOf(runs)?.branches.map((branch) => branch.branch)).toEqual([
+      'rec/2-backfill',
+      'fix/duplicate-credit',
+    ]);
+  });
+
+  it('keeps a removed branch on the run next to the one still attached', () => {
+    const lead = {
+      ...autoRoot({ status: 'running' }),
+      mountId: API.id,
+      branch: 'fix/duplicate-credit',
+      projectId: API.projectId,
+    };
+    const view = aView({ phase: 'waiting', delegations: [childOn({ mountId: LEDGER.id })] });
+    const runs = runsOf({
+      agents: [lead, autoChild()],
+      autoViews: [view],
+      mounts: [API, { ...LEDGER, isAttached: false }],
+    });
+
+    expect(autoOf(runs)?.branches.map((branch) => branch.branch)).toEqual(['fix/duplicate-credit']);
+    expect(autoOf(runs)?.goneBranches.map((branch) => branch.branch)).toEqual(['rec/2-backfill']);
+  });
+
+  it('keeps the branch of an earlier generation on the run', () => {
+    const view = aView({
+      phase: 'waiting',
+      delegations: [
+        childOn({ mountId: API.id }),
+        childOn({ mountId: LEDGER.id, key: 'checker', generation: 2 }),
+      ],
+    });
+    const runs = runsOf({
+      agents: [autoRoot({ status: 'running' }), autoChild(), secondChild()],
+      autoViews: [view],
+      mounts: [API, LEDGER],
+    });
+
+    expect(autoOf(runs)?.branches.map((branch) => branch.branch)).toEqual([
       'fix/duplicate-credit',
       'rec/2-backfill',
     ]);
