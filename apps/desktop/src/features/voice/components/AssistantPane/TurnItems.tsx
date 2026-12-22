@@ -12,7 +12,8 @@ import { AskHandoffRow } from './AskHandoffRow';
 import { AssistantAnswer } from './AssistantAnswer';
 import { ChoiceItem } from './ChoiceItem';
 import { EndLine } from './EndLine';
-import { WorkGroup } from './WorkGroup';
+import { ReadWarning } from './ReadWarning';
+import { WorkingLine } from './WorkingLine';
 
 type Props = {
   readonly turn: VoiceTurnEntry;
@@ -22,11 +23,11 @@ type Props = {
 export const TurnItems = ({ turn, ports }: Props) => {
   const items = turnItemsOf({ turn });
   const groups = turnItemGroupsOf({ items });
-  const isChoicePinned = useAppStore(
+  const isChoiceOpen = useAppStore(
     (state) =>
       openChoiceTurnIdOf({ state }) === turn.id && planHereOf({ state })?.status !== 'needs',
   );
-  const pinnedChoice = isChoicePinned ? (openChoiceOf({ items })?.choice ?? null) : null;
+  const openChoice = isChoiceOpen ? (openChoiceOf({ items })?.choice ?? null) : null;
   const handoff = askHandoffOf({ turn });
   const hasGivenUp = useAppStore(
     (state) => state.voiceLoop?.id === turn.id && state.voiceLoop.status === 'failed',
@@ -36,13 +37,20 @@ export const TurnItems = ({ turn, ports }: Props) => {
     turn.status === 'failed' ||
     turn.status === 'cancelled' ||
     turn.status === 'stopped';
+  const reads = items.filter((item) => item.kind === 'read');
+  const lastRead = reads[reads.length - 1];
+  const hasAnswer = items.some((item) => item.kind === 'answer');
+  const isLoneDone = !isStopped && items.filter((item) => item.kind === 'action').length === 1;
+  const isWorking = turn.status === 'running' && !hasAnswer;
   return (
     <>
       {groups.map((group, index) => {
         if (group.kind === 'reads') {
-          return (
-            <WorkGroup key={index} reads={group.reads} isWorking={turn.status === 'running'} />
-          );
+          return group.reads
+            .filter((read) => read.isUntrusted)
+            .map((read, readIndex) => (
+              <ReadWarning key={`${index}-${readIndex}`} label={read.label} />
+            ));
         }
         if (group.kind === 'actions') {
           return (
@@ -56,13 +64,21 @@ export const TurnItems = ({ turn, ports }: Props) => {
         }
         const { item } = group;
         if (item.kind === 'choice') {
-          return item === pinnedChoice ? null : <ChoiceItem key={index} choice={item} />;
+          return (
+            <ChoiceItem
+              key={index}
+              choice={item}
+              turnId={turn.id}
+              isOpen={item === openChoice}
+              ports={ports}
+            />
+          );
         }
         if (item.kind === 'answer') {
           return <AssistantAnswer key={index} answer={item} />;
         }
         if (item.kind === 'end') {
-          return (
+          return isLoneDone ? null : (
             <EndLine
               key={index}
               turnId={turn.id}
@@ -74,6 +90,7 @@ export const TurnItems = ({ turn, ports }: Props) => {
         }
         return null;
       })}
+      {isWorking && lastRead?.kind === 'read' ? <WorkingLine label={lastRead.label} /> : null}
       {handoff === null ? null : <AskHandoffRow handoff={handoff} />}
     </>
   );

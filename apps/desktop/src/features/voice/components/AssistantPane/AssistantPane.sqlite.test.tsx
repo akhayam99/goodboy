@@ -32,10 +32,12 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { NAMES } from '../../../../shared/utils/names';
+import type { VoiceHistoryStepEntry } from '../../../../store/slices/voice/state';
 import { turnEntryOf } from '../../turnEntryOf';
 import { CONFIRM_EXPIRED } from '../../confirmExpired';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import { checkVoiceWatches } from '../../watch/checkVoiceWatches';
+import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { renderRegisteredDrawer } from '../../../../app/components/renderRegisteredDrawer';
 import { AssistantPane } from './index';
 
@@ -80,6 +82,7 @@ type SeedParams = {
   readonly status?: 'running' | 'done' | 'failed' | 'cancelled';
   readonly place?: VoiceTurnPlace;
   readonly workspaceId?: string | null;
+  readonly steps?: ReadonlyArray<VoiceHistoryStepEntry>;
 };
 
 const seedTurn = ({
@@ -89,6 +92,7 @@ const seedTurn = ({
   status = 'done',
   place = { label: '', refs: [] },
   workspaceId = null,
+  steps = [],
 }: SeedParams): void => {
   const entry = turnEntryOf({
     id,
@@ -96,7 +100,7 @@ const seedTurn = ({
     source: 'typed',
     outcome: 'Answered',
     status,
-    steps: [],
+    steps,
     createdAt: new Date().toISOString(),
     languages: ['en'],
     items,
@@ -134,8 +138,8 @@ const typeAndSend = ({ text }: { readonly text: string }): void => {
   fireEvent.keyDown(field(), { key: 'Enter' });
 };
 
-const pinned = (): HTMLElement | null =>
-  document.querySelector<HTMLElement>('[data-voice-card="pinned"]');
+const asked = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>('[data-voice-card="message"]');
 
 describe('the Goodboy pane in the dock', () => {
   it('teaches what works by area, and a click fills the composer and runs nothing', () => {
@@ -159,7 +163,7 @@ describe('the Goodboy pane in the dock', () => {
     expect(store.getState().voiceTurnIds).toEqual([]);
   });
 
-  it('shows a typed phrase as your turn, then its step and the end line', async () => {
+  it('shows a typed phrase as your turn, then its step as one line', async () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     typeAndSend({ text: 'switch to light theme' });
@@ -167,45 +171,59 @@ describe('the Goodboy pane in the dock', () => {
     await waitFor(() => expect(themeOf()).toBe('light'));
     const turn = await screen.findByTestId('ask-turn');
     within(turn).getByText('switch to light theme');
-    within(turn).getByText('Typed');
+    expect(within(turn).queryByText('Typed')).toBeNull();
     await waitFor(() => expect(document.querySelector('[data-voice-step="done"]')).not.toBeNull());
-    expect(document.querySelector('[data-assistant-end]')).not.toBeNull();
+    expect(document.querySelector('[data-assistant-end]')).toBeNull();
     expect(field().value).toBe('');
   });
 
-  it('groups reads under one disclosure and says when a read was outside text', () => {
+  it('shows one quiet line while it works, then drops it and keeps the outside text warning', () => {
+    const reads: ReadonlyArray<VoiceTurnItem> = [
+      {
+        kind: 'read',
+        tool: 'look.pullRequest',
+        label: 'Checks of #318',
+        concluded: 'Checks of #318: 6 passed, none running',
+        isUntrusted: false,
+      },
+      {
+        kind: 'read',
+        tool: 'look.log',
+        label: 'Lint log of #318',
+        concluded: 'Lint log of #318: clean',
+        isUntrusted: true,
+      },
+    ];
+    seedTurn({
+      id: 'turn-working',
+      said: 'is the pull request of payments-api green',
+      status: 'running',
+      items: reads,
+    });
     seedTurn({
       id: 'turn-reads',
-      said: 'is the pull request of payments-api green',
+      said: 'and the lint',
       items: [
-        {
-          kind: 'read',
-          tool: 'look.pullRequest',
-          label: 'Checks of #318',
-          concluded: 'Checks of #318: 6 passed, none running',
-          isUntrusted: false,
-        },
-        {
-          kind: 'read',
-          tool: 'look.log',
-          label: 'Lint log of #318',
-          concluded: 'Lint log of #318: clean',
-          isUntrusted: true,
-        },
+        ...reads,
         { kind: 'answer', markdown: 'Yes, **all 6 checks passed**.', refs: [], asOf: null },
       ],
     });
     render(<AssistantPane onClose={() => undefined} />);
 
-    const toggle = screen.getByRole('button', { name: /Looked at 2 things/ });
+    const lines = document.querySelectorAll('[data-assistant-working]');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.textContent).toBe('Looking at lint log of #318');
+    expect(screen.queryByText(/Looked at/)).toBeNull();
     expect(screen.queryByText(/6 passed, none running/)).toBeNull();
-    fireEvent.click(toggle);
-    screen.getByText('Checks of #318: 6 passed, none running');
-    screen.getByText(/Read outside text: Lint log of #318\. Every change now asks first\./);
     screen.getByText('all 6 checks passed');
+    const warnings = document.querySelectorAll('[data-assistant-warning]');
+    expect(warnings).toHaveLength(2);
+    expect(warnings[0]?.textContent).toBe(
+      'Read outside text: Lint log of #318. Every change now asks first.',
+    );
   });
 
-  it('pins a confirm above the composer and Enter runs the step', async () => {
+  it('asks a confirm in the thread with one filled button, and Enter runs the step', async () => {
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({
       utterance: 'send it',
@@ -214,19 +232,68 @@ describe('the Goodboy pane in the dock', () => {
     });
     render(<AssistantPane onClose={() => undefined} />);
 
-    const block = required({ value: pinned(), name: 'the pinned block' });
-    within(block).getByText('Step 1 waits for your yes');
-    const composer = screen.getByTestId('assistant-composer');
-    expect(block.compareDocumentPosition(composer) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    const block = required({ value: asked(), name: 'the confirm message' });
+    expect(block.closest('[data-testid="ask-thread"]')).not.toBeNull();
+    expect(screen.queryByText('Step 1 waits for your yes')).toBeNull();
+    const sentence = required({
+      value: block.querySelector('p')?.textContent ?? null,
+      name: 'the question',
+    });
+    within(block).getByRole('button', { name: NAMES.cancelVoiceSteps });
+    expect(within(block).getAllByRole('button')).toHaveLength(2);
     expect(kit.log).toEqual([]);
 
     fireEvent.keyDown(window, { key: 'Enter', code: 'Enter' });
 
     await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
-    await waitFor(() => expect(pinned()).toBeNull());
+    await waitFor(() => expect(asked()).toBeNull());
+    expect(document.querySelector('[data-assistant-asked]')?.textContent).toBe(sentence);
   });
 
-  it('keeps a due watch behind the pinned confirm, says so, and runs it after the yes', async () => {
+  it('runs the step from a click on its button and keeps the sentence without buttons', async () => {
+    const kit = voiceTestKit({ store });
+    await store.getState().startPlan({
+      utterance: 'send it',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+    const block = required({ value: asked(), name: 'the confirm message' });
+    const sentence = block.querySelector('p')?.textContent ?? '';
+    const [filled] = within(block).getAllByRole('button');
+
+    fireEvent.click(required({ value: filled ?? null, name: 'the filled button' }));
+
+    await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
+    await waitFor(() => expect(asked()).toBeNull());
+    const kept = required({
+      value: document.querySelector<HTMLElement>('[data-assistant-asked]'),
+      name: 'the kept sentence',
+    });
+    expect(kept.textContent).toBe(sentence);
+    expect(within(kept).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('keeps the sentence after Cancel, with no buttons and nothing run', async () => {
+    const kit = voiceTestKit({ store });
+    await store.getState().startPlan({
+      utterance: 'send it',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+    const sentence = asked()?.querySelector('p')?.textContent ?? '';
+
+    fireEvent.click(screen.getByRole('button', { name: NAMES.cancelVoiceSteps }));
+
+    await waitFor(() => expect(asked()).toBeNull());
+    expect(kit.log).toEqual([]);
+    expect(document.querySelector('[data-assistant-asked]')?.textContent).toBe(sentence);
+    expect(sentence).not.toBe('');
+    expect(screen.queryByRole('button', { name: NAMES.cancelVoiceSteps })).toBeNull();
+  });
+
+  it('keeps a due watch behind the confirm, says so, and runs it after the yes', async () => {
     await storySqlite().execute(
       `INSERT INTO voice_turns (id, workspace_id, origin, source, said, languages, place, status, outcome, is_tainted, steps, items, created_at, updated_at)
        VALUES ('turn-earlier', ?, 'user', 'typed', 'earlier', '[]', '{"label":"","refs":[]}', 'done', 'done', 0, '[]', '[]', 1, 1)`,
@@ -256,7 +323,7 @@ describe('the Goodboy pane in the dock', () => {
     });
     render(<AssistantPane onClose={() => undefined} />);
 
-    within(required({ value: pinned(), name: 'the pinned block' })).getByText('1 more waiting');
+    within(required({ value: asked(), name: 'the message' })).getByText('1 more waiting');
     const held = await checkVoiceWatches({ get: store.getState })({
       ports: kit.ports,
       now: Date.now(),
@@ -266,7 +333,7 @@ describe('the Goodboy pane in the dock', () => {
 
     fireEvent.keyDown(window, { key: 'Enter', code: 'Enter' });
     await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
-    await waitFor(() => expect(pinned()).toBeNull());
+    await waitFor(() => expect(asked()).toBeNull());
 
     const lines = await checkVoiceWatches({ get: store.getState })({
       ports: kit.ports,
@@ -304,7 +371,7 @@ describe('the Goodboy pane in the dock', () => {
     expect(store.getState().voicePlan?.status).toBe('needs');
   });
 
-  it('cancels the pinned confirm with Esc and skips the rest', async () => {
+  it('cancels the confirm with Esc and skips the rest', async () => {
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({
       utterance: 'send then mark',
@@ -320,7 +387,7 @@ describe('the Goodboy pane in the dock', () => {
 
     await waitFor(() => expect(store.getState().voicePlan?.status).toBe('cancelled'));
     expect(kit.log).toEqual([]);
-    await waitFor(() => expect(pinned()).toBeNull());
+    await waitFor(() => expect(asked()).toBeNull());
   });
 
   it('picks an option with the number key, keeps the pick with a check, and runs it', async () => {
@@ -337,7 +404,7 @@ describe('the Goodboy pane in the dock', () => {
       ],
     });
     render(<AssistantPane onClose={() => undefined} />);
-    const block = required({ value: pinned(), name: 'the pinned block' });
+    const block = required({ value: asked(), name: 'the message' });
     within(block).getByRole('option', { name: /switch to light theme/ });
 
     fireEvent.keyDown(window, { key: '2', code: 'Digit2' });
@@ -347,10 +414,10 @@ describe('the Goodboy pane in the dock', () => {
       const picked = store.getState().voiceTurns['turn-choice']?.items[0];
       expect(picked?.kind === 'choice' ? picked.picked : null).toBe(1);
     });
-    await waitFor(() => expect(pinned()).toBeNull());
+    await waitFor(() => expect(asked()).toBeNull());
   });
 
-  it('asks an open question once, above the box, and keeps it in the thread once picked', () => {
+  it('asks an open question once, in the thread, and keeps it in the thread once picked', () => {
     const question = {
       kind: 'choice',
       question: 'Which theme?',
@@ -361,15 +428,15 @@ describe('the Goodboy pane in the dock', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     expect(screen.getAllByText('Which theme?')).toHaveLength(1);
-    within(required({ value: pinned(), name: 'the pinned block' })).getByText('Which theme?');
+    within(required({ value: asked(), name: 'the message' })).getByText('Which theme?');
 
     act(() => seedTurn({ id: 'turn-newer', said: 'altro', items: [{ kind: 'end', text: 'Ok' }] }));
 
-    expect(pinned()).toBeNull();
+    expect(asked()).toBeNull();
     screen.getByText('Which theme?');
   });
 
-  it('pins only the open question of the workspace on screen, and its number key too', () => {
+  it('shows only the open question of the workspace on screen, and its number key too', () => {
     const pickTurnChoice = vi.fn(async () => true);
     const other = brandId<WorkspaceId>({ value: 'workspace-northwind' });
     store.setState({ pickTurnChoice });
@@ -388,13 +455,13 @@ describe('the Goodboy pane in the dock', () => {
     });
     render(<AssistantPane onClose={() => undefined} />);
 
-    expect(pinned()).toBeNull();
+    expect(asked()).toBeNull();
     fireEvent.keyDown(window, { key: '1', code: 'Digit1' });
     expect(pickTurnChoice).not.toHaveBeenCalled();
 
     act(() => store.setState({ currentSessionId: null, currentWorkspaceId: other }));
 
-    within(required({ value: pinned(), name: 'the pinned block' })).getByText(
+    within(required({ value: asked(), name: 'the message' })).getByText(
       'Which session of Northwind?',
     );
     fireEvent.keyDown(window, { key: '1', code: 'Digit1' });
@@ -410,7 +477,7 @@ describe('the Goodboy pane in the dock', () => {
       workspaceId: A.workspaceId,
     });
     render(<AssistantPane onClose={() => undefined} />);
-    expect(pinned()).not.toBeNull();
+    expect(asked()).not.toBeNull();
 
     act(() =>
       store.setState({
@@ -419,7 +486,7 @@ describe('the Goodboy pane in the dock', () => {
       }),
     );
 
-    expect(pinned()).toBeNull();
+    expect(asked()).toBeNull();
     const verdict = await store
       .getState()
       .runControl({ control: { kind: 'confirm', index: null }, said: 'yes', ports: kit.ports });
@@ -461,11 +528,88 @@ describe('the Goodboy pane in the dock', () => {
     expect(looks.sort()).toEqual(['done', 'stopped']);
   });
 
-  it('tags a typed phrase once, whatever languages it holds', () => {
+  it('shows your words with no tag, no time and no copy icon', () => {
     seedTurn({ id: 'turn-typed', said: 'apri', items: [{ kind: 'end', text: 'Opened' }] });
     render(<AssistantPane onClose={() => undefined} />);
 
-    expect(screen.getAllByText('Typed')).toHaveLength(1);
+    const bubble = required({
+      value: document.querySelector<HTMLElement>('[data-assistant-user] [data-chat-message]'),
+      name: 'your bubble',
+    });
+    expect(screen.queryByText('Typed')).toBeNull();
+    expect(screen.queryByText('EN')).toBeNull();
+    expect(bubble.parentElement?.textContent).toBe('apri');
+    expect(screen.queryByRole('button', { name: /copy message/i })).toBeNull();
+  });
+
+  it('offers Copy from the right-click menu of your bubble', async () => {
+    seedTurn({ id: 'turn-copy', said: 'apri', items: [{ kind: 'end', text: 'Opened' }] });
+    render(
+      <ObjectMenuProvider>
+        <AssistantPane onClose={() => undefined} />
+      </ObjectMenuProvider>,
+    );
+    const bubble = required({
+      value: document.querySelector<HTMLElement>('[data-assistant-user] [data-chat-message]'),
+      name: 'your bubble',
+    });
+
+    fireEvent.contextMenu(bubble);
+
+    await screen.findByRole('menuitem', { name: /Copy message/ });
+  });
+
+  it('shows what it did as one line with Undo, and several changes with one Undo all', () => {
+    const stepOf = ({ index, text }: { readonly index: number; readonly text: string }) =>
+      ({
+        index,
+        commandId: 'board.filter',
+        text,
+        status: 'done',
+        reason: null,
+        touched: [],
+        inverse: null,
+        undoId: `undo-${index}`,
+      }) satisfies VoiceHistoryStepEntry;
+    seedTurn({
+      id: 'turn-lone',
+      said: 'filter the board by payments-api',
+      steps: [stepOf({ index: 0, text: 'Filter board by payments-api' })],
+      items: [
+        { kind: 'action', stepIndex: 0 },
+        { kind: 'end', text: 'Done.' },
+      ],
+    });
+    seedTurn({
+      id: 'turn-many',
+      said: 'archive these two',
+      steps: [
+        stepOf({ index: 0, text: 'Archive Rotate the processor' }),
+        stepOf({ index: 1, text: 'Archive Per-tenant limits' }),
+      ],
+      items: [
+        { kind: 'action', stepIndex: 0 },
+        { kind: 'action', stepIndex: 1 },
+        { kind: 'end', text: 'Done, 2 steps.' },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const lone = required({
+      value: document.querySelectorAll<HTMLElement>('[data-assistant-turn]')[0] ?? null,
+      name: 'the lone turn',
+    });
+    expect(within(lone).getAllByRole('button', { name: NAMES.undoVoiceCommand })).toHaveLength(1);
+    expect(within(lone).queryByText('Undo all')).toBeNull();
+    expect(lone.querySelector('[data-assistant-end]')).toBeNull();
+    within(lone).getByText('Filter board by payments-api');
+    const many = required({
+      value: document.querySelectorAll<HTMLElement>('[data-assistant-turn]')[1] ?? null,
+      name: 'the turn with two changes',
+    });
+    expect(within(many).getAllByText('Undo')).toHaveLength(2);
+    expect(within(many).getAllByText('Undo all')).toHaveLength(1);
+    within(many).getByText('Archived Per-tenant limits');
   });
 
   it('shows why a step failed, offers Retry, and runs it again', async () => {
@@ -569,27 +713,16 @@ describe('Goodboy follows you', () => {
     await screen.findByText(A.goal);
   });
 
-  it('shows the place of a turn only when it differs from the turn before, and a click goes there', () => {
+  it('shows no place line under your words', () => {
     const board = {
       label: 'Board · Harborline',
       refs: [{ kind: 'place', id: 'board', label: 'Board · Harborline' }],
     };
-    const session = { label: B.goal, refs: [{ kind: 'session', id: B.id, label: B.goal }] };
     seedTurn({ id: 'turn-one', said: 'what needs me', items: [], place: board });
-    seedTurn({ id: 'turn-two', said: 'what is running', items: [], place: board });
-    seedTurn({ id: 'turn-three', said: 'is it green', items: [], place: session });
     render(<AssistantPane onClose={() => undefined} />);
 
-    const places = [...document.querySelectorAll('[data-assistant-place]')];
-    expect(places.map((node) => node.textContent)).toEqual(['Board · Harborline', B.goal]);
-
-    const second = places[1];
-    if (second === undefined) {
-      throw new Error('the second place link is missing');
-    }
-    fireEvent.click(second);
-
-    expect(store.getState().currentSessionId).toBe(B.id);
+    screen.getByText('what needs me');
+    expect(document.querySelector('[data-assistant-place]')).toBeNull();
   });
 
   it('lists the turns of this workspace and the old rows with no workspace', () => {
@@ -638,6 +771,36 @@ describe('Goodboy follows you', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     expect(screen.queryByRole('button', { name: 'Ask about this session' })).toBeNull();
+  });
+
+  it('shows the sessions of an answer as rows with their state, and a click opens one', () => {
+    seedTurn({
+      id: 'turn-rows',
+      said: 'what is running',
+      items: [
+        {
+          kind: 'answer',
+          markdown: 'Two sessions need a look.',
+          refs: [
+            { kind: 'session', id: B.id, label: B.goal },
+            { kind: 'session', id: 'session-retired', label: 'Retire the legacy export' },
+          ],
+          asOf: null,
+        },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-assistant-ref]')];
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.textContent).toMatch(
+      new RegExp(`^${B.goal}(Needs you|Running|In review|Open|Done) · .+ ago$`),
+    );
+    expect(rows[1]?.textContent).toBe('Retire the legacy export');
+
+    fireEvent.click(required({ value: rows[0] ?? null, name: 'the first row' }));
+
+    expect(store.getState().currentSessionId).toBe(B.id);
   });
 
   it('opens a handle that is not a session from the answer chips', () => {

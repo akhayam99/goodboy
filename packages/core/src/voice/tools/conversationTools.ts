@@ -17,12 +17,17 @@ export const CONVERSATION_TOOLS: ReadonlyArray<VoiceTool> = [
   },
   {
     name: 'say',
-    description: 'Give the final answer in one sentence and stop. Optionally point at an object.',
+    description:
+      'Give the final answer in one sentence and stop. Optionally point at up to five objects; they show as rows under the sentence.',
     access: 'say',
     isUntrusted: false,
     args: [
       toolArgOf({ name: 'text', shape: 'text' }),
       toolArgOf({ name: 'target', shape: 'object', kind: 'thing', isOptional: true }),
+      toolArgOf({ name: 'target2', shape: 'object', kind: 'thing', isOptional: true }),
+      toolArgOf({ name: 'target3', shape: 'object', kind: 'thing', isOptional: true }),
+      toolArgOf({ name: 'target4', shape: 'object', kind: 'thing', isOptional: true }),
+      toolArgOf({ name: 'target5', shape: 'object', kind: 'thing', isOptional: true }),
     ],
   },
 ];

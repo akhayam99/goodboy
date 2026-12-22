@@ -98,7 +98,27 @@ describe('parseVoiceTurn', () => {
     ).toBe('invalid');
     expect(
       parse({ calls: [{ tool: 'say', args: { text: 'Done.', target: { handle: 'pr1' } } }] }),
-    ).toEqual({ kind: 'say', text: 'Done.', target: 'pr1' });
+    ).toEqual({ kind: 'say', text: 'Done.', targets: ['pr1'] });
+    expect(
+      parse({
+        calls: [
+          {
+            tool: 'say',
+            args: {
+              text: 'Two need you.',
+              target: { handle: 'pr1' },
+              target3: { handle: 'pr2' },
+              target4: { handle: 'pr1' },
+            },
+          },
+        ],
+      }),
+    ).toEqual({ kind: 'say', text: 'Two need you.', targets: ['pr1', 'pr2'] });
+    expect(parse({ calls: [{ tool: 'say', args: { text: 'Done.' } }] })).toEqual({
+      kind: 'say',
+      text: 'Done.',
+      targets: [],
+    });
     expect(
       parse({
         calls: [{ tool: 'ask', args: { question: 'Which?', option1: 'A', option2: 'B' } }],

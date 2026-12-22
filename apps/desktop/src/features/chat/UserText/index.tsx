@@ -1,5 +1,5 @@
 import { useContext, type ReactNode } from 'react';
-import { Markdown, MetaRow, PANE_RHYTHM } from '@goodboy/ui';
+import { Markdown, MetaRow, OptionalTooltip, PANE_RHYTHM } from '@goodboy/ui';
 
 import type { AgentId, MessageAttachment, SessionId, UserTurnSentVia } from '@goodboy/types';
 import { AttachmentStrip } from '../../attachments/AttachmentStrip';
@@ -17,6 +17,7 @@ type Props = {
   workingDir?: string | null;
   sessionId?: SessionId | null;
   agentId?: AgentId | null;
+  isPlain?: boolean;
   children?: ReactNode;
 };
 
@@ -33,6 +34,7 @@ export const UserText = ({
   workingDir = null,
   sessionId = null,
   agentId = null,
+  isPlain = false,
   children,
 }: Props) => {
   const atts = attachments ?? [];
@@ -49,46 +51,50 @@ export const UserText = ({
       onContextMenu={menu.onContextMenu}
       className={`ml-auto flex w-fit min-w-0 ${PANE_RHYTHM.message.user} flex-col items-end gap-1`}
     >
-      <div className="flex min-w-0 flex-col gap-2 rounded-frame bg-muted px-3 py-2">
-        {atts.length > 0 && (
-          <AttachmentStrip
-            isEnd
-            railLabel="Images in this message"
-            items={atts.map((a) => ({
-              id: a.id,
-              fileName: a.fileName,
-              mimeType: a.mimeType,
-              kind: a.kind,
-              relPath: a.relPath,
-              workingDir: a.dir ?? workingDir,
-            }))}
+      <OptionalTooltip content={isPlain ? formatClock({ at }) : undefined} side="left">
+        <div className="flex min-w-0 flex-col gap-2 rounded-frame bg-muted px-3 py-2">
+          {atts.length > 0 && (
+            <AttachmentStrip
+              isEnd
+              railLabel="Images in this message"
+              items={atts.map((a) => ({
+                id: a.id,
+                fileName: a.fileName,
+                mimeType: a.mimeType,
+                kind: a.kind,
+                relPath: a.relPath,
+                workingDir: a.dir ?? workingDir,
+              }))}
+            />
+          )}
+          {text.length > 0 && (
+            <ClampedText text={text} className="text-foreground">
+              <Markdown text={text} />
+            </ClampedText>
+          )}
+          {children}
+        </div>
+      </OptionalTooltip>
+      {isPlain ? null : (
+        <div className="flex items-center justify-end gap-2">
+          <MetaRow
+            items={[
+              sentVia !== undefined ? <span key="sent-via">{SENT_VIA_LABEL[sentVia]}</span> : null,
+              <span key="time" className="tabular-nums">
+                {formatClock({ at })}
+              </span>,
+            ]}
           />
-        )}
-        {text.length > 0 && (
-          <ClampedText text={text} className="text-foreground">
-            <Markdown text={text} />
-          </ClampedText>
-        )}
-        {children}
-      </div>
-      <div className="flex items-center justify-end gap-2">
-        <MetaRow
-          items={[
-            sentVia !== undefined ? <span key="sent-via">{SENT_VIA_LABEL[sentVia]}</span> : null,
-            <span key="time" className="tabular-nums">
-              {formatClock({ at })}
-            </span>,
-          ]}
-        />
-        {text.length > 0 && (
-          <CopyButton
-            presentation="icon"
-            value={text}
-            label="copy message"
-            className="rounded-md p-0.5 text-muted-foreground transition-opacity hover:opacity-80 hover:text-foreground"
-          />
-        )}
-      </div>
+          {text.length > 0 && (
+            <CopyButton
+              presentation="icon"
+              value={text}
+              label="copy message"
+              className="rounded-md p-0.5 text-muted-foreground transition-opacity hover:opacity-80 hover:text-foreground"
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 };

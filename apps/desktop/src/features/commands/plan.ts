@@ -64,6 +64,7 @@ export type PlanStep = {
   readonly pending: PendingStep | null;
   readonly isConfirmed: boolean;
   readonly askedText?: string;
+  readonly askedQuestion?: string;
   readonly askedIn?: string | null;
   readonly outcome: StepOutcome | null;
   readonly reason: string | null;

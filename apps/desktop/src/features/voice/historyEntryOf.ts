@@ -32,18 +32,22 @@ const historyStatusOf = ({ plan }: PlanParams): VoiceHistoryStatus => {
 };
 
 export const historyEntryOf = ({ plan, createdAt, previous, meta }: Params): VoiceTurnEntry => {
-  const steps: ReadonlyArray<VoiceHistoryStepEntry> = plan.steps.map((step) => ({
-    index: step.index,
-    commandId: step.commandId,
-    text: step.describe ?? step.commandId,
-    status: step.status,
-    reason: step.reason,
-    touched: step.outcome?.isOk === true ? step.outcome.touched : [],
-    inverse: step.inverse,
-    undoId: step.undoId,
-    ...(step.restoredText === undefined ? {} : { restoredText: step.restoredText }),
-    ...(step.keptNoun === undefined ? {} : { keptNoun: step.keptNoun }),
-  }));
+  const steps: ReadonlyArray<VoiceHistoryStepEntry> = plan.steps.map((step) => {
+    const asked = step.askedText ?? step.askedQuestion;
+    return {
+      index: step.index,
+      commandId: step.commandId,
+      text: step.describe ?? step.commandId,
+      status: step.status,
+      reason: step.reason,
+      touched: step.outcome?.isOk === true ? step.outcome.touched : [],
+      inverse: step.inverse,
+      undoId: step.undoId,
+      ...(step.restoredText === undefined ? {} : { restoredText: step.restoredText }),
+      ...(step.keptNoun === undefined ? {} : { keptNoun: step.keptNoun }),
+      ...(asked === undefined ? {} : { askedText: asked }),
+    };
+  });
   const status = historyStatusOf({ plan });
   const headline = status === 'done' ? answerOfPlan({ plan })?.answer.headline : undefined;
   return turnEntryOf({

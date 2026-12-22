@@ -12,7 +12,7 @@ const Host = ({ contentLength, turnCount }: HostProps) => {
   const endRef = useRef<HTMLDivElement | null>(null);
   useAskFollow({ endRef, isActive: true, contentLength, turnCount });
   return (
-    <div data-testid="scroller" className="overflow-y-auto">
+    <div data-testid="scroller" style={{ overflowY: 'auto' }}>
       <div ref={endRef} />
     </div>
   );
@@ -33,8 +33,52 @@ const stubScroller = ({
   scroller.dispatchEvent(new Event('scroll'));
 };
 
+type Watch = {
+  readonly fire: () => void;
+  readonly targets: ReadonlyArray<Element>;
+};
+
+const watchResizes = (): Watch => {
+  const callbacks: Array<() => void> = [];
+  const targets: Element[] = [];
+  class FakeResizeObserver {
+    constructor(callback: () => void) {
+      callbacks.push(callback);
+    }
+    observe(target: Element) {
+      targets.push(target);
+    }
+    disconnect() {}
+    unobserve() {}
+  }
+  vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+  return { fire: () => callbacks.forEach((callback) => callback()), targets };
+};
+
 describe('useAskFollow', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    cleanup();
+  });
+
+  it('follows the end when the box grows or a row appears, until the reader scrolls up', () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const watch = watchResizes();
+    const { getByTestId } = render(<Host contentLength={0} turnCount={1} />);
+    const scroller = getByTestId('scroller');
+    expect(watch.targets).toContain(scroller);
+    scrollIntoView.mockClear();
+
+    stubScroller({ scroller, top: 700 });
+    watch.fire();
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+
+    stubScroller({ scroller, top: 100 });
+    scrollIntoView.mockClear();
+    watch.fire();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
 
   it('follows the end while the reader sits at the bottom, and stays put after scrolling up', () => {
     const scrollIntoView = vi.fn();
