@@ -475,6 +475,24 @@ describe('dictating into a focused field', () => {
     expect(sent).toEqual([]);
   });
 
+  it('gives back the text that was selected on Esc, still selected', async () => {
+    const element = mountField({ kind: 'message' });
+    const picked = 'check ledger-core';
+    placeCaret({ element, value: `${INTRO}${picked}${OUTRO}`, at: INTRO.length });
+    element.setSelectionRange(INTRO.length, INTRO.length + picked.length);
+    await startHold();
+    await hear({ text: 'aggiungi un test per payments-api', isFinal: false });
+    expect(draft).not.toContain(picked);
+
+    escape();
+    await settleFrame();
+
+    expect(draft).toBe(`${INTRO}${picked}${OUTRO}`);
+    expect(element.value.slice(element.selectionStart ?? 0, element.selectionEnd ?? 0)).toBe(
+      picked,
+    );
+  });
+
   it('keeps what the user typed meanwhile when Esc restores', async () => {
     const element = mountField({ kind: 'message' });
     placeCaret({ element, value: `${INTRO}${OUTRO}`, at: INTRO.length });

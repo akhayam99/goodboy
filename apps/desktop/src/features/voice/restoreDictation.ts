@@ -13,13 +13,14 @@ export const restoreDictation = ({ hold }: Params): void => {
   if (field.getValue() !== hold.applied) {
     return;
   }
-  const value = `${hold.before}${hold.after}`;
+  const value = `${hold.before}${hold.selected}${hold.after}`;
   hold.applied = value;
   field.setValue({ value });
-  const caret = hold.before.length;
+  const start = hold.before.length;
+  const end = start + hold.selected.length;
   requestAnimationFrame(() => {
     if (hold.element.isConnected && document.activeElement === hold.element) {
-      hold.element.setSelectionRange(caret, caret);
+      hold.element.setSelectionRange(start, end);
     }
   });
 };
