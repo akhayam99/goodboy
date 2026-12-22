@@ -7,6 +7,7 @@ import { selectTerminalWorkspaceFolder } from '../../../../store/slices/terminal
 
 import { homeFolder } from '../../../../shared/lib/homeFolder';
 import { usePickFolder } from '../../../../shared/hooks/usePickFolder';
+import { usePressed } from '../../../../shared/hooks/usePressed';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 
 type Props = {
@@ -25,7 +26,8 @@ export const WorkspaceTerminalFolderRow = ({ workspaceId }: Props) => {
   const reportError = useAppStore((state) => state.reportError);
   const pickFolder = usePickFolder();
   const [home, setHome] = useState<string | null>(null);
-  const [isBusy, setIsBusy] = useState(false);
+  const pressed = usePressed();
+  const isBusy = pressed.pressedKey !== null;
   const isOverridden = override !== null && override.trim() !== '';
   const folder = selectTerminalWorkspaceFolder({
     state: {
@@ -53,7 +55,6 @@ export const WorkspaceTerminalFolderRow = ({ workspaceId }: Props) => {
   }, []);
 
   const save = async ({ next }: SaveParams): Promise<void> => {
-    setIsBusy(true);
     try {
       await setTerminalWorkspaceFolder({ workspaceId, folder: next });
     } catch (error) {
@@ -62,8 +63,6 @@ export const WorkspaceTerminalFolderRow = ({ workspaceId }: Props) => {
         error,
         recovery: NOTHING_CHANGED,
       });
-    } finally {
-      setIsBusy(false);
     }
   };
 
@@ -87,11 +86,23 @@ export const WorkspaceTerminalFolderRow = ({ workspaceId }: Props) => {
         {folder ?? 'No folder yet'}
       </span>
       {isOverridden ? (
-        <Button variant="ghost" size="sm" isBusy={isBusy} onClick={() => void save({ next: null })}>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={isBusy}
+          isBusy={pressed.pressedKey === 'default'}
+          onClick={() => void pressed.press({ key: 'default', task: () => save({ next: null }) })}
+        >
           Use the default
         </Button>
       ) : null}
-      <Button variant="ghost" size="sm" isBusy={isBusy} onClick={() => void change()}>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={isBusy}
+        isBusy={pressed.pressedKey === 'change'}
+        onClick={() => void pressed.press({ key: 'change', task: change })}
+      >
         Change
       </Button>
     </div>
