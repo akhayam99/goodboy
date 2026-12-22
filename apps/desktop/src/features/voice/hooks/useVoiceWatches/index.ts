@@ -1,17 +1,19 @@
 import { useEffect } from 'react';
+import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { startPoll } from '../../../../shared/lib/usePoll/startPoll';
 import { isMainWindow } from '../../../workspace/window';
+import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { checkVoiceWatches } from '../../watch/checkVoiceWatches';
 import { showWatchBanner } from '../../watch/showWatchBanner';
 import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
-import { useVoicePorts } from '../useVoicePorts';
+import { useVoiceEnv } from '../useVoiceEnv';
 
 const POLL_MS = 60_000;
 const SETTLE_MS = 600;
 
 export const useVoiceWatches = (): void => {
-  const ports = useVoicePorts();
+  const env = useVoiceEnv();
   const workspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
 
   useEffect(() => {
@@ -20,10 +22,24 @@ export const useVoiceWatches = (): void => {
     }
     let isGone = false;
     let settle: ReturnType<typeof setTimeout> | null = null;
+    const hasWaiting = (): boolean =>
+      Object.values(useAppStore.getState().voiceWatches).some(
+        (watch) => watch.workspaceId === workspaceId && watch.state === 'waiting',
+      );
     const check = async (): Promise<void> => {
+      if (!hasWaiting()) {
+        return;
+      }
+      const engine = await loadVoiceEngine().catch((error: unknown) => {
+        console.warn(`voice engine load failed: ${formatError(error)}`);
+        return null;
+      });
+      if (engine === null || isGone) {
+        return;
+      }
       const lines = await checkVoiceWatches({ get: useAppStore.getState })({
         workspaceId,
-        ports,
+        ports: engine.portsOf({ env }),
         now: Date.now(),
       });
       if (isGone || document.hasFocus()) {
@@ -45,11 +61,8 @@ export const useVoiceWatches = (): void => {
       gate: 'always',
       isImmediate: true,
     });
-    const stopStore = useAppStore.subscribe((state) => {
-      const isWaiting = Object.values(state.voiceWatches).some(
-        (watch) => watch.state === 'waiting',
-      );
-      if (!isWaiting || settle !== null) {
+    const stopStore = useAppStore.subscribe(() => {
+      if (settle !== null || !hasWaiting()) {
         return;
       }
       settle = setTimeout(() => {
@@ -65,5 +78,5 @@ export const useVoiceWatches = (): void => {
         clearTimeout(settle);
       }
     };
-  }, [workspaceId, ports]);
+  }, [workspaceId, env]);
 };

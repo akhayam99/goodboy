@@ -5,7 +5,9 @@ type Params = {
 };
 
 export const isWatchQuiet = ({ state }: Params): boolean => {
-  if (state.voiceLoop !== null || state.voiceMic === 'listening' || state.voiceMic === 'working') {
+  const loop = state.voiceLoop;
+  const isThinking = loop !== null && (loop.status === 'working' || loop.status === 'acting');
+  if (isThinking || state.voiceMic === 'listening' || state.voiceMic === 'working') {
     return false;
   }
   const plan = state.voicePlan;

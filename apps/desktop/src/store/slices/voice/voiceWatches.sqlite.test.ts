@@ -520,3 +520,37 @@ describe('from a spoken phrase through the loop', () => {
     expect(model.prompts[1]?.userMessage).toContain('The checks of #318 to pass');
   });
 });
+
+describe('a watch and the phrase that came before it', () => {
+  const loopOf = (status: 'working' | 'acting' | 'done' | 'failed' | 'stopped') => ({
+    id: 'loop-before',
+    said: 'merge it when the checks pass',
+    planId: null,
+    status,
+    round: 1,
+    calls: 1,
+    isTainted: false,
+    items: [],
+  });
+
+  it.each(['done', 'failed', 'stopped'] as const)(
+    'still settles after a phrase that ended as %s',
+    async (status) => {
+      await plant({ id: 'w-after', expiresAt: new Date(NOW - 1).toISOString() });
+      store.setState({ voiceLoop: loopOf(status) });
+
+      await check();
+
+      expect((await rows()).map((watch) => watch.state)).toEqual(['expired']);
+    },
+  );
+
+  it.each(['working', 'acting'] as const)('waits while a phrase is %s', async (status) => {
+    await plant({ id: 'w-during', expiresAt: new Date(NOW - 1).toISOString() });
+    store.setState({ voiceLoop: loopOf(status) });
+
+    await check();
+
+    expect((await rows()).map((watch) => watch.state)).toEqual(['waiting']);
+  });
+});
