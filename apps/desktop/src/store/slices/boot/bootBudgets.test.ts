@@ -98,18 +98,20 @@ const turnListLiveCalls = (): number =>
   storySpies.tauriInvoke.mock.calls.filter(([command]) => command === 'turn_list_live').length +
   storySpies.listLiveRunIds.mock.calls.length;
 
-const QUIET_TURNS = 5;
-const MAX_TURNS = 500;
-
 const settleLateReads = async (): Promise<void> => {
-  let quietTurns = 0;
+  let commits = 0;
   const unsubscribe = useAppStore.subscribe(() => {
-    quietTurns = 0;
+    commits += 1;
   });
-  for (let turn = 0; turn < MAX_TURNS && quietTurns < QUIET_TURNS; turn += 1) {
-    quietTurns += 1;
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
-  }
+  let seen = -1;
+  await vi.waitFor(
+    () => {
+      const isQuiet = commits === seen;
+      seen = commits;
+      expect(isQuiet).toBe(true);
+    },
+    { interval: 20, timeout: 5_000 },
+  );
   unsubscribe();
 };
 
