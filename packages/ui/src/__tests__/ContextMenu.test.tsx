@@ -155,6 +155,7 @@ describe('ContextMenu', () => {
       icon: Trash2,
       confirm: {
         title: 'Delete session?',
+        description: 'Removes the Harborline payout export session.',
         confirmLabel: 'Delete',
         role: 'danger',
       },
