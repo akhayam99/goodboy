@@ -52,6 +52,7 @@ import {
   type StoryStore,
 } from '../../../storyHarness';
 import { diskBranchOf } from '../mount/diskBranchOf';
+import type { BranchMergeState } from '../../../../features/worktree/worktree';
 import { performAreaAction } from './performAreaAction';
 
 const NOW: IsoDateTime = TEST_NOW;
@@ -66,6 +67,8 @@ const WEB_TREE = '/repo/web-app/.goodboy/worktrees/loading';
 const BACKEND_SHA = 'bbbbbbb1';
 
 const heads: Record<string, string> = { 'hl/refunds-total': BACKEND_SHA, main: BACKEND_SHA };
+
+let runBranchState: BranchMergeState | null = { kind: 'no-own-commits' };
 
 const calls: Array<{ command: string; args: unknown }> = [];
 
@@ -145,6 +148,7 @@ beforeEach(async () => {
   disk.remote = '';
   heads['hl/refunds-total'] = BACKEND_SHA;
   heads['main'] = BACKEND_SHA;
+  runBranchState = { kind: 'no-own-commits' };
   const db = await openStorySqlite();
   const workspace = buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline' });
   const api = buildStoryProject({
@@ -194,7 +198,24 @@ beforeEach(async () => {
       calls.push({ command: 'branch_head_sha', args });
       return heads[args.branch] ?? null;
     },
-    project_branches: () => ({ userEmail: null, branches: [] }),
+    project_branches: () => ({
+      userEmail: null,
+      branches:
+        runBranchState === null
+          ? []
+          : [
+              {
+                name: 'hl/refunds-total',
+                sha: heads['hl/refunds-total'],
+                authorEmail: null,
+                lastCommitAt: null,
+                location: 'local-only',
+                mergeState: runBranchState,
+                isSafeToDelete: runBranchState.kind === 'no-own-commits',
+                behind: null,
+              },
+            ],
+    }),
     branch_restore: record('branch_restore', { pushedToOrigin: false, originError: null }),
     branch_delete_checked: record('branch_delete_checked', {
       keepRef: 'refs/goodboy/keep/hl-refunds-total',
@@ -356,6 +377,7 @@ describe('dropping an area', () => {
 
   it('keeps a run branch that holds commits on no remote and says so', async () => {
     heads['hl/refunds-total'] = 'ddddddd3';
+    runBranchState = { kind: 'not-merged', ahead: 2 };
 
     const outcome = await performAreaAction({
       getState,
@@ -371,8 +393,8 @@ describe('dropping an area', () => {
     expect(getState().deletedBranches[WORKSPACE_ID] ?? []).toEqual([]);
   });
 
-  it('keeps the branch when the base cannot be read, so nothing is lost on a guess', async () => {
-    delete heads['main'];
+  it('deletes an empty branch even when the local main is behind origin', async () => {
+    heads['main'] = 'aaaaaaa0';
 
     const outcome = await performAreaAction({
       getState,
@@ -380,7 +402,22 @@ describe('dropping an area', () => {
       action: { kind: 'dropArea', mount: 'payments-api' },
     });
 
-    expect(outcome.line).toContain('kept branch hl/refunds-total because it has commits');
+    expect(outcome.line).toContain('deleted its empty branch hl/refunds-total');
+    expect(commandsCalled()).toContain('branch_delete_checked');
+  });
+
+  it('keeps the branch when nobody can tell if it is empty, so nothing is lost on a guess', async () => {
+    runBranchState = null;
+
+    const outcome = await performAreaAction({
+      getState,
+      sessionId: SESSION_ID,
+      action: { kind: 'dropArea', mount: 'payments-api' },
+    });
+
+    expect(outcome.line).toContain(
+      'kept branch hl/refunds-total because it could not be told empty',
+    );
     expect(commandsCalled()).not.toContain('branch_delete_checked');
   });
 
