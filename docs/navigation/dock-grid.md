@@ -236,8 +236,9 @@ none: its tabs are the head's.
   (`dockFootZonesOf`). The preview is the layout after the drop, as for a dock target
   (`footGhostOf` in `dockZoneGhostOf`). The panes that stay in the dock take their solved rects, the
   old place closes, and the lifted pane travels to the landing in its own frame at full opacity with
-  the armed border, from the dock or from another cell of the foot (`dockFootPlacesOf`). A source
-  with no body yet (a rail tool, a card) gets the opened cell as an empty frame. The cell and the
+  the armed border, from the dock or from another cell of the foot (`dockFootPlacesOf`). The dock
+  box stops clipping while a pane is landed (`DOCK_LANDED_UNCLIPPED`), so the pane is drawn outside
+  it. A source with no body yet (a rail tool, a card) gets the opened cell as an empty frame. The cell and the
   landing take their height from `dockFootHeightOf`, so they match in every frame. The pointer chip
   says "Under the whole page" (`dockStatusOf`). The region opens in 120 ms (`duration-quick`) and
   the cells slide to make room. With two or more cells on the
