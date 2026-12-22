@@ -1,6 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import { Button, StatusDot } from '@goodboy/ui';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import { MERGED_HOLD_WORDS } from '../mergedHoldWords';
 import { useMergedHoldActions } from './hooks/useMergedHoldActions';
 import type { AutoTreeActions } from './useAutoTreeActions';
 
@@ -10,17 +11,14 @@ type Props = {
   readonly actions: AutoTreeActions;
 };
 
-const MERGED_TITLE = 'This branch is merged.';
-const CLOSED_TITLE = 'This pull request is closed.';
-const WAITING_LINE = 'Your message is waiting. Choose where it goes.';
-
 export const AutoDockMerged = ({ sessionId, view, actions }: Props) => {
   const model = useMergedHoldActions({ sessionId, view, actions });
   if (view.mergedHold == null) {
     return null;
   }
   const isBusy = model.busy !== null;
-  const title = view.mergedHold.endedAs === 'closed' ? CLOSED_TITLE : MERGED_TITLE;
+  const title =
+    view.mergedHold.endedAs === 'closed' ? MERGED_HOLD_WORDS.closed : MERGED_HOLD_WORDS.merged;
   return (
     <section
       aria-label={title}
@@ -31,7 +29,7 @@ export const AutoDockMerged = ({ sessionId, view, actions }: Props) => {
         <StatusDot tone="merged" size="sm" />
         <span className="min-w-0 truncate text-ui text-foreground">{title}</span>
       </div>
-      <p className="min-w-0 text-muted-foreground">{WAITING_LINE}</p>
+      <p className="min-w-0 text-muted-foreground">{MERGED_HOLD_WORDS.waiting}</p>
       <div className="flex min-w-0 flex-wrap items-center gap-tight">
         {model.canStartNewLead && (
           <Button

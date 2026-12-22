@@ -25,7 +25,8 @@ export const createAutoViewSlice = ({ set }: SliceDeps): AutoViewSlice => {
               now: Date.now(),
               previous: state.autoClockAt,
             });
-            const isSame = sameAutoTreeViews({ first: previous, second: views });
+            const isFirstRead = state.autoTreeViews[sessionId] === undefined;
+            const isSame = !isFirstRead && sameAutoTreeViews({ first: previous, second: views });
             if (isSame && autoClockAt === state.autoClockAt) {
               return state;
             }

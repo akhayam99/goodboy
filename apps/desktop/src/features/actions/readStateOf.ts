@@ -14,11 +14,12 @@ type NeedParams = {
 };
 
 const needStateOf = ({ need, reads }: NeedParams): ReadState => {
-  if (need === 'git') {
-    if (reads.git === 'read') {
+  if (need === 'git' || need === 'record') {
+    const read = reads[need] ?? 'read';
+    if (read === 'read') {
       return 'ready';
     }
-    return reads.git === 'reading' ? 'waiting' : 'blocked';
+    return read === 'reading' ? 'waiting' : 'blocked';
   }
   if (reads.host === 'reading') {
     return 'waiting';

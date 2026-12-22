@@ -45,4 +45,5 @@ export type QueuedTurnDelivery = Readonly<{
   failure: string | null;
   isUnwritten?: boolean;
   isQueued?: boolean;
+  isHeld?: boolean;
 }>;

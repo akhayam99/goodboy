@@ -16,10 +16,9 @@ type BaselineParams = {
 
 const baselineOf = async ({ db, tree }: BaselineParams): Promise<number> => {
   const accepted = await listAutoOutbox({ db, treeId: tree.id, states: ['accepted'] });
-  const marks = accepted.flatMap((row) => {
-    const at = storedDeliveryOf({ value: row.payload })?.at;
-    return at === undefined ? [] : [at];
-  });
+  const marks = accepted.map(
+    (row) => storedDeliveryOf({ value: row.payload })?.at ?? row.createdAt,
+  );
   return marks.length === 0 ? tree.createdAt : Math.max(...marks);
 };
 

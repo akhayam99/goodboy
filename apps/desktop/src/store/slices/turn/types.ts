@@ -25,6 +25,7 @@ export type SendTurnResult = Readonly<{
   isAlreadySent?: boolean;
   isTurnRunning?: boolean;
   isChildBusy?: boolean;
+  isBranchHeld?: boolean;
   autoChildRefusal?: AutoChildRefusal;
 }>;
 

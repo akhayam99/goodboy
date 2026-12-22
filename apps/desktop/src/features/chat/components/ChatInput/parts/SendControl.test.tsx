@@ -14,6 +14,7 @@ afterEach(() => {
 });
 
 const base = {
+  isTurnRead: true,
   isRunning: false,
   canSend: true,
   onSend: vi.fn(),
@@ -21,6 +22,12 @@ const base = {
 };
 
 describe('SendControl', () => {
+  it('holds its slot, with no Send and no Stop, until the turn is read', () => {
+    const { container } = render(<SendControl {...base} isTurnRead={false} />);
+    expect(screen.queryByRole('status', { name: 'Reading' })).not.toBeNull();
+    expect(container.querySelectorAll('button')).toHaveLength(0);
+  });
+
   it('shows no send control while a turn runs and the box is empty', () => {
     const { container } = render(<SendControl {...base} isRunning canSend={false} />);
     expect(container.querySelectorAll('button')).toHaveLength(0);

@@ -5,6 +5,7 @@ import { useFrozenOrder } from '../../hooks/useFrozenOrder';
 import { useProjectGitStatuses } from '../../../features/workspace/hooks/useProjectGitStatuses';
 import { NAMES } from '../../utils/names';
 import { GroupCount } from './GroupCount';
+import { liveInOrder } from './liveInOrder';
 import { groupProjects } from './groupProjects';
 import { ProjectLinkCompactRow } from './ProjectLinkCompactRow';
 import { PROJECT_ROW_GRID } from './projectRowGrid';
@@ -57,10 +58,14 @@ export const ProjectGroups = ({
   );
 
   const liveGroups = useMemo(() => groupProjects(projects), [projects]);
-  const groups = useFrozenOrder({
+  const frozenGroups = useFrozenOrder({
     value: liveGroups,
     isFrozen: !isSearching && (isPointerInside || isFocusInside),
   });
+  const groups = useMemo(
+    () => liveInOrder({ order: frozenGroups, projects }),
+    [frozenGroups, projects],
+  );
 
   const visibleAll =
     isSearching || isAllExpanded ? groups.all : groups.all.slice(0, SHOWN_BEFORE_EXPAND);

@@ -3,6 +3,7 @@ export type FactRead = 'reading' | 'read' | 'failed';
 export type FactReads = {
   readonly git: FactRead;
   readonly host: FactRead;
+  readonly record?: FactRead;
 };
 
 type Params = {

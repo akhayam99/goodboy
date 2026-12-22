@@ -11,7 +11,10 @@ import { heldFirstRootsOf } from '../../../../store/slices/session-view/autoRoot
 import { autoTreeWordOf } from '../../../auto/autoTreeWordOf';
 import { autoRunTitleOf } from '../../../session/autoRunTitleOf';
 import { holdWaitWords } from './holdWaitWords';
-import { leadWaitWordsOf } from './leadWaitWordsOf';
+import { leadWaitWordsOf, type WaitWords } from './leadWaitWordsOf';
+import { mergedHoldWaitWords } from './mergedHoldWaitWords';
+import type { LeadStopState } from '@goodboy/core/auto';
+import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 
 export type WaitingRunState = AutoWaitState &
   Pick<AppState, 'sessionPhaseRuns' | 'autoTreeViews' | 'transcripts' | 'settings'>;
@@ -35,6 +38,21 @@ const OPEN_RUN = 'Open run';
 
 const NO_AGENTS: ReadonlyArray<Agent> = [];
 
+type WaitParams = {
+  readonly view: AutoTreeView;
+  readonly lead: LeadStopState;
+};
+
+const waitWordsOf = ({ view, lead }: WaitParams): WaitWords | null => {
+  if (lead.stop === 'waitsForYou' && view.mergedHold != null) {
+    return mergedHoldWaitWords({ hold: view.mergedHold });
+  }
+  if (lead.stop === 'waitsForYou' && view.hold != null) {
+    return holdWaitWords({ suggestion: view.hold.suggestion });
+  }
+  return leadWaitWordsOf({ lead });
+};
+
 type RootsParams = {
   readonly state: WaitingRunState;
   readonly session: Session;
@@ -56,10 +74,7 @@ const leadRunsOf = ({ state, session, roots, fallback }: RootsParams): ReadonlyA
       rootTurn: state.agentTurnState[root.id] ?? null,
       isEnded: endedAgentIds.has(root.id),
     });
-    const wait =
-      view.hold != null && lead.stop === 'waitsForYou'
-        ? holdWaitWords({ suggestion: view.hold.suggestion })
-        : leadWaitWordsOf({ lead });
+    const wait = waitWordsOf({ view, lead });
     const title = autoRunTitleOf({ state, sessionId: session.id, agentId: root.id });
     return title === null
       ? []

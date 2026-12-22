@@ -54,6 +54,7 @@ const AGENT: AgentFacts = {
   agent: anAgent({ id: AGENT_ID, name: 'Implementer' }),
   sessionId: SESSION_ID,
   name: 'Implementer',
+  read: 'read',
   status: 'completed',
   isTurnLive: false,
   isTurnRunning: false,

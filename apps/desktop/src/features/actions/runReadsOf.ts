@@ -4,4 +4,4 @@ type Params = {
   readonly reads: FactReads;
 };
 
-export const runReadsOf = ({ reads }: Params): FactReads => ({ git: reads.git, host: 'read' });
+export const runReadsOf = ({ reads }: Params): FactReads => ({ ...reads, host: 'read' });

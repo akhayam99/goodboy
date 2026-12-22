@@ -6,6 +6,7 @@ import { usePoll } from '../../../shared/lib/usePoll';
 import { NAMES } from '../../../shared/utils/names';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { SentToLead } from '../../../store/slices/send-to-lead/state';
+import { MERGED_HOLD_WORDS } from '../../auto/mergedHoldWords';
 import { SEND_TO_LEAD_COPY } from './sendToLeadCopy';
 import { sentToLeadStatusOf, type SentToLeadStatus } from './sentToLeadStatusOf';
 import { startNewLead } from './startNewLead';
@@ -29,6 +30,8 @@ const sentLineOf = ({ entry, status }: SentenceParams): string => {
     case 'sending':
     case 'notRead':
       return `${SEND_TO_LEAD_COPY.hasIt({ title })} · ${SEND_TO_LEAD_COPY.notReadYet}`;
+    case 'waits':
+      return MERGED_HOLD_WORDS.waiting;
     case 'starting':
       return `${entry.branch === null ? SEND_TO_LEAD_COPY.newLead : SEND_TO_LEAD_COPY.newLeadOn({ branch: entry.branch })} · ${SEND_TO_LEAD_COPY.starting}`;
     case 'onIt':

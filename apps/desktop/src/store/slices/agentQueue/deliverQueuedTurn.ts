@@ -154,7 +154,7 @@ export const deliverQueuedTurn = async ({
     }
     if (isAccepted || result.isLaneQueued === true || result.isAlreadySent === true) {
       await accept();
-      return DELIVERED;
+      return result.isBranchHeld === true ? { ...DELIVERED, isHeld: true } : DELIVERED;
     }
     await hold({ reason: NOT_STARTED });
     return { isDelivered: false, failure: null };

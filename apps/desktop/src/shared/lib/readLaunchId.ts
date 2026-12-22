@@ -1,17 +1,16 @@
 import { invokeCommand } from './invokeCommand';
-
-const known: { launchId: string | null } = { launchId: null };
+import { knownLaunch } from './knownLaunch';
 
 export const readLaunchId = async (): Promise<string | null> => {
-  if (known.launchId !== null) {
-    return known.launchId;
+  if (knownLaunch.launchId !== null) {
+    return knownLaunch.launchId;
   }
   const launchId = await invokeCommand<string>('turn_launch_id').catch((error: unknown) => {
     console.warn('read the app launch id failed', error);
     return null;
   });
   if (typeof launchId === 'string' && launchId !== '') {
-    known.launchId = launchId;
+    knownLaunch.launchId = launchId;
   }
-  return known.launchId;
+  return knownLaunch.launchId;
 };

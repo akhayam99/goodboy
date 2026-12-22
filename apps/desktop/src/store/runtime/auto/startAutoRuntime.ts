@@ -44,6 +44,7 @@ import { serveAutoBridge } from '../../../features/auto/bridge/serveAutoBridge';
 import { tauriAutoBridgeBus } from '../../../features/auto/bridge/tauriAutoBridgeBus';
 import { isMainWindow } from '../../../features/workspace/window';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { readLaunchId } from '../../../shared/lib/readLaunchId';
 import { useAppStore } from '../../store';
 import type { AutoRuntime } from './createAutoRuntime';
 import { followArtifactAnnouncements } from './followArtifactAnnouncements';
@@ -169,6 +170,7 @@ export const startAutoRuntime = async ({
   bus = tauriAutoBridgeBus,
   isMain = isMainWindow(),
 }: StartAutoRuntimeParams = {}): Promise<() => void> => {
+  await readLaunchId();
   if (!isMain) {
     return forwardToMain({ bus });
   }
@@ -396,7 +398,11 @@ export const startAutoRuntime = async ({
       if (outcome.kind !== 'queued') {
         return 'lost';
       }
-      onQueued?.({ rowId: outcome.rowId, ...(outcome.isRepeat === true && { isRepeat: true }) });
+      onQueued?.({
+        rowId: outcome.rowId,
+        ...(outcome.isRepeat === true && { isRepeat: true }),
+        ...(outcome.isHeld === true && { isHeld: true }),
+      });
       return 'queued';
     },
   });

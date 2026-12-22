@@ -272,7 +272,7 @@ describe('stageInfoOf and work that never opens a pull request', () => {
       },
     });
 
-    expect(infoOf(session).stage).toBe('running');
+    expect(infoOf(session)).toMatchObject({ stage: 'running', runningCount: 1 });
   });
 
   it('leaves a writer on a mounted project to its pull request', () => {
