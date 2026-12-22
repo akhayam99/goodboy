@@ -9,6 +9,7 @@ type LeadEvalDeliveryParams = {
   readonly digestBlock?: string;
   readonly runLedgerBlock?: string;
   readonly isResumed?: boolean;
+  readonly userActsLine?: string;
 };
 
 export const leadEvalDeliveryOf = ({
@@ -17,6 +18,7 @@ export const leadEvalDeliveryOf = ({
   digestBlock = '',
   runLedgerBlock = '',
   isResumed = false,
+  userActsLine = '',
 }: LeadEvalDeliveryParams): string =>
   buildDeliveryText({
     ledgerBlock: '',
@@ -33,6 +35,7 @@ export const leadEvalDeliveryOf = ({
         diskState: 'present',
       })),
     }),
+    userActsLine,
     digestBlock,
     planBlock: LEAD_PLAN_NONE_TEXT,
     artifactsBlock: '',

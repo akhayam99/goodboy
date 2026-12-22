@@ -1,3 +1,4 @@
+import type { PullRequestEnd } from './branchFacts/pullRequestEnd';
 import type { RangeCommit } from '../../../features/worktree/rangeCommit';
 import type {
   AutoDelegationRole,
@@ -280,6 +281,7 @@ export type BranchFactsParts = Omit<BranchFacts, 'mountLabel'>;
 export type ReadKnownPullRequestParams = Readonly<{
   sessionId: SessionId;
   mountId: string;
+  branch: string;
 }>;
 
 export type AutoCheckScript = Readonly<{
@@ -549,6 +551,7 @@ export type AutoPorts = Readonly<{
   readRemoteHead: (params: ReadRemoteHeadParams) => Promise<RemoteRead>;
   readBranchFacts: (params: ReadBranchFactsParams) => Promise<BranchFactsParts>;
   readKnownPullRequest: (params: ReadKnownPullRequestParams) => Promise<KnownPullRequest | null>;
+  readPullRequestEnded: (params: ReadKnownPullRequestParams) => Promise<PullRequestEnd | null>;
   listChecks: (params: ListChecksParams) => Promise<AutoCheckList>;
   runCheck: (params: RunCheckParams) => Promise<CheckReport['status']>;
   cancelRun: (params: CancelRunParams) => Promise<CancelRunOutcome>;

@@ -513,7 +513,32 @@ already holds carries an empty `resumedText`.
   GitHub state, else a live row of `mount_pr_links`) adds one line,
   `PULL REQUEST ALREADY OPEN` with the number, the state and the checks
   (`openPullRequestLineOf`, the `pullRequest` part). A merged or closed one adds
-  none.
+  none, and the MOUNTS line marks its mount "finished: its pull request ended"
+  (`finishedMountsOf`, `readPullRequestEnded`: the state the app saw, else the
+  links of the mount when none is live), the same on GitHub, GitLab and
+  Bitbucket. Only a pull request whose head branch is the branch the mount is on
+  now counts (`pullRequestsOfBranch`, also for `readKnownPullRequest`), so a fresh
+  branch after a merge has no mark. Once the user chose Continue here the mark is
+  left out (`isMergedWaivedOf`).
+- What changed since the last turn reaches the Lead once, as the `userActs` news
+  part, "WHAT CHANGED SINCE YOUR LAST TURN" (`userActsLineOf`, `userActsOf`): the
+  pull request merged or closed, a branch switch, a rebase and a project
+  detached, one neutral line each ("The pull request #421 of ledger-core was
+  merged."), read from `session_events`. The events do not say who acted: the app
+  also records `pr_merged` and `pr_closed` when it sees the change on the host, so
+  no line names the user. An event the Lead caused itself (`isByLead` in the
+  payload, set by the close and drop host actions) is left out. A merged or closed
+  pull request adds "This branch is finished. New work needs a new task: say so in
+  one line and delegate no writer to it." Once a user row of the generation has
+  `isMergedWaived`, that sentence reads instead "The pull request is merged, the
+  user chose to continue on this branch, so do the work here and open a new pull
+  request." The window opens at
+  the `at` of the last accepted delivery (stored beside its text) and closes at
+  the `at` of this one, so a retried delivery repeats nothing and the next one
+  starts after it.
+- A message that could mean more than one artifact carries "ask the user" at
+  levels 1 to 3 and "take the newest and say which in one line" at levels 4 and
+  5 (`factsLines`).
 - An answer to an ask (start, push, pull request, dependency or change grant)
   reaches the Lead as a `user` row with origin `permission`
   (`tellLeadTheAnswer`, called by `answerAsk` after a yes or a no that took

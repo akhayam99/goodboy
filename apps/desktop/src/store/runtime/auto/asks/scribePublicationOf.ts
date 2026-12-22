@@ -136,9 +136,19 @@ export const scribePublicationOf = async ({
   const output = extractScribeText(assistantText);
   const hasText = output.prTitle !== null || output.prBody !== null;
   const { pullRequest } = await readPublishPermissions({ db: ctx.db, treeId: tree.id });
-  const live = hasText
-    ? await ctx.ports.readKnownPullRequest({ sessionId: tree.sessionId, mountId })
-    : null;
+  const mount = hasText
+    ? (await ctx.ports.loadMounts({ sessionId: tree.sessionId })).find(
+        (candidate) => candidate.id === mountId,
+      )
+    : undefined;
+  const live =
+    mount === undefined
+      ? null
+      : await ctx.ports.readKnownPullRequest({
+          sessionId: tree.sessionId,
+          mountId,
+          branch: mount.branch,
+        });
   if (live !== null) {
     return settleOnLivePullRequest({ ctx, tree, delegation, attempt, mountId, output, live });
   }

@@ -34,6 +34,7 @@ export type AutoTreeView = Readonly<{
   breaker?: AutoBreaker | null;
   refusals?: ReadonlyArray<AutoRefusal>;
   hold?: AutoHold | null;
+  mergedHold?: AutoMergedHold | null;
   guide?: AutoGuideView | null;
   pendingMessages: ReadonlyArray<AutoPendingMessage>;
   claimedMessages?: ReadonlyArray<AutoPendingMessage>;
@@ -68,6 +69,17 @@ export type AutoDeliveredResult = Readonly<{
   summary: string | null;
   outcomeLine: OutcomeLine | null;
   artifacts: ReadonlyArray<AutoDeliveredArtifact>;
+}>;
+
+export type AutoMergedHoldMessage = Readonly<{
+  rowId: string;
+  text: string;
+  hasAttachments: boolean;
+}>;
+
+export type AutoMergedHold = Readonly<{
+  messages: ReadonlyArray<AutoMergedHoldMessage>;
+  endedAs: 'merged' | 'closed';
 }>;
 
 export type AutoHold = Readonly<{
