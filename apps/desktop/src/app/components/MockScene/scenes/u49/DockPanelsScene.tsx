@@ -14,7 +14,7 @@ import { shellPromptLines, terminalSnapshotAnswer } from '../terminalSceneOutput
 import { gridWithLayout } from '../../../../../store/slices/drawer/dockTabs/gridWithLayout';
 
 export type DockPanelsShape =
-  'pair' | 'stack' | 'three' | 'under' | 'merged' | 'pin' | 'maximized' | 'foot';
+  'pair' | 'stack' | 'three' | 'under' | 'merged' | 'pin' | 'maximized' | 'foot' | 'footLast';
 
 const PAYMENTS = '~/code/harborline/payments-api';
 
@@ -125,6 +125,16 @@ const seedDock = ({ shape }: SeedParams): void => {
       drawerGrid: gridWithLayout({
         grid: state.drawerGrid,
         layout: { columns: [['terminal']], groups: {}, bottom: ['monitoring'] },
+        active: null,
+      }),
+    }));
+    return;
+  }
+  if (shape === 'footLast') {
+    useAppStore.setState((state) => ({
+      drawerGrid: gridWithLayout({
+        grid: state.drawerGrid,
+        layout: { columns: [], groups: {}, bottom: ['monitoring'] },
         active: null,
       }),
     }));

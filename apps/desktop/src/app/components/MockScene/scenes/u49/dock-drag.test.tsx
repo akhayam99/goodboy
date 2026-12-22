@@ -129,6 +129,21 @@ describe('the dock drag scenes', () => {
     }
   });
 
+  it('shows the last foot cell armed with no dock around it', async () => {
+    const Scene = U49_DOCK_DRAG_SCENES['dock-foot-live-last'];
+    if (Scene === undefined) {
+      throw new Error('the last foot scene is registered');
+    }
+    const { container } = render(<Scene />);
+
+    await waitFor(() =>
+      expect(
+        container.querySelector('[data-dock-bottom-pane="monitoring"][data-dock-landed]'),
+      ).not.toBeNull(),
+    );
+    expect(container.querySelector('[data-dock-pane]')).toBeNull();
+  });
+
   it('shows the maximized terminal alone in the dock', async () => {
     const Scene = U49_DOCK_DRAG_SCENES['dock-live-maximize'];
     if (Scene === undefined) {

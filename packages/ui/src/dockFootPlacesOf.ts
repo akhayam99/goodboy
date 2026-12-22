@@ -10,6 +10,7 @@ type Params = {
   readonly bottomAfter: ReadonlyArray<string>;
   readonly panes: ReadonlyArray<DockPanePlace>;
   readonly slot: DockRect;
+  readonly page?: DockRect | null;
 };
 
 type UnionParams = {
@@ -39,11 +40,13 @@ export const dockFootPlacesOf = ({
   bottomAfter,
   panes,
   slot,
+  page = null,
 }: Params): ReadonlyArray<DockGhostPlace> => {
-  const region =
+  const current =
     unionOf({
       rects: panes.filter((pane) => bottomNow.includes(pane.key)).map((pane) => pane.rect),
     }) ?? slot;
+  const region = page === null ? current : { ...current, x: page.x, width: page.width };
   const count = bottomAfter.length;
   const width = (region.width - DOCK_FOOT_GAP_PX * (count - 1)) / count;
   const isFromFoot = bottomNow.includes(key);
