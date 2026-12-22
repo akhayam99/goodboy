@@ -20,26 +20,34 @@ type CatalogParams = {
 const curatedKeys = ({ catalog }: CatalogParams): ReadonlySet<string> =>
   new Set(catalog.map((model) => model.key));
 
-export const setLiveModels = ({ providerId, ids }: Params): void => {
-  const bounded = ids.length > MAX_LIVE_MODELS ? [] : ids;
-  if (providerId === 'cursor') {
+type BuildParams = {
+  readonly ids: ReadonlyArray<string>;
+};
+
+type Build = (params: BuildParams) => void;
+
+const BUILDERS: Partial<Record<ProviderId, Build>> = {
+  cursor: ({ ids }) => {
     const taken = curatedKeys({ catalog: CURSOR_CATALOG });
     cursorCatalog = [
       ...CURSOR_CATALOG,
-      ...bounded.filter((id) => !taken.has(id)).map((id) => liveCursorModelOf({ id })),
+      ...ids.filter((id) => !taken.has(id)).map((id) => liveCursorModelOf({ id })),
     ];
-    return;
-  }
-  if (providerId === 'opencode') {
+  },
+  opencode: ({ ids }) => {
     const taken = curatedKeys({ catalog: OPENCODE_CATALOG });
     opencodeCatalog = [
       ...OPENCODE_CATALOG,
-      ...bounded
+      ...ids
         .filter((id) => isLiveOpencodeId({ id }))
         .map((id) => liveOpencodeModelOf({ id }))
         .filter((model) => !taken.has(model.key)),
     ];
-  }
+  },
+};
+
+export const setLiveModels = ({ providerId, ids }: Params): void => {
+  BUILDERS[providerId]?.({ ids: ids.length > MAX_LIVE_MODELS ? [] : ids });
 };
 
 export const readCursorCatalog = (): ReadonlyArray<CursorModel> => cursorCatalog;

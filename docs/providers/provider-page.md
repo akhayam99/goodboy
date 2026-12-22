@@ -59,7 +59,7 @@ The group's rule line reads _Hidden models are not used by agents or the
 orchestrator, except where a task setting names one._
 
 When a **Check again** found models the CLI lists and the catalog lacks, one quiet
-line at the end of the group counts them (_3 models this CLI lists are not in the
+line at the end of the group counts them (_3 models this CLI lists aren't in the
 Goodboy catalog yet_). It has nothing to click. On Cursor and for opencode's free
 models those ids are already rows, labeled Listed, and the line stays until a
 curated row replaces them

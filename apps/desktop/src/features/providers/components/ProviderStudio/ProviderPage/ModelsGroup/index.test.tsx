@@ -96,15 +96,11 @@ describe('ModelsGroup', () => {
 
     state.listedModels = [{ providerId: 'cursor', ids: ['harborline-fast', 'northwind-lite'] }];
     rerender(<ModelsGroup providerId="cursor" isFocused={false} />);
-    expect(
-      screen.getByText('2 models this CLI lists are not in the Goodboy catalog yet'),
-    ).toBeDefined();
+    screen.getByText("2 models this CLI lists aren't in the Goodboy catalog yet");
 
     state.listedModels = [{ providerId: 'cursor', ids: ['harborline-fast'] }];
     rerender(<ModelsGroup providerId="cursor" isFocused={false} />);
-    expect(
-      screen.getByText('1 model this CLI lists is not in the Goodboy catalog yet'),
-    ).toBeDefined();
+    screen.getByText("1 model this CLI lists isn't in the Goodboy catalog yet");
   });
 
   it('shows the line only on the provider whose CLI listed the ids', () => {

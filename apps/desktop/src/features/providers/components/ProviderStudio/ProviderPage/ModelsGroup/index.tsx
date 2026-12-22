@@ -162,8 +162,8 @@ export const ModelsGroup = ({ providerId, isFocused }: Props) => {
         {unknownCount > 0 ? (
           <div className={cn(BAND_ROW_CLASS, 'text-meta text-faint-foreground')}>
             {unknownCount === 1
-              ? '1 model this CLI lists is not in the Goodboy catalog yet'
-              : `${unknownCount} models this CLI lists are not in the Goodboy catalog yet`}
+              ? "1 model this CLI lists isn't in the Goodboy catalog yet"
+              : `${unknownCount} models this CLI lists aren't in the Goodboy catalog yet`}
           </div>
         ) : null}
       </Band>
