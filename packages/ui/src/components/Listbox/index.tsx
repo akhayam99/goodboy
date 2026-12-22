@@ -20,6 +20,7 @@ import type {
   ListboxValue,
 } from './listboxTypes';
 import { keyItemsOf } from './keyItemsOf';
+import { scrollActiveOptionIntoView } from './scrollActiveOptionIntoView';
 import { edgeIndex, useListboxKeyboard } from './useListboxKeyboard';
 import { ICON_SIZE } from '../../iconSize';
 
@@ -210,13 +211,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
     isOpen && activeIndex >= 0 ? listboxOptionId({ id: listboxId, index: activeIndex }) : undefined;
 
   useEffect(() => {
-    if (activeId === undefined) {
-      return;
-    }
-    const element = document.getElementById(activeId);
-    if (element !== null && typeof element.scrollIntoView === 'function') {
-      element.scrollIntoView({ block: 'nearest' });
-    }
+    scrollActiveOptionIntoView({ activeId });
   }, [activeId]);
 
   const selectedOptions = options.filter((option) => selectedValues.includes(option.value));

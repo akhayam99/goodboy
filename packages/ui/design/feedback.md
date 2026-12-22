@@ -83,7 +83,8 @@ and answers again when the work ends. The product rules live in
   and names what it is waiting for in one muted `role="status"` line under
   the field. A confirm in a menu stays open when its action throws, so the
   error can be read. Never a spinner, never a toast that says "started" when
-  the control already says it.
+  the control already says it. The `busy-controls` scene (with `-light` and
+  `-glass`) shows every primitive idle, busy and disabled side by side.
 - **Success is the new state.** The action refetches exactly the state it
   changed (the mount's request, the worktree status, the resolve rows), so
   the screen shows the result without a reload. A toast adds nothing when the
