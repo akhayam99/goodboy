@@ -10,8 +10,8 @@ the licence texts. The models are never bundled: the app downloads each one
 after install from Goodboy's own release tags, which carry the licence text of
 each model beside its file.
 
-The reply voice helper (`apps/desktop/src-tauri/helpers/speak`) is in the
-repository and no release ships it yet. Its notices are the last two sections.
+The reply voice helper (`apps/desktop/src-tauri/helpers/speak`) ships in the
+macOS app for Apple silicon. Its notices are the last two sections.
 
 ## JetBrains Mono
 
