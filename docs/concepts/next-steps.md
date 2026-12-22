@@ -77,9 +77,9 @@ same fingerprint, for good:
    (`useNextStepOutcomes`), with the fingerprint in its `contextJson`.
 2. `dismissedFingerprintsFromEvents` (`nextStepOutcomes.ts`) reads them back with
    no time bound, so a reload does not bring back what you dismissed.
-3. `recordNextStepOutcome` and `revertNextStepOutcome` bump the session's
-   revision in `OUTCOME_REVISIONS` once the write landed, and the rows are read
-   again, so a grouped card such as open-pr moves to its next branch on **Not
+3. `recordNextStepOutcome` and `revertNextStepOutcome` read the rows into the
+   store again once the write landed, also when the session is no longer on
+   screen, so a grouped card such as open-pr moves to its next branch on **Not
    now** and back on **Undo**.
 
 It returns only when the trigger changes and the fingerprint with it (new

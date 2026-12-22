@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { IsoDateTime, SessionId } from '@goodboy/types';
 import { deleteNudgeEvent, insertNudgeEvent, type NudgeOutcome } from '@goodboy/db';
 import { useAppStore } from '../../../store';
@@ -6,7 +6,6 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import type { NextStepOutcome } from '../nextStepGates';
 import { nextStepNudgeKind } from '../nextStepOutcomes';
 import type { SuggestionKind } from '../types';
-import { OUTCOME_REVISIONS } from './outcomeRevisions';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -30,28 +29,16 @@ export const useNextStepOutcomes = ({ sessionId }: Params): NextStepGateState =>
   const outcomes = useAppStore((state) => state.sessionNextStepOutcomes[sessionId]);
   const dismissedFingerprints = useAppStore((state) => state.sessionDismissedNextSteps[sessionId]);
   const loadSessionNextStepOutcomes = useAppStore((state) => state.loadSessionNextStepOutcomes);
-  const watch = useCallback(
-    (listener: () => void) => OUTCOME_REVISIONS.subscribe({ sessionId, listener }),
-    [sessionId],
-  );
-  const revision = useSyncExternalStore(watch, () => OUTCOME_REVISIONS.read({ sessionId }));
-  const seen = useRef<{ readonly sessionId: SessionId; readonly revision: number } | null>(null);
+  const isLoaded = outcomes !== undefined;
 
   useEffect(() => {
-    const previous = seen.current;
-    seen.current = { sessionId, revision };
-    const isRevisionBump =
-      previous !== null && previous.sessionId === sessionId && previous.revision !== revision;
-    if (
-      !isRevisionBump &&
-      useAppStore.getState().sessionNextStepOutcomes[sessionId] !== undefined
-    ) {
+    if (isLoaded) {
       return;
     }
     loadSessionNextStepOutcomes({ sessionId }).catch((error: unknown) => {
       console.error(`[next steps] outcomes load failed for session ${sessionId}`, error);
     });
-  }, [loadSessionNextStepOutcomes, revision, sessionId]);
+  }, [isLoaded, loadSessionNextStepOutcomes, sessionId]);
 
   return useMemo(
     () =>
@@ -64,6 +51,15 @@ export const useNextStepOutcomes = ({ sessionId }: Params): NextStepGateState =>
           },
     [dismissedFingerprints, outcomes, sessionId],
   );
+};
+
+const refreshOutcomes = ({ sessionId }: Params): void => {
+  useAppStore
+    .getState()
+    .loadSessionNextStepOutcomes({ sessionId })
+    .catch((error: unknown) => {
+      console.error(`[next steps] outcomes refresh failed for session ${sessionId}`, error);
+    });
 };
 
 type RecordParams = {
@@ -91,7 +87,7 @@ export const recordNextStepOutcome = async ({
       outcome,
       outcomeTs: now,
     });
-    OUTCOME_REVISIONS.bump({ sessionId });
+    refreshOutcomes({ sessionId });
     return id;
   } catch {
     return null;
@@ -105,5 +101,5 @@ type RevertParams = {
 
 export const revertNextStepOutcome = async ({ sessionId, id }: RevertParams): Promise<void> => {
   await deleteNudgeEvent({ db: tauriDatabase, sessionId, id });
-  OUTCOME_REVISIONS.bump({ sessionId });
+  refreshOutcomes({ sessionId });
 };
