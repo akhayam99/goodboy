@@ -71,7 +71,11 @@ export const useVoiceControl = (): void => {
       console.warn(`voice engine early load failed, the phrase shows it: ${formatError(error)}`),
     );
     const state = useAppStore.getState();
-    ensureVoiceSpare({ state });
+    ensureVoiceSpare({
+      state,
+      sessionId: state.currentSessionId,
+      workspaceId: state.currentWorkspaceId,
+    });
     state.voiceListen({ captureId: null, isFloating: state.appStudio?.kind !== 'voice' });
   }, []);
 

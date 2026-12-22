@@ -1,7 +1,7 @@
 import { Button } from '@goodboy/ui';
-import { useAppStore } from '../../../../store';
-import { voiceModelOf } from '../../../../store/slices/voice/voiceModelOf';
-import { openSettings } from '../../../settings/openSettings';
+import { useAppStore } from '../../../../../store';
+import { voiceModelOf } from '../../../../../store/slices/voice/voiceModelOf';
+import { openSettings } from '../../../../settings/openSettings';
 
 export const ModelChip = () => {
   const label = useAppStore((state) => {

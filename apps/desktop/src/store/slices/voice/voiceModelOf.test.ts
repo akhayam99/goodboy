@@ -1,13 +1,19 @@
 // @vitest-environment node
 import { getCapabilities } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
-import { EMPTY_OVERRIDES, aWorkspace } from '@goodboy/types/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { EMPTY_OVERRIDES, aSession, aWorkspace } from '@goodboy/types/testing';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { ProviderDisplayInfo } from '../../../features/providers/providers';
-import { useAppStore } from '../../store';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  type StoryStore,
+} from '../../storyHarness';
 import { voiceModelOf } from './voiceModelOf';
 
 const WORKSPACE = aWorkspace({ name: 'Northwind' });
+const OTHER = aWorkspace({ name: 'Cascadia' });
 
 type ProviderParams = {
   readonly id: ProviderId;
@@ -25,13 +31,19 @@ const connected = ({ id }: ProviderParams): ProviderDisplayInfo => ({
   docsUrl: '',
 });
 
-beforeEach(() => {
-  useAppStore.setState({
+let store: StoryStore;
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  store.setState({
     settings: {},
     sessions: [],
     providerLimits: {},
-    workspaces: [WORKSPACE],
-    currentWorkspaceId: WORKSPACE.id,
+    workspaces: [WORKSPACE, OTHER],
     currentSessionId: null,
     providers: [connected({ id: 'anthropic' }), connected({ id: 'codex' })],
     workspaceOverrides: {
@@ -42,27 +54,32 @@ beforeEach(() => {
           { id: 'anthropic', state: 'on' },
         ],
       },
+      [OTHER.id]: {
+        ...EMPTY_OVERRIDES,
+        providerPool: [
+          { id: 'anthropic', state: 'on' },
+          { id: 'codex', state: 'on' },
+        ],
+      },
     },
   });
 });
 
 describe('voiceModelOf', () => {
-  it('follows the workspace order with no session open', () => {
+  it('follows the order of the phrase workspace with no session open', () => {
     expect(
-      voiceModelOf({ state: useAppStore.getState(), sessionId: null, workspaceId: null })
+      voiceModelOf({ state: store.getState(), sessionId: null, workspaceId: WORKSPACE.id })
         .providerId,
     ).toBe('codex');
   });
 
-  it('uses the phrase workspace when it is given', () => {
-    useAppStore.setState({ currentWorkspaceId: null });
+  it('follows the order of the open session workspace before the phrase workspace', () => {
+    const session = aSession({ workspaceId: OTHER.id });
+    store.setState({ sessions: [session] });
 
     expect(
-      voiceModelOf({
-        state: useAppStore.getState(),
-        sessionId: null,
-        workspaceId: WORKSPACE.id,
-      }).providerId,
-    ).toBe('codex');
+      voiceModelOf({ state: store.getState(), sessionId: session.id, workspaceId: WORKSPACE.id })
+        .providerId,
+    ).toBe('anthropic');
   });
 });

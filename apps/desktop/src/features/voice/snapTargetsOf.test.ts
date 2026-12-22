@@ -1,7 +1,12 @@
 // @vitest-environment node
 import { aSession, aWorkspace } from '@goodboy/types/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { useAppStore } from '../../store';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  type StoryStore,
+} from '../../store/storyHarness';
 import { linearTaskOf } from '../../test/storyHarness/linearTaskOf';
 import { snapNamesOf } from './snapNamesOf';
 import { snapTargetsOf } from './snapTargetsOf';
@@ -11,7 +16,14 @@ const OTHER = aWorkspace({ name: 'Cascadia' });
 const SESSION_TITLE = 'Retry webhooks without double credit';
 const TASK_TITLE = 'Export settlement report as csv';
 
-beforeEach(() => {
+let useAppStore: StoryStore;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
   useAppStore.setState({
     currentWorkspaceId: WORKSPACE.id,
     projects: [],

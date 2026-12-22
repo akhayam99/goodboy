@@ -10,7 +10,12 @@ export const useVoiceSpare = (): void => {
   const isIntent = isPaneOpen || isVoicePage;
   useEffect(() => {
     if (isIntent) {
-      ensureVoiceSpare({ state: useAppStore.getState() });
+      const state = useAppStore.getState();
+      ensureVoiceSpare({
+        state,
+        sessionId: state.currentSessionId,
+        workspaceId: state.currentWorkspaceId,
+      });
     }
   }, [isIntent]);
   useEffect(() => () => voiceWarmPool.close(), []);

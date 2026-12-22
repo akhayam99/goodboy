@@ -10,17 +10,31 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAppStore } from '../../../../store';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { voiceWarmPool } from '../../../../store/slices/voice/warm/voiceWarmPool';
-import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../../store/storyHarness';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  resetStorySpies,
+  storySpies,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../../../store/storyHarness';
 import { toggleAssistant } from '../../toggleAssistant';
 import { useVoiceSpare } from '.';
 
 const callsTo = (command: string) =>
   storySpies.tauriInvoke.mock.calls.filter(([name]) => name === command);
 
-beforeEach(() => {
+let store: StoryStore;
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
   resetStorySpies();
   stubStoryInvoke({ voice_warm_start: { processId: 'spare' }, voice_warm_close: null });
 });
@@ -43,7 +57,7 @@ describe('the spare voice process', () => {
       toggleAssistant();
     });
 
-    expect(useAppStore.getState().drawer?.kind).toBe('assistant');
+    expect(store.getState().drawer?.kind).toBe('assistant');
     expect(callsTo('voice_warm_start')).toHaveLength(1);
   });
 });
