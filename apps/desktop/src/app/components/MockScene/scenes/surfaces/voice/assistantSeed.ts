@@ -1,4 +1,4 @@
-import type { VoiceTurnItem } from '@goodboy/types';
+import type { VoiceFocusRef, VoiceTurnItem } from '@goodboy/types';
 import type { Plan, PlanStep, StepStatus } from '../../../../../../features/commands/plan';
 import { historyOutcomeOf } from '../../../../../../features/voice/historyOutcomeOf';
 import { turnEntryOf } from '../../../../../../features/voice/turnEntryOf';
@@ -247,8 +247,7 @@ const ANSWER: TurnParams = {
     ...READS,
     {
       kind: 'answer',
-      markdown:
-        'Three things wait on you.\n\n| What | Where | Since |\n| --- | --- | --- |\n| Question from the Lead | payments-api | 12 min |\n| Review PR #57 | ledger-core | 1 h |\n| Push blocked | notify-relay | 3 h |',
+      markdown: 'Three sessions wait on you.',
       refs: [],
       asOf: null,
     },
@@ -280,8 +279,25 @@ const OPEN_FIRST: Readonly<Record<AssistantVariant, TurnParams | null>> = {
   interrupted: ANSWER,
 };
 
+type RefsParams = {
+  readonly turn: TurnParams | null;
+  readonly refs: ReadonlyArray<VoiceFocusRef>;
+};
+
+const withRefsOf = ({ turn, refs }: RefsParams): TurnParams | null =>
+  turn === null
+    ? null
+    : {
+        ...turn,
+        items: turn.items.map((item) => (item.kind === 'answer' ? { ...item, refs } : item)),
+      };
+
 export const installAssistantScene = ({ variant }: VariantParams): void => {
-  const turn = OPEN_FIRST[variant];
+  const refs = useAppStore
+    .getState()
+    .sessions.slice(0, 3)
+    .map((session): VoiceFocusRef => ({ kind: 'session', id: session.id, label: session.goal }));
+  const turn = withRefsOf({ turn: OPEN_FIRST[variant], refs });
   useAppStore.setState({
     voiceMic: 'ready',
     voiceHeard: null,

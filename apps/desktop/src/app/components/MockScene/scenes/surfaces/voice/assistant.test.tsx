@@ -38,10 +38,10 @@ type SceneId = keyof typeof ASSISTANT_SCENES;
 const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['assistant-empty', 'Say or type what you want done'],
   ['assistant-working', 'Looking at the lead of payments-api'],
-  ['assistant-confirm', 'Step 1 waits for your yes'],
+  ['assistant-confirm', 'Merge pull request #318 into main?'],
   ['assistant-choice', 'Two sessions match "retry". Which one?'],
   ['assistant-failed', '2 tests failed in ledger.spec'],
-  ['assistant-answer', 'Three things wait on you.'],
+  ['assistant-answer', 'Three sessions wait on you.'],
   ['assistant-failover', 'gpt-5.6-luna · low'],
   ['assistant-interrupted', 'Replaced by a newer phrase.'],
 ];
