@@ -50,7 +50,7 @@ export const GhostActionButton = ({
         aria-pressed={pressed}
         aria-busy={isBusy ? true : undefined}
         aria-disabled={isBusy ? true : undefined}
-        disabled={disabled}
+        disabled={disabled === true && !isBusy}
         onClick={busyClickOf({ isBusy, onClick })}
         onKeyDown={busyKeyDownOf({ isBusy, onKeyDown: undefined })}
         className={cn(

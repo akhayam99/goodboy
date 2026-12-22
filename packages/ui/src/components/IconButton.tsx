@@ -82,7 +82,7 @@ export const IconButton = ({
         aria-label={label}
         aria-busy={busy ? true : undefined}
         aria-disabled={busy ? true : undefined}
-        disabled={disabled}
+        disabled={disabled === true && !busy}
         data-size={size}
         data-mark={mark}
         data-variant={variant}
@@ -97,7 +97,7 @@ export const IconButton = ({
           'hover:text-foreground disabled:hover:bg-transparent',
           FOCUS_RING,
           tone !== 'neutral' && toneClasses(tone, variant),
-          disabled === true && DISABLED,
+          disabled === true && !busy && DISABLED,
           busy && BUSY,
           className,
         )}

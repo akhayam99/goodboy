@@ -252,3 +252,27 @@ describe('an idle control next to a busy one', () => {
     expect(onPress).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('a control that is both busy and disabled', () => {
+  it('reads as busy, not as dead', () => {
+    render(
+      <>
+        <Button isBusy disabled>
+          Push
+        </Button>
+        <Switch ariaLabel="Pairing" checked isBusy disabled onChange={vi.fn()} />
+        <GhostActionButton icon={Star} label="Refresh" isBusy disabled onClick={vi.fn()} />
+      </>,
+    );
+    const controls = [
+      screen.getByRole('button', { name: 'Push' }),
+      screen.getByRole('switch', { name: 'Pairing' }),
+      screen.getByRole('button', { name: 'Refresh' }),
+    ];
+
+    for (const control of controls) {
+      expect(control.hasAttribute('disabled')).toBe(false);
+      expect(control.getAttribute('aria-busy')).toBe('true');
+    }
+  });
+});

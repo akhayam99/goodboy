@@ -25,7 +25,7 @@ export const Switch = ({
   onChange,
   className,
 }: SwitchProps) => {
-  const isDisabled = disabled === true;
+  const isDisabled = disabled === true && !isBusy;
   return (
     <button
       type="button"
@@ -34,7 +34,7 @@ export const Switch = ({
       aria-label={ariaLabel}
       aria-busy={isBusy ? true : undefined}
       aria-disabled={isBusy ? true : undefined}
-      disabled={disabled}
+      disabled={isDisabled}
       onClick={busyClickOf({ isBusy, onClick: () => onChange(!checked) })}
       onKeyDown={busyKeyDownOf({ isBusy, onKeyDown: undefined })}
       className={cn(

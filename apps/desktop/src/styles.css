@@ -1934,6 +1934,24 @@ dialog[open]::backdrop {
   }
 }
 
+.spin-border-control::before {
+  background: conic-gradient(
+    from var(--spin-angle),
+    transparent 0deg,
+    var(--spin-border-color, var(--color-info)) 150deg,
+    transparent 158deg,
+    transparent 360deg
+  );
+}
+
+.spin-border-on-edge::before {
+  inset: -1px;
+}
+
+.spin-border-flush::before {
+  inset: 0 -8px;
+}
+
 .spin-border-info {
   --spin-border-color: var(--color-info);
 }

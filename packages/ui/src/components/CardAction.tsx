@@ -49,7 +49,7 @@ export const CardAction = ({
         data-highlighted={highlighted ? '' : undefined}
         aria-busy={isBusy ? true : undefined}
         aria-disabled={isBusy ? true : undefined}
-        disabled={disabled}
+        disabled={disabled === true && !isBusy}
         onClick={(event) => {
           event.stopPropagation();
           if (isBusy) {
@@ -64,7 +64,9 @@ export const CardAction = ({
           size === 'compact' ? 'text-chip' : 'text-meta',
           tintClasses(tone).hoverBgSoft,
           tintClasses(tone).hoverText,
-          disabled && cn(DISABLED, 'hover:bg-transparent hover:text-disabled-foreground'),
+          disabled === true &&
+            !isBusy &&
+            cn(DISABLED, 'hover:bg-transparent hover:text-disabled-foreground'),
           isBusy && BUSY,
           highlighted && cn(tintClasses(tone).bgSoft, tintClasses(tone).text),
         )}

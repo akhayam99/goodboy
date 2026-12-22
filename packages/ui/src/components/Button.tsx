@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '../cn';
 import { FOCUS_RING } from '../focusRing';
 import { PRESS_MOTION } from '../pressMotion';
-import { BUSY, BUSY_ON_FILL } from '../busyStyle';
+import { BUSY, BUSY_FLUSH, BUSY_ON_EDGE, BUSY_ON_FILL } from '../busyStyle';
 import { busyClickOf } from '../busyClickOf';
 import { busyKeyDownOf } from '../busyKeyDownOf';
 
@@ -110,16 +110,21 @@ const variantClassesOf = ({ variant, intent }: Pick<ButtonClassParams, 'variant'
   return BUTTON_VARIANT_CLASSES[variant];
 };
 
-type FilledParams = {
+type BusyLookParams = {
   readonly variant: ButtonVariant;
-  readonly intent?: ButtonIntent;
+  readonly intent: ButtonIntent | undefined;
+  readonly isFlush: boolean;
 };
 
-const isFilledOf = ({ variant, intent }: FilledParams): boolean => {
-  if (intent === 'neutral' && variant === 'primary') {
-    return false;
+const busyLookOf = ({ variant, intent, isFlush }: BusyLookParams): string => {
+  if (isFlush) {
+    return BUSY_FLUSH;
   }
-  return toneLookOf({ variant }) === 'filled';
+  const look = toneLookOf({ variant });
+  if (look === 'quiet') {
+    return BUSY;
+  }
+  return look === 'filled' && intent !== 'neutral' ? BUSY_ON_FILL : BUSY_ON_EDGE;
 };
 
 export const buttonClasses = ({
@@ -155,7 +160,7 @@ export const Button = ({
   return (
     <button
       type={type}
-      disabled={disabled}
+      disabled={disabled === true && !isBusy}
       aria-busy={isBusy ? true : undefined}
       aria-disabled={isBusy ? true : undefined}
       data-size={size}
@@ -165,7 +170,7 @@ export const Button = ({
       className={cn(
         buttonClasses({ variant, size, intent, hasOwnShape: hasOwnShapeOf({ className }) }),
         isFlush && BUTTON_FLUSH_CLASS,
-        isBusy && (isFilledOf({ variant, intent }) ? BUSY_ON_FILL : BUSY),
+        isBusy && busyLookOf({ variant, intent, isFlush }),
         className,
       )}
       onClick={busyClickOf({ isBusy, onClick })}

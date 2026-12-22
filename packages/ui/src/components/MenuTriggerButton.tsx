@@ -43,7 +43,7 @@ export const MenuTriggerButton = ({
         onKeyDown={busyKeyDownOf({ isBusy, onKeyDown: undefined })}
         aria-busy={isBusy ? true : undefined}
         aria-disabled={isBusy ? true : undefined}
-        disabled={disabled}
+        disabled={disabled && !isBusy}
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={isOpen}
@@ -53,7 +53,7 @@ export const MenuTriggerButton = ({
           'inline-flex items-center justify-center rounded-full',
           FOCUS_RING,
           TRIGGER_SIZE[size],
-          disabled
+          disabled && !isBusy
             ? 'cursor-not-allowed text-faint-foreground'
             : 'text-faint-foreground hover:bg-hover hover:text-foreground',
           isOpen && 'bg-selected text-foreground',

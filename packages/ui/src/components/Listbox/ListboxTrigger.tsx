@@ -1,7 +1,7 @@
 import type { KeyboardEvent, ReactNode, Ref } from 'react';
 import { ChevronDown } from '../../icons';
 import { cn } from '../../cn';
-import { BUSY } from '../../busyStyle';
+import { BUSY, BUSY_ON_EDGE } from '../../busyStyle';
 import { busyClickOf } from '../../busyClickOf';
 import { busyKeyDownOf } from '../../busyKeyDownOf';
 import { FOCUS_RING } from '../../focusRing';
@@ -117,7 +117,7 @@ export const ListboxTrigger = ({
         FOCUS_RING,
         isBlock ? 'flex w-full' : 'inline-flex',
         variantClasses({ variant, size, isOpen, disabled }),
-        isBusy && BUSY,
+        isBusy && (variant === 'field' ? BUSY_ON_EDGE : BUSY),
         className,
       )}
     >

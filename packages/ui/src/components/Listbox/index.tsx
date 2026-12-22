@@ -244,7 +244,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
       variant={trigger}
       size={size}
       isOpen={isOpen}
-      disabled={disabled}
+      disabled={disabled && !isBusy}
       isBusy={isBusy}
       isBlock={isBlock}
       id={id}

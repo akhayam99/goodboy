@@ -71,14 +71,16 @@ and answers again when the work ends. The product rules live in
   One look for all of them, from `busyStyle.ts`: a 1px `spin-border` ring on
   the control's own edge, in the info colour on secondary, ghost, quiet and
   icon controls and in the control's own text colour on filled primary and
-  danger. The control keeps its live fill, text and icon, with no dot, no
+  danger. On a bordered control the ring replaces the border, on a filled one it
+  runs just inside. The control keeps its live fill, text and icon, with no dot, no
   glow and no layout shift, and an icon button keeps its width. `busyLabel`
   replaces the label in the normal text colour. A busy control takes
   `aria-busy` and `aria-disabled`, never `disabled`: focus stays on it, and
   `busyClickOf` and `busyKeyDownOf` swallow its click, Enter, Space and form submit so the
   handler cannot run twice. Under reduced motion the ring holds still and the
   word carries the state. A real `disabled` still means "cannot be pressed
-  now" and keeps the grey look; busy is never drawn as disabled. A picker
+  now" and keeps the grey look; busy is never drawn as disabled, and it wins
+  when a caller passes both. A picker
   that closes on its pick (the reviewer picker) keeps its trigger busy
   and names what it is waiting for in one muted `role="status"` line under
   the field. A confirm in a menu stays open when its action throws, so the
