@@ -211,6 +211,24 @@ confirmed the licence and mirrored the exact file, with its licence text, to
 the `models-speaker-v1` release. The Whisper manifest does the same for
 `models-whisper-v1`.
 
+## Reply voice helper
+
+The helper in `apps/desktop/src-tauri/helpers/speak` turns text into speech on
+the CPU with Kyutai's Pocket TTS weights. It is a separate crate with its own
+`Cargo.toml` and `Cargo.lock`, outside the app build. No release ships it yet
+and the app does not start it. CI checks it in the `speak` job of
+`.github/workflows/rust.yml`. Its crate table, messages, platforms and
+measurements are in its
+[DEPENDENCIES.md](../apps/desktop/src-tauri/helpers/speak/DEPENDENCIES.md).
+
+Its direct crates are `candle-core` and `candle-nn` 0.9.2 (MIT OR Apache-2.0),
+`tokenizers` 0.21.4 (Apache-2.0), `rand`, `rand_distr`, `rayon`, `regex`,
+`serde` and `serde_json` (MIT OR Apache-2.0). It has no native library, no C or
+C++ and no network client. Three licences in its lockfile are outside the
+rule above and wait for the owner before a release ships the helper:
+`foldhash` (Zlib), `yoke` and `zerofrom` with their derive crates
+(Unicode-3.0), and `unicode-ident` (MIT or Apache-2.0, with Unicode-3.0).
+
 The rules for internal workspace deps (the `workspace:*` protocol, no phantom deps) live in [CONVENTIONS.md](../CONVENTIONS.md) → pnpm.
 
 ## Upgrades: stable over newest
