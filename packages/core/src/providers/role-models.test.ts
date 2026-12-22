@@ -358,7 +358,7 @@ describe('resolveRoleRouting', () => {
     for (const role of ['custom', 'report']) {
       expect(resolveRoleRouting({ role, prefs: null })).toMatchObject({
         provider: 'anthropic',
-        model: 'sonnet-5.5',
+        model: 'sonnet-5.6',
         effort: 'medium',
       });
     }
@@ -393,7 +393,7 @@ describe('resolveRoleRouting', () => {
     });
     expect(resolved).toMatchObject({
       provider: 'anthropic',
-      model: 'sonnet-5.5',
+      model: 'sonnet-5.6',
       effort: 'high',
       isOverride: false,
       pinnedUnavailable: { provider: 'cursor', model: 'composer-2.5' },

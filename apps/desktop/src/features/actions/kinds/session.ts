@@ -55,7 +55,7 @@ import { writeGoalFromWorkEvent } from '../../../store/slices/issue-briefs/write
 import { NAMES } from '../../../shared/utils/names';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import { behindBranchesOf } from '../../history/behindBranchesOf';
-import { SESSION_EXTERNAL_OPEN_ACTIONS, withSessionSubmenus } from './sessionGoToActions';
+import { SESSION_EXTERNAL_OPEN_ACTIONS } from './sessionGoToActions';
 import { copyRequestLinkLabelOf } from '../../branch/copyRequestLinkLabelOf';
 import { VERBS } from '../../../shared/utils/verbs';
 import { sessionPullRequestHostOf } from '../../../store/slices/review-source/sessionPullRequestOf';
@@ -157,6 +157,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     menuLabel: NAMES.overview,
     icon: CONCEPT_ICONS.sessions,
     group: 'open',
+    placement: 'palette',
     when: () => true,
     run: ({ facts, env }) => openLens({ env, sessionId: facts.sessionId, lens: null }),
   },
@@ -165,6 +166,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     label: NAMES.review,
     icon: CONCEPT_ICONS.review,
     group: 'open',
+    placement: 'palette',
     shortcut: 'lens.review',
     when: ({ facts }) => isUnarchived({ facts }) && !facts.isBranchless,
     run: ({ facts, env }) =>
@@ -181,6 +183,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     label: NAMES.changes,
     icon: CONCEPT_ICONS.diff,
     group: 'open',
+    placement: 'palette',
     shortcut: 'lens.files',
     when: isUnarchived,
     blockedReason: ({ facts }) => (facts.isBranchless || facts.hasMount ? null : NO_MOUNT_REASON),
@@ -210,6 +213,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     id: 'session.markUnread',
     ...VERBS.markAsUnread,
     group: 'act',
+    placement: 'palette',
     when: ({ facts }) => isUnarchived({ facts }) && facts.canMarkUnread && !facts.hasUnread,
     run: ({ facts, env }) => env.getState().markSessionUnread({ sessionId: facts.sessionId }),
   },
@@ -217,6 +221,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     id: 'session.markRead',
     ...VERBS.markAsRead,
     group: 'act',
+    placement: 'palette',
     when: ({ facts }) => isUnarchived({ facts }) && facts.hasUnread,
     run: ({ facts, env }) => env.getState().markAllAgentsSeen({ sessionId: facts.sessionId }),
   },
@@ -295,6 +300,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     label: NAMES.startField,
     icon: CONCEPT_ICONS.workflows,
     group: 'act',
+    placement: 'palette',
     when: isUnarchived,
     run: ({ facts }) => openStartRun({ sessionId: facts.sessionId }),
   },
@@ -303,6 +309,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     label: 'Link work',
     icon: Link2,
     group: 'act',
+    placement: 'palette',
     shortcut: 'session.linkWork',
     when: isUnarchived,
     run: ({ facts, env }) => {
@@ -315,6 +322,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     label: `${NAMES.setLimit}…`,
     icon: CONCEPT_ICONS.budget,
     group: 'act',
+    placement: 'palette',
     when: ({ facts }) => !facts.isArchived,
     run: ({ facts, env }) =>
       openSessionSpendLimitEdit({ state: env.getState(), sessionId: facts.sessionId }),
@@ -324,6 +332,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     label: 'Copy title',
     icon: Copy,
     group: 'copy',
+    placement: 'palette',
     when: () => true,
     run: ({ facts, env }) => env.copyText({ text: facts.title }),
   },
@@ -332,6 +341,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     label: 'Copy branch name',
     icon: GitBranch,
     group: 'copy',
+    placement: 'palette',
     when: ({ facts }) => facts.branch !== null,
     run: ({ facts, env }) => env.copyText({ text: facts.branch ?? '' }),
   },
@@ -340,6 +350,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     label: ({ facts }) => copyRequestLinkLabelOf({ host: facts.requestHost }),
     icon: VERBS.copyLink.icon,
     group: 'copy',
+    placement: 'palette',
     when: ({ facts }) => facts.prUrl !== null,
     run: ({ facts, env }) => env.copyText({ text: facts.prUrl ?? '' }),
   },
@@ -471,5 +482,5 @@ export const SESSION_KIND: ObjectKindDefinition<SessionActionTarget, SessionFact
       }),
     };
   },
-  actions: withSessionSubmenus({ definitions: SESSION_ACTIONS }),
+  actions: SESSION_ACTIONS,
 };

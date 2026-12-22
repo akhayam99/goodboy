@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROVIDER_IDS, type ModelKey, type ProviderId } from '@goodboy/types';
+import { PROVIDER_IDS, type CatalogModel, type ModelKey, type ProviderId } from '@goodboy/types';
 import { MODEL_CATALOGS } from './catalogs';
 import { followCatalogHidden } from './followCatalogHidden';
 import { latestInGroup } from './latestInGroup';
@@ -14,7 +14,8 @@ type Line = {
 
 const lineWithThreeVersions = (): Line => {
   for (const provider of PROVIDER_IDS) {
-    for (const model of MODEL_CATALOGS[provider]) {
+    const catalog: ReadonlyArray<CatalogModel> = MODEL_CATALOGS[provider];
+    for (const model of catalog) {
       const { group, checkpoint } = model.presentation;
       const [newest, before, older] = latestInGroup({
         provider,

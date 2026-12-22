@@ -221,7 +221,7 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   header and the transcript turns breathe through tokens. A row, a rail and a
   list stay dense.
 - **One overflow menu per scope.** A page, a row or a panel has at most one `⋯`,
-  of five rows or fewer. A detail page shows the menu of what it shows, the
+  of five rows or fewer, and its right click lists the same rows, six at most. A detail page shows the menu of what it shows, the
   session menu is one crumb up. A row enters a menu only when no visible
   control on the same screen already offers its verb, and a repair verb
   (refresh, resync) stays out when a key already runs it. The screen's primary

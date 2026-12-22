@@ -1,5 +1,6 @@
-import type { SessionId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../../../store/store';
+import { dockWorkspaceOf } from '../../../../store/slices/drawer/dockGridMemory/dockWorkspaceOf';
 import {
   DOCK_GRID_MOVE_KEY,
   DOCK_GRID_RECALL_KEY,
@@ -17,34 +18,30 @@ type WatchedStore = {
   readonly subscribe: (listener: (state: AppStore) => void) => () => void;
 };
 
-type SessionParams = {
-  readonly sessionId: SessionId;
+type WorkspaceParams = {
+  readonly workspaceId: WorkspaceId;
 };
 
 type Params = {
   readonly store: WatchedStore;
   readonly delayMs?: number;
-  readonly now?: () => number;
 };
 
 type PendingSave = {
-  readonly sessionId: SessionId;
+  readonly workspaceId: WorkspaceId;
   readonly grid: DrawerGrid;
-  readonly at: number;
 };
 
-export const watchSessionDockGrid = ({
+export const watchWindowDockGrid = ({
   store,
   delayMs = DOCK_GRID_SAVE_DELAY_MS,
-  now = Date.now,
 }: Params): (() => void) => {
-  const known = new Map<SessionId, string>();
+  const known = new Map<WorkspaceId, string>();
   let pending: PendingSave | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let owner = store.getState().currentSessionId;
+  let owner = dockWorkspaceOf({ state: store.getState() });
   let grid = store.getState().drawerGrid ?? EMPTY_DRAWER_GRID;
-  let scope = store.getState().dockScope;
-  dockGridOwner.take({ sessionId: owner });
+  dockGridOwner.take({ workspaceId: owner });
 
   const flush = (): void => {
     if (timer !== null) {
@@ -57,76 +54,75 @@ export const watchSessionDockGrid = ({
       return;
     }
     const stored = storedDockGridOf({ grid: job.grid });
-    if (known.get(job.sessionId) === stored) {
+    if (known.get(job.workspaceId) === stored) {
       return;
     }
     void store
       .getState()
-      .rememberDockGrid({ sessionId: job.sessionId, stored, savedAt: job.at })
+      .rememberDockGrid({ workspaceId: job.workspaceId, stored })
       .then((isSaved) => {
         if (isSaved) {
-          known.set(job.sessionId, stored);
+          known.set(job.workspaceId, stored);
         }
       });
   };
 
-  const schedule = ({ sessionId }: SessionParams): void => {
-    pending = { sessionId, grid, at: now() };
+  const schedule = ({ workspaceId }: WorkspaceParams): void => {
+    pending = { workspaceId, grid };
     if (timer !== null) {
       clearTimeout(timer);
     }
     timer = setTimeout(flush, delayMs);
   };
 
-  const recall = ({ sessionId }: SessionParams): void => {
+  const recall = ({ workspaceId }: WorkspaceParams): void => {
     queueMicrotask(() => {
-      if (store.getState().currentSessionId !== sessionId) {
+      if (dockWorkspaceOf({ state: store.getState() }) !== workspaceId) {
         return;
       }
       void store
         .getState()
-        .recallDockGrid({ sessionId })
+        .recallDockGrid({ workspaceId })
         .then((recalled) => {
           if (recalled.kind === 'shown') {
-            known.set(sessionId, recalled.stored);
+            known.set(workspaceId, recalled.stored);
             return;
           }
-          if (recalled.kind === 'outdated' && owner === sessionId) {
-            schedule({ sessionId });
+          if (recalled.kind === 'imported' && owner === workspaceId) {
+            schedule({ workspaceId });
           }
         });
     });
   };
 
   if (owner !== null) {
-    recall({ sessionId: owner });
+    recall({ workspaceId: owner });
   }
 
   const unsubscribe = store.subscribe((state) => {
     const nextGrid = state.drawerGrid ?? EMPTY_DRAWER_GRID;
-    if (state.currentSessionId !== owner) {
+    const nextOwner = dockWorkspaceOf({ state });
+    if (nextOwner !== owner) {
       dockGridMoves.cancel({ key: DOCK_GRID_MOVE_KEY });
       flush();
-      owner = state.currentSessionId;
-      dockGridOwner.take({ sessionId: owner });
+      owner = nextOwner;
+      dockGridOwner.take({ workspaceId: owner });
       grid = nextGrid;
       if (owner === null) {
         dockGridRecalls.cancel({ key: DOCK_GRID_RECALL_KEY });
         return;
       }
-      recall({ sessionId: owner });
+      recall({ workspaceId: owner });
       return;
     }
-    const isSwap = state.dockScope !== scope;
-    scope = state.dockScope;
     if (nextGrid === grid) {
       return;
     }
     grid = nextGrid;
-    if (owner === null || isSwap) {
+    if (owner === null) {
       return;
     }
-    schedule({ sessionId: owner });
+    schedule({ workspaceId: owner });
   });
 
   const rereadOnFocus = (): void => {
@@ -134,7 +130,7 @@ export const watchSessionDockGrid = ({
       return;
     }
     flush();
-    recall({ sessionId: owner });
+    recall({ workspaceId: owner });
   };
   window.addEventListener('focus', rereadOnFocus);
 
@@ -142,6 +138,6 @@ export const watchSessionDockGrid = ({
     window.removeEventListener('focus', rereadOnFocus);
     unsubscribe();
     flush();
-    dockGridOwner.take({ sessionId: null });
+    dockGridOwner.take({ workspaceId: null });
   };
 };

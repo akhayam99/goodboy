@@ -4,23 +4,6 @@ import { OPENROUTER_NEWEST_CATALOG } from './newestCatalog';
 
 export const OPENROUTER_CATALOG = [
   {
-    key: 'sonnet-4.5',
-    label: 'Claude Sonnet 4.5',
-    tier: 'turn',
-    contextWindow: 200_000,
-    presentation: {
-      family: 'claude',
-      group: 'Sonnet',
-      version: '4.5',
-      order: 70,
-      costTier: 'mid',
-    },
-    provider: 'openrouter',
-    cliId: 'openrouter/anthropic/claude-sonnet-4.5',
-    efforts: EFFORTS,
-    defaultEffort: 'medium',
-  },
-  {
     key: 'opus-4.8',
     label: 'Claude Opus 4.8',
     tier: 'turn',

@@ -1,4 +1,4 @@
-import type { SessionId } from '@goodboy/types';
+import type { WorkspaceId } from '@goodboy/types';
 import type { DockMoveTarget, DockMoveUnit } from '@goodboy/ui';
 import type { SliceDeps } from '../../slice-types';
 import { committedDockGrid } from './dockGridMemory/committedDockGrid';
@@ -11,14 +11,14 @@ import {
 } from './state';
 
 type MoveParams = {
-  readonly sessionId: SessionId | null;
+  readonly workspaceId: WorkspaceId | null;
   readonly kind: WorkspaceToolKind | TerminalPanelKey;
   readonly target: DockMoveTarget;
   readonly unit?: DockMoveUnit;
 };
 
 export const moveDockPanel = ({ set, get }: SliceDeps) => {
-  return async ({ sessionId, kind, target, unit = 'panel' }: MoveParams): Promise<boolean> => {
+  return async ({ workspaceId, kind, target, unit = 'panel' }: MoveParams): Promise<boolean> => {
     const before = get().drawerGrid ?? EMPTY_DRAWER_GRID;
     const next = gridAfterDockMove({ before, kind, target, unit });
     if (next === null) {
@@ -27,7 +27,7 @@ export const moveDockPanel = ({ set, get }: SliceDeps) => {
     const isMoved = await committedDockGrid({
       set,
       get,
-      sessionId,
+      workspaceId,
       before,
       next,
       failureTitle: "Couldn't move the panel",
@@ -52,7 +52,7 @@ export const moveDockPanel = ({ set, get }: SliceDeps) => {
         committedDockGrid({
           set,
           get,
-          sessionId,
+          workspaceId,
           before: next,
           next: before,
           failureTitle: "Couldn't bring the panel back",

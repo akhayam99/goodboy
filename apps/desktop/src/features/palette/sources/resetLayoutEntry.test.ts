@@ -28,11 +28,13 @@ describe('the Reset panel layout entry of the palette', () => {
     const reset = vi.fn().mockResolvedValue(true);
     store.setState({ saveSetting: save, resetDockGrid: reset });
 
-    const entry = resetLayoutEntry({ sessionId: SESSION });
+    const entry = resetLayoutEntry();
     entry.run();
 
     expect(entry.label).toBe('Reset panel layout');
-    await vi.waitFor(() => expect(reset).toHaveBeenCalledWith({ sessionId: SESSION }));
+    await vi.waitFor(() =>
+      expect(reset).toHaveBeenCalledWith({ workspaceId: store.getState().currentWorkspaceId }),
+    );
     expect(save).toHaveBeenCalledWith('sidebar.hidden', '0');
   });
 
@@ -41,9 +43,11 @@ describe('the Reset panel layout entry of the palette', () => {
     const reset = vi.fn().mockResolvedValue(false);
     store.setState({ saveSetting: save, resetDockGrid: reset });
 
-    resetLayoutEntry({ sessionId: null }).run();
+    resetLayoutEntry().run();
 
-    await vi.waitFor(() => expect(reset).toHaveBeenCalledWith({ sessionId: null }));
+    await vi.waitFor(() =>
+      expect(reset).toHaveBeenCalledWith({ workspaceId: store.getState().currentWorkspaceId }),
+    );
     expect(save).toHaveBeenCalledWith('sidebar.hidden', '0');
   });
 
@@ -53,7 +57,7 @@ describe('the Reset panel layout entry of the palette', () => {
     const report = vi.fn().mockResolvedValue(undefined);
     store.setState({ saveSetting: save, resetDockGrid: reset, reportError: report });
 
-    resetLayoutEntry({ sessionId: SESSION }).run();
+    resetLayoutEntry().run();
 
     await vi.waitFor(() =>
       expect(report).toHaveBeenCalledWith(

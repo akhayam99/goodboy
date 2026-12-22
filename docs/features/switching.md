@@ -27,7 +27,7 @@ The sidebar lists the workspace's sessions on every screen. **Pinned** sessions 
 
 ### Pin a session to keep it at the top
 
-Keep the sessions you return to at the top of the sidebar. **Pin session** in the session's action menu, or in **⌘K**, moves the session to the **Pinned** section of the sidebar, which ignores sort and filters. **Unpin session** puts it back. Pinned sessions keep their order on the Board.
+Keep the sessions you return to at the top of the sidebar. **Pin session** in the session's action menu, or in **⌘K**, moves the session to the **Pinned** section of the sidebar, which ignores sort and filters. **Unpin session** puts it back. Pinned sessions keep their order on the Board. Right click a row in the sidebar, or press Shift+F10, to open the same menu there.
 
 ### Open sessions side by side
 

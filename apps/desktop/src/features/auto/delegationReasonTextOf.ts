@@ -6,6 +6,7 @@ const REASON_TEXT: ReadonlyMap<string, string> = new Map([
   ['stopped', 'It was stopped.'],
   ['declined', 'You declined this step.'],
   ['process_error', 'The agent ended with an error.'],
+  ['app_error', 'The app hit an internal error and stopped it.'],
   ['model_not_available', "Its model isn't available on this account."],
   ['authentication', 'Its provider needs you to sign in again.'],
   ['delivered_with_note', "Done, with a note on what it couldn't do."],

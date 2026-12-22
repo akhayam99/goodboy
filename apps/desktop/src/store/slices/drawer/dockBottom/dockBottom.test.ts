@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { brandId, type SessionId } from '@goodboy/types';
+import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
 import { importStore, resetStoryStore, type StoryStore } from '../../../storyHarness';
@@ -56,7 +56,7 @@ describe('the bottom region under the page', () => {
   it('takes a tool dropped at the foot and leaves the dock with the rest', async () => {
     const isMoved = await store
       .getState()
-      .moveDockPanel({ sessionId: null, kind: 'monitoring', target: { at: 'bottom', index: 0 } });
+      .moveDockPanel({ workspaceId: null, kind: 'monitoring', target: { at: 'bottom', index: 0 } });
 
     expect(isMoved).toBe(true);
     expect(view()).toEqual({ bottom: ['monitoring'], layout: [['browser']] });
@@ -65,10 +65,10 @@ describe('the bottom region under the page', () => {
   it('puts a tool dropped on the first half before the one already there', async () => {
     await store
       .getState()
-      .moveDockPanel({ sessionId: null, kind: 'monitoring', target: { at: 'bottom', index: 0 } });
+      .moveDockPanel({ workspaceId: null, kind: 'monitoring', target: { at: 'bottom', index: 0 } });
     await store
       .getState()
-      .moveDockPanel({ sessionId: null, kind: 'browser', target: { at: 'bottom', index: 0 } });
+      .moveDockPanel({ workspaceId: null, kind: 'browser', target: { at: 'bottom', index: 0 } });
 
     expect(view().bottom).toEqual(['browser', 'monitoring']);
   });
@@ -77,10 +77,10 @@ describe('the bottom region under the page', () => {
     store.getState().openDrawer(TERMINAL);
     await store
       .getState()
-      .moveDockPanel({ sessionId: null, kind: 'monitoring', target: { at: 'bottom', index: 0 } });
+      .moveDockPanel({ workspaceId: null, kind: 'monitoring', target: { at: 'bottom', index: 0 } });
     await store
       .getState()
-      .moveDockPanel({ sessionId: null, kind: 'monitoring', target: { at: 'page' } });
+      .moveDockPanel({ workspaceId: null, kind: 'monitoring', target: { at: 'page' } });
 
     expect(view().bottom).toEqual([]);
     expect(view().layout.flat()).toContain('monitoring');
@@ -90,14 +90,14 @@ describe('the bottom region under the page', () => {
     const before = store.getState().drawerGrid;
     await store
       .getState()
-      .moveDockPanel({ sessionId: null, kind: 'monitoring', target: { at: 'bottom', index: 0 } });
+      .moveDockPanel({ workspaceId: null, kind: 'monitoring', target: { at: 'bottom', index: 0 } });
     await store.getState().undoLastOperation({});
 
     expect(store.getState().drawerGrid.columns).toEqual(before.columns);
     expect(view().bottom).toEqual([]);
 
     const isRefused = await store.getState().moveDockPanel({
-      sessionId: brandId<SessionId>({ value: 'session-other' }),
+      workspaceId: brandId<WorkspaceId>({ value: 'workspace-other' }),
       kind: 'monitoring',
       target: { at: 'bottom', index: 0 },
     });
@@ -108,7 +108,7 @@ describe('the bottom region under the page', () => {
   it('keeps the region height per window and refuses one below the floor', async () => {
     await store
       .getState()
-      .moveDockPanel({ sessionId: null, kind: 'monitoring', target: { at: 'bottom', index: 0 } });
+      .moveDockPanel({ workspaceId: null, kind: 'monitoring', target: { at: 'bottom', index: 0 } });
     store.getState().resizeDockBottom({ height: 320.4 });
     expect(store.getState().drawerGrid.bottom).toEqual({ keys: ['monitoring'], height: 320 });
 
@@ -119,7 +119,7 @@ describe('the bottom region under the page', () => {
   it('closes with its last tool', async () => {
     await store
       .getState()
-      .moveDockPanel({ sessionId: null, kind: 'monitoring', target: { at: 'bottom', index: 0 } });
+      .moveDockPanel({ workspaceId: null, kind: 'monitoring', target: { at: 'bottom', index: 0 } });
     const entry = store
       .getState()
       .drawerGrid.columns.flat()

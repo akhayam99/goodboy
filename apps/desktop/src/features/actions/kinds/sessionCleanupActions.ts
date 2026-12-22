@@ -14,6 +14,7 @@ export const SESSION_CLEANUP_ACTIONS: ReadonlyArray<ActionDefinition<SessionFact
     description: ({ facts }) => `${facts.mergedMountIds.length} merged branches`,
     icon: CONCEPT_ICONS.delete,
     group: 'danger',
+    placement: 'palette',
     when: ({ facts }) =>
       !facts.isArchived && facts.mergedMountIds.length >= CLEAN_UP_MERGED_MIN_BRANCHES,
     slot: () => 'inline',

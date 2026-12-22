@@ -1,4 +1,5 @@
-import { gridAfterOpen } from './gridAfterOpen';
+import { dockFloatProbe } from '@goodboy/ui';
+import { gridAfterOpenUnderPage } from './gridAfterOpenUnderPage';
 import { isPairedSlot } from './isPairedSlot';
 import { isWorkspaceTool } from './isWorkspaceTool';
 import { settledSlot } from './settledSlot';
@@ -38,7 +39,7 @@ const pairAfterOpen = ({ drawer, back, request }: Omit<Params, 'grid'>): Pair =>
 export const slotAfterOpen = ({ drawer, back, grid, request }: Params): DrawerSliceState => {
   const pair = pairAfterOpen({ drawer, back, request });
   const opened: DrawerGrid = isWorkspaceTool({ content: request })
-    ? gridAfterOpen({ grid, entry: request })
+    ? gridAfterOpenUnderPage({ grid, entry: request, floats: dockFloatProbe.floats })
     : { ...grid, focus: { at: 'detail' } };
   return settledSlot({ drawer: pair.drawer, back: pair.drawerBack, grid: opened });
 };

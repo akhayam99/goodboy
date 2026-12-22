@@ -15,6 +15,8 @@ It is kept per session and re-derived only when a recorded read changes, so a va
 
 `selectWritableMounts` maps `sessionMounts` through `toProjectMounts`, so it and its helpers (`selectMountForPath`, `selectMountById`, `selectActiveMount`) return new objects on each read once mounts load; `selectSessionForPr` builds its match object too. Subscribing to one re-renders forever and crashes with React #185. Select a primitive (`?.mountName`), use `useShallow`, or read `useAppStore.getState()` in the handler; split any object-building selector (`{ project, stage }`) into fields.
 
+A render loop can also throw out of a store `set` call, because a store write calls its subscribers at once: the turn pipeline then catches it (`readTurnStream` per event, `recoverTurnFailure` for the settle step), writes the error and a line naming where it was caught to the render crash log (`recordRenderLoop`), and no longer stores it as the agent failing. The looping component of the runs that failed with React error #185 between 5/11 and 21/12 is not found: no component subscribes to an object-building mount selector, and the navigation harness has no row that starts a turn with a Lead child on screen. The next crash in that log names the state to reproduce.
+
 A mocked-store unit test misses it. The mock scenes and `apps/desktop/src/__tests__/surfaces/primary-surfaces.test.tsx`, which mounts the main surfaces on the real store, catch it, and `navigation-flows/` beside it clicks into every page.
 
 ### A plan's run is found by its link

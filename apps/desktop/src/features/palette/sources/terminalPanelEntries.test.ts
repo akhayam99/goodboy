@@ -58,7 +58,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  dockGridOwner.take({ sessionId: null });
+  dockGridOwner.take({ workspaceId: harborline.id });
   store.setState({
     workspaces: [harborline],
     currentWorkspaceId: harborline.id,
@@ -73,7 +73,7 @@ beforeEach(async () => {
 });
 
 const entries = () =>
-  terminalPanelEntries({ grid: store.getState().drawerGrid ?? EMPTY_DRAWER_GRID, sessionId: null });
+  terminalPanelEntries({ grid: store.getState().drawerGrid ?? EMPTY_DRAWER_GRID });
 
 const labels = () => entries().map((entry) => entry.label);
 

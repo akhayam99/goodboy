@@ -14,7 +14,7 @@ describe('autoModelForRole', () => {
         autoModelForRole({ role: 'planner', providers: ['anthropic'], size: 'large' }),
       ).toEqual({
         provider: 'anthropic',
-        model: 'opus-5.5',
+        model: 'opus-5.6',
       });
     });
 
@@ -97,10 +97,10 @@ describe('autoModelForRole', () => {
       };
       expect(autoModelForRole({ role: 'implementer', providers: ['anthropic'], prefs })).toEqual({
         provider: 'anthropic',
-        model: 'sonnet-5.5',
+        model: 'sonnet-5.6',
       });
       expect(recommendedModelForRole({ role: 'implementer', provider: 'anthropic', prefs })).toBe(
-        'sonnet-5.5',
+        'sonnet-5.6',
       );
     });
 
@@ -112,7 +112,7 @@ describe('autoModelForRole', () => {
         autoModelForRole({ role: 'planner', providers: ['anthropic'], prefs, size: 'large' }),
       ).toEqual({
         provider: 'anthropic',
-        model: 'opus-5.5',
+        model: 'opus-5.6',
       });
     });
 

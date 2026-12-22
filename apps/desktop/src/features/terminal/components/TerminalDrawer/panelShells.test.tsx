@@ -113,7 +113,7 @@ describe('the shells two Terminal panels show on one worktree', () => {
         sessionId: session.id,
         payload: { terminalId: FIRST.id },
       });
-      dockGridOwner.take({ sessionId: session.id });
+      dockGridOwner.take({ workspaceId: harborline.id });
       store.setState({
         drawerGrid: {
           ...(store.getState().drawerGrid ?? EMPTY_DRAWER_GRID),

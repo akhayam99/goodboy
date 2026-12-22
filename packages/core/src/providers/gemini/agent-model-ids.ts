@@ -1,4 +1,5 @@
 export const GEMINI_AGENT_MODEL_IDS = [
+  'gemini-helium',
   'gemini-4-neon',
   'gemini-4-carbon',
   'gemini-4-hydrogen',

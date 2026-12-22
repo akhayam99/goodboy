@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { brandId } from '@goodboy/types';
-import type { SessionId } from '@goodboy/types';
+import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -21,6 +21,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
+const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 
 let store: StoryStore;
 
@@ -30,8 +31,12 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  store.setState({ sessions: [aSession({ id: SESSION_ID })], currentSessionId: SESSION_ID });
-  dockGridOwner.take({ sessionId: SESSION_ID });
+  store.setState({
+    sessions: [aSession({ id: SESSION_ID })],
+    currentSessionId: SESSION_ID,
+    currentWorkspaceId: WORKSPACE_ID,
+  });
+  dockGridOwner.take({ workspaceId: WORKSPACE_ID });
   store.getState().openDrawer({ kind: 'browser', sessionId: null, payload: null });
   store.getState().openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
 });
@@ -41,7 +46,7 @@ const openKinds = (): ReadonlyArray<string> =>
 
 const announce = (): void =>
   store.getState().announceDockFold({
-    sessionId: SESSION_ID,
+    workspaceId: WORKSPACE_ID,
     opened: 'monitoring',
     message: 'Monitor folded into the Browser tab',
   });
@@ -107,9 +112,9 @@ describe('the fold toast', () => {
     expect(openKinds()).toContain('monitoring');
   });
 
-  it('forgets the Undo once another session owns the grid', async () => {
+  it('forgets the Undo once another workspace owns the grid', async () => {
     announce();
-    dockGridOwner.take({ sessionId: null });
+    dockGridOwner.take({ workspaceId: null });
 
     expect(await store.getState().undoLastOperation()).toBe(false);
     expect(openKinds()).toContain('monitoring');

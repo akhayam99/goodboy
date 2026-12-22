@@ -111,7 +111,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         const isGridBack = await committedDockGrid({
           set,
           get,
-          sessionId: release.sessionId,
+          workspaceId: release.workspaceId,
           before: release.next,
           next: release.before,
           failureTitle: "Couldn't put the panels back",
@@ -185,11 +185,10 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       }
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
-    placeToolOnStage: async ({ workspaceId, sessionId, key, anchorId, side, title, room }) => {
+    placeToolOnStage: async ({ workspaceId, key, anchorId, side, title, room }) => {
       const refusal: StageRefusal = { sentence: null };
       return moveTool({
         workspaceId,
-        sessionId,
         change: stageChanges.toolBeside({
           anchorId,
           key,
@@ -207,11 +206,10 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         notOpenSentence: STAGE_TOOL_NOT_OPEN,
       });
     },
-    returnToolFromStage: async ({ workspaceId, sessionId, key, title, target }) => {
+    returnToolFromStage: async ({ workspaceId, key, title, target }) => {
       const refusal: StageRefusal = { sentence: null };
       return moveTool({
         workspaceId,
-        sessionId,
         change: stageChanges.toolOut({ key, refusal }),
         refusal,
         gridAfter: ({ grid }) => {

@@ -1024,14 +1024,14 @@ describe('a model the user named while its provider is a backup', () => {
   });
 
   it.each([
-    ['anthropic/opus-5.5', 'opus-5.5'],
-    ['opus-5.5', 'opus-5.5'],
-    ['Opus 5.5', 'opus-5.5'],
-    ['claude opus 5.5', 'opus-5.5'],
-    ['anthropic/sonnet-5.5', 'sonnet-5.5'],
-    ['sonnet-5.5', 'sonnet-5.5'],
-    ['Sonnet 5.5', 'sonnet-5.5'],
-    ['claude sonnet 5.5', 'sonnet-5.5'],
+    ['anthropic/opus-5.6', 'opus-5.6'],
+    ['opus-5.6', 'opus-5.6'],
+    ['Opus 5.6', 'opus-5.6'],
+    ['claude opus 5.6', 'opus-5.6'],
+    ['anthropic/sonnet-5.6', 'sonnet-5.6'],
+    ['sonnet-5.6', 'sonnet-5.6'],
+    ['Sonnet 5.6', 'sonnet-5.6'],
+    ['claude sonnet 5.6', 'sonnet-5.6'],
   ])('starts %s on Claude although Claude is a backup', async (asked, key) => {
     const outcome = ready({ outcome: await resolveWith({ request: named({ model: asked }) }) });
 
@@ -1041,7 +1041,7 @@ describe('a model the user named while its provider is a backup', () => {
   it('still skips the backup provider when no model is named', async () => {
     const outcome = ready({
       outcome: await resolveWith({
-        request: { ...named({ model: 'opus-5.5' }), isModelNamed: false, fields: {} },
+        request: { ...named({ model: 'opus-5.6' }), isModelNamed: false, fields: {} },
       }),
     });
 
@@ -1051,7 +1051,7 @@ describe('a model the user named while its provider is a backup', () => {
   it('says the provider is turned off in Settings when the named model really cannot run', async () => {
     useAppStore.setState({ workspaceOverrides: policyOf({ claude: 'off' }) });
 
-    const outcome = await resolveWith({ request: named({ model: 'anthropic/opus-5.5' }) });
+    const outcome = await resolveWith({ request: named({ model: 'anthropic/opus-5.6' }) });
     const message = outcome.kind === 'blocked' ? outcome.message : '';
 
     expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });

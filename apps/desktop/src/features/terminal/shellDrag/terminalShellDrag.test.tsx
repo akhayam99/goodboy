@@ -198,7 +198,7 @@ const ONE_STRIP: ReadonlyArray<StripParams> = [
 describe('dragging a shell tab of a Terminal', () => {
   beforeEach(async () => {
     await resetStoryStore();
-    dockGridOwner.take({ sessionId: null });
+    dockGridOwner.take({ workspaceId: WORKSPACE });
     store.setState({ currentWorkspaceId: WORKSPACE });
     store
       .getState()

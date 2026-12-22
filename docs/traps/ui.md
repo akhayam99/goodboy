@@ -33,7 +33,7 @@ When the dock has no room, the solver turns a cell into a tab of its neighbor at
 
 ### Ask is a cell of the grid
 
-Like Terminal, Browser and Monitor, so a version 2 layout row holds up to four kinds (`storedDockGridOf`). Version 1 rows still read, but a version 1 build cannot read version 2; an unparseable row leaves the default layout and says so once per session (`unreadableDockGrids`). The Ask state has no store key of its own: `selectIsAskOpen` reads the grid, and `openAsk` and `closeAsk` write it for the session they name.
+Like Terminal, Browser and Monitor, so a version 2 layout row holds up to four kinds (`storedDockGridOf`). Version 1 rows still read, but a version 1 build cannot read version 2; an unparseable row leaves the default layout and says so once per window (`unreadableDockGrids`). The Ask state has no store key of its own: `selectIsAskOpen` reads the grid, and `openAsk` and `closeAsk` write it for the session they name.
 
 ## The session rail
 

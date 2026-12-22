@@ -55,7 +55,7 @@ const dockKeysOf = () => {
 };
 
 const split = async ({ shellId, side }: { shellId: TerminalTabId; side: 'right' | 'down' }) =>
-  store.getState().splitTerminalShell({ workspaceId: WORKSPACE, sessionId: null, shellId, side });
+  store.getState().splitTerminalShell({ workspaceId: WORKSPACE, shellId, side });
 
 describe('the place of an extra Terminal panel', () => {
   it('reads back the layout it was taken from', () => {
@@ -83,7 +83,7 @@ describe('the place of an extra Terminal panel', () => {
 describe('an extra Terminal panel moves like any dock cell', () => {
   beforeEach(async () => {
     await resetStoryStore();
-    dockGridOwner.take({ sessionId: null });
+    dockGridOwner.take({ workspaceId: WORKSPACE });
     store.getState().openDrawer(BROWSER);
     store.getState().openDrawer(TERMINAL);
   });
@@ -102,7 +102,7 @@ describe('an extra Terminal panel moves like any dock cell', () => {
 
     expect(
       await store.getState().moveDockPanel({
-        sessionId: null,
+        workspaceId: WORKSPACE,
         kind: 'terminal:2',
         target: { at: 'beside', key: 'browser', side: 'before' },
       }),
@@ -116,7 +116,7 @@ describe('an extra Terminal panel moves like any dock cell', () => {
     const kept = gridOf();
     expect(
       await store.getState().moveDockPanel({
-        sessionId: null,
+        workspaceId: WORKSPACE,
         kind: 'terminal:2',
         target: { at: 'tab', key: 'browser' },
       }),
@@ -129,7 +129,7 @@ describe('an extra Terminal panel moves like any dock cell', () => {
     const stacked = dockKeysOf().find((column) => column.includes('terminal:2'));
 
     await store.getState().moveDockPanel({
-      sessionId: null,
+      workspaceId: WORKSPACE,
       kind: 'browser',
       target: { at: 'beside', key: 'terminal:2', side: 'after' },
     });

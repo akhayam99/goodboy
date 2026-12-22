@@ -68,6 +68,13 @@ Before the spawn, `providers/cli_probe.rs` reads the binary's `--version` and
 is read again). A CLI whose help does not list the flags the role depends on is
 refused with `confinement_unproven`.
 
+A working folder that is not on disk is refused with `working_dir_missing` (`ensure_working_dir` in
+`turn.rs`), before any process starts. `recoverTurnFailure` reads it as its own failure, not the provider's:
+no fallback, no cooldown. A mount turn marks the mount missing and reloads the mounts
+(`settleMissingFolder`), and the error line reads "The folder of ledger-core is gone" with the mount
+row's **Reopen** beside **Retry**. A fix run whose copy is gone fails with the cause `copy_missing`, and
+Retry makes a new copy (`resolverLaunchCopy`).
+
 ## Stop is confirmed
 
 A user Stop goes through `cancelTurnConfirmed` (`store/slices/turn/`), which

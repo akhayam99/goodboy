@@ -42,7 +42,7 @@ beforeEach(async () => {
 });
 
 const firstMove = () => {
-  const root = dockPanelEntries({ grid: GRID, sessionId: SESSION }).find(
+  const root = dockPanelEntries({ grid: GRID, workspaceId: null }).find(
     (entry) => entry.key === 'dock-move:terminal',
   );
   const entry = root?.step?.()?.entries[0];
@@ -56,7 +56,7 @@ describe('the move steps of the palette', () => {
   it('asks to restore a maximized panel before moving it', () => {
     const restoreDock = vi.fn();
     useAppStore.setState({ drawerGrid: GRID, maximizedDock: 'terminal', restoreDock });
-    const root = dockPanelEntries({ grid: GRID, sessionId: SESSION }).find(
+    const root = dockPanelEntries({ grid: GRID, workspaceId: null }).find(
       (entry) => entry.key === 'dock-move:terminal',
     );
 

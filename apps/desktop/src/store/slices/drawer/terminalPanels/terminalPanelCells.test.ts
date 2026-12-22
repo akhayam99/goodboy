@@ -46,14 +46,13 @@ const terminalOf = (kind: string) => {
 describe('the extra panels of a Terminal are real cells of the dock', () => {
   beforeEach(async () => {
     await resetStoryStore();
-    dockGridOwner.take({ sessionId: null });
+    dockGridOwner.take({ workspaceId: WORKSPACE });
     store.getState().openDrawer(TERMINAL);
   });
 
   it('finds an extra panel by its key and shows the shell it holds', async () => {
     await store.getState().splitTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: TEST,
       side: 'right',
     });
@@ -66,7 +65,7 @@ describe('the extra panels of a Terminal are real cells of the dock', () => {
   it('keeps the entry stable between reads so a selector does not loop', async () => {
     await store
       .getState()
-      .splitTerminalShell({ workspaceId: WORKSPACE, sessionId: null, shellId: TEST, side: 'down' });
+      .splitTerminalShell({ workspaceId: WORKSPACE, shellId: TEST, side: 'down' });
 
     expect(tool('terminal:2')).toBe(tool('terminal:2'));
   });
@@ -75,13 +74,11 @@ describe('the extra panels of a Terminal are real cells of the dock', () => {
     const { getState } = store;
     await getState().splitTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: TEST,
       side: 'right',
     });
     await getState().joinTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: LOGS,
       panelKey: 'terminal:2',
       index: 1,
@@ -92,7 +89,6 @@ describe('the extra panels of a Terminal are real cells of the dock', () => {
 
     await getState().joinTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: LOGS,
       panelKey: 'terminal',
       index: 0,
@@ -103,7 +99,6 @@ describe('the extra panels of a Terminal are real cells of the dock', () => {
   it('shows another shell in the first panel when its own went to a new panel', async () => {
     await store.getState().splitTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: DEV,
       side: 'right',
       known: [DEV, TEST],
@@ -116,7 +111,6 @@ describe('the extra panels of a Terminal are real cells of the dock', () => {
   it('keeps a width per panel key', async () => {
     await store.getState().splitTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: TEST,
       side: 'right',
     });
@@ -131,7 +125,6 @@ describe('the extra panels of a Terminal are real cells of the dock', () => {
   it('focuses one panel at a time and forgets the extra one when the first is focused', async () => {
     await store.getState().splitTerminalShell({
       workspaceId: WORKSPACE,
-      sessionId: null,
       shellId: TEST,
       side: 'right',
     });

@@ -28,15 +28,15 @@ edits this section first.
    control for another container; every chip opening the home of its number is
    target.
 6. **The bottom-left is the app's corner. Target.** Owned by The rail foot.
-7. **A menu shows five rows at most. Target.** Right click menus are exempt: they
-   mirror the action catalog.
+7. **A menu shows six rows at most. Target.** Right click and `⋯` render the same
+   list for an object kind; a verb past the cap is in Search or run.
 8. **The sidebar resizes and never folds. Holds.** 232px by default, 200 to 400px by drag, saved.
    One toggle in the top bar hides it (`sidebar.hidden`); an old folded choice
    changes nothing (`regressions/places-rail.test.tsx`). Hidden or open, the page
    keeps the 8px inset from the window edges on both sides (`AppShell`).
 9. **The right rail opens the dock on every screen. Holds.** A tool opens beside the
    page, in a session or out of one, and stays open from one place to the next
-   (`watchSessionDockGrid.test.ts`).
+   (`watchWindowDockGrid.test.ts`).
 
 Also guarded today:
 
@@ -379,8 +379,8 @@ A new item adds a row and an id, never an event or a listener.
   (`selectColumnPlace`), so a Go pick there adds no entry and keeps an open Impact
   page's scope.
 - The native menu bar is not bound to five rows. Every menu the app draws (a `⋯`,
-  a header menu, a popover of actions) holds five rows at most; right click menus
-  are not bound. A menu whose rows come from data (a picker, rows built by
+  a header menu, a popover of actions, a right click menu) holds six rows at most
+  and the `⋯` of a header five. A menu whose rows come from data (a picker, rows built by
   `toMenuEntries`, the history menu of the arrows) is named in the budget test with
   its reason.
 - `menu-row-budget.test.ts` reports each hand written menu's row count (literal

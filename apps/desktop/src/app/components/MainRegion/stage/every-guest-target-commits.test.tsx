@@ -132,7 +132,7 @@ beforeEach(async () => {
     shellStageNotice: {},
     undoStack: [],
   });
-  dockGridOwner.take({ sessionId: brandId<SessionId>({ value: LEDGER }) });
+  dockGridOwner.take({ workspaceId: HARBORLINE });
   useAppStore.getState().openDrawer({ kind: 'browser', sessionId: null, payload: null });
 });
 

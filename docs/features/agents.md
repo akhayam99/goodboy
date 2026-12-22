@@ -78,7 +78,7 @@ An agent that you or a restart stopped stays under **Idle** as **Stopped** until
 
 #### On the agent
 
-The role, the task and the mark of the agent's provider share one row with its menu. The menu holds at most five actions: **Rename**, **Send to Lead, read only** (or **Take over from the Lead**, or **Mark finished** on a Lead) and **Delete agent**. **Open in Changes**, **Message this agent**, **Copy name** and **Change model** stay in the right click menu, and the model control stays on the page.
+The role, the task and the mark of the agent's provider share one row with its menu. The menu holds **Rename** and **Delete agent**. Right click lists the same rows. It adds **Open agent**, **Message this agent**, **Stop** and **Change model** when they apply. The other verbs are in the command palette: **Open in Changes**, **Close**, **Reopen**, **Send to Lead, read only**, **Take over from the Lead**, **Mark finished** and **Copy name**. The model control stays on the page.
 
 An agent still named by its role is titled by its brief, and a click on the title opens the full text. A double click on the title renames the agent, a run step or a Lead. A step keeps the new name in that run only. If a save fails, the old name stays and the error shows.
 
@@ -533,7 +533,7 @@ This part is for contributors and agents who change the feature.
 
 - Model by name: `modelLineOf` is the one formatter for provider, display name and effort word. It keeps the level and the model's axis for the role card's meter (`effortLevel`, `effortLevels`, `modelLineOf.test.ts`). An id the catalog does not know keeps its own words, so a retired model still reads by name. The raw id shows in a tooltip only. "Unknown model" is only for an id with no known provider.
 - Who reads it: the Auto child card; the `u30-model-lines` scene shows the cards.
-- Failure links: a failed turn offers **Open transcript** next to **Retry**. The drawer opens on the failing call when it is known (`TranscriptErrorRow`). A run that stopped on a human call offers it on its tail. An agent page's ⋯ offers **Close** or **Reopen** with its other rows, five at most. The `u30-failure-reason` and `u30-human-call` scenes show the long Auto reason and the run tail.
+- Failure links: a failed turn offers **Open transcript** next to **Retry**. The drawer opens on the failing call when it is known (`TranscriptErrorRow`). A run that stopped on a human call offers it on its tail. A turn whose folder is gone from disk marks that worktree closed and says so by name, with **Reopen** next to **Retry**. An agent page's ⋯ offers **Close** or **Reopen** with its other rows, five at most. The `u30-failure-reason` and `u30-human-call` scenes show the long Auto reason and the run tail.
 - Conversation column: `PAGE_MEASURE.agent` is `measure` (`--measure`, 720px). `ConversationColumn` wraps it for `ChatView`, `ChatInput` and the advance rows; `SessionPageHead` takes the same measure on an agent page (`validate-scenes --only head-height`).
 - Smooth scroll: every transcript row is laid out at its real height, with no `content-visibility` skip, so no row above the reader resizes while they scroll. `useScrollPin` sets state only when a value flips, and `ChatView` hands the rows stable callbacks, so a scroll re-renders no row (`ChatView/index.scroll.test.tsx`).
 - Rhythm: `PANE_RHYTHM.transcript` holds the turn and block gaps. `splitTurns` groups the rows of `TranscriptRows` into one list per turn.

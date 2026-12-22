@@ -27,7 +27,6 @@ type OpenBesideParams = WorkspaceParams & {
 };
 
 type PlaceToolParams = WorkspaceParams & {
-  readonly sessionId: SessionId | null;
   readonly key: string;
   readonly anchorId: string;
   readonly side: PaneSide;
@@ -36,7 +35,6 @@ type PlaceToolParams = WorkspaceParams & {
 };
 
 type ReturnToolParams = WorkspaceParams & {
-  readonly sessionId: SessionId | null;
   readonly key: string;
   readonly title: string;
   readonly target?: DockMoveTarget;

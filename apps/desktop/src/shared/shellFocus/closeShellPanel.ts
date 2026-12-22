@@ -22,7 +22,7 @@ export const closeShellPanel = ({ key }: Params): void => {
     if (extra === null || workspaceId === null) {
       return;
     }
-    void state.closeTerminalPanel({ workspaceId, sessionId: extra.sessionId, panelKey });
+    void state.closeTerminalPanel({ workspaceId, panelKey });
     return;
   }
   const entry = shellPanelsOf({ state })
