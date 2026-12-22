@@ -4,8 +4,10 @@ use std::time::Duration;
 use tauri::{State, Window};
 
 use super::error::VoiceError;
-use super::session::{Captures, StartParams};
-use super::types::{MicPermission, StartedCapture, PARTIAL_EVERY_MS};
+use super::session::{Captures, ListenParams, StartParams};
+use super::types::{
+    ListeningStarted, MicPermission, StartedCapture, LISTEN_STEP_MS, PARTIAL_EVERY_MS,
+};
 
 fn check_window(caller: &str, claimed: &str) -> Result<(), VoiceError> {
     if caller != claimed {
@@ -60,6 +62,87 @@ fn tick_partials(captures: &Arc<Captures>, id: &str) {
             return;
         }
     }
+}
+
+#[tauri::command]
+pub(crate) async fn voice_listen_start(
+    captures: State<'_, Arc<Captures>>,
+    window: Window,
+    window_label: String,
+    language: String,
+    vocabulary: Vec<String>,
+    offered: Vec<String>,
+    settled: Option<String>,
+) -> Result<ListeningStarted, VoiceError> {
+    check_window(window.label(), &window_label)?;
+    blocking(&captures, move |captures| {
+        let started = captures.listen_start(ListenParams {
+            window_label: &window_label,
+            language: &language,
+            vocabulary,
+            offered,
+            settled,
+        })?;
+        if captures.claim_listen_loop(&started.listen_id) {
+            let id = started.listen_id.clone();
+            std::thread::spawn(move || run_listening(&captures, &id));
+        }
+        Ok(ListeningStarted {
+            listen_id: started.listen_id,
+        })
+    })
+    .await
+}
+
+fn run_listening(captures: &Arc<Captures>, id: &str) {
+    loop {
+        std::thread::sleep(Duration::from_millis(LISTEN_STEP_MS));
+        if !captures.listen_step(id) {
+            return;
+        }
+    }
+}
+
+#[tauri::command]
+pub(crate) async fn voice_listen_pause(
+    captures: State<'_, Arc<Captures>>,
+    window: Window,
+    window_label: String,
+    listen_id: String,
+) -> Result<(), VoiceError> {
+    check_window(window.label(), &window_label)?;
+    blocking(&captures, move |captures| {
+        captures.listen_pause(&listen_id, &window_label)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn voice_listen_resume(
+    captures: State<'_, Arc<Captures>>,
+    window: Window,
+    window_label: String,
+    listen_id: String,
+) -> Result<(), VoiceError> {
+    check_window(window.label(), &window_label)?;
+    blocking(&captures, move |captures| {
+        captures.listen_resume(&listen_id, &window_label)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn voice_listen_stop(
+    captures: State<'_, Arc<Captures>>,
+    window: Window,
+    window_label: String,
+    listen_id: String,
+) -> Result<(), VoiceError> {
+    check_window(window.label(), &window_label)?;
+    blocking(&captures, move |captures| {
+        captures.listen_stop(&listen_id, &window_label)
+    })
+    .await
 }
 
 #[tauri::command]

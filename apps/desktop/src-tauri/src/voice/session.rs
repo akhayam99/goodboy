@@ -1,6 +1,7 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use self::listen::Listen;
 use super::commit::Commits;
 use super::error::VoiceError;
 use super::ports::{VoiceEvents, VoiceSpeech};
@@ -28,6 +29,8 @@ struct Meter {
     now_ms: fn() -> i64,
 }
 
+pub(crate) use self::listen::ListenParams;
+
 struct Slot {
     id: String,
     window_label: String,
@@ -49,6 +52,8 @@ struct Inner {
     latest: Option<String>,
     next: u64,
     muted: VecDeque<MutedInterval>,
+    listen: Option<Listen>,
+    next_phrase: u64,
 }
 
 pub(crate) struct CapturesParams {
@@ -56,6 +61,7 @@ pub(crate) struct CapturesParams {
     pub speech: Arc<dyn VoiceSpeech>,
     pub events: Arc<dyn VoiceEvents>,
     pub now_ms: fn() -> i64,
+    pub is_meeting_recording: Arc<dyn Fn() -> bool + Send + Sync>,
 }
 
 pub(crate) struct Captures {
@@ -63,6 +69,7 @@ pub(crate) struct Captures {
     speech: Arc<dyn VoiceSpeech>,
     events: Arc<dyn VoiceEvents>,
     now_ms: fn() -> i64,
+    is_meeting_recording: Arc<dyn Fn() -> bool + Send + Sync>,
     inner: Mutex<Inner>,
 }
 
@@ -138,6 +145,7 @@ impl Captures {
             speech: params.speech,
             events: params.events,
             now_ms: params.now_ms,
+            is_meeting_recording: params.is_meeting_recording,
             inner: Mutex::new(Inner::default()),
         })
     }
@@ -176,6 +184,14 @@ impl Captures {
                 }
                 Readiness::Unavailable(message) => return Err(VoiceError::Unavailable(message)),
             }
+            if inner.listen.is_some() {
+                drop(inner);
+                self.listen_yield_to_hold(window_label)?;
+                inner = lock(&self.inner);
+                if inner.slot.is_some() {
+                    return Err(VoiceError::BusyInOtherWindow);
+                }
+            }
             inner.next += 1;
             let id = format!("voice-capture-{}", inner.next);
             inner.latest = Some(id.clone());
@@ -208,6 +224,7 @@ impl Captures {
             Ok(capture) => capture,
             Err(fault) => {
                 self.release(&id);
+                self.listen_after_hold();
                 let error = error_of(fault);
                 let state = match error {
                     VoiceError::Denied => MicState::Blocked,
@@ -262,6 +279,7 @@ impl Captures {
         if let Some(capture) = slot.capture.take() {
             capture.stop();
         }
+        self.listen_after_hold();
         self.events.mic_state(&slot.window_label, MicState::Working);
         let mut heard = lock(&slot.heard);
         Ok(Pending {
@@ -289,6 +307,7 @@ impl Captures {
             capture.stop();
         }
         lock(&slot.heard).samples = Vec::new();
+        self.listen_after_hold();
         self.events.mic_state(&slot.window_label, MicState::Ready);
     }
 
@@ -301,6 +320,7 @@ impl Captures {
         if let Some(id) = id {
             self.cancel(&id);
         }
+        self.listen_cancel_window(window_label);
     }
 
     fn is_latest(&self, id: &str) -> bool {
@@ -369,6 +389,7 @@ impl Captures {
             language,
             settled: None,
             is_final: false,
+            phrase: None,
             error: None,
         };
         self.events.transcript(&window_label, &payload);
@@ -415,6 +436,7 @@ impl Pending {
                 language: spoken.language.unwrap_or(language),
                 settled: spoken.settled,
                 is_final: true,
+                phrase: None,
                 error: None,
             },
             Ok(None) => TranscriptPayload {
@@ -424,6 +446,7 @@ impl Pending {
                 language,
                 settled: None,
                 is_final: true,
+                phrase: None,
                 error: None,
             },
             Err(Unheard::Superseded) => TranscriptPayload {
@@ -433,6 +456,7 @@ impl Pending {
                 language,
                 settled: None,
                 is_final: true,
+                phrase: None,
                 error: None,
             },
             Err(Unheard::Failed(message)) => TranscriptPayload {
@@ -442,6 +466,7 @@ impl Pending {
                 language,
                 settled: None,
                 is_final: true,
+                phrase: None,
                 error: Some(message),
             },
         };
@@ -450,5 +475,11 @@ impl Pending {
     }
 }
 
+mod listen;
+
+#[cfg(test)]
+mod listen_tests;
+#[cfg(test)]
+mod rig;
 #[cfg(test)]
 mod tests;
