@@ -12,7 +12,7 @@ const kindActionsOf = ({ value }: KindParams): ReadonlyArray<ActionDefinition<ne
 };
 
 const modules = import.meta.glob<Record<string, unknown>>(
-  ['./*.ts', '!./*.test.ts', '!./*.testing.ts'],
+  ['../kinds/*.ts', '!../kinds/*.test.ts'],
   { eager: true },
 );
 

@@ -4,7 +4,7 @@ import type { ActionDefinition } from '../types';
 import { DIFF_KIND } from './diff';
 import { pushDoneLabel } from './gitRuns';
 import { PULL_REQUEST_KIND } from './pullRequest';
-import { allKindActions } from './allKindActions.testing';
+import { allKindActions } from '../testing/allKindActions';
 
 const MUTATING: ReadonlyArray<string> = [
   'diff.rebase',
