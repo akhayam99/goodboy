@@ -42,6 +42,8 @@ import type { ActionDefinition, ObjectKindDefinition, MountActionTarget } from '
 import { isLeadPushingOf } from '../../../store/slices/auto-view/isLeadPushingOf';
 import { abortRebase, rebaseMount, settleRequest } from './gitRuns';
 import { mountFacts, type MountFacts } from './mountFacts';
+import { ALL_READ } from '../../../shared/lib/allRead';
+import { mountFactsReadOf } from './mountFactsReadOf';
 import { pushAction } from './pushAction';
 import { offerMountRowUndo } from './offerMountRowUndo';
 import { mountRebaseConflictOf } from './mountRebaseConflictOf';
@@ -121,6 +123,8 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.openDiff',
+    readNeeds: ['git', 'hostSettled'],
+    readingSlot: 'inline',
     ...VERBS.openInChanges,
     group: 'open',
     shortcut: 'lens.files',
@@ -207,6 +211,8 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.rebase',
+    readNeeds: ['git', 'hostSettled'],
+    readingSlot: 'inline',
     label: ({ facts }) => `Rebase on ${facts.baseBranch}`,
     icon: GitBranch,
     group: 'act',
@@ -235,6 +241,8 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   }),
   {
     id: 'mount.createPullRequest',
+    readNeeds: ['git', 'host'],
+    readingSlot: 'inline',
     label: ({ facts }) => (facts.createProvider === 'gitlab' ? 'Create MR' : 'Create PR'),
     icon: GitPullRequestCreate,
     group: 'act',
@@ -316,6 +324,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.rewriteHistory',
+    readNeeds: ['git', 'hostSettled'],
     label: NAMES.editCommits,
     icon: History,
     group: 'act',
@@ -503,6 +512,15 @@ export const mountFactsFor = ({
     keptPath:
       view.diskState === 'missing' || view.diskState === 'removed' ? null : view.lastWorktreePath,
     isRepo: (project?.kind ?? 'repo') === 'repo',
+    reads: mountFactsReadOf({
+      state,
+      sessionId,
+      mountId,
+      view,
+      isRepo: (project?.kind ?? 'repo') === 'repo',
+      status,
+      remoteKind,
+    }),
     isAttached,
     isBranchGone: state.mountBranchGone[mountId] !== undefined,
     canRestoreBranch: (state.mountBranchGone[mountId]?.restorableBranchId ?? null) !== null,
@@ -550,5 +568,6 @@ export const MOUNT_KIND: ObjectKindDefinition<MountActionTarget, MountFacts> = {
       status: target.status,
       remoteKind: target.remoteKind,
     }),
+  readOf: ({ facts }) => facts.reads ?? ALL_READ,
   actions: withSubmenus({ definitions: MOUNT_ACTIONS, open: MOUNT_OPEN_IDS, copy: MOUNT_COPY_IDS }),
 };

@@ -210,13 +210,40 @@ describe('the read state of a mount', () => {
     expect([...result.current.failedMountIds]).toEqual([MOUNT]);
   });
 
-  it('reports a failure that follows an earlier success, not the stale success', () => {
+  it('keeps the last known read when a newer read fails', () => {
     useAppStore.setState({
       mountGithub: { [MOUNT]: githubOf({ fetchedAt: READ_AT, failedAt: RETRIED_AT }) },
     });
     const { result } = reads();
 
-    expect([...result.current.failedMountIds]).toEqual([MOUNT]);
+    expect(result.current.failedMountIds.size).toBe(0);
+    expect(result.current.unreadMountIds.size).toBe(0);
+  });
+
+  it('keeps the last known read when a later read of the same mount fails', () => {
+    useAppStore.setState({
+      mountGithub: { [MOUNT]: githubOf({ fetchedAt: READ_AT, failedAt: null }) },
+    });
+    const { result } = reads();
+    expect(result.current.failedMountIds.size).toBe(0);
+
+    act(() => {
+      useAppStore.setState({
+        mountGithub: { [MOUNT]: githubOf({ fetchedAt: READ_AT, failedAt: RETRIED_AT }) },
+      });
+    });
+
+    expect(result.current.failedMountIds.size).toBe(0);
+    expect(result.current.unreadMountIds.size).toBe(0);
+  });
+
+  it('keeps the last known read of a GitLab mount when a newer read fails', () => {
+    useAppStore.setState({
+      mountRequests: { [MOUNT]: gitlabOf({ fetchedAt: READ_AT, failedAt: RETRIED_AT }) },
+    });
+    const { result } = reads();
+
+    expect(result.current.failedMountIds.size).toBe(0);
   });
 
   it('reads a silent GitLab failure from failedAt', () => {

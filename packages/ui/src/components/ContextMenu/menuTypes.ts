@@ -83,6 +83,7 @@ export type MenuEntry =
   | MenuRadioEntry
   | MenuGroupEntry
   | { readonly kind: 'separator'; readonly key: string }
+  | { readonly kind: 'skeleton'; readonly key: string }
   | { readonly kind: 'header'; readonly key: string; readonly label: string };
 
 export type MenuPoint = {

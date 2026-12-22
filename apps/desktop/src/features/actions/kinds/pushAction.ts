@@ -20,6 +20,8 @@ type Params<F> = {
 
 export const pushAction = <F extends MountFacts>({ id, slot }: Params<F>): ActionDefinition<F> => ({
   id,
+  readNeeds: ['git', 'hostSettled'],
+  readingSlot: 'inline',
   label: pushLabel,
   description: pushDescription,
   icon: ArrowUpToLine,

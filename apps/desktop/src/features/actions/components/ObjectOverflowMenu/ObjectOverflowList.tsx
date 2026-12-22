@@ -6,6 +6,7 @@ import { useObjectActions } from '../../useObjectActions';
 import { toMenuEntries } from '../../toMenuEntries';
 import type { ActionListOf, ActionMenuBehavior, ActionViewing, ObjectTarget } from '../../types';
 import type { OnArm } from '../../../../shared/components/HeaderConfirm/armedAction';
+import { readingEntriesOf } from './readingEntriesOf';
 import { visibleActionsOf } from './visibleActionsOf';
 
 const NO_ENTRIES: ReadonlyArray<MenuEntry> = [];
@@ -54,7 +55,7 @@ export const ObjectOverflowList = ({
     [base.showToast, opener],
   );
   const env = useMemo(() => ({ ...base, showToast: rowFocus.showToast }), [base, rowFocus]);
-  const { actions, run: runAction } = useObjectActions({ target, env });
+  const { actions, reading, run: runAction } = useObjectActions({ target, env });
   const run = useCallback(
     async (params: RunParams) => {
       if (track === undefined) {
@@ -75,7 +76,10 @@ export const ObjectOverflowList = ({
   );
   const entries = useMemo((): ReadonlyArray<MenuEntry> => {
     const visible = visibleActionsOf({ actions, omit, only, relabel, onlyOf });
-    const drawn = toMenuEntries({ actions: visible, env, run, onPreview, pool: actions });
+    const drawn = [
+      ...toMenuEntries({ actions: visible, env, run, onPreview, pool: actions }),
+      ...readingEntriesOf({ reading, omit, only }),
+    ];
     const base =
       isHeld === undefined
         ? drawn
@@ -111,6 +115,6 @@ export const ObjectOverflowList = ({
         onSelect: () => onArm({ action, run: () => run({ actionId: action.id }) }),
       };
     });
-  }, [actions, env, isHeld, omit, onArm, onPreview, only, onlyOf, relabel, run, trailing]);
+  }, [actions, env, isHeld, omit, onArm, onPreview, only, onlyOf, reading, relabel, run, trailing]);
   return <MenuList label={label} entries={entries} onClose={onClose} />;
 };

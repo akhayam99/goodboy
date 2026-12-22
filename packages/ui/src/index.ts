@@ -386,6 +386,7 @@ export { Ring, type RingProps, type RingTone } from './components/Ring';
 export { Meter, type MeterProps, type MeterSize } from './components/Meter';
 export { METER_TRACK } from './meterTrack';
 export { SelectableRow, type SelectableRowProps } from './components/SelectableRow';
+export { ActionSlotSkeleton } from './components/ActionSlotSkeleton';
 export { Skeleton } from './components/Skeleton';
 export { SkeletonText } from './components/SkeletonText';
 export { SkeletonRow } from './components/SkeletonRow';
