@@ -156,6 +156,7 @@ export const stageInfoOf = (
   });
   return {
     ...info,
+    ...(live.runningCount > 0 && { runningCount: live.runningCount }),
     attentionSince: attentionSinceOf({ state, session, reason: info.attention }),
   };
 };

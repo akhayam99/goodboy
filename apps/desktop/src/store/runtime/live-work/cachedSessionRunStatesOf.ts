@@ -12,6 +12,8 @@ type Entry = {
   readonly runs: ReadonlyArray<AgentRunState>;
 };
 
+const NO_RUNS: ReadonlyArray<AgentRunState> = [];
+
 const entries = new Map<SessionId, Entry>();
 
 export type CachedRunStatesState = RunStatesState & EndedRunIdsState;
@@ -25,6 +27,9 @@ export const cachedSessionRunStatesOf = ({
   state,
   sessionId,
 }: Params): ReadonlyArray<AgentRunState> => {
+  if ((state.sessionPhaseRuns[sessionId]?.length ?? 0) === 0) {
+    return NO_RUNS;
+  }
   const known = entries.get(sessionId);
   if (
     known !== undefined &&

@@ -1,8 +1,5 @@
-import { brandId, type AgentId, type Session, type SessionId } from '@goodboy/types';
-import {
-  isTurnStateLive,
-  isTurnStatePermissionBlocked,
-} from '../../../features/session/agent-lifecycle';
+import type { Session, SessionId } from '@goodboy/types';
+import { isTurnStatePermissionBlocked } from '../../../features/session/agent-lifecycle';
 import type { AppState } from '../../types';
 import type { AutoViewState } from '../../slices/auto-view/state';
 import {
@@ -10,6 +7,7 @@ import {
   type EndedRunIdsState,
 } from '../../slices/session-view/settle/endedRunIdsOf';
 import { cachedSessionRunStatesOf } from './cachedSessionRunStatesOf';
+import { liveAgentIdsOf, type LiveAgentIds } from './liveAgentIdsOf';
 import { sessionRunStatesOf, type AgentRunState } from './sessionRunStatesOf';
 
 export type LiveWorkState = Pick<AppState, 'sessions' | 'sessionPhaseRuns' | 'agentTurnState'> &
@@ -19,13 +17,10 @@ export type LiveWorkState = Pick<AppState, 'sessions' | 'sessionPhaseRuns' | 'ag
 export type SessionLiveWork = Readonly<{
   isRunning: boolean;
   isBlocked: boolean;
+  runningCount: number;
 }>;
 
-export type LiveWork = Readonly<{
-  runningAgentIds: ReadonlyArray<AgentId>;
-  blockedAgentIds: ReadonlyArray<AgentId>;
-  liveSessionIds: ReadonlyArray<SessionId>;
-}>;
+export type LiveWork = LiveAgentIds & Readonly<{ liveSessionIds: ReadonlyArray<SessionId> }>;
 
 type SessionParams = {
   readonly state: Pick<
@@ -50,10 +45,12 @@ const isStoredRunning = ({ session }: Pick<SessionParams, 'session'>): boolean =
 const liveWorkFrom = ({ state, session, runStates }: FromParams): SessionLiveWork => {
   const runs = state.sessionPhaseRuns[session.id];
   if (runs === undefined) {
-    return { isRunning: isStoredRunning({ session }), isBlocked: false };
+    return { isRunning: isStoredRunning({ session }), isBlocked: false, runningCount: 0 };
   }
+  const runningCount = runStates.filter((entry) => entry.run === 'running').length;
   return {
-    isRunning: runStates.some((entry) => entry.run === 'running'),
+    runningCount,
+    isRunning: runningCount > 0,
     isBlocked: runs.some((run) =>
       isTurnStatePermissionBlocked({ turnState: state.agentTurnState[run.id] }),
     ),
@@ -72,17 +69,7 @@ export const liveWorkOfSession = ({ state, session }: SessionParams): SessionLiv
   });
 
 export const selectLiveWork = ({ state }: LiveWorkParams): LiveWork => {
-  const runningAgentIds: AgentId[] = [];
-  const blockedAgentIds: AgentId[] = [];
-  for (const [agentId, turnState] of Object.entries(state.agentTurnState)) {
-    if (isTurnStatePermissionBlocked({ turnState })) {
-      blockedAgentIds.push(brandId<AgentId>({ value: agentId }));
-      continue;
-    }
-    if (isTurnStateLive({ turnState })) {
-      runningAgentIds.push(brandId<AgentId>({ value: agentId }));
-    }
-  }
+  const { runningAgentIds, blockedAgentIds } = liveAgentIdsOf({ state });
   const liveSessionIds: SessionId[] = [];
   for (const session of state.sessions) {
     const live = liveWorkFrom({
