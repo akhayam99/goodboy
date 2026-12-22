@@ -1,4 +1,4 @@
-use super::{expected_origin_sha, lease_refusal, mount_bases};
+use super::{default_in_listing, expected_origin_sha, lease_refusal, mount_bases};
 use crate::github::{push_with_lease_blocking, LeasePushOutcome};
 use crate::worktree::git;
 use std::path::{Path, PathBuf};
@@ -74,57 +74,126 @@ fn bases(names: &[&str]) -> Vec<String> {
 fn a_lease_push_to_the_default_branch_is_refused() {
     let f = fixture("default", true);
 
-    let error = lease_refusal(&f.work, "main", &[]).expect_err("the default branch");
+    let error = lease_refusal(&f.work, "main", &[], None).expect_err("the default branch");
 
     assert!(error.contains("default branch"));
-    assert!(lease_refusal(&f.work, "refs/heads/main", &[]).is_err());
+    assert!(lease_refusal(&f.work, "refs/heads/main", &[], None).is_err());
 }
 
 #[test]
 fn a_lease_push_to_a_branch_of_your_own_passes() {
     let f = fixture("own", true);
 
-    assert_eq!(lease_refusal(&f.work, "feature", &bases(&["main"])), Ok(()));
+    assert_eq!(
+        lease_refusal(&f.work, "feature", &bases(&["main"]), None),
+        Ok(())
+    );
 }
 
 #[test]
 fn a_lease_push_to_the_base_of_the_mount_is_refused_whatever_origin_head_says() {
     let f = fixture("base", true);
 
-    let error = lease_refusal(&f.work, "release/1.0", &bases(&["release/1.0"]))
+    let error = lease_refusal(&f.work, "release/1.0", &bases(&["release/1.0"]), None)
         .expect_err("the base of the mount");
 
     assert!(error.contains("base branch"));
-    assert!(lease_refusal(&f.work, "release/1.0", &bases(&["origin/release/1.0"])).is_err());
+    assert!(lease_refusal(
+        &f.work,
+        "release/1.0",
+        &bases(&["origin/release/1.0"]),
+        None
+    )
+    .is_err());
+}
+
+#[test]
+fn without_origin_head_origin_is_asked_for_its_default() {
+    let f = fixture("asked", false);
+    ok(
+        &f.work,
+        &["push", "-q", "origin", "main:refs/heads/production"],
+    );
+    ok(
+        &f.remote,
+        &["symbolic-ref", "HEAD", "refs/heads/production"],
+    );
+
+    let error = lease_refusal(&f.work, "production", &bases(&["origin/main"]), None)
+        .expect_err("the default branch origin names");
+
+    assert!(error.contains("default branch"));
+    assert_eq!(
+        lease_refusal(&f.work, "feature", &bases(&["origin/main"]), None),
+        Ok(())
+    );
 }
 
 #[test]
 fn without_origin_head_the_known_default_names_on_origin_stay_protected() {
     let f = fixture("known", false);
+    ok(
+        &f.work,
+        &["push", "-q", "origin", "main:refs/heads/production"],
+    );
+    ok(
+        &f.remote,
+        &["symbolic-ref", "HEAD", "refs/heads/production"],
+    );
 
-    assert!(lease_refusal(&f.work, "main", &[]).is_err());
-    assert_eq!(lease_refusal(&f.work, "feature", &[]), Ok(()));
+    assert!(lease_refusal(&f.work, "main", &[], None).is_err());
+    assert_eq!(lease_refusal(&f.work, "feature", &[], None), Ok(()));
 }
 
 #[test]
 fn an_unknown_default_refuses_every_force_push_and_says_how_to_fix_it() {
     let f = fixture("unknown", false);
-    ok(&f.work, &["update-ref", "-d", "refs/remotes/origin/main"]);
+    let gone = f.remote.join("gone");
+    ok(
+        &f.work,
+        &["remote", "set-url", "origin", gone.to_str().unwrap()],
+    );
 
-    let error = lease_refusal(&f.work, "feature", &[]).expect_err("an unknown default");
+    let error = lease_refusal(&f.work, "feature", &[], None).expect_err("an unknown default");
 
     assert!(error.contains("git remote set-head origin --auto"));
     assert!(error.contains("plain push still works"));
 }
 
 #[test]
-fn a_known_base_is_enough_when_the_default_is_unknown() {
+fn a_known_base_is_not_enough_when_the_default_is_unknown() {
     let f = fixture("known-base", false);
-    ok(&f.work, &["update-ref", "-d", "refs/remotes/origin/main"]);
+    let gone = f.remote.join("gone");
+    ok(
+        &f.work,
+        &["remote", "set-url", "origin", gone.to_str().unwrap()],
+    );
 
-    assert!(lease_refusal(&f.work, "feature", &bases(&["origin/production"])).is_ok());
-    assert!(lease_refusal(&f.work, "production", &bases(&["origin/production"])).is_err());
-    assert!(lease_refusal(&f.work, "feature", &bases(&[" "])).is_err());
+    assert!(lease_refusal(&f.work, "feature", &bases(&["origin/main"]), None).is_err());
+    assert!(lease_refusal(&f.work, "main", &bases(&["origin/main"]), None).is_err());
+}
+
+#[test]
+fn a_recorded_default_needs_no_answer_from_origin() {
+    let f = fixture("recorded", true);
+    let gone = f.remote.join("gone");
+    ok(
+        &f.work,
+        &["remote", "set-url", "origin", gone.to_str().unwrap()],
+    );
+
+    assert_eq!(lease_refusal(&f.work, "feature", &[], None), Ok(()));
+    assert!(lease_refusal(&f.work, "main", &[], None).is_err());
+}
+
+#[test]
+fn the_default_is_read_from_the_head_line_only() {
+    assert_eq!(
+        default_in_listing("ref: refs/heads/release/1.0\tHEAD\nabc123\tHEAD\n"),
+        Some("release/1.0".to_string())
+    );
+    assert_eq!(default_in_listing("abc123\tHEAD\n"), None);
+    assert_eq!(default_in_listing(""), None);
 }
 
 #[test]

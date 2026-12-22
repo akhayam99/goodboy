@@ -640,7 +640,7 @@ pub(crate) fn push_with_lease_blocking(
     source_sha: Option<&str>,
     token: Option<&str>,
 ) -> Result<LeasePushOutcome, GithubError> {
-    crate::push_guard::lease_refusal(std::path::Path::new(cwd), branch, base_branches)
+    crate::push_guard::lease_refusal(std::path::Path::new(cwd), branch, base_branches, token)
         .map_err(GithubError::Validation)?;
     let owned = lease_push_args(branch, expected_remote_sha, source_sha)
         .map_err(GithubError::Validation)?;

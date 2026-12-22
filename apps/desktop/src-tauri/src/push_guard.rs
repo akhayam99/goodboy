@@ -4,7 +4,7 @@ use rusqlite::Connection;
 
 const KNOWN_DEFAULT_BRANCHES: [&str; 4] = ["main", "master", "develop", "trunk"];
 
-const UNKNOWN_DEFAULT_REFUSAL: &str = "A force push is refused: this checkout does not record which branch is the default of origin. Run git remote set-head origin --auto once, then try again. A plain push still works.";
+const UNKNOWN_DEFAULT_REFUSAL: &str = "A force push is refused: this checkout does not record which branch is the default of origin, and origin did not say. Check the connection, or run git remote set-head origin --auto once, then try again. A plain push still works.";
 const NEVER_PUSHED_REFUSAL: &str =
     "This branch is not on origin as far as this machine knows. Push it normally first.";
 const ORIGIN_MOVED_REFUSAL: &str =
@@ -35,21 +35,43 @@ fn has_origin_ref(cwd: &Path, name: &str) -> bool {
     .is_ok()
 }
 
-fn protected_defaults(cwd: &Path) -> Vec<String> {
+fn default_in_listing(listing: &str) -> Option<String> {
+    listing
+        .lines()
+        .filter_map(|line| line.strip_prefix("ref: refs/heads/"))
+        .filter_map(|line| line.split_once('\t'))
+        .find(|(_, name)| *name == "HEAD")
+        .map(|(branch, _)| branch.to_string())
+        .filter(|branch| !branch.is_empty())
+}
+
+fn asked_default(cwd: &Path, token: Option<&str>) -> Option<String> {
+    let listing = crate::remote_auth::run_git_authenticated(
+        &["ls-remote", "--symref", "origin", "HEAD"],
+        &cwd.to_string_lossy(),
+        token,
+    )
+    .ok()
+    .filter(|listing| listing.exit_code == 0)?;
+    default_in_listing(&listing.stdout)
+}
+
+fn protected_defaults(cwd: &Path, token: Option<&str>) -> Option<Vec<String>> {
     if let Some(name) = crate::worktree::resolve_origin_head(cwd) {
-        return vec![name];
+        return Some(vec![name]);
     }
-    KNOWN_DEFAULT_BRANCHES
+    let known = KNOWN_DEFAULT_BRANCHES
         .iter()
         .filter(|name| has_origin_ref(cwd, name))
-        .map(|name| (*name).to_string())
-        .collect()
+        .map(|name| (*name).to_string());
+    asked_default(cwd, token).map(|asked| std::iter::once(asked).chain(known).collect())
 }
 
 pub(crate) fn lease_refusal(
     cwd: &Path,
     branch: &str,
     base_branches: &[String],
+    token: Option<&str>,
 ) -> Result<(), String> {
     let branch = short_branch(branch);
     let is_base = base_branches
@@ -61,13 +83,8 @@ pub(crate) fn lease_refusal(
             "A force push to {branch} is refused: it is the base branch of this mount. Push a branch of your own."
         ));
     }
-    let defaults = protected_defaults(cwd);
-    let is_base_known = base_branches
-        .iter()
-        .any(|base| !short_base(base).is_empty());
-    if defaults.is_empty() && !is_base_known {
-        return Err(UNKNOWN_DEFAULT_REFUSAL.to_string());
-    }
+    let defaults =
+        protected_defaults(cwd, token).ok_or_else(|| UNKNOWN_DEFAULT_REFUSAL.to_string())?;
     if defaults
         .iter()
         .any(|name| name.eq_ignore_ascii_case(branch))

@@ -664,6 +664,7 @@ pub(super) async fn push(
                     std::path::Path::new(&cwd),
                     &push_branch,
                     &base_branches,
+                    token.as_deref(),
                 )?;
                 Some(crate::push_guard::expected_origin_sha(
                     &cwd,

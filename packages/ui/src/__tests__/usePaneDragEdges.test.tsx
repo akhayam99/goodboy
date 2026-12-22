@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { paneDragStore } from '../pane/paneDragStore';
 import { paneDropRegistry, type PaneDropTarget } from '../pane/paneDropTarget';
@@ -78,6 +78,37 @@ afterEach(() => {
   unregister = null;
   paneDragStore.set({ view: null });
   document.body.removeAttribute(SPLIT_DRAG_ATTRIBUTE);
+});
+
+describe('a release before the next zone is drawn', () => {
+  const PAIR_CELLS: ReadonlyArray<PaneCellBox> = [
+    { id: 'ledger-core', rect: WIDE },
+    { id: 'payments-api', rect: { x: 408, y: 0, width: 400, height: 300 } },
+  ];
+
+  it('drops on the zone on screen, not on the one still waiting', async () => {
+    const { onDrop } = setup({ cells: () => PAIR_CELLS });
+    const shown = paneDragStore.get()?.zone;
+    fireEvent.pointerMove(window, { buttons: 1, clientX: 608, clientY: 150, pointerId: 1 });
+    expect(paneDragStore.get()?.zone).toEqual(shown);
+
+    await dropAt({ x: 608, y: 150 });
+
+    expect(shown).toBeDefined();
+    expect(onDrop).toHaveBeenCalledWith(expect.objectContaining({ zone: shown }));
+  });
+
+  it('drops on the next zone once it is drawn', async () => {
+    const { onDrop } = setup({ cells: () => PAIR_CELLS });
+    const first = paneDragStore.get()?.zone;
+    fireEvent.pointerMove(window, { buttons: 1, clientX: 608, clientY: 150, pointerId: 1 });
+    await waitFor(() => expect(paneDragStore.get()?.zone).not.toEqual(first));
+    const shown = paneDragStore.get()?.zone;
+
+    await dropAt({ x: 608, y: 150 });
+
+    expect(onDrop).toHaveBeenCalledWith(expect.objectContaining({ zone: shown }));
+  });
 });
 
 describe('a pane drag that goes wrong', () => {
