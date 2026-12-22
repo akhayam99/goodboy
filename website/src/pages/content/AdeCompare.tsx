@@ -1,4 +1,5 @@
 import { ADE_GUIDE } from './adeGuide';
+import { GuideLinks } from './GuideLinks';
 
 export const AdeCompare = () => (
   <section className="guideSection" aria-labelledby="ade-compare">
@@ -27,6 +28,7 @@ export const AdeCompare = () => (
           ))}
         </tbody>
       </table>
+      <GuideLinks links={ADE_GUIDE.compare.links} />
     </div>
   </section>
 );

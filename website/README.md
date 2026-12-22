@@ -219,7 +219,13 @@ is too long.
   question is the bulk of the page: the Goodboy section comes last and stays
   short. It adds something a reader cannot get elsewhere: a real command, a
   screen from the app, a failure we hit, a number with how it was measured.
-  Two guides never answer the same question; sharpen one or merge them. The
+  Two guides never answer the same question; sharpen one or merge them. When two
+  guides sit close, one owns the question and the other links to it: `/agentic-ide`
+  owns "ide vs ade" and "agentic IDE" while the ADE guide owns what an ADE is,
+  `/run-multiple-claude-code-sessions-at-once` owns the Claude Code commands,
+  `/run-multiple-coding-agents-in-parallel` owns how to start and how many,
+  `/manage-multiple-coding-agent-sessions` owns which session needs you, and the
+  worktrees guide owns whether each agent needs a worktree. The
   `updated` date moves only when that guide's content changes, never in a sweep.
   Under the lead every guide and the ADE page show the author's name, linked to his LinkedIn profile, and the date
   (`GuideByline`), with the name from `website/src/lib/AUTHOR.ts`, the same source as

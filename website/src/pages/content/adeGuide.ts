@@ -30,7 +30,7 @@ export type AdeChoice = {
 
 export const ADE_GUIDE = {
   published: '2026-11-24',
-  updated: '2026-12-13',
+  updated: '2026-12-22',
   title: 'What is an agentic development environment (ADE)?',
   definition:
     'An agentic development environment (ADE), also called an agent development environment, is where you run several coding agents at once and stay in charge of the work. Each agent works on its own branch in an isolated copy of the code, and you review its diff before anything merges. An IDE helps you write code, and an ADE helps you direct the agents that write it.',
@@ -41,6 +41,7 @@ export const ADE_GUIDE = {
   compare: {
     heading: 'ADE, IDE and terminal agents',
     intro: 'Each row is a question to put to any tool that calls itself an ADE.',
+    links: [{ label: 'IDE vs ADE: which one you need', href: SITE.guides.agenticIde }],
     columns: ['IDE with an assistant', 'Terminal agent', 'ADE'],
     rows: [
       {
@@ -133,7 +134,7 @@ export const ADE_GUIDE = {
   choose: {
     heading: 'How to choose an agentic development environment',
     intro:
-      'An ADE is sometimes called an agentic IDE, and the name matters less than the answers. Put these six questions to any tool before you commit to it.',
+      'Many tools call themselves an ADE, and the answers matter more than the name. Put these six questions to any of them before you commit.',
     items: [
       {
         id: 'choose-parallel',
@@ -182,19 +183,9 @@ export const ADE_GUIDE = {
     heading: 'Common questions',
     items: [
       {
-        question: 'Is an ADE the same as an agentic IDE?',
-        answer:
-          'The names overlap, and no standard says where one ends. Judge the tool by the six questions above, not by its label.',
-      },
-      {
         question: 'What is the difference between an orchestrator and an ADE?',
         answer:
           'An orchestrator starts agents and hands out work. An ADE adds the rest: a separate copy of the code for each agent, shared context, review before merge and spend limits. In Goodboy the Lead is the orchestrating agent, and the app around it is the ADE.',
-      },
-      {
-        question: 'Is an ADE the same as an IDE?',
-        answer:
-          'No. An IDE is built around you editing files, and an ADE around agents doing the editing while you direct and review. The two work side by side.',
       },
       {
         question: 'Do I need to replace my editor?',
@@ -233,6 +224,7 @@ export const ADE_GUIDE = {
   readonly compare: {
     readonly heading: string;
     readonly intro: string;
+    readonly links: readonly AdeLink[];
     readonly columns: readonly string[];
     readonly rows: readonly AdeCompareRow[];
   };
