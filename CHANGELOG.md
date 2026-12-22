@@ -12,6 +12,76 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.65.0
+
+This release shows you the layout before you drop a pane, gives every session one honest state, and lets the Lead force push safely.
+
+### New
+
+#### Live layout while you drag
+<!-- gb area=app pr=2918 -->
+
+You can now see the final layout while you drag a tool, a session or a pane: everything on screen takes its final size before you drop. Terminal, Browser, Monitoring and Ask live in one dock for the whole window, so changing session moves nothing.
+
+We wanted you to understand where a pane goes by looking at it, not by trying.
+
+#### Pinned sessions you can order
+<!-- gb area=sessions pr=2918 -->
+
+You can now drag a session onto Pinned in the sidebar, or drag a pinned one to a new place. Shift+Return and the arrow keys do the same, and ⌘Z puts it back.
+
+#### Right click on every row
+<!-- gb area=app pr=2918 -->
+
+You can now right click sessions in the sidebar, agents, tabs, projects, events and every other row to get the same menu as its ⋯ button.
+
+#### Rebase conflicts for the Lead
+<!-- gb area=review pr=2918 -->
+
+You can now hand a rebase conflict to the Lead of the session with Send to Lead, and add a hint. Without a Lead, Start new Lead starts one on that conflict.
+
+#### New models
+<!-- gb area=providers pr=2918 -->
+
+You can now pick Claude Opus 5.6 and Sonnet 5.6, Gemini Helium and new free models on OpenCode. A model your provider's own tool lists shows up in the picker after Test connection.
+
+### Improved
+
+#### Session and agent states
+<!-- gb area=sessions pr=2918 -->
+
+Every screen now says the same thing about a run: Running, Needs you, Stopped or Done. A second Goodboy window follows along without a reload, and a Lead waiting for its agents counts as running.
+
+#### Force push from the Lead
+<!-- gb area=agents pr=2918 -->
+
+The Lead now force pushes a rebased branch by itself when your files stayed the same, and asks when they changed. Each branch shows whether it was pushed or why not, and Undo force push restores it. Goodboy never force pushes your default or base branch.
+
+#### Lead after a merge
+<!-- gb area=agents pr=2918 -->
+
+When every branch of a Lead is merged or closed, your next message waits while you choose: start a new Lead with the notes carried over, or continue there.
+
+#### Session page while it loads
+<!-- gb area=sessions pr=2918 -->
+
+A session now opens once its facts are read, so its actions no longer change under your pointer. Not now keeps a suggestion away until the situation changes.
+
+#### Project descriptions
+<!-- gb area=app pr=2918 -->
+
+You can now read a long project description in full on the Workspace page, and click a project to edit it.
+
+### Fixed
+
+- Fixed sessions showing as idle while an agent was working, and as running after everything had ended. <!-- gb area=sessions pr=2918 -->
+- Fixed agents staying open after a restart or after a later try had replaced them. <!-- gb area=agents pr=2918 -->
+- Fixed the Lead asking for permissions it already had when it pushed or rebased a branch. <!-- gb area=agents pr=2918 -->
+- Fixed small requests getting a review and extra agents they did not need. <!-- gb area=agents pr=2918 -->
+- Fixed Push and Rebase disappearing when your code host could not be reached. <!-- gb area=review pr=2918 -->
+- Fixed an agent whose folder was deleted failing with no reason and no way to reopen it. <!-- gb area=agents pr=2918 -->
+- Fixed a dropped folder losing commits that were not pushed anywhere. <!-- gb area=storage pr=2918 -->
+
 ## Goodboy v0.64.2
 
 This release makes the Lead follow your provider order and keeps its recovery from failed agents out of your chat.
