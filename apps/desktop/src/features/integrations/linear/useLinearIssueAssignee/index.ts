@@ -48,7 +48,7 @@ export const useLinearIssueAssignee = ({ issue, workspaceId, projectId }: Params
       latestRef.current += 1;
       const sequence = latestRef.current;
       setSaved({ assignee: name === null ? null : { name } });
-      const run = queueRef.current.then(async () => {
+      const execute = async (): Promise<void> => {
         if (issueIdRef.current !== issueId) {
           return;
         }
@@ -72,8 +72,9 @@ export const useLinearIssueAssignee = ({ issue, workspaceId, projectId }: Params
           }
           throw error;
         }
-      });
-      queueRef.current = run.catch(() => undefined);
+      };
+      const run = queueRef.current.then(execute, execute);
+      queueRef.current = run;
       return run;
     },
     [workspaceId, issueId, projectId],

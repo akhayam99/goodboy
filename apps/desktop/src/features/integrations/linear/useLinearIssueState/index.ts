@@ -46,7 +46,7 @@ export const useLinearIssueState = ({ issue, workspaceId, projectId }: Params): 
       latestRef.current += 1;
       const sequence = latestRef.current;
       setSaved({ name, type });
-      const run = queueRef.current.then(async () => {
+      const execute = async (): Promise<void> => {
         if (issueIdRef.current !== issueId) {
           return;
         }
@@ -65,8 +65,9 @@ export const useLinearIssueState = ({ issue, workspaceId, projectId }: Params): 
           }
           throw error;
         }
-      });
-      queueRef.current = run.catch(() => undefined);
+      };
+      const run = queueRef.current.then(execute, execute);
+      queueRef.current = run;
       return run;
     },
     [workspaceId, issueId, projectId],

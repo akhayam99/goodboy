@@ -543,7 +543,7 @@ describe('Listbox star', () => {
       <Listbox ariaLabel="Theme" options={THEMES} value="light" onChange={onChange} />,
     );
     fireEvent.click(screen.getByRole('combobox', { name: 'Theme' }));
-    expect(screen.getByRole('listbox')).toBeDefined();
+    expect(screen.queryByRole('listbox')).not.toBeNull();
 
     rerender(
       <Listbox ariaLabel="Theme" options={THEMES} value="light" isBusy onChange={onChange} />,

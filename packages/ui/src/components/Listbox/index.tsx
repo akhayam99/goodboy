@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Search } from '../../icons';
 import { cn } from '../../cn';
@@ -12,6 +12,7 @@ import { filterOptions, type ListboxMatch } from './filterOptions';
 import { HighlightedLabel } from './HighlightedLabel';
 import { ListboxList, listboxOptionId } from './ListboxList';
 import { ListboxTrigger } from './ListboxTrigger';
+import { useCloseToTrigger } from './useCloseToTrigger';
 import type {
   ListboxCreate,
   ListboxOption,
@@ -143,10 +144,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
       : undefined;
   const keyItems = useMemo(() => keyItemsOf({ entries, createLabel }), [createLabel, entries]);
 
-  const closeToTrigger = useCallback(() => {
-    dropdown.close();
-    triggerRef.current?.focus();
-  }, [dropdown]);
+  const closeToTrigger = useCloseToTrigger({ dropdown, triggerRef, isBusy });
 
   const commit = (index: number) => {
     if (index === entries.length && createLabel !== undefined && create !== undefined) {
@@ -206,12 +204,6 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
     }
     setActiveIndex(edgeIndex({ items: keyItems, isLast: false }));
   }, [query]);
-
-  useEffect(() => {
-    if (isBusy && dropdown.open) {
-      closeToTrigger();
-    }
-  }, [closeToTrigger, dropdown.open, isBusy]);
 
   const activeId =
     isOpen && activeIndex >= 0 ? listboxOptionId({ id: listboxId, index: activeIndex }) : undefined;
