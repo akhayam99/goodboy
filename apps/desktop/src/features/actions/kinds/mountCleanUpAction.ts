@@ -25,6 +25,8 @@ const notesOf = ({ facts }: Params): ReadonlyArray<string> =>
 
 export const MOUNT_CLEAN_UP_ACTION: ActionDefinition<MountFacts> = {
   id: 'mount.cleanUp',
+  isReadNeeded: true,
+  readingSlot: 'inline',
   label: `${NAMES.deleteLocalBranch}…`,
   icon: CONCEPT_ICONS.delete,
   group: 'danger',

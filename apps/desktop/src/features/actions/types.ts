@@ -15,6 +15,7 @@ import type {
 } from '@goodboy/types';
 import type { ArtifactGeneration } from '../artifacts/artifactCollection';
 import type { Place } from '../../store/slices/navigation/types';
+import type { FactRead } from '../../shared/lib/factRead';
 import type { RecordFacts } from './kinds/record';
 import type { CommitFacts } from './kinds/commit';
 import type { DiffFileFacts } from './kinds/diffFile';
@@ -185,6 +186,8 @@ export type ActionDefinition<F> = {
   readonly preview?: (params: FactsParams<F>) => ActionPreview | null;
   readonly description?: (params: FactsParams<F>) => string | null;
   readonly when: (params: FactsParams<F>) => boolean;
+  readonly isReadNeeded?: boolean;
+  readonly readingSlot?: ActionSlot;
   readonly blockedReason?: (params: FactsParams<F>) => string | null;
   readonly confirm?: (params: FactsParams<F>) => ActionConfirm | null;
   readonly isUndoable?: boolean;
@@ -211,6 +214,13 @@ export type ObjectKindDefinition<T, F> = {
   readonly facts: (params: FactsSourceParams<T>) => F | null;
   readonly actions: ReadonlyArray<ActionDefinition<F>>;
   readonly adapted?: (params: FactsParams<F>) => ReadonlyArray<ActionDefinition<F>>;
+  readonly readOf?: (params: FactsParams<F>) => FactRead;
+};
+
+export type ReadingAction = {
+  readonly id: string;
+  readonly group: ActionGroup;
+  readonly slot: ActionSlot;
 };
 
 export type ResolvedAction = {

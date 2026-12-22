@@ -1,5 +1,8 @@
 import type { AppStore } from '../../store/store';
 import { resolveActions } from './resolveActions';
+import { isActionDrawn } from './isActionDrawn';
+import { readingActionsOf } from './readingActionsOf';
+import type { FactRead } from '../../shared/lib/factRead';
 import { AGENT_KIND } from './kinds/agent';
 import { ARTIFACT_KIND } from './kinds/artifact';
 import { CHAT_KIND } from './kinds/chat';
@@ -57,6 +60,7 @@ import type {
   ActionViewing,
   ObjectKindDefinition,
   ObjectTarget,
+  ReadingAction,
   ResolvedAction,
 } from './types';
 
@@ -69,6 +73,8 @@ type RunActionParams = {
 export type BoundObject = {
   readonly noun: string;
   readonly facts: object;
+  readonly read: FactRead;
+  readonly reading: ReadonlyArray<ReadingAction>;
   readonly resolve: (params?: {
     readonly viewing?: ActionViewing | null;
   }) => ReadonlyArray<ResolvedAction>;
@@ -102,13 +108,19 @@ const bind = <T, F extends object>({
     return null;
   }
   const definitions = definitionsFor({ definition, facts });
+  const read = definition.readOf?.({ facts }) ?? 'read';
   return {
     noun: definition.noun,
     facts,
-    resolve: ({ viewing = null } = {}) => resolveActions({ definitions, facts, viewing }),
+    read,
+    reading: readingActionsOf({ definitions, read }),
+    resolve: ({ viewing = null } = {}) => resolveActions({ definitions, facts, viewing, read }),
     run: async ({ actionId, env, choice = null }) => {
       const found = definitions.find((candidate) => candidate.id === actionId);
-      if (found === undefined || !found.when({ facts, viewing: env.viewing })) {
+      if (
+        found === undefined ||
+        !isActionDrawn({ definition: found, facts, viewing: env.viewing, read })
+      ) {
         return 'unchanged';
       }
       if ((found.blockedReason?.({ facts }) ?? null) !== null) {

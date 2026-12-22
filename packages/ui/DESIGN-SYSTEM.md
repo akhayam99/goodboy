@@ -1708,7 +1708,10 @@ appeared stays at least 160 ms (`SKELETON_HOLD_MS`), and it fades out over
 120 ms (`SKELETON_FADE_MS`) from the moment the data is there and the hold is
 met. The rule applies to the first mount per key: a mount that already has
 data shows content at once, and a refresh never brings a skeleton back.
-Reduced motion swaps in place at the same times.
+Reduced motion swaps in place at the same times. `ActionSlotSkeleton` follows the
+same gate for a button that is not known yet: it holds the height of the button
+`size` and one of two widths (one word, two words) from the first frame, so the row
+does not move when the button lands, and draws the bar after the 150 ms.
 
 **Three durations, two curves, two springs.** Every transition and animation takes one of
 `--duration-quick` (120ms: a popover, a fade, anything that leaves),

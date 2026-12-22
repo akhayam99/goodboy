@@ -2,7 +2,14 @@ import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import { useAppStore } from '../../../store';
 import { bindTarget, runObjectActionWithOutcome, type BoundObject } from '../registry';
 import { isSameFacts } from '../isSameFacts';
-import type { ActionEnv, ActionRunOutcome, ObjectTarget, ResolvedAction } from '../types';
+import type { FactRead } from '../../../shared/lib/factRead';
+import type {
+  ActionEnv,
+  ActionRunOutcome,
+  ObjectTarget,
+  ReadingAction,
+  ResolvedAction,
+} from '../types';
 
 type Params = {
   readonly target: ObjectTarget | null;
@@ -17,6 +24,8 @@ type RunParams = {
 export type ObjectActions = {
   readonly noun: string | null;
   readonly actions: ReadonlyArray<ResolvedAction>;
+  readonly read: FactRead;
+  readonly reading: ReadonlyArray<ReadingAction>;
   readonly run: (params: RunParams) => Promise<void>;
   readonly runWithOutcome: (params: RunParams) => Promise<ActionRunOutcome>;
 };
@@ -25,6 +34,8 @@ type Snapshot = {
   readonly target: ObjectTarget | null;
   readonly bound: BoundObject | null;
 };
+
+const NO_READING: ReadonlyArray<ReadingAction> = [];
 
 const isSameTarget = (a: ObjectTarget | null, b: ObjectTarget | null): boolean =>
   isSameFacts({ previous: a, next: b });
@@ -66,5 +77,12 @@ export const useObjectActions = ({ target, env }: Params): ObjectActions => {
     [runWithOutcome],
   );
 
-  return { noun: bound?.noun ?? null, actions, run, runWithOutcome };
+  return {
+    noun: bound?.noun ?? null,
+    actions,
+    read: bound?.read ?? 'read',
+    reading: bound?.reading ?? NO_READING,
+    run,
+    runWithOutcome,
+  };
 };

@@ -30,6 +30,13 @@ read the same list, so a verb never lives on one surface only.
   `viewing`): the artifact viewer its artifact, the agent header and messages
   (`TranscriptViewingContext`) its agent, the run page its run. Open, Open agent and
   Open run are never offered for the object on screen.
+- **Unknown is not no.** A verb that depends on a read fact (`isReadNeeded: true`: Push,
+  Create PR, Rebase, Open changes, Edit commits, Delete branch) is drawn only when
+  the kind's `readOf` says `read`. The mount kind reads git status and the host
+  together (`mountFactsReadOf`). While it reads, an inline verb leaves its slot as an
+  `ActionSlotSkeleton` of the same size and the menu draws one skeleton row per
+  group (`readingActionsOf`); after a failed read the verb is absent, never a guessed
+  one. Verbs that need no read stay drawn at once.
 - **Blocked verbs stay**, dimmed on one line, the reason as the tooltip and the
   row's description, doing nothing when chosen. A verb that does not apply to the
   state is not shown.

@@ -1,3 +1,5 @@
+import type { FactRead } from '../../shared/lib/factRead';
+import { isActionDrawn } from './isActionDrawn';
 import {
   ACTION_GROUPS,
   type ActionDefinition,
@@ -9,6 +11,7 @@ type Params<F> = {
   readonly definitions: ReadonlyArray<ActionDefinition<F>>;
   readonly facts: F;
   readonly viewing?: ActionViewing | null;
+  readonly read?: FactRead;
 };
 
 const groupRank = ({ group }: { readonly group: ResolvedAction['group'] }): number =>
@@ -62,9 +65,10 @@ export const resolveActions = <F>({
   definitions,
   facts,
   viewing = null,
+  read = 'read',
 }: Params<F>): ReadonlyArray<ResolvedAction> =>
   definitions
-    .filter((definition) => definition.when({ facts, viewing }))
+    .filter((definition) => isActionDrawn({ definition, facts, viewing, read }))
     .map((definition, index) => ({ resolved: resolveOne({ definition, facts }), index }))
     .sort(
       (a, b) =>

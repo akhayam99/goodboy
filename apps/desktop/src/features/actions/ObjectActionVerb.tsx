@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, ICON_SIZE, Tooltip } from '@goodboy/ui';
+import { ActionSlotSkeleton, Button, ICON_SIZE, Tooltip } from '@goodboy/ui';
 
 import { ArmedActionPopover } from '../../shared/components/HeaderConfirm/ArmedActionPopover';
 import type { ArmedAction } from '../../shared/components/HeaderConfirm/armedAction';
@@ -15,11 +15,13 @@ type Props = {
 
 export const ObjectActionVerb = ({ target, actionId }: Props) => {
   const env = useActionEnv({ origin: 'button' });
-  const { actions, run } = useObjectActions({ target, env });
+  const { actions, reading, run } = useObjectActions({ target, env });
   const [armed, setArmed] = useState<ArmedAction | null>(null);
   const action = actions.find((candidate) => candidate.id === actionId) ?? null;
   if (action === null) {
-    return null;
+    return reading.some((candidate) => candidate.id === actionId && candidate.slot === 'inline') ? (
+      <ActionSlotSkeleton gateKey={`verb:${actionId}`} size="sm" words="two" />
+    ) : null;
   }
   const isBlocked = action.blockedReason !== null;
   const Logo = action.icon;
