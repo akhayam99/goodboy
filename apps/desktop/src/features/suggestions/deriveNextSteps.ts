@@ -126,6 +126,7 @@ export type SuggestionProject = {
   readonly baseBranch: string;
   readonly mainDistance: number | null;
   readonly isClean?: boolean | null;
+  readonly aheadOfBase?: number | null;
   readonly changedCount?: number | null;
   readonly rebaseRequest?: SuggestionRebaseRequest | null;
   readonly rebaseStop?: { readonly conflicts: number } | null;

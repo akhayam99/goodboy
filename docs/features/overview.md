@@ -178,7 +178,7 @@ Next never merges. You merge on the pull request page when you choose. After the
 
 #### A stopped rebase
 
-A stopped rebase sits first in Fix, above **Rerun**, and says how many files conflict. A branch that is only behind stays in Update.
+A stopped rebase sits first in Fix, above **Rerun**, and says how many files conflict. A branch that is only behind stays in Update. A branch with no commit of its own and a clean tree gets no rebase suggestion, since it only moves forward.
 
 - Its row says in one sentence what stopped ("2 files conflict with main: MembersPage.tsx and 1 more. Your branch is as it was.").
 - It leads with the verb that fixes it: **Send to Lead** or **Start new Lead**, **Rebase on their commits**, **Retry rebase** or **Fix with an agent**.
