@@ -56,6 +56,10 @@
       "types": "./src/queries/voice-turns.ts",
       "default": "./src/queries/voice-turns.ts"
     },
+    "./mount-pr-link": {
+      "types": "./src/queries/mount-pr-link.ts",
+      "default": "./src/queries/mount-pr-link.ts"
+    },
     "./voice-watches": {
       "types": "./src/queries/voice-watches.ts",
       "default": "./src/queries/voice-watches.ts"

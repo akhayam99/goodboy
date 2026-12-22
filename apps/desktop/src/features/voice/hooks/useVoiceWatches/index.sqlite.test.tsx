@@ -26,6 +26,7 @@ vi.mock('../../loadVoiceEngine', async (importOriginal) => {
 });
 
 import { listVoiceWatches, saveVoiceWatch } from '@goodboy/db/voice-watches';
+import { brandId, type WorkspaceId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -142,6 +143,23 @@ describe('useVoiceWatches', () => {
     vi.advanceTimersByTime(60_000);
 
     expect(loadWatches).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(console.warn).toHaveBeenCalledTimes(2));
+  });
+
+  it('settles a watch of the workspace you left', async () => {
+    await plantExpired();
+    store.setState({
+      currentSessionId: null,
+      sessions: [],
+      currentWorkspaceId: brandId<WorkspaceId>({ value: 'workspace-northwind' }),
+    });
+
+    renderHook(() => useVoiceWatches());
+
+    await vi.waitFor(async () => expect(await savedStates()).toEqual(['expired']), {
+      timeout: SETTLE_WAIT_MS,
+    });
+    expect(engineLoad.calls).toBe(0);
   });
 
   it('keeps the same record when the rows did not change', async () => {

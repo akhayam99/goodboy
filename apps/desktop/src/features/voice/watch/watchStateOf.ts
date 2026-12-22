@@ -1,11 +1,9 @@
 import type { VoiceWatchCondition } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import { agentFinishedOf } from './readers/agentFinishedOf';
-import { checksFailedOf } from './readers/checksFailedOf';
-import { checksPassedOf } from './readers/checksPassedOf';
-import { prApprovedOf } from './readers/prApprovedOf';
-import { prMergedOf } from './readers/prMergedOf';
+import { pullRequestSnapshotOf } from './readers/pullRequestSnapshotOf';
 import { sessionNeedsYouOf } from './readers/sessionNeedsYouOf';
+import { pullRequestWatchReadOf } from './pullRequestWatchReadOf';
 import { GONE, type WatchRead } from './watchRead';
 import { watchKindOf } from './watchKinds';
 
@@ -19,13 +17,10 @@ export const watchStateOf = ({ state, condition }: Params): WatchRead => {
   const read = { state, ref: condition.ref };
   switch (kind) {
     case 'checksPassed':
-      return checksPassedOf(read);
     case 'checksFailed':
-      return checksFailedOf(read);
     case 'prApproved':
-      return prApprovedOf(read);
     case 'prMerged':
-      return prMergedOf(read);
+      return pullRequestWatchReadOf({ kind, snapshot: pullRequestSnapshotOf(read) });
     case 'sessionNeedsYou':
       return sessionNeedsYouOf(read);
     case 'agentFinished':

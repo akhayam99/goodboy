@@ -1,8 +1,7 @@
+import { PULL_REQUEST_WATCH_KINDS } from './pullRequestWatchKind';
+
 export const WATCH_KINDS = [
-  'checksPassed',
-  'checksFailed',
-  'prApproved',
-  'prMerged',
+  ...PULL_REQUEST_WATCH_KINDS,
   'sessionNeedsYou',
   'agentFinished',
 ] as const;

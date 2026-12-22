@@ -13,7 +13,9 @@ import {
   brandId,
   type AgentId,
   type IsoDateTime,
+  type ProviderRunId,
   type PullRequestState,
+  type TurnState,
   type VoiceWatchRecord,
   type WorkspaceId,
 } from '@goodboy/types';
@@ -121,7 +123,6 @@ const rows = () => listVoiceWatches({ db: storySqlite(), workspaceId });
 
 const check = (now = NOW) =>
   checkVoiceWatches({ get: store.getState })({
-    workspaceId: brandId<WorkspaceId>({ value: workspaceId }),
     ports: kitOf().ports,
     now,
   });
@@ -483,13 +484,20 @@ describe('each condition', () => {
       createdAt: new Date(NOW - HOUR).toISOString(),
     };
     await saveVoiceWatch({ db: storySqlite(), record });
-    store.setState({
-      voiceWatches: { 'w-agent': record },
-      agentTurnState: {
-        [agent]: { kind: 'idle', lastActivityAt: brandId<IsoDateTime>({ value: FIXTURE_NOW }) },
-      },
-    });
+    const lastActivityAt = brandId<IsoDateTime>({ value: FIXTURE_NOW });
+    const turnIs = (turn: TurnState): void =>
+      store.setState({ voiceWatches: { 'w-agent': record }, agentTurnState: { [agent]: turn } });
 
+    turnIs({ kind: 'starting', startedAt: lastActivityAt });
+    expect(await check()).toEqual([]);
+    turnIs({
+      kind: 'blocked',
+      runId: brandId<ProviderRunId>({ value: 'run-1' }),
+      blockedAt: lastActivityAt,
+    });
+    expect(await check()).toEqual([]);
+
+    turnIs({ kind: 'idle', lastActivityAt });
     expect(await check()).toEqual(['Planner finished.']);
   });
 });
