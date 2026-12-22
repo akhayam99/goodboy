@@ -47,6 +47,13 @@ const staticEdges = (): ReadonlyArray<Edge> =>
 const resolved = ({ file, target }: Edge): string =>
   target.startsWith('.') ? resolve(dirname(file), target) : target;
 
+type ModuleParams = {
+  readonly path: string;
+};
+
+const moduleOf = ({ path }: ModuleParams): string =>
+  path.replace(/\.tsx?$/, '').replace(/\/index$/, '');
+
 const label = (edge: Edge) => `${relative(DESKTOP_SRC, edge.file)} -> ${edge.target}`;
 
 describe('lazy boundaries', () => {
@@ -102,6 +109,27 @@ describe('lazy boundaries', () => {
     const offenders = edges.filter((edge) => resolved(edge) === preview).map(label);
     expect(offenders).toEqual([]);
     expect(promptField).toMatch(/lazy\(\(\) =>\s*import\('\.\/PromptPreview'\)/);
+  });
+
+  it('starts the app without the voice command map or the Goodboy pane', () => {
+    const targetsByFile = new Map<string, Array<string>>();
+    for (const edge of edges) {
+      const targets = targetsByFile.get(moduleOf({ path: edge.file })) ?? [];
+      targets.push(moduleOf({ path: resolved(edge) }));
+      targetsByFile.set(moduleOf({ path: edge.file }), targets);
+    }
+    const reached = new Set([join(DESKTOP_SRC, 'main')]);
+    for (const path of reached) {
+      for (const target of targetsByFile.get(path) ?? []) {
+        reached.add(target);
+      }
+    }
+    expect(reached.has(join(DESKTOP_SRC, 'store', 'store'))).toBe(true);
+    const onDemand = [
+      join(DESKTOP_SRC, 'features', 'commands', 'map', 'commandMap'),
+      join(DESKTOP_SRC, 'features', 'voice', 'components', 'AssistantPane'),
+    ];
+    expect(onDemand.filter((path) => reached.has(path))).toEqual([]);
   });
 
   it('loads the mock scenes only through a dynamic import from main', () => {

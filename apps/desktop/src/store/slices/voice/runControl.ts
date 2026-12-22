@@ -3,6 +3,7 @@ import { isStrictConfirm } from '../../../features/commands/isStrictConfirm';
 import { riskOf } from '../../../features/commands/riskOf';
 import { CONFIRM_EXPIRED } from '../../../features/voice/confirmExpired';
 import { isConfirmExpired } from '../../../features/voice/isConfirmExpired';
+import { planHereOf } from '../../../features/voice/planHereOf';
 import type { ControlVerdict, GetFn, RunControlParams, SetFn } from './types';
 
 type Deps = {
@@ -29,7 +30,7 @@ const controlVerdictOf = ({ isRan }: VerdictParams): ControlVerdict => (isRan ? 
 export const runControl =
   ({ set, get }: Deps) =>
   async ({ control, said, ports }: RunControlParams): Promise<ControlVerdict> => {
-    const plan = get().voicePlan;
+    const plan = planHereOf({ state: get() });
     if (control.kind === 'confirm') {
       const stepIndex = pendingIndexOf({ plan, kind: 'confirm' });
       const step = plan?.steps[stepIndex ?? -1];
@@ -89,13 +90,22 @@ export const runControl =
         ? 'none'
         : controlVerdictOf({ isRan: await get().startVoiceTopic({ workspaceId }) });
     }
-    const entry = get().voiceHistory.find(
-      (candidate) =>
-        (candidate.status === 'done' || candidate.status === 'failed') &&
-        candidate.steps.some(
-          (step) => step.status === 'done' && (step.undoId !== null || step.inverse !== null),
-        ),
-    );
+    const { voiceTurns, voiceTurnIds } = get();
+    const workspaceId = ports.readWorkspace();
+    if (workspaceId === null) {
+      return 'none';
+    }
+    const entry = voiceTurnIds
+      .flatMap((id) => voiceTurns[id] ?? [])
+      .find(
+        (candidate) =>
+          candidate.workspaceId === workspaceId &&
+          candidate.status !== 'running' &&
+          candidate.status !== 'undone' &&
+          candidate.steps.some(
+            (step) => step.status === 'done' && (step.undoId !== null || step.inverse !== null),
+          ),
+      );
     if (entry === undefined) {
       return 'none';
     }

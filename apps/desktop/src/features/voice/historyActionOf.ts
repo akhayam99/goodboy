@@ -1,7 +1,8 @@
-import type { VoiceHistoryEntry } from '../../store/slices/voice/state';
+import type { VoiceTurnEntry } from '../../store/slices/voice/state';
+import { canRepeatTurnOf } from './canRepeatTurnOf';
 
 type Params = {
-  readonly entry: VoiceHistoryEntry;
+  readonly entry: VoiceTurnEntry;
 };
 
 export type HistoryAction = 'undo' | 'retry' | 'undone' | 'none';
@@ -10,10 +11,10 @@ export const historyActionOf = ({ entry }: Params): HistoryAction => {
   if (entry.status === 'undone') {
     return 'undone';
   }
-  if (entry.status === 'failed' || entry.status === 'cancelled' || entry.status === 'stopped') {
+  if (canRepeatTurnOf({ entry })) {
     return 'retry';
   }
-  if (entry.status !== 'done') {
+  if (entry.status === 'running') {
     return 'none';
   }
   const canUndo = entry.steps.some(

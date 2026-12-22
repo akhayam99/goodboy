@@ -24,6 +24,7 @@ import {
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { recordLaunchOf } from './recordLaunchOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const workspace = aWorkspace({ name: 'Harborline' });
 const RECORD_KEY = 'jira:ACME-12';
@@ -137,7 +138,7 @@ describe('record.star', () => {
     expect(calls).toEqual([{ isStar: true }]);
 
     await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports,
     });
 

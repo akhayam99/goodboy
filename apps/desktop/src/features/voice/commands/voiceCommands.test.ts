@@ -23,6 +23,8 @@ describe('voice command wrappers', () => {
       windowLabel: 'win-2',
       language: 'auto',
       vocabulary: ['ledger-core'],
+      offered: ['it', 'en'],
+      settled: null,
     });
 
     expect(started).toEqual({ captureId: 'voice-capture-1' });
@@ -30,6 +32,8 @@ describe('voice command wrappers', () => {
       windowLabel: 'win-2',
       language: 'auto',
       vocabulary: ['ledger-core'],
+      offered: ['it', 'en'],
+      settled: null,
     });
   });
 
@@ -53,7 +57,13 @@ describe('voice command wrappers', () => {
     });
 
     await expect(
-      voiceCaptureStart({ windowLabel: 'main', language: 'en', vocabulary: [] }),
+      voiceCaptureStart({
+        windowLabel: 'main',
+        language: 'en',
+        vocabulary: [],
+        offered: ['it', 'en'],
+        settled: null,
+      }),
     ).rejects.toMatchObject({
       kind: 'denied',
     });

@@ -32,6 +32,19 @@ const BULK_WORDS: ReadonlySet<string> = new Set([
   'alle',
 ]);
 
+const PROGRAMS: ReadonlySet<string> = new Set([
+  'cargo',
+  'git',
+  'go',
+  'make',
+  'node',
+  'npm',
+  'npx',
+  'pnpm',
+  'python',
+  'yarn',
+]);
+
 export const stepFromMatch = ({ text, tokens, pattern, slots }: Params): StepFromMatch => {
   const args: { [name: string]: RawArgs[string] } = { ...pattern.fixed };
   for (const slot of slots) {
@@ -41,7 +54,8 @@ export const stepFromMatch = ({ text, tokens, pattern, slots }: Params): StepFro
     if (first === undefined || last === undefined) {
       return { kind: 'rejected' };
     }
-    const value = trimEdges({ text: text.slice(first.start, last.end) });
+    const lead = pattern.isLeadKept ? tokens[slot.from - 1] : undefined;
+    const value = trimEdges({ text: text.slice((lead ?? first).start, last.end) });
     if (value === '') {
       return { kind: 'rejected' };
     }
@@ -56,6 +70,9 @@ export const stepFromMatch = ({ text, tokens, pattern, slots }: Params): StepFro
       return { kind: 'rejected' };
     }
     const kind = pattern.slotKinds[slot.name];
+    if (kind === 'script' && words.length > 1 && PROGRAMS.has(first.key)) {
+      return { kind: 'rejected' };
+    }
     if (kind !== undefined && isOtherKindNoun({ kind, keys: words.map((token) => token.key) })) {
       return { kind: 'rejected' };
     }

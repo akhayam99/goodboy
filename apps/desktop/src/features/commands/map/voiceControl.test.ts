@@ -23,6 +23,7 @@ import { CONTROL_ONLY } from '../controlOnly';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import type { VoicePorts } from '../voicePorts';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const first = aSession({ goal: 'Retry webhooks without double credit' });
 const second = aSession({ goal: 'Check webhook signatures' });
@@ -89,9 +90,46 @@ describe('the control lane', () => {
     await say({ text: 'sì', ports });
 
     expect(store.getState().voicePlan?.id).toBe(waiting?.id);
-    expect(store.getState().voiceHistory).toHaveLength(1);
+    expect(voiceTurnListOf({ state: store.getState() })).toHaveLength(1);
     expect(deleteTask).toHaveBeenCalledTimes(1);
     expect(deleteTask).toHaveBeenCalledWith(second.id);
+  });
+
+  it('ctl-01b a yes heard as C runs the step that waits', async () => {
+    const deleteTask = vi.fn(async () => undefined);
+    store.setState({ deleteTask });
+    const ports = portsOf({
+      plans: { 'delete it': [{ commandId: 'session.delete', args: { session: second.id } }] },
+    });
+    await say({ text: 'delete it', ports });
+
+    await say({ text: 'C,', ports });
+
+    expect(deleteTask).toHaveBeenCalledWith(second.id);
+  });
+
+  it('ctl-08b a cancel heard as Annul cancels the plan that waits', async () => {
+    const deleteTask = vi.fn(async () => undefined);
+    store.setState({ deleteTask });
+    const ports = portsOf({
+      plans: { 'delete it': [{ commandId: 'session.delete', args: { session: second.id } }] },
+    });
+    await say({ text: 'delete it', ports });
+
+    await say({ text: 'Annul', ports });
+
+    expect(store.getState().voicePlan?.status).toBe('cancelled');
+    expect(deleteTask).not.toHaveBeenCalled();
+  });
+
+  it('ctl-01c a lone C with nothing waiting is not a yes', async () => {
+    const deleteTask = vi.fn(async () => undefined);
+    store.setState({ deleteTask });
+    const ports = portsOf({});
+    await say({ text: 'C,', ports });
+
+    expect(deleteTask).not.toHaveBeenCalled();
+    expect(store.getState().voicePlan?.status).not.toBe('done');
   });
 
   it('ctl-08 never mind cancels the plan that waits and nothing runs', async () => {
@@ -162,7 +200,7 @@ describe('the control lane', () => {
     await say({ text: 'undo that', ports });
 
     expect(renameTask).toHaveBeenLastCalledWith(second.id, 'Check webhook signatures');
-    expect(store.getState().voiceHistory[0]?.status).toBe('undone');
+    expect(voiceTurnListOf({ state: store.getState() })[0]?.status).toBe('undone');
   });
 
   it('ctl-05 try again reruns the step that failed', async () => {

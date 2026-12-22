@@ -96,6 +96,10 @@ export type DrawerContent =
       readonly payload: null;
     }
   | {
+      readonly kind: 'assistant';
+      readonly payload: null;
+    }
+  | {
       readonly kind: 'pull-request';
       readonly payload: { readonly mountId: MountId };
     }
@@ -159,13 +163,15 @@ export type FileDiffSource =
   | { readonly kind: 'worktree'; readonly worktreePath: string }
   | { readonly kind: 'commit'; readonly repo: string; readonly sha: string };
 
-export type WorkspaceToolKind = 'terminal' | 'browser' | 'monitoring' | 'ask' | 'pull-request';
+export type WorkspaceToolKind =
+  'terminal' | 'browser' | 'monitoring' | 'ask' | 'assistant' | 'pull-request';
 
 export const WORKSPACE_TOOL_KINDS: ReadonlyArray<WorkspaceToolKind> = [
   'terminal',
   'browser',
   'monitoring',
   'ask',
+  'assistant',
   'pull-request',
 ];
 

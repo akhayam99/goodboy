@@ -28,7 +28,6 @@
   "store:mergeTrain.start": "the train starts from the merge order view, one confirm per merge",
   "store:mergeTrain.stop": "the train stops from the merge order view it runs in",
   "store:models.setRole": "a model role is set on the Models section of settings",
-  "store:setting.set": "a setting is changed on its settings section",
   "store:storage.cleanUp": "the cleanup runs from the Storage section of settings",
   "store:update.install": "the check opens the update card; it installs there, because a restart ends the voice",
   "store:voice.repeat": "the last answer stays on the Voice page"

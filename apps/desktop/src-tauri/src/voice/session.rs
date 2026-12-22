@@ -1,12 +1,13 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use super::commit::Commits;
 use super::error::VoiceError;
 use super::ports::{VoiceEvents, VoiceSpeech};
 use super::types::{
-    is_voice_language, level_of, partial_language, vocabulary_of, MicState, MutedInterval,
-    Readiness, Spoken, TranscriptPayload, Unheard, AUTO_LANGUAGE, LEVEL_EVERY_MS,
-    MAX_CAPTURE_SAMPLES, MAX_MUTED_INTERVALS, MIN_SPEECH_SAMPLES,
+    is_spoken_language, is_voice_language, level_of, vocabulary_of, MicState, MutedInterval,
+    Readiness, TranscriptPayload, Unheard, LEVEL_EVERY_MS, MAX_CAPTURE_SAMPLES,
+    MAX_MUTED_INTERVALS, MIN_SPEECH_SAMPLES,
 };
 use crate::meeting_recorder::capture::{
     Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel,
@@ -32,11 +33,14 @@ struct Slot {
     window_label: String,
     language: String,
     vocabulary: Vec<String>,
+    offered: Vec<String>,
+    settled: Option<String>,
     heard: Arc<Mutex<Heard>>,
     capture: Option<Box<dyn Capture>>,
     started_at_ms: i64,
     has_ticker: bool,
     partial_samples: usize,
+    commits: Commits,
 }
 
 #[derive(Default)]
@@ -45,7 +49,6 @@ struct Inner {
     latest: Option<String>,
     next: u64,
     muted: VecDeque<MutedInterval>,
-    heard_language: Option<String>,
 }
 
 pub(crate) struct CapturesParams {
@@ -67,6 +70,8 @@ pub(crate) struct StartParams<'a> {
     pub window_label: &'a str,
     pub language: &'a str,
     pub vocabulary: Vec<String>,
+    pub offered: Vec<String>,
+    pub settled: Option<String>,
 }
 
 pub(crate) struct Pending {
@@ -75,6 +80,8 @@ pub(crate) struct Pending {
     window_label: String,
     language: String,
     vocabulary: Vec<String>,
+    offered: Vec<String>,
+    settled: Option<String>,
     samples: Vec<f32>,
     fault: Option<CaptureFault>,
 }
@@ -145,6 +152,8 @@ impl Captures {
             window_label,
             language,
             vocabulary,
+            offered,
+            settled,
         } = params;
         if !is_voice_language(language) {
             return Err(VoiceError::InvalidLanguage);
@@ -175,11 +184,17 @@ impl Captures {
                 window_label: window_label.to_string(),
                 language: language.to_string(),
                 vocabulary: vocabulary_of(vocabulary),
+                offered: offered
+                    .into_iter()
+                    .filter(|value| is_spoken_language(value))
+                    .collect(),
+                settled: settled.filter(|value| is_spoken_language(value)),
                 heard: Arc::clone(&heard),
                 capture: None,
                 started_at_ms: (self.now_ms)(),
                 has_ticker: false,
                 partial_samples: 0,
+                commits: Commits::default(),
             });
             id
         };
@@ -255,9 +270,15 @@ impl Captures {
             window_label: slot.window_label.clone(),
             language: slot.language.clone(),
             vocabulary: slot.vocabulary.clone(),
+            offered: slot.offered.clone(),
+            settled: slot.settled.clone(),
             samples: std::mem::take(&mut heard.samples),
             fault: heard.fault.take(),
         })
+    }
+
+    pub(crate) fn warm(&self) {
+        self.speech.warm();
     }
 
     pub(crate) fn cancel(&self, id: &str) {
@@ -293,16 +314,6 @@ impl Captures {
             .is_some_and(|slot| slot.id == id)
     }
 
-    fn remember_language(&self, chosen: &str, spoken: &Spoken) {
-        if chosen != AUTO_LANGUAGE {
-            return;
-        }
-        let Some(language) = spoken.language.as_ref() else {
-            return;
-        };
-        lock(&self.inner).heard_language = Some(language.clone());
-    }
-
     pub(crate) fn claim_ticker(&self, id: &str) -> bool {
         let mut inner = lock(&self.inner);
         let Some(slot) = inner.slot.as_mut().filter(|slot| slot.id == id) else {
@@ -318,7 +329,6 @@ impl Captures {
     pub(crate) fn partial(&self, id: &str) -> bool {
         let (window_label, request) = {
             let mut inner = lock(&self.inner);
-            let heard_language = inner.heard_language.clone();
             let Some(slot) = inner.slot.as_mut().filter(|slot| slot.id == id) else {
                 return false;
             };
@@ -329,27 +339,35 @@ impl Captures {
             slot.partial_samples = samples.len();
             let request = CommandRequest {
                 samples,
-                language: partial_language(&slot.language, heard_language.as_deref()),
+                language: slot.language.clone(),
                 vocabulary: slot.vocabulary.clone(),
+                offered: slot.offered.clone(),
+                settled: slot.settled.clone(),
                 is_partial: true,
             };
             (slot.window_label.clone(), request)
         };
         let language = request.language.clone();
         let heard = self.speech.transcribe(request);
-        if !self.is_live(id) {
-            return false;
-        }
         let Ok(spoken) = heard else {
-            return true;
+            return self.is_live(id);
         };
         if spoken.text.is_empty() {
-            return true;
+            return self.is_live(id);
         }
+        let heard = {
+            let mut inner = lock(&self.inner);
+            let Some(slot) = inner.slot.as_mut().filter(|slot| slot.id == id) else {
+                return false;
+            };
+            slot.commits.advance(&spoken.text)
+        };
         let payload = TranscriptPayload {
             capture_id: id.to_string(),
-            text: spoken.text,
+            committed: heard.committed,
+            pending_words: heard.pending_words,
             language,
+            settled: None,
             is_final: false,
             error: None,
         };
@@ -366,6 +384,8 @@ impl Pending {
             window_label,
             language,
             vocabulary,
+            offered,
+            settled,
             samples,
             fault,
         } = self;
@@ -378,6 +398,8 @@ impl Pending {
                     samples,
                     language: language.clone(),
                     vocabulary,
+                    offered,
+                    settled,
                     is_partial: false,
                 })
                 .map(Some),
@@ -385,35 +407,40 @@ impl Pending {
         if !captures.is_latest(&id) {
             return;
         }
-        if let Ok(Some(spoken)) = outcome.as_ref() {
-            captures.remember_language(&language, spoken);
-        }
         let payload = match outcome {
             Ok(Some(spoken)) => TranscriptPayload {
                 capture_id: id,
-                text: spoken.text,
+                committed: spoken.text,
+                pending_words: 0,
                 language: spoken.language.unwrap_or(language),
+                settled: spoken.settled,
                 is_final: true,
                 error: None,
             },
             Ok(None) => TranscriptPayload {
                 capture_id: id,
-                text: String::new(),
+                committed: String::new(),
+                pending_words: 0,
                 language,
+                settled: None,
                 is_final: true,
                 error: None,
             },
             Err(Unheard::Superseded) => TranscriptPayload {
                 capture_id: id,
-                text: String::new(),
+                committed: String::new(),
+                pending_words: 0,
                 language,
+                settled: None,
                 is_final: true,
                 error: None,
             },
             Err(Unheard::Failed(message)) => TranscriptPayload {
                 capture_id: id,
-                text: String::new(),
+                committed: String::new(),
+                pending_words: 0,
                 language,
+                settled: None,
                 is_final: true,
                 error: Some(message),
             },

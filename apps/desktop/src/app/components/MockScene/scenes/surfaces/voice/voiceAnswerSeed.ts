@@ -1,10 +1,12 @@
 import type { SessionId } from '@goodboy/types';
 import type { Answer } from '../../../../../../features/commands/answer';
 import type { Plan } from '../../../../../../features/commands/plan';
+import { turnEntryOf } from '../../../../../../features/voice/turnEntryOf';
+import { turnsStateOf } from '../../../../../../features/voice/turnsStateOf';
 import { useAppStore } from '../../../../../../store';
 import { trackerShapeOf } from './trackerShapeOf';
 import type { VoiceAnswerShape as Shape } from './voiceAnswerShape';
-import type { VoiceHistoryEntry } from '../../../../../../store/slices/voice/state';
+import type { VoiceTurnEntry } from '../../../../../../store/slices/voice/state';
 
 export type VoiceAnswerVariant = 'status' | 'list' | 'checks' | 'stale' | 'tracker';
 
@@ -57,7 +59,6 @@ const shapeOf = ({ variant }: VariantParams): Shape => {
           target: { kind: 'place', place: 'board' },
         })),
         asOf: now,
-        refresh: null,
       },
     };
   }
@@ -76,7 +77,6 @@ const shapeOf = ({ variant }: VariantParams): Shape => {
         target,
         items: [],
         asOf: now,
-        refresh: null,
       },
     };
   }
@@ -98,7 +98,6 @@ const shapeOf = ({ variant }: VariantParams): Shape => {
       target: prTarget,
       items: [],
       asOf: isStale ? now - 12 * MINUTE : now,
-      refresh: sessionId === null ? null : { workspaceId: null, sessionIds: [sessionId] },
     },
   };
 };
@@ -130,44 +129,45 @@ const planOf = ({ shape }: ShapeParams): Plan => ({
   ],
 });
 
-const entryOf = ({ shape }: ShapeParams): VoiceHistoryEntry => ({
-  id: PLAN_ID,
-  said: shape.said,
-  language: 'it',
-  source: 'voice',
-  outcome: shape.answer.headline,
-  status: 'done',
-  steps: [
-    {
-      index: 0,
-      commandId: shape.commandId,
-      text: shape.describe,
-      status: 'done',
-      reason: null,
-      touched: [],
-      inverse: null,
-      undoId: null,
-    },
-  ],
-  createdAt: new Date().toISOString(),
-});
+const entryOf = ({ shape }: ShapeParams): VoiceTurnEntry =>
+  turnEntryOf({
+    id: PLAN_ID,
+    said: shape.said,
+    languages: ['it'],
+    source: 'voice',
+    outcome: shape.answer.headline,
+    status: 'done',
+    steps: [
+      {
+        index: 0,
+        commandId: shape.commandId,
+        text: shape.describe,
+        status: 'done',
+        reason: null,
+        touched: [],
+        inverse: null,
+        undoId: null,
+      },
+    ],
+    createdAt: new Date().toISOString(),
+  });
 
 export const installVoiceAnswer = ({ variant }: VariantParams): void => {
   const shape = shapeOf({ variant });
   useAppStore.setState({
-    voiceFloatId: FLOAT_ID,
+    voicePeekId: FLOAT_ID,
     voiceMic: 'ready',
     voiceHeard: {
       id: 'heard-answer',
       captureId: 'capture-answer',
       said: shape.said,
-      partial: '',
+      pendingWords: 0,
       source: 'voice',
       language: 'it',
       verdict: 'planned',
       error: null,
     },
     voicePlan: planOf({ shape }),
-    voiceHistory: [entryOf({ shape })],
+    ...turnsStateOf({ entries: [entryOf({ shape })] }),
   });
 };

@@ -245,3 +245,39 @@ export const listDormantOpenPullRequests = async ({
     link: toMountPullRequestLink(row),
   }));
 };
+
+type FindWorkspaceLinkParams = {
+  readonly db: Database;
+  readonly workspaceId: string;
+  readonly repo: string;
+  readonly prNumber: number;
+};
+
+export const findWorkspacePullRequestLink = async ({
+  db,
+  workspaceId,
+  repo,
+  prNumber,
+}: FindWorkspaceLinkParams): Promise<DormantPullRequestLink | null> => {
+  const rows = await db.select<DormantLinkRow>(
+    `SELECT ${MOUNT_PR_LINK_COLUMNS}, mount.session_id AS sessionId, mount.project_id AS projectId
+     FROM mount_pr_links link
+     JOIN session_worktrees mount ON mount.id = link.mount_id
+     JOIN sessions s ON s.id = mount.session_id
+     LEFT JOIN projects project ON project.id = mount.project_id
+     WHERE s.workspace_id = ?
+       AND link.provider = 'github'
+       AND link.pr_number = ?
+       AND (link.repo_slug = ? OR project.name = ?)
+     ORDER BY link.last_observed_at DESC, link.id`,
+    [workspaceId, prNumber, repo, repo],
+  );
+  const exact = rows.filter((row) => row.repoSlug === repo);
+  const matching = exact.length > 0 ? exact : rows;
+  const first = matching[0];
+  if (first === undefined || matching.some((row) => row.repoSlug !== first.repoSlug)) {
+    return null;
+  }
+  const { sessionId, projectId, ...row } = first;
+  return { sessionId, projectId, link: toMountPullRequestLink(row) };
+};

@@ -26,7 +26,9 @@ import { CommandCenter } from '../../../../app/components/AppTopBar/CommandCente
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { NAMES } from '../../../../shared/utils/names';
 import { PaletteOverlay } from './index';
+import { ASSISTANT_NAME } from '../../../voice/ASSISTANT_NAME';
 import { loadVoiceEngine } from '../../../voice/loadVoiceEngine';
+import { voiceTurnListOf } from '../../../../test/voiceTurnListOf';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 const B = aSession({ goal: 'Open the Northwind invoice export' });
@@ -79,7 +81,7 @@ const selectedName = () =>
     ?.getAttribute('aria-label');
 
 describe('typed phrases in Search or run', () => {
-  it('shows Do it first for a phrase and runs it on Enter, with a card and a typed history entry', async () => {
+  it('shows Do it first for a phrase and runs it on Enter, with a peek and a typed history entry', async () => {
     const { input, onClose } = renderPalette();
 
     type(input, 'switch to light theme');
@@ -91,10 +93,12 @@ describe('typed phrases in Search or run', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(themeOf()).toBe('light'));
     await waitFor(() =>
-      expect(screen.getByRole('region', { name: NAMES.voice }).textContent).toContain('light'),
+      expect(screen.getByRole('region', { name: ASSISTANT_NAME }).textContent).toContain('light'),
     );
-    expect(store.getState().voiceFloatId).not.toBeNull();
-    const entry = store.getState().voiceHistory.find((row) => row.said === 'switch to light theme');
+    expect(store.getState().voicePeekId).not.toBeNull();
+    const entry = voiceTurnListOf({ state: store.getState() }).find(
+      (row) => row.said === 'switch to light theme',
+    );
     expect(entry?.source).toBe('typed');
   });
 
@@ -193,7 +197,7 @@ describe('typed phrases in Search or run', () => {
     expect(store.getState().voiceHeard).toBeNull();
   });
 
-  it('shows no card for a phrase run while the Voice page is open', async () => {
+  it('shows no peek for a phrase run while the Voice page is open', async () => {
     store.setState({ appStudio: { kind: 'voice' } });
     const { input } = renderPalette();
 
@@ -201,6 +205,6 @@ describe('typed phrases in Search or run', () => {
     fireEvent.keyDown(input, { key: 'Enter' });
 
     await waitFor(() => expect(themeOf()).toBe('light'));
-    expect(store.getState().voiceFloatId).toBeNull();
+    expect(store.getState().voicePeekId).toBeNull();
   });
 });

@@ -162,9 +162,16 @@ describe('which rows can be rebound', () => {
     expect([...MENU_BOUND_IDS].sort()).toEqual([...inMenu].sort());
   });
 
-  it('leaves the J key free now that the Desk has no key', () => {
+  it('gives the J key to Goodboy and clashes with nothing else', () => {
     expect(MENU_BOUND_IDS).not.toContain('session.desk');
-    expect(findComboConflict({ id: 'lens.plans', combo: 'cmd+KeyJ', overrides: {} })).toBeNull();
+    expect(findComboConflict({ id: 'lens.plans', combo: 'cmd+KeyJ', overrides: {} })).toEqual({
+      kind: 'clash',
+      otherId: 'assistant.open',
+      label: 'Open or close Goodboy',
+    });
+    expect(
+      findComboConflict({ id: 'assistant.open', combo: 'cmd+KeyJ', overrides: {} }),
+    ).toBeNull();
   });
 });
 

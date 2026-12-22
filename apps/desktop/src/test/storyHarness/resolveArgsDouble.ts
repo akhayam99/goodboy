@@ -51,6 +51,12 @@ const oneOf = ({
     }
     return names[raw.spoken] ?? { kind: 'notFound', reason: `I can't find ${raw.spoken}.` };
   }
+  if ('handle' in raw) {
+    const entry = request.handles?.entryOf({ handle: raw.handle }) ?? null;
+    return entry === null
+      ? { kind: 'notFound', reason: `No object is named ${raw.handle}.` }
+      : entry.value;
+  }
   const from = Number(raw.from.slice('step'.length)) - 1;
   const kind = request.schema[argName]?.kind;
   const touched = request.outcomes[from]?.isOk === true ? request.outcomes[from] : null;

@@ -5,6 +5,7 @@ import type { ThingKind } from '../../answers/thingRef';
 import { workLinksOf } from '../../answers/workLinksOf';
 import type { IndexEntry } from '../indexEntry';
 import { meetingEntries } from './meetingEntries';
+import { projectEntries } from './projectEntries';
 import { sessionEntries } from './sessionEntries';
 import { workEntries } from './workEntries';
 import { workflowEntries } from './workflowEntries';
@@ -35,6 +36,7 @@ export const thingEntries = ({ state, now }: Params): ReadonlyArray<IndexEntry> 
   }));
   return [
     ...tagged({ kind: 'session', entries: sessions }),
+    ...tagged({ kind: 'project', entries: projectEntries({ state }) }),
     ...tagged({ kind: 'workflow', entries: workflowEntries({ state }) }),
     ...tagged({ kind: 'meeting', entries: meetingEntries({ state, now }) }),
     ...workEntries({ links, now }),

@@ -1,9 +1,11 @@
 import type { Plan, PlanStep, StepStatus } from '../../../../../../features/commands/plan';
+import { turnEntryOf } from '../../../../../../features/voice/turnEntryOf';
+import { turnsStateOf } from '../../../../../../features/voice/turnsStateOf';
 import { useAppStore } from '../../../../../../store';
-import type { VoiceHeard, VoiceHistoryEntry } from '../../../../../../store/slices/voice/state';
+import type { VoiceHeard, VoiceTurnEntry } from '../../../../../../store/slices/voice/state';
 import { historyOutcomeOf } from '../../../../../../features/voice/historyOutcomeOf';
 
-export type VoiceAnywhereVariant = 'listening' | 'confirm' | 'result' | 'failed';
+export type VoiceAnywhereVariant = 'listening' | 'confirm' | 'result' | 'failed' | 'choice';
 
 type VariantParams = {
   readonly variant: VoiceAnywhereVariant;
@@ -16,7 +18,7 @@ type StepParams = {
 type HeardParams = {
   readonly verdict: VoiceHeard['verdict'];
   readonly said: string;
-  readonly partial: string;
+  readonly pendingWords: number;
 };
 
 const FLOAT_ID = 'float-scene';
@@ -39,12 +41,15 @@ const shapeOf = ({ status }: StepParams): Shape =>
     ? { said: DONE_SAID, commandId: 'theme.set', text: DONE_TEXT, inverse: DONE_INVERSE }
     : { said: SAID, commandId: 'lead.allow', text: STEP_TEXT, inverse: null };
 const REFUSED = 'Lead stopped waiting for this permission.';
+const CHOICE_SAID = 'open the retry session';
+const CHOICE_QUESTION = 'Two sessions match retry. Which one?';
+const CHOICE_OPTIONS = ['Fix retry backoff in payments-api', 'Retry queue cleanup in notify-relay'];
 
-const heardOf = ({ verdict, said, partial }: HeardParams): VoiceHeard => ({
+const heardOf = ({ verdict, said, pendingWords }: HeardParams): VoiceHeard => ({
   id: 'heard-anywhere',
   captureId: 'capture-anywhere',
   said,
-  partial,
+  pendingWords,
   source: 'voice',
   language: 'en',
   verdict,
@@ -85,7 +90,7 @@ const planOf = ({ status }: StepParams): Plan => ({
   steps: [stepOf({ status })],
 });
 
-const entryOf = ({ status }: StepParams): VoiceHistoryEntry => {
+const entryOf = ({ status }: StepParams): VoiceTurnEntry => {
   const shape = shapeOf({ status });
   const steps = [
     {
@@ -100,27 +105,54 @@ const entryOf = ({ status }: StepParams): VoiceHistoryEntry => {
     },
   ];
   const entryStatus = status === 'failed' ? 'failed' : 'done';
-  return {
+  return turnEntryOf({
     id: PLAN_ID,
     said: shape.said,
-    language: 'en',
+    languages: ['en'],
     source: 'voice',
     outcome: historyOutcomeOf({ status: entryStatus, steps }),
     status: entryStatus,
     steps,
     createdAt: new Date().toISOString(),
-  };
+  });
 };
 
+const choiceEntryOf = (): VoiceTurnEntry =>
+  turnEntryOf({
+    id: PLAN_ID,
+    said: CHOICE_SAID,
+    languages: ['en'],
+    source: 'voice',
+    outcome: 'Waiting for your pick',
+    status: 'running',
+    steps: [],
+    createdAt: new Date().toISOString(),
+    items: [{ kind: 'choice', question: CHOICE_QUESTION, options: CHOICE_OPTIONS, picked: null }],
+  });
+
 export const installVoiceAnywhere = ({ variant }: VariantParams): void => {
+  if (variant === 'choice') {
+    useAppStore.setState({
+      voicePeekId: PLAN_ID,
+      voiceMic: 'ready',
+      voiceHeard: {
+        ...heardOf({ verdict: 'planned', said: CHOICE_SAID, pendingWords: 0 }),
+        id: PLAN_ID,
+      },
+      voicePlan: null,
+      ...turnsStateOf({ entries: [choiceEntryOf()] }),
+    });
+    return;
+  }
   if (variant === 'listening') {
     useAppStore.setState({
-      voiceFloatId: FLOAT_ID,
+      voicePeekId: FLOAT_ID,
       voiceMic: 'listening',
+      voiceLevel: 0.6,
       voiceHeard: heardOf({
         verdict: 'listening',
-        said: 'allow Lead to run ',
-        partial: 'the tests',
+        said: 'allow Lead to run',
+        pendingWords: 2,
       }),
       voicePlan: null,
     });
@@ -129,10 +161,10 @@ export const installVoiceAnywhere = ({ variant }: VariantParams): void => {
   const status: StepStatus =
     variant === 'confirm' ? 'needs' : variant === 'failed' ? 'failed' : 'done';
   useAppStore.setState({
-    voiceFloatId: FLOAT_ID,
+    voicePeekId: FLOAT_ID,
     voiceMic: 'ready',
-    voiceHeard: heardOf({ verdict: 'planned', said: shapeOf({ status }).said, partial: '' }),
+    voiceHeard: heardOf({ verdict: 'planned', said: shapeOf({ status }).said, pendingWords: 0 }),
     voicePlan: planOf({ status }),
-    voiceHistory: variant === 'confirm' ? [] : [entryOf({ status })],
+    ...turnsStateOf({ entries: variant === 'confirm' ? [] : [entryOf({ status })] }),
   });
 };

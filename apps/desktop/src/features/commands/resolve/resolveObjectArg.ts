@@ -18,6 +18,7 @@ import { resolveEntryArg } from './resolveEntryArg';
 import { GLOSS_ARG, resolveThingArg } from './resolveThingArg';
 import { screenValueOf } from './screenValueOf';
 import { tierDirectionOf, type TierDirection } from './tierDirectionOf';
+import { withoutKindNounOf } from './withoutKindNounOf';
 
 type Params = {
   readonly argName: string;
@@ -165,7 +166,7 @@ const scopedEntriesOf = ({
 };
 
 type SpokenParams = {
-  readonly raw: Exclude<RawArg, { readonly from: StepRef }>;
+  readonly raw: Exclude<RawArg, { readonly from: StepRef } | { readonly handle: string }>;
 };
 
 const spokenOf = ({ raw }: SpokenParams): string =>
@@ -183,6 +184,12 @@ export const resolveObjectArg = ({
 }: Params): ArgResult => {
   const state = request.state;
   const noun = kindNounOf({ kind });
+  if (typeof raw === 'object' && 'handle' in raw) {
+    const entry = request.handles?.entryOf({ handle: raw.handle }) ?? null;
+    return entry === null || entry.kind !== kind
+      ? { kind: 'notFound', reason: `No ${noun} is named ${raw.handle}.` }
+      : { kind: 'value', value: entry.value };
+  }
   if (typeof raw === 'object' && 'from' in raw) {
     const step = Number(raw.from.slice('step'.length));
     const value = outcomeValueOf({ kind, outcome: request.outcomes[step - 1] ?? null, state, now });
@@ -190,7 +197,7 @@ export const resolveObjectArg = ({
       ? { kind: 'notFound', reason: `Step ${step} left no ${noun} to use.` }
       : { kind: 'value', value };
   }
-  const spoken = spokenOf({ raw });
+  const said = spokenOf({ raw });
   const entries = scopedEntriesOf({
     state,
     kind,
@@ -205,6 +212,7 @@ export const resolveObjectArg = ({
     projectArgNames,
     sessionId: scopeValueOf({ request, resolved, kind: 'session' }),
   });
+  const { spoken, isNounOnly } = withoutKindNounOf({ spoken: said, kind, entries });
   if (spoken.trim() === '') {
     return fromContext({ argName, noun, entries });
   }
@@ -239,6 +247,15 @@ export const resolveObjectArg = ({
     return { kind: 'value', value: screenValue };
   }
   if (deixis !== null) {
+    const here = request.screen.sessionId;
+    const live = entries.filter((entry) => entry.isLive !== false);
+    const pool = live.length > 0 ? live : entries;
+    const local =
+      deixis === 'screen' && here !== null ? pool.filter((entry) => entry.sessionId === here) : [];
+    const only = local.length === 1 ? local[0] : undefined;
+    if (only !== undefined) {
+      return { kind: 'value', value: only.value };
+    }
     const options = [...entries].sort((a, b) => b.activityAt - a.activityAt).slice(0, MAX_OPTIONS);
     return options.length === 0
       ? { kind: 'notFound', reason: `There is no ${noun} to pick from.` }
@@ -259,7 +276,7 @@ export const resolveObjectArg = ({
       risk: request.risk,
     });
   }
-  return resolveEntryArg({
+  const ranked = resolveEntryArg({
     argName,
     spoken,
     noun,
@@ -267,4 +284,7 @@ export const resolveObjectArg = ({
     risk: request.risk,
     isNumeric: NUMERIC_KINDS.has(kind),
   });
+  return ranked.kind === 'notFound' && isNounOnly
+    ? fromContext({ argName, noun, entries })
+    : ranked;
 };

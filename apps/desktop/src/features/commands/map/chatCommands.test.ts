@@ -26,6 +26,7 @@ import {
 } from '../../../store/storyHarness';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;
@@ -92,7 +93,7 @@ type UndoParams = {
 
 const undoLast = async ({ kit }: UndoParams) =>
   store.getState().undoHistoryEntry({
-    entryId: store.getState().voiceHistory[0]?.id ?? '',
+    entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
     ports: kit.ports,
   });
 

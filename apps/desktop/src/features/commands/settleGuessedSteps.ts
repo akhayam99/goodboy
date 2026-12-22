@@ -9,6 +9,7 @@ type Params = {
   readonly steps: ReadonlyArray<PlanInputStep>;
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
   readonly state: AppStore;
+  readonly shouldDedupe?: boolean;
 };
 
 type StepParams = {
@@ -23,10 +24,12 @@ export const settleGuessedSteps = ({
   steps,
   commands,
   state,
+  shouldDedupe = true,
 }: Params): ReadonlyArray<PlanInputStep> | null => {
   const once = steps
     .filter(
       (step, index) =>
+        !shouldDedupe ||
         index === 0 ||
         stepIdentityOf({ step }) !== stepIdentityOf({ step: steps[index - 1] ?? step }),
     )

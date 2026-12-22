@@ -1,9 +1,13 @@
 import { brandId, type SessionId } from '@goodboy/types';
 import { DIFF_KIND } from '../../actions/kinds/diff';
 import { diffTargetOf } from '../../diff/diffTargetOf';
+import { selectDisplayedMount } from '../../../store/slices/project-mounts/selectors';
 import type { AppStore } from '../../../store/store';
 import type { ResolvedArgs } from '../resolvedArgs';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { DIFF_NEXT_FILE } from './diffNextFile';
+import { DIFF_OPEN_FILE } from './diffOpenFile';
+import { DIFF_PREV_FILE } from './diffPrevFile';
 import { diffActionCommand } from './diffActionCommand';
 import { withSeenGuard } from './withSeenGuard';
 
@@ -12,21 +16,34 @@ type SeenParams = {
   readonly state: AppStore;
 };
 
+const mountSeenOf = ({ args, state }: SeenParams): string | null => {
+  const session = args['session'];
+  const mount =
+    typeof session === 'string'
+      ? selectDisplayedMount({ state, sessionId: brandId<SessionId>({ value: session }) })
+      : null;
+  return mount === null ? null : `${mount.mountId}:${mount.worktreePath}:${mount.branch}`;
+};
+
 const pushSeenOf = ({ args, state }: SeenParams): string | null => {
   const session = args['session'];
   if (typeof session !== 'string') {
     return null;
   }
+  const mount = mountSeenOf({ args, state });
   const target = diffTargetOf({ state, sessionId: brandId<SessionId>({ value: session }) });
   const facts = target === null ? null : DIFF_KIND.facts({ state, target });
-  return facts === null
+  return facts === null || mount === null
     ? null
-    : `${facts.branch}:${facts.unpushed}:${String(facts.isDiverged)}:${facts.behind}`;
+    : `${mount}:${facts.unpushed}:${String(facts.isDiverged)}:${facts.behind}`;
 };
 
 const BRANCH_CHANGED = 'The branch changed since you saw it. Say it again.';
 
 export const DIFF_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
+  DIFF_OPEN_FILE,
+  DIFF_NEXT_FILE,
+  DIFF_PREV_FILE,
   diffActionCommand({
     actionId: 'diff.continueRebase',
     verb: 'Open a terminal to finish the rebase of',
@@ -73,27 +90,35 @@ export const DIFF_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
       en: ['show the previous versions of the branch'],
     },
   }),
-  diffActionCommand({
-    actionId: 'diff.removeWorktree',
-    verb: 'Remove the worktree of',
-    effect: 'delete',
-    unchanged: 'The worktree is still there.',
-    keptNoun: 'worktree',
-    phrases: {
-      it: ['rimuovi il worktree del branch mergiato'],
-      en: ['remove the worktree of the merged branch'],
-    },
+  withSeenGuard({
+    command: diffActionCommand({
+      actionId: 'diff.removeWorktree',
+      verb: 'Remove the worktree of',
+      effect: 'delete',
+      unchanged: 'The worktree is still there.',
+      keptNoun: 'worktree',
+      phrases: {
+        it: ['rimuovi il worktree del branch mergiato'],
+        en: ['remove the worktree of the merged branch'],
+      },
+    }),
+    seenOf: mountSeenOf,
+    changed: BRANCH_CHANGED,
   }),
-  diffActionCommand({
-    actionId: 'diff.archiveSession',
-    verb: 'Archive the merged session of',
-    effect: 'write',
-    undo: 'toast',
-    restoredText: 'Session restored',
-    unchanged: 'The session stays where it was.',
-    phrases: {
-      it: ['archivia la sessione mergiata'],
-      en: ['archive the merged session'],
-    },
+  withSeenGuard({
+    command: diffActionCommand({
+      actionId: 'diff.archiveSession',
+      verb: 'Archive the merged session of',
+      effect: 'write',
+      undo: 'toast',
+      restoredText: 'Session restored',
+      unchanged: 'The session stays where it was.',
+      phrases: {
+        it: ['archivia la sessione mergiata'],
+        en: ['archive the merged session'],
+      },
+    }),
+    seenOf: mountSeenOf,
+    changed: BRANCH_CHANGED,
   }),
 ];

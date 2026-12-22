@@ -13,6 +13,7 @@ type Params = {
   readonly aliases: { readonly [slot: string]: string };
   readonly schema: ArgSchema<ResolvedArgs>;
   readonly maxSlotWords: number;
+  readonly isLeadKept: boolean;
 };
 
 const WORD = /[^\s'’]+/gu;
@@ -38,6 +39,7 @@ export const compilePattern = ({
   aliases,
   schema,
   maxSlotWords,
+  isLeadKept,
 }: Params): CompiledPattern | null => {
   const parts: PatternPart[] = [];
   const slotKinds: { [name: string]: ArgKind } = {};
@@ -91,5 +93,6 @@ export const compilePattern = ({
     fixed: { ...defaults, ...fixed },
     slotKinds,
     maxSlotWords,
+    isLeadKept,
   };
 };

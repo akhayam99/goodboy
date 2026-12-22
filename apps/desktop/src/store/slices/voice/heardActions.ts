@@ -7,9 +7,10 @@ import type {
   ListenParams,
   MarkUnloadedParams,
   SetFn,
+  SetVoiceDraftParams,
   SetVoiceLevelParams,
   SetVoiceMicParams,
-  SinkFloatParams,
+  SinkPeekParams,
 } from './types';
 
 type Deps = {
@@ -21,45 +22,24 @@ type ShowHeardParams = {
   readonly isFloating?: boolean;
 };
 
-type TextParams = {
-  readonly text: string;
-};
-
-type Split = {
-  readonly stable: string;
-  readonly tail: string;
-};
-
-const TAIL_WORDS = 2;
-
-const splitTail = ({ text }: TextParams): Split => {
-  const words = text
-    .trim()
-    .split(/\s+/)
-    .filter((word) => word !== '');
-  const cut = Math.max(0, words.length - TAIL_WORDS);
-  const stable = words.slice(0, cut).join(' ');
-  return { stable: stable === '' ? '' : `${stable} `, tail: words.slice(cut).join(' ') };
-};
-
 export const createHeardActions = ({ set }: Deps) => ({
   voiceShowHeard: ({ heard, isFloating = false }: ShowHeardParams): void => {
     if (heard.source !== 'typed') {
       set({ voiceHeard: heard });
       return;
     }
-    set({ voiceHeard: heard, voiceFloatId: isFloating ? crypto.randomUUID() : null });
+    set({ voiceHeard: heard, voicePeekId: isFloating ? crypto.randomUUID() : null });
   },
   voiceListen: ({ captureId, isFloating = false }: ListenParams): void => {
     set({
       voiceMic: 'listening',
       voiceLevel: 0,
-      voiceFloatId: isFloating ? crypto.randomUUID() : null,
+      voicePeekId: isFloating ? crypto.randomUUID() : null,
       voiceHeard: {
         id: crypto.randomUUID(),
         captureId,
         said: '',
-        partial: '',
+        pendingWords: 0,
         source: 'voice',
         language: null,
         verdict: 'listening',
@@ -67,7 +47,7 @@ export const createHeardActions = ({ set }: Deps) => ({
       },
     });
   },
-  voiceHearPartial: ({ captureId, text, language }: HearPartialParams): void => {
+  voiceHearPartial: ({ captureId, committed, pendingWords, language }: HearPartialParams): void => {
     set((state) => {
       const heard = state.voiceHeard;
       if (heard === null || heard.verdict !== 'listening') {
@@ -76,10 +56,12 @@ export const createHeardActions = ({ set }: Deps) => ({
       if (heard.captureId !== null && heard.captureId !== captureId) {
         return {};
       }
-      const { stable, tail } = splitTail({ text });
       return {
-        voiceHeard: { ...heard, captureId, said: stable, partial: tail, language },
-        voiceLanguage: { ...state.voiceLanguage, detected: language },
+        voiceHeard: { ...heard, captureId, said: committed, pendingWords, language },
+        voiceLanguage: {
+          ...state.voiceLanguage,
+          detected: language === 'auto' ? state.voiceLanguage.detected : language,
+        },
       };
     });
   },
@@ -92,7 +74,7 @@ export const createHeardActions = ({ set }: Deps) => ({
       return {
         voiceHeard: {
           ...heard,
-          partial: '',
+          pendingWords: 0,
           verdict: error === null ? 'unheard' : 'failed',
           error,
         },
@@ -109,7 +91,7 @@ export const createHeardActions = ({ set }: Deps) => ({
         voiceHeard: {
           ...heard,
           said,
-          partial: '',
+          pendingWords: 0,
           language,
           verdict: 'unloaded',
           error: VOICE_UNLOADED_LINE,
@@ -129,12 +111,15 @@ export const createHeardActions = ({ set }: Deps) => ({
   voiceForgetHeard: (): void => {
     set((state) => ({
       voiceHeard: null,
-      voiceFloatId: null,
+      voicePeekId: null,
       voiceMic: state.voiceMic === 'listening' ? 'ready' : state.voiceMic,
     }));
   },
-  voiceSinkFloat: ({ floatId }: SinkFloatParams): void => {
-    set((state) => (state.voiceFloatId === floatId ? { voiceFloatId: null } : {}));
+  voiceSinkPeek: ({ peekId }: SinkPeekParams): void => {
+    set((state) => (state.voicePeekId === peekId ? { voicePeekId: null } : {}));
+  },
+  setVoiceDraft: ({ text }: SetVoiceDraftParams): void => {
+    set({ voiceDraft: text });
   },
   setVoiceMic: ({ mic }: SetVoiceMicParams): void => {
     set(mic === 'listening' ? { voiceMic: mic } : { voiceMic: mic, voiceLevel: 0 });

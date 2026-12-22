@@ -78,10 +78,10 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
   numbers the shortcuts: `place.1` to `place.9` (⌃1 to ⌃9) empty the main cell for Home, open the Board, Tasks,
   Chat, Calendar, Workflows, Impact, Accounts and Settings, through
   `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Voice and Help
-  have no number: `CHORD_PLACE_ORDER` skips Voice, which has no column door and opens from ⌘K or the Go menu, and Workspace, which has a door and a Go menu row but no number so the digits of the other places stay put;
+  have no number: `CHORD_PLACE_ORDER` skips Goodboy, which has no column door and opens from ⌘K or the Go menu, and Workspace, which has a door and a Go menu row but no number so the digits of the other places stay put;
   hold ⌥ Space (`voice.talk`) to talk anywhere in the app. In the Terminal panel the same keys pick a terminal tab first, and fall
   through to the place when no tab has that number. `destinations.test.ts` checks
-  every place has all three, Voice and Workspace excepted for the chord.
+  every place has all three, Goodboy and Workspace excepted for the chord.
 - Board answers to Sessions in the palette, its page titled Board. Each session page
   has its own glyph: Runs `CONCEPT_ICONS.runs`, not the Workflows glyph, Artifacts
   `CONCEPT_ICONS.plans`. Accounts draws the plug and answers to Providers and

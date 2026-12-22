@@ -1,0 +1,443 @@
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../storyHarness')).dbModuleMock());
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../storyHarness')).dbLibModuleMock(),
+);
+
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  northwindFixture,
+  resetStoryStore,
+  scriptedVoiceModel,
+  stubStoryInvoke,
+  voiceTestKit,
+  type StoryStore,
+} from '../../storyHarness';
+
+const WEBHOOK_TITLE = 'Retry webhooks without double credit';
+
+type CallParams = {
+  readonly tool: string;
+  readonly args?: { readonly [name: string]: unknown };
+  readonly onlyIf?: { readonly step: number; readonly outcome: 'ok' | 'failed' };
+};
+
+type RoundParams = {
+  readonly calls: ReadonlyArray<CallParams>;
+  readonly isFinal?: boolean;
+};
+
+let store: StoryStore;
+let kit: ReturnType<typeof voiceTestKit>;
+let model: ReturnType<typeof scriptedVoiceModel>;
+let fx: ReturnType<typeof northwindFixture>;
+
+const round = ({ calls, isFinal = false }: RoundParams): string =>
+  JSON.stringify({
+    calls: calls.map((call) => ({ tool: call.tool, args: call.args ?? {}, onlyIf: call.onlyIf })),
+    ...(isFinal ? { final: true } : {}),
+  });
+
+const sayText = (text: string): string => round({ calls: [{ tool: 'say', args: { text } }] });
+
+const handleOfWebhook = (userMessage: string): string =>
+  new RegExp(`"handle":"(s\\d+)","title":"[^"]*${WEBHOOK_TITLE}`).exec(userMessage)?.[1] ?? 'none';
+
+const markTheWebhook = (userMessage: string): string =>
+  round({
+    calls: [{ tool: 'test.mark', args: { sessionId: { handle: handleOfWebhook(userMessage) } } }],
+    isFinal: true,
+  });
+
+const markBySpoken = round({
+  calls: [{ tool: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } }],
+  isFinal: true,
+});
+
+const say = (text: string) =>
+  store.getState().submitUtterance({ text, language: 'en', source: 'typed', ports: kit.ports });
+
+const loop = () => store.getState().voiceLoop;
+
+const kinds = () => loop()?.items.map((item) => item.kind) ?? [];
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  model = scriptedVoiceModel();
+  stubStoryInvoke({ summarize_session: model.summarize, summarize_cancel: null });
+  fx = northwindFixture();
+  store.setState(fx.state);
+  kit = voiceTestKit({ store, names: { 'the webhook one': fx.s2.id } });
+});
+
+describe('the tool loop', () => {
+  it('looks first, then acts on the handle it was given, then ends on its own line', async () => {
+    model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
+    model.say({ text: markTheWebhook });
+
+    await expect(say('mark the webhook retry')).resolves.toBe('planned');
+
+    expect(kit.log).toEqual([`mark:${fx.s2.id}`]);
+    expect(model.prompts).toHaveLength(2);
+    expect(model.prompts[1]?.userMessage).toContain('look.sessions');
+    expect(model.prompts[1]?.userMessage).not.toContain(fx.s2.id);
+    expect(kinds()).toEqual(['read', 'action', 'end']);
+    expect(loop()?.status).toBe('done');
+    expect(loop()?.items[0]).toMatchObject({
+      kind: 'read',
+      tool: 'look.sessions',
+      isUntrusted: false,
+    });
+  });
+
+  it('lists only the tools the sentence can need, and keeps the rest one look away', async () => {
+    model.say({
+      text: round({ calls: [{ tool: 'look.tools', args: { query: 'mark a session' } }] }),
+    });
+    model.say({ text: markBySpoken });
+
+    await expect(say('flag the webhook retry')).resolves.toBe('planned');
+
+    expect(model.prompts[0]?.userMessage).not.toContain('- test.mark(');
+    expect(model.prompts[0]?.userMessage).toContain('more do tools exist');
+    expect(model.prompts[1]?.userMessage).toContain('look.tools({"query":"mark a session"})');
+    expect(model.prompts[1]?.userMessage).toContain('- test.mark(');
+    expect(kit.log).toEqual([`mark:${fx.s2.id}`]);
+    expect(kinds()).toEqual(['action', 'end']);
+  });
+
+  it('counts a look.tools call against the call limit and tells the model when nothing matches', async () => {
+    model.say({ text: round({ calls: [{ tool: 'look.tools', args: { query: 'qqqq' } }] }) });
+    model.say({ text: sayText('I cannot do that.') });
+
+    await say('flag the webhook retry');
+
+    expect(model.prompts[1]?.userMessage).toContain('No do tool matches those words');
+    expect(loop()?.calls).toBe(1);
+    expect(kit.log).toEqual([]);
+  });
+
+  it('answers a question with the looks and one say, and keeps the refs of its target', async () => {
+    model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
+    model.say({
+      text: (userMessage) =>
+        round({
+          calls: [
+            {
+              tool: 'say',
+              args: {
+                text: 'The webhook retry is open.',
+                target: { handle: handleOfWebhook(userMessage) },
+              },
+            },
+          ],
+        }),
+    });
+
+    await say('what is the newest session');
+
+    expect(kit.log).toEqual([]);
+    expect(kinds()).toEqual(['read', 'answer']);
+    expect(loop()?.items[1]).toMatchObject({
+      kind: 'answer',
+      markdown: 'The webhook retry is open.',
+      refs: [{ kind: 'session', id: fx.s2.id }],
+    });
+    expect(loop()?.status).toBe('done');
+  });
+
+  it('refuses a fifth round with an end line', async () => {
+    for (let index = 0; index < 5; index += 1) {
+      model.say({ text: round({ calls: [{ tool: 'look.board' }] }) });
+    }
+
+    await say('keep looking at the board');
+
+    expect(model.prompts).toHaveLength(4);
+    expect(loop()?.status).toBe('failed');
+    expect(loop()?.items.at(-1)).toEqual({ kind: 'end', text: 'I stopped after 4 rounds.' });
+  });
+
+  it('refuses a round that would pass eight tool calls', async () => {
+    model.say({
+      text: round({ calls: Array.from({ length: 5 }, () => ({ tool: 'look.board' })) }),
+    });
+    model.say({
+      text: round({ calls: Array.from({ length: 4 }, () => ({ tool: 'look.tasks' })) }),
+    });
+
+    await say('look at everything');
+
+    expect(model.prompts).toHaveLength(2);
+    expect(loop()?.items.at(-1)).toEqual({ kind: 'end', text: 'I stopped after 8 tool calls.' });
+    expect(loop()?.calls).toBe(5);
+  });
+
+  it('keeps the phrase alive when a look fails', async () => {
+    model.say({
+      text: round({
+        calls: [{ tool: 'look.checkLog', args: { pullRequest: { handle: 'pr1' }, check: 'lint' } }],
+      }),
+    });
+    model.say({ text: sayText('I could not read the log.') });
+
+    await say('why is lint red');
+
+    expect(loop()?.items[0]).toMatchObject({
+      kind: 'read',
+      concluded: "That handle isn't a pull request.",
+    });
+    expect(model.prompts[1]?.userMessage).toContain('Could not read');
+    expect(loop()?.status).toBe('done');
+  });
+
+  it('keeps the phrase alive when a step fails and tells the model', async () => {
+    kit.failNext({ times: 1 });
+    model.say({
+      text: round({
+        calls: [{ tool: 'test.flaky', args: { sessionId: { spoken: 'the webhook one' } } }],
+      }),
+    });
+    model.say({ text: sayText('That failed.') });
+
+    await say('flake the webhook one');
+
+    expect(model.prompts[1]?.userMessage).toContain('Failed: The host said no.');
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+    expect(kinds()).toEqual(['action', 'answer', 'end']);
+    expect(loop()?.status).toBe('failed');
+  });
+
+  it('skips a step whose condition is not met and writes the reason', async () => {
+    kit.failNext({ times: 1 });
+    model.say({
+      text: round({
+        calls: [
+          { tool: 'test.flaky', args: { sessionId: { spoken: 'the webhook one' } } },
+          {
+            tool: 'test.mark',
+            args: { sessionId: { spoken: 'the webhook one' } },
+            onlyIf: { step: 1, outcome: 'ok' },
+          },
+        ],
+        isFinal: true,
+      }),
+    });
+
+    await say('flake it and then mark it');
+
+    const steps = store.getState().voicePlan?.steps ?? [];
+    expect(steps.map((step) => step.status)).toEqual(['failed', 'skipped']);
+    expect(steps[1]?.reason).toBe('Skipped: step 1 did not finish.');
+    expect(kit.log).toEqual([`flaky:${fx.s2.id}`]);
+  });
+
+  it('runs a step that waits for a failure, and skips it when nothing failed', async () => {
+    kit.failNext({ times: 1 });
+    model.say({
+      text: round({
+        calls: [
+          { tool: 'test.flaky', args: { sessionId: { spoken: 'the webhook one' } } },
+          {
+            tool: 'test.mark',
+            args: { sessionId: { spoken: 'the webhook one' } },
+            onlyIf: { step: 1, outcome: 'failed' },
+          },
+        ],
+        isFinal: true,
+      }),
+    });
+
+    await say('flake it and mark it if that fails');
+
+    expect(kit.log).toEqual([`flaky:${fx.s2.id}`, `mark:${fx.s2.id}`]);
+    expect(store.getState().voicePlan?.steps.map((step) => step.status)).toEqual([
+      'failed',
+      'done',
+    ]);
+  });
+
+  it('skips the step that waits for a failure when the first step worked', async () => {
+    model.say({
+      text: round({
+        calls: [
+          { tool: 'test.flaky', args: { sessionId: { spoken: 'the webhook one' } } },
+          {
+            tool: 'test.mark',
+            args: { sessionId: { spoken: 'the webhook one' } },
+            onlyIf: { step: 1, outcome: 'failed' },
+          },
+        ],
+        isFinal: true,
+      }),
+    });
+
+    await say('flake it and mark it if that fails');
+
+    const steps = store.getState().voicePlan?.steps ?? [];
+    expect(steps.map((step) => step.status)).toEqual(['done', 'skipped']);
+    expect(steps[1]?.reason).toBe('Skipped: step 1 did not fail.');
+  });
+
+  it('keeps going when the hotkey writes a new heard line during a round', async () => {
+    let open: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    model.say({ text: markBySpoken, gate });
+
+    const first = say('mark the newest one');
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(1));
+    store.getState().voiceShowHeard({
+      isFloating: false,
+      heard: {
+        id: 'another-phrase',
+        captureId: null,
+        said: 'something else',
+        pendingWords: 0,
+        source: 'typed',
+        language: 'en',
+        verdict: 'working',
+        error: null,
+      },
+    });
+    open();
+
+    await expect(first).resolves.toBe('planned');
+    expect(kit.log).toEqual([`mark:${fx.s2.id}`]);
+    expect(loop()?.status).toBe('done');
+  });
+
+  it('drops the older loop when a newer phrase takes the loop', async () => {
+    let open: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    model.say({ text: markBySpoken, gate });
+    model.say({ text: sayText('Newer answer.') });
+
+    const first = say('mark the newest one');
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(1));
+    const second = say('what is on the board');
+    await second;
+    open();
+
+    await expect(first).resolves.toBe('empty');
+    expect(kit.log).toEqual([]);
+    expect(loop()?.said).toBe('what is on the board');
+  });
+
+  const hangAfterLooking = async (): Promise<void> => {
+    model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
+    model.say({ text: markBySpoken, gate: new Promise<void>(() => undefined) });
+    void say('mark the webhook retry');
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(2));
+  };
+
+  const turnSaid = (text: string) =>
+    Object.values(store.getState().voiceTurns).find((turn) => turn.said === text);
+
+  it('closes the saved turn when Esc stops it while it still looks', async () => {
+    await hangAfterLooking();
+    expect(turnSaid('mark the webhook retry')?.status).toBe('running');
+
+    await store.getState().cancelVoiceLoop();
+
+    await vi.waitFor(() =>
+      expect(turnSaid('mark the webhook retry')).toMatchObject({
+        status: 'cancelled',
+        outcome: 'Cancelled.',
+      }),
+    );
+    expect(turnSaid('mark the webhook retry')?.items.at(-1)).toEqual({
+      kind: 'end',
+      text: 'Cancelled.',
+    });
+  });
+
+  it('closes the saved turn when a newer phrase takes over while it still looks', async () => {
+    await hangAfterLooking();
+    model.say({ text: sayText('Nothing else waits.') });
+
+    await say('what else waits on me today');
+
+    await vi.waitFor(() =>
+      expect(turnSaid('mark the webhook retry')).toMatchObject({
+        status: 'cancelled',
+        outcome: 'Replaced by a newer phrase.',
+      }),
+    );
+    expect(kit.log).toEqual([]);
+  });
+
+  it('ends a fourth round of plain dos as done, not as a stop after four rounds', async () => {
+    const mark = { tool: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } };
+    model.say({ text: round({ calls: [{ tool: 'look.board' }] }) });
+    model.say({ text: round({ calls: [{ tool: 'look.tasks' }] }) });
+    model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
+    model.say({ text: round({ calls: [mark] }) });
+
+    await say('mark the webhook one');
+
+    expect(model.prompts).toHaveLength(4);
+    expect(kit.log).toEqual([`mark:${fx.s2.id}`]);
+    expect(loop()?.status).toBe('done');
+    expect(loop()?.items.at(-1)).not.toEqual({ kind: 'end', text: 'I stopped after 4 rounds.' });
+  });
+
+  it('keeps the model numbering when two calls are identical and a condition points past them', async () => {
+    kit.failNext({ times: 1 });
+    const flaky = { tool: 'test.flaky', args: { sessionId: { spoken: 'the webhook one' } } };
+    model.say({
+      text: round({
+        calls: [
+          flaky,
+          { ...flaky, onlyIf: { step: 1, outcome: 'failed' } },
+          {
+            tool: 'test.mark',
+            args: { sessionId: { spoken: 'the webhook one' } },
+            onlyIf: { step: 2, outcome: 'ok' },
+          },
+        ],
+        isFinal: true,
+      }),
+    });
+
+    await say('flake it, flake it again if it fails, then mark it');
+
+    expect(kit.log).toEqual([`flaky:${fx.s2.id}`, `flaky:${fx.s2.id}`, `mark:${fx.s2.id}`]);
+    expect(store.getState().voicePlan?.steps.map((step) => step.status)).toEqual([
+      'failed',
+      'done',
+      'done',
+    ]);
+  });
+
+  it('plans against the screen of the moment the phrase was said', async () => {
+    let open: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    store.setState({ currentSessionId: fx.s1.id });
+    model.say({ text: markBySpoken, gate });
+
+    const first = say('mark the webhook one');
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(1));
+    store.setState({ currentSessionId: fx.s2.id });
+    open();
+    await first;
+
+    expect(store.getState().voicePlan?.screen.sessionId).toBe(fx.s1.id);
+  });
+});

@@ -32,6 +32,7 @@ import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { sessionStartOf } from './sessionStartOf';
 import { sessionStartRunOf } from './sessionStartRunOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const ARCHIVED_AT = brandId<IsoDateTime>({ value: '2026-12-14T10:00:00.000Z' });
@@ -100,7 +101,7 @@ describe('session.rename', () => {
     await runStep({
       step: { commandId: 'session.rename', args: { session: other.id, title: 'Signature checks' } },
     });
-    const entry = store.getState().voiceHistory[0];
+    const entry = voiceTurnListOf({ state: store.getState() })[0];
 
     const isUndone = await store.getState().undoHistoryEntry({
       entryId: entry?.id ?? '',
@@ -122,7 +123,9 @@ describe('session.rename', () => {
     });
 
     expect(failed?.status).toBe('failed');
-    expect(store.getState().voiceHistory.filter((entry) => entry.status === 'done')).toEqual([]);
+    expect(
+      voiceTurnListOf({ state: store.getState() }).filter((entry) => entry.status === 'done'),
+    ).toEqual([]);
 
     const renameTask = vi.fn(async () => undefined);
     store.setState({ renameTask });
@@ -167,7 +170,7 @@ describe('session.pin and session.unpin', () => {
     expect(pinSession).toHaveBeenCalledTimes(1);
     expect(pinSession).toHaveBeenCalledWith(other.id);
 
-    const entry = store.getState().voiceHistory[0];
+    const entry = voiceTurnListOf({ state: store.getState() })[0];
     await store.getState().undoHistoryEntry({
       entryId: entry?.id ?? '',
       ports: voiceTestKit({ store, extra: commandMap }).ports,
@@ -463,7 +466,7 @@ describe('session.create', () => {
     expect(storySpies.turnSpawn).not.toHaveBeenCalled();
 
     const isUndone = await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports: voiceTestKit({ store, extra: commandMap }).ports,
     });
 
@@ -520,7 +523,7 @@ describe('session.create', () => {
         args: { project: project.id, goal: 'add a CSV export' },
       },
     });
-    const entry = store.getState().voiceHistory[0];
+    const entry = voiceTurnListOf({ state: store.getState() })[0];
 
     const isUndone = await store.getState().undoHistoryEntry({
       entryId: entry?.id ?? '',
@@ -676,7 +679,7 @@ describe('session.effort', () => {
     expect(effortOf({ sessionId: session.id })).toBeUndefined();
 
     const isUndone = await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports: kit.ports,
     });
 

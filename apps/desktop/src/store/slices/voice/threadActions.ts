@@ -9,6 +9,8 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { NOTHING_CHANGED, READ_FAILED } from '../notifications/errorRecovery';
 import type { GetFn, RecordVoiceTurnParams, SetFn, VoiceThreadTargetParams } from './types';
+import { isVoiceBusy } from './isVoiceBusy';
+import { untilVoiceIdle } from './untilVoiceIdle';
 import { voiceModelComplete } from './voiceModelComplete';
 
 const FOLD_KEY = 'voice-thread-fold';
@@ -110,6 +112,14 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
       return false;
     }
     const claim = latest.claim({ key: `${CLOSE_KEY}:${thread.id}` });
+    if (
+      !(await untilVoiceIdle({
+        isBusy: () => isVoiceBusy({ get }),
+        isCurrent: () => claim.isCurrent(),
+      }))
+    ) {
+      return false;
+    }
     const summary = await foldVoiceSummary({
       summary: thread.summary,
       turns: thread.turns,
@@ -137,6 +147,14 @@ export const createThreadActions = ({ set, get, latest }: Deps) => {
 
   const foldVoiceThread = async ({ workspaceId, threadId }: FoldParams): Promise<boolean> => {
     const claim = latest.claim({ key: FOLD_KEY });
+    if (
+      !(await untilVoiceIdle({
+        isBusy: () => isVoiceBusy({ get }),
+        isCurrent: () => claim.isCurrent(),
+      }))
+    ) {
+      return false;
+    }
     const thread = get().voiceThread;
     if (thread === null || thread.id !== threadId) {
       return false;

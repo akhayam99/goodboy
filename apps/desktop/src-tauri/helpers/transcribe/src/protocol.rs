@@ -33,6 +33,10 @@ pub enum Request {
         sample_count: u32,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         vocabulary: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        offered: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        settled: Option<String>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         is_partial: bool,
     },
@@ -104,6 +108,8 @@ pub enum Response {
         text: String,
         language: Option<String>,
         language_probability: f32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        settled: Option<String>,
     },
     Pong {
         id: u64,
@@ -241,6 +247,8 @@ mod tests {
             language: "auto".to_string(),
             sample_count: 2,
             vocabulary: vec!["ledger-core".to_string(), "notify-relay".to_string()],
+            offered: vec!["it".to_string(), "en".to_string()],
+            settled: Some("it".to_string()),
             is_partial: true,
         };
         let mut bytes = Vec::new();
@@ -267,6 +275,8 @@ mod tests {
                 language: "it".to_string(),
                 sample_count: 0,
                 vocabulary: Vec::new(),
+                offered: Vec::new(),
+                settled: None,
                 is_partial: false
             }
         );
@@ -279,6 +289,7 @@ mod tests {
             text: "apri il calendario".to_string(),
             language: Some("it".to_string()),
             language_probability: 0.93,
+            settled: Some("it".to_string()),
         };
         let mut bytes = Vec::new();
         write_response(&mut bytes, &response).expect("write");

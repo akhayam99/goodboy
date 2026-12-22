@@ -7,6 +7,7 @@ import type {
 } from '../../features/worktree/worktree';
 import { attachmentSpies } from './attachmentSpies';
 import { EMPTY_CHANGED_FILES } from './emptyChangedFiles';
+import { warmVoiceHandlersOf } from './warmVoiceHandlersOf';
 import { createInvokeMock, createInvokeRouter, type InvokeHandlers } from '../invokeMock';
 import { storedRuleOf } from './storedRuleOf';
 import type { worktreeBranchHolder } from '../../features/worktree/worktree';
@@ -141,7 +142,12 @@ export const storySummarizeSession =
     };
   };
 
+const storyWarmHandlers = warmVoiceHandlersOf({
+  invoke: ({ command, args }) => storySpies.tauriInvoke(command, args),
+});
+
 const storyInvokeHandlers = {
+  ...storyWarmHandlers,
   gh_status: GH_STATUS_ABSENT,
   query_bridge_serving: false,
   browser_tab_lends: [],
@@ -559,7 +565,10 @@ const freeWriterLease = ({ path }: { readonly path: string }): WorktreeWriterLea
 
 export const stubStoryInvoke = (overrides: InvokeHandlers) => {
   storySpies.tauriInvoke.mockImplementation(
-    createInvokeRouter({ handlers: { ...storyInvokeHandlers, ...overrides }, unknownResult: null }),
+    createInvokeRouter({
+      handlers: { ...storyInvokeHandlers, ...overrides },
+      unknownResult: null,
+    }),
   );
 };
 

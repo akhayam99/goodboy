@@ -52,25 +52,25 @@ const mount = ({ id }: MountParams): void => {
 
 const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['voice-idle', 'Sessions'],
-  ['voice-listening', 'rounding drift'],
+  ['voice-listening', 'apri la sessione del'],
+  ['voice-listening-glyphs', 'apri la sessione di payments-api'],
   ['voice-understood', 'Run pnpm test in ledger-core'],
   ['voice-clarify', 'Which webhook session?'],
   ['voice-confirm', 'Press Enter. Esc cancels.'],
-  ['voice-running', 'Step 2 of 2'],
+  ['voice-running', 'Run pnpm test in ledger-core'],
   ['voice-done', "2 steps done · Merge can't be undone"],
   ['voice-undone', 'Session restored · The merge stays'],
   ['voice-failed', 'Checks are still running on payments-api#318.'],
   ['voice-history', '“archive the finished notify-relay sessions”'],
   ['voice-blocked', NAMES.openSystemSettings],
   ['voice-downloading', 'The speech model is downloading. Typing works now.'],
-  ['voice-language', 'Auto · Italian'],
   ['voice-typed', '1 step done'],
-  ['voice-topics', 'Talked about: '],
-  ['voice-topics-light', 'Talked about: '],
+  ['voice-topics', 'Talking about: '],
+  ['voice-topics-light', 'Talking about: '],
   ['voice-confirm-light', 'Press Enter. Esc cancels.'],
 ];
 
-describe('the Voice control scenes', () => {
+describe('the Goodboy scenes', () => {
   it('registers one scene per state of the page', () => {
     expect(Object.keys(VOICE_SCENES).sort()).toEqual(EXPECTED.map(([id]) => id).sort());
   });

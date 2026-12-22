@@ -9,6 +9,8 @@ import { useAppStore } from '../../../../store';
 import { AppResetSection } from './AppResetSection';
 import { AppDevToolsSection } from './AppDevToolsSection';
 import { AppGeneralSection } from './AppGeneralSection';
+import { ExperimentalChip } from '../../../../shared/components/ExperimentalChip';
+import { AppVoiceSection } from './AppVoiceSection';
 import { SearchIndexBand } from './SearchIndexBand';
 import { ShortcutsSection } from './ShortcutsSection';
 import { STORAGE_APP_PAGES } from '../../../storage/storageAppPages';
@@ -46,6 +48,8 @@ const SectionBody = ({ section, isUpdatesFocused }: BodyProps) => {
           <SearchIndexBand />
         </div>
       );
+    case 'voice':
+      return <AppVoiceSection />;
     case 'backup':
       return (
         <>
@@ -79,6 +83,7 @@ export const AppScopePanel = ({ section, isUpdatesFocused = false }: Props) => {
       key={section}
       animationClassName={SETTINGS_PANE_ENTRY}
       title={label}
+      badge={section === 'voice' ? <ExperimentalChip /> : undefined}
       meta={meta[section]}
       actions={SECTION_ACTIONS[section]}
       guide={<PageGuideButton />}

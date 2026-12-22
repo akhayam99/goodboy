@@ -1,0 +1,299 @@
+import type { VoiceTurnItem } from '@goodboy/types';
+import type { Plan, PlanStep, StepStatus } from '../../../../../../features/commands/plan';
+import { historyOutcomeOf } from '../../../../../../features/voice/historyOutcomeOf';
+import { turnEntryOf } from '../../../../../../features/voice/turnEntryOf';
+import { turnsStateOf } from '../../../../../../features/voice/turnsStateOf';
+import { useAppStore } from '../../../../../../store';
+import { REPLACED_BY_NEWER } from '../../../../../../store/slices/voice/replacedByNewer';
+import type { VoiceTurnEntry } from '../../../../../../store/slices/voice/state';
+
+export type AssistantVariant =
+  'empty' | 'working' | 'confirm' | 'choice' | 'failed' | 'answer' | 'failover' | 'interrupted';
+
+type VariantParams = {
+  readonly variant: AssistantVariant;
+};
+
+type SceneStep = {
+  readonly commandId: string;
+  readonly text: string;
+  readonly status: StepStatus;
+  readonly reason: string | null;
+  readonly pendingText: string | null;
+  readonly verb: string;
+};
+
+type TurnParams = {
+  readonly id: string;
+  readonly said: string;
+  readonly languages: ReadonlyArray<string>;
+  readonly status: 'running' | 'done' | 'failed' | 'cancelled';
+  readonly steps: ReadonlyArray<SceneStep>;
+  readonly items: ReadonlyArray<VoiceTurnItem>;
+  readonly minutesAgo: number;
+};
+
+const NOW = Date.now();
+
+type AtParams = { readonly minutesAgo: number };
+
+type StepParams = { readonly step: SceneStep; readonly index: number };
+
+type SceneTurnParams = { readonly turn: TurnParams };
+
+const atOf = ({ minutesAgo }: AtParams): string =>
+  new Date(NOW - minutesAgo * 60_000).toISOString();
+
+const stepOf = ({ step, index }: StepParams): PlanStep => ({
+  index,
+  commandId: step.commandId,
+  raw: {},
+  status: step.status,
+  describe: step.text,
+  resolved: null,
+  picked: {},
+  pending:
+    step.pendingText === null ? null : { kind: 'confirm', text: step.pendingText, verb: step.verb },
+  isConfirmed: step.status !== 'needs',
+  outcome: null,
+  reason: step.reason,
+  undoId: null,
+  inverse: null,
+  seen: null,
+});
+
+const planOf = ({ turn }: SceneTurnParams): Plan => ({
+  id: turn.id,
+  utterance: turn.said,
+  language: turn.languages[0] ?? null,
+  source: 'voice',
+  status: turn.steps.some((step) => step.status === 'needs')
+    ? 'needs'
+    : turn.steps.some((step) => step.status === 'running')
+      ? 'running'
+      : turn.status === 'failed'
+        ? 'failed'
+        : 'done',
+  screen: { sessionId: null },
+  steps: turn.steps.map((step, index) => stepOf({ step, index })),
+});
+
+const entryOf = ({ turn }: SceneTurnParams): VoiceTurnEntry => {
+  const steps = turn.steps.map((step, index) => ({
+    index,
+    commandId: step.commandId,
+    text: step.text,
+    status: step.status,
+    reason: step.reason,
+    touched: [],
+    inverse: null,
+    undoId: null,
+  }));
+  return turnEntryOf({
+    id: turn.id,
+    said: turn.said,
+    languages: turn.languages,
+    source: 'voice',
+    outcome: historyOutcomeOf({ status: turn.status, steps }),
+    status: turn.status,
+    steps,
+    items: turn.items,
+    createdAt: atOf({ minutesAgo: turn.minutesAgo }),
+  });
+};
+
+const READS: ReadonlyArray<VoiceTurnItem> = [
+  {
+    kind: 'read',
+    tool: 'look.pullRequest',
+    label: 'Checks of #318',
+    concluded: 'Checks of #318: 6 passed, none running',
+    isUntrusted: false,
+  },
+  {
+    kind: 'read',
+    tool: 'look.lead',
+    label: 'The Lead of payments-api',
+    concluded: 'payments-api: the Lead is idle',
+    isUntrusted: false,
+  },
+];
+
+const WORKING: TurnParams = {
+  id: 'scene-working',
+  said: 'se i test passano, mergia la 318 e dillo al Lead',
+  languages: ['it'],
+  status: 'running',
+  minutesAgo: 1,
+  steps: [
+    {
+      commandId: 'pullRequest.merge',
+      text: 'Ran the tests in payments-api',
+      status: 'done',
+      reason: null,
+      pendingText: null,
+      verb: 'Merge',
+    },
+    {
+      commandId: 'agent.message',
+      text: 'Tell the Lead of payments-api that #318 is merged',
+      status: 'running',
+      reason: null,
+      pendingText: null,
+      verb: 'Send',
+    },
+  ],
+  items: [...READS, { kind: 'action', stepIndex: 0 }, { kind: 'action', stepIndex: 1 }],
+};
+
+const CONFIRM: TurnParams = {
+  id: 'scene-confirm',
+  said: 'mergia la 318 di payments-api',
+  languages: ['it'],
+  status: 'running',
+  minutesAgo: 1,
+  steps: [
+    {
+      commandId: 'pullRequest.merge',
+      text: 'Merge pull request #318',
+      status: 'needs',
+      reason: null,
+      pendingText: 'Merge pull request #318 into main? payments-api, squash, 6 checks passed.',
+      verb: 'Merge',
+    },
+    {
+      commandId: 'agent.message',
+      text: 'Tell the Lead of payments-api that #318 is merged',
+      status: 'waiting',
+      reason: null,
+      pendingText: null,
+      verb: 'Send',
+    },
+  ],
+  items: [...READS, { kind: 'action', stepIndex: 0 }, { kind: 'action', stepIndex: 1 }],
+};
+
+const FAILED: TurnParams = {
+  id: 'scene-failed',
+  said: 'lancia i test di ledger-core e poi mergia la 57',
+  languages: ['it'],
+  status: 'failed',
+  minutesAgo: 2,
+  steps: [
+    {
+      commandId: 'terminal.run',
+      text: 'Run the tests in ledger-core',
+      status: 'failed',
+      reason: '2 tests failed in ledger.spec',
+      pendingText: null,
+      verb: 'Run',
+    },
+    {
+      commandId: 'pullRequest.merge',
+      text: 'Merge pull request #57',
+      status: 'skipped',
+      reason: 'Skipped: step 1 failed',
+      pendingText: null,
+      verb: 'Merge',
+    },
+  ],
+  items: [
+    { kind: 'action', stepIndex: 0 },
+    { kind: 'action', stepIndex: 1 },
+    {
+      kind: 'choice',
+      question: 'The tests failed, so I did not merge. What now?',
+      options: ['Tell the Lead to fix the 2 failing tests', 'Open the test output in Terminal'],
+      picked: null,
+    },
+  ],
+};
+
+const CHOICE: TurnParams = {
+  id: 'scene-choice',
+  said: 'apri la sessione dei retry',
+  languages: ['it'],
+  status: 'done',
+  minutesAgo: 1,
+  steps: [],
+  items: [
+    {
+      kind: 'read',
+      tool: 'look.sessions',
+      label: 'Sessions about retries',
+      concluded: 'Two sessions match "retry"',
+      isUntrusted: false,
+    },
+    {
+      kind: 'choice',
+      question: 'Two sessions match "retry". Which one?',
+      options: [
+        'Fix retry backoff, payments-api, 2h ago',
+        'Retry queue cleanup, notify-relay, 3d ago',
+      ],
+      picked: null,
+    },
+  ],
+};
+
+const ANSWER: TurnParams = {
+  id: 'scene-answer',
+  said: 'what needs me',
+  languages: ['en'],
+  status: 'done',
+  minutesAgo: 2,
+  steps: [],
+  items: [
+    ...READS,
+    {
+      kind: 'answer',
+      markdown:
+        'Three things wait on you.\n\n| What | Where | Since |\n| --- | --- | --- |\n| Question from the Lead | payments-api | 12 min |\n| Review PR #57 | ledger-core | 1 h |\n| Push blocked | notify-relay | 3 h |',
+      refs: [],
+      asOf: null,
+    },
+  ],
+};
+
+const INTERRUPTED: TurnParams = {
+  id: 'scene-interrupted',
+  said: 'mergia la 318 di payments-api',
+  languages: ['it'],
+  status: 'cancelled',
+  minutesAgo: 3,
+  steps: [],
+  items: [...READS, { kind: 'end', text: REPLACED_BY_NEWER }],
+};
+
+const BEFORE: Readonly<Partial<Record<AssistantVariant, TurnParams>>> = {
+  interrupted: INTERRUPTED,
+};
+
+const OPEN_FIRST: Readonly<Record<AssistantVariant, TurnParams | null>> = {
+  empty: null,
+  working: WORKING,
+  confirm: CONFIRM,
+  choice: CHOICE,
+  failed: FAILED,
+  answer: ANSWER,
+  failover: ANSWER,
+  interrupted: ANSWER,
+};
+
+export const installAssistantScene = ({ variant }: VariantParams): void => {
+  const turn = OPEN_FIRST[variant];
+  useAppStore.setState({
+    voiceMic: 'ready',
+    voiceHeard: null,
+    voicePeekId: null,
+    voicePlan: turn !== null && turn.steps.length > 0 ? planOf({ turn }) : null,
+    voiceAnsweredBy:
+      variant === 'failover' ? { providerId: 'codex', model: 'gpt-5.6-luna', effort: 'low' } : null,
+    ...turnsStateOf({
+      entries: [turn, BEFORE[variant] ?? null].flatMap((entry) =>
+        entry === null ? [] : [entryOf({ turn: entry })],
+      ),
+    }),
+  });
+  useAppStore.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null });
+};

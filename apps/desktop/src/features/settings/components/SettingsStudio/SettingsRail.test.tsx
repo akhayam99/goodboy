@@ -84,6 +84,7 @@ describe('SettingsRail', () => {
       'Keyboard shortcuts',
       'Storage and search',
       'Backup and reset',
+      'Voice',
     ]);
   });
 

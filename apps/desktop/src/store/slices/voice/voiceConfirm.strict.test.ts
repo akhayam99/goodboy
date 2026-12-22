@@ -23,6 +23,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../storyHarness';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const A = aSession({ goal: 'Refund the duplicate payout' });
 const B = aSession({ goal: 'Retry the webhook in payments-api' });
@@ -146,7 +147,9 @@ describe('a confirm card expires after two idle minutes', () => {
     expect(kit.log).toEqual([]);
     expect(planOf()?.status).toBe('cancelled');
     expect(planOf()?.steps[0]?.reason).toBe(CONFIRM_EXPIRED);
-    expect(store.getState().voiceHistory[0]?.outcome).toContain(CONFIRM_EXPIRED.slice(1, 20));
+    expect(voiceTurnListOf({ state: store.getState() })[0]?.outcome).toContain(
+      CONFIRM_EXPIRED.slice(1, 20),
+    );
   });
 
   it('a click on the button after two minutes does not send', async () => {

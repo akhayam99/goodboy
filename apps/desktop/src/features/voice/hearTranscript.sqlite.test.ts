@@ -19,6 +19,7 @@ import {
 } from '../../store/storyHarness';
 import { hearTranscript } from './hearTranscript';
 import type { VoiceTranscript } from './voiceTypes';
+import { voiceTurnListOf } from '../../test/voiceTurnListOf';
 
 let store: StoryStore;
 let kit: ReturnType<typeof voiceTestKit>;
@@ -56,27 +57,54 @@ const hear = ({ transcript }: HearParams) =>
     loadPorts: () => Promise.resolve(kit.ports),
   });
 
-const partial = { captureId: 'cap-1', language: 'it', isFinal: false } as const;
+const partial = {
+  captureId: 'cap-1',
+  committed: '',
+  pendingWords: 0,
+  language: 'it',
+  isFinal: false,
+} as const;
 
 describe('a transcript from the mic', () => {
-  it('shows a partial with its last two words apart and binds the capture', async () => {
+  it('keeps the committed words and a count of the pending ones, and binds the capture', async () => {
     store.getState().voiceListen({ captureId: null });
-    await hear({ transcript: { ...partial, text: 'apri la sessione del rounding' } });
+    await hear({
+      transcript: { ...partial, committed: 'apri la sessione', pendingWords: 2 },
+    });
 
     expect(store.getState().voiceHeard).toMatchObject({
       captureId: 'cap-1',
-      said: 'apri la sessione ',
-      partial: 'del rounding',
+      said: 'apri la sessione',
+      pendingWords: 2,
       language: 'it',
     });
     expect(store.getState().voiceLanguage.detected).toBe('it');
   });
 
+  it('never moves a committed prefix while later words change, and a final replaces it plainly', async () => {
+    store.getState().voiceListen({ captureId: 'cap-1' });
+    await hear({ transcript: { ...partial, committed: 'apri la sessione', pendingWords: 1 } });
+    await hear({ transcript: { ...partial, committed: 'apri la sessione', pendingWords: 3 } });
+    expect(store.getState().voiceHeard).toMatchObject({
+      said: 'apri la sessione',
+      pendingWords: 3,
+    });
+
+    await hear({
+      transcript: { ...partial, isFinal: true, committed: 'apri la sezione del rounding' },
+    });
+    expect(heardTexts).toEqual(['apri la sezione del rounding']);
+    expect(store.getState().voiceHeard).toMatchObject({
+      said: 'apri la sezione del rounding',
+      pendingWords: 0,
+    });
+  });
+
   it('drops a transcript from another capture', async () => {
     store.getState().voiceListen({ captureId: 'cap-1' });
-    await hear({ transcript: { ...partial, captureId: 'cap-0', text: 'old words' } });
+    await hear({ transcript: { ...partial, captureId: 'cap-0', committed: 'old words' } });
     await hear({
-      transcript: { ...partial, captureId: 'cap-0', isFinal: true, text: 'old words' },
+      transcript: { ...partial, captureId: 'cap-0', isFinal: true, committed: 'old words' },
     });
 
     expect(store.getState().voiceHeard?.said).toBe('');
@@ -85,20 +113,20 @@ describe('a transcript from the mic', () => {
 
   it('sends the final words as a voice phrase in the heard language', async () => {
     store.getState().voiceListen({ captureId: 'cap-1' });
-    await hear({ transcript: { ...partial, isFinal: true, text: 'archivia la sessione' } });
+    await hear({ transcript: { ...partial, isFinal: true, committed: 'archivia la sessione' } });
 
     expect(heardTexts).toEqual(['archivia la sessione']);
-    expect(store.getState().voiceHistory[0]).toMatchObject({
+    expect(voiceTurnListOf({ state: store.getState() })[0]).toMatchObject({
       said: 'archivia la sessione',
       source: 'voice',
-      language: 'it',
+      languages: ['it'],
       status: 'failed',
     });
   });
 
   it('says it did not catch an empty final, and shows a final error in words', async () => {
     store.getState().voiceListen({ captureId: 'cap-1' });
-    await hear({ transcript: { ...partial, isFinal: true, text: '  ' } });
+    await hear({ transcript: { ...partial, isFinal: true, committed: '  ' } });
     expect(store.getState().voiceHeard?.verdict).toBe('unheard');
 
     store.getState().voiceListen({ captureId: 'cap-2' });
@@ -107,7 +135,7 @@ describe('a transcript from the mic', () => {
         ...partial,
         captureId: 'cap-2',
         isFinal: true,
-        text: '',
+        committed: '',
         error: 'speech to text is not ready yet',
       },
     });

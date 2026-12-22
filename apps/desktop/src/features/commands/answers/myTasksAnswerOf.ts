@@ -1,17 +1,12 @@
-import type { Session } from '@goodboy/types';
 import { SESSION_STAGE_META } from '../../session/session-stage';
 import { attentionCountOf } from '../../../store/slices/session-view/attentionCountOf';
-import { boardByStageOf } from '../../../store/slices/session-view/boardByStageOf';
-import { stageInfosOf } from '../../../store/slices/session-view/stageInfosOf';
-import { DEFAULT_PREFS } from '../../../store/slices/session-view/types';
 import type { AppStore } from '../../../store/store';
 import { countNoun } from '../../../shared/utils/countNoun';
 import { sentenceCase } from '../../../shared/utils/sentenceCase';
 import { formatAge } from '../../../shared/utils/time/formatAge';
 import type { Answer, AnswerFact } from '../answer';
 import { answerOf } from './answerOf';
-import { openSessionsOf } from './openSessionsOf';
-import { trackerRefreshOf } from './trackerRefreshOf';
+import { boardLanesOf } from './boardLanesOf';
 import { trackerTasksOf, type DatedItem } from './trackerTasksOf';
 import { unreadTrackerFactsOf } from './unreadTrackerFactsOf';
 
@@ -28,18 +23,7 @@ type LaneCount = {
 const LANES = ['running', 'review', 'building'] as const;
 
 export const myTasksAnswerOf = ({ state, now }: Params): Answer => {
-  const sessions = openSessionsOf({ state });
-  const infos = stageInfosOf({ state, sessions });
-  const byStage = new Map<string, Array<Session>>();
-  for (const session of sessions) {
-    const stage = infos[session.id]?.stage ?? 'building';
-    byStage.set(stage, [...(byStage.get(stage) ?? []), session]);
-  }
-  const lanes = boardByStageOf({
-    groups: [...byStage.entries()].map(([key, list]) => ({ key, sessions: list })),
-    infos,
-    prefs: { ...DEFAULT_PREFS, sort: 'needsYou' },
-  });
+  const { sessions, infos, byStage, lanes } = boardLanesOf({ state });
   const needsYou = attentionCountOf({
     items: (byStage.get('attention') ?? []).flatMap((session) => {
       const info = infos[session.id];
@@ -89,7 +73,6 @@ export const myTasksAnswerOf = ({ state, now }: Params): Answer => {
       ],
       target: { kind: 'place', place: 'board' },
       items: boardItems.map(({ item }) => item),
-      refresh: trackerRefreshOf({ state }),
     });
   }
   const total = open.length + tracker.count;
@@ -103,6 +86,5 @@ export const myTasksAnswerOf = ({ state, now }: Params): Answer => {
       .sort((a, b) => b.activityAt - a.activityAt)
       .map(({ item }) => item),
     asOf: tracker.asOf,
-    refresh: trackerRefreshOf({ state }),
   });
 };

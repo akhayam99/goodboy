@@ -15,6 +15,7 @@ export const evalFixture = () => {
   });
   const state: Partial<AppStore> = {
     ...base.state,
+    workspaces: [base.workspace],
     sessions: [...(base.state.sessions ?? []), s5],
     sessionBranches: { ...base.state.sessionBranches, [s5.id]: '' },
     sessionExternalTasks: {

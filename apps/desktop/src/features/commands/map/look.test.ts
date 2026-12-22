@@ -23,6 +23,7 @@ import { selectGridTool } from '../../../store/slices/drawer/selectGridTool';
 import { getAppliedMaterial, switchMaterial } from '../../../shared/lib/material';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const zoom = vi.hoisted(() => ({
   zoomIn: vi.fn(async () => undefined),
@@ -62,7 +63,7 @@ const runStep = async ({ step }: { readonly step: PlanInputStep }) => {
 };
 
 const undoLast = async (): Promise<boolean> => {
-  const entry = store.getState().voiceHistory[0];
+  const entry = voiceTurnListOf({ state: store.getState() })[0];
   return store.getState().undoHistoryEntry({
     entryId: entry?.id ?? '',
     ports: voiceTestKit({ store, extra: commandMap }).ports,
@@ -115,7 +116,9 @@ describe('sidebar.toggle', () => {
     const failed = store.getState().voicePlan?.steps[0];
     expect(failed?.status).toBe('failed');
     expect(failed?.reason).toBe("Couldn't change the sidebar.");
-    expect(store.getState().voiceHistory.filter((entry) => entry.status === 'done')).toEqual([]);
+    expect(
+      voiceTurnListOf({ state: store.getState() }).filter((entry) => entry.status === 'done'),
+    ).toEqual([]);
 
     const saveSetting = vi.fn(async () => undefined);
     store.setState({ saveSetting });

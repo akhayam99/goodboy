@@ -6,7 +6,9 @@ import type { ObjectArgKind } from './objectArgKinds';
 import type { ScreenContext } from '../plan';
 import type { ResolvedValue } from '../resolvedArgs';
 import { sessionPullRequestsOf } from './sessionPullRequestsOf';
+import { shownPullRequestOf } from './shownPullRequestOf';
 import { thingValueOf } from '../answers/thingValueOf';
+import { openReportActions } from '../../meetings/report/openReportActions';
 import { exploreFilesOf } from '../map/exploreFilesOf';
 
 type Params = {
@@ -24,6 +26,19 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
   }
   if (kind === 'file') {
     return exploreFilesOf({ state }).find((found) => !found.entry.isDir)?.path ?? null;
+  }
+  if (kind === 'reminder') {
+    const open = state.captureEntries.filter(
+      (entry) => entry.workspaceId === state.currentWorkspaceId && entry.doneAt === null,
+    );
+    return open.length === 1 ? (open[0]?.id ?? null) : null;
+  }
+  if (kind === 'chat') {
+    return state.appStudio?.kind === 'chat' ? state.appStudio.chatId : null;
+  }
+  if (kind === 'reportAction') {
+    const actions = openReportActions({ state });
+    return actions.length === 1 ? (actions[0]?.key ?? null) : null;
   }
   const sessionId = screen.sessionId;
   if (sessionId === null) {
@@ -69,8 +84,10 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
   if (kind === 'pullRequest') {
     const prs = sessionPullRequestsOf({ state, sessionId });
     const selected = state.sessionSelectedPrNumber[sessionId] ?? null;
-    const pr = prs.length === 1 ? prs[0] : prs.find((candidate) => candidate.number === selected);
-    return pr === undefined ? null : { repo: pr.repo, number: pr.number };
+    const chosen =
+      selected === null ? null : shownPullRequestOf({ state, sessionId, number: selected });
+    const pr = prs.length === 1 ? (prs[0] ?? null) : chosen;
+    return pr === null ? null : { repo: pr.repo, number: pr.number };
   }
   return null;
 };

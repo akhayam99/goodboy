@@ -3,8 +3,14 @@ import type { Answer } from '../commands/answer';
 import type { NearCommand } from '../commands/nearCommand';
 import type { Plan } from '../commands/plan';
 import type { AnyVoiceCommand } from '../commands/voiceCommand';
-import type { VoiceHeard, VoiceHistoryEntry, VoiceMic } from '../../store/slices/voice/state';
+import type {
+  VoiceDictation,
+  VoiceHeard,
+  VoiceTurnEntry,
+  VoiceMic,
+} from '../../store/slices/voice/state';
 import { answerOfPlan } from './answerOfPlan';
+import { canRepeatTurnOf } from './canRepeatTurnOf';
 import { historyActionOf } from './historyActionOf';
 import { NOT_UNDERSTOOD } from './historyOutcomeOf';
 import { pillViewOf } from './pillViewOf';
@@ -13,6 +19,7 @@ import { UNHEARD_LINE } from './unheardLine';
 export type FloatLineAction =
   | { readonly kind: 'none' }
   | { readonly kind: 'undo'; readonly entryId: string }
+  | { readonly kind: 'askAgain'; readonly entryId: string }
   | { readonly kind: 'retryEntry'; readonly entryId: string }
   | { readonly kind: 'retryStep'; readonly planId: string; readonly stepIndex: number };
 
@@ -26,10 +33,17 @@ export type FloatMiss = {
 
 export type FloatView =
   | { readonly kind: 'none' }
-  | { readonly kind: 'listening'; readonly said: string; readonly partial: string }
+  | { readonly kind: 'listening'; readonly said: string; readonly pendingWords: number }
   | { readonly kind: 'working'; readonly said: string }
+  | {
+      readonly kind: 'dictating';
+      readonly name: string;
+      readonly said: string;
+      readonly pendingWords: number;
+    }
   | { readonly kind: 'unloaded'; readonly heardId: string; readonly said: string }
   | { readonly kind: 'plan'; readonly plan: Plan }
+  | { readonly kind: 'choice'; readonly turnId: string }
   | {
       readonly kind: 'answer';
       readonly plan: Plan;
@@ -49,14 +63,16 @@ type Params = {
   readonly isVoicePage: boolean;
   readonly mic: VoiceMic;
   readonly heard: VoiceHeard | null;
+  readonly dictation: VoiceDictation | null;
   readonly plan: Plan | null;
-  readonly history: ReadonlyArray<VoiceHistoryEntry>;
+  readonly history: ReadonlyArray<VoiceTurnEntry>;
+  readonly openChoiceTurnId: string | null;
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
 };
 
 type PlanLineParams = {
   readonly plan: Plan;
-  readonly entry: VoiceHistoryEntry | undefined;
+  readonly entry: VoiceTurnEntry | undefined;
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
 };
 
@@ -90,13 +106,18 @@ export const floatViewOf = ({
   isVoicePage,
   mic,
   heard,
+  dictation,
   plan,
   history,
+  openChoiceTurnId,
   commands,
 }: Params): FloatView => {
-  const pill = pillViewOf({ floatId, isVoicePage, mic, heard });
+  const pill = pillViewOf({ floatId, isVoicePage, mic, heard, dictation });
   if (pill !== null || heard === null) {
     return pill ?? NONE;
+  }
+  if (openChoiceTurnId === heard.id && plan?.status !== 'needs') {
+    return { kind: 'choice', turnId: openChoiceTurnId };
   }
   if ((heard.verdict === 'unheard' || heard.verdict === 'failed') && plan?.status === 'needs') {
     return { kind: 'plan', plan };
@@ -108,7 +129,7 @@ export const floatViewOf = ({
     return { kind: 'line', tone: 'failed', text: heard.error ?? UNHEARD_LINE, action: NO_ACTION };
   }
   if (heard.verdict === 'notUnderstood') {
-    const hasEntry = history.some((entry) => entry.id === heard.id);
+    const canRepeat = history.some((entry) => entry.id === heard.id && canRepeatTurnOf({ entry }));
     return {
       kind: 'line',
       tone: 'failed',
@@ -116,7 +137,7 @@ export const floatViewOf = ({
         heard.question === undefined
           ? `“${heard.said}”: ${NOT_UNDERSTOOD}.`
           : `“${heard.said}”: ${heard.question}`,
-      action: hasEntry ? { kind: 'retryEntry', entryId: heard.id } : NO_ACTION,
+      action: canRepeat ? { kind: 'retryEntry', entryId: heard.id } : NO_ACTION,
       ...(heard.question === undefined && heard.nearest !== undefined
         ? { miss: { heardId: heard.id, said: heard.said, nearest: heard.nearest } }
         : {}),
@@ -132,9 +153,16 @@ export const floatViewOf = ({
     return { kind: 'plan', plan };
   }
   if (plan.status === 'cancelled') {
-    return plan.steps.some((step) => step.reason === CONFIRM_EXPIRED)
-      ? { kind: 'line', tone: 'failed', text: CONFIRM_EXPIRED, action: NO_ACTION }
-      : NONE;
+    if (!plan.steps.some((step) => step.reason === CONFIRM_EXPIRED)) {
+      return NONE;
+    }
+    const canRepeat = history.some((entry) => entry.id === plan.id && canRepeatTurnOf({ entry }));
+    return {
+      kind: 'line',
+      tone: 'failed',
+      text: CONFIRM_EXPIRED,
+      action: canRepeat ? { kind: 'askAgain', entryId: plan.id } : NO_ACTION,
+    };
   }
   const found = plan.status === 'done' ? answerOfPlan({ plan }) : null;
   if (found !== null) {

@@ -3,18 +3,29 @@ import { formatError } from '@goodboy/ui';
 import { controlOf } from '../../../features/commands/controlOf';
 import { nearestCommandsOf } from '../../../features/commands/nearestCommandsOf';
 import { verbConfirmOf } from '../../../features/commands/verbConfirmOf';
+import { waitingWordOf } from '../../../features/commands/waitingWordOf';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
+import { planHereOf } from '../../../features/voice/planHereOf';
+import { turnEntryOf } from '../../../features/voice/turnEntryOf';
+import type { WorkspaceId } from '@goodboy/types';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
 import { voiceContextOf } from '../../../features/voice/thread/voiceContextOf';
 import { patchHeard } from './patchHeard';
-import type { CoordinateParams, GetFn, SetFn, SubmitUtteranceParams, SubmitVerdict } from './types';
+import type {
+  CoordinateParams,
+  GetFn,
+  LoopParams,
+  SetFn,
+  SubmitUtteranceParams,
+  SubmitVerdict,
+} from './types';
 import type { UtteranceRoute } from './utteranceRoute';
-import { writeHistory } from './writeHistory';
+import { writeTurn } from './writeTurn';
 
 type Deps = {
   readonly set: SetFn;
   readonly get: GetFn;
-  readonly coordinate: (params: CoordinateParams) => Promise<UtteranceRoute>;
+  readonly coordinate: (params: LoopParams) => Promise<UtteranceRoute>;
 };
 
 type UnplannedParams = {
@@ -24,6 +35,7 @@ type UnplannedParams = {
   readonly said: string;
   readonly language: string | null;
   readonly source: VoiceHistorySource;
+  readonly workspaceId: WorkspaceId | null;
   readonly outcome: string;
 };
 
@@ -42,21 +54,25 @@ const writeUnplanned = async ({
   said,
   language,
   source,
+  workspaceId,
   outcome,
 }: UnplannedParams): Promise<void> => {
-  await writeHistory({
+  const thread = get().voiceThread;
+  await writeTurn({
     set,
     get,
-    entry: {
+    entry: turnEntryOf({
       id: heardId,
       said,
-      language,
+      languages: language === null ? [] : [language],
       source,
       outcome,
       status: 'failed',
       steps: [],
       createdAt: new Date().toISOString(),
-    },
+      workspaceId,
+      threadId: thread !== null && thread.workspaceId === workspaceId ? thread.id : null,
+    }),
   });
   set({ voicePlan: null });
 };
@@ -68,6 +84,7 @@ export const submitUtterance =
     language,
     source,
     isFloating = false,
+    isPicked = false,
     ports,
   }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
     const said = text.trim();
@@ -83,17 +100,21 @@ export const submitUtterance =
         id: heardId,
         captureId,
         said,
-        partial: '',
+        pendingWords: 0,
         source,
         language,
         verdict: 'working',
         error: null,
       },
     });
-    const control =
-      controlOf({ text: said, commands: ports.commands }) ??
-      verbConfirmOf({ text: said, plan: get().voicePlan });
-    const verdict = control === null ? 'none' : await get().runControl({ control, said, ports });
+    const waiting = planHereOf({ state: get() });
+    const controlSaid = waitingWordOf({ text: said, plan: waiting });
+    const control = isPicked
+      ? null
+      : (controlOf({ text: controlSaid, commands: ports.commands }) ??
+        verbConfirmOf({ text: controlSaid, plan: waiting }));
+    const verdict =
+      control === null ? 'none' : await get().runControl({ control, said: controlSaid, ports });
     if (verdict !== 'none') {
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       return verdict === 'ran' ? 'planned' : 'notUnderstood';
@@ -113,9 +134,27 @@ export const submitUtterance =
       text: said,
       language,
       ports,
-      coordinate,
+      coordinate: ({
+        text: heardText,
+        language: heardIn,
+        ports: heardPorts,
+        context,
+      }: CoordinateParams) =>
+        coordinate({
+          text: heardText,
+          language: heardIn,
+          ports: heardPorts,
+          ...(context === undefined ? {} : { context }),
+          heardId,
+          source,
+          workspaceId,
+          focus: live?.focus ?? [],
+        }),
       ...(live === null ? {} : { context: voiceContextOf({ thread: live }), focus: live.focus }),
     });
+    if (route.kind === 'looped') {
+      return 'planned';
+    }
     if (route.kind === 'stale' || get().voiceHeard?.id !== heardId) {
       return 'empty';
     }
@@ -127,7 +166,7 @@ export const submitUtterance =
       get().voiceMarkUnloaded({ heardId, said, language });
       return 'unloaded';
     }
-    const unplanned = { set, get, heardId, said, language, source };
+    const unplanned = { set, get, heardId, said, language, source, workspaceId };
     if (route.kind === 'failed') {
       const error = `Couldn't plan these words: ${route.reason}`;
       await writeUnplanned({ ...unplanned, outcome: error });

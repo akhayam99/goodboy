@@ -5,17 +5,21 @@ import type {
   StepStatus,
 } from '../../../../../../features/commands/plan';
 import { historyEntryOf } from '../../../../../../features/voice/historyEntryOf';
+import { turnEntryOf } from '../../../../../../features/voice/turnEntryOf';
+import { turnsStateOf } from '../../../../../../features/voice/turnsStateOf';
 import { useAppStore } from '../../../../../../store';
+import { WORKSPACE_ID } from '../../BoardScene';
 import { topicsSeedOf } from './voiceTopicsSeed';
 import type {
   VoiceHeard,
-  VoiceHistoryEntry,
+  VoiceTurnEntry,
   VoiceMic,
 } from '../../../../../../store/slices/voice/state';
 
 export type VoiceSceneVariant =
   | 'idle'
   | 'listening'
+  | 'glyphs'
   | 'understood'
   | 'clarify'
   | 'confirm'
@@ -26,7 +30,6 @@ export type VoiceSceneVariant =
   | 'history'
   | 'blocked'
   | 'downloading'
-  | 'language'
   | 'typed'
   | 'topics';
 
@@ -51,7 +54,7 @@ type PlanParams = {
 type HeardParams = {
   readonly verdict: VoiceHeard['verdict'];
   readonly said: string;
-  readonly partial?: string;
+  readonly pendingWords?: number;
 };
 
 type MinutesParams = {
@@ -61,8 +64,9 @@ type MinutesParams = {
 type Seed = {
   readonly voiceMic: VoiceMic;
   readonly voicePlan: Plan | null;
-  readonly voiceHistory: ReadonlyArray<VoiceHistoryEntry>;
+  readonly entries: ReadonlyArray<VoiceTurnEntry>;
   readonly voiceHeard: VoiceHeard | null;
+  readonly voiceLevel?: number;
 };
 
 type VariantParams = {
@@ -110,11 +114,11 @@ const planOf = ({
   steps,
 });
 
-const heardOf = ({ verdict, said, partial = '' }: HeardParams): VoiceHeard => ({
+const heardOf = ({ verdict, said, pendingWords = 0 }: HeardParams): VoiceHeard => ({
   id: 'heard-scene',
   captureId: 'capture-scene',
   said,
-  partial,
+  pendingWords,
   source: 'voice',
   language: 'it',
   verdict,
@@ -159,11 +163,11 @@ const roundingPlan = ({ open, test, status }: RoundingParams): Plan =>
     ],
   });
 
-const EARLIER: ReadonlyArray<VoiceHistoryEntry> = [
-  {
+const EARLIER: ReadonlyArray<VoiceTurnEntry> = [
+  turnEntryOf({
     id: 'history-archive',
     said: 'archive the finished notify-relay sessions',
-    language: 'en',
+    languages: ['en'],
     source: 'voice',
     outcome: '3 steps done',
     status: 'done',
@@ -180,21 +184,21 @@ const EARLIER: ReadonlyArray<VoiceHistoryEntry> = [
       },
     ],
     createdAt: minutesAgo({ minutes: 12 }),
-  },
-  {
+  }),
+  turnEntryOf({
     id: 'history-merge',
     said: MERGE,
-    language: 'en',
+    languages: ['en'],
     source: 'voice',
     outcome: 'Stopped at step 1: you cancelled the merge',
     status: 'cancelled',
     steps: [],
     createdAt: minutesAgo({ minutes: 34 }),
-  },
-  {
+  }),
+  turnEntryOf({
     id: 'history-dark',
     said: 'passa al tema scuro',
-    language: 'it',
+    languages: ['it'],
     source: 'voice',
     outcome: 'Theme restored',
     status: 'undone',
@@ -211,17 +215,17 @@ const EARLIER: ReadonlyArray<VoiceHistoryEntry> = [
       },
     ],
     createdAt: minutesAgo({ minutes: 58 }),
-  },
-  {
+  }),
+  turnEntryOf({
     id: 'history-tests',
     said: 'lancia pnpm test in ledger-core',
-    language: 'it',
+    languages: ['it'],
     source: 'typed',
     outcome: '1 step done',
     status: 'done',
     steps: [],
     createdAt: minutesAgo({ minutes: 95 }),
-  },
+  }),
 ];
 
 const mergeArchivePlan = ({ status }: EntryParams): Plan => {
@@ -257,7 +261,7 @@ const mergeArchivePlan = ({ status }: EntryParams): Plan => {
   });
 };
 
-const doneEntry = ({ status }: EntryParams): VoiceHistoryEntry =>
+const doneEntry = ({ status }: EntryParams): VoiceTurnEntry =>
   historyEntryOf({ plan: mergeArchivePlan({ status }), createdAt: minutesAgo({ minutes: 1 }) });
 
 const CLARIFY: PendingStep = {
@@ -284,17 +288,30 @@ const CONFIRM: PendingStep = {
   verb: 'Merge',
 };
 
-const IDLE: Seed = { voiceMic: 'ready', voicePlan: null, voiceHistory: [], voiceHeard: null };
+const IDLE: Seed = { voiceMic: 'ready', voicePlan: null, entries: [], voiceHeard: null };
 
 const seedOf = ({ variant }: VariantParams): Seed => {
   if (variant === 'listening') {
     return {
       ...IDLE,
       voiceMic: 'listening',
+      voiceLevel: 0.6,
       voiceHeard: heardOf({
         verdict: 'listening',
-        said: 'apri la sessione del ',
-        partial: 'rounding drift',
+        said: 'apri la sessione del',
+        pendingWords: 2,
+      }),
+    };
+  }
+  if (variant === 'glyphs') {
+    return {
+      ...IDLE,
+      voiceMic: 'listening',
+      voiceLevel: 0.7,
+      voiceHeard: heardOf({
+        verdict: 'listening',
+        said: 'apri la sessione di payments-api',
+        pendingWords: 4,
       }),
     };
   }
@@ -362,14 +379,14 @@ const seedOf = ({ variant }: VariantParams): Seed => {
     return {
       ...IDLE,
       voicePlan: mergeArchivePlan({ status: 'done' }),
-      voiceHistory: [doneEntry({ status: 'done' }), ...EARLIER],
+      entries: [doneEntry({ status: 'done' }), ...EARLIER],
     };
   }
   if (variant === 'undone') {
     return {
       ...IDLE,
       voicePlan: mergeArchivePlan({ status: 'undone' }),
-      voiceHistory: [doneEntry({ status: 'undone' }), ...EARLIER],
+      entries: [doneEntry({ status: 'undone' }), ...EARLIER],
     };
   }
   if (variant === 'failed') {
@@ -396,14 +413,14 @@ const seedOf = ({ variant }: VariantParams): Seed => {
           }),
         ],
       }),
-      voiceHistory: EARLIER,
+      entries: EARLIER,
     };
   }
   if (variant === 'history') {
-    return { ...IDLE, voiceHistory: EARLIER };
+    return { ...IDLE, entries: EARLIER };
   }
   if (variant === 'blocked') {
-    return { ...IDLE, voiceMic: 'blocked', voiceHistory: EARLIER };
+    return { ...IDLE, voiceMic: 'blocked', entries: EARLIER };
   }
   if (variant === 'downloading') {
     return { ...IDLE, voiceMic: 'downloading' };
@@ -426,16 +443,46 @@ const seedOf = ({ variant }: VariantParams): Seed => {
           }),
         ],
       }),
-      voiceHistory: EARLIER,
+      entries: EARLIER,
     };
   }
   return IDLE;
 };
 
+type PlanTurnParams = {
+  readonly plan: Plan;
+};
+
+const planTurnOf = ({ plan }: PlanTurnParams): VoiceTurnEntry => {
+  const entry = historyEntryOf({
+    plan,
+    createdAt: new Date().toISOString(),
+    meta: { threadId: null, workspaceId: null, place: { label: '', refs: [] }, origin: 'user' },
+  });
+  return {
+    ...entry,
+    items: plan.steps.map((step) => ({ kind: 'action', stepIndex: step.index })),
+  };
+};
+
 export const installVoiceScene = ({ variant }: VariantParams): void => {
+  const { entries, ...seed } = seedOf({ variant });
+  const plan = seed.voicePlan;
+  const withPlan =
+    plan === null || entries.some((entry) => entry.id === plan.id)
+      ? entries
+      : [planTurnOf({ plan }), ...entries];
   useAppStore.setState({
-    ...seedOf({ variant }),
+    ...seed,
+    ...turnsStateOf({
+      entries: withPlan.map((entry) => ({ ...entry, workspaceId: WORKSPACE_ID })),
+    }),
     ...(variant === 'topics' ? topicsSeedOf() : {}),
-    voiceLanguage: { choice: 'auto', detected: variant === 'idle' ? null : 'it' },
+    voiceLanguage: {
+      choice: 'auto',
+      detected: variant === 'idle' ? null : 'it',
+      settled: variant === 'idle' ? null : 'it',
+      spoken: variant === 'idle' ? [] : ['it'],
+    },
   });
 };

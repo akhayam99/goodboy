@@ -1,5 +1,6 @@
 import { asRecord } from '../asRecord';
 import { looksLikeId } from './looksLikeId';
+import { isHandle } from './tools/isHandle';
 import type { VoiceArgCheck as ArgCheck, VoiceArgShape, VoiceCatalogArg } from './voiceTypes';
 
 type Params = {
@@ -29,7 +30,7 @@ const isEarlierStep = ({ from, stepNumber }: RefParams): boolean => {
 };
 
 const EXPECTED: Readonly<Record<VoiceArgShape, string>> = {
-  object: 'must be {"spoken": "<words>"} or {"from": "stepN"}.',
+  object: 'must be {"spoken": "<words>"}, {"from": "stepN"} or {"handle": "<handle>"}.',
   choice: 'must be one value from its list.',
   text: 'must be a text.',
   number: 'must be a number or the words said for it.',
@@ -74,6 +75,12 @@ export const validateArg = ({ arg, value, stepNumber }: Params): ArgCheck => {
     return isEarlierStep({ from, stepNumber })
       ? { kind: 'ok', value: { from: `${STEP_PREFIX}${Number(from.slice(STEP_PREFIX.length))}` } }
       : { kind: 'invalid', error: `${where} must point to an earlier step.` };
+  }
+  const handle = record?.handle;
+  if (arg.shape === 'object' && keys.length === 1 && typeof handle === 'string') {
+    return isHandle({ value: handle })
+      ? { kind: 'ok', value: { handle } }
+      : { kind: 'invalid', error: `${where} has a handle that is not one a look tool gave.` };
   }
   return { kind: 'invalid', error: `${where} ${EXPECTED[arg.shape]}` };
 };

@@ -10,6 +10,7 @@ import { tokenizeCapture } from './tokenizeCapture';
 type Params = {
   readonly text: string;
   readonly now: number;
+  readonly isReminder?: boolean;
 };
 
 type JoinParams = {
@@ -46,7 +47,7 @@ const tomorrowAtDefault = ({ now }: NowParams): number => {
   ).getTime();
 };
 
-export const parseCapture = ({ text, now }: Params): ParsedCapture => {
+export const parseCapture = ({ text, now, isReminder = false }: Params): ParsedCapture => {
   const { isNote, body } = splitNote({ tokens: tokenizeCapture({ text }) });
   const { links, rest } = splitLinks({ tokens: body });
   const restText = joinedOf({ tokens: rest });
@@ -77,7 +78,7 @@ export const parseCapture = ({ text, now }: Params): ParsedCapture => {
     .sort((first, second) => first.start - second.start);
   const kind: CaptureKind = due !== null || found.remind !== null ? 'reminder' : 'todo';
   const isDueDefaulted = due === null && kind === 'reminder';
-  const left = leftOf({ tokens: rest, spans, isRemind: found.remind !== null });
+  const left = leftOf({ tokens: rest, spans, isRemind: isReminder || found.remind !== null });
   return {
     kind,
     text: left === '' ? fallbackText : left,

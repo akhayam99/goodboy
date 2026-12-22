@@ -1,13 +1,18 @@
 import type { VoiceHistoryStatus } from '@goodboy/types';
 import type { Plan } from '../commands/plan';
-import type { VoiceHistoryEntry, VoiceHistoryStepEntry } from '../../store/slices/voice/state';
+import type { VoiceTurnEntry, VoiceHistoryStepEntry } from '../../store/slices/voice/state';
 import { answerOfPlan } from './answerOfPlan';
 import { historyOutcomeOf } from './historyOutcomeOf';
+import { turnEntryOf } from './turnEntryOf';
 
 type Params = {
   readonly plan: Plan;
   readonly createdAt: string;
+  readonly previous?: VoiceTurnEntry | undefined;
+  readonly meta?: TurnMeta;
 };
+
+type TurnMeta = Pick<VoiceTurnEntry, 'threadId' | 'workspaceId' | 'place' | 'origin'>;
 
 type PlanParams = {
   readonly plan: Plan;
@@ -26,7 +31,7 @@ const historyStatusOf = ({ plan }: PlanParams): VoiceHistoryStatus => {
   return isAllUndone ? 'undone' : 'done';
 };
 
-export const historyEntryOf = ({ plan, createdAt }: Params): VoiceHistoryEntry => {
+export const historyEntryOf = ({ plan, createdAt, previous, meta }: Params): VoiceTurnEntry => {
   const steps: ReadonlyArray<VoiceHistoryStepEntry> = plan.steps.map((step) => ({
     index: step.index,
     commandId: step.commandId,
@@ -41,14 +46,25 @@ export const historyEntryOf = ({ plan, createdAt }: Params): VoiceHistoryEntry =
   }));
   const status = historyStatusOf({ plan });
   const headline = status === 'done' ? answerOfPlan({ plan })?.answer.headline : undefined;
-  return {
+  return turnEntryOf({
     id: plan.id,
     said: plan.utterance,
-    language: plan.language,
+    languages: plan.language === null ? [] : [plan.language],
     source: plan.source,
     outcome: headline ?? historyOutcomeOf({ status, steps }),
     status,
     steps,
     createdAt,
-  };
+    ...(meta ?? {}),
+    ...(previous === undefined
+      ? {}
+      : {
+          threadId: previous.threadId,
+          workspaceId: previous.workspaceId,
+          origin: previous.origin,
+          place: previous.place,
+          isTainted: previous.isTainted,
+          items: previous.items,
+        }),
+  });
 };

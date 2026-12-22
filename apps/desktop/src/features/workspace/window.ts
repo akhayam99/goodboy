@@ -10,6 +10,7 @@ import { decideWindowClose } from './decideWindowClose';
 import { currentWindowCloseGuard } from './windowCloseGuard';
 
 export const MAIN_WINDOW_LABEL = 'main';
+export const APP_WINDOW_PREFIX = 'win-';
 const WORKSPACE_HASH_KEY = 'ws';
 const RESTORE_HASH_KEY = 'restore';
 const PRESENCE_EVENT = 'goodboy:presence';
@@ -76,7 +77,7 @@ export const focusWindow = async (label: string): Promise<boolean> => {
 
 function freshWindowLabel(): string {
   const raw = globalThis.crypto?.randomUUID?.() ?? `${performance.now()}`;
-  return `win-${raw.replace(/[^a-z0-9]/gi, '').slice(0, 16)}`;
+  return `${APP_WINDOW_PREFIX}${raw.replace(/[^a-z0-9]/gi, '').slice(0, 16)}`;
 }
 
 const MAC_TITLE_BAR = {

@@ -14,6 +14,7 @@ fn said(text: &str) -> CommandReply {
         text: text.to_string(),
         language: Some("it".to_string()),
         language_probability: 0.9,
+        settled: None,
     }
 }
 
@@ -22,6 +23,8 @@ fn phrase(samples: usize, is_partial: bool) -> CommandRequest {
         samples: vec![0.2; samples],
         language: "auto".to_string(),
         vocabulary: vec!["ledger-core".to_string(), "notify-relay".to_string()],
+        offered: Vec::new(),
+        settled: None,
         is_partial,
     }
 }

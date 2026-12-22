@@ -18,6 +18,7 @@ import {
   voiceTestKit,
   type StoryStore,
 } from '../../storyHarness';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const A = aSession({ goal: 'Refund the duplicate payout' });
 const B = aSession({ goal: 'Retry the webhook in payments-api' });
@@ -96,8 +97,8 @@ describe('first failure stops the plan', () => {
     expect(planOf()?.steps[1]?.reason).toBe('The host said no.');
     expect(planOf()?.status).toBe('failed');
     expect(kit.log).toEqual([`mark:${B.id}`, `flaky:${B.id}`]);
-    const [entry] = store.getState().voiceHistory;
-    expect(store.getState().voiceHistory).toHaveLength(1);
+    const [entry] = voiceTurnListOf({ state: store.getState() });
+    expect(voiceTurnListOf({ state: store.getState() })).toHaveLength(1);
     expect(entry?.status).toBe('failed');
     expect(entry?.steps.map((step) => step.status)).toEqual(['done', 'failed', 'skipped']);
     expect(entry?.outcome).toBe('Stopped at step 2: the host said no');

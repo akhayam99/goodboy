@@ -35,6 +35,7 @@ import {
 import type { PlanInputStep } from '../plan';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const session = aSession({ goal: 'Retry webhooks' });
 const PROJECT_ID = nextProjectId();
@@ -269,7 +270,7 @@ describe('mount.forget', () => {
     expect(forgetMount).toHaveBeenCalledWith({ sessionId: session.id, mountId: MOUNT_ID });
 
     await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports,
     });
 

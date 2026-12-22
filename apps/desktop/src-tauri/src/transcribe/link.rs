@@ -35,6 +35,8 @@ pub(crate) struct CommandRequest {
     pub samples: Vec<f32>,
     pub language: String,
     pub vocabulary: Vec<String>,
+    pub offered: Vec<String>,
+    pub settled: Option<String>,
     pub is_partial: bool,
 }
 
@@ -43,6 +45,7 @@ pub(crate) struct CommandReply {
     pub text: String,
     pub language: Option<String>,
     pub language_probability: f32,
+    pub settled: Option<String>,
 }
 
 fn no_command() -> LinkError {
@@ -272,6 +275,8 @@ impl HelperLink for ProcessLink {
             language: request.language.clone(),
             sample_count: request.samples.len() as u32,
             vocabulary: request.vocabulary.clone(),
+            offered: request.offered.clone(),
+            settled: request.settled.clone(),
             is_partial: request.is_partial,
         };
         match self.call(
@@ -283,11 +288,13 @@ impl HelperLink for ProcessLink {
                 text,
                 language,
                 language_probability,
+                settled,
                 ..
             } => Ok(CommandReply {
                 text,
                 language,
                 language_probability,
+                settled,
             }),
             Response::Failed {
                 reason, message, ..

@@ -1,0 +1,83 @@
+import { useMemo } from 'react';
+import { Button } from '@goodboy/ui';
+import type { VoicePorts } from '../../../commands/voicePorts';
+import { useAppStore } from '../../../../store';
+import { NAMES } from '../../../../shared/utils/names';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
+import { actionViewOf } from '../../actionViewOf';
+import { canRepeatTurnOf } from '../../canRepeatTurnOf';
+import { CONFIRM_EXPIRED } from '../../confirmExpired';
+import { stepTargetOf } from '../../stepTargetOf';
+import { StepRow } from '../VoicePage/StepRow';
+
+type Props = {
+  readonly turnId: string;
+  readonly stepIndex: number;
+  readonly ports: VoicePorts;
+};
+
+export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
+  const { pendingKeys, run } = usePendingAction();
+  const stored = useAppStore((state) => state.voiceTurns[turnId]?.steps[stepIndex]);
+  const live = useAppStore((state) =>
+    state.voicePlan?.id === turnId ? state.voicePlan.steps[stepIndex] : undefined,
+  );
+  const canRetry = useAppStore((state) => {
+    const turn = state.voiceTurns[turnId];
+    const isLiveFailure = state.voicePlan?.id === turnId && state.voicePlan.status === 'failed';
+    return isLiveFailure || (turn !== undefined && canRepeatTurnOf({ entry: turn }));
+  });
+  const commandId = live?.commandId ?? stored?.commandId;
+  const command = ports.commands.find((candidate) => candidate.id === commandId);
+  const target = useMemo(
+    () =>
+      live === undefined
+        ? null
+        : stepTargetOf({ step: live, command, state: useAppStore.getState(), now: Date.now() }),
+    [live, command],
+  );
+  const view = actionViewOf({ live, stored, command, target });
+  if (view === null) {
+    return null;
+  }
+  const key = `${turnId}:${stepIndex}`;
+  const isBusy = pendingKeys.has(key);
+  const undo = view.canUndo ? (
+    <Button
+      variant="quiet"
+      size="sm"
+      aria-label={NAMES.undoVoiceCommand}
+      isBusy={isBusy}
+      onClick={() => {
+        void run({
+          key,
+          failureTitle: NAMES.undoVoiceCommand,
+          task: () =>
+            useAppStore.getState().undoHistoryEntry({ entryId: turnId, stepIndex, ports }),
+        });
+      }}
+    >
+      Undo
+    </Button>
+  ) : null;
+  const isExpired = (live?.reason ?? stored?.reason) === CONFIRM_EXPIRED;
+  const retry =
+    canRetry && (view.status === 'failed' || isExpired) ? (
+      <Button
+        variant="quiet"
+        size="sm"
+        aria-label={NAMES.retryVoiceStep}
+        isBusy={isBusy}
+        onClick={() => {
+          void run({
+            key,
+            failureTitle: NAMES.retryVoiceStep,
+            task: () => useAppStore.getState().retryHistoryEntry({ entryId: turnId, ports }),
+          });
+        }}
+      >
+        {isExpired ? 'Ask again' : 'Retry'}
+      </Button>
+    ) : null;
+  return <StepRow step={view} text={view.text} meta={view.meta} action={retry ?? undo} />;
+};

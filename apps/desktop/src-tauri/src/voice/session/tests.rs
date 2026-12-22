@@ -100,6 +100,7 @@ impl FakeSpeech {
             reply: Mutex::new(Ok(Spoken {
                 text: text.to_string(),
                 language: Some("it".to_string()),
+                settled: Some("it".to_string()),
             })),
             heard: Mutex::new(Vec::new()),
             requests: Mutex::new(Vec::new()),
@@ -182,6 +183,8 @@ fn begin(rig: &Rig, window_label: &str) -> Result<String, VoiceError> {
         window_label,
         language: "it",
         vocabulary: vec!["ledger-core".to_string()],
+        offered: vec!["it".to_string(), "xx".to_string(), "auto".to_string()],
+        settled: Some("it".to_string()),
     })
 }
 
@@ -207,7 +210,7 @@ fn a_held_key_listens_then_hands_the_words_to_its_own_window() {
     let (label, payload) = &transcripts[0];
     assert_eq!(label, "main");
     assert_eq!(payload.capture_id, id);
-    assert_eq!(payload.text, "apri il calendario");
+    assert_eq!(payload.committed, "apri il calendario");
     assert_eq!(payload.language, "it");
     assert!(payload.is_final);
     assert_eq!(payload.error, None);
@@ -327,6 +330,8 @@ fn a_language_outside_the_offered_six_is_refused() {
         window_label: "main",
         language: "xx",
         vocabulary: Vec::new(),
+        offered: Vec::new(),
+        settled: None,
     });
     assert_eq!(result, Err(VoiceError::InvalidLanguage));
     assert_eq!(rig.mic.opened.load(Ordering::SeqCst), 0);
@@ -340,7 +345,7 @@ fn a_failed_decode_shows_the_error_and_leaves_the_text_empty() {
     rig.mic.say(1.0);
     rig.captures.stop(&id).unwrap().run();
     let transcripts = rig.events.transcripts.lock().unwrap();
-    assert_eq!(transcripts[0].1.text, "");
+    assert_eq!(transcripts[0].1.committed, "");
     assert_eq!(
         transcripts[0].1.error.as_deref(),
         Some("Speech engine stopped")
@@ -356,7 +361,7 @@ fn a_press_with_no_speech_says_nothing_and_skips_the_engine() {
     rig.captures.stop(&id).unwrap().run();
     assert!(rig.speech.heard.lock().unwrap().is_empty());
     let transcripts = rig.events.transcripts.lock().unwrap();
-    assert_eq!(transcripts[0].1.text, "");
+    assert_eq!(transcripts[0].1.committed, "");
     assert_eq!(transcripts[0].1.error, None);
 }
 
@@ -463,6 +468,8 @@ fn begin_auto(rig: &Rig, vocabulary: Vec<String>) -> String {
             window_label: "main",
             language: "auto",
             vocabulary,
+            offered: Vec::new(),
+            settled: Some("auto".to_string()),
         })
         .unwrap()
 }
@@ -492,6 +499,30 @@ fn a_final_phrase_goes_out_as_a_command_with_its_vocabulary() {
 }
 
 #[test]
+fn a_phrase_carries_the_known_offered_languages_and_the_settled_one() {
+    let rig = rig();
+    let id = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    rig.captures.partial(&id);
+    rig.captures.stop(&id).unwrap().run();
+    let requests = rig.speech.requests.lock().unwrap();
+    assert_eq!(requests.len(), 2);
+    for request in requests.iter() {
+        assert_eq!(request.offered, vec!["it".to_string()]);
+        assert_eq!(request.settled.as_deref(), Some("it"));
+    }
+}
+
+#[test]
+fn auto_is_never_a_settled_language() {
+    let rig = rig();
+    let id = begin_auto(&rig, Vec::new());
+    rig.mic.say(1.0);
+    rig.captures.stop(&id).unwrap().run();
+    assert_eq!(rig.speech.requests.lock().unwrap()[0].settled, None);
+}
+
+#[test]
 fn the_vocabulary_is_trimmed_and_bounded() {
     let rig = rig();
     let mut words = vec!["  ".to_string(), " payments-api ".to_string()];
@@ -513,9 +544,29 @@ fn a_partial_shows_the_words_so_far_without_ending_the_capture() {
     let partials = partials_of(&rig);
     assert_eq!(partials.len(), 1);
     assert_eq!(partials[0].capture_id, id);
-    assert_eq!(partials[0].text, "apri il calendario");
+    assert_eq!(partials[0].committed, "");
+    assert_eq!(partials[0].pending_words, 3);
     assert!(rig.speech.requests.lock().unwrap()[0].is_partial);
     assert!(!rig.mic.is_stopped());
+}
+
+#[test]
+fn two_partials_that_agree_commit_their_words_and_the_final_resolves_the_rest() {
+    let rig = rig();
+    let id = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    assert!(rig.captures.partial(&id));
+    rig.mic.say(1.0);
+    assert!(rig.captures.partial(&id));
+    let partials = partials_of(&rig);
+    assert_eq!(partials[1].committed, "apri il calendario");
+    assert_eq!(partials[1].pending_words, 0);
+    rig.captures.stop(&id).unwrap().run();
+    let transcripts = rig.events.transcripts.lock().unwrap();
+    let last = &transcripts.last().unwrap().1;
+    assert!(last.is_final);
+    assert_eq!(last.committed, "apri il calendario");
+    assert_eq!(last.pending_words, 0);
 }
 
 #[test]
@@ -532,7 +583,7 @@ fn a_partial_skips_the_engine_until_new_audio_arrives() {
 }
 
 #[test]
-fn an_auto_partial_uses_the_language_the_last_phrase_was_heard_in() {
+fn an_auto_partial_stays_auto_so_the_engine_prior_picks_the_language() {
     let rig = rig();
     let first = begin_auto(&rig, Vec::new());
     rig.mic.say(1.0);
@@ -542,14 +593,11 @@ fn an_auto_partial_uses_the_language_the_last_phrase_was_heard_in() {
     rig.mic.say(1.0);
     assert!(rig.captures.partial(&second));
     let requests = rig.speech.requests.lock().unwrap();
-    let partial_languages: Vec<&str> = requests
-        .iter()
-        .filter(|request| request.is_partial)
-        .map(|request| request.language.as_str())
-        .collect();
-    assert_eq!(partial_languages, vec!["en", "it"]);
-    let final_request = requests.iter().find(|request| !request.is_partial).unwrap();
-    assert_eq!(final_request.language, "auto");
+    assert!(requests.iter().all(|request| request.language == "auto"));
+    assert_eq!(
+        requests.iter().filter(|request| request.is_partial).count(),
+        2
+    );
 }
 
 #[test]

@@ -54,9 +54,31 @@ pub(crate) struct Machine {
     denials: Vec<Denial>,
 }
 
-fn request(id: u64, method: &str, params: Value) -> Value {
+pub(crate) fn request(id: u64, method: &str, params: Value) -> Value {
     json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params })
 }
+
+pub(crate) fn initialize_request() -> Value {
+    request(
+        INITIALIZE_ID,
+        "initialize",
+        json!({
+            "protocolVersion": PROTOCOL_VERSION,
+            "clientCapabilities": {
+                "fs": { "readTextFile": false, "writeTextFile": false },
+                "terminal": false,
+            },
+            "clientInfo": {
+                "name": "goodboy",
+                "title": "Goodboy",
+                "version": env!("CARGO_PKG_VERSION"),
+            },
+        }),
+    )
+}
+
+pub(crate) const INITIALIZE_REQUEST_ID: u64 = INITIALIZE_ID;
+pub(crate) const AUTH_REQUIRED: i64 = AUTH_REQUIRED_CODE;
 
 fn rpc_message(error: &Value) -> String {
     error
@@ -87,22 +109,7 @@ impl Machine {
 
     pub(crate) fn start(&mut self) -> Step {
         Step {
-            send: vec![request(
-                INITIALIZE_ID,
-                "initialize",
-                json!({
-                    "protocolVersion": PROTOCOL_VERSION,
-                    "clientCapabilities": {
-                        "fs": { "readTextFile": false, "writeTextFile": false },
-                        "terminal": false,
-                    },
-                    "clientInfo": {
-                        "name": "goodboy",
-                        "title": "Goodboy",
-                        "version": env!("CARGO_PKG_VERSION"),
-                    },
-                }),
-            )],
+            send: vec![initialize_request()],
             ..Step::default()
         }
     }

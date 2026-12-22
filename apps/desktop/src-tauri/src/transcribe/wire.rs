@@ -32,6 +32,10 @@ pub(crate) enum Request {
         sample_count: u32,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         vocabulary: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        offered: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        settled: Option<String>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         is_partial: bool,
     },
@@ -111,6 +115,8 @@ pub(crate) enum Response {
         text: String,
         language: Option<String>,
         language_probability: f32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        settled: Option<String>,
     },
     Pong {
         id: u64,

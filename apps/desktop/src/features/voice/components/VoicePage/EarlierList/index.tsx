@@ -1,45 +1,81 @@
+import { useState } from 'react';
+import { SearchField } from '@goodboy/ui';
+import { useShallow } from 'zustand/react/shallow';
 import type { VoicePorts } from '../../../../commands/voicePorts';
 import { useAppStore } from '../../../../../store';
-import type { VoiceHistoryEntry } from '../../../../../store/slices/voice/state';
-import { useNow } from '../../../../../shared/hooks/useNow';
-import { formatAge } from '../../../../../shared/utils/time/formatAge';
 import { NAMES } from '../../../../../shared/utils/names';
-import { topicGroupsOf } from '../../../thread/topicGroupsOf';
+import { earlierIdsOf } from '../../../earlierIdsOf';
+import { earlierLanguagesOf } from '../../../earlierLanguagesOf';
 import { voiceWorkspaceOf } from '../../../voiceWorkspaceOf';
+import { ClearConversation } from '../ClearConversation';
+import { EarlierLanguageFilter } from '../EarlierLanguageFilter';
 import { EarlierRow } from '../EarlierRow';
-import { EarlierTopic } from '../EarlierTopic';
 
 type Props = {
-  readonly entries: ReadonlyArray<VoiceHistoryEntry>;
   readonly ports: VoicePorts;
 };
 
-export const EarlierList = ({ entries, ports }: Props) => {
+export const EarlierList = ({ ports }: Props) => {
+  const [query, setQuery] = useState('');
+  const [chosen, setChosen] = useState<string | null>(null);
   const workspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
-  const live = useAppStore((state) => state.voiceThread);
-  const topics = useAppStore((state) => state.voiceTopics);
-  const now = useNow(60_000);
-  const groups = topicGroupsOf({ entries, topics, live, workspaceId, now });
+  const total = useAppStore(
+    (state) =>
+      earlierIdsOf({
+        ids: state.voiceTurnIds,
+        turns: state.voiceTurns,
+        workspaceId,
+        query: '',
+        language: null,
+      }).length,
+  );
+  const codes = useAppStore(
+    useShallow((state) =>
+      earlierLanguagesOf({ ids: state.voiceTurnIds, turns: state.voiceTurns, workspaceId }),
+    ),
+  );
+  const language = chosen !== null && codes.includes(chosen) ? chosen : null;
+  const ids = useAppStore(
+    useShallow((state) =>
+      earlierIdsOf({
+        ids: state.voiceTurnIds,
+        turns: state.voiceTurns,
+        workspaceId,
+        query,
+        language,
+      }),
+    ),
+  );
+  if (total === 0) {
+    return null;
+  }
   return (
     <section aria-label={NAMES.earlierVoiceCommands} className="flex min-w-0 flex-col gap-tight">
-      <h2 className="text-heading text-foreground">{NAMES.earlierVoiceCommands}</h2>
-      <ul className="flex min-w-0 flex-col gap-tight">
-        {groups.flatMap((group) => [
-          ...(group.label === null
-            ? []
-            : [
-                <EarlierTopic
-                  key={`topic-${group.key}`}
-                  label={group.label}
-                  time={group.isLive ? 'Now' : formatAge({ from: group.lastAt, now })}
-                  isLive={group.isLive}
-                />,
-              ]),
-          ...group.entries.map((entry) => (
-            <EarlierRow key={entry.id} entry={entry} ports={ports} />
-          )),
-        ])}
+      <div className="flex min-w-0 items-center justify-between gap-default">
+        <h2 className="text-heading text-foreground">{NAMES.earlierVoiceCommands}</h2>
+        {workspaceId === null ? null : <ClearConversation workspaceId={workspaceId} />}
+      </div>
+      <div className="flex min-w-0 items-center gap-tight">
+        <div className="min-w-0 flex-1">
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            ariaLabel={NAMES.searchEarlier}
+            placeholder="Search what you said or what happened"
+            autoComplete="off"
+            spellCheck={false}
+          />
+        </div>
+        <EarlierLanguageFilter codes={codes} language={language} onChange={setChosen} />
+      </div>
+      <ul className="flex min-w-0 flex-col">
+        {ids.map((id, index) => (
+          <EarlierRow key={id} id={id} previousId={ids[index - 1] ?? null} ports={ports} />
+        ))}
       </ul>
+      {ids.length === 0 ? (
+        <p className="text-meta text-muted-foreground">{`Nothing matches “${query.trim()}”.`}</p>
+      ) : null}
     </section>
   );
 };

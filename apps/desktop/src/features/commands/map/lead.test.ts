@@ -42,6 +42,8 @@ import { modelEntries } from '../resolve/entries/modelEntries';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { SEEN_CHANGED } from './seenChanged';
+import { turnsStateOf } from '../../voice/turnsStateOf';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const AT = brandId<IsoDateTime>({ value: '2026-12-15T10:00:00.000Z' });
 const RUN = brandId<ProviderRunId>({ value: 'run-1' });
@@ -289,7 +291,7 @@ describe('lead.stop', () => {
     expect(cancelTurnConfirmed).toHaveBeenCalledWith(
       expect.objectContaining({ sessionId: session.id, agentId: LIVE_ROOT }),
     );
-    const entryId = store.getState().voiceHistory[0]?.id ?? '';
+    const entryId = voiceTurnListOf({ state: store.getState() })[0]?.id ?? '';
 
     const isUndone = await store.getState().undoHistoryEntry({ entryId, ports: kit.ports });
 
@@ -759,7 +761,7 @@ describe('agent commands', () => {
     store.setState({ agentModelOverride: { [AGENT]: String(target) } });
 
     const isUndone = await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports: kit.ports,
     });
 
@@ -794,14 +796,14 @@ describe('agent commands', () => {
       ports: kit.ports,
       steps: [{ commandId: 'agent.stop', args: { agent: AGENT } }],
     });
-    const entryId = store.getState().voiceHistory[0]?.id ?? '';
+    const entryId = voiceTurnListOf({ state: store.getState() })[0]?.id ?? '';
 
     const isUndone = await store.getState().undoHistoryEntry({ entryId, ports: kit.ports });
 
     expect(isUndone).toBe(true);
     expect(continueStoppedAgent).toHaveBeenCalledTimes(1);
     expect(continueStoppedAgent).toHaveBeenCalledWith({ sessionId: session.id, agentId: AGENT });
-    expect(store.getState().voiceHistory[0]?.status).toBe('undone');
+    expect(voiceTurnListOf({ state: store.getState() })[0]?.status).toBe('undone');
   });
 
   it('agent.stop then the shortcut undo continues that agent', async () => {
@@ -846,13 +848,15 @@ describe('agent commands', () => {
       ports: kit.ports,
       steps: [{ commandId: 'agent.stop', args: { agent: AGENT } }],
     });
-    const [entry] = store.getState().voiceHistory;
+    const [entry] = voiceTurnListOf({ state: store.getState() });
     store.setState({
       undoStack: [],
-      voiceHistory: store.getState().voiceHistory.map((row) => ({
-        ...row,
-        steps: row.steps.map((step) => ({ ...step, undoId: null })),
-      })),
+      ...turnsStateOf({
+        entries: voiceTurnListOf({ state: store.getState() }).map((row) => ({
+          ...row,
+          steps: row.steps.map((step) => ({ ...step, undoId: null })),
+        })),
+      }),
     });
 
     const isUndone = await store
@@ -911,7 +915,7 @@ describe('agent.rename', () => {
     expect(step?.status).toBe('done');
     expect(renameAgent).toHaveBeenCalledExactlyOnceWith(session.id, AGENT, 'Export reviewer');
 
-    const entry = store.getState().voiceHistory[0];
+    const entry = voiceTurnListOf({ state: store.getState() })[0];
     const isUndone = await store.getState().undoHistoryEntry({
       entryId: entry?.id ?? '',
       ports: voiceTestKit({ store, extra: commandMap }).ports,

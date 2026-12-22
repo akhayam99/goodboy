@@ -2,11 +2,22 @@ import { extractAuxOutput, getDefaultBinary, runAuxOneShot } from '@goodboy/core
 import type { VoiceComplete, VoicePrompt } from '@goodboy/core/voice';
 import type { SessionId, TaskModelPreference, WorkspaceId } from '@goodboy/types';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
-import { selectTaskModel } from '../../runtime/models/selectTaskModel';
+import {
+  providersCoolingDown,
+  withProviderCooldown,
+} from '../../../features/providers/taskModelRouting';
 import { runHelperTask } from '../providerLimits/runHelperTask';
+import { withCallLimit } from './call/withCallLimit';
 import type { GetFn, SetFn } from './types';
+import { voiceModelOf } from './voiceModelOf';
+import type { VoicePhrase } from './warm/createVoicePhrase';
+import type { WarmTiming } from './warm/warmTypes';
 
-const VOICE_MODEL_BUDGET_MS = 20_000;
+const VOICE_MODEL_BUDGET_MS = 45_000;
+
+const SILENT_WINDOW_MS = 3 * 60 * 1000;
+
+const NOBODY_ANSWERED = 'no model answered in time.';
 
 type Params = {
   readonly set: SetFn;
@@ -15,6 +26,17 @@ type Params = {
   readonly workspaceId: WorkspaceId | null;
   readonly shouldStop: () => boolean;
   readonly onRun: (params: RunStartParams) => void;
+  readonly phrase?: VoicePhrase;
+  readonly onTiming?: (params: TimingParams) => void;
+  readonly onAnswered?: (params: AnsweredParams) => void;
+};
+
+type AnsweredParams = {
+  readonly model: TaskModelPreference;
+};
+
+type TimingParams = {
+  readonly timing: WarmTiming;
 };
 
 type RunStartParams = {
@@ -25,6 +47,10 @@ type AskParams = {
   readonly model: TaskModelPreference;
   readonly prompt: VoicePrompt;
   readonly runId: string;
+};
+
+type LimitedParams = AskParams & {
+  readonly isExpired: () => boolean;
 };
 
 const askOnce = async ({ model, prompt, runId }: AskParams): Promise<string> => {
@@ -55,13 +81,35 @@ export const voiceModelComplete = ({
   workspaceId,
   shouldStop,
   onRun,
+  phrase,
+  onTiming,
+  onAnswered,
 }: Params): VoiceComplete => {
-  const first = selectTaskModel({
-    state: get(),
-    sessionId,
-    workspaceId,
-    task: 'voice_coordinator',
-  });
+  const first = voiceModelOf({ state: get(), sessionId, workspaceId });
+  const answerOf = async ({ model, prompt, runId, isExpired }: LimitedParams): Promise<string> => {
+    const warm = phrase === undefined ? null : await phrase.ask({ model, prompt, runId });
+    if (isExpired()) {
+      throw new Error('The voice call was dropped.');
+    }
+    if (warm !== null) {
+      if (warm.error !== null) {
+        throw new Error(warm.error);
+      }
+      onTiming?.({ timing: warm.timing });
+      return warm.text;
+    }
+    if (shouldStop()) {
+      throw new Error('The voice round was stopped.');
+    }
+    const begun = Date.now();
+    const text = await askOnce({ model, prompt, runId });
+    if (isExpired()) {
+      throw new Error('The voice call was dropped.');
+    }
+    const totalMs = Date.now() - begun;
+    onTiming?.({ timing: { route: 'oneShot', startMs: totalMs, firstByteMs: totalMs, totalMs } });
+    return text;
+  };
   return async ({ prompt }) => {
     const chain = await runHelperTask<string>({
       set,
@@ -70,17 +118,35 @@ export const voiceModelComplete = ({
       workspaceId,
       first,
       budgetMs: VOICE_MODEL_BUDGET_MS,
-      isPinned: true,
       shouldStop,
+      avoid: () =>
+        providersCoolingDown({ cooldowns: get().voiceSilentProviders, nowMs: Date.now() }),
       run: ({ ...model }) => {
         const runId = crypto.randomUUID();
         onRun({ runId });
-        return askOnce({ model, prompt, runId });
+        return withCallLimit({
+          runId,
+          call: ({ isExpired }) => answerOf({ model, prompt, runId, isExpired }),
+          onExpired: () => {
+            if (shouldStop()) {
+              return;
+            }
+            set((state) => ({
+              voiceSilentProviders: withProviderCooldown({
+                cooldowns: state.voiceSilentProviders,
+                provider: model.providerId,
+                cooldownUntilMs: Date.now() + SILENT_WINDOW_MS,
+              }),
+            }));
+          },
+        });
       },
     });
     if (!chain.ok) {
-      throw new Error(chain.error);
+      const isSilent = chain.attempts.at(-1)?.failure === 'timeout';
+      throw new Error(isSilent ? NOBODY_ANSWERED : chain.error);
     }
+    onAnswered?.({ model: chain.model });
     return chain.value;
   };
 };

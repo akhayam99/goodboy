@@ -4,7 +4,7 @@ import { stepLookOf } from '../../stepLookOf';
 import { StepGlyph } from './StepGlyph';
 
 type Props = {
-  readonly step: PlanStep;
+  readonly step: Pick<PlanStep, 'index' | 'status'>;
   readonly text: string;
   readonly meta: string | null;
   readonly action: ReactNode;
@@ -18,7 +18,7 @@ export const StepRow = ({ step, text, meta, action, children }: Props) => {
       data-voice-step={step.status}
       className="grid min-w-0 grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-x-tight gap-y-default py-2"
     >
-      <span className="col-start-1 min-h-8 w-4 text-meta tabular-nums text-faint-foreground">
+      <span className="col-start-1 flex min-h-8 w-4 items-center text-meta tabular-nums text-faint-foreground">
         {step.index + 1}
       </span>
       <StepGlyph status={step.status} />

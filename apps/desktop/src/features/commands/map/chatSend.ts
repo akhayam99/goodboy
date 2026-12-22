@@ -39,8 +39,8 @@ export const CHAT_SEND: AnyVoiceCommand = commandFromStoreWrite<SendArgs>({
     undo: 'none',
     verb: 'Send',
     phrases: {
-      it: ['chiedi in chat', 'scrivi nella chat del webhook'],
-      en: ['ask in chat', 'write in the webhook chat'],
+      it: ['chiedi in chat: perché falliscono i test', 'scrivi nella chat del webhook'],
+      en: ['ask in chat: why do the tests fail', 'write in the webhook chat'],
     },
     pre: ({ args, state }) => {
       if (args.text.trim() === '') {

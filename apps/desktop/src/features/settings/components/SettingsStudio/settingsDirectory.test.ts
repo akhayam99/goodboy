@@ -55,6 +55,7 @@ describe('settings rail rows', () => {
       'Keyboard shortcuts',
       'Storage and search',
       'Backup and reset',
+      'Voice',
       'iPhone',
     ]);
     expect(pagesOf(QUIET_STATUS).filter((page) => page.key.startsWith('workspace:'))).toEqual([]);

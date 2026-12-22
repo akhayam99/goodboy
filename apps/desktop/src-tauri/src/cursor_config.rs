@@ -298,6 +298,36 @@ pub fn write_chat_config(target: &Path, home: Option<&Path>, is_max_mode: bool) 
     crate::util::write_atomic(&target.join("cli-config.json"), &output)
 }
 
+const NO_TOOLS_CONFIG_FOLDER: &str = "cursor-no-tools";
+
+fn no_tools_config(source: Option<&Value>) -> Value {
+    let mut deny = vec!["Read(**)"];
+    deny.extend(CHAT_DENIED_TOOLS);
+    let mut config = serde_json::json!({
+        "approvalMode": "allowlist",
+        "permissions": { "allow": [], "deny": deny },
+    });
+    if let Some(is_max_mode) = source.and_then(|value| value.get("maxMode")) {
+        config["maxMode"] = is_max_mode.clone();
+    }
+    config
+}
+
+pub fn no_tools_config_dir() -> io::Result<PathBuf> {
+    let target = dirs::cache_dir()
+        .unwrap_or_else(std::env::temp_dir)
+        .join("goodboy")
+        .join(NO_TOOLS_CONFIG_FOLDER);
+    let source = source_config_dir()
+        .and_then(|dir| fs::read(dir.join("cli-config.json")).ok())
+        .and_then(|raw| serde_json::from_slice::<Value>(&raw).ok());
+    fs::create_dir_all(&target)?;
+    let output =
+        serde_json::to_vec_pretty(&no_tools_config(source.as_ref())).map_err(io::Error::other)?;
+    crate::util::write_atomic(&target.join("cli-config.json"), &output)?;
+    Ok(target)
+}
+
 const CHAT_CONFIG_FOLDER: &str = "cursor-chat";
 const CHAT_MAX_CONFIG_FOLDER: &str = "cursor-chat-max";
 
@@ -373,6 +403,19 @@ mod tests {
             is_max_mode,
             is_force,
         }
+    }
+
+    #[test]
+    fn a_run_without_tools_keeps_only_the_users_max_mode() {
+        let source: Value =
+            serde_json::from_str(r#"{"maxMode":true,"permissions":{"allow":["Read(src)"]}}"#)
+                .unwrap();
+
+        let config = no_tools_config(Some(&source));
+
+        assert_eq!(config["maxMode"], true);
+        assert_eq!(config["permissions"]["allow"], serde_json::json!([]));
+        assert!(no_tools_config(None).get("maxMode").is_none());
     }
 
     fn written(target: &Path) -> Value {

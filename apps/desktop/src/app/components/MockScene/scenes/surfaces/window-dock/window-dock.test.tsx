@@ -64,11 +64,11 @@ describe('the window dock scenes', () => {
     expect(useAppStore.getState().drawer).toMatchObject({ kind: 'terminal', sessionId: null });
   });
 
-  it('asks about the workspace on the Board, with no session open', async () => {
+  it('opens Goodboy on the Board, with no session open', async () => {
     const Scene = WINDOW_DOCK_SCENES['window-dock-board-ask'];
     render(<Scene />);
 
-    await screen.findByLabelText('Ask about the workspace');
-    expect(useAppStore.getState().drawer).toMatchObject({ kind: 'ask', sessionId: null });
+    await screen.findByTestId('assistant-composer');
+    expect(useAppStore.getState().drawer).toMatchObject({ kind: 'assistant', sessionId: null });
   });
 });

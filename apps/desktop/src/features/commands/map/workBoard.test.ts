@@ -39,6 +39,7 @@ import { taskKeyOf } from '../../actions/kinds/task';
 import type { PlanInputStep } from '../plan';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'ws-harborline' });
 const AT = brandId<IsoDateTime>({ value: '2026-12-15T09:00:00.000Z' });
@@ -522,7 +523,7 @@ describe('undo paths of the work board', () => {
       inverse: { args: { span: 'week', workspace: WORKSPACE } },
     });
 
-    const entry = store.getState().voiceHistory[0];
+    const entry = voiceTurnListOf({ state: store.getState() })[0];
     const isUndone = await store.getState().undoHistoryEntry({
       entryId: entry?.id ?? '',
       ports: voiceTestKit({ store, extra: commandMap }).ports,
@@ -579,7 +580,7 @@ describe('undo paths of the work board', () => {
 
     expect(markNotificationUnread).toHaveBeenCalledWith(pushFailed.id);
 
-    const entry = store.getState().voiceHistory[0];
+    const entry = voiceTurnListOf({ state: store.getState() })[0];
     const isUndone = await store.getState().undoHistoryEntry({
       entryId: entry?.id ?? '',
       ports: voiceTestKit({ store, extra: commandMap }).ports,
@@ -603,7 +604,7 @@ describe('undo paths of the work board', () => {
       expect.objectContaining({ workspaceId: WORKSPACE, reminderId: reminder.id }),
     );
 
-    const entry = store.getState().voiceHistory[0];
+    const entry = voiceTurnListOf({ state: store.getState() })[0];
     const isUndone = await store.getState().undoHistoryEntry({
       entryId: entry?.id ?? '',
       ports: voiceTestKit({ store, extra: commandMap }).ports,

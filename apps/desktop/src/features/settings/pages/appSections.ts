@@ -1,7 +1,8 @@
 import type { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { NAMES } from '../../../shared/utils/names';
 
-export type AppSection = 'general' | 'devtools' | 'shortcuts' | 'storage' | 'backup' | 'iphone';
+export type AppSection =
+  'general' | 'devtools' | 'shortcuts' | 'storage' | 'backup' | 'voice' | 'iphone';
 
 export const APP_SECTIONS = [
   {
@@ -24,6 +25,7 @@ export const APP_SECTIONS = [
     searchAliases: ['Search index'],
   },
   { id: 'backup', label: NAMES.backupAndReset, concept: 'backup', searchAliases: [] },
+  { id: 'voice', label: NAMES.voice, concept: 'voice', searchAliases: ['Speech', 'Microphone'] },
   { id: 'iphone', label: NAMES.iphone, concept: 'iphone', searchAliases: [] },
 ] as const satisfies ReadonlyArray<{
   readonly id: AppSection;

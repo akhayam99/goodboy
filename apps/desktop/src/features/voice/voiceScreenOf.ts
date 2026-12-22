@@ -1,5 +1,6 @@
 import type { VoiceScreen } from '@goodboy/core/voice';
 import type { SessionId } from '@goodboy/types';
+import { threadRowsOf } from '../resolve/reviewRows';
 import { railPlaceOf } from '../../shared/navigation/railPlaceOf';
 import { selectColumnPlace } from '../../shared/navigation/selectColumnPlace';
 import { sessionTitle } from '../../shared/utils/sessionTitle';
@@ -8,6 +9,8 @@ import type { AppStore } from '../../store/store';
 
 const MAX_TITLES = 12;
 const MAX_TITLE_LENGTH = 80;
+const MAX_REMINDERS = 3;
+const MAX_COMMENTS = 3;
 
 type Params = {
   readonly state: AppStore;
@@ -46,9 +49,55 @@ const titlesOf = ({ state, sessionId }: Params): ReadonlyArray<string> => {
     .map((candidate) => sessionTitle({ session: candidate }));
 };
 
+type RemindersParams = {
+  readonly state: AppStore;
+};
+
+const remindersOf = ({ state }: RemindersParams): ReadonlyArray<string> =>
+  state.captureEntries
+    .filter(
+      (entry) =>
+        entry.workspaceId === state.currentWorkspaceId &&
+        entry.doneAt === null &&
+        entry.kind === 'reminder',
+    )
+    .slice(0, MAX_REMINDERS)
+    .map((entry) => `Reminder: ${entry.text}`);
+
+const openThreadIdOf = ({ state, sessionId }: Params): string | null => {
+  const open = state.drawer;
+  return open?.kind === 'conversation' && open.sessionId === sessionId
+    ? open.payload.threadId
+    : null;
+};
+
+const reviewCommentsOf = ({ state, sessionId }: Params): ReadonlyArray<string> => {
+  if (sessionId === null) {
+    return [];
+  }
+  const openId = openThreadIdOf({ state, sessionId });
+  const rows = threadRowsOf({ state, sessionId });
+  return [
+    ...rows.filter((row) => row.thread.threadId === openId),
+    ...rows.filter((row) => row.thread.threadId !== openId),
+  ]
+    .slice(0, MAX_COMMENTS)
+    .map((row) => {
+      const head = row.commentThread?.head ?? null;
+      const body = row.reviewerNote?.body ?? head?.body ?? row.thread.question ?? '';
+      return row.thread.threadId === openId
+        ? `Review comment open now: ${body}`
+        : `Review comment: ${body}`;
+    });
+};
+
 export const voiceScreenOf = ({ state, sessionId }: Params): VoiceScreen => ({
   place: railPlaceOf({ place: selectColumnPlace({ state }) }),
-  titles: titlesOf({ state, sessionId })
+  titles: [
+    ...titlesOf({ state, sessionId }),
+    ...reviewCommentsOf({ state, sessionId }),
+    ...remindersOf({ state }),
+  ]
     .map((text) => titleLineOf({ text }))
     .filter((text) => text !== '')
     .slice(0, MAX_TITLES),

@@ -8,7 +8,6 @@ pub(crate) const MIN_SPEECH_SAMPLES: usize = SAMPLE_RATE as usize * 3 / 10;
 pub(crate) const MAX_MUTED_INTERVALS: usize = 256;
 pub(crate) const AUTO_LANGUAGE: &str = "auto";
 pub(crate) const LANGUAGES: [&str; 6] = [AUTO_LANGUAGE, "it", "en", "es", "fr", "de"];
-pub(crate) const FALLBACK_PARTIAL_LANGUAGE: &str = "en";
 pub(crate) const MAX_VOCABULARY_WORDS: usize = 96;
 pub(crate) const MAX_VOCABULARY_CHARS: usize = 64;
 pub(crate) const PARTIAL_EVERY_MS: u64 = 700;
@@ -45,8 +44,11 @@ pub(crate) struct StartedCapture {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct TranscriptPayload {
     pub capture_id: String,
-    pub text: String,
+    pub committed: String,
+    pub pending_words: usize,
     pub language: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub settled: Option<String>,
     pub is_final: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
@@ -89,6 +91,7 @@ pub(crate) enum Readiness {
 pub(crate) struct Spoken {
     pub text: String,
     pub language: Option<String>,
+    pub settled: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -111,14 +114,8 @@ pub(crate) fn vocabulary_of(words: Vec<String>) -> Vec<String> {
         .collect()
 }
 
-pub(crate) fn partial_language(chosen: &str, heard: Option<&str>) -> String {
-    if chosen != AUTO_LANGUAGE {
-        return chosen.to_string();
-    }
-    heard
-        .filter(|language| is_voice_language(language) && *language != AUTO_LANGUAGE)
-        .unwrap_or(FALLBACK_PARTIAL_LANGUAGE)
-        .to_string()
+pub(crate) fn is_spoken_language(value: &str) -> bool {
+    value != AUTO_LANGUAGE && is_voice_language(value)
 }
 
 pub(crate) fn is_voice_language(value: &str) -> bool {

@@ -2,6 +2,7 @@ import type { Place } from '../navigation/types';
 import { DRAWER_KINDS } from './drawerKinds';
 import { dockScopeOf } from './dockScopeOf';
 import type { DockScope } from './dockScopeState';
+import { isAppTool } from './dockCarry/isAppTool';
 import { isWorkspaceTool } from './isWorkspaceTool';
 import type { OpenDrawer } from './state';
 
@@ -14,6 +15,9 @@ type Params = {
 export const keptTool = ({ drawer, place, scope }: Params): OpenDrawer | null => {
   if (drawer === null) {
     return null;
+  }
+  if (isAppTool({ content: drawer })) {
+    return drawer;
   }
   if (isWorkspaceTool({ content: drawer })) {
     return scope === undefined || scope === dockScopeOf({ place }) ? drawer : null;

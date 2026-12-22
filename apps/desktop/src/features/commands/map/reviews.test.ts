@@ -28,6 +28,7 @@ import type { PlanInputStep } from '../plan';
 import { resolveSpokenArgs } from '../resolve/resolveSpokenArgs';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;
@@ -286,7 +287,7 @@ describe('reviewComment.skip', () => {
     store.setState({ takeUpResolveQueueItem });
 
     const isUndone = await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports: voiceTestKit({ store, extra: commandMap, names: {} }).ports,
     });
 

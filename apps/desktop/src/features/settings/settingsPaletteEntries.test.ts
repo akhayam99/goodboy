@@ -76,6 +76,7 @@ describe('settingsPaletteEntries', () => {
       'Settings: Keyboard shortcuts',
       'Settings: Storage and search',
       'Settings: Backup and reset',
+      'Settings: Voice',
       'Settings: iPhone',
     ]);
   });

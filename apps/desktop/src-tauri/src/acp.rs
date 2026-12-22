@@ -1,6 +1,6 @@
 mod lines;
-mod machine;
-mod permission;
+pub(crate) mod machine;
+pub(crate) mod permission;
 pub mod probe;
 
 use std::io::{BufReader, Write};

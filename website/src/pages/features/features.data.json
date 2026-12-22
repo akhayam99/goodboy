@@ -557,6 +557,12 @@
           "also": "hold to talk"
         },
         {
+          "title": "Dictate into a field",
+          "text": "Put the cursor in a text field and hold ⌥ Space to write what you say at the cursor. Nothing is sent until you press Enter.",
+          "group": "Voice control",
+          "also": "dictate into a field"
+        },
+        {
           "title": "From any page",
           "text": "Search or run becomes a listening pill and a card shows the steps, while the page you are on keeps working.",
           "group": "Voice control",
@@ -564,7 +570,7 @@
         },
         {
           "title": "Longer phrases",
-          "text": "A short phrase runs at once with no model. A longer one goes to the model you chose for voice commands, and never to another provider.",
+          "text": "A short phrase runs at once with no model. A longer one goes to the first provider in your order, and to the next one when it fails.",
           "group": "Voice control",
           "also": "longer phrases"
         },
@@ -576,15 +582,39 @@
         },
         {
           "title": "Ask a question",
-          "text": "Ask what your open tasks are or whether the open PR is green, and get the answer in one short card.",
+          "text": "Ask what your open tasks are or whether the open PR is green, and get the answer in one short line.",
           "group": "Voice control",
           "also": "ask a question"
+        },
+        {
+          "title": "Settings, the board filter, reminders and the browser",
+          "text": "Say it and it is done: flip a setting, filter the board by project, set a reminder with a time or reload the browser page.",
+          "group": "Voice control",
+          "also": "settings, the board filter, reminders and the browser"
+        },
+        {
+          "title": "The terminal, changed files and help",
+          "text": "Run a spoken command in a new terminal tab after a yes, open the diff of a changed file by name or ask what you can say on the page in front.",
+          "group": "Voice control",
+          "also": "the terminal, changed files and help"
         },
         {
           "title": "Confirm and undo",
           "text": "A step that merges, pushes, sends or deletes waits for your yes, and Undo puts a finished phrase back.",
           "group": "Voice control",
           "also": "confirm and undo"
+        },
+        {
+          "title": "Goodboy in the dock",
+          "text": "Goodboy is a chat in the dock rail, where you type or talk and each phrase shows what it did.",
+          "group": "Voice control",
+          "also": "goodboy in the dock"
+        },
+        {
+          "title": "When something happens, do this",
+          "text": "Say when checks pass, a pull request is approved or merged, or a session needs you, and Goodboy acts then.",
+          "group": "Voice control",
+          "also": "watches"
         }
       ]
     },

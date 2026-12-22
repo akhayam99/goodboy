@@ -48,12 +48,7 @@ const CONTROL_KINDS: Readonly<Record<string, string>> = {
   'voice.retry': 'retry',
   'voice.pick': 'pick',
 };
-const PENDING_IN_MAP: ReadonlyArray<string> = [
-  'meeting.start',
-  'meeting.stop',
-  'models.setRole',
-  'setting.set',
-];
+const PENDING_IN_MAP: ReadonlyArray<string> = ['meeting.start', 'meeting.stop', 'models.setRole'];
 const KNOWN_FAST_LANE_DIVERGENCES: ReadonlyArray<string> = [];
 const NO_PLAN: ReadonlySet<string> = new Set(['refuse', 'notUnderstood', 'nothing']);
 

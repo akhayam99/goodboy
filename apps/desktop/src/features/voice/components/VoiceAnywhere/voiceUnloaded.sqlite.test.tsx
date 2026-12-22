@@ -67,6 +67,7 @@ import { hearTranscript } from '../../hearTranscript';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { seedUnderstand } from '../../seedUnderstand';
 import { VoiceControlBridge } from '../VoiceControlBridge';
+import { voiceTurnListOf } from '../../../../test/voiceTurnListOf';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
 const PHRASE = 'switch to light theme';
@@ -99,6 +100,7 @@ beforeEach(async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
+    voice_engine_warm: () => undefined,
     voice_capture_stop: () => null,
     voice_capture_cancel: () => null,
   });
@@ -135,7 +137,13 @@ const holdAndSay = async ({ text }: SayParams): Promise<void> => {
   act(() => store.getState().setVoiceMic({ mic: 'ready' }));
   await act(async () => {
     await hearTranscript({
-      transcript: { captureId: 'voice-capture-1', text, language: 'en', isFinal: true },
+      transcript: {
+        captureId: 'voice-capture-1',
+        committed: text,
+        pendingWords: 0,
+        language: 'en',
+        isFinal: true,
+      },
       getState: store.getState,
       loadPorts: () =>
         loadVoiceEngine().then((engine) =>
@@ -158,7 +166,7 @@ const pillText = () =>
   document.querySelector('[data-voice-pill="unloaded"] span')?.textContent ?? null;
 const retryButton = () => screen.getByRole('button', { name: NAMES.retryVoiceCommand });
 const runsOf = ({ text }: SayParams) =>
-  store.getState().voiceHistory.filter((entry) => entry.said === text).length;
+  voiceTurnListOf({ state: store.getState() }).filter((entry) => entry.said === text).length;
 
 describe('a voice engine that cannot load', () => {
   it("shows Voice couldn't load on the pill and keeps the phrase", async () => {

@@ -21,6 +21,8 @@ const IN_MEMORY_SYNC_COMMANDS: &[&str] = &[
     "terminal.rs::terminal_resize",
     "terminal.rs::terminal_write",
     "turn.rs::turn_launch_id",
+    "voice_warm.rs::voice_warm_cancel",
+    "voice_warm.rs::voice_warm_close",
     "window_close.rs::window_close_claim",
     "worktree_writer.rs::worktree_writer_abandon",
     "worktree_writer.rs::worktree_writer_acquire",

@@ -65,6 +65,12 @@ panels.
   id for **Back to event**. A tab change opens the same kind with the new `tab`,
   so its key (the meeting id) stays and the panel keeps its scroll.
 
+## Assistant
+
+The Goodboy chat pane is a dock tool (kind `assistant`, payload `null`, a row tool with a 260px
+row minimum). `UNSAVED_DRAWER_KINDS` keeps it out of the saved layout, so a rollback opens the
+session without it and a restart opens the layout without the pane.
+
 ## Ask
 
 A dock tool of the session (kind `ask`, payload `null`, a row tool with a 260px row

@@ -38,6 +38,7 @@ pub(crate) fn prompt_on_stdin(cli: Cli) -> bool {
 pub(crate) const CURSOR_TRUST_FLAG: &str = "--trust";
 
 const CLAUDE_STRICT_MCP_FLAG: &str = "--strict-mcp-config";
+const CLAUDE_NO_SLASH_FLAG: &str = "--disable-slash-commands";
 const CLAUDE_NO_SETTING_SOURCES: &str = "";
 
 fn claude_setting_sources(working_dir: &str) -> &'static str {
@@ -131,6 +132,7 @@ const COPILOT_DENY_SHELL: &str = "--deny-tool=shell";
 const COPILOT_DENY_MEMORY: &str = "--deny-tool=memory";
 const COPILOT_DENY_READ: &str = "--deny-tool=read";
 const COPILOT_DENY_URL: &str = "--deny-tool=url";
+pub(crate) const COPILOT_NO_TOOLS: &str = "--available-tools=";
 const COPILOT_ALLOW_URLS: &str = "--allow-all-urls";
 
 pub(crate) struct Policy {
@@ -152,7 +154,7 @@ pub(crate) fn read_only_policy(cli: Cli, job: Job) -> Policy {
         },
         (Cli::Claude, Job::Summarizer) => Policy {
             pairs: &[("--disallowedTools", "mcp__*"), ("--tools", "")],
-            switches: &["--no-session-persistence"],
+            switches: &["--no-session-persistence", "--disable-slash-commands"],
             forbidden: &["--dangerously-skip-permissions", "--allowedTools"],
             prompt_after_separator: false,
             prompt_on_stdin: true,
@@ -310,8 +312,11 @@ pub(crate) fn side_job_args(side: &SideJob<'_>) -> Result<Vec<String>, ArgsError
                 "--output-format".to_string(),
                 "json".to_string(),
                 "--no-session-persistence".to_string(),
+                CLAUDE_NO_SLASH_FLAG.to_string(),
             ];
-            if !crate::repo_trust::loads_config(side.working_dir.unwrap_or_default()) {
+            if side.job == Job::Summarizer
+                || !crate::repo_trust::loads_config(side.working_dir.unwrap_or_default())
+            {
                 v.push(CLAUDE_STRICT_MCP_FLAG.to_string());
             }
             let mut denied: Vec<&str> = Vec::new();
@@ -365,6 +370,7 @@ pub(crate) fn side_job_args(side: &SideJob<'_>) -> Result<Vec<String>, ArgsError
             if side.tools_disabled || side.job == Job::Summarizer {
                 v.push(COPILOT_DENY_READ.to_string());
                 v.push(COPILOT_DENY_URL.to_string());
+                v.push(COPILOT_NO_TOOLS.to_string());
             }
             if let Some(dir) = side.working_dir {
                 v.push("-C".to_string());
@@ -411,6 +417,23 @@ pub(crate) fn side_job_args(side: &SideJob<'_>) -> Result<Vec<String>, ArgsError
     if !violations.is_empty() {
         return Err(ArgsError::Policy(violations.join("; ")));
     }
+    Ok(argv)
+}
+
+pub(crate) fn warm_voice_args(side: &SideJob<'_>) -> Result<Vec<String>, ArgsError> {
+    if Cli::of_provider(side.provider_id) != Some(Cli::Claude) {
+        return Err(ArgsError::UnknownProvider(side.provider_id.to_string()));
+    }
+    let mut argv = side_job_args(side)?;
+    let Some(at) = argv.iter().position(|arg| arg == "--output-format") else {
+        return Err(ArgsError::Policy("--output-format is missing".to_string()));
+    };
+    argv[at + 1] = "stream-json".to_string();
+    argv.extend(
+        ["--input-format", "stream-json", "--verbose"]
+            .iter()
+            .map(|flag| flag.to_string()),
+    );
     Ok(argv)
 }
 
@@ -1189,6 +1212,41 @@ mod tests {
         );
     }
 
+    #[test]
+    fn claude_summarizer_turns_off_skills_and_commands() {
+        let argv = side_job_args(&side("anthropic", Job::Summarizer)).expect("argv");
+        assert!(argv.contains(&"--disable-slash-commands".to_string()));
+        assert!(argv.contains(&"--no-session-persistence".to_string()));
+        assert!(argv.contains(&"--strict-mcp-config".to_string()));
+        assert_eq!(value_after(&argv, "--tools").as_deref(), Some(""));
+        assert!(read_only_violations(Cli::Claude, Job::Summarizer, &argv).is_empty());
+    }
+
+    #[test]
+    fn warm_voice_args_stream_json_both_ways_with_the_lean_flags() {
+        let argv = warm_voice_args(&side("anthropic", Job::Summarizer)).expect("argv");
+        assert_eq!(
+            value_after(&argv, "--output-format").as_deref(),
+            Some("stream-json")
+        );
+        assert_eq!(
+            value_after(&argv, "--input-format").as_deref(),
+            Some("stream-json")
+        );
+        assert!(argv.contains(&"--verbose".to_string()));
+        assert!(argv.contains(&"--disable-slash-commands".to_string()));
+        assert!(argv.contains(&"--no-session-persistence".to_string()));
+        assert_eq!(value_after(&argv, "--tools").as_deref(), Some(""));
+        assert!(read_only_violations(Cli::Claude, Job::Summarizer, &argv).is_empty());
+    }
+
+    #[test]
+    fn warm_voice_args_refuse_a_cli_without_streaming_input() {
+        for provider in ["cursor", "codex", "gemini", "opencode", "nonexistent"] {
+            assert!(warm_voice_args(&side(provider, Job::Summarizer)).is_err());
+        }
+    }
+
     fn value_after(argv: &[String], flag: &str) -> Option<String> {
         argv.windows(2)
             .find(|pair| pair[0] == flag)
@@ -1838,10 +1896,11 @@ mod tests {
     }
 
     #[test]
-    fn a_copilot_side_job_denies_reads_and_urls() {
+    fn a_copilot_side_job_has_no_tool_and_denies_reads_and_urls() {
         let summarizer = side_job_args(&side("copilot", Job::Summarizer)).expect("argv");
         assert!(summarizer.contains(&"--deny-tool=read".to_string()));
         assert!(summarizer.contains(&"--deny-tool=url".to_string()));
+        assert!(summarizer.contains(&"--available-tools=".to_string()));
     }
 
     #[test]

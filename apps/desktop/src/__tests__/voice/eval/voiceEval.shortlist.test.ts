@@ -4,50 +4,112 @@ vi.mock('@tauri-apps/api/core', async () =>
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
 vi.mock('../../../shared/lib/db', async () =>
-  (await import('../../../store/storyHarness')).dbLibModuleMock(),
+  (await import('../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
+import { buildVoiceTurn, voiceToolsOf } from '@goodboy/core/voice';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { STORE_IMPORT_TIMEOUT_MS } from '../../../store/storyHarness';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
-import { voiceShortlistOf } from '../../../features/voice/voiceShortlistOf';
+import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
+import { shortlistOf } from '../../../features/voice/shortlist/shortlistOf';
+import { STORE_IMPORT_TIMEOUT_MS, importStore } from '../../../store/storyHarness';
 import { readVoiceEval } from './readVoiceEval';
 
 const EVAL = readVoiceEval();
-const MIN_RECALL = 0.9;
+const MAX_MISS_RATE = 0.02;
+const MAX_ROUND_CHARS = 14000;
+const FULL_ROUND_CHARS = 65000;
+const NAMES: ReadonlyArray<string> = [
+  ...new Set(
+    EVAL.fixture.sessions.flatMap((session) =>
+      [session.project, session.branch].filter(
+        (value): value is string => typeof value === 'string' && value !== '',
+      ),
+    ),
+  ),
+];
 
 let commands: ReadonlyArray<AnyVoiceCommand>;
 
-beforeAll(async () => {
-  commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP.filter(
-    (command) => command.control === undefined,
+type PhraseParams = {
+  readonly said: string;
+  readonly on: string;
+};
+
+type Row = {
+  readonly said: string;
+  readonly on: string;
+  readonly cmd: string;
+  readonly listed: ReadonlyArray<string>;
+};
+
+const shortlistFor = ({ said, on }: PhraseParams): ReadonlyArray<string> =>
+  shortlistOf({
+    commands,
+    utterance: said,
+    place: on.startsWith('session') ? 'board' : on,
+    isSessionOpen: on.startsWith('session'),
+    focusKinds: [],
+    names: NAMES,
+  });
+
+const rowsOf = (): ReadonlyArray<Row> =>
+  EVAL.cases.flatMap((evalCase) =>
+    evalCase.plan
+      .filter((step) =>
+        commands.some((command) => command.id === step.cmd && command.control === undefined),
+      )
+      .map((step) => ({
+        said: evalCase.said,
+        on: evalCase.on,
+        cmd: step.cmd,
+        listed: shortlistFor({ said: evalCase.said, on: evalCase.on }),
+      })),
   );
+
+beforeAll(async () => {
+  await importStore();
+  commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP;
 }, STORE_IMPORT_TIMEOUT_MS);
 
-describe('the nearest commands the model sees first', () => {
-  it('hold the expected commands of nine planned cases in ten', () => {
-    const ids = new Set(commands.map((command) => command.id));
-    const planned = EVAL.cases.filter(
-      (evalCase) =>
-        evalCase.intake !== 'control lane' &&
-        evalCase.plan.length > 0 &&
-        evalCase.plan.every((step) => ids.has(step.cmd)),
-    );
-    const missed = planned.flatMap((evalCase) => {
-      const kept = new Set(
-        voiceShortlistOf({ commands, text: evalCase.said, area: null }).map(
-          (command) => command.id,
-        ),
-      );
-      const lost = evalCase.plan.filter((step) => !kept.has(step.cmd)).map((step) => step.cmd);
-      return lost.length === 0 ? [] : [`${evalCase.id} "${evalCase.said}": ${lost.join(', ')}`];
-    });
-    if (process.env['SHORTLIST_REPORT'] === '1') {
-      process.stdout.write(`${missed.join('\n')}\nmissed ${missed.length} of ${planned.length}\n`);
-    }
+describe('the tool shortlist on the eval phrases', () => {
+  it('keeps the expected tool of at least 98 percent of the planned steps', () => {
+    const rows = rowsOf();
+    const misses = rows.filter((row) => !row.listed.includes(row.cmd));
 
-    expect(1 - missed.length / planned.length).toBeGreaterThanOrEqual(MIN_RECALL);
+    const list = misses.map((row) => `${row.cmd} <- "${row.said}" (${row.on})`).join('\n');
+
+    expect(rows.length).toBeGreaterThan(700);
+    expect(misses.length / rows.length, list).toBeLessThanOrEqual(MAX_MISS_RATE);
+  });
+
+  it('never lists more than 25 tools', () => {
+    for (const row of rowsOf()) {
+      expect(row.listed.length).toBeLessThanOrEqual(25);
+    }
+  });
+
+  it('keeps a first round far under the size of the full tool list', () => {
+    const tools = voiceToolsOf({ doTools: commandToolsOf({ commands }) });
+    const sizes = EVAL.cases.map((evalCase) => {
+      const prompt = buildVoiceTurn({
+        tools,
+        shortlist: shortlistFor({ said: evalCase.said, on: evalCase.on }),
+        screen: { place: 'board', titles: [] },
+        utterance: evalCase.said,
+        language: evalCase.lang,
+        watches: [],
+        openConfirm: null,
+        round: 1,
+        callsLeft: 8,
+        results: [],
+        isTainted: false,
+      });
+      return prompt.systemPrompt.length + prompt.userMessage.length;
+    });
+
+    expect(Math.max(...sizes)).toBeLessThan(MAX_ROUND_CHARS);
+    expect(Math.max(...sizes)).toBeLessThan(FULL_ROUND_CHARS / 4);
   });
 });

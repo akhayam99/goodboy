@@ -325,7 +325,7 @@ describe('the palette Go to rows', () => {
       ['Chat', 'place.4'],
       ['Calendar', 'place.5'],
       ['Workspace', undefined],
-      ['Voice control', undefined],
+      ['Voice', undefined],
       ['Workflows', 'place.6'],
     ]);
   });
@@ -339,7 +339,7 @@ describe('the palette rows that name the voice', () => {
       .map((entry) => entry.label)
       .filter((label) => label.toLowerCase().includes('voice'));
 
-    expect(labels).toEqual(expect.arrayContaining(['Voice control', 'Reply voice']));
+    expect(labels).toEqual(expect.arrayContaining(['Voice', 'Reply voice']));
     expect(new Set(labels).size).toBe(labels.length);
   });
 });

@@ -35,10 +35,10 @@ import type { PlanInputStep } from '../../../features/commands/plan';
 import { resolveSpokenArgs } from '../../../features/commands/resolve/resolveSpokenArgs';
 import type { AnyVoiceCommand } from '../../../features/commands/voiceCommand';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
-import { asOfTextOf } from '../../../features/voice/asOfTextOf';
 import { focusRefsOfPlan } from '../../../features/voice/thread/focusRefsOfPlan';
 import { historyActionOf } from '../../../features/voice/historyActionOf';
 import { githubOf } from '../../../test/storyHarness/northwindFixture';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 let store: StoryStore;
 let commandMap: ReadonlyArray<AnyVoiceCommand>;
@@ -170,7 +170,7 @@ describe('questions about pull requests', () => {
     expect(step?.status).toBe('done');
     expect(step?.pending).toBeNull();
     expect(step?.undoId).toBeNull();
-    const entry = store.getState().voiceHistory[0];
+    const entry = voiceTurnListOf({ state: store.getState() })[0];
     expect(entry?.outcome).toBe(
       'Yes: the one check passed on Retry webhooks without double credit',
     );
@@ -237,6 +237,18 @@ describe('the status of a named thing', () => {
   });
 });
 
+describe('the status of a project', () => {
+  it('takes the exact name over a session that only mentions it', async () => {
+    await say({ text: "what's the status of ledger-core" });
+
+    const answer = answerNow();
+    expect(answer?.headline).toBe('1 open session in ledger-core');
+    expect(answer?.items.map((item) => item.target)).toEqual([
+      { kind: 'session', sessionId: fx.s1.id },
+    ]);
+  });
+});
+
 describe('list answers', () => {
   it('lists the open sessions newest first, each opening its own session', async () => {
     await say({ text: 'quali sono i miei task aperti' });
@@ -266,113 +278,6 @@ describe('list answers', () => {
     const answer = answerNow();
     expect(answer?.headline).toBe('1 agent running in 1 session');
     expect(answer?.items[0]?.target).toEqual({ kind: 'session', sessionId: fx.s1.id });
-  });
-});
-
-describe('a stale answer', () => {
-  type RefreshParams = {
-    readonly conclusions: ReadonlyArray<PrCheckConclusion>;
-    readonly error?: string;
-  };
-
-  const refreshTo =
-    ({ conclusions, error }: RefreshParams) =>
-    async () => {
-      seedChecks({ conclusions });
-      if (error !== undefined) {
-        const sessionId: SessionId = fx.s2.id;
-        const held = store.getState().sessionGithub[sessionId];
-        if (held !== undefined) {
-          store.setState({ sessionGithub: { [sessionId]: { ...held, error } } });
-        }
-      }
-    };
-
-  const askStale = async () => {
-    seedChecks({ conclusions: ['success', 'pending'], fetchedAt: Date.now() - 10 * MINUTE });
-    store.setState({ currentSessionId: fx.s2.id });
-    const ports = portsOf();
-    await say({ text: 'is the PR green', ports });
-    return ports;
-  };
-
-  it('says how old it is and offers a refresh of the PR it read', async () => {
-    await askStale();
-
-    const answer = answerNow();
-    expect(answer === null ? null : asOfTextOf({ answer, now: Date.now() })).toMatch(/^As of /);
-    expect(answer?.refresh).toEqual({ workspaceId: null, sessionIds: [fx.s2.id] });
-  });
-
-  it('replaces the answer after a refresh that succeeded', async () => {
-    const ports = await askStale();
-    store.setState({
-      refreshSessionPr: vi.fn(refreshTo({ conclusions: ['success', 'success'] })),
-      refreshSessionPrDetail: vi.fn(async () => undefined),
-    });
-
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(store.getState().refreshSessionPr).toHaveBeenCalledWith(fx.s2.id);
-    expect(answerNow()?.headline).toBe(
-      'Yes: all 2 checks passed on Retry webhooks without double credit',
-    );
-    expect(store.getState().voiceAnswerRefresh).toBeNull();
-  });
-
-  it('keeps the old answer and shows the error when the refresh failed, then a retry works', async () => {
-    const ports = await askStale();
-    const before = answerNow();
-    store.setState({
-      refreshSessionPr: vi.fn(refreshTo({ conclusions: ['failure'], error: 'offline' })),
-      refreshSessionPrDetail: vi.fn(async () => undefined),
-    });
-
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(answerNow()).toBe(before);
-    expect(store.getState().voiceAnswerRefresh?.error).toBe("Couldn't refresh: offline");
-
-    store.setState({ refreshSessionPr: vi.fn(refreshTo({ conclusions: ['success'] })) });
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(answerNow()?.headline).toBe(
-      'Yes: the one check passed on Retry webhooks without double credit',
-    );
-    expect(store.getState().voiceAnswerRefresh).toBeNull();
-  });
-
-  it('drops a late refresh that a newer one already replaced', async () => {
-    const ports = await askStale();
-    let releaseFirst: () => void = () => undefined;
-    const first = new Promise<void>((resolve) => {
-      releaseFirst = resolve;
-    });
-    let calls = 0;
-    store.setState({
-      refreshSessionPr: vi.fn(async () => {
-        calls += 1;
-        if (calls === 1) {
-          await first;
-          seedChecks({ conclusions: ['failure'] });
-          return;
-        }
-        seedChecks({ conclusions: ['success', 'success', 'success'] });
-      }),
-      refreshSessionPrDetail: vi.fn(async () => undefined),
-    });
-    const planId = planIdNow();
-
-    const late = store.getState().refreshAnswer({ planId, stepIndex: 0, ports });
-    await store.getState().refreshAnswer({ planId, stepIndex: 0, ports });
-    const newest = answerNow();
-    releaseFirst();
-    await late;
-
-    expect(newest?.headline).toBe(
-      'Yes: all 3 checks passed on Retry webhooks without double credit',
-    );
-    expect(answerNow()).toBe(newest);
   });
 });
 
@@ -428,116 +333,5 @@ describe('every open pull request at once', () => {
     await say({ text: 'la PR aperta è verde?' });
 
     expect(answerNow()?.headline).toBe('2 open pull requests, 1 with no checks reported');
-  });
-
-  it('refreshes every session PR in the list and moves the as of time', async () => {
-    seedTwoPrs({ s1Checks: 'pending', s2Checks: 'pending', fetchedAt: Date.now() - 10 * MINUTE });
-    const ports = portsOf();
-    await say({ text: 'la PR aperta è verde?', ports });
-    const before = answerNow();
-    expect(before?.refresh?.workspaceId).toBeNull();
-    expect([...(before?.refresh?.sessionIds ?? [])].sort()).toEqual([fx.s1.id, fx.s2.id].sort());
-    const refreshSessionPr = vi.fn(async () => {
-      seedTwoPrs({ s1Checks: 'success', s2Checks: 'success', fetchedAt: Date.now() });
-    });
-    store.setState({ refreshSessionPr, refreshSessionPrDetail: vi.fn(async () => undefined) });
-
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(refreshSessionPr).toHaveBeenCalledWith(fx.s1.id);
-    expect(refreshSessionPr).toHaveBeenCalledWith(fx.s2.id);
-    const after = answerNow();
-    expect(after?.headline).toBe('2 open pull requests, all green');
-    expect(after?.asOf ?? 0).toBeGreaterThan(before?.asOf ?? 0);
-  });
-
-  it('keeps the old list and shows the error when one PR refresh fails, then a retry works', async () => {
-    seedTwoPrs({ s1Checks: 'pending', s2Checks: 'pending', fetchedAt: Date.now() - 10 * MINUTE });
-    const ports = portsOf();
-    await say({ text: 'la PR aperta è verde?', ports });
-    const before = answerNow();
-    store.setState({
-      refreshSessionPr: vi.fn(async (sessionId: SessionId) => {
-        if (sessionId === fx.s1.id) {
-          throw new Error('offline');
-        }
-      }),
-      refreshSessionPrDetail: vi.fn(async () => undefined),
-    });
-
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(answerNow()).toBe(before);
-    expect(store.getState().voiceAnswerRefresh?.error).toBe("Couldn't refresh: offline");
-
-    store.setState({
-      refreshSessionPr: vi.fn(async () => {
-        seedTwoPrs({ s1Checks: 'success', s2Checks: 'success', fetchedAt: Date.now() });
-      }),
-    });
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(answerNow()?.headline).toBe('2 open pull requests, all green');
-    expect(store.getState().voiceAnswerRefresh).toBeNull();
-  });
-});
-
-const MAC: CalendarSource = {
-  id: brandId<CalendarSourceId>({ value: 'src-this-mac' }),
-  kind: 'eventkit',
-  label: 'This Mac',
-  host: null,
-  createdAt: 10,
-};
-
-describe('what is on today', () => {
-  it('offers Refresh at once when today is not read yet, and the refresh reads the calendar', async () => {
-    const listEvents = vi.fn(() => ({ items: [], failedSources: [] }));
-    stubStoryInvoke({ calendar_list_events: listEvents });
-    store.setState({ calendarSources: [MAC], calendarDay: null });
-    const ports = portsOf();
-
-    await say({ text: 'what do I have today', ports });
-
-    expect(answerNow()?.headline).toBe("Today's events aren't loaded yet");
-    expect(factOf({ answer: answerNow(), label: 'Calendar' })).toBe('Not read yet');
-    expect(answerNow()?.refresh?.isOfferedNow).toBe(true);
-
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(listEvents).toHaveBeenCalledTimes(1);
-    expect(answerNow()?.headline).toBe('0 events today');
-    expect(answerNow()?.refresh?.isOfferedNow).toBeUndefined();
-  });
-
-  it('keeps the old answer with the reason when the calendar does not answer, then a retry works', async () => {
-    stubStoryInvoke({
-      calendar_list_events: () => {
-        throw new Error('calendar offline');
-      },
-    });
-    store.setState({ calendarSources: [MAC], calendarDay: null });
-    const ports = portsOf();
-    await say({ text: 'what do I have today', ports });
-    const before = answerNow();
-
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(answerNow()).toBe(before);
-    expect(store.getState().voiceAnswerRefresh?.error).toBe("Couldn't refresh: calendar offline");
-
-    stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
-    await store.getState().refreshAnswer({ planId: planIdNow(), stepIndex: 0, ports });
-
-    expect(answerNow()?.headline).toBe('0 events today');
-    expect(store.getState().voiceAnswerRefresh).toBeNull();
-  });
-
-  it('offers no Refresh without a calendar to read', async () => {
-    store.setState({ calendarSources: [], calendarDay: null });
-
-    await say({ text: 'what do I have today' });
-
-    expect(answerNow()?.refresh).toBeNull();
   });
 });

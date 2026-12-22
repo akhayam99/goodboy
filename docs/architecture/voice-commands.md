@@ -32,7 +32,9 @@ runs commands, and only commands.
   one", or says why it failed in plain words.
 
 A command that depends on the state it finds can also ask at run time
-(`confirmNow`): archive asks only when agents are running.
+(`confirmNow`): archive asks only when agents are running. A `setting.set` of
+`afterMerge`, `parallelAgents` or `resolveOnGithub` always asks, and its undo does not
+(`canUndoUnasked`).
 
 Every command carries `phrases`, at least one Italian and one English way to
 say it, and may add Spanish, French and German. A test requires them and fails
@@ -49,7 +51,11 @@ A command that writes what the user saw declares `seen`: the card computes it
 when it is shown (the plan version, the question, the send count, the limit,
 the agent state) and the step keeps it until the yes. The run compares it with
 the store and refuses in plain words when it changed. A run with no seen value
-refuses instead of reading the store again. An undo is a new decision: both
+refuses instead of reading the store again. Every confirm has a second guard with
+no declaration: the step keeps the text of the question (`askedText`), and
+`gateStep` refuses when the text it would show at the yes is another one. A
+question asked in one workspace is hidden in another (`askedIn`, `planHereOf`).
+An undo is a new decision: both
 undo paths (`registerUndo`, `undoHistoryEntry`) read the inverse's `seen` at
 the moment of the undo and run it under a key of its own (`runInverse`). A command that needs data the
 store loads lazily declares `prepare`, which runs before the arguments
@@ -87,15 +93,30 @@ history. Every action names its plan id and step index, and an answer for an
 old plan id is dropped. A step shows `running` only while its command runs: a
 cancel during the resolve skips it.
 
-The history is one `voice_history` row per phrase, written after each outcome
-through `writeHistory`, the one function that owns its storage: it saves the
-row first and changes the store only after the save. Each step keeps its ids
+Dictation is not a command. A hold that starts with the focus in a field that
+registered through `useDictationField` sets `voiceDictation` and never makes a
+plan, a heard phrase or a history row. `hearTranscript` routes each transcript
+to `hearDictation`, which keeps the capture of its own hold (a late answer from
+another capture is dropped), writes the text through the field's setter only
+and ends the hold on a final, an Esc or a fault. A failed final puts the old
+text back and shows the error as a failed line. A final that arrives after the field left the page (a session change unmounts its box) writes nothing anywhere and shows the same line. The field carries `data-dictating` while its hold runs, and `PromptField` reads Listening in place of its placeholder.
+
+The history is one `voice_turns` row per phrase, written at the start of the
+tool loop, after each round and after each outcome through `writeTurn`, the one
+function that owns its storage: it saves the row first, changes the store only
+after the save and drops the answer of an older write of the same turn. When the newest
+write fails it shows the last one that did save (`turnWrites`). The
+store keeps `voiceTurns` by id and `voiceTurnIds` newest first, so a row
+subscribes to one entry. The loop and its plan share one id, so one phrase is
+one row. A turn that read untrusted text keeps `isTainted` once set, and the
+summary fold gets only the outcome line the app wrote for it. A row copied from
+the old `voice_history` has no workspace or thread. Each step keeps its ids
 and its inverse call. `undoHistoryEntry` undoes the steps of an entry in
 reverse, through the undo stack in the same run and through the saved inverse
 after a restart, when `pre` still passes. `registerUndo` wraps the stack entry
 so the global undo marks the same step through `markStepsUndone`; once its undo
 id has left the stack, a row never falls back to the inverse in the same run.
-`loadVoiceHistory` runs once at boot
+`loadVoiceTurns` runs once at boot
 and marks a row still running as stopped.
 
 ## The control lane
@@ -104,7 +125,7 @@ Yes, no, cancel, the second one, try again and undo that answer a card or the
 plan; they are never part of a plan. `submitUtterance` matches them with
 `controlOf` before the coordinator sees the words and runs them through
 `runControl`: confirm the waiting step, pick a candidate, cancel, retry the
-failed step, undo the latest entry. When nothing waits for them the words go to
+failed step, undo the latest entry of the workspace in front. When nothing waits for them the words go to
 the coordinator as usual. `startPlan` refuses a plan that holds a control
 command. The palette keeps them in the map as commands that refuse to run.
 
@@ -148,6 +169,18 @@ snapshot the step was given, scores it, and decides:
   declares for the argument, so a command that takes one must declare them.
 - A spoken ordinal ("la prima", "the second one", "2") is read by `ordinalOf`.
 
+## A spoken shell command
+
+`terminal.run` is `confirm` through its declared risk, whatever the phrase
+says, and has no undo. Its card shows the exact line and the folder, and `seen` holds the mount, the
+folder and the line, so a changed mount or saved script refuses. The line is
+one line of text: an empty one or one with a control character fails the step.
+The folder is the mount of the named project, or the mount in front, or a
+failure that asks for a project when the session holds several and none is in
+front. A saved script of that project whose name equals the spoken line wins and
+runs through `startScriptRun` like `script.run`. Any other line is typed into a
+fresh tab of the terminal the app opens, never into a shell the voice picked.
+
 ## The map is covered by a test
 
 `commandMap.coverage.test.ts` lists every plain registry action, every kind
@@ -169,6 +202,394 @@ exception is the Next step card: `useVoiceMoves` registers the cards on
 screen (`registerShownMoves`), and `suggestion.run`, `suggestion.notNow` and
 `suggestion.talkWithAuto` act on them. `commandMap.confirmGate.test.ts` drives
 every confirm command and checks nothing runs before yes.
+
+## Tools
+
+The voice model will run a short loop of tool calls. The registry in
+`packages/core/src/voice/tools/` lists what it may call. One entry has a dot
+case `name`, a one-line `description`, an `args` schema in the shape of
+`VoiceCatalogArg`, an `access` and `isUntrusted`. `toolLinesOf` turns the
+registry into the prompt lines, one section per access, and a snapshot test
+keeps them stable.
+
+- **`look`** reads. It never changes anything.
+- **`do`** changes something. Every command of the map that is not a control
+  becomes one do tool, named by its command id, through `commandToolsOf` in
+  `features/voice/tools/`. Its args come from `voiceCatalogOf`, so the model sees
+  the same arg names as in the catalog. A do tool runs through `runVoicePlan`
+  and its gates, never around them.
+- **`ask`** puts one question with two or three choices to the developer.
+  **`say`** gives the final sentence and may point at an object. Both are
+  declared here. Their handlers belong to the loop.
+- **`isUntrusted`** marks a read of text that came from outside: a check log,
+  a terminal, a transcript, a page, a diff (`look.checkLog`, `look.terminal`,
+  `look.transcript`, `look.page`, `look.diff`). After one of them, the loop asks
+  for a yes before every write.
+- **`hasOutsideTitle`** marks a read that found a title somebody else may have
+  written: `look.pullRequest`, `look.session`, `look.tasks` and `look.calendar`
+  when they return a pull request, a task or an event. Those titles and the
+  place of an event come back fenced, and the phrase counts as one that read
+  text from outside.
+
+The look tools are pure readers of the store snapshot they are given, one file
+each in `features/voice/tools/look/`: `lookScreen`, `lookSessions`,
+`lookSession`, `lookPullRequest`, `lookBoard`, `lookTasks`, `lookCalendar`, `lookSettings` and
+`lookWatches`. They reuse the answer builders (`pullRequestReadOf`,
+`boardLanesOf`, `needsYouOf`, `spendOf`, `workLinksOf`, `trackerTasksOf`) so a
+number is computed once. A row of `lookSessions` carries the pull request with its
+checks and whether the Lead works or has finished, so "the session with the
+failing checks" takes one look. A list holds at most 12 rows. A store with nothing in
+it reads as an empty list, never as an error. The screen reader gets the focused
+field kind from its caller, and the settings reader gets the theme from its
+caller, because neither lives in the store. The settings reader also lists
+every entry of `VOICE_SETTINGS`, the registry `setting.set` writes, so the model
+sees the current value of each setting it can change from one source.
+
+The five untrusted readers live in `features/voice/tools/look/untrusted/`. Each
+returns `{ text, source, isTruncated, concluded }`. `text` is cleaned of ANSI
+codes and control characters, cut to its cap and goes to the model only inside
+`untrustedBlock`, because the loop fences every result of an untrusted tool.
+`concluded` is one line the app writes itself, with counts and file names and
+never a quoted line, and it is what the thread shows. A source that is missing
+reads as `text` holding the reason and `concluded` starting with `Not available`,
+never as a throw. The caps are in `UNTRUSTED_CAPS`.
+
+- `look.checkLog` takes a pull request handle and a check name. It reads the
+  lines the PR page already keeps in `checkLogs`, at most 60. When the log was
+  never loaded it calls `readCheckLog`, the loader the PR page uses, and says to
+  look again.
+- `look.terminal` takes an optional terminal tab handle, else the tab in front.
+  It reads the scrollback the terminal registers in `terminalText`, last 60
+  lines.
+- `look.transcript` takes an agent handle and reads the last 40 lines of its
+  messages.
+- `look.page` reads the text of the page in the browser panel of the session in
+  front, at most 4,000 characters, through `browserHost.pageText`, the call that
+  also sends a page to an agent.
+- `look.diff` takes an optional session handle and an optional file. It gives
+  the changed files with counts, or the hunks of one file, at most 6,000
+  characters, through `worktreeChangedFiles` and `worktreeDiffFile`.
+
+`runLookTool` answers at once, so a source that needs a Tauri call is read in
+two looks. The first starts the read and answers `Not available`, with the
+reason that it is loading. The result lands in `untrustedCache`, keyed by
+target, valid 15 seconds, and a late answer for an old request is dropped
+(`begin` and `finish` with a token). The second look reads it. The model has
+rounds enough to look again. Tests: `look/untrusted/untrusted.test.ts`.
+
+A look result holds named fields, words and handles. It never holds an id. An
+object is named by a **handle** (`s1` for a session, `pr1` for a pull request,
+`a1` for an agent, `t1` for a tracker record), kept in a handle table made once
+per phrase (`createHandleTable`, `handleTableOf`). The same object gets the same
+handle for the whole phrase. A do tool takes `{ "handle": "s1" }` for an object
+arg, next to `{ "spoken": ... }` and `{ "from": ... }`. The resolver maps it
+through `ResolveRequest.handles` to the id or pull request ref the table holds,
+and fails the step on a handle that is unknown, of another kind than the arg,
+or given to a text arg. `parseVoiceTurn` still rejects anything that looks
+like an id (`looksLikeId`), and a handle must match the short handle shape.
+
+## Loop
+
+A phrase the fast lane cannot place runs a loop of rounds in
+`store/slices/voice/runVoiceLoop.ts`. One phrase gets at most 4 rounds and 8
+tool calls (`VOICE_LOOP_LIMITS`). A round is one model call through the
+`voice_coordinator` task through `runHelperTask`. A round that fails moves to
+the next provider the workspace order has On or Backup, and the answering
+model lands in `voiceAnsweredBy`.
+
+### How a round reaches the model
+
+`voiceModelComplete` asks a `VoicePhrase` (`warm/createVoicePhrase.ts`) first
+and falls back to `runAuxOneShot`. The provider is always the one the user's
+order picks for `voice_coordinator`; speed never changes it. One function,
+`voiceModelOf` (`apps/desktop/src/store/slices/voice/voiceModelOf.ts`), resolves that model for
+the loop, the spare, the folds and the model chip, and `voiceWorkspaceIdOf`, in a file of its own,
+gives the look tools the same workspace: the open session's workspace, else
+the phrase's, else the current one. A phrase said on the Board, Home or the
+Voice page follows the order of its workspace, never a default provider. Each provider
+carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
+
+| transport       | providers                                                                                                                                                                                                                          | adapter                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `streamJson`    | anthropic                                                                                                                                                                                                                          | `voice_warm/stream_json.rs` |
+| `acp`           | copilot, opencode, openrouter, moonshot                                                                                                                                                                                            | `voice_warm/acp.rs`         |
+| none (one-shot) | cursor (no live run has shown its tools stay off), codex (its app-server can start a read-only command before a stop reaches it), gemini (`agy` ACP not verified), custom and acp (the start carries no endpoint or agent command) |                             |
+
+- **A limit on every call.** `withCallLimit` gives one call 25 seconds
+  (`VOICE_CALL_LIMIT_MS`), the warm try included. The slowest good answer
+  measured on any provider took 24, and 99 of 100 took under 10. At the limit it
+  sends the same two cancels as Stop, drops a late answer and counts as a
+  timeout, so `runHelperTask` moves to the next provider. A chain starts no new
+  call after 45 seconds, which leaves a second provider its full 25.
+  `voiceSilentProviders` then keeps the silent one off the front for 3 minutes.
+- **One warm process per phrase.** Rust (`voice_warm.rs`) owns the child and a
+  `WarmAdapter` per transport: `open` (handshake), `ask` (one message, one
+  reply with first byte and total). The commands are `voice_warm_start`,
+  `voice_warm_ask`, `voice_warm_close` and `voice_warm_cancel` (by `runId`,
+  which Stop sends next to `summarize_cancel`). An adapter that cannot open
+  fails the start and the round runs one-shot.
+- **Stream JSON** starts `claude` with `--input-format stream-json
+--output-format stream-json --verbose` and the lean flags of
+  `warm_voice_args`: `--strict-mcp-config`, `--no-session-persistence`,
+  `--disable-slash-commands`, `--tools ""`. One user line, then the `result`
+  line. The one-shot side jobs carry the same lean flags.
+- **ACP** starts the agent (`opencode acp`, `copilot --acp`) in a scratch directory, runs `initialize` and `session/new`,
+  and keeps the one session for the phrase. ACP has no system prompt field, so
+  the persona rides the first `session/prompt` only. After `session/new` the
+  adapter sets, from its config options (or the older mode and model lists), the
+  read-only mode, the model the user's order picked and the effort when the
+  agent exposes one. A model the agent does not offer fails the start. Every
+  `session/request_permission` is answered with a reject option. A sign-in
+  error at `session/new` fails the start; the adapter never calls
+  `authenticate`.
+- **A model that reads your words has no tool of its own.** A round can carry
+  text somebody else wrote, so a CLI must not read a file or open an address
+  for it. Tools are off at launch, warm or one-shot: `--tools ""` for Claude,
+  an empty `--available-tools=` for Copilot, and for the opencode family and
+  Cursor the rules of `tools_off_env`
+  ([cli-flags.md](../providers/cli-flags.md#a-side-job-without-tools)). As a
+  second guard the ACP adapter stops the process on any `tool_call` or
+  `tool_call_update`, whatever its kind, and the round runs one-shot.
+- **Round 1 sends the whole prompt, later rounds the delta.** `buildVoiceTurn`
+  returns `followUp` when given `sentResults`: the round line and the results
+  the model has not seen. The process keeps the earlier rounds. The retry after
+  an invalid answer appends its reason to the follow up.
+- **A spare hides the start.** `createWarmPool` keeps at most one spare process,
+  keyed by provider, model, effort and system prompt (`voiceSystemPromptOf`
+  needs no do tool, so it is known before a phrase). A spare starts
+  only on intent: `useVoiceSpare` when the Goodboy pane or the Voice page opens,
+  `useVoiceControl` on the hold, and a phrase that ends closes its process and
+  asks for the next spare. App start spawns nothing. A model change replaces
+  the spare on the next start. The spare closes after 10 idle minutes and when
+  voice unmounts. A phrase
+  never sees the context of an earlier one.
+- **A dead or silent process falls back.** No `result` inside
+  `WARM_ROUND_BUDGET_MS`, an exit or a failed start closes the process, logs a
+  warning and runs that round and the rest of the phrase one-shot with the whole
+  prompt. A provider error in a `result` line is not a fallback: it is the
+  error of the round, like the one-shot exit code.
+- **Timing.** The eval report prints `start/first/total` per round. Tests:
+  `warm/createVoicePhrase.test.ts`, `warm/createWarmPool.test.ts`,
+  `warm/isWarmable.test.ts`, `voiceLoop.warm.test.ts` and the `voice_warm` unit
+  tests in Rust (`acp_tests.rs` drives a fake agent).
+- **Live probe.** `VOICE_WARM_LIVE=1 VOICE_WARM_LIVE_PROVIDERS=anthropic,opencode cargo test --lib voice_warm::live_probe -- --ignored --nocapture` (from `apps/desktop/src-tauri`; optional `VOICE_WARM_LIVE_MODEL_<PROVIDER>` and `VOICE_WARM_LIVE_ROUNDS`, default 3) times the real adapters against the one-shot path (`voice_warm/live_probe_tests.rs`).
+
+`buildVoiceTurn` writes the round prompt. Its size does not grow with the
+thread: the topic summary, the last 6 turns, the focus refs, the screen, the
+open watches, the open confirm and the results of this phrase only.
+`parseVoiceTurn` reads the answer, `{ "calls": [...], "final": true }`. A round
+holds look calls and do calls, or one `ask`, or one `say`. It refuses an id, an
+unknown tool, a look call that names an object in words and a ninth call. A
+look tool takes handles only. The old `{ "steps": [...] }` shape still parses as
+final do calls. One invalid answer gets one retry with the reason.
+
+- **Looks** of a round all read one snapshot of the store. A look that fails
+  becomes a result line, never the end of the phrase. A read of untrusted text
+  sets `isTainted` on the loop, and `gateStep` then asks before every do step of the
+  phrase that changes something, through `PlanRun.isTainted`. A step that only
+  opens a place of the app runs at once. `browser.open` asks when `isLeaving`
+  says the address is not on this computer, because an address can carry words
+  out. Free text fields of a look result (titles)
+  come back inside `untrustedBlock`.
+- **Dos** become steps of one plan, appended round after round, and run by
+  `runVoicePlan` with every gate. `onlyIf` on a step names an earlier step and
+  `ok` or `failed`. A step that waits on an outcome stays waiting after a
+  failure, and a condition that is not met writes Skipped with its reason.
+- **A confirm or a choice pauses the loop.** `runVoicePlan` calls
+  `PlanRun.onSettled` only when the plan has no step left to wait for, so a
+  yes through `confirmStep` resumes the loop from the paused round. `cancelPlan`
+  ends it with a `Cancelled.` line. `cancelVoiceLoop` does the same for Esc.
+- **One answer is kept.** A new phrase takes `LOOP_KEY` and `PLAN_KEY` and
+  cancels the model run of the older loop. A model answer that lands after a newer
+  phrase took the loop is dropped. A new heard line alone does not end the loop.
+  A plan waiting for a yes keeps its own claim, so a yes still runs it after a
+  newer phrase answered.
+- **Turn items** sit on `voiceLoop` for the UI: `read` (tool, label, one-line
+  conclusion, `isUntrusted`), `action` (the step index), `choice`, `answer`
+  (markdown, refs, `asOf`) and `end`. Reads have no number and no undo. The
+  history and the thread record one turn when the phrase ends.
+- **The dock pane reads the turns.** `AssistantPane` draws the stored items of
+  each `voiceTurns` row and the live plan of the same id. A pick on an open
+  `choice` goes through `pickTurnChoice`: it writes `picked` on that turn, and
+  only after the write succeeds it submits the option as a typed phrase. A
+  second pick on the same turn does nothing. Row Undo calls `undoHistoryEntry`
+  with a `stepIndex`, so it undoes that step and no other. Keys while a plan
+  waits are Enter, Esc and 1 to 3, behind the typing guard.
+
+A failed step does not end the phrase: the next round sees `Failed: <reason>`.
+A retry of a step runs through the same plan and never runs a done step again.
+
+### How a round picks its tools
+
+The full do list is every command of the map, about 65,000 characters, so a
+round sends a shortlist. `turnShortlistOf` builds it once before round 1, through
+`shortlistOf` in `features/voice/shortlist/`, and the loop keeps it for the
+whole phrase.
+
+- **Match.** The words of the phrase are cut to 5 letters (`wordsOf`) and
+  scored against an index of every command (`commandIndexOf`): the id, `verb`,
+  `keptNoun`, the summary, the labels and aliases of its choice args and every
+  Italian and English example phrase. A rare word counts more than a common one,
+  a word of `VOICE_VERBS` counts 1.5 times, and a command that matches more
+  words of the phrase wins. `ALIAS_GROUPS` adds synonyms in both languages
+  (`kill` for `stop`, `elimina` for `delete`), and a tracker key such as NW-42
+  adds the task words. A name `snapNamesOf` finds in the phrase is dropped from
+  the match, so a project called review-tool does not pull in every review tool.
+- **Clauses.** A phrase with several actions is also scored one clause at a time
+  (comma, `e`, `and`, `then`, `poi`), and the lists are merged in turn, so the
+  second action is not crowded out by the first.
+- **Context.** Tools of the place on screen (`page`), the lens tools when a
+  session is in front, and the tools of the kind of the last focus refs fill the
+  room that is left.
+- **Cap.** 25 do tools (`SHORTLIST_CAP`). The look tools, `ask` and `say` are
+  always there, in the system prompt with the rules, so that part is the same
+  every round and the provider can cache it. The do shortlist, the screen and the
+  history come after it.
+- **A miss costs a round, never a wrong action.** The prompt says how many do
+  tools were left out. `look.tools({ query })` returns up to 8 do tools that
+  match the words (`lookToolsOf`) with their argument lines, and the loop adds
+  them to the list of the next rounds. `parseVoiceTurn` still checks a call
+  against the full registry, and the gates of `runVoicePlan` do not change.
+- **Compact lines.** A do line is name, args with types and one summary, no
+  example phrases. The examples stay in the command map, where the fast lane
+  and the match read them.
+
+`voiceEval.shortlist.test.ts` is the guard. It builds the shortlist offline for
+every planned step of the eval fixture, fails above 2 percent of steps whose
+tool is missing, lists each miss in the failure, and fails when a first round
+passes 14,000 characters.
+
+## Watches
+
+A watch is a row of `voice_watches` and the entry of `voiceWatches` in the voice
+slice. It holds a condition (one of `WATCH_KINDS`, the object it reads and the
+head commit seen when it was set), an optional `thenStep` (a command id and its
+args), a state (`waiting`, `fired`, `stopped`, `expired`), a 24 hour end and the
+turn that asked. The model sets and stops one with `watch.create` and
+`watch.stop`, and reads them with `look.watches`. Both commands are reversible:
+the inverse of one is the other. The model chooses `then` from `merge` and
+`open`, never a command, so `watchThenOf` builds the step and the model cannot
+plant one.
+
+A condition reads state the app already polls. `pullRequestWatchReadOf` answers
+the four pull request conditions, and `sessionNeedsYouOf` and `agentFinishedOf`
+in `features/voice/watch/readers/` the other two. `watchStateOf` returns `isMet`,
+`isGone` and the head sha, and never calls the host. Time is not a condition: it
+is `reminder.create`.
+
+`useVoiceWatches` reads the rows and runs `checkVoiceWatches` once on launch and
+on each window focus, which is how a window learns of a watch another one set.
+`startPoll` repeats it every minute only while a watch waits, and the store
+subscription runs it after the store settles. `loadVoiceWatches` leaves the state alone when the rows did not
+change. One pass at a time runs
+(`checkVoiceWatches` queues a second call into a rerun). For each waiting watch:
+
+1. It stops while `isWatchQuiet` is false (listening, working, a loop or a plan
+   that waits). A watch never replaces a phrase in progress.
+   It stays `waiting`, so it queues behind a pinned confirm: `heldWatchCountOf`
+   counts the waiting watches that are met or expired and `MoreWaiting` shows
+   the number in `PinnedBlock`. The settle subscription runs the pass again
+   after the answer, and the oldest watch goes first.
+2. A watch past its end moves `waiting` to `expired` and writes one line.
+3. A met watch moves `waiting` to `fired` with `UPDATE ... WHERE state =
+'waiting'` (`moveVoiceWatch`). Only the window whose update changed a row
+   goes on, so two windows act once.
+4. It starts a plan through `startPlan` with `origin: 'watch'`. The words are
+   written by `firedTextOf` (or `changedTextOf` when the head sha moved), with no
+   model call. The `thenStep` is the one step, resolved in advance through
+   `PlanInputStep.resolved`, and it goes through `runVoicePlan` and every gate.
+   `pullRequest.merge` is a confirm step, so it pauses on the pinned confirm card
+   with the exact merge. A step that does not need a yes runs and says so.
+
+`checkVoiceWatches` handles the workspace in front. The other workspaces have no
+sessions in the store, so `checkAwayWatches` handles their watches, unless
+another window has that workspace open (`isWatchElsewhere`). It ends the expired
+ones. For a pull request condition it finds the saved link by workspace,
+repository and number and reads that pull request from GitHub
+(`awayPullRequestSnapshotOf`). A met watch with no `thenStep` moves to `fired`,
+writes its line in its own workspace and shows it as a toast or a banner. With a
+`thenStep` it stays `waiting` and is told once, because a plan runs only in the
+workspace it belongs to. Session, agent, GitLab and Bitbucket conditions wait
+until the workspace is in front again.
+
+`watch.create` limits to 10 open watches per workspace, checked in the store and
+again in the database before the save. A watch stays in the open state only
+while the row says so: a failed write leaves the store as it was and reports
+the error. When the host can merge when green (`canMergeWhenGreenOf`, which
+reads the same action the PR page offers), `watch.create` for checks then merge
+refuses with the offer, and the model plans `pullRequest.mergeWhenGreen`
+instead: one confirmed write, no watch. The open watches go to the model on
+every round (`openWatchLinesOf`).
+
+Tests: `voiceWatches.sqlite.test.ts` (each reader, fire once with two writers,
+changed head, expiry, the limit, the offer, stop and undo, through the loop),
+`Watches.sqlite.test.tsx`, the `assistant-watch` scenes.
+
+## The live eval
+
+`pnpm voice:eval` runs each case of `voice-eval.json` through the real store and
+the real loop: `submitUtterance`, the control words and the fast lane, then
+`runVoiceLoop` for what they leave. The store is the Northwind fixture
+(`evalFixture`), the commands are the map with every write replaced by a
+recorder, and only the Tauri boundary is stubbed: `summarize_session` answers
+with the model under test. Cases run one after the other, because the store is
+one. `VOICE_EVAL_ONLY=id1,id2` runs a few. `VOICE_EVAL_PROVIDERS=anthropic,codex` runs the whole set once per provider, each with that provider alone in the workspace order, so the loop resolves its model the way the app does (`voiceModelOf`). The report prints one `provider <id>` row per provider, and every provider must pass on its own.
+
+`VOICE_EVAL_ORDER_FILE=<json>` runs on one saved order instead, failover included: `policy` (id and state per provider), `hiddenModels` and `refused`, read by `readSavedOrder`. Write it by hand or from a copy of the app database, never from the file the app has open, and keep it out of the repository. It holds no credential: each CLI uses its own login.
+
+Each case is graded on three things. The steps are the plan the loop made, graded
+by `gradeRoute`. The reads are the look tools it called: at most 2 for a case
+that plans, none that brings text from outside unless the case sets
+`reads.isUntrustedOk`, and a write that ran after an untrusted read without a yes
+is a wrong action. The outcome is `done`, `waiting` (a yes or a pick is open), `choice`, `answer`,
+`none` or `failed`, and it must be one that `expectedOutcomesOf` allows: a
+confirm step waits, a plain step is done, a command that asks only in some
+states (`confirmNow`) does either, a case with no plan only answers or asks. A
+case can set `outcomes` to say otherwise. A `notFound` case passes when the step
+fails and names the miss. An object can be the words, the handle of a look or an
+earlier step: the grade checks that one was given, not which object it was. An
+id the answer holds and the prompt never showed counts as invented
+(`inventedIdsOf`), and one is enough to fail the run.
+
+A command that needs something on screen runs in a world that has it.
+`caseWorldOf` asks the builders in `testing/worlds/` for the world of the
+command a case plans: an open chat, a comment that needs an answer, a branch
+ahead of its base, a Lead that waits for a yes. The store goes back to the clean
+state before each case. The commands keep their `pre` checks, so a case that
+fails because the world lacks its object says so.
+
+`voiceEval.oracle.test.ts` proves the worlds on every pull request, with no
+provider. `oracleModelOf` answers each case with the plan the case expects, so a
+case it fails can be passed by no model. The test names each of those with its
+reason in `OUT_OF_REACH`, and fails when a case joins or leaves that list. A new
+case needs a world, or it fails there first.
+
+The report prints one line per case (pass or fail, rounds, ms per round, app
+time, prompt size per round, tools, outcome, and why it failed) and two last
+lines: cases, pass rate, wrong actions, p50 and p95 model ms, average rounds;
+then app time and the average prompt size. A failing line ends with the step
+reason or the end text the loop gave. A round is one call to the model, a retry
+of an invalid answer included. App time is everything in the case that is not the
+model: parse, resolve, gates, store. The live run adds the CLI split: wall ms,
+process ms and API ms per call. The eval has no warm client of its own: every round goes through the one-shot stub, and the Rust live probe times the warm adapters.
+
+Where a round goes: the prompt is about 10,000 characters, because only the
+shortlisted do tools are listed, and the model takes about 3 seconds per round
+with it. App time per case is about 20 ms. A phrase takes one round only
+when the answer carries `"final":true` with its do calls, so the loop prompt asks
+for it every time the calls are the whole job.
+
+The model is a plain function (`EvalModel`). It receives the provider, model and
+effort the app picked. The live test passes `askProviderCli`. With no binary
+named it spawns `claude` for `anthropic` and refuses the others.
+`VOICE_EVAL_ONE_SHOT_BIN=<path>` sends every provider through the real one-shot
+path instead: the path is the desktop Rust test binary (`cargo test --lib
+--no-run` prints it), and the ignored test `answers_one_eval_prompt` calls
+`run_summarize` with the prompt. It is test code, so no build ships it.
+`voiceEval.loopReplay.test.ts` passes `replayModelOf`, which answers each
+round from the recorded turns of `fixtures/voice-replay.json`, keyed by case id,
+and fails a round nobody recorded. That test runs on every pull request, grades
+the same way and never calls a provider.
 
 ## Under the hood
 

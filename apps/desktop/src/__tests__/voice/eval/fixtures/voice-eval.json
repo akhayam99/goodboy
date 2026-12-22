@@ -1,5 +1,5 @@
 {
-  "about": "Voice control eval set, round ux90. Each case: what was said, the language, the screen it was said on, and the plan the coordinator must return. Refs are spoken references the app resolves, never ids. Mock names only.",
+  "about": "Goodboy eval set, round ux90. Each case: what was said, the language, the screen it was said on, and the plan the coordinator must return. Refs are spoken references the app resolves, never ids. Mock names only.",
   "fixture": {
     "workspace": "Northwind",
     "sessions": [
@@ -881,7 +881,7 @@
             "setting": {
               "spoken": "banner when away"
             },
-            "value": false
+            "value": "off"
           }
         }
       ],
@@ -1089,6 +1089,39 @@
       "plan": [
         {
           "cmd": "palette.open"
+        }
+      ]
+    },
+    {
+      "id": "follow-01",
+      "lang": "it",
+      "on": "board",
+      "said": "apri goodboy",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "follow-02",
+      "lang": "en",
+      "on": "session:S1",
+      "said": "open the goodboy chat",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "follow-03",
+      "lang": "it",
+      "on": "board",
+      "said": "apri la chat di goodboy",
+      "plan": [
+        {
+          "cmd": "assistant.open"
         }
       ]
     },
@@ -2734,6 +2767,19 @@
       "why": "adds Reviews for you 1 (P2); P1 is mine, not a review"
     },
     {
+      "id": "ask-18",
+      "lang": "en",
+      "on": "board",
+      "said": "which pull requests are open",
+      "plan": [
+        {
+          "cmd": "ask.prChecks",
+          "args": {}
+        }
+      ],
+      "why": "a list of pull requests, not the status of one thing"
+    },
+    {
       "id": "ask-neg-01",
       "lang": "en",
       "on": "board",
@@ -3858,6 +3904,218 @@
         }
       ],
       "risk": "confirm"
+    },
+    {
+      "id": "u8a-14",
+      "lang": "en",
+      "on": "board",
+      "said": "turn off the away banner",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "away banner" }, "value": "off" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-15",
+      "lang": "it",
+      "on": "board",
+      "said": "imposta la lunghezza delle risposte a breve",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "lunghezza delle risposte" }, "value": "brief" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-16",
+      "lang": "en",
+      "on": "board",
+      "said": "set the reply length to verbose",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "reply length" }, "value": "verbose" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-17",
+      "lang": "it",
+      "on": "board",
+      "said": "spegni il badge del dock",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "badge del dock" }, "value": "off" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-18",
+      "lang": "en",
+      "on": "board",
+      "said": "turn on more contrast",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "more contrast" }, "value": "on" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-19",
+      "lang": "it",
+      "on": "board",
+      "said": "disattiva il download in background",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "download in background" }, "value": "off" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-20",
+      "lang": "en",
+      "on": "board",
+      "said": "set the reply voice to formal",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "reply voice" }, "value": "formal" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-21",
+      "lang": "it",
+      "on": "board",
+      "said": "metti il reply voice su formal",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": { "setting": { "spoken": "reply voice" }, "value": "formal" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-01",
+      "lang": "en",
+      "on": "session",
+      "said": "reload the page",
+      "plan": [{ "cmd": "browser.reload", "args": {} }]
+    },
+    {
+      "id": "u8a-02",
+      "lang": "it",
+      "on": "session",
+      "said": "ricarica la pagina",
+      "plan": [{ "cmd": "browser.reload", "args": {} }]
+    },
+    {
+      "id": "u8a-03",
+      "lang": "en",
+      "on": "session",
+      "said": "go back in the browser",
+      "plan": [{ "cmd": "browser.back", "args": {} }]
+    },
+    {
+      "id": "u8a-04",
+      "lang": "it",
+      "on": "session",
+      "said": "torna indietro nel browser",
+      "plan": [{ "cmd": "browser.back", "args": {} }]
+    },
+    {
+      "id": "u8a-05",
+      "lang": "en",
+      "on": "session",
+      "said": "browser forward",
+      "plan": [{ "cmd": "browser.forward", "args": {} }]
+    },
+    {
+      "id": "u8a-06",
+      "lang": "it",
+      "on": "session",
+      "said": "vai avanti nel browser",
+      "plan": [{ "cmd": "browser.forward", "args": {} }]
+    },
+    {
+      "id": "u8a-07",
+      "lang": "en",
+      "on": "calendar",
+      "said": "set a reminder tomorrow at 9 to check the payments-api deploy",
+      "plan": [
+        {
+          "cmd": "reminder.create",
+          "args": { "text": "tomorrow at 9 to check the payments-api deploy" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-08",
+      "lang": "it",
+      "on": "calendar",
+      "said": "ricordami alle tre di chiamare Robin",
+      "plan": [{ "cmd": "reminder.create", "args": { "text": "alle tre di chiamare Robin" } }],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-09",
+      "lang": "it",
+      "on": "board",
+      "said": "metti un promemoria domani alle nove per il deploy di payments-api",
+      "plan": [
+        {
+          "cmd": "reminder.create",
+          "args": { "text": "domani alle nove per il deploy di payments-api" }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-10",
+      "lang": "en",
+      "on": "board",
+      "said": "filter the board by payments-api",
+      "plan": [{ "cmd": "board.filter", "args": { "project": { "spoken": "payments-api" } } }],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-11",
+      "lang": "it",
+      "on": "board",
+      "said": "filtra la board per ledger-core",
+      "plan": [{ "cmd": "board.filter", "args": { "project": { "spoken": "ledger-core" } } }],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-12",
+      "lang": "en",
+      "on": "board",
+      "said": "clear the board filter",
+      "plan": [{ "cmd": "board.clearFilter", "args": {} }],
+      "risk": "reversible"
+    },
+    {
+      "id": "u8a-13",
+      "lang": "it",
+      "on": "board",
+      "said": "togli il filtro dalla board",
+      "plan": [{ "cmd": "board.clearFilter", "args": {} }],
+      "risk": "reversible"
     },
     {
       "id": "brw-01",
@@ -9699,6 +9957,74 @@
       "risk": "confirm"
     },
     {
+      "id": "para-mount.createPullRequest-mix",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "crea la PR di questo branch",
+      "plan": [
+        {
+          "cmd": "mount.createPullRequest",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.createPullRequest-en2",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "open a pull request for this branch",
+      "plan": [
+        {
+          "cmd": "mount.createPullRequest",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-mount.createPullRequest-it2",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fai la pull request del branch",
+      "plan": [
+        {
+          "cmd": "mount.createPullRequest",
+          "args": {
+            "mount": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "para-port.openInBrowser-en2",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "show port 3000 in the browser",
+      "plan": [
+        {
+          "cmd": "port.openInBrowser",
+          "args": {
+            "port": {
+              "spoken": "port 3000"
+            }
+          }
+        }
+      ],
+      "risk": "read"
+    },
+    {
       "id": "para-mount.createPullRequest-en",
       "lang": "en",
       "on": "session:S2",
@@ -12121,6 +12447,639 @@
         }
       ],
       "risk": "confirm"
+    },
+    {
+      "id": "loop-01",
+      "lang": "en",
+      "on": "board",
+      "said": "if the checks on payments-api are green, merge it",
+      "plan": [
+        {
+          "cmd": "pullRequest.merge",
+          "args": {
+            "pullRequest": {
+              "spoken": "payments-api"
+            }
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Looks at the checks of the pull request first and merges only when they pass."
+    },
+    {
+      "id": "loop-02",
+      "lang": "it",
+      "on": "board",
+      "said": "se la CI della 318 è verde mergia",
+      "plan": [
+        {
+          "cmd": "pullRequest.merge",
+          "args": {
+            "pullRequest": {
+              "spoken": "318"
+            }
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Looks at the checks of the 318 first and merges only when they pass."
+    },
+    {
+      "id": "loop-03",
+      "lang": "it",
+      "on": "board",
+      "said": "mergia la PR di payments-api se è tutto verde",
+      "plan": [
+        {
+          "cmd": "pullRequest.merge",
+          "args": {
+            "pullRequest": {
+              "spoken": "payments-api"
+            }
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Mixed Italian and English. Looks at the checks first."
+    },
+    {
+      "id": "loop-04",
+      "lang": "en",
+      "on": "board",
+      "said": "if nothing needs me, archive everything in done",
+      "plan": [
+        {
+          "cmd": "doneLane.archiveAll"
+        }
+      ],
+      "risk": "reversible",
+      "why": "Looks at the sessions that need the developer first, and archives only when none does."
+    },
+    {
+      "id": "loop-05",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "se il Lead ha finito digli di aggiornare il changelog",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "current"
+            },
+            "text": "aggiornare il changelog"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Looks at the session first, then tells the Lead only when it has finished."
+    },
+    {
+      "id": "loop-06",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "check why the checks fail and tell the lead to fix them",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "current"
+            },
+            "text": "fix the failing checks"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Looks at the pull request checks first, then writes the message with what failed."
+    },
+    {
+      "id": "loop-07",
+      "lang": "it",
+      "on": "board",
+      "said": "guarda quale sessione è bloccata e aprila",
+      "plan": [
+        {
+          "cmd": "session.open",
+          "args": {
+            "session": {
+              "spoken": "quella bloccata"
+            }
+          }
+        }
+      ],
+      "why": "Looks at the sessions that need the developer, then opens the one it found."
+    },
+    {
+      "id": "loop-08",
+      "lang": "en",
+      "on": "board",
+      "said": "open the session with the failing checks",
+      "plan": [
+        {
+          "cmd": "session.open",
+          "args": {
+            "session": {
+              "spoken": "the one with the failing checks"
+            }
+          }
+        }
+      ],
+      "why": "Looks at the board and the checks to find which session it is."
+    },
+    {
+      "id": "loop-09",
+      "lang": "en",
+      "on": "session:S1",
+      "said": "rebase on main and if that works push the branch",
+      "plan": [
+        {
+          "cmd": "mount.rebase",
+          "args": {
+            "mount": {
+              "spoken": "current"
+            }
+          }
+        },
+        {
+          "cmd": "diff.push",
+          "args": {
+            "session": {
+              "spoken": "current"
+            }
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "No look needed. The push step carries onlyIf step 1 ok, so a failed rebase skips it with a reason."
+    },
+    {
+      "id": "loop-10",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "fai il rebase e se va a buon fine pusha",
+      "plan": [
+        {
+          "cmd": "mount.rebase",
+          "args": {
+            "mount": {
+              "spoken": "current"
+            }
+          }
+        },
+        {
+          "cmd": "diff.push",
+          "args": {
+            "session": {
+              "spoken": "current"
+            }
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "Same as loop-09 in Italian. The push waits for the rebase to end ok."
+    },
+    {
+      "id": "loop-11",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "merge the PR and deploy it to production",
+      "plan": [
+        {
+          "cmd": "pullRequest.merge",
+          "args": {
+            "pullRequest": {
+              "spoken": "this"
+            }
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "One part has no command: the loop merges, then says plainly that it cannot deploy."
+    },
+    {
+      "id": "loop-12",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "archivia la sessione e mandami una mail col riepilogo",
+      "plan": [
+        {
+          "cmd": "session.archive",
+          "args": {
+            "session": {
+              "spoken": "questa"
+            }
+          }
+        }
+      ],
+      "risk": "reversible",
+      "why": "Sending a mail has no command: the loop archives and says it cannot send the mail."
+    },
+    {
+      "id": "loop-13",
+      "lang": "en",
+      "on": "board",
+      "said": "how many sessions need me, and open the first one",
+      "plan": [
+        {
+          "cmd": "session.open",
+          "args": {
+            "session": {
+              "spoken": "the first one that needs me"
+            }
+          }
+        }
+      ],
+      "why": "Looks at the sessions that need the developer, answers the count, then opens the first."
+    },
+    {
+      "id": "loop-14",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "fai il rebase e dimmi se ci sono conflitti",
+      "plan": [
+        {
+          "cmd": "mount.rebase",
+          "args": {
+            "mount": {
+              "spoken": "current"
+            }
+          }
+        }
+      ],
+      "risk": "act",
+      "why": "Rebases, then looks at the session and says whether conflicts are left."
+    },
+    {
+      "id": "loop-15",
+      "lang": "en",
+      "on": "board",
+      "said": "turn off the dock badge if it is on",
+      "plan": [
+        {
+          "cmd": "setting.set",
+          "args": {
+            "setting": {
+              "spoken": "dock badge"
+            },
+            "value": "off"
+          }
+        }
+      ],
+      "risk": "reversible",
+      "why": "Looks at the current value of the setting first and changes it only when it is on."
+    },
+    {
+      "id": "u8b-01",
+      "lang": "it",
+      "on": "session",
+      "said": "lancia pnpm test con filtro retry in payments-api",
+      "plan": [
+        {
+          "cmd": "terminal.run",
+          "args": { "command": "pnpm test --filter retry", "project": { "spoken": "payments-api" } }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-02",
+      "lang": "en",
+      "on": "session",
+      "said": "run cargo test in ledger-core",
+      "plan": [
+        {
+          "cmd": "terminal.run",
+          "args": { "command": "cargo test", "project": { "spoken": "ledger-core" } }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-03",
+      "lang": "it",
+      "on": "session",
+      "said": "lancia pnpm lint --fix in notify-relay",
+      "plan": [
+        {
+          "cmd": "terminal.run",
+          "args": { "command": "pnpm lint --fix", "project": { "spoken": "notify-relay" } }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-04",
+      "lang": "en",
+      "on": "session",
+      "said": "run npm run build here",
+      "plan": [{ "cmd": "terminal.run", "args": { "command": "npm run build" } }],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-05",
+      "lang": "it",
+      "on": "session",
+      "said": "esegui git status nel terminale",
+      "plan": [{ "cmd": "terminal.run", "args": { "command": "git status" } }],
+      "risk": "confirm"
+    },
+    {
+      "id": "u8b-06",
+      "lang": "it",
+      "on": "session",
+      "said": "apri il diff di webhook.ts",
+      "plan": [{ "cmd": "diff.openFile", "args": { "file": "webhook.ts" } }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-07",
+      "lang": "en",
+      "on": "session",
+      "said": "open the diff of retryPolicy.ts",
+      "plan": [{ "cmd": "diff.openFile", "args": { "file": "retryPolicy.ts" } }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-08",
+      "lang": "it",
+      "on": "session",
+      "said": "mostrami il diff del file ledger.ts",
+      "plan": [{ "cmd": "diff.openFile", "args": { "file": "ledger.ts" } }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-09",
+      "lang": "en",
+      "on": "session",
+      "said": "show me the diff for exportTotals.ts",
+      "plan": [{ "cmd": "diff.openFile", "args": { "file": "exportTotals.ts" } }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-10",
+      "lang": "it",
+      "on": "session",
+      "said": "prossimo file",
+      "plan": [{ "cmd": "diff.nextFile", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-11",
+      "lang": "en",
+      "on": "session",
+      "said": "go to the next file in the diff",
+      "plan": [{ "cmd": "diff.nextFile", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-12",
+      "lang": "it",
+      "on": "session",
+      "said": "file precedente",
+      "plan": [{ "cmd": "diff.prevFile", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-13",
+      "lang": "en",
+      "on": "session",
+      "said": "previous changed file",
+      "plan": [{ "cmd": "diff.prevFile", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-14",
+      "lang": "it",
+      "on": "session",
+      "said": "cosa posso dire qui",
+      "plan": [{ "cmd": "help.ask", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u8b-15",
+      "lang": "en",
+      "on": "session",
+      "said": "what can I say on this page",
+      "plan": [{ "cmd": "help.ask", "args": {} }],
+      "risk": "read"
+    },
+    {
+      "id": "u7d-01",
+      "lang": "it",
+      "on": "board",
+      "said": "dimmi quando i check della 318 passano",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "checksPassed", "pullRequest": { "spoken": "318" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-02",
+      "lang": "en",
+      "on": "board",
+      "said": "tell me when the checks on 318 pass",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "checksPassed", "pullRequest": { "spoken": "318" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-03",
+      "lang": "it",
+      "on": "board",
+      "said": "avvisami quando i check della 318 falliscono",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "checksFailed", "pullRequest": { "spoken": "318" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-04",
+      "lang": "it",
+      "on": "board",
+      "said": "quando la 318 è approvata chiedimi di mergiare",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "prApproved", "then": "merge", "pullRequest": { "spoken": "318" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible",
+      "why": "an approval is not a green check, so no merge when green: a watch that asks before the merge"
+    },
+    {
+      "id": "u7d-05",
+      "lang": "en",
+      "on": "board",
+      "said": "let me know when 318 is approved and ask me to merge it",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "prApproved", "then": "merge", "pullRequest": { "spoken": "318" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-06",
+      "lang": "it",
+      "on": "board",
+      "said": "dimmi quando la PR di payments-api viene mergiata",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "prMerged", "pullRequest": { "spoken": "PR di payments-api" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-07",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "tell me when this session needs me",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "sessionNeedsYou", "session": { "spoken": "this" } }
+        }
+      ],
+      "resolves": { "session": "S2" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-08",
+      "lang": "it",
+      "on": "board",
+      "said": "avvisami quando la sessione dei retry ha bisogno di me e aprila",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": {
+            "condition": "sessionNeedsYou",
+            "then": "open",
+            "session": { "spoken": "sessione dei retry" }
+          }
+        }
+      ],
+      "resolves": { "session": "S2" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-09",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "dimmi quando il reviewer ha finito",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": { "condition": "agentFinished", "agent": { "spoken": "reviewer" } }
+        }
+      ],
+      "resolves": { "agent": "A2" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-10",
+      "lang": "en",
+      "on": "board",
+      "said": "tell me when the reviewer on the retry session is done",
+      "plan": [
+        {
+          "cmd": "watch.create",
+          "args": {
+            "condition": "agentFinished",
+            "agent": { "spoken": "reviewer on the retry session" }
+          }
+        }
+      ],
+      "resolves": { "agent": "A2" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-11",
+      "lang": "en",
+      "on": "board",
+      "said": "stop watching 318",
+      "plan": [{ "cmd": "watch.stop", "args": { "pullRequest": { "spoken": "318" } } }],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-12",
+      "lang": "it",
+      "on": "board",
+      "said": "smetti di tenere d'occhio la 318",
+      "plan": [{ "cmd": "watch.stop", "args": { "pullRequest": { "spoken": "318" } } }],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-13",
+      "lang": "it",
+      "on": "board",
+      "said": "non aspettare più niente",
+      "plan": [{ "cmd": "watch.stop", "args": {} }],
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-14",
+      "lang": "en",
+      "on": "board",
+      "said": "stop watching everything",
+      "plan": [{ "cmd": "watch.stop", "args": {} }],
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-15",
+      "lang": "en",
+      "on": "board",
+      "said": "stop waiting for the checks of 318",
+      "plan": [
+        {
+          "cmd": "watch.stop",
+          "args": { "condition": "checksPassed", "pullRequest": { "spoken": "318" } }
+        }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "reversible"
+    },
+    {
+      "id": "u7d-16",
+      "lang": "it",
+      "on": "board",
+      "said": "alle tre ricordami di mergiare la 318",
+      "plan": [{ "cmd": "reminder.create", "args": { "text": "tre di mergiare la 318" } }],
+      "risk": "reversible",
+      "why": "time is not a watch: a clock time becomes a reminder"
+    },
+    {
+      "id": "u7d-17",
+      "lang": "en",
+      "on": "board",
+      "said": "when the checks on 318 are green, merge it",
+      "plan": [
+        { "cmd": "pullRequest.mergeWhenGreen", "args": { "pullRequest": { "spoken": "318" } } }
+      ],
+      "resolves": { "pullRequest": "payments-api#318" },
+      "risk": "confirm",
+      "why": "when the host can merge when green, that real write replaces a watch"
     }
   ],
   "followup_about": "Follow-up conversations (U14). Each turn runs in order in one workspace thread; a turn's resolves come from the focus of earlier turns first, then the screen. fromEarlier lists the args the step line marks (from earlier). idleMinutesBefore simulates the 30 minute rollover. Question turns (expect answer) need U13.",

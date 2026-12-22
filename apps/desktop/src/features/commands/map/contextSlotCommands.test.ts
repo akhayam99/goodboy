@@ -19,6 +19,7 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import type { PlanInputStep } from '../plan';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const session = aSession({ goal: 'Retry webhooks' });
 
@@ -82,7 +83,7 @@ describe('contextSlot.edit', () => {
     const { ports } = await runStep({ step: EDIT });
 
     await store.getState().undoHistoryEntry({
-      entryId: store.getState().voiceHistory[0]?.id ?? '',
+      entryId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
       ports,
     });
 

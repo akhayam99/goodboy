@@ -20,10 +20,9 @@ export const runInverse = async ({
   key,
 }: Params): Promise<StepOutcome | null> => {
   const state = get();
-  if (
-    inverse.pre({ args, state }) !== null ||
-    (inverse.confirmNow?.({ args, state }) ?? null) !== null
-  ) {
+  const prompt = inverse.confirmNow?.({ args, state }) ?? null;
+  const shouldAsk = prompt !== null && prompt.canUndoUnasked !== true;
+  if (inverse.pre({ args, state }) !== null || shouldAsk) {
     return null;
   }
   const seen = inverse.seen?.({ args, state }) ?? {};

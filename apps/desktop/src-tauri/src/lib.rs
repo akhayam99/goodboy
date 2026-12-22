@@ -110,6 +110,7 @@ mod terminal_foreground;
 mod terminal_scrollback;
 mod terminal_shell_hook;
 mod thread_git;
+mod tools_off;
 mod transcribe;
 mod turn;
 mod turn_backlog;
@@ -119,6 +120,7 @@ mod turn_quiet;
 mod usage_probe;
 mod util;
 mod voice;
+mod voice_warm;
 mod window_close;
 mod window_heartbeat;
 mod work_ledger;
@@ -169,6 +171,7 @@ pub(crate) fn stop_running_work(app: &tauri::AppHandle) {
     turn::shutdown(&app.state::<turn::TurnRegistry>());
     chat::shutdown(&app.state::<chat::ChatRegistry>());
     summarize::shutdown(&app.state::<summarize::SummarizeRegistry>());
+    voice_warm::shutdown(&app.state::<std::sync::Arc<voice_warm::VoiceWarmRegistry>>());
     meeting_report::shutdown(&app.state::<meeting_report::MeetingReportRegistry>());
     repo_clone::shutdown(&app.state::<repo_clone::CloneRegistry>());
     scripts::shutdown(&app.state::<scripts::ScriptRegistry>());
@@ -311,6 +314,7 @@ pub fn run() {
         .manage(chat_registry)
         .manage(writer_leases)
         .manage(summarize_registry)
+        .manage(std::sync::Arc::new(voice_warm::VoiceWarmRegistry::new()))
         .manage(meeting_report_registry)
         .manage(repo_clone::CloneRegistry::new())
         .manage(script_registry)
@@ -455,6 +459,7 @@ pub fn run() {
             transcribe::commands::transcribe_set_language,
             voice::commands::voice_capture_start,
             voice::commands::voice_capture_stop,
+            voice::commands::voice_engine_warm,
             voice::commands::voice_capture_cancel,
             voice::commands::voice_mic_permission,
             editor::detect_editors,
@@ -718,6 +723,10 @@ pub fn run() {
             file_versions::folder_commands::file_versions_folder_forget,
             summarize::summarize_session,
             summarize::summarize_cancel,
+            voice_warm::voice_warm_start,
+            voice_warm::voice_warm_ask,
+            voice_warm::voice_warm_close,
+            voice_warm::voice_warm_cancel,
             meeting_report::meeting_report_run,
             meeting_report::meeting_report_cancel,
             codex_rollout::codex_rollout_context,

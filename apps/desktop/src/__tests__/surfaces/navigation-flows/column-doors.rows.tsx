@@ -270,10 +270,10 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Go to Voice',
-    covers: ['studio:voice', 'palette:Voice control'],
+    covers: ['studio:voice', 'palette:Voice'],
     door: 'palette',
-    open: () => openPalette(/^Voice control$/, 'voice'),
-    lands: () => studio('Voice control'),
+    open: () => openPalette(/^Voice$/, 'voice'),
+    lands: () => studio('Voice'),
   },
   {
     name: 'calendar head: Your list then Meetings opens the Meetings page',

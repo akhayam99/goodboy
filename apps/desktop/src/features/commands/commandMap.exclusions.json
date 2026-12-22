@@ -179,7 +179,6 @@
   "shortcut:terminal.newHere": "covered by terminal.open",
   "shortcut:terminal.nextTab": "covered by terminal.showTab",
   "shortcut:terminal.prevTab": "covered by terminal.showTab",
-  "shortcut:terminal.run": "covered by script.run",
   "shortcut:terminal.studio": "covered by dock.open",
   "shortcut:terminal.tab1": "covered by terminal.showTab",
   "shortcut:terminal.tab2": "covered by terminal.showTab",
@@ -225,7 +224,6 @@
   "store:mergeTrain.stop": "covered by mount.mergeOrder",
   "store:models.setRole": "opens a form, covered by settings.open",
   "store:session.permissionMode": "not by voice: a misheard change costs too much",
-  "store:setting.set": "opens a form, covered by settings.open",
   "store:storage.cleanUp": "opens a form, covered by settings.open",
   "store:update.install": "covered by menu.checkForUpdates",
   "store:voice.repeat": "covered by place.open"

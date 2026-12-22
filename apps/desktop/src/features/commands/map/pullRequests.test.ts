@@ -22,6 +22,7 @@ import {
 import type { PlanInputStep } from '../plan';
 import { riskOf } from '../riskOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
 const FIXTURE_NOW = '2026-12-15T10:00:00.000Z';
 const session = aSession({ goal: 'Retry webhooks without double credit' });
@@ -237,7 +238,9 @@ describe('pullRequest.merge', () => {
     await confirm();
 
     expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
-    expect(store.getState().voiceHistory.filter((entry) => entry.status === 'done')).toEqual([]);
+    expect(
+      voiceTurnListOf({ state: store.getState() }).filter((entry) => entry.status === 'done'),
+    ).toEqual([]);
 
     const writes = spyWrites();
     await store.getState().retryStep({ planId: livePlanId(), stepIndex: 0 });

@@ -318,16 +318,18 @@ Jot a todo, a note or a reminder from the top bar, and find it again on one page
 
 [More on capture](docs/features/capture.md)
 
-<a id="the-voice-page"></a><a id="hold-to-talk"></a><a id="from-any-page"></a><a id="longer-phrases"></a><a id="follow-up-phrases"></a><a id="ask-a-question"></a><a id="confirm-and-undo"></a>
+<a id="the-voice-page"></a><a id="hold-to-talk"></a><a id="dictate-into-a-field"></a><a id="from-any-page"></a><a id="longer-phrases"></a><a id="follow-up-phrases"></a><a id="ask-a-question"></a><a id="confirm-and-undo"></a><a id="settings-the-board-filter-reminders-and-the-browser"></a><a id="the-terminal-changed-files-and-help"></a><a id="goodboy-in-the-dock"></a><a id="when-something-happens-do-this"></a>
 
 ## Voice control
 
 Say or type what you want done, check the steps, confirm and undo.
 
-- **The Voice page**: Open Voice from Search or run (⌘K), where it reads Voice control like the page title, or from the Go menu.
+- **The Voice page**: Open Voice from Search or run (⌘K), or from the Go menu.
 - **Hold to talk**: Hold ⌥ Space anywhere in the app.
-- **Ask a question**: Ask Goodboy about your work and it answers in one short card.
-- **Confirm and undo**: What I understood lists the steps, each with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
+- **Dictate into a field**: Put the cursor in a text field and hold ⌥ Space.
+- **Ask a question**: Ask Goodboy about your work and it answers in one short line.
+- **Confirm and undo**: Each step is a row with a word for its state: Waiting, Running, Done, Needs you, Failed or Skipped.
+- **Goodboy in the dock**: Goodboy is the last tool in the dock rail.
 
 [More on voice control](docs/features/voice.md)
 

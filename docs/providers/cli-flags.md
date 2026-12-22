@@ -65,6 +65,8 @@ only after you trust it. `repo_trust.rs` reads these files in the working folder
   `providers/cli_probe.rs`, its error is the first line). Codex keeps its own
   project trust, and Antigravity its own folder trust (no flag of it was
   checked here)
+- **Claude side jobs** always get `--disable-slash-commands`, and the summarizer
+  gets `--strict-mcp-config` on a trusted repository too
 - **It never changes the level.** Trust only decides whether the config loads.
   The permission mode, the allow rules and the confinement of a role are the same
   either way
@@ -132,8 +134,10 @@ copilot -p <PROMPT> --model <MODEL> -C <DIR> --output-format=json --disable-clie
 - `--disable-builtin-mcps` turns off the default GitHub MCP server; user MCP
   servers stay on
 - The prompt travels in argv: no run has confirmed `-p` reads stdin
-- A side job runs the read-only flags, plus `--deny-tool=read` and
-  `--deny-tool=url` when it has no tools
+- A side job runs the read-only flags. One without tools adds
+  `--deny-tool=read`, `--deny-tool=url` and an empty `--available-tools=`, which
+  leaves the model no tool to call. A name the CLI does not know there works
+  too, but prints a notice into the answer
 - The update is `npm install -g @github/copilot@latest`, because the CLI's npm
   install only reports a newer version
 - No chat shape: the read-only chat refuses Copilot, like Gemini
@@ -243,6 +247,30 @@ it over for turns, the planner and the summarizer.
   `--api-key`, bearer values and web address credentials (`util/redact.rs`)
 - The fake claude and codex record stdin in `fake-cli-stdin.txt`, and the fake
   CLI tests check that argv holds no prompt
+
+## A side job without tools
+
+The summarizer (`run_summarize`: titles, folds, voice rounds) reads text other
+people wrote, so its CLI gets no working tool:
+
+| CLI             | How                                                                                                                         |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Claude          | `--tools ""`, plus `--strict-mcp-config` whether the repository is trusted or not                                           |
+| Copilot         | an empty `--available-tools=` next to its deny rules                                                                        |
+| opencode family | `OPENCODE_CONFIG_CONTENT` with `{"*": {"**": "deny"}}` as the permission of the `plan` and `build` agents                   |
+| Cursor          | `CURSOR_CONFIG_DIR` set to the `cursor-no-tools` folder: no allow rule, and a deny for reads, commands, web fetches and MCP |
+
+- `tools_off_env` (`apps/desktop/src-tauri/src/tools_off.rs`) builds the last two and
+  keeps the endpoint a custom provider puts in the same opencode variable
+- The opencode rule sits on the agent because a rule there beats
+  the user's own agent rules, and one set by environment does not. Its pattern is `**`, not
+  `*`: with `*` the CLI drops the tool list from the request, and opencode's free
+  models refuse a request without one
+- `--agent plan` alone does not stop a tool: opencode's plan agent runs shell
+  commands
+- Cursor's rules are written but no live run has confirmed them, and they have
+  no rule for its web search. Codex keeps `-s read-only` and Antigravity its
+  plan mode and sandbox: both can still read files
 
 ## API keys
 

@@ -17,11 +17,14 @@ export const nextThread = ({ thread, workspaceId, turn, now }: Params): VoiceThr
       ? thread
       : freshThread({ workspaceId, now });
   const at = new Date(now).toISOString();
-  const { refs, ...said } = turn;
+  const { refs, isTainted = false, ...said } = turn;
   return {
     ...base,
     lastAt: at,
     focus: pushFocus({ focus: base.focus, refs }),
-    turns: [...base.turns.filter((candidate) => candidate.id !== turn.id), { ...said, at }],
+    turns: [
+      ...base.turns.filter((candidate) => candidate.id !== turn.id),
+      { ...said, headline: isTainted ? said.outcome : said.headline, at },
+    ],
   };
 };

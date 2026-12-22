@@ -2,7 +2,7 @@ import { riskOf } from '../../../features/commands/riskOf';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
 import { markStepsUndone } from './markStepsUndone';
 import { runInverse } from './runInverse';
-import type { VoiceHistoryEntry, VoiceHistoryStepEntry } from './state';
+import type { VoiceTurnEntry, VoiceHistoryStepEntry } from './state';
 import type { GetFn, SetFn, UndoHistoryEntryParams } from './types';
 
 type Deps = {
@@ -56,12 +56,16 @@ const undoStep = async ({ get, entryId, step, ports }: StepUndoParams): Promise<
 };
 
 type EntryParams = {
-  readonly entry: VoiceHistoryEntry;
+  readonly entry: VoiceTurnEntry;
+  readonly stepIndex: number | undefined;
 };
 
-const undoableStepsOf = ({ entry }: EntryParams): ReadonlyArray<VoiceHistoryStepEntry> =>
+const undoableStepsOf = ({ entry, stepIndex }: EntryParams): ReadonlyArray<VoiceHistoryStepEntry> =>
   entry.steps.filter(
-    (step) => step.status === 'done' && (step.undoId !== null || step.inverse !== null),
+    (step) =>
+      (stepIndex === undefined || step.index === stepIndex) &&
+      step.status === 'done' &&
+      (step.undoId !== null || step.inverse !== null),
   );
 
 const indexesOf = ({ results, wanted }: ResultsParams): ReadonlyArray<number> =>
@@ -69,13 +73,13 @@ const indexesOf = ({ results, wanted }: ResultsParams): ReadonlyArray<number> =>
 
 export const undoHistoryEntry =
   ({ set, get }: Deps) =>
-  async ({ entryId, ports }: UndoHistoryEntryParams): Promise<boolean> => {
-    const entry = get().voiceHistory.find((candidate) => candidate.id === entryId);
-    if (entry === undefined || (entry.status !== 'done' && entry.status !== 'failed')) {
+  async ({ entryId, ports, stepIndex }: UndoHistoryEntryParams): Promise<boolean> => {
+    const entry = get().voiceTurns[entryId];
+    if (entry === undefined || entry.status === 'running' || entry.status === 'undone') {
       return false;
     }
     const results = new Map<number, Undid>();
-    for (const step of [...undoableStepsOf({ entry })].reverse()) {
+    for (const step of [...undoableStepsOf({ entry, stepIndex })].reverse()) {
       results.set(step.index, await undoStep({ get, entryId, step, ports }));
     }
     const undone = indexesOf({ results, wanted: 'undone' });

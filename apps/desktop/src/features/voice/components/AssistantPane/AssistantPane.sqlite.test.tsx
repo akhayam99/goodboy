@@ -1,0 +1,689 @@
+// @vitest-environment happy-dom
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { aSession } from '@goodboy/types/testing';
+import { saveVoiceWatch } from '@goodboy/db/voice-watches';
+import {
+  brandId,
+  type VoiceTurnItem,
+  type VoiceTurnPlace,
+  type VoiceWatchRecord,
+  type WorkspaceId,
+} from '@goodboy/types';
+import {
+  importStore,
+  openStorySqlite,
+  resetStoryStore,
+  storySqlite,
+  stubStoryInvoke,
+  voiceTestKit,
+  STORE_IMPORT_TIMEOUT_MS,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import { NAMES } from '../../../../shared/utils/names';
+import { turnEntryOf } from '../../turnEntryOf';
+import { CONFIRM_EXPIRED } from '../../confirmExpired';
+import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
+import { checkVoiceWatches } from '../../watch/checkVoiceWatches';
+import { renderRegisteredDrawer } from '../../../../app/components/renderRegisteredDrawer';
+import { AssistantPane } from './index';
+
+const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
+const B = aSession({ goal: 'Retry the webhook in payments-api' });
+
+let store: StoryStore;
+let themeOf: () => string;
+let resetTheme: () => void;
+
+beforeAll(async () => {
+  store = await importStore();
+  const theme = await import('../../../../shared/lib/theme');
+  themeOf = () => theme.useThemeStore.getState().preference;
+  resetTheme = () => theme.switchTheme({ to: 'dark' });
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  await openStorySqlite();
+  resetTheme();
+  stubStoryInvoke({ open_privacy_settings: () => null, voice_engine_warm: () => undefined });
+  store.setState({
+    sessions: [A, B],
+    currentSessionId: A.id,
+    currentWorkspaceId: A.workspaceId,
+  });
+  await storySqlite().execute(
+    'INSERT OR IGNORE INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+    [A.workspaceId, 'Harborline', 'harborline', 1, 1],
+  );
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+type SeedParams = {
+  readonly id: string;
+  readonly said: string;
+  readonly items: ReadonlyArray<VoiceTurnItem>;
+  readonly status?: 'running' | 'done' | 'failed' | 'cancelled';
+  readonly place?: VoiceTurnPlace;
+  readonly workspaceId?: string | null;
+};
+
+const seedTurn = ({
+  id,
+  said,
+  items,
+  status = 'done',
+  place = { label: '', refs: [] },
+  workspaceId = null,
+}: SeedParams): void => {
+  const entry = turnEntryOf({
+    id,
+    said,
+    source: 'typed',
+    outcome: 'Answered',
+    status,
+    steps: [],
+    createdAt: new Date().toISOString(),
+    languages: ['en'],
+    items,
+    place,
+    workspaceId,
+  });
+  store.setState((state) => ({
+    voiceTurns: { ...state.voiceTurns, [id]: entry },
+    voiceTurnIds: [id, ...state.voiceTurnIds],
+  }));
+};
+
+const field = (): HTMLTextAreaElement => {
+  const found = screen.getByRole('textbox', { name: `Talk to ${ASSISTANT_NAME}` });
+  if (!(found instanceof HTMLTextAreaElement)) {
+    throw new Error('the composer is not a text area');
+  }
+  return found;
+};
+
+type RequiredParams<Value> = {
+  readonly value: Value | null;
+  readonly name: string;
+};
+
+const required = <Value,>({ value, name }: RequiredParams<Value>): Value => {
+  if (value === null) {
+    throw new Error(`${name} is not rendered`);
+  }
+  return value;
+};
+
+const typeAndSend = ({ text }: { readonly text: string }): void => {
+  fireEvent.change(field(), { target: { value: text } });
+  fireEvent.keyDown(field(), { key: 'Enter' });
+};
+
+const pinned = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>('[data-voice-card="pinned"]');
+
+describe('the Goodboy pane in the dock', () => {
+  it('teaches what works by area, and a click fills the composer and runs nothing', () => {
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const empty = screen.getByTestId('assistant-empty');
+    const counts = [...empty.querySelectorAll('p.justify-between span:last-child')].map((node) =>
+      Number(node.textContent),
+    );
+    expect(counts.length).toBeGreaterThan(0);
+    expect(counts.every((count) => count > 0)).toBe(true);
+
+    const phrase = within(empty).getAllByRole('button')[0];
+    if (phrase === undefined) {
+      throw new Error('no example phrase');
+    }
+    fireEvent.click(phrase);
+
+    expect(field().value).toBe((phrase.textContent ?? '').replace(/[“”]/g, ''));
+    expect(store.getState().voicePlan).toBeNull();
+    expect(store.getState().voiceTurnIds).toEqual([]);
+  });
+
+  it('shows a typed phrase as your turn, then its step and the end line', async () => {
+    render(<AssistantPane onClose={() => undefined} />);
+
+    typeAndSend({ text: 'switch to light theme' });
+
+    await waitFor(() => expect(themeOf()).toBe('light'));
+    const turn = await screen.findByTestId('ask-turn');
+    within(turn).getByText('switch to light theme');
+    within(turn).getByText('Typed');
+    await waitFor(() => expect(document.querySelector('[data-voice-step="done"]')).not.toBeNull());
+    expect(document.querySelector('[data-assistant-end]')).not.toBeNull();
+    expect(field().value).toBe('');
+  });
+
+  it('groups reads under one disclosure and says when a read was outside text', () => {
+    seedTurn({
+      id: 'turn-reads',
+      said: 'is the pull request of payments-api green',
+      items: [
+        {
+          kind: 'read',
+          tool: 'look.pullRequest',
+          label: 'Checks of #318',
+          concluded: 'Checks of #318: 6 passed, none running',
+          isUntrusted: false,
+        },
+        {
+          kind: 'read',
+          tool: 'look.log',
+          label: 'Lint log of #318',
+          concluded: 'Lint log of #318: clean',
+          isUntrusted: true,
+        },
+        { kind: 'answer', markdown: 'Yes, **all 6 checks passed**.', refs: [], asOf: null },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const toggle = screen.getByRole('button', { name: /Looked at 2 things/ });
+    expect(screen.queryByText(/6 passed, none running/)).toBeNull();
+    fireEvent.click(toggle);
+    screen.getByText('Checks of #318: 6 passed, none running');
+    screen.getByText(/Read outside text: Lint log of #318\. Every change now asks first\./);
+    screen.getByText('all 6 checks passed');
+  });
+
+  it('pins a confirm above the composer and Enter runs the step', async () => {
+    const kit = voiceTestKit({ store });
+    await store.getState().startPlan({
+      utterance: 'send it',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const block = required({ value: pinned(), name: 'the pinned block' });
+    within(block).getByText('Step 1 waits for your yes');
+    const composer = screen.getByTestId('assistant-composer');
+    expect(block.compareDocumentPosition(composer) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(kit.log).toEqual([]);
+
+    fireEvent.keyDown(window, { key: 'Enter', code: 'Enter' });
+
+    await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
+    await waitFor(() => expect(pinned()).toBeNull());
+  });
+
+  it('keeps a due watch behind the pinned confirm, says so, and runs it after the yes', async () => {
+    await storySqlite().execute(
+      `INSERT INTO voice_turns (id, workspace_id, origin, source, said, languages, place, status, outcome, is_tainted, steps, items, created_at, updated_at)
+       VALUES ('turn-earlier', ?, 'user', 'typed', 'earlier', '[]', '{"label":"","refs":[]}', 'done', 'done', 0, '[]', '[]', 1, 1)`,
+      [A.workspaceId],
+    );
+    const watch: VoiceWatchRecord = {
+      id: 'w-due',
+      turnId: 'turn-earlier',
+      workspaceId: A.workspaceId,
+      condition: {
+        kind: 'prMerged',
+        ref: { kind: 'pullRequest', id: 'payments-api#57', label: '#57' },
+        expectedSha: null,
+      },
+      thenStep: null,
+      state: 'waiting',
+      expiresAt: new Date(Date.now() - 1000).toISOString(),
+      createdAt: new Date(Date.now() - 60_000).toISOString(),
+    };
+    await saveVoiceWatch({ db: storySqlite(), record: watch });
+    store.setState({ voiceWatches: { 'w-due': watch }, hasVoiceWatchesLoaded: true });
+    const kit = voiceTestKit({ store });
+    await store.getState().startPlan({
+      utterance: 'send it',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    within(required({ value: pinned(), name: 'the pinned block' })).getByText('1 more waiting');
+    const held = await checkVoiceWatches({ get: store.getState })({
+      ports: kit.ports,
+      now: Date.now(),
+    });
+    expect(held).toEqual([]);
+    expect(store.getState().voiceWatches['w-due']?.state).toBe('waiting');
+
+    fireEvent.keyDown(window, { key: 'Enter', code: 'Enter' });
+    await waitFor(() => expect(kit.log).toEqual([`send:${B.id}`]));
+    await waitFor(() => expect(pinned()).toBeNull());
+
+    const lines = await checkVoiceWatches({ get: store.getState })({
+      ports: kit.ports,
+      now: Date.now(),
+    });
+    expect(lines.length).toBe(1);
+    expect(store.getState().voiceWatches['w-due']?.state).toBe('expired');
+  });
+
+  it('shows the Goodboy pane for an old Ask cell that has no session', async () => {
+    render(
+      renderRegisteredDrawer({
+        drawer: { kind: 'ask', sessionId: null, payload: null },
+        closeDrawer: () => undefined,
+        openDrawer: () => undefined,
+      }),
+    );
+
+    await waitFor(() => expect(field()).toBeTruthy());
+  });
+
+  it('does not confirm with Enter while you type in the composer', async () => {
+    const kit = voiceTestKit({ store });
+    await store.getState().startPlan({
+      utterance: 'send it',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+    act(() => field().focus());
+
+    fireEvent.keyDown(field(), { key: 'Enter' });
+
+    expect(kit.log).toEqual([]);
+    expect(store.getState().voicePlan?.status).toBe('needs');
+  });
+
+  it('cancels the pinned confirm with Esc and skips the rest', async () => {
+    const kit = voiceTestKit({ store });
+    await store.getState().startPlan({
+      utterance: 'send then mark',
+      ports: kit.ports,
+      steps: [
+        { commandId: 'test.send', args: { sessionId: B.id } },
+        { commandId: 'test.mark', args: { sessionId: B.id } },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    await waitFor(() => expect(store.getState().voicePlan?.status).toBe('cancelled'));
+    expect(kit.log).toEqual([]);
+    await waitFor(() => expect(pinned()).toBeNull());
+  });
+
+  it('picks an option with the number key, keeps the pick with a check, and runs it', async () => {
+    seedTurn({
+      id: 'turn-choice',
+      said: 'cambia tema',
+      items: [
+        {
+          kind: 'choice',
+          question: 'Which theme?',
+          options: ['switch to dark theme', 'switch to light theme'],
+          picked: null,
+        },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+    const block = required({ value: pinned(), name: 'the pinned block' });
+    within(block).getByRole('option', { name: /switch to light theme/ });
+
+    fireEvent.keyDown(window, { key: '2', code: 'Digit2' });
+
+    await waitFor(() => expect(themeOf()).toBe('light'));
+    await waitFor(() => {
+      const picked = store.getState().voiceTurns['turn-choice']?.items[0];
+      expect(picked?.kind === 'choice' ? picked.picked : null).toBe(1);
+    });
+    await waitFor(() => expect(pinned()).toBeNull());
+  });
+
+  it('asks an open question once, above the box, and keeps it in the thread once picked', () => {
+    const question = {
+      kind: 'choice',
+      question: 'Which theme?',
+      options: ['switch to dark theme', 'switch to light theme'],
+      picked: null,
+    } as const;
+    seedTurn({ id: 'turn-open', said: 'cambia tema', items: [question] });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    expect(screen.getAllByText('Which theme?')).toHaveLength(1);
+    within(required({ value: pinned(), name: 'the pinned block' })).getByText('Which theme?');
+
+    act(() => seedTurn({ id: 'turn-newer', said: 'altro', items: [{ kind: 'end', text: 'Ok' }] }));
+
+    expect(pinned()).toBeNull();
+    screen.getByText('Which theme?');
+  });
+
+  it('pins only the open question of the workspace on screen, and its number key too', () => {
+    const pickTurnChoice = vi.fn(async () => true);
+    const other = brandId<WorkspaceId>({ value: 'workspace-northwind' });
+    store.setState({ pickTurnChoice });
+    seedTurn({
+      id: 'turn-elsewhere',
+      said: 'apri la sessione dei retry',
+      workspaceId: other,
+      items: [
+        {
+          kind: 'choice',
+          question: 'Which session of Northwind?',
+          options: ['Fix retry backoff', 'Retry queue cleanup'],
+          picked: null,
+        },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    expect(pinned()).toBeNull();
+    fireEvent.keyDown(window, { key: '1', code: 'Digit1' });
+    expect(pickTurnChoice).not.toHaveBeenCalled();
+
+    act(() => store.setState({ currentSessionId: null, currentWorkspaceId: other }));
+
+    within(required({ value: pinned(), name: 'the pinned block' })).getByText(
+      'Which session of Northwind?',
+    );
+    fireEvent.keyDown(window, { key: '1', code: 'Digit1' });
+    expect(pickTurnChoice).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes a waiting confirm off the screen when you leave its workspace', async () => {
+    const kit = voiceTestKit({ store });
+    await store.getState().startPlan({
+      utterance: 'send it',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.send', args: { sessionId: A.id } }],
+      workspaceId: A.workspaceId,
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+    expect(pinned()).not.toBeNull();
+
+    act(() =>
+      store.setState({
+        currentSessionId: null,
+        currentWorkspaceId: brandId<WorkspaceId>({ value: 'workspace-northwind' }),
+      }),
+    );
+
+    expect(pinned()).toBeNull();
+    const verdict = await store
+      .getState()
+      .runControl({ control: { kind: 'confirm', index: null }, said: 'yes', ports: kit.ports });
+    expect(verdict).toBe('none');
+    expect(kit.log).toEqual([]);
+  });
+
+  it('hides Ask again on an expired step when an earlier step is done', async () => {
+    const kit = voiceTestKit({ store });
+    const planId = await store.getState().startPlan({
+      utterance: 'mark it, then send it',
+      ports: kit.ports,
+      steps: [
+        { commandId: 'test.mark', args: { sessionId: A.id } },
+        { commandId: 'test.send', args: { sessionId: A.id } },
+      ],
+      workspaceId: A.workspaceId,
+    });
+    await store.getState().cancelPlan({ planId, reason: CONFIRM_EXPIRED });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    expect(document.querySelector('[data-voice-step="done"]')).not.toBeNull();
+    expect(screen.queryByText('Ask again')).toBeNull();
+  });
+
+  it('marks a turn that stopped apart from one that worked', () => {
+    seedTurn({
+      id: 'turn-stopped',
+      said: 'mergia la 318',
+      status: 'cancelled',
+      items: [{ kind: 'end', text: 'Cancelled.' }],
+    });
+    seedTurn({ id: 'turn-ok', said: 'apri', items: [{ kind: 'end', text: 'Opened' }] });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const looks = [...document.querySelectorAll('[data-assistant-end]')].map((node) =>
+      node.getAttribute('data-assistant-end'),
+    );
+    expect(looks.sort()).toEqual(['done', 'stopped']);
+  });
+
+  it('tags a typed phrase once, whatever languages it holds', () => {
+    seedTurn({ id: 'turn-typed', said: 'apri', items: [{ kind: 'end', text: 'Opened' }] });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    expect(screen.getAllByText('Typed')).toHaveLength(1);
+  });
+
+  it('shows why a step failed, offers Retry, and runs it again', async () => {
+    const kit = voiceTestKit({ store });
+    kit.failNext({ times: 1 });
+    await store.getState().startPlan({
+      utterance: 'flake',
+      ports: kit.ports,
+      steps: [{ commandId: 'test.flaky', args: { sessionId: B.id } }],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const row = required({
+      value: document.querySelector<HTMLElement>('[data-voice-step="failed"]'),
+      name: 'the failed step',
+    });
+    within(row).getByText('The host said no.');
+
+    fireEvent.click(within(row).getByRole('button', { name: NAMES.retryVoiceStep }));
+
+    await waitFor(() => expect(document.querySelector('[data-voice-step="done"]')).not.toBeNull());
+    expect(document.querySelector('[data-voice-step="failed"]')).toBeNull();
+  });
+
+  it('offers Retry on a phrase no model answered, and says it again', async () => {
+    seedTurn({
+      id: 'turn-silent',
+      said: 'switch to light theme',
+      status: 'failed',
+      items: [{ kind: 'end', text: "Couldn't plan these words: no model answered in time." }],
+    });
+    store.setState({
+      voiceHeard: {
+        id: 'turn-silent',
+        captureId: null,
+        source: 'typed',
+        language: 'en',
+        said: 'switch to light theme',
+        pendingWords: 0,
+        verdict: 'failed',
+        error: "Couldn't plan these words: no model answered in time.",
+      },
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+    screen.getByText("Couldn't plan these words: no model answered in time.");
+
+    fireEvent.click(screen.getByRole('button', { name: NAMES.retryVoiceCommand }));
+
+    await waitFor(() => expect(themeOf()).toBe('light'));
+    expect(screen.queryByRole('button', { name: NAMES.retryVoiceCommand })).toBeNull();
+  });
+
+  it('undoes one step from its row and shows what came back', async () => {
+    render(<AssistantPane onClose={() => undefined} />);
+    typeAndSend({ text: 'switch to light theme' });
+    await waitFor(() => expect(themeOf()).toBe('light'));
+    const row = await waitFor(() =>
+      required({
+        value: document.querySelector<HTMLElement>('[data-voice-step="done"]'),
+        name: 'the done step',
+      }),
+    );
+
+    fireEvent.click(within(row).getByRole('button', { name: NAMES.undoVoiceCommand }));
+
+    await waitFor(() => expect(themeOf()).toBe('dark'));
+    await waitFor(() =>
+      expect(document.querySelector('[data-voice-step="undone"]')).not.toBeNull(),
+    );
+    const undone = required({
+      value: document.querySelector<HTMLElement>('[data-voice-step="undone"]'),
+      name: 'the undone step',
+    });
+    within(undone).getByText('Theme restored');
+  });
+
+  it('names its controls for a screen reader', () => {
+    render(<AssistantPane onClose={() => undefined} />);
+
+    screen.getByRole('heading', { name: ASSISTANT_NAME });
+    screen.getByRole('textbox', { name: `Talk to ${ASSISTANT_NAME}` });
+    screen.getByRole('button', { name: NAMES.holdToTalk });
+    screen.getByRole('button', { name: /^Model for Goodboy:/ });
+  });
+});
+
+describe('Goodboy follows you', () => {
+  it('keeps the composer text when the pane closes and opens again', () => {
+    const first = render(<AssistantPane onClose={() => undefined} />);
+    fireEvent.change(field(), { target: { value: 'what needs me' } });
+    first.unmount();
+
+    render(<AssistantPane onClose={() => undefined} />);
+
+    expect(field().value).toBe('what needs me');
+  });
+
+  it('names the place in the head from the screen you are on', async () => {
+    render(<AssistantPane onClose={() => undefined} />);
+
+    await screen.findByText(A.goal);
+  });
+
+  it('shows the place of a turn only when it differs from the turn before, and a click goes there', () => {
+    const board = {
+      label: 'Board · Harborline',
+      refs: [{ kind: 'place', id: 'board', label: 'Board · Harborline' }],
+    };
+    const session = { label: B.goal, refs: [{ kind: 'session', id: B.id, label: B.goal }] };
+    seedTurn({ id: 'turn-one', said: 'what needs me', items: [], place: board });
+    seedTurn({ id: 'turn-two', said: 'what is running', items: [], place: board });
+    seedTurn({ id: 'turn-three', said: 'is it green', items: [], place: session });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const places = [...document.querySelectorAll('[data-assistant-place]')];
+    expect(places.map((node) => node.textContent)).toEqual(['Board · Harborline', B.goal]);
+
+    const second = places[1];
+    if (second === undefined) {
+      throw new Error('the second place link is missing');
+    }
+    fireEvent.click(second);
+
+    expect(store.getState().currentSessionId).toBe(B.id);
+  });
+
+  it('lists the turns of this workspace and the old rows with no workspace', () => {
+    store.setState({ currentWorkspaceId: A.workspaceId });
+    seedTurn({ id: 'turn-here', said: 'say here', items: [], workspaceId: A.workspaceId });
+    seedTurn({ id: 'turn-old', said: 'say old', items: [], workspaceId: null });
+    seedTurn({ id: 'turn-other', said: 'say elsewhere', items: [], workspaceId: 'ws-northwind' });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    screen.getByText('say here');
+    screen.getByText('say old');
+    expect(screen.queryByText('say elsewhere')).toBeNull();
+  });
+
+  it('offers Ask about this session after a code question answered in a session', () => {
+    seedTurn({
+      id: 'turn-code',
+      said: 'why does the retry loop sleep twice',
+      items: [{ kind: 'answer', markdown: 'It sleeps in both layers.', refs: [], asOf: null }],
+      place: { label: B.goal, refs: [{ kind: 'session', id: B.id, label: B.goal }] },
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ask about this session' }));
+
+    expect(store.getState().drawer).toMatchObject({ kind: 'ask', sessionId: B.id });
+    expect(store.getState().askDrafts[`${B.id}:new`]).toBe('why does the retry loop sleep twice');
+  });
+
+  it('offers no handoff for an answer that came from reading the app', () => {
+    seedTurn({
+      id: 'turn-app',
+      said: 'what needs me',
+      items: [
+        {
+          kind: 'read',
+          tool: 'look.needsYou',
+          label: 'Needs you',
+          concluded: 'Two items',
+          isUntrusted: false,
+        },
+        { kind: 'answer', markdown: 'Two items.', refs: [], asOf: null },
+      ],
+      place: { label: B.goal, refs: [{ kind: 'session', id: B.id, label: B.goal }] },
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    expect(screen.queryByRole('button', { name: 'Ask about this session' })).toBeNull();
+  });
+
+  it('opens a handle that is not a session from the answer chips', () => {
+    seedTurn({
+      id: 'turn-chips',
+      said: 'what is on today',
+      items: [
+        {
+          kind: 'answer',
+          markdown: 'One meeting.',
+          refs: [{ kind: 'meeting', id: 'meeting-standup', label: 'Standup' }],
+          asOf: null,
+        },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Standup' }));
+
+    expect(store.getState().appStudio?.kind).toBe('calendar');
+  });
+
+  it('runs the chosen step of a choice without a new phrase', async () => {
+    seedTurn({
+      id: 'turn-step',
+      said: 'cambia tema',
+      items: [
+        {
+          kind: 'choice',
+          question: 'Which theme?',
+          options: ['Dark', 'Light'],
+          picked: null,
+          steps: [
+            { commandId: 'theme.set', args: { theme: 'dark' } },
+            { commandId: 'theme.set', args: { theme: 'light' } },
+          ],
+        },
+      ],
+    });
+    const submit = vi.fn(async () => 'planned' as const);
+    store.setState({ submitUtterance: submit });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    fireEvent.click(screen.getByRole('option', { name: /Light/ }));
+
+    await waitFor(() => expect(themeOf()).toBe('light'));
+    expect(submit).not.toHaveBeenCalled();
+  });
+});

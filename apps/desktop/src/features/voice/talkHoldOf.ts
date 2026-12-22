@@ -2,7 +2,7 @@ import { toCommandError, type CommandError } from '../../shared/lib/invokeComman
 import { voiceCaptureCancel } from './commands/voiceCaptureCancel';
 import { voiceCaptureStart } from './commands/voiceCaptureStart';
 import { voiceCaptureStop } from './commands/voiceCaptureStop';
-import type { VoiceLanguage } from './voiceTypes';
+import type { VoiceLanguage, VoiceLanguageHints } from './voiceTypes';
 
 export type FaultParams = {
   readonly error: CommandError;
@@ -12,6 +12,7 @@ type Params = {
   readonly windowLabel: string;
   readonly getLanguage: () => VoiceLanguage;
   readonly getVocabulary: () => ReadonlyArray<string>;
+  readonly getLanguageHints: () => VoiceLanguageHints;
   readonly onFault: (params: FaultParams) => void;
 };
 
@@ -43,6 +44,7 @@ export const talkHoldOf = ({
   windowLabel,
   getLanguage,
   getVocabulary,
+  getLanguageHints,
   onFault,
 }: Params): TalkHold => {
   let live: Hold | null = null;
@@ -67,6 +69,7 @@ export const talkHoldOf = ({
         windowLabel,
         language: getLanguage(),
         vocabulary: getVocabulary(),
+        ...getLanguageHints(),
       });
       hold.captureId = captureId;
       if (hold.isReleased || hold.isAborted) {

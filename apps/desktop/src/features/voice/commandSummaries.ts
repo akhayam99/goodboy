@@ -1,27 +1,30 @@
 export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'place.open': 'Open a named place in the app such as the calendar, tasks or home.',
   'nav.back':
-    'Go back to the previous page in navigation history; not the previous comment or session.',
+    'Go one page back in navigation history: go back, a step back. The previous session is session.prev.',
   'nav.forward': 'Go forward to the next page in navigation history after going back.',
-  'session.lens': 'Open a tab of a session such as review, context, changes or pull request.',
+  'session.lens':
+    'Show one named tab of a session: review, context, changes. To just open a session use session.open.',
   'settings.open': 'Open the settings page, optionally on a named section such as models.',
   'palette.open': 'Open Search or run to find or run anything.',
+  'assistant.open': 'Open the Goodboy chat pane beside the page; it stays open until closed.',
   'search.run': 'Search the app or the code for the spoken text.',
   'nav.up': 'Go up one level to the parent page of the current one.',
   'workspace.open': 'Switch to another workspace by name.',
   'session.nextNeedsYou':
     'Jump to the next session that waits on the user, when the words say waiting or needs me.',
   'session.next': 'Go to the next session in the list, whatever its state.',
-  'session.prev': 'Go to the previous session in the list: the previous one.',
+  'session.prev':
+    'Go to the previous session in the list: the previous one, back to the previous one.',
   'session.create':
     'Create an empty session on a project with an optional goal, without starting any agent.',
   'session.start':
     'Create a session on a project and launch the Lead on the goal, which spends money.',
   'session.open':
-    'Open a session by its name on its default tab; never an issue key such as NW-42.',
+    'Open a session by its name: open the webhook session. Never an issue key such as NW-42.',
   'session.rename': 'Change the title of a session.',
   'session.archive':
-    "Archive a session that isn't archived yet, asking first when agents are running.",
+    'Archive a session, also right after merging it in the same sentence. Asks first when agents run.',
   'session.setLimit': 'Set the spending limit of a session in dollars.',
   'session.clearLimit': 'Remove the spending limit of a session.',
   'session.ask': 'Ask a question about a session and get an answer from Ask, sent to a model.',
@@ -36,13 +39,16 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'session.stopAll':
     'Stop every running agent in a session; offered only while something is running.',
   'session.openBeside': 'Open a session next to the current one in a split view.',
-  'session.diff': 'Open the changes tab of a session to see its diff.',
+  'session.diff':
+    'Open the diff of a session: show me the changes. For the diff of this branch use mount.openDiff.',
   'session.refresh': 'Reload a session from disk and git to resync its state.',
-  'session.pinnedUp': 'Move a pinned session one place up among the pins.',
-  'session.pinnedDown': 'Move a pinned session one place down among the pins.',
+  'session.pinnedUp':
+    'Move the pinned session on screen one place up: move the pinned one up is {"spoken":"this"}.',
+  'session.pinnedDown':
+    'Move the pinned session on screen one place down: move the pinned one down is "this".',
   'session.maximize':
     'Make a session pane fill the whole stage; offered when it is on stage and not maximized.',
-  'session.closePane': 'Close the pane of a session on the stage without archiving it.',
+  'session.closePane': 'Close this pane of the split stage, without archiving its session.',
   'session.moveLeft': 'Move a session pane to the left on the stage.',
   'session.moveRight': 'Move a session pane to the right on the stage.',
   'session.moveAbove': 'Move a session pane to the top row on the stage.',
@@ -50,8 +56,9 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'session.cleanUpMerged':
     'Remove the folders and local branches of merged branches in a session, after confirmation.',
   'session.rebaseAll':
-    'Rebase every branch of a session that is behind its base; offered when several are behind.',
-  'session.abortRebaseAll': 'Stop the rebase of all branches while it is running.',
+    'Rebase all branches of one session, on screen or named. With neither, use the ask tool: which session.',
+  'session.abortRebaseAll':
+    'Stop the rebase of all branches of a session: only when the words say all.',
   'session.editor':
     'Open the whole session folder in the code editor; for one worktree use worktree.editor.',
   'session.terminalApp':
@@ -59,15 +66,18 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'session.openWorktreeTerminal':
     'Open a built-in terminal tab inside a worktree folder of a session.',
   'session.linkIssue': 'Open the context tab of a session to link an issue or task to it.',
-  'lead.send': 'Send a message to the Lead of a session, after confirmation.',
+  'lead.send':
+    'Message the Lead of a session, after a yes. A commit is asked this way: the app never commits.',
   'lead.answer': 'Answer a question the Lead asked in a session.',
-  'lead.allow': 'Allow the permission request the Lead is waiting on, after confirmation.',
+  'lead.allow':
+    'Give the ok to what the Lead asks to run, after confirmation. Leave request out unless several wait.',
   'lead.deny':
     'Deny the pending permission request of the Lead, with an optional reason for the agent.',
   'lead.stop': 'Stop the Lead of a session; it can be resumed afterwards.',
   'lead.continue': 'Tell the Lead of a session to carry on, go ahead or resume after it stopped.',
   'lead.raiseBudget': 'Raise the spending limit of the Lead run to a higher dollar amount.',
-  'plan.approve': 'Approve the plan the Lead is waiting on so it starts running.',
+  'plan.approve':
+    'Approve the plan of the Lead, when the words say plan. The ok to run something is lead.allow.',
   'plan.requestChanges':
     'Send the Lead a request to change its pending plan instead of approving it.',
   'agent.moveToAuto':
@@ -88,10 +98,17 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'agent.detachFromAuto':
     'Take an agent back from the Lead so the user drives it; offered only when the Lead adopted it.',
   'agent.markAutoFinished':
-    "Mark a Lead run as finished by hand; offered only while it isn't finished yet.",
-  'terminal.open': 'Open the built-in terminal of a session.',
+    'Mark a Lead as finished by hand: the lead has finished. The agent is {"spoken":"the lead"}.',
+  'terminal.open':
+    'Open the built-in terminal: "open the terminal and run the tests" is this call, then script.run.',
   'terminal.newTab': 'Open a new tab in the built-in terminal of a session.',
   'script.run': 'Run a saved project script such as tests or build in the terminal of a session.',
+  'terminal.run':
+    'Run a spoken shell command in a new terminal tab; asks first. Saved script names use script.run.',
+  'diff.openFile': 'Open the diff of one changed file of a session by its spoken name.',
+  'diff.nextFile': 'Open the next changed file after the file diff on screen.',
+  'diff.prevFile': 'Open the previous changed file before the file diff on screen.',
+  'help.ask': 'Answer with what the user can say on the page in front, from the command map.',
   'script.stop': 'Stop a running project script in the terminal of a session.',
   'terminal.showTab': 'Switch to a named terminal tab.',
   'terminal.closeTab': 'Close a terminal tab.',
@@ -104,13 +121,13 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'dock.maximize': 'Make a dock panel fill the whole window area.',
   'zoom.in': 'Increase the interface zoom by one step.',
   'zoom.out': 'Decrease the interface zoom by one step.',
-  'zoom.reset': 'Reset the interface zoom to actual size.',
-  'zoom.set': 'Set the interface zoom to an exact percentage.',
+  'zoom.reset': 'Reset the interface zoom to its default, when no percentage is said.',
+  'zoom.set': 'Set the interface zoom to a percentage said aloud, 100 included.',
   'help.toggle': 'Open or close the help panel.',
   'innerColumn.toggle': 'Show or hide the inner column of the current page.',
   'menu.resetPanels': 'Reset the panel layout of the window to its default.',
   'pullRequest.create':
-    'Open the form to prepare a pull request; offered only when the branch has none.',
+    'Open a new, empty pull request form to fill by hand: open a new pull request.',
   'pullRequest.merge': 'Merge an open pull request now with a chosen method, after confirmation.',
   'pullRequest.mergeWhenGreen':
     'Turn on auto-merge so an open pull request merges once its checks pass.',
@@ -127,11 +144,12 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Open the editor for the title and description of a live pull request.',
   'pullRequest.requestReview': 'Ask a reviewer to review a live pull request: request a review.',
   'pullRequest.remindWhenGreen':
-    'Notify when checks pass; offered only while the pull request checks are pending.',
+    'Remind when a pull request or its CI is green: remind me when CI is green.',
   'review.push': 'Push the accepted review replies to the pull request comments on the host.',
   'review.postNotes': 'Move the diff notes of a session into a pull request review.',
   'writeReview.submit': 'Submit the review the user is writing on a pull request.',
-  'writeReview.discard': 'Throw away the review draft and its summary after confirmation.',
+  'writeReview.discard':
+    'Delete the review you are writing: delete my review, bin it. After a yes.',
   'review.next': 'Open the next review comment in a session: next comment.',
   'review.previous': 'Open the previous review comment in a session: previous comment.',
   'reviewComment.openInDiff':
@@ -147,12 +165,12 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'reviewComment.fixAnyway':
     'Fix a comment anyway: drop the fix found elsewhere, or switch a reply-only comment to an agent fix.',
   'reviewComment.resolve':
-    'Resolve a comment on the host: reply and resolve, close with the saved reply, or resolve one you answered.',
+    'Resolve a comment: reply and resolve, close by replying, or resolve only after you replied.',
   'reviewComment.openCommit': 'Open the commit found elsewhere that seems to fix the comment.',
   'reviewComment.answer':
-    'Answer a comment where the agent needs your answer first; offered in the needs state.',
+    'Answer the question asked in a comment: reply to the question in the comment.',
   'reviewComment.accept':
-    'Accept the drafted reply and change of a comment; offered when a draft is ready.',
+    'Accept or approve the suggested reply of the review comment open on screen.',
   'reviewComment.keepDraft':
     'Keep the old draft after the comment changed; offered when the draft is outdated.',
   'reviewComment.edit': 'Edit the draft of a comment, or redraft it when outdated or failed.',
@@ -164,11 +182,13 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Drop the proposed code change so the comment gets a reply only; offered when it had a fix.',
   'reviewComment.postReplyNow':
     'Publish a reply-only comment to the host now, or retry a failed post.',
-  'reviewComment.reply': 'Write your own reply to a comment that is still undecided.',
+  'reviewComment.reply':
+    'Write your own reply to a comment. For a question asked in it use reviewComment.answer.',
   'reviewComment.skip': 'Skip a comment for now and move on; can be undone.',
   'reviewComment.undo': 'Undo an accepted, replied or skipped decision and bring the comment back.',
   'reviewComment.stop': 'Stop the agent that is drafting a fix for a comment.',
-  'reviewComment.resolveNoReply': 'Resolve or close a comment without posting any reply.',
+  'reviewComment.resolveNoReply':
+    'Close a comment with no reply at all: resolve it without replying.',
   'reviewComment.openRun': 'Open the Lead run that handles a comment, not its transcript.',
   'reviewComment.startRun': 'Open the form to start a Lead run for a comment that has no fix yet.',
   'reviewComment.retryFix':
@@ -190,13 +210,14 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'diff.continueRebase':
     'Open the terminal on the branch to finish a rebase that stopped on conflicts.',
   'diff.push':
-    'Push the branch commits to the remote, after confirmation; offered when commits are unpushed.',
+    'Push, whatever is named: push it, push the branch, push the changes of a session. After a yes.',
   'diff.changeBase':
-    'Change the base branch the changes are compared against; not with a pull request.',
+    'Open the picker of another base branch: rebase on another base, switch base. Never ask which.',
   'diff.restoreBackup': 'Show previous versions of the branch saved before history rewrites.',
   'diff.removeWorktree':
     'Remove the worktree folder of a branch whose pull request is merged, after confirmation.',
-  'diff.archiveSession': 'Archive the session once its pull request is merged.',
+  'diff.archiveSession':
+    'Archive a session whose pull request was merged before now: it is merged, archive it.',
   'worktree.reveal': 'Show the worktree folder in the file manager.',
   'worktree.editor':
     'Open one worktree from storage in the code editor; for a session folder use session.editor.',
@@ -206,15 +227,18 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'worktree.stopKeeping': 'Let an unused, kept worktree be cleaned up again.',
   'worktree.remove':
     'Delete the worktree folder from disk after confirmation; offered when removal is possible.',
-  'worktree.learn': 'Explain what a worktree is and how worktrees work.',
+  'worktree.learn':
+    'Open the page about worktrees: how do worktrees work. Run it, never explain it yourself.',
   'branch.openSession': 'Open the session that owns a project branch.',
   'branch.delete': 'Delete a project branch after confirmation.',
-  'reportAction.addTodo': 'Turn an action item from a meeting report into a todo.',
+  'reportAction.addTodo':
+    'Put an action of the open meeting report on my todos: the words say action or action item.',
   'reportAction.startSession': 'Start a new session from an action item of a meeting report.',
   'ask.myTasks': 'Answer: which open tasks are assigned to the user.',
   'ask.needsMe': 'Answer: what is waiting on the user right now.',
-  'ask.status': 'Answer: what is the status of a named thing such as an issue, branch or session.',
-  'ask.prChecks': 'Answer: whether the checks of the pull request are passing.',
+  'ask.status':
+    'How far a named session, project, issue or branch is. No look first. gloss is the name put into English.',
+  'ask.prChecks': 'Answer: the open pull requests and whether their checks are passing.',
   'ask.running': 'Answer: which agents and runs are running now.',
   'ask.today': 'Answer: what is on the schedule today.',
   'ask.budget': 'Answer: how much was spent and how much budget is left.',
@@ -226,12 +250,13 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'doneLane.archiveAll': 'Archive every session in the Done lane of the board after confirmation.',
   'doneLane.archiveOlder':
     'Archive only sessions in the Done lane older than seven days, after confirmation.',
-  'record.star': 'Star or unstar the issue that is open on screen.',
-  'record.refresh': 'Reload the issue that is open on screen from its tool.',
+  'record.star': 'Star or unstar an issue, by key or the one on screen, without opening it.',
+  'record.refresh':
+    'Reload an issue from its tool, by key or the one on screen: pull the latest for this task.',
   'record.adapted':
     'Run a named action such as close or assign on the issue that is open on screen.',
   'record.open':
-    'Open any issue of the connected tracker by key or title; not a task linked on screen.',
+    'Open an issue of the connected tracker by key or title, from anywhere: show me NW-42.',
   'record.openSession': 'Open the session that works on a tracker issue named by key.',
   'record.openInProvider':
     'Open any tracker issue on its own website; not a task linked on screen.',
@@ -239,7 +264,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'planPart.agent': 'Open the agent that is working on one part of a plan.',
   'session.startRun': 'Start a new run in a session with a goal, optionally with a named workflow.',
   'session.effort': 'Set how hard the agents of a session think: higher or lower effort.',
-  'sessions.markRead': 'Mark every session in the list as read at once.',
+  'sessions.markRead': 'Mark every session as read at once: mark everything as read.',
   'suggestion.run':
     'Run the next step the app suggests for a session, such as fixing failing checks.',
   'suggestion.notNow': 'Put the suggested next step of a session aside for now.',
@@ -249,7 +274,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'record.launch': 'Start a new session to work on an issue or task by key or title.',
   'chat.send': 'Send a message in a chat, a new one unless a chat is named.',
   'browser.open':
-    'Open a web address such as localhost:3000/settings or a docs URL in the in-app browser.',
+    'Open a web address such as localhost:3000/settings in the in-app browser, not a bare port.',
   'project.detach': 'Remove a project from a session without deleting the project.',
   'chat.new': 'Start a new chat.',
   'chat.rename': 'Change the title of a chat.',
@@ -259,24 +284,26 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'chat.markUnread': 'Mark a chat as unread.',
   'chat.archive': 'Archive a chat: hide it from the list, it can come back.',
   'chat.delete': 'Delete a chat for good, trash it or throw it away, after confirmation.',
-  'port.stop': 'Stop the process listening on a port gracefully, after confirmation.',
-  'port.forceStop': 'Kill the process on a port by force when it ignores a normal stop.',
+  'port.stop':
+    'Stop what listens on a port, gently: close it, shut it down. For kill use port.forceStop.',
+  'port.forceStop': 'Kill the process on a port by force: kill 3000, force stop, it is stuck.',
   'port.stopAll': 'Stop every process started by a session, after confirmation.',
   'port.editDescription': 'Change the label text of a pinned port.',
   'port.showCommand': 'Answer: show the command line of the process holding a port.',
   'port.openInBrowser':
-    'Open a listening port named by its number, such as port 3000, in the browser.',
+    'Open, load or show a listening port named by its number, such as port 3000, in a browser tab.',
   'port.reveal': 'Show the folder of a port process in the file manager.',
   'port.goToSession': 'Open the session that owns a port.',
   'port.pin': 'Pin a port so it stays on top of the list.',
   'port.unpin': 'Unpin a pinned port.',
   'port.hide': 'Hide a port from the list.',
   'mount.push':
-    'Push a mounted branch to the remote after confirmation; offered when commits are unpushed.',
-  'mount.createPullRequest':
-    'Create a pull request for a mounted branch that has none and is ahead.',
-  'mount.rebase': 'Rebase a mounted branch on its base branch; offered when behind and clean.',
-  'mount.abortRebase': 'Abort the rebase in progress on a mounted branch, after confirmation.',
+    'Send one branch up to origin, when the words are ship or send. For push use diff.push.',
+  'mount.createPullRequest': 'Make, create or raise the pull request of this branch, after a yes.',
+  'mount.rebase':
+    'Rebase one branch on its base, also when a session is named: rebase the webhook session on main.',
+  'mount.abortRebase':
+    'Stop the rebase running on this branch: stop, cancel or back out the rebase. After a yes.',
   'mount.resolveRebaseWithAuto':
     'Send the conflicts of a stopped rebase to the Lead, or start one when there is none.',
   'mount.close': 'Close a mounted branch and remove its worktree, after confirmation.',
@@ -287,9 +314,11 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'mount.forget': 'Unmount a closed branch from the session, after confirmation.',
   'mount.removeGone': 'Unmount a branch that was deleted on the remote, after confirmation.',
   'mount.reopen': 'Reopen a branch that was closed.',
-  'mount.restoreBranch': 'Bring back a closed branch that was deleted locally.',
-  'mount.openPullRequest': 'Open the pull request of a mounted branch.',
-  'mount.openDiff': 'Open the changes of a mounted branch; offered when it has commits or edits.',
+  'mount.restoreBranch':
+    'Bring back a closed or deleted branch: recreate this branch. Needs no look.',
+  'mount.openPullRequest':
+    'Go to the pull request of a branch that has one: the PR for this branch.',
+  'mount.openDiff': 'Open the diff of a branch: the diff for this branch.',
   'mount.openReview': 'Open the review comments of a mounted branch; offered when some need work.',
   'mount.openTerminal': 'Open a built-in terminal in a mounted branch folder.',
   'mount.openInEditor':
@@ -305,20 +334,23 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Open a saved document such as a report, plan, runbook or wireframe by its name.',
   'artifact.openAgent': 'Open the agent that wrote a document or plan.',
   'artifact.edit': 'Open a plan or report for editing.',
-  'artifact.regenerate': 'Write a report again with the same setup; only for reports.',
+  'artifact.regenerate': 'Regenerate a finished document from the same setup.',
   'artifact.runPlan': 'Start running an active saved plan, which spends money.',
   'artifact.runAgain': 'Run a plan again after it was used or replaced, which spends money.',
   'artifact.newVariant': 'Generate another variant of a wireframe, which spends money.',
   'artifact.restore': 'Bring a deleted document back from Recently deleted.',
-  'artifact.delete': 'Move a document to Recently deleted, where it can be restored.',
-  'artifact.deletePermanently': 'Erase a deleted document for good after confirmation.',
+  'artifact.delete': 'Move a document to Recently deleted, where it can be restored. Not for good.',
+  'artifact.deletePermanently':
+    'Erase a document for good, permanently, in one call, with no artifact.delete before it.',
   'artifact.saveSource': 'Save a copy of the document source to a chosen location.',
   'artifact.openInBrowser': 'Open the saved document file in the web browser.',
-  'artifact.showInFinder': 'Show the file of a document in the file manager.',
+  'artifact.showInFinder':
+    'Show a document, plan or report in Finder. For a file use exploreFile.reveal.',
   'artifact.stop': 'Stop a document that an agent is still writing in a session.',
-  'artifact.retry': 'Retry a document the agent finished without producing it.',
+  'artifact.retry': 'Try again to write a document that never came out: try generating it again.',
   'exploreFile.openInEditor': 'Open the selected file in the code editor.',
-  'exploreFile.reveal': 'Show the selected file in its folder in the file manager.',
+  'exploreFile.reveal':
+    'Show this file in Finder or its folder. For a document use artifact.showInFinder.',
   'exploreFile.openInTerminalApp':
     'Open the selected folder in the external terminal app; only for folders.',
   'contextSlot.edit': 'Rewrite a context section of a session such as the goal or summary.',
@@ -342,21 +374,36 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'menu.reloadApp': 'Reload the whole app window after confirmation.',
   'browser.nextTab': 'Switch to the next tab in the browser panel.',
   'browser.prevTab': 'Switch to the previous tab in the browser panel.',
-  'browser.closeTab': 'Close the current browser panel tab.',
+  'browser.closeTab': 'Close the browser tab on screen, pinned or not, without showing it first.',
   'browser.reopenTab': 'Reopen the browser tab closed last.',
   'browser.pin': 'Pin or unpin the current browser tab.',
+  'browser.reload': 'Reload the page in the browser panel of the session.',
+  'browser.back': 'Go back one page in the browser panel; not app navigation.',
+  'browser.forward': 'Go forward one page in the browser panel; not app navigation.',
+  'watch.create':
+    'Tell when checks pass or fail, or a pull request, session or agent changes. Then: open it or ask to merge.',
+  'watch.stop': 'Stop watching one thing, or everything that is being watched.',
+  'board.filter': 'Show only the cards of a named project on the board.',
+  'board.clearFilter': 'Remove the board filter and show every card again.',
+  'reminder.create':
+    'Create a reminder at a spoken time, such as remind me at three to call Robin.',
+  'setting.set':
+    'Change a setting that has fixed choices or an on and off switch, such as the theme or a default model.',
   'browser.allTabs': 'List every browser tab of this workspace, grouped by session.',
-  'browser.showTab': 'Find a browser tab by the words of its title or address and show it.',
+  'browser.showTab':
+    'Find a browser tab by the words of its title or address and show it, only when asked to show.',
   'browser.lend':
     'Lend the current browser tab to the Lead so its Scouts can read the page, after confirmation.',
   'browser.takeBack': 'Take the lent browser tab back from the Lead.',
   'browserTab.sendToAgent':
     'Add the current browser page to the agent message, after confirmation.',
   'calendar.today': 'Jump the calendar to today.',
-  'calendar.next': 'Move the calendar forward by one period.',
-  'calendar.previous': 'Move the calendar back by one period.',
-  'calendar.view': 'Switch the calendar between day, week and other spans.',
-  'capture.add': 'Jot down a new reminder or note into the calendar.',
+  'calendar.next':
+    'Move the calendar forward by one period from any page: next week, the week after.',
+  'calendar.previous':
+    'Move the calendar back by one period from any page: back one week, the week before.',
+  'calendar.view': 'Switch the calendar to the day or the week. It has no month view.',
+  'capture.add': 'Jot down a new note or reminder without an hour. Not for an action of a meeting.',
   'reminder.open': 'Open a reminder.',
   'reminder.snoozeHour': 'Snooze a reminder for one hour.',
   'reminder.snoozeTomorrow': 'Snooze a reminder until tomorrow.',
@@ -368,10 +415,10 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'notification.markUnread': 'Mark a read notification as unread.',
   'notification.report': 'Open the bug report form filled with the error of a notification.',
   'notification.delete': 'Delete one notification after confirmation.',
-  'notifications.markAllRead': 'Mark every notification as read.',
+  'notifications.markAllRead':
+    'Mark every notification as read: all notifications read, everything read.',
   'notifications.deleteAll': 'Delete every notification after confirmation.',
-  'task.open':
-    'Open a tracker task linked to the session on screen; its key is listed on screen as a linked task.',
+  'task.open': 'Open a task linked to this session, by its key: open task HAR-42.',
   'task.openInTracker':
     'Open a task linked to the session on its tracker website; its key is listed on screen as a linked task.',
   'task.moveTo': 'Move a linked task named by key to another branch: put NW-42 on branch X.',
@@ -382,7 +429,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'terminalTab.sendLastOutput': 'Send the last terminal output to the agent, after confirmation.',
   'terminalTab.splitDown': 'Split the focused shell into a new panel under it.',
   'terminalTab.splitRight': 'Split the focused shell into a new panel on the right.',
-  'app.close': 'Close the front panel or level, like pressing escape.',
+  'app.close': 'Close whatever is in front, like the escape key: close the top one. Needs no look.',
   'app.undo': 'Undo the last change in the app; offered only when something can be undone.',
   'ask.reset': 'Clear the Ask conversation of a session and start a new one.',
 };

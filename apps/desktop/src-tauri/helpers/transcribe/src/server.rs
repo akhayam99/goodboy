@@ -177,12 +177,16 @@ fn answer(request: Request, samples: Vec<f32>, backend: &mut impl Backend) -> Re
             id,
             language,
             vocabulary,
+            offered,
+            settled,
             is_partial,
             ..
         } => {
             let job = CommandJob {
                 language,
                 vocabulary,
+                offered,
+                settled,
                 is_partial,
                 samples,
             };
@@ -191,11 +195,13 @@ fn answer(request: Request, samples: Vec<f32>, backend: &mut impl Backend) -> Re
                     text,
                     language,
                     probability,
+                    settled,
                 }) => Response::CommandText {
                     id,
                     text,
                     language,
                     language_probability: probability,
+                    settled,
                 },
                 Err(failure) => failed(id, failure),
             }
@@ -672,6 +678,8 @@ mod tests {
             language: language.to_string(),
             sample_count: samples.len() as u32,
             vocabulary: vec!["ledger-core".to_string()],
+            offered: Vec::new(),
+            settled: None,
             is_partial: false,
         }
     }
@@ -721,7 +729,8 @@ mod tests {
                     id,
                     text: "hello from Northwind".to_string(),
                     language: Some("it".to_string()),
-                    language_probability: 1.0
+                    language_probability: 1.0,
+                    settled: None,
                 }
             );
         }
@@ -749,7 +758,8 @@ mod tests {
                 id: 2,
                 text: String::new(),
                 language: None,
-                language_probability: 0.0
+                language_probability: 0.0,
+                settled: None,
             }
         );
     }

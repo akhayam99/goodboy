@@ -24,6 +24,19 @@ export const LineAction = ({ action, ports }: Props) => {
       </Button>
     );
   }
+  if (action.kind === 'askAgain') {
+    return (
+      <Button
+        variant="quiet"
+        size="sm"
+        onClick={() =>
+          void useAppStore.getState().retryHistoryEntry({ entryId: action.entryId, ports })
+        }
+      >
+        Ask again
+      </Button>
+    );
+  }
   if (action.kind === 'retryEntry') {
     return (
       <Button

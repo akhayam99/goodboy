@@ -119,6 +119,7 @@ pub(crate) fn run_summarize(
         .as_ref()
         .map(crate::custom_provider::env_for)
         .unwrap_or_default();
+    let env = crate::tools_off::tools_off_env(&args.binary, env)?;
     let output = run_side_job(RunSideJobParams {
         registry,
         kind: SpawnKind::Summary,
@@ -160,6 +161,9 @@ fn side_job_of(args: &SummarizeArgs) -> SideJob<'_> {
 fn build_cli_args(args: &SummarizeArgs) -> Result<Vec<String>, SummarizeError> {
     side_job_args(&side_job_of(args)).map_err(SummarizeError::from)
 }
+
+#[cfg(test)]
+mod eval_one_shot;
 
 #[cfg(test)]
 mod tests {

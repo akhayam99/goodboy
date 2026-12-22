@@ -1,10 +1,9 @@
-import type { CalendarDay } from '../../../store/slices/calendar/state';
 import type { AppStore } from '../../../store/store';
 import { countNoun } from '../../../shared/utils/countNoun';
 import { formatClock } from '../../../shared/utils/time/formatClock';
-import type { CalendarRange } from '@goodboy/types';
-import type { Answer, AnswerRefresh, AnswerTarget } from '../answer';
+import type { Answer, AnswerTarget } from '../answer';
 import { answerOf } from './answerOf';
+import { isTodayKnownOf } from './isTodayKnownOf';
 
 type Params = {
   readonly state: AppStore;
@@ -22,28 +21,6 @@ type Day = {
   readonly to: number;
 };
 
-type RefreshParams = {
-  readonly state: AppStore;
-  readonly shown: CalendarDay | null;
-  readonly day: Day;
-  readonly isTodayKnown: boolean;
-};
-
-const coveringOf = ({ shown, day }: Pick<RefreshParams, 'shown' | 'day'>): CalendarRange =>
-  shown === null
-    ? { from: day.from, to: day.to }
-    : { from: Math.min(shown.range.from, day.from), to: Math.max(shown.range.to, day.to) };
-
-const refreshOf = ({ state, shown, day, isTodayKnown }: RefreshParams): AnswerRefresh | null =>
-  state.calendarSources.length === 0
-    ? null
-    : {
-        workspaceId: null,
-        sessionIds: [],
-        calendar: coveringOf({ shown, day }),
-        ...(isTodayKnown ? {} : { isOfferedNow: true }),
-      };
-
 const todayRangeOf = ({ now }: DayParams): Day => {
   const date = new Date(now);
   const from = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
@@ -54,12 +31,13 @@ const todayRangeOf = ({ now }: DayParams): Day => {
 export const todayAnswerOf = ({ state, now }: Params): Answer => {
   const day = todayRangeOf({ now });
   const shown = state.calendarDay;
-  const isTodayKnown = shown !== null && shown.range.from <= day.from && shown.range.to >= day.to;
-  const events = isTodayKnown
-    ? shown.events
-        .filter((event) => event.start < day.to && event.end > day.from)
-        .sort((a, b) => a.start - b.start)
-    : [];
+  const isTodayKnown = isTodayKnownOf({ state, now });
+  const events =
+    isTodayKnown && shown !== null
+      ? shown.events
+          .filter((event) => event.start < day.to && event.end > day.from)
+          .sort((a, b) => a.start - b.start)
+      : [];
   const due = state.captureEntries.filter(
     (entry) => entry.doneAt === null && entry.dueAt !== null && entry.dueAt < day.to,
   );
@@ -75,7 +53,6 @@ export const todayAnswerOf = ({ state, now }: Params): Answer => {
       { label: 'Due today', value: due.length === 0 ? 'Nothing' : String(due.length) },
       ...(isTodayKnown ? [] : [{ label: 'Calendar', value: 'Not read yet' }]),
     ],
-    refresh: refreshOf({ state, shown, day, isTodayKnown }),
     target: CALENDAR,
     items: [
       ...events.map((event, index) => ({

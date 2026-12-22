@@ -1,6 +1,9 @@
 import { formatError } from '@goodboy/ui';
 import type { VoicePorts } from '../commands/voicePorts';
 import type { AppStore } from '../../store/store';
+import { hearDictation } from './hearDictation';
+import { snapNamesOf } from './snapNamesOf';
+import { snapTargetsOf } from './snapTargetsOf';
 import type { VoiceTranscript } from './voiceTypes';
 
 type Params = {
@@ -15,12 +18,25 @@ const portsOrNull = ({ loadPorts }: Pick<Params, 'loadPorts'>): Promise<VoicePor
     return null;
   });
 
+const isHeardFinal = ({ transcript }: Pick<Params, 'transcript'>): boolean =>
+  transcript.isFinal && (transcript.error ?? '') === '' && transcript.committed.trim() !== '';
+
 export const hearTranscript = async ({
   transcript,
   getState,
   loadPorts,
 }: Params): Promise<void> => {
   const state = getState();
+  if (isHeardFinal({ transcript })) {
+    void state.noteVoiceLanguage({
+      language: transcript.language,
+      settled: transcript.settled ?? null,
+    });
+  }
+  if (state.voiceDictation !== null) {
+    hearDictation({ transcript, getState });
+    return;
+  }
   const heard = state.voiceHeard;
   if (heard === null || heard.verdict !== 'listening') {
     return;
@@ -31,7 +47,8 @@ export const hearTranscript = async ({
   if (!transcript.isFinal) {
     state.voiceHearPartial({
       captureId: transcript.captureId,
-      text: transcript.text,
+      committed: transcript.committed,
+      pendingWords: transcript.pendingWords,
       language: transcript.language,
     });
     return;
@@ -40,18 +57,19 @@ export const hearTranscript = async ({
     state.voiceHearFailed({ error: transcript.error });
     return;
   }
-  if (transcript.text.trim() === '') {
+  if (transcript.committed.trim() === '') {
     state.voiceHearFailed({ error: null });
     return;
   }
   const language = transcript.language === '' ? null : transcript.language;
+  const text = snapNamesOf({ text: transcript.committed, names: snapTargetsOf({ state }) });
   const ports = await portsOrNull({ loadPorts });
   if (getState().voiceHeard?.id !== heard.id) {
     return;
   }
   if (ports === null) {
-    getState().voiceMarkUnloaded({ heardId: heard.id, said: transcript.text.trim(), language });
+    getState().voiceMarkUnloaded({ heardId: heard.id, said: text.trim(), language });
     return;
   }
-  await getState().submitUtterance({ text: transcript.text, language, source: 'voice', ports });
+  await getState().submitUtterance({ text, language, source: 'voice', ports });
 };

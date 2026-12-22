@@ -370,6 +370,24 @@ fn the_first_window_starts_and_loads_the_helper_and_the_next_ones_reuse_it() {
 }
 
 #[test]
+fn a_warm_start_loads_the_helper_once_so_the_first_window_pays_nothing() {
+    let rig = rig(vec![script(vec![Ok(heard("ciao"))])]);
+    rig.engine.warm();
+    rig.engine.warm();
+    assert_eq!(rig.seen.launches.load(Ordering::SeqCst), 1);
+    assert_eq!(rig.seen.loaded.lock().expect("lock").len(), 1);
+    assert_eq!(texts(rig.engine.transcribe(&window())), ["ciao"]);
+    assert_eq!(rig.seen.launches.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn a_warm_start_does_nothing_while_the_engine_is_not_ready() {
+    let rig = rig_with(false, vec![script(vec![])]);
+    rig.engine.warm();
+    assert_eq!(rig.seen.launches.load(Ordering::SeqCst), 0);
+}
+
+#[test]
 fn a_helper_killed_mid_utterance_restarts_and_replays_the_same_window() {
     let rig = rig(vec![
         script(vec![Err(LinkError::Gone("killed".to_string()))]),

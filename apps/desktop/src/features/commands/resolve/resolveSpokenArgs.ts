@@ -21,8 +21,9 @@ export const resolveSpokenArgs: ResolveArgs = async ({
   risk,
   state,
   focus = [],
+  handles,
 }) => {
-  const request = { schema, raw, picked, outcomes, screen, risk, state, focus };
+  const request = { schema, raw, picked, outcomes, screen, risk, state, focus, handles };
   const now = Date.now();
   const resolved: { [name: string]: ResolvedValue } = {};
   const fromEarlier: string[] = [];

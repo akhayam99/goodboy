@@ -295,6 +295,12 @@ const ENTRIES: ReadonlyArray<Entry> = [
     drawer: { kind: 'ask', sessionId: SESSION, payload: null },
   },
   {
+    kind: 'assistant',
+    region: 'Goodboy',
+    seed: seedSession,
+    drawer: { kind: 'assistant', sessionId: null, payload: null },
+  },
+  {
     kind: 'pull-request',
     region: 'Pull request',
     seed: seedSession,

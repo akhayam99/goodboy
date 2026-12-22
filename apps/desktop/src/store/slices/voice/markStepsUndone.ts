@@ -1,8 +1,8 @@
 import { historyOutcomeOf } from '../../../features/voice/historyOutcomeOf';
 import { patchStep } from './patchStep';
-import type { VoiceHistoryEntry, VoiceHistoryStepEntry } from './state';
+import type { VoiceTurnEntry, VoiceHistoryStepEntry } from './state';
 import type { GetFn, SetFn } from './types';
-import { writeHistory } from './writeHistory';
+import { writeTurn } from './writeTurn';
 
 type Params = {
   readonly set: SetFn;
@@ -29,7 +29,7 @@ export const markStepsUndone = async ({
   for (const index of undone) {
     patchStep({ set, planId: entryId, index, patch: { status: 'undone', undoId: null } });
   }
-  const entry = get().voiceHistory.find((candidate) => candidate.id === entryId);
+  const entry = get().voiceTurns[entryId];
   if (entry === undefined) {
     return false;
   }
@@ -42,11 +42,11 @@ export const markStepsUndone = async ({
   const isAllUndone =
     steps.some((step) => step.status === 'undone') && !steps.some((step) => canStillUndo({ step }));
   const status = isAllUndone ? 'undone' : entry.status;
-  const next: VoiceHistoryEntry = {
+  const next: VoiceTurnEntry = {
     ...entry,
     status,
     steps,
     outcome: historyOutcomeOf({ status, steps }),
   };
-  return writeHistory({ set, get, entry: next });
+  return writeTurn({ set, get, entry: next });
 };

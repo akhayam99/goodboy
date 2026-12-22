@@ -26,7 +26,7 @@ export const reopenFailedStep = ({ set, planId, stepIndex }: Params): void => {
       }
       return candidate.index > stepIndex &&
         candidate.status === 'skipped' &&
-        candidate.reason === SKIPPED_BY_FAILURE
+        (candidate.reason === SKIPPED_BY_FAILURE || candidate.onlyIf !== undefined)
         ? { ...candidate, status: 'waiting' as const, reason: null }
         : candidate;
     });

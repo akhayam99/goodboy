@@ -38,6 +38,7 @@ type SceneId = keyof typeof VOICE_ANSWER_SCENES;
 
 const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['voice-answer-status', 'New appointments card is in review'],
+  ['assistant-peek-answer', 'New appointments card is in review'],
   ['voice-answer-list', '4 open sessions on the board'],
   ['voice-answer-checks', 'No: 1 of 3 checks failing on New appointments card'],
   ['voice-answer-stale', 'Not yet: 2 of 3 checks passed on New appointments card'],
@@ -51,7 +52,7 @@ describe('the voice answer scenes', () => {
     expect(Object.keys(VOICE_ANSWER_SCENES).sort()).toEqual(EXPECTED.map(([id]) => id).sort());
   });
 
-  it.each(EXPECTED)('draws %s as a card over the board', async (id, headline) => {
+  it.each(EXPECTED)('draws %s as a peek over the board', async (id, headline) => {
     const Scene = VOICE_ANSWER_SCENES[id];
     render(<Scene />);
 
@@ -60,31 +61,14 @@ describe('the voice answer scenes', () => {
     expect(screen.queryByRole('heading', { name: NAMES.voiceControl })).toBeNull();
   });
 
-  it('lists rows that open their target on the list answer', async () => {
-    const Scene = VOICE_ANSWER_SCENES['voice-answer-list'];
-    render(<Scene />);
+  it.each(['voice-answer-list', 'voice-answer-tracker', 'voice-answer-stale'] as const)(
+    'keeps %s to a short peek and leaves the full answer to the chat',
+    async (id) => {
+      const Scene = VOICE_ANSWER_SCENES[id];
+      render(<Scene />);
 
-    const list = await screen.findByRole('list', { name: '4 open sessions on the board' }, WAIT);
-    expect(list.querySelectorAll('button')).toHaveLength(4);
-  });
-
-  it('builds the tracker answer from the tracker rows, with the tasks newest first', async () => {
-    const Scene = VOICE_ANSWER_SCENES['voice-answer-tracker'];
-    render(<Scene />);
-
-    await screen.findAllByText('New appointments card', { exact: false }, WAIT);
-    const titles = [...document.querySelectorAll('li')].map((row) => row.textContent ?? '');
-    const first = titles.findIndex((text) => text.includes('New appointments card'));
-    const last = titles.findIndex((text) => text.includes('Retry the Harborline webhook'));
-    expect(first).toBeGreaterThanOrEqual(0);
-    expect(last === -1 || first < last).toBe(true);
-  });
-
-  it('says how old a stale answer is and offers Refresh', async () => {
-    const Scene = VOICE_ANSWER_SCENES['voice-answer-stale'];
-    render(<Scene />);
-
-    await screen.findByText(/^As of /, {}, WAIT);
-    await screen.findByRole('button', { name: 'Refresh' }, WAIT);
-  });
+      await screen.findByRole('button', { name: 'Open chat' }, WAIT);
+      expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull();
+    },
+  );
 });

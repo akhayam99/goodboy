@@ -16,6 +16,8 @@ import {
   type PendingAttachment,
 } from '../../../features/attachments/pendingAttachment';
 import { ATTACHMENT_ACCEPT } from '../../../features/chat/attachment-kinds';
+import type { DictationTargetName } from '../../dictation/dictationTargets';
+import { useDictationField } from '../../hooks/useDictationField';
 import { ComposerSurface } from '../ComposerSurface';
 import { ComposerAttachmentCount } from '../ComposerSurface/ComposerAttachmentCount';
 import { ComposerAttachments } from '../ComposerSurface/ComposerAttachments';
@@ -26,7 +28,8 @@ import { PromptFieldInlineRow } from './PromptFieldInlineRow';
 import { PromptFieldTabBar } from './PromptFieldTabBar';
 import { PromptKeysHint } from './PromptKeysHint';
 import { keyHintsOf, type PromptKeyLabels } from './keyHintsOf';
-import { promptKeyAction, type PromptFieldKind } from './promptKeyAction';
+import type { PromptFieldKind } from './promptKeyAction';
+import { promptKeyDownOf } from './promptKeyDownOf';
 import { usePromptTabs } from './usePromptTabs';
 
 const PromptPreview = lazy(() =>
@@ -84,6 +87,7 @@ type Props = {
   readonly isKickoffField?: boolean;
   readonly className?: string;
   readonly textClassName?: string;
+  readonly dictationTarget?: DictationTargetName;
 };
 
 export const PromptField = ({
@@ -122,7 +126,9 @@ export const PromptField = ({
   isKickoffField = false,
   className,
   textClassName,
+  dictationTarget,
 }: Props) => {
+  const dictation = useDictationField({ name: dictationTarget, value, onChange });
   const hintsId = useId();
   const [isFocused, setIsFocused] = useState(false);
   const { tab, previewText, previewHeight, bodyRef, switchTab } = usePromptTabs({
@@ -133,30 +139,6 @@ export const PromptField = ({
   const noun = files?.noun ?? 'files';
   const isCard = variant === 'card';
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    onKeyDown?.(event);
-    if (event.defaultPrevented || isSubmitBlocked || onSubmit === undefined) {
-      return;
-    }
-    const action = promptKeyAction({
-      event: {
-        key: event.key,
-        metaKey: event.metaKey,
-        ctrlKey: event.ctrlKey,
-        shiftKey: event.shiftKey,
-        altKey: event.altKey,
-        isComposing: event.nativeEvent.isComposing,
-      },
-      kind,
-      canSendNow,
-    });
-    if (action === 'none') {
-      return;
-    }
-    event.preventDefault();
-    onSubmit(action);
-  };
-
   const hints =
     !isCard || onSubmit === undefined ? [] : keyHintsOf({ kind, labels: keyLabels, canSendNow });
   const isKeyRowShown = kind === 'document' || (value === '' && isFocused);
@@ -166,7 +148,9 @@ export const PromptField = ({
       id={id}
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      onKeyDown={handleKeyDown}
+      onKeyDown={(event) =>
+        promptKeyDownOf({ event, kind, canSendNow, isSubmitBlocked, onSubmit, onKeyDown })
+      }
       onPaste={(event) => {
         onPaste?.(event);
         files?.onPaste(event);
@@ -177,7 +161,7 @@ export const PromptField = ({
         setIsFocused(false);
         onBlur?.(event);
       }}
-      placeholder={placeholder}
+      placeholder={dictation['data-dictating'] === undefined ? placeholder : 'Listening'}
       aria-label={label}
       {...(hints.length > 0 && { 'aria-describedby': hintsId })}
       disabled={disabled}
@@ -185,6 +169,7 @@ export const PromptField = ({
       data-testid={testId}
       data-prompt-kind={kind}
       data-prompt-keys={kind}
+      {...dictation}
       {...(isKickoffField ? { 'data-kickoff-field': true } : {})}
       autoGrow
       rows={minRows}

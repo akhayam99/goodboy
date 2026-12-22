@@ -6,15 +6,26 @@ import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 import { useCopyText } from '../../../../shared/hooks/useCopyText';
 import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
 import type { ActionEnv } from '../../../actions/types';
+import { beginDictation } from '../../beginDictation';
+import { cancelDictation } from '../../cancelDictation';
+import type { DictationTarget } from '../../../../shared/dictation/dictationTypes';
 import { hearTranscript } from '../../hearTranscript';
 import { listenVoiceEvents } from '../../listenVoiceEvents';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { recheckMicPermission } from '../../recheckMicPermission';
+import { useShortcut } from '../../../../shared/keyboard/useShortcut';
+import { planHereOf } from '../../planHereOf';
+import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
+import { toggleAssistant } from '../../toggleAssistant';
 import type { FaultParams } from '../../talkHoldOf';
+import { warmSpeechEngine } from '../../warmSpeechEngine';
+import { offeredLanguagesOf } from '../../offeredLanguagesOf';
 import { vocabularyOf } from '../../vocabularyOf';
 import { voiceFaultOf } from '../../voiceFaultOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
+import { useVoiceSpare } from '../useVoiceSpare';
 import { useVoiceTalkKey } from '../useVoiceTalkKey';
+import { ensureVoiceSpare } from '../../../../store/slices/voice/warm/ensureVoiceSpare';
 
 const FALLBACK_WINDOW = 'main';
 
@@ -23,8 +34,16 @@ const windowLabelOf = (): string =>
 
 const abortListening = (): void => {
   voiceTalkPort.hold?.abort();
+  cancelDictation({ getState: useAppStore.getState });
   useAppStore.getState().voiceForgetHeard();
 };
+
+type DictateParams = {
+  readonly target: DictationTarget;
+};
+
+const startDictation = ({ target }: DictateParams): void =>
+  beginDictation({ target, getState: useAppStore.getState });
 
 const recheckOnFocus = (): void => {
   void recheckMicPermission({ getState: useAppStore.getState });
@@ -33,6 +52,7 @@ const recheckOnFocus = (): void => {
 export const useVoiceControl = (): void => {
   const language = useAppStore((state) => state.voiceLanguage.choice);
   const isListening = useAppStore((state) => state.voiceMic === 'listening');
+  useVoiceSpare();
   const showToast = useShowToast();
   const copyText = useCopyText();
   const env: ActionEnv = {
@@ -47,18 +67,30 @@ export const useVoiceControl = (): void => {
   const envRef = useRef(env);
   envRef.current = env;
 
+  const getLanguageHints = useCallback(() => {
+    const { settled, spoken } = useAppStore.getState().voiceLanguage;
+    return { offered: offeredLanguagesOf({ spoken }), settled };
+  }, []);
+
   const getVocabulary = useCallback(() => vocabularyOf({ state: useAppStore.getState() }), []);
 
   const onPress = useCallback(() => {
     void loadVoiceEngine().catch((error: unknown) =>
       console.warn(`voice engine early load failed, the phrase shows it: ${formatError(error)}`),
     );
+    warmSpeechEngine();
     const state = useAppStore.getState();
+    ensureVoiceSpare({
+      state,
+      sessionId: state.currentSessionId,
+      workspaceId: state.currentWorkspaceId,
+    });
     state.voiceListen({ captureId: null, isFloating: state.appStudio?.kind !== 'voice' });
   }, []);
 
   const onFault = useCallback(({ error }: FaultParams) => {
     const fault = voiceFaultOf({ kind: error.kind, message: error.message });
+    cancelDictation({ getState: useAppStore.getState });
     const state = useAppStore.getState();
     if (fault.kind === 'quiet') {
       return;
@@ -75,17 +107,36 @@ export const useVoiceControl = (): void => {
     windowLabel: windowLabelOf(),
     language,
     getVocabulary,
+    getLanguageHints,
     isEnabled: true,
     onPress,
+    onDictate: startDictation,
     onFault,
   });
 
   useEscapeLayer(abortListening, isListening);
 
+  useShortcut(
+    'assistant.open',
+    (event) => {
+      event.preventDefault();
+      toggleAssistant();
+    },
+    true,
+  );
+
   useEffect(() => {
-    void useAppStore.getState().loadVoiceHistory();
     void useAppStore.getState().loadVoiceLanguage();
   }, []);
+
+  const workspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
+  useEffect(() => {
+    const state = useAppStore.getState();
+    void state.loadVoiceTurns({ workspaceId });
+    if (state.voicePlan !== null && planHereOf({ state }) === null) {
+      void state.cancelPlan({ planId: state.voicePlan.id });
+    }
+  }, [workspaceId]);
 
   useEffect(() => {
     window.addEventListener('focus', recheckOnFocus);

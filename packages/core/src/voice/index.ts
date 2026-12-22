@@ -1,10 +1,27 @@
-export { askVoiceCoordinator } from './askVoiceCoordinator';
-export { buildVoicePrompt } from './buildVoicePrompt';
+export { askVoiceTurn } from './askVoiceTurn';
+export { buildVoiceTurn, voiceSystemPromptOf } from './buildVoiceTurn';
+export { parseVoiceTurn } from './parseVoiceTurn';
+export { VOICE_LOOP_LIMITS } from './voiceLoopLimits';
 export { foldVoiceSummary } from './foldVoiceSummary';
 export { VOICE_SUMMARY_MAX } from './voiceSummaryMax';
-export { parseVoiceAnswer } from './parseVoiceAnswer';
+export { looksLikeId } from './looksLikeId';
+export { CONVERSATION_TOOLS } from './tools/conversationTools';
+export { createHandleTable } from './tools/handleTable';
+export { isHandle } from './tools/isHandle';
+export { LOOK_TOOLS } from './tools/lookTools';
+export { toolLinesOf } from './tools/toolLinesOf';
+export { voiceToolsOf } from './tools/voiceToolsOf';
 export type {
-  VoiceAnswer,
+  VoiceOnlyIf,
+  VoiceToolCall,
+  VoiceToolResult,
+  VoiceTurnAnswer,
+  VoiceTurnInput,
+  VoiceTurnParsed,
+} from './voiceTurnTypes';
+export type { HandleEntry, HandleTable } from './tools/handleTable';
+export type { VoiceTool, VoiceToolAccess, VoiceToolRegistry } from './tools/voiceTool';
+export type {
   VoiceArgShape,
   VoiceCatalogArg,
   VoiceCatalogEntry,
@@ -14,8 +31,6 @@ export type {
   VoiceContextFocus,
   VoiceContextTurn,
   VoicePlanArg,
-  VoicePlanStep,
   VoicePrompt,
-  VoicePromptInput,
   VoiceScreen,
 } from './voiceTypes';

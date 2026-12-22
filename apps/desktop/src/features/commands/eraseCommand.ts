@@ -14,6 +14,7 @@ const BAD_ARGS = "I couldn't read the details of that command.";
 
 export const eraseCommand = <A>({ command }: Params<A>): AnyVoiceCommand => {
   const confirmNow = command.confirmNow;
+  const isLeaving = command.isLeaving;
   const seen = command.seen;
   const typedOf = ({ args }: ArgsParams): A | null => typedArgsOf({ schema: command.args, args });
   return {
@@ -40,6 +41,14 @@ export const eraseCommand = <A>({ command }: Params<A>): AnyVoiceCommand => {
           confirmNow: ({ args, state }) => {
             const typed = typedOf({ args });
             return typed === null ? null : confirmNow({ args: typed, state });
+          },
+        }),
+    ...(isLeaving === undefined
+      ? {}
+      : {
+          isLeaving: ({ args, state }) => {
+            const typed = typedOf({ args });
+            return typed !== null && isLeaving({ args: typed, state });
           },
         }),
     ...(seen === undefined

@@ -12,12 +12,18 @@ export type AnswerParams<A> = {
   readonly now: number;
 };
 
+type LoadParams = {
+  readonly getState: () => AppStore;
+  readonly now: number;
+};
+
 type Params<A> = {
   readonly id: string;
   readonly args: ArgSchema<A>;
   readonly phrases: CommandPhrases;
   readonly describe: (params: CommandReadParams<A>) => string;
   readonly answer: (params: AnswerParams<A>) => Answer;
+  readonly load?: (params: LoadParams) => Promise<string | null>;
 };
 
 export const askCommand = <A>({
@@ -26,6 +32,7 @@ export const askCommand = <A>({
   phrases,
   describe,
   answer,
+  load,
 }: Params<A>): AnyVoiceCommand =>
   commandFromStoreWrite<A>({
     command: {
@@ -40,7 +47,12 @@ export const askCommand = <A>({
       pre: () => null,
       describe,
       run: async ({ args: given, env }) => {
-        const found = answer({ args: given, state: env.getState(), now: Date.now() });
+        const now = Date.now();
+        const reason = load === undefined ? null : await load({ getState: env.getState, now });
+        if (reason !== null) {
+          return { isOk: false, reason };
+        }
+        const found = answer({ args: given, state: env.getState(), now });
         return {
           isOk: true,
           touched: [
