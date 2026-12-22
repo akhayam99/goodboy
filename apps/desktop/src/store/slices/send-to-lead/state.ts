@@ -22,6 +22,7 @@ export type SentToLead = Readonly<{
   threadId: string | null;
   mountId: MountId | null;
   branch: string | null;
+  handedMountIds?: ReadonlyArray<MountId>;
   attachments?: ReadonlyArray<StoredAttachment>;
   override?: TurnProviderOverride;
   phase: SentToLeadPhase;

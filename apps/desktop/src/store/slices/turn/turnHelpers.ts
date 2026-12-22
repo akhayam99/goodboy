@@ -469,11 +469,9 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
     const result = chain.value;
     const usedModel = chain.model;
 
-    const newGoal = lead.isUserTurn ? result.delta.newGoal : undefined;
     const slotUpserts = leadUpsertsOf({
       upserts: result.delta.upserts,
       lead,
-      newGoal,
       summaryNow: slotValueSnapshot.get('last_output_summary') ?? '',
     });
     const upsertResults = await Promise.all(
@@ -670,7 +668,6 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
             decisions: result.delta.decisionOps.length,
             summary: changedSlots.has('last_output_summary'),
           },
-          ...(newGoal !== undefined && { newGoal }),
         },
       },
       providerSpendBreakdown: buildProviderSpendBreakdown(providerSummaries),
