@@ -134,9 +134,9 @@ A null `checks` or `reviewDecision` can mean unread or unreadable. `branchStoryO
 
 `firstSentenceOf` keeps the first sentence, the first step before an arrow. Other structured text yields null and the kind fallback, never raw JSON; the full summary goes in `detail.fullText`.
 
-### Board row counts come from the rows drawn
+### The board fills one button
 
-Only one board button is filled.
+Only one board button is filled, whatever the number of rows.
 
 ## Hand-maintained lists the compiler does not check
 
