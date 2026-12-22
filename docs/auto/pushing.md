@@ -218,12 +218,12 @@ repository default or the base branch of the mount (`base_branch` of the
 `session_worktrees` rows whose folder is the push folder, read in Rust, never
 sent by the page). A plain push is never touched.
 
-- The default is read without a network call: `refs/remotes/origin/HEAD`. When
-  it is missing, every one of `main`, `master`, `develop` and `trunk` that has a
-  remote tracking ref counts as a default.
-- When no default can be told (no `origin/HEAD` and none of those names on
-  origin), the base branch of the mount is the one protected. With no base
-  either, a force push is refused with "run `git remote set-head origin --auto`
+- The default is read without a network call from `refs/remotes/origin/HEAD`.
+  When it is missing, origin is asked with `ls-remote --symref origin HEAD`
+  (`asked_default`), and every one of `main`, `master`, `develop` and `trunk`
+  that has a remote tracking ref is protected too.
+- When origin does not answer or names no default, every force push is refused,
+  a known base branch included, with "run `git remote set-head origin --auto`
   once". A plain push still works.
 - The bridge verb no longer sends a bare `--force-with-lease`. It needs a remote
   tracking ref (the branch was pushed before), reads origin with `ls-remote`,
