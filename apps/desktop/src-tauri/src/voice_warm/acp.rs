@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -8,7 +7,7 @@ use super::adapter::{
     millis, next_line, AdapterAsk, Next, VoiceWarmOutcome, VoiceWarmReply, WarmAdapter, WarmIo,
 };
 use crate::acp::machine::{initialize_request, request, AUTH_REQUIRED, INITIALIZE_REQUEST_ID};
-use crate::acp::permission::{is_mutating_kind, mode_wanted, pick_option, Decision};
+use crate::acp::permission::{mode_wanted, pick_option, Decision};
 use crate::util::lock_or_recover;
 
 const OPEN_BUDGET: Duration = Duration::from_secs(6);
@@ -364,7 +363,6 @@ impl WarmAdapter for Acp {
         let deadline = sent + ask.budget;
         let mut first_byte_ms: Option<u64> = None;
         let mut text = String::new();
-        let mut asked: HashSet<String> = HashSet::new();
         loop {
             match next_line(&lines, deadline) {
                 Next::TimedOut => {
@@ -386,9 +384,8 @@ impl WarmAdapter for Acp {
                         continue;
                     };
                     first_byte_ms.get_or_insert_with(|| millis(sent.elapsed()));
-                    note_asked(&value, &mut asked);
-                    if is_unasked_write(&value, &asked) {
-                        log::warn!("[voice-warm] acp: the agent ran a change tool, stopping it");
+                    if is_tool_call(&value) {
+                        log::warn!("[voice-warm] acp: the agent started a tool, stopping it");
                         return VoiceWarmReply::without_answer(
                             VoiceWarmOutcome::Closed,
                             ask.started,
@@ -427,31 +424,13 @@ fn chunk_of(value: &Value) -> Option<&str> {
     (string_at(content, "type") == "text").then(|| string_at(content, "text"))
 }
 
-fn note_asked(value: &Value, asked: &mut HashSet<String>) {
-    if string_at(value, "method") != "session/request_permission" {
-        return;
-    }
-    let call = value
-        .get("params")
-        .and_then(|params| params.get("toolCall"))
-        .unwrap_or(&Value::Null);
-    asked.insert(string_at(call, "toolCallId").to_string());
-}
-
-fn is_unasked_write(value: &Value, asked: &HashSet<String>) -> bool {
-    let Some(update) = update_of(value) else {
-        return false;
-    };
-    if !matches!(
-        string_at(update, "sessionUpdate"),
-        "tool_call" | "tool_call_update"
-    ) {
-        return false;
-    }
-    let is_running = matches!(string_at(update, "status"), "in_progress" | "completed");
-    is_running
-        && is_mutating_kind(string_at(update, "kind"))
-        && !asked.contains(string_at(update, "toolCallId"))
+fn is_tool_call(value: &Value) -> bool {
+    update_of(value).is_some_and(|update| {
+        matches!(
+            string_at(update, "sessionUpdate"),
+            "tool_call" | "tool_call_update"
+        )
+    })
 }
 
 fn reply_of(

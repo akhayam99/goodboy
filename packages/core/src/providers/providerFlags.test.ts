@@ -72,14 +72,13 @@ describe('PROVIDER_FLAGS', () => {
       'anthropic',
     ]);
     expect(idsWhere((id) => providerFlags({ id }).warmTransport === 'acp')).toEqual([
-      'cursor',
       'copilot',
       'opencode',
       'openrouter',
       'moonshot',
     ]);
-    expect(idsWhere((id) => providerFlags({ id }).warmTransport === 'codexAppServer')).toEqual([]);
     expect(idsWhere((id) => providerFlags({ id }).warmTransport === null)).toEqual([
+      'cursor',
       'codex',
       'gemini',
       'custom',

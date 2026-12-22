@@ -12,7 +12,6 @@ use crate::util::lock_or_recover;
 pub(crate) enum WarmTransport {
     StreamJson,
     Acp,
-    CodexAppServer,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

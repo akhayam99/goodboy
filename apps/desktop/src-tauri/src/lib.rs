@@ -110,6 +110,7 @@ mod terminal_foreground;
 mod terminal_scrollback;
 mod terminal_shell_hook;
 mod thread_git;
+mod tools_off;
 mod transcribe;
 mod turn;
 mod turn_backlog;

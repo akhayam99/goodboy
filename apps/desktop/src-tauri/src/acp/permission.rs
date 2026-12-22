@@ -13,7 +13,7 @@ pub(crate) fn is_edit_kind(kind: &str) -> bool {
     EDIT_KINDS.contains(&kind)
 }
 
-pub(crate) fn is_mutating_kind(kind: &str) -> bool {
+fn is_mutating_kind(kind: &str) -> bool {
     MUTATING_KINDS.contains(&kind)
 }
 

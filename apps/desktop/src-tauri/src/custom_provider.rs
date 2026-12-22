@@ -4,7 +4,7 @@ use serde_json::json;
 use std::time::Duration;
 
 pub const KEY_ENV: &str = "GOODBOY_CUSTOM_PROVIDER_KEY";
-const CONFIG_ENV: &str = "OPENCODE_CONFIG_CONTENT";
+pub(crate) const CONFIG_ENV: &str = "OPENCODE_CONFIG_CONTENT";
 const MAX_MODELS: usize = 500;
 const MAX_MODEL_ID: usize = 200;
 const ID_MAX: usize = 64;

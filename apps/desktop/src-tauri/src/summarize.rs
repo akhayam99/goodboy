@@ -119,6 +119,7 @@ pub(crate) fn run_summarize(
         .as_ref()
         .map(crate::custom_provider::env_for)
         .unwrap_or_default();
+    let env = crate::tools_off::tools_off_env(&args.binary, env)?;
     let output = run_side_job(RunSideJobParams {
         registry,
         kind: SpawnKind::Summary,

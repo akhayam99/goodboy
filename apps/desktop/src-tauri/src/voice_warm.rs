@@ -7,7 +7,6 @@ use std::time::{Duration, Instant};
 
 mod acp;
 mod adapter;
-mod codex;
 mod stream_json;
 
 use serde::{Deserialize, Serialize};
@@ -20,13 +19,12 @@ use crate::live_child::{
     LiveChildRegistry, SpawnTaggedParams, MAX_STDERR_BYTES,
 };
 use crate::proc::ledger::LedgerOwner;
-use crate::providers::cli_args::{warm_voice_args, ArgsError, Cli, Job, SideJob};
+use crate::providers::cli_args::{warm_voice_args, ArgsError, Cli, Job, SideJob, COPILOT_NO_TOOLS};
 use crate::util::lock_or_recover;
 
 use acp::{Acp, AcpConfig};
 use adapter::{AdapterAsk, WarmAdapter, WarmIo, WarmTransport};
 pub use adapter::{VoiceWarmOutcome, VoiceWarmReply};
-use codex::{Codex, CodexConfig};
 use stream_json::StreamJson;
 
 #[derive(Debug, Error)]
@@ -226,14 +224,11 @@ fn cancel_run(registry: &VoiceWarmRegistry, run_id: &str) {
     }
 }
 
-const IS_CODEX_WARM_ENABLED: bool = false;
-
 fn transport_of(provider_id: &str) -> Option<WarmTransport> {
     match Cli::of_provider(provider_id)? {
         Cli::Claude => Some(WarmTransport::StreamJson),
-        Cli::Cursor | Cli::Copilot | Cli::Opencode => Some(WarmTransport::Acp),
-        Cli::Codex if IS_CODEX_WARM_ENABLED => Some(WarmTransport::CodexAppServer),
-        Cli::Codex | Cli::Agy | Cli::Acp => None,
+        Cli::Copilot | Cli::Opencode => Some(WarmTransport::Acp),
+        Cli::Cursor | Cli::Codex | Cli::Agy | Cli::Acp => None,
     }
 }
 
@@ -259,15 +254,6 @@ fn prepare(args: &VoiceWarmStartArgs) -> Result<Prepared, VoiceWarmError> {
                 effort: args.effort.clone(),
             })),
         }),
-        WarmTransport::CodexAppServer => Ok(Prepared {
-            command: codex_command(args),
-            adapter: Box::new(Codex::new(CodexConfig {
-                cwd: scratch_dir()?,
-                model: args.model.clone(),
-                system_prompt: args.system_prompt.clone(),
-                effort: args.effort.clone(),
-            })),
-        }),
     }
 }
 
@@ -279,7 +265,13 @@ fn scratch_dir() -> Result<String, VoiceWarmError> {
 
 fn acp_args_of(cli: Cli) -> &'static [&'static str] {
     match cli {
-        Cli::Copilot => &["--acp"],
+        Cli::Copilot => &[
+            "--acp",
+            COPILOT_NO_TOOLS,
+            "--disable-client-telemetry",
+            "--no-auto-update",
+            "--disable-builtin-mcps",
+        ],
         _ => &["acp"],
     }
 }
@@ -294,15 +286,8 @@ fn acp_command(args: &VoiceWarmStartArgs) -> Result<Command, VoiceWarmError> {
     }
     crate::repo_trust::withhold_config_env(&mut command, &args.binary, None);
     command.args(acp_args_of(cli));
+    command.envs(crate::tools_off::tools_off_env(&args.binary, Vec::new())?);
     Ok(command)
-}
-
-fn codex_command(args: &VoiceWarmStartArgs) -> Command {
-    let mut command = crate::path_env::command(&args.binary);
-    crate::aux_spawn::scrub_nested_session_env(&mut command);
-    crate::repo_trust::withhold_config_env(&mut command, &args.binary, None);
-    command.arg("app-server");
-    command
 }
 
 fn stream_json_command(args: &VoiceWarmStartArgs) -> Result<Command, VoiceWarmError> {
@@ -385,9 +370,6 @@ pub fn voice_warm_cancel(
 mod acp_tests;
 
 #[cfg(all(test, unix))]
-mod codex_tests;
-
-#[cfg(all(test, unix))]
 mod live_probe_tests;
 
 #[cfg(all(test, unix))]
@@ -406,7 +388,7 @@ while IFS= read -r line; do
 done"#;
 
     #[test]
-    fn codex_is_refused_while_its_flag_is_off() {
+    fn codex_stays_one_shot() {
         let prepared = prepare(&VoiceWarmStartArgs {
             provider_id: "codex".to_string(),
             model: "gpt-5".to_string(),

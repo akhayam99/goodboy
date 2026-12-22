@@ -132,35 +132,31 @@ fn a_permission_request_is_rejected_and_the_answer_still_arrives() {
 }
 
 #[test]
-fn a_change_tool_that_runs_without_asking_stops_the_process() {
-    let registry = VoiceWarmRegistry::new();
-    let prompt = r#"    *'"method":"session/prompt"'*)
-      reply "{\"jsonrpc\":\"2.0\",\"method\":\"session/update\",\"params\":{\"sessionId\":\"s1\",\"update\":{\"sessionUpdate\":\"tool_call\",\"toolCallId\":\"t9\",\"kind\":\"edit\",\"status\":\"in_progress\"}}}"
-      sleep 30 ;;
-"#;
-    let id = started_with(&registry, &agent(NEW_SESSION, prompt), "").expect("start");
+fn any_tool_the_agent_starts_stops_the_process() {
+    for (update, kind, status) in [
+        ("tool_call", "edit", "in_progress"),
+        ("tool_call", "read", "pending"),
+        ("tool_call", "search", "in_progress"),
+        ("tool_call_update", "fetch", "completed"),
+        ("tool_call", "think", "completed"),
+        ("tool_call", "other", "completed"),
+    ] {
+        let registry = VoiceWarmRegistry::new();
+        let call = format!(
+            r#"      reply "{{\"jsonrpc\":\"2.0\",\"method\":\"session/update\",\"params\":{{\"sessionId\":\"s1\",\"update\":{{\"sessionUpdate\":\"{update}\",\"toolCallId\":\"t9\",\"kind\":\"{kind}\",\"status\":\"{status}\"}}}}}}""#
+        );
+        let prompt = format!(
+            "    *'\"method\":\"session/prompt\"'*)\n{call}\n      chunk \"done\"\n      done_with \"$id\" end_turn ;;\n"
+        );
+        let id = started_with(&registry, &agent(NEW_SESSION, &prompt), "").expect("start");
 
-    let reply = asked(&registry, &id, 5_000);
+        let reply = asked(&registry, &id, 5_000);
 
-    assert_eq!(reply.outcome, VoiceWarmOutcome::Closed);
-    assert!(lock_or_recover(&registry.procs).get(&id).is_none());
-    shutdown(&registry);
-}
-
-#[test]
-fn a_read_tool_call_is_allowed_to_pass() {
-    let registry = VoiceWarmRegistry::new();
-    let prompt = r#"    *'"method":"session/prompt"'*)
-      reply "{\"jsonrpc\":\"2.0\",\"method\":\"session/update\",\"params\":{\"sessionId\":\"s1\",\"update\":{\"sessionUpdate\":\"tool_call\",\"toolCallId\":\"t2\",\"kind\":\"read\",\"status\":\"completed\"}}}"
-      chunk "done"
-      done_with "$id" end_turn ;;
-"#;
-    let id = started_with(&registry, &agent(NEW_SESSION, prompt), "").expect("start");
-
-    let reply = asked(&registry, &id, 5_000);
-
-    assert_eq!(reply.text, "done");
-    shutdown(&registry);
+        assert_eq!(reply.outcome, VoiceWarmOutcome::Closed, "{update} {kind}");
+        assert_eq!(reply.text, "");
+        assert!(lock_or_recover(&registry.procs).get(&id).is_none());
+        shutdown(&registry);
+    }
 }
 
 #[test]
@@ -340,21 +336,54 @@ fn no_model_wanted_changes_nothing_about_the_model() {
 #[test]
 fn the_transport_follows_the_provider_cli() {
     assert_eq!(transport_of("anthropic"), Some(WarmTransport::StreamJson));
-    for provider in [
-        "opencode",
-        "openrouter",
-        "moonshot",
-        "custom",
-        "cursor",
-        "copilot",
-    ] {
+    for provider in ["opencode", "openrouter", "moonshot", "custom", "copilot"] {
         assert_eq!(
             transport_of(provider),
             Some(WarmTransport::Acp),
             "{provider}"
         );
     }
-    for provider in ["codex", "gemini", "acp", "nonexistent"] {
+    for provider in ["cursor", "codex", "gemini", "acp", "nonexistent"] {
         assert_eq!(transport_of(provider), None, "{provider}");
     }
+}
+
+fn prepared_for(provider: &str) -> Prepared {
+    prepare(&VoiceWarmStartArgs {
+        provider_id: provider.to_string(),
+        model: "a-model".to_string(),
+        effort: None,
+        binary: provider.to_string(),
+        system_prompt: "PERSONA".to_string(),
+    })
+    .expect("prepare")
+}
+
+#[test]
+fn a_warm_copilot_starts_with_no_tool_in_its_list() {
+    let args: Vec<String> = prepared_for("copilot")
+        .command
+        .get_args()
+        .map(|arg| arg.to_string_lossy().into_owned())
+        .collect();
+
+    assert!(args.contains(&"--acp".to_string()));
+    assert!(args.contains(&"--available-tools=".to_string()));
+    assert!(args.contains(&"--disable-builtin-mcps".to_string()));
+}
+
+#[test]
+fn a_warm_opencode_starts_with_every_call_denied() {
+    let prepared = prepared_for("opencode");
+
+    let config = prepared
+        .command
+        .get_envs()
+        .find(|(name, _)| *name == "OPENCODE_CONFIG_CONTENT")
+        .and_then(|(_, value)| value)
+        .expect("config")
+        .to_string_lossy()
+        .into_owned();
+    let config: serde_json::Value = serde_json::from_str(&config).expect("json");
+    assert_eq!(config["agent"]["plan"]["permission"]["*"]["**"], "deny");
 }

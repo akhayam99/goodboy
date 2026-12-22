@@ -2,7 +2,7 @@ import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
 
 export type ProviderStatusSlot = 'providerStatus' | 'cursorStatus' | 'codexStatus' | 'geminiStatus';
 
-export type WarmTransport = 'streamJson' | 'acp' | 'codexAppServer';
+export type WarmTransport = 'streamJson' | 'acp';
 
 export type ProviderFlags = {
   readonly binary: string;
@@ -58,7 +58,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasReadToolCallLines: true,
     canDraftWorkBrief: false,
     hasBrandLogo: true,
-    warmTransport: 'acp',
+    warmTransport: null,
   },
   codex: {
     binary: 'codex',

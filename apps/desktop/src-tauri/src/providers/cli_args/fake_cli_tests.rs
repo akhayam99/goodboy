@@ -157,7 +157,11 @@ fn copilot_side_jobs_spawn_with_their_denials_and_the_chosen_effort() {
             ],
         );
         if job == Job::Summarizer {
-            expected.extend(strings(&["--deny-tool=read", "--deny-tool=url"]));
+            expected.extend(strings(&[
+                "--deny-tool=read",
+                "--deny-tool=url",
+                "--available-tools=",
+            ]));
         }
         expected.extend(strings(&["-C", "WORK", "--reasoning-effort", "high"]));
         let dir = expected.iter().position(|arg| arg == "WORK").unwrap();

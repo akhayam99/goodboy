@@ -132,6 +132,7 @@ const COPILOT_DENY_SHELL: &str = "--deny-tool=shell";
 const COPILOT_DENY_MEMORY: &str = "--deny-tool=memory";
 const COPILOT_DENY_READ: &str = "--deny-tool=read";
 const COPILOT_DENY_URL: &str = "--deny-tool=url";
+pub(crate) const COPILOT_NO_TOOLS: &str = "--available-tools=";
 const COPILOT_ALLOW_URLS: &str = "--allow-all-urls";
 
 pub(crate) struct Policy {
@@ -369,6 +370,7 @@ pub(crate) fn side_job_args(side: &SideJob<'_>) -> Result<Vec<String>, ArgsError
             if side.tools_disabled || side.job == Job::Summarizer {
                 v.push(COPILOT_DENY_READ.to_string());
                 v.push(COPILOT_DENY_URL.to_string());
+                v.push(COPILOT_NO_TOOLS.to_string());
             }
             if let Some(dir) = side.working_dir {
                 v.push("-C".to_string());
@@ -1894,10 +1896,11 @@ mod tests {
     }
 
     #[test]
-    fn a_copilot_side_job_denies_reads_and_urls() {
+    fn a_copilot_side_job_has_no_tool_and_denies_reads_and_urls() {
         let summarizer = side_job_args(&side("copilot", Job::Summarizer)).expect("argv");
         assert!(summarizer.contains(&"--deny-tool=read".to_string()));
         assert!(summarizer.contains(&"--deny-tool=url".to_string()));
+        assert!(summarizer.contains(&"--available-tools=".to_string()));
     }
 
     #[test]
