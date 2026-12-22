@@ -9,9 +9,4 @@ export const RETIRED: ReadonlyArray<RetiredName> = [
     use: NAMES.sendToLead,
   },
   { id: 'resolve-with-the-lead', pattern: /\bResolve with the Lead\b/, use: NAMES.startNewLead },
-  {
-    id: 'this-looks-like-a-new-goal',
-    pattern: /\bThis looks like a new goal\b/,
-    use: NAMES.sendToLead,
-  },
 ];
