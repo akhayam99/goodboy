@@ -20,7 +20,11 @@ const minOf = ({ node }: NodeParams): number => {
   if (node.axis === 'column') {
     return Math.max(0, ...sizes);
   }
-  return sizes.reduce((sum, size) => sum + size, 0) + PANE_LIMITS.gapPx * (sizes.length - 1);
+  const shares = sizes.map((size, index) => {
+    const weight = node.weights[index] ?? 0;
+    return weight > 0 ? size / weight : size;
+  });
+  return Math.round(Math.max(0, ...shares)) + PANE_LIMITS.gapPx * (sizes.length - 1);
 };
 
 export const paneMinWidthOf = ({ tree }: Params): number =>

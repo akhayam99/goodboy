@@ -1,13 +1,21 @@
 // @vitest-environment happy-dom
 
 import { createRef, useContext } from 'react';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DockGridHarness } from './DockGridHarness';
 import { DrawerFrame } from '../components/DrawerFrame';
 import { DockCellContext } from '../dockCellContext';
 import type { DockGridMove, DockGridSpec } from '../dockGridSpec';
 import { SPLIT_DRAG_ATTRIBUTE } from '../splitDragAttribute';
+
+type RejectionListener = (reason: unknown) => void;
+
+declare const process: {
+  readonly listeners: (event: 'unhandledRejection') => ReadonlyArray<RejectionListener>;
+  readonly removeAllListeners: (event: 'unhandledRejection') => void;
+  readonly on: (event: 'unhandledRejection', listener: RejectionListener) => void;
+};
 
 const RECTS: Record<string, DOMRect> = {
   terminal: new DOMRect(0, 0, 400, 600),
@@ -141,6 +149,27 @@ afterEach(() => {
 });
 
 describe('dropping a panel in the dock', () => {
+  it('ends the drop and puts the frames back when the move throws at once', async () => {
+    const others = process.listeners('unhandledRejection');
+    const thrown = vi.fn();
+    process.removeAllListeners('unhandledRejection');
+    process.on('unhandledRejection', thrown);
+    renderGrid({
+      onMove: () => {
+        throw new Error('the dock is gone');
+      },
+    });
+
+    await dropBelowBrowser();
+    await waitFor(() => expect(thrown).toHaveBeenCalledOnce());
+    process.removeAllListeners('unhandledRejection');
+    others.forEach((listener) => process.on('unhandledRejection', listener));
+
+    expect(pane('browser').style.transform).toBe('');
+    expect(document.querySelector('[data-drop-live]')?.textContent).toBe('Terminal did not move.');
+    expect(document.body.hasAttribute(SPLIT_DRAG_ATTRIBUTE)).toBe(false);
+  });
+
   it('keeps the previewed layout until the write lands, then hands it off with no frame of the old one', async () => {
     const gate = gateOf();
     renderGrid({ onMove: () => gate.promise });
