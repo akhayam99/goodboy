@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../shared/lib/db', async () =>
-  (await import('../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,8 +22,8 @@ import {
   storySqlite,
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
-} from '../../../store/storyHarness';
-import { TalkingAbout } from './TalkingAbout';
+} from '../../../../store/storyHarness';
+import { AssistantMenu } from './AssistantMenu';
 
 const NORTHWIND = brandId<WorkspaceId>({ value: 'ws-northwind' });
 const CARD = aSession({ goal: 'New appointments card', workspaceId: NORTHWIND });
@@ -69,27 +69,47 @@ afterEach(() => {
   cleanup();
 });
 
-describe('what the voice is talking about', () => {
-  it('shows the two newest things from the saved thread and clears them into a new topic', async () => {
+const openMenu = async (): Promise<void> => {
+  fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+  await screen.findByRole('menu', { name: 'More actions' });
+};
+
+describe('the Goodboy more actions menu', () => {
+  it('starts a new topic from the saved thread and keeps the old one as a row', async () => {
     await saveVoiceThread({ db: storySqlite(), record: threadOf({ minutesAgo: 2 }) });
 
-    render(<TalkingAbout />);
+    render(<AssistantMenu />);
+    await waitFor(() => expect(store.getState().voiceThread?.focus).toHaveLength(3));
+    await openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'New topic' }));
 
-    await screen.findByText('Talking about: New appointments card · PR #412 …');
-    fireEvent.click(screen.getByRole('button', { name: 'Start a new topic' }));
-
-    await waitFor(() => expect(document.querySelector('[data-voice-topic]')).toBeNull());
+    await waitFor(() => expect(store.getState().voiceThread?.focus).toEqual([]));
     const rows = await listVoiceThreads({ db: storySqlite(), workspaceId: NORTHWIND });
     expect(rows).toHaveLength(2);
     expect(rows[1]?.summary).toBe('Asked about the new appointments card.');
-    expect(store.getState().voiceThread?.focus).toEqual([]);
   });
 
-  it('shows nothing once the thread has been idle for thirty minutes', async () => {
+  it('offers no new topic once the thread has been idle for thirty minutes', async () => {
     store.setState({ voiceThread: threadOf({ minutesAgo: 31 }) });
 
-    render(<TalkingAbout />);
+    render(<AssistantMenu />);
+    await openMenu();
 
-    expect(document.querySelector('[data-voice-topic]')).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'New topic' })).toBeNull();
+    screen.getByRole('menuitem', { name: 'Clear conversation' });
+  });
+
+  it('asks in place before it clears the conversation', async () => {
+    store.setState({ voiceThread: threadOf({ minutesAgo: 2 }) });
+    const clear = vi.spyOn(store.getState(), 'clearVoiceTurns');
+
+    render(<AssistantMenu />);
+    await openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Clear conversation' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    screen.getByText('Deletes every phrase of this workspace.');
+    expect(clear).not.toHaveBeenCalled();
+    clear.mockRestore();
   });
 });

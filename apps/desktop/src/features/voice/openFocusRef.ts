@@ -12,6 +12,10 @@ type Params = {
 };
 
 export const openFocusRef = ({ ref }: Params): void => {
+  const isChatItself = ref.kind === 'place' && ref.id === 'voice';
+  if (!isChatItself && useAppStore.getState().maximizedDock === 'assistant') {
+    useAppStore.getState().restoreDock();
+  }
   if (ref.kind === 'place') {
     const destination = PLACE_DESTINATIONS.find((candidate) => candidate === ref.id);
     if (destination !== undefined) {

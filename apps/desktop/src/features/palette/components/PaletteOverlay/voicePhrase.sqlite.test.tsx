@@ -26,7 +26,6 @@ import { CommandCenter } from '../../../../app/components/AppTopBar/CommandCente
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { NAMES } from '../../../../shared/utils/names';
 import { PaletteOverlay } from './index';
-import { ASSISTANT_NAME } from '../../../voice/ASSISTANT_NAME';
 import { loadVoiceEngine } from '../../../voice/loadVoiceEngine';
 import { voiceTurnListOf } from '../../../../test/voiceTurnListOf';
 
@@ -81,7 +80,7 @@ const selectedName = () =>
     ?.getAttribute('aria-label');
 
 describe('typed phrases in Search or run', () => {
-  it('shows Do it first for a phrase and runs it on Enter, with a peek and a typed history entry', async () => {
+  it('shows Do it first for a phrase and runs it on Enter, opens the chat and keeps a typed history entry', async () => {
     const { input, onClose } = renderPalette();
 
     type(input, 'switch to light theme');
@@ -92,10 +91,7 @@ describe('typed phrases in Search or run', () => {
 
     expect(onClose).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(themeOf()).toBe('light'));
-    await waitFor(() =>
-      expect(screen.getByRole('region', { name: ASSISTANT_NAME }).textContent).toContain('light'),
-    );
-    expect(store.getState().voicePeekId).not.toBeNull();
+    await waitFor(() => expect(store.getState().drawer?.kind).toBe('assistant'));
     const entry = voiceTurnListOf({ state: store.getState() }).find(
       (row) => row.said === 'switch to light theme',
     );
@@ -197,14 +193,15 @@ describe('typed phrases in Search or run', () => {
     expect(store.getState().voiceHeard).toBeNull();
   });
 
-  it('shows no peek for a phrase run while the Voice page is open', async () => {
-    store.setState({ appStudio: { kind: 'voice' } });
+  it('opens the Goodboy chat for a phrase run while it is closed', async () => {
     const { input } = renderPalette();
+    expect(store.getState().drawer).toBeNull();
 
     type(input, 'switch to light theme');
     fireEvent.keyDown(input, { key: 'Enter' });
 
     await waitFor(() => expect(themeOf()).toBe('light'));
-    expect(store.getState().voicePeekId).toBeNull();
+    await waitFor(() => expect(store.getState().drawer?.kind).toBe('assistant'));
+    expect(store.getState().maximizedDock).toBeNull();
   });
 });

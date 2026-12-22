@@ -1,16 +1,14 @@
 import { SelectableRow, StatusDot } from '@goodboy/ui';
 import type { VoiceFocusRef } from '@goodboy/types';
-import { useShallow } from 'zustand/react/shallow';
-import { useAppStore } from '../../../../store';
+import { useRefRow } from '../../hooks/useRefRow';
 import { openFocusRef } from '../../openFocusRef';
-import { refRowOf } from '../../refRowOf';
 
 type Props = {
   readonly item: VoiceFocusRef;
 };
 
 export const AnswerRefRow = ({ item }: Props) => {
-  const row = useAppStore(useShallow((state) => refRowOf({ ref: item, state, now: Date.now() })));
+  const row = useRefRow({ ref: item });
   const meta = [row.word, row.age].filter((part) => part !== '').join(' · ');
   return (
     <SelectableRow

@@ -452,7 +452,6 @@ describe('dictating into a focused field', () => {
     expect(pill.textContent).not.toContain('adesso');
     expect(draft).not.toContain('adesso');
     expect(screen.queryByRole('region', { name: NAMES.voice })).toBeNull();
-    expect(store.getState().voicePeekId).toBeNull();
   });
 
   it('removes only the text of this hold on Esc and drops the late answer', async () => {
@@ -507,7 +506,9 @@ describe('dictating into a focused field', () => {
     expect(draft).toContain(OUTRO);
   });
 
-  it('puts the old text back and shows the error when the final transcript fails', async () => {
+  it('puts the old text back and reports the error without opening the chat', async () => {
+    const reportError = vi.fn(async () => undefined);
+    store.setState({ reportError });
     const element = mountField({ kind: 'ask' });
     placeCaret({ element, value: `${INTRO}${OUTRO}`, at: INTRO.length });
     await startHold();
@@ -517,10 +518,15 @@ describe('dictating into a focused field', () => {
 
     expect(draft).toBe(`${INTRO}${OUTRO}`);
     expect(store.getState().voiceDictation).toBeNull();
-    expect(store.getState().voiceHeard?.error).toBe('The mic stopped');
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Couldn't dictate", error: 'The mic stopped' }),
+    );
+    expect(store.getState().drawer).toBeNull();
   });
 
   it('writes nothing into another box when the session changes during the hold', async () => {
+    const reportError = vi.fn(async () => undefined);
+    store.setState({ reportError });
     const element = mountField({ kind: 'message' });
     placeCaret({ element, value: INTRO, at: INTRO.length });
     await startHold();
@@ -537,7 +543,10 @@ describe('dictating into a focused field', () => {
     expect(draft).toBe(written);
     expect(sent).toEqual([]);
     expect(store.getState().voiceDictation).toBeNull();
-    expect(store.getState().voiceHeard?.error).toBe(DICTATION_CLOSED_ERROR);
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Couldn't dictate", error: DICTATION_CLOSED_ERROR }),
+    );
+    expect(store.getState().drawer).toBeNull();
   });
 
   it('marks the focused field as listening only while the hold runs', async () => {

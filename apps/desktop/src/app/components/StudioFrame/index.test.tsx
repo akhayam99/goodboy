@@ -50,7 +50,6 @@ const STUDIO_KINDS: ReadonlyArray<StudioKind> = [
   'chat',
   'connections',
   'calendar',
-  'voice',
   'yourList',
   'calendarMeeting',
   'workspace',

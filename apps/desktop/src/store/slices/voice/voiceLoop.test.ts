@@ -300,7 +300,6 @@ describe('the tool loop', () => {
     const first = say('mark the newest one');
     await vi.waitFor(() => expect(model.prompts).toHaveLength(1));
     store.getState().voiceShowHeard({
-      isFloating: false,
       heard: {
         id: 'another-phrase',
         captureId: null,

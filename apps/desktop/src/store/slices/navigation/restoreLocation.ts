@@ -35,6 +35,7 @@ export const restoreLocation = (set: SetFn, get: GetFn) => {
   return async ({ location }: Params): Promise<void> => {
     const workspaceId = get().currentWorkspaceId;
     const cleaned = withoutRemovedPages({ location });
+    const wasVoicePage = String(location.studio?.kind) === 'voice';
     if (workspaceId !== null && needsArchive({ get, location: cleaned })) {
       const epoch = switchEpoch.value;
       await get()
@@ -62,5 +63,9 @@ export const restoreLocation = (set: SetFn, get: GetFn) => {
       navigation: { ...current.navigation, [stackKey(current)]: replaceTop({ stack, next }) },
     }));
     applyLocation({ set, get, location: next, isRestore: true });
+    if (wasVoicePage) {
+      get().openDrawer({ kind: 'assistant', sessionId: null, payload: null });
+      get().maximizeDock({ kind: 'assistant' });
+    }
   };
 };

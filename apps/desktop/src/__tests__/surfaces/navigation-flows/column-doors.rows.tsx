@@ -269,11 +269,14 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'palette: Go to Voice',
-    covers: ['studio:voice', 'palette:Voice'],
-    door: 'palette',
+    name: 'palette: Go to Voice opens the Goodboy chat, wide',
+    covers: ['palette:Voice'],
     open: () => openPalette(/^Voice$/, 'voice'),
-    lands: () => studio('Voice'),
+    lands: async () => {
+      await screen.findByRole('heading', { name: 'Goodboy' }, WAIT);
+      expect(useAppStore.getState().maximizedDock).toBe('assistant');
+      expect(useAppStore.getState().appStudio).toBeNull();
+    },
   },
   {
     name: 'calendar head: Your list then Meetings opens the Meetings page',

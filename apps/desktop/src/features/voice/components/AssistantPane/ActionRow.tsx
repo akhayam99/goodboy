@@ -111,10 +111,8 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
     <li data-voice-step={view.status} className="flex min-w-0 items-start gap-tight">
       <ActionGlyph status={view.status} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-meta text-muted-foreground">{text}</span>
-        {reason === null ? null : (
-          <span className="truncate text-meta text-faint-foreground">{reason}</span>
-        )}
+        <span className="line-clamp-2 text-meta text-muted-foreground">{text}</span>
+        {reason === null ? null : <span className="text-meta text-faint-foreground">{reason}</span>}
       </span>
       {retry ?? undo}
     </li>

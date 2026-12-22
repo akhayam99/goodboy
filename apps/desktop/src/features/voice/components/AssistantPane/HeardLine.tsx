@@ -22,6 +22,7 @@ export const HeardLine = ({ ports }: Props) => {
   const said = useAppStore((state) => state.voiceHeard?.said ?? '');
   const error = useAppStore((state) => state.voiceHeard?.error ?? null);
   const question = useAppStore((state) => state.voiceHeard?.question ?? null);
+  const hasTurn = useAppStore((state) => state.voiceTurns[heardId] !== undefined);
   const retryUnloaded = useRetryUnloadedPhrase();
   if (verdict === 'unloaded') {
     return (
@@ -63,7 +64,7 @@ export const HeardLine = ({ ports }: Props) => {
       </p>
     );
   }
-  if (verdict === 'failed' && error !== null) {
+  if (verdict === 'failed' && error !== null && !hasTurn) {
     return <Notice tone="danger" placement="inline" role="alert" title={error} />;
   }
   return null;

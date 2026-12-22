@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ASSISTANT_NAME } from '../../../../../../features/voice/ASSISTANT_NAME';
-import { ConfirmCard } from '../../../../../../features/voice/components/VoicePage/ConfirmCard';
+import { ConfirmMessage } from '../../../../../../features/voice/components/AssistantPane/ConfirmMessage';
+import { useVoicePorts } from '../../../../../../features/voice/hooks/useVoicePorts';
 import { WatchCount } from '../../../../../../features/voice/components/Watches/WatchCount';
 import { WatchList } from '../../../../../../features/voice/components/Watches/WatchList';
 import { WatchTurn } from '../../../../../../features/voice/components/Watches/WatchTurn';
@@ -20,6 +21,7 @@ const NOOP = () => undefined;
 
 export const WatchScene = ({ variant }: Props) => {
   const [isReady, setIsReady] = useState(false);
+  const ports = useVoicePorts();
 
   useEffect(() => {
     seedBoardScene();
@@ -42,20 +44,19 @@ export const WatchScene = ({ variant }: Props) => {
         ) : (
           <>
             <WatchTurn id={WATCH_TURN_ID} />
-            <ConfirmCard
-              planId={WATCH_PLAN_ID}
-              stepIndex={0}
-              confirm={{
-                kind: 'confirm',
-                text: 'Merge payments-api #318 with a squash into main',
-                verb: 'Merge #318',
-              }}
-              isStrict={false}
-              isSpoken={false}
-              shouldTakeFocus={false}
-              onConfirm={NOOP}
-              onCancel={NOOP}
-            />
+            <ul className="flex flex-col gap-default">
+              <ConfirmMessage
+                planId={WATCH_PLAN_ID}
+                stepIndex={0}
+                commandId="pr.merge"
+                confirm={{
+                  kind: 'confirm',
+                  text: 'Merge payments-api #318 with a squash into main',
+                  verb: 'Merge #318',
+                }}
+                ports={ports}
+              />
+            </ul>
           </>
         )}
       </div>

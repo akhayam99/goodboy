@@ -305,8 +305,8 @@ order picks for `voice_coordinator`; speed never changes it. One function,
 `voiceModelOf` (`apps/desktop/src/store/slices/voice/voiceModelOf.ts`), resolves that model for
 the loop, the spare, the folds and the model chip, and `voiceWorkspaceIdOf`, in a file of its own,
 gives the look tools the same workspace: the open session's workspace, else
-the phrase's, else the current one. A phrase said on the Board, Home or the
-Voice page follows the order of its workspace, never a default provider. Each provider
+the phrase's, else the current one. A phrase said on the Board, Home or the Goodboy
+chat follows the order of its workspace, never a default provider. Each provider
 carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 
 | transport       | providers                                                                                                                                                                                                                          | adapter                     |
@@ -357,7 +357,7 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
 - **A spare hides the start.** `createWarmPool` keeps at most one spare process,
   keyed by provider, model, effort and system prompt (`voiceSystemPromptOf`
   needs no do tool, so it is known before a phrase). A spare starts
-  only on intent: `useVoiceSpare` when the Goodboy pane or the Voice page opens,
+  only on intent: `useVoiceSpare` when the Goodboy pane opens,
   `useVoiceControl` on the hold, and a phrase that ends closes its process and
   asks for the next spare. App start spawns nothing. A model change replaces
   the spare on the next start. The spare closes after 10 idle minutes and when
@@ -488,7 +488,7 @@ change. One pass at a time runs
    that waits). A watch never replaces a phrase in progress.
    It stays `waiting`, so it queues behind a pinned confirm: `heldWatchCountOf`
    counts the waiting watches that are met or expired and `MoreWaiting` shows
-   the number in `PinnedBlock`. The settle subscription runs the pass again
+   the number in the confirm message. The settle subscription runs the pass again
    after the answer, and the oldest watch goes first.
 2. A watch past its end moves `waiting` to `expired` and writes one line.
 3. A met watch moves `waiting` to `fired` with `UPDATE ... WHERE state =

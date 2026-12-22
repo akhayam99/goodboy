@@ -31,3 +31,20 @@ export const hasDraft = ({ element }: DraftParams): boolean => {
   }
   return false;
 };
+
+type FieldParams = {
+  readonly element: Element | null;
+};
+
+export const isTypingField = ({ element }: FieldParams): boolean => {
+  if (!(element instanceof HTMLElement)) {
+    return false;
+  }
+  if (element instanceof HTMLTextAreaElement) {
+    return true;
+  }
+  if (element instanceof HTMLInputElement) {
+    return TEXT_INPUT_TYPES.has(element.type);
+  }
+  return element.isContentEditable || element.getAttribute('contenteditable') === 'true';
+};

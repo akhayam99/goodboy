@@ -10,6 +10,9 @@ const seedFailed = (): void => installAssistantScene({ variant: 'failed' });
 const seedFailover = (): void => installAssistantScene({ variant: 'failover' });
 const seedInterrupted = (): void => installAssistantScene({ variant: 'interrupted' });
 const seedAnswer = (): void => installAssistantScene({ variant: 'answer' });
+const seedThinking = (): void => installAssistantScene({ variant: 'thinking' });
+const seedAction = (): void => installAssistantScene({ variant: 'action' });
+const seedWide = (): void => installAssistantScene({ variant: 'wide' });
 
 export const ASSISTANT_SCENES = {
   'assistant-empty': () => <BoardShellScene afterSeed={seedEmpty} />,
@@ -20,4 +23,7 @@ export const ASSISTANT_SCENES = {
   'assistant-failover': () => <BoardShellScene afterSeed={seedFailover} />,
   'assistant-interrupted': () => <BoardShellScene afterSeed={seedInterrupted} />,
   'assistant-answer': () => <BoardShellScene afterSeed={seedAnswer} />,
+  'assistant-thinking': () => <BoardShellScene afterSeed={seedThinking} />,
+  'assistant-action': () => <BoardShellScene afterSeed={seedAction} />,
+  'assistant-wide': () => <BoardShellScene afterSeed={seedWide} />,
 } satisfies Readonly<Record<string, ComponentType>>;

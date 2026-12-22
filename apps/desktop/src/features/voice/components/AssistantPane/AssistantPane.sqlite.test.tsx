@@ -34,6 +34,7 @@ import {
 import { NAMES } from '../../../../shared/utils/names';
 import type { VoiceHistoryStepEntry } from '../../../../store/slices/voice/state';
 import { turnEntryOf } from '../../turnEntryOf';
+import { openFocusRef } from '../../openFocusRef';
 import { CONFIRM_EXPIRED } from '../../confirmExpired';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import { checkVoiceWatches } from '../../watch/checkVoiceWatches';
@@ -91,7 +92,7 @@ const seedTurn = ({
   items,
   status = 'done',
   place = { label: '', refs: [] },
-  workspaceId = null,
+  workspaceId = A.workspaceId,
   steps = [],
 }: SeedParams): void => {
   const entry = turnEntryOf({
@@ -226,6 +227,7 @@ describe('the Goodboy pane in the dock', () => {
   it('asks a confirm in the thread with one filled button, and Enter runs the step', async () => {
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({
+      workspaceId: A.workspaceId,
       utterance: 'send it',
       ports: kit.ports,
       steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
@@ -253,6 +255,7 @@ describe('the Goodboy pane in the dock', () => {
   it('runs the step from a click on its button and keeps the sentence without buttons', async () => {
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({
+      workspaceId: A.workspaceId,
       utterance: 'send it',
       ports: kit.ports,
       steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
@@ -277,6 +280,7 @@ describe('the Goodboy pane in the dock', () => {
   it('keeps the sentence after Cancel, with no buttons and nothing run', async () => {
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({
+      workspaceId: A.workspaceId,
       utterance: 'send it',
       ports: kit.ports,
       steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
@@ -317,6 +321,7 @@ describe('the Goodboy pane in the dock', () => {
     store.setState({ voiceWatches: { 'w-due': watch }, hasVoiceWatchesLoaded: true });
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({
+      workspaceId: A.workspaceId,
       utterance: 'send it',
       ports: kit.ports,
       steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
@@ -358,6 +363,7 @@ describe('the Goodboy pane in the dock', () => {
   it('does not confirm with Enter while you type in the composer', async () => {
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({
+      workspaceId: A.workspaceId,
       utterance: 'send it',
       ports: kit.ports,
       steps: [{ commandId: 'test.send', args: { sessionId: B.id } }],
@@ -374,6 +380,7 @@ describe('the Goodboy pane in the dock', () => {
   it('cancels the confirm with Esc and skips the rest', async () => {
     const kit = voiceTestKit({ store });
     await store.getState().startPlan({
+      workspaceId: A.workspaceId,
       utterance: 'send then mark',
       ports: kit.ports,
       steps: [
@@ -616,6 +623,7 @@ describe('the Goodboy pane in the dock', () => {
     const kit = voiceTestKit({ store });
     kit.failNext({ times: 1 });
     await store.getState().startPlan({
+      workspaceId: A.workspaceId,
       utterance: 'flake',
       ports: kit.ports,
       steps: [{ commandId: 'test.flaky', args: { sessionId: B.id } }],
@@ -696,6 +704,48 @@ describe('the Goodboy pane in the dock', () => {
   });
 });
 
+describe('the wide chat', () => {
+  it('widens to the reading column from the head and narrows back', () => {
+    render(<AssistantPane onClose={() => undefined} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Widen the chat' }));
+
+    expect(store.getState().maximizedDock).toBe('assistant');
+    fireEvent.click(screen.getByRole('button', { name: 'Narrow the chat' }));
+    expect(store.getState().maximizedDock).toBeNull();
+    screen.getByRole('button', { name: 'Widen the chat' });
+  });
+
+  it('narrows when a row opens a session, so the session is not hidden behind it', () => {
+    store.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null });
+    store.getState().maximizeDock({ kind: 'assistant' });
+
+    act(() => openFocusRef({ ref: { kind: 'session', id: B.id, label: B.goal } }));
+
+    expect(store.getState().maximizedDock).toBeNull();
+    expect(store.getState().currentSessionId).toBe(B.id);
+  });
+
+  it('keeps the chat wide when its own place is opened', () => {
+    store.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null });
+    store.getState().maximizeDock({ kind: 'assistant' });
+
+    act(() => openFocusRef({ ref: { kind: 'place', id: 'voice', label: 'Goodboy' } }));
+
+    expect(store.getState().maximizedDock).toBe('assistant');
+  });
+
+  it('opens the same chat, wide, from the Voice destination', async () => {
+    const { openDestination } = await import('../../../../shared/navigation/openDestination');
+
+    act(() => openDestination({ id: 'voice' }));
+
+    expect(store.getState().drawer?.kind).toBe('assistant');
+    expect(store.getState().maximizedDock).toBe('assistant');
+    expect(store.getState().appStudio).toBeNull();
+  });
+});
+
 describe('Goodboy follows you', () => {
   it('keeps the composer text when the pane closes and opens again', () => {
     const first = render(<AssistantPane onClose={() => undefined} />);
@@ -707,10 +757,12 @@ describe('Goodboy follows you', () => {
     expect(field().value).toBe('what needs me');
   });
 
-  it('names the place in the head from the screen you are on', async () => {
+  it('names the pane Goodboy with the Experimental chip and no place line', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
-    await screen.findByText(A.goal);
+    screen.getByRole('heading', { name: ASSISTANT_NAME });
+    screen.getByText('Experimental');
+    expect(screen.queryByText(A.goal)).toBeNull();
   });
 
   it('shows no place line under your words', () => {
@@ -725,7 +777,7 @@ describe('Goodboy follows you', () => {
     expect(document.querySelector('[data-assistant-place]')).toBeNull();
   });
 
-  it('lists the turns of this workspace and the old rows with no workspace', () => {
+  it('lists the turns of this workspace and hides the old rows with no workspace', () => {
     store.setState({ currentWorkspaceId: A.workspaceId });
     seedTurn({ id: 'turn-here', said: 'say here', items: [], workspaceId: A.workspaceId });
     seedTurn({ id: 'turn-old', said: 'say old', items: [], workspaceId: null });
@@ -733,8 +785,9 @@ describe('Goodboy follows you', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     screen.getByText('say here');
-    screen.getByText('say old');
+    expect(screen.queryByText('say old')).toBeNull();
     expect(screen.queryByText('say elsewhere')).toBeNull();
+    expect(store.getState().voiceTurns['turn-old']).toBeDefined();
   });
 
   it('offers Ask about this session after a code question answered in a session', () => {

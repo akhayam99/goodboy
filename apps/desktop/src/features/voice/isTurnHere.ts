@@ -8,8 +8,5 @@ type Params = {
 
 export const isTurnHere = ({ state, turnId }: Params): boolean => {
   const turn = state.voiceTurns[turnId];
-  return (
-    turn !== undefined &&
-    (turn.workspaceId === null || turn.workspaceId === voiceWorkspaceOf({ state }))
-  );
+  return turn !== undefined && turn.workspaceId === voiceWorkspaceOf({ state });
 };

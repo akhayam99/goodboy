@@ -41,10 +41,6 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
     files: ['features/calendar/components/CalendarPage/index.tsx'],
   },
   {
-    page: 'voice',
-    files: ['features/voice/components/VoicePage/index.tsx'],
-  },
-  {
     page: 'notifications',
     files: ['features/notifications/components/NotificationsStudio/index.tsx'],
   },
@@ -114,7 +110,6 @@ const PAGE_KIND_MEASURE: Readonly<Record<string, PageColumnWidth>> = {
   workflows: 'column',
   settings: 'column',
   calendar: 'full',
-  voice: 'column',
   yourList: 'column',
   calendarMeeting: 'column',
   workspace: 'column',
@@ -169,7 +164,6 @@ const SKELETON_BODY_OF: Readonly<Record<keyof typeof STUDIO_META, string>> = {
   chat: 'room',
   connections: 'cards',
   calendar: 'rows',
-  voice: 'rows',
   workspace: 'rows',
   yourList: 'rows',
   calendarMeeting: 'rows',

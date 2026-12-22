@@ -83,7 +83,6 @@ export const submitUtterance =
     text,
     language,
     source,
-    isFloating = false,
     isPicked = false,
     ports,
   }: SubmitUtteranceParams): Promise<SubmitVerdict> => {
@@ -95,7 +94,6 @@ export const submitUtterance =
     const workspaceId = ports.readWorkspace();
     const captureId = source === 'voice' ? (get().voiceHeard?.captureId ?? null) : null;
     get().voiceShowHeard({
-      isFloating,
       heard: {
         id: heardId,
         captureId,

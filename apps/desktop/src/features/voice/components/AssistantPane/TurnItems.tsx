@@ -41,7 +41,15 @@ export const TurnItems = ({ turn, ports }: Props) => {
   const lastRead = reads[reads.length - 1];
   const hasAnswer = items.some((item) => item.kind === 'answer');
   const isLoneDone = !isStopped && items.filter((item) => item.kind === 'action').length === 1;
-  const isWorking = turn.status === 'running' && !hasAnswer;
+  const hasActionOrQuestion = items.some(
+    (item) => item.kind === 'action' || item.kind === 'choice',
+  );
+  const isAsking = useAppStore((state) => {
+    const plan = planHereOf({ state });
+    return plan?.id === turn.id && plan.status === 'needs';
+  });
+  const isWorking =
+    turn.status === 'running' && !isStopped && !hasAnswer && !hasActionOrQuestion && !isAsking;
   return (
     <>
       {groups.map((group, index) => {
@@ -90,7 +98,7 @@ export const TurnItems = ({ turn, ports }: Props) => {
         }
         return null;
       })}
-      {isWorking && lastRead?.kind === 'read' ? <WorkingLine label={lastRead.label} /> : null}
+      {isWorking ? <WorkingLine label={lastRead?.kind === 'read' ? lastRead.label : null} /> : null}
       {handoff === null ? null : <AskHandoffRow handoff={handoff} />}
     </>
   );

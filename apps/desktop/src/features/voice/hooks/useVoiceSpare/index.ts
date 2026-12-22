@@ -7,10 +7,8 @@ import { voiceWarmPool } from '../../../../store/slices/voice/warm/voiceWarmPool
 
 export const useVoiceSpare = (): void => {
   const isPaneOpen = useAppStore((state) => selectGridTool({ state, kind: 'assistant' }) !== null);
-  const isVoicePage = useAppStore((state) => state.appStudio?.kind === 'voice');
-  const isIntent = isPaneOpen || isVoicePage;
   useEffect(() => {
-    if (isIntent) {
+    if (isPaneOpen) {
       warmSpeechEngine();
       const state = useAppStore.getState();
       ensureVoiceSpare({
@@ -19,6 +17,6 @@ export const useVoiceSpare = (): void => {
         workspaceId: state.currentWorkspaceId,
       });
     }
-  }, [isIntent]);
+  }, [isPaneOpen]);
   useEffect(() => () => voiceWarmPool.close(), []);
 };

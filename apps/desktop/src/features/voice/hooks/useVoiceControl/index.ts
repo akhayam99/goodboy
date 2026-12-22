@@ -85,7 +85,7 @@ export const useVoiceControl = (): void => {
       sessionId: state.currentSessionId,
       workspaceId: state.currentWorkspaceId,
     });
-    state.voiceListen({ captureId: null, isFloating: state.appStudio?.kind !== 'voice' });
+    state.voiceListen({ captureId: null });
   }, []);
 
   const onFault = useCallback(({ error }: FaultParams) => {

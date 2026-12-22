@@ -3,6 +3,7 @@ import { DrawerFrame } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { voiceWorkspaceOf } from '../../voiceWorkspaceOf';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { ExperimentalChip } from '../../../../shared/components/ExperimentalChip';
 import { PageGuideButton } from '../../../help/PageGuideButton';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import { useAssistantInput } from '../../hooks/useAssistantInput';
@@ -10,10 +11,14 @@ import { useAssistantKeys } from '../../hooks/useAssistantKeys';
 import { useVoiceTurnIds } from '../../hooks/useVoiceTurnIds';
 import { openChoiceTurnIdOf } from '../../openChoiceTurnIdOf';
 import { planHereOf } from '../../planHereOf';
-import { placeLabelOf } from '../../placeLabelOf';
 import { AssistantEmpty } from './AssistantEmpty';
 import { AssistantInput } from './AssistantInput';
+import { AssistantMenu } from './AssistantMenu';
 import { AssistantThread } from './AssistantThread';
+import { HeardLine } from './HeardLine';
+import { MicNotice } from './MicNotice';
+import { ReadingColumn } from './ReadingColumn';
+import { WidenButton } from './WidenButton';
 import { WatchCount } from '../Watches/WatchCount';
 import { WatchList } from '../Watches/WatchList';
 
@@ -25,21 +30,33 @@ export const AssistantPane = ({ onClose }: Props) => {
   const input = useAssistantInput();
   const [isWatchesOpen, setWatchesOpen] = useState(false);
   const watchWorkspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
-  const scope = useAppStore((state) => placeLabelOf({ state }));
   const plan = useAppStore((state) => planHereOf({ state }));
   const hasTurns = useVoiceTurnIds().length > 0;
-  const isLive = useAppStore((state) => state.voiceMic === 'listening');
+  const mic = useAppStore((state) => state.voiceMic);
+  const isLive = useAppStore(
+    (state) => state.voiceMic === 'listening' || state.voiceHeard?.verdict === 'working',
+  );
+  const isWide = useAppStore((state) => state.maximizedDock === 'assistant');
   const openChoiceTurnId = useAppStore((state) => openChoiceTurnIdOf({ state }));
   useAssistantKeys({ plan, openChoiceTurnId, ports: input.ports });
 
-  const composer = <AssistantInput input={input} />;
+  const composer = (
+    <ReadingColumn isWide={isWide}>
+      <AssistantInput input={input} />
+    </ReadingColumn>
+  );
 
   return (
     <DrawerFrame
       isDock
       title={ASSISTANT_NAME}
+      titleContent={
+        <span className="flex min-w-0 items-center gap-default">
+          <h2 className="truncate">{ASSISTANT_NAME}</h2>
+          <ExperimentalChip />
+        </span>
+      }
       icon={CONCEPT_ICONS.voice}
-      count={scope}
       onClose={onClose}
       action={
         <>
@@ -48,17 +65,29 @@ export const AssistantPane = ({ onClose }: Props) => {
             isOpen={isWatchesOpen}
             onToggle={() => setWatchesOpen((isOpen) => !isOpen)}
           />
+          <WidenButton />
           <PageGuideButton />
         </>
       }
+      menu={<AssistantMenu />}
       dock={composer}
     >
-      {isWatchesOpen ? <WatchList workspaceId={watchWorkspaceId} /> : null}
-      {hasTurns || isLive ? (
-        <AssistantThread ports={input.ports} />
-      ) : (
-        <AssistantEmpty commands={input.ports.commands} onExample={input.fill} />
-      )}
+      <ReadingColumn isWide={isWide}>
+        <div className="flex min-w-0 flex-col gap-section">
+          <MicNotice mic={mic} />
+          {isWatchesOpen ? <WatchList workspaceId={watchWorkspaceId} /> : null}
+          {hasTurns || isLive ? (
+            <AssistantThread ports={input.ports} />
+          ) : (
+            <AssistantEmpty
+              commands={input.ports.commands}
+              onExample={input.fill}
+              isWide={isWide}
+            />
+          )}
+          <HeardLine ports={input.ports} />
+        </div>
+      </ReadingColumn>
     </DrawerFrame>
   );
 };

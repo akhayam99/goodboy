@@ -32,12 +32,7 @@ export const clearVoiceTurns =
         const isCleared = entry.workspaceId === workspaceId && entry.status !== 'running';
         return isCleared ? [] : [entry];
       });
-      const peekId = state.voicePeekId;
-      const isPeekKept = peekId !== null && kept.some((entry) => entry.id === peekId);
-      return {
-        ...turnsStateOf({ entries: kept }),
-        voicePeekId: isPeekKept ? peekId : null,
-      };
+      return turnsStateOf({ entries: kept });
     });
     return true;
   };

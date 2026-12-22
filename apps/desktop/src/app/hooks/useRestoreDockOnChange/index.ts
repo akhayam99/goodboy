@@ -17,7 +17,7 @@ export const useRestoreDockOnChange = ({ maximized, open }: Params): void => {
     }
     const now = openKey === '' ? [] : openKey.split(',');
     const isGone = !now.includes(maximized);
-    const isAdded = now.some((key) => !was.includes(key));
+    const isAdded = now.some((key) => key !== maximized && !was.includes(key));
     if (isGone || isAdded) {
       restoreShellPanel();
     }

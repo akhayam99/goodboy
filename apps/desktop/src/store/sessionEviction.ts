@@ -485,7 +485,6 @@ export const NON_SESSION_STATE_KEYS = [
   'voiceHeard',
   'voiceDictation',
   'voiceLevel',
-  'voicePeekId',
   'voiceDraft',
   'voiceThread',
   'voiceTopics',

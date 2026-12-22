@@ -1,6 +1,7 @@
 import type { VoiceFocusRef, VoiceTurnItem } from '@goodboy/types';
 import type { Plan, PlanStep, StepStatus } from '../../../../../../features/commands/plan';
 import { historyOutcomeOf } from '../../../../../../features/voice/historyOutcomeOf';
+import { voiceWorkspaceOf } from '../../../../../../features/voice/voiceWorkspaceOf';
 import { turnEntryOf } from '../../../../../../features/voice/turnEntryOf';
 import { turnsStateOf } from '../../../../../../features/voice/turnsStateOf';
 import { useAppStore } from '../../../../../../store';
@@ -8,7 +9,17 @@ import { REPLACED_BY_NEWER } from '../../../../../../store/slices/voice/replaced
 import type { VoiceTurnEntry } from '../../../../../../store/slices/voice/state';
 
 export type AssistantVariant =
-  'empty' | 'working' | 'confirm' | 'choice' | 'failed' | 'answer' | 'failover' | 'interrupted';
+  | 'empty'
+  | 'thinking'
+  | 'working'
+  | 'action'
+  | 'confirm'
+  | 'choice'
+  | 'failed'
+  | 'answer'
+  | 'wide'
+  | 'failover'
+  | 'interrupted';
 
 type VariantParams = {
   readonly variant: AssistantVariant;
@@ -21,6 +32,7 @@ type SceneStep = {
   readonly reason: string | null;
   readonly pendingText: string | null;
   readonly verb: string;
+  readonly undoId?: string;
 };
 
 type TurnParams = {
@@ -57,7 +69,7 @@ const stepOf = ({ step, index }: StepParams): PlanStep => ({
   isConfirmed: step.status !== 'needs',
   outcome: null,
   reason: step.reason,
-  undoId: null,
+  undoId: step.undoId ?? null,
   inverse: null,
   seen: null,
 });
@@ -87,7 +99,7 @@ const entryOf = ({ turn }: SceneTurnParams): VoiceTurnEntry => {
     reason: step.reason,
     touched: [],
     inverse: null,
-    undoId: null,
+    undoId: step.undoId ?? null,
   }));
   return turnEntryOf({
     id: turn.id,
@@ -99,6 +111,7 @@ const entryOf = ({ turn }: SceneTurnParams): VoiceTurnEntry => {
     steps,
     items: turn.items,
     createdAt: atOf({ minutesAgo: turn.minutesAgo }),
+    workspaceId: voiceWorkspaceOf({ state: useAppStore.getState() }),
   });
 };
 
@@ -119,31 +132,47 @@ const READS: ReadonlyArray<VoiceTurnItem> = [
   },
 ];
 
+const THINKING: TurnParams = {
+  id: 'scene-thinking',
+  said: 'se i test passano, mergia la 318 e dillo al Lead',
+  languages: ['it'],
+  status: 'running',
+  minutesAgo: 0,
+  steps: [],
+  items: [],
+};
+
 const WORKING: TurnParams = {
   id: 'scene-working',
   said: 'se i test passano, mergia la 318 e dillo al Lead',
   languages: ['it'],
   status: 'running',
   minutesAgo: 1,
+  steps: [],
+  items: READS,
+};
+
+const ACTION: TurnParams = {
+  id: 'scene-action',
+  said: 'filtra la board per payments-api',
+  languages: ['it'],
+  status: 'done',
+  minutesAgo: 1,
   steps: [
     {
-      commandId: 'pullRequest.merge',
-      text: 'Ran the tests in payments-api',
+      commandId: 'board.filter',
+      text: 'Filter board by payments-api',
       status: 'done',
       reason: null,
       pendingText: null,
-      verb: 'Merge',
-    },
-    {
-      commandId: 'agent.message',
-      text: 'Tell the Lead of payments-api that #318 is merged',
-      status: 'running',
-      reason: null,
-      pendingText: null,
-      verb: 'Send',
+      verb: 'Filter',
+      undoId: 'scene-undo',
     },
   ],
-  items: [...READS, { kind: 'action', stepIndex: 0 }, { kind: 'action', stepIndex: 1 }],
+  items: [
+    { kind: 'action', stepIndex: 0 },
+    { kind: 'end', text: 'Done.' },
+  ],
 };
 
 const CONFIRM: TurnParams = {
@@ -270,11 +299,14 @@ const BEFORE: Readonly<Partial<Record<AssistantVariant, TurnParams>>> = {
 
 const OPEN_FIRST: Readonly<Record<AssistantVariant, TurnParams | null>> = {
   empty: null,
+  thinking: THINKING,
   working: WORKING,
+  action: ACTION,
   confirm: CONFIRM,
   choice: CHOICE,
   failed: FAILED,
   answer: ANSWER,
+  wide: ANSWER,
   failover: ANSWER,
   interrupted: ANSWER,
 };
@@ -301,7 +333,6 @@ export const installAssistantScene = ({ variant }: VariantParams): void => {
   useAppStore.setState({
     voiceMic: 'ready',
     voiceHeard: null,
-    voicePeekId: null,
     voicePlan: turn !== null && turn.steps.length > 0 ? planOf({ turn }) : null,
     voiceAnsweredBy:
       variant === 'failover' ? { providerId: 'codex', model: 'gpt-5.6-luna', effort: 'low' } : null,
@@ -312,4 +343,7 @@ export const installAssistantScene = ({ variant }: VariantParams): void => {
     }),
   });
   useAppStore.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null });
+  if (variant === 'wide') {
+    useAppStore.getState().maximizeDock({ kind: 'assistant' });
+  }
 };

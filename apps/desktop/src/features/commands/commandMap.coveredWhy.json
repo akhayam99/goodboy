@@ -30,5 +30,5 @@
   "store:models.setRole": "a model role is set on the Models section of settings",
   "store:storage.cleanUp": "the cleanup runs from the Storage section of settings",
   "store:update.install": "the check opens the update card; it installs there, because a restart ends the voice",
-  "store:voice.repeat": "the last answer stays on the Voice page"
+  "store:voice.repeat": "the last answer stays in the Goodboy chat"
 }
