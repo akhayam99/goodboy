@@ -258,7 +258,14 @@ const press = ({ event, sessionId, title, isPinned }: PressParams): void => {
     endDrag();
   };
   window.addEventListener('pointerup', release, { signal: listeners.signal, capture: true });
-  window.addEventListener('pointercancel', release, { signal: listeners.signal, capture: true });
+  window.addEventListener(
+    'pointercancel',
+    () => {
+      listeners.abort();
+      cancel();
+    },
+    { signal: listeners.signal, capture: true },
+  );
 };
 
 const lift = ({ sessionId, title, isPinned }: SourceParams): void => {

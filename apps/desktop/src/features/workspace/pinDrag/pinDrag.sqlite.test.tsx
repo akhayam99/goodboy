@@ -203,6 +203,25 @@ const dragRow = async ({
 const insertMarks = (): number => document.querySelectorAll('[data-drop-mark="insert"]').length;
 
 describe('dragging a sidebar session onto Pinned', () => {
+  it('leaves the pins alone when the system cancels the pointer', async () => {
+    await pin([LEDGER, NOTIFY]);
+    mountSidebar();
+    const box = ROWS[PAYMENTS] ?? new DOMRect();
+    press({ id: PAYMENTS, x: box.x + 20, y: box.y + 16 });
+    moveTo({ x: 100, y: 160 });
+    expect(insertMarks()).toBe(1);
+
+    await act(async () => {
+      fireEvent.pointerCancel(window, { clientX: 100, clientY: 160, pointerId: 1 });
+      await Promise.resolve();
+    });
+
+    expect(insertMarks()).toBe(0);
+    expect(pinDragStore.get()).toBeNull();
+    expect(pinned()).toEqual([LEDGER, NOTIFY]);
+    expect(await stored()).toEqual([LEDGER, NOTIFY]);
+  });
+
   it('pins it at the place of the drop line and draws that line while it hovers', async () => {
     await pin([LEDGER, NOTIFY]);
     mountSidebar();
