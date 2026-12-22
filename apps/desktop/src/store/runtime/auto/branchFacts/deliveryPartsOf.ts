@@ -1,9 +1,10 @@
 import {
   isUsableMount,
   type LeadDeliveryPart,
+  type PickableMount,
   type MountPullRequestFact,
 } from '@goodboy/core/auto';
-import { userActsLineOf } from '@goodboy/core/auto/user-acts';
+import { userActsLineOf, type UserActsScope } from '@goodboy/core/auto/user-acts';
 import type { AutoOutboxRow, AutoTree } from '@goodboy/db';
 import { buildDeliveryMessage } from '../buildDeliveryMessage';
 import { finishedMountsOf } from './finishedMountsOf';
@@ -16,6 +17,25 @@ type Params = {
   readonly tree: AutoTree;
   readonly rows: ReadonlyArray<AutoOutboxRow>;
   readonly nowMs?: number;
+};
+
+type ScopeParams = {
+  readonly mounts: ReadonlyArray<PickableMount>;
+  readonly finishedIds: ReadonlyArray<string>;
+};
+
+const scopeOf = ({ mounts, finishedIds }: ScopeParams): UserActsScope => {
+  const named = mounts
+    .filter((mount) => isUsableMount({ mount }))
+    .flatMap((mount) => (mount.mountName == null ? [] : [mount]));
+  return {
+    finishedNames: named
+      .filter((mount) => finishedIds.includes(mount.id))
+      .map((mount) => mount.mountName ?? ''),
+    liveNames: named
+      .filter((mount) => !finishedIds.includes(mount.id))
+      .map((mount) => mount.mountName ?? ''),
+  };
 };
 
 export const deliveryPartsOf = async ({
@@ -54,7 +74,7 @@ export const deliveryPartsOf = async ({
     divergedLine,
     pullRequests: known.flat(),
     finishedIds,
-    userActsLine: userActsLineOf({ acts, isWaived }),
+    userActsLine: userActsLineOf({ acts, isWaived, scope: scopeOf({ mounts, finishedIds }) }),
     nowMs,
   });
 };
