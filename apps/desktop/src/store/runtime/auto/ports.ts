@@ -561,6 +561,7 @@ export type AutoPorts = Readonly<{
   readRemoteHead: (params: ReadRemoteHeadParams) => Promise<RemoteRead>;
   readBranchFacts: (params: ReadBranchFactsParams) => Promise<BranchFactsParts>;
   readKnownPullRequest: (params: ReadKnownPullRequestParams) => Promise<KnownPullRequest | null>;
+  readPullRequestEnded: (params: ReadKnownPullRequestParams) => Promise<boolean>;
   listChecks: (params: ListChecksParams) => Promise<AutoCheckList>;
   runCheck: (params: RunCheckParams) => Promise<CheckReport['status']>;
   cancelRun: (params: CancelRunParams) => Promise<CancelRunOutcome>;

@@ -103,6 +103,7 @@ export type StoredDelivery = Readonly<{
   text: string;
   rowIds: ReadonlyArray<string>;
   turn?: number;
+  at?: number;
 }>;
 
 export const EMPTY_USER_FACTS: UserFacts = {
@@ -176,6 +177,7 @@ export const storedDeliveryOf = ({ value }: ValueParams): StoredDelivery | null 
   const text = delivery['text'];
   const rowIds = delivery['rowIds'];
   const turn = delivery['turn'];
+  const at = delivery['at'];
   if (typeof text !== 'string' || !Array.isArray(rowIds)) {
     return null;
   }
@@ -183,5 +185,6 @@ export const storedDeliveryOf = ({ value }: ValueParams): StoredDelivery | null 
     text,
     rowIds: rowIds.filter((id: unknown): id is string => typeof id === 'string'),
     ...(typeof turn === 'number' && Number.isInteger(turn) && turn > 0 && { turn }),
+    ...(typeof at === 'number' && Number.isFinite(at) && { at }),
   };
 };

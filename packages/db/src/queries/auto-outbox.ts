@@ -298,7 +298,12 @@ export const claimAutoOutboxStatement = ({
 type StoreOutboxDeliveryStatementParams = {
   readonly outboxId: AutoOutboxId;
   readonly claimedBy: string;
-  readonly delivery: Readonly<{ text: string; rowIds: ReadonlyArray<string>; turn?: number }>;
+  readonly delivery: Readonly<{
+    text: string;
+    rowIds: ReadonlyArray<string>;
+    turn?: number;
+    at?: number;
+  }>;
   readonly abortCode: string;
 };
 

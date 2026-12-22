@@ -1,22 +1,27 @@
 import {
   isUsableMount,
+  userActsLineOf,
   type LeadDeliveryPart,
   type MountPullRequestFact,
 } from '@goodboy/core/auto';
 import type { AutoOutboxRow, AutoTree } from '@goodboy/db';
 import { buildDeliveryMessage } from '../buildDeliveryMessage';
+import { finishedMountIdsOf } from './finishedMountIdsOf';
+import { userActsOf } from './userActsOf';
 import type { AgentVerbContext } from '../verbContext';
 
 type Params = {
   readonly ctx: AgentVerbContext;
   readonly tree: AutoTree;
   readonly rows: ReadonlyArray<AutoOutboxRow>;
+  readonly nowMs?: number;
 };
 
 export const deliveryPartsOf = async ({
   ctx,
   tree,
   rows,
+  nowMs = ctx.now(),
 }: Params): Promise<ReadonlyArray<LeadDeliveryPart>> => {
   const mounts = await ctx.ports.loadMounts({ sessionId: tree.sessionId });
   const known = await Promise.all(
@@ -32,6 +37,12 @@ export const deliveryPartsOf = async ({
           : [{ mountId: mount.id, mountName: mount.mountName, pullRequest }];
       }),
   );
+  const finishedIds = await finishedMountIdsOf({
+    ports: ctx.ports,
+    sessionId: tree.sessionId,
+    mounts,
+  });
+  const acts = await userActsOf({ db: ctx.db, tree, mounts, untilMs: nowMs });
   const divergedLine = (await ctx.ports.readDivergedLine?.({ mounts })) ?? '';
   return buildDeliveryMessage({
     db: ctx.db,
@@ -40,6 +51,8 @@ export const deliveryPartsOf = async ({
     mounts,
     divergedLine,
     pullRequests: known.flat(),
-    nowMs: ctx.now(),
+    finishedIds,
+    userActsLine: userActsLineOf({ acts }),
+    nowMs,
   });
 };

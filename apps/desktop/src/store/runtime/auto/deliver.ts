@@ -34,6 +34,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type AutoReservationId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
+import { closeOrphanTree, isSessionGone } from './closeOrphanTree';
 import { deliveryPartsOf } from './branchFacts/deliveryPartsOf';
 import type { OwnTurns } from './createOwnTurns';
 import { chooseDeliveryRows } from './deliveryRows';
@@ -113,6 +114,7 @@ type ClaimStatementsParams = {
   readonly rows: ReadonlyArray<AutoOutboxRow>;
   readonly runId: string;
   readonly text: string;
+  readonly at: number;
 };
 
 const claimStatements = ({
@@ -121,6 +123,7 @@ const claimStatements = ({
   rows,
   runId,
   text,
+  at,
 }: ClaimStatementsParams): ReadonlyArray<Statement> => {
   const primary = rows[0];
   const nowMs = ctx.now();
@@ -157,7 +160,7 @@ const claimStatements = ({
     storeAutoOutboxDeliveryStatement({
       outboxId: primary.id,
       claimedBy: ownerId,
-      delivery: { text, rowIds: rows.map((row) => row.id), turn: tree.turnsUsed + 1 },
+      delivery: { text, rowIds: rows.map((row) => row.id), turn: tree.turnsUsed + 1, at },
       abortCode: ABORT_STORE,
     }),
     {
@@ -306,6 +309,10 @@ export const deliverNext = async ({
   if (tree.stopState !== 'none' || tree.phase === 'stopping' || tree.phase === 'stopped') {
     return { kind: 'idle', reason: 'stopped' };
   }
+  if (await isSessionGone({ ctx, tree })) {
+    await closeOrphanTree({ ctx, tree });
+    return { kind: 'idle', reason: 'stopped' };
+  }
   const pending = await listAutoOutbox({ db: ctx.db, treeId, states: ['pending'] });
   const isIdle = await hasNoRunningChild({ ctx, tree, pending });
   const isAtOnce = isMessageAtOnce({ tree, pending });
@@ -348,14 +355,13 @@ export const deliverNext = async ({
     return { kind: 'idle', reason: 'blocked' };
   }
   const stored = storedDeliveryOf({ value: primary.payload });
-  const parts =
-    stored !== null && stored.rowIds.length === rows.length
-      ? null
-      : await deliveryPartsOf({ ctx, tree, rows });
+  const isStoredKept = stored !== null && stored.rowIds.length === rows.length;
+  const at = isStoredKept ? (stored.at ?? ctx.now()) : ctx.now();
+  const parts = isStoredKept ? null : await deliveryPartsOf({ ctx, tree, rows, nowMs: at });
   const text = parts === null ? (stored?.text ?? '') : joinDeliveryParts({ parts });
   const resumeText = parts === null ? undefined : joinDeliveryParts({ parts, isResumed: true });
   const runId = ctx.ports.newId();
-  const claims = claimStatements({ ctx, tree, rows, runId, text });
+  const claims = claimStatements({ ctx, tree, rows, runId, text, at });
   const claimed = await ctx.db.transaction({ statements: claims });
   if (claimed.status === 'aborted') {
     if (claimed.abortCode === ABORT_BUDGET) {

@@ -513,7 +513,22 @@ already holds carries an empty `resumedText`.
   GitHub state, else a live row of `mount_pr_links`) adds one line,
   `PULL REQUEST ALREADY OPEN` with the number, the state and the checks
   (`openPullRequestLineOf`, the `pullRequest` part). A merged or closed one adds
-  none.
+  none, and the MOUNTS line marks its mount "finished: its pull request ended"
+  (`finishedMountIdsOf`, `readPullRequestEnded`: the state the app saw, else the
+  last link of the mount when no link is live), the same on GitHub, GitLab and
+  Bitbucket.
+- What the user did by hand reaches the Lead once, as the `userActs` news part,
+  "WHAT THE USER DID BY HAND SINCE YOUR LAST TURN" (`userActsLineOf`,
+  `userActsOf`): the pull request merged or closed, a branch switch, a rebase
+  and a project detached, one plain line each, read from `session_events`. A
+  merged or closed pull request adds "This branch is finished. New work needs a
+  new task: say so in one line and delegate no writer to it." The window opens at
+  the `at` of the last accepted delivery (stored beside its text) and closes at
+  the `at` of this one, so a retried delivery repeats nothing and the next one
+  starts after it.
+- A message that could mean more than one artifact carries "ask the user" at
+  levels 1 to 3 and "take the newest and say which in one line" at levels 4 and
+  5 (`factsLines`).
 - An answer to an ask (start, push, pull request, dependency or change grant)
   reaches the Lead as a `user` row with origin `permission`
   (`tellLeadTheAnswer`, called by `answerAsk` after a yes or a no that took

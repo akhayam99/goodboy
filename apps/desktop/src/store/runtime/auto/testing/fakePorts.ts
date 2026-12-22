@@ -1,4 +1,5 @@
 import type { RangeCommit } from '../../../../features/worktree/rangeCommit';
+import { isPullRequestLive } from '@goodboy/core/auto';
 import type {
   CheckReport,
   HostActionOutcome,
@@ -654,7 +655,14 @@ export const makeFakePorts = ({
         }
       );
     },
-    readKnownPullRequest: async ({ mountId }) => knownPullRequests.get(mountId) ?? null,
+    readKnownPullRequest: async ({ mountId }) => {
+      const known = knownPullRequests.get(mountId);
+      return known != null && isPullRequestLive({ pullRequest: known }) ? known : null;
+    },
+    readPullRequestEnded: async ({ mountId }) => {
+      const known = knownPullRequests.get(mountId);
+      return known != null && !isPullRequestLive({ pullRequest: known });
+    },
     readBranchFacts: async (params) => {
       factReads.push(params);
       const next = branchFacts.get(params.mountId) ?? CLEAN_FACTS;

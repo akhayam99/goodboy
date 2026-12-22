@@ -273,3 +273,32 @@ export const listSessionEvents = async ({
   );
   return rows.map((row) => toSessionEvent({ row }));
 };
+
+type ListWindowParams = {
+  readonly db: Database;
+  readonly sessionId: SessionId;
+  readonly kinds: ReadonlyArray<SessionEventKind>;
+  readonly afterMs: number;
+  readonly untilMs: number;
+};
+
+export const listSessionEventsInWindow = async ({
+  db,
+  sessionId,
+  kinds,
+  afterMs,
+  untilMs,
+}: ListWindowParams): Promise<ReadonlyArray<SessionEvent>> => {
+  if (kinds.length === 0) {
+    return [];
+  }
+  const marks = kinds.map(() => '?').join(', ');
+  const rows = await db.select<SessionEventRow>(
+    `SELECT id, session_id, kind, payload_json, created_at
+       FROM session_events
+      WHERE session_id = ? AND kind IN (${marks}) AND created_at > ? AND created_at <= ?
+      ORDER BY created_at ASC, id ASC`,
+    [sessionId, ...kinds, afterMs, untilMs],
+  );
+  return rows.map((row) => toSessionEvent({ row }));
+};
