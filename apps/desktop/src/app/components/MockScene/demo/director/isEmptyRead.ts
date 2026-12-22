@@ -2,6 +2,7 @@ const EMPTY_TABLES: ReadonlyArray<string> = [
   'auto_artifacts',
   'workspace_starred_issues',
   'work_events',
+  'nudge_events',
 ];
 
 const IMPACT_FROM_SESSIONS = /\b(?:FROM|JOIN) sessions s\b/;

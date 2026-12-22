@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { seedEntryReads } from './seedEntryReads';
 import { brandId } from '@goodboy/types';
 import type {
   SessionExternalTask,
@@ -922,6 +923,7 @@ export const seedBoardScene = (): void => {
     loadArchivedSessions: async () => undefined,
     loadProjectGitStatus: async () => undefined,
   });
+  seedEntryReads();
 };
 
 type BoardFrame = {

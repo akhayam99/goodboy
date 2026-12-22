@@ -29,6 +29,7 @@ export const NextOverflow = ({ sessionId, cards, actionsFor }: Props) => {
           actionsFor={actionsFor}
           density="row"
           isPrimary={false}
+          isGone={false}
           project={null}
         />
       ))}
