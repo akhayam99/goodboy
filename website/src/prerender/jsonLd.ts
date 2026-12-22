@@ -4,6 +4,7 @@ import { BUILD_ASSET_URLS } from '../lib/downloads';
 import { SITE } from '../lib/site';
 import type { GuideFaq } from '../pages/content/Guide';
 import { guideFaqOf } from '../pages/content/guides/guideFaqOf';
+import { HOME_FAQ } from '../pages/home/sections/HOME_FAQ';
 import type { PageKind, PageMeta } from './PageMeta';
 import { RELEASES } from './RELEASES';
 import { STATIC_PAGES } from './STATIC_PAGES';
@@ -138,7 +139,7 @@ const webPage = ({ page }: Params) => {
 };
 
 export const jsonLd = ({ page }: Params) => {
-  const faq = page.kind === 'guide' ? guideFaqOf({ path: page.path }) : undefined;
+  const faq = page.kind === 'home' ? HOME_FAQ : guideFaqOf({ path: page.path });
   const graph = [
     organization(),
     website(),
