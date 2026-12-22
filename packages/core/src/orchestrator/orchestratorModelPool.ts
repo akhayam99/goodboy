@@ -1,4 +1,4 @@
-import { PROVIDER_IDS } from '@goodboy/types';
+import { PROVIDER_IDS, type CatalogModel } from '@goodboy/types';
 import { getProviderModelPrice } from '../providers/model-price';
 import { selectableModels, type HiddenModels } from '../providers/modelVisibility';
 import { MODEL_CATALOGS } from '../providers/catalogs';
@@ -19,9 +19,12 @@ export const orchestratorModelPool = ({
 }: Params): ReadonlyArray<OrchestratorModelOption> => {
   const options: Array<OrchestratorModelOption> = [];
   for (const provider of availability.providerOrder ?? PROVIDER_IDS) {
-    const models =
+    const models: ReadonlyArray<CatalogModel> =
       hidden == null ? MODEL_CATALOGS[provider] : selectableModels({ provider, hidden });
     for (const model of models) {
+      if (model.isRuntime === true) {
+        continue;
+      }
       const status = workflowRoutingAvailability({
         pick: {
           provider,

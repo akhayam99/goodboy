@@ -349,4 +349,22 @@ export const COPILOT_CATALOG = [
     efforts: NO_EFFORTS,
     defaultEffort: 'medium',
   },
+  {
+    key: 'grok-4.7',
+    label: 'Grok 4.7',
+    tier: 'turn',
+    contextWindow: CONTEXT_WINDOW,
+    presentation: {
+      family: 'other',
+      group: 'Grok',
+      version: '4.7',
+      order: 62,
+      costTier: 'mid',
+    },
+    provider: 'copilot',
+    cliId: 'grok-4.7',
+    minCliVersion: '1.0.105',
+    efforts: NO_EFFORTS,
+    defaultEffort: 'medium',
+  },
 ] satisfies ReadonlyArray<CopilotModel>;

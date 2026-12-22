@@ -4,9 +4,9 @@ import { PROVIDER_IDS } from '@goodboy/types';
 import { canTestConnection } from './canTestConnection';
 
 describe('canTestConnection', () => {
-  it('tests the account of anthropic, cursor and codex, and no other provider', () => {
+  it('tests the account or the model list of six providers, and no other', () => {
     const testable = PROVIDER_IDS.filter((providerId) => canTestConnection({ providerId }));
 
-    expect(testable).toEqual(['anthropic', 'cursor', 'codex']);
+    expect(testable).toEqual(['anthropic', 'cursor', 'codex', 'gemini', 'copilot', 'opencode']);
   });
 });

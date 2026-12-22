@@ -9,9 +9,12 @@ import { ModelsGroup } from './index';
 
 type SaveSetting = (key: string, value: string) => Promise<void>;
 
+type ListedEntry = { readonly providerId: string; readonly ids: ReadonlyArray<string> };
+
 const { state } = vi.hoisted(() => ({
   state: {
     settings: {} as Record<string, string>,
+    listedModels: Array.from<ListedEntry>([]),
     saveSetting: vi.fn<SaveSetting>(async () => undefined),
   },
 }));
@@ -27,6 +30,7 @@ const savedHidden = (): unknown => {
 
 beforeEach(() => {
   state.settings = {};
+  state.listedModels = [];
   state.saveSetting.mockClear();
 });
 
@@ -84,5 +88,24 @@ describe('ModelsGroup', () => {
     expect(tooltipTextOf({ element: screen.getByText('Models') })).toBe(
       "Hidden models aren't used by agents, unless a task names one.",
     );
+  });
+
+  it('says once, quietly, how many listed models the catalog lacks, and nothing when none', () => {
+    const { rerender } = render(<ModelsGroup providerId="cursor" isFocused={false} />);
+    expect(screen.queryByText(/this CLI lists/)).toBeNull();
+
+    state.listedModels = [{ providerId: 'cursor', ids: ['harborline-fast', 'northwind-lite'] }];
+    rerender(<ModelsGroup providerId="cursor" isFocused={false} />);
+    screen.getByText("2 models this CLI lists aren't in the Goodboy catalog yet");
+
+    state.listedModels = [{ providerId: 'cursor', ids: ['harborline-fast'] }];
+    rerender(<ModelsGroup providerId="cursor" isFocused={false} />);
+    screen.getByText("1 model this CLI lists isn't in the Goodboy catalog yet");
+  });
+
+  it('shows the line only on the provider whose CLI listed the ids', () => {
+    state.listedModels = [{ providerId: 'cursor', ids: ['harborline-fast'] }];
+    render(<ModelsGroup providerId="anthropic" isFocused={false} />);
+    expect(screen.queryByText(/this CLI lists/)).toBeNull();
   });
 });
