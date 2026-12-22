@@ -182,13 +182,15 @@ while it waits, and the phone answer says the message waits.
   pending rows and sends nothing more. Later messages of the tree find a row with
   `isMergedWaived` and are not held, and the delivery states the choice instead of
   "This branch is finished" (see `docs/auto/blocks.md`).
-- **Start a new Lead** runs `startLeadFromNotes` with the texts of all held messages
-  as the goal, then withdraws each row through the withdraw port (which takes
-  `branch_merged` rows like `stopped` ones). It opens the new task even when a
-  withdraw failed, which has its own sentence. A message with an attachment stays
-  held, because `startLeadFromNotes` carries text only; when every held message has
-  one, the button is not shown. If the new Lead fails to start, the rows stay held
-  and the error shows.
+- **Start a new Lead** first takes each held message without a picture off this
+  branch through the withdraw port (which takes `branch_merged` rows like `stopped`
+  ones), then runs `startLeadFromNotes` with the texts it took as the goal and opens
+  the new task. A message that already went to the Lead is not carried. If a withdraw
+  fails, no Lead starts. If the new Lead fails to start, `putBack` sends each taken
+  text to this Lead again, so it is held again, and the error says so ("Your messages
+  are held on this branch again."), or says they were taken off and could not be put
+  back. A message with an attachment stays held, because `startLeadFromNotes` carries
+  text only; when every held message has one, the button is not shown.
 
 ## A message the tree cannot take
 
