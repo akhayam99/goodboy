@@ -192,7 +192,7 @@ describe('Close branch asks first and names what happens to the folder', () => {
     );
   });
 
-  it('shows the reason and leaves the branch as it was when the removal fails', async () => {
+  it('rejects with the reason so the confirmation shows it when the removal fails', async () => {
     const unmountMount = vi.fn<AppStore['unmountMount']>(async () => {
       throw new Error('The folder stayed: an agent is running');
     });
@@ -200,12 +200,8 @@ describe('Close branch asks first and names what happens to the folder', () => {
     const env = envOf();
     const item = closeItemOf({ facts: factsOf({ state: OPEN }), env });
 
-    await item.onSelect(null);
+    await expect(item.onSelect(null)).rejects.toThrow('The folder stayed: an agent is running');
 
-    expect(env.showToast).toHaveBeenCalledWith({
-      kind: 'warning',
-      title: "Couldn't finish that",
-      message: 'The folder stayed: an agent is running',
-    });
+    expect(env.showToast).not.toHaveBeenCalled();
   });
 });
