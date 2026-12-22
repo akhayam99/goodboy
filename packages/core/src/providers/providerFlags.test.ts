@@ -88,11 +88,14 @@ describe('PROVIDER_FLAGS', () => {
     ]);
   });
 
-  it('offers an account test for anthropic, cursor and codex only', () => {
+  it('offers an account test for the providers whose CLI lists its models or answers an account call', () => {
     expect(idsWhere((id) => providerFlags({ id }).hasAccountTest)).toEqual([
       'anthropic',
       'cursor',
       'codex',
+      'gemini',
+      'copilot',
+      'opencode',
     ]);
   });
 
