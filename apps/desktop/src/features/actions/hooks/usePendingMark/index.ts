@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { markWaitOf } from '../../../shared/lib/markWaitOf';
+import { markWaitOf } from '../../../../shared/lib/markWaitOf';
 
 type Params = {
   readonly startedAt: number | null;

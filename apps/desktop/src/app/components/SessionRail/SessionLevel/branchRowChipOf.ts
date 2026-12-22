@@ -3,7 +3,7 @@ import type { BranchRowFacts } from '../../../../features/branch/branchRowFactsO
 import type { RebaseAllBranch } from '../../../../store/slices/rebaseAll/types';
 import type { MountGitWork } from '../../../../features/history/mountGitWorkOf';
 import { busyWordOf } from '../../../../features/actions/busyWordOf';
-import type { PendingRun } from '../../../../features/actions/usePendingRun';
+import type { PendingRun } from '../../../../features/actions/hooks/usePendingRun';
 
 type BranchRowChipKind =
   | 'not-pushed'

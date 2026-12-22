@@ -11,7 +11,7 @@ import { switchBranchMount } from '../../../../features/branch/switchBranchMount
 import { rebaseAllBranchOf } from '../../../../features/history/RebaseAllCard/rebaseAllBranchOf';
 import { isRebasedBranchSettled } from '../../../../features/history/RebaseAllCard/rebaseAllBatchSettledOf';
 import { mountRunKeyOf } from '../../../../features/actions/mountRunKeyOf';
-import { usePendingRun } from '../../../../features/actions/usePendingRun';
+import { usePendingRun } from '../../../../features/actions/hooks/usePendingRun';
 import { useMountGitWork } from '../../../../store/hooks/useMountGitWork';
 import { useTaskDropState } from '../../../../features/session/hooks/useTaskDropState';
 import { TRAIL_SLOT } from '../../../../shared/components/trailingSlot';

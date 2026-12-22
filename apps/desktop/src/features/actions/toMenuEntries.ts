@@ -3,7 +3,7 @@ import { formatError, type MenuEntry, type MenuItemEntry } from '@goodboy/ui';
 import { shortcutGlyphs } from '../../shared/keyboard/registry';
 import { NAMES } from '../../shared/utils/names';
 import { busyWordOf } from './busyWordOf';
-import type { PendingRun } from './usePendingRun';
+import type { PendingRun } from './hooks/usePendingRun';
 import type { ActionEnv, ActionPreviewParams, ActionSubmenu, ResolvedAction } from './types';
 
 type Params = {

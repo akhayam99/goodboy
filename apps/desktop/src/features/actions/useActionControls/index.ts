@@ -5,7 +5,7 @@ import { selectActionRun } from '../../../store/slices/action-runs/selectActionR
 import type { Place } from '../../../store/slices/navigation/types';
 import { useNow } from '../../../shared/hooks/useNow';
 import { actionRunKeyOf } from '../actionRunKeyOf';
-import { usePendingMark } from '../usePendingMark';
+import { usePendingMark } from '../hooks/usePendingMark';
 import { pendingSecondsOf } from '../pendingSecondsOf';
 import { useActionEnv } from '../useActionEnv';
 import { useObjectActions } from '../useObjectActions';

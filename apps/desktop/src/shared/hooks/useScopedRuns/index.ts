@@ -30,7 +30,7 @@ type EntriesParams = {
   readonly joined: string;
 };
 
-const entriesOf = ({ joined }: EntriesParams): ReadonlyArray<Entry> =>
+const scopedEntriesOf = ({ joined }: EntriesParams): ReadonlyArray<Entry> =>
   joined === ''
     ? []
     : joined.split('\n').map((line) => {
@@ -45,7 +45,7 @@ export type ScopedRuns = {
 
 export const useScopedRuns = ({ scope, sessionId = null }: Params): ScopedRuns => {
   const joined = useAppStore((state) => scopedRunsOf({ runs: state.actionRuns, scope }));
-  const entries = useMemo(() => entriesOf({ joined }), [joined]);
+  const entries = useMemo(() => scopedEntriesOf({ joined }), [joined]);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {

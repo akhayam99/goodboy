@@ -101,7 +101,7 @@ describe('RebaseStoppedNotice', () => {
 
     const button = screen.getByRole('button', { name: /Fix with an agent/ });
     expect(button.getAttribute('aria-busy')).toBe('true');
-    expect(screen.getByText('Rebase stopped')).toBeDefined();
+    expect(screen.queryByText('Rebase stopped')).not.toBeNull();
   });
 
   it('hands the rebase to an agent on this mount', () => {

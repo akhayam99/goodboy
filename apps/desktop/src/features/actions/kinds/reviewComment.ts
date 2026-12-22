@@ -14,6 +14,7 @@ import {
   Undo2,
 } from '@goodboy/ui/icons';
 import type { AgentId, ResolveVerdict, SessionId } from '@goodboy/types';
+import { isRechecking } from './isRechecking';
 import { reviewCommentLaneFactsOf } from './reviewCommentLaneFacts';
 import { reviewCommentRunFactsOf, type ReviewCommentRunFacts } from './reviewCommentRunFacts';
 import { REVIEW_COMMENT_RUN_ACTIONS } from './reviewCommentRunActions';
@@ -46,7 +47,6 @@ import type { ReviewCommentState } from '../../resolve/reviewCommentState';
 import { REMOTE_LABEL, commitUrlOf, remoteActionLabel, remoteOf } from '../../resolve/reviewRemote';
 import type { ThreadRemoteKind } from '../../../store/slices/resolve/threadGitState';
 import { requestReview, type ReviewComposeMode } from '../../review/reviewRequest';
-import type { AppStore } from '../../../store/store';
 import type { ActionEnv, ObjectKindDefinition, ReviewCommentActionTarget } from '../types';
 import { NAMES } from '../../../shared/utils/names';
 import { VERBS } from '../../../shared/utils/verbs';
@@ -145,19 +145,6 @@ const undo = async ({ facts, env }: RunParams): Promise<void> => {
     return;
   }
   await state.takeUpResolveQueueItem({ sessionId: facts.sessionId, itemId: facts.itemId });
-};
-
-const isRechecking = ({
-  state,
-  sessionId,
-  threadId,
-}: {
-  readonly state: AppStore;
-  readonly sessionId: SessionId;
-  readonly threadId: string;
-}): boolean => {
-  const recheck = state.sessionThreadRechecks?.[sessionId]?.[threadId] ?? null;
-  return recheck !== null && recheck.error === null;
 };
 
 export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
@@ -305,7 +292,7 @@ export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
     },
     {
       id: 'reviewComment.recheck',
-      pendingLabel: () => 'Checking…',
+      pendingLabel: () => 'Rechecking…',
       label: ({ facts }) =>
         facts.verdict === null ? REMOTE_LABEL.recheck : REMOTE_LABEL.lookAgain,
       icon: RefreshCw,

@@ -4,7 +4,7 @@ import { keepRowFocus } from '../../keepRowFocus';
 import { useActionEnv } from '../../useActionEnv';
 import { useObjectActions } from '../../useObjectActions';
 import { toMenuEntries } from '../../toMenuEntries';
-import { useObjectRun } from '../../useObjectRun';
+import { useObjectRun } from '../../hooks/useObjectRun';
 import type { ActionListOf, ActionMenuBehavior, ActionViewing, ObjectTarget } from '../../types';
 import type { OnArm } from '../../../../shared/components/HeaderConfirm/armedAction';
 import { readingEntriesOf } from './readingEntriesOf';

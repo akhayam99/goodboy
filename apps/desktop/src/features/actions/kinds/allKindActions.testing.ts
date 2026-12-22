@@ -4,7 +4,7 @@ type KindParams = {
   readonly value: unknown;
 };
 
-const actionsOf = ({ value }: KindParams): ReadonlyArray<ActionDefinition<never>> => {
+const kindActionsOf = ({ value }: KindParams): ReadonlyArray<ActionDefinition<never>> => {
   if (typeof value !== 'object' || value === null || !('noun' in value) || !('actions' in value)) {
     return [];
   }
@@ -18,5 +18,5 @@ const modules = import.meta.glob<Record<string, unknown>>(
 
 export const allKindActions = (): ReadonlyArray<ActionDefinition<never>> =>
   Object.values(modules).flatMap((exported) =>
-    Object.values(exported).flatMap((value) => actionsOf({ value })),
+    Object.values(exported).flatMap((value) => kindActionsOf({ value })),
   );

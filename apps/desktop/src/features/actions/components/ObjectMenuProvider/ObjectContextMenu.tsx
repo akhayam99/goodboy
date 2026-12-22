@@ -4,7 +4,7 @@ import { keepRowFocus } from '../../keepRowFocus';
 import { useActionEnv } from '../../useActionEnv';
 import { useObjectActions } from '../../useObjectActions';
 import { toMenuEntries } from '../../toMenuEntries';
-import { useObjectRun } from '../../useObjectRun';
+import { useObjectRun } from '../../hooks/useObjectRun';
 import type { ObjectMenuRequest } from './objectMenuContext';
 
 type Props = {

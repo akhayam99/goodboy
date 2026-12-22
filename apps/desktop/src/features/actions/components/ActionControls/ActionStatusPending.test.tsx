@@ -48,7 +48,7 @@ const controlsOf = ({ slot }: { readonly slot: ActionSlot }): ActionControls => 
   dismissOutcome: () => undefined,
 });
 
-describe('ActionStatusLine', () => {
+describe('ActionStatusLine pending word', () => {
   it('says the pending word with the seconds when a menu row owns the run', () => {
     render(<ActionStatusLine controls={controlsOf({ slot: 'menu' })} showReasons={false} />);
 

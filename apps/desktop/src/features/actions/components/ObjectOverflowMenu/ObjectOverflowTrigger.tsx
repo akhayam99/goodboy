@@ -12,7 +12,7 @@ import {
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { ActionListOf, ActionMenuBehavior, ActionViewing, ObjectTarget } from '../../types';
 import type { OnArm } from '../../../../shared/components/HeaderConfirm/armedAction';
-import { useObjectRun } from '../../useObjectRun';
+import { useObjectRun } from '../../hooks/useObjectRun';
 import { ObjectOverflowList } from './ObjectOverflowList';
 
 const NO_OMISSIONS: ReadonlyArray<string> = [];
