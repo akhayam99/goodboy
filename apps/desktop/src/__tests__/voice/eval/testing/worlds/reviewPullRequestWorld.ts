@@ -1,4 +1,5 @@
-import type { PullRequestState } from '@goodboy/types';
+import { brandId, type IsoDateTime, type MountId, type PullRequestState } from '@goodboy/types';
+import type { AppStore } from '../../../../../store/store';
 import type { CaseWorld, WorldParams } from './caseWorld';
 import { reviewCaseOf } from './reviewCaseOf';
 import { reviewGithubOf } from './reviewGithubOf';
@@ -12,20 +13,42 @@ const PULL_REQUESTS: Readonly<Record<string, Partial<PullRequestState>>> = {
   'pullRequest.reopen': { state: 'closed', mergeable: null },
 };
 
-export const reviewPullRequestWorld = ({ fx, commandId }: WorldParams): CaseWorld =>
+const MOUNT = brandId<MountId>({ value: 'mount-s2' });
+
+const FETCHED_AT = brandId<IsoDateTime>({ value: '2026-12-15T11:00:00.000Z' });
+
+const requestStateOf = ({ fx, commandId }: WorldParams): Partial<AppStore> => {
+  if (commandId === 'pullRequest.create') {
+    return { sessionGithub: {} };
+  }
+  const github = {
+    ...reviewGithubOf({
+      pr: { author: { login: 'mara-l', avatarUrl: null }, ...PULL_REQUESTS[commandId] },
+    }),
+    fetchedAt: FETCHED_AT,
+  };
+  return {
+    sessionGithub: { [fx.s2.id]: github },
+    mountGithub: {
+      [MOUNT]: {
+        ...github,
+        mountId: MOUNT,
+        projectId: fx.payments.id,
+        revision: 1,
+        repository: 'northwind/payments-api',
+        host: 'github.com',
+        branch: 'nw/webhook-retry',
+        prs: github.pr === null ? [] : [github.pr],
+        links: [],
+      },
+    },
+  };
+};
+
+export const reviewPullRequestWorld = ({ fx, commandId, ...rest }: WorldParams): CaseWorld =>
   reviewCaseOf({
     state: {
       githubStatus: { mode: 'gh-cli', available: true, user: 'mara-l' },
-      sessionGithub:
-        commandId === 'pullRequest.create'
-          ? {}
-          : {
-              [fx.s2.id]: reviewGithubOf({
-                pr: {
-                  author: { login: 'mara-l', avatarUrl: null },
-                  ...PULL_REQUESTS[commandId],
-                },
-              }),
-            },
+      ...requestStateOf({ ...rest, fx, commandId }),
     },
   });

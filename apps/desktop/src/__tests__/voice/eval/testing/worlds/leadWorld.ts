@@ -103,6 +103,7 @@ const withPlansOf = ({ fx }: FxParams): Views => {
 const idleReviewerOf = ({ fx }: FxParams): Partial<AppStore> => ({
   agentTurnState: {},
   selectedAgentId: { [fx.s2.id]: fx.a2.id },
+  sessionOpenQuestions: { [fx.s2.id]: [] },
 });
 
 const reviewerWorldOf = ({
