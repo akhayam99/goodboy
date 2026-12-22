@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { ALL_READ } from '../../../shared/lib/allRead';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type {
   IsoDateTime,
@@ -164,14 +165,14 @@ const readOf = ({ host }: FactsParams) => {
   if (facts === null) {
     throw new Error('no facts');
   }
-  const read = PULL_REQUEST_KIND.readOf?.({ facts }) ?? 'read';
-  const ids = resolveActions({ definitions: PULL_REQUEST_KIND.actions, facts, read }).map(
+  const reads = PULL_REQUEST_KIND.readOf?.({ facts }) ?? ALL_READ;
+  const ids = resolveActions({ definitions: PULL_REQUEST_KIND.actions, facts, reads }).map(
     (action) => action.id,
   );
-  const reading = readingActionsOf({ definitions: PULL_REQUEST_KIND.actions, read }).map(
+  const reading = readingActionsOf({ definitions: PULL_REQUEST_KIND.actions, reads }).map(
     (action) => action.id,
   );
-  return { read, ids, reading };
+  return { read: reads.record, ids, reading };
 };
 
 beforeEach(async () => {

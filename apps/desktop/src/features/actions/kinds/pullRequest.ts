@@ -1,3 +1,4 @@
+import { ALL_READ } from '../../../shared/lib/allRead';
 import {
   SquareArrowOutUpRight,
   GitBranch,
@@ -381,7 +382,7 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
     icon: Pencil,
     group: 'act',
     when: ({ facts }) => facts.phase === 'open' && !facts.isOwn,
-    isReadNeeded: true,
+    readNeeds: ['record'],
     readingSlot: 'inline',
     slot: () => 'secondary',
     run: ({ facts, env }) => openPrLens({ env, facts, mode: 'write_review' }),
@@ -461,7 +462,7 @@ const PULL_REQUEST_ACTIONS: ReadonlyArray<ActionDefinition<PullRequestFacts>> = 
     icon: GitPullRequestCreate,
     group: 'act',
     when: ({ facts }) => facts.phase === 'none' && facts.host !== 'bitbucket',
-    isReadNeeded: true,
+    readNeeds: ['record'],
     readingSlot: 'inline',
     blockedReason: ({ facts }) => (facts.isScribeWriting ? SCRIBE_WRITING_REASON : null),
     slot: () => 'primary',
@@ -616,5 +617,5 @@ export const PULL_REQUEST_KIND: ObjectKindDefinition<PullRequestActionTarget, Pu
     });
   },
   actions: PULL_REQUEST_ACTIONS,
-  readOf: ({ facts }) => facts.read ?? 'read',
+  readOf: ({ facts }) => ({ ...ALL_READ, record: facts.read ?? 'read' }),
 };

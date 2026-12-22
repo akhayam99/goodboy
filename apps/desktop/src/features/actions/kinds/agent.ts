@@ -1,3 +1,4 @@
+import { ALL_READ } from '../../../shared/lib/allRead';
 import { CHECK_STATE, NOTHING_CHANGED } from '../../../store/slices/notifications/errorRecovery';
 import {
   CircleCheck,
@@ -77,7 +78,7 @@ const openAgent = ({ env, facts }: OpenAgentParams) => {
 
 export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
   noun: 'agent',
-  readOf: ({ facts }) => facts.read,
+  readOf: ({ facts }) => ({ ...ALL_READ, record: facts.read }),
   facts: ({ state, target }) => {
     const agent =
       (state.sessionPhaseRuns[target.sessionId] ?? []).find(
@@ -209,7 +210,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       group: 'act',
       placement: 'palette',
       isUndoable: true,
-      isReadNeeded: true,
+      readNeeds: ['record'],
       readingSlot: 'inline',
       when: ({ facts }) => facts.isClosable,
       run: async ({ facts, env }) => {

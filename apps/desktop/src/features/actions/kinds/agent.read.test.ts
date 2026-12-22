@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { ALL_READ } from '../../../shared/lib/allRead';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   brandId,
@@ -60,13 +61,13 @@ const factsOf = () => {
 
 const idsAt = () => {
   const facts = factsOf();
-  const read = AGENT_KIND.readOf?.({ facts }) ?? 'read';
+  const reads = AGENT_KIND.readOf?.({ facts }) ?? ALL_READ;
   return {
-    read,
-    ids: resolveActions({ definitions: AGENT_KIND.actions, facts, read }).map(
+    read: reads.record,
+    ids: resolveActions({ definitions: AGENT_KIND.actions, facts, reads }).map(
       (action) => action.id,
     ),
-    reading: readingActionsOf({ definitions: AGENT_KIND.actions, read }),
+    reading: readingActionsOf({ definitions: AGENT_KIND.actions, reads }),
   };
 };
 
