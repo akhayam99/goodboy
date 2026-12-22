@@ -11,7 +11,7 @@ import { usePlanRunToast } from '../../plans/usePlanRun';
 import type { UnsentCommentsConfirm } from '../../plans/unsentCommentsConfirmOf';
 import type { AgentKind } from '../../session/agent-kind';
 import { isRebaseRunningOf } from '../../../store/slices/history/isRebaseRunningOf';
-import { useMountGitWork } from '../../history/useMountGitWork';
+import { useMountGitWork } from '../../../store/hooks/useMountGitWork';
 import { REBASE_FAILURE_TITLE, useRebaseBranch } from '../../session/hooks/useRebaseBranch';
 import { useWorktreeStatuses } from '../../session/hooks/useWorktreeStatuses';
 import { REVIEW_LAUNCH_LABEL } from '../../resolve/reviewLaunchCopy';

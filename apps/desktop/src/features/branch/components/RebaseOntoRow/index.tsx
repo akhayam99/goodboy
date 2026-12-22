@@ -2,12 +2,11 @@ import { useEffect, useState } from 'react';
 import { ArrowUp } from '@goodboy/ui/icons';
 import { Button, ConfirmPopover, ICON_SIZE, Listbox } from '@goodboy/ui';
 import type { MountId, SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../store';
-import { READ_FAILED } from '../../../store/slices/notifications/errorRecovery';
-import { usePendingAction } from '../../../shared/hooks/usePendingAction';
-import { REBASE_FAILURE_TITLE } from '../../session/hooks/useRebaseBranch';
-import { BRANCH_PICKER_MAX_WIDTH, branchPickerOption } from '../../worktree/branchPicker';
-import { listBranchNames } from '../../worktree/worktree';
+import { useAppStore } from '../../../../store';
+import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
+import { BRANCH_PICKER_MAX_WIDTH, branchPickerOption } from '../../../worktree/branchPicker';
+import { listBranchNames } from '../../../worktree/worktree';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -18,6 +17,7 @@ type Props = {
 };
 
 const PICK_LABEL = 'Pick a branch';
+const REBASE_FAILURE_TITLE = "Couldn't rebase the branch";
 
 type StartParams = {
   readonly ontoBranch: string;

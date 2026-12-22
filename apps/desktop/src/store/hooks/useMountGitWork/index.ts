@@ -1,10 +1,10 @@
 import type { MountId, SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../store';
-import { isRebaseRunningOf } from '../../../store/slices/history/isRebaseRunningOf';
-import { resolveMountBaseBranch } from '../../../store/slices/project-mounts/selectors';
+import { useAppStore } from '../../index';
+import { isRebaseRunningOf } from '../../slices/history/isRebaseRunningOf';
+import { resolveMountBaseBranch } from '../../slices/project-mounts/selectors';
 import { useNow } from '../../../shared/hooks/useNow';
-import { mountGitWorkOf, type MountGitWork } from '../mountGitWorkOf';
-import { rebaseJobOf } from '../rebaseJob';
+import { mountGitWorkOf, type MountGitWork } from '../../../features/history/mountGitWorkOf';
+import { rebaseJobOf } from '../../../features/history/rebaseJob';
 
 type Params = {
   readonly sessionId: SessionId;

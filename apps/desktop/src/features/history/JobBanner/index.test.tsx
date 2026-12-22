@@ -53,7 +53,7 @@ import {
   aRebaseRun,
 } from '../testing/aRebaseRun';
 import { JobBanner } from './index';
-import { useMountGitWork } from '../useMountGitWork';
+import { useMountGitWork } from '../../../store/hooks/useMountGitWork';
 import { branchRowChipOf } from '../../../app/components/SessionRail/SessionLevel/branchRowChipOf';
 import { brandedId } from '../testing/brandedId';
 

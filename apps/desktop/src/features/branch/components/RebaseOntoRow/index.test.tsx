@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../worktree/worktree', async () => {
-  const actual =
-    await vi.importActual<typeof import('../../worktree/worktree')>('../../worktree/worktree');
+vi.mock('../../../worktree/worktree', async () => {
+  const actual = await vi.importActual<typeof import('../../../worktree/worktree')>(
+    '../../../worktree/worktree',
+  );
   return {
     ...actual,
     listBranchNames: vi.fn(async () => ['feat/export', 'main', 'release/2.4']),
@@ -24,8 +25,8 @@ import {
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../store/storyHarness';
-import { RebaseOntoRow } from './RebaseOntoRow';
+} from '../../../../store/storyHarness';
+import { RebaseOntoRow } from '.';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-ledger-export' });
 const MOUNT_ID = brandId<MountId>({ value: 'mount-payments-api' });

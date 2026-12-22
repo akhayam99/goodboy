@@ -28,7 +28,7 @@ import type {
 import { useActionControls, type ActionControls } from '../../../actions/useActionControls';
 import { requestReview } from '../../../review/reviewRequest';
 import { useRebasePrediction } from '../../../history/useRebasePrediction';
-import { useMountGitWork } from '../../../history/useMountGitWork';
+import { useMountGitWork } from '../../../../store/hooks/useMountGitWork';
 import type { MountGitWork } from '../../../history/mountGitWorkOf';
 import { useRebaseBranch } from '../../../session/hooks/useRebaseBranch';
 import { useMountRemoteHostKind } from '../../../worktree/useMountRemoteHostKind';

@@ -7,7 +7,6 @@ import { branchGithubOf } from '../../../../store/slices/github/branchGithubOf';
 import { pullRequestViewOf } from '../../../../store/slices/pull-request-view/pullRequestViewOf';
 import { refreshActiveRequest } from '../../../../store/slices/review-source/refreshActiveRequest';
 import { useSessionRepo } from '../../../../store/slices/worktrees/useSessionRepo';
-import { DiffBaseBranchRow } from '../../../diff/components/ChangesPage/DiffBaseBranchRow';
 import { useSessionDiff } from '../../../diff/hooks/useSessionDiff';
 import { useGithubConnection } from '../../../integrations/github/useGithubConnection';
 import { useMountRemoteHostKind } from '../../../worktree/useMountRemoteHostKind';
@@ -47,8 +46,8 @@ import { NoPullRequest } from '../PullRequestTab/NoPullRequest';
 import { PullRequestTab } from '../PullRequestTab';
 import { PullRequestHeaderLine } from '../PullRequestTab/PullRequestHeaderLine';
 import type { ReviewerRequest } from '../PullRequestTab/ReviewersProperty';
+import { BranchBaseRow } from './BranchBaseRow';
 import { BranchBodyTop } from './BranchBodyTop';
-import { RebaseOntoRow } from '../RebaseOntoRow';
 import { BranchDetail } from './BranchDetail';
 import { BranchScroll } from './BranchScroll';
 import { BranchWorkBody } from './BranchWorkBody';
@@ -357,25 +356,13 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     return <ReviewFlowVisit session={session} {...visit} />;
   };
 
-  const baseRow =
-    controls.isChangingBase && controls.projectId !== null ? (
-      <DiffBaseBranchRow
-        projectId={controls.projectId}
-        repoPath={controls.projectRoot}
-        value={controls.projectBaseBranch}
-        onDone={controls.closeChangingBase}
-      />
-    ) : controls.isChoosingRebaseBase &&
-      controls.mountId !== null &&
-      controls.mountRepoRoot !== null ? (
-      <RebaseOntoRow
-        sessionId={sessionId}
-        mountId={controls.mountId}
-        repoPath={controls.mountRepoRoot}
-        ownBranch={diff.status?.branch ?? ''}
-        onDone={controls.closeChoosingRebaseBase}
-      />
-    ) : null;
+  const baseRow = (
+    <BranchBaseRow
+      sessionId={sessionId}
+      controls={controls}
+      ownBranch={diff.status?.branch ?? ''}
+    />
+  );
 
   const { facts: entryFacts, work } = useBranchTabFacts({
     session,

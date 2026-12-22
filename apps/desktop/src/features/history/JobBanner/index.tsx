@@ -2,7 +2,7 @@ import { StatusDot, cn, type Tone } from '@goodboy/ui';
 import { useState } from 'react';
 import type { SessionId } from '@goodboy/types';
 import type { RebaseJobState, RebaseJobTone } from '../rebaseJob';
-import { useMountGitWork } from '../useMountGitWork';
+import { useMountGitWork } from '../../../store/hooks/useMountGitWork';
 import { RebaseRunningLine } from './RebaseRunningLine';
 import { useJobBannerActions } from '../hooks/useJobBannerActions';
 import { useGitRebaseInProgress } from '../hooks/useGitRebaseInProgress';
