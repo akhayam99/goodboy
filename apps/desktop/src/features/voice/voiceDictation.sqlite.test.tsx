@@ -426,6 +426,18 @@ describe('dictating into a focused field', () => {
     expect(draft).toBe(`${INTRO}prima frase. seconda frase`);
   });
 
+  it('cuts the target name and never the words, with the whole name on hover', async () => {
+    const element = mountField({ kind: 'ask' });
+    placeCaret({ element, value: '', at: 0 });
+    await startHold();
+    await hear({ text: 'controlla il ledger-core adesso', isFinal: false });
+
+    const pill = screen.getByLabelText(/^Dictating into /u);
+    const cut = [...pill.querySelectorAll('[data-truncated-text]')].map((node) => node.textContent);
+
+    expect(cut).toEqual([`Dictating · ${DICTATION_TARGETS.askSession}`]);
+  });
+
   it('shows the pill with the target name and keeps the card closed while holding', async () => {
     const element = mountField({ kind: 'ask' });
     placeCaret({ element, value: '', at: 0 });

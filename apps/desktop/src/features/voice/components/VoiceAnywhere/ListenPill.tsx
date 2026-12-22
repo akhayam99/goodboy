@@ -1,5 +1,5 @@
 import { Microphone } from '@goodboy/ui/icons';
-import { cn, DecodingText, ICON_SIZE, Kbd, TOP_BAR_PILL } from '@goodboy/ui';
+import { cn, DecodingText, ICON_SIZE, Kbd, TOP_BAR_PILL, TruncatedText } from '@goodboy/ui';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { useIsVoiced } from '../../hooks/useIsVoiced';
 
@@ -46,7 +46,9 @@ export const ListenPill = ({ said, pendingWords, isWorking, dictationName }: Pro
         className={cn('shrink-0', isWorking ? 'text-info' : 'text-danger')}
       />
       {dictationName === undefined ? null : (
-        <span className="shrink-0 text-faint-foreground">{`Dictating · ${dictationName}`}</span>
+        <TruncatedText className="max-w-1/3 shrink-0 text-faint-foreground">
+          {`Dictating · ${dictationName}`}
+        </TruncatedText>
       )}
       <span className="flex min-w-0 flex-1 justify-end overflow-hidden whitespace-nowrap">
         <span className="min-w-full shrink-0 text-left">
