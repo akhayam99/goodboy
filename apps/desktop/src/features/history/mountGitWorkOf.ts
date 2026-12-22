@@ -30,7 +30,7 @@ export const mountGitWorkOf = ({ job, run, now }: Params): MountGitWork | null =
   const seconds = pendingSecondsOf({ startedAt: run.startedAt ?? null, now });
   const detail = [job.progress, seconds === null ? null : `${seconds}s`]
     .filter((part) => part !== null)
-    .join(' ');
+    .join(' · ');
   return {
     word: job.word,
     step: job.progress,

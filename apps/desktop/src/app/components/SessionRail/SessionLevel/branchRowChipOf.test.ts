@@ -29,8 +29,8 @@ describe('branchRowChipOf during a single rebase', () => {
         word: 'Replaying',
         step: '2 of 5',
         seconds: 8,
-        detail: '2 of 5 8s',
-        label: 'Replaying 2 of 5 8s',
+        detail: '2 of 5 · 8s',
+        label: 'Replaying 2 of 5 · 8s',
         canStop: false,
       },
     });
@@ -38,7 +38,7 @@ describe('branchRowChipOf during a single rebase', () => {
     expect(chip).toMatchObject({
       kind: 'rebasing',
       text: 'Replaying',
-      reason: '2 of 5 8s',
+      reason: '2 of 5 · 8s',
       icon: 'git',
       isBreathing: true,
     });

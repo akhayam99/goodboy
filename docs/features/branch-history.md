@@ -102,7 +102,7 @@ If someone pushed after you applied, Goodboy lists their new commits and offers 
 - A branch with no commit of its own that is behind moves forward the same way.
 - A base branch that exists only on origin is fetched first. If it is gone from both places, the card says so and you pick another base in the Rebase picker. If origin could not be reached, the card shows that fetch failure instead.
 - If your uncommitted files are in the way, Goodboy asks once to set them aside. It brings them back after the move.
-- While the rebase runs, every place says the same word, step and seconds (**Replaying 3 of 7 8s**). That means the header verb, the rail row, the Next card and a line above the title on every tab.
+- While the rebase runs, every place says the same word, step and seconds (**Replaying 3 of 7 · 8s**). That means the header verb, the rail row, the Next card and a line above the title on every tab.
 - A second press does nothing. The status line reads it too (`Rebasing · 3 of 7 · 1 conflict`), with **Abort**.
 - Once it settles, a card above the Branch title says what happened and what you can do.
 - Every card has **Dismiss** on its title row. Dismiss hides that card in this window, a reload included. It keeps the backup.

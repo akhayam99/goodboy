@@ -44,7 +44,7 @@ describe('mountGitWorkOf', () => {
       word: 'Replaying',
       step: '2 of 5',
       seconds: 8,
-      label: 'Replaying 2 of 5 8s',
+      label: 'Replaying 2 of 5 · 8s',
     });
   });
 
