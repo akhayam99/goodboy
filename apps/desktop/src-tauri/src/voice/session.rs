@@ -53,7 +53,6 @@ struct Inner {
     next: u64,
     muted: VecDeque<MutedInterval>,
     listen: Option<Listen>,
-    next_phrase: u64,
 }
 
 pub(crate) struct CapturesParams {

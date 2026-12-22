@@ -4,19 +4,30 @@ use std::sync::{Arc, Mutex};
 use super::{error_of, lock, Captures, Meter};
 use crate::meeting_recorder::capture::{Capture, CaptureEvent, CaptureFault, CaptureSink, Channel};
 use crate::transcribe::link::CommandRequest;
+use crate::voice::commit::Commits;
 use crate::voice::endpoint::{Endpointer, Phrase};
 use crate::voice::error::VoiceError;
 use crate::voice::types::{
     is_spoken_language, is_voice_language, level_of, vocabulary_of, ListenState,
     ListenStatePayload, ListenStop, PhraseInfo, Readiness, StartedListening, TranscriptPayload,
-    Unheard, LEVEL_EVERY_MS, LISTEN_QUIET_MS, MIN_SPEECH_SAMPLES,
+    Unheard, LEVEL_EVERY_MS, LISTEN_QUIET_MS, MIN_SPEECH_SAMPLES, PARTIAL_EVERY_MS,
 };
+
+struct Live {
+    seq: u64,
+    started_at_ms: i64,
+    partial_samples: usize,
+    is_shown: bool,
+    commits: Commits,
+}
 
 pub(super) struct Heard {
     endpoint: Endpointer,
     ready: VecDeque<Phrase>,
     fault: Option<CaptureFault>,
-    activity_at_ms: i64,
+    live: Option<Live>,
+    words_at_ms: i64,
+    partial_at_ms: i64,
     level_at_ms: i64,
     peak: f32,
 }
@@ -51,11 +62,7 @@ fn sink_of(heard: Arc<Mutex<Heard>>, meter: Meter) -> CaptureSink {
             let due_peak = {
                 let mut guard = lock(&heard);
                 let phrases = guard.endpoint.push(&samples);
-                let has_phrases = !phrases.is_empty();
                 guard.ready.extend(phrases);
-                if has_phrases || guard.endpoint.is_in_phrase() {
-                    guard.activity_at_ms = now;
-                }
                 guard.peak = guard.peak.max(level);
                 let is_due = now - guard.level_at_ms >= LEVEL_EVERY_MS;
                 is_due.then(|| {
@@ -104,7 +111,10 @@ impl Captures {
         heard: &Arc<Mutex<Heard>>,
         window_label: &str,
     ) -> Result<Box<dyn Capture>, CaptureFault> {
-        lock(heard).endpoint = Endpointer::new((self.now_ms)());
+        let mut guard = lock(heard);
+        let first_seq = guard.endpoint.next_seq();
+        guard.endpoint = Endpointer::new((self.now_ms)(), first_seq);
+        drop(guard);
         let meter = Meter {
             events: Arc::clone(&self.events),
             window_label: window_label.to_string(),
@@ -171,10 +181,12 @@ impl Captures {
             );
         }
         let heard = Arc::new(Mutex::new(Heard {
-            endpoint: Endpointer::new((self.now_ms)()),
+            endpoint: Endpointer::new((self.now_ms)(), 1),
             ready: VecDeque::new(),
             fault: None,
-            activity_at_ms: (self.now_ms)(),
+            live: None,
+            words_at_ms: (self.now_ms)(),
+            partial_at_ms: 0,
             level_at_ms: 0,
             peak: 0.0,
         }));
@@ -213,15 +225,9 @@ impl Captures {
                 return Err(error_of(fault));
             }
         };
-        let mut inner = lock(&self.inner);
-        let Some(listen) = inner.listen.as_mut().filter(|listen| listen.id == id) else {
-            drop(inner);
-            capture.stop();
-            return Err(VoiceError::Cancelled);
-        };
-        listen.capture = Some(capture);
-        drop(inner);
-        self.listen_event(window_label, &id, ListenState::Listening, None);
+        if self.attach_capture(&id, capture)? {
+            self.listen_event(window_label, &id, ListenState::Listening, None);
+        }
         Ok(StartedListening {
             listen_id: id,
             is_new: true,
@@ -302,6 +308,7 @@ impl Captures {
                 return;
             };
             if listen.is_paused {
+                listen.is_paused_for_hold = listen.is_paused_for_hold && is_for_hold;
                 return;
             }
             listen.is_paused = true;
@@ -356,16 +363,30 @@ impl Captures {
                 return Err(error_of(fault));
             }
         };
+        if self.attach_capture(id, capture)? {
+            self.listen_event(&window_label, id, ListenState::Listening, None);
+        }
+        Ok(())
+    }
+
+    fn attach_capture(&self, id: &str, capture: Box<dyn Capture>) -> Result<bool, VoiceError> {
         let mut inner = lock(&self.inner);
         let Some(listen) = inner.listen.as_mut().filter(|listen| listen.id == id) else {
             drop(inner);
             capture.stop();
             return Err(VoiceError::Cancelled);
         };
-        listen.capture = Some(capture);
+        if listen.is_paused {
+            drop(inner);
+            capture.stop();
+            return Ok(false);
+        }
+        let replaced = listen.capture.replace(capture);
         drop(inner);
-        self.listen_event(&window_label, id, ListenState::Listening, None);
-        Ok(())
+        if let Some(old) = replaced {
+            old.stop();
+        }
+        Ok(true)
     }
 
     pub(super) fn listen_yield_to_hold(&self, window_label: &str) -> Result<(), VoiceError> {
@@ -433,16 +454,21 @@ impl Captures {
             let Some(phrase) = next else {
                 break;
             };
-            self.hear_phrase(id, &window_label, phrase);
+            self.hear_phrase(id, &window_label, &heard, phrase);
             if !self.is_listening(id) {
                 return false;
             }
+        }
+        self.drop_gone_bubble(id, &window_label, &heard);
+        self.hear_partial(id, &window_label, &heard);
+        if !self.is_listening(id) {
+            return false;
         }
         let is_quiet = {
             let guard = lock(&heard);
             !guard.endpoint.is_in_phrase()
                 && guard.ready.is_empty()
-                && (self.now_ms)() - guard.activity_at_ms >= LISTEN_QUIET_MS
+                && (self.now_ms)() - guard.words_at_ms >= LISTEN_QUIET_MS
         };
         if is_quiet {
             self.listen_close(id, ListenStop::Quiet);
@@ -451,49 +477,205 @@ impl Captures {
         true
     }
 
-    fn hear_phrase(&self, id: &str, window_label: &str, phrase: Phrase) {
-        if phrase.samples.len() < MIN_SPEECH_SAMPLES {
-            return;
-        }
-        let (request, language, number) = {
-            let mut inner = lock(&self.inner);
-            let Some(listen) = inner.listen.as_ref().filter(|listen| listen.id == id) else {
+    fn request_of(&self, id: &str, samples: Vec<f32>, is_partial: bool) -> Option<CommandRequest> {
+        let inner = lock(&self.inner);
+        let listen = inner.listen.as_ref().filter(|listen| listen.id == id)?;
+        Some(CommandRequest {
+            samples,
+            language: listen.language.clone(),
+            vocabulary: listen.vocabulary.clone(),
+            offered: listen.offered.clone(),
+            settled: listen.settled.clone(),
+            is_partial,
+        })
+    }
+
+    fn language_of(&self, id: &str) -> Option<String> {
+        let inner = lock(&self.inner);
+        let listen = inner.listen.as_ref().filter(|listen| listen.id == id)?;
+        Some(listen.language.clone())
+    }
+
+    fn hear_partial(&self, id: &str, window_label: &str, heard: &Arc<Mutex<Heard>>) {
+        let now = (self.now_ms)();
+        let phrase = {
+            let mut guard = lock(heard);
+            if now - guard.partial_at_ms < PARTIAL_EVERY_MS as i64 {
+                return;
+            }
+            let Some(phrase) = guard.endpoint.peek() else {
                 return;
             };
-            let request = CommandRequest {
-                samples: phrase.samples,
-                language: listen.language.clone(),
-                vocabulary: listen.vocabulary.clone(),
-                offered: listen.offered.clone(),
-                settled: listen.settled.clone(),
-                is_partial: false,
+            let is_new = guard
+                .live
+                .as_ref()
+                .is_none_or(|live| live.seq != phrase.seq);
+            if is_new {
+                guard.live = Some(Live {
+                    seq: phrase.seq,
+                    started_at_ms: phrase.started_at_ms,
+                    partial_samples: 0,
+                    is_shown: false,
+                    commits: Commits::default(),
+                });
+                guard.partial_at_ms = now;
+                return;
+            }
+            let Some(live) = guard.live.as_mut() else {
+                return;
             };
-            let language = listen.language.clone();
-            inner.next_phrase += 1;
-            (request, language, inner.next_phrase)
+            if phrase.samples.len() < MIN_SPEECH_SAMPLES
+                || phrase.samples.len() == live.partial_samples
+            {
+                return;
+            }
+            live.partial_samples = phrase.samples.len();
+            phrase
         };
+        let Some(request) = self.request_of(id, phrase.samples.clone(), true) else {
+            return;
+        };
+        let language = request.language.clone();
         let outcome = self.speech.transcribe(request);
+        lock(heard).partial_at_ms = (self.now_ms)();
         if !self.is_listening(id) {
             return;
         }
-        let info = PhraseInfo {
-            id: format!("voice-phrase-{number}"),
-            started_at_ms: phrase.started_at_ms,
-            ended_at_ms: phrase.ended_at_ms,
+        let Ok(spoken) = outcome else {
+            return;
         };
-        let payload = match outcome {
-            Ok(spoken) if spoken.text.is_empty() => return,
-            Ok(spoken) => TranscriptPayload {
+        if spoken.text.is_empty() {
+            return;
+        }
+        let words = {
+            let mut guard = lock(heard);
+            if guard.endpoint.seq_in_phrase() != Some(phrase.seq) {
+                return;
+            }
+            let Some(live) = guard.live.as_mut().filter(|live| live.seq == phrase.seq) else {
+                return;
+            };
+            live.is_shown = true;
+            live.commits.advance(&spoken.text)
+        };
+        self.events.transcript(
+            window_label,
+            &TranscriptPayload {
                 capture_id: id.to_string(),
-                committed: spoken.text,
+                committed: words.committed,
+                pending_words: words.pending_words,
+                language,
+                settled: None,
+                is_final: false,
+                phrase: Some(PhraseInfo {
+                    id: phrase_id(id, phrase.seq),
+                    started_at_ms: phrase.started_at_ms,
+                    ended_at_ms: phrase.ended_at_ms,
+                }),
+                error: None,
+            },
+        );
+    }
+
+    fn drop_gone_bubble(&self, id: &str, window_label: &str, heard: &Arc<Mutex<Heard>>) {
+        let gone = {
+            let mut guard = lock(heard);
+            let seq = guard.live.as_ref().map(|live| live.seq);
+            let is_open = seq.is_some_and(|seq| {
+                guard.endpoint.seq_in_phrase() == Some(seq)
+                    || guard.ready.iter().any(|phrase| phrase.seq == seq)
+            });
+            match is_open {
+                true => None,
+                false => guard.live.take(),
+            }
+        };
+        let Some(live) = gone.filter(|live| live.is_shown) else {
+            return;
+        };
+        let Some(language) = self.language_of(id) else {
+            return;
+        };
+        self.emit_dropped(
+            id,
+            window_label,
+            language,
+            PhraseInfo {
+                id: phrase_id(id, live.seq),
+                started_at_ms: live.started_at_ms,
+                ended_at_ms: (self.now_ms)(),
+            },
+        );
+    }
+
+    fn emit_dropped(&self, id: &str, window_label: &str, language: String, info: PhraseInfo) {
+        self.events.transcript(
+            window_label,
+            &TranscriptPayload {
+                capture_id: id.to_string(),
+                committed: String::new(),
                 pending_words: 0,
-                language: spoken.language.unwrap_or(language),
-                settled: spoken.settled,
+                language,
+                settled: None,
                 is_final: true,
                 phrase: Some(info),
                 error: None,
             },
-            Err(Unheard::Superseded) => return,
+        );
+    }
+
+    fn hear_phrase(&self, id: &str, window_label: &str, heard: &Arc<Mutex<Heard>>, phrase: Phrase) {
+        let was_shown = {
+            let mut guard = lock(heard);
+            let is_live = guard
+                .live
+                .as_ref()
+                .is_some_and(|live| live.seq == phrase.seq);
+            match is_live {
+                true => guard.live.take().is_some_and(|live| live.is_shown),
+                false => false,
+            }
+        };
+        let info = PhraseInfo {
+            id: phrase_id(id, phrase.seq),
+            started_at_ms: phrase.started_at_ms,
+            ended_at_ms: phrase.ended_at_ms,
+        };
+        let Some(language) = self.language_of(id) else {
+            return;
+        };
+        let outcome = match phrase.samples.len() < MIN_SPEECH_SAMPLES {
+            true => Err(Unheard::Superseded),
+            false => {
+                let Some(request) = self.request_of(id, phrase.samples, false) else {
+                    return;
+                };
+                self.speech.transcribe(request)
+            }
+        };
+        if !self.is_listening(id) {
+            return;
+        }
+        let payload = match outcome {
+            Ok(spoken) if !spoken.text.is_empty() => {
+                lock(heard).words_at_ms = (self.now_ms)();
+                TranscriptPayload {
+                    capture_id: id.to_string(),
+                    committed: spoken.text,
+                    pending_words: 0,
+                    language: spoken.language.unwrap_or(language),
+                    settled: spoken.settled,
+                    is_final: true,
+                    phrase: Some(info),
+                    error: None,
+                }
+            }
+            Ok(_) | Err(Unheard::Superseded) => {
+                if was_shown {
+                    self.emit_dropped(id, window_label, language, info);
+                }
+                return;
+            }
             Err(Unheard::Failed(message)) => TranscriptPayload {
                 capture_id: id.to_string(),
                 committed: String::new(),
@@ -507,4 +689,9 @@ impl Captures {
         };
         self.events.transcript(window_label, &payload);
     }
+}
+
+fn phrase_id(listen_id: &str, seq: u64) -> String {
+    let number = listen_id.trim_start_matches("voice-listen-");
+    format!("voice-phrase-{number}-{seq}")
 }

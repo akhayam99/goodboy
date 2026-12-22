@@ -22,11 +22,13 @@ pub(super) type Hook = Box<dyn FnOnce() + Send>;
 
 pub(super) struct FakeCapture {
     is_stopped: Arc<AtomicBool>,
+    live: Arc<AtomicUsize>,
 }
 
 impl Capture for FakeCapture {
     fn stop(self: Box<Self>) {
         self.is_stopped.store(true, Ordering::SeqCst);
+        self.live.fetch_sub(1, Ordering::SeqCst);
     }
 }
 
@@ -36,6 +38,7 @@ pub(super) struct FakeMic {
     pub(super) sink: Mutex<Option<CaptureSink>>,
     pub(super) is_stopped: Arc<AtomicBool>,
     pub(super) opened: AtomicUsize,
+    pub(super) live: Arc<AtomicUsize>,
     pub(super) hook: Mutex<Option<Hook>>,
 }
 
@@ -81,7 +84,8 @@ impl CaptureBackend for FakeMic {
         sink: CaptureSink,
     ) -> Result<Box<dyn Capture>, CaptureFault> {
         self.opened.fetch_add(1, Ordering::SeqCst);
-        if let Some(hook) = self.hook.lock().unwrap().take() {
+        let armed = self.hook.lock().unwrap().take();
+        if let Some(hook) = armed {
             hook();
         }
         if let Some(fault) = self.fault.lock().unwrap().take() {
@@ -89,8 +93,10 @@ impl CaptureBackend for FakeMic {
         }
         self.is_stopped.store(false, Ordering::SeqCst);
         *self.sink.lock().unwrap() = Some(sink);
+        self.live.fetch_add(1, Ordering::SeqCst);
         Ok(Box::new(FakeCapture {
             is_stopped: Arc::clone(&self.is_stopped),
+            live: Arc::clone(&self.live),
         }))
     }
 }
@@ -99,6 +105,7 @@ pub(super) struct FakeSpeech {
     pub(super) on_transcribe: Mutex<Option<Hook>>,
     pub(super) readiness: Mutex<Readiness>,
     pub(super) reply: Mutex<Result<Spoken, Unheard>>,
+    pub(super) partial_reply: Mutex<Option<Result<Spoken, Unheard>>>,
     pub(super) heard: Mutex<Vec<(usize, String)>>,
     pub(super) requests: Mutex<Vec<CommandRequest>>,
 }
@@ -113,6 +120,7 @@ impl FakeSpeech {
                 language: Some("it".to_string()),
                 settled: Some("it".to_string()),
             })),
+            partial_reply: Mutex::new(None),
             heard: Mutex::new(Vec::new()),
             requests: Mutex::new(Vec::new()),
         }
@@ -125,15 +133,21 @@ impl VoiceSpeech for FakeSpeech {
     }
 
     fn transcribe(&self, request: CommandRequest) -> Result<Spoken, Unheard> {
-        if let Some(hook) = self.on_transcribe.lock().unwrap().take() {
+        let armed = self.on_transcribe.lock().unwrap().take();
+        if let Some(hook) = armed {
             hook();
         }
         self.heard
             .lock()
             .unwrap()
             .push((request.samples.len(), request.language.clone()));
+        let is_partial = request.is_partial;
         self.requests.lock().unwrap().push(request);
-        self.reply.lock().unwrap().clone()
+        let partial = self.partial_reply.lock().unwrap().clone();
+        match (is_partial, partial) {
+            (true, Some(reply)) => reply,
+            _ => self.reply.lock().unwrap().clone(),
+        }
     }
 }
 

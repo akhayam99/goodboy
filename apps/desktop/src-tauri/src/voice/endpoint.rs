@@ -20,6 +20,7 @@ const STEADY_LIFT: f32 = 1.5;
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Phrase {
+    pub seq: u64,
     pub samples: Vec<f32>,
     pub started_at_ms: i64,
     pub ended_at_ms: i64,
@@ -38,6 +39,8 @@ enum Mode {
 
 pub(crate) struct Endpointer {
     origin_ms: i64,
+    seq: u64,
+    next_seq: u64,
     tail: Vec<f32>,
     first_frame: usize,
     recent: VecDeque<f32>,
@@ -73,9 +76,11 @@ fn level_of_frame(frame: &[f32]) -> f32 {
 }
 
 impl Endpointer {
-    pub(crate) fn new(origin_ms: i64) -> Self {
+    pub(crate) fn new(origin_ms: i64, first_seq: u64) -> Self {
         Endpointer {
             origin_ms,
+            seq: first_seq,
+            next_seq: first_seq,
             tail: Vec::new(),
             first_frame: 0,
             recent: VecDeque::new(),
@@ -87,6 +92,31 @@ impl Endpointer {
 
     pub(crate) fn is_in_phrase(&self) -> bool {
         matches!(self.mode, Mode::Phrase { .. })
+    }
+
+    pub(crate) fn next_seq(&self) -> u64 {
+        self.next_seq
+    }
+
+    pub(crate) fn seq_in_phrase(&self) -> Option<u64> {
+        self.is_in_phrase().then_some(self.seq)
+    }
+
+    pub(crate) fn peek(&self) -> Option<Phrase> {
+        if !self.is_in_phrase() {
+            return None;
+        }
+        Some(Phrase {
+            seq: self.seq,
+            samples: self.samples.clone(),
+            started_at_ms: self.time_of(0),
+            ended_at_ms: self.time_of(self.levels.len()),
+        })
+    }
+
+    fn begin_phrase(&mut self) {
+        self.seq = self.next_seq;
+        self.next_seq += 1;
     }
 
     pub(crate) fn push(&mut self, incoming: &[f32]) -> Vec<Phrase> {
@@ -131,6 +161,7 @@ impl Endpointer {
             return None;
         }
         Some(Phrase {
+            seq: self.seq,
             samples: self.samples[..end * FRAME_SAMPLES].to_vec(),
             started_at_ms: self.time_of(0),
             ended_at_ms: self.time_of(end),
@@ -164,6 +195,7 @@ impl Endpointer {
         };
         if run >= START_FRAMES {
             let last = self.levels.len() - 1;
+            self.begin_phrase();
             self.mode = Mode::Phrase {
                 silent_run: 0,
                 last_voiced: last,
@@ -222,6 +254,7 @@ impl Endpointer {
             .unwrap_or(total);
         done.extend(self.cut(cut));
         self.drop_front(cut);
+        self.begin_phrase();
         let threshold = threshold_of(&self.recent);
         let last_voiced = self
             .levels
@@ -287,7 +320,7 @@ mod tests {
 
     #[test]
     fn a_short_pause_does_not_end_a_phrase() {
-        let mut endpointer = Endpointer::new(0);
+        let mut endpointer = Endpointer::new(0, 0);
         let phrases = feed(
             &mut endpointer,
             vec![
@@ -304,7 +337,7 @@ mod tests {
 
     #[test]
     fn a_pause_past_the_silence_limit_ends_the_phrase_once() {
-        let mut endpointer = Endpointer::new(0);
+        let mut endpointer = Endpointer::new(0, 0);
         let phrases = feed(
             &mut endpointer,
             vec![
@@ -322,7 +355,7 @@ mod tests {
 
     #[test]
     fn two_phrases_in_a_row_come_out_in_order_with_their_times() {
-        let mut endpointer = Endpointer::new(5_000);
+        let mut endpointer = Endpointer::new(5_000, 0);
         let phrases = feed(
             &mut endpointer,
             vec![
@@ -346,7 +379,7 @@ mod tests {
 
     #[test]
     fn the_first_word_after_silence_keeps_its_lead_in() {
-        let mut endpointer = Endpointer::new(0);
+        let mut endpointer = Endpointer::new(0, 0);
         let phrases = feed(
             &mut endpointer,
             vec![silence(2.0), tone(1.0, 0.3), silence(1.2)],
@@ -357,7 +390,7 @@ mod tests {
 
     #[test]
     fn nonstop_speech_is_cut_at_the_limit_and_loses_no_sample() {
-        let mut endpointer = Endpointer::new(0);
+        let mut endpointer = Endpointer::new(0, 0);
         let phrases = feed(
             &mut endpointer,
             vec![silence(0.5), tone(40.0, 0.3), silence(1.2)],
@@ -371,7 +404,7 @@ mod tests {
 
     #[test]
     fn a_silent_minute_and_a_steady_fan_hold_no_phrase() {
-        let mut endpointer = Endpointer::new(0);
+        let mut endpointer = Endpointer::new(0, 0);
         let phrases = feed(&mut endpointer, vec![silence(60.0), hiss(60.0, 0.02)]);
         assert!(phrases.is_empty());
         assert!(!endpointer.is_in_phrase());
@@ -382,13 +415,13 @@ mod tests {
         let voice = [silence(5.0), tone(2.0, 0.3), silence(2.0)].concat();
         let fan = hiss(9.0, 0.02);
         let mixed: Vec<f32> = voice.iter().zip(fan).map(|(a, b)| a + b).collect();
-        let mut endpointer = Endpointer::new(0);
+        let mut endpointer = Endpointer::new(0, 0);
         assert_eq!(feed(&mut endpointer, vec![mixed]).len(), 1);
     }
 
     #[test]
     fn a_click_is_not_a_phrase() {
-        let mut endpointer = Endpointer::new(0);
+        let mut endpointer = Endpointer::new(0, 0);
         let phrases = feed(
             &mut endpointer,
             vec![silence(1.0), tone(0.1, 0.5), silence(1.5)],
@@ -397,8 +430,30 @@ mod tests {
     }
 
     #[test]
+    fn each_phrase_gets_its_own_number_and_peek_shows_the_one_in_progress() {
+        let mut endpointer = Endpointer::new(0, 7);
+        assert!(endpointer.peek().is_none());
+        let mut phrases = feed(&mut endpointer, vec![silence(1.0), tone(1.0, 0.3)]);
+        assert!(phrases.is_empty());
+        assert_eq!(endpointer.seq_in_phrase(), Some(7));
+        let live = endpointer.peek().unwrap();
+        assert_eq!(live.seq, 7);
+        assert!(live.samples.len() > SAMPLE_RATE as usize);
+        phrases.extend(feed(
+            &mut endpointer,
+            vec![silence(1.2), tone(1.0, 0.3), silence(1.2)],
+        ));
+        assert_eq!(
+            phrases.iter().map(|phrase| phrase.seq).collect::<Vec<_>>(),
+            vec![7, 8]
+        );
+        assert_eq!(endpointer.next_seq(), 9);
+        assert!(endpointer.peek().is_none());
+    }
+
+    #[test]
     fn flushing_mid_phrase_returns_what_was_said_and_starts_clean() {
-        let mut endpointer = Endpointer::new(0);
+        let mut endpointer = Endpointer::new(0, 0);
         feed(&mut endpointer, vec![silence(1.0), tone(1.0, 0.3)]);
         let phrase = endpointer.flush();
         assert!(phrase.is_some());
