@@ -5,6 +5,7 @@ pub(crate) mod engine_helper;
 pub(crate) mod final_path;
 pub(crate) mod git;
 pub(crate) mod git_head;
+pub(crate) mod helper_frames;
 pub(crate) mod kernel;
 pub(crate) mod ledger;
 pub(crate) mod open;

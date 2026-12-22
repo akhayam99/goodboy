@@ -2,8 +2,7 @@ use std::io::{self, Read, Write};
 
 use serde::{Deserialize, Serialize};
 
-const MAX_HEADER_BYTES: usize = 64 * 1024;
-const SAMPLE_BYTES: usize = 4;
+use crate::proc::helper_frames::{invalid, read_header, write_frame};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -158,42 +157,19 @@ impl Response {
     }
 }
 
-fn invalid(message: &str) -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidData, message.to_string())
-}
-
 pub(crate) fn write_request(
     writer: &mut impl Write,
     request: &Request,
     samples: &[f32],
 ) -> io::Result<()> {
     let header = serde_json::to_vec(request).map_err(|error| invalid(&error.to_string()))?;
-    if header.len() > MAX_HEADER_BYTES {
-        return Err(invalid("the frame header is too large"));
-    }
-    let mut frame = Vec::with_capacity(4 + header.len() + samples.len() * SAMPLE_BYTES);
-    frame.extend_from_slice(&(header.len() as u32).to_le_bytes());
-    frame.extend_from_slice(&header);
-    for sample in samples {
-        frame.extend_from_slice(&sample.to_le_bytes());
-    }
-    writer.write_all(&frame)?;
-    writer.flush()
+    write_frame(writer, &header, samples)
 }
 
 pub(crate) fn read_response(reader: &mut impl Read) -> io::Result<Option<Response>> {
-    let mut length = [0_u8; 4];
-    match reader.read_exact(&mut length) {
-        Ok(()) => {}
-        Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => return Ok(None),
-        Err(error) => return Err(error),
-    }
-    let length = u32::from_le_bytes(length) as usize;
-    if length == 0 || length > MAX_HEADER_BYTES {
-        return Err(invalid("the frame header has an unreasonable size"));
-    }
-    let mut header = vec![0_u8; length];
-    reader.read_exact(&mut header)?;
+    let Some(header) = read_header(reader)? else {
+        return Ok(None);
+    };
     serde_json::from_slice(&header)
         .map(Some)
         .map_err(|error| invalid(&error.to_string()))
@@ -258,13 +234,6 @@ mod tests {
         let mut reader = bytes.as_slice();
         assert_eq!(read_response(&mut reader).expect("read"), Some(response));
         assert_eq!(read_response(&mut reader).expect("end"), None);
-    }
-
-    #[test]
-    fn an_oversized_response_header_is_refused() {
-        let mut bytes = (MAX_HEADER_BYTES as u32 + 1).to_le_bytes().to_vec();
-        bytes.extend_from_slice(&[0; 8]);
-        assert!(read_response(&mut bytes.as_slice()).is_err());
     }
 
     #[test]

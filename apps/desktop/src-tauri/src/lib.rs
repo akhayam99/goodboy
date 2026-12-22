@@ -56,6 +56,7 @@ mod linear;
 mod live_child;
 mod live_work;
 mod local_image;
+mod local_model;
 mod logging;
 mod mcp_claude_config;
 mod mcp_read_allowlist;

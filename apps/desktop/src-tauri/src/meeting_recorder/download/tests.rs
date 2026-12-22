@@ -6,7 +6,8 @@ use std::sync::Mutex;
 use sha2::{Digest, Sha256};
 
 use super::{
-    download, verify, DownloadError, Fetched, ModelSource, ModelSpec, Progress, PART_SUFFIX,
+    download, remove_files, verify, DownloadError, Fetched, ModelSource, ModelSpec, Progress,
+    PART_SUFFIX,
 };
 
 const MODEL_BYTES: usize = 300_000;
@@ -147,20 +148,35 @@ fn progress_runs_up_to_the_total() {
     let data = bytes();
     let spec = spec_for(&data);
     let mut last = 0;
-    let mut total = 0;
     download(
         scratch.path(),
         &spec,
         &Fixture::serving(data),
-        &mut |progress: Progress| {
-            last = progress.done_bytes;
-            total = progress.total_bytes;
-        },
+        &mut |progress: Progress| last = progress.done_bytes,
         &|| false,
     )
     .expect("downloads");
     assert_eq!(last, MODEL_BYTES as u64);
-    assert_eq!(total, MODEL_BYTES as u64);
+}
+
+#[test]
+fn removing_a_model_takes_its_file_its_part_and_its_stamp() {
+    let scratch = Scratch::new();
+    let data = bytes();
+    let spec = spec_for(&data);
+    download(
+        scratch.path(),
+        &spec,
+        &Fixture::serving(data),
+        &mut |_| {},
+        &|| false,
+    )
+    .expect("downloads");
+    assert_eq!(verify(scratch.path(), &spec), Ok(()));
+    std::fs::write(part_of(scratch.path(), &spec), b"left over").expect("part");
+    remove_files(scratch.path(), &spec);
+    let left: Vec<_> = std::fs::read_dir(scratch.path()).expect("dir").collect();
+    assert!(left.is_empty());
 }
 
 #[test]

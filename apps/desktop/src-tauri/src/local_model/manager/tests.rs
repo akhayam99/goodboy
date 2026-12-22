@@ -9,17 +9,22 @@ use sha2::{Digest, Sha256};
 
 use super::{
     DiskProbe, FailureKind, ModelEvents, ModelManager, ModelParams, ModelSnapshot, ModelState,
-    Pause, RETRY_DELAYS,
+    Pause, Plan, Wording, RETRY_DELAYS,
 };
-use crate::meeting_recorder::download::{DownloadError, Fetched, ModelSource};
-use crate::transcribe::manifest::Manifest;
-use crate::transcribe::offer::Offer;
+use crate::meeting_recorder::download::{DownloadError, Fetched, ModelSource, ModelSpec};
 use crate::util::wire_shape::assert_wire_value;
 
 const MODEL_BYTES: usize = 300_000;
 const FILE_NAME: &str = "ggml-harborline-turbo.bin";
+const VOICE_NAME: &str = "northwind-voice.bin";
+const VOICE_BYTES: usize = 40_000;
 const FEW: u64 = 1_000;
 const MANY: u64 = 10_000_000_000;
+const WORDING: Wording = Wording {
+    noun: "speech model",
+    damaged: "Speech engine stopped: the model is damaged. Retry downloads it again.",
+    thread: "model-manager-test",
+};
 
 fn bytes() -> Vec<u8> {
     (0..MODEL_BYTES).map(|index| (index % 251) as u8).collect()
@@ -29,17 +34,29 @@ fn sha_of(data: &[u8]) -> String {
     format!("{:x}", Sha256::digest(data))
 }
 
-fn manifest_for(data: &[u8], is_published: bool) -> Manifest {
-    Manifest {
-        model: "large-v3-turbo".to_string(),
+fn spec_for(data: &[u8]) -> ModelSpec {
+    ModelSpec {
         file_name: FILE_NAME.to_string(),
         url: "https://github.com/acme/ledger-core/releases/download/models-v1/m.bin".to_string(),
         sha256: sha_of(data),
         size_bytes: data.len() as u64,
-        license_file_name: "LICENSE.txt".to_string(),
-        license_url: "https://github.com/acme/ledger-core/releases/download/models-v1/l.txt"
-            .to_string(),
-        is_published,
+    }
+}
+
+fn voice_spec() -> ModelSpec {
+    let data = &bytes()[..VOICE_BYTES];
+    ModelSpec {
+        file_name: VOICE_NAME.to_string(),
+        url: "https://github.com/acme/ledger-core/releases/download/models-v1/v.bin".to_string(),
+        sha256: sha_of(data),
+        size_bytes: data.len() as u64,
+    }
+}
+
+fn plan_for(data: &[u8]) -> Plan {
+    Plan::Files {
+        model: "large-v3-turbo".to_string(),
+        specs: vec![spec_for(data)],
     }
 }
 
@@ -139,7 +156,11 @@ impl ModelSource for FakeSource {
             .expect("lock")
             .pop_front()
             .unwrap_or(Step::Serve);
-        let mut limit = self.data.len() - from as usize;
+        let whole = match _url.ends_with("v.bin") {
+            true => VOICE_BYTES,
+            false => self.data.len(),
+        };
+        let mut limit = whole - from as usize;
         let mut gate = None;
         let mut cancel = None;
         match step {
@@ -205,7 +226,7 @@ struct Rig {
     pauses: Arc<Pauses>,
 }
 
-fn rig_with(manifest: Manifest, offer: Offer, steps: Vec<Step>, free: u64) -> Rig {
+fn rig_with(plan: Plan, steps: Vec<Step>, free: u64) -> Rig {
     let scratch = Scratch::new();
     let source = FakeSource::serving(bytes(), steps);
     let events = Arc::new(Events::default());
@@ -213,8 +234,8 @@ fn rig_with(manifest: Manifest, offer: Offer, steps: Vec<Step>, free: u64) -> Ri
     let pauses = Arc::new(Pauses::default());
     let manager = ModelManager::new(ModelParams {
         dir: scratch.path().to_path_buf(),
-        manifest: Ok(manifest),
-        offer,
+        plan,
+        wording: WORDING,
         source: source.clone(),
         events: events.clone(),
         disk: disk.clone(),
@@ -231,7 +252,15 @@ fn rig_with(manifest: Manifest, offer: Offer, steps: Vec<Step>, free: u64) -> Ri
 }
 
 fn rig(steps: Vec<Step>) -> Rig {
-    rig_with(manifest_for(&bytes(), true), Offer::Yes, steps, MANY)
+    rig_with(plan_for(&bytes()), steps, MANY)
+}
+
+fn pair_rig(steps: Vec<Step>) -> Rig {
+    let plan = Plan::Files {
+        model: "it".to_string(),
+        specs: vec![spec_for(&bytes()), voice_spec()],
+    };
+    rig_with(plan, steps, MANY)
 }
 
 fn settled(manager: &ModelManager) -> ModelSnapshot {
@@ -305,21 +334,28 @@ fn a_truncated_installed_model_is_downloaded_again() {
 
 #[test]
 fn an_unpublished_manifest_never_asks_the_network() {
-    let rig = rig_with(manifest_for(&bytes(), false), Offer::Yes, vec![], MANY);
+    let plan = Plan::Unpublished {
+        model: "large-v3-turbo".to_string(),
+    };
+    let rig = rig_with(plan, vec![], MANY);
     let snapshot = rig.manager.begin();
     assert_eq!(snapshot.state, ModelState::Unpublished);
+    assert_eq!(
+        snapshot.message.as_deref(),
+        Some("The speech model is not published yet.")
+    );
     assert!(rig.source.offsets().is_empty());
     assert!(rig.manager.verified_path().is_err());
+    assert_eq!(rig.manager.remove().state, ModelState::Unpublished);
 }
 
 #[test]
 fn a_system_that_is_not_offered_says_why_and_never_asks_the_network() {
-    let rig = rig_with(
-        manifest_for(&bytes(), true),
-        Offer::No("Meeting transcripts need macOS."),
-        vec![],
-        MANY,
-    );
+    let plan = Plan::NotOffered {
+        model: "large-v3-turbo".to_string(),
+        message: "Meeting transcripts need macOS.".to_string(),
+    };
+    let rig = rig_with(plan, vec![], MANY);
     let snapshot = rig.manager.begin();
     assert_eq!(snapshot.state, ModelState::NotOffered);
     assert_eq!(
@@ -330,18 +366,92 @@ fn a_system_that_is_not_offered_says_why_and_never_asks_the_network() {
 }
 
 #[test]
-fn a_broken_manifest_is_not_offered() {
-    let scratch = Scratch::new();
-    let manager = ModelManager::new(ModelParams {
-        dir: scratch.path().to_path_buf(),
-        manifest: Err("the model manifest is unreadable".to_string()),
-        offer: Offer::Yes,
-        source: FakeSource::serving(bytes(), vec![]),
-        events: Arc::new(Events::default()),
-        disk: Arc::new(Disk(Mutex::new(Some(MANY)))),
-        pause: Arc::new(Pauses::default()),
-    });
-    assert_eq!(manager.begin().state, ModelState::NotOffered);
+fn a_set_of_files_downloads_one_after_the_other_with_one_count() {
+    let rig = pair_rig(vec![]);
+    let total = (MODEL_BYTES + VOICE_BYTES) as u64;
+    assert_eq!(rig.manager.snapshot().size_bytes, total);
+    rig.manager.begin();
+    let snapshot = settled(&rig.manager);
+    assert_eq!(snapshot.state, ModelState::Ready);
+    assert_eq!(snapshot.done_bytes, total);
+    let done: Vec<u64> = rig
+        .events
+        .all()
+        .iter()
+        .filter(|snapshot| snapshot.state == ModelState::Downloading)
+        .map(|snapshot| snapshot.done_bytes)
+        .collect();
+    assert!(done.windows(2).all(|pair| pair[0] <= pair[1]));
+    assert!(done.iter().any(|bytes| *bytes > MODEL_BYTES as u64));
+    assert_eq!(
+        rig.manager.verified_paths(),
+        Ok(vec![
+            rig.scratch.model(),
+            rig.scratch.path().join(VOICE_NAME)
+        ])
+    );
+}
+
+#[test]
+fn a_set_asks_only_for_the_file_that_is_missing() {
+    let rig = pair_rig(vec![]);
+    std::fs::write(rig.scratch.model(), bytes()).expect("write");
+    rig.manager.begin();
+    assert_eq!(settled(&rig.manager).state, ModelState::Ready);
+    assert_eq!(rig.source.offsets(), vec![0]);
+    assert!(rig.scratch.path().join(VOICE_NAME).exists());
+}
+
+#[test]
+fn a_set_that_fails_on_its_second_file_keeps_the_first_and_resumes() {
+    let rig = pair_rig(vec![
+        Step::Serve,
+        Step::Cut(10_000),
+        Step::Fail("offline"),
+        Step::Fail("offline"),
+    ]);
+    rig.manager.begin();
+    let failed = settled(&rig.manager);
+    assert_eq!(failed.failure, Some(FailureKind::Network));
+    assert!(rig.scratch.model().exists());
+    rig.manager.begin();
+    assert_eq!(settled(&rig.manager).state, ModelState::Ready);
+    assert_eq!(rig.source.offsets().last().copied(), Some(10_000));
+}
+
+#[test]
+fn remove_deletes_every_file_and_a_later_start_downloads_again() {
+    let rig = pair_rig(vec![]);
+    rig.manager.begin();
+    settled(&rig.manager);
+    let removed = rig.manager.remove();
+    assert_eq!(removed.state, ModelState::Idle);
+    assert_eq!(removed.done_bytes, 0);
+    let left: Vec<_> = std::fs::read_dir(rig.scratch.path())
+        .expect("dir")
+        .collect();
+    assert!(left.is_empty());
+    assert!(rig.manager.verified_paths().is_err());
+    rig.manager.begin();
+    assert_eq!(settled(&rig.manager).state, ModelState::Ready);
+    assert_eq!(rig.source.offsets(), vec![0, 0, 0, 0]);
+}
+
+#[test]
+fn remove_waits_for_a_running_download_to_be_cancelled() {
+    let (release, gate): (Sender<()>, Receiver<()>) = channel();
+    let rig = rig(vec![Step::Hold(Arc::new(Mutex::new(gate)))]);
+    rig.manager.begin();
+    for _ in 0..4_000 {
+        if rig.manager.snapshot().state == ModelState::Downloading {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(rig.manager.remove().state, ModelState::Downloading);
+    release.send(()).expect("release");
+    assert_eq!(settled(&rig.manager).state, ModelState::Ready);
+    assert!(rig.scratch.model().exists());
 }
 
 #[test]
@@ -423,8 +533,8 @@ fn a_wrong_checksum_deletes_the_part_and_a_retry_downloads_again() {
     let source = FakeSource::serving(wrong, vec![]);
     let manager = ModelManager::new(ModelParams {
         dir: scratch.path().to_path_buf(),
-        manifest: Ok(manifest_for(&bytes(), true)),
-        offer: Offer::Yes,
+        plan: plan_for(&bytes()),
+        wording: WORDING,
         source: source.clone(),
         events: Arc::new(Events::default()),
         disk: Arc::new(Disk(Mutex::new(Some(MANY)))),

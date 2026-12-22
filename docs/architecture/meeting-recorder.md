@@ -374,5 +374,6 @@ over SQLite and is the only Rust writer of `meeting_captures` and
 
 `download.rs` fetches a model into the app data folder with resume, a size
 check and a SHA-256 check. A checksum mismatch deletes the part file. An
-installed model is checked again before use. `transcribe/http.rs` is its
-network source and `transcribe/model.rs` drives it.
+installed model is checked again before use. `local_model/http.rs` is its
+network source and `local_model/manager.rs` drives it, for one file or for a
+set of files.
