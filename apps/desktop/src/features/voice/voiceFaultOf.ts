@@ -1,4 +1,5 @@
 import type { VoiceMic } from '../../store/slices/voice/state';
+import { LISTEN_NOTES } from './listening/listenNotes';
 
 type Params = {
   readonly kind: string;
@@ -8,9 +9,7 @@ type Params = {
 export type VoiceFault =
   | { readonly kind: 'mic'; readonly mic: VoiceMic }
   | { readonly kind: 'quiet' }
-  | { readonly kind: 'failed'; readonly error: string };
-
-const BUSY_ERROR = 'Another Goodboy window is using the microphone.';
+  | { readonly kind: 'failed'; readonly error: string; readonly isQuiet: boolean };
 
 export const voiceFaultOf = ({ kind, message }: Params): VoiceFault => {
   if (kind === 'denied') {
@@ -19,11 +18,14 @@ export const voiceFaultOf = ({ kind, message }: Params): VoiceFault => {
   if (kind === 'model_downloading') {
     return { kind: 'mic', mic: 'downloading' };
   }
-  if (kind === 'cancelled' || kind === 'unknown_capture') {
+  if (kind === 'cancelled' || kind === 'unknown_capture' || kind === 'holding') {
     return { kind: 'quiet' };
   }
-  if (kind === 'busy_in_other_window') {
-    return { kind: 'failed', error: BUSY_ERROR };
+  if (kind === 'meeting_recording') {
+    return { kind: 'failed', error: LISTEN_NOTES.meeting, isQuiet: true };
   }
-  return { kind: 'failed', error: message };
+  if (kind === 'busy_in_other_window') {
+    return { kind: 'failed', error: LISTEN_NOTES.busy, isQuiet: false };
+  }
+  return { kind: 'failed', error: message, isQuiet: false };
 };

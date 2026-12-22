@@ -8,6 +8,8 @@ import { PageGuideButton } from '../../../help/PageGuideButton';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import { useAssistantInput } from '../../hooks/useAssistantInput';
 import { useAssistantKeys } from '../../hooks/useAssistantKeys';
+import { useListeningEscape } from '../../hooks/useListeningEscape';
+import { useSpokenIds } from '../../hooks/useSpokenIds';
 import { useVoiceTurnIds } from '../../hooks/useVoiceTurnIds';
 import { openChoiceTurnIdOf } from '../../openChoiceTurnIdOf';
 import { planHereOf } from '../../planHereOf';
@@ -16,6 +18,7 @@ import { AssistantInput } from './AssistantInput';
 import { AssistantMenu } from './AssistantMenu';
 import { AssistantThread } from './AssistantThread';
 import { HeardLine } from './HeardLine';
+import { ListenLine } from './ListenLine';
 import { MicNotice } from './MicNotice';
 import { ReadingColumn } from './ReadingColumn';
 import { WidenButton } from './WidenButton';
@@ -32,6 +35,8 @@ export const AssistantPane = ({ onClose }: Props) => {
   const watchWorkspaceId = useAppStore((state) => voiceWorkspaceOf({ state }));
   const plan = useAppStore((state) => planHereOf({ state }));
   const hasTurns = useVoiceTurnIds().length > 0;
+  const hasSpoken = useSpokenIds().length > 0;
+  useListeningEscape();
   const mic = useAppStore((state) => state.voiceMic);
   const isLive = useAppStore(
     (state) => state.voiceMic === 'listening' || state.voiceHeard?.verdict === 'working',
@@ -76,16 +81,13 @@ export const AssistantPane = ({ onClose }: Props) => {
         <div className="flex min-w-0 flex-col gap-section">
           <MicNotice mic={mic} />
           {isWatchesOpen ? <WatchList workspaceId={watchWorkspaceId} /> : null}
-          {hasTurns || isLive ? (
+          {hasTurns || isLive || hasSpoken ? (
             <AssistantThread ports={input.ports} />
           ) : (
-            <AssistantEmpty
-              commands={input.ports.commands}
-              onExample={input.fill}
-              isWide={isWide}
-            />
+            <AssistantEmpty onExample={input.fill} />
           )}
           <HeardLine ports={input.ports} />
+          <ListenLine />
         </div>
       </ReadingColumn>
     </DrawerFrame>

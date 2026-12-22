@@ -107,6 +107,7 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
       : view.text;
   const reason =
     view.status === 'failed' || view.status === 'skipped' || isExpired ? view.meta : null;
+  const action = retry ?? undo;
   const line = (
     <li data-voice-step={view.status} className="flex min-w-0 items-start gap-tight">
       <ActionGlyph status={view.status} />
@@ -114,7 +115,11 @@ export const ActionRow = ({ turnId, stepIndex, ports }: Props) => {
         <span className="line-clamp-2 text-meta text-muted-foreground">{text}</span>
         {reason === null ? null : <span className="text-meta text-faint-foreground">{reason}</span>}
       </span>
-      {retry ?? undo}
+      {action === null ? null : (
+        <span data-step-action="" className="flex h-[1lh] shrink-0 items-center text-meta">
+          {action}
+        </span>
+      )}
     </li>
   );
   return asked === null ? (

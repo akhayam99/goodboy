@@ -1,12 +1,19 @@
-import type { VoiceFocusRef, VoiceTurnItem } from '@goodboy/types';
+import type { VoiceTurnItem } from '@goodboy/types';
 import type { Plan, PlanStep, StepStatus } from '../../../../../../features/commands/plan';
+import { LISTEN_NOTES } from '../../../../../../features/voice/listening/listenNotes';
 import { historyOutcomeOf } from '../../../../../../features/voice/historyOutcomeOf';
 import { voiceWorkspaceOf } from '../../../../../../features/voice/voiceWorkspaceOf';
 import { turnEntryOf } from '../../../../../../features/voice/turnEntryOf';
 import { turnsStateOf } from '../../../../../../features/voice/turnsStateOf';
 import { useAppStore } from '../../../../../../store';
 import { REPLACED_BY_NEWER } from '../../../../../../store/slices/voice/replacedByNewer';
-import type { VoiceTurnEntry } from '../../../../../../store/slices/voice/state';
+import type {
+  VoiceListenNote,
+  VoiceListening,
+  VoiceSpoken,
+  VoiceTurnEntry,
+} from '../../../../../../store/slices/voice/state';
+import { waitingAnswerOf } from './waitingAnswerOf';
 
 export type AssistantVariant =
   | 'empty'
@@ -19,7 +26,10 @@ export type AssistantVariant =
   | 'answer'
   | 'wide'
   | 'failover'
-  | 'interrupted';
+  | 'interrupted'
+  | 'listening'
+  | 'listening-paused'
+  | 'listening-stopped';
 
 type VariantParams = {
   readonly variant: AssistantVariant;
@@ -276,7 +286,7 @@ const ANSWER: TurnParams = {
     ...READS,
     {
       kind: 'answer',
-      markdown: 'Three sessions wait on you.',
+      markdown: waitingAnswerOf({ count: 0 }),
       refs: [],
       asOf: null,
     },
@@ -309,30 +319,51 @@ const OPEN_FIRST: Readonly<Record<AssistantVariant, TurnParams | null>> = {
   wide: ANSWER,
   failover: ANSWER,
   interrupted: ANSWER,
+  listening: ACTION,
+  'listening-paused': ACTION,
+  'listening-stopped': ACTION,
 };
 
-type RefsParams = {
-  readonly turn: TurnParams | null;
-  readonly refs: ReadonlyArray<VoiceFocusRef>;
+const LISTEN_ID = 'scene-listen';
+
+const LISTENING: VoiceListening = {
+  token: LISTEN_ID,
+  windowLabel: 'main',
+  listenId: LISTEN_ID,
+  state: 'listening',
+  isAway: false,
+  closedPhraseIds: [],
 };
 
-const withRefsOf = ({ turn, refs }: RefsParams): TurnParams | null =>
-  turn === null
-    ? null
-    : {
-        ...turn,
-        items: turn.items.map((item) => (item.kind === 'answer' ? { ...item, refs } : item)),
-      };
+const LISTENS: Readonly<Partial<Record<AssistantVariant, VoiceListening>>> = {
+  listening: LISTENING,
+  'listening-paused': { ...LISTENING, state: 'paused', isAway: true },
+};
+
+const NOTES: Readonly<Partial<Record<AssistantVariant, VoiceListenNote>>> = {
+  'listening-stopped': { text: LISTEN_NOTES.quiet, isFault: false },
+};
+
+const arrivingOf = (): VoiceSpoken => ({
+  id: `${LISTEN_ID}:1`,
+  said: 'which sessions wait',
+  pendingWords: 2,
+  language: 'en',
+  workspaceId: voiceWorkspaceOf({ state: useAppStore.getState() }),
+  isFinal: false,
+  askedPlanId: null,
+  workingHeardId: null,
+});
 
 export const installAssistantScene = ({ variant }: VariantParams): void => {
-  const refs = useAppStore
-    .getState()
-    .sessions.slice(0, 3)
-    .map((session): VoiceFocusRef => ({ kind: 'session', id: session.id, label: session.goal }));
-  const turn = withRefsOf({ turn: OPEN_FIRST[variant], refs });
+  const turn = OPEN_FIRST[variant];
   useAppStore.setState({
     voiceMic: 'ready',
     voiceHeard: null,
+    voiceListening: LISTENS[variant] ?? null,
+    voiceListenNote: NOTES[variant] ?? null,
+    voiceSpoken: variant === 'listening' ? [arrivingOf()] : [],
+    voiceLevel: variant === 'listening' ? 0.3 : 0,
     voicePlan: turn !== null && turn.steps.length > 0 ? planOf({ turn }) : null,
     voiceAnsweredBy:
       variant === 'failover' ? { providerId: 'codex', model: 'gpt-5.6-luna', effort: 'low' } : null,

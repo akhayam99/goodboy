@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { holdClock } from '../../../../test/holdClock';
 import { resetStorySpies, storySpies, stubStoryInvoke } from '../../../../store/storyHarness';
 import type { CommandError } from '../../../../shared/lib/invokeCommand';
 import type { VoiceLanguage } from '../../voiceTypes';
-import { voiceTalkPort } from '../../voiceTalkPort';
+import { TAP_MAX_MS } from '../../tapOrHoldOf';
 import { useVoiceTalkKey } from '.';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -29,6 +30,7 @@ const keyDown = (init: KeyboardEventInit = {}): void => {
 };
 
 const keyUp = (init: KeyboardEventInit = {}): void => {
+  holdClock.pass({ ms: 1000 });
   window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true, ...init }));
 };
 
@@ -39,6 +41,7 @@ type MountParams = {
 
 const faults: CommandError[] = [];
 const presses: string[] = [];
+const taps: string[] = [];
 
 const mount = ({ isEnabled = true, language = 'it' }: MountParams = {}) =>
   renderHook(
@@ -50,14 +53,17 @@ const mount = ({ isEnabled = true, language = 'it' }: MountParams = {}) =>
         getLanguageHints: () => ({ offered: ['it', 'en'], settled: 'it' }),
         isEnabled: props.isEnabled,
         onPress: () => presses.push('press'),
+        onTap: () => taps.push('tap'),
         onFault: ({ error }) => faults.push(error),
       }),
     { initialProps: { isEnabled, language } },
   );
 
 beforeEach(() => {
+  holdClock.start();
   resetStorySpies();
   faults.length = 0;
+  taps.length = 0;
   presses.length = 0;
   stubStoryInvoke({
     voice_capture_start: () => ({ captureId: 'voice-capture-1' }),
@@ -87,14 +93,33 @@ describe('useVoiceTalkKey', () => {
     expect(presses).toEqual(['press']);
   });
 
-  it('lets the mic button hold the same capture through the talk port', async () => {
+  it('a tap cancels its capture first, then tells the tap, and never stops a phrase', async () => {
     mount();
-    voiceTalkPort.hold?.press();
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true }),
+    );
+    holdClock.pass({ ms: TAP_MAX_MS - 1 });
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
+    expect(taps).toEqual([]);
     await settle();
-    voiceTalkPort.hold?.release();
+
+    expect(callsTo('voice_capture_cancel')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(callsTo('voice_capture_stop')).toEqual([]);
+    expect(taps).toEqual(['tap']);
+  });
+
+  it('a key held for the tap limit is push to talk and tells no tap', async () => {
+    mount();
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'Space', altKey: true, cancelable: true }),
+    );
+    await settle();
+    holdClock.pass({ ms: TAP_MAX_MS });
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
     await settle();
 
     expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(taps).toEqual([]);
   });
 
   it('opens one capture however long the key repeats', async () => {

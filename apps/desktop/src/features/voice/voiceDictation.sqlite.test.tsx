@@ -13,6 +13,7 @@ vi.mock('../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
 
 import { Fragment, createRef } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { holdClock } from '../../test/holdClock';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { CommandCenter } from '../../app/components/AppTopBar/CommandCenter';
 import { PaletteInputRow } from '../palette/components/PaletteOverlay/PaletteInputRow';
@@ -146,6 +147,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
+  holdClock.start();
   await resetStoryStore();
   await openStorySqlite();
   draft = '';
@@ -300,6 +302,7 @@ const press = (): void => {
 
 const release = (): void => {
   act(() => {
+    holdClock.pass({ ms: 1000 });
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', altKey: true }));
   });
 };

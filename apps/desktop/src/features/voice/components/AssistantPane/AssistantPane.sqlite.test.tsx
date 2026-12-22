@@ -32,6 +32,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { NAMES } from '../../../../shared/utils/names';
+import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import type { VoiceHistoryStepEntry } from '../../../../store/slices/voice/state';
 import { turnEntryOf } from '../../turnEntryOf';
 import { openFocusRef } from '../../openFocusRef';
@@ -40,6 +41,8 @@ import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import { checkVoiceWatches } from '../../watch/checkVoiceWatches';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { renderRegisteredDrawer } from '../../../../app/components/renderRegisteredDrawer';
+import { LISTEN_NOTES } from '../../listening/listenNotes';
+import { EMPTY_EXAMPLES } from '../../emptyExamples';
 import { AssistantPane } from './index';
 
 const A = aSession({ goal: 'Fix the rounding drift in the settlement export' });
@@ -143,16 +146,31 @@ const asked = (): HTMLElement | null =>
   document.querySelector<HTMLElement>('[data-voice-card="message"]');
 
 describe('the Goodboy pane in the dock', () => {
-  it('teaches what works by area, and a click fills the composer and runs nothing', () => {
+  it('shows one sentence, four plain examples and one line on the microphone, no counts', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     const empty = screen.getByTestId('assistant-empty');
-    const counts = [...empty.querySelectorAll('p.justify-between span:last-child')].map((node) =>
-      Number(node.textContent),
-    );
-    expect(counts.length).toBeGreaterThan(0);
-    expect(counts.every((count) => count > 0)).toBe(true);
+    const rows = within(empty).getAllByRole('button');
+    expect(rows.map((row) => row.textContent)).toEqual([...EMPTY_EXAMPLES]);
+    expect(empty.querySelectorAll('p')).toHaveLength(2);
+    expect(empty.textContent).not.toMatch(/\d/);
+    expect(empty.textContent).toContain(`tap ${shortcutGlyphs('voice.talk')} to talk`);
+  });
 
+  it('shows the same empty chat narrow and wide', () => {
+    render(<AssistantPane onClose={() => undefined} />);
+    const narrow = screen.getByTestId('assistant-empty').textContent;
+
+    act(() => store.getState().maximizeDock({ kind: 'assistant' }));
+
+    expect(screen.getByTestId('assistant-empty').textContent).toBe(narrow);
+    expect(within(screen.getByTestId('assistant-empty')).getAllByRole('button')).toHaveLength(4);
+  });
+
+  it('fills the composer on a click of an example and runs nothing', () => {
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const empty = screen.getByTestId('assistant-empty');
     const phrase = within(empty).getAllByRole('button')[0];
     if (phrase === undefined) {
       throw new Error('no example phrase');
@@ -615,6 +633,11 @@ describe('the Goodboy pane in the dock', () => {
       name: 'the turn with two changes',
     });
     expect(within(many).getAllByText('Undo')).toHaveLength(2);
+    const firstLines = within(many)
+      .getAllByText('Undo')
+      .map((button) => button.closest('[data-step-action]'));
+    expect(firstLines.every((slot) => slot !== null)).toBe(true);
+    expect(firstLines.every((slot) => slot?.parentElement?.tagName === 'LI')).toBe(true);
     expect(within(many).getAllByText('Undo all')).toHaveLength(1);
     within(many).getByText('Archived Per-tenant limits');
   });
@@ -699,7 +722,7 @@ describe('the Goodboy pane in the dock', () => {
 
     screen.getByRole('heading', { name: ASSISTANT_NAME });
     screen.getByRole('textbox', { name: `Talk to ${ASSISTANT_NAME}` });
-    screen.getByRole('button', { name: NAMES.holdToTalk });
+    screen.getByRole('button', { name: new RegExp(`^${NAMES.startListening}`) });
     screen.getByRole('button', { name: /^Model for Goodboy:/ });
   });
 });
@@ -901,5 +924,86 @@ describe('Goodboy follows you', () => {
 
     await waitFor(() => expect(themeOf()).toBe('light'));
     expect(submit).not.toHaveBeenCalled();
+  });
+});
+
+describe('the chat while it listens', () => {
+  const LISTEN = 'voice-listen-1';
+
+  const listenOn = (): void => {
+    act(() => {
+      store.getState().voiceListenBegin({ token: 'token-1', windowLabel: 'main' });
+      store.getState().voiceListenOpen({ token: 'token-1', listenId: LISTEN });
+    });
+  };
+
+  const spokenOf = ({ said, isFinal }: { readonly said: string; readonly isFinal: boolean }) => ({
+    id: 'voice-phrase-1-1',
+    said,
+    pendingWords: 0,
+    language: 'en',
+    workspaceId: A.workspaceId,
+    isFinal,
+    askedPlanId: null,
+    workingHeardId: null,
+  });
+
+  it('shows the words in one bubble on the right as they are said', () => {
+    render(<AssistantPane onClose={() => undefined} />);
+    listenOn();
+
+    act(() =>
+      store.getState().voiceSpokenHear({ spoken: spokenOf({ said: 'which', isFinal: false }) }),
+    );
+    act(() =>
+      store
+        .getState()
+        .voiceSpokenHear({ spoken: spokenOf({ said: 'which sessions wait', isFinal: false }) }),
+    );
+
+    const bubbles = document.querySelectorAll('[data-assistant-spoken]');
+    expect(bubbles).toHaveLength(1);
+    expect(bubbles[0]?.getAttribute('data-assistant-spoken')).toBe('arriving');
+    expect(document.querySelector('[data-testid="assistant-empty"]')).toBeNull();
+  });
+
+  it('Esc turns the microphone off first and leaves the chat open', () => {
+    stubStoryInvoke({ voice_listen_stop: () => null, voice_engine_warm: () => undefined });
+    const onClose = vi.fn();
+    render(<AssistantPane onClose={onClose} />);
+    listenOn();
+
+    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+
+    expect(store.getState().voiceListening).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(store.getState().voiceListenNote).toBeNull();
+
+    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('says in one quiet line that it stopped after a quiet minute', () => {
+    render(<AssistantPane onClose={() => undefined} />);
+    listenOn();
+
+    act(() =>
+      store.getState().voiceListenEnd({ note: { text: LISTEN_NOTES.quiet, isFault: false } }),
+    );
+
+    const line = screen.getByText('Stopped listening after a quiet minute.');
+    expect(line.getAttribute('role')).toBe('status');
+    expect(document.querySelectorAll('[data-listen-note]')).toHaveLength(1);
+  });
+
+  it('drops the stopped line when the next message goes out', async () => {
+    render(<AssistantPane onClose={() => undefined} />);
+    act(() =>
+      store.getState().voiceListenEnd({ note: { text: LISTEN_NOTES.quiet, isFault: false } }),
+    );
+
+    typeAndSend({ text: 'show me the board' });
+
+    await waitFor(() => expect(document.querySelector('[data-listen-note]')).toBeNull());
   });
 });

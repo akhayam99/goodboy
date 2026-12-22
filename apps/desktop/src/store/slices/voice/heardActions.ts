@@ -111,9 +111,17 @@ export const createHeardActions = ({ set }: Deps) => ({
     set({ voiceDraft: text });
   },
   setVoiceMic: ({ mic }: SetVoiceMicParams): void => {
-    set(mic === 'listening' ? { voiceMic: mic } : { voiceMic: mic, voiceLevel: 0 });
+    set((state) =>
+      mic === 'listening' || state.voiceListening?.state === 'listening'
+        ? { voiceMic: mic }
+        : { voiceMic: mic, voiceLevel: 0 },
+    );
   },
   setVoiceLevel: ({ level }: SetVoiceLevelParams): void => {
-    set((state) => (state.voiceMic === 'listening' ? { voiceLevel: level } : {}));
+    set((state) =>
+      state.voiceMic === 'listening' || state.voiceListening?.state === 'listening'
+        ? { voiceLevel: level }
+        : {},
+    );
   },
 });

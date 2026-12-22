@@ -15,6 +15,10 @@ export type StartedCapture = {
   readonly captureId: string;
 };
 
+export type StartedListening = {
+  readonly listenId: string;
+};
+
 export type VoicePhrase = {
   readonly id: string;
   readonly startedAtMs: number;

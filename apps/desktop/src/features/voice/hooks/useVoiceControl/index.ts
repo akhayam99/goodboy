@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { formatError, useEscapeLayer } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 import { useCopyText } from '../../../../shared/hooks/useCopyText';
-import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
 import type { ActionEnv } from '../../../actions/types';
 import { beginDictation } from '../../beginDictation';
 import { cancelDictation } from '../../cancelDictation';
@@ -23,14 +21,17 @@ import { offeredLanguagesOf } from '../../offeredLanguagesOf';
 import { vocabularyOf } from '../../vocabularyOf';
 import { voiceFaultOf } from '../../voiceFaultOf';
 import { voiceTalkPort } from '../../voiceTalkPort';
+import { windowLabelOf } from '../../windowLabelOf';
+import { hearListenState } from '../../listening/hearListenState';
+import { setListeningAway } from '../../listening/setListeningAway';
+import { stopListening } from '../../listening/stopListening';
+import { toggleListening } from '../../listening/toggleListening';
+import { watchWindowInFront } from '../../listening/watchWindowInFront';
+import type { VoiceHeard } from '../../../../store/slices/voice/state';
+import { useIsPaneOpen } from '../useIsPaneOpen';
 import { useVoiceSpare } from '../useVoiceSpare';
 import { useVoiceTalkKey } from '../useVoiceTalkKey';
 import { ensureVoiceSpare } from '../../../../store/slices/voice/warm/ensureVoiceSpare';
-
-const FALLBACK_WINDOW = 'main';
-
-const windowLabelOf = (): string =>
-  isTauriRuntime() ? getCurrentWebviewWindow().label : FALLBACK_WINDOW;
 
 const abortListening = (): void => {
   voiceTalkPort.hold?.abort();
@@ -74,6 +75,7 @@ export const useVoiceControl = (): void => {
 
   const getVocabulary = useCallback(() => vocabularyOf({ state: useAppStore.getState() }), []);
 
+  const heardBeforeRef = useRef<VoiceHeard | null>(null);
   const onPress = useCallback(() => {
     void loadVoiceEngine().catch((error: unknown) =>
       console.warn(`voice engine early load failed, the phrase shows it: ${formatError(error)}`),
@@ -85,7 +87,22 @@ export const useVoiceControl = (): void => {
       sessionId: state.currentSessionId,
       workspaceId: state.currentWorkspaceId,
     });
+    heardBeforeRef.current = state.voiceHeard;
     state.voiceListen({ captureId: null });
+  }, []);
+
+  const onTap = useCallback(() => {
+    cancelDictation({ getState: useAppStore.getState });
+    const state = useAppStore.getState();
+    const before = heardBeforeRef.current;
+    heardBeforeRef.current = null;
+    if (state.voiceHeard?.verdict === 'listening') {
+      state.voiceForgetHeard();
+      if (before !== null && before.verdict !== 'listening') {
+        state.voiceShowHeard({ heard: before });
+      }
+    }
+    toggleListening({ getState: useAppStore.getState });
   }, []);
 
   const onFault = useCallback(({ error }: FaultParams) => {
@@ -111,6 +128,7 @@ export const useVoiceControl = (): void => {
     isEnabled: true,
     onPress,
     onDictate: startDictation,
+    onTap,
     onFault,
   });
 
@@ -143,10 +161,27 @@ export const useVoiceControl = (): void => {
     return () => window.removeEventListener('focus', recheckOnFocus);
   }, []);
 
+  useEffect(
+    () =>
+      watchWindowInFront({
+        onChange: ({ isInFront }) =>
+          void setListeningAway({ isAway: !isInFront, getState: useAppStore.getState }),
+      }),
+    [],
+  );
+
+  const isPaneOpen = useIsPaneOpen();
+  useEffect(() => {
+    if (!isPaneOpen) {
+      stopListening({ getState: useAppStore.getState, note: null });
+    }
+  }, [isPaneOpen]);
+
   useEffect(() => {
     let stop: (() => void) | null = null;
     let isGone = false;
     void listenVoiceEvents({
+      onListen: ({ listen }) => hearListenState({ listen, getState: useAppStore.getState }),
       onTranscript: ({ transcript }) =>
         void hearTranscript({
           transcript,

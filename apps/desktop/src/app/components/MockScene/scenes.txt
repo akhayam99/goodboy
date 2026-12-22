@@ -101,6 +101,9 @@ assistant-empty
 assistant-failed
 assistant-failover
 assistant-interrupted
+assistant-listening
+assistant-listening-paused
+assistant-listening-stopped
 assistant-thinking
 assistant-watch
 assistant-watch-list

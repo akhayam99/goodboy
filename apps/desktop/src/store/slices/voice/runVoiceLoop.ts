@@ -595,8 +595,10 @@ export const runVoiceLoop =
       return { kind: 'stale' };
     };
 
-    stopLoop({ set, get, text: REPLACED_BY_NEWER });
-    void closeLoopTurn({ set, get, text: REPLACED_BY_NEWER });
+    if (get().voiceLoop?.id !== heardId) {
+      stopLoop({ set, get, text: REPLACED_BY_NEWER });
+      void closeLoopTurn({ set, get, text: REPLACED_BY_NEWER });
+    }
     set({
       voiceAnsweredBy: null,
       voiceLoop: {
