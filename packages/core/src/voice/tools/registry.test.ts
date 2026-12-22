@@ -65,7 +65,7 @@ describe('voice tool registry', () => {
     const lines = toolLinesOf({ tools: tools.filter((tool) => tool.access === 'say') });
     expect(lines).toEqual([
       'Say tool:',
-      '- say(text: text, target?: thing object) Give the final answer in one sentence and stop. Optionally point at an object.',
+      '- say(text: text, target?: thing object, target2?: thing object, target3?: thing object, target4?: thing object, target5?: thing object) Give the final answer in one sentence and stop. Optionally point at up to five objects; they show as rows under the sentence.',
     ]);
   });
 });

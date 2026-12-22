@@ -156,6 +156,8 @@ const legacyOf = ({ record, tools, doOffset }: LegacyParams): VoiceTurnParsed | 
   });
 };
 
+const SAY_TARGETS = ['target', 'target2', 'target3', 'target4', 'target5'] as const;
+
 export const parseVoiceTurn = ({ text, tools, doOffset }: Params): VoiceTurnParsed => {
   const record = asRecord({ value: parsedJsonOf({ text }) });
   if (record === null) {
@@ -211,12 +213,17 @@ export const parseVoiceTurn = ({ text, tools, doOffset }: Params): VoiceTurnPars
   }
   if (only !== undefined) {
     const spoken = only.call.args.text;
-    const target = only.call.args.target;
-    const handle =
-      typeof target === 'object' && 'handle' in target && isHandle({ value: target.handle })
-        ? target.handle
-        : null;
-    return { kind: 'say', text: typeof spoken === 'string' ? spoken : '', target: handle };
+    const targets = SAY_TARGETS.flatMap((name) => {
+      const target = only.call.args[name];
+      return typeof target === 'object' && 'handle' in target && isHandle({ value: target.handle })
+        ? [target.handle]
+        : [];
+    });
+    return {
+      kind: 'say',
+      text: typeof spoken === 'string' ? spoken : '',
+      targets: [...new Set(targets)],
+    };
   }
   return { kind: 'calls', looks, dos, isFinal: record.final === true };
 };
