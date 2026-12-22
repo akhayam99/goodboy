@@ -276,6 +276,19 @@ describe('menu.resetPanels', () => {
       workspaceId: store.getState().currentWorkspaceId,
     });
   });
+
+  it('look-16 names no session from inside one, because the layout belongs to the window', async () => {
+    store.setState({
+      currentSessionId: brandId<SessionId>({ value: 'sess-seen' }),
+      saveSetting: vi.fn(async () => undefined),
+      resetDockGrid: vi.fn(async () => true),
+    });
+
+    const step = await runStep({ step: { commandId: 'menu.resetPanels', args: {} } });
+
+    expect(step?.status).toBe('done');
+    expect(step?.describe).toBe('Reset the panels');
+  });
 });
 
 describe('help.toggle', () => {

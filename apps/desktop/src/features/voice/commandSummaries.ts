@@ -108,7 +108,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'zoom.set': 'Set the interface zoom to an exact percentage.',
   'help.toggle': 'Open or close the help panel.',
   'innerColumn.toggle': 'Show or hide the inner column of the current page.',
-  'menu.resetPanels': 'Reset the panel layout of a session to its default.',
+  'menu.resetPanels': 'Reset the panel layout of the window to its default.',
   'pullRequest.create':
     'Open the form to prepare a pull request; offered only when the branch has none.',
   'pullRequest.merge': 'Merge an open pull request now with a chosen method, after confirmation.',

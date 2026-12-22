@@ -382,7 +382,8 @@ export const usePaneDrag = (): PaneDrag => {
             return;
           }
           const target = paneDropRegistry.current();
-          const zone =
+          const shown = paneDragStore.get()?.zone ?? null;
+          const pointed =
             target === null
               ? null
               : paneZoneAt({
@@ -390,8 +391,10 @@ export const usePaneDrag = (): PaneDrag => {
                   seams: press.set.seams,
                   x: up.clientX,
                   y: up.clientY,
-                  previous: paneDragStore.get()?.zone ?? null,
+                  previous: shown,
                 });
+          const zone =
+            pointed !== null && shown !== null && pendingRef.current !== null ? shown : pointed;
           dockSuppressNextClick();
           commit({ press, zone });
         },

@@ -313,7 +313,7 @@ export const useDockDrag = ({
           announce({ text: `Moved ${press.title}. ${place}` });
         }
       };
-      void Promise.resolve(
+      const move = async () =>
         latest.current.onMove?.({
           key: press.key,
           unit: isSwapped ? 'cell' : press.unit,
@@ -321,8 +321,8 @@ export const useDockDrag = ({
             ? ({ at: 'swap', key: zone.paneKey ?? '' } satisfies DockMoveTarget)
             : zone.target,
           ...(press.isKeyboard && { isKeyboard: true }),
-        }),
-      ).then(
+        });
+      void move().then(
         (isMoved) => finishWith({ isMoved }),
         (error: unknown) => {
           finishWith({ isMoved: false });
