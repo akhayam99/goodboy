@@ -10,13 +10,12 @@ type Params = {
   readonly selection: Selection | null;
 };
 
-const hasSelectionInside = ({
-  element,
-  selection,
-}: {
+type InsideParams = {
   readonly element: Element;
   readonly selection: Selection | null;
-}): boolean => {
+};
+
+const hasSelectionInside = ({ element, selection }: InsideParams): boolean => {
   if (selection === null || selection.isCollapsed || selection.toString().trim() === '') {
     return false;
   }

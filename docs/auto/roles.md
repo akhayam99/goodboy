@@ -179,7 +179,10 @@ that has one).
 
 A marked action runs only when the job's row holds it (`canJobEmitMarker`, read
 by `scribeHostActionsOf`): a retarget, close, delete, rename or drop written by a
-scribe, or a comment written by git, is not run.
+scribe, or a comment written by git, is not run. A drop never deletes a branch that
+holds commits on no remote: it keeps it and names it in the result line. Rename and drop
+carry no level gate, as retarget and close carry none at run time; only a remote branch
+delete asks.
 
 ## Git
 

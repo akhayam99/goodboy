@@ -1,8 +1,9 @@
-import { Eye, EyeOff } from '@goodboy/ui/icons';
+import { Eye, EyeOff, Pin, PinOff, X } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import type { BrowserTabActionTarget, ObjectKindDefinition } from '../types';
 
 export type BrowserTabFacts = {
+  readonly isSendShown: boolean;
   readonly sendLabel: string;
   readonly sendBlockedReason: string | null;
   readonly onSend: () => void;
@@ -10,6 +11,12 @@ export type BrowserTabFacts = {
   readonly isLent: boolean;
   readonly isLendShown: boolean;
   readonly onLend: () => void;
+  readonly pinLabel: string;
+  readonly isPin: boolean;
+  readonly isPinShown: boolean;
+  readonly onTogglePin: () => void;
+  readonly isCloseShown: boolean;
+  readonly onClose: () => void;
 };
 
 export const BROWSER_TAB_KIND: ObjectKindDefinition<BrowserTabActionTarget, BrowserTabFacts> = {
@@ -21,7 +28,8 @@ export const BROWSER_TAB_KIND: ObjectKindDefinition<BrowserTabActionTarget, Brow
       label: ({ facts }) => facts.sendLabel,
       icon: CONCEPT_ICONS.agents,
       group: 'act',
-      when: () => true,
+      shortcut: 'browser.sendToAgent',
+      when: ({ facts }) => facts.isSendShown,
       blockedReason: ({ facts }) => facts.sendBlockedReason,
       run: ({ facts }) => facts.onSend(),
     },
@@ -33,6 +41,24 @@ export const BROWSER_TAB_KIND: ObjectKindDefinition<BrowserTabActionTarget, Brow
       group: 'act',
       when: ({ facts }) => facts.isLendShown,
       run: ({ facts }) => facts.onLend(),
+    },
+    {
+      id: 'browserTab.pin',
+      label: ({ facts }) => facts.pinLabel,
+      icon: Pin,
+      iconOf: ({ facts }) => (facts.isPin ? PinOff : Pin),
+      group: 'act',
+      shortcut: 'browser.pin',
+      when: ({ facts }) => facts.isPinShown,
+      run: ({ facts }) => facts.onTogglePin(),
+    },
+    {
+      id: 'browserTab.close',
+      label: 'Close tab',
+      icon: X,
+      group: 'act',
+      when: ({ facts }) => facts.isCloseShown,
+      run: ({ facts }) => facts.onClose(),
     },
   ],
 };

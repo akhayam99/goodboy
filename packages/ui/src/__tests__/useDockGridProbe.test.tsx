@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, renderHook } from '@testing-library/react';
 import { dockFitProbe } from '../dockFitProbe';
 import { dockFloatProbe } from '../dockFloatProbe';
+import { dockFrameProbe } from '../dockFrameProbe';
 import { solveDock } from '../dockLayout';
 import type { DockGridCell } from '../dockGridSpec';
 import { useDockGrid } from '../useDockGrid';
@@ -129,5 +130,49 @@ describe('the float probe of the dock', () => {
 
     grid.unmount();
     expect(dockFloatProbe.floats({ columns: [[TERMINAL_CELL]] })).toBe(false);
+  });
+});
+
+const mountFramed = ({ columnWidth }: WidthProps) =>
+  renderHook(() => {
+    const tiers = useDrawerTierWidthSet({ onPreview: () => undefined });
+    return useDockGrid({
+      columns: [[TERMINAL_CELL]],
+      splits: {},
+      cellCount: 1,
+      onResize: () => undefined,
+      columnWidth,
+      railWidth: 0,
+      placement: 'auto',
+      detail: { isShown: false, sizing: 'reader', savedWidth: 600 },
+      tiers,
+      route: { current: () => undefined },
+      previewDock: () => undefined,
+      solve: solveDock,
+      resizeLabel: 'Resize panel',
+    });
+  });
+
+describe('the frame probe of the dock', () => {
+  it('solves the same columns again under the page minimum it is asked for', () => {
+    const grid = mountFramed({ columnWidth: 1300 });
+    grid.result.current.gridRef.current = document.createElement('div');
+
+    const beside = dockFrameProbe.frameOf({ pageMinWidth: 0 });
+    const over = dockFrameProbe.frameOf({ pageMinWidth: 900 });
+
+    expect(beside?.now.mode).toBe('push');
+    expect(beside?.next.mode).toBe('push');
+    expect(over?.now.mode).toBe('push');
+    expect(over?.next.mode).toBe('over');
+  });
+
+  it('answers nothing before the dock is measured and after it unmounts', () => {
+    const grid = mountFramed({ columnWidth: null });
+    grid.result.current.gridRef.current = document.createElement('div');
+    expect(dockFrameProbe.frameOf({ pageMinWidth: 0 })).toBeNull();
+
+    grid.unmount();
+    expect(dockFrameProbe.frameOf({ pageMinWidth: 0 })).toBeNull();
   });
 });

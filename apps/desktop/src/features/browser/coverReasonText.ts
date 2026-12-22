@@ -10,8 +10,9 @@ export const coverReasonText = ({ reason }: Params): string | null => {
     case 'dialog':
     case 'tooltip':
     case 'page':
-    case 'drag':
       return 'Hidden for now';
+    case 'drag':
+      return null;
     default: {
       const unreachable: never = reason;
       return unreachable;

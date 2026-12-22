@@ -3,6 +3,7 @@ import type { Workflow } from '@goodboy/types';
 import { Copy } from '@goodboy/ui/icons';
 import { IconButton, ROW_INTERACTIVE, TEXT_ROLE, cn } from '@goodboy/ui';
 import { formatAge } from '../../../../../shared/utils/time/formatAge';
+import { ObjectMenuTrigger } from '../../../../actions/ObjectMenuTrigger';
 import { useNow } from '../../../../../shared/hooks/useNow';
 import type { BuiltinWorkflowState } from '../../../builtinWorkflowState';
 
@@ -71,53 +72,68 @@ export const WorkflowListRow = ({
           ? countOf({ count: runs.length, noun: 'run' })
           : `${countOf({ count: runs.length, noun: 'run' })}, last ${lastRun}`;
   return (
-    <li className="col-span-full grid grid-cols-subgrid">
-      <button
-        type="button"
-        data-list-grid-row=""
-        onClick={onOpen}
-        aria-label={`Open ${workflow.name}`}
-        className={cn('col-start-1 col-end-[-4]', ROW_BUTTON)}
-      >
-        <span className="col-start-2 flex min-w-0 items-baseline gap-tight">
-          <span className={cn('shrink-0 text-ui', TEXT_ROLE.label)}>{workflow.name}</span>
-          {builtin === 'edited' ? (
-            <span className={cn('shrink-0', TEXT_ROLE.hint)}>Edited</span>
-          ) : null}
-          <span data-workflow-use-when="" className={cn('min-w-0 truncate', TEXT_ROLE.hint)}>
-            {workflow.description}
-          </span>
-        </span>
-        <span className={cn(END_CELL, TEXT_ROLE.secondary)}>
-          {countOf({ count: steps, noun: 'step' })}
-        </span>
-      </button>
-      <span className="col-start-[-4] col-end-[-3] flex h-8 min-w-0 items-center justify-end">
-        {runsWord === null ? null : (
+    <ObjectMenuTrigger
+      target={{
+        kind: 'item',
+        facts: { name: workflow.name, openLabel: 'Open workflow', onOpen },
+      }}
+      anchorKey={`workflow:${workflow.id}`}
+    >
+      {(menu) => (
+        <li
+          data-row={workflow.id}
+          onContextMenu={menu.onContextMenu}
+          onKeyDown={menu.onKeyDown}
+          className="col-span-full grid grid-cols-subgrid"
+        >
           <button
             type="button"
-            onClick={onShowRuns}
-            aria-label={runsLabelOf({ name: workflow.name, runs, lastRun })}
-            className={cn(
-              'min-w-0 truncate rounded-md px-1 text-right tabular-nums underline decoration-border underline-offset-2',
-              ROW_INTERACTIVE,
-              TEXT_ROLE.secondary,
-            )}
+            data-list-grid-row=""
+            onClick={onOpen}
+            aria-label={`Open ${workflow.name}`}
+            className={cn('col-start-1 col-end-[-4]', ROW_BUTTON)}
           >
-            {runsWord}
+            <span className="col-start-2 flex min-w-0 items-baseline gap-tight">
+              <span className={cn('shrink-0 text-ui', TEXT_ROLE.label)}>{workflow.name}</span>
+              {builtin === 'edited' ? (
+                <span className={cn('shrink-0', TEXT_ROLE.hint)}>Edited</span>
+              ) : null}
+              <span data-workflow-use-when="" className={cn('min-w-0 truncate', TEXT_ROLE.hint)}>
+                {workflow.description}
+              </span>
+            </span>
+            <span className={cn(END_CELL, TEXT_ROLE.secondary)}>
+              {countOf({ count: steps, noun: 'step' })}
+            </span>
           </button>
-        )}
-      </span>
-      <span className="col-start-[-3] col-end-[-1] flex h-8 min-w-0 items-center justify-end">
-        <IconButton
-          icon={Copy}
-          label={`Duplicate ${workflow.name}`}
-          tooltip="Duplicate workflow"
-          size="xs"
-          variant="ghost"
-          onClick={onDuplicate}
-        />
-      </span>
-    </li>
+          <span className="col-start-[-4] col-end-[-3] flex h-8 min-w-0 items-center justify-end">
+            {runsWord === null ? null : (
+              <button
+                type="button"
+                onClick={onShowRuns}
+                aria-label={runsLabelOf({ name: workflow.name, runs, lastRun })}
+                className={cn(
+                  'min-w-0 truncate rounded-md px-1 text-right tabular-nums underline decoration-border underline-offset-2',
+                  ROW_INTERACTIVE,
+                  TEXT_ROLE.secondary,
+                )}
+              >
+                {runsWord}
+              </button>
+            )}
+          </span>
+          <span className="col-start-[-3] col-end-[-1] flex h-8 min-w-0 items-center justify-end">
+            <IconButton
+              icon={Copy}
+              label={`Duplicate ${workflow.name}`}
+              tooltip="Duplicate workflow"
+              size="xs"
+              variant="ghost"
+              onClick={onDuplicate}
+            />
+          </span>
+        </li>
+      )}
+    </ObjectMenuTrigger>
   );
 };

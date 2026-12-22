@@ -2,9 +2,10 @@ import { cn } from '../../cn';
 import { SelectableRow } from '../SelectableRow';
 import { SpineDot } from './SpineDot';
 import { SpineRing } from './SpineRing';
+import { SpineMenuHost } from './SpineMenuHost';
 import { SPINE_GUTTER_PX, SPINE_LANE_X_PX, SPINE_RING_PX } from './spineLayout';
 import type { SpineState } from './spineState';
-import type { SpineIdParams, SpineRowData } from './spineTypes';
+import type { SpineIdParams, SpineMenuWrap, SpineRowData } from './spineTypes';
 
 export type SpineRowProps = SpineRowData & {
   readonly isExpanded: boolean;
@@ -12,6 +13,7 @@ export type SpineRowProps = SpineRowData & {
   readonly isTabStop: boolean;
   readonly onToggle: (params: SpineIdParams) => void;
   readonly onFocusRow: (params: SpineIdParams) => void;
+  readonly withMenu?: SpineMenuWrap;
 };
 
 const COLUMNS = 'grid-cols-[36px_24px_minmax(0,1fr)_150px_84px_52px]';
@@ -38,6 +40,7 @@ export const SpineRow = ({
   isMarker = false,
   onToggle,
   onFocusRow,
+  withMenu,
 }: SpineRowProps) => {
   const storyId = `spine-story-${id}`;
   const labelOf = `${number} ${title}`.trim();
@@ -66,52 +69,64 @@ export const SpineRow = ({
             style={{ left: SPINE_LANE_X_PX[lane] - SPINE_RING_PX / 2 }}
           />
         </span>
-        <SelectableRow
-          selected={isCurrent}
-          isExpanded={isExpanded}
-          ariaControls={storyId}
-          ariaLabel={`${labelOf}, ${stateWord}`}
-          tabIndex={isTabStop ? 0 : -1}
-          onClick={() => onToggle({ id })}
-          onFocus={() => onFocusRow({ id })}
-          dataAttributes={{ 'data-spine-head': id, 'data-spine-node': id }}
-          className={cn('relative grid h-10 min-w-0 flex-1 items-center gap-x-tight px-2', COLUMNS)}
-        >
-          {ASKS.includes(state) ? (
-            <span
-              aria-hidden
-              data-spine-rail=""
-              className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-warning"
-            />
-          ) : null}
-          <span className="text-right text-meta tabular-nums text-faint-foreground">{number}</span>
-          <span className="flex size-6 items-center justify-center rounded-full bg-muted">
-            {glyph}
-          </span>
-          <span
-            className={cn(
-              'truncate text-ui text-foreground',
-              state === 'queued' && 'text-muted-foreground',
-              (state === 'refused' || state === 'skipped') && 'text-faint-foreground',
-            )}
-          >
-            {title}
-          </span>
-          <span className="flex min-w-0 items-center gap-1 text-meta text-faint-foreground">
-            {provider}
-            <span className="truncate">{model}</span>
-          </span>
-          <span
-            data-spine-word=""
-            className={cn(
-              'truncate text-meta',
-              DANGERS.includes(state) ? 'text-danger' : 'text-muted-foreground',
-            )}
-          >
-            {stateWord}
-          </span>
-          <span className="text-right text-meta tabular-nums text-muted-foreground">{time}</span>
-        </SelectableRow>
+        <SpineMenuHost id={id} withMenu={withMenu}>
+          {(menu) => (
+            <SelectableRow
+              selected={isCurrent}
+              isExpanded={isExpanded}
+              ariaControls={storyId}
+              ariaLabel={`${labelOf}, ${stateWord}`}
+              tabIndex={isTabStop ? 0 : -1}
+              onClick={() => onToggle({ id })}
+              onFocus={() => onFocusRow({ id })}
+              dataAttributes={{ 'data-spine-head': id, 'data-spine-node': id }}
+              {...(menu !== null && { menu })}
+              className={cn(
+                'relative grid h-10 min-w-0 flex-1 items-center gap-x-tight px-2',
+                COLUMNS,
+              )}
+            >
+              {ASKS.includes(state) ? (
+                <span
+                  aria-hidden
+                  data-spine-rail=""
+                  className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-warning"
+                />
+              ) : null}
+              <span className="text-right text-meta tabular-nums text-faint-foreground">
+                {number}
+              </span>
+              <span className="flex size-6 items-center justify-center rounded-full bg-muted">
+                {glyph}
+              </span>
+              <span
+                className={cn(
+                  'truncate text-ui text-foreground',
+                  state === 'queued' && 'text-muted-foreground',
+                  (state === 'refused' || state === 'skipped') && 'text-faint-foreground',
+                )}
+              >
+                {title}
+              </span>
+              <span className="flex min-w-0 items-center gap-1 text-meta text-faint-foreground">
+                {provider}
+                <span className="truncate">{model}</span>
+              </span>
+              <span
+                data-spine-word=""
+                className={cn(
+                  'truncate text-meta',
+                  DANGERS.includes(state) ? 'text-danger' : 'text-muted-foreground',
+                )}
+              >
+                {stateWord}
+              </span>
+              <span className="text-right text-meta tabular-nums text-muted-foreground">
+                {time}
+              </span>
+            </SelectableRow>
+          )}
+        </SpineMenuHost>
         <span data-spine-action="" className="flex w-24 shrink-0 justify-end pl-2">
           {action}
         </span>

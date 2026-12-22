@@ -1,8 +1,14 @@
 // @vitest-environment happy-dom
 
+const bridge = vi.hoisted(() => ({ isSilent: false }));
+
 vi.mock('@tauri-apps/api/core', async () => {
   const { sceneInvoke } = await import('../../test/sceneInvoke');
-  return { invoke: vi.fn((command: string, args?: unknown) => sceneInvoke({ command, args })) };
+  return {
+    invoke: vi.fn((command: string, args?: unknown) =>
+      bridge.isSilent ? new Promise<never>(() => undefined) : sceneInvoke({ command, args }),
+    ),
+  };
 });
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
@@ -10,11 +16,13 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { ToastProvider } from '../../shared/components/Toast';
+import { ObjectMenuContext } from '../../features/actions/components/ObjectMenuProvider/objectMenuContext';
 import { ObjectMenuProvider } from '../../features/actions/components/ObjectMenuProvider';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../store/storyHarness';
 import { resetWorktreeStatusCache } from '../../store/runtime/worktreeStatuses/cache';
 import { clearSceneInvoke } from '../../test/sceneInvoke';
 import { MOCK_SCENES } from '../../app/components/MockScene/registry';
+import { closeMenu, labelOf, rightClick } from '../../test/rightClickRow';
 
 const SETTLE_MS = 2_000;
 
@@ -66,6 +74,51 @@ const ROW_CASES: ReadonlyArray<RowCase> = [
   },
 ];
 
+const ROWS_PER_SCENE = 8;
+const SCENE_PREFIXES_WITHOUT_OBJECTS: ReadonlyArray<string> = [
+  'onboarding',
+  'story-bring',
+  'c01-grid',
+  'run-spine',
+  'week-grid',
+  'u30-tooltips',
+];
+const SCENES_WITHOUT_ROWS: ReadonlySet<string> = new Set(['crash-report']);
+
+const ROW_MARKERS = [
+  '[data-row]:not([data-row=""])',
+  '[data-session-row]',
+  '[data-select-id]',
+  '[data-list-grid-row]:not([data-row-key="show-all"])',
+  '[data-spine-head]',
+  '[data-week-block]',
+  '[data-week-all-day]',
+].join(', ');
+
+const SCENE_IDS = Object.keys(MOCK_SCENES)
+  .filter(
+    (id) =>
+      !SCENES_WITHOUT_ROWS.has(id) &&
+      !SCENE_PREFIXES_WITHOUT_OBJECTS.some((prefix) => id.startsWith(prefix)),
+  )
+  .sort();
+
+beforeAll(async () => {
+  await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  localStorage.clear();
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  cleanup();
+  window.getSelection()?.removeAllRanges();
+});
+
 beforeAll(async () => {
   await importStore();
   await import('../../features/resolve/components/FixCommentsDrawer');
@@ -107,43 +160,6 @@ const mount = async ({ scene }: MountParams): Promise<void> => {
   expect(screen.queryByText('Something went wrong')).toBeNull();
 };
 
-const labelOf = ({ row }: { readonly row: Element }): Element => {
-  const texts = Array.from(row.querySelectorAll('span')).filter(
-    (span) => span.children.length === 0 && (span.textContent ?? '').trim() !== '',
-  );
-  return texts[0] ?? row;
-};
-
-type RightClickParams = {
-  readonly target: Element;
-};
-
-const rightClick = ({ target }: RightClickParams): MouseEvent => {
-  const event = new MouseEvent('contextmenu', {
-    bubbles: true,
-    cancelable: true,
-    button: 2,
-    clientX: 24,
-    clientY: 24,
-  });
-  act(() => {
-    target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 2 }));
-    const range = document.createRange();
-    range.selectNodeContents(target);
-    window.getSelection()?.removeAllRanges();
-    window.getSelection()?.addRange(range);
-    target.dispatchEvent(event);
-  });
-  return event;
-};
-
-const closeMenu = (): void => {
-  act(() => {
-    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
-  });
-  window.getSelection()?.removeAllRanges();
-};
-
 describe('every object row answers right click with our menu', () => {
   it.each(ROW_CASES)('$row rows in $scene', async ({ scene, selector, opens, isFirstOnly }) => {
     await mount({ scene });
@@ -182,5 +198,53 @@ describe('every object row answers right click with our menu', () => {
     });
     expect(event.defaultPrevented).toBe(false);
     expect(screen.queryByRole('menu')).toBeNull();
+  });
+});
+
+describe('every row in every mock scene answers right click with our menu', () => {
+  beforeEach(() => {
+    bridge.isSilent = true;
+  });
+
+  afterEach(() => {
+    bridge.isSilent = false;
+  });
+
+  it.each(SCENE_IDS)('%s', async (id) => {
+    const Scene = MOCK_SCENES[id];
+    if (Scene === undefined) {
+      throw new Error(`no scene ${id}`);
+    }
+    let opens = 0;
+    render(
+      <ToastProvider>
+        <ObjectMenuContext.Provider
+          value={{
+            open: () => {
+              opens += 1;
+            },
+          }}
+        >
+          <Scene />
+        </ObjectMenuContext.Provider>
+      </ToastProvider>,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(SETTLE_MS);
+    });
+    const silent: Array<string> = [];
+    for (const row of Array.from(document.querySelectorAll(ROW_MARKERS)).slice(0, ROWS_PER_SCENE)) {
+      const before = opens;
+      document.querySelectorAll('[data-menu-open]').forEach((opener) => {
+        opener.removeAttribute('data-menu-open');
+      });
+      rightClick({ target: labelOf({ row }) });
+      if (opens === before && document.querySelector('[data-menu-open]') === null) {
+        silent.push(
+          `${row.tagName.toLowerCase()} ${row.getAttributeNames().join(' ')}: ${(row.textContent ?? '').slice(0, 40)}`,
+        );
+      }
+    }
+    expect(silent).toEqual([]);
   });
 });

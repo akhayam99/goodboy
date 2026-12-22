@@ -71,9 +71,7 @@ export const attributionOf = async ({
     readCommittedPatchOf({ ports: ctx.ports, worktreePath, baseline, result });
   const patch = isWriter ? await readPatch() : null;
   const attributed = attributeChanges({ baseline, result, isWriter, committedPaths, patch });
-  const scope = await scopeOutcomeOf({
-    ctx,
-    worktreePath,
+  const setAside = scopeOutcomeOf({
     role: delegationRoleOf({ delegation }),
     baseline,
     changedPaths: attributed.isComplete ? attributed.changedPaths : null,
@@ -82,18 +80,15 @@ export const attributionOf = async ({
     db: ctx.db,
     delegation,
     attempt,
-    changedPaths: scope.staysPaths,
+    changedPaths: attributed.isComplete ? attributed.changedPaths : null,
     readPatch: isWriter ? async () => patch : readPatch,
   });
   return {
-    changedFiles: attributed.changedFiles.filter(
-      (file) => !scope.setAsidePaths.includes(file.path),
-    ),
-    changedLines:
-      patch === null || scope.setAsidePaths.length > 0 ? null : changedLinesOfPatch({ patch }),
-    setAside: scope.setAside,
+    changedFiles: attributed.changedFiles,
+    changedLines: patch === null ? null : changedLinesOfPatch({ patch }),
+    setAside,
     remote,
-    endHead: scope.endHead ?? result?.head ?? null,
+    endHead: result?.head ?? null,
     refusal,
   };
 };

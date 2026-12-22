@@ -44,8 +44,6 @@ import type {
   ReadHostChangesParams,
   IsAncestorParams,
   ReadOwnPatchParams,
-  SetAsidePathsOutcome,
-  SetAsidePathsParams,
   ReadRemoteHeadParams,
   NoteApprovalParams,
   RetireAsksParams,
@@ -226,8 +224,6 @@ export type FakePorts = AutoPorts &
     hostReads: Array<ReadHostChangesParams>;
     setHostChanges: (path: string, files: ReadonlyArray<string> | Error) => void;
     setPatch: (path: string, patch: string) => void;
-    setAsides: Array<SetAsidePathsParams>;
-    setSetAsideOutcome: (outcome: SetAsidePathsOutcome | null) => void;
     setReviewPatch: (path: string, patch: string | null) => void;
     checkRuns: Array<RunCheckParams>;
     checkLists: Array<ListChecksParams>;
@@ -306,8 +302,6 @@ export const makeFakePorts = ({
   const committedReads: Array<ReadCommittedFilesParams> = [];
   const hostChanges = new Map<string, ReadonlyArray<string> | Error>();
   const committedPatches = new Map<string, string>();
-  const setAsides: Array<SetAsidePathsParams> = [];
-  let setAsideOutcome: SetAsidePathsOutcome | null = null;
   const reviewPatches = new Map<string, string | null>();
   const hostReads: Array<ReadHostChangesParams> = [];
   const checkRuns: Array<RunCheckParams> = [];
@@ -444,10 +438,6 @@ export const makeFakePorts = ({
     },
     setPatch: (path, patch) => {
       committedPatches.set(path, patch);
-    },
-    setAsides,
-    setSetAsideOutcome: (next) => {
-      setAsideOutcome = next;
     },
     setReviewPatch: (path, patch) => {
       reviewPatches.set(path, patch);
@@ -623,17 +613,6 @@ export const makeFakePorts = ({
       return next;
     },
     readCommittedPatch: async (params) => committedPatches.get(params.worktreePath) ?? '',
-    setAsidePaths: async (params) => {
-      setAsides.push(params);
-      return (
-        setAsideOutcome ?? {
-          kind: 'set_aside',
-          patch: committedPatches.get(params.worktreePath) ?? '',
-          head: params.base,
-          isCommitted: false,
-        }
-      );
-    },
     readReviewPatch: async ({ worktreePath }) => reviewPatches.get(worktreePath) ?? null,
     readHostChanges: async (params) => {
       hostReads.push(params);

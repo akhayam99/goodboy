@@ -244,6 +244,9 @@ Every object row answers right click with its object menu, never the webview's.
 - A sidebar session row (Pinned and Sessions) takes the `session` kind through
   `PinnedSessionRow`. Archive from it keeps the focus on the next row, and Undo
   puts the focus back on the row.
+- A terminal tab takes `terminalTab`, a Needs you card and the session title row
+  `session`, an agent row on Activity, in the run graph and in a sent work line
+  `agent`, and a Your list line `captureLine`.
 - A row whose object has verbs elsewhere takes that kind: a changed tree file
   `diffFile` like the diff file header, a review or fix comment row
   `reviewComment`, a Context question card `question`, a check run `checkRun`, a
@@ -253,7 +256,9 @@ Every object row answers right click with its object menu, never the webview's.
 - A row with no verbs reuses the nearest object's kind (a GitHub issue row `link`, a
   worktree page row its branch's `mount`); a row with no object (a Done row, a
   folder in the changed tree, an Activity decision or history batch row) takes the
-  generic `item`: Open with its own label, and Copy name. A link in rendered text
+  generic `item`: Open with its own label, and Copy name. That covers a calendar event, a
+  meeting row, a workflow row, a connection tile, a board row with no branch and a
+  graph row with no agent. A link in rendered text
   gets Open link and Copy link.
 
 The native menu stays in three places (`useNativeMenuPolicy`, `keepsNativeMenu`):
@@ -284,3 +289,12 @@ webview menu and its Reload are suppressed, and a blank area opens nothing.
   without `pendingLabel` or `doneLabel`.
 - `object-rows-open-our-menu.test.tsx` right clicks every row type in its scenes and
   fails on a row that opens no menu.
+- The second part of the same test scans every mock scene: each element that
+  carries `data-row`, `data-session-row`, `data-select-id`, `data-list-grid-row`,
+  `data-spine-head`, `data-week-block` or `data-week-all-day` must ask the menu
+  provider to open on a right click. It holds no baseline and starts at zero, so a
+  new row type fails the build until it has a menu. A row marks itself with
+  `data-row`. Scenes that draw a design primitive with no object, the setup wizard
+  and the crash page are named in the test and stay out. `ObjectMenuDelegate`
+  answers for a primitive that draws rows from a list (the calendar grid): it finds
+  the row by its data attribute and asks for the menu of that key.
