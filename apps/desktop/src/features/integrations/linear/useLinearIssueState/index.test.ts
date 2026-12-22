@@ -136,4 +136,51 @@ describe('useLinearIssueState', () => {
     });
     expect(result.current.state).toEqual({ name: 'In Progress', type: 'started' });
   });
+
+  it('keeps writes in order when the view is closed and reopened', async () => {
+    const resolvers: Array<(value: { name: string; type: string }) => void> = [];
+    updateState.mockImplementation(
+      () =>
+        new Promise((done) => {
+          resolvers.push(done);
+        }),
+    );
+    const closed = renderHook(() =>
+      useLinearIssueState({ issue: ISSUE, workspaceId: WORKSPACE_ID }),
+    );
+    let first: Promise<void> | undefined;
+    act(() => {
+      first = closed.result.current.change?.(DONE);
+    });
+    closed.unmount();
+
+    const reopened = renderHook(() =>
+      useLinearIssueState({ issue: ISSUE, workspaceId: WORKSPACE_ID }),
+    );
+    let second: Promise<void> | undefined;
+    act(() => {
+      second = reopened.result.current.change?.({
+        stateId: 'state-todo',
+        name: 'Todo',
+        type: 'unstarted',
+      });
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(updateState).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolvers[0]?.({ name: 'Done', type: 'completed' });
+      await first;
+    });
+    expect(updateState).toHaveBeenCalledTimes(2);
+    expect(updateState.mock.calls[1]?.[0].stateId).toBe('state-todo');
+
+    await act(async () => {
+      resolvers[1]?.({ name: 'Todo', type: 'unstarted' });
+      await second;
+    });
+    expect(reopened.result.current.state).toEqual({ name: 'Todo', type: 'unstarted' });
+  });
 });

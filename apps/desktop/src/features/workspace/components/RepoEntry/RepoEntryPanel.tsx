@@ -13,6 +13,7 @@ import {
 import type { BaseDivergence, Project, ProjectId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useToast } from '../../../../shared/components/Toast';
+import { usePressed } from '../../../../shared/hooks/usePressed';
 
 import { openFolder } from '../../../open/openFolder';
 import { revealInFileManager } from '../../../../shared/lib/reveal';
@@ -51,6 +52,7 @@ type ProjectParams = {
   readonly project: Project;
 };
 
+const PULL_ALL_KEY = 'pull-all';
 const FILTER_FROM = 6;
 const SHOWN_MAX = 40;
 
@@ -90,6 +92,7 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
   const pullRepoBases = useAppStore((state) => state.pullRepoBases);
   const reportError = useAppStore((state) => state.reportError);
   const { showToast } = useToast();
+  const pressed = usePressed();
   const rows: ReadonlyArray<Row> = entries.map((entry, index) => ({
     ...entry,
     facts: repoRowFactsOf({ report: entry.report, pull: pulls[index] }),
@@ -104,7 +107,7 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
   const listed = isFiltering ? [...groups.attention, ...groups.quiet] : groups.attention;
   const shown = listed.slice(0, SHOWN_MAX);
   const pullable = rows.filter((row) => row.facts.isPullable);
-  const isPulling = rows.some((row) => row.facts.isPulling);
+  const isPullingAll = pressed.pressedKey === PULL_ALL_KEY;
 
   const recheck = (): void => {
     void checkRepoDivergence({ workspaceId, maxAgeMs: 0 });
@@ -196,13 +199,18 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
         <span className="min-w-0 flex-1 truncate text-meta text-muted-foreground">
           {statusLineOf({ isChecking, checkedAt })}
         </span>
-        {pullable.length >= 2 ? (
+        {pullable.length >= 2 || isPullingAll ? (
           <Button
             size="xs"
             variant="primary"
-            isBusy={isPulling}
+            isBusy={isPullingAll}
             busyLabel="Pulling"
-            onClick={() => void pull({ projectIds: pullable.map((row) => row.project.id) })}
+            onClick={() =>
+              void pressed.press({
+                key: PULL_ALL_KEY,
+                task: () => pull({ projectIds: pullable.map((row) => row.project.id) }),
+              })
+            }
           >
             Pull all
           </Button>

@@ -230,4 +230,34 @@ describe('listAutoWorkTreesOfWorkspace', () => {
 
     expect(trees.map((tree) => tree.treeId)).toEqual(['tree-a']);
   });
+
+  it('keeps the branch a delegation recorded after its worktree is forgotten or moves', async () => {
+    const db = await world();
+    await db.execute(
+      `UPDATE auto_delegations SET target_json = json_object('mountId', 'mount-a', 'branch', 'hl/idempotency', 'projectId', NULL)
+        WHERE id = 'delegation-session-ledger-core-mount-a'`,
+    );
+    await db.execute(
+      `UPDATE auto_delegations SET target_json = json_object('mountId', 'mount-b', 'branch', 'hl/retries', 'projectId', NULL)
+        WHERE id = 'delegation-session-ledger-core-mount-b'`,
+    );
+    await db.execute("DELETE FROM session_worktrees WHERE id = 'mount-a'");
+    await db.execute("UPDATE session_worktrees SET branch = 'hl/renamed' WHERE id = 'mount-b'");
+
+    const trees = await listAutoWorkTreesOfWorkspace({ db, workspaceId: workspace });
+
+    expect(trees[0]?.branches).toEqual(['hl/idempotency', 'hl/retries']);
+  });
+
+  it('reads the branch of the child agent when a delegation only has a mount id', async () => {
+    const db = await world();
+    await db.execute(
+      "UPDATE agents SET branch = 'hl/idempotency' WHERE id = 'agent-session-ledger-core-mount-a'",
+    );
+    await db.execute("DELETE FROM session_worktrees WHERE id = 'mount-a'");
+
+    const trees = await listAutoWorkTreesOfWorkspace({ db, workspaceId: workspace });
+
+    expect(trees[0]?.branches).toEqual(['hl/idempotency', 'hl/retries']);
+  });
 });

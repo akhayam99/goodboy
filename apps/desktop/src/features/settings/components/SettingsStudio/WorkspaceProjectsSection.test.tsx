@@ -621,6 +621,80 @@ describe('WorkspaceProjectsSection', () => {
     );
   });
 
+  it('shows busy on Change while the picker is open and disables the other button', async () => {
+    state.projects = [
+      {
+        id: 'proj-ledger',
+        name: 'ledger-core',
+        rootPath: '/repos/ledger-core',
+        kind: 'repo',
+        workspaceId: WORKSPACE_ID,
+      },
+    ];
+    state.terminalFolderOverrides = { [WORKSPACE_ID]: '/work/harborline' };
+    let choose: (folder: string | null) => void = () => undefined;
+    repoMocks.dialogOpen.mockReturnValueOnce(
+      new Promise((done) => {
+        choose = done;
+      }),
+    );
+    render(<WorkspaceProjectsSection workspaceId={WORKSPACE_ID} />);
+
+    const row = screen.getByRole('group', { name: 'Terminal folder' });
+    fireEvent.click(within(row).getByRole('button', { name: 'Change' }));
+
+    await waitFor(() =>
+      expect(within(row).getByRole('button', { name: 'Change' }).getAttribute('aria-busy')).toBe(
+        'true',
+      ),
+    );
+    const other = within(row).getByRole('button', { name: 'Use the default' });
+    expect(other.getAttribute('aria-busy')).toBeNull();
+    expect(other).toHaveProperty('disabled', true);
+    choose(null);
+    await waitFor(() =>
+      expect(within(row).getByRole('button', { name: 'Change' }).getAttribute('aria-busy')).toBe(
+        null,
+      ),
+    );
+  });
+
+  it('shows busy on Use the default only while it saves and disables Change', async () => {
+    state.projects = [
+      {
+        id: 'proj-ledger',
+        name: 'ledger-core',
+        rootPath: '/repos/ledger-core',
+        kind: 'repo',
+        workspaceId: WORKSPACE_ID,
+      },
+    ];
+    state.terminalFolderOverrides = { [WORKSPACE_ID]: '/work/harborline' };
+    let finish: () => void = () => undefined;
+    state.setTerminalWorkspaceFolder.mockReturnValueOnce(
+      new Promise<undefined>((done) => {
+        finish = () => done(undefined);
+      }),
+    );
+    render(<WorkspaceProjectsSection workspaceId={WORKSPACE_ID} />);
+
+    const row = screen.getByRole('group', { name: 'Terminal folder' });
+    fireEvent.click(within(row).getByRole('button', { name: 'Use the default' }));
+
+    await waitFor(() =>
+      expect(
+        within(row).getByRole('button', { name: 'Use the default' }).getAttribute('aria-busy'),
+      ).toBe('true'),
+    );
+    const change = within(row).getByRole('button', { name: 'Change' });
+    expect(change.getAttribute('aria-busy')).toBeNull();
+    expect(change).toHaveProperty('disabled', true);
+    finish();
+    await waitFor(() =>
+      expect(within(row).queryByRole('button', { name: 'Use the default' })).not.toBeNull(),
+    );
+  });
+
   it('lists each folder once, leaves the count to the page meta, and opens a plain folder in its own row', () => {
     state.projects = [
       {

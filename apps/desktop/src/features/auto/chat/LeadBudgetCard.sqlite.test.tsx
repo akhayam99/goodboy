@@ -267,6 +267,66 @@ describe('the inline budget card of a Lead, on the real store and database', () 
     expect(await capOf({ world })).toBe(150.5);
   });
 
+  it('shows busy on the pressed control only and disables the others while it saves', async () => {
+    const world = await boot();
+    await spend({ world, usd: 98.1 });
+    showCard(world);
+    const load = useAppStore.getState().loadAutoTrees;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((done) => {
+      release = done;
+    });
+    useAppStore.setState({
+      loadAutoTrees: async (params) => {
+        await gate;
+        return load(params);
+      },
+    });
+    const input = await screen.findByRole('textbox', { name: 'New budget in dollars' });
+    fireEvent.change(input, { target: { value: '150' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Set budget' }));
+
+    const set = await screen.findByRole('button', { name: 'Set budget' });
+    await waitFor(() => expect(set.getAttribute('aria-busy')).toBe('true'));
+    for (const name of ['Raise budget by $25.00', 'Raise budget by $50.00']) {
+      const preset = screen.getByRole('button', { name });
+      expect(preset.getAttribute('aria-busy')).toBeNull();
+      expect(preset).toHaveProperty('disabled', true);
+    }
+    release();
+    useAppStore.setState({ loadAutoTrees: load });
+    await waitFor(() => expect(cardsOf()).toHaveLength(0));
+  });
+
+  it('shows busy on the preset pressed and leaves the other presets idle', async () => {
+    const world = await boot();
+    await spend({ world, usd: 98.1 });
+    showCard(world);
+    const load = useAppStore.getState().loadAutoTrees;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((done) => {
+      release = done;
+    });
+    useAppStore.setState({
+      loadAutoTrees: async (params) => {
+        await gate;
+        return load(params);
+      },
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Raise budget by $25.00' }));
+
+    const pressed = screen.getByRole('button', { name: 'Raise budget by $25.00' });
+    await waitFor(() => expect(pressed.getAttribute('aria-busy')).toBe('true'));
+    const other = screen.getByRole('button', { name: 'Raise budget by $50.00' });
+    expect(other.getAttribute('aria-busy')).toBeNull();
+    expect(other).toHaveProperty('disabled', true);
+    release();
+    useAppStore.setState({ loadAutoTrees: load });
+    await waitFor(() => expect(cardsOf()).toHaveLength(0));
+  });
+
   it('puts the old budget back on Undo, and skips Undo when the budget moved again', async () => {
     const world = await boot();
     await spend({ world, usd: 98.1 });

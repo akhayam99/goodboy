@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ProjectId, WorkspaceId } from '@goodboy/types';
 import { linearUpdateIssueState, type LinearIssue, type LinearIssueState } from '../client';
+import { enqueueLinearSave } from '../enqueueLinearSave';
 
 type Params = {
   readonly issue: LinearIssue;
@@ -22,15 +23,16 @@ type Result = {
 export const useLinearIssueState = ({ issue, workspaceId, projectId }: Params): Result => {
   const [saved, setSaved] = useState<LinearIssueState | null>(null);
   const issueId = issue.id;
-  const issueIdRef = useRef(issueId);
+  const issueIdRef = useRef<string | null>(issueId);
   const confirmedRef = useRef<LinearIssueState | null>(null);
   const latestRef = useRef(0);
-  const queueRef = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     issueIdRef.current = issueId;
     latestRef.current += 1;
-    queueRef.current = Promise.resolve();
+    return () => {
+      issueIdRef.current = null;
+    };
   }, [issueId]);
 
   useEffect(() => {
@@ -47,9 +49,6 @@ export const useLinearIssueState = ({ issue, workspaceId, projectId }: Params): 
       const sequence = latestRef.current;
       setSaved({ name, type });
       const execute = async (): Promise<void> => {
-        if (issueIdRef.current !== issueId) {
-          return;
-        }
         try {
           const next = await linearUpdateIssueState({ workspaceId, issueId, stateId, projectId });
           if (issueIdRef.current !== issueId) {
@@ -66,9 +65,7 @@ export const useLinearIssueState = ({ issue, workspaceId, projectId }: Params): 
           throw error;
         }
       };
-      const run = queueRef.current.then(execute, execute);
-      queueRef.current = run;
-      return run;
+      return enqueueLinearSave({ workspaceId, projectId, issueId, field: 'status', run: execute });
     },
     [workspaceId, issueId, projectId],
   );
