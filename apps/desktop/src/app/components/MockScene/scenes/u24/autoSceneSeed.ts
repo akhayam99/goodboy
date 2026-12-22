@@ -199,6 +199,7 @@ const IMPLEMENTER_RESULT = {
       tries: 1,
       reviewerReportId: null,
       differingFiles: null,
+      unseenCommits: null,
     },
   },
   cost: { usd: 0.19, basis: 'reported' },

@@ -202,7 +202,19 @@ describe('AutoDelegationLines', () => {
   });
 });
 
-const waitingPush = ({ key, branch }: { readonly key: string; readonly branch: string }) =>
+type WaitingPushParams = {
+  readonly key: string;
+  readonly branch: string;
+  readonly differingFiles?: number | null;
+  readonly unseenCommits?: number | null;
+};
+
+const waitingPush = ({
+  key,
+  branch,
+  differingFiles = null,
+  unseenCommits = null,
+}: WaitingPushParams) =>
   aDelegation({
     key,
     role: 'implementer',
@@ -226,7 +238,8 @@ const waitingPush = ({ key, branch }: { readonly key: string; readonly branch: s
           isConfirmed: false,
           tries: 0,
           reviewerReportId: null,
-          differingFiles: null,
+          differingFiles,
+          unseenCommits,
         },
       },
       cost: { usd: 0.1, basis: 'reported' },
@@ -256,6 +269,42 @@ describe('the one confirm row of a batch of force pushes', () => {
         'Force push 2 branches? harborline/fix-ledger, harborline/fix-notify. Each earlier version is kept as a backup.',
       ),
     ).toBeDefined();
+  });
+
+  it('says on the row what differs for one branch', () => {
+    renderLines({
+      view: aView({
+        phase: 'waiting',
+        delegations: [
+          waitingPush({
+            key: 'impl-a',
+            branch: 'harborline/fix-ledger',
+            differingFiles: 3,
+            unseenCommits: 2,
+          }),
+        ],
+      }),
+    });
+
+    screen.getByText(
+      'Force push 1 branch? harborline/fix-ledger (3 files differ from the start, 2 commits on origin are not in this branch). Each earlier version is kept as a backup.',
+    );
+  });
+
+  it('keeps the facts of each branch beside its own name', () => {
+    renderLines({
+      view: aView({
+        phase: 'waiting',
+        delegations: [
+          waitingPush({ key: 'impl-a', branch: 'harborline/fix-ledger', differingFiles: 1 }),
+          waitingPush({ key: 'impl-b', branch: 'harborline/fix-notify', unseenCommits: 1 }),
+        ],
+      }),
+    });
+
+    screen.getByText(
+      'Force push 2 branches? harborline/fix-ledger (1 file differs from the start), harborline/fix-notify (1 commit on origin is not in this branch). Each earlier version is kept as a backup.',
+    );
   });
 
   it('sends one confirm covering both branches', async () => {

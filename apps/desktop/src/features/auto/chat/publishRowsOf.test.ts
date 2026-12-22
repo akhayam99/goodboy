@@ -41,6 +41,7 @@ const saved = ({
           startedAt,
           reviewerReportId: null,
           differingFiles: null,
+          unseenCommits: null,
         },
       },
     },

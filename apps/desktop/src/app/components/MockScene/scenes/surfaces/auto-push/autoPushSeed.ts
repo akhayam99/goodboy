@@ -10,6 +10,7 @@ type PushParams = {
   readonly state: string;
   readonly message?: string | null;
   readonly isRetryable?: boolean;
+  readonly differingFiles?: number | null;
 };
 
 const pushOf = ({
@@ -18,6 +19,7 @@ const pushOf = ({
   state,
   message = null,
   isRetryable = false,
+  differingFiles = null,
 }: PushParams): AutoDelegation =>
   aDelegation({
     key,
@@ -42,7 +44,8 @@ const pushOf = ({
           isConfirmed: state !== 'awaiting_confirm' && state !== 'declined',
           tries: state === 'awaiting_confirm' ? 0 : 1,
           reviewerReportId: null,
-          differingFiles: null,
+          differingFiles,
+          unseenCommits: null,
         },
       },
       cost: { usd: 0.4, basis: 'reported' },
@@ -51,7 +54,12 @@ const pushOf = ({
 
 const DELEGATIONS: Readonly<Record<AutoPushVariant, ReadonlyArray<AutoDelegation>>> = {
   ask: [
-    pushOf({ key: 'ledger', branch: 'harborline/fix-ledger', state: 'awaiting_confirm' }),
+    pushOf({
+      key: 'ledger',
+      branch: 'harborline/fix-ledger',
+      state: 'awaiting_confirm',
+      differingFiles: 3,
+    }),
     pushOf({ key: 'notify', branch: 'harborline/fix-notify', state: 'awaiting_confirm' }),
   ],
   results: [

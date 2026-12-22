@@ -64,7 +64,10 @@ A delegate child of role implementer or CI fixer may carry `publish`: `"push"` o
 `{"mode","reviewer"}` (`parseDelegatePublish`,
 `packages/core/src/auto/publish.ts`). `"force"` and `changesContent` are still
 read and mean nothing: `pushKindOf` (`packages/core/src/auto/pushKindOf.ts`)
-picks the kind from origin, as below. A scribe or read-only role is
+picks the kind from origin, as below. The request hash (`hashDelegateChildren`) keeps a constant `false` in the place
+of the field an earlier release hashed, because a stored hash is compared with a
+fresh one when a request replays after an update (`admit.ts`).
+A scribe or read-only role is
 `spec_invalid`; a retry drops it and keeps the push of its first attempt. It is stored in `request_json.publish`.
 At the settle `planPublish` writes `result_json.verified.publish`
 (`ResultPublish`), outcome still `completed`.
@@ -82,10 +85,31 @@ At the settle `planPublish` writes `result_json.verified.publish`
 | any other commit                                     | lease push on the sha read, with a backup        | `force`       |
 
 It is the same on GitHub, GitLab and Bitbucket: one `git push` for all three. A
-lease push of a branch the run adopted always asks. It refuses, retry off, "this
-push would drop commits of another author from origin" when origin holds commits
-the start did not (`startHead..origin`) by an author other than the checked
-commit's.
+lease push of a branch the run adopted always asks.
+
+The start read of origin names the branch the push will target
+(`delegation.target.branch`), and a plan whose read was for another branch holds,
+retry off, "origin was read for X at the start, but the push targets Y". The
+push always goes to that stored branch, so a branch the agent renamed or
+switched during its run changes neither the target nor the lease.
+
+`droppedCommitsOf` (`packages/core/src/auto/droppedCommitsOf.ts`) judges what a
+lease push would remove from origin, over three ranges read through
+`readCommitRange`: on origin and not in the new head (`sha..origin`), in the new
+head and not on origin (`origin..sha`), and on origin and not in the start head
+(`startHead..origin`). A commit of the first range is carried when the second
+holds one with the same author and subject. Then:
+
+- A commit of another author that is not carried refuses, retry off, "this push
+  would drop commits of another author from origin". That includes a colleague
+  commit that was in the start head and that the agent removed or squashed.
+- A commit by the same author that is on origin, is not in the start head and is
+  not carried always asks, at any level. The record carries `unseenCommits` and
+  the row reads "N commits on origin are not in this branch".
+- Own commits of the start head that were squashed or reworded add no ask: the
+  own diff rule covers them.
+- A range that cannot be read, or an author that cannot be read, asks and never
+  goes free.
 
 ### The gate
 
@@ -140,7 +164,8 @@ with no backup, no lease, no force card and no **Undo force push**.
    at the checked sha (`readOwnPatch`, `ownDiffFilesDifferOf`: the changed lines
    of each file, so a rebase onto a moved base is the same own diff). Same: the
    push goes on under the level and the rows. Different: the record carries
-   `differingFiles`, the row reads "N files differ from the start", and the
+   `differingFiles`, the row reads "N files differ from the start" (`publishFactsOf`,
+   the words of the row and of `publishTextOf`), and the
    push is always asked, at any level. A diff that cannot be read holds, retryable.
 4. It waits as `awaiting_confirm`: one **Force push** / **Don't push** row per
    batch (`PublishRunRow`, rows from `publishRowsOf`), one `publish` bridge call

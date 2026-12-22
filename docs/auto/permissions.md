@@ -140,7 +140,8 @@ is not a preset (below). Only that row can be stored.
 
 Force push at own branch goes without asking only on the branch the run created
 (`readIsOwnBranch`: branch origin `created`, the same branch, not the base
-branch). Any other force push asks with a backup. The spend limit is the tree's
+branch). Any other force push asks with a backup. The row comes from the level
+alone (4 and 5: own branch; 1 to 3: ask) and is not stored. The spend limit is the tree's
 `cap_usd`. The locked rows are not stored: agents never push and the Lead never writes.
 Merging is the workspace's own row, never a level row.
 

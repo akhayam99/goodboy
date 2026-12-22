@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { publishOfResult, type MountSnapshot, type ResultPublish } from '@goodboy/core/auto';
 import { listAutoAttemptsOfDelegation, listAutoDelegations } from '@goodboy/db';
 import { brandId, type AutoDelegationId } from '@goodboy/types';
+import type { RangeCommit } from '../../../features/worktree/rangeCommit';
 import type { AutoCheckScript } from './ports';
 import { publishQueue } from './publishQueue';
 import { makeGate } from './testing/makeGate';
@@ -56,6 +57,27 @@ const LOCKFILE_PATCH = [
 ].join('\n');
 
 const OWN_CHANGED = ownPatchOf('export const csv = 2;', 'const a = 1;');
+
+const AK = 'ak@harborline.test';
+
+const NADIA_FIX = { sha: 'remote111', subject: 'Fix the header', author: 'nadia@harborline.test' };
+
+type RangesParams = {
+  readonly world: RuntimeWorld;
+  readonly lost: ReadonlyArray<RangeCommit>;
+  readonly added?: ReadonlyArray<RangeCommit>;
+  readonly unseen: ReadonlyArray<RangeCommit>;
+};
+
+const setRanges = ({ world, lost, added = [], unseen }: RangesParams): void => {
+  const ports = world.state.ports;
+  ports.setCommitRange(LEDGER_PATH, 'abc123~1', 'abc123', [
+    { sha: 'abc123', subject: 'Add the export', author: AK },
+  ]);
+  ports.setCommitRange(LEDGER_PATH, 'abc123', 'remote111', lost);
+  ports.setCommitRange(LEDGER_PATH, 'remote111', 'abc123', added);
+  ports.setCommitRange(LEDGER_PATH, 'base000', 'remote111', unseen);
+};
 
 const NOTIFY_FORCE = { publish: 'force', mount: 'mount-notify-relay' };
 
@@ -601,6 +623,7 @@ describe('force pushing the branch of a writer, with a backup and one confirm', 
       mode: 'force',
       leaseSha: 'remote111',
       differingFiles: null,
+      unseenCommits: null,
     });
     expect(digestOf(world)).not.toContain('differ from the start');
   });
@@ -685,12 +708,7 @@ describe('force pushing the branch of a writer, with a backup and one confirm', 
       level: 5,
       configure: (made) => {
         made.state.ports.setAncestry(LEDGER_PATH, false);
-        made.state.ports.setCommitRange(LEDGER_PATH, 'abc123~1', 'abc123', [
-          { sha: 'abc123', subject: 'Add the export', author: 'ak@harborline.test' },
-        ]);
-        made.state.ports.setCommitRange(LEDGER_PATH, 'base000', 'remote111', [
-          { sha: 'remote111', subject: 'Fix the header', author: 'nadia@harborline.test' },
-        ]);
+        setRanges({ world: made, lost: [NADIA_FIX], unseen: [NADIA_FIX] });
       },
     });
 
@@ -702,22 +720,126 @@ describe('force pushing the branch of a writer, with a backup and one confirm', 
     expect(world.state.ports.pushes).toEqual([]);
   });
 
-  it('goes on when the commits it would drop are by the same author', async () => {
+  it('refuses when the agent squashed away a colleague commit that was in the start head', async () => {
     const world = await settle({
       publishes: [LEDGER_PUSH],
       level: 5,
       configure: (made) => {
         made.state.ports.setAncestry(LEDGER_PATH, false);
-        made.state.ports.setCommitRange(LEDGER_PATH, 'abc123~1', 'abc123', [
-          { sha: 'abc123', subject: 'Add the export', author: 'ak@harborline.test' },
-        ]);
-        made.state.ports.setCommitRange(LEDGER_PATH, 'base000', 'remote111', [
-          { sha: 'remote111', subject: 'Fix the header', author: 'AK@harborline.test' },
-        ]);
+        setRanges({
+          world: made,
+          lost: [NADIA_FIX],
+          added: [{ sha: 'abc123', subject: 'Add the export and fix', author: AK }],
+          unseen: [],
+        });
+      },
+    });
+
+    expect(await recordOf(world)).toMatchObject({ state: 'failed', isRetryable: false });
+    expect(world.state.ports.backups).toEqual([]);
+  });
+
+  it('goes on when the colleague commit comes back in the new head with its own subject', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) => {
+        made.state.ports.setAncestry(LEDGER_PATH, false);
+        setRanges({
+          world: made,
+          lost: [NADIA_FIX],
+          added: [{ sha: 'new777', subject: NADIA_FIX.subject, author: NADIA_FIX.author }],
+          unseen: [NADIA_FIX],
+        });
       },
     });
 
     expect(await recordOf(world)).toMatchObject({ state: 'awaiting_confirm', mode: 'force' });
+  });
+
+  it('asks and counts own commits on origin that this work never saw', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) => {
+        made.state.ports.setAncestry(LEDGER_PATH, false);
+        const laptop = {
+          sha: 'lap111',
+          subject: 'Draft from the laptop',
+          author: 'AK@harborline.test',
+        };
+        setRanges({ world: made, lost: [laptop], unseen: [laptop] });
+      },
+    });
+
+    expect(world.state.ports.pushes).toEqual([]);
+    expect(await recordOf(world)).toMatchObject({
+      state: 'awaiting_confirm',
+      mode: 'force',
+      unseenCommits: 1,
+    });
+    expect(digestOf(world)).toContain('1 commit on origin is not in this branch');
+  });
+
+  it('adds no ask for own commits of the start head that were squashed', async () => {
+    const world = await settle({
+      publishes: [LEDGER_PUSH],
+      level: 5,
+      configure: (made) => {
+        made.state.ports.setAncestry(LEDGER_PATH, false);
+        const wip = { sha: 'wip111', subject: 'wip', author: AK };
+        setRanges({ world: made, lost: [wip], unseen: [] });
+      },
+    });
+
+    expect(await recordOf(world)).toMatchObject({ unseenCommits: null });
+  });
+
+  it.each(['lost', 'added', 'unseen', 'tip'] as const)(
+    'asks and never goes free when the %s range cannot be read',
+    async (range) => {
+      const world = await settle({
+        publishes: [LEDGER_PUSH],
+        level: 5,
+        configure: (made) => {
+          made.state.ports.setAncestry(LEDGER_PATH, false);
+          setRanges({ world: made, lost: [], unseen: [] });
+          const bases = {
+            lost: ['abc123', 'remote111'],
+            added: ['remote111', 'abc123'],
+            unseen: ['base000', 'remote111'],
+            tip: ['abc123~1', 'abc123'],
+          } as const;
+          const [base, head] = bases[range];
+          made.state.ports.setCommitRange(LEDGER_PATH, base, head, new Error('unreadable'));
+        },
+      });
+
+      expect(await recordOf(world)).toMatchObject({ state: 'awaiting_confirm', mode: 'force' });
+      expect(world.state.ports.pushes).toEqual([]);
+    },
+  );
+
+  it('reads the start of origin for the branch the push will target', async () => {
+    const world = await settle({ publishes: [LEDGER_FORCE] });
+
+    expect(world.state.ports.remoteReads[0]).toMatchObject({ branch: 'ak/ledger-export' });
+  });
+
+  it('holds a push whose branch differs from the branch read at the start', async () => {
+    const world = await settle({
+      publishes: [LEDGER_FORCE],
+      level: 5,
+      configure: (made) =>
+        made.state.ports.setRemoteReads(LEDGER_PATH, [
+          { kind: 'sha', branch: 'ak/ledger-scratch', sha: 'remote111' },
+        ]),
+    });
+
+    expect(await recordOf(world)).toMatchObject({ state: 'failed', isRetryable: false });
+    expect((await recordOf(world)).message).toContain('ak/ledger-scratch');
+    expect(world.state.ports.pushes).toEqual([]);
+    expect(world.state.ports.backups).toEqual([]);
   });
 
   it('treats a branch not online at the start as a first push with no backup and no put back', async () => {

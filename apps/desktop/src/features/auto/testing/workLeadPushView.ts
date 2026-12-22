@@ -18,6 +18,7 @@ const PUSH: ResultPublish = {
   tries: 0,
   reviewerReportId: null,
   differingFiles: null,
+  unseenCommits: null,
 };
 
 const GRANT_ID = 'grant-pr-attempt-scribe';

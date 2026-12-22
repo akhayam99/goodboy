@@ -64,6 +64,7 @@ const savedPush = ({ key, state, isRetryable = false }: SavedParams) =>
           tries: 1,
           reviewerReportId: null,
           differingFiles: null,
+          unseenCommits: null,
         },
       },
     },

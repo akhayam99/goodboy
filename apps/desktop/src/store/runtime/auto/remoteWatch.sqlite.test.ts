@@ -99,13 +99,13 @@ describe('watching the remote branch of a writer', () => {
     expect(world.errors).toEqual([]);
   });
 
-  it('reads the branch it recorded at the start, not the one checked out at the end', async () => {
+  it('reads the branch the push will target at the start and the same one at the end', async () => {
     const world = await startWith({ child: IMPLEMENTER, reads: [at('aaa111')] });
 
     await finish(world);
 
     expect(world.state.ports.remoteReads).toEqual([
-      { worktreePath: PATH, branch: null },
+      { worktreePath: PATH, branch: BRANCH },
       { worktreePath: PATH, branch: BRANCH },
     ]);
   });

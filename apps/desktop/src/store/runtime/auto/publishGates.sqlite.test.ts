@@ -307,6 +307,9 @@ describe('a force push', () => {
       { kind: 'sha', branch: 'ak/ledger-export', sha: 'remote111' },
     ]);
     world.state.ports.setAncestry(pathOf({ mount: LEDGER_MOUNT }), false);
+    world.state.ports.setCommitRange(pathOf({ mount: LEDGER_MOUNT }), 'abc123~1', 'abc123', [
+      { sha: 'abc123', subject: 'Add the export', author: 'ak@harborline.test' },
+    ]);
     await runChild({
       world,
       child: pusher({ publish: 'push' }),
@@ -316,8 +319,12 @@ describe('a force push', () => {
   };
 
   it.each([
+    [1, true],
+    [1, false],
     [2, true],
+    [2, false],
     [3, true],
+    [3, false],
     [4, false],
     [5, false],
   ] as const)('asks at level %s (own branch %s) and keeps a backup', async (level, isOwn) => {
@@ -338,6 +345,37 @@ describe('a force push', () => {
       expect(world.state.ports.pushes[0]).toMatchObject({ branch: LEDGER_MOUNT.branch });
       expect(world.state.ports.backups.length).toBeGreaterThan(0);
       expect(await asksOf(world)).toEqual([]);
+    },
+  );
+});
+
+describe('a force push of the own branch that origin has commits for', () => {
+  const path = pathOf({ mount: LEDGER_MOUNT });
+  const laptop = { sha: 'lap111', subject: 'Draft from the laptop', author: 'ak@harborline.test' };
+
+  it.each([4, 5] as const)(
+    'asks at level %s for own commits the start never saw',
+    async (level) => {
+      const world = await worldOf({});
+      await setLevel({ world, level });
+      await markOwnBranch({ world, branch: LEDGER_MOUNT.branch });
+      world.state.ports.setRemoteReads(path, [
+        { kind: 'sha', branch: 'ak/ledger-export', sha: 'remote111' },
+      ]);
+      world.state.ports.setAncestry(path, false);
+      world.state.ports.setCommitRange(path, 'abc123~1', 'abc123', [
+        { sha: 'abc123', subject: 'Add the export', author: 'ak@harborline.test' },
+      ]);
+      world.state.ports.setCommitRange(path, 'abc123', 'remote111', [laptop]);
+      world.state.ports.setCommitRange(path, 'base000', 'remote111', [laptop]);
+      await runChild({ world, child: pusher({ publish: 'push' }), text: done });
+
+      expect(world.state.ports.pushes).toEqual([]);
+      expect(await pushRecordOf(world)).toMatchObject({
+        state: 'awaiting_confirm',
+        unseenCommits: 1,
+      });
+      expect((await onlyAskOf(world)).kind).toBe('push');
     },
   );
 });

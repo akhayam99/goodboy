@@ -21,7 +21,8 @@ remote. Goodboy decides the kind of push, never the Lead ([pushing.md](pushing.m
 is true for a lease push (shown as a force push) unless the **Force push** row
 reads its own branch (levels 4 and 5) and the push goes to the run's own branch
 (`readIsOwnBranch`); a branch the run adopted always asks. A lease push whose own
-diff changed since the start is asked at every level. An asked force push keeps
+diff changed since the start, or with own commits on origin that the start never
+saw, is asked at every level, and the row names the facts per branch. An asked force push keeps
 its backup. It is true for a plain push at Ask. At When checks pass a plain push is never held.
 
 A plain push at Ask is written `awaiting_confirm`, not `pushing`, bound to its

@@ -9,10 +9,12 @@ import {
   type ResultChecksRun,
   type ResultPublish,
 } from '@goodboy/core/auto';
+import { droppedCommitsOf, type DroppedCommits } from '@goodboy/core/auto/dropped-commits';
 import { ownDiffFilesDifferOf } from '@goodboy/core/auto/own-diff';
 import { pushKindOf, type PushKind } from '@goodboy/core/auto/push-kind';
 import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
+import type { RangeCommit } from '../../../features/worktree/rangeCommit';
 import { snapshotOf } from './attemptBaseline';
 import { hostChangeRefusalOf } from './launchGuard/hostChangeRefusalOf';
 import type { AutoPorts } from './ports';
@@ -72,6 +74,7 @@ const held = ({
   tries,
   reviewerReportId: wanted.reviewerReportId,
   differingFiles: null,
+  unseenCommits: null,
 });
 
 type OwnDiffParams = {
@@ -133,25 +136,36 @@ type ForeignParams = {
   readonly sha: string;
 };
 
-const isDroppingOthersOf = async ({
+type RangeParams = {
+  readonly ports: AutoPorts;
+  readonly worktreePath: string;
+  readonly base: string;
+  readonly head: string;
+};
+
+const rangeOrNullOf = async ({
+  ports,
+  worktreePath,
+  base,
+  head,
+}: RangeParams): Promise<ReadonlyArray<RangeCommit> | null> =>
+  ports.readCommitRange({ worktreePath, base, head }).catch((): null => null);
+
+const droppedOf = async ({
   ports,
   worktreePath,
   startHead,
   remoteSha,
   sha,
-}: ForeignParams): Promise<boolean> => {
-  if (startHead === remoteSha) {
-    return false;
-  }
-  const [unseen, tip] = await Promise.allSettled([
-    ports.readCommitRange({ worktreePath, base: startHead, head: remoteSha }),
-    ports.readCommitRange({ worktreePath, base: `${sha}~1`, head: sha }),
+}: ForeignParams): Promise<DroppedCommits> => {
+  const [lost, added, unseen, tip] = await Promise.all([
+    rangeOrNullOf({ ports, worktreePath, base: sha, head: remoteSha }),
+    rangeOrNullOf({ ports, worktreePath, base: remoteSha, head: sha }),
+    rangeOrNullOf({ ports, worktreePath, base: startHead, head: remoteSha }),
+    rangeOrNullOf({ ports, worktreePath, base: `${sha}~1`, head: sha }),
   ]);
-  if (unseen.status === 'rejected' || tip.status === 'rejected') {
-    return false;
-  }
-  const mine = tip.value.find((commit) => commit.sha === sha)?.author.toLowerCase();
-  return mine !== undefined && unseen.value.some((commit) => commit.author.toLowerCase() !== mine);
+  const checkedAuthor = tip?.find((commit) => commit.sha === sha)?.author ?? null;
+  return droppedCommitsOf({ checkedAuthor, lost, added, unseen });
 };
 
 type HostHoldParams = {
@@ -229,6 +243,16 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
     });
   }
   const remote = params.remote;
+  if (remote !== null && remote.kind !== 'unknown' && remote.branch !== branch) {
+    return held({
+      wanted,
+      branch,
+      sha,
+      message: `origin was read for ${remote.branch} at the start, but the push targets ${branch}, so nothing was pushed`,
+      isRetryable: false,
+      tries,
+    });
+  }
   const kind = await pushKindFromOriginOf({ ports, worktreePath, remote, sha });
   const mode = kind === 'lease' ? 'force' : 'push';
   const hostHold = await hostChangeHoldOf({
@@ -290,14 +314,14 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
       tries,
     });
   }
-  const isDropping = await isDroppingOthersOf({
+  const dropped = await droppedOf({
     ports,
     worktreePath,
     startHead,
     remoteSha: remote.sha,
     sha,
   });
-  if (isDropping) {
+  if (dropped.kind === 'refuse') {
     return held({ wanted, mode, branch, sha, message: FOREIGN_COMMITS, isRetryable: false, tries });
   }
   try {
@@ -307,10 +331,11 @@ export const planPublish = async (params: PlanPublishParams): Promise<ResultPubl
     }
     return {
       ...record,
-      state: differing > 0 ? 'awaiting_confirm' : state,
+      state: differing > 0 || dropped.kind === 'ask' ? 'awaiting_confirm' : state,
       leaseSha: remote.sha,
       backupRef,
       differingFiles: differing > 0 ? differing : null,
+      unseenCommits: dropped.kind === 'ask' ? dropped.unseenCommits : null,
     };
   } catch (error) {
     return held({
