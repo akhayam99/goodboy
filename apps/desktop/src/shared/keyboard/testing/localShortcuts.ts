@@ -34,7 +34,7 @@ export const LOCAL_SHORTCUTS = {
     mentions: 'shiftKey',
   },
   'menu.open': {
-    file: `${DESKTOP}/features/actions/useObjectMenuTrigger/index.ts`,
+    file: `${DESKTOP}/shared/keyboard/isMenuKey.ts`,
     mentions: 'F10',
   },
   'terminal.newTab': {
