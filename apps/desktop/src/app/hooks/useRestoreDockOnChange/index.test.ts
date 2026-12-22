@@ -49,6 +49,15 @@ describe('useRestoreDockOnChange', () => {
     expect(restoreShellPanel).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps a tool maximized in the same moment it opens', () => {
+    const { rerender } = renderHook((props: Props) => useRestoreDockOnChange(props), {
+      initialProps: { ...untouched, open: ['terminal'] },
+    });
+    rerender({ maximized: 'assistant', open: ['terminal', 'assistant'] });
+
+    expect(restoreShellPanel).not.toHaveBeenCalled();
+  });
+
   it('does nothing when nothing is maximized', () => {
     const { rerender } = renderHook((props: Props) => useRestoreDockOnChange(props), {
       initialProps: { maximized: null, open: ['terminal'] },

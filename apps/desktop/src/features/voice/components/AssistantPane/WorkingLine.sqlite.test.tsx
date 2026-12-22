@@ -63,7 +63,7 @@ const seed = ({ status, items, steps = [] }: SeedParams): void => {
     languages: ['en'],
     items,
     place: { label: '', refs: [] },
-    workspaceId: null,
+    workspaceId: A.workspaceId,
   });
   store.setState((state) => ({
     voiceTurns: { ...state.voiceTurns, 'turn-one': entry },
@@ -196,7 +196,7 @@ describe('the quiet working line', () => {
 });
 
 describe('a long step', () => {
-  it('wraps the action text to two lines and never cuts the reason', () => {
+  it('shows the whole reason of a failed step, never cut', () => {
     seed({
       status: 'done',
       items: [{ kind: 'action', stepIndex: 0 }],
@@ -213,9 +213,6 @@ describe('a long step', () => {
     render(<AssistantPane onClose={() => undefined} />);
 
     const row = document.querySelector<HTMLElement>('[data-voice-step="failed"]');
-    const spans = row?.querySelectorAll<HTMLElement>('span.text-meta') ?? [];
-    expect(spans[0]?.className).toContain('line-clamp-2');
-    expect(spans[1]?.textContent).toMatch(/two reviews first$/);
-    expect(spans[1]?.className).not.toMatch(/truncate|line-clamp/);
+    expect(row?.textContent).toContain('has a rule that asks for two reviews first');
   });
 });

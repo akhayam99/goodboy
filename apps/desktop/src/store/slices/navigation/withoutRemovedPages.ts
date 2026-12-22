@@ -52,7 +52,7 @@ const REMOVED_STUDIOS: ReadonlyMap<string, StudioPlace> = new Map<string, Studio
   ['companion', IPHONE_SETTINGS_PLACE],
 ]);
 
-const STUDIOS_NOW_ON_BOARD: ReadonlySet<string> = new Set(['work']);
+const STUDIOS_NOW_ON_BOARD: ReadonlySet<string> = new Set(['work', 'voice']);
 
 const KNOWN_STUDIOS = {
   settings: true,
@@ -65,7 +65,6 @@ const KNOWN_STUDIOS = {
   connections: true,
   chat: true,
   calendar: true,
-  voice: true,
   workspace: true,
   yourList: true,
   calendarMeeting: true,

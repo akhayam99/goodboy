@@ -1,6 +1,7 @@
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { useAppStore } from '../../../store';
 import type { VoicePorts } from '../../commands/voicePorts';
+import { openAssistantChat } from '../../voice/openAssistantChat';
 import type { PhraseKind } from '../../voice/phraseKindOf';
 import type { PaletteEntry } from '../types';
 
@@ -26,12 +27,11 @@ export const voicePhraseEntry = ({ phrase, kind, ports }: Params): PaletteEntry 
     group: null,
     icon: CONCEPT_ICONS.voice,
     run: () => {
-      const state = useAppStore.getState();
-      void state.submitUtterance({
+      openAssistantChat({ isWide: false });
+      void useAppStore.getState().submitUtterance({
         text,
         language: null,
         source: 'typed',
-        isFloating: state.appStudio?.kind !== 'voice',
         ports,
       });
     },

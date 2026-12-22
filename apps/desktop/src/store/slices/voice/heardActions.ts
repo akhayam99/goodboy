@@ -10,7 +10,6 @@ import type {
   SetVoiceDraftParams,
   SetVoiceLevelParams,
   SetVoiceMicParams,
-  SinkPeekParams,
 } from './types';
 
 type Deps = {
@@ -19,22 +18,16 @@ type Deps = {
 
 type ShowHeardParams = {
   readonly heard: VoiceHeard;
-  readonly isFloating?: boolean;
 };
 
 export const createHeardActions = ({ set }: Deps) => ({
-  voiceShowHeard: ({ heard, isFloating = false }: ShowHeardParams): void => {
-    if (heard.source !== 'typed') {
-      set({ voiceHeard: heard });
-      return;
-    }
-    set({ voiceHeard: heard, voicePeekId: isFloating ? crypto.randomUUID() : null });
+  voiceShowHeard: ({ heard }: ShowHeardParams): void => {
+    set({ voiceHeard: heard });
   },
-  voiceListen: ({ captureId, isFloating = false }: ListenParams): void => {
+  voiceListen: ({ captureId }: ListenParams): void => {
     set({
       voiceMic: 'listening',
       voiceLevel: 0,
-      voicePeekId: isFloating ? crypto.randomUUID() : null,
       voiceHeard: {
         id: crypto.randomUUID(),
         captureId,
@@ -111,12 +104,8 @@ export const createHeardActions = ({ set }: Deps) => ({
   voiceForgetHeard: (): void => {
     set((state) => ({
       voiceHeard: null,
-      voicePeekId: null,
       voiceMic: state.voiceMic === 'listening' ? 'ready' : state.voiceMic,
     }));
-  },
-  voiceSinkPeek: ({ peekId }: SinkPeekParams): void => {
-    set((state) => (state.voicePeekId === peekId ? { voicePeekId: null } : {}));
   },
   setVoiceDraft: ({ text }: SetVoiceDraftParams): void => {
     set({ voiceDraft: text });

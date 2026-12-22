@@ -28,7 +28,6 @@ export type SubmitUtteranceParams = {
   readonly text: string;
   readonly language: string | null;
   readonly source: VoiceHistorySource;
-  readonly isFloating?: boolean;
   readonly isPicked?: boolean;
   readonly ports: VoicePorts;
 };
@@ -107,11 +106,6 @@ export type DictatePartialParams = {
 
 export type ListenParams = {
   readonly captureId: string | null;
-  readonly isFloating?: boolean;
-};
-
-export type SinkPeekParams = {
-  readonly peekId: string;
 };
 
 export type SetVoiceDraftParams = {

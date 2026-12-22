@@ -21,7 +21,7 @@ beforeAll(async () => {
   commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP;
 }, STORE_IMPORT_TIMEOUT_MS);
 
-describe('the example phrases of the empty Voice page', () => {
+describe('the example phrases of the empty Goodboy chat', () => {
   it('shows two phrases per area, and every one runs on the fast lane, without the model', () => {
     const areas = areaExamplesOf({ commands, limit: 99 });
     const misses = areas

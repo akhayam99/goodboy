@@ -95,7 +95,6 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
       goToHistory: vi.fn(),
       navigate: vi.fn(),
       closeStudio: vi.fn(),
-      voicePeekId: null,
       voiceMic: 'ready',
       voiceHeard: null,
       voicePlan: null,

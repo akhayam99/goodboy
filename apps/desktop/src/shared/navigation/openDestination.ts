@@ -1,4 +1,5 @@
 import { BOARD_PLACE, HOME_PLACE, useAppStore } from '../../store';
+import { openAssistantDock } from './openAssistantDock';
 import { selectIsBoardShown } from './selectIsBoardShown';
 import { selectIsMainEmpty } from './selectIsMainEmpty';
 import { studioKey } from '../../store/slices/navigation/studio';
@@ -29,6 +30,10 @@ export const openDestination = ({ id }: Params): void => {
     ) {
       state.navigate({ to: BOARD_PLACE, ...(state.appStudio !== null && { mode: 'replace' }) });
     }
+    return;
+  }
+  if (id === 'voice') {
+    openAssistantDock({ isWide: true });
     return;
   }
   const place = selectColumnPlace({ state });

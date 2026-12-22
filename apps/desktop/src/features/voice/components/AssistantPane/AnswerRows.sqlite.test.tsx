@@ -23,6 +23,7 @@ import {
 import {
   importStore,
   openStorySqlite,
+  storySqlite,
   resetStoryStore,
   stubStoryInvoke,
   voiceTestKit,
@@ -66,6 +67,10 @@ beforeEach(async () => {
   await resetStoryStore();
   await openStorySqlite();
   stubStoryInvoke({ open_privacy_settings: () => null, voice_engine_warm: () => undefined });
+  await storySqlite().execute(
+    'INSERT OR IGNORE INTO workspaces (id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+    [A.workspaceId, 'Harborline', 'harborline', 1, 1],
+  );
   store.setState({
     sessions: [A, B],
     currentSessionId: A.id,
@@ -117,7 +122,7 @@ const seedAnswer = ({ refs }: SeedParams): void => {
     languages: ['en'],
     items,
     place: { label: '', refs: [] },
-    workspaceId: null,
+    workspaceId: A.workspaceId,
   });
   store.setState((state) => ({
     voiceTurns: { ...state.voiceTurns, 'turn-rows': entry },

@@ -243,6 +243,23 @@ describe('DrawerFrame', () => {
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Reply' }));
   });
 
+  it('leaves a field outside it alone while you type there', () => {
+    const view = render(<input aria-label="Page note" />);
+    const note = screen.getByRole('textbox', { name: 'Page note' });
+    note.focus();
+
+    view.rerender(
+      <>
+        <input aria-label="Page note" />
+        <DrawerFrame title="Chat" dock={<textarea aria-label="Reply" />} onClose={vi.fn()}>
+          <p>body</p>
+        </DrawerFrame>
+      </>,
+    );
+
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Page note' }));
+  });
+
   it('leaves focus where the body put it itself', () => {
     const Own = () => <input aria-label="Name" autoFocus />;
     render(

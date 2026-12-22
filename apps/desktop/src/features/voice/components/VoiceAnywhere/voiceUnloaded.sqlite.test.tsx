@@ -66,6 +66,7 @@ import { resolveSpokenArgs } from '../../../commands/resolve/resolveSpokenArgs';
 import { hearTranscript } from '../../hearTranscript';
 import { loadVoiceEngine } from '../../loadVoiceEngine';
 import { seedUnderstand } from '../../seedUnderstand';
+import { AssistantPane } from '../AssistantPane';
 import { VoiceControlBridge } from '../VoiceControlBridge';
 import { voiceTurnListOf } from '../../../../test/voiceTurnListOf';
 
@@ -158,12 +159,12 @@ const renderBar = () =>
     <>
       <VoiceControlBridge />
       <CommandCenter />
+      <AssistantPane onClose={() => undefined} />
     </>,
   );
 
 const searchName = () => `${NAMES.searchOrRun} (${shortcutGlyphs('palette.open')})`;
-const pillText = () =>
-  document.querySelector('[data-voice-pill="unloaded"] span')?.textContent ?? null;
+const pillText = () => screen.queryByRole('alert')?.textContent?.replace('Retry', '') ?? null;
 const retryButton = () => screen.getByRole('button', { name: NAMES.retryVoiceCommand });
 const runsOf = ({ text }: SayParams) =>
   voiceTurnListOf({ state: store.getState() }).filter((entry) => entry.said === text).length;
@@ -175,9 +176,7 @@ describe('a voice engine that cannot load', () => {
     await holdAndSay({ text: PHRASE });
 
     expect(pillText()).toBe(UNLOADED);
-    expect(document.querySelector('[data-voice-announce]')?.textContent).toBe(UNLOADED);
     expect(retryButton().textContent).toBe('Retry');
-    expect(screen.queryByRole('button', { name: searchName() })).toBeNull();
     expect(store.getState().voiceHeard?.said).toBe(PHRASE);
     expect(themeOf()).toBe('dark');
   });
@@ -215,23 +214,16 @@ describe('a voice engine that cannot load', () => {
     expect(themeOf()).toBe('light');
   });
 
-  it('clears the message on Esc and on Dismiss, and runs nothing', async () => {
+  it('clears the message when a new hold starts, and runs nothing', async () => {
     engineLoad.isFailing = true;
     renderBar();
     await holdAndSay({ text: PHRASE });
+    expect(pillText()).toBe(UNLOADED);
 
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
-    });
+    act(() => store.getState().voiceListen({ captureId: 'voice-capture-2' }));
+
     expect(pillText()).toBeNull();
-    expect(store.getState().voiceHeard).toBeNull();
-    screen.getByRole('button', { name: searchName() });
-
-    await holdAndSay({ text: PHRASE });
-    fireEvent.click(screen.getByRole('button', { name: NAMES.dismissNotice }));
-    expect(pillText()).toBeNull();
-    expect(store.getState().voiceHeard).toBeNull();
-
+    expect(store.getState().voiceHeard?.verdict).toBe('listening');
     expect(themeOf()).toBe('dark');
     expect(runsOf({ text: PHRASE })).toBe(0);
   });
@@ -250,7 +242,7 @@ describe('a voice engine that cannot load', () => {
     fireEvent.click(retryButton());
     await waitFor(() => expect(engineLoad.calls).toBe(callsBefore + 1));
 
-    act(() => store.getState().voiceListen({ captureId: 'voice-capture-2', isFloating: true }));
+    act(() => store.getState().voiceListen({ captureId: 'voice-capture-2' }));
     engineLoad.gate = null;
     await act(async () => {
       open();

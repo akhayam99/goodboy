@@ -7,7 +7,7 @@ import { X } from '../icons';
 import { cn } from '../cn';
 import { useEscapeLayer } from '../useEscapeLayer';
 import { useIsNarrow } from '../useIsNarrow';
-import { FIELD_SELECTOR, focusableTrigger, hasDraft } from '../drawerFrameFocus';
+import { FIELD_SELECTOR, focusableTrigger, hasDraft, isTypingField } from '../drawerFrameFocus';
 import { DrawerBackLink } from './DrawerBackLink';
 import { DrawerHeaderMore } from './DrawerHeaderMore';
 import { DrawerHeadKeys } from './DrawerHeadKeys';
@@ -102,7 +102,11 @@ export const DrawerFrame = ({
 
   useEffect(() => {
     const section = sectionRef.current;
-    if (section !== null && !section.contains(document.activeElement)) {
+    if (
+      section !== null &&
+      !section.contains(document.activeElement) &&
+      !isTypingField({ element: document.activeElement })
+    ) {
       const field = dockRef.current?.querySelector<HTMLElement>(FIELD_SELECTOR);
       (field ?? section).focus({ preventScroll: true });
     }

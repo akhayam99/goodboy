@@ -1,14 +1,19 @@
 import type { VoiceDictation, VoiceHeard, VoiceMic } from '../../store/slices/voice/state';
-import type { FloatView } from './floatViewOf';
 
-export type PillView = Extract<
-  FloatView,
-  { readonly kind: 'none' | 'listening' | 'working' | 'unloaded' | 'dictating' }
->;
+export type PillView =
+  | { readonly kind: 'none' }
+  | { readonly kind: 'listening'; readonly said: string; readonly pendingWords: number }
+  | { readonly kind: 'working'; readonly said: string }
+  | {
+      readonly kind: 'dictating';
+      readonly name: string;
+      readonly said: string;
+      readonly pendingWords: number;
+    }
+  | { readonly kind: 'unloaded'; readonly heardId: string; readonly said: string };
 
 type Params = {
-  readonly floatId: string | null;
-  readonly isVoicePage: boolean;
+  readonly isPaneOpen: boolean;
   readonly mic: VoiceMic;
   readonly heard: VoiceHeard | null;
   readonly dictation: VoiceDictation | null;
@@ -16,13 +21,7 @@ type Params = {
 
 const NONE: PillView = { kind: 'none' };
 
-export const pillViewOf = ({
-  floatId,
-  isVoicePage,
-  mic,
-  heard,
-  dictation,
-}: Params): PillView | null => {
+export const pillViewOf = ({ isPaneOpen, mic, heard, dictation }: Params): PillView => {
   if (dictation !== null) {
     return {
       kind: 'dictating',
@@ -31,20 +30,17 @@ export const pillViewOf = ({
       pendingWords: dictation.pendingWords,
     };
   }
-  if (floatId === null || isVoicePage || heard === null) {
+  if (isPaneOpen || heard === null) {
     return NONE;
   }
   if (heard.verdict === 'listening' && mic === 'listening') {
     return { kind: 'listening', said: heard.said, pendingWords: heard.pendingWords };
   }
-  if (heard.verdict === 'listening') {
+  if (heard.verdict === 'listening' || heard.verdict === 'working') {
     return { kind: 'working', said: heard.said };
   }
   if (heard.verdict === 'unloaded') {
     return { kind: 'unloaded', heardId: heard.id, said: heard.said };
   }
-  if (heard.verdict === 'working') {
-    return { kind: 'working', said: heard.said };
-  }
-  return null;
+  return NONE;
 };

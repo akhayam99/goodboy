@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { invoke } from '@tauri-apps/api/core';
 import { shortcutGlyphs, type ShortcutId } from '../../../shared/keyboard/registry';
 import { ASSISTANT_NAME } from '../../../features/voice/ASSISTANT_NAME';
+import { openAssistantChat } from '../../../features/voice/openAssistantChat';
 import { resolveArgsDouble, voiceTestKit } from '../../../store/storyHarness';
 import { pressShortcut } from '../../helpers/pressKey';
 import { WAIT, settle, useAppStore, type Ctx, type Row } from './harness';
@@ -36,8 +37,9 @@ const planWaiting = async ({ isChoice, ctx }: PlanParams): Promise<Kit> => {
     understand: async () => [{ commandId: 'test.send', args: { sessionId: ctx.sessionId } }],
   };
   const ports = { ...kit.ports, ...(isChoice ? choicePorts : sendPorts) };
-  act(() => useAppStore.getState().voiceListen({ captureId: 'voice-capture-1', isFloating: true }));
+  act(() => useAppStore.getState().voiceListen({ captureId: 'voice-capture-1' }));
   act(() => useAppStore.getState().setVoiceMic({ mic: 'ready' }));
+  act(() => openAssistantChat({ isWide: false }));
   await act(async () => {
     await useAppStore.getState().submitUtterance({
       text: 'send it to the webhook one',
@@ -46,7 +48,7 @@ const planWaiting = async ({ isChoice, ctx }: PlanParams): Promise<Kit> => {
       ports,
     });
   });
-  await screen.findByRole('region', { name: ASSISTANT_NAME }, WAIT);
+  await screen.findByRole('heading', { name: ASSISTANT_NAME }, WAIT);
   return kit;
 };
 
@@ -57,7 +59,7 @@ type KeyRowParams = {
 };
 
 const voiceRow = ({ id, open, lands }: KeyRowParams): Row => ({
-  name: `key ${id} (${shortcutGlyphs(id)}) on the peek under the pill`,
+  name: `key ${id} (${shortcutGlyphs(id)}) in the Goodboy chat`,
   covers: [`key:${id}`],
   open,
   lands,
