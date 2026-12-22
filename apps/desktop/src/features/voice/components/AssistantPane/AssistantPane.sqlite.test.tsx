@@ -70,7 +70,7 @@ type SeedParams = {
   readonly id: string;
   readonly said: string;
   readonly items: ReadonlyArray<VoiceTurnItem>;
-  readonly status?: 'running' | 'done' | 'failed';
+  readonly status?: 'running' | 'done' | 'failed' | 'cancelled';
   readonly place?: VoiceTurnPlace;
   readonly workspaceId?: string | null;
 };
@@ -343,6 +343,48 @@ describe('the Goodboy pane in the dock', () => {
       expect(picked?.kind === 'choice' ? picked.picked : null).toBe(1);
     });
     await waitFor(() => expect(pinned()).toBeNull());
+  });
+
+  it('asks an open question once, above the box, and keeps it in the thread once picked', () => {
+    const question = {
+      kind: 'choice',
+      question: 'Which theme?',
+      options: ['switch to dark theme', 'switch to light theme'],
+      picked: null,
+    } as const;
+    seedTurn({ id: 'turn-open', said: 'cambia tema', items: [question] });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    expect(screen.getAllByText('Which theme?')).toHaveLength(1);
+    within(required({ value: pinned(), name: 'the pinned block' })).getByText('Which theme?');
+
+    act(() => seedTurn({ id: 'turn-newer', said: 'altro', items: [{ kind: 'end', text: 'Ok' }] }));
+
+    expect(pinned()).toBeNull();
+    screen.getByText('Which theme?');
+  });
+
+  it('marks a turn that stopped apart from one that worked', () => {
+    seedTurn({
+      id: 'turn-stopped',
+      said: 'mergia la 318',
+      status: 'cancelled',
+      items: [{ kind: 'end', text: 'Cancelled.' }],
+    });
+    seedTurn({ id: 'turn-ok', said: 'apri', items: [{ kind: 'end', text: 'Opened' }] });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const looks = [...document.querySelectorAll('[data-assistant-end]')].map((node) =>
+      node.getAttribute('data-assistant-end'),
+    );
+    expect(looks.sort()).toEqual(['done', 'stopped']);
+  });
+
+  it('tags a typed phrase once, whatever languages it holds', () => {
+    seedTurn({ id: 'turn-typed', said: 'apri', items: [{ kind: 'end', text: 'Opened' }] });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    expect(screen.getAllByText('Typed')).toHaveLength(1);
   });
 
   it('shows why a step failed, offers Retry, and runs it again', async () => {

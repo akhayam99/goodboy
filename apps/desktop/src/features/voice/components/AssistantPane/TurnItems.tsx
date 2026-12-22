@@ -1,6 +1,8 @@
 import type { VoicePorts } from '../../../commands/voicePorts';
 import type { VoiceTurnEntry } from '../../../../store/slices/voice/state';
+import { useAppStore } from '../../../../store';
 import { askHandoffOf } from '../../askHandoffOf';
+import { openChoiceOf } from '../../openChoiceOf';
 import { turnItemGroupsOf } from '../../turnItemGroupsOf';
 import { turnItemsOf } from '../../turnItemsOf';
 import { ActionList } from './ActionList';
@@ -16,8 +18,15 @@ type Props = {
 };
 
 export const TurnItems = ({ turn, ports }: Props) => {
-  const groups = turnItemGroupsOf({ items: turnItemsOf({ turn }) });
+  const items = turnItemsOf({ turn });
+  const groups = turnItemGroupsOf({ items });
+  const isChoicePinned = useAppStore(
+    (state) => state.voiceTurnIds[0] === turn.id && state.voicePlan?.status !== 'needs',
+  );
+  const pinnedChoice = isChoicePinned ? (openChoiceOf({ items })?.choice ?? null) : null;
   const handoff = askHandoffOf({ turn });
+  const isStopped =
+    turn.status === 'failed' || turn.status === 'cancelled' || turn.status === 'stopped';
   return (
     <>
       {groups.map((group, index) => {
@@ -38,13 +47,21 @@ export const TurnItems = ({ turn, ports }: Props) => {
         }
         const { item } = group;
         if (item.kind === 'choice') {
-          return <ChoiceItem key={index} choice={item} />;
+          return item === pinnedChoice ? null : <ChoiceItem key={index} choice={item} />;
         }
         if (item.kind === 'answer') {
           return <AssistantAnswer key={index} answer={item} />;
         }
         if (item.kind === 'end') {
-          return <EndLine key={index} turnId={turn.id} text={item.text} ports={ports} />;
+          return (
+            <EndLine
+              key={index}
+              turnId={turn.id}
+              text={item.text}
+              isStopped={isStopped}
+              ports={ports}
+            />
+          );
         }
         return null;
       })}

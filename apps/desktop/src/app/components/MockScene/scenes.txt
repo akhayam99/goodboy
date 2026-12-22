@@ -98,6 +98,8 @@ assistant-choice
 assistant-confirm
 assistant-empty
 assistant-failed
+assistant-failover
+assistant-interrupted
 assistant-peek-answer
 assistant-peek-choice
 assistant-peek-confirm

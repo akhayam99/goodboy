@@ -338,6 +338,49 @@ describe('the tool loop', () => {
     expect(loop()?.said).toBe('what is on the board');
   });
 
+  const hangAfterLooking = async (): Promise<void> => {
+    model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
+    model.say({ text: markBySpoken, gate: new Promise<void>(() => undefined) });
+    void say('mark the webhook retry');
+    await vi.waitFor(() => expect(model.prompts).toHaveLength(2));
+  };
+
+  const turnSaid = (text: string) =>
+    Object.values(store.getState().voiceTurns).find((turn) => turn.said === text);
+
+  it('closes the saved turn when Esc stops it while it still looks', async () => {
+    await hangAfterLooking();
+    expect(turnSaid('mark the webhook retry')?.status).toBe('running');
+
+    await store.getState().cancelVoiceLoop();
+
+    await vi.waitFor(() =>
+      expect(turnSaid('mark the webhook retry')).toMatchObject({
+        status: 'cancelled',
+        outcome: 'Cancelled.',
+      }),
+    );
+    expect(turnSaid('mark the webhook retry')?.items.at(-1)).toEqual({
+      kind: 'end',
+      text: 'Cancelled.',
+    });
+  });
+
+  it('closes the saved turn when a newer phrase takes over while it still looks', async () => {
+    await hangAfterLooking();
+    model.say({ text: sayText('Nothing else waits.') });
+
+    await say('what else waits on me today');
+
+    await vi.waitFor(() =>
+      expect(turnSaid('mark the webhook retry')).toMatchObject({
+        status: 'cancelled',
+        outcome: 'Replaced by a newer phrase.',
+      }),
+    );
+    expect(kit.log).toEqual([]);
+  });
+
   it('ends a fourth round of plain dos as done, not as a stop after four rounds', async () => {
     const mark = { tool: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } };
     model.say({ text: round({ calls: [{ tool: 'look.board' }] }) });

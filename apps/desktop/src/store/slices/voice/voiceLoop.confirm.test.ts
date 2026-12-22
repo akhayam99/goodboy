@@ -178,6 +178,23 @@ describe('the tool loop and the confirm gate', () => {
     expect(plan()?.steps.some((step) => step.commandId === 'test.mark')).toBe(false);
   });
 
+  it('closes the turn of a paused step when a newer phrase starts its own steps', async () => {
+    model.say({ text: calls({ tool: 'test.send' }) });
+    await say('send it to the webhook one');
+    const pausedId = plan()?.id ?? '';
+    expect(store.getState().voiceTurns[pausedId]?.status).toBe('running');
+    model.say({ text: calls({ tool: 'test.mark' }) });
+
+    await say('mark the webhook one instead');
+
+    expect(plan()?.id).not.toBe(pausedId);
+    expect(store.getState().voiceTurns[pausedId]).toMatchObject({
+      status: 'cancelled',
+      steps: [{ status: 'skipped' }],
+    });
+    expect(kit.log).toEqual([`mark:${fx.s2.id}`]);
+  });
+
   it('still runs a paused step on yes after a newer phrase answered in between', async () => {
     model.say({ text: calls({ tool: 'test.send', isFinal: true }) });
     model.say({ text: sayText('Three sessions are open.') });

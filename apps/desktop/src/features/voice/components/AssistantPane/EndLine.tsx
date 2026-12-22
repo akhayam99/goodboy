@@ -1,4 +1,4 @@
-import { CircleCheck } from '@goodboy/ui/icons';
+import { CircleCheck, CircleMinus } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE } from '@goodboy/ui';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
@@ -9,10 +9,11 @@ import { historyActionOf } from '../../historyActionOf';
 type Props = {
   readonly turnId: string;
   readonly text: string;
+  readonly isStopped: boolean;
   readonly ports: VoicePorts;
 };
 
-export const EndLine = ({ turnId, text, ports }: Props) => {
+export const EndLine = ({ turnId, text, isStopped, ports }: Props) => {
   const { pendingKeys, run } = usePendingAction();
   const canUndoAll = useAppStore((state) => {
     const turn = state.voiceTurns[turnId];
@@ -20,10 +21,14 @@ export const EndLine = ({ turnId, text, ports }: Props) => {
   });
   return (
     <div
-      data-assistant-end=""
+      data-assistant-end={isStopped ? 'stopped' : 'done'}
       className="flex min-w-0 items-center gap-tight text-meta text-muted-foreground"
     >
-      <CircleCheck size={ICON_SIZE.notice} aria-hidden className="shrink-0 text-success" />
+      {isStopped ? (
+        <CircleMinus size={ICON_SIZE.notice} aria-hidden className="shrink-0" />
+      ) : (
+        <CircleCheck size={ICON_SIZE.notice} aria-hidden className="shrink-0 text-success" />
+      )}
       <span className="min-w-0 flex-1">{text}</span>
       {canUndoAll ? (
         <Button

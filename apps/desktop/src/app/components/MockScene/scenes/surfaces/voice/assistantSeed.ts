@@ -4,9 +4,11 @@ import { historyOutcomeOf } from '../../../../../../features/voice/historyOutcom
 import { turnEntryOf } from '../../../../../../features/voice/turnEntryOf';
 import { turnsStateOf } from '../../../../../../features/voice/turnsStateOf';
 import { useAppStore } from '../../../../../../store';
+import { REPLACED_BY_NEWER } from '../../../../../../store/slices/voice/replacedByNewer';
 import type { VoiceTurnEntry } from '../../../../../../store/slices/voice/state';
 
-export type AssistantVariant = 'empty' | 'working' | 'confirm' | 'choice' | 'failed' | 'answer';
+export type AssistantVariant =
+  'empty' | 'working' | 'confirm' | 'choice' | 'failed' | 'answer' | 'failover' | 'interrupted';
 
 type VariantParams = {
   readonly variant: AssistantVariant;
@@ -25,7 +27,7 @@ type TurnParams = {
   readonly id: string;
   readonly said: string;
   readonly languages: ReadonlyArray<string>;
-  readonly status: 'running' | 'done' | 'failed';
+  readonly status: 'running' | 'done' | 'failed' | 'cancelled';
   readonly steps: ReadonlyArray<SceneStep>;
   readonly items: ReadonlyArray<VoiceTurnItem>;
   readonly minutesAgo: number;
@@ -253,6 +255,20 @@ const ANSWER: TurnParams = {
   ],
 };
 
+const INTERRUPTED: TurnParams = {
+  id: 'scene-interrupted',
+  said: 'mergia la 318 di payments-api',
+  languages: ['it'],
+  status: 'cancelled',
+  minutesAgo: 3,
+  steps: [],
+  items: [...READS, { kind: 'end', text: REPLACED_BY_NEWER }],
+};
+
+const BEFORE: Readonly<Partial<Record<AssistantVariant, TurnParams>>> = {
+  interrupted: INTERRUPTED,
+};
+
 const OPEN_FIRST: Readonly<Record<AssistantVariant, TurnParams | null>> = {
   empty: null,
   working: WORKING,
@@ -260,6 +276,8 @@ const OPEN_FIRST: Readonly<Record<AssistantVariant, TurnParams | null>> = {
   choice: CHOICE,
   failed: FAILED,
   answer: ANSWER,
+  failover: ANSWER,
+  interrupted: ANSWER,
 };
 
 export const installAssistantScene = ({ variant }: VariantParams): void => {
@@ -269,7 +287,13 @@ export const installAssistantScene = ({ variant }: VariantParams): void => {
     voiceHeard: null,
     voicePeekId: null,
     voicePlan: turn !== null && turn.steps.length > 0 ? planOf({ turn }) : null,
-    ...turnsStateOf({ entries: turn === null ? [] : [entryOf({ turn })] }),
+    voiceAnsweredBy:
+      variant === 'failover' ? { providerId: 'codex', model: 'gpt-5.6-luna', effort: 'low' } : null,
+    ...turnsStateOf({
+      entries: [turn, BEFORE[variant] ?? null].flatMap((entry) =>
+        entry === null ? [] : [entryOf({ turn: entry })],
+      ),
+    }),
   });
   useAppStore.getState().openDrawer({ kind: 'assistant', sessionId: null, payload: null });
 };

@@ -1,4 +1,5 @@
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
+import { closeLoopTurn } from './closeLoopTurn';
 import { LOOP_KEY } from './loopKey';
 import type { LoopRuns } from './loopRuns';
 import { stopLoop } from './stopLoop';
@@ -26,4 +27,5 @@ export const cancelVoiceLoop =
       await get().cancelPlan({ planId: loop.planId, reason: CANCELLED });
     }
     stopLoop({ set, get, text: CANCELLED });
+    await closeLoopTurn({ set, get, text: CANCELLED });
   };

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ASSISTANT_NAME } from '../../../../../../features/voice/ASSISTANT_NAME';
 import { ConfirmCard } from '../../../../../../features/voice/components/VoicePage/ConfirmCard';
 import { WatchCount } from '../../../../../../features/voice/components/Watches/WatchCount';
 import { WatchList } from '../../../../../../features/voice/components/Watches/WatchList';
@@ -33,7 +34,7 @@ export const WatchScene = ({ variant }: Props) => {
     <div className="flex h-full w-full items-start justify-center bg-background p-default">
       <div className="flex w-full max-w-[420px] flex-col gap-default">
         <div className="flex items-center justify-between gap-default">
-          <span className="text-ui text-foreground">Assistant</span>
+          <span className="text-ui text-foreground">{ASSISTANT_NAME}</span>
           <WatchCount workspaceId={WORKSPACE_ID} isOpen={variant === 'list'} onToggle={NOOP} />
         </div>
         {variant === 'list' ? (

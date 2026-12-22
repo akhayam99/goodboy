@@ -8,6 +8,8 @@ import { refusePlan } from './refusePlan';
 import type { PlanPorts } from './planPorts';
 import { runVoicePlan } from './runVoicePlan';
 import { seedPlan } from './seedPlan';
+import { closeLoopTurn } from './closeLoopTurn';
+import { REPLACED_BY_NEWER } from './replacedByNewer';
 import { stopLoop } from './stopLoop';
 import { syncPlanHistory } from './syncPlanHistory';
 import type { GetFn, SetFn, StartPlanParams } from './types';
@@ -34,7 +36,8 @@ export const startPlan =
   }: StartPlanParams): Promise<string> => {
     runs.abort();
     latest.cancel({ key: LOOP_KEY });
-    stopLoop({ set, get, text: 'Replaced by a newer phrase.' });
+    stopLoop({ set, get, text: REPLACED_BY_NEWER });
+    void closeLoopTurn({ set, get, text: REPLACED_BY_NEWER });
     const planId = crypto.randomUUID();
     const thread = get().voiceThread;
     const meta = {

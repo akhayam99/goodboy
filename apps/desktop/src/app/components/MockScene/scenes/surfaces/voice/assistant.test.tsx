@@ -42,6 +42,8 @@ const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['assistant-choice', 'Two sessions match "retry". Which one?'],
   ['assistant-failed', '2 tests failed in ledger.spec'],
   ['assistant-answer', 'Three things wait on you.'],
+  ['assistant-failover', 'gpt-5.6-luna · low'],
+  ['assistant-interrupted', 'Replaced by a newer phrase.'],
 ];
 
 describe('the Goodboy pane scenes', () => {

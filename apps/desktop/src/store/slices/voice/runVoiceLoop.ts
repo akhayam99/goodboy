@@ -41,6 +41,9 @@ import { voiceModelComplete } from './voiceModelComplete';
 import { voiceWorkspaceIdOf } from './voiceModelOf';
 import { createVoicePhrase } from './warm/createVoicePhrase';
 import { voiceWarmPool } from './warm/voiceWarmPool';
+import { closeLoopTurn } from './closeLoopTurn';
+import { REPLACED_BY_NEWER } from './replacedByNewer';
+import { stopLoop } from './stopLoop';
 import { waitingStepOf } from './waitingStepOf';
 import { writeTurn } from './writeTurn';
 
@@ -179,6 +182,9 @@ export const runVoiceLoop =
     };
 
     const save = async ({ status, outcome }: SaveParams): Promise<void> => {
+      if (!claim.isCurrent()) {
+        return;
+      }
       const plan = planId === null ? null : get().voicePlan;
       if (plan !== null && plan.id === planId) {
         await syncPlanHistory({ set, get, planId: plan.id });
@@ -590,6 +596,8 @@ export const runVoiceLoop =
       return { kind: 'stale' };
     };
 
+    stopLoop({ set, get, text: REPLACED_BY_NEWER });
+    void closeLoopTurn({ set, get, text: REPLACED_BY_NEWER });
     set({
       voiceAnsweredBy: null,
       voiceLoop: {
