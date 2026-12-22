@@ -36,6 +36,7 @@ import { turnEntryOf } from '../../turnEntryOf';
 import { CONFIRM_EXPIRED } from '../../confirmExpired';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import { checkVoiceWatches } from '../../watch/checkVoiceWatches';
+import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { renderRegisteredDrawer } from '../../../../app/components/renderRegisteredDrawer';
 import { AssistantPane } from './index';
 
@@ -167,7 +168,7 @@ describe('the Goodboy pane in the dock', () => {
     await waitFor(() => expect(themeOf()).toBe('light'));
     const turn = await screen.findByTestId('ask-turn');
     within(turn).getByText('switch to light theme');
-    within(turn).getByText('Typed');
+    expect(within(turn).queryByText('Typed')).toBeNull();
     await waitFor(() => expect(document.querySelector('[data-voice-step="done"]')).not.toBeNull());
     expect(document.querySelector('[data-assistant-end]')).not.toBeNull();
     expect(field().value).toBe('');
@@ -461,11 +462,35 @@ describe('the Goodboy pane in the dock', () => {
     expect(looks.sort()).toEqual(['done', 'stopped']);
   });
 
-  it('tags a typed phrase once, whatever languages it holds', () => {
+  it('shows your words with no tag, no time and no copy icon', () => {
     seedTurn({ id: 'turn-typed', said: 'apri', items: [{ kind: 'end', text: 'Opened' }] });
     render(<AssistantPane onClose={() => undefined} />);
 
-    expect(screen.getAllByText('Typed')).toHaveLength(1);
+    const bubble = required({
+      value: document.querySelector<HTMLElement>('[data-assistant-user] [data-chat-message]'),
+      name: 'your bubble',
+    });
+    expect(screen.queryByText('Typed')).toBeNull();
+    expect(screen.queryByText('EN')).toBeNull();
+    expect(bubble.parentElement?.textContent).toBe('apri');
+    expect(screen.queryByRole('button', { name: /copy message/i })).toBeNull();
+  });
+
+  it('offers Copy from the right-click menu of your bubble', async () => {
+    seedTurn({ id: 'turn-copy', said: 'apri', items: [{ kind: 'end', text: 'Opened' }] });
+    render(
+      <ObjectMenuProvider>
+        <AssistantPane onClose={() => undefined} />
+      </ObjectMenuProvider>,
+    );
+    const bubble = required({
+      value: document.querySelector<HTMLElement>('[data-assistant-user] [data-chat-message]'),
+      name: 'your bubble',
+    });
+
+    fireEvent.contextMenu(bubble);
+
+    await screen.findByRole('menuitem', { name: /Copy message/ });
   });
 
   it('shows why a step failed, offers Retry, and runs it again', async () => {
@@ -569,27 +594,16 @@ describe('Goodboy follows you', () => {
     await screen.findByText(A.goal);
   });
 
-  it('shows the place of a turn only when it differs from the turn before, and a click goes there', () => {
+  it('shows no place line under your words', () => {
     const board = {
       label: 'Board · Harborline',
       refs: [{ kind: 'place', id: 'board', label: 'Board · Harborline' }],
     };
-    const session = { label: B.goal, refs: [{ kind: 'session', id: B.id, label: B.goal }] };
     seedTurn({ id: 'turn-one', said: 'what needs me', items: [], place: board });
-    seedTurn({ id: 'turn-two', said: 'what is running', items: [], place: board });
-    seedTurn({ id: 'turn-three', said: 'is it green', items: [], place: session });
     render(<AssistantPane onClose={() => undefined} />);
 
-    const places = [...document.querySelectorAll('[data-assistant-place]')];
-    expect(places.map((node) => node.textContent)).toEqual(['Board · Harborline', B.goal]);
-
-    const second = places[1];
-    if (second === undefined) {
-      throw new Error('the second place link is missing');
-    }
-    fireEvent.click(second);
-
-    expect(store.getState().currentSessionId).toBe(B.id);
+    screen.getByText('what needs me');
+    expect(document.querySelector('[data-assistant-place]')).toBeNull();
   });
 
   it('lists the turns of this workspace and the old rows with no workspace', () => {

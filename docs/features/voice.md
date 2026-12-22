@@ -21,7 +21,7 @@ One phrase can mix both, such as "mergia la pull request di payments-api". Goodb
 Hold **⌥ Space** anywhere in the app. Goodboy listens while you hold. Let go to send. You can change the key in Keyboard shortcuts. In the Goodboy box you can also hold the round mic button, with the mouse or with Space or Enter when it has focus.
 
 - Goodboy shows only words it is sure of while you speak. Until then a short row of marks grows with your voice, and a word turns from marks into letters once it is sure. When you let go, the rest turns into letters in about half a second. A level bar sits under them. Esc while you hold drops what you said, and nothing runs.
-- You can type instead. Enter sends the line, Esc clears it. A typed phrase carries a **Typed** tag.
+- You can type instead. Enter sends the line, Esc clears it.
 - While a phrase runs, the head says Working.
 - When macOS blocks the microphone, the page says so and **Open System Settings** opens the Microphone pane. When you come back to Goodboy with the microphone allowed, the head says Ready again. Typing works all along.
 - While the speech model downloads, the mic waits, the page shows the percent done, and typing works.
@@ -168,7 +168,8 @@ Each step is a row with a word for its state: Waiting, Running, Done, Needs you,
 - A question with options shows the options. Pick one and the phrase goes on.
 - An answer shows its text and the things it came from. A line at the end says how the phrase ended, with **Undo all** when it changed more than one thing.
 - Goodboy stays open on every place. Move from the Board to a session, the Calendar or Home and back: the chat keeps its scroll and the text in the box.
-- A line under the title says where you are, such as "Board · Harborline". Each phrase of yours shows its place only when it differs from the one before. Click it to go there.
+- A line under the title says where you are, such as "Board · Harborline".
+- Your words sit on the right and the answer on the left, with no tag for language, typing or place. A line gives the day, the time shows when you point at a bubble, and **Copy message** is in its right-click menu.
 - The chat lists the phrases of this workspace, with older ones that have no workspace.
 - A code question in Goodboy gets **Ask about this session**, which opens Ask with your question.
 - Every thing in an answer opens when you click it: a session, a branch, a pull request, a task, a meeting, a reminder or a workflow.

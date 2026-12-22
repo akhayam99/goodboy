@@ -22,11 +22,6 @@ export const AssistantTurn = ({ id, previousId, ports }: Props) => {
       previousId === null ? null : dayKeyOf({ at: state.voiceTurns[previousId]?.createdAt });
     return here !== before;
   });
-  const placeLabel = useAppStore((state) => {
-    const here = state.voiceTurns[id]?.place.label ?? '';
-    const before = previousId === null ? '' : (state.voiceTurns[previousId]?.place.label ?? '');
-    return here !== '' && here !== before ? here : null;
-  });
   if (turn === undefined) {
     return null;
   }
@@ -38,7 +33,7 @@ export const AssistantTurn = ({ id, previousId, ports }: Props) => {
         data-assistant-turn={turn.status}
         className="flex min-w-0 flex-col gap-default"
       >
-        {turn.origin === 'user' ? <UserTurn turn={turn} placeLabel={placeLabel} /> : null}
+        {turn.origin === 'user' ? <UserTurn turn={turn} /> : null}
         {turn.origin === 'watch' ? <WatchTurn id={id} /> : null}
         <div className="flex min-w-0 flex-col gap-default">
           <TurnItems turn={turn} ports={ports} />
