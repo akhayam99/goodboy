@@ -1,7 +1,7 @@
 import { isModelHidden, planTurnFallback } from '@goodboy/core/providers';
 import type { ModelKey, ProviderId } from '@goodboy/types';
-import type { AppStore } from '../../store';
-import { selectNoAccessModels } from '../providers/selectNoAccessModels';
+import type { AppStore } from '../../../store';
+import { selectNoAccessModels } from '../../providers/selectNoAccessModels';
 
 type Params = {
   readonly state: AppStore;

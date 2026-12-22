@@ -24,7 +24,7 @@ import { overrideScopeOf } from './overrideScopeOf';
 import { pickedTurnExecution } from './pickedTurnExecution';
 import { stepWeightRoute } from './stepWeight/stepWeightRoute';
 import { budgetRoutingNoticeMessage, budgetRoutingReason } from './budgetRoutingNoticeMessage';
-import { refusedFallbackModel } from './refusedFallbackModel';
+import { refusedFallbackModel } from './refusal/refusedFallbackModel';
 import { resolveTurnModelSelection } from './resolveTurnModelSelection';
 import { turnNodeRouting } from './turnNodeRouting';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';

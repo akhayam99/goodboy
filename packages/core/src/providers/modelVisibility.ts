@@ -100,3 +100,30 @@ export const withModelsVisible = ({
   }
   return { ...hidden, [provider]: next };
 };
+
+type SeenParams = {
+  readonly raw: string | null | undefined;
+};
+
+export const parseSeenModels = ({ raw }: SeenParams): HiddenModels | null => {
+  if (raw == null) {
+    return null;
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed == null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return null;
+    }
+    return Object.fromEntries(
+      PROVIDER_IDS.flatMap((provider) => {
+        const value: unknown = Reflect.get(parsed, provider);
+        if (!Array.isArray(value)) {
+          return [];
+        }
+        return [[provider, value.filter((key): key is string => typeof key === 'string')]];
+      }),
+    );
+  } catch {
+    return null;
+  }
+};

@@ -61,7 +61,9 @@ orchestrator, except where a task setting names one._
 - The header shows `Showing 6 of 11` and **Show all**, and counts this
   workspace's pins on the provider (`ProviderPage/ModelsGroup/PinnedCount`)
 - Each family has a switch, then one chip per version. Older versions start
-  hidden, and the last visible model of a provider stays visible
+  hidden, and the last visible model of a provider stays visible. When a newer
+  version of a family ships, the version it replaces hides itself once; a version
+  you showed by hand stays shown
 - A pinned value always shows in the picker, marked **Hidden in the picker**
 - The settings icon next to **Provider** in the picker opens this group
 

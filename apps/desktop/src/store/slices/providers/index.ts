@@ -5,6 +5,7 @@ import { markProviderFailure } from './markProviderFailure';
 import { clearModelUnavailable } from './clearModelUnavailable';
 import { learnListedModels } from './learnListedModels';
 import { clearModelsOfOtherPlan } from './clearModelsOfOtherPlan';
+import { followHiddenModelsCatalog } from './followHiddenModelsCatalog';
 import { learnAccountModelsUnavailable } from './learnAccountModelsUnavailable';
 import { learnModelUnavailable } from './learnModelUnavailable';
 import { unavailableModelsWriter } from './unavailableModelsWriter';
@@ -44,6 +45,7 @@ export const createProvidersSlice = ({ set, get }: SliceDeps) => {
     learnModelUnavailable: learnModelUnavailable({ write: writeUnavailableModels }),
     learnAccountModelsUnavailable: learnAccountModelsUnavailable({ write: writeUnavailableModels }),
     clearModelsOfOtherPlan: clearModelsOfOtherPlan({ write: writeUnavailableModels }),
+    followHiddenModelsCatalog: followHiddenModelsCatalog({ get }),
     learnListedModels: learnListedModels({ write: writeUnavailableModels }),
     clearModelUnavailable: clearModelUnavailable({ write: writeUnavailableModels }),
   };

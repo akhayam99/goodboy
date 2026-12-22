@@ -11,7 +11,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../storyHarness';
-import { refusedFallbackModel } from '../turn/refusedFallbackModel';
+import { refusedFallbackModel } from '../turn/refusal/refusedFallbackModel';
 import { applyProviderProbe } from './applyProviderProbe';
 
 vi.mock('@tauri-apps/api/core', async () =>
