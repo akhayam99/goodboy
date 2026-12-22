@@ -1,8 +1,11 @@
 import type { AppStore } from '../../store/store';
 import { resolveActions } from './resolveActions';
+import { ALL_READ } from '../../shared/lib/allRead';
 import { isActionDrawn } from './isActionDrawn';
+import { expiredReadsOf } from './expiredReadsOf';
+import { runReadsOf } from './runReadsOf';
 import { readingActionsOf } from './readingActionsOf';
-import type { FactRead } from '../../shared/lib/factRead';
+import type { FactReads } from '../../shared/lib/factRead';
 import { AGENT_KIND } from './kinds/agent';
 import { ARTIFACT_KIND } from './kinds/artifact';
 import { CHAT_KIND } from './kinds/chat';
@@ -70,14 +73,21 @@ type RunActionParams = {
   readonly choice?: string | null;
 };
 
+type ExpiryParams = {
+  readonly isExpired?: boolean;
+};
+
 export type BoundObject = {
   readonly noun: string;
   readonly facts: object;
-  readonly read: FactRead;
-  readonly reading: ReadonlyArray<ReadingAction>;
-  readonly resolve: (params?: {
-    readonly viewing?: ActionViewing | null;
-  }) => ReadonlyArray<ResolvedAction>;
+  readonly reads: FactReads;
+  readonly readingOf: (params: ExpiryParams) => ReadonlyArray<ReadingAction>;
+  readonly resolve: (
+    params?: ExpiryParams & {
+      readonly viewing?: ActionViewing | null;
+      readonly isForRun?: boolean;
+    },
+  ) => ReadonlyArray<ResolvedAction>;
   readonly run: (params: RunActionParams) => Promise<ActionRunOutcome>;
 };
 
@@ -108,18 +118,34 @@ const bind = <T, F extends object>({
     return null;
   }
   const definitions = definitionsFor({ definition, facts });
-  const read = definition.readOf?.({ facts }) ?? 'read';
+  const reads = definition.readOf?.({ facts }) ?? ALL_READ;
   return {
     noun: definition.noun,
     facts,
-    read,
-    reading: readingActionsOf({ definitions, read }),
-    resolve: ({ viewing = null } = {}) => resolveActions({ definitions, facts, viewing, read }),
+    reads,
+    readingOf: ({ isExpired = false }) =>
+      readingActionsOf({ definitions, reads: isExpired ? expiredReadsOf({ reads }) : reads }),
+    resolve: ({ viewing = null, isExpired = false, isForRun = false } = {}) => {
+      if (isForRun) {
+        return resolveActions({ definitions, facts, viewing, reads: runReadsOf({ reads }) });
+      }
+      return resolveActions({
+        definitions,
+        facts,
+        viewing,
+        reads: isExpired ? expiredReadsOf({ reads }) : reads,
+      });
+    },
     run: async ({ actionId, env, choice = null }) => {
       const found = definitions.find((candidate) => candidate.id === actionId);
       if (
         found === undefined ||
-        !isActionDrawn({ definition: found, facts, viewing: env.viewing, read })
+        !isActionDrawn({
+          definition: found,
+          facts,
+          viewing: env.viewing,
+          reads: runReadsOf({ reads }),
+        })
       ) {
         return 'unchanged';
       }

@@ -6,7 +6,6 @@ import {
   useSessionRequestHost,
   useSessionStageInfo,
 } from '../../../../../store';
-import { runningAgentCountOf } from '../../../../../store/runtime/live-work/runningAgentCountOf';
 import { getLinkedRequest } from '../StageBoardCard/getLinkedRequest';
 import { boardSignalOf, type BoardSignal } from '../boardSignalOf';
 
@@ -22,13 +21,12 @@ export const useSessionSignal = ({ session, isArchived }: Params): BoardSignal =
   const mergeRequest = useAppStore((s) => gitlabSessionOf({ state: s, sessionId: id })?.mr ?? null);
   const prFetchState = useSessionPrFetchState(id);
   const requestHost = useSessionRequestHost({ sessionId: id });
-  const runningCount = useAppStore((s) => runningAgentCountOf({ state: s, sessionId: id }));
   return boardSignalOf({
     info,
     request: getLinkedRequest({ pullRequest, mergeRequest }),
     prFetchState,
     requestHost,
-    runningCount,
+    runningCount: info.runningCount ?? 0,
     isArchived,
   });
 };

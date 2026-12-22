@@ -14,7 +14,7 @@ vi.mock('../../../KeepAliveWorkSurface', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { paneRectsOf, StageToolHostContext, type PaneNode } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import {
@@ -432,5 +432,33 @@ describe('StageSurfaces room', () => {
     expect(probeLog.mounts[b]).toBe(1);
     expect(probeLog.unmounts[a] ?? 0).toBe(0);
     expect(probeLog.unmounts[b] ?? 0).toBe(0);
+  });
+});
+
+describe('StageSurfaces gutter drag', () => {
+  it('moves the cells and the gutter by style and renders no surface per move', async () => {
+    const [a, b] = ids;
+    if (a === undefined || b === undefined) {
+      throw new Error('the board seed needs two sessions');
+    }
+    const tree = row(leaf({ id: a }), leaf({ id: b }));
+    render(viewOf({ tree, activeId: a, shown: [a, b] }));
+    await screen.findByTestId(`probe-${a}`);
+    const handle = screen.getByRole('separator', { name: 'Resize the sessions' });
+    const gutter = document.querySelector<HTMLElement>('[data-pane-gutter]');
+    const rendersBefore = { a: probeLog.renders[a], b: probeLog.renders[b] };
+    const widthBefore = boxOf(a).width;
+    const gutterBefore = gutter?.style.left;
+
+    fireEvent.mouseDown(handle, { button: 0, clientX: 700 });
+    for (let step = 1; step <= 30; step += 1) {
+      fireEvent.mouseMove(window, { clientX: 700 + step * 4 });
+    }
+
+    expect(boxOf(a).width).toBeGreaterThan(widthBefore);
+    expect(gutter?.style.left).not.toBe(gutterBefore);
+    expect(boxOf(a).width + boxOf(b).width).toBeLessThan(WIDTH);
+    expect({ a: probeLog.renders[a], b: probeLog.renders[b] }).toEqual(rendersBefore);
+    fireEvent.mouseUp(window);
   });
 });

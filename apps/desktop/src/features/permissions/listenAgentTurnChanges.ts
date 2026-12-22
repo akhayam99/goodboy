@@ -8,6 +8,9 @@ export const listenAgentTurnChanges = (): Promise<() => void> =>
         return;
       }
       const state = useAppStore.getState();
+      if (state.sessionPhaseRuns[sessionId] !== undefined) {
+        void state.refreshRunState({ sessionId });
+      }
       void state
         .refreshAgentAsks({ sessionId, agentId })
         .then(() => state.drainAgentQueue({ sessionId, agentId }));

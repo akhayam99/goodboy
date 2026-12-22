@@ -194,6 +194,7 @@ describe('agentStateOf', () => {
       agent: agentOf({ status }),
       turn: turnOf(turn),
       openQuestions: isAsking ? [QUESTION] : [],
+      isEnded: false,
     });
 
     expect(state.row.phase).toBe(expected.phase);
@@ -210,6 +211,7 @@ describe('agentStateOf', () => {
       agent: agentOf({ status: 'stopped', doneAt: AT }),
       turn: turnOf('blocked'),
       openQuestions: [],
+      isEnded: false,
     });
 
     expect(state.row.phase).toBe('closed');
@@ -222,11 +224,13 @@ describe('agentStateOf', () => {
       agent: agentOf({ status: 'running', doneAt: AT }),
       turn: null,
       openQuestions: [],
+      isEnded: false,
     });
     const fromTurn = agentStateOf({
       agent: agentOf({ status: 'stopped', doneAt: AT }),
       turn: turnOf('running'),
       openQuestions: [],
+      isEnded: false,
     });
 
     expect(fromStatus).toMatchObject({ isFinished: false, dot: 'running', word: 'Running' });
@@ -238,6 +242,7 @@ describe('agentStateOf', () => {
       agent: agentOf({ status: 'running' }),
       turn: turnOf('blocked'),
       openQuestions: [],
+      isEnded: false,
     });
 
     expect(state.row.reason).toEqual({ kind: 'needsApproval' });

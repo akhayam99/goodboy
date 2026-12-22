@@ -164,6 +164,11 @@ A count, a total or a label on screen comes from one function. A second
 computation drifts. A write path and its read path get one round-trip test:
 write through the action, read through the selector the screen uses, compare.
 
+The state of a run is one case. A dot, a word, a group or a count reads
+`runStateOf` (`packages/core/src/run-state/`) through `agentStateOf` or
+`autoTreeWordOf`, and never compares `status`, a tree phase or the stored session
+word itself. `runStateReaders.test.ts` walks every reader over one table.
+
 ## 7. Derived facts are kept per session
 
 A session's stage and its "needs you" reasons are derived once, by
@@ -202,7 +207,8 @@ that fact is read. Unknown is never drawn as no, as zero or as an empty list.
 - Helper: `factReadOf({ hasValue, hasError })` in `shared/lib/factRead.ts` gives
   `reading`, `read` or `failed`. A fact that has a value stays `read` while a
   newer read runs or fails; it is `failed` only when there is no value to keep.
-  `mountReadOf` folds the git and host reads of one mount into the same type.
+  `mountReadOf` folds the git and host reads of one mount into the same type for the rail.
+  An action keeps them apart (`FactReads`) and names what it needs in `readNeeds`.
 - The entry of a session is one read: `sessionEntryReadOf` in
   `store/slices/session-view/entry/` folds the full agent rows, the plans, the events,
   the open questions, the Not now outcomes and the first live work answer. The

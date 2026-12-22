@@ -18,33 +18,33 @@ const DYNAMIC: Overrides = {
   finishedSteps: 4,
 };
 
+type StateParams = {
+  readonly run: WorkflowRunHistoryRow;
+};
+
+const stateOf = ({ run }: StateParams) => runHistoryState({ run, isEnded: false });
+
 describe('runHistoryState', () => {
   it('reads running before failed, failed before done', () => {
-    expect(
-      runHistoryState({ run: runOf({ startedSteps: 3, runningSteps: 1, failedSteps: 1 }) }).key,
-    ).toBe('running');
-    expect(runHistoryState({ run: runOf({ startedSteps: 2, failedSteps: 1 }) }).key).toBe('failed');
-    expect(runHistoryState({ run: runOf({ startedSteps: 3, finishedSteps: 3 }) }).key).toBe('done');
+    expect(stateOf({ run: runOf({ startedSteps: 3, runningSteps: 1, failedSteps: 1 }) }).key).toBe(
+      'running',
+    );
+    expect(stateOf({ run: runOf({ startedSteps: 2, failedSteps: 1 }) }).key).toBe('failed');
+    expect(stateOf({ run: runOf({ startedSteps: 3, finishedSteps: 3 }) }).key).toBe('done');
   });
 
   it('calls an orchestrated run done only on its done outcome', () => {
-    expect(runHistoryState({ run: runOf(DYNAMIC) }).key).toBe('waiting');
-    expect(runHistoryState({ run: runOf({ ...DYNAMIC, orchestrationOutcome: 'done' }) }).key).toBe(
-      'done',
+    expect(stateOf({ run: runOf(DYNAMIC) }).key).toBe('waiting');
+    expect(stateOf({ run: runOf({ ...DYNAMIC, orchestrationOutcome: 'done' }) }).key).toBe('done');
+    expect(stateOf({ run: runOf({ ...DYNAMIC, orchestrationOutcome: 'blocked' }) }).key).toBe(
+      'failed',
     );
-    expect(
-      runHistoryState({ run: runOf({ ...DYNAMIC, orchestrationOutcome: 'blocked' }) }).key,
-    ).toBe('failed');
   });
 
-  it('names a stopped, an idle and a never started run', () => {
-    expect(runHistoryState({ run: runOf({ startedSteps: 1, stoppedSteps: 1 }) }).label).toBe(
-      'Stopped',
-    );
-    expect(runHistoryState({ run: runOf({ startedSteps: 1, finishedSteps: 1 }) }).label).toBe(
-      'Needs you',
-    );
-    expect(runHistoryState({ run: runOf({}) }).label).toBe('Not started');
+  it('names a stopped and a never started run', () => {
+    expect(stateOf({ run: runOf({ startedSteps: 1, stoppedSteps: 1 }) }).label).toBe('Stopped');
+    expect(stateOf({ run: runOf({ startedSteps: 1, finishedSteps: 1 }) }).label).toBe('Needs you');
+    expect(stateOf({ run: runOf({}) }).label).toBe('Not started');
   });
 
   describe('a Lead run', () => {
@@ -64,38 +64,45 @@ describe('runHistoryState', () => {
         },
       });
 
-    it('reads a resting Lead as idle and a finished Lead as done', () => {
-      expect(runHistoryState({ run: leadRun({ phase: 'done' }) }).label).toBe('Idle');
-      expect(runHistoryState({ run: leadRun({ phase: 'done', isTurnLive: true }) }).key).toBe(
-        'running',
-      );
-      expect(runHistoryState({ run: leadRun({ phase: 'finished' }) }).key).toBe('done');
+    it('reads a resting Lead and a finished Lead as done', () => {
+      expect(stateOf({ run: leadRun({ phase: 'done' }) }).label).toBe('Done');
+      expect(stateOf({ run: leadRun({ phase: 'done', isTurnLive: true }) }).key).toBe('running');
+      expect(stateOf({ run: leadRun({ phase: 'finished' }) }).key).toBe('done');
+    });
+
+    it('reads a failed or stopped Lead that was replaced as done', () => {
+      const failed = leadRun({ phase: 'blocked', blockedReason: 'Tests did not pass' });
+      const stopped = leadRun({ phase: 'stopped' });
+
+      expect(runHistoryState({ run: failed, isEnded: false }).key).toBe('failed');
+      expect(runHistoryState({ run: failed, isEnded: true }).key).toBe('done');
+      expect(runHistoryState({ run: stopped, isEnded: false }).key).toBe('stopped');
+      expect(runHistoryState({ run: stopped, isEnded: true }).key).toBe('done');
     });
 
     it('reads a budget pause as Needs you and any other block as failed', () => {
       expect(
-        runHistoryState({
+        stateOf({
           run: leadRun({ phase: 'blocked', blockedReason: AUTO_BLOCK_TEXT.budget }),
         }).key,
       ).toBe('waiting');
       expect(
-        runHistoryState({ run: leadRun({ phase: 'blocked', blockedReason: 'Tests did not pass' }) })
-          .key,
+        stateOf({ run: leadRun({ phase: 'blocked', blockedReason: 'Tests did not pass' }) }).key,
       ).toBe('failed');
     });
 
     it('reads a Lead that spent its cap as Needs you', () => {
-      expect(runHistoryState({ run: leadRun({ remainingUsd: 0 }) }).key).toBe('waiting');
+      expect(stateOf({ run: leadRun({ remainingUsd: 0 }) }).key).toBe('waiting');
     });
 
     it('reads a stopped tree as stopped even with completed agents', () => {
-      expect(runHistoryState({ run: leadRun({ phase: 'stopped' }) }).key).toBe('stopped');
-      expect(runHistoryState({ run: leadRun({ phase: 'stopping' }) }).key).toBe('stopped');
+      expect(stateOf({ run: leadRun({ phase: 'stopped' }) }).key).toBe('stopped');
+      expect(stateOf({ run: leadRun({ phase: 'stopping' }) }).key).toBe('stopped');
     });
 
     it('reads an open ask as Needs you and a working Lead as running', () => {
-      expect(runHistoryState({ run: leadRun({ isAsking: true }) }).key).toBe('waiting');
-      expect(runHistoryState({ run: leadRun({}) }).key).toBe('running');
+      expect(stateOf({ run: leadRun({ isAsking: true }) }).key).toBe('waiting');
+      expect(stateOf({ run: leadRun({}) }).key).toBe('running');
     });
   });
 });

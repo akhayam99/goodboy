@@ -31,6 +31,7 @@ export type RowContext = Readonly<{
   openQuestionsByAgentId: Readonly<Record<AgentId, ReadonlyArray<OpenQuestion> | undefined>>;
   spendByAgentId: ReadonlyMap<AgentId, number>;
   gitlabHosts: ReadonlyArray<string>;
+  endedAgentIds: ReadonlySet<AgentId>;
 }>;
 
 type Params = {
@@ -92,6 +93,7 @@ const agentRowOf = ({ node, agent, context }: AgentRowParams): RunGraphRow => {
     agent,
     turn: context.turnByAgentId[agent.id],
     openQuestions: context.openQuestionsByAgentId[agent.id] ?? [],
+    isEnded: context.endedAgentIds.has(agent.id),
   });
   const stateKey = stateKeyOf({ state, delegation: latest });
   const role = root?.role ?? agent.kind ?? 'generic';

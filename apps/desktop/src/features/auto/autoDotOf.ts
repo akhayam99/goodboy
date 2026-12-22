@@ -19,8 +19,6 @@ export const autoDotOf = ({ state }: Params): DotState => {
       return 'done';
     case 'stopped':
       return 'stopped';
-    case 'idle':
-      return 'idle';
     default: {
       const exhaustive: never = state;
       return exhaustive;

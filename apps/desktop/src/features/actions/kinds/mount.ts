@@ -42,6 +42,7 @@ import type { ActionDefinition, ObjectKindDefinition, MountActionTarget } from '
 import { isLeadPushingOf } from '../../../store/slices/auto-view/isLeadPushingOf';
 import { abortRebase, rebaseMount, settleRequest } from './gitRuns';
 import { mountFacts, type MountFacts } from './mountFacts';
+import { ALL_READ } from '../../../shared/lib/allRead';
 import { mountFactsReadOf } from './mountFactsReadOf';
 import { pushAction } from './pushAction';
 import { offerMountRowUndo } from './offerMountRowUndo';
@@ -122,7 +123,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.openDiff',
-    isReadNeeded: true,
+    readNeeds: ['git', 'hostSettled'],
     readingSlot: 'inline',
     ...VERBS.openInChanges,
     group: 'open',
@@ -210,7 +211,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.rebase',
-    isReadNeeded: true,
+    readNeeds: ['git', 'hostSettled'],
     readingSlot: 'inline',
     label: ({ facts }) => `Rebase on ${facts.baseBranch}`,
     icon: GitBranch,
@@ -240,7 +241,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   }),
   {
     id: 'mount.createPullRequest',
-    isReadNeeded: true,
+    readNeeds: ['git', 'host'],
     readingSlot: 'inline',
     label: ({ facts }) => (facts.createProvider === 'gitlab' ? 'Create MR' : 'Create PR'),
     icon: GitPullRequestCreate,
@@ -323,7 +324,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.rewriteHistory',
-    isReadNeeded: true,
+    readNeeds: ['git', 'hostSettled'],
     label: NAMES.editCommits,
     icon: History,
     group: 'act',
@@ -511,7 +512,7 @@ export const mountFactsFor = ({
     keptPath:
       view.diskState === 'missing' || view.diskState === 'removed' ? null : view.lastWorktreePath,
     isRepo: (project?.kind ?? 'repo') === 'repo',
-    read: mountFactsReadOf({
+    reads: mountFactsReadOf({
       state,
       sessionId,
       mountId,
@@ -541,7 +542,7 @@ export const mountFactsFor = ({
       run: selectRebaseStop({ state, sessionId, mountId })?.run,
     }),
     autoBlockedReason: autoUnavailableReason({ state }),
-    hasLead: sessionLeadOf({ leads: state.workLeads, sessionId }) !== null,
+    hasLead: sessionLeadOf({ state, sessionId }) !== null,
     isLeadPushing: isLeadPushingOf({
       views: state.autoTreeViews[sessionId] ?? [],
       mountId,
@@ -567,6 +568,6 @@ export const MOUNT_KIND: ObjectKindDefinition<MountActionTarget, MountFacts> = {
       status: target.status,
       remoteKind: target.remoteKind,
     }),
-  readOf: ({ facts }) => facts.read ?? 'read',
+  readOf: ({ facts }) => facts.reads ?? ALL_READ,
   actions: withSubmenus({ definitions: MOUNT_ACTIONS, open: MOUNT_OPEN_IDS, copy: MOUNT_COPY_IDS }),
 };

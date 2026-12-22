@@ -1,5 +1,6 @@
 import type { Agent, SessionId } from '@goodboy/types';
 import { Button, StatusDot, TruncatedText } from '@goodboy/ui';
+import { useEndedRunIds } from '../../../shared/hooks/useEndedRunIds';
 import { useAppStore } from '../../../store';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { autoTreeWordOf } from '../autoTreeWordOf';
@@ -19,7 +20,8 @@ const TONE = AUTO_STATE_TONE.waitingOnYou;
 
 export const AutoDockAsk = ({ sessionId, view, rootAgent, bar, moreCount }: Props) => {
   const rootTurn = useAppStore((state) => state.agentTurnState[rootAgent.id] ?? null);
-  const word = autoTreeWordOf({ view, rootTurn });
+  const endedAgentIds = useEndedRunIds({ sessionId });
+  const word = autoTreeWordOf({ view, rootTurn, isEnded: endedAgentIds.has(rootAgent.id) });
   const model = useAnswerAsk({ sessionId });
   const isBusy = model.busyId === bar.askId;
   const error = model.failure?.askId === bar.askId ? model.failure.message : null;

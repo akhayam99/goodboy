@@ -246,7 +246,7 @@ Monitoring keeps your search text, the folds you opened and the scroll position 
 
 Stop starts a five second wait. The row says "Stopping node in 5 s" with **Cancel** and, when there is room, **Stop now**. Agent runs stop at once. **Force stop** opens a strip on the row that says it ends the process at once, without letting it save or clean up.
 
-A group's **⋯** menu holds **Stop all N processes**, **Reveal worktree folder** and **Go to session**. A right click on a row opens its menu: Open in browser, Show command line, Reveal, Go to session, Pin or Edit description, Hide or Unpin, Copy URL and Stop.
+A group's **⋯** menu holds **Stop all N processes**, **Reveal worktree folder** and **Open session**. A right click on a row opens its menu: Open in browser, Show command line, Reveal, Open session, Pin or Edit description, Hide or Unpin, Copy URL and Stop.
 
 A refused stop leaves the row and reports why. After a stop the pane says "Stopped node." for a few seconds.
 
@@ -288,7 +288,7 @@ The page opens on **Overview**. The tab you pick stays in the address, so Back a
 
 Overview has seven cards. Each one reads what the app already knows, holds nothing of its own and ends in one link to the page that owns the data.
 
-- **Projects** lists starred folders first, then the others. Each row shows the description, the open work and the base branch, and names line up across rows. A description of up to 120 characters is read in full, in two lines when it needs them, and the row grows. Where two lines are not enough, the whole text is in the tooltip. A project without one says **No description**, and one without work says **No open work**, both quietly. A row opens that project's editor on the Projects tab. Focus lands in the Description when it is empty. Back returns here. The link is **Add project**.
+- **Projects** lists starred folders first, then the others. Each row shows the name with its description below, the open work and the base branch. The description takes up to two full lines. Where they are not enough, the whole text is in the tooltip. A project without one says **No description**, and one without work says **No open work**, both quietly. A row opens that project's editor on the Projects tab. Focus lands in the Description when it is empty. Back returns here. The link is **Add project**.
 - **Providers and spend** shows what each provider spent against its limit this month and when limits reset. Each carries its place as the Models tab words it, such as **Default for new work**, **Second** or **Never used**. The bar shows only for a provider with a limit. The numbers are the ones **Impact › Spend** shows. A row opens its provider. The link is **Open spend**.
 - **Open pull requests** counts the open ones and lists their title, repo and state. A reviewer shows only where the Board knows one. A row opens its pull request. The link is **Open Board**.
 - **Rules** reads the level, when the Lead opens pull requests, when runs merge and the limit for each new run. The link is **Open rules**.

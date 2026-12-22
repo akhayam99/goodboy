@@ -6,7 +6,6 @@ import type { MountActionTarget } from '../../../../actions/types';
 import { useMountRemoteHostKind } from '../../../../worktree/useMountRemoteHostKind';
 import type { RemoteBranchState } from '../../../../worktree/worktree';
 import { ClosedWorktreeNotice } from '../ClosedWorktreeNotice';
-import { AlsoInChip } from '../ProjectMountRows/AlsoInChip';
 import { ForeignCommitsNotice } from '../ProjectMountRows/ForeignCommitsNotice';
 import { MountActionFailureNotice } from '../ProjectMountRows/MountActionFailureNotice';
 import { MountBranchDecision } from '../ProjectMountRows/MountBranchDecision';
@@ -61,9 +60,6 @@ export const MountNotices = ({
       )}
       {hasTools && foreign !== null && status !== null ? (
         <ForeignCommitsNotice sessionId={sessionId} row={row} status={status} state={foreign} />
-      ) : null}
-      {row.projectKind === 'repo' && row.branch !== '' ? (
-        <AlsoInChip sessionId={sessionId} projectId={row.projectId} branch={row.branch} />
       ) : null}
       {row.observation === null || isMismatchDismissed ? null : (
         <MountBranchDecision

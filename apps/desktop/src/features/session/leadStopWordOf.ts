@@ -12,7 +12,7 @@ export const leadStopWordOf = ({ lead }: Params): string => {
     case 'waitsForYou':
       return lead.reason === 'planReady' ? NAMES.needsApproval : NAMES.needsYou;
     case 'resting':
-      return NAMES.idle;
+      return NAMES.done;
     case 'stopped':
       return NAMES.stopped;
     case 'finished':

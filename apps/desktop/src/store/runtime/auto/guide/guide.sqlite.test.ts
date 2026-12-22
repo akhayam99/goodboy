@@ -408,9 +408,9 @@ describe('the hold block', () => {
       suggestion: 'Plan and ship',
       suggestionId: SHIP,
     });
-    expect(view === undefined ? null : autoTreeWordOf({ view, rootTurn: null }).state).toBe(
-      'asking',
-    );
+    expect(
+      view === undefined ? null : autoTreeWordOf({ view, rootTurn: null, isEnded: false }).state,
+    ).toBe('asking');
   });
 
   it('refuses all new work, readers too, until the user answers', async () => {

@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useAppStore } from '../../../store';
 import { bindTarget, runObjectActionWithOutcome, type BoundObject } from '../registry';
 import { isSameFacts } from '../isSameFacts';
-import type { FactRead } from '../../../shared/lib/factRead';
+import { MOUNT_READ_DEADLINE_MS } from '../../../shared/hooks/useMountReads';
 import type {
   ActionEnv,
   ActionRunOutcome,
@@ -24,7 +24,6 @@ type RunParams = {
 export type ObjectActions = {
   readonly noun: string | null;
   readonly actions: ReadonlyArray<ResolvedAction>;
-  readonly read: FactRead;
   readonly reading: ReadonlyArray<ReadingAction>;
   readonly run: (params: RunParams) => Promise<void>;
   readonly runWithOutcome: (params: RunParams) => Promise<ActionRunOutcome>;
@@ -58,7 +57,25 @@ export const useObjectActions = ({ target, env }: Params): ObjectActions => {
 
   const bound = useSyncExternalStore(useAppStore.subscribe, getSnapshot, getSnapshot);
   const viewing = env.viewing;
-  const actions = useMemo(() => bound?.resolve({ viewing }) ?? [], [bound, viewing]);
+  const isWaiting = bound !== null && Object.values(bound.reads).includes('reading');
+  const [awaited, setAwaited] = useState<ObjectTarget | null>(target);
+  if (!isSameTarget(awaited, target)) {
+    setAwaited(target);
+  }
+  const [expiredTarget, setExpiredTarget] = useState<ObjectTarget | null>(null);
+  const isExpired = expiredTarget !== null && isSameTarget(expiredTarget, target);
+  useEffect(() => {
+    if (!isWaiting || isExpired) {
+      return;
+    }
+    const timer = setTimeout(() => setExpiredTarget(awaited), MOUNT_READ_DEADLINE_MS);
+    return () => clearTimeout(timer);
+  }, [awaited, isExpired, isWaiting]);
+  const actions = useMemo(
+    () => bound?.resolve({ viewing, isExpired }) ?? [],
+    [bound, isExpired, viewing],
+  );
+  const reading = useMemo(() => bound?.readingOf({ isExpired }) ?? NO_READING, [bound, isExpired]);
 
   const runWithOutcome = useCallback(
     async ({ actionId, choice = null }: RunParams): Promise<ActionRunOutcome> => {
@@ -80,8 +97,7 @@ export const useObjectActions = ({ target, env }: Params): ObjectActions => {
   return {
     noun: bound?.noun ?? null,
     actions,
-    read: bound?.read ?? 'read',
-    reading: bound?.reading ?? NO_READING,
+    reading,
     run,
     runWithOutcome,
   };

@@ -77,6 +77,7 @@ export const nowModelOf = ({
   unreadAgentIds: new Set(),
   liveAgentIds: undefined,
   owners: [],
+  endedAgentIds: new Set(),
   resolveFactsByAgentId: new Map(),
   jobFactsByAgentId: new Map(),
   autoFactsByAgentId: new Map(),

@@ -59,7 +59,7 @@ const resolvedOf = ({ state, target, actionId }: ResolvedParams): ResolvedAction
   target === null
     ? null
     : (bindTarget({ state, target })
-        ?.resolve()
+        ?.resolve({ isForRun: true })
         .find((candidate) => candidate.id === actionId) ?? null);
 
 export const commandFromAction = <A>({

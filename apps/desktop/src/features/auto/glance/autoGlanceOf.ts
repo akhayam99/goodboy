@@ -3,6 +3,7 @@ import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { NAMES } from '../../../shared/utils/names';
 import { planNeedsApprovalOf } from '../../../shared/utils/planNeedsApprovalOf';
 import { glanceOf, type Glance } from '../../session/glance/glanceOf';
+import { autoTreeWordOf } from '../autoTreeWordOf';
 import { projectAskOf } from '../chat/projectAskOf';
 import { autoStepCountsOf } from '../autoStepCountsOf';
 import { stepsCountTextOf } from '../stepsCountTextOf';
@@ -17,6 +18,7 @@ import { runningRoleNouns } from '../runningRoleNouns';
 type Params = {
   readonly view: AutoTreeView;
   readonly rootTurn: TurnState | null;
+  readonly isEnded: boolean;
 };
 
 type ViewParams = {
@@ -30,33 +32,34 @@ const stepsSentenceOf = ({ view }: ViewParams): string => {
   return stepsCountTextOf(autoStepCountsOf({ view }));
 };
 
-export const autoGlanceOf = ({ view, rootTurn }: Params): Glance => {
+export const autoGlanceOf = ({ view, rootTurn, isEnded }: Params): Glance => {
   const phase = view.tree.phase;
-  if (phase === 'stopping') {
-    return glanceOf({ state: 'stopping', sentence: '' });
-  }
-  if (phase === 'stopped') {
-    return glanceOf({ state: 'stopped', sentence: 'Stopped by you. What they wrote is kept.' });
-  }
-  if (phase === 'finished') {
+  const { lead, run } = autoTreeWordOf({ view, rootTurn, isEnded });
+  if (run === 'over' && lead.stop !== 'resting') {
     return glanceOf({ state: 'done', sentence: stepsSentenceOf({ view }) });
   }
-  if (phase === 'blocked') {
+  if (lead.stop === 'stopped') {
+    return lead.reason === 'stopping'
+      ? glanceOf({ state: 'stopping', sentence: '' })
+      : glanceOf({ state: 'stopped', sentence: 'Stopped by you. What they wrote is kept.' });
+  }
+  if (lead.stop === 'resting') {
+    return glanceOf({ state: 'done', sentence: 'Write to continue' });
+  }
+  if (lead.stop === 'waitsForYou' && (lead.reason === 'failed' || lead.reason === 'limit')) {
     const reason = view.tree.blockedReason;
     const hasReason = reason !== null && reason !== '';
-    if (isAutoPausedAtLimit({ view })) {
-      return glanceOf({ state: 'paused', sentence: hasReason ? reason : 'At the limit' });
-    }
-    return glanceOf({
-      state: 'failed',
-      sentence: hasReason ? reason : "The Lead couldn't reply",
-    });
+    return lead.reason === 'limit'
+      ? glanceOf({ state: 'paused', sentence: hasReason ? reason : 'At the limit' })
+      : glanceOf({
+          state: 'failed',
+          sentence: hasReason ? reason : "The Lead couldn't reply",
+        });
   }
-  const isRootTurnLive = rootTurn?.kind === 'running' || rootTurn?.kind === 'starting';
   if (phase === 'done' || phase === 'answering') {
-    return isRootTurnLive
+    return lead.stop === 'working'
       ? glanceOf({ state: 'running', sentence: 'The Lead is answering' })
-      : glanceOf({ state: 'idle', sentence: 'Write to continue' });
+      : glanceOf({ state: 'waiting', sentence: 'The Lead asks' });
   }
   const plan = dockPlanOf({ view });
   if (plan?.kind === 'waiting') {

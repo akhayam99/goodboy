@@ -110,13 +110,14 @@ const stateOfPhase = ({ phase }: PhaseParams): LiveGroupState | null => {
 
 type TurnsParams = {
   readonly turnByAgentId: ReadonlyMap<string, TurnState>;
+  readonly endedAgentIds: ReadonlySet<string>;
 };
 
 type ChildParams = TurnsParams & {
   readonly entry: TimelineAgentEntry;
 };
 
-const childOf = ({ entry, turnByAgentId }: ChildParams): LiveChild => ({
+const childOf = ({ entry, turnByAgentId, endedAgentIds }: ChildParams): LiveChild => ({
   agentId: entry.agent.id,
   agentKind: entry.agentKind,
   title: entry.agent.name,
@@ -124,6 +125,7 @@ const childOf = ({ entry, turnByAgentId }: ChildParams): LiveChild => ({
     agent: entry.agent,
     turn: turnByAgentId.get(entry.agent.id) ?? null,
     openQuestions: entry.openQuestions,
+    isEnded: endedAgentIds.has(entry.agent.id),
   }).row.phase,
 });
 
@@ -136,9 +138,13 @@ type LiveChildrenParams = TurnsParams & WithDescendantsParams;
 const withDescendantsOf = ({ entries }: WithDescendantsParams): ReadonlyArray<TimelineAgentEntry> =>
   entries.flatMap((entry) => [entry, ...withDescendantsOf({ entries: entry.children })]);
 
-const liveChildrenOf = ({ entries, turnByAgentId }: LiveChildrenParams): ReadonlyArray<LiveChild> =>
+const liveChildrenOf = ({
+  entries,
+  turnByAgentId,
+  endedAgentIds,
+}: LiveChildrenParams): ReadonlyArray<LiveChild> =>
   withDescendantsOf({ entries })
-    .map((entry) => childOf({ entry, turnByAgentId }))
+    .map((entry) => childOf({ entry, turnByAgentId, endedAgentIds }))
     .filter(
       (child) => child.phase === 'running' || child.phase === 'waiting' || child.phase === 'failed',
     );
@@ -148,7 +154,12 @@ type AgentParams = TurnsParams & {
   readonly rowState: RowState;
 };
 
-const agentGroupOf = ({ entry, rowState, turnByAgentId }: AgentParams): LiveAgentGroup | null => {
+const agentGroupOf = ({
+  entry,
+  rowState,
+  turnByAgentId,
+  endedAgentIds,
+}: AgentParams): LiveAgentGroup | null => {
   const state = stateOfPhase({ phase: rowState.phase });
   if (state === null) {
     return null;
@@ -163,7 +174,7 @@ const agentGroupOf = ({ entry, rowState, turnByAgentId }: AgentParams): LiveAgen
     entry,
     rowState,
     counts: null,
-    children: liveChildrenOf({ entries: entry.children, turnByAgentId }),
+    children: liveChildrenOf({ entries: entry.children, turnByAgentId, endedAgentIds }),
   };
 };
 
@@ -239,6 +250,7 @@ const rowStateByIdOf = ({ model }: RowStatesParams): ReadonlyMap<string, RowStat
     jobFactsByAgentId: model.jobFactsByAgentId,
     autoFactsByAgentId: model.autoFactsByAgentId,
     turnByAgentId: model.turnByAgentId,
+    endedAgentIds: model.endedAgentIds,
   })) {
     if (!states.has(row.id)) {
       states.set(row.id, row.rowState);
@@ -255,7 +267,12 @@ type EntryParams = {
 
 const groupOfEntry = ({ entry, rowState, model }: EntryParams): LiveGroupModel | null => {
   if (entry.kind === 'agent') {
-    return agentGroupOf({ entry, rowState, turnByAgentId: model.turnByAgentId });
+    return agentGroupOf({
+      entry,
+      rowState,
+      turnByAgentId: model.turnByAgentId,
+      endedAgentIds: model.endedAgentIds,
+    });
   }
   return null;
 };

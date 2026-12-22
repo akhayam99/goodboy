@@ -44,7 +44,7 @@ export const pushSuggestionOf = ({
       ...base,
       title: 'Branch diverged from origin',
       detail: `${commitsLabel({ count: push.behind })} on origin are replaced by the ${push.ahead} here`,
-      fingerprint: `push-branch:${mount.mountId}:diverged:${push.ahead}:${push.behind}`,
+      fingerprint: `push-branch:${mount.mountId}:${mount.branch}:diverged`,
       payload: { ...target, state: 'diverged', ahead: push.ahead, behind: push.behind },
     };
   }
@@ -56,7 +56,7 @@ export const pushSuggestionOf = ({
       ...base,
       title: `Push ${commitsLabel({ count: push.ahead })}`,
       detail: `${mount.projectName} · ${mount.branch}`,
-      fingerprint: `push-branch:${mount.mountId}:${push.ahead}`,
+      fingerprint: `push-branch:${mount.mountId}:${mount.branch}:ahead`,
       payload: { ...target, state: 'ahead', ahead: push.ahead, behind: 0 },
     };
   }
@@ -65,7 +65,7 @@ export const pushSuggestionOf = ({
       ...base,
       title: 'Push the branch',
       detail: `Not pushed yet · ${commitsLabel({ count: push.commits })}`,
-      fingerprint: `push-branch:${mount.mountId}:new:${push.commits}`,
+      fingerprint: `push-branch:${mount.mountId}:${mount.branch}:new`,
       payload: { ...target, state: 'not-pushed', ahead: push.commits, behind: 0 },
     };
   }

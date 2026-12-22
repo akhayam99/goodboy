@@ -6,6 +6,7 @@ import { dockGridTracksOf } from '../dockGridTracksOf';
 import type { DockGridSpec } from '../dockGridSpec';
 import type { ParkedCell } from '../yieldedGridOf';
 import { DockDragContext } from '../dockDragContext';
+import { DOCK_LANDED_OWN_FRAME } from '../dockLandedOwnFrame';
 import { dockFoldedSourceOf } from '../dockFoldedSourceOf';
 import { DOCK_RESTORE_SOURCE } from '../dockRestoreSource';
 import { cellTabsOf } from '../dockCellTabsOf';
@@ -79,7 +80,7 @@ export const DockGrid = ({
     <div
       key={parkedCell.key}
       data-dock-parked={parkedCell.key}
-      aria-hidden="true"
+      inert
       className="pointer-events-none invisible absolute inset-0 flex min-h-0 min-w-0 flex-col overflow-clip"
     >
       {null}
@@ -193,7 +194,8 @@ export const DockGrid = ({
                   isFramed && (isFocused && !isLifted ? 'border-focus-ring' : 'border-frame-edge'),
                   isFramed && 'data-[dock-landed]:border-focus-ring',
                   isFramed && isFloating && 'shadow-xl',
-                  isLifted && 'opacity-30 data-[dock-landed]:opacity-100',
+                  !isFramed && DOCK_LANDED_OWN_FRAME,
+                  isLifted && 'opacity-30 data-[dock-landed]:z-10 data-[dock-landed]:opacity-100',
                 )}
               >
                 {tabsOfCell !== null && !headed.has(pane.key) ? (

@@ -124,6 +124,10 @@
       "types": "./src/secret-scan.ts",
       "default": "./src/secret-scan.ts"
     },
+    "./run-state": {
+      "types": "./src/run-state/index.ts",
+      "default": "./src/run-state/index.ts"
+    },
     "./settings": {
       "types": "./src/settings/index.ts",
       "default": "./src/settings/index.ts"

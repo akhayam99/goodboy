@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   getAutoTree,
   listAutoReservations,
@@ -7,6 +7,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type AutoAttemptId, type AutoDelegationId } from '@goodboy/types';
 import { createAutoScheduler } from './scheduler';
+import { announceSessionFact } from '../../../shared/lib/dataChanged/announceSessionFact';
 import {
   batchInput,
   childInput,
@@ -15,7 +16,32 @@ import {
   WORLD_TREE,
 } from './testing/autoWorld';
 
+vi.mock('../../../shared/lib/dataChanged/announceSessionFact', () => ({
+  announceSessionFact: vi.fn(),
+}));
+
 describe('one scheduler owns a tree at a time', () => {
+  it('tells the other windows when a phase moved, and says nothing when it did not', async () => {
+    const world = await makeAutoWorld({ isDeciding: false });
+    vi.mocked(announceSessionFact).mockClear();
+    await world.scheduler.transition({
+      treeId: WORLD_TREE,
+      expect: { phaseRev: 5, generation: 1, from: ['answering'] },
+      to: 'deciding',
+    });
+    expect(announceSessionFact).not.toHaveBeenCalled();
+    const moved = await world.scheduler.transition({
+      treeId: WORLD_TREE,
+      expect: { phaseRev: 0, generation: 1, from: ['answering'] },
+      to: 'deciding',
+    });
+    expect(moved.kind).toBe('applied');
+    expect(announceSessionFact).toHaveBeenCalledWith({
+      kind: 'run-state',
+      sessionId: expect.any(String),
+    });
+  });
+
   it('lets the first window own it and keeps the second read only', async () => {
     const world = await makeAutoWorld({ isDeciding: false });
     const other = secondScheduler({ world });

@@ -1,10 +1,22 @@
 import { isAgentStatusSettled } from '@goodboy/core/workflows';
-import type { Agent, Session, SessionId, TurnState, WorkflowRun } from '@goodboy/types';
+import type { RunState as RunStateOf } from '@goodboy/core/run-state';
+import type {
+  Agent,
+  OpenQuestion,
+  Session,
+  SessionId,
+  TurnState,
+  WorkflowRun,
+} from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import type { AgentState, RunState } from '../contract/projections';
-import { agentIdOf } from './ids';
+import { cachedEndedRunIdsOf } from '../../../store/slices/session-view/settle/cachedEndedRunIdsOf';
+import { agentIdOf, sessionIdOf } from './ids';
 import { isRunReadOnly } from '../../workflows/isRunReadOnly';
+import { autoTreeWordOf } from '../../auto/autoTreeWordOf';
+import { agentStateOf as workAgentStateOf } from '../../workTreeModel/agentStateOf';
+import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 
 type SessionParams = {
   readonly store: AppStore;
@@ -127,29 +139,75 @@ export const isAgentOfSession = ({ store, sessionId, agentId }: AgentParams): bo
 type AgentStateFromParams = {
   readonly turn: TurnState | undefined;
   readonly agent: Agent | undefined;
+  readonly view?: AutoTreeView | undefined;
+  readonly isEnded: boolean;
 };
 
-export const agentStateFrom = ({ turn, agent }: AgentStateFromParams): AgentState => {
-  if (turn?.kind === 'running') {
-    return 'running';
+const NO_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
+
+type FaceParams = {
+  readonly turn: TurnState | undefined;
+  readonly agent: Agent;
+  readonly view: AutoTreeView | undefined;
+  readonly isEnded: boolean;
+};
+
+type Face = Readonly<{
+  run: RunStateOf;
+  isFailed: boolean;
+}>;
+
+const faceOf = ({ turn, agent, view, isEnded }: FaceParams): Face => {
+  if (view !== undefined) {
+    const tree = autoTreeWordOf({ view, rootTurn: turn ?? null, isEnded });
+    return { run: tree.run, isFailed: tree.state === 'failed' };
   }
-  if (turn?.kind === 'blocked') {
-    return 'waiting';
+  const state = workAgentStateOf({ agent, turn, openQuestions: NO_QUESTIONS, isEnded });
+  return { run: state.run, isFailed: state.status === 'failed' };
+};
+
+export const agentStateFrom = ({
+  turn,
+  agent,
+  view,
+  isEnded,
+}: AgentStateFromParams): AgentState => {
+  if (agent === undefined) {
+    if (turn?.kind === 'running') {
+      return 'running';
+    }
+    if (turn?.kind === 'blocked') {
+      return 'waiting';
+    }
+    return turn?.kind === 'error' ? 'failed' : 'done';
   }
-  if (agent?.status === 'stopped' || agent?.stoppedAt !== undefined) {
-    return 'stopped';
+  const { run, isFailed } = faceOf({ turn, agent, view, isEnded });
+  switch (run) {
+    case 'running':
+      return 'running';
+    case 'needsYou':
+      return isFailed ? 'failed' : 'waiting';
+    case 'stopped':
+      return 'stopped';
+    case 'queued':
+    case 'over':
+      return turn?.kind === 'error' ? 'failed' : 'done';
+    default: {
+      const exhaustive: never = run;
+      return exhaustive;
+    }
   }
-  if (agent?.status === 'failed' || turn?.kind === 'error') {
-    return 'failed';
-  }
-  if (agent?.status === 'running') {
-    return 'running';
-  }
-  return 'done';
 };
 
 export const agentStateOf = ({ store, sessionId, agentId }: AgentParams): AgentState =>
   agentStateFrom({
     turn: store.agentTurnState[agentIdOf({ value: agentId })],
     agent: (store.sessionPhaseRuns[sessionId] ?? []).find((candidate) => candidate.id === agentId),
+    view: (store.autoTreeViews?.[sessionId] ?? []).find(
+      (tree) => tree.tree.rootAgentId === agentId,
+    ),
+    isEnded: cachedEndedRunIdsOf({
+      state: store,
+      sessionId: sessionIdOf({ value: sessionId }),
+    }).includes(agentIdOf({ value: agentId })),
   });
