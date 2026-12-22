@@ -41,4 +41,13 @@ export const NOUN_KINDS: Readonly<Record<string, ReadonlyArray<ArgKind>>> = {
   progetto: ['project'],
   project: ['project'],
   lead: ['lead'],
+  run: ['ask'],
+  running: ['ask'],
+  launch: ['ask'],
+  lanciare: ['ask'],
+  lancia: ['ask'],
+  eseguire: ['ask'],
+  esegui: ['ask'],
+  avviare: ['ask'],
+  avvia: ['ask'],
 };

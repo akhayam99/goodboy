@@ -69,13 +69,15 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'lead.send':
     'Message the Lead of a session, after a yes. A commit is asked this way: the app never commits.',
   'lead.answer': 'Answer a question the Lead asked in a session.',
-  'lead.allow': 'Allow the permission request the Lead is waiting on, after confirmation.',
+  'lead.allow':
+    'Give the ok to what the Lead asks to run, after confirmation. Leave request out unless several wait.',
   'lead.deny':
     'Deny the pending permission request of the Lead, with an optional reason for the agent.',
   'lead.stop': 'Stop the Lead of a session; it can be resumed afterwards.',
   'lead.continue': 'Tell the Lead of a session to carry on, go ahead or resume after it stopped.',
   'lead.raiseBudget': 'Raise the spending limit of the Lead run to a higher dollar amount.',
-  'plan.approve': 'Approve the plan the Lead is waiting on so it starts running.',
+  'plan.approve':
+    'Approve the plan of the Lead, when the words say plan. The ok to run something is lead.allow.',
   'plan.requestChanges':
     'Send the Lead a request to change its pending plan instead of approving it.',
   'agent.moveToAuto':
@@ -235,7 +237,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'ask.myTasks': 'Answer: which open tasks are assigned to the user.',
   'ask.needsMe': 'Answer: what is waiting on the user right now.',
   'ask.status':
-    'How far a named session, project, issue or branch is. No look before it. Add gloss: its name in English.',
+    'How far a named session, project, issue or branch is. No look first. gloss is the name put into English.',
   'ask.prChecks': 'Answer: the open pull requests and whether their checks are passing.',
   'ask.running': 'Answer: which agents and runs are running now.',
   'ask.today': 'Answer: what is on the schedule today.',

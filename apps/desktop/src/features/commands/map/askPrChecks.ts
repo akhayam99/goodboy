@@ -28,6 +28,7 @@ export const ASK_PR_CHECKS: AnyVoiceCommand = askCommand<Args>({
     en: [
       'is the PR green',
       'is the open PR green',
+      'is my open PR green',
       'are the checks green',
       'which pull requests are open',
       'list my open pull requests',

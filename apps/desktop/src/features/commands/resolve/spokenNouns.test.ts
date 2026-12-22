@@ -21,4 +21,13 @@ describe('a name that is only the kind of the thing', () => {
       expect(deixisOf({ spoken })).toBe('screen');
     },
   );
+
+  it.each(['lanciare i test', 'to run the tests'])(
+    'leaves the verb out of the name of a request: "%s"',
+    (spoken) => {
+      expect(withoutKindNounOf({ spoken, kind: 'ask', entries: [] }).spoken).not.toMatch(
+        /lanciare|run/,
+      );
+    },
+  );
 });
